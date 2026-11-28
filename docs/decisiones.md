@@ -3883,3 +3883,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** con Plantillas cerrado quedó hecha la fila de D-166 y no había frente en curso. Esperaban T-1 (la guía por tipo de proyecto), T-8 (el puente PC–celular) y T-31 (el plan completo).
 **Decisión:** opción A de Q-328: T-1, empezando por la herramienta personal. Se abre como frente propio, **Tipos de proyecto** (prefijo `TI`), y no como una receta de Plantillas: las recetas dependen de cómo corre la app (escritorio, página, consola); el tipo, de para quién se hace, y cambia la forma de los hitos.
 **Motivo:** es lo que más usa el usuario y ya choca con el framework en sus herramientas (el hueco de D-077 en el propio Iridium). El juego se escribe cuando haya uno de verdad para probarlo.
+
+## D-211 — El design system vive solo en `docs/diseno/`, con o sin skills de diseño
+- **Fecha:** 2026-11-28
+- **Ámbito:** framework
+- **Hito o paso:** 10 (Q-332 A)
+- **Estado:** vigente
+
+**Contexto:** `SKILL.md` › Las maquetas y `06-ui.md` › Maquetas ponen el design system en `docs/diseno/` (lo que muestra Diseño y revisa el control), pero la nota «Con impeccable» de `06-ui.md` y `integraciones.md` mandaban, con impeccable instalada, un `DESIGN.md` aparte como fuente. Con impeccable, un proyecto podía terminar con dos design systems y Diseño mostrando uno.
+**Decisión:** `docs/diseno/` (`tokens.css`, `piezas.css`, las maquetas) es la única fuente. impeccable, las skills de diseño de Anthropic (`design:*`, `frontend-design`) y cualquier otra, si están, trabajan sobre esas maquetas: no crean `DESIGN.md` ni otro archivo de tokens.
+**Motivo:** lo mismo para quien tiene las skills y quien no, y lo que se diseña se ve en Diseño.
+**Consecuencias:** T-146: `integraciones.md` y la nota de `06-ui.md` se reescriben (qué aporta cada skill y dónde deja lo suyo); un `DESIGN.md` que ya exista pasa a `docs/diseno/` como dice D-115, con su novedad (`Solo si: DESIGN.md`). Este proyecto ya cumple.

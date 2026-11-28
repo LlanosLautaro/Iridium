@@ -27,6 +27,7 @@
 - [x] Escribir la receta «Pruebas sin ventanas», mudar la actualización sola a `recetas/` y avisar con la novedad (PL-I1)
 - [x] Ponerse al día en tu app de Electron y ver que sus pruebas no se ven (T-81, Q-327)
 - [x] La calidad de las recetas y cerrar el frente
+- [ ] Una sola fuente del design system: reescribir `integraciones.md` y la nota de `06-ui.md`, con su novedad (T-146, D-211, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
