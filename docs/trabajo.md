@@ -754,9 +754,6 @@ Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el 
 Estado: nueva · Idea: usuario · Fecha: 2026-11-28
 El texto completo está en su nota. Estaba escrito en la nota de T-148 y se separó en su propia idea el 2026-11-28.
 
-## T-150 — awdawd
-Estado: pendiente · Idea: usuario · Fecha: 2026-11-28
-
 ## T-151 — Un commit solo de docs/ no arma ni reinicia Iridium
 Estado: hecho · Frente: Compartir · Fecha: 2026-11-28 · Origen: lo reportó el usuario
 Anotar, evaluar o aprobar una idea (y responder una pregunta o poner al día el estado) hace un commit que solo toca `docs/`, que no va en la app; igual contaba como «sin armar» y Actualizar solo armaba y reiniciaba Iridium (el 2026-11-28, a las 14:12 y a las 14:23, por los commits de T-148).
