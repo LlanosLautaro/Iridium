@@ -35,7 +35,7 @@ import { fijarCarpetaFramework } from './infra/novedades-framework'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
-import { Registro } from './infra/registro'
+import { nombreDelDia, Registro } from './infra/registro'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
@@ -328,12 +328,15 @@ const deTools = (archivo: string) =>
   app.isPackaged ? join(process.resourcesPath, archivo) : join(app.getAppPath(), 'tools', archivo)
 /**
  * La ventanita «Actualizando Iridium…» (T-128): con IRIDIUM_OCULTA, fuera de la pantalla como la ventana; con
- * IRIDIUM_VENTANA_REGISTRO, anota ahí lo que muestra (`tools/probar-instalador.ts`).
+ * IRIDIUM_VENTANA_REGISTRO, anota ahí lo que muestra (`tools/probar-instalador.ts`); si no, en `registros/ventanita-<día>.log`,
+ * con los del día: una versión que no entró al cerrar no dejaba rastro (2026-11-28).
  */
 const ventanaActualizando: VentanaActualizando = {
   script: deTools('ventana-actualizando.ps1'),
   ...(oculta ? { afuera: true } : {}),
-  ...(process.env.IRIDIUM_VENTANA_REGISTRO ? { registro: process.env.IRIDIUM_VENTANA_REGISTRO } : {}),
+  registro:
+    process.env.IRIDIUM_VENTANA_REGISTRO ??
+    join(carpetaDatos, 'registros', `ventanita-${nombreDelDia(Date.now())}`),
 }
 const vigiaVersion =
   release && !instalada
@@ -681,6 +684,7 @@ if (pasarALaInstalada) {
           version: app.getVersion(),
           commit: armadoEnUso.commit,
           sinGuardar: armadoEnUso.sinGuardar,
+          anotar: (t) => registro.escribir(t),
         })
           .then((l) => l && registro.escribir(`Publicar: manda ${app.getVersion()} a GitHub`))
           .catch((e) => registro.escribir(`Publicar: no se pudo lanzar (${e})`))
@@ -850,6 +854,9 @@ if (pasarALaInstalada) {
                 registro.escribir(`Versión nueva: se pone al cerrar${reiniciar ? ' y se abre' : ''}`),
             )
             .catch((e) => registro.escribir(`Versión nueva: no se pudo lanzar el ayudante: ${e}`))
+          // Lo último del registro (la versión que se pone al cerrar) se perdía: la app salía antes de escribirlo.
+          registro.escribir('Cierra Iridium')
+          await Promise.race([registro.listo(), new Promise((r) => setTimeout(r, 1000))])
           app.quit()
         })
     })

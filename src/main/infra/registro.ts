@@ -6,7 +6,8 @@ import { join } from 'node:path'
 
 export const DIAS_DE_REGISTRO = 14
 const DIA = 24 * 3_600_000
-const NOMBRE = /^(\d{4})-(\d{2})-(\d{2})\.log$/
+/** `2026-10-29.log` y los de otro registro del mismo día (`ventanita-2026-10-29.log`). */
+const NOMBRE = /^(?:[a-z]+-)?(\d{4})-(\d{2})-(\d{2})\.log$/
 
 const dos = (n: number) => String(n).padStart(2, '0')
 

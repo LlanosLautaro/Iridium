@@ -189,6 +189,12 @@ function MirarInstalada {
       if ((Huella) -and (Huella) -ne $huellaAntes) {
         if ($Abrir) { Mostrar 'abriendo' } else { Mostrar 'lista' }
       } else {
+        # Para revisar después por qué no entró (el registro de la ventanita queda con los del día): qué seguía corriendo
+        # desde la carpeta de Iridium (un archivo en uso frena al instalador) y si se lo vio correr.
+        $vivos = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$Carpeta\", [StringComparison]::OrdinalIgnoreCase)
+          } | ForEach-Object { "$($_.Name) ($($_.ProcessId))" })
+        Anotar "no entró: instalador visto=$($script:vioInstalador); seguían desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' }); pendiente: $(if ($Pendiente) { @(Get-ChildItem -LiteralPath $Pendiente -Filter '*.exe' -ErrorAction SilentlyContinue | ForEach-Object Name) -join ', ' })"
         $motivo = 'Se va a probar de nuevo la próxima vez que cierres Iridium.'
         if ($Abrir -and (Test-Path -LiteralPath $exe)) {
           $motivo += ' Se abre la de antes.'

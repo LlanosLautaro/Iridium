@@ -1,9 +1,9 @@
 // Publicar sola (T-132): la app de uso diario sube a GitHub la versión que está usando, así la otra PC (las copias
 // instaladas, D-171) recibe siempre lo mismo que usa el usuario, sin `pnpm publicar` a mano. Corre
-// `tools/publicar.ts` suelto y escondido desde la carpeta del código; lo que escribe queda en `release/publicar.log`.
+// `tools/publicar.ts` suelto y escondido desde la carpeta del código; lo que escribe se suma a `release/publicar.log`.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { debePublicar, type IntentoPublicar } from '../../compartido/actualizar'
+import { type IntentoPublicar, porQueNoPublicar } from '../../compartido/actualizar'
 import { lanzarSuelto } from './ventana-actualizando'
 
 /**
@@ -13,7 +13,7 @@ import { lanzarSuelto } from './ventana-actualizando'
 export function comandoPublicar(commit: string, version: string): string {
   return [
     'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command',
-    `"& node --experimental-strip-types tools/publicar.ts --commit ${commit} --version ${version} 2>&1 | Out-File -Encoding utf8 release/publicar.log"`,
+    `"& node --experimental-strip-types tools/publicar.ts --commit ${commit} --version ${version} 2>&1 | Out-File -Append -Encoding utf8 release/publicar.log"`,
   ].join(' ')
 }
 
@@ -41,11 +41,22 @@ export async function publicarSola(o: {
   comando?: (commit: string, version: string) => string
   lanzar?: (comando: string, carpeta: string) => Promise<void>
   ahora?: number
+  /** El registro del día: también por qué no se publica. */
+  anotar?: (texto: string) => void
 }): Promise<boolean> {
   const ahora = o.ahora ?? Date.now()
   const ultimo = await leerIntento(o.archivo)
-  if (!debePublicar({ version: o.version, commit: o.commit, sinGuardar: o.sinGuardar, ultimo, ahora }))
+  const motivo = porQueNoPublicar({
+    version: o.version,
+    commit: o.commit,
+    sinGuardar: o.sinGuardar,
+    ultimo,
+    ahora,
+  })
+  if (motivo) {
+    o.anotar?.(`Publicar: no manda ${o.version} (${motivo})`)
     return false
+  }
   await mkdir(dirname(o.archivo), { recursive: true })
   await writeFile(o.archivo, JSON.stringify({ version: o.version, fecha: ahora }))
   await (o.lanzar ?? lanzarSuelto)((o.comando ?? comandoPublicar)(o.commit, o.version), o.codigo)

@@ -13,3 +13,6 @@ release-tmp/
 docs/revision/*.png
 # La app de hoy al lado de las maquetas (DS-7): son los proyectos reales (D-082).
 docs/diseno/app-hoy/
+# electron-vite deja la configuración armada al lado mientras la carga: `tools/armado.ts` la veía como un cambio sin
+# commitear y ninguna versión se publicaba sola (D-191, 2026-11-28).
+electron.vite.config.*.mjs

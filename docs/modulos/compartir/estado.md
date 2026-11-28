@@ -59,6 +59,11 @@ La construcción y la calidad (hito 8) están completas. Lanzado con el hito 9 (
 | CO-I11 | El Iridium de esta PC instalado, con el instalador de cada armado (Q-304 A, D-198) | hecho, aprobada (Q-306, 2026-11-26: abre instalado, con sus datos, se actualiza y el navegador anda) |
 
 ## Log de iteraciones
+### Arreglo y registros (2026-11-28)
+- **La publicación sola (D-191) no corría nunca:** cada armado traía `sinGuardar: true`. **Causa:** electron-vite deja `electron.vite.config.<hora>.mjs` en la raíz mientras carga la configuración, y `tools/armado.ts` mira `git status` justo en ese momento. **Arreglo:** el archivo va en `.gitignore`; prueba en `t132-actualizaciones` (falla sin el arreglo). El arreglo anterior del mismo día (Rollup) no alcanzaba: la regla quedaba en «nunca» porque `sinGuardar` era siempre verdadero.
+- **La 1.6.7 no entró al cerrar (12:38):** el instalador no la puso y no quedó rastro. **Registros nuevos:** el cierre se escribe antes de salir (se perdía), la ventanita anota en `registros/ventanita-<día>.log` y, si la versión no entra, qué seguía corriendo desde la carpeta de Iridium; cada armado guarda su log en `release/armados/` (20), `publicar.log` se suma y el registro dice por qué no se publica. Dónde mirar: `herramientas-ia.md` › Registros. La causa del cierre se ve con la próxima versión (Q-334).
+- De paso: dos rutas con `\a` en `tools/actualizar.ps1` estaban rotas (salían «releasectualizacion.log»).
+
 ### CO-I11 — El Iridium de esta PC, instalado (2026-11-26, Q-304 A, D-198)
 - **Por qué:** la app de uso diario corría desde `release/win-unpacked` y cualquier cosa abierta desde ahí trababa la versión nueva (seis arreglos de lo mismo). Q-305: el arreglo del 2026-11-25 entró bien dos veces.
 - **Hecho:** cada armado arma también el instalador en `release/instalador` y anota dónde está el código; con Iridium cerrado lo instala en el acto, abierto lo baja Iridium de esa carpeta (servida por él mismo) y entra al cerrar o con Actualizar, como en la otra PC. La app de `win-unpacked` abre la instalada y se cierra; publicar sola sube solo la versión en uso. Se va `pnpm acceso-directo`. Detalle en `diseno-tecnico.md` › Iridium instalado en esta PC.

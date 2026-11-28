@@ -378,13 +378,21 @@ describe('el registro del día', () => {
       expect(lineaDeRegistro(AHORA, 'falló:\n  algo')).toBe('12:00:00 falló: · algo\n')
       await writeFile(join(dir, '2026-10-01.log'), 'viejo\n')
       await writeFile(join(dir, '2026-10-20.log'), 'reciente\n')
+      // Los de la ventanita de actualización (2026-11-28) siguen la misma regla.
+      await writeFile(join(dir, 'ventanita-2026-10-01.log'), 'viejo\n')
+      await writeFile(join(dir, 'ventanita-2026-10-20.log'), 'reciente\n')
       await writeFile(join(dir, 'otro.txt'), 'no es un registro\n')
       const r = new Registro(dir, () => AHORA)
       r.escribir('Arranca Iridium')
       r.escribir('Error del motor en Alfa: falla')
       await r.listo()
       await r.limpiar()
-      expect((await readdir(dir)).sort()).toEqual(['2026-10-20.log', '2026-10-29.log', 'otro.txt'])
+      expect((await readdir(dir)).sort()).toEqual([
+        '2026-10-20.log',
+        '2026-10-29.log',
+        'otro.txt',
+        'ventanita-2026-10-20.log',
+      ])
       expect(await readFile(join(dir, '2026-10-29.log'), 'utf8')).toBe(
         '12:00:00 Arranca Iridium\n12:00:00 Error del motor en Alfa: falla\n',
       )

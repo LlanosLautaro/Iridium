@@ -224,7 +224,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 ## Errores y registros
 - **Al usuario:** como define F-5, en la conversación del proyecto, en palabras simples y con qué hacer (iniciar sesión, esperar a tal hora, Seguí). La frontera traduce los errores del SDK a unos pocos motivos propios (`sin-sesión`, `uso-agotado`, `falla`, `detenida`).
 - **Archivos mal formados:** nunca rompen una pantalla: se muestra lo que se entiende y el resto como texto.
-- **Registro:** un archivo por día en `%APPDATA%\Centro de Desarrollo\registros\`, se borran los de más de 14 días. Guarda arranques, errores del motor con su motivo y fallas de lectura; nunca el texto de las conversaciones.
+- **Registro:** un archivo por día en `%APPDATA%\Centro de Desarrollo\registros\`, se borran los de más de 14 días. Guarda arranques y cierres, errores del motor con su motivo, fallas de lectura, las actualizaciones y la publicación sola (también por qué no se publica); nunca el texto de las conversaciones. La ventanita de actualización escribe al lado (`ventanita-AAAA-MM-DD.log`, con la misma limpieza) y cada armado guarda su log en `release\armados\` (los últimos 20). Dónde mirar cada uno: `herramientas-ia.md` › Registros.
 - **Fallas inesperadas** en el proceso principal: se registran y la sesión afectada pasa a «error»; las demás siguen.
 
 ## Estructura del repo

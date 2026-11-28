@@ -5,10 +5,11 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { debePublicar, REINTENTO_PUBLICAR_MS } from '../src/compartido/actualizar'
+import { debePublicar, porQueNoPublicar, REINTENTO_PUBLICAR_MS } from '../src/compartido/actualizar'
 import { type Actualizable, Actualizador } from '../src/main/infra/actualizador'
 import { publicarSola } from '../src/main/infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from '../src/main/infra/puente-navegador'
+import { armado } from '../tools/armado'
 import { armarVersion } from './muestras/version-armada'
 
 const carpetas: string[] = []
@@ -111,8 +112,36 @@ describe('publicar sola la versión en uso', () => {
       'C:\\codigo',
     )
     expect(JSON.parse(await readFile(archivo, 'utf8'))).toEqual({ version: '1.0.24', fecha: 5000 })
-    expect(await publicarSola({ ...o, ahora: 6000 })).toBe(false)
+    const anotar = vi.fn()
+    expect(await publicarSola({ ...o, ahora: 6000, anotar })).toBe(false)
     expect(lanzar).toHaveBeenCalledTimes(1)
+    // No publicar deja su motivo en el registro del día: sin él, no había rastro de por qué no se publicaba.
+    expect(anotar).toHaveBeenCalledWith('Publicar: no manda 1.0.24 (ya se mandó hace menos de seis horas)')
+  })
+
+  it('dice por qué no publica', () => {
+    const base = { version: '1.0.24', commit: 'dcb2d29', sinGuardar: false, ultimo: null, ahora: 0 }
+    expect(porQueNoPublicar(base)).toBeNull()
+    expect(porQueNoPublicar({ ...base, sinGuardar: true })).toContain('cambios sin commitear')
+    expect(porQueNoPublicar({ ...base, version: '0.1.0' })).toContain('no tiene número')
+  })
+
+  // El 2026-11-28: ninguna versión se publicaba sola porque electron-vite deja su configuración armada
+  // (`electron.vite.config.<hora>.mjs`) al lado mientras la carga, y `armado()` la veía como un cambio sin commitear.
+  it('la configuración armada de electron-vite no cuenta como un cambio sin commitear', async () => {
+    const repo = await temporal()
+    const git = (...a: string[]) => execFileSync('git', a, { cwd: repo, stdio: 'ignore', windowsHide: true })
+    git('init', '-q')
+    git('config', 'user.email', 'alfa@ejemplo.com')
+    git('config', 'user.name', 'Alfa')
+    await copyFile(join(import.meta.dirname, '..', '.gitignore'), join(repo, '.gitignore'))
+    git('add', '.')
+    git('commit', '-q', '-m', 'inicio')
+    await writeFile(join(repo, 'electron.vite.config.1795879897156.mjs'), 'export default {}\n')
+    expect(armado(repo).sinGuardar).toBe(false)
+    await mkdir(join(repo, 'src'))
+    await writeFile(join(repo, 'src', 'nuevo.ts'), 'export {}\n')
+    expect(armado(repo).sinGuardar).toBe(true)
   })
 
   it('con el archivo roto, publica igual', async () => {
@@ -290,8 +319,8 @@ describe('Publicar sola en la app armada', () => {
       { cwd: raiz, stdio: 'ignore', windowsHide: true },
     )
     const principal = await readFile(join(salida, 'main', 'index.js'), 'utf8')
-    const regla = principal.slice(principal.indexOf('function debePublicar('))
+    const regla = principal.slice(principal.indexOf('function porQueNoPublicar('))
     expect(regla.slice(0, regla.indexOf('\n}'))).toContain('d.sinGuardar')
-    expect(principal).toMatch(/debePublicar\(\{[^}]*sinGuardar/)
+    expect(principal).toMatch(/porQueNoPublicar\(\{[^}]*sinGuardar/)
   }, 120_000)
 })

@@ -46,7 +46,7 @@
 
 ## En qué estamos ahora
 **2026-11-27, Tipos de proyecto abierto** (Q-328 A, D-210): la guía según el tipo de proyecto (T-1), empezando por la herramienta personal. La propuesta (`modulos/tipos/propuesta.md`): un dato nuevo, el tipo (app, herramienta personal, juego), y los hitos que cambian en una herramienta: la exploración más corta, el lanzamiento pasa a «Ponerla en uso» y la operación sin preguntas periódicas. Espera Q-329 a Q-331.
-**2026-11-28, arreglo de Compartir:** la publicación sola de la versión en uso (D-191) no había corrido nunca: al armar, el empaquetador (Rollup 4.65) dejaba la regla de publicar en «nunca». Arreglado, con una prueba que arma el proceso principal y mira la regla; entra con el próximo armado y publica cinco minutos después de abrir (queda en `release/publicar.log`).
+**2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Espera Q-334.
 **Antes, el 2026-11-27:** Plantillas (1.6.0), Abrir (1.5.0) y Diseño (1.4.0) cerrados; la fila de D-166 quedó hecha. El resumen de lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
 Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
 
@@ -68,6 +68,11 @@ Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que e
   Contexto: T-147 (las skills de diseño como requisito). Serían impeccable, `frontend-design` y el complemento `design` de Anthropic; se instalan desde sus tiendas, no se copian (las licencias no siempre dejan). El framework anda sin ellas (D-113): mejoran el diseño, no lo habilitan. `design` trae además conectores (Figma y otros) que piden cuenta.
   Opciones: A) Iridium las revisa al abrir y, si falta alguna, avisa en Skills con un botón «Instalar» (recomendada: un clic, la persona sabe qué entra en su Claude, y si una tienda falla Iridium sigue andando) · B) Iridium las instala solo en sus conversaciones, sin preguntar (nadie tiene que hacer nada; instala cosas en la cuenta de otro sin avisarle y una descarga que falla demora el primer chat) · C) Solo recomendarlas en la guía de instalación
 
+- **Q-334 — Probá que la versión nueva entre al cerrar Iridium**
+  Tipo: prueba · Frente: Compartir
+  Contexto: la 1.6.7 ya está lista y no entró al cerrar a las 12:38; desde la próxima versión, si no entra, el registro dice por qué. Armá lo de hoy con Actualizar (abajo), esperá «Versión nueva lista» y cerrá Iridium con la X, no con Reiniciar. Si algo falla, la IA lo lee en el registro.
+  - [ ] Al cerrar, la ventanita dice «Iridium está actualizado»
+  - [ ] Al abrirlo, Ajustes › Acerca de muestra un número más alto que 1.6.7
 ## Próximo paso
 Con Q-329 a Q-331 respondidas: registrar las decisiones y escribir la definición de Tipos de proyecto (la herramienta personal hito por hito).
 **Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/propuesta.md` y las respuestas de Q-329 a Q-331.

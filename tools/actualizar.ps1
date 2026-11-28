@@ -107,6 +107,15 @@ function AppCompleta([string]$carpeta) {
 if (Test-Path -LiteralPath $falloArmado) { Remove-Item -LiteralPath $falloArmado -Force }
 $marca = [ordered]@{ pid = $PID; desde = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss') }
 [IO.File]::WriteAllText($armando, ($marca | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
+# El log del armado anterior pasa a `release\armados\` (los últimos 20): un armado que se cortó o falló se puede leer
+# después aunque se haya armado otra vez (2026-11-28: uno se cortó y el siguiente borró su rastro).
+$historial = Join-Path $Release 'armados'
+if (Test-Path -LiteralPath $log) {
+  New-Item -ItemType Directory -Force -Path $historial | Out-Null
+  $nombre = 'armado-' + (Get-Item -LiteralPath $log).LastWriteTime.ToString('yyyy-MM-dd_HH-mm-ss') + '.log'
+  Move-Item -LiteralPath $log -Destination (Join-Path $historial $nombre) -Force
+  Get-ChildItem -LiteralPath $historial -Filter 'armado-*.log' | Sort-Object Name -Descending | Select-Object -Skip 20 | Remove-Item -Force
+}
 [IO.File]::WriteAllText($log, "Armado del $($marca.desde)`r`n", [Text.UTF8Encoding]::new($false))
 
 # Lo que se arma se marca recién al final: mientras falte `lista.json`, nadie toma la carpeta a medio armar.
@@ -169,7 +178,7 @@ if (-not $prueba) {
   # pasa a la instalada. Si no, `win-unpacked` se pone al día ya.
   if (-not $deAntes) {
     & $cambiar -Release $Release
-    if ($LASTEXITCODE -ne 0) { Decir 'No se pudo poner al día release\win-unpacked (detalle en releasectualizacion.log); sigue igual.' 'Yellow' }
+    if ($LASTEXITCODE -ne 0) { Decir 'No se pudo poner al día release\win-unpacked (detalle en release\actualizacion.log); sigue igual.' 'Yellow' }
   }
   $abierta = @(Get-CimInstance Win32_Process | Where-Object {
       $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$instalada\", [StringComparison]::OrdinalIgnoreCase) -and

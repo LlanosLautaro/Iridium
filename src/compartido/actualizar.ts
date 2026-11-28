@@ -105,14 +105,25 @@ export interface IntentoPublicar {
  * siempre lo que el usuario usa. No si se armó con cambios sin commitear (ningún commit la describe) o sin número; la
  * misma versión no se vuelve a mandar hasta un rato después (si ya está publicada, `tools/publicar.ts` no hace nada).
  */
-export function debePublicar(d: {
+export function debePublicar(d: DatosPublicar): boolean {
+  return porQueNoPublicar(d) === null
+}
+
+export interface DatosPublicar {
   version: string
   commit: string
   sinGuardar: boolean
   ultimo: IntentoPublicar | null
   ahora: number
-}): boolean {
-  if (d.sinGuardar || !/^[0-9a-f]{4,40}$/.test(d.commit)) return false
-  if (!/^\d+\.\d+\.\d+$/.test(d.version) || d.version === '0.1.0') return false
-  return !(d.ultimo?.version === d.version && d.ahora - d.ultimo.fecha < REINTENTO_PUBLICAR_MS)
+}
+
+/** Por qué no se publica (va al registro del día: sin él, no publicar no deja rastro), o null si se publica. */
+export function porQueNoPublicar(d: DatosPublicar): string | null {
+  if (d.sinGuardar) return 'se armó con cambios sin commitear fuera de docs/'
+  if (!/^[0-9a-f]{4,40}$/.test(d.commit)) return `el commit armado no es válido («${d.commit}»)`
+  if (!/^\d+\.\d+\.\d+$/.test(d.version) || d.version === '0.1.0')
+    return `la versión no tiene número (${d.version})`
+  if (d.ultimo?.version === d.version && d.ahora - d.ultimo.fecha < REINTENTO_PUBLICAR_MS)
+    return 'ya se mandó hace menos de seis horas'
+  return null
 }
