@@ -3938,3 +3938,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A: Iridium suma a la instrucción de cada chat de proyecto una línea con lo que hay, solo si hay algo, y la repite al final del turno si llegó algo nuevo mientras trabajaba. No es un mecanismo del framework que corra en cualquier Claude Code (opción B).
 **Motivo:** usa los mismos lectores que la pantalla, así la IA y el usuario ven lo mismo; casi todo ya está hecho. La opción B tiene sentido cuando alguien use el framework sin Iridium.
 **Consecuencias:** las respuestas y los comentarios se procesan; las ideas y las novedades solo se mencionan, para no desviar del Próximo paso (en el avance solo, sigue con su paso). Con mucho volumen dice cantidades y los primeros códigos. Informa, no pide trabajo (D-196).
+
+## D-216 — Plantillas se reabre como «Biblioteca»: lo que la IA sabe al trabajar, en un solo frente
+- **Fecha:** 2026-11-28
+- **Ámbito:** framework; frente Plantillas, que pasa a llamarse Biblioteca (la carpeta sigue siendo `modulos/plantillas/`)
+- **Hito o paso:** 10; T-149 (Q-337)
+- **Estado:** vigente
+
+**Contexto:** T-149 (una biblioteca propia de diseño y desarrollo) se parecía a T-143 (estilos y movimiento), T-146 (una sola fuente del design system), T-147 (las skills de diseño), T-118 (un MCP propio) y a las recetas de Plantillas. El usuario propuso un gran frente del framework con sub-frentes; un frente no tiene sub-frentes, así que lo que serían sub-frentes son tramos de su ruta.
+**Decisión:** opción A de Q-337: Plantillas se reabre como «Biblioteca», el frente de lo que la IA sabe mientras trabaja (recetas, diseño, patrones, referencias con su fuente). Su ruta: una sola fuente del design system (T-146) → el índice y la forma de una entrada → las recetas y la guía de impeccable (D-113) adentro → estilos y movimiento (T-143) → las skills de afuera como extra (T-147) → que la IA la consulte con herramientas propias (T-118) → la parte de juegos. Tipos de proyecto sigue aparte: decide qué hitos recorre un proyecto, no lo que sabe la IA.
+**Motivo:** un solo lugar para el conocimiento, sin frenar Tipos, que está a mitad de camino; sigue el camino de D-113 (lo de afuera en nuestras palabras, con su fuente y su licencia).
+**Consecuencias:** la biblioteca se lee por partes, desde un índice, como las referencias (cargarla entera encarece cada chat); cada entrada lleva fecha y fuente, y dice para qué tipos de proyecto vale (D-213). Las skills de diseño de afuera pasan a ser un extra: Q-333 vuelve con ese marco. `Frente: Plantillas` y `Frente: Biblioteca` nombran lo mismo.

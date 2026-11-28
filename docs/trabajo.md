@@ -725,7 +725,7 @@ Evaluada el 2026-11-27: chico, del Núcleo (el framework y su control, D-086). P
 En otro proyecto, `docs/scripts.md` tenía `**Ejecutar:** \`powershell … compactar-wsl.ps1\` (en una terminal de administrador)`: el texto después del comando hace que el lector no lo tome como script (pide que la línea termine en la comilla), y Scripts dijo «no tiene scripts con una línea Ejecutar:» sin que el control avisara. Fallé yo al escribirla (la explicación iba en la descripción), pero el framework no lo dice y el control solo revisa los scripts que ya se leyeron. Qué haría falta: que el control marque una línea que empieza con **Ejecutar:**/**Abrir:** y no se lee («lo que sigue al comando va en la descripción»), y una frase en `SKILL.md` › Los scripts: la línea de acción lleva solo el comando, nada después. Aparte: un script que necesita administrador no tiene forma de pedirlo desde el botón; allí lo resolví con un script que se vuelve a abrir pidiendo permiso.
 
 ## T-143 — Un catálogo de estilos y de movimiento para los design systems
-Estado: nueva · Idea: usuario · Fecha: 2026-11-25 · Origen: Q-299
+Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-25 · Origen: Q-299, D-216
 Evaluada el 2026-11-27: grande, del framework (`referencias/06-ui.md` y sus plantillas), partiendo de los tokens de Pulido. Necesita algo tuyo antes: qué estilos y movimientos van primero, y mirar una maqueta del catálogo; después cada tanda puede ir sola.
 Una colección que crece con el tiempo y que cualquier proyecto puede usar: estilos visuales (vidrio esmerilado y sus variantes, entre otros) y un lenguaje de movimiento de interfaces futuristas (FUI): pulso, brillo, parpadeo, barrido de radar, luz que cruza, anillos que giran, líneas de pantalla, «glitch», datos que corren, entradas y salidas, como tokens y piezas reutilizables, no atados a un componente. Pulido (D-197) es el primer uso: sus tokens de acento, brillo y duraciones serían la base. Iría en el framework (`referencias/06-ui.md` y sus plantillas), para que la IA lo use en los otros proyectos.
 
@@ -739,11 +739,11 @@ Estado: hecho · Idea: IA · Fecha: 2026-11-27 · Origen: PL-I1 · Tamaño: chic
 Las novedades se comparan con la fecha `**Framework:**` del proyecto: una novedad con la misma fecha cuenta como vista. Si un proyecto se puso al día hoy y después se suma otra novedad de hoy, no la ve. Hoy no le pasa a nadie (el único con fecha de hoy es Iridium, que ya la cumple). Arreglo posible: que **Ponerse al día** escriba también la última novedad hecha, o que el lector cuente por título dentro del mismo día; va con el lector, el control y sus pruebas. Hecho (2026-11-27): **Ponerse al día** pide anotar la fecha y el título de la última (`**Framework:** 2026-11-27 · Las pruebas no ocupan la pantalla del usuario`) y las del mismo día que vienen después siguen siendo nuevas; sin título, como antes. El control marca dos novedades del mismo día con el mismo título.
 
 ## T-146 — Una sola fuente del design system, con o sin impeccable
-Estado: pendiente · Idea: IA · Frente: Plantillas · Fecha: 2026-11-28 · Origen: Q-332
+Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-332
 El framework se contradice: `SKILL.md` › Las maquetas y `06-ui.md` › Maquetas ponen el sistema en `docs/diseno/tokens.css` y `piezas.css` (lo que muestra Diseño), pero la nota «Con impeccable» de `06-ui.md` y `integraciones.md` dicen que, si impeccable está instalada, la fuente es un `DESIGN.md` en la raíz. Con impeccable, la IA puede armar los dos y Diseño muestra uno solo. Además, las skills de diseño de Anthropic (`design:*`) no se nombran. Decidido en Q-332 A (D-211): `docs/diseno/` es la única fuente; se reescriben `integraciones.md` y la nota de `06-ui.md`, con su novedad.
 
 ## T-147 — Las skills de diseño, como requisito de Iridium
-Estado: nueva · Idea: usuario · Frente: Plantillas · Fecha: 2026-11-28 · Origen: Q-332
+Estado: nueva · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-332
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
 
 ## T-148 — Avisos para la IA al empezar un chat
@@ -751,8 +751,9 @@ Estado: pendiente · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Orig
 Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el framework le dice que mire las respuestas y los comentarios de la Revisión «al empezar», pero en la práctica lee `estado.md` y lo que pide su Próximo paso, y las ideas nuevas, las novedades del framework o una respuesta que llegó con la sesión abierta pueden quedar sin ver. Iridium ya cuenta todo eso para la Bandeja y la tarjeta: alcanza con sumar a la instrucción de cada chat de proyecto una línea con lo que hay (respuestas sin procesar, comentarios abiertos, ideas sin evaluar, novedades del framework), solo si hay algo, y la misma línea al final del turno si llegó algo nuevo mientras trabajaba. Es informar, no pedir trabajo, así que no choca con D-196. Mediano, del frente Orden; lo puede hacer sola una vez aprobada.
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
-Estado: nueva · Idea: usuario · Fecha: 2026-11-28
+Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-337
 Evaluada el 2026-11-28: grande, del framework; no va directo. Junta lo que piden T-143 (catálogo de estilos y movimiento), T-146 (una sola fuente del design system), T-147 (las skills de diseño) y las recetas de Plantillas, y sigue el camino de D-113 (lo de afuera, en nuestras palabras, con su fuente). Propuesta de cómo ordenarlo como frente, en Q-337.
+Aprobada el 2026-11-28 (Q-337 A, D-216): Plantillas se reabre como Biblioteca, con esta idea como su eje; los tramos, en su ruta.
 El texto completo está en su nota. Estaba escrito en la nota de T-148 y se separó en su propia idea el 2026-11-28.
 
 ## T-151 — Un commit solo de docs/ no arma ni reinicia Iridium
