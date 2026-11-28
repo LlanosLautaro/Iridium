@@ -741,9 +741,10 @@ Las novedades se comparan con la fecha `**Framework:**` del proyecto: una noveda
 ## T-146 — Una sola fuente del design system, con o sin impeccable
 Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-332
 El framework se contradice: `SKILL.md` › Las maquetas y `06-ui.md` › Maquetas ponen el sistema en `docs/diseno/tokens.css` y `piezas.css` (lo que muestra Diseño), pero la nota «Con impeccable» de `06-ui.md` y `integraciones.md` dicen que, si impeccable está instalada, la fuente es un `DESIGN.md` en la raíz. Con impeccable, la IA puede armar los dos y Diseño muestra uno solo. Además, las skills de diseño de Anthropic (`design:*`) no se nombran. Decidido en Q-332 A (D-211): `docs/diseno/` es la única fuente; se reescriben `integraciones.md` y la nota de `06-ui.md`, con su novedad.
+Cambia el 2026-11-28 (Q-333, D-219): sin skills de diseño de afuera, `integraciones.md` sale del framework y la nota «Con impeccable» de `06-ui.md` también (con lo que nombre impeccable en `SKILL.md`, las referencias de los hitos y lo que Iridium lea de eso); la novedad pide pasar un `DESIGN.md` que exista a `docs/diseno/` (D-115).
 
 ## T-147 — Las skills de diseño, como requisito de Iridium
-Estado: nueva · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-332
+Estado: descartado (Q-333, D-219: Iridium tiene su propio sistema de diseño, sin skills de afuera) · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-332
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
 
 ## T-148 — Avisos para la IA al empezar un chat

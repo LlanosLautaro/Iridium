@@ -3960,3 +3960,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** el interruptor «Avance solo» y sus condiciones se mudan a Ajustes › Capacidades, lo primero de la sección; no queda copia en IA. Capacidades aparece siempre (antes, solo si el motor decía sus conectores); el navegador, la PC y los conectores siguen dependiendo de eso. Sigue apagado de entrada, y el ajuste de cada proyecto (Ajustes › Este proyecto) no cambia: el global apagado manda sobre todos.
 **Motivo:** es una capacidad de la IA (qué puede hacer sin que estés), como el navegador o la PC; un solo lugar evita dos interruptores que digan cosas distintas.
 **Consecuencias:** quien ya lo tenía prendido lo sigue teniendo (es el mismo ajuste guardado). Si los proyectos nuevos tienen que empezar con el avance solo apagado, se decide en Q-338.
+
+## D-218 — La herramienta personal, aprobada hito por hito
+- **Fecha:** 2026-11-28
+- **Ámbito:** framework; frente Tipos de proyecto
+- **Hito o paso:** 10; frente Tipos de proyecto, paso 2 (Q-335)
+- **Estado:** vigente
+
+**Contexto:** `modulos/tipos/definicion.md` › Hito por hito decía cómo recorre los hitos una herramienta personal; la investigación (`modulos/tipos/investigacion.md`) mostró que en las herramientas del usuario la comparación con lo que ya existía decidió construir, y que el lanzamiento entero no se usó.
+**Decisión:** opción A de Q-335: la definición se aprueba así, con la exploración corta (la comparación sí, el mercado no).
+**Motivo:** ahorra lo que no se usó y conserva lo que sirvió.
+**Consecuencias:** sigue la UX del frente: elegir el tipo en Nuevo proyecto, verlo y cambiarlo en la tarjeta, y los hitos con su nombre en el Mapa.
+
+## D-219 — Iridium no depende de skills de diseño de afuera
+- **Fecha:** 2026-11-28
+- **Ámbito:** framework; frente Biblioteca
+- **Hito o paso:** 10; Q-333 (respuesta «Otro»)
+- **Estado:** vigente
+
+**Contexto:** con D-216 las skills de diseño de afuera (impeccable, `frontend-design`, el complemento `design`) iban a ser un extra de la Biblioteca, y Q-333 preguntaba cómo llegaban a quien instala Iridium.
+**Decisión:** el usuario eligió otra cosa: quedan abandonadas. Iridium tiene su propio sistema para todo el diseño, en la Biblioteca, y el framework no nombra ni espera ninguna skill externa.
+**Motivo:** un solo sistema, el mismo para cualquiera que instale Iridium, sin tiendas, cuentas ni licencias de terceros de por medio.
+**Consecuencias:** T-147 se descarta y su paso de la ruta de Biblioteca también. T-146 cambia de alcance: en vez de reescribir `integraciones.md`, se saca del framework (y la nota «Con impeccable» de `06-ui.md`), con su novedad para los proyectos que la siguen; lo que valía de impeccable ya está en nuestras palabras (D-113) y lo que falte entra a la Biblioteca con su fuente. D-211 sigue: `docs/diseno/` es la única fuente; lo que dice de las skills que «trabajan sobre las maquetas» queda sin uso. Lo que el usuario tenga instalado en su Claude no se toca: solo deja de ser parte del método.

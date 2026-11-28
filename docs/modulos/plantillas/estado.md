@@ -18,7 +18,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
-**Reabierto el 2026-11-28 como «Biblioteca» (Q-337, D-216):** el frente de lo que la IA sabe mientras trabaja. Las recetas son su primera parte; suma el diseño (una sola fuente, estilos y movimiento), las skills de afuera como extra y, más adelante, que la IA la consulte con herramientas propias. Se lee por partes desde un índice; cada entrada con fecha, fuente y para qué tipos vale.
+**Reabierto el 2026-11-28 como «Biblioteca» (Q-337, D-216):** el frente de lo que la IA sabe mientras trabaja. Las recetas son su primera parte; suma el diseño (una sola fuente, estilos y movimiento), sin depender de skills de afuera (Q-333, D-219) y, más adelante, que la IA la consulte con herramientas propias. Se lee por partes desde un índice; cada entrada con fecha, fuente y para qué tipos vale.
 
 **Cerrado el 2026-11-27 (1.6.0).** PL-I1 probada en Q-327, todo bien: en tu app de Electron, Ponerse al día aplicó la receta y sus pruebas corren sin verse. La calidad sumó a la receta lo que la app recuerda de su ventana y lo que la trae al frente, con su novedad. T-81 hecha; sigue recibiendo recetas nuevas (T-1, la guía por tipo de proyecto, es la candidata).
 
@@ -29,11 +29,11 @@
 - [x] Escribir la receta «Pruebas sin ventanas», mudar la actualización sola a `recetas/` y avisar con la novedad (PL-I1)
 - [x] Ponerse al día en tu app de Electron y ver que sus pruebas no se ven (T-81, Q-327)
 - [x] La calidad de las recetas y cerrar el frente
-- [ ] Una sola fuente del design system: reescribir `integraciones.md` y la nota de `06-ui.md`, con su novedad (T-146, D-211, chico, sola)
+- [ ] Una sola fuente del design system, sin skills de afuera: sacar `integraciones.md` y lo que nombra impeccable en el framework, con su novedad (T-146, D-211, D-219, mediano, sola)
 - [ ] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216, mediano)
-- [ ] Pasar adentro las recetas y la guía de impeccable (T-149, mediano)
+- [ ] Pasar adentro las recetas y el repaso de las maquetas (T-149, mediano)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
-- [ ] Las skills de diseño de afuera, como un extra (T-147, Q-333, mediano)
+- [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
 
@@ -72,5 +72,5 @@
 - Pruebas: `or-novedades` con la novedad nueva; Vitest 1182 en verde; typecheck y lint sin errores.
 
 ## Próximo paso
-Escribir la fuente única del design system (T-146, la puede tomar el avance solo); después, `definicion-biblioteca.md` con el índice y la forma de una entrada, para aprobar.
-**Leer antes:** `decisiones.md` › D-211 y D-216; `ideas/T-149.md`; del framework, `referencias/integraciones.md` y `referencias/06-ui.md` › Maquetas.
+Escribir la fuente única del design system y sacar del framework las skills de afuera (T-146, D-219; la puede tomar el avance solo); después, `definicion-biblioteca.md` con el índice y la forma de una entrada, para aprobar.
+**Leer antes:** `decisiones.md` › D-211, D-216 y D-219; `ideas/T-149.md`; del framework, `referencias/integraciones.md` y `referencias/06-ui.md` › Maquetas.

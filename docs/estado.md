@@ -37,42 +37,32 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I5, las novedades del framework, probada en Q-312; cerrado el 2026-11-26, 1.3.0) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); sigue la fuente única del design system (T-146) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 1. Propuesta (espera Q-329 a Q-331) | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216), sin skills de diseño de afuera (D-219); sigue la fuente única del design system (T-146) | en curso |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 4. UX (espera Q-339) | en curso |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 
 ## En qué estamos ahora
-**2026-11-28, avance solo:** su interruptor general pasó de Ajustes › IA a Ajustes › Capacidades, lo primero de la sección, apagado de entrada (D-217); el de cada proyecto no cambia. Si los proyectos nuevos arrancan prendidos o apagados, en Q-338.
-**2026-11-28, Tipos de proyecto:** aprobada la propuesta (D-212 a D-214: la herramienta personal con sus hitos 1, 2, 9 y 10; el tipo en la ficha, elegido en Nuevo proyecto y cambiable por la IA; los proyectos viejos lo declaran con una novedad). La definición (`modulos/tipos/definicion.md`) y lo que se vio en tus herramientas, listos. Espera Q-335.
-**2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Después la 1.6.9 tampoco entró, ni con Actualizar (Q-334): la ventanita ahora corre ella misma el instalador una vez más, con Iridium cerrado del todo, y anota cómo terminó. Como tu 1.6.4 no trae eso, una instalación a mano (Q-336). Y anotar o evaluar ideas ya no arma ni reinicia Iridium: un commit solo de `docs/` no cuenta como versión nueva (T-151).
-**T-149, la biblioteca de diseño y desarrollo:** aprobada (Q-337 A, D-216). Plantillas se reabre como «Biblioteca»: recetas, diseño y lo que la IA sabe al trabajar, por tramos en su ruta; Tipos de proyecto sigue aparte.
-Aprobada T-148 (D-215): Iridium le va a avisar a la IA, al abrir cada chat, lo que la espera; está en la ruta de Orden para el avance solo. Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
+**2026-11-28, Tipos de proyecto:** aprobada la definición de la herramienta personal (Q-335 A, D-218). Escrita la UX (`modulos/tipos/ux.md`): el tipo se elige en Nuevo proyecto, se ve en la tarjeta junto al estado («● en uso · herramienta», una app no agrega nada), se cambia desde su menú, y el hito 9 de una herramienta se llama «Ponerla en uso». Espera Q-339.
+**Biblioteca, sin skills de afuera (Q-333, D-219):** Iridium tiene su propio sistema de diseño; impeccable y las demás dejan de ser parte del método (T-147 descartada). T-146 ahora también saca `integraciones.md` del framework; la puede tomar el avance solo.
+**Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
+**Avance solo:** el interruptor general está en Ajustes › Capacidades, apagado de entrada (D-217); cómo arrancan los proyectos nuevos, en Q-338.
 
 ## Preguntas abiertas
-- **Q-333 — ¿Cómo llegan las skills de diseño a quien instala Iridium?**
-  Tipo: decisión · Frente: Biblioteca
-  Contexto: con D-216 la biblioteca propia es la base y estas skills, un extra. T-147 (las skills de diseño como requisito). Serían impeccable, `frontend-design` y el complemento `design` de Anthropic; se instalan desde sus tiendas, no se copian (las licencias no siempre dejan). El framework anda sin ellas (D-113): mejoran el diseño, no lo habilitan. `design` trae además conectores (Figma y otros) que piden cuenta.
-  Opciones: A) Iridium las revisa al abrir y, si falta alguna, avisa en Skills con un botón «Instalar» (recomendada: un clic, la persona sabe qué entra en su Claude, y si una tienda falla Iridium sigue andando) · B) Iridium las instala solo en sus conversaciones, sin preguntar (nadie tiene que hacer nada; instala cosas en la cuenta de otro sin avisarle y una descarga que falla demora el primer chat) · C) Solo recomendarlas en la guía de instalación
-- **Q-335 — ¿Aprobás la definición de la herramienta personal?**
-  Tipo: decisión · frena · Frente: Tipos de proyecto
-  Contexto: `modulos/tipos/definicion.md` › Hito por hito. Mirando tus herramientas (`modulos/tipos/investigacion.md`), la comparación con lo que ya existía fue lo que decidió construir en el hito 1, y el lanzamiento (versiones, changelog, guía) se hizo entero sin usarse después. La exploración corta conserva la comparación y saca la parte de mercado.
-  Opciones: A) Aprobarla así (recomendada: ahorra lo que no usaste y conserva lo que sí sirvió) · B) Aprobarla, pero con el hito 1 entero, como en una app (más trabajo al empezar una herramienta)
-- **Q-336 — Instalá a mano, una vez, la versión nueva de Iridium**
-  Tipo: tarea · Frente: Compartir
-  Contexto: tu Iridium quedó en la 1.6.4 y desde ahí ninguna versión entra sola (Q-334). Los arreglos (que la ventanita reintente el instalador y que todo quede en el registro) vienen en la versión nueva, así que esta vez entra a mano. Armá con Actualizar y esperá «Versión nueva lista»; abrí la carpeta con `scripts.md` › Ver los instaladores de Iridium (la ventana del Explorador queda abierta); cerrá Iridium con la X (si la ventanita dice que no entró, seguí igual) y hacé doble clic en el `Iridium-Setup` más nuevo de esa carpeta.
-  - [ ] El instalador terminó sin mensajes (si mostró uno, adjuntá una captura)
-  - [ ] Al abrir Iridium, Ajustes › Acerca de muestra un número más alto que 1.6.9
 - **Q-338 — ¿Los proyectos nuevos empiezan con el avance solo prendido o apagado?**
   Tipo: decisión · Frente: Frentes
   Contexto: el interruptor general ya está en Ajustes › Capacidades, apagado de entrada (D-217): mientras esté apagado, la IA no trabaja sola en ningún proyecto. Cuando lo prendés, hoy cada proyecto empieza «Prendido» y lo apagás en Ajustes › Este proyecto. Los que ya tienen su ajuste no cambian con ninguna opción.
   Opciones: A) Sumar en Capacidades «Los proyectos nuevos empiezan: prendidos / apagados» (recomendada: es lo que planteaste, un cambio chico, y decidís de una vez cómo arranca cada proyecto nuevo) · B) Dejarlo así: todos empiezan prendidos y el general manda (nada nuevo que entender; apagás a mano los que no quieras) · C) Que todos empiecen apagados, sin ajuste (más seguro, pero tenés que prender uno por uno los que sí)
+- **Q-339 — ¿Aprobás cómo se elige y se ve el tipo de un proyecto?**
+  Tipo: decisión · frena · Frente: Tipos de proyecto
+  Contexto: `modulos/tipos/ux.md`, con los dibujos de Nuevo proyecto y de la tarjeta. El tipo se elige al crear (App viene elegido; Juego se ofrece y por ahora sigue los hitos de una app), se ve en la tarjeta después del estado solo si no es app, y se cambia en el menú de la tarjeta; si el proyecto ya pasó hitos que cambian, un aviso ofrece pedirle a la IA que los revise (queda citado, no se manda solo). Sin piezas nuevas, así que no hace falta maqueta.
+  Opciones: A) Aprobarla así (recomendada: el tipo se dice una vez, no ensucia la grilla de apps y cambiarlo no rompe nada) · B) Aprobarla, pero que la tarjeta muestre el tipo siempre, también «app» · C) Aprobarla, sin Juego en Nuevo proyecto hasta que exista su variante
 
 ## Próximo paso
-Con Q-335 respondida: escribir la UX de Tipos de proyecto (elegir el tipo en Nuevo proyecto, verlo en la tarjeta, el hito 9 con su nombre).
-**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/definicion.md` y `respuestas/Q-335.md`.
+Con Q-339 respondida: escribir el diseño técnico de Tipos de proyecto (el campo `tipo`, su lector y el control; el nombre del hito según el tipo). Mientras, T-146 (sacar las skills de afuera del framework) la puede tomar el avance solo.
+**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/ux.md` y `respuestas/Q-339.md`.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
