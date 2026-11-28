@@ -1,4 +1,4 @@
-// FS-I1 con la app abierta y el motor falso: las marcas de la ruta en el Mapa (FS-1), Ajustes › IA › Avance solo con
+// FS-I1 con la app abierta y el motor falso: las marcas de la ruta en el Mapa (FS-1), Ajustes › Capacidades › Avance solo con
 // sus condiciones (FS-2) y los interruptores del proyecto y del frente (FS-3), que quedan en `config.json`.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -123,7 +123,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.keyboard.press('Control+,')
   const dialogo = win.getByRole('dialog')
-  await dialogo.getByRole('button', { name: 'IA', exact: true }).click()
+  await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
   const interruptor = dialogo.getByRole('switch', { name: 'Avance solo' })
   const minutos = dialogo.getByLabel('Minutos sin usar Iridium')
   await expect(interruptor).not.toBeChecked()
@@ -166,7 +166,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
   const otra = await abrir()
   await expect(otra.win.getByRole('tablist', { name: 'Proyectos abiertos' })).toContainText('Alfa')
   await otra.win.keyboard.press('Control+,')
-  await otra.win.getByRole('dialog').getByRole('button', { name: 'IA', exact: true }).click()
+  await otra.win.getByRole('dialog').getByRole('button', { name: 'Capacidades', exact: true }).click()
   await expect(otra.win.getByRole('switch', { name: 'Avance solo' })).toBeChecked()
   await expect(otra.win.getByLabel('Minutos sin usar Iridium')).toHaveValue('5')
 })

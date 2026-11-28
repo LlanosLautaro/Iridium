@@ -1,4 +1,4 @@
-// Ajustes › IA › Avance solo (frente Frentes, FS-2, D-177): el interruptor y sus condiciones. Apagado, las condiciones
+// Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217): el interruptor y sus condiciones. Apagado, las condiciones
 // se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve al anterior.
 import { useEffect, useState } from 'react'
 import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
@@ -79,7 +79,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
   return (
     <Ajuste
       titulo="Avance solo"
-      detalle="La IA sigue sola los pasos que marcó, mientras no estás"
+      detalle="Si la IA se pone a trabajar sola mientras no estás, en todos los proyectos"
       id="ajuste-avance"
       clase={apagado ? 'avance-solo apagado' : 'avance-solo'}
     >

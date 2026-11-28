@@ -3,7 +3,9 @@
 // el estado en palabras, Conectar en la consola de abajo y un interruptor para apagarlos solo en Iridium. Se pide cada
 // vez que se abre la sección, sin gastar; mientras llega, va la última lista que se supo (Q-287), con «Poniéndose al
 // día…». Arriba, el navegador (PA-I5, PA-10): un interruptor para las conversaciones nuevas y con qué navegador va; y la
-// PC (PA-I6, D-189 › 5 y 6): Windows-MCP, con Instalar en la consola de abajo si falta.
+// PC (PA-I6, D-189 › 5 y 6): Windows-MCP, con Instalar en la consola de abajo si falta. Antes que todo, el avance solo
+// (D-217): si la IA puede ponerse a trabajar sola, para todos los proyectos. Va siempre; lo demás, solo si el motor dice
+// sus complementos y conectores (PA-6).
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   accionDe,
@@ -24,6 +26,7 @@ import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
+import { AvanceSolo } from './AvanceSolo'
 
 type Carga = { tipo: 'cargando' } | VistaCapacidades
 
@@ -31,11 +34,23 @@ export function Capacidades({ cambiar }: PropsSeccion) {
   const ajuste = usarEstado((e) => e.preferencias.capacidades)
   const poner = (cambio: Partial<AjusteCapacidades>) =>
     void cambiar({ capacidades: { ...ajuste, ...cambio } })
+  const [conConectores, setConConectores] = useState(false)
+  useEffect(() => {
+    void window.iridium
+      .capacidadesMotor()
+      .then((c) => setConConectores(c.conectores))
+      .catch(() => {})
+  }, [])
   return (
     <div className="capacidades">
-      <FilaNavegador prendido={ajuste.navegador} poner={(navegador) => poner({ navegador })} />
-      <FilaPc prendido={ajuste.pc} poner={(pc) => poner({ pc })} />
-      <Lista ajuste={ajuste} poner={poner} />
+      <AvanceSolo cambiar={cambiar} />
+      {conConectores && (
+        <>
+          <FilaNavegador prendido={ajuste.navegador} poner={(navegador) => poner({ navegador })} />
+          <FilaPc prendido={ajuste.pc} poner={(pc) => poner({ pc })} />
+          <Lista ajuste={ajuste} poner={poner} />
+        </>
+      )}
     </div>
   )
 }

@@ -5,7 +5,7 @@
 > Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Alcance: `definicion.md` › Must, parte 1. El tablero (parte 2), al final, con sus maquetas.
 
 ## Puntos de entrada y salida
-- **Prenderlo:** Ajustes › IA › «Avance solo», debajo de «Abrir el período de Claude». Es el mismo motor, más activo.
+- **Prenderlo:** Ajustes › Capacidades › «Avance solo», lo primero de la sección (D-217; antes estaba en IA, debajo de «Abrir el período de Claude»). Es el mismo motor, más activo. Apagado, no avanza en ningún proyecto, aunque el proyecto lo tenga prendido.
 - **Apagarlo para un proyecto:** Ajustes › Este proyecto › «Avance solo» (junto a la actualización automática).
 - **Apagarlo para un frente:** en el Mapa, en la cabecera del frente, al lado de su estado. Cuando el Mapa pase a ser Frentes, el interruptor va a la tarjeta del frente.
 - **Ver qué puede hacer sola:** en el Mapa, cada paso que viene lleva su tamaño y si sigue sola, en gris y chico, al final de la línea.
@@ -20,7 +20,7 @@ Como usuario quiero ver en el Mapa qué pasos puede hacer la IA sola y cuánto c
 
 ### FS-2 — Prender el avance solo y elegir cuándo
 Como usuario quiero que la IA siga sola mientras no estoy, con las condiciones que elijo.
-- [ ] En Ajustes › IA está «Avance solo», apagado al principio; prendido, queda así al cerrar y abrir Iridium.
+- [ ] En Ajustes › Capacidades está «Avance solo», apagado al principio; prendido, queda así al cerrar y abrir Iridium.
 - [ ] Debajo, sus condiciones, en gris y sin tocar mientras está apagado:
   - **Cuándo:** «Siempre» (de entrada) o «De [hora] a [hora]» (puede cruzar la medianoche: de 23:00 a 7:00).
   - **Después de [10] minutos sin usar Iridium.**

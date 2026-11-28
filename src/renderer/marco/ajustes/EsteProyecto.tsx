@@ -128,7 +128,8 @@ function AvanceDelProyecto({ cambiar }: PropsSeccion) {
         {prendido ? 'Prendido' : 'Apagado'}
       </label>
       <span className="expl">
-        Apagado, no toma nada de este proyecto, tampoco tus respuestas. Se prende para todos en Ajustes › IA.
+        Apagado, no toma nada de este proyecto, tampoco tus respuestas. Mientras el de Ajustes › Capacidades
+        esté apagado, no avanza en ningún proyecto.
       </span>
     </Ajuste>
   )

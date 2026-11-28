@@ -162,7 +162,7 @@ El visor es el cuadro de siempre (PZ-8) con una foto o un texto adentro.
 > Alcance: `definicion.md` › Segunda parte (D-188). Maqueta: Diseño › Paridad (propuesta) › Capacidades (`diseno/pantallas/paridad-capacidades.html`).
 
 ## Puntos de entrada y salida
-- **Dónde:** una sección nueva de Ajustes, **Capacidades**, después de IA (W-17). La definición la ponía dentro de IA, pero IA ya tiene la cuenta, el tono, el arranque y el avance solo: aparte se encuentra mejor y no alarga IA.
+- **Dónde:** una sección nueva de Ajustes, **Capacidades**, después de IA (W-17). Desde D-217 empieza con el avance solo (si la IA se pone a trabajar sola) y aparece siempre; el navegador, la PC y los conectores, solo si el motor los dice. La definición la ponía dentro de IA, pero IA ya tiene la cuenta, el tono, el arranque y el avance solo: aparte se encuentra mejor y no alarga IA.
 - **Cómo se entra:** `Ctrl+,` y Capacidades; desde la línea de un error de un conector en la conversación («Conectar»), que abre Ajustes en Capacidades.
 - **Cómo se sale:** ✕ o `Esc`, como todo Ajustes; lo elegido vale para las conversaciones nuevas.
 

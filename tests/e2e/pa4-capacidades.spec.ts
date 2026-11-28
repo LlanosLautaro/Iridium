@@ -90,13 +90,15 @@ test('Ajustes › Capacidades: complementos y conectores con su estado; apagar q
   await otra.app.close()
 })
 
-test('un motor sin complementos ni conectores: Capacidades no aparece en Ajustes', async () => {
+test('un motor sin complementos ni conectores: Capacidades solo trae el avance solo', async () => {
   const { app, win } = await abrir({ IRIDIUM_FALSO_CAPACIDADES: 'no' })
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   await win.keyboard.press('Control+,')
   const ajustes = win.getByRole('dialog')
   await expect(ajustes.getByRole('button', { name: 'Notificaciones' })).toBeVisible()
-  await expect(ajustes.getByRole('button', { name: 'Capacidades' })).toHaveCount(0)
+  await ajustes.getByRole('button', { name: 'Capacidades' }).click()
+  await expect(ajustes.getByRole('switch', { name: 'Avance solo' })).toBeVisible()
+  await expect(ajustes.getByRole('switch', { name: 'Usar el navegador' })).toHaveCount(0)
   await app.close()
 })
 

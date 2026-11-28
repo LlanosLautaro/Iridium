@@ -5,7 +5,7 @@ import { MENSAJE_SEGUI } from './sesiones'
 
 export const TAMANOS: readonly TamanoPaso[] = ['chico', 'mediano', 'grande']
 
-/** Los límites de los números de Ajustes › IA › Avance solo (FS-2). */
+/** Los límites de los números de Ajustes › Capacidades › Avance solo (FS-2). */
 export const LIMITES_AVANCE = {
   minutosSinUsar: { minimo: 1, maximo: 240 },
   libre: { minimo: 0, maximo: 90 },

@@ -3949,3 +3949,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A de Q-337: Plantillas se reabre como «Biblioteca», el frente de lo que la IA sabe mientras trabaja (recetas, diseño, patrones, referencias con su fuente). Su ruta: una sola fuente del design system (T-146) → el índice y la forma de una entrada → las recetas y la guía de impeccable (D-113) adentro → estilos y movimiento (T-143) → las skills de afuera como extra (T-147) → que la IA la consulte con herramientas propias (T-118) → la parte de juegos. Tipos de proyecto sigue aparte: decide qué hitos recorre un proyecto, no lo que sabe la IA.
 **Motivo:** un solo lugar para el conocimiento, sin frenar Tipos, que está a mitad de camino; sigue el camino de D-113 (lo de afuera en nuestras palabras, con su fuente y su licencia).
 **Consecuencias:** la biblioteca se lee por partes, desde un índice, como las referencias (cargarla entera encarece cada chat); cada entrada lleva fecha y fuente, y dice para qué tipos de proyecto vale (D-213). Las skills de diseño de afuera pasan a ser un extra: Q-333 vuelve con ese marco. `Frente: Plantillas` y `Frente: Biblioteca` nombran lo mismo.
+
+## D-217 — El avance solo se prende y se apaga en Ajustes › Capacidades
+- **Fecha:** 2026-11-28
+- **Ámbito:** frente Frentes (el avance solo) y Paridad (Capacidades)
+- **Hito o paso:** 10; pedido del usuario
+- **Estado:** vigente
+
+**Contexto:** el usuario pidió, en Capacidades, una opción para que la IA no se ponga a trabajar sola, apagada de entrada y sin tocar el ajuste de cada proyecto. Ese interruptor ya existía (D-177), apagado de entrada, pero en Ajustes › IA, donde no se lo encontraba.
+**Decisión:** el interruptor «Avance solo» y sus condiciones se mudan a Ajustes › Capacidades, lo primero de la sección; no queda copia en IA. Capacidades aparece siempre (antes, solo si el motor decía sus conectores); el navegador, la PC y los conectores siguen dependiendo de eso. Sigue apagado de entrada, y el ajuste de cada proyecto (Ajustes › Este proyecto) no cambia: el global apagado manda sobre todos.
+**Motivo:** es una capacidad de la IA (qué puede hacer sin que estés), como el navegador o la PC; un solo lugar evita dos interruptores que digan cosas distintas.
+**Consecuencias:** quien ya lo tenía prendido lo sigue teniendo (es el mismo ajuste guardado). Si los proyectos nuevos tienen que empezar con el avance solo apagado, se decide en Q-338.

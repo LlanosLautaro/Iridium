@@ -45,9 +45,9 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 
 ## En qué estamos ahora
+**2026-11-28, avance solo:** su interruptor general pasó de Ajustes › IA a Ajustes › Capacidades, lo primero de la sección, apagado de entrada (D-217); el de cada proyecto no cambia. Si los proyectos nuevos arrancan prendidos o apagados, en Q-338.
 **2026-11-28, Tipos de proyecto:** aprobada la propuesta (D-212 a D-214: la herramienta personal con sus hitos 1, 2, 9 y 10; el tipo en la ficha, elegido en Nuevo proyecto y cambiable por la IA; los proyectos viejos lo declaran con una novedad). La definición (`modulos/tipos/definicion.md`) y lo que se vio en tus herramientas, listos. Espera Q-335.
 **2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Después la 1.6.9 tampoco entró, ni con Actualizar (Q-334): la ventanita ahora corre ella misma el instalador una vez más, con Iridium cerrado del todo, y anota cómo terminó. Como tu 1.6.4 no trae eso, una instalación a mano (Q-336). Y anotar o evaluar ideas ya no arma ni reinicia Iridium: un commit solo de `docs/` no cuenta como versión nueva (T-151).
-**Antes, el 2026-11-27:** Plantillas (1.6.0), Abrir (1.5.0) y Diseño (1.4.0) cerrados; la fila de D-166 quedó hecha. El resumen de lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
 **T-149, la biblioteca de diseño y desarrollo:** aprobada (Q-337 A, D-216). Plantillas se reabre como «Biblioteca»: recetas, diseño y lo que la IA sabe al trabajar, por tramos en su ruta; Tipos de proyecto sigue aparte.
 Aprobada T-148 (D-215): Iridium le va a avisar a la IA, al abrir cada chat, lo que la espera; está en la ruta de Orden para el avance solo. Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
 
@@ -65,6 +65,10 @@ Aprobada T-148 (D-215): Iridium le va a avisar a la IA, al abrir cada chat, lo q
   Contexto: tu Iridium quedó en la 1.6.4 y desde ahí ninguna versión entra sola (Q-334). Los arreglos (que la ventanita reintente el instalador y que todo quede en el registro) vienen en la versión nueva, así que esta vez entra a mano. Armá con Actualizar y esperá «Versión nueva lista»; abrí la carpeta con `scripts.md` › Ver los instaladores de Iridium (la ventana del Explorador queda abierta); cerrá Iridium con la X (si la ventanita dice que no entró, seguí igual) y hacé doble clic en el `Iridium-Setup` más nuevo de esa carpeta.
   - [ ] El instalador terminó sin mensajes (si mostró uno, adjuntá una captura)
   - [ ] Al abrir Iridium, Ajustes › Acerca de muestra un número más alto que 1.6.9
+- **Q-338 — ¿Los proyectos nuevos empiezan con el avance solo prendido o apagado?**
+  Tipo: decisión · Frente: Frentes
+  Contexto: el interruptor general ya está en Ajustes › Capacidades, apagado de entrada (D-217): mientras esté apagado, la IA no trabaja sola en ningún proyecto. Cuando lo prendés, hoy cada proyecto empieza «Prendido» y lo apagás en Ajustes › Este proyecto. Los que ya tienen su ajuste no cambian con ninguna opción.
+  Opciones: A) Sumar en Capacidades «Los proyectos nuevos empiezan: prendidos / apagados» (recomendada: es lo que planteaste, un cambio chico, y decidís de una vez cómo arranca cada proyecto nuevo) · B) Dejarlo así: todos empiezan prendidos y el general manda (nada nuevo que entender; apagás a mano los que no quieras) · C) Que todos empiecen apagados, sin ajuste (más seguro, pero tenés que prender uno por uno los que sí)
 
 ## Próximo paso
 Con Q-335 respondida: escribir la UX de Tipos de proyecto (elegir el tipo en Nuevo proyecto, verlo en la tarjeta, el hito 9 con su nombre).

@@ -37,6 +37,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
+- [x] El interruptor general del avance solo, en Ajustes › Capacidades (D-217)
+- [ ] Elegir si los proyectos nuevos empiezan con el avance solo prendido o apagado (Q-338)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -87,6 +89,11 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Encontrado al probar: al abrir Iridium, el registro de conversaciones (`infra/sesiones.ts`) le contestaba vacío a las que se pedían mientras se leía; el aviso al volver podía decir «falló» de una sesión terminada. Ahora esperan la misma lectura.
 - R-108: la lista de «Mientras no estabas» se desplaza cuando no entra.
 - Pruebas: Vitest `fs2-avance.test.ts` (2 nuevas y el límite de lo chico), `ar2-arranque.test.ts` (1); Playwright `ar2-arranque.spec.ts` (1).
+
+### El interruptor general, en Capacidades (2026-11-28, D-217)
+- Pedido del usuario: en Ajustes › Capacidades, una opción para que la IA no se ponga a trabajar sola, apagada de entrada, sin tocar la de cada proyecto. Ya existía en Ajustes › IA: se mudó a Capacidades, lo primero de la sección, con sus condiciones; el texto dice que vale para todos los proyectos, y el de Este proyecto, que con el general apagado no avanza en ninguno.
+- Capacidades aparece siempre; el navegador, la PC y los conectores, solo si el motor los dice (PA-6).
+- Pruebas: Playwright `fs1-avance.spec.ts` (busca el interruptor en Capacidades), `pa4-capacidades.spec.ts` (sin conectores, Capacidades trae solo el avance solo), `pa-capacidades-calidad.spec.ts` (un control con nombre por su `label` cuenta).
 
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.

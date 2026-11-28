@@ -140,7 +140,15 @@ test('accesibilidad: cada control con nombre, Tab los recorre sin quedar atrapad
   // Ningún botón ni interruptor sin nombre.
   const sinNombre = await ajustes.evaluate((d) =>
     [...d.querySelectorAll('button, input, a')]
-      .filter((e) => !(e.getAttribute('aria-label') || e.textContent?.trim()))
+      .filter(
+        (e) =>
+          !(
+            e.getAttribute('aria-label') ||
+            e.getAttribute('aria-labelledby') ||
+            e.textContent?.trim() ||
+            e.closest('label')?.textContent?.trim()
+          ),
+      )
       .map((e) => e.outerHTML.slice(0, 80)),
   )
   expect(sinNombre).toEqual([])
