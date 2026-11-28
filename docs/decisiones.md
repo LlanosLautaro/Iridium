@@ -3927,3 +3927,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A de Q-331: una novedad del framework; al ponerse al día, la IA de cada proyecto deja una pregunta con el tipo, y el usuario decide proyecto por proyecto.
 **Motivo:** es como llegan hoy los cambios del framework.
 **Consecuencias:** la novedad se escribe en el mismo cambio que el campo `tipo` y su lector.
+
+## D-215 — Iridium le avisa a la IA lo que la espera al abrir un chat
+- **Fecha:** 2026-11-28
+- **Ámbito:** frente Orden (la Bandeja, las ideas, las novedades del framework)
+- **Hito o paso:** 10; T-148, aprobada por el usuario en el chat
+- **Estado:** vigente
+
+**Contexto:** que la IA vea las respuestas sin procesar, los comentarios abiertos, las ideas nuevas y las novedades del framework dependía de que siguiera la regla «al empezar»; a veces no lo hacía.
+**Decisión:** opción A: Iridium suma a la instrucción de cada chat de proyecto una línea con lo que hay, solo si hay algo, y la repite al final del turno si llegó algo nuevo mientras trabajaba. No es un mecanismo del framework que corra en cualquier Claude Code (opción B).
+**Motivo:** usa los mismos lectores que la pantalla, así la IA y el usuario ven lo mismo; casi todo ya está hecho. La opción B tiene sentido cuando alguien use el framework sin Iridium.
+**Consecuencias:** las respuestas y los comentarios se procesan; las ideas y las novedades solo se mencionan, para no desviar del Próximo paso (en el avance solo, sigue con su paso). Con mucho volumen dice cantidades y los primeros códigos. Informa, no pide trabajo (D-196).

@@ -48,7 +48,7 @@
 **2026-11-28, Tipos de proyecto:** aprobada la propuesta (D-212 a D-214: la herramienta personal con sus hitos 1, 2, 9 y 10; el tipo en la ficha, elegido en Nuevo proyecto y cambiable por la IA; los proyectos viejos lo declaran con una novedad). La definición (`modulos/tipos/definicion.md`) y lo que se vio en tus herramientas, listos. Espera Q-335.
 **2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Después la 1.6.9 tampoco entró, ni con Actualizar (Q-334): la ventanita ahora corre ella misma el instalador una vez más, con Iridium cerrado del todo, y anota cómo terminó. Como tu 1.6.4 no trae eso, una instalación a mano (Q-336).
 **Antes, el 2026-11-27:** Plantillas (1.6.0), Abrir (1.5.0) y Diseño (1.4.0) cerrados; la fila de D-166 quedó hecha. El resumen de lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
-Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
+Aprobada T-148 (D-215): Iridium le va a avisar a la IA, al abrir cada chat, lo que la espera; está en la ruta de Orden para el avance solo. Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
 
 ## Preguntas abiertas
 - **Q-333 — ¿Cómo llegan las skills de diseño a quien instala Iridium?**

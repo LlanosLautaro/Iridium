@@ -747,7 +747,7 @@ Estado: nueva · Idea: usuario · Frente: Plantillas · Fecha: 2026-11-28 · Ori
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
 
 ## T-148 — Avisos para la IA al empezar un chat
-Estado: nueva · Idea: usuario · Frente: Orden · Fecha: 2026-11-28
+Estado: pendiente · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: D-215
 Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el framework le dice que mire las respuestas y los comentarios de la Revisión «al empezar», pero en la práctica lee `estado.md` y lo que pide su Próximo paso, y las ideas nuevas, las novedades del framework o una respuesta que llegó con la sesión abierta pueden quedar sin ver. Iridium ya cuenta todo eso para la Bandeja y la tarjeta: alcanza con sumar a la instrucción de cada chat de proyecto una línea con lo que hay (respuestas sin procesar, comentarios abiertos, ideas sin evaluar, novedades del framework), solo si hay algo, y la misma línea al final del turno si llegó algo nuevo mientras trabajaba. Es informar, no pedir trabajo, así que no choca con D-196. Mediano, del frente Orden; lo puede hacer sola una vez aprobada.
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA

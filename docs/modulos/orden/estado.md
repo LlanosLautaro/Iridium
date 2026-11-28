@@ -27,6 +27,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 - [x] Pasar un proyecto viejo al framework (OR-I4)
 - [x] Medir Orden con el diseño nuevo
 - [x] Que un proyecto sepa cuándo el framework le pide algo (OR-I5, T-64)
+- [ ] Avisarle a la IA lo que la espera al abrir un chat (T-148, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -170,5 +171,5 @@ Q-311 volvió con A (D-199): como en las maquetas.
 **Probada en Q-312** (2026-11-26), todo bien: la tarjeta, la lista abierta desde ella, el filtro, Ponerse al día citado desde la fila y el menú, y al mandarlo las novedades desaparecen. Iridium quedó con `**Framework:** 2026-11-12` (ya cumplía las dos). Con ella, el paso 9: entra con Armar, como cada versión, y el frente se cierra (1.3.0, D-182).
 
 ## Próximo paso
-En operación, con el hito 10. Lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Cada cambio del framework que le pida algo a los proyectos suma su novedad en `novedades.md`.
-**Leer antes:** este archivo › Log de iteraciones › OR-I5.
+Avisarle a la IA lo que la espera al abrir un chat (T-148, D-215): una línea en la instrucción de cada chat de proyecto con lo que cuenta la Bandeja, y al final del turno si llegó algo nuevo. Después, en operación: lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Cada cambio del framework que le pida algo a los proyectos suma su novedad en `novedades.md`.
+**Leer antes:** `decisiones.md` › D-215, `ideas/T-148.md` y este archivo › Log de iteraciones › OR-I5.
