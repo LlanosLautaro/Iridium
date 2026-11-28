@@ -27,8 +27,6 @@
 
 **8. Registro de defectos.** Cada problema con severidad (bloqueante, grave, menor, cosmético). Los bloqueantes y graves se resuelven antes de lanzar; el resto se decide con el usuario.
 
-> **Con impeccable:** si la skill `impeccable` está instalada, `audit` cubre accesibilidad, rendimiento y adaptación a pantallas; sus hallazgos van a este documento. Ver `referencias/integraciones.md`.
-
 ## Checklist de salida
 - [ ] Tests automáticos pasando.
 - [ ] Todas las historias del MVP verificadas.

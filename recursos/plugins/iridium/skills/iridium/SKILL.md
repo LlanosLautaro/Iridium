@@ -78,7 +78,7 @@ No se usan `completo`, `saltado`, `reabierto`, `bloqueado`, `aprobada`, `validad
 - 7, 8 y 10 forman un ciclo: cada iteración construye, prueba y aprende.
 - **No escribas código de producto antes del hito 7.** Sí *spikes*: prototipos descartables para una duda técnica (hitos 3 y 5), fuera del código principal, con la conclusión en `research/` o `decisiones.md`.
 
-**Leé solo la referencia del hito en curso** (y la del anterior si hace falta contexto). Las demás referencias: `modulos.md` (frentes), `perfil-proyecto.md` (protección), `integraciones.md` (skills externas como `impeccable`), `ronda-ux.md` (operación) y `pasar-al-framework.md`.
+**Leé solo la referencia del hito en curso** (y la del anterior si hace falta contexto). Las demás referencias: `modulos.md` (frentes), `perfil-proyecto.md` (protección), `ronda-ux.md` (operación) y `pasar-al-framework.md`.
 
 ### Protocolo de cada hito
 1. **Contexto:** `estado.md`, `perfil-proyecto.md`, los documentos anteriores que hagan falta y la referencia del hito.
@@ -349,7 +349,6 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/perfil-proyecto.md`: el cuestionario del perfil y los niveles de protección (hito 2 y cada vez que haya que decidir cuánta protección hace falta).
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
-- `referencias/integraciones.md`: las skills externas (`impeccable`) en los hitos 4, 6, 7, 8 y 10.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
 - `recetas/`: las soluciones probadas por tipo de app (`SKILL.md` › Las recetas).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.

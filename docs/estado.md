@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I5, las novedades del framework, probada en Q-312; cerrado el 2026-11-26, 1.3.0) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216), sin skills de diseño de afuera (D-219); sigue la fuente única del design system (T-146) | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); hecha la fuente única del design system (T-146, PL-I2); sigue definir la biblioteca (T-149) | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 4. UX (espera Q-339) | en curso |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -46,7 +46,7 @@
 
 ## En qué estamos ahora
 **2026-11-28, Tipos de proyecto:** aprobada la definición de la herramienta personal (Q-335 A, D-218). Escrita la UX (`modulos/tipos/ux.md`): el tipo se elige en Nuevo proyecto, se ve en la tarjeta junto al estado («● en uso · herramienta», una app no agrega nada), se cambia desde su menú, y el hito 9 de una herramienta se llama «Ponerla en uso». Espera Q-339.
-**Biblioteca, sin skills de afuera (Q-333, D-219):** Iridium tiene su propio sistema de diseño; impeccable y las demás dejan de ser parte del método (T-147 descartada). T-146 ahora también saca `integraciones.md` del framework; la puede tomar el avance solo.
+**Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo): el framework ya no nombra impeccable ni tiene `integraciones.md`; una novedad pide a los proyectos con `DESIGN.md`, `PRODUCT.md` o `.impeccable/` pasarlos a `docs/`. Iridium ya lo hizo (las reglas, en `06-ui.md`). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Avance solo:** el interruptor general está en Ajustes › Capacidades, apagado de entrada (D-217); cómo arrancan los proyectos nuevos, en Q-338. Revisión del 2026-11-28: los pasos sin tamaño de Tipos de proyecto y Frentes ya lo tienen; ninguno va solo (esperan Q-339, Q-338 o un juego de verdad).
 
@@ -61,7 +61,7 @@
   Opciones: A) Aprobarla así (recomendada: el tipo se dice una vez, no ensucia la grilla de apps y cambiarlo no rompe nada) · B) Aprobarla, pero que la tarjeta muestre el tipo siempre, también «app» · C) Aprobarla, sin Juego en Nuevo proyecto hasta que exista su variante
 
 ## Próximo paso
-Con Q-339 respondida: escribir el diseño técnico de Tipos de proyecto (el campo `tipo`, su lector y el control; el nombre del hito según el tipo). Mientras, T-146 (sacar las skills de afuera del framework) la puede tomar el avance solo.
+Con Q-339 respondida: escribir el diseño técnico de Tipos de proyecto (el campo `tipo`, su lector y el control; el nombre del hito según el tipo). Mientras, la definición de la Biblioteca (T-149) la puede tomar el avance solo.
 **Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/ux.md` y `respuestas/Q-339.md`.
 
 ## Hitos con huecos aceptados

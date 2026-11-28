@@ -30,8 +30,6 @@
 
 **6. Revisión periódica de la documentación.** Cada tanto (por ejemplo, en cada versión mayor), revisar que `docs/` refleje la app real. Documentación desactualizada es peor que ninguna para la IA.
 
-> **Con impeccable:** si la skill `impeccable` está instalada, en la revisión periódica usa `document` para poner `DESIGN.md` al día con la UI real. Ver `referencias/integraciones.md`.
-
 ## Señales de alerta
 - `estado.md` lleva mucho tiempo sin actualizarse.
 - Se agregan funcionalidades que no pasaron por la definición.

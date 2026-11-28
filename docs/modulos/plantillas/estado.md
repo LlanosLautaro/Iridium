@@ -29,8 +29,8 @@
 - [x] Escribir la receta «Pruebas sin ventanas», mudar la actualización sola a `recetas/` y avisar con la novedad (PL-I1)
 - [x] Ponerse al día en tu app de Electron y ver que sus pruebas no se ven (T-81, Q-327)
 - [x] La calidad de las recetas y cerrar el frente
-- [ ] Una sola fuente del design system, sin skills de afuera: sacar `integraciones.md` y lo que nombra impeccable en el framework, con su novedad (T-146, D-211, D-219, mediano, sola)
-- [ ] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216, mediano)
+- [x] Una sola fuente del design system, sin skills de afuera: sacar `integraciones.md` y lo que nombra impeccable en el framework, con su novedad (T-146, D-211, D-219)
+- [ ] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216, mediano, sola)
 - [ ] Pasar adentro las recetas y el repaso de las maquetas (T-149, mediano)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -47,6 +47,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | PL-I1 | Las dos primeras recetas y la novedad de las pruebas sin ventanas | hecho |
+| PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -71,6 +72,16 @@
 - La actualización sola, revisada: sin cambios.
 - Pruebas: `or-novedades` con la novedad nueva; Vitest 1182 en verde; typecheck y lint sin errores.
 
+### PL-I2 — Una sola fuente del design system, sin skills de afuera
+**Leer antes:** `decisiones.md` › D-211 y D-219.
+**Hecho (2026-11-28, avance solo):**
+- Fuera del framework `referencias/integraciones.md` y las notas «Con impeccable» de `04-ux.md`, `06-ui.md`, `07-construccion.md`, `08-calidad.md` y `10-operacion.md`; `ronda-ux.md` manda al repaso de las maquetas en vez de a sus comandos; `SKILL.md` ya no la nombra. Queda solo la atribución del repaso (D-113), que ahora dice que es la fuente y no una herramienta del método.
+- `pasar-al-framework.md`: `PRODUCT.md` y `.impeccable/` se quitan, con lo que `PRODUCT.md` diga y `docs/` no pasado antes a su documento.
+- Novedad «El design system vive solo en docs/diseno, sin skills de afuera» (`Solo si: DESIGN.md · PRODUCT.md · .impeccable`).
+- Iridium se puso al día: las reglas en palabras de `DESIGN.md` (la idea, colores, letra, disposición, profundidad, formas, piezas, movimiento, sí y no) pasaron a `06-ui.md` › Design system; `DESIGN.md`, `PRODUCT.md` y `.impeccable/` se quitaron (los tokens ya estaban en `docs/diseno/tokens.css`). Lo que los nombra como historia (decisiones, exploración) queda.
+
+**Pruebas:** `tests/pl-sin-skills.test.ts` (sin la guía ni sus citas; la skill nombrada solo en la atribución y en la novedad; ninguna guía pone `DESIGN.md` como fuente; la novedad con su `Solo si:`) y `or-novedades` con la novedad nueva. Vitest entero: 1186 en verde salvo dos pruebas de tiempo (GitHub y consolas) que se pasaron de tiempo con todo corriendo y pasan solas; typecheck y lint sin errores.
+
 ## Próximo paso
-Escribir la fuente única del design system y sacar del framework las skills de afuera (T-146, D-219; la puede tomar el avance solo); después, `definicion-biblioteca.md` con el índice y la forma de una entrada, para aprobar.
-**Leer antes:** `decisiones.md` › D-211, D-216 y D-219; `ideas/T-149.md`; del framework, `referencias/integraciones.md` y `referencias/06-ui.md` › Maquetas.
+Escribir `definicion-biblioteca.md`: el índice, la forma de una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes, para aprobar (T-149, D-216; la puede tomar el avance solo, la aprobación es una `Q-n`).
+**Leer antes:** `decisiones.md` › D-216 y D-219; `ideas/T-149.md`; `definicion.md` (la de las recetas).

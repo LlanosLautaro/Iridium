@@ -37,8 +37,6 @@ Cada iteración tiene un objetivo en una frase, una lista de historias y su **co
 6. **Documentar:** actualizar el log de iteraciones, `estado.md` y los documentos afectados. Si algo cambió respecto del diseño o la arquitectura, actualizar ese documento y registrar la decisión.
 7. **Cerrar la sesión:** hacer el cierre de sesión y, si la conversación ya es pesada, proponer un chat nuevo para la siguiente iteración (`SKILL.md` › Al cerrar cada sesión de un proyecto, que dice cuándo conviene). Si la iteración es larga, se corta también entre historias.
 
-> **Con impeccable:** si la skill `impeccable` está instalada, activa su hook en el proyecto al empezar este hito (`/impeccable hooks on`) y pasa `polish` antes de mostrar al usuario cada iteración que cambió la interfaz. Ver `referencias/integraciones.md`.
-
 ## Reglas durante la construcción
 - **Commits pequeños y descriptivos**, siguiendo la convención del hito 5.
 - **Nada de funcionalidades fuera del plan** sin pasar por `02-definicion.md`: las ideas nuevas van a `trabajo.md` como `T-n` `nueva`, no al código.
