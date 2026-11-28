@@ -753,3 +753,11 @@ Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
 Estado: nueva · Idea: usuario · Fecha: 2026-11-28
 El texto completo está en su nota. Estaba escrito en la nota de T-148 y se separó en su propia idea el 2026-11-28.
+
+## T-150 — awdawd
+Estado: pendiente · Idea: usuario · Fecha: 2026-11-28
+
+## T-151 — Un commit solo de docs/ no arma ni reinicia Iridium
+Estado: hecho · Frente: Compartir · Fecha: 2026-11-28 · Origen: lo reportó el usuario
+Anotar, evaluar o aprobar una idea (y responder una pregunta o poner al día el estado) hace un commit que solo toca `docs/`, que no va en la app; igual contaba como «sin armar» y Actualizar solo armaba y reiniciaba Iridium (el 2026-11-28, a las 14:12 y a las 14:23, por los commits de T-148).
+Hecho el 2026-11-28: lo que falta armar es el último commit que cambia algo fuera de `docs/`; y una idea anotada sin commitear ya no frena el armado de un cambio de código (como al publicar, D-192). Con su prueba en `co6-sin-armar`.

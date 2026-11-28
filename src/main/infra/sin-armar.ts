@@ -77,22 +77,35 @@ export async function leerFalloArmado(release: string): Promise<SinArmar['fallo'
   return null
 }
 
+/** Lo que no va en la app: `docs/` (ideas, respuestas, estado). Un commit que solo toca eso no se arma (T-151). */
+const SOLO_CODIGO = ['--', '.', ':(exclude)docs']
+
 /**
- * Lo que falta armar: el último commit de `codigo` si no es el de `main` ni el de la versión lista. Sin git o fuera
- * de un repositorio, nada.
+ * Lo que falta armar: el último commit que cambia el código (no solo `docs/`) y que la app no tiene, ni `main` ni la
+ * versión lista. Anotar o evaluar ideas, responder o poner al día el estado hace commits solo de `docs/`: armar y
+ * reiniciar Iridium por eso no cambia nada. Tampoco cuentan como «a medias» los cambios sin commitear de `docs/`
+ * (como al armar, D-192). Sin git o fuera de un repositorio, nada.
  */
 export async function leerSinArmar(
   codigo: string,
   release: string,
 ): Promise<Omit<SinArmar, 'armando' | 'desde' | 'fallo' | 'retenido'>> {
-  const ultimo = await git(codigo, ['log', '-1', '--format=%h%n%s'])
   const main = await git(codigo, ['rev-parse', '--short', 'main'])
-  if (!ultimo || !main) return { carpeta: codigo, pendiente: null, limpio: false }
-  const limpio = (await git(codigo, ['status', '--porcelain', '--untracked-files=no'])) === ''
-  const [commit = '', mensaje = ''] = ultimo.split('\n')
+  const cabeza = await git(codigo, ['rev-parse', '--short', 'HEAD'])
+  if (!main || !cabeza) return { carpeta: codigo, pendiente: null, limpio: false }
+  const limpio = (await git(codigo, ['status', '--porcelain', '--untracked-files=no', ...SOLO_CODIGO])) === ''
+  const nada = { carpeta: codigo, pendiente: null, limpio }
+  const ultimo = await git(codigo, ['log', '-1', '--format=%h%n%s', 'main..HEAD', ...SOLO_CODIGO])
+  if (!ultimo) return nada
   const lista = await leerVersionNueva(release)
-  const armado = commit === main || lista?.commit === commit
-  return { carpeta: codigo, pendiente: armado ? null : { commit, mensaje }, limpio }
+  // La versión lista se armó con un commit posterior, o solo le faltan commits de `docs/`.
+  if (
+    lista?.commit &&
+    (await git(codigo, ['diff', '--name-only', lista.commit, 'HEAD', ...SOLO_CODIGO])) === ''
+  )
+    return nada
+  const [commit = '', mensaje = ''] = ultimo.split('\n')
+  return { carpeta: codigo, pendiente: { commit, mensaje }, limpio }
 }
 
 export class VigiaSinArmar {

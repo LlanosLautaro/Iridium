@@ -72,6 +72,39 @@ describe('qué falta armar', () => {
     expect((await leerSinArmar(codigo, release)).pendiente?.mensaje).toBe('Otro')
   })
 
+  it('un commit solo de docs/ (anotar o evaluar una idea) no pide armar ni reiniciar (T-151)', async () => {
+    await mkdir(join(codigo, 'docs'), { recursive: true })
+    await writeFile(join(codigo, 'docs', 'trabajo.md'), '## T-1 — Una idea\n')
+    git('add', '.')
+    git('-c', 'user.name=Prueba', '-c', 'user.email=prueba@ejemplo', 'commit', '-qm', 'Ideas: T-1')
+    expect((await leerSinArmar(codigo, release)).pendiente).toBeNull()
+    // Con código de por medio se arma, y lo pendiente es ese commit, no el de docs/ que vino después.
+    await commit('CO-I6: código')
+    const codigoCommit = git('rev-parse', '--short', 'HEAD')
+    await writeFile(join(codigo, 'docs', 'trabajo.md'), '## T-2 — Otra idea\n')
+    git('add', '.')
+    git('-c', 'user.name=Prueba', '-c', 'user.email=prueba@ejemplo', 'commit', '-qm', 'Ideas: T-2')
+    expect((await leerSinArmar(codigo, release)).pendiente).toEqual({
+      commit: codigoCommit,
+      mensaje: 'CO-I6: código',
+    })
+    // Una versión lista con ese código ya alcanza, aunque después lleguen más commits de docs/.
+    await mkdir(join(release, 'nueva', 'win-unpacked'), { recursive: true })
+    await writeFile(join(release, 'nueva', 'win-unpacked', 'Iridium.exe'), '')
+    const lista = { fecha: '2026-11-28T14:05:00', commit: codigoCommit, mensaje: 'CO-I6' }
+    await writeFile(join(release, 'nueva', 'lista.json'), JSON.stringify(lista))
+    expect((await leerSinArmar(codigo, release)).pendiente).toBeNull()
+  })
+
+  it('una idea anotada sin commitear (docs/) no cuenta como cambio a medias (T-151)', async () => {
+    await mkdir(join(codigo, 'docs'), { recursive: true })
+    await writeFile(join(codigo, 'docs', 'trabajo.md'), '# Trabajo\n')
+    git('add', '.')
+    git('-c', 'user.name=Prueba', '-c', 'user.email=prueba@ejemplo', 'commit', '-qm', 'docs')
+    await writeFile(join(codigo, 'docs', 'trabajo.md'), '# Trabajo\n\n## T-1 — Nueva\n')
+    expect((await leerSinArmar(codigo, release)).limpio).toBe(true)
+  })
+
   it('fuera de un repositorio o sin `main`, nada', async () => {
     const suelta = await mkdtemp(join(tmpdir(), 'iridium-suelta-'))
     try {
