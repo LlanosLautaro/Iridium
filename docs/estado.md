@@ -46,7 +46,7 @@
 
 ## En qué estamos ahora
 **2026-11-28, Tipos de proyecto:** aprobada la propuesta (D-212 a D-214: la herramienta personal con sus hitos 1, 2, 9 y 10; el tipo en la ficha, elegido en Nuevo proyecto y cambiable por la IA; los proyectos viejos lo declaran con una novedad). La definición (`modulos/tipos/definicion.md`) y lo que se vio en tus herramientas, listos. Espera Q-335.
-**2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Espera Q-334.
+**2026-11-28, arreglos de Compartir:** la publicación sola (D-191) seguía sin correr: cada armado salía marcado «con cambios sin guardar» por un archivo temporal que deja el armado mientras se arma (ahora se ignora, con su prueba). La versión 1.6.7 no entró al cerrar Iridium a las 12:38 y no quedó rastro de por qué: ahora el cierre, la ventanita de actualización (con lo que seguía corriendo si falla), cada armado (los últimos 20) y por qué no se publica quedan en los registros (`herramientas-ia.md` › Registros). Después la 1.6.9 tampoco entró, ni con Actualizar (Q-334): la ventanita ahora corre ella misma el instalador una vez más, con Iridium cerrado del todo, y anota cómo terminó. Como tu 1.6.4 no trae eso, una instalación a mano (Q-336).
 **Antes, el 2026-11-27:** Plantillas (1.6.0), Abrir (1.5.0) y Diseño (1.4.0) cerrados; la fila de D-166 quedó hecha. El resumen de lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
 Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que esperan tu aprobación: en Ideas.
 
@@ -59,11 +59,11 @@ Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que e
   Tipo: decisión · frena · Frente: Tipos de proyecto
   Contexto: `modulos/tipos/definicion.md` › Hito por hito. Mirando tus herramientas (`modulos/tipos/investigacion.md`), la comparación con lo que ya existía fue lo que decidió construir en el hito 1, y el lanzamiento (versiones, changelog, guía) se hizo entero sin usarse después. La exploración corta conserva la comparación y saca la parte de mercado.
   Opciones: A) Aprobarla así (recomendada: ahorra lo que no usaste y conserva lo que sí sirvió) · B) Aprobarla, pero con el hito 1 entero, como en una app (más trabajo al empezar una herramienta)
-- **Q-334 — Probá que la versión nueva entre al cerrar Iridium**
-  Tipo: prueba · Frente: Compartir
-  Contexto: la 1.6.7 ya está lista y no entró al cerrar a las 12:38; desde la próxima versión, si no entra, el registro dice por qué. Armá lo de hoy con Actualizar (abajo), esperá «Versión nueva lista» y cerrá Iridium con la X, no con Reiniciar. Si algo falla, la IA lo lee en el registro.
-  - [ ] Al cerrar, la ventanita dice «Iridium está actualizado»
-  - [ ] Al abrirlo, Ajustes › Acerca de muestra un número más alto que 1.6.7
+- **Q-336 — Instalá a mano, una vez, la versión nueva de Iridium**
+  Tipo: tarea · Frente: Compartir
+  Contexto: tu Iridium quedó en la 1.6.4 y desde ahí ninguna versión entra sola (Q-334). Los arreglos (que la ventanita reintente el instalador y que todo quede en el registro) vienen en la versión nueva, así que esta vez entra a mano. Armá con Actualizar y esperá «Versión nueva lista»; abrí la carpeta con `scripts.md` › Ver los instaladores de Iridium (la ventana del Explorador queda abierta); cerrá Iridium con la X (si la ventanita dice que no entró, seguí igual) y hacé doble clic en el `Iridium-Setup` más nuevo de esa carpeta.
+  - [ ] El instalador terminó sin mensajes (si mostró uno, adjuntá una captura)
+  - [ ] Al abrir Iridium, Ajustes › Acerca de muestra un número más alto que 1.6.9
 
 ## Próximo paso
 Con Q-335 respondida: escribir la UX de Tipos de proyecto (elegir el tipo en Nuevo proyecto, verlo en la tarjeta, el hito 9 con su nombre).

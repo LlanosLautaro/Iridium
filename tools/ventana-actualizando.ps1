@@ -120,6 +120,7 @@ $pasos = @{
 }
 $script:paso = ''; $script:motivo = ''; $script:desde = Get-Date; $script:cerrarEn = $null
 $script:p = 0.0; $script:tope = 0.0; $script:vioInstalador = $false; $script:ticks = 0
+$script:reintento = $null
 
 function Mostrar([string]$paso, [string]$motivo = '') {
   if ($paso -eq $script:paso -and $motivo -eq $script:motivo) { return }
@@ -194,7 +195,33 @@ function MirarInstalada {
         $vivos = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
             $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$Carpeta\", [StringComparison]::OrdinalIgnoreCase)
           } | ForEach-Object { "$($_.Name) ($($_.ProcessId))" })
-        Anotar "no entró: instalador visto=$($script:vioInstalador); seguían desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' }); pendiente: $(if ($Pendiente) { @(Get-ChildItem -LiteralPath $Pendiente -Filter '*.exe' -ErrorAction SilentlyContinue | ForEach-Object Name) -join ', ' })"
+        # La versión bajada está en `pending\` de la carpeta del actualizador (al lado queda la copia del instalador de antes).
+        $setup = if ($Pendiente) { Get-ChildItem -LiteralPath (Join-Path $Pendiente 'pending') -Filter '*.exe' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 }
+        if ($script:reintento) {
+          Anotar "no entró tampoco al reintentar: el instalador terminó con $($script:reintento.ExitCode); seguían desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' })"
+        } else {
+          Anotar "no entró: instalador visto=$($script:vioInstalador); seguían desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' }); pendiente: $(if ($setup) { $setup.Name } else { 'nada' })"
+        }
+        # Un intento más, ya con Iridium cerrado del todo (2026-11-28: tres seguidas no entraron y el instalador que
+        # lanza Iridium al salir no dejó rastro): se cierra lo que siga corriendo desde la carpeta y se corre el
+        # instalador desde acá, mirando cómo termina.
+        if (-not $script:reintento -and $setup) {
+          Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
+            $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$Carpeta\", [StringComparison]::OrdinalIgnoreCase)
+          } | ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction Stop } catch { Anotar "no se pudo cerrar $($_.Name): $($_.Exception.Message)" } }
+          Start-Sleep -Milliseconds 800
+          $argumentos = @('--updated', '/S')
+          if ($Abrir) { $argumentos += '--force-run' }
+          try {
+            $script:reintento = Start-Process -FilePath $setup.FullName -ArgumentList $argumentos -WindowStyle Hidden -PassThru
+            Anotar "reintenta: $($setup.Name) $($argumentos -join ' ')"
+            $script:vioInstalador = $false
+            $script:desde = Get-Date
+            return
+          } catch {
+            Anotar "no se pudo reintentar: $($_.Exception.Message)"
+          }
+        }
         $motivo = 'Se va a probar de nuevo la próxima vez que cierres Iridium.'
         if ($Abrir -and (Test-Path -LiteralPath $exe)) {
           $motivo += ' Se abre la de antes.'

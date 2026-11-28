@@ -214,6 +214,12 @@ describe('en una copia instalada', { timeout: 120_000 }, () => {
     expect(vistos).toContainEqual(
       expect.stringMatching(/^fallo \| La versión nueva no entró \| Se va a probar de nuevo/),
     )
+    // Antes de rendirse corre ella misma el instalador una vez más, con Iridium cerrado del todo, y anota cómo terminó.
+    expect(vistos).toContainEqual(expect.stringMatching(/^no entró: instalador visto=True/))
+    expect(vistos).toContain('reintenta: Iridium-Setup-1.0.43.exe --updated /S')
+    expect(vistos).toContainEqual(
+      expect.stringMatching(/^no entró tampoco al reintentar: el instalador terminó con /),
+    )
   })
 
   it('la carpeta del actualizador sale de `app-update.yml`', async () => {

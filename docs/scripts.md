@@ -27,6 +27,10 @@ La app con los cambios en vivo, sin armarla.
 Hace falta una vez, o cuando la IA lo pida.
 **Ejecutar:** `pnpm install`
 
+## Ver los instaladores de Iridium
+Los instaladores que deja cada armado. Con Iridium cerrado, el más nuevo se instala con doble clic: sirve si la versión nueva no entra sola.
+**Abrir:** `release/instalador`
+
 ## Instalar la extensión de Revisión
 Una vez, en Edge o Chrome. Deja la extensión al día en su carpeta, la abre y copia su ruta. En Edge escribí `edge://extensions` en la barra de direcciones (Edge no deja abrirla desde un script), prendé **Modo de desarrollador**, tocá **Cargar descomprimida** y pegá la ruta o elegí la carpeta que se abrió. Edge avisa que puede leer datos de todos los sitios: lo pide solo para la captura y solo corre en las apps de tu PC (D-050). Si un día Iridium dice «Hay una versión nueva de la extensión», ejecutá esto otra vez y tocá **Recargar** en esa página. Las apps Electron (Iridium, otras apps) la cargan solas en modo desarrollo.
 **Ejecutar:** `pnpm extension`
