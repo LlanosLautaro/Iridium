@@ -63,6 +63,10 @@ Mientras, el avance solo sigue con lo chico. Ideas sin evaluar y evaluadas que e
   Tipo: decisión · Frente: Tipos de proyecto
   Contexto: `modulos/tipos/propuesta.md` › Cómo llega a los proyectos que ya existen.
   Opciones: A) Una novedad del framework: al ponerte al día, la IA de cada uno te pregunta el tipo con una pregunta (recomendada: es como llegan hoy los cambios y decidís proyecto por proyecto) · B) Solo los nuevos; a los otros se lo decís vos cuando quieras · C) La IA lo marca sola en cada uno según su perfil
+- **Q-332 — ¿Cómo convive el design system de Iridium con impeccable y otras skills de diseño?**
+  Tipo: decisión · Frente: Plantillas
+  Contexto: T-146 (una sola fuente del design system). El framework trae, para cualquiera que instale Iridium, las maquetas, `tokens.css`, `piezas.css` y el repaso con las guías de impeccable; impeccable y las skills `design:*` son opcionales y no vienen con Iridium. Pero si están, `integraciones.md` manda escribir un `DESIGN.md` aparte que Diseño no muestra.
+  Opciones: A) `docs/diseno/` es la única fuente; impeccable y las `design:*`, si están, trabajan sobre esas maquetas y no crean `DESIGN.md` (recomendada: lo mismo para todos, y lo que diseñan se ve en Diseño) · B) Las dos: `DESIGN.md` se saca de `tokens.css` para que impeccable lo lea (más compatible con impeccable; dos copias que se pueden desfasar) · C) Dejarlo como está
 
 ## Próximo paso
 Con Q-329 a Q-331 respondidas: registrar las decisiones y escribir la definición de Tipos de proyecto (la herramienta personal hito por hito).
