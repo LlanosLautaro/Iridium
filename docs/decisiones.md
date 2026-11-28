@@ -3894,3 +3894,36 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** `docs/diseno/` (`tokens.css`, `piezas.css`, las maquetas) es la única fuente. impeccable, las skills de diseño de Anthropic (`design:*`, `frontend-design`) y cualquier otra, si están, trabajan sobre esas maquetas: no crean `DESIGN.md` ni otro archivo de tokens.
 **Motivo:** lo mismo para quien tiene las skills y quien no, y lo que se diseña se ve en Diseño.
 **Consecuencias:** T-146: `integraciones.md` y la nota de `06-ui.md` se reescriben (qué aporta cada skill y dónde deja lo suyo); un `DESIGN.md` que ya exista pasa a `docs/diseno/` como dice D-115, con su novedad (`Solo si: DESIGN.md`). Este proyecto ya cumple.
+
+## D-212 — La herramienta personal tiene sus propios hitos 1, 2, 9 y 10
+- **Fecha:** 2026-11-28
+- **Ámbito:** frente Tipos de proyecto, con el framework
+- **Hito o paso:** 10; frente Tipos de proyecto, paso 1 (Q-329)
+- **Estado:** vigente
+
+**Contexto:** el framework trata igual a una app que se lanza a otros y a una herramienta que usa solo el usuario; las herramientas pagan un lanzamiento (versión, `CHANGELOG.md`, guía) y una operación (preguntas periódicas) que no usan, o los tapan con huecos aceptados (D-077).
+**Decisión:** opción A de Q-329: seguir con la propuesta (`modulos/tipos/propuesta.md`). En una herramienta personal la exploración es una tanda corta, el perfil sale casi hecho, el hito 9 pasa a «Ponerla en uso» y la operación no tiene preguntas periódicas. Los hitos 0, 3, 5, 7 y 8 quedan iguales, y el 4 y el 6 solo cambian si no tiene ventana.
+**Motivo:** saca el papeleo que hoy se salta a mano y no toca lo que protege la calidad.
+**Consecuencias:** `modulos/tipos/definicion.md` lo detalla hito por hito; la investigación (`investigacion.md`) mostró que la comparación con lo que ya existe sí sirvió en el hito 1, así que la tanda corta la conserva.
+
+## D-213 — El tipo se elige al crear el proyecto y vive en la ficha; la IA también lo cambia
+- **Fecha:** 2026-11-28
+- **Ámbito:** frente Tipos de proyecto, con la ficha (`.proyecto.json`) y Nuevo proyecto
+- **Hito o paso:** 10; frente Tipos de proyecto, paso 1 (Q-330)
+- **Estado:** vigente
+
+**Contexto:** el tipo podía decirse al crear el proyecto, en el perfil o deducirse.
+**Decisión:** opción A de Q-330: **Nuevo proyecto** lo pregunta y queda en la ficha (`tipo`); la tarjeta lo muestra y su menú lo cambia. Con lo que agregó el usuario: no es definitivo, la IA también lo cambia si se lo pide en la conversación, y el tipo le dice a la IA qué recursos del framework mirar (recetas y referencias de ese tipo), con lo común ya resuelto (como el instalador y la actualización por GitHub de una app de escritorio).
+**Motivo:** lo elige el usuario, una vez, e Iridium lo lee de un solo lugar; ahorra buscar afuera lo que ya se resolvió.
+**Consecuencias:** sin `tipo`, el proyecto es una app. Las recetas y referencias podrán decir para qué tipos valen (`definicion.md` › El tipo y lo que la IA consulta). Una biblioteca más grande de diseño y desarrollo es T-148, aparte.
+
+## D-214 — Los proyectos que ya existen declaran su tipo con una novedad del framework
+- **Fecha:** 2026-11-28
+- **Ámbito:** frente Tipos de proyecto, con las novedades (D-118, D-209)
+- **Hito o paso:** 10; frente Tipos de proyecto, paso 1 (Q-331)
+- **Estado:** vigente
+
+**Contexto:** los proyectos que ya son herramientas personales no tienen el tipo declarado.
+**Decisión:** opción A de Q-331: una novedad del framework; al ponerse al día, la IA de cada proyecto deja una pregunta con el tipo, y el usuario decide proyecto por proyecto.
+**Motivo:** es como llegan hoy los cambios del framework.
+**Consecuencias:** la novedad se escribe en el mismo cambio que el campo `tipo` y su lector.

@@ -745,3 +745,6 @@ El framework se contradice: `SKILL.md` › Las maquetas y `06-ui.md` › Maqueta
 ## T-147 — Las skills de diseño, como requisito de Iridium
 Estado: nueva · Idea: usuario · Frente: Plantillas · Fecha: 2026-11-28 · Origen: Q-332
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
+
+## T-148 — pienso en un sistema de notifiaciones para la IA, tal como funciona pendientes o revisión q creo que alguno s no siempre los lee la IA salvo que haya novedades ¿?
+Estado: nueva · Idea: usuario · Fecha: 2026-11-28
