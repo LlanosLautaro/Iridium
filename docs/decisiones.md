@@ -3915,7 +3915,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** el tipo podía decirse al crear el proyecto, en el perfil o deducirse.
 **Decisión:** opción A de Q-330: **Nuevo proyecto** lo pregunta y queda en la ficha (`tipo`); la tarjeta lo muestra y su menú lo cambia. Con lo que agregó el usuario: no es definitivo, la IA también lo cambia si se lo pide en la conversación, y el tipo le dice a la IA qué recursos del framework mirar (recetas y referencias de ese tipo), con lo común ya resuelto (como el instalador y la actualización por GitHub de una app de escritorio).
 **Motivo:** lo elige el usuario, una vez, e Iridium lo lee de un solo lugar; ahorra buscar afuera lo que ya se resolvió.
-**Consecuencias:** sin `tipo`, el proyecto es una app. Las recetas y referencias podrán decir para qué tipos valen (`definicion.md` › El tipo y lo que la IA consulta). Una biblioteca más grande de diseño y desarrollo es T-148, aparte.
+**Consecuencias:** sin `tipo`, el proyecto es una app. Las recetas y referencias podrán decir para qué tipos valen (`definicion.md` › El tipo y lo que la IA consulta). Una biblioteca más grande de diseño y desarrollo es T-149, aparte.
 
 ## D-214 — Los proyectos que ya existen declaran su tipo con una novedad del framework
 - **Fecha:** 2026-11-28

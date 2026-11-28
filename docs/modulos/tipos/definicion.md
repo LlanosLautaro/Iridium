@@ -39,7 +39,7 @@ Un script de una tarde sigue siendo una carpeta simple, sin framework.
 El principio 3 (documentación y UX completas) no cambia: la herramienta se ahorra lanzamiento y operación, no definición, diseño ni pruebas.
 
 ## El tipo y lo que la IA consulta
-El tipo no es solo una variante de los hitos: le dice a la IA qué recursos del framework mirar (Q-330, el comentario del usuario). Hoy las recetas (`recetas/`) se eligen por **cómo corre** la app; con el tipo, una receta o referencia también puede decir **para qué tipos** vale, y la IA arranca con lo ya resuelto para ese tipo en vez de buscarlo afuera (el instalador y la actualización por GitHub de una app de escritorio, por ejemplo). Las recetas nuevas por tipo se suman cuando haya un problema resuelto que repetir. La biblioteca grande de diseño y desarrollo es otra idea (T-148).
+El tipo no es solo una variante de los hitos: le dice a la IA qué recursos del framework mirar (Q-330, el comentario del usuario). Hoy las recetas (`recetas/`) se eligen por **cómo corre** la app; con el tipo, una receta o referencia también puede decir **para qué tipos** vale, y la IA arranca con lo ya resuelto para ese tipo en vez de buscarlo afuera (el instalador y la actualización por GitHub de una app de escritorio, por ejemplo). Las recetas nuevas por tipo se suman cuando haya un problema resuelto que repetir. La biblioteca grande de diseño y desarrollo es otra idea (T-149).
 
 ## Funcionalidades
 ### Must (MVP del módulo)
@@ -65,7 +65,7 @@ El tipo no es solo una variante de los hitos: le dice a la IA qué recursos del 
 ## Fuera de alcance
 - Cómo corre la app (escritorio, página, consola): es la marca de `scripts.md` y las recetas de Plantillas.
 - La protección: la sigue regulando el perfil (P1–P5).
-- La biblioteca de diseño y desarrollo (T-148).
+- La biblioteca de diseño y desarrollo (T-149).
 
 ## Impacto en el perfil
 Ninguno: Iridium guarda un dato más en la ficha de cada proyecto, local. Sigue P2.
