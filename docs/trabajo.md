@@ -752,6 +752,7 @@ Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el 
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
 Estado: nueva · Idea: usuario · Fecha: 2026-11-28
+Evaluada el 2026-11-28: grande, del framework; no va directo. Junta lo que piden T-143 (catálogo de estilos y movimiento), T-146 (una sola fuente del design system), T-147 (las skills de diseño) y las recetas de Plantillas, y sigue el camino de D-113 (lo de afuera, en nuestras palabras, con su fuente). Propuesta de cómo ordenarlo como frente, en Q-337.
 El texto completo está en su nota. Estaba escrito en la nota de T-148 y se separó en su propia idea el 2026-11-28.
 
 ## T-151 — Un commit solo de docs/ no arma ni reinicia Iridium
