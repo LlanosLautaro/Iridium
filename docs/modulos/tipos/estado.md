@@ -23,10 +23,10 @@ Definición aprobada (Q-335 A, D-218). La UX (`ux.md`) dice cómo se elige el ti
 ## Ruta
 - [x] Aprobar la propuesta: qué cambia en una herramienta personal y dónde se dice el tipo (Q-329, Q-330, Q-331)
 - [x] Definir la herramienta personal hito por hito y mirar cómo les fue a tus herramientas (T-1, Q-335)
-- [ ] Diseñar cómo se elige y se ve el tipo: Nuevo proyecto, la tarjeta y el Mapa (T-1, Q-339)
+- [ ] Diseñar cómo se elige y se ve el tipo: Nuevo proyecto, la tarjeta y el Mapa (T-1, Q-339, chico; la UX ya está escrita, falta tu respuesta)
 - [ ] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, grande)
 - [ ] Escribir la variante en el framework, con su lector, su control y la novedad para tus herramientas (T-1, grande)
-- [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-1)
+- [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-1, grande; depende de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

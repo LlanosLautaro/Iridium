@@ -38,7 +38,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
 - [x] El interruptor general del avance solo, en Ajustes › Capacidades (D-217)
-- [ ] Elegir si los proyectos nuevos empiezan con el avance solo prendido o apagado (Q-338)
+- [ ] Elegir si los proyectos nuevos empiezan con el avance solo prendido o apagado (Q-338, chico; con la respuesta, sumarlo en Capacidades es poco)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

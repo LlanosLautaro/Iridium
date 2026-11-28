@@ -48,7 +48,7 @@
 **2026-11-28, Tipos de proyecto:** aprobada la definición de la herramienta personal (Q-335 A, D-218). Escrita la UX (`modulos/tipos/ux.md`): el tipo se elige en Nuevo proyecto, se ve en la tarjeta junto al estado («● en uso · herramienta», una app no agrega nada), se cambia desde su menú, y el hito 9 de una herramienta se llama «Ponerla en uso». Espera Q-339.
 **Biblioteca, sin skills de afuera (Q-333, D-219):** Iridium tiene su propio sistema de diseño; impeccable y las demás dejan de ser parte del método (T-147 descartada). T-146 ahora también saca `integraciones.md` del framework; la puede tomar el avance solo.
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**Avance solo:** el interruptor general está en Ajustes › Capacidades, apagado de entrada (D-217); cómo arrancan los proyectos nuevos, en Q-338.
+**Avance solo:** el interruptor general está en Ajustes › Capacidades, apagado de entrada (D-217); cómo arrancan los proyectos nuevos, en Q-338. Revisión del 2026-11-28: los pasos sin tamaño de Tipos de proyecto y Frentes ya lo tienen; ninguno va solo (esperan Q-339, Q-338 o un juego de verdad).
 
 ## Preguntas abiertas
 - **Q-338 — ¿Los proyectos nuevos empiezan con el avance solo prendido o apagado?**
