@@ -3982,3 +3982,40 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** el usuario eligió otra cosa: quedan abandonadas. Iridium tiene su propio sistema para todo el diseño, en la Biblioteca, y el framework no nombra ni espera ninguna skill externa.
 **Motivo:** un solo sistema, el mismo para cualquiera que instale Iridium, sin tiendas, cuentas ni licencias de terceros de por medio.
 **Consecuencias:** T-147 se descarta y su paso de la ruta de Biblioteca también. T-146 cambia de alcance: en vez de reescribir `integraciones.md`, se saca del framework (y la nota «Con impeccable» de `06-ui.md`), con su novedad para los proyectos que la siguen; lo que valía de impeccable ya está en nuestras palabras (D-113) y lo que falte entra a la Biblioteca con su fuente. D-211 sigue: `docs/diseno/` es la única fuente; lo que dice de las skills que «trabajan sobre las maquetas» queda sin uso. Lo que el usuario tenga instalado en su Claude no se toca: solo deja de ser parte del método.
+
+## D-220 — Los proyectos nuevos empiezan con el avance solo como digas en Capacidades
+- **Fecha:** 2026-11-29
+- **Ámbito:** general; frente Frentes
+- **Hito o paso:** 10; Q-338
+- **Estado:** vigente (completa D-217)
+
+**Contexto:** con el interruptor general en Ajustes › Capacidades (D-217), cada proyecto nuevo empezaba «Prendido» y había que apagarlo a mano.
+**Decisión:** opción A de Q-338: Capacidades suma «Los proyectos nuevos empiezan: prendidos / apagados», debajo del interruptor general. Los proyectos que ya tienen su ajuste no cambian.
+**Motivo:** se decide una vez cómo arranca cada proyecto nuevo, con un cambio chico.
+**Consecuencias:** el paso de la ruta de Frentes pasa a construirse (chico, sola). De entrada, «prendidos», que es lo de hoy.
+
+## D-221 — Cómo se elige y se ve el tipo de un proyecto
+- **Fecha:** 2026-11-29
+- **Ámbito:** frente Tipos de proyecto
+- **Hito o paso:** 10; frente Tipos de proyecto, paso 4 (Q-339)
+- **Estado:** vigente
+
+**Contexto:** `modulos/tipos/ux.md` proponía elegir el tipo en Nuevo proyecto, verlo en la tarjeta solo si no es app, cambiarlo desde el menú con un aviso que ofrece pedirle a la IA revisar los hitos ya hechos, y el hito 9 de una herramienta como «Ponerla en uso».
+**Decisión:** opción A de Q-339: se aprueba así, con Juego ofrecido desde ya.
+**Motivo:** el tipo se dice una vez, no ensucia la grilla de apps y cambiarlo no rompe nada.
+**Consecuencias:** sin piezas nuevas, el paso 6 (UI) se descarta; la elección con explicación pasa a pieza al construir. Sigue el diseño técnico (`modulos/tipos/diseno-tecnico.md`) y la construcción en dos iteraciones, TP-I1 (Iridium) y TP-I2 (el framework).
+
+## D-222 — Git se sincroniza solo: baja, sube y junta lo que no choca
+- **Fecha:** 2026-11-29
+- **Ámbito:** general (Git, H-16; T-152)
+- **Hito o paso:** 10; Q-340
+- **Estado:** vigente (ajusta D-159 punto 3: juntar ya no espera al botón)
+
+**Contexto:** con dos PC, los commits quedaban en una hasta tocar Sincronizar (D-159) y era fácil olvidarse de subir o de bajar. La idea T-152 pedía además ver claro cuánto sube y cuánto baja, como el panel de Git de VS Code.
+**Decisión:** opción A de Q-340, con lo que agregó el usuario:
+1. Cada commit sube solo; lo del remoto baja solo (lo que hoy hace la vigía, D-159 punto 1).
+2. Si las dos PC tienen commits distintos, se juntan solos cuando no tocan las mismas líneas; si chocan, no se toca nada y la pestaña Git lo avisa (Sincronizar y la IA siguen para eso).
+3. Se configura por proyecto, prendido de entrada, en una sección nueva de Ajustes llamada **Git**.
+4. La pestaña Git muestra cuándo está sincronizando. Los cambios sin commit no se suben solos: eso sigue siendo Commit.
+**Motivo:** nunca te olvidás de subir ni de bajar, y lo único que queda a mano es lo que de verdad hay que mirar.
+**Consecuencias:** T-152 suma esta parte a la de cómo se ve. Sigue esperando a la IA y al armado como hoy (D-159 punto 4, D-172). Ajustes suma la sección Git.

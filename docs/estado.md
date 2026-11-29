@@ -38,36 +38,25 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); hecha la fuente única del design system (T-146, PL-I2); sigue definir la biblioteca (T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 4. UX (espera Q-339) | en curso |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 7. Construcción (TP-I1) | en curso |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 
 ## En qué estamos ahora
-**2026-11-28, Tipos de proyecto:** aprobada la definición de la herramienta personal (Q-335 A, D-218). Escrita la UX (`modulos/tipos/ux.md`): el tipo se elige en Nuevo proyecto, se ve en la tarjeta junto al estado («● en uso · herramienta», una app no agrega nada), se cambia desde su menú, y el hito 9 de una herramienta se llama «Ponerla en uso». Espera Q-339.
+**2026-11-29, Tipos de proyecto:** UX aprobada (Q-339 A, D-221) y diseño técnico escrito (`modulos/tipos/diseno-tecnico.md`). Sigue construir TP-I1: elegir el tipo en Nuevo proyecto, verlo y cambiarlo en la tarjeta, el hito 9 «Ponerla en uso».
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo): el framework ya no nombra impeccable ni tiene `integraciones.md`; una novedad pide a los proyectos con `DESIGN.md`, `PRODUCT.md` o `.impeccable/` pasarlos a `docs/`. Iridium ya lo hizo (las reglas, en `06-ui.md`). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**Git más claro (T-152):** evaluada con tus imágenes de VS Code: un botón grande que es Commit o Sincronizar ↓↑, los cambios con su número y la pestaña Git con un indicador al sincronizar; primero en la maqueta. Subir solo espera Q-340.
-**Avance solo:** el interruptor general está en Ajustes › Capacidades, apagado de entrada (D-217); cómo arrancan los proyectos nuevos, en Q-338. Revisión del 2026-11-28: los pasos sin tamaño de Tipos de proyecto y Frentes ya lo tienen; ninguno va solo (esperan Q-339, Q-338 o un juego de verdad).
+**Git más claro (T-152):** un botón grande que es Commit o Sincronizar ↓↑, los cambios con su número y la pestaña Git con un indicador; y sincronización sola, configurable por proyecto en Ajustes › Git (Q-340 A, D-222). Primero, la maqueta.
+**Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); los proyectos nuevos empezarán como digas ahí (Q-338 A, D-220: paso chico, sola). TP-I1 y TP-I2 de Tipos también pueden ir solos.
 
 ## Preguntas abiertas
-- **Q-338 — ¿Los proyectos nuevos empiezan con el avance solo prendido o apagado?**
-  Tipo: decisión · Frente: Frentes
-  Contexto: el interruptor general ya está en Ajustes › Capacidades, apagado de entrada (D-217): mientras esté apagado, la IA no trabaja sola en ningún proyecto. Cuando lo prendés, hoy cada proyecto empieza «Prendido» y lo apagás en Ajustes › Este proyecto. Los que ya tienen su ajuste no cambian con ninguna opción.
-  Opciones: A) Sumar en Capacidades «Los proyectos nuevos empiezan: prendidos / apagados» (recomendada: es lo que planteaste, un cambio chico, y decidís de una vez cómo arranca cada proyecto nuevo) · B) Dejarlo así: todos empiezan prendidos y el general manda (nada nuevo que entender; apagás a mano los que no quieras) · C) Que todos empiecen apagados, sin ajuste (más seguro, pero tenés que prender uno por uno los que sí)
-- **Q-339 — ¿Aprobás cómo se elige y se ve el tipo de un proyecto?**
-  Tipo: decisión · frena · Frente: Tipos de proyecto
-  Contexto: `modulos/tipos/ux.md`, con los dibujos de Nuevo proyecto y de la tarjeta. El tipo se elige al crear (App viene elegido; Juego se ofrece y por ahora sigue los hitos de una app), se ve en la tarjeta después del estado solo si no es app, y se cambia en el menú de la tarjeta; si el proyecto ya pasó hitos que cambian, un aviso ofrece pedirle a la IA que los revise (queda citado, no se manda solo). Sin piezas nuevas, así que no hace falta maqueta.
-  Opciones: A) Aprobarla así (recomendada: el tipo se dice una vez, no ensucia la grilla de apps y cambiarlo no rompe nada) · B) Aprobarla, pero que la tarjeta muestre el tipo siempre, también «app» · C) Aprobarla, sin Juego en Nuevo proyecto hasta que exista su variante
-- **Q-340 — ¿Cómo se sincroniza Git solo, sin tocar el botón?**
-  Tipo: decisión
-  Contexto: `trabajo.md` › T-152. Hoy Iridium baja solo lo que se pone encima y sube solo tus respuestas; tus commits y juntar lo de las dos PC esperan a **Sincronizar** (D-159). Con cualquier opción, el ajuste va en Ajustes › Capacidades para todos y en Ajustes › Este proyecto para cambiarlo en uno, y la pestaña Git muestra cuándo está sincronizando. Tus cambios sin commit no se suben solos: eso sigue siendo Commit.
-  Opciones: A) Subir solo cada commit y, si las dos PC tienen commits distintos, juntarlos solo cuando no tocan las mismas líneas; si chocan, no toca nada y la pestaña Git avisa (recomendada: nunca te olvidás de subir y lo único que queda a mano es lo que de verdad hay que mirar) · B) Subir solo los commits cuando el remoto no cambió; si hay que juntar, se espera a Sincronizar (más prudente, pero con dos PC vas a seguir tocando el botón seguido) · C) No sincronizar solo: solo el cambio de cómo se ve, con las subidas y bajadas más a la vista
+(ninguna)
 
 ## Próximo paso
-Con Q-339 respondida: escribir el diseño técnico de Tipos de proyecto (el campo `tipo`, su lector y el control; el nombre del hito según el tipo). Mientras, la definición de la Biblioteca (T-149) la puede tomar el avance solo. Después, T-152 (Git más claro): su maqueta en `diseno/pantallas/git.html`.
-**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/ux.md` y `respuestas/Q-339.md`.
+Construir TP-I1 de Tipos de proyecto: el campo `tipo` en la ficha, Nuevo proyecto con la elección, la tarjeta y su menú, el aviso con la cita, el hito 9 con su nombre y la regla del control. Después, T-152: la maqueta de Git.
+**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/diseno-tecnico.md` y `modulos/tipos/ux.md` › Pantallas.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

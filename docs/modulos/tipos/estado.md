@@ -1,7 +1,7 @@
 # Estado del módulo: Tipos de proyecto
 
 **Tipo:** plugin (el framework), con lo que Iridium lee de él
-**Última actualización:** 2026-11-28
+**Última actualización:** 2026-11-29
 **Nivel de protección:** hereda P2
 
 ## Progreso
@@ -10,22 +10,22 @@
 | 1. Propuesta | hecho (Q-329 a Q-331: D-212, D-213, D-214) | `propuesta.md` |
 | 2. Definición | hecho (Q-335 A, D-218) | `definicion.md` |
 | 3. Investigación | hecho (cómo les fueron los hitos 1, 9 y 10 a tus herramientas) | `investigacion.md` |
-| 4. UX | en curso (espera Q-339) | `ux.md` |
-| 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | pendiente | este archivo |
+| 4. UX | hecho (Q-339 A, D-221) | `ux.md` |
+| 5. Diseño técnico | hecho (2026-11-29) | `diseno-tecnico.md` |
+| 6. UI (solo si hay piezas nuevas) | descartado (sin piezas nuevas, D-221) | — |
+| 7. Construcción | en curso (TP-I1) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-Definición aprobada (Q-335 A, D-218). La UX (`ux.md`) dice cómo se elige el tipo en Nuevo proyecto, cómo se ve y se cambia en la tarjeta (con el aviso que ofrece pedirle a la IA revisar los hitos ya hechos) y el hito 9 como «Ponerla en uso». Sin piezas nuevas: el paso 6 se descarta si la aprobás así. Espera Q-339 (visto bueno).
+UX aprobada (Q-339 A, D-221) y diseño técnico escrito (`diseno-tecnico.md`): el tipo es un campo de la ficha (sin él, app), el hito 9 de una herramienta se muestra «Ponerla en uso» y una regla del control marca un tipo que no existe. Sigue TP-I1, lo de Iridium; después TP-I2, el framework.
 
 ## Ruta
 - [x] Aprobar la propuesta: qué cambia en una herramienta personal y dónde se dice el tipo (Q-329, Q-330, Q-331)
 - [x] Definir la herramienta personal hito por hito y mirar cómo les fue a tus herramientas (T-1, Q-335)
-- [ ] Diseñar cómo se elige y se ve el tipo: Nuevo proyecto, la tarjeta y el Mapa (T-1, Q-339, chico; la UX ya está escrita, falta tu respuesta)
-- [ ] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, grande)
-- [ ] Escribir la variante en el framework, con su lector, su control y la novedad para tus herramientas (T-1, grande)
+- [x] Diseñar cómo se elige y se ve el tipo: Nuevo proyecto, la tarjeta y el Mapa (T-1, Q-339)
+- [ ] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, TP-I1, grande, sola)
+- [ ] Escribir la variante en el framework, con su lector, su control y la novedad para tus herramientas (T-1, TP-I2, grande, sola)
 - [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-1, grande; depende de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
@@ -36,10 +36,12 @@ Definición aprobada (Q-335 A, D-218). La UX (`ux.md`) dice cómo se elige el ti
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
+| TP-I1 | Iridium: el tipo en la ficha, Nuevo proyecto, la tarjeta y su menú, el aviso, el hito 9 con su nombre y la regla del control | pendiente |
+| TP-I2 | El framework: el campo en la ficha, las secciones «En una herramienta personal» de los hitos 1, 2, 9 y 10, y la novedad | pendiente |
 
 ## Log de iteraciones
 (Todavía ninguna.)
 
 ## Próximo paso
-Con Q-339 respondida: escribir `diseno-tecnico.md` (el campo `tipo` en la ficha, su lector y el control; el nombre del hito según el tipo; la cita del aviso).
-**Leer antes:** `ux.md`; `respuestas/Q-339.md`; `05-arquitectura.md` › lo de la ficha.
+Construir TP-I1: el campo `tipo` en la ficha (`core/metadatos.ts`), Nuevo proyecto con la elección, la tarjeta y su menú, el aviso con la cita, el hito 9 con su nombre y la regla del control, con sus pruebas.
+**Leer antes:** `diseno-tecnico.md`; `ux.md` › Pantallas.
