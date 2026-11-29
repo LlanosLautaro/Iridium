@@ -762,3 +762,6 @@ El texto completo está en su nota. Estaba escrito en la nota de T-148 y se sepa
 Estado: hecho · Frente: Compartir · Fecha: 2026-11-28 · Origen: lo reportó el usuario
 Anotar, evaluar o aprobar una idea (y responder una pregunta o poner al día el estado) hace un commit que solo toca `docs/`, que no va en la app; igual contaba como «sin armar» y Actualizar solo armaba y reiniciaba Iridium (el 2026-11-28, a las 14:12 y a las 14:23, por los commits de T-148).
 Hecho el 2026-11-28: lo que falta armar es el último commit que cambia algo fuera de `docs/`; y una idea anotada sin commitear ya no frena el armado de un cambio de código (como al publicar, D-192). Con su prueba en `co6-sin-armar`.
+
+## T-152 — estas sin imagenes de referencia para el gestor de git/github y como ves es bastante diferente y más iuntuitivo, además indica claramente cuantos cambios son de subida y cuantos de bajada.
+Estado: nueva · Idea: usuario · Fecha: 2026-11-28 · Origen: idea anotada en LESAN (su T-19) y pasada acá a pedido del usuario
