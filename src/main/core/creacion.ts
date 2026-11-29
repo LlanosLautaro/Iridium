@@ -1,5 +1,6 @@
 // Copiado de la app anterior de proyectos (D-026).
 // Reglas del nombre de un proyecto nuevo (D-020): sin disco ni VS Code.
+import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 
 /** Largo máximo del nombre: deja margen al límite de rutas de Windows dentro del proyecto. */
 export const LIMITE_NOMBRE_PROYECTO = 80
@@ -67,6 +68,7 @@ export function plantillaProyectoNuevo(
   nombre: string,
   fecha: string,
   p: PlantillasProyectoNuevo,
+  tipo: TipoProyecto = 'app',
 ): ArchivoNuevo[] {
   const de = (archivo: keyof PlantillasProyectoNuevo) => p[archivo].replace(/\r\n/g, '\n')
   const claude = de('instrucciones-ia.md')
@@ -91,6 +93,8 @@ export function plantillaProyectoNuevo(
     icono: null,
     archivado: false,
     reemplazadoPor: null,
+    // Sin tipo es una app (TP-H1): el campo va solo en una herramienta o un juego.
+    ...(tipo === 'app' ? {} : { tipo }),
   }
   return [
     { ruta: 'CLAUDE.md', texto: claude },

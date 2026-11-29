@@ -3,6 +3,7 @@
 // D-101). La IA no interviene: el resto se hace conversando.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 import {
   fechaDelDia,
   PLANTILLAS_PROYECTO_NUEVO,
@@ -31,6 +32,7 @@ export async function crearProyecto(
   nombre: string,
   carpetaPlantillas?: string,
   hoy: Date = new Date(),
+  tipo: TipoProyecto = 'app',
 ): Promise<ResultadoCrear> {
   const n = nombre.trim()
   let existentes: string[]
@@ -63,7 +65,7 @@ export async function crearProyecto(
   }
   if (plantillas) {
     try {
-      for (const a of plantillaProyectoNuevo(n, fechaDelDia(hoy), plantillas)) {
+      for (const a of plantillaProyectoNuevo(n, fechaDelDia(hoy), plantillas, tipo)) {
         const destino = join(ruta, ...a.ruta.split('/'))
         await mkdir(dirname(destino), { recursive: true })
         await writeFile(destino, a.texto, { encoding: 'utf8', flag: 'wx' })

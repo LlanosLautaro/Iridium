@@ -242,6 +242,18 @@ export function Proyectos() {
                 <div className="cuerpo-recuadro">
                   <span>{aviso.texto}</span>
                 </div>
+                {aviso.accion && (
+                  <button
+                    type="button"
+                    className="boton chico"
+                    onClick={() => {
+                      aviso.accion?.hacer()
+                      setAviso(null)
+                    }}
+                  >
+                    {aviso.accion.texto}
+                  </button>
+                )}
                 <button
                   type="button"
                   className="boton solo-icono chico"

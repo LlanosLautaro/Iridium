@@ -1,7 +1,9 @@
 // Copiado de la app anterior de proyectos (D-026).
 // Reglas de edición de los metadatos (historia 4): los cambios del menú de la tarjeta y el JSON a guardar.
 // Puro: el disco lo maneja infra/.
+
 import type { Estado } from '../../compartido/tipos'
+import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 import { type LecturaMetadatos, type Metadatos, rutaIconoSegura, VERSION_ESQUEMA } from './metadatos'
 
 /** Por qué no se puede tocar la ficha desde el menú de la tarjeta; null si se puede. */
@@ -51,6 +53,16 @@ export function cambiarIcono(actual: LecturaMetadatos | null, icono: string): Me
   const seguro = rutaIconoSegura(icono)
   if (seguro === null) return 'El ícono tiene que ser una imagen dentro de la carpeta del proyecto.'
   return { ...actual.metadatos, icono: seguro }
+}
+
+/**
+ * El tipo del proyecto (TP-F2, D-221): va en `otros` como `nombre` (OR-10), así un Iridium viejo lo conserva. Una app
+ * no escribe el campo (sin tipo es una app).
+ */
+export function cambiarTipo(actual: LecturaMetadatos | null, tipo: TipoProyecto): Metadatos | string {
+  if (actual?.tipo !== 'ok') return sinFichaUsable(actual) ?? ''
+  const { tipo: _antes, ...otros } = actual.metadatos.otros
+  return { ...actual.metadatos, otros: tipo === 'app' ? otros : { ...otros, tipo } }
 }
 
 /** Texto del archivo: campos conocidos en orden fijo y después los desconocidos, con 2 espacios y salto final. */

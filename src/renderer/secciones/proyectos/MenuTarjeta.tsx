@@ -6,6 +6,13 @@ import { diaDe } from '../../../compartido/notas'
 import type { ListaProyectos, ResultadoFicha, TarjetaProyecto } from '../../../compartido/puente'
 import { cuentaNovedades } from '../../../compartido/skills'
 import { ESTADOS, type Estado, NOMBRE_ESTADO } from '../../../compartido/tipos'
+import {
+  avisoAlCambiarTipo,
+  DATOS_TIPO,
+  pedidoAlCambiarTipo,
+  TIPOS_PROYECTO,
+  type TipoProyecto,
+} from '../../../compartido/tipos-proyecto'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { MenuContextual, type Punto } from '../../ui/MenuContextual'
@@ -15,9 +22,11 @@ import { ejecutarProyecto, nombreEjecutar } from '../proyecto/ejecutar'
 export interface AvisoGrilla {
   texto: string
   error: boolean
+  /** Un botón en el aviso (el de cambiar el tipo, TP-F2: **Pedírselo a la IA**). */
+  accion?: { texto: string; hacer: () => void }
 }
 
-type CambioTarjeta = Partial<Pick<TarjetaProyecto, 'estado' | 'archivado' | 'archivadoEl'>>
+type CambioTarjeta = Partial<Pick<TarjetaProyecto, 'estado' | 'archivado' | 'archivadoEl' | 'tipo'>>
 
 /** Le pone el cambio a la tarjeta de esa ruta en la grilla de ahora, sin esperar al disco, y la deja en su lugar (Q-241). */
 function tocarTarjeta(ponerLista: (l: ListaProyectos) => void, ruta: string, cambio: CambioTarjeta): void {
@@ -102,6 +111,37 @@ export function MenuTarjeta({
     optimista({ archivado, archivadoEl: archivado ? diaDe(new Date()) : null }, () =>
       window.iridium.archivarProyecto(p.ruta, archivado),
     )
+  /**
+   * El tipo (TP-F2, D-221): se ve al instante y, si el proyecto ya pasó hitos que cambian con el tipo, el aviso ofrece
+   * pedirle a la IA que los revise: el pedido queda citado en su conversación, sin mandarse (D-196).
+   */
+  const cambiarTipo = async (tipo: TipoProyecto): Promise<void> => {
+    await optimista({ tipo }, () => window.iridium.tipoProyecto(p.ruta, tipo))
+    // Si no se pudo escribir, la tarjeta volvió como estaba y el aviso es el del error.
+    const lista = usarEstado.getState().lista
+    const ahora = lista?.tipo === 'lista' ? lista.proyectos.find((t) => t.ruta === p.ruta) : undefined
+    if ((ahora?.tipo ?? 'app') !== tipo) return
+    const texto = avisoAlCambiarTipo(p.nombre, tipo, p.hito?.numero ?? null)
+    if (!texto) return
+    avisar({
+      texto,
+      error: false,
+      accion: {
+        texto: 'Pedírselo a la IA',
+        hacer: () => {
+          const s = usarEstado.getState()
+          s.abrirProyecto(p.ruta)
+          s.citar(p.ruta, {
+            clave: 'tipo:revisar',
+            tipo: 'Tipo',
+            nombre: `Pasó a ${DATOS_TIPO[tipo].corto}`,
+            texto: pedidoAlCambiarTipo(p.nombre, tipo),
+          })
+        },
+      },
+    })
+  }
+  const tipoActual = p.tipo ?? 'app'
   const abrirAfuera = async (r: Promise<{ tipo: 'ok' } | { tipo: 'error'; mensaje: string }>) => {
     const res = await r
     if (res.tipo === 'error') avisar({ texto: res.mensaje, error: true })
@@ -192,6 +232,32 @@ export function MenuTarjeta({
               </button>
             ))}
           </div>
+          {/* El tipo cambia los hitos: una carpeta simple no los tiene (TP-H3). */}
+          {p.framework !== null && (
+            <>
+              <hr />
+              <p className="titulo-menu" id="menu-tipo">
+                Tipo
+              </p>
+              {/* biome-ignore lint/a11y/useSemanticElements: un grupo de opciones de menú, no un formulario. */}
+              <div role="group" aria-labelledby="menu-tipo">
+                {TIPOS_PROYECTO.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={tipoActual === t}
+                    disabled={sinFicha !== null}
+                    title={sinFicha ?? DATOS_TIPO[t].explicacion}
+                    onClick={hacer(() => (tipoActual === t ? Promise.resolve() : cambiarTipo(t)))}
+                  >
+                    <span className="marca">{tipoActual === t && <Icono nombre="check" />}</span>
+                    {DATOS_TIPO[t].nombre}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <hr />
           <button
             type="button"

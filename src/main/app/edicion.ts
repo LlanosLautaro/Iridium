@@ -2,8 +2,15 @@
 // Casos de uso de edición (historia 4): el estado, el archivo y el ícono desde el menú de la tarjeta.
 
 import type { Estado } from '../../compartido/tipos'
+import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 import { fechaDelDia } from '../core/creacion'
-import { cambiarArchivado, cambiarEstado, cambiarIcono, serializarMetadatos } from '../core/edicion'
+import {
+  cambiarArchivado,
+  cambiarEstado,
+  cambiarIcono,
+  cambiarTipo,
+  serializarMetadatos,
+} from '../core/edicion'
 import type { LecturaMetadatos, Metadatos } from '../core/metadatos'
 import { leerMetadatos, rutaIconoSegura } from '../core/metadatos'
 import { esMismaRuta } from '../core/proyectos'
@@ -48,6 +55,15 @@ async function modificarProyecto(
 
 export function cambiarEstadoProyecto(raiz: string, ruta: string, estado: Estado): Promise<ResultadoSimple> {
   return modificarProyecto(raiz, ruta, (actual) => cambiarEstado(actual, estado))
+}
+
+/** El tipo desde el menú de la tarjeta (TP-F2). */
+export function cambiarTipoProyecto(
+  raiz: string,
+  ruta: string,
+  tipo: TipoProyecto,
+): Promise<ResultadoSimple> {
+  return modificarProyecto(raiz, ruta, (actual) => cambiarTipo(actual, tipo))
 }
 
 /** Archivar (true) o restaurar / deshacer (false). La carpeta no se mueve (D-004). */

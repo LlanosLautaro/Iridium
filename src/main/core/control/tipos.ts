@@ -21,6 +21,8 @@ export interface ArchivosControl {
   diseno?: ArchivosDiseno | null
   /** `novedades.md` del framework, solo en el repo que lo trae (T-64); null/ausente en los demás. */
   novedades?: string | null
+  /** `.proyecto.json`, la ficha (D-221: su `tipo`); null/ausente si no hay. */
+  ficha?: string | null
 }
 
 export interface ArchivosDiseno {

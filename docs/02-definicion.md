@@ -224,6 +224,9 @@ Además de lo que está en *Won't*:
 | Término | Significado en esta app |
 |---|---|
 | Proyecto | Una carpeta de la carpeta de proyectos con `docs/estado.md` y su ficha; sigue el framework (D-095) |
+| Tipo de proyecto | App, herramienta personal o juego: se dice en la ficha y cambia algunos hitos (D-212, D-221) |
+| Herramienta personal | Un proyecto que usa solo el usuario, para una tarea suya: exploración corta y su hito 9 es «Ponerla en uso» (D-213, D-218) |
+| Ponerla en uso | El hito 9 de una herramienta personal, en lugar del lanzamiento (D-213) |
 | Carpeta simple | Una carpeta de la grilla sin `docs/estado.md`: se ve y se conversa, pero no sigue el framework; **Pasar al framework** la vuelve proyecto (D-095) |
 | Bandeja de entrada | La sección con lo que espera del usuario: las `Q-n` de todos los proyectos o de uno; reemplaza el nombre «Pendientes» (D-097) |
 | Framework | Las reglas para trabajar un proyecto desde Iridium: el método, los formatos y la ficha; reemplaza la guía de hitos (D-092, D-093; el nombre, D-099) |

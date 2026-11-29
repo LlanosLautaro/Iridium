@@ -29,6 +29,7 @@ import {
   type VersionNueva,
 } from '../../compartido/puente'
 import type { PlanEliminacion } from '../../compartido/tipos'
+import { leerTipo, TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
 import { planDeArmado, VigiaArmados } from '../app/abrir'
 import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
@@ -46,7 +47,12 @@ import {
   vistaDiseno,
 } from '../app/diseno'
 import { Documentos, ordenDeDocumentos } from '../app/documentos'
-import { archivarProyecto, cambiarEstadoProyecto, cambiarIconoProyecto } from '../app/edicion'
+import {
+  archivarProyecto,
+  cambiarEstadoProyecto,
+  cambiarIconoProyecto,
+  cambiarTipoProyecto,
+} from '../app/edicion'
 import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../app/eliminacion'
 import {
   anotarIdea,
@@ -75,6 +81,7 @@ import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
+import { leerMetadatos } from '../core/metadatos'
 import {
   INSTRUCCION_CENTRO,
   INSTRUCCION_SKILLS,
@@ -113,6 +120,7 @@ import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocol
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
 import type { ArchivoEscritos } from '../infra/escritos'
+import { leerTextoMetadatos } from '../infra/escritura'
 import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
@@ -966,8 +974,14 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.mapa, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
     try {
-      const [d, preguntas] = await Promise.all([docs.de(r), leerPreguntasAbiertas(r)])
-      return mapaDe(d, preguntas)
+      const [d, preguntas, ficha] = await Promise.all([
+        docs.de(r),
+        leerPreguntasAbiertas(r),
+        leerTextoMetadatos(r).catch(() => null),
+      ])
+      // El tipo de la ficha nombra el hito 9 (TP-H4); una ficha rota o sin tipo es una app.
+      const lectura = ficha === null ? null : leerMetadatos(ficha)
+      return mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
     } catch (e) {
       return { tipo: 'error', mensaje: `No se pudieron leer los documentos: ${motivo(e)}` }
     }
@@ -1276,6 +1290,10 @@ export function registrarPuente(s: Servicios): Puente {
     const r = await deLaRaiz(ruta)
     return ficha(await cambiarEstadoProyecto(await raiz(), r, EstadoFicha.parse(estado)))
   })
+  ipcMain.handle(CANALES.tipoProyecto, async (_, ruta: unknown, tipo: unknown) => {
+    const r = await deLaRaiz(ruta)
+    return ficha(await cambiarTipoProyecto(await raiz(), r, z.enum(TIPOS_PROYECTO).parse(tipo)))
+  })
   ipcMain.handle(CANALES.archivarProyecto, async (_, ruta: unknown, archivado: unknown) => {
     const r = await deLaRaiz(ruta)
     return ficha(await archivarProyecto(await raiz(), r, z.boolean().parse(archivado)))
@@ -1342,12 +1360,24 @@ export function registrarPuente(s: Servicios): Puente {
     s.registro.escribir(`Eliminar: ${basename(r)}`)
     return ficha(await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
   })
-  ipcMain.handle(CANALES.nuevoProyecto, async (_, nombre: unknown): Promise<ResultadoNuevo> => {
-    const creado = await crearProyecto(await raiz(), NombreProyecto.parse(nombre), s.plantillas)
-    if (!creado.ok) return { tipo: 'error', mensaje: creado.mensaje }
-    s.registro.escribir(`Proyecto nuevo: ${creado.nombre}`)
-    return { tipo: 'ok', ruta: creado.ruta, lista: await listar() }
-  })
+  ipcMain.handle(
+    CANALES.nuevoProyecto,
+    async (_, nombre: unknown, tipo: unknown): Promise<ResultadoNuevo> => {
+      const creado = await crearProyecto(
+        await raiz(),
+        NombreProyecto.parse(nombre),
+        s.plantillas,
+        new Date(),
+        z
+          .enum(TIPOS_PROYECTO)
+          .optional()
+          .parse(tipo ?? undefined),
+      )
+      if (!creado.ok) return { tipo: 'error', mensaje: creado.mensaje }
+      s.registro.escribir(`Proyecto nuevo: ${creado.nombre}`)
+      return { tipo: 'ok', ruta: creado.ruta, lista: await listar() }
+    },
+  )
 
   // La carpeta Iridium (D-083): mudar las de antes y cambiarla de lugar. Lo que depende de la ruta se muda con ellas.
   const mudarCarpetas = async (

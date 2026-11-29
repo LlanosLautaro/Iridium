@@ -155,7 +155,7 @@ export function Ia({ cambiar }: PropsSeccion) {
         cambiar={cambiar}
       />
       <Ajuste titulo="Tono" detalle="Cómo te explica las cosas" id="ajuste-tono">
-        <div className="tonos" role="radiogroup" aria-labelledby="ajuste-tono">
+        <div className="opciones" role="radiogroup" aria-labelledby="ajuste-tono">
           {opciones.map((o) => (
             <label key={o.id || 'normal'} className="opcion">
               <input

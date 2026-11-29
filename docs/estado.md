@@ -38,25 +38,32 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); hecha la fuente única del design system (T-146, PL-I2); sigue definir la biblioteca (T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 7. Construcción (TP-I1) | en curso |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 7. Construcción (TP-I1 espera Q-341) | en curso |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 
 ## En qué estamos ahora
-**2026-11-29, Tipos de proyecto:** UX aprobada (Q-339 A, D-221) y diseño técnico escrito (`modulos/tipos/diseno-tecnico.md`). Sigue construir TP-I1: elegir el tipo en Nuevo proyecto, verlo y cambiarlo en la tarjeta, el hito 9 «Ponerla en uso».
+**2026-11-29, Tipos de proyecto:** construida TP-I1: el tipo se elige en Nuevo proyecto, se ve y se cambia en la tarjeta (con el aviso que cita el pedido a la IA) y el hito 9 de una herramienta se llama «Ponerla en uso». Espera tu prueba (Q-341); sigue TP-I2, el framework.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo): el framework ya no nombra impeccable ni tiene `integraciones.md`; una novedad pide a los proyectos con `DESIGN.md`, `PRODUCT.md` o `.impeccable/` pasarlos a `docs/`. Iridium ya lo hizo (las reglas, en `06-ui.md`). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git más claro (T-152):** un botón grande que es Commit o Sincronizar ↓↑, los cambios con su número y la pestaña Git con un indicador; y sincronización sola, configurable por proyecto en Ajustes › Git (Q-340 A, D-222). Primero, la maqueta.
 **Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); los proyectos nuevos empezarán como digas ahí (Q-338 A, D-220: paso chico, sola). TP-I1 y TP-I2 de Tipos también pueden ir solos.
 
 ## Preguntas abiertas
-(ninguna)
+- **Q-341 — Probá el tipo de proyecto**
+  Tipo: prueba · Frente: Tipos de proyecto
+  Contexto: entra en tu Iridium cuando se actualice solo (o con **Actualizar**). Detalle en `modulos/tipos/estado.md` › TP-I1. Fijate:
+  - [ ] **Nuevo proyecto** muestra Tipo con App, Herramienta personal y Juego, cada uno con su explicación, y App viene elegido
+  - [ ] Un proyecto creado como Herramienta personal dice «idea · herramienta» en su tarjeta; una app no agrega nada
+  - [ ] Clic derecho en una tarjeta: el grupo «Tipo» cambia el tipo al instante, y volver a App lo deja como estaba
+  - [ ] En un proyecto que ya pasó el hito 1, al cambiar el tipo sale el aviso, y **Pedírselo a la IA** abre el proyecto con el pedido citado, sin mandarlo
+  - [ ] Una carpeta simple (sin framework) no tiene el grupo «Tipo» en su menú
 
 ## Próximo paso
-Construir TP-I1 de Tipos de proyecto: el campo `tipo` en la ficha, Nuevo proyecto con la elección, la tarjeta y su menú, el aviso con la cita, el hito 9 con su nombre y la regla del control. Después, T-152: la maqueta de Git.
-**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/diseno-tecnico.md` y `modulos/tipos/ux.md` › Pantallas.
+TP-I2 de Tipos de proyecto: el campo `tipo` en el framework (`SKILL.md` › La ficha), las secciones «En una herramienta personal» de las referencias 01, 02, 09 y 10, y la novedad para los proyectos. Con Q-341 respondida, cerrar TP-I1. Después, T-152: la maqueta de Git.
+**Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/definicion.md` › Hito por hito y `modulos/tipos/diseno-tecnico.md` › Lo que ve la IA.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

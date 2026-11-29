@@ -13,6 +13,7 @@ import type { Novedades } from './novedades'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type { Estado, PlanEliminacion } from './tipos'
+import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
 import type { ContenidoDocumento, OpcionPregunta, ScriptVista } from './visor'
 
@@ -34,6 +35,8 @@ export interface TarjetaProyecto {
   icono: string | null
   /** Si el `.proyecto.json` existe pero no se puede usar: por qué. */
   problema: string | null
+  /** El tipo de la ficha (D-221); sin ficha o sin el campo, app. */
+  tipo?: TipoProyecto
   /** null = el proyecto no tiene `docs/estado.md` (o no se reconoce nada). */
   hito: {
     numero: number | null
@@ -1104,6 +1107,7 @@ export const CANALES = {
   archivoSkill: 'skills:archivo',
   skillsCambiaron: 'skills:cambiaron',
   estadoProyecto: 'proyectos:estado',
+  tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
   iconoProyecto: 'proyectos:icono',
   abrirEnVsCode: 'proyectos:vscode',
@@ -1364,6 +1368,8 @@ export interface ApiIridium {
   alCambiarSkills(escuchar: () => void): () => void
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
+  /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */
+  tipoProyecto(ruta: string, tipo: TipoProyecto): Promise<ResultadoFicha>
   /** Archivar (true) o desarchivar (false): la carpeta no se mueve. */
   archivarProyecto(ruta: string, archivado: boolean): Promise<ResultadoFicha>
   /** Abre el cuadro para elegir una imagen del proyecto como ícono. */
@@ -1372,7 +1378,7 @@ export interface ApiIridium {
   abrirEnVsCode(ruta: string, archivo?: string, linea?: number | null): Promise<ResultadoAbrir>
   abrirCarpetaProyecto(ruta: string): Promise<ResultadoAbrir>
   /** Crea la carpeta con la plantilla básica del framework (C-10, R-14); la IA no interviene. */
-  nuevoProyecto(nombre: string): Promise<ResultadoNuevo>
+  nuevoProyecto(nombre: string, tipo?: TipoProyecto): Promise<ResultadoNuevo>
   /** Mira la carpeta antes de eliminarla (R-10): qué se borra definitivamente y qué va a la papelera. No toca nada. */
   planEliminarProyecto(ruta: string): Promise<ResultadoPlanEliminar>
   /**

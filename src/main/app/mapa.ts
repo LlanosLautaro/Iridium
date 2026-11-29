@@ -10,6 +10,7 @@ import type {
   PreguntaMapa,
   PreguntaNueva,
 } from '../../compartido/puente'
+import { nombreDelHito, type TipoProyecto } from '../../compartido/tipos-proyecto'
 import type { PasoSolo, RevisionSola } from '../core/avance'
 import { tieneFramework } from '../core/control'
 import { leerGuia } from '../core/guia'
@@ -61,7 +62,12 @@ const MARCA_PASO: Partial<Record<EstadoPaso, PasoCamino['marca']>> = {
   otro: 'otro',
 }
 
-export function mapaDe(d: DocumentosProyecto, preguntas: PreguntaNueva[]): MapaProyecto {
+/** `tipo`: el de la ficha (D-221), que da el nombre del hito 9 (TP-H4). */
+export function mapaDe(
+  d: DocumentosProyecto,
+  preguntas: PreguntaNueva[],
+  tipo: TipoProyecto = 'app',
+): MapaProyecto {
   const estado = d.texto(ESTADO)
   if (estado === null) {
     return { tipo: 'sin-guia', documentos: ordenDeDocumentos(d.rutas()) }
@@ -78,9 +84,15 @@ export function mapaDe(d: DocumentosProyecto, preguntas: PreguntaNueva[]): MapaP
   const conHitos = actual === null || actual < OPERACION || frentes.length === 0
   return {
     tipo: 'mapa',
-    hito: actual === null ? null : { numero: actual, nombre: guia?.nombreHito ?? delActual?.nombre ?? '' },
+    hito:
+      actual === null
+        ? null
+        : {
+            numero: actual,
+            nombre: nombreDelHito(actual, tipo, guia?.nombreHito ?? delActual?.nombre ?? ''),
+          },
     documento,
-    hitos: conHitos ? caminoDeHitos(d, leidos, guia, abiertas, framework) : null,
+    hitos: conHitos ? caminoDeHitos(d, leidos, guia, abiertas, framework, tipo) : null,
     frentes,
     porEmpezar,
     nucleo,
@@ -94,6 +106,7 @@ function caminoDeHitos(
   guia: ReturnType<typeof leerGuia>,
   abiertas: ReadonlySet<string>,
   framework: boolean,
+  tipo: TipoProyecto,
 ): PasoCamino[] {
   const actual = guia?.hito ?? null
   const detalle = [guia?.nombreHito, guia?.estadoHito].filter(Boolean).join(' — ') || null
@@ -110,7 +123,7 @@ function caminoDeHitos(
   return hitos.map((h) => {
     const documento = documentoDe(d, h.documento)
     return {
-      texto: h.nombre,
+      texto: nombreDelHito(h.numero, tipo, h.nombre),
       marca: MARCA_HITO[h.estado] ?? 'viene',
       espera: null,
       destino: documento ? { documento, ancla: '' } : null,

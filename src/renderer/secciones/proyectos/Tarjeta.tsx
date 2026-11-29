@@ -4,12 +4,14 @@
 // la IA puede seguir, el círculo vacío si la bandeja está vacía o el proyecto no empezó (R-81). Con el
 // clic derecho (o la tecla de menú), o con el ⋯ que aparece al pasar el mouse, sus acciones (R-7, T-58). Una archivada dice
 // desde cuándo en lugar del estado: «archivado el 12 oct».
+
 import type { MouseEvent } from 'react'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
 import { diaCorto } from '../../../compartido/fechas'
 import type { ActualizacionProyecto, FichaSesion, TarjetaProyecto } from '../../../compartido/puente'
 import type { Estado } from '../../../compartido/tipos'
+import { DATOS_TIPO } from '../../../compartido/tipos-proyecto'
 import { usarEstado } from '../../estado'
 import { SenalSesion } from '../../marco/Marco'
 import { Cuenta } from '../../ui/Cuenta'
@@ -149,9 +151,12 @@ export function Tarjeta({ p, ficha, abrir, verAvisos, menu }: Props) {
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
+  // El tipo (D-221) va después del estado, tenue; una app no agrega nada (TP-H2).
+  const tipo = p.tipo && p.tipo !== 'app' ? DATOS_TIPO[p.tipo].corto : null
   const etiqueta = [
     p.nombre,
     est.nombre,
+    tipo,
     p.reemplazadoPor && `pasa a ${p.reemplazadoPor}`,
     p.hito ? textoHito(p.hito) : 'sin estado',
     p.framework === 'viejo' && 'framework viejo',
@@ -192,6 +197,7 @@ export function Tarjeta({ p, ficha, abrir, verAvisos, menu }: Props) {
               <>
                 {p.estado && <span className={est.color ? 'punto del-color' : 'punto'} />}
                 {est.nombre}
+                {tipo && <span className="tipo-t"> · {tipo}</span>}
                 {p.reemplazadoPor && <span className="hacia"> → {p.reemplazadoPor}</span>}
               </>
             )}

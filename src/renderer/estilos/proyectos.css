@@ -109,6 +109,10 @@
 .tarjeta .estado-t[data-color="eliminar"] {
   color: var(--error);
 }
+.tarjeta .tipo-t {
+  color: var(--texto-3);
+  white-space: nowrap;
+}
 .tarjeta .hacia {
   overflow: hidden;
   text-overflow: ellipsis;

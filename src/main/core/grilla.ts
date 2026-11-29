@@ -2,6 +2,7 @@
 // Reglas puras.
 import type { TarjetaProyecto } from '../../compartido/puente'
 import type { Guia } from '../../compartido/tipos'
+import { leerTipo, nombreDelHito } from '../../compartido/tipos-proyecto'
 import type { LecturaMetadatos } from './metadatos'
 import { inicialDe } from './proyectos'
 
@@ -61,8 +62,16 @@ export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
   // `nombre` es opcional (OR-10, A-12): el nombre visible si no es el de la carpeta. Queda en `otros`, así que se
   // conserva al guardar la ficha sin que la edición lo conozca.
   const nombre = typeof m.otros.nombre === 'string' ? m.otros.nombre.trim() : ''
+  // El tipo (D-221) también vive en `otros`; el hito 9 se nombra según él (TP-H4).
+  const tipo = leerTipo(m.otros.tipo)
+  const hito = base.hito && {
+    ...base.hito,
+    nombre: nombreDelHito(base.hito.numero, tipo, base.hito.nombre ?? '') || null,
+  }
   return {
     ...base,
+    tipo,
+    hito,
     ...(nombre ? { nombre, inicial: inicialDe(nombre) } : {}),
     estado: m.estado,
     descripcion: m.descripcion,

@@ -71,6 +71,7 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     frentes,
     diseno: await leerArchivosDiseno(ruta),
     novedades: await textoSiExiste(join(ruta, ...RUTA_NOVEDADES_EN_REPO.split('/'))),
+    ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
   }
 }
 
