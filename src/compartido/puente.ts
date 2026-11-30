@@ -1067,6 +1067,7 @@ export const CANALES = {
   sincronizarGit: 'git:sincronizar',
   revisarRemoto: 'git:revisar-remoto',
   ponerseAlDia: 'git:ponerse-al-dia',
+  sincronizandoCambio: 'git:sincronizando-cambio',
   uso: 'uso:leer',
   usoCambio: 'uso:cambio',
   pedirCierre: 'app:pedir-cierre',
@@ -1354,6 +1355,8 @@ export interface ApiIridium {
    * unos 15 s. `aviso`, si sigue sin estar al día (sin conexión, sin sesión, commits distintos o tardó demasiado).
    */
   ponerseAlDia(ruta: string): Promise<{ espero: boolean; aviso: string | null }>
+  /** Un proyecto empezó o terminó de hablar con su remoto (traer, subir, Sincronizar; T-152): la pestaña Git lo muestra. */
+  alSincronizar(escuchar: (cambio: { ruta: string; activo: boolean }) => void): () => void
   /** Las skills de la PC por origen, con las copias dobles (SK-1, SK-2). */
   skills(): Promise<ListaSkills>
   /** Cómo está cada proyecto con el framework (Skills › Framework, W-13): los de afuera primero. */

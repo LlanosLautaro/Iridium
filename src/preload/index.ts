@@ -85,6 +85,7 @@ const api: ApiIridium = {
   pcInstalada: () => ipcRenderer.invoke(CANALES.pcInstalada),
   instalarPc: () => ipcRenderer.invoke(CANALES.instalarPc),
   alCambiarComandos: (f) => escuchar(CANALES.comandosCambio, f),
+  alSincronizar: (f) => escuchar(CANALES.sincronizandoCambio, f),
   pendientes: (ruta) => ipcRenderer.invoke(CANALES.pendientes, ruta),
   responder: (ruta, pedido) => ipcRenderer.invoke(CANALES.responder, ruta, pedido),
   leerEscritos: () => ipcRenderer.invoke(CANALES.leerEscritos),

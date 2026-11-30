@@ -16,9 +16,11 @@
   .scm-cab .boton .ic { width: 15px; height: 15px; }
   .mensaje-commit { padding: 0 var(--esp-3) var(--esp-3); display: flex; flex-direction: column; gap: var(--esp-2); }
   .mensaje-commit textarea { min-height: 34px; height: 34px; resize: vertical; }
-  .confirmar { display: flex; }
-  .confirmar .boton { flex: 1; justify-content: center; border-radius: var(--radio-control) 0 0 var(--radio-control); }
-  .confirmar .boton + .boton { flex: none; width: 30px; border-radius: 0 var(--radio-control) var(--radio-control) 0; border-left: 0; }
+  /* El botón grande (T-152): Commit y subir con cambios, Sincronizar ↓2 ↑1 sin ellos; Sincronizar chico al lado */
+  .confirmar { display: flex; gap: var(--esp-2); }
+  .confirmar .boton { height: var(--alto-campo); }
+  .confirmar .boton.principal { flex: 1; justify-content: center; }
+  .flechas { font: var(--estilo-codigo); }
   .grupo { display: flex; align-items: center; gap: var(--esp-1); height: 26px; padding: 0 var(--esp-2); color: var(--texto-2); font-size: var(--tam-chico); font-weight: 600; cursor: pointer; }
   .grupo .ic { width: 15px; height: 15px; color: var(--texto-3); }
   .grupo .acc { margin-left: auto; display: none; gap: 2px; }
@@ -61,13 +63,10 @@
   <div class="contenido sin-margen">
     <div class="dos-col">
       <nav class="scm" aria-label="Control de código fuente">
-        <div class="scm-cab"><span class="t">Control de código fuente</span>
-          <button class="boton solo-icono" aria-label="Traer" title="Traer"><i data-ic="descargar"></i></button>
-          <button class="boton solo-icono" aria-label="Subir" title="Subir"><i data-ic="subir"></i></button>
-          <button class="boton solo-icono" aria-label="Más" title="Más"><i data-ic="puntos"></i></button></div>
+        <div class="scm-cab"><span class="t">En GitHub · Alfa</span></div>
         <div class="mensaje-commit">
-          <textarea class="area" placeholder="Mensaje (Ctrl+Enter para confirmar en «dev»)"></textarea>
-          <div class="confirmar"><button class="boton secundario"><i data-ic="ok"></i>Confirmar</button><button class="boton secundario" aria-label="Más formas de confirmar"><i data-ic="abajo"></i></button></div>
+          <textarea class="area" placeholder="Cambios en estado.md y git.html"></textarea>
+          <div class="confirmar"><button class="boton principal"><i data-ic="ok"></i>Commit y subir</button><button class="boton secundario" aria-label="Sincronizar ↓2 ↑1" title="Sincronizar, sin hacer el commit"><i data-ic="sync"></i><span class="flechas">↓2 ↑1</span></button></div>
         </div>
         <div class="grupo" data-pliega="cambios" aria-expanded="true"><i data-ic="abajo"></i>Cambios
           <span class="acc"><button class="boton solo-icono" aria-label="Descartar todos"><i data-ic="izquierda"></i></button><button class="boton solo-icono" aria-label="Preparar todos"><i data-ic="mas"></i></button></span>

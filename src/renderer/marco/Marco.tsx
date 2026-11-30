@@ -8,6 +8,7 @@ import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
 import { SECCIONES, SECCIONES_PROYECTO, type SeccionDeProyecto } from '../secciones'
 import { ejecutarProyecto, nombreEjecutar } from '../secciones/proyecto/ejecutar'
 import { mismaRuta } from '../secciones/proyecto/enlaces'
+import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
@@ -25,6 +26,8 @@ function BotonActividad({
   n,
   queCuenta = 'abiertos',
   punto = 'gris',
+  cifra = 0,
+  gira = false,
   alTocar,
 }: {
   activa: boolean
@@ -36,6 +39,10 @@ function BotonActividad({
   queCuenta?: string
   /** El color del punto: en el acento si algo espera al usuario, naranja si frena (D-197); gris si espera a la IA. */
   punto?: 'gris' | 'acento' | 'ambar'
+  /** Un número a la vista, en vez del punto: los cambios sin guardar de Git (T-152). */
+  cifra?: number
+  /** Algo se está haciendo ahora: Git sincronizándose con GitHub (T-152). */
+  gira?: boolean
   alTocar: () => void
 }) {
   return (
@@ -50,7 +57,13 @@ function BotonActividad({
       <Icono nombre={icono} />
       {/* Un punto, el número está en el nombre: la Bandeja, si algo espera al usuario (R-103; en el acento, naranja si
       frena, como el inicio), y los comentarios abiertos de la Revisión, gris: esperan a la IA, no al usuario (R-50). */}
-      {n > 0 && <span className={punto === 'gris' ? 'punto' : `punto ${punto}`} />}
+      {n > 0 && cifra === 0 && <span className={punto === 'gris' ? 'punto' : `punto ${punto}`} />}
+      {cifra > 0 && <span className="cifra-act">{cifra > 99 ? '99+' : cifra}</span>}
+      {gira && (
+        <span className="gira-act" aria-hidden="true">
+          <Icono nombre="sync" gira />
+        </span>
+      )}
     </button>
   )
 }
@@ -74,6 +87,27 @@ function BotonAjustes({ seccion }: { seccion?: 'proyecto' }) {
   )
 }
 
+/** Cada cuánto la barra relee el git del proyecto abierto, para el número de la pestaña Git. */
+const GIT_BARRA_MS = 10_000
+
+/**
+ * La pestaña Git (T-152), como VS Code: el número de cambios sin guardar y, mientras habla con GitHub, el ícono que
+ * gira. Lo que falta bajar o subir va al pasar el mouse.
+ */
+function useGitDeLaBarra(ruta: string | null): { cambios: number; sincronizando: boolean; detalle: string } {
+  const [g] = useGit(ruta ?? '', ruta !== null, GIT_BARRA_MS)
+  const sincronizando = useSincronizando(ruta)
+  if (!ruta) return { cambios: 0, sincronizando: false, detalle: '' }
+  const ok = g?.tipo === 'ok' ? g : null
+  const flechas = ok ? flechasDe(ok.remoto).trim() : ''
+  const detalle = sincronizando
+    ? ' · sincronizando con GitHub'
+    : flechas
+      ? ` · para sincronizar: ${flechas}`
+      : ''
+  return { cambios: ok?.cambios.length ?? 0, sincronizando, detalle }
+}
+
 /** La barra de secciones (D-041): en el inicio, Proyectos, Skills e Ideas (D-111); dentro de un proyecto, las suyas. */
 function BarraActividad() {
   const seccion = usarEstado((s) => s.seccion)
@@ -85,6 +119,7 @@ function BarraActividad() {
   const tarjeta = tarjetaDe(lista, ruta)
   const revision = tarjeta?.revision ?? 0
   const { sinResponder, frenan } = tarjeta?.preguntas ?? SIN_PREGUNTAS
+  const git = useGitDeLaBarra(seccion === 'proyecto' ? ruta : null)
   if (seccion === 'proyecto' && ruta) {
     const boton = (s: SeccionDeProyecto) => (
       <BotonActividad
@@ -96,11 +131,33 @@ function BarraActividad() {
             ? ` · ${revision} ${revision === 1 ? 'abierto, espera' : 'abiertos, esperan'} a la IA`
             : s.id === 'pendientes' && frenan > 0
               ? ` · ${frenan === 1 ? 'una frena' : `${frenan} frenan`} el proyecto`
-              : ''
+              : s.id === 'git'
+                ? git.detalle
+                : ''
         }
         icono={s.icono}
-        n={s.id === 'revision' ? revision : s.id === 'pendientes' ? sinResponder : 0}
-        queCuenta={s.id === 'pendientes' ? 'sin responder' : revision === 1 ? 'abierto' : 'abiertos'}
+        n={
+          s.id === 'revision'
+            ? revision
+            : s.id === 'pendientes'
+              ? sinResponder
+              : s.id === 'git'
+                ? git.cambios
+                : 0
+        }
+        queCuenta={
+          s.id === 'pendientes'
+            ? 'sin responder'
+            : s.id === 'git'
+              ? git.cambios === 1
+                ? 'cambio sin guardar'
+                : 'cambios sin guardar'
+              : revision === 1
+                ? 'abierto'
+                : 'abiertos'
+        }
+        cifra={s.id === 'git' ? git.cambios : 0}
+        gira={s.id === 'git' && git.sincronizando}
         punto={s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : 'gris'}
         alTocar={() => irASeccion(ruta, s.id)}
       />

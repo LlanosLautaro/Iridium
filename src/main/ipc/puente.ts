@@ -479,6 +479,23 @@ export function registrarPuente(s: Servicios): Puente {
   // La sincronización con GitHub (D-159): trae sola lo que se hizo en otra PC, sin tocar donde trabaja la IA. Lo que
   // cambia archivos (mandarle algo a la IA, Arranque, Commit) espera a que su proyecto esté al día (D-172).
   const iaEnMarcha = (ruta: string) => conversaciones.enMarcha().includes(ruta)
+  // Mientras un proyecto habla con su remoto (traer, subir, Sincronizar), la pestaña Git lo muestra (T-152).
+  const hablando = new Map<string, number>()
+  const conRemoto = async <T>(ruta: string, f: () => Promise<T>): Promise<T> => {
+    const n = hablando.get(ruta) ?? 0
+    hablando.set(ruta, n + 1)
+    if (n === 0) enviar(CANALES.sincronizandoCambio, { ruta, activo: true })
+    try {
+      return await f()
+    } finally {
+      const m = (hablando.get(ruta) ?? 1) - 1
+      if (m > 0) hablando.set(ruta, m)
+      else {
+        hablando.delete(ruta)
+        enviar(CANALES.sincronizandoCambio, { ruta, activo: false })
+      }
+    }
+  }
   const sincronia = new VigiaSincronia({
     proyectos: async () => {
       const lista = ultimaLista ?? (await listar())
@@ -487,8 +504,10 @@ export function registrarPuente(s: Servicios): Puente {
     traer: async (ruta) => {
       // Para probar la espera (D-172): cada traer tarda esto de más.
       const demora = Number(process.env.IRIDIUM_TRAER_MS) || 0
-      if (demora > 0) await new Promise((c) => setTimeout(c, demora))
-      return traerDelRemoto(ruta)
+      return conRemoto(ruta, async () => {
+        if (demora > 0) await new Promise((c) => setTimeout(c, demora))
+        return traerDelRemoto(ruta)
+      })
     },
     ocupado: async (ruta) =>
       iaEnMarcha(ruta) || !!armados?.armando(ruta) || (await conversaciones.usadaAfuera(ruta)),
@@ -500,7 +519,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Las respuestas a las preguntas se suben solas (T-89, D-202): un commit con solo esas respuestas, unos segundos
   // después de guardarlas, si el proyecto está en GitHub y la IA no trabaja en él.
   const subidas = new SubidaDeRespuestas({
-    subir: subirRespuestas,
+    subir: (ruta, codigos) => conRemoto(ruta, () => subirRespuestas(ruta, codigos)),
     ocupado: async (ruta) =>
       iaEnMarcha(ruta) || !!armados?.armando(ruta) || (await conversaciones.usadaAfuera(ruta)),
     registrar: (t) => s.registro.escribir(t),
@@ -1126,13 +1145,14 @@ export function registrarPuente(s: Servicios): Puente {
     const carpeta = await proyecto(ruta)
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
     await sincronia.alDia(carpeta)
-    const r = await guardarYSubir(carpeta, MensajeCommit.parse(mensaje), z.boolean().parse(subir))
-    return subir ? anotarSincronia(carpeta, r) : r
+    const sube = z.boolean().parse(subir)
+    const guardar = () => guardarYSubir(carpeta, MensajeCommit.parse(mensaje), sube)
+    return sube ? anotarSincronia(carpeta, await conRemoto(carpeta, guardar)) : guardar()
   })
   ipcMain.handle(CANALES.sincronizarGit, async (_, ruta: unknown) => {
     const carpeta = await proyecto(ruta)
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
-    return anotarSincronia(carpeta, await sincronizar(carpeta))
+    return anotarSincronia(carpeta, await conRemoto(carpeta, () => sincronizar(carpeta)))
   })
   ipcMain.handle(CANALES.revisarRemoto, async (_, ruta: unknown) => sincronia.revisar(await proyecto(ruta)))
   ipcMain.handle(CANALES.ponerseAlDia, async (_, ruta: unknown) => sincronia.alDia(await proyecto(ruta)))

@@ -79,8 +79,26 @@
   min-height: var(--alto-campo);
   resize: vertical;
 }
-.git-mensaje > button {
+/* El botón grande, como VS Code (T-152): Commit con cambios, Sincronizar ↓2 ↑1 sin ellos; Sincronizar chico al lado */
+.git-botones {
+  display: flex;
+  gap: var(--esp-2);
+}
+.git-boton-grande {
+  flex: none;
   justify-content: center;
+  height: var(--alto-campo);
+}
+.git-botones .git-boton-grande {
+  flex: 1;
+}
+.git-boton-lado {
+  flex: none;
+  height: var(--alto-campo);
+  gap: var(--esp-1);
+}
+.git-flechas {
+  font: var(--estilo-codigo);
 }
 
 /* Preparados, Cambios e Historial: grupos que se pliegan, con la cuenta a la derecha */

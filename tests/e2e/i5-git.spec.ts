@@ -48,9 +48,10 @@ const ESTADO = `# Estado
 Terminar I-2.
 `
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(mas: Record<string, string> = {}): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
+    ...mas,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_GITHUB: 'falso',
@@ -351,7 +352,8 @@ test('Git: trae solo lo de la otra PC al entrar, y Commit y subir (D-159)', asyn
     await expect(g.locator('.git-panel .git-commit').first()).toContainText(
       'Cambios en estado.md y etiquetas.ts',
     )
-    await expect(g.locator('.git-mensaje')).toHaveCount(0)
+    // Sin cambios, el cuadro del mensaje se va y queda el botón grande, Sincronizar (T-152).
+    await expect(g.getByRole('textbox', { name: 'Mensaje del commit' })).toHaveCount(0)
     await expect(g.locator('.git-remoto')).not.toContainText('Al día')
     expect(
       execFileSync('git', ['log', '-1', '--format=%s', 'master'], { cwd: nube, encoding: 'utf8' }).trim(),
@@ -367,5 +369,55 @@ test('Git: trae solo lo de la otra PC al entrar, y Commit y subir (D-159)', asyn
   } finally {
     await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
+})
+
+test('Git como VS Code: el botón grande es Commit o Sincronizar ↑, y la pestaña cuenta y gira (T-152)', async () => {
+  const nube = await mkdtemp(join(tmpdir(), 'iridium-e2e-nube-'))
+  try {
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'master', nube])
+    git('Alfa', 'remote', 'add', 'origin', nube)
+    git('Alfa', 'push', '-q', '-u', 'origin', 'master')
+    // Traer tarda 3 s: se llega a ver la pestaña girando mientras Iridium mira GitHub al entrar.
+    const { app, win } = await abrir({ IRIDIUM_TRAER_MS: '3000' })
+    const g = await irAGit(win, 'Alfa')
+    const pestana = win.getByRole('navigation', { name: 'Secciones del proyecto' }).getByRole('button', {
+      name: /^Git/,
+    })
+    await expect(pestana.locator('.gira-act')).toBeVisible()
+    await expect(pestana).toHaveAccessibleName('Git, 2 cambios sin guardar')
+    await expect(pestana.locator('.cifra-act')).toHaveText('2')
+    await expect(pestana.locator('.gira-act')).toHaveCount(0, { timeout: 15_000 })
+
+    // Con cambios: el mensaje y el botón grande, Commit y subir, con Sincronizar chico al lado.
+    const caja = g.locator('.git-mensaje')
+    await expect(caja.locator('.git-boton-grande')).toHaveText('Commit y subir')
+    await expect(caja.locator('.git-boton-grande')).toHaveClass(/principal/)
+    await expect(caja.getByRole('button', { name: 'Sincronizar' })).toBeVisible()
+    await expect(g.locator('.git-grupo', { hasText: 'Cambios' }).locator('.cuenta')).toHaveText('2')
+    await win.screenshot({ path: 'test-results/t152-commit.png' })
+
+    // La IA hace su commit y no lo sube: el botón grande pasa a Sincronizar ↑1, en el acento, y la pestaña sin número.
+    git('Alfa', 'add', '.')
+    git('Alfa', 'commit', '-q', '--no-gpg-sign', '-m', 'I-2: lo de la IA')
+    const grande = g.locator('.git-mensaje .git-boton-grande')
+    await expect(grande).toHaveText('Sincronizar ↑1', { timeout: 15_000 })
+    await expect(grande).toHaveClass(/principal/)
+    await expect(g.getByRole('textbox', { name: 'Mensaje del commit' })).toHaveCount(0)
+    await expect(pestana.locator('.cifra-act')).toHaveCount(0, { timeout: 15_000 })
+    await expect(pestana).toHaveAttribute('title', /para sincronizar: ↑1/)
+    await win.screenshot({ path: 'test-results/t152-sincronizar.png' })
+
+    // Sincronizar lo sube: queda Sincronizar a secas, sin el acento.
+    await grande.click()
+    await expect(grande).toHaveText('Sincronizar')
+    await expect(grande).not.toHaveClass(/principal/)
+    expect(
+      execFileSync('git', ['log', '-1', '--format=%s', 'master'], { cwd: nube, encoding: 'utf8' }).trim(),
+    ).toBe('I-2: lo de la IA')
+    await win.screenshot({ path: 'test-results/t152-al-dia.png' })
+    await app.close()
+  } finally {
+    await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 })

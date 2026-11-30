@@ -1,10 +1,10 @@
 // Git (H-16, D-041, Q-75), como la maqueta (docs/diseno/pantallas/git.html, DI-I3 tanda 13): el panel de Control de
 // código fuente de VS Code. La rama va en la Cabecera; a la izquierda, dónde está el repositorio (solo en la PC o en
-// GitHub) con Sincronizar o Publicar, el mensaje y Commit y subir (D-159), los cambios con el Árbol (PZ-11) y la letra
+// GitHub) con Publicar, el mensaje y el botón grande, Commit y subir o Sincronizar ↓↑ (D-159, T-152), los cambios con el Árbol (PZ-11) y la letra
 // de cada archivo, y el Historial plegado al pie (R-94), donde cada commit se abre con sus archivos (R-95). A la
 // derecha, solo el antes y después del archivo elegido; sin archivo elegido, el visor queda cerrado (R-97). Crear el
 // repositorio y publicarlo en GitHub (D-081). Se relee sola mientras se mira.
-import { Fragment, type ReactNode, useCallback, useEffect, useState } from 'react'
+import { Fragment, type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { fechaExacta, fechaRelativa } from '../../../compartido/fechas'
 import type {
   ArchivoGit,
@@ -44,23 +44,54 @@ function autores(c: CommitGit): string {
   return c.coautores.length ? `${c.autor} con ${c.coautores.join(', ')}` : c.autor
 }
 
-export function useGit(ruta: string, visible: boolean): [GitProyecto | null, () => void] {
-  const [g, setG] = useState<GitProyecto | null>(() => leidos.get(ruta) ?? null)
+/**
+ * Los proyectos que están hablando con su remoto (traer, subir, Sincronizar; T-152): lo avisa el proceso principal, y
+ * la pestaña Git y el botón Sincronizar lo muestran girando.
+ */
+const hablando = new Set<string>()
+const oyentes = new Set<() => void>()
+let escuchando = false
+function suscribirse(avisar: () => void): () => void {
+  if (!escuchando) {
+    escuchando = true
+    window.iridium.alSincronizar(({ ruta, activo }) => {
+      if (activo) hablando.add(ruta)
+      else hablando.delete(ruta)
+      for (const o of oyentes) o()
+    })
+  }
+  oyentes.add(avisar)
+  return () => {
+    oyentes.delete(avisar)
+  }
+}
+
+/** Si el proyecto se está sincronizando con su remoto ahora (también lo que hace Iridium solo). */
+export function useSincronizando(ruta: string | null): boolean {
+  return useSyncExternalStore(suscribirse, () => (ruta ? hablando.has(ruta) : false))
+}
+
+export function useGit(ruta: string, visible: boolean, cadaMs = RELEER_MS): [GitProyecto | null, () => void] {
+  // Con la ruta: la barra (T-152) usa el mismo hook y cambia de proyecto sin volver a montarse.
+  const [leido, setG] = useState<{ ruta: string; g: GitProyecto } | null>(null)
+  const g = leido?.ruta === ruta ? leido.g : (leidos.get(ruta) ?? null)
   const trabaja = usarEstado((s) => s.fichas.find((f) => f.ruta === ruta)?.estado ?? null)
+  const sincronizando = useSincronizando(ruta)
   const leer = useCallback(() => {
     void window.iridium.git(ruta).then((r) => {
       leidos.set(ruta, r)
-      setG(r)
+      setG({ ruta, g: r })
     })
   }, [ruta])
-  // Al mostrarse, cuando la sesión cambia de estado y, mientras se mira, cada tanto.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `trabaja` solo dispara la relectura.
+  // Al mostrarse, cuando la sesión cambia de estado, al empezar y terminar de sincronizar (pudo traer o subir
+  // commits) y, mientras se mira, cada tanto.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `trabaja` y `sincronizando` solo disparan la relectura.
   useEffect(() => {
     if (!visible) return
     leer()
-    const t = window.setInterval(() => document.hasFocus() && leer(), RELEER_MS)
+    const t = window.setInterval(() => document.hasFocus() && leer(), cadaMs)
     return () => window.clearInterval(t)
-  }, [visible, leer, trabaja])
+  }, [visible, leer, trabaja, sincronizando, cadaMs])
   useDocsCambian(
     ruta,
     useCallback(() => visible && leer(), [visible, leer]),
@@ -347,16 +378,15 @@ function CargandoGit() {
   )
 }
 
-/** Arriba del panel: si está solo en la PC o también en GitHub, qué falta subir o bajar, y Sincronizar (D-159). */
-function Remoto({
-  r,
-  publicar,
-  sincronizar,
-}: {
-  r: RemotoGit
-  publicar: (() => void) | null
-  sincronizar: { hacer: () => void; enCurso: boolean; porQueNo: string | null }
-}) {
+/** Las flechas de lo que falta bajar y subir, como VS Code: « ↓2 ↑1»; sin nada, vacío. */
+export function flechasDe(r: RemotoGit): string {
+  if (r.tipo !== 'remoto') return ''
+  const subir = r.sinSubir >= 1000 ? '1000+' : String(r.sinSubir)
+  return `${r.sinBajar > 0 ? ` ↓${r.sinBajar}` : ''}${r.sinSubir > 0 ? ` ↑${subir}` : ''}`
+}
+
+/** Arriba del panel: si está solo en la PC o también en GitHub y qué falta subir o bajar (D-159). */
+function Remoto({ r, publicar }: { r: RemotoGit; publicar: (() => void) | null }) {
   if (r.tipo === 'local')
     return (
       <div className="git-remoto" title="El repositorio no tiene ningún remoto: no está en GitHub.">
@@ -389,7 +419,6 @@ function Remoto({
   const s = r.sincronia
   const problema =
     s !== null && (s.resultado === 'separada' || s.resultado === 'choca' || s.resultado === 'error')
-  const flechas = `${r.sinBajar > 0 ? ` ↓${r.sinBajar}` : ''}${r.sinSubir > 0 ? ` ↑${r.sinSubir >= 1000 ? '1000+' : r.sinSubir}` : ''}`
   return (
     <div
       className="git-remoto"
@@ -408,20 +437,6 @@ function Remoto({
             r.nombre
           )}
         </span>
-        <button
-          type="button"
-          className="boton sin-fondo chico"
-          disabled={sincronizar.enCurso || sincronizar.porQueNo !== null}
-          aria-busy={sincronizar.enCurso}
-          title={
-            sincronizar.porQueNo ??
-            `Trae lo nuevo de ${donde}, lo junta con lo de esta PC y sube los commits que faltan.`
-          }
-          onClick={sincronizar.hacer}
-        >
-          <Icono nombre="sync" />
-          {sincronizar.enCurso ? 'Sincronizando…' : `Sincronizar${flechas}`}
-        </button>
       </div>
       {/* Al día no se dice: alcanza con «Revisado hace…» (R-96). */}
       {estado.length > 0 && (
@@ -443,22 +458,76 @@ function Remoto({
   )
 }
 
+/** Sincronizar (D-159): trae lo del remoto, lo junta con lo de esta PC y sube lo que falta. */
+interface Sincronizar {
+  hacer: () => void
+  /** Sincroniza ahora: lo pidió el usuario o lo hace Iridium solo. */
+  enCurso: boolean
+  /** « ↓2 ↑1», lo que falta bajar y subir. */
+  flechas: string
+  donde: string
+}
+
+/** Sincronizar: grande (en el acento si hay algo para bajar o subir) o chico, al lado de Commit, con sus flechas. */
+function BotonSincronizar({
+  s,
+  porQueNo,
+  grande,
+}: {
+  s: Sincronizar
+  porQueNo: string | null
+  grande: boolean
+}) {
+  const titulo =
+    porQueNo ?? `Trae lo nuevo de ${s.donde}, lo junta con lo de esta PC y sube los commits que faltan.`
+  if (!grande)
+    return (
+      <button
+        type="button"
+        className="boton secundario git-boton-lado"
+        disabled={s.enCurso || porQueNo !== null}
+        aria-busy={s.enCurso}
+        aria-label={`Sincronizar${s.flechas}`}
+        title={porQueNo ?? `Sincronizar${s.flechas}, sin hacer el commit. ${titulo}`}
+        onClick={s.hacer}
+      >
+        <Icono nombre="sync" gira={s.enCurso} />
+        {s.flechas && <span className="git-flechas">{s.flechas.trim()}</span>}
+      </button>
+    )
+  return (
+    <button
+      type="button"
+      className={s.flechas ? 'boton principal git-boton-grande' : 'boton secundario git-boton-grande'}
+      disabled={s.enCurso || porQueNo !== null}
+      aria-busy={s.enCurso}
+      title={titulo}
+      onClick={s.hacer}
+    >
+      <Icono nombre="sync" gira={s.enCurso} />
+      {s.enCurso ? 'Sincronizando…' : `Sincronizar${s.flechas}`}
+    </button>
+  )
+}
+
 /**
- * Commit y subir (D-159), como el cuadro de VS Code: el mensaje (si queda vacío, el que se propone) y un botón que
- * guarda en un commit los preparados o, si no hay, todos los cambios, y lo sube si el repositorio está en un remoto.
+ * Arriba de los cambios, como VS Code (T-152): con cambios, el mensaje y un botón grande, **Commit** (y subir, si
+ * está en un remoto, D-159), con Sincronizar chico al lado; sin cambios, el botón grande es **Sincronizar ↓2 ↑1**.
+ * Solo en la PC y sin cambios no hay nada que hacer, y no se muestra.
  */
-function MensajeCommit({
+function Acciones({
   ruta,
   archivos,
   preparados,
-  subir,
+  sincronizar,
   porQueNo,
   terminar,
 }: {
   ruta: string
   archivos: ArchivoGit[]
   preparados: boolean
-  subir: boolean
+  /** null si el repositorio está solo en la PC. */
+  sincronizar: Sincronizar | null
   porQueNo: string | null
   terminar: (r: ResultadoGit) => void
 }) {
@@ -466,12 +535,20 @@ function MensajeCommit({
   const [enCurso, setEnCurso] = useState(false)
   // Antes del commit, el proyecto se pone al día con GitHub (D-172); casi siempre ya lo está y no se nota.
   const [alDia, setAlDia] = useState(false)
+  const subir = sincronizar !== null
+  if (archivos.length === 0)
+    return sincronizar ? (
+      <div className="git-mensaje">
+        <BotonSincronizar s={sincronizar} porQueNo={porQueNo} grande />
+      </div>
+    ) : null
   const sugerido = mensajeSugerido(archivos)
   const que = preparados
     ? plural(archivos.length, 'archivo preparado', 'archivos preparados')
     : plural(archivos.length, 'cambio', 'cambios')
+  const ocupado = enCurso || (sincronizar?.enCurso ?? false)
   const hacer = () => {
-    if (enCurso || porQueNo) return
+    if (ocupado || porQueNo) return
     setEnCurso(true)
     const reloj = setTimeout(() => setAlDia(true), 200)
     void window.iridium
@@ -510,28 +587,31 @@ function MensajeCommit({
           }
         }}
       />
-      <button
-        type="button"
-        className="boton secundario"
-        disabled={enCurso || porQueNo !== null}
-        aria-busy={enCurso}
-        title={
-          porQueNo ??
-          `Guarda en un commit los ${que}${subir ? ' y lo sube' : ''}. Sin mensaje, va «${sugerido}». (Ctrl+Enter)`
-        }
-        onClick={hacer}
-      >
-        <Icono nombre={subir ? 'nube' : 'tilde'} />
-        {alDia
-          ? 'Poniéndose al día con GitHub…'
-          : enCurso
-            ? subir
-              ? 'Subiendo…'
-              : 'Guardando…'
-            : subir
-              ? 'Commit y subir'
-              : 'Commit'}
-      </button>
+      <div className="git-botones">
+        <button
+          type="button"
+          className="boton principal git-boton-grande"
+          disabled={ocupado || porQueNo !== null}
+          aria-busy={enCurso}
+          title={
+            porQueNo ??
+            `Guarda en un commit los ${que}${subir ? ' y lo sube' : ''}. Sin mensaje, va «${sugerido}». (Ctrl+Enter)`
+          }
+          onClick={hacer}
+        >
+          <Icono nombre="tilde" />
+          {alDia
+            ? 'Poniéndose al día con GitHub…'
+            : enCurso
+              ? subir
+                ? 'Subiendo…'
+                : 'Guardando…'
+              : subir
+                ? 'Commit y subir'
+                : 'Commit'}
+        </button>
+        {sincronizar && <BotonSincronizar s={sincronizar} porQueNo={porQueNo} grande={false} />}
+      </div>
     </div>
   )
 }
@@ -587,6 +667,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const [publicando, setPublicando] = useState(false)
   const [sincronizando, setSincronizando] = useState(false)
+  const sincronizandoSolo = useSincronizando(ruta)
   const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null)
   const trabaja = usarEstado((s) => s.fichas.find((f) => f.ruta === ruta)?.estado === 'trabajando')
   const ahora = Date.now()
@@ -654,11 +735,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   return (
     <div className="git-cols">
       <nav className="git-panel" aria-label="Git del proyecto">
-        <Remoto
-          r={g.remoto}
-          publicar={g.historial.length > 0 ? () => setPublicando(true) : null}
-          sincronizar={{ hacer: sincronizar, enCurso: sincronizando, porQueNo }}
-        />
+        <Remoto r={g.remoto} publicar={g.historial.length > 0 ? () => setPublicando(true) : null} />
         {aviso && (
           <div className="git-aviso">
             <div
@@ -669,16 +746,23 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
             </div>
           </div>
         )}
-        {g.cambios.length > 0 && (
-          <MensajeCommit
-            ruta={ruta}
-            archivos={preparados.length > 0 ? preparados : g.cambios}
-            preparados={preparados.length > 0}
-            subir={g.remoto.tipo === 'remoto'}
-            porQueNo={porQueNo}
-            terminar={terminar}
-          />
-        )}
+        <Acciones
+          ruta={ruta}
+          archivos={preparados.length > 0 ? preparados : g.cambios}
+          preparados={preparados.length > 0}
+          sincronizar={
+            g.remoto.tipo === 'remoto'
+              ? {
+                  hacer: sincronizar,
+                  enCurso: sincronizando || sincronizandoSolo,
+                  flechas: flechasDe(g.remoto),
+                  donde,
+                }
+              : null
+          }
+          porQueNo={porQueNo}
+          terminar={terminar}
+        />
         {preparados.length > 0 && (
           <Grupo
             titulo="Preparados"
