@@ -710,14 +710,16 @@ Desde el menú de la tarjeta, Skills › Framework y Archivos, Pasar al framewor
 Hecho el 2026-11-26: Actualizar al framework (menú de la tarjeta, Skills › Framework y el recuadro de una carpeta simple) ya no manda nada: abre el proyecto en una conversación nueva («Conversación nueva», con Volver a la anterior) y deja citado «Framework · Pasar al framework» arriba del campo; sale cuando lo mandás, solo o con lo que escribas. Mientras la IA lo pasa, Skills › Framework sigue diciendo «Actualizando…».
 
 ## T-140 — Los mensajes intermedios de la IA, con otra letra que la respuesta final
-Estado: nueva · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: chico
+Estado: pendiente · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: chico, sola
 Evaluada el 2026-11-27: chico, del Núcleo (la conversación). Primero una maqueta de la conversación con los mensajes intermedios más chicos y apagados, que tenés que mirar; con tu visto bueno, pasarla al código es chico y puede ir sola.
+Elegido el 2026-11-30: va junto con T-141, en la misma maqueta de la conversación.
 Hoy lo que la IA dice mientras trabaja («Ahora edito…») se ve igual que su respuesta final. Como en Claude Code o Codex, los intermedios irían más chicos o apagados, como si fuera respondiendo a medida que avanza; la respuesta final queda como está. Se prueba primero en una maqueta de la conversación.
 
 ## T-141 — Decir en vivo qué hace la IA («Buscando», «Leyendo», «Editando código»)
-Estado: nueva · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: mediano
+Estado: pendiente · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: chico, sola
 Evaluada el 2026-11-27: mediano, del Núcleo (la conversación). Las herramientas con nombre propio (buscar, leer, editar) ya dicen qué hacen y pueden tener su texto desde el primer día; el registro de unos días solo hace falta para los comandos de consola. El registro puede ir solo; los textos finales y cómo se ve el paso los mirás vos antes de pasarlos al código.
-Primero Iridium anota, en todas las sesiones, qué herramientas y qué comandos usa la IA (`cd`, `grep`, escribir un archivo…). En unos días se revisa lo más usado y a cada cosa se le pone un texto según su uso más probable; mientras trabaja, el paso dice «Buscando» o «Editando código» en vez de «Usó N herramientas», y al terminar queda como hoy.
+Elegido el 2026-11-30 (en el chat): sin el registro de unos días. Las herramientas con nombre propio tienen su texto fijo y los comandos de consola, una lista corta por cómo empiezan (`git` → «Guardando en Git», `pnpm test` → «Corriendo las pruebas», `grep` → «Buscando», `pnpm build` → «Armando la app»…); lo que no está en la lista dice «Usando la consola» y se suma cuando aparezca. No gasta uso: sale de lo que Iridium ya recibe de cada herramienta. Va junto con T-140: una sola maqueta de la conversación con las dos cosas, que mirás como `Q-n`; con tu visto bueno, al código.
+Mientras la IA trabaja, el paso dice «Buscando» o «Editando código» en vez de «Usó N herramientas»; al terminar queda como hoy.
 
 ## T-142 — El control avisa de una línea **Ejecutar:** que no se lee como script
 Estado: nueva · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola
