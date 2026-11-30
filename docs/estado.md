@@ -48,7 +48,7 @@
 **2026-11-29, Tipos de proyecto:** construida TP-I1: el tipo se elige en Nuevo proyecto, se ve y se cambia en la tarjeta (con el aviso que cita el pedido a la IA) y el hito 9 de una herramienta se llama «Ponerla en uso». Espera tu prueba (Q-341); sigue TP-I2, el framework.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo): el framework ya no nombra impeccable ni tiene `integraciones.md`; una novedad pide a los proyectos con `DESIGN.md`, `PRODUCT.md` o `.impeccable/` pasarlos a `docs/`. Iridium ya lo hizo (las reglas, en `06-ui.md`). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**Git más claro (T-152):** hecho cómo se ve (2026-11-30): el botón grande que es Commit y subir o Sincronizar ↓↑, y la pestaña Git con el número de cambios y las flechas que giran al sincronizar. Espera tu prueba (Q-342); falta la sincronización sola con Ajustes › Git (D-222).
+**Git más claro (T-152):** hecho cómo se ve (2026-11-30): el botón grande que es Commit y subir o Sincronizar ↓↑, y la pestaña Git con el número de cambios y las flechas que giran al sincronizar. Probado y cerrado (Q-342). La sincronización sola con Ajustes › Git (D-222) sigue aparte, como T-153.
 **Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); los proyectos nuevos empezarán como digas ahí (Q-338 A, D-220: paso chico, sola). TP-I1 y TP-I2 de Tipos también pueden ir solos.
 
 ## Preguntas abiertas
@@ -60,17 +60,9 @@
   - [ ] Clic derecho en una tarjeta: el grupo «Tipo» cambia el tipo al instante, y volver a App lo deja como estaba
   - [ ] En un proyecto que ya pasó el hito 1, al cambiar el tipo sale el aviso, y **Pedírselo a la IA** abre el proyecto con el pedido citado, sin mandarlo
   - [ ] Una carpeta simple (sin framework) no tiene el grupo «Tipo» en su menú
-- **Q-342 — Probá el Git nuevo, como VS Code**
-  Tipo: prueba
-  Contexto: entra en tu Iridium cuando se actualice solo (o con **Actualizar**). Detalle en `trabajo.md` › T-152 (parte 1). Fijate, en la sección Git de un proyecto que está en GitHub:
-  - [ ] Con cambios sin guardar: arriba, el mensaje y un botón grande verde **Commit y subir**, con un botón chico de Sincronizar al lado
-  - [ ] Sin cambios y con commits sin subir: el botón grande dice **Sincronizar ↑1** (o ↓ si hay para bajar) y al tocarlo los sube
-  - [ ] La pestaña Git, a la izquierda, muestra el número de cambios sin guardar
-  - [ ] Al entrar a un proyecto o al sincronizar, unas flechas giran en la pestaña Git mientras habla con GitHub
-  - [ ] Se lee y se entiende mejor que antes
 
 ## Próximo paso
-TP-I2 de Tipos de proyecto: el campo `tipo` en el framework (`SKILL.md` › La ficha), las secciones «En una herramienta personal» de las referencias 01, 02, 09 y 10, y la novedad para los proyectos. Con Q-341 respondida, cerrar TP-I1. Después, T-152 parte 2 (la sincronización sola, D-222); con Q-342 respondida, ajustar lo que marque.
+TP-I2 de Tipos de proyecto: el campo `tipo` en el framework (`SKILL.md` › La ficha), las secciones «En una herramienta personal» de las referencias 01, 02, 09 y 10, y la novedad para los proyectos. Con Q-341 respondida, cerrar TP-I1. Después, T-153 (Git se sincroniza solo, D-222).
 **Leer antes:** `modulos/tipos/estado.md`, `modulos/tipos/definicion.md` › Hito por hito y `modulos/tipos/diseno-tecnico.md` › Lo que ve la IA.
 
 ## Hitos con huecos aceptados
