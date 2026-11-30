@@ -203,6 +203,57 @@ test('los nombres aparecen en la conversación y el tono llega a la sesión (AJ-
   await app.close()
 })
 
+test('la imagen y el color de la IA: en Ajustes y en la conversación (T-72, D-223)', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Hola')
+  await campo.press('Enter')
+  const quien = win.locator('.turno.ia .quien').first()
+  // Sin elegir nada: la inicial sobre el naranja de Claude, y el nombre en naranja.
+  await expect(quien.locator('.perfil')).toHaveText('I')
+  await expect(quien.locator('.nombre')).toHaveCSS('color', 'rgb(217, 119, 87)')
+
+  await win.keyboard.press('Control+,')
+  const dialogo = win.getByRole('dialog')
+  await dialogo.getByRole('button', { name: 'IA', exact: true }).click()
+  await dialogo.getByRole('textbox', { name: 'Nombre', exact: true }).fill('Claudio')
+  // Windows elige la imagen: en la prueba, el ícono de Iridium.
+  await app.evaluate(
+    ({ dialog }, archivo) => {
+      dialog.showOpenDialog = (async () => ({
+        canceled: false,
+        filePaths: [archivo],
+      })) as typeof dialog.showOpenDialog
+    },
+    join(process.cwd(), 'build', 'icon.png'),
+  )
+  await dialogo.getByRole('button', { name: 'Elegir imagen…' }).click()
+  await expect(dialogo.locator('.perfil.grande img')).toHaveAttribute('src', /^data:image\/png;base64,/)
+  await win.screenshot({ path: 'test-results/t72-ajustes-naranja.png' })
+  await dialogo.locator('input[type="color"]').fill('#4da3ff')
+  await expect.poll(async () => (await leerConfig()).colorIa).toBe('#4da3ff')
+  expect((await leerConfig()).imagenIa).toMatch(/^data:image\/png;base64,/)
+  await win.screenshot({ path: 'test-results/t72-ajustes-azul.png' })
+  await win.keyboard.press('Escape')
+
+  await expect(quien.locator('.perfil img')).toBeVisible()
+  await expect(quien.locator('.nombre')).toHaveText('Claudio')
+  await expect(quien.locator('.nombre')).toHaveCSS('color', 'rgb(77, 163, 255)')
+  await win.screenshot({ path: 'test-results/t72-conversacion.png' })
+
+  // Quitar la imagen y volver al naranja.
+  await win.keyboard.press('Control+,')
+  await dialogo.getByRole('button', { name: 'Quitar' }).click()
+  await dialogo.getByRole('button', { name: 'Volver al naranja de Claude' }).click()
+  await win.keyboard.press('Escape')
+  await expect(quien.locator('.perfil')).toHaveText('C')
+  await expect(quien.locator('.nombre')).toHaveCSS('color', 'rgb(217, 119, 87)')
+  const c = await leerConfig()
+  expect(`${c.imagenIa}|${c.colorIa}`).toBe('|')
+  await app.close()
+})
+
 test('sin sesión de Claude Code, el tono muestra solo Normal y por qué (AJ-3)', async () => {
   const env = {
     ...process.env,

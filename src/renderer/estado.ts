@@ -358,6 +358,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     abierto: null,
     nombreUsuario: '',
     nombreIa: '',
+    imagenIa: '',
+    colorIa: '',
     tono: '',
     arranque: { prendido: false, hora: '03:00' },
     actualizacionApagada: [],

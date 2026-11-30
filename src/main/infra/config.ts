@@ -9,8 +9,10 @@ import {
   ALTO_CONSOLAS,
   ANCHO_LISTA_IDEAS,
   ANCHO_LISTA_SKILLS,
+  COLOR_AJUSTE,
   ESFUERZOS,
   LARGO_AJUSTES,
+  LARGO_IMAGEN_IA,
   PLEGADAS_POR_PROYECTO,
   type Preferencias,
 } from '../../compartido/puente'
@@ -141,6 +143,13 @@ const Config = z.object({
   // Ajustes (D-065): los nombres de la conversación y el tono de la IA. El tema ya no se guarda: hay uno solo (D-104).
   nombreUsuario: z.string().max(LARGO_AJUSTES.nombreUsuario).catch(''),
   nombreIa: z.string().max(LARGO_AJUSTES.nombreIa).catch(''),
+  /** La imagen y el color de la IA (T-72): sin imagen y con el naranja de Claude si faltan o están rotos. */
+  imagenIa: z
+    .string()
+    .max(LARGO_IMAGEN_IA)
+    .regex(/^(data:image\/(png|gif|webp|jpeg);base64,[A-Za-z0-9+/=]+)?$/)
+    .catch(''),
+  colorIa: z.union([z.literal(''), z.string().regex(COLOR_AJUSTE)]).catch(''),
   tono: z.string().max(LARGO_AJUSTES.tono).catch(''),
   /** Abrir el período de Claude (frente Arranque, AR-1): apagado si falta o está roto. */
   arranque: z
@@ -196,6 +205,8 @@ const PREDETERMINADA: Config = {
   abierto: null,
   nombreUsuario: '',
   nombreIa: '',
+  imagenIa: '',
+  colorIa: '',
   tono: '',
   arranque: { ...AJUSTE_INICIAL },
   avanceSolo: { ...AJUSTE_AVANCE_INICIAL },
@@ -232,6 +243,8 @@ export function preferenciasDe(c: Config): Preferencias {
     abierto: c.abierto,
     nombreUsuario: c.nombreUsuario,
     nombreIa: c.nombreIa,
+    imagenIa: c.imagenIa,
+    colorIa: c.colorIa,
     tono: c.tono,
     arranque: c.arranque,
     actualizacionApagada: c.actualizacionApagada,

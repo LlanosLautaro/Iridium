@@ -129,6 +129,10 @@ export interface Preferencias {
   nombreUsuario: string
   /** Vacío = «IA». */
   nombreIa: string
+  /** La imagen de perfil de la IA en la conversación (T-72), como `data:` achicada; vacía = un círculo con su inicial. */
+  imagenIa: string
+  /** El color de la IA en la conversación (T-72, D-223), `#rrggbb`; vacío = el naranja de Claude. */
+  colorIa: string
   /** El estilo de respuesta de Claude Code para las sesiones de Iridium (su nombre); vacío = el de Claude Code. */
   tono: string
   /** Abrir el período de Claude mientras no está (frente Arranque, AR-1): apagado al principio. */
@@ -261,6 +265,11 @@ export interface EstadoArranque {
 
 /** Lo más largo que puede ser cada texto de Ajustes. */
 export const LARGO_AJUSTES = { nombreUsuario: 60, nombreIa: 40, tono: 100 } as const
+
+/** La imagen de perfil de la IA guardada en la configuración: como mucho 1,5 MB de `data:` (T-72). */
+export const LARGO_IMAGEN_IA = 1_500_000
+/** Un color elegido en Ajustes: `#rrggbb` (T-72). */
+export const COLOR_AJUSTE = /^#[0-9a-f]{6}$/i
 
 /** Los proyectos con el filtro de la Bandeja recordado (R-55): los últimos que se cambiaron. */
 export const PROYECTOS_CON_FILTRO = 200
@@ -1101,6 +1110,7 @@ export const CANALES = {
   fotoGrande: 'adjuntos:foto-grande',
   abrirAdjunto: 'adjuntos:abrir',
   estilos: 'ajustes:estilos',
+  elegirImagenIa: 'ajustes:imagen-ia',
   skills: 'skills:lista',
   framework: 'skills:framework',
   abrirCarpetaSkill: 'skills:abrir-carpeta',
@@ -1170,6 +1180,8 @@ export interface ApiIridium {
   guardarPreferencias(cambio: Partial<Preferencias>): Promise<Preferencias>
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>
+  /** Elegir con Windows la imagen de perfil de la IA (T-72): las preferencias nuevas, o null si se canceló. */
+  elegirImagenIa(): Promise<Preferencias | null>
   estadoMotor(): Promise<EstadoMotor>
   alCambiarMotor(escuchar: (estado: EstadoMotor) => void): () => void
   /**

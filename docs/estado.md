@@ -48,7 +48,7 @@
 **2026-11-29, Tipos de proyecto:** construida TP-I1: el tipo se elige en Nuevo proyecto, se ve y se cambia en la tarjeta (con el aviso que cita el pedido a la IA) y el hito 9 de una herramienta se llama «Ponerla en uso». Espera tu prueba (Q-341); sigue TP-I2, el framework.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo): el framework ya no nombra impeccable ni tiene `integraciones.md`; una novedad pide a los proyectos con `DESIGN.md`, `PRODUCT.md` o `.impeccable/` pasarlos a `docs/`. Iridium ya lo hizo (las reglas, en `06-ui.md`). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**Git más claro (T-152):** hecho cómo se ve (2026-11-30): el botón grande que es Commit y subir o Sincronizar ↓↑, y la pestaña Git con el número de cambios y las flechas que giran al sincronizar. Probado y cerrado (Q-342). La sincronización sola con Ajustes › Git (D-222) sigue aparte, como T-153.
+**La imagen y el color de la IA (T-72, D-223):** hecho (2026-11-30): en Ajustes › IA se eligen la imagen y el color (libre; Claude viene en naranja Anthropic) y la conversación los muestra junto al nombre. Espera tu prueba (Q-343). La sincronización sola de Git sigue como T-153.
 **Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); los proyectos nuevos empezarán como digas ahí (Q-338 A, D-220: paso chico, sola). TP-I1 y TP-I2 de Tipos también pueden ir solos.
 
 ## Preguntas abiertas
@@ -60,6 +60,14 @@
   - [ ] Clic derecho en una tarjeta: el grupo «Tipo» cambia el tipo al instante, y volver a App lo deja como estaba
   - [ ] En un proyecto que ya pasó el hito 1, al cambiar el tipo sale el aviso, y **Pedírselo a la IA** abre el proyecto con el pedido citado, sin mandarlo
   - [ ] Una carpeta simple (sin framework) no tiene el grupo «Tipo» en su menú
+- **Q-343 — Probá la imagen y el color de la IA**
+  Tipo: prueba
+  Contexto: entra en tu Iridium cuando se actualice solo (o con **Actualizar**). Detalle en `decisiones.md` › D-223. Fijate:
+  - [ ] Sin tocar nada, el nombre de la IA en la conversación sale en naranja con su inicial en un círculo naranja
+  - [ ] Ajustes › IA › Imagen › **Elegir imagen…** abre Windows, y la imagen elegida aparece ahí y al lado del nombre en la conversación
+  - [ ] Ajustes › IA › Color cambia el color del nombre y del borde de la imagen, y **Volver al naranja de Claude** lo deja como estaba
+  - [ ] **Quitar** saca la imagen y vuelve la inicial
+  - [ ] Al cerrar y abrir Iridium, la imagen y el color siguen
 
 ## Próximo paso
 TP-I2 de Tipos de proyecto: el campo `tipo` en el framework (`SKILL.md` › La ficha), las secciones «En una herramienta personal» de las referencias 01, 02, 09 y 10, y la novedad para los proyectos. Con Q-341 respondida, cerrar TP-I1. Después, T-153 (Git se sincroniza solo, D-222).

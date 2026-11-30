@@ -4,6 +4,7 @@
 // Con las piezas de las maquetas (docs/diseno/piezas.css › La conversación; DI-I3, tanda 5) y en español neutro (D-110).
 import {
   type ClipboardEvent,
+  type CSSProperties,
   type KeyboardEvent,
   memo,
   type ReactNode,
@@ -47,6 +48,7 @@ import { type ConversacionVista, fichaDe, usarEstado, vistaDe } from '../../esta
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
+import { Perfil } from '../../ui/Perfil'
 import { cuandoFue, cuandoSera, hora, pc } from '../../ui/tiempo'
 import { type EnVisor, FichaCita, FichasCompositor, FichasEnviadas, Visor } from './Adjuntos'
 import { MedidorContexto, ModeloYEsfuerzo } from './AjustesIa'
@@ -371,13 +373,23 @@ function usarNombre(ia: boolean): string {
   return nombre || (ia ? 'IA' : 'Tú')
 }
 
-/** El nombre de la IA arriba de lo suyo; largo, se corta y se ve entero al pasar. */
+/**
+ * El nombre de la IA arriba de lo suyo, con su imagen y en su color (T-72); largo, se corta y se ve entero al pasar.
+ */
 function Quien({ ia = false }: { ia?: boolean }) {
   const texto = usarNombre(ia)
+  const color = usarEstado((s) => s.preferencias.colorIa)
   return (
-    <span className="nombre" title={texto}>
-      {texto}
-    </span>
+    <>
+      {ia && <Perfil nombre={texto} />}
+      <span
+        className="nombre"
+        title={texto}
+        style={ia && color ? ({ '--color-perfil': color } as CSSProperties) : undefined}
+      >
+        {texto}
+      </span>
+    </>
   )
 }
 

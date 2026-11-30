@@ -14,6 +14,7 @@ import {
   CARPETA_IRIDIUM,
   type EstadoMotor,
   type EstilosRespuesta,
+  LARGO_IMAGEN_IA,
   type ListaProyectos,
   type Preferencias,
   type ResultadoAbrir,
@@ -823,6 +824,21 @@ export function registrarPuente(s: Servicios): Puente {
     return estilos
   }
   ipcMain.handle(CANALES.estilos, () => estilosDeRespuesta())
+  // La imagen de perfil de la IA (T-72): Windows la elige, se achica como una miniatura y se guarda en la configuración.
+  ipcMain.handle(CANALES.elegirImagenIa, async (): Promise<Preferencias | null> => {
+    const v = s.ventana()
+    const opciones = {
+      title: 'Elegir la imagen de la IA',
+      filters: [{ name: 'Imágenes', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }],
+    }
+    const elegido = await (v ? dialog.showOpenDialog(v, { ...opciones, properties: ['openFile'] }) : null)
+    const archivo = elegido && !elegido.canceled ? elegido.filePaths[0] : undefined
+    if (!archivo) return null
+    const imagen = await s.fotos.miniatura(archivo)
+    if (!imagen || imagen.length > LARGO_IMAGEN_IA)
+      throw new Error('Esa imagen no se pudo leer o es muy grande')
+    return preferenciasDe(await s.config.guardar({ imagenIa: imagen }))
+  })
 
   ipcMain.handle(CANALES.guardarPreferencias, async (_, cambio: unknown): Promise<Preferencias> => {
     const valido = CambioPreferencias.parse(cambio)

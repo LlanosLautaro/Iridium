@@ -344,7 +344,8 @@ El usuario quiere rehacer el Mapa como un frente propio: arriba, un mapa por fre
 
 
 ## T-72 — La imagen y el color de cada IA en la conversación
-Estado: pendiente · Idea: IA · Fecha: 2026-11-15 · Origen: R-64 · Tamaño: mediano
+Estado: hecho · Idea: IA · Fecha: 2026-11-15 · Origen: R-64 · Tamaño: mediano
+Hecho el 2026-11-30: en Ajustes › IA eliges la imagen y el color de la IA (libre; el de Claude viene en naranja, D-223), y la conversación los muestra al lado de su nombre.
 El nombre de la IA en la conversación («Claudio») llevaría una imagen de perfil por fuente de IA (Claude, en este caso), elegida por el usuario, y un color también a elección. Va con Ajustes › Perfil (AJ-2, donde ya se elige el nombre) y con el color donde informa (D-124): hay que decidir si el color es libre o de una lista acotada para que no choque con el verde, el ámbar y el rojo, que ya dicen algo. Es una función nueva, no un arreglo: después de DI-I3.
 
 ## T-73 — ckryptickunal/OpenDesigner

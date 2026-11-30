@@ -103,6 +103,8 @@
   --ancho-conversacion: 360px; /* el panel de la conversación, a la derecha */
   --alto-cabecera-conversacion: 48px; /* la cabecera de la conversación, con su nombre y sus botones */
   --alto-control: 30px; /* botones, opciones de menú y pestañas; también el ancho de un botón de solo ícono */
+  --alto-perfil: 20px; /* la imagen de perfil de la IA junto a su nombre en la conversación (T-72) */
+  --alto-perfil-grande: 48px; /* la imagen de perfil de la IA en Ajustes › IA, donde se elige (T-72) */
   --alto-control-chico: 24px; /* el botón chico, dentro de una fila o un recuadro */
   --alto-campo: 32px; /* campos y selectores, y la fila de la cabecera de una sección para que no salte con uno */
   --alto-campo-chico: 26px; /* el campo chico, en un filtro o una fila */
@@ -137,6 +139,7 @@
   --acento-verde: #3ce08f; /* un acento para elegir en Ajustes › Apariencia, el verde de antes */
   --acento-azul: #6c8cff; /* un acento para elegir en Ajustes › Apariencia */
   --acento-violeta: #b48cff; /* un acento para elegir en Ajustes › Apariencia */
+  --ia-claude: #d97757; /* el naranja de Claude: el color de la IA en la conversación si no se eligió otro en Ajustes › IA (T-72, D-223) */
   --acento: var(--acento-cian); /* lo activo: el ícono de la sección elegida, el nivel del mapa en el que estás, la pestaña que arrastrás, el punto de pendientes cuando nada frena */
   --acento-tenue: color-mix(in srgb, var(--acento) 14%, transparent); /* el fondo de lo activo en el acento: la pestaña que arrastrás, el ícono elegido */
   --brillo-acento: 0 0 10px color-mix(in srgb, var(--acento) 55%, transparent); /* el brillo alrededor de lo activo; nunca en texto para leer */

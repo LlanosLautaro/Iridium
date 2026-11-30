@@ -71,6 +71,44 @@ describe('los ajustes en config.json (D-065)', () => {
   })
 })
 
+describe('la imagen y el color de la IA (T-72, D-223)', () => {
+  it('sin nada guardado: sin imagen y con el naranja de Claude (vacío)', async () => {
+    const p = preferenciasDe(await new ArchivoConfig(join(raiz, 'config.json')).leer())
+    expect(p).toMatchObject({ imagenIa: '', colorIa: '' })
+  })
+
+  it('se guardan y siguen al volver a abrir', async () => {
+    const archivo = join(raiz, 'config.json')
+    const imagen = 'data:image/png;base64,iVBORw0KGgo='
+    await new ArchivoConfig(archivo).guardar({ imagenIa: imagen, colorIa: '#3a7bd5' })
+    expect(preferenciasDe(await new ArchivoConfig(archivo).leer())).toMatchObject({
+      imagenIa: imagen,
+      colorIa: '#3a7bd5',
+    })
+  })
+
+  it('una imagen que no es data: o un color roto vuelven a los de siempre', async () => {
+    const archivo = join(raiz, 'config.json')
+    await writeFile(
+      archivo,
+      JSON.stringify({ imagenIa: 'file:///C:/algo.png', colorIa: 'naranja', nombreIa: 'Claudio' }),
+    )
+    expect(await new ArchivoConfig(archivo).leer()).toMatchObject({
+      imagenIa: '',
+      colorIa: '',
+      nombreIa: 'Claudio',
+    })
+  })
+
+  it('desde la ventana: el color es libre (#rrggbb) y la imagen solo se quita', () => {
+    expect(CambioPreferencias.safeParse({ colorIa: '#ff00aa' }).success).toBe(true)
+    expect(CambioPreferencias.safeParse({ colorIa: '' }).success).toBe(true)
+    expect(CambioPreferencias.safeParse({ colorIa: 'red' }).success).toBe(false)
+    expect(CambioPreferencias.safeParse({ imagenIa: '' }).success).toBe(true)
+    expect(CambioPreferencias.safeParse({ imagenIa: 'data:image/png;base64,AAAA' }).success).toBe(false)
+  })
+})
+
 describe('el tono en las sesiones (AJ-3)', () => {
   it('va como ajuste propio de la sesión; sin tono no se pasa nada', () => {
     expect(tonoDeSesion('Explanatory')).toEqual({ settings: { outputStyle: 'Explanatory' } })

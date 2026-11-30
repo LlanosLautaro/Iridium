@@ -1,10 +1,13 @@
-// Ajustes › IA (AJ-2, AJ-3, CO-I1, AR-1): la cuenta de Claude, el nombre de la IA en la conversación, el tono, uno de
+// Ajustes › IA (AJ-2, AJ-3, CO-I1, AR-1, T-72): la cuenta de Claude, el nombre, la imagen y el color de la IA en la
+// conversación, el tono, uno de
 // los estilos de respuesta de Claude Code, y abrir el período de Claude mientras no está. El tono vale para las
 // sesiones de Iridium; VS Code y la terminal siguen con el suyo.
 import { useEffect, useState } from 'react'
 import { type EstilosRespuesta, LARGO_AJUSTES } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
+import { Perfil } from '../../ui/Perfil'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
 import { CampoTexto } from './CampoTexto'
@@ -112,6 +115,76 @@ function AbrirPeriodo({ cambiar }: PropsSeccion) {
   )
 }
 
+/** El naranja de Claude (el token --ia-claude): el color si no se eligió otro (D-223). */
+const NARANJA_CLAUDE = '#d97757'
+
+/** La imagen y el color de la IA en la conversación (T-72, D-223): la imagen la elige Windows; el color, libre. */
+function ImagenYColor({ cambiar }: PropsSeccion) {
+  const nombre = usarEstado((s) => s.preferencias.nombreIa) || 'IA'
+  const imagen = usarEstado((s) => s.preferencias.imagenIa)
+  const color = usarEstado((s) => s.preferencias.colorIa)
+  const [error, setError] = useState<string | null>(null)
+  const elegir = async () => {
+    setError(null)
+    try {
+      const p = await window.iridium.elegirImagenIa()
+      if (p) usarEstado.setState({ preferencias: p })
+    } catch {
+      setError('No se pudo usar esa imagen. Prueba con una PNG o JPG.')
+    }
+  }
+  return (
+    <>
+      <Ajuste titulo="Imagen" detalle="Va al lado de su nombre en la conversación" id="ajuste-imagen-ia">
+        <div className="fila-perfil">
+          <Perfil nombre={nombre} grande />
+          <button type="button" className="boton secundario chico" onClick={() => void elegir()}>
+            {imagen ? 'Cambiar…' : 'Elegir imagen…'}
+          </button>
+          {imagen && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={() => void cambiar({ imagenIa: '' })}
+            >
+              Quitar
+            </button>
+          )}
+        </div>
+        {(error || !imagen) && (
+          <span className="expl">{error ?? 'Sin imagen, se ve su inicial sobre su color.'}</span>
+        )}
+      </Ajuste>
+      <Ajuste titulo="Color" detalle="El de su nombre y su imagen en la conversación" id="ajuste-color-ia">
+        <div className="fila-perfil">
+          <input
+            type="color"
+            className="color-ia"
+            aria-labelledby="ajuste-color-ia"
+            value={color || NARANJA_CLAUDE}
+            onChange={(e) => {
+              const valor = e.target.value.toLowerCase()
+              guardarLuego(
+                'ajustes|colorIa',
+                () => void cambiar({ colorIa: valor === NARANJA_CLAUDE ? '' : valor }),
+              )
+            }}
+          />
+          {color && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={() => void cambiar({ colorIa: '' })}
+            >
+              Volver al naranja de Claude
+            </button>
+          )}
+        </div>
+      </Ajuste>
+    </>
+  )
+}
+
 export function Ia({ cambiar }: PropsSeccion) {
   const tono = usarEstado((s) => s.preferencias.tono)
   // undefined = todavía no llegaron; null = no se pudieron leer.
@@ -154,6 +227,7 @@ export function Ia({ cambiar }: PropsSeccion) {
         largo={LARGO_AJUSTES.nombreIa}
         cambiar={cambiar}
       />
+      <ImagenYColor cambiar={cambiar} />
       <Ajuste titulo="Tono" detalle="Cómo te explica las cosas" id="ajuste-tono">
         <div className="opciones" role="radiogroup" aria-labelledby="ajuste-tono">
           {opciones.map((o) => (

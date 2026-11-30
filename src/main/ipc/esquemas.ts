@@ -8,6 +8,7 @@ import {
   ALTO_CONSOLAS,
   ANCHO_LISTA_IDEAS,
   ANCHO_LISTA_SKILLS,
+  COLOR_AJUSTE,
   LARGO_AJUSTES,
   PLEGADAS_POR_PROYECTO,
   PROYECTOS_CON_FILTRO,
@@ -45,6 +46,9 @@ export const CambioPreferencias = z
     abierto: z.string().min(1).max(1024).nullable(),
     nombreUsuario: z.string().max(LARGO_AJUSTES.nombreUsuario),
     nombreIa: z.string().max(LARGO_AJUSTES.nombreIa),
+    // La imagen se elige con su propio canal (Windows la abre y se achica de este lado); desde la ventana solo se quita.
+    imagenIa: z.literal(''),
+    colorIa: z.union([z.literal(''), z.string().regex(COLOR_AJUSTE)]),
     // Que sea uno de los estilos de Claude Code se comprueba en el puente.
     tono: z.string().max(LARGO_AJUSTES.tono),
     arranque: z.object({ prendido: z.boolean(), hora: z.string().regex(HORA_ARRANQUE) }).strict(),

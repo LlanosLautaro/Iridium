@@ -4019,3 +4019,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. La pestaña Git muestra cuándo está sincronizando. Los cambios sin commit no se suben solos: eso sigue siendo Commit.
 **Motivo:** nunca te olvidás de subir ni de bajar, y lo único que queda a mano es lo que de verdad hay que mirar.
 **Consecuencias:** T-152 suma esta parte a la de cómo se ve. Sigue esperando a la IA y al armado como hoy (D-159 punto 4, D-172). Ajustes suma la sección Git.
+
+## D-223 — La imagen y el color de la IA en la conversación
+- **Fecha:** 2026-11-30
+- **Ámbito:** general (Ajustes › IA, la conversación; T-72, R-64)
+- **Hito o paso:** 10; pedido del usuario en el chat
+- **Estado:** vigente (precisa D-124: este color no informa, es de quien habla)
+
+**Contexto:** T-72 dejaba abierto si el color de la IA era libre o de una lista acotada, para que no chocara con el verde, el ámbar y el rojo que informan (D-124). El nombre ya se elegía (AJ-2).
+**Decisión:** el usuario lo resolvió en el chat:
+1. El color es **libre** (cualquiera, con el selector de Windows), en Ajustes › IA.
+2. El de Claude, el que viene, es el **naranja de Anthropic** (`--ia-claude`, #d97757). Elegir ese mismo es volver a «sin elegir».
+3. La imagen de perfil la elige el usuario (PNG, JPG, WebP o GIF); se guarda achicada en la configuración de Iridium, no en un proyecto. Sin imagen, la inicial del nombre sobre el color.
+4. El color tiñe el nombre y el borde de la imagen en la conversación; nada más.
+**Motivo:** es solo de quien habla y está siempre al lado de su nombre, así que no se confunde con un aviso.
+**Consecuencias:** la pieza «Imagen de perfil» en el design system, con dos medidas nuevas (`--alto-perfil`, `--alto-perfil-grande`). Hoy hay una sola fuente de IA (Claude): si algún día hay otra, cada una tendrá su imagen y su color.

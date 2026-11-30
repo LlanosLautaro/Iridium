@@ -91,7 +91,7 @@
 .mensaje-ia .quien {
   display: flex;
   align-items: center;
-  gap: var(--esp-1);
+  gap: var(--esp-2);
   margin-bottom: var(--esp-1);
   font-size: var(--tam-chico);
   color: var(--texto-3);
@@ -103,6 +103,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* El nombre de la IA, en su color (T-72): el elegido en Ajustes › IA o el naranja de Claude. */
+  color: var(--color-perfil, var(--ia-claude));
+  font-weight: 600;
 }
 /* En un panel angosto, los títulos de la respuesta no crecen como en un documento */
 .mensaje-ia h1,
