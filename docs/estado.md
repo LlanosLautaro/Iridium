@@ -49,9 +49,13 @@
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
-**Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); T-153 puede ir sola.
+**Más uso en paralelo:** investigado (`research/subagentes-y-paralelo.md`); cuatro ideas, T-155 a T-158; el avance solo hoy trabaja de a uno. Espera Q-346.
 
 ## Preguntas abiertas
+- **Q-346 — ¿Qué abrimos para aprovechar más el uso: paralelo, subagentes o los dos?**
+  Tipo: decisión · frena
+  Contexto: `research/subagentes-y-paralelo.md` › Propuesta. Hoy el avance solo trabaja de a uno y se frena mientras usás Iridium; la IA ya usa subagentes, pero no los ves ni el framework dice cuándo conviene. Anthropic avisa que varios agentes gastan de 3 a 10 veces más: con el 2 % de la semana usado, sobra.
+  Opciones: A) Un frente nuevo, «Agentes», con T-155 (avance solo en paralelo), T-158 (cuándo delegar, en el framework) y T-156 (agentes propios y verlos trabajar), en ese orden; T-157 queda para después de medir (recomendada: lo más útil primero y casi sin cambiar cómo funciona Iridium) · B) Solo T-155, el avance solo en paralelo, en el frente Frentes · C) Todo, también T-157 (dos frentes del mismo proyecto a la vez, cada uno en su copia): cambia D-021 y es lo más grande
 - **Q-345 — Probá que Git se sincroniza solo**
   Tipo: prueba
   Contexto: T-153 (Git se sincroniza solo, D-222). Abrí la versión nueva (`scripts.md` › Armar la última versión) y usá dos PC o un proyecto en GitHub. Fijate:
@@ -63,8 +67,8 @@
   - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
 
 ## Próximo paso
-Procesar Q-345 (la prueba de Git solo) cuando llegue; mientras, T-149 (definir la Biblioteca, frente Biblioteca).
-**Leer antes:** `respuestas/Q-345.md` si está; para T-149, `modulos/plantillas/estado.md` y `trabajo.md` › T-149.
+Procesar Q-346 (qué abrir para usar más en paralelo) y abrir lo elegido; Q-345 (la prueba de Git solo) cuando llegue; mientras, T-149 (definir la Biblioteca).
+**Leer antes:** `respuestas/Q-346.md` y `research/subagentes-y-paralelo.md` › Propuesta; `respuestas/Q-345.md` si está; para T-149, `modulos/plantillas/estado.md` y `trabajo.md` › T-149.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
