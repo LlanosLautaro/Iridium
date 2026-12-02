@@ -30,6 +30,13 @@ Si la búsqueda revela que el valor está en recursos técnicos (formatos, libre
 ## Cómo escala según el perfil
 La exploración no se reduce en apps personales, pero cambia la pregunta: en una app personal se busca sobre todo "¿hay algo que ya me sirva o que pueda adaptar?"; en una pública, también "¿hay mercado y cómo me diferencio?".
 
+## En una herramienta personal
+Si la ficha dice `"tipo": "herramienta"`, esto manda sobre lo anterior:
+- **Una sola sesión.** La pregunta es una: ¿hay algo que ya lo haga? Un programa, una función de Windows, una extensión, algo que el usuario ya usa.
+- Se comparan las alternativas que haya, aunque sean menos de tres (con el motivo), y se decide **construir, adaptar o usar lo que existe**. Es la parte que sirve: no se salta.
+- Sin la parte de mercado: ni diferenciarse de la competencia ni a quién venderle. El diferencial es qué le falta a lo que existe para la tarea del usuario.
+- El portón: las alternativas comparadas (o por qué no hay), lo que les falta, los riesgos y la decisión.
+
 ## Errores comunes
 - Abandonar porque existe algo parecido: muchas veces lo existente no cubre tu caso exacto.
 - Copiar todas las funcionalidades de la competencia: se anotan como ideas, no como requisitos.

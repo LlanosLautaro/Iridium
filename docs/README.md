@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-11-28 · El design system vive solo en docs/diseno, sin skills de afuera
+**Framework:** 2026-12-02 · Cada proyecto dice su tipo
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.

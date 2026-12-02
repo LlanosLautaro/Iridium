@@ -80,6 +80,13 @@ No se usan `completo`, `saltado`, `reabierto`, `bloqueado`, `aprobada`, `validad
 
 **Leé solo la referencia del hito en curso** (y la del anterior si hace falta contexto). Las demás referencias: `modulos.md` (frentes), `perfil-proyecto.md` (protección), `ronda-ux.md` (operación) y `pasar-al-framework.md`.
 
+### El tipo del proyecto
+El campo `tipo` de la ficha dice para quién se hace. Una **app** (sin el campo) recorre los hitos como están. Una **herramienta personal** (`"tipo": "herramienta"`) cambia los hitos 1, 2, 9 y 10: en esos, leé además la sección «En una herramienta personal» de su referencia, que manda sobre lo que diga el resto. Su hito 9 se llama **Ponerla en uso**: escribilo así en la tabla de hitos de `estado.md` (la fila sigue siendo la 9). Un **juego**, por ahora, recorre los hitos de una app. La herramienta se ahorra lanzamiento y operación, no definición, diseño ni pruebas: el principio 3 no cambia.
+
+- Si el perfil (hito 2) termina con más de un usuario o publicado, no es una herramienta: proponé cambiar el tipo con una `Q-n`.
+- Una herramienta sin ventana (una consola, un bot) tiene UX igual: sus comandos, sus mensajes y sus errores; el hito 6 se descarta con ese motivo.
+- Si el usuario cambia el tipo de un proyecto que ya pasó alguno de esos hitos, revisalos con el tipo nuevo: el portón del 9 y los huecos aceptados que ya no hagan falta.
+
 ### Protocolo de cada hito
 1. **Contexto:** `estado.md`, `perfil-proyecto.md`, los documentos anteriores que hagan falta y la referencia del hito.
 2. **Preguntar:** de a 3–5 preguntas, las de más impacto primero, como `Q-n`. Omití las ya respondidas.
@@ -280,6 +287,7 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
   "nombre": "Alfa",
   "descripcion": "Una línea: qué es el proyecto.",
   "estado": "en-desarrollo",
+  "tipo": "herramienta",
   "etiquetas": [],
   "icono": ".proyecto-icono.svg",
   "archivado": false,
@@ -288,9 +296,10 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
 ```
 
 - Obligatorios: `version` (1) y `estado`, uno de `idea`, `en-desarrollo`, `en-uso`, `pausado`, `descontinuado`, `en-rescate`, `para-eliminar` (decide el grupo de la grilla). `nombre` es opcional: el nombre visible si no es el de la carpeta.
+- `tipo`: `herramienta` (la usa solo el usuario, para una tarea suya) o `juego`; sin el campo es una app, y una app no lo escribe. Lo elige el usuario en **Nuevo proyecto** y lo cambia desde el menú de la tarjeta; vos lo cambiás solo si te lo pide. Cambia algunos hitos (Los hitos › El tipo del proyecto); cómo se elige, en `referencias/ficha.md` › El tipo.
 - `icono`: ruta relativa dentro del proyecto (svg, png, jpg, webp, gif, ico), nunca absoluta ni con `..`; `null` es el genérico. De costumbre, un `.proyecto-icono.svg` con el estilo de `referencias/iconos.md`.
 - `reemplazadoPor`: la carpeta del proyecto que lo reemplaza, o `null`. `archivadoEl` (opcional, `AAAA-MM-DD`) lo escribe Iridium al archivar y lo saca al desarchivar: no lo escribas vos. Los campos que no conozcas, dejalos como están.
-- El usuario cambia `estado`, `archivado` e `icono` desde el menú de la tarjeta: releé la ficha antes de tocarla. Al cerrar un hito, revisá que el estado y la descripción sigan siendo ciertos.
+- El usuario cambia `estado`, `tipo`, `archivado` e `icono` desde el menú de la tarjeta: releé la ficha antes de tocarla. Al cerrar un hito, revisá que el estado y la descripción sigan siendo ciertos.
 - Cómo se llena cada campo (la descripción, las etiquetas, qué estado sigue al hito y cuáles decide el usuario) y el repaso de todos los proyectos: `referencias/ficha.md`.
 
 ### Las novedades del framework: `novedades.md`

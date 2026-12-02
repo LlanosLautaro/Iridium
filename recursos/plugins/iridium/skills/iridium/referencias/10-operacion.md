@@ -30,6 +30,13 @@
 
 **6. Revisión periódica de la documentación.** Cada tanto (por ejemplo, en cada versión mayor), revisar que `docs/` refleje la app real. Documentación desactualizada es peor que ninguna para la IA.
 
+## En una herramienta personal
+Si la ficha dice `"tipo": "herramienta"`:
+- **Sin preguntas periódicas** ni «Próxima versión» planificada: el trabajo nace de usarla (las ideas, los comentarios de la Revisión, los errores que reporta).
+- El mantenimiento, cuando algo se rompe o al retomarla, no por calendario.
+- La ronda de UX, solo si el usuario la pide.
+- Lo demás (el trabajo en `trabajo.md`, los cambios grandes como propuesta, los frentes) es igual.
+
 ## Señales de alerta
 - `estado.md` lleva mucho tiempo sin actualizarse.
 - Se agregan funcionalidades que no pasaron por la definición.

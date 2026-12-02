@@ -9,6 +9,7 @@ El formato de `.proyecto.json` está en `SKILL.md` › La ficha. Acá, cómo se 
 | `descripcion` | Qué hace el proyecto y para qué, en una o dos frases y hasta **180 caracteres** (Iridium no acepta más). No cómo está hecho, sin repetir el nombre al principio. |
 | `etiquetas` | De 1 a 4, en minúscula y singular, hasta 24 caracteres cada una. Ver «Etiquetas». |
 | `estado` | Ver «El estado». |
+| `tipo` | Ver «El tipo». Sin el campo, app. |
 | `archivado` | `true` la saca de la grilla a «Archivados». No cambia el estado ni toca la carpeta. |
 | `archivadoEl` | Opcional: el día (`AAAA-MM-DD`) en que se archivó desde Iridium; la tarjeta dice «archivado el 12 oct». Lo escribe y lo saca Iridium; si falta o no es una fecha, dice «archivado». |
 | `reemplazadoPor` | Solo con `en-rescate`: la carpeta del proyecto que lo reemplaza, que tiene que existir. Con cualquier otro estado, `null`. |
@@ -30,6 +31,18 @@ Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el 
 - `idea`, `en-desarrollo` y `en-uso` siguen al hito: al pasar un portón, si no corresponde, cambialo y decilo en una línea.
 - `pausado`, `descontinuado`, `en-rescate`, `para-eliminar` y `archivado` **los decide el usuario** (desde el menú de la tarjeta o con una `Q-n`). Podés sugerirlos, por ejemplo si un proyecto lleva meses quieto; nunca los aplicás solo.
 - Una carpeta simple (sin `docs/estado.md`) también lleva ficha; su estado sale de cómo se usa.
+
+## El tipo
+
+| Tipo | En la ficha | Qué es |
+|---|---|---|
+| App | sin el campo | algo que se usa y llega a otros, aunque sean pocos |
+| Herramienta personal | `"tipo": "herramienta"` | la usa solo el usuario, para una tarea suya (un programa, un bot, una página local, una extensión) |
+| Juego | `"tipo": "juego"` | historia, arte, música y mundo; por ahora, los hitos de una app |
+
+- Lo elige el usuario al crear el proyecto y lo cambia desde el menú de la tarjeta. Vos lo escribís solo si te lo pide o si responde la `Q-n` que lo propone; una app no escribe `"tipo": "app"`, saca el campo.
+- Un script de una tarde no es una herramienta: es una carpeta simple, sin framework.
+- Lo que cambia en los hitos: `SKILL.md` › Los hitos › El tipo del proyecto.
 
 ## Etiquetas
 

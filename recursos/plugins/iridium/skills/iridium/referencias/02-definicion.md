@@ -53,6 +53,12 @@ Primero, el cuestionario de perfil completo de `referencias/perfil-proyecto.md`.
 ## Cómo escala según el perfil
 La definición es igual de completa en cualquier perfil. Lo que cambia es el contenido: en P4–P5 se suman objetivos de negocio, modelo de ingresos y requisitos legales; en P1–P2 el foco está en el uso propio y el crecimiento a largo plazo.
 
+## En una herramienta personal
+Si la ficha dice `"tipo": "herramienta"`, la definición es igual de completa, salvo el perfil:
+- **El perfil sale casi hecho:** solo el usuario, local, sin pagos, sin publicar. Escribilo así y confirmá en **una sola `Q-n`** lo que lo puede subir: si maneja datos sensibles (credenciales, datos de otras personas), si sale a internet y si abre contenido de terceros. Si alguna es sí, el nivel sube como en cualquier proyecto.
+- Si el perfil termina con más de un usuario o publicado, no es una herramienta: proponé cambiar el tipo (una `Q-n` de decisión).
+- Las preguntas de usuarios (6) y de crecimiento (9) suelen ser cortas; se contestan igual.
+
 ## Errores comunes
 - Un MVP que en realidad es la versión 3.
 - "Debería ser fácil de usar" como requisito: no es comprobable. Mejor "añadir un recurso no debería llevar más de 3 pasos".
