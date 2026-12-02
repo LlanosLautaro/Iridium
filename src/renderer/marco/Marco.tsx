@@ -280,7 +280,8 @@ function BotonInicio() {
       className="boton-menu"
       title={`Inicio${detalle}`}
       aria-label={`Inicio${detalle}`}
-      aria-current={seccion === 'proyectos' ? 'page' : undefined}
+      // Resaltado en cualquier sección del inicio (R-125): Proyectos, Ideas y Skills; no dentro de un proyecto.
+      aria-current={seccion !== 'proyecto' ? 'page' : undefined}
       onClick={irAlInicio}
     >
       <Icono nombre="inicio" />

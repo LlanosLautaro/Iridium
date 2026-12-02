@@ -1187,7 +1187,16 @@ export function registrarPuente(s: Servicios): Puente {
     return anotarSincronia(carpeta, await conRemoto(carpeta, () => sincronizar(carpeta)))
   })
   ipcMain.handle(CANALES.revisarRemoto, async (_, ruta: unknown) => sincronia.revisar(await proyecto(ruta)))
-  ipcMain.handle(CANALES.ponerseAlDia, async (_, ruta: unknown) => sincronia.alDia(await proyecto(ruta)))
+  ipcMain.handle(CANALES.ponerseAlDia, async (_, ruta: unknown) => {
+    const carpeta = await proyecto(ruta)
+    const desde = Date.now()
+    const r = await sincronia.alDia(carpeta)
+    // R-132: una espera larga antes de mandarle algo a la IA queda en el registro, para saber si fue GitHub.
+    const ms = Date.now() - desde
+    if (ms > 2000)
+      s.registro.escribir(`Mandar: ${carpeta} esperó ${(ms / 1000).toFixed(1)} s a ponerse al día`)
+    return r
+  })
   ipcMain.handle(CANALES.elegirConversacion, async (_, ruta: unknown, id: unknown) =>
     conversaciones.elegir(await proyecto(ruta), IdConversacion.parse(id)),
   )

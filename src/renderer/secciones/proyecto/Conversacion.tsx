@@ -123,7 +123,8 @@ function Herramientas({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta'
         <ul>
           {lista.map((h) => (
             <li key={h.id}>
-              {h.accion}
+              {/* El verbo entero (R-121): con un comando largo al lado, se partía en «Ejec-utó». */}
+              <span className="accion">{h.accion}</span>
               {h.objeto && <span className="cod">{h.objeto}</span>}
             </li>
           ))}

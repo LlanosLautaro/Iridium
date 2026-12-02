@@ -641,7 +641,8 @@ export function IdeasProyecto({
               onClick={() => void aprobar(idea)}
             >
               <Icono nombre="check" />
-              Aprobar
+              {/* R-123: el botón dice el estado en que quedó, aunque la cabecera de la idea ya no se vea */}
+              {idea.estado === 'aprobada' ? 'Aprobada' : 'Aprobar'}
             </button>
             <button
               type="button"
@@ -654,7 +655,7 @@ export function IdeasProyecto({
               onClick={() => void rechazar(idea)}
             >
               <Icono nombre="x" />
-              Rechazar
+              {idea.estado === 'rechazada' ? 'Rechazada' : 'Rechazar'}
             </button>
           </>
         )}

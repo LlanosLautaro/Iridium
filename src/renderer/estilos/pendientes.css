@@ -132,7 +132,7 @@
   gap: var(--esp-3);
 }
 .pregunta .contexto {
-  color: var(--texto-2);
+  color: var(--texto);
 }
 .pregunta .contexto > :last-child {
   margin-bottom: 0;
@@ -175,19 +175,9 @@
 .cita.falta {
   border-left-style: dashed;
 }
+/* El texto de lo citado y el contexto, en el blanco del chat (R-126): se leen igual que la conversación */
 .texto-cita {
-  color: var(--texto-2);
-}
-.texto-cita.plegado {
-  max-height: calc(1.6em * 3.5);
-  overflow: hidden;
-}
-.texto-cita.largo {
-  mask-image: linear-gradient(to bottom, var(--fondo) 55%, transparent);
-}
-.plegar-cita {
-  align-self: flex-start;
-  margin-left: calc(-1 * var(--esp-2));
+  color: var(--texto);
 }
 
 /* Responder: una fila por casilla con su nota, las opciones en filas, la nota general al pie */

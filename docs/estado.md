@@ -50,7 +50,7 @@
 **Biblioteca (D-216, D-228):** definición aprobada en Q-350: una skill propia (una carpeta dentro de Iridium con su índice); verla desde Iridium con las maquetas vivas pasa a Should. Sigue armarla (PL-I3).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
-**F8 en la Iridium instalada (2026-12-02):** sus comentarios iban a «Gestor de Proyectos» (elegido una vez y recordado); los 20 están ahora acá como R-114 a R-133 y la app se reconoce sola desde la próxima versión (detalle en `10-operacion.md`).
+**Revisión, R-114 a R-133 (2026-12-02):** 17 cerrados (la Bandeja: opciones que no se marcaban, la pregunta que se iba al final mientras escribías, Enter envía, el texto citado en blanco y desplegado de una; Ideas: Aprobar/Rechazar que se notan e imágenes que se agrandan; consolas: ruedita, aviso de otro proyecto y su borde; el botón de inicio resaltado; la ruedita del mouse en las tarjetas; Frentes precargado; el verbo cortado del chat). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento, con registro nuevo). Espera Q-351.
 **En paralelo (D-224 a D-229):** definición aprobada (Q-348), UX y diseño técnico de la parte 1 escritos: el mismo motor con varios pasos en marcha, uno nuevo por minuto como mucho, las reservas y el proyecto que usás apartado. Sigue construir PA-I1.
 
 ## Preguntas abiertas
@@ -64,8 +64,23 @@
   - [ ] Si apagás el interruptor de un proyecto, sus commits ya no suben solos (Sincronizar los sube)
   - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
 
+- **Q-351 — Probá los arreglos de la Revisión (R-114 a R-133)**
+  Tipo: prueba
+  Contexto: 17 comentarios cerrados el 2026-12-02 (detalle en cada `revision/R-n.md`). Abrí la versión nueva (`scripts.md` › Armar la última versión). Fijate:
+  - [ ] En una pregunta con opciones, la elegida se marca (círculo verde con un golpe y la fila resaltada), también con el mismo proyecto abierto en Frentes
+  - [ ] Al escribir una nota o elegir una opción sin enviar, la pregunta se queda en su lugar (con «A medias») y no perdés el foco
+  - [ ] Enter envía la respuesta y Shift+Enter baja de renglón
+  - [ ] «Mostrar detalles» muestra el contexto y lo citado enteros, en el blanco del chat
+  - [ ] En Ideas, Aprobar y Rechazar cambian a «Aprobada»/«Rechazada» con su color al tocarlos
+  - [ ] Un clic en una imagen de una idea la abre grande
+  - [ ] La pestaña de una consola que corre tiene una ruedita que gira; dentro de otro proyecto, la barra de abajo dice «1 corriendo en otro proyecto»; la consola no tapa la línea de la barra de abajo
+  - [ ] El botón de inicio (arriba a la izquierda) se ve resaltado en Proyectos, Ideas y Skills
+  - [ ] El clic con la ruedita del mouse en una tarjeta suma su pestaña sin salir de Proyectos
+  - [ ] Frentes aparece enseguida al entrar
+  - [ ] En el chat, «Ejecutó» y los demás verbos se leen enteros
+
 ## Próximo paso
-Construir PA-I1 de En paralelo (el motor con varios a la vez y los dos ajustes). Después, o en otro chat, armar la biblioteca (PL-I3). Con Q-345, cerrar T-153.
+Construir PA-I1 de En paralelo (el motor con varios a la vez y los dos ajustes). Después, o en otro chat, armar la biblioteca (PL-I3). Con Q-345, cerrar T-153; con Q-351, nada más que procesarla (si algo falla, reabrir su R-n).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso (o `modulos/plantillas/estado.md` › Próximo paso para la biblioteca).
 
 ## Hitos con huecos aceptados

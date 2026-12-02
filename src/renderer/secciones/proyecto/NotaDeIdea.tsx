@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   useLayoutEffect,
   useRef,
+  useState,
 } from 'react'
 import { bloquesDeIdea, escritoDeIdea } from '../../../compartido/ideas'
 import {
@@ -27,6 +28,7 @@ import {
   pegarTexto,
 } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
+import { type EnVisor, Visor } from './Adjuntos'
 
 interface Props {
   ruta: string
@@ -44,6 +46,7 @@ interface Props {
 
 export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, alFallo, alListo }: Props) {
   const editor = useRef<HTMLDivElement>(null)
+  const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
   const molde = useRef<HTMLSpanElement>(null)
   const inicial = useRef({ titulo, nota, imagenes })
 
@@ -143,6 +146,13 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     if (enlaceTocado(e.target)) e.preventDefault()
   }
   const alTocar = (e: MouseEvent<HTMLDivElement>) => {
+    // Un clic en una imagen la abre grande en el visor, también mientras se escribe la idea (R-122).
+    const img = (e.target as HTMLElement).closest('.nota-imagen img')
+    if (img instanceof HTMLImageElement) {
+      e.preventDefault()
+      setEnVisor({ tipo: 'foto-leida', src: img.src, nombre: 'Imagen de la idea' })
+      return
+    }
     const a = enlaceTocado(e.target)
     if (!a) return
     e.preventDefault()
@@ -173,6 +183,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
         onMouseDown={alApretar}
         onClick={alTocar}
       />
+      {enVisor && <Visor que={enVisor} cerrar={() => setEnVisor(null)} />}
     </>
   )
 }

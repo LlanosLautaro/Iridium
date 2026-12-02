@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   type ConsolaVista,
   consolasDe,
+  corriendoEnOtros,
   detalleDePestana,
   estadoAlTerminar,
   recortarSalida,
@@ -52,6 +53,16 @@ describe('las reglas del panel', () => {
     ]
     expect(consolasDe(lista, 'd:\\p\\alfa').map((c) => c.id)).toEqual(['a', 'c'])
     expect(consolasDe(lista, null).map((c) => c.id)).toEqual(['a', 'b', 'c'])
+  })
+
+  it('la barra de un proyecto avisa las que corren en otros (R-117)', () => {
+    const lista = [
+      consola({ id: 'a' }),
+      consola({ id: 'b', proyecto: 'D:\\P\\Beta' }),
+      consola({ id: 'c', proyecto: 'D:\\P\\Gamma', estado: 'ok' }),
+      consola({ id: 'd', proyecto: null }),
+    ]
+    expect(corriendoEnOtros(lista, 'd:\\p\\alfa').map((c) => c.id)).toEqual(['b'])
   })
 
   it('la barra cuenta las que corren y, sin ninguna, las que quedaron para leer', () => {

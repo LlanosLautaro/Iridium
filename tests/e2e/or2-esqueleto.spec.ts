@@ -138,7 +138,21 @@ test('el botón de inicio lleva siempre a Proyectos, aunque se viniera de Skills
   await win.keyboard.press('Control+2')
   await expect(win.getByRole('navigation', { name: 'Skills' })).toBeVisible()
   await win.locator('.barra-proyectos .proy', { hasText: 'Beta' }).getByRole('tab').click()
+  await expect(win.locator('button.boton-menu')).not.toHaveAttribute('aria-current', 'page')
   await win.locator('button.boton-menu').click()
+  await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
+  await expect(win.locator('button.boton-menu')).toHaveAttribute('aria-current', 'page')
+  // R-125: resaltado también en las otras secciones del inicio.
+  await win.keyboard.press('Control+2')
+  await expect(win.getByRole('navigation', { name: 'Skills' })).toBeVisible()
+  await expect(win.locator('button.boton-menu')).toHaveAttribute('aria-current', 'page')
+  await app.close()
+})
+
+test('el clic con la ruedita en una tarjeta la abre como pestaña sin salir de Proyectos (R-124)', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Beta' }).click({ button: 'middle' })
+  await expect(win.locator('.barra-proyectos .proy', { hasText: 'Beta' })).toBeVisible()
   await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
   await expect(win.locator('button.boton-menu')).toHaveAttribute('aria-current', 'page')
   await app.close()

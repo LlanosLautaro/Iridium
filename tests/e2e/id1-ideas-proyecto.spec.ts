@@ -198,7 +198,10 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     await abierta.getByRole('button', { name: 'Aprobar' }).click()
     await expect(fila('Un sonido cuando la IA termina')).toContainText('Aprobada')
     await expect.poll(trabajo).toMatch(/## T-1 — [^\n]+\nEstado: pendiente/)
-    await abierta.getByRole('button', { name: 'Aprobar' }).click()
+    // R-123: el botón dice en qué quedó, aunque la cabecera de la idea no se vea.
+    const aprobada = abierta.getByRole('button', { name: 'Aprobada' })
+    await expect(aprobada).toHaveAttribute('aria-pressed', 'true')
+    await aprobada.click()
     await expect(fila('Un sonido cuando la IA termina')).not.toContainText('Aprobada')
     await expect.poll(trabajo).toMatch(/## T-1 — [^\n]+\nEstado: nueva/)
 

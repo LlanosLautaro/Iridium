@@ -17,10 +17,12 @@ import { Icono } from '../../ui/Icono'
 import { enPausa, filtrosPorFrente, NUCLEO, TODOS } from './filtros'
 import { Pendiente } from './Pendiente'
 
+// Una a medias se queda en su grupo (R-130, R-131): lo que se escribe o se elige se guarda solo y antes la mandaba al
+// final de la lista mientras se respondía, y perdía el foco. Su señal «A medias» dice que tiene algo sin enviar.
+const sinEnviar = (p: PendienteVista) => p.estado === 'sin-responder' || p.estado === 'a-medias'
 const GRUPOS: { titulo: string; frenan?: boolean; de: (p: PendienteVista) => boolean }[] = [
-  { titulo: 'Frenan el proyecto', frenan: true, de: (p) => p.estado === 'sin-responder' && p.frena },
-  { titulo: 'Sin responder', de: (p) => p.estado === 'sin-responder' && !p.frena },
-  { titulo: 'A medias', de: (p) => p.estado === 'a-medias' },
+  { titulo: 'Frenan el proyecto', frenan: true, de: (p) => sinEnviar(p) && p.frena },
+  { titulo: 'Sin responder', de: (p) => sinEnviar(p) && !p.frena },
   { titulo: 'Respondidas, sin procesar', de: (p) => p.estado === 'respondida' },
 ]
 

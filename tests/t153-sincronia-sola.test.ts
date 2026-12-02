@@ -9,8 +9,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { SincroniaGit } from '../src/compartido/puente'
 import { textoDeSincronia } from '../src/compartido/sincronia'
 import { avisoDeAlDia, VigiaSincronia } from '../src/main/app/sincronia'
-import { CambioPreferencias } from '../src/main/ipc/esquemas'
 import { sincronizarSolo } from '../src/main/infra/sincronia'
+import { CambioPreferencias } from '../src/main/ipc/esquemas'
 
 describe('cómo se dice', () => {
   it('lo que subió solo, y que eso no frena nada', () => {

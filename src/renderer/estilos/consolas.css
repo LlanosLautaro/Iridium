@@ -77,10 +77,12 @@
 .cerrar-consola:hover {
   color: var(--texto);
 }
+/* La consola no se sale de su lugar (R-116): la última fila tapaba la línea de arriba de la barra de abajo. */
 .pantalla-consola {
   flex: 1;
   min-height: 0;
-  padding: var(--esp-2) 0 0 var(--esp-3);
+  overflow: hidden;
+  padding: var(--esp-2) 0 var(--esp-1) var(--esp-3);
 }
 .pantalla-consola .xterm-viewport {
   scrollbar-color: var(--borde-fuerte) transparent;
@@ -174,6 +176,15 @@
 .senal-consolas .ic {
   width: 12px;
   height: 12px;
+}
+/* Lo que corre en otro proyecto (R-117): solo avisa, al lado de las del proyecto. */
+.consolas-it {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.senal-consolas.otros {
+  cursor: default;
 }
 
 /* Plegar: la flecha apunta hacia abajo, adonde se va el panel. */

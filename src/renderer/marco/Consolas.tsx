@@ -5,7 +5,14 @@ import { FitAddon } from '@xterm/addon-fit'
 import { Terminal } from '@xterm/xterm'
 import '@xterm/xterm/css/xterm.css'
 import { type CSSProperties, useEffect, useRef } from 'react'
-import { type ConsolaVista, consolasDe, detalleDePestana, textoDeLaBarra } from '../../compartido/consolas'
+import { nombreDe } from '../../compartido/adjuntos'
+import {
+  type ConsolaVista,
+  consolasDe,
+  corriendoEnOtros,
+  detalleDePestana,
+  textoDeLaBarra,
+} from '../../compartido/consolas'
 import { usarEstado } from '../estado'
 import { BordeConsolas } from '../ui/Divisor'
 import { Icono } from '../ui/Icono'
@@ -105,8 +112,9 @@ function IconoEstado({ c }: { c: ConsolaVista }) {
   switch (c.estado) {
     case 'corriendo':
       return (
+        // Una ruedita que gira mientras trabaja (R-127): el ▶ quieto no decía si seguía corriendo.
         <span className="corre">
-          <Icono nombre="play" />
+          <Icono nombre="sync" gira etiqueta="Corriendo" />
         </span>
       )
     case 'ok':
@@ -223,10 +231,26 @@ export function SenalConsolas() {
   const ruta = usarEstado((s) => s.proyectoAbierto)
   const abierto = usarEstado((s) => s.panelConsolas)
   const plegar = usarEstado((s) => s.plegarConsolas)
-  const barra = textoDeLaBarra(consolasDe(todas, seccion === 'proyecto' ? ruta : null))
-  if (!barra) return null
+  const lugar = seccion === 'proyecto' ? ruta : null
+  const barra = textoDeLaBarra(consolasDe(todas, lugar))
+  // Lo que corre en otro proyecto también se ve desde cualquier parte (R-117), aunque su panel sea el de ese proyecto.
+  const deOtros = lugar === null ? [] : corriendoEnOtros(todas, lugar)
+  const otros =
+    deOtros.length > 0 ? (
+      <span
+        className="senal-consolas corriendo otros"
+        title={deOtros.map((c) => `${c.nombre} · ${nombreDe(c.proyecto ?? '')}`).join('\n')}
+      >
+        <Icono nombre="sync" gira />
+        {deOtros.length === 1
+          ? '1 corriendo en otro proyecto'
+          : `${deOtros.length} corriendo en otros proyectos`}
+      </span>
+    ) : null
+  if (!barra) return otros && <span className="it consolas-it">{otros}</span>
   return (
     <span className="it consolas-it">
+      {otros}
       <button
         type="button"
         className={barra.corriendo ? 'senal-consolas corriendo' : 'senal-consolas'}

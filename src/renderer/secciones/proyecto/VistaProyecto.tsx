@@ -12,7 +12,7 @@ import { Docs } from './Docs'
 import { Diseno } from './diseno/Diseno'
 import { Git } from './Git'
 import { IdeasProyecto } from './IdeasProyecto'
-import { Mapa } from './Mapa'
+import { Mapa, precargarMapa } from './Mapa'
 import { Resumen } from './Resumen'
 import { Revision } from './Revision'
 import { Scripts } from './Scripts'
@@ -58,6 +58,11 @@ export function VistaProyecto() {
   // Al entrar a un proyecto, Iridium trae lo que haya en GitHub si hace más de un minuto que no lo mira (D-159).
   useEffect(() => {
     if (ruta) void window.iridium.revisarRemoto(ruta).catch(() => {})
+  }, [ruta])
+
+  // Frentes se lee de antemano al entrar (R-128): al abrirlo ya está, sin la espera de leer todos los documentos.
+  useEffect(() => {
+    if (ruta) precargarMapa(ruta)
   }, [ruta])
 
   // Alt+← y el botón lateral del mouse vuelven un paso (F-4, Q-63), en cualquier sección del proyecto.

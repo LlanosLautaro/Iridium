@@ -93,6 +93,12 @@ export function consolasDe(lista: readonly ConsolaVista[], proyecto: string | nu
   return lista.filter((c) => c.proyecto === null || igual(c.proyecto))
 }
 
+/** Las que corren en otros proyectos, para avisarlas en la barra de abajo desde cualquier parte (R-117). */
+export function corriendoEnOtros(lista: readonly ConsolaVista[], proyecto: string): ConsolaVista[] {
+  const otro = (c: ConsolaVista) => c.proyecto !== null && c.proyecto.toLowerCase() !== proyecto.toLowerCase()
+  return lista.filter((c) => c.estado === 'corriendo' && otro(c))
+}
+
 /** Lo que dice la barra de abajo: «▶ 2 corriendo» o, sin ninguna corriendo, cuántas quedaron para leer; nada si no hay. */
 export function textoDeLaBarra(lista: readonly ConsolaVista[]): { texto: string; corriendo: boolean } | null {
   if (lista.length === 0) return null

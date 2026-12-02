@@ -140,6 +140,7 @@
   max-height: 360px;
   border-radius: var(--radio-bloque);
   border: 1px solid var(--borde);
+  cursor: zoom-in; /* un clic la abre grande en el visor (R-122) */
 }
 .idp-nota .nota-imagen.falta {
   color: var(--texto-3);
@@ -157,11 +158,16 @@
 .idp-vacio {
   padding: var(--esp-4) 0;
 }
+/* Aprobada o Rechazada (R-123): el botón elegido se llena de su color con un golpe, para que se note al tocarlo */
 .idp-elegido-bien,
 .idp-elegido-bien:hover {
   color: var(--bien);
+  background: color-mix(in srgb, var(--bien) 14%, transparent);
+  animation: marcar var(--dur-entrada) var(--sale);
 }
 .idp-elegido-mal,
 .idp-elegido-mal:hover {
   color: var(--error);
+  background: color-mix(in srgb, var(--error) 14%, transparent);
+  animation: marcar var(--dur-entrada) var(--sale);
 }

@@ -206,6 +206,9 @@
   font-size: var(--tam-chico);
   min-width: 0;
 }
+.herramientas li > .accion {
+  flex: none;
+}
 .cod {
   font: var(--estilo-codigo);
   color: var(--texto-2);

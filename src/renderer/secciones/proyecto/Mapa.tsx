@@ -49,10 +49,30 @@ export function archivado(f: FrenteMapa): boolean {
   )
 }
 
+/**
+ * El último mapa leído de cada proyecto (R-128): al volver a Frentes se ve enseguida el de la vez anterior mientras se
+ * relee el disco, en vez de esperar con la sección vacía.
+ */
+const mapasLeidos = new Map<string, MapaProyecto>()
+
+/** Lee el mapa de un proyecto para tenerlo listo, si todavía no se leyó. */
+export function precargarMapa(ruta: string): void {
+  if (mapasLeidos.has(ruta)) return
+  void window.iridium
+    .mapa(ruta)
+    .then((m) => {
+      if (!mapasLeidos.has(ruta)) mapasLeidos.set(ruta, m)
+    })
+    .catch(() => {})
+}
+
 function useMapa(ruta: string): MapaProyecto | null {
-  const [mapa, setMapa] = useState<MapaProyecto | null>(null)
+  const [mapa, setMapa] = useState<MapaProyecto | null>(() => mapasLeidos.get(ruta) ?? null)
   const leer = useCallback(() => {
-    void window.iridium.mapa(ruta).then(setMapa)
+    void window.iridium.mapa(ruta).then((m) => {
+      mapasLeidos.set(ruta, m)
+      setMapa(m)
+    })
   }, [ruta])
   useEffect(leer, [leer])
   useDocsCambian(ruta, leer)

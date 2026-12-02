@@ -50,6 +50,14 @@
   color: var(--texto);
   background: var(--hover);
 }
+/* En el inicio (R-125): el acento con su brillo, como la sección elegida */
+.boton-menu[aria-current="page"] {
+  color: var(--acento);
+  background: var(--acento-tenue);
+}
+.boton-menu[aria-current="page"] .ic {
+  filter: drop-shadow(0 0 4px var(--acento));
+}
 .boton-menu > span {
   position: absolute;
   top: 9px;

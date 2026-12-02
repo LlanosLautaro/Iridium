@@ -95,6 +95,7 @@ export function Proyectos() {
   const verArchivados = usarEstado((s) => s.preferencias.verArchivados)
   const guardarPreferencias = usarEstado((s) => s.guardarPreferencias)
   const abrirProyecto = usarEstado((s) => s.abrirProyecto)
+  const abrirEnPestana = usarEstado((s) => s.abrirEnPestana)
   const verFramework = usarEstado((s) => s.verFramework)
   const fichas = usarEstado((s) => s.fichas)
   const ponerLista = usarEstado((s) => s.ponerLista)
@@ -181,6 +182,7 @@ export function Proyectos() {
             p={p}
             ficha={fichaDe(fichas, p.ruta)}
             abrir={() => abrirProyecto(p.ruta)}
+            abrirAtras={() => abrirEnPestana(p.ruta)}
             verAvisos={() => verFramework(p.ruta)}
             menu={(e) => {
               e.preventDefault()

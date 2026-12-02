@@ -295,6 +295,8 @@ interface EstadoApp {
   soltarBorrador(ruta: string, codigo: string): void
   /** `entrada`: la sección por la que se entra si es la primera vez (si no, la de W-3). */
   abrirProyecto(ruta: string, entrada?: SeccionProyecto): void
+  /** El clic con la ruedita en una tarjeta (R-124): suma su pestaña sin salir de donde se está. */
+  abrirEnPestana(ruta: string): void
   /** El botón de arriba a la izquierda: siempre a Proyectos, aunque se viniera de Skills o Ideas (R-62). */
   irAlInicio(): void
   /** × en una pestaña (D-043): deja de estar en la barra; si era el abierto, se vuelve al inicio. */
@@ -571,6 +573,10 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     const { pestanas, abierto } = get().preferencias
     if (!pestanas.includes(ruta)) get().guardarPreferencias({ pestanas: [...pestanas, ruta], abierto: ruta })
     else if (abierto !== ruta) get().guardarPreferencias({ abierto: ruta })
+  },
+  abrirEnPestana: (ruta) => {
+    const { pestanas } = get().preferencias
+    if (!pestanas.includes(ruta)) get().guardarPreferencias({ pestanas: [...pestanas, ruta] })
   },
   cambiarVista: (ruta, cambio) =>
     set((s) => ({ vistas: { ...s.vistas, [ruta]: { ...vistaDe(s.vistas, ruta), ...cambio } } })),

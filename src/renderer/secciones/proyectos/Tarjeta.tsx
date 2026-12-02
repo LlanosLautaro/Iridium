@@ -61,6 +61,8 @@ interface Props {
   /** La sesión del proyecto, si tiene una abierta: la tarjeta muestra el mismo estado que su ficha (H-2). */
   ficha: FichaSesion | null
   abrir: () => void
+  /** El clic con la ruedita (R-124): la abre como pestaña sin salir de Proyectos. */
+  abrirAtras?: () => void
   /** Tocar «! N avisos del framework»: la lista en Skills › Framework (T-48). */
   verAvisos?: () => void
   /** El clic derecho o el ⋯: abre el menú de la tarjeta (R-7). */
@@ -104,7 +106,18 @@ export function archivadoDesde(dia: string | null | undefined, hoy = new Date())
   return corto === 'hoy' || corto === 'ayer' ? `archivado ${corto}` : `archivado el ${corto}`
 }
 
-export function Tarjeta({ p, ficha, abrir, verAvisos, menu }: Props) {
+export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props) {
+  // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
+  const ruedita = {
+    onMouseDown: (e: MouseEvent<HTMLElement>) => {
+      if (e.button === 1 && abrirAtras) e.preventDefault()
+    },
+    onAuxClick: (e: MouseEvent<HTMLElement>) => {
+      if (e.button !== 1 || !abrirAtras) return
+      e.preventDefault()
+      abrirAtras()
+    },
+  }
   const actualizacion = usarEstado((s) => s.actualizaciones[p.ruta])
   if (p.problema !== null) {
     return (
@@ -114,6 +127,7 @@ export function Tarjeta({ p, ficha, abrir, verAvisos, menu }: Props) {
         title={`${p.nombre} · ${p.problema}`}
         onClick={abrir}
         onContextMenu={menu}
+        {...ruedita}
       >
         <div className="cab-t">
           <span className="logo">
@@ -185,6 +199,7 @@ export function Tarjeta({ p, ficha, abrir, verAvisos, menu }: Props) {
         (e.target as Element).closest('.avisos-t, .novedades-t') && verAvisos ? verAvisos() : abrir()
       }
       onContextMenu={menu}
+      {...ruedita}
     >
       <div className="cab-t">
         <span className="logo">{p.icono ? <img src={p.icono} alt="" /> : p.inicial}</span>

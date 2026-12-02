@@ -3,7 +3,7 @@
 // y nota; H-11 y W-6: una fila por casilla con su nota). El contexto y lo que cita van plegados en «Mostrar detalles»
 // (Q-62). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
-import { type MouseEvent, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type MouseEvent, useId, useRef, useState } from 'react'
 import {
   type CitaVista,
   type Destino,
@@ -56,34 +56,17 @@ export function alTocarEnlace(e: MouseEvent, abrirDoc: (d: Destino) => void): vo
   else if (externo) window.open(externo)
 }
 
-/** El texto de una cita (Texto de documento, PZ-12), plegado si es largo, con «Mostrar todo». */
-function TextoPlegable({ html }: { html: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [largo, setLargo] = useState(false)
-  const [abierto, setAbierto] = useState(false)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (el && !abierto) setLargo(el.scrollHeight > el.clientHeight + 2)
-  }, [abierto])
+/**
+ * El texto de una cita (Texto de documento, PZ-12), entero: «Mostrar detalles» ya es el único desplegar (R-126); antes
+ * cada cita largo pedía además su «Mostrar todo».
+ */
+function TextoCita({ html }: { html: string }) {
   return (
-    <>
-      <div
-        ref={ref}
-        className={`texto-doc conversacion texto-cita${abierto ? '' : largo ? ' plegado largo' : ' plegado'}`}
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-      {(largo || abierto) && (
-        <button
-          type="button"
-          className="boton sin-fondo chico plegar-cita"
-          aria-expanded={abierto}
-          onClick={() => setAbierto(!abierto)}
-        >
-          {abierto ? 'Plegar' : 'Mostrar todo'}
-        </button>
-      )}
-    </>
+    <div
+      className="texto-doc conversacion texto-cita"
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   )
 }
 
@@ -127,7 +110,7 @@ function Cita({ c, abrirDoc }: { c: CitaVista; abrirDoc: (d: Destino) => void })
         {nombre !== '' && !c.etiqueta.endsWith(c.titulo) && <span className="nombre">{nombre}</span>}
         {ver}
       </div>
-      {c.html !== '' && <TextoPlegable html={c.html} />}
+      {c.html !== '' && <TextoCita html={c.html} />}
     </div>
   )
 }
@@ -142,7 +125,10 @@ function Formulario({
   b: Borrador
   cambiar: (cambio: Partial<Borrador>) => void
 }) {
-  const id = p.codigo.toLowerCase()
+  // La misma pregunta puede estar a la vez en la Bandeja y en Frentes, y otro proyecto abierto puede tener su Q del
+  // mismo número: con el código como nombre, sus opciones eran un solo grupo y marcar una desmarcaba la de la otra
+  // copia, la que se ve (R-118, R-120). Cada formulario tiene el suyo.
+  const id = `${p.codigo.toLowerCase()}${useId().replace(/:/g, '')}`
   if (p.puntos.length > 0)
     return (
       <div className="filas con-lineas puntos-q">
@@ -434,7 +420,18 @@ export function Pendiente({
         </button>
       </h3>
       {abierta && (
-        <div className="cuerpo-q" id={cuerpo}>
+        // biome-ignore lint/a11y/noStaticElementInteractions: solo escucha el Enter de los campos de adentro (R-129).
+        <div
+          className="cuerpo-q"
+          id={cuerpo}
+          onKeyDown={(e) => {
+            // Enter envía y Shift+Enter hace el salto de línea, como en el chat (R-129).
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            if (!(e.target instanceof HTMLTextAreaElement) || !mostrarFormulario) return
+            e.preventDefault()
+            if (!guardando && puedeEnviar(b, p)) void enviar()
+          }}
+        >
           {hayDetalles && (
             <button
               type="button"
