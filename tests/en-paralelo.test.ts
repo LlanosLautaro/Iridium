@@ -65,6 +65,7 @@ describe('los ajustes nuevos (PA-1, D-229 › 5)', () => {
       tamanos: ['chico'],
       aLaVez: 2,
       soloSinUsar: false,
+      nuevosApagados: false,
     })
     // Fuera de 1 a 4 no vale (la ventana vuelve al anterior).
     expect(EsquemaAvance.safeParse({ ...viejo, aLaVez: 5 }).success).toBe(false)

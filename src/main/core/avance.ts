@@ -23,6 +23,7 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   tamanos: [...TAMANOS],
   aLaVez: 2,
   soloSinUsar: false,
+  nuevosApagados: false,
 }
 
 export const NINGUNO_APAGADO: AvanceApagado = { proyectos: [], frentes: [] }
@@ -43,6 +44,11 @@ export function conFrente(a: AvanceApagado, ruta: string, carpeta: string, prend
 export function conProyecto(a: AvanceApagado, ruta: string, prendido: boolean): AvanceApagado {
   const otros = a.proyectos.filter((r) => r !== ruta)
   return { ...a, proyectos: prendido ? otros : [...otros, ruta] }
+}
+
+/** Un proyecto recién creado: apagado si Capacidades dice que los nuevos empiezan apagados (D-220). */
+export function alCrearProyecto(a: AvanceApagado, ajuste: AjusteAvance, ruta: string): AvanceApagado {
+  return ajuste.nuevosApagados ? conProyecto(a, ruta, false) : a
 }
 
 // Las reglas con que decide (D-178 › 3 y 4).

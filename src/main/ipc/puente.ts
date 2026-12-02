@@ -78,6 +78,7 @@ import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import { armadoParaElAviso } from '../core/arranque'
+import { alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
@@ -1442,6 +1443,10 @@ export function registrarPuente(s: Servicios): Puente {
       )
       if (!creado.ok) return { tipo: 'error', mensaje: creado.mensaje }
       s.registro.escribir(`Proyecto nuevo: ${creado.nombre}`)
+      // Empieza con el avance solo como dice Capacidades (D-220).
+      const config = await s.config.leer()
+      const apagados = alCrearProyecto(config.avanceApagado, config.avanceSolo, creado.ruta)
+      if (apagados !== config.avanceApagado) await s.config.guardar({ avanceApagado: apagados })
       return { tipo: 'ok', ruta: creado.ruta, lista: await listar() }
     },
   )

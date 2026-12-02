@@ -376,6 +376,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       tamanos: ['chico', 'mediano', 'grande'],
       aLaVez: 2,
       soloSinUsar: false,
+      nuevosApagados: false,
     },
     avanceApagado: { proyectos: [], frentes: [] },
     sonido: { prendido: true, cual: 'campana', conAvance: false },

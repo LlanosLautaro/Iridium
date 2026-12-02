@@ -109,6 +109,8 @@ export function Proyectos() {
   const cerrarNuevo = useCallback(() => setNuevo(false), [])
   const creado = async (ruta: string) => {
     setNuevo(false)
+    // Si empezó con el avance solo apagado (D-220), Ajustes › Este proyecto lo muestra así.
+    usarEstado.getState().ponerPreferencias(await window.iridium.leerPreferencias())
     setAviso(null)
     ponerLista(await window.iridium.listarProyectos())
     abrirProyecto(ruta)

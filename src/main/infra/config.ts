@@ -41,6 +41,8 @@ export const AjusteAvance = z.object({
   // En paralelo (D-226, D-229 › 5): si faltan, lo aprobado (2 a la vez, también mientras se usa Iridium).
   aLaVez: Entre(LIMITES_AVANCE.aLaVez).default(AJUSTE_AVANCE_INICIAL.aLaVez),
   soloSinUsar: z.boolean().default(AJUSTE_AVANCE_INICIAL.soloSinUsar),
+  // Los proyectos nuevos (D-220): si falta, prendidos, como antes.
+  nuevosApagados: z.boolean().default(AJUSTE_AVANCE_INICIAL.nuevosApagados),
 })
 
 /** El sonido al terminar (T-52, D-183). */

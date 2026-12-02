@@ -24,7 +24,8 @@ Descartado: tomar varios en la misma mirada (dos lecturas de uso viejas y dos ar
 ```
 { prendido, horario, minutosSinUsar, libre, semana, tamanos,
   aLaVez: 2,            // 1 a 4 (nuevo)
-  soloSinUsar: false }  // nuevo; prendido, vuelve a pedir los minutos sin usar y ninguna sesión tuya trabajando
+  soloSinUsar: false,   // nuevo; prendido, vuelve a pedir los minutos sin usar y ninguna sesión tuya trabajando
+  nuevosApagados: false } // D-220 (frente Frentes): los proyectos nuevos empiezan apagados
 ```
 **`arranques.json`**, renglón `avance` (sigue en `version: 1`):
 ```

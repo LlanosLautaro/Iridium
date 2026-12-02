@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-11-25
+**Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2.
 
 ## Progreso
@@ -38,7 +38,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
 - [x] El interruptor general del avance solo, en Ajustes › Capacidades (D-217)
-- [ ] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (Q-338, D-220, chico, sola)
+- [x] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (D-220, Q-353)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -94,6 +94,12 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Pedido del usuario: en Ajustes › Capacidades, una opción para que la IA no se ponga a trabajar sola, apagada de entrada, sin tocar la de cada proyecto. Ya existía en Ajustes › IA: se mudó a Capacidades, lo primero de la sección, con sus condiciones; el texto dice que vale para todos los proyectos, y el de Este proyecto, que con el general apagado no avanza en ninguno.
 - Capacidades aparece siempre; el navegador, la PC y los conectores, solo si el motor los dice (PA-6).
 - Pruebas: Playwright `fs1-avance.spec.ts` (busca el interruptor en Capacidades), `pa4-capacidades.spec.ts` (sin conectores, Capacidades trae solo el avance solo), `pa-capacidades-calidad.spec.ts` (un control con nombre por su `label` cuenta).
+
+### Cómo empiezan los proyectos nuevos (2026-12-02, D-220)
+- La tomó el avance solo. Ajustes › Capacidades › Avance solo suma, debajo del interruptor general, «Los proyectos nuevos empiezan: prendidos / apagados» (de entrada, prendidos, como antes). Se elige aunque el avance solo esté apagado: decide cómo arranca cada proyecto cuando lo prendas.
+- Con «apagados», Nuevo proyecto suma el proyecto a los apagados (`config.json` › `avanceApagado`), y Ajustes › Este proyecto lo muestra apagado; los que ya existían no cambian. `config.json` › `avanceSolo.nuevosApagados` (si falta, `false`); `core/avance.ts` › `alCrearProyecto`.
+- Solo cuenta lo que se crea con Nuevo proyecto: una carpeta que aparece por otro lado (copiada, clonada) empieza prendida, como hasta ahora.
+- Pruebas: Vitest `fs-nuevos.test.ts` (3) y `en-paralelo.test.ts` al día; Playwright `fs1-avance.spec.ts` (elegir «apagados», crear Delta y verlo apagado, con Alfa sin cambiar; capturas `fs1-nuevos-apagados.png` y `fs1-nuevo-apagado.png`). Se prueba en Q-353.
 
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.

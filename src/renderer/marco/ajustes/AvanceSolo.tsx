@@ -1,5 +1,5 @@
-// Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217; En paralelo, PA-1): el interruptor y sus
-// condiciones. Apagado, las condiciones se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve
+// Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217, D-220; En paralelo, PA-1): el interruptor,
+// cómo empiezan los proyectos nuevos (se elige aunque esté apagado) y sus condiciones. Apagado, las condiciones se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve
 // al anterior.
 import { useEffect, useState } from 'react'
 import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
@@ -96,6 +96,29 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
         />
         {a.prendido ? 'Prendido' : 'Apagado'}
       </label>
+      <div className="fila-cond nuevos" role="radiogroup" aria-label="Los proyectos nuevos empiezan">
+        Los proyectos nuevos empiezan
+        <span className="eleccion">
+          <label className="opcion">
+            <input
+              type="radio"
+              name="nuevos"
+              checked={!a.nuevosApagados}
+              onChange={() => void poner({ nuevosApagados: false })}
+            />
+            prendidos
+          </label>
+          <label className="opcion">
+            <input
+              type="radio"
+              name="nuevos"
+              checked={a.nuevosApagados}
+              onChange={() => void poner({ nuevosApagados: true })}
+            />
+            apagados
+          </label>
+        </span>
+      </div>
       <fieldset className="condiciones" disabled={apagado}>
         <legend className="solo-lector">Cuándo avanza sola</legend>
         <div className="fila-cond">
@@ -218,7 +241,8 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
         Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un proyecto
         distinto: primero tus respuestas, después lo chico más viejo, después el frente en curso. No toca el
         proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita Iridium
-        abierta.
+        abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no cambian
+        al elegir cómo empiezan los nuevos.
       </span>
     </Ajuste>
   )

@@ -205,6 +205,8 @@ export interface AjusteAvance {
   aLaVez: number
   /** Solo con Iridium sin usar y ninguna sesión del usuario trabajando, como antes de D-226. */
   soloSinUsar: boolean
+  /** Cómo empiezan los proyectos nuevos (D-220): apagados, o prendidos como hasta ahora. */
+  nuevosApagados: boolean
 }
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */

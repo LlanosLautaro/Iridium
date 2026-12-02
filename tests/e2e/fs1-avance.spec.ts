@@ -155,6 +155,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
       tamanos: ['chico', 'mediano'],
       aLaVez: 2,
       soloSinUsar: true,
+      nuevosApagados: false,
     })
   await interruptor.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/fs1-ajustes.png' })
@@ -174,4 +175,34 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
   await otra.win.getByRole('dialog').getByRole('button', { name: 'Capacidades', exact: true }).click()
   await expect(otra.win.getByRole('switch', { name: 'Avance solo' })).toBeChecked()
   await expect(otra.win.getByLabel('Minutos sin usar Iridium')).toHaveValue('5')
+})
+
+test('Capacidades elige cómo empiezan los proyectos nuevos; los que ya están no cambian (D-220)', async () => {
+  const { win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
+  await win.keyboard.press('Control+,')
+  const dialogo = win.getByRole('dialog')
+  await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
+  const nuevos = dialogo.getByRole('radiogroup', { name: 'Los proyectos nuevos empiezan' })
+  // De entrada, prendidos (como hasta ahora); se elige aunque el avance solo esté apagado.
+  await expect(dialogo.getByRole('switch', { name: 'Avance solo' })).not.toBeChecked()
+  await expect(nuevos.getByRole('radio', { name: 'prendidos' })).toBeChecked()
+  await nuevos.getByRole('radio', { name: 'apagados' }).check()
+  await expect.poll(async () => (await config()).avanceSolo?.nuevosApagados).toBe(true)
+  await nuevos.scrollIntoViewIfNeeded()
+  await win.screenshot({ path: 'test-results/fs1-nuevos-apagados.png' })
+  await win.keyboard.press('Escape')
+  await expect(dialogo).toHaveCount(0)
+
+  await win.getByRole('button', { name: 'Nuevo proyecto' }).click()
+  const cuadro = win.getByRole('dialog', { name: 'Nuevo proyecto' })
+  await cuadro.getByRole('textbox', { name: 'Nombre' }).fill('Delta')
+  await cuadro.getByRole('textbox', { name: 'Nombre' }).press('Enter')
+  await expect(cuadro).toHaveCount(0)
+  // Delta empieza apagado; Alfa, que ya estaba, sigue prendido.
+  await expect.poll(async () => (await config()).avanceApagado?.proyectos).toEqual([join(raiz, 'Delta')])
+  await win.keyboard.press('Control+,')
+  await dialogo.getByRole('button', { name: 'Este proyecto', exact: true }).click()
+  await expect(dialogo.getByRole('switch', { name: 'Avance solo' })).not.toBeChecked()
+  await win.screenshot({ path: 'test-results/fs1-nuevo-apagado.png' })
 })

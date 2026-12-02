@@ -824,3 +824,6 @@ Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué ident
 ## T-164 — Aprobar una prueba por ahora
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
+
+## T-165 — Hay proyectods ya sean que son ya empezados o que empezzando que no siempre abren el sistema de frentes de Iridium y hay qie decirles manualmente que li hagan, checa eso porque debería o ser parte del roadmap o algo de eso para sacrle jugo al avance solo de iridium, especialmente util para atacar frentes como version de celular y así
+Estado: nueva · Idea: usuario · Fecha: 2026-12-02

@@ -110,6 +110,17 @@
   align-items: center;
   gap: var(--esp-2) var(--esp-3);
 }
+/* Cómo empiezan los proyectos nuevos (D-220): se elige aunque el avance solo esté apagado */
+.avance-solo .nuevos {
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--esp-2);
+  color: var(--texto-2);
+}
+.avance-solo .eleccion {
+  display: inline-flex;
+  gap: var(--esp-4);
+}
 .avance-solo .tamanos {
   margin: 0;
   padding: 0;

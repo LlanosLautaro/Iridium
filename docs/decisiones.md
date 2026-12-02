@@ -3992,7 +3992,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** con el interruptor general en Ajustes › Capacidades (D-217), cada proyecto nuevo empezaba «Prendido» y había que apagarlo a mano.
 **Decisión:** opción A de Q-338: Capacidades suma «Los proyectos nuevos empiezan: prendidos / apagados», debajo del interruptor general. Los proyectos que ya tienen su ajuste no cambian.
 **Motivo:** se decide una vez cómo arranca cada proyecto nuevo, con un cambio chico.
-**Consecuencias:** el paso de la ruta de Frentes pasa a construirse (chico, sola). De entrada, «prendidos», que es lo de hoy.
+**Consecuencias:** el paso de la ruta de Frentes pasa a construirse (chico, sola). De entrada, «prendidos», que es lo de hoy. Hecho el 2026-12-02: vale para lo que se crea con Nuevo proyecto; una carpeta que llega por otro lado (copiada, clonada) empieza prendida.
 
 ## D-221 — Cómo se elige y se ve el tipo de un proyecto
 - **Fecha:** 2026-11-29
