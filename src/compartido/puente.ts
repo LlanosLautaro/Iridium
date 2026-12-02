@@ -345,6 +345,8 @@ export interface VentanaUso {
 export interface RitmoSemana {
   /** Días (con decimales) hasta que se libera. */
   diasQuedan: number
+  /** Días (con decimales) de semana transcurridos, sobre los que se calcula el promedio (R-134). */
+  transcurridos: number
   /** Lo que se usó por día hasta ahora, en promedio. */
   porDia: number
   /** Lo que se puede usar por día de acá al reinicio sin agotarla. */

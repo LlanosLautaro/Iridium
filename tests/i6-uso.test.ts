@@ -68,6 +68,12 @@ describe('ritmo de la semana (R-1)', () => {
     const r = ritmoSemana({ usado: 2, libera: AHORA + 7 * DIA - 60_000, agotada: false }, AHORA)
     expect(r?.porDia).toBeLessThanOrEqual(8)
   })
+
+  it('el promedio dice sobre cuánto tiempo se calcula (R-134: 6 % en 18 h son 8 % por día)', () => {
+    const r = ritmoSemana({ usado: 6, libera: AHORA + 7 * DIA - 18 * HORA, agotada: false }, AHORA)
+    expect(r?.transcurridos).toBeCloseTo(0.75)
+    expect(r?.porDia).toBeCloseTo(8)
+  })
 })
 
 describe('cuándo volver a leer el uso', () => {

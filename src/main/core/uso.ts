@@ -34,7 +34,7 @@ export function ritmoSemana(semana: VentanaUso | null, ahora: number): RitmoSema
     const diasHastaAgotar = queda / porDia
     if (diasHastaAgotar < diasQuedan) agotaria = ahora + diasHastaAgotar * DIA
   }
-  return { diasQuedan, porDia, alcanzaPorDia, parejo: 100 / SEMANA_DIAS, agotaria }
+  return { diasQuedan, transcurridos, porDia, alcanzaPorDia, parejo: 100 / SEMANA_DIAS, agotaria }
 }
 
 export function usoSuscripcion(
