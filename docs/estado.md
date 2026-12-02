@@ -50,6 +50,7 @@
 **Biblioteca (D-216, D-228):** definición aprobada en Q-350: una skill propia (una carpeta dentro de Iridium con su índice); verla desde Iridium con las maquetas vivas pasa a Should. Sigue armarla (PL-I3).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
+**F8 en la Iridium instalada (2026-12-02):** sus comentarios iban a «Gestor de Proyectos» (elegido una vez y recordado); los 20 están ahora acá como R-114 a R-133 y la app se reconoce sola desde la próxima versión (detalle en `10-operacion.md`).
 **En paralelo (D-224 a D-229):** definición aprobada (Q-348), UX y diseño técnico de la parte 1 escritos: el mismo motor con varios pasos en marcha, uno nuevo por minuto como mucho, las reservas y el proyecto que usás apartado. Sigue construir PA-I1.
 
 ## Preguntas abiertas

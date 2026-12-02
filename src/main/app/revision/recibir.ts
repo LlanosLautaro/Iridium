@@ -53,6 +53,11 @@ export interface ServiciosRevision {
    * una página `file://` al preguntar el estado: con esto, la tarjeta dice el proyecto de la maqueta y no Iridium.
    */
   maquetaEnFoco?(): string | null
+  /**
+   * La app de Iridium que está corriendo (su `app.asar`) y la carpeta de su código: instalada, vive fuera de los
+   * proyectos y, sin esto, F8 sobre ella preguntaba de qué proyecto era y se podía elegir otro proyecto, que quedaba recordado.
+   */
+  propia?: { carpeta: string; codigo: string } | null
 }
 
 /** Carpetas que no son código del proyecto: no se buscan archivos en ellas. */
@@ -148,13 +153,22 @@ export class Revision {
   ): Promise<ProyectoConocido | null> {
     const contiene = proyectoQueContiene(carpeta, proyectos)
     if (contiene) return contiene
+    const propio = this.proyectoPropio(carpeta, proyectos)
+    if (propio) return propio
     const recordada = (await this.s.datos.leer()).carpetas[claveCarpeta(carpeta)]
     return (recordada && proyectos.find((x) => x.ruta === recordada.ruta)) || null
   }
 
+  /** Iridium mismo: la carpeta es la de la app que corre y su código es uno de los proyectos. */
+  private proyectoPropio(carpeta: string, proyectos: ProyectoConocido[]): ProyectoConocido | null {
+    const propia = this.s.propia
+    if (!propia || claveCarpeta(carpeta) !== claveCarpeta(propia.carpeta)) return null
+    return proyectos.find((x) => claveCarpeta(x.ruta) === claveCarpeta(propia.codigo)) ?? null
+  }
+
   /** Recuerda el proyecto elegido para la carpeta de una app, si no está dentro de ninguno. */
   private async recordarCarpeta(carpeta: string, p: ProyectoConocido, proyectos: ProyectoConocido[]) {
-    if (proyectoQueContiene(carpeta, proyectos)) return
+    if (proyectoQueContiene(carpeta, proyectos) || this.proyectoPropio(carpeta, proyectos)) return
     await this.s.datos.cambiar((d) => {
       d.carpetas[claveCarpeta(carpeta)] = { ruta: p.ruta, fecha: this.ahora().toISOString() }
     })

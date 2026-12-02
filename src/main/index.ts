@@ -360,6 +360,8 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
     datos: datosRevision,
     lineasDelPuerto: lineasDeComandosDelPuerto,
     enviar: (ruta, codigo) => puente.comentarios.enviar(ruta, codigo),
+    // La Iridium instalada es del proyecto de su código (`codigo.json`), sin preguntar ni recordar otro elegido antes.
+    propia: release ? { carpeta: app.getAppPath(), codigo: dirname(release) } : null,
     // F8 sobre una maqueta grande de Diseño: la página con el foco es ese webview. Si nada tiene el foco (la ventana
     // oculta de las pruebas), la única maqueta grande abierta: hay una sola a la vez.
     maquetaEnFoco: () => {

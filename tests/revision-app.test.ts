@@ -207,6 +207,34 @@ describe('guardar un comentario', () => {
     expect(md).toContain('**Captura:**')
   })
 
+  test('Iridium instalada es del proyecto de su código: no pregunta y le gana a otro recordado antes', async () => {
+    const instalada = join(datos, 'Programs', 'Iridium', 'resources', 'app.asar')
+    const r = new Revision({
+      proyectos: async () => ['Alfa', 'Beta'].map((n) => ({ nombre: n, ruta: join(raiz, n) })),
+      datos: new ArchivoRevision(join(datos, 'revision.json')),
+      lineasDelPuerto: async () => [],
+      propia: { carpeta: instalada, codigo: `${join(raiz, 'Beta').toUpperCase()}\\` },
+    })
+    // Antes se eligió otro proyecto para la app instalada y quedó recordado.
+    await new ArchivoRevision(join(datos, 'revision.json')).cambiar((d) => {
+      d.carpetas[instalada.replace(/\\/g, '/').toLowerCase()] = {
+        ruta: join(raiz, 'Alfa'),
+        fecha: '2026-12-01',
+      }
+    })
+    const armada = {
+      carpeta: instalada,
+      pila: null,
+      componentes: [],
+      url: 'file:///C:/Programs/Iridium/index.html',
+    }
+    expect((await r.estado('', '0.1.0', instalada)).proyecto).toBe('Beta')
+    expect(await r.comentario(pedido(armada))).toMatchObject({ tipo: 'guardado', proyecto: 'Beta' })
+    // Elegir otro en la tarjeta lo manda ahí esa vez, sin recordarlo para la app propia.
+    expect(await r.comentario(pedido({ ...armada, proyecto: 'Alfa' }))).toMatchObject({ proyecto: 'Alfa' })
+    expect((await r.estado('', '0.1.0', instalada)).proyecto).toBe('Beta')
+  })
+
   test('el archivo más adentro (raíz de la app en src/renderer) se encuentra por el final de la ruta', async () => {
     await rm(join(raiz, 'Alfa/src'), { recursive: true })
     await escribir('Alfa/src/renderer/src/Tarjeta.jsx', '')
