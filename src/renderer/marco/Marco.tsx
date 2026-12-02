@@ -28,6 +28,7 @@ function BotonActividad({
   punto = 'gris',
   cifra = 0,
   gira = false,
+  alerta = false,
   alTocar,
 }: {
   activa: boolean
@@ -43,6 +44,8 @@ function BotonActividad({
   cifra?: number
   /** Algo se está haciendo ahora: Git sincronizándose con GitHub (T-152). */
   gira?: boolean
+  /** Algo salió mal y hay que mirarlo: Git no pudo juntar lo de las dos PC (D-222). En naranja. */
+  alerta?: boolean
   alTocar: () => void
 }) {
   return (
@@ -57,8 +60,12 @@ function BotonActividad({
       <Icono nombre={icono} />
       {/* Un punto, el número está en el nombre: la Bandeja, si algo espera al usuario (R-103; en el acento, naranja si
       frena, como el inicio), y los comentarios abiertos de la Revisión, gris: esperan a la IA, no al usuario (R-50). */}
-      {n > 0 && cifra === 0 && <span className={punto === 'gris' ? 'punto' : `punto ${punto}`} />}
-      {cifra > 0 && <span className="cifra-act">{cifra > 99 ? '99+' : cifra}</span>}
+      {(n > 0 || alerta) && cifra === 0 && (
+        <span className={alerta ? 'punto ambar' : punto === 'gris' ? 'punto' : `punto ${punto}`} />
+      )}
+      {cifra > 0 && (
+        <span className={alerta ? 'cifra-act ambar' : 'cifra-act'}>{cifra > 99 ? '99+' : cifra}</span>
+      )}
       {gira && (
         <span className="gira-act" aria-hidden="true">
           <Icono nombre="sync" gira />
@@ -94,18 +101,28 @@ const GIT_BARRA_MS = 10_000
  * La pestaña Git (T-152), como VS Code: el número de cambios sin guardar y, mientras habla con GitHub, el ícono que
  * gira. Lo que falta bajar o subir va al pasar el mouse.
  */
-function useGitDeLaBarra(ruta: string | null): { cambios: number; sincronizando: boolean; detalle: string } {
+function useGitDeLaBarra(ruta: string | null): {
+  cambios: number
+  sincronizando: boolean
+  alerta: boolean
+  detalle: string
+} {
   const [g] = useGit(ruta ?? '', ruta !== null, GIT_BARRA_MS)
   const sincronizando = useSincronizando(ruta)
-  if (!ruta) return { cambios: 0, sincronizando: false, detalle: '' }
+  if (!ruta) return { cambios: 0, sincronizando: false, alerta: false, detalle: '' }
   const ok = g?.tipo === 'ok' ? g : null
   const flechas = ok ? flechasDe(ok.remoto).trim() : ''
+  // Si las dos PC no se pudieron juntar (D-222), la pestaña lo avisa en naranja y dice por qué al pasar el mouse.
+  const s = ok?.remoto.tipo === 'remoto' ? ok.remoto.sincronia : null
+  const alerta = s !== null && (s.resultado === 'choca' || s.resultado === 'separada')
   const detalle = sincronizando
     ? ' · sincronizando con GitHub'
-    : flechas
-      ? ` · para sincronizar: ${flechas}`
-      : ''
-  return { cambios: ok?.cambios.length ?? 0, sincronizando, detalle }
+    : alerta
+      ? ` · ${s?.motivo ?? 'esta PC y GitHub tienen commits distintos'}`
+      : flechas
+        ? ` · para sincronizar: ${flechas}`
+        : ''
+  return { cambios: ok?.cambios.length ?? 0, sincronizando, alerta, detalle }
 }
 
 /** La barra de secciones (D-041): en el inicio, Proyectos, Skills e Ideas (D-111); dentro de un proyecto, las suyas. */
@@ -158,6 +175,7 @@ function BarraActividad() {
         }
         cifra={s.id === 'git' ? git.cambios : 0}
         gira={s.id === 'git' && git.sincronizando}
+        alerta={s.id === 'git' && git.alerta}
         punto={s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : 'gris'}
         alTocar={() => irASeccion(ruta, s.id)}
       />

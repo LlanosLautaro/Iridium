@@ -30,6 +30,7 @@
           <a class="pestana elegida" data-para="ia">IA</a>
           <a class="pestana" data-para="apariencia">Apariencia</a>
           <a class="pestana" data-para="proyectos">Proyectos</a>
+          <a class="pestana" data-para="git">Git</a>
           <a class="pestana" data-para="acerca">Acerca de</a>
         </div>
       </nav>
@@ -69,6 +70,13 @@
         <section data-panel-de="ajustes" data-panel="proyectos" hidden>
           <h3>Proyectos</h3>
           <div class="ajuste"><div class="que">Carpeta de proyectos</div><div class="control"><span class="fija">D:\Proyectos</span><button class="boton sin-fondo chico">Cambiar…</button></div></div>
+        </section>
+        <section data-panel-de="ajustes" data-panel="git" hidden>
+          <h3>Git</h3>
+          <p class="expl">Cada commit sube solo y lo de la otra PC baja solo; si las dos tienen commits distintos, se juntan cuando no tocan las mismas líneas. Los cambios sin commit no se suben. Solo los proyectos que están en GitHub.</p>
+          <div class="ajuste"><div class="que">Alfa<span>Subió 1 commit hace 2 min</span></div><div class="control"><label class="interruptor"><input type="checkbox" checked>Prendida</label></div></div>
+          <div class="ajuste"><div class="que">Beta<span class="ambar">Esta PC y el remoto cambiaron las mismas líneas: no se juntó nada. Pídele a la IA que los junte.</span></div><div class="control"><label class="interruptor"><input type="checkbox" checked>Prendida</label></div></div>
+          <div class="ajuste"><div class="que">Gamma<span>Trajo 2 commits de GitHub hace 4 min</span></div><div class="control"><label class="interruptor"><input type="checkbox">Apagada</label><span class="expl">Solo baja lo que se pone encima; juntar y subir, con Sincronizar.</span></div></div>
         </section>
         <section data-panel-de="ajustes" data-panel="acerca" hidden>
           <h3>Acerca de</h3>

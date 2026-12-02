@@ -184,6 +184,8 @@ const Config = z.object({
   abrirDeFondo: z.number().nullable().catch(null),
   /** Los proyectos con la actualización automática apagada (frente Abrir, D-154); si falta o está roto, ninguno. */
   actualizacionApagada: z.array(z.string().min(1).max(1024)).max(500).catch([]),
+  /** Los proyectos con la sincronización sola de Git apagada (D-222); si falta o está roto, ninguno. */
+  sincroniaApagada: z.array(z.string().min(1).max(1024)).max(500).catch([]),
   /** Los comandos con «/» usados hace poco, de todas las conversaciones (frente Paridad, PA-1); el más nuevo primero. */
   comandosRecientes: z.array(z.string().min(1).max(200)).max(RECIENTES).catch([]),
 })
@@ -218,6 +220,7 @@ const PREDETERMINADA: Config = {
   ventana: null,
   abrirDeFondo: null,
   actualizacionApagada: [],
+  sincroniaApagada: [],
   comandosRecientes: [],
 }
 
@@ -248,6 +251,7 @@ export function preferenciasDe(c: Config): Preferencias {
     tono: c.tono,
     arranque: c.arranque,
     actualizacionApagada: c.actualizacionApagada,
+    sincroniaApagada: c.sincroniaApagada,
     avanceSolo: c.avanceSolo as Preferencias['avanceSolo'],
     avanceApagado: c.avanceApagado,
     sonido: c.sonido as Preferencias['sonido'],

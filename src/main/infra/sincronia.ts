@@ -104,6 +104,79 @@ export async function traerDelRemoto(ruta: string, ahora = Date.now()): Promise<
   }
 }
 
+/** ¿Hay un merge a medias (MERGE_HEAD)? */
+async function juntandoAMedias(ruta: string): Promise<boolean> {
+  const r = await correr(ruta, ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], false)
+  return r.codigo === 0
+}
+
+/**
+ * Junta lo del remoto con los commits propios sin abrir ventanas (D-222 › 2). Antes de tocar nada pregunta a git si
+ * chocan (`merge-tree`, que no toca la carpeta): si las dos PC cambiaron las mismas líneas, no se junta. Si git es
+ * viejo y no sabe contestar, solo junta con la carpeta sin cambios sin guardar. Null si quedó juntado; si no, el
+ * motivo, y el proyecto queda como estaba.
+ */
+async function juntarSolo(ruta: string): Promise<string | null> {
+  const prueba = await correr(ruta, ['merge-tree', '--write-tree', '--name-only', 'HEAD', '@{u}'], false)
+  if (prueba.codigo === 1) return motivoAlJuntar('CONFLICT')
+  if (prueba.codigo !== 0) {
+    const sucios = await correr(ruta, ['status', '--porcelain', '--untracked-files=no'], false)
+    if (sucios.codigo !== 0 || sucios.texto.trim() !== '')
+      return 'Esta PC y el remoto tienen commits distintos y hay cambios sin guardar: Sincronizar, en Git, los junta.'
+  }
+  const r = await correr(ruta, ['merge', '--no-edit', '--quiet', '@{u}'], false)
+  if (r.codigo === 0) return null
+  // Si git empezó a juntar y no pudo terminar, se deshace; si no empezó (pisaba cambios sin guardar), no hay nada.
+  if (await juntandoAMedias(ruta)) await correr(ruta, ['merge', '--abort'], false)
+  return motivoAlJuntar(`${r.error}\n${r.texto}`)
+}
+
+/**
+ * La sincronización sola (D-222), lo que hace la vigía con los proyectos que la tienen prendida: trae lo del remoto,
+ * lo pone encima o, si esta PC también tiene commits, lo junta cuando no chocan; después sube los commits de esta
+ * PC. Los cambios sin commit no se suben. Nunca abre la ventana para iniciar sesión. Null si el proyecto no tiene
+ * repositorio o su rama no está en un remoto (una rama nueva la sube Sincronizar, a mano).
+ */
+export async function sincronizarSolo(ruta: string, ahora = Date.now()): Promise<SincroniaGit | null> {
+  try {
+    if (!(await tieneRepo(ruta)) || !(await sigueAlRemoto(ruta))) return null
+    const fallo = await fetch(ruta, false)
+    if (fallo) return { cuando: ahora, bajados: 0, ...motivoDeRed(fallo.error) }
+    const l = await lados(ruta)
+    if (!l) return null
+    if (l.atras > 0) {
+      if (l.adelante === 0) {
+        const r = await correr(ruta, ['merge', '--ff-only', '--quiet', '@{u}'], false)
+        if (r.codigo !== 0)
+          return { cuando: ahora, resultado: 'choca', bajados: 0, motivo: motivoAlJuntar(r.error) }
+      } else {
+        const motivo = await juntarSolo(ruta)
+        if (motivo) return { cuando: ahora, resultado: 'choca', bajados: 0, motivo }
+      }
+    }
+    const despues = (await lados(ruta)) ?? { adelante: 0, atras: 0 }
+    if (despues.adelante === 0)
+      return l.atras > 0
+        ? { cuando: ahora, resultado: 'bajado', bajados: l.atras, motivo: null }
+        : { cuando: ahora, resultado: 'al-dia', bajados: 0, motivo: null }
+    const p = await correr(ruta, ['push', '--quiet'], false)
+    if (p.codigo !== 0) {
+      const red = motivoDeRed(p.error)
+      // Lo que se trajo ya está acá; lo que no subió, sube la próxima vuelta.
+      return { cuando: ahora, bajados: l.atras, ...red, motivo: `No se pudo subir: ${red.motivo}` }
+    }
+    return { cuando: ahora, resultado: 'subido', bajados: l.atras, subidos: l.adelante, motivo: null }
+  } catch (e) {
+    if (e instanceof SinPrograma) return null
+    return {
+      cuando: ahora,
+      resultado: 'error',
+      bajados: 0,
+      motivo: e instanceof Error ? e.message : String(e),
+    }
+  }
+}
+
 const mal = (mensaje: string): ResultadoGit => ({ tipo: 'error', mensaje })
 const bien = (aviso: string | null = null): ResultadoGit => ({ tipo: 'ok', aviso, web: null })
 

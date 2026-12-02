@@ -130,7 +130,13 @@ import { leerImagenDelPortapapeles } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { Registro } from '../infra/registro'
 import type { ArchivoSesiones } from '../infra/sesiones'
-import { guardarYSubir, sincronizar, subirRespuestas, traerDelRemoto } from '../infra/sincronia'
+import {
+  guardarYSubir,
+  sincronizar,
+  sincronizarSolo,
+  subirRespuestas,
+  traerDelRemoto,
+} from '../infra/sincronia'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
@@ -505,9 +511,11 @@ export function registrarPuente(s: Servicios): Puente {
     traer: async (ruta) => {
       // Para probar la espera (D-172): cada traer tarda esto de más.
       const demora = Number(process.env.IRIDIUM_TRAER_MS) || 0
+      // Con la sincronización sola (D-222, prendida salvo que se apague en Ajustes › Git) también junta y sube.
+      const sola = !(await s.config.leer()).sincroniaApagada.includes(ruta)
       return conRemoto(ruta, async () => {
         if (demora > 0) await new Promise((c) => setTimeout(c, demora))
-        return traerDelRemoto(ruta)
+        return sola ? sincronizarSolo(ruta) : traerDelRemoto(ruta)
       })
     },
     ocupado: async (ruta) =>
@@ -602,6 +610,10 @@ export function registrarPuente(s: Servicios): Puente {
         void avance.mirar()
         armados?.alTerminarTurno(c.ruta)
         subidas.reintentar(c.ruta)
+        // Los commits que hizo la IA suben solos (D-222): se mira ya, sin esperar la vuelta de cinco minutos.
+        void s.config.leer().then((cf) => {
+          if (!cf.sincroniaApagada.includes(c.ruta)) void sincronia.mirarYa(c.ruta)
+        })
       }
       apagado.revisar()
     },
@@ -853,6 +865,9 @@ export function registrarPuente(s: Servicios): Puente {
     if (despues.tono !== tonoAntes) conversaciones.ponerTono(despues.tono || null)
     if (valido.arranque) void arranque.recalcular().then(avisarArranque)
     if (valido.actualizacionApagada) void armados?.mirar()
+    // Al prender la sincronización sola de un proyecto, se sincroniza ya.
+    for (const ruta of valido.sincroniaApagada ? previa.sincroniaApagada : [])
+      if (!despues.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
     // El modelo o el esfuerzo de un proyecto con la sesión abierta valen desde su próximo mensaje (C-58).
     if (valido.ajustesIa)
       for (const [ruta, a] of Object.entries(valido.ajustesIa))
@@ -1143,6 +1158,7 @@ export function registrarPuente(s: Servicios): Puente {
   const github = process.env.IRIDIUM_GITHUB === 'falso' ? githubFalso() : githubReal()
   ipcMain.handle(CANALES.inicializarGit, async (_, ruta: unknown) => inicializarRepo(await proyecto(ruta)))
   ipcMain.handle(CANALES.cuentaGithub, () => github.cuenta())
+  ipcMain.handle(CANALES.sincronias, () => sincronia.todos())
   ipcMain.handle(CANALES.publicarGithub, async (_, ruta: unknown, pedido: unknown) =>
     publicarRepo(await proyecto(ruta), PedidoPublicar.parse(pedido), github),
   )

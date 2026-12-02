@@ -4019,6 +4019,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. La pestaña Git muestra cuándo está sincronizando. Los cambios sin commit no se suben solos: eso sigue siendo Commit.
 **Motivo:** nunca te olvidás de subir ni de bajar, y lo único que queda a mano es lo que de verdad hay que mirar.
 **Consecuencias:** T-152 suma esta parte a la de cómo se ve. Sigue esperando a la IA y al armado como hoy (D-159 punto 4, D-172). Ajustes suma la sección Git.
+**Cómo quedó (T-153, 2026-12-02):** la vigía de D-159 hace la sincronización sola en los proyectos que la tienen prendida, y además mira apenas la IA termina su turno (sus commits suben sin esperar los cinco minutos) o se prende el interruptor. Antes de juntar le pregunta a git si chocan sin tocar la carpeta (`merge-tree`); si chocan o lo que baja pisaría algo sin guardar, no se toca nada. Una rama que todavía no está en el remoto no se sube sola: eso sigue siendo Sincronizar. Lo que sube cuenta los commits propios, no el que junta.
 
 ## D-223 — La imagen y el color de la IA en la conversación
 - **Fecha:** 2026-11-30

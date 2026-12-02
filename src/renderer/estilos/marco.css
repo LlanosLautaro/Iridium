@@ -368,3 +368,7 @@
 .estado-barra .motivo {
   color: var(--texto-3);
 }
+/* Git no pudo juntar lo de las dos PC (D-222): el número en naranja, como el punto que frena. */
+.act > .cifra-act.ambar {
+  color: var(--espera);
+}

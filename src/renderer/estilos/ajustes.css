@@ -160,3 +160,14 @@
 .silueta-capacidad + .silueta-capacidad {
   border-top: 1px solid var(--borde-suave);
 }
+
+/* Ajustes › Git (T-153, D-222): la explicación arriba y, en cada proyecto, cómo salió la última vez; en ámbar si
+   no pudo (chocan, sin conexión). */
+.intro-git {
+  margin: 0 0 var(--esp-2);
+  max-width: 62ch;
+  color: var(--texto-2);
+}
+.sincronia-proyecto .que .expl .ambar {
+  color: var(--espera);
+}

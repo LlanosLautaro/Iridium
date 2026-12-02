@@ -44,6 +44,7 @@ export type SeccionAjustes =
   | 'apariencia'
   | 'notificaciones'
   | 'proyectos'
+  | 'git'
   | 'acerca'
 
 /** Las secciones de la barra de íconos dentro de un proyecto (D-041). */
@@ -363,6 +364,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     tono: '',
     arranque: { prendido: false, hora: '03:00' },
     actualizacionApagada: [],
+    sincroniaApagada: [],
     avanceSolo: {
       prendido: false,
       horario: null,

@@ -421,3 +421,74 @@ test('Git como VS Code: el botón grande es Commit o Sincronizar ↑, y la pesta
     await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 })
+
+test('Git se sincroniza solo: Ajustes › Git, el commit sube solo y si chocan la pestaña lo avisa (T-153)', async () => {
+  const nube = await mkdtemp(join(tmpdir(), 'iridium-e2e-nube-'))
+  const otra = await mkdtemp(join(tmpdir(), 'iridium-e2e-otra-'))
+  const enLaNube = () =>
+    execFileSync('git', ['log', '-1', '--format=%s', 'master'], { cwd: nube, encoding: 'utf8' }).trim()
+  try {
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'master', nube])
+    git('Alfa', 'remote', 'add', 'origin', nube)
+    git('Alfa', 'push', '-q', '-u', 'origin', 'master')
+    const { app, win } = await abrir()
+    await irAGit(win, 'Alfa')
+    const pestana = win.getByRole('navigation', { name: 'Secciones del proyecto' }).getByRole('button', {
+      name: /^Git/,
+    })
+    await expect(pestana.locator('.gira-act')).toHaveCount(0, { timeout: 15_000 })
+
+    // La IA hace su commit: con la sincronización prendida (lo de entrada) sube sola. Acá se la apaga y se la
+    // vuelve a prender, que la hace mirar ya, en lugar de esperar el fin de un turno.
+    git('Alfa', 'add', '.')
+    git('Alfa', 'commit', '-q', '--no-gpg-sign', '-m', 'I-3: lo de esta PC')
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ajustes' })
+      .click()
+    await win.getByRole('dialog').getByRole('button', { name: 'Git' }).click()
+    const dialogo = win.getByRole('dialog', { name: 'Git' })
+    const fila = dialogo.locator('.sincronia-proyecto', { hasText: 'Alfa' })
+    const interruptor = fila.getByRole('switch', { name: 'Alfa' })
+    await expect(interruptor).toBeChecked()
+    await expect(dialogo.locator('.sincronia-proyecto', { hasText: 'Beta' })).toHaveCount(0)
+    await interruptor.uncheck()
+    await expect(fila).toContainText('Apagada')
+    await expect(fila).toContainText('juntar y subir, con Sincronizar')
+    await win.screenshot({ path: 'test-results/t153-apagada.png' })
+    await interruptor.check()
+    await expect.poll(enLaNube, { timeout: 15_000 }).toBe('I-3: lo de esta PC')
+    await expect(fila).toContainText('Subió 1 commit recién', { timeout: 20_000 })
+    await win.screenshot({ path: 'test-results/t153-ajustes.png' })
+
+    // La otra PC y esta cambiaron la misma línea: no se toca nada y la pestaña Git lo avisa en naranja.
+    execFileSync('git', ['clone', '-q', nube, otra])
+    const enOtra = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=Otra', '-c', 'user.email=o@x', ...args], {
+        cwd: otra,
+        encoding: 'utf8',
+      })
+    await writeFile(join(otra, 'src', 'galeria.ts'), 'export const columnas = 5\n')
+    enOtra('commit', '-q', '-am', 'Desde la otra PC')
+    enOtra('push', '-q')
+    await escribir('Alfa/src/galeria.ts', 'export const columnas = 6\n')
+    git('Alfa', 'commit', '-q', '--no-gpg-sign', '-am', 'I-4: seis columnas')
+    const antes = git('Alfa', 'rev-parse', 'HEAD')
+    // `mirarYa` no repite lo mirado hace menos de 5 s.
+    await win.waitForTimeout(5_500)
+    await interruptor.uncheck()
+    await interruptor.check()
+    await expect(fila.locator('.ambar')).toContainText('mismas líneas', { timeout: 20_000 })
+    expect(git('Alfa', 'rev-parse', 'HEAD')).toBe(antes)
+    expect(enLaNube()).toBe('Desde la otra PC')
+    await win.screenshot({ path: 'test-results/t153-choca-ajustes.png' })
+    await win.keyboard.press('Escape')
+    await expect(pestana.locator('.punto.ambar')).toBeVisible({ timeout: 15_000 })
+    await expect(pestana).toHaveAttribute('title', /mismas líneas/)
+    await win.screenshot({ path: 'test-results/t153-choca.png' })
+    await app.close()
+  } finally {
+    await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
+})

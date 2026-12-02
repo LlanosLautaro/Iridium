@@ -41,6 +41,11 @@ export function textoDeSincronia(s: SincroniaGit, donde: string, hace: string): 
       return `Revisado ${hace}`
     case 'bajado':
       return `Trajo ${plural(s.bajados, 'commit', 'commits')} ${donde.startsWith('el ') ? `del ${donde.slice(3)}` : `de ${donde}`} ${hace}`
+    case 'subido': {
+      const subidos = s.subidos ?? 0
+      const trajo = s.bajados > 0 ? ` y trajo ${plural(s.bajados, 'commit', 'commits')}` : ''
+      return `Subió ${plural(subidos, 'commit', 'commits')}${trajo} ${hace}`
+    }
     case 'separada':
       return `Esta PC y ${donde} tienen commits distintos: Sincronizar los junta`
     case 'choca':

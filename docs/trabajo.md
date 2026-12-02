@@ -775,8 +775,9 @@ Parte 1 hecha el 2026-11-30, a pedido del usuario, directo en la app (y la maque
 Hecho el 2026-11-30: Git se ve como en VS Code (el botón grande Commit y subir o Sincronizar ↓↑, el número de cambios y las flechas que giran en la pestaña Git), probado en Q-342. La sincronización sola sigue como trabajo aparte, T-153.
 
 ## T-153 — Git se sincroniza solo, con Ajustes › Git
-Estado: pendiente · Fecha: 2026-11-30 · Origen: T-152 (parte 2), D-222 · Tamaño: grande, sola
+Estado: en curso (espera Q-345) · Fecha: 2026-11-30 · Origen: T-152 (parte 2), D-222 · Tamaño: grande, sola
 Cada commit sube solo y lo del remoto baja solo; si las dos PC tienen commits distintos se juntan cuando no chocan y, si chocan, la pestaña Git lo avisa. Prendido de entrada y configurable por proyecto en una sección nueva de Ajustes, **Git**. Los cambios sin commit no se suben solos.
+Hecho en el código el 2026-12-02: al abrir, cada cinco minutos, al entrar a un proyecto y al terminar la IA su turno, Iridium baja lo del remoto, junta los commits de las dos PC si no tocan las mismas líneas (lo pregunta a git antes de tocar nada) y sube los de esta PC. Si chocan, o lo que baja pisaría algo sin guardar, no toca nada: la pestaña Git se pone naranja y dice por qué. Ajustes › Git lista los proyectos en GitHub con cómo salió la última vez y un interruptor cada uno; apagado, vuelve a lo de antes (solo baja lo que se pone encima). Pruebas: `tests/t153-sincronia-sola.test.ts` y `tests/e2e/i5-git.spec.ts` › T-153. Falta tu prueba (Q-345).
 
 ## T-154 — La variante del framework para un juego
 Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1

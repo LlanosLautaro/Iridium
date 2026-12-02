@@ -53,6 +53,7 @@ export const CambioPreferencias = z
     tono: z.string().max(LARGO_AJUSTES.tono),
     arranque: z.object({ prendido: z.boolean(), hora: z.string().regex(HORA_ARRANQUE) }).strict(),
     actualizacionApagada: z.array(z.string().min(1).max(1024)).max(500),
+    sincroniaApagada: z.array(z.string().min(1).max(1024)).max(500),
     avanceSolo: AjusteAvance.strict(),
     avanceApagado: AvanceApagado.strict(),
     sonido: AjusteSonido.strict(),

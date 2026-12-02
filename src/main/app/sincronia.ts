@@ -11,6 +11,8 @@ const CADA_MS = 5 * 60_000
 const PRIMERA_MS = 2_000
 /** Al entrar a un proyecto, si se miró hace menos que esto, no se vuelve a mirar. */
 const RECIENTE_MS = 60_000
+/** `mirarYa` no vuelve a mirar lo mirado hace menos que esto (el fin de un turno puede avisarse más de una vez). */
+const YA_MS = 5_000
 /** Lo más que espera lo que cambia archivos: después sigue igual y lo avisa (D-172 › 3). */
 export const ESPERA_MS = 15_000
 
@@ -42,6 +44,7 @@ export function avisoDeAlDia(s: SincroniaGit | null): string | null {
   switch (s.resultado) {
     case 'al-dia':
     case 'bajado':
+    case 'subido':
       return null
     case 'separada':
       return 'Esta PC y GitHub tienen commits distintos: Sincronizar, en Git, los junta.'
@@ -90,6 +93,21 @@ export class VigiaSincronia {
   anotar(ruta: string, s: SincroniaGit): void {
     this.estados.set(ruta, s)
     this.mirados.add(ruta)
+  }
+
+  /**
+   * Ahora, aunque se haya mirado hace poco: al terminar la IA su turno (pudo hacer commits que suben solos, D-222) o al
+   * prender la sincronización sola de un proyecto.
+   */
+  mirarYa(ruta: string): Promise<void> {
+    const ultimo = this.estados.get(ruta)
+    if (ultimo && this.d.ahora() - ultimo.cuando < YA_MS) return Promise.resolve()
+    return this.pedir(ruta, true)
+  }
+
+  /** Lo último que se sabe de cada proyecto con su rama en un remoto (Ajustes › Git, D-222). */
+  todos(): { ruta: string; sincronia: SincroniaGit }[] {
+    return [...this.estados].map(([ruta, sincronia]) => ({ ruta, sincronia }))
   }
 
   /** Al entrar a un proyecto: si no se miró hace poco, pasa primero en la fila. */
@@ -188,7 +206,9 @@ export class VigiaSincronia {
       return
     }
     this.estados.set(ruta, r)
-    if (r.resultado === 'bajado') {
+    if (r.resultado === 'subido')
+      this.d.registrar(`Sincronizar: ${ruta} subió ${r.subidos ?? 0} commit(s) solo`)
+    if (r.bajados > 0) {
       this.d.registrar(`Sincronizar: ${ruta} trajo ${r.bajados} commit(s) del remoto`)
       this.d.alTraer?.(ruta)
     }

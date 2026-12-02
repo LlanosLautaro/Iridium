@@ -48,15 +48,23 @@
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**La imagen y el color de la IA (T-72, D-223):** probados (Q-343). La sincronización sola de Git sigue como T-153.
+**Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
 **Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); T-153 puede ir sola.
 
 ## Preguntas abiertas
-(ninguna)
+- **Q-345 — Probá que Git se sincroniza solo**
+  Tipo: prueba
+  Contexto: T-153 (Git se sincroniza solo, D-222). Abrí la versión nueva (`scripts.md` › Armar la última versión) y usá dos PC o un proyecto en GitHub. Fijate:
+  - [ ] En Ajustes › Git están tus proyectos de GitHub, cada uno con un interruptor prendido y cómo salió la última vez («Subió 1 commit hace…», «Trajo…», «Revisado…»)
+  - [ ] Después de que la IA hace un commit y termina su turno, en unos segundos el commit está en GitHub sin tocar Sincronizar
+  - [ ] Un commit hecho en la otra PC aparece en esta solo (al entrar al proyecto o en unos cinco minutos), aunque esta también tenga commits propios
+  - [ ] Los cambios sin commit no se suben
+  - [ ] Si apagás el interruptor de un proyecto, sus commits ya no suben solos (Sincronizar los sube)
+  - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
 
 ## Próximo paso
-T-153 (Git se sincroniza solo, D-222): cada commit sube solo, lo del remoto baja solo y se junta lo que no choca, con la sección nueva Ajustes › Git.
-**Leer antes:** `trabajo.md` › T-153 y T-152, `decisiones.md` › D-222 y D-159.
+Procesar Q-345 (la prueba de Git solo) cuando llegue; mientras, T-149 (definir la Biblioteca, frente Biblioteca).
+**Leer antes:** `respuestas/Q-345.md` si está; para T-149, `modulos/plantillas/estado.md` y `trabajo.md` › T-149.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

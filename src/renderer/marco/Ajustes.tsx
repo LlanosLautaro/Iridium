@@ -9,6 +9,7 @@ import { AcercaDe } from './ajustes/AcercaDe'
 import { Apariencia } from './ajustes/Apariencia'
 import { Capacidades } from './ajustes/Capacidades'
 import { EsteProyecto } from './ajustes/EsteProyecto'
+import { Git } from './ajustes/Git'
 import { Ia } from './ajustes/Ia'
 import { Notificaciones } from './ajustes/Notificaciones'
 import { Perfil } from './ajustes/Perfil'
@@ -36,6 +37,7 @@ const SECCIONES_AJUSTES: {
   { id: 'apariencia', nombre: 'Apariencia', Vista: Apariencia },
   { id: 'notificaciones', nombre: 'Notificaciones', Vista: Notificaciones },
   { id: 'proyectos', nombre: 'Proyectos', Vista: Proyectos },
+  { id: 'git', nombre: 'Git', Vista: Git },
   { id: 'acerca', nombre: 'Acerca de', Vista: AcercaDe },
 ]
 

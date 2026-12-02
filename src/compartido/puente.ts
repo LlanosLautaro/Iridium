@@ -139,6 +139,8 @@ export interface Preferencias {
   arranque: AjusteArranque
   /** Los proyectos con la actualización automática apagada (frente Abrir, D-154): las demás, prendidas. */
   actualizacionApagada: string[]
+  /** Los proyectos con la sincronización sola de Git apagada (Ajustes › Git, D-222): los demás, prendida. */
+  sincroniaApagada: string[]
   /** El avance solo (frente Frentes, FS-2): apagado al principio. */
   avanceSolo: AjusteAvance
   /** Los proyectos y los frentes con el avance solo apagado (FS-3). */
@@ -852,13 +854,17 @@ export type RemotoGit =
 
 /**
  * Cómo salió la última vez que Iridium trajo lo del remoto (D-159): `al-dia` (no había nada), `bajado` (trajo
- * `bajados` commits), `separada` (esta PC y el remoto tienen commits distintos: lo junta Sincronizar), `choca` (hay
- * cambios sin guardar en los mismos archivos), `sin-conexion` o `error`.
+ * `bajados` commits), `subido` (con la sincronización sola, D-222: subió `subidos` commits de esta PC y quizás trajo
+ * `bajados`), `separada` (esta PC y el remoto tienen commits distintos: lo junta Sincronizar), `choca` (hay cambios
+ * sin guardar en los mismos archivos o, con la sincronización sola, las dos PC cambiaron las mismas líneas),
+ * `sin-conexion` o `error`.
  */
 export interface SincroniaGit {
   cuando: number
-  resultado: 'al-dia' | 'bajado' | 'separada' | 'choca' | 'sin-conexion' | 'error'
+  resultado: 'al-dia' | 'bajado' | 'subido' | 'separada' | 'choca' | 'sin-conexion' | 'error'
   bajados: number
+  /** Los commits de esta PC que subió solo (D-222). */
+  subidos?: number
   motivo: string | null
 }
 
@@ -1075,6 +1081,7 @@ export const CANALES = {
   guardarGit: 'git:guardar',
   sincronizarGit: 'git:sincronizar',
   revisarRemoto: 'git:revisar-remoto',
+  sincronias: 'git:sincronias',
   ponerseAlDia: 'git:ponerse-al-dia',
   sincronizandoCambio: 'git:sincronizando-cambio',
   uso: 'uso:leer',
@@ -1360,6 +1367,8 @@ export interface ApiIridium {
   guardarGit(ruta: string, mensaje: string, subir: boolean): Promise<ResultadoGit>
   /** Sincronizar (D-159): trae lo del remoto, lo junta con lo de esta PC y sube lo que falta. */
   sincronizarGit(ruta: string): Promise<ResultadoGit>
+  /** Los proyectos con su rama en un remoto y cómo salió la última sincronización de cada uno (Ajustes › Git, D-222). */
+  sincronias(): Promise<{ ruta: string; sincronia: SincroniaGit }[]>
   /** Al entrar a un proyecto: si hace más de un minuto que no se miró su remoto, lo trae ya (D-159). */
   revisarRemoto(ruta: string): Promise<void>
   /**
