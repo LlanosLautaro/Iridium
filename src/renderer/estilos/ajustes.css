@@ -94,7 +94,7 @@
   color: var(--texto-3);
 }
 
-/* Avance solo (Frentes, FS-2): las condiciones debajo del interruptor; apagado, en gris */
+/* Avance solo (Frentes, FS-2): las condiciones debajo del interruptor; apagado, no se ven (R-135) */
 .avance-solo .condiciones {
   display: flex;
   flex-direction: column;
@@ -110,7 +110,7 @@
   align-items: center;
   gap: var(--esp-2) var(--esp-3);
 }
-/* Cómo empiezan los proyectos nuevos (D-220): se elige aunque el avance solo esté apagado */
+/* Cómo empiezan los proyectos nuevos (D-220) */
 .avance-solo .nuevos {
   flex-direction: column;
   align-items: flex-start;

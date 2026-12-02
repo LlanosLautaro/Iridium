@@ -28,6 +28,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 - [x] Medir Orden con el diseño nuevo
 - [x] Que un proyecto sepa cuándo el framework le pide algo (OR-I5, T-64)
 - [ ] Avisarle a la IA lo que la espera al abrir un chat (T-148, mediano, sola)
+- [ ] Aprobar una prueba provisionalmente (T-164, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

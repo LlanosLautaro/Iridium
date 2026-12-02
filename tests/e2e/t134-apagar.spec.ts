@@ -50,7 +50,7 @@ async function prenderBoton(win: Page) {
   await win.getByRole('dialog').getByRole('button', { name: 'Notificaciones' }).click()
   const ajuste = win
     .getByRole('dialog', { name: 'Notificaciones' })
-    .getByRole('switch', { name: 'Apagar la PC al terminar' })
+    .getByRole('switch', { name: 'Mostrar el botón de apagar la PC' })
   await expect(ajuste).not.toBeChecked()
   await ajuste.click()
   await expect.poll(async () => (await leerConfig()).botonApagar).toBe(true)

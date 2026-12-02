@@ -3992,7 +3992,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** con el interruptor general en Ajustes › Capacidades (D-217), cada proyecto nuevo empezaba «Prendido» y había que apagarlo a mano.
 **Decisión:** opción A de Q-338: Capacidades suma «Los proyectos nuevos empiezan: prendidos / apagados», debajo del interruptor general. Los proyectos que ya tienen su ajuste no cambian.
 **Motivo:** se decide una vez cómo arranca cada proyecto nuevo, con un cambio chico.
-**Consecuencias:** el paso de la ruta de Frentes pasa a construirse (chico, sola). De entrada, «prendidos», que es lo de hoy. Hecho el 2026-12-02: vale para lo que se crea con Nuevo proyecto; una carpeta que llega por otro lado (copiada, clonada) empieza prendida.
+**Consecuencias:** el paso de la ruta de Frentes pasa a construirse (chico, sola). De entrada, «prendidos», que es lo de hoy. Hecho el 2026-12-02: vale para lo que se crea con Nuevo proyecto; una carpeta que llega por otro lado (copiada, clonada) empieza prendida. Probado en Q-353 (2026-12-02). Desde R-135 (2026-12-02), con el avance solo apagado no se ve nada más que el interruptor, tampoco esta elección: queda la que estaba y se ve al prenderlo.
 
 ## D-221 — Cómo se elige y se ve el tipo de un proyecto
 - **Fecha:** 2026-11-29
@@ -4104,3 +4104,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** el mismo `AvanceSolo`, con una lista de pasos en marcha en vez de uno; toma a lo sumo uno por mirada (cada minuto), con el uso leído de nuevo. «Ninguna IA trabajando» sale salvo con «Solo cuando no uso Iridium» prendido, que vuelve a todo lo de antes. Las reservas se restan de lo disponible antes de elegir. El proyecto que usás es el que estaba en pantalla al tocar Iridium por última vez, durante 10 minutos. La ficha de cada sesión dice qué paso avanza (para la tarjeta de Inicio y Frenar el avance), y un paso que pasó con vos delante ya no entra al aviso al volver. Dos iteraciones: PA-I1 (el motor y los ajustes) y PA-I2 (lo que se ve).
 **Motivo:** reusar el motor probado y no arrancar dos sesiones con el mismo uso viejo.
 **Consecuencias:** D-178 › 2 cambia (la condición «ninguna IA trabajando» sale); D-178 › 4 suma el proyecto que usás en Iridium. Antes de cerrar PA-I1 se mide cuánto aguanta la PC con 1, 2 y 4 sesiones.
+
+## D-230 — «Aprobar provisionalmente» manda una respuesta y la prueba sigue abierta
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Orden; framework
+- **Hito o paso:** 10; Q-352 (T-164)
+- **Estado:** vigente
+
+**Contexto:** T-164: poder dar por buena una prueba sin probarla todavía, para que la IA (y el avance solo) siga.
+**Decisión:** opción A de Q-352, con el nombre que pediste: el botón se llama **Aprobar provisionalmente**. Manda una respuesta marcada así; la IA la procesa, cierra lo que esperaba (la iteración o el frente) y deja la prueba abierta con la palabra `provisional` en su `Tipo:`. Queda plegada al final de la Bandeja, en «Para probar con el uso», sin contar ni frenar; cuando la probás, la contestás como siempre y lo que falle vuelve como trabajo del frente.
+**Motivo:** la IA se entera enseguida, también el avance solo, y la prueba no se pierde.
+**Consecuencias:** cambia el framework (una palabra nueva en `Tipo:`, cómo se procesa una respuesta provisional), su lector y el control, en el mismo cambio (D-086). T-164 pasa a `pendiente` y entra a la ruta de Orden.

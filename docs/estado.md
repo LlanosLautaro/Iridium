@@ -49,33 +49,15 @@
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
 **Biblioteca (D-216, D-228):** definición aprobada en Q-350: una skill propia (una carpeta dentro de Iridium con su índice); verla desde Iridium con las maquetas vivas pasa a Should. Sigue armarla (PL-I3).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
-**Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
-**Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. El avance solo hizo además D-220 (cómo empiezan los proyectos nuevos, en Capacidades): se prueba en Q-353.
+**Git se sincroniza solo (T-153, D-222):** hecho y probado por vos (Q-345). **Aprobar provisionalmente (T-164, D-230):** decidido en Q-352, entra a la ruta de Orden (mediano, sola).
+**Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. D-220 (cómo empiezan los proyectos nuevos) probado en Q-353. R-135 y R-136 cerrados: el avance solo apagado muestra solo su interruptor y el ajuste del botón se llama «Mostrar el botón de apagar la PC».
 **En paralelo (D-224 a D-229):** PA-I1 hecha: el avance solo toma hasta 2 pasos a la vez (de 1 a 4, en Ajustes), cada uno en un proyecto distinto, también mientras usás Iridium y nunca en el proyecto que tenés abierto; 4 sesiones quietas ocupan unos 800 MB. Sigue PA-I2: lo que se ve en Inicio, Frenar y el aviso al volver.
 
 ## Preguntas abiertas
-- **Q-345 — Probá que Git se sincroniza solo**
-  Tipo: prueba
-  Contexto: T-153 (Git se sincroniza solo, D-222). Abrí la versión nueva (`scripts.md` › Armar la última versión) y usá dos PC o un proyecto en GitHub. Fijate:
-  - [ ] En Ajustes › Git están tus proyectos de GitHub, cada uno con un interruptor prendido y cómo salió la última vez («Subió 1 commit hace…», «Trajo…», «Revisado…»)
-  - [ ] Después de que la IA hace un commit y termina su turno, en unos segundos el commit está en GitHub sin tocar Sincronizar
-  - [ ] Un commit hecho en la otra PC aparece en esta solo (al entrar al proyecto o en unos cinco minutos), aunque esta también tenga commits propios
-  - [ ] Los cambios sin commit no se suben
-  - [ ] Si apagás el interruptor de un proyecto, sus commits ya no suben solos (Sincronizar los sube)
-  - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
-- **Q-353 — Probá cómo empiezan los proyectos nuevos con el avance solo**
-  Tipo: prueba · Frente: Frentes
-  Contexto: D-220. Abrí la versión nueva (`scripts.md` › Armar la última versión). Fijate:
-  - [ ] En Ajustes › Capacidades › Avance solo, debajo del interruptor, está «Los proyectos nuevos empiezan: prendidos / apagados», con «prendidos» elegido
-  - [ ] Con «apagados», un proyecto creado con Nuevo proyecto aparece apagado en Ajustes › Este proyecto
-  - [ ] Los proyectos que ya tenías siguen como estaban
-- **Q-352 — ¿Cómo funciona «Aprobar por ahora» en las pruebas?**
-  Tipo: decisión · Frente: Orden
-  Contexto: T-164 (aprobar una prueba por ahora). En todas, la IA sigue como si anduviera todo (cierra la iteración o el frente) y la prueba queda plegada al final de la Bandeja, en «Para probar con el uso», sin contar ni frenar; cuando la probás, la contestás como siempre y lo que falle vuelve como trabajo del frente. Cambia cómo se anota: A) El botón manda una respuesta marcada «por ahora»; la IA la procesa, cierra lo que esperaba y deja la prueba abierta con la palabra `provisional` (la IA se entera enseguida, también el avance solo) · B) El botón solo le suma `provisional` a la prueba, sin respuesta; la IA lo ve recién cuando vuelve a ese proyecto (más simple, pero la iteración sigue esperando hasta entonces) · C) La prueba se cierra y pasa a un trabajo «Probar con el uso» en Ideas (sale de la Bandeja y se mezcla con las ideas)
-  Opciones: A) Respuesta «por ahora» y la prueba sigue abierta como provisional (recomendada: la IA sigue enseguida y la prueba no se pierde) · B) Solo la palabra provisional en la prueba · C) Cerrarla y anotarla como trabajo
+(ninguna)
 
 ## Próximo paso
-Construir PA-I2 de En paralelo (la tarjeta «▶ Avanzando sola», Frenar el avance y el aviso al volver). Después, o en otro chat, armar la biblioteca (PL-I3). Con Q-345, cerrar T-153. Con Q-352 (aprobar una prueba por ahora), sumar T-164 a la ruta de Orden.
+Construir PA-I2 de En paralelo (la tarjeta «▶ Avanzando sola», Frenar el avance y el aviso al volver). Después, o en otro chat, armar la biblioteca (PL-I3).
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso (o `modulos/plantillas/estado.md` › Próximo paso para la biblioteca).
 
 ## Hitos con huecos aceptados

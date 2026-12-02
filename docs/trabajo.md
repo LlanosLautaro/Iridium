@@ -775,9 +775,10 @@ Parte 1 hecha el 2026-11-30, a pedido del usuario, directo en la app (y la maque
 Hecho el 2026-11-30: Git se ve como en VS Code (el botón grande Commit y subir o Sincronizar ↓↑, el número de cambios y las flechas que giran en la pestaña Git), probado en Q-342. La sincronización sola sigue como trabajo aparte, T-153.
 
 ## T-153 — Git se sincroniza solo, con Ajustes › Git
-Estado: en curso (espera Q-345) · Fecha: 2026-11-30 · Origen: T-152 (parte 2), D-222 · Tamaño: grande, sola
+Estado: hecho · Fecha: 2026-11-30 · Origen: T-152 (parte 2), D-222
 Cada commit sube solo y lo del remoto baja solo; si las dos PC tienen commits distintos se juntan cuando no chocan y, si chocan, la pestaña Git lo avisa. Prendido de entrada y configurable por proyecto en una sección nueva de Ajustes, **Git**. Los cambios sin commit no se suben solos.
 Hecho en el código el 2026-12-02: al abrir, cada cinco minutos, al entrar a un proyecto y al terminar la IA su turno, Iridium baja lo del remoto, junta los commits de las dos PC si no tocan las mismas líneas (lo pregunta a git antes de tocar nada) y sube los de esta PC. Si chocan, o lo que baja pisaría algo sin guardar, no toca nada: la pestaña Git se pone naranja y dice por qué. Ajustes › Git lista los proyectos en GitHub con cómo salió la última vez y un interruptor cada uno; apagado, vuelve a lo de antes (solo baja lo que se pone encima). Pruebas: `tests/t153-sincronia-sola.test.ts` y `tests/e2e/i5-git.spec.ts` › T-153. Falta tu prueba (Q-345).
+Hecho el 2026-12-02: probado en Q-345, todo anduvo: los commits suben y bajan solos entre las dos PC, lo sin commit no se sube y cada proyecto se apaga en Ajustes › Git.
 
 ## T-154 — La variante del framework para un juego
 Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
@@ -821,9 +822,13 @@ El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
 
-## T-164 — Aprobar una prueba por ahora
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+## T-164 — Aprobar una prueba provisionalmente
+Estado: pendiente · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
 Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
+Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
 ## T-165 — Hay proyectods ya sean que son ya empezados o que empezzando que no siempre abren el sistema de frentes de Iridium y hay qie decirles manualmente que li hagan, checa eso porque debería o ser parte del roadmap o algo de eso para sacrle jugo al avance solo de iridium, especialmente util para atacar frentes como version de celular y así
+Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+
+## T-166 — hay un probable error de cara al uso de la computadora como capacidad, no sé si contemplamos el caso de uso que más de una IA pueda llegar a pedir el uso de la computadora en iridium, en dicho cao entrariamos en conflicto creo
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02

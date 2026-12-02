@@ -127,10 +127,12 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
   const interruptor = dialogo.getByRole('switch', { name: 'Avance solo' })
   const minutos = dialogo.getByLabel('Minutos sin usar Iridium')
   await expect(interruptor).not.toBeChecked()
-  await expect(minutos).toBeDisabled()
-  await expect(minutos).toHaveValue('10')
+  // Apagado, solo se ve el interruptor (R-135).
+  await expect(minutos).toHaveCount(0)
+  await expect(dialogo.getByRole('radiogroup', { name: 'Los proyectos nuevos empiezan' })).toHaveCount(0)
 
   await interruptor.check()
+  await expect(minutos).toHaveValue('10')
   // Los minutos sin usar cuentan solo con «Solo cuando no uso Iridium» (En paralelo, PA-1).
   await expect(minutos).toBeDisabled()
   await dialogo.getByRole('switch', { name: 'Solo cuando no uso Iridium' }).check()
@@ -184,13 +186,19 @@ test('Capacidades elige cómo empiezan los proyectos nuevos; los que ya están n
   const dialogo = win.getByRole('dialog')
   await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
   const nuevos = dialogo.getByRole('radiogroup', { name: 'Los proyectos nuevos empiezan' })
-  // De entrada, prendidos (como hasta ahora); se elige aunque el avance solo esté apagado.
-  await expect(dialogo.getByRole('switch', { name: 'Avance solo' })).not.toBeChecked()
+  // De entrada, prendidos (como hasta ahora); se ve con el avance solo prendido (R-135) y queda al apagarlo.
+  const general = dialogo.getByRole('switch', { name: 'Avance solo' })
+  await expect(general).not.toBeChecked()
+  await expect(nuevos).toHaveCount(0)
+  await general.check()
   await expect(nuevos.getByRole('radio', { name: 'prendidos' })).toBeChecked()
   await nuevos.getByRole('radio', { name: 'apagados' }).check()
   await expect.poll(async () => (await config()).avanceSolo?.nuevosApagados).toBe(true)
   await nuevos.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/fs1-nuevos-apagados.png' })
+  await general.uncheck()
+  await expect(nuevos).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/fs1-avance-apagado.png' })
   await win.keyboard.press('Escape')
   await expect(dialogo).toHaveCount(0)
 

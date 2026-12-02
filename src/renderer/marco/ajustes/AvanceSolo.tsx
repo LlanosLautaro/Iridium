@@ -1,5 +1,5 @@
 // Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217, D-220; En paralelo, PA-1): el interruptor,
-// cómo empiezan los proyectos nuevos (se elige aunque esté apagado) y sus condiciones. Apagado, las condiciones se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve
+// cómo empiezan los proyectos nuevos y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
 // al anterior.
 import { useEffect, useState } from 'react'
 import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
@@ -96,154 +96,158 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
         />
         {a.prendido ? 'Prendido' : 'Apagado'}
       </label>
-      <div className="fila-cond nuevos" role="radiogroup" aria-label="Los proyectos nuevos empiezan">
-        Los proyectos nuevos empiezan
-        <span className="eleccion">
-          <label className="opcion">
-            <input
-              type="radio"
-              name="nuevos"
-              checked={!a.nuevosApagados}
-              onChange={() => void poner({ nuevosApagados: false })}
-            />
-            prendidos
-          </label>
-          <label className="opcion">
-            <input
-              type="radio"
-              name="nuevos"
-              checked={a.nuevosApagados}
-              onChange={() => void poner({ nuevosApagados: true })}
-            />
-            apagados
-          </label>
-        </span>
-      </div>
-      <fieldset className="condiciones" disabled={apagado}>
-        <legend className="solo-lector">Cuándo avanza sola</legend>
-        <div className="fila-cond">
-          A la vez
-          <Numero
-            valor={a.aLaVez}
-            limites={LIMITES.aLaVez}
-            etiqueta="Pasos a la vez"
-            apagado={apagado}
-            guardar={(n) => poner({ aLaVez: n })}
-          />
-          <span className="nota">pasos a la vez, cada uno en un proyecto distinto</span>
-        </div>
-        <div className="fila-cond">
-          <label className="interruptor">
-            <input
-              type="checkbox"
-              role="switch"
-              aria-checked={a.soloSinUsar}
-              checked={a.soloSinUsar}
-              onChange={(e) => void poner({ soloSinUsar: e.target.checked })}
-            />
-            Solo cuando no uso Iridium
-          </label>
-        </div>
-        <div className={a.soloSinUsar ? 'fila-cond sangria' : 'fila-cond sangria inactiva'}>
-          Después de
-          <Numero
-            valor={a.minutosSinUsar}
-            limites={LIMITES.minutosSinUsar}
-            etiqueta="Minutos sin usar Iridium"
-            apagado={apagado || !a.soloSinUsar}
-            guardar={(n) => poner({ minutosSinUsar: n })}
-          />
-          minutos sin usar Iridium
-        </div>
-        <div className="fila-cond" role="radiogroup" aria-label="Cuándo">
-          <label className="opcion">
-            <input
-              type="radio"
-              name="horario"
-              checked={a.horario === null}
-              onChange={() => void poner({ horario: null })}
-            />
-            Siempre
-          </label>
-          <label className="opcion">
-            <input
-              type="radio"
-              name="horario"
-              checked={a.horario !== null}
-              aria-label="De una hora a otra"
-              onChange={() => void poner({ horario: { desde, hasta } })}
-            />
-            De
-          </label>
-          <span className="horas">
-            <input
-              type="time"
-              className="campo chico"
-              value={desde}
-              disabled={apagado || a.horario === null}
-              aria-label="Desde qué hora"
-              onChange={(e) => ponerHora('desde', e.target.value)}
-            />
-            a
-            <input
-              type="time"
-              className="campo chico"
-              value={hasta}
-              disabled={apagado || a.horario === null}
-              aria-label="Hasta qué hora"
-              onChange={(e) => ponerHora('hasta', e.target.value)}
-            />
-          </span>
-        </div>
-        <div className="fila-cond">
-          Deja libre
-          <Numero
-            valor={a.libre}
-            limites={LIMITES.libre}
-            etiqueta="Porcentaje del período que deja libre"
-            apagado={apagado}
-            guardar={(n) => poner({ libre: n })}
-          />
-          % del período
-        </div>
-        <div className="fila-cond">
-          Hasta el
-          <Numero
-            valor={a.semana}
-            limites={LIMITES.semana}
-            etiqueta="Porcentaje de la semana"
-            apagado={apagado}
-            guardar={(n) => poner({ semana: n })}
-          />
-          % de la semana
-        </div>
-        <fieldset className="fila-cond tamanos">
-          <legend className="solo-lector">Tamaños</legend>
-          {TAMANOS.map((t) => (
-            <label key={t.id} className="casilla">
-              <input
-                type="checkbox"
-                checked={a.tamanos.includes(t.id)}
-                onChange={(e) =>
-                  void poner({
-                    tamanos: e.target.checked
-                      ? TAMANOS.map((x) => x.id).filter((x) => x === t.id || a.tamanos.includes(x))
-                      : a.tamanos.filter((x) => x !== t.id),
-                  })
-                }
+      {a.prendido && (
+        <>
+          <div className="fila-cond nuevos" role="radiogroup" aria-label="Los proyectos nuevos empiezan">
+            Los proyectos nuevos empiezan
+            <span className="eleccion">
+              <label className="opcion">
+                <input
+                  type="radio"
+                  name="nuevos"
+                  checked={!a.nuevosApagados}
+                  onChange={() => void poner({ nuevosApagados: false })}
+                />
+                prendidos
+              </label>
+              <label className="opcion">
+                <input
+                  type="radio"
+                  name="nuevos"
+                  checked={a.nuevosApagados}
+                  onChange={() => void poner({ nuevosApagados: true })}
+                />
+                apagados
+              </label>
+            </span>
+          </div>
+          <fieldset className="condiciones" disabled={apagado}>
+            <legend className="solo-lector">Cuándo avanza sola</legend>
+            <div className="fila-cond">
+              A la vez
+              <Numero
+                valor={a.aLaVez}
+                limites={LIMITES.aLaVez}
+                etiqueta="Pasos a la vez"
+                apagado={apagado}
+                guardar={(n) => poner({ aLaVez: n })}
               />
-              {t.nombre}
-            </label>
-          ))}
-        </fieldset>
-      </fieldset>
-      <span className="expl">
-        Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un proyecto
-        distinto: primero tus respuestas, después lo chico más viejo, después el frente en curso. No toca el
-        proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita Iridium
-        abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no cambian
-        al elegir cómo empiezan los nuevos.
-      </span>
+              <span className="nota">pasos a la vez, cada uno en un proyecto distinto</span>
+            </div>
+            <div className="fila-cond">
+              <label className="interruptor">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-checked={a.soloSinUsar}
+                  checked={a.soloSinUsar}
+                  onChange={(e) => void poner({ soloSinUsar: e.target.checked })}
+                />
+                Solo cuando no uso Iridium
+              </label>
+            </div>
+            <div className={a.soloSinUsar ? 'fila-cond sangria' : 'fila-cond sangria inactiva'}>
+              Después de
+              <Numero
+                valor={a.minutosSinUsar}
+                limites={LIMITES.minutosSinUsar}
+                etiqueta="Minutos sin usar Iridium"
+                apagado={apagado || !a.soloSinUsar}
+                guardar={(n) => poner({ minutosSinUsar: n })}
+              />
+              minutos sin usar Iridium
+            </div>
+            <div className="fila-cond" role="radiogroup" aria-label="Cuándo">
+              <label className="opcion">
+                <input
+                  type="radio"
+                  name="horario"
+                  checked={a.horario === null}
+                  onChange={() => void poner({ horario: null })}
+                />
+                Siempre
+              </label>
+              <label className="opcion">
+                <input
+                  type="radio"
+                  name="horario"
+                  checked={a.horario !== null}
+                  aria-label="De una hora a otra"
+                  onChange={() => void poner({ horario: { desde, hasta } })}
+                />
+                De
+              </label>
+              <span className="horas">
+                <input
+                  type="time"
+                  className="campo chico"
+                  value={desde}
+                  disabled={apagado || a.horario === null}
+                  aria-label="Desde qué hora"
+                  onChange={(e) => ponerHora('desde', e.target.value)}
+                />
+                a
+                <input
+                  type="time"
+                  className="campo chico"
+                  value={hasta}
+                  disabled={apagado || a.horario === null}
+                  aria-label="Hasta qué hora"
+                  onChange={(e) => ponerHora('hasta', e.target.value)}
+                />
+              </span>
+            </div>
+            <div className="fila-cond">
+              Deja libre
+              <Numero
+                valor={a.libre}
+                limites={LIMITES.libre}
+                etiqueta="Porcentaje del período que deja libre"
+                apagado={apagado}
+                guardar={(n) => poner({ libre: n })}
+              />
+              % del período
+            </div>
+            <div className="fila-cond">
+              Hasta el
+              <Numero
+                valor={a.semana}
+                limites={LIMITES.semana}
+                etiqueta="Porcentaje de la semana"
+                apagado={apagado}
+                guardar={(n) => poner({ semana: n })}
+              />
+              % de la semana
+            </div>
+            <fieldset className="fila-cond tamanos">
+              <legend className="solo-lector">Tamaños</legend>
+              {TAMANOS.map((t) => (
+                <label key={t.id} className="casilla">
+                  <input
+                    type="checkbox"
+                    checked={a.tamanos.includes(t.id)}
+                    onChange={(e) =>
+                      void poner({
+                        tamanos: e.target.checked
+                          ? TAMANOS.map((x) => x.id).filter((x) => x === t.id || a.tamanos.includes(x))
+                          : a.tamanos.filter((x) => x !== t.id),
+                      })
+                    }
+                  />
+                  {t.nombre}
+                </label>
+              ))}
+            </fieldset>
+          </fieldset>
+          <span className="expl">
+            Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un
+            proyecto distinto: primero tus respuestas, después lo chico más viejo, después el frente en curso.
+            No toca el proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita
+            Iridium abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen
+            no cambian al elegir cómo empiezan los nuevos.
+          </span>
+        </>
+      )}
     </Ajuste>
   )
 }

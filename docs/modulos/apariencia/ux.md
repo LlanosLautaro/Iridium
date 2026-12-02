@@ -34,7 +34,7 @@ Como usuario quiero oír cuándo la IA terminó su trabajo, sin avisos de Window
 
 ### AJ-5 — Apagar la PC al terminar (T-134, D-195)
 Como usuario quiero dejar a la IA trabajando, irme, y que la PC se apague sola cuando termine, sin interrumpirla ni gastar uso.
-- [ ] En Notificaciones prendo «Apagar la PC al terminar» y aparece un botón de encendido al lado de Enviar.
+- [ ] En Notificaciones prendo «Mostrar el botón de apagar la PC» (antes «Apagar la PC al terminar», R-136) y aparece un botón de encendido al lado de Enviar.
 - [ ] Lo toco con la IA trabajando y dice «Se apaga al terminar»; tocándolo de nuevo, se desarma.
 - [ ] Cuando ninguna IA trabaja ni espera lo de fondo, un aviso cuenta un minuto con No apagar, y después la PC se apaga.
 
