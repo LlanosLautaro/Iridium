@@ -18,6 +18,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I3 construida (2026-12-02):** la skill `biblioteca` está armada con su índice y cuatro entradas (las dos recetas, el repaso de las maquetas y dónde buscar), con su control y sus pruebas; el framework la nombra donde se usa (D-231). Haiku la cargó solo al pedirle una maqueta. Espera Q-355.
+
 **Definición de la biblioteca escrita (2026-12-02, T-149):** una skill propia, `biblioteca`, en el mismo complemento que el framework, con su índice y una entrada por tema (clase, para qué tipos, fuente, revisada); las recetas y el repaso de las maquetas se mudan adentro. **Aprobada en Q-350 (D-228):** una skill propia, que es una carpeta dentro de Iridium con su índice; ver la biblioteca desde Iridium, con las maquetas vivas, pasa a Should y va después de mudar lo que hay. Sigue armarla (PL-I3).
 
 **Reabierto el 2026-11-28 como «Biblioteca» (Q-337, D-216):** el frente de lo que la IA sabe mientras trabaja. Las recetas son su primera parte; suma el diseño (una sola fuente, estilos y movimiento), sin depender de skills de afuera (Q-333, D-219) y, más adelante, que la IA la consulte con herramientas propias. Se lee por partes desde un índice; cada entrada con fecha, fuente y para qué tipos vale.
@@ -34,7 +36,8 @@
 - [x] Una sola fuente del design system, sin skills de afuera: sacar `integraciones.md` y lo que nombra impeccable en el framework, con su novedad (T-146, D-211, D-219)
 - [x] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216)
 - [x] Aprobar la definición de la biblioteca y dónde vive (Q-349 volvió con una duda; Q-350, D-228)
-- [ ] Pasar adentro las recetas y el repaso de las maquetas (T-149, mediano)
+- [x] Armar la biblioteca y pasar adentro las recetas y el repaso de las maquetas (PL-I3, D-231)
+- [ ] Ver que la biblioteca aparece en Iridium y que un chat la usa al diseñar (Q-355)
 - [ ] Ver la biblioteca desde Iridium: leerla por áreas, buscar y abrir vivas las maquetas (D-228, mediano)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -53,6 +56,7 @@
 |---|---|---|
 | PL-I1 | Las dos primeras recetas y la novedad de las pruebas sin ventanas | hecho |
 | PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
+| PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | en curso (construida; espera Q-355) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -87,6 +91,22 @@
 
 **Pruebas:** `tests/pl-sin-skills.test.ts` (sin la guía ni sus citas; la skill nombrada solo en la atribución y en la novedad; ninguna guía pone `DESIGN.md` como fuente; la novedad con su `Solo si:`) y `or-novedades` con la novedad nueva. Vitest entero: 1186 en verde salvo dos pruebas de tiempo (GitHub y consolas) que se pasaron de tiempo con todo corriendo y pasan solas; typecheck y lint sin errores.
 
+### PL-I3 — La biblioteca: la skill, sus entradas y su control
+**Leer antes:** `definicion-biblioteca.md`; `decisiones.md` › D-228 y D-231.
+**Hecho (2026-12-02):**
+- `recursos/plugins/iridium/skills/biblioteca/`: `SKILL.md` es el índice (cuándo mirarla, una línea por entrada con qué resuelve y para qué proyectos vale, y cómo se suma una entrada); las carpetas de sus áreas.
+- Entradas: `recetas/pruebas-sin-ventanas.md` y `recetas/actualizacion-sola.md` (mudadas del framework, con sus datos nuevos y Dónde buscar más), `diseno/repaso-de-maquetas.md` (la lista que estaba en `06-ui.md`, con su fuente y su licencia) y `fuentes/donde-buscar.md` (las documentaciones que usa Iridium; era Should).
+- El framework: `SKILL.md` › La biblioteca reemplaza a Las recetas (cuándo mirarla y la regla de las pruebas sin ventanas); `06-ui.md` › Repaso antes de mostrar una maqueta manda a la entrada; 07, 08 y 09 la citan como receta de la biblioteca. Sin novedad: ningún proyecto tiene que cambiar nada.
+- El lector (`src/main/core/biblioteca.ts`) y la regla del control `biblioteca`, que corre solo en el repo que la trae.
+
+**Criterios verificados:**
+- Las recetas y el repaso dicen lo mismo que antes; las citas del framework a la biblioteca apuntan a archivos que existen.
+- El armado lleva el complemento entero: una sesión real ve `iridium:iridium` e `iridium:biblioteca` (`tools/probar-complementos.ts`).
+- Con Haiku, en una carpeta descartable y sin nombrarle la biblioteca, al pedirle una maqueta cargó la biblioteca, leyó solo `diseno/repaso-de-maquetas.md` y después la escribió (menos de dos centavos).
+- El control sobre este repo, sin avisos.
+
+**Pruebas:** `tests/pl-biblioteca.test.ts` (reemplaza a `pl-recetas`: la skill y sus entradas reales sin nada mal escrito; cada dato que falta, la clase, la fecha, la fuente sin licencia, la receta sin Cómo se prueba, Dónde buscar más, Para, el índice de más o de menos, la entrada fuera de un área o demasiado larga; la regla dentro del control; lo que cita el framework existe) y `pl-sin-skills` (la atribución se mudó con el repaso). Typecheck y lint sin errores; Vitest 1262 en verde, y las 4 de tiempo que fallaron con todo junto (git, volumen, la ventanita) pasan solas.
+
 ## Próximo paso
-Armar la biblioteca: la skill con su índice, la forma de una entrada con su control y su prueba, y las recetas y el repaso de las maquetas adentro (T-149, PL-I3).
-**Leer antes:** `definicion-biblioteca.md`; `tests/pl-recetas.test.ts`; `SKILL.md` › Las recetas.
+Con Q-355, cerrar PL-I3; después, ver la biblioteca desde Iridium (D-228, Should): definir dónde va y cómo se ve.
+**Leer antes:** `definicion-biblioteca.md` › Should; `decisiones.md` › D-231.

@@ -26,7 +26,7 @@ La alternativa es una carpeta `biblioteca/` dentro del framework, con su índice
 Una skill **es una carpeta común** con un archivo índice (`SKILL.md`) cuyas primeras líneas dicen para qué sirve. La de la biblioteca vive dentro de Iridium mismo (en su repositorio y en la app instalada, junto al framework): es lo que planteaste, «una carpeta en Iridium a la que una skill le da la ruta», pero en un solo lugar, porque la skill *es* esa carpeta. Lo que la vuelve skill es solo el índice: Claude ve sus primeras líneas y sabe que existe y dónde mirar.
 
 Por eso todo lo que guarde, también el CSS y las maquetas de ejemplo de los catálogos, son archivos que Iridium puede leer y mostrar como cualquier otro:
-- **Hoy ya:** Skills › De complementos › `biblioteca` muestra su carpeta con el visor de Archivos (W-13): los textos y el CSS se leen.
+- **Hoy ya:** Ajustes › Capacidades cuenta sus skills entre las de Iridium; la sección Skills no la lista, porque muestra solo las de la cuenta (corregido en PL-I3: antes decía que se veía ahí). Verla y leerla es el paso siguiente.
 - **Con «Ver la biblioteca desde Iridium»:** una entrada propia en Skills (o en Diseño) que lista las entradas por área, busca y abre las maquetas vivas de un catálogo, como hoy Diseño muestra las de un proyecto, para elegir un estilo mirándolo.
 
 Separar la carpeta de la skill (la carpeta en otro lado de Iridium y una skill chica que solo da su ruta) se puede, pero son dos lugares en vez de uno y la ruta cambia entre la versión de desarrollo y la instalada, así que Iridium tendría que pasársela a cada sesión.
@@ -111,4 +111,4 @@ Ninguno: son textos para la IA que viajan con Iridium, sin datos ni nada expuest
 | Entrada | un tema de la biblioteca, en su archivo, con su clase, para qué tipos vale, su fuente y cuándo se revisó. |
 
 ## Preguntas abiertas para investigar
-- Si la descripción de la skill `biblioteca` alcanza para que Claude la cargue sola al diseñar, o si conviene que el framework la nombre siempre (se prueba en la construcción con una sesión real y un modelo barato).
+- Si la descripción de la skill `biblioteca` alcanza para que Claude la cargue sola al diseñar, o si conviene que el framework la nombre siempre (se prueba en la construcción con una sesión real y un modelo barato). **Respondida en PL-I3 (D-231):** alcanza; Haiku, al pedirle una maqueta, la cargó solo y leyó solo el repaso. El framework igual la nombra donde se usa.

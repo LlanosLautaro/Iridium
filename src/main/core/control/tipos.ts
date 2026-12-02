@@ -21,6 +21,8 @@ export interface ArchivosControl {
   diseno?: ArchivosDiseno | null
   /** `novedades.md` del framework, solo en el repo que lo trae (T-64); null/ausente en los demás. */
   novedades?: string | null
+  /** La biblioteca de Iridium (D-228), solo en el repo que la trae; null/ausente en los demás. */
+  biblioteca?: { indice: string | null; entradas: ArchivoLeido[] } | null
   /** `.proyecto.json`, la ficha (D-221: su `tipo`); null/ausente si no hay. */
   ficha?: string | null
 }

@@ -237,7 +237,7 @@ Una vez, o cuando la IA lo pida.
 ```
 
 - Un `##` por script con lo que hace en palabras del usuario, una línea de para qué sirve y **una** línea de acción: `**Ejecutar:**` (un comando, en la raíz o en la `**Carpeta:**` indicada; o un archivo del proyecto, `.exe`, `.msi`, `.bat`, `.lnk`…, que Windows abre) o `**Abrir:**` (una carpeta o un archivo para ver).
-- **Lo que abre el proyecto lleva su marca**, una línea más, sin comillas: `**Marca:** ejecutar · escritorio` (un programa: `**Ejecutar:**` con su `.exe`), `ejecutar · página` (`**Abrir:**` con un `.html` o una dirección `https://`, que abre el navegador) o `ejecutar · consola` (`**Ejecutar:**` con un comando que se queda corriendo, como un bot o un servidor). Con ella, Iridium muestra **Ejecutar Alfa** en el menú de la tarjeta y en la barra del proyecto, y la descripción del script es lo que dice al pasar el mouse. Si es una app de escritorio, el script que la arma lleva `**Marca:** armar` (`**Ejecutar:**` con un comando que no pregunta nada y reemplaza el `.exe`). Una app que se usa instalada fuera del proyecto se marca con la ruta de su `.exe` empezando por una variable de Windows (`%LOCALAPPDATA%\Programs\alfa\Alfa.exe`), nunca con una ruta fija (la que empieza con la letra del disco), y su `armar` arma el instalador y lo corre sin preguntas (`npm run instalador && instalador\Alfa-instalador.exe /S`); si el usuario la usa en más de una PC y pide que se ponga al día sola en todas, la receta está en `recetas/actualizacion-sola.md`. Una sola de cada una por proyecto. Se escriben una vez, cuando el proyecto ya tiene algo para usar (o al retomarlo), y se corrigen si cambia cómo se abre o cómo se arma.
+- **Lo que abre el proyecto lleva su marca**, una línea más, sin comillas: `**Marca:** ejecutar · escritorio` (un programa: `**Ejecutar:**` con su `.exe`), `ejecutar · página` (`**Abrir:**` con un `.html` o una dirección `https://`, que abre el navegador) o `ejecutar · consola` (`**Ejecutar:**` con un comando que se queda corriendo, como un bot o un servidor). Con ella, Iridium muestra **Ejecutar Alfa** en el menú de la tarjeta y en la barra del proyecto, y la descripción del script es lo que dice al pasar el mouse. Si es una app de escritorio, el script que la arma lleva `**Marca:** armar` (`**Ejecutar:**` con un comando que no pregunta nada y reemplaza el `.exe`). Una app que se usa instalada fuera del proyecto se marca con la ruta de su `.exe` empezando por una variable de Windows (`%LOCALAPPDATA%\Programs\alfa\Alfa.exe`), nunca con una ruta fija (la que empieza con la letra del disco), y su `armar` arma el instalador y lo corre sin preguntas (`npm run instalador && instalador\Alfa-instalador.exe /S`); si el usuario la usa en más de una PC y pide que se ponga al día sola en todas, la receta está en la biblioteca, `recetas/actualizacion-sola.md`. Una sola de cada una por proyecto. Se escriben una vez, cuando el proyecto ya tiene algo para usar (o al retomarlo), y se corrigen si cambia cómo se abre o cómo se arma.
 - Lo más usado primero, no más de ocho. Las herramientas que usa solo la IA van en el `CLAUDE.md`. Se corrige en la misma sesión en que algo cambia. Sin nada que ejecutar: «(Todavía no hay scripts: el proyecto no tiene código.)».
 - En una `Q-n`, citá el script (`scripts.md` › Abrir en modo desarrollo) en vez de repetir el comando.
 
@@ -315,14 +315,15 @@ Cada pieza de `docs/diseno/piezas.css` empieza con su ficha…
 - **Al cambiar el framework** de una forma que le pide algo a un proyecto que ya lo sigue (un formato nuevo, una regla nueva del control que hay que cumplir a mano), sumá su novedad al final, en el mismo cambio.
 - **Al ponerte al día** (te llega el pedido con la lista): hacé lo que pide cada una y al terminar poné en `**Framework:**` la fecha y el título de la última, como dice el pedido (`**Framework:** 2026-11-27 · Las pruebas no ocupan la pantalla del usuario`): así una novedad que se suma después el mismo día no cuenta como vista. Si una no aplica, decilo; si necesita una decisión del usuario, una `Q-n`.
 
-## Las recetas
+## La biblioteca
 
-Lo que ya anduvo en Iridium y le sirve a cualquier app de un tipo está en `recetas/`, una por problema. Cada una dice arriba **para qué tipos** de app vale (escritorio, página, consola: el de la marca del script que abre el proyecto, `SKILL.md` › Los scripts) y **cuándo se aplica**; después, la receta por tipo con el código para copiar o adaptar, y **cómo se prueba**. Se le cuenta al usuario por lo que cambia para él, no por su código.
+Lo que Iridium sabe de diseño y desarrollo para cualquier proyecto está en la skill **`biblioteca`**, al lado de este framework (`iridium:biblioteca`; desde la carpeta del framework, `../biblioteca/`): recetas probadas que se aplican tal cual, guías para hacer bien algo, catálogos para mostrarle al usuario y que elija, y dónde buscar cuando falta algo. Su `SKILL.md` es el índice, una línea por entrada con lo que resuelve y para qué proyectos vale (el `tipo` de la ficha y cómo corre, la marca del script que lo abre, › Los scripts).
 
-- `recetas/pruebas-sin-ventanas.md`: **las pruebas no ocupan la pantalla del usuario.** Al armar las pruebas de un proyecto, y al retomar uno que ya las tiene, aplicala: mientras corren, ninguna ventana ni consola a la vista, sin robar el foco ni sonar.
-- `recetas/actualizacion-sola.md`: una app de escritorio instalada que se pone al día sola en todas las PC desde sus versiones publicadas; solo si el usuario la pide.
-
-Una receta nueva que le pide algo a los proyectos que ya existen lleva su novedad, con `Solo si:` los archivos que dicen que le toca.
+- **Mirá el índice** antes de diseñar una pantalla o una maqueta, antes de armar las pruebas de un proyecto y antes de resolver algo que suena a problema común (actualizar una app, guardar datos, empaquetar). Leé solo la entrada que sirve; las demás no.
+- **Una regla que no depende de mirar:** las pruebas no ocupan la pantalla del usuario. Al armar las pruebas de un proyecto, y al retomar uno que ya las tiene, aplicá `recetas/pruebas-sin-ventanas.md`: mientras corren, ninguna ventana ni consola a la vista, sin robar el foco ni sonar.
+- Lo que una entrada cambia se le cuenta al usuario por lo que cambia para él, no por su código.
+- Las novedades viejas que citan `recetas/…` hablan de esas mismas entradas, ahora en la biblioteca.
+- Una entrada nueva que le pide algo a los proyectos que ya existen lleva su novedad, con `Solo si:` los archivos que dicen que le toca. Cómo se escribe una entrada, en el índice de la biblioteca › Cómo se suma una entrada.
 
 ## El control
 
@@ -359,7 +360,7 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
-- `recetas/`: las soluciones probadas por tipo de app (`SKILL.md` › Las recetas).
+- La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.
 - `novedades.md`: los cambios del framework que les piden algo a los proyectos, con fecha.
 - `plantillas/`: `estado.md`, `trabajo.md`, `README-docs.md`, `decisiones.md`, `perfil-proyecto.md`, `scripts.md`, `instrucciones-ia.md`; en `plantillas/modulo/`, las de cada frente, y en `plantillas/diseno/`, el índice de las maquetas.

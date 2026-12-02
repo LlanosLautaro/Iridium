@@ -4115,3 +4115,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A de Q-352, con el nombre que pediste: el botón se llama **Aprobar provisionalmente**. Manda una respuesta marcada así; la IA la procesa, cierra lo que esperaba (la iteración o el frente) y deja la prueba abierta con la palabra `provisional` en su `Tipo:`. Queda plegada al final de la Bandeja, en «Para probar con el uso», sin contar ni frenar; cuando la probás, la contestás como siempre y lo que falle vuelve como trabajo del frente.
 **Motivo:** la IA se entera enseguida, también el avance solo, y la prueba no se pierde.
 **Consecuencias:** cambia el framework (una palabra nueva en `Tipo:`, cómo se procesa una respuesta provisional), su lector y el control, en el mismo cambio (D-086). T-164 pasa a `pendiente` y entra a la ruta de Orden.
+
+## D-231 — Cómo se arma la biblioteca: sus datos, su control y la regla que queda en el framework
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Biblioteca; framework
+- **Hito o paso:** 10; PL-I3 (decisión técnica de la IA, dentro de D-228)
+- **Estado:** vigente
+
+**Contexto:** armar la skill `biblioteca` aprobada en D-228 y mudarle las recetas y el repaso de las maquetas.
+**Decisión:** cada entrada lleva arriba **Clase:**, **Para:**, **Se aplica:**, **Fuente:** y **Revisada:**, y al final `## Dónde buscar más` con uno a tres enlaces (salvo las de `fuentes`); una receta, además, `## Cómo se prueba`. Una entrada de más de 300 líneas se avisa para partirla. El control lo revisa solo en el repo que trae la biblioteca (el de Iridium), como las novedades del framework (T-64): no les cuesta nada a los demás proyectos. El framework conserva una regla sin depender de que la IA mire el índice: las pruebas no ocupan la pantalla del usuario (la receta se nombra ahí). `referencias/06-ui.md` conserva la sección «Repaso antes de mostrar una maqueta», que ahora manda a la entrada, para no romper las citas de los proyectos. Las novedades viejas que citan `recetas/…` no se tocan: el framework dice que hablan de las mismas entradas, ahora en la biblioteca.
+**Motivo:** que una entrada mal escrita se vea antes de llegar a un proyecto, sin sumar trabajo en cada chat; y que lo que ya pedía el framework siga pasando aunque la IA no abra la biblioteca.
+**Consecuencias:** no hace falta novedad (ningún proyecto tiene que cambiar nada). Probado con Haiku en una carpeta descartable: al pedirle una maqueta cargó la biblioteca sola, leyó solo el repaso y después la escribió.

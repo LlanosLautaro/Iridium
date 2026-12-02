@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I5, las novedades del framework, probada en Q-312; cerrado el 2026-11-26, 1.3.0) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); definición aprobada (Q-350, D-228); sigue armarla (PL-I3) | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 construida (la skill, D-231), espera Q-355 | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -47,7 +47,7 @@
 
 ## En qué estamos ahora
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
-**Biblioteca (D-216, D-228):** definición aprobada en Q-350: una skill propia (una carpeta dentro de Iridium con su índice); verla desde Iridium con las maquetas vivas pasa a Should. Sigue armarla (PL-I3).
+**Biblioteca (D-228, D-231):** PL-I3 construida: la skill `biblioteca` con su índice, las dos recetas, el repaso de las maquetas y dónde buscar, con su control. Probada con Haiku: al pedirle una maqueta la cargó solo y leyó solo el repaso. Espera Q-355; después, verla desde Iridium.
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git se sincroniza solo (T-153, D-222):** hecho y probado por vos (Q-345). **Aprobar provisionalmente (T-164, D-230):** decidido en Q-352, entra a la ruta de Orden (mediano, sola).
 **Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. D-220 (cómo empiezan los proyectos nuevos) probado en Q-353. R-135 y R-136 cerrados: el avance solo apagado muestra solo su interruptor y el ajuste del botón se llama «Mostrar el botón de apagar la PC».
@@ -62,10 +62,15 @@
   - [ ] Nunca toma un paso del proyecto que tenés abierto
   - [ ] El menú de esa tarjeta tiene Frenar el avance, y lo detiene
   - [ ] Si estuviste delante todo el tiempo, al volver no aparece «Mientras no estabas»; si te fuiste un rato, aparece con lo que hizo
+- **Q-355 — Mirá la biblioteca en Iridium y pedí una maqueta en un proyecto**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Detalle: `modulos/plantillas/estado.md` › PL-I3.
+  - [ ] En Ajustes › Capacidades › Complementos, Iridium dice «2 skills» (antes, 1)
+  - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
 
 ## Próximo paso
-Armar la biblioteca (PL-I3) mientras espera Q-354 (la prueba de En paralelo); con su respuesta, cerrar PA-I2 y medir la calidad de la parte 1.
-**Leer antes:** `modulos/plantillas/estado.md` › Próximo paso (o `modulos/paralelo/estado.md` › Próximo paso, si llegó Q-354).
+Procesar Q-354 (cerrar PA-I2 y medir la calidad de la parte 1 de En paralelo) y Q-355 (cerrar PL-I3) cuando lleguen; mientras tanto, definir cómo se ve la biblioteca desde Iridium (D-228, Should).
+**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso si llegó Q-354; `modulos/plantillas/estado.md` › Próximo paso.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

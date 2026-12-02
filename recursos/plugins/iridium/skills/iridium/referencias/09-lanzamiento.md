@@ -51,7 +51,7 @@ Portón:
 - [ ] Volver atrás es volver a un commit, y se probó una vez.
 - [ ] El usuario la usó de verdad y dio el visto bueno (una `Q-n`).
 
-Si la usa en más de una PC y pide que se ponga al día sola, `recetas/actualizacion-sola.md`, como en una app. En el documento van solo las secciones Build, Migraciones de datos (si guarda algo) y Vuelta atrás.
+Si la usa en más de una PC y pide que se ponga al día sola, la receta de la biblioteca `recetas/actualizacion-sola.md`, como en una app. En el documento van solo las secciones Build, Migraciones de datos (si guarda algo) y Vuelta atrás.
 
 ## Plantilla — `docs/09-lanzamiento.md`
 

@@ -1,12 +1,15 @@
 # Una app de escritorio que se actualiza sola en todas las PC
 
-**Para:** escritorio (Electron, instalada)
+**Clase:** receta
+**Para:** app, herramienta · escritorio (Electron, instalada)
 **Se aplica:** solo cuando el usuario la pide (no llega como novedad).
+**Fuente:** propia, probada de punta a punta en Iridium (D-207)
+**Revisada:** 2026-11-27
 
 Para una app de escritorio de Electron que el usuario usa **instalada** y en **más de una PC**. Es la receta que usa Iridium (probada de punta a punta) y se le cuenta por sus consecuencias, no por su código.
 
 ## Cómo queda
-- **En la PC del código:** cada commit con la app cerrada, Iridium la arma y la instala sola (`scripts.md` › la marca `armar`, `SKILL.md` › Los scripts). Al terminar, el mismo script la **publica** en GitHub.
+- **En la PC del código:** cada commit con la app cerrada, Iridium la arma y la instala sola (`scripts.md` › la marca `armar`; en el framework, `SKILL.md` › Los scripts). Al terminar, el mismo script la **publica** en GitHub.
 - **En las otras PC:** no hace falta el código ni herramientas. La app, al abrirse, mira si hay una versión publicada más nueva, la baja sola (solo lo que cambió) y entra al cerrarla. Se instala a mano una sola vez.
 - Los datos del usuario no se tocan al instalar, actualizar ni desinstalar.
 
@@ -31,3 +34,7 @@ electron-updater no puede leer las versiones de un repositorio privado sin una c
 ## Cómo se prueba
 - Con instaladores de verdad, sin la otra PC: armar dos versiones con distinto número, instalar la primera, servir la segunda con un servidor local (`setFeedURL({ provider: 'generic', url })`, prendido solo por una variable de las pruebas) y ver que la baja y entra al cerrar con los datos intactos. Iridium lo hace así en su repo (`tools/probar-instalador.ts`).
 - Con el usuario: un commit en la PC del código y, en la otra, abrir la app, cerrarla y volver a abrirla: tiene que ser la versión nueva (que la app muestre su número, en Acerca de o en Ajustes, ayuda a mirarlo). Va como `Q-n` de prueba.
+
+## Dónde buscar más
+- electron-updater, la parte de Electron que baja e instala las versiones: https://www.electron.build/auto-update
+- Cómo arma el instalador electron-builder (NSIS en Windows): https://www.electron.build/nsis

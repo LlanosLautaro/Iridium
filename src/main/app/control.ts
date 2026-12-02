@@ -2,6 +2,7 @@
 // (`docs/README.md` con `**Framework:**`); en los demás devuelve null. Nunca escribe nada.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { RUTA_BIBLIOTECA_EN_REPO } from '../core/biblioteca'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
 import type { ArchivoLeido } from '../core/control/tipos'
 import { leerFrentes, nombreDeModulo } from '../core/mapa'
@@ -72,7 +73,17 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     diseno: await leerArchivosDiseno(ruta),
     novedades: await textoSiExiste(join(ruta, ...RUTA_NOVEDADES_EN_REPO.split('/'))),
     ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
+    biblioteca: await leerBiblioteca(ruta),
   }
+}
+
+/** La biblioteca de Iridium, si el proyecto la trae (solo el repo de Iridium, D-228); null en los demás. */
+async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl['biblioteca']> | null> {
+  const carpeta = join(ruta, ...RUTA_BIBLIOTECA_EN_REPO.split('/'))
+  const indice = await textoSiExiste(join(carpeta, 'SKILL.md'))
+  const entradasLeidas = (await documentos(carpeta, carpeta)).filter((d) => d.ruta !== 'SKILL.md')
+  if (indice === null && entradasLeidas.length === 0) return null
+  return { indice, entradas: entradasLeidas }
 }
 
 /** Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). */

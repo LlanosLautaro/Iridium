@@ -1,7 +1,10 @@
 # Las pruebas no ocupan la pantalla del usuario
 
-**Para:** escritorio (Electron) · página · consola (no le toca)
+**Clase:** receta
+**Para:** todos · escritorio (Electron), página, consola (no le toca)
 **Se aplica:** al armar las pruebas de un proyecto, al retomar uno que ya las tiene, y con la novedad del framework.
+**Fuente:** propia, probada en Iridium y en una app de muestra (D-072, S-9)
+**Revisada:** 2026-11-27
 
 Mientras corren las pruebas, el usuario sigue usando la PC: no aparece ninguna ventana ni consola, no pierde el foco ni oye nada. Las capturas de las pruebas salen igual que antes. Es la receta de Iridium (probada también en una app de muestra que no es Iridium) y se le cuenta al usuario por eso, no por su código.
 
@@ -53,3 +56,7 @@ Una herramienta de consola no abre ventanas: no le toca. Si abre algo (un navega
 ## Cómo se prueba
 - La IA corre las pruebas enteras y mira que pasen igual que antes, con las capturas iguales (no en blanco).
 - Con el usuario, una `Q-n` de prueba con casillas: con las pruebas corriendo (la IA las larga o le dice qué script usar), seguir usando la PC: que no aparezca ninguna ventana ni consola, que no pierda el foco de lo que está escribiendo y que no suene nada.
+
+## Dónde buscar más
+- Playwright con Electron: https://playwright.dev/docs/api/class-electron
+- Las opciones de la ventana de Electron (`show`, `skipTaskbar`, `focusable`): https://www.electronjs.org/docs/latest/api/browser-window
