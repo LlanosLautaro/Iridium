@@ -43,20 +43,20 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | 1. Propuesta (una IA por frente, D-224; espera Q-347) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | 2. Definición (propuesta aprobada, D-225; espera Q-348) | en curso |
 
 ## En qué estamos ahora
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Git se sincroniza solo (T-153, D-222):** hecho y probado con repositorios de verdad; cada commit sube solo, lo de la otra PC baja solo y se junta lo que no choca, con Ajustes › Git nueva. Espera tu prueba (Q-345).
-**En paralelo, frente nuevo (D-224):** una IA independiente por frente, no subagentes; el avance solo trabajará aunque haya otra IA trabajando. La propuesta espera Q-347.
+**En paralelo (D-224, D-225):** propuesta aprobada en tres partes y en orden. Escrita la definición: el avance solo toma varios pasos a la vez en proyectos distintos, nunca en el que usás, con una reserva de uso por paso. Espera Q-348.
 
 ## Preguntas abiertas
-- **Q-347 — ¿Aprobás la propuesta del frente En paralelo?**
+- **Q-348 — ¿Aprobás la definición de En paralelo?**
   Tipo: decisión · frena · Frente: En paralelo
-  Contexto: `modulos/paralelo/propuesta.md`. Lo que pediste en Q-346 (D-224): una IA independiente por frente, no subagentes. Tres partes: 1) el avance solo trabaja aunque haya otra IA trabajando, en otro proyecto; 2) cada frente dice qué toca y la IA marca cuáles pueden ir a la vez; 3) dos frentes del mismo proyecto a la vez, cada uno con su IA y su copia del proyecto. El riesgo de la 3: dos IA escribiendo `estado.md` y numerando lo mismo; se resuelve en la definición.
-  Opciones: A) Aprobada, en ese orden (recomendada: la 1 sirve sola enseguida y la 2 prepara la 3) · B) Aprobada, pero solo la 1 y la 2 por ahora; la 3 se decide después de usarlas · C) Empezar por la 2 y la 3 (un proyecto grande en dos frentes), y la 1 después
+  Contexto: `modulos/paralelo/definicion.md` › Parte 1. El avance solo toma varios pasos a la vez en proyectos distintos (de entrada, 2; de 1 a 4 en Ajustes), nunca en el proyecto que estás usando, y cada paso en marcha reserva su parte del período para no dejarte sin uso. La duda es si trabaja también mientras usás Iridium.
+  Opciones: A) Aprobada: trabaja también mientras usás Iridium, con «Solo cuando no uso Iridium» apagado de entrada (recomendada: es lo que pediste en Q-346 y donde más uso se pierde hoy) · B) Aprobada, pero de entrada solo cuando no usás Iridium (el interruptor prendido; lo apagás cuando quieras) · C) Cambiar algo de la definición (decí qué)
 - **Q-345 — Probá que Git se sincroniza solo**
   Tipo: prueba
   Contexto: T-153 (Git se sincroniza solo, D-222). Abrí la versión nueva (`scripts.md` › Armar la última versión) y usá dos PC o un proyecto en GitHub. Fijate:
@@ -68,8 +68,8 @@
   - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
 
 ## Próximo paso
-Procesar Q-347 (la propuesta de En paralelo) y escribir su definición; Q-345 (la prueba de Git solo) cuando llegue; mientras, T-149 (definir la Biblioteca).
-**Leer antes:** `respuestas/Q-347.md` y `modulos/paralelo/estado.md` › Próximo paso; `respuestas/Q-345.md` si está; para T-149, `modulos/plantillas/estado.md` y `trabajo.md` › T-149.
+T-149 (definir la Biblioteca) mientras llegan las respuestas; con Q-348, la UX de la parte 1 de En paralelo; Q-345 (la prueba de Git solo) cuando llegue.
+**Leer antes:** para T-149, `modulos/plantillas/estado.md` y `trabajo.md` › T-149; `respuestas/Q-348.md` y `modulos/paralelo/estado.md` › Próximo paso si llegó; `respuestas/Q-345.md` si está.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

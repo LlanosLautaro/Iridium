@@ -4049,3 +4049,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 3. Los subagentes no se suman como herramienta; **mostrarlos mejor en la conversación** queda como trabajo de prioridad baja del frente Paridad (T-156).
 **Motivo:** los frentes ya reparten el trabajo en partes con límites claros, que es lo que Anthropic recomienda dividir; una sesión por frente gasta como una conversación normal y no de 3 a 10 veces más. Una sesión independiente se ve en Iridium, se puede retomar, deja sus `Q-n` y sigue aunque otra termine o se corte; un subagente vive dentro de la que lo lanzó, no se ve y muere con ella.
 **Consecuencias:** frente nuevo, En paralelo (`modulos/paralelo/`). Cambia D-021 (una conversación por proyecto) cuando llegue T-157: lo que haga falta (copias aparte del repositorio, cómo no se pisan `estado.md`, `trabajo.md` ni los números de `Q-n`, `D-n` y `T-n`) se decide en su definición.
+
+## D-225 — La propuesta de En paralelo, aprobada en tres partes y en orden
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente En paralelo
+- **Hito o paso:** 10; paso 1 del frente (Q-347, opción A)
+- **Estado:** vigente
+
+**Contexto:** `modulos/paralelo/propuesta.md`, que sigue a D-224.
+**Decisión:** el frente sigue con sus tres partes en este orden: 1) el avance solo en paralelo entre proyectos (T-155); 2) cada frente dice qué toca y se ve cuáles pueden ir a la vez (T-158); 3) dos frentes del mismo proyecto a la vez (T-157).
+**Motivo:** la parte 1 sirve sola enseguida y la 2 prepara la 3.
+**Consecuencias:** la definición (`modulos/paralelo/definicion.md`) detalla la parte 1 y deja la 3 para después de usar las dos primeras.
