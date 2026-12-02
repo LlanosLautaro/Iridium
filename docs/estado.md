@@ -63,9 +63,13 @@
   - [ ] Los cambios sin commit no se suben
   - [ ] Si apagás el interruptor de un proyecto, sus commits ya no suben solos (Sincronizar los sube)
   - [ ] Se entiende qué hace la sección y qué pasa si las dos PC cambian lo mismo
+- **Q-352 — ¿Cómo funciona «Aprobar por ahora» en las pruebas?**
+  Tipo: decisión · Frente: Orden
+  Contexto: T-164 (aprobar una prueba por ahora). En todas, la IA sigue como si anduviera todo (cierra la iteración o el frente) y la prueba queda plegada al final de la Bandeja, en «Para probar con el uso», sin contar ni frenar; cuando la probás, la contestás como siempre y lo que falle vuelve como trabajo del frente. Cambia cómo se anota: A) El botón manda una respuesta marcada «por ahora»; la IA la procesa, cierra lo que esperaba y deja la prueba abierta con la palabra `provisional` (la IA se entera enseguida, también el avance solo) · B) El botón solo le suma `provisional` a la prueba, sin respuesta; la IA lo ve recién cuando vuelve a ese proyecto (más simple, pero la iteración sigue esperando hasta entonces) · C) La prueba se cierra y pasa a un trabajo «Probar con el uso» en Ideas (sale de la Bandeja y se mezcla con las ideas)
+  Opciones: A) Respuesta «por ahora» y la prueba sigue abierta como provisional (recomendada: la IA sigue enseguida y la prueba no se pierde) · B) Solo la palabra provisional en la prueba · C) Cerrarla y anotarla como trabajo
 
 ## Próximo paso
-Construir PA-I2 de En paralelo (la tarjeta «▶ Avanzando sola», Frenar el avance y el aviso al volver). Después, o en otro chat, armar la biblioteca (PL-I3). Con Q-345, cerrar T-153.
+Construir PA-I2 de En paralelo (la tarjeta «▶ Avanzando sola», Frenar el avance y el aviso al volver). Después, o en otro chat, armar la biblioteca (PL-I3). Con Q-345, cerrar T-153. Con Q-352 (aprobar una prueba por ahora), sumar T-164 a la ruta de Orden.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso (o `modulos/plantillas/estado.md` › Próximo paso para la biblioteca).
 
 ## Hitos con huecos aceptados

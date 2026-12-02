@@ -819,5 +819,6 @@ El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de
 ## T-163 — cuando abro iridium apretando el icono de la izquierda, aparece un icono más en la barra de tareas de windows, el de la derecha, se supone que no debería pasar eso
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 
-## T-164 — -para los tipos de pendientes que sean "prueba" podemos añadir un botón de "aprobado provisional" que nos hace poder seguir como si tofo funcionase bien, pero que dejamos para ir revisando más adelante durante el uso, con esto no frenamos a la IA además de que que le damos al humano más tiempo para hacer las pruebas sin sentirse presionado a prbar muchas cosas una por una en ese momento, especialmente cuando lo que quiere es avanzar más en el proyecto.
+## T-164 — Aprobar una prueba por ahora
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
