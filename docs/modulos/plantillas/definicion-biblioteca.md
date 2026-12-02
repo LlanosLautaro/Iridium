@@ -1,6 +1,7 @@
 # Definición del módulo: Biblioteca
 
 **Fecha:** 2026-12-02
+**Estado:** aprobada en Q-350 (D-228).
 **Base:** D-216 (Plantillas se reabre como Biblioteca), D-219 (sin skills de afuera), D-113 (lo de afuera, en nuestras palabras y con su fuente), D-213 (los tipos de proyecto), tu nota de T-149 y la definición de las recetas (`definicion.md`, que sigue valiendo para ellas).
 
 ## Objetivo del módulo
@@ -85,9 +86,9 @@ Un archivo `.md` por tema, en la carpeta de su área (`recetas/`, `diseno/`, `de
 ### Should
 - Una primera entrada de **Dónde buscar**, con las fuentes que ya usa Iridium (Electron, Playwright, accesibilidad).
 - Que la revisión del avance solo anote las entradas para revisar.
+- Ver la biblioteca desde Iridium (Skills › Biblioteca): leerla por áreas, buscar y abrir vivas las maquetas de los catálogos, para elegir un estilo mirándolo (Q-350, D-228). Va después de mudar lo que hay y antes del catálogo de estilos (T-143).
 
 ### Could
-- Ver la biblioteca desde Iridium (Skills › Biblioteca): leerla, buscar y ver las maquetas de los catálogos.
 - Entradas de **Desarrollo** con lo que Iridium ya resolvió (la sincronía de dos PC, el instalador).
 
 ### Won't (por ahora)

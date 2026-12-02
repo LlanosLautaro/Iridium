@@ -8,7 +8,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-324 y Q-325, D-208 y D-209) | `propuesta.md` |
-| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca espera Q-350 | `definicion.md`, `definicion-biblioteca.md` |
+| 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228) | `definicion.md`, `definicion-biblioteca.md` |
 | 3. Investigación | hecho (S-9: la receta anda en otra app) | `investigacion.md` |
 | 4. UX | descartado (no tiene pantallas: lo lee la IA) | — |
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
@@ -18,7 +18,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
-**Definición de la biblioteca escrita (2026-12-02, T-149):** una skill propia, `biblioteca`, en el mismo complemento que el framework, con su índice y una entrada por tema (clase, para qué tipos, fuente, revisada); las recetas y el repaso de las maquetas se mudan adentro. Q-349 volvió con una duda, cómo se ven en Iridium el CSS y las maquetas si viven en una skill: aclarada en la definición (una skill es una carpeta dentro de Iridium con un índice; Iridium la muestra), vuelve como Q-350.
+**Definición de la biblioteca escrita (2026-12-02, T-149):** una skill propia, `biblioteca`, en el mismo complemento que el framework, con su índice y una entrada por tema (clase, para qué tipos, fuente, revisada); las recetas y el repaso de las maquetas se mudan adentro. **Aprobada en Q-350 (D-228):** una skill propia, que es una carpeta dentro de Iridium con su índice; ver la biblioteca desde Iridium, con las maquetas vivas, pasa a Should y va después de mudar lo que hay. Sigue armarla (PL-I3).
 
 **Reabierto el 2026-11-28 como «Biblioteca» (Q-337, D-216):** el frente de lo que la IA sabe mientras trabaja. Las recetas son su primera parte; suma el diseño (una sola fuente, estilos y movimiento), sin depender de skills de afuera (Q-333, D-219) y, más adelante, que la IA la consulte con herramientas propias. Se lee por partes desde un índice; cada entrada con fecha, fuente y para qué tipos vale.
 
@@ -33,8 +33,9 @@
 - [x] La calidad de las recetas y cerrar el frente
 - [x] Una sola fuente del design system, sin skills de afuera: sacar `integraciones.md` y lo que nombra impeccable en el framework, con su novedad (T-146, D-211, D-219)
 - [x] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216)
-- [ ] Aprobar la definición de la biblioteca y dónde vive (Q-349 volvió con una duda; Q-350)
+- [x] Aprobar la definición de la biblioteca y dónde vive (Q-349 volvió con una duda; Q-350, D-228)
 - [ ] Pasar adentro las recetas y el repaso de las maquetas (T-149, mediano)
+- [ ] Ver la biblioteca desde Iridium: leerla por áreas, buscar y abrir vivas las maquetas (D-228, mediano)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
@@ -45,6 +46,7 @@
 |---|---|---|---|
 | `02-definicion.md` › Glosario | Receta | D-208 | sí |
 | `05-arquitectura.md` › Spikes | S-9 | — | sí |
+| `02-definicion.md` › Glosario | Biblioteca, Entrada | D-228 | sí |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -86,5 +88,5 @@
 **Pruebas:** `tests/pl-sin-skills.test.ts` (sin la guía ni sus citas; la skill nombrada solo en la atribución y en la novedad; ninguna guía pone `DESIGN.md` como fuente; la novedad con su `Solo si:`) y `or-novedades` con la novedad nueva. Vitest entero: 1186 en verde salvo dos pruebas de tiempo (GitHub y consolas) que se pasaron de tiempo con todo corriendo y pasan solas; typecheck y lint sin errores.
 
 ## Próximo paso
-Con Q-350 respondida, aplicar lo que cambie en `definicion-biblioteca.md`, sumar sus términos al glosario y armar la biblioteca: la skill con su índice, la forma de una entrada con su control y su prueba, y las recetas y el repaso de las maquetas adentro (T-149, PL-I3).
-**Leer antes:** `respuestas/Q-350.md`; `definicion-biblioteca.md`; `tests/pl-recetas.test.ts`; `SKILL.md` › Las recetas.
+Armar la biblioteca: la skill con su índice, la forma de una entrada con su control y su prueba, y las recetas y el repaso de las maquetas adentro (T-149, PL-I3).
+**Leer antes:** `definicion-biblioteca.md`; `tests/pl-recetas.test.ts`; `SKILL.md` › Las recetas.

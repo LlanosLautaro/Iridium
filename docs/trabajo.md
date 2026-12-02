@@ -784,7 +784,7 @@ Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. Depende de que exista un juego para probarla y de la parte de juegos de la Biblioteca.
 
 ## T-155 — El avance solo en paralelo
-Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+Estado: en curso · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
 Hoy el avance solo toma un paso a la vez y solo si ninguna IA trabaja, así que mientras el usuario trabaja en cualquier proyecto queda quieto. Que tome hasta N pasos a la vez, en proyectos distintos, aunque haya otra sesión trabajando; N y el tope de la semana en Ajustes › Capacidades. Mediano.
 
 ## T-156 — Ver mejor los subagentes en la conversación

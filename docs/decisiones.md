@@ -4082,3 +4082,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** los dos ajustes nuevos van en Ajustes › Capacidades › Avance solo, arriba de las condiciones de hoy: «A la vez» como un número de 1 a 4 y «Solo cuando no uso Iridium» con «Después de [10] minutos sin usar» debajo, en gris mientras esté apagado. La tarjeta de Inicio de un proyecto donde avanza sola dice «▶ Avanzando sola · <paso>» en lugar de «● Trabajando», con **Frenar** en su menú. La cabecera de Inicio suma «2 avanzando solas» solo cuando hay alguno. El aviso al volver no cambia de forma: junta los renglones de todos.
 **Motivo:** reusa lo que ya existe (la tarjeta, el aviso, la conversación con «para avanzar sola») sin una pantalla nueva; lo que avanza sin vos se distingue de lo que pediste vos de un vistazo.
 **Consecuencias:** frenar un paso desde la tarjeta (Should de la definición) entra en la parte 1 porque es barato con el menú que ya está; el diseño técnico decide cómo se lleva la cuenta de los pasos en marcha.
+
+## D-228 — La Biblioteca, aprobada como skill propia, y verla desde Iridium pasa a Should
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Biblioteca
+- **Hito o paso:** 10; paso 2 del frente (Q-350, opción A; Q-349 volvió con una duda)
+- **Estado:** vigente
+
+**Contexto:** `modulos/plantillas/definicion-biblioteca.md`. En Q-349 la duda era cómo se verían en Iridium el CSS y las maquetas si viven en una skill; se aclaró que una skill es una carpeta dentro de Iridium con un índice, y que Iridium la lee como cualquier carpeta.
+**Decisión:** la biblioteca es una skill propia, `biblioteca`, en el complemento de Iridium (`recursos/plugins/iridium/skills/biblioteca/`), con la definición como está. «Ver la biblioteca desde Iridium» (leerla por áreas, buscar y abrir vivas las maquetas de los catálogos) pasa de Could a Should: va después de mudar lo que hay y antes del catálogo de estilos (T-143).
+**Motivo:** un solo lugar, que crece sin pesar en cada chat; y para elegir un estilo hace falta verlo vivo.
+**Consecuencias:** Biblioteca y Entrada en el glosario; sigue PL-I3 (armar la skill, la forma de una entrada con su control y mudar lo que hay).
+
+## D-229 — El diseño técnico de la parte 1 de En paralelo
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente En paralelo
+- **Hito o paso:** 10; paso 5 del frente
+- **Estado:** vigente
+
+**Contexto:** `modulos/paralelo/diseno-tecnico.md`, con lo aprobado en D-226 y la UX de D-227. Cambia el motor de D-178.
+**Decisión:** el mismo `AvanceSolo`, con una lista de pasos en marcha en vez de uno; toma a lo sumo uno por mirada (cada minuto), con el uso leído de nuevo. «Ninguna IA trabajando» sale salvo con «Solo cuando no uso Iridium» prendido, que vuelve a todo lo de antes. Las reservas se restan de lo disponible antes de elegir. El proyecto que usás es el que estaba en pantalla al tocar Iridium por última vez, durante 10 minutos. La ficha de cada sesión dice qué paso avanza (para la tarjeta de Inicio y Frenar el avance), y un paso que pasó con vos delante ya no entra al aviso al volver. Dos iteraciones: PA-I1 (el motor y los ajustes) y PA-I2 (lo que se ve).
+**Motivo:** reusar el motor probado y no arrancar dos sesiones con el mismo uso viejo.
+**Consecuencias:** D-178 › 2 cambia (la condición «ninguna IA trabajando» sale); D-178 › 4 suma el proyecto que usás en Iridium. Antes de cerrar PA-I1 se mide cuánto aguanta la PC con 1, 2 y 4 sesiones.
