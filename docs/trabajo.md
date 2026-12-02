@@ -801,23 +801,25 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Ori
 Cambiado por Q-346: el framework dice qué toca cada frente (carpetas, archivos, documentos) y la IA marca cuáles pueden ir a la vez porque no chocan, para que Iridium los dé a IAs independientes. Lo de antes, como estaba:
 Una sección corta en `SKILL.md`: dividir por contexto y no por rol, un verificador con criterios concretos y tope de vueltas para cerrar cada iteración, flujos dinámicos solo para auditorías grandes (calidad, el control en todos los proyectos), cada agente en paralelo dueño de sus archivos. Con su novedad. Chico.
 
-## T-159 — parece ocurrir un problema en algunas ocasiones, ahce un rato ocurrió que la computadora se empezó a poner lenta luego de que varios proyectos estuvieran trabajando a la vez, pero no creo que ese haya sido el problema en sí mismo porque luego de que no haya ninguno trabajando el micrprocesador quedaba por ariba del 50& y en ocasiones la app de iridium se cerraba sola, creo que a lo mejor se acumulan tests y pruebas que no se cierran o cosas así y luego por alguna razón también se cierra iridium aunque esos procesos siguen a pesar de ello. No vi procesos pesados en el gestor de tareas de windows así que no sé. Si necesitas que tenemos que añadir registros a iridium para tener más datos de cara a esos problemas pues podemos dejar más recopiladores de datos
+## T-159 — La PC lenta e Iridium que se cierra solo
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Evaluada el 2026-12-02: el registro de hoy lo confirma: varios «Arranca Iridium» sin un «Cierra» antes (11:41, 13:27, 14:17, 14:39, 16:08), o sea cierres que no pasaron por el cierre normal, y no dice por qué ni qué quedaba corriendo. Primero, sumar al registro el motivo de cada caída (la ventana o un proceso que se cae, un error sin atrapar) y, cada pocos minutos con la PC cargada, cuántos procesos hijos siguen vivos (Claude Code, node, pruebas) y el procesador; con un par de casos se arregla la causa. Mediano, del núcleo; la parte de los registros puede ir sola, el arreglo espera esos casos.
 
 ## T-160 — Las novedades como changelog en Acerca de y en cada proyecto
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114 · Tamaño: mediano
 El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: en Ajustes › Acerca de, plegado al final, con lo que trajo cada versión; y en cada proyecto, en su barra de la izquierda, el suyo, con lo no visto resaltado. No gasta uso de la IA: es leer lo que ya está (el texto de cada versión y los commits o el `estado.md` de cada proyecto), sin pedirle nada. Mediano, del núcleo; va primero en la maqueta (dónde va en la barra del proyecto y qué cuenta como «visto»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119 · Tamaño: grande
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
 
 ## T-162 — «Continuar» tarda en arrancar la IA
-Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132
+Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132 · Tamaño: chico
 El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de que la IA arrancara. Antes de mandar, Iridium espera a que el proyecto esté al día con GitHub (D-172, hasta 15 s) y en ese momento corrían la sincronización sola (T-153) y armados de otros proyectos; el registro no dice cuánto esperó ni dónde. Desde 1.7.x el registro anota cada espera de más de 2 s («Mandar: … esperó N s a ponerse al día»). Con un par de casos registrados se ve si es GitHub o el arranque de Claude Code y se arregla lo que sea.
 
-## T-163 — cuando abro iridium apretando el icono de la izquierda, aparece un icono más en la barra de tareas de windows, el de la derecha, se supone que no debería pasar eso
+## T-163 — Un ícono de más en la barra de tareas
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
 
 ## T-164 — Aprobar una prueba por ahora
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
