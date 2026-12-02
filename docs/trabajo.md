@@ -3,10 +3,11 @@
 Las ideas y los pendientes de la IA, cada uno con su estado (framework de Iridium). Pasado al framework el 2026-11-06: juntó «Ideas para después» de `00-idea.md`, «Ideas del brainstorming» de `01-exploracion.md`, «Ideas nuevas» de `07-construccion.md`, el Backlog de `10-operacion.md` y los «Pendientes» de `estado.md` y de los frentes. La prioridad del Backlog (Must, Should, Could) va en el texto.
 
 ## T-1 — La guía según el tipo de proyecto (app, herramienta, juego)
-Estado: en curso · Idea: IA · Frente: Tipos de proyecto · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-13, Q-80, Q-328
+Estado: hecho · Idea: IA · Frente: Tipos de proyecto · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-13, Q-80, Q-328
 Evaluada el 2026-11-25: una variante del framework por tipo de proyecto (la herramienta personal sin lanzamiento, el juego con su propio flujo) y los formularios para contestar antes de hablar con la IA. Grande, del frente Plantillas (T-81), que ya arma piezas por tipo de app. No va directo: hace falta que elijas qué tipo va primero, y el del juego conviene escribirlo cuando haya un juego de verdad para probarlo.
 Para juegos (historia, arte, música, mundo, motor propio) el flujo cambia desde la raíz; el framework preguntaría al empezar si es una app o un juego. Con formularios prearmados para contestar antes de hablar con la IA (Q-13; los formularios se verían en la Bandeja de entrada).
 Lo de la conversación del 2026-10-30 (Q-80): una herramienta personal no tiene lanzamiento real; el hito 9 se vuelve «ponerla en uso» (instalar, actualizar, copias de seguridad) y el 10 casi no aplica. Un juego cambia desde la raíz (documento de diseño, prueba de una porción jugable, motor y contenido como frentes paralelos sobre un motor estable); conviene escribir esa variante cuando haya un juego de verdad para probarla. La otra mitad de esa idea, los frentes en paralelo, se decidió en D-063 (el núcleo con un portón «estable», hasta dos frentes activos, el Mapa y la Bandeja por frente) y la sigue el frente Orden. Que el framework venga con Iridium ya está (D-086).
+Hecho el 2026-12-02: cada proyecto dice su tipo (app, herramienta personal o juego) al crearlo o desde el menú de la tarjeta, y el framework guía distinto a una herramienta personal en los hitos 1, 2, 9 («Ponerla en uso») y 10 (frente Tipos de proyecto, cerrado con 1.7.0). La variante propia del juego sigue como T-154.
 
 ## T-2 — Un canvas para pensar una idea con la IA
 Estado: nueva · Fecha: 2026-10-21 · Origen: `00-idea.md`, D-008
@@ -776,3 +777,7 @@ Hecho el 2026-11-30: Git se ve como en VS Code (el botón grande Commit y subir 
 ## T-153 — Git se sincroniza solo, con Ajustes › Git
 Estado: pendiente · Fecha: 2026-11-30 · Origen: T-152 (parte 2), D-222 · Tamaño: grande, sola
 Cada commit sube solo y lo del remoto baja solo; si las dos PC tienen commits distintos se juntan cuando no chocan y, si chocan, la pestaña Git lo avisa. Prendido de entrada y configurable por proyecto en una sección nueva de Ajustes, **Git**. Los cambios sin commit no se suben solos.
+
+## T-154 — La variante del framework para un juego
+Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
+Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. Depende de que exista un juego para probarla y de la parte de juegos de la Biblioteca.

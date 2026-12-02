@@ -1,6 +1,6 @@
 // TP-I1 (frente Tipos de proyecto, D-221; `modulos/tipos/diseno-tecnico.md` › Pruebas): el tipo en la ficha, Nuevo
 // proyecto, la tarjeta, el aviso al cambiarlo, el hito 9 con su nombre y la regla del control.
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -211,5 +211,77 @@ describe('con carpetas de verdad', () => {
     await writeFile(join(r.ruta, '.proyecto.json'), JSON.stringify({ ...f, tipo: 'novela' }, null, 2))
     const avisos = await controlarProyecto(r.ruta)
     expect(avisos?.map((a) => a.regla)).toEqual(['ficha'])
+  })
+})
+
+// Calidad del frente (paso 8, 2026-12-02): lo que puede llegar escrito a mano, o por otra PC, a la ficha.
+describe('los casos raros (paso 8)', () => {
+  const archivos = (ficha: string): ArchivosControl => ({
+    estados: [],
+    trabajo: null,
+    respuestas: new Map(),
+    documentos: [],
+    frentes: [],
+    ficha,
+  })
+  const tarjeta = (extra: Record<string, unknown>) =>
+    armarTarjeta({
+      nombre: 'Alfa',
+      ruta: 'R/Alfa',
+      metadatos: ficha(extra),
+      guia: guia(9, 'Lanzamiento'),
+      icono: null,
+      preguntas: sinPreguntas,
+    })
+
+  it('«Herramienta» a mano: la tarjeta la lee bien y el control dice cómo se escribe', () => {
+    expect(tarjeta({ tipo: 'Herramienta' }).tipo).toBe('herramienta')
+    expect(tarjeta({ tipo: 'Herramienta' }).hito?.nombre).toBe('Ponerla en uso')
+    const [aviso] = reglaFicha(archivos('{"version":1,"estado":"idea","tipo":" Juego"}'))
+    expect(aviso?.texto).toBe('el tipo se escribe `juego`, en minúscula y sin espacios (dice « Juego»)')
+  })
+
+  it('un tipo que no es texto, o null, es una app; null no se marca y el menú lo limpia', () => {
+    expect(tarjeta({ tipo: ['juego'] }).tipo).toBe('app')
+    expect(tarjeta({ tipo: null }).tipo).toBe('app')
+    expect(reglaFicha(archivos('{"version":1,"estado":"idea","tipo":null}'))).toEqual([])
+    expect(reglaFicha(archivos('{"version":1,"estado":"idea","tipo":{"a":1}}'))[0]?.texto).toContain(
+      '{"a":1}',
+    )
+    const r = cambiarTipo(ficha({ tipo: null }), 'app')
+    if (typeof r === 'string') throw new Error(r)
+    expect(JSON.parse(serializarMetadatos(r))).not.toHaveProperty('tipo')
+  })
+
+  it('una ficha con BOM (la guardó el Bloc de notas) se controla igual', () => {
+    const [aviso] = reglaFicha(archivos('\uFEFF{"version":1,"estado":"idea","tipo":"libro"}'))
+    expect(aviso?.regla).toBe('ficha')
+  })
+
+  it('un Iridium viejo que reescribe la ficha entera sin conocer el tipo lo conserva', () => {
+    // Lo que hace un Iridium anterior a TP-I1: lee, cambia el estado y guarda con `otros`.
+    const vieja = leerMetadatos(JSON.stringify({ version: 1, estado: 'en-uso', tipo: 'herramienta', x: 1 }))
+    const r = cambiarEstado(vieja, 'pausado')
+    if (typeof r === 'string') throw new Error(r)
+    expect(JSON.parse(serializarMetadatos(r))).toMatchObject({ tipo: 'herramienta', x: 1, estado: 'pausado' })
+  })
+})
+
+describe('los casos raros con carpetas (paso 8)', () => {
+  let raiz: string
+  beforeEach(async () => {
+    raiz = await mkdtemp(join(tmpdir(), 'iridium-tp1-raros-'))
+  })
+  afterEach(async () => {
+    await rm(raiz, { recursive: true, force: true })
+  })
+
+  it('con la ficha rota, cambiar el tipo no la toca', async () => {
+    const ruta = join(raiz, 'Alfa')
+    await mkdir(ruta)
+    await writeFile(join(ruta, '.proyecto.json'), '{ "version": 1, "estado": ')
+    const r = await cambiarTipoProyecto(raiz, ruta, 'herramienta')
+    expect(r).toMatchObject({ ok: false })
+    expect(await readFile(join(ruta, '.proyecto.json'), 'utf8')).toBe('{ "version": 1, "estado": ')
   })
 })

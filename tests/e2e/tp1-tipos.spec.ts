@@ -154,3 +154,68 @@ test('una carpeta simple no tiene el grupo Tipo (TP-H3)', async () => {
   await expect(menu.getByRole('menuitemradio', { name: 'Juego' })).toHaveCount(0)
   await app.close()
 })
+
+// Calidad del frente (paso 8, 2026-12-02): todo con el teclado y con lo que oye el lector de pantalla.
+test('Nuevo proyecto y el grupo Tipo se usan con el teclado y el lector de pantalla (paso 8)', async () => {
+  await escribir('Beta/.proyecto.json', '{ "version": 1, "estado": ')
+  await escribir('Beta/docs/README.md', '# Docs\n\n**Framework:** 2026-11-29\n')
+  await escribir('Beta/docs/estado.md', estado('3 — Investigación de dominio — en curso'))
+  await escribir('Epsilon/docs/README.md', '# Docs\n\n**Framework:** 2026-11-29\n')
+  await escribir('Epsilon/docs/estado.md', estado('3 — Investigación de dominio — en curso'))
+  const { app, win } = await abrir()
+
+  // Nuevo proyecto: el nombre de cada tipo, con su explicación como descripción; Tab llega a la elección.
+  await win.getByRole('button', { name: 'Nuevo proyecto' }).click()
+  const cuadro = win.getByRole('dialog', { name: 'Nuevo proyecto' })
+  const herramienta = cuadro.getByRole('radio', { name: 'Herramienta personal', exact: true })
+  await expect(herramienta).toHaveAccessibleDescription('La usás solo vos, para una tarea tuya.')
+  await win.keyboard.type('Delta')
+  await win.keyboard.press('Tab')
+  await expect(cuadro.getByRole('radio', { name: 'App', exact: true })).toBeFocused()
+  await win.keyboard.press('ArrowDown')
+  await win.keyboard.press('ArrowDown')
+  await expect(cuadro.getByRole('radio', { name: 'Juego', exact: true })).toBeChecked()
+  await win.screenshot({ path: join(SALIDA, 'tp-calidad-nuevo.png') })
+  await win.keyboard.press('Enter')
+  await expect(cuadro).toHaveCount(0)
+  expect(await leerFicha('Delta')).toMatchObject({ tipo: 'juego' })
+
+  // El menú, desde la tarjeta con Mayús+F10: las flechas llegan al grupo Tipo, que dice cuál está elegido.
+  await win.getByRole('button', { name: 'Inicio' }).first().click()
+  const alfa = win.locator('.tarjeta', { hasText: 'Alfa' })
+  await alfa.focus()
+  await win.keyboard.press('Shift+F10')
+  const menu = win.getByRole('menu', { name: 'Acciones de Alfa' })
+  await expect(menu.getByRole('group', { name: 'Tipo' })).toBeVisible()
+  const juego = menu.getByRole('menuitemradio', { name: 'Juego' })
+  await expect(juego).toHaveAccessibleDescription('Historia, arte y mundo. Por ahora, los hitos de una app.')
+  for (let i = 0; i < 20; i++) {
+    if (await juego.evaluate((e) => e === document.activeElement)) break
+    await win.keyboard.press('ArrowDown')
+  }
+  await expect(juego).toBeFocused()
+  await win.screenshot({ path: join(SALIDA, 'tp-calidad-menu.png') })
+  await win.keyboard.press('Enter')
+  await expect(alfa.locator('.estado-t')).toHaveText('en uso · juego')
+  // El aviso es una región de estado (el lector lo lee sin interrumpir) y su botón se alcanza con el teclado.
+  const aviso = win.getByRole('status').filter({ hasText: 'Alfa ahora es un juego' })
+  await expect(aviso).toBeVisible()
+  await aviso.getByRole('button', { name: 'Pedírselo a la IA' }).focus()
+  await expect(aviso.getByRole('button', { name: 'Pedírselo a la IA' })).toBeFocused()
+
+  // Con la ficha rota no se ofrece ni el estado ni el tipo (se arregla primero la ficha).
+  await win.locator('.tarjeta', { hasText: 'Beta' }).click({ button: 'right' })
+  const menuBeta = win.getByRole('menu', { name: 'Acciones de Beta' })
+  await expect(menuBeta).toBeVisible()
+  await expect(menuBeta.getByRole('menuitemradio')).toHaveCount(0)
+  await win.keyboard.press('Escape')
+
+  // Sin ficha, el grupo está pero no se elige, y dice por qué.
+  await win.locator('.tarjeta', { hasText: 'Epsilon' }).click({ button: 'right' })
+  const appEpsilon = win
+    .getByRole('menu', { name: 'Acciones de Epsilon' })
+    .getByRole('menuitemradio', { name: 'App' })
+  await expect(appEpsilon).toBeDisabled()
+  await expect(appEpsilon).toHaveAccessibleDescription('Primero elige un estado: así se crea la ficha')
+  await app.close()
+})

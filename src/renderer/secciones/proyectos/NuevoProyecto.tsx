@@ -87,17 +87,23 @@ export function NuevoProyecto({ cerrar, listo }: { cerrar: () => void; listo: (r
         {/* Con el mouse o las flechas; Enter crea, como siempre (TP-H1). */}
         <div className="opciones" role="radiogroup" aria-labelledby="nuevo-tipo">
           {TIPOS_PROYECTO.map((t) => (
+            // El nombre es el del tipo y la explicación, su descripción: el lector dice «Herramienta personal», no
+            // la frase entera pegada (calidad de Tipos, paso 8).
             <label key={t} className="opcion">
               <input
                 type="radio"
                 name="tipo"
                 checked={tipo === t}
                 disabled={creando}
+                aria-labelledby={`nuevo-tipo-${t}`}
+                aria-describedby={`nuevo-tipo-${t}-expl`}
                 onChange={() => setTipo(t)}
               />
               <span>
-                {DATOS_TIPO[t].nombre}
-                <span className="expl">{DATOS_TIPO[t].explicacion}</span>
+                <span id={`nuevo-tipo-${t}`}>{DATOS_TIPO[t].nombre}</span>
+                <span className="expl" id={`nuevo-tipo-${t}-expl`}>
+                  {DATOS_TIPO[t].explicacion}
+                </span>
               </span>
             </label>
           ))}

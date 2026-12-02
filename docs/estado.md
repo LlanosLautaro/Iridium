@@ -38,31 +38,25 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); hecha la fuente única del design system (T-146, PL-I2); sigue definir la biblioteca (T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | 7. Construcción (TP-I1 probada; TP-I2 espera Q-344) | en curso |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 
 ## En qué estamos ahora
-**2026-12-02, Tipos de proyecto:** TP-I1 probada (Q-341). Hecha TP-I2: el framework dice cómo recorre los hitos 1, 2, 9 y 10 una herramienta personal (su 9 es «Ponerla en uso»), y la novedad «Cada proyecto dice su tipo» les pide a tus proyectos declararlo. Espera tu prueba (Q-344).
+**2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
 **Biblioteca, sin skills de afuera (D-219):** hecho T-146 (avance solo). Sigue definir la biblioteca (T-149).
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **La imagen y el color de la IA (T-72, D-223):** probados (Q-343). La sincronización sola de Git sigue como T-153.
-**Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); la calidad de Tipos puede ir sola.
+**Avance solo:** el interruptor general está en Ajustes › Capacidades (D-217); T-153 puede ir sola.
 
 ## Preguntas abiertas
-- **Q-344 — Probá que tus proyectos declaren su tipo**
-  Tipo: prueba · Frente: Tipos de proyecto
-  Contexto: entra en tu Iridium cuando se actualice solo (o con **Actualizar**). Detalle en `modulos/tipos/estado.md` › TP-I2. Fijate:
-  - [ ] Las tarjetas de tus proyectos con framework dicen «1 novedad del framework» (o una más que antes), y Skills › Framework la muestra como «Cada proyecto dice su tipo»
-  - [ ] En una herramienta tuya, **Ponerse al día** deja citado el pedido, y al mandarlo la IA deja una pregunta «¿Qué tipo de proyecto es …?» con Herramienta personal recomendada
-  - [ ] Al responder Herramienta personal, su tarjeta dice «· herramienta» y, si ya había pasado el hito 9, en su tabla de hitos se llama «Ponerla en uso»
-  - [ ] En un proyecto que usan otras personas, la IA se pone al día sin preguntarte el tipo
+(ninguna)
 
 ## Próximo paso
-Calidad de Tipos de proyecto (paso 8): los casos raros del tipo, el teclado y el lector de pantalla en Nuevo proyecto y en el grupo «Tipo» del menú. Con Q-344 respondida, cerrar TP-I2. Después, T-153 (Git se sincroniza solo, D-222).
-**Leer antes:** `modulos/tipos/estado.md` y `modulos/tipos/diseno-tecnico.md` › Riesgos y › Pruebas.
+T-153 (Git se sincroniza solo, D-222): cada commit sube solo, lo del remoto baja solo y se junta lo que no choca, con la sección nueva Ajustes › Git.
+**Leer antes:** `trabajo.md` › T-153 y T-152, `decisiones.md` › D-222 y D-159.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

@@ -1,6 +1,7 @@
 // SK-I1 con la app abierta y el motor falso (modulos/skills/diseno-tecnico.md › Pruebas): Ctrl+2, los grupos y la
 // doble, el chat de Skills con «Sobre la skill …», Skills › Framework con Actualizar (W-13) y la falta de la
 // carpeta Skills (D-083).
+import { readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,6 +15,15 @@ let claude: string
 let datos: string
 let iridium: string
 let abierta: ElectronApplication | null = null
+// Alfa está al día: con la última novedad del framework, así una novedad nueva no la deja atrás.
+const ULTIMA = [
+  ...readFileSync(
+    join(process.cwd(), 'recursos', 'plugins', 'iridium', 'skills', 'iridium', 'novedades.md'),
+    'utf8',
+  ).matchAll(/^## (\d{4}-\d{2}-\d{2}) — (.+?)\r?$/gm),
+].at(-1)
+const ALFA_FECHA = ULTIMA?.[1] ?? '2026-11-06'
+const ALFA_FRAMEWORK = ULTIMA ? `${ULTIMA[1]} · ${ULTIMA[2]}` : ALFA_FECHA
 
 async function proyecto(nombre: string, archivos: Record<string, string>, donde = raiz) {
   for (const [ruta, texto] of Object.entries(archivos)) {
@@ -67,7 +77,7 @@ test.beforeEach(async () => {
   await proyecto('Alfa', {
     '.proyecto.json': ficha,
     'docs/estado.md': estado,
-    'docs/README.md': '# Docs\n\n**Framework:** 2026-11-06\n',
+    'docs/README.md': `# Docs\n\n**Framework:** ${ALFA_FRAMEWORK}\n`,
     'docs/trabajo.md': '# Trabajo\n',
   })
   await mkdir(datos, { recursive: true })
@@ -107,7 +117,7 @@ test('Ctrl+2: la lista por origen, la doble y Framework con Actualizar (SK-1, SK
   const gamma = detalle.locator('li.fila[data-proyecto="Gamma"]')
   const alfa = detalle.locator('li.fila[data-proyecto="Alfa"]')
   await expect(gamma).toContainText('framework viejo · 2026-10-16')
-  await expect(alfa).toContainText('al día · 2026-11-06')
+  await expect(alfa).toContainText(`al día · ${ALFA_FECHA}`)
   await expect(alfa.getByRole('button', { name: 'Actualizar' })).toHaveCount(0)
   await expect(detalle.locator('li.fila')).toHaveText([/Gamma/, /Alfa/])
   await detalle.getByRole('button', { name: /Fuera del framework/ }).click()
