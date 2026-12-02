@@ -4060,3 +4060,25 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** el frente sigue con sus tres partes en este orden: 1) el avance solo en paralelo entre proyectos (T-155); 2) cada frente dice qué toca y se ve cuáles pueden ir a la vez (T-158); 3) dos frentes del mismo proyecto a la vez (T-157).
 **Motivo:** la parte 1 sirve sola enseguida y la 2 prepara la 3.
 **Consecuencias:** la definición (`modulos/paralelo/definicion.md`) detalla la parte 1 y deja la 3 para después de usar las dos primeras.
+
+## D-226 — La definición de En paralelo, aprobada: trabaja también mientras usás Iridium
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente En paralelo
+- **Hito o paso:** 10; paso 2 del frente (Q-348, opción A)
+- **Estado:** vigente
+
+**Contexto:** `modulos/paralelo/definicion.md` › Parte 1. Quedaba si el avance solo trabaja también mientras usás Iridium.
+**Decisión:** la definición queda como está. El avance solo toma hasta «A la vez» pasos (de 1 a 4; de entrada, 2), en proyectos distintos, aunque haya otra IA trabajando y aunque estés usando Iridium; nunca en el proyecto que usás. «Solo cuando no uso Iridium» empieza apagado; prendido, vuelve a esperar los minutos sin usar como hoy.
+**Motivo:** es lo pedido en Q-346 y donde más uso se pierde hoy: mientras trabajás en un proyecto, los demás quedan quietos.
+**Consecuencias:** se suman al glosario A la vez, Reserva y Toca; sigue la UX de la parte 1 (`modulos/paralelo/ux.md`). Cambia D-178 › 2 (la condición «ninguna IA trabajando» sale) cuando se construya.
+
+## D-227 — La UX de la parte 1 de En paralelo
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente En paralelo
+- **Hito o paso:** 10; paso 4 del frente
+- **Estado:** vigente
+
+**Contexto:** `modulos/paralelo/ux.md`, escrita por la IA con lo aprobado en D-226, como la de Frentes (D-177). Se ve funcionando en la prueba de la parte 1 y se ajusta ahí.
+**Decisión:** los dos ajustes nuevos van en Ajustes › Capacidades › Avance solo, arriba de las condiciones de hoy: «A la vez» como un número de 1 a 4 y «Solo cuando no uso Iridium» con «Después de [10] minutos sin usar» debajo, en gris mientras esté apagado. La tarjeta de Inicio de un proyecto donde avanza sola dice «▶ Avanzando sola · <paso>» en lugar de «● Trabajando», con **Frenar** en su menú. La cabecera de Inicio suma «2 avanzando solas» solo cuando hay alguno. El aviso al volver no cambia de forma: junta los renglones de todos.
+**Motivo:** reusa lo que ya existe (la tarjeta, el aviso, la conversación con «para avanzar sola») sin una pantalla nueva; lo que avanza sin vos se distingue de lo que pediste vos de un vistazo.
+**Consecuencias:** frenar un paso desde la tarjeta (Should de la definición) entra en la parte 1 porque es barato con el menú que ya está; el diseño técnico decide cómo se lleva la cuenta de los pasos en marcha.

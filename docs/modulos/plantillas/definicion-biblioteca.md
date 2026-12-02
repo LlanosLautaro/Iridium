@@ -21,6 +21,15 @@ Por qué una skill aparte y no una carpeta adentro del framework: Claude tiene s
 
 La alternativa es una carpeta `biblioteca/` dentro del framework, con su índice: más simple (una sola skill), pero el framework se agranda, y fuera de un proyecto con framework no se ve.
 
+### Qué es una skill, y cómo se ve desde Iridium (tu duda de Q-349)
+Una skill **es una carpeta común** con un archivo índice (`SKILL.md`) cuyas primeras líneas dicen para qué sirve. La de la biblioteca vive dentro de Iridium mismo (en su repositorio y en la app instalada, junto al framework): es lo que planteaste, «una carpeta en Iridium a la que una skill le da la ruta», pero en un solo lugar, porque la skill *es* esa carpeta. Lo que la vuelve skill es solo el índice: Claude ve sus primeras líneas y sabe que existe y dónde mirar.
+
+Por eso todo lo que guarde, también el CSS y las maquetas de ejemplo de los catálogos, son archivos que Iridium puede leer y mostrar como cualquier otro:
+- **Hoy ya:** Skills › De complementos › `biblioteca` muestra su carpeta con el visor de Archivos (W-13): los textos y el CSS se leen.
+- **Con «Ver la biblioteca desde Iridium»:** una entrada propia en Skills (o en Diseño) que lista las entradas por área, busca y abre las maquetas vivas de un catálogo, como hoy Diseño muestra las de un proyecto, para elegir un estilo mirándolo.
+
+Separar la carpeta de la skill (la carpeta en otro lado de Iridium y una skill chica que solo da su ruta) se puede, pero son dos lugares en vez de uno y la ruta cambia entre la versión de desarrollo y la instalada, así que Iridium tendría que pasársela a cada sesión.
+
 ## Las partes
 | Área | Qué tiene | Ejemplos |
 |---|---|---|

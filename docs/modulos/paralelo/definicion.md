@@ -1,6 +1,7 @@
 # Definición del módulo: En paralelo
 
 **Fecha:** 2026-12-02
+**Estado:** aprobada en Q-348 (D-226).
 **Base:** `propuesta.md` (aprobada en Q-347, D-225), D-224, `research/subagentes-y-paralelo.md` y el avance solo (`modulos/frentes/diseno-tecnico.md`, D-176 a D-178, D-194).
 
 ## Objetivo del módulo
@@ -23,7 +24,7 @@ Hoy (D-178): mira cada minuto; toma **un** paso solo si Iridium lleva los minuto
 | Condición | Hoy | Con En paralelo |
 |---|---|---|
 | Ninguna IA trabajando | obligatorio | **sale**: cuentan solo los pasos del avance en marcha, hasta «A la vez» |
-| Minutos sin usar Iridium | obligatorio | solo si prendés **«Solo cuando no uso Iridium»** (apagado de entrada, ver Q-348) |
+| Minutos sin usar Iridium | obligatorio | solo si prendés **«Solo cuando no uso Iridium»** (apagado de entrada, D-226) |
 | Proyecto con la IA trabajando | no se toma | igual |
 | Proyecto abierto en pantalla | (no hacía falta: no trabajaba mientras usabas Iridium) | **no se toma** si lo miraste en los últimos 10 minutos, como VS Code (D-027) |
 | Dos pasos en el mismo proyecto | (uno solo en total) | **nunca**, hasta la parte 3 |
@@ -60,7 +61,7 @@ Se define en detalle después de usar las partes 1 y 2 (el orden aprobado en Q-3
 
 ### Should
 - Lo gastado por cada paso, comparado con su tamaño, para ajustar las reservas con datos.
-- Un botón en la tarjeta de Inicio para frenar un paso del avance en marcha.
+- Un botón en la tarjeta de Inicio para frenar un paso del avance en marcha (entra en la parte 1, D-227).
 
 ### Could
 - Que el avance solo tome dos frentes del mismo proyecto que no chocan (parte 3 aplicada al avance solo, no solo a mano).

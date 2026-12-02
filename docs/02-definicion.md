@@ -281,6 +281,9 @@ Además de lo que está en *Won't*:
 | Pistas | Lo que guarda un comentario para encontrar el elemento: selector, texto visible, componentes, archivo y línea, captura |
 | Versión nueva lista | Una versión de Iridium armada que espera a que se cierre Iridium para entrar (módulo Compartir, CO-I2) |
 | Puente | El envío de archivos entre la PC y el celular con LocalSend (D-005) |
+| A la vez | Cuántos pasos del avance solo pueden estar trabajando al mismo tiempo, cada uno en un proyecto distinto (frente En paralelo, D-226) |
+| Reserva | Lo que aparta del período cada paso del avance en marcha, según su tamaño, antes de tomar otro (D-226) |
+| Toca | Las carpetas, archivos y documentos que suele cambiar un frente; con eso Iridium sabe qué frentes pueden ir a la vez (D-225) |
 
 ## Preguntas abiertas para el hito 3
 Ordenadas por lo que necesita el MVP primero. El detalle y las fuentes de partida están en `01-exploracion.md` › Pistas para la investigación técnica (hito 3).
