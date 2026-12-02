@@ -55,7 +55,7 @@ function Ventana({ titulo, v }: { titulo: string; v: VentanaUso | null }) {
 
 /**
  * El ritmo de la semana en palabras (R-1): lo que se usa por día y si alcanza hasta el reinicio. Dice primero lo usado y
- * en cuánto tiempo (R-134): recién empezada la semana, «8 % por día» con «6 % usado» parecía un desfase.
+ * en qué día de la semana va (R-134): el promedio es por los días ya empezados, el de hoy entero.
  */
 function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
   const queda = Math.max(0, 100 - semana.usado)
@@ -74,8 +74,8 @@ function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
     <p className="ritmo" data-alcanza={alcanza ? 'si' : 'no'}>
       <Icono nombre={alcanza ? 'check' : 'espera'} />
       <span>
-        Llevás {pc(semana.usado)} en {duracionDias(r.transcurridos)} de semana: unos{' '}
-        <b>{pc(r.porDia)} por día</b> (el ritmo parejo es {pc(r.parejo)}).{' '}
+        Llevás {pc(semana.usado)} en el día {r.transcurridos} de 7: unos <b>{pc(r.porDia)} por día</b> (el
+        ritmo parejo es {pc(r.parejo)}).{' '}
         {alcanza ? (
           <>
             A este ritmo llegas al reinicio: quedan {pc(queda)} para {duracionDias(r.diasQuedan)}, hasta{' '}

@@ -14,9 +14,6 @@ export const RELEER_USO_MS = 5 * 60_000
 /** Al volver a la ventana, el uso se relee si tiene más que esto (Claude Code guarda el suyo un minuto). */
 export const USO_VIEJO_MS = 60_000
 
-/** Lo mínimo transcurrido de la semana para calcular el ritmo: recién empezada, cualquier uso parecería enorme. */
-const TRANSCURRIDO_MINIMO_DIAS = 0.25
-
 /**
  * Si el ritmo de la semana alcanza hasta que se libera (R-1): lo usado por día hasta ahora, lo que se puede usar por
  * día de acá al reinicio y, al ritmo de hasta ahora, cuándo se agotaría. null si no se sabe cuándo se libera.
@@ -24,7 +21,9 @@ const TRANSCURRIDO_MINIMO_DIAS = 0.25
 export function ritmoSemana(semana: VentanaUso | null, ahora: number): RitmoSemana | null {
   if (!semana || semana.libera === null) return null
   const diasQuedan = Math.max(0, (semana.libera - ahora) / DIA)
-  const transcurridos = Math.max(TRANSCURRIDO_MINIMO_DIAS, SEMANA_DIAS - diasQuedan)
+  // Los días de la semana que ya empezaron, el de hoy entero (R-134): 6 % en el primer día son 6 % por día, no el
+  // promedio de las horas (recién empezada, cualquier uso parecería enorme).
+  const transcurridos = Math.min(SEMANA_DIAS, Math.max(1, Math.ceil(SEMANA_DIAS - diasQuedan)))
   const porDia = semana.usado / transcurridos
   const queda = Math.max(0, 100 - semana.usado)
   const alcanzaPorDia = diasQuedan > 0 ? queda / diasQuedan : queda
