@@ -176,7 +176,7 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 ```
 
 - Un ítem de lista que empieza con `**Q-n — título**` (negrita, raya larga), en una línea. Nunca un título `### Q-n` ni texto suelto. Lo demás, en las líneas siguientes, con sangría.
-- La primera línea es `Tipo:` con `decisión`, `consulta`, `prueba`, `tarea` o `formulario`, y después, separadas por ` · `, solo estas palabras: `frena` (si sin la respuesta no podés hacer el Próximo paso), `en pausa` (no cuenta ni avisa hasta que se reactive) y `Frente: <nombre>` (un frente que existe).
+- La primera línea es `Tipo:` con `decisión`, `consulta`, `prueba`, `tarea` o `formulario`, y después, separadas por ` · `, solo estas palabras: `frena` (si sin la respuesta no podés hacer el Próximo paso), `en pausa` (no cuenta ni avisa hasta que se reactive), `provisional` (una prueba que el usuario aprobó provisionalmente: ver Las respuestas) y `Frente: <nombre>` (un frente que existe).
 - **Decisiones:** `Opciones: A) … · B) …` en una línea propia, con la recomendada marcada `(recomendada: por qué)`. Iridium suma siempre **Otro** con texto libre.
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
@@ -186,6 +186,8 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 El formulario de Iridium escribe `# Q-n — <la pregunta tal cual>`, `**Opción:** A) …` (u `Otro: …`), el texto libre y, en pruebas y tareas, cada casilla marcada o no con su nota después de ` — `. Los adjuntos van en `respuestas/Q-n/`.
 
 Al empezar con preguntas abiertas, mirá esa carpeta. Por cada respuesta: aplicala (una decisión va a `decisiones.md`; un trabajo, a `trabajo.md`), sacá la `Q-n` de «Preguntas abiertas» y agregá al final del archivo `> Procesada el AAAA-MM-DD → D-n` (o `T-n`, o el documento que cambió). Esa línea la escribís vos, nunca Iridium; sin ella, la Bandeja la muestra «respondida sin procesar» y el control la marca. Si el usuario responde en el chat una `Q-n`, guardá la respuesta con ese formato y procesala igual. Los archivos de respuesta no se borran.
+
+**Aprobada provisionalmente:** una prueba cuya respuesta dice `**Opción:** Aprobada provisionalmente` (el botón de la Bandeja) se procesa como aprobada: seguí como si anduviera todo y cerrá lo que esperaba (la iteración, el paso de la ruta, el frente). Pero la `Q-n` **no sale** de «Preguntas abiertas»: sumale `provisional` a su `Tipo:` (`Tipo: prueba · provisional · Frente: Compartir`; sin `frena`) y agregá la línea `> Procesada el AAAA-MM-DD → provisional` a la respuesta. Iridium la pliega al final de la Bandeja, en «Para probar con el uso», sin contar ni frenar. Cuando el usuario la prueba, la contesta de nuevo (la respuesta nueva reemplaza a la provisional): procesala como cualquier prueba, y lo que falle va como `T-n` `pendiente` del frente, con la `Q-n` en su `Origen:`.
 
 ### El trabajo: `docs/trabajo.md` (plantilla `plantillas/trabajo.md`)
 

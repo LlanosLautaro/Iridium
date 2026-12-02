@@ -1,4 +1,4 @@
-// I-8 con la app abierta y el motor falso: los frentes (D-063) en el Mapa y en Pendientes, y Postergar una prueba.
+// I-8 con la app abierta y el motor falso: los frentes (D-063) en el Mapa y en Pendientes, y Aprobar provisionalmente una prueba (T-164).
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -144,7 +144,7 @@ test('el Mapa antes del hito 10 con un frente abierto: «Hitos» primero y el fr
   await app.close()
 })
 
-test('Pendientes dice de qué frente es cada pregunta, y Postergar deja la prueba para después (C-62, C-63)', async () => {
+test('Pendientes dice de qué frente es cada pregunta, y Aprobar provisionalmente deja la prueba para probar con el uso (C-62, T-164)', async () => {
   const { app, win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const q4 = win.locator('.resumen .pregunta[data-q="Q-4"]')
@@ -153,19 +153,35 @@ test('Pendientes dice de qué frente es cada pregunta, y Postergar deja la prueb
   await abrirPregunta(q3)
   await expect(q4.locator('.frente-pregunta')).toHaveText('Skills')
   await expect(q3.locator('.frente-pregunta')).toHaveCount(0)
-  // Solo las pruebas tienen Postergar.
-  await expect(q4.getByRole('button', { name: 'Postergar' })).toHaveCount(0)
+  // Solo las pruebas se aprueban provisionalmente.
+  await expect(q4.getByRole('button', { name: 'Aprobar provisionalmente' })).toHaveCount(0)
   await q3.getByRole('checkbox').first().check()
   await win.screenshot({ path: 'test-results/i8-pendientes.png' })
 
-  await q3.getByRole('button', { name: 'Postergar' }).click()
-  await expect(q3.locator('.cab-q')).toContainText('Postergada, sin procesar')
+  await q3.getByRole('button', { name: 'Aprobar provisionalmente' }).click()
+  await expect(q3.locator('.cab-q')).toContainText('Aprobada provisionalmente, sin procesar')
   await abrirPregunta(q3)
-  await expect(q3.locator('.resumen-q')).toContainText('Postergada:')
-  const texto = await readFile(join(raiz, 'Alfa', 'docs', 'respuestas', 'Q-3.md'), 'utf8')
-  expect(texto).toContain('**Opción:** Postergada: tomala como aprobada provisional')
+  await expect(q3.locator('.resumen-q')).toContainText('Aprobada provisionalmente:')
+  const respuesta = join(raiz, 'Alfa', 'docs', 'respuestas', 'Q-3.md')
+  const texto = await readFile(respuesta, 'utf8')
+  expect(texto).toContain('**Opción:** Aprobada provisionalmente: seguí como si anduviera todo')
   expect(texto).toContain('- [x] Abre la galería.')
   expect(texto).toContain('- [ ] Las miniaturas se ven.')
-  await win.screenshot({ path: 'test-results/i8-postergada.png' })
+  await win.screenshot({ path: 'test-results/i8-provisional.png' })
+
+  // La IA la procesa: la prueba sigue abierta con `provisional` y pasa al final, plegada, sin contar (D-230).
+  await writeFile(respuesta, `${texto}\n> Procesada el 2026-12-02 → provisional\n`)
+  const estado = join(raiz, 'Alfa', 'docs', 'estado.md')
+  await writeFile(
+    estado,
+    (await readFile(estado, 'utf8')).replace('Tipo: prueba\n', 'Tipo: prueba · provisional\n'),
+  )
+  const aProbar = win.locator('.resumen details.para-probar')
+  await expect(aProbar.locator('summary')).toContainText('Para probar con el uso 1')
+  await expect(aProbar).not.toHaveAttribute('open', '')
+  await aProbar.locator('summary').click()
+  const q3b = aProbar.locator('.pregunta[data-q="Q-3"]')
+  await expect(q3b.locator('.cab-q')).toContainText('Aprobada provisionalmente')
+  await win.screenshot({ path: 'test-results/i8-para-probar.png' })
   await app.close()
 })

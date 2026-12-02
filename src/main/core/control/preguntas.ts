@@ -13,11 +13,11 @@ const Q_SUELTA = /^(?:\*\*|__)?\s*Q-?\d/
 /** Las palabras que puede llevar `Tipo:` después del tipo. */
 function palabraValida(p: string, frentes: Set<string>): string | null {
   const t = sinAcentos(p.replace(/[*_`]/g, ''))
-  if (/^frena(\s*\(.*\))?$/.test(t) || t === 'en pausa') return null
+  if (/^frena(\s*\(.*\))?$/.test(t) || t === 'en pausa' || t === 'provisional') return null
   const f = /^frente:\s*(.+)$/.exec(t)
   const original = /:\s*(.+?)\s*$/.exec(p)?.[1] ?? ''
   if (f?.[1]) return frentes.has(f[1].replace(/\.$/, '').trim()) ? null : `el frente «${original}» no existe`
-  return `«${p.trim()}» no es una palabra de «Tipo:» (frena, en pausa, Frente: …)`
+  return `«${p.trim()}» no es una palabra de «Tipo:» (frena, en pausa, provisional, Frente: …)`
 }
 
 function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>): Aviso[] {
@@ -90,6 +90,8 @@ function avisosDePregunta(
   for (const p of resto) {
     const mal = palabraValida(p, frentes)
     if (mal) av(primera?.n ?? n, mal)
+    else if (t && t !== 'prueba' && sinAcentos(p.replace(/[*_`.]/g, '').trim()) === 'provisional')
+      av(primera?.n ?? n, '`provisional` va solo en una prueba que el usuario aprobó provisionalmente')
   }
   const frentePropio = cuerpo[1] ? /^\s*Frente:\s*(.+?)\s*$/i.exec(cuerpo[1].texto) : null
   if (frentePropio?.[1] && !frentes.has(sinAcentos(frentePropio[1].replace(/[*_`.]/g, ''))))

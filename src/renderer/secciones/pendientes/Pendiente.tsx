@@ -223,10 +223,10 @@ function Resumen({ p }: { p: PendienteVista }) {
   const elegida = p.opciones.find((o) => o.letra === b.opcion)
   return (
     <div className="resumen-q">
-      {p.postergada && (
+      {p.provisional && (
         <span className="r">
-          <b>Postergada:</b>
-          queda aprobada provisional; la IA la anota con dónde mirar si falla.
+          <b>Aprobada provisionalmente:</b>
+          la IA sigue como si anduviera; la prueba queda para probar con el uso.
         </span>
       )}
       {elegida && (
@@ -336,11 +336,11 @@ export function Pendiente({
       guardarLuego(clave, () => void window.iridium.aMedias(ruta, p.codigo, nuevo).catch(() => {}))
   }
 
-  const enviar = async (forzar = false, postergar = false) => {
+  const enviar = async (forzar = false, provisional = false) => {
     noGuardar(clave)
     setEnvio({ tipo: 'guardando' })
     const r = await window.iridium
-      .responder(ruta, { codigo: p.codigo, borrador: b, huella: p.huella, forzar, postergar })
+      .responder(ruta, { codigo: p.codigo, borrador: b, huella: p.huella, forzar, provisional })
       .catch((e: unknown) => ({ tipo: 'error' as const, mensaje: String(e) }))
     switch (r.tipo) {
       case 'guardado':
@@ -372,7 +372,7 @@ export function Pendiente({
 
   const guardando = envio.tipo === 'guardando'
   const mostrarFormulario = p.estado !== 'respondida' || corrigiendo
-  const frena = p.frena && p.estado !== 'respondida' && !p.enPausa
+  const frena = p.frena && p.estado !== 'respondida' && !p.enPausa && !p.paraProbar
   const conNota = p.opciones.length > 0 || p.puntos.length > 0
 
   return (
@@ -397,10 +397,13 @@ export function Pendiente({
         {p.estado === 'respondida' && !corrigiendo && (
           <span className="senal verde">
             <Icono nombre="check" />
-            {p.postergada ? 'Postergada, sin procesar' : 'Respondida, sin procesar'}
+            {p.provisional ? 'Aprobada provisionalmente, sin procesar' : 'Respondida, sin procesar'}
           </span>
         )}
         {p.estado === 'a-medias' && <span className="senal">A medias</span>}
+        {p.paraProbar && p.estado !== 'respondida' && (
+          <span className="senal">Aprobada provisionalmente</span>
+        )}
         {p.frente && !enFrente && (
           <span className="senal frente-pregunta" title={`Es del frente ${p.frente}`}>
             {p.frente}
@@ -517,15 +520,15 @@ export function Pendiente({
                     alCambiar={(v) => cambiar({ nota: v })}
                   />
                 )}
-                {p.tipo === 'prueba' && !corrigiendo && (
+                {p.tipo === 'prueba' && !corrigiendo && !p.paraProbar && (
                   <button
                     type="button"
                     className="boton sin-fondo"
                     disabled={guardando}
-                    title="La deja para después como aprobada provisional, con lo que marcaste: la IA la anota con dónde mirar si falla"
+                    title="La IA sigue como si anduviera todo; la prueba queda al final, para probar con el uso"
                     onClick={() => void enviar(false, true)}
                   >
-                    Postergar
+                    Aprobar provisionalmente
                   </button>
                 )}
                 {corrigiendo && (

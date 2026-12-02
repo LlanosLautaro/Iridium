@@ -105,7 +105,7 @@ function enTurnos(entradas: readonly Entrada[]): Turno[] {
     const ultimo = turnos.at(-1)
     if (ultimo?.quien === 'ia' && !cortar) ultimo.entradas.push(e)
     else turnos.push({ quien: 'ia', clave: e.id, entradas: [e] })
-    cortar = e.tipo === 'control'
+    cortar = e.tipo === 'control' || e.tipo === 'llego'
   }
   return turnos
 }
@@ -326,6 +326,15 @@ function Final({ e, ruta }: { e: Exclude<EntradaIa, Paso>; ruta: string }) {
   if (e.tipo === 'sin-sesion') return <SinSesion entrada={e} ruta={ruta} />
   if (e.tipo === 'uso-agotado') return <UsoAgotado entrada={e} />
   if (e.tipo === 'control') return <Control entrada={e} />
+  if (e.tipo === 'llego')
+    return (
+      <p className="linea-aviso llego">
+        <Icono nombre="pendientes" />
+        {e.codigos.length === 0
+          ? 'Iridium le avisó lo que llegó mientras trabajaba'
+          : `Iridium le avisó que llegó ${e.codigos.join(', ')} mientras trabajaba`}
+      </p>
+    )
   return <Preguntas entrada={e} ruta={ruta} />
 }
 

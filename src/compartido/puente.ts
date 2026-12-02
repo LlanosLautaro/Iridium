@@ -533,6 +533,11 @@ export type Entrada =
    * sabe (una conversación vieja); si no, lo que siguió mal al terminar la corrección.
    */
   | { tipo: 'control'; id: string; avisos: AvisoControl[]; corrigiendo: boolean }
+  /**
+   * Iridium le avisó a la IA lo que llegó mientras trabajaba (T-148, D-215): las respuestas y los comentarios que
+   * procesa en otro turno; `codigos`, los que nombró.
+   */
+  | { tipo: 'llego'; id: string; codigos: string[] }
 
 /** Una cosa mal escrita que encontró el control: dónde (`docs/estado.md:12`) y qué arreglar. */
 export interface AvisoControl {
@@ -666,8 +671,13 @@ export interface PendienteVista {
   huella: string
   /** El módulo del que es la pregunta (D-063); null si es del núcleo (`docs/estado.md`). */
   frente: string | null
-  /** La respuesta guardada es «Postergada» (D-063). */
-  postergada: boolean
+  /** La respuesta guardada, sin procesar, es «Aprobada provisionalmente» (T-164). */
+  provisional: boolean
+  /**
+   * La IA ya procesó su aprobación provisional y la prueba sigue abierta (D-230): va al final, plegada en «Para probar
+   * con el uso», no cuenta ni frena y se contesta como siempre.
+   */
+  paraProbar: boolean
   /** `en pausa` en su línea `Tipo:` (OR-6): va al final, plegada, y no cuenta. */
   enPausa: boolean
 }
@@ -693,8 +703,8 @@ export interface PedidoResponder {
   huella: string
   /** Reemplazar aunque haya cambiado afuera («Reemplazar con la mía»). */
   forzar: boolean
-  /** Postergar la prueba (D-063): queda aprobada provisional con lo marcado. */
-  postergar?: boolean | undefined
+  /** Aprobar la prueba provisionalmente (T-164, D-230), con lo marcado. */
+  provisional?: boolean | undefined
 }
 
 /** Un lugar de un documento del proyecto: `docs/04-ux.md` en la sección `h-3` (vacío = el principio). */

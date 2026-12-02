@@ -254,6 +254,12 @@
 .en-pausa .pregunta {
   opacity: 0.85;
 }
+/* T-164: debajo del título de «Para probar con el uso», qué son y qué hacer con ellas. */
+.para-probar .nota-grupo {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
 
 /* Respondida, sin procesar: lo elegido en texto, corregible hasta que la IA lo procesa */
 .resumen-q {

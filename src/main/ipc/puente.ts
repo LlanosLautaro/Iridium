@@ -67,6 +67,7 @@ import {
   moverIdea,
   pegarImagenIdea,
 } from '../app/ideas'
+import { leerLoQueEspera } from '../app/lo-que-espera'
 import { mapaDe, pasosSolos, revisionDe } from '../app/mapa'
 import { Pendientes } from '../app/pendientes'
 import { leerPreguntasAbiertas, listarProyectos } from '../app/proyectos'
@@ -84,12 +85,7 @@ import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
-import {
-  INSTRUCCION_CENTRO,
-  INSTRUCCION_SKILLS,
-  instruccionGeneral,
-  instruccionRevision,
-} from '../core/sesiones'
+import { INSTRUCCION_CENTRO, INSTRUCCION_SKILLS, instruccionGeneral } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -628,7 +624,19 @@ export function registrarPuente(s: Servicios): Puente {
         : ruta === enDisco.rutas.skills
           ? INSTRUCCION_SKILLS
           : INSTRUCCION_CENTRO,
-    instruccion: async (ruta) => instruccionRevision(await comentarios.abiertos(ruta)),
+    // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
+    loQueEspera: (ruta) =>
+      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills
+        ? Promise.resolve(null)
+        : leerLoQueEspera(ruta, {
+            respuestas: async (r) => {
+              const lista = await pendientes.proyecto(r)
+              return lista.tipo === 'ok'
+                ? lista.pendientes.filter((q) => q.estado === 'respondida').map((q) => q.codigo)
+                : []
+            },
+            comentarios: (r) => comentarios.codigosAbiertos(r),
+          }),
     ajuste: async (ruta) => (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
     tono: async () => (await s.config.leer()).tono || null,
     apagados: async () => (await s.config.leer()).capacidades.conectoresApagados,

@@ -141,6 +141,14 @@ export class Comentarios {
     return { comentarios, ilegibles: ilegibles.sort() }
   }
 
+  /** Los códigos de los abiertos, del más viejo al más nuevo (lo que espera a la IA, T-148). */
+  async codigosAbiertos(ruta: string): Promise<string[]> {
+    return (await this.leerTodos(ruta)).comentarios
+      .filter((c) => c.estado === 'abierto')
+      .sort((a, b) => a.numero - b.numero)
+      .map((c) => c.codigo)
+  }
+
   async abiertos(ruta: string): Promise<number> {
     return (await this.leerTodos(ruta)).comentarios.filter((c) => c.estado === 'abierto').length
   }

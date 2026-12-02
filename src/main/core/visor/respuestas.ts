@@ -11,7 +11,7 @@
 //   > Procesada el 2026-10-10 → D-33   ← la agrega la IA, nunca el visor
 // La lectura es tolerante: el usuario también puede escribir el archivo a mano.
 
-import { POSTERGADA } from '../../../compartido/respuestas'
+import { PROVISIONAL } from '../../../compartido/respuestas'
 import type { EstadoPregunta, OpcionPregunta } from '../../../compartido/visor'
 import { partirLineas } from './lineas'
 
@@ -82,10 +82,13 @@ export function leerRespuesta(texto: string, codigo: string): RespuestaLeida {
   return { opcion, otro, texto: recortarLineasVacias(resto).join('\n'), imagenes, procesada }
 }
 
-/** `A) 3D` → `A`; `Otro` → `Otro`; `Postergada: …` → `Postergada` (D-063). */
+/**
+ * `A) 3D` → `A`; `Otro` → `Otro`; `Aprobada provisionalmente: …` (T-164) y la de antes, `Postergada: …` (D-063) →
+ * `PROVISIONAL`.
+ */
 function leerOpcionElegida(valor: string): string | null {
   if (/^otro\b/i.test(valor)) return OTRO
-  if (/^postergad[ao]\b/i.test(valor)) return POSTERGADA
+  if (/^(postergad[ao]|aprobad[ao] provisional)/i.test(valor)) return PROVISIONAL
   const m = /^([A-Z])\)/.exec(valor)
   return m?.[1] ?? null
 }

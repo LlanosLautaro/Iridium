@@ -9,7 +9,7 @@
 //   - [ ] Clasifica en Pendientes — no aparece la tarjeta
 //
 //   La nota general.
-import { type Borrador, borradorVacio, LINEA_POSTERGADA } from '../../compartido/respuestas'
+import { type Borrador, borradorVacio, LINEA_PROVISIONAL } from '../../compartido/respuestas'
 import type { OpcionPregunta } from '../../compartido/visor'
 import { leerRespuesta, OTRO } from './visor/respuestas'
 
@@ -46,11 +46,11 @@ export interface PreguntaParaResponder {
   puntos: readonly string[]
 }
 
-/** El archivo de la respuesta. `postergar`: la prueba queda para después (D-063), con lo marcado hasta ahora. */
-export function armarRespuestaDe(q: PreguntaParaResponder, b: Borrador, postergar = false): string {
+/** El archivo de la respuesta. `provisional`: la prueba queda aprobada provisionalmente (T-164), con lo marcado. */
+export function armarRespuestaDe(q: PreguntaParaResponder, b: Borrador, provisional = false): string {
   const partes = [`# ${q.codigo} — ${q.pregunta}`.trimEnd()]
   const elegida = q.opciones.find((o) => o.letra === b.opcion)
-  if (postergar) partes.push(LINEA_POSTERGADA)
+  if (provisional) partes.push(LINEA_PROVISIONAL)
   else if (elegida) partes.push(`**Opción:** ${elegida.letra}) ${elegida.texto}`)
   else if (q.opciones.length > 0 && b.opcion === OTRO) {
     const otro = enUnaLinea(b.otro)

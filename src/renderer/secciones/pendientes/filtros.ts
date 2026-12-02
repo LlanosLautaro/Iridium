@@ -5,7 +5,16 @@ import type { PendienteVista } from '../../../compartido/puente'
 export const TODOS = '*'
 
 /** En pausa (OR-6): al final, plegada y sin contar. Una ya respondida se ve con las respondidas. */
-export const enPausa = (p: PendienteVista) => p.enPausa && p.estado !== 'respondida'
+export const enPausa = (p: PendienteVista) => p.enPausa && p.estado !== 'respondida' && !paraProbar(p)
+
+/**
+ * Aprobada provisionalmente y ya procesada (T-164, D-230): al final, plegada en «Para probar con el uso», sin contar
+ * ni frenar. Una que se contestó de verdad se ve con las respondidas.
+ */
+export const paraProbar = (p: PendienteVista) => p.paraProbar && p.estado !== 'respondida'
+
+/** Las que no van en los grupos de arriba ni cuentan. */
+export const aparte = (p: PendienteVista) => enPausa(p) || paraProbar(p)
 
 /** La clave del filtro del núcleo (las preguntas sin frente). */
 export const NUCLEO = ''
@@ -17,7 +26,7 @@ export const NUCLEO = ''
 export function filtrosPorFrente(
   ps: readonly PendienteVista[],
 ): { clave: string; nombre: string; n: number }[] {
-  const activas = ps.filter((p) => !enPausa(p))
+  const activas = ps.filter((p) => !aparte(p))
   const cuentas = new Map<string, number>()
   for (const p of activas) {
     const clave = p.frente ?? NUCLEO

@@ -125,10 +125,10 @@ const tarjeta = (nombre: string, cambio: Partial<TarjetaProyecto> = {}): Tarjeta
   ...cambio,
 })
 const pendiente = (codigo: string, cambio: Partial<PendienteVista> = {}) =>
-  ({ codigo, estado: 'respondida', postergada: false, ...cambio }) as PendienteVista
+  ({ codigo, estado: 'respondida', provisional: false, paraProbar: false, ...cambio }) as PendienteVista
 
 describe('los proyectos con trabajo listo', () => {
-  it('solo los del framework, sin archivar, sin trabajar ni usarse en VS Code, con respuestas que no son «Más tarde»', async () => {
+  it('solo los del framework, sin archivar, sin trabajar ni usarse en VS Code, con respuestas sin procesar', async () => {
     const tarjetas = [
       tarjeta('Alfa'),
       tarjeta('Beta'),
@@ -144,7 +144,10 @@ describe('los proyectos con trabajo listo', () => {
       Beta: [pendiente('Q-1')],
       Gamma: [pendiente('Q-1')],
       Delta: [pendiente('Q-1')],
-      Zeta: [pendiente('Q-1', { postergada: true })],
+      Zeta: [
+        pendiente('Q-1', { provisional: true }),
+        pendiente('Q-2', { estado: 'sin-responder', paraProbar: true }),
+      ],
       Eta: [pendiente('Q-1')],
       Theta: [pendiente('Q-1')],
     }
@@ -159,6 +162,8 @@ describe('los proyectos con trabajo listo', () => {
     expect(c).toEqual([
       { ruta: 'C:\\P\\Alfa', nombre: 'Alfa', preguntas: ['Q-3', 'Q-5'], desde: 100 },
       { ruta: 'C:\\P\\Beta', nombre: 'Beta', preguntas: ['Q-1'], desde: 200 },
+      // La aprobada provisionalmente se procesa enseguida (D-230); la que queda para probar con el uso, no.
+      { ruta: 'C:\\P\\Zeta', nombre: 'Zeta', preguntas: ['Q-1'], desde: Number.MAX_SAFE_INTEGER },
     ])
   })
 })

@@ -43,6 +43,18 @@ export function leerTipo(contexto: string): TipoLeido {
   }
 }
 
+/**
+ * `provisional` en la línea `Tipo:` (T-164, D-230): una prueba que el usuario aprobó provisionalmente y la IA ya
+ * procesó; sigue abierta para probar con el uso.
+ */
+export function esProvisional(contexto: string): boolean {
+  const m = /^\s*Tipo:\s*(.+)$/i.exec(contexto.split(/\r?\n/, 1)[0] ?? '')
+  return (m?.[1] ?? '')
+    .split(/\s*·\s*/)
+    .slice(1)
+    .some((p) => sinAcentos(p.replace(/[.*_`]/g, '').trim()) === 'provisional')
+}
+
 function limpiarFrente(f: string | null): string | null {
   const t = f?.replace(/[*_`.]/g, '').trim()
   return t ? t : null

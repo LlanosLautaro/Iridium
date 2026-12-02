@@ -4,17 +4,20 @@
 /** «Otro»: la respuesta con palabras propias en una pregunta con opciones. */
 export const OTRO = 'Otro'
 
-/** Una prueba postergada con el botón de Pendientes (D-063): aprobada provisional, con lo que dice. */
-export const POSTERGADA = 'Postergada'
+/**
+ * Una prueba aprobada provisionalmente con el botón de la Bandeja (T-164, D-230; antes «Postergada», D-063): la IA
+ * sigue como si anduviera todo y la prueba queda abierta para probar con el uso.
+ */
+export const PROVISIONAL = 'Aprobada provisionalmente'
 
 /**
- * La línea de la opción de una prueba postergada. Le dice a la IA qué hacer con ella, así no depende de la guía ni de
- * la instrucción de Iridium (también se lee desde VS Code).
+ * La línea de la opción de una prueba aprobada provisionalmente. Le dice a la IA qué hacer con ella, así no depende de
+ * la guía ni de la instrucción de Iridium (también se lee desde VS Code).
  */
-export const LINEA_POSTERGADA =
-  '**Opción:** Postergada: tomala como aprobada provisional; anotala con sus puntos en las pruebas manuales ' +
-  'pendientes del documento de construcción y sumale dónde mirar si falla (archivo, decisión, prueba automática ' +
-  'que lo cubre).'
+export const LINEA_PROVISIONAL =
+  `**Opción:** ${PROVISIONAL}: seguí como si anduviera todo (cerrá lo que esperaba esta prueba) y dejá la pregunta ` +
+  'en «Preguntas abiertas» con `provisional` en su línea `Tipo:`; procesá esta respuesta como siempre, con su línea ' +
+  '«> Procesada el …». El usuario la prueba con el uso y la contesta de nuevo.'
 
 /** Lo que el usuario lleva escrito en un pendiente. */
 export interface Borrador {

@@ -14,7 +14,7 @@ import { usarEstado } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
-import { enPausa, filtrosPorFrente, NUCLEO, TODOS } from './filtros'
+import { aparte, enPausa, filtrosPorFrente, NUCLEO, paraProbar, TODOS } from './filtros'
 import { Pendiente } from './Pendiente'
 
 // Una a medias se queda en su grupo (R-130, R-131): lo que se escribe o se elige se guarda solo y antes la mandaba al
@@ -121,9 +121,10 @@ export function ListaPendientes({
   // Si el frente elegido ya no tiene preguntas, vuelve a Todos.
   const elegido = filtros.some((f) => f.clave === filtro) ? filtro : TODOS
   const delFiltro = (x: PendienteVista) => elegido === TODOS || (x.frente ?? NUCLEO) === elegido
-  const activas = datos.pendientes.filter((x) => !enPausa(x) && delFiltro(x)).sort(masNuevaPrimero)
+  const activas = datos.pendientes.filter((x) => !aparte(x) && delFiltro(x)).sort(masNuevaPrimero)
   const pausadas = datos.pendientes.filter(enPausa).sort(masNuevaPrimero)
-  const vacia = datos.pendientes.length === pausadas.length
+  const aProbar = datos.pendientes.filter(paraProbar).sort(masNuevaPrimero)
+  const vacia = datos.pendientes.length === pausadas.length + aProbar.length
   const grupos = GRUPOS.map((g) => ({ ...g, ps: activas.filter(g.de) })).filter((g) => g.ps.length > 0)
   return (
     <>
@@ -164,6 +165,23 @@ export function ListaPendientes({
             </summary>
             <div className="preguntas">
               {pausadas.map((x) => (
+                <Pendiente key={x.codigo} ruta={p.ruta} p={x} abrirDoc={abrirDoc} />
+              ))}
+            </div>
+          </details>
+        )}
+        {aProbar.length > 0 && (
+          <details className="grupo-q en-pausa para-probar">
+            <summary className="bloque-titulo">
+              <Icono nombre="chev" />
+              Para probar con el uso <span className="cuenta">{aProbar.length}</span>
+            </summary>
+            <p className="nota-grupo">
+              Las aprobaste provisionalmente: la IA siguió como si anduvieran. Contestalas cuando las pruebes;
+              lo que falle vuelve como trabajo del frente.
+            </p>
+            <div className="preguntas">
+              {aProbar.map((x) => (
                 <Pendiente key={x.codigo} ruta={p.ruta} p={x} abrirDoc={abrirDoc} />
               ))}
             </div>

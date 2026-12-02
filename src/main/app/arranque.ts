@@ -292,9 +292,7 @@ export async function candidatosDe(
   for (const t of tarjetas) {
     if (t.archivado || t.framework === null || t.framework === 'viejo') continue
     if (t.preguntas.respondidas === 0 || trabajando.has(t.ruta)) continue
-    const listas = ((await d.pendientes(t.ruta)) ?? []).filter(
-      (p) => p.estado === 'respondida' && !p.postergada,
-    )
+    const listas = ((await d.pendientes(t.ruta)) ?? []).filter((p) => p.estado === 'respondida')
     if (listas.length === 0 || (await d.usadaAfuera(t.ruta))) continue
     const fechas = await Promise.all(listas.map((p) => d.fechaRespuesta(t.ruta, p.codigo)))
     const conocidas = fechas.filter((f): f is number => f !== null)

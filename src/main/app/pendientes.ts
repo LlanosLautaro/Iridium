@@ -8,7 +8,7 @@ import type {
   PendienteVista,
   ResultadoResponder,
 } from '../../compartido/puente'
-import { type Borrador, borradorVacio, POSTERGADA, tieneAlgo } from '../../compartido/respuestas'
+import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
 import type { ContenidoDocumento } from '../../compartido/visor'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
@@ -23,8 +23,12 @@ import { type DocumentosProyecto, motivo } from './visor'
 
 const numero = (codigo: string) => Number(codigo.slice(2))
 
-/** Grupos de W-5, en orden: frenan, sin responder, a medias, respondidas sin procesar y en pausa. */
+/**
+ * Grupos de W-5, en orden: frenan, sin responder, a medias, respondidas sin procesar, en pausa y para probar con el uso
+ * (T-164).
+ */
 function grupo(p: PendienteVista): number {
+  if (p.paraProbar && p.estado !== 'respondida') return 5
   if (p.enPausa && p.estado !== 'respondida') return 4
   if (p.estado === 'respondida') return 3
   if (p.estado === 'a-medias') return 2
@@ -72,7 +76,9 @@ export class Pendientes {
   ): Promise<PendienteVista | null> {
     const leida = leerRespuestaDe(respuesta, q.codigo, q.pregunta)
     const estadoDisco = estadoDe(leida)
-    if (estadoDisco === 'procesada') return null
+    // La aprobada provisionalmente que la IA ya procesó sigue abierta para probar con el uso (D-230).
+    const paraProbar = estadoDisco === 'procesada' && leida?.opcion === PROVISIONAL
+    if (estadoDisco === 'procesada' && !paraProbar) return null
     const { texto, puntos } = partesDelContexto(q.contexto)
     const datos = { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos }
     let estado: PendienteVista['estado'] = estadoDisco === 'respondida' ? 'respondida' : 'sin-responder'
@@ -100,7 +106,8 @@ export class Pendientes {
       huella: huellaDe(respuesta, q.pregunta),
       // El de su línea `Frente:` (OR-3); sin ella, el del `estado.md` donde está escrita (D-063).
       frente: tipo.frente ?? frenteDe(d, documento),
-      postergada: estado === 'respondida' && leida?.opcion === POSTERGADA,
+      provisional: estado === 'respondida' && leida?.opcion === PROVISIONAL,
+      paraProbar,
     }
   }
 
@@ -119,7 +126,9 @@ export class Pendientes {
       const q = leida.pregunta
       // Se mira el disco ahora, no lo que había en memoria: alguien pudo escribirla recién.
       const disco = (await leerSiExiste(ruta, rutaRespuesta(q.codigo)))?.texto ?? null
-      if (estadoDe(leerRespuestaDe(disco, q.codigo, q.pregunta)) === 'procesada') return { tipo: 'procesada' }
+      const enDisco = leerRespuestaDe(disco, q.codigo, q.pregunta)
+      // Una aprobada provisionalmente y procesada se contesta de nuevo, ahora de verdad (D-230).
+      if (estadoDe(enDisco) === 'procesada' && enDisco?.opcion !== PROVISIONAL) return { tipo: 'procesada' }
       if (!p.forzar && huellaDe(disco, q.pregunta) !== p.huella) {
         const actual = await this.pendiente(ruta, q.codigo)
         return actual ? { tipo: 'cambio', pendiente: actual } : { tipo: 'no-esta' }
@@ -128,7 +137,7 @@ export class Pendientes {
       const texto = armarRespuestaDe(
         { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos },
         ajustar(p.borrador, puntos.length),
-        p.postergar === true,
+        p.provisional === true,
       )
       await escribirRespuesta(ruta, q.codigo, texto)
       await this.borradores.quitar(ruta, q.codigo)

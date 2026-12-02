@@ -109,29 +109,73 @@ describe('Pendientes', () => {
     )
   })
 
-  it('Postergar escribe «Postergada» con lo marcado, que le dice a la IA qué hacer (D-063)', async () => {
+  it('Aprobar provisionalmente escribe la respuesta con lo marcado, que le dice a la IA qué hacer (T-164)', async () => {
     const r = await pendientes.responder(carpeta, {
       codigo: 'Q-8',
       borrador: { ...borradorVacio(2), marcas: [true, false] },
       huella: '',
       forzar: false,
-      postergar: true,
+      provisional: true,
     })
-    expect(r).toMatchObject({ tipo: 'guardado', pendiente: { estado: 'respondida', postergada: true } })
+    expect(r).toMatchObject({
+      tipo: 'guardado',
+      pendiente: { estado: 'respondida', provisional: true, paraProbar: false },
+    })
     const texto = await readFile(join(carpeta, 'docs/respuestas/Q-8.md'), 'utf8')
     expect(texto).toMatch(
-      /^# Q-8 — ¿I-4 funciona\?\n\n\*\*Opción:\*\* Postergada: tomala como aprobada provisional;/,
+      /^# Q-8 — ¿I-4 funciona\?\n\n\*\*Opción:\*\* Aprobada provisionalmente: seguí como si anduviera todo/,
     )
-    expect(texto).toContain('dónde mirar si falla')
+    expect(texto).toContain('`provisional` en su línea `Tipo:`')
     expect(texto).toContain('- [x] Abre la app\n- [ ] Clasifica\n')
-    // Respondida normalmente, no es postergada.
+    // Respondida normalmente, no es provisional.
     const q7 = await pendientes.responder(carpeta, {
       codigo: 'Q-7',
       borrador: { ...borradorVacio(0), opcion: 'A' },
       huella: '',
       forzar: false,
     })
-    expect(q7).toMatchObject({ tipo: 'guardado', pendiente: { postergada: false } })
+    expect(q7).toMatchObject({ tipo: 'guardado', pendiente: { provisional: false } })
+  })
+
+  it('procesada, la provisional queda al final para probar con el uso y se contesta de verdad (D-230)', async () => {
+    await pendientes.responder(carpeta, {
+      codigo: 'Q-8',
+      borrador: borradorVacio(2),
+      huella: '',
+      forzar: false,
+      provisional: true,
+    })
+    // La IA la procesa y deja la prueba abierta con `provisional` en su Tipo.
+    const ruta = join(carpeta, 'docs/respuestas/Q-8.md')
+    await writeFile(ruta, `${await readFile(ruta, 'utf8')}\n> Procesada el 2026-12-02 → provisional\n`)
+    await escribir(
+      'docs/estado.md',
+      ESTADO.replace('Tipo: prueba · frena', 'Tipo: prueba · frena · provisional'),
+    )
+    const ps = await leer()
+    expect(ps.map((p) => p.codigo)).toEqual(['Q-7', 'Q-9', 'Q-8'])
+    expect(ps.at(-1)).toMatchObject({ estado: 'sin-responder', paraProbar: true, provisional: false })
+    expect(ps.at(-1)?.borrador.marcas).toEqual([false, false])
+    // Se contesta como siempre: la respuesta de verdad reemplaza a la provisional y la IA la procesa.
+    const r = await pendientes.responder(carpeta, {
+      codigo: 'Q-8',
+      borrador: { ...borradorVacio(2), marcas: [true, true] },
+      huella: ps.at(-1)?.huella ?? '',
+      forzar: false,
+    })
+    expect(r).toMatchObject({ tipo: 'guardado', pendiente: { estado: 'respondida', paraProbar: false } })
+    expect(await readFile(ruta, 'utf8')).toBe(
+      '# Q-8 — ¿I-4 funciona?\n\n- [x] Abre la app\n- [x] Clasifica\n',
+    )
+    // Una procesada de verdad sigue sin poder cambiarse.
+    expect(
+      await pendientes.responder(carpeta, {
+        codigo: 'Q-5',
+        borrador: borradorVacio(0),
+        huella: '',
+        forzar: true,
+      }),
+    ).toEqual({ tipo: 'procesada' })
   })
 
   it('cada pregunta dice de qué frente es: el núcleo (null) o el nombre de su módulo (D-063)', async () => {

@@ -215,6 +215,42 @@ describe('el control (OR-2)', () => {
     expect(r.map((x) => x.archivo)).toEqual(['docs/respuestas/Q-1.md'])
   })
 
+  it('una prueba aprobada provisionalmente: procesada lleva `provisional`, y la palabra no va en otra (T-164)', () => {
+    const provisional = (procesada: boolean) =>
+      `# Q-4 — Probá la primera versión\n\n**Opción:** Aprobada provisionalmente: seguí.\n\n- [ ] Se puede crear una nota\n${
+        procesada ? '\n> Procesada el 2026-12-02 → provisional\n' : ''
+      }`
+    const marcada = ESTADO_BIEN.replace(
+      'Tipo: prueba · Frente: Compartir',
+      'Tipo: prueba · provisional · Frente: Compartir',
+    )
+    const textos = (respuestas: Map<string, string>, estado = ESTADO_BIEN) =>
+      correrControl(archivos({ respuestas }, estado)).map((x) => x.texto)
+    // Procesada sin la palabra: se marca; con ella, bien.
+    expect(textos(new Map([['Q-4', provisional(true)]]))).toEqual([
+      'Q-4: el usuario la aprobó provisionalmente y ya la procesaste: sigue abierta con `provisional` en su «Tipo:»',
+    ])
+    expect(textos(new Map([['Q-4', provisional(true)]]), marcada)).toEqual([])
+    // Sin procesar todavía, o ya contestada de verdad esperando a la IA: bien.
+    expect(textos(new Map([['Q-4', provisional(false)]]))).toEqual([])
+    expect(
+      textos(
+        new Map([['Q-4', '# Q-4 — Probá la primera versión\n\n- [x] Se puede crear una nota\n']]),
+        marcada,
+      ),
+    ).toEqual([])
+    // La palabra sin que el usuario la haya aprobado así, o en algo que no es una prueba.
+    expect(textos(new Map(), marcada)).toEqual([
+      'Q-4: `provisional` va solo en una prueba que el usuario aprobó provisionalmente desde la Bandeja',
+    ])
+    const decision = ESTADO_BIEN.replace('Tipo: decisión · frena', 'Tipo: decisión · provisional')
+    expect(textos(new Map(), decision)).toContain(
+      'Q-3: `provisional` va solo en una prueba que el usuario aprobó provisionalmente',
+    )
+    // Y no cuenta como palabra desconocida.
+    expect(textos(new Map(), decision).some((t) => t.includes('no es una palabra'))).toBe(false)
+  })
+
   it('trabajo.md: falta, estado fuera del vocabulario, frente que no existe y código repetido', () => {
     expect(reglas(archivos({ trabajo: null }))).toEqual([
       'trabajo: falta `docs/trabajo.md` (las ideas y los pendientes)',

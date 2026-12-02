@@ -162,7 +162,7 @@ export const PedidoResponder = z
     borrador: EsquemaBorrador,
     huella: z.string().max(64),
     forzar: z.boolean(),
-    postergar: z.boolean().optional(),
+    provisional: z.boolean().optional(),
   })
   .strict()
 

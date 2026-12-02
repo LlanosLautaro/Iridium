@@ -753,7 +753,7 @@ Estado: descartado (Q-333, D-219: Iridium tiene su propio sistema de diseño, si
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
 
 ## T-148 — Avisos para la IA al empezar un chat
-Estado: pendiente · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: D-215
+Estado: en curso · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: D-215
 Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el framework le dice que mire las respuestas y los comentarios de la Revisión «al empezar», pero en la práctica lee `estado.md` y lo que pide su Próximo paso, y las ideas nuevas, las novedades del framework o una respuesta que llegó con la sesión abierta pueden quedar sin ver. Iridium ya cuenta todo eso para la Bandeja y la tarjeta: alcanza con sumar a la instrucción de cada chat de proyecto una línea con lo que hay (respuestas sin procesar, comentarios abiertos, ideas sin evaluar, novedades del framework), solo si hay algo, y la misma línea al final del turno si llegó algo nuevo mientras trabajaba. Es informar, no pedir trabajo, así que no choca con D-196. Mediano, del frente Orden; lo puede hacer sola una vez aprobada.
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
@@ -823,7 +823,7 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
 
 ## T-164 — Aprobar una prueba provisionalmente
-Estado: pendiente · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
+Estado: en curso · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
 Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 

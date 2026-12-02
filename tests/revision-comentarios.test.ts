@@ -9,6 +9,7 @@ import { leerCitas, mensajeConCitas } from '../src/compartido/citas'
 import { armarMensaje, citaComentario, leerMensaje } from '../src/compartido/mensaje-revision'
 import type { PedidoComentario } from '../src/compartido/revision'
 import { Conversaciones } from '../src/main/app/conversacion'
+import { leerLoQueEspera } from '../src/main/app/lo-que-espera'
 import { contarRevisionAbiertos, leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { Comentarios, revisionElectron } from '../src/main/app/revision/comentarios'
 import { Revision } from '../src/main/app/revision/recibir'
@@ -21,7 +22,7 @@ import {
   leerComentario,
   reabierto,
 } from '../src/main/core/revision/comentario'
-import { instruccionRevision } from '../src/main/core/sesiones'
+import { instruccionLoQueEspera, NADA_ESPERA } from '../src/main/core/sesiones'
 import { proyectoAfectado } from '../src/main/core/vigilancia'
 import { ArchivoRevision } from '../src/main/infra/revision/datos'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
@@ -143,10 +144,11 @@ describe('El mensaje para la IA (W-R4)', () => {
   })
 
   test('la instrucción de la sesión cuenta los abiertos y dice cómo cerrarlos', () => {
-    expect(instruccionRevision(0)).toBeNull()
-    expect(instruccionRevision(1)).toMatch(/^Hay 1 comentario de la Revisión abierto en docs\/revision\//)
-    expect(instruccionRevision(3)).toMatch(/^Hay 3 comentarios .* abiertos/)
-    expect(instruccionRevision(3)).toContain('cerrado por la IA')
+    const con = (comentarios: string[]) => instruccionLoQueEspera({ ...NADA_ESPERA, comentarios })
+    expect(con([])).toBeNull()
+    expect(con(['R-1'])).toContain('Hay 1 comentario de la Revisión abierto en docs/revision/ (R-1')
+    expect(con(['R-1', 'R-2', 'R-3'])).toMatch(/Hay 3 comentarios .* abiertos/)
+    expect(con(['R-1'])).toContain('cerrado por la IA')
   })
 })
 
@@ -328,7 +330,8 @@ describe('Con carpetas', () => {
       registro: new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json')),
       preguntas: leerPreguntasAbiertas,
       alCambio: () => {},
-      instruccion: async (ruta) => instruccionRevision(await contarRevisionAbiertos(ruta)),
+      loQueEspera: (ruta) =>
+        leerLoQueEspera(ruta, { respuestas: async () => [], comentarios: (r) => armar().codigosAbiertos(r) }),
     })
     await c.seguir(alfa, {})
     expect(opciones[0]?.instruccion).toMatch(/Trabajás desde Iridium.* Hay 2 comentarios de la Revisión/)

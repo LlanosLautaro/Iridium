@@ -38,19 +38,100 @@ export const INSTRUCCION_SKILLS =
   'no dejes preguntas en un estado.md.'
 
 /**
- * Lo que se suma a la instrucción cuando el proyecto tiene comentarios de la Revisión abiertos (H-R6, D-048): así la IA
- * los encuentra sin que Iridium toque el `CLAUDE.md` del proyecto. null si no hay.
+ * Lo que espera a la IA en un proyecto (T-148, D-215), con los mismos lectores que la Bandeja y la tarjeta: las
+ * respuestas sin procesar (sin las «Más tarde»), los comentarios de la Revisión abiertos, las ideas `nueva` sin evaluar
+ * y las novedades del framework que le tocan (sus títulos).
  */
-export function instruccionRevision(abiertos: number): string | null {
-  if (abiertos <= 0) return null
-  const cuantos = abiertos === 1 ? 'Hay 1 comentario' : `Hay ${abiertos} comentarios`
-  return (
-    `${cuantos} de la Revisión ${abiertos === 1 ? 'abierto' : 'abiertos'} en docs/revision/ (R-n.md, con su captura): ` +
-    'son comentarios del usuario sobre la app. Leelos, resolvelos y cerralos: Estado `cerrado` y una línea en ' +
-    'Historia («- AAAA-MM-DD HH:MM — cerrado por la IA: qué hiciste»). Cerrado es solo lo que quedó hecho de ' +
-    'verdad: si lo dejás para después, creá su T-n, Estado `anotado` y «- AAAA-MM-DD HH:MM — anotado por la IA: T-n (por qué ' +
-    'después)»; cuando ese T-n quede hecho, cerralo.'
-  )
+export interface LoQueEspera {
+  respuestas: string[]
+  comentarios: string[]
+  ideas: string[]
+  novedades: string[]
+}
+
+export const NADA_ESPERA: LoQueEspera = { respuestas: [], comentarios: [], ideas: [], novedades: [] }
+
+/** Con mucho volumen, cuántos códigos se nombran antes de decir «y N más» (D-215 › Consecuencias). */
+const CODIGOS_A_LA_VISTA = 5
+
+function listaCorta(codigos: readonly string[]): string {
+  const vistos = codigos.slice(0, CODIGOS_A_LA_VISTA).join(', ')
+  const resto = codigos.length - CODIGOS_A_LA_VISTA
+  return resto > 0 ? `${vistos} y ${resto} más` : vistos
+}
+
+/** Cada cosa que espera, en una frase; las respuestas y los comentarios se procesan, lo demás solo se menciona. */
+function frasesDe(e: LoQueEspera): string[] {
+  const frases: string[] = []
+  const r = e.respuestas.length
+  if (r > 0)
+    frases.push(
+      `${r === 1 ? 'Hay 1 respuesta' : `Hay ${r} respuestas`} del usuario sin procesar en docs/respuestas/ ` +
+        `(${listaCorta(e.respuestas)}): ${r === 1 ? 'procesala' : 'procesalas'} como dice el framework.`,
+    )
+  const c = e.comentarios.length
+  if (c > 0)
+    frases.push(
+      `${c === 1 ? 'Hay 1 comentario' : `Hay ${c} comentarios`} de la Revisión ${c === 1 ? 'abierto' : 'abiertos'} en ` +
+        `docs/revision/ (${listaCorta(e.comentarios)}, con su captura): son del usuario sobre la app. Leelos, ` +
+        'resolvelos y cerralos: Estado `cerrado` y una línea en Historia («- AAAA-MM-DD HH:MM — cerrado por la IA: qué ' +
+        'hiciste»). Cerrado es solo lo que quedó hecho de verdad: si lo dejás para después, creá su T-n, Estado ' +
+        '`anotado` y «- AAAA-MM-DD HH:MM — anotado por la IA: T-n (por qué después)»; cuando ese T-n quede hecho, cerralo.',
+    )
+  const i = e.ideas.length
+  if (i > 0)
+    frases.push(
+      `${i === 1 ? 'Hay 1 idea nueva' : `Hay ${i} ideas nuevas`} sin evaluar en docs/trabajo.md (${listaCorta(e.ideas)}): ` +
+        'no son para ahora, seguí con tu trabajo; tenelas en cuenta si tocan lo que hacés.',
+    )
+  const n = e.novedades.length
+  if (n > 0)
+    frases.push(
+      `El framework tiene ${n === 1 ? '1 novedad' : `${n} novedades`} que este proyecto todavía no aplicó ` +
+        `(${listaCorta(e.novedades.map((t) => `«${t}»`))}): no son para ahora; el usuario las pide con Ponerse al día.`,
+    )
+  return frases
+}
+
+/**
+ * Lo que se suma a la instrucción de un chat de proyecto al abrir la sesión (T-148, D-215): solo si hay algo. Informa,
+ * no pide trabajo nuevo (D-196): las ideas y las novedades solo se mencionan.
+ */
+export function instruccionLoQueEspera(e: LoQueEspera): string | null {
+  const frases = frasesDe(e)
+  return frases.length === 0
+    ? null
+    : `Lo que te espera en este proyecto (lo cuenta Iridium): ${frases.join(' ')}`
+}
+
+/** Lo que llegó después de lo que ya se le dijo a la IA: solo lo nuevo de cada lista. */
+export function loQueLlego(antes: LoQueEspera, ahora: LoQueEspera): LoQueEspera {
+  const nuevos = (a: readonly string[], b: readonly string[]) => b.filter((x) => !a.includes(x))
+  return {
+    respuestas: nuevos(antes.respuestas, ahora.respuestas),
+    comentarios: nuevos(antes.comentarios, ahora.comentarios),
+    ideas: nuevos(antes.ideas, ahora.ideas),
+    novedades: nuevos(antes.novedades, ahora.novedades),
+  }
+}
+
+/** Si lo que llegó merece otro turno: solo lo que se procesa (respuestas y comentarios); lo demás espera al próximo chat. */
+export function llegoParaProcesar(e: LoQueEspera): boolean {
+  return e.respuestas.length > 0 || e.comentarios.length > 0
+}
+
+export const ENCABEZADO_LLEGO = 'Mientras trabajabas llegó esto (lo cuenta Iridium):'
+
+/** El mensaje que se le manda a la IA al terminar un turno si llegó algo para procesar mientras trabajaba (D-215). */
+export function mensajeLoQueLlego(e: LoQueEspera): string {
+  return [ENCABEZADO_LLEGO, '', ...frasesDe(e).map((f) => `- ${f}`)].join('\n')
+}
+
+/** Los códigos de un mensaje de lo que llegó (al leer una conversación guardada), o null si no es uno. */
+export function leerMensajeLoQueLlego(texto: string): string[] | null {
+  if (!texto.startsWith(ENCABEZADO_LLEGO)) return null
+  const codigos = texto.match(/\b[QRT]-\d+\b/g) ?? []
+  return [...new Set(codigos)]
 }
 
 /** El mensaje de Seguí: el `CLAUDE.md` del proyecto le dice que lea `estado.md` (F-1). */
