@@ -253,7 +253,9 @@
   line-height: 16px;
   text-align: center;
 }
-.act > .gira-act {
+/* Frentes (R-137): el robot abajo a la derecha si el avance solo tiene algo para tomar en el proyecto, como en las tarjetas del Mapa */
+.act > .gira-act,
+.act > .robot-act {
   top: auto;
   bottom: 2px;
   right: 1px;
@@ -265,7 +267,8 @@
   background: var(--fondo);
   color: var(--acento);
 }
-.act > .gira-act .ic {
+.act > .gira-act .ic,
+.act > .robot-act .ic {
   width: 11px;
   height: 11px;
   filter: none;

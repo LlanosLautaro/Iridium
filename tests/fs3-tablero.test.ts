@@ -5,10 +5,12 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { TamanoPaso } from '../src/compartido/puente'
 import { Documentos } from '../src/main/app/documentos'
 import { mapaDe } from '../src/main/app/mapa'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
-import { queSigue, tieneParaSola } from '../src/renderer/secciones/proyecto/frentes'
+import { AJUSTE_AVANCE_INICIAL, NINGUNO_APAGADO } from '../src/main/core/avance'
+import { frentesConAvance, queSigue, tieneParaSola } from '../src/renderer/secciones/proyecto/frentes'
 
 let raiz: string
 
@@ -145,5 +147,27 @@ describe('El tablero Frentes (FS-I3)', () => {
     // Uno que espera una pregunta no cuenta.
     const espera = galeria.map((p) => (p.marcas?.sola ? { ...p, espera: 'Q-5' } : p))
     expect(tieneParaSola(espera, ['chico', 'mediano', 'grande'])).toBe(false)
+  })
+
+  it('el robot de la pestaña Frentes cuenta los frentes que el avance solo va a tomar (R-137)', async () => {
+    const m = await mapa()
+    const ajuste = {
+      ...AJUSTE_AVANCE_INICIAL,
+      prendido: true,
+      tamanos: ['chico', 'mediano', 'grande'] as TamanoPaso[],
+    }
+    // Galería tiene un paso `sola` chico; Avisos, ninguno.
+    expect(frentesConAvance(m.frentes, raiz, ajuste, NINGUNO_APAGADO)).toBe(1)
+    // Con el avance solo apagado en Ajustes, en el proyecto o en ese frente, no hay robot.
+    expect(frentesConAvance(m.frentes, raiz, { ...ajuste, prendido: false }, NINGUNO_APAGADO)).toBe(0)
+    expect(frentesConAvance(m.frentes, raiz, ajuste, { proyectos: [raiz], frentes: [] })).toBe(0)
+    expect(
+      frentesConAvance(m.frentes, raiz, ajuste, {
+        proyectos: [],
+        frentes: [{ ruta: raiz, carpeta: 'galeria' }],
+      }),
+    ).toBe(0)
+    // Si Ajustes no deja tomar lo chico, tampoco.
+    expect(frentesConAvance(m.frentes, raiz, { ...ajuste, tamanos: ['grande'] }, NINGUNO_APAGADO)).toBe(0)
   })
 })

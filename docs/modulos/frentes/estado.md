@@ -101,6 +101,11 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - Solo cuenta lo que se crea con Nuevo proyecto: una carpeta que aparece por otro lado (copiada, clonada) empieza prendida, como hasta ahora.
 - Pruebas: Vitest `fs-nuevos.test.ts` (3) y `en-paralelo.test.ts` al día; Playwright `fs1-avance.spec.ts` (elegir «apagados», crear Delta y verlo apagado, con Alfa sin cambiar; capturas `fs1-nuevos-apagados.png` y `fs1-nuevo-apagado.png`). Probado en Q-353 (2026-12-02), todo anduvo. Desde R-135, con el avance solo apagado solo se ve el interruptor.
 
+### El robot en la pestaña Frentes (2026-12-02, R-137)
+- La barra de secciones del proyecto muestra el robot abajo a la derecha de la pestaña Frentes cuando el avance solo tiene algo para tomar en ese proyecto: la misma cuenta que el robot de las tarjetas (prendido en Ajustes, en el proyecto y en el frente, con un paso `sola` de un tamaño permitido). Al pasar el mouse dice «la IA avanza sola en un frente» (o en N); el lector de pantalla oye «Frentes, la IA avanza sola». Con el avance solo apagado no lee nada.
+- `frentes.ts` › `avanceDelFrente` y `frentesConAvance` (la regla, ahora compartida con el Mapa); `Mapa.tsx` › `useFrentesConAvance`.
+- Pruebas: Vitest `fs3-tablero.test.ts` (la cuenta, con cada forma de apagarlo); Playwright `fs3-tablero.spec.ts` (el robot en la pestaña y que se va al apagar el único frente que avanza solo; captura `fs3-robot-barra.png`).
+
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.
 

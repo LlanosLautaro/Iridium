@@ -226,12 +226,20 @@ test('el centro: el interruptor, las preguntas arriba y el camino con el código
   await expect(camino.locator('.tramo.foco .pie-paso')).toHaveText(/^T-11\s*mediano\s*sola$/)
   await expect(camino.locator('.tramo.rama .pie-paso')).toHaveText('chico')
   await win.screenshot({ path: 'test-results/fs3-tablero.png' })
+  // La pestaña Frentes de la barra lleva el robot: el avance solo tiene algo para tomar en el proyecto (R-137).
+  const pestana = win.locator('nav.actividad').getByRole('button', { name: /^Frentes/ })
+  await expect(pestana.locator('.robot-act')).toHaveCount(1)
+  await expect(pestana).toHaveAttribute('aria-label', 'Frentes, la IA avanza sola')
+  await expect(pestana).toHaveAttribute('title', /la IA avanza sola en un frente/)
+  await win.locator('nav.actividad').screenshot({ path: 'test-results/fs3-robot-barra.png' })
 
   // Apagar el frente cambia la tarjeta: «apagada» en lugar del robot.
   await frente.getByRole('switch', { name: 'Avanza sola' }).uncheck()
   await expect(
     columna.getByRole('tab', { name: 'Galería', exact: true }).locator('.marcas-tarjeta'),
   ).toHaveText(/apagada\s*2/)
+  // Era el único que avanzaba solo: la pestaña pierde el robot.
+  await expect(pestana.locator('.robot-act')).toHaveCount(0)
 
   // Las flechas pasan de una tarjeta a otra.
   await columna.getByRole('tab', { name: 'Galería', exact: true }).press('ArrowDown')

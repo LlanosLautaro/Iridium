@@ -9,6 +9,7 @@ import { SECCIONES, SECCIONES_PROYECTO, type SeccionDeProyecto } from '../seccio
 import { ejecutarProyecto, nombreEjecutar } from '../secciones/proyecto/ejecutar'
 import { mismaRuta } from '../secciones/proyecto/enlaces'
 import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
+import { useFrentesConAvance } from '../secciones/proyecto/Mapa'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
@@ -29,6 +30,7 @@ function BotonActividad({
   cifra = 0,
   gira = false,
   alerta = false,
+  robot = false,
   alTocar,
 }: {
   activa: boolean
@@ -46,6 +48,8 @@ function BotonActividad({
   gira?: boolean
   /** Algo salió mal y hay que mirarlo: Git no pudo juntar lo de las dos PC (D-222). En naranja. */
   alerta?: boolean
+  /** El avance solo tiene algo para tomar en este proyecto: el robot abajo a la derecha de Frentes (R-137). */
+  robot?: boolean
   alTocar: () => void
 }) {
   return (
@@ -53,7 +57,7 @@ function BotonActividad({
       type="button"
       className={activa ? 'act elegida' : 'act'}
       title={`${nombre}${detalle}${n > 0 ? ` · ${n} ${queCuenta}` : ''}`}
-      aria-label={`${nombre}${n > 0 ? `, ${n} ${queCuenta}` : ''}`}
+      aria-label={`${nombre}${n > 0 ? `, ${n} ${queCuenta}` : ''}${robot ? ', la IA avanza sola' : ''}`}
       aria-current={activa ? 'page' : undefined}
       onClick={alTocar}
     >
@@ -65,6 +69,11 @@ function BotonActividad({
       )}
       {cifra > 0 && (
         <span className={alerta ? 'cifra-act ambar' : 'cifra-act'}>{cifra > 99 ? '99+' : cifra}</span>
+      )}
+      {robot && (
+        <span className="robot-act" aria-hidden="true">
+          <Icono nombre="robot" />
+        </span>
       )}
       {gira && (
         <span className="gira-act" aria-hidden="true">
@@ -137,6 +146,7 @@ function BarraActividad() {
   const revision = tarjeta?.revision ?? 0
   const { sinResponder, frenan } = tarjeta?.preguntas ?? SIN_PREGUNTAS
   const git = useGitDeLaBarra(seccion === 'proyecto' ? ruta : null)
+  const solos = useFrentesConAvance(seccion === 'proyecto' ? ruta : null)
   if (seccion === 'proyecto' && ruta) {
     const boton = (s: SeccionDeProyecto) => (
       <BotonActividad
@@ -150,7 +160,9 @@ function BarraActividad() {
               ? ` · ${frenan === 1 ? 'una frena' : `${frenan} frenan`} el proyecto`
               : s.id === 'git'
                 ? git.detalle
-                : ''
+                : s.id === 'mapa' && solos > 0
+                  ? ` · la IA avanza sola en ${solos === 1 ? 'un frente' : `${solos} frentes`}`
+                  : ''
         }
         icono={s.icono}
         n={
@@ -176,6 +188,7 @@ function BarraActividad() {
         cifra={s.id === 'git' ? git.cambios : 0}
         gira={s.id === 'git' && git.sincronizando}
         alerta={s.id === 'git' && git.alerta}
+        robot={s.id === 'mapa' && solos > 0}
         punto={s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : 'gris'}
         alTocar={() => irASeccion(ruta, s.id)}
       />

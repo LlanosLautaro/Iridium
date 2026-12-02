@@ -19,7 +19,7 @@ import { Icono } from '../../ui/Icono'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
-import { queSigue, tieneParaSola } from './frentes'
+import { avanceDelFrente, frentesConAvance, queSigue } from './frentes'
 
 type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
 
@@ -206,14 +206,36 @@ function detalleDe(f: FrenteMapa): string {
 function useAvance(ruta: string): (f: FrenteMapa) => Tarjeta['avance'] {
   const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
   const apagados = usarEstado((s) => s.preferencias.avanceApagado)
-  return (f) => {
-    // Un frente hecho entra si le queda algo por hacer (D-193).
-    if (f.error || (f.estado === 'en uso' && !queSigue(f.pasos))) return null
-    if (apagados.frentes.some((x) => x.ruta === ruta && x.carpeta === f.clave)) return 'apagada'
-    // Un frente en pausa lo pausó el usuario: el motor no lo toca (D-193).
-    if (!ajuste.prendido || apagados.proyectos.includes(ruta) || f.estado === 'en pausa') return null
-    return tieneParaSola(f.pasos, ajuste.tamanos) ? 'sola' : null
-  }
+  return (f) => avanceDelFrente(f, ruta, ajuste, apagados)
+}
+
+/**
+ * Cuántos frentes del proyecto abierto tienen algo que el avance solo va a tomar (R-137): el robot de la pestaña Frentes
+ * en la barra de secciones. Lee el mismo mapa que la sección, y lo relee cuando cambian los documentos.
+ */
+export function useFrentesConAvance(ruta: string | null): number {
+  const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
+  const apagados = usarEstado((s) => s.preferencias.avanceApagado)
+  const [mapa, setMapa] = useState<MapaProyecto | null>(null)
+  const leer = useCallback(() => {
+    if (!ruta || !ajuste.prendido) return setMapa(null)
+    void window.iridium
+      .mapa(ruta)
+      .then((m) => {
+        mapasLeidos.set(ruta, m)
+        setMapa(m)
+      })
+      .catch(() => setMapa(null))
+  }, [ruta, ajuste.prendido])
+  useEffect(leer, [leer])
+  useDocsCambian(ruta ?? '', leer)
+  if (!ruta || !ajuste.prendido || mapa?.tipo !== 'mapa') return 0
+  return frentesConAvance(
+    mapa.frentes.filter((f) => !archivado(f)),
+    ruta,
+    ajuste,
+    apagados,
+  )
 }
 
 /** El que cambió último, arriba (FS-6); a la misma fecha, el orden del Mapa (el frente en curso primero). */

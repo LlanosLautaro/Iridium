@@ -50,7 +50,7 @@
 **Biblioteca (D-228, D-231):** PL-I3 construida: la skill `biblioteca` con su índice, las dos recetas, el repaso de las maquetas y dónde buscar, con su control. Probada con Haiku: al pedirle una maqueta la cargó solo y leyó solo el repaso. Espera Q-355; después, verla desde Iridium.
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Orden (2026-12-02):** OR-I6 construida: al abrir un chat, la IA recibe lo que la espera (respuestas sin procesar, comentarios, ideas nuevas, novedades del framework) y, si respondés algo mientras trabaja, Iridium se lo avisa al terminar. OR-I7 construida: **Aprobar provisionalmente** reemplaza a Postergar y la prueba queda en «Para probar con el uso» (D-232). Esperan Q-356.
-**Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. D-220 (cómo empiezan los proyectos nuevos) probado en Q-353. R-135 y R-136 cerrados: el avance solo apagado muestra solo su interruptor y el ajuste del botón se llama «Mostrar el botón de apagar la PC».
+**Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. D-220 (cómo empiezan los proyectos nuevos) probado en Q-353. R-135 y R-136 cerrados: el avance solo apagado muestra solo su interruptor y el ajuste del botón se llama «Mostrar el botón de apagar la PC». R-137 cerrado: la pestaña Frentes lleva el robot cuando el avance solo tiene algo para tomar en el proyecto.
 **En paralelo (D-224 a D-229):** PA-I1 hecha: el avance solo toma hasta 2 pasos a la vez (de 1 a 4, en Ajustes), cada uno en un proyecto distinto, también mientras usás Iridium y nunca en el proyecto que tenés abierto; 4 sesiones quietas ocupan unos 800 MB. PA-I2 construida: la tarjeta de Inicio dice «▶ Avanzando sola · <el paso>», su menú tiene Frenar el avance y el aviso al volver ya no cuenta lo que pasó con vos delante; espera Q-354 (tu prueba de una tarde).
 
 ## Preguntas abiertas
@@ -62,6 +62,7 @@
   - [ ] Nunca toma un paso del proyecto que tenés abierto
   - [ ] El menú de esa tarjeta tiene Frenar el avance, y lo detiene
   - [ ] Si estuviste delante todo el tiempo, al volver no aparece «Mientras no estabas»; si te fuiste un rato, aparece con lo que hizo
+  - [ ] En un proyecto con algo para avanzar solo, la pestaña Frentes de la izquierda tiene el robotito abajo a la derecha (R-137)
 - **Q-355 — Mirá la biblioteca en Iridium y pedí una maqueta en un proyecto**
   Tipo: prueba · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Detalle: `modulos/plantillas/estado.md` › PL-I3.
