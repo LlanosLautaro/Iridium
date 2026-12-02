@@ -44,6 +44,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Medir la calidad de Capacidades (paso 8)
 - [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande)
 - [ ] Ver mejor en la conversación cuando la IA delega en un subagente, con prioridad baja (T-156, mediano, sola)
+- [ ] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
+- [ ] Pasar la maqueta de la conversación al código, con tu visto bueno (T-140, T-141, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

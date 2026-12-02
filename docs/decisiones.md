@@ -4152,3 +4152,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** una línea `**Toca:**` en la cabecera del `estado.md` de cada frente, con rutas entre comillas invertidas separadas por ` · ` (o «nada fuera de su carpeta»); una ruta vale por todo lo que contiene y no lleva comodines. No van los documentos generales, la carpeta del frente ni lo que todo cambio atraviesa (el puente, los tipos compartidos). Dos frentes chocan si comparten una ruta o una contiene a la otra; Iridium lo calcula al leer el mapa y Frentes lo dice debajo del nombre de cada frente con algo por hacer: con cuáles puede ir a la vez, con cuáles no y qué comparten, y cuáles no dicen qué tocan. El control pide la línea en el frente en curso o con un paso por hacer y marca lo mal escrito. Novedad para los proyectos con frentes.
 **Motivo:** saber de un vistazo qué puede ir junto antes de la parte 3, sin una segunda lista que se desfase (D-175).
 **Consecuencias:** cambia el framework con su lector, su control y sus pruebas en el mismo cambio (D-086). Los frentes de Iridium con algo por hacer ya dicen qué tocan. La parte 3 usa estos choques para decidir qué dos frentes del mismo proyecto puede mandar a la vez.
+
+## D-234 — Las ideas aprobadas sin frente pasan a frentes
+- **Fecha:** 2026-12-02
+- **Ámbito:** general
+- **Hito o paso:** 10; pedido del usuario en el chat
+- **Estado:** vigente
+
+**Contexto:** el usuario pidió transformar las ideas aprobadas en frentes abiertos y preparar el frente para pasar Iridium a Android. Había nueve ideas aprobadas sin frente (T-9, T-13, T-14, T-82, T-95, T-140, T-141, T-160, T-161), más el puente (T-8).
+**Decisión:**
+1. **Frentes nuevos, con su carpeta, su ruta y lo que tocan:** Android (T-9, T-8, T-13, T-14; producto hermano, `en curso`, con la propuesta escrita, espera Q-358), Plugins (T-95), Demo (T-82) y Novedades (T-160), los tres `pendiente`.
+2. **Lo que ya tiene frente va a su ruta:** T-140 y T-141 (la conversación) a Paridad, y T-161 (aprobar mostrando lo que se aprueba) a Orden. Abrir un frente para una o dos tareas chicas de una sección que ya existe duplica la documentación sin ganar nada.
+3. **Linux se separa de T-9** como T-167, del Núcleo: no es del celular y no tiene flujos propios.
+4. **Lo que no es idea sigue como estaba:** T-30 a T-36 (lo que quedó de la definición) y T-162.
+**Motivo:** que cada idea aprobada tenga un camino en el Mapa y que el avance solo pueda tomar sus pasos sin el usuario (las propuestas y las maquetas van `sola`).
+**Consecuencias:** prefijos nuevos en `README.md` (`AN`, `PG`, `DE`, `NV`). El frente Android cambia la arquitectura cuando llegue su diseño técnico (las funciones de la pantalla, también por la red).

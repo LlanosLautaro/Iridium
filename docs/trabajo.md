@@ -36,11 +36,12 @@ Estado: hecho · Fecha: 2026-10-21 · Origen: `00-idea.md`, D-064
 Las skills locales compartidas, verlas y administrarlas desde Iridium: el frente Skills (D-064, D-068). Elegir las skills de cada proyecto y adaptar las públicas siguen en T-33 (C-46 a C-48).
 
 ## T-8 — Puente PC–celular
-Estado: pendiente · Fecha: 2026-10-21 · Origen: `00-idea.md`, D-003, D-005 · Tamaño: grande
+Estado: pendiente · Frente: Android · Fecha: 2026-10-21 · Origen: `00-idea.md`, D-003, D-005
 APKs, archivos, textos, notificaciones; quizás instalar desde la PC. Should: del celular a la PC y la misma pieza para otro proyecto y otra app (C-41, C-42).
 
-## T-9 — Iridium para Linux o para el celular
-Estado: pendiente · Idea: IA · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-30 · Tamaño: grande
+## T-9 — Iridium en el celular (Android)
+Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-21 · Origen: `00-idea.md`, Q-30
+Pasada a frente el 2026-12-02 (D-234): el celular es el frente Android; Linux sigue aparte como T-167.
 Evaluada el 2026-11-25: Linux es mediano (Electron arma para Linux, pero hay que revisar lo que hoy es de Windows: el instalador, las rutas con variables, la consola de abajo y Usar la PC) y necesita una PC con Linux para probarlo. El celular es otra app que habla con la PC: grande, va con el Puente (T-8). Necesita que digas si alguna de las dos te sirve hoy.
 Linux sale casi gratis porque Electron es multiplataforma; el celular es otra app: pantalla chica y Claude Code no corre ahí, así que hablaría con la PC.
 
@@ -61,12 +62,12 @@ Estado: descartado · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.m
 Aunque la app principal sea propia.
 
 ## T-13 — Mandar tareas desde el celular con Dispatch
-Estado: pendiente · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md` · Tamaño: chico
+Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: usar Dispatch (mandarle tareas a Claude desde el celular) en vez de construir algo propio. Investigar si esas tareas llegan a Claude Code en esta PC y cómo las vería Iridium es chico, del Puente (T-8); usarlo necesita tu cuenta y tu celular, así que no va directo.
 Usar Dispatch en vez de construir algo propio para eso.
 
 ## T-14 — Puente: avisos y descargas de APK
-Estado: pendiente · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md` · Tamaño: mediano
+Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: avisar con ntfy cuando se arma un APK y publicarlo en un lugar fijo para que Obtainium lo actualice en el celular. Mediano, del Puente (T-8), y se apoya en Abrir, que ya arma las apps solas. No va directo: necesita una app Android tuya que se arme y tu celular para probarlo.
 Avisar con ntfy cuando termina un APK, con el enlace para bajarlo; publicar los APK en un lugar fijo y que Obtainium los actualice solo en el celular.
 
@@ -398,7 +399,7 @@ Hecho el 2026-11-27: la receta «Las pruebas no ocupan la pantalla del usuario»
 Evaluada el 2026-11-18; aprobada en Q-209 (D-150): frente Plantillas, piezas modulares por tipo de app; la primera, las pruebas sin ventanas. Detrás de Arranque, antes de Abrir. La app de la que habla también es de Electron, como Iridium, y abre la ventana de cada prueba a la vista. Electron no tiene un modo «sin ventana»: lo que hace Iridium (D-072) es una receta en su propio código, que se prende solo durante las pruebas (`IRIDIUM_OCULTA`): la ventana fuera de la pantalla, sin botón en la barra de tareas y sin foco, y las consolas escondidas. Se puede llevar a cualquier proyecto, pero cambia según el tipo de app: una página que se prueba con Playwright ya corre sin ventana con solo pedirlo; una app de escritorio de Electron necesita la receta; una herramienta de consola no abre ventanas; otras apps de escritorio, lo que su motor permita. Propuesta: una regla en el framework («las pruebas no ocupan la pantalla del usuario») con la receta por tipo en `referencias/08-calidad.md` y `07-construccion.md`, que la IA aplica al armar las pruebas de cualquier proyecto y al retomar uno que ya las tiene. El tipo de app es el mismo dato que va a declarar el frente Abrir (D-148); unas plantillas por tipo de app son una idea más grande, aparte.
 
 ## T-82 — Una demo en vivo al instalar Iridium
-Estado: pendiente · Idea: usuario · Fecha: 2026-11-18 · Tamaño: grande
+Estado: pendiente · Frente: Demo · Idea: usuario · Fecha: 2026-11-18
 Sin `sola`: necesita que decidas qué muestra la demo, con qué proyecto de prueba y qué motores (cuesta uso de tu cuenta).
 
 ## T-83 — Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea
@@ -456,7 +457,7 @@ Evaluada el 2026-11-26: un frente nuevo de pantallas por hito; la primera, el ta
 Hoy un documento largo (como la clasificación MoSCoW de un hito 2) solo se puede leer y contestar con una pregunta: no hay forma cómoda de revisarlo y corregirlo. La idea es sumar cuestionarios o pantallas específicas para ciertas partes de ciertos hitos: por ejemplo, un tablero de decisiones del MVP con columnas (Must, Should, Could, Won't, postergar como idea) donde se arrastran los casos, o una pantalla de métricas para las fases de rendimiento. El usuario lo ve como un frente de mejora grande y casi sin costo.
 
 ## T-95 — plugins por proyecto, similares a los mods de claude desktop
-Estado: pendiente · Idea: usuario · Fecha: 2026-11-21 · Tamaño: grande
+Estado: pendiente · Frente: Plugins · Idea: usuario · Fecha: 2026-11-21
 Sin `sola`: es una función nueva grande que hay que definir con vos (qué puede hacer un plugin y dónde se ve) antes de construirla; conviene abrirla como frente.
 
 ## T-96 — una muestra de como se ve el chat de Claude desktop, el + despliega esas opciones, el resto nosotros lo tenemos parecido.
@@ -712,13 +713,13 @@ Desde el menú de la tarjeta, Skills › Framework y Archivos, Pasar al framewor
 Hecho el 2026-11-26: Actualizar al framework (menú de la tarjeta, Skills › Framework y el recuadro de una carpeta simple) ya no manda nada: abre el proyecto en una conversación nueva («Conversación nueva», con Volver a la anterior) y deja citado «Framework · Pasar al framework» arriba del campo; sale cuando lo mandás, solo o con lo que escribas. Mientras la IA lo pasa, Skills › Framework sigue diciendo «Actualizando…».
 
 ## T-140 — Los mensajes intermedios de la IA, con otra letra que la respuesta final
-Estado: pendiente · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: chico, sola
+Estado: pendiente · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
 Evaluada el 2026-11-27: chico, del Núcleo (la conversación). Primero una maqueta de la conversación con los mensajes intermedios más chicos y apagados, que tenés que mirar; con tu visto bueno, pasarla al código es chico y puede ir sola.
 Elegido el 2026-11-30: va junto con T-141, en la misma maqueta de la conversación.
 Hoy lo que la IA dice mientras trabaja («Ahora edito…») se ve igual que su respuesta final. Como en Claude Code o Codex, los intermedios irían más chicos o apagados, como si fuera respondiendo a medida que avanza; la respuesta final queda como está. Se prueba primero en una maqueta de la conversación.
 
 ## T-141 — Decir en vivo qué hace la IA («Buscando», «Leyendo», «Editando código»)
-Estado: pendiente · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110 · Tamaño: chico, sola
+Estado: pendiente · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
 Evaluada el 2026-11-27: mediano, del Núcleo (la conversación). Las herramientas con nombre propio (buscar, leer, editar) ya dicen qué hacen y pueden tener su texto desde el primer día; el registro de unos días solo hace falta para los comandos de consola. El registro puede ir solo; los textos finales y cómo se ve el paso los mirás vos antes de pasarlos al código.
 Elegido el 2026-11-30 (en el chat): sin el registro de unos días. Las herramientas con nombre propio tienen su texto fijo y los comandos de consola, una lista corta por cómo empiezan (`git` → «Guardando en Git», `pnpm test` → «Corriendo las pruebas», `grep` → «Buscando», `pnpm build` → «Armando la app»…); lo que no está en la lista dice «Usando la consola» y se suma cuando aparezca. No gasta uso: sale de lo que Iridium ya recibe de cada herramienta. Va junto con T-140: una sola maqueta de la conversación con las dos cosas, que mirás como `Q-n`; con tu visto bueno, al código.
 Mientras la IA trabaja, el paso dice «Buscando» o «Editando código» en vez de «Usó N herramientas»; al terminar queda como hoy.
@@ -807,11 +808,11 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: el registro de hoy lo confirma: varios «Arranca Iridium» sin un «Cierra» antes (11:41, 13:27, 14:17, 14:39, 16:08), o sea cierres que no pasaron por el cierre normal, y no dice por qué ni qué quedaba corriendo. Primero, sumar al registro el motivo de cada caída (la ventana o un proceso que se cae, un error sin atrapar) y, cada pocos minutos con la PC cargada, cuántos procesos hijos siguen vivos (Claude Code, node, pruebas) y el procesador; con un par de casos se arregla la causa. Mediano, del núcleo; la parte de los registros puede ir sola, el arreglo espera esos casos.
 
 ## T-160 — Las novedades como changelog en Acerca de y en cada proyecto
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114 · Tamaño: mediano
+Estado: pendiente · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
 El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: en Ajustes › Acerca de, plegado al final, con lo que trajo cada versión; y en cada proyecto, en su barra de la izquierda, el suyo, con lo no visto resaltado. No gasta uso de la IA: es leer lo que ya está (el texto de cada versión y los commits o el `estado.md` de cada proyecto), sin pedirle nada. Mediano, del núcleo; va primero en la maqueta (dónde va en la barra del proyecto y qué cuenta como «visto»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119 · Tamaño: grande
+Estado: pendiente · Frente: Orden · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
 
 ## T-162 — «Continuar» tarda en arrancar la IA
@@ -832,3 +833,7 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 
 ## T-166 — hay un probable error de cara al uso de la computadora como capacidad, no sé si contemplamos el caso de uso que más de una IA pueda llegar a pedir el uso de la computadora en iridium, en dicho cao entrariamos en conflicto creo
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+
+## T-167 — Iridium para Linux
+Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
+La parte de Linux de T-9, separada al abrir el frente Android. Electron arma para Linux; hay que revisar lo que hoy es de Windows (el instalador, las rutas, la consola de abajo y Usar la PC) y probarlo en una PC con Linux.

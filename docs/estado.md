@@ -44,8 +44,13 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción de las partes 1 y 2 (PA-I1 hecha; PA-I2 y PA-I3 construidas, esperan Q-354) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 1. Propuesta (escrita, espera Q-358) | en curso |
+| Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
+| Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
+| Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-02, las ideas aprobadas, en frentes (D-234):** cuatro frentes nuevos con su ruta: **Android** (Iridium en el celular, con el puente; su propuesta está escrita y espera Q-358), **Plugins** (T-95), **Demo** (T-82) y **Novedades** (T-160). T-140 y T-141 fueron a la ruta de Paridad y T-161 a la de Orden; Linux se separó como T-167. Las propuestas y las maquetas de los frentes nuevos pueden ir solas.
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
 **Biblioteca (D-228, D-231):** PL-I3 construida: la skill `biblioteca` con su índice, las dos recetas, el repaso de las maquetas y dónde buscar, con su control. Probada con Haiku: al pedirle una maqueta la cargó solo y leyó solo el repaso. Espera Q-355. **Verla desde Iridium, propuesta:** `modulos/plantillas/ux-biblioteca.md` con tres maquetas en Diseño (grupo «Biblioteca (propuesta)»); espera Q-357.
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
@@ -83,9 +88,14 @@
   Contexto: `modulos/plantillas/ux-biblioteca.md` › Dónde va. Las maquetas, en Diseño › «Biblioteca (propuesta)»: la lista por áreas con buscador, una entrada abierta y un catálogo de muestra. Comentá con F8 lo que cambiarías de ellas.
   Opciones: A) En Skills, debajo de Framework (recomendada: es de toda la PC como las skills, y el chat de Skills sirve para preguntar sobre una entrada) · B) Un ícono propio en la barra de la izquierda · C) Dentro de Diseño de cada proyecto
 
+- **Q-358 — ¿Cómo llega Iridium al celular?**
+  Tipo: decisión · Frente: Android
+  Contexto: `modulos/android/propuesta.md`. En todas, la IA sigue trabajando en la PC y el celular es una ventana a ella: ve tus proyectos, la Bandeja, las ideas y el chat, y manda lo tuyo. Con la PC apagada, el celular no tiene a quién hablarle.
+  Opciones: A) Primero en el navegador del celular por tu red privada (Tailscale), después como APK (recomendada: reusa casi toda la pantalla de hoy y anda en semanas) · B) Directo una app Android propia (la mejor integración, pero otra app entera que mantener y más larga) · C) Iridium entero en el celular, sin la PC (no depende de la PC, pero pierde Claude Code y la API se paga aparte) · D) Por ahora alcanza con Remote Control de Claude (gratis y ya existe, pero solo el chat)
+
 ## Próximo paso
-Procesar Q-354 (cerrar PA-I2 y PA-I3 y medir la calidad de las partes 1 y 2 de En paralelo), Q-355 (cerrar PL-I3), Q-356 (cerrar OR-I6 y OR-I7) y Q-357 (dónde va la biblioteca; planear PL-I4) cuando lleguen. Si no llegó ninguna, tomar de la ruta de un frente en curso algo que no dependa de ellas (las ideas nuevas de `trabajo.md` las evalúa la revisión del avance solo).
-**Leer antes:** el Próximo paso del `estado.md` del frente de cada respuesta que llegó (`modulos/paralelo/`, `modulos/plantillas/`, `modulos/orden/`).
+Procesar Q-354 (cerrar PA-I2 y PA-I3 y medir la calidad de las partes 1 y 2 de En paralelo), Q-355 (cerrar PL-I3), Q-356 (cerrar OR-I6 y OR-I7) Q-357 (dónde va la biblioteca; planear PL-I4) y Q-358 (cerrar la propuesta de Android y escribir su definición) cuando lleguen. Si no llegó ninguna, tomar de la ruta de un frente en curso algo que no dependa de ellas (las ideas nuevas de `trabajo.md` las evalúa la revisión del avance solo).
+**Leer antes:** el Próximo paso del `estado.md` del frente de cada respuesta que llegó (`modulos/paralelo/`, `modulos/plantillas/`, `modulos/orden/`, `modulos/android/`).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
