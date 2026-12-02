@@ -18,3 +18,4 @@
 | Pulido | sección | 1. Propuesta | `modulos/pulido/` |
 | Biblioteca (antes Plantillas) | plugin (el framework) | reabierto como Biblioteca (D-216) | `modulos/plantillas/` |
 | Tipos de proyecto | plugin (el framework) | 1. Propuesta | `modulos/tipos/` |
+| En paralelo | sección, con su parte en el framework | 1. Propuesta | `modulos/paralelo/` |

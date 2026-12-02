@@ -4035,3 +4035,17 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. El color tiñe el nombre y el borde de la imagen en la conversación; nada más.
 **Motivo:** es solo de quien habla y está siempre al lado de su nombre, así que no se confunde con un aviso.
 **Consecuencias:** la pieza «Imagen de perfil» en el design system, con dos medidas nuevas (`--alto-perfil`, `--alto-perfil-grande`). Hoy hay una sola fuente de IA (Claude): si algún día hay otra, cada una tendrá su imagen y su color.
+
+## D-224 — Una IA independiente por frente, preparada por el framework, y el avance solo en paralelo
+- **Fecha:** 2026-12-02
+- **Ámbito:** general (frente En paralelo; precisa D-021)
+- **Hito o paso:** 10; Q-346 (Otro, en el chat)
+- **Estado:** vigente
+
+**Contexto:** `research/subagentes-y-paralelo.md`: el plan 5x usa un 2 % de la semana y el avance solo trabaja de a uno, solo con ninguna IA trabajando. Q-346 ofrecía un frente de subagentes.
+**Decisión:** el usuario eligió otro camino:
+1. **El avance solo trabaja aunque haya otras IA trabajando** (T-155), en proyectos distintos.
+2. **Una IA por frente, no subagentes:** el framework prepara los frentes para ir en paralelo (qué toca cada uno y cuáles no chocan, T-158), y cada frente que puede ir junto con otro lo hace una **sesión independiente**, con su conversación, no un subagente de la que los preparó (T-157).
+3. Los subagentes no se suman como herramienta; **mostrarlos mejor en la conversación** queda como trabajo de prioridad baja del frente Paridad (T-156).
+**Motivo:** los frentes ya reparten el trabajo en partes con límites claros, que es lo que Anthropic recomienda dividir; una sesión por frente gasta como una conversación normal y no de 3 a 10 veces más. Una sesión independiente se ve en Iridium, se puede retomar, deja sus `Q-n` y sigue aunque otra termine o se corte; un subagente vive dentro de la que lo lanzó, no se ve y muere con ella.
+**Consecuencias:** frente nuevo, En paralelo (`modulos/paralelo/`). Cambia D-021 (una conversación por proyecto) cuando llegue T-157: lo que haga falta (copias aparte del repositorio, cómo no se pisan `estado.md`, `trabajo.md` ni los números de `Q-n`, `D-n` y `T-n`) se decide en su definición.

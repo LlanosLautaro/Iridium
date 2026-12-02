@@ -784,17 +784,19 @@ Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. Depende de que exista un juego para probarla y de la parte de juegos de la Biblioteca.
 
 ## T-155 — El avance solo en paralelo
-Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
 Hoy el avance solo toma un paso a la vez y solo si ninguna IA trabaja, así que mientras el usuario trabaja en cualquier proyecto queda quieto. Que tome hasta N pasos a la vez, en proyectos distintos, aunque haya otra sesión trabajando; N y el tope de la semana en Ajustes › Capacidades. Mediano.
 
-## T-156 — Agentes propios del framework, y verlos trabajar
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+## T-156 — Ver mejor los subagentes en la conversación
+Estado: pendiente · Idea: IA · Frente: Paridad · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, Q-346
+Prioridad baja (Q-346): sin agentes propios; solo que la conversación muestre mejor cuando la IA delega en un subagente (qué hace y qué gastó), como un bloque propio. Lo de antes, como estaba:
 El complemento de Iridium trae subagentes definidos: un verificador que prueba los criterios de aceptación con la suite entera (y un tope de vueltas) antes de pedir la prueba al usuario, y un investigador para el hito 3 y `research/`, varios en paralelo. La conversación muestra cada subagente con lo que hace y lo que gastó (hoy solo se ve la línea «Agent»). Mediano a grande.
 
 ## T-157 — Dos frentes del mismo proyecto a la vez
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
 
-## T-158 — El framework dice cuándo delegar en subagentes
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+## T-158 — Preparar los frentes para avanzar en paralelo
+Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
+Cambiado por Q-346: el framework dice qué toca cada frente (carpetas, archivos, documentos) y la IA marca cuáles pueden ir a la vez porque no chocan, para que Iridium los dé a IAs independientes. Lo de antes, como estaba:
 Una sección corta en `SKILL.md`: dividir por contexto y no por rol, un verificador con criterios concretos y tope de vueltas para cerrar cada iteración, flujos dinámicos solo para auditorías grandes (calidad, el control en todos los proyectos), cada agente en paralelo dueño de sus archivos. Con su novedad. Chico.
