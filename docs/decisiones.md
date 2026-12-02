@@ -4141,3 +4141,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. **Para probar con el uso** sale de la respuesta, no de la palabra: una pregunta abierta con su respuesta provisional ya procesada va plegada al final de la Bandeja, sin contar ni frenar, aunque la IA se olvide de `provisional`. El control lo marca (y la palabra en algo que no es una prueba aprobada así). La respuesta de verdad reemplaza a la provisional, aunque esta tenga «Procesada».
 **Motivo:** que la IA y el usuario vean lo mismo, sin gastar turnos en lo que no hay que procesar; y que una prueba aprobada provisionalmente nunca se pierda.
 **Consecuencias:** cambia el framework (`provisional` en `Tipo:` y cómo se procesa la respuesta) con su lector y su control, en el mismo cambio (D-086). No hace falta novedad: ningún proyecto tiene que cambiar nada.
+
+## D-233 — Cómo dice cada frente qué toca y cómo se calcula qué puede ir a la vez
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente En paralelo; framework
+- **Hito o paso:** 10; parte 2 del frente (T-158, PA-I3); decisión técnica de la IA dentro de D-226
+- **Estado:** vigente
+
+**Contexto:** la definición (D-226 › Parte 2) pide que cada frente diga qué toca y que Iridium calcule qué frentes pueden ir a la vez. `modulos/paralelo/ux.md` y `diseno-tecnico.md` › Parte 2.
+**Decisión:** una línea `**Toca:**` en la cabecera del `estado.md` de cada frente, con rutas entre comillas invertidas separadas por ` · ` (o «nada fuera de su carpeta»); una ruta vale por todo lo que contiene y no lleva comodines. No van los documentos generales, la carpeta del frente ni lo que todo cambio atraviesa (el puente, los tipos compartidos). Dos frentes chocan si comparten una ruta o una contiene a la otra; Iridium lo calcula al leer el mapa y Frentes lo dice debajo del nombre de cada frente con algo por hacer: con cuáles puede ir a la vez, con cuáles no y qué comparten, y cuáles no dicen qué tocan. El control pide la línea en el frente en curso o con un paso por hacer y marca lo mal escrito. Novedad para los proyectos con frentes.
+**Motivo:** saber de un vistazo qué puede ir junto antes de la parte 3, sin una segunda lista que se desfase (D-175).
+**Consecuencias:** cambia el framework con su lector, su control y sus pruebas en el mismo cambio (D-086). Los frentes de Iridium con algo por hacer ya dicen qué tocan. La parte 3 usa estos choques para decidir qué dos frentes del mismo proyecto puede mandar a la vez.

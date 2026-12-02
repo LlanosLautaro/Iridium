@@ -3,6 +3,7 @@
 **Tipo:** sección
 **Última actualización:** 2026-11-02
 **Nivel de protección:** hereda P2 (no suma nada que salga de la PC).
+**Toca:** `src/renderer/marco/ajustes/Apariencia.tsx` · `src/renderer/estilos/base.css` · `docs/diseno/tokens.css`
 
 ## Progreso
 | Paso | Estado | Documento |

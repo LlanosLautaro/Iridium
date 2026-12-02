@@ -59,3 +59,25 @@ termino?: number           // nuevo: cuándo terminó la sesión
 - **Gastar más rápido de lo esperado:** dos pasos a la vez gastan el período al doble. Lo frenan las reservas, «Deja libre» y el tope de la semana, que siguen como hoy; si con el uso real se queda corto, se sube la reserva.
 - **Una sesión tuya que empieza justo después de que el avance tomó dos:** gastás de lo mismo. Las reservas no te cuentan (gastás y se ve en el uso); si molesta, «Deja libre» es el ajuste para eso.
 - **El proyecto «que usás» mal detectado:** si dejás un proyecto abierto en pantalla y no tocás Iridium durante 10 minutos (leyendo, por ejemplo), deja de contar como usado y puede tomarse; al volver, lo ves trabajar en su conversación y lo podés frenar.
+
+# Parte 2 — Cada frente dice qué toca (T-158)
+
+**Fecha:** 2026-12-02
+**Estado:** cerrado (las decisiones, en D-233)
+**Base:** `definicion.md` › Parte 2 y `ux.md` › Parte 2.
+
+## Las decisiones
+1. **El formato:** una línea `**Toca:**` en la cabecera del `estado.md` del frente (antes del primer `##`), con rutas relativas a la carpeta del proyecto entre comillas invertidas y separadas por ` · `, o «nada fuera de su carpeta». Una ruta vale por todo lo que tiene adentro: sin comodines.
+2. **Qué no va:** los documentos generales (los tocan todos; su reparto es de la parte 3), la carpeta del propio frente y lo que todo cambio atraviesa sin ser del frente (el puente entre procesos, los tipos compartidos). Lo último no lo puede saber el control en cada proyecto: lo dice el framework, porque si se nombra, todos chocan con todos y la línea no sirve.
+3. **Qué choca:** dos frentes chocan si una ruta de uno es igual a una del otro o la contiene (`src/core` con `src/core/fotos.ts`; `src/core` no contiene `src/core-viejo`). Lo que se muestra es la ruta más precisa de cada par. Lo calcula `core/toca.ts` al armar el mapa y va en cada `FrenteMapa` (`toca`, `choques`); la pantalla solo elige qué decir entre los frentes con algo por hacer (no archivados, R-91).
+4. **El control** (`control/toca.ts`) marca lo mal escrito (con su línea) en todos los frentes y la falta de la línea solo en el frente `en curso` o con un paso `[ ]` en su ruta (o en una rama): los demás la reciben cuando se vuelva a trabajar en ellos, como la ruta (D-139).
+5. **La novedad** «Cada frente dice qué toca» (`Solo si: docs/modulos`) se la pide a los proyectos con frentes; Iridium se puso al día en el mismo cambio.
+
+Descartado: que la IA escriba también con qué frentes puede ir cada uno (dos lugares que se desfasan, D-175); leer lo que toca del historial de git (cambia con cada commit y no dice lo que va a tocar); contar los documentos generales como choque (todos chocarían con todos).
+
+## Las piezas
+- **`src/main/core/toca.ts`:** `leerToca(texto, carpeta)`, `compartido(a, b)` y `choquesDeFrentes(frentes)`.
+- **`src/main/core/control/toca.ts`:** la regla `toca`.
+- **`src/main/app/mapa.ts`:** `toca` y `choques` en cada frente.
+- **`src/renderer/secciones/proyecto/Mapa.tsx`:** `ALaVez`, debajo de la cabecera del frente.
+- **El framework:** `SKILL.md` › La ruta de un frente (Lo que toca), `referencias/modulos.md`, `plantillas/modulo/estado.md` y `novedades.md`.

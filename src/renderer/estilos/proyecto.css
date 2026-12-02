@@ -238,6 +238,22 @@
 .aparte-mapa {
   margin-top: var(--esp-6);
 }
+/* Con qué frentes puede ir a la vez (En paralelo, PA-5): una nota bajo la cabecera, sin competir con el camino */
+.a-la-vez {
+  margin: calc(var(--esp-3) * -1) 0 var(--esp-4);
+  color: var(--texto-2);
+  font: var(--estilo-meta);
+}
+.a-la-vez p {
+  margin: 0;
+}
+.a-la-vez code {
+  font: var(--estilo-codigo);
+}
+.a-la-vez .sin-toca,
+.a-la-vez.sin-toca {
+  color: var(--texto-3);
+}
 /* Los títulos de trabajo.md, tal cual: los largos bajan de renglón (D-143) */
 .lista-mapa .titulo-fila {
   white-space: normal;

@@ -74,3 +74,35 @@ El `▶` va en el color de lo activo, donde va el punto de «● Trabajando»: n
 - Elegir a mano qué proyectos puede tomar a la vez: alcanza con los interruptores por proyecto y por frente de hoy (FS-3).
 - Ver la fila de lo que tomaría después (Could del avance solo, va con el tablero).
 - Lo de las partes 2 y 3 (qué toca cada frente, dos frentes del mismo proyecto).
+
+# Parte 2 — Cada frente dice qué toca (T-158)
+
+**Fecha:** 2026-12-02
+**Estado:** escrita por la IA con lo aprobado en la definición (D-226 › Parte 2); las decisiones chicas, en D-233. Se ve en la prueba de Q-354.
+
+## Puntos de entrada
+- **Ver con qué frentes puede ir a la vez uno:** Frentes, debajo del nombre del frente elegido. No hay pantalla ni ajuste propio.
+- **Cambiar lo que toca un frente:** lo escribe la IA en el `estado.md` del frente (`**Toca:**`); el usuario no lo edita.
+
+### PA-5 — Saber qué frentes pueden avanzar juntos
+Como usuario quiero ver, en cada frente, con cuáles otros puede trabajar una IA al mismo tiempo sin pisarse.
+- [ ] Debajo del nombre del frente, en letra chica: **«Puede ir a la vez con Búsqueda y Notas»** (los frentes con algo por hacer que no comparten nada de lo que tocan).
+- [ ] Por cada uno con el que choca: **«No va a la vez con Avisos: los dos tocan `src/core/fotos.ts`»** (lo primero que comparten y «y N más»; la lista entera al pasar el mouse).
+- [ ] Los que todavía no dicen qué tocan: **«Sin saber qué toca: Notas»**, en gris.
+- [ ] Si el frente elegido no dice qué toca, una sola línea gris: «Todavía no se sabe con qué frentes puede ir a la vez: la IA escribe lo que toca la próxima vez que trabaje en él.»
+- [ ] Un frente archivado (sin nada por hacer) no lo dice ni cuenta para los demás; si es el único con algo por hacer, tampoco aparece.
+- [ ] Los documentos generales (`estado.md`, `trabajo.md`, `decisiones.md`, los de los hitos) no cuentan como choque.
+
+## La forma
+```
+Galería   En curso                                  [● ] Avanza sola
+Puede ir a la vez con Búsqueda
+No va a la vez con Avisos: los dos tocan src/core/fotos.ts y 1 más
+Sin saber qué toca: Notas
+◯ Ver las fotos en una grilla                                 mediano
+```
+Usa las letras y grises de la cabecera del frente: no hace falta una pieza nueva.
+
+## Lo que no entra
+- Elegir a mano dos frentes y mandarlos a la vez: es la parte 3 (T-157).
+- Que el avance solo tome dos frentes del mismo proyecto: Could, después de la parte 3.

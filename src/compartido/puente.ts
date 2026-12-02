@@ -792,6 +792,10 @@ export interface FrenteMapa {
   preguntas: PreguntaMapa[]
   /** La fecha de `**Última actualización:**` de su `estado.md` (`2026-11-22`): el que cambió último va arriba (FS-6). */
   actualizado: string | null
+  /** Lo que dice su `**Toca:**` (T-158, D-233), sin lo mal escrito; null si no lo tiene. */
+  toca: string[] | null
+  /** Los otros frentes con los que comparte algo de lo que toca, y qué (lo calcula Iridium, D-175). */
+  choques: { clave: string; en: string[] }[]
 }
 
 export type MapaProyecto =

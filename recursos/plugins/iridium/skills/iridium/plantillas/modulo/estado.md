@@ -3,6 +3,7 @@
 **Tipo:** sección / plugin / producto hermano
 **Última actualización:** AAAA-MM-DD
 **Nivel de protección:** hereda P_ / sube a P_ (motivo, reflejado en `perfil-proyecto.md` general)
+**Toca:** `carpeta/propia/` · `archivo/propio.ts` (o «nada fuera de su carpeta»; ver `SKILL.md` › La ruta de un frente)
 
 ## Progreso
 | Paso | Estado | Documento |

@@ -798,7 +798,7 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Ori
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
 
 ## T-158 — Preparar los frentes para avanzar en paralelo
-Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
+Estado: en curso · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cambiado por Q-346: el framework dice qué toca cada frente (carpetas, archivos, documentos) y la IA marca cuáles pueden ir a la vez porque no chocan, para que Iridium los dé a IAs independientes. Lo de antes, como estaba:
 Una sección corta en `SKILL.md`: dividir por contexto y no por rol, un verificador con criterios concretos y tope de vueltas para cerrar cada iteración, flujos dinámicos solo para auditorías grandes (calidad, el control en todos los proyectos), cada agente en paralelo dueño de sus archivos. Con su novedad. Chico.
 

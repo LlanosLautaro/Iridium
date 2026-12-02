@@ -3,6 +3,7 @@
 **Tipo:** sección (atraviesa la app y la forma de trabajar; D-091)
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2.
+**Toca:** `src/main/core/control/` · `src/main/app/control.ts` · `src/main/app/lo-que-espera.ts` · `src/main/core/pendientes.ts` · `src/main/core/responder.ts` · `src/renderer/secciones/pendientes/` · `recursos/plugins/iridium/skills/iridium/`
 
 ## Progreso
 | Paso | Estado | Documento |

@@ -27,6 +27,7 @@ import {
   type PasoLeido,
 } from '../core/mapa'
 import { leerRuta, listasDelMapa, origenDeFrente, type PasoRuta, textoSinCodigos } from '../core/ruta'
+import { choquesDeFrentes, leerToca } from '../core/toca'
 import { leerTrabajo } from '../core/trabajo'
 import { textoPlano } from '../core/visor/lineas'
 import { ordenDeDocumentos } from './documentos'
@@ -250,6 +251,8 @@ function frentesDe(
           : `${x.modulo.ruta} no tiene camino: le faltan la sección «Ruta» y la tabla «Progreso».`,
       preguntas: [],
       actualizado: fecha,
+      toca: leerToca(x.modulo.texto, x.modulo.carpeta)?.rutas ?? null,
+      choques: [],
     }
   })
   // Una fila que cita su carpeta y ya empezó, pero su `estado.md` no está (lo borraron o lo movieron, MA-12).
@@ -268,8 +271,12 @@ function frentesDe(
       error: `No se encuentra ${documento}, que nombra la tabla «Módulos» de docs/estado.md.`,
       preguntas: [],
       actualizado: null,
+      toca: null,
+      choques: [],
     })
   }
+  const choques = choquesDeFrentes(frentes)
+  for (const f of frentes) f.choques = choques.get(f.clave) ?? []
   const activo = frentes.findIndex((f) => f.estado === 'en curso')
   if (activo > 0) frentes.unshift(...frentes.splice(activo, 1))
   // Cada pregunta abierta va a su frente (por el nombre de la tabla o la carpeta), o al que espera; si no, al Núcleo.

@@ -3,6 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2
+**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
 ## Progreso
 | Paso | Estado | Documento |

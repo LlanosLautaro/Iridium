@@ -3,6 +3,7 @@
 **Tipo:** sección
 **Última actualización:** 2026-11-25
 **Nivel de protección:** hereda P2
+**Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |

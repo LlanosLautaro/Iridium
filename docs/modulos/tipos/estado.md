@@ -3,6 +3,7 @@
 **Tipo:** plugin (el framework), con lo que Iridium lee de él
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2
+**Toca:** `src/compartido/tipos-proyecto.ts` · `src/main/core/control/ficha.ts` · `src/renderer/secciones/proyectos/NuevoProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/`
 
 ## Progreso
 | Paso | Estado | Documento |

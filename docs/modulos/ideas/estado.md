@@ -3,6 +3,7 @@
 **Tipo:** sección (las ideas y los enlaces para revisar de cada proyecto; D-127)
 **Última actualización:** 2026-11-27
 **Nivel de protección:** hereda P2.
+**Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css`
 
 ## Progreso
 | Paso | Estado | Documento |

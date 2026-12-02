@@ -3,6 +3,7 @@
 **Tipo:** sección
 **Última actualización:** 2026-11-20
 **Nivel de protección:** hereda P2. Editar una skill la cambia para todos los proyectos: cada cambio va con git y se puede deshacer (D-018).
+**Toca:** `src/main/core/skills.ts` · `src/main/app/skills.ts` · `src/renderer/secciones/skills/`
 
 ## Progreso
 | Paso | Estado | Documento |

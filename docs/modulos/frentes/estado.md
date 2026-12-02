@@ -3,6 +3,7 @@
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2.
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |

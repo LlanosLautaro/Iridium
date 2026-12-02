@@ -3,6 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -10,10 +11,10 @@
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
 | 2. Definición | hecho (Q-348 A, D-226) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
-| 4. UX | hecho para la parte 1 (D-227) | `ux.md` |
-| 5. Diseño técnico | hecho para la parte 1 (D-229) | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | descartado para la parte 1 (usa piezas que ya existen) | — |
-| 7. Construcción | en curso (PA-I1 hecha; PA-I2 construida, espera Q-354) | este archivo |
+| 4. UX | hecho para las partes 1 (D-227) y 2 (D-233) | `ux.md` |
+| 5. Diseño técnico | hecho para las partes 1 (D-229) y 2 (D-233) | `diseno-tecnico.md` |
+| 6. UI (solo si hay piezas nuevas) | descartado para las partes 1 y 2 (usan piezas que ya existen) | — |
+| 7. Construcción | en curso (PA-I1 hecha; PA-I2 y PA-I3 construidas, esperan Q-354) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -22,6 +23,7 @@
 **UX y diseño técnico de la parte 1 (D-227, D-229):** el mismo motor con una lista de pasos en marcha, uno nuevo por minuto como mucho, las reservas restadas antes de elegir y el proyecto que usás apartado 10 minutos.
 **PA-I1 hecha (2026-12-02):** el motor ya toma hasta «A la vez» pasos en proyectos distintos, también mientras usás Iridium, sin tocar el proyecto abierto; los dos ajustes en Capacidades.
 **PA-I2 construida (2026-12-02):** la tarjeta de Inicio dice «▶ Avanzando sola · <el paso>», la cabecera cuenta cuántos, el menú de la tarjeta tiene **Frenar el avance** y el aviso al volver ya no cuenta lo que pasó con vos delante. Espera tu prueba de una tarde (Q-354).
+**PA-I3 construida (2026-12-02, parte 2):** cada frente dice en su cabecera qué toca (`**Toca:**`) y Frentes muestra, debajo del nombre, con cuáles puede ir a la vez, con cuáles no y qué comparten. El framework lo pide con su control y su novedad; los frentes de Iridium ya lo dicen. Entra en la prueba de Q-354.
 
 ## Ruta
 - [x] Aprobar la propuesta y el orden de las tres partes (Q-347)
@@ -30,7 +32,8 @@
 - [x] El diseño técnico de la parte 1: la cuenta de los pasos en marcha, las reservas y lo que cambia del motor (D-229)
 - [x] El motor con varios a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155, PA-I1)
 - [ ] Probar una tarde con el avance prendido: la tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155, PA-I2, Q-354)
-- [ ] Que cada frente diga qué toca y la IA marque cuáles pueden ir a la vez (T-158, mediano)
+- [x] La UX y el diseño técnico de la parte 2: la línea «Toca», qué choca y dónde se ve (D-233)
+- [ ] Que cada frente diga qué toca y Frentes muestre cuáles pueden ir a la vez: construido, falta verlo (T-158, PA-I3, Q-354)
 - [ ] Decidir cómo dos IA no se pisan en el mismo proyecto: copias aparte y los documentos compartidos (T-157, mediano)
 - [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
 
@@ -45,6 +48,7 @@
 |---|---|---|
 | PA-I1 | El motor con varios pasos a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155) | hecho |
 | PA-I2 | La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155) | en curso (construida; espera Q-354) |
+| PA-I3 | Cada frente dice qué toca y Frentes muestra qué puede ir a la vez (T-158) | en curso (construida; espera Q-354) |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -58,6 +62,11 @@
 - **Cambios contra el diseño:** si estabas se anota como dos marcas, con 5 minutos o los minutos sin usar del avance si son menos (con «sin usar» en 2 minutos, lo tomado en tu ausencia no quedaba afuera); el «aprox.» espera a que el aviso muestre lo gastado, que hoy no muestra; el aviso sigue ordenado por cuándo empezó cada paso (D-229, ajuste).
 - **Pruebas:** Vitest `tests/pa2-en-paralelo.test.ts` (9: la ficha con el paso mientras trabaja, sin él al terminar, en una sesión tuya o cuando le escribís; el texto que le pasa el motor; lo que anota al terminar; cuándo estás ausente; qué entra al aviso, con los renglones de antes y el Arranque como antes). Playwright `en-paralelo.spec.ts` suma Inicio con dos «Avanzando sola», la cabecera, Frenar el avance desde el menú y ningún aviso con el usuario delante (captura `test-results/pa2-inicio.png`); `fs2-avance.spec.ts` corre ahora con «1 a la vez, solo sin usar», lo que prueba. Con `fs1`, `fs3` y `pa4-capacidades`: 15/15. Vitest completo: 1255 en verde; la de T-128 falla con todo junto y pasa sola.
 
+### PA-I3 — Cada frente dice qué toca (2026-12-02)
+**Leer antes:** `ux.md` y `diseno-tecnico.md` › Parte 2; D-233.
+- **Hecho:** `core/toca.ts` lee `**Toca:**` de la cabecera de un frente (las rutas, o «nada fuera de su carpeta»; marca lo general, los comodines, lo de afuera de la carpeta y la carpeta del propio frente) y calcula los choques (una ruta igual o que contiene a la otra). `app/mapa.ts` suma `toca` y `choques` a cada frente. Frentes muestra debajo del nombre «Puede ir a la vez con …», «No va a la vez con …: los dos tocan …» y «Sin saber qué toca: …», entre los frentes con algo por hacer. La regla `toca` del control. El framework: `SKILL.md` › La ruta de un frente (Lo que toca), `referencias/modulos.md`, la plantilla del frente y la novedad «Cada frente dice qué toca». Iridium se puso al día: sus nueve frentes con algo por hacer dicen qué tocan (de su historial y su diseño).
+- **Pruebas:** Vitest `tests/pa3-toca.test.ts` (10: el lector, lo mal escrito, qué choca con carpetas y archivos, los choques de cada frente, el control en el frente en curso, con un paso o una rama por hacer y sin nada, lo mal escrito con su línea, el mapa con `toca` y `choques`, y la plantilla y `SKILL.md`) y `or-novedades` con la novedad. Playwright `tests/e2e/pa3-toca.spec.ts` (las tres líneas, la lista entera al pasar el mouse, un frente sin choques y uno sin «Toca»; captura `test-results/pa3-frentes.png`), más `fs3-tablero`, `ma2-mapa` y `or4-mapa`: 14/14. Vitest completo: 1287 en verde salvo la de T-128, que falla con todo junto y pasa sola. Typecheck, lint y el control sobre este repo (0 avisos).
+
 ## Próximo paso
-Esperar Q-354 (la prueba de una tarde con el avance prendido). Con la respuesta: PA-I2 a `hecho`, T-155 a `hecho`, y la calidad de la parte 1 (paso 8) antes de seguir con T-158.
-**Leer antes:** `docs/respuestas/Q-354.md` y este archivo › Log de iteraciones › PA-I2.
+Esperar Q-354 (la prueba de una tarde con el avance prendido y la línea de Frentes). Con la respuesta: PA-I2 y PA-I3 a `hecho`, T-155 y T-158 a `hecho`, y la calidad de las partes 1 y 2 (paso 8) antes de definir la parte 3 (T-157).
+**Leer antes:** `docs/respuestas/Q-354.md` y este archivo › Log de iteraciones › PA-I2 y PA-I3.
