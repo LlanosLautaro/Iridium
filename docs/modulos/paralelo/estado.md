@@ -13,14 +13,15 @@
 | 4. UX | hecho para la parte 1 (D-227) | `ux.md` |
 | 5. Diseño técnico | hecho para la parte 1 (D-229) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para la parte 1 (usa piezas que ya existen) | — |
-| 7. Construcción | en curso (PA-I1 hecha; sigue PA-I2) | este archivo |
+| 7. Construcción | en curso (PA-I1 hecha; PA-I2 construida, espera Q-354) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
 **Definición aprobada (Q-348, D-226):** el avance solo trabaja también mientras usás Iridium («Solo cuando no uso Iridium» apagado de entrada), hasta 2 pasos a la vez en proyectos distintos, nunca en el que usás. Términos sumados al glosario.
 **UX y diseño técnico de la parte 1 (D-227, D-229):** el mismo motor con una lista de pasos en marcha, uno nuevo por minuto como mucho, las reservas restadas antes de elegir y el proyecto que usás apartado 10 minutos.
-**PA-I1 hecha (2026-12-02):** el motor ya toma hasta «A la vez» pasos en proyectos distintos, también mientras usás Iridium, sin tocar el proyecto abierto; los dos ajustes en Capacidades. Sigue PA-I2: la tarjeta de Inicio, Frenar y el aviso al volver (hoy el aviso sale aunque hayas estado delante).
+**PA-I1 hecha (2026-12-02):** el motor ya toma hasta «A la vez» pasos en proyectos distintos, también mientras usás Iridium, sin tocar el proyecto abierto; los dos ajustes en Capacidades.
+**PA-I2 construida (2026-12-02):** la tarjeta de Inicio dice «▶ Avanzando sola · <el paso>», la cabecera cuenta cuántos, el menú de la tarjeta tiene **Frenar el avance** y el aviso al volver ya no cuenta lo que pasó con vos delante. Espera tu prueba de una tarde (Q-354).
 
 ## Ruta
 - [x] Aprobar la propuesta y el orden de las tres partes (Q-347)
@@ -28,7 +29,7 @@
 - [x] La UX de la parte 1: los ajustes, la tarjeta de Inicio y el aviso (D-227)
 - [x] El diseño técnico de la parte 1: la cuenta de los pasos en marcha, las reservas y lo que cambia del motor (D-229)
 - [x] El motor con varios a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155, PA-I1)
-- [ ] La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155, PA-I2, mediano)
+- [ ] Probar una tarde con el avance prendido: la tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155, PA-I2, Q-354)
 - [ ] Que cada frente diga qué toca y la IA marque cuáles pueden ir a la vez (T-158, mediano)
 - [ ] Decidir cómo dos IA no se pisan en el mismo proyecto: copias aparte y los documentos compartidos (T-157, mediano)
 - [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
@@ -43,7 +44,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | PA-I1 | El motor con varios pasos a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155) | hecho |
-| PA-I2 | La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155) | en curso |
+| PA-I2 | La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155) | en curso (construida; espera Q-354) |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -52,6 +53,11 @@
 - **La PC** (`tools/medir-paralelo.ts`, sesiones reales quietas, sin gastar): 1 sesión ≈ 260 MB, 2 ≈ 400 MB, 4 ≈ 780 MB (unos 200 MB cada una) y casi nada de procesador (1 s de procesador cada 10 s con las 4). En esta PC (32 GB, 16 procesadores) 4 no pesa: el tope queda en 4. No cuenta lo que gasta una sesión trabajando (las herramientas que corre), que es el trabajo mismo.
 - **Visto en la prueba:** con dos a la vez y el usuario delante, el aviso «Mientras no estabas» aparece igual: lo arregla PA-I2 (D-229 › 7).
 
+### PA-I2 — Lo que se ve (2026-12-02)
+- **Hecho:** `FichaSesion.avance` con el texto del paso («tus respuestas» para la Bandeja), que pone `Conversaciones.seguir` con el `paso` que le pasa el motor y se va cuando el usuario le escribe a esa conversación. La tarjeta muestra «▶ Avanzando sola · …» (cortado con «…», entero al pasar el mouse y para el lector de pantalla) en vez de «Trabajando»; la cabecera de Inicio, «N avanzando solas»; el menú de la tarjeta, **Frenar el avance** (el detener de siempre). `arranques.json` anota `termino`, `ausente` y `ausenteAlTerminar`; el aviso al volver deja afuera lo del avance que empezó y terminó con el usuario delante (los renglones de antes entran como antes).
+- **Cambios contra el diseño:** si estabas se anota como dos marcas, con 5 minutos o los minutos sin usar del avance si son menos (con «sin usar» en 2 minutos, lo tomado en tu ausencia no quedaba afuera); el «aprox.» espera a que el aviso muestre lo gastado, que hoy no muestra; el aviso sigue ordenado por cuándo empezó cada paso (D-229, ajuste).
+- **Pruebas:** Vitest `tests/pa2-en-paralelo.test.ts` (9: la ficha con el paso mientras trabaja, sin él al terminar, en una sesión tuya o cuando le escribís; el texto que le pasa el motor; lo que anota al terminar; cuándo estás ausente; qué entra al aviso, con los renglones de antes y el Arranque como antes). Playwright `en-paralelo.spec.ts` suma Inicio con dos «Avanzando sola», la cabecera, Frenar el avance desde el menú y ningún aviso con el usuario delante (captura `test-results/pa2-inicio.png`); `fs2-avance.spec.ts` corre ahora con «1 a la vez, solo sin usar», lo que prueba. Con `fs1`, `fs3` y `pa4-capacidades`: 15/15. Vitest completo: 1255 en verde; la de T-128 falla con todo junto y pasa sola.
+
 ## Próximo paso
-Construir PA-I2: el `avance` de `FichaSesion` (el texto del paso, desde `Conversaciones.seguir`), el pie «▶ Avanzando sola · …» y **Frenar el avance** en la tarjeta de Inicio, «N avanzando solas» en la cabecera, `termino` y «aprox.» en `arranques.json` y la regla nueva de `paraElAviso` (solo lo que empezó o terminó con Iridium sin usar). Al terminar, la prueba del usuario (una tarde con el avance prendido) como `Q-n`.
-**Leer antes:** `diseno-tecnico.md` › Las decisiones de este paso (puntos 6 y 7); `ux.md` › PA-3 y PA-4; `src/main/core/arranque.ts` (`paraElAviso`); `src/renderer/secciones/proyectos/Tarjeta.tsx`.
+Esperar Q-354 (la prueba de una tarde con el avance prendido). Con la respuesta: PA-I2 a `hecho`, T-155 a `hecho`, y la calidad de la parte 1 (paso 8) antes de seguir con T-158.
+**Leer antes:** `docs/respuestas/Q-354.md` y este archivo › Log de iteraciones › PA-I2.

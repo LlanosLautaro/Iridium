@@ -132,16 +132,29 @@ export function armadosParaElAviso<A extends { cuando: number; ruta: string }>(
 /**
  * Los renglones del aviso al volver (D-149 › 8), del más viejo al más nuevo: los que todavía no se mostraron, que
  * pasaron con Iridium sin usar hace 5 minutos o más y que dicen algo (arrancó, o no pudo por la semana, la sesión de
- * Claude o el uso sin leer). Lo del avance solo (FS-5) entra siempre: lo tomó porque el usuario no estaba.
+ * Claude o el uso sin leer). Lo del avance solo (FS-5) entra si empezó o terminó sin el usuario (En paralelo,
+ * D-229 › 7): lo que pasó todo con él delante ya se vio en Inicio y queda en su conversación (PA-4). Los renglones de
+ * antes, sin `ausente`, entran siempre.
  */
 export function paraElAviso<
-  R extends { cuando: number; resultado: Resultado; sinUsarIridium: number; momento?: string },
+  R extends {
+    cuando: number
+    resultado: Resultado
+    sinUsarIridium: number
+    momento?: string
+    ausente?: boolean | undefined
+    ausenteAlTerminar?: boolean | undefined
+  },
 >(momentos: readonly R[], vistoHasta: number | null): R[] {
+  const sinElUsuario = (m: R) =>
+    m.momento === 'avance'
+      ? m.ausente === undefined || m.ausente || m.ausenteAlTerminar === true
+      : m.sinUsarIridium >= SIN_USAR_PARA_EL_AVISO_S
   return momentos
     .filter(
       (m) =>
         m.cuando > (vistoHasta ?? Number.NEGATIVE_INFINITY) &&
-        (m.momento === 'avance' || m.sinUsarIridium >= SIN_USAR_PARA_EL_AVISO_S) &&
+        sinElUsuario(m) &&
         PARA_EL_AVISO.has(m.resultado),
     )
     .sort((a, b) => a.cuando - b.cuando)

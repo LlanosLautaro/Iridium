@@ -171,6 +171,15 @@
   display: flex;
   gap: var(--esp-3);
   align-items: center;
+  min-width: 0;
+}
+/* Un paso del avance solo (PA-3): el texto se corta con «…»; entero al pasar el mouse. */
+.tarjeta .avanzando {
+  min-width: 0;
+}
+.tarjeta .avanzando .paso-t {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* Una archivada se ve apagada; el menú ofrece Desarchivar. */
 .tarjeta.archivada .nombre,

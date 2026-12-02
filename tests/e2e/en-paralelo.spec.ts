@@ -179,3 +179,42 @@ test('con Alfa abierta en pantalla, Beta y Gamma avanzan a la vez y Alfa no se t
   }
   await app.close()
 })
+
+test('Inicio dice qué avanza solo, Frenar el avance lo detiene y, con el usuario delante, no hay aviso al volver (PA-3, PA-4)', async () => {
+  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz, avanceSolo: avance }))
+  const { app, win } = await abrir({ IRIDIUM_AVANCE_SIN_USAR: '1', IRIDIUM_FALSO_PASO_MS: '3000' })
+  const tocar = setInterval(() => void win.mouse.move(200 + Math.random() * 50, 300).catch(() => {}), 500)
+  try {
+    const grilla = win.getByRole('region', { name: 'Proyectos' })
+    const avanzando = grilla.locator('.tarjeta .avanzando')
+    await expect(avanzando).toHaveCount(2, { timeout: 20_000 })
+    // La tarjeta dice el paso en vez de «Trabajando»; la cabecera, cuántos.
+    await expect(avanzando.first()).toContainText(
+      /Avanzando sola · Ver las fotos de (Alfa|Beta|Gamma) en una grilla/,
+    )
+    await expect(grilla.locator('.tarjeta .senales-t', { hasText: 'Trabajando' })).toHaveCount(0)
+    await expect(grilla.locator('.avanzando-cab')).toHaveText(/2 avanzando solas/)
+    await win.screenshot({ path: 'test-results/pa2-inicio.png' })
+
+    // Frenar el avance desde el menú de la tarjeta.
+    const tarjeta = grilla.locator('.tarjeta', { has: win.locator('.avanzando') }).first()
+    const nombre = (await tarjeta.locator('.nombre').innerText()).trim()
+    await tarjeta.click({ button: 'right' })
+    await win.getByRole('menuitem', { name: 'Frenar el avance' }).click()
+    await expect(grilla.locator('.tarjeta', { hasText: nombre }).locator('.avanzando')).toHaveCount(0)
+
+    // Todo pasó con el usuario delante: el aviso «Mientras no estabas» no aparece.
+    await expect(grilla.locator('.tarjeta .avanzando')).toHaveCount(0, { timeout: 40_000 })
+    await win.waitForTimeout(2000)
+    await expect(win.getByRole('status', { name: 'Lo que hizo Iridium mientras no estabas' })).toHaveCount(0)
+    const momentos = (await leerJson('arranques.json')).momentos as {
+      termino?: number
+      sinUsarAlTerminar?: number
+    }[]
+    expect(momentos.length).toBeGreaterThanOrEqual(2)
+    for (const m of momentos.slice(0, 2)) expect(typeof m.termino).toBe('number')
+  } finally {
+    clearInterval(tocar)
+  }
+  await app.close()
+})

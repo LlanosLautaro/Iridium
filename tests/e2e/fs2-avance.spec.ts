@@ -54,6 +54,9 @@ const avance = {
   libre: 0,
   semana: 100,
   tamanos: ['chico', 'mediano', 'grande'],
+  // Estas pruebas son las del avance solo de antes de En paralelo: uno a la vez y solo sin usar Iridium (D-229 › 2).
+  aLaVez: 1,
+  soloSinUsar: true,
 }
 
 async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {

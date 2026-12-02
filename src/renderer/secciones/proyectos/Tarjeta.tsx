@@ -6,6 +6,7 @@
 // desde cuándo en lugar del estado: «archivado el 12 oct».
 
 import type { MouseEvent } from 'react'
+import { avanceDe } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
 import { diaCorto } from '../../../compartido/fechas'
@@ -106,6 +107,16 @@ export function archivadoDesde(dia: string | null | undefined, hoy = new Date())
   return corto === 'hoy' || corto === 'ayer' ? `archivado ${corto}` : `archivado el ${corto}`
 }
 
+/** «▶ Avanzando sola · Cargar el tema propio» (PA-3): el paso cortado con «…» si no entra, entero al pasar el mouse. */
+export function SenalAvance({ paso }: { paso: string }) {
+  return (
+    <span className="senal verde avanzando" title={`Avanzando sola: ${paso}`}>
+      <Icono nombre="play" />
+      <span className="paso-t">Avanzando sola · {paso}</span>
+    </span>
+  )
+}
+
 export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
@@ -178,7 +189,7 @@ export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props)
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
     avisos,
     novedades,
-    ficha && PALABRA_SESION[ficha.estado],
+    avanceDe(ficha) ? `avanzando sola: ${avanceDe(ficha)}` : ficha && PALABRA_SESION[ficha.estado],
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
     p.archivado && archivadoDesde(p.archivadoEl),
@@ -279,7 +290,12 @@ export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props)
           {conSenales && (
             <span className="linea senales-t">
               {p.framework === 'viejo' && <span className="senal viejo">framework viejo</span>}
-              {ficha && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
+              {ficha &&
+                (avanceDe(ficha) ? (
+                  <SenalAvance paso={avanceDe(ficha) ?? ''} />
+                ) : (
+                  <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />
+                ))}
               {actualiza && <SenalActualizacion a={actualizacion} />}
             </span>
           )}

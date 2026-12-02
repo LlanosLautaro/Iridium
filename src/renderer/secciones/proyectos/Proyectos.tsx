@@ -3,6 +3,7 @@
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useState } from 'react'
+import { avanceDe } from '../../../compartido/avanzando'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
@@ -131,6 +132,8 @@ export function Proyectos() {
   const archivados = proyectos.filter((p) => p.archivado).length
   const visibles = verArchivados ? proyectos : proyectos.filter((p) => !p.archivado)
   const conGrilla = lista?.tipo === 'lista' && proyectos.length > 0
+  // «2 avanzando solas» (PA-3): los pasos del avance solo que trabajan ahora.
+  const avanzando = fichas.filter((f) => avanceDe(f) !== null).length
 
   let contenido: ReactNode
   if (lista === null) contenido = <Siluetas />
@@ -205,9 +208,17 @@ export function Proyectos() {
           titulo="Proyectos"
           cuenta={
             conGrilla && (
-              <span className="cuenta" title="Proyectos sin archivar">
-                {proyectos.length - archivados}
-              </span>
+              <>
+                <span className="cuenta" title="Proyectos sin archivar">
+                  {proyectos.length - archivados}
+                </span>
+                {avanzando > 0 && (
+                  <span className="senal verde avanzando-cab" title="Pasos del avance solo trabajando ahora">
+                    <Icono nombre="play" />
+                    {avanzando} {avanzando === 1 ? 'avanzando sola' : 'avanzando solas'}
+                  </span>
+                )}
+              </>
             )
           }
           sub={lista && <span title={lista.raiz}>{lista.raiz}</span>}

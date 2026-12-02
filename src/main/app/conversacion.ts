@@ -156,6 +156,11 @@ interface Proyecto {
   arrancada: number | null
   /** La empezó el avance solo (frente Frentes, D-178 › 8): la marca `arranque` va con el motivo. */
   avance: boolean
+  /**
+   * El paso del avance solo que está trabajando, para la tarjeta de Inicio (En paralelo, D-229 › 6); null si no es del
+   * avance o si el usuario ya le escribió.
+   */
+  pasoAvance: string | null
 }
 
 export class Conversaciones {
@@ -200,6 +205,7 @@ export class Conversaciones {
         arranque: null,
         arrancada: null,
         avance: false,
+        pasoAvance: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -287,9 +293,10 @@ export class Conversaciones {
    * sesión se haya cerrado: la pestaña dice «Esperando» hasta que termine (T-84).
    */
   private ficha(p: Proyecto): FichaSesion | null {
-    if (p.fondo.length === 0) return p.ficha
+    const avance = p.pasoAvance !== null && p.ficha?.estado === 'trabajando' ? { avance: p.pasoAvance } : {}
+    if (p.fondo.length === 0) return p.ficha && { ...p.ficha, ...avance }
     const base = p.ficha ?? { ruta: p.ruta, estado: 'terminada' as const, preguntas: [], motivo: null }
-    return { ...base, fondo: p.fondo }
+    return { ...base, ...avance, fondo: p.fondo }
   }
 
   /** Lee el contexto de la conversación sin mandar nada (una vez por conversación) y lo avisa cuando llega. */
@@ -350,6 +357,7 @@ export class Conversaciones {
         origen: null,
         arrancada: null,
         avance: false,
+        pasoAvance: null,
         titulo: null,
         elegida: null,
         modificada: null,
@@ -452,7 +460,7 @@ export class Conversaciones {
   seguir(
     ruta: string,
     pedido: PedidoSeguir,
-    opciones: { arranque?: number; motivo?: 'avance' } = {},
+    opciones: { arranque?: number; motivo?: 'avance'; paso?: string } = {},
   ): Promise<void> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
@@ -465,6 +473,7 @@ export class Conversaciones {
         p.arranque = opciones.arranque ?? null
         p.arrancada = p.arranque
         p.avance = p.arranque !== null && opciones.motivo === 'avance'
+        p.pasoAvance = p.avance ? (opciones.paso ?? null) : null
         p.sesion?.cerrar()
         Object.assign(p, {
           cargado: true,
@@ -482,6 +491,8 @@ export class Conversaciones {
         })
         reiniciar = true
       } else if (!p.cargado) await this.cargar(p)
+      // Un mensaje del usuario lo hace suyo: la tarjeta vuelve a decir «Trabajando» (PA-3).
+      if (!pedido.nueva && opciones.motivo !== 'avance') p.pasoAvance = null
       if (!p.sesion) await this.prepararHtml(p)
 
       const pedidos = pedido.adjuntos ?? []

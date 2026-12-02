@@ -6,6 +6,7 @@
 import type { AjusteAvance, AvanceApagado, TamanoPaso, UsoSuscripcion } from '../../compartido/puente'
 import {
   apagado,
+  ausente,
   clave,
   claveRevision,
   disponible,
@@ -48,8 +49,11 @@ export interface DependenciasAvance {
   usadoEnIridium?: (ruta: string) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
-  /** Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`. */
-  arrancar: (ruta: string, marca: number, texto: string | null) => Promise<void>
+  /**
+   * Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`; `paso` es lo que dice
+   * la tarjeta de Inicio mientras trabaja (D-229 › 6).
+   */
+  arrancar: (ruta: string, marca: number, texto: string | null, paso: string) => Promise<void>
   archivo: ArchivoArranques
   /** Cuántos segundos lleva Iridium sin usarse (T-67). */
   segundosSinUsar: () => number
@@ -139,12 +143,19 @@ export class AvanceSolo {
     const listos = [...this.enCurso].filter(([ruta]) => !trabajando.has(ruta))
     if (listos.length === 0) return
     for (const [ruta] of listos) this.enCurso.delete(ruta)
+    // Cuándo terminó y si el usuario estaba (D-229 › 7), antes de leer el uso, que tarda.
+    const termino = this.ahora()
+    const ausenteAlTerminar = ausente(this.d.segundosSinUsar(), await this.d.ajuste(), this.d.sinUsarS)
     const uso = await this.d.leerUso().catch(() => null)
     const { momentos } = await this.d.archivo.leer()
     for (const [, t] of listos) {
       const r = momentos.find((m) => m.cuando === t.cuando)
-      if (r?.uso)
-        await this.d.archivo.cambiar(t.cuando, { uso: { ...r.uso, despues: uso ? usoAnotado(uso) : null } })
+      if (!r) continue
+      await this.d.archivo.cambiar(t.cuando, {
+        termino,
+        ausenteAlTerminar,
+        ...(r.uso ? { uso: { ...r.uso, despues: uso ? usoAnotado(uso) : null } } : {}),
+      })
     }
     this.d.alCambio?.()
   }
@@ -194,7 +205,7 @@ export class AvanceSolo {
     )
       return
     if (!(await this.d.sesionLista())) return
-    await this.empezar(elegido, uso)
+    await this.empezar(elegido, uso, ajuste)
   }
 
   /**
@@ -234,7 +245,7 @@ export class AvanceSolo {
     }
   }
 
-  private async empezar(e: Eleccion, uso: UsoSuscripcion | null): Promise<void> {
+  private async empezar(e: Eleccion, uso: UsoSuscripcion | null, ajuste: AjusteAvance): Promise<void> {
     const cuando = this.ahora()
     const ruta =
       e.tipo === 'bandeja' ? e.candidato.ruta : e.tipo === 'revision' ? e.revision.ruta : e.paso.ruta
@@ -260,6 +271,7 @@ export class AvanceSolo {
           ? { ruta, nombre: e.candidato.nombre, preguntas: e.candidato.preguntas }
           : { ruta, nombre: e.tipo === 'revision' ? e.revision.nombre : e.paso.proyecto, preguntas: [] },
       sinUsarIridium: this.d.segundosSinUsar(),
+      ausente: ausente(this.d.segundosSinUsar(), ajuste, this.d.sinUsarS),
       ...(paso ? { paso } : {}),
       uso: { antes: usoAnotado(uso), despues: null },
     }
@@ -270,7 +282,8 @@ export class AvanceSolo {
     this.d.registrar?.(
       `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}`,
     )
-    await this.d.arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e)).catch((err) => {
+    const enTarjeta = paso?.texto ?? 'tus respuestas'
+    await this.d.arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta).catch((err) => {
       this.d.registrar?.(
         `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
       )

@@ -769,12 +769,12 @@ export function registrarPuente(s: Servicios): Puente {
       const e = await motorListo()
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
-    arrancar: async (ruta, marca, texto) => {
+    arrancar: async (ruta, marca, texto, paso) => {
       await sincronia.alDia(ruta)
       return conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
-        { arranque: marca, motivo: 'avance' },
+        { arranque: marca, motivo: 'avance', paso },
       )
     },
     archivo: s.arranques,

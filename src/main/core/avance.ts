@@ -128,6 +128,17 @@ export function puedeMirar(c: {
   return true
 }
 
+/** El aviso al volver cuenta lo que pasó con Iridium sin usar esto o más (como `SIN_USAR_PARA_EL_AVISO_S`). */
+const AUSENTE_HASTA_S = 5 * 60
+
+/**
+ * Si el usuario no estaba (PA-4, D-229 › 7): Iridium sin usar 5 minutos, o menos si así lo pide el avance solo (los
+ * minutos sin usar del ajuste, o los segundos de las pruebas). Lo que el avance tomó porque no estaba, entra al aviso.
+ */
+export function ausente(segundosSinUsar: number, ajuste: AjusteAvance, sinUsarS?: number | null): boolean {
+  return segundosSinUsar >= Math.min(AUSENTE_HASTA_S, sinUsarS ?? ajuste.minutosSinUsar * 60)
+}
+
 /**
  * Lo que reservan los pasos en marcha (D-229 › 3): lo que pide cada tamaño para empezar. Se le resta a lo disponible
  * antes de elegir otro; es conservador a propósito (el uso releído ya cuenta lo que gastaron hasta ahí).

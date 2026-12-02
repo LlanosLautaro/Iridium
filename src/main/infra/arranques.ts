@@ -34,6 +34,14 @@ const Renglon = z.object({
   uso: z.object({ antes: UsoAnotado, despues: UsoAnotado.nullable() }).optional().catch(undefined),
   /** La sesión del avance solo se quedó sin uso (D-194): no cuenta como tomado y el aviso no la da por fallada. */
   agotado: z.boolean().optional().catch(undefined),
+  /** Cuándo terminó la sesión del avance solo (En paralelo, D-229 › 7); falta mientras trabaja y en los de antes. */
+  termino: z.number().optional().catch(undefined),
+  /**
+   * Si el usuario no estaba al empezar y al terminar (`ausente` en `core/avance`): lo del avance que empezó o terminó
+   * sin él va al aviso al volver (PA-4). Faltan en los de antes, que entran siempre (FS-5).
+   */
+  ausente: z.boolean().optional().catch(undefined),
+  ausenteAlTerminar: z.boolean().optional().catch(undefined),
 })
 export type RenglonArranque = z.infer<typeof Renglon>
 

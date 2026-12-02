@@ -488,6 +488,11 @@ export interface FichaSesion {
    * seguir sola: la sesión no terminó del todo.
    */
   fondo?: string[]
+  /**
+   * Mientras trabaja un paso del avance solo (En paralelo, D-229 › 6): el texto del paso («tus respuestas» para la
+   * Bandeja). La tarjeta de Inicio dice «▶ Avanzando sola · …» en vez de «Trabajando». Se va con un mensaje del usuario.
+   */
+  avance?: string | null
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */
