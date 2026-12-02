@@ -815,3 +815,9 @@ Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 ## T-162 — «Continuar» tarda en arrancar la IA
 Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132
 El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de que la IA arrancara. Antes de mandar, Iridium espera a que el proyecto esté al día con GitHub (D-172, hasta 15 s) y en ese momento corrían la sincronización sola (T-153) y armados de otros proyectos; el registro no dice cuánto esperó ni dónde. Desde 1.7.x el registro anota cada espera de más de 2 s («Mandar: … esperó N s a ponerse al día»). Con un par de casos registrados se ve si es GitHub o el arranque de Claude Code y se arregla lo que sea.
+
+## T-163 — cuando abro iridium apretando el icono de la izquierda, aparece un icono más en la barra de tareas de windows, el de la derecha, se supone que no debería pasar eso
+Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+
+## T-164 — -para los tipos de pendientes que sean "prueba" podemos añadir un botón de "aprobado provisional" que nos hace poder seguir como si tofo funcionase bien, pero que dejamos para ir revisando más adelante durante el uso, con esto no frenamos a la IA además de que que le damos al humano más tiempo para hacer las pruebas sin sentirse presionado a prbar muchas cosas una por una en ese momento, especialmente cuando lo que quiere es avanzar más en el proyecto.
+Estado: nueva · Idea: usuario · Fecha: 2026-12-02

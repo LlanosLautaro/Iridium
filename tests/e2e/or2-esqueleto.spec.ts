@@ -151,8 +151,15 @@ test('el botón de inicio lleva siempre a Proyectos, aunque se viniera de Skills
 
 test('el clic con la ruedita en una tarjeta la abre como pestaña sin salir de Proyectos (R-124)', async () => {
   const { app, win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
+  await win.waitForTimeout(1600)
   await win.locator('.tarjeta', { hasText: 'Beta' }).click({ button: 'middle' })
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Beta' })).toBeVisible()
+  // Entra con un movimiento (Q-351).
+  await expect(win.locator('.barra-proyectos .proy.entra', { hasText: 'Beta' })).toHaveCSS(
+    'animation-name',
+    'entra-pestana',
+  )
   await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
   await expect(win.locator('button.boton-menu')).toHaveAttribute('aria-current', 'page')
   await app.close()

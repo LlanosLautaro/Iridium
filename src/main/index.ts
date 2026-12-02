@@ -672,6 +672,8 @@ if (pasarALaInstalada) {
     filtrarPedidosDeMaquetas()
     const leida = await config.leer()
     zoom = leida.zoom
+    // Se vuelve a abrir en el proyecto de antes (D-060): cuenta como el que se usa (D-229 › 4).
+    uso.abrir(leida.abierto)
     if (release) vigiaSinArmar = new VigiaSinArmar(dirname(release), release)
     // La versión en uso se publica sola para la otra PC (T-132), un rato después de abrir: que no compita con el
     // arranque. Las pruebas no publican (corren sin armar o escondidas).
@@ -774,6 +776,8 @@ if (pasarALaInstalada) {
         void config.guardar({ abrirDeFondo: null }).catch(() => {})
       },
       segundosSinUso: () => uso.segundosSinUsar(),
+      proyectoAbierto: (ruta) => uso.abrir(ruta),
+      usadoEnIridium: (ruta) => uso.usadoEnIridium(ruta),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
       // Lo nuevo de la versión (Q-290), en la app de uso diario y en las copias instaladas; las pruebas lo piden.

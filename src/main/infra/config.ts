@@ -38,6 +38,9 @@ export const AjusteAvance = z.object({
   libre: Entre(LIMITES_AVANCE.libre),
   semana: Entre(LIMITES_AVANCE.semana),
   tamanos: z.array(z.enum(['chico', 'mediano', 'grande'])).max(3),
+  // En paralelo (D-226, D-229 › 5): si faltan, lo aprobado (2 a la vez, también mientras se usa Iridium).
+  aLaVez: Entre(LIMITES_AVANCE.aLaVez).default(AJUSTE_AVANCE_INICIAL.aLaVez),
+  soloSinUsar: z.boolean().default(AJUSTE_AVANCE_INICIAL.soloSinUsar),
 })
 
 /** El sonido al terminar (T-52, D-183). */

@@ -1,0 +1,181 @@
+// PA-I1 con la app abierta y el motor falso (frente En paralelo, D-226, D-229): los dos ajustes nuevos en Ajustes ›
+// Capacidades › Avance solo (PA-1), y dos proyectos que avanzan a la vez mientras otro está abierto en pantalla, que no
+// se toca (PA-2). IRIDIUM_AVANCE_SIN_USAR mira cada segundo; IRIDIUM_FALSO_PASO_MS alarga las sesiones para que se
+// crucen.
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+
+let raiz: string
+let datos: string
+let abiertas: ElectronApplication[] = []
+
+const ficha = JSON.stringify({
+  version: 1,
+  descripcion: 'Un proyecto',
+  estado: 'en-desarrollo',
+  etiquetas: [],
+  icono: null,
+  archivado: false,
+  reemplazadoPor: null,
+})
+
+const ESTADO = `# Estado del proyecto
+
+## Hito actual
+10 — Operación — en curso
+
+## Módulos
+| Frente | Tipo | Paso | Estado |
+|---|---|---|---|
+| Galería (\`modulos/galeria/estado.md\`) | sección | 7. Construcción | en curso |
+
+## Preguntas abiertas
+(ninguna)
+
+## Próximo paso
+Seguir con la Galería.
+`
+
+const galeria = (nombre: string) => `# Estado del módulo: Galería
+
+**Última actualización:** 2026-11-20
+
+## Ruta
+- [ ] Ver las fotos de ${nombre} en una grilla (chico, sola)
+`
+
+const avance = {
+  prendido: true,
+  horario: null,
+  minutosSinUsar: 10,
+  libre: 0,
+  semana: 100,
+  tamanos: ['chico', 'mediano', 'grande'],
+}
+
+async function abrir(extra: Record<string, string> = {}): Promise<{ app: ElectronApplication; win: Page }> {
+  const env = {
+    ...process.env,
+    IRIDIUM_DATOS: datos,
+    IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_REVISION: 'no',
+    IRIDIUM_FALSO_PERIODO: 'cerrado',
+    ...extra,
+  } as Record<string, string>
+  delete env.ELECTRON_RUN_AS_NODE
+  const app = await electron.launch({ args: ['.'], env })
+  abiertas.push(app)
+  const win = await app.firstWindow()
+  await win.setViewportSize({ width: 1440, height: 900 })
+  return { app, win }
+}
+
+const leerJson = async (archivo: string) => JSON.parse(await readFile(join(datos, archivo), 'utf8'))
+const config = async () => leerJson('config.json')
+
+test.beforeEach(async () => {
+  raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
+  datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
+  for (const nombre of ['Alfa', 'Beta', 'Gamma']) {
+    const archivos: Record<string, string> = {
+      '.proyecto.json': ficha,
+      'docs/README.md': '# Docs\n\n**Framework:** 2026-11-17\n',
+      'docs/estado.md': ESTADO,
+      'docs/trabajo.md': '# Trabajo\n',
+      'docs/10-operacion.md': '# Operación\n',
+      'docs/modulos/galeria/estado.md': galeria(nombre),
+    }
+    for (const [ruta, texto] of Object.entries(archivos)) {
+      await mkdir(join(raiz, nombre, ruta, '..'), { recursive: true })
+      await writeFile(join(raiz, nombre, ruta), texto)
+    }
+  }
+})
+
+test.afterEach(async () => {
+  await Promise.all(abiertas.map((a) => a.close().catch(() => {})))
+  abiertas = []
+  await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+})
+
+test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar colgando del interruptor (PA-1)', async () => {
+  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz, avanceSolo: avance }))
+  const { app, win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
+  await win.keyboard.press('Control+,')
+  const dialogo = win.getByRole('dialog')
+  await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
+  const aLaVez = dialogo.getByLabel('Pasos a la vez')
+  const solo = dialogo.getByRole('switch', { name: 'Solo cuando no uso Iridium' })
+  const minutos = dialogo.getByLabel('Minutos sin usar Iridium')
+  // Un config.json de antes: 2 a la vez y también mientras se usa Iridium.
+  await expect(aLaVez).toHaveValue('2')
+  await expect(solo).not.toBeChecked()
+  await expect(minutos).toBeDisabled()
+  await expect(dialogo).toContainText('hasta 2 a la vez y cada uno en un proyecto distinto')
+  await expect(dialogo).toContainText('No toca el proyecto que estás usando')
+
+  // Fuera de 1 a 4 vuelve al anterior; dentro, se guarda.
+  await aLaVez.fill('7')
+  await aLaVez.press('Enter')
+  await expect(aLaVez).toHaveValue('2')
+  await aLaVez.fill('3')
+  await aLaVez.press('Enter')
+  await expect(dialogo).toContainText('hasta 3 a la vez')
+  await solo.check()
+  await expect(minutos).toBeEnabled()
+  await expect
+    .poll(async () => (await config()).avanceSolo)
+    .toEqual({ ...avance, aLaVez: 3, soloSinUsar: true })
+  await aLaVez.scrollIntoViewIfNeeded()
+  await win.screenshot({ path: 'test-results/pa1-ajustes.png' })
+  await app.close()
+})
+
+test('con Alfa abierta en pantalla, Beta y Gamma avanzan a la vez y Alfa no se toca (PA-2)', async () => {
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({
+      version: 1,
+      raiz,
+      avanceSolo: avance,
+      pestanas: [join(raiz, 'Alfa')],
+      abierto: join(raiz, 'Alfa'),
+    }),
+  )
+  // Cada paso del motor falso tarda 1,5 s: las dos sesiones se cruzan.
+  const { app, win } = await abrir({ IRIDIUM_AVANCE_SIN_USAR: '1', IRIDIUM_FALSO_PASO_MS: '1500' })
+  const pestanas = win.getByRole('tablist', { name: 'Proyectos abiertos' })
+  await expect(pestanas.getByText('Alfa')).toBeVisible()
+  // El usuario sigue usando Iridium mientras tanto: con «Solo cuando no uso Iridium» apagado no frena.
+  const tocar = setInterval(() => void win.mouse.move(200 + Math.random() * 50, 300).catch(() => {}), 500)
+  try {
+    await expect(pestanas.getByText('Beta')).toBeVisible({ timeout: 20_000 })
+    await expect(pestanas.getByText('Gamma')).toBeVisible({ timeout: 20_000 })
+    // Las dos trabajan al mismo tiempo.
+    await expect(pestanas.getByText('Trabajando')).toHaveCount(2, { timeout: 10_000 })
+    await win.screenshot({ path: 'test-results/pa1-dos-a-la-vez.png' })
+    const momentos = (await leerJson('arranques.json')).momentos as {
+      momento: string
+      proyecto: { nombre: string }
+    }[]
+    expect(momentos.map((m) => [m.momento, m.proyecto.nombre]).sort()).toEqual([
+      ['avance', 'Beta'],
+      ['avance', 'Gamma'],
+    ])
+    // Alfa, la que se usa, nunca: ni con las otras dos terminadas.
+    await expect(pestanas.getByText('Trabajando')).toHaveCount(0, { timeout: 30_000 })
+    await win.waitForTimeout(4000)
+    expect(
+      ((await leerJson('arranques.json')).momentos as { proyecto: { nombre: string } }[]).map(
+        (m) => m.proyecto.nombre,
+      ),
+    ).not.toContain('Alfa')
+  } finally {
+    clearInterval(tocar)
+  }
+  await app.close()
+})

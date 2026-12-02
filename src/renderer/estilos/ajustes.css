@@ -130,6 +130,14 @@
 .avance-solo.apagado .condiciones {
   color: var(--texto-3);
 }
+/* En paralelo (PA-1): los minutos sin usar cuelgan de «Solo cuando no uso Iridium»; apagado, en gris */
+.avance-solo .sangria {
+  padding-left: var(--esp-5);
+}
+.avance-solo .inactiva,
+.avance-solo .nota {
+  color: var(--texto-3);
+}
 .aviso-guardar {
   position: sticky;
   bottom: 0;

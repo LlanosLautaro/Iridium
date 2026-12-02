@@ -201,6 +201,10 @@ export interface AjusteAvance {
   semana: number
   /** Los tamaños que acepta. */
   tamanos: TamanoPaso[]
+  /** Cuántos pasos a la vez, cada uno en un proyecto distinto (En paralelo, D-226): de 1 a 4. */
+  aLaVez: number
+  /** Solo con Iridium sin usar y ninguna sesión del usuario trabajando, como antes de D-226. */
+  soloSinUsar: boolean
 }
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */

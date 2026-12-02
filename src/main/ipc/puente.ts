@@ -228,6 +228,10 @@ export interface Servicios {
   reiniciarAhora: () => void
   /** Cuántos segundos lleva Iridium sin que se toque el teclado ni el mouse en su ventana (T-67). */
   segundosSinUso: () => number
+  /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
+  proyectoAbierto?: (ruta: string | null) => void
+  /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos: el avance solo no lo toma. */
+  usadoEnIridium?: (ruta: string) => boolean
   /** Se canceló la confirmación de F-6: si era para reiniciar, ya no. */
   cancelarCierre: () => void
   /** Ctrl+= / Ctrl+- / Ctrl+0 (Defecto 17): la ventana agranda, achica o vuelve al tamaño normal. */
@@ -759,6 +763,7 @@ export function registrarPuente(s: Servicios): Puente {
     pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
     revisiones: async () => (await paraElAvance()).map((p) => p.revision),
     enMarcha: () => conversaciones.enMarcha(),
+    ...(s.usadoEnIridium ? { usadoEnIridium: s.usadoEnIridium } : {}),
     sesionLista: async () => {
       const e = await motorListo()
       return e.tipo === 'listo' || e.tipo === 'clave-api'
@@ -862,6 +867,7 @@ export function registrarPuente(s: Servicios): Puente {
     const antes = previa.ajustesIa
     const tonoAntes = previa.tono
     const despues = preferenciasDe(await s.config.guardar(limpio))
+    if (valido.abierto !== undefined) s.proyectoAbierto?.(despues.abierto)
     if (despues.tono !== tonoAntes) conversaciones.ponerTono(despues.tono || null)
     if (valido.arranque) void arranque.recalcular().then(avisarArranque)
     if (valido.actualizacionApagada) void armados?.mirar()

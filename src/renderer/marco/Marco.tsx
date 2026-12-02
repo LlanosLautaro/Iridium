@@ -326,6 +326,10 @@ function BarraTitulo() {
   const guardarPreferencias = usarEstado((s) => s.guardarPreferencias)
   const fila = useRef<HTMLDivElement>(null)
   const recienArrastrada = useRef(false)
+  // Las pestañas que se suman con Iridium abierta entran con un movimiento (Q-351); las de al abrir, quietas.
+  const montada = useRef(Date.now())
+  const conocidas = useRef(new Set<string>())
+  const nuevas = useRef(new Set<string>())
   // Las guardadas que siguen en la carpeta, más las sesiones que arrancaron sin abrir el proyecto y el abierto.
   const rutas = guardadas.filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   for (const r of [...fichas.map((f) => f.ruta), ...(abierto ? [abierto] : [])])
@@ -429,10 +433,17 @@ function BarraTitulo() {
           const ficha = fichas.find((f) => f.ruta === ruta) ?? null
           const nombre = tarjeta?.nombre ?? ruta.split(/[\\/]/).pop() ?? ruta
           const activa = seccion === 'proyecto' && abierto === ruta
+          if (!conocidas.current.has(ruta)) {
+            conocidas.current.add(ruta)
+            if (Date.now() - montada.current > 1500) nuevas.current.add(ruta)
+          }
+          const clase = ['proy', activa && 'elegido', nuevas.current.has(ruta) && 'entra']
+            .filter(Boolean)
+            .join(' ')
           return (
             <div
               key={ruta}
-              className={activa ? 'proy elegido' : 'proy'}
+              className={clase}
               onPointerDown={(e) => empezarArrastre(e, ruta)}
               onClickCapture={(e) => {
                 if (recienArrastrada.current) e.stopPropagation()

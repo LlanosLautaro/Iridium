@@ -10,6 +10,7 @@ export const LIMITES_AVANCE = {
   minutosSinUsar: { minimo: 1, maximo: 240 },
   libre: { minimo: 0, maximo: 90 },
   semana: { minimo: 10, maximo: 100 },
+  aLaVez: { minimo: 1, maximo: 4 },
 } as const
 
 /** Apagado al principio; prendido, de entrada drena todo (D-176). */
@@ -20,6 +21,8 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   libre: 0,
   semana: 100,
   tamanos: [...TAMANOS],
+  aLaVez: 2,
+  soloSinUsar: false,
 }
 
 export const NINGUNO_APAGADO: AvanceApagado = { proyectos: [], frentes: [] }
@@ -89,8 +92,9 @@ export function enHorario(ajuste: AjusteAvance, ahora: number): boolean {
 }
 
 /**
- * Las condiciones baratas, sin leer nada (D-178 › 2): prendido, en horario, Iridium sin usar los minutos elegidos,
- * ninguna IA trabajando y, si el uso ya se conoce, que alcance.
+ * Las condiciones baratas, sin leer nada (D-178 › 2, D-229 › 2): prendido, en horario, menos pasos suyos en marcha que
+ * «A la vez» y, si el uso ya se conoce, que alcance. Con «Solo cuando no uso Iridium», además, Iridium sin usar los
+ * minutos elegidos y ninguna sesión del usuario trabajando (así, con 1 a la vez, es el avance solo de antes).
  */
 export function puedeMirar(c: {
   ajuste: AjusteAvance
@@ -98,18 +102,32 @@ export function puedeMirar(c: {
   segundosSinUsar: number
   /** Si no es null, reemplaza los minutos sin usar del ajuste (solo pruebas, `IRIDIUM_AVANCE_SIN_USAR`). */
   sinUsarS?: number | null
-  trabajando: number
+  /** Los pasos que tomó el avance y siguen trabajando. */
+  enCursoSuyos: number
+  /** Las demás sesiones trabajando: las que abrió el usuario (o el Arranque). */
+  trabajandoTuyas: number
   uso: UsoSuscripcion | null
 }): boolean {
   if (!c.ajuste.prendido || c.ajuste.tamanos.length === 0) return false
   if (!enHorario(c.ajuste, c.ahora)) return false
-  if (c.segundosSinUsar < (c.sinUsarS ?? c.ajuste.minutosSinUsar * 60)) return false
-  if (c.trabajando > 0) return false
+  if (c.enCursoSuyos >= c.ajuste.aLaVez) return false
+  if (c.ajuste.soloSinUsar) {
+    if (c.segundosSinUsar < (c.sinUsarS ?? c.ajuste.minutosSinUsar * 60)) return false
+    if (c.trabajandoTuyas > 0) return false
+  }
   if (c.uso) {
     const libre = disponible(c.uso, c.ajuste, c.ahora)
     if (libre === null || libre <= 0) return false
   }
   return true
+}
+
+/**
+ * Lo que reservan los pasos en marcha (D-229 › 3): lo que pide cada tamaño para empezar. Se le resta a lo disponible
+ * antes de elegir otro; es conservador a propósito (el uso releído ya cuenta lo que gastaron hasta ahí).
+ */
+export function reservado(tamanos: readonly TamanoPaso[]): number {
+  return tamanos.reduce((suma, t) => suma + HACE_FALTA[t], 0)
 }
 
 /** Un paso marcado `sola` en la ruta de un frente, con lo que hace falta para elegirlo. */

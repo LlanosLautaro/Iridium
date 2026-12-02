@@ -30,7 +30,8 @@ import { ArchivoArranques } from '../src/main/infra/arranques'
 const MIN = 60_000
 const HORA = 60 * MIN
 const A_LAS_3 = new Date(2026, 10, 23, 3, 0).getTime()
-const prendido: AjusteAvance = { ...AJUSTE_AVANCE_INICIAL, prendido: true }
+/** El avance solo de antes de En paralelo (D-229 › 2): uno a la vez y solo con Iridium sin usar. */
+const prendido: AjusteAvance = { ...AJUSTE_AVANCE_INICIAL, prendido: true, aLaVez: 1, soloSinUsar: true }
 
 const uso = (periodo: number | null, semana = 30): UsoSuscripcion => ({
   cincoHoras: {
@@ -113,12 +114,20 @@ describe('el horario', () => {
 })
 
 describe('las condiciones baratas', () => {
-  const base = { ajuste: prendido, ahora: A_LAS_3, segundosSinUsar: 11 * 60, trabajando: 0, uso: uso(10) }
+  const base = {
+    ajuste: prendido,
+    ahora: A_LAS_3,
+    segundosSinUsar: 11 * 60,
+    enCursoSuyos: 0,
+    trabajandoTuyas: 0,
+    uso: uso(10),
+  }
   it('prendido, sin usar los minutos elegidos, nadie trabajando y con lugar', () => {
     expect(puedeMirar(base)).toBe(true)
     expect(puedeMirar({ ...base, ajuste: AJUSTE_AVANCE_INICIAL })).toBe(false)
     expect(puedeMirar({ ...base, segundosSinUsar: 9 * 60 })).toBe(false)
-    expect(puedeMirar({ ...base, trabajando: 1 })).toBe(false)
+    expect(puedeMirar({ ...base, trabajandoTuyas: 1 })).toBe(false)
+    expect(puedeMirar({ ...base, enCursoSuyos: 1 })).toBe(false)
     expect(puedeMirar({ ...base, ajuste: { ...prendido, libre: 90 } })).toBe(false)
     expect(puedeMirar({ ...base, ajuste: { ...prendido, tamanos: [] } })).toBe(false)
     // Sin el uso conocido, se mira igual: lo lee después.

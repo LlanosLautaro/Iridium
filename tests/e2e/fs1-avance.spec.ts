@@ -131,6 +131,9 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
   await expect(minutos).toHaveValue('10')
 
   await interruptor.check()
+  // Los minutos sin usar cuentan solo con «Solo cuando no uso Iridium» (En paralelo, PA-1).
+  await expect(minutos).toBeDisabled()
+  await dialogo.getByRole('switch', { name: 'Solo cuando no uso Iridium' }).check()
   await expect(minutos).toBeEnabled()
   await minutos.fill('5')
   await minutos.press('Enter')
@@ -150,6 +153,8 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
       libre: 0,
       semana: 100,
       tamanos: ['chico', 'mediano'],
+      aLaVez: 2,
+      soloSinUsar: true,
     })
   await interruptor.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/fs1-ajustes.png' })

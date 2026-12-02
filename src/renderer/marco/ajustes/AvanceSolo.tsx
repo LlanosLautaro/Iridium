@@ -1,5 +1,6 @@
-// Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217): el interruptor y sus condiciones. Apagado, las condiciones
-// se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve al anterior.
+// Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217; En paralelo, PA-1): el interruptor y sus
+// condiciones. Apagado, las condiciones se ven en gris y no se tocan. Se guarda solo; un número fuera de rango vuelve
+// al anterior.
 import { useEffect, useState } from 'react'
 import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
@@ -13,6 +14,7 @@ const LIMITES = {
   minutosSinUsar: { minimo: 1, maximo: 240 },
   libre: { minimo: 0, maximo: 90 },
   semana: { minimo: 10, maximo: 100 },
+  aLaVez: { minimo: 1, maximo: 4 },
 } as const
 
 const TAMANOS: { id: TamanoPaso; nombre: string }[] = [
@@ -79,7 +81,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
   return (
     <Ajuste
       titulo="Avance solo"
-      detalle="Si la IA se pone a trabajar sola mientras no estás, en todos los proyectos"
+      detalle="Si la IA se pone a trabajar sola en los proyectos que no estás usando"
       id="ajuste-avance"
       clase={apagado ? 'avance-solo apagado' : 'avance-solo'}
     >
@@ -96,6 +98,40 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
       </label>
       <fieldset className="condiciones" disabled={apagado}>
         <legend className="solo-lector">Cuándo avanza sola</legend>
+        <div className="fila-cond">
+          A la vez
+          <Numero
+            valor={a.aLaVez}
+            limites={LIMITES.aLaVez}
+            etiqueta="Pasos a la vez"
+            apagado={apagado}
+            guardar={(n) => poner({ aLaVez: n })}
+          />
+          <span className="nota">pasos a la vez, cada uno en un proyecto distinto</span>
+        </div>
+        <div className="fila-cond">
+          <label className="interruptor">
+            <input
+              type="checkbox"
+              role="switch"
+              aria-checked={a.soloSinUsar}
+              checked={a.soloSinUsar}
+              onChange={(e) => void poner({ soloSinUsar: e.target.checked })}
+            />
+            Solo cuando no uso Iridium
+          </label>
+        </div>
+        <div className={a.soloSinUsar ? 'fila-cond sangria' : 'fila-cond sangria inactiva'}>
+          Después de
+          <Numero
+            valor={a.minutosSinUsar}
+            limites={LIMITES.minutosSinUsar}
+            etiqueta="Minutos sin usar Iridium"
+            apagado={apagado || !a.soloSinUsar}
+            guardar={(n) => poner({ minutosSinUsar: n })}
+          />
+          minutos sin usar Iridium
+        </div>
         <div className="fila-cond" role="radiogroup" aria-label="Cuándo">
           <label className="opcion">
             <input
@@ -135,17 +171,6 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
               onChange={(e) => ponerHora('hasta', e.target.value)}
             />
           </span>
-        </div>
-        <div className="fila-cond">
-          Después de
-          <Numero
-            valor={a.minutosSinUsar}
-            limites={LIMITES.minutosSinUsar}
-            etiqueta="Minutos sin usar Iridium"
-            apagado={apagado}
-            guardar={(n) => poner({ minutosSinUsar: n })}
-          />
-          minutos sin usar Iridium
         </div>
         <div className="fila-cond">
           Deja libre
@@ -190,9 +215,10 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
         </fieldset>
       </fieldset>
       <span className="expl">
-        Toma los pasos que la IA marcó para seguir sola, de a uno: primero tus respuestas, después lo chico
-        más viejo, después el frente en curso. Un paso grande solo con el período recién abierto. Necesita
-        Iridium abierta.
+        Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un proyecto
+        distinto: primero tus respuestas, después lo chico más viejo, después el frente en curso. No toca el
+        proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita Iridium
+        abierta.
       </span>
     </Ajuste>
   )

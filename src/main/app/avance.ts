@@ -1,8 +1,9 @@
-// El avance solo (frente Frentes, D-176, D-178; `modulos/frentes/diseno-tecnico.md`): con Iridium sin usar, mira cada
+// El avance solo (frente Frentes, D-176, D-178; `modulos/frentes/diseno-tecnico.md`; En paralelo, D-229): mira cada
 // minuto si se cumplen las condiciones baratas; recién entonces lee el uso, arma la fila y abre una conversación nueva
-// con el paso elegido, de a uno. Lo que tomó va a `arranques.json` (momento `avance`) con el uso al empezar; al
-// terminar la sesión, el de después.
-import type { AjusteAvance, AvanceApagado, UsoSuscripcion } from '../../compartido/puente'
+// con el paso elegido. Hasta «A la vez» pasos en marcha, cada uno en un proyecto distinto, y a lo sumo uno nuevo por
+// mirada. Lo que tomó va a `arranques.json` (momento `avance`) con el uso al empezar; al terminar cada sesión, el de
+// después.
+import type { AjusteAvance, AvanceApagado, TamanoPaso, UsoSuscripcion } from '../../compartido/puente'
 import {
   apagado,
   clave,
@@ -16,6 +17,7 @@ import {
   REVISAR_CADA_MS,
   type RespuestasSolas,
   type RevisionSola,
+  reservado,
   TEXTO_REVISION,
   textoDe,
 } from '../core/avance'
@@ -42,6 +44,8 @@ export interface DependenciasAvance {
   revisiones?: () => Promise<RevisionSola[]>
   /** Los proyectos con la IA trabajando en Iridium. */
   enMarcha: () => string[]
+  /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. */
+  usadoEnIridium?: (ruta: string) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
   /** Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`. */
@@ -68,10 +72,10 @@ export class AvanceSolo {
   private temporizador: NodeJS.Timeout | null = null
   private mirando = false
   private cerrado = false
-  /** Lo que tomó y sigue trabajando: al terminar se anota lo gastado. */
-  private tomado: { ruta: string; cuando: number } | null = null
-  /** Lo último que tomó, aunque ya haya terminado: si se cortó sin uso, se lo marca (D-194). */
-  private ultimo: { ruta: string; cuando: number } | null = null
+  /** Lo que tomó y sigue trabajando, por proyecto (D-229 › 1): al terminar cada uno se anota lo gastado. */
+  private readonly enCurso = new Map<string, { cuando: number; tamano: TamanoPaso }>()
+  /** Lo último que tomó en cada proyecto, aunque ya haya terminado: si se cortó sin uso, se lo marca (D-194). */
+  private readonly ultimos = new Map<string, number>()
   /** Hasta cuándo no toma nada: una sesión se quedó sin uso y el período todavía no se liberó (D-194). */
   private esperaHasta = 0
   private readonly ahora: () => number
@@ -93,7 +97,7 @@ export class AvanceSolo {
     this.temporizador = null
   }
 
-  /** Una mirada: anota lo gastado si terminó lo que tomó y, si se cumple todo, toma el paso siguiente. */
+  /** Una mirada: anota lo gastado de cada uno que terminó y, si se cumple todo, toma a lo sumo un paso nuevo. */
   async mirar(): Promise<void> {
     if (this.mirando || this.cerrado) return
     this.mirando = true
@@ -120,25 +124,38 @@ export class AvanceSolo {
     this.d.registrar?.(
       `Avance solo: sin uso, espera hasta ${new Date(this.esperaHasta).toLocaleTimeString()}`,
     )
-    const u = this.ultimo
-    if (!u || u.ruta !== ruta) return
-    this.ultimo = null
+    const cuando = this.ultimos.get(ruta)
+    if (cuando === undefined) return
+    this.ultimos.delete(ruta)
     void this.d.archivo
-      .cambiar(u.cuando, { agotado: true })
+      .cambiar(cuando, { agotado: true })
       .then(() => this.d.alCambio?.())
       .catch(() => {})
   }
 
-  /** La sesión que abrió terminó: lee el uso y anota el de después (D-178 › 6). */
+  /** Las sesiones que abrió y terminaron: lee el uso una vez y anota el de después de cada una (D-178 › 6). */
   private async terminado(): Promise<void> {
-    const t = this.tomado
-    if (!t || this.d.enMarcha().includes(t.ruta)) return
-    this.tomado = null
+    const trabajando = new Set(this.d.enMarcha())
+    const listos = [...this.enCurso].filter(([ruta]) => !trabajando.has(ruta))
+    if (listos.length === 0) return
+    for (const [ruta] of listos) this.enCurso.delete(ruta)
     const uso = await this.d.leerUso().catch(() => null)
-    const r = (await this.d.archivo.leer()).momentos.find((m) => m.cuando === t.cuando)
-    if (r?.uso)
-      await this.d.archivo.cambiar(t.cuando, { uso: { ...r.uso, despues: uso ? usoAnotado(uso) : null } })
+    const { momentos } = await this.d.archivo.leer()
+    for (const [, t] of listos) {
+      const r = momentos.find((m) => m.cuando === t.cuando)
+      if (r?.uso)
+        await this.d.archivo.cambiar(t.cuando, { uso: { ...r.uso, despues: uso ? usoAnotado(uso) : null } })
+    }
     this.d.alCambio?.()
+  }
+
+  /** Cuántos de los suyos siguen en marcha y cuántas sesiones del usuario trabajan (D-229 › 2). */
+  private sesiones(): { enCursoSuyos: number; trabajandoTuyas: number } {
+    const trabajando = this.d.enMarcha()
+    return {
+      enCursoSuyos: this.enCurso.size,
+      trabajandoTuyas: trabajando.filter((r) => !this.enCurso.has(r)).length,
+    }
   }
 
   private async tomar(): Promise<void> {
@@ -149,15 +166,17 @@ export class AvanceSolo {
       ahora: this.ahora(),
       segundosSinUsar: this.d.segundosSinUsar(),
       sinUsarS: this.d.sinUsarS ?? null,
-      trabajando: this.d.enMarcha().length,
+      ...this.sesiones(),
     }
     const conocido = this.d.usoActual()
     if (!puedeMirar({ ...condiciones, uso: conocido })) return
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
     const fila = await this.fila()
+    // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3).
+    const reserva = reservado([...this.enCurso.values()].map((t) => t.tamano))
     const elegir = (libre: number) =>
-      elegirPaso(fila.bandeja, fila.pasos, libre, ajuste, fila.tomados, fila.revisiones)
+      elegirPaso(fila.bandeja, fila.pasos, libre - reserva, ajuste, fila.tomados, fila.revisiones)
     if (!elegir(conocido ? (disponible(conocido, ajuste, this.ahora()) ?? 0) : 100)) return
     const uso = await this.d.leerUso()
     const libre = disponible(uso, ajuste, this.ahora())
@@ -169,7 +188,7 @@ export class AvanceSolo {
       !puedeMirar({
         ...condiciones,
         segundosSinUsar: this.d.segundosSinUsar(),
-        trabajando: this.d.enMarcha().length,
+        ...this.sesiones(),
         uso,
       })
     )
@@ -179,7 +198,8 @@ export class AvanceSolo {
   }
 
   /**
-   * Lo que podría tomar, sin mirar el uso: lo que no está apagado y las claves de lo tomado hace menos de 12 horas (las
+   * Lo que podría tomar, sin mirar el uso: lo que no está apagado, ni en un proyecto con una sesión en marcha (uno por
+   * proyecto) o que el usuario está usando en Iridium (D-229 › 4), y las claves de lo tomado hace menos de 12 horas (las
    * revisiones, de un día).
    */
   private async fila(): Promise<{
@@ -204,10 +224,12 @@ export class AvanceSolo {
       const cada = k === claveRevision(m.proyecto.ruta) ? REVISAR_CADA_MS : NO_REPETIR_MS
       if (m.cuando >= ahora - cada) tomados.add(k)
     }
+    const trabajando = new Set([...this.d.enMarcha(), ...this.enCurso.keys()])
+    const libreDeUso = (ruta: string) => !trabajando.has(ruta) && !this.d.usadoEnIridium?.(ruta)
     return {
-      bandeja: bandeja.filter((c) => !apagado(apagados, c.ruta)),
-      pasos: pasos.filter((p) => !apagado(apagados, p.ruta, p.carpeta)),
-      revisiones: revisiones.filter((r) => !apagado(apagados, r.ruta)),
+      bandeja: bandeja.filter((c) => libreDeUso(c.ruta) && !apagado(apagados, c.ruta)),
+      pasos: pasos.filter((p) => libreDeUso(p.ruta) && !apagado(apagados, p.ruta, p.carpeta)),
+      revisiones: revisiones.filter((r) => libreDeUso(r.ruta) && !apagado(apagados, r.ruta)),
       tomados,
     }
   }
@@ -243,8 +265,8 @@ export class AvanceSolo {
     }
     // Se anota antes de arrancar: si arrancar falla, no se insiste con el mismo paso en 12 horas.
     await this.d.archivo.anotar(renglon).catch(() => {})
-    this.tomado = { ruta, cuando }
-    this.ultimo = { ruta, cuando }
+    this.enCurso.set(ruta, { cuando, tamano: paso?.tamano ?? 'chico' })
+    this.ultimos.set(ruta, cuando)
     this.d.registrar?.(
       `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}`,
     )
