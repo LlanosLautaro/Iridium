@@ -10,7 +10,7 @@
 | 1. Propuesta | hecho (Q-324 y Q-325, D-208 y D-209) | `propuesta.md` |
 | 2. Definición | en curso: la de las recetas, hecha (Q-326, A); la de la biblioteca, aprobada (Q-350, D-228) | `definicion.md`, `definicion-biblioteca.md` |
 | 3. Investigación | hecho (S-9: la receta anda en otra app) | `investigacion.md` |
-| 4. UX | descartado (no tiene pantallas: lo lee la IA) | — |
+| 4. UX | en curso: las recetas no tienen pantallas; ver la biblioteca desde Iridium, propuesta con sus maquetas (espera Q-357) | `ux-biblioteca.md` |
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado (sin interfaz) | — |
 | 7. Construcción | hecho (PL-I1, probada en Q-327) | este archivo |
@@ -18,6 +18,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**Ver la biblioteca desde Iridium, propuesta (2026-12-02):** `ux-biblioteca.md` con tres maquetas (la lista por áreas con buscador, una entrada abierta y un catálogo de muestra). Recomienda ponerla en Skills, debajo de Framework; las otras opciones son un ícono propio o dentro de Diseño de cada proyecto. Espera Q-357.
+
 **PL-I3 construida (2026-12-02):** la skill `biblioteca` está armada con su índice y cuatro entradas (las dos recetas, el repaso de las maquetas y dónde buscar), con su control y sus pruebas; el framework la nombra donde se usa (D-231). Haiku la cargó solo al pedirle una maqueta. Espera Q-355.
 
 **Definición de la biblioteca escrita (2026-12-02, T-149):** una skill propia, `biblioteca`, en el mismo complemento que el framework, con su índice y una entrada por tema (clase, para qué tipos, fuente, revisada); las recetas y el repaso de las maquetas se mudan adentro. **Aprobada en Q-350 (D-228):** una skill propia, que es una carpeta dentro de Iridium con su índice; ver la biblioteca desde Iridium, con las maquetas vivas, pasa a Should y va después de mudar lo que hay. Sigue armarla (PL-I3).
@@ -38,6 +40,8 @@
 - [x] Aprobar la definición de la biblioteca y dónde vive (Q-349 volvió con una duda; Q-350, D-228)
 - [x] Armar la biblioteca y pasar adentro las recetas y el repaso de las maquetas (PL-I3, D-231)
 - [ ] Ver que la biblioteca aparece en Iridium y que un chat la usa al diseñar (Q-355)
+- [x] Proponer dónde va y cómo se ve la biblioteca en Iridium, con sus maquetas (`ux-biblioteca.md`)
+- [ ] Aprobar dónde va y las maquetas (Q-357)
 - [ ] Ver la biblioteca desde Iridium: leerla por áreas, buscar y abrir vivas las maquetas (D-228, mediano)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -108,5 +112,5 @@
 **Pruebas:** `tests/pl-biblioteca.test.ts` (reemplaza a `pl-recetas`: la skill y sus entradas reales sin nada mal escrito; cada dato que falta, la clase, la fecha, la fuente sin licencia, la receta sin Cómo se prueba, Dónde buscar más, Para, el índice de más o de menos, la entrada fuera de un área o demasiado larga; la regla dentro del control; lo que cita el framework existe) y `pl-sin-skills` (la atribución se mudó con el repaso). Typecheck y lint sin errores; Vitest 1262 en verde, y las 4 de tiempo que fallaron con todo junto (git, volumen, la ventanita) pasan solas.
 
 ## Próximo paso
-Con Q-355, cerrar PL-I3; después, ver la biblioteca desde Iridium (D-228, Should): definir dónde va y cómo se ve.
-**Leer antes:** `definicion-biblioteca.md` › Should; `decisiones.md` › D-231.
+Con Q-355, cerrar PL-I3. Con Q-357, registrar la decisión y planear la iteración de la vista (PL-I4: el lector de la biblioteca hacia la pantalla, Skills › Biblioteca, la entrada abierta y sus pruebas; el catálogo vivo queda para T-143).
+**Leer antes:** `ux-biblioteca.md`; `docs/respuestas/Q-357.md`; `modulos/skills/diseno-tecnico.md`.

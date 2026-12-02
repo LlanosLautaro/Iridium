@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6, el aviso a la IA, y OR-I7, Aprobar provisionalmente, construidas, esperan Q-356) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 construida (la skill, D-231), espera Q-355 | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 construida (la skill, D-231), espera Q-355; la vista desde Iridium, propuesta, espera Q-357 | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -47,7 +47,7 @@
 
 ## En qué estamos ahora
 **2026-12-02, Tipos de proyecto, cerrado** (1.7.0): TP-I2 probada (Q-344) y la calidad medida (dos arreglos: el lector de pantalla en Nuevo proyecto y el aviso del control con «Herramienta» en mayúscula). La variante del juego queda como T-154.
-**Biblioteca (D-228, D-231):** PL-I3 construida: la skill `biblioteca` con su índice, las dos recetas, el repaso de las maquetas y dónde buscar, con su control. Probada con Haiku: al pedirle una maqueta la cargó solo y leyó solo el repaso. Espera Q-355; después, verla desde Iridium.
+**Biblioteca (D-228, D-231):** PL-I3 construida: la skill `biblioteca` con su índice, las dos recetas, el repaso de las maquetas y dónde buscar, con su control. Probada con Haiku: al pedirle una maqueta la cargó solo y leyó solo el repaso. Espera Q-355. **Verla desde Iridium, propuesta:** `modulos/plantillas/ux-biblioteca.md` con tres maquetas en Diseño (grupo «Biblioteca (propuesta)»); espera Q-357.
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 **Orden (2026-12-02):** OR-I6 construida: al abrir un chat, la IA recibe lo que la espera (respuestas sin procesar, comentarios, ideas nuevas, novedades del framework) y, si respondés algo mientras trabaja, Iridium se lo avisa al terminar. OR-I7 construida: **Aprobar provisionalmente** reemplaza a Postergar y la prueba queda en «Para probar con el uso» (D-232). Esperan Q-356.
 **Revisión, R-114 a R-133:** probada en Q-351, todo anduvo; la pestaña nueva ahora entra con un movimiento (lo pediste ahí). Tres anotados: T-160 (changelog), T-161 (aprobar mostrando lo que se aprueba) y T-162 (Continuar lento). R-134 (el ritmo de la semana) cerrado. Revisión del avance solo (2026-12-02): T-159 (cierres solos) y T-163 (ícono de más) evaluadas; T-160 a T-162 con tamaño, ninguno `sola`. D-220 (cómo empiezan los proyectos nuevos) probado en Q-353. R-135 y R-136 cerrados: el avance solo apagado muestra solo su interruptor y el ajuste del botón se llama «Mostrar el botón de apagar la PC». R-137 cerrado: la pestaña Frentes lleva el robot cuando el avance solo tiene algo para tomar en el proyecto.
@@ -77,10 +77,14 @@
   - [ ] Una prueba tiene el botón Aprobar provisionalmente; al tocarlo dice «Aprobada provisionalmente, sin procesar»
   - [ ] Cuando la IA la procesa, la prueba pasa al final, plegada en «Para probar con el uso», y no cuenta en la Bandeja
   - [ ] Contestada de verdad desde ahí, la IA la procesa y desaparece
+- **Q-357 — ¿Dónde va la biblioteca en Iridium?**
+  Tipo: decisión · Frente: Biblioteca
+  Contexto: `modulos/plantillas/ux-biblioteca.md` › Dónde va. Las maquetas, en Diseño › «Biblioteca (propuesta)»: la lista por áreas con buscador, una entrada abierta y un catálogo de muestra. Comentá con F8 lo que cambiarías de ellas.
+  Opciones: A) En Skills, debajo de Framework (recomendada: es de toda la PC como las skills, y el chat de Skills sirve para preguntar sobre una entrada) · B) Un ícono propio en la barra de la izquierda · C) Dentro de Diseño de cada proyecto
 
 ## Próximo paso
-Procesar Q-354 (cerrar PA-I2 y medir la calidad de la parte 1 de En paralelo), Q-355 (cerrar PL-I3) y Q-356 (cerrar OR-I6 y OR-I7) cuando lleguen; mientras tanto, definir cómo se ve la biblioteca desde Iridium (D-228, Should).
-**Leer antes:** el Próximo paso del `estado.md` del frente de cada respuesta que llegó (`modulos/paralelo/`, `modulos/plantillas/`, `modulos/orden/`); si no llegó ninguna, `modulos/plantillas/estado.md` › Próximo paso.
+Procesar Q-354 (cerrar PA-I2 y medir la calidad de la parte 1 de En paralelo), Q-355 (cerrar PL-I3), Q-356 (cerrar OR-I6 y OR-I7) y Q-357 (dónde va la biblioteca; planear PL-I4) cuando lleguen. Si no llegó ninguna, tomar de la ruta de un frente en curso algo que no dependa de ellas (las ideas nuevas de `trabajo.md` las evalúa la revisión del avance solo).
+**Leer antes:** el Próximo paso del `estado.md` del frente de cada respuesta que llegó (`modulos/paralelo/`, `modulos/plantillas/`, `modulos/orden/`).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
