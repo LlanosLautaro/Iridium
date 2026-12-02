@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.3.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas esperan. Hechas la auditoría (A-1 a A-23), la definición (D-094 a D-096) y la UX: `04-ux.md` está reescrito entero, sin capas, con las pantallas aprobadas en Q-139 (W-1 a W-17) y el nombre «framework» en lugar de «marco» (D-099). El diseño técnico está escrito (`diseno-tecnico.md`): el control corre al terminar cada turno con los lectores de la pantalla y le devuelve a la IA lo mal escrito una vez por turno; `trabajo.md` se anota desde Iridium sin pisar a la sesión; un vocabulario de estados con una tabla de transición para los proyectos con framework viejo; Actualizar junta Armar y Reiniciar. Cuatro iteraciones, por riesgo: OR-I1 el modelo y el control, OR-I2 el esqueleto y la Bandeja (con Actualizar), OR-I3 Trabajo e Ideas, OR-I4 Mapa, Skills › Framework y Pasar al framework. R-13 (los dibujos en texto desalineados) se arregló con la letra completa. El paso 6 cerró con Q-140 (D-100: el ámbar solo para lo que frena, el botón principal claro). OR-I1 está hecha y probada (Q-141): las reglas, la devolución, los avisos en la tarjeta, el Mapa con el vocabulario y el framework reordenado andan, e Iridium ya pasó al framework (el control da cero). OR-I2 también (Q-144): la Bandeja de entrada, el esqueleto, la cabecera común, la tarjeta con su frente, la conversación de 360 px y Actualizar. OR-I3 también (Q-145): Trabajo de cada proyecto, anotar sin la IA e Ideas del inicio con las nuevas de todos. OR-I4 está construida y espera la prueba (Q-146): el Mapa con el bloque de frentes, Skills › Framework con Pasar al framework (también desde la tarjeta y la carpeta simple), la carpeta simple, el ⚠ de Skills en gris y las tablas de Docs. Con ella se terminan las iteraciones del frente (T-47 a T-49 y T-51, hechos). Desde el 2026-11-07 el frente activo es Diseño (D-102): Orden cierra OR-I4 con Q-146, y sus pasos 8 y 9 se hacen después del rediseño negro, para no medir una interfaz que va a cambiar entera. **OR-I4 quedó probada en Q-146 (2026-11-15)** y con ella el paso 7: lo del Mapa no se probó porque se rehace como frente propio (T-71). **Paso 8 hecho (2026-11-26)** sobre la interfaz negra: el control da cero en los proyectos con framework, tarda un cuarto de segundo, aguanta archivos del Bloc de notas y vacíos, y la accesibilidad está limpia (ver Calidad). **OR-I5, las novedades del framework (T-64), hecha (2026-11-26)**: probada en Q-312, todo bien. **Frente cerrado** (2026-11-26, 1.3.0): queda en operación con el hito 10. **En operación (2026-12-02):** OR-I6 (el aviso a la IA, T-148) y OR-I7 (Aprobar provisionalmente, T-164) construidas; esperan Q-356.
+Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas esperan. Hechas la auditoría (A-1 a A-23), la definición (D-094 a D-096) y la UX: `04-ux.md` está reescrito entero, sin capas, con las pantallas aprobadas en Q-139 (W-1 a W-17) y el nombre «framework» en lugar de «marco» (D-099). El diseño técnico está escrito (`diseno-tecnico.md`): el control corre al terminar cada turno con los lectores de la pantalla y le devuelve a la IA lo mal escrito una vez por turno; `trabajo.md` se anota desde Iridium sin pisar a la sesión; un vocabulario de estados con una tabla de transición para los proyectos con framework viejo; Actualizar junta Armar y Reiniciar. Cuatro iteraciones, por riesgo: OR-I1 el modelo y el control, OR-I2 el esqueleto y la Bandeja (con Actualizar), OR-I3 Trabajo e Ideas, OR-I4 Mapa, Skills › Framework y Pasar al framework. R-13 (los dibujos en texto desalineados) se arregló con la letra completa. El paso 6 cerró con Q-140 (D-100: el ámbar solo para lo que frena, el botón principal claro). OR-I1 está hecha y probada (Q-141): las reglas, la devolución, los avisos en la tarjeta, el Mapa con el vocabulario y el framework reordenado andan, e Iridium ya pasó al framework (el control da cero). OR-I2 también (Q-144): la Bandeja de entrada, el esqueleto, la cabecera común, la tarjeta con su frente, la conversación de 360 px y Actualizar. OR-I3 también (Q-145): Trabajo de cada proyecto, anotar sin la IA e Ideas del inicio con las nuevas de todos. OR-I4 está construida y espera la prueba (Q-146): el Mapa con el bloque de frentes, Skills › Framework con Pasar al framework (también desde la tarjeta y la carpeta simple), la carpeta simple, el ⚠ de Skills en gris y las tablas de Docs. Con ella se terminan las iteraciones del frente (T-47 a T-49 y T-51, hechos). Desde el 2026-11-07 el frente activo es Diseño (D-102): Orden cierra OR-I4 con Q-146, y sus pasos 8 y 9 se hacen después del rediseño negro, para no medir una interfaz que va a cambiar entera. **OR-I4 quedó probada en Q-146 (2026-11-15)** y con ella el paso 7: lo del Mapa no se probó porque se rehace como frente propio (T-71). **Paso 8 hecho (2026-11-26)** sobre la interfaz negra: el control da cero en los proyectos con framework, tarda un cuarto de segundo, aguanta archivos del Bloc de notas y vacíos, y la accesibilidad está limpia (ver Calidad). **OR-I5, las novedades del framework (T-64), hecha (2026-11-26)**: probada en Q-312, todo bien. **Frente cerrado** (2026-11-26, 1.3.0): queda en operación con el hito 10. **En operación (2026-12-02):** OR-I6 (el aviso a la IA, T-148) y OR-I7 (Aprobar provisionalmente, T-164) probadas en Q-356 y hechas, con dos cambios: el aviso es solo al empezar un chat (D-235) y Aprobar provisionalmente sigue mientras corregís una respondida.
 
 ## Ruta
 - [x] Controlar el formato que escribe la IA (OR-I1)
@@ -28,8 +28,8 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 - [x] Pasar un proyecto viejo al framework (OR-I4)
 - [x] Medir Orden con el diseño nuevo
 - [x] Que un proyecto sepa cuándo el framework le pide algo (OR-I5, T-64)
-- [ ] Avisarle a la IA lo que la espera al abrir un chat (T-148, OR-I6, Q-356)
-- [ ] Aprobar una prueba provisionalmente (T-164, OR-I7, Q-356)
+- [x] Avisarle a la IA lo que la espera al abrir un chat (T-148, OR-I6, Q-356)
+- [x] Aprobar una prueba provisionalmente (T-164, OR-I7, Q-356)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba: el diagrama, la maqueta o el texto entero (T-161, grande)
 
 ## Cambios requeridos en documentos generales
@@ -50,8 +50,8 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 | OR-I3 | Trabajo e Ideas, anotar sin la IA | hecho (Q-145, 2026-11-07) |
 | OR-I4 | El Mapa con frentes, Skills › Framework, Pasar al framework | hecho (Q-146, 2026-11-15; el Mapa sigue en T-71) |
 | OR-I5 | Las novedades del framework (T-64) | hecho (Q-312, 2026-11-26) |
-| OR-I6 | Avisarle a la IA lo que la espera (T-148) | en curso (construida, espera Q-356) |
-| OR-I7 | Aprobar una prueba provisionalmente (T-164) | en curso (construida, espera Q-356) |
+| OR-I6 | Avisarle a la IA lo que la espera (T-148) | hecho (Q-356; solo al empezar, D-235) |
+| OR-I7 | Aprobar una prueba provisionalmente (T-164) | hecho (Q-356) |
 
 ## Log de iteraciones
 ### OR-I1 — El modelo y el control (2026-11-06, hecha)
@@ -146,7 +146,7 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 
 **Pruebas de Framework, la carpeta simple y las tablas:** `tests/sk1-skills.test.ts` (cómo está un proyecto: al día, con avisos, viejo, carpeta, los que no cuentan, y el orden con proyectos de disco), `tests/or4-mapa.test.ts` suma el control con los frentes de la tabla (6), `core-grilla` (README y trabajo cambian la tarjeta). Playwright: `sk1-skills.spec.ts` al día (Framework con los filtros, las rutas que se rechazan, Pasar al framework hasta que queda al día), `tests/e2e/or4-framework.spec.ts` (3: los avisos de la tarjeta a su lista y Ideas a Framework; la carpeta simple sin Mapa, Docs ni Seguí, con el recuadro y Pasar al framework; el menú de la tarjeta) y `or4-mapa.spec.ts` suma la tabla ancha de Docs.
 
-### OR-I6 — Avisarle a la IA lo que la espera (2026-12-02, construida; espera Q-356)
+### OR-I6 — Avisarle a la IA lo que la espera (2026-12-02, hecha)
 D-215, construida como dice D-232 › 1 y 2.
 **Hecho:**
 - `core/sesiones.ts`: `LoQueEspera` (respuestas sin procesar, comentarios abiertos, ideas `nueva` y novedades del framework), la línea para la instrucción (solo si hay algo; hasta cinco códigos y «y N más»), lo que llegó desde la última vez y el mensaje del final del turno, que se reconoce al volver a abrir la conversación. Reemplaza a `instruccionRevision` (H-R6): los comentarios van ahí.
@@ -156,7 +156,9 @@ D-215, construida como dice D-232 › 1 y 2.
 
 **Pruebas:** `tests/or6-lo-que-espera.test.ts` (9: la línea, el volumen, lo que llegó, la lectura del disco y la conversación con el motor falso: la instrucción, el aviso una sola vez, una idea que no abre turno y lo ya dicho que no se repite); `tests/revision-comentarios.test.ts` al día; Playwright `tests/e2e/or6-lo-que-llego.spec.ts`.
 
-### OR-I7 — Aprobar una prueba provisionalmente (2026-12-02, construida; espera Q-356)
+**Probada en Q-356 (2026-12-02):** con una respuesta sin procesar, Continuar la procesa sola. **Cambiado (D-235):** el aviso del final del turno se fue: lo que llega mientras la IA trabaja lo ve el próximo chat, porque procesarlo en uno cargado y de otro tema gasta más. `avisarLoQueLlego` y lo que llegó desde la última vez salieron de `conversacion.ts` y `sesiones.ts`; las conversaciones de antes con ese aviso lo siguen mostrando como su línea. `or6-lo-que-espera.test.ts` comprueba que ya no se manda (9) y la prueba de Playwright del aviso salió.
+
+### OR-I7 — Aprobar una prueba provisionalmente (2026-12-02, hecha)
 D-230, construida como dice D-232 › 3 y 4.
 **Hecho:**
 - **El botón:** **Aprobar provisionalmente** reemplaza a Postergar (D-063) en las pruebas de la Bandeja; escribe la respuesta con lo marcado y la línea que le dice a la IA qué hacer. La pregunta dice «Aprobada provisionalmente, sin procesar» hasta que la IA la procesa. Las «Postergada» de antes se leen igual. El arranque y el avance solo ya no las saltean.
@@ -165,6 +167,8 @@ D-230, construida como dice D-232 › 3 y 4.
 - **El control:** `provisional` es una palabra de `Tipo:`; marca la procesada sin la palabra, y la palabra en una pregunta que no se aprobó así o que no es una prueba.
 
 **Pruebas:** `tests/app-pendientes.test.ts` (el botón y el ciclo: procesada, al final, contestada de verdad), `tests/or1-control.test.ts` (la regla), `tests/ar1-arranque.test.ts` (el arranque la toma); Playwright `tests/e2e/i8-frentes.spec.ts` (el botón y «Para probar con el uso»). Con OR-I6: Vitest 1277 en verde (1 omitida), typecheck y lint en verde, y Playwright de la Bandeja, el control, Pendientes y el aviso 17/17.
+
+**Probada en Q-356 (2026-12-02):** el botón, «Para probar con el uso» y la respuesta de verdad andan. **Arreglado:** una respondida abierta para corregir («Corrigiendo, sin enviar») perdía el botón; ahora lo tiene y reemplaza la respuesta por la provisional. De paso, R-138: Enter en la nota de una casilla ya no envía la respuesta, suelta el foco. Playwright `i8-frentes.spec.ts` suma los dos (3/3).
 
 ## Calidad (paso 8, 2026-11-26)
 **Historias.** Las cuatro iteraciones (OR-1 a OR-11) tienen sus pruebas: Vitest `or1-control` a `or4-mapa` y Playwright `or1-control` a `or4-framework`, la Bandeja de R-102 a R-104 e Ideas (`id1-ideas-proyecto`, `in1-ideas`): 32 de punta a punta, en verde con la interfaz negra.
@@ -196,5 +200,5 @@ Q-311 volvió con A (D-199): como en las maquetas.
 **Probada en Q-312** (2026-11-26), todo bien: la tarjeta, la lista abierta desde ella, el filtro, Ponerse al día citado desde la fila y el menú, y al mandarlo las novedades desaparecen. Iridium quedó con `**Framework:** 2026-11-12` (ya cumplía las dos). Con ella, el paso 9: entra con Armar, como cada versión, y el frente se cierra (1.3.0, D-182).
 
 ## Próximo paso
-Procesar Q-356 (la prueba de OR-I6 y OR-I7): con todo bien, marcar los dos pasos `[x]` y pasar T-148 y T-164 a `hecho`; lo que falle, arreglarlo o anotarlo. Después, en operación: lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Cada cambio del framework que le pida algo a los proyectos suma su novedad en `novedades.md`.
-**Leer antes:** `respuestas/Q-356.md` y este archivo › Log de iteraciones › OR-I6 y OR-I7.
+En operación: lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Lo que sigue en la ruta es T-161 (que una pregunta para aprobar muestre lo que se aprueba, grande), que necesita su UX antes.
+**Leer antes:** T-161 en `trabajo.md`.

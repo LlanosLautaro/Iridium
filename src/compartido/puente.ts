@@ -594,6 +594,8 @@ export interface ConversacionAnterior {
   titulo: string
   modificada: number
   origen: 'iridium' | 'vscode'
+  /** La empezó Iridium solo (el avance solo o el arranque del período), no el usuario: lleva el robot (Q-354). */
+  sola?: boolean
 }
 
 export interface PedidoSeguir {

@@ -432,6 +432,11 @@ export function Pendiente({
             if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
             if (!(e.target instanceof HTMLTextAreaElement) || !mostrarFormulario) return
             e.preventDefault()
+            // La nota de una casilla no envía: da por terminada esa nota y suelta el foco (R-138).
+            if (e.target.closest('.punto-q')) {
+              e.target.blur()
+              return
+            }
             if (!guardando && puedeEnviar(b, p)) void enviar()
           }}
         >
@@ -520,7 +525,7 @@ export function Pendiente({
                     alCambiar={(v) => cambiar({ nota: v })}
                   />
                 )}
-                {p.tipo === 'prueba' && !corrigiendo && !p.paraProbar && (
+                {p.tipo === 'prueba' && !p.paraProbar && (
                   <button
                     type="button"
                     className="boton sin-fondo"

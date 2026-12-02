@@ -1,4 +1,4 @@
-// R-11: «Otro» con lo escrito en su campo (con un Enter en el medio) y sin nota queda respondida: antes el archivo se
+// R-11: «Otro» con lo escrito en su campo (con un Shift+Enter en el medio) y sin nota queda respondida: antes el archivo se
 // guardaba, pero al releerlo la pregunta volvía a aparecer vacía.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -49,7 +49,7 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 5 })
 })
 
-test('Otro sin nota, con un Enter en el medio, queda respondida con lo escrito (R-11)', async () => {
+test('Otro sin nota, con un Shift+Enter en el medio, queda respondida con lo escrito (R-11)', async () => {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -65,7 +65,8 @@ test('Otro sin nota, con un Enter en el medio, queda respondida con lo escrito (
   await abrirPregunta(q)
   const campo = q.getByRole('textbox', { name: 'Otra respuesta' })
   await campo.pressSequentially('Algo como bandeja', { delay: 20 })
-  await campo.press('Enter')
+  // Shift+Enter baja de renglón; Enter solo envía (R-129).
+  await campo.press('Shift+Enter')
   await campo.pressSequentially('de entrada', { delay: 20 })
   await q.getByRole('button', { name: 'Enviar' }).click()
   await expect(q.locator('.cab-q')).toContainText('Respondida', { timeout: 10_000 })

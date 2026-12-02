@@ -1,5 +1,5 @@
-// T-148 (D-215): Iridium le avisa a la IA lo que la espera al abrir un chat de proyecto y, si mientras trabajaba llegó
-// algo para procesar, se lo avisa al terminar el turno. Con el motor falso (no abre Claude Code ni gasta uso).
+// T-148 (D-215): Iridium le avisa a la IA lo que la espera al abrir un chat de proyecto. Lo que llega mientras trabaja
+// no se le avisa (D-235, Q-356): lo ve el próximo chat. Con el motor falso (no abre Claude Code ni gasta uso).
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -13,9 +13,6 @@ import {
   instruccionLoQueEspera,
   type LoQueEspera,
   leerMensajeLoQueLlego,
-  llegoParaProcesar,
-  loQueLlego,
-  mensajeLoQueLlego,
   NADA_ESPERA,
 } from '../src/main/core/sesiones'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
@@ -77,14 +74,11 @@ describe('la línea de lo que espera (D-215)', () => {
     )
   })
 
-  it('lo que llegó es solo lo nuevo; solo las respuestas y los comentarios piden otro turno', () => {
-    const antes = espera({ respuestas: ['Q-1'], ideas: ['T-1'] })
-    const ahora = espera({ respuestas: ['Q-1', 'Q-2'], ideas: ['T-1', 'T-2'] })
-    expect(loQueLlego(antes, ahora)).toEqual(espera({ respuestas: ['Q-2'], ideas: ['T-2'] }))
-    expect(llegoParaProcesar(espera({ ideas: ['T-2'], novedades: ['Algo'] }))).toBe(false)
-    expect(llegoParaProcesar(espera({ comentarios: ['R-1'] }))).toBe(true)
-    const mensaje = mensajeLoQueLlego(espera({ respuestas: ['Q-2'], comentarios: ['R-5'] }))
-    expect(mensaje.startsWith(ENCABEZADO_LLEGO)).toBe(true)
+  it('un aviso de lo que llegó de una conversación de antes se sigue leyendo como su línea', () => {
+    const mensaje = `${ENCABEZADO_LLEGO}
+
+- Hay 1 respuesta del usuario sin procesar (Q-2).
+- Hay 1 comentario (R-5).`
     expect(leerMensajeLoQueLlego(mensaje)).toEqual(['Q-2', 'R-5'])
     expect(leerMensajeLoQueLlego('Hola')).toBeNull()
   })
@@ -156,26 +150,16 @@ describe('la conversación de un proyecto (T-148)', () => {
     expect(b.instrucciones[0]).toBe('Base.')
   })
 
-  it('si llega una respuesta mientras trabaja, se lo avisa al terminar, una sola vez', async () => {
+  it('si llega una respuesta mientras trabaja, no se le avisa: el turno termina como siempre (D-235)', async () => {
     const estado = { actual: NADA_ESPERA }
-    const a = armar(estado, (texto) => {
-      // El usuario responde Q-2 mientras la IA trabaja; en el turno del aviso llega otra, que ya no se avisa.
-      if (texto === 'Seguí') estado.actual = espera({ respuestas: ['Q-2'], ideas: ['T-5'] })
-      else estado.actual = espera({ respuestas: ['Q-2', 'Q-3'], ideas: ['T-5'] })
+    const a = armar(estado, () => {
+      estado.actual = espera({ respuestas: ['Q-2'], comentarios: ['R-4'] })
     })
     await a.c.seguir(alfa, { texto: 'Seguí' })
     await hasta(a.terminada)
     await new Promise((r) => setTimeout(r, 100))
-
-    expect(a.enviados).toHaveLength(2)
-    expect(a.enviados[1]?.startsWith(ENCABEZADO_LLEGO)).toBe(true)
-    expect(a.enviados[1]).toContain('(Q-2)')
-    expect(a.enviados[1]).toContain('T-5')
-    expect(a.llegos().map((e) => e.codigos)).toEqual([['Q-2']])
-    // Al volver a abrir la conversación, el aviso se ve como su entrada, no como un mensaje del usuario.
-    const v = await a.c.abrir(alfa)
-    expect(v.entradas.filter((e) => e.tipo === 'usuario')).toHaveLength(1)
-    expect(v.entradas.some((e) => e.tipo === 'llego')).toBe(true)
+    expect(a.enviados).toEqual(['Seguí'])
+    expect(a.llegos()).toEqual([])
   })
 
   it('una idea que llega mientras trabaja no abre otro turno', async () => {

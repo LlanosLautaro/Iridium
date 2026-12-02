@@ -3932,7 +3932,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-11-28
 - **Ámbito:** frente Orden (la Bandeja, las ideas, las novedades del framework)
 - **Hito o paso:** 10; T-148, aprobada por el usuario en el chat
-- **Estado:** vigente
+- **Estado:** vigente; lo del final del turno lo cambió D-235 (solo al empezar)
 
 **Contexto:** que la IA vea las respuestas sin procesar, los comentarios abiertos, las ideas nuevas y las novedades del framework dependía de que siguiera la regla «al empezar»; a veces no lo hacía.
 **Decisión:** opción A: Iridium suma a la instrucción de cada chat de proyecto una línea con lo que hay, solo si hay algo, y la repite al final del turno si llegó algo nuevo mientras trabajaba. No es un mecanismo del framework que corra en cualquier Claude Code (opción B).
@@ -4167,3 +4167,36 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. **Lo que no es idea sigue como estaba:** T-30 a T-36 (lo que quedó de la definición) y T-162.
 **Motivo:** que cada idea aprobada tenga un camino en el Mapa y que el avance solo pueda tomar sus pasos sin el usuario (las propuestas y las maquetas van `sola`).
 **Consecuencias:** prefijos nuevos en `README.md` (`AN`, `PG`, `DE`, `NV`). El frente Android cambia la arquitectura cuando llegue su diseño técnico (las funciones de la pantalla, también por la red).
+
+## D-235 — Lo que llega mientras la IA trabaja no se le avisa: lo ve al empezar
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Orden
+- **Hito o paso:** 10; OR-I6 (T-148); respuesta del usuario en Q-356
+- **Estado:** vigente; cambia D-215 en lo del final del turno
+
+**Contexto:** D-215 decía que Iridium le suma a la instrucción de cada chat lo que espera y que, si llegaba una respuesta o un comentario mientras la IA trabajaba, se lo avisaba al terminar el turno y la IA seguía. Al probarlo (Q-356), el usuario: «puedo haber contestado una pregunta que no tiene nada que ver y si la IA se pone a trabajar en ese momento sobre ese tema puede gastar mucho más uso de lo que se gastaría en un chat vacío».
+**Decisión:** el aviso es solo al empezar: la instrucción de cada chat nuevo dice lo que espera (respuestas, comentarios, ideas, novedades). Al terminar un turno ya no se le manda nada ni la pestaña sigue trabajando. Las conversaciones de antes que tienen ese aviso lo siguen mostrando como su línea gris.
+**Motivo:** procesar en un chat cargado lo que llegó de otro tema cuesta más que hacerlo en uno nuevo (`research/costo-de-contexto.md`); el aviso es un indicador para cuando la IA arranca, no un pedido de trabajo (D-196).
+**Consecuencias:** lo que respondés con la IA trabajando espera al próximo chat (Continuar en uno nuevo, o el avance solo). Sale la prueba de Playwright del aviso al final del turno; la de Vitest comprueba que ya no se manda.
+
+## D-236 — La biblioteca, con un ícono propio en la barra de la izquierda
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Biblioteca
+- **Hito o paso:** 10; paso 4 (UX) del frente; Q-357
+- **Estado:** vigente
+
+**Contexto:** `modulos/plantillas/ux-biblioteca.md` › Dónde va proponía tres lugares: en Skills debajo de Framework (recomendada), un ícono propio en la barra de la izquierda, o dentro de Diseño de cada proyecto.
+**Decisión:** opción B: **Biblioteca** es una sección propia, con su ícono en la barra de la izquierda, entre Skills y los Ajustes. Lo de adentro es lo de las maquetas (la lista por áreas con buscador, una entrada abierta, un catálogo). A la derecha va el chat de Skills, que sigue sirviendo para preguntar «Sobre la entrada …»; cambiar una entrada se pide en el proyecto de Iridium, como el framework.
+**Motivo:** el usuario la quiere a mano, no escondida dentro de Skills.
+**Consecuencias:** la barra suma un ícono (y su atajo, el que sigue a los de hoy). La iteración PL-I4 la construye: el lector de la biblioteca hacia la pantalla, la sección, la entrada abierta y sus pruebas; el catálogo vivo espera a T-143. Las maquetas se ajustan al lugar nuevo en la misma iteración.
+
+## D-237 — Iridium llega al celular como una app Android propia
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Android (producto hermano)
+- **Hito o paso:** 10; paso 1 (propuesta) del frente; Q-358
+- **Estado:** vigente
+
+**Contexto:** `modulos/android/propuesta.md` › Alternativas: A) primero en el navegador del celular por Tailscale y después APK (recomendada), B) directo una app Android propia, C) Iridium entero en el celular sin la PC, D) solo Remote Control de Claude.
+**Decisión:** opción B: una **app Android propia**, que habla con la Iridium de la PC. Lo que no cambia (de la propuesta): la IA sigue trabajando en la PC y el celular es una ventana a ella; con la PC apagada, el celular muestra lo último que vio y no manda nada. La conexión va solo por la red privada (Tailscale) y con emparejamiento.
+**Motivo:** el usuario prefiere la mejor integración con el celular desde el principio (avisos, Compartir con Iridium, la cámara) a una versión intermedia en el navegador.
+**Consecuencias:** es más largo que A y es otra app que mantener al ritmo de Iridium: la definición acota qué entra primero. La verificación de desarrolladores de Android de 2027 pesa desde el primer APK (va a la investigación, T-13). Con qué se escribe la app (nativa o con tecnología web adentro) lo decide el diseño técnico con su `Q-n`; la PC igual tiene que ofrecer sus funciones por la red, que cambia `05-arquitectura.md`.

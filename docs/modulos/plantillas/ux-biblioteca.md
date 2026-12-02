@@ -1,22 +1,22 @@
 # UX: ver la biblioteca desde Iridium
 
 **Fecha:** 2026-12-02
-**Estado:** propuesta; espera Q-357.
+**Estado:** aprobada (Q-357, D-236): con un ícono propio en la barra de la izquierda.
 **Base:** D-228 (verla desde Iridium es Should), D-231 (los datos de una entrada), la UX de Skills (`modulos/skills/ux.md`, SK-1 a SK-4) y D-196 (un pedido a la IA desde una sección queda citado, no se manda solo).
 **Maquetas:** `docs/diseno/pantallas/biblioteca.html`, `biblioteca-entrada.html` y `biblioteca-catalogo.html` (grupo «Biblioteca (propuesta)» en Diseño).
 
 ## Dónde va
 | Opción | Ventaja | Desventaja |
 |---|---|---|
-| **A. Skills › Biblioteca** (recomendada): una entrada fija debajo de Framework | Es una skill y es de toda la PC, como las demás; el chat de Skills, al lado, sirve para pedir cambios a una entrada | Para elegir un estilo desde un proyecto hay que salir del proyecto |
-| B. Un ícono propio en la barra de la izquierda | Más a mano | Suma un ícono para algo que se mira poco; la barra hoy tiene solo lo diario |
+| A. Skills › Biblioteca (era la recomendada): una entrada fija debajo de Framework | Es una skill y es de toda la PC, como las demás; el chat de Skills, al lado, sirve para pedir cambios a una entrada | Para elegir un estilo desde un proyecto hay que salir del proyecto |
+| **B. Un ícono propio en la barra de la izquierda** (elegida, Q-357) | Más a mano | Suma un ícono para algo que se mira poco; la barra hoy tiene solo lo diario |
 | C. Dentro de Diseño de cada proyecto | Cerca de donde se elige un estilo | Las recetas y las fuentes no son de diseño; la misma biblioteca repetida en cada proyecto |
 
 ## Historias de usuario
 ### BI-1 — Ver qué sabe Iridium
 Como usuario quiero ver la biblioteca por áreas para saber qué tiene la IA a mano.
-- [ ] En Skills, debajo de Framework, una entrada fija **Biblioteca** con el número de entradas.
-- [ ] Al elegirla: el título, un buscador y las áreas como filtros (**Todas**, **Recetas**, **Diseño**, **Desarrollo**, **Juegos**, **Dónde buscar**), cada una con su número; un área sin entradas no aparece.
+- [ ] En la barra de la izquierda, el ícono **Biblioteca** (entre Skills y Ajustes, con su atajo); al lado, el chat de Skills (D-236).
+- [ ] Al elegirla: el título con el número de entradas, un buscador y las áreas como filtros (**Todas**, **Recetas**, **Diseño**, **Desarrollo**, **Juegos**, **Dónde buscar**), cada una con su número; un área sin entradas no aparece.
 - [ ] Cada entrada, una fila: el título y abajo la clase, para qué tipos vale, si es solo a pedido y cuándo se revisó.
 - [ ] Una entrada de afuera revisada hace más de un año lleva **para revisar** (la misma regla que anota la revisión del avance solo).
 - [ ] El buscador filtra por el título y la línea de abajo, en el área elegida; sin resultados dice «Nada con "…" en la biblioteca».
@@ -35,7 +35,7 @@ Como usuario quiero ver las opciones de un catálogo como pantallas vivas para e
 
 ## Flujos
 ```
-Skills → Biblioteca → lista (área y búsqueda)
+[Biblioteca] → lista (área y búsqueda)
    ├─ una entrada   → su texto; el chat, «Sobre la entrada …» → ‹ Biblioteca
    └─ un catálogo   → miniaturas → una grande → Usar en un proyecto → la cita en ese proyecto
 ```

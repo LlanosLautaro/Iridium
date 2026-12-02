@@ -754,7 +754,7 @@ Estado: descartado (Q-333, D-219: Iridium tiene su propio sistema de diseño, si
 Que quien instale Iridium tenga las skills de diseño importantes (la de diseño de Claude, la de frontend, impeccable): si le faltan, que se instalen. Cómo, en Q-333. Claude Code ya sabe instalar complementos de una tienda cuando la configuración se los pide, así que es posible sin copiar sus archivos.
 
 ## T-148 — Avisos para la IA al empezar un chat
-Estado: en curso · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: D-215
+Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: D-215
 Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el framework le dice que mire las respuestas y los comentarios de la Revisión «al empezar», pero en la práctica lee `estado.md` y lo que pide su Próximo paso, y las ideas nuevas, las novedades del framework o una respuesta que llegó con la sesión abierta pueden quedar sin ver. Iridium ya cuenta todo eso para la Bandeja y la tarjeta: alcanza con sumar a la instrucción de cada chat de proyecto una línea con lo que hay (respuestas sin procesar, comentarios abiertos, ideas sin evaluar, novedades del framework), solo si hay algo, y la misma línea al final del turno si llegó algo nuevo mientras trabajaba. Es informar, no pedir trabajo, así que no choca con D-196. Mediano, del frente Orden; lo puede hacer sola una vez aprobada.
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
@@ -786,7 +786,7 @@ Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T
 Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. Depende de que exista un juego para probarla y de la parte de juegos de la Biblioteca.
 
 ## T-155 — El avance solo en paralelo
-Estado: en curso · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
+Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`
 Hoy el avance solo toma un paso a la vez y solo si ninguna IA trabaja, así que mientras el usuario trabaja en cualquier proyecto queda quieto. Que tome hasta N pasos a la vez, en proyectos distintos, aunque haya otra sesión trabajando; N y el tope de la semana en Ajustes › Capacidades. Mediano.
 
 ## T-156 — Ver mejor los subagentes en la conversación
@@ -799,7 +799,7 @@ Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Ori
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
 
 ## T-158 — Preparar los frentes para avanzar en paralelo
-Estado: en curso · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
+Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cambiado por Q-346: el framework dice qué toca cada frente (carpetas, archivos, documentos) y la IA marca cuáles pueden ir a la vez porque no chocan, para que Iridium los dé a IAs independientes. Lo de antes, como estaba:
 Una sección corta en `SKILL.md`: dividir por contexto y no por rol, un verificador con criterios concretos y tope de vueltas para cerrar cada iteración, flujos dinámicos solo para auditorías grandes (calidad, el control en todos los proyectos), cada agente en paralelo dueño de sus archivos. Con su novedad. Chico.
 
@@ -824,7 +824,7 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
 
 ## T-164 — Aprobar una prueba provisionalmente
-Estado: en curso · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
+Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
 Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
@@ -837,3 +837,7 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
 La parte de Linux de T-9, separada al abrir el frente Android. Electron arma para Linux; hay que revisar lo que hoy es de Windows (el instalador, las rutas, la consola de abajo y Usar la PC) y probarlo en una PC con Linux.
+
+## T-168 — Distinguir en el historial los chats que empezó Iridium solo
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02 · Origen: Q-354
+Pedido al probar el avance solo: «en el historial de chats algo que diferencie un chat empezado solo de uno empezado por el humano; el ícono del robotito estaría bien». Hecho el 2026-12-02: en Conversaciones anteriores, la que empezó el avance solo o el arranque del período dice «Empezada sola» con el robot, como Frentes.

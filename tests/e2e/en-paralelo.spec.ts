@@ -174,6 +174,13 @@ test('con Alfa abierta en pantalla, Beta y Gamma avanzan a la vez y Alfa no se t
         (m) => m.proyecto.nombre,
       ),
     ).not.toContain('Alfa')
+    // En las conversaciones anteriores de Beta, la del avance dice «Empezada sola» con el robot (Q-354).
+    await pestanas.getByText('Beta').click()
+    await win.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+    const fila = win.getByRole('menuitem').filter({ hasText: 'Empezada sola' })
+    await expect(fila).toHaveCount(1)
+    await expect(fila.locator('.detalle .ic')).toHaveCount(1)
+    await win.screenshot({ path: 'test-results/pa-empezada-sola.png' })
   } finally {
     clearInterval(tocar)
   }

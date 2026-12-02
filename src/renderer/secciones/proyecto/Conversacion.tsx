@@ -826,7 +826,9 @@ function Anteriores({
                   {c.titulo}
                 </span>
                 <span className="detalle">
-                  {c.origen === 'vscode' ? 'VS Code' : 'Iridium'}
+                  {/* La que empezó Iridium solo lleva el robot, como Frentes con el avance solo (Q-354). */}
+                  {c.sola && <Icono nombre="robot" />}
+                  {c.origen === 'vscode' ? 'VS Code' : c.sola ? 'Empezada sola' : 'Iridium'}
                   {c.id === actual && ' · abierta'}
                 </span>
               </span>

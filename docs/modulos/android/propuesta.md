@@ -1,6 +1,6 @@
 # Propuesta: Android
 
-> Paso 1 del frente (hitos 0 y 1). Junta T-9 (Iridium en el celular), T-8 (el puente PC–celular), T-13 (Dispatch) y T-14 (avisos y APK). Espera Q-358.
+> Paso 1 del frente (hitos 0 y 1). Junta T-9 (Iridium en el celular), T-8 (el puente PC–celular), T-13 (Dispatch) y T-14 (avisos y APK). Decidida en Q-358 (D-237).
 
 ## Qué problema resuelve
 Lejos de la PC no hay Iridium. El avance solo trabaja mientras no estás, pero lo que te espera (una decisión, una prueba, una idea que se te ocurre en la calle) queda frenado hasta que volvés a sentarte. Y lo que la IA arma en la PC (un APK, un archivo) no llega solo al celular.
@@ -41,4 +41,4 @@ Fuera, por ahora: Diseño, el Mapa entero, las consolas, Ajustes y editar archiv
 Tiene dominio propio (Android, la red, el emparejamiento), flujos propios (pantalla chica, táctil, avisos) y se instala por separado.
 
 ## Decisión
-Pendiente: Q-358.
+Opción B (Q-358, D-237): directo una app Android propia, que le habla a la Iridium de la PC por la red privada. Lo que se ve y se hace desde ella, en `definicion.md`.

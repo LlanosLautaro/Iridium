@@ -31,12 +31,8 @@ import {
   instruccionLoQueEspera,
   type LoQueEspera,
   leerMensajeLoQueLlego,
-  llegoParaProcesar,
-  loQueLlego,
   MENSAJE_SEGUI,
-  mensajeLoQueLlego,
   mensajeParaLaIa,
-  NADA_ESPERA,
   preguntasNuevas,
   tocadaDespues,
   usadaAfuera,
@@ -173,10 +169,6 @@ interface Proyecto {
    * avance o si el usuario ya le escribió.
    */
   pasoAvance: string | null
-  /** Lo que espera que ya se le dijo a la IA (al abrir la sesión o en el último aviso, T-148); null si nada. */
-  esperaDada?: LoQueEspera | null
-  /** El número de envíos del usuario cuando se le avisó lo que llegó: un aviso por mensaje del usuario, sin ciclos. */
-  avisoEn?: number
 }
 
 export class Conversaciones {
@@ -445,12 +437,17 @@ export class Conversaciones {
   async lista(ruta: string): Promise<ConversacionAnterior[]> {
     const guardadas = await this.d.motor.conversaciones(ruta)
     return Promise.all(
-      guardadas.map(async (c) => ({
-        id: c.id,
-        titulo: c.titulo ?? 'Conversación sin título',
-        modificada: c.modificada,
-        origen: (await this.d.registro.de(c.id))?.empezadaEn === 'iridium' ? 'iridium' : 'vscode',
-      })),
+      guardadas.map(async (c) => {
+        const r = await this.d.registro.de(c.id)
+        return {
+          id: c.id,
+          titulo: c.titulo ?? 'Conversación sin título',
+          modificada: c.modificada,
+          origen: r?.empezadaEn === 'iridium' ? ('iridium' as const) : ('vscode' as const),
+          // La empezó Iridium solo: el avance solo o el arranque del período (Q-354).
+          sola: r?.empezadaEn === 'iridium' && r.arranque != null,
+        }
+      }),
     )
   }
 
@@ -628,7 +625,6 @@ export class Conversaciones {
     {
       const base = this.d.instruccionBase?.(ruta) ?? INSTRUCCION_CENTRO
       const espera = (await this.d.loQueEspera?.(ruta).catch(() => null)) ?? null
-      p.esperaDada = espera
       const extra =
         [await this.d.instruccion?.(ruta).catch(() => null), espera && instruccionLoQueEspera(espera)]
           .filter(Boolean)
@@ -851,8 +847,8 @@ export class Conversaciones {
       void this.enFila(p, () => this.terminarCorreccion(p, control, resultado, motivo, falla))
       return
     }
-    // Al terminar bien, corre el control y se mira si llegó algo para la IA (T-148).
-    if ((control || this.d.loQueEspera) && resultado === 'ok') {
+    // Al terminar bien, corre el control. Lo que llega mientras trabaja no se le avisa: lo ve el próximo chat (D-235).
+    if (control && resultado === 'ok') {
       p.revisando = true
       p.retomo = false
       void this.enFila(p, () => this.revisar(p, control, motivo)).finally(() => {
@@ -879,7 +875,7 @@ export class Conversaciones {
     if (!avisos?.length) {
       // La IA ya retomó sola (terminó lo de fondo): sigue trabajando y se revisa cuando termine ese turno (T-84).
       if (p.retomo) p.retomo = false
-      else if (!(await this.avisarLoQueLlego(p, envios))) this.cerrarTurno(p, 'ok', motivo)
+      else this.cerrarTurno(p, 'ok', motivo)
       return
     }
     p.retomo = false
@@ -919,27 +915,7 @@ export class Conversaciones {
       p.retomo = false
       return
     }
-    if (resultado === 'ok' && (await this.avisarLoQueLlego(p, p.envios))) return
     this.cerrarTurno(p, resultado, motivo, falla)
-  }
-
-  /**
-   * Al terminar un turno bien: si mientras trabajaba llegó algo para procesar (una respuesta, un comentario), se le
-   * avisa en la misma conversación y la pestaña sigue trabajando (T-148, D-215). Una vez por mensaje del usuario.
-   * true si avisó.
-   */
-  private async avisarLoQueLlego(p: Proyecto, envios: number): Promise<boolean> {
-    if (!this.d.loQueEspera || p.avisoEn === p.envios) return false
-    const ahora = await this.d.loQueEspera(p.ruta).catch(() => null)
-    if (!ahora || !this.trabajando(p) || p.envios !== envios) return false
-    const llego = loQueLlego(p.esperaDada ?? NADA_ESPERA, ahora)
-    if (!llegoParaProcesar(llego)) return false
-    p.esperaDada = ahora
-    p.avisoEn = p.envios
-    const codigos = [...llego.respuestas, ...llego.comentarios]
-    this.emitir(p, [{ tipo: 'llego', id: this.id(), codigos }])
-    await this.mandar(p, mensajeLoQueLlego(llego))
-    return true
   }
 
   /** Cambia una entrada que ya estaba (la del control, al terminar de corregir). */

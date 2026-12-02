@@ -256,11 +256,21 @@ describe('Conversaciones anteriores (H-17)', () => {
     await terminada(2)
 
     const lista = await c.lista(carpeta)
-    expect(lista.map((x) => [x.titulo, x.origen])).toEqual([
-      ['Otra charla', 'iridium'],
-      ['La primera, ver D-5', 'iridium'],
+    expect(lista.map((x) => [x.titulo, x.origen, x.sola])).toEqual([
+      ['Otra charla', 'iridium', false],
+      ['La primera, ver D-5', 'iridium', false],
     ])
     const vieja = lista[1]?.id ?? ''
+    // La que empieza el avance solo lleva la marca de «empezada sola» (Q-354).
+    await c.seguir(
+      carpeta,
+      { texto: 'Paso del avance', nueva: true },
+      { arranque: Date.now(), motivo: 'avance' },
+    )
+    await terminada(3)
+    const conSola = await c.lista(carpeta)
+    expect(conSola.find((x) => x.titulo === 'Paso del avance')?.sola).toBe(true)
+    expect(conSola.filter((x) => x.sola)).toHaveLength(1)
     const v = await c.elegir(carpeta, vieja)
     expect(v.id).toBe(vieja)
     expect(v.titulo).toBe('La primera, ver D-5')

@@ -57,6 +57,13 @@
   right: 10px;
   width: min(420px, calc(var(--ancho-chat, 360px) - 20px));
 }
+/* La conversación que empezó Iridium solo lleva el robot antes de «Empezada sola» (Q-354). */
+.anteriores .detalle .ic {
+  width: 12px;
+  height: 12px;
+  margin-right: var(--esp-1);
+  vertical-align: -2px;
+}
 
 /* Vacío dentro de una sección */
 .vacia {

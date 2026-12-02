@@ -104,30 +104,12 @@ export function instruccionLoQueEspera(e: LoQueEspera): string | null {
     : `Lo que te espera en este proyecto (lo cuenta Iridium): ${frases.join(' ')}`
 }
 
-/** Lo que llegó después de lo que ya se le dijo a la IA: solo lo nuevo de cada lista. */
-export function loQueLlego(antes: LoQueEspera, ahora: LoQueEspera): LoQueEspera {
-  const nuevos = (a: readonly string[], b: readonly string[]) => b.filter((x) => !a.includes(x))
-  return {
-    respuestas: nuevos(antes.respuestas, ahora.respuestas),
-    comentarios: nuevos(antes.comentarios, ahora.comentarios),
-    ideas: nuevos(antes.ideas, ahora.ideas),
-    novedades: nuevos(antes.novedades, ahora.novedades),
-  }
-}
-
-/** Si lo que llegó merece otro turno: solo lo que se procesa (respuestas y comentarios); lo demás espera al próximo chat. */
-export function llegoParaProcesar(e: LoQueEspera): boolean {
-  return e.respuestas.length > 0 || e.comentarios.length > 0
-}
-
 export const ENCABEZADO_LLEGO = 'Mientras trabajabas llegó esto (lo cuenta Iridium):'
 
-/** El mensaje que se le manda a la IA al terminar un turno si llegó algo para procesar mientras trabajaba (D-215). */
-export function mensajeLoQueLlego(e: LoQueEspera): string {
-  return [ENCABEZADO_LLEGO, '', ...frasesDe(e).map((f) => `- ${f}`)].join('\n')
-}
-
-/** Los códigos de un mensaje de lo que llegó (al leer una conversación guardada), o null si no es uno. */
+/**
+ * Los códigos de un mensaje de lo que llegó (al leer una conversación guardada), o null si no es uno. Iridium ya no lo
+ * manda (D-235), pero las conversaciones de antes lo tienen y se siguen viendo como su línea gris.
+ */
 export function leerMensajeLoQueLlego(texto: string): string[] | null {
   if (!texto.startsWith(ENCABEZADO_LLEGO)) return null
   const codigos = texto.match(/\b[QRT]-\d+\b/g) ?? []
