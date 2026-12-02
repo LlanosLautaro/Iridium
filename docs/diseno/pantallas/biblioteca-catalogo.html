@@ -19,8 +19,8 @@
   .grupo + .grupo { margin-top: var(--esp-6); }
   .miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--esp-4); margin-top: var(--esp-3); }
   .mini { display: flex; flex-direction: column; gap: var(--esp-2); text-decoration: none; color: inherit; cursor: pointer; }
-  .mini .lamina { aspect-ratio: 16 / 10; border-radius: var(--radio-bloque); background: var(--tarjeta); box-shadow: 0 0 0 1px var(--borde); overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 10% 8%; }
-  .mini:hover .lamina { box-shadow: 0 0 0 1px var(--borde-control); }
+  .mini .lamina { aspect-ratio: 16 / 10; border-radius: var(--radio-bloque); background: var(--tarjeta); border: 1px solid var(--borde); overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 10% 8%; }
+  .mini:hover .lamina { border-color: var(--borde-control); }
   .mini .lamina span { height: 5px; border-radius: 3px; background: var(--borde-fuerte); }
   .mini .lamina span:first-child { width: 40%; height: 7px; background: var(--texto-3); }
   .mini .nombre-m { display: flex; flex-direction: column; gap: 2px; }
