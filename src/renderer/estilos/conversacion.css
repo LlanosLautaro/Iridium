@@ -216,6 +216,91 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* T-156: un subagente, un bloque propio con su tarea y cómo va; el riel de la izquierda lo separa de lo demás */
+.agente-ia {
+  margin: var(--esp-2) 0;
+  padding: 2px 0 2px var(--esp-2);
+  border-left: 2px solid var(--borde);
+  display: grid;
+  gap: 2px;
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+  min-width: 0;
+}
+.agente-ia > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 6px 0 2px;
+  justify-self: start;
+  color: var(--texto-2);
+  font-size: var(--tam-chico);
+  text-align: left;
+}
+.agente-ia > button:not(:disabled):hover {
+  color: var(--texto);
+}
+.agente-ia > button:disabled {
+  cursor: default;
+}
+/* Sin pasos para mostrar, la flecha no está (no hay qué desplegar), pero ocupa su lugar */
+.agente-ia > button:disabled > svg:first-child {
+  visibility: hidden;
+}
+.agente-ia > button > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  transition: transform var(--dur-hover) var(--sale);
+}
+.agente-ia[data-abierto] > button > svg:first-child {
+  transform: rotate(90deg);
+}
+.agente-ia .tipo {
+  color: var(--texto-3);
+}
+.agente-ia > p {
+  margin: 0;
+  padding-left: 21px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.agente-ia > .tarea {
+  color: var(--texto-2);
+}
+.agente-ia > .estado-agente > svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+/* Lo que anda, en verde (R-63); lo que falló, en rojo; el texto sigue gris */
+.agente-ia[data-estado="trabajando"] > .estado-agente > svg {
+  color: var(--bien);
+}
+.agente-ia[data-estado="fallo"] > .estado-agente {
+  color: var(--error);
+}
+.agente-ia > .ultimo > .accion,
+.agente-ia li > .accion {
+  flex: none;
+}
+.agente-ia ul {
+  list-style: none;
+  padding: var(--esp-1) 0 0 21px;
+  display: grid;
+  gap: 3px;
+}
+.agente-ia li {
+  display: flex;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.agente-ia li.ocultos {
+  font-style: italic;
+}
 :is(.nota-ia, .respuesta-ia, .herramientas) + :is(.nota-ia, .respuesta-ia) {
   margin-top: var(--esp-2);
 }

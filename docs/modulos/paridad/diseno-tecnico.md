@@ -206,3 +206,11 @@ Descartado: `toggleMcpServer` (queda en la configuración de Claude Code, decisi
 | PA-I4 | Ver y apagar | `capacidadesSesion`, la sección con complementos y conectores, apagar con `deniedMcpServers`, Conectar en la consola (y la prueba de `/mcp`); con Q-287, la última lista guardada en `capacidades.json` se ve al abrir mientras llega la nueva |
 | PA-I5 | El navegador | El interruptor, `--chrome` en `abrir`, buscar la extensión y su aviso; prueba real con Brave |
 | PA-I6 | La PC | El interruptor, Instalar en la consola, `mcpServers.pc` en `abrir`; prueba real con una captura |
+
+## Los subagentes (T-156, D-247)
+- **Las reglas** (`compartido/agentes.ts`): `AgenteTrabajo` (id de la herramienta, tipo, estado, pasos, usos, tokens, duración), la línea en palabras (`lineaDeAgente`), el tipo (`nombreDeAgente`) y el tope de 200 pasos (`sumarPasos`, que cuenta los de antes en `pasosOcultos`).
+- **La frontera** (`motor/sdk.ts`): `mensajesDeIa` pone el subagente en la herramienta `Agent` (o `Task`); `AgentesEnVivo` lo sigue en la sesión con los mensajes que traen `parent_tool_use_id` (sus pasos), `task_started` (une la tarea con la herramienta), `task_progress` y `task_notification` (gasto y fin), `task_updated` y el resultado de la herramienta (`tool_use_result`; `async_launched` es uno de fondo que sigue). Cada cambio sale como el evento `agente`, entero. Al detenerse el turno, los que no siguen de fondo quedan detenidos; al cerrarse la sesión, todos. Al leer una conversación, `agentesDeJsonl` toma el `toolUseResult` del `.jsonl` (con el `agentId`) y `getSubagentMessages` lo que hizo.
+- **La app** (`app/conversacion.ts`): el evento `agente` reemplaza la entrada de esa herramienta (`reemplazar`), que la ventana junta por su id.
+- **La ventana** (`Conversacion.tsx` › `Agente`, `estilos/conversacion.css` › `.agente-ia`): un bloque aparte del grupo de herramientas, con los tokens del sistema.
+- **El motor falso:** un mensaje con «subagente» lanza uno de tipo Explore que da dos pasos y termina.
+- **Pruebas:** `tests/pa-subagentes.test.ts` (las reglas, el seguidor con mensajes como los del SDK, lo guardado y la app con el motor falso) y `tests/e2e/pa-subagentes.spec.ts` (el bloque mientras trabaja y al terminar, desplegado).

@@ -26,6 +26,7 @@ import {
   PEGADO_MAXIMO,
   sumarAdjuntos,
 } from '../../../compartido/adjuntos'
+import { type AgenteTrabajo, lineaDeAgente, nombreDeAgente } from '../../../compartido/agentes'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -127,6 +128,63 @@ function Herramientas({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta'
               {/* El verbo entero (R-121): con un comando largo al lado, se partía en «Ejec-utó». */}
               <span className="accion">{h.accion}</span>
               {h.objeto && <span className="cod">{h.objeto}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+type ConAgente = Extract<Entrada, { tipo: 'herramienta' }> & { agente: AgenteTrabajo }
+
+const ICONO_AGENTE = { trabajando: 'sync', listo: 'check', fallo: 'error', detenido: 'pausa' } as const
+
+/**
+ * Un subagente (T-156): la IA le pasó una tarea a otro agente. Un bloque propio en el proceso, con la tarea, cómo va
+ * (pasos, tiempo y tokens) y, mientras trabaja, su último paso; desplegado, todo lo que hizo.
+ */
+function Agente({ h }: { h: ConAgente }) {
+  const [abierto, setAbierto] = useState(false)
+  const a = h.agente
+  const tipo = nombreDeAgente(a.tipo)
+  const linea = lineaDeAgente(a)
+  const ultimo = a.estado === 'trabajando' ? a.pasos.at(-1) : undefined
+  const hayPasos = a.pasos.length > 0
+  return (
+    <div className="agente-ia" data-estado={a.estado ?? undefined} data-abierto={abierto || undefined}>
+      <button
+        type="button"
+        aria-expanded={hayPasos ? abierto : undefined}
+        disabled={!hayPasos}
+        onClick={() => setAbierto(!abierto)}
+      >
+        <Icono nombre="chev" />
+        <Icono nombre="robot" />
+        <span>Le pidió a un agente{tipo && <span className="tipo"> · {tipo}</span>}</span>
+      </button>
+      {h.objeto && <p className="tarea">{h.objeto}</p>}
+      {linea && (
+        <p className="estado-agente" role={a.estado === 'trabajando' ? 'status' : undefined}>
+          {a.estado && <Icono nombre={ICONO_AGENTE[a.estado]} gira={a.estado === 'trabajando'} />}
+          {linea}
+        </p>
+      )}
+      {ultimo && !abierto && (
+        <p className="ultimo">
+          <span className="accion">{ultimo.accion}</span>
+          {ultimo.objeto && <span className="cod">{ultimo.objeto}</span>}
+        </p>
+      )}
+      {abierto && (
+        <ul>
+          {a.pasosOcultos ? <li className="ocultos">{a.pasosOcultos} pasos antes</li> : null}
+          {a.pasos.map((p, i) => (
+            // Los pasos no cambian de lugar: solo se suman al final (los más viejos se descartan de a uno).
+            // biome-ignore lint/suspicious/noArrayIndexKey: ver arriba.
+            <li key={(a.pasosOcultos ?? 0) + i}>
+              <span className="accion">{p.accion}</span>
+              {p.objeto && <span className="cod">{p.objeto}</span>}
             </li>
           ))}
         </ul>
@@ -264,6 +322,12 @@ function Pasos({ pasos }: { pasos: Paso[] }) {
     herramientas = []
   }
   for (const e of pasos) {
+    if (e.tipo === 'herramienta' && e.agente) {
+      // Un subagente va aparte, como un bloque propio (T-156).
+      soltarHerramientas()
+      partes.push(<Agente key={e.id} h={e as ConAgente} />)
+      continue
+    }
     if (e.tipo === 'herramienta') {
       herramientas.push(e)
       continue

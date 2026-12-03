@@ -288,7 +288,13 @@ export class Conversaciones {
           ...(m.final ? { final: true } : {}),
         }
       case 'herramienta':
-        return { tipo: 'herramienta', id: this.id(), accion: m.accion, objeto: m.objeto }
+        return {
+          tipo: 'herramienta',
+          id: this.id(),
+          accion: m.accion,
+          objeto: m.objeto,
+          ...(m.agente ? { agente: m.agente } : {}),
+        }
       case 'detenida':
         return { tipo: 'aviso', id: this.id(), clase: 'detenida', texto: 'Detuviste a la IA.' }
     }
@@ -809,6 +815,12 @@ export class Conversaciones {
       case 'comandos':
         this.d.alComandos?.(p.ruta, e.comandos)
         return
+      case 'agente': {
+        // Un subagente dio un paso, gastó o terminó: su línea en la conversación cambia (T-156).
+        const antes = p.entradas.findLast((x) => x.tipo === 'herramienta' && x.agente?.id === e.agente.id)
+        if (antes?.tipo === 'herramienta') this.reemplazar(p, { ...antes, agente: e.agente })
+        return
+      }
       case 'fondo':
         p.fondo = e.tareas
         this.emitir(p, [])

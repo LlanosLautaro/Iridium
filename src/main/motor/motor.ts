@@ -1,6 +1,7 @@
 // La interfaz `Motor` (D-025, 05-arquitectura.md › La interfaz `Motor`): lo que la app le pide al motor, en
 // palabras de la app. Nada fuera de `motor/` conoce los tipos del SDK.
 
+import { type AgenteTrabajo, type PasoAgente, sumarPasos } from '../../compartido/agentes'
 import type { CapacidadesSesion, ConectorSesion } from '../../compartido/capacidades'
 import { type CapacidadesMotor, type ComandoMotor, comandoDe, type Pisa } from '../../compartido/comandos'
 import type {
@@ -27,8 +28,11 @@ export type MensajeMotor =
    * de fin de turno le pidió algo más), esa respuesta no se pliega en el proceso de lo que siguió (R-72).
    */
   | { tipo: 'ia'; texto: string; cuando: number | null; final?: boolean }
-  /** Una herramienta que usó la IA, en palabras: «Leyó» `docs/estado.md`. */
-  | { tipo: 'herramienta'; accion: string; objeto: string | null }
+  /**
+   * Una herramienta que usó la IA, en palabras: «Leyó» `docs/estado.md`. `agente`: le pasó una tarea a un subagente
+   * (T-156); lo que hace después llega con el evento `agente`.
+   */
+  | { tipo: 'herramienta'; accion: string; objeto: string | null; agente?: AgenteTrabajo }
   /** El usuario la detuvo (así queda en el historial). */
   | { tipo: 'detenida' }
 
@@ -87,6 +91,8 @@ export type EventoMotor =
   | { tipo: 'cerrada' }
   /** La lista de comandos de la carpeta cambió mientras trabajaba (una skill nueva): la lista entera (PA-1). */
   | { tipo: 'comandos'; comandos: ComandoMotor[] }
+  /** Un subagente cambió (dio un paso, gastó, terminó): cómo está ahora, entero (T-156). */
+  | { tipo: 'agente'; agente: AgenteTrabajo }
 
 /** Lo que se sabe al abrir la app, sin mandar mensajes: la cuenta, los modelos y el uso. */
 export interface VerificacionMotor {
@@ -547,6 +553,44 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                   final: true,
                 }),
             ]
+        // «subagente» (T-156): le pasa una tarea a un subagente, que da dos pasos, gasta y termina.
+        if (!comando && /subagente/i.test(texto)) {
+          const id = `agente-falso-${guardada.mensajes.length}`
+          let agente: AgenteTrabajo = {
+            id,
+            tipo: 'Explore',
+            estado: 'trabajando',
+            pasos: [],
+            usos: 0,
+            tokens: null,
+            duracionMs: null,
+          }
+          const lanzado: MensajeMotor = {
+            tipo: 'herramienta',
+            accion: 'Le pidió a un agente',
+            objeto: 'Revisar los documentos',
+            agente,
+          }
+          // Lo guardado se pone al día con el subagente: al reabrir la conversación se ve como terminó.
+          const avisar = (cambio: Partial<AgenteTrabajo>, paso?: PasoAgente) => {
+            agente = { ...(paso ? sumarPasos(agente, [paso]) : agente), ...cambio }
+            lanzado.agente = agente
+            alEvento({ tipo: 'agente', agente })
+          }
+          pasos.splice(
+            pasos.length - 1,
+            0,
+            () => emitir(lanzado),
+            () =>
+              avisar(
+                { usos: 1, tokens: 3_200, duracionMs: 2_000 },
+                { accion: 'Leyó', objeto: 'docs/estado.md' },
+              ),
+            () =>
+              avisar({ usos: 2, tokens: 8_400, duracionMs: 4_000 }, { accion: 'Buscó', objeto: 'subagente' }),
+            () => avisar({ estado: 'listo', tokens: 12_500, duracionMs: 5_000 }),
+          )
+        }
         // R-72: un hook de fin de turno que le pide algo más a la IA: responde, sigue con una herramienta y responde de nuevo.
         if (!comando && /hook/i.test(texto))
           pasos.splice(

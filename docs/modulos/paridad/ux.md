@@ -229,3 +229,12 @@ Salen de lo que Iridium ya recibe de cada herramienta; no gastan uso.
 
 ## Piezas de UI nuevas
 Ninguna: el proceso, las herramientas y la ruedita de Trabajando son los de la conversación; cambian solo la letra de las notas y el texto del grupo en marcha.
+
+## Los subagentes (T-156, D-247)
+Cuando la IA le pasa una tarea a otro agente, la conversación lo muestra como un bloque propio dentro del proceso, con un riel a la izquierda, en vez de una línea más entre las herramientas:
+- **Arriba:** la flecha para desplegar, el robot y «Le pidió a un agente · Explorar» (el tipo en palabras: General, Explorar, Planear, Leer la web; uno de un complemento, con su nombre).
+- **La tarea** que le dio, en el gris secundario.
+- **Cómo va:** trabajando, con la ruedita verde, «Trabajando · 40 s · 6 pasos · 9 mil tokens» y debajo su último paso («Buscó `subagente`»); al terminar, con el tilde, «Terminó en 2 min · 16 pasos · 108 mil tokens»; si falla, en rojo, «Falló a los 30 s · 3 pasos»; si se cortó, «Se detuvo · 3 pasos». En una conversación vieja sin el resultado guardado, sin esa línea.
+- **Desplegado:** todo lo que hizo, como la lista de herramientas («Leyó `docs/estado.md`»); si dio más de 200 pasos, arriba «N pasos antes».
+- Con la maqueta de la IA trabajando (T-140, T-141), el grupo en marcha dice «Delegando en un agente» mientras el bloque esté trabajando; el bloque es el mismo.
+- **Accesibilidad:** la línea de cómo va es una región viva mientras trabaja; la flecha es un botón con `aria-expanded` y, sin pasos, no se despliega.

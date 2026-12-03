@@ -2,6 +2,7 @@
 // pedidos y eventos. Los tipos los ven los dos lados; lo que llega desde la ventana se valida en `main/ipc/`.
 
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
+import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
 import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
@@ -556,7 +557,8 @@ export type Entrada =
    * aunque después siguiera por un hook (R-72).
    */
   | { tipo: 'ia'; id: string; html: string; cuando: number | null; final?: boolean }
-  | { tipo: 'herramienta'; id: string; accion: string; objeto: string | null }
+  /** `agente`: le pasó una tarea a un subagente; se pone al día mientras trabaja (T-156). */
+  | { tipo: 'herramienta'; id: string; accion: string; objeto: string | null; agente?: AgenteTrabajo }
   | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error'; texto: string }
   /**
    * Errores del motor con qué hacer (F-5): sin sesión iniciada (con Reintentar: `reintentar` es el texto que no se

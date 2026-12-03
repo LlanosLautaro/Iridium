@@ -88,7 +88,11 @@ test('sin Codex en la PC, el modelo de Codex guardado no cuenta: hay «/» y tra
   const ruta = join(raiz, 'Alfa')
   await writeFile(
     join(datos, 'config.json'),
-    JSON.stringify({ version: 1, raiz, ajustesIa: { [ruta]: { modelo: 'codex:gpt-falso-mini', esfuerzo: 'low' } } }),
+    JSON.stringify({
+      version: 1,
+      raiz,
+      ajustesIa: { [ruta]: { modelo: 'codex:gpt-falso-mini', esfuerzo: 'low' } },
+    }),
   )
   const { app, win } = await abrir(null)
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()

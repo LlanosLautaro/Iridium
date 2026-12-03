@@ -9,6 +9,7 @@ import { isAbsolute, join, relative } from 'node:path'
 import {
   type AccountInfo,
   getSessionMessages,
+  getSubagentMessages,
   listSessions,
   type McpServerStatus,
   type ModelInfo,
@@ -22,6 +23,7 @@ import {
   type SessionMessage,
   type SlashCommand,
 } from '@anthropic-ai/claude-agent-sdk'
+import { type AgenteTrabajo, type PasoAgente, sumarPasos } from '../../compartido/agentes'
 import {
   type CapacidadesSesion,
   CONECTOR_PC,
@@ -361,6 +363,9 @@ interface Bloque {
   type: string
   text?: string
   name?: string
+  id?: string
+  tool_use_id?: string
+  is_error?: boolean
   input?: unknown
   source?: { type?: unknown; media_type?: unknown; data?: unknown }
 }
@@ -607,15 +612,204 @@ export function mensajesDeIa(
   carpeta: string,
   cuando: number | null,
   final = false,
+  agentes?: ReadonlyMap<string, AgenteTrabajo>,
 ): MensajeMotor[] {
   const salida: MensajeMotor[] = []
   for (const b of bloques(contenido)) {
     if (b.type === 'text' && typeof b.text === 'string' && b.text.trim() !== '')
       salida.push({ tipo: 'ia', texto: b.text, cuando, ...(final ? { final } : {}) })
-    else if (b.type === 'tool_use' && typeof b.name === 'string')
-      salida.push({ tipo: 'herramienta', ...describirHerramienta(b.name, b.input, carpeta) })
+    else if (b.type === 'tool_use' && typeof b.name === 'string') {
+      const agente =
+        esAgente(b.name) && typeof b.id === 'string' ? agenteLanzado(b.id, b.input, agentes) : null
+      salida.push({
+        tipo: 'herramienta',
+        ...describirHerramienta(b.name, b.input, carpeta),
+        ...(agente ? { agente } : {}),
+      })
+    }
   }
   return salida
+}
+
+/** La herramienta con la que la IA le pasa una tarea a un subagente (`Task` en las versiones viejas). */
+const esAgente = (nombre: string) => nombre === 'Agent' || nombre === 'Task'
+
+/**
+ * Un subagente recién lanzado (T-156). Con `agentes` (al leer una conversación guardada) sale de lo que quedó
+ * guardado y, si no quedó nada, con el estado sin saber; sin `agentes` (en vivo), trabajando.
+ */
+function agenteLanzado(
+  id: string,
+  entrada: unknown,
+  agentes: ReadonlyMap<string, AgenteTrabajo> | undefined,
+): AgenteTrabajo {
+  const guardado = agentes?.get(id)
+  if (guardado) return guardado
+  const tipo = (entrada as { subagent_type?: unknown } | null)?.subagent_type
+  return {
+    id,
+    tipo: typeof tipo === 'string' && tipo !== '' ? tipo : null,
+    estado: agentes ? null : 'trabajando',
+    pasos: [],
+    usos: null,
+    tokens: null,
+    duracionMs: null,
+  }
+}
+
+/** Lo que hizo un subagente en un mensaje suyo: sus herramientas, en palabras. */
+export function pasosDeMensaje(contenido: unknown, carpeta: string): PasoAgente[] {
+  return bloques(contenido).flatMap((b) =>
+    b.type === 'tool_use' && typeof b.name === 'string'
+      ? [describirHerramienta(b.name, b.input, carpeta)]
+      : [],
+  )
+}
+
+const numero = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
+
+/**
+ * Lo que Claude Code dice de un subagente que terminó, en el resultado de su herramienta (`tool_use_result`, en
+ * el `.jsonl` `toolUseResult`): su estado, sus pasos, sus tokens y cuánto tardó. null si no es de un subagente o
+ * todavía trabaja de fondo (`async_launched`).
+ */
+export function resultadoDeAgente(
+  r: unknown,
+):
+  | (Pick<AgenteTrabajo, 'estado' | 'usos' | 'tokens' | 'duracionMs' | 'tipo'> & { agentId: string | null })
+  | null {
+  if (!r || typeof r !== 'object') return null
+  const o = r as Record<string, unknown>
+  if (!('totalToolUseCount' in o) && !('totalTokens' in o)) return null
+  if (o.status === 'async_launched') return null
+  return {
+    estado:
+      o.status === 'completed'
+        ? 'listo'
+        : o.status === 'failed'
+          ? 'fallo'
+          : o.status === 'killed'
+            ? 'detenido'
+            : 'listo',
+    usos: numero(o.totalToolUseCount),
+    tokens: numero(o.totalTokens),
+    duracionMs: numero(o.totalDurationMs),
+    tipo: typeof o.agentType === 'string' && o.agentType !== '' ? o.agentType : null,
+    agentId: typeof o.agentId === 'string' && o.agentId !== '' ? o.agentId : null,
+  }
+}
+
+/**
+ * Los subagentes de una sesión en marcha (T-156): junta lo que avisa Claude Code (sus mensajes, `task_*` y el
+ * resultado de su herramienta) y devuelve los que cambiaron, enteros, para el evento `agente`.
+ */
+export class AgentesEnVivo {
+  private readonly porId = new Map<string, AgenteTrabajo>()
+  /** El id de la tarea de Claude Code (`task_id`) de cada subagente, por el de su herramienta. */
+  private readonly porTarea = new Map<string, string>()
+
+  constructor(private readonly carpeta: string) {}
+
+  /** La IA lanzó un subagente: desde ahora se sigue. */
+  lanzado(a: AgenteTrabajo): void {
+    this.porId.set(a.id, a)
+  }
+
+  /** El id de la herramienta de una tarea, si es de un subagente que se sigue. */
+  private idDe(toolUseId: unknown, taskId: unknown): string | null {
+    if (typeof toolUseId === 'string' && this.porId.has(toolUseId)) return toolUseId
+    return typeof taskId === 'string' ? (this.porTarea.get(taskId) ?? null) : null
+  }
+
+  private cambiar(id: string, f: (a: AgenteTrabajo) => AgenteTrabajo): AgenteTrabajo[] {
+    const antes = this.porId.get(id)
+    if (!antes) return []
+    const despues = f(antes)
+    // Claude Code repite avisos (el progreso y el fin llegan juntos): lo que no cambió no se avisa.
+    if (JSON.stringify(despues) === JSON.stringify(antes)) return []
+    this.porId.set(id, despues)
+    return [despues]
+  }
+
+  /** Un mensaje de la sesión: los subagentes que cambiaron con él (casi siempre ninguno o uno). */
+  mensaje(m: SDKMessage): AgenteTrabajo[] {
+    if (m.type === 'assistant' && m.parent_tool_use_id !== null) {
+      const pasos = pasosDeMensaje(m.message.content, this.carpeta)
+      return pasos.length ? this.cambiar(m.parent_tool_use_id, (a) => sumarPasos(a, pasos)) : []
+    }
+    if (m.type === 'user' && m.parent_tool_use_id === null) {
+      // El resultado de la herramienta: el subagente terminó (uno de fondo dice solo que arrancó y sigue).
+      const r = resultadoDeAgente(m.tool_use_result)
+      if (!r) return []
+      const b = bloques(m.message.content).find(
+        (x) => x.type === 'tool_result' && this.idDe(x.tool_use_id, null),
+      )
+      if (!b?.tool_use_id) return []
+      return this.cambiar(b.tool_use_id, (a) => ({
+        ...a,
+        estado: b.is_error ? 'fallo' : r.estado,
+        usos: r.usos ?? a.usos,
+        tokens: r.tokens ?? a.tokens,
+        duracionMs: r.duracionMs ?? a.duracionMs,
+        tipo: a.tipo ?? r.tipo,
+      }))
+    }
+    if (m.type !== 'system') return []
+    if (m.subtype === 'task_started') {
+      if (typeof m.tool_use_id === 'string' && this.porId.has(m.tool_use_id))
+        this.porTarea.set(m.task_id, m.tool_use_id)
+      return []
+    }
+    if (m.subtype === 'task_progress') {
+      const id = this.idDe(m.tool_use_id, m.task_id)
+      if (!id) return []
+      return this.cambiar(id, (a) => ({
+        ...a,
+        usos: m.usage.tool_uses,
+        tokens: m.usage.total_tokens,
+        duracionMs: m.usage.duration_ms,
+      }))
+    }
+    if (m.subtype === 'task_notification') {
+      const id = this.idDe(m.tool_use_id, m.task_id)
+      if (!id) return []
+      const estado = m.status === 'completed' ? 'listo' : m.status === 'failed' ? 'fallo' : 'detenido'
+      return this.cambiar(id, (a) => ({
+        ...a,
+        estado,
+        ...(m.usage
+          ? { usos: m.usage.tool_uses, tokens: m.usage.total_tokens, duracionMs: m.usage.duration_ms }
+          : {}),
+      }))
+    }
+    if (m.subtype === 'task_updated') {
+      const id = this.idDe(null, m.task_id)
+      const s = m.patch.status
+      if (!id || (s !== 'completed' && s !== 'failed' && s !== 'killed')) return []
+      return this.cambiar(id, (a) =>
+        a.estado !== 'trabajando'
+          ? a
+          : { ...a, estado: s === 'completed' ? 'listo' : s === 'failed' ? 'fallo' : 'detenido' },
+      )
+    }
+    return []
+  }
+
+  /**
+   * La sesión se detuvo o se cerró: los que seguían trabajando quedan detenidos. `siguen`: las tareas que siguen
+   * vivas de fondo (`task_id`), que no se tocan.
+   */
+  detener(siguen: ReadonlySet<string> = new Set()): AgenteTrabajo[] {
+    const deFondo = new Set([...this.porTarea].filter(([t]) => siguen.has(t)).map(([, id]) => id))
+    const cambiados: AgenteTrabajo[] = []
+    for (const [id, a] of this.porId)
+      if (a.estado === 'trabajando' && !deFondo.has(id)) {
+        const d = { ...a, estado: 'detenido' as const }
+        this.porId.set(id, d)
+        cambiados.push(d)
+      }
+    return cambiados
+  }
 }
 
 /** Si con este mensaje la IA terminó de responder (R-72): Claude Code guarda `end_turn` en el último texto. */
@@ -651,6 +845,7 @@ export function mensajesDeHistorial(
   historial: readonly SessionMessage[],
   carpeta: string,
   salidas: ReadonlyMap<string, string> = new Map(),
+  agentes: ReadonlyMap<string, AgenteTrabajo> = new Map(),
 ): MensajeMotor[] {
   const salida: MensajeMotor[] = []
   for (const m of historial) {
@@ -662,9 +857,42 @@ export function mensajesDeHistorial(
       const respuesta = salidas.get(m.uuid)
       if (respuesta) salida.push({ tipo: 'ia', texto: respuesta, cuando: null, final: true })
     } else if (m.type === 'assistant')
-      salida.push(...mensajesDeIa(contenido, carpeta, null, terminoDeResponder(m.message)))
+      salida.push(...mensajesDeIa(contenido, carpeta, null, terminoDeResponder(m.message), agentes))
   }
   return salida
+}
+
+/**
+ * Los subagentes de una conversación guardada (T-156), por el id de su herramienta: lo que Claude Code guardó en el
+ * resultado (`toolUseResult`) y el id del subagente, para leer después lo que hizo.
+ */
+export function agentesDeJsonl(jsonl: string): Map<string, AgenteTrabajo & { agentId: string | null }> {
+  const agentes = new Map<string, AgenteTrabajo & { agentId: string | null }>()
+  for (const linea of jsonl.split('\n')) {
+    if (!linea.includes('totalToolUseCount') && !linea.includes('totalTokens')) continue
+    try {
+      const l = JSON.parse(linea) as {
+        type?: unknown
+        toolUseResult?: unknown
+        message?: { content?: unknown }
+      }
+      if (l.type !== 'user') continue
+      const r = resultadoDeAgente(l.toolUseResult)
+      const b = bloques(l.message?.content).find((x) => x.type === 'tool_result')
+      if (!r || !b?.tool_use_id) continue
+      const { agentId, ...resto } = r
+      agentes.set(b.tool_use_id, {
+        id: b.tool_use_id,
+        ...resto,
+        estado: b.is_error ? 'fallo' : resto.estado,
+        pasos: [],
+        agentId,
+      })
+    } catch {
+      // Una línea a medio escribir: se saltea.
+    }
+  }
+  return agentes
 }
 
 /** El `.jsonl` de una conversación guardada; vacío si no se encuentra (D-083: `projects\<ruta con guiones>`). */
@@ -1072,6 +1300,11 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
       let fondo = new Map<string, string>()
       /** Terminó un turno con algo de fondo: la sesión queda abierta hasta que la IA retome y termine. */
       let esperandoFondo = false
+      /** Los subagentes que lanzó la IA: lo que hacen y lo que gastan (T-156). */
+      const agentes = new AgentesEnVivo(carpeta)
+      const avisarAgentes = (cambiados: AgenteTrabajo[]) => {
+        for (const agente of cambiados) alEvento({ tipo: 'agente', agente })
+      }
 
       const terminarEntrada = () => {
         terminada = true
@@ -1177,6 +1410,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               anunciada = true
               alEvento({ tipo: 'conversacion', id: m.session_id })
             }
+            avisarAgentes(agentes.mensaje(m))
             if (m.type === 'system' && m.subtype === 'background_tasks_changed') {
               // La lista entera cada vez (se reemplaza, no se suma): así un aviso perdido no deja nada colgado.
               fondo = new Map(m.tasks.filter((t) => !t.ambient).map((t) => [t.task_id, t.description]))
@@ -1212,8 +1446,10 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                 carpeta,
                 Date.now(),
                 terminoDeResponder(m.message),
-              ))
+              )) {
+                if (mensaje.tipo === 'herramienta' && mensaje.agente) agentes.lanzado(mensaje.agente)
                 alEvento({ tipo: 'mensaje', mensaje })
+              }
             } else if (m.type === 'rate_limit_event') {
               const r = m.rate_limit_info
               if (r.status === 'rejected')
@@ -1226,6 +1462,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                   ? 'error'
                   : 'ok'
               const motivo = resultado === 'error' ? motivoDe(m) : null
+              // Detenida o con error, el subagente que no siguió de fondo ya no trabaja.
+              if (resultado !== 'ok') avisarAgentes(agentes.detener(new Set(fondo.keys())))
               alEvento({
                 tipo: 'turno',
                 resultado,
@@ -1262,6 +1500,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           }
         } finally {
           clearInterval(usoEnMarcha)
+          avisarAgentes(agentes.detener())
           terminarEntrada()
           sesion.close()
           alEvento({ tipo: 'cerrada' })
@@ -1323,7 +1562,22 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         getSessionMessages(id, { dir: carpeta }),
         leerJsonl(carpeta, id),
       ])
-      return mensajesDeHistorial(historial, carpeta, salidasDeComandos(jsonl))
+      // Lo que hizo cada subagente: su propia conversación, guardada aparte (T-156).
+      const agentes = new Map<string, AgenteTrabajo>()
+      await Promise.all(
+        [...agentesDeJsonl(jsonl)].map(async ([idHerramienta, { agentId, ...a }]) => {
+          const suyos = agentId
+            ? await getSubagentMessages(id, agentId, { dir: carpeta }).catch(() => [])
+            : []
+          const pasos = suyos.flatMap((m) =>
+            m.type === 'assistant'
+              ? pasosDeMensaje((m.message as { content?: unknown } | null)?.content, carpeta)
+              : [],
+          )
+          agentes.set(idHerramienta, sumarPasos(a, pasos))
+        }),
+      )
+      return mensajesDeHistorial(historial, carpeta, salidasDeComandos(jsonl), agentes)
     },
 
     // Claude Code las guarda en `.claude\projects\<ruta con guiones>` (D-083).

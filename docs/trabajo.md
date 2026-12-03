@@ -790,8 +790,8 @@ Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen:
 Hoy el avance solo toma un paso a la vez y solo si ninguna IA trabaja, así que mientras el usuario trabaja en cualquier proyecto queda quieto. Que tome hasta N pasos a la vez, en proyectos distintos, aunque haya otra sesión trabajando; N y el tope de la semana en Ajustes › Capacidades. Mediano.
 
 ## T-156 — Ver mejor los subagentes en la conversación
-Estado: pendiente · Idea: IA · Frente: Paridad · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, Q-346
-Prioridad baja (Q-346): sin agentes propios; solo que la conversación muestre mejor cuando la IA delega en un subagente (qué hace y qué gastó), como un bloque propio. Lo de antes, como estaba:
+Estado: hecho · Idea: IA · Frente: Paridad · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, Q-346
+Prioridad baja (Q-346): sin agentes propios; solo que la conversación muestre mejor cuando la IA delega en un subagente (qué hace y qué gastó), como un bloque propio. Hecho el 2026-12-03 (D-247; se prueba en Q-372). Lo de antes, como estaba:
 El complemento de Iridium trae subagentes definidos: un verificador que prueba los criterios de aceptación con la suite entera (y un tope de vueltas) antes de pedir la prueba al usuario, y un investigador para el hito 3 y `research/`, varios en paralelo. La conversación muestra cada subagente con lo que hace y lo que gastó (hoy solo se ve la línea «Agent»). Mediano a grande.
 
 ## T-157 — Dos frentes del mismo proyecto a la vez
