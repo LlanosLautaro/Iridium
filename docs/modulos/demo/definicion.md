@@ -1,7 +1,7 @@
 # Definición del módulo: Demo
 
 **Fecha:** 2026-12-03
-**Estado:** espera tu aprobación (Q-384), con una elección: cuándo se ofrece la demo sola.
+**Estado:** aprobada en Q-384 (D-261): se ofrece sola en una PC vacía y se repite desde Ajustes › Capacidades.
 **Base:** `propuesta.md`; D-250 (Q-374 A: en vivo con la IA real, grabada sin IA como respaldo, y el modelo elegido entre los que hay); D-196 (los pedidos a la IA los mandás vos); D-241 y D-242 (el selector de modelo con Claude y Codex, y Codex con el modelo más barato y esfuerzo Bajo).
 
 ## Objetivo del módulo
@@ -17,7 +17,7 @@ Que quien abre Iridium por primera vez vea en unos minutos el circuito entero fu
 - Una prueba automática (con el motor falso) la recorre entera y avisa si un globo señala algo que ya no está.
 
 ## Cómo empieza
-- **Cuándo se ofrece:** depende de Q-384. Con la A (recomendada): sola, una vez, la primera vez que Iridium se abre en una PC cuya carpeta de proyectos está vacía (la otra PC de Compartir, una instalación nueva). En una PC con proyectos no aparece sola. Siempre se puede ver desde **Ajustes › Acerca de › Ver la demo**, y la versión de Iridium que la suma la ofrece en sus novedades a quien ya lo tenía.
+- **Cuándo se ofrece** (Q-384, D-261): sola, una vez, la primera vez que Iridium se abre en una PC cuya carpeta de proyectos está vacía (la otra PC de Compartir, una instalación nueva). En una PC con proyectos no aparece sola. Siempre se puede ver desde **Ajustes › Capacidades › Demo**, y la versión de Iridium que la suma la nombra en sus novedades, sin cartel.
 - **Se ofrece, no se impone:** un cartel en Inicio, «¿Ver cómo funciona? Unos minutos, con un proyecto de prueba» con **Ver la demo** y **Ahora no**. «Ahora no» no lo vuelve a mostrar solo en esa PC.
 - **Antes de empezar**, el cartel dice con qué IA y qué modelo va a trabajar y cuánto gasta («Con Claude Haiku 5.5: casi nada de tu plan» o «Con GPT-6-Luna: cerca del 4 % de tu uso gratis del mes»), con **Cambiar** para elegir otro de los que hay (ver «Cómo se elige el modelo») y **Ver la versión grabada** (sin IA, no gasta nada).
 
@@ -52,7 +52,7 @@ En cada paso, un globo con una o dos frases señala dónde tocar y tiene **Salta
 **La versión grabada** es la misma demo con la IA reemplazada por un guion fijo que Iridium trae adentro (lo que ya hace el motor falso de las pruebas): escribe los mismos archivos, con las mismas pausas cortas para que se vea trabajar, y no usa ninguna cuenta. Se elige al empezar o se pasa a ella en un corte; no se vuelve de ella a la IA real en la misma demo.
 
 ## Cómo se vuelve a ver
-- **Ajustes › Acerca de › Ver la demo**, siempre, y el aviso de novedades la primera vez que llega en una versión.
+- **Ajustes › Capacidades › Demo**, siempre: una capacidad más, con **Ver la demo** y lo que gastaría con el modelo que usaría. La versión que la suma la nombra en sus novedades.
 - Si el proyecto de prueba de una demo anterior sigue ahí, pregunta: **Empezar de nuevo** (lo borra y lo crea otra vez) o **Hacerla con otro proyecto** (crea «Demo — Lista de compras 2» y deja el anterior).
 - Una demo a medio hacer se retoma desde el mismo lugar con **Seguir**.
 - Volver a verla vuelve a mostrar el cartel con el modelo y lo que gasta: nunca empieza sin ese paso.
@@ -71,7 +71,7 @@ La lista de familias se actualiza con Iridium: si una familia nueva y más barat
 
 ## Funcionalidades
 ### Must (MVP del módulo)
-- El cartel que la ofrece (según Q-384) y el de antes de empezar, con el modelo, lo que gasta, Cambiar y la versión grabada.
+- El cartel que la ofrece (en una PC vacía, D-261), la capacidad Demo en Ajustes › Capacidades y el de antes de empezar, con el modelo, lo que gasta, Cambiar y la versión grabada.
 - Crear el proyecto de prueba con Nuevo proyecto, marcado como demo en su ficha, con su idea anotada.
 - Los seis pasos con su globo, que avanza cuando pasa lo esperado, y Saltar la demo en cada uno.
 - Los pedidos a la IA citados en la conversación del proyecto, que manda la persona (D-196), con instrucciones cerradas.
@@ -79,7 +79,7 @@ La lista de familias se actualiza con Iridium: si una familia nueva y más barat
 - La versión grabada entera, y pasar a ella desde el paso en que se cortó.
 - Lo que pasa si falta sesión, se corta, se acaba el uso, se traba o se cierra Iridium (la tabla de arriba).
 - Al terminar, Borrar (a la papelera) o Quedármelo.
-- Ver la demo en Ajustes › Acerca de.
+- Ver la demo en Ajustes › Capacidades.
 - Una prueba automática que recorre la demo entera con el motor falso, en vivo y grabada, y un corte en el paso 4.
 
 ### Should

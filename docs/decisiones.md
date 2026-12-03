@@ -4403,7 +4403,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Android (producto hermano)
 - **Hito o paso:** 10; paso 5 (diseño técnico) del frente (avance solo)
-- **Estado:** vigente (con qué se escribe la app, en Q-382)
+- **Estado:** vigente (con qué se escribe la app: Capacitor, D-260)
 
 **Contexto:** D-237 pidió que la PC ofrezca sus funciones por la red privada y que el diseño técnico elija con qué se escribe la app; `investigacion.md` recomendó Capacitor, `tailscale serve` y los avisos con un servidor propio en la PC (camino B).
 **Decisión:** `modulos/android/diseno-tecnico.md`:
@@ -4453,7 +4453,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Demo (T-82); el punto 3 es del motor de Codex (frente OpenAI) y vale para todos los proyectos
 - **Hito o paso:** 10; paso 3 (investigación) del frente (avance solo)
-- **Estado:** vigente (la definición, en Q-384)
+- **Estado:** vigente (la definición, aprobada en D-261)
 
 **Contexto:** la definición dejó abierto cuánto gasta la demo, si un modelo barato sigue el guion y qué deja cada paso. Se corrió la demo de verdad (pasos 1 a 5) con Haiku 5.5 y con GPT-6-Luna en esfuerzo Bajo, en carpetas descartables (`modulos/demo/investigacion.md`).
 **Decisión:**
@@ -4463,3 +4463,36 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. **La versión grabada** sale de lo que dejó la corrida de Haiku (`modulos/demo/corrida/haiku/`).
 **Motivo:** un modelo barato sigue un formato que ve, no uno que tiene que buscar en la guía. Codex en Windows editaba con PowerShell 5.1, que lee los archivos UTF-8 sin BOM con otra codificación: rompió los acentos de `estado.md` y `trabajo.md` (`sesiÃ³n`), y con la línea no pasó.
 **Consecuencias:** el punto 3 cambia todas las conversaciones con Codex, no solo la demo (con su prueba en `tests/motor-codex.test.ts`; `modulos/openai/diseno-tecnico.md` lo dice). `tools/probar-demo.ts` corre la demo real y gasta: se usa a mano cuando cambia un modelo o el framework.
+
+## D-259 — Biblioteca: sigue que lo que sabe Iridium llegue igual a cualquier IA
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Biblioteca (el framework); T-176 y T-118
+- **Hito o paso:** 10; ruta del frente
+- **Estado:** vigente
+
+**Contexto:** con la vista de la Biblioteca terminada quedaban dos caminos: que lo que sabe Iridium (la biblioteca, los formatos) le llegue igual a Claude y a Codex, con herramientas propias de Iridium para la IA (T-176 con T-118), o el catálogo de estilos y movimiento (T-143).
+**Decisión:** Q-380 A. Sigue T-176 con T-118; T-118, el MCP propio de Iridium, pasa de idea a trabajo del frente. Empieza por una propuesta que el avance solo puede escribir: qué le falta hoy a Codex de lo que Claude recibe solo (la skill, la biblioteca, los formatos) y si lo resuelve un MCP de Iridium, la instrucción de la sesión o las dos. T-143 queda en la ruta, para después.
+**Motivo:** es lo que hace que Codex trabaje como Claude, ahora que el frente OpenAI está cerrado, y empieza sin que tengas que elegir nada.
+**Consecuencias:** la Biblioteca vuelve a tener pasos para el avance solo. Un MCP propio cambia lo que reciben todas las sesiones de Iridium: se elige en la propuesta, con su `Q-n`.
+
+## D-260 — Android: la app del celular se escribe con Capacitor
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Android (`movil/`)
+- **Hito o paso:** 10; paso 7 del frente (construcción)
+- **Estado:** vigente
+
+**Contexto:** el diseño técnico (D-255) valía para Capacitor, nativa (Kotlin) o React Native; cambiaba solo cómo se dibujan las pantallas.
+**Decisión:** Q-382 A, Capacitor: las pantallas del celular usan las mismas piezas de Iridium (`piezas.css` y los tokens), como las maquetas de Diseño › Celular. Escribir el código a mano la primera vez pide también el nombre de la PC en la red, que la PC muestra debajo del código.
+**Motivo:** un cambio de diseño llega solo al celular y cada pantalla no se dibuja dos veces. A cambio, los gestos se sienten un poco menos de Android.
+**Consecuencias:** AN-I1 arma `movil/` con Capacitor y React; para el APK hacen falta Java 21 y el SDK de Android en la PC, además de Tailscale en la PC y el celular.
+
+## D-261 — Demo: definición aprobada; se ofrece sola en una PC vacía y se repite desde Capacidades
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Demo (T-82)
+- **Hito o paso:** 10; paso 2 del frente (definición)
+- **Estado:** vigente
+
+**Contexto:** la definición (`modulos/demo/definicion.md`) esperaba tu aprobación y cuándo se ofrece la demo sola.
+**Decisión:** Q-384, «Otro: A + C, una capacidad para repetirlo desde ajustes». Se lee así: (A) se ofrece sola una vez, en una PC cuya carpeta de proyectos está vacía; en una PC con proyectos no aparece sola. (C) Fuera de eso, nada aparece sin pedirlo: la versión que la suma la nombra en sus novedades, sin cartel. Y para repetirla, en vez de un botón en Acerca de, la demo es una capacidad más en **Ajustes › Capacidades › Demo**, con **Ver la demo** y lo que gasta con el modelo que usaría. La definición queda aprobada como estaba en lo demás.
+**Motivo:** quien instala ve la demo cuando la necesita, quien ya usa Iridium no ve carteles, y la demo queda junto a lo demás que Iridium sabe hacer.
+**Consecuencias:** la UX y las maquetas siguen con eso; si la lectura de «una capacidad» no es la que querías, se corrige en la maqueta de Ajustes › Capacidades.

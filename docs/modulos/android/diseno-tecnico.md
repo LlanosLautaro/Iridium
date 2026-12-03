@@ -1,6 +1,6 @@
 # Diseño técnico del módulo: Android
 
-**Fecha:** 2026-12-03 · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño; con qué se escribe la app, en Q-382)
+**Fecha:** 2026-12-03 · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño), D-260 (la app con Capacitor)
 > Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `ux.md` y sus maquetas (Q-371), `investigacion.md` › Resumen, `definicion.md` › Cómo funciona.
 
 ## En una línea
@@ -40,7 +40,7 @@ flowchart LR
 | **Ajustes › Celular** | `src/renderer/secciones/ajustes/Celular.tsx` | Emparejar (QR y código con su cuenta atrás), el celular emparejado, Quitar, y qué falta en la PC (Tailscale) | Playwright |
 | **La app** | `movil/` (paquete aparte, como `extension/`) | Las tres pestañas, emparejar, lo último visto y lo que queda En espera | Vitest (la cola, la caché) y Playwright contra el servidor con datos de muestra |
 
-## Con qué se escribe la app (Q-382)
+## Con qué se escribe la app (Q-382: Capacitor, D-260)
 | Opción | Qué significa para vos |
 |---|---|
 | **A) Capacitor** (recomendada) | Las pantallas son React con los mismos tokens y piezas de Iridium: se ven como las maquetas aprobadas y un cambio en el diseño de la PC llega solo al celular. La cámara, el QR, la clave guardada y los avisos van por complementos de Capacitor. Se siente un poco menos «de Android» en los gestos y las transiciones |
@@ -165,6 +165,6 @@ El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nad
 ## Iteraciones
 | ID | Objetivo | Pide antes |
 |---|---|---|
-| AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | Q-382; Tailscale en la PC y el celular; Java y el SDK de Android |
+| AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | Tailscale en la PC y el celular; Java y el SDK de Android |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | AN-I1 |
 | AN-I3 | Los avisos (T-14) | AN-I1; la app ntfy en el celular |

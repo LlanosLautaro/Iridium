@@ -598,7 +598,7 @@ Revisada el 2026-11-22: Iridium muestra bien el estado que lee; el problema era 
 Hecho el 2026-11-22 (D-174): las dos pasan a Hechas, el framework dice cuándo se cierra una idea (al marcar hecho el último paso de la ruta que la nombra y al cerrar el frente que nació de ella) y el control lo avisa al terminar cada turno si la IA se olvida. Pruebas: `tests/ma1-ruta.test.ts`.
 
 ## T-118 — ¿Un MCP propio de Iridium?
-Estado: nueva · Idea: usuario · Fecha: 2026-11-22
+Estado: pendiente · Frente: Biblioteca · Idea: usuario · Fecha: 2026-11-22 · Origen: Q-380, D-259
 Evaluada el 2026-11-26: un MCP de Iridium tendría sentido aunque todo sea local: le daría a la IA herramientas para leer y escribir preguntas, trabajos y rutas con el formato ya validado, en vez de editar los archivos y esperar al control. Mediano, del framework (Plantillas). La recomendación es esperar: el control ya corrige casi todo. Necesita tu decisión.
 
 ## T-119 — actualmente creo que tenemos rastros de un "claude notifer" que suena cuando claude termina de trabajar, eso yo lo desinstalé, creo que quedo como vestigio de un complemento de vscode, deberíamos quitarlo ya que hay una idea para que Iridiuj tenga su propia implementación de ello con algo más de control para eviatar justamente esto de q queda como vestigio
@@ -883,7 +883,7 @@ Hecho el 2026-12-03: Codex en el chat de cada proyecto, avanzando solo con el mo
 
 ## T-176 — Que lo que sabe Iridium no dependa de una IA
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175
-Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA).
+Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA). Elegido para seguir en Q-380 (D-259).
 
 ## T-177 — El avance solo con el modelo que elegís en Ajustes
 Estado: hecho · Frente: OpenAI · Idea: usuario · Fecha: 2026-12-03 · Origen: Q-369

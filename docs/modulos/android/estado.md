@@ -12,13 +12,14 @@
 | 2. Definición | hecho (Q-359 A, D-238) | `definicion.md` |
 | 3. Investigación | hecho (T-13, 2026-12-03) | `investigacion.md` |
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
-| 5. Diseño técnico | hecho (D-255; con qué se escribe la app, en Q-382) | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | pendiente | este archivo |
+| 7. Construcción | en curso (sigue AN-I1) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**La app, con Capacitor (Q-382 A, D-260, 2026-12-03):** las pantallas del celular usan las mismas piezas de Iridium. Sigue AN-I1.
 **Diseño técnico hecho (2026-12-03, D-255, `diseno-tecnico.md`):** la PC abre un servidor solo para ella misma que Tailscale publica solo en tu red; el celular le habla con una clave que recibe al emparejar (Quitar la borra al instante) y todo pasa por los mismos casos de uso de la pantalla. Los avisos, con ntfy dentro de Iridium y la app ntfy del celular (UnifiedPush). La app, con Capacitor (recomendado): se elige en Q-382, que también avisa que escribir el código a mano la primera vez pide el nombre de la PC. Tres iteraciones: AN-I1 a AN-I3.
 **Maquetas aprobadas (Q-371, 2026-12-03):** las cinco casillas bien. Por la Revisión (R-142) se sacó la hora de arriba de cada celular: el teléfono ya la muestra. Sigue el diseño técnico.
 **Abierto el 2026-12-02 (D-234)** con T-9, T-8, T-13 y T-14. **Propuesta decidida (Q-358, D-237):** una app Android propia que le habla a la Iridium de tu PC por la red privada; la IA sigue en la PC. **Definición escrita** (`definicion.md`): lo primero es emparejar, Inicio, la Bandeja, anotar ideas con foto y los avisos; el chat del proyecto, Compartir y el APK, después. **Aprobada en Q-359 (D-238)**; los términos ya están en el glosario. Lo que toca es provisional: se fija en el diseño técnico. **Investigación hecha (2026-12-03, `investigacion.md`):** en Argentina la verificación de Android todavía no rige; el APK se instala como siempre y conviene registrarlo gratis (cuenta limitada, sin documento) antes de 2027 para que se pueda actualizar solo. Remote Control no cubre la Bandeja ni las ideas, y Dispatch se está retirando: la app propia sigue haciendo falta. Tailscale publica Iridium solo en tu red con `tailscale serve`; los avisos, recomendado un servidor propio en la PC con UnifiedPush; la app, recomendada con Capacitor (reusa las piezas). En la PC faltan Tailscale, Java y el SDK de Android: pasos tuyos antes de emparejar. **UX hecha (2026-12-03, `ux.md`):** seis maquetas en Diseño › Celular (propuesta): emparejar (en el celular y en Ajustes › Celular de la PC), Proyectos, la Bandeja (una decisión y una prueba, cada una en su pantalla) e Ideas (anotar con foto), cada una con el estado sin la PC; tres pestañas abajo (Proyectos, Bandeja, Ideas) y las medidas del dedo con los mismos tokens. Espera Q-371.
@@ -52,5 +53,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Con Q-382 contestada (con qué se escribe la app), AN-I1: emparejar y ver tus proyectos. Antes, los pasos de la PC: Tailscale en la PC y en el celular (tuyo, con tu cuenta), y Java 21 con el SDK de Android de línea de comandos; si faltan al empezar, se anotan como `Q-n` con los pasos.
-**Leer antes:** `diseno-tecnico.md`, `ux.md` › Emparejar y Proyectos, D-255 y la respuesta a Q-382.
+AN-I1: emparejar y ver tus proyectos, con la app en Capacitor (D-260). Antes, los pasos de la PC: Tailscale en la PC y en el celular (tuyo, con tu cuenta), y Java 21 con el SDK de Android de línea de comandos; si faltan al empezar, se anotan como `Q-n` con los pasos.
+**Leer antes:** `diseno-tecnico.md`, `ux.md` › Emparejar y Proyectos, D-255 y D-260.

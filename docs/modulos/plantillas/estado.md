@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
-**La calidad de la vista, hecha (2026-12-03, avance solo):** la Biblioteca se usa entera con el teclado (buscar, abrir con Enter, Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan al buscar, y los casos raros (vacía, con BOM, una fecha que no existe) se leen bien. Qué sigue en el frente lo elegís en Q-380.
+**La calidad de la vista, hecha (2026-12-03, avance solo):** la Biblioteca se usa entera con el teclado (buscar, abrir con Enter, Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan al buscar, y los casos raros (vacía, con BOM, una fecha que no existe) se leen bien. Qué sigue lo elegiste en Q-380: que lo que sabe Iridium llegue igual a Claude y a Codex (T-176 con T-118, D-259).
 
 **PL-I3 y PL-I4 cerradas (2026-12-03):** la Biblioteca en Iridium, aprobada en Q-362; la skill, aprobada provisionalmente en Q-355 (en Complementos dice «2 skills»; que un chat la lea al diseñar lo mirás con el uso). Sigue la calidad de la vista (paso 8).
 
@@ -52,10 +52,12 @@
 - [x] Ver la biblioteca desde Iridium, con su ícono en la barra: leerla por áreas, buscar y abrir una entrada (PL-I4, D-236, mediano, sola)
 - [x] Probar la Biblioteca en Iridium (Q-362)
 - [x] La calidad de la vista de la Biblioteca: casos raros, teclado y lector de pantalla (chico, sola)
-- [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
-- [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
+- [x] Elegir qué sigue: que lo que sabe Iridium llegue igual a cualquier IA (Q-380 A, D-259)
+- [ ] Proponer cómo llega lo que sabe Iridium a Claude y a Codex: qué le falta hoy a Codex, y si va con un MCP propio de Iridium, con la instrucción de la sesión o con las dos (T-176, T-118, mediano, sola)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
 - [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
+- [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
+- [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
 
 ## Cambios requeridos en documentos generales
@@ -151,5 +153,5 @@
 **Verificado:** `pnpm typecheck`, `pnpm lint` sin errores; Vitest 1420 pasan (dos de tiempo, la del avance con varios a la vez y la ventanita de actualizar, fallaron con la suite cargada y pasan solas); `pl4-biblioteca.spec.ts` entero (4 pasan), la única de Playwright que toca la Biblioteca.
 
 ## Próximo paso
-Qué sigue en el frente lo elegís en Q-380: que lo que sabe Iridium llegue igual a Claude y a Codex, con herramientas propias para la IA (T-176 con T-118), o el catálogo de estilos y movimiento (T-143). Mientras tanto, el frente no tiene pasos para el avance solo.
-**Leer antes:** la respuesta a Q-380 y, según cuál, `trabajo.md` › T-176 y T-118, o T-143.
+Proponer cómo llega lo que sabe Iridium a Claude y a Codex (T-176 con T-118, D-259): comparar lo que recibe una sesión de Claude (la skill que se carga sola, la biblioteca) con lo que recibe una de Codex, y proponer si se cierra con un MCP propio de Iridium, con la instrucción de la sesión o con las dos, con su `Q-n` para elegir.
+**Leer antes:** D-259, `trabajo.md` › T-176 y T-118, `modulos/openai/diseno-tecnico.md`.
