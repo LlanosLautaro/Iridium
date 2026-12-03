@@ -67,6 +67,7 @@ import {
   ideasDeProyecto,
   type LugarIdeas,
   leerNotaIdea,
+  lugarDeProyecto,
   lugarDeSueltas,
   moverIdea,
   pegarImagenIdea,
@@ -127,6 +128,7 @@ import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import { abrirEnNavegador } from '../infra/navegador'
+import { darNumero, instruccionNumeros } from '../infra/numeros'
 import { leerImagenDelPortapapeles } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { Registro } from '../infra/registro'
@@ -274,6 +276,11 @@ export interface Servicios {
   consolas?: Consolas
   /** Apaga la PC (T-134, D-195); en las pruebas, `IRIDIUM_APAGAR` lo anota en vez de apagar. */
   apagarPc: () => Promise<void>
+  /**
+   * Los números los da Iridium (D-254 › 4): `numeros/` (la cuenta de cada proyecto) y `herramientas/` (el comando
+   * `iridium-numero`, ya en el PATH) de sus datos. Sin ellos, cada IA y las ideas toman el más alto + 1.
+   */
+  numeros?: { carpeta: string; herramientas: string }
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar, en vez de un minuto. */
   apagarCuentaMs?: number
 }
@@ -647,7 +654,9 @@ export function registrarPuente(s: Servicios): Puente {
         ? instruccionGeneral(raizActual)
         : ruta === enDisco.rutas.skills
           ? INSTRUCCION_SKILLS
-          : INSTRUCCION_CENTRO,
+          : s.numeros
+            ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)}`
+            : INSTRUCCION_CENTRO,
     // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
     loQueEspera: (ruta) =>
       ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills
@@ -1360,7 +1369,9 @@ export function registrarPuente(s: Servicios): Puente {
   // carpeta Ideas es el lugar de las ideas sueltas del inicio (ID-I4): `sueltas.md`, no `trabajo.md`.
   const lugar = async (dato: unknown): Promise<string | LugarIdeas> => {
     const ruta = await proyecto(dato)
-    return ruta === enDisco.rutas.ideas ? lugarDeSueltas(ruta) : ruta
+    if (ruta === enDisco.rutas.ideas) return lugarDeSueltas(ruta)
+    const numeros = s.numeros?.carpeta
+    return numeros ? { ...lugarDeProyecto(ruta), numerar: () => darNumero(numeros, ruta, 'T') } : ruta
   }
   ipcMain.handle(CANALES.ideasProyecto, async (_, ruta: unknown) => ideasDeProyecto(await lugar(ruta)))
   ipcMain.handle(CANALES.anotarIdea, async (_, ruta: unknown, escrito: unknown, imagenes: unknown) =>
@@ -1394,7 +1405,7 @@ export function registrarPuente(s: Servicios): Puente {
     const a = await proyecto(hacia)
     if (a === enDisco.rutas.ideas || a === enDisco.rutas.skills)
       throw new Error('Una idea solo se mueve a un proyecto')
-    return moverIdea(await lugar(desde), CodigoIdea.parse(codigo), a)
+    return moverIdea(await lugar(desde), CodigoIdea.parse(codigo), await lugar(a))
   })
   ipcMain.handle(CANALES.skillsProyecto, async (_, ruta: unknown) => skillsDelProyecto(await proyecto(ruta)))
 

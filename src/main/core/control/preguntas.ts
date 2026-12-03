@@ -20,7 +20,11 @@ function palabraValida(p: string, frentes: Set<string>): string | null {
   return `«${p.trim()}» no es una palabra de «Tipo:» (frena, en pausa, provisional, Frente: …)`
 }
 
-function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>): Aviso[] {
+/**
+ * @param vistas las `Q-n` ya leídas en este u otro `estado.md` (D-254): un número en dos lugares se marca, porque la
+ * Bandeja muestra solo el primero.
+ */
+function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<string, string>): Aviso[] {
   const avisos: Aviso[] = []
   const av = (linea: number, texto: string) =>
     avisos.push({ regla: 'preguntas', archivo: a.ruta, linea: linea + 1, texto })
@@ -60,6 +64,17 @@ function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>): Aviso[] {
       for (const s of dentro.slice(j + 1)) {
         if (s.texto.trim() !== '' && !/^\s/.test(s.texto)) break
         if (s.texto.trim() !== '') cuerpo.push(s)
+      }
+      const codigo = /Q-0*(\d+)/.exec(cabeza)?.[1]
+      if (codigo) {
+        const q = `Q-${Number(codigo)}`
+        const antes = vistas.get(q)
+        if (antes)
+          av(
+            l.n,
+            `${q} está repetida (también en \`${antes}\`): la más nueva lleva otro número (\`iridium-numero Q\` o el más alto + 1)`,
+          )
+        else vistas.set(q, `${a.ruta}:${l.n + 1}`)
       }
       avisos.push(...avisosDePregunta(a.ruta, l.n, cabeza, cuerpo, frentes))
     }
@@ -120,5 +135,6 @@ export const reglaPreguntas: Regla = (a) => {
     'nucleo',
     ...a.frentes.flatMap((f) => [sinAcentos(f.carpeta), sinAcentos(f.nombre)]),
   ])
-  return a.estados.flatMap((e) => avisosDeEstado(e, frentes))
+  const vistas = new Map<string, string>()
+  return a.estados.flatMap((e) => avisosDeEstado(e, frentes, vistas))
 }

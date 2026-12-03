@@ -97,7 +97,7 @@ describe('el lector de novedades.md', () => {
     expect(novedadesDelProyecto(solo, null, () => false)).toEqual([])
   })
 
-  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214 y D-233', async () => {
+  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233 y D-254', async () => {
     const texto = await readFile(RUTA_NOVEDADES_EN_REPO, 'utf8')
     const { novedades, problemas } = leerNovedades(texto)
     expect(problemas).toEqual([])
@@ -111,6 +111,7 @@ describe('el lector de novedades.md', () => {
       'El design system vive solo en docs/diseno, sin skills de afuera',
       'Cada proyecto dice su tipo',
       'Cada frente dice qué toca',
+      'Los números los da Iridium',
     ])
   })
 })

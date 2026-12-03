@@ -32,6 +32,7 @@ import { imagenesElectron } from './infra/imagenes'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
+import { instalarComando, ponerEnPath } from './infra/numeros'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
@@ -121,6 +122,19 @@ const extensionCopiada: Promise<unknown> =
           : join(app.getAppPath(), 'out', 'extension'),
         join(carpetaDatos, 'extension'),
       ).catch((e) => console.error('Revisión: no se pudo copiar la extensión', e))
+
+// El comando de los números (D-254 › 4): se copia a los datos y su carpeta va al PATH, que heredan las sesiones de
+// Claude y de Codex. En el PATH desde ya: las sesiones se abren después, cuando el script ya está copiado.
+const herramientas = join(carpetaDatos, 'herramientas')
+ponerEnPath(herramientas)
+void instalarComando(
+  app.isPackaged
+    ? join(process.resourcesPath, 'herramientas')
+    : join(app.getAppPath(), 'recursos', 'herramientas'),
+  herramientas,
+).catch((e) =>
+  registro.escribir(`No se pudo copiar el comando iridium-numero: ${e instanceof Error ? e.message : e}`),
+)
 
 // Revisión de Iridium, en modo desarrollo y en la versión armada (D-052): F8 comenta la app y el comentario llega a su
 // proyecto (docs/modulos/revision/diseno-tecnico.md › Ayudante de Electron). Las pruebas (con datos aparte) no la cargan,
@@ -841,6 +855,8 @@ if (pasarALaInstalada) {
         excluida: release ? dirname(release) : app.getAppPath(),
       },
       consolas,
+      // Los números los da Iridium (D-254 › 4): a sus ideas y, con el comando, a las IA.
+      numeros: { carpeta: join(carpetaDatos, 'numeros'), herramientas },
       // Apagar al terminar (T-134): las pruebas nunca apagan; con IRIDIUM_APAGAR lo anotan en ese archivo.
       apagarPc: apagadorDePc({
         anotarEn: process.env.IRIDIUM_APAGAR ?? null,

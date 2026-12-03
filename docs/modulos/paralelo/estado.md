@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233) y 3 (D-254) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233) y 3 (D-254) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las tres partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 y 2 hechas, probadas en Q-354; falta la parte 3) | este archivo |
+| 7. Construcción | en curso (las partes 1 y 2 hechas, probadas en Q-354; de la parte 3, PA-I4 hecha) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02); la parte 3, al construirla | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**PA-I4 hecha (2026-12-03, avance solo): los números los da Iridium.** Cada conversación de Iridium (Claude y Codex) tiene en su terminal el comando `iridium-numero` y su instrucción le dice que lo use para cada `Q-n`, `D-n` y `T-n` nuevo; las ideas que anota Iridium toman el número de la misma cuenta. El framework tiene la sección «En una copia en paralelo» y la novedad «Los números los da Iridium»; el control marca una `Q-n` o una `D-n` repetidas. Probado con Claude de verdad: Haiku pidió una decisión y recibió la siguiente. Sigue PA-I5, las copias.
 **La UX y el diseño técnico de la parte 3, hechos (2026-12-03, avance solo, D-254):** se empieza con **Trabajar en paralelo** en la cabecera del frente; arriba de la conversación, un selector con el chat del proyecto y cada frente en paralelo; la copia es un `git worktree` en los datos de Iridium; los números los da `iridium-numero` a todas las sesiones; juntar trae primero lo del proyecto a la copia (sumando `decisiones.md` y `trabajo.md`) y después el proyecto solo avanza, así un choque nunca deja el proyecto a medias. Tres iteraciones: PA-I4 (los números y el framework), PA-I5 (las copias, el selector, juntar y terminar) y PA-I6 (ponerse al día, la calidad y la prueba).
 **Parte 3, elegida (Q-368 A, D-248, 2026-12-03):** Iridium da los números (un comando del framework) y la copia de un frente no toca el `estado.md` general: sus preguntas van al `estado.md` de su frente, que la Bandeja también lee; `decisiones.md` y `trabajo.md` se juntan sumando. Sigue la UX y el diseño técnico de la parte 3.
 **Definición aprobada (Q-348, D-226):** el avance solo trabaja también mientras usás Iridium («Solo cuando no uso Iridium» apagado de entrada), hasta 2 pasos a la vez en proyectos distintos, nunca en el que usás. Términos sumados al glosario.
@@ -43,7 +44,7 @@
 - [x] Las opciones para que dos IA no se pisen en el mismo proyecto: copias aparte y los documentos compartidos (T-157)
 - [x] Elegir cómo no se pisan los documentos y los números (Q-368 A, D-248)
 - [x] La UX y el diseño técnico de la parte 3 (T-157, D-254)
-- [ ] Los números los da Iridium y el framework sabe trabajar en una copia (T-157, PA-I4, mediano, sola)
+- [x] Los números los da Iridium y el framework sabe trabajar en una copia (T-157, PA-I4, mediano, sola)
 - [ ] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
 - [ ] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
 - [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157)
@@ -60,7 +61,7 @@
 | PA-I1 | El motor con varios pasos a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155) | hecho |
 | PA-I2 | La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155) | hecho (Q-354) |
 | PA-I3 | Cada frente dice qué toca y Frentes muestra qué puede ir a la vez (T-158) | hecho (Q-354) |
-| PA-I4 | `iridium-numero` para todas las sesiones y las ideas de Iridium; «En una copia en paralelo» en el framework; el control de lo repetido (T-157) | pendiente |
+| PA-I4 | `iridium-numero` para todas las sesiones y las ideas de Iridium; «En una copia en paralelo» en el framework; el control de lo repetido (T-157) | hecho |
 | PA-I5 | Trabajar en paralelo, las copias, el selector, juntar y terminar (T-157) | pendiente |
 | PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | pendiente |
 
@@ -83,6 +84,12 @@
 
 **Probadas en Q-354 (2026-12-02):** las siete casillas bien. Del uso salió T-168 (hecho el mismo día): `ConversacionAnterior.sola` (la empezó Iridium con `arranque`, el avance solo o el arranque del período) y, en Conversaciones anteriores, «Empezada sola» con el robot. Pruebas: `app-mapa-archivos.test.ts` (la lista con y sin la marca) y `en-paralelo.spec.ts` › PA-2 (Beta, después del avance, con la fila marcada; captura `test-results/pa-empezada-sola.png`).
 
+### PA-I4 — Los números los da Iridium (2026-12-03, hecha)
+**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 4 y 6) y D-254 (con su Ajuste).
+- **Hecho:** `recursos/herramientas/iridium-numero.ps1` con su `.cmd` (cmd y PowerShell, Codex) y su envoltorio sin extensión (Git Bash, Claude). Iridium los copia al abrir a `herramientas/` de sus datos (con los finales de línea de cada terminal) y pone esa carpeta en su PATH, que heredan las sesiones; la instrucción de los chats de proyecto nombra el comando y dónde está (`instruccionNumeros`). La cuenta (`core/paralelo.ts`): el mayor entre lo dado (`numeros/<id>.json`) y lo escrito en el proyecto y cada copia (`estado.md` general y de los frentes, `decisiones.md`, `trabajo.md`, los nombres de `respuestas/`), más uno; el id sale del repositorio común, así el proyecto y sus copias comparten la cuenta. `infra/numeros.ts` hace lo mismo desde Iridium, con el mismo candado y el mismo archivo: las ideas (Anotar y Mover a un proyecto) toman su `T-n` de ahí; si falla, el más alto + 1. El control: `preguntas` marca una `Q-n` en dos lugares (también entre el `estado.md` general y el de un frente) y la regla nueva `decisiones`, dos títulos `## D-n` iguales. El framework: `SKILL.md` › Códigos y citas › Los números, › En una copia en paralelo y la línea del control; `referencias/modulos.md` (las `Q-n` de una copia van al `estado.md` del frente); la novedad «Los números los da Iridium».
+- **Cambios contra el diseño (D-254 › Ajuste):** el script es PowerShell, no Node con el ejecutable de Iridium (la versión armada no corre como Node, D-076); tarda cerca de 2 s. El candado es un archivo creado de un solo golpe, no una carpeta: la prueba del comando y de Iridium a la vez encontró números repetidos con `New-Item` (mira y después crea), con `Move-Item -Force` (a veces no pisa y el número igual salía) y con un candado que se soltaba justo al mirarlo (Windows da la fecha 1601 y se lo creía abandonado). Los tres, arreglados; un número que no quedó anotado ya no se entrega.
+- **Pruebas:** Vitest `tests/pa4-numeros.test.ts` (19: la cuenta sin disco; con un repositorio de verdad, lo escrito en el proyecto, sus frentes y sus respuestas, lo escrito a mano después, la copia (`git worktree`) que comparte la cuenta, sin git, diez pedidos a la vez y un candado abandonado; el comando instalado con sus finales de línea, corrido por cmd como lo corre Codex, compartiendo la cuenta con Iridium y cuatro del comando con seis de Iridium a la vez, diez distintos y seguidos; la instrucción y el PATH; las ideas con el número dado, con uno que falla o es menor, y al mover una suelta; el control de una `Q-n` y una `D-n` repetidas). Pasó tres veces seguidas. A mano: diez del comando a la vez desde Git Bash, cuatro veces, sin repetir; por su nombre desde Git Bash y desde PowerShell. Con Claude de verdad (`tools/probar-numeros.ts`, Haiku): corrió `iridium-numero D` por su nombre y recibió `D-42`. Codex no se probó en vivo (gasta del uso gratis): corre en PowerShell y hereda el PATH igual; se ve en la prueba de PA-I6. El control sobre este repo: 0 avisos. Vitest completo: 1441 en verde; con todo junto fallan la de T-128 (como antes) y una de tiempos de `co6-sin-armar`, que pasa sola; `or-novedades` suma la novedad. Typecheck y lint sin errores nuevos.
+
 ## Calidad de las partes 1 y 2 (paso 8, 2026-12-02)
 **Historias.** Las de la parte 1 (los ajustes, varios a la vez, el proyecto que usás, la tarjeta, Frenar el avance y el aviso) y la de la parte 2 (qué toca y qué choca) tienen su prueba (`tests/en-paralelo.test.ts`, `tests/pa2-en-paralelo.test.ts`, `tests/pa3-toca.test.ts`, `tests/e2e/en-paralelo.spec.ts`, `tests/e2e/pa3-toca.spec.ts`); lo que solo se ve con el uso lo probaste en Q-354.
 
@@ -96,5 +103,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I4: el comando `iridium-numero` (el script con su candado, en los datos de Iridium y en el `PATH` de cada sesión, Claude y Codex), Iridium numerando sus ideas con él, la sección «En una copia en paralelo» de `SKILL.md` con su novedad, y el control de una `Q-n` y una `D-n` repetidas.
-**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 4 y 6) y D-254; `src/main/app/ideas.ts` (cómo numera hoy) y `src/main/core/control/preguntas.ts`.
+PA-I5: Trabajar en paralelo en Frentes, las copias (`git worktree` en los datos de Iridium, `copias.json`), el selector arriba de la conversación, la instrucción de la IA de una copia, juntar (la copia recibe lo del proyecto con `merge=union` para `decisiones.md` y `trabajo.md`; después el proyecto avanza con `--ff-only`) y terminar o descartar la copia. Grande: puede ir en más de una sesión (primero `infra/copias.ts` y `juntar` con sus pruebas de repositorios temporales; después la ventana).
+**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 1, 2, 3, 5, 8 y 9, Los datos, Las piezas) y `ux.md` › Parte 3; `src/main/infra/sincronia.ts` y `src/main/app/conversacion.ts`.

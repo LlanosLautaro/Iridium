@@ -1,0 +1,4 @@
+#!/bin/sh
+# iridium-numero: el siguiente Q-n, D-n o T-n del proyecto (D-254), para Git Bash. Corre el .ps1 de al lado.
+d=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
+exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$d/iridium-numero.ps1" "$@"

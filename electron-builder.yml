@@ -27,6 +27,9 @@ extraResources:
     to: cambiar-version.ps1
   - from: tools/ventana-actualizando.ps1
     to: ventana-actualizando.ps1
+  # El comando de los números (D-254): Iridium lo copia a sus datos y pone esa carpeta en el PATH de las sesiones.
+  - from: recursos/herramientas
+    to: herramientas
   # Los complementos de las conversaciones (D-086): la skill de Iridium y la guía de hitos.
   - from: out/plugins
     to: plugins

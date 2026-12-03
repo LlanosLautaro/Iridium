@@ -1,6 +1,7 @@
 // El control (frente Orden, OR-2; `modulos/orden/diseno-tecnico.md` › El control): revisa que lo que escribió la IA
 // esté como Iridium lo lee y arma el mensaje con el que se le devuelve. Una regla por archivo, todas puras.
 import { reglaBiblioteca } from './biblioteca'
+import { reglaDecisiones } from './decisiones'
 import { reglaDibujos } from './dibujos'
 import { reglaDiseno } from './diseno'
 import { reglaEstados } from './estado'
@@ -21,6 +22,7 @@ export const REGLAS: readonly Regla[] = [
   reglaPreguntas,
   reglaRespuestas,
   reglaTrabajo,
+  reglaDecisiones,
   reglaRevision,
   reglaEstados,
   reglaDibujos,

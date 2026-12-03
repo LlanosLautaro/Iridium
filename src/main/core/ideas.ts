@@ -92,6 +92,8 @@ export function siguienteCodigo(texto: string): string {
   return `T-${mayor + 1}`
 }
 
+const numeroDe = (codigo: string) => Number(/^T-(\d+)$/.exec(codigo)?.[1] ?? 0)
+
 export interface IdeaNueva {
   titulo: string
   de: TipoIdea
@@ -114,9 +116,12 @@ export function agregarIdea(
   texto: string,
   idea: IdeaNueva,
   encabezado = '# Trabajo',
+  dado: string | null = null,
 ): { texto: string; codigo: string } {
   const eol = finDeLinea(texto)
-  const codigo = siguienteCodigo(texto)
+  // El que dio Iridium (D-254), salvo que el archivo ya tenga uno mayor (escrito a mano después de pedirlo).
+  const propio = siguienteCodigo(texto)
+  const codigo = dado && numeroDe(dado) > numeroDe(propio) ? dado : propio
   const datos = [
     'Estado: nueva',
     `Idea: ${idea.de}`,

@@ -68,6 +68,11 @@ export interface LugarIdeas {
   encabezado: string
   /** Si hay que mirar que siga el framework (las sueltas no: son de Iridium). */
   framework: boolean
+  /**
+   * El número de una idea nueva, de Iridium (D-254): el mismo que da `iridium-numero` a las IA. Sin él, o si falla,
+   * el más alto del archivo + 1.
+   */
+  numerar?: () => Promise<string>
 }
 
 /** Como `TRABAJO` de `./trabajo` (que importa este archivo). */
@@ -94,6 +99,17 @@ export function lugarDeSueltas(carpeta: string): LugarIdeas {
     notas: CARPETA_NOTAS_SUELTAS,
     encabezado: '# Ideas sueltas',
     framework: false,
+  }
+}
+
+/** El número que da Iridium para una idea nueva; null si ese lugar no lo pide o falló (vale el del archivo). */
+async function numeroDado(l: LugarIdeas): Promise<string | null> {
+  if (!l.numerar) return null
+  try {
+    const c = await l.numerar()
+    return /^T-\d+$/.test(c) ? c : null
+  } catch {
+    return null
   }
 }
 
@@ -192,8 +208,9 @@ export async function anotarIdea(
   try {
     const sin = await sinFramework(l)
     if (sin) return { tipo: 'error', mensaje: sin }
+    const dado = await numeroDado(l)
     const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
-      const { texto: nuevo, codigo } = agregarIdea(texto, nueva, l.encabezado)
+      const { texto: nuevo, codigo } = agregarIdea(texto, nueva, l.encabezado, dado)
       return { texto: nuevo, dato: codigo }
     })
     if (r.tipo === 'error') return r
@@ -365,8 +382,9 @@ export async function moverIdea(
       ...(i.enlace ? { enlace: i.enlace } : {}),
       texto: i.texto,
     }
+    const dado = await numeroDado(a)
     const r = await cambiarConCuidado(a.carpeta, a.archivo, (texto) => {
-      const { texto: nuevo, codigo: nuevoCodigo } = agregarIdea(texto, nueva, a.encabezado)
+      const { texto: nuevo, codigo: nuevoCodigo } = agregarIdea(texto, nueva, a.encabezado, dado)
       return { texto: nuevo, dato: nuevoCodigo }
     })
     if (r.tipo === 'error') return r

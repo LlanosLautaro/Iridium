@@ -44,3 +44,6 @@ La ficha suma el campo `tipo` (`SKILL.md` › La ficha y › Los hitos › El ti
 ## 2026-12-02 — Cada frente dice qué toca
 Solo si: docs/modulos
 En la cabecera del `estado.md` de cada frente en curso o con un paso `[ ]` en su ruta, debajo de `**Nivel de protección:**`, sumá `**Toca:**` con las carpetas y archivos propios que suele cambiar (`SKILL.md` › La ruta de un frente): miralos en lo que cambiaron sus iteraciones (`git log`) y en su diseño técnico. Va lo propio del frente, sin los documentos generales ni su carpeta de `docs/modulos/` ni lo que todo cambio atraviesa (el puente, los tipos compartidos); si solo cambia sus documentos, `**Toca:** nada fuera de su carpeta`. Con eso Iridium muestra en Frentes con qué otros puede ir a la vez. El control lo marca.
+
+## 2026-12-03 — Los números los da Iridium
+Desde ahora, cada `Q-n`, `D-n` y `T-n` nuevo sale del comando `iridium-numero` (`SKILL.md` › Códigos y citas › Los números), que Iridium pone en la terminal de cada conversación; así dos IA que trabajan en el mismo proyecto nunca sacan el mismo. No hay nada que cambiar en lo escrito: si el control marca una `Q-n` o una `D-n` repetidas, la más nueva lleva otro número y se cambia donde se la cita.
