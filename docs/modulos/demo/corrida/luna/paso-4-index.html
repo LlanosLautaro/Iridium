@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lista de compras</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #25332d; background: #f4f6f1; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 48px 18px; }
+    main { max-width: 560px; margin: 0 auto; padding: 32px; background: #fff; border: 1px solid #e0e7df; border-radius: 18px; box-shadow: 0 12px 36px #233c2710; }
+    h1 { margin: 0; font-size: 1.8rem; }
+    .intro { margin: 8px 0 26px; color: #68766d; }
+    form { display: flex; gap: 10px; }
+    input { min-width: 0; flex: 1; padding: 12px 14px; border: 1px solid #cbd6cc; border-radius: 10px; font: inherit; }
+    button { padding: 11px 16px; color: white; background: #28734d; border: 0; border-radius: 10px; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #1e5d3d; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #95c9a6; outline-offset: 2px; }
+    ul { display: grid; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 12px; padding: 12px; background: #f6f8f5; border-radius: 10px; }
+    li input { flex: none; width: 19px; height: 19px; accent-color: #28734d; }
+    li span { flex: 1; overflow-wrap: anywhere; }
+    li.done span { color: #7c8980; text-decoration: line-through; }
+    .remove { padding: 5px 9px; color: #58665d; background: transparent; font-size: .9rem; }
+    .remove:hover { color: #8b3028; background: #f3e9e7; }
+    .empty { padding: 22px 4px 4px; color: #68766d; text-align: center; }
+    .status { margin: 18px 0 0; color: #68766d; font-size: .9rem; }
+    @media (max-width: 420px) { body { padding: 20px 12px; } main { padding: 22px 18px; } form { flex-wrap: wrap; } form input { flex-basis: 100%; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lista de compras</h1>
+    <p class="intro">Anotá lo que necesitás y tachá lo que ya conseguiste.</p>
+    <form id="item-form">
+      <input id="item-input" type="text" maxlength="120" placeholder="Por ejemplo, leche" aria-label="Producto" autocomplete="off" required>
+      <button type="submit">Agregar</button>
+    </form>
+    <ul id="item-list" aria-label="Productos"></ul>
+    <p id="empty-message" class="empty">Todavía no hay productos. Agregá el primero arriba.</p>
+    <p class="status" id="save-status" aria-live="polite">La lista se guarda en este navegador.</p>
+  </main>
+  <script>
+    const storageKey = 'lista-compras-items';
+    const form = document.querySelector('#item-form');
+    const input = document.querySelector('#item-input');
+    const list = document.querySelector('#item-list');
+    const emptyMessage = document.querySelector('#empty-message');
+    let items = [];
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) items = saved.filter(item => item && typeof item.name === 'string').map(item => ({ name: item.name, done: Boolean(item.done) }));
+    } catch { items = []; }
+
+    function save() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(items));
+        document.querySelector('#save-status').textContent = 'La lista se guarda en este navegador.';
+      } catch {
+        document.querySelector('#save-status').textContent = 'No se pudo guardar en este navegador.';
+      }
+    }
+
+    function render() {
+      list.replaceChildren();
+      emptyMessage.hidden = items.length > 0;
+      items.forEach((item, index) => {
+        const row = document.createElement('li');
+        row.classList.toggle('done', item.done);
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = item.done;
+        checkbox.setAttribute('aria-label', `Marcar ${item.name} como conseguido`);
+        checkbox.addEventListener('change', () => { items[index].done = checkbox.checked; save(); render(); });
+        const name = document.createElement('span');
+        name.textContent = item.name;
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'remove';
+        remove.textContent = 'Quitar';
+        remove.setAttribute('aria-label', `Quitar ${item.name}`);
+        remove.addEventListener('click', () => { items.splice(index, 1); save(); render(); });
+        row.append(checkbox, name, remove);
+        list.append(row);
+      });
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = input.value.trim();
+      if (!name) return;
+      items.push({ name, done: false });
+      save();
+      render();
+      input.value = '';
+      input.focus();
+    });
+
+    render();
+  </script>
+</body>
+</html>

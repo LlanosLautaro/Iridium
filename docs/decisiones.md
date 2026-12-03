@@ -4448,3 +4448,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 7. **Dos iteraciones:** PG-I1, plugins de botones (todo lo que se aprueba, sin código de plugins), y PG-I2, el código con «Pruebas» de ejemplo.
 **Motivo:** que lo que se aprueba sea exactamente lo que corre (la huella y el comando aprobado), que un plugin roto nunca deje sin sus botones, y empezar por la mitad que ya sirve sin el sandbox.
 **Consecuencias:** `05-arquitectura.md` suma el anfitrión de plugins en Componentes, Puntos de extensión y Seguridad. El framework suma «Los plugins» y `referencias/plugins.md` con su control en PG-I1 (D-086, D-092). Si Q-383 sale B o C, cambia solo el paso 3 de «Encontrar y prender» del diseño técnico y el aviso de la UX.
+
+## D-258 — Demo: los pedidos llevan el formato escrito, y Codex edita sin PowerShell
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Demo (T-82); el punto 3 es del motor de Codex (frente OpenAI) y vale para todos los proyectos
+- **Hito o paso:** 10; paso 3 (investigación) del frente (avance solo)
+- **Estado:** vigente (la definición, en Q-384)
+
+**Contexto:** la definición dejó abierto cuánto gasta la demo, si un modelo barato sigue el guion y qué deja cada paso. Se corrió la demo de verdad (pasos 1 a 5) con Haiku 5.5 y con GPT-6-Luna en esfuerzo Bajo, en carpetas descartables (`modulos/demo/investigacion.md`).
+**Decisión:**
+1. **Los pedidos de la demo llevan el molde:** las líneas exactas de la pregunta (y de la prueba) con corchetes para lo de la IA, la idea ya anotada y qué no hacer. Sin él Haiku escribió mal la pregunta tres veces y el control no lo corrigió; con él, Haiku y Luna acertaron al primer intento. La sesión de la demo no suma «lo que te espera».
+2. **El cartel dice** «casi nada de tu plan» con Haiku (el período de 5 horas no se movió) y «cerca del 1 % de tu uso gratis del mes» con Luna (la definición estimaba 4 %). «Tardando más de lo normal» sigue en 4 minutos (lo peor medido, 101 s por paso).
+3. **Cada sesión de Codex suma a la instrucción** «usá apply_patch; nunca Get-Content, Set-Content ni Out-File de PowerShell» (`INSTRUCCION_UTF8_CODEX` en `motor/codex.ts`).
+4. **La versión grabada** sale de lo que dejó la corrida de Haiku (`modulos/demo/corrida/haiku/`).
+**Motivo:** un modelo barato sigue un formato que ve, no uno que tiene que buscar en la guía. Codex en Windows editaba con PowerShell 5.1, que lee los archivos UTF-8 sin BOM con otra codificación: rompió los acentos de `estado.md` y `trabajo.md` (`sesiÃ³n`), y con la línea no pasó.
+**Consecuencias:** el punto 3 cambia todas las conversaciones con Codex, no solo la demo (con su prueba en `tests/motor-codex.test.ts`; `modulos/openai/diseno-tecnico.md` lo dice). `tools/probar-demo.ts` corre la demo real y gasta: se usa a mano cuando cambia un modelo o el framework.

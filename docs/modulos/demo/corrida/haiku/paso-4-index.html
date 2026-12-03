@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de compras</title>
+  <style>
+    :root {
+      --fondo: #f5f5f2;
+      --tarjeta: #ffffff;
+      --texto: #222222;
+      --secundario: #6b6b6b;
+      --acento: #2e7d32;
+      --borde: #dcdcd6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    main {
+      width: 100%;
+      max-width: 480px;
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+      background: #fff;
+      color: var(--texto);
+      padding: 10px 14px;
+    }
+    button.principal {
+      background: var(--acento);
+      border-color: var(--acento);
+      color: #fff;
+    }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #a5d6a7;
+      outline-offset: 2px;
+    }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--borde);
+    }
+    .producto {
+      flex: 1;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 4px;
+      font: inherit;
+      color: var(--texto);
+      word-break: break-word;
+    }
+    li.tachado .producto {
+      text-decoration: line-through;
+      color: var(--secundario);
+    }
+    .borrar {
+      padding: 4px 10px;
+      color: var(--secundario);
+    }
+    .vacio {
+      color: var(--secundario);
+      text-align: center;
+      padding: 16px 0;
+    }
+    .pie {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      color: var(--secundario);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lista de compras</h1>
+
+    <form id="formulario">
+      <input type="text" id="nuevo" placeholder="Ej: leche" aria-label="Producto a agregar" autocomplete="off">
+      <button type="submit" class="principal">Agregar</button>
+    </form>
+
+    <ul id="lista" aria-live="polite"></ul>
+    <p id="vacio" class="vacio" hidden>Todavía no hay productos.</p>
+
+    <div class="pie">
+      <span id="contador"></span>
+      <button type="button" id="borrarTachados">Borrar tachados</button>
+    </div>
+  </main>
+
+  <script>
+    const CLAVE = "lista-de-compras";
+    let productos = cargar();
+
+    const formulario = document.getElementById("formulario");
+    const campo = document.getElementById("nuevo");
+    const lista = document.getElementById("lista");
+    const vacio = document.getElementById("vacio");
+    const contador = document.getElementById("contador");
+    const borrarTachados = document.getElementById("borrarTachados");
+
+    function cargar() {
+      try {
+        const guardados = JSON.parse(localStorage.getItem(CLAVE));
+        return Array.isArray(guardados) ? guardados : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function guardar() {
+      localStorage.setItem(CLAVE, JSON.stringify(productos));
+    }
+
+    function dibujar() {
+      lista.innerHTML = "";
+      productos.forEach((producto, indice) => {
+        const item = document.createElement("li");
+        if (producto.tachado) item.classList.add("tachado");
+
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "producto";
+        boton.textContent = producto.texto;
+        boton.setAttribute("aria-pressed", String(producto.tachado));
+        boton.addEventListener("click", () => {
+          producto.tachado = !producto.tachado;
+          guardar();
+          dibujar();
+        });
+
+        const quitar = document.createElement("button");
+        quitar.type = "button";
+        quitar.className = "borrar";
+        quitar.textContent = "×";
+        quitar.setAttribute("aria-label", "Borrar " + producto.texto);
+        quitar.addEventListener("click", () => {
+          productos.splice(indice, 1);
+          guardar();
+          dibujar();
+        });
+
+        item.append(boton, quitar);
+        lista.appendChild(item);
+      });
+
+      vacio.hidden = productos.length > 0;
+      const pendientes = productos.filter(p => !p.tachado).length;
+      contador.textContent = productos.length
+        ? pendientes + " por comprar de " + productos.length
+        : "";
+      borrarTachados.disabled = !productos.some(p => p.tachado);
+    }
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      const texto = campo.value.trim();
+      if (texto === "") return;
+      productos.push({ texto: texto, tachado: false });
+      guardar();
+      campo.value = "";
+      dibujar();
+      campo.focus();
+    });
+
+    borrarTachados.addEventListener("click", () => {
+      productos = productos.filter(p => !p.tachado);
+      guardar();
+      dibujar();
+    });
+
+    dibujar();
+  </script>
+</body>
+</html>

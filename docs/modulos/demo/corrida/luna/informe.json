@@ -1,0 +1,93 @@
+{
+  "ia": "codex",
+  "fecha": "2026-12-03T14:07:55.996Z",
+  "modelos": [
+    "codex:gpt-6-luna · GPT-6-Luna",
+    "codex:gpt-5.6-luna · GPT-5.6-Luna"
+  ],
+  "plan": "free",
+  "modelo": "codex:gpt-6-luna",
+  "esfuerzo": "low",
+  "molde": true,
+  "paso2": {
+    "vueltas": [
+      {
+        "ms": 26927,
+        "resultado": "ok",
+        "herramientas": 5,
+        "control": [
+          "[trabajo] docs/trabajo.md: T-1: el código está repetido: renumerá el más nuevo"
+        ]
+      },
+      {
+        "ms": 19960,
+        "resultado": "ok",
+        "herramientas": 3,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 2,
+      "despues": 2
+    }
+  },
+  "pregunta": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿La lista guarda lo anotado al cerrar?",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Sí (evita perder las compras anotadas)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "No",
+          "recomendada": false
+        }
+      ]
+    }
+  ],
+  "paso4": {
+    "vueltas": [
+      {
+        "ms": 51993,
+        "resultado": "ok",
+        "herramientas": 4,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 2,
+      "despues": 2
+    }
+  },
+  "paso5": {
+    "indexHtml": "4863 bytes",
+    "guarda": true,
+    "respuestaProcesada": true,
+    "preguntas": [
+      {
+        "codigo": "Q-2",
+        "pregunta": "Probá la lista de compras",
+        "contexto": "Tipo: prueba\nContexto: abrí index.html con doble clic. Fijate:\n- [ ] agregar un producto y que aparezca\n- [ ] tocarlo y que quede tachado\n- [ ] cerrar y volver a abrir index.html; que el producto siga guardado",
+        "puntos": [
+          "agregar un producto y que aparezca",
+          "tocarlo y que quede tachado",
+          "cerrar y volver a abrir index.html; que el producto siga guardado"
+        ]
+      }
+    ]
+  },
+  "conversacion": "codex:01a23c3b-c5e4-7661-a140-7421e2dd24c5",
+  "tokens": {
+    "input_tokens": 384949,
+    "cached_input_tokens": 331904,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3728,
+    "reasoning_output_tokens": 122,
+    "total_tokens": 388677
+  },
+  "totalMs": 105333
+}

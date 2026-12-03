@@ -20,7 +20,7 @@
 
 ## Contrato con el núcleo
 - No cambia la interfaz `Motor`: Codex entra por debajo, y las secciones no saben con qué IA hablan salvo por el prefijo del id.
-- Una sesión de Codex: `thread/start` o `thread/resume` con la carpeta, *bypass* y la instrucción de Iridium; `turn/start` con el modelo y el esfuerzo; lo que llega mientras trabaja, `turn/steer`; Detener, `turn/interrupt` (también si llega mientras arranca). Se cierra al terminar el turno, como la de Claude (D-037).
+- Una sesión de Codex: `thread/start` o `thread/resume` con la carpeta, *bypass* y la instrucción de Iridium, con una línea más solo para Codex: editar con apply_patch y nunca con `Get-Content`/`Set-Content` de PowerShell, que rompen los acentos (D-258); `turn/start` con el modelo y el esfuerzo; lo que llega mientras trabaja, `turn/steer`; Detener, `turn/interrupt` (también si llega mientras arranca). Se cierra al terminar el turno, como la de Claude (D-037).
 - Un pedido de permiso de Codex no se contesta con un sí: en *bypass* no llega (S-10).
 - Las fotos van como `data:` dentro del mensaje; vuelven así al leer la conversación.
 

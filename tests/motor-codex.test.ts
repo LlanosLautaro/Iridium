@@ -4,6 +4,7 @@ import {
   crearMotorCodex,
   fallaDe,
   herramientasDe,
+  INSTRUCCION_UTF8_CODEX,
   mensajesDeHilo,
   type TransporteCodex,
 } from '../src/main/motor/codex'
@@ -203,7 +204,8 @@ describe('Codex: una conversación', () => {
       cwd: CARPETA,
       approvalPolicy: 'never',
       sandbox: 'danger-full-access',
-      developerInstructions: 'Trabajás desde Iridium.',
+      // Con la línea que evita que PowerShell rompa los acentos de los documentos (frente Demo, investigación).
+      developerInstructions: `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX}`,
       model: 'gpt-mini',
     })
     expect(s.pedidos.find((p) => p.method === 'turn/start')?.params).toMatchObject({

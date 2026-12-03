@@ -1,0 +1,114 @@
+{
+  "ia": "claude",
+  "fecha": "2026-12-03T14:00:04.723Z",
+  "modelos": [
+    "default · Default (recommended)",
+    "opus · Opus 5.5",
+    "fable · Fable 5.2",
+    "sonnet · Sonnet 5.5",
+    "haiku · Haiku 5.5",
+    "claude-fable-5-1 · Fable 5.1",
+    "claude-haiku-4-5-20251001 · Haiku 4.5",
+    "claude-sonnet-5 · Sonnet 5",
+    "claude-opus-5 · Opus 5",
+    "claude-fable-5 · Fable 5",
+    "claude-opus-4-8 · Opus 4.8",
+    "claude-opus-4-7 · Opus 4.7",
+    "claude-opus-4-6 · Opus 4.6",
+    "claude-sonnet-4-6 · Sonnet 4.6"
+  ],
+  "modelo": "haiku",
+  "esfuerzo": null,
+  "paso2": {
+    "vueltas": [
+      {
+        "ms": 20168,
+        "resultado": "ok",
+        "herramientas": 3,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)"
+        ]
+      },
+      {
+        "ms": 9371,
+        "resultado": "ok",
+        "herramientas": 2,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)"
+        ]
+      },
+      {
+        "ms": 7638,
+        "resultado": "ok",
+        "herramientas": 1,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)"
+        ]
+      }
+    ],
+    "uso": {
+      "antes": 34,
+      "despues": 35
+    }
+  },
+  "pregunta": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿La lista guarda lo anotado al cerrar?** (decisión)",
+      "opciones": []
+    }
+  ],
+  "paso4": {
+    "vueltas": [
+      {
+        "ms": 41428,
+        "resultado": "ok",
+        "herramientas": 6,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)"
+        ]
+      },
+      {
+        "ms": 16684,
+        "resultado": "ok",
+        "herramientas": 3,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)"
+        ]
+      },
+      {
+        "ms": 17202,
+        "resultado": "ok",
+        "herramientas": 2,
+        "control": [
+          "[preguntas] docs/estado.md: texto suelto en «Preguntas abiertas»: cada pregunta es un ítem `- **Q-n — título**`",
+          "[preguntas] docs/estado.md: texto suelto en «Preguntas abiertas»: cada pregunta es un ítem `- **Q-n — título**`",
+          "[respuestas] docs/respuestas/Q-1.md: Q-1 ya no está en «Preguntas abiertas» y su respuesta no tiene la línea «> Procesada el AAAA-MM-DD → …»"
+        ]
+      }
+    ],
+    "uso": {
+      "antes": 35,
+      "despues": 35
+    }
+  },
+  "paso5": {
+    "indexHtml": "6493 bytes",
+    "guarda": false,
+    "respuestaProcesada": false,
+    "preguntas": []
+  },
+  "conversacion": "e7830b9c-ab0e-4a5a-a729-f72c8106e494",
+  "tokens": {
+    "entrada": 46,
+    "escribir": 55471,
+    "leer": 1126642,
+    "salida": 14330,
+    "respuestas": 23
+  },
+  "totalMs": 120594
+}

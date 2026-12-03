@@ -1,0 +1,95 @@
+{
+  "ia": "claude",
+  "fecha": "2026-12-03T14:03:14.134Z",
+  "modelos": [
+    "default · Default (recommended)",
+    "opus · Opus 5.5",
+    "fable · Fable 5.2",
+    "sonnet · Sonnet 5.5",
+    "haiku · Haiku 5.5",
+    "claude-fable-5-1 · Fable 5.1",
+    "claude-haiku-4-5-20251001 · Haiku 4.5",
+    "claude-sonnet-5 · Sonnet 5",
+    "claude-opus-5 · Opus 5",
+    "claude-fable-5 · Fable 5",
+    "claude-opus-4-8 · Opus 4.8",
+    "claude-opus-4-7 · Opus 4.7",
+    "claude-opus-4-6 · Opus 4.6",
+    "claude-sonnet-4-6 · Sonnet 4.6"
+  ],
+  "modelo": "haiku",
+  "esfuerzo": null,
+  "molde": true,
+  "paso2": {
+    "vueltas": [
+      {
+        "ms": 22665,
+        "resultado": "ok",
+        "herramientas": 4,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 36,
+      "despues": 36
+    }
+  },
+  "pregunta": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿La lista guarda lo anotado al cerrar?",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Sí (una lista de compras se usa en varias visitas y perder lo anotado obliga a recargarla; guardarlo en el propio navegador no requiere instalar nada)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "No",
+          "recomendada": false
+        }
+      ]
+    }
+  ],
+  "paso4": {
+    "vueltas": [
+      {
+        "ms": 44395,
+        "resultado": "ok",
+        "herramientas": 8,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 36,
+      "despues": 36
+    }
+  },
+  "paso5": {
+    "indexHtml": "5545 bytes",
+    "guarda": true,
+    "respuestaProcesada": false,
+    "preguntas": [
+      {
+        "codigo": "Q-2",
+        "pregunta": "Probá la lista de compras",
+        "contexto": "Tipo: prueba\nContexto: abrí index.html con doble clic. Fijate:\n- [ ] agregar un producto y que aparezca\n- [ ] tocarlo y que quede tachado\n- [ ] que la lista siga después de cerrar y volver a abrir la página",
+        "puntos": [
+          "agregar un producto y que aparezca",
+          "tocarlo y que quede tachado",
+          "que la lista siga después de cerrar y volver a abrir la página"
+        ]
+      }
+    ]
+  },
+  "conversacion": "4f03811a-8634-4880-b5f6-1afa38d9a60d",
+  "tokens": {
+    "entrada": 24,
+    "escribir": 37162,
+    "leer": 481008,
+    "salida": 10395,
+    "respuestas": 12
+  },
+  "totalMs": 75335
+}

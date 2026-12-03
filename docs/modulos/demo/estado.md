@@ -10,7 +10,7 @@
 |---|---|---|
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | en curso (escrita; espera Q-384) | `definicion.md` |
-| 3. Investigación | pendiente | `investigacion.md` |
+| 3. Investigación | hecho (D-258) | `investigacion.md` |
 | 4. UX | pendiente | `ux.md` |
 | 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-03, la investigación** (avance solo, D-258): la demo corrió de verdad del paso 1 al 5 con Haiku 5.5 y con GPT-6-Luna en Bajo. Con el formato de la pregunta y de la prueba escrito en el pedido, las dos acertaron al primer intento y dejaron una lista de compras que anda (agrega, tacha y guarda); sin él, Haiku escribió mal la pregunta y el control no lo corrigió. Haiku tardó 67 s de IA y no movió el período de 5 horas; Luna, 99 s y cerca del 1 % del mes gratis. De paso: Codex rompía los acentos de los documentos al editarlos con PowerShell, en cualquier proyecto; arreglado en el motor. Lo que dejó cada paso, para la versión grabada, en `corrida/`.
 **Propuesta elegida (Q-374 A, D-250, 2026-12-03):** en vivo con la IA real y, sin sesión o si se corta, grabada sin IA. Pediste que el modelo no quede escrito fijo: la demo lista los modelos que hay en la PC y recomienda el más barato, así un modelo retirado no la rompe. Sigue la definición.
 
 **2026-12-03, la definición** (avance solo): seis pasos con un globo que avanza cuando pasa lo esperado; los pedidos a la IA van cerrados y los manda la persona (D-196). Si falta sesión, se corta, se acaba el uso o la IA se traba 4 minutos, sigue con la versión grabada desde ese mismo paso (respetando lo que ya contestó). Se vuelve a ver en Ajustes › Acerca de. El modelo: la primera IA con sesión (Claude, después Codex) y en ella la primera familia barata que aparezca entre sus modelos (haiku; luna, mini, nano); si ninguna, el predeterminado con aviso. Espera Q-384 (aprobarla y cuándo se ofrece sola).
@@ -30,7 +31,7 @@
 - [x] Escribir la propuesta: qué muestra la demo, con qué proyecto de prueba y con qué modelos, y cuánto uso cuesta (T-82, mediano, sola)
 - [x] Elegir qué muestra y con qué modelo (T-82; Q-374 A, D-250)
 - [x] La definición: los seis pasos, qué pasa si se corta o falta sesión, cómo se vuelve a ver y cómo se elige el modelo entre los que hay (T-82)
-- [ ] La investigación: una corrida real con Haiku y otra con GPT-6-Luna en una carpeta descartable, cuánto gasta y si sigue el guion (T-82, mediano, sola)
+- [x] La investigación: una corrida real con Haiku y otra con GPT-6-Luna en una carpeta descartable, cuánto gasta y si sigue el guion (T-82, mediano, sola; D-258)
 - [ ] Las maquetas de la demo, paso a paso (T-82, Q-384, mediano)
 - [ ] Construir la demo y el proyecto de prueba (T-82, grande)
 
@@ -45,5 +46,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-La investigación (`investigacion.md`): una corrida real de la demo con Haiku y otra con GPT-6-Luna (esfuerzo Bajo) en una carpeta descartable fuera del repo, con los pedidos cerrados de la definición: cuánto gastan (`tools/medir-uso.ts` y el uso de Codex), si dejan la pregunta y la prueba bien escritas al primer intento, cuánto tarda cada paso, y qué archivos deja cada paso para la versión grabada. Las maquetas esperan Q-384.
-**Leer antes:** `modulos/demo/definicion.md` › Los seis pasos, › Cómo se elige el modelo y › Preguntas abiertas para investigar; `herramientas-ia.md` (probar-conversacion, probar-codex, medir-uso).
+Las maquetas de la demo, paso a paso (`ux.md` y su maqueta): esperan Q-384 (aprobar la definición y cuándo se ofrece sola). Con la respuesta, escribir la UX con lo que recomienda la investigación (los pedidos con su molde, el cartel con «cerca del 1 %» para Luna, la marca fija de cada lugar que señala el globo).
+**Leer antes:** `modulos/demo/definicion.md`, `modulos/demo/investigacion.md` › Lo que se recomienda; la respuesta de Q-384.

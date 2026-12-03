@@ -1,0 +1,101 @@
+{
+  "ia": "codex",
+  "fecha": "2026-12-03T14:04:43.964Z",
+  "modelos": [
+    "codex:gpt-6-luna · GPT-6-Luna",
+    "codex:gpt-5.6-luna · GPT-5.6-Luna"
+  ],
+  "plan": "free",
+  "modelo": "codex:gpt-6-luna",
+  "esfuerzo": "low",
+  "molde": true,
+  "paso2": {
+    "vueltas": [
+      {
+        "ms": 42103,
+        "resultado": "ok",
+        "herramientas": 5,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[trabajo] docs/trabajo.md: el título no empieza con `T-n — `",
+          "[campos] docs/estado.md: falta `**Última actualización:** AAAA-MM-DD`",
+          "[campos] docs/estado.md: «Hito actual» va en una línea «N — Nombre — estado», con un estado del vocabulario",
+          "[campos] docs/estado.md: falta `## Próximo paso` con una acción concreta en su primera línea"
+        ]
+      },
+      {
+        "ms": 37455,
+        "resultado": "ok",
+        "herramientas": 4,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[trabajo] docs/trabajo.md: el título no empieza con `T-n — `",
+          "[campos] docs/estado.md: falta `**Última actualización:** AAAA-MM-DD`",
+          "[campos] docs/estado.md: «Hito actual» va en una línea «N — Nombre — estado», con un estado del vocabulario",
+          "[campos] docs/estado.md: falta `## Próximo paso` con una acción concreta en su primera línea"
+        ]
+      }
+    ],
+    "uso": {
+      "antes": 1,
+      "despues": 1
+    }
+  },
+  "pregunta": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿La lista guarda lo anotado al cerrar?**`n  Tipo: decisión · frena`n  Contexto: Sí conserva la lista al volver; No empieza vacía al cerrar.`n  Opciones: A) Sí (recomendada: evita perder lo anotado) · B) No",
+      "opciones": []
+    }
+  ],
+  "paso4": {
+    "vueltas": [
+      {
+        "ms": 41710,
+        "resultado": "ok",
+        "herramientas": 3,
+        "control": [
+          "[preguntas] docs/estado.md: el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)",
+          "[trabajo] docs/trabajo.md: el título no empieza con `T-n — `",
+          "[campos] docs/estado.md: falta `**Última actualización:** AAAA-MM-DD`",
+          "[campos] docs/estado.md: «Hito actual» va en una línea «N — Nombre — estado», con un estado del vocabulario",
+          "[campos] docs/estado.md: falta `## Próximo paso` con una acción concreta en su primera línea"
+        ]
+      },
+      {
+        "ms": 27221,
+        "resultado": "ok",
+        "herramientas": 2,
+        "control": [
+          "[trabajo] docs/trabajo.md: el título no empieza con `T-n — `",
+          "[campos] docs/estado.md: falta `**Última actualización:** AAAA-MM-DD`",
+          "[campos] docs/estado.md: falta `## Próximo paso` con una acción concreta en su primera línea"
+        ]
+      }
+    ],
+    "uso": {
+      "antes": 1,
+      "despues": 2
+    }
+  },
+  "paso5": {
+    "indexHtml": "3350 bytes",
+    "guarda": true,
+    "respuestaProcesada": true,
+    "preguntas": [
+      {
+        "codigo": "Q-2",
+        "pregunta": "Prob? la lista de compras",
+        "contexto": "Tipo: prueba\nContexto: abr? index.html con doble clic. Fijate:\n- [ ] agregar un producto y que aparezca\n- [ ] tocarlo y que quede tachado\n- [ ] cerrar y volver a abrir la p?gina; que el producto siga guardado",
+        "puntos": [
+          "agregar un producto y que aparezca",
+          "tocarlo y que quede tachado",
+          "cerrar y volver a abrir la p?gina; que el producto siga guardado"
+        ]
+      }
+    ]
+  },
+  "conversacion": "codex:01a23c38-d70c-7333-8a86-a342342d7ba3",
+  "tokens": null,
+  "totalMs": 154459
+}

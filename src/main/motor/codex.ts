@@ -56,6 +56,15 @@ export interface MotorCodex {
   cerrar(): void
 }
 
+/**
+ * Lo que se suma a la instrucción de cada sesión de Codex (frente Demo, investigación): en Windows, Codex edita con
+ * PowerShell 5.1, que lee y escribe los archivos UTF-8 sin BOM en otra codificación y rompe los acentos de los documentos
+ * (`sesiÃ³n`). Con apply_patch no pasa.
+ */
+export const INSTRUCCION_UTF8_CODEX =
+  'Los archivos del proyecto son UTF-8 sin BOM. Para crearlos o cambiarlos usá apply_patch; nunca Get-Content, ' +
+  'Set-Content ni Out-File de PowerShell, que los leen y escriben en otra codificación y rompen los acentos.'
+
 /** Los complementos de Codex que usan la PC: van solo con «Usar la PC» prendido (OA-I3, D-245). */
 export const PLUGINS_PC_CODEX = ['computer-use@openai-bundled', 'unified-computer-use@openai-bundled']
 /** Los complementos de Codex que usan el navegador: van solo con «Navegador» prendido (D-245). */
@@ -641,7 +650,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             cwd: o.carpeta,
             approvalPolicy: 'never',
             sandbox: 'danger-full-access',
-            developerInstructions: o.instruccion,
+            developerInstructions: `${o.instruccion} ${INSTRUCCION_UTF8_CODEX}`,
             ...(modelo ? { model: modelo } : {}),
             ...(config ? { config } : {}),
           }
