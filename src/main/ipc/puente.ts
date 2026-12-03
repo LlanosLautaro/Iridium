@@ -12,8 +12,10 @@ import {
   type AjusteSonido,
   CANALES,
   CARPETA_IRIDIUM,
+  type CuentaCodexVista,
   type EstadoMotor,
   type EstilosRespuesta,
+  esDeCodex,
   LARGO_IMAGEN_IA,
   type ListaProyectos,
   type Preferencias,
@@ -196,6 +198,8 @@ export interface Servicios {
   /** Las fotos del chat: leerlas, achicarlas, sus miniaturas y las pegadas (frente Paridad, PA-I2). */
   fotos: Fotos
   motor: Motor
+  /** La cuenta de Codex sin gastar (frente OpenAI, D-244): el avance solo mira su uso. Sin Codex, no está. */
+  cuentaCodex?: () => Promise<CuentaCodexVista | null>
   /** La carpeta de proyectos si `config.json` todavía no tiene una. */
   raizInicial: () => Promise<string>
   /** La carpeta Iridium si `config.json` todavía no tiene una (D-083). */
@@ -667,7 +671,7 @@ export function registrarPuente(s: Servicios): Puente {
     // El sonido al terminar (T-52, D-183): la ventana lo toca; acá se decide si toca.
     alTerminar: (ruta, fin) => {
       // Sin uso, el avance solo espera a que se libere en vez de seguir abriendo sesiones que fallan (D-194).
-      if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera)
+      if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
       apagado.revisar()
       void s.config.leer().then((c) => {
         const sonido = sonidoAlTerminar(c.sonido as AjusteSonido, fin)
@@ -781,12 +785,18 @@ export function registrarPuente(s: Servicios): Puente {
       const e = await motorListo()
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
-    arrancar: async (ruta, marca, texto, paso) => {
+    // Con qué IA (OA-I2, D-244): la del modelo que el proyecto eligió; el ajuste decide si se usa.
+    iaDelProyecto: async (ruta) =>
+      esDeCodex((await s.config.leer()).ajustesIa[ruta]?.modelo) ? 'codex' : 'claude',
+    ...(s.cuentaCodex
+      ? { usoCodex: async () => (await s.cuentaCodex?.().catch(() => null))?.uso ?? null }
+      : {}),
+    arrancar: async (ruta, marca, texto, paso, ia) => {
       await sincronia.alDia(ruta)
       return conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
-        { arranque: marca, motivo: 'avance', paso },
+        { arranque: marca, motivo: 'avance', paso, ia },
       )
     },
     archivo: s.arranques,

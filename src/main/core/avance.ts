@@ -1,6 +1,12 @@
 // El avance solo (frente Frentes, D-176, D-178; `modulos/frentes/diseno-tecnico.md`): sus ajustes y las reglas con
 // que decide si toma un paso y cuál. Sin disco, motor ni temporizadores.
-import type { AjusteAvance, AvanceApagado, TamanoPaso, UsoSuscripcion } from '../../compartido/puente'
+import type {
+  AjusteAvance,
+  AvanceApagado,
+  TamanoPaso,
+  UsoSuscripcion,
+  VentanaUso,
+} from '../../compartido/puente'
 import { MENSAJE_SEGUI } from './sesiones'
 
 export const TAMANOS: readonly TamanoPaso[] = ['chico', 'mediano', 'grande']
@@ -24,6 +30,7 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   aLaVez: 2,
   soloSinUsar: false,
   nuevosApagados: false,
+  ia: 'claude',
 }
 
 export const NINGUNO_APAGADO: AvanceApagado = { proyectos: [], frentes: [] }
@@ -74,6 +81,19 @@ export function disponible(uso: UsoSuscripcion | null, ajuste: AjusteAvance, aho
   const abierto = typeof libera === 'number' && libera > ahora
   const queda = abierto ? 100 - (uso.cincoHoras?.usado ?? 0) : 100
   return queda - ajuste.libre
+}
+
+/**
+ * Cuánto del uso de Codex puede usar (OA-I2, D-244): su ventana principal (la del mes en la cuenta gratis, la de 5 horas
+ * en las pagas) hace de período y de tope a la vez: lo que queda menos lo que deja libre, y nada si llegó al % de la
+ * semana del ajuste. null si no se puede: sin uso conocido o agotada.
+ */
+export function disponibleCodex(uso: VentanaUso | null, ajuste: AjusteAvance, ahora: number): number | null {
+  if (!uso || uso.agotada) return null
+  const abierto = uso.libera === null || uso.libera > ahora
+  const usado = abierto ? uso.usado : 0
+  if (usado >= ajuste.semana) return null
+  return 100 - usado - ajuste.libre
 }
 
 /** Si un paso de ese tamaño cabe en lo disponible y el ajuste acepta ese tamaño. */
@@ -239,36 +259,38 @@ export function claveDe(e: Eleccion): string {
 export function elegirPaso(
   bandeja: readonly RespuestasSolas[],
   pasos: readonly PasoSolo[],
-  libre: number,
+  libre: number | ((ruta: string) => number),
   ajuste: AjusteAvance,
   tomados: ReadonlySet<string>,
   revisiones: readonly RevisionSola[] = [],
 ): Eleccion | null {
+  // Lo libre puede ser de cada proyecto: los que van con Codex miran el uso de Codex (OA-I2, D-244).
+  const libreDe = typeof libre === 'number' ? () => libre : libre
   const nuevo = (e: Eleccion) => !tomados.has(claveDe(e))
-  if (cabe('chico', libre, ajuste)) {
-    const respuestas = [...bandeja]
-      .sort((a, b) => a.desde - b.desde || a.nombre.localeCompare(b.nombre, 'es'))
-      .map((candidato): Eleccion => ({ tipo: 'bandeja', candidato }))
-      .find(nuevo)
-    if (respuestas) return respuestas
-    const revision = revisiones
-      .filter(hayQueRevisar)
-      .map((revision): Eleccion => ({ tipo: 'revision', revision }))
-      .find(nuevo)
-    if (revision) return revision
-    const viejo = (p: PasoSolo) => p.actualizado ?? Number.NEGATIVE_INFINITY
-    // Estable: a igual fecha, el orden de los proyectos y de la ruta.
-    const chico = pasos
-      .map((p, i) => ({ p, i }))
-      .filter(({ p }) => p.tamano === 'chico')
-      .sort((a, b) => viejo(a.p) - viejo(b.p) || a.i - b.i)
-      .map(({ p }): Eleccion => ({ tipo: 'paso', paso: p }))
-      .find(nuevo)
-    if (chico) return chico
-  }
+  const chicoCabe = (ruta: string) => cabe('chico', libreDe(ruta), ajuste)
+  const respuestas = [...bandeja]
+    .filter((c) => chicoCabe(c.ruta))
+    .sort((a, b) => a.desde - b.desde || a.nombre.localeCompare(b.nombre, 'es'))
+    .map((candidato): Eleccion => ({ tipo: 'bandeja', candidato }))
+    .find(nuevo)
+  if (respuestas) return respuestas
+  const revision = revisiones
+    .filter((r) => hayQueRevisar(r) && chicoCabe(r.ruta))
+    .map((revision): Eleccion => ({ tipo: 'revision', revision }))
+    .find(nuevo)
+  if (revision) return revision
+  const viejo = (p: PasoSolo) => p.actualizado ?? Number.NEGATIVE_INFINITY
+  // Estable: a igual fecha, el orden de los proyectos y de la ruta.
+  const chico = pasos
+    .map((p, i) => ({ p, i }))
+    .filter(({ p }) => p.tamano === 'chico' && chicoCabe(p.ruta))
+    .sort((a, b) => viejo(a.p) - viejo(b.p) || a.i - b.i)
+    .map(({ p }): Eleccion => ({ tipo: 'paso', paso: p }))
+    .find(nuevo)
+  if (chico) return chico
   return (
     [...pasos.filter((p) => p.enCurso), ...pasos.filter((p) => !p.enCurso)]
-      .filter((p) => cabe(p.tamano, libre, ajuste))
+      .filter((p) => cabe(p.tamano, libreDe(p.ruta), ajuste))
       .map((paso): Eleccion => ({ tipo: 'paso', paso }))
       .find(nuevo) ?? null
   )

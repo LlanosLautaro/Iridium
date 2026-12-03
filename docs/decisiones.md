@@ -4270,3 +4270,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** de cada frente, el avance solo ofrece solo el primer paso del camino que puede tomar (`[ ]`, `sola`, con tamaño y sin pregunta abierta), con sus ramas; los de más abajo esperan a que ese se haga. Un paso sin `sola` en el medio no frena. El robot de la tarjeta usa la misma regla. El framework pide marcar `sola` en la ruta lo que el Próximo paso dice que puede ir solo.
 **Motivo:** la ruta va en orden; tomar un paso posterior rehace o adelanta trabajo que depende del anterior.
 **Consecuencias:** un frente avanza de a un paso por vez; si su primer paso es grande y el período no alcanza, ese frente espera aunque tenga algo chico después.
+
+## D-244 — El avance solo trabaja con Claude salvo que elijas la IA de cada proyecto
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente OpenAI (el avance solo y En paralelo con Codex, OA-I2); frente Frentes
+- **Hito o paso:** 10; paso 7 del frente; se confirma en Q-369
+- **Estado:** vigente
+
+**Contexto:** la definición pide el avance solo y En paralelo con Codex «si el usuario lo elige para eso». Como el modelo se guarda por proyecto (C-58), un proyecto con un modelo de Codex habría hecho que el avance solo gastara el uso gratis de Codex sin que nadie lo eligiera; y el avance solo miraba solo el uso de Claude.
+**Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con»: Claude (al principio) o la IA de cada proyecto; solo aparece con Codex en la PC. Con Claude, un modelo de Codex elegido en el proyecto no cuenta y abre con el de Claude de siempre. Con la IA de cada proyecto, los que tienen un modelo de Codex trabajan con Codex y miran su uso: su ventana principal hace de período y de tope (deja libre el mismo %, y nada pasado el % de la semana). Cada IA espera por su lado si se queda sin uso: sin el de Claude, lo de Codex sigue, y al revés; lo de Codex no necesita la sesión de Claude. «A la vez» cuenta los dos juntos. `arranques.json` anota `ia: "codex"` y el uso de Codex.
+**Motivo:** que gastar el uso de Codex sea una elección y no un efecto del modelo del chat; y que cada IA se frene por lo suyo.
+**Consecuencias:** sin Codex, el avance solo queda como antes. Elegir el modelo de un proyecto ahora también decide con qué IA avanza solo, si el ajuste lo pide.

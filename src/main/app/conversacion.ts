@@ -11,17 +11,18 @@ import {
   lineasDe,
 } from '../../compartido/adjuntos'
 import { type CapacidadesMotor, type ComandoMotor, comandoDe, escondidoDe } from '../../compartido/comandos'
-import type {
-  AjusteIa,
-  CambioConversacion,
-  ContextoConversacion,
-  ConversacionAnterior,
-  ConversacionProyecto,
-  Entrada,
-  EstadoMotor,
-  FichaSesion,
-  PedidoSeguir,
-  PreguntaNueva,
+import {
+  type AjusteIa,
+  type CambioConversacion,
+  type ContextoConversacion,
+  type ConversacionAnterior,
+  type ConversacionProyecto,
+  type Entrada,
+  type EstadoMotor,
+  esDeCodex,
+  type FichaSesion,
+  type PedidoSeguir,
+  type PreguntaNueva,
 } from '../../compartido/puente'
 import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '../core/control'
 import {
@@ -169,6 +170,11 @@ interface Proyecto {
    * avance o si el usuario ya le escribió.
    */
   pasoAvance: string | null
+  /**
+   * Con qué IA la empezó el avance solo (D-244): con `claude`, un modelo de Codex elegido en el proyecto no cuenta y
+   * abre con el de Claude de siempre. null si no es del avance.
+   */
+  iaAvance: 'claude' | 'codex' | null
 }
 
 export class Conversaciones {
@@ -214,6 +220,7 @@ export class Conversaciones {
         arrancada: null,
         avance: false,
         pasoAvance: null,
+        iaAvance: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -475,7 +482,7 @@ export class Conversaciones {
   seguir(
     ruta: string,
     pedido: PedidoSeguir,
-    opciones: { arranque?: number; motivo?: 'avance'; paso?: string } = {},
+    opciones: { arranque?: number; motivo?: 'avance'; paso?: string; ia?: 'claude' | 'codex' } = {},
   ): Promise<void> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
@@ -489,6 +496,7 @@ export class Conversaciones {
         p.arrancada = p.arranque
         p.avance = p.arranque !== null && opciones.motivo === 'avance'
         p.pasoAvance = p.avance ? (opciones.paso ?? null) : null
+        p.iaAvance = p.avance ? (opciones.ia ?? 'claude') : null
         p.sesion?.cerrar()
         Object.assign(p, {
           cargado: true,
@@ -629,7 +637,9 @@ export class Conversaciones {
         [await this.d.instruccion?.(ruta).catch(() => null), espera && instruccionLoQueEspera(espera)]
           .filter(Boolean)
           .join(' ') || null
-      const ajuste = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
+      const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
+      // El avance solo con Claude no abre Codex aunque el proyecto tenga un modelo de Codex (D-244).
+      const ajuste = p.iaAvance === 'claude' && esDeCodex(elegido.modelo) ? SIN_AJUSTE : elegido
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
@@ -980,7 +990,9 @@ export class Conversaciones {
       resultado,
       fondo: p.fondo.length,
       avance: p.avance,
-      ...(falla?.tipo === 'uso-agotado' ? { agotado: { libera: falla.libera } } : {}),
+      ...(falla?.tipo === 'uso-agotado'
+        ? { agotado: { libera: falla.libera, ...(esDeCodex(p.id) ? { codex: true } : {}) } }
+        : {}),
     })
 
     const fin = this.ahora()

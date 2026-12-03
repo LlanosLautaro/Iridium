@@ -3,13 +3,20 @@
 // con el paso elegido. Hasta «A la vez» pasos en marcha, cada uno en un proyecto distinto, y a lo sumo uno nuevo por
 // mirada. Lo que tomó va a `arranques.json` (momento `avance`) con el uso al empezar; al terminar cada sesión, el de
 // después.
-import type { AjusteAvance, AvanceApagado, TamanoPaso, UsoSuscripcion } from '../../compartido/puente'
+import type {
+  AjusteAvance,
+  AvanceApagado,
+  TamanoPaso,
+  UsoSuscripcion,
+  VentanaUso,
+} from '../../compartido/puente'
 import {
   apagado,
   ausente,
   clave,
   claveRevision,
   disponible,
+  disponibleCodex,
   type Eleccion,
   elegirPaso,
   NO_REPETIR_MS,
@@ -50,10 +57,17 @@ export interface DependenciasAvance {
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
   /**
-   * Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`; `paso` es lo que dice
-   * la tarjeta de Inicio mientras trabaja (D-229 › 6).
+   * Con qué IA trabaja el proyecto: la del modelo que eligió (OA-I2, D-244). Sin esto, o con el ajuste en Claude, todo va
+   * con Claude.
    */
-  arrancar: (ruta: string, marca: number, texto: string | null, paso: string) => Promise<void>
+  iaDelProyecto?: (ruta: string) => Promise<Ia>
+  /** El uso de Codex leído de nuevo, sin gastar; null si no hay Codex con cuenta o no se pudo leer. */
+  usoCodex?: () => Promise<VentanaUso | null>
+  /**
+   * Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`; `paso` es lo que dice
+   * la tarjeta de Inicio mientras trabaja (D-229 › 6); `ia`, con cuál (D-244).
+   */
+  arrancar: (ruta: string, marca: number, texto: string | null, paso: string, ia: Ia) => Promise<void>
   archivo: ArchivoArranques
   /** Cuántos segundos lleva Iridium sin usarse (T-67). */
   segundosSinUsar: () => number
@@ -67,21 +81,30 @@ export interface DependenciasAvance {
   quieto?: () => boolean
 }
 
+/** Las dos IA con que puede trabajar un paso (D-244). */
+export type Ia = 'claude' | 'codex'
+
 const usoAnotado = (u: UsoSuscripcion | null) => ({
   periodo: u?.cincoHoras?.usado ?? 0,
   semana: u?.semana?.usado ?? 0,
 })
+
+/** Codex tiene una sola ventana (D-244): va como período y la semana queda en 0. */
+const usoCodexAnotado = (u: VentanaUso | null) => ({ periodo: u?.usado ?? 0, semana: 0 })
 
 export class AvanceSolo {
   private temporizador: NodeJS.Timeout | null = null
   private mirando = false
   private cerrado = false
   /** Lo que tomó y sigue trabajando, por proyecto (D-229 › 1): al terminar cada uno se anota lo gastado. */
-  private readonly enCurso = new Map<string, { cuando: number; tamano: TamanoPaso }>()
+  private readonly enCurso = new Map<string, { cuando: number; tamano: TamanoPaso; ia: Ia }>()
   /** Lo último que tomó en cada proyecto, aunque ya haya terminado: si se cortó sin uso, se lo marca (D-194). */
   private readonly ultimos = new Map<string, number>()
-  /** Hasta cuándo no toma nada: una sesión se quedó sin uso y el período todavía no se liberó (D-194). */
-  private esperaHasta = 0
+  /**
+   * Hasta cuándo no toma nada con cada IA: una sesión se quedó sin uso y el período todavía no se liberó (D-194). Cada
+   * IA tiene su uso: sin el de Codex, lo de Claude sigue (D-244).
+   */
+  private readonly esperaHasta: Record<Ia, number> = { claude: 0, codex: 0 }
   private readonly ahora: () => number
 
   constructor(private readonly d: DependenciasAvance) {
@@ -119,14 +142,14 @@ export class AvanceSolo {
    * Una sesión se cortó por el uso agotado (D-194): no toma nada hasta que se libere (sin la hora, media hora) y, si era
    * la suya, la marca para que no cuente como tomada y el aviso diga que se quedó sin uso.
    */
-  sinUso(ruta: string, libera: number | null): void {
+  sinUso(ruta: string, libera: number | null, ia: Ia = 'claude'): void {
     const ahora = this.ahora()
-    this.esperaHasta = Math.max(
-      this.esperaHasta,
+    this.esperaHasta[ia] = Math.max(
+      this.esperaHasta[ia],
       libera && libera > ahora ? libera : ahora + ESPERA_SIN_HORA_MS,
     )
     this.d.registrar?.(
-      `Avance solo: sin uso, espera hasta ${new Date(this.esperaHasta).toLocaleTimeString()}`,
+      `Avance solo: sin uso${ia === 'codex' ? ' de Codex' : ''}, espera hasta ${new Date(this.esperaHasta[ia]).toLocaleTimeString()}`,
     )
     const cuando = this.ultimos.get(ruta)
     if (cuando === undefined) return
@@ -146,7 +169,11 @@ export class AvanceSolo {
     // Cuándo terminó y si el usuario estaba (D-229 › 7), antes de leer el uso, que tarda.
     const termino = this.ahora()
     const ausenteAlTerminar = ausente(this.d.segundosSinUsar(), await this.d.ajuste(), this.d.sinUsarS)
-    const uso = await this.d.leerUso().catch(() => null)
+    // El uso de Claude se lee solo si terminó alguno suyo: leerlo abre Claude Code.
+    const uso = listos.some(([, t]) => t.ia === 'claude') ? await this.d.leerUso().catch(() => null) : null
+    const codex = listos.some(([, t]) => t.ia === 'codex')
+      ? await this.d.usoCodex?.().catch(() => null)
+      : null
     const { momentos } = await this.d.archivo.leer()
     for (const [, t] of listos) {
       const r = momentos.find((m) => m.cuando === t.cuando)
@@ -154,7 +181,15 @@ export class AvanceSolo {
       await this.d.archivo.cambiar(t.cuando, {
         termino,
         ausenteAlTerminar,
-        ...(r.uso ? { uso: { ...r.uso, despues: uso ? usoAnotado(uso) : null } } : {}),
+        ...(r.uso
+          ? {
+              uso: {
+                ...r.uso,
+                despues:
+                  t.ia === 'codex' ? (codex ? usoCodexAnotado(codex) : null) : uso ? usoAnotado(uso) : null,
+              },
+            }
+          : {}),
       })
     }
     this.d.alCambio?.()
@@ -170,8 +205,14 @@ export class AvanceSolo {
   }
 
   private async tomar(): Promise<void> {
-    if (this.ahora() < this.esperaHasta || this.d.quieto?.()) return
+    if (this.d.quieto?.()) return
     const ajuste = await this.d.ajuste()
+    // Con «La de cada proyecto» y Codex en la PC, los proyectos con un modelo de Codex van con Codex (D-244).
+    const conCodex =
+      ajuste.ia === 'proyecto' && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
+    const esperaClaude = this.ahora() < this.esperaHasta.claude
+    const esperaCodex = this.ahora() < this.esperaHasta.codex
+    if (esperaClaude && (!conCodex || esperaCodex)) return
     const condiciones = {
       ajuste,
       ahora: this.ahora(),
@@ -180,32 +221,80 @@ export class AvanceSolo {
       ...this.sesiones(),
     }
     const conocido = this.d.usoActual()
-    if (!puedeMirar({ ...condiciones, uso: conocido })) return
+    // Con Codex, el uso de Claude no frena a todos: cada proyecto mira el de su IA al elegir.
+    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido })) return
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
     const fila = await this.fila()
-    // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3).
-    const reserva = reservado([...this.enCurso.values()].map((t) => t.tamano))
-    const elegir = (libre: number) =>
-      elegirPaso(fila.bandeja, fila.pasos, libre - reserva, ajuste, fila.tomados, fila.revisiones)
-    if (!elegir(conocido ? (disponible(conocido, ajuste, this.ahora()) ?? 0) : 100)) return
-    const uso = await this.d.leerUso()
-    const libre = disponible(uso, ajuste, this.ahora())
-    if (libre === null || libre <= 0) return
-    const elegido = elegir(libre)
+    const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
+    const iaDe = (ruta: string): Ia => ias.get(ruta) ?? 'claude'
+    // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
+    const reserva = (ia: Ia) =>
+      reservado([...this.enCurso.values()].filter((t) => t.ia === ia).map((t) => t.tamano))
+    // El uso de Codex se lee sin gastar y sin abrir nada, solo si algún proyecto de la fila va con Codex.
+    const usoCodex =
+      !esperaCodex && [...ias.values()].includes('codex')
+        ? await (this.d.usoCodex?.() ?? Promise.resolve(null)).catch(() => null)
+        : null
+    const libreCodex = disponibleCodex(usoCodex, ajuste, this.ahora()) ?? 0
+    const elegir = (libreClaude: number) =>
+      elegirPaso(
+        fila.bandeja,
+        fila.pasos,
+        (ruta) => (iaDe(ruta) === 'codex' ? libreCodex - reserva('codex') : libreClaude - reserva('claude')),
+        ajuste,
+        fila.tomados,
+        fila.revisiones,
+      )
+    const conocidoLibre = esperaClaude
+      ? 0
+      : conocido
+        ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
+        : 100
+    let elegido = elegir(conocidoLibre)
     if (!elegido) return
+    let uso: UsoSuscripcion | null = null
+    if (iaDe(rutaDe(elegido)) === 'claude') {
+      uso = await this.d.leerUso()
+      const libre = disponible(uso, ajuste, this.ahora())
+      // Sin uso de Claude, todavía puede ir un proyecto con Codex.
+      elegido = elegir(libre === null || libre <= 0 ? 0 : libre)
+      if (!elegido) return
+    }
+    // Codex no necesita la sesión de Claude (su uso leído ya dice que tiene cuenta): sin ella, solo lo de Codex.
+    if (iaDe(rutaDe(elegido)) === 'claude' && !(await this.d.sesionLista())) {
+      elegido = conCodex ? elegir(0) : null
+      if (!elegido || iaDe(rutaDe(elegido)) !== 'codex') return
+    }
+    const ia = iaDe(rutaDe(elegido))
     // Mientras leía, pudo volver el usuario o arrancar otra sesión.
     if (
       !puedeMirar({
         ...condiciones,
         segundosSinUsar: this.d.segundosSinUsar(),
         ...this.sesiones(),
-        uso,
+        uso: ia === 'claude' ? uso : null,
       })
     )
       return
-    if (!(await this.d.sesionLista())) return
-    await this.empezar(elegido, uso, ajuste)
+    await this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
+  }
+
+  /** La IA de cada proyecto de la fila (D-244). */
+  private async ias(fila: {
+    bandeja: RespuestasSolas[]
+    pasos: PasoSolo[]
+    revisiones: RevisionSola[]
+  }): Promise<Map<string, Ia>> {
+    const rutas = new Set([
+      ...fila.bandeja.map((c) => c.ruta),
+      ...fila.pasos.map((p) => p.ruta),
+      ...fila.revisiones.map((r) => r.ruta),
+    ])
+    const ias = new Map<string, Ia>()
+    for (const ruta of rutas)
+      ias.set(ruta, (await this.d.iaDelProyecto?.(ruta).catch(() => 'claude' as const)) ?? 'claude')
+    return ias
   }
 
   /**
@@ -245,10 +334,15 @@ export class AvanceSolo {
     }
   }
 
-  private async empezar(e: Eleccion, uso: UsoSuscripcion | null, ajuste: AjusteAvance): Promise<void> {
+  private async empezar(
+    e: Eleccion,
+    uso: UsoSuscripcion | null,
+    ajuste: AjusteAvance,
+    ia: Ia,
+    usoCodex: VentanaUso | null,
+  ): Promise<void> {
     const cuando = this.ahora()
-    const ruta =
-      e.tipo === 'bandeja' ? e.candidato.ruta : e.tipo === 'revision' ? e.revision.ruta : e.paso.ruta
+    const ruta = rutaDe(e)
     // La revisión se anota como un paso chico sin carpeta (D-193): así el aviso al volver la cuenta como los demás.
     const paso =
       e.tipo === 'paso'
@@ -273,21 +367,29 @@ export class AvanceSolo {
       sinUsarIridium: this.d.segundosSinUsar(),
       ausente: ausente(this.d.segundosSinUsar(), ajuste, this.d.sinUsarS),
       ...(paso ? { paso } : {}),
-      uso: { antes: usoAnotado(uso), despues: null },
+      ...(ia === 'codex' ? { ia } : {}),
+      uso: { antes: ia === 'codex' ? usoCodexAnotado(usoCodex) : usoAnotado(uso), despues: null },
     }
     // Se anota antes de arrancar: si arrancar falla, no se insiste con el mismo paso en 12 horas.
     await this.d.archivo.anotar(renglon).catch(() => {})
-    this.enCurso.set(ruta, { cuando, tamano: paso?.tamano ?? 'chico' })
+    this.enCurso.set(ruta, { cuando, tamano: paso?.tamano ?? 'chico', ia })
     this.ultimos.set(ruta, cuando)
     this.d.registrar?.(
-      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}`,
+      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${ia === 'codex' ? ' con Codex' : ''}`,
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
-    await this.d.arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta).catch((err) => {
-      this.d.registrar?.(
-        `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
-      )
-    })
+    await this.d
+      .arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta, ia)
+      .catch((err) => {
+        this.d.registrar?.(
+          `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
+        )
+      })
     this.d.alCambio?.()
   }
+}
+
+/** El proyecto de lo elegido. */
+function rutaDe(e: Eleccion): string {
+  return e.tipo === 'bandeja' ? e.candidato.ruta : e.tipo === 'revision' ? e.revision.ruta : e.paso.ruta
 }

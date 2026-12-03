@@ -208,7 +208,15 @@ export interface AjusteAvance {
   soloSinUsar: boolean
   /** Cómo empiezan los proyectos nuevos (D-220): apagados, o prendidos como hasta ahora. */
   nuevosApagados: boolean
+  /**
+   * Con qué IA trabaja (frente OpenAI, OA-I2, D-244): siempre con Claude, o con la del modelo elegido en cada proyecto
+   * (Codex en los que tienen un modelo de Codex).
+   */
+  ia: IaAvance
 }
+
+/** Con qué IA trabaja el avance solo (D-244): `claude` al principio. */
+export type IaAvance = 'claude' | 'proyecto'
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
 export interface AvanceApagado {

@@ -158,6 +158,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
       aLaVez: 2,
       soloSinUsar: true,
       nuevosApagados: false,
+      ia: 'claude',
     })
   await interruptor.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/fs1-ajustes.png' })

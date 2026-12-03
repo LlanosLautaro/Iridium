@@ -129,7 +129,7 @@ test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar c
   await expect(minutos).toBeEnabled()
   await expect
     .poll(async () => (await config()).avanceSolo)
-    .toEqual({ ...avance, aLaVez: 3, soloSinUsar: true, nuevosApagados: false })
+    .toEqual({ ...avance, aLaVez: 3, soloSinUsar: true, nuevosApagados: false, ia: 'claude' })
   await aLaVez.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/pa1-ajustes.png' })
   await app.close()

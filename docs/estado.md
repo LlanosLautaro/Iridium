@@ -45,12 +45,13 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 3. Parte 3: la definición escrita, espera Q-368 (T-157; las partes 1 y 2 hechas, probadas en Q-354 y con su calidad el 2026-12-02) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 4. UX (la investigación, T-13, hecha el 2026-12-03) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1, el chat con Codex, hecha; espera Q-366; T-175) | en curso |
+| OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1, el chat con Codex, y OA-I2, Codex en el avance solo, hechas; esperan Q-366 y Q-369; T-175) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-03, Codex también avanza solo** (OA-I2, D-244): en Ajustes › Capacidades › Avance solo aparece «Trabaja con»: Claude (como hasta ahora) o la IA de cada proyecto. Con la segunda, los proyectos donde elegiste un modelo de Codex avanzan solos con Codex y gastan su uso, no el de Claude; si a una IA se le acaba el uso, la otra sigue. El control le devuelve a Codex lo mal escrito, igual que a Claude. Probado con el Codex falso, sin gastar tu uso gratis. Se mira en Q-369.
 **2026-12-03, dos frentes del mismo proyecto a la vez: falta una decisión** (En paralelo, parte 3, T-157): el chat del proyecto sigue en su carpeta y cada frente que se suma trabaja en su copia aparte, se empieza desde Frentes y se junta solo como entre dos PC. Lo que no se resuelve solo: dos IA sacan el mismo número de decisión o pregunta y reescriben el mismo `estado.md`. Las tres salidas, en Q-368.
 **2026-12-03, por qué no avanzaban solos los frentes de Iridium** (D-243): el avance solo anda (el 2 de diciembre tomó más de 30 pasos en tus proyectos), pero en Iridium (1) mientras usás un chat del proyecto, el motor no toma nada de él, a propósito; (2) las maquetas de Android y la parte 3 de En paralelo decían «pueden ir solas» sin la marca `sola` en su ruta, que es lo único que lee: marcadas; y (3) el motor elegía lo chico primero de cualquier lugar de la ruta y en OpenAI habría hecho la calidad antes de construir. Ahora toma de cada frente el primer paso `sola` de su ruta, y el robot de la tarjeta dice lo mismo. Entra con la próxima versión, que Iridium arma solo. Se mira en Q-367.
 **2026-12-03, la investigación de Android** (T-13, `modulos/android/investigacion.md`): en Argentina la verificación de Android todavía no rige; el APK se instala como siempre y conviene registrarlo gratis (sin documento) antes de 2027 para que se actualice solo. Remote Control de Claude no cubre la Bandeja ni las ideas y Dispatch se está retirando: la app propia sigue haciendo falta. Recomendado para el diseño técnico: Iridium solo en tu red con `tailscale serve`, los avisos con un servidor propio en la PC y la app con Capacitor (reusa las piezas). En la PC faltan Tailscale, Java y el SDK de Android: se instalan antes de emparejar.
@@ -64,6 +65,13 @@
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 
 ## Preguntas abiertas
+- **Q-369 — Mirá el avance solo con Codex en Ajustes**
+  Tipo: prueba · Frente: OpenAI
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Ajustes › Capacidades › Avance solo, con el avance solo prendido. Un paso real con Codex gasta bastante más que el 1 % de un mensaje: solo si querés, en un proyecto de prueba con un modelo de Codex y un paso `sola` chico. Detalle: D-244.
+  - [ ] Debajo de «Los proyectos nuevos empiezan» aparece «Trabaja con: Claude · la IA de cada proyecto», con Claude elegido
+  - [ ] Que el avance solo use Codex solo si elegís «la IA de cada proyecto» (y nunca por haber elegido Codex en el chat) te parece bien
+  - [ ] (Opcional) Con «la IA de cada proyecto», el paso del proyecto de prueba se hace con Codex y su conversación dice «con Codex»
+
 - **Q-368 — ¿Cómo no se pisan dos IA en el mismo proyecto (los números y los documentos de todos)?**
   Tipo: decisión · Frente: En paralelo
   Contexto: un frente en paralelo trabaja en su copia aparte y se junta solo, como entre dos PC; el problema es que dos sesiones sacan el mismo número de `D-n` o `Q-n` y reescriben el mismo `estado.md`. Detalle con ventajas y desventajas: `modulos/paralelo/definicion.md` › Parte 3 › Las salidas.
@@ -112,8 +120,8 @@
   - [ ] En el chat de la derecha dice «Sobre la entrada …» y ‹ Biblioteca vuelve a la lista
 
 ## Próximo paso
-Con Q-367, ver si el avance solo tomó pasos de Iridium (si no, mirar el registro del día y `arranques.json`, D-243). Con Q-366, cerrar OA-I1 (OpenAI); después OA-I2, que Codex trabaje solo como Claude (puede ir sola, con el Codex falso). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Con Q-368, la UX y el diseño técnico de la parte 3 de En paralelo (T-157; `modulos/paralelo/estado.md` › Próximo paso). Puede ir sola: las maquetas de Android en pantalla chica (emparejar, Inicio, la Bandeja e Ideas, con su `Q-n`).
-**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I2, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md` › Pendiente para las iteraciones siguientes; `modulos/paridad/estado.md` para T-140 y T-141; para Android, `modulos/android/estado.md` › Próximo paso.
+Con Q-367, ver si el avance solo tomó pasos de Iridium (si no, mirar el registro del día y `arranques.json`, D-243). Con Q-366 y Q-369, cerrar OA-I1 y OA-I2 (OpenAI); después OA-I3, los comandos, el uso al día, los conectores y la sesión de ChatGPT con Codex (puede ir sola, con el Codex falso). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Con Q-368, la UX y el diseño técnico de la parte 3 de En paralelo (T-157; `modulos/paralelo/estado.md` › Próximo paso). Puede ir sola: las maquetas de Android en pantalla chica (emparejar, Inicio, la Bandeja e Ideas, con su `Q-n`).
+**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I3, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md` › Pendiente para las iteraciones siguientes; `modulos/paridad/estado.md` para T-140 y T-141; para Android, `modulos/android/estado.md` › Próximo paso.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

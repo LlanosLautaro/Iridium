@@ -777,6 +777,8 @@ if (pasarALaInstalada) {
       escritos,
       fotos,
       motor: crearMotor(),
+      // Codex se arma dentro de crearMotor: se lo busca al pedir.
+      cuentaCodex: async () => (codex ? await codex.cuenta() : null),
       raizInicial,
       carpetaIridiumInicial: () => porDefecto('Iridium'),
       ventana: () => ventana,

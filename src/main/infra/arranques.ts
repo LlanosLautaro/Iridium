@@ -30,6 +30,8 @@ const Renglon = z.object({
     })
     .optional()
     .catch(undefined),
+  /** Lo tomó el avance solo con Codex (D-244): el uso es el de Codex (su ventana, como período). Sin esto, Claude. */
+  ia: z.literal('codex').optional().catch(undefined),
   /** El uso al empezar y al terminar (% del período y de la semana): lo gastado, para compararlo con el tamaño. */
   uso: z.object({ antes: UsoAnotado, despues: UsoAnotado.nullable() }).optional().catch(undefined),
   /** La sesión del avance solo se quedó sin uso (D-194): no cuenta como tomado y el aviso no la da por fallada. */

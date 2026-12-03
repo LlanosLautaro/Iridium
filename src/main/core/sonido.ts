@@ -16,7 +16,7 @@ export interface FinDeTrabajo {
   /** Lo tomó el avance solo (D-178). */
   avance: boolean
   /** Se cortó por el uso agotado (D-194): cuándo se libera, si se sabe. */
-  agotado?: { libera: number | null }
+  agotado?: { libera: number | null; codex?: boolean }
 }
 
 /** El sonido que toca, o null: solo cuando terminó bien, sin nada de fondo y si el ajuste lo deja. */

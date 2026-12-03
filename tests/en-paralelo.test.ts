@@ -66,6 +66,8 @@ describe('los ajustes nuevos (PA-1, D-229 › 5)', () => {
       aLaVez: 2,
       soloSinUsar: false,
       nuevosApagados: false,
+      // Con qué IA (D-244): Claude, como antes.
+      ia: 'claude',
     })
     // Fuera de 1 a 4 no vale (la ventana vuelve al anterior).
     expect(EsquemaAvance.safeParse({ ...viejo, aLaVez: 5 }).success).toBe(false)

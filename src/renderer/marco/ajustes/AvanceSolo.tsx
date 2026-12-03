@@ -1,5 +1,5 @@
 // Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217, D-220; En paralelo, PA-1): el interruptor,
-// cómo empiezan los proyectos nuevos y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
+// cómo empiezan los proyectos nuevos, con qué IA (OpenAI, OA-I2, D-244) y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
 // al anterior.
 import { useEffect, useState } from 'react'
 import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
@@ -65,6 +65,8 @@ function Numero({
 
 export function AvanceSolo({ cambiar }: PropsSeccion) {
   const a = usarEstado((s) => s.preferencias.avanceSolo)
+  // Con qué IA, solo si hay Codex con cuenta de ChatGPT (o ya se eligió): sin Codex, todo va con Claude.
+  const hayCodex = usarEstado((s) => s.motor.tipo === 'listo' && s.motor.codex !== undefined)
   const poner = (cambio: Partial<AjusteAvance>) => cambiar({ avanceSolo: { ...a, ...cambio } })
   const apagado = !a.prendido
   const horario = a.horario ?? { desde: '23:00', hasta: '07:00' }
@@ -121,6 +123,31 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
               </label>
             </span>
           </div>
+          {(hayCodex || a.ia === 'proyecto') && (
+            <div className="fila-cond nuevos" role="radiogroup" aria-label="Con qué IA trabaja">
+              Trabaja con
+              <span className="eleccion">
+                <label className="opcion">
+                  <input
+                    type="radio"
+                    name="ia-avance"
+                    checked={a.ia === 'claude'}
+                    onChange={() => void poner({ ia: 'claude' })}
+                  />
+                  Claude
+                </label>
+                <label className="opcion">
+                  <input
+                    type="radio"
+                    name="ia-avance"
+                    checked={a.ia === 'proyecto'}
+                    onChange={() => void poner({ ia: 'proyecto' })}
+                  />
+                  la IA de cada proyecto
+                </label>
+              </span>
+            </div>
+          )}
           <fieldset className="condiciones" disabled={apagado}>
             <legend className="solo-lector">Cuándo avanza sola</legend>
             <div className="fila-cond">
@@ -245,6 +272,8 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
             No toca el proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita
             Iridium abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen
             no cambian al elegir cómo empiezan los nuevos.
+            {a.ia === 'proyecto' &&
+              ' Con la IA de cada proyecto, los que tienen un modelo de Codex elegido trabajan con Codex y miran su uso: el % del período y el de la semana valen para su único período.'}
           </span>
         </>
       )}
