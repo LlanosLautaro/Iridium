@@ -1,14 +1,14 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2 (código de terceros lo subiría: se ve en la propuesta)
 **Toca:** `src/main/plugins/`
 
 ## Progreso
 | Paso | Estado | Documento |
 |---|---|---|
-| 1. Propuesta | pendiente | `propuesta.md` |
+| 1. Propuesta | en curso | `propuesta.md` |
 | 2. Definición | pendiente | `definicion.md` |
 | 3. Investigación | pendiente | `investigacion.md` |
 | 4. UX | pendiente | `ux.md` |
@@ -19,10 +19,10 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-**Abierto el 2026-12-02 (D-234)** con T-95: plugins por proyecto, parecidos a los mods de Claude Desktop. Lo primero es una propuesta con lo que hacen esos mods y ejemplos para tus proyectos, para decidir con vos qué puede hacer un plugin y dónde se ve.
+**Abierto el 2026-12-02 (D-234)** con T-95: plugins por proyecto, parecidos a los mods de Claude Desktop. La propuesta está escrita (2026-12-03, `propuesta.md`): lo que hacen los mods de Claude, cinco cosas que podría hacer un plugin (mostrar, hacer, avisar, darle contexto a la IA, vigilarla) con ejemplos por tipo de proyecto, y la recomendación de empezar por plugins propios de Iridium que muestran, hacen y avisan. Espera tu elección en Q-373.
 
 ## Ruta
-- [ ] Escribir la propuesta: qué hacen los mods de Claude Desktop y qué podría hacer un plugin en un proyecto, con ejemplos (T-95, mediano, sola)
+- [x] Escribir la propuesta: qué hacen los mods de Claude Desktop y qué podría hacer un plugin en un proyecto, con ejemplos (T-95, mediano, sola)
 - [ ] Elegir qué puede hacer un plugin y dónde se ve (T-95, chico)
 - [ ] Definir el sistema: cargar, apagar y qué pasa si un plugin falla (T-95, mediano)
 - [ ] Construir el sistema y un primer plugin de ejemplo (T-95, grande)
@@ -39,5 +39,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Escribir `propuesta.md` (puede ir sola) y dejar la `Q-n` para elegir qué puede hacer un plugin.
-**Leer antes:** `recursos/plugins/iridium/skills/iridium/referencias/modulos.md` (en la raíz del proyecto) › Plugins: el sistema y cada plugin.
+Con Q-373, registrar la decisión, cerrar el paso 1 (Propuesta) y escribir `definicion.md`: el alcance del sistema según lo elegido, y su primera versión.
+**Leer antes:** la respuesta de Q-373, `propuesta.md` y `recursos/plugins/iridium/skills/iridium/referencias/modulos.md` › Plugins: el sistema y cada plugin.
