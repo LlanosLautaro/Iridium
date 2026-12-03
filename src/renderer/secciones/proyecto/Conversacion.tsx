@@ -239,7 +239,7 @@ function UsoAgotado({ entrada }: { entrada: Extract<Entrada, { tipo: 'uso-agotad
     <div className="recuadro aviso falla-ia" data-tipo="uso" role="alert">
       <Icono nombre="espera" />
       <div className="cuerpo-recuadro">
-        <strong>Se agotó el uso de tu suscripción</strong>
+        <strong>{entrada.codex ? 'Se agotó el uso de Codex' : 'Se agotó el uso de tu suscripción'}</strong>
         <span>
           {entrada.libera !== null ? `Se libera ${cuandoSera(entrada.libera)}. ` : ''}
           La conversación queda guardada: cuando se libere, toca Continuar y retoma desde aquí.
@@ -983,8 +983,12 @@ export function Conversacion({
   // escribe con «/» va como texto. Una conversación nueva es de Codex si el modelo elegido lo es.
   const delMotor = useCapacidades()
   const modeloElegido = usarEstado((s) => s.preferencias.ajustesIa[ruta]?.modelo ?? null)
+  // Un modelo de Codex que hoy no se ofrece (Codex sin sesión o sin él) no cuenta: la conversación va con Claude (OA-I4).
+  const codexDisponible = usarEstado(
+    (s) => s.motor.tipo !== 'listo' || s.motor.modelos.some((m) => m.id === modeloElegido),
+  )
   const idAbierta = pidioEnBlanco && ficha?.estado !== 'trabajando' ? null : (c?.id ?? null)
-  const conCodex = idAbierta ? esDeCodex(idAbierta) : esDeCodex(modeloElegido)
+  const conCodex = idAbierta ? esDeCodex(idAbierta) : esDeCodex(modeloElegido) && codexDisponible
   const capacidades = useMemo(
     () => (delMotor && conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor),
     [delMotor, conCodex],

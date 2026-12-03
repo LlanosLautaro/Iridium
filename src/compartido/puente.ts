@@ -352,6 +352,16 @@ export function esDeCodex(id: string | null | undefined): boolean {
   return id?.startsWith(PREFIJO_CODEX) ?? false
 }
 
+/**
+ * El ajuste que vale hoy (OA-I4): un modelo de Codex guardado que Codex ya no ofrece (Codex sin sesión, sin uso de su
+ * programa o sin ese modelo) cuenta como sin elegir, igual que lo muestra el selector. `modelos`: los de la
+ * verificación lista; null mientras no se sabe, y entonces no se toca.
+ */
+export function ajusteVigente(ajuste: AjusteIa, modelos: readonly ModeloIa[] | null): AjusteIa {
+  if (!modelos || !esDeCodex(ajuste.modelo) || modelos.some((m) => m.id === ajuste.modelo)) return ajuste
+  return { modelo: null, esfuerzo: null }
+}
+
 /** Lo que se sabe de Codex sin gastar (frente OpenAI): el plan de la cuenta de ChatGPT y su uso. */
 export interface CuentaCodexVista {
   plan: string | null
@@ -559,7 +569,8 @@ export type Entrada =
       adjuntos?: AdjuntoPedido[]
       enviado: boolean
     }
-  | { tipo: 'uso-agotado'; id: string; libera: number | null }
+  /** `codex`: el uso que se agotó es el de Codex (OA-I4). */
+  | { tipo: 'uso-agotado'; id: string; libera: number | null; codex?: true }
   | { tipo: 'preguntas'; id: string; preguntas: PreguntaNueva[] }
   /**
    * El control de Iridium le devolvió a la IA lo mal escrito (W-12, OR-2). `quedo`: null mientras corrige o si no se

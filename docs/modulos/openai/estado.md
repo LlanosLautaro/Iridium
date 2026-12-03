@@ -3,7 +3,7 @@
 **Tipo:** sección (un segundo motor, Codex, detrás de la frontera D-025)
 **Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no hay piezas nuevas) | — |
 | 7. Construcción | en curso (OA-I1, OA-I2 y OA-I3 hechas, esperan Q-366, Q-369 y Q-370) | este archivo |
-| 8. Calidad | pendiente | este archivo |
+| 8. Calidad | hecho (OA-I4, D-246; se cierra con el paso 7) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**OA-I4 hecha (2026-12-03), la calidad:** sin Codex, sin sesión, uso agotado y una conversación vieja (D-246). Un modelo de Codex guardado que hoy no se ofrece cuenta como sin elegir: la conversación nueva va con Claude y con «/», como muestra el selector. Una conversación de Codex sin su programa, o que Codex ya no tiene, lo dice y propone una nueva; con un modelo que ya no existe, sigue con el de la cuenta. Sin sesión, sin uso o sin conexión, el aviso nombra a Codex y no toca la sesión ni el uso de Claude (antes, Codex sin sesión hacía creer a Iridium que Claude la había perdido). No necesita prueba tuya: entra con Q-366, Q-369 y Q-370.
 **OA-I3 hecha (2026-12-03):** en una conversación de Codex no aparece «/» y lo que empieza con «/» le llega como texto; el uso de Codex del selector se pone al día al terminar cada turno suyo; en Ajustes › Capacidades, la fila Codex (plan y uso, o Iniciar sesión con ChatGPT) y «Conectores de Codex» con Conectar y su interruptor; la PC y el navegador de Codex siguen los interruptores de Iridium (D-245). Espera tu prueba (Q-370).
 **OA-I2 hecha (2026-12-03):** en Ajustes › Capacidades › Avance solo, «Trabaja con» Claude (como siempre) o la IA de cada proyecto; con la segunda, los proyectos con un modelo de Codex avanzan solos con Codex y miran su uso, cada IA por su lado (D-244). El control al terminar el turno le devuelve a Codex lo mal escrito, igual que a Claude. Lo que Codex dice en el camino ya viene marcado como el de Claude: se verá apagado cuando entre T-140 (Q-360). Espera tu prueba (Q-369).
 **OA-I1 hecha (2026-12-03):** en el selector de modelo del chat, debajo de los de Claude, «OpenAI · Codex» con el plan y el uso; elegir uno abre una conversación nueva que trabaja con Codex («con Codex» debajo del título). Probado con el Codex falso y con el real (un turno, 1 % del uso gratis). Espera tu prueba (Q-366).
@@ -32,7 +33,7 @@
 - [ ] Probar el avance solo con Codex (Q-369)
 - [x] Sin los comandos de Claude en una conversación de Codex, su uso al día, los conectores, la PC e iniciar sesión con ChatGPT desde Iridium (OA-I3, mediano, sola)
 - [ ] Probar los comandos, los conectores y la sesión de Codex (Q-370)
-- [ ] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
+- [x] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -46,7 +47,7 @@
 | OA-I1 | Chatear con Codex en un proyecto (el MVP) | en curso (hecha, espera Q-366) |
 | OA-I2 | Codex trabaja solo como Claude | en curso (hecha, espera Q-369) |
 | OA-I3 | Comandos, uso al día, conectores, PC e iniciar sesión | en curso (hecha, espera Q-370) |
-| OA-I4 | Calidad | pendiente |
+| OA-I4 | Calidad | hecha |
 
 ## Log de iteraciones
 
@@ -82,6 +83,17 @@
 - Sin turno real de Codex: no cambia cómo se manda un mensaje (D-242); iniciar sesión y Conectar de verdad piden tu navegador (Q-370).
 **Pruebas:** `tests/oa3-codex-capacidades.test.ts` (12), `tests/e2e/oa3-codex.spec.ts` (3); `pnpm test` entero pasa salvo dos de tiempos que pasan solas (`co6-sin-armar`, `t128-ventana-actualizando`), `pnpm typecheck` y `pnpm lint` sin errores.
 
+### OA-I4 — Calidad
+**Leer antes:** `diseno-tecnico.md`; D-246.
+**Hecho:** dos motivos de falla nuevos, `perdida` (Codex ya no tiene la conversación: «no rollout found», «thread not loaded», probado con el real) y `sin-codex`. Si un turno de Codex no arranca, se pregunta la cuenta: sin ChatGPT, es `sin-sesion`. El uso agotado de Codex dice cuándo se libera (`account/rateLimits/read`). Un modelo que Codex ya no ofrece se cambia por el de la cuenta (Codex lo aceptaba y fallaba el turno). Sin Codex, el repartidor ya no es Claude tal cual (`soloClaude`): una conversación de Codex dice que falta, su historial queda vacío y un modelo de Codex no le llega a Claude. `ajusteVigente` (en `compartido/puente.ts`), en `ipc/puente.ts` y en la ventana: un modelo de Codex que no se ofrece cuenta como sin elegir. En la conversación, los avisos de sin sesión, uso agotado, sin conexión y la ficha nombran a Codex; sin sesión de Codex no se llama `alPerderSesion`. El Codex falso ya no reenvía el uso de Claude.
+**Criterios verificados:**
+- Con el Codex simulado: el uso agotado con cuándo se libera; una conversación perdida no empieza turno; un modelo viejo usa el de la cuenta y uno vigente, el suyo; sin cuenta, `sin-sesion`, con cuenta, la falla con su motivo; sin programa y sin respuesta, el turno termina a tiempo; líneas que no son JSON, avisos y herramientas desconocidas se dejan pasar.
+- Sin Codex: la conversación de Codex dice `sin-codex` sin abrir Claude; una nueva con modelo de Codex va con Claude, sin el modelo ni los conectores de Codex.
+- Con la app abierta y el Codex falso: «Se agotó el uso de Codex» con la barra de uso de Claude intacta; sin sesión, el aviso de Codex con Ajustes › Capacidades, sin el recuadro de Claude, y el selector sigue con los modelos de Claude. Sin Codex y con su modelo guardado: «Opus» en el selector, «/» abre la lista y trabaja Claude.
+- Con el Codex real, sin gastar (`spikes/S-10-codex/viejas.mjs`): los mensajes de una conversación que no tiene, y que acepta un modelo que no existe hasta el turno; una conversación guardada se lee recién abierto Codex.
+- Lo que cambie Codex en su protocolo: la versión del paquete está fija (OA-I1); lo que no conoce se deja pasar.
+**Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
+
 ## Próximo paso
-Con Q-366, cerrar OA-I1; con Q-369, OA-I2; con Q-370, OA-I3. Sigue OA-I4, la calidad (puede ir sola, con el Codex falso; un turno real solo si hace falta, D-242).
-**Leer antes:** `diseno-tecnico.md`; D-245.
+Con Q-366, cerrar OA-I1; con Q-369, OA-I2; con Q-370, OA-I3 (y con ellas el paso 7; la calidad, OA-I4, ya está). Después, el lanzamiento (paso 9): subir la versión al cerrar el frente (D-182).
+**Leer antes:** `diseno-tecnico.md`; D-245 y D-246.

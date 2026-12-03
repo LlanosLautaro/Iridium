@@ -35,12 +35,15 @@ export type MensajeMotor =
 /**
  * Por qué falló un turno, en los motivos propios de la app (05-arquitectura.md › Errores y registros, F-5):
  * sin sesión iniciada, uso agotado (con cuándo se libera, ms), sin conexión con Claude (Defecto 10) o cualquier
- * otra falla.
+ * otra falla. Con Codex (OA-I4), dos más: la conversación que Codex ya no tiene (se borró desde su app) y Codex que no
+ * está en esta PC.
  */
 export type FallaMotor =
   | { tipo: 'sin-sesion' }
   | { tipo: 'uso-agotado'; libera: number | null }
   | { tipo: 'sin-conexion' }
+  | { tipo: 'perdida' }
+  | { tipo: 'sin-codex' }
   | { tipo: 'falla' }
 
 /** El uso de la suscripción tal como lo informa Claude Code: cada ventana, si la conoce. */

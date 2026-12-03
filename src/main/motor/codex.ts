@@ -293,6 +293,11 @@ export function fallaDe(error: Json): FallaMotor {
   return { tipo: 'falla' }
 }
 
+/** Codex ya no tiene la conversación (se borró o se archivó desde su app): `thread/resume` o `thread/read` lo dicen. */
+export function esConversacionPerdida(motivo: string): boolean {
+  return /no rollout found|thread not loaded|invalid session id|thread not found/i.test(motivo)
+}
+
 const corto = (t: string) => (t.length > 120 ? `${t.slice(0, 117)}…` : t)
 
 /** El comando que corrió, sin el `powershell -Command "…"` con que lo envuelve Codex en Windows. */
@@ -417,6 +422,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
   let conexion: Conexion | null = null
   /** El modelo de Codex que se usa si no se eligió uno: el predeterminado de la cuenta (D-242). */
   let predeterminado: string | null = null
+  /** Los modelos que ofrece la cuenta (sin el prefijo), si ya se leyeron: uno que ya no está no se pide (OA-I4). */
+  let conocidos: Set<string> | null = null
 
   const abrirTransporte = (): TransporteCodex => {
     if (opciones.transporte) return opciones.transporte()
@@ -481,9 +488,26 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
 
   const elegirModelo = (ajuste: AjusteIa): { modelo: string | null; esfuerzo: Esfuerzo | null } => {
     const propio = ajuste.modelo?.startsWith(PREFIJO_CODEX) ? sinPrefijo(ajuste.modelo) : null
-    if (propio) return { modelo: propio, esfuerzo: ajuste.esfuerzo }
+    // Un modelo que Codex ya no ofrece (el de una conversación vieja): Codex lo aceptaría y fallaría el turno.
+    if (propio && (!conocidos || conocidos.has(propio) || !predeterminado))
+      return { modelo: propio, esfuerzo: ajuste.esfuerzo }
     // Un modelo de Claude con una conversación de Codex: el de la cuenta, con el menor esfuerzo (D-242).
     return { modelo: predeterminado, esfuerzo: 'low' }
+  }
+
+  /** Cuándo se libera el uso de la cuenta (ms), sin gastar; null si no se sabe. */
+  const liberaDe = async (): Promise<number | null> => {
+    if (!conexion || conexion.cerrada) return null
+    const r = await conexion.pedir('account/rateLimits/read', {}).catch(() => null)
+    return usoDe(r)?.libera ?? null
+  }
+
+  /** Por qué no arrancó un turno: la conversación que ya no está, la cuenta sin sesión o cualquier otra cosa. */
+  const fallaAlEmpezar = async (motivo: string): Promise<FallaMotor> => {
+    if (esConversacionPerdida(motivo)) return { tipo: 'perdida' }
+    if (!conexion || conexion.cerrada) return { tipo: 'falla' }
+    const r = await conexion.pedir('account/read', {}).catch(() => undefined)
+    return r && r.account?.type !== 'chatgpt' ? { tipo: 'sin-sesion' } : { tipo: 'falla' }
   }
 
   const motor: MotorCodex = {
@@ -497,6 +521,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       ])
       const visibles = ((modelos?.data ?? []) as Json[]).filter((m) => !m.hidden)
       predeterminado = (visibles.find((m) => m.isDefault) ?? visibles[0])?.id ?? predeterminado
+      if (visibles.length) conocidos = new Set(visibles.map((m) => String(m.id)))
       return {
         plan: cuenta.account.planType ?? null,
         uso: usoDe(uso),
@@ -562,9 +587,16 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
         } else if (metodo === 'turn/completed') {
           const t = p.turn ?? {}
           if (t.status === 'interrupted') terminar('detenida', null)
-          else if (t.status === 'failed')
-            terminar('error', t.error?.message ?? 'Codex falló', fallaDe(t.error))
-          else terminar('ok', null)
+          else if (t.status === 'failed') {
+            const falla = fallaDe(t.error)
+            const motivo = t.error?.message ?? 'Codex falló'
+            if (falla.tipo !== 'uso-agotado') terminar('error', motivo, falla)
+            // Cuándo se libera lo dice el uso de la cuenta, no el error (OA-I4).
+            else
+              void liberaDe().then((libera) => {
+                if (!cerrada) terminar('error', motivo, { tipo: 'uso-agotado', libera })
+              })
+          } else terminar('ok', null)
         }
       }
 
@@ -614,7 +646,10 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
               expectedTurnId: turno,
             })
         } catch (e) {
-          if (!cerrada) terminar('error', e instanceof Error ? e.message : String(e), { tipo: 'falla' })
+          if (cerrada) return
+          const motivo = e instanceof Error ? e.message : String(e)
+          const falla = await fallaAlEmpezar(motivo)
+          if (!cerrada) terminar('error', motivo, falla)
         }
       }
 

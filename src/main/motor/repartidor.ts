@@ -4,15 +4,82 @@
 
 import { esDeCodex, type ModeloIa, PREFIJO_CODEX } from '../../compartido/puente'
 import type { MotorCodex } from './codex'
-import type { Motor, OpcionesSesion } from './motor'
+import type { EventoMotor, Motor, OpcionesSesion, SesionMotor } from './motor'
 
 /** A quién va una sesión: la conversación manda; sin conversación, el modelo elegido. */
 export function deCodex(o: Pick<OpcionesSesion, 'conversacion' | 'ajuste'>): boolean {
   return o.conversacion ? esDeCodex(o.conversacion) : esDeCodex(o.ajuste.modelo)
 }
 
+/**
+ * Una conversación de Codex sin Codex en esta PC (se borró su programa, o la abre una versión sin él, OA-I4): no la
+ * puede retomar Claude; al mandar, dice por qué y se cierra.
+ */
+function sesionSinCodex(alEvento: (e: EventoMotor) => void): SesionMotor {
+  let cerrada = false
+  const cerrar = () => {
+    if (cerrada) return
+    cerrada = true
+    alEvento({ tipo: 'cerrada' })
+  }
+  return {
+    enviar() {
+      if (cerrada) return false
+      queueMicrotask(() => {
+        alEvento({
+          tipo: 'turno',
+          resultado: 'error',
+          motivo: 'Codex no está en esta PC',
+          sigue: false,
+          falla: { tipo: 'sin-codex' },
+        })
+        cerrar()
+      })
+      return true
+    },
+    ajustar() {},
+    ponerTono() {},
+    detener: async () => cerrar(),
+    cerrar,
+  }
+}
+
+/** Claude con lo de Codex sacado: su modelo y sus conectores apagados no le sirven. */
+function abrirConClaude(claude: Motor, o: OpcionesSesion, alEvento: (e: EventoMotor) => void): SesionMotor {
+  // Una conversación de Claude con un modelo de Codex elegido: sigue con Claude, con su modelo de siempre.
+  const ajuste = esDeCodex(o.ajuste.modelo) ? { modelo: null, esfuerzo: null } : o.ajuste
+  const apagados = o.apagados?.filter((n) => !esDeCodex(n))
+  const sesion = claude.abrir({ ...o, ajuste, ...(apagados ? { apagados } : {}) }, alEvento)
+  return {
+    ...sesion,
+    enviar: (t, f) => sesion.enviar(t, f),
+    detener: () => sesion.detener(),
+    cerrar: () => sesion.cerrar(),
+    ponerTono: (t) => sesion.ponerTono(t),
+    ajustar: (a) => {
+      if (!esDeCodex(a.modelo)) sesion.ajustar(a)
+    },
+  }
+}
+
+/**
+ * Sin Codex en la PC (OA-I4): Claude, salvo lo que quedó de Codex. Una conversación nueva con un modelo de Codex
+ * guardado va con Claude (el selector ya muestra uno de Claude) y una conversación de Codex dice que falta Codex.
+ */
+function soloClaude(claude: Motor): Motor {
+  return {
+    ...claude,
+    contexto: (carpeta, id) => (esDeCodex(id) ? Promise.resolve(null) : claude.contexto(carpeta, id)),
+    abrir: (o, alEvento) =>
+      o.conversacion && esDeCodex(o.conversacion)
+        ? sesionSinCodex(alEvento)
+        : abrirConClaude(claude, o, alEvento),
+    mensajes: (carpeta, id) => (esDeCodex(id) ? Promise.resolve([]) : claude.mensajes(carpeta, id)),
+  }
+}
+
 export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): Motor {
-  if (!codex) return claude
+  if (!codex) return soloClaude(claude)
   return {
     capacidades: () => claude.capacidades(),
     comandos: (c) => claude.comandos(c),
@@ -41,20 +108,7 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
 
     abrir(o, alEvento) {
       if (deCodex(o)) return codex.abrir(o, alEvento)
-      // Una conversación de Claude con un modelo de Codex elegido: sigue con Claude, con su modelo de siempre.
-      const ajuste = esDeCodex(o.ajuste.modelo) ? { modelo: null, esfuerzo: null } : o.ajuste
-      const apagados = o.apagados?.filter((n) => !esDeCodex(n))
-      const sesion = claude.abrir({ ...o, ajuste, ...(apagados ? { apagados } : {}) }, alEvento)
-      return {
-        ...sesion,
-        enviar: (t, f) => sesion.enviar(t, f),
-        detener: () => sesion.detener(),
-        cerrar: () => sesion.cerrar(),
-        ponerTono: (t) => sesion.ponerTono(t),
-        ajustar: (a) => {
-          if (!esDeCodex(a.modelo)) sesion.ajustar(a)
-        },
-      }
+      return abrirConClaude(claude, o, alEvento)
     },
 
     async conversaciones(carpeta) {
@@ -104,6 +158,8 @@ export function codexDesdeMotor(
       opciones.alAbrir?.(o)
       return m.abrir({ ...o, conversacion: o.conversacion ? sin(o.conversacion) : null }, (e) => {
         if (e.tipo === 'turno') usado = Math.min(100, usado + 2)
+        // El uso que avisa el motor de adentro es el de Claude: el Codex real no lo manda (OA-I4).
+        if (e.tipo === 'uso') return
         alEvento(e.tipo === 'conversacion' ? { tipo: 'conversacion', id: con(e.id) } : e)
       })
     },

@@ -10,6 +10,7 @@ import type { PedidoCierre } from '../../compartido/consolas'
 import type { Novedades } from '../../compartido/novedades'
 import {
   type AjusteSonido,
+  ajusteVigente,
   CANALES,
   CARPETA_IRIDIUM,
   type CuentaCodexVista,
@@ -660,7 +661,12 @@ export function registrarPuente(s: Servicios): Puente {
             },
             comentarios: (r) => comentarios.codigosAbiertos(r),
           }),
-    ajuste: async (ruta) => (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
+    // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4).
+    ajuste: async (ruta) =>
+      ajusteVigente(
+        (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
+        estadoMotor.tipo === 'listo' ? estadoMotor.modelos : null,
+      ),
     tono: async () => (await s.config.leer()).tono || null,
     apagados: async () => (await s.config.leer()).capacidades.conectoresApagados,
     navegador: async () => (await s.config.leer()).capacidades.navegador,

@@ -413,8 +413,11 @@ describe('El repartidor entre Claude y Codex (D-241)', () => {
     expect(await motor.contexto(CARPETA, deCodexId)).toBeNull()
   })
 
-  it('sin Codex es el motor de Claude tal cual', () => {
+  it('sin Codex, lo de Claude va a Claude tal cual (lo que quedó de Codex, en oa4-codex-calidad)', async () => {
     const claude = crearMotorFalso()
-    expect(crearMotorRepartidor(claude, null)).toBe(claude)
+    const motor = crearMotorRepartidor(claude, null)
+    expect(motor.capacidades()).toEqual(claude.capacidades())
+    expect(motor.verificar).toBe(claude.verificar)
+    expect(motor.conversaciones).toBe(claude.conversaciones)
   })
 })

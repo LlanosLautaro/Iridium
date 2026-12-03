@@ -965,7 +965,7 @@ export class Conversaciones {
       ruta,
       estado: resultado === 'error' ? 'error' : 'terminada',
       preguntas: [],
-      motivo: resultado === 'error' ? motivoDeFicha(falla, motivo) : null,
+      motivo: resultado === 'error' ? motivoDeFicha(falla, motivo, esDeCodex(p.id)) : null,
     }
     const avisos: Entrada[] = []
     if (resultado === 'detenida')
@@ -974,19 +974,38 @@ export class Conversaciones {
       this.d.registrar?.(
         `Error del motor en ${basename(ruta)}: ${falla?.tipo ?? 'falla'}${motivo ? ` — ${motivo}` : ''}`,
       )
-      if (falla?.tipo === 'sin-sesion') {
+      const codex = esDeCodex(p.id)
+      const aviso = (texto: string) => avisos.push({ tipo: 'aviso', id: this.id(), clase: 'error', texto })
+      // Con Codex (OA-I4): lo suyo se dice con su nombre y no toca la sesión de Claude.
+      if (codex && falla?.tipo === 'sin-sesion')
+        aviso(
+          'Codex no tiene sesión con tu cuenta de ChatGPT: inicia sesión en Ajustes › Capacidades, en la fila Codex. Después, con Continuar se retoma la misma conversación.',
+        )
+      else if (falla?.tipo === 'perdida')
+        aviso(
+          'Codex ya no tiene esta conversación (se borró o se archivó desde la app de Codex). Empieza una nueva para seguir.',
+        )
+      else if (falla?.tipo === 'sin-codex')
+        aviso(
+          'Esta conversación es de Codex y Codex no está en esta versión de Iridium. Empieza una nueva para seguir con Claude.',
+        )
+      else if (falla?.tipo === 'sin-sesion') {
         this.d.alPerderSesion?.()
         avisos.push({ tipo: 'sin-sesion', id: this.id(), reintentar: null, enviado: true })
       } else if (falla?.tipo === 'uso-agotado')
-        avisos.push({ tipo: 'uso-agotado', id: this.id(), libera: falla.libera })
+        avisos.push({
+          tipo: 'uso-agotado',
+          id: this.id(),
+          libera: falla.libera,
+          ...(codex ? { codex: true as const } : {}),
+        })
       else if (falla?.tipo === 'sin-conexion')
         // El motivo de Claude Code («API Error: Connection refused…») queda en el registro, no en la conversación.
         avisos.push({
           tipo: 'aviso',
           id: this.id(),
           clase: 'error',
-          texto:
-            'No hay conexión con Claude: revisa internet. Con Continuar se retoma la misma conversación.',
+          texto: `No hay conexión con ${codex ? 'Codex' : 'Claude'}: revisa internet. Con Continuar se retoma la misma conversación.`,
         })
       else
         avisos.push({
@@ -1038,9 +1057,13 @@ export class Conversaciones {
 }
 
 /** Lo que dice la ficha (y el aviso de H-13) cuando un turno falla. */
-function motivoDeFicha(falla: FallaMotor | undefined, motivo: string | null): string | null {
-  if (falla?.tipo === 'sin-sesion') return 'Claude Code no tiene sesión iniciada'
-  if (falla?.tipo === 'uso-agotado') return 'Se agotó el uso de la suscripción'
-  if (falla?.tipo === 'sin-conexion') return 'Sin conexión con Claude'
+function motivoDeFicha(falla: FallaMotor | undefined, motivo: string | null, codex: boolean): string | null {
+  if (falla?.tipo === 'sin-sesion')
+    return codex ? 'Codex no tiene sesión con ChatGPT' : 'Claude Code no tiene sesión iniciada'
+  if (falla?.tipo === 'uso-agotado')
+    return codex ? 'Se agotó el uso de Codex' : 'Se agotó el uso de la suscripción'
+  if (falla?.tipo === 'sin-conexion') return `Sin conexión con ${codex ? 'Codex' : 'Claude'}`
+  if (falla?.tipo === 'perdida') return 'Codex ya no tiene esta conversación'
+  if (falla?.tipo === 'sin-codex') return 'Codex no está en esta versión de Iridium'
   return motivo
 }
