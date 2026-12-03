@@ -98,8 +98,25 @@ describe('el control de la biblioteca', () => {
     expect(textos([{ ruta: 'diseno/una.md', texto: t }])).toEqual([
       'diseno/una.md faltan sus datos de arriba: **Fuente:**',
       'diseno/una.md **Clase:** es `receta`, `guía`, `catálogo`, `fuentes`, no «truco»',
-      'diseno/una.md **Revisada:** es una fecha AAAA-MM-DD, no «ayer»',
+      'diseno/una.md **Revisada:** es una fecha AAAA-MM-DD que existe, no «ayer»',
     ])
+  })
+
+  it('una fecha bien escrita que no existe también se marca (paso 8)', () => {
+    const t = buena().replace('2026-12-02', '2026-13-45')
+    expect(textos([{ ruta: 'diseno/una.md', texto: t }])).toEqual([
+      'diseno/una.md **Revisada:** es una fecha AAAA-MM-DD que existe, no «2026-13-45»',
+    ])
+    expect(
+      textos([{ ruta: 'diseno/una.md', texto: buena().replace('2026-12-02', '2026-02-29') }]),
+    ).toHaveLength(1)
+    expect(textos([{ ruta: 'diseno/una.md', texto: buena().replace('2026-12-02', '2028-02-29') }])).toEqual(
+      [],
+    )
+  })
+
+  it('una entrada guardada con BOM (el Bloc de notas) se lee igual (paso 8)', () => {
+    expect(textos([{ ruta: 'diseno/una.md', texto: String.fromCharCode(0xfeff) + buena() }])).toEqual([])
   })
 
   it('una receta sin Cómo se prueba, una entrada sin Dónde buscar más y lo de afuera sin licencia', () => {

@@ -172,3 +172,66 @@ test('sin la biblioteca: el aviso y Reintentar', async () => {
   await expect(win.locator('.bi-fila')).toHaveCount(4)
   await app.close()
 })
+
+// Paso 8 (calidad): la vista entera con el teclado y lo que oye el lector de pantalla.
+test('con el teclado: buscar, abrir con Enter, Escape vuelve a la misma fila; el lector oye cuántas quedan', async () => {
+  const { app, win } = await abrir()
+  await expect(win.getByText('Alfa').first()).toBeVisible()
+  await win.keyboard.press('Control+4')
+  const vista = win.getByRole('region', { name: 'Biblioteca' })
+  const buscar = vista.getByRole('searchbox', { name: 'Buscar en la biblioteca' })
+  await buscar.focus()
+  await win.keyboard.type('receta')
+  const estado = vista.getByRole('status')
+  await expect(estado).toHaveText('2 entradas')
+  await win.keyboard.type(' sola')
+  await expect(estado).toHaveText('0 entradas')
+  await expect(vista.getByText('Nada con "receta sola" en la biblioteca.')).toBeVisible()
+  await win.keyboard.press('Escape')
+  await expect(buscar).toHaveValue('')
+  await expect(estado).toHaveText('')
+
+  // Una fila se abre con Enter; el foco pasa a ‹ Biblioteca y el título de la entrada es el h1.
+  const fila = vista.locator('.bi-fila', { hasText: 'Beta se actualiza sola' })
+  await fila.focus()
+  await win.keyboard.press('Enter')
+  const entrada = win.getByRole('region', { name: 'La entrada Beta se actualiza sola' })
+  await expect(entrada.getByRole('heading', { level: 1 })).toHaveText('Beta se actualiza sola')
+  await expect(entrada.getByRole('button', { name: 'Biblioteca' })).toBeFocused()
+  // Tab llega a los enlaces del texto, que se abren con Enter (una sola vez).
+  const enlace = entrada.getByRole('link', { name: 'https://www.electronjs.org/docs/latest' })
+  await enlace.focus()
+  await win.keyboard.press('Enter')
+  await expect
+    .poll(() => app.evaluate(() => (globalThis as { enlacesAfuera?: string[] }).enlacesAfuera ?? []))
+    .toEqual(['https://www.electronjs.org/docs/latest'])
+
+  // Escape escribiendo en el chat no cierra la entrada.
+  const mensaje = win.getByLabel('Mensaje para la IA')
+  await mensaje.focus()
+  await win.keyboard.press('Escape')
+  await expect(entrada).toBeVisible()
+
+  // Escape en la entrada vuelve a la lista con el foco en la misma fila.
+  await entrada.getByRole('button', { name: 'Biblioteca' }).focus()
+  await win.keyboard.press('Escape')
+  await expect(vista.locator('.bi-fila')).toHaveCount(4)
+  await expect(fila).toBeFocused()
+  await win.screenshot({ path: 'test-results/pl4-calidad-teclado.png' })
+  await app.close()
+})
+
+test('una biblioteca sin entradas lo dice, sin buscador ni filtros', async () => {
+  await rm(biblioteca, { recursive: true, force: true })
+  await escribir(biblioteca, { 'SKILL.md': '# Biblioteca\n' })
+  const { app, win } = await abrir()
+  await expect(win.getByText('Alfa').first()).toBeVisible()
+  await win.keyboard.press('Control+4')
+  const vista = win.getByRole('region', { name: 'Biblioteca' })
+  await expect(vista.getByRole('heading', { name: /Biblioteca/ })).toContainText('0')
+  await expect(vista.getByText(/La biblioteca todavía no tiene entradas/)).toBeVisible()
+  await expect(vista.getByRole('searchbox')).toHaveCount(0)
+  await expect(vista.getByRole('group', { name: 'Filtrar por área' })).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/pl4-calidad-vacia.png' })
+  await app.close()
+})

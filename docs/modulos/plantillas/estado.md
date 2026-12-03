@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
@@ -15,10 +15,12 @@
 | 5. Diseño técnico | descartado (el cambio de `Solo si:` es chico; va en el log de PL-I1) | — |
 | 6. UI (solo si hay piezas nuevas) | descartado (sin interfaz) | — |
 | 7. Construcción | hecho (PL-I1, probada en Q-327) | este archivo |
-| 8. Calidad | hecho (2026-11-27) | este archivo |
+| 8. Calidad | hecho (2026-11-27; la de la vista, 2026-12-03) | este archivo |
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**La calidad de la vista, hecha (2026-12-03, avance solo):** la Biblioteca se usa entera con el teclado (buscar, abrir con Enter, Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan al buscar, y los casos raros (vacía, con BOM, una fecha que no existe) se leen bien. Qué sigue en el frente lo elegís en Q-380.
+
 **PL-I3 y PL-I4 cerradas (2026-12-03):** la Biblioteca en Iridium, aprobada en Q-362; la skill, aprobada provisionalmente en Q-355 (en Complementos dice «2 skills»; que un chat la lea al diseñar lo mirás con el uso). Sigue la calidad de la vista (paso 8).
 
 **PL-I4 construida (2026-12-02):** la Biblioteca es una sección propia, con su ícono en la barra después de Ideas y `Ctrl+4`: la lista por áreas con su número y un buscador, cada entrada con su clase, para qué vale, si es solo a pedido y cuándo se revisó (con **para revisar** si es de afuera y pasó un año, y **mal escrita** si el control marca algo); al abrir una, sus datos en una línea, el texto como en Docs con los enlaces al navegador, y el chat de Skills «Sobre la entrada …». Espera Q-362.
@@ -49,7 +51,7 @@
 - [x] Aprobar dónde va y las maquetas (Q-357, D-236)
 - [x] Ver la biblioteca desde Iridium, con su ícono en la barra: leerla por áreas, buscar y abrir una entrada (PL-I4, D-236, mediano, sola)
 - [x] Probar la Biblioteca en Iridium (Q-362)
-- [ ] La calidad de la vista de la Biblioteca: casos raros, teclado y lector de pantalla (chico, sola)
+- [x] La calidad de la vista de la Biblioteca: casos raros, teclado y lector de pantalla (chico, sola)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
@@ -133,6 +135,21 @@
 
 **Pruebas:** `tests/pl4-biblioteca-vista.test.ts` (la línea de cada fila, el año en la fecha, para revisar y solo a pedido, las áreas y el buscador, la biblioteca real, la entrada abierta sin sus datos y con los enlaces, sin carpeta o sin índice, una mal escrita y una que ya no está) y `tests/e2e/pl4-biblioteca.spec.ts` (Ctrl+4 y el ícono, las áreas con su número, el buscador y «Nada con…», para revisar y mal escrita, la entrada con sus datos, los dos enlaces al navegador, el mensaje «Sobre la entrada…», ‹ Biblioteca; sin la biblioteca, el aviso y Reintentar). Capturas: `test-results/pl4-biblioteca.png` y `pl4-entrada.png`.
 
+### Calidad de la vista (paso 8, 2026-12-03, avance solo)
+**Historias.** BI-1 y BI-2 tienen su prueba (`tests/pl4-biblioteca-vista.test.ts`, `tests/e2e/pl4-biblioteca.spec.ts`) y las probaste en Q-362. BI-3 espera al catálogo (T-143).
+
+**Casos raros.** Ya andaban: sin la biblioteca (aviso y Reintentar), una entrada mal escrita (dice qué falló y se abre), sin título (el nombre del archivo), el buscador sin resultados, un área que se queda vacía (vuelve a Todas) y una entrada que ya no está. **Encontrado y arreglado:**
+- Una biblioteca con su índice y sin entradas decía «Todavía no hay entradas en esta área» con el buscador y los filtros vacíos; ahora dice que la biblioteca no tiene entradas y dónde se suman, sin buscador ni filtros.
+- Una entrada guardada con BOM (el Bloc de notas) perdía su título, el control decía que no empezaba con él y el título se repetía en el texto; ahora se lee igual que sin BOM (el lector y el control).
+- Una fecha bien escrita que no existe (`2026-13-45`) pasaba el control y la fila decía «revisada el 45 undefined»; ahora el control la marca («una fecha AAAA-MM-DD que existe») y la fila no la muestra.
+- Lo que no es de la web (`javascript:`, `file:`) no se vuelve enlace y el HTML crudo queda como texto (ya era así; ahora tiene su prueba).
+
+**Accesibilidad.** **Encontrado y arreglado:** al abrir una entrada el foco se perdía (la fila tocada desaparece) y al volver quedaba al principio de la página. Ahora al abrir va a **‹ Biblioteca** y al volver, a la fila de la entrada; **Escape** en la entrada vuelve a la lista (no si estás escribiendo, por ejemplo en el chat). El título de la entrada es el encabezado principal (antes, de segundo nivel sin uno de primero). Al buscar o cambiar de área, el lector de pantalla oye cuántas entradas quedan («2 entradas»), y «Leyendo…» se anuncia. Los enlaces del texto se alcanzan con Tab y abren el navegador una sola vez con Enter. Lo comprueba `tests/e2e/pl4-biblioteca.spec.ts` › paso 8 (capturas `test-results/pl4-calidad-teclado.png` y `pl4-calidad-vacia.png`).
+
+**Seguridad (P2).** Sin superficie nueva: la vista solo lee la carpeta de la biblioteca, el puente abre solo entradas de la última lectura y los enlaces solo si son http o https.
+
+**Verificado:** `pnpm typecheck`, `pnpm lint` sin errores; Vitest 1420 pasan (dos de tiempo, la del avance con varios a la vez y la ventanita de actualizar, fallaron con la suite cargada y pasan solas); `pl4-biblioteca.spec.ts` entero (4 pasan), la única de Playwright que toca la Biblioteca.
+
 ## Próximo paso
-La calidad de la vista de la Biblioteca (paso 8): una biblioteca vacía o con una entrada mal escrita, el buscador sin resultados, el teclado y el lector de pantalla. Lo que sigue del frente: que la IA consulte la biblioteca con herramientas propias (T-118) o el catálogo de estilos (T-143), a elegir.
-**Leer antes:** el log de PL-I4 y `ux-biblioteca.md`.
+Qué sigue en el frente lo elegís en Q-380: que lo que sabe Iridium llegue igual a Claude y a Codex, con herramientas propias para la IA (T-176 con T-118), o el catálogo de estilos y movimiento (T-143). Mientras tanto, el frente no tiene pasos para el avance solo.
+**Leer antes:** la respuesta a Q-380 y, según cuál, `trabajo.md` › T-176 y T-118, o T-143.

@@ -5,7 +5,14 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import type { EntradaAbierta, EntradaVista, LecturaBiblioteca } from '../../compartido/biblioteca'
-import { AREAS, entradasDelIndice, leerEntrada, revisarBiblioteca } from '../core/biblioteca'
+import {
+  AREAS,
+  entradasDelIndice,
+  fechaValida,
+  leerEntrada,
+  revisarBiblioteca,
+  sinBom,
+} from '../core/biblioteca'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
   try {
@@ -41,7 +48,8 @@ function vistaDe(ruta: string, texto: string, problemas: string[]): EntradaVista
     para: e.para,
     seAplica: e.seAplica,
     fuente: e.fuente,
-    revisada: e.revisada && /^\d{4}-\d{2}-\d{2}$/.test(e.revisada) ? e.revisada : null,
+    // Una fecha que no existe no se muestra («revisada el 45 undefined»); el control la marca.
+    revisada: e.revisada && fechaValida(e.revisada) ? e.revisada : null,
     problemas,
   }
 }
@@ -93,7 +101,7 @@ md.renderer.rules.link_open = (tokens, i, opciones, _env, self) => {
 
 /** El texto de la entrada sin el título ni los datos de arriba, que la pantalla muestra en su línea (BI-2). */
 export function cuerpoDeEntrada(texto: string): string {
-  const lineas = texto.split(/\r?\n/)
+  const lineas = sinBom(texto).split(/\r?\n/)
   let desde = /^# /.test(lineas[0] ?? '') ? 1 : 0
   for (let i = desde; i < Math.min(lineas.length, 12); i++)
     if (/^\*\*(Clase|Para|Se aplica|Fuente|Revisada):\*\*/.test(lineas[i] ?? '')) desde = i + 1

@@ -29,7 +29,18 @@ export interface ProblemaBiblioteca {
   texto: string
 }
 
-const lineasDe = (t: string) => t.split(/\r?\n/)
+/** Sin la marca BOM que deja el Bloc de notas al principio: si no, el título no se reconoce. */
+export const sinBom = (t: string) => (t.charCodeAt(0) === 0xfeff ? t.slice(1) : t)
+
+/** AAAA-MM-DD y una fecha que existe (no «2026-13-45»). */
+export function fechaValida(t: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t)
+  if (!m) return false
+  const f = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return f.getMonth() === Number(m[2]) - 1 && f.getDate() === Number(m[3])
+}
+
+const lineasDe = (t: string) => sinBom(t).split(/\r?\n/)
 
 /** Los datos de arriba de una entrada: el título en la primera línea y los cinco campos debajo, en orden. */
 export function leerEntrada(texto: string): EntradaBiblioteca {
@@ -106,8 +117,8 @@ export function revisarBiblioteca(
       mal(ruta, null, `**Clase:** es ${CLASES.map((c) => `\`${c}\``).join(', ')}, no «${e.clase}»`)
     const para = e.para && problemaDePara(e.para)
     if (para) mal(ruta, null, para)
-    if (e.revisada && !/^\d{4}-\d{2}-\d{2}$/.test(e.revisada))
-      mal(ruta, null, `**Revisada:** es una fecha AAAA-MM-DD, no «${e.revisada}»`)
+    if (e.revisada && !fechaValida(e.revisada))
+      mal(ruta, null, `**Revisada:** es una fecha AAAA-MM-DD que existe, no «${e.revisada}»`)
     if (
       e.fuente &&
       !/^propia\b/i.test(e.fuente) &&

@@ -2,7 +2,7 @@
 // `biblioteca-entrada.html`): lo que sabe Iridium, por áreas y con buscador; una entrada se abre en el mismo lugar como
 // documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Solo lee: cambiar
 // una entrada se pide en el proyecto de Iridium (la biblioteca viaja con cada versión).
-import { type CSSProperties, type MouseEvent, useCallback, useEffect, useState } from 'react'
+import { type CSSProperties, type MouseEvent, useCallback, useEffect, useRef, useState } from 'react'
 import {
   areasConEntradas,
   detalleDeEntrada,
@@ -58,7 +58,7 @@ function AbrirCarpeta({ ruta }: { ruta?: string }) {
 
 function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () => void }) {
   return (
-    <button type="button" className="fila con-detalle bi-fila" onClick={abrir}>
+    <button type="button" className="fila con-detalle bi-fila" data-ruta={e.ruta} onClick={abrir}>
       <span className="principal-fila">
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle">{detalleDeEntrada(e, hoy)}</span>
@@ -73,15 +73,41 @@ function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () 
   )
 }
 
-/** BI-1: el título con el número de entradas, el buscador, las áreas y una fila por entrada. */
-function Lista({ entradas }: { entradas: EntradaVista[] }) {
+/**
+ * BI-1: el título con el número de entradas, el buscador, las áreas y una fila por entrada. `desde`: la entrada que se
+ * acaba de cerrar, que recibe el foco al volver (con el teclado se sigue donde se estaba).
+ */
+function Lista({ entradas, desde }: { entradas: EntradaVista[]; desde: string | null }) {
   const vista = usarEstado((s) => s.biblioteca)
   const cambiar = usarEstado((s) => s.cambiarBiblioteca)
+  const filas = useRef<HTMLDivElement>(null)
   const hoy = new Date()
   const areas = areasConEntradas(entradas)
   // Un área que se quedó sin entradas ya no está entre los filtros: vuelve a Todas.
   const area = areas.some((a) => a.clave === vista.area) ? vista.area : ''
   const vistas = filtrarEntradas(entradas, area, vista.busqueda, hoy)
+  const busqueda = vista.busqueda.trim()
+  useEffect(() => {
+    if (!desde) return
+    const fila = [...(filas.current?.querySelectorAll<HTMLElement>('.bi-fila') ?? [])].find(
+      (f) => f.dataset.ruta === desde,
+    )
+    fila?.focus()
+    fila?.scrollIntoView({ block: 'nearest' })
+  }, [desde])
+  // Una biblioteca sin entradas (el índice está, sus áreas no): ni buscador ni filtros, que no tendrían qué mostrar.
+  if (entradas.length === 0)
+    return (
+      <section className="bi-vista" aria-label="Biblioteca">
+        <Cabecera
+          titulo="Biblioteca"
+          cuenta={0}
+          nivel={1}
+          acciones={<AbrirCarpeta />}
+          vacia="La biblioteca todavía no tiene entradas. Se suman en el proyecto de Iridium (frente Biblioteca) y llegan con cada versión."
+        />
+      </section>
+    )
   return (
     <section className="bi-vista" aria-label="Biblioteca">
       <Cabecera
@@ -117,17 +143,19 @@ function Lista({ entradas }: { entradas: EntradaVista[] }) {
         }
       />
       <div className="bi-cuerpo">
+        {/* El lector de pantalla oye cuántas quedan al buscar o cambiar de área; la vista ya lo muestra. */}
+        <p className="solo-lector" role="status">
+          {busqueda || area ? (vistas.length === 1 ? '1 entrada' : `${vistas.length} entradas`) : ''}
+        </p>
         {vistas.length > 0 ? (
-          <div className="filas con-lineas bi-filas">
+          <div ref={filas} className="filas con-lineas bi-filas">
             {vistas.map((e) => (
               <FilaEntrada key={e.ruta} e={e} hoy={hoy} abrir={() => cambiar({ abierta: e.ruta })} />
             ))}
           </div>
         ) : (
           <p className="bi-nada">
-            {vista.busqueda.trim()
-              ? `Nada con "${vista.busqueda.trim()}" en la biblioteca.`
-              : 'Todavía no hay entradas en esta área.'}
+            {busqueda ? `Nada con "${busqueda}" en la biblioteca.` : 'Todavía no hay entradas en esta área.'}
           </p>
         )}
       </div>
@@ -165,9 +193,14 @@ function DatosEntrada({ e }: { e: EntradaVista }) {
   )
 }
 
-/** BI-2: una entrada abierta, con ‹ Biblioteca para volver y Abrir carpeta. */
+/**
+ * BI-2: una entrada abierta, con ‹ Biblioteca para volver y Abrir carpeta. Al abrirla el foco va a ‹ Biblioteca (la fila
+ * tocada ya no está); Escape vuelve a la lista, salvo escribiendo en un campo.
+ */
 function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
   const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
+  const atras = useRef<HTMLButtonElement>(null)
+  useEffect(() => atras.current?.focus(), [])
   useEffect(() => {
     let vigente = true
     setAbierta(null)
@@ -181,11 +214,23 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
   }, [ruta])
   const e = abierta?.tipo === 'ok' ? abierta.entrada : null
   return (
-    <section className="bi-vista" aria-label={e ? `La entrada ${e.titulo}` : 'Una entrada de la biblioteca'}>
+    <section
+      className="bi-vista"
+      aria-label={e ? `La entrada ${e.titulo}` : 'Una entrada de la biblioteca'}
+      aria-busy={!abierta}
+      onKeyDown={(ev) => {
+        if (ev.key !== 'Escape' || ev.defaultPrevented) return
+        const t = ev.target as HTMLElement
+        if (t.closest('input, textarea, select, [contenteditable="true"]')) return
+        ev.preventDefault()
+        volver()
+      }}
+    >
       <Cabecera
         titulo={e?.titulo ?? 'Biblioteca'}
+        nivel={1}
         icono={
-          <button type="button" className="boton sin-fondo bi-volver" onClick={volver}>
+          <button ref={atras} type="button" className="boton sin-fondo bi-volver" onClick={volver}>
             <Icono nombre="atras" />
             Biblioteca
           </button>
@@ -193,7 +238,11 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
         acciones={<AbrirCarpeta ruta={ruta} />}
       />
       <div className="bi-cuerpo">
-        {!abierta && <p className="bi-nada">Leyendo…</p>}
+        {!abierta && (
+          <p className="bi-nada" role="status">
+            Leyendo…
+          </p>
+        )}
         {abierta?.tipo === 'error' && (
           <div className="recuadro aviso" role="alert">
             <Icono nombre="espera" />
@@ -245,6 +294,8 @@ export function Biblioteca() {
   const cambiar = usarEstado((s) => s.cambiarBiblioteca)
   const ancho = useAnchoConversacion('skills')
   const [lectura, setLectura] = useState<LecturaBiblioteca | null>(null)
+  // La entrada que se acaba de cerrar con ‹ Biblioteca o Escape: su fila recibe el foco en la lista.
+  const [desde, setDesde] = useState<string | null>(null)
   const leer = useCallback(() => {
     setLectura(null)
     window.iridium
@@ -295,10 +346,13 @@ export function Biblioteca() {
           <Entrada
             key={abierta.ruta}
             ruta={abierta.ruta}
-            volver={() => cambiar({ abierta: null, sinSobre: null })}
+            volver={() => {
+              setDesde(abierta.ruta)
+              cambiar({ abierta: null, sinSobre: null })
+            }}
           />
         ) : (
-          <Lista entradas={entradas} />
+          <Lista entradas={entradas} desde={desde} />
         )}
       </div>
       <Divisor vista="skills" ancho={ancho} />

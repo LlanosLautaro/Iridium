@@ -127,6 +127,48 @@ describe('lo que falla', () => {
       texto: 'La entrada recetas/otra.md ya no está en la biblioteca.',
     })
   })
+  // Paso 8 (calidad): los casos raros.
+  it('una biblioteca con su índice y sin entradas se lee vacía (la vista lo dice, no es «no se encontró»)', async () => {
+    expect(await leerBibliotecaVista(armar({ 'SKILL.md': '# Índice\n' }))).toEqual({
+      tipo: 'ok',
+      entradas: [],
+    })
+  })
+  it('una entrada guardada con BOM (el Bloc de notas) tiene su título y su cuerpo empieza después de los datos', async () => {
+    const bom = String.fromCharCode(0xfeff)
+    const c = armar({
+      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
+      'recetas/a.md': `${bom}# La receta A\r\n\r\n**Clase:** receta\r\n\r\nPrimer párrafo.\r\n`,
+    })
+    const r = await leerBibliotecaVista(c)
+    if (r.tipo !== 'ok') throw new Error('no se leyó')
+    expect(r.entradas[0]?.titulo).toBe('La receta A')
+    const abierta = await abrirEntradaBiblioteca(c, 'recetas/a.md')
+    if (abierta.tipo !== 'ok') throw new Error('no se abrió')
+    expect(abierta.html).not.toContain('La receta A')
+    expect(abierta.html).toContain('Primer párrafo.')
+  })
+  it('una fecha que no existe no se muestra y el control la marca', async () => {
+    const c = armar({
+      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
+      'recetas/a.md': '# A\n\n**Clase:** receta\n**Revisada:** 2026-13-45\n\nTexto.\n',
+    })
+    const r = await leerBibliotecaVista(c)
+    if (r.tipo !== 'ok') throw new Error('no se leyó')
+    expect(r.entradas[0]?.revisada).toBeNull()
+    expect(detalleDeEntrada(r.entradas[0] as EntradaVista, HOY)).toBe('receta')
+    expect(r.entradas[0]?.problemas.join(' ')).toContain('que existe, no «2026-13-45»')
+  })
+  it('un enlace que no es de la web no es enlace y el HTML crudo queda como texto', async () => {
+    const c = armar({
+      'SKILL.md': '# Índice\n- `recetas/a.md`: algo.\n',
+      'recetas/a.md': '# A\n\n[mal](javascript:alert(1)) y [archivo](file:///C:/x) y <b>crudo</b>\n',
+    })
+    const abierta = await abrirEntradaBiblioteca(c, 'recetas/a.md')
+    if (abierta.tipo !== 'ok') throw new Error('no se abrió')
+    expect(abierta.html).not.toContain('<a')
+    expect(abierta.html).not.toContain('<b>')
+  })
   it('el cuerpo deja afuera solo el título y los datos', () => {
     const t =
       '# T\n\n**Clase:** guía\n**Para:** todos\n**Revisada:** 2026-01-01\n\nPrimer párrafo.\n\n## Más\n'

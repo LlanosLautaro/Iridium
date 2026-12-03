@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 y PL-I4 cerradas (Q-355 provisional, Q-362); sigue la calidad de la vista | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 y PL-I4 cerradas (Q-355 provisional, Q-362), con la calidad de la vista; qué sigue, en Q-380 | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, la calidad de la vista de la Biblioteca** (avance solo): se usa entera con el teclado (Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan, y una biblioteca vacía, una entrada con BOM o una fecha que no existe ya se leen bien (el control marca la fecha). Qué sigue en el frente, en Q-380.
 **2026-12-03, el avance solo espera a que Iridium se actualice** (T-178): con una actualización en camino no toma pasos nuevos; lo que está en marcha termina, Iridium se reinicia sola y el avance sigue con la versión nueva. Se mira en Q-379. Anotado T-179: que Frentes diga por qué un frente no muestra el robot (opción C del chat).
 **2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
@@ -58,6 +59,11 @@
 **2026-12-03, Aprobar provisionalmente marca todo como bien** (R-143): al tocarlo en una prueba, la respuesta guarda todas sus casillas marcadas (las notas se conservan), así se lee como lo que es: aprobada por ahora.
 
 ## Preguntas abiertas
+- **Q-380 — ¿Qué sigue en la Biblioteca?**
+  Tipo: decisión · Frente: Biblioteca
+  Contexto: la vista de la Biblioteca está terminada, con su calidad (`modulos/plantillas/estado.md` › Calidad de la vista). Quedan dos caminos. T-176 con T-118: que lo que sabe Iridium (la biblioteca, los formatos) le llegue igual a Claude y a Codex, con herramientas propias de Iridium para la IA; ahora que Codex está completo (frente OpenAI cerrado) es cuando se dijo que se miraba. T-143: el catálogo de estilos y movimiento para elegir mirando maquetas; antes necesita que elijas qué estilos van primero. Los dos son grandes.
+  Opciones: A) T-176 con T-118: que cualquier IA use lo que sabe Iridium (recomendada: es lo que hace que Codex trabaje como Claude, y empieza sin que tengas que elegir nada) · B) T-143: el catálogo de estilos y movimiento · C) Dejar el frente quieto por ahora
+
 - **Q-379 — Mirá que el avance solo deja actualizar a Iridium, cuando te pase**
   Tipo: prueba · Frente: Frentes
   Contexto: con el avance solo prendido y la versión nueva (abajo, **Actualizar**). Se ve cuando hay una actualización mientras el avance solo trabaja (por ejemplo, de noche, después de un commit en Iridium). Detalle: T-178.
@@ -103,7 +109,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251), la calidad de la vista de la Biblioteca y T-179 (Frentes dice por qué un frente no avanza solo). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y T-179 (Frentes dice por qué un frente no avanza solo). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados
