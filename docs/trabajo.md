@@ -884,6 +884,7 @@ Hecho el 2026-12-03: Codex en el chat de cada proyecto, avanzando solo con el mo
 ## T-176 — Que lo que sabe Iridium no dependa de una IA
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175
 Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA). Elegido para seguir en Q-380 (D-259).
+Propuesta escrita el 2026-12-03 (`modulos/plantillas/propuesta-cualquier-ia.md`): a Codex le faltan los dos `CLAUDE.md`; se elige en Q-385.
 
 ## T-177 — El avance solo con el modelo que elegís en Ajustes
 Estado: hecho · Frente: OpenAI · Idea: usuario · Fecha: 2026-12-03 · Origen: Q-369

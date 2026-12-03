@@ -38,3 +38,5 @@
 - El App Server se marca **experimental**: puede cambiar entre versiones. Se fija la versión en `package.json` (como el SDK de Claude) y una prueba real a mano al subirla.
 - El plan de la cuenta de esta PC es el **gratis**, con una ventana de uso de 30 días. Con `tools/probar-codex.ts` (2026-12-03), un turno chico con GPT-6-Luna y esfuerzo bajo gastó **el 1 %**: cada conversación arranca con unos 23 mil tokens (las instrucciones y las skills). Alcanza para probar, no para trabajar todos los días (D-242).
 - Las conversaciones de Codex se guardan en `~/.codex/sessions`, aparte de las de Claude: una conversación sigue siempre con la IA con la que empezó.
+
+**Las instrucciones que carga** (2026-12-03, `fuentes.mjs`, sin gastar): `thread/start` devuelve `instructionSources`. Sin configuración, solo `~/.codex/AGENTS.md`: el `CLAUDE.md` del proyecto no se lee. Con `config.project_doc_fallback_filenames = ["CLAUDE.md"]` en la conversación, se suma el de la carpeta. Con `ephemeral: true` la conversación no queda guardada (T-176, `modulos/plantillas/propuesta-cualquier-ia.md`).
