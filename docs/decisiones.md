@@ -4369,3 +4369,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos que hay (los de Claude y, con Codex en la PC, los de Codex); el avance solo usa ese en todos los proyectos. Al principio, el de Claude de siempre. Si el elegido deja de estar (Codex sin sesión o un modelo retirado), trabaja con el de Claude de siempre, como D-246. El esfuerzo es el que tiene el proyecto con ese modelo; con Codex, el de Codex por defecto (Bajo en GPT-6-Luna).
 **Motivo:** una sola elección, a la vista, y nada se gasta de Codex sin que lo elijas.
 **Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre.
+
+## D-253 — Novedades: de quién es cada commit sale de esta PC, y las versiones son las que abriste
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Novedades (T-160)
+- **Hito o paso:** 10; paso 5 del frente (diseño técnico)
+- **Estado:** vigente
+
+**Contexto:** D-251 pide saber de quién es cada commit de un proyecto (un chat de esta PC, el avance solo u otra PC) y guardar hasta dónde se vio; la maqueta de Acerca de agrupa los cambios por versión (`modulos/novedades/diseno-tecnico.md`).
+**Decisión:** 1) Lo hecho en esta PC se sabe por el `reflog` de git (los commits hechos acá tienen su entrada `commit`; lo traído de GitHub, no); lo del avance solo, porque Iridium anota los commits de cada turno suyo al terminar. Nada se escribe en el repositorio de los proyectos (ni marcas en los mensajes ni notas de git). 2) Lo que vino de la otra PC dice «Otra PC», sin su nombre: git no lo guarda; lo que hizo el avance solo allá también es «Otra PC». 3) Las versiones de Acerca de son las que se abrieron en esta PC (se anotan desde ahora en `novedades.json`); lo anterior va plegado por línea (1.7, 1.6…). Lo visto se guarda por PC en los datos de Iridium.
+**Motivo:** sale de lo que ya está, sin pedirle nada a la IA ni tocar los proyectos, y funciona igual con commits hechos a mano o por otra herramienta.
+**Consecuencias:** la maqueta mostraba el nombre de la otra PC; queda «Otra PC» hasta que Iridium sepa ese nombre por otro lado. Un commit de un chat tuyo hecho mientras el avance solo trabajaba en el mismo proyecto sale resaltado como del avance solo.

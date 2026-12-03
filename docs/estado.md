@@ -48,9 +48,10 @@
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-373, D-249) | en curso |
 | Demo (`modulos/demo/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-374, D-250) | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, el diseño técnico de Novedades** (avance solo, D-253): de dónde sale cada lista, de quién es cada commit (lo dice git en esta PC y lo que anota el avance solo; lo de la otra PC dice «Otra PC», sin su nombre) y dónde se guarda lo visto (por PC, en los datos de Iridium). Sigue NV-I1, el changelog de Iridium en Acerca de.
 **2026-12-03, Frentes dice por qué un frente no avanza solo** (avance solo, T-179): al pasar el mouse por una tarjeta sin robot dice el motivo (apagada, en pausa, te espera, te necesita, sin evaluar o de un tamaño que Ajustes no deja), y con el avance solo apagado aparece arriba un aviso con **Prender**. Se mira en Q-381.
 **2026-12-03, la calidad de la vista de la Biblioteca** (avance solo): se usa entera con el teclado (Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan, y una biblioteca vacía, una entrada con BOM o una fecha que no existe ya se leen bien (el control marca la fecha). Qué sigue en el frente, en Q-380.
 **2026-12-03, el avance solo espera a que Iridium se actualice** (T-178): con una actualización en camino no toma pasos nuevos; lo que está en marcha termina, Iridium se reinicia sola y el avance sigue con la versión nueva. Se mira en Q-379. Anotado T-179: que Frentes diga por qué un frente no muestra el robot (opción C del chat).
@@ -116,7 +117,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados
