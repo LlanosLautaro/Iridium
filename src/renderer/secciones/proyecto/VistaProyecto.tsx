@@ -2,6 +2,7 @@
 // conversación siempre a la derecha. Su borde se arrastra (o se mueve con las flechas) y el proyecto recuerda su ancho;
 // doble clic vuelve al de entrada. Todo lo que se ve es del proyecto abierto. Cambiar de sección no recarga nada.
 import { type CSSProperties, useEffect } from 'react'
+import type { TarjetaProyecto } from '../../../compartido/puente'
 import { type SeccionProyecto, tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { PanelConsolas } from '../../marco/Consolas'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
@@ -13,6 +14,7 @@ import { Diseno } from './diseno/Diseno'
 import { Git } from './Git'
 import { IdeasProyecto } from './IdeasProyecto'
 import { Mapa, precargarMapa } from './Mapa'
+import { mismaCarpeta, useCopias } from './Paralelo'
 import { Resumen } from './Resumen'
 import { Revision } from './Revision'
 import { Scripts } from './Scripts'
@@ -44,6 +46,17 @@ function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
     case 'diseno':
       return <Diseno ruta={ruta} />
   }
+}
+
+/**
+ * La conversación de la derecha: la del proyecto o, si se eligió en el selector, la de un frente en paralelo (PA-7).
+ * Una copia que ya terminó vuelve al chat del proyecto.
+ */
+function ChatDelProyecto({ p }: { p: TarjetaProyecto }) {
+  const chatEn = usarEstado((s) => vistaDe(s.vistas, p.ruta).chatEn)
+  const copias = useCopias(p.ruta)
+  const en = chatEn ? (copias.find((c) => mismaCarpeta(c.carpeta, chatEn))?.carpeta ?? null) : null
+  return <Conversacion key={en ?? p.ruta} p={p} en={en} />
 }
 
 export function VistaProyecto() {
@@ -138,7 +151,7 @@ export function VistaProyecto() {
       </section>
       <Divisor vista={{ proyecto: ruta }} ancho={ancho} />
       <aside className="chat" aria-label="Conversación">
-        <Conversacion key={p.ruta} p={p} />
+        <ChatDelProyecto p={p} />
       </aside>
     </main>
   )

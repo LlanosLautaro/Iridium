@@ -858,12 +858,17 @@ export type PuedeParalelo = { tipo: 'puede' } | { tipo: 'ya' } | { tipo: 'no'; m
 
 /** Un frente en paralelo, como lo muestran el selector y Git (PA-7, PA-8). */
 export interface CopiaParalelo {
+  /** La clave del frente (su carpeta en `docs/modulos/`). */
   frente: string
+  /** Su nombre, como lo dice la tabla de Módulos («Galería»); la clave si no se encuentra. */
+  nombre: string
   /** La carpeta de la copia: es la ruta de su conversación. */
   carpeta: string
   trabajando: boolean
   /** La carpeta ya no está (borrada a mano). */
   falta: boolean
+  /** La rama del proyecto con la que se junta (para «Juntar con la IA»). */
+  base: string
   juntado: { cuando: number; commits: number } | null
   choca: { cuando: number; archivos: string[] } | null
   desde: number

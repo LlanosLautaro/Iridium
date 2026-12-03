@@ -345,8 +345,9 @@ function BarraTitulo() {
   const nuevas = useRef(new Set<string>())
   // Las guardadas que siguen en la carpeta, más las sesiones que arrancaron sin abrir el proyecto y el abierto.
   const rutas = guardadas.filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
-  for (const r of [...fichas.map((f) => f.ruta), ...(abierto ? [abierto] : [])])
-    if (!rutas.includes(r)) rutas.push(r)
+  // La sesión de la copia de un frente en paralelo (PA-7) no es un proyecto: se ve en el selector de su conversación.
+  const sesiones = fichas.map((f) => f.ruta).filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
+  for (const r of [...sesiones, ...(abierto ? [abierto] : [])]) if (!rutas.includes(r)) rutas.push(r)
   /**
    * El arrastre propio de las pestañas (Pulido, D-197), como la maqueta (`pulido.js`): la pestaña sigue al mouse y las
    * que pasa se corren para dejarle lugar; al soltar queda ahí y el orden se guarda; Escape la vuelve a su lugar.

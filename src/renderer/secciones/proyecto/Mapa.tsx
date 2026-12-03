@@ -20,6 +20,7 @@ import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
 import { avanceDelFrente, frentesConAvance, frentesSiPrendiera, motivoSinAvance, queSigue } from './frentes'
+import { BotonParalelo, mismaCarpeta } from './Paralelo'
 
 type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
 
@@ -76,6 +77,14 @@ function useMapa(ruta: string): MapaProyecto | null {
   }, [ruta])
   useEffect(leer, [leer])
   useDocsCambian(ruta, leer)
+  // Empezar, juntar o terminar un frente en paralelo cambia lo que dice cada cabecera (PA-6).
+  useEffect(
+    () =>
+      window.iridium.alCambiarParalelo((x) => {
+        if (mismaCarpeta(x.ruta, ruta)) leer()
+      }),
+    [leer, ruta],
+  )
   return mapa
 }
 
@@ -609,6 +618,7 @@ function VistaFrente({ ruta, f, otros }: { ruta: string; f: FrenteMapa; otros: F
         <span className={f.estado === 'otro' ? 'estado-frente fuera' : 'estado-frente'}>
           {archivado(f) ? 'Archivado' : ESTADO_FRENTE[f.estado] || f.estadoTexto}
         </span>
+        <BotonParalelo ruta={ruta} f={f} porHacer={!archivado(f) && queSigue(f.pasos) !== null} />
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
       </div>
       <ALaVez f={f} otros={otros} />

@@ -771,7 +771,11 @@ export function registrarPuente(s: Servicios): Puente {
   }
   ipcMain.handle(CANALES.paralelo, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
-    return paralelo ? paralelo.vista(r) : []
+    const v = paralelo ? await paralelo.vista(r) : []
+    if (v.length === 0) return v
+    // El nombre de cada frente, como lo dice la tabla de Módulos (el selector y Git lo muestran así).
+    const frentes = await frentesDelMapa(r).catch(() => [])
+    return v.map((c) => ({ ...c, nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente }))
   })
   ipcMain.handle(
     CANALES.paraleloEmpezar,

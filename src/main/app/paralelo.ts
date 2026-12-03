@@ -117,9 +117,11 @@ export class Paralelo {
   async vista(proyecto: string): Promise<CopiaVista[]> {
     return (await this.de(proyecto)).map((c) => ({
       frente: c.frente,
+      nombre: c.frente,
       carpeta: c.carpeta,
       trabajando: this.d.trabajando(c.carpeta),
       falta: !existsSync(c.carpeta),
+      base: c.base,
       juntado: c.juntado ?? null,
       choca: c.choca ?? null,
       desde: c.desde,

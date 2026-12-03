@@ -166,7 +166,8 @@ test('Pendientes dice de qué frente es cada pregunta, y Aprobar provisionalment
   const texto = await readFile(respuesta, 'utf8')
   expect(texto).toContain('**Opción:** Aprobada provisionalmente: seguí como si anduviera todo')
   expect(texto).toContain('- [x] Abre la galería.')
-  expect(texto).toContain('- [ ] Las miniaturas se ven.')
+  // Aprobar provisionalmente marca todo como bien, también lo que no se tildó (R-143).
+  expect(texto).toContain('- [x] Las miniaturas se ven.')
   await win.screenshot({ path: 'test-results/i8-provisional.png' })
 
   // La IA la procesa: la prueba sigue abierta con `provisional` y pasa al final, plegada, sin contar (D-230).

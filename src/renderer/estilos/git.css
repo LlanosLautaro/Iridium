@@ -410,3 +410,16 @@
 .git-quedarme {
   margin-left: calc(-1 * var(--esp-2));
 }
+
+/* Lo que se juntó de cada frente en paralelo y lo que no se pudo juntar (PA-8) */
+.git-paralelo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: 0 var(--esp-3) var(--esp-3);
+}
+.git-juntado {
+  margin: 0;
+  color: var(--texto-2);
+  font: var(--estilo-meta);
+}

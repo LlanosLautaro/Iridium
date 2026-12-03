@@ -675,3 +675,46 @@
 .chat.soltando .compositor {
   opacity: 0.35;
 }
+
+/* El selector de En paralelo (PA-7): el chat del proyecto y cada frente, con su punto. Va en su propia fila, arriba
+   del título: en el panel angosto, al lado lo dejaba sin lugar */
+.cab-conv:has(.selector-paralelo) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.selector-paralelo {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin-left: calc(var(--esp-2) * -1);
+}
+.selector-paralelo > button {
+  max-width: 100%;
+}
+.selector-paralelo .nombre-paralelo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.selector-paralelo .fila-paralelo {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--esp-3);
+}
+.selector-paralelo .fila-paralelo .nombre-paralelo {
+  flex: 1;
+}
+.selector-paralelo .hueco-punto {
+  width: 7px;
+  flex: none;
+}
+.selector-paralelo .falta .nombre-paralelo {
+  color: var(--texto-3);
+}
+/* Lo que dice la conversación de un frente en paralelo: la copia que falta o lo que no se pudo juntar (PA-8) */
+.aviso-copia {
+  flex: none;
+  margin: 0 var(--esp-4) var(--esp-2);
+}

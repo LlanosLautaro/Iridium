@@ -612,3 +612,18 @@
   padding-left: var(--esp-5);
   color: var(--texto-3);
 }
+
+/* Trabajar en paralelo o por qué no, en la cabecera del frente (PA-6), antes de «Avanza sola» */
+.cab-frente .paralelo-frente {
+  margin-left: auto;
+}
+.cab-frente .paralelo-frente + .avance-frente {
+  margin-left: 0;
+}
+.cab-frente .motivo-paralelo {
+  color: var(--texto-3);
+  font: var(--estilo-meta);
+}
+.cab-frente .paralelo-error {
+  flex-basis: 100%;
+}

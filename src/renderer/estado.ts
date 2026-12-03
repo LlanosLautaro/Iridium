@@ -105,6 +105,8 @@ export interface VistaProyecto {
   pestanaMapa: string | null
   /** El Mapa muestra también los frentes archivados: en uso y sin nada por hacer (R-91, D-152). */
   mapaArchivados: boolean
+  /** La conversación que se ve a la derecha: la carpeta de la copia de un frente en paralelo; null = el chat del proyecto (PA-7). */
+  chatEn: string | null
 }
 
 const VISTA_INICIAL: VistaProyecto = {
@@ -123,6 +125,7 @@ const VISTA_INICIAL: VistaProyecto = {
   maqueta: null,
   pestanaMapa: null,
   mapaArchivados: false,
+  chatEn: null,
 }
 
 /** Hasta dónde se recuerda para volver. */
@@ -769,6 +772,8 @@ function aLaVista(s: Pick<EstadoApp, 'seccion' | 'proyectoAbierto' | 'lista'>, r
 function conAviso(s: EstadoApp, ruta: string, ficha: FichaSesion | null): AvisoSesion[] {
   const antes = s.fichas.find((f) => f.ruta === ruta)
   if (!ficha || ficha.estado === 'trabajando' || ficha.fondo?.length || aLaVista(s, ruta)) return s.avisos
+  // La copia de un frente en paralelo (PA-7) no es un proyecto de la lista: su estado lo dice el selector.
+  if (s.lista?.tipo === 'lista' && !tarjetaDe(s.lista, ruta)) return s.avisos
   const preguntas = ficha.preguntas.length
   const frenan = ficha.preguntas.filter((q) => q.frena).length
   const aviso = s.avisos.find((a) => a.ruta === ruta)

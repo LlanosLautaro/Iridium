@@ -56,6 +56,7 @@ import { type EnVisor, FichaCita, FichasCompositor, FichasEnviadas, Visor } from
 import { MedidorContexto, ModeloYEsfuerzo } from './AjustesIa'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { tocarEnlace } from './enlaces'
+import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
 import { Captura } from './Revision'
 
 /** Dónde quedó cada conversación: la posición y si estaba pegada al final (para seguir lo que llega). */
@@ -1046,15 +1047,21 @@ export function Conversacion({
   p,
   chat,
   sobre = null,
+  en = null,
 }: {
   p: TarjetaProyecto
   chat?: 'ideas' | 'skills'
   sobre?: Sobre | null
+  /** La carpeta de la copia de un frente en paralelo cuya conversación se ve (PA-7); null = la del proyecto. */
+  en?: string | null
 }) {
   const general = chat !== undefined
   // Una carpeta simple (W-3, D-095) no tiene `estado.md`: no hay próximo paso que seguir, solo lo que se le pida.
   const simple = !general && p.framework === null
-  const ruta = p.ruta
+  // La conversación de un frente en paralelo es como cualquier otra, con la carpeta de su copia (PA-7).
+  const ruta = en ?? p.ruta
+  const copias = useCopias(p.ruta)
+  const frenteEn = en ? (copias.find((x) => mismaCarpeta(x.carpeta, en))?.nombre ?? null) : null
   const c = usarEstado((s) => s.conversaciones[ruta])
   const ficha = usarEstado((s) => fichaDe(s.fichas, ruta))
   const ponerConversacion = usarEstado((s) => s.ponerConversacion)
@@ -1200,7 +1207,8 @@ export function Conversacion({
     // La línea sale solo si la espera se nota: lo ya mirado contesta enseguida.
     const reloj = setTimeout(() => setLineaGit('esperando'), 200)
     try {
-      const alDia = await window.iridium.ponerseAlDia(ruta).catch(() => null)
+      // Una copia no se pone al día con GitHub: Iridium le trae lo del proyecto antes de cada turno (D-254 › 5).
+      const alDia = en ? null : await window.iridium.ponerseAlDia(ruta).catch(() => null)
       clearTimeout(reloj)
       setLineaGit(alDia?.aviso ? `Se mandó sin estar al día con GitHub: ${alDia.aviso}` : null)
       await window.iridium.seguir(ruta, enBlanco ? { ...pedido, nueva: true } : pedido)
@@ -1531,13 +1539,18 @@ export function Conversacion({
               : ''
         }${esDeCodex(c.id) ? ' · con Codex' : ''}`
       : null
+  // Debajo del título, de qué frente es (PA-7), también en blanco o antes de su primera respuesta.
+  const subtituloVisto = frenteEn
+    ? [`En paralelo · ${frenteEn}`, subtitulo].filter(Boolean).join(' · ')
+    : subtitulo
 
   return (
     <>
       <div ref={cabecera} className="cab-conv">
+        {!general && <SelectorParalelo proyecto={p.ruta} actual={en} />}
         <div className="nombre-conv">
           {titulo && <b title={titulo}>{titulo}</b>}
-          {subtitulo && <span title={subtitulo}>{subtitulo}</span>}
+          {subtituloVisto && <span title={subtituloVisto}>{subtituloVisto}</span>}
         </div>
         <Anteriores ruta={ruta} actual={enBlanco ? null : (c?.id ?? null)} trabajando={trabajando} />
         {!sinConversacion && (
@@ -1575,6 +1588,7 @@ export function Conversacion({
           </button>
         )}
       </div>
+      {en && <AvisoCopia proyecto={p.ruta} carpeta={en} />}
       {c ? (
         <Hilo
           c={enBlanco ? { ...c, entradas: [], anteriores: 0 } : c}

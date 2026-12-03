@@ -22,6 +22,7 @@ import { usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { useDocsCambian } from './enlaces'
+import { ParaleloEnGit } from './Paralelo'
 import { PublicarGithub, SinRepositorio } from './PublicarGithub'
 import { QuedarmeConLaNube } from './QuedarmeConLaNube'
 
@@ -790,6 +791,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
               : null
           }
         />
+        <ParaleloEnGit ruta={ruta} />
         {aviso && (
           <div className="git-aviso">
             <div
