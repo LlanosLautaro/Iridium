@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx`
 
@@ -40,6 +40,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
 - [x] El interruptor general del avance solo, en Ajustes › Capacidades (D-217)
 - [x] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (D-220, Q-353)
+- [x] Que el avance solo espere a que Iridium se actualice (T-178, chico)
+- [ ] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

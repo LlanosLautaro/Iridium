@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   actualizarSolo,
+  avanceEsperaActualizar,
   estadoActualizar,
   queHacerSolo,
   SOLO,
@@ -225,4 +226,29 @@ setInterval(() => {}, 1000)`,
     expect(vigia.ultimo()).toMatchObject({ armando: false, fallo: null })
     expect(() => process.kill(marca?.pid ?? 0, 0)).toThrow()
   }, 30_000)
+})
+
+describe('El avance solo espera a la actualización (T-178)', () => {
+  it('no toma pasos nuevos con una versión lista, commits para armar o un armado en curso', () => {
+    expect(avanceEsperaActualizar({ sinArmar: base, version })).toBe(true)
+    expect(avanceEsperaActualizar({ sinArmar: { ...base, pendiente }, version: null })).toBe(true)
+    expect(avanceEsperaActualizar({ sinArmar: { ...base, armando: true }, version: null })).toBe(true)
+  })
+
+  it('sigue si no hay nada que Actualizar solo vaya a hacer: así nunca queda quieto para siempre', () => {
+    expect(avanceEsperaActualizar({ sinArmar: base, version: null })).toBe(false)
+    expect(avanceEsperaActualizar({ sinArmar: null, version: null })).toBe(false)
+    // Cambios sin commitear, un armado que falló o lo que `pnpm volver` retuvo: no se arma solo.
+    expect(avanceEsperaActualizar({ sinArmar: { ...base, pendiente, limpio: false }, version: null })).toBe(
+      false,
+    )
+    const fallo = { fecha: '2026-11-15T10:00:00', motivo: 'No se pudo armar.' }
+    expect(avanceEsperaActualizar({ sinArmar: { ...base, pendiente, fallo }, version: null })).toBe(false)
+    expect(
+      avanceEsperaActualizar({ sinArmar: { ...base, pendiente, retenido: 'abc1234' }, version: null }),
+    ).toBe(false)
+    // Una versión que ya no entró no se reintenta sola.
+    const noEntro = { fecha: '2026-11-15T10:00:00', motivo: 'Archivo en uso.' }
+    expect(avanceEsperaActualizar({ sinArmar: base, version: { ...version, noEntro } })).toBe(false)
+  })
 })

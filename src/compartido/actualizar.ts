@@ -91,6 +91,21 @@ export function queHacerSolo(d: DatosSolo): 'armar' | 'reiniciar' | null {
   return null
 }
 
+/**
+ * Si el avance solo espera a la actualización (T-178): con algo que Actualizar solo va a hacer (armar o reiniciar) o
+ * armándose, no toma pasos nuevos; los que están en marcha terminan, Iridium se reinicia con la versión nueva y el avance
+ * sigue al volver a abrir. Lo que Actualizar solo no haría (cambios sin commitear, un armado que falló, lo retenido, una
+ * versión que no entró) no lo frena: si no, quedaría quieto para siempre.
+ */
+export function avanceEsperaActualizar(d: {
+  sinArmar: SinArmar | null
+  version: VersionNueva | null
+}): boolean {
+  if (d.sinArmar?.armando) return true
+  const fallido = d.sinArmar?.fallo ? (d.sinArmar.pendiente?.commit ?? null) : null
+  return queHacerSolo({ ...d, iaIridiumOcupada: false, algunaOcupada: false, fallido }) !== null
+}
+
 /** Cuánto se espera para volver a intentar publicar la misma versión (sin internet, GitHub caído). */
 export const REINTENTO_PUBLICAR_MS = 6 * 60 * 60 * 1000
 

@@ -3,7 +3,7 @@ import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
 import { type BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { z } from 'zod'
-import { actualizarSolo } from '../../compartido/actualizar'
+import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
@@ -803,6 +803,26 @@ export function registrarPuente(s: Servicios): Puente {
     return estadoMotor.modelos.some((x) => x.id === m) ? m : null
   }
   // El avance solo (frente Frentes, D-178): con Iridium sin usar, toma de a un paso marcado `sola`.
+  // Con una actualización en camino, no toma nada nuevo (T-178): lo que está en marcha termina, Actualizar solo reinicia
+  // y el avance sigue con la versión nueva. Si Actualizar solo está apagado (las pruebas), no frena.
+  const actualizarSoloPrendido = actualizarSolo(process.env.IRIDIUM_ACTUALIZAR_SOLO) !== null
+  let esperabaActualizar = false
+  const esperaActualizar = (): boolean => {
+    const espera =
+      actualizarSoloPrendido &&
+      avanceEsperaActualizar({
+        sinArmar: s.sinArmar?.ultimo() ?? null,
+        version: s.versionNueva?.ultima() ?? null,
+      })
+    if (espera !== esperabaActualizar)
+      s.registro.escribir(
+        espera
+          ? 'Avance solo: espera a que Iridium se actualice'
+          : 'Avance solo: sigue (sin actualización pendiente)',
+      )
+    esperabaActualizar = espera
+    return espera
+  }
   const avance = new AvanceSolo({
     ajuste: async () => (await s.config.leer()).avanceSolo,
     apagados: async () => (await s.config.leer()).avanceApagado,
@@ -835,7 +855,7 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (t) => s.registro.escribir(t),
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
-    quieto: () => apagado.estaArmado,
+    quieto: () => apagado.estaArmado || esperaActualizar(),
   })
 
   /** Lo que muestra el arranque cambió: se manda a la ventana (una vez aunque lo pidan varios juntos). */

@@ -885,3 +885,12 @@ Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea 
 Estado: hecho · Frente: OpenAI · Idea: usuario · Fecha: 2026-12-03 · Origen: Q-369
 En Q-369 el usuario pidió elegir su modelo favorito para el avance solo, una vez, en las opciones (D-252): «Trabaja con» pasa de «Claude · la IA de cada proyecto» a un menú con los modelos de Claude y de Codex que hay en la PC. Chico a mediano: el ajuste, el menú, el avance y la conversación que abre.
 Hecho el 2026-12-03 (OA-I2, D-252); se mira en Q-377.
+
+## T-178 — Que el avance solo espere a que Iridium se actualice
+Estado: hecho · Frente: Frentes · Idea: usuario · Fecha: 2026-12-03 · Origen: pedido del usuario del 2026-12-03 · Tamaño: chico
+Pedido del usuario: el avance solo debería frenar cuando hay una actualización, para que Iridium se actualice, y seguir al volver a abrir. Hasta ahora, con varios pasos seguidos, Actualizar solo (que reinicia solo con ninguna IA trabajando) podía no encontrar nunca el momento.
+Hecho el 2026-12-03: con una versión lista, commits para armar o un armado en curso, el avance solo no toma nada nuevo; lo que está en marcha termina, Iridium se reinicia con la versión nueva y el avance sigue solo. Lo que Actualizar solo no haría (cambios sin commitear, un armado que falló, una versión que no entró) no lo frena. Se mira en Q-379.
+
+## T-179 — Que Frentes diga por qué un frente no avanza solo
+Estado: pendiente · Frente: Frentes · Idea: usuario · Fecha: 2026-12-03 · Origen: pregunta del usuario del 2026-12-03
+Hoy una tarjeta sin preguntas ni robot se ve igual si el avance solo está apagado en Ajustes, si el paso que sigue te necesita (no está marcado `sola`) o si todavía no se evaluó. Elegida en el chat la opción C: un aviso en Frentes cuando está apagado en Ajustes («Avance solo apagado · Prender») y, al pasar el mouse por la tarjeta, el motivo («te necesita: …», «sin evaluar», «en pausa»).

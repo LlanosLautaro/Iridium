@@ -51,12 +51,20 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, el avance solo espera a que Iridium se actualice** (T-178): con una actualización en camino no toma pasos nuevos; lo que está en marcha termina, Iridium se reinicia sola y el avance sigue con la versión nueva. Se mira en Q-379. Anotado T-179: que Frentes diga por qué un frente no muestra el robot (opción C del chat).
 **2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
 **2026-12-03, los subagentes a la vista, aprobados provisionalmente** (Q-376, T-156, D-247): quedan dados por probados; la pregunta sigue al final de la Bandeja para cuando lo veas con el uso.
 **2026-12-03, Aprobar provisionalmente marca todo como bien** (R-143): al tocarlo en una prueba, la respuesta guarda todas sus casillas marcadas (las notas se conservan), así se lee como lo que es: aprobada por ahora.
 
 ## Preguntas abiertas
+- **Q-379 — Mirá que el avance solo deja actualizar a Iridium, cuando te pase**
+  Tipo: prueba · Frente: Frentes
+  Contexto: con el avance solo prendido y la versión nueva (abajo, **Actualizar**). Se ve cuando hay una actualización mientras el avance solo trabaja (por ejemplo, de noche, después de un commit en Iridium). Detalle: T-178.
+  - [ ] Con una actualización esperando, el avance solo no empieza pasos nuevos (en el aviso al volver no hay pasos tomados después de que apareció)
+  - [ ] Cuando terminan los que estaban en marcha, Iridium se actualiza sola
+  - [ ] Con la versión nueva abierta, el avance solo vuelve a tomar pasos
+
 - **Q-378 — Mirá qué dice la IA mientras trabaja**
   Tipo: prueba · Frente: Paridad
   Contexto: con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en cualquier proyecto pedile algo que la haga usar varias herramientas (por ejemplo, «Corré las pruebas y contame cómo salieron»). Detalle: `modulos/paridad/ux.md` › Tercera parte.
@@ -95,7 +103,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y la calidad de la vista de la Biblioteca. Con Q-378, dar por mirado el grupo en marcha (T-141).
+Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251), la calidad de la vista de la Biblioteca y T-179 (Frentes dice por qué un frente no avanza solo). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados
