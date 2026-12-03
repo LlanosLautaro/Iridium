@@ -87,6 +87,7 @@ describe('en vivo', () => {
       tipo: 'herramienta',
       accion: 'Le pidió a un agente',
       objeto: 'Revisar los documentos',
+      ahora: 'Delegando en un agente',
       agente: base(),
     })
     // Las otras herramientas, como antes.

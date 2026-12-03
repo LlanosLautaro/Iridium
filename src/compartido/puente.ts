@@ -555,7 +555,15 @@ export type Entrada =
    */
   | { tipo: 'ia'; id: string; html: string; cuando: number | null; final?: boolean }
   /** `agente`: le pasó una tarea a un subagente; se pone al día mientras trabaja (T-156). */
-  | { tipo: 'herramienta'; id: string; accion: string; objeto: string | null; agente?: AgenteTrabajo }
+  | {
+      tipo: 'herramienta'
+      id: string
+      accion: string
+      objeto: string | null
+      /** Lo que dice mientras la usa: «Corriendo las pruebas» (T-141). */
+      ahora?: string
+      agente?: AgenteTrabajo
+    }
   | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error'; texto: string }
   /**
    * Errores del motor con qué hacer (F-5): sin sesión iniciada (con Reintentar: `reintentar` es el texto que no se

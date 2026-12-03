@@ -7,7 +7,8 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
-import type { ConectorSesion, EstadoConector } from '../../compartido/capacidades'
+import { CONECTOR_PC, type ConectorSesion, type EstadoConector } from '../../compartido/capacidades'
+import { ahoraDeArchivo, ahoraDeComando } from '../../compartido/en-vivo'
 import {
   type AjusteIa,
   type ContextoConversacion,
@@ -316,7 +317,14 @@ export function herramientasDe(item: Json, carpeta: string): MensajeMotor[] {
   }
   switch (item?.type) {
     case 'commandExecution':
-      return [{ tipo: 'herramienta', accion: 'Ejecutó', objeto: comandoVisible(item.command) }]
+      return [
+        {
+          tipo: 'herramienta',
+          accion: 'Ejecutó',
+          objeto: comandoVisible(item.command),
+          ahora: ahoraDeComando(typeof item.command === 'string' ? item.command : null),
+        },
+      ]
     case 'fileChange':
       return ((item.changes ?? []) as Json[]).map((c) => ({
         tipo: 'herramienta' as const,
@@ -327,19 +335,35 @@ export function herramientasDe(item: Json, carpeta: string): MensajeMotor[] {
               ? 'Borró'
               : 'Editó',
         objeto: ruta(String(c.path)),
+        ahora: ahoraDeArchivo(String(c.path)),
       }))
     case 'mcpToolCall':
-      return [{ tipo: 'herramienta', accion: 'Usó', objeto: `${item.server} · ${item.tool}` }]
+      return [
+        {
+          tipo: 'herramienta',
+          accion: 'Usó',
+          objeto: `${item.server} · ${item.tool}`,
+          ahora: item.server === CONECTOR_PC ? 'Usando la PC' : 'Usando una herramienta',
+        },
+      ]
     case 'webSearch':
       return [
         {
           tipo: 'herramienta',
           accion: 'Buscó en la web',
           objeto: item.query ? corto(String(item.query)) : null,
+          ahora: 'Buscando en la web',
         },
       ]
     case 'imageView':
-      return [{ tipo: 'herramienta', accion: 'Miró', objeto: item.path ? ruta(String(item.path)) : null }]
+      return [
+        {
+          tipo: 'herramienta',
+          accion: 'Miró',
+          objeto: item.path ? ruta(String(item.path)) : null,
+          ahora: 'Leyendo',
+        },
+      ]
     default:
       return []
   }

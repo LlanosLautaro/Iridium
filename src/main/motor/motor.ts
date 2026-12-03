@@ -32,7 +32,7 @@ export type MensajeMotor =
    * Una herramienta que usó la IA, en palabras: «Leyó» `docs/estado.md`. `agente`: le pasó una tarea a un subagente
    * (T-156); lo que hace después llega con el evento `agente`.
    */
-  | { tipo: 'herramienta'; accion: string; objeto: string | null; agente?: AgenteTrabajo }
+  | { tipo: 'herramienta'; accion: string; objeto: string | null; ahora?: string; agente?: AgenteTrabajo }
   /** El usuario la detuvo (así queda en el historial). */
   | { tipo: 'detenida' }
 
@@ -533,7 +533,8 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                 }),
             ]
           : [
-              () => emitir({ tipo: 'herramienta', accion: 'Leyó', objeto: 'docs/estado.md' }),
+              () =>
+                emitir({ tipo: 'herramienta', accion: 'Leyó', objeto: 'docs/estado.md', ahora: 'Leyendo' }),
               () =>
                 emitir({
                   tipo: 'ia',
@@ -543,7 +544,12 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                 }),
               async () => {
                 await o.alTurno?.(carpeta, texto)
-                emitir({ tipo: 'herramienta', accion: 'Editó', objeto: 'docs/estado.md' })
+                emitir({
+                  tipo: 'herramienta',
+                  accion: 'Editó',
+                  objeto: 'docs/estado.md',
+                  ahora: 'Editando la documentación',
+                })
               },
               () =>
                 emitir({
@@ -591,6 +597,26 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
             () => avisar({ estado: 'listo', tokens: 12_500, duracionMs: 5_000 }),
           )
         }
+        // «en vivo» (T-141): corre las pruebas y guarda en Git, dos herramientas seguidas, antes de responder.
+        if (!comando && /en vivo/i.test(texto))
+          pasos.splice(
+            pasos.length - 1,
+            0,
+            () =>
+              emitir({
+                tipo: 'herramienta',
+                accion: 'Ejecutó',
+                objeto: 'pnpm test',
+                ahora: 'Corriendo las pruebas',
+              }),
+            () =>
+              emitir({
+                tipo: 'herramienta',
+                accion: 'Ejecutó',
+                objeto: 'git commit',
+                ahora: 'Guardando en Git',
+              }),
+          )
         // R-72: un hook de fin de turno que le pide algo más a la IA: responde, sigue con una herramienta y responde de nuevo.
         if (!comando && /hook/i.test(texto))
           pasos.splice(

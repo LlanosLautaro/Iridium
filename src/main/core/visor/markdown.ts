@@ -21,7 +21,9 @@ export interface EntornoRender {
   scripts?: { linea: number; hasta: number; id: string }[]
 }
 
-const md = new MarkdownIt({ html: false, linkify: false, typographer: false, breaks: true })
+const md = new MarkdownIt({ html: false, linkify: true, typographer: false, breaks: true })
+// Una dirección suelta con `http(s)://` es un enlace (R-144); sin eso no: `estado.md` no es el sitio de Moldavia.
+md.linkify.set({ fuzzyLink: false, fuzzyEmail: false, fuzzyIP: false })
 const esc = md.utils.escapeHtml
 
 md.renderer.rules.table_open = () => '<div class="gp-tabla-caja"><table>\n'

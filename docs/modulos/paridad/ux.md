@@ -210,7 +210,7 @@ Ninguna: Ajuste, Fila (PZ), Señal e Interruptor del sistema. El control de esti
 # Tercera parte: la IA trabajando (T-140, T-141)
 
 **Fecha:** 2026-12-02
-**Estado:** propuesta, se mira en Q-360
+**Estado:** aprobada en Q-360 (T-140 descartada); el grupo en marcha, en el código (T-141, 2026-12-03)
 > Maqueta: Diseño › Paridad (propuesta) › La IA trabajando (`diseno/pantallas/paridad-en-vivo.html`). Viene de R-110.
 
 ## Qué cambia
@@ -225,7 +225,7 @@ Salen de lo que Iridium ya recibe de cada herramienta; no gastan uso.
 
 ## Accesibilidad
 - El grupo en marcha es una región viva (`status`): el lector de pantalla dice el texto nuevo cuando cambia, no cada herramienta.
-- Con el movimiento reducido, la ruedita no gira.
+- La ruedita gira siempre, como el resto de la app (D-197: Iridium no sigue las animaciones apagadas de Windows).
 
 ## Piezas de UI nuevas
 Ninguna: el proceso, las herramientas y la ruedita de Trabajando son los de la conversación; cambian solo la letra de las notas y el texto del grupo en marcha.

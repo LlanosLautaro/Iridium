@@ -34,6 +34,7 @@ import {
   NOMBRE_CONECTOR,
 } from '../../compartido/capacidades'
 import type { CapacidadesMotor, ComandoMotor, Pisa } from '../../compartido/comandos'
+import { ahoraDeHerramienta } from '../../compartido/en-vivo'
 // Solo tipos de la app: así las herramientas de `tools/` cargan este archivo sin compilar.
 import type {
   AjusteIa,
@@ -416,13 +417,25 @@ function rutaCorta(ruta: string, carpeta: string): string {
   return r && !r.startsWith('..') && !isAbsolute(r) ? barras(r) : barras(ruta)
 }
 
-/** Una herramienta de Claude Code en palabras de la app: «Leyó» `docs/estado.md`. */
+/**
+ * Una herramienta de Claude Code en palabras de la app: «Leyó» `docs/estado.md`, y lo que dice mientras la usa,
+ * «Leyendo» (`ahora`, T-141).
+ */
 export function describirHerramienta(
   nombre: string,
   entrada: unknown,
   carpeta: string,
-): { accion: string; objeto: string | null } {
+): { accion: string; objeto: string | null; ahora: string } {
   const e = (entrada ?? {}) as Record<string, unknown>
+  return { ...hechoCon(nombre, e, carpeta), ahora: ahoraDeHerramienta(nombre, e) }
+}
+
+/** Lo que hizo con la herramienta: «Leyó» `docs/estado.md`. */
+function hechoCon(
+  nombre: string,
+  e: Record<string, unknown>,
+  carpeta: string,
+): { accion: string; objeto: string | null } {
   const texto = (k: string) => {
     const v = e[k]
     return typeof v === 'string' && v !== '' ? v : null
@@ -661,7 +674,7 @@ function agenteLanzado(
 export function pasosDeMensaje(contenido: unknown, carpeta: string): PasoAgente[] {
   return bloques(contenido).flatMap((b) =>
     b.type === 'tool_use' && typeof b.name === 'string'
-      ? [describirHerramienta(b.name, b.input, carpeta)]
+      ? [hechoCon(b.name, (b.input ?? {}) as Record<string, unknown>, carpeta)]
       : [],
   )
 }

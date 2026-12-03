@@ -112,9 +112,16 @@ function enTurnos(entradas: readonly Entrada[]): Turno[] {
   return turnos
 }
 
-function Herramientas({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[] }) {
+function Herramientas({
+  lista,
+  enVivo,
+}: {
+  lista: Extract<Entrada, { tipo: 'herramienta' }>[]
+  enVivo: boolean
+}) {
   const [abierta, setAbierta] = useState(false)
   const n = lista.length
+  if (enVivo) return <EnMarcha lista={lista} abierta={abierta} alTocar={() => setAbierta(!abierta)} />
   return (
     <div className="herramientas" data-abierta={abierta || undefined}>
       <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
@@ -126,6 +133,48 @@ function Herramientas({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta'
           {lista.map((h) => (
             <li key={h.id}>
               {/* El verbo entero (R-121): con un comando largo al lado, se partía en «Ejec-utó». */}
+              <span className="accion">{h.accion}</span>
+              {h.objeto && <span className="cod">{h.objeto}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+/**
+ * El grupo de herramientas en marcha (T-141): dice qué hace ahora, en palabras («Corriendo las pruebas» `pnpm test`),
+ * con la ruedita verde de Trabajando y cuántas usó antes en el grupo; desplegado, lo ya hecho.
+ */
+function EnMarcha({
+  lista,
+  abierta,
+  alTocar,
+}: {
+  lista: Extract<Entrada, { tipo: 'herramienta' }>[]
+  abierta: boolean
+  alTocar: () => void
+}) {
+  const ahora = lista.at(-1)
+  const antes = lista.slice(0, -1)
+  if (!ahora) return null
+  return (
+    <div
+      className="herramientas en-vivo"
+      data-abierta={(abierta && antes.length > 0) || undefined}
+      role="status"
+    >
+      <button type="button" aria-expanded={antes.length > 0 ? abierta : undefined} onClick={alTocar}>
+        <Icono nombre="sync" gira />
+        <span className="que">{ahora.ahora ?? ahora.accion}</span>
+        {ahora.objeto && <span className="cod">{ahora.objeto}</span>}
+        {antes.length > 0 && <span className="antes">· {antes.length} antes</span>}
+      </button>
+      {abierta && antes.length > 0 && (
+        <ul>
+          {antes.map((h) => (
+            <li key={h.id}>
               <span className="accion">{h.accion}</span>
               {h.objeto && <span className="cod">{h.objeto}</span>}
             </li>
@@ -313,12 +362,12 @@ type Paso = Extract<Entrada, { tipo: 'ia' | 'herramienta' }>
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
 /** Lo que la IA escribe y usa en el camino: las herramientas juntas y sus notas, en el riel del proceso. */
-function Pasos({ pasos }: { pasos: Paso[] }) {
+function Pasos({ pasos, enVivo = false }: { pasos: Paso[]; enVivo?: boolean }) {
   const partes: ReactNode[] = []
   let herramientas: Extract<Entrada, { tipo: 'herramienta' }>[] = []
-  const soltarHerramientas = () => {
+  const soltarHerramientas = (ultimo = false) => {
     const primera = herramientas[0]
-    if (primera) partes.push(<Herramientas key={primera.id} lista={herramientas} />)
+    if (primera) partes.push(<Herramientas key={primera.id} lista={herramientas} enVivo={ultimo && enVivo} />)
     herramientas = []
   }
   for (const e of pasos) {
@@ -342,7 +391,7 @@ function Pasos({ pasos }: { pasos: Paso[] }) {
       />,
     )
   }
-  soltarHerramientas()
+  soltarHerramientas(true)
   return <>{partes}</>
 }
 
@@ -350,7 +399,7 @@ function Pasos({ pasos }: { pasos: Paso[] }) {
  * El proceso de un turno (D-061): lo que la IA hizo y fue contando hasta su última herramienta, atenuado y sobre un
  * riel. Mientras trabaja se ve entero; al terminar con una respuesta queda plegado en una línea.
  */
-function Proceso({ pasos, plegable }: { pasos: Paso[]; plegable: boolean }) {
+function Proceso({ pasos, plegable, enVivo }: { pasos: Paso[]; plegable: boolean; enVivo: boolean }) {
   const [abierto, setAbierto] = useState(false)
   const h = pasos.filter((e) => e.tipo === 'herramienta').length
   const n = pasos.length - h
@@ -360,7 +409,7 @@ function Proceso({ pasos, plegable }: { pasos: Paso[]; plegable: boolean }) {
   if (!plegable)
     return (
       <div className="proceso-ia">
-        <Pasos pasos={pasos} />
+        <Pasos pasos={pasos} enVivo={enVivo} />
       </div>
     )
   return (
@@ -536,7 +585,9 @@ function Tramo({ entradas, ruta, enCurso }: { entradas: EntradaIa[]; ruta: strin
   const hayRespuesta = respuesta.some((e) => e.tipo === 'ia')
   return (
     <>
-      {pasos.length > 0 && <Proceso pasos={pasos} plegable={!enCurso && hayRespuesta} />}
+      {pasos.length > 0 && (
+        <Proceso pasos={pasos} plegable={!enCurso && hayRespuesta} enVivo={enCurso && enMarcha(entradas)} />
+      )}
       {sueltas.map((e) => (
         <Final key={e.id} e={e} ruta={ruta} />
       ))}
@@ -554,6 +605,15 @@ function Tramo({ entradas, ruta, enCurso }: { entradas: EntradaIa[]; ruta: strin
       )}
     </>
   )
+}
+
+/**
+ * ¿Lo último es una herramienta (no un subagente, que dice cómo va en su bloque)? Entonces el grupo en marcha dice qué
+ * hace y la línea «Trabajando» de abajo no se repite (T-141).
+ */
+function enMarcha(entradas: readonly Entrada[]): boolean {
+  const ultima = entradas.at(-1)
+  return ultima?.tipo === 'herramienta' && !ultima.agente
 }
 
 /** Un comentario de la Revisión en el hilo: una tarjeta que lo abre (W-R4). */
@@ -803,7 +863,7 @@ function Hilo({
       )}
       {turnos.length === 0 && !trabajando && vacio}
       <Turnos turnos={turnos} ruta={ruta} trabajando={trabajando} />
-      {trabajando && !ficha?.reintento && (
+      {trabajando && !ficha?.reintento && !enMarcha(c.entradas) && (
         <div className="ahora" role="status">
           <Icono nombre="sync" gira />
           Trabajando

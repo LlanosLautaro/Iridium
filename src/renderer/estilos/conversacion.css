@@ -209,6 +209,26 @@
 .herramientas li > .accion {
   flex: none;
 }
+/* T-141: el grupo en marcha dice qué hace ahora, con la ruedita verde de Trabajando (R-63). */
+.herramientas.en-vivo > button {
+  color: var(--texto-2);
+  min-width: 0;
+  max-width: 100%;
+}
+.herramientas.en-vivo .que {
+  flex: none;
+  color: var(--texto);
+}
+.herramientas.en-vivo > button > .cod {
+  margin-top: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.herramientas.en-vivo .antes {
+  flex: none;
+  font: var(--estilo-codigo);
+  color: var(--texto-3);
+}
 .cod {
   font: var(--estilo-codigo);
   color: var(--texto-2);
@@ -467,6 +487,13 @@
 }
 .herramientas[data-abierta] > button > svg {
   transform: rotate(90deg);
+}
+.herramientas.en-vivo > button > svg {
+  color: var(--bien);
+  transition: none;
+}
+.herramientas.en-vivo[data-abierta] > button > svg {
+  transform: none;
 }
 .falla-ia[data-tipo="resuelta"] > .ic {
   color: var(--texto-2);

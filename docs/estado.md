@@ -51,12 +51,21 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
 **2026-12-03, los subagentes a la vista, aprobados provisionalmente** (Q-376, T-156, D-247): quedan dados por probados; la pregunta sigue al final de la Bandeja para cuando lo veas con el uso.
 **2026-12-03, Aprobar provisionalmente marca todo como bien** (R-143): al tocarlo en una prueba, la respuesta guarda todas sus casillas marcadas (las notas se conservan), así se lee como lo que es: aprobada por ahora.
-**2026-12-03, lo que la IA dice en el camino queda como la respuesta** (Q-360): no se apaga (T-140 descartada); el grupo en marcha que dice qué hace la IA («Corriendo las pruebas») está aprobado y sigue pasarlo al código (T-141).
 
 ## Preguntas abiertas
+- **Q-378 — Mirá qué dice la IA mientras trabaja**
+  Tipo: prueba · Frente: Paridad
+  Contexto: con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en cualquier proyecto pedile algo que la haga usar varias herramientas (por ejemplo, «Corré las pruebas y contame cómo salieron»). Detalle: `modulos/paridad/ux.md` › Tercera parte.
+  - [ ] Mientras trabaja, la última línea del proceso dice qué hace en palabras («Leyendo», «Corriendo las pruebas»…), con la ruedita verde y lo que usa al lado
+  - [ ] Con varias herramientas seguidas, al lado dice «· N antes», y al tocarla se ven las anteriores
+  - [ ] Abajo ya no se repite «Trabajando · …» mientras se ve esa línea
+  - [ ] Al terminar, el proceso queda como siempre («Usó N herramientas»)
+  - [ ] En una respuesta de la IA con una dirección web suelta (https://…), se puede tocar y abre el navegador
+
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
@@ -86,8 +95,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Pasar al código el grupo en marcha de la maqueta de la IA trabajando (Paridad, T-141, chico; aprobado en Q-360): `modulos/paridad/estado.md` › Próximo paso. Después, lo que va solo en cada frente: la UX y el diseño técnico de la parte 3 de En paralelo (D-248), el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y la calidad de la vista de la Biblioteca.
-**Leer antes:** `modulos/paridad/estado.md`, `modulos/paridad/ux.md` › Tercera parte y la maqueta `diseno/pantallas/paridad-en-vivo.html`.
+Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y la calidad de la vista de la Biblioteca. Con Q-378, dar por mirado el grupo en marcha (T-141).
+**Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

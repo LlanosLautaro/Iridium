@@ -720,10 +720,11 @@ Descartada el 2026-12-03 (Q-360): el usuario quiere lo que la IA dice en el cami
 Hoy lo que la IA dice mientras trabaja («Ahora edito…») se ve igual que su respuesta final. Como en Claude Code o Codex, los intermedios irían más chicos o apagados, como si fuera respondiendo a medida que avanza; la respuesta final queda como está. Se prueba primero en una maqueta de la conversación.
 
 ## T-141 — Decir en vivo qué hace la IA («Buscando», «Leyendo», «Editando código»)
-Estado: pendiente · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
+Estado: hecho · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
 Evaluada el 2026-11-27: mediano, del Núcleo (la conversación). Las herramientas con nombre propio (buscar, leer, editar) ya dicen qué hacen y pueden tener su texto desde el primer día; el registro de unos días solo hace falta para los comandos de consola. El registro puede ir solo; los textos finales y cómo se ve el paso los mirás vos antes de pasarlos al código.
 Elegido el 2026-11-30 (en el chat): sin el registro de unos días. Las herramientas con nombre propio tienen su texto fijo y los comandos de consola, una lista corta por cómo empiezan (`git` → «Guardando en Git», `pnpm test` → «Corriendo las pruebas», `grep` → «Buscando», `pnpm build` → «Armando la app»…); lo que no está en la lista dice «Usando la consola» y se suma cuando aparezca. No gasta uso: sale de lo que Iridium ya recibe de cada herramienta. Va junto con T-140: una sola maqueta de la conversación con las dos cosas, que mirás como `Q-n`; con tu visto bueno, al código.
 Mientras la IA trabaja, el paso dice «Buscando» o «Editando código» en vez de «Usó N herramientas»; al terminar queda como hoy.
+Hecho el 2026-12-03: el último grupo de herramientas dice qué hace la IA ahora («Corriendo las pruebas» `pnpm test` · 2 antes), con Claude y con Codex; se mira en Q-378.
 
 ## T-142 — El control avisa de una línea **Ejecutar:** que no se lee como script
 Estado: nueva · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola

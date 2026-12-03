@@ -68,14 +68,16 @@ describe('describirHerramienta', () => {
     ).toEqual({
       accion: 'Leyó',
       objeto: 'docs/estado.md',
+      ahora: 'Leyendo',
     })
     expect(describirHerramienta('Edit', { file_path: 'D:\\Otro\\x.md' }, carpeta).objeto).toBe('D:/Otro/x.md')
     expect(
       describirHerramienta('Bash', { command: 'pnpm test', description: 'Corre las pruebas' }, carpeta),
-    ).toEqual({ accion: 'Ejecutó', objeto: 'Corre las pruebas' })
+    ).toEqual({ accion: 'Ejecutó', objeto: 'Corre las pruebas', ahora: 'Corriendo las pruebas' })
     expect(describirHerramienta('mcp__docs__leer', {}, carpeta)).toEqual({
       accion: 'Usó',
       objeto: 'docs · leer',
+      ahora: 'Usando una herramienta',
     })
   })
 })
@@ -117,7 +119,7 @@ describe('textoDeUsuario y mensajesDeHistorial', () => {
     expect(mensajesDeHistorial(historial, 'D:\\Alfa')).toEqual([
       { tipo: 'usuario', texto: 'Seguí con el proyecto.', cuando: null },
       { tipo: 'ia', texto: 'Leo el estado.', cuando: null },
-      { tipo: 'herramienta', accion: 'Leyó', objeto: 'docs/estado.md' },
+      { tipo: 'herramienta', accion: 'Leyó', objeto: 'docs/estado.md', ahora: 'Leyendo' },
       { tipo: 'ia', texto: 'Listo.', cuando: null },
     ])
   })

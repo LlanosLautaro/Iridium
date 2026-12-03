@@ -214,7 +214,7 @@ describe('Codex: una conversación', () => {
     const mensajes = eventos.flatMap((e) => (e.tipo === 'mensaje' ? [e.mensaje] : []))
     expect(mensajes).toEqual([
       expect.objectContaining({ tipo: 'ia', texto: 'Voy a mirar.' }),
-      { tipo: 'herramienta', accion: 'Ejecutó', objeto: 'type docs\\estado.md' },
+      { tipo: 'herramienta', accion: 'Ejecutó', objeto: 'type docs\\estado.md', ahora: 'Leyendo' },
       expect.objectContaining({ tipo: 'ia', texto: 'Listo.', final: true }),
     ])
     expect(mensajes[0]).not.toHaveProperty('final')
@@ -345,8 +345,8 @@ describe('Codex: lo guardado', () => {
     expect(mensajesDeHilo(hilo, CARPETA)).toEqual([
       { tipo: 'usuario', texto: 'Mirá esto', cuando: 100_000, fotos: [{ medio: 'image/png', datos: 'AAA' }] },
       { tipo: 'ia', texto: 'Miro.', cuando: 100_000 },
-      { tipo: 'herramienta', accion: 'Editó', objeto: 'docs/estado.md' },
-      { tipo: 'herramienta', accion: 'Escribió', objeto: 'nuevo.md' },
+      { tipo: 'herramienta', accion: 'Editó', objeto: 'docs/estado.md', ahora: 'Editando la documentación' },
+      { tipo: 'herramienta', accion: 'Escribió', objeto: 'nuevo.md', ahora: 'Editando la documentación' },
       { tipo: 'ia', texto: 'Hecho.', cuando: 100_000, final: true },
       { tipo: 'usuario', texto: 'Otra', cuando: 200_000 },
       { tipo: 'detenida' },
@@ -355,7 +355,7 @@ describe('Codex: lo guardado', () => {
 
   it('las herramientas y las fallas en palabras de Iridium', () => {
     expect(herramientasDe({ type: 'mcpToolCall', server: 'pc', tool: 'Screenshot' }, CARPETA)).toEqual([
-      { tipo: 'herramienta', accion: 'Usó', objeto: 'pc · Screenshot' },
+      { tipo: 'herramienta', accion: 'Usó', objeto: 'pc · Screenshot', ahora: 'Usando la PC' },
     ])
     expect(herramientasDe({ type: 'reasoning' }, CARPETA)).toEqual([])
     expect(fallaDe({ codexErrorInfo: { httpConnectionFailed: { httpStatusCode: null } } })).toEqual({

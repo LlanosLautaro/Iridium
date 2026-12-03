@@ -132,6 +132,16 @@ describe('enlaces e imágenes', () => {
     expect(r).not.toContain('href="04-ux.md')
   })
 
+  it('una dirección suelta con http(s):// es un enlace al navegador; un nombre de archivo, no (R-144)', () => {
+    const r = html(
+      '- **Haptic Shader** → https://mcpedl.com/haptic-shaders/. Ver estado.md y www.ejemplo.com',
+    )
+    expect(r).toContain('data-externo="https://mcpedl.com/haptic-shaders/"')
+    expect(r).toContain('>https://mcpedl.com/haptic-shaders/</a>.')
+    expect(r).not.toContain('http://estado.md')
+    expect(r).not.toContain('www.ejemplo.com"')
+  })
+
   it('las imágenes relativas usan la dirección de la pestaña', () => {
     const r = html('![captura](respuestas/Q-7/captura-1.png)')
     expect(r).toContain('src="vscode-webview://x/docs/respuestas/Q-7/captura-1.png"')

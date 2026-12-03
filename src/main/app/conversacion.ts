@@ -296,6 +296,7 @@ export class Conversaciones {
           id: this.id(),
           accion: m.accion,
           objeto: m.objeto,
+          ...(m.ahora ? { ahora: m.ahora } : {}),
           ...(m.agente ? { agente: m.agente } : {}),
         }
       case 'detenida':
