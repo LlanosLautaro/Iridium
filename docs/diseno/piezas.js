@@ -1,7 +1,8 @@
 // Lo que comparten las maquetas de Iridium: los íconos, el marco (la barra de proyectos, la de secciones, la
 // conversación y la de estado) y los clics de las piezas (menús, filtros, pestañas, cuadros). No guarda nada ni habla
 // con la app. Cada pantalla dice qué marco lleva en <body>: data-marco="inicio|proyecto|sin-marco" y data-seccion
-// (y data-claude="sin-sesion" para ver el aviso de Claude abajo; data-consolas="2", las consolas que corren, T-116).
+// (y data-claude="sin-sesion" para ver el aviso de Claude abajo; data-consolas="2", las consolas que corren, T-116;
+// data-nuevo="ajustes|<sección>", el punto de lo que hay sin ver, T-160).
 
 const ICONOS = {
   grilla: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
@@ -49,6 +50,7 @@ const ICONOS = {
   imagen: '<rect x="4" y="4.5" width="16" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="M20 15.5l-4.5-4.5L6 19.5"/>',
   qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-3"/>',
   celular: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  novedades: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>',
   ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>',
 }
 
@@ -146,7 +148,8 @@ function armarMarco() {
       if (!s) return '<div class="sep"></div>'
       const [ic, nombre, href, atajo] = s
       const elegida = ic === seccion || (tipo === 'inicio' && seccion === ic)
-      const punto = ic === 'bandeja' && tipo === 'proyecto' ? '<span class="punto ambar"></span>' : ''
+      // data-nuevo="<sección>": lo que hay sin ver (las novedades, T-160), con el punto del acento.
+      const punto = ic === 'bandeja' && tipo === 'proyecto' ? '<span class="punto ambar"></span>' : ic === cuerpo.dataset.nuevo ? '<span class="punto acento"></span>' : ''
       return `<a class="act${elegida ? ' elegida' : ''}" href="${href}" title="${nombre}${atajo ? ' · ' + atajo : ''}" aria-label="${nombre}">${icono(ic)}${punto}</a>`
     })
     .join('')
@@ -161,7 +164,7 @@ function armarMarco() {
       <a class="proy" href="bandeja.html"><span class="punto"></span>Alfa<span class="cerrar">${icono('cerrar')}</span></a>
     </nav>
     <nav class="actividad" aria-label="Secciones">${botones}
-      <a class="act abajo${seccion === 'ajustes' ? ' elegida' : ''}" href="ajustes.html" title="Ajustes · Ctrl+," aria-label="Ajustes">${icono('ajustes')}</a>
+      <a class="act abajo${seccion === 'ajustes' ? ' elegida' : ''}" href="ajustes.html" title="Ajustes · Ctrl+," aria-label="Ajustes">${icono('ajustes')}${cuerpo.dataset.nuevo === 'ajustes' ? '<span class="punto acento"></span>' : ''}</a>
     </nav>
     <footer class="estado-barra">
       ${sinClaude ? `<a class="senal rojo" href="ajustes.html">${icono('error')}Claude sin sesión · Iniciar sesión</a>` : ''}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Novedades de Iridium en Acerca de</title>
+<meta name="descripcion" content="T-160: el aviso flotante «Iridium se actualizó a…» pasa a Ajustes › Acerca de, con lo que trajo cada versión y lo no visto resaltado">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="novedades.css">
+<style>
+  .fondo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-3); }
+  .fondo-grilla span { height: 168px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); }
+  .cuerpo-ventana { overflow: auto; }
+  .cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font: var(--estilo-titulo); }
+  .ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+  .ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .ajuste .control { display: flex; flex-direction: column; gap: var(--esp-1); align-items: flex-start; }
+  .ajuste .control .expl { font-size: var(--tam-chico); color: var(--texto-3); }
+  .pestana .punto { margin-left: var(--esp-2); vertical-align: middle; }
+  .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
+  .lo-nuevo { border-top: 1px solid var(--borde-suave); padding-top: var(--esp-5); }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="ajustes" data-nuevo="ajustes">
+<main class="seccion">
+  <div class="contenido"><div class="fondo-grilla"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical">
+          <a class="pestana">Perfil</a>
+          <a class="pestana">IA</a>
+          <a class="pestana">Capacidades</a>
+          <a class="pestana">Apariencia</a>
+          <a class="pestana">Notificaciones</a>
+          <a class="pestana">Proyectos</a>
+          <a class="pestana">Git</a>
+          <a class="pestana elegida">Acerca de<span class="punto acento" title="Novedades sin ver"></span></a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="grilla.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <h3>Acerca de</h3>
+        <div class="ajuste"><div class="que">Versión</div><div class="control"><span class="fija">1.8.0</span><span class="expl">Armada el 3 dic a las 09:12</span></div></div>
+
+        <div class="bloque lo-nuevo">
+          <h4 class="bloque-titulo">Novedades <span class="cuenta">5 sin ver</span></h4>
+
+          <div class="version">
+            <a class="cab-version se-abre" data-pliega="v180" aria-expanded="true"><i data-ic="abajo"></i><b>1.8.0</b><span class="cuando">hoy</span><span class="cuenta">5</span></a>
+            <ul class="cambios" id="v180">
+              <li class="cambio sin-ver" title="OpenAI: Codex también avanza solo (OA-I2, D-244). En Ajustes › Capacidades › Avance solo aparece «Trabaja con»."><span class="frente">OpenAI</span><span class="que">Codex también avanza solo: en Capacidades › Avance solo elegís si trabaja Claude o la IA de cada proyecto</span></li>
+              <li class="cambio sin-ver"><span class="frente">OpenAI</span><span class="que">Codex con sus conectores y su sesión desde Ajustes › Capacidades</span></li>
+              <li class="cambio sin-ver"><span class="frente">OpenAI</span><span class="que">Si Codex deja de estar, el chat nuevo trabaja con Claude</span></li>
+              <li class="cambio sin-ver"><span class="frente">Frentes</span><span class="que">El avance solo sigue el orden de la ruta de cada frente</span></li>
+              <li class="cambio sin-ver"><span class="frente">Paridad</span><span class="que">Los subagentes se ven en la conversación, con su tarea, cómo van y cuánto gastaron</span></li>
+            </ul>
+          </div>
+
+          <div class="version">
+            <a class="cab-version se-abre" data-pliega="v171" aria-expanded="false"><i data-ic="derecha"></i><b>1.7.1</b><span class="cuando">2 dic</span><span class="cuenta">4</span></a>
+            <ul class="cambios" id="v171" hidden>
+              <li class="cambio"><span class="frente">Biblioteca</span><span class="que">La Biblioteca tiene su sección propia, con su ícono y Ctrl+4</span></li>
+              <li class="cambio"><span class="frente">Git</span><span class="que">Quedarme con lo de la nube, sin la IA y con respaldo</span></li>
+              <li class="cambio"><span class="frente">Orden</span><span class="que">Una prueba se puede aprobar provisionalmente</span></li>
+              <li class="cambio"><span class="frente">En paralelo</span><span class="que">La tarjeta de un proyecto que avanza solo dice en qué paso está</span></li>
+            </ul>
+          </div>
+
+          <div class="version">
+            <a class="cab-version se-abre" data-pliega="v170" aria-expanded="false"><i data-ic="derecha"></i><b>1.7.0</b><span class="cuando">2 dic</span><span class="cuenta">7</span></a>
+            <ul class="cambios" id="v170" hidden>
+              <li class="cambio"><span class="frente">Tipos</span><span class="que">Cada proyecto tiene su tipo y el framework le pide lo suyo</span></li>
+            </ul>
+          </div>
+          <div class="version">
+            <a class="cab-version se-abre" aria-expanded="false"><i data-ic="derecha"></i><b>1.6.2</b><span class="cuando">1 dic</span><span class="cuenta">3</span></a>
+          </div>
+          <div class="version">
+            <a class="cab-version se-abre" aria-expanded="false"><i data-ic="derecha"></i><b>1.6.1</b><span class="cuando">30 nov</span><span class="cuenta">6</span></a>
+          </div>
+          <div class="version">
+            <a class="cab-version se-abre" aria-expanded="false"><i data-ic="derecha"></i><b>1.6.0</b><span class="cuando">29 nov</span><span class="cuenta">9</span></a>
+          </div>
+          <button class="boton sin-fondo chico mas-versiones">Versiones anteriores</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Novedades de un proyecto</title>
+<meta name="descripcion" content="T-160: lo que cambió en el proyecto, un día por bloque, con lo que hizo la IA sola o la otra PC resaltado hasta que lo mirás">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="novedades.css">
+<style>
+  .lista-novedades { max-width: 860px; display: flex; flex-direction: column; }
+  .lista-novedades .bloque-titulo { padding: 0 var(--esp-2); }
+  .cambio .meta .ic { width: 13px; height: 13px; vertical-align: -2px; margin-right: 2px; }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="novedades" data-nombre-seccion="Novedades">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Novedades <span class="cuenta">5 sin ver</span></h1></div>
+  </header>
+  <div class="contenido">
+    <div class="lista-novedades">
+      <div class="bloque">
+        <h3 class="bloque-titulo">Hoy</h3>
+        <ul class="cambios">
+          <li class="cambio sin-ver se-abre abierto" data-pliega="c1" aria-expanded="true"><span class="frente">Demo</span><span class="que">La propuesta: qué muestra la demo de la primera vez y cuánto uso cuesta</span><span class="meta"><i data-ic="robot"></i>sola · 04:03</span></li>
+          <li class="cuerpo-cambio" id="c1">
+            <p>Demo: la propuesta (T-82), qué muestra la demo de la primera vez, con qué proyecto de prueba y modelos, y cuánto uso cuesta; Q-374.</p>
+            <div class="pie-fila"><a class="boton sin-fondo chico" href="bandeja.html">Ver Q-374</a><a class="boton sin-fondo chico" href="docs.html">Abrir la propuesta</a><a class="boton sin-fondo chico" href="git.html">Ver en Git</a></div>
+          </li>
+          <li class="cambio sin-ver se-abre"><span class="frente">Plugins</span><span class="que">La propuesta: qué podría hacer un plugin en un proyecto, con ejemplos</span><span class="meta"><i data-ic="robot"></i>sola · 03:58</span></li>
+          <li class="cambio sin-ver se-abre"><span class="frente">Android</span><span class="que">Las maquetas del celular: emparejar, Proyectos, la Bandeja e Ideas</span><span class="meta"><i data-ic="robot"></i>sola · 03:09</span></li>
+          <li class="cambio sin-ver se-abre"><span class="frente">OpenAI</span><span class="que">La calidad de Codex: sin Codex, sin sesión, uso agotado y una conversación vieja</span><span class="meta"><i data-ic="robot"></i>sola · 02:41</span></li>
+          <li class="cambio sin-ver se-abre"><span class="frente">OpenAI</span><span class="que">Codex sin «/», su uso al día, sus conectores y su sesión desde Iridium</span><span class="meta">en la notebook · 02:16</span></li>
+          <li class="cambio se-abre"><span class="frente">OpenAI</span><span class="que">Codex también avanza solo</span><span class="meta">01:38</span></li>
+          <li class="cambio se-abre"><span class="frente">En paralelo</span><span class="que">La parte 3 definida: cómo no se pisan dos IA en el mismo proyecto</span><span class="meta">01:27</span></li>
+          <li class="cambio se-abre"><span class="frente">Frentes</span><span class="que">El avance solo sigue el orden de la ruta</span><span class="meta">01:06</span></li>
+        </ul>
+      </div>
+      <div class="bloque">
+        <h3 class="bloque-titulo">Ayer</h3>
+        <ul class="cambios">
+          <li class="cambio se-abre"><span class="frente">OpenAI</span><span class="que">Frente nuevo: Codex con la cuenta de ChatGPT desde Iridium, en cuatro iteraciones</span><span class="meta">23:49</span></li>
+          <li class="cambio se-abre"><span class="frente">Biblioteca</span><span class="que">La sección propia, con su ícono y Ctrl+4</span><span class="meta">23:36</span></li>
+          <li class="cambio se-abre"><span class="frente">Git</span><span class="que">Quedarme con lo de la nube, sin la IA y con respaldo</span><span class="meta">22:48</span></li>
+          <li class="cambio se-abre"><span class="frente">Paridad</span><span class="que">La maqueta de la IA trabajando</span><span class="meta">22:33</span></li>
+          <li class="cambio se-abre"><span class="frente">Android</span><span class="que">La definición aprobada</span><span class="meta">21:52</span></li>
+          <li class="cambio se-abre"><span class="frente">Orden</span><span class="que">Iridium le avisa a la IA lo que la espera, y una prueba se aprueba provisionalmente</span><span class="meta">19:07</span></li>
+          <li class="cambio se-abre"><span class="frente">Biblioteca</span><span class="que">La skill de la biblioteca, con su índice y cuatro entradas</span><span class="meta">18:49</span></li>
+        </ul>
+      </div>
+      <div class="bloque">
+        <h3 class="bloque-titulo">1 dic</h3>
+        <ul class="cambios">
+          <li class="cambio se-abre"><span class="frente">Tipos</span><span class="que">La calidad de los tipos de proyecto, y el frente cerrado</span><span class="meta">22:10</span></li>
+          <li class="cambio se-abre"><span class="frente">Tipos</span><span class="que">Cada proyecto tiene su tipo y el framework le pide lo suyo</span><span class="meta">19:44</span></li>
+        </ul>
+      </div>
+      <button class="boton sin-fondo chico mas-versiones">Días anteriores</button>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

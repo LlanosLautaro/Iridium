@@ -60,6 +60,8 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Ideas | Celular (propuesta) | pantallas/movil-ideas.html | — |
 | Ajustes › Celular | Celular (propuesta) | pantallas/movil-emparejar-pc.html | — |
 | Ajustes › Celular, emparejado | Celular (propuesta) | pantallas/movil-emparejado-pc.html | — |
+| Acerca de, con lo que trajo cada versión | Novedades (propuesta) | pantallas/novedades-acerca.html | — |
+| Las novedades de un proyecto | Novedades (propuesta) | pantallas/novedades-proyecto.html | — |
 
 ## Cómo están hechas
 - **El sistema:** `tokens.css` (la dirección negra; desde DI-I3 la app lo importa tal cual), `piezas.css` con las doce piezas (PZ-1 a PZ-12, `modulos/diseno/ux.md` › Las piezas) y `piezas.html`, que las muestra con sus variantes.
