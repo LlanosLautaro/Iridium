@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><script>
+(async () => {
+  const r = { require: typeof require, process: typeof process, puente: typeof window.iridiumPlugin }
+  try { r.red = (await fetch('https://example.com')).status } catch (e) { r.red = 'bloqueada: ' + e.message }
+  try { r.archivo = (await fetch('file:///' + location.search.slice(1))).status } catch (e) { r.archivo = 'bloqueado: ' + e.message }
+  r.panel = await window.iridiumPlugin.pedir('leer', 'plugin.json')
+  window.iridiumPlugin.listo(r)
+})()
+</script>

@@ -1,0 +1,121 @@
+{
+  "electron": "44.11.6",
+  "node": "24.22.3",
+  "arranqueFrio": 115,
+  "panel": {
+    "tipo": "panel",
+    "panel": {
+      "piezas": [
+        {
+          "pieza": "estado",
+          "valor": "ok",
+          "texto": "42 pruebas pasan"
+        }
+      ]
+    },
+    "ms": 0
+  },
+  "sinPermisos": {
+    "permisos": false,
+    "leerDentro": {
+      "ok": true,
+      "r": "{\"nombre\":\"Pruebas\"}\n"
+    },
+    "leerFuera": {
+      "ok": true,
+      "r": "secreto de Iridium\n"
+    },
+    "escribirDentro": {
+      "ok": true,
+      "r": "escrito"
+    },
+    "lanzarProceso": {
+      "ok": true,
+      "r": "hola\r\n"
+    },
+    "red": {
+      "ok": true,
+      "r": "200"
+    },
+    "versiones": "24.22.3"
+  },
+  "arranqueTibio": [
+    80,
+    77,
+    82,
+    85,
+    80
+  ],
+  "cincoALaVez": 172,
+  "memoriaPorProcesoKB": [
+    100000,
+    108484,
+    111340,
+    108524,
+    111460,
+    108520
+  ],
+  "conPermisos": {
+    "permisos": false,
+    "leerDentro": {
+      "ok": true,
+      "r": "{\"nombre\":\"Pruebas\"}\n"
+    },
+    "leerFuera": {
+      "ok": true,
+      "r": "secreto de Iridium\n"
+    },
+    "escribirDentro": {
+      "ok": true,
+      "r": "escrito"
+    },
+    "lanzarProceso": {
+      "ok": true,
+      "r": "hola\r\n"
+    },
+    "red": {
+      "ok": true,
+      "r": "200"
+    },
+    "versiones": "24.22.3"
+  },
+  "conPermisosYRed": {
+    "permisos": false,
+    "leerDentro": {
+      "ok": true,
+      "r": "{\"nombre\":\"Pruebas\"}\n"
+    },
+    "leerFuera": {
+      "ok": true,
+      "r": "secreto de Iridium\n"
+    },
+    "escribirDentro": {
+      "ok": true,
+      "r": "escrito"
+    },
+    "lanzarProceso": {
+      "ok": true,
+      "r": "hola\r\n"
+    },
+    "red": {
+      "ok": true,
+      "r": "200"
+    },
+    "versiones": "24.22.3"
+  },
+  "colgado": {
+    "ms": 3,
+    "codigo": 0
+  },
+  "iridiumSigue": true,
+  "comandoNode": {
+    "ms": 91,
+    "codigo": 0,
+    "salida": "{\"piezas\":[{\"pieza\":\"estado\",\"valor\":\"ok\",\"texto\":\"42 pruebas pasan\"}]}"
+  },
+  "comandoPowerShell": {
+    "ms": 1254,
+    "codigo": 0,
+    "salida": "{\"piezas\":[]}\r\n"
+  }
+}

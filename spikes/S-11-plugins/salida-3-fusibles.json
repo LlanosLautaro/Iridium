@@ -1,0 +1,25 @@
+{
+  "ms": 281,
+  "permisos": false,
+  "leerDentro": {
+    "ok": true,
+    "r": "{\"nombre\":\"Pruebas\"}\n"
+  },
+  "leerFuera": {
+    "ok": true,
+    "r": "secreto de Iridium\n"
+  },
+  "escribirDentro": {
+    "ok": true,
+    "r": "escrito"
+  },
+  "lanzarProceso": {
+    "ok": true,
+    "r": "hola\r\n"
+  },
+  "red": {
+    "ok": true,
+    "r": "200"
+  },
+  "versiones": "24.22.3"
+}

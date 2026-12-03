@@ -1,0 +1,53 @@
+{
+  "nodeOptions": {
+    "salio": 1,
+    "err": "node:fs:2793\r\n    throw new ERR_ACCESS_DENIED(\r\n          ^\r\n\r\nError [ERR_ACCESS_DENIED]: Access to this API has been restricted. Use --allow-fs-read to manage permissions.\r\n    at Object.realpathSync"
+  },
+  "nodeDeLaPC": {
+    "ms": 320,
+    "permisos": true,
+    "leerDentro": {
+      "ok": true,
+      "r": "{\"nombre\":\"Pruebas\"}\n"
+    },
+    "leerFuera": {
+      "ok": false,
+      "error": "ERR_ACCESS_DENIED"
+    },
+    "lanzarProceso": {
+      "ok": false,
+      "error": "ERR_ACCESS_DENIED"
+    },
+    "red": {
+      "ok": true,
+      "r": 200
+    }
+  },
+  "vm": {
+    "tipo": "listo",
+    "resultado": {
+      "require": "undefined",
+      "process": "undefined",
+      "panel": "leído plugin.json",
+      "fuga": "object",
+      "fugaDe$": "object"
+    },
+    "colgado": "ERR_SCRIPT_EXECUTION_TIMEOUT"
+  },
+  "ventana": {
+    "ms": 134,
+    "require": "undefined",
+    "process": "undefined",
+    "puente": "object",
+    "red": "bloqueada: Failed to fetch",
+    "archivo": "bloqueado: Failed to fetch",
+    "panel": "Iridium contestó leer plugin.json"
+  },
+  "memoriaVentanaKB": [
+    106796
+  ],
+  "ventanaColgada": {
+    "ms": 6,
+    "motivo": "crashed"
+  }
+}

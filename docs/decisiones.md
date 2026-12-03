@@ -4414,3 +4414,19 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **La app**, en `movil/` con Capacitor (pendiente de Q-382), reusa los tokens y las piezas con `celular.css` para las medidas del dedo; el control de estilos la mira también. Lo último visto y la cola de En espera viven en el celular.
 **Motivo:** cumple la condición de P2 de la definición (solo tu red, solo tu celular, revocable) sin abrir puertos, reusa la lógica y el diseño que ya están, y `tailscale serve` da el HTTPS que la app necesita sin certificados propios.
 **Consecuencias:** tres iteraciones (AN-I1 emparejar y Proyectos, AN-I2 la Bandeja e Ideas, AN-I3 los avisos). Antes de AN-I1 hacen falta Tailscale en la PC y el celular, y Java 21 con el SDK de Android en la PC. La firma del APK se respalda fuera del repo. Escribir el código a mano la primera vez pide además el nombre de la PC en tu red (ajuste a la maqueta, en Q-382). `05-arquitectura.md` suma el componente, la integración y su seguridad.
+
+## D-256 — Plugins: el código corre en una página con el sandbox de Chromium y dibuja con piezas de Iridium
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Plugins
+- **Hito o paso:** 10; paso 3 (investigación) del frente (avance solo)
+- **Estado:** vigente (la definición, en Q-383)
+
+**Contexto:** la definición (`modulos/plugins/definicion.md`) promete que un plugin corre aparte, no ve nada fuera de su proyecto ni de su red declarada y no tumba Iridium; dejó abierto cómo se aísla, cómo dibuja y cómo se recuerda lo prendido. S-11 midió las formas posibles en Electron 44 con los fusibles de Iridium.
+**Decisión:** `modulos/plugins/investigacion.md`:
+1. **Dónde corre:** el código de cada plugin, en una página escondida con `sandbox: true`, su propia sesión (corta la red salvo lo que declara, y `file://`) y un puente que solo da `$`; el proceso principal revisa cada pedido contra la ficha. No en un proceso de Node (con los fusibles no se le puede cerrar nada) ni en `vm` (se escapa).
+2. **Cómo dibuja:** con piezas que el plugin nombra (título, texto, estado, número, lista, botón, hace, bloque) e Iridium dibuja con el design system, revisadas antes de dibujar. La página aislada queda para el Should, con lo de S-4.
+3. **Cuándo corre:** se despierta con su proyecto abierto, al terminar uno de sus botones o al cambiar un archivo que mira, y se duerme sin nada que hacer. Los botones los corre Iridium en la consola de adentro; el plugin no lanza procesos.
+4. **Lo prendido:** por PC, con la huella de lo que pidió al prenderse; un cambio de código se recarga solo y uno que pide más lo deja apagado hasta otro «Prender» que muestra solo lo nuevo.
+5. **La carpeta:** `.iridium/plugins/<nombre>/`, con `plugin.json` y, si tiene código, `plugin.js`. Un plugin puede no tener código.
+**Motivo:** es la única forma medida que cumple lo que promete la definición en la app armada (S-11), y sigue lo que probaron los mods de Claude (código sin Node que todo lo pide por `$`, piezas revisadas, recarga entera).
+**Consecuencias:** unos 100 MB por plugin despierto, de ahí que se duerma. El control del framework revisa la ficha con el mismo esquema que Iridium. Si Q-383 sale C, saber de dónde vino un plugin es caro (git no lo distingue): se dice en la pregunta. `05-arquitectura.md` suma S-11 en la tabla de Spikes; el componente se suma en el diseño técnico.
