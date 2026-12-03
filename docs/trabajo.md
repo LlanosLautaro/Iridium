@@ -851,3 +851,20 @@ Comentado en la Revisión: «cuando lo que se cita es un script válido de la li
 Estado: nueva · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
 Evaluada el 2026-12-02: mediano, del frente Diseño. Hoy cada miniatura es la maqueta viva achicada, y con muchas tardan en aparecer. La idea: Iridium saca una captura de cada maqueta y muestra la imagen; cuando cambia el archivo de la maqueta (o los tokens y las piezas), la vuelve a sacar. Lo agrandado sigue vivo. Hay que ver cuánto se gana con las maquetas reales antes de elegir; necesita tu visto bueno.
 Comentado en la Revisión: «transformar las miniaturas en capturas normales… se renderiza la pantalla y se transforma a imagen, mostrando eso como miniatura, se actualizaría sola cuando cambie el código de la pantalla».
+
+## T-171 — Quedarme con lo de la nube, sin la IA
+Estado: hecho · Fecha: 2026-12-02 · Origen: D-239
+Pedido: «no tenemos forma manual de solucionar cuando hay conflictos de git… deberíamos poder cancelar los cambios locales para aceptar solo los de la nube; se usaría cuando la IA no está disponible».
+Hecho el 2026-12-02: en Git, cuando esta PC tiene commits sin subir o algo que choca con lo que baja, aparece «Quedarme con lo de la nube». Con su confirmación, el proyecto queda igual que GitHub; lo de esta PC queda guardado aparte (una rama `iridium-respaldo-…` y un stash) por si la IA lo tiene que recuperar.
+
+## T-172 — Descartar los cambios de un archivo
+Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico
+Evaluada el 2026-12-02: en Git › Cambios, al pasar el mouse por un archivo, «Descartar» (como VS Code), con confirmación: vuelve ese archivo a como está en el último commit, sin tocar los demás. Para cuando solo un archivo estorba. Chico, del Núcleo; puede ir solo una vez aprobada.
+
+## T-173 — Ver y recuperar lo descartado
+Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico
+Evaluada el 2026-12-02: Quedarme con lo de la nube guarda lo de esta PC aparte, pero hoy solo la IA lo encuentra. En Git, una lista «Guardado aparte» con cada respaldo (fecha y qué tenía), con «Recuperar» (lo vuelve a poner como cambios sin commit) y «Borrar». Chico, del Núcleo; puede ir solo una vez aprobada.
+
+## T-174 — Elegir, archivo por archivo, lo mío o lo de la nube
+Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano
+Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.

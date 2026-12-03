@@ -47,9 +47,9 @@ export function motivoDeRed(error: string): { resultado: 'sin-conexion' | 'error
 /** Lo que contestó git al juntar lo del remoto con lo de esta PC. */
 export function motivoAlJuntar(error: string): string {
   if (/would be overwritten|untracked working tree files/i.test(error))
-    return 'Hay cambios sin guardar en los mismos archivos que trae el remoto: haz el commit primero y vuelve a sincronizar.'
+    return 'Hay cambios sin guardar en los mismos archivos que trae el remoto: haz el commit primero y vuelve a sincronizar o, si no hacen falta, descártalos con Quedarme con lo de la nube, en Git.'
   if (/conflict/i.test(error))
-    return 'Esta PC y el remoto cambiaron las mismas líneas: no se juntó nada. Pídele a la IA que los junte.'
+    return 'Esta PC y el remoto cambiaron las mismas líneas: no se juntó nada. Pídele a la IA que los junte o, si lo de esta PC no hace falta, descártalo con Quedarme con lo de la nube, en Git.'
   return (
     error
       .trim()

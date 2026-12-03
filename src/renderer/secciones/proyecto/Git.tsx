@@ -23,6 +23,7 @@ import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { useDocsCambian } from './enlaces'
 import { PublicarGithub, SinRepositorio } from './PublicarGithub'
+import { QuedarmeConLaNube } from './QuedarmeConLaNube'
 
 const SIN_GUARDAR = 'sin-guardar'
 /** Mientras se mira, cada cuánto se relee (la IA puede estar guardando commits). */
@@ -378,6 +379,17 @@ function CargandoGit() {
   )
 }
 
+/**
+ * Si se ofrece Quedarme con lo de la nube (T-171): la rama está en el remoto y esta PC tiene commits sin subir, algo
+ * que choca con lo que baja o un merge a medias (archivos en conflicto).
+ */
+export function hayQueDescartar(g: Extract<GitProyecto, { tipo: 'ok' }>): boolean {
+  const r = g.remoto
+  if (r.tipo !== 'remoto' || !r.sigue) return false
+  const s = r.sincronia?.resultado
+  return r.sinSubir > 0 || s === 'separada' || s === 'choca' || g.cambios.some((a) => a.cambio === 'otro')
+}
+
 /** Las flechas de lo que falta bajar y subir, como VS Code: « ↓2 ↑1»; sin nada, vacío. */
 export function flechasDe(r: RemotoGit): string {
   if (r.tipo !== 'remoto') return ''
@@ -385,8 +397,20 @@ export function flechasDe(r: RemotoGit): string {
   return `${r.sinBajar > 0 ? ` ↓${r.sinBajar}` : ''}${r.sinSubir > 0 ? ` ↑${subir}` : ''}`
 }
 
-/** Arriba del panel: si está solo en la PC o también en GitHub y qué falta subir o bajar (D-159). */
-function Remoto({ r, publicar }: { r: RemotoGit; publicar: (() => void) | null }) {
+/**
+ * Arriba del panel: si está solo en la PC o también en GitHub y qué falta subir o bajar (D-159). Si esta PC tiene algo
+ * que choca o sin subir, Quedarme con lo de la nube (T-171), chico, para cuando la IA no está.
+ */
+function Remoto({
+  r,
+  publicar,
+  quedarme,
+}: {
+  r: RemotoGit
+  publicar: (() => void) | null
+  /** Null si no hay nada de esta PC que choque o esté sin subir; con `porQueNo`, por qué no se puede ahora. */
+  quedarme: { hacer: () => void; porQueNo: string | null } | null
+}) {
   if (r.tipo === 'local')
     return (
       <div className="git-remoto" title="El repositorio no tiene ningún remoto: no está en GitHub.">
@@ -452,6 +476,22 @@ function Remoto({ r, publicar }: { r: RemotoGit; publicar: (() => void) | null }
       {s && (
         <p className={problema ? 'git-estado ambar' : 'git-estado'} title={fechaExacta(s.cuando)}>
           {textoDeSincronia(s, donde, fechaRelativa(s.cuando, Date.now()))}
+        </p>
+      )}
+      {quedarme && (
+        <p className="git-estado">
+          <button
+            type="button"
+            className="boton sin-fondo chico git-quedarme"
+            disabled={quedarme.porQueNo !== null}
+            title={
+              quedarme.porQueNo ??
+              `Descarta lo de esta PC y deja el proyecto igual que en ${donde}. Para cuando la IA no está y lo tuyo no importa.`
+            }
+            onClick={quedarme.hacer}
+          >
+            Quedarme con lo de la nube
+          </button>
         </p>
       )}
     </div>
@@ -666,6 +706,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   const plegadas = usarEstado((s) => vistaDe(s.vistas, ruta).gitPlegadas)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const [publicando, setPublicando] = useState(false)
+  const [quedandome, setQuedandome] = useState(false)
   const [sincronizando, setSincronizando] = useState(false)
   const sincronizandoSolo = useSincronizando(ruta)
   const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null)
@@ -735,7 +776,20 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   return (
     <div className="git-cols">
       <nav className="git-panel" aria-label="Git del proyecto">
-        <Remoto r={g.remoto} publicar={g.historial.length > 0 ? () => setPublicando(true) : null} />
+        <Remoto
+          r={g.remoto}
+          publicar={g.historial.length > 0 ? () => setPublicando(true) : null}
+          quedarme={
+            hayQueDescartar(g)
+              ? {
+                  hacer: () => setQuedandome(true),
+                  porQueNo:
+                    porQueNo ??
+                    (sincronizando || sincronizandoSolo ? 'Está sincronizando: espera a que termine.' : null),
+                }
+              : null
+          }
+        />
         {aviso && (
           <div className="git-aviso">
             <div
@@ -831,6 +885,20 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
         <Visor ruta={ruta} g={g} origen={origen} archivo={archivoGit} cerrar={cerrar} />
       </div>
       {publicando && <PublicarGithub ruta={ruta} cerrar={() => setPublicando(false)} listo={listo} />}
+      {quedandome && g.remoto.tipo === 'remoto' && (
+        <QuedarmeConLaNube
+          ruta={ruta}
+          donde={donde}
+          sinSubir={g.remoto.sinSubir}
+          sinGuardar={g.cambios.length}
+          sinBajar={g.remoto.sinBajar}
+          cerrar={() => setQuedandome(false)}
+          listo={(r) => {
+            setQuedandome(false)
+            terminar(r)
+          }}
+        />
+      )}
     </div>
   )
 }

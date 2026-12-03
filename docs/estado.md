@@ -50,6 +50,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-02, Quedarme con lo de la nube** (T-171, D-239): en Git, cuando esta PC tiene algo sin subir o que choca con lo que baja, un botón descarta lo tuyo y deja el proyecto igual que GitHub, con confirmación; lo descartado queda guardado aparte por si la IA lo tiene que recuperar. Se prueba con el uso (Q-361). Ideas para seguir, para aprobar: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174).
 **2026-12-02, Paridad: la maqueta de la IA trabajando** (T-140, T-141): en Diseño › Paridad (propuesta) › La IA trabajando; se mira en Q-360. **R-139 y R-140** quedaron como ideas para aprobar: un script citado en una pregunta como botón (T-169) y las miniaturas de Diseño como capturas (T-170).
 **2026-12-02, calidad de En paralelo (partes 1 y 2):** ocho casos raros del avance con varios a la vez probados sin fallas (bajar «A la vez» con pasos en marcha, `arranques.json` roto, una conversación que no abre, el proyecto abierto o archivado mientras avanza…); Frenar el avance anda con el teclado; en Frentes, lo que choca «y 1 más» ahora lo lee entero el lector de pantalla.
 **2026-12-02, cuatro respuestas procesadas:** **En paralelo** (Q-354): las partes 1 y 2 andan; de tu nota, las conversaciones que empezó Iridium solo dicen «Empezada sola» con el robot (T-168). **Orden** (Q-356): el aviso a la IA es solo al empezar un chat, ya no a mitad del trabajo (D-235), y Aprobar provisionalmente sigue mientras corregís una respondida. **Biblioteca** (Q-357): va con un ícono propio en la barra (D-236); la construye PL-I4. **Android** (Q-358, Q-359): una app Android propia (D-237); la definición está aprobada: primero emparejar, Inicio, la Bandeja, las ideas con foto y los avisos; el chat del proyecto, después (D-238). Sigue la investigación (T-13).
@@ -71,6 +72,12 @@
   - [ ] Lo que la IA dice en el camino se lee más apagado que su respuesta final, y se entiende igual
   - [ ] Abajo, el grupo en marcha va diciendo qué hace («Corriendo las pruebas», «Buscando»…) y al tocarlo muestra lo ya hecho
   - [ ] Que ese texto reemplace a la línea «Trabajando · …» de abajo te parece bien
+
+- **Q-361 — Probá Quedarme con lo de la nube cuando te pase**
+  Tipo: prueba
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
+  - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
+  - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
 Construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).

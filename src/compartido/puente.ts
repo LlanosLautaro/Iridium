@@ -1109,6 +1109,7 @@ export const CANALES = {
   publicarGithub: 'git:publicar-github',
   guardarGit: 'git:guardar',
   sincronizarGit: 'git:sincronizar',
+  quedarmeConElRemoto: 'git:quedarme-con-el-remoto',
   revisarRemoto: 'git:revisar-remoto',
   sincronias: 'git:sincronias',
   ponerseAlDia: 'git:ponerse-al-dia',
@@ -1396,6 +1397,11 @@ export interface ApiIridium {
   guardarGit(ruta: string, mensaje: string, subir: boolean): Promise<ResultadoGit>
   /** Sincronizar (D-159): trae lo del remoto, lo junta con lo de esta PC y sube lo que falta. */
   sincronizarGit(ruta: string): Promise<ResultadoGit>
+  /**
+   * Quedarme con lo de la nube (T-171): descarta lo de esta PC (guardado aparte, en una rama y un stash) y deja el
+   * proyecto igual que el remoto.
+   */
+  quedarmeConElRemoto(ruta: string): Promise<ResultadoGit>
   /** Los proyectos con su rama en un remoto y cómo salió la última sincronización de cada uno (Ajustes › Git, D-222). */
   sincronias(): Promise<{ ruta: string; sincronia: SincroniaGit }[]>
   /** Al entrar a un proyecto: si hace más de un minuto que no se miró su remoto, lo trae ya (D-159). */

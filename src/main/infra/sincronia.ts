@@ -234,6 +234,87 @@ export async function sincronizar(ruta: string): Promise<ResultadoGit> {
   }
 }
 
+/** Lo que se descartó y dónde quedó guardado; null si no había nada de esta PC que guardar. */
+export interface Respaldo {
+  /** La rama con los commits de esta PC que no estaban en el remoto. */
+  rama: string | null
+  /** El `stash` con los cambios sin commit (también los archivos nuevos). */
+  cambios: boolean
+}
+
+/** El nombre de la rama de respaldo: `iridium-respaldo-AAAAMMDD-HHMMSS`, a la hora de esta PC. */
+export function ramaDeRespaldo(cuando: Date): string {
+  const d = (n: number) => String(n).padStart(2, '0')
+  return `iridium-respaldo-${cuando.getFullYear()}${d(cuando.getMonth() + 1)}${d(cuando.getDate())}-${d(cuando.getHours())}${d(cuando.getMinutes())}${d(cuando.getSeconds())}`
+}
+
+/**
+ * Quedarme con lo del remoto (T-171): para cuando la IA no está y lo de esta PC no importa. Deja el proyecto igual
+ * que el remoto: deshace un merge o un rebase a medias, guarda aparte lo de esta PC (los commits sin subir en una
+ * rama de respaldo; los cambios sin commit y los archivos nuevos en un `stash`) y pone la rama donde está la del
+ * remoto. Lo ignorado (dependencias, claves) no se toca. Si no puede guardar el respaldo, no descarta nada.
+ */
+export async function quedarmeConElRemoto(ruta: string, ahora = new Date()): Promise<ResultadoGit> {
+  try {
+    if (!(await tieneRepo(ruta))) return mal('El proyecto no tiene git.')
+    const rama = (await correr(ruta, ['branch', '--show-current'], false)).texto.trim()
+    if (!rama)
+      return mal('No hay una rama elegida (se está mirando un commit suelto): pídele a la IA que lo arregle.')
+    if (!(await sigueAlRemoto(ruta))) return mal('Esta rama no está en el remoto: no hay con qué quedarse.')
+    const fallo = await fetch(ruta, true)
+    if (fallo) return mal(motivoDeRed(fallo.error).motivo)
+    // Lo que quedó a medias (un merge o un rebase que chocó) se deshace antes de guardar nada.
+    if (await juntandoAMedias(ruta)) await correr(ruta, ['merge', '--abort'], false)
+    if (existsSync(join(ruta, '.git', 'rebase-merge')) || existsSync(join(ruta, '.git', 'rebase-apply')))
+      await correr(ruta, ['rebase', '--abort'], false)
+    const l = await lados(ruta)
+    if (!l) return mal('No se pudo comparar con el remoto.')
+    const sucios = await correr(ruta, ['status', '--porcelain', '--untracked-files=all'], false)
+    if (sucios.codigo !== 0) return mal(motivoAlGuardar(sucios.error))
+    const hayCambios = sucios.texto.trim() !== ''
+    if (l.adelante === 0 && l.atras === 0 && !hayCambios)
+      return bien('Ya estaba igual que el remoto: no había nada que descartar.')
+
+    const respaldo: Respaldo = { rama: null, cambios: false }
+    if (l.adelante > 0) {
+      const nombre = ramaDeRespaldo(ahora)
+      const r = await correr(ruta, ['branch', nombre, 'HEAD'], false)
+      if (r.codigo !== 0)
+        return mal(`No se pudo guardar el respaldo, así que no se descartó nada: ${motivoAlGuardar(r.error)}`)
+      respaldo.rama = nombre
+    }
+    if (hayCambios) {
+      const mensaje = `Iridium: respaldo antes de quedarme con el remoto (${ramaDeRespaldo(ahora).slice(17)})`
+      const r = await correr(ruta, ['stash', 'push', '--include-untracked', '--quiet', '-m', mensaje], false)
+      if (r.codigo !== 0)
+        return mal(`No se pudo guardar el respaldo, así que no se descartó nada: ${motivoAlGuardar(r.error)}`)
+      respaldo.cambios = true
+    }
+    const r = await correr(ruta, ['reset', '--hard', '--quiet', '@{u}'], false)
+    if (r.codigo !== 0) return mal(motivoAlGuardar(r.error))
+    return bien(avisoDeRespaldo(l.atras, respaldo))
+  } catch (e) {
+    if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
+    return mal(e instanceof Error ? e.message : String(e))
+  }
+}
+
+/** Lo que se dice al terminar Quedarme con lo del remoto. */
+export function avisoDeRespaldo(trajo: number, r: Respaldo): string {
+  const partes = [
+    'Quedó igual que el remoto',
+    trajo > 0 ? ` (trajo ${trajo === 1 ? '1 commit' : `${trajo} commits`})` : '',
+    '.',
+  ]
+  const guardado = [
+    r.rama ? `los commits en la rama ${r.rama}` : '',
+    r.cambios ? 'los cambios sin commit en un stash' : '',
+  ].filter(Boolean)
+  if (guardado.length)
+    partes.push(` Lo de esta PC quedó guardado aparte (${guardado.join(' y ')}): la IA lo puede recuperar.`)
+  return partes.join('')
+}
+
 /**
  * Commit y subir (D-159): guarda en un commit los cambios preparados o, si no hay ninguno, todos (como VS Code) y,
  * con `subir`, sincroniza. Si el commit sale y subir no, el commit queda (dice qué falló).

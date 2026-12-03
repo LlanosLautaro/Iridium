@@ -129,6 +129,7 @@ import type { Registro } from '../infra/registro'
 import type { ArchivoSesiones } from '../infra/sesiones'
 import {
   guardarYSubir,
+  quedarmeConElRemoto,
   sincronizar,
   sincronizarSolo,
   subirRespuestas,
@@ -1200,6 +1201,11 @@ export function registrarPuente(s: Servicios): Puente {
     const carpeta = await proyecto(ruta)
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
     return anotarSincronia(carpeta, await conRemoto(carpeta, () => sincronizar(carpeta)))
+  })
+  ipcMain.handle(CANALES.quedarmeConElRemoto, async (_, ruta: unknown) => {
+    const carpeta = await proyecto(ruta)
+    if (iaEnMarcha(carpeta)) return ocupadaLaIa
+    return anotarSincronia(carpeta, await conRemoto(carpeta, () => quedarmeConElRemoto(carpeta)))
   })
   ipcMain.handle(CANALES.revisarRemoto, async (_, ruta: unknown) => sincronia.revisar(await proyecto(ruta)))
   ipcMain.handle(CANALES.ponerseAlDia, async (_, ruta: unknown) => {

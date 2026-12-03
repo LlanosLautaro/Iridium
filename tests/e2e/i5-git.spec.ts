@@ -492,3 +492,59 @@ test('Git se sincroniza solo: Ajustes › Git, el commit sube solo y si chocan l
     await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 })
+
+test('Git: Quedarme con lo de la nube descarta lo de esta PC, con confirmación y respaldo (T-171)', async () => {
+  const nube = await mkdtemp(join(tmpdir(), 'iridium-e2e-nube-'))
+  const otra = await mkdtemp(join(tmpdir(), 'iridium-e2e-otra-'))
+  try {
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'master', nube])
+    git('Alfa', 'remote', 'add', 'origin', nube)
+    git('Alfa', 'push', '-q', '-u', 'origin', 'master')
+    // La otra PC y esta cambiaron la misma línea; esta además tiene cambios sin guardar (los del beforeEach).
+    execFileSync('git', ['clone', '-q', nube, otra])
+    await writeFile(join(otra, 'src', 'galeria.ts'), 'export const columnas = 5\n')
+    execFileSync(
+      'git',
+      ['-c', 'user.name=Otra', '-c', 'user.email=o@x', 'commit', '-q', '-am', 'Desde la otra PC'],
+      {
+        cwd: otra,
+      },
+    )
+    execFileSync('git', ['push', '-q'], { cwd: otra })
+    await escribir('Alfa/src/galeria.ts', 'export const columnas = 6\n')
+    git('Alfa', 'commit', '-q', '--no-gpg-sign', '-m', 'I-4: seis columnas', '--', 'src/galeria.ts')
+
+    const { app, win } = await abrir()
+    const g = await irAGit(win, 'Alfa')
+    const boton = g.getByRole('button', { name: 'Quedarme con lo de la nube' })
+    await expect(g.locator('.git-remoto')).toContainText('mismas líneas', { timeout: 20_000 })
+    await expect(boton).toBeEnabled()
+    await win.screenshot({ path: 'test-results/t171-boton.png' })
+
+    // Cancelar no toca nada.
+    await boton.click()
+    const cuadro = win.getByRole('alertdialog', { name: '¿Quedarte con lo de la nube?' })
+    await expect(cuadro).toContainText('1 commit sin subir y 2 archivos cambiados sin commit')
+    await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await win.screenshot({ path: 'test-results/t171-confirmar.png' })
+    await cuadro.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(cuadro).toHaveCount(0)
+    expect(git('Alfa', 'log', '-1', '--format=%s').trim()).toBe('I-4: seis columnas')
+
+    await boton.click()
+    await win.getByRole('alertdialog').getByRole('button', { name: 'Descartar lo de esta PC' }).click()
+    await expect(g.locator('.git-aviso')).toContainText('Quedó igual que el remoto (trajo 1 commit).')
+    await expect(g.locator('.git-aviso')).toContainText('quedó guardado aparte')
+    await expect(boton).toHaveCount(0)
+    await expect(g.locator('.git-nada').first()).toContainText('Nada sin guardar')
+    expect(git('Alfa', 'rev-parse', 'HEAD')).toBe(
+      execFileSync('git', ['rev-parse', 'master'], { cwd: nube, encoding: 'utf8' }),
+    )
+    expect(git('Alfa', 'stash', 'list')).toContain('Iridium: respaldo')
+    await win.screenshot({ path: 'test-results/t171-listo.png' })
+    await app.close()
+  } finally {
+    await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
+})

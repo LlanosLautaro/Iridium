@@ -4211,3 +4211,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A. La definición queda aprobada como está: el Must es emparejar, Inicio, la Bandeja (contestar y aprobar provisionalmente), anotar ideas con foto, los avisos y el uso sin la PC (lo último visto y lo escrito en espera); el chat del proyecto, frenar el avance, el APK listo, Compartir con Iridium y la actualización sola son Should.
 **Motivo:** es lo que más destraba al usuario lejos de la PC y lo más chico para una primera versión.
 **Consecuencias:** la ruta del frente sigue en ese orden: investigación (T-13), maquetas de pantalla chica, diseño técnico y después la construcción de lo Must. Los términos de la definición (Emparejar, La app del celular, En espera) pasan al glosario de `02-definicion.md`.
+
+## D-239 — Quedarme con lo de la nube: descartar lo de esta PC sin la IA, con respaldo
+- **Fecha:** 2026-12-02
+- **Ámbito:** general (Git, H-16; T-171)
+- **Hito o paso:** 10; pedido del usuario en el chat
+- **Estado:** vigente (suma a D-159 y D-222 lo que se hace a mano cuando choca)
+
+**Contexto:** cuando GitHub tiene cambios nuevos y esta PC tiene algo sin subir que choca, Iridium no junta nada (D-159, D-222) y la única salida era pedírselo a la IA. Si la IA no está y lo de esta PC no importa, no había forma de destrabarlo a mano.
+**Decisión:**
+1. En Git, cuando esta PC tiene commits sin subir, algo que choca con lo que baja o un merge a medias, un botón chico «Quedarme con lo de la nube».
+2. Con su confirmación (dice qué se descarta; el foco empieza en Cancelar), deshace lo que haya quedado a medias y deja el proyecto igual que el remoto.
+3. Antes, guarda aparte lo de esta PC: los commits sin subir en una rama local `iridium-respaldo-AAAAMMDD-HHMMSS` (no se sube) y los cambios sin commit, con los archivos nuevos, en un stash. Si no puede guardarlo, no descarta nada. Lo ignorado (dependencias, claves) no se toca.
+4. Espera a la IA y a que termine de sincronizar, como Commit y subir.
+**Motivo:** es la salida del caso límite sin código ni consola, y el respaldo hace que equivocarse no cueste nada: la IA lo puede recuperar.
+**Consecuencias:** los avisos de «chocan» nombran el botón. Ideas para seguir: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174). Probado con repositorios de verdad (`tests/t171-quedarme-con-la-nube.test.ts`) y con la app abierta (`i5-git.spec.ts`).

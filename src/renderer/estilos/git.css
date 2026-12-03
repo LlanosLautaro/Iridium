@@ -406,3 +406,7 @@
   color: var(--texto-3);
   font-size: var(--tam-chico);
 }
+/* Quedarme con lo de la nube (T-171): chico, alineado con el texto de arriba. */
+.git-quedarme {
+  margin-left: calc(-1 * var(--esp-2));
+}
