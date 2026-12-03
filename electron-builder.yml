@@ -35,6 +35,8 @@ asar: true
 # ejecutarse (riesgo de la arquitectura probado en I-1).
 asarUnpack:
   - node_modules/@anthropic-ai/**
+  # Codex, el segundo motor (frente OpenAI): su codex.exe corre fuera del archivo comprimido.
+  - node_modules/@openai/**
   # La consola nativa de las consolas adentro (T-116, S-6): su .node, el worker y OpenConsole.exe.
   - node_modules/node-pty/**
 # node-pty trae su versión compilada (N-API, sirve para cualquier Electron): no se recompila (S-6).

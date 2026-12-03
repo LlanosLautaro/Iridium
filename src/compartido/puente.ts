@@ -332,6 +332,22 @@ export interface ModeloIa {
   modeloReal: string | null
   /** El esfuerzo que usa Claude Code con este modelo si no se elige otro; null si no se sabe. */
   esfuerzoPredeterminado: Esfuerzo | null
+  /** `codex`: un modelo de OpenAI, que trabaja con Codex (frente OpenAI, D-241); sin él, uno de Claude. */
+  motor?: 'codex'
+}
+
+/** Las conversaciones y los modelos de Codex llevan este prefijo en su id (frente OpenAI, D-241). */
+export const PREFIJO_CODEX = 'codex:'
+
+/** Si una conversación o un modelo es de Codex (por su id). */
+export function esDeCodex(id: string | null | undefined): boolean {
+  return id?.startsWith(PREFIJO_CODEX) ?? false
+}
+
+/** Lo que se sabe de Codex sin gastar (frente OpenAI): el plan de la cuenta de ChatGPT y su uso. */
+export interface CuentaCodexVista {
+  plan: string | null
+  uso: VentanaUso | null
 }
 
 /** El modelo y el esfuerzo de un proyecto; null = lo que use Claude Code por defecto. */
@@ -455,7 +471,8 @@ export interface ActualizarSolo {
 /** Si Claude Code tiene sesión iniciada y usa la suscripción (05-arquitectura.md › La interfaz `Motor`, `verificar`). */
 export type EstadoMotor =
   | { tipo: 'verificando' }
-  | { tipo: 'listo'; suscripcion: string | null; modelos: ModeloIa[] }
+  /** `codex`: hay una cuenta de ChatGPT en Codex y sus modelos van en `modelos` (frente OpenAI). */
+  | { tipo: 'listo'; suscripcion: string | null; modelos: ModeloIa[]; codex?: CuentaCodexVista }
   | { tipo: 'sin-sesion' }
   /** Hay una clave de API pisando la suscripción: se gastaría por uso, no con el plan. */
   | { tipo: 'clave-api'; origen: string }

@@ -223,6 +223,7 @@ Además de lo que está en *Won't*:
 ## Glosario
 | Término | Significado en esta app |
 |---|---|
+| Motor | La IA con la que trabaja una conversación: Claude o Codex (OpenAI, con la cuenta de ChatGPT); se elige en el selector de modelo y la conversación sigue con la suya (D-240, D-241) |
 | Proyecto | Una carpeta de la carpeta de proyectos con `docs/estado.md` y su ficha; sigue el framework (D-095) |
 | Tipo de proyecto | App, herramienta personal o juego: se dice en la ficha y cambia algunos hitos (D-212, D-221) |
 | Herramienta personal | Un proyecto que usa solo el usuario, para una tarea suya: exploración corta y su hito 9 es «Ponerla en uso» (D-213, D-218) |

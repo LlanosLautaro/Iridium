@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -45,13 +45,13 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 3. Parte 3: decidir cómo dos IA no se pisan en el mismo proyecto (T-157; las partes 1 y 2 hechas, probadas en Q-354 y con su calidad el 2026-12-02) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 3. Investigación (definición aprobada en Q-359, D-238; T-13) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | 1. Propuesta y 2. Definición (S-10 hecho; esperan Q-363 y Q-364; T-175, para ya) | en curso |
+| OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1, el chat con Codex, hecha; espera Q-366; T-175) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-02, OpenAI en Iridium** (T-175, frente nuevo, para ya): S-10 probó que Codex trabaja desde Iridium con tu cuenta de ChatGPT, sin su app: creó un archivo, corrió un comando y respondió en 10 s, y cargó las skills de Iridium. Plan en cuatro iteraciones; la primera (OA-I1) deja el chat andando. Esperan Q-363, Q-364 y Q-365. Lo de que Iridium no dependa de una IA quedó como T-176 en la Biblioteca.
+**2026-12-03, Codex en el chat de Iridium** (OA-I1, D-240 a D-242): en el selector de modelo del chat, debajo de los de Claude, «OpenAI · Codex» con tu plan y tu uso. Elegir uno abre una conversación nueva que trabaja con Codex y dice «con Codex» debajo del título; volver a Claude abre otra. Probado con tu cuenta real (un turno chico gastó el 1 % del mes gratis) y en la versión armada. Se prueba en Q-366. Lo de que Iridium no dependa de una IA sigue como T-176 en la Biblioteca.
 **2026-12-02, la Biblioteca en Iridium** (PL-I4, D-236): un ícono nuevo en la barra, después de Ideas (`Ctrl+4`). Muestra lo que sabe Iridium por áreas, con un buscador; cada entrada dice qué es, para qué proyectos vale y cuándo se revisó, y avisa si hay que revisarla o si está mal escrita. Al abrir una se lee como en Docs y el chat de Skills, al lado, pregunta sobre ella. Se prueba en Q-362.
 **2026-12-02, Quedarme con lo de la nube** (T-171, D-239): en Git, cuando esta PC tiene algo sin subir o que choca con lo que baja, un botón descarta lo tuyo y deja el proyecto igual que GitHub, con confirmación; lo descartado queda guardado aparte por si la IA lo tiene que recuperar. Se prueba con el uso (Q-361). Ideas para seguir, para aprobar: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174).
 **2026-12-02, Paridad: la maqueta de la IA trabajando** (T-140, T-141): en Diseño › Paridad (propuesta) › La IA trabajando; se mira en Q-360. **R-139 y R-140** quedaron como ideas para aprobar: un script citado en una pregunta como botón (T-169) y las miniaturas de Diseño como capturas (T-170).
@@ -61,20 +61,14 @@
 **Compartir:** la versión nueva entró a mano y anda (Q-336); las próximas traen el reintento de la ventanita y los registros.
 
 ## Preguntas abiertas
-- **Q-363 — ¿Con qué camino sumamos OpenAI a Iridium?**
-  Tipo: decisión · frena · Frente: OpenAI
-  Contexto: `modulos/openai/propuesta.md` › Alternativas. Con A, Codex usa tu cuenta de ChatGPT como Claude usa la tuya: lee, edita, corre comandos, usa conectores y la PC, y el chat puede andar mañana (OA-I1). Lo que no tiene: los comandos con «/» y los estilos de respuesta; con Codex esos botones no aparecen.
-  Opciones: A) Codex con la cuenta de ChatGPT (recomendada: es el mismo agente que la app de Codex, sin costo aparte y probado en S-10) · B) La API de OpenAI con una clave, pago por uso (semanas: Iridium tendría que hacer de agente)
-
-- **Q-364 — ¿Dónde se elige si trabaja Claude o Codex?**
-  Tipo: decisión · frena · Frente: OpenAI
-  Contexto: `modulos/openai/definicion.md` › Qué se puede hacer. Una conversación sigue siempre con la IA con la que empezó (cada una guarda su historial aparte).
-  Opciones: A) En el selector de modelo del chat, con los modelos de Claude y los de OpenAI separados; vale para la conversación nueva (recomendada: se cambia en el momento y se ve con quién hablás) · B) Una IA por proyecto, en el menú del proyecto · C) Una sola para toda Iridium, en Ajustes
-
-- **Q-365 — Tu Codex en esta PC usa una cuenta de ChatGPT gratis**
-  Tipo: decisión · Frente: OpenAI
-  Contexto: `research/codex-app-server.md` › Riesgos. El plan gratis tiene un uso por 30 días que alcanza para probar, no para trabajar todos los días. Lo que elijas no cambia el código: Iridium usa la cuenta con la que esté iniciado Codex.
-  Opciones: A) Sigo con esta para probar (recomendada: ya está iniciada y alcanza para mañana) · B) Voy a iniciar sesión con una cuenta paga (Plus o Pro)
+- **Q-366 — Probá chatear con Codex en un proyecto**
+  Tipo: prueba · Frente: OpenAI
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba o uno chico: cada turno gasta cerca del 1 % del uso gratis del mes (D-242). Detalle: `modulos/openai/estado.md` › OA-I1.
+  - [ ] Al tocar el modelo, debajo de los de Claude aparece «OpenAI · Codex» con tu plan y cuánto usaste
+  - [ ] Al elegir GPT-6-Luna se abre una conversación nueva con el esfuerzo en Bajo
+  - [ ] Codex responde, se ven los comandos que corre y debajo del título dice «con Codex»
+  - [ ] Detener lo frena, y la conversación aparece en las anteriores y se vuelve a abrir con lo que dijo
+  - [ ] Al volver a un modelo de Claude se abre otra conversación, que trabaja con Claude
 
 - **Q-355 — Mirá la biblioteca en Iridium y pedí una maqueta en un proyecto**
   Tipo: prueba · Frente: Biblioteca
@@ -103,8 +97,8 @@
   - [ ] En el chat de la derecha dice «Sobre la entrada …» y ‹ Biblioteca vuelve a la lista
 
 ## Próximo paso
-Con Q-363 y Q-364 respondidas, construir OA-I1 (OpenAI): chatear con Codex en un proyecto; es lo primero, para ya. Después: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
-**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I1, `modulos/openai/estado.md` y `research/codex-app-server.md`; `modulos/paridad/estado.md` para T-140 y T-141.
+Con Q-366, cerrar OA-I1 (OpenAI); después OA-I2, que Codex trabaje solo como Claude (puede ir sola, con el Codex falso). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I2, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md` › Pendiente para las iteraciones siguientes; `modulos/paridad/estado.md` para T-140 y T-141.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

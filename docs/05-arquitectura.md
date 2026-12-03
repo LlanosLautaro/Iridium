@@ -121,6 +121,8 @@ Lo que el resto de la app puede pedirle al motor, en palabras de la app y no del
 
 Funciones exclusivas de Claude que se usan, listadas como pide D-007: el modo *bypass*, la instrucción agregada al sistema, desactivar una herramienta, el método de uso y el de contexto, la lista de comandos y las fotos dentro del mensaje (D-169), el estado de los conectores, Claude in Chrome y la negación de conectores por sesión (D-189). Si se cambia de motor, son las que hay que reemplazar; ninguna está fuera de la frontera.
 
+**Dos motores (frente OpenAI, D-240, D-241):** `motor/repartidor.ts` junta el de Claude (`sdk.ts`) y el de Codex (`codex.ts`, que habla con `codex app-server` por JSON-RPC) detrás de la misma interfaz. Las conversaciones y los modelos de Codex llevan el prefijo `codex:`; una conversación sigue con su IA y una nueva va con la del modelo elegido; `verificar` suma los modelos y la cuenta de Codex. Lo que no es de una conversación (comandos, conectores, estilos, el uso de 5 horas) lo da Claude. Cómo cubre Codex cada operación: `research/codex-app-server.md`.
+
 ## Modelo de datos
 Los archivos de cada proyecto son la fuente de verdad: el Centro los lee y los muestra, y escribe lo mínimo. Lo propio del Centro va aparte.
 

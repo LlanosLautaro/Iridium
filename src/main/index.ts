@@ -46,7 +46,9 @@ import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventan
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
 import { type Puente, registrarPuente } from './ipc/puente'
+import { crearMotorCodex, type MotorCodex, rutaCodex } from './motor/codex'
 import { crearMotorFalso, crearMotorQueFalla, type Motor } from './motor/motor'
+import { codexDesdeMotor, crearMotorRepartidor } from './motor/repartidor'
 import { crearMotorSdk } from './motor/sdk'
 
 /**
@@ -247,7 +249,40 @@ function crearPc() {
   }
 }
 
+/** Codex, el segundo motor (frente OpenAI): se cierra con Iridium. */
+let codex: MotorCodex | null = null
+
+/** Los modelos de Codex del motor falso (`IRIDIUM_FALSO_CODEX=1`). */
+const MODELOS_CODEX_FALSOS = [
+  {
+    id: 'codex:gpt-falso-mini',
+    nombre: 'GPT falso mini',
+    descripcion: 'El más barato',
+    esfuerzos: ['low' as const, 'medium' as const, 'high' as const],
+    modeloReal: 'gpt-falso-mini',
+    esfuerzoPredeterminado: 'medium' as const,
+    motor: 'codex' as const,
+  },
+]
+
 function crearMotor(): Motor {
+  const claude = crearMotorClaude()
+  if (process.env.IRIDIUM_MOTOR === 'falso') {
+    // IRIDIUM_FALSO_CODEX=1: también Codex, con otro motor falso (frente OpenAI).
+    if (process.env.IRIDIUM_FALSO_CODEX !== '1') return claude
+    const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
+    codex = codexDesdeMotor(
+      crearMotorFalso({ pasoMs, alTurno: (carpeta) => dejarPreguntaFalsa(carpeta) }),
+      MODELOS_CODEX_FALSOS,
+    )
+    return crearMotorRepartidor(claude, codex)
+  }
+  // Codex, si el paquete trae su programa (frente OpenAI, D-240); sin cuenta de ChatGPT no suma nada.
+  if (rutaCodex()) codex = crearMotorCodex({ plugins: elegirComplementos(carpetaPlugins(), existsSync) })
+  return crearMotorRepartidor(claude, codex)
+}
+
+function crearMotorClaude(): Motor {
   if (process.env.IRIDIUM_MOTOR === 'falso') {
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
     // IRIDIUM_FALSO_ESTADO=sin-sesion: Claude Code sin sesión iniciada (F-5).
@@ -844,6 +879,7 @@ if (pasarALaInstalada) {
         .then(() => puente.terminarDeGuardar())
         .finally(async () => {
           puente.cerrar()
+          codex?.cerrar()
           // Lo que corre en las consolas de adentro se cierra con Iridium (D-184 › 4).
           consolas.cerrarTodas()
           void revision.then((r) => r?.cerrar())

@@ -41,6 +41,7 @@ import {
   CONTEXTO_ALTO,
   type ConversacionAnterior,
   type Entrada,
+  esDeCodex,
   type FichaSesion,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
@@ -1391,7 +1392,7 @@ export function Conversacion({
             : c.origen === 'vscode'
               ? ' · empezada en VS Code'
               : ''
-        }`
+        }${esDeCodex(c.id) ? ' · con Codex' : ''}`
       : null
 
   return (
@@ -1629,7 +1630,11 @@ export function Conversacion({
               )}
             </Menu>
           )}
-          <ModeloYEsfuerzo ruta={ruta} />
+          <ModeloYEsfuerzo
+            ruta={ruta}
+            conversacion={enBlanco ? null : (c?.id ?? null)}
+            alCambiarDeIa={nueva}
+          />
           {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} />}
           <div className="enviar">
             <BotonApagar />

@@ -4226,3 +4226,36 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. Espera a la IA y a que termine de sincronizar, como Commit y subir.
 **Motivo:** es la salida del caso límite sin código ni consola, y el respaldo hace que equivocarse no cueste nada: la IA lo puede recuperar.
 **Consecuencias:** los avisos de «chocan» nombran el botón. Ideas para seguir: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174). Probado con repositorios de verdad (`tests/t171-quedarme-con-la-nube.test.ts`) y con la app abierta (`i5-git.spec.ts`).
+
+## D-240 — OpenAI entra como Codex con la cuenta de ChatGPT, por su App Server
+- **Fecha:** 2026-12-03
+- **Ámbito:** general (la frontera del motor, D-007, D-025; frente OpenAI, T-175)
+- **Hito o paso:** 10; pasos 1 y 2 del frente; Q-363
+- **Estado:** vigente
+
+**Contexto:** había tres caminos (`modulos/openai/propuesta.md` › Alternativas): Codex con la cuenta de ChatGPT, la API de OpenAI con clave o la librería chica de Codex. S-10 probó el primero desde la PC.
+**Decisión:** opción A. Codex trabaja con la cuenta de ChatGPT de la PC, por el App Server (`codex app-server`, el mismo de la app de Codex), con el `codex.exe` del paquete `@openai/codex` en versión fija. Va en *bypass* (`never` y `danger-full-access`), con la instrucción de Iridium como instrucción de la sesión y las skills de Iridium ofrecidas con `skills/extraRoots/set`. Una cuenta con clave de API no cuenta como cuenta de Codex.
+**Motivo:** es el mismo agente que la app de Codex, sin costo aparte, y da todo lo que Iridium le pide al motor salvo los comandos con «/» y los estilos.
+**Consecuencias:** Codex es el segundo motor detrás de la misma frontera (`main/motor/codex.ts`); su protocolo es experimental: al subir la versión, `tools/probar-codex.ts` a mano. Iridium cierra el proceso de Codex al salir.
+
+## D-241 — Se elige la IA en el selector de modelo; una conversación sigue con la suya
+- **Fecha:** 2026-12-03
+- **Ámbito:** general (la conversación del proyecto; frente OpenAI)
+- **Hito o paso:** 10; paso 2 del frente; Q-364
+- **Estado:** vigente
+
+**Contexto:** cada IA guarda sus conversaciones en su lugar; había que decidir dónde se elige con cuál se trabaja.
+**Decisión:** opción A. El selector de modelo del chat muestra los modelos de Claude y, debajo, «OpenAI · Codex» con el plan y el uso de la cuenta. Una conversación sigue siempre con la IA con la que empezó; elegir un modelo de la otra IA en medio de una conversación abre una nueva. Debajo del título, la conversación dice «con Codex». Las conversaciones y los modelos de Codex llevan el prefijo `codex:` en su id, y un repartidor manda cada cosa a su IA; lo que no es de una conversación (comandos, conectores, estilos, el uso de 5 horas) lo sigue dando Claude.
+**Motivo:** se cambia en el momento y se ve con quién se habla, sin mezclar dos historiales.
+**Consecuencias:** sin cuenta de ChatGPT en Codex el selector queda como antes. El modelo se sigue guardando por proyecto (C-58).
+
+## D-242 — Codex se prueba con la cuenta gratis, el modelo más barato y el menor esfuerzo
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente OpenAI
+- **Hito o paso:** 10; Q-365
+- **Estado:** vigente
+
+**Contexto:** el Codex de la PC usa una cuenta de ChatGPT gratis, con un uso por 30 días; un turno chico gastó el 1 % (S-10 y `tools/probar-codex.ts`).
+**Decisión:** opción A, con la nota del usuario: se sigue con esta cuenta para la primera fase, que es usar Codex desde el chat de Iridium. Las pruebas reales van con el modelo más barato (GPT-6-Luna) y el esfuerzo más bajo, y las demás, con el Codex falso. En Iridium, al pasar a un modelo de Codex el esfuerzo queda en Bajo, y una conversación de Codex sin modelo de Codex elegido usa el predeterminado de la cuenta con esfuerzo Bajo.
+**Motivo:** la cuota gratis es chica; alcanza para la primera fase si no se gasta en pruebas.
+**Consecuencias:** las iteraciones que siguen (OA-I2 a OA-I4) se prueban con el Codex falso salvo un turno real por iteración.

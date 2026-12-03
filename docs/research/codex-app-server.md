@@ -36,5 +36,5 @@
 
 ## Riesgos
 - El App Server se marca **experimental**: puede cambiar entre versiones. Se fija la versión en `package.json` (como el SDK de Claude) y una prueba real a mano al subirla.
-- El plan de la cuenta de esta PC es el **gratis**, con una ventana de uso de 30 días: alcanza para probar, no para trabajar todos los días (Q-365).
+- El plan de la cuenta de esta PC es el **gratis**, con una ventana de uso de 30 días. Con `tools/probar-codex.ts` (2026-12-03), un turno chico con GPT-6-Luna y esfuerzo bajo gastó **el 1 %**: cada conversación arranca con unos 23 mil tokens (las instrucciones y las skills). Alcanza para probar, no para trabajar todos los días (D-242).
 - Las conversaciones de Codex se guardan en `~/.codex/sessions`, aparte de las de Claude: una conversación sigue siempre con la IA con la que empezó.

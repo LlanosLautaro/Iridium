@@ -1,13 +1,14 @@
 // En la barra del cuadro de la conversación (D-045, C-58): el modelo y el esfuerzo del proyecto, que valen desde el
 // próximo mensaje, con el nombre de los que usa Claude Code si no se eligen (Q-77); y cuánto contexto lleva la
 // conversación (H-12): un círculo que se llena con los tokens y cuándo vence la caché; tocándolo, el detalle (D-060).
-import { type CSSProperties, useEffect, useState } from 'react'
+import { type CSSProperties, Fragment, useEffect, useState } from 'react'
 import {
   type AjusteIa,
   type CategoriaContexto,
   CONTEXTO_ALTO,
   type ContextoConversacion,
   type Esfuerzo,
+  esDeCodex,
   type ModeloIa,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
@@ -68,13 +69,36 @@ function useAjuste(ruta: string) {
   return [ajuste, cambiar] as const
 }
 
-export function ModeloYEsfuerzo({ ruta }: { ruta: string }) {
+/** «Plan free · usaste el 3 %»: lo que se sabe de la cuenta de Codex, en la cabecera de sus modelos. */
+function detalleCodex(plan: string | null, usado: number | null): string {
+  const partes = [plan ? `Plan ${plan}` : null, usado === null ? null : `usaste el ${Math.round(usado)} %`]
+  return partes.filter(Boolean).join(' · ') || 'Con tu cuenta de ChatGPT'
+}
+
+/**
+ * `conversacion`: la que está abierta (null, una nueva). Una conversación sigue con la IA con la que empezó (D-241):
+ * elegir un modelo de la otra IA abre una nueva (`alCambiarDeIa`).
+ */
+export function ModeloYEsfuerzo({
+  ruta,
+  conversacion = null,
+  alCambiarDeIa,
+}: {
+  ruta: string
+  conversacion?: string | null
+  alCambiarDeIa?: () => void
+}) {
   const motor = usarEstado((s) => s.motor)
   const [ajuste, cambiar] = useAjuste(ruta)
   const modelos = motor.tipo === 'listo' ? motor.modelos : []
   if (modelos.length === 0) return null
-  // Sin elegir, es el de Claude Code: la fila «default».
-  const elegido = modelos.find((m) => m.id === (ajuste.modelo ?? 'default')) ?? modelos[0]
+  const deClaude = modelos.filter((m) => m.motor !== 'codex')
+  const deCodex = modelos.filter((m) => m.motor === 'codex')
+  const conCodex = conversacion !== null && esDeCodex(conversacion)
+  // Sin elegir, es el de Claude Code: la fila «default». Con una conversación de la otra IA, se ve la que trabaja.
+  let elegido = modelos.find((m) => m.id === (ajuste.modelo ?? 'default')) ?? modelos[0]
+  if (conversacion !== null && elegido && esDeCodex(elegido.id) !== conCodex)
+    elegido = conCodex ? deCodex[0] : (deClaude.find((m) => m.id === 'default') ?? deClaude[0])
   if (!elegido) return null
   const esfuerzos = elegido.esfuerzos
   const esfuerzo = ajuste.esfuerzo && esfuerzos.includes(ajuste.esfuerzo) ? ajuste.esfuerzo : null
@@ -98,26 +122,48 @@ export function ModeloYEsfuerzo({ ruta }: { ruta: string }) {
       >
         {(cerrar) => (
           <>
-            <h4 className="titulo-menu">Modelo de este proyecto</h4>
-            {modelos.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={m.id === elegido.id}
-                className={m.id === elegido.id ? 'actual' : undefined}
-                onClick={() => {
-                  cerrar()
-                  const modelo = m.id === 'default' ? null : m.id
-                  // Un esfuerzo que el modelo nuevo no tiene vuelve al de Claude Code.
-                  cambiar({ modelo, esfuerzo: esfuerzo && m.esfuerzos.includes(esfuerzo) ? esfuerzo : null })
-                }}
-              >
-                <span className="principal-fila">
-                  <span className="titulo-fila">{nombreModelo(m, modelos)}</span>
-                  <span className="detalle">{descripcionModelo(m)}</span>
-                </span>
-              </button>
+            <h4 className="titulo-menu">{deCodex.length > 0 ? 'Claude' : 'Modelo de este proyecto'}</h4>
+            {[...deClaude, ...deCodex].map((m, i) => (
+              <Fragment key={m.id}>
+                {i === deClaude.length && motor.tipo === 'listo' && (
+                  <h4 className="titulo-menu" title="Trabaja con Codex, con tu cuenta de ChatGPT">
+                    OpenAI · Codex
+                    <span className="detalle">
+                      {' '}
+                      {detalleCodex(motor.codex?.plan ?? null, motor.codex?.uso?.usado ?? null)}
+                    </span>
+                  </h4>
+                )}
+                <button
+                  key={m.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={m.id === elegido.id}
+                  className={m.id === elegido.id ? 'actual' : undefined}
+                  onClick={() => {
+                    cerrar()
+                    const modelo = m.id === 'default' ? null : m.id
+                    // Un esfuerzo que el modelo nuevo no tiene vuelve al de Claude Code; con Codex, el más bajo (D-242).
+                    const queda = esfuerzo && m.esfuerzos.includes(esfuerzo) ? esfuerzo : null
+                    const otraIa = esDeCodex(m.id) !== esDeCodex(elegido.id)
+                    cambiar({
+                      modelo,
+                      esfuerzo: otraIa && esDeCodex(m.id) && m.esfuerzos.includes('low') ? 'low' : queda,
+                    })
+                    if (conversacion !== null && esDeCodex(m.id) !== conCodex) alCambiarDeIa?.()
+                  }}
+                  title={
+                    conversacion !== null && esDeCodex(m.id) !== conCodex
+                      ? 'Es otra IA: empieza una conversación nueva'
+                      : undefined
+                  }
+                >
+                  <span className="principal-fila">
+                    <span className="titulo-fila">{nombreModelo(m, modelos)}</span>
+                    <span className="detalle">{descripcionModelo(m)}</span>
+                  </span>
+                </button>
+              </Fragment>
             ))}
           </>
         )}
