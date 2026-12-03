@@ -62,7 +62,7 @@ Estado: descartado · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.m
 Aunque la app principal sea propia.
 
 ## T-13 — Mandar tareas desde el celular con Dispatch
-Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
+Estado: hecho (2026-12-03, la investigación de Android: `modulos/android/investigacion.md`; Dispatch se está retirando, sigue la app propia, D-237) · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: usar Dispatch (mandarle tareas a Claude desde el celular) en vez de construir algo propio. Investigar si esas tareas llegan a Claude Code en esta PC y cómo las vería Iridium es chico, del Puente (T-8); usarlo necesita tu cuenta y tu celular, así que no va directo.
 Usar Dispatch en vez de construir algo propio para eso.
 

@@ -44,13 +44,14 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 3. Parte 3: decidir cómo dos IA no se pisan en el mismo proyecto (T-157; las partes 1 y 2 hechas, probadas en Q-354 y con su calidad el 2026-12-02) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 3. Investigación (definición aprobada en Q-359, D-238; T-13) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 4. UX (la investigación, T-13, hecha el 2026-12-03) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1, el chat con Codex, hecha; espera Q-366; T-175) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-03, la investigación de Android** (T-13, `modulos/android/investigacion.md`): en Argentina la verificación de Android todavía no rige; el APK se instala como siempre y conviene registrarlo gratis (sin documento) antes de 2027 para que se actualice solo. Remote Control de Claude no cubre la Bandeja ni las ideas y Dispatch se está retirando: la app propia sigue haciendo falta. Recomendado para el diseño técnico: Iridium solo en tu red con `tailscale serve`, los avisos con un servidor propio en la PC y la app con Capacitor (reusa las piezas). En la PC faltan Tailscale, Java y el SDK de Android: se instalan antes de emparejar.
 **2026-12-03, Codex en el chat de Iridium** (OA-I1, D-240 a D-242): en el selector de modelo del chat, debajo de los de Claude, «OpenAI · Codex» con tu plan y tu uso. Elegir uno abre una conversación nueva que trabaja con Codex y dice «con Codex» debajo del título; volver a Claude abre otra. Probado con tu cuenta real (un turno chico gastó el 1 % del mes gratis) y en la versión armada. Se prueba en Q-366. Lo de que Iridium no dependa de una IA sigue como T-176 en la Biblioteca.
 **2026-12-02, la Biblioteca en Iridium** (PL-I4, D-236): un ícono nuevo en la barra, después de Ideas (`Ctrl+4`). Muestra lo que sabe Iridium por áreas, con un buscador; cada entrada dice qué es, para qué proyectos vale y cuándo se revisó, y avisa si hay que revisarla o si está mal escrita. Al abrir una se lee como en Docs y el chat de Skills, al lado, pregunta sobre ella. Se prueba en Q-362.
 **2026-12-02, Quedarme con lo de la nube** (T-171, D-239): en Git, cuando esta PC tiene algo sin subir o que choca con lo que baja, un botón descarta lo tuyo y deja el proyecto igual que GitHub, con confirmación; lo descartado queda guardado aparte por si la IA lo tiene que recuperar. Se prueba con el uso (Q-361). Ideas para seguir, para aprobar: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174).
@@ -97,8 +98,8 @@
   - [ ] En el chat de la derecha dice «Sobre la entrada …» y ‹ Biblioteca vuelve a la lista
 
 ## Próximo paso
-Con Q-366, cerrar OA-I1 (OpenAI); después OA-I2, que Codex trabaje solo como Claude (puede ir sola, con el Codex falso). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
-**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I2, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md` › Pendiente para las iteraciones siguientes; `modulos/paridad/estado.md` para T-140 y T-141.
+Con Q-366, cerrar OA-I1 (OpenAI); después OA-I2, que Codex trabaje solo como Claude (puede ir sola, con el Codex falso). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: las maquetas de Android en pantalla chica (emparejar, Inicio, la Bandeja e Ideas, con su `Q-n`) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+**Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I2, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md` › Pendiente para las iteraciones siguientes; `modulos/paridad/estado.md` para T-140 y T-141; para Android, `modulos/android/estado.md` › Próximo paso.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
