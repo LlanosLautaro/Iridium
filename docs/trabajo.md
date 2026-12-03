@@ -872,8 +872,9 @@ Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: medi
 Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.
 
 ## T-175 — Trabajar con OpenAI (Codex) además de Claude
-Estado: en curso · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
 Elegir Codex en un chat de proyecto con la cuenta de ChatGPT y que trabaje como Claude con Iridium: el framework, las `Q-n`, el control, el avance solo, los conectores y la PC. Para ya: el chat primero (OA-I1). Plan en `modulos/openai/estado.md`.
+Hecho el 2026-12-03: Codex en el chat de cada proyecto, avanzando solo con el modelo que elegís, con sus conectores y su sesión desde Iridium (frente OpenAI cerrado, 1.8.0).
 
 ## T-176 — Que lo que sabe Iridium no dependa de una IA
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175

@@ -14,11 +14,12 @@
 | 4. UX | hecho (el selector con las dos IA, D-241; sin maqueta: usa las piezas del menú) | `definicion.md` |
 | 5. Diseño técnico | hecho | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no hay piezas nuevas) | — |
-| 7. Construcción | en curso (OA-I1 y OA-I3 cerradas; OA-I2 con «Trabaja con» cambiado a un modelo, T-177, espera Q-377) | este archivo |
-| 8. Calidad | hecho (OA-I4, D-246; se cierra con el paso 7) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 7. Construcción | hecho (OA-I1, provisional en Q-366; OA-I2 en Q-377; OA-I3 en Q-370) | este archivo |
+| 8. Calidad | hecho (OA-I4, D-246) | este archivo |
+| 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**Frente cerrado (2026-12-03, 1.8.0):** Q-377 aprobada: el menú «Trabaja con» y el avance solo con el modelo elegido andan. Q-366 (el chat con Codex) sigue para probar con el uso: lo que falle va como `T-n` del frente.
 **T-177 hecho (2026-12-03), el avance solo con el modelo que elegís:** en Q-369 pediste elegir tu modelo favorito una vez, en las opciones (D-252). «Trabaja con» ahora es un menú: «el modelo de Claude de cada proyecto» (como siempre) y abajo los de Claude y los de Codex que hay en la PC; el avance solo usa ese en todos los proyectos. Si el elegido deja de estar (Codex sin sesión, un modelo retirado), trabaja con Claude y el menú lo dice. Se mira en Q-377.
 **OA-I1 y OA-I3 cerradas (2026-12-03):** Q-370 aprobada; Q-366 aprobada provisionalmente (la probás con el uso).
 **OA-I4 hecha (2026-12-03), la calidad:** sin Codex, sin sesión, uso agotado y una conversación vieja (D-246). Un modelo de Codex guardado que hoy no se ofrece cuenta como sin elegir: la conversación nueva va con Claude y con «/», como muestra el selector. Una conversación de Codex sin su programa, o que Codex ya no tiene, lo dice y propone una nueva; con un modelo que ya no existe, sigue con el de la cuenta. Sin sesión, sin uso o sin conexión, el aviso nombra a Codex y no toca la sesión ni el uso de Claude (antes, Codex sin sesión hacía creer a Iridium que Claude la había perdido). No necesita prueba tuya: entra con Q-366, Q-369 y Q-370.
@@ -34,7 +35,7 @@
 - [x] Que Codex trabaje solo como Claude: el avance solo, En paralelo, el control y lo que dice en el camino (OA-I2, mediano, sola)
 - [x] Ver el avance solo con Codex en Ajustes (Q-369: elegir un modelo, D-252)
 - [x] El avance solo con el modelo que elegís en Ajustes (T-177, chico)
-- [ ] Mirar el menú «Trabaja con» del avance solo y cerrar el frente (T-175, Q-377, chico)
+- [x] Mirar el menú «Trabaja con» del avance solo y cerrar el frente (T-175, Q-377, chico)
 - [x] Sin los comandos de Claude en una conversación de Codex, su uso al día, los conectores, la PC e iniciar sesión con ChatGPT desde Iridium (OA-I3, mediano, sola)
 - [x] Probar los comandos, los conectores y la sesión de Codex (Q-370)
 - [x] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
@@ -49,7 +50,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | OA-I1 | Chatear con Codex en un proyecto (el MVP) | hecha (Q-366, provisional) |
-| OA-I2 | Codex trabaja solo como Claude | en curso (con T-177, el modelo elegido; espera Q-377) |
+| OA-I2 | Codex trabaja solo como Claude | hecha (Q-377, con el modelo elegido, T-177) |
 | OA-I3 | Comandos, uso al día, conectores, PC e iniciar sesión | hecha (Q-370) |
 | OA-I4 | Calidad | hecha |
 
@@ -107,5 +108,4 @@
 **Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
 
 ## Próximo paso
-Con Q-377, cerrar OA-I2 y con ella el paso 7 (OA-I1 y OA-I3 cerradas; la calidad, OA-I4, ya está). Después, el lanzamiento (paso 9): subir la versión al cerrar el frente (D-182).
-**Leer antes:** la respuesta de Q-377; D-252.
+Frente cerrado. Lo que salga del uso (y de Q-366, cuando la contestes de nuevo) va a `trabajo.md` con `Frente: OpenAI`.

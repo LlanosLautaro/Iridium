@@ -45,27 +45,20 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3: elegida (Q-368 A, D-248); sigue su UX y diseño técnico (T-157; las partes 1 y 2 hechas) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 5. Diseño técnico (las maquetas aprobadas en Q-371) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1 y OA-I3 cerradas; OA-I2 con el modelo elegido, T-177, espera Q-377; la calidad, OA-I4, hecha; T-175) | en curso |
+| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-373, D-249) | en curso |
 | Demo (`modulos/demo/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-374, D-250) | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
 
 ## En qué estamos ahora
-**2026-12-03, las respuestas procesadas:** OA-I1 y OA-I3 de OpenAI cerradas (Q-366, provisional, y Q-370); la Biblioteca en Iridium, cerrada (Q-362 y Q-355, provisional); el avance solo tomó pasos de Iridium en el orden de la ruta (Q-367, D-243). Decididos: dos IA en el mismo proyecto, con los números de Iridium y las preguntas en el `estado.md` del frente (Q-368, D-248); los plugins, propios de Iridium (Q-373, D-249); la demo, en vivo y con los modelos que haya (Q-374, D-250); las novedades, vistas si las viste pasar (Q-375, D-251). Las maquetas del celular, aprobadas (Q-371), ya sin la hora arriba (R-142); Novedades, debajo de Diseño en la barra (R-141).
-**2026-12-03, el avance solo con el modelo que elegís** (T-177, D-252): en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos de Claude y de Codex que hay; el avance solo usa ese en todos los proyectos (al principio, el de Claude de cada proyecto, como siempre). Si el elegido deja de estar, trabaja con Claude. Se mira en Q-377.
-**2026-12-03, los subagentes, de nuevo a prueba** (T-156, D-247): en Q-372 no se vio nada porque el cambio había quedado sin commitear y la versión armada no lo traía. Ya está commiteado; se prueba en Q-376, con el pedido para Haiku 5.5.
+**2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
+**2026-12-03, los subagentes a la vista, aprobados provisionalmente** (Q-376, T-156, D-247): quedan dados por probados; la pregunta sigue al final de la Bandeja para cuando lo veas con el uso.
+**2026-12-03, Aprobar provisionalmente marca todo como bien** (R-143): al tocarlo en una prueba, la respuesta guarda todas sus casillas marcadas (las notas se conservan), así se lee como lo que es: aprobada por ahora.
 **2026-12-03, lo que la IA dice en el camino queda como la respuesta** (Q-360): no se apaga (T-140 descartada); el grupo en marcha que dice qué hace la IA («Corriendo las pruebas») está aprobado y sigue pasarlo al código (T-141).
 
 ## Preguntas abiertas
-- **Q-377 — Mirá «Trabaja con» del avance solo**
-  Tipo: prueba · Frente: OpenAI
-  Contexto: lo pediste en Q-369: elegir tu modelo favorito una vez y listo (D-252). Con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en Ajustes › Capacidades › Avance solo, prendido. Elegir no gasta nada; la casilla opcional, sí.
-  - [ ] «Trabaja con» es un menú: arriba «el modelo de Claude de cada proyecto» (como hasta ahora) y abajo los modelos de Claude y los de Codex
-  - [ ] Al elegir uno de Codex, la explicación de abajo dice que todos los proyectos trabajan con Codex y miran su uso
-  - [ ] (Opcional) Con un modelo elegido, el próximo paso que toma solo en un proyecto de prueba se hace con ese modelo
-
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
-  Tipo: prueba · Frente: Paridad
+  Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
   - [ ] Mientras el subagente trabaja, su bloque dice la tarea, «Trabajando · …» con los pasos y los tokens, y su último paso
   - [ ] Al terminar dice «Terminó en … · N pasos · N mil tokens», y al tocar «Le pidió a un agente» se ve lo que hizo
@@ -93,7 +86,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Pasar al código el grupo en marcha de la maqueta de la IA trabajando (Paridad, T-141, chico; aprobado en Q-360): `modulos/paridad/estado.md` › Próximo paso. Después, lo que va solo en cada frente: la UX y el diseño técnico de la parte 3 de En paralelo (D-248), el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y la calidad de la vista de la Biblioteca. Con Q-377, cerrar OA-I2 y el frente OpenAI (subir la versión, D-182); con Q-376, dar por probados los subagentes.
+Pasar al código el grupo en marcha de la maqueta de la IA trabajando (Paridad, T-141, chico; aprobado en Q-360): `modulos/paridad/estado.md` › Próximo paso. Después, lo que va solo en cada frente: la UX y el diseño técnico de la parte 3 de En paralelo (D-248), el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y la calidad de la vista de la Biblioteca.
 **Leer antes:** `modulos/paridad/estado.md`, `modulos/paridad/ux.md` › Tercera parte y la maqueta `diseno/pantallas/paridad-en-vivo.html`.
 
 ## Hitos con huecos aceptados

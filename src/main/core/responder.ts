@@ -46,7 +46,10 @@ export interface PreguntaParaResponder {
   puntos: readonly string[]
 }
 
-/** El archivo de la respuesta. `provisional`: la prueba queda aprobada provisionalmente (T-164), con lo marcado. */
+/**
+ * El archivo de la respuesta. `provisional`: la prueba queda aprobada provisionalmente (T-164), con todas sus casillas
+ * marcadas como bien, provisionalmente (R-143); las notas se conservan.
+ */
 export function armarRespuestaDe(q: PreguntaParaResponder, b: Borrador, provisional = false): string {
   const partes = [`# ${q.codigo} — ${q.pregunta}`.trimEnd()]
   const elegida = q.opciones.find((o) => o.letra === b.opcion)
@@ -61,7 +64,7 @@ export function armarRespuestaDe(q: PreguntaParaResponder, b: Borrador, provisio
       q.puntos
         .map((p, i) => {
           const nota = enUnaLinea(b.notas[i] ?? '')
-          return `- [${b.marcas[i] ? 'x' : ' '}] ${p}${nota === '' ? '' : ` — ${nota}`}`
+          return `- [${provisional || b.marcas[i] ? 'x' : ' '}] ${p}${nota === '' ? '' : ` — ${nota}`}`
         })
         .join('\n'),
     )

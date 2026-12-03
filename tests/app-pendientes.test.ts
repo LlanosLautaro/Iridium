@@ -109,7 +109,7 @@ describe('Pendientes', () => {
     )
   })
 
-  it('Aprobar provisionalmente escribe la respuesta con lo marcado, que le dice a la IA qué hacer (T-164)', async () => {
+  it('Aprobar provisionalmente escribe la respuesta con todo marcado como bien, que le dice a la IA qué hacer (T-164, R-143)', async () => {
     const r = await pendientes.responder(carpeta, {
       codigo: 'Q-8',
       borrador: { ...borradorVacio(2), marcas: [true, false] },
@@ -126,7 +126,7 @@ describe('Pendientes', () => {
       /^# Q-8 — ¿I-4 funciona\?\n\n\*\*Opción:\*\* Aprobada provisionalmente: seguí como si anduviera todo/,
     )
     expect(texto).toContain('`provisional` en su línea `Tipo:`')
-    expect(texto).toContain('- [x] Abre la app\n- [ ] Clasifica\n')
+    expect(texto).toContain('- [x] Abre la app\n- [x] Clasifica\n')
     // Respondida normalmente, no es provisional.
     const q7 = await pendientes.responder(carpeta, {
       codigo: 'Q-7',
