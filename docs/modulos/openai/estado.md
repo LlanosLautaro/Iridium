@@ -28,7 +28,7 @@
 - [ ] Probar el chat con Codex en un proyecto (T-175, Q-366)
 - [ ] Que Codex trabaje solo como Claude: el avance solo, En paralelo, el control y lo que dice en el camino (OA-I2, mediano, sola)
 - [ ] Sin los comandos de Claude en una conversación de Codex, su uso al día, los conectores, la PC e iniciar sesión con ChatGPT desde Iridium (OA-I3, mediano, sola)
-- [ ] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
+- [ ] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -56,5 +56,5 @@
 **Pruebas:** `tests/motor-codex.test.ts` (14), `tests/e2e/oa1-codex.spec.ts` (2); `pnpm test` entero pasa (las de instalador y GitHub fallaron una vez por tiempos con todo junto y pasan solas), `pnpm typecheck` y `pnpm lint` sin errores.
 
 ## Próximo paso
-Con Q-366, cerrar OA-I1; después OA-I2 (puede ir sola, con el Codex falso).
+Con Q-366, cerrar OA-I1; después OA-I2 (puede ir sola, con el Codex falso). Al terminar OA-I3, marcá OA-I4 `sola` (se le sacó el 2026-12-03 para que el motor de antes de D-243 no tomara la calidad primero).
 **Leer antes:** `diseno-tecnico.md` › Pendiente para las iteraciones siguientes.

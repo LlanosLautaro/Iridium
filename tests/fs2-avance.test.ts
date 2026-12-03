@@ -267,6 +267,27 @@ describe('los pasos de un proyecto', () => {
       expect.objectContaining({ frente: 'Notas', texto: 'Una más', enCurso: false }),
     ])
   })
+  it('del camino de un frente, solo el primer paso que se puede tomar (D-243)', async () => {
+    await escribir('docs/README.md', '# Docs\n\n**Framework:** 2026-11-17\n')
+    await escribir(
+      'docs/estado.md',
+      '# Estado\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n' +
+        '| Beta (`modulos/beta/estado.md`) | sección | 7 | en curso |\n\n## Próximo paso\nSeguir.\n',
+    )
+    await escribir(
+      'docs/modulos/beta/estado.md',
+      '# Estado del módulo: Beta\n\n## Ruta\n' +
+        '- [x] Lo primero (chico, sola)\n' +
+        '- [ ] Probarlo con tus manos (chico)\n' +
+        '- [ ] Construir la segunda parte (mediano, sola)\n' +
+        '  - [ ] Una rama (chico, sola)\n' +
+        '- [ ] La tercera parte (mediano, sola)\n' +
+        '  - [ ] Su rama (chico, sola)\n' +
+        '- [ ] La calidad (chico, sola)\n',
+    )
+    const pasos = pasosSolos(await new Documentos().de(dir), [], { ruta: dir, nombre: 'Alfa' })
+    expect(pasos.map((p) => p.texto)).toEqual(['Construir la segunda parte', 'Una rama'])
+  })
 })
 
 describe('AvanceSolo', () => {

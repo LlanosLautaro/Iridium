@@ -26,7 +26,7 @@
 - [x] Escribir qué se ve y qué se puede hacer desde el celular (`definicion.md`)
 - [x] Aprobar la definición y qué entra primero (Q-359, D-238)
 - [x] Investigar lo que ya existe y lo que frena: Remote Control y Dispatch de Claude, Tailscale fuera de casa, los avisos y la verificación de Android de 2027 (T-13, `investigacion.md`)
-- [ ] Las maquetas en pantalla chica: emparejar, Inicio, la Bandeja e Ideas (grande)
+- [ ] Las maquetas en pantalla chica: emparejar, Inicio, la Bandeja e Ideas (grande, sola)
 - [ ] El diseño técnico: con qué se escribe la app y cómo la PC ofrece Iridium a tu red privada, con emparejamiento (mediano)
 - [ ] Emparejar y ver tus proyectos desde el celular (grande)
 - [ ] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (grande)

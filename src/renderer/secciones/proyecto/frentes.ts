@@ -20,15 +20,18 @@ export function queSigue(pasos: PasoCamino[]): PasoCamino | null {
  * Si el avance solo va a tomar algo de este camino (D-181 › 4): un paso que viene, `sola`, con un tamaño de los que
  * permite Ajustes y sin una pregunta que lo frene; como el motor (`pasosSolos`), que sin tamaño no lo toma.
  */
-export const tieneParaSola = (pasos: PasoCamino[], tamanos: readonly TamanoPaso[]): boolean =>
-  enOrden(pasos).some(
-    (p) =>
-      p.marca === 'viene' &&
-      p.espera === null &&
-      !!p.marcas?.sola &&
-      !!p.marcas.tamano &&
-      tamanos.includes(p.marcas.tamano),
-  )
+export function tieneParaSola(pasos: PasoCamino[], tamanos: readonly TamanoPaso[]): boolean {
+  const puede = (p: PasoCamino) =>
+    p.marca === 'viene' && p.espera === null && !!p.marcas?.sola && !!p.marcas.tamano
+  const permitido = (p: PasoCamino) => puede(p) && tamanos.includes(p.marcas?.tamano as TamanoPaso)
+  // Del camino, el motor solo ofrece el primero que se puede tomar, con sus ramas (D-243); las ramas de los de antes
+  // también entran.
+  for (const p of pasos) {
+    if (enOrden(p.ramas).some(permitido)) return true
+    if (puede(p)) return permitido(p)
+  }
+  return false
+}
 
 /**
  * Lo que dice el robot de un frente (D-181 › 4): `sola` si el avance solo va a tomar algo de él (prendido en Ajustes, en

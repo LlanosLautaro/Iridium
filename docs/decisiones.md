@@ -4259,3 +4259,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción A, con la nota del usuario: se sigue con esta cuenta para la primera fase, que es usar Codex desde el chat de Iridium. Las pruebas reales van con el modelo más barato (GPT-6-Luna) y el esfuerzo más bajo, y las demás, con el Codex falso. En Iridium, al pasar a un modelo de Codex el esfuerzo queda en Bajo, y una conversación de Codex sin modelo de Codex elegido usa el predeterminado de la cuenta con esfuerzo Bajo.
 **Motivo:** la cuota gratis es chica; alcanza para la primera fase si no se gasta en pruebas.
 **Consecuencias:** las iteraciones que siguen (OA-I2 a OA-I4) se prueban con el Codex falso salvo un turno real por iteración.
+
+## D-243 — El avance solo sigue el orden de la ruta de cada frente
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Frentes (el motor del avance solo y el robot de la tarjeta)
+- **Hito o paso:** 10; pedido del usuario («hay frentes marcados para ir solos y no avanza nada»)
+- **Estado:** vigente
+
+**Contexto:** el motor ofrecía todos los pasos `sola` de un frente y elegía lo chico primero: en OpenAI habría tomado la calidad (OA-I4, chico) antes de construir OA-I2 y OA-I3. Además, las maquetas de Android y la decisión de la parte 3 de En paralelo figuraban como «pueden ir solas» en el Próximo paso, pero su paso de la ruta no tenía la marca `sola`, que es lo único que lee el motor.
+**Decisión:** de cada frente, el avance solo ofrece solo el primer paso del camino que puede tomar (`[ ]`, `sola`, con tamaño y sin pregunta abierta), con sus ramas; los de más abajo esperan a que ese se haga. Un paso sin `sola` en el medio no frena. El robot de la tarjeta usa la misma regla. El framework pide marcar `sola` en la ruta lo que el Próximo paso dice que puede ir solo.
+**Motivo:** la ruta va en orden; tomar un paso posterior rehace o adelanta trabajo que depende del anterior.
+**Consecuencias:** un frente avanza de a un paso por vez; si su primer paso es grande y el período no alcanza, ese frente espera aunque tenga algo chico después.

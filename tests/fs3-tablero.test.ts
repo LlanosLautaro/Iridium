@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { TamanoPaso } from '../src/compartido/puente'
+import type { PasoCamino, TamanoPaso } from '../src/compartido/puente'
 import { Documentos } from '../src/main/app/documentos'
 import { mapaDe } from '../src/main/app/mapa'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
@@ -147,6 +147,23 @@ describe('El tablero Frentes (FS-I3)', () => {
     // Uno que espera una pregunta no cuenta.
     const espera = galeria.map((p) => (p.marcas?.sola ? { ...p, espera: 'Q-5' } : p))
     expect(tieneParaSola(espera, ['chico', 'mediano', 'grande'])).toBe(false)
+  })
+
+  it('el robot sigue el orden de la ruta, como el motor (D-243)', () => {
+    const p = (texto: string, tamano: 'chico' | 'grande' | null, ramas: PasoCamino[] = []): PasoCamino => ({
+      texto,
+      marca: 'viene',
+      espera: null,
+      destino: null,
+      ...(tamano ? { marcas: { tamano, sola: true } } : {}),
+      ramas,
+    })
+    // El primero que se puede tomar es grande y Ajustes deja solo lo chico: el motor no salta al chico de después.
+    expect(tieneParaSola([p('Construir', 'grande'), p('La calidad', 'chico')], ['chico'])).toBe(false)
+    // Una rama del primero sí entra.
+    expect(tieneParaSola([p('Construir', 'grande', [p('Una rama', 'chico')])], ['chico'])).toBe(true)
+    // Un paso sin `sola` antes no frena.
+    expect(tieneParaSola([p('Probar con tus manos', null), p('La calidad', 'chico')], ['chico'])).toBe(true)
   })
 
   it('el robot de la pestaña Frentes cuenta los frentes que el avance solo va a tomar (R-137)', async () => {

@@ -139,4 +139,6 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 
 ## Próximo paso
 FS-I4 hecha (Q-294, 2026-11-25): la revisión evaluó las ideas, marcó los pasos y después el avance solo tomó pasos de esos frentes y del Núcleo, sin pausar ninguno. Las sesiones en «falló» de esa noche fueron con la 1.1.2, antes de D-194: el arreglo, mirado otra noche en Q-298: ninguna sesión en «falló» por el uso. En operación, con el hito 10. Con varias noches anotadas en `arranques.json`, T-122 (avisar si los tamaños no coinciden con lo gastado). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+
+**2026-12-03, el orden de la ruta (D-243):** el motor y el robot toman de cada frente solo el primer paso `sola` del camino (con sus ramas); antes, lo chico de más abajo (una calidad) se adelantaba a lo mediano. Pruebas: Vitest `fs2-avance.test.ts` y `fs3-tablero.test.ts`.
 **Leer antes:** `modulos/frentes/estado.md` › Calidad del motor; D-179.

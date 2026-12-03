@@ -341,7 +341,8 @@ function pasosDelMetodo(
 
 /**
  * Los pasos que el avance solo puede tomar de un proyecto (Frentes, D-178 › 4, D-193): los `[ ]` marcados `sola` con
- * su tamaño (camino o rama), que no nombran una pregunta sin responder, de los frentes que no están en pausa
+ * su tamaño (del camino, solo el primero que se puede tomar, D-243; y sus ramas), que no nombran una pregunta sin
+ * responder, de los frentes que no están en pausa
  * (también los hechos con algo por hacer), en el orden del Mapa (el frente en curso primero) y de la ruta; después, los `T-n` del Núcleo pendientes con
  * `Tamaño: …, sola`.
  */
@@ -361,9 +362,17 @@ export function pasosSolos(
     if (!texto || !ruta) continue
     const fecha = leerGuia(texto)?.actualizado
     const actualizado = fecha ? new Date(`${fecha}T00:00:00`).getTime() : null
-    const juntar = (pasos: PasoRuta[]) => {
+    // La ruta va en orden (D-243): del camino solo entra el primer paso que se puede tomar, con sus ramas; si no, lo
+    // chico (la calidad, al final) se tomaría antes que lo mediano que tiene que estar hecho primero.
+    let tomoDelCamino = false
+    const juntar = (pasos: PasoRuta[], camino: boolean) => {
       for (const p of pasos) {
-        if (p.marca === 'viene' && p.sola && p.tamano && !p.preguntas.some((q) => abiertas.has(q)))
+        const puede = p.marca === 'viene' && p.sola && p.tamano && !p.preguntas.some((q) => abiertas.has(q))
+        if (camino && puede) {
+          if (tomoDelCamino) continue
+          tomoDelCamino = true
+        }
+        if (puede && p.tamano)
           r.push({
             ruta: proyecto.ruta,
             proyecto: proyecto.nombre,
@@ -375,10 +384,10 @@ export function pasosSolos(
             enCurso: f.estado === 'en curso',
             actualizado,
           })
-        juntar(p.ramas)
+        juntar(p.ramas, false)
       }
     }
-    juntar(ruta.pasos)
+    juntar(ruta.pasos, true)
   }
   for (const i of nucleoAbierto(d))
     if (
