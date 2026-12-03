@@ -10,7 +10,13 @@ import { Documentos } from '../src/main/app/documentos'
 import { mapaDe } from '../src/main/app/mapa'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { AJUSTE_AVANCE_INICIAL, NINGUNO_APAGADO } from '../src/main/core/avance'
-import { frentesConAvance, queSigue, tieneParaSola } from '../src/renderer/secciones/proyecto/frentes'
+import {
+  frentesConAvance,
+  frentesSiPrendiera,
+  motivoSinAvance,
+  queSigue,
+  tieneParaSola,
+} from '../src/renderer/secciones/proyecto/frentes'
 
 let raiz: string
 
@@ -186,5 +192,60 @@ describe('El tablero Frentes (FS-I3)', () => {
     ).toBe(0)
     // Si Ajustes no deja tomar lo chico, tampoco.
     expect(frentesConAvance(m.frentes, raiz, { ...ajuste, tamanos: ['grande'] }, NINGUNO_APAGADO)).toBe(0)
+  })
+
+  it('la tarjeta dice por qué un frente no avanza solo (T-179)', async () => {
+    const m = await mapa()
+    const galeria = m.frentes.find((f) => f.clave === 'galeria')!
+    const avisos = m.frentes.find((f) => f.clave === 'avisos')!
+    const ajuste = { ...AJUSTE_AVANCE_INICIAL, prendido: true, tamanos: ['chico', 'mediano'] as TamanoPaso[] }
+    const motivo = (f = galeria, a = ajuste, ap = NINGUNO_APAGADO) => motivoSinAvance(f, raiz, a, ap)
+    // Avanza sola: no hay motivo.
+    expect(motivo()).toBeNull()
+    // Apagado en Ajustes, en el proyecto o en el frente; en pausa.
+    expect(motivo(galeria, { ...ajuste, prendido: false })).toMatch(/apagado en Ajustes/)
+    expect(motivo(galeria, ajuste, { proyectos: [raiz], frentes: [] })).toMatch(/apagado en este proyecto/)
+    expect(motivo(galeria, ajuste, { proyectos: [], frentes: [{ ruta: raiz, carpeta: 'galeria' }] })).toMatch(
+      /la apagaste en este frente/,
+    )
+    expect(motivo(avisos)).toMatch(/en pausa/)
+    // De un tamaño que Ajustes no deja.
+    expect(motivo(galeria, { ...ajuste, tamanos: ['grande'] })).toBe(
+      'No avanza sola: «Ordenar por fecha» es chico y Ajustes deja tomar solo lo grande',
+    )
+    // Lo que sigue te necesita (con tamaño, sin `sola`), está sin evaluar (sin tamaño) o espera una pregunta.
+    const con = (marcas: PasoCamino['marcas'], espera: string | null = null) => ({
+      ...galeria,
+      pasos: galeria.pasos.map((p): PasoCamino => {
+        if (!p.marcas?.sola) return { ...p, ramas: [] }
+        const { marcas: _, ...sin } = p
+        return { ...sin, ...(marcas ? { marcas } : {}), espera, ramas: [] }
+      }),
+    })
+    expect(motivo(con({ tamano: 'chico', sola: false }))).toBe(
+      'No avanza sola: «Ordenar por fecha» te necesita',
+    )
+    expect(motivo(con(undefined))).toMatch(/«Ordenar por fecha» está sin evaluar/)
+    expect(motivo(con({ tamano: 'chico', sola: true }, 'Q-9'))).toMatch(
+      /«Elegir la forma» espera tu respuesta a Q-5/,
+    )
+    // Sin nada por hacer, nada que decir.
+    expect(motivo({ ...galeria, estado: 'en uso', pasos: [] })).toBeNull()
+  })
+
+  it('el aviso de apagado cuenta los frentes que tomaría prendido (T-179)', async () => {
+    const m = await mapa()
+    const apagado = { ...AJUSTE_AVANCE_INICIAL, prendido: false }
+    expect(frentesSiPrendiera(m.frentes, raiz, apagado, NINGUNO_APAGADO)).toBe(1)
+    expect(
+      frentesSiPrendiera(m.frentes, raiz, AJUSTE_AVANCE_INICIAL, { proyectos: [raiz], frentes: [] }),
+    ).toBe(1)
+    // Lo apagado en un frente se respeta.
+    expect(
+      frentesSiPrendiera(m.frentes, raiz, apagado, {
+        proyectos: [],
+        frentes: [{ ruta: raiz, carpeta: 'galeria' }],
+      }),
+    ).toBe(0)
   })
 })

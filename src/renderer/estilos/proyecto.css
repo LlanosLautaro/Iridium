@@ -100,6 +100,10 @@
   display: flex;
   flex-direction: column;
 }
+/* El aviso del avance solo apagado (T-179), arriba del frente elegido */
+.aviso-avance {
+  margin-bottom: var(--esp-5);
+}
 .tablero-frentes {
   flex: 1;
   min-height: 0;

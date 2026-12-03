@@ -59,3 +59,64 @@ export const frentesConAvance = (
   ajuste: AjusteAvance,
   apagados: AvanceApagado,
 ): number => frentes.filter((f) => avanceDelFrente(f, ruta, ajuste, apagados) === 'sola').length
+
+const LISTA_TAMANOS = (ts: readonly TamanoPaso[]) =>
+  ts.length === 0
+    ? 'ninguno'
+    : ts.length === 1
+      ? `solo lo ${ts[0]}`
+      : `lo ${ts.slice(0, -1).join(', ')} y lo ${ts.at(-1)}`
+
+const corto = (texto: string) => (texto.length > 60 ? `${texto.slice(0, 59).trimEnd()}…` : texto)
+
+/**
+ * Por qué el avance solo no toma nada de este frente (T-179), para la tarjeta al pasar el mouse y el lector de pantalla:
+ * apagado (en Ajustes, en el proyecto o en el frente), en pausa, lo que sigue te espera o te necesita, sin evaluar
+ * (sin tamaño) o de un tamaño que Ajustes no deja. Null si avanza solo o si no le queda nada por hacer.
+ */
+export function motivoSinAvance(
+  f: FrenteMapa,
+  ruta: string,
+  ajuste: AjusteAvance,
+  apagados: AvanceApagado,
+): string | null {
+  if (f.error || (f.estado === 'en uso' && !queSigue(f.pasos))) return null
+  if (avanceDelFrente(f, ruta, ajuste, apagados) === 'sola') return null
+  if (apagados.frentes.some((x) => x.ruta === ruta && x.carpeta === f.clave))
+    return 'No avanza sola: la apagaste en este frente'
+  if (f.estado === 'en pausa') return 'No avanza sola: el frente está en pausa'
+  if (!ajuste.prendido) return 'No avanza sola: el avance solo está apagado en Ajustes'
+  if (apagados.proyectos.includes(ruta)) return 'No avanza sola: el avance solo está apagado en este proyecto'
+  const vienen = enOrden(f.pasos).filter((p) => p.marca === 'viene')
+  // Uno `sola` con tamaño que el motor tomaría, pero de un tamaño que Ajustes no deja.
+  const bloquea = vienen.find((p) => p.espera === null && p.marcas?.sola && p.marcas.tamano)
+  if (bloquea?.marcas?.tamano)
+    return `No avanza sola: «${corto(bloquea.texto)}» es ${bloquea.marcas.tamano} y Ajustes deja tomar ${LISTA_TAMANOS(ajuste.tamanos)}`
+  const sigue = vienen.find((p) => p.espera === null) ?? vienen[0]
+  if (!sigue)
+    return f.sinLugar.length > 0 ? 'No avanza sola: lo aprobado todavía no tiene lugar en la ruta' : null
+  if (sigue.espera) return `No avanza sola: «${corto(sigue.texto)}» espera tu respuesta a ${sigue.espera}`
+  if (!sigue.marcas?.tamano)
+    return `No avanza sola: «${corto(sigue.texto)}» está sin evaluar (no tiene tamaño)`
+  return `No avanza sola: «${corto(sigue.texto)}» te necesita`
+}
+
+/**
+ * Cuántos frentes tomaría el avance solo si estuviera prendido (T-179): para el aviso de Frentes cuando está apagado en
+ * Ajustes o en el proyecto. Respeta lo apagado en cada frente.
+ */
+export const frentesSiPrendiera = (
+  frentes: FrenteMapa[],
+  ruta: string,
+  ajuste: AjusteAvance,
+  apagados: AvanceApagado,
+): number =>
+  frentesConAvance(
+    frentes,
+    ruta,
+    { ...ajuste, prendido: true },
+    {
+      ...apagados,
+      proyectos: apagados.proyectos.filter((p) => p !== ruta),
+    },
+  )

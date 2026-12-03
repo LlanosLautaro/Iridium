@@ -41,7 +41,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] El interruptor general del avance solo, en Ajustes › Capacidades (D-217)
 - [x] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (D-220, Q-353)
 - [x] Que el avance solo espere a que Iridium se actualice (T-178, chico)
-- [ ] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico, sola)
+- [x] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -108,6 +108,12 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - La barra de secciones del proyecto muestra el robot abajo a la derecha de la pestaña Frentes cuando el avance solo tiene algo para tomar en ese proyecto: la misma cuenta que el robot de las tarjetas (prendido en Ajustes, en el proyecto y en el frente, con un paso `sola` de un tamaño permitido). Al pasar el mouse dice «la IA avanza sola en un frente» (o en N); el lector de pantalla oye «Frentes, la IA avanza sola». Con el avance solo apagado no lee nada.
 - `frentes.ts` › `avanceDelFrente` y `frentesConAvance` (la regla, ahora compartida con el Mapa); `Mapa.tsx` › `useFrentesConAvance`.
 - Pruebas: Vitest `fs3-tablero.test.ts` (la cuenta, con cada forma de apagarlo); Playwright `fs3-tablero.spec.ts` (el robot en la pestaña y que se va al apagar el único frente que avanza solo; captura `fs3-robot-barra.png`).
+
+### Por qué un frente no avanza solo (2026-12-03, T-179)
+- La tomó el avance solo. Opción C del chat: al pasar el mouse por una tarjeta, debajo de lo que sigue, el motivo: «No avanza sola: …» apagada en Ajustes, en el proyecto o en el frente, en pausa, «…» espera tu respuesta a Q-n, te necesita (sin `sola`), está sin evaluar (sin tamaño) o es de un tamaño que Ajustes no deja. El lector de pantalla lo oye con el resto de la tarjeta. Con robot o sin nada por hacer, no dice nada.
+- Con el avance solo apagado en Ajustes o en el proyecto, arriba del frente elegido: «Avance solo apagado en Ajustes» (o «en este proyecto») y cuántos frentes seguiría sola, con **Prender** (lo prende ahí mismo) y **Ajustes** (Capacidades o Este proyecto). Solo si prendido tomaría algo: con todo apagado a propósito y nada `sola`, no molesta.
+- `frentes.ts` › `motivoSinAvance` y `frentesSiPrendiera` (la regla del robot, sin la interfaz); `Mapa.tsx` › `AvisoApagado`.
+- Pruebas: Vitest `fs3-tablero.test.ts` (2: cada motivo y la cuenta del aviso); Playwright `fs3-tablero.spec.ts` (el motivo en la tarjeta, el aviso y Prender, capturas `fs3-avance-apagado.png` y `fs3-motivo.png`). De paso, `fs1-avance.spec.ts` esperaba el `ia` de antes de D-252 (ahora `modelo`).
 
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.

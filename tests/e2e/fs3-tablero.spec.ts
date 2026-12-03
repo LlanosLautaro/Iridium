@@ -2,7 +2,7 @@
 // izquierda (el que cambió último arriba, el Núcleo debajo, lo que sigue, el robot o «apagada» y las preguntas en
 // ámbar) y, al centro, el frente elegido con su interruptor, sus preguntas y su camino con el código, el tamaño y
 // «sola» al pie de cada paso. Con la sección angosta, las tarjetas pasan a ser una barra arriba.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -318,8 +318,40 @@ test('calidad (paso 8): diez frentes y uno por empezar entran sin desplazar; un 
     'Ver las fotos en una grilla; 2 preguntas te esperan; la IA avanza sola',
   )
   await expect(columna.getByRole('tab', { name: 'Avisos' })).toHaveAccessibleDescription(
-    'Sonar al terminar; avance solo apagado',
+    'Sonar al terminar; No avanza sola: la apagaste en este frente',
   )
   await galeria.click()
   await expect(tablero.getByRole('tabpanel', { name: 'Galería' })).toBeVisible()
+})
+
+test('Frentes dice por qué un frente no avanza solo: el motivo en la tarjeta y el aviso con el avance solo apagado (T-179)', async () => {
+  // El avance solo apagado en Ajustes.
+  const config = JSON.parse(await readFile(join(datos, 'config.json'), 'utf8'))
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({ ...config, avanceSolo: { ...config.avanceSolo, prendido: false } }),
+  )
+  const { win } = await abrir()
+  const tablero = await alTablero(win)
+  const columna = tablero.getByRole('tablist', { name: 'Frentes' })
+  const tarjeta = (nombre: string) => columna.getByRole('tab', { name: nombre, exact: true })
+  // Al pasar el mouse, la tarjeta dice por qué: apagado en Ajustes, en el frente, o lo que sigue te necesita.
+  await expect(tarjeta('Galería')).toHaveAttribute(
+    'title',
+    'Ver las fotos en una grilla\nNo avanza sola: el avance solo está apagado en Ajustes',
+  )
+  await expect(tarjeta('Avisos')).toHaveAttribute('title', /la apagaste en este frente/)
+  // El aviso arriba del frente: prendido, Galería avanzaría sola (Avisos sigue apagado en su frente).
+  const aviso = tablero.locator('.aviso-avance')
+  await expect(aviso).toContainText('Avance solo apagado en Ajustes')
+  await expect(aviso).toContainText('la IA seguiría sola en un frente')
+  await win.screenshot({ path: 'test-results/fs3-avance-apagado.png' })
+  await aviso.getByRole('button', { name: 'Prender' }).click()
+  await expect(aviso).toHaveCount(0)
+  await expect(tarjeta('Galería').locator('.senal svg')).toHaveCount(1)
+  await expect(tarjeta('Galería')).toHaveAttribute('title', 'Ver las fotos en una grilla')
+  // Búsqueda: su paso es mediano, sin «sola».
+  await expect(tarjeta('Búsqueda')).toHaveAttribute('title', /«Buscar por nombre» te necesita/)
+  await tarjeta('Búsqueda').hover()
+  await win.screenshot({ path: 'test-results/fs3-motivo.png' })
 })

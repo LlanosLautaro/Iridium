@@ -19,7 +19,7 @@ import { Icono } from '../../ui/Icono'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
-import { avanceDelFrente, frentesConAvance, queSigue } from './frentes'
+import { avanceDelFrente, frentesConAvance, frentesSiPrendiera, motivoSinAvance, queSigue } from './frentes'
 
 type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
 
@@ -188,6 +188,8 @@ interface Tarjeta {
   /** Las que frenan: con alguna, la cuenta va en ámbar; si no, gris, como en la grilla y las pestañas (T-125). */
   frenan: number
   avance: 'sola' | 'apagada' | null
+  /** Por qué la IA no avanza sola en este frente (T-179), al pasar el mouse; null si avanza o no le queda nada. */
+  motivo: string | null
   grupo: 'activos' | 'empezar' | 'archivados'
 }
 
@@ -203,10 +205,13 @@ function detalleDe(f: FrenteMapa): string {
 
 /** Si el avance solo va a tomar algo de este frente: prendido en Ajustes, en el proyecto y en el frente, con un paso `sola`
  * de un tamaño que Ajustes deja tomar. */
-function useAvance(ruta: string): (f: FrenteMapa) => Tarjeta['avance'] {
+function useAvance(ruta: string): (f: FrenteMapa) => Pick<Tarjeta, 'avance' | 'motivo'> {
   const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
   const apagados = usarEstado((s) => s.preferencias.avanceApagado)
-  return (f) => avanceDelFrente(f, ruta, ajuste, apagados)
+  return (f) => ({
+    avance: avanceDelFrente(f, ruta, ajuste, apagados),
+    motivo: motivoSinAvance(f, ruta, ajuste, apagados),
+  })
 }
 
 /**
@@ -255,7 +260,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
     detalle: detalleDe(f),
     preguntas: f.preguntas.length,
     frenan: f.preguntas.filter((q) => q.frena).length,
-    avance: grupo === 'activos' ? avance(f) : null,
+    ...(grupo === 'activos' ? avance(f) : { avance: null, motivo: null }),
     grupo,
   })
   // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
@@ -269,6 +274,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
             preguntas: m.nucleo.length,
             frenan: m.nucleo.filter((q) => q.frena).length,
             avance: null,
+            motivo: null,
             grupo: 'activos',
           },
         ]
@@ -284,6 +290,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
             preguntas: 0,
             frenan: 0,
             avance: null,
+            motivo: null,
             grupo: 'activos' as const,
           },
         ]
@@ -302,6 +309,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
       preguntas: f.preguntas.length,
       frenan: f.preguntas.filter((q) => q.frena).length,
       avance: null,
+      motivo: null,
       grupo: 'empezar' as const,
     })),
     ...archivados.map((f) => deFrente(f, 'archivados')),
@@ -346,7 +354,55 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
         role="tabpanel"
         aria-labelledby={`${id}-${tarjetas.findIndex((t) => t.clave === elegida)}`}
       >
-        <div className="mapa-int">{centro}</div>
+        <div className="mapa-int">
+          <AvisoApagado ruta={ruta} frentes={activos} />
+          {centro}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * El aviso de Frentes con el avance solo apagado en Ajustes o en este proyecto (T-179): solo si, prendido, tomaría algo de
+ * algún frente; «Prender» lo prende ahí mismo y «Ajustes» lleva a sus condiciones.
+ */
+function AvisoApagado({ ruta, frentes }: { ruta: string; frentes: FrenteMapa[] }) {
+  const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
+  const apagados = usarEstado((s) => s.preferencias.avanceApagado)
+  const guardar = usarEstado((s) => s.guardarPreferencias)
+  const abrirAjustes = usarEstado((s) => s.abrirAjustes)
+  const enAjustes = !ajuste.prendido
+  const enProyecto = apagados.proyectos.includes(ruta)
+  if (!enAjustes && !enProyecto) return null
+  const n = frentesSiPrendiera(frentes, ruta, ajuste, apagados)
+  if (n === 0) return null
+  const prender = () =>
+    guardar(
+      enAjustes
+        ? { avanceSolo: { ...ajuste, prendido: true } }
+        : { avanceApagado: { ...apagados, proyectos: apagados.proyectos.filter((p) => p !== ruta) } },
+    )
+  return (
+    <div className="recuadro aviso-avance">
+      <Icono nombre="robot" />
+      <div className="cuerpo-recuadro">
+        <strong>Avance solo apagado {enAjustes ? 'en Ajustes' : 'en este proyecto'}</strong>
+        <span>
+          Prendido, la IA seguiría sola en {n === 1 ? 'un frente' : `${n} frentes`} de este proyecto.
+        </span>
+        <div className="acciones-recuadro">
+          <button type="button" className="boton chico" onClick={prender}>
+            Prender
+          </button>
+          <button
+            type="button"
+            className="boton chico sin-fondo"
+            onClick={() => abrirAjustes(enAjustes ? 'capacidades' : 'proyecto')}
+          >
+            Ajustes
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -403,7 +459,7 @@ function ColumnaFrentes({
           aria-describedby={`${id}-${n}-d`}
           aria-selected={t.clave === elegida}
           tabIndex={t.clave === elegida ? 0 : -1}
-          title={t.detalle}
+          title={t.motivo ? `${t.detalle}\n${t.motivo}` : t.detalle}
           className={`fila con-detalle tarjeta-frente${t.clave === elegida ? ' elegida' : ''}${t.grupo === 'archivados' ? ' archivado' : ''}`}
           onClick={() => elegir(t.clave)}
         >
@@ -417,7 +473,8 @@ function ColumnaFrentes({
                 t.preguntas > 0 &&
                   `${t.preguntas} ${t.preguntas === 1 ? 'pregunta te espera' : 'preguntas te esperan'}`,
                 t.avance === 'sola' && 'la IA avanza sola',
-                t.avance === 'apagada' && 'avance solo apagado',
+                t.avance === 'apagada' && !t.motivo && 'avance solo apagado',
+                t.motivo,
               ]
                 .filter(Boolean)
                 .join('; ')}

@@ -51,14 +51,21 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 5. Diseño técnico (las maquetas miradas en Q-375, D-251) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, Frentes dice por qué un frente no avanza solo** (avance solo, T-179): al pasar el mouse por una tarjeta sin robot dice el motivo (apagada, en pausa, te espera, te necesita, sin evaluar o de un tamaño que Ajustes no deja), y con el avance solo apagado aparece arriba un aviso con **Prender**. Se mira en Q-381.
 **2026-12-03, la calidad de la vista de la Biblioteca** (avance solo): se usa entera con el teclado (Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan, y una biblioteca vacía, una entrada con BOM o una fecha que no existe ya se leen bien (el control marca la fecha). Qué sigue en el frente, en Q-380.
 **2026-12-03, el avance solo espera a que Iridium se actualice** (T-178): con una actualización en camino no toma pasos nuevos; lo que está en marcha termina, Iridium se reinicia sola y el avance sigue con la versión nueva. Se mira en Q-379. Anotado T-179: que Frentes diga por qué un frente no muestra el robot (opción C del chat).
 **2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
 **2026-12-03, los subagentes a la vista, aprobados provisionalmente** (Q-376, T-156, D-247): quedan dados por probados; la pregunta sigue al final de la Bandeja para cuando lo veas con el uso.
-**2026-12-03, Aprobar provisionalmente marca todo como bien** (R-143): al tocarlo en una prueba, la respuesta guarda todas sus casillas marcadas (las notas se conservan), así se lee como lo que es: aprobada por ahora.
 
 ## Preguntas abiertas
+- **Q-381 — Mirá por qué un frente no avanza solo**
+  Tipo: prueba · Frente: Frentes
+  Contexto: con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en Frentes de cualquier proyecto con frentes. Detalle: T-179.
+  - [ ] Al pasar el mouse por una tarjeta sin robot, debajo de lo que sigue dice «No avanza sola: …» con el motivo (por ejemplo, «te necesita» o «está sin evaluar»)
+  - [ ] Con el avance solo apagado en Ajustes › Capacidades, arriba del frente aparece «Avance solo apagado en Ajustes» y cuántos frentes seguiría sola
+  - [ ] **Prender** lo prende ahí mismo (el aviso se va y vuelve el robot) y **Ajustes** lleva a Capacidades
+
 - **Q-380 — ¿Qué sigue en la Biblioteca?**
   Tipo: decisión · Frente: Biblioteca
   Contexto: la vista de la Biblioteca está terminada, con su calidad (`modulos/plantillas/estado.md` › Calidad de la vista). Quedan dos caminos. T-176 con T-118: que lo que sabe Iridium (la biblioteca, los formatos) le llegue igual a Claude y a Codex, con herramientas propias de Iridium para la IA; ahora que Codex está completo (frente OpenAI cerrado) es cuando se dijo que se miraba. T-143: el catálogo de estilos y movimiento para elegir mirando maquetas; antes necesita que elijas qué estilos van primero. Los dos son grandes.
@@ -109,7 +116,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251) y T-179 (Frentes dice por qué un frente no avanza solo). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), el diseño técnico de Novedades (D-251). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados
