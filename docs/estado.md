@@ -65,7 +65,7 @@
   - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
 
 ## Próximo paso
-Construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+Evaluar los comentarios nuevos R-139 (los scripts citados en una pregunta, como botón) y R-140 (las miniaturas de Diseño como capturas). Después, construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
 **Leer antes:** `modulos/plantillas/estado.md` › Próximo paso; D-236.
 
 ## Hitos con huecos aceptados
