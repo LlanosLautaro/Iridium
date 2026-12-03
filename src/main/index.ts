@@ -750,6 +750,7 @@ if (pasarALaInstalada) {
       // Las skills de la PC; las pruebas usan una carpeta de muestra (IRIDIUM_CLAUDE).
       carpetaClaude: process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'),
       plantillas: join(carpetaPlugins(), 'iridium', 'skills', 'iridium', 'plantillas'),
+      biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
       cerrarVentana: () => {
         cerrarSinPreguntar = true
         ventana?.close()

@@ -7,6 +7,7 @@ const ICONOS = {
   grilla: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   bandeja: '<path d="M4 13l2.5-7.5A1.5 1.5 0 0 1 7.9 4.5h8.2a1.5 1.5 0 0 1 1.4 1L20 13v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
   skills: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 16v4M16.5 18h4"/>',
+  biblioteca: '<path d="M4 4v16M8 6v14M12 6v14"/><path d="m16 6 4 14"/><path d="M3 20h18"/>',
   ideas: '<path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3.2 10c.5.4.7.9.7 1.5v.5h5v-.5c0-.6.2-1.1.7-1.5A5.5 5.5 0 0 0 12 3.5z"/>',
   ajustes: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
   mapa: '<path d="M9 4.5L3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
@@ -60,6 +61,7 @@ const SECCIONES_INICIO = [
   ['grilla', 'Proyectos', 'grilla.html', 'Ctrl+1'],
   ['skills', 'Skills', 'skills.html', 'Ctrl+2'],
   ['ideas', 'Ideas', 'ideas.html', 'Ctrl+3'],
+  ['biblioteca', 'Biblioteca', 'biblioteca.html', 'Ctrl+4'],
 ]
 const SECCIONES_PROYECTO = [
   ['bandeja', 'Bandeja de entrada', 'bandeja.html'],

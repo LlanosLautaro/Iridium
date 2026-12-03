@@ -5,12 +5,13 @@ import type { ComponentType } from 'react'
 import type { TarjetaProyecto } from '../../compartido/puente'
 import type { SeccionProyecto } from '../estado'
 import type { NombreIcono } from '../ui/Icono'
+import { Biblioteca } from './biblioteca/Biblioteca'
 import { Ideas } from './ideas/Ideas'
 import { Proyectos } from './proyectos/Proyectos'
 import { Skills } from './skills/Skills'
 
 export interface Seccion {
-  id: 'proyectos' | 'skills' | 'ideas'
+  id: 'proyectos' | 'skills' | 'ideas' | 'biblioteca'
   nombre: string
   icono: NombreIcono
   /** Tecla con Ctrl (04-ux.md › Principios de interacción). */
@@ -41,6 +42,14 @@ export const SECCIONES: readonly Seccion[] = [
     icono: 'ideas',
     atajo: '3',
     Vista: Ideas,
+  },
+  // Lo que sabe Iridium, con el chat de Skills al lado (frente Biblioteca, D-236).
+  {
+    id: 'biblioteca',
+    nombre: 'Biblioteca',
+    icono: 'biblioteca',
+    atajo: '4',
+    Vista: Biblioteca,
   },
 ]
 

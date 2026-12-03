@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 construida (la skill, D-231), espera Q-355; la vista desde Iridium con su ícono (D-236), PL-I4 por construir | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 construida (la skill, D-231), espera Q-355; PL-I4, la sección con su ícono (D-236), construida, espera Q-362 | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -50,6 +50,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-02, la Biblioteca en Iridium** (PL-I4, D-236): un ícono nuevo en la barra, después de Ideas (`Ctrl+4`). Muestra lo que sabe Iridium por áreas, con un buscador; cada entrada dice qué es, para qué proyectos vale y cuándo se revisó, y avisa si hay que revisarla o si está mal escrita. Al abrir una se lee como en Docs y el chat de Skills, al lado, pregunta sobre ella. Se prueba en Q-362.
 **2026-12-02, Quedarme con lo de la nube** (T-171, D-239): en Git, cuando esta PC tiene algo sin subir o que choca con lo que baja, un botón descarta lo tuyo y deja el proyecto igual que GitHub, con confirmación; lo descartado queda guardado aparte por si la IA lo tiene que recuperar. Se prueba con el uso (Q-361). Ideas para seguir, para aprobar: descartar un archivo (T-172), ver y recuperar lo guardado aparte (T-173) y elegir archivo por archivo (T-174).
 **2026-12-02, Paridad: la maqueta de la IA trabajando** (T-140, T-141): en Diseño › Paridad (propuesta) › La IA trabajando; se mira en Q-360. **R-139 y R-140** quedaron como ideas para aprobar: un script citado en una pregunta como botón (T-169) y las miniaturas de Diseño como capturas (T-170).
 **2026-12-02, calidad de En paralelo (partes 1 y 2):** ocho casos raros del avance con varios a la vez probados sin fallas (bajar «A la vez» con pasos en marcha, `arranques.json` roto, una conversación que no abre, el proyecto abierto o archivado mientras avanza…); Frenar el avance anda con el teclado; en Frentes, lo que choca «y 1 más» ahora lo lee entero el lector de pantalla.
@@ -79,9 +80,16 @@
   - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
+- **Q-362 — Mirá la Biblioteca en Iridium**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Es el ícono de los libros, debajo de Ideas (`Ctrl+4`). Detalle: `modulos/plantillas/estado.md` › PL-I4.
+  - [ ] Aparece con sus entradas por áreas (Recetas, Diseño, Dónde buscar), cada una con su número, y el buscador encuentra una por una palabra de su título
+  - [ ] Al abrir una entrada se lee bien, con sus datos arriba, y un enlace abre el navegador
+  - [ ] En el chat de la derecha dice «Sobre la entrada …» y ‹ Biblioteca vuelve a la lista
+
 ## Próximo paso
-Construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
-**Leer antes:** `modulos/plantillas/estado.md` › Próximo paso; D-236.
+Con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+**Leer antes:** las respuestas de las `Q-n` que lleguen; `modulos/paridad/estado.md` para T-140 y T-141.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

@@ -1,0 +1,310 @@
+// Biblioteca (frente Biblioteca, PL-I4, D-236; ux-biblioteca.md › BI-1 y BI-2; maquetas `biblioteca.html` y
+// `biblioteca-entrada.html`): lo que sabe Iridium, por áreas y con buscador; una entrada se abre en el mismo lugar como
+// documento. A la derecha, el chat de Skills, que con una entrada abierta dice «Sobre la entrada …». Solo lee: cambiar
+// una entrada se pide en el proyecto de Iridium (la biblioteca viaja con cada versión).
+import { type CSSProperties, type MouseEvent, useCallback, useEffect, useState } from 'react'
+import {
+  areasConEntradas,
+  detalleDeEntrada,
+  type EntradaAbierta,
+  type EntradaVista,
+  esDeAfuera,
+  filtrarEntradas,
+  type LecturaBiblioteca,
+  paraEnPalabras,
+  paraRevisar,
+  revisadaEnPalabras,
+  soloAPedido,
+} from '../../../compartido/biblioteca'
+import { usarEstado } from '../../estado'
+import { Cabecera, Filtros } from '../../ui/Cabecera'
+import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
+import { Icono } from '../../ui/Icono'
+import { ChatSkills } from '../skills/Skills'
+
+/** Los enlaces de una entrada abren el navegador; la ventana nunca navega. */
+function tocarEnlace(e: MouseEvent) {
+  const a = (e.target as HTMLElement).closest('a')
+  if (!a) return
+  e.preventDefault()
+  const externo = a.getAttribute('data-externo')
+  if (externo && /^https?:\/\//i.test(externo)) window.open(externo)
+}
+
+/** Abrir carpeta: la de la biblioteca o, con una entrada, la de su área. */
+function AbrirCarpeta({ ruta }: { ruta?: string }) {
+  const [error, setError] = useState<string | null>(null)
+  return (
+    <>
+      {error && (
+        <span className="senal rojo" role="alert">
+          {error}
+        </span>
+      )}
+      <button
+        type="button"
+        className="boton sin-fondo"
+        onClick={() => {
+          setError(null)
+          window.iridium.abrirCarpetaBiblioteca(ruta).catch(() => setError('No se pudo abrir la carpeta.'))
+        }}
+      >
+        <Icono nombre="carpeta" />
+        Abrir carpeta
+      </button>
+    </>
+  )
+}
+
+function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () => void }) {
+  return (
+    <button type="button" className="fila con-detalle bi-fila" onClick={abrir}>
+      <span className="principal-fila">
+        <span className="titulo-fila">{e.titulo}</span>
+        <span className="detalle">{detalleDeEntrada(e, hoy)}</span>
+      </span>
+      {e.problemas.length > 0 && <span className="senal rojo">mal escrita</span>}
+      {paraRevisar(e, hoy) && (
+        <span className="senal ambar" title="De afuera y revisada hace más de un año">
+          para revisar
+        </span>
+      )}
+    </button>
+  )
+}
+
+/** BI-1: el título con el número de entradas, el buscador, las áreas y una fila por entrada. */
+function Lista({ entradas }: { entradas: EntradaVista[] }) {
+  const vista = usarEstado((s) => s.biblioteca)
+  const cambiar = usarEstado((s) => s.cambiarBiblioteca)
+  const hoy = new Date()
+  const areas = areasConEntradas(entradas)
+  // Un área que se quedó sin entradas ya no está entre los filtros: vuelve a Todas.
+  const area = areas.some((a) => a.clave === vista.area) ? vista.area : ''
+  const vistas = filtrarEntradas(entradas, area, vista.busqueda, hoy)
+  return (
+    <section className="bi-vista" aria-label="Biblioteca">
+      <Cabecera
+        titulo="Biblioteca"
+        cuenta={entradas.length}
+        nivel={1}
+        acciones={
+          <>
+            <input
+              className="campo chico bi-buscar"
+              type="search"
+              placeholder="Buscar en la biblioteca"
+              aria-label="Buscar en la biblioteca"
+              value={vista.busqueda}
+              onChange={(e) => cambiar({ busqueda: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape' && vista.busqueda) {
+                  e.preventDefault()
+                  cambiar({ busqueda: '' })
+                }
+              }}
+            />
+            <AbrirCarpeta />
+          </>
+        }
+        filtros={
+          <Filtros
+            filtros={areas}
+            elegido={area}
+            elegir={(clave) => cambiar({ area: clave })}
+            etiqueta="Filtrar por área"
+          />
+        }
+      />
+      <div className="bi-cuerpo">
+        {vistas.length > 0 ? (
+          <div className="filas con-lineas bi-filas">
+            {vistas.map((e) => (
+              <FilaEntrada key={e.ruta} e={e} hoy={hoy} abrir={() => cambiar({ abierta: e.ruta })} />
+            ))}
+          </div>
+        ) : (
+          <p className="bi-nada">
+            {vista.busqueda.trim()
+              ? `Nada con "${vista.busqueda.trim()}" en la biblioteca.`
+              : 'Todavía no hay entradas en esta área.'}
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+const mayuscula = (t: string) => (t[0]?.toUpperCase() ?? '') + t.slice(1)
+
+/** Los datos de una entrada en una línea (BI-2): la clase, para qué, la fuente con su enlace y la fecha. */
+function DatosEntrada({ e }: { e: EntradaVista }) {
+  const hoy = new Date()
+  const enlace = e.fuente?.match(/https?:\/\/[^\s),]+/)?.[0]
+  const para = paraEnPalabras(e.para)
+  const revisada = revisadaEnPalabras(e.revisada, new Date(0))
+  return (
+    <p className="bi-datos">
+      {e.clase && <span>{mayuscula(e.clase)}</span>}
+      {para && <span>Para {para}</span>}
+      {soloAPedido(e) && <span>Solo a pedido</span>}
+      {e.fuente && (
+        <span>
+          {esDeAfuera(e) && enlace ? (
+            <a href={enlace} data-externo={enlace} title={enlace} onClick={tocarEnlace}>
+              {mayuscula(e.fuente.split(/\s*\(?https?:\/\//)[0]?.replace(/[,(]\s*$/, '') || 'fuente')}
+            </a>
+          ) : (
+            mayuscula(e.fuente)
+          )}
+        </span>
+      )}
+      {revisada && <span>{mayuscula(revisada)}</span>}
+      {paraRevisar(e, hoy) && <span className="senal ambar">para revisar</span>}
+    </p>
+  )
+}
+
+/** BI-2: una entrada abierta, con ‹ Biblioteca para volver y Abrir carpeta. */
+function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
+  const [abierta, setAbierta] = useState<EntradaAbierta | null>(null)
+  useEffect(() => {
+    let vigente = true
+    setAbierta(null)
+    window.iridium
+      .entradaBiblioteca(ruta)
+      .then((r) => vigente && setAbierta(r))
+      .catch(() => vigente && setAbierta({ tipo: 'error', texto: 'No se pudo leer la entrada.' }))
+    return () => {
+      vigente = false
+    }
+  }, [ruta])
+  const e = abierta?.tipo === 'ok' ? abierta.entrada : null
+  return (
+    <section className="bi-vista" aria-label={e ? `La entrada ${e.titulo}` : 'Una entrada de la biblioteca'}>
+      <Cabecera
+        titulo={e?.titulo ?? 'Biblioteca'}
+        icono={
+          <button type="button" className="boton sin-fondo bi-volver" onClick={volver}>
+            <Icono nombre="atras" />
+            Biblioteca
+          </button>
+        }
+        acciones={<AbrirCarpeta ruta={ruta} />}
+      />
+      <div className="bi-cuerpo">
+        {!abierta && <p className="bi-nada">Leyendo…</p>}
+        {abierta?.tipo === 'error' && (
+          <div className="recuadro aviso" role="alert">
+            <Icono nombre="espera" />
+            <div className="cuerpo-recuadro">
+              <strong>No se pudo leer la entrada</strong>
+              <span>{abierta.texto}</span>
+            </div>
+          </div>
+        )}
+        {abierta?.tipo === 'ok' && (
+          <>
+            <DatosEntrada e={abierta.entrada} />
+            {abierta.entrada.problemas.length > 0 && (
+              <div className="recuadro aviso" role="note">
+                <Icono nombre="espera" />
+                <div className="cuerpo-recuadro">
+                  <strong>Esta entrada está mal escrita</strong>
+                  <ul className="bi-problemas">
+                    {abierta.entrada.problemas.map((p) => (
+                      <li key={p}>{p}</li>
+                    ))}
+                  </ul>
+                  <span>Se corrige en el proyecto de Iridium (frente Biblioteca).</span>
+                </div>
+              </div>
+            )}
+            {abierta.entrada.seAplica && (
+              <p className="texto-doc bi-se-aplica">
+                <strong>Se aplica</strong> {abierta.entrada.seAplica}
+              </p>
+            )}
+            <div
+              className="texto-doc bi-texto"
+              onClick={tocarEnlace}
+              onKeyDown={(ev) => ev.key === 'Enter' && tocarEnlace(ev as unknown as MouseEvent)}
+              role="document"
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: el HTML lo arma el proceso principal con markdown-it sin HTML crudo y con solo enlaces de la web.
+              dangerouslySetInnerHTML={{ __html: abierta.html }}
+            />
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
+
+export function Biblioteca() {
+  const vista = usarEstado((s) => s.biblioteca)
+  const cambiar = usarEstado((s) => s.cambiarBiblioteca)
+  const ancho = useAnchoConversacion('skills')
+  const [lectura, setLectura] = useState<LecturaBiblioteca | null>(null)
+  const leer = useCallback(() => {
+    setLectura(null)
+    window.iridium
+      .biblioteca()
+      .then(setLectura)
+      .catch(() => setLectura({ tipo: 'falta' }))
+  }, [])
+  // Al entrar se lee todo (son pocas entradas); viene con la versión de Iridium, no cambia mientras está abierta.
+  useEffect(leer, [leer])
+
+  const entradas = lectura?.tipo === 'ok' ? lectura.entradas : null
+  // La entrada abierta tiene que estar en la última lectura: si no, se vuelve a la lista.
+  const abierta = entradas?.find((e) => e.ruta === vista.abierta) ?? null
+  const sobre =
+    abierta && vista.sinSobre !== abierta.ruta
+      ? { nombre: abierta.titulo, que: 'entrada' as const, quitar: () => cambiar({ sinSobre: abierta.ruta }) }
+      : null
+
+  return (
+    <main className="trabajo proyecto" style={{ '--ancho-chat': `${ancho}px` } as CSSProperties}>
+      <div className="zona-principal bi-zona">
+        {lectura?.tipo === 'falta' ? (
+          <section className="bi-vista" aria-label="Biblioteca">
+            <Cabecera titulo="Biblioteca" nivel={1} />
+            <div className="bi-cuerpo">
+              <div className="recuadro aviso" role="alert">
+                <Icono nombre="espera" />
+                <div className="cuerpo-recuadro">
+                  <strong>No se encontró la biblioteca de Iridium</strong>
+                  <span>
+                    Viene con cada versión de Iridium, en su complemento; puede faltar si el armado salió mal.
+                  </span>
+                  <div className="acciones-recuadro">
+                    <button type="button" className="boton secundario chico" onClick={leer}>
+                      <Icono nombre="reintentar" />
+                      Reintentar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : !entradas ? (
+          <section className="bi-vista" aria-label="Biblioteca" aria-busy="true">
+            <Cabecera titulo="Biblioteca" nivel={1} />
+          </section>
+        ) : abierta ? (
+          <Entrada
+            key={abierta.ruta}
+            ruta={abierta.ruta}
+            volver={() => cambiar({ abierta: null, sinSobre: null })}
+          />
+        ) : (
+          <Lista entradas={entradas} />
+        )}
+      </div>
+      <Divisor vista="skills" ancho={ancho} />
+      <aside className="chat" aria-label="Chat de Skills">
+        <ChatSkills sobre={sobre} />
+      </aside>
+    </main>
+  )
+}

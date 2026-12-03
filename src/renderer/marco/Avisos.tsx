@@ -410,7 +410,13 @@ export function Avisos() {
   const seccion = usarEstado((s) => s.seccion)
   const ruta = usarEstado((s) => (s.seccion === 'proyecto' ? s.proyectoAbierto : null))
   const ancho = useAnchoConversacion(
-    ruta ? { proyecto: ruta } : seccion === 'skills' ? 'skills' : seccion === 'proyecto' ? null : 'general',
+    ruta
+      ? { proyecto: ruta }
+      : seccion === 'skills' || seccion === 'biblioteca'
+        ? 'skills'
+        : seccion === 'proyecto'
+          ? null
+          : 'general',
   )
   useEffect(() => {
     const ultimo = avisos.at(-1)

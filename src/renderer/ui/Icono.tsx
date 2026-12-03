@@ -14,6 +14,14 @@ const TRAZOS = {
   skills: (
     <path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z" />
   ),
+  // La sección Biblioteca (frente Biblioteca, D-236): tres lomos y un libro inclinado en un estante.
+  biblioteca: (
+    <>
+      <path d="M4 4v16M8 6v14M12 6v14" />
+      <path d="m16 6 4 14" />
+      <path d="M3 20h18" />
+    </>
+  ),
   // La sección Ideas (modulos/inicio/, IN-W1): una lamparita con tres rayos, la de la barra del inicio.
   ideas: (
     <>

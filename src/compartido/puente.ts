@@ -3,6 +3,7 @@
 
 import type { AdjuntoPedido, AdjuntoVista } from './adjuntos'
 import type { AnchosConversacion } from './ancho-conversacion'
+import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
 import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
@@ -1154,6 +1155,9 @@ export const CANALES = {
   carpetaSkill: 'skills:carpeta',
   archivoSkill: 'skills:archivo',
   skillsCambiaron: 'skills:cambiaron',
+  biblioteca: 'biblioteca:lista',
+  entradaBiblioteca: 'biblioteca:entrada',
+  abrirCarpetaBiblioteca: 'biblioteca:abrir-carpeta',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -1425,6 +1429,12 @@ export interface ApiIridium {
   archivoSkill(id: string, archivo: string): Promise<ContenidoArchivo>
   /** Avisa cuando cambia una skill propia o el formato de un proyecto (`docs/README.md`, `CLAUDE.md`). */
   alCambiarSkills(escuchar: () => void): () => void
+  /** La biblioteca de Iridium (PL-I4, BI-1): sus entradas con sus datos y lo que el control marca en cada una. */
+  biblioteca(): Promise<LecturaBiblioteca>
+  /** Una entrada de la biblioteca como documento (BI-2); `ruta`, una de la última lectura. */
+  entradaBiblioteca(ruta: string): Promise<EntradaAbierta>
+  /** Abre en el explorador la carpeta de la biblioteca, o la del área de una entrada de la lista. */
+  abrirCarpetaBiblioteca(ruta?: string): Promise<void>
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
   /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */

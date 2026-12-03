@@ -12,13 +12,13 @@ import {
 import { rutaSkills, tarjetaDe, usarEstado } from '../../estado'
 import { Divisor, DivisorListaSkills, useAnchoConversacion } from '../../ui/Divisor'
 import { AbrirComoProyecto } from '../inicio/AbrirComoProyecto'
-import { Conversacion } from '../proyecto/Conversacion'
+import { Conversacion, type Sobre } from '../proyecto/Conversacion'
 import { DetalleSkill } from './DetalleSkill'
 import { Framework } from './Framework'
 import { FRAMEWORK, ListaDeSkills, plegadosAlEmpezar, SiluetasLista } from './ListaSkills'
 
-/** El chat de la derecha; si falta la carpeta, lo dice, como el chat de Ideas. */
-function ChatSkills({ sobre }: { sobre: { nombre: string; quitar: () => void } | null }) {
+/** El chat de la derecha (también el de la Biblioteca, D-236); si falta la carpeta, lo dice, como el chat de Ideas. */
+export function ChatSkills({ sobre }: { sobre: Sobre | null }) {
   const lista = usarEstado((s) => s.lista)
   const p = tarjetaDe(lista, rutaSkills(lista))
   if (!lista) return null

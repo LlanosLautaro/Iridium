@@ -51,8 +51,8 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Actualizando Iridium | Actualizar | pantallas/actualizando.html | 2026-11-24 00:57 |
 | Novedades en la tarjeta | Orden (propuesta) | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
 | Novedades en Skills › Framework | Orden (propuesta) | pantallas/novedades-skills.html | 2026-11-26 19:20 |
-| Skills › Biblioteca | Biblioteca (propuesta) | pantallas/biblioteca.html | — |
-| Una entrada de la biblioteca | Biblioteca (propuesta) | pantallas/biblioteca-entrada.html | — |
+| Biblioteca | Biblioteca | pantallas/biblioteca.html | — |
+| Una entrada de la biblioteca | Biblioteca | pantallas/biblioteca-entrada.html | — |
 | Un catálogo (de muestra) | Biblioteca (propuesta) | pantallas/biblioteca-catalogo.html | — |
 
 ## Cómo están hechas

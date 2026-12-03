@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
+**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,9 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
-**Ver la biblioteca desde Iridium (2026-12-02):** elegiste un ícono propio en la barra de la izquierda (Q-357, D-236); lo de adentro es lo de las maquetas de `ux-biblioteca.md`, con el chat de Skills al lado. La construye PL-I4.
+**PL-I4 construida (2026-12-02):** la Biblioteca es una sección propia, con su ícono en la barra después de Ideas y `Ctrl+4`: la lista por áreas con su número y un buscador, cada entrada con su clase, para qué vale, si es solo a pedido y cuándo se revisó (con **para revisar** si es de afuera y pasó un año, y **mal escrita** si el control marca algo); al abrir una, sus datos en una línea, el texto como en Docs con los enlaces al navegador, y el chat de Skills «Sobre la entrada …». Espera Q-362.
+
+**Ver la biblioteca desde Iridium (2026-12-02):** elegiste un ícono propio en la barra de la izquierda (Q-357, D-236); lo de adentro es lo de las maquetas de `ux-biblioteca.md`, con el chat de Skills al lado.
 
 **PL-I3 construida (2026-12-02):** la skill `biblioteca` está armada con su índice y cuatro entradas (las dos recetas, el repaso de las maquetas y dónde buscar), con su control y sus pruebas; el framework la nombra donde se usa (D-231). Haiku la cargó solo al pedirle una maqueta. Espera Q-355.
 
@@ -43,7 +45,8 @@
 - [ ] Ver que la biblioteca aparece en Iridium y que un chat la usa al diseñar (Q-355)
 - [x] Proponer dónde va y cómo se ve la biblioteca en Iridium, con sus maquetas (`ux-biblioteca.md`)
 - [x] Aprobar dónde va y las maquetas (Q-357, D-236)
-- [ ] Ver la biblioteca desde Iridium, con su ícono en la barra: leerla por áreas, buscar y abrir una entrada (PL-I4, D-236, mediano, sola)
+- [x] Ver la biblioteca desde Iridium, con su ícono en la barra: leerla por áreas, buscar y abrir una entrada (PL-I4, D-236, mediano, sola)
+- [ ] Probar la Biblioteca en Iridium (Q-362)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
@@ -62,7 +65,7 @@
 | PL-I1 | Las dos primeras recetas y la novedad de las pruebas sin ventanas | hecho |
 | PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
 | PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | en curso (construida; espera Q-355) |
-| PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | pendiente |
+| PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | en curso (construida; espera Q-362) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -113,6 +116,19 @@
 
 **Pruebas:** `tests/pl-biblioteca.test.ts` (reemplaza a `pl-recetas`: la skill y sus entradas reales sin nada mal escrito; cada dato que falta, la clase, la fecha, la fuente sin licencia, la receta sin Cómo se prueba, Dónde buscar más, Para, el índice de más o de menos, la entrada fuera de un área o demasiado larga; la regla dentro del control; lo que cita el framework existe) y `pl-sin-skills` (la atribución se mudó con el repaso). Typecheck y lint sin errores; Vitest 1262 en verde, y las 4 de tiempo que fallaron con todo junto (git, volumen, la ventanita) pasan solas.
 
+
+### PL-I4 — Ver la biblioteca desde Iridium
+**Leer antes:** `ux-biblioteca.md`; `decisiones.md` › D-236.
+**Hecho (2026-12-02, avance solo):**
+- El lector hacia la pantalla (`main/app/biblioteca.ts`): lee la skill `biblioteca` que trae la versión (`out/plugins` o los recursos de la app; en las pruebas, `IRIDIUM_BIBLIOTECA`), cada entrada con sus datos y lo que el control marca en ella (el mismo `revisarBiblioteca`), en el orden del índice; una entrada abierta sin el título ni los datos de arriba, con los enlaces sueltos como enlaces y todos al navegador. Sin el índice: «No se encontró la biblioteca de Iridium», con **Reintentar**.
+- Las reglas de la pantalla, sin disco (`compartido/biblioteca.ts`): la línea de cada fila, **para revisar** (de afuera y revisada hace más de un año), **solo a pedido** (lo dice su **Se aplica:**), los filtros con su número (un área vacía no aparece) y el buscador por título y línea de abajo, sin importar tildes.
+- La sección **Biblioteca** con su ícono (tres lomos y un libro inclinado) después de Ideas, `Ctrl+4`; la lista (BI-1) y la entrada abierta (BI-2) con **‹ Biblioteca**, **Abrir carpeta** (la del área) y el aviso de lo mal escrito. El chat de Skills al lado: con una entrada abierta, la ficha **Sobre la entrada …** y el mensaje sale «Sobre la entrada «…»: …». El puente solo abre entradas y carpetas de la última lectura.
+- Las maquetas pasaron al lugar nuevo: `biblioteca.html`, `biblioteca-entrada.html` y `biblioteca-catalogo.html` en su marco propio, sin la columna de Skills; `piezas.js` suma el ícono a la barra; en Diseño, la lista y la entrada dejan de ser propuesta. `04-ux.md` › Vista general y el teclado suman la sección y `Ctrl+4`.
+
+**Criterios verificados:** BI-1 y BI-2 enteros con la app abierta y una biblioteca de muestra; la biblioteca real se lee sin nada mal escrito. El catálogo vivo (BI-3) queda para T-143.
+
+**Pruebas:** `tests/pl4-biblioteca-vista.test.ts` (la línea de cada fila, el año en la fecha, para revisar y solo a pedido, las áreas y el buscador, la biblioteca real, la entrada abierta sin sus datos y con los enlaces, sin carpeta o sin índice, una mal escrita y una que ya no está) y `tests/e2e/pl4-biblioteca.spec.ts` (Ctrl+4 y el ícono, las áreas con su número, el buscador y «Nada con…», para revisar y mal escrita, la entrada con sus datos, los dos enlaces al navegador, el mensaje «Sobre la entrada…», ‹ Biblioteca; sin la biblioteca, el aviso y Reintentar). Capturas: `test-results/pl4-biblioteca.png` y `pl4-entrada.png`.
+
 ## Próximo paso
-Construir PL-I4 (D-236): el lector de la biblioteca hacia la pantalla (las entradas con sus datos, de `core/biblioteca.ts`), la sección **Biblioteca** con su ícono en la barra de la izquierda y su atajo, la lista por áreas con buscador (BI-1), la entrada abierta con el chat de Skills «Sobre la entrada …» (BI-2), las maquetas movidas al lugar nuevo y sus pruebas; el catálogo vivo queda para T-143. Con Q-355, cerrar PL-I3.
-**Leer antes:** `ux-biblioteca.md`; `modulos/skills/diseno-tecnico.md` › la lista y el detalle; D-236.
+Con Q-355 cerrar PL-I3 y con Q-362, PL-I4; después la calidad de la vista (paso 8). Lo que sigue del frente: que la IA consulte la biblioteca con herramientas propias (T-118) o el catálogo de estilos (T-143), a elegir.
+**Leer antes:** las respuestas de Q-355 y Q-362; el log de PL-I4.

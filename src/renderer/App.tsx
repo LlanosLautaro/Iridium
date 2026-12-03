@@ -80,7 +80,7 @@ function useConexion() {
   ])
 }
 
-/** Ctrl+1 Proyectos, Ctrl+2 Skills, Ctrl+3 Ideas (04-ux.md › Principios de interacción, D-111); Ctrl+, los Ajustes (AJ-W1); Ctrl+= y Ctrl+- el tamaño; Ctrl+ñ las consolas (I-10). */
+/** Ctrl+1 Proyectos, Ctrl+2 Skills, Ctrl+3 Ideas, Ctrl+4 Biblioteca (04-ux.md › Principios de interacción, D-111, D-236); Ctrl+, los Ajustes (AJ-W1); Ctrl+= y Ctrl+- el tamaño; Ctrl+ñ las consolas (I-10). */
 function useAtajos() {
   const irA = usarEstado((s) => s.irA)
   const abrirAjustes = usarEstado((s) => s.abrirAjustes)

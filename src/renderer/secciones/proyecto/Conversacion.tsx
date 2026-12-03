@@ -841,10 +841,12 @@ function Anteriores({
   )
 }
 
-/** De qué se habla en el chat (SK-3): una skill. */
+/** De qué se habla en el chat (SK-3): una skill o, desde la Biblioteca, una entrada (BI-2). */
 export interface Sobre {
   nombre: string
   quitar: () => void
+  /** De entrada, una skill. */
+  que?: 'skill' | 'entrada'
 }
 
 /** Sin citas: siempre el mismo arreglo, para que el estado no cambie de balde. */
@@ -904,9 +906,9 @@ function iconoDeCita(tipo: string): 'revision' | 'idea' | 'comentar' | 'mapa' | 
           : 'ficha'
 }
 
-/** Lo que va al principio del mensaje: `Sobre la skill X`. */
+/** Lo que va al principio del mensaje: `Sobre la skill X` o `Sobre la entrada «X»`. */
 function sobreQue(s: Sobre): string {
-  return `Sobre la skill ${s.nombre}`
+  return s.que === 'entrada' ? `Sobre la entrada «${s.nombre}»` : `Sobre la skill ${s.nombre}`
 }
 
 /**
@@ -1540,9 +1542,9 @@ export function Conversacion({
                     clase="sobre-skill"
                     titulo={`El mensaje sale con «${sobreQue(sobre)}:» al principio`}
                     quitar={sobre.quitar}
-                    textoQuitar="Que el mensaje no sea sobre esa skill"
+                    textoQuitar={`Que el mensaje no sea sobre esa ${sobre.que ?? 'skill'}`}
                   >
-                    Sobre la skill <b>{sobre.nombre}</b>
+                    Sobre la {sobre.que ?? 'skill'} <b>{sobre.nombre}</b>
                   </FichaCita>
                 )}
                 {citas.map((c) => (

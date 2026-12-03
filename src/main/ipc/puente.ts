@@ -35,6 +35,7 @@ import { planDeArmado, VigiaArmados } from '../app/abrir'
 import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
+import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
 import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
@@ -209,6 +210,8 @@ export interface Servicios {
   carpetaClaude: string
   /** Las plantillas del framework (`plantillas/` de la skill `iridium`), para Nuevo proyecto (R-14). */
   plantillas: string
+  /** La biblioteca de Iridium (la skill `biblioteca` que trae esta versión; en las pruebas, `IRIDIUM_BIBLIOTECA`). */
+  biblioteca: string
   /** La versión nueva lista (CO-I2); null en desarrollo, donde no hay app de uso diario. */
   versionNueva: {
     ultima(): VersionNueva | null
@@ -1254,6 +1257,29 @@ export function registrarPuente(s: Servicios): Puente {
     const r = await leerArchivo(carpetaDeSkill(id), RutaArchivo.parse(archivo))
     // «Ver en Docs» es de los documentos de un proyecto: acá no va.
     return r.tipo === 'texto' ? { ...r, documento: false } : r
+  })
+  // La biblioteca (PL-I4, D-236): solo lee. Abrir una entrada o su carpeta acepta solo lo de la última lectura.
+  let entradasBiblioteca = new Set<string>()
+  ipcMain.handle(CANALES.biblioteca, async () => {
+    const r = await leerBibliotecaVista(s.biblioteca)
+    entradasBiblioteca = new Set(r.tipo === 'ok' ? r.entradas.map((e) => e.ruta) : [])
+    return r
+  })
+  const entradaDeLaLista = (ruta: unknown): string => {
+    const r = z.string().parse(ruta)
+    if (!entradasBiblioteca.has(r)) throw new Error('Esa entrada no es de la biblioteca')
+    return r
+  }
+  ipcMain.handle(CANALES.entradaBiblioteca, (_, ruta: unknown) =>
+    abrirEntradaBiblioteca(s.biblioteca, entradaDeLaLista(ruta)),
+  )
+  ipcMain.handle(CANALES.abrirCarpetaBiblioteca, async (_, ruta: unknown) => {
+    const carpeta =
+      ruta === undefined || ruta === null
+        ? s.biblioteca
+        : join(s.biblioteca, ...dirname(entradaDeLaLista(ruta)).split('/'))
+    const error = await shell.openPath(carpeta)
+    if (error) throw new Error(error)
   })
   // El trabajo de un proyecto (W-11) y las skills (R-8): solo leen.
   ipcMain.handle(CANALES.trabajoProyecto, async (_, ruta: unknown) =>

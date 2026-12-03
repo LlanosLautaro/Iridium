@@ -1,0 +1,56 @@
+/* Biblioteca (frente Biblioteca, PL-I4, D-236; las maquetas biblioteca.html y biblioteca-entrada.html): la lista por
+   áreas con buscador o una entrada abierta, y el chat de Skills a la derecha. Las piezas son las de piezas.css: acá
+   solo lo que es de la sección (el ancho del buscador, la lista y la lectura). */
+.bi-vista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bi-buscar {
+  width: 240px;
+}
+.bi-cuerpo {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-4) var(--esp-6) var(--esp-7);
+}
+.bi-cuerpo > * {
+  max-width: var(--ancho-lectura);
+}
+.bi-fila {
+  width: 100%;
+  text-align: left;
+}
+.bi-nada {
+  margin: 0;
+  color: var(--texto-3);
+}
+.bi-volver {
+  margin-left: calc(-1 * var(--esp-2));
+}
+.bi-datos {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-4);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.bi-datos a {
+  color: var(--enlace);
+}
+.bi-problemas {
+  margin: var(--esp-1) 0;
+  padding-left: var(--esp-5);
+}
+.bi-se-aplica {
+  margin: 0;
+}
+.bi-texto code {
+  overflow-wrap: anywhere;
+}

@@ -33,7 +33,7 @@ import { CITA_PASAR_AL_FRAMEWORK, citaPonerseAlDia, type NovedadFramework } from
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
 import { guardarLuego } from './ui/guardarLuego'
 
-export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'proyecto'
+export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'proyecto'
 
 /** Las secciones de la ventana de Ajustes (AJ-W1); el frente Compartir suma las suyas. */
 export type SeccionAjustes =
@@ -175,6 +175,17 @@ export interface VistaSkills {
   archivos: Record<string, { archivo: string | null; carpetas: string[] }>
 }
 
+/** Lo que recuerda la sección Biblioteca mientras Iridium está abierto (H-6; PL-I4). */
+export interface VistaBiblioteca {
+  /** El área elegida (su carpeta); `''` = Todas. */
+  area: string
+  busqueda: string
+  /** La entrada abierta (su ruta en la biblioteca); null = la lista. */
+  abierta: string | null
+  /** La entrada a la que se le sacó «Sobre la entrada …» con la ✕; al abrir otra, vuelve. */
+  sinSobre: string | null
+}
+
 interface EstadoApp {
   seccion: Seccion
   /** Ruta del proyecto que se ve en la vista del proyecto. */
@@ -238,6 +249,8 @@ interface EstadoApp {
   ponerAvisoEjecutar(a: AvisoEjecutar | null): void
   skills: VistaSkills
   cambiarSkills(cambio: Partial<VistaSkills>): void
+  biblioteca: VistaBiblioteca
+  cambiarBiblioteca(cambio: Partial<VistaBiblioteca>): void
   /** Lleva a Skills › Framework; con un proyecto, con su lista de avisos abierta (W-13, T-48, T-51). */
   verFramework(ruta?: string): void
   /** La ventana de Ajustes (AJ-W1): si está abierta y en qué sección (la última, mientras Iridium está abierto). */
@@ -385,6 +398,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   },
   skills: { elegida: null, avisosDe: null, plegados: null, sinSobre: null, enviados: [], archivos: {} },
   cambiarSkills: (cambio) => set((s) => ({ skills: { ...s.skills, ...cambio } })),
+  biblioteca: { area: '', busqueda: '', abierta: null, sinSobre: null },
+  cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),
   verFramework: (ruta) => {
     get().cambiarSkills({ elegida: 'framework', avisosDe: ruta ?? null })
     get().irA('skills')
@@ -741,7 +756,7 @@ export function esDeSkills(lista: ListaProyectos | null, ruta: string | null): b
  */
 function aLaVista(s: Pick<EstadoApp, 'seccion' | 'proyectoAbierto' | 'lista'>, ruta: string): boolean {
   if (s.seccion === 'proyecto') return s.proyectoAbierto === ruta
-  if (s.seccion === 'skills') return esDeSkills(s.lista, ruta)
+  if (s.seccion === 'skills' || s.seccion === 'biblioteca') return esDeSkills(s.lista, ruta)
   return (s.seccion === 'proyectos' || s.seccion === 'ideas') && esGeneral(s.lista, ruta)
 }
 
@@ -784,7 +799,7 @@ function soltarVista(s: EstadoApp): void {
       ? s.proyectoAbierto
       : s.seccion === 'proyectos' || s.seccion === 'ideas'
         ? rutaGeneral(s.lista)
-        : s.seccion === 'skills'
+        : s.seccion === 'skills' || s.seccion === 'biblioteca'
           ? rutaSkills(s.lista)
           : null
   if (!ruta) return
