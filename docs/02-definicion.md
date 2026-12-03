@@ -286,6 +286,9 @@ Además de lo que está en *Won't*:
 | Biblioteca | Lo que Iridium sabe de diseño y desarrollo, para la IA: recetas, guías, catálogos y fuentes, en una skill propia (`biblioteca`) que se lee por partes desde su índice (D-228). No es la «Biblioteca de diseño» de D-011 |
 | Entrada | Un tema de la biblioteca, en su archivo, con su clase, para qué tipos vale, su fuente y cuándo se revisó (D-228) |
 | Toca | Las carpetas, archivos y documentos que suele cambiar un frente; con eso Iridium sabe qué frentes pueden ir a la vez (D-225) |
+| Emparejar | Darle permiso a un celular para hablarle a tu Iridium, una vez, con un código que muestra la PC (frente Android, D-238) |
+| La app del celular | Iridium para Android: la ventana del celular a la Iridium de tu PC (D-237) |
+| En espera | Lo que escribiste en el celular sin la PC disponible: se manda solo cuando vuelve (D-238) |
 
 ## Preguntas abiertas para el hito 3
 Ordenadas por lo que necesita el MVP primero. El detalle y las fuentes de partida están en `01-exploracion.md` › Pistas para la investigación técnica (hito 3).

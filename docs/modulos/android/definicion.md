@@ -1,7 +1,7 @@
 # Definición del módulo: Android
 
 **Fecha:** 2026-12-02
-**Estado:** propuesta; espera Q-359.
+**Estado:** aprobada (Q-359 A, D-238): primero el Must; el chat del proyecto, después.
 **Base:** `propuesta.md`; D-237 (una app Android propia, Q-358); D-005 (el puente PC–celular); `../../01-exploracion.md` › Área: Puente PC–celular.
 
 ## Objetivo del módulo

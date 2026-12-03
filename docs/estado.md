@@ -44,13 +44,13 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 8. Calidad de las partes 1 y 2 (PA-I1 a PA-I3 hechas, probadas en Q-354); después, la parte 3 | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 2. Definición (una app Android propia, D-237; escrita, espera Q-359) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 3. Investigación (definición aprobada en Q-359, D-238; T-13) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-02, cuatro respuestas procesadas:** **En paralelo** (Q-354): las partes 1 y 2 andan; de tu nota, las conversaciones que empezó Iridium solo dicen «Empezada sola» con el robot (T-168). **Orden** (Q-356): el aviso a la IA es solo al empezar un chat, ya no a mitad del trabajo (D-235), y Aprobar provisionalmente sigue mientras corregís una respondida. **Biblioteca** (Q-357): va con un ícono propio en la barra (D-236); la construye PL-I4. **Android** (Q-358): una app Android propia (D-237); la definición está escrita y espera Q-359.
+**2026-12-02, cuatro respuestas procesadas:** **En paralelo** (Q-354): las partes 1 y 2 andan; de tu nota, las conversaciones que empezó Iridium solo dicen «Empezada sola» con el robot (T-168). **Orden** (Q-356): el aviso a la IA es solo al empezar un chat, ya no a mitad del trabajo (D-235), y Aprobar provisionalmente sigue mientras corregís una respondida. **Biblioteca** (Q-357): va con un ícono propio en la barra (D-236); la construye PL-I4. **Android** (Q-358, Q-359): una app Android propia (D-237); la definición está aprobada: primero emparejar, Inicio, la Bandeja, las ideas con foto y los avisos; el chat del proyecto, después (D-238). Sigue la investigación (T-13).
 **R-138 cerrado:** Enter en la nota de una casilla de una prueba ya no envía: suelta el foco.
 **Frentes nuevos (D-234):** Android, Plugins (T-95), Demo (T-82) y Novedades (T-160); las propuestas y maquetas de los tres últimos pueden ir solas.
 **Biblioteca (D-228, D-231):** PL-I3 construida (la skill `biblioteca`), espera Q-355.
@@ -63,13 +63,8 @@
   - [ ] En Ajustes › Capacidades › Complementos, Iridium dice «2 skills» (antes, 1)
   - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
 
-- **Q-359 — ¿Aprobás la definición de la app del celular y qué entra primero?**
-  Tipo: decisión · Frente: Android
-  Contexto: `modulos/android/definicion.md` (Must, Should, Could y Won't, y el emparejamiento por tu red privada). Lo primero en el celular es lo que más te frena lejos de la PC.
-  Opciones: A) Así: primero emparejar, Inicio, la Bandeja, anotar ideas con foto y los avisos; el chat del proyecto después (recomendada: es lo que más te destraba lejos de la PC y es lo más chico) · B) El chat del proyecto también desde el principio (más completo, la primera versión tarda más) · C) Primero solo los avisos y contestar la Bandeja (lo más rápido, pero sin ver tus proyectos)
-
 ## Próximo paso
-Medir la calidad de las partes 1 y 2 de En paralelo (paso 8: casos raros, teclado, lector de pantalla y seguridad); después, construir PL-I4 (la Biblioteca con su ícono, D-236). Con Q-355 cerrar PL-I3 y con Q-359 cerrar la definición de Android.
+Medir la calidad de las partes 1 y 2 de En paralelo (paso 8: casos raros, teclado, lector de pantalla y seguridad); después, construir PL-I4 (la Biblioteca con su ícono, D-236). Con Q-355 cerrar PL-I3. La investigación de Android (T-13) puede ir sola.
 **Leer antes:** `modulos/paralelo/estado.md` › Próximo paso; `modulos/tipos/estado.md` › Calidad (el ejemplo).
 
 ## Hitos con huecos aceptados

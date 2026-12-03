@@ -4200,3 +4200,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** opción B: una **app Android propia**, que habla con la Iridium de la PC. Lo que no cambia (de la propuesta): la IA sigue trabajando en la PC y el celular es una ventana a ella; con la PC apagada, el celular muestra lo último que vio y no manda nada. La conexión va solo por la red privada (Tailscale) y con emparejamiento.
 **Motivo:** el usuario prefiere la mejor integración con el celular desde el principio (avisos, Compartir con Iridium, la cámara) a una versión intermedia en el navegador.
 **Consecuencias:** es más largo que A y es otra app que mantener al ritmo de Iridium: la definición acota qué entra primero. La verificación de desarrolladores de Android de 2027 pesa desde el primer APK (va a la investigación, T-13). Con qué se escribe la app (nativa o con tecnología web adentro) lo decide el diseño técnico con su `Q-n`; la PC igual tiene que ofrecer sus funciones por la red, que cambia `05-arquitectura.md`.
+
+## D-238 — La app del celular empieza por emparejar, Inicio, la Bandeja, las ideas y los avisos
+- **Fecha:** 2026-12-02
+- **Ámbito:** frente Android (producto hermano)
+- **Hito o paso:** 10; paso 2 (definición) del frente; Q-359
+- **Estado:** vigente
+
+**Contexto:** `modulos/android/definicion.md` proponía qué entra primero: A) emparejar, Inicio, la Bandeja, anotar ideas con foto y los avisos, con el chat del proyecto después (recomendada); B) el chat del proyecto también desde el principio; C) solo los avisos y contestar la Bandeja.
+**Decisión:** opción A. La definición queda aprobada como está: el Must es emparejar, Inicio, la Bandeja (contestar y aprobar provisionalmente), anotar ideas con foto, los avisos y el uso sin la PC (lo último visto y lo escrito en espera); el chat del proyecto, frenar el avance, el APK listo, Compartir con Iridium y la actualización sola son Should.
+**Motivo:** es lo que más destraba al usuario lejos de la PC y lo más chico para una primera versión.
+**Consecuencias:** la ruta del frente sigue en ese orden: investigación (T-13), maquetas de pantalla chica, diseño técnico y después la construcción de lo Must. Los términos de la definición (Emparejar, La app del celular, En espera) pasan al glosario de `02-definicion.md`.
