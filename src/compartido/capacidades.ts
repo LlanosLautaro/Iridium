@@ -51,6 +51,14 @@ export const NOMBRE_CONECTOR = /^[\p{L}\p{N} ._:()/-]{1,120}$/u
 
 const CLAUDE_AI = 'claude.ai '
 
+/** Los conectores de Codex llevan este prefijo, como sus conversaciones (OA-I3, D-245; `puente.ts` › PREFIJO_CODEX). */
+const DE_CODEX = 'codex:'
+
+/** Si el conector es de Codex (va en su grupo de Capacidades y se apaga solo en sus conversaciones). */
+export function esDeCodexConector(nombre: string): boolean {
+  return nombre.startsWith(DE_CODEX)
+}
+
 /** Si el conector es de claude.ai (Gmail, Drive…) y no de un complemento. */
 export function esDeClaudeAi(nombre: string): boolean {
   return nombre.startsWith(CLAUDE_AI)
@@ -64,11 +72,13 @@ export function complementoDe(nombre: string): string | null {
 
 /** El nombre que se muestra: sin de dónde sale y con mayúscula en cada palabra (`google calendar` → `Google Calendar`). */
 export function nombreVisible(nombre: string): string {
-  const corto = esDeClaudeAi(nombre)
-    ? nombre.slice(CLAUDE_AI.length)
-    : nombre.startsWith('plugin:')
-      ? nombre.split(':').slice(2).join(':')
-      : nombre
+  const corto = esDeCodexConector(nombre)
+    ? nombre.slice(DE_CODEX.length).replace(/[_-]+/g, ' ')
+    : esDeClaudeAi(nombre)
+      ? nombre.slice(CLAUDE_AI.length)
+      : nombre.startsWith('plugin:')
+        ? nombre.split(':').slice(2).join(':')
+        : nombre
   return corto.replace(
     /(^|\s)(\p{Ll})/gu,
     (_, espacio: string, letra: string) => espacio + letra.toUpperCase(),
@@ -77,6 +87,7 @@ export function nombreVisible(nombre: string): string {
 
 /** De dónde sale, en palabras: «de claude.ai», «de design» o «tuyo» (uno agregado a mano en Claude Code). */
 export function deDonde(nombre: string): string {
+  if (esDeCodexConector(nombre)) return 'agregado en Codex'
   if (esDeClaudeAi(nombre)) return 'de claude.ai'
   const complemento = complementoDe(nombre)
   return complemento ? `de ${complemento}` : 'agregado en Claude Code'
@@ -86,6 +97,8 @@ export function deDonde(nombre: string): string {
 export function estadoEnPalabras(
   estado: EstadoConector,
   apagado: boolean,
+  /** De Codex: lo apagado afuera está apagado en Codex, no en Claude Code (OA-I3). */
+  codex = false,
 ): { texto: string; tono: 'verde' | 'rojo' | null } {
   if (apagado) return { texto: 'apagado', tono: null }
   switch (estado) {
@@ -98,7 +111,7 @@ export function estadoEnPalabras(
     case 'sin-configurar':
       return { texto: 'sin configurar', tono: null }
     case 'apagado-afuera':
-      return { texto: 'apagado en Claude Code', tono: null }
+      return { texto: codex ? 'apagado en Codex' : 'apagado en Claude Code', tono: null }
   }
 }
 

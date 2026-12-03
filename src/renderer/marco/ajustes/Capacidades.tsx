@@ -5,13 +5,15 @@
 // día…». Arriba, el navegador (PA-I5, PA-10): un interruptor para las conversaciones nuevas y con qué navegador va; y la
 // PC (PA-I6, D-189 › 5 y 6): Windows-MCP, con Instalar en la consola de abajo si falta. Antes que todo, el avance solo
 // (D-217): si la IA puede ponerse a trabajar sola, para todos los proyectos. Va siempre; lo demás, solo si el motor dice
-// sus complementos y conectores (PA-6).
+// sus complementos y conectores (PA-6). Con Codex en la PC (OA-I3, D-245), su fila (la cuenta de ChatGPT, con Iniciar
+// sesión si falta) y sus conectores aparte; el navegador y la PC valen para las dos IA.
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   accionDe,
   cambiarApagado,
   deDonde,
   detalleComplemento,
+  esDeCodexConector,
   estadoEnPalabras,
   type Navegador,
   nombreVisible,
@@ -23,6 +25,7 @@ import {
 } from '../../../compartido/capacidades'
 import type { AjusteCapacidades } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
@@ -48,6 +51,7 @@ export function Capacidades({ cambiar }: PropsSeccion) {
         <>
           <FilaNavegador prendido={ajuste.navegador} poner={(navegador) => poner({ navegador })} />
           <FilaPc prendido={ajuste.pc} poner={(pc) => poner({ pc })} />
+          <FilaCodex />
           <Lista ajuste={ajuste} poner={poner} />
         </>
       )}
@@ -57,6 +61,7 @@ export function Capacidades({ cambiar }: PropsSeccion) {
 
 /** El navegador (PA-10, D-189 › 4): el interruptor, con qué navegador va y, si ninguno tiene la extensión, el aviso. */
 function FilaNavegador({ prendido, poner }: { prendido: boolean; poner: (prendido: boolean) => void }) {
+  const hayCodex = useHayCodex()
   const [encontrados, setEncontrados] = useState<Navegador[] | null>(null)
   useEffect(() => {
     void window.iridium
@@ -107,6 +112,7 @@ function FilaNavegador({ prendido, poner }: { prendido: boolean; poner: (prendid
       <span className="expl">
         Para las conversaciones nuevas. Una página puede traer instrucciones escondidas: prendelo cuando lo
         uses. La extensión te pide permiso por sitio.
+        {hayCodex && ' Con Codex, va con su navegador propio.'}
       </span>
     </Ajuste>
   )
@@ -117,6 +123,7 @@ function FilaNavegador({ prendido, poner }: { prendido: boolean; poner: (prendid
  * que corre en la consola de abajo; al terminar, la fila se pone al día.
  */
 function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: boolean) => void }) {
+  const hayCodex = useHayCodex()
   const [instalada, setInstalada] = useState<boolean | null>(null)
   const [instalando, setInstalando] = useState(false)
   /** Se intentó y no quedó instalado. */
@@ -158,7 +165,7 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
           aria-checked={prendido}
           aria-describedby={falta ? 'pc-falta' : undefined}
           checked={prendido}
-          disabled={falta && !prendido}
+          disabled={falta && !prendido && !hayCodex}
           onChange={(e) => poner(e.target.checked)}
         />
         {prendido ? 'Prendido' : 'Apagado'}
@@ -197,6 +204,70 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
       <span className="expl">
         Se instala una vez, en la consola de abajo. Con la PC prendida, la IA mueve el mouse y escribe:
         prendelo solo cuando lo uses.
+        {hayCodex && ' Con Codex, usa la PC con lo suyo, sin Windows-MCP.'}
+      </span>
+    </Ajuste>
+  )
+}
+
+/** Si Codex está en la PC, con sesión o sin ella (OA-I3). */
+function useHayCodex(): boolean {
+  return usarEstado(
+    (s) => s.motor.tipo === 'listo' && (s.motor.codex !== undefined || s.motor.codexSinSesion === true),
+  )
+}
+
+/**
+ * Codex (OA-I3, D-245): con sesión, el plan y el uso; sin sesión, Iniciar sesión con ChatGPT, que abre el navegador y
+ * espera a que termines; al terminar, la fila y el selector del chat se ponen al día solos.
+ */
+function FilaCodex() {
+  const motor = usarEstado((s) => s.motor)
+  const [entrando, setEntrando] = useState(false)
+  const [fallo, setFallo] = useState(false)
+  if (motor.tipo !== 'listo' || (!motor.codex && !motor.codexSinSesion)) return null
+  const entrar = () => {
+    setEntrando(true)
+    setFallo(false)
+    void window.iridium
+      .iniciarSesionCodex()
+      .then((e) => setFallo(e.tipo !== 'listo' || !e.codex))
+      .catch(() => setFallo(true))
+      .finally(() => setEntrando(false))
+  }
+  return (
+    <Ajuste
+      titulo="Codex"
+      detalle="La IA de OpenAI, con tu cuenta de ChatGPT"
+      id="ajuste-codex"
+      atributos={{ 'data-codex': motor.codex ? 'con-sesion' : 'sin-sesion' }}
+    >
+      {motor.codex ? (
+        <span className="senal">
+          <Icono nombre="check" />
+          {detalleCodex(motor.codex.plan, motor.codex.uso?.usado ?? null)}
+        </span>
+      ) : (
+        <>
+          <span className="senal">Falta iniciar sesión</span>
+          <button type="button" className="boton chico" disabled={entrando} onClick={entrar}>
+            {entrando ? 'Esperando al navegador…' : 'Iniciar sesión con ChatGPT'}
+          </button>
+        </>
+      )}
+      {entrando && (
+        <span className="expl" role="status">
+          Iniciá sesión en el navegador que se abrió; al terminar, esta fila se pone al día.
+        </span>
+      )}
+      {fallo && !entrando && (
+        <span className="expl" role="status">
+          No quedó con la sesión iniciada: probá de nuevo.
+        </span>
+      )}
+      <span className="expl">
+        Sus modelos aparecen en el selector del chat, debajo de los de Claude. El navegador, la PC y los
+        conectores de abajo valen también para Codex.
       </span>
     </Ajuste>
   )
@@ -295,8 +366,67 @@ function Lista({
       </p>
     )
 
-  // El orden es el de cuando se abrió: apagar uno no lo mueve de lugar.
-  const conectores = ordenarConectores(carga.conectores)
+  // El orden es el de cuando se abrió: apagar uno no lo mueve de lugar. Los de Codex, en su grupo (OA-I3).
+  const todos = ordenarConectores(carga.conectores)
+  const conectores = todos.filter((c) => !esDeCodexConector(c.nombre))
+  const deCodex = todos.filter((c) => esDeCodexConector(c.nombre))
+  const filas = (lista: typeof todos) => (
+    <div className="filas con-lineas">
+      {lista.map((c) => {
+        const nombre = nombreVisible(c.nombre)
+        const apagado = ajuste.conectoresApagados.includes(c.nombre)
+        const estado = estadoEnPalabras(c.estado, apagado, esDeCodexConector(c.nombre))
+        const accion = accionDe(c.estado, apagado)
+        const esperando = conectando === c.nombre
+        return (
+          <div key={c.nombre} className="fila" data-conector={c.nombre}>
+            <span className="principal-fila">
+              <span className="titulo-fila">{nombre}</span>
+              <span className="detalle">{deDonde(c.nombre)}</span>
+            </span>
+            <span className={estado.tono ? `senal ${estado.tono}` : 'senal'}>
+              {estado.tono === 'verde' && <Icono nombre="check" />}
+              {estado.tono === 'rojo' && <Icono nombre="error" />}
+              {estado.texto}
+            </span>
+            <span className="acciones siempre">
+              {accion === 'conectar' && (
+                <button
+                  type="button"
+                  className="boton chico"
+                  disabled={conectando !== null}
+                  aria-label={`Conectar ${nombre}`}
+                  onClick={() => conectar(c.nombre)}
+                >
+                  {esperando ? 'Conectando…' : 'Conectar'}
+                </button>
+              )}
+              {accion === 'reintentar' && (
+                <button
+                  type="button"
+                  className="boton sin-fondo chico"
+                  aria-label={`Reintentar ${nombre}`}
+                  onClick={pedir}
+                >
+                  Reintentar
+                </button>
+              )}
+              <label className="interruptor">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={`Usar ${nombre}`}
+                  aria-checked={!apagado}
+                  checked={!apagado}
+                  onChange={(e) => usar(c.nombre, e.target.checked)}
+                />
+              </label>
+            </span>
+          </div>
+        )
+      })}
+    </div>
+  )
   return (
     <div aria-busy={alDia === 'poniendo'}>
       {alDia === 'poniendo' && (
@@ -337,61 +467,13 @@ function Lista({
       {conectores.length > 0 && (
         <>
           <h4>Conectores</h4>
-          <div className="filas con-lineas">
-            {conectores.map((c) => {
-              const nombre = nombreVisible(c.nombre)
-              const apagado = ajuste.conectoresApagados.includes(c.nombre)
-              const estado = estadoEnPalabras(c.estado, apagado)
-              const accion = accionDe(c.estado, apagado)
-              const esperando = conectando === c.nombre
-              return (
-                <div key={c.nombre} className="fila" data-conector={c.nombre}>
-                  <span className="principal-fila">
-                    <span className="titulo-fila">{nombre}</span>
-                    <span className="detalle">{deDonde(c.nombre)}</span>
-                  </span>
-                  <span className={estado.tono ? `senal ${estado.tono}` : 'senal'}>
-                    {estado.tono === 'verde' && <Icono nombre="check" />}
-                    {estado.tono === 'rojo' && <Icono nombre="error" />}
-                    {estado.texto}
-                  </span>
-                  <span className="acciones siempre">
-                    {accion === 'conectar' && (
-                      <button
-                        type="button"
-                        className="boton chico"
-                        disabled={conectando !== null}
-                        aria-label={`Conectar ${nombre}`}
-                        onClick={() => conectar(c.nombre)}
-                      >
-                        {esperando ? 'Conectando…' : 'Conectar'}
-                      </button>
-                    )}
-                    {accion === 'reintentar' && (
-                      <button
-                        type="button"
-                        className="boton sin-fondo chico"
-                        aria-label={`Reintentar ${nombre}`}
-                        onClick={pedir}
-                      >
-                        Reintentar
-                      </button>
-                    )}
-                    <label className="interruptor">
-                      <input
-                        type="checkbox"
-                        role="switch"
-                        aria-label={`Usar ${nombre}`}
-                        aria-checked={!apagado}
-                        checked={!apagado}
-                        onChange={(e) => usar(c.nombre, e.target.checked)}
-                      />
-                    </label>
-                  </span>
-                </div>
-              )
-            })}
-          </div>
+          {filas(conectores)}
+        </>
+      )}
+      {deCodex.length > 0 && (
+        <>
+          <h4>Conectores de Codex</h4>
+          {filas(deCodex)}
         </>
       )}
       <p className="nota-capacidades" aria-live="polite">

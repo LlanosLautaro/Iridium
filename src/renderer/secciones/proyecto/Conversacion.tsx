@@ -979,7 +979,16 @@ export function Conversacion({
   useAltoDelTexto(caja, texto, 0)
   // Los comandos con «/» (PA-1): la lista va mientras el cursor está en el comando del principio; Esc la cierra hasta
   // que cambie lo escrito. Un comando escondido escrito a mano no se manda y dice dónde está eso (D-168).
-  const capacidades = useCapacidades()
+  // Con Codex no hay comandos con «/» (OA-I3): ni la lista, ni el botón, ni el aviso de los escondidos; lo que se
+  // escribe con «/» va como texto. Una conversación nueva es de Codex si el modelo elegido lo es.
+  const delMotor = useCapacidades()
+  const modeloElegido = usarEstado((s) => s.preferencias.ajustesIa[ruta]?.modelo ?? null)
+  const idAbierta = pidioEnBlanco && ficha?.estado !== 'trabajando' ? null : (c?.id ?? null)
+  const conCodex = idAbierta ? esDeCodex(idAbierta) : esDeCodex(modeloElegido)
+  const capacidades = useMemo(
+    () => (delMotor && conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor),
+    [delMotor, conCodex],
+  )
   const [cursor, setCursor] = useState<number | null>(null)
   const [cerradaCon, setCerradaCon] = useState<string | null>(null)
   const escondido = capacidades ? escondidoDe(texto, capacidades.escondidos) : null

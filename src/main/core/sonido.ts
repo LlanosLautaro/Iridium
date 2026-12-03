@@ -17,6 +17,8 @@ export interface FinDeTrabajo {
   avance: boolean
   /** Se cortó por el uso agotado (D-194): cuándo se libera, si se sabe. */
   agotado?: { libera: number | null; codex?: boolean }
+  /** Lo hizo Codex (OA-I3): su uso se lee de nuevo. */
+  codex?: boolean
 }
 
 /** El sonido que toca, o null: solo cuando terminó bien, sin nada de fondo y si el ajuste lo deja. */

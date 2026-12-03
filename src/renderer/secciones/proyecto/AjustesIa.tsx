@@ -70,7 +70,7 @@ function useAjuste(ruta: string) {
 }
 
 /** «Plan free · usaste el 3 %»: lo que se sabe de la cuenta de Codex, en la cabecera de sus modelos. */
-function detalleCodex(plan: string | null, usado: number | null): string {
+export function detalleCodex(plan: string | null, usado: number | null): string {
   const partes = [plan ? `Plan ${plan}` : null, usado === null ? null : `usaste el ${Math.round(usado)} %`]
   return partes.filter(Boolean).join(' · ') || 'Con tu cuenta de ChatGPT'
 }

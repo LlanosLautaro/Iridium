@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
+import type { ConectorSesion, EstadoConector } from '../../compartido/capacidades'
 import {
   type AjusteIa,
   type ContextoConversacion,
@@ -42,7 +43,54 @@ export interface MotorCodex {
   abrir(opciones: OpcionesSesion, alEvento: (e: EventoMotor) => void): SesionMotor
   conversaciones(carpeta: string): Promise<ConversacionGuardada[]>
   mensajes(carpeta: string, id: string): Promise<MensajeMotor[]>
+  /**
+   * Los conectores de Codex (OA-I3), sin gastar, con el prefijo `codex:` en el nombre; sin los que traen la PC y el
+   * navegador de Codex, que siguen los interruptores de Iridium.
+   */
+  capacidades(): Promise<ConectorSesion[]>
+  /** Inicia sesión en un conector de Codex (sin el prefijo): abre el navegador y termina cuando el usuario terminó. */
+  conectar(nombre: string): Promise<void>
+  /** Inicia sesión con la cuenta de ChatGPT (OA-I3): abre el navegador; true si quedó con sesión. */
+  iniciarSesion(): Promise<boolean>
   cerrar(): void
+}
+
+/** Los complementos de Codex que usan la PC: van solo con «Usar la PC» prendido (OA-I3, D-245). */
+export const PLUGINS_PC_CODEX = ['computer-use@openai-bundled', 'unified-computer-use@openai-bundled']
+/** Los complementos de Codex que usan el navegador: van solo con «Navegador» prendido (D-245). */
+export const PLUGINS_NAVEGADOR_CODEX = ['chrome@openai-bundled', 'browser@openai-bundled']
+
+/**
+ * Lo que se le cambia a la configuración de Codex solo en esta conversación (`config` de `thread/start` y
+ * `thread/resume`): la PC y el navegador apagados si sus interruptores lo están, y los conectores apagados en Iridium.
+ * null si no hay nada que cambiar.
+ */
+export function configDeSesion(
+  o: Pick<OpcionesSesion, 'apagados' | 'navegador' | 'pcPrendida'>,
+): Json | null {
+  const plugins = [...(o.pcPrendida ? [] : PLUGINS_PC_CODEX), ...(o.navegador ? [] : PLUGINS_NAVEGADOR_CODEX)]
+  const conectores = (o.apagados ?? []).filter((n) => n.startsWith(PREFIJO_CODEX)).map(sinPrefijo)
+  const config: Json = {}
+  if (plugins.length) config.plugins = Object.fromEntries(plugins.map((p) => [p, { enabled: false }]))
+  if (conectores.length)
+    config.mcp_servers = Object.fromEntries(conectores.map((n) => [n, { enabled: false }]))
+  return Object.keys(config).length ? config : null
+}
+
+/** Un conector de `mcpServerStatus/list` en palabras de Iridium; null si es de la PC, del navegador o de Codex mismo. */
+export function conectorDeCodex(s: Json): ConectorSesion | null {
+  if (typeof s?.name !== 'string') return null
+  // Los complementos que trae Codex (la PC, el navegador, sus herramientas propias) no son conectores del usuario.
+  if (typeof s.pluginId === 'string' && s.pluginId.endsWith('@openai-bundled')) return null
+  const estado: EstadoConector =
+    s.runtimeStatus === 'disabled'
+      ? 'apagado-afuera'
+      : s.authStatus === 'notLoggedIn' || s.runtimeStatus === 'authenticationRequired'
+        ? 'falta-sesion'
+        : s.toolsError || s.runtimeStatus === 'failed'
+          ? 'falla'
+          : 'conectado'
+  return { nombre: `${PREFIJO_CODEX}${s.name}`, estado }
 }
 
 export interface OpcionesCodex {
@@ -52,6 +100,10 @@ export interface OpcionesCodex {
   plugins?: string[]
   /** Cuánto se espera una respuesta antes de darla por perdida (ms). */
   esperaMs?: number
+  /** Abre una página en el navegador del usuario (iniciar sesión con ChatGPT o en un conector, OA-I3). */
+  abrirEnNavegador?: (url: string) => Promise<void>
+  /** Cuánto se espera a que el usuario termine de iniciar sesión en el navegador (ms). */
+  esperaSesionMs?: number
 }
 
 /** El `codex.exe` que trae el paquete `@openai/codex` (versión fija). En la app armada, fuera del `app.asar`. */
@@ -386,6 +438,47 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     return c
   }
 
+  const abrir = async (url: string) => {
+    if (!/^https?:\/\//.test(url)) throw new Error('Codex no dio una dirección para iniciar sesión')
+    if (!opciones.abrirEnNavegador) throw new Error('No hay cómo abrir el navegador')
+    await opciones.abrirEnNavegador(url)
+  }
+
+  /** Abre el navegador y espera el aviso de que el usuario terminó (o el tiempo); null si no llegó. */
+  const esperarAviso = (
+    c: Conexion,
+    metodo: string,
+    esEste: (p: Json) => boolean,
+    empezar: () => Promise<void>,
+  ): Promise<Json | null> =>
+    new Promise((listo, mal) => {
+      const soltar = () => {
+        clearTimeout(reloj)
+        dejar()
+        dejarCaida()
+      }
+      const reloj = setTimeout(
+        () => {
+          soltar()
+          listo(null)
+        },
+        opciones.esperaSesionMs ?? 10 * 60_000,
+      )
+      const dejar = c.escuchar((m, p) => {
+        if (m !== metodo || !esEste(p)) return
+        soltar()
+        listo(p)
+      })
+      const dejarCaida = c.alTerminar(() => {
+        soltar()
+        listo(null)
+      })
+      empezar().catch((e) => {
+        soltar()
+        mal(e)
+      })
+    })
+
   const elegirModelo = (ajuste: AjusteIa): { modelo: string | null; esfuerzo: Esfuerzo | null } => {
     const propio = ajuste.modelo?.startsWith(PREFIJO_CODEX) ? sinPrefijo(ajuste.modelo) : null
     if (propio) return { modelo: propio, esfuerzo: ajuste.esfuerzo }
@@ -422,6 +515,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       let contexto: ContextoConversacion | null = null
       const enCola: { texto: string; fotos: FotoMotor[] }[] = []
       let soltar: (() => void)[] = []
+      const config = configDeSesion(o)
 
       const cerrar = () => {
         if (cerrada) return
@@ -493,6 +587,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             sandbox: 'danger-full-access',
             developerInstructions: o.instruccion,
             ...(modelo ? { model: modelo } : {}),
+            ...(config ? { config } : {}),
           }
           const r = hilo
             ? await c.pedir('thread/resume', { threadId: hilo, ...base })
@@ -561,6 +656,47 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           modificada: Number(t.updatedAt ?? t.createdAt ?? 0) * 1000,
           titulo: (t.name || t.preview || '').trim().slice(0, 120) || null,
         }))
+    },
+
+    async capacidades() {
+      const c = await conectar()
+      const lista: ConectorSesion[] = []
+      let cursor: string | null = null
+      do {
+        const r = await c.pedir('mcpServerStatus/list', { detail: 'toolsAndAuthOnly', cursor })
+        for (const s of (r?.data ?? []) as Json[]) {
+          const x = conectorDeCodex(s)
+          if (x) lista.push(x)
+        }
+        cursor = typeof r?.nextCursor === 'string' ? r.nextCursor : null
+      } while (cursor)
+      return lista
+    },
+
+    async conectar(nombre) {
+      const c = await conectar()
+      const r = await c.pedir('mcpServer/oauth/login', { name: sinPrefijo(nombre) })
+      const id = r?.loginId ?? null
+      await esperarAviso(
+        c,
+        'mcpServer/oauthLogin/completed',
+        (p) => (id ? p.loginId === id : p.name === sinPrefijo(nombre)),
+        () => abrir(String(r.authorizationUrl)),
+      )
+    },
+
+    async iniciarSesion() {
+      const c = await conectar()
+      const r = await c.pedir('account/login/start', { type: 'chatgpt' })
+      const fin = await esperarAviso(
+        c,
+        'account/login/completed',
+        (p) => !r?.loginId || p.loginId === r.loginId,
+        () => abrir(String(r.authUrl)),
+      )
+      if (!fin?.success && r?.loginId)
+        await c.pedir('account/login/cancel', { loginId: r.loginId }).catch(() => null)
+      return Boolean(fin?.success)
     },
 
     async mensajes(carpeta, id) {

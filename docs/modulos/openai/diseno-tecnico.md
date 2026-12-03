@@ -1,6 +1,6 @@
 # Diseño técnico del módulo: OpenAI
 
-**Fecha:** 2026-12-03 · **Decisiones:** D-240, D-241, D-242, D-244
+**Fecha:** 2026-12-03 · **Decisiones:** D-240, D-241, D-242, D-244, D-245
 
 ## Estructura
 | Pieza | Qué hace |
@@ -12,6 +12,9 @@
 | `AjustesIa.tsx`, `Conversacion.tsx` | El selector con Claude y «OpenAI · Codex»; elegir la otra IA abre una conversación nueva; el subtítulo «con Codex» |
 | `app/avance.ts`, `core/avance.ts` (OA-I2) | El avance solo con dos IA (D-244): `iaDelProyecto` (por el modelo guardado) y `usoCodex` (la cuenta, sin gastar); `disponibleCodex` y lo libre de cada proyecto en `elegirPaso`; reserva y espera por IA; `arrancar` recibe la IA y la conversación la respeta (`iaAvance`) |
 | `marco/ajustes/AvanceSolo.tsx` (OA-I2) | «Trabaja con»: Claude o la IA de cada proyecto, solo con Codex en la PC |
+| `codex.ts` (OA-I3) | `capacidades` (los conectores, sin los complementos que trae Codex), `conectar` e `iniciarSesion` (abren el navegador y esperan el aviso de Codex), `configDeSesion` (la PC, el navegador y los conectores apagados en Iridium, por conversación) |
+| `repartidor.ts`, `ipc/puente.ts` (OA-I3) | Los conectores de las dos IA juntos, cada uno a la suya; `codexSinSesion`; el uso de Codex leído de nuevo al terminar su turno (`refrescarCodex`); `iniciarSesionCodex` |
+| `marco/ajustes/Capacidades.tsx`, `Conversacion.tsx`, `app/conversacion.ts` (OA-I3) | La fila Codex y «Conectores de Codex»; sin «/» en una conversación de Codex (la ventana y el proceso principal) |
 
 ## Contrato con el núcleo
 - No cambia la interfaz `Motor`: Codex entra por debajo, y las secciones no saben con qué IA hablan salvo por el prefijo del id.
@@ -21,10 +24,12 @@
 
 ## Pendiente para las iteraciones siguientes
 - **OA-I2 (hecha):** el avance solo y En paralelo con Codex (D-244); el control, probado con el Codex falso; lo que Codex dice en el camino ya llega como el de Claude: lo apagado es T-140, para las dos IA a la vez.
-- **OA-I3:** con Codex, los comandos con «/» siguen siendo los de Claude (las capacidades son globales): esconderlos en una conversación de Codex. El uso de Codex se lee al verificar y no después de cada turno. Los conectores y el uso de la PC de Codex en Ajustes; iniciar sesión con ChatGPT desde Iridium (`account/login/start`).
+- **OA-I3 (hecha, D-245):** sin «/» con Codex; el uso al día; los conectores, la PC y el navegador de Codex según los interruptores de Iridium, por conversación (`config` de `thread/start`, sin escribir `config.toml`); iniciar sesión con ChatGPT (`account/login/start`).
+- **OA-I4:** la calidad: sin Codex, sin sesión, el uso agotado, una conversación vieja; y lo que pase si Codex cambia su protocolo (es experimental).
 
 ## Pruebas
 - `tests/motor-codex.test.ts`: la frontera contra un App Server simulado (la cuenta, una conversación, retomar, Detener en marcha y al arrancar, el uso agotado, Codex que se cae, lo guardado) y el repartidor.
 - `tests/e2e/oa1-codex.spec.ts`: con la app abierta y el Codex falso.
 - `tests/oa2-codex-solo.test.ts`: el avance solo con dos IA y la conversación con el Codex falso detrás del repartidor (la IA elegida, el control). `tests/e2e/oa2-codex-solo.spec.ts`: el ajuste y un paso con Codex, con la app abierta.
-- `tools/probar-codex.ts`: el Codex real, a mano (D-242).
+- `tests/oa3-codex-capacidades.test.ts`: la configuración por conversación, los conectores, Conectar e iniciar sesión contra el App Server simulado; el repartidor; «/» como texto con Codex. `tests/e2e/oa3-codex.spec.ts`: sin «/», el uso al día, Capacidades y el inicio de sesión, con la app abierta (`IRIDIUM_FALSO_CODEX=sin-sesion`).
+- `tools/probar-codex.ts`: el Codex real, a mano (D-242); sin gastar también lista sus conectores. `spikes/S-10-codex/capacidades.mjs` y `apagar.mjs`: lo que dice Codex de sus conectores y complementos, y apagar por conversación.

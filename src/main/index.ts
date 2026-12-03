@@ -268,17 +268,21 @@ const MODELOS_CODEX_FALSOS = [
 function crearMotor(): Motor {
   const claude = crearMotorClaude()
   if (process.env.IRIDIUM_MOTOR === 'falso') {
-    // IRIDIUM_FALSO_CODEX=1: también Codex, con otro motor falso (frente OpenAI).
-    if (process.env.IRIDIUM_FALSO_CODEX !== '1') return claude
+    // IRIDIUM_FALSO_CODEX=1: también Codex, con otro motor falso (frente OpenAI); `=sin-sesion`, sin cuenta de ChatGPT.
+    const falsoCodex = process.env.IRIDIUM_FALSO_CODEX
+    if (falsoCodex !== '1' && falsoCodex !== 'sin-sesion') return claude
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
     codex = codexDesdeMotor(
-      crearMotorFalso({ pasoMs, alTurno: (carpeta) => dejarPreguntaFalsa(carpeta) }),
+      // Codex no tiene comandos con «/» (OA-I3): lo que empieza con «/» le llega como texto.
+      crearMotorFalso({ pasoMs, comandos: false, alTurno: (carpeta) => dejarPreguntaFalsa(carpeta) }),
       MODELOS_CODEX_FALSOS,
+      { sinSesion: falsoCodex === 'sin-sesion' },
     )
     return crearMotorRepartidor(claude, codex)
   }
   // Codex, si el paquete trae su programa (frente OpenAI, D-240); sin cuenta de ChatGPT no suma nada.
-  if (rutaCodex()) codex = crearMotorCodex({ plugins: elegirComplementos(carpetaPlugins(), existsSync) })
+  if (rutaCodex())
+    codex = crearMotorCodex({ plugins: elegirComplementos(carpetaPlugins(), existsSync), abrirEnNavegador })
   return crearMotorRepartidor(claude, codex)
 }
 
@@ -779,6 +783,7 @@ if (pasarALaInstalada) {
       motor: crearMotor(),
       // Codex se arma dentro de crearMotor: se lo busca al pedir.
       cuentaCodex: async () => (codex ? await codex.cuenta() : null),
+      iniciarSesionCodex: async () => (codex ? await codex.iniciarSesion() : false),
       raizInicial,
       carpetaIridiumInicial: () => porDefecto('Iridium'),
       ventana: () => ventana,

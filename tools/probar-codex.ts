@@ -16,6 +16,8 @@ const cuenta = await motor.cuenta()
 console.log('cuenta', JSON.stringify({ plan: cuenta?.plan, uso: cuenta?.uso }), `${Date.now() - t0} ms`)
 for (const m of cuenta?.modelos ?? [])
   console.log('  modelo', m.id, '·', m.descripcion, '·', m.esfuerzos.join(','))
+// Los conectores de Codex como los ve Ajustes › Capacidades (OA-I3), sin gastar.
+for (const c of await motor.capacidades()) console.log('  conector', c.nombre, '·', c.estado)
 
 if (modelo) {
   const carpeta = await mkdtemp(join(tmpdir(), 'iridium-codex-'))

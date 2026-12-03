@@ -480,7 +480,14 @@ export interface ActualizarSolo {
 export type EstadoMotor =
   | { tipo: 'verificando' }
   /** `codex`: hay una cuenta de ChatGPT en Codex y sus modelos van en `modelos` (frente OpenAI). */
-  | { tipo: 'listo'; suscripcion: string | null; modelos: ModeloIa[]; codex?: CuentaCodexVista }
+  | {
+      tipo: 'listo'
+      suscripcion: string | null
+      modelos: ModeloIa[]
+      codex?: CuentaCodexVista
+      /** Codex está en la PC pero sin cuenta de ChatGPT: Ajustes › Capacidades ofrece iniciar sesión (OA-I3). */
+      codexSinSesion?: true
+    }
   | { tipo: 'sin-sesion' }
   /** Hay una clave de API pisando la suscripción: se gastaría por uso, no con el plan. */
   | { tipo: 'clave-api'; origen: string }
@@ -1078,6 +1085,7 @@ export const CANALES = {
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
   iniciarSesion: 'motor:iniciar-sesion',
+  iniciarSesionCodex: 'motor:iniciar-sesion-codex',
   abrirConversacion: 'conversacion:abrir',
   anteriores: 'conversacion:anteriores',
   seguir: 'conversacion:seguir',
@@ -1255,6 +1263,8 @@ export interface ApiIridium {
    * termine; después vuelve a verificar y devuelve el estado nuevo.
    */
   iniciarSesion(): Promise<EstadoMotor>
+  /** Inicia sesión en Codex con la cuenta de ChatGPT (OA-I3): abre el navegador, espera y vuelve a verificar. */
+  iniciarSesionCodex(): Promise<EstadoMotor>
   /** El uso de la suscripción (H-12); null hasta que se lee. */
   uso(): Promise<UsoSuscripcion | null>
   alCambiarUso(escuchar: (uso: UsoSuscripcion) => void): () => void

@@ -200,6 +200,8 @@ export interface Servicios {
   motor: Motor
   /** La cuenta de Codex sin gastar (frente OpenAI, D-244): el avance solo mira su uso. Sin Codex, no está. */
   cuentaCodex?: () => Promise<CuentaCodexVista | null>
+  /** Iniciar sesión en Codex con la cuenta de ChatGPT (OA-I3): abre el navegador; true si quedó con sesión. */
+  iniciarSesionCodex?: () => Promise<boolean>
   /** La carpeta de proyectos si `config.json` todavía no tiene una. */
   raizInicial: () => Promise<string>
   /** La carpeta Iridium si `config.json` todavía no tiene una (D-083). */
@@ -350,6 +352,19 @@ export function registrarPuente(s: Servicios): Puente {
     })
     return verificando
   }
+  /**
+   * El uso de Codex al día (OA-I3): al terminar cada turno de Codex se lee de nuevo, sin gastar, y el selector de modelo
+   * se entera. Solo si Claude Code está listo (el estado de Codex va dentro del suyo).
+   */
+  const refrescarCodex = async () => {
+    const cuenta = await s.cuentaCodex?.().catch(() => undefined)
+    if (cuenta === undefined || estadoMotor.tipo !== 'listo') return
+    const { codex: _antes, codexSinSesion: _sin, ...resto } = estadoMotor
+    if (cuenta === null) estadoMotor = { ...resto, codexSinSesion: true }
+    else estadoMotor = { ...resto, codex: { plan: cuenta.plan, uso: cuenta.uso } }
+    enviar(CANALES.motorCambio, estadoMotor)
+  }
+
   /** Antes de abrir una sesión: si Claude Code no estaba listo, se vuelve a verificar (F-5). */
   const motorListo = async (): Promise<EstadoMotor> => {
     if (estadoMotor.tipo === 'listo' || estadoMotor.tipo === 'clave-api') return estadoMotor
@@ -654,6 +669,7 @@ export function registrarPuente(s: Servicios): Puente {
       const ejecutable = (await s.pc?.buscar())?.ejecutable
       return ejecutable ? { ejecutable } : null
     },
+    pcPrendida: async () => (await s.config.leer()).capacidades.pc,
     motorListo,
     alPerderSesion: () => {
       if (estadoMotor.tipo === 'sin-sesion') return
@@ -672,6 +688,7 @@ export function registrarPuente(s: Servicios): Puente {
     alTerminar: (ruta, fin) => {
       // Sin uso, el avance solo espera a que se libere en vez de seguir abriendo sesiones que fallan (D-194).
       if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
+      if (fin.codex) void refrescarCodex()
       apagado.revisar()
       void s.config.leer().then((c) => {
         const sonido = sonidoAlTerminar(c.sonido as AjusteSonido, fin)
@@ -952,6 +969,16 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.iniciarSesion, async () => {
     s.registro.escribir('Claude Code: iniciar sesión')
     await s.motor.iniciarSesion()
+    return verificarMotor()
+  })
+  // OA-I3: iniciar sesión en Codex con ChatGPT; al terminar se vuelve a verificar, como con Claude.
+  ipcMain.handle(CANALES.iniciarSesionCodex, async () => {
+    s.registro.escribir('Codex: iniciar sesión con ChatGPT')
+    const ok = await (s.iniciarSesionCodex?.() ?? Promise.resolve(false)).catch((e) => {
+      s.registro.escribir(`Codex: no se pudo iniciar sesión (${e instanceof Error ? e.message : e})`)
+      return false
+    })
+    if (!ok) s.registro.escribir('Codex: quedó sin sesión')
     return verificarMotor()
   })
   ipcMain.handle(CANALES.uso, () => uso.get())

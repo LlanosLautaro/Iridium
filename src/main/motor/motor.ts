@@ -117,6 +117,8 @@ export interface OpcionesSesion {
   navegador?: boolean
   /** Windows-MCP para usar la PC (D-189 › 5), con su ejecutable; null o sin decir, la sesión va sin él. */
   pc?: { ejecutable: string } | null
+  /** «Usar la PC» prendido en Iridium (D-245): Codex usa la PC con lo suyo, sin Windows-MCP. */
+  pcPrendida?: boolean
 }
 
 export interface SesionMotor {

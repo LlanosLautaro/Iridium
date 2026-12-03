@@ -86,6 +86,8 @@ export interface DependenciasConversacion {
   apagados?: () => Promise<string[]>
   /** Si las sesiones nuevas van con el navegador del usuario (Capacidades, D-189 › 4). */
   navegador?: () => Promise<boolean>
+  /** «Usar la PC» prendido (D-245): Codex usa la suya, sin Windows-MCP. */
+  pcPrendida?: () => Promise<boolean>
   /** Con qué Windows-MCP van las sesiones nuevas (Capacidades, D-189 › 5); null si la PC está apagada o falta instalarla. */
   pc?: () => Promise<{ ejecutable: string } | null>
   /**
@@ -486,7 +488,15 @@ export class Conversaciones {
   ): Promise<void> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
-      const capacidades = this.d.motor.capacidades()
+      // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
+      const delMotor = this.d.motor.capacidades()
+      const conCodex = pedido.nueva
+        ? (opciones.motivo !== 'avance' || opciones.ia === 'codex') &&
+          esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
+        : p.id
+          ? esDeCodex(p.id)
+          : p.iaAvance !== 'claude' && esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
+      const capacidades = conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor
       // Un comando escondido no se manda (D-168): la ventana ya lo frenó y dijo dónde está eso en Iridium.
       if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return
       let reiniciar = false
@@ -644,6 +654,7 @@ export class Conversaciones {
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
       const pc = (await this.d.pc?.().catch(() => null)) ?? null
+      const pcPrendida = (await this.d.pcPrendida?.().catch(() => null)) ?? false
       const sesion = this.d.motor.abrir(
         {
           carpeta: ruta,
@@ -654,6 +665,7 @@ export class Conversaciones {
           apagados,
           navegador,
           pc,
+          pcPrendida,
         },
         (e) => this.alEvento(p, sesion, e),
       )
@@ -990,6 +1002,7 @@ export class Conversaciones {
       resultado,
       fondo: p.fondo.length,
       avance: p.avance,
+      ...(esDeCodex(p.id) ? { codex: true } : {}),
       ...(falla?.tipo === 'uso-agotado'
         ? { agotado: { libera: falla.libera, ...(esDeCodex(p.id) ? { codex: true } : {}) } }
         : {}),
