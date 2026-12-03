@@ -887,7 +887,7 @@ En Q-369 el usuario pidió elegir su modelo favorito para el avance solo, una ve
 Hecho el 2026-12-03 (OA-I2, D-252); se mira en Q-377.
 
 ## T-178 — Que el avance solo espere a que Iridium se actualice
-Estado: hecho · Frente: Frentes · Idea: usuario · Fecha: 2026-12-03 · Origen: pedido del usuario del 2026-12-03 · Tamaño: chico
+Estado: hecho · Frente: Frentes · Idea: usuario · Fecha: 2026-12-03 · Origen: pedido del usuario del 2026-12-03
 Pedido del usuario: el avance solo debería frenar cuando hay una actualización, para que Iridium se actualice, y seguir al volver a abrir. Hasta ahora, con varios pasos seguidos, Actualizar solo (que reinicia solo con ninguna IA trabajando) podía no encontrar nunca el momento.
 Hecho el 2026-12-03: con una versión lista, commits para armar o un armado en curso, el avance solo no toma nada nuevo; lo que está en marcha termina, Iridium se reinicia con la versión nueva y el avance sigue solo. Lo que Actualizar solo no haría (cambios sin commitear, un armado que falló, una versión que no entró) no lo frena. Se mira en Q-379.
 
