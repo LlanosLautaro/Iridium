@@ -622,6 +622,11 @@ export interface ConversacionProyecto {
   ficha: FichaSesion | null
   /** Cuánto contexto lleva; null si todavía no se sabe (se lee aparte y llega como cambio). */
   contexto: ContextoConversacion | null
+  /**
+   * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre de su frente. Se lee, no se
+   * sigue: lo que se mande empieza una conversación nueva en el proyecto.
+   */
+  deCopia?: string
 }
 
 /** Lo que cambió en la conversación de un proyecto. */
@@ -647,6 +652,8 @@ export interface ConversacionAnterior {
   origen: 'iridium' | 'vscode'
   /** La empezó Iridium solo (el avance solo o el arranque del período), no el usuario: lleva el robot (Q-354). */
   sola?: boolean
+  /** Es de una copia en paralelo ya terminada (PA-9): el nombre de su frente. Se abre para leer. */
+  paralelo?: string
 }
 
 export interface PedidoSeguir {

@@ -639,6 +639,16 @@ export function registrarPuente(s: Servicios): Puente {
   const conversaciones = new Conversaciones({
     motor: s.motor,
     registro: s.sesiones,
+    // Las copias en paralelo terminadas, con el nombre de su frente como lo dice la tabla de Módulos (PA-9).
+    terminadas: async (ruta) => {
+      const t = paralelo ? await paralelo.terminadas(ruta) : []
+      if (t.length === 0) return []
+      const frentes = await frentesDelMapa(ruta).catch(() => [])
+      return t.map((c) => ({
+        carpeta: c.carpeta,
+        nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente,
+      }))
+    },
     alComandos: (ruta, lista) => comandos.poner(ruta, lista),
     alComando: (nombre) =>
       void guardando(async () =>

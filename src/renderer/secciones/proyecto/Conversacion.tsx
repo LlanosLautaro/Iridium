@@ -954,7 +954,14 @@ function Anteriores({
                 <span className="detalle">
                   {/* La que empezó Iridium solo lleva el robot, como Frentes con el avance solo (Q-354). */}
                   {c.sola && <Icono nombre="robot" />}
-                  {c.origen === 'vscode' ? 'VS Code' : c.sola ? 'Empezada sola' : 'Iridium'}
+                  {/* La de una copia en paralelo terminada dice de qué frente fue (PA-9). */}
+                  {c.paralelo
+                    ? `En paralelo · ${c.paralelo}`
+                    : c.origen === 'vscode'
+                      ? 'VS Code'
+                      : c.sola
+                        ? 'Empezada sola'
+                        : 'Iridium'}
                   {c.id === actual && ' · abierta'}
                 </span>
               </span>
@@ -1540,8 +1547,10 @@ export function Conversacion({
         }${esDeCodex(c.id) ? ' · con Codex' : ''}`
       : null
   // Debajo del título, de qué frente es (PA-7), también en blanco o antes de su primera respuesta.
-  const subtituloVisto = frenteEn
-    ? [`En paralelo · ${frenteEn}`, subtitulo].filter(Boolean).join(' · ')
+  // La de una copia ya terminada (PA-9) también, en Anteriores del proyecto.
+  const frenteVisto = frenteEn ?? (c?.deCopia ? `${c.deCopia} (terminada)` : null)
+  const subtituloVisto = frenteVisto
+    ? [`En paralelo · ${frenteVisto}`, subtitulo].filter(Boolean).join(' · ')
     : subtitulo
 
   return (
@@ -1613,6 +1622,16 @@ export function Conversacion({
           <button type="button" className="boton sin-fondo chico" onClick={nueva}>
             Nueva
           </button>
+        </div>
+      )}
+
+      {c && hayConversacion && !trabajando && c.deCopia && (
+        <div className="recuadro aviso retomar de-copia" role="note">
+          <Icono nombre="espera" />
+          <span className="cuerpo-recuadro">
+            Esta conversación fue de la copia en paralelo de {c.deCopia}, que ya terminó: se lee, no se sigue.
+            Lo que mandes empieza una conversación nueva en el proyecto.
+          </span>
         </div>
       )}
 

@@ -42,6 +42,7 @@ import type { FinDeTrabajo } from '../core/sonido'
 import type { FotoLeida } from '../infra/fotos'
 import type { ArchivoSesiones, ResumenSesion } from '../infra/sesiones'
 import type {
+  ConversacionGuardada,
   EventoMotor,
   FallaMotor,
   FotoMotor,
@@ -119,6 +120,11 @@ export interface DependenciasConversacion {
   alTerminar?: (ruta: string, fin: FinDeTrabajo) => void
   /** Una línea para el registro del día (errores del motor; nunca el texto de la conversación). */
   registrar?: (texto: string) => void
+  /**
+   * Las copias en paralelo ya terminadas de un proyecto (PA-9): sus conversaciones van en sus Anteriores, para leer.
+   * `nombre` es el del frente, como lo dice la tabla de Módulos.
+   */
+  terminadas?: (ruta: string) => Promise<{ nombre: string; carpeta: string }[]>
   ahora?: () => number
 }
 
@@ -179,6 +185,11 @@ interface Proyecto {
   iaAvance: 'claude' | 'codex' | null
   /** El modelo elegido para el avance solo (D-252); null, el de Claude del proyecto. */
   modeloAvance: string | null
+  /**
+   * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre del frente y la carpeta
+   * donde Claude Code la guardó. Se lee, no se sigue: lo que se mande empieza una nueva en el proyecto.
+   */
+  deCopia: { nombre: string; carpeta: string } | null
 }
 
 export class Conversaciones {
@@ -226,6 +237,7 @@ export class Conversaciones {
         pasoAvance: null,
         iaAvance: null,
         modeloAvance: null,
+        deCopia: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -369,12 +381,22 @@ export class Conversaciones {
   private async cargar(p: Proyecto): Promise<void> {
     if (p.sesion || this.trabajando(p)) return
     let ultima: { id: string; modificada: number; titulo: string | null } | undefined
+    let deCopia: Proyecto['deCopia'] = null
     try {
       const lista = await this.d.motor.conversaciones(p.ruta)
-      ultima = (p.elegida ? lista.find((c) => c.id === p.elegida) : undefined) ?? lista[0]
+      ultima = p.elegida ? lista.find((c) => c.id === p.elegida) : undefined
+      if (!ultima && p.elegida) {
+        const t = await this.deCopiaTerminada(p.ruta, p.elegida)
+        if (t) {
+          ultima = t.conversacion
+          deCopia = t.copia
+        }
+      }
+      ultima ??= lista[0]
     } catch {
       if (p.cargado) return
     }
+    p.deCopia = deCopia
     if (ultima) p.titulo = ultima.titulo
     if (p.cargado && ultima?.id === p.id) {
       if (ultima.modificada === p.modificada || !tocadaDespues(ultima.modificada, p.usoCentro)) return
@@ -403,7 +425,7 @@ export class Conversaciones {
     await this.prepararHtml(p)
     let mensajes: MensajeMotor[] = []
     try {
-      mensajes = await this.d.motor.mensajes(p.ruta, ultima.id)
+      mensajes = await this.d.motor.mensajes(deCopia?.carpeta ?? p.ruta, ultima.id)
     } catch {
       // Un historial que no se puede leer: se muestra vacío y Seguí lo retoma igual.
     }
@@ -435,7 +457,8 @@ export class Conversaciones {
     const afuera =
       enMarcha || p.modificada === null ? null : usadaAfuera(p.modificada, p.usoCentro, this.ahora())
     const desde = Math.max(0, p.entradas.length - ENTRADAS_POR_VEZ)
-    if (!enMarcha) this.leerContexto(p)
+    // De una copia terminada no se lee el contexto: no se va a seguir.
+    if (!enMarcha && !p.deCopia) this.leerContexto(p)
     return {
       ruta: p.ruta,
       id: p.id,
@@ -449,12 +472,32 @@ export class Conversaciones {
       anteriores: desde,
       ficha: this.ficha(p),
       contexto: p.contexto,
+      ...(p.deCopia ? { deCopia: p.deCopia.nombre } : {}),
     }
+  }
+
+  /** La conversación `id` de una copia en paralelo terminada del proyecto, con su copia; null si no es de una. */
+  private async deCopiaTerminada(
+    ruta: string,
+    id: string,
+  ): Promise<{ conversacion: ConversacionGuardada; copia: { nombre: string; carpeta: string } } | null> {
+    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? []) {
+      const lista = await this.d.motor.conversaciones(copia.carpeta).catch(() => [])
+      const conversacion = lista.find((c) => c.id === id)
+      if (conversacion) return { conversacion, copia }
+    }
+    return null
   }
 
   /** Las conversaciones guardadas del proyecto, la más nueva primero, con su título y de dónde vienen (H-17). */
   async lista(ruta: string): Promise<ConversacionAnterior[]> {
-    const guardadas = await this.d.motor.conversaciones(ruta)
+    const guardadas: (ConversacionGuardada & { paralelo?: string })[] =
+      await this.d.motor.conversaciones(ruta)
+    // Las de las copias en paralelo terminadas, marcadas con su frente (PA-9).
+    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? [])
+      for (const c of await this.d.motor.conversaciones(copia.carpeta).catch(() => []))
+        if (!guardadas.some((g) => g.id === c.id)) guardadas.push({ ...c, paralelo: copia.nombre })
+    guardadas.sort((a, b) => b.modificada - a.modificada)
     return Promise.all(
       guardadas.map(async (c) => {
         const r = await this.d.registro.de(c.id)
@@ -465,6 +508,7 @@ export class Conversaciones {
           origen: r?.empezadaEn === 'iridium' ? ('iridium' as const) : ('vscode' as const),
           // La empezó Iridium solo: el avance solo o el arranque del período (Q-354).
           sola: r?.empezadaEn === 'iridium' && r.arranque != null,
+          ...(c.paralelo ? { paralelo: c.paralelo } : {}),
         }
       }),
     )
@@ -504,6 +548,8 @@ export class Conversaciones {
     } = {},
   ): Promise<void> {
     const p = this.proyecto(ruta)
+    // La de una copia terminada se lee, no se sigue (PA-9): lo que se manda empieza una nueva en el proyecto.
+    if (p.deCopia && !pedido.nueva && !this.trabajando(p)) pedido = { ...pedido, nueva: true }
     return this.enFila(p, async () => {
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()

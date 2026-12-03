@@ -210,6 +210,16 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await expect(chat.locator('.nombre-conv')).not.toContainText('En paralelo')
   expect(existsSync(carpeta)).toBe(false)
   await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toBeVisible()
+
+  // Su conversación queda en Anteriores del proyecto, marcada con el frente, y se abre para leer (PA-9).
+  await chat.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  const fila = win.getByRole('menuitem').filter({ hasText: 'En paralelo · Galería' })
+  await expect(fila).toHaveCount(1)
+  await fila.click()
+  await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería (terminada)')
+  await expect(chat.locator('.hilo')).toContainText('En paralelo: seguí con el Próximo paso del frente galeria')
+  await expect(chat.locator('.de-copia')).toContainText('se lee, no se sigue')
+  await win.screenshot({ path: 'test-results/pa5-anteriores.png' })
 })
 
 test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que falta)', async () => {

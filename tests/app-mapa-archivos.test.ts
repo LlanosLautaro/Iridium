@@ -284,6 +284,53 @@ describe('Conversaciones anteriores (H-17)', () => {
     const ia = (await c.abrir(carpeta)).entradas.find((e) => e.tipo === 'ia')
     expect(ia?.tipo === 'ia' && ia.html).toContain('data-doc="docs/estado.md"')
   })
+
+  it('las de una copia en paralelo terminada están en las del proyecto, marcadas y para leer (PA-9)', async () => {
+    const cambios: CambioConversacion[] = []
+    const copia = join(raiz, 'datos', 'copias', 'galeria')
+    await mkdir(copia, { recursive: true })
+    const c = new Conversaciones({
+      motor: crearMotorFalso({ pasoMs: 5 }),
+      registro: new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json')),
+      preguntas: leerPreguntasAbiertas,
+      alCambio: (x) => cambios.push(x),
+      terminadas: async (ruta) => (ruta === carpeta ? [{ nombre: 'Galería', carpeta: copia }] : []),
+    })
+    const quieta = async () => {
+      const fin = Date.now() + 2000
+      while (c.enMarcha().length > 0 || cambios.at(-1)?.ficha?.estado !== 'terminada') {
+        if (Date.now() > fin) throw new Error('No terminó')
+        await new Promise((r) => setTimeout(r, 5))
+      }
+    }
+    await c.seguir(carpeta, { texto: 'Del proyecto' })
+    await quieta()
+    await c.seguir(copia, { texto: 'Del frente en la copia' })
+    await quieta()
+    // La copia terminó y su carpeta ya no está: Claude Code la guarda igual, por esa carpeta.
+    await rm(copia, { recursive: true, force: true })
+
+    const lista = await c.lista(carpeta)
+    expect(lista.map((x) => [x.titulo, x.paralelo])).toEqual([
+      ['Del frente en la copia', 'Galería'],
+      ['Del proyecto', undefined],
+    ])
+    const deLaCopia = lista[0]?.id ?? ''
+    const v = await c.elegir(carpeta, deLaCopia)
+    expect(v.id).toBe(deLaCopia)
+    expect(v.deCopia).toBe('Galería')
+    expect(v.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Del frente en la copia' })
+    // Lo que se manda no la sigue: empieza una nueva en el proyecto.
+    await c.seguir(carpeta, { texto: 'Sigo desde el proyecto' })
+    await quieta()
+    const despues = await c.abrir(carpeta)
+    expect(despues.id).not.toBe(deLaCopia)
+    expect(despues.deCopia).toBeUndefined()
+    expect(despues.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Sigo desde el proyecto' })
+    expect((await c.lista(carpeta)).filter((x) => x.paralelo)).toHaveLength(1)
+    // Sin copias terminadas, la lista es la de siempre.
+    expect((await c.lista(join(raiz, 'otro'))).every((x) => !x.paralelo)).toBe(true)
+  })
 })
 
 describe('Scripts como botones (C-11, D-043)', () => {
