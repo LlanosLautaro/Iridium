@@ -4419,7 +4419,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Plugins
 - **Hito o paso:** 10; paso 3 (investigación) del frente (avance solo)
-- **Estado:** vigente (la definición, en Q-383)
+- **Estado:** vigente (Q-383 salió C; el punto 3 cambió con D-262: un plugin con acceso completo corre comandos)
 
 **Contexto:** la definición (`modulos/plugins/definicion.md`) promete que un plugin corre aparte, no ve nada fuera de su proyecto ni de su red declarada y no tumba Iridium; dejó abierto cómo se aísla, cómo dibuja y cómo se recuerda lo prendido. S-11 midió las formas posibles en Electron 44 con los fusibles de Iridium.
 **Decisión:** `modulos/plugins/investigacion.md`:
@@ -4435,7 +4435,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Plugins (T-95)
 - **Hito o paso:** 10; pasos 4 y 5 del frente (avance solo)
-- **Estado:** vigente (escrita con la A de Q-383, que sigue abierta)
+- **Estado:** vigente (Q-383 salió C: los puntos 2, 4 y 5, ajustados por D-262)
 
 **Contexto:** la definición (`modulos/plugins/definicion.md`) y la investigación (D-256) dejaron qué hace un plugin y dónde corre; faltaban la UX y cómo se construye (`modulos/plugins/ux.md`, `diseno-tecnico.md`). Q-383 no está contestada: se escribió con su opción recomendada y se dice qué cambia con las otras.
 **Decisión:** las decisiones chicas de la UX y del diseño técnico:
@@ -4496,3 +4496,19 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** Q-384, «Otro: A + C, una capacidad para repetirlo desde ajustes». Se lee así: (A) se ofrece sola una vez, en una PC cuya carpeta de proyectos está vacía; en una PC con proyectos no aparece sola. (C) Fuera de eso, nada aparece sin pedirlo: la versión que la suma la nombra en sus novedades, sin cartel. Y para repetirla, en vez de un botón en Acerca de, la demo es una capacidad más en **Ajustes › Capacidades › Demo**, con **Ver la demo** y lo que gasta con el modelo que usaría. La definición queda aprobada como estaba en lo demás.
 **Motivo:** quien instala ve la demo cuando la necesita, quien ya usa Iridium no ve carteles, y la demo queda junto a lo demás que Iridium sabe hacer.
 **Consecuencias:** la UX y las maquetas siguen con eso; si la lectura de «una capacidad» no es la que querías, se corrige en la maqueta de Ajustes › Capacidades.
+
+## D-262 — Plugins: definición aprobada; lo escrito en esta PC se prende solo y un plugin puede tener acceso completo
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Plugins (T-95); cambia en parte D-256 y D-257
+- **Hito o paso:** 10; paso 2 del frente (definición)
+- **Estado:** vigente
+
+**Contexto:** la definición (`modulos/plugins/definicion.md`) esperaba tu aprobación y qué hace Iridium con un plugin nuevo; la UX y el diseño técnico (D-257) se escribieron con la A de Q-383 y cuidaban que un plugin solo leyera su proyecto.
+**Decisión:** Q-383 C, con lo que sumaste en la nota:
+1. **Se prende solo el que se escribió en esta PC** (por la IA, por vos o en una copia de En paralelo); el que llega por git (un `pull` o un `clone` desde otra PC) espera tu «Prender», que muestra antes lo que agrega y lo que puede tocar. Iridium sabe de dónde vino así: lo que está sin commitear, o en un commit hecho en esta PC (git lo anota en su registro local, el reflog, en cualquier rama), es de acá; lo que trajo un `pull`, un `fetch` o un `clone`, de afuera; si no se puede saber, de afuera. Lo mismo vale para un cambio que pide más. Uno que apagaste a mano sigue apagado aunque la IA lo cambie.
+2. **Un plugin puede tener acceso completo**, como la IA en tu PC: su código corre comandos (cmd, PowerShell, scripts) para traer lo que muestra, y lee y escribe fuera de su proyecto. La ficha lo dice (`"acceso": "completo"`); sin eso, lee solo su proyecto, como estaba. Para plugins tuyos, sin aprobación: riesgo conocido y aceptado; si algún día se publican plugins para otros, se vuelve a medir.
+3. **Las filas de sus listas pueden tener acciones** («Desinstalar», «Borrar») que le llegan al código del plugin; una marcada como peligrosa pide confirmación con el cuadro de Iridium.
+4. **También en carpetas simples:** una carpeta sin framework puede tener plugins (sale de Won't), como el caso que contaste: una carpeta para ordenar la PC con un panel de las apps instaladas.
+5. **Se sigue dibujando con las piezas de Iridium**, y el código sigue en su página aparte: ya no para cerrarle el acceso, sino para que un plugin que falla o se cuelga no tumbe Iridium. Los 5 s por evento cuentan solo el tiempo del plugin, no lo que espera a un comando (cada comando, hasta 10 minutos).
+**Motivo:** los plugins son herramientas tuyas, hechas en tu PC, para extender Iridium en cada proyecto como un artifact con acceso a la máquina; pedirte permiso por lo que acabás de pedir es un clic de más. Lo que llega por git sí espera, porque no lo viste escribir.
+**Consecuencias:** la definición queda aprobada. `$` del contrato 1 suma `correr` y `escribir`, y `leer` y `listar` fuera del proyecto con acceso completo (cambia el punto 5 de D-257 y el punto 3 de D-256). Las promesas de «no ve nada fuera de su proyecto» valen solo para los plugins sin acceso completo. `05-arquitectura.md` › Seguridad y Componentes se ajustan. La carpeta simple suma el bloque Plugins en sus Ajustes y la guía de plugins tiene que llegarle a su IA (PG-I2). El perfil sigue P2.

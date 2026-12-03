@@ -250,6 +250,10 @@ Además de lo que está en *Won't*:
 | Texto pegado | Un pegado largo que queda como adjunto en vez de llenar el cuadro del chat (frente Paridad) |
 | Comando | Lo que se escribe con «/» al principio de un mensaje: de Claude Code, de una skill o de un complemento; la lista la da el motor (frente Paridad) |
 | Complemento | Un paquete que suma skills, comandos y conectores a la IA (en Claude, *plugin*) (frente Paridad) |
+| Plugin | Algo que un proyecto (o una carpeta simple) suma a Iridium solo para él: un panel, botones y avisos, en `.iridium/plugins/`. No es un complemento (frente Plugins, D-249, D-262) |
+| Prender / Apagar un plugin | Dejarlo correr en esta PC, o frenarlo y sacarlo de la vista sin borrarlo. Lo escrito en esta PC se prende solo; lo que llega por git espera «Prender» (D-262) |
+| Contrato de plugins | Lo que Iridium le deja hacer a un plugin, con su número de versión |
+| Acceso completo | Un plugin cuyo código corre comandos y lee y escribe en toda la PC, como la IA; lo dice su ficha (D-262) |
 | Conector | Lo que le da a la IA acceso a otro servicio (Slack, Gmail, Figma…); puede pedir iniciar sesión (frente Paridad) |
 | Capacidades | Lo que la IA de una sesión puede usar además de los archivos: complementos, conectores, el navegador y la PC (frente Paridad) |
 | Mapa | El dibujo del plan de un proyecto como cajas dentro de cajas: hitos con sus pasos (D-008) |
