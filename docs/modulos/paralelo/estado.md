@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -11,14 +11,15 @@
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
 | 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
-| 4. UX | hecho para las partes 1 (D-227) y 2 (D-233) | `ux.md` |
-| 5. Diseño técnico | hecho para las partes 1 (D-229) y 2 (D-233) | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | descartado para las partes 1 y 2 (usan piezas que ya existen) | — |
+| 4. UX | hecho para las partes 1 (D-227), 2 (D-233) y 3 (D-254) | `ux.md` |
+| 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233) y 3 (D-254) | `diseno-tecnico.md` |
+| 6. UI (solo si hay piezas nuevas) | descartado para las tres partes (usan piezas que ya existen) | — |
 | 7. Construcción | en curso (las partes 1 y 2 hechas, probadas en Q-354; falta la parte 3) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02); la parte 3, al construirla | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**La UX y el diseño técnico de la parte 3, hechos (2026-12-03, avance solo, D-254):** se empieza con **Trabajar en paralelo** en la cabecera del frente; arriba de la conversación, un selector con el chat del proyecto y cada frente en paralelo; la copia es un `git worktree` en los datos de Iridium; los números los da `iridium-numero` a todas las sesiones; juntar trae primero lo del proyecto a la copia (sumando `decisiones.md` y `trabajo.md`) y después el proyecto solo avanza, así un choque nunca deja el proyecto a medias. Tres iteraciones: PA-I4 (los números y el framework), PA-I5 (las copias, el selector, juntar y terminar) y PA-I6 (ponerse al día, la calidad y la prueba).
 **Parte 3, elegida (Q-368 A, D-248, 2026-12-03):** Iridium da los números (un comando del framework) y la copia de un frente no toca el `estado.md` general: sus preguntas van al `estado.md` de su frente, que la Bandeja también lee; `decisiones.md` y `trabajo.md` se juntan sumando. Sigue la UX y el diseño técnico de la parte 3.
 **Definición aprobada (Q-348, D-226):** el avance solo trabaja también mientras usás Iridium («Solo cuando no uso Iridium» apagado de entrada), hasta 2 pasos a la vez en proyectos distintos, nunca en el que usás. Términos sumados al glosario.
 **UX y diseño técnico de la parte 1 (D-227, D-229):** el mismo motor con una lista de pasos en marcha, uno nuevo por minuto como mucho, las reservas restadas antes de elegir y el proyecto que usás apartado 10 minutos.
@@ -41,8 +42,11 @@
 - [x] Medir la calidad de las partes 1 y 2: casos raros, teclado y lector de pantalla (mediano, sola)
 - [x] Las opciones para que dos IA no se pisen en el mismo proyecto: copias aparte y los documentos compartidos (T-157)
 - [x] Elegir cómo no se pisan los documentos y los números (Q-368 A, D-248)
-- [ ] La UX y el diseño técnico de la parte 3 (T-157, mediano, sola)
-- [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
+- [x] La UX y el diseño técnico de la parte 3 (T-157, D-254)
+- [ ] Los números los da Iridium y el framework sabe trabajar en una copia (T-157, PA-I4, mediano, sola)
+- [ ] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
+- [ ] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
+- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -56,6 +60,9 @@
 | PA-I1 | El motor con varios pasos a la vez, las reservas, el proyecto que usás y los dos ajustes (T-155) | hecho |
 | PA-I2 | La tarjeta de Inicio, Frenar el avance y el aviso al volver (T-155) | hecho (Q-354) |
 | PA-I3 | Cada frente dice qué toca y Frentes muestra qué puede ir a la vez (T-158) | hecho (Q-354) |
+| PA-I4 | `iridium-numero` para todas las sesiones y las ideas de Iridium; «En una copia en paralelo» en el framework; el control de lo repetido (T-157) | pendiente |
+| PA-I5 | Trabajar en paralelo, las copias, el selector, juntar y terminar (T-157) | pendiente |
+| PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | pendiente |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -89,5 +96,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Con D-248 (Q-368 A; ya registrada: cambia D-021 y cierra lo pendiente de D-224), la UX y el diseño técnico de la parte 3 (T-157): el selector de conversaciones del proyecto, **Trabajar en paralelo** en Frentes, dónde viven las copias y cómo se juntan, y los documentos y los números según la opción elegida (con A: el comando de los números, las `Q-n` en el `estado.md` del frente con su lector y su control, y la novedad del framework).
-**Leer antes:** `definicion.md` › Parte 3; D-248; D-021, D-222 y D-224; `src/main/infra/sincronia.ts` (cómo se junta hoy) y `src/main/app/conversacion.ts` (las conversaciones, una por carpeta).
+PA-I4: el comando `iridium-numero` (el script con su candado, en los datos de Iridium y en el `PATH` de cada sesión, Claude y Codex), Iridium numerando sus ideas con él, la sección «En una copia en paralelo» de `SKILL.md` con su novedad, y el control de una `Q-n` y una `D-n` repetidas.
+**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 4 y 6) y D-254; `src/main/app/ideas.ts` (cómo numera hoy) y `src/main/core/control/preguntas.ts`.

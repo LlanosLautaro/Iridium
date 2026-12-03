@@ -43,7 +43,7 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3: elegida (Q-368 A, D-248); sigue su UX y diseño técnico (T-157; las partes 1 y 2 hechas) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3: UX y diseño técnico hechos (D-254); sigue PA-I4, los números (T-157; las partes 1 y 2 hechas) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 5. Diseño técnico (las maquetas aprobadas en Q-371) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-373, D-249) | en curso |
@@ -51,13 +51,13 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, cómo van a trabajar dos IA en el mismo proyecto** (avance solo, En paralelo, D-254): en Frentes, **Trabajar en paralelo** abre la conversación de ese frente en una copia aparte, y arriba del chat un selector pasa del chat del proyecto a la del frente; lo que hace se junta solo al terminar cada turno, sin tocar tu carpeta si algo choca. Los números (`Q-n`, `D-n`, `T-n`) los va a dar Iridium con un comando, para que nunca se repitan. Se construye en tres partes, empezando por los números (PA-I4).
 **2026-12-03, el diseño técnico de Novedades** (avance solo, D-253): de dónde sale cada lista, de quién es cada commit (lo dice git en esta PC y lo que anota el avance solo; lo de la otra PC dice «Otra PC», sin su nombre) y dónde se guarda lo visto (por PC, en los datos de Iridium). Sigue NV-I1, el changelog de Iridium en Acerca de.
 **2026-12-03, Frentes dice por qué un frente no avanza solo** (avance solo, T-179): al pasar el mouse por una tarjeta sin robot dice el motivo (apagada, en pausa, te espera, te necesita, sin evaluar o de un tamaño que Ajustes no deja), y con el avance solo apagado aparece arriba un aviso con **Prender**. Se mira en Q-381.
 **2026-12-03, la calidad de la vista de la Biblioteca** (avance solo): se usa entera con el teclado (Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan, y una biblioteca vacía, una entrada con BOM o una fecha que no existe ya se leen bien (el control marca la fecha). Qué sigue en el frente, en Q-380.
 **2026-12-03, el avance solo espera a que Iridium se actualice** (T-178): con una actualización en camino no toma pasos nuevos; lo que está en marcha termina, Iridium se reinicia sola y el avance sigue con la versión nueva. Se mira en Q-379. Anotado T-179: que Frentes diga por qué un frente no muestra el robot (opción C del chat).
 **2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
-**2026-12-03, los subagentes a la vista, aprobados provisionalmente** (Q-376, T-156, D-247): quedan dados por probados; la pregunta sigue al final de la Bandeja para cuando lo veas con el uso.
 
 ## Preguntas abiertas
 - **Q-381 — Mirá por qué un frente no avanza solo**
@@ -117,7 +117,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la UX y el diseño técnico de la parte 3 de En paralelo (D-248, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por PA-I4 de En paralelo, los números que da Iridium y el framework en una copia (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados

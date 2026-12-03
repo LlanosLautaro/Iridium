@@ -800,6 +800,7 @@ El complemento de Iridium trae subagentes definidos: un verificador que prueba l
 Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
 Definida el 2026-12-03 (`modulos/paralelo/definicion.md` › Parte 3): cómo no se repiten los números ni chocan los documentos de todos, en Q-368.
+UX y diseño técnico el 2026-12-03 (D-254): Trabajar en paralelo en Frentes, el selector de conversaciones, copias con `git worktree`, `iridium-numero` para los números y juntar sin tocar el proyecto; se construye en PA-I4 a PA-I6.
 
 ## T-158 — Preparar los frentes para avanzar en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224

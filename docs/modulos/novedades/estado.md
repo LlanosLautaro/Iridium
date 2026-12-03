@@ -39,7 +39,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | NV-I1 | El changelog de Iridium en Acerca de, con el punto, sin el aviso flotante | pendiente |
-| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra | pendiente |
+| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | pendiente |
 
 ## Log de iteraciones
 

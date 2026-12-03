@@ -4380,3 +4380,20 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** 1) Lo hecho en esta PC se sabe por el `reflog` de git (los commits hechos acá tienen su entrada `commit`; lo traído de GitHub, no); lo del avance solo, porque Iridium anota los commits de cada turno suyo al terminar. Nada se escribe en el repositorio de los proyectos (ni marcas en los mensajes ni notas de git). 2) Lo que vino de la otra PC dice «Otra PC», sin su nombre: git no lo guarda; lo que hizo el avance solo allá también es «Otra PC». 3) Las versiones de Acerca de son las que se abrieron en esta PC (se anotan desde ahora en `novedades.json`); lo anterior va plegado por línea (1.7, 1.6…). Lo visto se guarda por PC en los datos de Iridium.
 **Motivo:** sale de lo que ya está, sin pedirle nada a la IA ni tocar los proyectos, y funciona igual con commits hechos a mano o por otra herramienta.
 **Consecuencias:** la maqueta mostraba el nombre de la otra PC; queda «Otra PC» hasta que Iridium sepa ese nombre por otro lado. Un commit de un chat tuyo hecho mientras el avance solo trabajaba en el mismo proyecto sale resaltado como del avance solo.
+
+## D-254 — En paralelo, parte 3: copias con `git worktree`, un comando para los números y juntar sin tocar el proyecto
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente En paralelo (parte 3, T-157); el framework
+- **Hito o paso:** 10; pasos 4 y 5 del frente (avance solo)
+- **Estado:** vigente
+
+**Contexto:** D-248 eligió que Iridium dé los números y que la copia no toque el `estado.md` general; faltaban la UX y cómo se construye (`modulos/paralelo/ux.md` y `diseno-tecnico.md` › Parte 3).
+**Decisión:** las decisiones chicas de la UX y del diseño técnico:
+1. Se empieza con **Trabajar en paralelo** en la cabecera del frente en Frentes; si no se puede, dice por qué. Hasta «A la vez» de Ajustes frentes en paralelo por proyecto.
+2. Arriba de la conversación, un selector «Chat del proyecto · En paralelo: <frente>», solo cuando hay alguno; las secciones muestran siempre el proyecto.
+3. La copia es un `git worktree` en los datos de Iridium, con la rama `paralelo/<frente>` que no se sube; cada copia tiene su conversación porque las conversaciones ya son por carpeta.
+4. Los números, con `iridium-numero D|Q|T` desde la terminal de cualquier IA, para todas las sesiones de Iridium y para las ideas que escribe Iridium; el siguiente es el mayor entre lo dado y lo escrito en el proyecto y sus copias.
+5. Juntar: primero la copia recibe lo del proyecto (en la copia, con `decisiones.md` y `trabajo.md` sumando); después el proyecto solo avanza (`--ff-only`), con su chat quieto. Un choque de verdad nunca toca la carpeta del proyecto.
+6. Terminar en paralelo borra la copia solo con todo juntado; su conversación queda en Anteriores del proyecto.
+**Motivo:** reusa lo que ya está (una sesión por carpeta, la vigía de D-222, el mapa de D-233), funciona igual con Claude y con Codex, y el proyecto que el usuario está usando nunca queda a medio juntar.
+**Consecuencias:** tres iteraciones, PA-I4 a PA-I6. El control marca una `Q-n` o una `D-n` repetida. Novedades (D-253) suma el `reflog` de las ramas `paralelo/…`. Si en Q-380 sale el MCP de Iridium (T-118), el comando pasa a ser una de sus herramientas.

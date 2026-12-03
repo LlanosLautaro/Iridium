@@ -106,3 +106,79 @@ Usa las letras y grises de la cabecera del frente: no hace falta una pieza nueva
 ## Lo que no entra
 - Elegir a mano dos frentes y mandarlos a la vez: es la parte 3 (T-157).
 - Que el avance solo tome dos frentes del mismo proyecto: Could, después de la parte 3.
+
+# Parte 3 — Dos frentes del mismo proyecto a la vez (T-157)
+
+**Fecha:** 2026-12-03
+**Estado:** escrita por la IA con lo aprobado en la definición (`definicion.md` › Parte 3, D-248); las decisiones chicas, en D-254. Se ve en la prueba de la construcción.
+
+## Puntos de entrada y salida
+- **Empezar un frente en paralelo:** Frentes, en la cabecera del frente elegido, **Trabajar en paralelo**. Es la única entrada: no hay ajuste ni pantalla propia.
+- **Ir y volver entre las conversaciones del proyecto:** el selector arriba de la conversación, a la izquierda del título («Chat del proyecto ▾»).
+- **Ver qué trabaja:** la tarjeta de Inicio, el selector (un punto en cada una que trabaja) y la pestaña Git del proyecto, que dice qué se juntó.
+- **Terminar:** en el selector, **Terminar en paralelo** junto a la conversación del frente. Borra la copia si todo está juntado.
+
+## Historias de usuario
+### PA-6 — Empezar un frente en paralelo
+Como usuario quiero mandar a otra IA a trabajar en un frente mientras sigo con el chat del proyecto.
+- [ ] En la cabecera de un frente que dice «Puede ir a la vez con …» (PA-5) y tiene algo por hacer, al lado de «Avanza sola», está **Trabajar en paralelo**.
+- [ ] No está, y en su lugar dice por qué en gris, cuando: el frente no dice qué toca («Para ir en paralelo, primero tiene que decir qué toca»); choca con un frente que ya trabaja en paralelo («Choca con Avisos, que ya trabaja en paralelo»); ya hay tantos frentes en paralelo como «A la vez» de Ajustes («Ya trabajan 2 en paralelo: es el máximo de Ajustes › Capacidades»); el proyecto no tiene git («Hace falta git: lo prepara Publicar en GitHub») o tiene cambios sin commit en los archivos que toca el frente («Hay cambios sin guardar en lo que toca el frente: hacé Commit primero»).
+- [ ] Al tocarlo, Iridium prepara la copia («Preparando la copia…», unos segundos), abre la conversación del frente en el panel de la derecha y la IA empieza sola con el Próximo paso del frente. Mi chat del proyecto queda como estaba, con lo que estaba haciendo.
+- [ ] Ya en paralelo, el botón pasa a **Ver en paralelo**, que abre su conversación.
+
+### PA-7 — Ir de una conversación a otra
+Como usuario quiero ver y escribirle a cada IA del proyecto sin perder la otra.
+- [ ] Con al menos un frente en paralelo, arriba de la conversación aparece el selector: **Chat del proyecto** y debajo **En paralelo: Biblioteca**, **En paralelo: Avisos**. Sin frentes en paralelo no aparece: se ve como hoy.
+- [ ] Cada una con su punto: verde si trabaja, ámbar si dejó algo para mí (una `Q-n` sin responder de su frente), nada si está quieta.
+- [ ] Cambiar de conversación no corta ninguna: la otra sigue trabajando y su punto lo muestra.
+- [ ] La conversación de un frente es como cualquier otra (Continuar, Nueva, Anteriores, el modelo), solo que debajo del título dice «En paralelo · Biblioteca» y Continuar sigue el Próximo paso **de ese frente**.
+- [ ] Las secciones de la izquierda (Docs, Frentes, Git…) muestran siempre el proyecto, no la copia: lo de la copia aparece cuando se junta.
+- [ ] Con el teclado: el selector se abre con Enter o con Alt+↓, se recorre con las flechas y el lector de pantalla dice el nombre y el estado de cada una («En paralelo: Biblioteca, trabajando»).
+
+### PA-8 — Que lo hecho se junte solo
+Como usuario quiero que lo que hace cada IA termine en el proyecto sin que yo junte nada.
+- [ ] Cuando la IA del frente termina su turno con un commit, Iridium lo junta con el proyecto en menos de un minuto; las `Q-n` que dejó aparecen en la Bandeja con su frente.
+- [ ] Si mi chat del proyecto está trabajando o hay cambios sin guardar en lo que toca juntar, espera y lo junta cuando termina; no me interrumpe.
+- [ ] Si no se puede juntar solo (las dos cambiaron lo mismo), no toca nada y lo dice en Git y en el selector, en ámbar: «Biblioteca no se pudo juntar: las dos cambiaron `docs/trabajo.md`», con **Juntar con la IA**, que le pide a la IA del frente resolverlo en su copia.
+- [ ] Antes de cada turno del frente, su copia recibe lo nuevo del proyecto (mis respuestas, lo que hizo mi chat): la IA del frente ve la respuesta que di en la Bandeja.
+- [ ] El próximo turno de mi chat del proyecto pone en «En qué estamos» lo que cerraron los frentes en paralelo.
+
+### PA-9 — Terminar
+Como usuario quiero cerrar un frente en paralelo sin dejar copias olvidadas.
+- [ ] En el selector, cada frente tiene **Terminar en paralelo**. Con todo juntado y la IA quieta, borra la copia y su conversación pasa a Anteriores del proyecto, marcada «En paralelo · Biblioteca».
+- [ ] Si quedó algo sin juntar o sin commit, no borra: dice qué falta («Quedan 2 commits sin juntar» o «Hay cambios sin guardar en la copia») y ofrece **Juntar con la IA** o **Descartar la copia** (con confirmación que dice qué se pierde).
+- [ ] Un frente que pasa a `hecho` y tiene todo juntado ofrece terminar en su conversación («El frente está hecho: Terminar en paralelo»), sin hacerlo solo.
+- [ ] Cerrar Iridium no borra nada: al volver, el selector muestra los frentes en paralelo como estaban.
+
+## Las formas
+Frentes, cabecera del frente elegido:
+```
+Biblioteca   En curso                [Trabajar en paralelo]  [● ] Avanza sola
+Puede ir a la vez con Avisos
+```
+El selector, arriba de la conversación (PZ-8, el menú que ya usan el modelo y Anteriores):
+```
+┌──────────────────────────────────────────────┐
+│ [Chat del proyecto ▾]  Título…  [Anteriores]  + Nueva  ▶ Continuar
+└──────────────────────────────────────────────┘
+   ┌─────────────────────────────────┐
+   │ ✓ Chat del proyecto           ● │
+   │   En paralelo: Biblioteca     ● │
+   │   En paralelo: Avisos         ● │   (ámbar: te dejó una pregunta)
+   │ ─────────────────────────────── │
+   │   Terminar en paralelo ›        │
+   └─────────────────────────────────┘
+```
+La tarjeta de Inicio, con dos IA en el mismo proyecto: «● 2 trabajando» en el pie; «▶ Avanzando sola · …» sigue para el avance solo (PA-3).
+
+## Estados
+- **Preparando la copia:** el botón dice «Preparando la copia…» con la ruedita; si falla (sin disco, git roto), un aviso rojo con el motivo y nada a medias.
+- **Primera vez con dependencias:** la IA del frente las instala al empezar (se ve en sus pasos); tarda un minuto más.
+- **Juntando:** nada que mirar; en Git aparece después «Se juntó Biblioteca · 3 commits».
+- **No se pudo juntar:** ámbar en el selector y en Git, con **Juntar con la IA** (PA-8).
+- **Copia que falta** (borrada a mano): el selector la muestra en gris, «La copia ya no está», con **Quitar**; lo juntado sigue en el proyecto.
+
+## Lo que no entra
+- Que el avance solo tome frentes en paralelo del mismo proyecto (Could).
+- Ver o editar los archivos de la copia desde Docs: se ven al juntarse.
+- Mandar dos frentes con un solo botón: uno por vez.

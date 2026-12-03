@@ -81,3 +81,73 @@ Descartado: que la IA escriba también con qué frentes puede ir cada uno (dos l
 - **`src/main/app/mapa.ts`:** `toca` y `choques` en cada frente.
 - **`src/renderer/secciones/proyecto/Mapa.tsx`:** `ALaVez`, debajo de la cabecera del frente.
 - **El framework:** `SKILL.md` › La ruta de un frente (Lo que toca), `referencias/modulos.md`, `plantillas/modulo/estado.md` y `novedades.md`.
+
+# Parte 3 — Dos frentes del mismo proyecto a la vez (T-157)
+
+**Fecha:** 2026-12-03
+**Estado:** cerrado (las decisiones, en D-254)
+**Base:** `definicion.md` › Parte 3 y D-248 (la A de Q-368), `ux.md` › Parte 3, D-021, D-222 y D-224; `src/main/infra/sincronia.ts` y `src/main/app/conversacion.ts`.
+
+## Las decisiones
+1. **La copia es un `git worktree`** en `<datos de Iridium>/copias/<proyecto>/<frente>` (los nombres hechos seguros para carpeta), con la rama `paralelo/<frente>` salida de la rama actual del proyecto, que se anota como su **base**. Lo de las copias se guarda en `copias.json` de los datos de Iridium (proyecto, frente, carpeta, rama, base, cuándo, último resultado de juntar); al abrir Iridium se compara con `git worktree list` y una copia que ya no está se muestra como «La copia ya no está» (PA-9). La rama `paralelo/…` no se sube a GitHub: lo que sube es la base después de juntar (D-222).
+2. **Una conversación por carpeta, como hoy.** `Conversaciones` ya lleva una sesión por ruta: la de la copia es su carpeta, así que la conversación del frente sale sin cambiar el motor (Claude guarda su historial por carpeta; Codex, también). Lo que cambia es saber de qué proyecto es una ruta: `copias.deQuien(ruta)` lo responde, y lo usan el avance solo (un proyecto con la IA de una copia trabajando cuenta como «con una sesión en marcha»), la tarjeta de Inicio («2 trabajando») y la Bandeja (los puntos del selector). La ventana le pasa a `Conversacion` la ruta elegida en el selector; las secciones siguen con la del proyecto.
+3. **Lo que se le dice a la IA de la copia.** `instruccion(ruta)` suma, para una copia: «Trabajás en una copia del proyecto para el frente <F>, en paralelo con otras IA» y la regla del framework que eso activa (punto 6). El primer mensaje, al abrirla: «En paralelo: seguí con el Próximo paso del frente <F> (`docs/modulos/<f>/estado.md`). Es una copia nueva: si el proyecto usa dependencias, instalalas primero (`scripts.md`).» Continuar en esa conversación manda lo mismo sin lo de las dependencias.
+4. **Los números los da Iridium** con un comando que cualquier IA corre desde la terminal: `iridium-numero D` (o `Q`, `T`) devuelve el siguiente, `D-255`, y lo anota. Es un script chico que Iridium deja en sus datos (`herramientas/iridium-numero.cmd` y su `.mjs`, corrido con el ejecutable de Iridium como Node solo dentro del `.cmd`, para no tocar el entorno de la sesión, que puede abrir otra app de Electron en sus pruebas). La sesión recibe la carpeta en el `PATH` y la línea exacta en su instrucción. El script:
+   - identifica el proyecto por su repositorio común (`git rev-parse --git-common-dir`), así el proyecto y sus copias comparten la cuenta; sin git, por la carpeta;
+   - toma un candado (una carpeta `numeros/<id>.lock`, creada o esperada hasta 5 s; uno de más de 10 s se considera abandonado);
+   - el siguiente es el mayor entre lo ya dado (`numeros/<id>.json`) y lo que hay escrito en el proyecto y en cada copia (`estado.md` y los de los frentes, `respuestas/`, `decisiones.md`, `trabajo.md`), más uno. Leer también lo escrito cubre lo que alguien numeró a mano o desde otra PC.
+   Lo usan **todas** las sesiones de Iridium, no solo las de una copia (la del proyecto podría sacar el mismo número que una copia sin juntar), y también Iridium cuando escribe una idea en `trabajo.md` (`ideas.ts`). Sin el comando (una sesión fuera de Iridium), la regla de siempre: el más alto + 1.
+5. **Juntar, sin tocar la carpeta del proyecto mientras haya algo que resolver.** Al terminar un turno de la IA de la copia (y en cada vuelta de la vigía de D-222, para lo que quedó esperando):
+   1. En la copia, `git merge <base>`: trae lo del proyecto. `decisiones.md` y `trabajo.md` se juntan **sumando** (`merge=union`, escrito en `.git/info/attributes` del proyecto: vale para sus copias y no se commitea ni cambia el proyecto). Si choca otra cosa, `merge --abort` y queda «No se pudo juntar» con los archivos (PA-8).
+   2. En el proyecto, `git merge --ff-only paralelo/<frente>`: como la copia ya tiene todo lo del proyecto, es solo avanzar. Se hace solo con la IA del chat del proyecto quieta; si git no puede (lo que trae pisaría cambios sin commit), no toca nada y vuelve a probar en la próxima vuelta. Si la base se movió entre los dos pasos, se repite el 1.
+   3. La sincronía de D-222 sube la base como siempre. Lo juntado se anota en `copias.json` (cuándo, cuántos commits) para Git y para el punto 7.
+   Antes de cada turno de la IA de la copia se hace solo el paso 1, para que vea las respuestas y lo nuevo del proyecto.
+6. **El framework** (en el mismo cambio que su lector y su control, D-086), una sección «En una copia en paralelo» de `SKILL.md`:
+   - los números, siempre con `iridium-numero` si la instrucción lo nombra;
+   - en una copia: el `estado.md` general no se toca; las `Q-n` van a «Preguntas abiertas» del `estado.md` del frente (con `Frente:`), y lo hecho, a su «En qué estamos»; en `decisiones.md` y `trabajo.md` solo se agrega al final y se cambian los `T-n` del frente; cada turno cierra con un commit (sin él no hay qué juntar);
+   - en el chat del proyecto, al empezar, si la instrucción dice que se juntaron frentes en paralelo, pasar a «En qué estamos» general lo que cerraron y ponerlos al día en «Módulos».
+   La Bandeja y la tarjeta ya leen las `Q-n` de los `estado.md` de los frentes (`esDocumentoDeEstado`); lo nuevo del lector es que **un mismo número en dos documentos** hoy se esconde (se muestra el primero): el control lo marca (regla `preguntas`, «Q-n repetida en …») y también una `D-n` repetida (regla nueva en `decisiones`), como ya hace con los `T-n`. Novedad: «Los números los da Iridium», `Solo si:` nada (vale para todos).
+7. **El chat del proyecto se pone al día.** Mientras haya juntados que el `estado.md` general todavía no cuenta (juntados después del último commit que lo cambió), `instruccion(ruta)` del proyecto suma: «Se juntaron los frentes en paralelo Biblioteca y Avisos: pasá a `estado.md` general lo que cerraron (su `estado.md` › En qué estamos)».
+8. **Trabajar en paralelo, cuándo se ofrece** (PA-6): lo calcula `core/paralelo.ts` con lo que ya da el mapa (`toca`, `choques`, D-233) más las copias abiertas y «A la vez» (`config.json` › `avanceSolo.aLaVez`, el mismo número: es cuántas IA trabajan a la vez sin vos). Los cambios sin commit se miran con `git status` contra lo que toca el frente; los documentos generales con cambios no frenan (se juntan sumando o no los toca la copia).
+9. **Terminar** (PA-9): con la IA de la copia quieta, sin cambios sin commit y la rama ya contenida en la base (`merge-base --is-ancestor`), `git worktree remove` y `git branch -d`. Si no, dice qué falta. **Descartar la copia** usa `--force` y `-D`, con confirmación. La conversación queda en Anteriores del proyecto: `lista(ruta)` del proyecto suma las de sus copias terminadas, que se anotan en `copias.json` al terminar (Claude las guarda por la carpeta de la copia, que ya no existe; se abren igual, solo para leer).
+10. **El avance solo** no toma un frente con copia abierta ni uno que choca con él (la fila los saca), y trata como «con una sesión en marcha» al proyecto mientras trabaja la IA de alguna de sus copias. Que tome frentes en paralelo él mismo sigue en Could.
+11. **Novedades (D-253):** los commits de una copia se hicieron en esta PC, pero en el `reflog` de la base entran por el avance rápido (`merge`), no como `commit`. Lector de Novedades: suma el `reflog` de las ramas `paralelo/…` mientras existan y lo anotado en `copias.json` al juntar. Se avisa en `modulos/novedades/estado.md`.
+
+Descartado: que Iridium junte en la carpeta del proyecto (con un choque a medias quedaría el proyecto roto mientras el usuario trabaja); un driver de juntar propio para `estado.md` (la copia no lo toca, así no hace falta); un servidor MCP para los números (es lo que se elige en Q-380 con T-118: si sale, el comando pasa a ser una de sus herramientas y la regla del framework no cambia); bloques de números por frente (la B de Q-368); subir las ramas `paralelo/…` (es trabajo de esta PC; con dos PC, cada una tiene sus copias).
+
+## Los datos
+**`copias.json`** (datos de Iridium, `version: 1`):
+```
+{ version: 1, copias: [{ proyecto, frente, carpeta, rama, base, desde,
+    juntado?: { cuando, commits }, choca?: { cuando, archivos[] } }],
+  terminadas: [{ proyecto, frente, carpeta, cuando, conversaciones[] }] }
+```
+**`numeros/<id>.json`:** `{ Q: 381, D: 254, T: 179 }`, lo último dado. **`.git/info/attributes`** del proyecto: `docs/decisiones.md merge=union` y `docs/trabajo.md merge=union`.
+
+## Las piezas
+- **`src/main/core/paralelo.ts`:** `nombreDeCopia`, `puedeIrEnParalelo(frente, mapa, copias, aLaVez, sucios)` con su motivo, `siguienteNumero(dados, escritos, tipo)` y `mayoresEscritos(textos)`.
+- **`src/main/infra/copias.ts`:** crear, listar y borrar la copia (`git worktree`), `copias.json`, `info/attributes` y `juntar(copia)` (los pasos 1 y 2).
+- **`recursos/herramientas/iridium-numero.mjs`** y su `.cmd`, que Iridium copia a sus datos al abrir; `src/main/infra/numeros.ts`, lo mismo para lo que numera Iridium.
+- **`src/main/app/paralelo.ts`:** `Paralelo` (empezar, terminar, descartar, juntar al terminar un turno y en la vigía, `deQuien(ruta)`), el IPC y la instrucción de cada sesión.
+- **`src/main/app/conversacion.ts`:** `lista` con las terminadas; `instruccion` con los puntos 3 y 7. **`src/main/app/avance.ts`:** el punto 10. **`src/main/app/ideas.ts`:** el número de Iridium.
+- **El control:** `preguntas` (repetida) y `decisiones` (nueva). **El framework:** `SKILL.md`, `referencias/modulos.md` y `novedades.md`.
+- **La ventana:** `secciones/proyecto/Mapa.tsx` (Trabajar en paralelo y su motivo), `Conversacion.tsx` y `VistaProyecto.tsx` (el selector y la ruta elegida), `Git.tsx` (lo juntado y lo que choca), `proyectos/Tarjeta.tsx` («2 trabajando»). Con piezas que ya existen (PZ-8, el punto de estado, los botones): el paso 6 (UI) no hace falta.
+
+## Probar sin esperar
+- **Vitest:** `puedeIrEnParalelo` con cada motivo; `siguienteNumero` con lo dado, lo escrito y lo de una copia más alto; el script con dos procesos pidiendo a la vez (diez pedidos, diez números distintos y seguidos) y un candado abandonado; con repositorios temporales (Alfa con una copia): crear, que el proyecto no cambie, juntar con `decisiones.md` y `trabajo.md` agregados en las dos (quedan las dos entradas), un choque de verdad (el proyecto intacto y el motivo), el avance rápido que espera a un cambio sin commit, terminar (borra) y con algo sin juntar (no borra); el control con una `Q-n` y una `D-n` repetidas.
+- **Playwright** con el motor falso: Trabajar en paralelo en Frentes, el selector con las dos conversaciones, una que trabaja mientras la otra se ve, la `Q-n` del frente en la Bandeja después de juntar y Terminar en paralelo.
+- **Las pruebas de dos copias a la vez** (pregunta abierta de la definición): correr `pnpm test` y `pnpm e2e` en el proyecto y en una copia al mismo tiempo, con Iridium como proyecto; si se molestan (puertos, carpetas temporales), se dice en la instrucción de la copia qué no correr a la vez.
+- **El usuario**, con una `Q-n` de prueba al terminar: un frente en paralelo de un proyecto de prueba mientras usa el chat del proyecto.
+
+## Las iteraciones
+| ID | Qué se construye | Cómo se prueba |
+|---|---|---|
+| PA-I4 | Los números (punto 4) y el framework (punto 6): el comando, Iridium numerando sus ideas con él, la sección de `SKILL.md`, el control de lo repetido y la novedad | Vitest del script y de las reglas; el control sobre este repo |
+| PA-I5 | Las copias (puntos 1, 2, 3, 5, 8 y 9): Trabajar en paralelo, el selector, juntar y terminar (PA-6 a PA-9) | Vitest con repositorios temporales; Playwright; las pruebas de dos copias a la vez |
+| PA-I6 | Lo que se pone al día (puntos 7, 10 y 11) y la calidad de la parte 3; la `Q-n` de prueba | Vitest; Playwright; la prueba del usuario |
+
+## Riesgos
+- **`merge=union` en un cambio en el medio:** si dos IA cambian el mismo `T-n` (no debería: cada una cambia los de su frente), quedan las dos versiones de la línea. El control lo ve como un `T-n` con dos `Estado:` y lo marca.
+- **El `.cmd` desde las terminales de cada IA:** Git Bash (Claude) y PowerShell (Codex) lo corren por su nombre si está en el `PATH`; se comprueba en PA-I4 con las dos IA. Si una no puede, la instrucción da la ruta entera.
+- **Disco:** cada copia es el proyecto entero sin `.git` (en Iridium, unos MB) más sus dependencias; con pnpm, enlaces. Se mide en PA-I5.
+- **Una sesión que no usa el comando:** saca el más alto + 1 de su carpeta y puede repetir uno de otra copia; el control lo marca al juntar y la regla de siempre lo arregla (se renumera el más nuevo).
