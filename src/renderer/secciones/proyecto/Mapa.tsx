@@ -614,6 +614,8 @@ function ALaVez({ f, otros }: { f: FrenteMapa; otros: FrenteMapa[] }) {
         <p key={c.nombre} title={c.en.join('\n')}>
           No va a la vez con {c.nombre}: los dos tocan <code>{c.en[0]}</code>
           {c.en.length > 1 ? ` y ${c.en.length - 1} más` : ''}
+          {/* El resto, que con el mouse se ve en el title, para el lector de pantalla (paso 8). */}
+          {c.en.length > 1 && <span className="solo-lector">: {c.en.slice(1).join(', ')}</span>}
         </p>
       ))}
       {sinToca.length > 0 && (

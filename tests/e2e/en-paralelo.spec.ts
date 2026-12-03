@@ -225,3 +225,58 @@ test('Inicio dice qué avanza solo, Frenar el avance lo detiene y, con el usuari
   }
   await app.close()
 })
+
+test('con el teclado y el lector de pantalla: la tarjeta dice el paso y Frenar el avance se alcanza sin mouse (paso 8)', async () => {
+  test.setTimeout(120_000)
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({ version: 1, raiz, avanceSolo: { ...avance, aLaVez: 1 } }),
+  )
+  // Solo dos proyectos con un paso «sola»: el que se frena y el que toma su lugar (Gamma, sin «sola», no entra).
+  await writeFile(
+    join(raiz, 'Gamma', 'docs/modulos/galeria/estado.md'),
+    galeria('Gamma').replace(', sola)', ')'),
+  )
+  const { app, win } = await abrir({ IRIDIUM_AVANCE_SIN_USAR: '1', IRIDIUM_FALSO_PASO_MS: '4000' })
+  const grilla = win.getByRole('region', { name: 'Proyectos' })
+  const tarjeta = grilla.locator('.tarjeta', { has: win.locator('.avanzando') })
+  await expect(tarjeta).toHaveCount(1, { timeout: 20_000 })
+  const nombre = (await tarjeta.locator('.nombre').innerText()).trim()
+  // El lector lee el paso entero en el nombre de la tarjeta, no «Trabajando».
+  await expect(tarjeta).toHaveAccessibleName(
+    new RegExp(`^${nombre} · .*avanzando sola: Ver las fotos de ${nombre} en una grilla`),
+  )
+  await expect(grilla.locator('.avanzando-cab')).toHaveAttribute(
+    'title',
+    'Pasos del avance solo trabajando ahora',
+  )
+  // Con el teclado: el foco en la tarjeta, el menú con Mayús+F10 y las flechas hasta Frenar el avance.
+  await tarjeta.focus()
+  await win.keyboard.press('Shift+F10')
+  const menu = win.getByRole('menu', { name: `Acciones de ${nombre}` })
+  const frenar = menu.getByRole('menuitem', { name: 'Frenar el avance' })
+  await expect(frenar).toBeVisible()
+  for (let i = 0; i < 10; i++) {
+    if (await frenar.evaluate((e) => e === document.activeElement)) break
+    await win.keyboard.press('ArrowDown')
+  }
+  await expect(frenar).toBeFocused()
+  await win.screenshot({ path: 'test-results/pa-calidad-frenar.png' })
+  await win.keyboard.press('Enter')
+  await expect(menu).toHaveCount(0)
+  await expect(grilla.locator('.tarjeta', { hasText: nombre }).locator('.avanzando')).toHaveCount(0, {
+    timeout: 10_000,
+  })
+  // Frenado, ese paso no se vuelve a tomar enseguida: el lugar lo usa otro proyecto.
+  const momentos = async () =>
+    ((await leerJson('arranques.json')).momentos as { proyecto: { nombre: string } }[]).map(
+      (m) => m.proyecto.nombre,
+    )
+  await expect.poll(momentos, { timeout: 20_000 }).toHaveLength(2)
+  const [primero, segundo] = await momentos()
+  expect(primero).toBe(nombre)
+  expect(segundo).not.toBe(nombre)
+  // Con una IA trabajando, cerrar Iridium pregunta: se espera a que termine.
+  await expect(grilla.locator('.tarjeta .avanzando')).toHaveCount(0, { timeout: 60_000 })
+  await app.close()
+})

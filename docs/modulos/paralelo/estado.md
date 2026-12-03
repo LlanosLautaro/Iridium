@@ -15,7 +15,7 @@
 | 5. Diseño técnico | hecho para las partes 1 (D-229) y 2 (D-233) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las partes 1 y 2 (usan piezas que ya existen) | — |
 | 7. Construcción | en curso (las partes 1 y 2 hechas, probadas en Q-354; falta la parte 3) | este archivo |
-| 8. Calidad | pendiente (la de las partes 1 y 2 va ahora) | este archivo |
+| 8. Calidad | hecho para las partes 1 y 2 (2026-12-02); la parte 3, al construirla | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
@@ -24,6 +24,7 @@
 **PA-I1 hecha (2026-12-02):** el motor ya toma hasta «A la vez» pasos en proyectos distintos, también mientras usás Iridium, sin tocar el proyecto abierto; los dos ajustes en Capacidades.
 **PA-I2 hecha (2026-12-02):** la tarjeta de Inicio dice «▶ Avanzando sola · <el paso>», la cabecera cuenta cuántos, el menú de la tarjeta tiene **Frenar el avance** y el aviso al volver ya no cuenta lo que pasó con vos delante. Probada en Q-354, todo bien.
 **PA-I3 hecha (2026-12-02, parte 2):** cada frente dice en su cabecera qué toca (`**Toca:**`) y Frentes muestra, debajo del nombre, con cuáles puede ir a la vez, con cuáles no y qué comparten. El framework lo pide con su control y su novedad; los frentes de Iridium ya lo dicen. Entra en la prueba de Q-354. **Q-354 (2026-12-02):** todo anduvo; de tu nota salió T-168, hecho: en Conversaciones anteriores, la que empezó Iridium solo dice «Empezada sola» con el robot.
+**Calidad de las partes 1 y 2 (2026-12-02):** ocho casos raros del motor probados, sin fallas; el teclado y el lector de pantalla en la tarjeta y en Frenar el avance, bien; en Frentes, lo que chocaba «y 1 más» ahora también lo oye el lector de pantalla. Ver Calidad. Sigue la parte 3: decidir cómo dos IA no se pisan en el mismo proyecto.
 
 ## Ruta
 - [x] Aprobar la propuesta y el orden de las tres partes (Q-347)
@@ -35,7 +36,7 @@
   - [x] Distinguir en el historial los chats que empezó Iridium solo (T-168)
 - [x] La UX y el diseño técnico de la parte 2: la línea «Toca», qué choca y dónde se ve (D-233)
 - [x] Que cada frente diga qué toca y Frentes muestre cuáles pueden ir a la vez (T-158, PA-I3, Q-354)
-- [ ] Medir la calidad de las partes 1 y 2: casos raros, teclado y lector de pantalla (mediano, sola)
+- [x] Medir la calidad de las partes 1 y 2: casos raros, teclado y lector de pantalla (mediano, sola)
 - [ ] Decidir cómo dos IA no se pisan en el mismo proyecto: copias aparte y los documentos compartidos (T-157, mediano)
 - [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
 
@@ -71,6 +72,18 @@
 
 **Probadas en Q-354 (2026-12-02):** las siete casillas bien. Del uso salió T-168 (hecho el mismo día): `ConversacionAnterior.sola` (la empezó Iridium con `arranque`, el avance solo o el arranque del período) y, en Conversaciones anteriores, «Empezada sola» con el robot. Pruebas: `app-mapa-archivos.test.ts` (la lista con y sin la marca) y `en-paralelo.spec.ts` › PA-2 (Beta, después del avance, con la fila marcada; captura `test-results/pa-empezada-sola.png`).
 
+## Calidad de las partes 1 y 2 (paso 8, 2026-12-02)
+**Historias.** Las de la parte 1 (los ajustes, varios a la vez, el proyecto que usás, la tarjeta, Frenar el avance y el aviso) y la de la parte 2 (qué toca y qué choca) tienen su prueba (`tests/en-paralelo.test.ts`, `tests/pa2-en-paralelo.test.ts`, `tests/pa3-toca.test.ts`, `tests/e2e/en-paralelo.spec.ts`, `tests/e2e/pa3-toca.spec.ts`); lo que solo se ve con el uso lo probaste en Q-354.
+
+**Casos raros.** `tests/en-paralelo.test.ts` › los casos raros (paso 8) suma ocho, todos bien sin cambiar el motor: «A la vez» bajado de 2 a 1 con dos en marcha (no toma otro hasta que terminen los dos); apagar el avance con pasos en marcha (los deja terminar, anota lo gastado y no toma más); `arranques.json` roto (lo guarda como `.roto`, empieza uno nuevo y sigue); la conversación que no se pudo abrir (lo dice el registro, libera el lugar y no insiste con ese paso en 12 horas); leer el uso que falla (lo anota y vuelve a probar a la mirada siguiente); abrir en pantalla el proyecto que avanza (no lo corta) y archivarlo (el paso termina y se anota); y cerrar Iridium con pasos en marcha (deja de mirar).
+**Cómo se comporta, a propósito:** si le escribís a una conversación que abrió el avance, la tarjeta pasa a decir «Trabajando» (es tuya) pero el avance la sigue contando en «A la vez» y en las reservas hasta que termina: es lo conservador (no te deja sin uso) y dura lo que dura esa sesión.
+
+**Accesibilidad.** La tarjeta que avanza se lee con su paso entero («… avanzando sola: Ver las fotos de …») y **Frenar el avance** se alcanza sin mouse: foco en la tarjeta, Mayús+F10, las flechas y Enter; al frenarlo, el lugar lo toma otro proyecto y ese paso no vuelve enseguida. Los dos ajustes tienen su nombre (ya probado en PA-I1). **Encontrado y arreglado:** en Frentes, «No va a la vez con Avisos: los dos tocan … y 1 más» solo mostraba el resto al pasar el mouse; ahora el lector de pantalla lo lee entero. Lo comprueban `tests/e2e/en-paralelo.spec.ts` › paso 8 (captura `test-results/pa-calidad-frenar.png`) y `tests/e2e/pa3-toca.spec.ts`.
+
+**Seguridad (P2).** Sin superficie nueva: cada paso corre en su proyecto, como el avance de antes (D-178), y nunca en el que usás; «Toca» solo se compara como texto, nunca se usa como ruta para leer ni como comando; `arranques.json` es local, se valida al leerlo y, roto, se aparta.
+
+**Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
+
 ## Próximo paso
-Medir la calidad de las partes 1 y 2 (paso 8, como en `modulos/tipos/estado.md` › Calidad): casos raros del motor con varios a la vez (un proyecto que se archiva o se abre mientras avanza, «A la vez» bajado con pasos en marcha, `arranques.json` roto), el teclado y el lector de pantalla en la tarjeta, Frenar el avance, los ajustes y la línea de Frentes, y la seguridad. Después, la parte 3 (T-157): decidir cómo dos IA no se pisan en el mismo proyecto.
-**Leer antes:** `definicion.md` › Parte 1 y Parte 2; este archivo › Log de iteraciones.
+La parte 3 (T-157): decidir cómo dos IA no se pisan en el mismo proyecto (copias aparte del repositorio y los documentos que comparten, como `estado.md`, `trabajo.md` y los números), con las opciones en una `Q-n`. Va con su UX y su diseño técnico.
+**Leer antes:** `definicion.md` › Parte 3; `../../research/subagentes-y-paralelo.md` (lo de dos IA en el mismo repositorio); D-224 y D-021.

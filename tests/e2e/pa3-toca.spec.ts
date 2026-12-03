@@ -132,7 +132,8 @@ test('cada frente dice con cuáles puede ir a la vez, con cuáles no y cuáles n
   await expect(tablero.locator('.frente-mapa h2')).toHaveText('Galería')
   await expect(nota.locator('p')).toHaveText([
     'Puede ir a la vez con Búsqueda',
-    'No va a la vez con Avisos: los dos tocan src/core/fotos.ts y 1 más',
+    // El resto va oculto para el lector de pantalla (paso 8): se ve «y 1 más» y se oye la ruta.
+    'No va a la vez con Avisos: los dos tocan src/core/fotos.ts y 1 más: src/core/miniaturas.ts',
     'Sin saber qué toca: Notas',
   ])
   await expect(nota.locator('p', { hasText: 'Avisos' })).toHaveAttribute(

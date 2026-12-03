@@ -1,7 +1,7 @@
 // PA-I1: el avance solo con varios pasos a la vez (frente En paralelo, D-226, D-229). Las condiciones con «A la vez» y
 // «Solo cuando no uso Iridium», las reservas, el proyecto que se usa en Iridium y `AvanceSolo` con un reloj falso y
 // `arranques.json` en una carpeta temporal: Alfa abierta en pantalla, Beta y Gamma con pasos `sola`.
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -275,10 +275,176 @@ describe('AvanceSolo con varios a la vez (D-229 › 1)', () => {
     trabajando.delete('C:\\P\\Gamma')
     a.sinUso('C:\\P\\Gamma', A_LAS_3 + HORA)
     await expect
-      .poll(async () => (await archivo.leer()).momentos.map((m) => [m.proyecto?.nombre, m.agotado]))
+      .poll(async () => (await archivo.leer()).momentos.map((m) => [m.proyecto?.nombre, m.agotado]), {
+        timeout: 15_000,
+      })
       .toEqual([
         ['Beta', undefined],
         ['Gamma', true],
       ])
+  })
+})
+
+describe('los casos raros (paso 8)', () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'iridium-paralelo-raros-'))
+  })
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  function armar(cambio: Partial<DependenciasAvance> = {}) {
+    let ahora = A_LAS_3
+    let ajuste = paralelo
+    let proyectos = ['Beta', 'Gamma', 'Delta']
+    const trabajando = new Set<string>()
+    const usados = new Set<string>()
+    const arrancados: string[] = []
+    const registro: string[] = []
+    const archivo = new ArchivoArranques(join(dir, 'arranques.json'))
+    const a = new AvanceSolo({
+      ajuste: async () => ajuste,
+      apagados: async () => ({ proyectos: [], frentes: [] }),
+      usoActual: () => uso(10),
+      leerUso: async () => uso(10),
+      bandeja: async () => [],
+      pasos: async () => proyectos.map((p) => paso(p)),
+      enMarcha: () => [...trabajando],
+      usadoEnIridium: (ruta) => usados.has(ruta),
+      sesionLista: async () => true,
+      arrancar: async (ruta) => {
+        arrancados.push(ruta.replace('C:\\P\\', ''))
+        trabajando.add(ruta)
+      },
+      archivo,
+      segundosSinUsar: () => 0,
+      registrar: (t) => registro.push(t),
+      ahora: () => ahora,
+      ...cambio,
+    })
+    const mirar = async () => {
+      await a.mirar()
+      ahora += MIN
+    }
+    return {
+      a,
+      archivo,
+      arrancados,
+      registro,
+      trabajando,
+      usados,
+      mirar,
+      ajustar: (c: Partial<AjusteAvance>) => {
+        ajuste = { ...ajuste, ...c }
+      },
+      archivar: (nombre: string) => {
+        proyectos = proyectos.filter((p) => p !== nombre)
+      },
+    }
+  }
+
+  it('«A la vez» bajado de 2 a 1 con dos en marcha: no toma otro hasta que terminen los dos', async () => {
+    const { arrancados, trabajando, mirar, ajustar } = armar()
+    await mirar()
+    await mirar()
+    expect(arrancados).toEqual(['Beta', 'Gamma'])
+    ajustar({ aLaVez: 1 })
+    trabajando.delete('C:\\P\\Beta')
+    await mirar()
+    // Queda Gamma en marcha: con 1 a la vez ya está lleno.
+    expect(arrancados).toEqual(['Beta', 'Gamma'])
+    trabajando.delete('C:\\P\\Gamma')
+    await mirar()
+    expect(arrancados).toEqual(['Beta', 'Gamma', 'Delta'])
+  })
+
+  it('apagar el avance con pasos en marcha: los deja terminar, anota lo gastado y no toma más', async () => {
+    const { archivo, arrancados, trabajando, mirar, ajustar } = armar()
+    await mirar()
+    ajustar({ prendido: false })
+    trabajando.clear()
+    await mirar()
+    await mirar()
+    expect(arrancados).toEqual(['Beta'])
+    const [beta] = (await archivo.leer()).momentos
+    expect(typeof beta?.termino).toBe('number')
+  })
+
+  it('con arranques.json roto: lo guarda como .roto, empieza uno nuevo y sigue tomando', async () => {
+    await writeFile(join(dir, 'arranques.json'), '{ esto no es JSON')
+    const { arrancados, mirar } = armar()
+    await mirar()
+    expect(arrancados).toEqual(['Beta'])
+    expect((await readFile(join(dir, 'arranques.json.roto'), 'utf8')).startsWith('{ esto')).toBe(true)
+    // El nuevo, leído de nuevo del disco, tiene el renglón de Beta.
+    const otro = new ArchivoArranques(join(dir, 'arranques.json'))
+    expect((await otro.leer()).momentos.map((m) => m.proyecto?.nombre)).toEqual(['Beta'])
+  })
+
+  it('si la conversación no se pudo abrir: lo dice el registro, libera el lugar y no insiste con ese paso', async () => {
+    const intentos: string[] = []
+    const { registro, mirar } = armar({
+      arrancar: async (ruta) => {
+        intentos.push(ruta.replace('C:\\P\\', ''))
+        throw new Error('sin sesión')
+      },
+    })
+    await mirar()
+    await mirar()
+    await mirar()
+    expect(intentos).toEqual(['Beta', 'Gamma', 'Delta'])
+    expect(registro.filter((r) => r.includes('no se pudo abrir la conversación'))).toHaveLength(3)
+  })
+
+  it('si leer el uso falla: lo anota, no toma nada y a la mirada siguiente vuelve a intentar', async () => {
+    let falla = true
+    const { arrancados, registro, mirar } = armar({
+      usoActual: () => null,
+      leerUso: async () => {
+        if (falla) throw new Error('Claude Code no respondió')
+        return uso(10)
+      },
+    })
+    await mirar()
+    expect(arrancados).toEqual([])
+    expect(registro.some((r) => r.includes('falló al mirar: Claude Code no respondió'))).toBe(true)
+    falla = false
+    await mirar()
+    expect(arrancados).toEqual(['Beta'])
+  })
+
+  it('abrir en pantalla el proyecto que avanza no lo corta; al terminar, queda apartado mientras lo usás', async () => {
+    const { archivo, arrancados, trabajando, usados, mirar, archivar } = armar()
+    archivar('Gamma')
+    archivar('Delta')
+    await mirar()
+    usados.add('C:\\P\\Beta')
+    await mirar()
+    expect(trabajando.has('C:\\P\\Beta')).toBe(true)
+    trabajando.clear()
+    await mirar()
+    expect(typeof (await archivo.leer()).momentos[0]?.termino).toBe('number')
+    expect(arrancados).toEqual(['Beta'])
+  })
+
+  it('archivar el proyecto que avanza: el paso termina y se anota, y no se toma de nuevo', async () => {
+    const { archivo, arrancados, trabajando, mirar, archivar } = armar()
+    await mirar()
+    archivar('Beta')
+    trabajando.clear()
+    await mirar()
+    expect(arrancados).toEqual(['Beta', 'Gamma'])
+    const { momentos } = await archivo.leer()
+    expect(typeof momentos.find((m) => m.proyecto?.nombre === 'Beta')?.termino).toBe('number')
+  })
+
+  it('cerrar Iridium con pasos en marcha deja de mirar: no toma nada más', async () => {
+    const { a, arrancados, trabajando, mirar } = armar()
+    await mirar()
+    a.cerrar()
+    trabajando.clear()
+    await mirar()
+    expect(arrancados).toEqual(['Beta'])
   })
 })

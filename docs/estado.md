@@ -43,13 +43,14 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | 8. Calidad de las partes 1 y 2 (PA-I1 a PA-I3 hechas, probadas en Q-354); después, la parte 3 | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | 3. Parte 3: decidir cómo dos IA no se pisan en el mismo proyecto (T-157; las partes 1 y 2 hechas, probadas en Q-354 y con su calidad el 2026-12-02) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 3. Investigación (definición aprobada en Q-359, D-238; T-13) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-02, calidad de En paralelo (partes 1 y 2):** ocho casos raros del avance con varios a la vez probados sin fallas (bajar «A la vez» con pasos en marcha, `arranques.json` roto, una conversación que no abre, el proyecto abierto o archivado mientras avanza…); Frenar el avance anda con el teclado; en Frentes, lo que choca «y 1 más» ahora lo lee entero el lector de pantalla.
 **2026-12-02, cuatro respuestas procesadas:** **En paralelo** (Q-354): las partes 1 y 2 andan; de tu nota, las conversaciones que empezó Iridium solo dicen «Empezada sola» con el robot (T-168). **Orden** (Q-356): el aviso a la IA es solo al empezar un chat, ya no a mitad del trabajo (D-235), y Aprobar provisionalmente sigue mientras corregís una respondida. **Biblioteca** (Q-357): va con un ícono propio en la barra (D-236); la construye PL-I4. **Android** (Q-358, Q-359): una app Android propia (D-237); la definición está aprobada: primero emparejar, Inicio, la Bandeja, las ideas con foto y los avisos; el chat del proyecto, después (D-238). Sigue la investigación (T-13).
 **R-138 cerrado:** Enter en la nota de una casilla de una prueba ya no envía: suelta el foco.
 **Frentes nuevos (D-234):** Android, Plugins (T-95), Demo (T-82) y Novedades (T-160); las propuestas y maquetas de los tres últimos pueden ir solas.
@@ -64,8 +65,8 @@
   - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
 
 ## Próximo paso
-Medir la calidad de las partes 1 y 2 de En paralelo (paso 8: casos raros, teclado, lector de pantalla y seguridad); después, construir PL-I4 (la Biblioteca con su ícono, D-236). Con Q-355 cerrar PL-I3. La investigación de Android (T-13) puede ir sola.
-**Leer antes:** `modulos/paralelo/estado.md` › Próximo paso; `modulos/tipos/estado.md` › Calidad (el ejemplo).
+Construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+**Leer antes:** `modulos/plantillas/estado.md` › Próximo paso; D-236.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
