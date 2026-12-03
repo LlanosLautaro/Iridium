@@ -23,3 +23,4 @@
 | Plugins | sección (plugins por proyecto) | 1. Propuesta | `modulos/plugins/` |
 | Demo | sección (la primera vez) | 1. Propuesta | `modulos/demo/` |
 | Novedades | sección (el changelog) | 4. UX | `modulos/novedades/` |
+| OpenAI | sección (Codex como segundo motor) | 1. Propuesta | `modulos/openai/` |

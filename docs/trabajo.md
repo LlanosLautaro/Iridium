@@ -868,3 +868,11 @@ Evaluada el 2026-12-02: Quedarme con lo de la nube guarda lo de esta PC aparte, 
 ## T-174 — Elegir, archivo por archivo, lo mío o lo de la nube
 Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano
 Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.
+
+## T-175 — Trabajar con OpenAI (Codex) además de Claude
+Estado: en curso · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
+Elegir Codex en un chat de proyecto con la cuenta de ChatGPT y que trabaje como Claude con Iridium: el framework, las `Q-n`, el control, el avance solo, los conectores y la PC. Para ya: el chat primero (OA-I1). Plan en `modulos/openai/estado.md`.
+
+## T-176 — Que lo que sabe Iridium no dependa de una IA
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175
+Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA).

@@ -50,6 +50,7 @@
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
+- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
 
 ## Cambios requeridos en documentos generales
