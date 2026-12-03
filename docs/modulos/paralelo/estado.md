@@ -48,7 +48,7 @@
 - [x] Los números los da Iridium y el framework sabe trabajar en una copia (T-157, PA-I4, mediano, sola)
 - [ ] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
 - [ ] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
-- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157)
+- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

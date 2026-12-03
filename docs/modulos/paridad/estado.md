@@ -52,7 +52,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
 - [x] Mirar la maqueta de la IA trabajando (Q-360: las notas en el camino, igual que la respuesta; T-140 descartada)
 - [x] Pasar al código el grupo en marcha que dice qué hace la IA (T-141, chico, sola)
-- [ ] Mirar qué dice la IA mientras trabaja (Q-378)
+- [ ] Mirar qué dice la IA mientras trabaja (Q-378, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -29,7 +29,7 @@
 - [x] Escribir la propuesta: qué hacen los mods de Claude Desktop y qué podría hacer un plugin en un proyecto, con ejemplos (T-95, mediano, sola)
 - [x] Elegir qué puede hacer un plugin y dónde se ve (T-95, Q-373 A, D-249)
 - [x] Definir el sistema: cargar, apagar y qué pasa si un plugin falla (T-95, `definicion.md`)
-- [ ] Aprobar la definición y si un plugin nuevo se prende solo (T-95, Q-383)
+- [ ] Aprobar la definición y si un plugin nuevo se prende solo (T-95, Q-383, chico)
 - [x] Investigar cómo se aíslan y cómo dibujan (T-95, `investigacion.md`, S-11, D-256)
 - [x] La UX y el diseño técnico del sistema (T-95, `ux.md`, `diseno-tecnico.md`, D-257)
 - [ ] PG-I1: plugins de botones (la ficha y su control, el framework, Ajustes › Plugins con Prender y la huella, la sección) (T-95, grande)

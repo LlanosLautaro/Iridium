@@ -833,11 +833,13 @@ Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: 
 Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Bandeja; la IA sigue como si anduviera todo y la prueba queda plegada al final («Para probar con el uso»), sin contar ni frenar, hasta que la contestes de verdad. Mediano, del frente Orden (la Bandeja) y del framework (una palabra nueva en `Tipo:`, su lector y el control). Necesita tu decisión: Q-352.
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
-## T-165 — Hay proyectods ya sean que son ya empezados o que empezzando que no siempre abren el sistema de frentes de Iridium y hay qie decirles manualmente que li hagan, checa eso porque debería o ser parte del roadmap o algo de eso para sacrle jugo al avance solo de iridium, especialmente util para atacar frentes como version de celular y así
+## T-165 — Que los proyectos abran frentes para el avance solo
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 
-## T-166 — hay un probable error de cara al uso de la computadora como capacidad, no sé si contemplamos el caso de uso que más de una IA pueda llegar a pedir el uso de la computadora en iridium, en dicho cao entrariamos en conflicto creo
+## T-166 — Varias IA usando la PC a la vez
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Evaluada el 2026-12-03: es real: cada conversación con «Usar la PC» arranca su propio Windows-MCP y nada impide que dos (el avance solo, una copia en paralelo y tu chat) muevan el mouse y escriban a la vez. Haría falta que Iridium dé la PC a una sola por vez (la otra espera o se le avisa que está ocupada) y que se vea quién la tiene; mediano, del frente Paridad (Usar la PC), y cruza con En paralelo. Necesita que elijas qué pasa con la segunda: esperar, avisar o no prestarle la PC.
 
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
@@ -901,3 +903,4 @@ Hecho el 2026-12-03 (el avance solo): al pasar el mouse por una tarjeta, debajo 
 ## T-180 — Que el control diga qué sobra en la línea de una pregunta
 Estado: nueva · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258)
 Con `- **Q-1 — ¿La lista guarda lo anotado al cerrar?** (decisión)`, el control dice «el ítem no empieza con `**Q-n — título**`», que es cierto a medias: empieza bien y le sobra el «(decisión)» del final. Haiku lo recibió tres veces y no lo encontró. Que el aviso nombre lo que sobra o lo que falta («sobra «(decisión)» después de la negrita: el tipo va en la línea `Tipo:`») ayuda a cualquier modelo chico, no solo a la demo.
+Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita compare la línea con el formato y nombre lo que sobra o lo que falta, con sus pruebas (y lo mismo en los otros avisos de la forma «no empieza con…»). Chico, del Núcleo (el control); puede ir directo, sin nada tuyo.
