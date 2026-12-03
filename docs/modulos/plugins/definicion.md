@@ -53,7 +53,7 @@ Que cada proyecto pueda tener lo suyo dentro de Iridium sin sumárselo a todos: 
 - **Ajustes del proyecto › Plugins:** cada plugin con su estado (prendido, apagado, falló, pide otra versión), **Prender** (con lo que agrega y lo que puede tocar a la vista) y **Apagar**.
 - **Mostrar:** el panel del plugin como sección propia en la barra del proyecto, dibujado con las piezas de Iridium (textos, listas, números, tarjetas, estados).
 - **Hacer:** botones en su panel que corren un comando del proyecto en la consola de adentro, o abren un archivo, una carpeta o una dirección.
-- **Avisar:** un aviso de Iridium (y el de Windows si Iridium está atrás) que lleva al panel del plugin.
+- **Avisar:** un aviso de Iridium que lleva al panel del plugin; si Iridium está atrás, espera a que vuelvas (sin aviso de Windows, D-183, D-257).
 - **Fallas aisladas:** lo de «Qué pasa si un plugin falla», con el apagado solo y **Pedir arreglo**.
 - **Recargar solo** al cambiar su carpeta.
 - **Contrato con versión** desde el primero (versión 1), con la regla de qué pasa cuando cambia.

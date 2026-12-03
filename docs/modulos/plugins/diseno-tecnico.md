@@ -1,0 +1,159 @@
+# Diseño técnico del módulo: Plugins
+
+**Fecha:** 2026-12-03 · **Decisiones:** D-256 (dónde corre y cómo dibuja), D-257 (la UX y este diseño)
+> Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `ux.md`, `investigacion.md` y S-11 (`spikes/S-11-plugins/`). Escrito con la A de Q-383; con la B o la C cambia solo el paso 3 de «Encontrar y prender» (abajo).
+
+## Contrato con el núcleo
+
+### Qué usa del núcleo
+| Función / dato / servicio | Para qué |
+|---|---|
+| La vigía (`infra/vigilancia.ts`, `core/vigilancia.ts`) | Ver que aparece, cambia o se borra `.iridium/plugins/` de un proyecto, y despertar a un plugin cuando cambia un archivo que mira |
+| Las consolas (`infra/consolas.ts`, W-18) | Correr sus botones con Detener; al terminar, su resultado y las últimas líneas |
+| `escribirAtomico` y los datos de Iridium (`infra/escritura.ts`, `carpeta-iridium.ts`) | Guardar lo prendido de esta PC y los datos de cada plugin |
+| El registro (`infra/registro.ts`) | Cada falla, pedido rechazado y aviso de más |
+| Los avisos de la ventana (W-4, `marco/Avisos.tsx`) | Plugin nuevo, pide más, se apagó solo y los que da un plugin |
+| `citar` (D-196) | **Pedir arreglo** y **Pedir a la IA que lo ponga al día** |
+| `zod` | El esquema de la ficha y de las piezas, el mismo en Iridium y en el control |
+
+### Qué expone
+| Función / evento / dato | Quién lo usa |
+|---|---|
+| `plugins(ruta)` → la lista con su estado, lo que piden y su último panel | Ajustes › Este proyecto, la barra del proyecto |
+| `prenderPlugin(ruta, nombre, huella)`, `apagarPlugin(ruta, nombre)`, `quitarPlugin(ruta, nombre)` (Should) | Ajustes |
+| `botonPlugin(ruta, nombre, boton)`, `reintentarPlugin(ruta, nombre)` | El panel |
+| `panelVisible(ruta, nombre, visible)` | El panel (despierta al plugin y lo deja dormir) |
+| Evento `plugins-cambiaron(ruta)` y `panel-plugin(ruta, nombre, panel)` | La barra, Ajustes y el panel |
+| Evento `aviso-plugin` | `Avisos.tsx` |
+| `esquemaFicha`, `esquemaPiezas`, `CONTRATOS` (`compartido/plugins.ts`) | El control del framework (`app/control.ts`) |
+
+### Para plugins
+- **Versión del contrato:** `1`, la primera. Iridium sabe qué versiones sostiene (`CONTRATOS = [1]`); cuando salga la 2, la 1 se sostiene al menos hasta que salga la 3, y desde que sale la 2 el control avisa en cada proyecto que tenga plugins con la 1 («Pruebas usa la versión 1 del contrato de plugins: la sostiene hasta la 3»).
+- **Lo que un plugin puede pedir:** leer (por defecto, todo el proyecto menos `.git/`), avisar, red (las direcciones de su ficha) y sus botones. Es la «huella» que se aprueba al prenderlo (abajo).
+
+## Estructura interna
+| Pieza | Qué hace |
+|---|---|
+| `src/compartido/plugins.ts` | Reglas puras y tipos: el esquema de la ficha y de las piezas (contrato 1), la huella y si una huella pide más que otra (y qué), el estado de un plugin (nuevo, prendido, apagado, pide más, falló, otra versión), la cuenta de fallas, el tope de avisos, si una ruta pedida cae dentro de lo que puede leer |
+| `src/main/infra/plugins.ts` | Leer `.iridium/plugins/*/plugin.json` de un proyecto; `plugins.json` (lo prendido de esta PC) y los datos de cada plugin, en los datos de Iridium |
+| `src/main/plugins/` | **El anfitrión**, el único lugar que crea páginas de plugins (como `motor/` con el SDK): la sesión de cada uno, la página escondida, su puente, el tiempo por pedido, despertar, dormir y frenar. Nada fuera de esta carpeta toca un `webContents` de plugin |
+| `src/main/plugins/pagina.html`, `src/preload/plugin.ts` | La página que carga `plugin.js` y el puente que le da `$` (solo eso: `contextBridge`, sin Node) |
+| `src/main/app/plugins.ts` | Los casos de uso: encontrar, prender, apagar, quitar, correr un botón, atender cada pedido de `$` contra la ficha aprobada, contar fallas, avisar, citar el arreglo |
+| `src/main/app/control.ts` | Suma las fichas de plugins a lo que revisa al terminar un turno |
+| `src/renderer/marco/ajustes/PluginsProyecto.tsx` | El bloque de Ajustes › Este proyecto |
+| `src/renderer/secciones/proyecto/PanelPlugin.tsx` | El panel: la cabecera con los botones y las piezas |
+| `src/renderer/secciones/index.ts`, `estado.ts`, `VistaProyecto.tsx` | La barra suma una sección por plugin prendido (`plugin:<carpeta>`), después de Scripts |
+| `recursos/plugins/iridium/skills/iridium/` | El framework: «Los plugins» en `SKILL.md` y `referencias/plugins.md` (la ficha, `$`, las piezas, un ejemplo), con su novedad (D-086, D-092) |
+
+## Datos
+
+### En el proyecto (en git)
+`.iridium/plugins/<carpeta>/`, con `<carpeta>` en minúsculas y guiones (`pruebas`); es su identidad: cambiarle el nombre a la carpeta es otro plugin.
+
+`plugin.json`, la ficha (contrato 1):
+```json
+{
+  "contrato": 1,
+  "nombre": "Pruebas",
+  "descripcion": "Corre las pruebas y muestra cómo salieron",
+  "icono": "check",
+  "botones": [
+    { "id": "correr", "texto": "Correr las pruebas", "comando": "pnpm test" },
+    { "id": "informe", "texto": "Abrir el informe", "abrir": "coverage/index.html" }
+  ],
+  "avisa": true,
+  "mira": ["src/**", "tests/**"],
+  "lee": ["**"],
+  "red": []
+}
+```
+- `icono`: uno de los íconos de Iridium, por su nombre (si no existe, el control lo marca y se usa `enchufe`).
+- `botones`: `comando` (una línea de `cmd`, como `scripts.md`, en la carpeta del proyecto) o `abrir` (un archivo o una carpeta del proyecto, o una dirección `http(s)`). Hasta 10.
+- `mira`: los archivos que lo despiertan al cambiar (patrones dentro del proyecto). Sin `mira`, solo despierta con su panel o sus botones.
+- `lee`: lo que puede leer; sin `lee`, todo el proyecto. `.git/` nunca.
+- `red`: orígenes (`http://localhost:5173`); vacío, sin red.
+- Con `plugin.js` al lado, tiene código; sin él, es un plugin de botones.
+
+`plugin.js`, el código: un módulo que exporta una función que recibe `$`:
+```js
+export default function ($) {
+  $.al('mostrar', async () => $.mostrar(await panel($)))
+  $.al('boton', async (b) => { await $.guardar('ultima', resumen(b.salida)); $.mostrar(await panel($)) })
+}
+```
+`$` (contrato 1): `leer(ruta)` y `listar(carpeta)` (dentro de `lee`, hasta 2 MB por archivo), `mostrar(piezas)`, `avisar(texto, estado?)` (si la ficha dice `avisa`), `guardar(clave, valor)` y `recuperar(clave)` (sus datos, hasta 1 MB en total), `al(evento, fn)` con `mostrar` (su panel se ve o hay que ponerlo al día), `boton` (`{ id, ok, codigo, salida }`, las últimas 200 líneas) y `archivos` (las rutas que cambiaron de las que mira), y `proyecto` (su nombre). Nada más: ni procesos, ni escribir archivos (lo hacen sus botones, con tu clic), ni la conversación.
+
+Las piezas: un arreglo de `{ tipo, … }`: `titulo {texto}`, `texto {texto}`, `estado {estado: bien|falla|corriendo|sin-datos, texto}`, `numero {valor, texto, estado?}`, `lista {filas: [{texto, detalle?, estado?, abrir?}]}`, `boton {boton}` (un `id` de la ficha), `hace {fecha}`, `bloque {titulo?, piezas}` (hasta tres niveles). Hasta 500 piezas y 2000 letras por texto; las listas se cortan en 200 filas. Se dibujan como texto: no hay HTML ni color propio.
+
+### En los datos de Iridium (de esta PC, no viajan)
+- `plugins.json` (con `escribirAtomico`): `{ version: 1, proyectos: { [ruta]: { [carpeta]: { prendido, huella, pide, fallas, apagadoSolo?, avisado } } } }`. `pide` es lo aprobado (para mostrar solo lo nuevo si pide más); `avisado`, que el aviso de plugin nuevo ya salió en esta PC. Un proyecto que ya no está se limpia al leer.
+- `plugins-datos/<huella de la ruta>/<carpeta>.json`: lo que guarda con `guardar` y su último panel (para mostrarlo al instante). Quitar el plugin lo borra.
+
+## Procesos centrales
+
+### Encontrar y prender
+1. Al abrir un proyecto y cuando la vigía avisa un cambio en `.iridium/plugins/`, `app/plugins.ts` relee las fichas y las revisa con `esquemaFicha`. Una que no pasa queda «No carga» con el motivo.
+2. Para cada ficha calcula la **huella**: un hash de lo que pide (contrato, botones con su comando o lo que abren, `avisa`, `lee`, `red`), no del código.
+3. Compara con `plugins.json`: sin entrada, **nuevo** (con la A de Q-383: apagado, y un aviso si `avisado` es falso); con la misma huella, como estaba; con otra huella que **no pide más** (`pideMas` en `compartido`: un comando nuevo o distinto, otra dirección, `lee` más amplio, `avisa` que se prende), se anota la nueva y sigue como estaba; si **pide más**, queda apagado con «Pide más: …» y el aviso. Con la B de Q-383, el paso 3 prende lo nuevo y lo que pide más; con la C, solo lo que no llegó por git.
+4. **Prender** manda la huella que el usuario vio; si en el medio cambió, no prende y la fila se actualiza (nunca se aprueba algo distinto de lo que se mostró).
+5. Se manda `plugins-cambiaron` y la barra y Ajustes se releen.
+
+### Despertar, pedir y dormir
+1. Un plugin con código se despierta cuando su panel se ve (`panelVisible`), cuando termina uno de sus botones o cuando cambia un archivo de `mira` (también con el proyecto cerrado, mientras Iridium está abierta).
+2. El anfitrión crea su sesión (`session.fromPartition('plugin:<huella de la ruta>:<carpeta>')`, sin `persist:`, sin nada guardado), con `webRequest` que solo deja pasar el protocolo propio y los orígenes de `red`, permisos negados (`setPermissionRequestHandler`), sin `window.open` ni navegación. Sirve la página y `plugin.js` con un protocolo propio (`iridium-plugin://<carpeta>/`) que solo entrega esos dos archivos (y los `.js` de su carpeta que importe).
+3. Abre una `BrowserWindow` escondida con `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false` y el preload de plugins. Hasta cuatro despiertos a la vez en toda Iridium: el quinto duerme al que lleva más tiempo quieto.
+4. Le manda el evento que lo despertó. Cada pedido de `$` llega por `ipcMain.handle('plugin:pedir')`; el anfitrión mira de qué `webContents` viene (nunca confía en lo que dice el pedido) y `app/plugins.ts` lo revisa con la ficha **aprobada**: una ruta se resuelve con `realpath` y tiene que quedar dentro del proyecto y de `lee`, fuera de `.git/`. Lo que no pasa se rechaza, va al registro y el plugin recibe el error.
+5. **El tiempo:** cada evento tiene 5 s para terminar. Pasado, el anfitrión lo frena (`forcefullyCrashRenderer`, 6 ms en S-11) y cuenta una falla. Un error sin atrapar o una página que se cae también cuentan. Lo que sale bien deja la cuenta en cero.
+6. `mostrar(piezas)` se revisa con `esquemaPiezas`; lo que pasa va a la ventana (`panel-plugin`) y se guarda como último panel. Una pieza mal formada se cambia por una de error que dice cuál; no cuenta como falla.
+7. Sin pedidos ni panel a la vista por un minuto, se cierra la página (se duerme). Lo guardado sigue en sus datos.
+
+### Un botón
+1. La ventana pide `botonPlugin(ruta, carpeta, id)` (solo desde un clic: el plugin no puede tocar sus botones).
+2. `app/plugins.ts` toma el botón de la ficha aprobada; si la del disco ya no coincide con la huella, no lo corre (el plugin quedó en «pide más»).
+3. Un `comando` se abre en una consola (`infra/consolas.ts`) llamada «Pruebas › Correr las pruebas», en la carpeta del proyecto. Un `abrir` abre el archivo o la carpeta (dentro del proyecto) o la dirección, como Scripts.
+4. Al terminar, el resultado (`ok`, el código de salida y las últimas 200 líneas) despierta al plugin con el evento `boton`.
+
+### Fallas
+- La cuenta es por plugin y por PC (`fallas` en `plugins.json`): cargar (`plugin.js` que tira al empezar), un evento que no termina en 5 s, un error sin atrapar. Con 3 seguidas se apaga solo (`apagadoSolo` con el motivo), se duerme, sale de la barra y avisa. No se reintenta solo.
+- Un cambio en su carpeta (la IA lo arregló) borra `apagadoSolo` y la cuenta, y lo prende de nuevo si la huella no pide más.
+- **Pedir arreglo** cita en la conversación del proyecto: el plugin, su carpeta, qué pasó, el error y que el detalle está en el registro de hoy.
+- **Los avisos:** hasta 3 por minuto por plugin; los de más se cuentan en el registro.
+
+### Recargar
+Un cambio en la carpeta de un plugin despierto cierra su página y la abre de nuevo con el evento `mostrar` si el panel se ve (como los mods de Claude); sus datos siguen. Uno dormido no hace nada hasta que algo lo despierte.
+
+### El control del framework
+Al terminar un turno, `app/control.ts` revisa cada `.iridium/plugins/*/plugin.json` del proyecto con `esquemaFicha`: lo mal escrito, un ícono que no existe, dos botones con el mismo `id`, un `abrir` que sale del proyecto, un contrato que esta Iridium no sostiene o que va a dejar. Lo devuelve como el resto (D-092). El código no se revisa: si falla, lo dice el plugin al correr.
+
+## Seguridad
+Sigue P2: los plugins los escribe la IA del usuario en sus proyectos (D-249). Cada promesa de la definición, con lo que la cumple:
+
+| Promesa | Cómo se cumple |
+|---|---|
+| Ningún código nuevo corre sin tu «Prender» (con la A de Q-383) | Solo despierta un plugin prendido en esta PC con la huella que aprobaste; uno que pide más queda apagado |
+| No ve nada fuera de su proyecto | Sandbox de Chromium sin Node ni `file://` (S-11); solo lee por `$`, y el proceso principal resuelve cada ruta con `realpath` dentro del proyecto y de `lee`, nunca `.git/` |
+| Ni los datos de Iridium ni la conversación | Su sesión es aparte (sin cookies ni almacenamiento compartidos) y su puente solo tiene `$`; el anfitrión ignora los pedidos de su `webContents` a los canales de la ventana |
+| La red, solo si su ficha lo dice | `webRequest` de su sesión deja pasar solo los orígenes de `red`, que se ven al prenderlo |
+| No escribe ni corre nada solo | `$` no escribe ni lanza procesos; sus botones los corre Iridium, solo con tu clic y con el comando aprobado |
+| No tumba Iridium | Cada plugin en su página; el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML) |
+| No inunda | Tope de avisos, de tamaño de lo que lee, guarda y muestra |
+
+Riesgo aceptado (D-256): el sandbox protege de un error, no de alguien que busca una falla de Chromium; si algún día hay plugins de otros, se vuelve a medir el perfil.
+
+## Pruebas
+- **Lógica del módulo** (Vitest, `tests/plugins.test.ts`): la ficha (válida, sin campos, con un ícono que no existe, contrato 2), las piezas (cada tipo, anidadas de más, una mal formada), la huella y `pideMas` (lo mismo, menos, un comando nuevo, red nueva, `lee` más amplio), el estado de cada caso, la cuenta de fallas y el apagado solo, el tope de avisos, las rutas (`..`, absolutas, un enlace que sale del proyecto, `.git/`).
+- **Disco** (carpetas temporales): encontrar las fichas, `plugins.json` (prender, pide más, limpiar un proyecto que no está), los datos de un plugin y su tope.
+- **E2E** (`pnpm e2e`, Electron de verdad con un proyecto de prueba): prender «Pruebas» desde Ajustes y ver su sección; el botón corre en la consola y el panel cambia; un plugin que se cuelga dice «No respondió» y a las tres se apaga; un plugin que intenta `require`, leer `C:\`, leer `..\`, salir a internet o abrir una ventana no lo logra (lo mismo que S-11, ahora dentro de Iridium); cambiar el comando de un botón lo deja en «pide más».
+- **Que no rompa el resto:** un proyecto sin `.iridium/plugins/` se ve igual (la barra, Ajustes); la sección elegida de un plugin que se apaga vuelve a la Bandeja; las pruebas de la barra y de Ajustes de siempre siguen pasando; el control de estilos revisa `PanelPlugin.tsx` como cualquier sección.
+
+## Cambios requeridos en el núcleo
+| Cambio | Motivo | Decisión |
+|---|---|---|
+| `05-arquitectura.md` › Componentes y Puntos de extensión: el anfitrión de plugins (`main/plugins/`) y el sistema | Un componente nuevo con su frontera, como `motor/` | D-257 |
+| `05-arquitectura.md` › Seguridad: «Un plugin solo ve su proyecto» | El código que corre ya no es solo de Iridium | D-257 |
+| `SeccionProyecto` acepta `plugin:<carpeta>` | La barra con secciones que vienen del proyecto | D-257 |
+| El framework: «Los plugins» y `referencias/plugins.md`, con su control | La IA los escribe y el control los revisa en el mismo cambio (D-086, D-092) | D-257 |
+
+## Iteraciones
+- **PG-I1 — Plugins de botones** (grande): la ficha y su control, el framework que enseña a escribirlos, `plugins.json` con la huella, Ajustes › Este proyecto › Plugins con Prender y Apagar, el aviso de plugin nuevo y de pide más, y la sección con los botones de un plugin sin código. Sin código de plugins todavía: ya sirve y prueba todo lo que se aprueba.
+- **PG-I2 — El código y el primer plugin** (grande): el anfitrión con el sandbox, `$`, las piezas, despertar y dormir, las fallas con el apagado solo y Pedir arreglo, la recarga, los avisos de un plugin y «Pruebas» como ejemplo, con las pruebas de seguridad.

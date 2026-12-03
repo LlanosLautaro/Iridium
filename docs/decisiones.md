@@ -4430,3 +4430,21 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **La carpeta:** `.iridium/plugins/<nombre>/`, con `plugin.json` y, si tiene código, `plugin.js`. Un plugin puede no tener código.
 **Motivo:** es la única forma medida que cumple lo que promete la definición en la app armada (S-11), y sigue lo que probaron los mods de Claude (código sin Node que todo lo pide por `$`, piezas revisadas, recarga entera).
 **Consecuencias:** unos 100 MB por plugin despierto, de ahí que se duerma. El control del framework revisa la ficha con el mismo esquema que Iridium. Si Q-383 sale C, saber de dónde vino un plugin es caro (git no lo distingue): se dice en la pregunta. `05-arquitectura.md` suma S-11 en la tabla de Spikes; el componente se suma en el diseño técnico.
+
+## D-257 — Plugins: se prenden en Ajustes del proyecto, se ven como una sección y la ficha aprobada manda
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Plugins (T-95)
+- **Hito o paso:** 10; pasos 4 y 5 del frente (avance solo)
+- **Estado:** vigente (escrita con la A de Q-383, que sigue abierta)
+
+**Contexto:** la definición (`modulos/plugins/definicion.md`) y la investigación (D-256) dejaron qué hace un plugin y dónde corre; faltaban la UX y cómo se construye (`modulos/plugins/ux.md`, `diseno-tecnico.md`). Q-383 no está contestada: se escribió con su opción recomendada y se dice qué cambia con las otras.
+**Decisión:** las decisiones chicas de la UX y del diseño técnico:
+1. **Dónde:** un bloque Plugins en Ajustes › Este proyecto (no una pestaña nueva) y una sección por plugin prendido en la barra del proyecto, después de Scripts. Los botones de la ficha van siempre en la cabecera de su sección, aunque el código falle; un plugin sin código se ve como Scripts.
+2. **Prender** muestra antes lo que agrega, sus botones con lo que corren, si avisa, qué lee y su red; uno que pide más muestra solo lo nuevo. El aviso de plugin nuevo sale una vez por plugin y por PC.
+3. **Los avisos de un plugin** son los de Iridium (W-4), sin aviso de Windows ni sonido, como manda D-183 (la definición decía «el de Windows si Iridium está atrás»: esperan a que vuelvas, R-106). Hasta 3 por minuto.
+4. **La huella** es lo que pide la ficha (contrato, botones con su comando, `avisa`, `lee`, `red`), no el código: un cambio de código se recarga solo; uno que pide más lo apaga. Un botón corre el comando de la ficha aprobada, solo con un clic; el plugin no puede tocar sus botones.
+5. **`$` del contrato 1:** leer y listar (dentro de `lee`, nunca `.git/`), mostrar piezas, avisar, guardar y recuperar sus datos, y los eventos `mostrar`, `boton` y `archivos`. No escribe archivos ni lanza procesos.
+6. **El anfitrión** vive en `src/main/plugins/`, único lugar que crea sus páginas (como `motor/` con el SDK): hasta cuatro despiertas a la vez, 5 s por evento, dormidas al minuto sin nada que hacer; el último panel se guarda para mostrarlo al instante.
+7. **Dos iteraciones:** PG-I1, plugins de botones (todo lo que se aprueba, sin código de plugins), y PG-I2, el código con «Pruebas» de ejemplo.
+**Motivo:** que lo que se aprueba sea exactamente lo que corre (la huella y el comando aprobado), que un plugin roto nunca deje sin sus botones, y empezar por la mitad que ya sirve sin el sandbox.
+**Consecuencias:** `05-arquitectura.md` suma el anfitrión de plugins en Componentes, Puntos de extensión y Seguridad. El framework suma «Los plugins» y `referencias/plugins.md` con su control en PG-I1 (D-086, D-092). Si Q-383 sale B o C, cambia solo el paso 3 de «Encontrar y prender» del diseño técnico y el aviso de la UX.
