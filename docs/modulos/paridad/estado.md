@@ -1,7 +1,7 @@
 # Estado del módulo: Paridad
 
 **Tipo:** sección
-**Última actualización:** 2026-11-25
+**Última actualización:** 2026-12-02
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx`
 
@@ -30,6 +30,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **PA-I5 construida** (2026-11-24): arriba de Capacidades, el interruptor del navegador (apagado de entrada) con qué navegador va o, sin la extensión, el aviso con «Cómo instalarla»; las conversaciones nuevas lo tienen (`--chrome`) y sus pasos se leen «En el navegador: …». **Probada en Q-288**, todo bien: con Brave abierto, la IA abrió example.com en una pestaña y dijo el título. Sigue PA-I6 (la PC).
 **PA-I6 construida** (2026-11-24): debajo del navegador, «Usar la PC» (Windows-MCP): sin instalar, el interruptor no se prende y la fila dice «Windows-MCP · falta instalarlo» con **Instalar**, que corre en la consola de abajo uv (con winget, si falta) y después Windows-MCP; al terminar dice «Windows-MCP, instalado» y queda prendido. Las conversaciones nuevas lo tienen sin PowerShell, archivos ni registro, y sus pasos se leen «En la PC: sacó una captura». Con el real y Haiku, la IA sacó una captura y dijo qué programa estaba adelante. **Probada en Q-292**, todo bien: instalar, la captura y que apagada ya no la tenga. La construcción de Capacidades queda cerrada; sigue su paso 8.
 **Paridad, completa** (2026-11-25): la calidad de Capacidades encontró que Conectar no hacía nada (sin aviso) si se tocaba con la lista de la última vez a la vista, antes de que llegara la nueva: arreglado. Lo demás, en Calidad. Se sube a 1.1.0 (D-182).
+**La IA trabajando, maqueta hecha** (2026-12-02, T-140 y T-141): en Diseño › Paridad (propuesta) › La IA trabajando. Lo que la IA dice en el camino va más chico y en gris, la respuesta como siempre, y el grupo de herramientas en marcha dice qué hace («Corriendo las pruebas», «Buscando», «Editando código»). Los textos, en `ux.md` › Tercera parte. Se mira en Q-360; con tu visto bueno, al código.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -44,7 +45,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Medir la calidad de Capacidades (paso 8)
 - [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande)
 - [ ] Ver mejor en la conversación cuando la IA delega en un subagente, con prioridad baja (T-156, mediano, sola)
-- [ ] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
+- [x] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
 - [ ] Pasar la maqueta de la conversación al código, con tu visto bueno (T-140, T-141, chico)
 
 ## Cambios requeridos en documentos generales
@@ -93,6 +94,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - 2026-11-24 — Q-288: las tres casillas bien; PA-I5 probada con Brave abierto.
 - 2026-11-24 — PA-I6 construida. `infra/capacidades.ts` › `buscarPc`: `windows-mcp.exe` donde lo deja `uv tool install` y uv en el PATH, en `WinGet/Links`, en su paquete de winget o donde lo dejan sus instaladores (recién instalado con winget no está en el PATH de Iridium). La app (`app/capacidades.ts`): `pcInstalada` e `instalarPc`, que corre `INSTALAR_UV` (winget, si falta) y `instalarWindowsMcp(uv)` en dos consolas, una detrás de la otra, solo esos dos comandos, y dice si quedó; dos clics instalan una vez. La frontera: `abrir` con `pc` suma `mcpServers.pc` (`pcDeSesion`: `serve --transport stdio --exclude-tools PowerShell,FileSystem,Registry` y `ANONYMIZED_TELEMETRY=false`); las conversaciones lo reciben solo con `capacidades.pc` prendido y el ejecutable encontrado (si no se puede leer, va sin la PC). Los pasos de Windows-MCP en palabras (`enLaPc`: «En la PC: sacó una captura», «escribió» sin lo escrito, el portapapeles sin lo copiado). La ventana: `FilaPc` como la maqueta, con «Instalando…», la línea de la consola y, si no quedó, qué hacer; recién instalado se prende solo. En las pruebas, `IRIDIUM_PC_INICIO` con el motor falso: Instalar corre un `echo` y deja ejecutables de muestra. Con el real, con un Windows-MCP 0.9.0 en una carpeta temporal (la PC del usuario queda sin instalar, para probar Instalar en Q-292; `tools/probar-pc.ts`): sin gastar, la sesión carga `pc` conectado con 18 herramientas y sin las tres sacadas; con Haiku, «En la PC: sacó una captura» y la IA dijo qué programa estaba adelante. Vitest (`pa6-pc.test.ts`, 19) y Playwright (`pa6-pc.spec.ts`, capturas `test-results/pa6-*.png`) en verde.
 - 2026-11-25 — Q-292: las cuatro casillas bien; PA-I6 probada. La construcción de la segunda parte queda cerrada.
+- 2026-12-02 — Maqueta de la IA trabajando (T-140, T-141; lo tomó el avance solo): `diseno/pantallas/paridad-en-vivo.html`, una conversación con un turno terminado (el proceso desplegado, para ver las notas chicas) y otro en marcha, cuyo grupo de herramientas va cambiando de texto cada dos segundos y se despliega con lo ya hecho. Las notas pasan a la letra de los metadatos (12,5 px) en el gris secundario; la respuesta, igual. El grupo en marcha reemplaza a la línea «Trabajando · …» de abajo. Los textos por herramienta y la lista corta de comandos, en `ux.md` › Tercera parte. Revisada en capturas (1440×900). Q-360.
 - 2026-11-25 — Paso 8 de Capacidades (lo tomó el avance solo): ver Calidad, segunda parte. Al correr la suite entera aparecieron 10 pruebas de las actualizaciones en rojo desde T-137 (`cambiar-version.ps1` ya no pone una versión sin los archivos de Electron y las muestras no los tenían): las muestras los llevan ahora (`tests/muestras/version-armada.ts`) y una prueba nueva mira que una versión incompleta no se pone. Paridad completa; 1.1.0.
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
@@ -123,4 +125,4 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
 ## Próximo paso
-Paridad completa. Lo que queda abierto, sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
+Esperar Q-360 (la maqueta de la IA trabajando); con el visto bueno, pasarla al código (T-140, T-141: `Conversacion.tsx` › Proceso y Herramientas, `conversacion.css` y los textos en vivo junto a `describirHerramienta` de `motor/sdk.ts`). Lo que queda abierto, sin fecha: un comando de una skill con una foto con el real (D-169 › 7).

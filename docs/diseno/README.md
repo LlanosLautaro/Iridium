@@ -46,6 +46,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Adjuntos en los mensajes mandados | Paridad (propuesta) | pantallas/paridad-enviado.html | — |
 | Soltar archivos en la conversación | Paridad (propuesta) | pantallas/paridad-soltar.html | — |
 | Capacidades | Paridad (propuesta) | pantallas/paridad-capacidades.html | — |
+| La IA trabajando: sus notas y qué hace ahora | Paridad (propuesta) | pantallas/paridad-en-vivo.html | — |
 | Las consolas adentro | Un proyecto | pantallas/consolas.html | 2026-11-24 00:02 |
 | Actualizando Iridium | Actualizar | pantallas/actualizando.html | 2026-11-24 00:57 |
 | Novedades en la tarjeta | Orden (propuesta) | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |

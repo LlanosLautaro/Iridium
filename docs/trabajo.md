@@ -841,3 +841,13 @@ La parte de Linux de T-9, separada al abrir el frente Android. Electron arma par
 ## T-168 — Distinguir en el historial los chats que empezó Iridium solo
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02 · Origen: Q-354
 Pedido al probar el avance solo: «en el historial de chats algo que diferencie un chat empezado solo de uno empezado por el humano; el ícono del robotito estaría bien». Hecho el 2026-12-02: en Conversaciones anteriores, la que empezó el avance solo o el arranque del período dice «Empezada sola» con el robot, como Frentes.
+
+## T-169 — Un script citado en una pregunta, como botón para correrlo
+Estado: nueva · Idea: usuario · Fecha: 2026-12-02 · Origen: R-139
+Evaluada el 2026-12-02: chico, del Núcleo (la Bandeja). Cuando una pregunta dice «scripts.md › <nombre>» y ese nombre es un script de `docs/scripts.md` con su línea **Ejecutar:** o **Abrir:**, la Bandeja lo muestra como un botón que lo corre, como en Scripts; si el nombre no está, queda el texto. Puede ir sola una vez aprobada.
+Comentado en la Revisión: «cuando lo que se cita es un script válido de la lista de scripts estaría bien que apareciera aquí como botón para simplificar las cosas».
+
+## T-170 — Las miniaturas de Diseño, como capturas que se ponen al día solas
+Estado: nueva · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
+Evaluada el 2026-12-02: mediano, del frente Diseño. Hoy cada miniatura es la maqueta viva achicada, y con muchas tardan en aparecer. La idea: Iridium saca una captura de cada maqueta y muestra la imagen; cuando cambia el archivo de la maqueta (o los tokens y las piezas), la vuelve a sacar. Lo agrandado sigue vivo. Hay que ver cuánto se gana con las maquetas reales antes de elegir; necesita tu visto bueno.
+Comentado en la Revisión: «transformar las miniaturas en capturas normales… se renderiza la pantalla y se transforma a imagen, mostrando eso como miniatura, se actualizaría sola cuando cambie el código de la pantalla».

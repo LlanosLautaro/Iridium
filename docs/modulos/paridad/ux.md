@@ -206,3 +206,26 @@ Como usuario, prendo **Navegador**. En una conversación nueva le pido «abrí l
 
 ## Piezas de UI nuevas
 Ninguna: Ajuste, Fila (PZ), Señal e Interruptor del sistema. El control de estilos pasa con la maqueta.
+
+# Tercera parte: la IA trabajando (T-140, T-141)
+
+**Fecha:** 2026-12-02
+**Estado:** propuesta, se mira en Q-360
+> Maqueta: Diseño › Paridad (propuesta) › La IA trabajando (`diseno/pantallas/paridad-en-vivo.html`). Viene de R-110.
+
+## Qué cambia
+- **Las notas de la IA en el camino** (lo que dice entre herramientas, «Ahora edito…») van en la letra chica de los metadatos y en el gris secundario, sobre el riel del proceso; la respuesta final queda en la letra de siempre. Así se lee como si fuera contando mientras trabaja, y lo que importa —la respuesta— resalta (T-140).
+- **Lo que hace ahora** (T-141): el grupo de herramientas en marcha, el último del proceso, dice qué hace en palabras, con la ruedita verde de Trabajando: «Corriendo las pruebas `pnpm test`», y al lado cuántas usó antes en ese grupo («· 2 antes»); desplegado, la lista de lo ya hecho. Reemplaza a la línea «Trabajando · Leyó …» de abajo, que queda solo cuando todavía no usó ninguna herramienta. Los grupos ya cerrados (con una nota después) y el proceso de un turno terminado dicen lo de hoy: «Usó 3 herramientas».
+
+## Los textos en vivo
+Salen de lo que Iridium ya recibe de cada herramienta; no gastan uso.
+- **Por herramienta:** leer, «Leyendo»; escribir o editar un archivo de código, «Editando código», y uno `.md`, «Editando la documentación»; buscar (en archivos o por nombre), «Buscando»; buscar en la web, «Buscando en la web»; leer una página, «Leyendo una página»; un agente, «Delegando en un agente»; ordenar sus tareas, «Ordenando tareas»; una skill, «Usando una skill»; el navegador, «En el navegador»; la PC, «Usando la PC».
+- **Los comandos de consola, por cómo empiezan:** `git commit` o `git push`, «Guardando en Git»; otro `git`, «Mirando Git»; `pnpm test`, `vitest`, «Corriendo las pruebas»; `pnpm e2e`, `playwright`, «Probando la app»; `pnpm build`, `pnpm armar`, «Armando la app»; `pnpm typecheck`, `pnpm lint`, «Revisando el código»; `pnpm install`, `npm install`, «Instalando»; `grep`, `rg`, `find`, `ls`, «Buscando»; `cat`, `type`, `Get-Content`, «Leyendo». Lo demás, «Usando la consola»; se suma a la lista cuando aparezca.
+- Al lado, en la letra de los códigos, lo mismo que hoy dice el paso (el archivo, lo buscado, el comando o su descripción).
+
+## Accesibilidad
+- El grupo en marcha es una región viva (`status`): el lector de pantalla dice el texto nuevo cuando cambia, no cada herramienta.
+- Con el movimiento reducido, la ruedita no gira.
+
+## Piezas de UI nuevas
+Ninguna: el proceso, las herramientas y la ruedita de Trabajando son los de la conversación; cambian solo la letra de las notas y el texto del grupo en marcha.

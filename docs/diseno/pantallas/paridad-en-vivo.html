@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La IA trabajando: sus notas y qué hace ahora</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  .ejecutar { flex: none; color: var(--bien); }
+  /* El proceso de un turno, como en la app (D-061): atenuado sobre un riel. */
+  .proceso-ia { margin: 2px 0 var(--esp-1); padding-left: var(--esp-3); border-left: 2px solid var(--borde-fuerte); }
+  .proceso-ia.plegado { border-left-color: var(--borde); }
+  .proceso-cab, .herramientas > button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 6px 0 0; background: none; border: 0; font-family: inherit; cursor: pointer; color: var(--texto-3); font-size: var(--tam-chico); text-align: left; }
+  .proceso-cab:hover, .herramientas > button:hover { color: var(--texto-2); }
+  .proceso-cab .proceso-n { font: var(--estilo-codigo); }
+  .proceso-cab > .ic, .herramientas > button > .ic { width: 13px; height: 13px; flex: none; transition: transform var(--dur-hover) var(--sale); }
+  .proceso-ia[data-abierto] > .proceso-cab > .ic, .herramientas[data-abierta] > button > .ic { transform: rotate(90deg); }
+  .herramientas { margin: 4px 0; }
+  .herramientas ul { list-style: none; padding: var(--esp-1) 0 0 20px; margin: 0; display: none; gap: 3px; }
+  .herramientas[data-abierta] ul { display: grid; }
+  .herramientas li { display: flex; gap: var(--esp-2); color: var(--texto-3); font-size: var(--tam-chico); min-width: 0; }
+  .cod { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* T-140: lo que la IA dice mientras trabaja, más chico y apagado; la respuesta final queda en la letra de siempre. */
+  .nota-ia { font: var(--estilo-meta); line-height: 1.6; color: var(--texto-2); margin: 4px 0; max-width: var(--ancho-lectura); }
+  .nota-ia p { margin: 0; }
+  .nota-ia code { font: var(--estilo-codigo); background: var(--elevado); padding: 0 4px; border-radius: 4px; }
+  .proceso-ia + .respuesta-ia { margin-top: var(--esp-2); }
+
+  /* T-141: el grupo de herramientas en marcha dice qué hace ahora, con la ruedita verde de Trabajando (R-63). */
+  .herramientas.en-vivo > button { color: var(--texto-2); }
+  .herramientas.en-vivo .ic.gira { color: var(--bien); animation: gira 1.4s linear infinite; }
+  .herramientas.en-vivo .que { color: var(--texto); }
+  .herramientas.en-vivo .antes { font: var(--estilo-codigo); color: var(--texto-3); margin-left: var(--esp-1); }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .herramientas.en-vivo .ic.gira { animation: none; } }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="scripts">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Scripts</h1></div>
+  </header>
+  <div class="contenido centrado">
+    <div class="filas con-lineas">
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Abrir en modo desarrollo</span><span class="detalle">pnpm dev · arma y abre la app con los cambios en vivo</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Correr las pruebas</span><span class="detalle">pnpm test · reglas, casos de uso y disco; tarda un minuto</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Armar la última versión</span><span class="detalle">pnpm armar · el instalador en release/; tarda unos cinco minutos</span></span></div>
+    </div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="El armado tarda mucho" data-detalle="Hoy, 18:40" data-seguir="no">
+<div class="mensaje-yo">¿Por qué el armado tarda tanto desde la semana pasada?</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="proceso-ia plegado" data-abierto>
+    <button class="proceso-cab" aria-expanded="true" data-plegar><i data-ic="derecha"></i>Proceso<span class="proceso-n">5 herramientas · 2 notas</span></button>
+    <div class="nota-ia"><p>Miro qué cambió en la configuración del armado desde la semana pasada.</p></div>
+    <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 3 herramientas</button>
+      <ul><li><span>Buscó</span><span class="cod">compression</span></li><li><span>Leyó</span><span class="cod">electron-builder.yml</span></li><li><span>Ejecutó</span><span class="cod">git log -- electron-builder.yml</span></li></ul></div>
+    <div class="nota-ia"><p>El 25 se pasó la compresión a <code>maximum</code>. Mido cuánto tarda cada parte del armado.</p></div>
+    <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 2 herramientas</button>
+      <ul><li><span>Ejecutó</span><span class="cod">pnpm armar</span></li><li><span>Leyó</span><span class="cod">release/builder-debug.yml</span></li></ul></div>
+  </div>
+  <div class="texto-doc conversacion respuesta-ia"><p>Es la compresión del instalador: desde el 25 está en <code>maximum</code> y eso solo suma unos cuatro minutos de los cinco que tarda. Con <code>normal</code> el instalador pesa 6 MB más y el armado vuelve a tardar un minuto. ¿La bajo?</p></div>
+</div>
+<div class="mensaje-yo">Dale, bajala y probalo.</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="proceso-ia">
+    <div class="nota-ia"><p>Bajo la compresión a <code>normal</code> y corro las pruebas antes de armar.</p></div>
+    <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 2 herramientas</button>
+      <ul><li><span>Leyó</span><span class="cod">electron-builder.yml</span></li><li><span>Editó</span><span class="cod">electron-builder.yml</span></li></ul></div>
+    <div class="nota-ia"><p>Listo el cambio. Ahora las pruebas y el armado, para medir.</p></div>
+    <div class="herramientas en-vivo" role="status"><button aria-expanded="false" data-plegar><i data-ic="sync" class="gira"></i><span class="que" data-que>Corriendo las pruebas</span><span class="cod" data-objeto>pnpm test</span><span class="antes" data-antes></span></button>
+      <ul data-lista></ul></div>
+  </div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script>
+  // Plegar y desplegar el proceso y cada grupo de herramientas, como en la app.
+  for (const b of document.querySelectorAll('[data-plegar]')) {
+    b.addEventListener('click', () => {
+      const caja = b.parentElement
+      const atributo = caja.classList.contains('proceso-ia') ? 'data-abierto' : 'data-abierta'
+      const abierta = !caja.hasAttribute(atributo)
+      caja.toggleAttribute(atributo, abierta)
+      b.setAttribute('aria-expanded', String(abierta))
+      if (caja.classList.contains('proceso-ia'))
+        for (const hijo of caja.children) if (hijo !== b) hijo.hidden = !abierta
+    })
+  }
+  // En vivo (T-141): el grupo en marcha va diciendo qué hace; lo que ya hizo se ve al desplegarlo.
+  const pasos = [
+    ['Corriendo las pruebas', 'pnpm test', 'Ejecutó'],
+    ['Buscando', 'maximum', 'Buscó'],
+    ['Leyendo', 'docs/scripts.md', 'Leyó'],
+    ['Armando la app', 'pnpm armar', 'Ejecutó'],
+    ['Guardando en Git', 'git commit', 'Ejecutó'],
+  ]
+  const que = document.querySelector('[data-que]')
+  const objeto = document.querySelector('[data-objeto]')
+  const antes = document.querySelector('[data-antes]')
+  const lista = document.querySelector('[data-lista]')
+  let i = 0
+  setInterval(() => {
+    const [, obj, verbo] = pasos[i]
+    i = (i + 1) % pasos.length
+    if (i === 0) lista.innerHTML = ''
+    else lista.insertAdjacentHTML('beforeend', `<li><span>${verbo}</span><span class="cod">${obj}</span></li>`)
+    que.textContent = pasos[i][0]
+    objeto.textContent = pasos[i][1]
+    antes.textContent = i === 0 ? '' : `· ${i} antes`
+  }, 2200)
+</script>
+</body>
+</html>

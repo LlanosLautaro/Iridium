@@ -50,6 +50,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-02, Paridad: la maqueta de la IA trabajando** (T-140, T-141): en Diseño › Paridad (propuesta) › La IA trabajando; se mira en Q-360. **R-139 y R-140** quedaron como ideas para aprobar: un script citado en una pregunta como botón (T-169) y las miniaturas de Diseño como capturas (T-170).
 **2026-12-02, calidad de En paralelo (partes 1 y 2):** ocho casos raros del avance con varios a la vez probados sin fallas (bajar «A la vez» con pasos en marcha, `arranques.json` roto, una conversación que no abre, el proyecto abierto o archivado mientras avanza…); Frenar el avance anda con el teclado; en Frentes, lo que choca «y 1 más» ahora lo lee entero el lector de pantalla.
 **2026-12-02, cuatro respuestas procesadas:** **En paralelo** (Q-354): las partes 1 y 2 andan; de tu nota, las conversaciones que empezó Iridium solo dicen «Empezada sola» con el robot (T-168). **Orden** (Q-356): el aviso a la IA es solo al empezar un chat, ya no a mitad del trabajo (D-235), y Aprobar provisionalmente sigue mientras corregís una respondida. **Biblioteca** (Q-357): va con un ícono propio en la barra (D-236); la construye PL-I4. **Android** (Q-358, Q-359): una app Android propia (D-237); la definición está aprobada: primero emparejar, Inicio, la Bandeja, las ideas con foto y los avisos; el chat del proyecto, después (D-238). Sigue la investigación (T-13).
 **R-138 cerrado:** Enter en la nota de una casilla de una prueba ya no envía: suelta el foco.
@@ -64,8 +65,15 @@
   - [ ] En Ajustes › Capacidades › Complementos, Iridium dice «2 skills» (antes, 1)
   - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
 
+- **Q-360 — Mirá la maqueta de la IA trabajando**
+  Tipo: prueba · Frente: Paridad
+  Contexto: Diseño › Paridad (propuesta) › La IA trabajando; los textos de cada herramienta, en `modulos/paridad/ux.md` › Tercera parte. Si algo no te gusta, decilo en la nota de su casilla.
+  - [ ] Lo que la IA dice en el camino se lee más apagado que su respuesta final, y se entiende igual
+  - [ ] Abajo, el grupo en marcha va diciendo qué hace («Corriendo las pruebas», «Buscando»…) y al tocarlo muestra lo ya hecho
+  - [ ] Que ese texto reemplace a la línea «Trabajando · …» de abajo te parece bien
+
 ## Próximo paso
-Evaluar los comentarios nuevos R-139 (los scripts citados en una pregunta, como botón) y R-140 (las miniaturas de Diseño como capturas). Después, construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
+Construir PL-I4: la Biblioteca como sección propia con su ícono en la barra (D-236). Con Q-355 cerrar PL-I3. Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Pueden ir solas: la investigación de Android (T-13) y la decisión de la parte 3 de En paralelo (T-157, con su `Q-n`).
 **Leer antes:** `modulos/plantillas/estado.md` › Próximo paso; D-236.
 
 ## Hitos con huecos aceptados
