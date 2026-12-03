@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-03
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
-| 2. Definición | hecho (Q-348 A, D-226) | `definicion.md` |
+| 2. Definición | hecho (Q-348 A, D-226); la parte 3, escrita el 2026-12-03, espera Q-368 | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
 | 4. UX | hecho para las partes 1 (D-227) y 2 (D-233) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229) y 2 (D-233) | `diseno-tecnico.md` |
@@ -25,6 +25,7 @@
 **PA-I2 hecha (2026-12-02):** la tarjeta de Inicio dice «▶ Avanzando sola · <el paso>», la cabecera cuenta cuántos, el menú de la tarjeta tiene **Frenar el avance** y el aviso al volver ya no cuenta lo que pasó con vos delante. Probada en Q-354, todo bien.
 **PA-I3 hecha (2026-12-02, parte 2):** cada frente dice en su cabecera qué toca (`**Toca:**`) y Frentes muestra, debajo del nombre, con cuáles puede ir a la vez, con cuáles no y qué comparten. El framework lo pide con su control y su novedad; los frentes de Iridium ya lo dicen. Entra en la prueba de Q-354. **Q-354 (2026-12-02):** todo anduvo; de tu nota salió T-168, hecho: en Conversaciones anteriores, la que empezó Iridium solo dice «Empezada sola» con el robot.
 **Calidad de las partes 1 y 2 (2026-12-02):** ocho casos raros del motor probados, sin fallas; el teclado y el lector de pantalla en la tarjeta y en Frenar el avance, bien; en Frentes, lo que chocaba «y 1 más» ahora también lo oye el lector de pantalla. Ver Calidad. Sigue la parte 3: decidir cómo dos IA no se pisan en el mismo proyecto.
+**La parte 3, definida (2026-12-03):** `definicion.md` › Parte 3. Lo fijo: el chat del proyecto sigue en su carpeta y cada frente que se suma en paralelo trabaja en su copia aparte (fuera del proyecto, en una rama propia), se empieza desde Frentes con **Trabajar en paralelo** y se junta solo como la sincronía de dos PC (D-222). Lo que decidís en Q-368: cómo no se repiten los números ni chocan `estado.md`, `decisiones.md` y `trabajo.md` (A, recomendada: Iridium da los números y la copia no toca el `estado.md` general; B: bloques de números por frente; C: una IA junta lo que choca).
 
 ## Ruta
 - [x] Aprobar la propuesta y el orden de las tres partes (Q-347)
@@ -37,7 +38,9 @@
 - [x] La UX y el diseño técnico de la parte 2: la línea «Toca», qué choca y dónde se ve (D-233)
 - [x] Que cada frente diga qué toca y Frentes muestre cuáles pueden ir a la vez (T-158, PA-I3, Q-354)
 - [x] Medir la calidad de las partes 1 y 2: casos raros, teclado y lector de pantalla (mediano, sola)
-- [ ] Decidir cómo dos IA no se pisan en el mismo proyecto: copias aparte y los documentos compartidos (T-157, mediano, sola)
+- [x] Las opciones para que dos IA no se pisen en el mismo proyecto: copias aparte y los documentos compartidos (T-157)
+- [ ] Elegir cómo no se pisan los documentos y los números (Q-368)
+- [ ] La UX y el diseño técnico de la parte 3 (T-157, mediano)
 - [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
 
 ## Cambios requeridos en documentos generales
@@ -85,5 +88,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-La parte 3 (T-157): decidir cómo dos IA no se pisan en el mismo proyecto (copias aparte del repositorio y los documentos que comparten, como `estado.md`, `trabajo.md` y los números), con las opciones en una `Q-n`. Va con su UX y su diseño técnico.
-**Leer antes:** `definicion.md` › Parte 3; `../../research/subagentes-y-paralelo.md` (lo de dos IA en el mismo repositorio); D-224 y D-021.
+Con la respuesta de Q-368: la decisión en `decisiones.md` (cambia D-021 en lo de una conversación por proyecto y cierra lo pendiente de D-224) y la UX y el diseño técnico de la parte 3 (T-157): el selector de conversaciones del proyecto, **Trabajar en paralelo** en Frentes, dónde viven las copias y cómo se juntan, y los documentos y los números según la opción elegida (con A: el comando de los números, las `Q-n` en el `estado.md` del frente con su lector y su control, y la novedad del framework).
+**Leer antes:** `definicion.md` › Parte 3; `../../respuestas/Q-368.md`; D-021, D-222 y D-224; `src/main/infra/sincronia.ts` (cómo se junta hoy) y `src/main/app/conversacion.ts` (las conversaciones, una por carpeta).

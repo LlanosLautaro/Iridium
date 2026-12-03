@@ -797,6 +797,7 @@ El complemento de Iridium trae subagentes definidos: un verificador que prueba l
 ## T-157 — Dos frentes del mismo proyecto a la vez
 Estado: pendiente · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
+Definida el 2026-12-03 (`modulos/paralelo/definicion.md` › Parte 3): cómo no se repiten los números ni chocan los documentos de todos, en Q-368.
 
 ## T-158 — Preparar los frentes para avanzar en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224

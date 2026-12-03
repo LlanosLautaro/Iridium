@@ -48,10 +48,39 @@ Con los datos de lo gastado (`arranques.json`, D-178 › 6) se puede ajustar des
 - El formato va en el framework junto con su lector, el control y sus pruebas (D-086), con su novedad para los otros proyectos.
 
 ## Parte 3 — Dos frentes del mismo proyecto a la vez (T-157)
-Se define en detalle después de usar las partes 1 y 2 (el orden aprobado en Q-347). Lo que ya se sabe:
-- Cada frente trabaja en **su copia aparte del proyecto** (un worktree de git, en una rama propia), con su conversación; Iridium junta lo hecho al terminar con lo que ya hace la sincronía de dos PC (T-153, D-222): si no chocan las mismas líneas, se junta solo; si chocan, no toca nada y lo avisa.
-- Cambia que un proyecto tiene una sola conversación: pasa a una por frente en paralelo.
-- **El riesgo principal**, a resolver en su definición: dos IA escriben `estado.md`, `trabajo.md` y `decisiones.md`, y numeran `Q-n`, `D-n` y `T-n` mirando el más alto. Las salidas posibles, a comparar entonces: (a) la sesión de un frente escribe solo en los documentos de su frente y deja lo general en una «bandeja» que Iridium junta; (b) números reservados por frente; (c) que Iridium dé el número al pedírselo.
+Definida el 2026-12-03, después de usar las partes 1 y 2 (el orden aprobado en Q-347). Lo que falta decidir va en Q-368.
+
+### Lo que no cambia de la idea original
+- **La conversación de siempre sigue en la carpeta del proyecto.** Solo el frente que se suma en paralelo trabaja en **su copia aparte** (un *worktree* de git: la misma historia, otra carpeta, una rama propia `paralelo/<frente>`), con su propia conversación. Así, lo que hacés en el chat del proyecto no cambia.
+- **Se empieza a mano desde Frentes:** en un frente que dice «Puede ir a la vez con …» (la parte 2), **Trabajar en paralelo** abre su conversación en una copia. Un frente que choca con el que está en marcha no lo ofrece. Que lo tome el avance solo sigue en Could.
+- **Las copias viven fuera del proyecto**, en la carpeta de datos de Iridium (`copias/<proyecto>/<frente>`): las búsquedas, las pruebas y el control del proyecto no las ven dos veces, y no entran a git ni a la nube. La primera vez la copia instala sus dependencias (`pnpm install` y parecidos: un minuto y algo de disco; con pnpm, casi nada, porque comparte los paquetes).
+- **Juntar es lo de la sincronía de dos PC** (T-153, D-222): cuando la sesión de la copia termina su turno con un commit, Iridium le pregunta a git si choca con la rama del proyecto (`merge-tree`, sin tocar la carpeta); si no choca, lo junta solo y sube; si choca, no toca nada y lo avisa en la pestaña Git, con **Juntar con la IA** para resolverlo.
+- **Cuándo se borra la copia:** al cerrar su conversación con todo juntado. Si quedó algo sin juntar, no se borra.
+- **Lo que se ve:** la barra del proyecto suma un selector con la conversación de cada frente en paralelo («Chat del proyecto · En paralelo: Biblioteca»); la tarjeta de Inicio cuenta las que trabajan («2 trabajando»). La forma exacta es de la UX.
+- Cambia D-021 en lo de «una conversación por proyecto»: pasa a una por proyecto más una por frente en paralelo, hasta «A la vez».
+
+### El riesgo principal: los documentos de todos y los números
+Medido contra cómo trabaja hoy cada sesión:
+1. **Los números se repiten.** Cada sesión toma «el más alto + 1» de `Q-n`, `D-n` y `T-n`. Dos copias a la vez sacan las dos `D-244`.
+2. **Git ve un choque donde no lo hay.** Dos sesiones que agregan cada una su decisión al final de `decisiones.md`, o su `Q-n` arriba de «Preguntas abiertas», no se contradicen, pero git lo cuenta como choque (las dos cambian el mismo lugar). Con D-222 tal cual, casi toda copia terminaría en «no se pudo juntar».
+3. **Lo que se reescribe no se puede juntar solo.** «En qué estamos», «Próximo paso» y la fila del frente en «Módulos» de `estado.md` se reescriben en cada sesión: dos versiones del mismo párrafo no se suman, hay que elegir o reescribir.
+
+### Las salidas (Q-368)
+**A) Iridium da los números y la copia no escribe el `estado.md` general (recomendada).**
+- Los números los da Iridium: la sesión los pide con un comando del framework y nunca se repiten, aunque haya tres copias; quedan seguidos y en orden de fecha.
+- En una copia, la sesión escribe lo de su frente como siempre (`modulos/<frente>/`). De lo general, en `decisiones.md` y `trabajo.md` solo **agrega** entradas al final y cambia las de sus `T-n`; esos dos archivos se juntan «sumando» (si las dos agregaron al final, quedan las dos). El `estado.md` general no lo toca: sus `Q-n` van en «Preguntas abiertas» del `estado.md` de su frente, y la Bandeja y la tarjeta las leen también de ahí; lo que hizo, en «En qué estamos» de su frente.
+- La conversación del proyecto, la próxima vez que trabaja, pasa a «En qué estamos» general lo que cerraron los frentes en paralelo.
+- *Ventaja:* casi nunca choca, sin gastar uso en juntar; las `Q-n` aparecen en la Bandeja apenas se escriben. *Desventaja:* es la de más trabajo (el comando de los números, las preguntas de un frente en su `estado.md` con su lector y su control, y la novedad del framework); y el general queda un rato atrasado hasta que la conversación del proyecto lo pone al día.
+
+**B) Números reservados por frente.**
+- Al abrir la copia, Iridium le aparta un bloque (`D-300` a `D-309`, `Q-370` a `Q-379`…) y la sesión numera dentro de él. Lo demás, como en A (sumar `decisiones.md` y `trabajo.md`, no tocar el `estado.md` general).
+- *Ventaja:* no hace falta el comando: alcanza con una línea en la instrucción de la sesión. *Desventaja:* los números saltan (`D-244` y después `D-300`) y `decisiones.md` deja de estar en orden; un frente que gasta su bloque necesita otro; y se ve raro en la Bandeja y en el Mapa.
+
+**C) Cada copia escribe como hoy y una IA junta lo que choca.**
+- La sesión de la copia escribe todo igual que en el chat del proyecto (también el `estado.md` general y sus números). Al juntar, lo que no choca entra solo; lo que choca (casi siempre `estado.md` y `decisiones.md`) lo junta una conversación de Iridium que renumera lo repetido y reescribe los párrafos.
+- *Ventaja:* el framework no cambia y es lo más rápido de construir. *Desventaja:* cada vez que se junta gasta uso y tarda; renumerar puede romper referencias (una `Q-n` que ya contestaste con el número viejo); y si esa conversación se equivoca, el error está en lo general.
+
+**Por qué A:** es la única donde juntar no depende de una IA ni deja los números salteados; el trabajo extra es una vez, en el framework, y sirve igual cuando el avance solo tome dos frentes del mismo proyecto (el Could).
 
 ## Funcionalidades
 ### Must (MVP del módulo)
@@ -87,4 +116,5 @@ Ninguno: todo local, en las sesiones que Iridium ya abre con tu cuenta. Sigue P2
 
 ## Preguntas abiertas para investigar
 - Cuánto aguanta la PC con varias sesiones de Claude Code a la vez (memoria y procesador): se mide en la construcción de la parte 1, antes de fijar el tope de 4.
-- La parte 3: cómo no se pisan los documentos generales y los números (arriba, «El riesgo principal»), y qué hace la ventana con varias conversaciones del mismo proyecto.
+- La parte 3: cómo no se pisan los documentos generales y los números (arriba, «El riesgo principal», Q-368), y qué hace la ventana con varias conversaciones del mismo proyecto (la UX de la parte 3).
+- La parte 3: si las pruebas de dos copias a la vez se molestan (las e2e de Electron abren su propia app; puertos, archivos temporales): se mide al construirla.
