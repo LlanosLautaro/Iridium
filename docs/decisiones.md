@@ -4398,3 +4398,19 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** reusa lo que ya está (una sesión por carpeta, la vigía de D-222, el mapa de D-233), funciona igual con Claude y con Codex, y el proyecto que el usuario está usando nunca queda a medio juntar.
 **Consecuencias:** tres iteraciones, PA-I4 a PA-I6. El control marca una `Q-n` o una `D-n` repetida. Novedades (D-253) suma el `reflog` de las ramas `paralelo/…`. Si en Q-380 sale el MCP de Iridium (T-118), el comando pasa a ser una de sus herramientas.
 **Ajuste (PA-I4, 2026-12-03):** el comando es un script de PowerShell (con un `.cmd` para cmd y PowerShell y un envoltorio para Git Bash), no Node con el ejecutable de Iridium: la versión armada no corre como Node (D-076) y PowerShell está en toda PC con Windows. Tarda cerca de 2 s por número. Iridium da los suyos desde su código, con el mismo candado y el mismo archivo. El candado es un archivo creado de un solo golpe (`CreateNew`), no una carpeta: con `New-Item` dos pedidos a la vez sacaban el mismo número (lo encontró la prueba).
+
+## D-255 — El celular le habla a la PC por un servidor que Tailscale publica solo en tu red, con una clave por celular
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Android (producto hermano)
+- **Hito o paso:** 10; paso 5 (diseño técnico) del frente (avance solo)
+- **Estado:** vigente (con qué se escribe la app, en Q-382)
+
+**Contexto:** D-237 pidió que la PC ofrezca sus funciones por la red privada y que el diseño técnico elija con qué se escribe la app; `investigacion.md` recomendó Capacitor, `tailscale serve` y los avisos con un servidor propio en la PC (camino B).
+**Decisión:** `modulos/android/diseno-tecnico.md`:
+1. Un **servidor del celular** en el proceso principal escucha solo en `127.0.0.1:47322`; Iridium lo publica con `tailscale serve` (HTTPS, solo en tu red, nunca `funnel`). Arranca recién al emparejar.
+2. **Emparejar:** un código de seis caracteres (cinco minutos, un uso, cinco intentos) cambia por una clave de 256 bits; la PC guarda solo su huella en `celular.json` y Quitar la borra al instante. Un celular por PC. Además de la clave, cada pedido tiene que venir por Tailscale con tu cuenta.
+3. El servidor pasa cada pedido a los **mismos casos de uso** de la pantalla (proyectos, pendientes y `responder`, `anotarIdea`): ningún formato de los proyectos cambia. Los proyectos van por un identificador, nunca por su ruta; cada escritura lleva un identificador para no repetirse.
+4. **Los avisos:** ntfy (corre en Windows) dentro de Iridium, publicado por la misma dirección, y la app ntfy del celular como distribuidor UnifiedPush. Nada pasa por terceros.
+5. **La app**, en `movil/` con Capacitor (pendiente de Q-382), reusa los tokens y las piezas con `celular.css` para las medidas del dedo; el control de estilos la mira también. Lo último visto y la cola de En espera viven en el celular.
+**Motivo:** cumple la condición de P2 de la definición (solo tu red, solo tu celular, revocable) sin abrir puertos, reusa la lógica y el diseño que ya están, y `tailscale serve` da el HTTPS que la app necesita sin certificados propios.
+**Consecuencias:** tres iteraciones (AN-I1 emparejar y Proyectos, AN-I2 la Bandeja e Ideas, AN-I3 los avisos). Antes de AN-I1 hacen falta Tailscale en la PC y el celular, y Java 21 con el SDK de Android en la PC. La firma del APK se respalda fuera del repo. Escribir el código a mano la primera vez pide además el nombre de la PC en tu red (ajuste a la maqueta, en Q-382). `05-arquitectura.md` suma el componente, la integración y su seguridad.

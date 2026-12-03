@@ -44,13 +44,14 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3: PA-I4 hecha (los números los da Iridium); sigue PA-I5, las copias (T-157; las partes 1 y 2 hechas) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 5. Diseño técnico (las maquetas aprobadas en Q-371) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (el diseño técnico hecho, D-255; con qué se escribe la app, en Q-382) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-373, D-249) | en curso |
 | Demo (`modulos/demo/estado.md`) | sección | 2. Definición (la propuesta elegida en Q-374, D-250) | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, cómo va a hablar el celular con tu PC** (avance solo, Android, D-255): Iridium abre una puerta solo para tu red privada de Tailscale, y solo tu celular emparejado entra, con una clave que recibe al escanear el código (Quitar en Ajustes › Celular se la saca al instante). Lo que contestás o anotás en el celular pasa por el mismo camino que en la PC. Los avisos van por un servidor de avisos dentro de Iridium, sin Google ni terceros. Falta que elijas con qué se escribe la app, en Q-382. Antes de construir hacen falta Tailscale en la PC y el celular, y Java con el SDK de Android en la PC.
 **2026-12-03, los números los da Iridium** (avance solo, En paralelo, PA-I4): cada conversación de Iridium tiene el comando `iridium-numero`, que da el siguiente `Q-n`, `D-n` o `T-n` del proyecto sin repetir aunque dos IA pidan a la vez; las ideas que anotás toman el número de la misma cuenta, y el control avisa si una `Q-n` o una `D-n` quedan repetidas. Probado con Claude de verdad. No cambia nada a la vista; sigue PA-I5, las copias para trabajar dos frentes a la vez.
 **2026-12-03, cómo van a trabajar dos IA en el mismo proyecto** (avance solo, En paralelo, D-254): en Frentes, **Trabajar en paralelo** abre la conversación de ese frente en una copia aparte, y arriba del chat un selector pasa del chat del proyecto a la del frente; lo que hace se junta solo al terminar cada turno, sin tocar tu carpeta si algo choca. Los números (`Q-n`, `D-n`, `T-n`) los va a dar Iridium con un comando, para que nunca se repitan. Se construye en tres partes, empezando por los números (PA-I4).
 **2026-12-03, el diseño técnico de Novedades** (avance solo, D-253): de dónde sale cada lista, de quién es cada commit (lo dice git en esta PC y lo que anota el avance solo; lo de la otra PC dice «Otra PC», sin su nombre) y dónde se guarda lo visto (por PC, en los datos de Iridium). Sigue NV-I1, el changelog de Iridium en Acerca de.
@@ -60,6 +61,11 @@
 **2026-12-03, la IA dice qué hace mientras trabaja** (Paridad, T-141): el último grupo de herramientas dice en palabras qué hace («Corriendo las pruebas» `pnpm test` · 2 antes), con la ruedita verde; al terminar queda como siempre. Con Claude y con Codex. Se mira en Q-378. Además, una dirección web suelta en el chat ya es un enlace (R-144).
 
 ## Preguntas abiertas
+- **Q-382 — ¿Con qué se escribe la app del celular?**
+  Tipo: decisión · Frente: Android
+  Contexto: el diseño técnico está hecho (`modulos/android/diseno-tecnico.md`, D-255) y vale para cualquiera de las tres; cambia solo cómo se dibujan las pantallas. Con cualquiera, escribir el código a mano la primera vez pide también el nombre de la PC en tu red, que la PC muestra debajo del código (escaneándolo no hace falta): si preferís otra cosa, decilo en la nota.
+  Opciones: A) Capacitor: las pantallas con las mismas piezas de Iridium, como las maquetas, y un cambio de diseño llega solo al celular; se siente un poco menos de Android en los gestos (recomendada) · B) Nativa (Kotlin): lo más rápido y propio de Android, pero cada pantalla se dibuja de nuevo y cada cambio de diseño se hace dos veces · C) React Native: interfaz nativa, pero las piezas de Iridium también se rehacen
+
 - **Q-381 — Mirá por qué un frente no avanza solo**
   Tipo: prueba · Frente: Frentes
   Contexto: con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en Frentes de cualquier proyecto con frentes. Detalle: T-179.
@@ -117,7 +123,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por la segunda mitad de PA-I5 de En paralelo, la ventana de los frentes en paralelo (las copias por dentro ya están, D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por la segunda mitad de PA-I5 de En paralelo, la ventana de los frentes en paralelo (las copias por dentro ya están, D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-382, AN-I1 de Android (emparejar y ver tus proyectos, D-255). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados

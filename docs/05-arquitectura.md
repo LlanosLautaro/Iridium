@@ -95,6 +95,7 @@ flowchart LR
 | **Disco y datos** (`main/infra/`) | Leer la carpeta de proyectos, escribir sin dejar archivos a medias, vigilar cambios, datos propios del Centro | Vitest con carpetas temporales |
 | **Consolas** (`main/infra/consolas.ts`) | El **único** lugar que importa `node-pty` (D-185): abre un `cmd` de verdad por script o por el inicio de sesión, manda lo impreso en tandas, guarda las últimas 5000 líneas y corta el árbol de procesos al detener, cerrar o salir. La ventana no puede abrir una con un comando propio | Vitest con una consola real; Playwright; `tools/probar-instalador.ts` |
 | **Frontera del motor** (`main/motor/`) | El **único** lugar que importa el SDK (D-007, D-025). Expone una interfaz propia `Motor`; nada fuera de esta carpeta conoce los tipos del SDK | Vitest con el SDK simulado; prueba real a mano con un modelo barato |
+| **Servidor del celular** (`main/puente/`) | Lo que la app del celular le pide a la PC (frente Android, D-255): escucha solo en `127.0.0.1:47322`, Tailscale lo publica solo en tu red; valida la clave del celular emparejado y cada pedido, y lo pasa a los mismos casos de uso de la pantalla. Arranca recién al emparejar | Vitest con pedidos reales a un puerto libre |
 
 ### La interfaz `Motor` (frontera, D-025)
 Lo que el resto de la app puede pedirle al motor, en palabras de la app y no del SDK:
@@ -208,6 +209,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 | Carpeta la carpeta de proyectos | Lectura y vigilancia de archivos | Un archivo roto o con otro formato: se muestra como texto y el proyecto no desaparece. Una carpeta que no está: aviso en Proyectos |
 | el gestor anterior | No hay conexión: comparten archivos (D-017) | Si los dos escriben la misma respuesta, gana la última; escribir de forma atómica evita archivos a medias |
 | VS Code | Comparten las conversaciones guardadas | Ver D-027 |
+| Tailscale (frente Android, D-255) | `tailscale status --json` y `tailscale serve` desde el proceso principal; la red la maneja la app de Tailscale | Sin Tailscale o desconectado: Ajustes › Celular lo dice y el celular muestra «Tu PC no responde» con lo último visto |
 
 ## Seguridad (nivel P2)
 | Requisito | Cómo se cumple |
@@ -222,6 +224,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 | La IA trabaja sin pedir permisos (D-021) | Modo *bypass*: en S-2 la IA escribió en `.git/hooks` y en `.claude/` sin preguntar, y el SDK no consulta a la app en ningún caso. Los resguardos son git en cada proyecto y Detener |
 | Si llega un pedido de permiso, se rechaza solo | En *bypass* el SDK no consulta permisos (lo avisa él mismo): no hay rechazo automático (D-038). Si una versión nueva los consulta, se agrega en la frontera |
 | El programa de la extensión solo escucha en la PC | Módulo Revisión (D-046, D-048): Iridium escucha solo en `127.0.0.1:47321`, acepta solo el origen de la extensión (id fijo) y el `Host` local, valida cada pedido y su tamaño, y solo escribe en `docs/revision/` (`modulos/revision/diseno-tecnico.md` › Seguridad) |
+| El celular solo con su clave y por tu red | Frente Android (D-255): el servidor escucha en `127.0.0.1`, lo publica `tailscale serve` (nunca `funnel`); cada pedido lleva la clave del celular emparejado (la PC guarda su huella, Quitar la borra) y las cabeceras de Tailscale de tu cuenta; Zod y tamaños máximos; ningún pedido lee un archivo por su ruta (`modulos/android/diseno-tecnico.md` › Seguridad) |
 
 ## Errores y registros
 - **Al usuario:** como define F-5, en la conversación del proyecto, en palabras simples y con qué hacer (iniciar sesión, esperar a tal hora, Seguí). La frontera traduce los errores del SDK a unos pocos motivos propios (`sin-sesión`, `uso-agotado`, `falla`, `detenida`).
@@ -235,6 +238,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 ├── docs/                       # la documentación de la guía
 ├── spikes/                     # prototipos descartables (S-1, S-2, S-3)
 ├── extension/                  # la extensión de Revisión y el ayudante de Electron (D-048)
+├── movil/                      # la app del celular, Capacitor (frente Android, D-255)
 ├── src/
 │   ├── main/                   # proceso principal (Node)
 │   │   ├── core/               # reglas puras; base: el Gestor (D-026)

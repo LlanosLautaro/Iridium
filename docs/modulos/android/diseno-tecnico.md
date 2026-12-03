@@ -1,0 +1,170 @@
+# Diseño técnico del módulo: Android
+
+**Fecha:** 2026-12-03 · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño; con qué se escribe la app, en Q-382)
+> Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `ux.md` y sus maquetas (Q-371), `investigacion.md` › Resumen, `definicion.md` › Cómo funciona.
+
+## En una línea
+La Iridium de la PC abre un **servidor del celular** que escucha solo en la PC y que Tailscale publica, con HTTPS, solo dentro de tu red privada; la app del celular, hecha con **Capacitor** (React adentro de una app Android, Q-382), le habla con una clave que recibió al emparejar. Lo que hace la app pasa por los mismos casos de uso que la pantalla de la PC: no hay lógica nueva de proyectos, respuestas ni ideas.
+
+## Piezas
+```mermaid
+flowchart LR
+  subgraph Celular["Celular (Android)"]
+    App[App de Iridium<br/>Capacitor + React<br/>movil/]
+    Ntfy[App ntfy<br/>distribuidor UnifiedPush]
+  end
+  subgraph Red["Tu red privada (Tailscale)"]
+    Serve[tailscale serve<br/>https://pc.tu-red.ts.net]
+  end
+  subgraph PC["Iridium en la PC (proceso principal)"]
+    Servidor[Servidor del celular<br/>127.0.0.1:47322<br/>main/puente/]
+    Casos[Casos de uso de siempre<br/>main/app/]
+    Avisos[Avisos<br/>ntfy serve en 127.0.0.1]
+  end
+  App -- HTTPS + clave --> Serve
+  Ntfy -- suscripción --> Serve
+  Serve --> Servidor
+  Serve --> Avisos
+  Servidor --> Casos
+  Casos -- una pregunta que frena,<br/>un paso terminado --> Avisos
+```
+
+| Pieza | Dónde vive | Responsabilidad | Lo prueba |
+|---|---|---|---|
+| **Servidor del celular** | `src/main/puente/servidor.ts` | HTTP en `127.0.0.1:47322`: valida la clave, el origen por Tailscale, el tamaño y la forma (Zod) de cada pedido, y lo pasa a los casos de uso. Eventos en vivo por SSE | Vitest con pedidos reales a un puerto libre |
+| **Emparejar** | `src/main/puente/emparejar.ts` (+ reglas en `core/puente/`) | El código de seis caracteres, su vencimiento y sus intentos; la clave de cada celular (se guarda solo su huella), Quitar | Vitest, con reloj falso |
+| **Tailscale** | `src/main/infra/tailscale.ts` | Ver si Tailscale está y conectado (`tailscale status --json`), el nombre de la PC en la red (para el QR) y publicar o dejar de publicar el servidor (`tailscale serve --bg`) | Vitest con el ejecutable simulado; prueba real a mano |
+| **Avisos** | `src/main/puente/avisos.ts` | Arranca `ntfy serve` solo en la PC (Iridium lo trae, como trae a Claude Code) y le publica los avisos; ntfy los entrega a la app por UnifiedPush | Vitest con ntfy simulado; prueba real en la iteración de avisos |
+| **Lo que ve el celular** | `src/main/app/celular.ts` | Arma las respuestas en el formato del celular: la grilla, un proyecto, la Bandeja, las ideas. Llama a lo que ya existe (`listarProyectos`, `Pendientes`, `responder`, `anotarIdea`) | Vitest con carpetas temporales |
+| **Esquemas** | `src/compartido/celular.ts` | La forma de cada pedido y respuesta, la misma en la PC y en la app (Zod) | Vitest |
+| **Ajustes › Celular** | `src/renderer/secciones/ajustes/Celular.tsx` | Emparejar (QR y código con su cuenta atrás), el celular emparejado, Quitar, y qué falta en la PC (Tailscale) | Playwright |
+| **La app** | `movil/` (paquete aparte, como `extension/`) | Las tres pestañas, emparejar, lo último visto y lo que queda En espera | Vitest (la cola, la caché) y Playwright contra el servidor con datos de muestra |
+
+## Con qué se escribe la app (Q-382)
+| Opción | Qué significa para vos |
+|---|---|
+| **A) Capacitor** (recomendada) | Las pantallas son React con los mismos tokens y piezas de Iridium: se ven como las maquetas aprobadas y un cambio en el diseño de la PC llega solo al celular. La cámara, el QR, la clave guardada y los avisos van por complementos de Capacitor. Se siente un poco menos «de Android» en los gestos y las transiciones |
+| **B) Nativa (Kotlin con Compose)** | Lo más rápido y propio de Android, pero cada pantalla se dibuja de nuevo en otro lenguaje, y cada cambio de diseño se hace dos veces |
+| **C) React Native** | Interfaz nativa con el mismo lenguaje, pero las piezas de Iridium no sirven tal cual: también se rehacen |
+
+Lo que sigue está escrito para **A**; con B o C cambia solo la sección La app del celular.
+
+## Contrato con el núcleo
+### Qué usa del núcleo
+| Función / dato / servicio | Para qué |
+|---|---|
+| `app/proyectos.ts` (la grilla, D-020) | Proyectos: cada fila con su hito o frente, la cuenta de preguntas y si avanza solo |
+| `app/documentos.ts` y `app/lo-que-espera.ts` | Un proyecto: Ahora, Te esperan |
+| Lo que anota el avance solo (`app/avance.ts`) | Un proyecto: Avanzó solo, con la hora de cada paso |
+| `app/pendientes.ts` › `Pendientes` y `responder` (D-230) | La Bandeja y contestar: escribe `respuestas/Q-n.md` como la pantalla de la PC, también Aprobar provisionalmente |
+| `app/ideas.ts` › `anotarIdea` (con imágenes) | Anotar una idea con foto, en un proyecto o suelta |
+| Vigilancia (`infra/vigilancia.ts`) | Avisar en vivo a la app abierta que algo cambió, y a los avisos que apareció una pregunta que frena |
+| Datos de Iridium | `celular.json`: el celular emparejado y el último visto |
+| Escritura atómica (`infra/escritura.ts`) | `celular.json` sin archivos a medias |
+
+### Qué expone
+Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave>` salvo emparejar. Los proyectos van por un identificador propio (la huella de su ruta), nunca por la ruta de la PC.
+
+| Pedido | Quién lo usa |
+|---|---|
+| `POST /emparejar` (código y nombre del celular) → la clave | La app, una vez |
+| `GET /proyectos` · `GET /proyectos/:id` | Proyectos y un proyecto |
+| `GET /bandeja` · `GET /preguntas/:id/:codigo` | La Bandeja y una pregunta |
+| `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional) |
+| `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
+| `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
+| `GET /yo` | Saber si la PC responde y si la clave sigue valiendo (si no, vuelve a Emparejar) |
+| Puente de la ventana: `celular()`, `emparejarCelular()`, `cancelarEmparejar()`, `quitarCelular()` y el evento `celular` | Ajustes › Celular |
+
+Cada pedido que escribe lleva un identificador propio (lo genera la app): si llega dos veces (la app reintentó sin saber que había llegado), la PC lo hace una vez. Una respuesta a una pregunta que ya se contestó en la PC devuelve «ya respondida», y la app lo dice.
+
+### Para plugins
+No usa plugins.
+
+## Datos
+- **En la PC, `celular.json`** en los datos de Iridium: `{ nombre, modelo, huella de la clave, emparejado, visto }` del celular, y los últimos 500 identificadores de pedidos hechos. Uno solo: un celular, una PC (definición › Fuera de alcance); para emparejar otro, primero Quitar.
+- **El código de emparejar** vive solo en memoria: seis caracteres de un alfabeto sin los que se confunden (sin O, 0, I, 1), cinco minutos, un uso, y cinco intentos fallidos lo borran.
+- **En el celular:** la dirección de la PC y la clave en el almacén cifrado de Android (Keystore); lo último visto de cada pantalla con su hora; la cola de En espera, con sus fotos. Nada de esto sale del celular salvo hacia tu PC.
+- **No cambia** el formato de ningún archivo de los proyectos: el framework y el control quedan iguales.
+
+## Procesos centrales
+### Prender el celular en la PC
+1. En Ajustes › Celular, Iridium mira Tailscale. Si no está o no está conectado, lo dice con qué hacer (instalarlo e iniciar sesión, un paso tuyo) y no ofrece Emparejar.
+2. Con Tailscale, **Emparejar un celular** prende el servidor (si no lo estaba) y lo publica: `tailscale serve --bg --https=443 http://127.0.0.1:47322`. La publicación queda hasta que se quite el celular; al abrir Iridium se comprueba y se rehace si falta.
+
+### Emparejar
+1. La PC arma el código y el QR. El QR lleva `iridium://emparejar?pc=<nombre en la red>&codigo=<código>`; las letras que se ven son el mismo código.
+2. **Escaneando**, la app ya sabe a qué PC hablar. **Escribiendo el código**, la app necesita además el nombre de la PC en tu red: lo prueba solo con el que recuerda (si ya estuvo emparejada) y, si no, pide el nombre que la PC muestra debajo del código. *Ajuste a la maqueta aprobada:* las seis casillas solas no alcanzan la primera vez; va en Q-382.
+3. La app manda `POST /emparejar`; la PC compara, borra el código, crea una clave al azar de 256 bits, guarda su huella y la devuelve. La app la guarda cifrada y abre Proyectos. La PC pasa a «Tu celular» (`movil-emparejado-pc`).
+4. **Quitar el celular** borra la huella: el próximo pedido (y la conexión de eventos abierta, que se corta en el acto) recibe «no emparejado», y la app vuelve a Emparejar.
+
+### Mirar y contestar
+1. La app abre en Proyectos con lo último visto y pide `GET /proyectos`; con la PC en menos de 5 s (criterio de la definición). Abierta, escucha `GET /eventos` y vuelve a pedir solo lo que cambió.
+2. Enviar una respuesta llama a `responder` como la pantalla de la PC: la Bandeja de la PC la muestra respondida y la IA la procesa igual.
+3. Anotar una idea manda el texto y las fotos (achicadas en el celular a 2000 px y JPEG; hasta 5 por idea y 5 MB cada una) a `anotarIdea`.
+
+### Sin la PC
+1. Un pedido que no llega en 5 s marca «Tu PC no responde» con la hora de lo que se ve.
+2. Lo que se envía queda **En espera** en la cola del celular, con su identificador. Al volver la PC (al abrir la app, al reintentar o cuando el sistema la despierta), la cola sale en orden; lo que ya se hizo en la PC no se repite.
+
+### Los avisos (su iteración, T-14)
+1. Iridium trae el ejecutable de ntfy (corre en Windows, también como servicio) y lo arranca solo en la PC; `tailscale serve` lo publica en otra ruta (`/avisos`) de la misma dirección.
+2. En el celular, la app ntfy (de F-Droid o de Play, sin los servidores de Google) se suscribe a tu PC y hace de distribuidor UnifiedPush: la app de Iridium se registra ahí y le pasa a la PC su dirección de avisos.
+3. Cuando aparece una pregunta que frena o termina un paso del avance solo, Iridium publica un aviso con el proyecto y el código; tocarlo abre esa pregunta o ese proyecto.
+4. Nada pasa por terceros: el aviso viaja dentro de tu red. Pide Tailscale conectado en el celular para recibirlos; el gasto de batería se mide con el uso (`investigacion.md` › 3). Qué complemento de Capacitor recibe UnifiedPush se elige al construir: si ninguno sirve, se escribe uno chico.
+
+### Armar el APK
+- `pnpm movil:apk` arma la app con Vite, la copia a Android (`cap sync`) y arma el APK firmado con Gradle. Pide **Java 21 y el SDK de Android** de línea de comandos en la PC (hoy no están: un paso tuyo, o de la IA con tu permiso, antes de la primera iteración).
+- **La firma** se guarda en los datos de Iridium y se respalda fuera del repo: sin ella, el celular no acepta una versión nueva encima de la vieja.
+- La primera vez se instala a mano (`investigacion.md` › 1); registrar la app y que se actualice sola es T-9.
+
+## La app del celular
+```
+movil/
+├── capacitor.config.ts        # id fijo de la app, para la firma y el registro de Android
+├── android/                   # lo arma Capacitor; va al repo sin lo que se regenera
+└── src/
+    ├── pantallas/             # Emparejar, Proyectos, Proyecto, Bandeja, Pregunta, Ideas, Anotar
+    ├── cliente.ts             # los pedidos al servidor, con los esquemas de src/compartido/celular.ts
+    ├── cola.ts                # En espera
+    ├── cache.ts               # lo último visto
+    └── celular.css            # las medidas del dedo: los mismos tokens con otros valores
+```
+- **Reusa** `docs/diseno/tokens.css` y `src/renderer/estilos/piezas.css` tal cual; `celular.css` solo cambia valores (lo que se toca mide 44 px como mínimo, la letra sube un punto). El control de estilos se extiende a `movil/` (un color escrito o una pieza rehecha, marcados igual).
+- **Complementos:** la cámara y la galería, leer el QR, el almacén cifrado y, para los avisos, UnifiedPush. Versiones fijas, como el resto.
+- **Comparte con la PC** solo los esquemas (`src/compartido/celular.ts`) y los estilos; nada de `main/`.
+
+## Seguridad (nivel P2)
+| Requisito | Cómo se cumple |
+|---|---|
+| Solo tu celular emparejado le habla a la PC | El servidor escucha solo en `127.0.0.1`; Tailscale lo publica solo dentro de tu red (`serve`, nunca `funnel`). Cada pedido lleva la clave del celular; la PC guarda solo su huella. Quitar corta el acceso al instante |
+| Que no se adivine el código | Seis caracteres de 32 posibles, cinco minutos, un uso, cinco intentos; los pedidos fallidos se frenan de a poco |
+| Que venga por Tailscale | Además de la clave, el pedido tiene que traer las cabeceras que agrega `tailscale serve` con tu misma cuenta de Tailscale; uno que no las trae se rechaza |
+| Validar todo lo que llega | Zod en cada pedido; tamaños máximos (texto y fotos); solo los pedidos de la lista; ninguno lee un archivo por su ruta ni ejecuta nada |
+| Nada por terceros | Todo viaja por Tailscale, cifrado de punta a punta; los avisos también (ntfy en tu PC) |
+| Secretos fuera del código | La clave, en el Keystore del celular y como huella en la PC; la firma del APK, fuera del repo |
+| Registros | Se anota emparejar, quitar, los rechazos y sus motivos; nunca el texto de una respuesta o una idea |
+
+El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nada a internet.
+
+## Pruebas
+- **Servidor y emparejar (Vitest):** pedidos reales a un puerto libre: sin clave, con clave quitada, sin las cabeceras de Tailscale, código vencido, usado o adivinado, pedido repetido, tamaños de más.
+- **Lo que ve el celular (Vitest):** con carpetas temporales y las muestras de siempre; contestar desde el celular deja el mismo `respuestas/Q-n.md` que desde la PC.
+- **La app (Playwright):** la app en el navegador contra el servidor con datos de muestra, con capturas en tamaño de celular; la cola y lo último visto, apagando el servidor.
+- **En el celular (vos):** cada iteración termina con su `Q-n` de casillas, con el APK instalado.
+- **Que no rompa el resto:** el servidor no arranca hasta emparejar; sin Tailscale, Ajustes › Celular lo dice y nada más cambia.
+
+## Cambios requeridos en el núcleo
+| Cambio | Motivo | Decisión |
+|---|---|---|
+| `05-arquitectura.md`: el servidor del celular como componente, Tailscale como integración, sus filas de seguridad y `movil/` en la estructura | La PC ofrece sus funciones por la red (D-237) | D-255 (aplicado) |
+| `app/celular.ts` reusa los casos de uso tal cual; si alguno depende de la ventana, se separa | La lógica de dominio va separada de la interfaz | D-255 |
+| El control de estilos (`tests/estilos.test.ts`) mira también `movil/` | Los estilos salen del design system | D-255 |
+| Iridium trae el ejecutable de ntfy (iteración de avisos) | Los avisos sin terceros | D-255 |
+
+## Iteraciones
+| ID | Objetivo | Pide antes |
+|---|---|---|
+| AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | Q-382; Tailscale en la PC y el celular; Java y el SDK de Android |
+| AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | AN-I1 |
+| AN-I3 | Los avisos (T-14) | AN-I1; la app ntfy en el celular |
