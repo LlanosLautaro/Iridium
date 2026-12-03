@@ -27,6 +27,7 @@ import {
   type ResultadoGit,
   type ResultadoMudanza,
   type ResultadoNuevo,
+  type ResultadoParalelo,
   type ResultadoPlanEliminar,
   type ResultadoScript,
   type SinArmar,
@@ -74,6 +75,7 @@ import {
 } from '../app/ideas'
 import { leerLoQueEspera } from '../app/lo-que-espera'
 import { mapaDe, pasosSolos, revisionDe } from '../app/mapa'
+import { Paralelo } from '../app/paralelo'
 import { Pendientes } from '../app/pendientes'
 import { leerPreguntasAbiertas, listarProyectos } from '../app/proyectos'
 import { Comentarios } from '../app/revision/comentarios'
@@ -118,6 +120,7 @@ import {
 } from '../infra/carpeta-iridium'
 import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
+import { mismaRuta } from '../infra/copias'
 import { listarDiseno } from '../infra/diseno/archivos'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
@@ -147,6 +150,7 @@ import type { Motor } from '../motor/motor'
 import {
   ArchivoMaqueta,
   CambioPreferencias,
+  ClaveFrente,
   Codigo,
   CodigoComentario,
   CodigoIdea,
@@ -281,6 +285,8 @@ export interface Servicios {
    * `iridium-numero`, ya en el PATH) de sus datos. Sin ellos, cada IA y las ideas toman el más alto + 1.
    */
   numeros?: { carpeta: string; herramientas: string }
+  /** En paralelo (D-254 › 1): la carpeta de datos donde van `copias.json` y `copias/`. Sin esto, no hay copias. */
+  copias?: string
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar, en vez de un minuto. */
   apagarCuentaMs?: number
 }
@@ -442,6 +448,16 @@ export function registrarPuente(s: Servicios): Puente {
     if ((!deIridium && dirname(ruta) !== (await raiz())) || !(await existeCarpeta(ruta)))
       throw new Error('Ese proyecto no está en la carpeta de proyectos')
     return ruta
+  }
+  /**
+   * Lo que puede nombrar la conversación: un proyecto, o la copia de un frente en paralelo anotada en `copias.json`
+   * (D-254 › 2; la carpeta de la copia la eligió Iridium, en sus datos).
+   */
+  const conversacionDe = async (dato: unknown): Promise<string> => {
+    const ruta = normalize(Ruta.parse(dato))
+    const copia = paralelo?.deQuien(ruta)
+    if (copia && (await existeCarpeta(copia.carpeta))) return normalize(copia.carpeta)
+    return proyecto(ruta)
   }
 
   /** La papelera de Windows; en las pruebas, la carpeta `IRIDIUM_PAPELERA` (Eliminar y Quedarme con esta). */
@@ -646,9 +662,18 @@ export function registrarPuente(s: Servicios): Puente {
         void s.config.leer().then((cf) => {
           if (!cf.sincroniaApagada.includes(c.ruta)) void sincronia.mirarYa(c.ruta)
         })
+        // En paralelo (D-254 › 5): lo de una copia se junta con su proyecto; si era el chat del proyecto, lo que esperaba.
+        void paralelo
+          ?.alTerminarTurno(c.ruta)
+          .catch((e: unknown) => s.registro.escribir(`En paralelo: ${motivo(e)}`))
       }
+      // El selector muestra si la IA de cada copia trabaja (PA-7).
+      const copia = paralelo?.deQuien(c.ruta)
+      if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
       apagado.revisar()
     },
+    // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
+    instruccion: async (ruta) => paralelo?.instruccion(ruta) ?? null,
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas
         ? instruccionGeneral(raizActual)
@@ -718,6 +743,69 @@ export function registrarPuente(s: Servicios): Puente {
   })
 
   const pendientes = new Pendientes(s.borradores, Date.now, docs)
+
+  // En paralelo (T-157, D-254): los frentes que trabajan en una copia del proyecto mientras el usuario usa su chat.
+  const enMarchaEn = (r: string) => conversaciones.enMarcha().some((x) => mismaRuta(x, r))
+  const paralelo: Paralelo | null = s.copias
+    ? new Paralelo({
+        datos: s.copias,
+        trabajando: enMarchaEn,
+        mandar: (ruta, texto, nueva) =>
+          conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto }),
+        aLaVez: async () => (await s.config.leer()).avanceSolo.aLaVez,
+        alCambio: (ruta) => enviar(CANALES.paraleloCambio, { ruta }),
+        alJuntar: (ruta) =>
+          void s.config.leer().then((cf) => {
+            if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
+          }),
+        registrar: (t) => s.registro.escribir(t),
+      })
+    : null
+  void paralelo?.iniciar().then(() => paralelo.vigilar())
+
+  /** Los frentes del mapa, como los mira `puedeIrEnParalelo`. */
+  const frentesDelMapa = async (ruta: string) => {
+    const [d, preguntas] = await Promise.all([docs.de(ruta), leerPreguntasAbiertas(ruta)])
+    const m = mapaDe(d, preguntas, 'app')
+    return m.tipo === 'mapa' ? m.frentes : []
+  }
+  ipcMain.handle(CANALES.paralelo, async (_, ruta: unknown) => {
+    const r = await proyecto(ruta)
+    return paralelo ? paralelo.vista(r) : []
+  })
+  ipcMain.handle(
+    CANALES.paraleloEmpezar,
+    async (_, ruta: unknown, frente: unknown): Promise<ResultadoParalelo> => {
+      const r = await proyecto(ruta)
+      if (!paralelo) return { tipo: 'error', mensaje: 'En paralelo no está disponible.' }
+      try {
+        await sincronia.alDia(r)
+        const c = await paralelo.empezar(r, ClaveFrente.parse(frente), await frentesDelMapa(r))
+        return { tipo: 'ok', carpeta: c.carpeta }
+      } catch (e) {
+        return { tipo: 'error', mensaje: motivo(e) }
+      }
+    },
+  )
+  ipcMain.handle(
+    CANALES.paraleloTerminar,
+    async (_, ruta: unknown, carpeta: unknown, descartar: unknown): Promise<ResultadoParalelo> => {
+      const r = await proyecto(ruta)
+      const c = paralelo?.deQuien(Ruta.parse(carpeta))
+      if (!paralelo || !c || !mismaRuta(c.proyecto, r))
+        return { tipo: 'error', mensaje: 'Esa copia no existe.' }
+      try {
+        await paralelo.terminar(c.carpeta, descartar === true)
+        conversaciones.olvidar(normalize(c.carpeta))
+        return { tipo: 'ok', carpeta: c.carpeta }
+      } catch (e) {
+        return { tipo: 'error', mensaje: motivo(e) }
+      }
+    },
+  )
+  ipcMain.handle(CANALES.paraleloFalta, async (_, carpeta: unknown) =>
+    paralelo ? paralelo.faltaParaTerminar(Ruta.parse(carpeta)) : 'En paralelo no está disponible.',
+  )
 
   /** El uso leído de nuevo, sin gastar (el arranque y el avance solo); null si no se pudo leer. */
   const leerUsoDeNuevo = async () => {
@@ -1070,25 +1158,32 @@ export function registrarPuente(s: Servicios): Puente {
   })
 
   ipcMain.handle(CANALES.abrirConversacion, async (_, ruta: unknown) =>
-    conversaciones.abrir(await proyecto(ruta)),
+    conversaciones.abrir(await conversacionDe(ruta)),
   )
   ipcMain.handle(CANALES.anteriores, async (_, ruta: unknown, tengo: unknown) =>
-    conversaciones.anteriores(await proyecto(ruta), Tengo.parse(tengo)),
+    conversaciones.anteriores(await conversacionDe(ruta), Tengo.parse(tengo)),
   )
   ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
     const valido = Pedido.parse(pedido)
-    const carpeta = await proyecto(ruta)
+    const carpeta = await conversacionDe(ruta)
+    const copia = paralelo?.deQuien(carpeta)
     // La ventana ya esperó con `ponerseAlDia`; esto cubre lo que llegue sin pasar por ahí (enseguida si ya se miró).
-    await sincronia.alDia(carpeta)
+    // Una copia, en cambio, trae lo del proyecto antes de cada turno (D-254 › 5) y Continuar sigue su frente.
+    if (copia) await paralelo?.antesDeTurno(carpeta)
+    else await sincronia.alDia(carpeta)
+    const texto =
+      copia && !valido.texto?.trim() && !valido.adjuntos?.length ? paralelo?.mensajeContinuar(carpeta) : null
     await conversaciones.seguir(carpeta, {
-      ...(valido.texto !== undefined ? { texto: valido.texto } : {}),
+      ...(texto ? { texto } : valido.texto !== undefined ? { texto: valido.texto } : {}),
       ...(valido.nueva !== undefined ? { nueva: valido.nueva } : {}),
       ...(valido.adjuntos?.length ? { adjuntos: valido.adjuntos } : {}),
     })
   })
-  ipcMain.handle(CANALES.detener, async (_, ruta: unknown) => conversaciones.detener(await proyecto(ruta)))
+  ipcMain.handle(CANALES.detener, async (_, ruta: unknown) =>
+    conversaciones.detener(await conversacionDe(ruta)),
+  )
   ipcMain.handle(CANALES.capacidades, () => s.motor.capacidades())
-  ipcMain.handle(CANALES.comandos, async (_, ruta: unknown) => comandos.de(await proyecto(ruta)))
+  ipcMain.handle(CANALES.comandos, async (_, ruta: unknown) => comandos.de(await conversacionDe(ruta)))
   ipcMain.handle(CANALES.capacidadesSesion, () => (capacidades.disponible() ? capacidades.vista() : null))
   ipcMain.handle(CANALES.capacidadesGuardadas, () => capacidades.guardada())
   ipcMain.handle(CANALES.conectar, (_, nombre: unknown) =>
@@ -1100,7 +1195,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.pcInstalada, () => capacidades.pcInstalada())
   ipcMain.handle(CANALES.instalarPc, () => capacidades.instalarPc())
   ipcMain.handle(CANALES.cerrarFicha, async (_, ruta: unknown) =>
-    conversaciones.cerrarFicha(await proyecto(ruta)),
+    conversaciones.cerrarFicha(await conversacionDe(ruta)),
   )
   ipcMain.handle(CANALES.pendientes, async (_, ruta: unknown) => pendientes.proyecto(await proyecto(ruta)))
   ipcMain.handle(CANALES.responder, async (_, ruta: unknown, pedido: unknown) => {
@@ -1130,7 +1225,13 @@ export function registrarPuente(s: Servicios): Puente {
       ])
       // El tipo de la ficha nombra el hito 9 (TP-H4); una ficha rota o sin tipo es una app.
       const lectura = ficha === null ? null : leerMetadatos(ficha)
-      return mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+      const m = mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+      // Si cada frente puede trabajar en paralelo (PA-6, D-254 › 8).
+      if (m.tipo === 'mapa' && paralelo) {
+        const puede = await paralelo.puede(r, m.frentes)
+        for (const f of m.frentes) f.paralelo = puede.get(f.clave) ?? null
+      }
+      return m
     } catch (e) {
       return { tipo: 'error', mensaje: `No se pudieron leer los documentos: ${motivo(e)}` }
     }
@@ -1143,7 +1244,7 @@ export function registrarPuente(s: Servicios): Puente {
     leerArchivo(await proyecto(ruta), RutaArchivo.parse(archivo)),
   )
   ipcMain.handle(CANALES.conversacionesAnteriores, async (_, ruta: unknown) =>
-    conversaciones.lista(await proyecto(ruta)),
+    conversaciones.lista(await conversacionDe(ruta)),
   )
   ipcMain.handle(CANALES.scripts, async (_, ruta: unknown) => {
     const d = await docs.de(await proyecto(ruta))
@@ -1302,7 +1403,7 @@ export function registrarPuente(s: Servicios): Puente {
     return r
   })
   ipcMain.handle(CANALES.elegirConversacion, async (_, ruta: unknown, id: unknown) =>
-    conversaciones.elegir(await proyecto(ruta), IdConversacion.parse(id)),
+    conversaciones.elegir(await conversacionDe(ruta), IdConversacion.parse(id)),
   )
 
   // Skills (modulos/skills/): se lee todo cada vez (unas 35 carpetas). Abrir carpeta y Actualizar al framework solo aceptan

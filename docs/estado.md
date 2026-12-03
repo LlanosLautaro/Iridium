@@ -117,7 +117,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por PA-I4 de En paralelo, los números que da Iridium y el framework en una copia (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
+Lo que va solo en cada frente, empezando por la segunda mitad de PA-I5 de En paralelo, la ventana de los frentes en paralelo (las copias por dentro ya están, D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, el diseño técnico de Android, la definición de Plugins (D-249) y la de la Demo (D-250), NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253). Con Q-378, dar por mirado el grupo en marcha (T-141); con Q-379, el avance solo que espera la actualización (T-178).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados

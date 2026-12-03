@@ -127,6 +127,12 @@ export const Documento = z.string().min(1).max(512)
 
 /** Un archivo o una carpeta del proyecto (`''` = la raíz); después se comprueba que no salga de la carpeta. */
 export const RutaArchivo = z.string().max(1024)
+/** La carpeta de un frente (`docs/modulos/<clave>`): un nombre, sin barras ni `..` (En paralelo, D-254). */
+export const ClaveFrente = z
+  .string()
+  .min(1)
+  .max(120)
+  .refine((c) => !/[/\\:*?"<>|]/.test(c) && c !== '.' && c !== '..', 'no es una carpeta de frente')
 
 /** El id de un script: el ancla de su título en `docs/scripts.md`. */
 export const IdScript = z.string().min(1).max(200)

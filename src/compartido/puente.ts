@@ -849,7 +849,27 @@ export interface FrenteMapa {
   toca: string[] | null
   /** Los otros frentes con los que comparte algo de lo que toca, y qué (lo calcula Iridium, D-175). */
   choques: { clave: string; en: string[] }[]
+  /** Si puede trabajar en paralelo (PA-6, D-254 › 8); null donde no hay copias (sin datos de Iridium). */
+  paralelo?: PuedeParalelo | null
 }
+
+/** Si un frente puede empezar a trabajar en paralelo y, si no, por qué (PA-6). `ya`: ya trabaja en paralelo. */
+export type PuedeParalelo = { tipo: 'puede' } | { tipo: 'ya' } | { tipo: 'no'; motivo: string }
+
+/** Un frente en paralelo, como lo muestran el selector y Git (PA-7, PA-8). */
+export interface CopiaParalelo {
+  frente: string
+  /** La carpeta de la copia: es la ruta de su conversación. */
+  carpeta: string
+  trabajando: boolean
+  /** La carpeta ya no está (borrada a mano). */
+  falta: boolean
+  juntado: { cuando: number; commits: number } | null
+  choca: { cuando: number; archivos: string[] } | null
+  desde: number
+}
+
+export type ResultadoParalelo = { tipo: 'ok'; carpeta: string } | { tipo: 'error'; mensaje: string }
 
 export type MapaProyecto =
   | {
@@ -1110,6 +1130,11 @@ export const CANALES = {
   detener: 'conversacion:detener',
   cerrarFicha: 'conversacion:cerrar-ficha',
   conversacionCambio: 'conversacion:cambio',
+  paralelo: 'paralelo:copias',
+  paraleloCambio: 'paralelo:cambio',
+  paraleloEmpezar: 'paralelo:empezar',
+  paraleloTerminar: 'paralelo:terminar',
+  paraleloFalta: 'paralelo:falta',
   comandos: 'conversacion:comandos',
   comandosCambio: 'conversacion:comandos-cambio',
   capacidades: 'motor:capacidades',
@@ -1399,6 +1424,16 @@ export interface ApiIridium {
   archivo(ruta: string, archivo: string): Promise<ContenidoArchivo>
   /** Las conversaciones guardadas del proyecto, la más nueva primero (H-17). */
   conversacionesAnteriores(ruta: string): Promise<ConversacionAnterior[]>
+  /** Los frentes en paralelo del proyecto (PA-7). */
+  paralelo(ruta: string): Promise<CopiaParalelo[]>
+  /** Trabajar en paralelo (PA-6): prepara la copia y la IA del frente empieza sola. */
+  empezarParalelo(ruta: string, frente: string): Promise<ResultadoParalelo>
+  /** Terminar en paralelo o, con `descartar`, Descartar la copia (PA-9). */
+  terminarParalelo(ruta: string, carpeta: string, descartar: boolean): Promise<ResultadoParalelo>
+  /** Lo que falta para terminar una copia; null si se puede (PA-9). */
+  faltaParaTerminar(carpeta: string): Promise<string | null>
+  /** Cambió algo de las copias de un proyecto: se juntó, chocó, empezó o terminó. */
+  alCambiarParalelo(f: (c: { ruta: string }) => void): () => void
   /** Muestra esa conversación: lo que se escriba la continúa (H-17). */
   elegirConversacion(ruta: string, id: string): Promise<ConversacionProyecto>
   scripts(ruta: string): Promise<ScriptsProyecto>
