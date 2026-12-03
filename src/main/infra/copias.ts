@@ -5,7 +5,7 @@
 // Nunca pasa por una consola: los argumentos van tal cual.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import {
   type Copia,
@@ -255,14 +255,17 @@ export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
     const falta = await faltaParaTerminar(c)
     if (falta) throw new Error(falta)
   }
+  // La carpeta la borra Iridium, no `git worktree remove`: en Windows git entra en los enlaces de carpeta (los de
+  // `node_modules` que arma pnpm, o un `npm link`) y borra lo que hay del otro lado, y con las dependencias
+  // instaladas deja la copia a medio borrar. `rm` de Node borra el enlace sin seguirlo. Lo sin guardar ya se miró
+  // arriba (o se descarta a propósito); después, git se entera con `prune`.
   if (existsSync(c.carpeta)) {
-    const r = await correr(c.proyecto, [
-      'worktree',
-      'remove',
-      ...(forzar ? ['--force', '--force'] : []),
-      c.carpeta,
-    ])
-    if (r.codigo !== 0) throw new Error(`No se pudo borrar la copia: ${primeraLinea(r.error)}`)
+    await correr(c.proyecto, ['worktree', 'unlock', c.carpeta])
+    try {
+      await rm(c.carpeta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+    } catch (e) {
+      throw new Error(`No se pudo borrar la copia: ${e instanceof Error ? e.message : String(e)}`)
+    }
   }
   await correr(c.proyecto, ['worktree', 'prune'])
   if (await texto(c.proyecto, ['rev-parse', '--verify', '--quiet', `refs/heads/${c.rama}`])) {

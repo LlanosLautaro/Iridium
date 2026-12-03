@@ -48,7 +48,8 @@ const textos = (e: { ruta: string; texto: string }[], indice: string | null = IN
 
 describe('la biblioteca de Iridium', () => {
   it('es una skill del complemento, con su nombre y para qué sirve', () => {
-    expect(indiceReal).toMatch(/^---\nname: biblioteca\ndescription: \S/)
+    // En una copia en paralelo nueva, git lo escribe con CRLF (core.autocrlf).
+    expect(indiceReal).toMatch(/^---\r?\nname: biblioteca\r?\ndescription: \S/)
     expect(indiceReal).toContain('antes de armar las pruebas')
   })
 

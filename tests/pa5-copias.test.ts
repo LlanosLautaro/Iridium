@@ -4,7 +4,7 @@
 // cambio sin commit, terminar y descartar.
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -331,6 +331,11 @@ describe('terminar y descartar (PA-9)', () => {
   it('con todo juntado borra la copia y la rama, aunque tenga dependencias instaladas', async () => {
     const c = await crearCopia(datos, alfa, 'biblioteca')
     await escribir(c.carpeta, 'node_modules/x/index.js', 'x\n')
+    // Un enlace de carpeta a algo de afuera (como `npm link`; pnpm arma los suyos hacia `node_modules/.pnpm`): al
+    // borrar la copia se va el enlace, nunca lo que hay del otro lado (`git worktree remove` lo borraba).
+    const afuera = join(raiz, 'afuera')
+    await escribir(afuera, 'paquete/index.js', 'no se toca\n')
+    await symlink(join(afuera, 'paquete'), join(c.carpeta, 'node_modules', 'enlazado'), 'junction')
     await escribir(c.carpeta, 'src/b.ts', 'b\n')
     commit(c.carpeta, 'b')
     expect(await faltaParaTerminar(c)).toBe('Queda 1 commit sin juntar')
@@ -342,6 +347,7 @@ describe('terminar y descartar (PA-9)', () => {
     expect(git(alfa, 'branch', '--list', 'paralelo/*').trim()).toBe('')
     expect(await copiasDeGit(alfa)).toEqual([])
     expect(existsSync(join(alfa, 'src/b.ts'))).toBe(true)
+    expect(await readFile(join(afuera, 'paquete/index.js'), 'utf8')).toBe('no se toca\n')
   })
 
   it('con cambios sin guardar no borra; descartar sí, con lo sin juntar', async () => {
