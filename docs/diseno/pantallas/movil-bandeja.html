@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Bandeja</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* La Bandeja en el celular (frente Android, definicion.md › Must): las preguntas de todos los proyectos. Cada una
+     se contesta en su propia pantalla, con lo mismo que en la PC: las opciones con la recomendada, Otro y una nota;
+     las casillas de una prueba con su nota, y Aprobar provisionalmente. */
+  .grupo-q { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .q { display: flex; flex-direction: column; gap: 2px; padding: var(--esp-3) 0; text-decoration: none; color: inherit; }
+  .q + .q { border-top: 1px solid var(--borde-suave); }
+  .q .linea { display: flex; gap: var(--esp-2); align-items: baseline; font: var(--estilo-meta); color: var(--texto-3); }
+  .q .linea .derecha { margin-left: auto; }
+  .q .titulo-q { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .q.respondida .titulo-q { color: var(--texto-2); }
+
+  /* Una pregunta abierta. */
+  .cab-preg { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .cab-preg .linea { display: flex; gap: var(--esp-2); align-items: baseline; font: var(--estilo-meta); color: var(--texto-3); }
+  .cab-preg h2 { margin: 0; font: var(--estilo-titulo); }
+  .cab-preg .detalles { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
+  .cab-preg .contexto { margin: 0; color: var(--texto-2); }
+  .opciones-cel { display: flex; flex-direction: column; }
+  .opciones-cel .opcion { padding: var(--esp-3) 0; }
+  .opciones-cel .opcion + .opcion { border-top: 1px solid var(--borde-suave); }
+  .opciones-cel .opcion input { margin-top: 3px; width: 20px; height: 20px; }
+  .opciones-cel .opcion input:checked { box-shadow: inset 0 0 0 5px var(--fondo), inset 0 0 0 10px var(--marcado); }
+  .estrella { color: var(--recomendada); }
+  .otro { display: flex; flex-direction: column; gap: var(--esp-2); }
+
+  .casillas-cel { display: flex; flex-direction: column; }
+  .casillas-cel .item-prueba { display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) 0; }
+  .casillas-cel .item-prueba + .item-prueba { border-top: 1px solid var(--borde-suave); }
+  .casillas-cel .casilla input { margin-top: 3px; width: 20px; height: 20px; }
+  .casillas-cel .casilla input:checked::after { left: 6px; top: 2px; width: 5px; height: 10px; }
+  .casillas-cel .item-prueba .campo { margin-left: calc(20px + var(--esp-2)); width: calc(100% - 20px - var(--esp-2)); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel"><h1>Bandeja</h1></header>
+    <div class="cuerpo-cel">
+      <div class="filtros filtros-cel">
+        <button class="filtro elegido">Todos <span class="cuenta">4</span></button>
+        <button class="filtro">Alfa <span class="cuenta">2</span></button>
+        <button class="filtro">Beta <span class="cuenta">1</span></button>
+        <button class="filtro">Iridium <span class="cuenta">1</span></button>
+      </div>
+      <section class="grupo-q">
+        <h2 class="bloque-titulo">Frenan <span class="cuenta frena">3</span></h2>
+        <div>
+          <a class="q" href="#decision">
+            <span class="linea"><span>Alfa</span><span class="cuenta">Q-41</span><span>decisión</span></span>
+            <span class="titulo-q">¿Los paquetes viejos se migran solos o te pregunto uno por uno?</span>
+          </a>
+          <a class="q" href="#prueba">
+            <span class="linea"><span>Beta</span><span class="cuenta">Q-88</span><span>prueba</span></span>
+            <span class="titulo-q">Probá la vista de etiquetas con una carpeta de mil imágenes</span>
+          </a>
+          <a class="q" href="#decision">
+            <span class="linea"><span>Iridium</span><span class="cuenta">Q-368</span><span>decisión</span></span>
+            <span class="titulo-q">¿Cómo no se pisan dos IA en el mismo proyecto (los números y los documentos de todos)?</span>
+          </a>
+        </div>
+      </section>
+      <section class="grupo-q">
+        <h2 class="bloque-titulo">Sin responder <span class="cuenta">1</span></h2>
+        <div>
+          <a class="q" href="#prueba">
+            <span class="linea"><span>Alfa</span><span class="cuenta">Q-40</span><span>prueba</span></span>
+            <span class="titulo-q">Probá comparar dos paquetes lado a lado</span>
+          </a>
+        </div>
+      </section>
+      <section class="grupo-q">
+        <h2 class="bloque-titulo">Respondidas, sin procesar <span class="cuenta">1</span></h2>
+        <div>
+          <a class="q respondida" href="#decision">
+            <span class="linea"><span>Gamma</span><span class="cuenta">Q-12</span><span>decisión</span><span class="derecha senal"><i data-ic="reloj"></i>En espera</span></span>
+            <span class="titulo-q">¿Arrancamos por las fotos o por los documentos?</span>
+          </a>
+        </div>
+      </section>
+    </div>
+    <nav class="abajo-cel">
+      <a href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a class="elegida" href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Las preguntas de todos los proyectos</figcaption>
+</figure>
+
+<figure class="estado-cel" id="decision">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">Q-41</span><span>decisión</span><span class="senal ambar">Frena</span></span>
+        <h2>¿Los paquetes viejos se migran solos o te pregunto uno por uno?</h2>
+        <button class="boton sin-fondo chico detalles" data-pliega="ctx-41" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles</button>
+        <p class="contexto" id="ctx-41" hidden>Hay 34 paquetes guardados; 6 usan piezas que ya no existen. D-52 (el formato nuevo).</p>
+      </div>
+      <div class="opciones opciones-cel">
+        <label class="opcion"><input type="radio" name="q41" checked><span>A) Solos, y los 6 con piezas viejas quedan aparte <span class="estrella">★</span><span class="expl">Recomendada: los 28 sanos no te piden nada y ves solo lo que hay que elegir</span></span></label>
+        <label class="opcion"><input type="radio" name="q41"><span>B) Uno por uno<span class="expl">Ves cada cambio antes, a cambio de 34 confirmaciones</span></span></label>
+        <label class="opcion"><input type="radio" name="q41"><span>C) No migrarlos<span class="expl">Los viejos quedan como estaban, solo para mirar</span></span></label>
+        <label class="opcion"><input type="radio" name="q41"><span>Otro</span></label>
+      </div>
+      <label class="etiqueta-campo">Nota
+        <textarea class="area" placeholder="Opcional"></textarea>
+      </label>
+    </div>
+    <div class="pie-cel"><button class="boton principal">Enviar</button></div>
+  </div>
+  <figcaption>Una decisión</figcaption>
+</figure>
+
+<figure class="estado-cel" id="prueba">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Beta</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">Q-88</span><span>prueba</span><span class="senal ambar">Frena</span></span>
+        <h2>Probá la vista de etiquetas con una carpeta de mil imágenes</h2>
+        <button class="boton sin-fondo chico detalles" data-pliega="ctx-88" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles</button>
+        <p class="contexto" id="ctx-88" hidden>Con la versión nueva. La carpeta de prueba está en Beta › Archivos › muestras.</p>
+      </div>
+      <div class="casillas-cel">
+        <div class="item-prueba">
+          <label class="casilla"><input type="checkbox" checked><span>La vista abre en menos de dos segundos</span></label>
+        </div>
+        <div class="item-prueba">
+          <label class="casilla"><input type="checkbox"><span>Filtrar por dos etiquetas a la vez muestra solo las que tienen las dos</span></label>
+          <input class="campo chico" value="Muestra también las que tienen una sola">
+        </div>
+        <div class="item-prueba">
+          <label class="casilla"><input type="checkbox"><span>Renombrar una etiqueta la cambia en todas sus imágenes</span></label>
+          <input class="campo chico" placeholder="Nota, si falló">
+        </div>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton secundario">Aprobar provisionalmente</button><button class="boton principal">Enviar</button></div>
+  </div>
+  <figcaption>Una prueba</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

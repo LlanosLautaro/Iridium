@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes › Celular</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* Emparejar desde la PC (frente Android): una pestaña nueva de Ajustes. Sin celular, un botón; al tocarlo, el código
+     (para escanear o escribir) por cinco minutos; emparejado, el celular con Quitar, que le corta el acceso. */
+  .fondo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-3); }
+  .fondo-grilla span { height: 168px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); }
+  .cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font-size: var(--tam-titulo); font-weight: 600; }
+  .ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+  .ajuste + .ajuste { border-top: 1px solid var(--borde-suave); }
+  .ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .ajuste .que span { font-size: var(--tam-chico); color: var(--texto-3); }
+  .ajuste .control { display: flex; flex-direction: column; gap: var(--esp-2); align-items: flex-start; }
+  .control > .expl { display: block; font-size: var(--tam-chico); color: var(--texto-3); }
+  .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
+  .emparejando { display: flex; gap: var(--esp-5); align-items: center; }
+  .qr { width: 152px; height: 152px; padding: var(--esp-2); border-radius: var(--radio-bloque); background: var(--texto); color: var(--fondo); flex: none; }
+  .qr svg { width: 100%; height: 100%; display: block; }
+  .codigo-pc { display: flex; flex-direction: column; gap: var(--esp-2); align-items: flex-start; }
+  .codigo-pc .letras { font: 500 var(--tam-grande)/1 var(--mono); letter-spacing: .12em; }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="ajustes">
+<main class="seccion">
+  <div class="contenido"><div class="fondo-grilla"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical" data-vista="ajustes">
+          <a class="pestana" data-para="perfil">Perfil</a>
+          <a class="pestana" data-para="ia">IA</a>
+          <a class="pestana" data-para="capacidades">Capacidades</a>
+          <a class="pestana" data-para="apariencia">Apariencia</a>
+          <a class="pestana" data-para="notificaciones">Notificaciones</a>
+          <a class="pestana elegida" data-para="celular">Celular</a>
+          <a class="pestana" data-para="proyectos">Proyectos</a>
+          <a class="pestana" data-para="git">Git</a>
+          <a class="pestana" data-para="acerca">Acerca de</a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="grilla.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <section data-panel-de="ajustes" data-panel="celular">
+          <h3>Celular</h3>
+          <div class="ajuste"><div class="que">Emparejar un celular<span>Con la app de Iridium para Android</span></div>
+            <div class="control">
+              <div class="emparejando">
+                <span class="qr" role="img" aria-label="Código para escanear"><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg></span>
+                <div class="codigo-pc">
+                  <span class="letras">K7Q 4MZ</span>
+                  <span class="expl gris-3">Vence en 4:32</span>
+                  <button class="boton sin-fondo chico">Cancelar</button>
+                </div>
+              </div>
+            </div></div>
+        </section>
+        <section data-panel-de="ajustes" data-panel="perfil" hidden><h3>Perfil</h3></section>
+        <section data-panel-de="ajustes" data-panel="ia" hidden><h3>IA</h3></section>
+        <section data-panel-de="ajustes" data-panel="capacidades" hidden><h3>Capacidades</h3></section>
+        <section data-panel-de="ajustes" data-panel="apariencia" hidden><h3>Apariencia</h3></section>
+        <section data-panel-de="ajustes" data-panel="notificaciones" hidden><h3>Notificaciones</h3></section>
+        <section data-panel-de="ajustes" data-panel="proyectos" hidden><h3>Proyectos</h3></section>
+        <section data-panel-de="ajustes" data-panel="git" hidden><h3>Git</h3></section>
+        <section data-panel-de="ajustes" data-panel="acerca" hidden><h3>Acerca de</h3></section>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+  // Un código de muestra: las tres esquinas de un QR y puntos al azar fijos (no se lee).
+  const qr = document.getElementById('qr')
+  let semilla = 7
+  const azar = () => ((semilla = (semilla * 9301 + 49297) % 233280) / 233280)
+  const esquina = (x, y) => x < 8 && y < 8 || x > 16 && y < 8 || x < 8 && y > 16
+  const ojo = (x, y) => { const cx = x > 16 ? x - 18 : x, cy = y > 16 ? y - 18 : y; const m = Math.max(Math.abs(cx - 3), Math.abs(cy - 3)); return m === 3 || m <= 1 }
+  let r = ''
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    const lleno = esquina(x, y) ? ojo(x, y) : azar() > 0.52
+    if (lleno) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`
+  }
+  qr.innerHTML = r
+</script>
+<script src="../piezas.js"></script>
+</body>
+</html>

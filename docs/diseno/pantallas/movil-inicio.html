@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Inicio</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Inicio en el celular (frente Android, definicion.md › Must): tus proyectos con lo que espera de vos y lo que
+     avanza solo. La tarjeta de la grilla, apretada a una fila por proyecto; tocarla abre el proyecto. */
+  .proyectos { display: flex; flex-direction: column; }
+  .proy { display: flex; gap: var(--esp-3); padding: var(--esp-3) 0; text-decoration: none; color: inherit; }
+  .proy + .proy { border-top: 1px solid var(--borde-suave); }
+  .proy .logo { width: 36px; height: 36px; border-radius: var(--radio-pildora); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); flex: none; font: var(--estilo-rotulo); }
+  .proy .cuerpo-p { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .proy .nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proy .linea { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .proy .senal { margin-top: 2px; }
+  .proy .cuenta { align-self: flex-start; margin-top: 2px; }
+
+  /* Un proyecto abierto. */
+  .dato { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .dato p { margin: 0; }
+  .dato .gris-3 { font: var(--estilo-meta); }
+  .pasos { display: flex; flex-direction: column; }
+  .paso-hecho { display: flex; gap: var(--esp-3); align-items: baseline; padding: var(--esp-2) 0; }
+  .paso-hecho + .paso-hecho { border-top: 1px solid var(--borde-suave); }
+  .paso-hecho .que { flex: 1; min-width: 0; }
+  .paso-hecho .meta { font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+  .preg { display: flex; flex-direction: column; gap: 2px; padding: var(--esp-2) 0; text-decoration: none; color: inherit; }
+  .preg + .preg { border-top: 1px solid var(--borde-suave); }
+  .preg .linea { display: flex; gap: var(--esp-2); align-items: baseline; }
+
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel"><h1>Proyectos</h1></header>
+    <div class="cuerpo-cel">
+      <div class="proyectos">
+        <a class="proy" href="#proyecto">
+          <span class="logo">Al</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Alfa</span>
+            <span class="linea">Construcción · Paquetes · I-16</span>
+            <span class="senal verde"><i data-ic="robot"></i>Avanza solo: la migración de los paquetes</span>
+          </span>
+          <span class="cuenta frena">2</span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Be</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Beta</span>
+            <span class="linea">Operación · Etiquetas · 4. UX</span>
+          </span>
+          <span class="cuenta">1</span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Ga</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Gamma</span>
+            <span class="linea">Exploración</span>
+            <span class="senal verde"><i data-ic="robot"></i>Avanza solo: las fuentes de la exploración</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">De</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Delta</span>
+            <span class="linea">Operación</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Ép</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Épsilon, un nombre de proyecto bastante largo</span>
+            <span class="linea">Idea cruda</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Ze</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Zeta</span>
+            <span class="linea">Definición y alcance</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Et</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Eta</span>
+            <span class="linea">Idea cruda</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    <nav class="abajo-cel">
+      <a class="elegida" href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Tus proyectos</figcaption>
+</figure>
+
+<figure class="estado-cel" id="proyecto">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+      <a class="boton solo-icono" href="movil-ideas.html" aria-label="Anotar una idea en Alfa"><i data-ic="ideas"></i></a>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Paquetes</b> · 7. Construcción · I-16</p>
+        <p class="gris">Migrar los paquetes guardados al formato nuevo sin perder las piezas elegidas.</p>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan <span class="cuenta frena">2</span></h2>
+        <div>
+          <a class="preg" href="movil-bandeja.html">
+            <span class="linea"><span class="cuenta">Q-41</span><span class="senal ambar">Frena</span></span>
+            <span>¿Los paquetes viejos se migran solos o te pregunto uno por uno?</span>
+          </a>
+          <a class="preg" href="movil-bandeja.html">
+            <span class="linea"><span class="cuenta">Q-40</span><span class="senal">prueba</span></span>
+            <span>Probá comparar dos paquetes lado a lado</span>
+          </a>
+        </div>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Avanzó solo</h2>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Leer los paquetes guardados y contar los que cambian</span><span class="meta">08:12</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Las pruebas de la migración</span><span class="meta">07:40</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="robot"></i></span><span class="que">Ahora: la migración de los paquetes</span><span class="meta">en curso</span></div>
+        </div>
+      </section>
+    </div>
+    <nav class="abajo-cel">
+      <a class="elegida" href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Un proyecto</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular sin-pc">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel"><h1>Proyectos</h1></header>
+    <div class="cuerpo-cel">
+      <div class="recuadro">
+        <i data-ic="info"></i>
+        <div class="cuerpo-recuadro">
+          <strong>Tu PC no responde</strong>
+          <span>Lo que ves es de hoy a las 07:58. Lo que anotes o contestes se manda cuando vuelva.</span>
+          <div class="acciones-recuadro"><button class="boton secundario chico"><i data-ic="sync"></i>Reintentar</button></div>
+        </div>
+      </div>
+      <div class="proyectos">
+        <a class="proy" href="#proyecto">
+          <span class="logo">Al</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Alfa</span>
+            <span class="linea">Construcción · Paquetes · I-16</span>
+          </span>
+          <span class="cuenta frena">2</span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Be</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Beta</span>
+            <span class="linea">Operación · Etiquetas · 4. UX</span>
+          </span>
+          <span class="cuenta">1</span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Ga</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Gamma</span>
+            <span class="linea">Exploración</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">De</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Delta</span>
+            <span class="linea">Operación</span>
+          </span>
+        </a>
+        <a class="proy" href="#proyecto">
+          <span class="logo">Ép</span>
+          <span class="cuerpo-p">
+            <span class="nombre">Épsilon, un nombre de proyecto bastante largo</span>
+            <span class="linea">Idea cruda</span>
+          </span>
+        </a>
+      </div>
+    </div>
+    <nav class="abajo-cel">
+      <a class="elegida" href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Sin la PC</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

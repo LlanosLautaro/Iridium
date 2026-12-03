@@ -44,13 +44,14 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 3. Parte 3: la definición escrita, espera Q-368 (T-157; las partes 1 y 2 hechas, probadas en Q-354 y con su calidad el 2026-12-02) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 4. UX (la investigación, T-13, hecha el 2026-12-03) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 4. UX hecha (las maquetas del celular), espera Q-371; sigue el diseño técnico | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | 7. Construcción (OA-I1, el chat con Codex, OA-I2, Codex en el avance solo, y OA-I3, sus conectores y su sesión, hechas; esperan Q-366, Q-369 y Q-370; la calidad, OA-I4, hecha; T-175) | en curso |
 | Plugins (`modulos/plugins/estado.md`) | sección | 1. Propuesta | pendiente |
 | Demo (`modulos/demo/estado.md`) | sección | 1. Propuesta | pendiente |
 | Novedades (`modulos/novedades/estado.md`) | sección | 4. UX (las maquetas del changelog) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-03, las maquetas del celular** (frente Android, paso 4): en Diseño, el grupo «Celular (propuesta)» muestra la app del celular, cada pantalla en tres celulares con sus estados: emparejar (escanear o escribir el código de la PC, y qué mirar si no la encuentra), Proyectos (una fila por proyecto con lo que te espera y lo que avanza solo, un proyecto abierto y sin la PC), la Bandeja (las preguntas de todos los proyectos; una decisión y una prueba, cada una en su pantalla) e Ideas (anotar con foto de la cámara o la galería, la lista y lo que queda en espera sin la PC). En la PC, una pestaña nueva, Ajustes › Celular, con el código y después el celular con Quitar. Detalle: `modulos/android/ux.md`. Se miran en Q-371.
 **2026-12-03, Codex cuando algo falta** (OA-I4, la calidad, D-246): si un proyecto tiene elegido un modelo de Codex y Codex deja de estar (sin sesión, sin ese modelo o sin su programa), el chat nuevo trabaja con Claude y con «/», como ya mostraba el selector; antes se iba igual a Codex y fallaba. Una conversación de Codex que Codex ya no tiene (borrada desde su app) lo dice y propone una nueva. Sin sesión, sin uso o sin conexión, el aviso nombra a Codex (sin sesión, con dónde iniciarla) y no toca lo de Claude: antes, Codex sin sesión hacía creer a Iridium que Claude había perdido la suya. Probado con el Codex falso y, sin gastar, con el real. No pide prueba aparte: va con Q-366, Q-369 y Q-370.
 **2026-12-03, Codex con sus conectores y su sesión desde Iridium** (OA-I3, D-245): en un chat con Codex ya no aparece «/» (Codex no tiene comandos: lo que empieza con «/» le llega como texto), y el uso de Codex del selector se pone al día después de cada respuesta. En Ajustes › Capacidades hay una fila Codex con tu plan y tu uso (o, sin sesión, «Iniciar sesión con ChatGPT», que abre el navegador) y «Conectores de Codex» con Conectar y su interruptor. «Usar la PC» y «Navegador» ahora valen también para Codex: apagados, como vienen, Codex no usa la PC ni el navegador desde Iridium, aunque la app de Codex los tenga prendidos (no se toca su configuración). Probado con el Codex falso y, sin gastar, con el real. Se prueba en Q-370.
 **2026-12-03, Codex también avanza solo** (OA-I2, D-244): en Ajustes › Capacidades › Avance solo aparece «Trabaja con»: Claude (como hasta ahora) o la IA de cada proyecto. Con la segunda, los proyectos donde elegiste un modelo de Codex avanzan solos con Codex y gastan su uso, no el de Claude; si a una IA se le acaba el uso, la otra sigue. El control le devuelve a Codex lo mal escrito, igual que a Claude. Probado con el Codex falso, sin gastar tu uso gratis. Se mira en Q-369.
@@ -58,6 +59,15 @@
 **2026-12-03, por qué no avanzaban solos los frentes de Iridium** (D-243): el avance solo anda (el 2 de diciembre tomó más de 30 pasos en tus proyectos), pero en Iridium (1) mientras usás un chat del proyecto, el motor no toma nada de él, a propósito; (2) las maquetas de Android y la parte 3 de En paralelo decían «pueden ir solas» sin la marca `sola` en su ruta, que es lo único que lee: marcadas; y (3) el motor elegía lo chico primero de cualquier lugar de la ruta y en OpenAI habría hecho la calidad antes de construir. Ahora toma de cada frente el primer paso `sola` de su ruta, y el robot de la tarjeta dice lo mismo. Entra con la próxima versión, que Iridium arma solo. Se mira en Q-367.
 
 ## Preguntas abiertas
+- **Q-371 — Mirá las maquetas de la app del celular**
+  Tipo: prueba · Frente: Android
+  Contexto: Iridium › Diseño › Celular (propuesta); cada maqueta muestra sus estados en celulares uno al lado del otro. Detalle: `modulos/android/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
+  - [ ] Emparejar se entiende: en la PC, Ajustes › Celular muestra el código; en el celular se escanea o se escribe, y si no encuentra la PC dice qué mirar
+  - [ ] Proyectos muestra lo que necesitás de un vistazo: qué te espera (en naranja) y qué avanza solo; tocar uno muestra lo de ahora, sus preguntas y lo que avanzó
+  - [ ] Contestar una decisión o una prueba en su propia pantalla, con el botón abajo, se ve cómodo para el pulgar
+  - [ ] Anotar una idea con foto (Cámara o Galería) y elegir el proyecto arriba es lo que querés
+  - [ ] Que las tres pestañas de abajo sean Proyectos, Bandeja e Ideas te parece bien
+
 - **Q-370 — Probá Codex en Ajustes › Capacidades y en el chat**
   Tipo: prueba · Frente: OpenAI
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). No gasta uso salvo el mensaje de la segunda casilla (cerca del 1 % del mes gratis). Detalle: D-245.
@@ -120,7 +130,7 @@
   - [ ] En el chat de la derecha dice «Sobre la entrada …» y ‹ Biblioteca vuelve a la lista
 
 ## Próximo paso
-Con Q-367, ver si el avance solo tomó pasos de Iridium (si no, mirar el registro del día y `arranques.json`, D-243). Con Q-366, Q-369 y Q-370, cerrar OA-I1 a OA-I3 y el frente OpenAI (la calidad, OA-I4, ya está; al cerrar, subir la versión, D-182). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Con Q-368, la UX y el diseño técnico de la parte 3 de En paralelo (T-157; `modulos/paralelo/estado.md` › Próximo paso). Puede ir sola: las maquetas de Android en pantalla chica (emparejar, Inicio, la Bandeja e Ideas, con su `Q-n`).
+Con Q-367, ver si el avance solo tomó pasos de Iridium (si no, mirar el registro del día y `arranques.json`, D-243). Con Q-366, Q-369 y Q-370, cerrar OA-I1 a OA-I3 y el frente OpenAI (la calidad, OA-I4, ya está; al cerrar, subir la versión, D-182). También: con Q-355 cerrar PL-I3 y con Q-362, PL-I4 (Biblioteca). Con Q-360, pasar al código la maqueta de la IA trabajando (Paridad, T-140 y T-141). Con Q-368, la UX y el diseño técnico de la parte 3 de En paralelo (T-157; `modulos/paralelo/estado.md` › Próximo paso). Con Q-371, corregir las maquetas de Android y pasar a su diseño técnico.
 **Leer antes:** las respuestas de las `Q-n` que lleguen; para OA-I4, `modulos/openai/estado.md` y `modulos/openai/diseno-tecnico.md`; `modulos/paridad/estado.md` para T-140 y T-141; para Android, `modulos/android/estado.md` › Próximo paso.
 
 ## Hitos con huecos aceptados

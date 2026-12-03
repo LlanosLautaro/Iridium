@@ -1,0 +1,62 @@
+/* Las maquetas del celular (frente Android): cada pantalla se dibuja en uno o más celulares de 360×780, uno al lado
+   del otro con su estado debajo, sobre el lienzo de 1440×900. Adentro valen los mismos tokens y las mismas piezas, con
+   las medidas del dedo: lo que se toca mide 44px como mínimo, las filas 56px y la letra sube un punto (la app del
+   celular reusa las piezas de Iridium; cómo, se fija en el diseño técnico). Sin colores escritos. */
+
+body.celulares { display: flex; align-items: center; justify-content: center; gap: var(--esp-7); }
+
+.estado-cel { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); }
+.estado-cel > figcaption { font: var(--estilo-meta); color: var(--texto-3); }
+
+.celular {
+  /* Las medidas del dedo. Los estilos de texto se repiten porque toman el tamaño donde se definen. */
+  --tam-chico: 13px;
+  --tam-base: 15px;
+  --tam-lectura: 16px;
+  --tam-titulo: 18px;
+  --tam-grande: 24px;
+  --estilo-documento: 600 var(--tam-grande)/1.25 var(--ui);
+  --estilo-titulo: 600 var(--tam-titulo)/1.35 var(--ui);
+  --estilo-lectura: 400 var(--tam-lectura)/1.6 var(--ui);
+  --estilo-cuerpo: 400 var(--tam-base)/1.5 var(--ui);
+  --estilo-boton: 500 var(--tam-base)/1 var(--ui);
+  --estilo-control: 400 var(--tam-base)/1 var(--ui);
+  --estilo-rotulo: 500 var(--tam-chico)/1.5 var(--ui);
+  --estilo-meta: 400 var(--tam-chico)/1.5 var(--ui);
+  --estilo-codigo: 400 var(--tam-chico)/1.5 var(--mono);
+  --alto-control: 44px;
+  --alto-control-chico: 36px;
+  --alto-campo: 48px;
+  --alto-campo-chico: 40px;
+  --alto-fila: 56px;
+
+  width: 360px; height: 780px; flex: none; position: relative; overflow: hidden;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--borde-fuerte); border-radius: 36px; background: var(--fondo);
+  font: var(--estilo-cuerpo); color: var(--texto);
+}
+.celular .boton { font: var(--estilo-boton); }
+.celular .boton .ic { width: 18px; height: 18px; }
+.celular .boton.solo-icono .ic { width: 22px; height: 22px; }
+
+/* La barra del sistema (la hora), la cabecera de la pantalla y la barra de abajo. */
+.sistema { height: 32px; flex: none; display: flex; align-items: center; justify-content: center; font: var(--estilo-meta); color: var(--texto-2); }
+.cab-cel { flex: none; display: flex; align-items: center; gap: var(--esp-2); min-height: 56px; padding: 0 var(--esp-4); }
+.cab-cel h1 { margin: 0; font: var(--estilo-documento); flex: 1; min-width: 0; }
+.cab-cel h1.chico { font: var(--estilo-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cab-cel .volver { margin-left: calc(-1 * var(--esp-2)); }
+.cuerpo-cel { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-2) var(--esp-4) var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-5); }
+.cuerpo-cel::-webkit-scrollbar { width: 0; }
+/* Los filtros de arriba, en una fila que se corre de costado. */
+.filtros-cel { overflow-x: auto; margin-top: calc(-1 * var(--esp-2)); flex: none; }
+.filtros-cel::-webkit-scrollbar { height: 0; }
+.filtros-cel .filtro { white-space: nowrap; }
+.pie-cel { flex: none; display: flex; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4) var(--esp-4); border-top: 1px solid var(--borde-suave); }
+.pie-cel .boton { flex: 1; justify-content: center; }
+
+.abajo-cel { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); height: 64px; border-top: 1px solid var(--borde-suave); padding-bottom: var(--esp-2); }
+.abajo-cel a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: var(--texto-3); font: var(--estilo-meta); position: relative; }
+.abajo-cel a .ic { width: 22px; height: 22px; }
+.abajo-cel a.elegida { color: var(--texto); }
+.abajo-cel a.elegida .ic { color: var(--acento); }
+.abajo-cel a .cuenta { position: absolute; top: 6px; left: calc(50% + 14px); }

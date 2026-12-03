@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Ideas</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Ideas en el celular (frente Android, definicion.md › Must): anotar una idea en un proyecto o suelta, con foto de
+     la cámara o la galería, en el momento. Va al mismo lugar que en la PC (Ideas del proyecto o del inicio); revisar,
+     aprobar o hablar de una idea sigue en la PC. Sin la PC, queda en espera y se manda sola cuando vuelve. */
+  .anotar-cel { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .anotar-cel .area { min-height: 120px; font: var(--estilo-cuerpo); }
+  .fotos { display: flex; gap: var(--esp-2); }
+  .foto { width: 88px; height: 88px; border-radius: var(--radio-bloque); border: 1px solid var(--borde); background: var(--elevado); position: relative; overflow: hidden; }
+  .foto::before { content: ""; position: absolute; inset: auto 0 0 0; height: 44%; background: var(--borde-fuerte); clip-path: polygon(0 100%, 0 45%, 30% 0, 55% 55%, 75% 25%, 100% 70%, 100% 100%); }
+  .foto .quitar { position: absolute; top: var(--esp-1); right: var(--esp-1); width: 28px; height: 28px; border-radius: var(--radio-pildora); background: var(--velo); border: 0; color: var(--texto); display: grid; place-items: center; }
+  .foto .quitar .ic { width: 14px; height: 14px; }
+  .agregar { display: flex; gap: var(--esp-2); }
+  .agregar .boton { flex: 1; justify-content: center; }
+
+  .ideas-lista { display: flex; flex-direction: column; }
+  .idea { display: flex; gap: var(--esp-3); padding: var(--esp-3) 0; align-items: flex-start; }
+  .idea + .idea { border-top: 1px solid var(--borde-suave); }
+  .idea .ic-idea { color: var(--texto-3); margin-top: 3px; }
+  .idea.aprobada .ic-idea { color: var(--bien); }
+  .idea .cuerpo-i { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .idea .linea { font: var(--estilo-meta); color: var(--texto-3); display: flex; gap: var(--esp-2); align-items: center; }
+  .idea .mini { width: 44px; height: 44px; flex: none; border-radius: var(--radio-control); border: 1px solid var(--borde); background: var(--elevado); position: relative; overflow: hidden; }
+  .idea .mini::before { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: var(--borde-fuerte); clip-path: polygon(0 100%, 0 45%, 30% 0, 55% 55%, 75% 25%, 100% 70%, 100% 100%); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="anotar">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#lista" aria-label="Cerrar sin guardar"><i data-ic="cerrar"></i></a>
+      <h1 class="chico">Anotar una idea</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="anotar-cel">
+        <label class="etiqueta-campo">Dónde
+          <select class="selector"><option>Alfa</option><option>Suelta, sin proyecto</option><option>Beta</option><option>Gamma</option><option>Iridium</option></select>
+        </label>
+        <textarea class="area" aria-label="La idea">Que el comparador marque en rojo las piezas que cambian entre los dos paquetes, como en esta foto del cuaderno</textarea>
+        <div class="fotos">
+          <span class="foto" role="img" aria-label="Foto de la cámara"><button class="quitar" aria-label="Quitar la foto"><i data-ic="cerrar"></i></button></span>
+        </div>
+        <div class="agregar">
+          <button class="boton secundario"><i data-ic="camara"></i>Cámara</button>
+          <button class="boton secundario"><i data-ic="imagen"></i>Galería</button>
+        </div>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton principal">Guardar la idea</button></div>
+  </div>
+  <figcaption>Anotar, con foto</figcaption>
+</figure>
+
+<figure class="estado-cel" id="lista">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <h1>Ideas</h1>
+      <a class="boton secundario chico" href="#anotar"><i data-ic="mas"></i>Anotar</a>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="filtros filtros-cel">
+        <button class="filtro elegido">Alfa</button>
+        <button class="filtro">Sueltas</button>
+        <button class="filtro">Beta</button>
+        <button class="filtro">Gamma</button>
+      </div>
+      <div class="ideas-lista">
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes</span><span class="linea">hoy, 09:40</span></span><span class="mini" role="img" aria-label="Foto"></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="abrir"></i></span><span class="cuerpo-i"><span>texture-packer/texture-packer</span><span class="linea">github.com · para revisar · ayer</span></span></div>
+        <div class="idea aprobada"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Exportar un paquete armado como .zip para compartirlo</span><span class="linea">aprobada · T-31 · 28 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="robot"></i></span><span class="cuerpo-i"><span>Guardar qué paquetes se compararon la última vez</span><span class="linea">de la IA · T-29 · 26 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Una vista previa de cada paquete con un bloque de cada tipo, sin abrir el juego</span><span class="linea">24 nov</span></span></div>
+      </div>
+    </div>
+    <nav class="abajo-cel">
+      <a href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a class="elegida" href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Las ideas de un proyecto</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <h1>Ideas</h1>
+      <a class="boton secundario chico" href="#anotar"><i data-ic="mas"></i>Anotar</a>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="recuadro">
+        <i data-ic="info"></i>
+        <div class="cuerpo-recuadro">
+          <strong>Tu PC no responde</strong>
+          <span>Lo que anotes queda en espera y se manda cuando vuelva.</span>
+        </div>
+      </div>
+      <div class="ideas-lista">
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes</span><span class="linea"><span class="senal"><i data-ic="reloj"></i>En espera</span></span></span><span class="mini" role="img" aria-label="Foto"></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="abrir"></i></span><span class="cuerpo-i"><span>texture-packer/texture-packer</span><span class="linea">github.com · para revisar · ayer</span></span></div>
+        <div class="idea aprobada"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Exportar un paquete armado como .zip para compartirlo</span><span class="linea">aprobada · T-31 · 28 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="robot"></i></span><span class="cuerpo-i"><span>Guardar qué paquetes se compararon la última vez</span><span class="linea">de la IA · T-29 · 26 nov</span></span></div>
+      </div>
+    </div>
+    <nav class="abajo-cel">
+      <a href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a class="elegida" href="movil-ideas.html"><i data-ic="ideas"></i>Ideas</a>
+    </nav>
+  </div>
+  <figcaption>Sin la PC: en espera</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Emparejar</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Emparejar (frente Android, definicion.md › Must): una sola vez, la PC muestra un código en Ajustes › Celular y el
+     celular lo escanea o lo escribe. Después la app abre directo en Proyectos. Si no encuentra la PC, dice qué mirar. */
+  .bienvenida { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--esp-4); padding: 0 var(--esp-5); }
+  .bienvenida h1 { margin: 0; font: var(--estilo-documento); }
+  .bienvenida p { margin: 0; color: var(--texto-2); }
+  .bienvenida .marca { width: 56px; height: 56px; border-radius: var(--radio-tarjeta); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); }
+  .bienvenida .marca .ic { width: 28px; height: 28px; }
+  .pasos-pc { margin: 0; padding-left: var(--esp-5); color: var(--texto-2); display: flex; flex-direction: column; gap: var(--esp-1); }
+  .pasos-pc b { color: var(--texto); font-weight: 500; }
+  .acciones-cel { flex: none; display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-4); }
+  .acciones-cel .boton { justify-content: center; }
+
+  .codigo-cel { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .codigo-cel p { margin: 0; color: var(--texto-2); }
+  .casillas-codigo { display: grid; grid-template-columns: repeat(3, 1fr) var(--esp-3) repeat(3, 1fr); gap: var(--esp-2); align-items: center; }
+  .casillas-codigo span { height: 56px; border: 1px solid var(--borde-control); border-radius: var(--radio-control); display: grid; place-items: center; font: 500 var(--tam-titulo)/1 var(--mono); }
+  .casillas-codigo span.foco { border-color: var(--texto-2); }
+  .casillas-codigo i { height: 1px; background: var(--borde-control); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <div class="bienvenida">
+      <span class="marca"><i data-ic="celular"></i></span>
+      <h1>Emparejá con tu PC</h1>
+      <ol class="pasos-pc">
+        <li>En la PC, abrí <b>Iridium › Ajustes › Celular</b></li>
+        <li>Tocá <b>Emparejar un celular</b></li>
+        <li>Escaneá el código o escribilo acá</li>
+      </ol>
+    </div>
+    <div class="acciones-cel">
+      <button class="boton principal"><i data-ic="qr"></i>Escanear el código</button>
+      <a class="boton sin-fondo" href="#escribir">Escribir el código</a>
+    </div>
+  </div>
+  <figcaption>La primera vez</figcaption>
+</figure>
+
+<figure class="estado-cel" id="escribir">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Escribir el código</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="codigo-cel">
+        <p>Las seis letras y números que muestra la PC.</p>
+        <div class="casillas-codigo" aria-label="Código">
+          <span>K</span><span>7</span><span>Q</span><i></i><span>4</span><span class="foco"></span><span></span>
+        </div>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton principal">Emparejar</button></div>
+  </div>
+  <figcaption>Escribiendo el código</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema">9:41</div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Emparejar</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="recuadro error">
+        <i data-ic="error"></i>
+        <div class="cuerpo-recuadro">
+          <strong>No encuentro tu PC</strong>
+          <span>Mirá que la PC esté prendida con Iridium abierta, y que Tailscale esté conectado en los dos.</span>
+          <div class="acciones-recuadro"><button class="boton secundario chico"><i data-ic="sync"></i>Reintentar</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Sin encontrar la PC</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-358 B: una app Android propia, D-237) | `propuesta.md` |
 | 2. Definición | hecho (Q-359 A, D-238) | `definicion.md` |
 | 3. Investigación | hecho (T-13, 2026-12-03) | `investigacion.md` |
-| 4. UX | en curso | `ux.md` |
+| 4. UX | hecho, espera Q-371 (las maquetas en Diseño › Celular) | `ux.md` |
 | 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,15 +19,15 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-**Abierto el 2026-12-02 (D-234)** con T-9, T-8, T-13 y T-14. **Propuesta decidida (Q-358, D-237):** una app Android propia que le habla a la Iridium de tu PC por la red privada; la IA sigue en la PC. **Definición escrita** (`definicion.md`): lo primero es emparejar, Inicio, la Bandeja, anotar ideas con foto y los avisos; el chat del proyecto, Compartir y el APK, después. **Aprobada en Q-359 (D-238)**; los términos ya están en el glosario. Lo que toca es provisional: se fija en el diseño técnico. **Investigación hecha (2026-12-03, `investigacion.md`):** en Argentina la verificación de Android todavía no rige; el APK se instala como siempre y conviene registrarlo gratis (cuenta limitada, sin documento) antes de 2027 para que se pueda actualizar solo. Remote Control no cubre la Bandeja ni las ideas, y Dispatch se está retirando: la app propia sigue haciendo falta. Tailscale publica Iridium solo en tu red con `tailscale serve`; los avisos, recomendado un servidor propio en la PC con UnifiedPush; la app, recomendada con Capacitor (reusa las piezas). En la PC faltan Tailscale, Java y el SDK de Android: pasos tuyos antes de emparejar.
+**Abierto el 2026-12-02 (D-234)** con T-9, T-8, T-13 y T-14. **Propuesta decidida (Q-358, D-237):** una app Android propia que le habla a la Iridium de tu PC por la red privada; la IA sigue en la PC. **Definición escrita** (`definicion.md`): lo primero es emparejar, Inicio, la Bandeja, anotar ideas con foto y los avisos; el chat del proyecto, Compartir y el APK, después. **Aprobada en Q-359 (D-238)**; los términos ya están en el glosario. Lo que toca es provisional: se fija en el diseño técnico. **Investigación hecha (2026-12-03, `investigacion.md`):** en Argentina la verificación de Android todavía no rige; el APK se instala como siempre y conviene registrarlo gratis (cuenta limitada, sin documento) antes de 2027 para que se pueda actualizar solo. Remote Control no cubre la Bandeja ni las ideas, y Dispatch se está retirando: la app propia sigue haciendo falta. Tailscale publica Iridium solo en tu red con `tailscale serve`; los avisos, recomendado un servidor propio en la PC con UnifiedPush; la app, recomendada con Capacitor (reusa las piezas). En la PC faltan Tailscale, Java y el SDK de Android: pasos tuyos antes de emparejar. **UX hecha (2026-12-03, `ux.md`):** seis maquetas en Diseño › Celular (propuesta): emparejar (en el celular y en Ajustes › Celular de la PC), Proyectos, la Bandeja (una decisión y una prueba, cada una en su pantalla) e Ideas (anotar con foto), cada una con el estado sin la PC; tres pestañas abajo (Proyectos, Bandeja, Ideas) y las medidas del dedo con los mismos tokens. Espera Q-371.
 
 ## Ruta
 - [x] Elegir cómo llega Iridium al celular: una app Android propia (Q-358, D-237)
 - [x] Escribir qué se ve y qué se puede hacer desde el celular (`definicion.md`)
 - [x] Aprobar la definición y qué entra primero (Q-359, D-238)
 - [x] Investigar lo que ya existe y lo que frena: Remote Control y Dispatch de Claude, Tailscale fuera de casa, los avisos y la verificación de Android de 2027 (T-13, `investigacion.md`)
-- [ ] Las maquetas en pantalla chica: emparejar, Inicio, la Bandeja e Ideas (grande, sola)
-- [ ] El diseño técnico: con qué se escribe la app y cómo la PC ofrece Iridium a tu red privada, con emparejamiento (mediano)
+- [x] Las maquetas en pantalla chica: emparejar, Inicio, la Bandeja e Ideas (`ux.md`, Diseño › Celular)
+- [ ] El diseño técnico: con qué se escribe la app y cómo la PC ofrece Iridium a tu red privada, con emparejamiento (Q-371, mediano)
 - [ ] Emparejar y ver tus proyectos desde el celular (grande)
 - [ ] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (grande)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
@@ -47,5 +47,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Las maquetas en pantalla chica (puede ir sola): emparejar, Inicio, la Bandeja e Ideas, en Diseño, con su `Q-n` para mirarlas. Después, el diseño técnico con la `Q-n` de con qué se escribe la app y cómo llegan los avisos.
-**Leer antes:** `definicion.md`, `investigacion.md` › Resumen y la Biblioteca (`iridium:biblioteca`) antes de diseñar.
+Con Q-371 (las maquetas), corregir lo que marque y pasar al diseño técnico: con qué se escribe la app (Capacitor, recomendado), cómo la PC ofrece Iridium por Tailscale con el emparejamiento y cómo llegan los avisos, con su `Q-n`.
+**Leer antes:** `ux.md`, `investigacion.md` › Resumen, `../../05-arquitectura.md` y la respuesta de Q-371.

@@ -1,0 +1,71 @@
+# UX del módulo: Android
+
+**Fecha:** 2026-12-03
+> Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Base: `definicion.md` › Must; `investigacion.md` › Resumen.
+
+Las maquetas están en Diseño, grupo **Celular (propuesta)**: `movil-emparejar`, `movil-inicio`, `movil-bandeja`, `movil-ideas` (cada una con sus estados en celulares uno al lado del otro) y, en la PC, `movil-emparejar-pc` y `movil-emparejado-pc`. Se miran en Q-371.
+
+## Puntos de entrada y salida
+- **Entrada:** la app del celular. La primera vez abre en Emparejar; después, en Proyectos. Un aviso (T-14, más adelante) abre la pregunta o el proyecto que nombra.
+- **En la PC:** Ajustes › Celular, una pestaña nueva entre Notificaciones y Proyectos.
+- **Salida:** no hay; se cierra como cualquier app.
+
+## Historias de usuario
+- AN-H1: Como usuario, quiero emparejar el celular con mi PC una sola vez, para que nadie más pueda hablarle.
+  - [ ] Con el código de la PC (escaneado o escrito) queda emparejado y abre en Proyectos.
+  - [ ] Si no encuentra la PC, dice qué mirar (la PC prendida con Iridium, Tailscale en los dos) y deja reintentar.
+  - [ ] Desde Ajustes › Celular, Quitar el celular le corta el acceso al instante.
+- AN-H2: Como usuario, quiero ver mis proyectos y qué espera de mí, para saber si tengo algo que hacer.
+  - [ ] Cada proyecto dice su hito o frente, cuántas preguntas espera (en naranja si alguna frena) y qué avanza solo.
+  - [ ] Un proyecto abierto muestra lo de ahora, lo que te espera y lo que avanzó solo.
+- AN-H3: Como usuario, quiero contestar las preguntas de todos los proyectos desde el celular, igual que en la PC.
+  - [ ] Una decisión, con sus opciones, la recomendada con su estrella, Otro y una nota.
+  - [ ] Una prueba, con sus casillas, una nota por casilla, Aprobar provisionalmente y Enviar.
+  - [ ] Lo contestado llega a la PC como si lo hubieras contestado ahí.
+- AN-H4: Como usuario, quiero anotar una idea en el momento, con una foto, en un proyecto o suelta.
+  - [ ] La idea aparece en Ideas del proyecto (o del inicio) en la PC.
+- AN-H5: Como usuario, quiero que sin la PC la app siga mostrando lo último y guarde lo que escribo.
+  - [ ] Un aviso de una línea dice desde cuándo es lo que ves; lo que anotes o contestes queda «En espera» y se manda solo cuando vuelve.
+
+## Flujos
+```
+Primera vez:  Emparejar ─┬─ Escanear el código ─┬─→ Proyectos
+                         └─ Escribir el código ─┘
+              sin encontrar la PC ─→ Reintentar
+Después:      Proyectos ─→ un proyecto ──→ una pregunta
+              Bandeja ───→ una pregunta ─→ Enviar
+              Ideas ─────→ Anotar ───────→ Guardar la idea
+```
+- **Emparejar:** en la PC, Ajustes › Celular › Emparejar un celular muestra un código QR y las mismas seis letras y números, que vencen a los cinco minutos (Cancelar los borra). En el celular, Escanear el código abre la cámara; Escribir el código, seis casillas. Emparejado, la PC muestra el celular con Quitar.
+- **Contestar:** tocar una pregunta de la Bandeja (o de un proyecto) la abre sola en la pantalla; Enviar la manda y vuelve a la lista. Lo escrito y no mandado se guarda al volver, como en la PC.
+- **Sin la PC:** cada pantalla muestra arriba «Tu PC no responde» con la hora de lo que ves (y Reintentar en Proyectos). Lo que mandás queda «En espera» en su lista y sale solo cuando la PC vuelve; la Bandeja lo muestra en «Respondidas, sin procesar».
+- **Errores:** el código vencido o equivocado se dice debajo de las casillas («El código venció: en la PC, tocá Emparejar un celular otra vez»); un celular quitado vuelve a Emparejar.
+
+## Pantallas
+Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que frena, en naranja) e **Ideas**. Lo que se abre desde una lista (un proyecto, una pregunta, Anotar) tapa la pestaña y vuelve con la flecha.
+
+### Emparejar (`movil-emparejar`, `movil-emparejar-pc`, `movil-emparejado-pc`)
+- Propósito: darle permiso al celular, una vez.
+- Estados: la primera vez · escribiendo el código · sin encontrar la PC; en la PC: el código para escanear · el celular emparejado.
+
+### Proyectos (`movil-inicio`)
+- Propósito: la grilla de la PC, una fila por proyecto (iniciales, nombre, hito o frente, la cuenta de preguntas y, en verde con el robot, qué avanza solo).
+- Un proyecto: **Ahora** (el frente, su paso y su Próximo paso), **Te esperan** (sus preguntas, que abren la pregunta) y **Avanzó solo** (los pasos de hoy con su hora). El foco de arriba a la derecha anota una idea en ese proyecto.
+- Estados: con datos · un proyecto · sin la PC. Sin proyectos: lo mismo que la grilla vacía de la PC.
+
+### Bandeja (`movil-bandeja`)
+- Propósito: las preguntas de todos los proyectos, como la Bandeja de la PC (Frenan, Sin responder, Respondidas sin procesar), con filtros por proyecto que se corren de costado.
+- Una pregunta: el código, el tipo y si frena; el título; «Mostrar detalles» con el contexto; y la respuesta. El botón de abajo queda fijo.
+- Estados: la lista · una decisión · una prueba · vacía («Nada te espera») · sin la PC (En espera).
+
+### Ideas (`movil-ideas`)
+- Propósito: anotar rápido. Anotar pide dónde (un proyecto o suelta, el último elegido primero), el texto y fotos de la Cámara o la Galería; Guardar la idea.
+- La lista muestra las ideas de un proyecto como en la PC (las de la IA con el robot, las aprobadas en verde, los enlaces para revisar); revisar, aprobar o hablar de una idea sigue en la PC.
+- Estados: anotar con foto · la lista · sin la PC (En espera).
+
+## Piezas de UI nuevas
+| Pieza | Por qué hace falta | Agregada al sistema |
+|---|---|---|
+| Las medidas del dedo (`pantallas/celular.css`) | Lo que se toca mide 44px como mínimo y la letra sube un punto; son los mismos tokens con otros valores | no (se decide en el diseño técnico, junto con cómo la app reusa las piezas) |
+| La barra de pestañas de abajo | La navegación del celular: tres secciones a mano del pulgar | no (al construir) |
+| Las casillas del código | Seis casillas para escribir el código de emparejar | no (al construir) |
