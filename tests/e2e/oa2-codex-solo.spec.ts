@@ -101,7 +101,7 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
-test('Ajustes: «Trabaja con» Claude o la IA de cada proyecto, solo con Codex en la PC (D-244)', async () => {
+test('Ajustes: «Trabaja con» elige el modelo del avance, de Claude o de Codex (D-252)', async () => {
   await writeFile(
     join(datos, 'config.json'),
     JSON.stringify({
@@ -115,25 +115,28 @@ test('Ajustes: «Trabaja con» Claude o la IA de cada proyecto, solo con Codex e
   await win.keyboard.press('Control+,')
   const dialogo = win.getByRole('dialog')
   await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
-  const grupo = dialogo.getByRole('radiogroup', { name: 'Con qué IA trabaja' })
-  await expect(grupo.getByRole('radio', { name: 'Claude' })).toBeChecked()
-  await grupo.getByRole('radio', { name: 'la IA de cada proyecto' }).check()
-  await expect.poll(async () => (await leerJson('config.json')).avanceSolo.ia).toBe('proyecto')
-  await expect(dialogo).toContainText('los que tienen un modelo de Codex elegido trabajan con Codex')
-  await grupo.scrollIntoViewIfNeeded()
+  const menu = dialogo.getByRole('combobox', { name: 'Trabaja con' })
+  await expect(menu).toHaveValue('')
+  await expect(menu.locator('optgroup[label="OpenAI · Codex"] option')).toHaveText(['GPT falso mini'])
+  await menu.selectOption({ label: 'GPT falso mini' })
+  await expect
+    .poll(async () => (await leerJson('config.json')).avanceSolo.modelo)
+    .toBe('codex:gpt-falso-mini')
+  await expect(dialogo).toContainText('todos los proyectos trabajan con Codex')
+  await menu.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/oa2-ajustes.png' })
   await app.close()
 })
 
-test('con la IA de cada proyecto, el paso de Alfa (con un modelo de Codex) avanza con Codex (D-244)', async () => {
+test('con un modelo de Codex para el avance, el paso de Alfa (con uno de Claude) avanza con Codex (D-252)', async () => {
   const alfa = join(raiz, 'Alfa')
   await writeFile(
     join(datos, 'config.json'),
     JSON.stringify({
       version: 1,
       raiz,
-      avanceSolo: { ...avance, ia: 'proyecto' },
-      ajustesIa: { [alfa]: { modelo: 'codex:gpt-falso-mini', esfuerzo: 'low' } },
+      avanceSolo: { ...avance, modelo: 'codex:gpt-falso-mini' },
+      ajustesIa: { [alfa]: { modelo: 'claude-falso', esfuerzo: null } },
     }),
   )
   const { app, win } = await abrir()

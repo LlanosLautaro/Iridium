@@ -3,12 +3,13 @@
 // con el paso elegido. Hasta «A la vez» pasos en marcha, cada uno en un proyecto distinto, y a lo sumo uno nuevo por
 // mirada. Lo que tomó va a `arranques.json` (momento `avance`) con el uso al empezar; al terminar cada sesión, el de
 // después.
-import type {
-  AjusteAvance,
-  AvanceApagado,
-  TamanoPaso,
-  UsoSuscripcion,
-  VentanaUso,
+import {
+  type AjusteAvance,
+  type AvanceApagado,
+  esDeCodex,
+  type TamanoPaso,
+  type UsoSuscripcion,
+  type VentanaUso,
 } from '../../compartido/puente'
 import {
   apagado,
@@ -57,8 +58,8 @@ export interface DependenciasAvance {
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
   /**
-   * Con qué IA trabaja el proyecto: la del modelo que eligió (OA-I2, D-244). Sin esto, o con el ajuste en Claude, todo va
-   * con Claude.
+   * Con qué IA trabaja el proyecto (OA-I2): la del modelo elegido para el avance solo (D-252), si Codex lo ofrece hoy.
+   * Sin esto, o con un modelo de Claude, todo va con Claude.
    */
   iaDelProyecto?: (ruta: string) => Promise<Ia>
   /** El uso de Codex leído de nuevo, sin gastar; null si no hay Codex con cuenta o no se pudo leer. */
@@ -207,9 +208,9 @@ export class AvanceSolo {
   private async tomar(): Promise<void> {
     if (this.d.quieto?.()) return
     const ajuste = await this.d.ajuste()
-    // Con «La de cada proyecto» y Codex en la PC, los proyectos con un modelo de Codex van con Codex (D-244).
+    // Con un modelo de Codex elegido para el avance y Codex en la PC, va con Codex (D-252).
     const conCodex =
-      ajuste.ia === 'proyecto' && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
+      esDeCodex(ajuste.modelo) && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
     const esperaClaude = this.ahora() < this.esperaHasta.claude
     const esperaCodex = this.ahora() < this.esperaHasta.codex
     if (esperaClaude && (!conCodex || esperaCodex)) return

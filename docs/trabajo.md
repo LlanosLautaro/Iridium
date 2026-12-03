@@ -713,9 +713,10 @@ Desde el menú de la tarjeta, Skills › Framework y Archivos, Pasar al framewor
 Hecho el 2026-11-26: Actualizar al framework (menú de la tarjeta, Skills › Framework y el recuadro de una carpeta simple) ya no manda nada: abre el proyecto en una conversación nueva («Conversación nueva», con Volver a la anterior) y deja citado «Framework · Pasar al framework» arriba del campo; sale cuando lo mandás, solo o con lo que escribas. Mientras la IA lo pasa, Skills › Framework sigue diciendo «Actualizando…».
 
 ## T-140 — Los mensajes intermedios de la IA, con otra letra que la respuesta final
-Estado: pendiente · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
+Estado: descartado · Frente: Paridad · Idea: usuario · Fecha: 2026-11-25 · Origen: R-110
 Evaluada el 2026-11-27: chico, del Núcleo (la conversación). Primero una maqueta de la conversación con los mensajes intermedios más chicos y apagados, que tenés que mirar; con tu visto bueno, pasarla al código es chico y puede ir sola.
 Elegido el 2026-11-30: va junto con T-141, en la misma maqueta de la conversación.
+Descartada el 2026-12-03 (Q-360): el usuario quiere lo que la IA dice en el camino igual que la respuesta final, no apagado; queda como hoy. T-141 sigue.
 Hoy lo que la IA dice mientras trabaja («Ahora edito…») se ve igual que su respuesta final. Como en Claude Code o Codex, los intermedios irían más chicos o apagados, como si fuera respondiendo a medida que avanza; la respuesta final queda como está. Se prueba primero en una maqueta de la conversación.
 
 ## T-141 — Decir en vivo qué hace la IA («Buscando», «Leyendo», «Editando código»)
@@ -877,3 +878,8 @@ Elegir Codex en un chat de proyecto con la cuenta de ChatGPT y que trabaje como 
 ## T-176 — Que lo que sabe Iridium no dependa de una IA
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175
 Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA).
+
+## T-177 — El avance solo con el modelo que elegís en Ajustes
+Estado: hecho · Frente: OpenAI · Idea: usuario · Fecha: 2026-12-03 · Origen: Q-369
+En Q-369 el usuario pidió elegir su modelo favorito para el avance solo, una vez, en las opciones (D-252): «Trabaja con» pasa de «Claude · la IA de cada proyecto» a un menú con los modelos de Claude y de Codex que hay en la PC. Chico a mediano: el ajuste, el menú, el avance y la conversación que abre.
+Hecho el 2026-12-03 (OA-I2, D-252); se mira en Q-377.

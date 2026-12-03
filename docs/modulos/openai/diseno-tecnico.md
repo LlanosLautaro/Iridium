@@ -11,7 +11,7 @@
 | `src/compartido/puente.ts` | `ModeloIa.motor`, `PREFIJO_CODEX`, `esDeCodex` y `EstadoMotor.listo.codex` (plan y uso) |
 | `AjustesIa.tsx`, `Conversacion.tsx` | El selector con Claude y «OpenAI · Codex»; elegir la otra IA abre una conversación nueva; el subtítulo «con Codex» |
 | `app/avance.ts`, `core/avance.ts` (OA-I2) | El avance solo con dos IA (D-244): `iaDelProyecto` (por el modelo guardado) y `usoCodex` (la cuenta, sin gastar); `disponibleCodex` y lo libre de cada proyecto en `elegirPaso`; reserva y espera por IA; `arrancar` recibe la IA y la conversación la respeta (`iaAvance`) |
-| `marco/ajustes/AvanceSolo.tsx` (OA-I2) | «Trabaja con»: Claude o la IA de cada proyecto, solo con Codex en la PC |
+| `marco/ajustes/AvanceSolo.tsx` (OA-I2) | «Trabaja con»: un menú con los modelos de Claude y de Codex (D-252; antes, Claude o la IA de cada proyecto, D-244) |
 | `codex.ts` (OA-I3) | `capacidades` (los conectores, sin los complementos que trae Codex), `conectar` e `iniciarSesion` (abren el navegador y esperan el aviso de Codex), `configDeSesion` (la PC, el navegador y los conectores apagados en Iridium, por conversación) |
 | `repartidor.ts`, `ipc/puente.ts` (OA-I3) | Los conectores de las dos IA juntos, cada uno a la suya; `codexSinSesion`; el uso de Codex leído de nuevo al terminar su turno (`refrescarCodex`); `iniciarSesionCodex` |
 | `codex.ts`, `repartidor.ts` (OA-I4) | `perdida` (la conversación que Codex ya no tiene) y `sin-codex`; sin sesión al no arrancar, si la cuenta ya no es de ChatGPT; cuándo se libera el uso agotado; un modelo que ya no se ofrece, por el de la cuenta; sin Codex, `soloClaude` |

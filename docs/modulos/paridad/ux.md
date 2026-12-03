@@ -214,7 +214,7 @@ Ninguna: Ajuste, Fila (PZ), Señal e Interruptor del sistema. El control de esti
 > Maqueta: Diseño › Paridad (propuesta) › La IA trabajando (`diseno/pantallas/paridad-en-vivo.html`). Viene de R-110.
 
 ## Qué cambia
-- **Las notas de la IA en el camino** (lo que dice entre herramientas, «Ahora edito…») van en la letra chica de los metadatos y en el gris secundario, sobre el riel del proceso; la respuesta final queda en la letra de siempre. Así se lee como si fuera contando mientras trabaja, y lo que importa —la respuesta— resalta (T-140).
+- **Las notas de la IA en el camino** (lo que dice entre herramientas, «Ahora edito…») se ven igual que la respuesta final, con la misma letra y el mismo color, dentro del riel del proceso (Q-360: el usuario no las quiere apagadas; T-140 descartada).
 - **Lo que hace ahora** (T-141): el grupo de herramientas en marcha, el último del proceso, dice qué hace en palabras, con la ruedita verde de Trabajando: «Corriendo las pruebas `pnpm test`», y al lado cuántas usó antes en ese grupo («· 2 antes»); desplegado, la lista de lo ya hecho. Reemplaza a la línea «Trabajando · Leyó …» de abajo, que queda solo cuando todavía no usó ninguna herramienta. Los grupos ya cerrados (con una nota después) y el proceso de un turno terminado dicen lo de hoy: «Usó 3 herramientas».
 
 ## Los textos en vivo

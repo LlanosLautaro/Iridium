@@ -793,6 +793,15 @@ export function registrarPuente(s: Servicios): Puente {
     }
     return r
   }
+  /**
+   * El modelo elegido para el avance solo (T-177, D-252), si hoy se ofrece: uno que ya no está (Codex sin sesión, un
+   * modelo retirado) cuenta como sin elegir, el de Claude de cada proyecto (como D-246). Mientras no se sabe, vale.
+   */
+  const modeloDelAvance = async (): Promise<string | null> => {
+    const m = (await s.config.leer()).avanceSolo.modelo
+    if (m === null || estadoMotor.tipo !== 'listo') return m
+    return estadoMotor.modelos.some((x) => x.id === m) ? m : null
+  }
   // El avance solo (frente Frentes, D-178): con Iridium sin usar, toma de a un paso marcado `sola`.
   const avance = new AvanceSolo({
     ajuste: async () => (await s.config.leer()).avanceSolo,
@@ -808,9 +817,8 @@ export function registrarPuente(s: Servicios): Puente {
       const e = await motorListo()
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
-    // Con qué IA (OA-I2, D-244): la del modelo que el proyecto eligió; el ajuste decide si se usa.
-    iaDelProyecto: async (ruta) =>
-      esDeCodex((await s.config.leer()).ajustesIa[ruta]?.modelo) ? 'codex' : 'claude',
+    // Con qué IA (OA-I2, D-252): la del modelo elegido para el avance, igual en todos los proyectos.
+    iaDelProyecto: async () => (esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'),
     ...(s.cuentaCodex
       ? { usoCodex: async () => (await s.cuentaCodex?.().catch(() => null))?.uso ?? null }
       : {}),
@@ -819,7 +827,7 @@ export function registrarPuente(s: Servicios): Puente {
       return conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
-        { arranque: marca, motivo: 'avance', paso, ia },
+        { arranque: marca, motivo: 'avance', paso, ia, modelo: await modeloDelAvance() },
       )
     },
     archivo: s.arranques,

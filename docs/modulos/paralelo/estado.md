@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
-| 2. Definición | hecho (Q-348 A, D-226); la parte 3, escrita el 2026-12-03, espera Q-368 | `definicion.md` |
+| 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
 | 4. UX | hecho para las partes 1 (D-227) y 2 (D-233) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229) y 2 (D-233) | `diseno-tecnico.md` |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Parte 3, elegida (Q-368 A, D-248, 2026-12-03):** Iridium da los números (un comando del framework) y la copia de un frente no toca el `estado.md` general: sus preguntas van al `estado.md` de su frente, que la Bandeja también lee; `decisiones.md` y `trabajo.md` se juntan sumando. Sigue la UX y el diseño técnico de la parte 3.
 **Definición aprobada (Q-348, D-226):** el avance solo trabaja también mientras usás Iridium («Solo cuando no uso Iridium» apagado de entrada), hasta 2 pasos a la vez en proyectos distintos, nunca en el que usás. Términos sumados al glosario.
 **UX y diseño técnico de la parte 1 (D-227, D-229):** el mismo motor con una lista de pasos en marcha, uno nuevo por minuto como mucho, las reservas restadas antes de elegir y el proyecto que usás apartado 10 minutos.
 **PA-I1 hecha (2026-12-02):** el motor ya toma hasta «A la vez» pasos en proyectos distintos, también mientras usás Iridium, sin tocar el proyecto abierto; los dos ajustes en Capacidades.
@@ -39,8 +40,8 @@
 - [x] Que cada frente diga qué toca y Frentes muestre cuáles pueden ir a la vez (T-158, PA-I3, Q-354)
 - [x] Medir la calidad de las partes 1 y 2: casos raros, teclado y lector de pantalla (mediano, sola)
 - [x] Las opciones para que dos IA no se pisen en el mismo proyecto: copias aparte y los documentos compartidos (T-157)
-- [ ] Elegir cómo no se pisan los documentos y los números (Q-368)
-- [ ] La UX y el diseño técnico de la parte 3 (T-157, mediano)
+- [x] Elegir cómo no se pisan los documentos y los números (Q-368 A, D-248)
+- [ ] La UX y el diseño técnico de la parte 3 (T-157, mediano, sola)
 - [ ] Dos frentes del mismo proyecto a la vez, cada uno con su IA (T-157, grande)
 
 ## Cambios requeridos en documentos generales
@@ -88,5 +89,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Con la respuesta de Q-368: la decisión en `decisiones.md` (cambia D-021 en lo de una conversación por proyecto y cierra lo pendiente de D-224) y la UX y el diseño técnico de la parte 3 (T-157): el selector de conversaciones del proyecto, **Trabajar en paralelo** en Frentes, dónde viven las copias y cómo se juntan, y los documentos y los números según la opción elegida (con A: el comando de los números, las `Q-n` en el `estado.md` del frente con su lector y su control, y la novedad del framework).
-**Leer antes:** `definicion.md` › Parte 3; `../../respuestas/Q-368.md`; D-021, D-222 y D-224; `src/main/infra/sincronia.ts` (cómo se junta hoy) y `src/main/app/conversacion.ts` (las conversaciones, una por carpeta).
+Con D-248 (Q-368 A; ya registrada: cambia D-021 y cierra lo pendiente de D-224), la UX y el diseño técnico de la parte 3 (T-157): el selector de conversaciones del proyecto, **Trabajar en paralelo** en Frentes, dónde viven las copias y cómo se juntan, y los documentos y los números según la opción elegida (con A: el comando de los números, las `Q-n` en el `estado.md` del frente con su lector y su control, y la novedad del framework).
+**Leer antes:** `definicion.md` › Parte 3; D-248; D-021, D-222 y D-224; `src/main/infra/sincronia.ts` (cómo se junta hoy) y `src/main/app/conversacion.ts` (las conversaciones, una por carpeta).

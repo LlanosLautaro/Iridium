@@ -1,8 +1,8 @@
 // Ajustes › Capacidades › Avance solo (frente Frentes, FS-2, D-177, D-217, D-220; En paralelo, PA-1): el interruptor,
-// cómo empiezan los proyectos nuevos, con qué IA (OpenAI, OA-I2, D-244) y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
+// cómo empiezan los proyectos nuevos, con qué modelo (OpenAI, T-177, D-252) y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
 // al anterior.
 import { useEffect, useState } from 'react'
-import type { AjusteAvance, TamanoPaso } from '../../../compartido/puente'
+import { type AjusteAvance, esDeCodex, PREFIJO_CODEX, type TamanoPaso } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
@@ -65,8 +65,11 @@ function Numero({
 
 export function AvanceSolo({ cambiar }: PropsSeccion) {
   const a = usarEstado((s) => s.preferencias.avanceSolo)
-  // Con qué IA, solo si hay Codex con cuenta de ChatGPT (o ya se eligió): sin Codex, todo va con Claude.
-  const hayCodex = usarEstado((s) => s.motor.tipo === 'listo' && s.motor.codex !== undefined)
+  // Con qué modelo (D-252): los que ofrece hoy la verificación, los de Claude y, con Codex en la PC, los de Codex.
+  const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : null)) ?? []
+  const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
+  const deCodex = modelos.filter((m) => m.motor === 'codex')
+  const noEsta = a.modelo !== null && modelos.length > 0 && !modelos.some((m) => m.id === a.modelo)
   const poner = (cambio: Partial<AjusteAvance>) => cambiar({ avanceSolo: { ...a, ...cambio } })
   const apagado = !a.prendido
   const horario = a.horario ?? { desde: '23:00', hasta: '07:00' }
@@ -123,31 +126,40 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
               </label>
             </span>
           </div>
-          {(hayCodex || a.ia === 'proyecto') && (
-            <div className="fila-cond nuevos" role="radiogroup" aria-label="Con qué IA trabaja">
-              Trabaja con
-              <span className="eleccion">
-                <label className="opcion">
-                  <input
-                    type="radio"
-                    name="ia-avance"
-                    checked={a.ia === 'claude'}
-                    onChange={() => void poner({ ia: 'claude' })}
-                  />
-                  Claude
-                </label>
-                <label className="opcion">
-                  <input
-                    type="radio"
-                    name="ia-avance"
-                    checked={a.ia === 'proyecto'}
-                    onChange={() => void poner({ ia: 'proyecto' })}
-                  />
-                  la IA de cada proyecto
-                </label>
-              </span>
-            </div>
-          )}
+          <div className="fila-cond nuevos">
+            <label htmlFor="modelo-avance">Trabaja con</label>
+            <select
+              id="modelo-avance"
+              className="selector"
+              value={a.modelo ?? ''}
+              onChange={(e) => void poner({ modelo: e.target.value || null })}
+            >
+              <option value="">el modelo de Claude de cada proyecto</option>
+              {deClaude.length > 0 && (
+                <optgroup label="Claude">
+                  {deClaude.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {deCodex.length > 0 && (
+                <optgroup label="OpenAI · Codex">
+                  {deCodex.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nombre}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {noEsta && a.modelo && (
+                <option value={a.modelo}>
+                  {a.modelo.replace(PREFIJO_CODEX, '')} (no está: trabaja con Claude)
+                </option>
+              )}
+            </select>
+          </div>
           <fieldset className="condiciones" disabled={apagado}>
             <legend className="solo-lector">Cuándo avanza sola</legend>
             <div className="fila-cond">
@@ -272,8 +284,8 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
             No toca el proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita
             Iridium abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen
             no cambian al elegir cómo empiezan los nuevos.
-            {a.ia === 'proyecto' &&
-              ' Con la IA de cada proyecto, los que tienen un modelo de Codex elegido trabajan con Codex y miran su uso: el % del período y el de la semana valen para su único período.'}
+            {esDeCodex(a.modelo) &&
+              ' Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de Claude: el % del período y el de la semana valen para su único período.'}
           </span>
         </>
       )}

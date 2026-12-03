@@ -43,8 +43,8 @@ export const AjusteAvance = z.object({
   soloSinUsar: z.boolean().default(AJUSTE_AVANCE_INICIAL.soloSinUsar),
   // Los proyectos nuevos (D-220): si falta, prendidos, como antes.
   nuevosApagados: z.boolean().default(AJUSTE_AVANCE_INICIAL.nuevosApagados),
-  // Con qué IA (OA-I2, D-244): si falta, Claude, como antes.
-  ia: z.enum(['claude', 'proyecto']).default(AJUSTE_AVANCE_INICIAL.ia),
+  // Con qué modelo (T-177, D-252): si falta, el de Claude de cada proyecto, como antes. El `ia` de D-244 se ignora.
+  modelo: z.string().min(1).nullable().default(AJUSTE_AVANCE_INICIAL.modelo).catch(null),
 })
 
 /** El sonido al terminar (T-52, D-183). */

@@ -66,9 +66,11 @@ describe('los ajustes nuevos (PA-1, D-229 › 5)', () => {
       aLaVez: 2,
       soloSinUsar: false,
       nuevosApagados: false,
-      // Con qué IA (D-244): Claude, como antes.
-      ia: 'claude',
+      // Con qué modelo (D-252): el de Claude de cada proyecto, como antes.
+      modelo: null,
     })
+    // El `ia` de D-244 se ignora: «la IA de cada proyecto» queda como el de Claude de cada proyecto.
+    expect(EsquemaAvance.parse({ ...viejo, ia: 'proyecto' }).modelo).toBeNull()
     // Fuera de 1 a 4 no vale (la ventana vuelve al anterior).
     expect(EsquemaAvance.safeParse({ ...viejo, aLaVez: 5 }).success).toBe(false)
     expect(EsquemaAvance.safeParse({ ...viejo, aLaVez: 0 }).success).toBe(false)

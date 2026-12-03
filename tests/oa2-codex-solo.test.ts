@@ -21,7 +21,8 @@ import { codexDesdeMotor, crearMotorRepartidor } from '../src/main/motor/reparti
 const MIN = 60_000
 const HORA = 60 * MIN
 const AHORA = new Date(2026, 11, 3, 3, 0).getTime()
-const conProyecto: AjusteAvance = { ...AJUSTE_AVANCE_INICIAL, prendido: true, ia: 'proyecto' }
+// Un modelo de Codex elegido para el avance (D-252); el motor sigue sabiendo llevar dos IA a la vez.
+const conProyecto: AjusteAvance = { ...AJUSTE_AVANCE_INICIAL, prendido: true, modelo: 'codex:gpt-falso-mini' }
 
 const usoClaude = (periodo: number): UsoSuscripcion => ({
   cincoHoras: { usado: periodo, libera: AHORA + 2 * HORA, agotada: periodo >= 100 },
@@ -67,7 +68,7 @@ describe('cuánto de Codex puede usar (D-244)', () => {
   })
 })
 
-describe('el avance solo con dos IA (D-244)', () => {
+describe('el avance solo con dos IA (D-244, D-252)', () => {
   /** Alfa tiene un modelo de Claude; Beta, uno de Codex. */
   function armar(
     cambio: Partial<DependenciasAvance> = {},
@@ -117,7 +118,7 @@ describe('el avance solo con dos IA (D-244)', () => {
   }
 
   it('con el ajuste en Claude (el de siempre), todo va con Claude y no se lee el uso de Codex', async () => {
-    const { a, arrancados, leidos } = armar({ ajuste: async () => ({ ...conProyecto, ia: 'claude' }) })
+    const { a, arrancados, leidos } = armar({ ajuste: async () => ({ ...conProyecto, modelo: null }) })
     await a.mirar()
     await a.mirar()
     expect(arrancados).toEqual([
@@ -218,7 +219,7 @@ describe('la conversación con el Codex falso detrás del repartidor (D-244)', (
 Seguir explorando.
 `
 
-  async function armar() {
+  async function armar(modeloDelProyecto: string = MODELO.id) {
     const alfa = join(dir, 'Alfa')
     await mkdir(join(alfa, 'docs'), { recursive: true })
     await writeFile(join(alfa, 'docs', 'estado.md'), ESTADO)
@@ -244,8 +245,8 @@ Seguir explorando.
       motor,
       registro: new ArchivoSesiones(join(dir, 'datos', 'sesiones.json')),
       preguntas: leerPreguntasAbiertas,
-      // El proyecto eligió el modelo de Codex.
-      ajuste: async () => ({ modelo: MODELO.id, esfuerzo: 'low' }),
+      // El proyecto eligió el modelo de Codex (salvo que la prueba diga otro).
+      ajuste: async () => ({ modelo: modeloDelProyecto, esfuerzo: 'low' }),
       control: controlarProyecto,
       alCambio: (x) => {
         if (x.ficha) fichas.push({ estado: x.ficha.estado, preguntas: x.ficha.preguntas.length })
@@ -281,6 +282,28 @@ Seguir explorando.
       alfa,
       { nueva: true, texto: 'Avance solo: seguí…' },
       { arranque: AHORA, motivo: 'avance', paso: 'Ver', ia: 'claude' },
+    )
+    await hasta(() => fichas.at(-1)?.estado === 'terminada' && fichas.at(-1)?.preguntas === 1)
+    expect(turnos.map((t) => t.ia)).toEqual(['claude', 'claude'])
+  })
+
+  it('el avance con su modelo de Codex (D-252) abre con Codex aunque el proyecto tenga uno de Claude', async () => {
+    const { c, alfa, turnos, fichas } = await armar('claude-haiku-5-5')
+    await c.seguir(
+      alfa,
+      { nueva: true, texto: 'Avance solo: seguí…' },
+      { arranque: AHORA, motivo: 'avance', paso: 'Ver', ia: 'codex', modelo: MODELO.id },
+    )
+    await hasta(() => fichas.at(-1)?.estado === 'terminada' && fichas.at(-1)?.preguntas === 1)
+    expect(turnos.map((t) => t.ia)).toEqual(['codex', 'codex'])
+  })
+
+  it('el avance con un modelo de Claude no abre Codex aunque el proyecto tenga uno de Codex', async () => {
+    const { c, alfa, turnos, fichas } = await armar()
+    await c.seguir(
+      alfa,
+      { nueva: true, texto: 'Avance solo: seguí…' },
+      { arranque: AHORA, motivo: 'avance', paso: 'Ver', ia: 'claude', modelo: 'claude-haiku-5-5' },
     )
     await hasta(() => fichas.at(-1)?.estado === 'terminada' && fichas.at(-1)?.preguntas === 1)
     expect(turnos.map((t) => t.ia)).toEqual(['claude', 'claude'])

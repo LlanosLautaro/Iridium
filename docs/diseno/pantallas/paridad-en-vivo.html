@@ -22,9 +22,10 @@
   .cod { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* T-140: lo que la IA dice mientras trabaja, más chico y apagado; la respuesta final queda en la letra de siempre. */
-  .nota-ia { font: var(--estilo-meta); line-height: 1.6; color: var(--texto-2); margin: 4px 0; max-width: var(--ancho-lectura); }
+  /* Lo que la IA dice en el camino, igual que su respuesta final (Q-360). */
+  .nota-ia { margin: 4px 0; }
   .nota-ia p { margin: 0; }
-  .nota-ia code { font: var(--estilo-codigo); background: var(--elevado); padding: 0 4px; border-radius: 4px; }
+
   .proceso-ia + .respuesta-ia { margin-top: var(--esp-2); }
 
   /* T-141: el grupo de herramientas en marcha dice qué hace ahora, con la ruedita verde de Trabajando (R-63). */
@@ -54,10 +55,10 @@
 <div class="mensaje-ia"><div class="quien">IA</div>
   <div class="proceso-ia plegado" data-abierto>
     <button class="proceso-cab" aria-expanded="true" data-plegar><i data-ic="derecha"></i>Proceso<span class="proceso-n">5 herramientas · 2 notas</span></button>
-    <div class="nota-ia"><p>Miro qué cambió en la configuración del armado desde la semana pasada.</p></div>
+    <div class="nota-ia texto-doc conversacion"><p>Miro qué cambió en la configuración del armado desde la semana pasada.</p></div>
     <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 3 herramientas</button>
       <ul><li><span>Buscó</span><span class="cod">compression</span></li><li><span>Leyó</span><span class="cod">electron-builder.yml</span></li><li><span>Ejecutó</span><span class="cod">git log -- electron-builder.yml</span></li></ul></div>
-    <div class="nota-ia"><p>El 25 se pasó la compresión a <code>maximum</code>. Mido cuánto tarda cada parte del armado.</p></div>
+    <div class="nota-ia texto-doc conversacion"><p>El 25 se pasó la compresión a <code>maximum</code>. Mido cuánto tarda cada parte del armado.</p></div>
     <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 2 herramientas</button>
       <ul><li><span>Ejecutó</span><span class="cod">pnpm armar</span></li><li><span>Leyó</span><span class="cod">release/builder-debug.yml</span></li></ul></div>
   </div>
@@ -66,10 +67,10 @@
 <div class="mensaje-yo">Dale, bajala y probalo.</div>
 <div class="mensaje-ia"><div class="quien">IA</div>
   <div class="proceso-ia">
-    <div class="nota-ia"><p>Bajo la compresión a <code>normal</code> y corro las pruebas antes de armar.</p></div>
+    <div class="nota-ia texto-doc conversacion"><p>Bajo la compresión a <code>normal</code> y corro las pruebas antes de armar.</p></div>
     <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 2 herramientas</button>
       <ul><li><span>Leyó</span><span class="cod">electron-builder.yml</span></li><li><span>Editó</span><span class="cod">electron-builder.yml</span></li></ul></div>
-    <div class="nota-ia"><p>Listo el cambio. Ahora las pruebas y el armado, para medir.</p></div>
+    <div class="nota-ia texto-doc conversacion"><p>Listo el cambio. Ahora las pruebas y el armado, para medir.</p></div>
     <div class="herramientas en-vivo" role="status"><button aria-expanded="false" data-plegar><i data-ic="sync" class="gira"></i><span class="que" data-que>Corriendo las pruebas</span><span class="cod" data-objeto>pnpm test</span><span class="antes" data-antes></span></button>
       <ul data-lista></ul></div>
   </div>

@@ -4275,10 +4275,10 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente OpenAI (el avance solo y En paralelo con Codex, OA-I2); frente Frentes
 - **Hito o paso:** 10; paso 7 del frente; se confirma en Q-369
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-252
 
 **Contexto:** la definición pide el avance solo y En paralelo con Codex «si el usuario lo elige para eso». Como el modelo se guarda por proyecto (C-58), un proyecto con un modelo de Codex habría hecho que el avance solo gastara el uso gratis de Codex sin que nadie lo eligiera; y el avance solo miraba solo el uso de Claude.
-**Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con»: Claude (al principio) o la IA de cada proyecto; solo aparece con Codex en la PC. Con Claude, un modelo de Codex elegido en el proyecto no cuenta y abre con el de Claude de siempre. Con la IA de cada proyecto, los que tienen un modelo de Codex trabajan con Codex y miran su uso: su ventana principal hace de período y de tope (deja libre el mismo %, y nada pasado el % de la semana). Cada IA espera por su lado si se queda sin uso: sin el de Claude, lo de Codex sigue, y al revés; lo de Codex no necesita la sesión de Claude. «A la vez» cuenta los dos juntos. `arranques.json` anota `ia: "codex"` y el uso de Codex.
+**Decisión:** (cambiada por D-252) en Ajustes › Capacidades › Avance solo, «Trabaja con»: Claude (al principio) o la IA de cada proyecto; solo aparece con Codex en la PC. Con Claude, un modelo de Codex elegido en el proyecto no cuenta y abre con el de Claude de siempre. Con la IA de cada proyecto, los que tienen un modelo de Codex trabajan con Codex y miran su uso: su ventana principal hace de período y de tope (deja libre el mismo %, y nada pasado el % de la semana). Cada IA espera por su lado si se queda sin uso: sin el de Claude, lo de Codex sigue, y al revés; lo de Codex no necesita la sesión de Claude. «A la vez» cuenta los dos juntos. `arranques.json` anota `ia: "codex"` y el uso de Codex.
 **Motivo:** que gastar el uso de Codex sea una elección y no un efecto del modelo del chat; y que cada IA se frene por lo suyo.
 **Consecuencias:** sin Codex, el avance solo queda como antes. Elegir el modelo de un proyecto ahora también decide con qué IA avanza solo, si el ajuste lo pide.
 
@@ -4314,3 +4314,58 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** la herramienta que lanza un subagente lleva al subagente (su tipo, estado, pasos, usos, tokens y tiempo), y el motor avisa cada cambio con el evento `agente`, entero, que reemplaza la línea en su lugar. En vivo sale de los mensajes del subagente (`parent_tool_use_id`), de `task_progress` y `task_notification` y del resultado de su herramienta; uno de fondo sigue «trabajando» hasta su aviso y detener el turno no lo toca. Al reabrir, del `toolUseResult` guardado en el `.jsonl` y de su propia conversación (`getSubagentMessages`); sin resultado, el estado no se sabe y no se inventa. Se guardan hasta sus últimos 200 pasos. En la ventana es un bloque propio dentro del proceso, con un riel: la tarea, «Trabajando · 40 s · 6 pasos · 9 mil tokens» con su último paso, «Terminó en 2 min · 16 pasos · 108 mil tokens» al final, y desplegado lo que hizo. Lo que hace un subagente lanzado por otro subagente cuenta como un paso del primero.
 **Motivo:** que se vea lo que la IA delega y cuánto cuesta sin gastar nada más: todo sale de lo que Claude Code ya manda o guarda.
 **Consecuencias:** Codex no tiene subagentes: sus conversaciones no cambian. Los tokens son los que informa Claude Code para el subagente (con la caché incluida), no un porcentaje del uso. Se prueba con el Claude Code real en Q-372.
+
+## D-248 — Dos IA en el mismo proyecto: Iridium da los números y la copia no toca el `estado.md` general
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente En paralelo (parte 3, T-157); el framework
+- **Hito o paso:** 10; paso 2 del frente (la definición de la parte 3)
+- **Estado:** vigente
+
+**Contexto:** un frente en paralelo trabaja en una copia aparte del proyecto y se junta solo, como entre dos PC; dos sesiones sacarían el mismo número de `D-n` o `Q-n` y reescribirían el mismo `estado.md` (`modulos/paralelo/definicion.md` › Parte 3 › Las salidas).
+**Decisión:** la A de Q-368. Los números los da Iridium: la sesión los pide con un comando del framework y nunca se repiten. En una copia, la sesión escribe lo de su frente como siempre; en `decisiones.md` y `trabajo.md` solo agrega al final y cambia sus `T-n` (se juntan sumando); el `estado.md` general no lo toca: sus `Q-n` van a «Preguntas abiertas» del `estado.md` de su frente, que la Bandeja y la tarjeta también leen. La conversación del proyecto pasa después a «En qué estamos» general lo que cerraron los frentes en paralelo.
+**Motivo:** casi nunca choca, juntar no gasta uso ni depende de una IA y los números quedan seguidos.
+**Consecuencias:** cambia D-021 (una conversación por proyecto) y cierra lo pendiente de D-224. Trabajo del framework: el comando de los números, las `Q-n` en el `estado.md` de un frente con su lector y su control (D-086) y su novedad. Sigue la UX y el diseño técnico de la parte 3.
+
+## D-249 — Los plugins de un proyecto son de Iridium: muestran, hacen y avisan
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Plugins (T-95)
+- **Hito o paso:** 10; paso 1 del frente (la propuesta)
+- **Estado:** vigente
+
+**Contexto:** un plugin agrega algo a un solo proyecto; los mods de Claude dibujan paneles que Iridium no mostraría, porque dibuja su propia conversación (`modulos/plugins/propuesta.md`).
+**Decisión:** la A de Q-373. Plugins propios de Iridium: un panel o una tarjeta en el proyecto, botones que hacen algo y avisos; andan igual con Claude y con Codex, y los escribe la IA para cada proyecto. Las reglas y vigilar lo que hace la IA (frenar un comando) quedan para más adelante.
+**Motivo:** lo que más se ve, sin atarse a una IA y con poco riesgo.
+**Consecuencias:** la definición (`modulos/plugins/definicion.md`) fija qué es un plugin, dónde se ve, cómo se carga y se apaga y qué pasa si falla.
+
+## D-250 — La demo de la primera vez es en vivo, con los modelos que haya
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Demo (T-82)
+- **Hito o paso:** 10; paso 1 del frente (la propuesta)
+- **Estado:** vigente
+
+**Contexto:** la demo muestra el circuito de Iridium con un proyecto de prueba (`modulos/demo/propuesta.md`); se eligió con qué IA y qué pasa sin sesión.
+**Decisión:** la A de Q-374: en vivo con la IA real y, sin sesión o si se corta, grabada sin IA. El modelo no está escrito fijo: la demo lista los modelos que ofrecen Claude y Codex en esa PC y recomienda el más barato (hoy Claude Haiku 5.5 o GPT-6-Luna en Bajo); si el recomendado ya no existe, se elige entre los que hay, sin error.
+**Motivo:** que se vea el circuito de verdad casi sin gasto, que nunca quede trabada, y que un modelo que se retira no la rompa antes de que Iridium se ponga al día (la nota del usuario en Q-374).
+**Consecuencias:** la definición dice cómo se elige el recomendado entre los disponibles (por nombre de familia y, si no, el primero de la lista de cada IA).
+
+## D-251 — En las novedades, cuenta como visto lo que viste pasar
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Novedades (T-160)
+- **Hito o paso:** 10; paso 4 del frente (UX)
+- **Estado:** vigente
+
+**Contexto:** las novedades de Iridium (Ajustes › Acerca de) y las de cada proyecto (su sección Novedades) resaltan lo no visto (`modulos/novedades/ux.md`).
+**Decisión:** la C de Q-375: abrir la sección marca todo como visto, y lo que hizo la IA en un chat tuyo en esta PC entra ya visto; queda resaltado solo lo del avance solo y lo que llegó de la otra PC.
+**Motivo:** marca justo lo que no viste pasar, sin tareas.
+**Consecuencias:** el diseño técnico tiene que saber de quién es cada commit (un chat de esta PC, el avance solo u otra PC) y guardar hasta dónde se vio, por proyecto.
+
+## D-252 — El avance solo trabaja con el modelo que elegís en Ajustes
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente OpenAI (OA-I2); frente Frentes
+- **Hito o paso:** 10; paso 7 del frente
+- **Estado:** vigente
+
+**Contexto:** D-244 puso «Trabaja con: Claude · la IA de cada proyecto». En Q-369 el usuario pidió otra cosa: elegir su modelo favorito en las opciones y listo, sin que dependa del modelo de cada proyecto.
+**Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos que hay (los de Claude y, con Codex en la PC, los de Codex); el avance solo usa ese en todos los proyectos. Al principio, el de Claude de siempre. Si el elegido deja de estar (Codex sin sesión o un modelo retirado), trabaja con el de Claude de siempre, como D-246. El esfuerzo es el que tiene el proyecto con ese modelo; con Codex, el de Codex por defecto (Bajo en GPT-6-Luna).
+**Motivo:** una sola elección, a la vista, y nada se gasta de Codex sin que lo elijas.
+**Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre.

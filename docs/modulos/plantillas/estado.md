@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I3 y PL-I4 cerradas (2026-12-03):** la Biblioteca en Iridium, aprobada en Q-362; la skill, aprobada provisionalmente en Q-355 (en Complementos dice «2 skills»; que un chat la lea al diseñar lo mirás con el uso). Sigue la calidad de la vista (paso 8).
+
 **PL-I4 construida (2026-12-02):** la Biblioteca es una sección propia, con su ícono en la barra después de Ideas y `Ctrl+4`: la lista por áreas con su número y un buscador, cada entrada con su clase, para qué vale, si es solo a pedido y cuándo se revisó (con **para revisar** si es de afuera y pasó un año, y **mal escrita** si el control marca algo); al abrir una, sus datos en una línea, el texto como en Docs con los enlaces al navegador, y el chat de Skills «Sobre la entrada …». Espera Q-362.
 
 **Ver la biblioteca desde Iridium (2026-12-02):** elegiste un ícono propio en la barra de la izquierda (Q-357, D-236); lo de adentro es lo de las maquetas de `ux-biblioteca.md`, con el chat de Skills al lado.
@@ -42,11 +44,12 @@
 - [x] Definir la biblioteca: el índice, cómo es una entrada (fecha, fuente, para qué tipos) y cómo se lee por partes (T-149, D-216)
 - [x] Aprobar la definición de la biblioteca y dónde vive (Q-349 volvió con una duda; Q-350, D-228)
 - [x] Armar la biblioteca y pasar adentro las recetas y el repaso de las maquetas (PL-I3, D-231)
-- [ ] Ver que la biblioteca aparece en Iridium y que un chat la usa al diseñar (Q-355)
+- [x] Ver que la biblioteca aparece en Iridium y que un chat la usa al diseñar (Q-355, provisional)
 - [x] Proponer dónde va y cómo se ve la biblioteca en Iridium, con sus maquetas (`ux-biblioteca.md`)
 - [x] Aprobar dónde va y las maquetas (Q-357, D-236)
 - [x] Ver la biblioteca desde Iridium, con su ícono en la barra: leerla por áreas, buscar y abrir una entrada (PL-I4, D-236, mediano, sola)
-- [ ] Probar la Biblioteca en Iridium (Q-362)
+- [x] Probar la Biblioteca en Iridium (Q-362)
+- [ ] La calidad de la vista de la Biblioteca: casos raros, teclado y lector de pantalla (chico, sola)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
@@ -65,8 +68,8 @@
 |---|---|---|
 | PL-I1 | Las dos primeras recetas y la novedad de las pruebas sin ventanas | hecho |
 | PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
-| PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | en curso (construida; espera Q-355) |
-| PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | en curso (construida; espera Q-362) |
+| PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | hecha (Q-355, provisional) |
+| PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | hecha (Q-362) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -131,5 +134,5 @@
 **Pruebas:** `tests/pl4-biblioteca-vista.test.ts` (la línea de cada fila, el año en la fecha, para revisar y solo a pedido, las áreas y el buscador, la biblioteca real, la entrada abierta sin sus datos y con los enlaces, sin carpeta o sin índice, una mal escrita y una que ya no está) y `tests/e2e/pl4-biblioteca.spec.ts` (Ctrl+4 y el ícono, las áreas con su número, el buscador y «Nada con…», para revisar y mal escrita, la entrada con sus datos, los dos enlaces al navegador, el mensaje «Sobre la entrada…», ‹ Biblioteca; sin la biblioteca, el aviso y Reintentar). Capturas: `test-results/pl4-biblioteca.png` y `pl4-entrada.png`.
 
 ## Próximo paso
-Con Q-355 cerrar PL-I3 y con Q-362, PL-I4; después la calidad de la vista (paso 8). Lo que sigue del frente: que la IA consulte la biblioteca con herramientas propias (T-118) o el catálogo de estilos (T-143), a elegir.
-**Leer antes:** las respuestas de Q-355 y Q-362; el log de PL-I4.
+La calidad de la vista de la Biblioteca (paso 8): una biblioteca vacía o con una entrada mal escrita, el buscador sin resultados, el teclado y el lector de pantalla. Lo que sigue del frente: que la IA consulte la biblioteca con herramientas propias (T-118) o el catálogo de estilos (T-143), a elegir.
+**Leer antes:** el log de PL-I4 y `ux-biblioteca.md`.

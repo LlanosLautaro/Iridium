@@ -177,6 +177,8 @@ interface Proyecto {
    * abre con el de Claude de siempre. null si no es del avance.
    */
   iaAvance: 'claude' | 'codex' | null
+  /** El modelo elegido para el avance solo (D-252); null, el de Claude del proyecto. */
+  modeloAvance: string | null
 }
 
 export class Conversaciones {
@@ -223,6 +225,7 @@ export class Conversaciones {
         avance: false,
         pasoAvance: null,
         iaAvance: null,
+        modeloAvance: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -490,18 +493,29 @@ export class Conversaciones {
   seguir(
     ruta: string,
     pedido: PedidoSeguir,
-    opciones: { arranque?: number; motivo?: 'avance'; paso?: string; ia?: 'claude' | 'codex' } = {},
+    opciones: {
+      arranque?: number
+      motivo?: 'avance'
+      paso?: string
+      ia?: 'claude' | 'codex'
+      /** El modelo elegido para el avance solo (D-252); sin él, el de Claude del proyecto. */
+      modelo?: string | null
+    } = {},
   ): Promise<void> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
       // Con Codex no hay comandos con «/» (OA-I3): lo que empieza con «/» va como texto, sin frenarlo ni anotarlo.
       const delMotor = this.d.motor.capacidades()
+      // El avance solo va con la IA de su modelo (D-252); el usuario, con la del modelo del proyecto.
       const conCodex = pedido.nueva
-        ? (opciones.motivo !== 'avance' || opciones.ia === 'codex') &&
-          esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
+        ? opciones.motivo === 'avance'
+          ? opciones.ia === 'codex'
+          : esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
         : p.id
           ? esDeCodex(p.id)
-          : p.iaAvance !== 'claude' && esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
+          : p.iaAvance
+            ? p.iaAvance === 'codex'
+            : esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
       const capacidades = conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor
       // Un comando escondido no se manda (D-168): la ventana ya lo frenó y dijo dónde está eso en Iridium.
       if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return
@@ -513,6 +527,11 @@ export class Conversaciones {
         p.avance = p.arranque !== null && opciones.motivo === 'avance'
         p.pasoAvance = p.avance ? (opciones.paso ?? null) : null
         p.iaAvance = p.avance ? (opciones.ia ?? 'claude') : null
+        // Un modelo de Codex solo con la IA en Codex, y uno de Claude solo con Claude.
+        p.modeloAvance =
+          p.avance && opciones.modelo && esDeCodex(opciones.modelo) === (p.iaAvance === 'codex')
+            ? opciones.modelo
+            : null
         p.sesion?.cerrar()
         Object.assign(p, {
           cargado: true,
@@ -654,8 +673,16 @@ export class Conversaciones {
           .filter(Boolean)
           .join(' ') || null
       const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
-      // El avance solo con Claude no abre Codex aunque el proyecto tenga un modelo de Codex (D-244).
-      const ajuste = p.iaAvance === 'claude' && esDeCodex(elegido.modelo) ? SIN_AJUSTE : elegido
+      // El avance solo trabaja con su modelo (D-252), con el esfuerzo del proyecto si es el mismo; sin él, con Claude no
+      // abre Codex aunque el proyecto tenga un modelo de Codex (D-244).
+      const ajuste = p.modeloAvance
+        ? {
+            modelo: p.modeloAvance,
+            esfuerzo: elegido.modelo === p.modeloAvance ? elegido.esfuerzo : null,
+          }
+        : p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
+          ? SIN_AJUSTE
+          : elegido
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false

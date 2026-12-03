@@ -30,7 +30,7 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   aLaVez: 2,
   soloSinUsar: false,
   nuevosApagados: false,
-  ia: 'claude',
+  modelo: null,
 }
 
 export const NINGUNO_APAGADO: AvanceApagado = { proyectos: [], frentes: [] }

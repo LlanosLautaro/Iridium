@@ -7,7 +7,7 @@ Las maquetas están en Diseño, grupo **Novedades (propuesta)**: `novedades-acer
 
 ## Puntos de entrada y salida
 - **Iridium:** Ajustes › Acerca de. Cuando hay una versión con cambios sin ver, el ícono de Ajustes (abajo a la izquierda) y la pestaña Acerca de llevan el punto del acento. Ya no aparece el aviso flotante «Iridium se actualizó a…».
-- **Un proyecto:** la sección Novedades de su barra, después de Frentes, con el mismo punto mientras haya algo sin ver. Solo en los proyectos con git.
+- **Un proyecto:** la sección Novedades de su barra, debajo de Diseño (R-141), con el mismo punto mientras haya algo sin ver. Solo en los proyectos con git.
 - **Salida:** como cualquier sección; no hay nada que cerrar ni confirmar.
 
 ## Historias de usuario
@@ -21,9 +21,9 @@ Las maquetas están en Diseño, grupo **Novedades (propuesta)**: `novedades-acer
   - [ ] Las respuestas a preguntas no aparecen: las escribiste vos.
 - NV-H3: Como usuario, quiero distinguir lo nuevo de lo que ya vi sin tener que marcarlo.
   - [ ] Lo no visto va en blanco con el punto del acento a la izquierda; lo visto, en gris. Arriba, «N sin ver».
-  - [ ] Qué cuenta como visto: Q-375.
+  - [ ] Qué cuenta como visto: la C de Q-375 (D-251).
 
-## Qué cuenta como visto (para Q-375)
+## Qué cuenta como visto (Q-375: la C, D-251)
 - **A) Al abrirlo:** entrar a Acerca de o a Novedades marca todo como visto. Mientras estás ahí sigue resaltado; la próxima vez, ya no. Lo más simple, pero en un proyecto que usás todo el día el punto se prende con cada commit de tu propio chat.
 - **B) Uno por uno:** cada cambio queda sin ver hasta que lo abrís, con «Marcar todo como visto» arriba. Más control, pero es una tarea más.
 - **C) Como A, y lo que pasó delante tuyo ya cuenta como visto** (la recomendada): lo que hizo la IA en un chat tuyo, en esta PC, entra visto; resaltado queda lo que hizo el avance solo y lo que vino de la otra PC, que es lo que no viste pasar. En Acerca de vale A (nada de una versión nueva pasó delante tuyo).
