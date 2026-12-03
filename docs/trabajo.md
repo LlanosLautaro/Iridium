@@ -600,6 +600,7 @@ Hecho el 2026-11-22 (D-174): las dos pasan a Hechas, el framework dice cuándo s
 ## T-118 — ¿Un MCP propio de Iridium?
 Estado: pendiente · Frente: Biblioteca · Idea: usuario · Fecha: 2026-11-22 · Origen: Q-380, D-259
 Evaluada el 2026-11-26: un MCP de Iridium tendría sentido aunque todo sea local: le daría a la IA herramientas para leer y escribir preguntas, trabajos y rutas con el formato ya validado, en vez de editar los archivos y esperar al control. Mediano, del framework (Plantillas). La recomendación es esperar: el control ya corrige casi todo. Necesita tu decisión.
+Elegido en Q-385 B (D-263): va, para Claude y Codex, después del paso a `AGENTS.md`.
 
 ## T-119 — actualmente creo que tenemos rastros de un "claude notifer" que suena cuando claude termina de trabajar, eso yo lo desinstalé, creo que quedo como vestigio de un complemento de vscode, deberíamos quitarlo ya que hay una idea para que Iridiuj tenga su propia implementación de ello con algo más de control para eviatar justamente esto de q queda como vestigio
 Estado: hecho · Idea: usuario · Fecha: 2026-11-22
@@ -885,6 +886,7 @@ Hecho el 2026-12-03: Codex en el chat de cada proyecto, avanzando solo con el mo
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-02 · Origen: T-175
 Pedido del usuario junto con T-175: reforzar la biblioteca para que Iridium sea más autosuficiente, use la IA que use. Con dos motores, lo que hoy da por sentado Claude (la skill que se carga sola, lo que sabe de diseño, las herramientas para escribir los formatos) tiene que venir de Iridium. Se mira después de OA-I2, junto con T-118 (las herramientas propias de Iridium para la IA). Elegido para seguir en Q-380 (D-259).
 Propuesta escrita el 2026-12-03 (`modulos/plantillas/propuesta-cualquier-ia.md`): a Codex le faltan los dos `CLAUDE.md`; se elige en Q-385.
+Elegido en Q-385 B (D-263): las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA; las tuyas, pegadas a Codex por Iridium; después, el MCP (T-118).
 
 ## T-177 — El avance solo con el modelo que elegís en Ajustes
 Estado: hecho · Frente: OpenAI · Idea: usuario · Fecha: 2026-12-03 · Origen: Q-369
@@ -905,3 +907,7 @@ Hecho el 2026-12-03 (el avance solo): al pasar el mouse por una tarjeta, debajo 
 Estado: nueva · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258)
 Con `- **Q-1 — ¿La lista guarda lo anotado al cerrar?** (decisión)`, el control dice «el ítem no empieza con `**Q-n — título**`», que es cierto a medias: empieza bien y le sobra el «(decisión)» del final. Haiku lo recibió tres veces y no lo encontró. Que el aviso nombre lo que sobra o lo que falta («sobra «(decisión)» después de la negrita: el tipo va en la línea `Tipo:`») ayuda a cualquier modelo chico, no solo a la demo.
 Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita compare la línea con el formato y nombre lo que sobra o lo que falta, con sus pruebas (y lo mismo en los otros avisos de la forma «no empieza con…»). Chico, del Núcleo (el control); puede ir directo, sin nada tuyo.
+
+## T-181 — La ruedita de Trabajando en los frentes donde trabaja una IA
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
+Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frente que tiene una IA trabajando (el chat del proyecto, el avance solo o una copia en paralelo) el mismo ícono de Trabajando que tienen las pestañas. Útil con Trabajar en paralelo. Chico; va con PA-I6.

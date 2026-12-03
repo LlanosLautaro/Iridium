@@ -4512,3 +4512,17 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **Se sigue dibujando con las piezas de Iridium**, y el código sigue en su página aparte: ya no para cerrarle el acceso, sino para que un plugin que falla o se cuelga no tumbe Iridium. Los 5 s por evento cuentan solo el tiempo del plugin, no lo que espera a un comando (cada comando, hasta 10 minutos).
 **Motivo:** los plugins son herramientas tuyas, hechas en tu PC, para extender Iridium en cada proyecto como un artifact con acceso a la máquina; pedirte permiso por lo que acabás de pedir es un clic de más. Lo que llega por git sí espera, porque no lo viste escribir.
 **Consecuencias:** la definición queda aprobada. `$` del contrato 1 suma `correr` y `escribir`, y `leer` y `listar` fuera del proyecto con acceso completo (cambia el punto 5 de D-257 y el punto 3 de D-256). Las promesas de «no ve nada fuera de su proyecto» valen solo para los plugins sin acceso completo. `05-arquitectura.md` › Seguridad y Componentes se ajustan. La carpeta simple suma el bloque Plugins en sus Ajustes y la guía de plugins tiene que llegarle a su IA (PG-I2). El perfil sigue P2.
+
+## D-263 — Las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen Claude y Codex; después, el MCP de Iridium
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Biblioteca (T-176, T-118); el framework y lo que Iridium escribe y controla
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** a Codex le faltaban las instrucciones del proyecto (`CLAUDE.md`) y las tuyas (`~/.claude/CLAUDE.md`); la propuesta (`modulos/plantillas/propuesta-cualquier-ia.md`) las pasaba con un ajuste en cada conversación de Codex.
+**Decisión:** Q-385 B, con tu nota:
+1. **El archivo de instrucciones de cada proyecto se llama `AGENTS.md`**, el estándar que leen las dos IA: Codex lo busca siempre y el Claude Code que trae Iridium lo carga cuando el proyecto no tiene `CLAUDE.md` (comprobado en su programa el 2026-12-03). El framework, sus plantillas, Pasar al framework y el control hablan de `AGENTS.md`; los proyectos que ya tienen `CLAUDE.md` lo pasan con Ponerse al día (una novedad: el texto va a `AGENTS.md` y `CLAUDE.md` se borra, porque con los dos Claude lee solo `CLAUDE.md`). Este proyecto también.
+2. **Tus instrucciones globales siguen en `~/.claude/CLAUDE.md`** (son de Claude y de la carpeta Skills); Iridium las pega en la instrucción de cada conversación de Codex.
+3. **Después, el MCP de Iridium** para las dos IA: buscar en la biblioteca, anotar preguntas, trabajos y decisiones con su número y su formato, y revisar con el control (T-118).
+**Motivo:** un solo archivo que entienden las dos IA, sin ajustes por motor ni copias que se desincronicen; el MCP hace que los formatos salgan bien de una con cualquier modelo.
+**Consecuencias:** el ajuste por conversación de la propuesta ya no hace falta para el proyecto. Si una versión de Claude Code dejara de leer `AGENTS.md`, se ve en la prueba (Seguí con Claude en un proyecto sin `CLAUDE.md`). Lo que Iridium hace hoy con `CLAUDE.md` (crearlo, mostrarlo, controlarlo) pasa a `AGENTS.md`, aceptando los dos mientras un proyecto no se puso al día.

@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**Elegido en Q-385 (2026-12-03, D-263):** B, con tu nota: en vez de un ajuste por conversación, las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA (el Claude Code de Iridium lo carga cuando no hay `CLAUDE.md`: comprobado en su programa). Las tuyas siguen en `~/.claude/CLAUDE.md` e Iridium se las pega a Codex. Después, el MCP de Iridium (T-118).
+
 **Propuesta para Codex escrita (2026-12-03, avance solo):** `propuesta-cualquier-ia.md`. Codex ya recibe la instrucción de Iridium y las dos skills; le faltan los dos `CLAUDE.md`, el del proyecto y el tuyo (lo comprobó Codex mismo, sin gastar: solo carga `AGENTS.md`). Se arregla con un ajuste por conversación, sin tocar archivos. Un MCP de Iridium serviría para anotar con formato y buscar en la biblioteca, no para las instrucciones. Elegís en Q-385 (recomendada B: primero lo chico, después el MCP).
 
 **La calidad de la vista, hecha (2026-12-03, avance solo):** la Biblioteca se usa entera con el teclado (buscar, abrir con Enter, Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan al buscar, y los casos raros (vacía, con BOM, una fecha que no existe) se leen bien. Qué sigue lo elegiste en Q-380: que lo que sabe Iridium llegue igual a Claude y a Codex (T-176 con T-118, D-259).
@@ -56,7 +58,8 @@
 - [x] La calidad de la vista de la Biblioteca: casos raros, teclado y lector de pantalla (chico, sola)
 - [x] Elegir qué sigue: que lo que sabe Iridium llegue igual a cualquier IA (Q-380 A, D-259)
 - [x] Proponer cómo llega lo que sabe Iridium a Claude y a Codex: qué le falta hoy a Codex, y si va con un MCP propio de Iridium, con la instrucción de la sesión o con las dos (T-176, T-118, mediano, sola; `propuesta-cualquier-ia.md`)
-- [ ] Elegir cómo llega (Q-385)
+- [x] Elegir cómo llega (Q-385 B, D-263)
+- [ ] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
 - [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)

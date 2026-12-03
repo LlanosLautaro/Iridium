@@ -32,6 +32,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Paridad, completa** (2026-11-25): la calidad de Capacidades encontró que Conectar no hacía nada (sin aviso) si se tocaba con la lista de la última vez a la vista, antes de que llegara la nueva: arreglado. Lo demás, en Calidad. Se sube a 1.1.0 (D-182).
 **La IA trabajando, maqueta hecha** (2026-12-02, T-140 y T-141): en Diseño › Paridad (propuesta) › La IA trabajando. Lo que la IA dice en el camino va más chico y en gris, la respuesta como siempre, y el grupo de herramientas en marcha dice qué hace («Corriendo las pruebas», «Buscando», «Editando código»). Los textos, en `ux.md` › Tercera parte. Se mira en Q-360; con tu visto bueno, al código.
 **Los subagentes, a la vista** (2026-12-03, T-156, D-247; lo tomó el avance solo): cuando la IA le pasa una tarea a otro agente, la conversación lo muestra como un bloque propio en el proceso: «Le pidió a un agente · Explorar», la tarea, cómo va («Trabajando · 40 s · 6 pasos · 9 mil tokens», con su último paso) y al terminar cuánto tardó y gastó; desplegado, lo que hizo. Igual al reabrir una conversación. Probado con el Claude Code real y Haiku. **Q-372 no lo vio** (2026-12-03): el cambio había quedado sin commitear, así que la versión armada no lo traía; commiteado ese día, se prueba de nuevo en Q-376, con un pedido para Haiku 5.5. **Aprobado provisionalmente en Q-376** (2026-12-03): queda para mirarlo con el uso.
+**La IA trabajando, mirada en Q-378** (2026-12-03): todo bien; con lo que pediste, la línea en vivo dice solo qué hace en palabras, sin «· N antes» ni la lista desplegable (Q-378) y sin la ruta ni el comando (R-145).
 **La IA trabajando, en el código** (2026-12-03, T-141): mientras la IA usa herramientas, el último grupo del proceso dice qué hace en palabras, con la ruedita verde: «Corriendo las pruebas» `pnpm test` y al lado «· 2 antes»; desplegado, lo que ya hizo en ese grupo. La línea «Trabajando · …» de abajo queda solo cuando todavía no usó ninguna herramienta (o delegó en un agente, que dice cómo va en su bloque). Al terminar, todo queda como siempre («Usó 3 herramientas»). Vale para Claude y para Codex. Se mira en Q-378.
 **La maqueta de la IA trabajando, mirada en Q-360** (2026-12-03): lo que la IA dice en el camino queda igual que la respuesta final, no apagado (T-140 descartada; la maqueta, cambiada). Lo de abajo, el grupo en marcha que dice qué hace y reemplaza a «Trabajando · …», aprobado: sigue pasarlo al código (T-141).
 
@@ -52,7 +53,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
 - [x] Mirar la maqueta de la IA trabajando (Q-360: las notas en el camino, igual que la respuesta; T-140 descartada)
 - [x] Pasar al código el grupo en marcha que dice qué hace la IA (T-141, chico, sola)
-- [ ] Mirar qué dice la IA mientras trabaja (Q-378, chico)
+- [x] Mirar qué dice la IA mientras trabaja (Q-378)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -133,4 +134,4 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
 ## Próximo paso
-Con Q-378, dar por mirado el grupo en marcha (T-141). Lo que queda abierto, sin fecha: ver en vivo lo que la IA produce (T-56, grande) y un comando de una skill con una foto con el real (D-169 › 7).
+Lo que queda abierto, sin fecha: ver en vivo lo que la IA produce (T-56, grande) y un comando de una skill con una foto con el real (D-169 › 7).

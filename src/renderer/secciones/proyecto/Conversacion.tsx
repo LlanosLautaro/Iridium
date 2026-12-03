@@ -122,7 +122,7 @@ function Herramientas({
 }) {
   const [abierta, setAbierta] = useState(false)
   const n = lista.length
-  if (enVivo) return <EnMarcha lista={lista} abierta={abierta} alTocar={() => setAbierta(!abierta)} />
+  if (enVivo) return <EnMarcha lista={lista} />
   return (
     <div className="herramientas" data-abierta={abierta || undefined}>
       <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
@@ -145,43 +145,19 @@ function Herramientas({
 }
 
 /**
- * El grupo de herramientas en marcha (T-141): dice qué hace ahora, en palabras («Corriendo las pruebas» `pnpm test`),
- * con la ruedita verde de Trabajando y cuántas usó antes en el grupo; desplegado, lo ya hecho.
+ * El grupo de herramientas en marcha (T-141): dice qué hace ahora, en palabras («Corriendo las pruebas»), con la
+ * ruedita verde de Trabajando. Sin la ruta ni el comando (R-145) y sin «· N antes» ni lo ya hecho desplegable
+ * (Q-378): eso queda para cuando el grupo termina («Usó N herramientas»).
  */
-function EnMarcha({
-  lista,
-  abierta,
-  alTocar,
-}: {
-  lista: Extract<Entrada, { tipo: 'herramienta' }>[]
-  abierta: boolean
-  alTocar: () => void
-}) {
+function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[] }) {
   const ahora = lista.at(-1)
-  const antes = lista.slice(0, -1)
   if (!ahora) return null
   return (
-    <div
-      className="herramientas en-vivo"
-      data-abierta={(abierta && antes.length > 0) || undefined}
-      role="status"
-    >
-      <button type="button" aria-expanded={antes.length > 0 ? abierta : undefined} onClick={alTocar}>
+    <div className="herramientas en-vivo" role="status">
+      <p>
         <Icono nombre="sync" gira />
         <span className="que">{ahora.ahora ?? ahora.accion}</span>
-        {ahora.objeto && <span className="cod">{ahora.objeto}</span>}
-        {antes.length > 0 && <span className="antes">· {antes.length} antes</span>}
-      </button>
-      {abierta && antes.length > 0 && (
-        <ul>
-          {antes.map((h) => (
-            <li key={h.id}>
-              <span className="accion">{h.accion}</span>
-              {h.objeto && <span className="cod">{h.objeto}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+      </p>
     </div>
   )
 }

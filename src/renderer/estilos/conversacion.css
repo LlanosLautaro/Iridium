@@ -209,17 +209,24 @@
 .herramientas li > .accion {
   flex: none;
 }
-/* T-141: el grupo en marcha dice qué hace ahora, con la ruedita verde de Trabajando (R-63). */
-.herramientas.en-vivo > button {
-  color: var(--texto-2);
-  min-width: 0;
-  max-width: 100%;
-}
-.herramientas.en-vivo .que {
-  flex: none;
+/* T-141: el grupo en marcha dice qué hace ahora, con la ruedita verde de Trabajando (R-63); solo las palabras
+   (R-145, Q-378): no se despliega, así que no es un botón. */
+.herramientas.en-vivo > p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 6px 0 2px;
+  font-size: var(--tam-chico);
   color: var(--texto);
 }
-.herramientas.en-vivo > button > .cod {
+.herramientas.en-vivo > p > svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--bien);
+}
+.cod {
   margin-top: 0;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -487,13 +494,6 @@
 }
 .herramientas[data-abierta] > button > svg {
   transform: rotate(90deg);
-}
-.herramientas.en-vivo > button > svg {
-  color: var(--bien);
-  transition: none;
-}
-.herramientas.en-vivo[data-abierta] > button > svg {
-  transform: none;
 }
 .falla-ia[data-tipo="resuelta"] > .ic {
   color: var(--texto-2);

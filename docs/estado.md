@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 y PL-I4 cerradas (Q-355 provisional, Q-362), con la calidad de la vista; la propuesta para que Codex reciba lo que sabe Iridium, escrita; espera Q-385 | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 y PL-I4 cerradas (Q-355 provisional, Q-362), con la calidad de la vista; elegido en Q-385 (D-263): sigue pasar las instrucciones a `AGENTS.md` | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, tus respuestas y la Revisión:** la IA trabajando, bien (Q-378); como pediste, la línea en vivo dice solo qué hace en palabras («Leyendo», «Corriendo las pruebas»), sin «· N antes», sin lista desplegable y sin la ruta ni el comando (R-145); lo de cada herramienta se ve al terminar. Las frases de cada paso no gastan uso aparte: las escribe la IA dentro de cada comando, se muestren o no (R-146). Para Codex elegiste B con tu nota (D-263): las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA; lo comprobé en el Claude Code que trae Iridium, que lo carga cuando no hay `CLAUDE.md`. Tus instrucciones siguen en `~/.claude/CLAUDE.md` e Iridium se las pega a Codex; después, el MCP de Iridium. La ruedita de Trabajando en los frentes donde trabaja una IA (R-147) va con PA-I6 (T-181).
 **2026-12-03, qué le falta a Codex para trabajar como Claude** (avance solo, Biblioteca, T-176): ya recibe la instrucción de Iridium y las skills del framework y de la biblioteca, pero no lee los `CLAUDE.md`, ni el del proyecto ni el tuyo (hablame en español, no programo…): Codex solo busca `AGENTS.md`. Lo comprobé preguntándole a Codex qué carga, sin gastar uso. Se arregla con un ajuste en cada conversación, sin tocar archivos. Elegís en Q-385 si además va un MCP propio de Iridium. Detalle: `modulos/plantillas/propuesta-cualquier-ia.md`.
 **2026-12-03, dos frentes del mismo proyecto a la vez** (En paralelo, PA-I5 hecha): en Frentes, **Trabajar en paralelo** manda otra IA a seguir ese frente en una copia del proyecto mientras seguís con el chat del proyecto; arriba de la conversación, un selector para ir y volver; **Terminar en paralelo** borra la copia cuando todo está juntado, y su conversación queda en Anteriores, marcada «En paralelo · <frente>», para leer. Probado con dos copias de Iridium a la vez: las pruebas con la app abierta andan en las dos al mismo tiempo; una copia de Iridium ocupa unos 400 MB. Y apareció un error serio antes de que llegara a tus manos, ya arreglado: al terminar, la herramienta de git que borraba la copia entraba en los atajos de carpeta de las dependencias y podía borrar archivos de afuera de la copia; ahora Iridium la borra sin seguirlos. Sigue PA-I6; después, la prueba es tuya.
 **2026-12-03, tus respuestas:** la Biblioteca sigue con que lo que sabe Iridium llegue igual a Claude y a Codex (Q-380, D-259); el celular se escribe con Capacitor (Q-382, D-260); la demo queda aprobada: se ofrece sola una vez en una PC sin proyectos y se repite desde una capacidad propia en Ajustes › Capacidades (Q-384, D-261). Las pruebas del avance solo que espera la actualización y del motivo en cada tarjeta, bien (Q-379, Q-381).
@@ -61,20 +62,6 @@
 **2026-12-03, cómo va a hablar el celular con tu PC** (avance solo, Android, D-255): Iridium abre una puerta solo para tu red privada de Tailscale, y solo tu celular emparejado entra, con una clave que recibe al escanear el código (Quitar en Ajustes › Celular se la saca al instante). Lo que contestás o anotás en el celular pasa por el mismo camino que en la PC. Los avisos van por un servidor de avisos dentro de Iridium, sin Google ni terceros. Falta que elijas con qué se escribe la app, en Q-382. Antes de construir hacen falta Tailscale en la PC y el celular, y Java con el SDK de Android en la PC.
 
 ## Preguntas abiertas
-- **Q-385 — ¿Cómo le llega a Codex lo que sabe Iridium?**
-  Tipo: decisión · Frente: Biblioteca
-  Contexto: a Codex le faltan los dos `CLAUDE.md` (el del proyecto y el tuyo); se arreglan con un ajuste por conversación. Un MCP de Iridium serviría para anotar preguntas y trabajos con su formato y buscar en la biblioteca, no para las instrucciones. Detalle: `modulos/plantillas/propuesta-cualquier-ia.md`.
-  Opciones: A) Solo la instrucción: Codex recibe los dos `CLAUDE.md` y el MCP queda como idea · B) Las dos: primero lo de A y después el MCP de Iridium para las dos IA (recomendada: A es chica y arregla Seguí con Codex ya; el MCP hace que los formatos salgan bien de una) · C) Solo el MCP (no alcanza: las instrucciones no llegan por un MCP)
-
-- **Q-378 — Mirá qué dice la IA mientras trabaja**
-  Tipo: prueba · Frente: Paridad
-  Contexto: con la versión nueva (Iridium la arma sola; abajo, **Actualizar**), en cualquier proyecto pedile algo que la haga usar varias herramientas (por ejemplo, «Corré las pruebas y contame cómo salieron»). Detalle: `modulos/paridad/ux.md` › Tercera parte.
-  - [ ] Mientras trabaja, la última línea del proceso dice qué hace en palabras («Leyendo», «Corriendo las pruebas»…), con la ruedita verde y lo que usa al lado
-  - [ ] Con varias herramientas seguidas, al lado dice «· N antes», y al tocarla se ven las anteriores
-  - [ ] Abajo ya no se repite «Trabajando · …» mientras se ve esa línea
-  - [ ] Al terminar, el proceso queda como siempre («Usó N herramientas»)
-  - [ ] En una respuesta de la IA con una dirección web suelta (https://…), se puede tocar y abre el navegador
-
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
@@ -104,7 +91,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por PA-I6 de En paralelo: el chat del proyecto se pone al día con lo que juntaron las copias, el avance solo y Novedades con las copias, y la calidad de la parte 3 (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Con Q-378, dar por mirado el grupo en marcha (T-141); y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
+Lo que va solo en cada frente, empezando por PA-I6 de En paralelo: el chat del proyecto se pone al día con lo que juntaron las copias, el avance solo y Novedades con las copias, la ruedita de Trabajando en los frentes (T-181) y la calidad de la parte 3 (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, en Biblioteca, las instrucciones de cada proyecto en `AGENTS.md` (D-263); NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados

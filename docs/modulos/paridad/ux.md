@@ -215,7 +215,7 @@ Ninguna: Ajuste, Fila (PZ), Señal e Interruptor del sistema. El control de esti
 
 ## Qué cambia
 - **Las notas de la IA en el camino** (lo que dice entre herramientas, «Ahora edito…») se ven igual que la respuesta final, con la misma letra y el mismo color, dentro del riel del proceso (Q-360: el usuario no las quiere apagadas; T-140 descartada).
-- **Lo que hace ahora** (T-141): el grupo de herramientas en marcha, el último del proceso, dice qué hace en palabras, con la ruedita verde de Trabajando: «Corriendo las pruebas `pnpm test`», y al lado cuántas usó antes en ese grupo («· 2 antes»); desplegado, la lista de lo ya hecho. Reemplaza a la línea «Trabajando · Leyó …» de abajo, que queda solo cuando todavía no usó ninguna herramienta. Los grupos ya cerrados (con una nota después) y el proceso de un turno terminado dicen lo de hoy: «Usó 3 herramientas».
+- **Lo que hace ahora** (T-141): el grupo de herramientas en marcha, el último del proceso, dice qué hace en palabras, con la ruedita verde de Trabajando: «Corriendo las pruebas». Solo las palabras: sin la ruta ni el comando (R-145) y sin cuántas usó antes ni la lista desplegable (Q-378); lo hecho se ve cuando el grupo termina. Reemplaza a la línea «Trabajando · Leyó …» de abajo, que queda solo cuando todavía no usó ninguna herramienta. Los grupos ya cerrados (con una nota después) y el proceso de un turno terminado dicen lo de hoy: «Usó 3 herramientas».
 
 ## Los textos en vivo
 Salen de lo que Iridium ya recibe de cada herramienta; no gastan uso.
