@@ -15,12 +15,15 @@ declare global {
   }
 }
 
-// El `<webview>` de Electron (la maqueta grande de Diseño, S-4): la ventana tiene `webviewTag` y el proceso principal
-// rehace sus opciones al adjuntarlo. Acá solo lo que usa la sección.
+// El `<webview>` de Electron (la maqueta grande de Diseño, S-4, y la vista propia de un plugin, D-268): la ventana tiene
+// `webviewTag` y el proceso principal rehace sus opciones al adjuntarlo. Acá solo lo que usan las secciones.
 declare module 'react' {
   namespace JSX {
     interface IntrinsicElements {
-      webview: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { src?: string }
+      webview: React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        src?: string
+        partition?: string
+      }
     }
   }
 }

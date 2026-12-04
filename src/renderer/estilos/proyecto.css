@@ -674,3 +674,38 @@
 .cab-frente .paralelo-error {
   flex-basis: 100%;
 }
+/* La vista propia de un plugin (D-268): su página a todo el lugar de la sección, debajo de la cabecera. La línea de
+   error y la de un botón que falló van arriba, con el margen de la sección. */
+.vista-plugin {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vista-plugin > :not(.lugar-vista-plugin, .solo-lector) {
+  margin: var(--esp-3) var(--esp-6) 0;
+}
+.lugar-vista-plugin {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.lugar-vista-plugin.atenuado {
+  opacity: 0.55;
+}
+.vista-plugin-web {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: var(--fondo);
+}
+/* Mientras carga no se ve (una página en blanco a medio dibujar); «Cargando…» recién después de medio segundo. */
+.vista-plugin-web.cargando {
+  visibility: hidden;
+}
+.cargando-vista-plugin {
+  position: absolute;
+  top: var(--esp-5);
+  left: var(--esp-6);
+}

@@ -2,10 +2,11 @@
 // cabecera con su nombre y sus botones (el primero, el principal) y, debajo, lo que muestra su código con las piezas de
 // Iridium (título, texto, estado, número, lista con acciones por fila, botón, hace y bloque), dibujadas como texto. Un
 // plugin sin código muestra la lista de sus botones como en Scripts (W-16). Un comando corre en la consola de abajo.
-import { useEffect, useRef, useState } from 'react'
+// Con `"vista": "propia"` (D-268), debajo de la cabecera va su propia página, en un `<webview>` que el anfitrión adopta.
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { fechaExacta, fechaRelativa } from '../../../compartido/fechas'
-import type { PanelPluginVista, Pide, PluginVista } from '../../../compartido/plugins'
+import type { ConfirmarPlugin, PanelPluginVista, Pide, PluginVista } from '../../../compartido/plugins'
 import { textoArreglo } from '../../../compartido/plugins'
 
 import {
@@ -19,7 +20,7 @@ import type { ResultadoScript } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono, type NombreIcono } from '../../ui/Icono'
-import { usePanelPlugin, usePlugins } from './plugins'
+import { usarPlugins, usePanelPlugin, usePlugins } from './plugins'
 
 /** Cuánto queda a la vista que algo corrió bien (un error queda hasta volver a tocarlo). */
 const AVISO_MS = 8000
@@ -240,18 +241,26 @@ function PiezaDePlugin({ p, c }: { p: Pieza; c: Contexto }) {
   }
 }
 
-/** El cuadro de confirmación de Iridium para una acción peligrosa («¿Desinstalar Gamma?»). */
+/**
+ * El cuadro de confirmación de Iridium: el de una acción peligrosa de una fila («¿Desinstalar Gamma?») y el de
+ * `$.confirmar` (D-268). Empieza en Cancelar; Tab no sale de él; Esc lo cierra.
+ */
 function Confirmar({
-  fila,
-  accion,
+  titulo,
+  detalle,
+  boton,
+  peligro,
   cerrar,
   hacer,
 }: {
-  fila: FilaPieza
-  accion: AccionPieza
+  titulo: string
+  detalle: string
+  boton: string
+  peligro: boolean
   cerrar: () => void
   hacer: () => void
 }) {
+  const id = useId()
   const cancelar = useRef<HTMLButtonElement>(null)
   const hacerRef = useRef<HTMLButtonElement>(null)
   useEffect(() => cancelar.current?.focus(), [])
@@ -278,27 +287,162 @@ function Confirmar({
         className="cuadro"
         role="alertdialog"
         aria-modal="true"
-        aria-labelledby="accion-plugin-t"
-        aria-describedby="accion-plugin-d"
+        aria-labelledby={`${id}-t`}
+        aria-describedby={`${id}-d`}
       >
-        <h2 id="accion-plugin-t">
-          ¿{accion.texto} {fila.texto}?
-        </h2>
-        <p id="accion-plugin-d">
-          {fila.detalle ? `${fila.detalle}. ` : ''}Lo hace el plugin al confirmar; puede no tener vuelta
-          atrás.
-        </p>
+        <h2 id={`${id}-t`}>{titulo}</h2>
+        <p id={`${id}-d`}>{detalle}</p>
         <div className="pie">
           <button ref={cancelar} type="button" className="boton sin-fondo" onClick={cerrar}>
             Cancelar
           </button>
-          <button ref={hacerRef} type="button" className="boton principal peligroso" onClick={hacer}>
-            {accion.texto}
+          <button
+            ref={hacerRef}
+            type="button"
+            className={`boton principal${peligro ? ' peligroso' : ''}`}
+            onClick={hacer}
+          >
+            {boton}
           </button>
         </div>
       </div>
     </div>,
     document.body,
+  )
+}
+
+/** La línea de error de un plugin con código: qué pasó, Reintentar y Pedir arreglo (`ux.md` › Estados › Error). */
+function ErrorDelPlugin({
+  error,
+  reintentar,
+  pedirArreglo,
+}: {
+  error: string
+  reintentar: () => void
+  pedirArreglo: () => void
+}) {
+  return (
+    <div className="recuadro error error-plugin" role="alert">
+      <Icono nombre="error" />
+      <div className="cuerpo-recuadro">{error}</div>
+      <div className="acciones siempre">
+        <button type="button" className="boton sin-fondo chico" onClick={reintentar}>
+          Reintentar
+        </button>
+        <button type="button" className="boton sin-fondo chico" onClick={pedirArreglo}>
+          Pedir arreglo
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** El pedido de arreglo de un plugin que falló, citado en la conversación del proyecto (D-196). */
+function usePedirArreglo(ruta: string, p: PluginVista, error: string | null): () => void {
+  const citar = usarEstado((s) => s.citar)
+  return () =>
+    citar(ruta, {
+      clave: `plugin:${p.carpeta}`,
+      tipo: 'Arreglar',
+      nombre: `Plugin ${p.nombre}`,
+      texto: textoArreglo({ ...p, estado: 'prendido', motivo: error }),
+    })
+}
+
+/**
+ * La vista propia de un plugin (D-268, `ux.md` › La vista propia): su página en un `<webview>` a todo el lugar de la
+ * sección. El proceso principal da la partición y la dirección y adopta el `webview` como la página del plugin. Se
+ * vuelve a montar con Reintentar o cuando el anfitrión la cerró (se recargó su código).
+ */
+function VistaPropia({ ruta, p }: { ruta: string; p: PluginVista }) {
+  const panel = usePanelPlugin(ruta, p.carpeta, true)
+  const montaje = usarPlugins((s) => s.montajes[`${ruta}|${p.carpeta}`] ?? 0)
+  const [propio, setPropio] = useState(0)
+  const [vista, setVista] = useState<{ particion: string; src: string } | null>(null)
+  const [lista, setLista] = useState(false)
+  const [verCargando, setVerCargando] = useState(false)
+  const web = useRef<HTMLElement>(null)
+  const pedirArreglo = usePedirArreglo(ruta, p, panel.error)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `montaje`, `propio` y la huella piden montarla de nuevo.
+  useEffect(() => {
+    let vigente = true
+    setVista(null)
+    setLista(false)
+    void window.iridium.vistaPlugin(ruta, p.carpeta).then((v) => {
+      if (vigente) setVista(v)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [ruta, p.carpeta, p.huella, montaje, propio])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: con otra `vista` es otro `webview` (otro elemento).
+  useEffect(() => {
+    const w = web.current
+    if (!w) return
+    const listo = () => setLista(true)
+    w.addEventListener('did-finish-load', listo)
+    return () => w.removeEventListener('did-finish-load', listo)
+  }, [vista])
+  useEffect(() => {
+    if (lista) {
+      setVerCargando(false)
+      return
+    }
+    const t = setTimeout(() => setVerCargando(true), CARGANDO_MS)
+    return () => clearTimeout(t)
+  }, [lista])
+  return (
+    <>
+      {panel.error && (
+        <ErrorDelPlugin
+          error={panel.error}
+          reintentar={() =>
+            void window.iridium.reintentarPlugin(ruta, p.carpeta).then(() => setPropio((n) => n + 1))
+          }
+          pedirArreglo={pedirArreglo}
+        />
+      )}
+      <div className={`lugar-vista-plugin${panel.error ? ' atenuado' : ''}`}>
+        {!lista && verCargando && (
+          <span className="expl cargando-vista-plugin" role="status">
+            Cargando…
+          </span>
+        )}
+        {vista && (
+          <webview
+            key={`${vista.particion}|${montaje}|${propio}`}
+            ref={web}
+            partition={vista.particion}
+            src={vista.src}
+            className={`vista-plugin-web${lista ? '' : ' cargando'}`}
+            aria-label={p.nombre}
+          />
+        )}
+      </div>
+    </>
+  )
+}
+
+/** Lo que piden los plugins con `$.confirmar` (D-268): el cuadro de Iridium, de a uno; lo monta el marco. */
+export function ConfirmacionesDePlugins() {
+  const c: ConfirmarPlugin | undefined = usarPlugins((s) => s.confirmaciones[0])
+  const responder = usarPlugins((s) => s.responderConfirmar)
+  if (!c) return null
+  return (
+    <Confirmar
+      key={c.id}
+      titulo={c.texto}
+      detalle={
+        c.detalle ??
+        (c.peligro
+          ? `Lo hace el plugin ${c.nombre} al confirmar; puede no tener vuelta atrás.`
+          : `Lo pide el plugin ${c.nombre}.`)
+      }
+      boton={c.boton}
+      peligro={c.peligro}
+      cerrar={() => responder(c.id, false)}
+      hacer={() => responder(c.id, true)}
+    />
   )
 }
 
@@ -315,7 +459,7 @@ function Contenido({
   corriendo: string | null
 }) {
   const panel = usePanelPlugin(ruta, p.carpeta, true)
-  const citar = usarEstado((s) => s.citar)
+  const pedirArreglo = usePedirArreglo(ruta, p, panel.error)
   const [confirmando, setConfirmando] = useState<{
     fila: FilaPieza
     accion: AccionPieza
@@ -358,32 +502,14 @@ function Contenido({
       else void hacer(fila, a)
     },
   }
-  const pedirArreglo = () =>
-    citar(ruta, {
-      clave: `plugin:${p.carpeta}`,
-      tipo: 'Arreglar',
-      nombre: `Plugin ${p.nombre}`,
-      texto: textoArreglo({ ...p, estado: 'prendido', motivo: panel.error }),
-    })
   return (
     <>
       {panel.error && (
-        <div className="recuadro error error-plugin" role="alert">
-          <Icono nombre="error" />
-          <div className="cuerpo-recuadro">{panel.error}</div>
-          <div className="acciones siempre">
-            <button
-              type="button"
-              className="boton sin-fondo chico"
-              onClick={() => void window.iridium.reintentarPlugin(ruta, p.carpeta)}
-            >
-              Reintentar
-            </button>
-            <button type="button" className="boton sin-fondo chico" onClick={pedirArreglo}>
-              Pedir arreglo
-            </button>
-          </div>
-        </div>
+        <ErrorDelPlugin
+          error={panel.error}
+          reintentar={() => void window.iridium.reintentarPlugin(ruta, p.carpeta)}
+          pedirArreglo={pedirArreglo}
+        />
       )}
       {errorAccion && (
         <div className="recuadro error" role="alert">
@@ -404,8 +530,10 @@ function Contenido({
       )}
       {confirmando && (
         <Confirmar
-          fila={confirmando.fila}
-          accion={confirmando.accion}
+          titulo={`¿${confirmando.accion.texto} ${confirmando.fila.texto}?`}
+          detalle={`${confirmando.fila.detalle ? `${confirmando.fila.detalle}. ` : ''}Lo hace el plugin al confirmar; puede no tener vuelta atrás.`}
+          boton={confirmando.accion.texto}
+          peligro
           cerrar={cerrarCuadro}
           hacer={() => {
             cerrarCuadro()
@@ -511,10 +639,10 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
           ) : undefined
         }
       />
-      <div className="scripts panel-plugin" data-plugin={carpeta}>
-        <div className="scripts-col">
+      {p.conCodigo && p.vista === 'propia' ? (
+        <div className="vista-plugin" data-plugin={carpeta}>
           <span className="solo-lector" role="status">
-            {terminoBoton ? `Terminó «${terminoBoton.texto}»; el panel está al día.` : ''}
+            {terminoBoton ? `Terminó «${terminoBoton.texto}».` : ''}
           </span>
           {errorBoton && (
             <div className="recuadro error" role="alert">
@@ -522,15 +650,30 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
               <div className="cuerpo-recuadro">{errorBoton}</div>
             </div>
           )}
-          {p.conCodigo ? (
-            <Contenido ruta={ruta} p={p} correr={(id) => void correr(id)} corriendo={corriendo} />
-          ) : (
-            botones.length > 0 && (
-              <ListaDeBotones botones={botones} ultima={ultima} correr={(id) => void correr(id)} />
-            )
-          )}
+          <VistaPropia ruta={ruta} p={p} />
         </div>
-      </div>
+      ) : (
+        <div className="scripts panel-plugin" data-plugin={carpeta}>
+          <div className="scripts-col">
+            <span className="solo-lector" role="status">
+              {terminoBoton ? `Terminó «${terminoBoton.texto}»; el panel está al día.` : ''}
+            </span>
+            {errorBoton && (
+              <div className="recuadro error" role="alert">
+                <Icono nombre="error" />
+                <div className="cuerpo-recuadro">{errorBoton}</div>
+              </div>
+            )}
+            {p.conCodigo ? (
+              <Contenido ruta={ruta} p={p} correr={(id) => void correr(id)} corriendo={corriendo} />
+            ) : (
+              botones.length > 0 && (
+                <ListaDeBotones botones={botones} ultima={ultima} correr={(id) => void correr(id)} />
+              )
+            )}
+          </div>
+        </div>
+      )}
     </>
   )
 }

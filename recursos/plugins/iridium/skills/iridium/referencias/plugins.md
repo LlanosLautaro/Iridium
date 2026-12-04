@@ -1,6 +1,6 @@
 # Los plugins de un proyecto
 
-Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra del proyecto con sus botones (correr las pruebas, abrir la página que se está armando, abrir un informe) y, si tiene código, un panel que muestra lo que importa de ese proyecto (cómo salieron las pruebas, las apps instaladas con un botón para desinstalarlas) y avisos. Lo escribís vos cuando el usuario lo pide («haceme un botón que corra las pruebas»). Vive en el proyecto, en git: `.iridium/plugins/<carpeta>/`. También anda en una carpeta simple (sin el framework).
+Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra del proyecto con sus botones (correr las pruebas, abrir la página que se está armando, abrir un informe) y, si tiene código, un panel que muestra lo que importa de ese proyecto (cómo salieron las pruebas, las apps instaladas con un botón para desinstalarlas) y avisos. El panel se arma con las piezas de Iridium o, con su **vista propia**, con la pantalla que el plugin quiera (imágenes, íconos, tablas), con el diseño de Iridium ya cargado. Lo escribís vos cuando el usuario lo pide («haceme un botón que corra las pruebas»). Vive en el proyecto, en git: `.iridium/plugins/<carpeta>/`. También anda en una carpeta simple (sin el framework).
 
 ## Cómo se prende
 - **Lo que escribís en esta PC se prende solo**: Iridium lo ve al instante, le suma su sección y avisa «Alfa sumó el plugin Pruebas», con **Apagar**.
@@ -10,7 +10,7 @@ Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra
 
 ## La carpeta
 - `.iridium/plugins/<carpeta>/plugin.json`, la ficha. La carpeta va en minúsculas y guiones (`pruebas`, `vista-en-vivo`) y es su identidad: cambiarle el nombre es otro plugin (hay que prenderlo de nuevo).
-- `plugin.js` al lado es su código (abajo, «El código»). Sin él, el plugin es su ficha y sus botones: su sección los lista como Scripts. Puede importar otros `.js` de su carpeta (`import { x } from './x.js'`), nada de afuera.
+- `plugin.js` al lado es su código (abajo, «El código»). Sin él, el plugin es su ficha y sus botones: su sección los lista como Scripts. Puede importar otros `.js` de su carpeta (`import { x } from './x.js'`), nada de afuera. Con vista propia, también usa los `.css` y las imágenes de su carpeta (`./icono.svg`).
 
 ## La ficha (contrato 1)
 
@@ -34,7 +34,7 @@ Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra
   - `comando`: una línea de `cmd`, como en `docs/scripts.md`, que corre en la carpeta del proyecto, en la consola de abajo de Iridium, con Detener.
   - `abrir`: un archivo o carpeta del proyecto (relativo, sin `..`), que se abre con su programa, o una dirección `http(s)://`, que se abre en el navegador.
   El primero es el principal: va también arriba, al lado del nombre.
-- Para el código: `avisa` (`true` si da avisos), `mira` (los archivos que lo despiertan al cambiar, patrones como `src/**`), `lee` (lo que puede leer; sin el campo, todo el proyecto menos `.git/`), `red` (orígenes a los que sale su página, como `http://localhost:5173`) y `acceso` (`proyecto`, o `completo`: corre comandos y lee y escribe en toda la PC; pedilo solo si el usuario lo pidió o el plugin no sirve sin eso, como uno que muestre las apps instaladas).
+- Para el código: `avisa` (`true` si da avisos), `mira` (los archivos que lo despiertan al cambiar, patrones como `src/**`), `lee` (lo que puede leer; sin el campo, todo el proyecto menos `.git/`), `red` (orígenes a los que sale su página, como `http://localhost:5173`) y `acceso` (`proyecto`, o `completo`: corre comandos y lee y escribe en toda la PC; pedilo solo si el usuario lo pidió o el plugin no sirve sin eso, como uno que muestre las apps instaladas) y `vista` (`piezas`, lo de siempre, o `propia`: dibuja su propia pantalla, abajo).
 - Nada más: un campo que Iridium no conoce hace que la ficha no cargue.
 
 ## El código (`plugin.js`)
@@ -74,9 +74,11 @@ export default function ($) {
   - `mostrar(piezas)`: dibuja su panel (abajo). Lo último que mostró se ve al instante la próxima vez.
   - `avisar(texto, estado?)`: un aviso de Iridium («Pruebas · Alfa: Fallan 2 pruebas»), solo con `"avisa": true`; hasta 3 por minuto.
   - `guardar(clave, valor)` y `recuperar(clave)`: sus datos (JSON, hasta 1 MB en total; `guardar(clave, null)` borra). Quedan en esta PC.
+  - `confirmar({ texto, detalle?, boton?, peligro? })` → `true` o `false`: el cuadro de confirmación de Iridium («¿Desinstalar Gamma?», con el botón en rojo si `peligro`). Para lo que no tiene vuelta atrás, desde la vista propia; con piezas, mejor una acción con `peligro`.
+  - `abrir(ruta)`: abre un archivo del proyecto (relativo) en Archivos de Iridium.
   - `proyecto`: `{ nombre, carpeta, acceso }`.
   - Solo con `"acceso": "completo"`: `correr(comando, { shell: 'cmd' | 'powershell', carpeta? })` → `{ ok, codigo, salida }` (escondido, hasta 10 minutos, las últimas 2000 líneas; por defecto `cmd` en la carpeta del proyecto) y `escribir(ruta, texto)`; y `leer` y `listar` aceptan cualquier ruta de la PC. Cada comando queda en el registro de Iridium.
-- **Las piezas** de `mostrar`: un arreglo de `{ tipo, … }`, que Iridium dibuja con su diseño (sin HTML ni colores propios):
+- **Las piezas** de `mostrar` (sin `vista` o con `"vista": "piezas"`): un arreglo de `{ tipo, … }`, que Iridium dibuja con su diseño (sin HTML ni colores propios):
   - `{ tipo: 'titulo', texto }`, `{ tipo: 'texto', texto }`.
   - `{ tipo: 'estado', estado, texto }`, con `estado` `bien`, `falla`, `corriendo` o `sin-datos`.
   - `{ tipo: 'numero', valor, texto, estado? }`: una cuenta destacada («3 fallan»).
@@ -86,6 +88,45 @@ export default function ($) {
   - `{ tipo: 'bloque', titulo?, piezas }`: agrupa, hasta tres niveles.
   Hasta 500 piezas y 2000 letras por texto. Una pieza mal formada se ve como «Pieza mal formada: …» en su lugar.
 - **Una acción** (`peligro`) se hace en el evento `accion`, con `$.correr` si cambia algo de la PC; después, mostrá el panel de nuevo.
+
+## La vista propia (`"vista": "propia"`)
+Cuando las piezas no alcanzan (íconos o imágenes en una lista, una tabla, un gráfico, una grilla de tarjetas), el plugin dibuja su propia pantalla: su página (la misma donde corre `plugin.js`) se ve en su sección, debajo de la cabecera con sus botones, a todo el ancho y el alto, con su propio desplazamiento. Usá las piezas mientras alcancen: la vista propia es para lo que no.
+
+- **Dibujá en `document.body`** al cargar o en `mostrar` (llega cada vez que se abre su sección). `$.mostrar` no se usa: tira un error. Con la sección cerrada, la página no existe: un `boton`, `accion` o `archivos` la despierta escondida (guardá con `$.guardar` lo que hay que mostrar después), y al volver a la sección carga de nuevo.
+- **Se ve como Iridium sin pedirlo:** la página ya trae el diseño de Iridium (sus colores, la letra, el fondo, el margen de la sección) y sus piezas como clases. Usalas, así se ve igual que el resto y le llegan los cambios de diseño:
+  - Botones: `<button class="boton principal">` (uno por pantalla), `boton secundario`, `boton sin-fondo chico` (los de una fila), `boton peligroso`.
+  - Filas: `<div class="filas con-lineas">` con `<div class="fila con-detalle"><img …><span class="principal-fila"><span class="titulo-fila">Alfa</span><span class="detalle">lo que es</span></span><span class="acciones siempre">…botones…</span></div>`.
+  - Señales: `<span class="senal verde">Bien</span>` (`rojo`, `ambar`); títulos: `<h3 class="bloque-titulo">`; texto suave: `<p class="expl">`.
+  - Colores, si hacen falta en tu CSS: solo `var(--…)` de Iridium (`--texto`, `--texto-2`, `--borde`, `--elevado`, `--bien`, `--error`), nunca un color escrito.
+- **Imágenes e íconos:** de su carpeta (`<img src="./icono.svg">`), en `data:` (`data:image/png;base64,…`, lo que devuelve un `$.correr` que saca el ícono de un programa) o de un origen de `red`. Su CSS propio, en un `.css` de su carpeta (`<link rel="stylesheet" href="./estilo.css">`) o en línea.
+- **Lo que no tiene vuelta atrás** se confirma con `$.confirmar`, nunca con `confirm()` ni un cuadro propio.
+- El encierro es el mismo (sin Node, sin internet salvo `red`, sin ventanas) y también los 5 s por evento: un clic en su pantalla no es un evento y no tiene tope, pero no la cuelgues con un bucle.
+
+```js
+async function dibujar($) {
+  const apps = (await $.recuperar('apps')) ?? []
+  document.body.innerHTML = '<h3 class="bloque-titulo">Apps instaladas</h3><div class="filas con-lineas" id="lista"></div>'
+  for (const a of apps) {
+    const fila = document.createElement('div')
+    fila.className = 'fila con-detalle'
+    fila.innerHTML = '<img width="24" height="24" alt=""><span class="principal-fila"><span class="titulo-fila"></span><span class="detalle"></span></span><span class="acciones siempre"><button class="boton sin-fondo chico">Desinstalar</button></span>'
+    fila.querySelector('img').src = a.icono
+    fila.querySelector('.titulo-fila').textContent = a.nombre
+    fila.querySelector('.detalle').textContent = a.queEs
+    fila.querySelector('button').onclick = async () => {
+      if (!(await $.confirmar({ texto: `¿Desinstalar ${a.nombre}?`, boton: 'Desinstalar', peligro: true }))) return
+      await $.correr(a.desinstalar, { shell: 'powershell' })
+      await $.guardar('apps', apps.filter((x) => x !== a))
+      await dibujar($)
+    }
+    document.getElementById('lista').appendChild(fila)
+  }
+}
+
+export default function ($) {
+  $.al('mostrar', () => dibujar($))
+}
+```
 
 
 ## Antes de terminar

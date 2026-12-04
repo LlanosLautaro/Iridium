@@ -2,7 +2,7 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
 import type { ConsolaVista, PedidoCierre, SalidaConsola } from '../compartido/consolas'
 import type { CambioDiseno } from '../compartido/diseno'
-import type { AvisoPlugin, PanelPluginVista } from '../compartido/plugins'
+import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista } from '../compartido/plugins'
 import {
   type ActualizacionProyecto,
   type ApiIridium,
@@ -133,6 +133,11 @@ const api: ApiIridium = {
   reintentarPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.reintentarPlugin, ruta, carpeta),
   alCambiarPanelPlugin: (f) =>
     escuchar<{ ruta: string; carpeta: string; panel: PanelPluginVista }>(CANALES.panelPluginCambio, f),
+  vistaPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.vistaPlugin, ruta, carpeta),
+  alCerrarVistaPlugin: (f) => escuchar<{ ruta: string; carpeta: string }>(CANALES.vistaPluginCerrada, f),
+  alConfirmarPlugin: (f) => escuchar<ConfirmarPlugin>(CANALES.confirmarPlugin, f),
+  responderConfirmarPlugin: (id, si) => ipcRenderer.send(CANALES.respuestaConfirmarPlugin, id, si),
+  alAbrirArchivoPlugin: (f) => escuchar<{ ruta: string; archivo: string }>(CANALES.abrirArchivoPlugin, f),
 
   ejecutarProyecto: (ruta) => ipcRenderer.invoke(CANALES.ejecutarProyecto, ruta),
   armarProyecto: (ruta) => ipcRenderer.invoke(CANALES.armarProyecto, ruta),

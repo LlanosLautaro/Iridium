@@ -12,7 +12,7 @@ import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada } from './notas'
 import type { Novedades } from './novedades'
-import type { AvisoPlugin, PanelPluginVista, PluginVista } from './plugins'
+import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type { Estado, PlanEliminacion } from './tipos'
@@ -1198,6 +1198,11 @@ export const CANALES = {
   accionPlugin: 'plugins:accion',
   reintentarPlugin: 'plugins:reintentar',
   panelPluginCambio: 'plugins:panel-cambio',
+  vistaPlugin: 'plugins:vista',
+  vistaPluginCerrada: 'plugins:vista-cerrada',
+  confirmarPlugin: 'plugins:confirmar',
+  respuestaConfirmarPlugin: 'plugins:confirmar-respuesta',
+  abrirArchivoPlugin: 'plugins:abrir-archivo',
   ejecutarProyecto: 'proyecto:ejecutar',
   armarProyecto: 'proyecto:armar-ahora',
   actualizaciones: 'actualizacion:leer',
@@ -1499,6 +1504,15 @@ export interface ApiIridium {
   accionPlugin(ruta: string, carpeta: string, accion: string, fila: string): Promise<ResultadoScript>
   reintentarPlugin(ruta: string, carpeta: string): Promise<void>
   alCambiarPanelPlugin(f: (c: { ruta: string; carpeta: string; panel: PanelPluginVista }) => void): () => void
+  /** La vista propia de un plugin (D-268): la partición y la dirección de su `webview`; null si no la tiene. */
+  vistaPlugin(ruta: string, carpeta: string): Promise<{ particion: string; src: string } | null>
+  /** El anfitrión cerró la página de una vista propia con el `webview` montado: se vuelve a montar. */
+  alCerrarVistaPlugin(f: (c: { ruta: string; carpeta: string }) => void): () => void
+  /** `$.confirmar` de un plugin: el cuadro de Iridium; la respuesta, con `responderConfirmarPlugin`. */
+  alConfirmarPlugin(f: (c: ConfirmarPlugin) => void): () => void
+  responderConfirmarPlugin(id: number, si: boolean): void
+  /** `$.abrir` de un plugin: un archivo del proyecto en Archivos. */
+  alAbrirArchivoPlugin(f: (c: { ruta: string; archivo: string }) => void): () => void
 
   /** Ejecutar Alfa (frente Abrir, AB-1): el script marcado `ejecutar`, buscado de nuevo en `docs/scripts.md`. */
   ejecutarProyecto(ruta: string): Promise<ResultadoEjecutar>

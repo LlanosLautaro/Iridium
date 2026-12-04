@@ -496,7 +496,7 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   // Escondida, también muda: las pruebas abren muchas Iridium mientras la IA trabaja y su sonido al terminar se oía
   // como si fuera el de la conversación de verdad (T-124). El sonido se sigue tocando (y anotando), sin oírse.
   if (oculta) v.webContents.setAudioMuted(true)
-  reglasDelWebview(v)
+  reglasDelWebview(v, puente)
   // El tamaño guardado (Defecto 17); Ctrl+= y los demás los atiende la ventana, con sus otros atajos.
   v.webContents.on('did-finish-load', () => ponerZoom(zoom))
   // Oculta, se «muestra» sin quitarle el foco a lo que el usuario está usando: no se ve, pero se dibuja.
@@ -590,8 +590,14 @@ const PRENDER_COMENTAR = `(() => { if (document.querySelector('iridium-revision'
  * El `webview` de la maqueta grande (S-4, `modulos/diseno/diseno-tecnico.md` › La grande): sin preload, sin Node,
  * aislado, y solo dentro de `docs/diseno/` de un proyecto abierto en Diseño. Nunca abre ventanas.
  */
-function reglasDelWebview(v: BrowserWindow): void {
+function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
   v.webContents.on('will-attach-webview', (e, prefs, params) => {
+    // La vista propia de un plugin (D-268): solo la esperada, con el preload de plugins y el sandbox forzados.
+    const vistas = puente.vistasPlugins
+    if (vistas?.esDePlugin(params.partition)) {
+      if (!vistas.aceptar(prefs, params as unknown as Record<string, string>)) e.preventDefault()
+      return
+    }
     delete prefs.preload
     prefs.nodeIntegration = false
     prefs.nodeIntegrationInSubFrames = false
@@ -601,6 +607,7 @@ function reglasDelWebview(v: BrowserWindow): void {
     if (!maquetas.proyectoDeArchivo(params.src ?? '')) e.preventDefault()
   })
   v.webContents.on('did-attach-webview', (_e, wc) => {
+    if (puente.vistasPlugins?.adjuntado(wc)) return
     const frenar = (e: { preventDefault(): void }, url: string) => {
       if (!maquetas.proyectoDeArchivo(url)) e.preventDefault()
     }

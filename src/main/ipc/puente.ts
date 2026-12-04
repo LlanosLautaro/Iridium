@@ -158,7 +158,7 @@ import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
 import { Anfitrion } from '../plugins/anfitrion'
-import { abrirPaginaElectron } from '../plugins/pagina'
+import { abrirPaginaElectron, vistasDePlugins } from '../plugins/pagina'
 import {
   ArchivoMaqueta,
   CambioPreferencias,
@@ -325,6 +325,8 @@ export interface Puente {
   alDespertar(): void
   /** Duerme a todos los plugins: sus ventanas escondidas no dejan que la app se cierre con la suya (PG-I2). */
   cerrarPlugins(): void
+  /** La vista propia de un plugin (D-268): qué `webview` se acepta y adoptarlo al adjuntarse. */
+  vistasPlugins: ReturnType<typeof vistasDePlugins> | null
 }
 
 export function registrarPuente(s: Servicios): Puente {
@@ -357,8 +359,20 @@ export function registrarPuente(s: Servicios): Puente {
         registrar: (t) => s.registro.escribir(t),
       })
     : null
+  // `$.confirmar` (D-268): el cuadro va a la ventana y vuelve con la respuesta (sin ventana, no se confirma).
+  const confirmaciones = new Map<number, (si: boolean) => void>()
+  let siguienteConfirmar = 1
   const plugins: Plugins | null = s.archivoPlugins
     ? new Plugins({
+        confirmar: (c) =>
+          new Promise<boolean>((resolver) => {
+            const v = s.ventana()
+            if (!v || v.isDestroyed()) return resolver(false)
+            const id = siguienteConfirmar++
+            confirmaciones.set(id, resolver)
+            v.webContents.send(CANALES.confirmarPlugin, { ...c, id })
+          }),
+        abrirArchivo: (ruta, archivo) => enviar(CANALES.abrirArchivoPlugin, { ruta, archivo }),
         archivo: new ArchivoDePlugins(s.archivoPlugins),
         leerFichas,
         gitDe: gitDePlugin,
@@ -371,6 +385,15 @@ export function registrarPuente(s: Servicios): Puente {
         alPanel: (ruta, carpeta, panel) => enviar(CANALES.panelPluginCambio, { ruta, carpeta, panel }),
       })
     : null
+
+  const vistasPlugins =
+    anfitrion && plugins
+      ? vistasDePlugins(
+          join(import.meta.dirname, '../preload/plugin.cjs'),
+          (p, abrir) => void plugins.adoptar(p.ruta, p.carpeta, abrir),
+          (p) => enviar(CANALES.vistaPluginCerrada, { ruta: p.ruta, carpeta: p.carpeta }),
+        )
+      : null
 
   const raiz = async (): Promise<string> => normalize((await s.config.leer()).raiz ?? (await s.raizInicial()))
   /** La carpeta de Iridium: `.iridium` dentro de la carpeta de proyectos (D-087). */
@@ -1422,6 +1445,17 @@ export function registrarPuente(s: Servicios): Puente {
       return r.tipo === 'ok' ? { tipo: 'ok', mensaje: 'Hecho.' } : r
     },
   )
+  // La vista propia (D-268): la partición y la dirección de su `webview`, si el plugin está prendido y la tiene.
+  ipcMain.handle(CANALES.vistaPlugin, async (_, ruta: unknown, carpeta: unknown) => {
+    if (!plugins || !vistasPlugins) return null
+    const p = await plugins.paraVista(await proyecto(ruta), CarpetaPlugin.parse(carpeta))
+    return p ? vistasPlugins.preparar(p) : null
+  })
+  ipcMain.on(CANALES.respuestaConfirmarPlugin, (_, id: unknown, si: unknown) => {
+    if (typeof id !== 'number') return
+    confirmaciones.get(id)?.(si === true)
+    confirmaciones.delete(id)
+  })
   ipcMain.handle(CANALES.reintentarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
     plugins?.reintentar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
   )
@@ -1941,7 +1975,12 @@ export function registrarPuente(s: Servicios): Puente {
     },
     alSuspender: () => arranque.alSuspender(),
     alDespertar: () => void arranque.alDespertar(),
-    cerrarPlugins: () => anfitrion?.cerrarTodo(),
+    cerrarPlugins: () => {
+      for (const r of confirmaciones.values()) r(false)
+      confirmaciones.clear()
+      anfitrion?.cerrarTodo()
+    },
+    vistasPlugins,
     cerrar() {
       arranque.cerrar()
       avance.cerrar()

@@ -24,13 +24,15 @@ export interface DesdeLaPagina {
   fallo(motivo: string): void
   terminado(id: number, error: string | null): void
   pedir(pedido: unknown): Promise<unknown>
+  /** La página se cerró sola (el `webview` de una vista propia se desmontó): se duerme, sin contar falla. */
+  cerrada(): void
 }
 
 /** Una página de plugin abierta (en Electron, una ventana escondida con el sandbox). */
 export interface Pagina {
   enviar(id: number, e: EventoPlugin): void
-  /** Se duerme: cierra la página. */
-  cerrar(): void
+  /** Se duerme: cierra la página (`motivo`, para la vista propia: si no se cerró por su sección, se vuelve a montar). */
+  cerrar(motivo?: string): void
   /** No contesta: la frena de golpe (la página no corre más) y la cierra. */
   frenar(): void
 }
@@ -142,6 +144,16 @@ export class Anfitrion {
     return true
   }
 
+  /**
+   * La vista propia (D-268): la página del `webview` de su sección pasa a ser la del plugin. La escondida, si había, se
+   * cierra sin contar falla; lo que esperaba termina con «pasó a su sección».
+   */
+  adoptar(p: PluginADespertar, abrir: AbrirPagina): void {
+    const ya = this.despiertos.get(p.clave)
+    if (ya) this.cerrar(ya, 'pasó a su sección', false)
+    this.despertar(p, abrir)
+  }
+
   /** Al cerrar Iridium. */
   cerrarTodo(): void {
     for (const d of [...this.despiertos.values()]) this.cerrar(d, 'Iridium se cerró', false)
@@ -151,8 +163,9 @@ export class Anfitrion {
   private async pedir(d: Despierto, pedido: unknown): Promise<unknown> {
     if (d.cerrado) throw new Error('el plugin se durmió')
     d.ultimoUso = Date.now()
-    const corre =
-      typeof pedido === 'object' && pedido !== null && (pedido as { que?: unknown }).que === 'correr'
+    // Mientras espera un comando o tu respuesta a `confirmar`, el tiempo no es del plugin.
+    const que = typeof pedido === 'object' && pedido !== null ? (pedido as { que?: unknown }).que : null
+    const corre = que === 'correr' || que === 'confirmar'
     if (corre && d.corriendo++ === 0) this.pararRelojes(d)
     try {
       return await this.o.atender(d.p, pedido)
@@ -163,7 +176,7 @@ export class Anfitrion {
     }
   }
 
-  private despertar(p: PluginADespertar): Despierto {
+  private despertar(p: PluginADespertar, abrir: AbrirPagina = this.o.abrir): Despierto {
     const ya = this.despiertos.get(p.clave)
     if (ya) return ya
     // El quinto duerme al que lleva más tiempo quieto (el que no se ve y no espera nada, si hay).
@@ -227,9 +240,17 @@ export class Anfitrion {
       },
       terminado: (id, error) => this.terminar(d, id, error ? { ok: false, motivo: error } : { ok: true }),
       pedir: (pedido) => this.pedir(d, pedido),
+      cerrada: () => {
+        if (cargando) {
+          cargando = false
+          clearTimeout(relojCarga)
+          alCargar({ ok: false, motivo: 'se cerró su sección', cuenta: false })
+        }
+        this.cerrar(d, 'se cerró su sección', false)
+      },
     }
     try {
-      d.pagina = this.o.abrir(p, desde)
+      d.pagina = abrir(p, desde)
     } catch (e) {
       cargando = false
       clearTimeout(relojCarga)
@@ -296,7 +317,7 @@ export class Anfitrion {
     for (const id of [...d.esperas.keys()]) this.terminar(d, id, { ok: false, motivo, cuenta: false })
     try {
       if (frenar) d.pagina?.frenar()
-      else d.pagina?.cerrar()
+      else d.pagina?.cerrar(motivo)
     } catch {
       // Ya estaba cerrada.
     }

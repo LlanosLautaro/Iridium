@@ -99,6 +99,8 @@ export const esquemaFicha = z
     lee: z.array(Patron).max(50).optional(),
     red: z.array(Origen).max(20).optional(),
     acceso: z.enum(['proyecto', 'completo']).optional(),
+    /** Cómo se ve su panel (D-268): con las piezas de Iridium o con su propia página. No da acceso: no va en la huella. */
+    vista: z.enum(['piezas', 'propia']).optional(),
   })
   .strict()
 
@@ -583,7 +585,30 @@ export const esquemaPedido = z.discriminatedUnion('que', [
     .strict(),
   z.object({ que: z.literal('escribir'), ruta: z.string().min(1).max(1000), texto: z.string() }).strict(),
   z.object({ que: z.literal('proyecto') }).strict(),
+  // D-268: el cuadro de confirmación de Iridium y abrir un archivo del proyecto en Archivos.
+  z
+    .object({
+      que: z.literal('confirmar'),
+      texto: z.string().trim().min(1).max(300),
+      detalle: z.string().trim().max(600).optional(),
+      boton: z.string().trim().min(1).max(40).optional(),
+      peligro: z.boolean().optional(),
+    })
+    .strict(),
+  z.object({ que: z.literal('abrir'), ruta: z.string().min(1).max(1000) }).strict(),
 ])
+
+/** Lo que pide `$.confirmar` (D-268), como lo dibuja la ventana. */
+export interface ConfirmarPlugin {
+  id: number
+  ruta: string
+  carpeta: string
+  nombre: string
+  texto: string
+  detalle: string | null
+  boton: string
+  peligro: boolean
+}
 export type PedidoPlugin = z.infer<typeof esquemaPedido>
 
 /** Topes de `$` (diseño técnico › Datos): leer hasta 2 MB por archivo, guardar hasta 1 MB en total. */
@@ -633,6 +658,8 @@ export interface PluginVista {
   nuevo: string[]
   /** Con `plugin.js` al lado (su código corre desde PG-I2). */
   conCodigo: boolean
+  /** Cómo se ve su panel (D-268): con las piezas o con su propia página, en un `webview` de la sección. */
+  vista: 'piezas' | 'propia'
 }
 
 export interface AvisoPlugin {

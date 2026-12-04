@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { create } from 'zustand'
 import {
   type AvisoPlugin,
+  type ConfirmarPlugin,
   PANEL_VACIO,
   type PanelPluginVista,
   type PluginVista,
@@ -21,6 +22,13 @@ interface EstadoPlugins {
   avisos: AvisoConId[]
   /** La fila de Ajustes que un aviso pidió abrir con su «Prender» a la vista. */
   abrirEnAjustes: { ruta: string; carpeta: string } | null
+  /** Lo que piden los plugins con `$.confirmar` (D-268): se muestra el primero; los demás esperan. */
+  confirmaciones: ConfirmarPlugin[]
+  /** Cuántas veces el anfitrión cerró la vista propia de cada plugin (`<ruta>|<carpeta>`): cambia y se vuelve a montar. */
+  montajes: Record<string, number>
+  pedirConfirmar(c: ConfirmarPlugin): void
+  responderConfirmar(id: number, si: boolean): void
+  remontar(ruta: string, carpeta: string): void
   poner(ruta: string, lista: PluginVista[]): void
   avisar(a: AvisoPlugin): void
   quitarAviso(id: number): void
@@ -33,6 +41,18 @@ export const usarPlugins = create<EstadoPlugins>((set) => ({
   porRuta: {},
   avisos: [],
   abrirEnAjustes: null,
+  confirmaciones: [],
+  montajes: {},
+  pedirConfirmar: (c) => set((s) => ({ confirmaciones: [...s.confirmaciones, c] })),
+  responderConfirmar: (id, si) => {
+    window.iridium.responderConfirmarPlugin(id, si)
+    set((s) => ({ confirmaciones: s.confirmaciones.filter((c) => c.id !== id) }))
+  },
+  remontar: (ruta, carpeta) =>
+    set((s) => {
+      const k = `${ruta}|${carpeta}`
+      return { montajes: { ...s.montajes, [k]: (s.montajes[k] ?? 0) + 1 } }
+    }),
   poner: (ruta, lista) => set((s) => ({ porRuta: { ...s.porRuta, [ruta]: lista } })),
   avisar: (a) =>
     set((s) => ({
@@ -85,9 +105,20 @@ export function useEscucharPlugins(): void {
   useEffect(() => {
     const dejar = window.iridium.alCambiarPlugins((ruta) => void leerPlugins(ruta))
     const dejarAvisos = window.iridium.alAvisoPlugin((a) => usarPlugins.getState().avisar(a))
+    // D-268: `$.confirmar`, `$.abrir` y la vista propia que el anfitrión cerró (se vuelve a montar).
+    const dejarConfirmar = window.iridium.alConfirmarPlugin((c) => usarPlugins.getState().pedirConfirmar(c))
+    const dejarAbrir = window.iridium.alAbrirArchivoPlugin(({ ruta, archivo }) =>
+      usarEstado.getState().abrirArchivo(ruta, archivo),
+    )
+    const dejarVista = window.iridium.alCerrarVistaPlugin(({ ruta, carpeta }) =>
+      usarPlugins.getState().remontar(ruta, carpeta),
+    )
     return () => {
       dejar()
       dejarAvisos()
+      dejarConfirmar()
+      dejarAbrir()
+      dejarVista()
     }
   }, [])
 }

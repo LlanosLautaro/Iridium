@@ -317,7 +317,7 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
 - Cómo se llena cada campo (la descripción, las etiquetas, qué estado sigue al hito y cuáles decide el usuario) y el repaso de todos los proyectos: `referencias/ficha.md`.
 
 ### Los plugins: `.iridium/plugins/`
-Un plugin suma a Iridium una sección propia del proyecto, con sus botones (correr las pruebas, abrir la página que se está armando) y, con código (`plugin.js`), un panel y avisos. Lo escribís cuando el usuario lo pide, en `.iridium/plugins/<carpeta>/`; lo que escribís en esta PC se prende solo y lo que llega por git espera su «Prender». La ficha, los botones, el código con `$` y sus piezas: `referencias/plugins.md`, leelo antes de escribir uno.
+Un plugin suma a Iridium una sección propia del proyecto, con sus botones (correr las pruebas, abrir la página que se está armando) y, con código (`plugin.js`), un panel (con las piezas de Iridium o con su propia pantalla) y avisos. Lo escribís cuando el usuario lo pide, en `.iridium/plugins/<carpeta>/`; lo que escribís en esta PC se prende solo y lo que llega por git espera su «Prender». La ficha, los botones, el código con `$` y sus piezas: `referencias/plugins.md`, leelo antes de escribir uno.
 
 
 ### Las novedades del framework: `novedades.md`

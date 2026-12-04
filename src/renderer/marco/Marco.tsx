@@ -10,6 +10,7 @@ import { ejecutarProyecto, nombreEjecutar } from '../secciones/proyecto/ejecutar
 import { mismaRuta } from '../secciones/proyecto/enlaces'
 import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
 import { useFrentesConAvance } from '../secciones/proyecto/Mapa'
+import { ConfirmacionesDePlugins } from '../secciones/proyecto/PanelPlugin'
 import { prendidos, useEscucharPlugins, usePlugins } from '../secciones/proyecto/plugins'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
@@ -797,6 +798,7 @@ export function Marco({ children }: { children: ReactNode }) {
       <ConsolasDelInicio />
       <BarraEstado />
       <Avisos />
+      <ConfirmacionesDePlugins />
       <Ajustes />
       <ConfirmarCierre />
     </div>

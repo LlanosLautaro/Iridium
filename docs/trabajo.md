@@ -915,3 +915,9 @@ Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA tra
 
 ## T-182 — necesito un repo "tienda iridium" que sería para que las apps creadas en iridium puedan publicarse, se compartiría entre todos los proyectos que publican de froma publica xd. que opinas de esto?
 Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+
+## T-183 — una IA de tro proyecto dijo esto:
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+
+## T-184 — parece haber un problema con iridium, se cerró solo hace un momento cuando varias IAs estaban trabajando a la vez, además el uso del CPU llegó arriba del 80% con solo iridium abierto, creo que muchos subprocesos de iridium quedaron abiertos cuando este se cerró solo por alguna razón que no creo que haya sido de actualizacion porque habian varias IAs trabajando.
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04

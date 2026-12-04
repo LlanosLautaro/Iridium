@@ -328,6 +328,49 @@ describe('el anfitrión', () => {
     expect(await a.evento(plugin('corre'), { evento: 'mostrar' })).toEqual({ ok: true })
   })
 
+  it('mientras espera tu respuesta a `confirmar`, el reloj también se para (D-268)', async () => {
+    const m = paginaDeMentira((d, id) => {
+      void d.pedir({ que: 'confirmar', texto: '¿Seguro?' }).then(() => d.terminado(id, null))
+    })
+    const a = new Anfitrion({
+      abrir: m.abrir,
+      atender: () => new Promise((r) => setTimeout(() => r(true), 200)),
+      alFallaSuelta: () => {},
+      tiempoMs: 80,
+    })
+    expect(await a.evento(plugin('pregunta'), { evento: 'mostrar' })).toEqual({ ok: true })
+  })
+
+  it('la vista propia: adoptar cierra la escondida sin falla y le manda los eventos a la de la sección (D-268)', async () => {
+    const escondida = paginaDeMentira((d, id) => d.terminado(id, null))
+    const a = new Anfitrion({ abrir: escondida.abrir, atender: async () => null, alFallaSuelta: () => {} })
+    expect(await a.evento(plugin('apps'), { evento: 'archivos', dato: { rutas: [] } })).toEqual({ ok: true })
+    const recibidos: string[] = []
+    let desdeVista: DesdeLaPagina | null = null
+    const cerradas: (string | undefined)[] = []
+    a.adoptar(plugin('apps'), (_p, desde) => {
+      desdeVista = desde
+      setTimeout(() => desde.listo(), 1)
+      return {
+        enviar: (id, e) => {
+          recibidos.push(e.evento)
+          desde.terminado(id, null)
+        },
+        cerrar: (motivo) => cerradas.push(motivo),
+        frenar: () => {},
+      }
+    })
+    expect(escondida.abiertas[0]?.cerrada).toBe(true)
+    expect(await a.evento(plugin('apps'), { evento: 'mostrar' })).toEqual({ ok: true })
+    expect(recibidos).toEqual(['mostrar'])
+    expect(escondida.abiertas).toHaveLength(1)
+    // El `webview` se desmontó: se duerme sin contar falla, y lo próximo despierta otra escondida.
+    ;(desdeVista as DesdeLaPagina | null)?.cerrada()
+    expect(a.estaDespierto('R|apps')).toBe(false)
+    expect(await a.evento(plugin('apps'), { evento: 'boton' } as never)).toEqual({ ok: true })
+    expect(escondida.abiertas).toHaveLength(2)
+  })
+
   it('hasta cuatro despiertos: el quinto duerme al más quieto; sin uso se duerme solo', async () => {
     const m = paginaDeMentira((d, id) => d.terminado(id, null))
     const a = new Anfitrion({
@@ -398,6 +441,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         visible: () => {},
         dormir: () => {},
         recargar: () => false,
+        adoptar: () => {},
       },
     })
     return plugins
@@ -510,6 +554,72 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     await expect(p.atender(proyecto, 'pruebas', { que: 'inventado' })).rejects.toThrow('pedido mal formado')
   })
 
+  it('la vista propia: sin `mostrar`, con `confirmar` y `abrir`; se despierta al adoptarla, no al verse (D-268)', async () => {
+    await escribir({
+      '.iridium/plugins/apps/plugin.json': JSON.stringify({ contrato: 1, nombre: 'Apps', vista: 'propia' }),
+      '.iridium/plugins/apps/plugin.js': 'export default function ($) {}',
+    })
+    const eventos: { evento: string }[] = []
+    const confirmados: unknown[] = []
+    const abiertos: string[] = []
+    const adoptados: string[] = []
+    const p = new Plugins({
+      archivo: new ArchivoDePlugins(join(base, 'datos', 'plugins.json')),
+      leerFichas,
+      gitDe: gitDePlugin,
+      alCambiar: () => {},
+      alAviso: () => {},
+      confirmar: async (c) => {
+        confirmados.push(c)
+        return true
+      },
+      abrirArchivo: (_r, archivo) => abiertos.push(archivo),
+      anfitrion: {
+        evento: async (_p, e) => {
+          eventos.push(e)
+          return { ok: true }
+        },
+        visible: () => {},
+        dormir: () => {},
+        recargar: () => false,
+        adoptar: (x) => adoptados.push(x.carpeta),
+      },
+    })
+    const lista = await p.lista(proyecto)
+    expect(lista.find((x) => x.carpeta === 'apps')?.vista).toBe('propia')
+    expect(lista.find((x) => x.carpeta === 'pruebas')?.vista).toBe('piezas')
+    await expect(
+      p.atender(proyecto, 'apps', { que: 'mostrar', piezas: [{ tipo: 'texto', texto: 'x' }] }),
+    ).rejects.toThrow('vista')
+    expect(
+      await p.atender(proyecto, 'apps', { que: 'confirmar', texto: '¿Borrar Gamma?', peligro: true }),
+    ).toBe(true)
+    expect(confirmados[0]).toMatchObject({
+      nombre: 'Apps',
+      texto: '¿Borrar Gamma?',
+      boton: 'Confirmar',
+      peligro: true,
+    })
+    await p.atender(proyecto, 'apps', { que: 'abrir', ruta: 'src\\a.ts' })
+    expect(abiertos).toEqual(['src/a.ts'])
+    await expect(
+      p.atender(proyecto, 'apps', { que: 'abrir', ruta: '../afuera/secreto.txt' }),
+    ).rejects.toThrow('sin «..»')
+    await expect(p.atender(proyecto, 'apps', { que: 'abrir', ruta: 'no-existe.txt' })).rejects.toThrow(
+      'no existe',
+    )
+    // Verse no la despierta escondida (la página es la del `webview`); adoptarla, sí, con `mostrar`.
+    p.panelVisible(proyecto, 'apps', true)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(eventos).toEqual([])
+    expect(await p.paraVista(proyecto, 'pruebas')).toBeNull()
+    await p.adoptar(proyecto, 'apps', () => {
+      throw new Error('no se usa: el anfitrión de mentira no abre')
+    })
+    expect(adoptados).toEqual(['apps'])
+    expect(eventos).toEqual([{ evento: 'mostrar' }])
+  })
+
   it('una acción: solo la que está en su último panel', async () => {
     const eventos: { evento: string }[] = []
     const p = armar(eventos)
@@ -542,6 +652,7 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
         visible: () => {},
         dormir: () => {},
         recargar: () => false,
+        adoptar: () => {},
       },
     })
     await p.lista(proyecto)

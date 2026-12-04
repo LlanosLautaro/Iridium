@@ -11,12 +11,14 @@ import {
   type AvisoPlugin,
   apagar,
   CARPETA_PLUGINS,
+  type ConfirmarPlugin,
   coincide,
   conFalla,
   decidir,
   type EntradaPlugin,
   esDireccionWeb,
   esquemaPedido,
+  esRutaQueSale,
   huellaDe,
   ICONO_PLUGIN,
   ICONOS_PLUGIN,
@@ -34,7 +36,7 @@ import {
 } from '../../compartido/plugins'
 import { accionDelPanel, revisarPiezas } from '../../compartido/plugins-piezas'
 import type { ArchivoDePlugins, DatosDePlugins, FichaEnDisco, ResultadoCorrer } from '../infra/plugins'
-import type { PluginADespertar, ResultadoEvento } from '../plugins/anfitrion'
+import type { AbrirPagina, PluginADespertar, ResultadoEvento } from '../plugins/anfitrion'
 import type { PlanScript } from './visor'
 
 /** Lo que usa del anfitrión (`main/plugins/anfitrion.ts`). */
@@ -43,6 +45,8 @@ export interface AnfitrionDePlugins {
   visible(clave: string, visible: boolean): void
   dormir(clave: string): void
   recargar(clave: string): boolean
+  /** La vista propia (D-268): la página del `webview` de su sección pasa a ser la suya. */
+  adoptar(p: PluginADespertar, abrir: AbrirPagina): void
 }
 
 export interface DependenciasPlugins {
@@ -66,6 +70,10 @@ export interface DependenciasPlugins {
   ): Promise<ResultadoCorrer>
   /** Cambió el panel de un plugin (`panel-plugin`). */
   alPanel?(ruta: string, carpeta: string, panel: PanelPluginVista): void
+  /** `$.confirmar` (D-268): el cuadro de confirmación de Iridium; true si se confirmó. */
+  confirmar?(c: Omit<ConfirmarPlugin, 'id'>): Promise<boolean>
+  /** `$.abrir` (D-268): un archivo del proyecto (relativo, con «/») en Archivos. */
+  abrirArchivo?(ruta: string, archivo: string): void
 }
 
 export type ResultadoPrender = { tipo: 'ok' } | { tipo: 'cambio' } | { tipo: 'no-esta' }
@@ -89,6 +97,7 @@ function vistaQueNoCarga(
     huella: null,
     nuevo: [],
     conCodigo: f.conCodigo,
+    vista: 'piezas',
   }
 }
 
@@ -194,6 +203,7 @@ export class Plugins {
         huella,
         nuevo: dec.nuevo,
         conCodigo: f.conCodigo,
+        vista: l.ficha.vista ?? 'piezas',
       }
       vistas.push(vista)
       if (dec.aviso) {
@@ -320,12 +330,34 @@ export class Plugins {
     if (visible) this.visibles.add(k)
     else this.visibles.delete(k)
     this.d.anfitrion?.visible(k, visible)
-    if (visible) void this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+    // La vista propia se despierta sola: la página de su `webview` es la suya (`adoptar`).
+    if (visible && this.leidos.get(k)?.ficha?.vista !== 'propia')
+      void this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+  }
+
+  /** El plugin de una vista propia (D-268), si está prendido, con código y con `"vista": "propia"`. */
+  async paraVista(ruta: string, carpeta: string): Promise<PluginADespertar | null> {
+    const p = await this.aDespertar(ruta, carpeta)
+    if (!p || this.leidos.get(p.clave)?.ficha?.vista !== 'propia') return null
+    return p
+  }
+
+  /** La página del `webview` de su sección es la suya: el anfitrión la adopta y le manda `mostrar`. */
+  async adoptar(ruta: string, carpeta: string, abrir: AbrirPagina): Promise<void> {
+    const p = await this.paraVista(ruta, carpeta)
+    if (!p || !this.d.anfitrion) return
+    this.d.anfitrion.adoptar(p, abrir)
+    await this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
   }
 
   /** Reintentar, desde la línea de error del panel. */
   reintentar(ruta: string, carpeta: string): Promise<void> {
     this.ponerPanel(ruta, carpeta, { error: null })
+    // La vista propia se reintenta montando su `webview` de nuevo (lo hace la sección): acá, que no quede la vieja.
+    if (this.leidos.get(clave(ruta, carpeta))?.ficha?.vista === 'propia') {
+      this.d.anfitrion?.dormir(clave(ruta, carpeta))
+      return Promise.resolve()
+    }
     return this.despertarCon(ruta, carpeta, { evento: 'mostrar' }).then(() => {})
   }
 
@@ -498,6 +530,11 @@ export class Plugins {
           .sort((a, b) => a.nombre.localeCompare(b.nombre))
       }
       case 'mostrar': {
+        if (this.leidos.get(k)?.ficha?.vista === 'propia')
+          throw this.rechazo(
+            carpeta,
+            'mostrar: con "vista": "propia" el plugin dibuja en su página (document.body); mostrar es para las piezas',
+          )
         const botones = aprobado.botones.map((b) => b.id)
         const rev = revisarPiezas(pedido.piezas, botones)
         if (rev.malas.length > 0)
@@ -549,6 +586,27 @@ export class Plugins {
         const res = await this.d.correr(pedido.comando, shell, cwd, control.signal)
         this.d.registrar?.(`Plugins: ${carpeta} — terminó con ${res.codigo}`)
         return res
+      }
+      case 'confirmar': {
+        if (!this.d.confirmar) throw new Error('no se puede confirmar')
+        const v = this.vistas.get(ruta)?.find((x) => x.carpeta === carpeta)
+        return this.d.confirmar({
+          ruta,
+          carpeta,
+          nombre: v?.nombre ?? carpeta,
+          texto: pedido.texto,
+          detalle: pedido.detalle ?? null,
+          boton: pedido.boton ?? 'Confirmar',
+          peligro: pedido.peligro ?? false,
+        })
+      }
+      case 'abrir': {
+        const rel = pedido.ruta.replaceAll('\\', '/').replace(/^\.\//, '')
+        if (esRutaQueSale(rel))
+          throw this.rechazo(carpeta, `abrir ${pedido.ruta}: abre algo del proyecto (relativo, sin «..»)`)
+        if (!(await dentroDelProyecto(ruta, rel))) throw new Error(`no existe ${pedido.ruta} en el proyecto`)
+        this.d.abrirArchivo?.(ruta, rel)
+        return null
       }
       case 'escribir': {
         if (!completo) throw this.rechazo(carpeta, 'escribir: solo con "acceso": "completo" en su ficha')
