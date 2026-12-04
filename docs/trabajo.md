@@ -922,18 +922,21 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
 Evaluada el 2026-12-04: la IA de otro proyecto no pudo correr el control de Iridium a mitad del turno y revisó a mano. Haría falta un comando `iridium-control` junto a `iridium-numero`, que corra el mismo control de fin de turno sobre la carpeta y diga qué está mal, y que el framework lo nombre (sobre todo al pasar un proyecto al framework). Mediano, del Núcleo (el control y el framework); puede ir solo una vez aprobada.
 
 ## T-184 — Iridium se cerró solo y cargó el procesador
-Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151 · Tamaño: chico
+Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151 · Tamaño: chico
 Revisado el 2026-12-04 con el registro: el cierre de las 08:24 no fue una actualización ni un cierre normal (no quedó «Cierra Iridium»), y Windows no anotó un error de la app. El procesador alto sí se encontró: con varias IA escribiendo, Iridium releía todos los proyectos (y su git) en cada cambio sin esperar a que terminara la lectura anterior, y las lecturas se apilaban (el proceso principal, dos núcleos enteros). Arreglado: una lectura a la vez. Faltaban registros: ahora el arranque dice si el cierre anterior no fue normal y qué hacía Iridium en su último minuto, se anota el uso alto con lo que corre colgado de Iridium, los procesos internos que se caen, y Electron guarda un volcado si la app se cae entera. Lo de «se usó fuera de Iridium» al volver (R-151), arreglado. Espera Q-393: si se vuelve a cerrar, el registro ya dice por qué.
+Hecho el 2026-12-04: probado en Q-393, con varias IA a la vez Iridium no se cerró solo, quedó por debajo del 80 % de procesador y no volvió el aviso falso. Lo que sigue lento con muchas IA va en T-187.
 
 ## T-185 — Avisar en el chat que el framework está desactualizado
 Estado: hecho · Fecha: 2026-12-04 · Origen: R-150 · Tamaño: chico, sola
 Las novedades del framework pasan desapercibidas en la tarjeta y en Skills. En el chat del proyecto, un aviso que diga que hay novedades sin aplicar, que conviene ponerse al día, y un botón que deje citado el pedido de **Ponerse al día** (D-196: no se manda solo).
 Hecho el 2026-12-04: arriba del cuadro del chat del proyecto, un aviso «El framework tiene N novedades sin aplicar en este proyecto: conviene ponerse al día.» con el botón **Ponerse al día**, que deja el pedido citado en una conversación nueva. Se va con el pedido ya citado, mientras la IA trabaja y en las copias en paralelo (`or5-novedades.spec.ts`). Espera Q-395.
+Probado en Q-395: el aviso sale, el botón deja el pedido citado y en un proyecto al día no aparece.
 
 ## T-186 — Cerrar Iridium cuando termine la IA
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: R-152 · Tamaño: chico, sola
 En el cuadro «Iridium está trabajando» que sale al cerrar, además de Cancelar y Cerrar igual, una opción «Cerrar cuando termine»: Iridium espera a que terminen las IA que trabajan (sin dejar empezar otra, ni el avance solo) y se cierra solo; un aviso lo dice y deja deshacerlo.
 Hecho el 2026-12-04: el botón **Cerrar cuando termine** sale en el cuadro cuando trabaja alguna IA (no cuando se reinicia por una versión nueva, que ya tiene Esperar). Usa lo mismo que Apagar al terminar: espera a todas las conversaciones de todos los proyectos, también lo que dejaron de fondo; el avance solo no empieza nada mientras tanto. Un aviso dice cuántas faltan, después cuenta 10 segundos y cierra; **No cerrar** lo deshace en cualquier momento. Si escribís otro pedido mientras espera, espera también a ese. Pruebas: `t134-apagar.test.ts` y `t186-cerrar-al-terminar.spec.ts`. Espera Q-396.
 
-## T-187 — iridium necesita de nuevo una fase de optimizacion, a la hora que estpy escribiendo esto están trabajando 6 IAs a la vez, la interfaz se pone lenta y las cosas tardan en cargar
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+## T-187 — Iridium lento con varias IA
+Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-393 · Tamaño: mediano
+La fase de optimización con muchas IA a la vez. Primera tanda hecha el 2026-12-04 (D-270): la lista de proyectos relee solo los que cambiaron (tardaba de 5 a 25 s en cada cambio, con el proceso principal ocupado). Sigue, midiendo antes con varias IA a la vez: el control del proyecto más pesado en un proceso aparte si todavía pesa; lo que hace la ventana con muchas conversaciones en vivo (cada una manda cada paso); y la sospecha del usuario de procesos que quedan corriendo (Q-393): el 2026-12-04 no había ninguno huérfano, todos eran de IA en marcha o de un armado de Abrir.

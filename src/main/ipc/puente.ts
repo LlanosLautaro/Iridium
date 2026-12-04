@@ -9,6 +9,7 @@ import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
 import type { Novedades } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
+import type { TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
   ajusteVigente,
@@ -96,6 +97,7 @@ import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho } from '../core/paralelo'
+import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import { sinApilar } from '../core/salud'
 import {
   INSTRUCCION_CARPETA_SIMPLE,
@@ -314,6 +316,8 @@ const CUENTA_CERRAR_MS = 10_000
 
 /** Una lectura de la lista de proyectos que tarda esto o más se anota en el registro (T-184). */
 const LISTA_LENTA_MS = 5000
+/** Entre una lectura de la lista y la siguiente que pidió el disco (T-187). */
+const PAUSA_LISTA_MS = 1000
 
 export interface Puente {
   cerrar(): void
@@ -462,14 +466,32 @@ export function registrarPuente(s: Servicios): Puente {
     return verificando ?? verificarMotor()
   }
 
-  /** Lista los proyectos y deja vigilando esa carpeta (si cambió, se vigila la nueva). */
+  /**
+   * Las tarjetas ya leídas (T-187): lo que cambia en el disco olvida solo las de esos proyectos, y la lista relee
+   * esas. `*` (la vigilancia no supo qué cambió, o se cortó) las olvida todas.
+   */
+  const recuerdo = new RecuerdoTarjetas<TarjetaProyecto>()
+  const olvidarYListar = (carpeta: string, nombres: Iterable<string>) => {
+    for (const nombre of nombres)
+      if (nombre === '*') recuerdo.olvidarTodo()
+      else recuerdo.olvidar(join(carpeta, nombre))
+    void listarYAvisar()
+  }
+
+  /**
+   * Lista los proyectos y deja vigilando esa carpeta (si cambió, se vigila la nueva). `deAviso`: la pide la vigilancia
+   * del disco; las demás pueden llegarle a la ventana por otro lado, así que la próxima del disco se manda igual.
+   */
   let ultimaLista: ListaProyectos | null = null
-  const listar = async (): Promise<ListaProyectos> => {
+  let ultimaEnviada = ''
+  const listar = async (deAviso = false): Promise<ListaProyectos> => {
+    if (!deAviso) ultimaEnviada = ''
     const [actual, iridium, antes] = await Promise.all([raiz(), carpetaIridium(), anteriores()])
     // Sin la carpeta de proyectos no se crea `.iridium`: crearla de rebote escondería que falta (CO-4).
     enDisco = await prepararCarpetaIridium(iridium, !mudando && (await existeCarpeta(actual)), antes)
+    if (raizActual !== actual) recuerdo.olvidarTodo()
     raizActual = actual
-    const lista = await listarProyectos(actual, iridium, enDisco)
+    const lista = await listarProyectos(actual, iridium, enDisco, recuerdo)
     // Cambiaron los proyectos (o es la primera lista): la actualización automática los mira ya, no al minuto.
     const rutas = (l: ListaProyectos | null) =>
       l?.tipo === 'lista' ? l.proyectos.map((p) => p.ruta).join('|') : ''
@@ -490,20 +512,22 @@ export function registrarPuente(s: Servicios): Puente {
       raizVigilada = actual
       vigilancia = vigilar(
         actual,
-        () => {
-          void listarYAvisar()
-        },
+        (proyectos) => olvidarYListar(actual, proyectos),
         250,
+        // Un documento, una maqueta o un plugin que cambian pueden cambiar los avisos del control de la tarjeta.
         (proyectos) => {
           for (const nombre of proyectos) enviar(CANALES.docsCambiaron, join(actual, nombre))
+          olvidarYListar(actual, proyectos)
         },
         () => enviar(CANALES.skillsCambiaron, null),
         (cambios) => {
           for (const [nombre, archivos] of cambios)
             enviar(CANALES.disenoCambio, { ruta: join(actual, nombre), archivos: [...archivos] })
+          olvidarYListar(actual, cambios.keys())
         },
         (proyectos) => {
           for (const nombre of proyectos) void plugins?.lista(join(actual, nombre)).catch(() => {})
+          olvidarYListar(actual, proyectos)
         },
         // Los plugins que miran archivos (`mira`) se despiertan cuando cambian (PG-I2).
         plugins
@@ -519,12 +543,11 @@ export function registrarPuente(s: Servicios): Puente {
       iridiumVigilada = iridium
       vigilanciaIridium = vigilar(
         iridium,
-        () => {
-          void listarYAvisar()
-        },
+        (carpetas) => olvidarYListar(iridium, carpetas),
         250,
         (carpetas) => {
           for (const nombre of carpetas) enviar(CANALES.docsCambiaron, join(iridium, nombre))
+          olvidarYListar(iridium, carpetas)
         },
         () => enviar(CANALES.skillsCambiaron, null),
       )
@@ -535,17 +558,22 @@ export function registrarPuente(s: Servicios): Puente {
   /**
    * Lo que cambió en el disco relee la lista y la manda a la ventana (H-1). Con varias IA escribiendo, los avisos llegan
    * cada 250 ms y leer todos los proyectos tarda más: sin esto se apilaban lecturas enteras (git y el control de cada
-   * proyecto) y el procesador quedaba arriba del 80 % (T-184). Ahora corre una a la vez, y una más al terminar.
+   * proyecto) y el procesador quedaba arriba del 80 % (T-184). Ahora corre una a la vez, y una más al terminar, un
+   * segundo después; relee solo los proyectos que cambiaron y la ventana recibe la lista solo si cambió algo (T-187).
    */
   const listarYAvisar = sinApilar(async () => {
     const desde = Date.now()
-    const l = await listar()
+    const l = await listar(true)
     const ms = Date.now() - desde
     if (ms >= LISTA_LENTA_MS)
       s.registro.escribir(`Proyectos: leer la lista tardó ${(ms / 1000).toFixed(1)} s`)
-    enviar(CANALES.proyectosCambiaron, l)
+    const texto = JSON.stringify(l)
+    if (texto !== ultimaEnviada) {
+      ultimaEnviada = texto
+      enviar(CANALES.proyectosCambiaron, l)
+    }
     return l
-  })
+  }, PAUSA_LISTA_MS)
 
   /**
    * La ventana solo puede nombrar un proyecto de la carpeta de proyectos (una carpeta hija que exista) o una de las

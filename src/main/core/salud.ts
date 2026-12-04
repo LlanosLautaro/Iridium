@@ -94,29 +94,33 @@ export class VigiaUsoAlto {
   }
 }
 
-/** Una lectura que se pide de nuevo mientras corre no se apila: corre una vez más al terminar, con lo último. */
-export function sinApilar<T>(leer: () => Promise<T>): () => Promise<T> {
+/**
+ * Una lectura que se pide de nuevo mientras corre no se apila: corre una vez más al terminar, con lo último. Con
+ * `pausaMs`, esa vez más espera ese tiempo antes de empezar (y junta lo que llegue mientras): con varias IA escribiendo
+ * sin parar, la lectura no corre una detrás de otra (T-187).
+ */
+export function sinApilar<T>(leer: () => Promise<T>, pausaMs = 0): () => Promise<T> {
   let enCurso: Promise<T> | null = null
   let otraVez: Promise<T> | null = null
   return () => {
+    // En la pausa ya no corre ninguna, pero la que viene ya está pedida: va con esa.
+    if (otraVez) return otraVez
     if (!enCurso) {
       enCurso = leer().finally(() => {
         enCurso = null
       })
       return enCurso
     }
-    if (!otraVez) {
-      const antes = enCurso
-      otraVez = antes
-        .catch(() => undefined)
-        .then(() => {
-          otraVez = null
-          enCurso = leer().finally(() => {
-            enCurso = null
-          })
-          return enCurso
+    otraVez = enCurso
+      .catch(() => undefined)
+      .then(() => (pausaMs > 0 ? new Promise((r) => setTimeout(r, pausaMs)) : undefined))
+      .then(() => {
+        otraVez = null
+        enCurso = leer().finally(() => {
+          enCurso = null
         })
-    }
+        return enCurso
+      })
     return otraVez
   }
 }

@@ -11,6 +11,7 @@ import { rutaIconoSegura } from '../core/metadatos'
 import { novedadesDelProyecto } from '../core/novedades-framework'
 import { contarPendientes, preguntasSinResponder } from '../core/pendientes'
 import type { CarpetaProyecto } from '../core/proyectos'
+import type { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import { CARPETA_REVISION, leerComentario } from '../core/revision/comentario'
 import { fechaDelFramework, ultimaDelFramework } from '../core/skills'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
@@ -171,24 +172,32 @@ async function tarjetaDe(c: CarpetaProyecto): Promise<TarjetaProyecto> {
 const SIN_CARPETAS: CarpetasEnDisco = { rutas: { ideas: null, skills: null }, mudanza: null }
 
 /** La tarjeta de Ideas o de Skills (D-083), que no sale de la carpeta de proyectos. */
-async function tarjetaDeCarpeta(ruta: string | null): Promise<TarjetaProyecto | null> {
+async function tarjetaDeCarpeta(
+  ruta: string | null,
+  recuerdo?: RecuerdoTarjetas<TarjetaProyecto>,
+): Promise<TarjetaProyecto | null> {
   if (ruta === null) return null
-  const [metadatos, guia] = await Promise.all([leerArchivoMetadatos(ruta), leerArchivoGuia(ruta)])
-  return tarjetaDe({ nombre: basename(ruta), ruta, metadatos, guia, ultimaActividad: null })
+  const leerla = async () => {
+    const [metadatos, guia] = await Promise.all([leerArchivoMetadatos(ruta), leerArchivoGuia(ruta)])
+    return tarjetaDe({ nombre: basename(ruta), ruta, metadatos, guia, ultimaActividad: null })
+  }
+  return recuerdo ? recuerdo.tomarOLeer(ruta, leerla) : leerla()
 }
 
 /**
  * La grilla y las carpetas de la carpeta Iridium. Si todavía se usan las de antes (falta mudarlas), no salen en la
- * grilla: tienen su sección.
+ * grilla: tienen su sección. Con `recuerdo`, las tarjetas ya leídas no se releen (T-187): quien vigila el disco olvida
+ * las que cambiaron.
  */
 export async function listarProyectos(
   raiz: string,
   carpetaIridium = '',
   enDisco: CarpetasEnDisco = SIN_CARPETAS,
+  recuerdo?: RecuerdoTarjetas<TarjetaProyecto>,
 ): Promise<ListaProyectos> {
   const [ideas, skills] = await Promise.all([
-    tarjetaDeCarpeta(enDisco.rutas.ideas),
-    tarjetaDeCarpeta(enDisco.rutas.skills),
+    tarjetaDeCarpeta(enDisco.rutas.ideas, recuerdo),
+    tarjetaDeCarpeta(enDisco.rutas.skills, recuerdo),
   ])
   const iridium: CarpetasIridium = { carpeta: carpetaIridium, ideas, skills, mudanza: enDisco.mudanza }
   let carpetas: CarpetaProyecto[]
@@ -199,6 +208,13 @@ export async function listarProyectos(
     throw e
   }
   const deSeccion = new Set([enDisco.rutas.ideas, enDisco.rutas.skills])
-  const tarjetas = await Promise.all(carpetas.filter((c) => !deSeccion.has(c.ruta)).map(tarjetaDe))
+  const deGrilla = carpetas.filter((c) => !deSeccion.has(c.ruta))
+  const tarjetas = await Promise.all(
+    deGrilla.map((c) => (recuerdo ? recuerdo.tomarOLeer(c.ruta, () => tarjetaDe(c)) : tarjetaDe(c))),
+  )
+  recuerdo?.quedarseCon([
+    ...deGrilla.map((c) => c.ruta),
+    ...[enDisco.rutas.ideas, enDisco.rutas.skills].filter((r) => r !== null),
+  ])
   return { tipo: 'lista', raiz, proyectos: ordenarTarjetas(tarjetas), iridium }
 }

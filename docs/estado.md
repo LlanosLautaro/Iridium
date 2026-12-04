@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-04, Iridium más liviano con muchas IA** (T-187, tu idea; D-270): encontré qué lo ponía lento. Cada vez que una IA escribía un documento, Iridium releía tus 23 proyectos enteros (sus avisos, su git, todos sus documentos), y con seis IA eso tardaba de 5 a 25 segundos y empezaba de nuevo enseguida: la parte de Iridium que contesta a la ventana estaba siempre ocupada, por eso las cosas tardaban en cargar. Ahora recuerda cada proyecto y relee solo el que cambió, y si no cambió nada no redibuja la grilla. Medido con tus proyectos: antes 2 segundos sin carga; ahora casi nada si cambió uno chico, medio segundo si cambió Iridium, que es el más pesado. Lo que sí: si una IA commitea sin tocar documentos, el orden de las tarjetas puede tardar hasta 10 minutos en moverse. Sobre los procesos olvidados que sospechabas (Q-393): miré lo que corría y no había ninguno; el procesador alto venía de las IA mismas y de un armado de Booru que hizo Abrir. La fase sigue (T-187); se prueba en Q-397. Tus pruebas de Q-393 (no se cerró solo) y Q-395 (el aviso del framework), bien, y el proyecto ya está al día con el framework (los números los da Iridium).
 **2026-12-04, cerrar cuando termine la IA** (avance solo, T-186, tu R-152): en el cuadro «Iridium está trabajando» que sale al cerrar hay un botón nuevo, **Cerrar cuando termine**. La IA sigue trabajando y abajo un aviso dice cuántas conversaciones faltan; mientras, el avance solo no empieza nada. Cuando todas terminan, el aviso cuenta 10 segundos y Iridium se cierra solo. **No cerrar** lo deshace en cualquier momento. Probado con la app abierta: se cierra solo al terminar y, con No cerrar, sigue abierto. Se prueba en Q-396.
 **2026-12-04, revisión del avance solo:** evaluadas dos ideas tuyas para que las apruebes o no en Ideas. T-182, la tienda pública para las apps hechas en Iridium, es grande y un frente nuevo: antes tenés que elegir qué se publica, dónde y cómo se cuida lo privado. T-183, que la IA de cualquier proyecto pueda correr el control de Iridium cuando quiera (la de otro proyecto no pudo), es mediana y puede ir sola. Tu R-152, «Cerrar cuando termine» en el cuadro de cerrar, quedó anotada como T-186 (chica, va sola). Las pruebas que esperan en Plugins y Demo y T-184 quedaron con su tamaño.
 **2026-12-04, el chat avisa que el framework está desactualizado** (T-185, tu R-150): cuando un proyecto tiene novedades del framework sin aplicar, arriba del cuadro del chat aparece un aviso que lo dice, con el botón **Ponerse al día**. El botón deja el pedido citado en una conversación nueva, sin mandarlo; con el pedido ya citado el aviso se va. Se prueba en Q-395.
@@ -75,6 +76,12 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-397 — Usá Iridium con varias IA a la vez y fijate si sigue lento**
+  Tipo: prueba
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Trabajá como hoy, con varias IA a la vez durante un rato. Detalle: T-187.
+  - [ ] Cambiar de sección o de proyecto responde enseguida mientras las IA trabajan
+  - [ ] Las tarjetas de Proyectos se ponen al día solas cuando una IA deja una pregunta
+  - [ ] Si algo sigue lento, en la nota decí qué estabas tocando y la hora más o menos
 - **Q-396 — Probá Cerrar cuando termine**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), mandale algo a la IA en un proyecto y cerrá Iridium con la X mientras trabaja. Detalle: T-186.
@@ -82,12 +89,6 @@
   - [ ] Al tocarlo, la IA sigue y abajo un aviso dice cuántas conversaciones faltan
   - [ ] Cuando la IA termina, el aviso cuenta y Iridium se cierra solo
   - [ ] **No cerrar** lo deshace e Iridium queda abierto
-- **Q-395 — Mirá el aviso del framework en el chat**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), abrí un proyecto cuya tarjeta diga «N novedades del framework». Detalle: T-185.
-  - [ ] Arriba del cuadro del chat aparece el aviso de las novedades sin aplicar, con el botón **Ponerse al día**
-  - [ ] El botón deja el pedido citado en una conversación nueva, sin mandarlo, y el aviso se va
-  - [ ] En un proyecto al día no aparece
 - **Q-394 — Mirá la demo como guía, paso a paso**
   Tipo: prueba · Frente: Demo
   Contexto: Iridium › Diseño › Demo (propuesta): el cartel, los pasos del 1 al 11 (lo que late lleva al paso que sigue), los cortes, el cierre y Ajustes › Capacidades. Detalle: `modulos/demo/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
@@ -97,12 +98,6 @@
   - [ ] La vuelta por Frentes, Ideas, Docs y Git, tocando el ícono que late, sirve para saber dónde está cada cosa
   - [ ] Los textos se entienden y no suenan a publicidad
   - [ ] Que la versión grabada siga con una idea de ejemplo (la panadería) te parece bien
-- **Q-393 — Usá Iridium con varias IA a la vez y fijate si se vuelve a cerrar**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Trabajá como hoy, con dos o tres IA a la vez durante un rato. Si se cierra solo, abrilo de nuevo y contestá con la hora más o menos: el registro ya dice qué pasó. Detalle: T-184.
-  - [ ] Con varias IA trabajando, el Administrador de tareas muestra a Iridium bastante por debajo del 80 % de procesador
-  - [ ] Iridium no se cierra solo
-  - [ ] Si algo se cortó, al volver la conversación no dice que se usó fuera de Iridium
 - **Q-392 — Probá un plugin con su propia pantalla**
   Tipo: prueba · Frente: Plugins
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). En el proyecto donde la IA no pudo poner los íconos, pedile: «pasá el plugin a vista propia y poné los íconos en la lista» (gasta ese turno). Detalle: `modulos/plugins/estado.md` › PG-I3.
@@ -158,8 +153,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en cada frente: NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
-**Leer antes:** `modulos/novedades/estado.md`. La Demo espera Q-394 (la corrida con ideas libres ya anduvo: las dos IA baratas siguen la ficha). Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392), tu mirada a la demo como guía (Q-394), el aviso del framework en el chat (Q-395) y Cerrar cuando termine (Q-396).
+Lo que va solo, en cada frente: NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse. T-187 (Iridium lento con varias IA) sigue cuando llegue Q-397: medir con varias IA a la vez qué pesa todavía.
+**Leer antes:** `modulos/novedades/estado.md`. La Demo espera Q-394 (la corrida con ideas libres ya anduvo: las dos IA baratas siguen la ficha). Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392), tu mirada a la demo como guía (Q-394), Cerrar cuando termine (Q-396) e Iridium con varias IA (Q-397).
 
 
 ## Hitos con huecos aceptados

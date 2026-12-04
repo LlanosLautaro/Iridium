@@ -83,11 +83,12 @@ test('la grilla muestra los proyectos por el último cambio, con hito y pregunta
     'aria-label',
     /^Inicio, 2 en la bandeja/,
   )
-  // Sin la Bandeja de todos (D-111): en el inicio, Proyectos, Skills e Ideas.
+  // Sin la Bandeja de todos (D-111): en el inicio, Proyectos, Skills, Ideas, Biblioteca (PL-I4) y Ajustes.
   const secciones = win.getByRole('navigation', { name: 'Secciones' }).getByRole('button')
-  await expect(secciones).toHaveCount(4)
+  await expect(secciones).toHaveCount(5)
   await expect(secciones.nth(1)).toHaveAttribute('title', 'Skills (Ctrl+2)')
   await expect(secciones.nth(2)).toHaveAttribute('title', 'Ideas (Ctrl+3)')
+  await expect(secciones.nth(3)).toHaveAttribute('title', 'Biblioteca (Ctrl+4)')
   await expect(win.getByRole('button', { name: /^Bandeja de entrada/ })).toHaveCount(0)
   // Claude abajo solo cuando falla (D-108): con sesión, nada.
   await expect(win.locator('[data-motor="listo"]')).toHaveText('')

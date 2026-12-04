@@ -4631,3 +4631,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **El tono:** habla Iridium, en voseo («vamos a crear»), y nombra a la IA en tercera persona; frases cortas, lo que pasa y para qué, sin vender.
 **Motivo:** se aprende tocando lo mismo que se va a tocar mañana, y con una idea propia la demo deja algo que importa; los textos del usuario ya apuntaban ahí. Que hable Iridium y no la IA evita la confusión de quién dice qué.
 **Consecuencias:** `ux.md` y las maquetas rehechas (once pasos); la definición queda como historia en sus pasos; `diseno-tecnico.md` › Ajustes de D-269 cambia la máquina de pasos, los pedidos, la grabada y las marcas. Antes de DE-I1, otra corrida con ideas libres y los dos modelos baratos (que sigan el molde). Se miran las maquetas nuevas en Q-394.
+
+## D-270 — La lista de proyectos relee solo lo que cambió
+- **Fecha:** 2026-12-04
+- **Ámbito:** Núcleo, la grilla de proyectos y todo lo que pide la lista (T-187); sigue a T-184
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** con seis IA trabajando, la interfaz se ponía lenta y las cosas tardaban en cargar (T-187). El registro mostraba que leer la lista de proyectos tardaba de 5 a 25 s, varias veces por minuto; el proceso principal de Iridium llevaba 8.191 s de procesador en 7 h y media (un tercio de un núcleo de promedio, mucho más en los picos), mientras la ventana y la GPU, menos de 500 s cada una. Cada cambio de cualquier proyecto releía los 23: el control de cada uno, git (un proceso por proyecto) y un recorrido de su `docs/`.
+**Decisión:**
+1. **Iridium recuerda cada tarjeta** y, cuando cambia algo en el disco, olvida solo las de los proyectos que cambiaron (sus documentos, maquetas, plugins, ficha o skills). Las demás salen de lo recordado.
+2. **Una tarjeta recordada vence a los 10 minutos:** lo que cambia sin tocar `docs/` (un commit, que ordena la grilla) llega a más tardar entonces.
+3. **Entre una lectura que pidió el disco y la siguiente pasa un segundo**, juntando lo que llegue mientras.
+4. **La ventana recibe la lista solo si cambió algo.**
+**Motivo:** con los proyectos reales, leerlos todos tardaba 1,7–2,5 s sin carga; con lo recordado, si cambió uno chico es casi nada, si cambió el más pesado (Iridium) 0,6 s, y sin cambios 6 ms (`tools/medir-lista.ts`).
+**Consecuencias:** el orden de la grilla puede tardar hasta 10 minutos en reflejar un commit sin cambios en `docs/`. El control del proyecto más pesado todavía corre en el proceso principal (0,4–0,6 s): si sigue pesando, va a un proceso aparte (T-187).
