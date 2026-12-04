@@ -76,3 +76,15 @@ export function disenoAfectado(relativa: string): { proyecto: string; archivo: s
   if (!proyecto || !esCarpetaDeProyecto(proyecto) || docs !== 'docs' || diseno !== 'diseno') return null
   return { proyecto, archivo: resto.join('/') }
 }
+
+/**
+ * El proyecto cuyo `.iridium/plugins/` cambió (frente Plugins, PG-I1): las fichas se releen y se decide de nuevo qué se
+ * prende. Null si el cambio es de otra cosa.
+ */
+export function pluginAfectado(relativa: string): string | null {
+  const partes = relativa.split(/[\\/]+/).filter((p) => p !== '')
+  const [proyecto, iridium, plugins] = partes
+  if (!proyecto || !esCarpetaDeProyecto(proyecto)) return null
+  if (iridium === '.iridium' && (plugins === undefined || plugins === 'plugins')) return proyecto
+  return null
+}

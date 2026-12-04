@@ -845,6 +845,7 @@ if (pasarALaInstalada) {
       usadoEnIridium: (ruta) => uso.usadoEnIridium(ruta),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
+      archivoPlugins: join(carpetaDatos, 'plugins.json'),
       // Lo nuevo de la versión (Q-290), en la app de uso diario y en las copias instaladas; las pruebas lo piden.
       ...((app.isPackaged && !oculta) || process.env.IRIDIUM_NOVEDADES === 'si'
         ? {

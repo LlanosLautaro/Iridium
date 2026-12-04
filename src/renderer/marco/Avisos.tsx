@@ -7,6 +7,7 @@ import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/
 import { primeraFrase } from '../../compartido/versiones'
 import { type AvisoEjecutar, type AvisoSesion, tarjetaDe, usarEstado } from '../estado'
 import { armarProyecto } from '../secciones/proyecto/ejecutar'
+import { leerPlugins, usarPlugins, verPlugin } from '../secciones/proyecto/plugins'
 import { useAnchoConversacion } from '../ui/Divisor'
 import { Icono } from '../ui/Icono'
 import { horaCorta, porQueNo, queDejo } from './arranque'
@@ -339,6 +340,77 @@ function AvisoDeEjecutar({ a }: { a: AvisoEjecutar }) {
   )
 }
 
+type AvisoDePluginVista = ReturnType<typeof usarPlugins.getState>['avisos'][number]
+
+/**
+ * Un plugin que apareció (frente Plugins, `ux.md` › Los avisos): sumado en esta PC (se va solo, con Ver y Apagar) o
+ * llegado por git y el que pide más (quedan hasta tocarlos, y Ver lleva a su «Prender» en Ajustes).
+ */
+function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
+  const quitar = usarPlugins((s) => s.quitarAviso)
+  const nombre = usarEstado((s) => tarjetaDe(s.lista, a.ruta)?.nombre) ?? nombreDe(a.ruta)
+  const [encima, setEncima] = useState(false)
+  const enUso = useVentanaEnUso()
+  const sumado = a.tipo === 'sumado'
+  useEffect(() => {
+    if (!sumado || encima || !enUso) return
+    const t = setTimeout(() => quitar(a.id), DURA_MS.otro)
+    return () => clearTimeout(t)
+  }, [sumado, encima, enUso, quitar, a.id])
+  const titulo = sumado
+    ? `${nombre} sumó el plugin ${a.nombre}`
+    : a.tipo === 'nuevo'
+      ? `${nombre} tiene un plugin nuevo`
+      : `${a.nombre} pide más`
+  const detalle =
+    a.tipo === 'nuevo'
+      ? `${a.nombre}${a.descripcion ? `: ${a.descripcion}` : ''}`
+      : a.tipo === 'pide-mas'
+        ? `${nombre}: ${a.nuevo.join('; ')}`
+        : a.descripcion
+  return (
+    <div
+      className="aviso-flotante"
+      data-estado={sumado ? 'ok' : 'espera'}
+      data-aviso-plugin={a.carpeta}
+      role="status"
+      onPointerEnter={() => setEncima(true)}
+      onPointerLeave={() => setEncima(false)}
+    >
+      <Icono nombre={sumado ? 'enchufe' : 'espera'} />
+      <b className="t">{titulo}</b>
+      <button type="button" className="x" aria-label="Cerrar el aviso" onClick={() => quitar(a.id)}>
+        <Icono nombre="x" />
+      </button>
+      {detalle && <span className="d">{detalle}</span>}
+      <div className="pie">
+        {sumado && (
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => {
+              quitar(a.id)
+              void window.iridium.apagarPlugin(a.ruta, a.carpeta).then(() => leerPlugins(a.ruta))
+            }}
+          >
+            Apagar
+          </button>
+        )}
+        <button
+          type="button"
+          className="boton principal chico"
+          onClick={() => {
+            quitar(a.id)
+            verPlugin(a, sumado)
+          }}
+        >
+          Ver
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /** Abajo a la derecha, sobre todo lo demás; `Esc` cierra el último. */
 /** «0:45»: lo que falta de la cuenta antes de apagar. */
 function cuentaRegresiva(ms: number): string {
@@ -403,6 +475,7 @@ export function Avisos() {
   const armados = usarEstado((s) => s.arranque?.armados) ?? []
   const quitar = usarEstado((s) => s.quitarAviso)
   const deEjecutar = usarEstado((s) => s.avisoEjecutar)
+  const dePlugins = usarPlugins((s) => s.avisos)
   const [novedades, novedadesVistas] = useNovedades()
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
@@ -432,6 +505,7 @@ export function Avisos() {
     delArranque.length === 0 &&
     armados.length === 0 &&
     !deEjecutar &&
+    dePlugins.length === 0 &&
     !novedades &&
     !apagar
   )
@@ -447,6 +521,9 @@ export function Avisos() {
         <Aviso key={a.id} a={a} />
       ))}
       {deEjecutar && <AvisoDeEjecutar a={deEjecutar} />}
+      {dePlugins.map((a) => (
+        <AvisoDePlugin key={a.id} a={a} />
+      ))}
     </section>
   )
 }

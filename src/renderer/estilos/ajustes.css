@@ -190,3 +190,53 @@
 .sincronia-proyecto .que .expl .ambar {
   color: var(--espera);
 }
+
+/* Ajustes › Este proyecto › Plugins (frente Plugins, PG-I1): lo que pide un plugin antes de prenderlo, en dos columnas
+   (`ux.md` › Prender «Pruebas»), y lo nuevo de uno que pide más. */
+.plugins-proyecto {
+  /* La lista va debajo del título, a todo el ancho: el nombre, el estado y lo que se puede hacer entran en una fila. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--esp-3);
+}
+.lista-plugins {
+  align-self: stretch;
+  min-width: 0;
+}
+.prender-plugin,
+.motivo-plugin {
+  padding-left: var(--esp-4);
+}
+.prender-plugin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.lo-que-pide {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--esp-1) var(--esp-4);
+  margin: 0;
+  font-size: var(--tam-chico);
+}
+.lo-que-pide dt {
+  color: var(--texto-3);
+}
+.lo-que-pide dd {
+  margin: 0;
+  color: var(--texto-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.boton-que-pide {
+  display: block;
+}
+.lo-nuevo {
+  margin: 0;
+  padding-left: var(--esp-4);
+  color: var(--texto);
+}
+.prender-plugin summary {
+  cursor: pointer;
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}

@@ -316,6 +316,9 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
 - El usuario cambia `estado`, `tipo`, `archivado` e `icono` desde el menú de la tarjeta: releé la ficha antes de tocarla. Al cerrar un hito, revisá que el estado y la descripción sigan siendo ciertos.
 - Cómo se llena cada campo (la descripción, las etiquetas, qué estado sigue al hito y cuáles decide el usuario) y el repaso de todos los proyectos: `referencias/ficha.md`.
 
+### Los plugins: `.iridium/plugins/`
+Un plugin suma a Iridium una sección propia del proyecto, con sus botones (correr las pruebas, abrir la página que se está armando). Lo escribís cuando el usuario lo pide, en `.iridium/plugins/<carpeta>/plugin.json`; lo que escribís en esta PC se prende solo y lo que llega por git espera su «Prender». La ficha, los botones y qué corre: `referencias/plugins.md`, leelo antes de escribir uno.
+
 ### Las novedades del framework: `novedades.md`
 El framework anota con fecha, en su `novedades.md`, los cambios que les piden algo a los proyectos que ya lo siguen (D-118). Iridium los compara con la fecha `**Framework:**` del `docs/README.md` de cada proyecto y muestra «N novedades del framework» en la tarjeta y en Skills › Framework; **Ponerse al día** deja citado el pedido en la conversación del proyecto.
 
@@ -341,7 +344,7 @@ Lo que Iridium sabe de diseño y desarrollo para cualquier proyecto está en la 
 
 ## El control
 
-Al terminar cada turno en el chat de un proyecto con framework, Iridium revisa lo que escribiste con los mismos lectores de la pantalla: las preguntas (formato, `Tipo:`, opciones y casillas, frentes, una `Q-n` repetida), las respuestas sin «Procesada», una `D-n` repetida en `decisiones.md`, `trabajo.md` (estado, frente, códigos repetidos, `Idea:` y `Enlace:`, notas de `docs/ideas/` sin su `T-n`, el título de más de 80 letras de una idea del usuario evaluada o aprobada y sin terminar), las tablas de estados y los campos de `estado.md`, la `## Ruta` de cada frente (las marcas, las ramas, sus códigos, que el frente en curso la tenga, que un `T-n` hecho en la ruta, o el de un frente hecho, no siga abierto, y que lo aprobado de un frente esté en su ruta), el `**Toca:**` de cada frente, los comentarios de la Revisión anotados (que citen su `T-n` y que no sigan anotados con el `T-n` hecho), los dibujos en texto, las marcas de `docs/scripts.md` y las maquetas de `docs/diseno/`. Si algo está mal, te lo devuelve en un mensaje que empieza «El control de Iridium encontró esto mal escrito»: **corregí solo eso**, sin cambiar lo que se pregunta ni hacer otra cosa. Te lo devuelve una sola vez por turno; lo que quede se ve en la tarjeta como «! N avisos del framework».
+Al terminar cada turno en el chat de un proyecto con framework, Iridium revisa lo que escribiste con los mismos lectores de la pantalla: las preguntas (formato, `Tipo:`, opciones y casillas, frentes, una `Q-n` repetida), las respuestas sin «Procesada», una `D-n` repetida en `decisiones.md`, `trabajo.md` (estado, frente, códigos repetidos, `Idea:` y `Enlace:`, notas de `docs/ideas/` sin su `T-n`, el título de más de 80 letras de una idea del usuario evaluada o aprobada y sin terminar), las tablas de estados y los campos de `estado.md`, la `## Ruta` de cada frente (las marcas, las ramas, sus códigos, que el frente en curso la tenga, que un `T-n` hecho en la ruta, o el de un frente hecho, no siga abierto, y que lo aprobado de un frente esté en su ruta), el `**Toca:**` de cada frente, los comentarios de la Revisión anotados (que citen su `T-n` y que no sigan anotados con el `T-n` hecho), los dibujos en texto, las marcas de `docs/scripts.md`, las maquetas de `docs/diseno/` y las fichas de los plugins (`.iridium/plugins/*/plugin.json`). Si algo está mal, te lo devuelve en un mensaje que empieza «El control de Iridium encontró esto mal escrito»: **corregí solo eso**, sin cambiar lo que se pregunta ni hacer otra cosa. Te lo devuelve una sola vez por turno; lo que quede se ve en la tarjeta como «! N avisos del framework».
 
 ## Reglas para la IA
 
@@ -374,6 +377,7 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
+- `referencias/plugins.md`: los plugins de un proyecto: la ficha, sus botones y cómo se prenden.
 - La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.
 - `novedades.md`: los cambios del framework que les piden algo a los proyectos, con fecha.

@@ -10,6 +10,7 @@ import { ejecutarProyecto, nombreEjecutar } from '../secciones/proyecto/ejecutar
 import { mismaRuta } from '../secciones/proyecto/enlaces'
 import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
 import { useFrentesConAvance } from '../secciones/proyecto/Mapa'
+import { prendidos, useEscucharPlugins, usePlugins } from '../secciones/proyecto/plugins'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
@@ -147,6 +148,7 @@ function BarraActividad() {
   const { sinResponder, frenan } = tarjeta?.preguntas ?? SIN_PREGUNTAS
   const git = useGitDeLaBarra(seccion === 'proyecto' ? ruta : null)
   const solos = useFrentesConAvance(seccion === 'proyecto' ? ruta : null)
+  const plugins = prendidos(usePlugins(seccion === 'proyecto' ? ruta : null))
   if (seccion === 'proyecto' && ruta) {
     const boton = (s: SeccionDeProyecto) => (
       <BotonActividad
@@ -199,7 +201,20 @@ function BarraActividad() {
       <nav className="actividad" aria-label="Secciones del proyecto">
         {visibles.filter((s) => s.grupo === 'sigue').map(boton)}
         {visibles.some((s) => s.grupo === 'sigue') && <div className="sep" />}
-        {visibles.filter((s) => s.grupo === 'dentro').map(boton)}
+        {visibles.filter((s) => s.grupo === 'dentro' && s.id !== 'skills').map(boton)}
+        {/* Un plugin prendido es una sección más, después de Scripts (frente Plugins, `ux.md` › El panel). */}
+        {plugins.map((p) => (
+          <BotonActividad
+            key={`plugin:${p.carpeta}`}
+            activa={seccionProyecto === `plugin:${p.carpeta}`}
+            nombre={p.nombre}
+            detalle={p.descripcion ? ` · ${p.descripcion}` : ''}
+            icono={p.icono as NombreIcono}
+            n={0}
+            alTocar={() => irASeccion(ruta, `plugin:${p.carpeta}`)}
+          />
+        ))}
+        {visibles.filter((s) => s.id === 'skills').map(boton)}
         {/* Ejecutar Alfa (frente Abrir, AB-1): abajo, encima de los ajustes, si el proyecto marca lo que abre. */}
         {tarjeta?.ejecutar && (
           <button
@@ -773,6 +788,7 @@ function ConsolasDelInicio() {
 }
 
 export function Marco({ children }: { children: ReactNode }) {
+  useEscucharPlugins()
   return (
     <div className="app">
       <BarraTitulo />

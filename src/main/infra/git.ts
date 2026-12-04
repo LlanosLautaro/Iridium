@@ -43,7 +43,8 @@ interface Salida {
 }
 
 /** Corre `git` con esos argumentos en la carpeta. `aceptar`: los códigos de salida que no son error. */
-function correr(carpeta: string, args: string[], aceptar: number[] = [0]): Promise<string> {
+/** Corre `git` en una carpeta, solo con comandos que leen (también lo usan los plugins, PG-I1). */
+export function correr(carpeta: string, args: string[], aceptar: number[] = [0]): Promise<string> {
   return new Promise((listo, fallo) => {
     execFile(
       'git',

@@ -137,6 +137,15 @@ export const ClaveFrente = z
 /** El id de un script: el ancla de su título en `docs/scripts.md`. */
 export const IdScript = z.string().min(1).max(200)
 
+/** La carpeta de un plugin (`.iridium/plugins/<carpeta>`): minúsculas y guiones, nunca una ruta (frente Plugins). */
+export const CarpetaPlugin = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(80)
+
+/** La huella de lo que pide un plugin, como la calcula `compartido/plugins.ts`. */
+export const HuellaPlugin = z.string().regex(/^[0-9a-f]{16}$/)
+
 /** El id de una consola adentro (T-116). */
 export const IdConsola = z.string().min(1).max(20)
 

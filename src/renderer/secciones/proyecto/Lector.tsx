@@ -68,18 +68,22 @@ export function BotonAtras({ ruta }: { ruta: string }) {
     ? ''
     : paso.seccion === 'docs' && paso.doc
       ? nombreDoc(paso.doc.documento)
-      : {
-          pendientes: 'la Bandeja de entrada',
-          mapa: 'Frentes',
-          ideas: 'Ideas',
-          docs: 'Docs',
-          archivos: 'Archivos',
-          revision: paso.comentario ? paso.comentario : 'Revisión',
-          git: 'Git',
-          scripts: 'Scripts',
-          skills: 'las Skills',
-          diseno: 'Diseño',
-        }[paso.seccion]
+      : paso.seccion.startsWith('plugin:')
+        ? 'el plugin'
+        : (
+            {
+              pendientes: 'la Bandeja de entrada',
+              mapa: 'Frentes',
+              ideas: 'Ideas',
+              docs: 'Docs',
+              archivos: 'Archivos',
+              revision: paso.comentario ? paso.comentario : 'Revisión',
+              git: 'Git',
+              scripts: 'Scripts',
+              skills: 'las Skills',
+              diseno: 'Diseño',
+            } as Record<string, string>
+          )[paso.seccion]
   return (
     <button
       type="button"

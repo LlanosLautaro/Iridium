@@ -8,6 +8,7 @@ import { Icono } from '../../ui/Icono'
 import { cuandoFue } from '../../ui/tiempo'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
+import { PluginsProyecto } from './PluginsProyecto'
 
 /** «Actualizada hoy a las 14:02», «Falló hoy a las 14:02», «Actualizándose…» (AB-4). */
 export function ultimaVez(a: ActualizacionProyecto): string {
@@ -139,6 +140,7 @@ export function EsteProyecto({ cambiar }: PropsSeccion) {
   return (
     <>
       <Actualizacion cambiar={cambiar} />
+      <PluginsProyecto />
       <AvanceDelProyecto cambiar={cambiar} />
     </>
   )

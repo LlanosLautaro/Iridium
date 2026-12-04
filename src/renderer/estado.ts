@@ -60,6 +60,8 @@ export type SeccionProyecto =
   | 'scripts'
   | 'skills'
   | 'diseno'
+  /** El panel de un plugin prendido (frente Plugins): `plugin:<carpeta>`. */
+  | `plugin:${string}`
 
 /** Un lugar de Docs: el documento, su sección y, al volver con Atrás, la posición en la que se lo dejó. */
 export interface LugarDoc extends Destino {

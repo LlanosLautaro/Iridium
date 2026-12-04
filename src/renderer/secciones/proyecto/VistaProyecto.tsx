@@ -2,6 +2,7 @@
 // conversación siempre a la derecha. Su borde se arrastra (o se mueve con las flechas) y el proyecto recuerda su ancho;
 // doble clic vuelve al de entrada. Todo lo que se ve es del proyecto abierto. Cambiar de sección no recarga nada.
 import { type CSSProperties, useEffect } from 'react'
+import { seccionDePlugin } from '../../../compartido/plugins'
 import type { TarjetaProyecto } from '../../../compartido/puente'
 import { type SeccionProyecto, tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { PanelConsolas } from '../../marco/Consolas'
@@ -11,10 +12,13 @@ import { Archivos } from './Archivos'
 import { Conversacion } from './Conversacion'
 import { Docs } from './Docs'
 import { Diseno } from './diseno/Diseno'
+import { seccionDeEntrada } from './entrada'
 import { Git } from './Git'
 import { IdeasProyecto } from './IdeasProyecto'
 import { Mapa, precargarMapa } from './Mapa'
+import { PanelPlugin } from './PanelPlugin'
 import { mismaCarpeta, useCopias } from './Paralelo'
+import { carpetaDeSeccion, prendidos, usarPlugins, usePlugins } from './plugins'
 import { Resumen } from './Resumen'
 import { Revision } from './Revision'
 import { Scripts } from './Scripts'
@@ -24,6 +28,8 @@ import { SkillsProyecto } from './SkillsProyecto'
 const abiertas = new Map<string, Set<SeccionProyecto>>()
 
 function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
+  const plugin = carpetaDeSeccion(id)
+  if (plugin !== null) return <PanelPlugin ruta={ruta} carpeta={plugin} />
   switch (id) {
     case 'pendientes':
       return <Resumen ruta={ruta} />
@@ -65,8 +71,18 @@ export function VistaProyecto() {
   const seccion = usarEstado((s) => (ruta ? vistaDe(s.vistas, ruta).seccion : 'pendientes'))
   const ancho = useAnchoConversacion(ruta ? { proyecto: ruta } : null)
   const irA = usarEstado((s) => s.irA)
+  const irASeccion = usarEstado((s) => s.irASeccion)
   const volver = usarEstado((s) => s.volver)
   const p = tarjetaDe(lista, ruta)
+  const plugins = usePlugins(ruta)
+  const delPlugin = carpetaDeSeccion(seccion)
+  const conPlugins = usarPlugins((s) => (ruta ? s.porRuta[ruta] !== undefined : false))
+  // La sección de un plugin que se apaga (o que ya no está) vuelve a la de entrada (`ux.md` › Se apagó solo o pide más).
+  const sigue = delPlugin === null || plugins.some((x) => x.carpeta === delPlugin && x.estado === 'prendido')
+  useEffect(() => {
+    if (ruta && conPlugins && !sigue)
+      irASeccion(ruta, seccionDeEntrada(tarjetaDe(usarEstado.getState().lista, ruta)))
+  }, [ruta, conPlugins, sigue, irASeccion])
 
   // Al entrar a un proyecto, Iridium trae lo que haya en GitHub si hace más de un minuto que no lo mira (D-159).
   useEffect(() => {
@@ -135,16 +151,22 @@ export function VistaProyecto() {
         {/* Sin cabecera a la vista (D-125): el nombre lo dice la pestaña; el título queda para el lector de pantalla. */}
         <h1 className="solo-lector">{p.nombre}</h1>
         <div className="vista">
-          {SECCIONES_PROYECTO.filter((s) => vistas.has(s.id)).map((s) => (
-            <div
-              key={`${ruta}|${s.id}`}
-              className="seccion-vista"
-              data-seccion={s.id}
-              hidden={s.id !== seccion}
-            >
-              <Seccion ruta={ruta} id={s.id} />
-            </div>
-          ))}
+          {[
+            ...SECCIONES_PROYECTO.map((s) => s.id),
+            ...prendidos(plugins).map((x) => seccionDePlugin(x.carpeta)),
+          ]
+            .filter((id) => vistas.has(id))
+            .map((id) => ({ id }))
+            .map((s) => (
+              <div
+                key={`${ruta}|${s.id}`}
+                className="seccion-vista"
+                data-seccion={s.id}
+                hidden={s.id !== seccion}
+              >
+                <Seccion ruta={ruta} id={s.id} />
+              </div>
+            ))}
         </div>
         {/* Las consolas, abajo de la sección y no de la conversación (T-116). */}
         <PanelConsolas lugar={ruta} />

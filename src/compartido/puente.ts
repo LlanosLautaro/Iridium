@@ -12,6 +12,7 @@ import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada } from './notas'
 import type { Novedades } from './novedades'
+import type { AvisoPlugin, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type { Estado, PlanEliminacion } from './tipos'
@@ -1137,6 +1138,9 @@ export type ListaComentarios =
 /** Qué pasó con Enviar ahora (H-R2). `sin-sesion`: el proyecto no está abierto en Iridium. */
 export type ResultadoEnvio = 'enviado' | 'sin-sesion' | 'no-existe'
 
+/** Cómo salió Prender un plugin (PG-I1). */
+export type ResultadoPrenderPlugin = { tipo: 'ok' } | { tipo: 'cambio' } | { tipo: 'no-esta' }
+
 export const CANALES = {
   listarProyectos: 'proyectos:listar',
   proyectosCambiaron: 'proyectos:cambiaron',
@@ -1182,6 +1186,13 @@ export const CANALES = {
   elegirConversacion: 'conversacion:elegir',
   scripts: 'scripts:lista',
   correrScript: 'scripts:correr',
+  plugins: 'plugins:lista',
+  prenderPlugin: 'plugins:prender',
+  apagarPlugin: 'plugins:apagar',
+  botonPlugin: 'plugins:boton',
+  abrirCarpetaPlugin: 'plugins:abrir-carpeta',
+  pluginsCambiaron: 'plugins:cambiaron',
+  avisoPlugin: 'plugins:aviso',
   ejecutarProyecto: 'proyecto:ejecutar',
   armarProyecto: 'proyecto:armar-ahora',
   actualizaciones: 'actualizacion:leer',
@@ -1463,6 +1474,18 @@ export interface ApiIridium {
   scripts(ruta: string): Promise<ScriptsProyecto>
   /** Ejecuta el script `id` (lo busca de nuevo en `docs/scripts.md`: no confía en lo que mande la ventana). */
   correrScript(ruta: string, id: string): Promise<ResultadoScript>
+  /** Los plugins del proyecto (frente Plugins, PG-I1), leídos de nuevo: las fichas, lo prendido en esta PC y de dónde vino cada uno. */
+  plugins(ruta: string): Promise<PluginVista[]>
+  /** Prender con la huella que se mostró: si lo que pide cambió en el medio, `cambio` y no prende (D-262). */
+  prenderPlugin(ruta: string, carpeta: string, huella: string): Promise<ResultadoPrenderPlugin>
+  apagarPlugin(ruta: string, carpeta: string): Promise<void>
+  /** Corre un botón de la ficha aprobada (lo busca de nuevo: no confía en lo que mande la ventana). */
+  botonPlugin(ruta: string, carpeta: string, id: string): Promise<ResultadoScript>
+  abrirCarpetaPlugin(ruta: string, carpeta: string): Promise<void>
+  /** Cambió la lista de plugins de un proyecto (la barra y Ajustes se releen). */
+  alCambiarPlugins(f: (ruta: string) => void): () => void
+  /** Un plugin sumado en esta PC, llegado por git o que pide más (W-4). */
+  alAvisoPlugin(f: (a: AvisoPlugin) => void): () => void
   /** Ejecutar Alfa (frente Abrir, AB-1): el script marcado `ejecutar`, buscado de nuevo en `docs/scripts.md`. */
   ejecutarProyecto(ruta: string): Promise<ResultadoEjecutar>
   /** Armar ahora (AB-2): arma escondido, como la actualización automática, y la abre al terminar. */

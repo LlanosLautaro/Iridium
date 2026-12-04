@@ -8,6 +8,7 @@ import type { ArchivoLeido } from '../core/control/tipos'
 import { leerFrentes, nombreDeModulo } from '../core/mapa'
 import { RUTA_NOVEDADES_EN_REPO } from '../core/novedades-framework'
 import { leerArchivosDiseno } from '../infra/diseno/archivos'
+import { leerFichas } from '../infra/plugins'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
   try {
@@ -74,6 +75,7 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     novedades: await textoSiExiste(join(ruta, ...RUTA_NOVEDADES_EN_REPO.split('/'))),
     ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
     biblioteca: await leerBiblioteca(ruta),
+    plugins: (await leerFichas(ruta)).map((f) => ({ carpeta: f.carpeta, texto: f.texto })),
   }
 }
 

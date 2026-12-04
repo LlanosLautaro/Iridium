@@ -77,6 +77,7 @@ import { leerLoQueEspera } from '../app/lo-que-espera'
 import { mapaDe, pasosSolos, revisionDe } from '../app/mapa'
 import { Paralelo } from '../app/paralelo'
 import { Pendientes } from '../app/pendientes'
+import { Plugins } from '../app/plugins'
 import { leerPreguntasAbiertas, listarProyectos } from '../app/proyectos'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
@@ -133,6 +134,7 @@ import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import { abrirEnNavegador } from '../infra/navegador'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
+import { ArchivoDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
 import { leerImagenDelPortapapeles } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { Registro } from '../infra/registro'
@@ -151,6 +153,7 @@ import type { Motor } from '../motor/motor'
 import {
   ArchivoMaqueta,
   CambioPreferencias,
+  CarpetaPlugin,
   ClaveFrente,
   Codigo,
   CodigoComentario,
@@ -164,6 +167,7 @@ import {
   EstadoFicha,
   EstadoIdeaEsquema,
   HashCommit,
+  HuellaPlugin,
   IdConsola,
   IdConversacion,
   IdScript,
@@ -259,6 +263,8 @@ export interface Servicios {
   arranques: ArchivoArranques
   /** La última lista de Ajustes › Capacidades (`capacidades.json`, Q-287); sin ella, no se recuerda entre aperturas. */
   archivoCapacidades?: string
+  /** Lo prendido de cada plugin en esta PC (`plugins.json`, frente Plugins); sin él, en `plugins.json` de la carpeta de datos de la prueba. */
+  archivoPlugins?: string
   /** Lo nuevo de la versión (Q-290); sin él (en desarrollo y en las pruebas), no hay aviso. */
   novedades?: { pendientes(): Promise<Novedades | null>; vistas(): Promise<void> }
   /** La PC (PA-I6, D-189 › 5 y 6): buscar Windows-MCP y uv, y correr su instalación en la consola de abajo. */
@@ -325,6 +331,18 @@ export function registrarPuente(s: Servicios): Puente {
     const v = s.ventana()
     if (v && !v.isDestroyed()) v.webContents.send(canal, dato)
   }
+
+  // Los plugins de los proyectos (frente Plugins, PG-I1): lo prendido en esta PC y los avisos de lo que aparece.
+  const plugins = s.archivoPlugins
+    ? new Plugins({
+        archivo: new ArchivoDePlugins(s.archivoPlugins),
+        leerFichas,
+        gitDe: gitDePlugin,
+        alCambiar: (ruta) => enviar(CANALES.pluginsCambiaron, ruta),
+        alAviso: (a) => enviar(CANALES.avisoPlugin, a),
+        registrar: (t) => s.registro.escribir(t),
+      })
+    : null
 
   const raiz = async (): Promise<string> => normalize((await s.config.leer()).raiz ?? (await s.raizInicial()))
   /** La carpeta de Iridium: `.iridium` dentro de la carpeta de proyectos (D-087). */
@@ -400,6 +418,13 @@ export function registrarPuente(s: Servicios): Puente {
     const otros = rutas(lista) !== rutas(ultimaLista)
     ultimaLista = lista
     if (otros) void armados?.mirar()
+    // Los plugins de cada proyecto se miran al empezar y cuando cambian los proyectos: así avisa lo que llegó por git.
+    if (otros && lista.tipo === 'lista' && plugins) {
+      const rutas = lista.proyectos.map((p) => p.ruta)
+      void (async () => {
+        for (const r of rutas) await plugins.lista(r).catch(() => {})
+      })()
+    }
     if (lista.tipo === 'error')
       s.registro.escribir(`No se pudo leer la carpeta de proyectos: ${lista.mensaje}`)
     if (raizVigilada !== actual) {
@@ -418,6 +443,9 @@ export function registrarPuente(s: Servicios): Puente {
         (cambios) => {
           for (const [nombre, archivos] of cambios)
             enviar(CANALES.disenoCambio, { ruta: join(actual, nombre), archivos: [...archivos] })
+        },
+        (proyectos) => {
+          for (const nombre of proyectos) void plugins?.lista(join(actual, nombre)).catch(() => {})
         },
       )
     }
@@ -1288,6 +1316,29 @@ export function registrarPuente(s: Servicios): Puente {
       abrirEnNavegador,
       enConsola(carpeta),
     )
+  })
+  // Los plugins del proyecto (frente Plugins, PG-I1): la ventana nombra la carpeta y el botón; lo demás se busca de nuevo.
+  ipcMain.handle(CANALES.plugins, async (_, ruta: unknown) =>
+    plugins ? plugins.lista(await proyecto(ruta)) : [],
+  )
+  ipcMain.handle(CANALES.prenderPlugin, async (_, ruta: unknown, carpeta: unknown, huella: unknown) => {
+    if (!plugins) return { tipo: 'no-esta' }
+    return plugins.prender(await proyecto(ruta), CarpetaPlugin.parse(carpeta), HuellaPlugin.parse(huella))
+  })
+  ipcMain.handle(CANALES.apagarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
+    plugins?.apagar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
+  )
+  ipcMain.handle(CANALES.botonPlugin, async (_, ruta: unknown, carpeta: unknown, id: unknown) => {
+    if (!plugins) return { tipo: 'error', mensaje: 'Los plugins no están disponibles.' }
+    const r = await proyecto(ruta)
+    const plan = await plugins.boton(r, CarpetaPlugin.parse(carpeta), IdScript.parse(id))
+    if (plan.tipo !== 'error') s.registro.escribir(`Plugins: ${plan.nombre} en ${basename(r)}`)
+    return ejecutarPlan(plan, (x) => shell.openPath(x), abrirEnNavegador, enConsola(r))
+  })
+  ipcMain.handle(CANALES.abrirCarpetaPlugin, async (_, ruta: unknown, carpeta: unknown) => {
+    const r = await proyecto(ruta)
+    if (process.env.IRIDIUM_VSCODE === 'falso') return
+    await shell.openPath(join(r, '.iridium', 'plugins', CarpetaPlugin.parse(carpeta)))
   })
   ipcMain.handle(CANALES.consolas, () => s.consolas?.lista() ?? [])
   ipcMain.handle(

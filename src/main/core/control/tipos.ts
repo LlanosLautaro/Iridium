@@ -25,6 +25,8 @@ export interface ArchivosControl {
   biblioteca?: { indice: string | null; entradas: ArchivoLeido[] } | null
   /** `.proyecto.json`, la ficha (D-221: su `tipo`); null/ausente si no hay. */
   ficha?: string | null
+  /** Las fichas de `.iridium/plugins/*\/plugin.json` (frente Plugins); texto null si la carpeta no la tiene. */
+  plugins?: readonly { carpeta: string; texto: string | null }[]
 }
 
 export interface ArchivosDiseno {

@@ -7,6 +7,7 @@ import { reglaDiseno } from './diseno'
 import { reglaEstados } from './estado'
 import { reglaFicha } from './ficha'
 import { reglaNovedades } from './novedades-framework'
+import { reglaPlugins } from './plugins'
 import { reglaPreguntas } from './preguntas'
 import { reglaRespuestas } from './respuestas'
 import { reglaRevision } from './revision'
@@ -33,6 +34,7 @@ export const REGLAS: readonly Regla[] = [
   reglaNovedades,
   reglaFicha,
   reglaBiblioteca,
+  reglaPlugins,
 ]
 
 export function correrControl(archivos: ArchivosControl): Aviso[] {

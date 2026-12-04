@@ -4544,3 +4544,20 @@ evision-cola-electron.json` y sale cuando Iridium está.
 6. **Tres iteraciones:** DE-I1, la demo en vivo; DE-I2, la grabada y los cortes; DE-I3, Capacidades, Empezar de nuevo, Borrar desde la tarjeta y la calidad.
 **Motivo:** reusar los caminos que ya existen hace que la demo muestre Iridium tal cual es y que no se desarme cuando cambia una pantalla; la grabada por el mismo motor que una conversación no necesita una pantalla propia.
 **Consecuencias:** al construir se suman `demo.json` a `05-arquitectura.md`, el campo `demo` a `referencias/ficha.md` con su control, y el globo y el cartel a `piezas.css`. El historial de la conversación grabada no se guarda: se rearma del guion.
+
+## D-265 — Plugins, PG-I1: los plugins de botones y lo que se resolvió al construirlos
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente Plugins (T-95); el framework (`referencias/plugins.md`) y su control, los datos de Iridium (`plugins.json`)
+- **Hito o paso:** 10; paso 7 del frente (PG-I1, avance solo)
+- **Estado:** vigente (se ajusta si Q-389 cambia algo)
+
+**Contexto:** PG-I1 construye lo que se aprueba de un plugin (la ficha, la huella, de dónde vino, Prender y Apagar, la sección con sus botones) sin código de plugins todavía (D-257, D-262). Al construirlo quedaron cosas que el diseño técnico no decía.
+**Decisión:**
+1. **De dónde vino:** se mira el reflog de HEAD de esta PC desde la entrada más vieja; la primera que ve el último commit del plugin decide (un `commit`, `cherry-pick`, `rebase` o `merge paralelo/…` es de acá; `pull`, `clone`, `reset`, `checkout` u otro `merge`, de afuera). Una carpeta que git ignora (sin commit y sin cambios a la vista) es de acá: no pudo llegar por git. Si git falla o el reflog ya no la tiene, de afuera.
+2. **La huella no cuenta los textos:** cambiar el nombre de un botón no pide un «Prender» nuevo; cambiar lo que corre, sí. Un botón que pasa a hacer lo que ya hacía otro no es «más».
+3. **Un plugin que se borra se olvida** en `plugins.json`: si vuelve, es nuevo. Una ficha rota no borra lo aprobado: al arreglarse vuelve como estaba.
+4. **Ajustes › Este proyecto › Plugins** va a todo el ancho, con la lista debajo del título (en dos columnas el nombre quedaba cortado). En lugar del menú `…`, cada fila tiene **Ver qué puede tocar** (o **Prender**) y el ícono de su carpeta; **Quitar** (Should) queda para después.
+5. **Sin novedad del framework:** los plugins no le piden nada a los proyectos que ya existen; `SKILL.md` suma «Los plugins» y `referencias/plugins.md`, y el control revisa las fichas desde ahora (D-092).
+6. **Un plugin con `plugin.js`** se ve con sus botones y una nota de que su código corre desde la próxima versión (PG-I2).
+**Motivo:** que lo de otra PC nunca corra sin verlo, sin pedir Prender de nuevo por cambios que no dan acceso; y no inventar un menú nuevo cuando dos botones chicos alcanzan.
+**Consecuencias:** PG-I2 suma el código (el anfitrión, `$`, las piezas, las fallas, las carpetas simples con su guía) sobre esto mismo. Si un repo reescribe su historia con `reset` a un commit propio, ese plugin queda «de afuera» y pide Prender una vez.

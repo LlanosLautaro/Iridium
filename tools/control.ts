@@ -1,9 +1,8 @@
 // El control de Iridium (frente Orden, OR-2) sobre una carpeta, desde la terminal: lista lo que marcaría al terminar un
 // turno. Corre aunque el proyecto no haya pasado al framework (para medir cuánto falta). No escribe nada en el proyecto.
 // Uso: node --experimental-strip-types tools/control.ts [carpeta del proyecto]   (sin carpeta, este repo)
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -13,7 +12,10 @@ const proyecto = resolve(process.argv[2] ?? raiz)
 // El código del control usa imports sin extensión: se arma con el esbuild que trae vite.
 const desdeVite = createRequire(createRequire(join(raiz, 'package.json')).resolve('vite'))
 const esbuild = desdeVite('esbuild') as { buildSync: (opciones: Record<string, unknown>) => unknown }
-const temporal = await mkdtemp(join(tmpdir(), 'iridium-control-'))
+// Dentro del repo (en la caché de `node_modules`), así lo armado encuentra sus paquetes (`zod`, desde las reglas de plugins).
+const cache = join(raiz, 'node_modules', '.cache')
+await mkdir(cache, { recursive: true })
+const temporal = await mkdtemp(join(cache, 'iridium-control-'))
 const salida = join(temporal, 'control.mjs')
 esbuild.buildSync({
   stdin: {
