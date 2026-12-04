@@ -39,7 +39,7 @@ Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra
 
 ## El código (`plugin.js`)
 
-Corre en una página escondida, encerrada: sin Node (`require`, `process`, `fs` no existen), sin internet salvo los orígenes de `red`, sin abrir ventanas. Todo lo pide por `$`, y cada pedido Iridium lo revisa contra la ficha que el usuario aprobó. Es un módulo que exporta una función:
+Corre en una página escondida, encerrada: sin Node (`require`, `process`, `fs` no existen), sin internet salvo los orígenes de `red`, sin abrir ventanas. La página tiene su propio origen (`iridium-plugin://<carpeta>`): para leer lo que contesta un servidor de `red`, ese servidor tiene que permitir otros orígenes (CORS, `Access-Control-Allow-Origin`). WebRTC no sale, ni con `red`. Todo lo pide por `$`, y cada pedido Iridium lo revisa contra la ficha que el usuario aprobó. Es un módulo que exporta una función:
 
 ```js
 async function panel($) {

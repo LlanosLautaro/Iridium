@@ -145,7 +145,7 @@ Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas 
 | Uno sin acceso completo no ve nada fuera de su proyecto | Sandbox de Chromium sin Node ni `file://` (S-11); solo lee por `$`, y el proceso principal resuelve cada ruta con `realpath` dentro del proyecto y de `lee`, nunca `.git/`; no tiene `correr` ni `escribir` |
 | Uno con acceso completo dice lo que puede | La ficha lo declara, se ve en Ajustes y en el «Prender» de lo que llega por git, y cada comando que corre queda en el registro |
 | Ni los datos de Iridium ni la conversación por Iridium | Su sesión es aparte (sin cookies ni almacenamiento compartidos) y su puente solo tiene `$`; el anfitrión ignora los pedidos de su `webContents` a los canales de la ventana. Con acceso completo, un comando podría leer archivos de Iridium: riesgo aceptado (D-262) |
-| La red de su página, solo si su ficha lo dice | `webRequest` de su sesión deja pasar solo los orígenes de `red` (los comandos de uno con acceso completo no pasan por ahí) |
+| La red de su página, solo si su ficha lo dice | `webRequest` de su sesión deja pasar solo los orígenes de `red` (los comandos de uno con acceso completo no pasan por ahí); WebRTC, que no pasa por `webRequest`, va sin UDP y por un proxy que no existe, salvo `red` (D-267, `pg-calidad.spec.ts`) |
 | Una acción no se hace sin tu clic | `accionPlugin` sale solo de un clic sobre una fila que el plugin mostró; las peligrosas, con confirmación |
 | No tumba Iridium | Cada plugin en su página; el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML); sus comandos tienen tope de tiempo y de salida |
 | No inunda | Tope de avisos, de tamaño de lo que lee, guarda y muestra |

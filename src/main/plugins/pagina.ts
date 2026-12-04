@@ -91,7 +91,21 @@ function registrarCanales(): void {
   })
 }
 
-const sesionesListas = new WeakSet<Session>()
+const sesionesListas = new WeakMap<Session, Promise<void>>()
+
+/**
+ * Un proxy que no existe: lo que no sea de `red` y se salte `webRequest` (WebRTC, que no pasa por ahí) va a él y no
+ * llega a ningún lado. Lo de `red` va directo; `<-loopback>` hace que la propia PC también pase por el proxy.
+ */
+export const PROXY_CERRADO = 'http://127.0.0.1:9'
+
+export function reglasProxy(red: readonly string[]): Electron.ProxyConfig {
+  return {
+    mode: 'fixed_servers',
+    proxyRules: PROXY_CERRADO,
+    proxyBypassRules: ['<-loopback>', ...red].join(','),
+  }
+}
 
 /** Un archivo de la carpeta del plugin (`.js`), sin salir de ella ni por un enlace. */
 async function dentroDelPlugin(dir: string, ruta: string): Promise<string | null> {
@@ -106,9 +120,11 @@ async function dentroDelPlugin(dir: string, ruta: string): Promise<string | null
   }
 }
 
-function prepararSesion(s: Session, p: PluginADespertar): void {
-  if (sesionesListas.has(s)) return
-  sesionesListas.add(s)
+function prepararSesion(s: Session, p: PluginADespertar): Promise<void> {
+  const ya = sesionesListas.get(s)
+  if (ya) return ya
+  const lista = s.setProxy(reglasProxy(p.red))
+  sesionesListas.set(s, lista)
   const csp = [
     "default-src 'none'",
     `script-src ${ESQUEMA}:`,
@@ -155,6 +171,7 @@ function prepararSesion(s: Session, p: PluginADespertar): void {
   })
   s.setPermissionRequestHandler((_w, _permiso, responder) => responder(false))
   s.setPermissionCheckHandler(() => false)
+  return lista
 }
 
 /**
@@ -169,7 +186,7 @@ export function abrirPaginaElectron(preload: string): AbrirPagina {
       `plugin:${hashCorto(p.ruta)}:${p.carpeta}:${hashCorto(p.red.join(' '))}`,
       { cache: false },
     )
-    prepararSesion(ses, p)
+    const sesionLista = prepararSesion(ses, p)
     const v = new BrowserWindow({
       show: false,
       width: 400,
@@ -190,6 +207,8 @@ export function abrirPaginaElectron(preload: string): AbrirPagina {
     const wc: WebContents = v.webContents
     const id = wc.id
     paginas.set(id, desde)
+    // WebRTC no pasa por `webRequest` ni por la CSP: sin UDP, y lo de TCP va al proxy cerrado (prueba de calidad).
+    wc.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
     wc.setWindowOpenHandler(() => ({ action: 'deny' }))
     wc.on('will-navigate', (e) => e.preventDefault())
     wc.on('will-redirect', (e) => e.preventDefault())
@@ -200,7 +219,13 @@ export function abrirPaginaElectron(preload: string): AbrirPagina {
       if (principal) desde.fallo(`Al cargar: ${texto} (${codigo})`)
     })
     v.on('closed', () => paginas.delete(id))
-    void v.loadURL(`${ESQUEMA}://${p.carpeta}/__pagina.html`).catch(() => {})
+    // Sin su red cerrada, no carga: antes una falla que un plugin con salida libre.
+    sesionLista.then(
+      () => {
+        if (!v.isDestroyed()) v.loadURL(`${ESQUEMA}://${p.carpeta}/__pagina.html`).catch(() => {})
+      },
+      (e: unknown) => desde.fallo(`no se pudo cerrar su red: ${e instanceof Error ? e.message : String(e)}`),
+    )
     const pagina: Pagina = {
       enviar: (n: number, e: EventoPlugin) => {
         if (!wc.isDestroyed()) wc.send('plugin:evento', n, e)

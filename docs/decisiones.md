@@ -4582,3 +4582,19 @@ evision-cola-electron.json` y sale cuando Iridium está.
 10. **Sin novedad del framework:** `referencias/plugins.md` suma «El código» (`$`, los eventos, las piezas, el acceso completo, los 5 s); nada cambia para los proyectos que ya existen.
 **Motivo:** que un plugin roto no tumbe Iridium ni se quede apagado para siempre después del arreglo, y que el ejemplo sirva de verdad en el proyecto que más pruebas corre.
 **Consecuencias:** quedan para después **Quitar** (Should) y un **Detener** al lado del botón del panel (hoy se detiene en la consola). La calidad del frente (paso 8) puede ir sola mientras se esperan Q-389 y Q-390.
+
+## D-267 — Plugins, calidad: la red de un plugin también cerrada para WebRTC, y el panel con el teclado y el lector de pantalla
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente Plugins (T-95); el anfitrión (`src/main/plugins/pagina.ts`), el panel (`PanelPlugin.tsx`), `referencias/plugins.md` y el diseño técnico › Seguridad
+- **Hito o paso:** 10; paso 8 del frente (calidad, avance solo)
+- **Estado:** vigente
+
+**Contexto:** la calidad del frente probó con la app abierta lo que cierra el anfitrión más allá de S-11 (`tests/e2e/pg-calidad.spec.ts`). Un plugin sin red en su ficha salía igual por **WebRTC**: le mandó 3 paquetes a un puerto UDP de la PC y, por TCP, abrió una conexión a otro. WebRTC no pasa por `webRequest` ni por la política de contenido, que eran lo que cerraba la red (D-257, D-266). Todo lo demás quedó cerrado (`fetch`, un iframe, una imagen, un beacon, un WebSocket).
+**Decisión:**
+1. **WebRTC sin salida:** cada página de plugin usa la regla de WebRTC «solo por el proxy» (sin UDP) y su sesión tiene un proxy que no existe (`127.0.0.1:9`) para todo menos los orígenes de `red`, incluida la propia PC (`<-loopback>`). Lo de `red` va directo como antes. Si no se puede poner el proxy, el plugin no carga y lo dice («no se pudo cerrar su red»): antes una falla que un plugin con salida libre.
+2. **El panel con el lector de pantalla:** los títulos del plugin son títulos de nivel 3 (debajo del de la sección); la señal de una fila sin texto dice su estado («Falla», «Bien»); cada acción dice de qué fila es («Quitar Gamma», no cinco «Quitar»); al terminar un botón de un plugin con código se anuncia «Terminó «Correr las pruebas»; el panel está al día».
+3. **El cuadro de una acción peligrosa con el teclado:** empieza en Cancelar, Tab y Mayús+Tab no salen de él, Esc lo cierra y el foco vuelve a la acción que lo abrió.
+4. **La guía:** `referencias/plugins.md` aclara que la página tiene su propio origen, así que un servidor de `red` tiene que permitir otros orígenes (CORS) para que el plugin lea lo que contesta, y que WebRTC no sale. Sin novedad del framework: no cambia ningún formato.
+5. **Lo medido:** cada plugin despierto ocupa unos 110 MB en su propio proceso; con cuatro despiertos, Iridium suma unos 440 MB (de 690 MB a 1.030 MB en la prueba). El quinto duerme al más quieto, y volver a uno dormido lo despierta. Se queda el tope de cuatro (D-257).
+**Motivo:** la promesa de la ficha es que un plugin sale solo a lo que dice su `red`; sin esto, uno que lee el proyecto podía mandarlo afuera sin que se viera.
+**Consecuencias:** un plugin no puede usar WebRTC (videollamadas o conexiones entre PCs) ni con `red`: si algún día hace falta, va con su propio permiso. Queda como detalle menor que un botón de la cabecera, mientras corre, se desactiva y el foco del teclado se pierde (igual que en Scripts).

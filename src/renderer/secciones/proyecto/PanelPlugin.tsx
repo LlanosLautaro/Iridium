@@ -75,18 +75,19 @@ function BotonFicha({
 }
 
 /** Cómo se ve un estado de pieza: la señal de Iridium con su ícono. */
-const SENAL: Record<EstadoPieza, { clase: string; icono: NombreIcono }> = {
-  bien: { clase: 'senal verde', icono: 'check' },
-  falla: { clase: 'senal rojo', icono: 'error' },
-  corriendo: { clase: 'senal ambar', icono: 'espera' },
-  'sin-datos': { clase: 'senal', icono: 'circulo' },
+const SENAL: Record<EstadoPieza, { clase: string; icono: NombreIcono; nombre: string }> = {
+  bien: { clase: 'senal verde', icono: 'check', nombre: 'Bien' },
+  falla: { clase: 'senal rojo', icono: 'error', nombre: 'Falla' },
+  corriendo: { clase: 'senal ambar', icono: 'espera', nombre: 'Corriendo' },
+  'sin-datos': { clase: 'senal', icono: 'circulo', nombre: 'Sin datos' },
 }
 
+/** Sin texto (la señal de una fila), el ícono dice el estado al lector de pantalla: el color solo no lo dice. */
 function Senal({ estado, texto }: { estado: EstadoPieza; texto?: string }) {
   const s = SENAL[estado]
   return (
     <span className={s.clase} data-estado={estado}>
-      <Icono nombre={s.icono} />
+      {texto ? <Icono nombre={s.icono} /> : <Icono nombre={s.icono} etiqueta={s.nombre} />}
       {texto}
     </span>
   )
@@ -113,7 +114,8 @@ interface Contexto {
   corriendo: string | null
   correr: (id: string) => void
   haciendo: PanelPluginVista['haciendo']
-  pedirAccion: (fila: FilaPieza, a: AccionPieza) => void
+  /** `desde`: el botón tocado, donde vuelve el foco al cerrar el cuadro. */
+  pedirAccion: (fila: FilaPieza, a: AccionPieza, desde: HTMLElement) => void
 }
 
 function FilaDePlugin({ f, c }: { f: FilaPieza; c: Contexto }) {
@@ -157,7 +159,8 @@ function FilaDePlugin({ f, c }: { f: FilaPieza; c: Contexto }) {
                 className="boton sin-fondo chico"
                 disabled={c.haciendo !== null}
                 data-accion={a.id}
-                onClick={() => c.pedirAccion(f, a)}
+                aria-label={`${a.texto} ${f.texto}`}
+                onClick={(e) => c.pedirAccion(f, a, e.currentTarget)}
               >
                 {a.texto}
               </button>
@@ -184,7 +187,7 @@ function Piezas({ piezas, c }: { piezas: readonly Pieza[]; c: Contexto }) {
 function PiezaDePlugin({ p, c }: { p: Pieza; c: Contexto }) {
   switch (p.tipo) {
     case 'titulo':
-      return <div className="bloque-titulo">{p.texto}</div>
+      return <h3 className="bloque-titulo">{p.texto}</h3>
     case 'texto':
       return <p className="texto-plugin">{p.texto}</p>
     case 'estado':
@@ -223,7 +226,7 @@ function PiezaDePlugin({ p, c }: { p: Pieza; c: Contexto }) {
     case 'bloque':
       return (
         <div className="bloque">
-          {p.titulo && <div className="bloque-titulo">{p.titulo}</div>}
+          {p.titulo && <h3 className="bloque-titulo">{p.titulo}</h3>}
           <Piezas piezas={p.piezas} c={c} />
         </div>
       )
@@ -250,12 +253,20 @@ function Confirmar({
   hacer: () => void
 }) {
   const cancelar = useRef<HTMLButtonElement>(null)
+  const hacerRef = useRef<HTMLButtonElement>(null)
   useEffect(() => cancelar.current?.focus(), [])
   useEffect(() => {
+    // Esc cierra; Tab no sale del cuadro (son dos botones: va del uno al otro).
     const alTeclado = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        cerrar()
+        return
+      }
+      if (e.key !== 'Tab') return
       e.preventDefault()
-      cerrar()
+      const otro = document.activeElement === cancelar.current ? hacerRef.current : cancelar.current
+      otro?.focus()
     }
     window.addEventListener('keydown', alTeclado)
     return () => window.removeEventListener('keydown', alTeclado)
@@ -281,7 +292,7 @@ function Confirmar({
           <button ref={cancelar} type="button" className="boton sin-fondo" onClick={cerrar}>
             Cancelar
           </button>
-          <button type="button" className="boton principal peligroso" onClick={hacer}>
+          <button ref={hacerRef} type="button" className="boton principal peligroso" onClick={hacer}>
             {accion.texto}
           </button>
         </div>
@@ -305,7 +316,19 @@ function Contenido({
 }) {
   const panel = usePanelPlugin(ruta, p.carpeta, true)
   const citar = usarEstado((s) => s.citar)
-  const [confirmando, setConfirmando] = useState<{ fila: FilaPieza; accion: AccionPieza } | null>(null)
+  const [confirmando, setConfirmando] = useState<{
+    fila: FilaPieza
+    accion: AccionPieza
+    desde: HTMLElement
+  } | null>(null)
+  /** Al cerrar el cuadro, el foco vuelve a la acción tocada (si mientras tanto la fila cambió y ya no está, el foco queda donde estaba). */
+  const cerrarCuadro = () => {
+    const desde = confirmando?.desde
+    setConfirmando(null)
+    requestAnimationFrame(() => {
+      if (desde?.isConnected && !(desde as HTMLButtonElement).disabled) desde.focus()
+    })
+  }
   const [errorAccion, setErrorAccion] = useState<string | null>(null)
   const [verCargando, setVerCargando] = useState(false)
   useEffect(() => {
@@ -330,8 +353,8 @@ function Contenido({
     corriendo,
     correr,
     haciendo: panel.haciendo,
-    pedirAccion: (fila, a) => {
-      if (a.peligro) setConfirmando({ fila, accion: a })
+    pedirAccion: (fila, a, desde) => {
+      if (a.peligro) setConfirmando({ fila, accion: a, desde })
       else void hacer(fila, a)
     },
   }
@@ -383,8 +406,11 @@ function Contenido({
         <Confirmar
           fila={confirmando.fila}
           accion={confirmando.accion}
-          cerrar={() => setConfirmando(null)}
-          hacer={() => void hacer(confirmando.fila, confirmando.accion)}
+          cerrar={cerrarCuadro}
+          hacer={() => {
+            cerrarCuadro()
+            void hacer(confirmando.fila, confirmando.accion)
+          }}
         />
       )}
     </>
@@ -456,6 +482,11 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
     p.conCodigo && ultima && ultima.estado !== 'corriendo' && ultima.estado.tipo === 'error'
       ? ultima.estado.mensaje
       : null
+  // Con código, el panel cambia solo al terminar un botón: el lector de pantalla lo oye acá (la vista ya lo muestra).
+  const terminoBoton =
+    p.conCodigo && ultima && ultima.estado !== 'corriendo' && ultima.estado.tipo === 'ok'
+      ? botones.find((b) => b.id === ultima.id)
+      : undefined
   return (
     <>
       <Cabecera
@@ -482,6 +513,9 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
       />
       <div className="scripts panel-plugin" data-plugin={carpeta}>
         <div className="scripts-col">
+          <span className="solo-lector" role="status">
+            {terminoBoton ? `Terminó «${terminoBoton.texto}»; el panel está al día.` : ''}
+          </span>
           {errorBoton && (
             <div className="recuadro error" role="alert">
               <Icono nombre="error" />
