@@ -45,7 +45,7 @@
 - [x] Elegir si un plugin dibuja su propia pantalla (T-95, Q-391 A, D-268)
 - [x] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, D-268)
 - [ ] Probar la vista propia con un plugin de verdad (T-95, Q-392)
-- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95, chico, sola)
+- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades, después de aprobar Q-392 (T-95, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -80,5 +80,5 @@
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
 
 ## Próximo paso
-Espera tu prueba de la vista propia (Q-392). Aprobada, el lanzamiento: subir el número del medio de la versión, cerrar el frente y anotarlo en Novedades.
+Espera tu prueba de la vista propia (Q-392); el lanzamiento va sin `sola` hasta entonces (el avance solo lo había tomado el 2026-12-04 y no lo hizo: sin la prueba no se lanza). Aprobada, el lanzamiento: subir el número del medio de la versión, cerrar el frente y anotarlo en Novedades.
 **Leer antes:** la respuesta de Q-392.
