@@ -44,7 +44,7 @@
 - [x] Probar los plugins de botones y los de código (T-95, Q-389, Q-390)
 - [x] Elegir si un plugin dibuja su propia pantalla (T-95, Q-391 A, D-268)
 - [x] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, D-268)
-- [ ] Probar la vista propia con un plugin de verdad (T-95, Q-392)
+- [ ] Probar la vista propia con un plugin de verdad (T-95, Q-392, chico)
 - [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades, después de aprobar Q-392 (T-95, chico)
 
 ## Cambios requeridos en documentos generales

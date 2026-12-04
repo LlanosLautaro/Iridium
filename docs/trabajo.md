@@ -913,17 +913,23 @@ Estado: hecho · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
 Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frente que tiene una IA trabajando (el chat del proyecto, el avance solo o una copia en paralelo) el mismo ícono de Trabajando que tienen las pestañas. Útil con Trabajar en paralelo. Chico; va con PA-I6.
 Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA trabaja en este frente» al pasar el mouse y para el lector de pantalla. El frente de cada IA: el de su copia en paralelo, el del paso del avance solo, o, en el chat del proyecto, el del último documento de un frente (`docs/modulos/<frente>/`) que abrió; se va al terminar.
 
-## T-182 — necesito un repo "tienda iridium" que sería para que las apps creadas en iridium puedan publicarse, se compartiría entre todos los proyectos que publican de froma publica xd. que opinas de esto?
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+## T-182 — Una tienda pública para las apps de Iridium
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04 · Tamaño: grande
+Evaluada el 2026-12-04: tiene sentido como un frente nuevo, cerca de Compartir: un repo público común donde cada proyecto publica su app (con su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Grande; antes necesita que elijas qué se publica (la app armada, el proyecto entero o también plugins), dónde vive el repo y quién puede subir, y cómo se cuida que no salga nada privado (D-082).
 
-## T-183 — una IA de tro proyecto dijo esto:
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+## T-183 — Que la IA de cada proyecto corra el control
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
+Evaluada el 2026-12-04: la IA de otro proyecto no pudo correr el control de Iridium a mitad del turno y revisó a mano. Haría falta un comando `iridium-control` junto a `iridium-numero`, que corra el mismo control de fin de turno sobre la carpeta y diga qué está mal, y que el framework lo nombre (sobre todo al pasar un proyecto al framework). Mediano, del Núcleo (el control y el framework); puede ir solo una vez aprobada.
 
 ## T-184 — Iridium se cerró solo y cargó el procesador
-Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151
+Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151 · Tamaño: chico
 Revisado el 2026-12-04 con el registro: el cierre de las 08:24 no fue una actualización ni un cierre normal (no quedó «Cierra Iridium»), y Windows no anotó un error de la app. El procesador alto sí se encontró: con varias IA escribiendo, Iridium releía todos los proyectos (y su git) en cada cambio sin esperar a que terminara la lectura anterior, y las lecturas se apilaban (el proceso principal, dos núcleos enteros). Arreglado: una lectura a la vez. Faltaban registros: ahora el arranque dice si el cierre anterior no fue normal y qué hacía Iridium en su último minuto, se anota el uso alto con lo que corre colgado de Iridium, los procesos internos que se caen, y Electron guarda un volcado si la app se cae entera. Lo de «se usó fuera de Iridium» al volver (R-151), arreglado. Espera Q-393: si se vuelve a cerrar, el registro ya dice por qué.
 
 ## T-185 — Avisar en el chat que el framework está desactualizado
 Estado: hecho · Fecha: 2026-12-04 · Origen: R-150 · Tamaño: chico, sola
 Las novedades del framework pasan desapercibidas en la tarjeta y en Skills. En el chat del proyecto, un aviso que diga que hay novedades sin aplicar, que conviene ponerse al día, y un botón que deje citado el pedido de **Ponerse al día** (D-196: no se manda solo).
 Hecho el 2026-12-04: arriba del cuadro del chat del proyecto, un aviso «El framework tiene N novedades sin aplicar en este proyecto: conviene ponerse al día.» con el botón **Ponerse al día**, que deja el pedido citado en una conversación nueva. Se va con el pedido ya citado, mientras la IA trabaja y en las copias en paralelo (`or5-novedades.spec.ts`). Espera Q-395.
+
+## T-186 — Cerrar Iridium cuando termine la IA
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Origen: R-152 · Tamaño: chico, sola
+En el cuadro «Iridium está trabajando» que sale al cerrar, además de Cancelar y Cerrar igual, una opción «Cerrar cuando termine»: Iridium espera a que terminen las IA que trabajan (sin dejar empezar otra, ni el avance solo) y se cierra solo; un aviso lo dice y deja deshacerlo.

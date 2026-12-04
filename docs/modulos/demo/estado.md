@@ -40,7 +40,7 @@
 - [x] Aprobar la definición y cuándo se ofrece sola (Q-384, D-261)
 - [x] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
 - [x] Mirar las maquetas (T-82, Q-388: rehacerlas como guía, D-269)
-- [ ] Mirar las maquetas de la guía (T-82, Q-394)
+- [ ] Mirar las maquetas de la guía (T-82, Q-394, chico)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
