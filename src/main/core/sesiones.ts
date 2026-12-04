@@ -10,7 +10,18 @@ export const INSTRUCCION_CENTRO =
   '(estado al día y Próximo paso concreto).'
 
 /**
- * La instrucción del chat de la vista de Proyectos (D-060), que trabaja en la carpeta Ideas: ahí el usuario conversa
+ * Lo que se suma en una carpeta simple (sin `docs/estado.md`, D-095): no sigue el framework, pero puede tener plugins
+ * (frente Plugins, D-262), y su IA tiene que saber dónde está la guía para escribirlos.
+ */
+export const INSTRUCCION_CARPETA_SIMPLE =
+  'Esta es una carpeta simple: no sigue el framework (no tiene docs/estado.md) y no se le crea docs/. Lo que ' +
+  'necesites del usuario, preguntalo en el chat. Si te pide un plugin (una sección propia en Iridium, con botones o ' +
+  'un panel, como uno que muestre las apps instaladas con un botón para desinstalarlas), leé referencias/plugins.md ' +
+  'de la skill iridium y escribilo en .iridium/plugins/<carpeta>/.'
+
+/**
+ * La instrucción del chat de la vista de Proyectos (D-060)
+, que trabaja en la carpeta Ideas: ahí el usuario conversa
  * (ideas sueltas, proyectos nuevos, lo que toca a varios), así que la IA le responde y le pregunta en el chat.
  */
 export const INSTRUCCION_GENERAL =

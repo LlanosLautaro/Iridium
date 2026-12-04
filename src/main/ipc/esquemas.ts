@@ -143,7 +143,14 @@ export const CarpetaPlugin = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
   .max(80)
 
+/** El id de una fila o de una acción del panel de un plugin (PG-I2): minúsculas y guiones. */
+export const IdPieza = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(60)
+
 /** La huella de lo que pide un plugin, como la calcula `compartido/plugins.ts`. */
+
 export const HuellaPlugin = z.string().regex(/^[0-9a-f]{16}$/)
 
 /** El id de una consola adentro (T-116). */

@@ -3,6 +3,7 @@
 // pide más que lo aprobado, de dónde vino (D-262: lo escrito en esta PC se prende solo; lo que llega por git, espera) y
 // qué estado tiene cada plugin según lo que esta PC recuerda en `plugins.json`.
 import { z } from 'zod'
+import type { EstadoPieza, Pieza } from './plugins-piezas'
 
 /** Las versiones del contrato que sostiene esta Iridium (diseño técnico › Para plugins). */
 export const CONTRATOS: readonly number[] = [1]
@@ -239,6 +240,11 @@ function hash(texto: string): string {
   return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0')
 }
 
+/** La firma de la carpeta de un plugin (su ficha y su código): si cambia, la IA lo tocó y uno apagado solo vuelve a probar. */
+export function firmaDe(textos: readonly string[]): string {
+  return hash(textos.join('|'))
+}
+
 /** La huella de lo que pide: cambia si cambia un comando, lo que abre, avisa, lee, red o el acceso; no con un texto. */
 export function huellaDe(p: Pide): string {
   return hash(
@@ -322,6 +328,8 @@ export interface EntradaPlugin {
   fallas: number
   /** Se apagó solo (PG-I2), con el motivo. */
   apagadoSolo?: string | undefined
+  /** La firma de su carpeta cuando se apagó solo: si cambia (la IA lo arregló), vuelve a probar. */
+  firma?: string | undefined
 }
 
 export const esquemaPide = z.object({
@@ -342,6 +350,7 @@ export const esquemaEntrada = z.object({
   avisado: z.string().nullable(),
   fallas: z.number().int().min(0),
   apagadoSolo: z.string().optional(),
+  firma: z.string().optional(),
 })
 
 /** `plugins.json` en los datos de Iridium: de esta PC, no viaja. */
@@ -351,14 +360,22 @@ export const esquemaArchivoPlugins = z.object({
 })
 export type ArchivoPlugins = z.infer<typeof esquemaArchivoPlugins>
 
-export type EstadoPlugin = 'prendido' | 'apagado' | 'nuevo' | 'pide-mas' | 'no-carga' | 'otra-version'
+export type EstadoPlugin =
+  | 'prendido'
+  | 'apagado'
+  | 'nuevo'
+  | 'pide-mas'
+  | 'no-carga'
+  | 'otra-version'
+  /** Se apagó solo: falló tres veces seguidas (PG-I2). */
+  | 'fallo'
 
 /** El aviso que da Iridium al encontrar un plugin (W-4): sumado en esta PC, llegado por git o que pide más. */
 export type AvisoEncontrado = 'sumado' | 'nuevo' | 'pide-mas'
 
 export interface Decision {
   entrada: EntradaPlugin
-  estado: Extract<EstadoPlugin, 'prendido' | 'apagado' | 'nuevo' | 'pide-mas'>
+  estado: Extract<EstadoPlugin, 'prendido' | 'apagado' | 'nuevo' | 'pide-mas' | 'fallo'>
   /** Lo que pide de más sobre lo aprobado (solo en `pide-mas`). */
   nuevo: string[]
   aviso: AvisoEncontrado | null
@@ -366,10 +383,23 @@ export interface Decision {
 
 /**
  * Qué pasa con un plugin que carga (diseño técnico › Encontrar y prender › 4): lo de acá se prende solo y se anota; lo
- * de afuera espera tu «Prender», y si pide más que lo aprobado, espera de nuevo. Uno apagado a mano sigue apagado.
+ * de afuera espera tu «Prender», y si pide más que lo aprobado, espera de nuevo. Uno apagado a mano sigue apagado. Uno
+ * que se apagó solo (PG-I2) sigue así hasta que cambie su carpeta (`firma`): ahí vuelve a probar (diseño técnico › Fallas).
  */
-export function decidir(antes: EntradaPlugin | undefined, pide: Pide, origen: Origen): Decision {
+export function decidir(
+  previa: EntradaPlugin | undefined,
+  pide: Pide,
+  origen: Origen,
+  firma?: string,
+): Decision {
   const huella = huellaDe(pide)
+  let antes = previa
+  if (antes?.apagadoSolo !== undefined) {
+    if (firma === undefined || antes.firma === firma)
+      return { entrada: antes, estado: 'fallo', nuevo: [], aviso: null }
+    const { apagadoSolo: _a, firma: _f, ...resto } = antes
+    antes = { ...resto, prendido: true, fallas: 0 }
+  }
   if (!antes) {
     if (origen === 'aca')
       return {
@@ -410,14 +440,174 @@ export function prender(
 ): EntradaPlugin | null {
   const huella = huellaDe(pide)
   if (huella !== huellaVista) return null
-  const { apagadoSolo: _a, ...resto } = antes ?? { avisado: huella, fallas: 0 }
+  const { apagadoSolo: _a, firma: _f, ...resto } = antes ?? { avisado: huella, fallas: 0 }
   return { ...resto, prendido: true, aprobado: pide, huella, fallas: 0 }
 }
 
 /** Apagar a mano: sigue apagado aunque cambie (diseño técnico › 4). */
 export function apagar(antes: EntradaPlugin): EntradaPlugin {
-  const { apagadoSolo: _a, ...resto } = antes
+  const { apagadoSolo: _a, firma: _f, ...resto } = antes
   return { ...resto, prendido: false }
+}
+
+/** Con tres fallas seguidas se apaga solo (diseño técnico › Fallas). */
+export const MAX_FALLAS = 3
+
+/**
+ * Una falla más (cargar, un evento que no terminó en 5 s, un error sin atrapar): a la tercera seguida se apaga solo, con
+ * el motivo y la firma de su carpeta (si la carpeta cambia, vuelve a probar).
+ */
+export function conFalla(
+  antes: EntradaPlugin,
+  motivo: string,
+  firma: string,
+): { entrada: EntradaPlugin; seApago: boolean } {
+  const fallas = antes.fallas + 1
+  if (fallas < MAX_FALLAS || !antes.prendido) return { entrada: { ...antes, fallas }, seApago: false }
+  return {
+    entrada: { ...antes, fallas, prendido: false, apagadoSolo: motivo, firma },
+    seApago: true,
+  }
+}
+
+/** Lo que salió bien deja la cuenta en cero. */
+export function sinFallas(antes: EntradaPlugin): EntradaPlugin {
+  return antes.fallas === 0 ? antes : { ...antes, fallas: 0 }
+}
+
+/** Un patrón de `lee` o `mira` (`src/**`, `docs/*.md`) como expresión: `**` cruza carpetas, `*` y `?` no. */
+export function patronARegex(patron: string): RegExp {
+  let p = patron.replaceAll('\\', '/').replace(/^\.\//, '')
+  if (p.endsWith('/')) p += '**'
+  let r = ''
+  for (let i = 0; i < p.length; i++) {
+    const c = p[i] as string
+    if (c === '*' && p[i + 1] === '*') {
+      const antes = i === 0 || p[i - 1] === '/'
+      const despues = p[i + 2] === '/' || i + 2 === p.length
+      i++
+      if (antes && p[i + 1] === '/') {
+        r += '(?:.*/)?'
+        i++
+      } else if (antes && despues && r.endsWith('/')) {
+        r = `${r.slice(0, -1)}(?:/.*)?`
+      } else r += '.*'
+    } else if (c === '*') r += '[^/]*'
+    else if (c === '?') r += '[^/]'
+    else r += c.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+  }
+  return new RegExp(`^${r}$`, 'i')
+}
+
+/** Si una ruta del proyecto (relativa, con «/») entra en un patrón. */
+export function coincide(patron: string, relativa: string): boolean {
+  return patronARegex(patron).test(relativa.replaceAll('\\', '/'))
+}
+
+/** `.git/` no se lee nunca (diseño técnico › Datos › `lee`). */
+function enGit(relativa: string): boolean {
+  return relativa.replaceAll('\\', '/').split('/')[0]?.toLowerCase() === '.git'
+}
+
+/** Si un plugin sin acceso completo puede leer ese archivo del proyecto (relativo, ya resuelto y dentro de él). */
+export function puedeLeer(lee: readonly string[], relativa: string): boolean {
+  if (enGit(relativa) || esRutaQueSale(relativa)) return false
+  return lee.some((p) => p === '**' || coincide(p, relativa))
+}
+
+/**
+ * Si puede listar esa carpeta del proyecto (`''` es la de arriba): la que entra en `lee` o una en el camino de un patrón
+ * (para llegar a `src/` con `lee: ["src/**"]` hay que poder listar la de arriba).
+ */
+export function puedeListar(lee: readonly string[], carpeta: string): boolean {
+  const c = carpeta.replaceAll('\\', '/').replace(/\/+$/, '')
+  if (c !== '' && (enGit(c) || esRutaQueSale(c))) return false
+  if (c === '') return true
+  return lee.some((p) => {
+    if (p === '**' || coincide(p, c)) return true
+    const fijo = p.replaceAll('\\', '/').split('/')
+    const partes = c.split('/')
+    return partes.every(
+      (x, i) => fijo[i] !== undefined && (fijo[i] === '**' || coincide(fijo[i] as string, x)),
+    )
+  })
+}
+
+/** Los avisos de un plugin: hasta 3 por minuto (diseño técnico › Fallas › Los avisos); los de más van al registro. */
+export const AVISOS_POR_MINUTO = 3
+
+export class TopeAvisos {
+  private dados = new Map<string, number[]>()
+
+  /** Si ese plugin puede dar otro aviso ahora; si puede, lo cuenta. */
+  puede(clave: string, ahora = Date.now()): boolean {
+    const recientes = (this.dados.get(clave) ?? []).filter((t) => ahora - t < 60_000)
+    if (recientes.length >= AVISOS_POR_MINUTO) {
+      this.dados.set(clave, recientes)
+      return false
+    }
+    recientes.push(ahora)
+    this.dados.set(clave, recientes)
+    return true
+  }
+}
+
+/** Lo que despierta a un plugin con código (diseño técnico › `$` › `al`). */
+export type EventoPlugin =
+  | { evento: 'mostrar' }
+  | { evento: 'boton'; dato: { id: string; ok: boolean; codigo: number; salida: string } }
+  | { evento: 'accion'; dato: { accion: string; fila: string } }
+  | { evento: 'archivos'; dato: { rutas: string[] } }
+
+/** Lo que un plugin le pide a Iridium por `$` (contrato 1). El anfitrión lo revisa con este esquema antes de atenderlo. */
+export const esquemaPedido = z.discriminatedUnion('que', [
+  z.object({ que: z.literal('leer'), ruta: z.string().min(1).max(1000) }).strict(),
+  z.object({ que: z.literal('listar'), carpeta: z.string().max(1000) }).strict(),
+  z.object({ que: z.literal('mostrar'), piezas: z.unknown() }).strict(),
+  z
+    .object({
+      que: z.literal('avisar'),
+      texto: z.string().trim().min(1).max(300),
+      estado: z.enum(['bien', 'falla', 'corriendo', 'sin-datos']).optional(),
+    })
+    .strict(),
+  z.object({ que: z.literal('guardar'), clave: z.string().min(1).max(100), valor: z.unknown() }).strict(),
+  z.object({ que: z.literal('recuperar'), clave: z.string().min(1).max(100) }).strict(),
+  z
+    .object({
+      que: z.literal('correr'),
+      comando: z.string().min(1).max(8000),
+      shell: z.enum(['cmd', 'powershell']).optional(),
+      carpeta: z.string().max(1000).optional(),
+    })
+    .strict(),
+  z.object({ que: z.literal('escribir'), ruta: z.string().min(1).max(1000), texto: z.string() }).strict(),
+  z.object({ que: z.literal('proyecto') }).strict(),
+])
+export type PedidoPlugin = z.infer<typeof esquemaPedido>
+
+/** Topes de `$` (diseño técnico › Datos): leer hasta 2 MB por archivo, guardar hasta 1 MB en total. */
+export const MAX_LEER = 2 * 1024 * 1024
+export const MAX_GUARDADO = 1024 * 1024
+/** Un evento tiene 5 s (sin contar lo que espera un `correr`); un `correr`, hasta 10 minutos y las últimas 2000 líneas. */
+export const TIEMPO_EVENTO_MS = 5000
+export const TIEMPO_CORRER_MS = 10 * 60_000
+export const LINEAS_CORRER = 2000
+/** Lo que recibe el plugin de un botón: las últimas 200 líneas. */
+export const LINEAS_BOTON = 200
+
+/** Lo que imprimió una consola, sin colores ni retornos de carro, en sus últimas `n` líneas. */
+export function ultimasLineas(texto: string, n: number): string {
+  const limpio = texto
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: son los códigos de color de la consola.
+    .replace(/\u001b\[[0-?]*[ -/]*[@-~]/g, '')
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: los títulos de ventana de la consola.
+    .replace(/\u001b\][^\u0007]*(\u0007|\u001b\\)/g, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+  const lineas = limpio.split('\n')
+  while (lineas.length > 0 && lineas.at(-1)?.trim() === '') lineas.pop()
+  return lineas.slice(-n).join('\n')
 }
 
 /** El id de la sección de un plugin en la barra del proyecto. */
@@ -450,8 +640,33 @@ export interface AvisoPlugin {
   carpeta: string
   nombre: string
   descripcion: string | null
-  tipo: AvisoEncontrado
+  /** Los de Iridium al encontrarlo; `propio`, el que da el plugin con `$.avisar`; `apagado`, se apagó solo (PG-I2). */
+  tipo: AvisoEncontrado | 'propio' | 'apagado'
   nuevo: string[]
+  /** El texto del aviso de un plugin, o el motivo del apagado. */
+  texto?: string
+  estado?: EstadoPieza
+}
+
+/** El panel de un plugin con código, como lo ve la ventana (`ux.md` › El panel › Estados). */
+export interface PanelPluginVista {
+  /** Lo último que mostró (al instante, aunque esté dormido); null si nunca mostró nada. */
+  piezas: Pieza[] | null
+  fecha: number | null
+  /** Lo que falló la última vez («No respondió en 5 s» o el error); null si anduvo. */
+  error: string | null
+  /** Está despertando para mostrar y no hay nada guardado. */
+  cargando: boolean
+  /** La acción de una fila que está haciendo («Desinstalando…»). */
+  haciendo: { fila: string; texto: string } | null
+}
+
+export const PANEL_VACIO: PanelPluginVista = {
+  piezas: null,
+  fecha: null,
+  error: null,
+  cargando: false,
+  haciendo: null,
 }
 
 /** El estado en palabras (`ux.md` › Ajustes › Plugins). */
@@ -469,6 +684,8 @@ export function palabraDeEstado(p: Pick<PluginVista, 'estado' | 'nuevo' | 'motiv
       return `No carga: ${p.motivo ?? 'la ficha está mal escrita'}`
     case 'otra-version':
       return p.motivo ?? 'Pide otra versión del contrato'
+    case 'fallo':
+      return `Se apagó: ${p.motivo ?? `falló ${MAX_FALLAS} veces seguidas`}`
   }
 }
 
@@ -477,5 +694,7 @@ export function textoArreglo(p: Pick<PluginVista, 'carpeta' | 'nombre' | 'estado
   const carpeta = `${CARPETA_PLUGINS}/${p.carpeta}/`
   if (p.estado === 'otra-version')
     return `El plugin «${p.nombre}» (\`${carpeta}\`) ${p.motivo ?? 'pide otra versión del contrato'}. Ponelo al día con la versión ${CONTRATOS.at(-1)} del contrato, como dice \`referencias/plugins.md\` del framework.`
+  if (p.estado === 'fallo' || p.estado === 'prendido')
+    return `El plugin «${p.nombre}» (\`${carpeta}\`) falla al correr: ${p.motivo ?? 'no respondió'}. El detalle está en el registro de Iridium de hoy. Arreglá su \`plugin.js\` como dice \`referencias/plugins.md\` del framework; al guardarlo, Iridium lo vuelve a probar.`
   return `El plugin «${p.nombre}» (\`${carpeta}\`) no carga: ${p.motivo ?? 'la ficha está mal escrita'}. Arreglá su \`plugin.json\` como dice \`referencias/plugins.md\` del framework.`
 }

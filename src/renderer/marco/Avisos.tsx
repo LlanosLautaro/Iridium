@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { textoDeCierre } from '../../compartido/consolas'
 import type { Novedades } from '../../compartido/novedades'
+import { textoArreglo } from '../../compartido/plugins'
 import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/puente'
 import { primeraFrase } from '../../compartido/versiones'
 import { type AvisoEjecutar, type AvisoSesion, tarjetaDe, usarEstado } from '../estado'
@@ -351,33 +352,55 @@ function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
   const nombre = usarEstado((s) => tarjetaDe(s.lista, a.ruta)?.nombre) ?? nombreDe(a.ruta)
   const [encima, setEncima] = useState(false)
   const enUso = useVentanaEnUso()
+  const citar = usarEstado((s) => s.citar)
   const sumado = a.tipo === 'sumado'
+  const propio = a.tipo === 'propio'
+  // El de sumado y el de un plugin se van solos (W-4); el de nuevo, pide más y apagado esperan a que los toques.
+  const seVa = sumado || propio
   useEffect(() => {
-    if (!sumado || encima || !enUso) return
+    if (!seVa || encima || !enUso) return
     const t = setTimeout(() => quitar(a.id), DURA_MS.otro)
     return () => clearTimeout(t)
-  }, [sumado, encima, enUso, quitar, a.id])
+  }, [seVa, encima, enUso, quitar, a.id])
   const titulo = sumado
     ? `${nombre} sumó el plugin ${a.nombre}`
     : a.tipo === 'nuevo'
       ? `${nombre} tiene un plugin nuevo`
-      : `${a.nombre} pide más`
+      : a.tipo === 'propio'
+        ? `${a.nombre} · ${nombre}`
+        : a.tipo === 'apagado'
+          ? `${a.nombre} se apagó: falló 3 veces seguidas`
+          : `${a.nombre} pide más`
   const detalle =
     a.tipo === 'nuevo'
       ? `${a.nombre}${a.descripcion ? `: ${a.descripcion}` : ''}`
       : a.tipo === 'pide-mas'
         ? `${nombre}: ${a.nuevo.join('; ')}`
-        : a.descripcion
+        : a.tipo === 'propio' || a.tipo === 'apagado'
+          ? (a.texto ?? null)
+          : a.descripcion
+  const estado =
+    a.tipo === 'apagado' || a.estado === 'falla' ? 'error' : sumado || a.estado === 'bien' ? 'ok' : 'espera'
+  const icono = sumado
+    ? 'enchufe'
+    : a.tipo === 'apagado' || a.estado === 'falla'
+      ? 'error'
+      : a.estado === 'bien'
+        ? 'check'
+        : propio
+          ? 'enchufe'
+          : 'espera'
   return (
     <div
       className="aviso-flotante"
-      data-estado={sumado ? 'ok' : 'espera'}
+      data-estado={estado}
       data-aviso-plugin={a.carpeta}
+      data-tipo={a.tipo}
       role="status"
       onPointerEnter={() => setEncima(true)}
       onPointerLeave={() => setEncima(false)}
     >
-      <Icono nombre={sumado ? 'enchufe' : 'espera'} />
+      <Icono nombre={icono} />
       <b className="t">{titulo}</b>
       <button type="button" className="x" aria-label="Cerrar el aviso" onClick={() => quitar(a.id)}>
         <Icono nombre="x" />
@@ -396,12 +419,35 @@ function AvisoDePlugin({ a }: { a: AvisoDePluginVista }) {
             Apagar
           </button>
         )}
+        {a.tipo === 'apagado' && (
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => {
+              quitar(a.id)
+              usarEstado.getState().abrirProyecto(a.ruta)
+              citar(a.ruta, {
+                clave: `plugin:${a.carpeta}`,
+                tipo: 'Arreglar',
+                nombre: `Plugin ${a.nombre}`,
+                texto: textoArreglo({
+                  carpeta: a.carpeta,
+                  nombre: a.nombre,
+                  estado: 'fallo',
+                  motivo: a.texto ?? null,
+                }),
+              })
+            }}
+          >
+            Pedir arreglo
+          </button>
+        )}
         <button
           type="button"
           className="boton principal chico"
           onClick={() => {
             quitar(a.id)
-            verPlugin(a, sumado)
+            verPlugin(a, sumado || propio)
           }}
         >
           Ver

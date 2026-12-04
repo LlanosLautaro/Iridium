@@ -66,11 +66,11 @@ function Estado({ p }: { p: PluginVista }) {
         {texto}
       </span>
     )
-  if (p.estado === 'no-carga')
+  if (p.estado === 'no-carga' || p.estado === 'fallo')
     return (
       <span className="senal rojo" title={texto}>
         <Icono nombre="error" />
-        No carga
+        {p.estado === 'fallo' ? 'Se apagó' : 'No carga'}
       </span>
     )
   if (p.estado === 'pide-mas' || p.estado === 'otra-version')
@@ -158,7 +158,7 @@ function FilaPlugin({ ruta, p, abrir }: { ruta: string; p: PluginVista; abrir: b
               {paraPrender ? 'Prender' : 'Ver qué puede tocar'}
             </button>
           )}
-          {(p.estado === 'no-carga' || p.estado === 'otra-version') && (
+          {(p.estado === 'no-carga' || p.estado === 'otra-version' || p.estado === 'fallo') && (
             <button type="button" className="boton sin-fondo chico" onClick={pedirArreglo}>
               {p.estado === 'otra-version' ? 'Pedir a la IA que lo ponga al día' : 'Pedir arreglo'}
             </button>
@@ -187,7 +187,7 @@ function FilaPlugin({ ruta, p, abrir }: { ruta: string; p: PluginVista; abrir: b
           )}
         </span>
       </div>
-      {(p.estado === 'no-carga' || p.estado === 'otra-version') && (
+      {(p.estado === 'no-carga' || p.estado === 'otra-version' || p.estado === 'fallo') && (
         <div className="cuerpo-fila motivo-plugin">
           <span className="expl">{palabraDeEstado(p)}</span>
         </div>

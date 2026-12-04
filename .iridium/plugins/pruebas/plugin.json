@@ -1,0 +1,11 @@
+{
+  "contrato": 1,
+  "nombre": "Pruebas",
+  "descripcion": "Corre las pruebas y los tipos de Iridium y muestra cómo salieron",
+  "icono": "check",
+  "botones": [
+    { "id": "correr", "texto": "Correr las pruebas", "comando": "pnpm test" },
+    { "id": "tipos", "texto": "Revisar los tipos", "comando": "pnpm typecheck" }
+  ],
+  "avisa": true
+}

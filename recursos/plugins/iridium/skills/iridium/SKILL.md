@@ -317,7 +317,8 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
 - Cómo se llena cada campo (la descripción, las etiquetas, qué estado sigue al hito y cuáles decide el usuario) y el repaso de todos los proyectos: `referencias/ficha.md`.
 
 ### Los plugins: `.iridium/plugins/`
-Un plugin suma a Iridium una sección propia del proyecto, con sus botones (correr las pruebas, abrir la página que se está armando). Lo escribís cuando el usuario lo pide, en `.iridium/plugins/<carpeta>/plugin.json`; lo que escribís en esta PC se prende solo y lo que llega por git espera su «Prender». La ficha, los botones y qué corre: `referencias/plugins.md`, leelo antes de escribir uno.
+Un plugin suma a Iridium una sección propia del proyecto, con sus botones (correr las pruebas, abrir la página que se está armando) y, con código (`plugin.js`), un panel y avisos. Lo escribís cuando el usuario lo pide, en `.iridium/plugins/<carpeta>/`; lo que escribís en esta PC se prende solo y lo que llega por git espera su «Prender». La ficha, los botones, el código con `$` y sus piezas: `referencias/plugins.md`, leelo antes de escribir uno.
+
 
 ### Las novedades del framework: `novedades.md`
 El framework anota con fecha, en su `novedades.md`, los cambios que les piden algo a los proyectos que ya lo siguen (D-118). Iridium los compara con la fecha `**Framework:**` del `docs/README.md` de cada proyecto y muestra «N novedades del framework» en la tarjeta y en Skills › Framework; **Ponerse al día** deja citado el pedido en la conversación del proyecto.
@@ -377,7 +378,7 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
-- `referencias/plugins.md`: los plugins de un proyecto: la ficha, sus botones y cómo se prenden.
+- `referencias/plugins.md`: los plugins de un proyecto: la ficha, sus botones, cómo se prenden y su código (`$` y las piezas).
 - La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.
 - `novedades.md`: los cambios del framework que les piden algo a los proyectos, con fecha.

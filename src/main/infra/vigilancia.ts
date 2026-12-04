@@ -2,6 +2,7 @@
 // Los cambios llegan de a ráfagas (la IA escribe varios archivos seguidos): se juntan y se avisa una vez.
 import { type FSWatcher, watch } from 'node:fs'
 import {
+  archivoDeProyecto,
   cambianSkills,
   disenoAfectado,
   documentoAfectado,
@@ -25,7 +26,10 @@ export function vigilar(
   alCambiarDiseno?: (cambios: ReadonlyMap<string, ReadonlySet<string>>) => void,
   /** Los proyectos a los que les cambió `.iridium/plugins/` (frente Plugins). */
   alCambiarPlugins?: (proyectos: ReadonlySet<string>) => void,
+  /** Los archivos que cambiaron, por proyecto (los plugins que los miran se despiertan, PG-I2). */
+  alCambiarArchivos?: (cambios: ReadonlyMap<string, ReadonlySet<string>>) => void,
 ): Vigilancia {
+  let archivos = new Map<string, Set<string>>()
   let pendientes = new Set<string>()
   let diseno = new Map<string, Set<string>>()
   let docs = new Set<string>()
@@ -44,6 +48,8 @@ export function vigilar(
     skills = false
     const lotePlugins = plugins
     plugins = new Set()
+    const loteArchivos = archivos
+    archivos = new Map()
     const loteDiseno = diseno
     diseno = new Map()
     if (lote.size > 0) alCambiar(lote)
@@ -51,6 +57,7 @@ export function vigilar(
     if (conSkills) alCambiarSkills?.()
     if (loteDiseno.size > 0) alCambiarDiseno?.(loteDiseno)
     if (lotePlugins.size > 0) alCambiarPlugins?.(lotePlugins)
+    if (loteArchivos.size > 0) alCambiarArchivos?.(loteArchivos)
   }
 
   try {
@@ -61,8 +68,18 @@ export function vigilar(
       const deSkills = nombre === null || cambianSkills(nombre.toString())
       const deDiseno = nombre === null ? null : disenoAfectado(nombre.toString())
       const dePlugins = nombre === null ? null : pluginAfectado(nombre.toString())
-      if (proyecto === null && doc === null && !deSkills && !deDiseno && !dePlugins) return
+      const archivo = nombre === null || !alCambiarArchivos ? null : archivoDeProyecto(nombre.toString())
+      if (archivo) {
+        const deEse = archivos.get(archivo.proyecto) ?? new Set<string>()
+        if (deEse.size < 500) deEse.add(archivo.archivo)
+        archivos.set(archivo.proyecto, deEse)
+      }
+      const soloArchivo = proyecto === null && doc === null && !deSkills && !deDiseno && !dePlugins
+      if (soloArchivo && !archivo) return
+      // Un archivo suelto (una compilación que escribe sin parar) no corre la espera: sale con la tanda que ya venía.
+      if (soloArchivo && temporizador) return
       if (dePlugins) plugins.add(dePlugins)
+
       if (deDiseno) {
         const archivos = diseno.get(deDiseno.proyecto) ?? new Set<string>()
         archivos.add(deDiseno.archivo)

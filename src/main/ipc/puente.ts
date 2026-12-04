@@ -8,6 +8,7 @@ import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
 import type { Novedades } from '../../compartido/novedades'
+import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import {
   type AjusteSonido,
   ajusteVigente,
@@ -94,7 +95,13 @@ import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho } from '../core/paralelo'
-import { INSTRUCCION_CENTRO, INSTRUCCION_SKILLS, instruccionGeneral } from '../core/sesiones'
+import {
+  INSTRUCCION_CARPETA_SIMPLE,
+  INSTRUCCION_CENTRO,
+  INSTRUCCION_SKILLS,
+  instruccionGeneral,
+} from '../core/sesiones'
+
 import { sonidoAlTerminar } from '../core/sonido'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -134,7 +141,7 @@ import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import { abrirEnNavegador } from '../infra/navegador'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
-import { ArchivoDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
+import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
 import { leerImagenDelPortapapeles } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { Registro } from '../infra/registro'
@@ -150,6 +157,8 @@ import {
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
+import { Anfitrion } from '../plugins/anfitrion'
+import { abrirPaginaElectron } from '../plugins/pagina'
 import {
   ArchivoMaqueta,
   CambioPreferencias,
@@ -170,6 +179,7 @@ import {
   HuellaPlugin,
   IdConsola,
   IdConversacion,
+  IdPieza,
   IdScript,
   ImagenBase64,
   ImagenesAlAnotar,
@@ -313,6 +323,8 @@ export interface Puente {
   /** Windows avisó que la PC se suspende o que volvió (`powerMonitor`): el arranque no ve el tiempo dormido. */
   alSuspender(): void
   alDespertar(): void
+  /** Duerme a todos los plugins: sus ventanas escondidas no dejan que la app se cierre con la suya (PG-I2). */
+  cerrarPlugins(): void
 }
 
 export function registrarPuente(s: Servicios): Puente {
@@ -332,8 +344,20 @@ export function registrarPuente(s: Servicios): Puente {
     if (v && !v.isDestroyed()) v.webContents.send(canal, dato)
   }
 
-  // Los plugins de los proyectos (frente Plugins, PG-I1): lo prendido en esta PC y los avisos de lo que aparece.
-  const plugins = s.archivoPlugins
+  // Los plugins de los proyectos (frente Plugins, PG-I1): lo prendido en esta PC y los avisos de lo que aparece. Con
+  // código (PG-I2): el anfitrión abre la página encerrada de cada uno cuando hace falta; lo que pide lo atiende `Plugins`.
+  const anfitrion: Anfitrion | null = s.archivoPlugins
+    ? new Anfitrion({
+        abrir: abrirPaginaElectron(join(import.meta.dirname, '../preload/plugin.cjs')),
+        atender: (p, pedido): Promise<unknown> => {
+          if (!plugins) throw new Error('Los plugins no están disponibles.')
+          return plugins.atender(p.ruta, p.carpeta, pedido)
+        },
+        alFallaSuelta: (p, motivo) => plugins?.falloSuelto(p.ruta, p.carpeta, motivo),
+        registrar: (t) => s.registro.escribir(t),
+      })
+    : null
+  const plugins: Plugins | null = s.archivoPlugins
     ? new Plugins({
         archivo: new ArchivoDePlugins(s.archivoPlugins),
         leerFichas,
@@ -341,6 +365,10 @@ export function registrarPuente(s: Servicios): Puente {
         alCambiar: (ruta) => enviar(CANALES.pluginsCambiaron, ruta),
         alAviso: (a) => enviar(CANALES.avisoPlugin, a),
         registrar: (t) => s.registro.escribir(t),
+        ...(anfitrion ? { anfitrion } : {}),
+        datos: new DatosDePlugins(join(dirname(s.archivoPlugins), 'plugins-datos')),
+        correr: correrEscondido,
+        alPanel: (ruta, carpeta, panel) => enviar(CANALES.panelPluginCambio, { ruta, carpeta, panel }),
       })
     : null
 
@@ -447,6 +475,13 @@ export function registrarPuente(s: Servicios): Puente {
         (proyectos) => {
           for (const nombre of proyectos) void plugins?.lista(join(actual, nombre)).catch(() => {})
         },
+        // Los plugins que miran archivos (`mira`) se despiertan cuando cambian (PG-I2).
+        plugins
+          ? (cambios) => {
+              for (const [nombre, archivos] of cambios)
+                plugins.archivosCambiaron(join(actual, nombre), [...archivos])
+            }
+          : undefined,
       )
     }
     if (iridiumVigilada !== iridium) {
@@ -713,7 +748,19 @@ export function registrarPuente(s: Servicios): Puente {
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
     // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
-    instruccion: async (ruta) => (paralelo ? paralelo.instruccion(ruta) : null),
+    // En una carpeta simple, dónde está la guía de los plugins (D-262).
+    instruccion: async (ruta) => {
+      const deCopia = paralelo ? await paralelo.instruccion(ruta) : null
+      const simple =
+        ruta !== enDisco.rutas.ideas &&
+        ruta !== enDisco.rutas.skills &&
+        !(await stat(join(ruta, 'docs', 'estado.md')).then(
+          () => true,
+          () => false,
+        ))
+
+      return [deCopia, simple ? INSTRUCCION_CARPETA_SIMPLE : null].filter(Boolean).join(' ') || null
+    },
     proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas
@@ -1331,10 +1378,53 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.botonPlugin, async (_, ruta: unknown, carpeta: unknown, id: unknown) => {
     if (!plugins) return { tipo: 'error', mensaje: 'Los plugins no están disponibles.' }
     const r = await proyecto(ruta)
-    const plan = await plugins.boton(r, CarpetaPlugin.parse(carpeta), IdScript.parse(id))
+    const c = CarpetaPlugin.parse(carpeta)
+    const boton = IdScript.parse(id)
+    const plan = await plugins.boton(r, c, boton)
     if (plan.tipo !== 'error') s.registro.escribir(`Plugins: ${plan.nombre} en ${basename(r)}`)
+    // Un comando en la consola de adentro: al terminar, su resultado despierta al plugin (diseño técnico › Un botón › 4).
+    const consolas = s.consolas
+    if (plan.tipo === 'terminal' && consolas?.disponible()) {
+      try {
+        const v = consolas.abrir({ nombre: plan.nombre, proyecto: r, cwd: plan.cwd, comando: plan.comando })
+        void consolas.esperar(v.id).then((codigo) => {
+          const salida = ultimasLineas(consolas.guardado(v.id)?.texto ?? '', LINEAS_BOTON)
+          return plugins.alTerminarBoton(r, c, { id: boton, ok: codigo === 0, codigo, salida })
+        })
+        return { tipo: 'ok', mensaje: 'Corriendo en la consola de abajo.' }
+      } catch (e) {
+        return { tipo: 'error', mensaje: `No se pudo abrir la consola: ${motivo(e)}` }
+      }
+    }
     return ejecutarPlan(plan, (x) => shell.openPath(x), abrirEnNavegador, enConsola(r))
   })
+  // El panel de un plugin con código (PG-I2): lo último que mostró, si se ve, sus acciones y Reintentar.
+  ipcMain.handle(CANALES.panelPlugin, async (_, ruta: unknown, carpeta: unknown) => {
+    if (!plugins) return null
+    return plugins.panel(await proyecto(ruta), CarpetaPlugin.parse(carpeta))
+  })
+  ipcMain.on(CANALES.panelPluginVisible, (_, ruta: unknown, carpeta: unknown, visible: unknown) => {
+    if (!plugins || typeof visible !== 'boolean') return
+    void proyecto(ruta)
+      .then((r) => plugins.panelVisible(r, CarpetaPlugin.parse(carpeta), visible))
+      .catch(() => {})
+  })
+  ipcMain.handle(
+    CANALES.accionPlugin,
+    async (_, ruta: unknown, carpeta: unknown, accion: unknown, fila: unknown) => {
+      if (!plugins) return { tipo: 'error', mensaje: 'Los plugins no están disponibles.' }
+      const r = await plugins.accion(
+        await proyecto(ruta),
+        CarpetaPlugin.parse(carpeta),
+        IdPieza.parse(accion),
+        IdPieza.parse(fila),
+      )
+      return r.tipo === 'ok' ? { tipo: 'ok', mensaje: 'Hecho.' } : r
+    },
+  )
+  ipcMain.handle(CANALES.reintentarPlugin, async (_, ruta: unknown, carpeta: unknown) =>
+    plugins?.reintentar(await proyecto(ruta), CarpetaPlugin.parse(carpeta)),
+  )
   ipcMain.handle(CANALES.abrirCarpetaPlugin, async (_, ruta: unknown, carpeta: unknown) => {
     const r = await proyecto(ruta)
     if (process.env.IRIDIUM_VSCODE === 'falso') return
@@ -1851,6 +1941,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     alSuspender: () => arranque.alSuspender(),
     alDespertar: () => void arranque.alDespertar(),
+    cerrarPlugins: () => anfitrion?.cerrarTodo(),
     cerrar() {
       arranque.cerrar()
       avance.cerrar()
@@ -1860,6 +1951,7 @@ export function registrarPuente(s: Servicios): Puente {
       subidas.cerrar()
       uso.cerrar()
       conversaciones.cerrarTodo()
+      anfitrion?.cerrarTodo()
       vigilancia?.cerrar()
       vigilanciaIridium?.cerrar()
       for (const canal of Object.values(CANALES)) ipcMain.removeHandler(canal)

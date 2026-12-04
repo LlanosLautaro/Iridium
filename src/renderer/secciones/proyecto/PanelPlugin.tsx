@@ -1,27 +1,41 @@
-// El panel de un plugin prendido (frente Plugins, PG-I1; `modulos/plugins/ux.md` › El panel de un plugin): la cabecera
-// con su nombre y su botón principal y, para un plugin sin código, la lista de sus botones como en Scripts (W-16):
-// Ejecutar, lo que corre y su texto. Un comando corre en la consola de abajo; un `abrir`, como Scripts.
-import { useEffect, useState } from 'react'
+// El panel de un plugin prendido (frente Plugins, PG-I1 y PG-I2; `modulos/plugins/ux.md` › El panel de un plugin): la
+// cabecera con su nombre y sus botones (el primero, el principal) y, debajo, lo que muestra su código con las piezas de
+// Iridium (título, texto, estado, número, lista con acciones por fila, botón, hace y bloque), dibujadas como texto. Un
+// plugin sin código muestra la lista de sus botones como en Scripts (W-16). Un comando corre en la consola de abajo.
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { fechaExacta, fechaRelativa } from '../../../compartido/fechas'
+import type { PanelPluginVista, Pide, PluginVista } from '../../../compartido/plugins'
+import { textoArreglo } from '../../../compartido/plugins'
+
+import {
+  type AccionPieza,
+  type EstadoPieza,
+  type FilaPieza,
+  numeroConPuntos,
+  type Pieza,
+} from '../../../compartido/plugins-piezas'
 import type { ResultadoScript } from '../../../compartido/puente'
+import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono, type NombreIcono } from '../../ui/Icono'
-import { usePlugins } from './plugins'
+import { usePanelPlugin, usePlugins } from './plugins'
 
 /** Cuánto queda a la vista que algo corrió bien (un error queda hasta volver a tocarlo). */
 const AVISO_MS = 8000
+/** «Cargando…» recién después de medio segundo (`ux.md` › Estados › Cargando). */
+const CARGANDO_MS = 500
 
 type Corrida = { id: string; estado: 'corriendo' | ResultadoScript }
+type BotonPide = Pide['botones'][number]
 
-export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }) {
-  const p = usePlugins(ruta).find((x) => x.carpeta === carpeta)
+function useCorridas(ruta: string, carpeta: string) {
   const [ultima, setUltima] = useState<Corrida | null>(null)
   useEffect(() => {
     if (!ultima || ultima.estado === 'corriendo' || ultima.estado.tipo === 'error') return
     const t = setTimeout(() => setUltima(null), AVISO_MS)
     return () => clearTimeout(t)
   }, [ultima])
-  if (!p?.pide) return null
-  const botones = p.pide.botones
   const correr = async (id: string) => {
     setUltima({ id, estado: 'corriendo' })
     try {
@@ -30,7 +44,418 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
       setUltima({ id, estado: { tipo: 'error', mensaje: e instanceof Error ? e.message : String(e) } })
     }
   }
-  const principal = botones[0]
+  return { ultima, correr }
+}
+
+/** Un botón de la ficha, en la cabecera o como pieza. */
+function BotonFicha({
+  b,
+  principal,
+  corriendo,
+  correr,
+}: {
+  b: BotonPide
+  principal: boolean
+  corriendo: boolean
+  correr: (id: string) => void
+}) {
+  return (
+    <button
+      type="button"
+      className={`boton ${principal ? 'principal' : 'secundario'} chico`}
+      disabled={corriendo}
+      title={b.tipo === 'comando' ? `Corre «${b.valor}»` : `Abre ${b.valor}`}
+      data-boton={b.id}
+      onClick={() => correr(b.id)}
+    >
+      <Icono nombre={b.tipo === 'comando' ? 'play' : 'abrir'} />
+      {corriendo ? 'Corriendo…' : b.texto}
+    </button>
+  )
+}
+
+/** Cómo se ve un estado de pieza: la señal de Iridium con su ícono. */
+const SENAL: Record<EstadoPieza, { clase: string; icono: NombreIcono }> = {
+  bien: { clase: 'senal verde', icono: 'check' },
+  falla: { clase: 'senal rojo', icono: 'error' },
+  corriendo: { clase: 'senal ambar', icono: 'espera' },
+  'sin-datos': { clase: 'senal', icono: 'circulo' },
+}
+
+function Senal({ estado, texto }: { estado: EstadoPieza; texto?: string }) {
+  const s = SENAL[estado]
+  return (
+    <span className={s.clase} data-estado={estado}>
+      <Icono nombre={s.icono} />
+      {texto}
+    </span>
+  )
+}
+
+/** «hace 5 min», al día solo. */
+function Hace({ fecha }: { fecha: number }) {
+  const [ahora, setAhora] = useState(Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 30_000)
+    return () => clearInterval(t)
+  }, [])
+  return (
+    <span className="cuenta hace-plugin" title={fechaExacta(fecha)}>
+      {fechaRelativa(fecha, ahora)}
+    </span>
+  )
+}
+
+interface Contexto {
+  ruta: string
+  carpeta: string
+  botones: BotonPide[]
+  corriendo: string | null
+  correr: (id: string) => void
+  haciendo: PanelPluginVista['haciendo']
+  pedirAccion: (fila: FilaPieza, a: AccionPieza) => void
+}
+
+function FilaDePlugin({ f, c }: { f: FilaPieza; c: Contexto }) {
+  const abrirArchivo = usarEstado((s) => s.abrirArchivo)
+  const haciendo = f.id !== undefined && c.haciendo?.fila === f.id ? c.haciendo : null
+  return (
+    <div className="fila con-detalle" data-fila={f.id}>
+      {f.estado && <Senal estado={f.estado} />}
+      <span className="principal-fila">
+        {f.abrir ? (
+          <button
+            type="button"
+            className="abre-fila titulo-fila"
+            title={`Abrir ${f.abrir} en Archivos`}
+            onClick={() => abrirArchivo(c.ruta, (f.abrir ?? '').replaceAll('\\', '/'))}
+          >
+            {f.texto}
+          </button>
+        ) : (
+          <span className="titulo-fila">{f.texto}</span>
+        )}
+        {f.detalle && (
+          <span className="detalle" title={f.detalle}>
+            {f.detalle}
+          </span>
+        )}
+      </span>
+      {haciendo ? (
+        <span className="senal ambar" role="status">
+          <Icono nombre="espera" />
+          {haciendo.texto}…
+        </span>
+      ) : (
+        f.acciones &&
+        f.acciones.length > 0 && (
+          <span className="acciones siempre">
+            {f.acciones.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className="boton sin-fondo chico"
+                disabled={c.haciendo !== null}
+                data-accion={a.id}
+                onClick={() => c.pedirAccion(f, a)}
+              >
+                {a.texto}
+              </button>
+            ))}
+          </span>
+        )
+      )}
+    </div>
+  )
+}
+
+function Piezas({ piezas, c }: { piezas: readonly Pieza[]; c: Contexto }) {
+  return (
+    <>
+      {piezas.map((p, i) => (
+        // Las piezas no tienen id propio: su lugar es su identidad.
+        // biome-ignore lint/suspicious/noArrayIndexKey: el plugin manda la lista entera cada vez.
+        <PiezaDePlugin key={i} p={p} c={c} />
+      ))}
+    </>
+  )
+}
+
+function PiezaDePlugin({ p, c }: { p: Pieza; c: Contexto }) {
+  switch (p.tipo) {
+    case 'titulo':
+      return <div className="bloque-titulo">{p.texto}</div>
+    case 'texto':
+      return <p className="texto-plugin">{p.texto}</p>
+    case 'estado':
+      return (
+        <div>
+          <Senal estado={p.estado} texto={p.texto} />
+        </div>
+      )
+    case 'numero':
+      return (
+        <div className="numero-plugin">
+          <b className="valor">{numeroConPuntos(p.valor)}</b>
+          {p.estado ? <Senal estado={p.estado} texto={p.texto} /> : <span>{p.texto}</span>}
+        </div>
+      )
+    case 'lista':
+      return (
+        <div className="filas con-lineas lista-plugin">
+          {p.filas.map((f, i) => (
+            <FilaDePlugin key={f.id ?? `n${i}`} f={f} c={c} />
+          ))}
+          {p.mas > 0 && <span className="expl">y {numeroConPuntos(p.mas)} más</span>}
+        </div>
+      )
+    case 'boton': {
+      const b = c.botones.find((x) => x.id === p.boton)
+      if (!b) return null
+      return (
+        <div>
+          <BotonFicha b={b} principal={false} corriendo={c.corriendo === b.id} correr={c.correr} />
+        </div>
+      )
+    }
+    case 'hace':
+      return <Hace fecha={p.fecha} />
+    case 'bloque':
+      return (
+        <div className="bloque">
+          {p.titulo && <div className="bloque-titulo">{p.titulo}</div>}
+          <Piezas piezas={p.piezas} c={c} />
+        </div>
+      )
+    case 'error':
+      return (
+        <div className="senal rojo" role="note">
+          <Icono nombre="error" />
+          {p.texto}
+        </div>
+      )
+  }
+}
+
+/** El cuadro de confirmación de Iridium para una acción peligrosa («¿Desinstalar Gamma?»). */
+function Confirmar({
+  fila,
+  accion,
+  cerrar,
+  hacer,
+}: {
+  fila: FilaPieza
+  accion: AccionPieza
+  cerrar: () => void
+  hacer: () => void
+}) {
+  const cancelar = useRef<HTMLButtonElement>(null)
+  useEffect(() => cancelar.current?.focus(), [])
+  useEffect(() => {
+    const alTeclado = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      cerrar()
+    }
+    window.addEventListener('keydown', alTeclado)
+    return () => window.removeEventListener('keydown', alTeclado)
+  }, [cerrar])
+  // En el cuerpo de la página: dentro de la sección quedaría debajo de los avisos.
+  return createPortal(
+    <div className="velo capa-cuadro">
+      <div
+        className="cuadro"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="accion-plugin-t"
+        aria-describedby="accion-plugin-d"
+      >
+        <h2 id="accion-plugin-t">
+          ¿{accion.texto} {fila.texto}?
+        </h2>
+        <p id="accion-plugin-d">
+          {fila.detalle ? `${fila.detalle}. ` : ''}Lo hace el plugin al confirmar; puede no tener vuelta
+          atrás.
+        </p>
+        <div className="pie">
+          <button ref={cancelar} type="button" className="boton sin-fondo" onClick={cerrar}>
+            Cancelar
+          </button>
+          <button type="button" className="boton principal peligroso" onClick={hacer}>
+            {accion.texto}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  )
+}
+
+/** Lo que muestra el código del plugin, con su línea de error, «Cargando…» y el cuadro de las acciones peligrosas. */
+function Contenido({
+  ruta,
+  p,
+  correr,
+  corriendo,
+}: {
+  ruta: string
+  p: PluginVista
+  correr: (id: string) => void
+  corriendo: string | null
+}) {
+  const panel = usePanelPlugin(ruta, p.carpeta, true)
+  const citar = usarEstado((s) => s.citar)
+  const [confirmando, setConfirmando] = useState<{ fila: FilaPieza; accion: AccionPieza } | null>(null)
+  const [errorAccion, setErrorAccion] = useState<string | null>(null)
+  const [verCargando, setVerCargando] = useState(false)
+  useEffect(() => {
+    if (!panel.cargando) {
+      setVerCargando(false)
+      return
+    }
+    const t = setTimeout(() => setVerCargando(true), CARGANDO_MS)
+    return () => clearTimeout(t)
+  }, [panel.cargando])
+  const hacer = async (fila: FilaPieza, a: AccionPieza) => {
+    setConfirmando(null)
+    setErrorAccion(null)
+    if (!fila.id) return
+    const r = await window.iridium.accionPlugin(ruta, p.carpeta, a.id, fila.id)
+    if (r.tipo === 'error') setErrorAccion(`${a.texto} ${fila.texto}: ${r.mensaje}`)
+  }
+  const c: Contexto = {
+    ruta,
+    carpeta: p.carpeta,
+    botones: p.pide?.botones ?? [],
+    corriendo,
+    correr,
+    haciendo: panel.haciendo,
+    pedirAccion: (fila, a) => {
+      if (a.peligro) setConfirmando({ fila, accion: a })
+      else void hacer(fila, a)
+    },
+  }
+  const pedirArreglo = () =>
+    citar(ruta, {
+      clave: `plugin:${p.carpeta}`,
+      tipo: 'Arreglar',
+      nombre: `Plugin ${p.nombre}`,
+      texto: textoArreglo({ ...p, estado: 'prendido', motivo: panel.error }),
+    })
+  return (
+    <>
+      {panel.error && (
+        <div className="recuadro error error-plugin" role="alert">
+          <Icono nombre="error" />
+          <div className="cuerpo-recuadro">{panel.error}</div>
+          <div className="acciones siempre">
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={() => void window.iridium.reintentarPlugin(ruta, p.carpeta)}
+            >
+              Reintentar
+            </button>
+            <button type="button" className="boton sin-fondo chico" onClick={pedirArreglo}>
+              Pedir arreglo
+            </button>
+          </div>
+        </div>
+      )}
+      {errorAccion && (
+        <div className="recuadro error" role="alert">
+          <Icono nombre="error" />
+          <div className="cuerpo-recuadro">{errorAccion}</div>
+        </div>
+      )}
+      {panel.piezas ? (
+        <div className={`piezas-plugin${panel.error ? ' atenuado' : ''}`}>
+          <Piezas piezas={panel.piezas} c={c} />
+        </div>
+      ) : verCargando ? (
+        <span className="expl" role="status">
+          Cargando…
+        </span>
+      ) : (
+        !panel.cargando && !panel.error && <span className="expl">{p.nombre} todavía no mostró nada.</span>
+      )}
+      {confirmando && (
+        <Confirmar
+          fila={confirmando.fila}
+          accion={confirmando.accion}
+          cerrar={() => setConfirmando(null)}
+          hacer={() => void hacer(confirmando.fila, confirmando.accion)}
+        />
+      )}
+    </>
+  )
+}
+
+/** La lista de botones de un plugin sin código, como en Scripts (W-16). */
+function ListaDeBotones({
+  botones,
+  ultima,
+  correr,
+}: {
+  botones: BotonPide[]
+  ultima: Corrida | null
+  correr: (id: string) => void
+}) {
+  return (
+    <div className="filas con-lineas">
+      {botones.map((b) => {
+        const corrida = ultima?.id === b.id ? ultima.estado : null
+        const abrir = b.tipo === 'abrir'
+        const que = abrir ? `Abre ${b.valor}` : `Corre «${b.valor}» en la consola de abajo`
+        const error = corrida !== null && corrida !== 'corriendo' && corrida.tipo === 'error' ? corrida : null
+        return (
+          <div key={b.id} className="fila con-detalle" data-boton={b.id}>
+            <button
+              type="button"
+              className="boton solo-icono ejecutar"
+              disabled={corrida === 'corriendo'}
+              title={que}
+              aria-label={`${abrir ? 'Abrir' : 'Ejecutar'} «${b.texto}»`}
+              onClick={() => correr(b.id)}
+            >
+              <Icono nombre={abrir ? 'abrir' : 'play'} />
+            </button>
+            <span className="principal-fila">
+              <span className="titulo-fila">{b.texto}</span>
+              <span className="detalle" title={b.valor}>
+                {b.valor}
+              </span>
+            </span>
+            {corrida === 'corriendo' && <span className="senal">{abrir ? 'Abriendo…' : 'Ejecutando…'}</span>}
+            {corrida !== null && corrida !== 'corriendo' && corrida.tipo === 'ok' && (
+              <span className="senal verde" role="status">
+                <Icono nombre="check" />
+                {corrida.mensaje.replace(/\.$/, '')}
+              </span>
+            )}
+            {error && (
+              <span className="senal rojo" role="alert" title={error.mensaje}>
+                <Icono nombre="error" />
+                {error.mensaje}
+              </span>
+            )}
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }) {
+  const p = usePlugins(ruta).find((x) => x.carpeta === carpeta)
+  const { ultima, correr } = useCorridas(ruta, carpeta)
+  if (!p?.pide) return null
+  const botones = p.pide.botones
+  const corriendo = ultima?.estado === 'corriendo' ? ultima.id : null
+  const errorBoton =
+    p.conCodigo && ultima && ultima.estado !== 'corriendo' && ultima.estado.tipo === 'error'
+      ? ultima.estado.mensaje
+      : null
   return (
     <>
       <Cabecera
@@ -38,76 +463,39 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
         icono={<Icono nombre={p.icono as NombreIcono} />}
         sub={p.descripcion ?? undefined}
         acciones={
-          principal && (
-            <button
-              type="button"
-              className="boton principal chico"
-              disabled={ultima?.id === principal.id && ultima.estado === 'corriendo'}
-              title={principal.tipo === 'comando' ? `Corre «${principal.valor}»` : `Abre ${principal.valor}`}
-              onClick={() => void correr(principal.id)}
-            >
-              <Icono nombre={principal.tipo === 'comando' ? 'play' : 'abrir'} />
-              {principal.texto}
-            </button>
-          )
+          botones.length > 0 &&
+          (p.conCodigo ? botones : botones.slice(0, 1)).map((b, i) => (
+            <BotonFicha
+              key={b.id}
+              b={b}
+              principal={i === 0}
+              corriendo={corriendo === b.id}
+              correr={(id) => void correr(id)}
+            />
+          ))
         }
-        vacia={botones.length === 0 ? <>{p.nombre} todavía no mostró nada ni tiene botones.</> : undefined}
+        vacia={
+          !p.conCodigo && botones.length === 0 ? (
+            <>{p.nombre} todavía no mostró nada ni tiene botones.</>
+          ) : undefined
+        }
       />
       <div className="scripts panel-plugin" data-plugin={carpeta}>
-        {p.conCodigo && (
-          <div className="recuadro" role="note">
-            <Icono nombre="info" />
-            <span>
-              Este plugin tiene código, que esta versión de Iridium todavía no corre: por ahora, sus botones.
-            </span>
-          </div>
-        )}
-        {botones.length > 0 && (
-          <div className="scripts-col filas con-lineas">
-            {botones.map((b) => {
-              const corrida = ultima?.id === b.id ? ultima.estado : null
-              const abrir = b.tipo === 'abrir'
-              const que = abrir ? `Abre ${b.valor}` : `Corre «${b.valor}» en la consola de abajo`
-              const error =
-                corrida !== null && corrida !== 'corriendo' && corrida.tipo === 'error' ? corrida : null
-              return (
-                <div key={b.id} className="fila con-detalle" data-boton={b.id}>
-                  <button
-                    type="button"
-                    className="boton solo-icono ejecutar"
-                    disabled={corrida === 'corriendo'}
-                    title={que}
-                    aria-label={`${abrir ? 'Abrir' : 'Ejecutar'} «${b.texto}»`}
-                    onClick={() => void correr(b.id)}
-                  >
-                    <Icono nombre={abrir ? 'abrir' : 'play'} />
-                  </button>
-                  <span className="principal-fila">
-                    <span className="titulo-fila">{b.texto}</span>
-                    <span className="detalle" title={b.valor}>
-                      {b.valor}
-                    </span>
-                  </span>
-                  {corrida === 'corriendo' && (
-                    <span className="senal">{abrir ? 'Abriendo…' : 'Ejecutando…'}</span>
-                  )}
-                  {corrida !== null && corrida !== 'corriendo' && corrida.tipo === 'ok' && (
-                    <span className="senal verde" role="status">
-                      <Icono nombre="check" />
-                      {corrida.mensaje.replace(/\.$/, '')}
-                    </span>
-                  )}
-                  {error && (
-                    <span className="senal rojo" role="alert" title={error.mensaje}>
-                      <Icono nombre="error" />
-                      {error.mensaje}
-                    </span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        )}
+        <div className="scripts-col">
+          {errorBoton && (
+            <div className="recuadro error" role="alert">
+              <Icono nombre="error" />
+              <div className="cuerpo-recuadro">{errorBoton}</div>
+            </div>
+          )}
+          {p.conCodigo ? (
+            <Contenido ruta={ruta} p={p} correr={(id) => void correr(id)} corriendo={corriendo} />
+          ) : (
+            botones.length > 0 && (
+              <ListaDeBotones botones={botones} ultima={ultima} correr={(id) => void correr(id)} />
+            )
+          )}
+        </div>
       </div>
     </>
   )

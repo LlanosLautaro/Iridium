@@ -21,7 +21,8 @@ export default defineConfig({
   preload: {
     build: {
       rollupOptions: {
-        input: { index: resolve('src/preload/index.ts') },
+        // El de las páginas de plugins (frente Plugins, PG-I2): aparte, solo con `$`.
+        input: { index: resolve('src/preload/index.ts'), plugin: resolve('src/preload/plugin.ts') },
         // Con sandbox: true el preload tiene que ser CommonJS.
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },

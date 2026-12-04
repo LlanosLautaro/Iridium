@@ -7,15 +7,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Plugins } from '../src/main/app/plugins'
-import { correrControl } from '../src/main/core/control'
-import { pluginAfectado } from '../src/main/core/vigilancia'
-import { ArchivoDePlugins, gitDePlugin, leerFichas } from '../src/main/infra/plugins'
 import {
   type AvisoPlugin,
   apagar,
   decidir,
   entradaDeAca,
+  type Ficha,
   huellaDe,
   ICONOS_PLUGIN,
   leerFicha,
@@ -24,8 +21,11 @@ import {
   pideMas,
   prender,
   problemasDeFicha,
-  type Ficha,
 } from '../src/compartido/plugins'
+import { Plugins } from '../src/main/app/plugins'
+import { correrControl } from '../src/main/core/control'
+import { pluginAfectado } from '../src/main/core/vigilancia'
+import { ArchivoDePlugins, gitDePlugin, leerFichas } from '../src/main/infra/plugins'
 
 const PRUEBAS = {
   contrato: 1,
@@ -56,12 +56,18 @@ describe('la ficha (contrato 1)', () => {
     expect(sinNombre).toMatchObject({ tipo: 'no-carga', motivo: 'nombre: falta' })
     expect(leerFicha('{ esto no es json')).toMatchObject({ motivo: 'la ficha no es un JSON válido' })
     const dos = leerFicha(JSON.stringify({ ...PRUEBAS, botones: [PRUEBAS.botones[0], PRUEBAS.botones[0]] }))
-    expect(dos).toMatchObject({ tipo: 'no-carga', motivo: 'dos botones con el id «correr»', nombre: 'Pruebas' })
+    expect(dos).toMatchObject({
+      tipo: 'no-carga',
+      motivo: 'dos botones con el id «correr»',
+      nombre: 'Pruebas',
+    })
     const ambos = leerFicha(
       JSON.stringify({ ...PRUEBAS, botones: [{ id: 'x', texto: 'X', comando: 'a', abrir: 'b' }] }),
     )
     expect(ambos).toMatchObject({ motivo: 'botones › 0: un botón lleva «comando» o «abrir», uno de los dos' })
-    expect(leerFicha(JSON.stringify({ ...PRUEBAS, extra: 1 }))).toMatchObject({ motivo: 'no se conoce «extra»' })
+    expect(leerFicha(JSON.stringify({ ...PRUEBAS, extra: 1 }))).toMatchObject({
+      motivo: 'no se conoce «extra»',
+    })
     expect(leerFicha(JSON.stringify({ ...PRUEBAS, avisa: 'si' }))).toMatchObject({
       motivo: 'avisa: tiene que ser true o false',
     })
@@ -74,11 +80,14 @@ describe('la ficha (contrato 1)', () => {
         'no-carga',
       )
     expect(
-      leerFicha(JSON.stringify({ ...PRUEBAS, botones: [{ id: 'a', texto: 'A', abrir: 'http://localhost:5173' }] }))
-        .tipo,
+      leerFicha(
+        JSON.stringify({ ...PRUEBAS, botones: [{ id: 'a', texto: 'A', abrir: 'http://localhost:5173' }] }),
+      ).tipo,
     ).toBe('ok')
     expect(leerFicha(JSON.stringify({ ...PRUEBAS, lee: ['../**'] })).tipo).toBe('no-carga')
-    expect(leerFicha(JSON.stringify({ ...PRUEBAS, red: ['http://localhost:5173/ruta'] })).tipo).toBe('no-carga')
+    expect(leerFicha(JSON.stringify({ ...PRUEBAS, red: ['http://localhost:5173/ruta'] })).tipo).toBe(
+      'no-carga',
+    )
   })
 
   it('otra versión del contrato no es «no carga»: espera que la pongan al día', () => {
@@ -205,7 +214,11 @@ describe('qué se prende solo (diseño técnico › Encontrar y prender › 4)',
     expect(deAca).toMatchObject({ estado: 'prendido', aviso: null })
     expect(deAca.entrada.huella).toBe(huellaDe(mas))
     const deAfuera = decidir(prendido, mas, 'afuera')
-    expect(deAfuera).toMatchObject({ estado: 'pide-mas', aviso: 'pide-mas', nuevo: ['salir a http://localhost:5173'] })
+    expect(deAfuera).toMatchObject({
+      estado: 'pide-mas',
+      aviso: 'pide-mas',
+      nuevo: ['salir a http://localhost:5173'],
+    })
     expect(deAfuera.entrada.huella).toBe(huella)
     expect(decidir(deAfuera.entrada, mas, 'afuera').aviso).toBeNull()
     // De afuera, pero pide menos: se anota y sigue prendido.
@@ -321,7 +334,11 @@ describe('con repositorios de verdad', { timeout: 60_000 }, () => {
     expect(g.conGit && g.trajo).toMatch(/^pull/)
     expect(origenPlugin(g)).toBe('afuera')
     // Uno escrito en Alfa y clonado: en el clon, de afuera.
-    await escribir(alfa, '.iridium/plugins/vista/plugin.json', JSON.stringify({ contrato: 1, nombre: 'Vista' }))
+    await escribir(
+      alfa,
+      '.iridium/plugins/vista/plugin.json',
+      JSON.stringify({ contrato: 1, nombre: 'Vista' }),
+    )
     commit(alfa, 'vista')
     const clon = join(raiz, 'clon')
     execFileSync('git', ['clone', '-q', alfa, clon], { windowsHide: true })
@@ -360,7 +377,11 @@ describe('con repositorios de verdad', { timeout: 60_000 }, () => {
     expect(avisos.map((a) => a.tipo)).toEqual(['sumado'])
     expect(cambios).toEqual([alfa])
     // Llega por git otro plugin: espera, con su aviso una sola vez.
-    await escribir(otra, '.iridium/plugins/vista/plugin.json', JSON.stringify({ contrato: 1, nombre: 'Vista' }))
+    await escribir(
+      otra,
+      '.iridium/plugins/vista/plugin.json',
+      JSON.stringify({ contrato: 1, nombre: 'Vista' }),
+    )
     commit(otra, 'vista')
     commit(alfa, 'pruebas')
     git(alfa, 'pull', '-q', '--no-rebase', otra, 'dev')
@@ -378,7 +399,11 @@ describe('con repositorios de verdad', { timeout: 60_000 }, () => {
     await escribir(
       otra,
       '.iridium/plugins/vista/plugin.json',
-      JSON.stringify({ contrato: 1, nombre: 'Vista', botones: [{ id: 'abrir', texto: 'Abrir', comando: 'pnpm dev' }] }),
+      JSON.stringify({
+        contrato: 1,
+        nombre: 'Vista',
+        botones: [{ id: 'abrir', texto: 'Abrir', comando: 'pnpm dev' }],
+      }),
     )
     commit(otra, 'vista con botón')
     git(alfa, 'pull', '-q', '--no-rebase', otra, 'dev')

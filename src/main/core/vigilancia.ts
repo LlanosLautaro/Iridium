@@ -78,6 +78,17 @@ export function disenoAfectado(relativa: string): { proyecto: string; archivo: s
 }
 
 /**
+ * Un archivo que cambió dentro de un proyecto, para los plugins que lo miran (`mira`, PG-I2): el proyecto y la ruta
+ * relativa con «/». Null fuera de un proyecto, en `.git/` o en `node_modules/`.
+ */
+export function archivoDeProyecto(relativa: string): { proyecto: string; archivo: string } | null {
+  const [proyecto, ...resto] = relativa.split(/[\\/]+/).filter((p) => p !== '')
+  if (!proyecto || !esCarpetaDeProyecto(proyecto) || resto.length === 0) return null
+  if (resto[0] === '.git' || resto.includes('node_modules')) return null
+  return { proyecto, archivo: resto.join('/') }
+}
+
+/**
  * El proyecto cuyo `.iridium/plugins/` cambió (frente Plugins, PG-I1): las fichas se releen y se decide de nuevo qué se
  * prende. Null si el cambio es de otra cosa.
  */

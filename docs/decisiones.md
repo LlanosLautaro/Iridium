@@ -4561,3 +4561,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 6. **Un plugin con `plugin.js`** se ve con sus botones y una nota de que su código corre desde la próxima versión (PG-I2).
 **Motivo:** que lo de otra PC nunca corra sin verlo, sin pedir Prender de nuevo por cambios que no dan acceso; y no inventar un menú nuevo cuando dos botones chicos alcanzan.
 **Consecuencias:** PG-I2 suma el código (el anfitrión, `$`, las piezas, las fallas, las carpetas simples con su guía) sobre esto mismo. Si un repo reescribe su historia con `reset` a un commit propio, ese plugin queda «de afuera» y pide Prender una vez.
+
+## D-266 — Plugins, PG-I2: el código de los plugins y lo que se resolvió al construirlo
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente Plugins (T-95); el framework (`referencias/plugins.md`), la instrucción de una carpeta simple y las capas de los cuadros (general)
+- **Hito o paso:** 10; paso 7 del frente (PG-I2, avance solo)
+- **Estado:** vigente (se ajusta si Q-390 cambia algo)
+
+**Contexto:** PG-I2 suma el código de los plugins sobre PG-I1 (D-265), con el diseño técnico de D-257 y el acceso completo de D-262. Al construirlo quedaron cosas que el diseño técnico no decía.
+**Decisión:**
+1. **La página:** el anfitrión (`src/main/plugins/`) separa los tiempos (`anfitrion.ts`, sin ventanas, probado con una página de mentira) de la página de Electron (`pagina.ts`). Cada plugin tiene su sesión sin nada guardado; el nombre de la sesión lleva la red aprobada, así un cambio de `red` no hereda la de antes. El protocolo `iridium-plugin://<carpeta>/` entrega la página, su arranque y los `.js` de la carpeta, con una política que solo deja correr eso y salir a los orígenes de `red`.
+2. **`$` según el acceso:** sin acceso completo, `$.correr` y `$.escribir` no existen (y si se piden igual, se rechazan); con él, existen y cada comando queda en el registro.
+3. **Lo que no es culpa del plugin no cuenta:** dormirse, recargarse o cerrarse Iridium con un evento esperando no suma una falla.
+4. **Vuelve solo:** al apagarse solo se guarda la firma de su carpeta (la ficha y sus `.js`); cuando la firma cambia (la IA lo arregló), vuelve a probar con la cuenta en cero. Un cambio de firma también lo recarga si está despierto, y si su panel se ve, se muestra de nuevo.
+5. **`mira`:** la vigía suma los archivos que cambiaron de cada proyecto (sin `.git/` ni `node_modules/`); un archivo suelto no corre la espera de la tanda, para que una compilación que escribe sin parar no demore los demás avisos.
+6. **Carpeta simple:** su IA recibe una línea más en la instrucción de la sesión: no sigue el framework, pregunta en el chat y, para un plugin, lee `referencias/plugins.md`.
+7. **«Pruebas»**, el ejemplo, vive en el propio Iridium (`.iridium/plugins/pruebas/`): corre `pnpm test` y `pnpm typecheck`, muestra cuántas fallan y cuáles (cada una abre su archivo) y avisa. Como se commitea en esta PC, se prende solo.
+8. **Las capas:** los cuadros de confirmación quedaban debajo de los avisos en toda la app (`.velo` se cargaba después que `.capa-cuadro`); ahora quedan arriba, como decía su regla. El de un plugin se dibuja en el cuerpo de la página.
+9. **Al cerrar la ventana** se duermen todos los plugins: sus páginas escondidas son ventanas y no dejarían cerrar la app.
+10. **Sin novedad del framework:** `referencias/plugins.md` suma «El código» (`$`, los eventos, las piezas, el acceso completo, los 5 s); nada cambia para los proyectos que ya existen.
+**Motivo:** que un plugin roto no tumbe Iridium ni se quede apagado para siempre después del arreglo, y que el ejemplo sirva de verdad en el proyecto que más pruebas corre.
+**Consecuencias:** quedan para después **Quitar** (Should) y un **Detener** al lado del botón del panel (hoy se detiene en la consola). La calidad del frente (paso 8) puede ir sola mientras se esperan Q-389 y Q-390.

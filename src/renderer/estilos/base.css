@@ -135,8 +135,10 @@ code,
   font-size: var(--tam-base);
 }
 
-/* Los cuadros (PZ-8) quedan sobre los avisos y los menús de la app, como el aviso de cerrar */
-.capa-cuadro {
+/* Los cuadros (PZ-8) quedan sobre los avisos y los menús de la app, como el aviso de cerrar. La clase va dos veces para
+   ganarle al velo de las piezas, que se carga después con su propia capa (30): si no, el cuadro quedaba debajo de los
+   avisos (40). */
+.capa-cuadro.capa-cuadro {
   z-index: 50;
 }
 

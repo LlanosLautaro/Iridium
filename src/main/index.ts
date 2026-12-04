@@ -51,6 +51,7 @@ import { crearMotorCodex, type MotorCodex, rutaCodex } from './motor/codex'
 import { crearMotorFalso, crearMotorQueFalla, type Motor } from './motor/motor'
 import { codexDesdeMotor, crearMotorRepartidor } from './motor/repartidor'
 import { crearMotorSdk } from './motor/sdk'
+import { ESQUEMA_PLUGINS } from './plugins/pagina'
 
 /**
  * Lo que dibuja Windows, del único tema, el negro (D-104): el fondo de la ventana antes de la primera pintura (`--fondo`)
@@ -82,7 +83,10 @@ const maquetas = new MaquetasAbiertas()
 // Las miniaturas de Diseño piden `maqueta://<id>/…` (S-4): se registra antes de que la app esté lista.
 protocol.registerSchemesAsPrivileged([
   { scheme: ESQUEMA_MAQUETA, privileges: { standard: true, supportFetchAPI: false } },
+  // Las páginas de los plugins con código (frente Plugins, PG-I2): `iridium-plugin://<carpeta>/`.
+  ESQUEMA_PLUGINS,
 ])
+
 if (process.env.IRIDIUM_DATOS) app.setPath('userData', join(carpetaDatos, 'electron'))
 // La app armada arranca parada en su carpeta (el acceso directo, el ayudante que la abre) y lo que lanza la hereda: un
 // VS Code o una consola que siga abierta después de Iridium traba esa carpeta y la versión nueva no entra («Windows no
@@ -519,6 +523,8 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   })
   v.on('closed', () => {
     ventana = null
+    // Las páginas escondidas de los plugins también son ventanas: sin cerrarlas, la app no se cierra (PG-I2).
+    puente.cerrarPlugins()
   })
   // Lo gastado en VS Code o claude.ai mientras tanto: el uso se relee al volver (Defecto 16).
   v.on('focus', () => {

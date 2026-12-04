@@ -46,11 +46,12 @@
 | En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3 construida y con su calidad (PA-I4 a PA-I6); espera tu prueba, Q-387 | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
-| Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción (PG-I1, los plugins de botones, hecha y espera tu prueba, Q-389; sigue PG-I2) | en curso |
+| Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción hecha (PG-I1 y PG-I2, D-265 y D-266; esperan tus pruebas, Q-389 y Q-390); sigue la calidad | en curso |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX (las maquetas esperan tu mirada, Q-388); el diseño técnico hecho (D-264), sigue DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-04, el código de los plugins** (avance solo, Plugins, PG-I2, D-266): un plugin ya puede tener su panel, que Iridium dibuja con sus piezas (títulos, estados, números, listas, «hace 5 min») y que se pone al día solo cuando termina uno de sus botones. Su código corre encerrado: probado con la app abierta, uno que intenta usar Node, salir a internet, leer fuera de su proyecto, abrir una ventana o correr comandos sin permiso no lo logra. Si no contesta en 5 segundos lo dice con **Reintentar** y **Pedir arreglo**, y a la tercera se apaga solo con un aviso; vuelve cuando la IA lo arregla. Uno con acceso completo corre PowerShell y sus filas tienen acciones («Desinstalar»), con confirmación si son peligrosas; también andan en carpetas simples. El ejemplo, «Pruebas», está en el propio Iridium: corre las pruebas o los tipos y te muestra cuántas fallan y cuáles. Al mirarlo con capturas apareció algo de toda la app, ya arreglado: los cuadros de confirmación quedaban debajo de los avisos. Falta tu prueba, Q-390.
 **2026-12-04, los plugins de botones** (avance solo, Plugins, PG-I1, D-265): un proyecto ya puede sumar a Iridium su propia sección con botones (por ejemplo, «Pruebas» con **Correr las pruebas**). Lo que la IA escribe en esta PC se prende solo y lo avisa con **Apagar** a mano; lo que llega por git desde otra PC espera a que lo prendas en Ajustes › Este proyecto › Plugins, después de ver qué corre cada botón y qué puede tocar, y vuelve a esperar si un cambio pide más. Los botones corren en la consola de abajo, como Scripts. La IA de cada proyecto ya sabe escribirlos y el control revisa su ficha. Al mirarlo con capturas, en Ajustes el nombre quedaba cortado y el cuadro se corría: ya está arreglado. Falta tu prueba, Q-389; sigue PG-I2, el código de los plugins.
 **2026-12-03, cómo se arma la demo** (avance solo, Demo, D-264): la demo usa los mismos caminos que usás vos: crea el proyecto con Nuevo proyecto, deja el pedido citado y avanza cuando la pregunta o la prueba aparecen en la Bandeja, sin pantallas propias para conversar. La versión grabada es una IA de mentira que escribe lo que dejó Haiku en la corrida de prueba, sin cuenta ni uso; la misma permite que una prueba automática recorra la demo entera y avise si un globo quedó señalando algo que ya no existe. Se construye en tres partes: la demo en vivo, la grabada con los cortes, y Ajustes › Capacidades con lo que falta. Antes, tu mirada a las maquetas (Q-388).
 **2026-12-03, las maquetas de la demo** (avance solo, Demo, T-82): en Diseño, el grupo «Demo (propuesta)». En una PC sin proyectos, Proyectos ofrece la demo en un cartel con el modelo, lo que gasta y **Cambiar**; cada paso tiene su globo, que señala dónde tocar con «Paso N de 6»; si se corta, se acaba el uso o tarda, el globo cambia de color y ofrece la versión grabada. La demo queda también en Ajustes › Capacidades. Un cambio a la definición: **Abrir la lista** del paso 5 va en el globo, porque Iridium no tiene un botón para abrir la página. Se miran en Q-388 (`modulos/demo/ux.md`).
@@ -66,6 +67,15 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-390 — Probá el panel de un plugin con «Pruebas», en el propio Iridium**
+  Tipo: prueba · Frente: Plugins
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). «Revisar los tipos» no gasta uso de IA y tarda cerca de un minuto; «Correr las pruebas», unos tres. La última casilla gasta un turno de la IA de una carpeta simple: si no tenés una a mano, dejala. Detalle: `modulos/plugins/estado.md` › PG-I2.
+  - [ ] Al abrir Iridium aparece el aviso «… sumó el plugin Pruebas» y, en el proyecto de Iridium, la sección Pruebas en la barra, debajo de Scripts
+  - [ ] En Pruebas, **Revisar los tipos** corre en la consola de abajo y, al terminar, el panel dice «Sin errores» (o cada error con su archivo) sin tocar nada
+  - [ ] Al salir de la sección y volver, se ve al instante lo último, con «hace N min»
+  - [ ] En una carpeta simple, pedile a su IA «haceme un plugin que muestre las apps instaladas con un botón para desinstalar cada una»: aparece su sección con la lista y **Desinstalar** pide confirmación antes (tocá Cancelar)
+
+
 - **Q-389 — Probá los plugins de botones en un proyecto de prueba**
   Tipo: prueba · Frente: Plugins
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba. Pedile a su IA: «haceme un plugin con un botón que corra `echo hola`». No gasta más que ese turno. Para lo que llega por git hace falta otra PC o un clon del proyecto: si no lo tenés a mano, probá solo lo de esta PC. Detalle: `modulos/plugins/estado.md` › PG-I1.
@@ -130,8 +140,9 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I2 de Plugins, el código de los plugins (sobre PG-I1, D-265).
-**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. Esperan tu prueba En paralelo (Q-387) y los plugins de botones (Q-389); las maquetas de la Demo, tu mirada (Q-388).
+Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y la calidad de Plugins (paso 8, sobre D-266).
+**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. Esperan tu prueba En paralelo (Q-387) y los plugins (Q-389 y Q-390); las maquetas de la Demo, tu mirada (Q-388).
+
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

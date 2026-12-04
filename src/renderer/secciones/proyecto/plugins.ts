@@ -1,9 +1,14 @@
 // Los plugins de cada proyecto en la ventana (frente Plugins, PG-I1): la última lista que mandó el proceso principal,
 // los avisos de lo que aparece (W-4) y el «Prender» que un aviso pide abrir en Ajustes. Lo usan la barra, la vista del
 // proyecto, Ajustes › Este proyecto y los avisos.
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { create } from 'zustand'
-import type { AvisoPlugin, PluginVista } from '../../../compartido/plugins'
+import {
+  type AvisoPlugin,
+  PANEL_VACIO,
+  type PanelPluginVista,
+  type PluginVista,
+} from '../../../compartido/plugins'
 import type { SeccionProyecto } from '../../estado'
 import { usarEstado } from '../../estado'
 
@@ -87,7 +92,34 @@ export function useEscucharPlugins(): void {
   }, [])
 }
 
-/** Ver, desde un aviso: abre el proyecto y su panel (prendido) o Ajustes › Este proyecto con su fila (para prender). */
+/**
+ * El panel de un plugin con código (PG-I2): lo último que mostró al instante y lo nuevo cuando llega. Mientras está
+ * montado, avisa que se ve (el plugin se despierta y se pone al día); al irse, que dejó de verse.
+ */
+export function usePanelPlugin(ruta: string, carpeta: string, conCodigo: boolean): PanelPluginVista {
+  const [panel, setPanel] = useState<PanelPluginVista>(PANEL_VACIO)
+  useEffect(() => {
+    if (!conCodigo) return
+    let vigente = true
+    setPanel(PANEL_VACIO)
+    const dejar = window.iridium.alCambiarPanelPlugin((c) => {
+      if (c.ruta === ruta && c.carpeta === carpeta) setPanel(c.panel)
+    })
+    void window.iridium.panelPlugin(ruta, carpeta).then((p) => {
+      if (vigente && p) setPanel((ya) => (ya === PANEL_VACIO ? p : ya))
+    })
+    window.iridium.panelPluginVisible(ruta, carpeta, true)
+    return () => {
+      vigente = false
+      dejar()
+      window.iridium.panelPluginVisible(ruta, carpeta, false)
+    }
+  }, [ruta, carpeta, conCodigo])
+  return panel
+}
+
+/** Ver, desde un aviso:
+ abre el proyecto y su panel (prendido) o Ajustes › Este proyecto con su fila (para prender). */
 export function verPlugin(a: Pick<AvisoPlugin, 'ruta' | 'carpeta'>, prendido: boolean): void {
   const e = usarEstado.getState()
   e.abrirProyecto(a.ruta)

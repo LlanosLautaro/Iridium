@@ -12,7 +12,7 @@ import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada } from './notas'
 import type { Novedades } from './novedades'
-import type { AvisoPlugin, PluginVista } from './plugins'
+import type { AvisoPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type { Estado, PlanEliminacion } from './tipos'
@@ -1193,6 +1193,11 @@ export const CANALES = {
   abrirCarpetaPlugin: 'plugins:abrir-carpeta',
   pluginsCambiaron: 'plugins:cambiaron',
   avisoPlugin: 'plugins:aviso',
+  panelPlugin: 'plugins:panel',
+  panelPluginVisible: 'plugins:panel-visible',
+  accionPlugin: 'plugins:accion',
+  reintentarPlugin: 'plugins:reintentar',
+  panelPluginCambio: 'plugins:panel-cambio',
   ejecutarProyecto: 'proyecto:ejecutar',
   armarProyecto: 'proyecto:armar-ahora',
   actualizaciones: 'actualizacion:leer',
@@ -1484,8 +1489,17 @@ export interface ApiIridium {
   abrirCarpetaPlugin(ruta: string, carpeta: string): Promise<void>
   /** Cambió la lista de plugins de un proyecto (la barra y Ajustes se releen). */
   alCambiarPlugins(f: (ruta: string) => void): () => void
-  /** Un plugin sumado en esta PC, llegado por git o que pide más (W-4). */
+  /** Un plugin sumado en esta PC, llegado por git, que pide más, que avisa o que se apagó solo (W-4). */
   alAvisoPlugin(f: (a: AvisoPlugin) => void): () => void
+  /** El panel de un plugin con código (PG-I2): lo último que mostró, al instante. */
+  panelPlugin(ruta: string, carpeta: string): Promise<PanelPluginVista>
+  /** Su panel se ve (lo despierta para ponerse al día) o dejó de verse (se duerme al minuto). */
+  panelPluginVisible(ruta: string, carpeta: string, visible: boolean): void
+  /** La acción de una fila de su panel (solo una que el plugin mostró; las peligrosas, después de confirmar). */
+  accionPlugin(ruta: string, carpeta: string, accion: string, fila: string): Promise<ResultadoScript>
+  reintentarPlugin(ruta: string, carpeta: string): Promise<void>
+  alCambiarPanelPlugin(f: (c: { ruta: string; carpeta: string; panel: PanelPluginVista }) => void): () => void
+
   /** Ejecutar Alfa (frente Abrir, AB-1): el script marcado `ejecutar`, buscado de nuevo en `docs/scripts.md`. */
   ejecutarProyecto(ruta: string): Promise<ResultadoEjecutar>
   /** Armar ahora (AB-2): arma escondido, como la actualización automática, y la abre al terminar. */

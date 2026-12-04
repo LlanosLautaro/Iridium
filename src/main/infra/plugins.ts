@@ -1,7 +1,9 @@
 // Los plugins en el disco (frente Plugins, PG-I1; `modulos/plugins/diseno-tecnico.md` › Datos): las fichas de
 // `.iridium/plugins/*/` de un proyecto, lo que dice git de cada carpeta (de dónde vino, D-262) y `plugins.json`, lo
 // prendido de esta PC en los datos de Iridium.
-import { mkdir, readdir, readFile, stat } from 'node:fs/promises'
+import { execFile, spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   ARCHIVO_FICHA,
@@ -10,8 +12,14 @@ import {
   type EntradaPlugin,
   entradaDeAca,
   esquemaArchivoPlugins,
+  firmaDe,
   type GitDePlugin,
+  LINEAS_CORRER,
+  MAX_GUARDADO,
+  TIEMPO_CORRER_MS,
+  ultimasLineas,
 } from '../../compartido/plugins'
+import type { Pieza } from '../../compartido/plugins-piezas'
 import { escribirAtomico, leerDatos } from './escritura'
 import { correr, tieneRepo } from './git'
 
@@ -21,6 +29,8 @@ export interface FichaEnDisco {
   /** El texto de `plugin.json`; null si la carpeta no lo tiene o no se pudo leer. */
   texto: string | null
   conCodigo: boolean
+  /** La firma de su ficha y su código (PG-I2): si cambia, se recarga y uno apagado solo vuelve a probar. */
+  firma: string
 }
 
 async function existe(ruta: string): Promise<boolean> {
@@ -51,7 +61,20 @@ export async function leerFichas(proyecto: string): Promise<FichaEnDisco[]> {
     } catch {
       texto = null
     }
-    r.push({ carpeta: e.name, texto, conCodigo: await existe(join(carpeta, 'plugin.js')) })
+    // La firma lee la ficha y los `.js` de la carpeta (los que puede importar `plugin.js`).
+    const codigo: string[] = []
+    try {
+      for (const a of (await readdir(carpeta)).filter((x) => x.endsWith('.js')).sort())
+        codigo.push(a, await readFile(join(carpeta, a), 'utf8').catch(() => ''))
+    } catch {
+      // Sin permiso para listar: la firma es la de la ficha.
+    }
+    r.push({
+      carpeta: e.name,
+      texto,
+      conCodigo: await existe(join(carpeta, 'plugin.js')),
+      firma: firmaDe([texto ?? '', ...codigo]),
+    })
   }
   return r.sort((a, b) => a.carpeta.localeCompare(b.carpeta))
 }
@@ -156,4 +179,172 @@ export class ArchivoDePlugins {
     const fuera = Object.keys(todo.proyectos).filter((r) => !existentes.has(r))
     for (const r of fuera) await this.cambiar(r, () => ({}))
   }
+}
+
+/** Lo de un plugin en los datos de Iridium de esta PC: lo que guarda con `$.guardar` y su último panel. */
+interface DatosDeUno {
+  version: 1
+  guardado: Record<string, unknown>
+  panel: { piezas: Pieza[]; fecha: number } | null
+}
+
+const SIN_DATOS: DatosDeUno = { version: 1, guardado: {}, panel: null }
+
+/** `plugins-datos/<huella de la ruta>/<carpeta>.json` (diseño técnico › Datos): no viaja; quitar el plugin lo borra. */
+export class DatosDePlugins {
+  private cache = new Map<string, DatosDeUno>()
+  private colas = new Map<string, Promise<unknown>>()
+
+  constructor(private readonly carpeta: string) {}
+
+  private archivo(ruta: string, plugin: string): string {
+    const h = createHash('sha256').update(ruta.toLowerCase()).digest('hex').slice(0, 16)
+    return join(this.carpeta, h, `${plugin}.json`)
+  }
+
+  private async leer(ruta: string, plugin: string): Promise<DatosDeUno> {
+    const a = this.archivo(ruta, plugin)
+    const c = this.cache.get(a)
+    if (c) return c
+    const d =
+      (await leerDatos(a, (t) => {
+        const j = JSON.parse(t) as DatosDeUno
+        if (j?.version !== 1 || typeof j.guardado !== 'object' || j.guardado === null)
+          throw new Error('otra forma')
+        return { version: 1, guardado: j.guardado, panel: j.panel ?? null } satisfies DatosDeUno
+      })) ?? SIN_DATOS
+    this.cache.set(a, d)
+    return d
+  }
+
+  private cambiar(ruta: string, plugin: string, f: (d: DatosDeUno) => DatosDeUno): Promise<void> {
+    const a = this.archivo(ruta, plugin)
+    const hecho = (this.colas.get(a) ?? Promise.resolve()).then(async () => {
+      const nuevo = f(await this.leer(ruta, plugin))
+      this.cache.set(a, nuevo)
+      await mkdir(dirname(a), { recursive: true })
+      await escribirAtomico(a, JSON.stringify(nuevo))
+    })
+    this.colas.set(
+      a,
+      hecho.catch(() => {}),
+    )
+    return hecho
+  }
+
+  async recuperar(ruta: string, plugin: string, clave: string): Promise<unknown> {
+    const v = (await this.leer(ruta, plugin)).guardado[clave]
+    return v === undefined ? null : v
+  }
+
+  /** Guarda un valor (JSON); con más de 1 MB en total, no guarda y lo dice. */
+  guardar(ruta: string, plugin: string, clave: string, valor: unknown): Promise<void> {
+    return this.cambiar(ruta, plugin, (d) => {
+      const guardado = { ...d.guardado }
+      if (valor === null || valor === undefined) delete guardado[clave]
+      else guardado[clave] = JSON.parse(JSON.stringify(valor)) as unknown
+      if (JSON.stringify(guardado).length > MAX_GUARDADO)
+        throw new Error('lo guardado pasaría de 1 MB: guardá menos o borrá algo con guardar(clave, null)')
+      return { ...d, guardado }
+    })
+  }
+
+  async panel(ruta: string, plugin: string): Promise<{ piezas: Pieza[]; fecha: number } | null> {
+    return (await this.leer(ruta, plugin)).panel
+  }
+
+  guardarPanel(ruta: string, plugin: string, piezas: Pieza[], fecha: number): Promise<void> {
+    return this.cambiar(ruta, plugin, (d) => ({ ...d, panel: { piezas, fecha } }))
+  }
+
+  async borrar(ruta: string, plugin: string): Promise<void> {
+    const a = this.archivo(ruta, plugin)
+    this.cache.delete(a)
+    await rm(a, { force: true })
+  }
+}
+
+/** Lo que devuelve `$.correr`. */
+export interface ResultadoCorrer {
+  ok: boolean
+  codigo: number
+  salida: string
+}
+
+/** Corta un proceso y sus hijos (como Detener en las consolas). */
+function cortar(pid: number | undefined): void {
+  if (!pid) return
+  execFile('taskkill', ['/pid', String(pid), '/t', '/f'], { windowsHide: true }, () => {})
+}
+
+/**
+ * Corre un comando escondido para un plugin con acceso completo (D-262, diseño técnico › `$` › `correr`): `cmd` o
+ * PowerShell, en `cwd`, hasta 10 minutos, con las últimas 2000 líneas. `senal` lo frena (el plugin se apagó o se recargó).
+ */
+export function correrEscondido(
+  comando: string,
+  shell: 'cmd' | 'powershell',
+  cwd: string,
+  senal: AbortSignal,
+  tope = TIEMPO_CORRER_MS,
+): Promise<ResultadoCorrer> {
+  const env: Record<string, string> = {}
+  for (const [k, v] of Object.entries(process.env))
+    if (v !== undefined && k !== 'ELECTRON_RUN_AS_NODE') env[k] = v
+  return new Promise((resolver) => {
+    const hijo =
+      shell === 'powershell'
+        ? spawn(
+            'powershell.exe',
+            [
+              '-NoProfile',
+              '-NonInteractive',
+              '-ExecutionPolicy',
+              'Bypass',
+              '-Command',
+              // La salida en UTF-8, para que los acentos lleguen bien.
+              `[Console]::OutputEncoding = [Text.Encoding]::UTF8; ${comando}`,
+            ],
+            { cwd, env, windowsHide: true },
+          )
+        : spawn('cmd.exe', ['/d', '/s', '/c', `"${comando}"`], {
+            cwd,
+            env,
+            windowsHide: true,
+            windowsVerbatimArguments: true,
+          })
+    let salida = ''
+    const sumar = (d: Buffer) => {
+      salida += d.toString('utf8')
+      if (salida.length > 4_000_000) salida = ultimasLineas(salida, LINEAS_CORRER)
+    }
+    hijo.stdout?.on('data', sumar)
+    hijo.stderr?.on('data', sumar)
+    let motivo: string | null = null
+    const frenar = (m: string) => {
+      if (motivo) return
+      motivo = m
+      cortar(hijo.pid)
+    }
+    const reloj = setTimeout(() => frenar('pasó el tope de 10 minutos'), tope)
+    const alFrenar = () => frenar('el plugin se apagó o se recargó')
+    senal.addEventListener('abort', alFrenar, { once: true })
+    let listo = false
+    const terminar = (codigo: number, error?: string) => {
+      if (listo) return
+      listo = true
+      clearTimeout(reloj)
+      senal.removeEventListener('abort', alFrenar)
+      const texto = ultimasLineas(salida, LINEAS_CORRER)
+      const nota = motivo ?? error
+      resolver({
+        ok: codigo === 0 && !nota,
+        codigo,
+        salida: nota ? `${texto}${texto ? '\n' : ''}[Iridium: ${nota}]` : texto,
+      })
+    }
+    hijo.once('error', (e) => terminar(-1, `no se pudo correr: ${e.message}`))
+    hijo.once('close', (c) => terminar(c ?? -1))
+    if (senal.aborted) alFrenar()
+  })
 }

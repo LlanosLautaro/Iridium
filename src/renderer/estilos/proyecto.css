@@ -587,7 +587,54 @@
   flex-direction: column;
   gap: var(--esp-3);
 }
+/* El panel de un plugin con código (frente Plugins, PG-I2): sus piezas, una debajo de otra, con las de Iridium */
+.piezas-plugin {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.piezas-plugin.atenuado {
+  opacity: 0.55;
+}
+.texto-plugin {
+  margin: 0;
+  font: var(--estilo-cuerpo);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.numero-plugin {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+}
+.numero-plugin .valor {
+  font: var(--estilo-documento);
+  font-variant-numeric: tabular-nums;
+}
+.abre-fila {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--borde-fuerte);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.abre-fila:hover {
+  text-decoration-color: currentColor;
+}
+.error-plugin {
+  margin-bottom: var(--esp-4);
+}
+.error-plugin .acciones {
+  margin-left: auto;
+}
+
 /* Las descripciones de las skills del proyecto (R-8), en gris debajo del nombre */
+
 .script-desc {
   font-size: var(--tam-chico);
   line-height: 1.5;

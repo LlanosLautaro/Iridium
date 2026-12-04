@@ -150,7 +150,9 @@ describe('lo que se calcula sin disco', () => {
   })
 
   it('el frente de una copia está hecho cuando no le queda ningún paso ni rama por hacer (PA-9)', () => {
-    const p = (marca: string, ramas: { marca: string; ramas: never[] }[] = []) => ({ marca, ramas })
+    type Paso = { marca: string; ramas: Paso[] }
+    const p = (marca: string, ramas: Paso[] = []): Paso => ({ marca, ramas })
+
     expect(frenteHecho([])).toBe(false)
     expect(frenteHecho([p('hecho'), p('descartado')])).toBe(true)
     expect(frenteHecho([p('hecho'), p('viene')])).toBe(false)
