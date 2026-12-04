@@ -123,10 +123,13 @@ export function mensajePonerseAlDia(novedades: readonly NovedadFramework[]): str
   ].join('\n')
 }
 
+/** La clave de la cita de Ponerse al día: con ella ya citada, el aviso del chat no se repite (T-185). */
+export const CLAVE_PONERSE_AL_DIA = 'framework:ponerse-al-dia'
+
 /** Ponerse al día como cita (D-196): queda arriba del campo de la conversación del proyecto. */
 export function citaPonerseAlDia(novedades: readonly NovedadFramework[]): Cita {
   return {
-    clave: 'framework:ponerse-al-dia',
+    clave: CLAVE_PONERSE_AL_DIA,
     tipo: 'Framework',
     nombre: `Ponerse al día · ${cuentaNovedades(novedades.length)}`,
     texto: mensajePonerseAlDia(novedades),

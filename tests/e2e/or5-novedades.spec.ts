@@ -137,3 +137,28 @@ test('Ponerse al día desde Skills › Framework', async () => {
   await expect(win.locator('.compositor .citado')).toHaveText('Framework Ponerse al día · 1 novedad')
   await app.close()
 })
+
+// T-185 (R-150): en el chat del proyecto, el aviso de las novedades sin aplicar y su botón, que deja el pedido citado.
+test('el chat de un proyecto con novedades avisa y Ponerse al día queda citado', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const aviso = win.locator('.novedades-chat')
+  await expect(aviso).toContainText(
+    'El framework tiene 2 novedades sin aplicar en este proyecto: conviene ponerse al día.',
+  )
+  await win.screenshot({ path: 'test-results/or5-aviso-chat.png' })
+  await aviso.getByRole('button', { name: 'Ponerse al día' }).click()
+  await expect(win.locator('.compositor .citado')).toHaveText('Framework Ponerse al día · 2 novedades')
+  // Con el pedido ya citado, el aviso se va.
+  await expect(aviso).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/or5-aviso-chat-citado.png' })
+  await app.close()
+})
+
+test('el chat de un proyecto al día no avisa', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Gamma' }).click()
+  await expect(win.locator('.compositor')).toBeVisible()
+  await expect(win.locator('.novedades-chat')).toHaveCount(0)
+  await app.close()
+})

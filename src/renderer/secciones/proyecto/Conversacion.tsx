@@ -46,6 +46,7 @@ import {
   type FichaSesion,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
+import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
 import { type ConversacionVista, fichaDe, usarEstado, vistaDe } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
@@ -1058,6 +1059,14 @@ export function Conversacion({
   const paraElCampo = usarEstado((s) => s.paraElCampo[ruta])
   const soltarCampo = usarEstado((s) => s.soltarCampo)
   const citas = usarEstado((s) => s.citas[ruta]) ?? SIN_CITAS
+  // Ponerse al día en el chat (T-185, R-150): con novedades del framework sin aplicar, un aviso arriba del cuadro y el
+  // pedido citado en una conversación nueva (D-196). No en las copias en paralelo ni con el pedido ya citado.
+  const citarPonerseAlDia = usarEstado((s) => s.citarPonerseAlDia)
+  const novedades =
+    !general && !en && p.problema === null && !p.archivado && p.framework !== null && p.framework !== 'viejo'
+      ? (p.framework.novedades ?? [])
+      : []
+  const yaCitado = citas.some((x) => x.clave === CLAVE_PONERSE_AL_DIA)
   const quitarCita = usarEstado((s) => s.quitarCita)
   // Los adjuntos sin mandar (PA-2, PA-3): se guardan con lo escrito y no se pierden al cambiar de proyecto ni al cerrar.
   const adjuntos = usarEstado((s) => s.adjuntos[ruta]) ?? SIN_ADJUNTOS
@@ -1597,6 +1606,24 @@ export function Conversacion({
           </span>
           <button type="button" className="boton sin-fondo chico" onClick={nueva}>
             Nueva
+          </button>
+        </div>
+      )}
+
+      {novedades.length > 0 && !trabajando && !yaCitado && (
+        <div className="recuadro aviso retomar novedades-chat" role="note">
+          <Icono nombre="marca" />
+          <span className="cuerpo-recuadro">
+            El framework tiene {cuentaNovedades(novedades.length)} sin aplicar en este proyecto: conviene
+            ponerse al día.
+          </span>
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            title="Deja el pedido citado en una conversación nueva, sin enviar (D-196)"
+            onClick={() => citarPonerseAlDia(p.ruta, novedades)}
+          >
+            Ponerse al día
           </button>
         </div>
       )}
