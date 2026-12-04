@@ -14,11 +14,12 @@
 | 4. UX | hecho (D-257; ajustada a la C de Q-383, D-262) | `ux.md` |
 | 5. Diseño técnico | hecho (D-257; ajustado a la C de Q-383, D-262) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (sin piezas nuevas, `ux.md`) | — |
-| 7. Construcción | hecho (PG-I1 y PG-I2, D-265 y D-266; esperan Q-389 y Q-390) | este archivo |
+| 7. Construcción | en curso (PG-I1 y PG-I2 hechas y aprobadas, Q-389 y Q-390; sigue PG-I3, la vista propia, D-268) | este archivo |
 | 8. Calidad | hecho (2026-12-04, D-267: WebRTC cerrado, el panel con el teclado y el lector de pantalla, cuatro despiertos medidos; ver Calidad) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Tus pruebas, bien, y la vista propia elegida (2026-12-04, Q-389, Q-390, Q-391 A, D-268):** los plugins de botones y el panel con «Pruebas» andan como se pedía. Con Q-391 elegiste que un plugin pueda dibujar su propia pantalla (imágenes, íconos, tablas), con los colores y las piezas de Iridium ya cargados: la definición, la UX y el diseño técnico quedaron ajustados (`diseno-tecnico.md` › La vista propia). Sigue PG-I3; el lanzamiento, después.
 **Calidad hecha (2026-12-04, D-267); esperan tus pruebas, Q-389 y Q-390:** probé con la app abierta por dónde podría salir un plugin a internet sin permiso. Por casi todos los caminos no sale, pero **por WebRTC sí salía** (el mecanismo de las videollamadas del navegador: mandó paquetes a un servidor de prueba). Ya está cerrado y la prueba lo vigila. El panel ahora se entiende con lector de pantalla (los títulos, el estado de cada fila, de qué fila es cada «Quitar», el aviso cuando termina un botón) y el cuadro de confirmar se maneja entero con el teclado. Medido: cada plugin despierto ocupa unos 110 MB; con cuatro, Iridium suma unos 440 MB, y el quinto duerme al más quieto. Sigue el lanzamiento, cuando apruebes Q-389 y Q-390.
 **PG-I2 hecha (2026-12-04, D-266), el código de los plugins; espera tu prueba, Q-390:** un plugin ya puede tener su panel: lo que muestra lo dibuja Iridium con sus piezas (títulos, estados, números, listas, «hace 5 min»), al instante con lo último que mostró y al día cuando corre uno de sus botones. Su código corre encerrado en una página escondida, sin ver nada fuera de su proyecto, y se duerme solo al minuto sin uso. Si no contesta en 5 segundos o tira un error, su panel lo dice con **Reintentar** y **Pedir arreglo**; a la tercera seguida se apaga solo, con un aviso, y vuelve cuando la IA lo arregla. Uno con **acceso completo** corre PowerShell o cmd y sus filas pueden tener acciones («Desinstalar»), que piden confirmación si son peligrosas. Puede dar avisos (hasta 3 por minuto) y anda en carpetas simples, cuya IA ya sabe dónde está la guía. El ejemplo, «Pruebas», está en el propio Iridium: corre las pruebas o los tipos y muestra cuántas fallan y cuáles. Probado con la app abierta: un plugin que intenta usar Node, salir a internet, leer `C:\` o fuera de su proyecto, abrir una ventana o correr comandos sin permiso no lo logra. Al mirarlo con capturas aparecieron dos cosas, ya arregladas: los cuadros de confirmación quedaban debajo de los avisos en toda la app, y el botón de confirmar salía verde en vez de rojo.
 **PG-I1 hecha (2026-12-04, D-265), los plugins de botones; espera tu prueba, Q-389:** un plugin es una carpeta `.iridium/plugins/<nombre>/` con su ficha. Lo que la IA escribe en esta PC se prende solo: aparece el aviso «Alfa sumó el plugin Pruebas» (con **Apagar** y **Ver**) y una sección más en la barra del proyecto, después de Scripts, con sus botones; un botón corre en la consola de abajo, como Scripts. Lo que llega por git desde otra PC avisa «Beta tiene un plugin nuevo» y espera: **Ver** abre Ajustes › Este proyecto › Plugins con lo que agrega, qué corre cada botón, qué lee, a qué red sale y el acceso, y recién con **Prender** suma su sección. Si después llega un cambio que pide más (otro comando, un botón nuevo), vuelve a esperar y lo dice; si lo cambia la IA acá, sigue prendido. Apagado a mano sigue apagado. La IA de cada proyecto ya sabe escribirlos (`referencias/plugins.md` del framework) y el control revisa cada ficha al terminar su turno. Probado con repositorios de verdad (uno hecho acá, uno traído con `pull`, uno clonado, uno de una copia en paralelo) y con la app abierta (tres pruebas). Al mirarlo con capturas apareció que en Ajustes el nombre del plugin quedaba cortado y el cuadro se corría de costado: ya está arreglado (la lista va a todo el ancho). Sigue PG-I2, el código.
@@ -39,7 +40,10 @@
 - [x] PG-I1: plugins de botones (la ficha y su control, el framework, de dónde vino cada plugin, Ajustes › Plugins con Prender y la huella, la sección) (T-95, grande, sola)
 - [x] PG-I2: el código de los plugins y «Pruebas» de ejemplo (el anfitrión con el sandbox, `$` con el acceso completo, las piezas con acciones, las carpetas simples, las fallas) (T-95, grande, sola)
 - [x] La calidad del frente: revisar lo que cierra el anfitrión, el teclado y el lector de pantalla del panel, y varios plugins despiertos a la vez (T-95, mediano, sola; D-267)
-- [ ] Probar los plugins de botones y los de código (T-95, Q-389, Q-390)
+- [x] Probar los plugins de botones y los de código (T-95, Q-389, Q-390)
+- [x] Elegir si un plugin dibuja su propia pantalla (T-95, Q-391 A, D-268)
+- [ ] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, grande, sola)
+- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -51,8 +55,9 @@
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| PG-I1 | Plugins de botones: la ficha y su control, el framework, de dónde vino cada plugin, Ajustes › Plugins con Prender, Apagar y la huella, los avisos de sumado, de nuevo y de pide más, la sección con los botones | hecha (D-265), espera Q-389 |
-| PG-I2 | El código: el anfitrión con el sandbox, `$` con el acceso completo, las piezas con acciones por fila, las carpetas simples, despertar y dormir, las fallas y Pedir arreglo, la recarga, los avisos de un plugin y «Pruebas» | hecha (D-266), espera Q-390 |
+| PG-I1 | Plugins de botones: la ficha y su control, el framework, de dónde vino cada plugin, Ajustes › Plugins con Prender, Apagar y la huella, los avisos de sumado, de nuevo y de pide más, la sección con los botones | hecha (D-265), aprobada (Q-389) |
+| PG-I2 | El código: el anfitrión con el sandbox, `$` con el acceso completo, las piezas con acciones por fila, las carpetas simples, despertar y dormir, las fallas y Pedir arreglo, la recarga, los avisos de un plugin y «Pruebas» | hecha (D-266), aprobada (Q-390) |
+| PG-I3 | La vista propia: `"vista": "propia"`, la página en un `webview` de la sección con `__iridium.css`, la adopción en el anfitrión, `$.confirmar` y `$.abrir`, la guía y el control | pendiente (D-268) |
 
 ## Log de iteraciones
 - **PG-I1 (2026-12-04, avance solo):** `compartido/plugins.ts` (la ficha, contrato 1, con zod; la huella; `pideMas`; `origenPlugin`; `decidir`, `prender` y `apagar`), `infra/plugins.ts` (las fichas, lo que dice git de cada carpeta y `plugins.json`), `app/plugins.ts` (encontrar, prender, apagar y el plan de un botón con la ficha aprobada), la vigía de `.iridium/plugins/`, los canales del puente, la sección `plugin:<carpeta>` en la barra y la vista, `PanelPlugin.tsx`, `PluginsProyecto.tsx` en Ajustes › Este proyecto, los avisos en `Avisos.tsx`, la regla `plugins` del control y «Los plugins» con `referencias/plugins.md` en el framework. Pruebas: `tests/plugins.test.ts` (24, con repositorios de verdad) y `tests/e2e/pg1-plugins.spec.ts` (3). Criterios de UX verificados con la app abierta: PG-H1 (las cinco casillas), PG-H3 (el botón en la consola, la falla la dice la fila) y PG-H6 (Apagar saca la sección al instante; Prender la trae). Lo de PG-H2, H4, H5 y H7 es de PG-I2. Fuera de lo pedido: nada.
@@ -71,5 +76,5 @@
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
 
 ## Próximo paso
-Esperan tus pruebas, Q-389 (los plugins de botones) y Q-390 (el panel con «Pruebas»). Con las dos aprobadas, el lanzamiento (paso 9): subir el número del medio de la versión, cerrar el frente y anotarlo en Novedades.
-**Leer antes:** las respuestas de Q-389 y Q-390.
+PG-I3, la vista propia (D-268): `"vista": "propia"` en la ficha y su control, la página con `__iridium.css` y los archivos de la carpeta, el `webview` de la sección adoptado por el anfitrión, `$.confirmar` y `$.abrir`, la guía (`referencias/plugins.md`) y una prueba con la app abierta; después, el lanzamiento.
+**Leer antes:** `diseno-tecnico.md` › La vista propia; `src/main/plugins/pagina.ts`, `anfitrion.ts` y `PanelPlugin.tsx`.

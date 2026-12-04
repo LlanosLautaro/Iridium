@@ -1,7 +1,7 @@
 # Definición del módulo: Plugins
 
 **Fecha:** 2026-12-03
-**Estado:** aprobada (Q-383 C, D-262, 2026-12-03): lo escrito en esta PC se prende solo, lo que llega por git espera tu «Prender», y un plugin puede tener acceso completo a la PC.
+**Estado:** aprobada (Q-383 C, D-262, 2026-12-03): lo escrito en esta PC se prende solo, lo que llega por git espera tu «Prender», y un plugin puede tener acceso completo a la PC. Ajustada con Q-391 A (D-268, 2026-12-04): un plugin puede dibujar su propia pantalla.
 **Base:** `propuesta.md`; D-249 (Q-373 A: plugins propios de Iridium que muestran, hacen y avisan); `recursos/plugins/iridium/skills/iridium/referencias/modulos.md` › Plugins: el sistema y cada plugin.
 
 ## Objetivo del módulo
@@ -9,7 +9,7 @@ Que cada proyecto (o carpeta simple) pueda tener lo suyo dentro de Iridium sin s
 
 ## Criterios de éxito
 - Pedirle a la IA «haceme un botón que corra las pruebas y me muestre el resultado» termina en un plugin que aparece en el proyecto sin reiniciar Iridium.
-- Un plugin prendido se ve como parte de Iridium: con sus colores y sus piezas, no como una página pegada.
+- Un plugin prendido se ve como parte de Iridium: con sus piezas, o con su propia pantalla que arranca con los colores y las piezas de Iridium ya cargados (D-268), no como una página pegada.
 - Apagar un plugin lo saca de la vista y lo frena al instante, sin borrar nada; prenderlo lo trae igual que estaba.
 - Un plugin roto (que no carga, que se cuelga o que tira un error) no frena ni cuelga Iridium, ni a otro plugin, ni a la conversación: su lugar dice qué pasó, en una línea.
 - Un plugin sin acceso completo no puede leer ni cambiar nada fuera de su proyecto, ni los datos de Iridium; uno con acceso completo puede lo mismo que la IA en tu PC, y su ficha lo dice (D-262).
@@ -18,7 +18,7 @@ Que cada proyecto (o carpeta simple) pueda tener lo suyo dentro de Iridium sin s
 ## Cómo funciona (lo que no cambia)
 - **Vive en el proyecto.** Un plugin es una carpeta dentro del proyecto (o de una carpeta simple), con una ficha que dice cómo se llama, qué muestra, qué botones tiene, qué avisos da, qué puede tocar y con qué versión del contrato se escribió. Está en git: viaja con el proyecto a la otra PC y se ve en su historial.
 - **Lo escribe la IA.** El framework le explica cómo (como explica el resto de los formatos) y el control revisa su ficha. No hay tienda ni plugins de otros (D-249).
-- **El plugin dice qué, Iridium dice cómo.** El plugin entrega lo que hay que mostrar y lo que hacen sus botones; Iridium lo dibuja con su design system. Así se ve integrado y un cambio de diseño de Iridium le llega solo.
+- **El plugin elige cómo se ve** (D-268). Con las piezas, entrega lo que hay que mostrar e Iridium lo dibuja con su design system. Con su **vista propia**, dibuja lo que quiera (imágenes, íconos, tablas) en su sección, con los estilos de Iridium ya cargados: usando sus clases se ve integrado y un cambio de diseño de Iridium le llega solo.
 - **No pasa por la IA.** Mostrar, hacer y avisar no usan a Claude ni a Codex: andan igual con cualquiera y no gastan.
 - **Corre aparte.** Cada plugin corre separado de Iridium y de los demás plugins; si se cae, se cae solo él. Con acceso completo, lo que hace en la PC lo hace corriendo comandos, como la IA.
 

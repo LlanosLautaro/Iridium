@@ -136,6 +136,13 @@ Un cambio en la carpeta de un plugin despierto cierra su página y la abre de nu
 ### El control del framework
 Al terminar un turno, `app/control.ts` revisa cada `.iridium/plugins/*/plugin.json` del proyecto con `esquemaFicha`: lo mal escrito, un ícono que no existe, dos botones con el mismo `id`, un `abrir` que sale del proyecto, un contrato que esta Iridium no sostiene o que va a dejar. Lo devuelve como el resto (D-092). El código no se revisa: si falla, lo dice el plugin al correr.
 
+### La vista propia (D-268, PG-I3)
+1. **La ficha:** `"vista": "propia"` (o `"piezas"`, lo de siempre si no está). No entra en la huella: no da acceso.
+2. **La página:** la misma de siempre (`iridium-plugin://<carpeta>/__pagina.html`), que ahora enlaza `__iridium.css` (los tokens de `docs/diseno/tokens.css` y las piezas de `src/renderer/estilos/piezas.css`, tal cual, con un `body` que usa el fondo, la letra y el desplazamiento de Iridium) y sirve cualquier archivo de la carpeta del plugin (`.css`, `.svg`, `.png`…), no solo `.js`. La política de contenido suma `style-src` (el protocolo y en línea), `img-src` y `font-src` (el protocolo, `data:`, `blob:` y los orígenes de `red`).
+3. **A la vista:** la sección pide `pluginVista(ruta, carpeta)`; el proceso principal prepara la sesión de ese plugin (la misma partición de siempre) y devuelve la partición y la dirección, anotadas como esperadas. La sección monta un `<webview>` con esas dos. En `will-attach-webview`, un `webview` con partición de plugin solo se acepta si estaba esperado y con esa dirección, y se le fuerzan el preload de plugins, `sandbox`, `contextIsolation`, sin Node; en `did-attach-webview`, sin ventanas ni navegación, WebRTC sin UDP, y el anfitrión lo **adopta** como la página de ese plugin: cierra la escondida (si había, sin contar falla) y le manda sus eventos a esta. Al desmontarse, se cierra como un plugin que se duerme. El tamaño de letra sigue el de Iridium (`setZoomFactor`).
+4. **`$` en la vista propia:** `mostrar` se rechaza con un mensaje que lo explica; `confirmar({ texto, boton, peligro })` pasa por la ventana (el mismo cuadro de las acciones) y devuelve sí o no; `abrir(ruta)` abre un archivo del proyecto en Archivos, con la misma regla que `abrir` de una fila. `confirmar` y `abrir` también sirven con piezas.
+5. **Las fallas:** las mismas. Si la página del `webview` se cae, cuenta como falla y la sección muestra la línea de error con Reintentar (que lo vuelve a montar).
+
 ## Seguridad
 Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas (D-249). Con la C de Q-383 y el acceso completo (D-262), el anfitrión ya no cierra el acceso de todos: cuida que un plugin roto no tumbe Iridium y que lo que llega de otra PC no corra sin verlo. Cada promesa, con lo que la cumple:
 
@@ -147,7 +154,7 @@ Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas 
 | Ni los datos de Iridium ni la conversación por Iridium | Su sesión es aparte (sin cookies ni almacenamiento compartidos) y su puente solo tiene `$`; el anfitrión ignora los pedidos de su `webContents` a los canales de la ventana. Con acceso completo, un comando podría leer archivos de Iridium: riesgo aceptado (D-262) |
 | La red de su página, solo si su ficha lo dice | `webRequest` de su sesión deja pasar solo los orígenes de `red` (los comandos de uno con acceso completo no pasan por ahí); WebRTC, que no pasa por `webRequest`, va sin UDP y por un proxy que no existe, salvo `red` (D-267, `pg-calidad.spec.ts`) |
 | Una acción no se hace sin tu clic | `accionPlugin` sale solo de un clic sobre una fila que el plugin mostró; las peligrosas, con confirmación |
-| No tumba Iridium | Cada plugin en su página; el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML); sus comandos tienen tope de tiempo y de salida |
+| No tumba Iridium | Cada plugin en su página (también la del `webview` de la vista propia, que corre en su propio proceso, D-268); el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML); sus comandos tienen tope de tiempo y de salida |
 | No inunda | Tope de avisos, de tamaño de lo que lee, guarda y muestra |
 
 Riesgos aceptados: el sandbox protege de un error, no de alguien que busca una falla de Chromium (D-256); un plugin con acceso completo puede lo mismo que la IA en tu PC, y uno escrito acá corre sin aprobación (D-262). Si algún día hay plugins de otros, se vuelve a medir el perfil.

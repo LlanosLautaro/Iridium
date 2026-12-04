@@ -4598,3 +4598,20 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **Lo medido:** cada plugin despierto ocupa unos 110 MB en su propio proceso; con cuatro despiertos, Iridium suma unos 440 MB (de 690 MB a 1.030 MB en la prueba). El quinto duerme al más quieto, y volver a uno dormido lo despierta. Se queda el tope de cuatro (D-257).
 **Motivo:** la promesa de la ficha es que un plugin sale solo a lo que dice su `red`; sin esto, uno que lee el proyecto podía mandarlo afuera sin que se viera.
 **Consecuencias:** un plugin no puede usar WebRTC (videollamadas o conexiones entre PCs) ni con `red`: si algún día hace falta, va con su propio permiso. Queda como detalle menor que un botón de la cabecera, mientras corre, se desactiva y el foco del teclado se pierde (igual que en Scripts).
+
+## D-268 — Plugins: un plugin puede dibujar su propia pantalla en su sección, con el diseño de Iridium ya cargado
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente Plugins (T-95); cambia el punto 5 de D-262 y «El plugin dice qué, Iridium dice cómo» de la definición; el framework (`referencias/plugins.md`) y su control
+- **Hito o paso:** 10; vuelve a los pasos 2, 4 y 5 del frente (definición, UX y diseño técnico) y suma PG-I3
+- **Estado:** vigente
+
+**Contexto:** la IA de otro proyecto no pudo poner íconos en la lista de su plugin: Iridium solo dibuja sus piezas fijas y lo demás sale «Pieza mal formada» (Q-391). Las piezas se eligieron para cerrarle el acceso a un plugin (D-256); con el acceso completo (D-262) quedaron solo por cómo se ve, y el usuario esperaba que un plugin tuviera interfaz libre, como el resto de la app.
+**Decisión:** Q-391 A:
+1. **La vista propia:** con `"vista": "propia"` en su ficha, el plugin dibuja lo que quiera (HTML, imágenes, íconos, tablas) en su página, y esa página se ve en su sección, debajo de la cabecera con sus botones. Sin el campo (o `"vista": "piezas"`), sigue con las piezas: son el atajo para lo común.
+2. **Se ve como Iridium sin pedirlo:** la página trae cargados los tokens y las piezas de Iridium (`__iridium.css`: colores, letras, botones, filas, listas), así una pantalla escrita con esas clases se ve igual que el resto; puede sumar su propio CSS y sus imágenes (de su carpeta, `data:` o de su `red`).
+3. **Es la misma página del código, a la vista:** mientras la sección se ve, la página vive en un `webview` de la sección (con su sesión, su red cerrada, el sandbox y el preload de plugins, como la escondida); al dejar de verse se cierra, y los eventos que lleguen mientras tanto (un botón, un archivo, un aviso) despiertan la escondida como antes. Al volver, carga de nuevo y se dibuja con lo que guardó (`$.guardar`).
+4. **Lo de Iridium queda arriba:** el `webview` es parte de la pantalla, así que los menús, los avisos y los cuadros de Iridium se dibujan encima de él.
+5. **`$` suma tres:** `$.confirmar(…)` (el cuadro de confirmación de Iridium, para una acción peligrosa hecha desde su pantalla), `$.abrir(ruta)` (un archivo del proyecto en Archivos, como una fila de las piezas) y, en la vista propia, `$.mostrar` no se usa: dibuja en su `document`.
+6. **No cambia la huella:** pasar a la vista propia no da más acceso, así que no pide un «Prender» nuevo. El aislamiento, el tiempo por evento, las fallas con Reintentar y Pedir arreglo, el tope de cuatro despiertos y la red cerrada son los mismos.
+**Motivo:** que un plugin sea de verdad «un artifact que vive en el proyecto» (D-262): lo que necesita mostrar no espera a que Iridium sume una pieza, y se sigue viendo parte de la app porque arranca con su diseño.
+**Consecuencias:** la definición, la UX y el diseño técnico del frente se ajustan, y el criterio «se ve como parte de Iridium» pasa a cumplirse con los estilos cargados, no con piezas obligatorias. PG-I3 construye la vista propia; el lanzamiento del frente va después. Un plugin con vista propia puede verse distinto si su IA no usa las clases de Iridium: la guía (`referencias/plugins.md`) le pide usarlas.

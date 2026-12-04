@@ -912,3 +912,6 @@ Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita com
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
 Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frente que tiene una IA trabajando (el chat del proyecto, el avance solo o una copia en paralelo) el mismo ícono de Trabajando que tienen las pestañas. Útil con Trabajar en paralelo. Chico; va con PA-I6.
 Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA trabaja en este frente» al pasar el mouse y para el lector de pantalla. El frente de cada IA: el de su copia en paralelo, el del paso del avance solo, o, en el chat del proyecto, el del último documento de un frente (`docs/modulos/<frente>/`) que abrió; se va al terminar.
+
+## T-182 — necesito un repo "tienda iridium" que sería para que las apps creadas en iridium puedan publicarse, se compartiría entre todos los proyectos que publican de froma publica xd. que opinas de esto?
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04
