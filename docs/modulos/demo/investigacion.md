@@ -30,6 +30,31 @@ Las dos páginas buenas andan en el navegador: se agrega «Leche», se tacha y s
 4. **La elección del modelo anda como la definición:** en Claude, «haiku» encuentra primero el alias `haiku` (Haiku 5.5) antes de `claude-haiku-4-5`; en Codex, «luna» encuentra `gpt-6-luna` antes de `gpt-5.6-luna`. Las dos listas vienen con el más nuevo primero, y la demo se queda con el primero que coincide.
 5. La IA de la demo escribe una decisión (`D-1`) en el paso 4 sin que se le pida: está bien (es lo que hace el framework) y el paso 6 puede mostrarla en el Mapa.
 
+## La corrida con ideas libres (2026-12-04, D-269 › 7)
+Con la demo rehecha como guía, la idea es de la persona y el pedido viaja como la **ficha Demo** adjunta a su mensaje (`src/main/core/demo-pedidos.ts`, la misma que usará la app). `tools/probar-demo.ts` ahora hace lo que haría la persona: crea el proyecto con su nombre, manda la idea con la ficha citada, contesta como la Bandeja (la primera pregunta con la A, la segunda con la B, para ver que la página siga lo elegido) y toca **Continuar** (el mensaje de Seguí, en la misma conversación). Tres ideas con cada modelo barato; lo de cada corrida, con la captura de la página, en `corrida/libres/`.
+
+| Corrida | Preguntas (paso 3) | Continuar (paso 6) | IA en total | Uso | Tokens |
+|---|---|---|---|---|---|
+| Haiku · «Una página para la panadería de mi barrio» | 28 s; dos: qué se ve primero, qué puede hacer quien entra | 66 s; la página con el pedido por WhatsApp, tres casillas | 94 s | 5 horas: 29 → 30 % | 633 mil leídos de la caché, 41 mil escritos, 14 mil de salida |
+| Haiku · «Una página sobre mi banda favorita» | 34 s; dos: qué se ve primero, qué puede hacer | 51 s; portada y discos con favoritos que se guardan, tres casillas | 85 s | 30 → 30 % | 583 mil, 38 mil, 11 mil |
+| Haiku · «algo para ordenar mis recetas» | 34 s; dos: qué ve al abrir, qué puede hacer | 54 s; recetas por categoría, buscador y guardado; **cuatro casillas** | 88 s | 30 → 31 % | 621 mil, 39 mil, 13 mil |
+| Luna (Bajo) · panadería | 24 s; dos: qué va primero, la acción principal | 86 s; productos primero y Cómo llegar, tres casillas | 110 s | mes gratis: 2 → 3 % | 256 mil de entrada (202 mil de caché), 5 mil de salida |
+| Luna · banda | 29 s; **una sola** (qué va primero) | 82 s; la canción destacada con reproducir, tres casillas | 111 s | 3 → 4 % | 373 mil (333 mil), 4 mil |
+| Luna · recetas | 33 s; dos: qué ver primero, qué datos guardar | 65 s; lista, buscador y receta con ingredientes, tres casillas | 98 s | 4 → 5 % | 311 mil (286 mil), 4 mil |
+
+**Las seis, al primer intento:** el control no marcó nada en ningún turno; las preguntas salieron sobre la idea, con el formato, su recomendada y las opciones con su consecuencia; con Continuar, las dos IA procesaron las respuestas (la línea «Procesada» en cada una), armaron la página según lo elegido y dejaron la prueba con su formato. Las seis páginas abren en Edge sin errores (`tools/probar-paginas-demo.mjs`) y se ven bien; la tercera casilla de cada prueba nombra lo que se eligió.
+
+Lo que se aparta del molde, sin romper nada:
+1. **Luna hizo una sola pregunta** en la banda (la ficha dice «una o dos»). El globo del paso 6 decía «Contestaste las dos»: pasa a «Ya contestaste» (`ux.md` y la maqueta del paso 6). La máquina de pasos ya espera «todas las `Q-n` nuevas con su respuesta», sin un número fijo.
+2. **Haiku dejó cuatro casillas** en las recetas. La Bandeja lee las que haya; no hace falta corregirlo.
+3. **Sin el nombre de la banda en la idea, la página queda genérica** («Nombre de tu banda», «Tu banda favorita»). Es lo esperable con una idea de una línea; el ejemplo del globo del paso 3 ya invita a contar más.
+
+**Costo y tiempo:** con Haiku, de 85 a 94 s de IA y el período de 5 horas se movió dos puntos en las tres corridas; con Luna, de 98 a 111 s y **1 % del mes gratis por corrida** (2 → 5 % en tres). Lo peor medido, 86 s en un turno: los 4 minutos de «tardando» siguen con margen. Las corridas de D-258 leían la mitad de tokens de la caché porque la lista de compras era más chica que una página con diseño; sigue siendo poco.
+
+**La panadería con Haiku sirve para la versión grabada** (DE-I2): pide re-grabar con Haiku sobre la panadería y esta corrida es eso, con las dos preguntas, las respuestas A y B y la página armada; quedan los archivos de cada paso en `corrida/libres/claude-panaderia/`. Faltan las otras tres combinaciones de respuestas, que se arman de una plantilla al construir la grabada.
+
+**Conclusión:** las dos IA baratas siguen la ficha con ideas libres; no hace falta volver a preguntar (D-269 › 7). Se puede construir DE-I1 con la ficha tal como está.
+
 ## Lo que se recomienda para la UX y el diseño técnico
 1. **Los pedidos de la demo, con su molde:** el del paso 2 lleva las cuatro líneas de la decisión, la idea ya anotada y «no escribas código ni otras preguntas»; el del paso 4, procesar la respuesta (sacar la `Q-1` y la línea «Procesada») y las líneas de la prueba con tres casillas, la tercera según lo que contestó. Los textos de `tools/probar-demo.ts` son la base.
 2. **La sesión de la demo no suma «lo que te espera»** (ideas nuevas, novedades del framework): el pedido ya dice todo.

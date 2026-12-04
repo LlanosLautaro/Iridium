@@ -24,7 +24,7 @@ La UX pasó a ser una guía en dos partes con la idea de la persona (`ux.md`). L
 4. **La versión grabada** usa una idea de ejemplo, la página de una panadería: el guion trae la propuesta, las dos preguntas (colores y qué va primero) y la página armada según lo contestado (cuatro combinaciones, de una sola plantilla). Elegida desde el cartel, el paso 3 deja el ejemplo escrito en el compositor. Al pasar a ella a mitad, escribe lo del ejemplo hasta ese paso en el proyecto de la persona y el globo lo dice. Hace falta grabarla de nuevo con Haiku sobre la panadería (DE-I2).
 5. **Las marcas** son las de `ux.md` › Lo que el globo necesita encontrar (suman el botón Nuevo proyecto, el cuadro, el compositor, la línea en vivo, la pestaña, Continuar y los íconos de la barra).
 6. **Cortes y «tardando»** corren en los pasos 4 y 6 (antes, 2 y 4).
-7. **Antes de construir**, otra corrida con `tools/probar-demo.ts` con la ficha y tres ideas libres (una página de una panadería, una de una banda, «algo para ordenar mis recetas»), con Haiku y con Luna: que las preguntas salgan sobre la idea y con el formato, que con Continuar la prueba salga con su formato, y cuánto tarda y gasta. Si una IA barata no sigue el molde con ideas libres, se vuelve a preguntar.
+7. **Antes de construir**, otra corrida con `tools/probar-demo.ts` con la ficha y tres ideas libres (una página de una panadería, una de una banda, «algo para ordenar mis recetas»), con Haiku y con Luna: que las preguntas salgan sobre la idea y con el formato, que con Continuar la prueba salga con su formato, y cuánto tarda y gasta. Si una IA barata no sigue el molde con ideas libres, se vuelve a preguntar. **Hecha el 2026-12-04** (`investigacion.md` › La corrida con ideas libres): las seis corridas siguieron la ficha al primer intento; la ficha queda como está.
 
 ## Contrato con el núcleo
 ### Qué usa del núcleo
@@ -60,7 +60,7 @@ La UX pasó a ser una guía en dos partes con la idea de la persona (`ux.md`). L
 | Pieza | Qué hace |
 |---|---|
 | `src/main/core/demo.ts` | Reglas puras: los seis pasos y qué espera cada uno; la máquina de pasos (con lo que pasó, ¿avanza, se cortó o tarda?); elegir el modelo entre los disponibles; el estimado de cada familia; clasificar un corte a partir del final de turno |
-| `src/main/core/demo-pedidos.ts` | Los dos pedidos con su molde (D-258), sacados de `tools/probar-demo.ts`, que pasa a importarlos: la herramienta y la app mandan el mismo texto |
+| `src/main/core/demo-pedidos.ts` | La ficha Demo con su molde (D-258, D-269 › 3), como cita (`CITA_DEMO`); ya está y `tools/probar-demo.ts` la importa: la herramienta y la app mandan el mismo texto |
 | `src/main/motor/grabado.ts` | El motor grabado: un `crearMotorFalso` cuyo turno escribe los archivos del paso y cuenta lo que hace con las frases grabadas |
 | `recursos/demo/grabada/` | El guion: los archivos de `corrida/haiku/` por paso (con el número de la pregunta como marcador), la página con la A y con la B, y lo que «dice» la IA en cada turno |
 | `src/main/infra/demo.ts` | `demo.json` en los datos de Iridium (abajo) |

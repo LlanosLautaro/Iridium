@@ -1,0 +1,124 @@
+{
+  "ia": "claude",
+  "fecha": "2026-12-04T13:14:26.979Z",
+  "nombre": "Recetas",
+  "idea": "algo para ordenar mis recetas",
+  "modelos": [
+    "default · Default (recommended)",
+    "opus · Opus 5.5",
+    "fable · Fable 5.2",
+    "sonnet · Sonnet 5.5",
+    "haiku · Haiku 5.5",
+    "claude-fable-5-1 · Fable 5.1",
+    "claude-haiku-4-5-20251001 · Haiku 4.5",
+    "claude-sonnet-5 · Sonnet 5",
+    "claude-opus-5 · Opus 5",
+    "claude-fable-5 · Fable 5",
+    "claude-opus-4-8 · Opus 4.8",
+    "claude-opus-4-7 · Opus 4.7",
+    "claude-opus-4-6 · Opus 4.6",
+    "claude-sonnet-4-6 · Sonnet 4.6"
+  ],
+  "modelo": "haiku",
+  "esfuerzo": null,
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 33517,
+        "resultado": "ok",
+        "herramientas": 5,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 30,
+      "despues": 30
+    }
+  },
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué ve la persona al abrir la página?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Lista de recetas ordenada por categoría, con buscador arriba (es lo que se mira más seguido y se entiende sin explicación)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Formulario para agregar una receta, con la lista debajo",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    },
+    {
+      "codigo": "Q-2",
+      "pregunta": "¿Qué tiene que poder hacer con las recetas?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Solo ordenar y buscar una lista fija de ejemplo",
+          "recomendada": false
+        },
+        {
+          "letra": "B",
+          "texto": "Agregar, editar y borrar recetas guardadas en el navegador (sin cargar tus recetas la página no te sirve para ordenarlas)",
+          "recomendada": true
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Lista de recetas ordenada por categoría, con buscador arriba (es lo que se mira más seguido y se entiende sin explicación)",
+    "Q-2": "B) Agregar, editar y borrar recetas guardadas en el navegador (sin cargar tus recetas la página no te sirve para ordenarlas)"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 53943,
+        "resultado": "ok",
+        "herramientas": 7,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 30,
+      "despues": 31
+    }
+  },
+  "paso7": {
+    "indexHtml": "9014 bytes",
+    "procesadas": {
+      "Q-1": true,
+      "Q-2": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-3",
+        "pregunta": "Probá la página de recetas",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "Al abrir se ve «Mis recetas» con el buscador, el menú «Ordenar» y «+ Nueva receta» arriba, y el mensaje «Todavía no tenés recetas»",
+          "Cargá dos o tres recetas con categorías distintas: la lista se muestra agrupada, con un título por cada categoría",
+          "Cambiá el orden a tiempo o nombre, y el buscador filtra por nombre o por ingrediente",
+          "Cerrá y volvé a abrir el archivo: las recetas siguen ahí, porque se guardan en el navegador"
+        ]
+      }
+    ]
+  },
+  "conversacion": "47685ea9-775a-484c-af24-2cfd30d4e72e",
+  "tokens": {
+    "entrada": 32,
+    "escribir": 39094,
+    "leer": 620782,
+    "salida": 13309,
+    "respuestas": 15
+  },
+  "totalMs": 96620
+}

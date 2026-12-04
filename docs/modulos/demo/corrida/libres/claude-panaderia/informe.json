@@ -1,0 +1,123 @@
+{
+  "ia": "claude",
+  "fecha": "2026-12-04T13:10:44.991Z",
+  "nombre": "Panadería",
+  "idea": "Una página para la panadería de mi barrio",
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 27603,
+        "resultado": "ok",
+        "herramientas": 5,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 29,
+      "despues": 30
+    }
+  },
+  "modelos": [
+    "default · Default (recommended)",
+    "opus · Opus 5.5",
+    "fable · Fable 5.2",
+    "sonnet · Sonnet 5.5",
+    "haiku · Haiku 5.5",
+    "claude-fable-5-1 · Fable 5.1",
+    "claude-haiku-4-5-20251001 · Haiku 4.5",
+    "claude-sonnet-5 · Sonnet 5",
+    "claude-opus-5 · Opus 5",
+    "claude-fable-5 · Fable 5",
+    "claude-opus-4-8 · Opus 4.8",
+    "claude-opus-4-7 · Opus 4.7",
+    "claude-opus-4-6 · Opus 4.6",
+    "claude-sonnet-4-6 · Sonnet 4.6"
+  ],
+  "modelo": "haiku",
+  "esfuerzo": null,
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué se ve primero en la página?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Horario y dirección (es lo que más buscan los vecinos al entrar)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Productos del día (el pan recién salido, con precios)",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    },
+    {
+      "codigo": "Q-2",
+      "pregunta": "¿Qué tiene que poder hacer quien entra?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Solo ver información: horario, productos y contacto (es lo más simple y después se puede ampliar)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Armar un pedido y enviarlo por WhatsApp (más útil, pero más trabajo)",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Horario y dirección (es lo que más buscan los vecinos al entrar)",
+    "Q-2": "B) Armar un pedido y enviarlo por WhatsApp (más útil, pero más trabajo)"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 66093,
+        "resultado": "ok",
+        "herramientas": 9,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 30,
+      "despues": 30
+    }
+  },
+  "paso7": {
+    "indexHtml": "8779 bytes",
+    "procesadas": {
+      "Q-1": true,
+      "Q-2": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-3",
+        "pregunta": "Probá la página del pedido",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "Arriba, en naranja, aparecen el nombre, el horario y la dirección: es lo primero que se ve.",
+          "Con + y − cambian la cantidad de cada producto y el total; el botón de WhatsApp queda gris hasta que elegís algo.",
+          "Al tocar «Enviar pedido por WhatsApp» se abre WhatsApp con los productos, el total y tu nombre cargados."
+        ]
+      }
+    ]
+  },
+  "conversacion": "7aeb7521-7f54-49b2-95dc-9917b8fe54a7",
+  "tokens": {
+    "entrada": 32,
+    "escribir": 41394,
+    "leer": 633443,
+    "salida": 13810,
+    "respuestas": 15
+  },
+  "totalMs": 102171
+}

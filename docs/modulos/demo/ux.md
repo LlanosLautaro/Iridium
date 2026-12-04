@@ -50,7 +50,7 @@ El globo es un menú que habla: el fondo elevado, el borde fuerte, la sombra del
 | 3 | El proyecto abierto en la Bandeja; late el compositor, con la ficha **Demo** punteada (R-148) | «Este es el chat del proyecto: acá hablás con la IA. Contale qué te gustaría hacer, aunque todavía no lo tengas claro, y tocá **Enviar**.» · Un ejemplo: «una página para la panadería de mi barrio» o «una página sobre mi banda favorita». · La ficha Demo va adjunta: le pide a la IA que lo haga chico y te pregunte poco; nada se manda hasta que tocás Enviar. | Toca Enviar con algo escrito |
 | 4 | Late la línea en vivo de la conversación; la pestaña del proyecto con la ruedita | «La IA está trabajando. Esta línea dice qué hace en cada momento, y la ruedita en la pestaña también te avisa, aunque estés en otra parte.» · Tarda cerca de un minuto; cuando necesite que decidas algo, te deja preguntas en la Bandeja y la demo sigue sola. | Las preguntas llegan a la Bandeja |
 | 5 | La Bandeja con las preguntas sobre su idea; late la primera (R-149) | «Ya terminó; veamos qué sigue. La IA te dejó preguntas sobre tu idea: son decisiones tuyas. Elegí una opción en cada una y tocá **Enviar**.» · La marcada con ★ es la que recomienda la IA; si no sabés, elegí esa. | Todas quedan contestadas |
-| 6 | Late **Continuar**, arriba de la conversación | «Contestaste las dos. Tocá **Continuar** para que la IA siga con lo que elegiste.» · Ahora arma la página; tarda uno o dos minutos y cuando termine te deja una prueba. | La prueba llega a la Bandeja |
+| 6 | Late **Continuar**, arriba de la conversación | «Ya contestaste. Tocá **Continuar** para que la IA siga con lo que elegiste.» · Ahora arma la página; tarda uno o dos minutos y cuando termine te deja una prueba. | La prueba llega a la Bandeja |
 | 7 | La prueba en la Bandeja, que late; el globo trae **Abrir la página** | «La página está lista. Abrila, usala un poco y tildá lo que anduvo; si algo falla, escribilo en su nota. Después, **Enviar**.» · Así probás lo que hace la IA, con casillas y sin leer código; lo que falle, lo arregla ella. | La prueba queda contestada (aprobada o con algo que falla) |
 
 Mientras la IA trabaja en el paso 6, el globo suma la misma línea en vivo de la conversación (R-145), con el reloj.
@@ -96,7 +96,7 @@ Si la marca no está en pantalla (se cerró la conversación, se cambió de secc
 - **Al terminar o al saltar** (`demo-fin`): «Listo», una frase de lo que es Iridium y **Borrar** (a la papelera de Windows, y quita su conversación) o **Quedármelo** (principal: no borra nada sin pedirlo).
 
 ## Flujos
-1. Primera vez en una PC nueva → el cartel → Ver la demo → Nuevo proyecto → «Panadería» → Crear → escribe la idea → Enviar → la IA trabaja → contesta las dos preguntas → Continuar → la prueba → Abrir la página, tilda, Enviar → Frentes → Ideas → Docs → Git → Terminar → Quedármelo.
+1. Primera vez en una PC nueva → el cartel → Ver la demo → Nuevo proyecto → «Panadería» → Crear → escribe la idea → Enviar → la IA trabaja → contesta sus preguntas (una o dos) → Continuar → la prueba → Abrir la página, tilda, Enviar → Frentes → Ideas → Docs → Git → Terminar → Quedármelo.
 2. Con la IA trabajando en el paso 6, se corta → el globo en rojo → Seguir con la versión grabada → la página de ejemplo → paso 7.
 3. Sin sesión → el cartel → Ver la versión grabada → el paso 3 con la idea de ejemplo escrita → sigue igual.
 4. Un usuario de Iridium → Ajustes › Capacidades › Demo → Ver la demo → el cartel → sigue como el flujo 1, con un proyecto nuevo.

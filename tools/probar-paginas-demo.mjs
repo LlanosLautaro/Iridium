@@ -1,44 +1,28 @@
-// Frente Demo, la investigación: prueba en Edge (sin ventana) la página que dejó cada IA en tools/probar-demo.ts:
-// agrega «Leche», la tacha, recarga y mira que siga; guarda una captura en tools/salida/demo/<ia>-pagina.png.
-// Uso: node tools/probar-paginas-demo.mjs (después de las dos corridas)
+// Frente Demo: abre en Edge (sin ventana) la página que dejó cada corrida de tools/probar-demo.ts (la de
+// `tools/salida/demo/<ia>-<nombre>/paso-6/index.html`), anota los errores de JavaScript y guarda una captura de la
+// página entera en `tools/salida/demo/<ia>-<nombre>/pagina.png`. Las casillas de cada prueba se miran en la captura:
+// con una idea libre cada página es distinta. (La de D-258, que agregaba y tachaba «Leche», está en el historial.)
+// Uso: node tools/probar-paginas-demo.mjs (después de las corridas)
 
-import { resolve } from 'node:path'
+import { existsSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 
+const base = resolve('tools/salida/demo')
 const navegador = await chromium.launch({ channel: 'msedge' })
-for (const ia of ['claude', 'codex']) {
-  const ctx = await navegador.newContext()
+for (const corrida of readdirSync(base)) {
+  const pagina = join(base, corrida, 'paso-6', 'index.html')
+  if (!existsSync(pagina)) continue
+  const ctx = await navegador.newContext({ viewport: { width: 1100, height: 800 } })
   const p = await ctx.newPage()
   const errores = []
   p.on('pageerror', (e) => errores.push(String(e)))
-  await p.goto(pathToFileURL(resolve(`tools/salida/demo/${ia}/paso-4/index.html`)).href)
-  const campo = p.locator('input[type=text], input:not([type])').first()
-  await campo.fill('Leche')
-  await campo.press('Enter')
-  await p.waitForTimeout(200)
-  const visto = await p.getByText('Leche', { exact: true }).count()
-  // Tachar: un checkbox si hay, si no un clic en el texto.
-  const casilla = p.locator('input[type=checkbox]').first()
-  if (await casilla.count()) await casilla.check()
-  else await p.getByText('Leche', { exact: true }).first().click()
-  await p.waitForTimeout(200)
-  const tachado = await p.evaluate(() => {
-    const el = [...document.querySelectorAll('*')].find(
-      (e) => e.childElementCount === 0 && e.textContent.trim() === 'Leche',
-    )
-    let n = el
-    while (n) {
-      const s = getComputedStyle(n)
-      if (s.textDecorationLine.includes('line-through')) return true
-      n = n.parentElement
-    }
-    return false
-  })
-  await p.reload()
-  await p.waitForTimeout(200)
-  const sigue = await p.getByText('Leche', { exact: true }).count()
-  await p.screenshot({ path: `tools/salida/demo/${ia}-pagina.png` })
-  console.log(ia, JSON.stringify({ visto, tachado, sigueAlRecargar: sigue, errores }))
+  p.on('console', (m) => m.type() === 'error' && errores.push(m.text()))
+  await p.goto(pathToFileURL(pagina).href)
+  await p.waitForTimeout(500)
+  await p.screenshot({ path: join(base, corrida, 'pagina.png'), fullPage: true })
+  console.log(corrida, errores.length ? `errores: ${errores.join(' | ')}` : 'sin errores')
+  await ctx.close()
 }
 await navegador.close()

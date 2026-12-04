@@ -1,0 +1,113 @@
+{
+  "ia": "codex",
+  "fecha": "2026-12-04T13:16:55.028Z",
+  "nombre": "Recetas",
+  "idea": "algo para ordenar mis recetas",
+  "modelos": [
+    "codex:gpt-6-luna · GPT-6-Luna",
+    "codex:gpt-5.6-luna · GPT-5.6-Luna"
+  ],
+  "plan": "free",
+  "modelo": "codex:gpt-6-luna",
+  "esfuerzo": "low",
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 33348,
+        "resultado": "ok",
+        "herramientas": 5,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 4,
+      "despues": 4
+    }
+  },
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué querés ver primero?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Lista de recetas (permite recorrerlas enseguida)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Categorías de recetas",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    },
+    {
+      "codigo": "Q-2",
+      "pregunta": "¿Qué datos guardar de cada receta?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Nombre y preparación (alcanza para probar la idea)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Nombre, ingredientes y preparación",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Lista de recetas (permite recorrerlas enseguida)",
+    "Q-2": "B) Nombre, ingredientes y preparación"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 64699,
+        "resultado": "ok",
+        "herramientas": 7,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 4,
+      "despues": 5
+    }
+  },
+  "paso7": {
+    "indexHtml": "5754 bytes",
+    "procesadas": {
+      "Q-1": true,
+      "Q-2": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-3",
+        "pregunta": "Probá la lista de recetas con ingredientes",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "Se muestra la lista y el buscador permite filtrar recetas.",
+          "Se puede agregar una receta con ingredientes y preparación.",
+          "La lista y los campos reflejan las opciones elegidas."
+        ]
+      }
+    ]
+  },
+  "conversacion": "codex:01a24133-68c7-7d13-ad07-ada4d057fc2b",
+  "tokens": {
+    "input_tokens": 310943,
+    "cached_input_tokens": 286208,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 3827,
+    "reasoning_output_tokens": 70,
+    "total_tokens": 314770
+  },
+  "totalMs": 103922
+}

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panadería del Barrio</title>
+<style>
+  :root {
+    --fondo: #f3f4f6;
+    --papel: #ffffff;
+    --texto: #3b2a1e;
+    --texto-suave: #6b5444;
+    --acento: #a4501f;
+    --acento-oscuro: #7e3a12;
+    --borde: #ead9c3;
+    --verde: #2f6b3a;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo);
+    color: var(--texto);
+    line-height: 1.5;
+  }
+
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  /* Primero: horario y dirección (Q-1 = A) */
+  .encabezado {
+    background: var(--acento);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .encabezado h1 {
+    margin: 0 0 8px;
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+  .encabezado .horario {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .encabezado .direccion {
+    margin: 4px 0 0;
+    font-size: 1rem;
+  }
+
+  section {
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.3rem;
+    color: var(--acento-oscuro);
+  }
+
+  /* Pedido por WhatsApp (Q-2 = B) */
+  .producto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--borde);
+  }
+  .producto:last-of-type { border-bottom: none; }
+  .producto .info { flex: 1; }
+  .producto .nombre { font-weight: 600; margin: 0; }
+  .producto .precio { margin: 0; color: var(--texto-suave); font-size: 0.95rem; }
+
+  .cantidad {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cantidad button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--acento);
+    background: #ffffff;
+    color: var(--acento-oscuro);
+    font-size: 1.4rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .cantidad button:hover { background: #fbeee2; }
+  .cantidad output {
+    min-width: 28px;
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--verde);
+    outline-offset: 2px;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    margin: 16px 0 6px;
+  }
+  input[type="text"],
+  textarea {
+    width: 100%;
+    font: inherit;
+    padding: 12px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: #fffdf9;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-top: 16px;
+  }
+
+  .enviar {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--verde);
+    color: #ffffff;
+    font: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+  }
+  .enviar[disabled] {
+    background: #b9c4bb;
+    cursor: not-allowed;
+  }
+  .ayuda {
+    font-size: 0.9rem;
+    color: var(--texto-suave);
+    margin: 8px 0 0;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--texto-suave);
+    font-size: 0.95rem;
+    padding: 24px 0 8px;
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header class="encabezado">
+    <h1>Panadería del Barrio</h1>
+    <p class="horario">Lunes a sábado de 7 a 20 · Domingos de 8 a 13</p>
+    <p class="direccion">Calle Ejemplo 123, esquina Ejemplo</p>
+  </header>
+
+  <section aria-labelledby="titulo-pedido">
+    <h2 id="titulo-pedido">Hacé tu pedido</h2>
+    <p class="ayuda">Elegí cuántas unidades querés de cada cosa. Después se abre WhatsApp con el pedido listo para enviar.</p>
+
+    <div id="lista-productos"></div>
+
+    <form id="formulario" autocomplete="off">
+      <label for="nombre">Tu nombre</label>
+      <input type="text" id="nombre" name="nombre" placeholder="Ej.: María">
+
+      <label for="notas">Aclaraciones (opcional)</label>
+      <textarea id="notas" name="notas" placeholder="Ej.: pasó a buscar a las 18"></textarea>
+
+      <div class="total">
+        <span>Total aproximado</span>
+        <span id="total">$0</span>
+      </div>
+
+      <button type="submit" class="enviar" id="enviar" disabled>Enviar pedido por WhatsApp</button>
+      <p class="ayuda" id="aviso">Todavía no elegiste nada.</p>
+    </form>
+  </section>
+
+  <footer>
+    <p>Consultas: <strong>+54 9 11 0000-0000</strong></p>
+  </footer>
+
+</main>
+
+<script>
+  // ===== Datos de la panadería: cambiar acá =====
+  const NEGOCIO = {
+    whatsapp: "5491100000000", // número con código de país, sin + ni espacios
+    productos: [
+      { id: "frances",  nombre: "Pan francés (kilo)",   precio: 2500 },
+      { id: "medialuna", nombre: "Medialunas (docena)", precio: 4000 },
+      { id: "factura",  nombre: "Facturas (docena)",   precio: 4500 },
+      { id: "integral", nombre: "Pan integral",        precio: 3200 },
+      { id: "torta",    nombre: "Porción de torta",    precio: 1800 }
+    ]
+  };
+  // ==============================================
+
+  const cantidades = {};
+  NEGOCIO.productos.forEach(p => cantidades[p.id] = 0);
+
+  const lista = document.getElementById("lista-productos");
+  const totalEl = document.getElementById("total");
+  const enviarBtn = document.getElementById("enviar");
+  const avisoEl = document.getElementById("aviso");
+  const form = document.getElementById("formulario");
+  const nombreEl = document.getElementById("nombre");
+  const notasEl = document.getElementById("notas");
+
+  const pesos = n => "$" + n.toLocaleString("es-AR");
+
+  function dibujarProductos() {
+    NEGOCIO.productos.forEach(p => {
+      const fila = document.createElement("div");
+      fila.className = "producto";
+
+      const info = document.createElement("div");
+      info.className = "info";
+      const nombre = document.createElement("p");
+      nombre.className = "nombre";
+      nombre.id = "nombre-" + p.id;
+      nombre.textContent = p.nombre;
+      const precio = document.createElement("p");
+      precio.className = "precio";
+      precio.textContent = pesos(p.precio);
+      info.append(nombre, precio);
+
+      const control = document.createElement("div");
+      control.className = "cantidad";
+      const menos = document.createElement("button");
+      menos.type = "button";
+      menos.textContent = "−";
+      menos.setAttribute("aria-label", "Quitar uno de " + p.nombre);
+      const salida = document.createElement("output");
+      salida.id = "cant-" + p.id;
+      salida.setAttribute("aria-live", "polite");
+      salida.textContent = "0";
+      const mas = document.createElement("button");
+      mas.type = "button";
+      mas.textContent = "+";
+      mas.setAttribute("aria-label", "Agregar uno de " + p.nombre);
+
+      menos.addEventListener("click", () => cambiar(p.id, -1));
+      mas.addEventListener("click", () => cambiar(p.id, +1));
+
+      control.append(menos, salida, mas);
+      fila.append(info, control);
+      lista.append(fila);
+    });
+  }
+
+  function cambiar(id, delta) {
+    cantidades[id] = Math.max(0, cantidades[id] + delta);
+    document.getElementById("cant-" + id).textContent = cantidades[id];
+    actualizarTotal();
+  }
+
+  function elegidos() {
+    return NEGOCIO.productos.filter(p => cantidades[p.id] > 0);
+  }
+
+  function actualizarTotal() {
+    const items = elegidos();
+    const total = items.reduce((suma, p) => suma + p.precio * cantidades[p.id], 0);
+    totalEl.textContent = pesos(total);
+    enviarBtn.disabled = items.length === 0;
+    avisoEl.textContent = items.length === 0
+      ? "Todavía no elegiste nada."
+      : "Revisá el pedido y envialo cuando quieras.";
+  }
+
+  function armarMensaje() {
+    const lineas = ["Hola! Quiero hacer este pedido:"];
+    elegidos().forEach(p => {
+      lineas.push("- " + cantidades[p.id] + " x " + p.nombre);
+    });
+    const total = elegidos().reduce((s, p) => s + p.precio * cantidades[p.id], 0);
+    lineas.push("Total aproximado: " + pesos(total));
+    const nombre = nombreEl.value.trim();
+    if (nombre) lineas.push("A nombre de: " + nombre);
+    const notas = notasEl.value.trim();
+    if (notas) lineas.push("Aclaraciones: " + notas);
+    return lineas.join("\n");
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (elegidos().length === 0) return;
+    const url = "https://wa.me/" + NEGOCIO.whatsapp + "?text=" + encodeURIComponent(armarMensaje());
+    window.open(url, "_blank", "noopener");
+  });
+
+  dibujarProductos();
+  actualizarTotal();
+</script>
+</body>
+</html>

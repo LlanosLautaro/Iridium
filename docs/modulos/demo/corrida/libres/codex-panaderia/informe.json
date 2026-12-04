@@ -1,0 +1,113 @@
+{
+  "ia": "codex",
+  "fecha": "2026-12-04T13:12:50.851Z",
+  "nombre": "Panadería",
+  "idea": "Una página para la panadería de mi barrio",
+  "modelos": [
+    "codex:gpt-6-luna · GPT-6-Luna",
+    "codex:gpt-5.6-luna · GPT-5.6-Luna"
+  ],
+  "plan": "free",
+  "modelo": "codex:gpt-6-luna",
+  "esfuerzo": "low",
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 24366,
+        "resultado": "ok",
+        "herramientas": 3,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 2,
+      "despues": 3
+    }
+  },
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué debería mostrar primero?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Productos recién hechos (despierta interés enseguida)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Horarios y ubicación",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    },
+    {
+      "codigo": "Q-2",
+      "pregunta": "¿Qué acción principal debería ofrecer?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Consultar por WhatsApp (permite preguntar o encargar)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Ver cómo llegar",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Productos recién hechos (despierta interés enseguida)",
+    "Q-2": "B) Ver cómo llegar"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 85994,
+        "resultado": "ok",
+        "herramientas": 7,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 3,
+      "despues": 3
+    }
+  },
+  "paso7": {
+    "indexHtml": "8132 bytes",
+    "procesadas": {
+      "Q-1": true,
+      "Q-2": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-3",
+        "pregunta": "Probá la página de la panadería",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "Se ven los productos recién hechos antes de las tarjetas de productos.",
+          "El botón «Cómo llegar» abre indicaciones en Google Maps.",
+          "La página se adapta a una pantalla angosta y mantiene visibles las elecciones: productos primero y cómo llegar como acción principal."
+        ]
+      }
+    ]
+  },
+  "conversacion": "codex:01a2412f-b499-70f2-b1de-f56cab738941",
+  "tokens": {
+    "input_tokens": 256401,
+    "cached_input_tokens": 201600,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 4800,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 261201
+  },
+  "totalMs": 117141
+}

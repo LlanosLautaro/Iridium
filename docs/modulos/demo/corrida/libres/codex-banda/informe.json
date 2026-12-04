@@ -1,0 +1,93 @@
+{
+  "ia": "codex",
+  "fecha": "2026-12-04T13:14:52.710Z",
+  "nombre": "Banda",
+  "idea": "Una página sobre mi banda favorita",
+  "modelos": [
+    "codex:gpt-6-luna · GPT-6-Luna",
+    "codex:gpt-5.6-luna · GPT-5.6-Luna"
+  ],
+  "plan": "free",
+  "modelo": "codex:gpt-6-luna",
+  "esfuerzo": "low",
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 28849,
+        "resultado": "ok",
+        "herramientas": 4,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 3,
+      "despues": 4
+    }
+  },
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué debería mostrar primero?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Una canción destacada (transmite rápido su sonido)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Una breve historia de la banda",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Una canción destacada (transmite rápido su sonido)"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 82041,
+        "resultado": "ok",
+        "herramientas": 7,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 4,
+      "despues": 4
+    }
+  },
+  "paso7": {
+    "indexHtml": "5612 bytes",
+    "procesadas": {
+      "Q-1": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-2",
+        "pregunta": "Probá la página de tu banda favorita",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "La portada muestra el nombre genérico, la ilustración y el texto de presentación.",
+          "El botón cambia entre reproducir y pausar el adelanto.",
+          "La canción destacada aparece primero, como elegiste."
+        ]
+      }
+    ]
+  },
+  "conversacion": "codex:01a24131-8ae0-75f0-9cb2-ef91ddf1070a",
+  "tokens": {
+    "input_tokens": 373086,
+    "cached_input_tokens": 332800,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 4120,
+    "reasoning_output_tokens": 308,
+    "total_tokens": 377206
+  },
+  "totalMs": 117312
+}

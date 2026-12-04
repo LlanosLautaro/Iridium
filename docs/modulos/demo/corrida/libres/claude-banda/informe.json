@@ -1,0 +1,123 @@
+{
+  "ia": "claude",
+  "fecha": "2026-12-04T13:12:48.906Z",
+  "nombre": "Banda",
+  "idea": "Una página sobre mi banda favorita",
+  "modelos": [
+    "default · Default (recommended)",
+    "opus · Opus 5.5",
+    "fable · Fable 5.2",
+    "sonnet · Sonnet 5.5",
+    "haiku · Haiku 5.5",
+    "claude-fable-5-1 · Fable 5.1",
+    "claude-haiku-4-5-20251001 · Haiku 4.5",
+    "claude-sonnet-5 · Sonnet 5",
+    "claude-opus-5 · Opus 5",
+    "claude-fable-5 · Fable 5",
+    "claude-opus-4-8 · Opus 4.8",
+    "claude-opus-4-7 · Opus 4.7",
+    "claude-opus-4-6 · Opus 4.6",
+    "claude-sonnet-4-6 · Sonnet 4.6"
+  ],
+  "modelo": "haiku",
+  "esfuerzo": null,
+  "paso3": {
+    "vueltas": [
+      {
+        "ms": 33618,
+        "resultado": "ok",
+        "herramientas": 4,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 30,
+      "despues": 30
+    }
+  },
+  "preguntas": [
+    {
+      "codigo": "Q-1",
+      "pregunta": "¿Qué se ve primero al abrir la página?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Portada grande con el nombre y una frase (en un segundo se entiende de qué banda es la página)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Lista de discos o canciones con sus datos (recomendada solo si lo que más importa son los temas, no la imagen)",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    },
+    {
+      "codigo": "Q-2",
+      "pregunta": "¿Qué tiene que poder hacer la persona en la página?",
+      "tipo": "decisión",
+      "opciones": [
+        {
+          "letra": "A",
+          "texto": "Solo leer y mirar (es la versión más chica y la que más rápido queda lista para probar)",
+          "recomendada": true
+        },
+        {
+          "letra": "B",
+          "texto": "Marcar favoritos con un contador",
+          "recomendada": false
+        }
+      ],
+      "puntos": []
+    }
+  ],
+  "elegidas": {
+    "Q-1": "A) Portada grande con el nombre y una frase (en un segundo se entiende de qué banda es la página)",
+    "Q-2": "B) Marcar favoritos con un contador"
+  },
+  "paso6": {
+    "vueltas": [
+      {
+        "ms": 51364,
+        "resultado": "ok",
+        "herramientas": 7,
+        "control": []
+      }
+    ],
+    "uso": {
+      "antes": 30,
+      "despues": 30
+    }
+  },
+  "paso7": {
+    "indexHtml": "5434 bytes",
+    "procesadas": {
+      "Q-1": true,
+      "Q-2": true
+    },
+    "preguntas": [
+      {
+        "codigo": "Q-3",
+        "pregunta": "Probá la página de la banda",
+        "tipo": "prueba",
+        "opciones": [],
+        "puntos": [
+          "Arriba hay una portada grande con el nombre de la banda y una frase",
+          "Debajo hay seis discos; al tocar «☆ Marcar» cambia a «★ Favorito» y la tarjeta se pone con borde rosa",
+          "El contador «Favoritos» sube y baja con cada marca, y sigue igual si recargás la página"
+        ]
+      }
+    ]
+  },
+  "conversacion": "7f58372f-8831-48b8-aba5-27ea2357a6f5",
+  "tokens": {
+    "entrada": 30,
+    "escribir": 37890,
+    "leer": 583256,
+    "salida": 11283,
+    "respuestas": 14
+  },
+  "totalMs": 93188
+}
