@@ -131,7 +131,7 @@ test('el contexto de la conversación y el modelo y el esfuerzo del proyecto, qu
   const detalle = win.locator('.detalle-ctx')
   await expect(detalle).toContainText('170.000 de 200.000 tokens')
   await expect(detalle.locator('.desglose')).toContainText('La conversación')
-  await expect(detalle.locator('.desglose')).toContainText('CLAUDE.md y memoria')
+  await expect(detalle.locator('.desglose')).toContainText('Instrucciones y memoria')
   await expect(detalle.locator('.cache')).toContainText('Vence en 1 h')
   await win.waitForTimeout(300)
   await win.screenshot({ path: 'test-results/d060-contexto.png' })

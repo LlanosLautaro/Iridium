@@ -5,6 +5,7 @@ import {
   fallaDe,
   herramientasDe,
   INSTRUCCION_UTF8_CODEX,
+  instruccionDeCodex,
   mensajesDeHilo,
   type TransporteCodex,
 } from '../src/main/motor/codex'
@@ -227,6 +228,41 @@ describe('Codex: una conversación', () => {
       { tipo: 'turno', resultado: 'ok', motivo: null, sigue: false },
       { tipo: 'cerrada' },
     ])
+  })
+
+  it('suma las instrucciones globales del usuario a la de Iridium, al empezar y al retomar (D-263)', async () => {
+    const s = servidor()
+    const motor = crearMotorCodex({
+      transporte: () => s.transporte,
+      instruccionesUsuario: async () => '﻿# Instrucciones globales\n- Hablame en español.\n',
+    })
+    await unTurno(motor)
+    await unTurno(motor, 'codex:h1')
+    for (const metodo of ['thread/start', 'thread/resume']) {
+      const instruccion = s.pedidos.find((p) => p.method === metodo)?.params.developerInstructions
+      expect(instruccion).toBe(
+        `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX}\n\nLas instrucciones del usuario para cualquier proyecto:\n\n# Instrucciones globales\n- Hablame en español.`,
+      )
+    }
+  })
+
+  it('sin instrucciones globales (o si no se pueden leer), solo la de Iridium', async () => {
+    expect(instruccionDeCodex('Trabajás desde Iridium.', null)).toBe(
+      `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX}`,
+    )
+    expect(instruccionDeCodex('Trabajás desde Iridium.', '  \n')).toBe(
+      `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX}`,
+    )
+    const s = servidor()
+    await unTurno(
+      crearMotorCodex({
+        transporte: () => s.transporte,
+        instruccionesUsuario: () => Promise.reject(new Error('no')),
+      }),
+    )
+    expect(s.pedidos.find((p) => p.method === 'thread/start')?.params.developerInstructions).toBe(
+      `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX}`,
+    )
   })
 
   it('retoma la conversación de Codex con su id sin el prefijo', async () => {

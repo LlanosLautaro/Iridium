@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I5 hecha (2026-12-03, avance solo):** las instrucciones de cada proyecto van en `AGENTS.md`, que leen Claude y Codex (D-263). **Nuevo proyecto** lo crea con ese nombre; el framework, su plantilla y Pasar al framework hablan de `AGENTS.md`; los proyectos con `CLAUDE.md` tienen la novedad «Las instrucciones de la IA van en AGENTS.md» para Ponerse al día; Ideas y Skills se pasan solas; Codex recibe además tus instrucciones globales (`~/.claude/CLAUDE.md`). Este proyecto ya está en `AGENTS.md`. Espera Q-386; después, el MCP de Iridium (T-118).
+
 **Elegido en Q-385 (2026-12-03, D-263):** B, con tu nota: en vez de un ajuste por conversación, las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA (el Claude Code de Iridium lo carga cuando no hay `CLAUDE.md`: comprobado en su programa). Las tuyas siguen en `~/.claude/CLAUDE.md` e Iridium se las pega a Codex. Después, el MCP de Iridium (T-118).
 
 **Propuesta para Codex escrita (2026-12-03, avance solo):** `propuesta-cualquier-ia.md`. Codex ya recibe la instrucción de Iridium y las dos skills; le faltan los dos `CLAUDE.md`, el del proyecto y el tuyo (lo comprobó Codex mismo, sin gastar: solo carga `AGENTS.md`). Se arregla con un ajuste por conversación, sin tocar archivos. Un MCP de Iridium serviría para anotar con formato y buscar en la biblioteca, no para las instrucciones. Elegís en Q-385 (recomendada B: primero lo chico, después el MCP).
@@ -59,7 +61,8 @@
 - [x] Elegir qué sigue: que lo que sabe Iridium llegue igual a cualquier IA (Q-380 A, D-259)
 - [x] Proponer cómo llega lo que sabe Iridium a Claude y a Codex: qué le falta hoy a Codex, y si va con un MCP propio de Iridium, con la instrucción de la sesión o con las dos (T-176, T-118, mediano, sola; `propuesta-cualquier-ia.md`)
 - [x] Elegir cómo llega (Q-385 B, D-263)
-- [ ] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
+- [x] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
+- [ ] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386)
 - [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
 - [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
@@ -80,6 +83,7 @@
 | PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
 | PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | hecha (Q-355, provisional) |
 | PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | hecha (Q-362) |
+| PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha, espera Q-386 |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -158,6 +162,19 @@
 
 **Verificado:** `pnpm typecheck`, `pnpm lint` sin errores; Vitest 1420 pasan (dos de tiempo, la del avance con varios a la vez y la ventanita de actualizar, fallaron con la suite cargada y pasan solas); `pl4-biblioteca.spec.ts` entero (4 pasan), la única de Playwright que toca la Biblioteca.
 
+### PL-I5 — Las instrucciones de cada proyecto en AGENTS.md
+**Leer antes:** `decisiones.md` › D-263; `propuesta-cualquier-ia.md`.
+**Hecho (2026-12-03, avance solo):**
+- El framework: `SKILL.md` (quién te abre: Claude o Codex; el proyecto nuevo, el chat general y las herramientas de la IA, en `AGENTS.md`; un proyecto no lleva `CLAUDE.md`, porque con los dos Claude lee solo ese), `plantillas/instrucciones-ia.md` se guarda como `AGENTS.md`, y `pasar-al-framework.md` pasa el `CLAUDE.md` a `AGENTS.md`.
+- La novedad «Las instrucciones de la IA van en AGENTS.md» (`Solo si: CLAUDE.md`): el texto pasa tal cual y `CLAUDE.md` se borra; lo que los documentos dicen que va en `CLAUDE.md` pasa a decir `AGENTS.md`.
+- Lo que Iridium crea: **Nuevo proyecto** escribe `AGENTS.md`; Ideas y Skills se crean con `AGENTS.md` y, si tienen solo el `CLAUDE.md` de antes, se renombra con su texto al listar (con los dos, no toca nada); las instrucciones de esos chats lo nombran. La vigilancia de Skills mira los dos nombres; en el desglose del contexto, «CLAUDE.md y memoria» pasa a «Instrucciones y memoria».
+- Codex recibe tus instrucciones globales: Iridium lee `~/.claude/CLAUDE.md` al empezar o retomar cada conversación de Codex y las suma a su instrucción («Las instrucciones del usuario para cualquier proyecto»); si no está o no se puede leer, va sin ellas.
+- Este proyecto: `CLAUDE.md` pasó a `AGENTS.md` y `05-arquitectura.md` lo nombra así. Su `**Framework:**` no se adelanta: «Los números los da Iridium» sigue esperando Ponerse al día.
+
+**Criterios verificados:** con el Codex real y sin gastar (`spikes/S-10-codex/fuentes.mjs`), una conversación en este proyecto carga su `AGENTS.md` sin ningún ajuste. Que Claude lo carga sin `CLAUDE.md` está comprobado en su programa (D-263); con uso, en Q-386.
+
+**Pruebas:** `tests/pl5-agents.test.ts` (el framework, la plantilla, Pasar al framework, la novedad solo para quien tiene `CLAUDE.md`, Ideas y Skills); `motor-codex` (las instrucciones globales al empezar y al retomar, con BOM, vacías o sin poder leerlas); `d083` (el `CLAUDE.md` de antes pasa a `AGENTS.md`; con los dos no se toca); `r7-r8`, `sk1`, `d060` y `or-novedades` al día. Vitest entero: todo en verde salvo las de tiempo conocidas (paralelo, GitHub, la ventanita, armar), que pasan solas. E2E de lo tocado (`d083`, `i6-uso`, `in1-ideas`, `r7-r8`): 24 pasan. Typecheck sin errores; lint sin errores en lo tocado (el resto del repo ya tenía avisos de formato).
+
 ## Próximo paso
-Espera Q-385 (cómo llega lo que sabe Iridium a Codex). Con la respuesta, registrar la decisión y armar la iteración: con A o B, que Codex reciba los dos `CLAUDE.md` y el framework no diga «Claude Code» cuando es Codex (chico, sola); con B, después el MCP (T-118).
-**Leer antes:** `propuesta-cualquier-ia.md`, la respuesta de Q-385.
+Espera Q-386 (probar `AGENTS.md` con Claude y con Codex). Mientras tanto, lo que sigue del frente es el MCP de Iridium (T-118, mediano): buscar en la biblioteca, anotar con número y formato, y revisar con el control, para Claude y Codex; arranca con su diseño técnico.
+**Leer antes:** `decisiones.md` › D-263; `propuesta-cualquier-ia.md` › Lo que la instrucción no alcanza.

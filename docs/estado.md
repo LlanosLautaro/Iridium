@@ -63,6 +63,13 @@
 **2026-12-03, cómo va a hablar el celular con tu PC** (avance solo, Android, D-255): Iridium abre una puerta solo para tu red privada de Tailscale, y solo tu celular emparejado entra, con una clave que recibe al escanear el código (Quitar en Ajustes › Celular se la saca al instante). Lo que contestás o anotás en el celular pasa por el mismo camino que en la PC. Los avisos van por un servidor de avisos dentro de Iridium, sin Google ni terceros. Falta que elijas con qué se escribe la app, en Q-382. Antes de construir hacen falta Tailscale en la PC y el celular, y Java con el SDK de Android en la PC.
 
 ## Preguntas abiertas
+- **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
+  - [ ] La tarjeta del proyecto con `CLAUDE.md` dice que tiene una novedad del framework, y **Ponerse al día** lo deja con `AGENTS.md` y sin `CLAUDE.md`
+  - [ ] Después, **Seguí** con Claude lee `docs/estado.md` y sigue el Próximo paso como antes
+  - [ ] Con Codex elegido, **Seguí** también lee `docs/estado.md`, y te responde en español explicando por consecuencias, sin que se lo pidas
+
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
@@ -92,7 +99,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por PA-I6 de En paralelo: el chat del proyecto se pone al día con lo que juntaron las copias, el avance solo y Novedades con las copias y la calidad de la parte 3 (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, en Biblioteca, las instrucciones de cada proyecto en `AGENTS.md` (D-263); NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
+Lo que va solo en cada frente, empezando por PA-I6 de En paralelo: el chat del proyecto se pone al día con lo que juntaron las copias, el avance solo y Novedades con las copias y la calidad de la parte 3 (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
 **Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
 
 ## Hitos con huecos aceptados

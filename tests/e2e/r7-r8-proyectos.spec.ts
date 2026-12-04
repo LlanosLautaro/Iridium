@@ -238,7 +238,7 @@ test('Nuevo proyecto crea la carpeta con la plantilla básica y la abre, sin la 
   expect(await readFile(join(raiz, 'Delta', 'docs', 'estado.md'), 'utf8')).toContain(
     '0 — Idea cruda — en curso',
   )
-  expect((await stat(join(raiz, 'Delta', 'CLAUDE.md'))).isFile()).toBe(true)
+  expect((await stat(join(raiz, 'Delta', 'AGENTS.md'))).isFile()).toBe(true)
   // La IA no arranca: la conversación queda vacía, esperando lo que le cuente el usuario.
   await expect(win.locator('.turno')).toHaveCount(0)
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Delta' })).not.toContainText('Trabajando')

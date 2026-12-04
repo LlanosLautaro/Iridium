@@ -47,3 +47,7 @@ En la cabecera del `estado.md` de cada frente en curso o con un paso `[ ]` en su
 
 ## 2026-12-03 — Los números los da Iridium
 Desde ahora, cada `Q-n`, `D-n` y `T-n` nuevo sale del comando `iridium-numero` (`SKILL.md` › Códigos y citas › Los números), que Iridium pone en la terminal de cada conversación; así dos IA que trabajan en el mismo proyecto nunca sacan el mismo. No hay nada que cambiar en lo escrito: si el control marca una `Q-n` o una `D-n` repetidas, la más nueva lleva otro número y se cambia donde se la cita.
+
+## 2026-12-03 — Las instrucciones de la IA van en AGENTS.md
+Solo si: CLAUDE.md
+Las instrucciones del proyecto para la IA pasan de `CLAUDE.md` a `AGENTS.md` en la raíz, el archivo que leen Claude y Codex: el texto pasa tal cual y `CLAUDE.md` se borra (con los dos, Claude lee solo `CLAUDE.md` y Codex solo `AGENTS.md`; si ya hay un `AGENTS.md`, se juntan en uno sin repetir). Donde los documentos del proyecto dicen que algo va o está en el `CLAUDE.md` (las herramientas de la IA, las reglas), pasa a decir `AGENTS.md`; lo que lo nombra como historia (decisiones, exploración) queda. Si una regla nombra a «Claude» cuando vale para cualquier IA, decí «la IA».

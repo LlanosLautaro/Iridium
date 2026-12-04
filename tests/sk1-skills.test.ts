@@ -130,6 +130,7 @@ describe('cambianSkills (vigilancia)', () => {
     expect(cambianSkills('Skills\\skills\\hitos-desarrollo-app\\SKILL.md')).toBe(true)
     expect(cambianSkills('Alfa\\docs\\README.md')).toBe(true)
     expect(cambianSkills('Alfa\\CLAUDE.md')).toBe(true)
+    expect(cambianSkills('Alfa\\AGENTS.md')).toBe(true)
     expect(cambianSkills('Alfa\\docs\\estado.md')).toBe(false)
     expect(cambianSkills('Alfa\\src\\CLAUDE.md')).toBe(false)
     expect(cambianSkills('Skills\\docs\\estado.md')).toBe(false)

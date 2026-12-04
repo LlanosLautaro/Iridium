@@ -1346,7 +1346,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
 
       const config: Options = {
         cwd: carpeta,
-        // Las del usuario y las del proyecto: así cargan las skills, `CLAUDE.md` y la guía (05-arquitectura.md › Seguí).
+        // Las del usuario y las del proyecto: así cargan las skills, el `AGENTS.md` (o `CLAUDE.md`) y la guía (05-arquitectura.md › Seguí).
         settingSources: ['user', 'project', 'local'],
         permissionMode: 'bypassPermissions',
         allowDangerouslySkipPermissions: true,

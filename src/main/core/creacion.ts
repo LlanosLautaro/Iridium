@@ -3,6 +3,9 @@
 import type { TipoProyecto } from '../../compartido/tipos-proyecto'
 
 /** Largo máximo del nombre: deja margen al límite de rutas de Windows dentro del proyecto. */
+/** Las instrucciones de la IA en la raíz de un proyecto: las leen Claude y Codex (D-263). */
+export const ARCHIVO_INSTRUCCIONES = 'AGENTS.md'
+
 export const LIMITE_NOMBRE_PROYECTO = 80
 
 const CARACTERES_PROHIBIDOS = /[<>:"/\\|?*\p{Cc}]/u
@@ -71,7 +74,7 @@ export function plantillaProyectoNuevo(
   tipo: TipoProyecto = 'app',
 ): ArchivoNuevo[] {
   const de = (archivo: keyof PlantillasProyectoNuevo) => p[archivo].replace(/\r\n/g, '\n')
-  const claude = de('instrucciones-ia.md')
+  const instrucciones = de('instrucciones-ia.md')
     .replace(/^> Guardar en la raíz.*\n\n/m, '')
     .replace('[una frase de `00-idea.md`]', '(todavía sin escribir: sale de `docs/00-idea.md`)')
   const estado = de('estado.md')
@@ -97,7 +100,7 @@ export function plantillaProyectoNuevo(
     ...(tipo === 'app' ? {} : { tipo }),
   }
   return [
-    { ruta: 'CLAUDE.md', texto: claude },
+    { ruta: ARCHIVO_INSTRUCCIONES, texto: instrucciones },
     { ruta: 'docs/README.md', texto: de('README-docs.md').replaceAll('AAAA-MM-DD', fecha) },
     { ruta: 'docs/estado.md', texto: estado },
     { ruta: 'docs/trabajo.md', texto: `${hasta(de('trabajo.md'), '## T-1')}\n(nada todavía)\n` },

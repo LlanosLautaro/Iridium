@@ -64,13 +64,14 @@ Un hito o paso que espera la prueba del usuario sigue `en curso` con su `Q-n`.
 - [ ] `**Formato de la guía:** …` pasa a `**Framework:** <hoy>`.
 - [ ] El índice suma `trabajo.md` (y `revision/` si existe); la tabla «Códigos» declara los prefijos propios.
 
-**`CLAUDE.md` de la raíz**
+**`AGENTS.md` de la raíz** (las instrucciones de la IA)
+- [ ] Si el proyecto tiene `CLAUDE.md` (o los dos), su texto pasa a `AGENTS.md` y `CLAUDE.md` se borra: con los dos, Claude lee solo `CLAUDE.md` y Codex solo `AGENTS.md`.
 - [ ] Dice que el proyecto se trabaja desde Iridium con el framework (`plantillas/instrucciones-ia.md`) y deja de describir el método de la guía. Las reglas propias del proyecto se conservan; las que repiten el framework se quitan.
 - [ ] Ninguna mención a la guía `hitos-desarrollo-app` ni a `gestor-proyectos` como algo que se sigue.
 
 **Una carpeta simple**
 - [ ] `docs/` con las plantillas, con el hito 0 (y lo que se pueda reconstruir de 2 y 5) completado con lo que se ve en la carpeta; lo que falta, como `Q-n`.
-- [ ] `CLAUDE.md`, ficha e ícono, si faltan.
+- [ ] `AGENTS.md`, ficha e ícono, si faltan.
 
 ## Cierre
 1. Commit solo de lo que tocaste: `docs: pasado al framework de Iridium`.

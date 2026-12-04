@@ -5,7 +5,7 @@
 const NO_ES_CODIGO =
   /^(\.proyecto\.json|\.proyecto-icono\.\w+|CLAUDE\.md|AGENTS\.md|README\.md|\.git|\.gitignore|\.gitattributes|docs)$/i
 
-/** Si el proyecto tiene código: algo en su raíz fuera de `docs/`, la ficha, su ícono, el `CLAUDE.md` y lo de Git. */
+/** Si el proyecto tiene código: algo en su raíz fuera de `docs/`, la ficha, su ícono, las instrucciones de la IA y lo de Git. */
 export function tieneCodigo(entradasRaiz: readonly string[]): boolean {
   return entradasRaiz.some((e) => !NO_ES_CODIGO.test(e))
 }

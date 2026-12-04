@@ -139,6 +139,6 @@ describe('el chat de la vista de Proyectos (D-060)', () => {
     ])
     // El chat general conversa: no le pide anotar preguntas en un estado.md que esa carpeta no tiene.
     expect(INSTRUCCION_GENERAL).not.toMatch(/estado\.md/)
-    expect(INSTRUCCION_GENERAL).toMatch(/CLAUDE\.md/)
+    expect(INSTRUCCION_GENERAL).toMatch(/AGENTS\.md/)
   })
 })

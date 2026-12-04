@@ -296,7 +296,15 @@ function crearMotor(): Motor {
   }
   // Codex, si el paquete trae su programa (frente OpenAI, D-240); sin cuenta de ChatGPT no suma nada.
   if (rutaCodex())
-    codex = crearMotorCodex({ plugins: elegirComplementos(carpetaPlugins(), existsSync), abrirEnNavegador })
+    codex = crearMotorCodex({
+      plugins: elegirComplementos(carpetaPlugins(), existsSync),
+      abrirEnNavegador,
+      // Las instrucciones globales del usuario, las mismas que carga Claude (D-263).
+      instruccionesUsuario: () =>
+        readFile(join(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'), 'CLAUDE.md'), 'utf8').catch(
+          () => null,
+        ),
+    })
   return crearMotorRepartidor(claude, codex)
 }
 

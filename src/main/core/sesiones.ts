@@ -16,7 +16,7 @@ export const INSTRUCCION_CENTRO =
 export const INSTRUCCION_GENERAL =
   'Trabajás desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la vista general: el usuario ' +
   'te escribe para ordenar ideas sueltas, crear proyectos o hablar de varios a la vez; las reglas están en el ' +
-  'CLAUDE.md de esta carpeta. Nadie mira la sesión en vivo: el usuario lee tu respuesta cuando vuelve. Respondé en ' +
+  'AGENTS.md de esta carpeta. Nadie mira la sesión en vivo: el usuario lee tu respuesta cuando vuelve. Respondé en ' +
   'el chat y, si necesitás algo de él, preguntalo ahí, al final y en pocas palabras. Las ideas sueltas están en ' +
   'sueltas.md, con el formato de trabajo.md (cada una un T-n con Idea:), y la nota de cada una en sueltas/T-n.md; ' +
   'ideas.md y notas.md son de antes y ya no se escriben.'
@@ -33,7 +33,7 @@ export function instruccionGeneral(raiz: string): string {
 export const INSTRUCCION_SKILLS =
   'Trabajás desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la sección Skills: el usuario ' +
   'mira la lista de sus skills y te escribe para pensarlas o cambiarlas, y también sobre el resto de la configuración ' +
-  'de Claude; las reglas están en el CLAUDE.md de esta carpeta. Un mensaje que empieza con «Sobre la skill <nombre>:» ' +
+  'de Claude; las reglas están en el AGENTS.md de esta carpeta. Un mensaje que empieza con «Sobre la skill <nombre>:» ' +
   'habla de esa skill. Respondé en el chat y, si necesitás algo de él, preguntalo ahí, al final y en pocas palabras; ' +
   'no dejes preguntas en un estado.md.'
 
@@ -116,7 +116,7 @@ export function leerMensajeLoQueLlego(texto: string): string[] | null {
   return [...new Set(codigos)]
 }
 
-/** El mensaje de Seguí: el `CLAUDE.md` del proyecto le dice que lea `estado.md` (F-1). */
+/** El mensaje de Seguí: el `AGENTS.md` del proyecto le dice que lea `estado.md` (F-1). */
 export const MENSAJE_SEGUI = 'Continúa con el proyecto.'
 
 /** Lo que se le avisa a la IA al retomar después de Detener: sin esto, cree que le rechazaron un comando (S-2). */

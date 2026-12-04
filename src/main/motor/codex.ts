@@ -65,6 +65,16 @@ export const INSTRUCCION_UTF8_CODEX =
   'Los archivos del proyecto son UTF-8 sin BOM. Para crearlos o cambiarlos usá apply_patch; nunca Get-Content, ' +
   'Set-Content ni Out-File de PowerShell, que los leen y escriben en otra codificación y rompen los acentos.'
 
+/**
+ * La instrucción de una sesión de Codex: la de Iridium, la de los acentos y, si hay, las instrucciones globales del
+ * usuario (`~/.claude/CLAUDE.md`), que Claude carga solo y Codex no (D-263).
+ */
+export function instruccionDeCodex(instruccion: string, globales: string | null): string {
+  const base = `${instruccion} ${INSTRUCCION_UTF8_CODEX}`
+  const texto = globales?.replace(/^﻿/, '').trim()
+  return texto ? `${base}\n\nLas instrucciones del usuario para cualquier proyecto:\n\n${texto}` : base
+}
+
 /** Los complementos de Codex que usan la PC: van solo con «Usar la PC» prendido (OA-I3, D-245). */
 export const PLUGINS_PC_CODEX = ['computer-use@openai-bundled', 'unified-computer-use@openai-bundled']
 /** Los complementos de Codex que usan el navegador: van solo con «Navegador» prendido (D-245). */
@@ -114,6 +124,8 @@ export interface OpcionesCodex {
   abrirEnNavegador?: (url: string) => Promise<void>
   /** Cuánto se espera a que el usuario termine de iniciar sesión en el navegador (ms). */
   esperaSesionMs?: number
+  /** Las instrucciones globales del usuario (las de Claude, D-263), leídas al empezar cada sesión; null si no hay. */
+  instruccionesUsuario?: () => Promise<string | null>
 }
 
 /** El `codex.exe` que trae el paquete `@openai/codex` (versión fija). En la app armada, fuera del `app.asar`. */
@@ -646,11 +658,15 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           )
           if (!predeterminado) await motor.cuenta().catch(() => null)
           const { modelo, esfuerzo } = elegirModelo(ajuste)
+          const globales = await (opciones.instruccionesUsuario?.() ?? Promise.resolve(null)).catch(
+            () => null,
+          )
+          if (cerrada) return
           const base = {
             cwd: o.carpeta,
             approvalPolicy: 'never',
             sandbox: 'danger-full-access',
-            developerInstructions: `${o.instruccion} ${INSTRUCCION_UTF8_CODEX}`,
+            developerInstructions: instruccionDeCodex(o.instruccion, globales),
             ...(modelo ? { model: modelo } : {}),
             ...(config ? { config } : {}),
           }

@@ -127,7 +127,7 @@ test('las de antes se siguen usando; Mover las lleva a .iridium con su enlace y 
   const iridium = join(raiz, '.iridium')
   expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual([
     '.git',
-    'CLAUDE.md',
+    'AGENTS.md',
     'ideas.md',
     'sueltas.md',
   ])

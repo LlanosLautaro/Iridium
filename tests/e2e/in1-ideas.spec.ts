@@ -254,7 +254,7 @@ test('Abrir como proyecto desde Ideas y desde Skills (IN-3)', async () => {
 })
 
 test('sin la carpeta Ideas se crea; si no se puede, lo dice', async () => {
-  // Sin la carpeta, Iridium la crea con su CLAUDE.md y un sueltas.md vacío (D-083, ID-I4); la lista está para anotar.
+  // Sin la carpeta, Iridium la crea con su AGENTS.md y un sueltas.md vacío (D-083, ID-I4); la lista está para anotar.
   await rm(join(iridium, 'Ideas'), { recursive: true })
   const nueva = await abrir()
   await expect(nueva.win.getByText('Gamma').first()).toBeVisible()
@@ -262,7 +262,7 @@ test('sin la carpeta Ideas se crea; si no se puede, lo dice', async () => {
   const ideas = nueva.win.getByRole('region', { name: 'Ideas' })
   await expect(ideas.locator('.idp-vacio')).toContainText('Todavía no hay ideas')
   await expect(nueva.win.locator('.cab-conv').first()).toContainText('Ideas y proyectos')
-  expect(await readFile(join(iridium, 'Ideas', 'CLAUDE.md'), 'utf8')).toContain('sueltas.md')
+  expect(await readFile(join(iridium, 'Ideas', 'AGENTS.md'), 'utf8')).toContain('sueltas.md')
   await nueva.app.close()
 
   // Un archivo con su nombre: no la puede crear.

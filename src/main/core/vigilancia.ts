@@ -55,14 +55,14 @@ export function documentoAfectado(relativa: string): string | null {
 
 /**
  * ¿El cambio le importa a la sección Skills (modulos/skills/diseno-tecnico.md › Actualizar lo que se ve)? Una skill
- * propia (`Skills/skills/…` en la carpeta Iridium) o el formato de un proyecto (`docs/README.md`, `CLAUDE.md`).
+ * propia (`Skills/skills/…` en la carpeta Iridium) o el formato de un proyecto (`docs/README.md`, `AGENTS.md` o el `CLAUDE.md` de antes).
  */
 export function cambianSkills(relativa: string): boolean {
   const partes = relativa.split(/[\\/]+/).filter((p) => p !== '')
   const [proyecto, ...resto] = partes
   if (!proyecto || !esCarpetaDeProyecto(proyecto)) return false
   if (proyecto === CARPETA_SKILLS && resto[0] === 'skills') return true
-  if (resto.length === 1) return resto[0] === 'CLAUDE.md'
+  if (resto.length === 1) return resto[0] === 'AGENTS.md' || resto[0] === 'CLAUDE.md'
   return resto.length === 2 && resto[0] === 'docs' && resto[1] === 'README.md'
 }
 

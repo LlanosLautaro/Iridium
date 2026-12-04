@@ -1,6 +1,6 @@
 # Instrucciones para la IA
 
-> Guardar en la raíz del repo como `CLAUDE.md`. Completar los corchetes.
+> Guardar en la raíz del repo como `AGENTS.md` (lo leen Claude y Codex; el proyecto no lleva `CLAUDE.md`). Completar los corchetes.
 
 Este proyecto se trabaja desde Iridium con su framework (la skill `iridium`): el método, los formatos y el cierre de cada sesión están ahí. Toda la documentación está en `docs/`.
 

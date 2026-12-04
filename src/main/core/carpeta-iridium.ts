@@ -12,13 +12,13 @@ export function rutasIridium(carpeta: string): Record<Cual, string> {
 /** Lo que lleva cada carpeta al crearse: archivo relativo → texto. `skills/` se crea vacía aparte. */
 export const INICIALES: Record<Cual, Record<string, string>> = {
   ideas: {
-    'CLAUDE.md': `# Ideas
+    'AGENTS.md': `# Ideas
 
 Esta carpeta no es una app: es el lugar para hablar de los proyectos en general y para anotar ideas que todavía no tienen proyecto. No sigue el framework de Iridium: acá no hay nada que construir.
 
 ## Dónde están los proyectos
 - La carpeta de proyectos te la dice Iridium al empezar cada sesión. Cada carpeta hija es un proyecto; las que empiezan con \`.\` no.
-- Cuando el usuario nombre un proyecto (aunque sea con un nombre aproximado), buscalo entre esas carpetas y leé solo lo necesario: \`.proyecto.json\` (qué es y en qué estado está), \`docs/estado.md\` (en qué hito está) y, si la idea depende de eso, \`CLAUDE.md\` y \`docs/02-definicion.md\`.
+- Cuando el usuario nombre un proyecto (aunque sea con un nombre aproximado), buscalo entre esas carpetas y leé solo lo necesario: \`.proyecto.json\` (qué es y en qué estado está), \`docs/estado.md\` (en qué hito está) y, si la idea depende de eso, \`AGENTS.md\` (o \`CLAUDE.md\`, si todavía no se puso al día) y \`docs/02-definicion.md\`.
 - Si el nombre es ambiguo, preguntá a cuál se refiere antes de leer de más.
 - Desde acá no se modifica ningún proyecto sin que el usuario lo pida.
 
@@ -37,11 +37,11 @@ Proponé dónde integrarla y decidilo con el usuario:
 `,
     'sueltas.md': `# Ideas sueltas
 
-> Las ideas que todavía no tienen proyecto, con el formato de \`trabajo.md\`: ver \`CLAUDE.md\`.
+> Las ideas que todavía no tienen proyecto, con el formato de \`trabajo.md\`: ver \`AGENTS.md\`.
 `,
   },
   skills: {
-    'CLAUDE.md': `# Skills
+    'AGENTS.md': `# Skills
 
 Esta carpeta guarda cómo trabaja Claude con el usuario: sus skills propias y el resto de la configuración de Claude. No es una app: no sigue el framework de Iridium.
 

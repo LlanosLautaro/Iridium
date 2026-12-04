@@ -29,6 +29,22 @@ async function crear(ruta: string, cual: Cual): Promise<void> {
 }
 
 /**
+ * Las reglas de Ideas y Skills pasan de `CLAUDE.md` a `AGENTS.md`, que leen Claude y Codex (D-263): si está solo el de
+ * antes, se renombra con su texto. Con los dos, o si no se puede, no toca nada.
+ */
+export async function pasarAAgents(ruta: string): Promise<void> {
+  const nuevo = join(ruta, 'AGENTS.md')
+  if (
+    await lstat(nuevo).then(
+      () => true,
+      () => false,
+    )
+  )
+    return
+  await rename(join(ruta, 'CLAUDE.md'), nuevo).catch(() => undefined)
+}
+
+/**
  * Qué carpeta se usa para Ideas y para Skills: la de `carpeta`; si falta y hay una de antes (en otra carpeta de
  * Iridium, `anteriores`), esa, y se ofrece mudarla; si no hay ninguna, se crea la nueva.
  */
@@ -51,6 +67,8 @@ export async function prepararCarpetaIridium(
         () => nuevas[cual],
         () => null,
       )
+    const ruta = rutas[cual]
+    if (ruta) await pasarAAgents(ruta)
   }
   return { rutas, mudanza: mudanza.ideas || mudanza.skills ? mudanza : null }
 }

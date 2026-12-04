@@ -251,7 +251,7 @@ const NOMBRES_CATEGORIA: Record<string, string> = {
   mcp_tools: 'Herramientas de conectores',
   mcp_instructions: 'Instrucciones de conectores',
   custom_agents: 'Agentes',
-  memory_files: 'CLAUDE.md y memoria',
+  memory_files: 'Instrucciones y memoria',
   skills: 'Skills',
   messages: 'La conversación',
   autocompact_buffer: 'Reserva para resumir',

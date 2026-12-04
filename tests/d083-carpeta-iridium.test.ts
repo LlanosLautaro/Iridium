@@ -45,15 +45,26 @@ describe('prepararCarpetaIridium', () => {
       rutas: { ideas: join(iridium, 'Ideas'), skills: join(iridium, 'Skills') },
       mudanza: null,
     })
-    expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual(['CLAUDE.md', 'sueltas.md'])
-    expect((await readdir(join(iridium, 'Skills'))).sort()).toEqual(['CLAUDE.md', 'skills'])
+    expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual(['AGENTS.md', 'sueltas.md'])
+    expect((await readdir(join(iridium, 'Skills'))).sort()).toEqual(['AGENTS.md', 'skills'])
     expect(await readFile(join(iridium, 'Ideas', 'sueltas.md'), 'utf8')).toContain('# Ideas sueltas')
   })
 
   it('no pisa lo que ya está', async () => {
-    await archivo(join(iridium, 'Ideas', 'CLAUDE.md'), '# Mías\n')
+    await archivo(join(iridium, 'Ideas', 'AGENTS.md'), '# Mías\n')
     await prepararCarpetaIridium(iridium)
-    expect(await readFile(join(iridium, 'Ideas', 'CLAUDE.md'), 'utf8')).toBe('# Mías\n')
+    expect(await readFile(join(iridium, 'Ideas', 'AGENTS.md'), 'utf8')).toBe('# Mías\n')
+  })
+
+  it('el CLAUDE.md de antes pasa a AGENTS.md con su texto (D-263); con los dos, no toca nada', async () => {
+    await archivo(join(iridium, 'Ideas', 'CLAUDE.md'), '# Mías\n')
+    await archivo(join(iridium, 'Skills', 'CLAUDE.md'), '# Viejo\n')
+    await archivo(join(iridium, 'Skills', 'AGENTS.md'), '# Nuevo\n')
+    await prepararCarpetaIridium(iridium)
+    expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual(['AGENTS.md'])
+    expect(await readFile(join(iridium, 'Ideas', 'AGENTS.md'), 'utf8')).toBe('# Mías\n')
+    expect((await readdir(join(iridium, 'Skills'))).sort()).toEqual(['AGENTS.md', 'CLAUDE.md'])
+    expect(await readFile(join(iridium, 'Skills', 'AGENTS.md'), 'utf8')).toBe('# Nuevo\n')
   })
 
   it('con las de una carpeta de Iridium anterior, las usa, ofrece mudarlas y no crea las nuevas', async () => {

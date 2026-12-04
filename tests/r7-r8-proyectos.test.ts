@@ -141,7 +141,7 @@ describe('Nuevo proyecto (R-7, C-10, R-14)', () => {
   it('arma la plantilla básica del framework, sin corchetes en lo que lee Iridium', async () => {
     const r = await crearProyecto(raiz, 'Gamma', plantillas, new Date(2026, 10, 7))
     if (!r.ok) throw new Error(r.mensaje)
-    expect((await readdir(r.ruta)).sort()).toEqual(['.proyecto.json', 'CLAUDE.md', 'docs'])
+    expect((await readdir(r.ruta)).sort()).toEqual(['.proyecto.json', 'AGENTS.md', 'docs'])
     expect((await readdir(join(r.ruta, 'docs'))).sort()).toEqual([
       'README.md',
       'decisiones.md',
@@ -158,7 +158,7 @@ describe('Nuevo proyecto (R-7, C-10, R-14)', () => {
     expect(estado).toContain('## Próximo paso\nHito 0: escribir la idea cruda con lo que cuente el usuario')
     expect(estado).not.toMatch(/\[(Hasta|Una acción|N\]|nombre\])/)
     expect(await readFile(join(r.ruta, 'docs', 'README.md'), 'utf8')).toContain('**Framework:** 2026-11-07')
-    const claude = await readFile(join(r.ruta, 'CLAUDE.md'), 'utf8')
+    const claude = await readFile(join(r.ruta, 'AGENTS.md'), 'utf8')
     expect(claude).toContain('la skill `iridium`')
     expect(claude).not.toContain('Guardar en la raíz')
     expect(await readFile(join(r.ruta, 'docs', 'trabajo.md'), 'utf8')).not.toContain('T-1')

@@ -152,7 +152,7 @@ Los archivos de cada proyecto son la fuente de verdad: el Centro los lee y los m
 
 **Datos del Centro:** `%APPDATA%\Centro de Desarrollo\` (`config.json`, `sesiones.json`, `borradores.json`, `escritos.json` (lo escrito en el chat sin enviar, con sus adjuntos, D-060, D-169), `pegadas/` (las fotos pegadas en el chat sin mandar; al abrir se borran las que ningún escrito nombra, D-169), `revision.json`, `diseno.json` (lo ya mirado de cada maqueta de Diseño, D-106), `arranques.json` (lo que hicieron el arranque y el avance solo, D-149, D-178), `capacidades.json` (la última lista de Ajustes › Capacidades, para verla enseguida al abrir; rota, se pide de nuevo, Q-287), `publicar.json` (la última versión que se mandó a publicar, D-191), `novedades.json` (el último commit visto, para el aviso de lo que trae una versión nueva, D-192), `armados.json` y `armados/` (la actualización automática de las apps de los proyectos, D-156), `extension/`, `registros/`). En el MVP son chicos y se pueden rehacer: perderlos es molesto, no grave. Si `config.json` no dice otra cosa, la carpeta de proyectos es `Documentos\Proyectos` y la carpeta Iridium, `Documentos\Iridium` (con `IRIDIUM_DATOS`, las dos dentro de esa carpeta, D-083).
 
-**La carpeta Iridium (D-083):** guarda `Ideas` (el chat general y `ideas.md`) y `Skills` (el chat de Skills y las skills propias en `skills\`), aparte de los proyectos. Al listar, Iridium crea la que falte con su `CLAUDE.md`; si están las de antes (en la carpeta Iridium aparte de D-083 o en el `.iridium` de otra carpeta de proyectos, D-087), las usa y ofrece **Mover**: las mueve con su git, rehace los enlaces de `.claude\skills`, lleva las conversaciones de Claude Code (`.claude\projects\<ruta con guiones>`) y cambia su ruta en `sesiones.json`, `escritos.json` y `config.json`. Ajustes › Proyectos la cambia de lugar con la misma mudanza (`src/main/infra/carpeta-iridium.ts`). Las sueltas en la carpeta de proyectos (D-060, D-068) ya no se buscan: se mudaron en Q-127, y una carpeta `Ideas` ahí es un proyecto más (T-42).
+**La carpeta Iridium (D-083):** guarda `Ideas` (el chat general y `ideas.md`) y `Skills` (el chat de Skills y las skills propias en `skills\`), aparte de los proyectos. Al listar, Iridium crea la que falte con su `AGENTS.md` (el `CLAUDE.md` de antes pasa a `AGENTS.md`, D-263); si están las de antes (en la carpeta Iridium aparte de D-083 o en el `.iridium` de otra carpeta de proyectos, D-087), las usa y ofrece **Mover**: las mueve con su git, rehace los enlaces de `.claude\skills`, lleva las conversaciones de Claude Code (`.claude\projects\<ruta con guiones>`) y cambia su ruta en `sesiones.json`, `escritos.json` y `config.json`. Ajustes › Proyectos la cambia de lugar con la misma mudanza (`src/main/infra/carpeta-iridium.ts`). Las sueltas en la carpeta de proyectos (D-060, D-068) ya no se buscan: se mudaron en Q-127, y una carpeta `Ideas` ahí es un proyecto más (T-42).
 
 **Modelo externo e interno:** los `.md` se leen con tolerancia, por títulos y nombres de columna, como el Gestor; lo que no se entiende se muestra como texto (D-019). El modelo interno (objetos `Proyecto`, `Hito`, `Pregunta`) nunca se escribe de vuelta a los `.md`, salvo las respuestas.
 
@@ -170,10 +170,10 @@ Los archivos de cada proyecto son la fuente de verdad: el Centro los lee y los m
 2. Busca la última conversación del proyecto. Si se tocó hace menos de 10 minutos y no la tocó el Centro, avisa que puede estar abierta en VS Code (D-027).
 3. El motor abre la sesión con:
    - modo *bypass* (D-021);
-   - las configuraciones del usuario y del proyecto (así cargan las skills, `CLAUDE.md` y la guía);
+   - las configuraciones del usuario y del proyecto (así cargan las skills, el `AGENTS.md` del proyecto y la guía; Claude lo lee cuando no hay `CLAUDE.md`, D-263);
    - la herramienta de preguntas con opciones desactivada;
    - la instrucción del Centro agregada al sistema: «Nadie mira esta sesión en vivo. No esperes al usuario ni le preguntes en el chat: lo que necesites, anotalo como `Q-n` en `docs/estado.md` con el formato de la guía y cerrá la iteración» (los chats que se miran tienen la suya, que responde y pregunta en el chat: el de Ideas, D-060, y el de Skills en la carpeta `Skills`, D-068; se eligen por la ruta de la carpeta Iridium, D-083, y el del chat general dice dónde está la carpeta de proyectos); en un chat de proyecto se le suma lo que espera a la IA (respuestas sin procesar, comentarios abiertos, ideas sin evaluar y novedades del framework), solo si hay algo, y si al terminar un turno llegó una respuesta o un comentario se le avisa en la misma conversación (T-148, D-215, D-232);
-   - el primer mensaje «Seguí con el proyecto» (su `CLAUDE.md` le dice que lea `estado.md`).
+   - el primer mensaje «Seguí con el proyecto» (su `AGENTS.md` le dice que lea `estado.md`).
 4. Los eventos del motor llegan a la ventana: la ficha pasa a «trabajando», los mensajes aparecen a medida que llegan.
 5. Al terminar el turno: estado «terminada», se pide el contexto usado y se guarda el resumen de sesión.
 6. La vigilancia detecta el cambio de `estado.md`; `core` compara las `Q-n` de antes y de después y, si hay nuevas, la ficha muestra cuántas y sale el aviso (H-13).
@@ -259,7 +259,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 │   ├── muestras/               # docs/ reales copiados como casos
 │   └── e2e/                    # Playwright con la app abierta
 ├── tools/                      # herramientas de la IA (capturas, medir)
-└── CLAUDE.md
+└── AGENTS.md
 ```
 
 ## Convenciones

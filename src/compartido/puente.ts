@@ -1532,7 +1532,7 @@ export interface ApiIridium {
   carpetaSkill(id: string, carpeta: string): Promise<CarpetaArchivos>
   /** Un archivo de una skill de la lista, solo lectura. */
   archivoSkill(id: string, archivo: string): Promise<ContenidoArchivo>
-  /** Avisa cuando cambia una skill propia o el formato de un proyecto (`docs/README.md`, `CLAUDE.md`). */
+  /** Avisa cuando cambia una skill propia o el formato de un proyecto (`docs/README.md`, `AGENTS.md`). */
   alCambiarSkills(escuchar: () => void): () => void
   /** La biblioteca de Iridium (PL-I4, BI-1): sus entradas con sus datos y lo que el control marca en cada una. */
   biblioteca(): Promise<LecturaBiblioteca>
