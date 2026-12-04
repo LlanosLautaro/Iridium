@@ -1,6 +1,6 @@
 /* La demo de la primera vez (frente Demo, T-82, D-261, D-269): el cartel que la ofrece en Inicio, el globo que va
    diciendo qué tocar en cada paso y la marca alrededor de lo que se espera que toque. Solo con los tokens: el globo es un
-   menú que habla (el elevado, la sombra del menú y su radio); la marca, en el acento con su brillo, que late. */
+   menú que habla (el elevado, la sombra del menú y su radio); la marca, un borde en el acento que late. */
 
 /* ── El cartel de Inicio ── en una PC sin proyectos ocupa el lugar de la grilla vacía; con «Ahora no» no vuelve. */
 .cartel-demo { max-width: 620px; margin: var(--esp-6) auto 0; padding: var(--esp-5) var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-tarjeta); }
@@ -46,10 +46,10 @@
 .globo-demo.corte::before { border-color: var(--error-borde); }
 .globo-demo.tarda::before { border-color: var(--espera-borde); }
 
-/* ── La marca ── lo que se espera que toque lleva un borde en el acento con su brillo, que late despacio (Q-388: que se
+/* ── La marca ── lo que se espera que toque lleva un borde en el acento, que late despacio (se abre y se cierra) (Q-388: que se
    vea solo qué tocar); con movimiento reducido, quieto. */
-.senalado { position: relative; z-index: 24; outline: 2px solid var(--acento); outline-offset: 3px; border-radius: var(--radio-control); box-shadow: var(--brillo-acento); animation: late-marca 1.6s var(--sale) infinite; }
-@keyframes late-marca { 50% { outline-offset: 6px; box-shadow: none; } }
+.senalado { position: relative; z-index: 24; outline: 2px solid var(--acento); outline-offset: 3px; border-radius: var(--radio-control); animation: late-marca 1.6s var(--sale) infinite; }
+@keyframes late-marca { 50% { outline-offset: 6px; } }
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .senalado, .globo-demo .trabajando .ic, .ruedita { animation: none; } }
 

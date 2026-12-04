@@ -16,7 +16,7 @@ Dos partes, para que no se sienta larga:
 - Una sola cosa para hacer por globo, en la primera frase y en blanco («Tocá **Nuevo proyecto**»). Debajo, en gris, para qué sirve, en una o dos frases.
 - Habla Iridium, en voseo como el resto de la app («vamos a crear»); a la IA la nombra en tercera persona («la IA te dejó preguntas»), así no se confunde quién es quién.
 - Entendible antes que vendedor: nada de «potente» ni «increíble»; lo que pasa y para qué.
-- Lo que hay que tocar **late** con un borde en el acento y su brillo (quieto con movimiento reducido); lo que se nombra sin tocarlo (la ficha Demo) lleva un borde punteado.
+- Lo que hay que tocar **late** con un borde en el acento (quieto con movimiento reducido); lo que se nombra sin tocarlo (la ficha Demo) lleva un borde punteado.
 
 ## Puntos de entrada y salida
 - **La primera vez, en una PC sin proyectos** (D-261): Proyectos muestra el cartel «¿Te muestro cómo se usa?» en lugar de la grilla vacía, con las dos partes, el modelo y cuánto gasta, **Cambiar**, **Ver la demo**, **Ver la versión grabada** y **Ahora no**. Con «Ahora no» o con el primer proyecto, el cartel no vuelve en esa PC.
