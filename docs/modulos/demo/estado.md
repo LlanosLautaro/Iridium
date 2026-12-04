@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | pendiente | `ux.md` |
+| 4. UX | en curso (las maquetas hechas, esperan Q-388) | `ux.md` |
 | 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-03, las maquetas** (avance solo): en Diseño, el grupo «Demo (propuesta)», diez maquetas: el cartel de Inicio en una PC vacía, los seis pasos con su globo, los cortes, el cierre y Ajustes › Capacidades › Demo. El globo, la marca de lo señalado y el cartel, en `diseno/pantallas/demo.css`; cada lugar que señala lleva una marca fija (`data-demo`) para la prueba automática. Un cambio a la definición: **Abrir la lista** del paso 5 va en el globo. Se miran en Q-388 (`ux.md`).
 **Definición aprobada (Q-384, D-261, 2026-12-03):** se ofrece sola una vez en una PC con la carpeta de proyectos vacía; fuera de eso no aparece sin pedirla, y se repite desde una capacidad propia, Ajustes › Capacidades › Demo. Siguen la UX y las maquetas.
 **2026-12-03, la investigación** (avance solo, D-258): la demo corrió de verdad del paso 1 al 5 con Haiku 5.5 y con GPT-6-Luna en Bajo. Con el formato de la pregunta y de la prueba escrito en el pedido, las dos acertaron al primer intento y dejaron una lista de compras que anda (agrega, tacha y guarda); sin él, Haiku escribió mal la pregunta y el control no lo corrigió. Haiku tardó 67 s de IA y no movió el período de 5 horas; Luna, 99 s y cerca del 1 % del mes gratis. De paso: Codex rompía los acentos de los documentos al editarlos con PowerShell, en cualquier proyecto; arreglado en el motor. Lo que dejó cada paso, para la versión grabada, en `corrida/`.
 **Propuesta elegida (Q-374 A, D-250, 2026-12-03):** en vivo con la IA real y, sin sesión o si se corta, grabada sin IA. Pediste que el modelo no quede escrito fijo: la demo lista los modelos que hay en la PC y recomienda el más barato, así un modelo retirado no la rompe. Sigue la definición.
@@ -34,7 +35,9 @@
 - [x] La definición: los seis pasos, qué pasa si se corta o falta sesión, cómo se vuelve a ver y cómo se elige el modelo entre los que hay (T-82)
 - [x] La investigación: una corrida real con Haiku y otra con GPT-6-Luna en una carpeta descartable, cuánto gasta y si sigue el guion (T-82, mediano, sola; D-258)
 - [x] Aprobar la definición y cuándo se ofrece sola (Q-384, D-261)
-- [ ] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
+- [x] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
+- [ ] Mirar las maquetas (T-82, Q-388)
+- [ ] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola)
 - [ ] Construir la demo y el proyecto de prueba (T-82, grande)
 
 ## Cambios requeridos en documentos generales
@@ -48,5 +51,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Las maquetas de la demo, paso a paso (`ux.md` y su maqueta), con el cartel de Inicio y la capacidad Demo en Ajustes › Capacidades (D-261): escribir la UX con lo que recomienda la investigación (los pedidos con su molde, el cartel con «cerca del 1 %» para Luna, la marca fija de cada lugar que señala el globo).
-**Leer antes:** `modulos/demo/definicion.md`, `modulos/demo/investigacion.md` › Lo que se recomienda; D-261.
+Con Q-388 contestada, procesarla en `ux.md` y seguir con el diseño técnico (`diseno-tecnico.md`): el globo como pieza, las marcas `data-demo`, la versión grabada sobre el motor falso con `corrida/haiku/`, cómo se elige el modelo y la prueba automática.
+**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/ux.md`, `modulos/demo/definicion.md`, D-258 y D-261.

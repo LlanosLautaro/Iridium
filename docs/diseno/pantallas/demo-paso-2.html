@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo, paso 2: la IA propone</title>
+<meta name="descripcion" content="T-82, D-196: el pedido de la demo queda citado en la conversación del proyecto y lo manda la persona; el globo señala Enviar">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  .panel-conversacion { position: relative; }
+  .globo-demo.en-conv { position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-3)); bottom: 44px; }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="bandeja">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada</h1></div></header>
+  <div class="contenido centrado">
+    <div class="recuadro vacio"><span>Nada para contestar todavía. Cuando la IA deje una pregunta, aparece acá.</span></div>
+  </div>
+  <div class="globo-demo en-conv" data-punta="derecha-abajo">
+    <div class="cab-globo">Paso 2 de 6 · La IA propone<span class="puntos-pasos"><i class="hecho"></i><i class="ahora"></i><i></i><i></i><i></i><i></i></span></div>
+    <p>A la derecha está la conversación del proyecto. Iridium dejó listo el pedido: tocá <b>Enviar</b> para que la IA empiece.</p>
+    <p>Nada se manda solo. La IA va a escribir una propuesta corta y dejarte una pregunta en la Bandeja; tarda cerca de un minuto.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · conversación nueva" data-seguir="no"></template>
+<template id="compositor">
+<div class="compositor">
+  <div class="fichas"><span class="ficha" title="Lo que se le pide a la IA, entero, al pasar el mouse"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Empezar con la idea</span></span></div>
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp">
+    <button class="boton sin-fondo chico">Haiku 5.5</button>
+    <button class="boton solo-icono chico enviar senalado" data-demo="enviar" aria-label="Enviar"><i data-ic="enviar"></i></button>
+  </div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+</body>
+</html>

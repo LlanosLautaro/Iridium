@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La demo se ofrece en Inicio</title>
+<meta name="descripcion" content="T-82, D-261: la primera vez que Iridium se abre en una PC sin proyectos, Inicio ofrece la demo con la IA y el modelo que usaría y cuánto gasta">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body data-marco="inicio" data-seccion="grilla">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab">
+      <h1>Proyectos</h1>
+      <span class="acciones-cab"><a class="boton secundario" href="nuevo-proyecto.html"><i data-ic="mas"></i>Nuevo proyecto</a></span>
+    </div>
+  </header>
+  <div class="contenido">
+    <section class="cartel-demo" aria-label="La demo">
+      <h2>¿Ver cómo funciona?</h2>
+      <p>Unos minutos con un proyecto de prueba, una lista de compras: anotás la idea, la IA propone y pregunta, contestás, la IA la arma y la probás. La IA trabaja de verdad; nada se manda sin que toques Enviar.</p>
+      <ol class="pasos-demo">
+        <li><b>1</b>Anotar la idea</li>
+        <li><b>2</b>La IA propone</li>
+        <li><b>3</b>Contestar</li>
+        <li><b>4</b>La IA construye</li>
+        <li><b>5</b>Probar</li>
+        <li><b>6</b>Lo que sigue</li>
+      </ol>
+      <div class="con-que">
+        <span class="principal-fila"><span>Con <b>Claude Haiku 5.5</b></span><span class="detalle">Casi nada de tu plan: en las pruebas no movió el uso de 5 horas</span></span>
+        <button class="boton sin-fondo chico" data-abre="menu-modelo">Cambiar</button>
+      </div>
+      <div class="pie-cartel">
+        <a class="boton principal" href="demo-paso-1.html">Ver la demo</a>
+        <button class="boton sin-fondo" title="Sin IA: no gasta nada y anda sin sesión">Ver la versión grabada</button>
+        <button class="boton sin-fondo derecha">Ahora no</button>
+      </div>
+    </section>
+    <p class="vacio-inicio">Si preferís empezar con lo tuyo, <b>Nuevo proyecto</b>. La demo queda en Ajustes › Capacidades.</p>
+
+    <div class="menu lista-menu" id="menu-modelo" role="menu">
+      <h4 class="titulo-menu">Claude</h4>
+      <button role="menuitem" class="actual"><span class="principal-fila"><span class="titulo-fila">Haiku 5.5</span><span class="detalle">Recomendado · casi nada de tu plan</span></span><span class="meta"><i data-ic="ok"></i></span></button>
+      <button role="menuitem"><span class="principal-fila"><span class="titulo-fila">Sonnet 5.5</span><span class="detalle">No sé cuánto gasta este modelo</span></span></button>
+      <button role="menuitem"><span class="principal-fila"><span class="titulo-fila">Opus 5.5</span><span class="detalle">No sé cuánto gasta este modelo</span></span></button>
+      <hr>
+      <h4 class="titulo-menu">Codex</h4>
+      <button role="menuitem"><span class="principal-fila"><span class="titulo-fila">GPT-6-Luna · Bajo</span><span class="detalle">Cerca del 1 % de tu uso gratis del mes</span></span></button>
+      <button role="menuitem"><span class="principal-fila"><span class="titulo-fila">GPT-6</span><span class="detalle">No sé cuánto gasta este modelo</span></span></button>
+      <hr>
+      <p class="titulo-menu">Vale solo para el proyecto de prueba.</p>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

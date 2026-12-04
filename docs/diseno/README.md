@@ -62,6 +62,16 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Ajustes › Celular, emparejado | Celular (propuesta) | pantallas/movil-emparejado-pc.html | — |
 | Acerca de, con lo que trajo cada versión | Novedades (propuesta) | pantallas/novedades-acerca.html | — |
 | Las novedades de un proyecto | Novedades (propuesta) | pantallas/novedades-proyecto.html | — |
+| La demo se ofrece en Inicio | Demo (propuesta) | pantallas/demo-inicio.html | — |
+| Paso 1 · Anotar la idea | Demo (propuesta) | pantallas/demo-paso-1.html | — |
+| Paso 2 · La IA propone | Demo (propuesta) | pantallas/demo-paso-2.html | — |
+| Paso 3 · Contestar en la Bandeja | Demo (propuesta) | pantallas/demo-paso-3.html | — |
+| Paso 4 · La IA construye | Demo (propuesta) | pantallas/demo-paso-4.html | — |
+| Si se corta, se acaba el uso o tarda | Demo (propuesta) | pantallas/demo-corte.html | — |
+| Paso 5 · Probar | Demo (propuesta) | pantallas/demo-paso-5.html | — |
+| Paso 6 · Lo que sigue | Demo (propuesta) | pantallas/demo-paso-6.html | — |
+| Al terminar: Borrar o Quedármelo | Demo (propuesta) | pantallas/demo-fin.html | — |
+| La demo en Ajustes › Capacidades | Demo (propuesta) | pantallas/demo-capacidades.html | — |
 
 ## Cómo están hechas
 - **El sistema:** `tokens.css` (la dirección negra; desde DI-I3 la app lo importa tal cual), `piezas.css` con las doce piezas (PZ-1 a PZ-12, `modulos/diseno/ux.md` › Las piezas) y `piezas.html`, que las muestra con sus variantes.

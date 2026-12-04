@@ -47,10 +47,11 @@
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción (la definición aprobada en Q-383 C, D-262; sigue PG-I1) | en curso |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX (la definición aprobada en Q-384, D-261; siguen las maquetas) | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX (las maquetas hechas; esperan tu mirada, Q-388) | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, las maquetas de la demo** (avance solo, Demo, T-82): en Diseño, el grupo «Demo (propuesta)». En una PC sin proyectos, Proyectos ofrece la demo en un cartel con el modelo, lo que gasta y **Cambiar**; cada paso tiene su globo, que señala dónde tocar con «Paso N de 6»; si se corta, se acaba el uso o tarda, el globo cambia de color y ofrece la versión grabada. La demo queda también en Ajustes › Capacidades. Un cambio a la definición: **Abrir la lista** del paso 5 va en el globo, porque Iridium no tiene un botón para abrir la página. Se miran en Q-388 (`modulos/demo/ux.md`).
 **2026-12-03, En paralelo, construido entero** (avance solo, PA-I6): cuando un frente en paralelo se junta con el proyecto, la próxima conversación del chat del proyecto lo pasa sola a «En qué estamos» y a «Módulos». El avance solo no toca un proyecto mientras trabaja la IA de una de sus copias, ni un frente que ya trabaja en paralelo o que choca con uno. La tarjeta de Inicio dice «2 trabajando» con el chat del proyecto y un frente en paralelo, y la conversación de un frente que quedó hecho ofrece **Terminar en paralelo**. Iridium anota qué commits trajo cada copia, para que Novedades los cuente como hechos en esta PC. Al probarlo con el teclado apareció una falla: al cambiar de conversación en el selector, el foco se perdía; ya está arreglado. Falta tu prueba, Q-387.
 **2026-12-03, la ruedita en Frentes** (avance solo, En paralelo, T-181, tu R-147): la fila de un frente donde trabaja una IA gira como las pestañas: su copia en paralelo, el avance solo con un paso de ese frente o el chat del proyecto cuando la IA abre un documento del frente. Se va al terminar. Sigue el resto de PA-I6.
 **2026-12-03, tus respuestas y la Revisión:** la IA trabajando, bien (Q-378); como pediste, la línea en vivo dice solo qué hace en palabras («Leyendo», «Corriendo las pruebas»), sin «· N antes», sin lista desplegable y sin la ruta ni el comando (R-145); lo de cada herramienta se ve al terminar. Las frases de cada paso no gastan uso aparte: las escribe la IA dentro de cada comando, se muestren o no (R-146). Para Codex elegiste B con tu nota (D-263): las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA; lo comprobé en el Claude Code que trae Iridium, que lo carga cuando no hay `CLAUDE.md`. Tus instrucciones siguen en `~/.claude/CLAUDE.md` e Iridium se las pega a Codex; después, el MCP de Iridium. La ruedita de Trabajando en los frentes donde trabaja una IA (R-147) va con PA-I6 (T-181).
@@ -64,6 +65,16 @@
 **2026-12-03, cómo va a hablar el celular con tu PC** (avance solo, Android, D-255): Iridium abre una puerta solo para tu red privada de Tailscale, y solo tu celular emparejado entra, con una clave que recibe al escanear el código (Quitar en Ajustes › Celular se la saca al instante). Lo que contestás o anotás en el celular pasa por el mismo camino que en la PC. Los avisos van por un servidor de avisos dentro de Iridium, sin Google ni terceros. Falta que elijas con qué se escribe la app, en Q-382. Antes de construir hacen falta Tailscale en la PC y el celular, y Java con el SDK de Android en la PC.
 
 ## Preguntas abiertas
+- **Q-388 — Mirá las maquetas de la demo**
+  Tipo: prueba · Frente: Demo
+  Contexto: Iridium › Diseño › Demo (propuesta): el cartel de Inicio, un paso por maqueta, los cortes, el cierre y Ajustes › Capacidades. Detalle: `modulos/demo/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
+  - [ ] El cartel de Inicio deja claro qué es la demo, con qué modelo trabaja y cuánto gasta, antes de tocar nada
+  - [ ] El globo de cada paso se entiende: qué tocar, por qué y en qué paso vas
+  - [ ] En el paso 2, la ficha del pedido en el compositor y el globo señalando Enviar dejan claro que nada se manda solo
+  - [ ] Que **Abrir la lista** vaya en el globo del paso 5 (y no en la prueba) te parece bien
+  - [ ] Los tres cortes (conexión, uso, tarda) dicen qué pasó y ofrecen seguir con la versión grabada
+  - [ ] La demo en Ajustes › Capacidades, con Ver la demo y la versión grabada, es lo que querías con D-261
+
 - **Q-387 — Probá un frente en paralelo mientras usás el chat del proyecto**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba con git y un frente que diga qué toca (`**Toca:**`) y tenga algo por hacer. Trabajan dos IA a la vez: gasta del uso como dos conversaciones. Detalle: `modulos/paralelo/estado.md` › PA-I6.
@@ -109,8 +120,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
-**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. En paralelo espera tu prueba (Q-387).
+Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
+**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. En paralelo espera tu prueba (Q-387); las maquetas de la Demo, tu mirada (Q-388).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

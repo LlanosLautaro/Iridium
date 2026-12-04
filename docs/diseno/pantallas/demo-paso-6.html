@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo, paso 6: lo que sigue</title>
+<meta name="descripcion" content="T-82: el Mapa del proyecto de prueba con lo hecho y la idea nueva; el globo nombra lo que la demo no mostró y Terminar abre el cuadro de Borrar o Quedármelo">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  .lugar { position: relative; }
+  .senalado.fila { border-radius: var(--radio-fila); }
+  .globo-demo.al-costado { position: fixed; left: 724px; top: 300px; width: 300px; }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="mapa">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Mapa</h1><span class="ruta">Hito 7 · Construcción</span></div></header>
+  <div class="contenido centrado lugar">
+    <div>
+      <div class="bloque">
+        <h3 class="bloque-titulo">El camino</h3>
+        <div class="camino">
+          <div class="tramo principal hecho"><span class="carril abajo"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">La propuesta y tu decisión (Q-1)</span></span></div>
+          <div class="tramo principal hecho"><span class="carril arriba abajo"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">La lista de compras, probada (Q-2)</span></span></div>
+          <div class="tramo principal foco"><span class="carril arriba"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">Lo que sigue: tu próxima idea</span></span></div>
+        </div>
+      </div>
+      <div class="bloque">
+        <h3 class="bloque-titulo">Ideas <span class="cuenta">1</span></h3>
+        <div class="filas con-lineas">
+          <div class="fila senalado" data-demo="idea-nueva"><span class="principal-fila"><span class="titulo-fila">Que se pueda cambiar el orden</span><span class="detalle">Anotada por la demo · la puede tomar el avance solo</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="globo-demo al-costado" data-punta="izquierda">
+    <div class="cab-globo">Paso 6 de 6 · Lo que sigue<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i></span></div>
+    <p>Eso es Iridium: vos decidís y probás, la IA arma. El Mapa muestra lo hecho y lo que sigue.</p>
+    <p>Te anoté una idea más. Con el <b>avance solo</b> (Ajustes › Capacidades) la IA la toma sola mientras no estás; la demo no lo prende.</p>
+    <p>Lo que no viste:</p>
+    <ul class="lista-globo">
+      <li><b>Diseño</b>: las maquetas de cada pantalla, antes de construir</li>
+      <li><b>Git</b>: cada cambio guardado y subido solo</li>
+      <li><b>Skills</b> y la <b>Biblioteca</b>: lo que la IA sabe hacer</li>
+      <li><b>El celular</b>: contestar la Bandeja desde afuera</li>
+    </ul>
+    <div class="pie-globo"><span class="derecha"><a class="boton principal chico" href="demo-fin.html">Terminar</a></span></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · 4 mensajes" data-seguir="no">
+  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>La lista guarda lo anotado y lo tachado al cerrar. Te dejé una prueba con tres casillas en la Bandeja.</p></div></div>
+</template>
+<script src="../piezas.js"></script>
+</body>
+</html>

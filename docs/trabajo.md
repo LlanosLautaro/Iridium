@@ -400,7 +400,7 @@ Evaluada el 2026-11-18; aprobada en Q-209 (D-150): frente Plantillas, piezas mod
 
 ## T-82 — Una demo en vivo al instalar Iridium
 Estado: en curso · Frente: Demo · Idea: usuario · Fecha: 2026-11-18
-Sin `sola`: necesita que decidas qué muestra la demo, con qué proyecto de prueba y qué motores (cuesta uso de tu cuenta). La propuesta está escrita (2026-12-03, `modulos/demo/propuesta.md`); se elige en Q-374.
+Sin `sola`: necesita que decidas qué muestra la demo, con qué proyecto de prueba y qué motores (cuesta uso de tu cuenta). Propuesta (Q-374 A, D-250), definición (Q-384, D-261) e investigación (D-258) hechas; las maquetas, el 2026-12-03, esperan Q-388.
 
 ## T-83 — Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea
 Estado: hecho · Frente: Ideas · Fecha: 2026-11-18 · Origen: R-90

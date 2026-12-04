@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo, paso 4: la IA construye</title>
+<meta name="descripcion" content="T-82: después de Enviar el segundo pedido, la IA arma la página; el globo dice qué está pasando y avanza solo cuando la prueba aparece en la Bandeja">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  .globo-demo.en-conv { position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-3)); top: 200px; }
+  .respondida { color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="bandeja">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada</h1></div></header>
+  <div class="contenido centrado">
+    <div class="filas con-lineas">
+      <div class="fila respondida"><span class="codigo">Q-1</span><span class="principal-fila"><span class="titulo-fila">¿La lista guarda lo anotado al cerrar?</span></span><span class="senal verde"><i data-ic="ok"></i>A) Sí</span></div>
+    </div>
+  </div>
+  <div class="globo-demo en-conv" data-punta="derecha">
+    <div class="cab-globo">Paso 4 de 6 · La IA construye<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
+    <p>Mandaste «Seguí con lo que contesté». La IA lee tu respuesta y arma la página con lo que elegiste.</p>
+    <div class="trabajando"><i data-ic="sync"></i>Escribiendo index.html · 0:42</div>
+    <p>Cuando termine, te deja una prueba con casillas en la Bandeja y la demo sigue sola.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · 4 mensajes" data-seguir="no">
+  <div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Empezar con la idea</span></span></div>
+  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>Propongo una página de un solo archivo… Te dejé una pregunta en la Bandeja.</p></div></div>
+  <div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Seguí con lo que contesté</span></span></div>
+  <div class="mensaje-ia"><div class="quien">IA</div>
+    <div class="paso"><i data-ic="ok"></i> Leí tu respuesta a Q-1: que guarde lo anotado</div>
+    <div class="paso"><i data-ic="sync"></i> Escribiendo index.html</div>
+  </div>
+</template>
+<script src="../piezas.js"></script>
+</body>
+</html>
