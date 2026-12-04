@@ -1,7 +1,7 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-04
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/demo/`
 
@@ -11,14 +11,15 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (las maquetas hechas, esperan Q-388) | `ux.md` |
-| 5. Diseño técnico | hecho (D-264; se ajusta si Q-388 cambia la UX) | `diseno-tecnico.md` |
+| 4. UX | en curso (rehecha como guía con Q-388, D-269; las maquetas esperan Q-394) | `ux.md` |
+| 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-04, la demo como guía** (Q-388, R-148, R-149, D-269): las maquetas confundían, así que la demo pasó a ser una guía que va diciendo qué tocar, en dos partes. «Tu primer proyecto»: la persona crea su proyecto con Nuevo proyecto, le cuenta su idea a la IA en el chat (con la ficha Demo adjunta, que le pide algo chico), ve a la IA trabajar, contesta las preguntas sobre su idea, toca Continuar y prueba la página. «Conocer Iridium»: toca Frentes, Ideas, Docs y Git, y en cada una el globo dice para qué sirve. Lo que hay que tocar late en el acento. La grabada usa una idea de ejemplo (una panadería). `ux.md` y las once maquetas rehechas; el diseño técnico, ajustado. Se miran en Q-394.
 **2026-12-03, el diseño técnico** (avance solo, D-264): la demo es un guía que mira lo que ya pasa en Iridium (el proyecto creado con Nuevo proyecto, la pregunta en `estado.md`, la respuesta en `docs/respuestas/`) y mueve el globo; no tiene un camino propio para conversar ni contestar. La versión grabada es un tercer motor detrás del repartidor (`grabada:`, como `codex:`) que escribe los archivos de la corrida de Haiku; el Claude falso de las pruebas usa el mismo guion, así la prueba automática recorre la demo entera sin gastar y falla con el nombre de la marca `data-demo` que falte. El estado va en `demo.json` (de cada PC) y la marca del proyecto en su ficha (`"demo": true`). Tres iteraciones: DE-I1 en vivo, DE-I2 la grabada y los cortes, DE-I3 Capacidades y lo que falta. De paso, las historias de `ux.md` pasan a `DE-H`, el prefijo del frente.
 **2026-12-03, las maquetas** (avance solo): en Diseño, el grupo «Demo (propuesta)», diez maquetas: el cartel de Inicio en una PC vacía, los seis pasos con su globo, los cortes, el cierre y Ajustes › Capacidades › Demo. El globo, la marca de lo señalado y el cartel, en `diseno/pantallas/demo.css`; cada lugar que señala lleva una marca fija (`data-demo`) para la prueba automática. Un cambio a la definición: **Abrir la lista** del paso 5 va en el globo. Se miran en Q-388 (`ux.md`).
 **Definición aprobada (Q-384, D-261, 2026-12-03):** se ofrece sola una vez en una PC con la carpeta de proyectos vacía; fuera de eso no aparece sin pedirla, y se repite desde una capacidad propia, Ajustes › Capacidades › Demo. Siguen la UX y las maquetas.
@@ -37,11 +38,13 @@
 - [x] La investigación: una corrida real con Haiku y otra con GPT-6-Luna en una carpeta descartable, cuánto gasta y si sigue el guion (T-82, mediano, sola; D-258)
 - [x] Aprobar la definición y cuándo se ofrece sola (Q-384, D-261)
 - [x] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
-- [ ] Mirar las maquetas (T-82, Q-388)
+- [x] Mirar las maquetas (T-82, Q-388: rehacerlas como guía, D-269)
+- [ ] Mirar las maquetas de la guía (T-82, Q-394)
+- [ ] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
 - [ ] DE-I2: la versión grabada, los cortes, retomar y Terminar (T-82, grande)
-- [ ] DE-I3: Ajustes › Capacidades › Demo, Empezar de nuevo, Borrar desde la tarjeta y la calidad (T-82, mediano)
+- [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -54,12 +57,12 @@
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, el proyecto de prueba con su ficha, los seis pasos con el globo y sus marcas, los pedidos citados y Abrir la lista; e2e en vivo con el motor falso | pendiente |
-| DE-I2 | La versión grabada (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | pendiente |
-| DE-I3 | Ajustes › Capacidades › Demo, Empezar de nuevo u otro proyecto, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | pendiente |
+| DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | pendiente |
+| DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | pendiente |
+| DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | pendiente |
 
 ## Log de iteraciones
 
 ## Próximo paso
-Con Q-388 contestada, procesarla en `ux.md` (y en `diseno-tecnico.md` si cambia algo) y pasar el paso 4 a hecho; después, construir DE-I1: la demo en vivo (`diseno-tecnico.md` › Iteraciones propuestas).
-**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/diseno-tecnico.md`, `modulos/demo/ux.md` › Los globos, D-264.
+La corrida con ideas libres (`diseno-tecnico.md` › Ajustes de D-269, punto 7), que puede ir sola mientras Q-394 espera; con Q-394 contestada, pasar el paso 4 a hecho y construir DE-I1.
+**Leer antes:** `respuestas/Q-394.md` si está, `modulos/demo/diseno-tecnico.md` › Ajustes de D-269, D-269.

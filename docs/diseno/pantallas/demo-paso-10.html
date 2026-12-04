@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo 10 · Docs</title>
+<meta name="descripcion" content="Q-388, D-269: Docs del proyecto con el estado que escribió la IA; el globo dice para qué sirve y señala Git">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>.lugar { position: relative; } .columna { max-width: 560px; margin-left: 320px; }</style>
+</head>
+<body data-marco="proyecto" data-seccion="docs" data-proyecto="Panadería">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Docs</h1><span class="ruta">docs/estado.md</span></div></header>
+  <div class="contenido lugar">
+    <div class="columna texto-doc">
+      <h1>Estado del proyecto</h1>
+      <p><b>Proyecto:</b> Panadería</p>
+      <h2>En qué estamos ahora</h2>
+      <p>La página está hecha y probada: clara (Q-1), con lo que venden primero (Q-2) y la dirección, el horario y Cómo llegar al final.</p>
+      <h2>Próximo paso</h2>
+      <p>Lo que el usuario anote en Ideas.</p>
+    </div>
+  </div>
+  <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 318px;" role="region" aria-label="Demo, conocer iridium, paso 3 de 4">
+    <div class="cab-globo"><b>Conocer Iridium</b> · 3 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i></span></div>
+    <p>Esto es <b>Docs</b>: lo que la IA sabe de tu proyecto, escrito. La idea, lo que decidiste y por dónde va.</p>
+    <p>No hace falta que lo leas: sirve para que la IA no se olvide de una conversación a otra. Mirá cuando quieras.</p>
+    <p>Tocá <b>Git</b>.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
+  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>La página está hecha: clara, con lo que venden primero y la dirección al final. Te dejé una prueba con tres casillas en la Bandeja.</p></div></div>
+</template>
+<template id="compositor">
+<div class="compositor">
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Haiku 5.5</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Git"]');a.classList.add('senalado');a.dataset.demo='seccion-git';a.href='demo-paso-11.html'}</script>
+</body>
+</html>

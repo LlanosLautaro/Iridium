@@ -2,54 +2,68 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Demo, paso 5: probar</title>
-<meta name="descripcion" content="T-82: la prueba con tres casillas en la Bandeja; el globo trae Abrir la lista (la página en el navegador) y avanza cuando la prueba queda contestada">
+<title>Demo 5 · Las preguntas sobre tu idea</title>
+<meta name="descripcion" content="Q-388, R-149, D-269: la IA terminó y dejó dos preguntas sobre la idea de la persona (los colores y qué va primero); el globo dice que son decisiones suyas y avanza cuando las dos quedan contestadas">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
-<style>
-  .lugar { position: relative; }
+<style>.lugar { position: relative; }
+  .preguntas { max-width: 540px; display: flex; flex-direction: column; gap: var(--esp-4); }
   .pregunta { display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-4); }
   .pregunta .cab-q { display: flex; align-items: baseline; gap: var(--esp-3); }
   .pregunta h2 { margin: 0; font: var(--estilo-titulo); }
+  .pregunta .contexto { color: var(--texto-2); margin: 0; }
+  .pie-q { display: flex; justify-content: flex-end; }
+  .senalado.pregunta { border-radius: var(--radio-bloque); }
   .casillas .fila { align-items: flex-start; padding-block: var(--esp-2); }
   .casillas .fila .casilla { flex: 1; line-height: 1.5; }
-  .casillas .fila .campo { width: 220px; flex: none; }
-  .pie-q { display: flex; gap: var(--esp-3); justify-content: flex-end; }
-  .senalado.pregunta { border-radius: var(--radio-bloque); }
-  .globo-demo.al-costado { position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-3)); bottom: 48px; }
-</style>
+  .casillas .fila .campo { width: 200px; flex: none; }</style>
 </head>
-<body data-marco="proyecto" data-seccion="bandeja">
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Panadería">
 <main class="seccion">
-  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta frena">1</span></h1></div></header>
-  <div class="contenido centrado lugar">
-    <article class="pregunta senalado" data-demo="prueba">
-      <div class="cab-q"><span class="cuenta">Q-2</span><span class="senal">prueba</span></div>
-      <h2>Probá la lista de compras</h2>
-      <div class="filas con-lineas casillas">
-        <div class="fila"><label class="casilla"><input type="checkbox" checked><span>Anoté «pan» y «leche» y aparecen en la lista</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
-        <div class="fila"><label class="casilla"><input type="checkbox" checked><span>Un toque sobre «pan» lo tacha y otro lo destacha</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
-        <div class="fila"><label class="casilla"><input type="checkbox"><span>Cerré la página y al volver a abrirla siguen las dos, con «pan» tachado</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta frena">2</span></h1></div></header>
+  <div class="contenido lugar">
+    <div class="preguntas">
+    <article class="pregunta senalado" data-demo="pregunta">
+      <div class="cab-q"><span class="cuenta">Q-1</span><span class="senal">decisión</span></div>
+      <h2>¿La página va clara u oscura?</h2>
+      <p class="contexto">Clara se parece al papel de una panadería y se lee bien en el celular a pleno sol. Oscura se ve más moderna.</p>
+      <div class="filas">
+        <label class="opcion"><input type="radio" name="Q-1"><span>A) Clara, como papel <span class="senal" title="La que recomienda la IA">★ recomendada</span></span></label>
+        <label class="opcion"><input type="radio" name="Q-1"><span>B) Oscura</span></label>
       </div>
-      <div class="pie-q"><button class="boton principal">Enviar</button></div>
+      <div class="pie-q"><a class="boton principal" href="demo-paso-6.html">Enviar</a></div>
     </article>
+    <article class="pregunta">
+      <div class="cab-q"><span class="cuenta">Q-2</span><span class="senal">decisión</span></div>
+      <h2>¿Qué se ve primero al abrirla?</h2>
+      <p class="contexto">Quien entra suele buscar una de dos cosas: qué hay y cuánto cuesta, o dónde queda y si está abierto.</p>
+      <div class="filas">
+        <label class="opcion"><input type="radio" name="Q-2"><span>A) Lo que venden, con sus precios <span class="senal" title="La que recomienda la IA">★ recomendada</span></span></label>
+        <label class="opcion"><input type="radio" name="Q-2"><span>B) La dirección y el horario</span></label>
+      </div>
+      <div class="pie-q"><a class="boton principal" href="demo-paso-6.html">Enviar</a></div>
+    </article>
+    </div>
+    <div class="globo-demo" data-punta="izquierda" style="top: 0; left: calc(540px + var(--esp-6));" role="region" aria-label="Demo, tu primer proyecto, paso 5 de 7">
+    <div class="cab-globo"><b>Tu primer proyecto</b> · 5 de 7<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
+    <p>Ya terminó; veamos qué sigue. La IA te dejó preguntas sobre tu idea: son decisiones tuyas. Elegí una opción en cada una y tocá <b>Enviar</b>.</p>
+    <p>La marcada con ★ es la que recomienda la IA. Si no sabés, elegí esa.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
   </div>
-  <div class="globo-demo al-costado" data-punta="derecha">
-    <div class="cab-globo">Paso 5 de 6 · Probar<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i></span></div>
-    <p>La lista está hecha. Abrila, usala y tildá lo que anduvo; si algo falla, escribilo en su nota. Después, <b>Enviar</b>.</p>
-    <p>Así probás todo lo que hace la IA: con casillas, sin leer código.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><button class="boton secundario chico"><i data-ic="abrir"></i>Abrir la lista</button></span></div>
   </div>
 </main>
-<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · 4 mensajes" data-seguir="no">
-  <div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Seguí con lo que contesté</span></span></div>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no"><div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Algo chico, para probar</span></span><p>Una página para la panadería de mi barrio, que muestre lo que venden y cómo llegar</p></div>
   <div class="mensaje-ia"><div class="quien">IA</div>
-    <div class="paso"><i data-ic="ok"></i> Leí tu respuesta a Q-1</div>
-    <div class="paso"><i data-ic="ok"></i> Escribí index.html</div>
-    <div class="paso"><i data-ic="ok"></i> Dejé la prueba Q-2</div>
-    <div class="texto-doc conversacion" style="margin-top:8px"><p>La lista guarda lo anotado y lo tachado al cerrar. Te dejé una prueba con tres casillas en la Bandeja.</p></div>
-  </div>
+    <div class="paso"><i data-ic="ok"></i> Leí tu idea y docs/estado.md</div>
+    <div class="paso"><i data-ic="ok"></i> Escribí la propuesta y dos preguntas</div>
+    <div class="texto-doc conversacion" style="margin-top:8px"><p>Propongo una página de una sola hoja: arriba el nombre de la panadería, después lo que venden con sus precios y al final la dirección, el horario y un botón para ver cómo llegar.</p><p>Te dejé dos preguntas en la Bandeja: los colores y qué se ve primero.</p></div>
+  </div></template>
+<template id="compositor">
+<div class="compositor">
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Haiku 5.5</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div>
 </template>
 <script src="../piezas.js"></script>
 </body>

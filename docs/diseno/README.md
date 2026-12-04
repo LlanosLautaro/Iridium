@@ -62,14 +62,19 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Ajustes › Celular, emparejado | Celular (propuesta) | pantallas/movil-emparejado-pc.html | — |
 | Acerca de, con lo que trajo cada versión | Novedades (propuesta) | pantallas/novedades-acerca.html | — |
 | Las novedades de un proyecto | Novedades (propuesta) | pantallas/novedades-proyecto.html | — |
-| La demo se ofrece en Inicio | Demo (propuesta) | pantallas/demo-inicio.html | — |
-| Paso 1 · Anotar la idea | Demo (propuesta) | pantallas/demo-paso-1.html | — |
-| Paso 2 · La IA propone | Demo (propuesta) | pantallas/demo-paso-2.html | — |
-| Paso 3 · Contestar en la Bandeja | Demo (propuesta) | pantallas/demo-paso-3.html | — |
-| Paso 4 · La IA construye | Demo (propuesta) | pantallas/demo-paso-4.html | — |
+| La demo se ofrece en Proyectos | Demo (propuesta) | pantallas/demo-inicio.html | — |
+| 1 · Crear el proyecto | Demo (propuesta) | pantallas/demo-paso-1.html | — |
+| 2 · Ponerle nombre | Demo (propuesta) | pantallas/demo-paso-2.html | — |
+| 3 · Contarle la idea a la IA | Demo (propuesta) | pantallas/demo-paso-3.html | — |
+| 4 · La IA trabajando | Demo (propuesta) | pantallas/demo-paso-4.html | — |
+| 5 · Las preguntas sobre tu idea | Demo (propuesta) | pantallas/demo-paso-5.html | — |
+| 6 · Que la IA siga | Demo (propuesta) | pantallas/demo-paso-6.html | — |
 | Si se corta, se acaba el uso o tarda | Demo (propuesta) | pantallas/demo-corte.html | — |
-| Paso 5 · Probar | Demo (propuesta) | pantallas/demo-paso-5.html | — |
-| Paso 6 · Lo que sigue | Demo (propuesta) | pantallas/demo-paso-6.html | — |
+| 7 · Probar la página | Demo (propuesta) | pantallas/demo-paso-7.html | — |
+| 8 · Conocer Iridium: Frentes | Demo (propuesta) | pantallas/demo-paso-8.html | — |
+| 9 · Ideas | Demo (propuesta) | pantallas/demo-paso-9.html | — |
+| 10 · Docs | Demo (propuesta) | pantallas/demo-paso-10.html | — |
+| 11 · Git | Demo (propuesta) | pantallas/demo-paso-11.html | — |
 | Al terminar: Borrar o Quedármelo | Demo (propuesta) | pantallas/demo-fin.html | — |
 | La demo en Ajustes › Capacidades | Demo (propuesta) | pantallas/demo-capacidades.html | — |
 

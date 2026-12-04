@@ -2,40 +2,35 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Demo, paso 2: la IA propone</title>
-<meta name="descripcion" content="T-82, D-196: el pedido de la demo queda citado en la conversación del proyecto y lo manda la persona; el globo señala Enviar">
+<title>Demo 2 · Ponerle nombre</title>
+<meta name="descripcion" content="Q-388, D-269: el cuadro de Nuevo proyecto de siempre; el globo pide el nombre y avanza cuando el proyecto queda creado (Iridium lo marca como de la demo)">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
-<style>
-  .panel-conversacion { position: relative; }
-  .globo-demo.en-conv { position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-3)); bottom: 44px; }
-</style>
+<style>.cuadro .ruta-nueva { font-size: var(--tam-chico); color: var(--texto-3); }</style>
 </head>
-<body data-marco="proyecto" data-seccion="bandeja">
+<body data-marco="inicio" data-seccion="grilla" data-pestanas="no">
 <main class="seccion">
-  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada</h1></div></header>
-  <div class="contenido centrado">
-    <div class="recuadro vacio"><span>Nada para contestar todavía. Cuando la IA deje una pregunta, aparece acá.</span></div>
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Proyectos</h1><span class="acciones-cab"><button class="boton secundario"><i data-ic="mas"></i>Nuevo proyecto</button></span></div>
+  </header>
+  <div class="contenido"></div>
+  <div class="velo">
+    <form class="cuadro" onsubmit="return false">
+      <h2>Nuevo proyecto</h2>
+      <label class="etiqueta-campo">Nombre<input class="campo senalado" data-demo="nombre-proyecto" value="Panadería" autofocus></label>
+      <span class="ruta-nueva">D:\Proyectos\Panadería</span>
+      <div class="pie"><button class="boton sin-fondo">Cancelar</button><a class="boton principal" href="demo-paso-3.html">Crear</a></div>
+    </form>
   </div>
-  <div class="globo-demo en-conv" data-punta="derecha-abajo">
-    <div class="cab-globo">Paso 2 de 6 · La IA propone<span class="puntos-pasos"><i class="hecho"></i><i class="ahora"></i><i></i><i></i><i></i><i></i></span></div>
-    <p>A la derecha está la conversación del proyecto. Iridium dejó listo el pedido: tocá <b>Enviar</b> para que la IA empiece.</p>
-    <p>Nada se manda solo. La IA va a escribir una propuesta corta y dejarte una pregunta en la Bandeja; tarda cerca de un minuto.</p>
+  <div class="globo-demo sobre-velo" data-punta="izquierda" style="position: fixed; left: calc(50% + 230px); top: calc(50% - 70px);" role="region" aria-label="Demo, tu primer proyecto, paso 2 de 7">
+    <div class="cab-globo"><b>Tu primer proyecto</b> · 2 de 7<span class="puntos-pasos"><i class="hecho"></i><i class="ahora"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <p>Ponele un nombre y tocá <b>Crear</b>.</p>
+    <p>Si ya tenés una idea, usá su nombre. Si no, cualquiera sirve: la idea la vas a encontrar con la IA en el paso que sigue.</p>
     <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
   </div>
 </main>
-<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · conversación nueva" data-seguir="no"></template>
-<template id="compositor">
-<div class="compositor">
-  <div class="fichas"><span class="ficha" title="Lo que se le pide a la IA, entero, al pasar el mouse"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Empezar con la idea</span></span></div>
-  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
-  <div class="pie-comp">
-    <button class="boton sin-fondo chico">Haiku 5.5</button>
-    <button class="boton solo-icono chico enviar senalado" data-demo="enviar" aria-label="Enviar"><i data-ic="enviar"></i></button>
-  </div>
-</div>
-</template>
+<template id="conversacion" data-titulo="Ideas y proyectos" data-seguir="no"></template>
 <script src="../piezas.js"></script>
 </body>
 </html>

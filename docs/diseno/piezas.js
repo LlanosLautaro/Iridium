@@ -71,7 +71,8 @@ const SECCIONES_INICIO = [
 ]
 const SECCIONES_PROYECTO = [
   ['bandeja', 'Bandeja de entrada', 'bandeja.html'],
-  ['mapa', 'Mapa', 'mapa.html'],
+  ['mapa', 'Frentes', 'frentes-b.html'],
+  ['ideas', 'Ideas', 'ideas-proyecto-c.html'],
   ['revision', 'Revisión', 'revision.html'],
   ['diseno', 'Diseño', 'diseno.html'],
   null,
@@ -210,6 +211,15 @@ function armarMarco() {
   }
   propio?.remove()
   compPropio?.remove()
+  // data-proyecto="<nombre>": la única pestaña, la del proyecto abierto con ese nombre (una PC sin otros proyectos, la
+  // demo); data-trabajando="si": con la ruedita de la IA trabajando en lugar del punto; data-pestanas="no", sin
+  // pestañas (una PC sin proyectos).
+  if (cuerpo.dataset.pestanas === 'no') marco.querySelector('.barra-proyectos').innerHTML = ''
+  else if (cuerpo.dataset.proyecto) {
+    const barra = marco.querySelector('.barra-proyectos')
+    const ruedita = cuerpo.dataset.trabajando === 'si' ? icono('sync', 'ic ruedita') : '<span class="punto blanco"></span>'
+    barra.innerHTML = `<a class="proy${enProyecto ? ' elegido' : ''}" href="#"${cuerpo.dataset.trabajando === 'si' ? ' data-demo="trabajando-pestana"' : ''}>${ruedita}${cuerpo.dataset.proyecto}<span class="cerrar">${icono('cerrar')}</span></a>`
+  }
   cuerpo.prepend(marco)
 }
 

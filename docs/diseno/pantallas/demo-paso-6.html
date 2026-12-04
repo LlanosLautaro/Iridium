@@ -2,55 +2,42 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Demo, paso 6: lo que sigue</title>
-<meta name="descripcion" content="T-82: el Mapa del proyecto de prueba con lo hecho y la idea nueva; el globo nombra lo que la demo no mostró y Terminar abre el cuadro de Borrar o Quedármelo">
+<title>Demo 6 · Que la IA siga</title>
+<meta name="descripcion" content="Q-388, D-269: las dos preguntas contestadas; el globo señala Continuar, el de siempre, para que la IA siga con lo elegido; avanza solo cuando la prueba llega a la Bandeja">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
-<style>
-  .lugar { position: relative; }
-  .senalado.fila { border-radius: var(--radio-fila); }
-  .globo-demo.al-costado { position: fixed; left: 724px; top: 300px; width: 300px; }
-</style>
+<style>.respondida { color: var(--texto-3); }</style>
 </head>
-<body data-marco="proyecto" data-seccion="mapa">
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Panadería">
 <main class="seccion">
-  <header class="cabecera"><div class="fila-cab"><h1>Mapa</h1><span class="ruta">Hito 7 · Construcción</span></div></header>
-  <div class="contenido centrado lugar">
-    <div>
-      <div class="bloque">
-        <h2 class="bloque-titulo">El camino</h2>
-        <div class="camino">
-          <div class="tramo principal hecho"><span class="carril abajo"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">La propuesta y tu decisión (Q-1)</span></span></div>
-          <div class="tramo principal hecho"><span class="carril arriba abajo"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">La lista de compras, probada (Q-2)</span></span></div>
-          <div class="tramo principal foco"><span class="carril arriba"><span class="punto-camino"></span></span><span class="texto-tramo"><span class="nombre-tramo">Lo que sigue: tu próxima idea</span></span></div>
-        </div>
-      </div>
-      <div class="bloque">
-        <h2 class="bloque-titulo">Ideas <span class="cuenta">1</span></h2>
-        <div class="filas con-lineas">
-          <div class="fila senalado" data-demo="idea-nueva"><span class="principal-fila"><span class="titulo-fila">Que se pueda cambiar el orden</span><span class="detalle">Anotada por la demo · la puede tomar el avance solo</span></span></div>
-        </div>
-      </div>
+  <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada</h1></div></header>
+  <div class="contenido">
+    <div class="filas con-lineas" style="max-width: 540px">
+      <div class="fila respondida"><span class="codigo">Q-1</span><span class="principal-fila"><span class="titulo-fila">¿La página va clara u oscura?</span></span><span class="senal verde"><i data-ic="ok"></i>A) Clara</span></div>
+      <div class="fila respondida"><span class="codigo">Q-2</span><span class="principal-fila"><span class="titulo-fila">¿Qué se ve primero al abrirla?</span></span><span class="senal verde"><i data-ic="ok"></i>A) Lo que venden</span></div>
     </div>
   </div>
-  <div class="globo-demo al-costado" data-punta="izquierda">
-    <div class="cab-globo">Paso 6 de 6 · Lo que sigue<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i></span></div>
-    <p>Eso es Iridium: vos decidís y probás, la IA arma. El Mapa muestra lo hecho y lo que sigue.</p>
-    <p>Te anoté una idea más. Con el <b>avance solo</b> (Ajustes › Capacidades) la IA la toma sola mientras no estás; la demo no lo prende.</p>
-    <p>Lo que no viste:</p>
-    <ul class="lista-globo">
-      <li><b>Diseño</b>: las maquetas de cada pantalla, antes de construir</li>
-      <li><b>Git</b>: cada cambio guardado y subido solo</li>
-      <li><b>Skills</b> y la <b>Biblioteca</b>: lo que la IA sabe hacer</li>
-      <li><b>El celular</b>: contestar la Bandeja desde afuera</li>
-    </ul>
-    <div class="pie-globo"><span class="derecha"><a class="boton principal chico" href="demo-fin.html">Terminar</a></span></div>
+  <div class="globo-demo" data-punta="derecha" style="position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-4)); top: 50px;" role="region" aria-label="Demo, tu primer proyecto, paso 6 de 7">
+    <div class="cab-globo"><b>Tu primer proyecto</b> · 6 de 7<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i></span></div>
+    <p>Contestaste las dos. Tocá <b>Continuar</b>, arriba de la conversación, para que la IA siga con lo que elegiste.</p>
+    <p>Ahora arma la página. Tarda uno o dos minutos; cuando termine te deja una prueba y la demo sigue sola.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
   </div>
 </main>
-<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · 4 mensajes" data-seguir="no">
-  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>La lista guarda lo anotado y lo tachado al cerrar. Te dejé una prueba con tres casillas en la Bandeja.</p></div></div>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo"><div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Algo chico, para probar</span></span><p>Una página para la panadería de mi barrio, que muestre lo que venden y cómo llegar</p></div>
+  <div class="mensaje-ia"><div class="quien">IA</div>
+    <div class="paso"><i data-ic="ok"></i> Leí tu idea y docs/estado.md</div>
+    <div class="paso"><i data-ic="ok"></i> Escribí la propuesta y dos preguntas</div>
+    <div class="texto-doc conversacion" style="margin-top:8px"><p>Propongo una página de una sola hoja: arriba el nombre de la panadería, después lo que venden con sus precios y al final la dirección, el horario y un botón para ver cómo llegar.</p><p>Te dejé dos preguntas en la Bandeja: los colores y qué se ve primero.</p></div>
+  </div></template>
+<template id="compositor">
+<div class="compositor">
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Haiku 5.5</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div>
 </template>
 <script src="../piezas.js"></script>
+<script>{const b=document.querySelector('.cab-conv .principal');b.classList.add('senalado');b.dataset.demo='continuar';b.onclick=()=>location.href='demo-paso-7.html'}</script>
 </body>
 </html>

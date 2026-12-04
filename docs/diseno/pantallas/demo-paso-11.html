@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo 11 · Git</title>
+<meta name="descripcion" content="Q-388, D-269: Git del proyecto con los cambios de la IA; el globo dice para qué sirve, nombra en una línea lo que no se mostró y termina">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>.lugar { position: relative; } .columna { max-width: 560px; margin-left: 320px; }</style>
+</head>
+<body data-marco="proyecto" data-seccion="git" data-proyecto="Panadería">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Git</h1></div></header>
+  <div class="contenido lugar">
+    <div class="columna">
+      <h2 class="bloque-titulo">Guardado</h2>
+      <div class="filas con-lineas">
+        <div class="fila"><span class="principal-fila"><span class="titulo-fila">La página de la panadería, clara y con lo que venden primero</span></span><span class="meta">hace 2 min</span></div>
+        <div class="fila"><span class="principal-fila"><span class="titulo-fila">La propuesta y dos preguntas</span></span><span class="meta">hace 5 min</span></div>
+        <div class="fila"><span class="principal-fila"><span class="titulo-fila">Nuevo proyecto</span></span><span class="meta">hace 7 min</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 318px;" role="region" aria-label="Demo, conocer iridium, paso 4 de 4">
+    <div class="cab-globo"><b>Conocer Iridium</b> · 4 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i></span></div>
+    <p>Esto es <b>Git</b>: cada cambio de la IA queda guardado, con lo que hizo. Si algo sale mal, se puede volver atrás.</p>
+    <p>Hay más, para cuando lo necesites: <b>Diseño</b> (ver las pantallas antes de construirlas), <b>Revisión</b> (marcar lo que no te gusta sobre la app) y <b>Scripts</b> (correr con un botón lo que armó la IA).</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico" href="demo-fin.html">Terminar</a></span></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
+  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>La página está hecha: clara, con lo que venden primero y la dirección al final. Te dejé una prueba con tres casillas en la Bandeja.</p></div></div>
+</template>
+<template id="compositor">
+<div class="compositor">
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Haiku 5.5</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+</body>
+</html>

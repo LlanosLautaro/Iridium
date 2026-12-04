@@ -2,44 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Demo, paso 1: anotar la idea</title>
-<meta name="descripcion" content="T-82: Iridium creó el proyecto de prueba con su idea; el globo señala la tarjeta y avanza con Siguiente">
+<title>Demo 1 · Crear el proyecto</title>
+<meta name="descripcion" content="Q-388, D-269: la guía empieza pidiendo crear el proyecto; el globo señala Nuevo proyecto, que late, y avanza cuando se abre el cuadro">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
-<style>
-  .lugar { position: relative; }
-  .grilla { display: grid; grid-template-columns: 300px; gap: var(--esp-3); }
-  .tarjeta { border: 1px solid var(--borde); border-radius: var(--radio-tarjeta); padding: var(--esp-4) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; gap: var(--esp-2); text-decoration: none; color: inherit; min-height: 150px; }
-  .tarjeta .cab-t { display: flex; gap: var(--esp-3); align-items: center; }
-  .tarjeta .logo { width: 32px; height: 32px; border-radius: var(--radio-pildora); border: 1px solid var(--borde-fuerte); display: grid; place-items: center; color: var(--texto-2); font-size: var(--tam-chico); font-weight: 600; }
-  .tarjeta .nombre { font-weight: 600; font-size: var(--tam-lectura); }
-  .tarjeta .estado-t { font-size: var(--tam-chico); color: var(--texto-3); display: flex; gap: 6px; align-items: center; }
-  .tarjeta .derecha-t { margin-left: auto; align-self: flex-start; }
-  .tarjeta .desc { color: var(--texto-2); margin: 0; }
-  .tarjeta .pie-t { margin-top: auto; font-size: var(--tam-chico); color: var(--texto-3); }
-  .senalado.tarjeta { border-radius: var(--radio-tarjeta); }
-</style>
 </head>
-<body data-marco="inicio" data-seccion="grilla">
+<body data-marco="inicio" data-seccion="grilla" data-pestanas="no">
 <main class="seccion">
   <header class="cabecera">
-    <div class="fila-cab"><h1>Proyectos</h1><span class="acciones-cab"><a class="boton secundario"><i data-ic="mas"></i>Nuevo proyecto</a></span></div>
+    <div class="fila-cab"><h1>Proyectos</h1><span class="acciones-cab"><a class="boton secundario senalado" data-demo="nuevo-proyecto" href="demo-paso-2.html"><i data-ic="mas"></i>Nuevo proyecto</a></span></div>
   </header>
-  <div class="contenido lugar">
-    <div class="grilla">
-      <a class="tarjeta senalado" data-demo="tarjeta-proyecto">
-        <div class="cab-t"><span class="logo">LC</span><div><div class="nombre">Demo — Lista de compras</div><div class="estado-t"><span class="punto"></span>idea</div></div><span class="derecha-t marca-demo">demo</span></div>
-        <p class="desc">Una lista de compras que se pueda tachar.</p>
-        <div class="pie-t">Próximo: empezar con la idea anotada</div>
-      </a>
-    </div>
-    <div class="globo-demo" data-punta="izquierda" style="top: 8px; left: calc(var(--esp-6) + 300px + var(--esp-4))">
-      <div class="cab-globo">Paso 1 de 6 · Anotar la idea<span class="puntos-pasos"><i class="ahora"></i><i></i><i></i><i></i><i></i><i></i></span></div>
-      <p>Este es el proyecto de prueba. Iridium lo creó con <b>Nuevo proyecto</b> y le anotó la idea: «Una lista de compras que se pueda tachar».</p>
-      <p>Cada proyecto tuyo va a ser una tarjeta así. La idea también quedó en <b>Ideas</b>.</p>
-      <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico" href="demo-paso-2.html">Siguiente</a></span></div>
-    </div>
+  <div class="contenido"><div class="recuadro vacio"><span>Todavía no hay proyectos.</span></div></div>
+  <div class="globo-demo" data-punta="arriba-derecha" style="position: fixed; right: calc(var(--ancho-conversacion) + var(--esp-4)); top: 112px;" role="region" aria-label="Demo, tu primer proyecto, paso 1 de 7">
+    <div class="cab-globo"><b>Tu primer proyecto</b> · 1 de 7<span class="puntos-pasos"><i class="ahora"></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <p>Primero vamos a crear un proyecto. Tocá <b>Nuevo proyecto</b>, arriba a la derecha.</p>
+    <p>Un proyecto es el lugar donde la IA guarda todo lo que hace con vos: tu idea, lo que decidiste y lo que construye.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
   </div>
 </main>
 <script src="../piezas.js"></script>

@@ -4532,7 +4532,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Demo (T-82); toca el repartidor de motores, la ficha del framework y los datos de Iridium (general)
 - **Hito o paso:** 10; paso 5 del frente (diseño técnico, avance solo)
-- **Estado:** vigente (se ajusta si Q-388 cambia la UX)
+- **Estado:** vigente, ajustado por D-269
 
 **Contexto:** con la definición aprobada (D-261) y las maquetas hechas, faltaba cómo se arma: el globo y sus marcas, la versión grabada, el modelo entre los disponibles y la prueba automática (`modulos/demo/diseno-tecnico.md`).
 **Decisión:**
@@ -4615,3 +4615,19 @@ evision-cola-electron.json` y sale cuando Iridium está.
 6. **No cambia la huella:** pasar a la vista propia no da más acceso, así que no pide un «Prender» nuevo. El aislamiento, el tiempo por evento, las fallas con Reintentar y Pedir arreglo, el tope de cuatro despiertos y la red cerrada son los mismos.
 **Motivo:** que un plugin sea de verdad «un artifact que vive en el proyecto» (D-262): lo que necesita mostrar no espera a que Iridium sume una pieza, y se sigue viendo parte de la app porque arranca con su diseño.
 **Consecuencias:** la definición, la UX y el diseño técnico del frente se ajustan, y el criterio «se ve como parte de Iridium» pasa a cumplirse con los estilos cargados, no con piezas obligatorias. PG-I3 construye la vista propia; el lanzamiento del frente va después. Un plugin con vista propia puede verse distinto si su IA no usa las clases de Iridium: la guía (`referencias/plugins.md`) le pide usarlas.
+
+## D-269 — Demo: una guía que va diciendo qué tocar, con el proyecto y la idea de la persona
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente Demo (T-82); cambia los seis pasos de la definición (D-261) y ajusta D-258 (los pedidos) y D-264 (la máquina de pasos, los pedidos y la grabada)
+- **Hito o paso:** 10; paso 4 del frente (UX), con Q-388, R-148 y R-149
+- **Estado:** vigente
+
+**Contexto:** en Q-388 el usuario aprobó los cortes pero no el resto: las maquetas lo confundían aun conociendo la app. Pidió que la demo guíe «ordenando» qué hacer, con el botón esperado resaltado con una animación en el borde, que la persona cree su proyecto y le cuente a la IA una idea propia, que la IA le haga preguntas sobre esa idea (R-149), que se vea la ficha adjunta al chat (R-148), un recorrido por las demás secciones, y textos entendibles antes que marketineros, como los de su ejemplo.
+**Decisión:**
+1. **Una guía en dos partes:** «Tu primer proyecto» (7 pasos, haciendo: crear, nombre, idea, la IA trabajando, contestar, Continuar, probar) y «Conocer Iridium» (4, mirando: Frentes, Ideas, Docs, Git). Una sola cosa para hacer por globo; lo que hay que tocar late con un borde en el acento.
+2. **La persona hace todo por los caminos de siempre:** crea el proyecto con Nuevo proyecto y el nombre que quiera (Iridium lo marca como de la demo), escribe su idea en el chat y la IA sigue con Continuar. En el recorrido se avanza tocando el ícono de la sección que late, no un Siguiente.
+3. **La idea es suya:** el pedido cerrado de D-258 viaja como una ficha adjunta a su mensaje, «Demo · Algo chico, para probar» (citada, D-196): una página de un archivo, hasta dos preguntas sobre su idea con el formato exacto, y después la página y una prueba con casillas.
+4. **La versión grabada usa una idea de ejemplo** (la página de una panadería), porque sin IA no puede armar una idea cualquiera; si se pasa a ella a mitad, lo dice.
+5. **El tono:** habla Iridium, en voseo («vamos a crear»), y nombra a la IA en tercera persona; frases cortas, lo que pasa y para qué, sin vender.
+**Motivo:** se aprende tocando lo mismo que se va a tocar mañana, y con una idea propia la demo deja algo que importa; los textos del usuario ya apuntaban ahí. Que hable Iridium y no la IA evita la confusión de quién dice qué.
+**Consecuencias:** `ux.md` y las maquetas rehechas (once pasos); la definición queda como historia en sus pasos; `diseno-tecnico.md` › Ajustes de D-269 cambia la máquina de pasos, los pedidos, la grabada y las marcas. Antes de DE-I1, otra corrida con ideas libres y los dos modelos baratos (que sigan el molde). Se miran las maquetas nuevas en Q-394.

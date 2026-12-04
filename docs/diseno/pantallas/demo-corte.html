@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Demo, si se corta en el paso 4</title>
+<title>Demo, si se corta mientras la IA arma la página</title>
 <meta name="descripcion" content="T-82: lo que dice el globo si se corta la conexión, se acaba el uso o la IA tarda más de 4 minutos; en los tres se puede seguir con la versión grabada desde ese paso">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
@@ -13,7 +13,7 @@
   .tres .rotulo { font-size: var(--tam-chico); color: var(--texto-3); margin: 0 0 var(--esp-2); }
 </style>
 </head>
-<body data-marco="proyecto" data-seccion="bandeja">
+<body data-marco="proyecto" data-seccion="bandeja" data-proyecto="Panadería">
 <main class="seccion">
   <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada</h1></div></header>
   <div class="contenido">
@@ -21,16 +21,16 @@
       <div>
         <p class="rotulo">Se cortó la conexión o la IA tiró un error</p>
         <div class="globo-demo corte" data-punta="derecha">
-          <div class="cab-globo"><i data-ic="error"></i>Paso 4 de 6 · La IA construye</div>
+          <div class="cab-globo"><i data-ic="error"></i><b>Tu primer proyecto</b> · 6 de 7</div>
           <p>Se cortó la conexión con Claude.</p>
-          <p>Lo que ya hiciste queda. La versión grabada sigue desde acá, con la lista que elegiste en el paso 3, y no gasta nada.</p>
+          <p>La versión grabada sigue desde acá y no gasta nada. Como no tiene IA para armar tu idea, sigue con una de ejemplo: la página de una panadería.</p>
           <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><button class="boton sin-fondo chico">Reintentar</button><button class="boton principal chico">Seguir con la versión grabada</button></span></div>
         </div>
       </div>
       <div>
         <p class="rotulo">Se acabó el uso</p>
         <div class="globo-demo corte" data-punta="derecha">
-          <div class="cab-globo"><i data-ic="error"></i>Paso 4 de 6 · La IA construye</div>
+          <div class="cab-globo"><i data-ic="error"></i><b>Tu primer proyecto</b> · 6 de 7</div>
           <p>Se acabó tu uso de 5 horas de Claude. Vuelve a las 18:40.</p>
           <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><button class="boton principal chico">Seguir con la versión grabada</button></span></div>
         </div>
@@ -38,19 +38,19 @@
       <div>
         <p class="rotulo">Pasaron 4 minutos sin la prueba en la Bandeja</p>
         <div class="globo-demo tarda" data-punta="derecha">
-          <div class="cab-globo"><i data-ic="aviso"></i>Paso 4 de 6 · La IA construye</div>
+          <div class="cab-globo"><i data-ic="aviso"></i><b>Tu primer proyecto</b> · 6 de 7</div>
           <p>Está tardando más de lo normal: suele terminar en menos de 2 minutos.</p>
-          <p>Podés esperar, o frenar la IA y seguir con la versión grabada.</p>
+          <p>Podés esperar, o frenar la IA y seguir con la versión grabada, con una idea de ejemplo.</p>
           <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><button class="boton sin-fondo chico">Esperar</button><button class="boton principal chico">Seguir con la versión grabada</button></span></div>
         </div>
       </div>
     </div>
   </div>
 </main>
-<template id="conversacion" data-titulo="Demo — Lista de compras" data-detalle="Haiku 5.5 · 4 mensajes" data-seguir="no">
-  <div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Seguí con lo que contesté</span></span></div>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
+  <div class="mensaje-yo"><p>Continuar</p></div>
   <div class="mensaje-ia"><div class="quien">IA</div>
-    <div class="paso"><i data-ic="ok"></i> Leí tu respuesta a Q-1</div>
+    <div class="paso"><i data-ic="ok"></i> Leí tus respuestas a Q-1 y Q-2</div>
     <div class="paso"><i data-ic="error"></i> Se cortó la conexión</div>
   </div>
 </template>

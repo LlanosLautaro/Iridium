@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Demo 9 · Ideas</title>
+<meta name="descripcion" content="Q-388, D-269: Ideas del proyecto; el globo dice para qué sirve y señala Docs">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>.lugar { position: relative; } .columna { max-width: 560px; margin-left: 320px; }</style>
+</head>
+<body data-marco="proyecto" data-seccion="ideas" data-proyecto="Panadería">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Ideas</h1><span class="acciones-cab"><button class="boton secundario"><i data-ic="mas"></i>Anotar una idea</button></span></div></header>
+  <div class="contenido lugar"><div class="recuadro vacio"><span>Ninguna idea anotada.</span></div></div>
+  <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 242px;" role="region" aria-label="Demo, conocer iridium, paso 2 de 4">
+    <div class="cab-globo"><b>Conocer Iridium</b> · 2 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
+    <p>Esto es <b>Ideas</b>. Cuando se te ocurra algo para el proyecto, anotalo acá, aunque no esté claro: la IA lo mira, te dice qué cuesta y lo suma al plan si lo aprobás.</p>
+    <p>Tocá <b>Docs</b>.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
+  <div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>La página está hecha: clara, con lo que venden primero y la dirección al final. Te dejé una prueba con tres casillas en la Bandeja.</p></div></div>
+</template>
+<template id="compositor">
+<div class="compositor">
+  <textarea placeholder="Escribe a la IA…" aria-label="Mensaje para la IA"></textarea>
+  <div class="pie-comp"><button class="boton sin-fondo chico">Haiku 5.5</button><button class="boton solo-icono chico enviar" aria-label="Enviar"><i data-ic="enviar"></i></button></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Docs"]');a.classList.add('senalado');a.dataset.demo='seccion-docs';a.href='demo-paso-10.html'}</script>
+</body>
+</html>

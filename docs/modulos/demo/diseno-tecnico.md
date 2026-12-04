@@ -1,10 +1,30 @@
 # Diseño técnico del módulo: Demo
 
-**Fecha:** 2026-12-03 · **Decisiones:** D-250, D-258, D-261; este diseño, D-264
-> Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `definicion.md`, `ux.md` y las maquetas del grupo «Demo (propuesta)» (Q-388 todavía abierta: si cambia algo de la UX, se ajusta acá antes de construir), `investigacion.md` y lo que dejó la corrida en `corrida/haiku/`.
+**Fecha:** 2026-12-03, ajustado el 2026-12-04 · **Decisiones:** D-250, D-258, D-261; este diseño, D-264; la guía, D-269
+> Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `definicion.md`, `ux.md` y las maquetas del grupo «Demo (propuesta)» (rehechas con Q-388: lo que cambia, en «Ajustes de D-269», que manda sobre lo de abajo), `investigacion.md` y lo que dejó la corrida en `corrida/haiku/`.
 
 ## La idea en una línea
 La demo es un **guía** que mira lo que ya pasa en Iridium (un proyecto creado, una pregunta en la Bandeja, una respuesta guardada) y mueve un globo; no tiene un camino propio para crear, conversar ni contestar. Lo único nuevo de verdad es un **tercer motor**, el grabado, que hace de IA sin cuenta, y el estado de la demo en los datos de Iridium.
+
+## Ajustes de D-269 (Q-388)
+La UX pasó a ser una guía en dos partes con la idea de la persona (`ux.md`). Lo de abajo sigue valiendo, con estos cambios, que mandan:
+1. **Empezar** ya no crea el proyecto: guarda `enCurso` en el paso 1 (sin carpeta) y la ventana pasa a Proyectos. Al crear un proyecto mientras la demo espera el paso 2, Iridium lo adopta: le pone `demo: true` en su ficha, el ajuste de IA con el modelo de la demo y guarda su carpeta en `enCurso`. Nuevo proyecto no cambia; la demo solo mira.
+2. **La máquina de pasos** tiene 11 pasos en dos partes. Lo que espera cada uno:
+   | Paso | Lo que espera | De dónde lo sabe |
+   |---|---|---|
+   | 1 | El cuadro de Nuevo proyecto abierto | Un evento de la ventana (`demoVio('nuevo-proyecto')`) |
+   | 2 | Un proyecto nuevo en la carpeta de proyectos | La lista de proyectos; lo adopta (punto 1) |
+   | 3 | Un turno empezado en ese proyecto | El evento `turno` del motor |
+   | 4 | Al menos una `Q-n` de tipo decisión, nueva | La vigilancia de archivos + `leerPreguntas` |
+   | 5 | Todas esas `Q-n` con su respuesta | La vigilancia de `docs/respuestas/` |
+   | 6 | Una `Q-n` de tipo prueba, nueva (después de Continuar) | Igual que el paso 4 |
+   | 7 | La respuesta a la prueba | Igual que el paso 5 |
+   | 8 a 11 | La sección del paso abierta (Frentes, Ideas, Docs, Git) | La sección elegida de la ventana; el 11 termina con Terminar |
+3. **Los pedidos:** el de empezar ya no es el mensaje sino una **ficha adjunta** («Demo · Algo chico, para probar») que la ventana pone en el compositor del proyecto de prueba al entrar al paso 3; viaja con lo que la persona escribe y lleva el molde de D-258 adaptado a una idea cualquiera (una página de un archivo, hasta dos preguntas sobre la idea con su formato, después la página y una prueba con tres casillas). El segundo pedido desaparece: la persona toca **Continuar** y la IA sigue en la misma conversación, con la ficha en su contexto. `core/demo-pedidos.ts` arma la ficha.
+4. **La versión grabada** usa una idea de ejemplo, la página de una panadería: el guion trae la propuesta, las dos preguntas (colores y qué va primero) y la página armada según lo contestado (cuatro combinaciones, de una sola plantilla). Elegida desde el cartel, el paso 3 deja el ejemplo escrito en el compositor. Al pasar a ella a mitad, escribe lo del ejemplo hasta ese paso en el proyecto de la persona y el globo lo dice. Hace falta grabarla de nuevo con Haiku sobre la panadería (DE-I2).
+5. **Las marcas** son las de `ux.md` › Lo que el globo necesita encontrar (suman el botón Nuevo proyecto, el cuadro, el compositor, la línea en vivo, la pestaña, Continuar y los íconos de la barra).
+6. **Cortes y «tardando»** corren en los pasos 4 y 6 (antes, 2 y 4).
+7. **Antes de construir**, otra corrida con `tools/probar-demo.ts` con la ficha y tres ideas libres (una página de una panadería, una de una banda, «algo para ordenar mis recetas»), con Haiku y con Luna: que las preguntas salgan sobre la idea y con el formato, que con Continuar la prueba salga con su formato, y cuánto tarda y gasta. Si una IA barata no sigue el molde con ideas libres, se vuelve a preguntar.
 
 ## Contrato con el núcleo
 ### Qué usa del núcleo

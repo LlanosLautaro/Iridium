@@ -47,10 +47,11 @@
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción hecha: PG-I3, la vista propia (D-268), espera Q-392; después, el lanzamiento | en curso |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX (las maquetas esperan tu mirada, Q-388); el diseño técnico hecho (D-264), sigue DE-I1 | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX (rehecha como guía, D-269; las maquetas esperan tu mirada, Q-394); sigue la corrida con ideas libres y DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-04, la demo como una guía** (Q-388, R-148, R-149, D-269): rehice la demo con tu idea. Ahora va diciendo qué tocar, en dos partes, y lo que hay que tocar late con un borde de color. **Tu primer proyecto:** tocás Nuevo proyecto, le ponés el nombre que quieras, le contás tu idea a la IA en el chat, ves que trabaja, contestás sus preguntas (que ahora son sobre tu idea: en el ejemplo, una panadería, si la página va clara u oscura y qué se ve primero), tocás Continuar y probás la página. **Conocer Iridium:** tocás Frentes, Ideas, Docs y Git, y en cada una te dice en dos frases para qué sirve. Tus textos de ejemplo ya iban bien; los ajusté a tres reglas: una sola cosa para hacer por globo, en voseo como el resto de la app, y que hable Iridium («vamos a…») y no la IA, para que no se confunda quién dice qué. La versión grabada no puede armar una idea cualquiera sin IA, así que usa una de ejemplo, la panadería. Se miran en Q-394.
 **2026-12-04, Iridium se cerró solo** (T-184, tu R-151): el registro muestra que a las 08:24 no se cerró por una actualización ni de forma normal, y Windows no anotó un error de la app; la causa exacta no quedó escrita. Lo del procesador sí apareció, y lo vi pasar en vivo: con varias IA escribiendo, Iridium releía todos tus proyectos y su historial de git en cada cambio, sin esperar a que terminara la lectura anterior, y se le apilaban (dos núcleos enteros solo para eso). Ahora lee una vez a la vez. Faltaban registros y ya están: al abrir, el registro dice si el cierre anterior no fue normal, a qué hora estaba vivo por última vez y qué IA trabajaban; el uso alto se anota con lo que corre colgado de Iridium; y si la app se cae entera, queda un archivo de error. Probado matándolo a la fuerza. El aviso de «se usó fuera de Iridium» al volver era falso y ya no sale. Si se vuelve a cerrar, Q-393.
 **2026-12-04, los plugins dibujan su propia pantalla** (Plugins, PG-I3, Q-391 A, D-268): tus pruebas de los plugins salieron bien (Q-389, Q-390). Como elegiste, un plugin ya puede armar su pantalla con lo que quiera (imágenes, íconos, tablas) dentro de su sección, con los colores y las piezas de Iridium cargados para que se vea igual; las piezas de antes quedan como atajo. Los avisos y cuadros de Iridium quedan encima, lo que no tiene vuelta atrás se confirma con el cuadro de Iridium, y el encierro es el mismo (probado con la app abierta). La IA de cada proyecto ya sabe hacerlo. Falta tu prueba, Q-392; después, el lanzamiento del frente.
 **2026-12-04, la calidad de los plugins** (avance solo, Plugins, D-267): probé con la app abierta por dónde podría salir a internet un plugin sin permiso: por casi todo no sale, pero **por WebRTC sí** (lo que usan las videollamadas del navegador). Ya está cerrado y una prueba lo vigila. El panel de un plugin ahora se entiende con lector de pantalla y su cuadro de confirmar se maneja entero con el teclado. Medido: cada plugin despierto ocupa unos 110 MB; con cuatro, el máximo, unos 440 MB. Además quedó commiteado el código de los plugins (PG-I2), que la sesión anterior había dejado sin commitear.
@@ -70,6 +71,15 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-394 — Mirá la demo como guía, paso a paso**
+  Tipo: prueba · Frente: Demo
+  Contexto: Iridium › Diseño › Demo (propuesta): el cartel, los pasos del 1 al 11 (lo que late lleva al paso que sigue), los cortes, el cierre y Ajustes › Capacidades. Detalle: `modulos/demo/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
+  - [ ] En cada paso se entiende qué tocar sin buscar: lo que late y la primera frase del globo
+  - [ ] En el paso 3 se entiende que escribís tu propia idea y que la ficha Demo va adjunta a tu mensaje
+  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
+  - [ ] La vuelta por Frentes, Ideas, Docs y Git, tocando el ícono que late, sirve para saber dónde está cada cosa
+  - [ ] Los textos se entienden y no suenan a publicidad
+  - [ ] Que la versión grabada siga con una idea de ejemplo (la panadería) te parece bien
 - **Q-393 — Usá Iridium con varias IA a la vez y fijate si se vuelve a cerrar**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Trabajá como hoy, con dos o tres IA a la vez durante un rato. Si se cierra solo, abrilo de nuevo y contestá con la hora más o menos: el registro ya dice qué pasó. Detalle: T-184.
@@ -85,16 +95,6 @@
   - [ ] Un aviso de Iridium que sale mientras estás en la sección se ve por encima de la pantalla del plugin
 
 
-
-- **Q-388 — Mirá las maquetas de la demo**
-  Tipo: prueba · Frente: Demo
-  Contexto: Iridium › Diseño › Demo (propuesta): el cartel de Inicio, un paso por maqueta, los cortes, el cierre y Ajustes › Capacidades. Detalle: `modulos/demo/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
-  - [ ] El cartel de Inicio deja claro qué es la demo, con qué modelo trabaja y cuánto gasta, antes de tocar nada
-  - [ ] El globo de cada paso se entiende: qué tocar, por qué y en qué paso vas
-  - [ ] En el paso 2, la ficha del pedido en el compositor y el globo señalando Enviar dejan claro que nada se manda solo
-  - [ ] Que **Abrir la lista** vaya en el globo del paso 5 (y no en la prueba) te parece bien
-  - [ ] Los tres cortes (conexión, uso, tarda) dicen qué pasó y ofrecen seguir con la versión grabada
-  - [ ] La demo en Ajustes › Capacidades, con Ver la demo y la versión grabada, es lo que querías con D-261
 
 - **Q-387 — Probá un frente en paralelo mientras usás el chat del proyecto**
   Tipo: prueba · Frente: En paralelo
@@ -141,8 +141,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Procesar Q-388 (la demo como una guía que te va diciendo qué tocar, con tus textos de ejemplo): rehacer `modulos/demo/ux.md` y sus maquetas con R-148 y R-149, y volver a mostrártelas. Después, lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
-**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/estado.md` › Próximo paso, `revision/R-148.md` y `R-149.md`; para lo de cada frente, `modulos/novedades/estado.md`. Esperan tu prueba En paralelo (Q-387) y la vista propia de los plugins (Q-392); las maquetas de la Demo, tu mirada (Q-388).
+Lo que va solo en cada frente, empezando por la corrida de la Demo con ideas libres (la ficha Demo con Haiku y con Luna y tres ideas, `modulos/demo/diseno-tecnico.md` › Ajustes de D-269); después NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
+**Leer antes:** `modulos/demo/estado.md` › Próximo paso; para lo de cada frente, `modulos/novedades/estado.md`. Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392) y tu mirada a la demo como guía (Q-394).
 
 
 ## Hitos con huecos aceptados
