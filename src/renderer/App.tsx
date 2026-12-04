@@ -16,6 +16,7 @@ function useConexion() {
   const ponerUso = usarEstado((s) => s.ponerUso)
   const ponerArranque = usarEstado((s) => s.ponerArranque)
   const ponerApagar = usarEstado((s) => s.ponerApagar)
+  const ponerCerrarAlTerminar = usarEstado((s) => s.ponerCerrarAlTerminar)
   const ponerActualizaciones = usarEstado((s) => s.ponerActualizaciones)
   const ponerCierre = usarEstado((s) => s.ponerCierre)
   const ponerVersionNueva = usarEstado((s) => s.ponerVersionNueva)
@@ -38,6 +39,7 @@ function useConexion() {
     void api.uso().then((u) => u && ponerUso(u))
     void api.arranque().then(ponerArranque)
     void api.apagar().then(ponerApagar)
+    void api.cerrarAlTerminar().then(ponerCerrarAlTerminar)
     void api.actualizaciones().then(ponerActualizaciones)
     void api.versionNueva().then(ponerVersionNueva)
     void api.sinArmar().then(ponerSinArmar)
@@ -51,6 +53,7 @@ function useConexion() {
       api.alCambiarUso(ponerUso),
       api.alCambiarArranque(ponerArranque),
       api.alCambiarApagar(ponerApagar),
+      api.alCambiarCerrarAlTerminar(ponerCerrarAlTerminar),
       api.alTerminarTrabajo(tocarSonido),
       api.alCambiarActualizaciones(ponerActualizaciones),
       api.alPedirCierre(ponerCierre),
@@ -69,6 +72,7 @@ function useConexion() {
     ponerUso,
     ponerArranque,
     ponerApagar,
+    ponerCerrarAlTerminar,
     ponerActualizaciones,
     ponerCierre,
     ponerVersionNueva,

@@ -3,6 +3,8 @@
 // desde el aviso o con el mismo botón; si en ese rato vuelve a trabajar una IA, la cuenta se corta y espera de nuevo.
 // Armado con todo quieto no cuenta: espera a que una IA trabaje y termine (Q-296: el botón es «al terminar», no «ya»;
 // así se arma antes de escribir el pedido).
+// Cerrar cuando termine (T-186) usa lo mismo con otra acción: cierra Iridium en vez de apagar, con una cuenta corta,
+// y armado con todo quieto cuenta enseguida (se arma desde el cuadro de cerrar, con una IA trabajando).
 import type { EstadoApagar } from '../../compartido/puente'
 
 /** Cuánto se cuenta antes de apagar: el rato para cancelar si el usuario sigue ahí. */
@@ -17,6 +19,10 @@ export interface DependenciasApagar {
   cuentaMs?: number
   ahora?: () => number
   registrar?: (texto: string) => void
+  /** Cómo se llama en el registro: «Apagar al terminar» si no. */
+  nombre?: string
+  /** Armado con todo quieto, cuenta igual (Cerrar cuando termine: no hay pedido por escribir). */
+  contarQuieto?: boolean
 }
 
 export class ApagarAlTerminar {
@@ -33,6 +39,10 @@ export class ApagarAlTerminar {
     this.ahora = d.ahora ?? Date.now
   }
 
+  private anotar(texto: string): void {
+    this.d.registrar?.(`${this.d.nombre ?? 'Apagar al terminar'}: ${texto}`)
+  }
+
   estado(): EstadoApagar {
     return { armado: this.armado, apagaEn: this.apagaEn, esperando: this.armado ? this.d.ocupadas() : 0 }
   }
@@ -41,8 +51,8 @@ export class ApagarAlTerminar {
   poner(armado: boolean): void {
     if (this.apagando) return
     this.armado = armado
-    this.trabajo = false
-    this.d.registrar?.(`Apagar al terminar: ${armado ? 'armado' : 'desarmado'}`)
+    this.trabajo = armado && !!this.d.contarQuieto
+    this.anotar(armado ? 'armado' : 'desarmado')
     if (!armado) this.cortar()
     this.revisar(true)
   }
@@ -97,12 +107,12 @@ export class ApagarAlTerminar {
       return
     }
     this.apagando = true
-    this.d.registrar?.('Apagar al terminar: apagando la PC')
+    this.anotar(this.d.nombre ? 'ahora' : 'apagando la PC')
     try {
       await this.d.apagar()
     } catch (e) {
       // No se pudo: queda desarmado y la ventana lo dice.
-      this.d.registrar?.(`Apagar al terminar: falló: ${e instanceof Error ? e.message : String(e)}`)
+      this.anotar(`falló: ${e instanceof Error ? e.message : String(e)}`)
       this.apagando = false
       this.armado = false
       this.trabajo = false

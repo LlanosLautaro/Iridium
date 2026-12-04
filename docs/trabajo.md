@@ -931,5 +931,9 @@ Las novedades del framework pasan desapercibidas en la tarjeta y en Skills. En e
 Hecho el 2026-12-04: arriba del cuadro del chat del proyecto, un aviso «El framework tiene N novedades sin aplicar en este proyecto: conviene ponerse al día.» con el botón **Ponerse al día**, que deja el pedido citado en una conversación nueva. Se va con el pedido ya citado, mientras la IA trabaja y en las copias en paralelo (`or5-novedades.spec.ts`). Espera Q-395.
 
 ## T-186 — Cerrar Iridium cuando termine la IA
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Origen: R-152 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: R-152 · Tamaño: chico, sola
 En el cuadro «Iridium está trabajando» que sale al cerrar, además de Cancelar y Cerrar igual, una opción «Cerrar cuando termine»: Iridium espera a que terminen las IA que trabajan (sin dejar empezar otra, ni el avance solo) y se cierra solo; un aviso lo dice y deja deshacerlo.
+Hecho el 2026-12-04: el botón **Cerrar cuando termine** sale en el cuadro cuando trabaja alguna IA (no cuando se reinicia por una versión nueva, que ya tiene Esperar). Usa lo mismo que Apagar al terminar: espera a todas las conversaciones de todos los proyectos, también lo que dejaron de fondo; el avance solo no empieza nada mientras tanto. Un aviso dice cuántas faltan, después cuenta 10 segundos y cierra; **No cerrar** lo deshace en cualquier momento. Si escribís otro pedido mientras espera, espera también a ese. Pruebas: `t134-apagar.test.ts` y `t186-cerrar-al-terminar.spec.ts`. Espera Q-396.
+
+## T-187 — iridium necesita de nuevo una fase de optimizacion, a la hora que estpy escribiendo esto están trabajando 6 IAs a la vez, la interfaz se pone lenta y las cosas tardan en cargar
+Estado: nueva · Idea: usuario · Fecha: 2026-12-04

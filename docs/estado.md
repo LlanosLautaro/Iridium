@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-04, cerrar cuando termine la IA** (avance solo, T-186, tu R-152): en el cuadro «Iridium está trabajando» que sale al cerrar hay un botón nuevo, **Cerrar cuando termine**. La IA sigue trabajando y abajo un aviso dice cuántas conversaciones faltan; mientras, el avance solo no empieza nada. Cuando todas terminan, el aviso cuenta 10 segundos y Iridium se cierra solo. **No cerrar** lo deshace en cualquier momento. Probado con la app abierta: se cierra solo al terminar y, con No cerrar, sigue abierto. Se prueba en Q-396.
 **2026-12-04, revisión del avance solo:** evaluadas dos ideas tuyas para que las apruebes o no en Ideas. T-182, la tienda pública para las apps hechas en Iridium, es grande y un frente nuevo: antes tenés que elegir qué se publica, dónde y cómo se cuida lo privado. T-183, que la IA de cualquier proyecto pueda correr el control de Iridium cuando quiera (la de otro proyecto no pudo), es mediana y puede ir sola. Tu R-152, «Cerrar cuando termine» en el cuadro de cerrar, quedó anotada como T-186 (chica, va sola). Las pruebas que esperan en Plugins y Demo y T-184 quedaron con su tamaño.
 **2026-12-04, el chat avisa que el framework está desactualizado** (T-185, tu R-150): cuando un proyecto tiene novedades del framework sin aplicar, arriba del cuadro del chat aparece un aviso que lo dice, con el botón **Ponerse al día**. El botón deja el pedido citado en una conversación nueva, sin mandarlo; con el pedido ya citado el aviso se va. Se prueba en Q-395.
 **2026-12-04, la demo con ideas de verdad** (avance solo, Demo): probé la demo nueva con la IA real y tres ideas como las que contaría alguien (una página para una panadería, otra sobre una banda, «algo para ordenar mis recetas»), con Claude Haiku y con GPT-6-Luna. Las seis veces la IA hizo preguntas sobre la idea bien escritas, y con **Continuar** armó una página que anda y sigue lo que se eligió, con su prueba; ninguna necesitó corrección. Cada una tardó un minuto y medio a dos de IA; con Luna cuesta 1 % del uso gratis del mes, con Haiku casi nada. Una vez Luna hizo una sola pregunta, así que el globo del paso 6 ahora dice «Ya contestaste» en vez de «Contestaste las dos». La demo se puede construir cuando mires las maquetas (Q-394).
@@ -74,6 +75,13 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-396 — Probá Cerrar cuando termine**
+  Tipo: prueba
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), mandale algo a la IA en un proyecto y cerrá Iridium con la X mientras trabaja. Detalle: T-186.
+  - [ ] En el cuadro aparece **Cerrar cuando termine** entre Cancelar y Cerrar igual
+  - [ ] Al tocarlo, la IA sigue y abajo un aviso dice cuántas conversaciones faltan
+  - [ ] Cuando la IA termina, el aviso cuenta y Iridium se cierra solo
+  - [ ] **No cerrar** lo deshace e Iridium queda abierto
 - **Q-395 — Mirá el aviso del framework en el chat**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), abrí un proyecto cuya tarjeta diga «N novedades del framework». Detalle: T-185.
@@ -150,8 +158,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: T-186 del Núcleo («Cerrar cuando termine», tu R-152). En cada frente: NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
-**Leer antes:** `modulos/novedades/estado.md`. La Demo espera Q-394 (la corrida con ideas libres ya anduvo: las dos IA baratas siguen la ficha). Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392) , tu mirada a la demo como guía (Q-394) y el aviso del framework en el chat (Q-395).
+Lo que va solo, en cada frente: NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
+**Leer antes:** `modulos/novedades/estado.md`. La Demo espera Q-394 (la corrida con ideas libres ya anduvo: las dos IA baratas siguen la ficha). Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392), tu mirada a la demo como guía (Q-394), el aviso del framework en el chat (Q-395) y Cerrar cuando termine (Q-396).
 
 
 ## Hitos con huecos aceptados

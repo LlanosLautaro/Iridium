@@ -515,6 +515,47 @@ function AvisoApagar() {
   )
 }
 
+/**
+ * Cerrar cuando termine (T-186): mientras espera, cuántas IA faltan (el avance solo no empieza nada); con todo quieto,
+ * la cuenta antes de cerrar. «No cerrar» lo deshace en cualquier momento.
+ */
+function AvisoCerrar() {
+  const cerrar = usarEstado((s) => s.cerrarAlTerminar)
+  const [ahora, setAhora] = useState(() => Date.now())
+  useEffect(() => {
+    if (cerrar.apagaEn === null) return
+    setAhora(Date.now())
+    const t = setInterval(() => setAhora(Date.now()), 500)
+    return () => clearInterval(t)
+  }, [cerrar.apagaEn])
+  if (!cerrar.armado) return null
+  const n = cerrar.esperando
+  return (
+    <div className="aviso-flotante fijo" data-estado="espera" role="alert" aria-label="Iridium se va a cerrar">
+      <Icono nombre="reloj" />
+      <b className="t">
+        {cerrar.apagaEn === null
+          ? 'Iridium se cierra cuando termine la IA'
+          : `La IA terminó: Iridium se cierra en ${cuentaRegresiva(cerrar.apagaEn - ahora)}`}
+      </b>
+      <span className="d">
+        {cerrar.apagaEn === null
+          ? `${n === 1 ? 'Falta 1 conversación' : `Faltan ${n} conversaciones`}. Mientras, el avance solo no empieza nada nuevo.`
+          : 'Las conversaciones quedan guardadas.'}
+      </span>
+      <div className="pie">
+        <button
+          type="button"
+          className="boton principal chico"
+          onClick={() => void window.iridium.ponerCerrarAlTerminar(false)}
+        >
+          No cerrar
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function Avisos() {
   const avisos = usarEstado((s) => s.avisos)
   const delArranque = usarEstado((s) => s.arranque?.aviso) ?? []
@@ -524,6 +565,7 @@ export function Avisos() {
   const dePlugins = usarPlugins((s) => s.avisos)
   const [novedades, novedadesVistas] = useNovedades()
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
+  const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
   // cuadro para escribir (D-032).
   const seccion = usarEstado((s) => s.seccion)
@@ -553,11 +595,13 @@ export function Avisos() {
     !deEjecutar &&
     dePlugins.length === 0 &&
     !novedades &&
-    !apagar
+    !apagar &&
+    !cerrar
   )
     return null
   return (
     <section className="avisos" aria-label="Avisos de las sesiones" style={{ right: ancho + 12 }}>
+      {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
       {novedades && <AvisoNovedades n={novedades} listo={novedadesVistas} />}
       {(delArranque.length > 0 || armados.length > 0) && (
@@ -629,6 +673,21 @@ export function ConfirmarCierre() {
               onClick={esperar}
             >
               Esperar
+            </button>
+          )}
+          {/* Cerrar cuando termine (T-186): como Esperar, pero sin versión nueva; Iridium se cierra solo. */}
+          {!reiniciando && nombres.length > 0 && (
+            <button
+              type="button"
+              className="boton secundario"
+              disabled={cerrando}
+              title="Iridium espera a que la IA termine y se cierra solo; el avance solo no empieza nada nuevo"
+              onClick={() => {
+                ponerCierre(null)
+                void window.iridium.ponerCerrarAlTerminar(true)
+              }}
+            >
+              Cerrar cuando termine
             </button>
           )}
           <button

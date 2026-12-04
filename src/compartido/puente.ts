@@ -1256,6 +1256,9 @@ export const CANALES = {
   apagar: 'apagar:leer',
   apagarPoner: 'apagar:poner',
   apagarCambio: 'apagar:cambio',
+  cerrarAlTerminar: 'cerrar-al-terminar:leer',
+  cerrarAlTerminarPoner: 'cerrar-al-terminar:poner',
+  cerrarAlTerminarCambio: 'cerrar-al-terminar:cambio',
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
@@ -1366,6 +1369,11 @@ export interface ApiIridium {
   /** Arma o desarma el apagado al terminar (el botón de la conversación, Cancelar en el aviso). */
   ponerApagar(armado: boolean): Promise<void>
   alCambiarApagar(escuchar: (e: EstadoApagar) => void): () => void
+  /** Cerrar cuando termine (T-186): si está armado, cuántas faltan y la cuenta antes de cerrar. */
+  cerrarAlTerminar(): Promise<EstadoApagar>
+  /** Lo arma «Cerrar cuando termine» del cuadro de cerrar; lo desarma «No cerrar» del aviso. */
+  ponerCerrarAlTerminar(armado: boolean): Promise<void>
+  alCambiarCerrarAlTerminar(escuchar: (e: EstadoApagar) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>
   /** Lo que trae esta versión desde la que se usaba antes en esta PC (Q-290); null si nada o la primera vez. */

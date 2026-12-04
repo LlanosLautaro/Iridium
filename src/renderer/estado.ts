@@ -243,6 +243,9 @@ interface EstadoApp {
   /** Apagar al terminar (T-134, D-195): si está armado y la cuenta antes de apagar. */
   apagar: EstadoApagar
   ponerApagar(apagar: EstadoApagar): void
+  /** Cerrar cuando termine (T-186): Iridium se cierra solo cuando las IA terminan. */
+  cerrarAlTerminar: EstadoApagar
+  ponerCerrarAlTerminar(cerrarAlTerminar: EstadoApagar): void
   /** La actualización automática de los proyectos que se arman solos (frente Abrir, AB-3, AB-4), por ruta. */
   actualizaciones: Record<string, ActualizacionProyecto>
   ponerActualizaciones(a: Record<string, ActualizacionProyecto>): void
@@ -487,6 +490,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   ponerArranque: (arranque) => set({ arranque }),
   apagar: { armado: false, apagaEn: null, esperando: 0 },
   ponerApagar: (apagar) => set({ apagar }),
+  cerrarAlTerminar: { armado: false, apagaEn: null, esperando: 0 },
+  ponerCerrarAlTerminar: (cerrarAlTerminar) => set({ cerrarAlTerminar }),
   actualizaciones: {},
   ponerActualizaciones: (actualizaciones) => set({ actualizaciones }),
   avisos: [],

@@ -305,9 +305,12 @@ export interface Servicios {
   numeros?: { carpeta: string; herramientas: string }
   /** En paralelo (D-254 › 1): la carpeta de datos donde van `copias.json` y `copias/`. Sin esto, no hay copias. */
   copias?: string
-  /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar, en vez de un minuto. */
+  /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar (y de cerrar, T-186), en vez de un minuto. */
   apagarCuentaMs?: number
 }
+
+/** Cerrar cuando termine (T-186): la cuenta antes de cerrar, para ver el aviso y poder frenarlo. */
+const CUENTA_CERRAR_MS = 10_000
 
 /** Una lectura de la lista de proyectos que tarda esto o más se anota en el registro (T-184). */
 const LISTA_LENTA_MS = 5000
@@ -741,6 +744,21 @@ export function registrarPuente(s: Servicios): Puente {
     if (typeof armado !== 'boolean') throw new Error('ponerApagar: armado no es sí o no')
     apagado.poner(armado)
   })
+  // Cerrar cuando termine (T-186): lo mismo, pero cierra Iridium; con todo quieto cuenta enseguida.
+  const cerrado = new ApagarAlTerminar({
+    ocupadas: () => conversaciones.ocupadas(),
+    apagar: async () => s.cerrarVentana(),
+    alCambio: (e) => enviar(CANALES.cerrarAlTerminarCambio, e),
+    registrar: (t) => s.registro.escribir(t),
+    nombre: 'Cerrar cuando termine',
+    contarQuieto: true,
+    cuentaMs: s.apagarCuentaMs ?? CUENTA_CERRAR_MS,
+  })
+  ipcMain.handle(CANALES.cerrarAlTerminar, () => cerrado.estado())
+  ipcMain.handle(CANALES.cerrarAlTerminarPoner, (_, armado: unknown) => {
+    if (typeof armado !== 'boolean') throw new Error('ponerCerrarAlTerminar: armado no es sí o no')
+    cerrado.poner(armado)
+  })
 
   const conversaciones = new Conversaciones({
     motor: s.motor,
@@ -787,6 +805,7 @@ export function registrarPuente(s: Servicios): Puente {
       const copia = paralelo?.deQuien(c.ruta)
       if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
       apagado.revisar()
+      cerrado.revisar()
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
     // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
@@ -860,6 +879,7 @@ export function registrarPuente(s: Servicios): Puente {
       if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
       if (fin.codex) void refrescarCodex()
       apagado.revisar()
+      cerrado.revisar()
       void s.config.leer().then((c) => {
         const sonido = sonidoAlTerminar(c.sonido as AjusteSonido, fin)
         if (sonido) enviar(CANALES.terminoTrabajo, sonido)
@@ -1093,7 +1113,7 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (t) => s.registro.escribir(t),
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
-    quieto: () => apagado.estaArmado || esperaActualizar(),
+    quieto: () => apagado.estaArmado || cerrado.estaArmado || esperaActualizar(),
   })
 
   /** Lo que muestra el arranque cambió: se manda a la ventana (una vez aunque lo pidan varios juntos). */
@@ -2012,6 +2032,7 @@ export function registrarPuente(s: Servicios): Puente {
       arranque.cerrar()
       avance.cerrar()
       apagado.cerrar()
+      cerrado.cerrar()
       armados?.cerrar()
       sincronia.cerrar()
       subidas.cerrar()

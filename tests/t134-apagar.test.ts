@@ -128,3 +128,54 @@ describe('apagar al terminar', () => {
     expect(avisos.length).toBe(antes)
   })
 })
+
+// T-186: Cerrar cuando termine usa lo mismo, con otra acción y contando aunque todo esté quieto al armarlo.
+describe('cerrar cuando termine', () => {
+  const cerrarNuevo = (registro: string[]) =>
+    new ApagarAlTerminar({
+      ocupadas: () => ocupadas,
+      apagar: () => apagar(),
+      alCambio: (e) => avisos.push(e),
+      registrar: (t) => registro.push(t),
+      nombre: 'Cerrar cuando termine',
+      contarQuieto: true,
+      cuentaMs: 10_000,
+    })
+
+  it('espera a la IA que trabaja, cuenta y cierra una vez; el registro lo dice con su nombre', async () => {
+    const registro: string[] = []
+    ocupadas = 2
+    const a = cerrarNuevo(registro)
+    a.poner(true)
+    expect(a.estaArmado).toBe(true)
+    expect(a.estado()).toMatchObject({ armado: true, apagaEn: null, esperando: 2 })
+    ocupadas = 1
+    a.revisar()
+    expect(a.estado()).toMatchObject({ apagaEn: null, esperando: 1 })
+    ocupadas = 0
+    a.revisar()
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(apagadas).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(apagadas).toBe(1)
+    expect(registro).toEqual(['Cerrar cuando termine: armado', 'Cerrar cuando termine: ahora'])
+  })
+
+  it('si al armarlo la IA ya terminó, cuenta enseguida (no espera otro turno)', async () => {
+    const a = cerrarNuevo([])
+    a.poner(true)
+    expect(a.estado().apagaEn).not.toBeNull()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(apagadas).toBe(1)
+  })
+
+  it('No cerrar lo deshace, también durante la cuenta', async () => {
+    const a = cerrarNuevo([])
+    a.poner(true)
+    await vi.advanceTimersByTimeAsync(5_000)
+    a.poner(false)
+    expect(a.estado()).toMatchObject({ armado: false, apagaEn: null })
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(apagadas).toBe(0)
+  })
+})
