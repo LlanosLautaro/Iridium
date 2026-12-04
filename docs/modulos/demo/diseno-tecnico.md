@@ -1,0 +1,157 @@
+# Diseño técnico del módulo: Demo
+
+**Fecha:** 2026-12-03 · **Decisiones:** D-250, D-258, D-261; este diseño, D-264
+> Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `definicion.md`, `ux.md` y las maquetas del grupo «Demo (propuesta)» (Q-388 todavía abierta: si cambia algo de la UX, se ajusta acá antes de construir), `investigacion.md` y lo que dejó la corrida en `corrida/haiku/`.
+
+## La idea en una línea
+La demo es un **guía** que mira lo que ya pasa en Iridium (un proyecto creado, una pregunta en la Bandeja, una respuesta guardada) y mueve un globo; no tiene un camino propio para crear, conversar ni contestar. Lo único nuevo de verdad es un **tercer motor**, el grabado, que hace de IA sin cuenta, y el estado de la demo en los datos de Iridium.
+
+## Contrato con el núcleo
+### Qué usa del núcleo
+| Función / dato / servicio | Para qué |
+|---|---|
+| `app/creacion.ts` › `crearProyecto` | Paso 1: «Demo — Lista de compras» con la plantilla básica, como Nuevo proyecto |
+| `app/ideas.ts` › `anotarIdea` | La idea del paso 1 y la del paso 6 («Que se pueda cambiar el orden») |
+| `motor.verificar()` (Claude y Codex por el repartidor) | Los modelos de cada IA y si hay sesión, sin gastar, para elegir el de la demo |
+| `config.json` › `ajustesIa[ruta]` | El modelo y el esfuerzo de la demo, solo para su proyecto (los de verdad no cambian) |
+| `citar` de la ventana (D-196) | Los pedidos de los pasos 2 y 4 quedan citados en el compositor; los manda la persona |
+| `app/conversacion.ts` (sesiones y eventos de turno) | Saber si un turno de la demo terminó bien, con error, sin sesión o con el uso agotado |
+| La vigilancia de archivos y `core/visor/preguntas` | Que la pregunta o la prueba llegó a `estado.md` y que la respuesta quedó en `docs/respuestas/` |
+| `app/control.ts` | El control de siempre: si devuelve la pregunta mal escrita, la demo lo cuenta como «tardando» si no se arregla |
+| `app/eliminacion.ts` | Borrar: el proyecto de prueba a la papelera de Windows con el plan de siempre |
+| `motor/motor.ts` › `crearMotorFalso` | La base del motor grabado (eventos, pausas, uso), sin cuenta |
+| Ajustes › Capacidades, Proyectos, la Bandeja, el Mapa | Donde se ponen las marcas `data-demo` y donde aparece el globo |
+
+### Qué expone
+| Función / evento / dato | Quién lo usa |
+|---|---|
+| `demoEstado()` → `{ ofrecer, enCurso, modelo, estimado }` | Proyectos (el cartel), Ajustes › Capacidades, el marco (el globo) |
+| `demoEmpezar({ modo: 'vivo' \| 'grabada', modelo, proyecto: 'nuevo' \| 'reemplazar' })` | El cartel |
+| `demoSiguiente()`, `demoSaltar()`, `demoTerminar('borrar' \| 'quedar')`, `demoAhoraNo()` | El globo y el cuadro final |
+| `demoGrabada()` | «Seguir con la versión grabada» desde un corte |
+| `demoAbrirLista()` | El globo del paso 5: abre el `index.html` del proyecto de prueba, y nada más |
+| Evento `demoCambio` (el estado entero) | El marco: mover el globo, cambiar de paso, mostrar un corte |
+| `esDemo` en la ficha leída de cada proyecto | La tarjeta (la pastilla «demo») y su menú (Borrar el proyecto de prueba) |
+
+### Para plugins
+- No aplica: la demo no usa ni expone nada a los plugins.
+
+## Estructura interna
+| Pieza | Qué hace |
+|---|---|
+| `src/main/core/demo.ts` | Reglas puras: los seis pasos y qué espera cada uno; la máquina de pasos (con lo que pasó, ¿avanza, se cortó o tarda?); elegir el modelo entre los disponibles; el estimado de cada familia; clasificar un corte a partir del final de turno |
+| `src/main/core/demo-pedidos.ts` | Los dos pedidos con su molde (D-258), sacados de `tools/probar-demo.ts`, que pasa a importarlos: la herramienta y la app mandan el mismo texto |
+| `src/main/motor/grabado.ts` | El motor grabado: un `crearMotorFalso` cuyo turno escribe los archivos del paso y cuenta lo que hace con las frases grabadas |
+| `recursos/demo/grabada/` | El guion: los archivos de `corrida/haiku/` por paso (con el número de la pregunta como marcador), la página con la A y con la B, y lo que «dice» la IA en cada turno |
+| `src/main/infra/demo.ts` | `demo.json` en los datos de Iridium (abajo) |
+| `src/main/app/demo.ts` | Los casos de uso: ofrecer, empezar, mirar lo que pasa y avanzar, pasar a la grabada, retomar, terminar |
+| `src/main/ipc/puente.ts`, `src/preload/index.ts`, `src/compartido/demo.ts` | Los pedidos y el evento de arriba, con sus esquemas Zod |
+| `src/renderer/marco/demo/` | `Globo.tsx` (la pieza), `GuiaDemo.tsx` (busca la marca del paso y ubica el globo), `CartelDemo.tsx` (Proyectos e Inicio), `FinDemo.tsx` (Borrar o Quedármelo) |
+| `src/renderer/marco/ajustes/Capacidades.tsx` | La fila Demo, después de Usar la PC |
+| Marcas en las secciones | `data-demo` en la tarjeta, Enviar, la pregunta y la prueba de la Bandeja, la idea del Mapa y la fila de Capacidades (`ux.md` › Lo que el globo necesita encontrar) |
+
+## Datos
+- **`demo.json`** (datos de Iridium, de esta PC, `escribirAtomico`; roto, como si no hubiera demo en curso y sin volver a ofrecerla sola):
+  `{ version: 1, ofrecida: boolean, enCurso: { ruta, paso: 1–6, modo: 'vivo' | 'grabada', modelo, esfuerzo, conversacion, desde, respuesta: 'A' | 'B' | null, pregunta, prueba } | null }`.
+  `ofrecida` pasa a `true` con «Ahora no», al empezar la demo o al crear el primer proyecto: el cartel no vuelve solo en esa PC (D-261). `pregunta` y `prueba` son los códigos que dejó la IA (los da Iridium, pueden no ser Q-1 y Q-2).
+- **La ficha del proyecto de prueba:** `.proyecto.json` con `"demo": true`. Hoy un campo que la versión no conoce se conserva igual (`otros`); se suma como campo conocido (`esDemo` al leer) y se documenta en `referencias/ficha.md` del framework, con su control, en el mismo cambio (D-086, D-092). Lo escribe solo Iridium al crear el proyecto; la IA no lo toca.
+- **El modelo de la demo:** en `ajustesIa[ruta del proyecto de prueba]`, como el de cualquier proyecto. La versión grabada usa el modelo `grabada:demo`.
+- **La conversación grabada** no se guarda: es el guion hasta el paso en que va (`enCurso.paso` y `respuesta`), así que se rearma igual al retomar.
+- Cambio al modelo general: una entidad más en `05-arquitectura.md` › Datos del Centro (`demo.json`) y el campo `demo` de la ficha (se aplica al construir, D-264).
+
+## Procesos centrales
+### Ofrecer la demo
+1. Al listar los proyectos, si la carpeta de proyectos no tiene ninguno (sin contar la carpeta Iridium) y `demo.json` no dice `ofrecida`, Proyectos muestra el cartel en lugar de la grilla vacía. Si hay `enCurso`, el cartel es «Dejaste la demo en el paso N» con **Seguir** y **Salir de la demo**, en cualquier PC.
+2. El cartel pide `demoEstado()`: el modelo elegido (abajo), su estimado y si hay sesión. Sin sesión de ninguna IA, la línea del modelo cambia y **Ver la versión grabada** pasa a principal (`ux.md` › Estados).
+
+### Elegir el modelo (`core/demo.ts`, pura)
+Entra lo que ya da `verificar()`: los modelos de Claude y, con prefijo `codex:`, los de Codex, y si cada IA tiene sesión.
+1. La IA: Claude si tiene sesión; si no, Codex; si ninguna, sin modelo (solo la grabada).
+2. En esa IA, la primera familia de la lista (`FAMILIAS = { claude: ['haiku'], codex: ['luna', 'mini', 'nano'] }`) que aparezca en el id o el nombre de un modelo, sin mayúsculas.
+3. Ninguna: el predeterminado de la IA (`default` en Claude, el que marca Codex) con el aviso «No encontré un modelo barato».
+4. El esfuerzo: el más bajo que acepte el modelo (`low` si está; si no tiene esfuerzos, ninguno).
+5. El estimado sale de la familia: `haiku` → «casi nada de tu plan»; `luna`, `mini`, `nano` → «cerca del 1 % de tu uso gratis del mes» (D-258); otra → «No sé cuánto gasta este modelo».
+**Cambiar** abre el selector de modelo del chat con las dos IA y la recomendada marcada; lo elegido vale para esa demo.
+
+### Empezar
+1. Si quedó un proyecto con `demo: true` de antes: **Empezar de nuevo** lo borra (como Borrar) y crea otro; **Hacerla con otro proyecto** crea «Demo — Lista de compras 2» (`problemaNombreProyecto` ya evita repetir).
+2. `crearProyecto` con la plantilla básica, la ficha con `demo: true`, `anotarIdea` con la idea, y el ajuste de IA del proyecto (el modelo elegido o `grabada:demo`).
+3. `demo.json` con `enCurso` en el paso 1 y `ofrecida: true`; el evento `demoCambio` y la ventana abre Proyectos con el globo en `tarjeta-proyecto`.
+
+### Avanzar (la máquina de pasos)
+`app/demo.ts` mira tres cosas del proyecto de prueba y se las pasa a la regla pura, que dice qué hacer:
+| Paso | Lo que espera | De dónde lo sabe |
+|---|---|---|
+| 1 | El toque en Siguiente | `demoSiguiente()` |
+| 2 | Una `Q-n` de tipo decisión, nueva, en `estado.md` | La vigilancia de archivos + `leerPreguntas` |
+| 3 | `docs/respuestas/<Q>.md` con la opción elegida | La vigilancia; la opción (A o B) queda en `enCurso.respuesta` |
+| 4 | Una `Q-n` de tipo prueba, nueva | Igual que el paso 2 |
+| 5 | La respuesta a la prueba guardada (aprobada o con algo que falla) | Igual que el paso 3 |
+| 6 | El toque en Terminar | `demoTerminar()` |
+Al entrar al paso 2 y al 4, la ventana cita el pedido en la conversación del proyecto de prueba (la ficha «Demo · Empezar con la idea» y «Demo · Seguir con lo que contesté») y lo abre; el globo señala `enviar`. Las sesiones del proyecto de prueba se abren sin «lo que te espera» (`NADA_ESPERA`, D-258 › 1), con la instrucción y el comando de números de siempre. Al entrar al paso 6, Iridium anota la idea nueva y abre el Mapa del proyecto.
+
+### Cortes y «tardando»
+- **Un turno del proyecto de prueba termina con error** en el paso 2 o 4 (el evento `turno` ya trae el motivo): `sin-sesion` o error de conexión → «Se cortó la conexión con <IA>» con **Reintentar** (vuelve a citar el mismo pedido) y la grabada; uso agotado → «Se acabó tu uso…» con la hora en que vuelve (de `uso()`, o del uso de Codex) y solo la grabada.
+- **Tarda:** desde que la persona manda el pedido (se abre una sesión en el proyecto de prueba), un reloj de 4 minutos en `app/demo.ts`. Si llega antes lo esperado, se apaga; si no, «Está tardando más de lo normal» con **Esperar** (otros 4 minutos) y la grabada. Un turno que termina bien sin lo esperado y con el control devuelto también cuenta: el reloj sigue corriendo.
+- Detener la sesión es de la grabada, nunca automático.
+
+### Pasar a la versión grabada (desde el paso 2 al 5)
+1. Si la IA trabaja en el proyecto de prueba, se detiene (`detener`).
+2. Se escribe lo que la IA habría dejado hasta ese paso, encima de lo que haya: el paso 2 deja `estado.md` con la propuesta y la pregunta; el 4 suma `index.html` (la de la A o la de la B, según `enCurso.respuesta`), la decisión en `decisiones.md` y la prueba. Los números de la pregunta y de la prueba se piden al numerador de Iridium, como la IA, y reemplazan el marcador del guion. Lo que ya contestó la persona en `docs/respuestas/` no se toca.
+3. El ajuste del proyecto pasa a `grabada:demo`; la próxima conversación del proyecto es la grabada (con «grabada» debajo del título). `enCurso.modo = 'grabada'`. No se vuelve a la IA real en la misma demo.
+
+### El motor grabado
+- Un tercer motor detrás del repartidor: el modelo y la conversación con prefijo `grabada:` van a él, como `codex:` va a Codex. No aparece en el selector de modelo de los proyectos de verdad: solo lo pone la demo.
+- Es un `crearMotorFalso` con un `alTurno` que reconoce cuál de los dos pedidos recibió (por la ficha citada) y escribe los archivos del guion de ese paso, con pausas cortas para que se vea trabajar (unos 10 s por turno), y con las frases de la corrida de Haiku como lo que «dice». No usa cuenta, no suma uso y anda sin red. `mensajes()` rearma la conversación del guion hasta `enCurso.paso`.
+- Con `IRIDIUM_MOTOR=falso`, el motor falso de Claude usa el **mismo** `alTurno` del guion cuando le llega un pedido de la demo: así la prueba automática recorre el camino «en vivo» entero sin gastar, escribiendo lo mismo que la grabada.
+
+### El globo
+- `GuiaDemo` vive en el marco, encima de todo. Con el paso actual busca `[data-demo="<marca>"]`, mide su lugar y pone el globo del lado que tenga espacio, con la punta hacia la marca (`data-punta`, como en `pantallas/demo.css`). Se vuelve a ubicar al cambiar el tamaño de la ventana, al desplazarse y cuando la marca aparece o se mueve (un `ResizeObserver` y un `MutationObserver` del contenedor de la sección, sin mirar cada cuadro).
+- Lo señalado lleva el borde que late (una clase en el elemento de la marca; quieto con movimiento reducido).
+- **La marca no está** (otra sección, la conversación cerrada): el globo va a la esquina de abajo a la derecha de la sección con **Volver**, que abre el proyecto de prueba en la sección del paso.
+- El texto de cada globo sale de `ux.md` › Los globos, paso a paso; el del paso 4 muestra lo que hace la IA con el reloj, con la misma línea en vivo de la conversación (R-145).
+- Teclado: el globo es una región con nombre («Demo, paso N de 6»); `Esc` no lo cierra (para salir está Saltar la demo); sus botones están en el orden de tabulación después de lo señalado.
+
+### Abrir la lista (paso 5)
+`demoAbrirLista()` abre con `shell.openPath` el `index.html` de la carpeta del proyecto de prueba, solo si `enCurso` existe y el archivo está adentro de esa carpeta. La ventana no puede pasarle otra ruta.
+
+### Terminar, saltar y retomar
+- **Saltar la demo** y **Terminar** abren el cuadro final. **Quedármelo** deja el proyecto como uno más (con la marca, para borrarlo después desde el menú de su tarjeta). **Borrar** usa el plan de eliminación (a la papelera de Windows) y quita sus conversaciones de `sesiones.json` y `escritos.json` y su ajuste de `ajustesIa`. En los dos, `enCurso = null`.
+- **Al abrir Iridium con `enCurso`:** el cartel de Seguir o Salir. Seguir vuelve al paso guardado (en la grabada, con la conversación rearmada); Salir pregunta Borrar o Quedármelo.
+
+### Ajustes › Capacidades › Demo
+La fila después de Usar la PC: el modelo que usaría y su estimado, con Cambiar, **Ver la demo** (cierra Ajustes y pasa por el cartel) y **Ver la versión grabada**. Lleva la marca `capacidad-demo`.
+
+## Seguridad
+- Nivel P2, sin cambios: la demo no abre puertos ni descarga nada; crea un proyecto en la carpeta de proyectos y conversa como cualquier proyecto.
+- Nada se manda solo (D-196): la demo cita y la persona envía. La grabada no habla con ninguna IA.
+- `demoAbrirLista` no recibe rutas de la ventana; `demoTerminar('borrar')` solo borra la carpeta que `demo.json` dice y que tiene `demo: true` en su ficha. Si no la tiene, no borra (alguien cambió la ficha) y lo dice.
+- El guion grabado viaja dentro de la app (recursos): no se lee de la carpeta del proyecto ni de internet.
+
+## Pruebas
+- **Reglas** (`tests/demo.test.ts`): elegir el modelo con Claude y Codex, con y sin sesión, con una familia que cambia de número («Haiku 6»), sin familia barata y con un modelo sin esfuerzos; el estimado de cada familia; la máquina de pasos con cada cosa esperada, con lo que no corresponde al paso (una prueba en el paso 2 no avanza), con el corte según el motivo del turno y con el reloj de 4 minutos; los pedidos traen el molde de D-258.
+- **Disco** (carpeta temporal): empezar crea el proyecto con su ficha, su idea y su ajuste; la grabada desde el paso 2 y desde el 4 deja el proyecto como la corrida de Haiku, con la página de la A o la de la B según lo contestado y sin pisar la respuesta; `demo.json` roto; Borrar no toca una carpeta sin `demo: true`.
+- **La app abierta** (`tests/e2e/de1-demo.spec.ts`, motor falso):
+  - En vivo entera: carpeta de proyectos vacía → el cartel → los seis pasos, con capturas de cada globo → Quedármelo.
+  - Un corte en el paso 4 (`IRIDIUM_FALSO_DEMO=corte-4`: el turno de ese pedido termina con error de conexión) → el globo rojo → la grabada → la página de la opción elegida → paso 5.
+  - La grabada desde el cartel sin sesión (`IRIDIUM_FALSO_ESTADO=sin-sesion`), y Ajustes › Capacidades › Demo.
+  - **Las marcas:** en cada paso la prueba comprueba que `[data-demo=…]` está a la vista y que el globo no quedó en la esquina; si una pantalla cambia y la marca desaparece, falla con el nombre de la marca (el criterio de la definición).
+  - Accesibilidad del globo con la herramienta de siempre (`tools/accesibilidad.ts`).
+- **Con la IA de verdad, a mano:** `tools/probar-demo.ts`, con los pedidos de `core/demo-pedidos.ts`, cuando cambia el modelo barato de una IA o el framework (no va en `pnpm test`: gasta).
+- **Que no rompa el resto:** `pnpm test` y `pnpm e2e` enteros; el selector de modelo de un proyecto de verdad no muestra `grabada:`; con proyectos en la carpeta, el cartel no aparece.
+
+## Cambios requeridos en el núcleo
+| Cambio | Motivo | Decisión |
+|---|---|---|
+| El repartidor suma el motor grabado (`grabada:`) | La versión grabada sin cuenta, por el mismo camino que una conversación | D-264 |
+| La ficha conoce `demo` (lector, `referencias/ficha.md` y su control) | Borrar el proyecto de prueba y la pastilla «demo»; formato del framework con su lector (D-086) | D-264 |
+| `05-arquitectura.md` › Datos del Centro: `demo.json` | Lo que recuerda cada PC de la demo | D-264 |
+| El globo y el cartel como piezas en `piezas.css` (paso 6 del frente) | Pieza nueva; puede servir a otras guías | D-264 |
+| `data-demo` en la tarjeta, Enviar, la Bandeja, el Mapa y Capacidades | Que el globo y la prueba encuentren lo que señalan | D-264 |
+
+## Iteraciones propuestas
+| ID | Objetivo |
+|---|---|
+| DE-I1 | La demo en vivo: elegir el modelo, el cartel en una PC vacía, el proyecto de prueba con su ficha, la máquina de pasos, el globo como pieza con sus marcas, los pedidos citados y el paso 5 con Abrir la lista; la prueba e2e en vivo con el motor falso |
+| DE-I2 | La versión grabada y los cortes: el motor grabado con el guion, pasar a la grabada desde cada paso, los tres cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; la prueba del corte |
+| DE-I3 | Las entradas que faltan: Ajustes › Capacidades › Demo, Empezar de nuevo u otro proyecto, Borrar desde el menú de la tarjeta, la línea en las novedades de la versión; la calidad del frente |

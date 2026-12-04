@@ -12,17 +12,17 @@ Las maquetas están en Diseño, grupo **Demo (propuesta)**: el cartel de Inicio 
 - **Salida:** **Saltar la demo** en cada globo (menos el último) o **Terminar** en el paso 6; las dos abren el cuadro final, **Borrar** o **Quedármelo**.
 
 ## Historias de usuario
-- DM-H1: Como alguien que acaba de instalar Iridium, quiero ver el circuito entero funcionando antes de empezar con lo mío.
+- DE-H1: Como alguien que acaba de instalar Iridium, quiero ver el circuito entero funcionando antes de empezar con lo mío.
   - [ ] En una PC sin proyectos, Proyectos ofrece la demo; con proyectos, nunca aparece sola.
   - [ ] El cartel dice con qué modelo trabaja y cuánto gasta antes de que toque nada: «Con Claude Haiku 5.5: casi nada de tu plan» o «Con GPT-6-Luna: cerca del 1 % de tu uso gratis del mes» (D-258).
   - [ ] Los seis pasos van con un globo que señala dónde tocar y dice «Paso N de 6» con seis puntos.
-- DM-H2: Como persona que mira la demo, quiero que nada se mande ni gaste sin que yo lo toque.
+- DE-H2: Como persona que mira la demo, quiero que nada se mande ni gaste sin que yo lo toque.
   - [ ] En los pasos 2 y 4 el pedido queda citado en el compositor, como una ficha «Demo · Empezar con la idea» (D-196), y el globo señala **Enviar**.
   - [ ] **Cambiar** muestra los modelos de las dos IA con el recomendado marcado y lo que gasta cada uno (o «No sé cuánto gasta este modelo»); vale solo para el proyecto de prueba.
-- DM-H3: Como persona con poca experiencia, quiero que la demo no se trabe aunque falle la IA.
+- DE-H3: Como persona con poca experiencia, quiero que la demo no se trabe aunque falle la IA.
   - [ ] Un corte, el uso acabado o 4 minutos sin lo esperado cambian el globo (rojo para el corte y el uso; ámbar para la espera) con **Seguir con la versión grabada**.
   - [ ] La versión grabada sigue desde ese paso y respeta lo que contesté.
-- DM-H4: Como usuario de Iridium, quiero repetir la demo o mostrársela a alguien sin buscarla.
+- DE-H4: Como usuario de Iridium, quiero repetir la demo o mostrársela a alguien sin buscarla.
   - [ ] Ajustes › Capacidades › Demo la abre cuando quiera, con o sin IA.
 
 ## Los globos, paso a paso

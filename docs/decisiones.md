@@ -4527,3 +4527,20 @@ evision-cola-electron.json` y sale cuando Iridium está.
 3. **Después, el MCP de Iridium** para las dos IA: buscar en la biblioteca, anotar preguntas, trabajos y decisiones con su número y su formato, y revisar con el control (T-118).
 **Motivo:** un solo archivo que entienden las dos IA, sin ajustes por motor ni copias que se desincronicen; el MCP hace que los formatos salgan bien de una con cualquier modelo.
 **Consecuencias:** el ajuste por conversación de la propuesta ya no hace falta para el proyecto. Si una versión de Claude Code dejara de leer `AGENTS.md`, se ve en la prueba (Seguí con Claude en un proyecto sin `CLAUDE.md`). Lo que Iridium hace hoy con `CLAUDE.md` (crearlo, mostrarlo, controlarlo) pasa a `AGENTS.md`, aceptando los dos mientras un proyecto no se puso al día.
+
+## D-264 — Demo: el diseño técnico; la grabada es un tercer motor y la demo solo mira lo que ya pasa
+- **Fecha:** 2026-12-03
+- **Ámbito:** frente Demo (T-82); toca el repartidor de motores, la ficha del framework y los datos de Iridium (general)
+- **Hito o paso:** 10; paso 5 del frente (diseño técnico, avance solo)
+- **Estado:** vigente (se ajusta si Q-388 cambia la UX)
+
+**Contexto:** con la definición aprobada (D-261) y las maquetas hechas, faltaba cómo se arma: el globo y sus marcas, la versión grabada, el modelo entre los disponibles y la prueba automática (`modulos/demo/diseno-tecnico.md`).
+**Decisión:**
+1. **La demo es un guía:** crea el proyecto con Nuevo proyecto, cita los pedidos y avanza mirando lo que ya pasa (la pregunta en `estado.md`, la respuesta en `docs/respuestas/`); no tiene un camino propio para conversar ni contestar.
+2. **La versión grabada es un tercer motor** detrás del repartidor, con el prefijo `grabada:` (como `codex:`): un motor falso cuyo turno escribe los archivos de la corrida de Haiku. Con `IRIDIUM_MOTOR=falso`, el Claude falso usa el mismo guion, así la prueba automática recorre la demo «en vivo» sin gastar.
+3. **El estado de la demo va en `demo.json`** de los datos de Iridium (de cada PC) y la marca del proyecto de prueba en su ficha (`"demo": true`), que el framework documenta con su lector y su control.
+4. **El modelo se elige con una regla pura** sobre los modelos que ya da `verificar()`, y se guarda en el ajuste de IA del proyecto de prueba.
+5. **El globo busca marcas fijas `data-demo`**; la prueba e2e falla con el nombre de la marca si una pantalla cambia y la marca ya no está.
+6. **Tres iteraciones:** DE-I1, la demo en vivo; DE-I2, la grabada y los cortes; DE-I3, Capacidades, Empezar de nuevo, Borrar desde la tarjeta y la calidad.
+**Motivo:** reusar los caminos que ya existen hace que la demo muestre Iridium tal cual es y que no se desarme cuando cambia una pantalla; la grabada por el mismo motor que una conversación no necesita una pantalla propia.
+**Consecuencias:** al construir se suman `demo.json` a `05-arquitectura.md`, el campo `demo` a `referencias/ficha.md` con su control, y el globo y el cartel a `piezas.css`. El historial de la conversación grabada no se guarda: se rearma del guion.

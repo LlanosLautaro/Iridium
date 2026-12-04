@@ -12,13 +12,14 @@
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
 | 4. UX | en curso (las maquetas hechas, esperan Q-388) | `ux.md` |
-| 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho (D-264; se ajusta si Q-388 cambia la UX) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-03, el diseño técnico** (avance solo, D-264): la demo es un guía que mira lo que ya pasa en Iridium (el proyecto creado con Nuevo proyecto, la pregunta en `estado.md`, la respuesta en `docs/respuestas/`) y mueve el globo; no tiene un camino propio para conversar ni contestar. La versión grabada es un tercer motor detrás del repartidor (`grabada:`, como `codex:`) que escribe los archivos de la corrida de Haiku; el Claude falso de las pruebas usa el mismo guion, así la prueba automática recorre la demo entera sin gastar y falla con el nombre de la marca `data-demo` que falte. El estado va en `demo.json` (de cada PC) y la marca del proyecto en su ficha (`"demo": true`). Tres iteraciones: DE-I1 en vivo, DE-I2 la grabada y los cortes, DE-I3 Capacidades y lo que falta. De paso, las historias de `ux.md` pasan a `DE-H`, el prefijo del frente.
 **2026-12-03, las maquetas** (avance solo): en Diseño, el grupo «Demo (propuesta)», diez maquetas: el cartel de Inicio en una PC vacía, los seis pasos con su globo, los cortes, el cierre y Ajustes › Capacidades › Demo. El globo, la marca de lo señalado y el cartel, en `diseno/pantallas/demo.css`; cada lugar que señala lleva una marca fija (`data-demo`) para la prueba automática. Un cambio a la definición: **Abrir la lista** del paso 5 va en el globo. Se miran en Q-388 (`ux.md`).
 **Definición aprobada (Q-384, D-261, 2026-12-03):** se ofrece sola una vez en una PC con la carpeta de proyectos vacía; fuera de eso no aparece sin pedirla, y se repite desde una capacidad propia, Ajustes › Capacidades › Demo. Siguen la UX y las maquetas.
 **2026-12-03, la investigación** (avance solo, D-258): la demo corrió de verdad del paso 1 al 5 con Haiku 5.5 y con GPT-6-Luna en Bajo. Con el formato de la pregunta y de la prueba escrito en el pedido, las dos acertaron al primer intento y dejaron una lista de compras que anda (agrega, tacha y guarda); sin él, Haiku escribió mal la pregunta y el control no lo corrigió. Haiku tardó 67 s de IA y no movió el período de 5 horas; Luna, 99 s y cerca del 1 % del mes gratis. De paso: Codex rompía los acentos de los documentos al editarlos con PowerShell, en cualquier proyecto; arreglado en el motor. Lo que dejó cada paso, para la versión grabada, en `corrida/`.
@@ -37,19 +38,28 @@
 - [x] Aprobar la definición y cuándo se ofrece sola (Q-384, D-261)
 - [x] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
 - [ ] Mirar las maquetas (T-82, Q-388)
-- [ ] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola)
-- [ ] Construir la demo y el proyecto de prueba (T-82, grande)
+- [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
+- [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
+- [ ] DE-I2: la versión grabada, los cortes, retomar y Terminar (T-82, grande)
+- [ ] DE-I3: Ajustes › Capacidades › Demo, Empezar de nuevo, Borrar desde la tarjeta y la calidad (T-82, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
 |---|---|---|---|
+| `05-arquitectura.md` › Datos del Centro | `demo.json` | D-264 | al construir (DE-I1) |
+| `05-arquitectura.md` › La interfaz `Motor` | El motor grabado (`grabada:`) en el repartidor | D-264 | al construir (DE-I2) |
+| `referencias/ficha.md` del framework y su control | El campo `demo` de la ficha | D-264 | al construir (DE-I1) |
+| `docs/diseno/piezas.css` y `06-ui.md` | El globo y el cartel de la demo como piezas | D-264 | al construir (DE-I1, paso 6) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
+| DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, el proyecto de prueba con su ficha, los seis pasos con el globo y sus marcas, los pedidos citados y Abrir la lista; e2e en vivo con el motor falso | pendiente |
+| DE-I2 | La versión grabada (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | pendiente |
+| DE-I3 | Ajustes › Capacidades › Demo, Empezar de nuevo u otro proyecto, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | pendiente |
 
 ## Log de iteraciones
 
 ## Próximo paso
-Con Q-388 contestada, procesarla en `ux.md` y seguir con el diseño técnico (`diseno-tecnico.md`): el globo como pieza, las marcas `data-demo`, la versión grabada sobre el motor falso con `corrida/haiku/`, cómo se elige el modelo y la prueba automática.
-**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/ux.md`, `modulos/demo/definicion.md`, D-258 y D-261.
+Con Q-388 contestada, procesarla en `ux.md` (y en `diseno-tecnico.md` si cambia algo) y pasar el paso 4 a hecho; después, construir DE-I1: la demo en vivo (`diseno-tecnico.md` › Iteraciones propuestas).
+**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/diseno-tecnico.md`, `modulos/demo/ux.md` › Los globos, D-264.
