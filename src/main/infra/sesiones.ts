@@ -44,6 +44,11 @@ const Resumen = z.object({
   contexto: Contexto.nullable().optional().catch(undefined),
   /** La empezó Iridium para abrir el período (frente Arranque, D-149 › 7): cuándo. Falta en las demás. */
   arranque: z.number().nullable().optional().catch(undefined),
+  /**
+   * Iridium tiene un turno en marcha en ella (T-184, R-151). Si sigue en true cuando nadie la está usando, Iridium se
+   * cerró a la mitad: lo último escrito fue suyo, no de VS Code. Falta en las de antes.
+   */
+  enCurso: z.boolean().optional().catch(undefined),
   /** Con `arranque`: la empezó el avance solo (frente Frentes, D-178 › 8). Falta en las demás. */
   motivo: z.literal('avance').optional().catch(undefined),
 })

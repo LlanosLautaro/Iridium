@@ -155,6 +155,18 @@ export function usadaAfuera(modificada: number, usoCentro: number | null, ahora:
   return ahora - modificada < RECIENTE_AFUERA_MS ? modificada : null
 }
 
+/**
+ * Hasta cuándo usó Iridium la conversación. Si tenía un turno en marcha que no terminó (`enCurso`: se cerró a la
+ * mitad, T-184), lo último escrito es suyo: cuenta hasta la última escritura y no se avisa «se usó afuera» (R-151).
+ */
+export function usoDelCentro(
+  resumen: { ultimoUso: number | null; enCurso?: boolean | undefined } | null,
+  modificada: number,
+): number | null {
+  if (!resumen) return null
+  return resumen.enCurso ? Math.max(resumen.ultimoUso ?? 0, modificada) : resumen.ultimoUso
+}
+
 /** Las preguntas sin responder de ahora que no estaban antes del turno (H-5). */
 export function preguntasNuevas(
   antes: ReadonlySet<string>,

@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I3 y PL-I4 cerradas (Q-355 provisional, Q-362), con la calidad de la vista; elegido en Q-385 (D-263): sigue pasar las instrucciones a `AGENTS.md` | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I5, las instrucciones en `AGENTS.md`, aprobada provisionalmente (Q-386); sigue el MCP de Iridium (T-118) | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-04, Iridium se cerró solo** (T-184, tu R-151): el registro muestra que a las 08:24 no se cerró por una actualización ni de forma normal, y Windows no anotó un error de la app; la causa exacta no quedó escrita. Lo del procesador sí apareció, y lo vi pasar en vivo: con varias IA escribiendo, Iridium releía todos tus proyectos y su historial de git en cada cambio, sin esperar a que terminara la lectura anterior, y se le apilaban (dos núcleos enteros solo para eso). Ahora lee una vez a la vez. Faltaban registros y ya están: al abrir, el registro dice si el cierre anterior no fue normal, a qué hora estaba vivo por última vez y qué IA trabajaban; el uso alto se anota con lo que corre colgado de Iridium; y si la app se cae entera, queda un archivo de error. Probado matándolo a la fuerza. El aviso de «se usó fuera de Iridium» al volver era falso y ya no sale. Si se vuelve a cerrar, Q-393.
 **2026-12-04, los plugins dibujan su propia pantalla** (Plugins, PG-I3, Q-391 A, D-268): tus pruebas de los plugins salieron bien (Q-389, Q-390). Como elegiste, un plugin ya puede armar su pantalla con lo que quiera (imágenes, íconos, tablas) dentro de su sección, con los colores y las piezas de Iridium cargados para que se vea igual; las piezas de antes quedan como atajo. Los avisos y cuadros de Iridium quedan encima, lo que no tiene vuelta atrás se confirma con el cuadro de Iridium, y el encierro es el mismo (probado con la app abierta). La IA de cada proyecto ya sabe hacerlo. Falta tu prueba, Q-392; después, el lanzamiento del frente.
 **2026-12-04, la calidad de los plugins** (avance solo, Plugins, D-267): probé con la app abierta por dónde podría salir a internet un plugin sin permiso: por casi todo no sale, pero **por WebRTC sí** (lo que usan las videollamadas del navegador). Ya está cerrado y una prueba lo vigila. El panel de un plugin ahora se entiende con lector de pantalla y su cuadro de confirmar se maneja entero con el teclado. Medido: cada plugin despierto ocupa unos 110 MB; con cuatro, el máximo, unos 440 MB. Además quedó commiteado el código de los plugins (PG-I2), que la sesión anterior había dejado sin commitear.
 **2026-12-04, el código de los plugins** (avance solo, Plugins, PG-I2, D-266): un plugin ya puede tener su panel, que Iridium dibuja con sus piezas (títulos, estados, números, listas, «hace 5 min») y que se pone al día solo cuando termina uno de sus botones. Su código corre encerrado: probado con la app abierta, uno que intenta usar Node, salir a internet, leer fuera de su proyecto, abrir una ventana o correr comandos sin permiso no lo logra. Si no contesta en 5 segundos lo dice con **Reintentar** y **Pedir arreglo**, y a la tercera se apaga solo con un aviso; vuelve cuando la IA lo arregla. Uno con acceso completo corre PowerShell y sus filas tienen acciones («Desinstalar»), con confirmación si son peligrosas; también andan en carpetas simples. El ejemplo, «Pruebas», está en el propio Iridium: corre las pruebas o los tipos y te muestra cuántas fallan y cuáles. Al mirarlo con capturas apareció algo de toda la app, ya arreglado: los cuadros de confirmación quedaban debajo de los avisos. Falta tu prueba, Q-390.
@@ -69,6 +70,12 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-393 — Usá Iridium con varias IA a la vez y fijate si se vuelve a cerrar**
+  Tipo: prueba
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Trabajá como hoy, con dos o tres IA a la vez durante un rato. Si se cierra solo, abrilo de nuevo y contestá con la hora más o menos: el registro ya dice qué pasó. Detalle: T-184.
+  - [ ] Con varias IA trabajando, el Administrador de tareas muestra a Iridium bastante por debajo del 80 % de procesador
+  - [ ] Iridium no se cierra solo
+  - [ ] Si algo se cortó, al volver la conversación no dice que se usó fuera de Iridium
 - **Q-392 — Probá un plugin con su propia pantalla**
   Tipo: prueba · Frente: Plugins
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). En el proyecto donde la IA no pudo poner los íconos, pedile: «pasá el plugin a vista propia y poné los íconos en la lista» (gasta ese turno). Detalle: `modulos/plugins/estado.md` › PG-I3.
@@ -99,7 +106,7 @@
   - [ ] **Terminar en paralelo** borra la copia y su conversación queda en Anteriores, marcada «En paralelo · …»
 
 - **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
-  Tipo: prueba · Frente: Biblioteca
+  Tipo: prueba · provisional · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
   - [ ] La tarjeta del proyecto con `CLAUDE.md` dice que tiene una novedad del framework, y **Ponerse al día** lo deja con `AGENTS.md` y sin `CLAUDE.md`
   - [ ] Después, **Seguí** con Claude lee `docs/estado.md` y sigue el Próximo paso como antes
@@ -134,8 +141,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
-**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. Esperan tu prueba En paralelo (Q-387) y la vista propia de los plugins (Q-392); las maquetas de la Demo, tu mirada (Q-388).
+Procesar Q-388 (la demo como una guía que te va diciendo qué tocar, con tus textos de ejemplo): rehacer `modulos/demo/ux.md` y sus maquetas con R-148 y R-149, y volver a mostrártelas. Después, lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse.
+**Leer antes:** `respuestas/Q-388.md`, `modulos/demo/estado.md` › Próximo paso, `revision/R-148.md` y `R-149.md`; para lo de cada frente, `modulos/novedades/estado.md`. Esperan tu prueba En paralelo (Q-387) y la vista propia de los plugins (Q-392); las maquetas de la Demo, tu mirada (Q-388).
 
 
 ## Hitos con huecos aceptados

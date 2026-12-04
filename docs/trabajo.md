@@ -919,5 +919,10 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-04
 ## T-183 — una IA de tro proyecto dijo esto:
 Estado: nueva · Idea: usuario · Fecha: 2026-12-04
 
-## T-184 — parece haber un problema con iridium, se cerró solo hace un momento cuando varias IAs estaban trabajando a la vez, además el uso del CPU llegó arriba del 80% con solo iridium abierto, creo que muchos subprocesos de iridium quedaron abiertos cuando este se cerró solo por alguna razón que no creo que haya sido de actualizacion porque habian varias IAs trabajando.
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04
+## T-184 — Iridium se cerró solo y cargó el procesador
+Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151
+Revisado el 2026-12-04 con el registro: el cierre de las 08:24 no fue una actualización ni un cierre normal (no quedó «Cierra Iridium»), y Windows no anotó un error de la app. El procesador alto sí se encontró: con varias IA escribiendo, Iridium releía todos los proyectos (y su git) en cada cambio sin esperar a que terminara la lectura anterior, y las lecturas se apilaban (el proceso principal, dos núcleos enteros). Arreglado: una lectura a la vez. Faltaban registros: ahora el arranque dice si el cierre anterior no fue normal y qué hacía Iridium en su último minuto, se anota el uso alto con lo que corre colgado de Iridium, los procesos internos que se caen, y Electron guarda un volcado si la app se cae entera. Lo de «se usó fuera de Iridium» al volver (R-151), arreglado. Espera Q-393: si se vuelve a cerrar, el registro ya dice por qué.
+
+## T-185 — Avisar en el chat que el framework está desactualizado
+Estado: pendiente · Fecha: 2026-12-04 · Origen: R-150 · Tamaño: chico, sola
+Las novedades del framework pasan desapercibidas en la tarjeta y en Skills. En el chat del proyecto, un aviso que diga que hay novedades sin aplicar, que conviene ponerse al día, y un botón que deje citado el pedido de **Ponerse al día** (D-196: no se manda solo).

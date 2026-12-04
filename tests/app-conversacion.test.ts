@@ -324,4 +324,63 @@ describe('Conversaciones', () => {
     reloj += 60_000
     expect((await armarCon().abrir(alfa)).usadaAfuera).toBeNull()
   })
+
+  it('si Iridium se cierra a la mitad de un turno, al volver la conversación no es «usada afuera» (T-184, R-151)', async () => {
+    let emitir: (e: EventoMotor) => void = () => {}
+    let reloj = 1_000_000_000
+    let modificada = reloj
+    const motor: Motor = {
+      ...crearMotorFalso(),
+      conversaciones: async () => [{ id: 'y', modificada, titulo: 'Hola' }],
+      mensajes: async () => [],
+      abrir: (_o, f) => {
+        emitir = f
+        return {
+          enviar: () => true,
+          ajustar: () => {},
+          ponerTono: () => {},
+          detener: async () => {},
+          cerrar: () => {},
+        }
+      },
+    }
+    const registro = () => new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json'))
+    /** Espera a que lo guardado de la conversación cumpla algo (se escribe sin esperar al turno). */
+    const enDisco = async (cumple: (r: Awaited<ReturnType<ArchivoSesiones['de']>>) => boolean) => {
+      const fin = Date.now() + 5_000
+      while (!cumple(await registro().de('y'))) {
+        if (Date.now() > fin) throw new Error('No se guardó a tiempo')
+        await new Promise((r) => setTimeout(r, 10))
+      }
+    }
+    const armarCon = () =>
+      new Conversaciones({
+        motor,
+        registro: registro(),
+        preguntas: leerPreguntasAbiertas,
+        alCambio: (x) => cambios.push(x),
+        ahora: () => reloj,
+      })
+    const c = armarCon()
+    // Un primer turno que termina, y otro que queda a la mitad: la IA escribe durante tres minutos y Iridium se cae.
+    await c.seguir(alfa, { texto: 'Hola' })
+    emitir({ tipo: 'conversacion', id: 'y' })
+    emitir({ tipo: 'turno', resultado: 'ok', motivo: null, sigue: false })
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    await c.seguir(alfa, { texto: 'Seguí' })
+    await hasta(() => fichaDe(alfa)?.estado === 'trabajando')
+    // Lo del final del primer turno ya está guardado, y el segundo quedó en curso.
+    await enDisco((r) => r?.ultimoEstado === 'terminada' && r.enCurso === true)
+    reloj += 3 * 60_000
+    modificada = reloj
+    // Iridium vuelve a abrir (otra instancia, con lo que quedó en el disco) un minuto después.
+    reloj += 60_000
+    const v = await armarCon().abrir(alfa)
+    expect(v.usadaAfuera).toBeNull()
+    await enDisco((r) => r?.enCurso === false)
+    // Lo que se escriba después, desde VS Code, sí se avisa.
+    reloj += 60_000
+    modificada = reloj
+    expect(await armarCon().usadaAfuera(alfa)).toBe(true)
+  })
 })

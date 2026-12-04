@@ -3,15 +3,26 @@ import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
-import { homedir, tmpdir } from 'node:os'
+import { cpus, homedir, tmpdir } from 'node:os'
 import { basename, dirname, join, normalize } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, Menu, powerMonitor, protocol, screen, session, webContents } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  crashReporter,
+  Menu,
+  powerMonitor,
+  protocol,
+  screen,
+  session,
+  webContents,
+} from 'electron'
 import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
 import { Revision } from './app/revision/recibir'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
+import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
 import { zoomSiguiente } from './core/zoom'
@@ -41,6 +52,7 @@ import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
 import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
+import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
@@ -103,12 +115,16 @@ const raizInicial = async () => porDefecto('Proyectos')
 
 // El registro del día (05-arquitectura.md › Errores y registros): arranques, errores del motor y fallas de lectura.
 const registro = new Registro(join(carpetaDatos, 'registros'))
+const marca = new MarcaDeSesion(join(carpetaDatos, 'registros'), app.getVersion())
 registro.escribir(`Arranca Iridium ${app.getVersion()}${app.isPackaged ? '' : ' (desarrollo)'}`)
 void registro.limpiar()
 process.on('uncaughtException', (e) => {
   registro.escribir(`Error sin atrapar: ${e.stack ?? e.message}`)
   console.error(e)
 })
+// Si Iridium se cae entero (T-184), Electron deja un volcado en `crashDumps` (no se manda a ningún lado) y el próximo
+// arranque lo nombra en el registro.
+crashReporter.start({ uploadToServer: false })
 process.on('unhandledRejection', (e) => {
   registro.escribir(
     `Promesa rechazada sin atrapar: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`,
@@ -742,6 +758,19 @@ if (pasarALaInstalada) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
+    // La marca de la sesión abierta (T-184): si quedó la del arranque anterior, Iridium se cerró sin pasar por su cierre.
+    void marca.abrir().then(async ({ anterior, texto }) => {
+      if (!texto || !anterior) return
+      registro.escribir(texto)
+      const volcados = await volcadosDesde(app.getPath('crashDumps'), anterior.desde)
+      if (volcados.length > 0) registro.escribir(`Volcados de error desde entonces: ${volcados.join(', ')}`)
+    })
+    app.on('child-process-gone', (_e, d) => {
+      if (d.reason === 'clean-exit') return
+      registro.escribir(
+        `Proceso ${d.type}${d.name ? ` (${d.name})` : ''} se cerró: ${d.reason}, código ${d.exitCode}`,
+      )
+    })
     protocol.handle(ESQUEMA_MAQUETA, (pedido) => maquetas.responder(pedido.url))
     filtrarPedidosDeMaquetas()
     const leida = await config.leer()
@@ -903,6 +932,32 @@ if (pasarALaInstalada) {
         : {}),
     })
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
+    // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
+    // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.
+    const vigiaUso = new VigiaUsoAlto()
+    const nucleos = cpus().length
+    let minuto = 0
+    const latido = setInterval(() => {
+      minuto++
+      const uso = resumirUso(
+        app.getAppMetrics().map((m) => ({
+          type: m.type,
+          cpu: m.cpu.percentCPUUsage,
+          memoriaKb: m.memory.workingSetSize,
+        })),
+        nucleos,
+      )
+      const texto = textoUso(
+        uso,
+        puente.enMarcha().map((r) => basename(r)),
+      )
+      void marca.latir(texto)
+      if (vigiaUso.medir(uso.cpu, minuto))
+        void procesosHijos(process.pid).then((h) =>
+          registro.escribir(`Uso alto: ${texto}; corriendo: ${h || 'nada'}`),
+        )
+    }, 60_000)
+    latido.unref()
     powerMonitor.on('suspend', () => puente.alSuspender())
     powerMonitor.on('resume', () => puente.alDespertar())
     // El teclado y el mouse en la ventana o en la maqueta de Diseño (su `webview`) cuentan como usar Iridium.
@@ -944,6 +999,8 @@ if (pasarALaInstalada) {
             )
             .catch((e) => registro.escribir(`Versión nueva: no se pudo lanzar el ayudante: ${e}`))
           // Lo último del registro (la versión que se pone al cerrar) se perdía: la app salía antes de escribirlo.
+          clearInterval(latido)
+          await marca.cerrar()
           registro.escribir('Cierra Iridium')
           await Promise.race([registro.listo(), new Promise((r) => setTimeout(r, 1000))])
           app.quit()

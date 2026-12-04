@@ -38,6 +38,7 @@ import {
   preguntasNuevas,
   tocadaDespues,
   usadaAfuera,
+  usoDelCentro,
 } from '../core/sesiones'
 import type { FinDeTrabajo } from '../core/sonido'
 import type { FotoLeida } from '../infra/fotos'
@@ -451,7 +452,12 @@ export class Conversaciones {
     p.origen = resumen?.empezadaEn === 'iridium' ? 'iridium' : 'vscode'
     p.arrancada = resumen?.arranque ?? null
     p.avance = p.arrancada !== null && resumen?.motivo === 'avance'
-    p.usoCentro = resumen?.ultimoUso ?? null
+    p.usoCentro = usoDelCentro(resumen, ultima.modificada)
+    // Un turno que quedó a medias porque Iridium se cerró (T-184): desde ahora, lo que se escriba después sí es de afuera.
+    if (resumen?.enCurso && !this.trabajando(p))
+      void this.d.registro
+        .guardar(ultima.id, resumen, { ultimoUso: p.usoCentro, enCurso: false })
+        .catch(() => {})
     p.detenida = resumen?.detenida ?? false
     p.entradas = mensajes.map((m) => this.entradaDe(p, m))
     // El guardado al terminar el último turno, con su desglose, si nadie siguió la conversación después (R-89).
@@ -666,6 +672,9 @@ export class Conversaciones {
       if (!this.trabajando(p)) {
         p.antes = new Set((await this.d.preguntas(ruta)).map((q) => q.codigo))
         p.ficha = { ruta, estado: 'trabajando', preguntas: [], motivo: null }
+        // Si Iridium se cierra a la mitad del turno, al volver se sabe que la conversación era suya (R-151). Después de
+        // lo que guarda el turno anterior al terminar: si no, su «ya no está en curso» llegaba tarde y lo pisaba.
+        if (p.id) this.marcarEnCurso(p.id, p)
       }
       p.envios++
       this.emitir(
@@ -821,7 +830,7 @@ export class Conversaciones {
     if (p && (p.sesion || this.trabajando(p))) return false
     const ultima = (await this.d.motor.conversaciones(ruta).catch(() => []))[0]
     if (!ultima) return false
-    const usoCentro = (await this.d.registro.de(ultima.id))?.ultimoUso ?? null
+    const usoCentro = usoDelCentro(await this.d.registro.de(ultima.id), ultima.modificada)
     return usadaAfuera(ultima.modificada, usoCentro, this.ahora()) !== null
   }
 
@@ -874,7 +883,10 @@ export class Conversaciones {
         p.arranque = null
         p.origen ??= 'iridium'
         void this.d.registro
-          .guardar(e.id, this.resumenInicial(p, empezadaEn), arranque !== null ? { arranque, ...motivo } : {})
+          .guardar(e.id, this.resumenInicial(p, empezadaEn), {
+            ...(arranque !== null ? { arranque, ...motivo } : {}),
+            ...(this.trabajando(p) ? { enCurso: true } : {}),
+          })
           .catch(() => {})
         this.emitir(p, [])
         return
@@ -946,6 +958,15 @@ export class Conversaciones {
         return
       }
     }
+  }
+
+  /** Un turno empieza en una conversación conocida (T-184): en orden con lo que se está guardando. */
+  private marcarEnCurso(id: string, p: Proyecto): void {
+    const guardar = Promise.all([...this.guardando])
+      .then(() => this.d.registro.guardar(id, this.resumenInicial(p, 'afuera'), { enCurso: true }))
+      .catch(() => {})
+    this.guardando.add(guardar)
+    void guardar.then(() => this.guardando.delete(guardar))
   }
 
   /** La conversación la usó Iridium hasta ahora (R-54): después de lo que se guardó al terminar el turno. */
@@ -1152,6 +1173,8 @@ export class Conversaciones {
       if (id)
         await this.d.registro.guardar(id, this.resumenInicial(p, 'iridium'), {
           ultimoUso: fin,
+          // Si mientras se guardaba ya empezó otro turno (el usuario mandó algo mientras se revisaba), sigue en curso.
+          enCurso: this.trabajando(p),
           detenida,
           ultimoEstado: resultado === 'ok' ? 'terminada' : resultado,
           preguntas: nuevas.map((q) => q.codigo),

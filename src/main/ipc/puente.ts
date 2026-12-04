@@ -18,6 +18,7 @@ import {
   type EstadoMotor,
   type EstilosRespuesta,
   esDeCodex,
+  type GitProyecto,
   LARGO_IMAGEN_IA,
   type ListaProyectos,
   type Preferencias,
@@ -95,13 +96,13 @@ import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho } from '../core/paralelo'
+import { sinApilar } from '../core/salud'
 import {
   INSTRUCCION_CARPETA_SIMPLE,
   INSTRUCCION_CENTRO,
   INSTRUCCION_SKILLS,
   instruccionGeneral,
 } from '../core/sesiones'
-
 import { sonidoAlTerminar } from '../core/sonido'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -308,6 +309,9 @@ export interface Servicios {
   apagarCuentaMs?: number
 }
 
+/** Una lectura de la lista de proyectos que tarda esto o más se anota en el registro (T-184). */
+const LISTA_LENTA_MS = 5000
+
 export interface Puente {
   cerrar(): void
   /** Espera a que terminen de guardarse lo escrito y los borradores que mandó la ventana al cerrarse (D-060). */
@@ -484,7 +488,7 @@ export function registrarPuente(s: Servicios): Puente {
       vigilancia = vigilar(
         actual,
         () => {
-          void listar().then((l) => enviar(CANALES.proyectosCambiaron, l))
+          void listarYAvisar()
         },
         250,
         (proyectos) => {
@@ -513,7 +517,7 @@ export function registrarPuente(s: Servicios): Puente {
       vigilanciaIridium = vigilar(
         iridium,
         () => {
-          void listar().then((l) => enviar(CANALES.proyectosCambiaron, l))
+          void listarYAvisar()
         },
         250,
         (carpetas) => {
@@ -524,6 +528,21 @@ export function registrarPuente(s: Servicios): Puente {
     }
     return lista
   }
+
+  /**
+   * Lo que cambió en el disco relee la lista y la manda a la ventana (H-1). Con varias IA escribiendo, los avisos llegan
+   * cada 250 ms y leer todos los proyectos tarda más: sin esto se apilaban lecturas enteras (git y el control de cada
+   * proyecto) y el procesador quedaba arriba del 80 % (T-184). Ahora corre una a la vez, y una más al terminar.
+   */
+  const listarYAvisar = sinApilar(async () => {
+    const desde = Date.now()
+    const l = await listar()
+    const ms = Date.now() - desde
+    if (ms >= LISTA_LENTA_MS)
+      s.registro.escribir(`Proyectos: leer la lista tardó ${(ms / 1000).toFixed(1)} s`)
+    enviar(CANALES.proyectosCambiaron, l)
+    return l
+  })
 
   /**
    * La ventana solo puede nombrar un proyecto de la carpeta de proyectos (una carpeta hija que exista) o una de las
@@ -1540,9 +1559,17 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.reabrirComentario, async (_, ruta: unknown, codigo: unknown, nota: unknown) =>
     comentarios.reabrir(await proyecto(ruta), CodigoComentario.parse(codigo), NotaReabrir.parse(nota)),
   )
+  // Lo de git de un proyecto se pide en cada cambio de sus documentos (la barra y la sección Git): mientras corre una
+  // lectura, el que pide de nuevo recibe la que viene, no una más en paralelo (T-184).
+  const gitSinApilar = new Map<string, () => Promise<GitProyecto>>()
   ipcMain.handle(CANALES.git, async (_, ruta: unknown) => {
     const carpeta = await proyecto(ruta)
-    const g = await leerGit(carpeta)
+    let leer = gitSinApilar.get(carpeta)
+    if (!leer) {
+      leer = sinApilar(() => leerGit(carpeta))
+      gitSinApilar.set(carpeta, leer)
+    }
+    const g = await leer()
     return g.tipo === 'ok' && g.remoto.tipo === 'remoto'
       ? { ...g, remoto: { ...g.remoto, sincronia: sincronia.de(carpeta) } }
       : g
