@@ -7,9 +7,13 @@ import type { CopiaParalelo } from '../../compartido/puente'
 import {
   type Copia,
   type DatosCopias,
+  frentesFueraDelAvance,
+  instruccionPonerseAlDia,
+  juntadosSinContar,
   nombreSeguro,
   type PuedeParalelo,
   puedeIrEnParalelo,
+  sumarHechos,
 } from '../core/paralelo'
 import {
   borrarCopia,
@@ -23,6 +27,7 @@ import {
   mismaRuta,
   sinGuardar,
   traerALaCopia,
+  ultimoCambioDeEstado,
 } from '../infra/copias'
 
 /** Cada cuánto se prueba juntar lo que quedó esperando (PA-8: «en menos de un minuto»). */
@@ -43,6 +48,16 @@ export interface DependenciasParalelo {
   alJuntar?: (proyecto: string) => void
   registrar?: (texto: string) => void
   ahora?: () => number
+  /** Cuándo cambió por última vez el `estado.md` general en un commit (ms); por defecto, lo dice git. */
+  ultimoEstado?: (proyecto: string) => Promise<number | null>
+}
+
+/** Lo que el avance solo deja afuera por las copias (D-254 › 10). */
+export interface FueraDelAvance {
+  /** Los proyectos donde trabaja la IA de alguna de sus copias: cuentan como con una sesión en marcha. */
+  trabajando: string[]
+  /** Por proyecto, las carpetas de los frentes que no toma: con copia abierta o que chocan con una. */
+  frentes: { ruta: string; carpetas: string[] }[]
 }
 
 /** Lo que la ventana muestra de una copia (el selector, Git). */
@@ -125,6 +140,8 @@ export class Paralelo {
       juntado: c.juntado ?? null,
       choca: c.choca ?? null,
       desde: c.desde,
+      // Lo pone el puente con el mapa del proyecto (PA-9).
+      hecho: false,
     }))
   }
 
@@ -175,10 +192,48 @@ export class Paralelo {
     return c ? mensajeDeCopia(c, false) : null
   }
 
-  /** Lo que se suma a la instrucción de la sesión de esa carpeta; null si no es una copia. */
-  instruccion(ruta: string): string | null {
+  /**
+   * Lo que se suma a la instrucción de la sesión de esa carpeta: en una copia, cómo trabajar ahí (D-254 › 3); en el
+   * proyecto, que se ponga al día con lo juntado que el `estado.md` general todavía no cuenta (D-254 › 7). Null si nada.
+   */
+  async instruccion(ruta: string): Promise<string | null> {
     const c = this.deQuien(ruta)
-    return c ? instruccionDeCopia(c) : null
+    if (c) return instruccionDeCopia(c)
+    const datos = await this.cargar()
+    const juntados = [
+      ...datos.terminadas.filter((t) => mismaRuta(t.proyecto, ruta)),
+      ...datos.copias.filter((x) => mismaRuta(x.proyecto, ruta)),
+    ]
+    if (!juntados.some((j) => j.juntado)) return null
+    const ultimo = await (this.d.ultimoEstado ?? ultimoCambioDeEstado)(ruta).catch(() => null)
+    return instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo))
+  }
+
+  /**
+   * Lo que el avance solo deja afuera (D-254 › 10): los proyectos con la IA de una copia trabajando y, de cada proyecto
+   * con copias, los frentes con copia o que chocan con una (`frentesDe` da los del mapa, con sus choques).
+   */
+  async fueraDelAvance(
+    frentesDe: (
+      proyecto: string,
+    ) => Promise<readonly { clave: string; choques: readonly { clave: string }[] }[]>,
+  ): Promise<FueraDelAvance> {
+    const copias = (await this.cargar()).copias
+    const trabajando = copias.filter((c) => this.d.trabajando(c.carpeta)).map((c) => c.proyecto)
+    const porProyecto = new Map<string, { ruta: string; enParalelo: string[] }>()
+    for (const c of copias) {
+      const k = c.proyecto.toLowerCase()
+      const p = porProyecto.get(k) ?? { ruta: c.proyecto, enParalelo: [] }
+      p.enParalelo.push(c.frente)
+      porProyecto.set(k, p)
+    }
+    const frentes = await Promise.all(
+      [...porProyecto.values()].map(async (p) => ({
+        ruta: p.ruta,
+        carpetas: frentesFueraDelAvance(await frentesDe(p.ruta).catch(() => []), p.enParalelo),
+      })),
+    )
+    return { trabajando: [...new Set(trabajando)], frentes }
   }
 
   /** Antes de cada turno de la IA de una copia: trae lo del proyecto (las respuestas, lo del chat del proyecto). */
@@ -246,6 +301,7 @@ export class Paralelo {
       }
       if (r.resultado === 'juntado' && alProyecto) {
         x.juntado = { cuando: this.ahora(), commits: r.commits }
+        if (r.hechos?.length) x.hechos = sumarHechos(x.hechos, r.hechos)
         cambio = true
         this.d.registrar?.(`En paralelo: se juntó ${c.frente} (${r.commits} commits)`)
         this.d.alJuntar?.(c.proyecto)
@@ -278,15 +334,22 @@ export class Paralelo {
       throw new Error('La IA del frente está trabajando: frenala o esperá a que termine')
     await this.enFila(c.proyecto, async () => {
       // El proyecto solo avanza con su IA quieta; si trabaja, lo sin juntar lo dice `borrarCopia`.
-      if (!descartar && !this.d.trabajando(c.proyecto)) await juntar(c).catch(() => null)
+      if (!descartar && !this.d.trabajando(c.proyecto)) {
+        const r = await juntar(c).catch(() => null)
+        if (r) await this.anotar(c, r, true)
+      }
       await borrarCopia(c, descartar)
       const datos = await this.cargar()
+      // Lo juntado al terminar (o antes) sigue contando para el chat del proyecto y para Novedades.
+      const x = datos.copias.find((y) => mismaRuta(y.carpeta, c.carpeta)) ?? c
       datos.copias = datos.copias.filter((y) => !mismaRuta(y.carpeta, c.carpeta))
       datos.terminadas.push({
         proyecto: c.proyecto,
         frente: c.frente,
         carpeta: c.carpeta,
         cuando: this.ahora(),
+        ...(x.juntado ? { juntado: x.juntado } : {}),
+        ...(x.hechos?.length ? { hechos: x.hechos } : {}),
       })
       await this.guardar()
     })

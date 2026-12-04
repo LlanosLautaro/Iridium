@@ -70,6 +70,11 @@ export interface Copia {
   desde: number
   /** Lo último que se juntó con el proyecto. */
   juntado?: { cuando: number; commits: number }
+  /**
+   * Los commits de la copia ya juntados con el proyecto (D-254 › 11): en el proyecto entran por un avance rápido y su
+   * reflog no los cuenta como hechos acá; Novedades (NV-I2) los lee de acá para saber que son de esta PC.
+   */
+  hechos?: string[]
   /** Lo que no se pudo juntar solo (las dos cambiaron lo mismo); se va al juntar bien. */
   choca?: { cuando: number; archivos: string[] }
 }
@@ -80,7 +85,23 @@ export interface CopiaTerminada {
   frente: string
   carpeta: string
   cuando: number
+  /** Lo último que se juntó, para que el chat del proyecto lo cuente aunque la copia ya no esté (D-254 › 7). */
+  juntado?: { cuando: number; commits: number }
+  /** Los commits juntados, para Novedades (D-254 › 11). */
+  hechos?: string[]
 }
+
+/** Cuántos commits juntados se recuerdan por copia (los más nuevos): Novedades mira 90 días, como el reflog. */
+export const MAXIMO_HECHOS = 2000
+
+/** Suma los commits juntados a los de antes, sin repetir y con los más nuevos al final. */
+export function sumarHechos(antes: readonly string[] | undefined, nuevos: readonly string[]): string[] {
+  const todos = [...(antes ?? [])]
+  for (const h of nuevos) if (!todos.includes(h)) todos.push(h)
+  return todos.slice(-MAXIMO_HECHOS)
+}
+
+const esHash = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{7,64}$/i.test(v)
 
 export interface DatosCopias {
   version: 1
@@ -109,24 +130,44 @@ export function leerCopias(texto: string): DatosCopias {
       base: c.base as string,
       desde: c.desde as number,
     }
-    const ju = c.juntado as Record<string, unknown> | undefined
-    if (ju && esNumero(ju.cuando) && esNumero(ju.commits))
-      copia.juntado = { cuando: ju.cuando, commits: ju.commits }
+    const ju = leerJuntado(c.juntado)
+    if (ju) copia.juntado = ju
+    const hechos = leerHechos(c.hechos)
+    if (hechos) copia.hechos = hechos
     const ch = c.choca as Record<string, unknown> | undefined
     if (ch && esNumero(ch.cuando) && Array.isArray(ch.archivos))
       copia.choca = { cuando: ch.cuando, archivos: ch.archivos.filter(esTexto) }
     copias.push(copia)
   }
   const terminadas: CopiaTerminada[] = []
-  for (const t of lista(j?.terminadas))
-    if ([t.proyecto, t.frente, t.carpeta].every(esTexto) && esNumero(t.cuando))
-      terminadas.push({
-        proyecto: t.proyecto as string,
-        frente: t.frente as string,
-        carpeta: t.carpeta as string,
-        cuando: t.cuando as number,
-      })
+  for (const t of lista(j?.terminadas)) {
+    if (![t.proyecto, t.frente, t.carpeta].every(esTexto) || !esNumero(t.cuando)) continue
+    const terminada: CopiaTerminada = {
+      proyecto: t.proyecto as string,
+      frente: t.frente as string,
+      carpeta: t.carpeta as string,
+      cuando: t.cuando as number,
+    }
+    const ju = leerJuntado(t.juntado)
+    if (ju) terminada.juntado = ju
+    const hechos = leerHechos(t.hechos)
+    if (hechos) terminada.hechos = hechos
+    terminadas.push(terminada)
+  }
   return { version: 1, copias, terminadas }
+}
+
+function leerJuntado(v: unknown): { cuando: number; commits: number } | null {
+  const ju = v as Record<string, unknown> | undefined
+  return ju && typeof ju === 'object' && esNumero(ju.cuando) && esNumero(ju.commits)
+    ? { cuando: ju.cuando, commits: ju.commits }
+    : null
+}
+
+function leerHechos(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null
+  const hechos = v.filter(esHash).slice(-MAXIMO_HECHOS)
+  return hechos.length ? hechos : null
 }
 
 export function escribirCopias(d: DatosCopias): string {
@@ -219,4 +260,67 @@ export function frenteDeObjeto(objeto: string | null): string | null {
   if (!objeto) return null
   const todas = [...objeto.matchAll(/docs[\\/]+modulos[\\/]+([^\\/\s"'`*?]+)[\\/]/gi)]
   return todas.at(-1)?.[1] ?? null
+}
+
+// ── Lo que se pone al día con las copias (PA-I6, D-254 › 7 y 10) ─────────────────────────────────────────────────
+
+/**
+ * Los frentes que el avance solo no toma en un proyecto (D-254 › 10): los que tienen copia abierta y los que chocan
+ * con uno de ellos (lo que tocan se cruza, D-233).
+ */
+export function frentesFueraDelAvance(
+  frentes: readonly { clave: string; choques: readonly { clave: string }[] }[],
+  enParalelo: readonly string[],
+): string[] {
+  if (enParalelo.length === 0) return []
+  const fuera = new Set(enParalelo)
+  for (const f of frentes) {
+    if (enParalelo.includes(f.clave)) for (const c of f.choques) fuera.add(c.clave)
+    else if (f.choques.some((c) => enParalelo.includes(c.clave))) fuera.add(f.clave)
+  }
+  return [...fuera]
+}
+
+/**
+ * Los frentes juntados que el `estado.md` general todavía no cuenta (D-254 › 7): los que se juntaron después del último
+ * commit que lo cambió, de las copias abiertas y de las terminadas, sin repetir y en el orden en que se juntaron.
+ * @param ultimoEstado cuándo fue el último commit que cambió `docs/estado.md` (ms); null si nunca (o sin git): entonces no se pide nada.
+ */
+export function juntadosSinContar(
+  juntados: readonly { frente: string; juntado?: { cuando: number } | undefined }[],
+  ultimoEstado: number | null,
+): string[] {
+  if (ultimoEstado === null) return []
+  const nuevos = juntados
+    .filter((j) => j.juntado && j.juntado.cuando > ultimoEstado)
+    .sort((a, b) => (a.juntado?.cuando ?? 0) - (b.juntado?.cuando ?? 0))
+  return [...new Set(nuevos.map((j) => j.frente))]
+}
+
+/** «a», «a y b», «a, b y c». */
+function enLista(xs: readonly string[]): string {
+  return xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}`
+}
+
+/** Lo que se suma a la instrucción del chat del proyecto mientras haya frentes juntados sin contar (D-254 › 7). */
+export function instruccionPonerseAlDia(frentes: readonly string[]): string | null {
+  if (frentes.length === 0) return null
+  const uno = frentes.length === 1
+  const docs = enLista(frentes.map((f) => `\`docs/modulos/${f}/estado.md\``))
+  return (
+    `Se ${uno ? 'juntó el frente' : 'juntaron los frentes'} en paralelo ${enLista(frentes)} con el proyecto: ` +
+    `al empezar, pasá a «En qué estamos ahora» del \`estado.md\` general lo que ${uno ? 'cerró' : 'cerraron'} ` +
+    `(${docs} › En qué estamos) y poné al día ${uno ? 'su fila' : 'sus filas'} en «Módulos»; ` +
+    'seguí «En una copia en paralelo» del framework.'
+  )
+}
+
+/**
+ * Si el frente de una copia está hecho (PA-9): tiene camino y ningún paso (ni rama) por hacer. Lo dice su `estado.md`,
+ * que la copia sí escribe; la tabla «Módulos» del `estado.md` general la pone al día después el chat del proyecto.
+ */
+export function frenteHecho(pasos: readonly { marca: string; ramas: readonly unknown[] }[]): boolean {
+  const pendiente = (ps: readonly { marca: string; ramas: readonly unknown[] }[]): boolean =>
+    ps.some((p) => p.marca === 'viene' || pendiente(p.ramas as typeof ps))
+  return pasos.length > 0 && !pendiente(pasos)
 }

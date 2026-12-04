@@ -539,6 +539,11 @@ export interface FichaSesion {
    * del último documento de un frente que tocó. Frentes muestra la ruedita de Trabajando en su fila.
    */
   frente?: string | null
+  /**
+   * La sesión es de una copia en paralelo (D-254 › 2): la carpeta del proyecto. La tarjeta de Inicio la cuenta con las
+   * del proyecto («2 trabajando»).
+   */
+  deProyecto?: string
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */
@@ -884,6 +889,8 @@ export interface CopiaParalelo {
   juntado: { cuando: number; commits: number } | null
   choca: { cuando: number; archivos: string[] } | null
   desde: number
+  /** Su frente ya no tiene pasos por hacer (PA-9): la conversación ofrece Terminar en paralelo, sin hacerlo sola. */
+  hecho: boolean
 }
 
 export type ResultadoParalelo = { tipo: 'ok'; carpeta: string } | { tipo: 'error'; mensaje: string }

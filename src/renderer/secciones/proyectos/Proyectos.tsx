@@ -3,7 +3,7 @@
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useState } from 'react'
-import { avanceDe } from '../../../compartido/avanzando'
+import { avanceDe, enParaleloDe } from '../../../compartido/avanzando'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
@@ -186,6 +186,7 @@ export function Proyectos() {
             key={p.ruta}
             p={p}
             ficha={fichaDe(fichas, p.ruta)}
+            enParalelo={enParaleloDe(fichas, p.ruta)}
             abrir={() => abrirProyecto(p.ruta)}
             abrirAtras={() => abrirEnPestana(p.ruta)}
             verAvisos={() => verFramework(p.ruta)}

@@ -43,7 +43,7 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3: PA-I5 hecha; sigue PA-I6 (el chat del proyecto, el avance solo y Novedades con las copias, T-157) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3 construida y con su calidad (PA-I4 a PA-I6); espera tu prueba, Q-387 | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción (la definición aprobada en Q-383 C, D-262; sigue PG-I1) | en curso |
@@ -51,6 +51,7 @@
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 
 ## En qué estamos ahora
+**2026-12-03, En paralelo, construido entero** (avance solo, PA-I6): cuando un frente en paralelo se junta con el proyecto, la próxima conversación del chat del proyecto lo pasa sola a «En qué estamos» y a «Módulos». El avance solo no toca un proyecto mientras trabaja la IA de una de sus copias, ni un frente que ya trabaja en paralelo o que choca con uno. La tarjeta de Inicio dice «2 trabajando» con el chat del proyecto y un frente en paralelo, y la conversación de un frente que quedó hecho ofrece **Terminar en paralelo**. Iridium anota qué commits trajo cada copia, para que Novedades los cuente como hechos en esta PC. Al probarlo con el teclado apareció una falla: al cambiar de conversación en el selector, el foco se perdía; ya está arreglado. Falta tu prueba, Q-387.
 **2026-12-03, la ruedita en Frentes** (avance solo, En paralelo, T-181, tu R-147): la fila de un frente donde trabaja una IA gira como las pestañas: su copia en paralelo, el avance solo con un paso de ese frente o el chat del proyecto cuando la IA abre un documento del frente. Se va al terminar. Sigue el resto de PA-I6.
 **2026-12-03, tus respuestas y la Revisión:** la IA trabajando, bien (Q-378); como pediste, la línea en vivo dice solo qué hace en palabras («Leyendo», «Corriendo las pruebas»), sin «· N antes», sin lista desplegable y sin la ruta ni el comando (R-145); lo de cada herramienta se ve al terminar. Las frases de cada paso no gastan uso aparte: las escribe la IA dentro de cada comando, se muestren o no (R-146). Para Codex elegiste B con tu nota (D-263): las instrucciones de cada proyecto pasan a `AGENTS.md`, que leen las dos IA; lo comprobé en el Claude Code que trae Iridium, que lo carga cuando no hay `CLAUDE.md`. Tus instrucciones siguen en `~/.claude/CLAUDE.md` e Iridium se las pega a Codex; después, el MCP de Iridium. La ruedita de Trabajando en los frentes donde trabaja una IA (R-147) va con PA-I6 (T-181).
 **2026-12-03, qué le falta a Codex para trabajar como Claude** (avance solo, Biblioteca, T-176): ya recibe la instrucción de Iridium y las skills del framework y de la biblioteca, pero no lee los `CLAUDE.md`, ni el del proyecto ni el tuyo (hablame en español, no programo…): Codex solo busca `AGENTS.md`. Lo comprobé preguntándole a Codex qué carga, sin gastar uso. Se arregla con un ajuste en cada conversación, sin tocar archivos. Elegís en Q-385 si además va un MCP propio de Iridium. Detalle: `modulos/plantillas/propuesta-cualquier-ia.md`.
@@ -63,6 +64,15 @@
 **2026-12-03, cómo va a hablar el celular con tu PC** (avance solo, Android, D-255): Iridium abre una puerta solo para tu red privada de Tailscale, y solo tu celular emparejado entra, con una clave que recibe al escanear el código (Quitar en Ajustes › Celular se la saca al instante). Lo que contestás o anotás en el celular pasa por el mismo camino que en la PC. Los avisos van por un servidor de avisos dentro de Iridium, sin Google ni terceros. Falta que elijas con qué se escribe la app, en Q-382. Antes de construir hacen falta Tailscale en la PC y el celular, y Java con el SDK de Android en la PC.
 
 ## Preguntas abiertas
+- **Q-387 — Probá un frente en paralelo mientras usás el chat del proyecto**
+  Tipo: prueba · Frente: En paralelo
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba con git y un frente que diga qué toca (`**Toca:**`) y tenga algo por hacer. Trabajan dos IA a la vez: gasta del uso como dos conversaciones. Detalle: `modulos/paralelo/estado.md` › PA-I6.
+  - [ ] En Frentes, **Trabajar en paralelo** abre la conversación del frente a la derecha y su IA empieza sola
+  - [ ] Con el selector de arriba vas y volvés entre el chat del proyecto y el frente; mientras trabajan las dos, la tarjeta de Inicio dice «2 trabajando»
+  - [ ] Cuando la IA del frente termina su turno, en menos de un minuto Git dice «Se juntó …» y, si dejó una pregunta, aparece en la Bandeja
+  - [ ] Una conversación nueva del chat del proyecto pasa sola a «En qué estamos» lo que hizo el frente
+  - [ ] **Terminar en paralelo** borra la copia y su conversación queda en Anteriores, marcada «En paralelo · …»
+
 - **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
   Tipo: prueba · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
@@ -99,8 +109,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo en cada frente, empezando por PA-I6 de En paralelo: el chat del proyecto se pone al día con lo que juntaron las copias, el avance solo y Novedades con las copias y la calidad de la parte 3 (D-254, T-157): `modulos/paralelo/estado.md` › Próximo paso. Después, NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
-**Leer antes:** `modulos/paralelo/estado.md` y lo que indique su Próximo paso.
+Lo que va solo en cada frente, empezando por NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253); las maquetas de la Demo (D-261), y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Y PG-I1 de Plugins, los plugins de botones (definición aprobada, D-262).
+**Leer antes:** `modulos/novedades/estado.md` y lo que indique su Próximo paso. En paralelo espera tu prueba (Q-387).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

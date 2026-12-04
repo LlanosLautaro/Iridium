@@ -53,6 +53,11 @@ export interface DependenciasAvance {
   revisiones?: () => Promise<RevisionSola[]>
   /** Los proyectos con la IA trabajando en Iridium. */
   enMarcha: () => string[]
+  /**
+   * En paralelo (D-254 › 10): los proyectos donde trabaja la IA de una copia (cuentan como con una sesión en marcha) y,
+   * por proyecto, las carpetas de los frentes que no se toman (con copia abierta o que chocan con una).
+   */
+  paralelo?: () => Promise<{ trabajando: string[]; frentes: { ruta: string; carpetas: string[] }[] }>
   /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. */
   usadoEnIridium?: (ruta: string) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
@@ -317,12 +322,13 @@ export class AvanceSolo {
     revisiones: RevisionSola[]
     tomados: Set<string>
   }> {
-    const [apagados, bandeja, pasos, revisiones, datos] = await Promise.all([
+    const [apagados, bandeja, pasos, revisiones, datos, paralelo] = await Promise.all([
       this.d.apagados(),
       this.d.bandeja(),
       this.d.pasos(),
       this.d.revisiones?.() ?? Promise.resolve([]),
       this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[] })),
+      this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null),
     ])
     const ahora = this.ahora()
     const tomados = new Set<string>()
@@ -333,11 +339,20 @@ export class AvanceSolo {
       const cada = k === claveRevision(m.proyecto.ruta) ? REVISAR_CADA_MS : NO_REPETIR_MS
       if (m.cuando >= ahora - cada) tomados.add(k)
     }
-    const trabajando = new Set([...this.d.enMarcha(), ...this.enCurso.keys()])
-    const libreDeUso = (ruta: string) => !trabajando.has(ruta) && !this.d.usadoEnIridium?.(ruta)
+    const trabajando = new Set(
+      [...this.d.enMarcha(), ...this.enCurso.keys(), ...(paralelo?.trabajando ?? [])].map(normal),
+    )
+    const libreDeUso = (ruta: string) => !trabajando.has(normal(ruta)) && !this.d.usadoEnIridium?.(ruta)
+    // Un frente con copia abierta, o que choca con una, lo trabaja su copia (D-254 › 10).
+    const fuera = new Set(
+      (paralelo?.frentes ?? []).flatMap((f) => f.carpetas.map((c) => `${normal(f.ruta)}|${c}`)),
+    )
+    const enParalelo = (p: PasoSolo) => !!p.carpeta && fuera.has(`${normal(p.ruta)}|${p.carpeta}`)
     return {
       bandeja: bandeja.filter((c) => libreDeUso(c.ruta) && !apagado(apagados, c.ruta)),
-      pasos: pasos.filter((p) => libreDeUso(p.ruta) && !apagado(apagados, p.ruta, p.carpeta)),
+      pasos: pasos.filter(
+        (p) => libreDeUso(p.ruta) && !enParalelo(p) && !apagado(apagados, p.ruta, p.carpeta),
+      ),
       revisiones: revisiones.filter((r) => libreDeUso(r.ruta) && !apagado(apagados, r.ruta)),
       tomados,
     }
@@ -397,6 +412,13 @@ export class AvanceSolo {
     this.d.alCambio?.()
   }
 }
+
+/** Una ruta para comparar: las de las copias y las del mapa pueden venir con otras barras o mayúsculas. */
+const normal = (r: string) =>
+  r
+    .replace(/[\\/]+$/, '')
+    .replace(/\//g, '\\')
+    .toLowerCase()
 
 /** El proyecto de lo elegido. */
 function rutaDe(e: Eleccion): string {

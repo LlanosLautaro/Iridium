@@ -746,6 +746,7 @@
 - Seguridad: la IA ejecuta y borra sin preguntar. Los resguardos son git en cada proyecto y poder frenarla, por eso Q-35 (Detener) pesa más. Cambia el requisito de permisos de `perfil-proyecto.md` (el nivel sigue en P2).
 - Elegir otro modo de permisos por proyecto queda como idea para después, si algún día hace falta.
 - Hito 5: cómo se pasa la instrucción a cada sesión y qué pedidos pueden llegar igual en *bypass*.
+- **Precisado por D-224 y D-254 (2026-12-03):** un proyecto puede tener varias conversaciones trabajando a la vez: la del proyecto y una por cada frente en paralelo, cada una en su copia. Cada IA deja sus `Q-n` igual: la de un frente, en el `estado.md` de su frente.
 
 ---
 

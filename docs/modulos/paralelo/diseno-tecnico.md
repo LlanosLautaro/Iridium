@@ -122,6 +122,7 @@ Descartado: que Iridium junte en la carpeta del proyecto (con un choque a medias
     juntado?: { cuando, commits }, choca?: { cuando, archivos[] } }],
   terminadas: [{ proyecto, frente, carpeta, cuando, conversaciones[] }] }
 ```
+**Ajuste (PA-I6):** cada copia y cada terminada suman `hechos: string[]` (los commits juntados, para Novedades) y las terminadas guardan su `juntado` (para el punto 7 después de terminar).
 **`numeros/<id>.json`:** `{ Q: 381, D: 254, T: 179 }`, lo último dado. **`.git/info/attributes`** del proyecto: `docs/decisiones.md merge=union` y `docs/trabajo.md merge=union`.
 
 ## Las piezas

@@ -168,7 +168,8 @@ export async function crearCopia(
 export type Juntado =
   /** Nada nuevo en la copia: el proyecto ya tiene todo. */
   | { resultado: 'al-dia' }
-  | { resultado: 'juntado'; commits: number }
+  /** `hechos`: los commits de la copia que entraron al proyecto (solo al juntar con el proyecto, para Novedades). */
+  | { resultado: 'juntado'; commits: number; hechos?: string[] }
   /** Las dos cambiaron lo mismo: no se tocó nada. */
   | { resultado: 'choca'; archivos: string[] }
   /** No se pudo ahora (cambios sin commit, otra rama, la copia ya no está): se prueba en la próxima vuelta. */
@@ -220,6 +221,9 @@ export async function juntar(c: Copia): Promise<Juntado> {
     // ¿La base se movió después del paso 1? Entonces la copia no la contiene y hay que traer otra vez.
     const contiene = await correr(c.proyecto, ['merge-base', '--is-ancestor', c.base, c.rama])
     if (contiene.codigo !== 0) continue
+    const hechos = ((await texto(c.proyecto, ['rev-list', `${c.base}..${c.rama}`])) ?? '')
+      .split(/\r?\n/)
+      .filter(Boolean)
     const r = await correr(c.proyecto, ['merge', '--ff-only', '--quiet', c.rama])
     if (r.codigo !== 0)
       return {
@@ -228,7 +232,7 @@ export async function juntar(c: Copia): Promise<Juntado> {
           ? 'El proyecto tiene cambios sin guardar en lo que trae la copia'
           : primeraLinea(r.error) || 'git no pudo avanzar el proyecto',
       }
-    return { resultado: 'juntado', commits: adelante }
+    return { resultado: 'juntado', commits: adelante, hechos }
   }
   return { resultado: 'espera', motivo: 'El proyecto cambió mientras se juntaba' }
 }
@@ -272,4 +276,13 @@ export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
     const b = await correr(c.proyecto, ['branch', '-D', c.rama])
     if (b.codigo !== 0) throw new Error(`No se pudo borrar la rama ${c.rama}: ${primeraLinea(b.error)}`)
   }
+}
+
+// ── Ponerse al día (D-254 › 7) ───────────────────────────────────────────────────────────────────────────────────
+
+/** Cuándo fue el último commit que cambió el `estado.md` general (ms); null sin git o si nunca se commiteó. */
+export async function ultimoCambioDeEstado(proyecto: string): Promise<number | null> {
+  const t = await texto(proyecto, ['log', '-1', '--format=%ct', '--', 'docs/estado.md']).catch(() => null)
+  const s = Number(t)
+  return t && Number.isFinite(s) && s > 0 ? s * 1000 : null
 }

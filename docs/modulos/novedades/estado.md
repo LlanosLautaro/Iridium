@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-03, aviso de En paralelo (PA-I6):** `copias.json` (datos de Iridium) ya guarda en `hechos` de cada copia, abierta o terminada, los commits que se juntaron con el proyecto: son de esta PC aunque el reflog de la base los muestre como `merge`. NV-I2 los lee de ahí (`core/paralelo.ts` › `Copia.hechos`, `CopiaTerminada.hechos`), además del `reflog` de las ramas `paralelo/…` mientras existan.
 **2026-12-03, el diseño técnico** (lo tomó el avance solo, D-253): las novedades de Iridium salen de la versión armada (sus commits fuera de `docs/`, con su número) agrupadas por las versiones abiertas en esta PC; las de un proyecto, de su `git log`, sin las respuestas. De quién es cada commit sale del reflog de esta PC y de lo que anota el avance solo al terminar cada turno; lo de la otra PC dice «Otra PC», sin su nombre. Lo visto se guarda por PC en los datos de Iridium. Sigue NV-I1.
 **Maquetas miradas (Q-375 C, D-251, 2026-12-03):** cuenta como visto lo que viste pasar: abrir la sección marca todo, y lo que hizo la IA en un chat tuyo en esta PC entra ya visto; resaltado queda lo del avance solo y lo de la otra PC. Por la Revisión (R-141), Novedades va debajo de Diseño en la barra del proyecto. Sigue el diseño técnico.
 **Abierto el 2026-12-02 (D-234)** con T-160: el aviso flotante «Iridium se actualizó a…» pasa a ser un changelog en Ajustes › Acerca de, y cada proyecto tiene el suyo en su barra, con lo no visto resaltado. Va primero en maqueta.

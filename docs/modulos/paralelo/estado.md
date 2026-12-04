@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233) y 3 (D-254) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233) y 3 (D-254) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las tres partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 y 2 hechas, probadas en Q-354; de la parte 3, PA-I4 y PA-I5 hechas; sigue PA-I6) | este archivo |
-| 8. Calidad | hecho para las partes 1 y 2 (2026-12-02); la parte 3, al construirla | este archivo |
+| 7. Construcción | hecho (las partes 1 y 2, probadas en Q-354; la parte 3, PA-I4 a PA-I6; la prueba, en Q-387) | este archivo |
+| 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**PA-I6 hecha (2026-12-03, avance solo).** Lo que se pone al día con las copias: el chat del proyecto, cuando se juntó un frente en paralelo que el `estado.md` general todavía no cuenta, recibe en su instrucción que lo pase a «En qué estamos» y a «Módulos»; el avance solo no toma un proyecto mientras trabaja la IA de una de sus copias, ni un frente con copia o que choca con una; `copias.json` guarda qué commits se juntaron, para que Novedades (NV-I2) los cuente como de esta PC; la tarjeta de Inicio dice «● 2 trabajando» con el chat del proyecto y su frente en paralelo, y la conversación de un frente hecho ofrece **Terminar en paralelo**. La calidad de la parte 3, hecha: encontró que con el teclado el foco se perdía al elegir en el selector (arreglado). Sigue tu prueba, Q-387.
 **La ruedita en Frentes (2026-12-03, avance solo, T-181, R-147).** La fila de un frente donde trabaja una IA lleva la ruedita verde de las pestañas: la de su copia en paralelo, la del avance solo con un paso de ese frente y la del chat del proyecto cuando la IA abre un documento del frente. Se va al terminar. Sigue el resto de PA-I6.
 **PA-I5 hecha (2026-12-03, avance solo).** Al terminar un frente en paralelo, su conversación queda en Anteriores del proyecto, marcada «En paralelo · Galería»; se abre para leer y lo que mandes empieza una conversación nueva en el proyecto. Probadas dos copias de Iridium a la vez: las pruebas con la app abierta pasan en las dos al mismo tiempo; las de Vitest, con las dos suites enteras juntas, tardan el doble y fallan unas 25 de cada lado por tiempo (la PC al máximo), no porque se pisen. Una copia de Iridium ocupa unos 400 MB de verdad (el código, 23 MB, y el Electron que baja cada copia, 370 MB; las librerías son enlaces al almacén de pnpm). Y apareció un error serio, ya arreglado: al terminar, `git worktree remove` entraba en los enlaces de carpeta de `node_modules` y borraba lo que había del otro lado, y dejaba la copia a medio borrar; ahora la borra Iridium sin seguir los enlaces. Sigue PA-I6.
 **PA-I5, la ventana (2026-12-03, avance solo).** En Frentes, la cabecera de un frente con algo por hacer dice **Trabajar en paralelo** o, en gris, por qué no («Choca con Galería, que ya trabaja en paralelo»); al tocarlo, «Preparando la copia…» y la conversación del frente se abre a la derecha. Ya en paralelo, **Ver en paralelo**. Arriba de la conversación, en su propia fila (al lado del título lo dejaba sin lugar en el panel angosto), el selector con el chat del proyecto y cada frente, con su punto (verde trabaja, ámbar si te dejó una pregunta o no se pudo juntar); debajo del título, «En paralelo · Galería». **Terminar en paralelo** dice si está todo juntado o qué falta, con **Juntar con la IA** y **Descartar la copia**; una copia borrada a mano se ve en gris con **Quitar**. Git dice «Se juntó Galería · N commits» o lo que choca. La copia no suma una pestaña arriba ni avisos de proyecto. Faltan las conversaciones de las copias terminadas en Anteriores del proyecto y las pruebas de dos copias a la vez.
@@ -50,15 +51,15 @@
 - [x] La UX y el diseño técnico de la parte 3 (T-157, D-254)
 - [x] Los números los da Iridium y el framework sabe trabajar en una copia (T-157, PA-I4, mediano, sola)
 - [x] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
-- [ ] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
+- [x] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
   - [x] La ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147, chico, sola)
-- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157, chico)
+- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157, Q-387, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
 |---|---|---|---|
 | `02-definicion.md` › Glosario | A la vez, Reserva, Toca | D-226 | sí |
-| `decisiones.md` › D-021 | Varias conversaciones en un mismo proyecto, una por frente (parte 3) | D-224 | no (al llegar a T-157) |
+| `decisiones.md` › D-021 | Varias conversaciones en un mismo proyecto, una por frente (parte 3) | D-224 | sí (2026-12-03, PA-I6) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -68,7 +69,7 @@
 | PA-I3 | Cada frente dice qué toca y Frentes muestra qué puede ir a la vez (T-158) | hecho (Q-354) |
 | PA-I4 | `iridium-numero` para todas las sesiones y las ideas de Iridium; «En una copia en paralelo» en el framework; el control de lo repetido (T-157) | hecho |
 | PA-I5 | Trabajar en paralelo, las copias, el selector, juntar y terminar (T-157) | hecho |
-| PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | pendiente |
+| PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | hecho (la prueba, Q-387) |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -118,6 +119,24 @@
 - **Pruebas:** Vitest `t181-frentes-trabajando.test.ts` (8: rutas, comandos y barras; lo que no es de un frente; copias y fichas; el avance desde que empieza; el chat cuando toca el documento; sin frente, nada). Playwright `pa5-ventana.spec.ts` suma la ruedita: Galería en paralelo gira, el chat del proyecto en Avisos gira, Notas no, y se va al terminar (captura `test-results/t181-ruedita.png`); con `fs1`, `fs2`, `fs3`, `en-paralelo`, `i8-frentes` y `pa3-toca`, 21/21. Vitest completo: 1472 en verde; las 3 que fallaron con todo junto (T-151, T-128) pasan solas. Typecheck y lint sin errores en lo tocado.
 - **Límite:** en el chat del proyecto la ruedita aparece cuando la IA abre un documento del frente, no antes; si en la misma conversación pasa a otro frente, se mueve al último que tocó.
 
+### PA-I6 — Lo que se pone al día con las copias (2026-12-03, hecha)
+**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 7, 10 y 11).
+- **El chat del proyecto (punto 7):** `Paralelo.instruccion(ruta)` es asíncrona; en el proyecto junta lo juntado de sus copias abiertas y terminadas (`terminadas` guarda ahora su `juntado`) y lo compara con el último commit que cambió `docs/estado.md` (`ultimoCambioDeEstado`, `git log -1 --format=%ct`): lo juntado después va en la instrucción (`juntadosSinContar`, `instruccionPonerseAlDia`: «Se juntó el frente en paralelo biblioteca con el proyecto: al empezar, pasá a «En qué estamos ahora» …»). Sin git o sin un `estado.md` commiteado, nada. Terminar ahora anota lo que junta al final (antes lo juntaba sin anotarlo).
+- **El avance solo (punto 10):** `DependenciasAvance.paralelo` (`Paralelo.fueraDelAvance`): los proyectos con la IA de una copia trabajando cuentan como con una sesión en marcha, y de cada proyecto con copias quedan afuera los frentes con copia y los que chocan con una (`frentesFueraDelAvance`, de los dos lados del choque; sin mapa, al menos los de la copia). Las rutas se comparan sin mayúsculas ni barras distintas. Lo que terminó de un paso del avance se sigue viendo con `enMarcha` sin las copias: una copia trabajando no demora anotar lo gastado.
+- **Novedades (punto 11):** `juntar` devuelve los commits que entraron (`rev-list base..rama` antes del avance rápido) y `copias.json` los suma en `hechos` de la copia (sin repetir, hasta 2000), que pasan a la terminada al terminar. El lector es de NV-I2 (avisado en `modulos/novedades/estado.md`); el `reflog` de las ramas `paralelo/…` lo lee él mientras existan.
+- **Lo que faltaba de la UX:** «● 2 trabajando» en la tarjeta de Inicio (PA-7, Las formas): `FichaSesion.deProyecto` en las sesiones de una copia, `enParaleloDe` y `trabajandoEn` (`compartido/avanzando.ts`); con copias trabajando, una sola señal «N trabajando» (o «Trabajando» si es una), sin repetir el «Trabajando» del chat; el avance solo sigue con la suya. Y PA-9, «El frente está hecho»: `CopiaParalelo.hecho` (`frenteHecho`: tiene camino y ningún paso ni rama por hacer, según su `estado.md`, que la copia sí escribe); su conversación muestra el recuadro con **Terminar en paralelo**, sin hacerlo sola.
+- **Cambios contra el diseño:** `copias.json` suma `hechos` (los commits) y `juntado` en las terminadas, que el diseño no tenía (punto 11 y punto 7 después de terminar). La instrucción solo llega al abrir la sesión del chat del proyecto (como la de antes): una sesión ya abierta cuando se junta se entera en la próxima conversación o al volver a abrir Iridium.
+- **Pruebas:** Vitest `tests/pa6-al-dia.test.ts` (15): sin disco, qué frentes deja afuera el avance (con choques de un solo lado), los juntados sin contar, la instrucción con uno y con varios, los commits con su tope, `copias.json` con lo nuevo y uno de PA-I5, `frenteHecho` y la cuenta de la tarjeta; con repositorios de verdad, la instrucción antes y después de juntar y de commitear el `estado.md` general, una copia terminada que sigue contando con sus dos commits (uno juntado por Terminar), un proyecto sin `estado.md` commiteado, `fueraDelAvance` y `AvanceSolo` (toma otro frente del mismo proyecto y no el de la copia ni el que choca; con la IA de la copia trabajando, otro proyecto); y los casos raros de abajo. `pa5-copias.test.ts`, al día con lo nuevo. Playwright `pa5-ventana.spec.ts` suma «2 trabajando» en Inicio (captura `test-results/pa6-dos-trabajando.png`) y el teclado con «El frente está hecho» (captura `test-results/pa6-frente-hecho.png`); con `en-paralelo`, `fs1` a `fs3`, `i8-frentes`, `ma2`, `or4-mapa` y `pa3-toca`: 32/32. Vitest completo: 1494 en verde; con todo junto fallaron dos de siempre (T-151, la de GitHub) y dos nuevas por tiempo (ahora con 60 s), que pasan solas. Typecheck y lint sin errores.
+
+## Calidad de la parte 3 (paso 8, 2026-12-03)
+**Historias.** PA-6 a PA-9 tienen su prueba: `tests/pa4-numeros.test.ts`, `pa5-copias.test.ts`, `pa6-al-dia.test.ts`, `t181-frentes-trabajando.test.ts` y `tests/e2e/pa5-ventana.spec.ts`. Lo que solo se ve con el uso (un frente en paralelo con la IA de verdad mientras usás el chat del proyecto), en Q-387.
+
+**Casos raros.** Además de los de PA-I5 (un choque de verdad, cambios sin commit, otra rama, la copia borrada a mano, terminar con dependencias y con enlaces de carpeta, dos suites a la vez): Iridium cerrado a mitad de juntar deja un merge a medias en la copia, y la vuelta siguiente lo deshace y junta en la otra; el proyecto borrado o movido con una copia abierta no rompe la vuelta (queda esperando, anotado en el registro) y su frente sigue fuera del avance hasta Quitar; un `copias.json` de PA-I5 se lee igual. Sin cambiar el motor.
+
+**Accesibilidad.** **Trabajar en paralelo** se alcanza y se toca con el teclado; el selector se abre con Enter o Alt+↓ con el foco en la elegida, las flechas recorren y el lector oye «En paralelo: Galería, quieta» (o trabajando, te dejó algo, la copia ya no está); Esc cierra y vuelve al botón; el cuadro de Terminar empieza en Cancelar; «El frente está hecho» se anuncia (`role="status"`); la tarjeta de Inicio se lee con «2 trabajando». **Encontrado y arreglado:** al elegir una conversación en el selector, la conversación se arma de nuevo y el foco se perdía; ahora vuelve al selector nuevo (`Menu.enfocar`). Lo comprueba `pa5-ventana.spec.ts` › con el teclado.
+
+**Seguridad (P2).** Sin superficie nueva: lo nuevo de `copias.json` se valida al leerlo (solo hashes de git); la instrucción del chat del proyecto lleva solo las claves de los frentes de `copias.json`; los comandos de git van con sus argumentos tal cual, sin consola.
+
 ## Calidad de las partes 1 y 2 (paso 8, 2026-12-02)
 **Historias.** Las de la parte 1 (los ajustes, varios a la vez, el proyecto que usás, la tarjeta, Frenar el avance y el aviso) y la de la parte 2 (qué toca y qué choca) tienen su prueba (`tests/en-paralelo.test.ts`, `tests/pa2-en-paralelo.test.ts`, `tests/pa3-toca.test.ts`, `tests/e2e/en-paralelo.spec.ts`, `tests/e2e/pa3-toca.spec.ts`); lo que solo se ve con el uso lo probaste en Q-354.
 
@@ -131,5 +150,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I6: el chat del proyecto se pone al día con lo que juntaron las copias (`diseno-tecnico.md` › Parte 3, punto 7), el avance solo con las copias (punto 10) y Novedades con lo juntado (punto 11), y la calidad de la parte 3 (casos raros, teclado y lector de pantalla); al final, la `Q-n` de prueba para el usuario (un frente en paralelo con el chat del proyecto en uso).
-**Leer antes:** `diseno-tecnico.md` › Parte 3 (puntos 7, 10 y 11) y `ux.md` › Parte 3 (Estados).
+Esperar Q-387 (tu prueba de un frente en paralelo con el chat del proyecto en uso). Con todo bien, el paso 9: cerrar el frente (sumar el número del medio del `version`, D-182) y pasarlo a «en operación»; lo que falle, se arregla primero.
+**Leer antes:** la respuesta de Q-387 (`docs/respuestas/`).

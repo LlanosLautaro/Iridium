@@ -6,7 +6,7 @@
 // desde cuándo en lugar del estado: «archivado el 12 oct».
 
 import type { MouseEvent } from 'react'
-import { avanceDe } from '../../../compartido/avanzando'
+import { avanceDe, trabajandoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
 import { diaCorto } from '../../../compartido/fechas'
@@ -61,6 +61,8 @@ interface Props {
   p: TarjetaProyecto
   /** La sesión del proyecto, si tiene una abierta: la tarjeta muestra el mismo estado que su ficha (H-2). */
   ficha: FichaSesion | null
+  /** Cuántas IA de sus copias en paralelo trabajan (D-254 › 2): con la del proyecto, «● 2 trabajando». */
+  enParalelo?: number
   abrir: () => void
   /** El clic con la ruedita (R-124): la abre como pestaña sin salir de Proyectos. */
   abrirAtras?: () => void
@@ -117,7 +119,17 @@ export function SenalAvance({ paso }: { paso: string }) {
   )
 }
 
-export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props) {
+/** «● 2 trabajando»: el chat del proyecto y sus copias en paralelo (PA-7); con una sola, «Trabajando». */
+export function SenalVarias({ n }: { n: number }) {
+  return (
+    <span className="senal verde">
+      <Icono nombre="sync" gira />
+      {n === 1 ? 'Trabajando' : `${n} trabajando`}
+    </span>
+  )
+}
+
+export function Tarjeta({ p, ficha, enParalelo = 0, abrir, abrirAtras, verAvisos, menu }: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
     onMouseDown: (e: MouseEvent<HTMLElement>) => {
@@ -172,7 +184,10 @@ export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props)
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
   const actualiza = actualizacion?.armando != null || actualizacion?.fallo === true
-  const conSenales = p.framework === 'viejo' || ficha !== null || actualiza
+  const conSenales = p.framework === 'viejo' || ficha !== null || enParalelo > 0 || actualiza
+  const varias = trabajandoEn(ficha, enParalelo)
+  // Con copias trabajando, «N trabajando» cuenta también la del proyecto: su «Trabajando» no se repite.
+  const conSesion = ficha !== null && !avanceDe(ficha) && !(ficha.estado === 'trabajando' && enParalelo > 0)
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
@@ -189,7 +204,10 @@ export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props)
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
     avisos,
     novedades,
-    avanceDe(ficha) ? `avanzando sola: ${avanceDe(ficha)}` : ficha && PALABRA_SESION[ficha.estado],
+    avanceDe(ficha)
+      ? `avanzando sola: ${avanceDe(ficha)}`
+      : conSesion && ficha && PALABRA_SESION[ficha.estado],
+    enParalelo > 0 && (varias === 1 ? 'trabajando' : `${varias} trabajando`),
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
     p.archivado && archivadoDesde(p.archivadoEl),
@@ -290,12 +308,9 @@ export function Tarjeta({ p, ficha, abrir, abrirAtras, verAvisos, menu }: Props)
           {conSenales && (
             <span className="linea senales-t">
               {p.framework === 'viejo' && <span className="senal viejo">framework viejo</span>}
-              {ficha &&
-                (avanceDe(ficha) ? (
-                  <SenalAvance paso={avanceDe(ficha) ?? ''} />
-                ) : (
-                  <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />
-                ))}
+              {ficha && avanceDe(ficha) && <SenalAvance paso={avanceDe(ficha) ?? ''} />}
+              {conSesion && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
+              {enParalelo > 0 && <SenalVarias n={varias} />}
               {actualiza && <SenalActualizacion a={actualizacion} />}
             </span>
           )}

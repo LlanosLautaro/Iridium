@@ -92,6 +92,7 @@ import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
+import { frenteHecho } from '../core/paralelo'
 import { INSTRUCCION_CENTRO, INSTRUCCION_SKILLS, instruccionGeneral } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
@@ -683,7 +684,9 @@ export function registrarPuente(s: Servicios): Puente {
       apagado.revisar()
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
-    instruccion: async (ruta) => paralelo?.instruccion(ruta) ?? null,
+    // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
+    instruccion: async (ruta) => (paralelo ? paralelo.instruccion(ruta) : null),
+    proyectoDeCopia: (ruta) => paralelo?.deQuien(ruta)?.proyecto ?? null,
     instruccionBase: (ruta) =>
       ruta === enDisco.rutas.ideas
         ? instruccionGeneral(raizActual)
@@ -783,9 +786,13 @@ export function registrarPuente(s: Servicios): Puente {
     const r = await proyecto(ruta)
     const v = paralelo ? await paralelo.vista(r) : []
     if (v.length === 0) return v
-    // El nombre de cada frente, como lo dice la tabla de Módulos (el selector y Git lo muestran así).
+    // El nombre de cada frente, como lo dice la tabla de Módulos (el selector y Git lo muestran así), y si ya está
+    // hecho (PA-9: su conversación ofrece Terminar en paralelo).
     const frentes = await frentesDelMapa(r).catch(() => [])
-    return v.map((c) => ({ ...c, nombre: frentes.find((f) => f.clave === c.frente)?.nombre ?? c.frente }))
+    return v.map((c) => {
+      const f = frentes.find((x) => x.clave === c.frente)
+      return { ...c, nombre: f?.nombre ?? c.frente, hecho: f ? frenteHecho(f.pasos) : false }
+    })
   })
   ipcMain.handle(
     CANALES.paraleloEmpezar,
@@ -943,6 +950,9 @@ export function registrarPuente(s: Servicios): Puente {
     pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
     revisiones: async () => (await paraElAvance()).map((p) => p.revision),
     enMarcha: () => conversaciones.enMarcha(),
+    // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
+    // con copia o que chocan con una.
+    ...(paralelo ? { paralelo: () => paralelo.fueraDelAvance(frentesDelMapa) } : {}),
     ...(s.usadoEnIridium ? { usadoEnIridium: s.usadoEnIridium } : {}),
     sesionLista: async () => {
       const e = await motorListo()

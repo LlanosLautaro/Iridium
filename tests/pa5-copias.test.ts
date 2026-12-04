@@ -258,7 +258,8 @@ describe('juntar (PA-8)', () => {
     commit(alfa, 'el proyecto')
 
     const r = await juntar(c)
-    expect(r).toEqual({ resultado: 'juntado', commits: 2 }) // el de la copia y el merge
+    expect(r).toMatchObject({ resultado: 'juntado', commits: 2 }) // el de la copia y el merge
+    expect(r.resultado === 'juntado' && r.hechos).toHaveLength(2)
     const decisiones = await readFile(join(alfa, 'docs/decisiones.md'), 'utf8')
     expect(decisiones).toContain('## D-2 — de la copia')
     expect(decisiones).toContain('## D-3 — del proyecto')
@@ -308,7 +309,7 @@ describe('juntar (PA-8)', () => {
     )
     expect(await readFile(join(alfa, 'src/lista.ts'), 'utf8')).toBe('export const a = 1 // a medias\n')
     git(alfa, 'checkout', '--', 'src/lista.ts')
-    expect(await juntar(c)).toEqual({ resultado: 'juntado', commits: 1 })
+    expect(await juntar(c)).toMatchObject({ resultado: 'juntado', commits: 1 })
   })
 
   it('espera si el proyecto está en otra rama, o la copia ya no está', async () => {
@@ -407,8 +408,10 @@ describe('Paralelo: cuándo se junta y qué se le dice a la IA', () => {
     ])
     expect(cambios).toEqual([alfa])
     expect(p.deQuien(c.carpeta)?.proyecto).toBe(alfa)
-    expect(p.instruccion(c.carpeta)).toContain('Trabajás en una copia del proyecto para el frente biblioteca')
-    expect(p.instruccion(alfa)).toBeNull()
+    expect(await p.instruccion(c.carpeta)).toContain(
+      'Trabajás en una copia del proyecto para el frente biblioteca',
+    )
+    expect(await p.instruccion(alfa)).toBeNull()
     expect(p.mensajeContinuar(c.carpeta)).toBe(
       'En paralelo: seguí con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`).',
     )

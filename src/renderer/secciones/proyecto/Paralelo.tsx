@@ -170,6 +170,9 @@ function Fila({ nombre, clase }: { nombre: string; clase: string }) {
  * El selector arriba de la conversación (PA-7): el chat del proyecto y cada frente en paralelo, con su punto. Sin
  * frentes en paralelo no se ve. Al pie, para la que está abierta, Terminar en paralelo (o Quitar, si la copia no está).
  */
+/** Se acaba de elegir en el selector: el que aparece con la conversación nueva toma el foco (teclado, PA-7). */
+let enfocarSelector = false
+
 export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actual: string | null }) {
   const copias = useCopias(proyecto)
   const fichas = usarEstado((s) => s.fichas)
@@ -186,7 +189,11 @@ export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actua
   // El punto del botón: el de lo que está abierto, o ámbar si otra te dejó algo.
   const otraEspera = copias.some((c) => c !== abierta && estado(c) === 'te-espera')
   const puntoBoton = abierta ? PUNTO[estado(abierta)] : otraEspera ? PUNTO['te-espera'] : ''
-  const elegir = (carpeta: string | null) => cambiarVista(proyecto, { chatEn: carpeta })
+  // Elegir arma de nuevo la conversación (y este selector): el foco vuelve al selector nuevo, no se pierde.
+  const elegir = (carpeta: string | null) => {
+    enfocarSelector = true
+    cambiarVista(proyecto, { chatEn: carpeta })
+  }
   return (
     <>
       <Menu
@@ -195,6 +202,11 @@ export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actua
         enLista
         titulo="Las conversaciones de este proyecto: el chat del proyecto y cada frente en paralelo"
         alAbrir={() => releerCopias(proyecto)}
+        enfocar={() => {
+          const si = enfocarSelector
+          enfocarSelector = false
+          return si
+        }}
         boton={
           <>
             {puntoBoton && <span className={puntoBoton} aria-hidden="true" />}
@@ -292,6 +304,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
   const trabajando = usarEstado((s) => fichaDe(s.fichas, carpeta)?.estado === 'trabajando')
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const [quitando, setQuitando] = useState(false)
+  const [terminando, setTerminando] = useState(false)
   if (!c) return null
   if (c.falta)
     return (
@@ -318,7 +331,30 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
         </button>
       </div>
     )
-  if (!c.choca) return null
+  if (!c.choca) {
+    // PA-9: el frente está hecho y no queda nada sin juntar a la vista: ofrece terminar, sin hacerlo solo.
+    if (!c.hecho || trabajando) return null
+    return (
+      <div className="recuadro aviso-copia" role="status">
+        <Icono nombre="check" />
+        <div className="cuerpo-recuadro">El frente está hecho: podés terminar en paralelo.</div>
+        <button type="button" className="boton sin-fondo chico" onClick={() => setTerminando(true)}>
+          Terminar en paralelo
+        </button>
+        {terminando && (
+          <Terminar
+            proyecto={proyecto}
+            c={c}
+            cerrar={() => setTerminando(false)}
+            listo={() => {
+              setTerminando(false)
+              cambiarVista(proyecto, { chatEn: null })
+            }}
+          />
+        )}
+      </div>
+    )
+  }
   return (
     <div className="recuadro aviso aviso-copia" role="status">
       <Icono nombre="espera" />

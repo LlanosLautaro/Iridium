@@ -20,6 +20,7 @@ export function Menu({
   claseLista,
   deshabilitado,
   alAbrir,
+  enfocar,
   children,
 }: {
   boton: ReactNode
@@ -34,6 +35,8 @@ export function Menu({
   claseLista?: string
   deshabilitado?: boolean
   alAbrir?: () => void
+  /** Al aparecer, si dice que sí, el foco va a su botón: el menú se volvió a armar después de elegir (el selector de En paralelo). */
+  enfocar?: () => boolean
   children: (cerrar: () => void) => ReactNode
 }) {
   const [abierto, setAbierto] = useState(false)
@@ -62,6 +65,11 @@ export function Menu({
       document.removeEventListener('keydown', tecla)
     }
   })
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: solo al aparecer.
+  useEffect(() => {
+    if (enfocar?.()) refBoton.current?.focus()
+  }, [])
 
   // Al abrir, el foco en la opción elegida o en la primera. Las listas que llegan después (las anteriores) se
   // alcanzan con las flechas.

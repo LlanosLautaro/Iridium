@@ -74,12 +74,13 @@ const git = (...args: string[]) =>
     },
   }).toString()
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(extra: Record<string, string> = {}): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
+    ...extra,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   const app = await electron.launch({ args: ['.'], env })
@@ -290,4 +291,89 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
   // Al terminar (con lo que corrige del control), se va.
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 60_000 })
   await expect(columna.locator('.senal.verde')).toHaveCount(0)
+})
+
+test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 trabajando» (PA-I6)', async () => {
+  test.setTimeout(180_000)
+  // Turnos largos: las dos IA siguen trabajando mientras se mira Inicio.
+  const { win } = await abrir({ IRIDIUM_FALSO_PASO_MS: '3000' })
+  const tablero = await irAFrentes(win)
+  const cab = tablero.locator('.frente-mapa .cab-frente')
+  const chat = win.getByRole('complementary', { name: 'Conversación' })
+  const selector = chat.locator('.selector-paralelo')
+
+  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  await selector.locator('> .boton').click()
+  await selector.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Mirá el estado del proyecto')
+  await campo.press('Enter')
+
+  await win.getByRole('button', { name: 'Inicio' }).first().click()
+  const tarjeta = win.getByRole('region', { name: 'Proyectos' }).locator('.tarjeta', { hasText: 'Alfa' })
+  await expect(tarjeta.locator('.senales-t')).toHaveText(/2 trabajando/, { timeout: 20_000 })
+  // Una sola señal: el «Trabajando» del chat del proyecto no se repite.
+  await expect(tarjeta.locator('.senales-t .senal')).toHaveCount(1)
+  await expect(tarjeta).toHaveAccessibleName(/2 trabajando/)
+  await tarjeta.screenshot({ path: 'test-results/pa6-dos-trabajando.png' })
+  // Al terminar las dos, la señal se va (y la app cierra sin preguntar por sesiones trabajando).
+  await expect(tarjeta.locator('.senales-t .senal.verde')).toHaveCount(0, { timeout: 100_000 })
+})
+
+test('con el teclado: Trabajar en paralelo, el selector con Alt+↓ y las flechas, y «El frente está hecho» (PA-7, PA-9, calidad)', async () => {
+  test.setTimeout(120_000)
+  const { win } = await abrir()
+  const tablero = await irAFrentes(win)
+  const cab = tablero.locator('.frente-mapa .cab-frente')
+  const chat = win.getByRole('complementary', { name: 'Conversación' })
+  const selector = chat.locator('.selector-paralelo')
+  const boton = selector.locator('> .boton')
+
+  // Trabajar en paralelo con Enter.
+  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).focus()
+  await win.keyboard.press('Enter')
+  await expect(boton).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  // Que la IA del frente termine su primer turno (el punto deja de ser verde).
+  await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 60_000 })
+
+  // El selector: Alt+↓ lo abre con el foco en la elegida; las flechas recorren; el lector oye nombre y estado.
+  await boton.focus()
+  await win.keyboard.press('Alt+ArrowDown')
+  const galeria = selector.getByRole('menuitemradio', { name: /En paralelo: Galería/ })
+  await expect(galeria).toBeFocused()
+  await expect(galeria).toHaveAccessibleName('En paralelo: Galería, quieta')
+  await win.keyboard.press('ArrowUp')
+  const proyecto = selector.getByRole('menuitemradio', { name: /Chat del proyecto/ })
+  await expect(proyecto).toBeFocused()
+  await win.keyboard.press('Enter')
+  await expect(boton).toHaveText(/^Chat del Proyecto$/)
+  await expect(boton).toBeFocused()
+  // Escape cierra sin cambiar.
+  await win.keyboard.press('Enter')
+  await expect(proyecto).toBeFocused()
+  await win.keyboard.press('Escape')
+  await expect(proyecto).toHaveCount(0)
+  await expect(boton).toBeFocused()
+
+  // El frente quedó hecho en el proyecto (lo juntó su copia): su conversación ofrece terminar, sin hacerlo sola.
+  const estado = join(raiz, 'Alfa', 'docs/modulos/galeria/estado.md')
+  await writeFile(
+    estado,
+    (await readFile(estado, 'utf8')).replace('- [ ] Lo que sigue', '- [x] Lo que sigue'),
+  )
+  git('commit', '-qam', 'galeria: hecho', '--no-gpg-sign')
+  await win.keyboard.press('Enter')
+  await win.keyboard.press('ArrowDown')
+  await win.keyboard.press('Enter')
+  await expect(boton).toHaveText(/^En paralelo: Galería$/)
+  const hecho = chat.locator('.aviso-copia')
+  await expect(hecho).toContainText('El frente está hecho: podés terminar en paralelo.', { timeout: 10_000 })
+  await expect(hecho).toHaveAttribute('role', 'status')
+  await hecho.screenshot({ path: 'test-results/pa6-frente-hecho.png' })
+  await hecho.getByRole('button', { name: 'Terminar en paralelo' }).click()
+  const cuadro = win.getByRole('alertdialog')
+  await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await cuadro.getByRole('button', { name: 'Terminar en paralelo' }).click()
+  await expect(selector).toHaveCount(0, { timeout: 20_000 })
 })

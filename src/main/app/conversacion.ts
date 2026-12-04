@@ -75,6 +75,8 @@ export interface DependenciasConversacion {
   instruccionBase?: (ruta: string) => string
   /** Lo que se suma a la instrucción del Centro al abrir la sesión de ese proyecto (los comentarios abiertos, H-R6). */
   instruccion?: (ruta: string) => Promise<string | null>
+  /** De qué proyecto es la carpeta de una copia en paralelo (D-254 › 2); null si no es una copia. */
+  proyectoDeCopia?: (ruta: string) => string | null
   /**
    * Lo que espera a la IA en ese proyecto (T-148, D-215): va en la instrucción al abrir la sesión y, si al terminar un
    * turno llegó algo para procesar, se le avisa en la misma conversación. null donde no corre (el chat general, Skills).
@@ -342,9 +344,11 @@ export class Conversaciones {
    */
   private ficha(p: Proyecto): FichaSesion | null {
     const trabaja = p.ficha?.estado === 'trabajando'
+    const deProyecto = this.d.proyectoDeCopia?.(p.ruta) ?? null
     const avance = {
       ...(p.pasoAvance !== null && trabaja ? { avance: p.pasoAvance } : {}),
       ...(p.frente !== null && trabaja ? { frente: p.frente } : {}),
+      ...(deProyecto ? { deProyecto } : {}),
     }
     if (p.fondo.length === 0) return p.ficha && { ...p.ficha, ...avance }
     const base = p.ficha ?? { ruta: p.ruta, estado: 'terminada' as const, preguntas: [], motivo: null }
