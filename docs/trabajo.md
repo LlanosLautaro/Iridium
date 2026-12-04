@@ -909,5 +909,6 @@ Con `- **Q-1 — ¿La lista guarda lo anotado al cerrar?** (decisión)`, el cont
 Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita compare la línea con el formato y nombre lo que sobra o lo que falta, con sus pruebas (y lo mismo en los otros avisos de la forma «no empieza con…»). Chico, del Núcleo (el control); puede ir directo, sin nada tuyo.
 
 ## T-181 — La ruedita de Trabajando en los frentes donde trabaja una IA
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
 Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frente que tiene una IA trabajando (el chat del proyecto, el avance solo o una copia en paralelo) el mismo ícono de Trabajando que tienen las pestañas. Útil con Trabajar en paralelo. Chico; va con PA-I6.
+Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA trabaja en este frente» al pasar el mouse y para el lector de pantalla. El frente de cada IA: el de su copia en paralelo, el del paso del avance solo, o, en el chat del proyecto, el del último documento de un frente (`docs/modulos/<frente>/`) que abrió; se va al terminar.

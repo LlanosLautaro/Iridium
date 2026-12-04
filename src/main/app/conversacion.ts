@@ -25,6 +25,7 @@ import {
   type PreguntaNueva,
 } from '../../compartido/puente'
 import { type Aviso, dondeDe, leerMensajeDelControl, mensajeDelControl } from '../core/control'
+import { frenteDeObjeto } from '../core/paralelo'
 import {
   AVISO_DETENIDA,
   htmlDeMensaje,
@@ -190,6 +191,11 @@ interface Proyecto {
    * donde Claude Code la guardó. Se lee, no se sigue: lo que se mande empieza una nueva en el proyecto.
    */
   deCopia: { nombre: string; carpeta: string } | null
+  /**
+   * El frente donde trabaja (T-181): el del paso del avance solo al empezar, y después el del último documento de un
+   * frente que tocó. Va en la ficha mientras trabaja; se olvida con otra conversación.
+   */
+  frente: string | null
 }
 
 export class Conversaciones {
@@ -238,6 +244,7 @@ export class Conversaciones {
         iaAvance: null,
         modeloAvance: null,
         deCopia: null,
+        frente: null,
       }
       this.proyectos.set(ruta, p)
     }
@@ -334,7 +341,11 @@ export class Conversaciones {
    * sesión se haya cerrado: la pestaña dice «Esperando» hasta que termine (T-84).
    */
   private ficha(p: Proyecto): FichaSesion | null {
-    const avance = p.pasoAvance !== null && p.ficha?.estado === 'trabajando' ? { avance: p.pasoAvance } : {}
+    const trabaja = p.ficha?.estado === 'trabajando'
+    const avance = {
+      ...(p.pasoAvance !== null && trabaja ? { avance: p.pasoAvance } : {}),
+      ...(p.frente !== null && trabaja ? { frente: p.frente } : {}),
+    }
     if (p.fondo.length === 0) return p.ficha && { ...p.ficha, ...avance }
     const base = p.ficha ?? { ruta: p.ruta, estado: 'terminada' as const, preguntas: [], motivo: null }
     return { ...base, ...avance, fondo: p.fondo }
@@ -397,6 +408,7 @@ export class Conversaciones {
       if (p.cargado) return
     }
     p.deCopia = deCopia
+    p.frente = null
     if (ultima) p.titulo = ultima.titulo
     if (p.cargado && ultima?.id === p.id) {
       if (ultima.modificada === p.modificada || !tocadaDespues(ultima.modificada, p.usoCentro)) return
@@ -542,6 +554,8 @@ export class Conversaciones {
       arranque?: number
       motivo?: 'avance'
       paso?: string
+      /** El frente del paso del avance solo (T-181): su carpeta en `docs/modulos/`. */
+      frente?: string | null
       ia?: 'claude' | 'codex'
       /** El modelo elegido para el avance solo (D-252); sin él, el de Claude del proyecto. */
       modelo?: string | null
@@ -573,6 +587,7 @@ export class Conversaciones {
         p.arrancada = p.arranque
         p.avance = p.arranque !== null && opciones.motivo === 'avance'
         p.pasoAvance = p.avance ? (opciones.paso ?? null) : null
+        p.frente = p.avance ? (opciones.frente ?? null) : null
         p.iaAvance = p.avance ? (opciones.ia ?? 'claude') : null
         // Un modelo de Codex solo con la IA en Codex, y uno de Claude solo con Claude.
         p.modeloAvance =
@@ -862,6 +877,7 @@ export class Conversaciones {
       }
       case 'mensaje':
         // Llegó algo de Claude: si estaba reintentando, ya pudo.
+        if (e.mensaje.tipo === 'herramienta') p.frente = frenteDeObjeto(e.mensaje.objeto) ?? p.frente
         if (p.ficha?.reintento) p.ficha = { ...p.ficha, reintento: null }
         this.emitir(p, [this.entradaDe(p, e.mensaje)])
         return

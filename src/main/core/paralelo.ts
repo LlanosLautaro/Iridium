@@ -209,3 +209,14 @@ export function rutasDeEstado(porcelana: string): string[] {
       return (flecha >= 0 ? resto.slice(flecha + 4) : resto).replace(/^"|"$/g, '')
     })
 }
+
+/**
+ * El frente de lo que tocó una herramienta (T-181, R-147): la carpeta de `docs/modulos/<carpeta>/` que aparece en la
+ * ruta de un archivo o en un comando, la última si hay varias; null si no toca un frente. Así Frentes sabe en qué
+ * frente trabaja una IA aunque la haya empezado el usuario con Continuar.
+ */
+export function frenteDeObjeto(objeto: string | null): string | null {
+  if (!objeto) return null
+  const todas = [...objeto.matchAll(/docs[\\/]+modulos[\\/]+([^\\/\s"'`*?]+)[\\/]/gi)]
+  return todas.at(-1)?.[1] ?? null
+}

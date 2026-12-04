@@ -515,6 +515,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
       const turno = (texto: string, fotos = 0) => {
         const ms = /lento/i.test(texto) ? paso * 10 : paso
         const falla = fallaDe(texto)
+        const frenteFalso = /\b(?:del|el) frente ([a-z0-9-]+)/i.exec(texto)?.[1] ?? null
         // «skill nueva»: mientras trabaja descubre una skill y avisa la lista entera, como el real (`commands_changed`).
         if (/skill nueva/i.test(texto) && !comandos.includes(SKILL_NUEVA_FALSA)) {
           comandos = [...comandos, SKILL_NUEVA_FALSA]
@@ -533,8 +534,14 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                 }),
             ]
           : [
+              // «frente <carpeta>» (T-181): lee el estado de ese frente, como la IA de verdad cuando trabaja en él.
               () =>
-                emitir({ tipo: 'herramienta', accion: 'Leyó', objeto: 'docs/estado.md', ahora: 'Leyendo' }),
+                emitir({
+                  tipo: 'herramienta',
+                  accion: 'Leyó',
+                  objeto: frenteFalso ? `docs/modulos/${frenteFalso}/estado.md` : 'docs/estado.md',
+                  ahora: 'Leyendo',
+                }),
               () =>
                 emitir({
                   tipo: 'ia',

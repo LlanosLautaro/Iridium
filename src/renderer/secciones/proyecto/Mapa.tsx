@@ -19,8 +19,15 @@ import { Icono } from '../../ui/Icono'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
-import { avanceDelFrente, frentesConAvance, frentesSiPrendiera, motivoSinAvance, queSigue } from './frentes'
-import { BotonParalelo, mismaCarpeta } from './Paralelo'
+import {
+  avanceDelFrente,
+  frentesConAvance,
+  frentesSiPrendiera,
+  frentesTrabajando,
+  motivoSinAvance,
+  queSigue,
+} from './frentes'
+import { BotonParalelo, mismaCarpeta, useCopias } from './Paralelo'
 
 type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
 
@@ -199,6 +206,8 @@ interface Tarjeta {
   avance: 'sola' | 'apagada' | null
   /** Por qué la IA no avanza sola en este frente (T-179), al pasar el mouse; null si avanza o no le queda nada. */
   motivo: string | null
+  /** Una IA trabaja en este frente ahora (T-181): el chat del proyecto, el avance solo o su copia en paralelo. */
+  trabajando?: boolean
   grupo: 'activos' | 'empezar' | 'archivados'
 }
 
@@ -260,6 +269,9 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const verArchivados = usarEstado((s) => vistaDe(s.vistas, ruta).mapaArchivados)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const avance = useAvance(ruta)
+  const fichas = usarEstado((s) => s.fichas)
+  const copias = useCopias(ruta)
+  const trabajando = frentesTrabajando(ruta, fichas, copias, mismaCarpeta)
   const activos = m.frentes.filter((f) => !archivado(f)).sort(porFecha)
   const archivados = verArchivados ? m.frentes.filter(archivado) : []
   const { sinFrente } = m.porEmpezar
@@ -270,6 +282,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
     preguntas: f.preguntas.length,
     frenan: f.preguntas.filter((q) => q.frena).length,
     ...(grupo === 'activos' ? avance(f) : { avance: null, motivo: null }),
+    trabajando: trabajando.has(f.clave),
     grupo,
   })
   // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
@@ -479,6 +492,7 @@ function ColumnaFrentes({
             <span id={`${id}-${n}-d`} className="solo-lector">
               {[
                 t.detalle,
+                t.trabajando && 'una IA trabaja en él',
                 t.preguntas > 0 &&
                   `${t.preguntas} ${t.preguntas === 1 ? 'pregunta te espera' : 'preguntas te esperan'}`,
                 t.avance === 'sola' && 'la IA avanza sola',
@@ -489,8 +503,14 @@ function ColumnaFrentes({
                 .join('; ')}
             </span>
           </span>
-          {(t.avance || t.preguntas > 0) && (
+          {(t.trabajando || t.avance || t.preguntas > 0) && (
             <span className="marcas-tarjeta">
+              {/* La ruedita de Trabajando de las pestañas (T-181, R-147). */}
+              {t.trabajando && (
+                <span className="senal verde" title="Una IA trabaja en este frente">
+                  <Icono nombre="sync" gira />
+                </span>
+              )}
               {t.avance === 'sola' && (
                 <span className="senal" title="La IA avanza sola en este frente">
                   <Icono nombre="robot" />

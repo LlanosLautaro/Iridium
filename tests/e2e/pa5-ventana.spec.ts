@@ -217,7 +217,9 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await expect(fila).toHaveCount(1)
   await fila.click()
   await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería (terminada)')
-  await expect(chat.locator('.hilo')).toContainText('En paralelo: seguí con el Próximo paso del frente galeria')
+  await expect(chat.locator('.hilo')).toContainText(
+    'En paralelo: seguí con el Próximo paso del frente galeria',
+  )
   await expect(chat.locator('.de-copia')).toContainText('se lee, no se sigue')
   await win.screenshot({ path: 'test-results/pa5-anteriores.png' })
 })
@@ -249,4 +251,43 @@ test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que f
   await aviso.getByRole('button', { name: 'Quitar' }).click()
   await expect(selector).toHaveCount(0)
   await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toBeVisible()
+})
+
+test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147)', async () => {
+  test.setTimeout(150_000)
+  const { win } = await abrir()
+  const tablero = await irAFrentes(win)
+  const columna = tablero.getByRole('tablist', { name: 'Frentes' })
+  const cab = tablero.locator('.frente-mapa .cab-frente')
+  const chat = win.getByRole('complementary', { name: 'Conversación' })
+  const selector = chat.locator('.selector-paralelo')
+  const ruedita = (nombre: string) =>
+    columna.getByRole('tab', { name: nombre, exact: true }).locator('.senal.verde')
+
+  // Nadie trabaja: ninguna fila la tiene.
+  await expect(columna.locator('.senal.verde')).toHaveCount(0)
+
+  // Galería en paralelo: su copia trabaja, su fila gira.
+  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
+  await expect(ruedita('Galería')).toBeVisible()
+  await expect(ruedita('Galería')).toHaveAttribute('title', 'Una IA trabaja en este frente')
+
+  // El chat del proyecto, en Avisos: cuando la IA lee el estado de ese frente, también gira.
+  await selector.locator('> .boton').click()
+  await selector.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Algo lento: seguí con el frente avisos')
+  await campo.press('Enter')
+  await expect(ruedita('Avisos')).toBeVisible({ timeout: 20_000 })
+  await expect(ruedita('Notas')).toHaveCount(0)
+  // El lector de pantalla también lo oye.
+  await expect(columna.getByRole('tab', { name: 'Avisos', exact: true })).toHaveAccessibleDescription(
+    /una IA trabaja en él/,
+  )
+  await tablero.locator('.columna-frentes').screenshot({ path: 'test-results/t181-ruedita.png' })
+
+  // Al terminar (con lo que corrige del control), se va.
+  await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 60_000 })
+  await expect(columna.locator('.senal.verde')).toHaveCount(0)
 })

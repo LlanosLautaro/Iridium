@@ -2,6 +2,8 @@
 import type {
   AjusteAvance,
   AvanceApagado,
+  CopiaParalelo,
+  FichaSesion,
   FrenteMapa,
   PasoCamino,
   TamanoPaso,
@@ -120,3 +122,24 @@ export const frentesSiPrendiera = (
       proyectos: apagados.proyectos.filter((p) => p !== ruta),
     },
   )
+
+/**
+ * Los frentes donde trabaja una IA ahora (T-181, R-147): el chat del proyecto o el avance solo, por el frente que dice su
+ * ficha, y cada copia en paralelo, por el suyo. Sus filas en Frentes llevan la ruedita de Trabajando de las pestañas.
+ * `misma` compara dos carpetas (las de Windows, sin importar mayúsculas ni barras).
+ */
+export function frentesTrabajando(
+  ruta: string,
+  fichas: readonly FichaSesion[],
+  copias: readonly CopiaParalelo[],
+  misma: (a: string, b: string) => boolean,
+): Set<string> {
+  const claves = new Set<string>()
+  for (const f of fichas) {
+    if (f.estado !== 'trabajando') continue
+    const copia = copias.find((c) => misma(c.carpeta, f.ruta))
+    if (copia) claves.add(copia.frente)
+    else if (f.frente && misma(f.ruta, ruta)) claves.add(f.frente)
+  }
+  return claves
+}

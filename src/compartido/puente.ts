@@ -534,6 +534,11 @@ export interface FichaSesion {
    * Bandeja). La tarjeta de Inicio dice «▶ Avanzando sola · …» en vez de «Trabajando». Se va con un mensaje del usuario.
    */
   avance?: string | null
+  /**
+   * Mientras trabaja, el frente donde trabaja (T-181): su carpeta en `docs/modulos/`, la del paso del avance solo o la
+   * del último documento de un frente que tocó. Frentes muestra la ruedita de Trabajando en su fila.
+   */
+  frente?: string | null
 }
 
 /** Un reintento de Claude Code: `intento` de `maximo`; `causa`, sin conexión o el servidor de Claude con un error. */

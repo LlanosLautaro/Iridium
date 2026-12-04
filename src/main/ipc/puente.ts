@@ -953,12 +953,12 @@ export function registrarPuente(s: Servicios): Puente {
     ...(s.cuentaCodex
       ? { usoCodex: async () => (await s.cuentaCodex?.().catch(() => null))?.uso ?? null }
       : {}),
-    arrancar: async (ruta, marca, texto, paso, ia) => {
+    arrancar: async (ruta, marca, texto, paso, ia, frente) => {
       await sincronia.alDia(ruta)
       return conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
-        { arranque: marca, motivo: 'avance', paso, ia, modelo: await modeloDelAvance() },
+        { arranque: marca, motivo: 'avance', paso, frente, ia, modelo: await modeloDelAvance() },
       )
     },
     archivo: s.arranques,

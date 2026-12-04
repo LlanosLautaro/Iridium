@@ -66,9 +66,17 @@ export interface DependenciasAvance {
   usoCodex?: () => Promise<VentanaUso | null>
   /**
    * Abre la conversación nueva con ese primer mensaje, marcada con `marca` y el motivo `avance`; `paso` es lo que dice
-   * la tarjeta de Inicio mientras trabaja (D-229 › 6); `ia`, con cuál (D-244).
+   * la tarjeta de Inicio mientras trabaja (D-229 › 6); `ia`, con cuál (D-244); `frente`, la carpeta del frente del paso,
+   * para la ruedita de Frentes (T-181).
    */
-  arrancar: (ruta: string, marca: number, texto: string | null, paso: string, ia: Ia) => Promise<void>
+  arrancar: (
+    ruta: string,
+    marca: number,
+    texto: string | null,
+    paso: string,
+    ia: Ia,
+    frente: string | null,
+  ) => Promise<void>
   archivo: ArchivoArranques
   /** Cuántos segundos lleva Iridium sin usarse (T-67). */
   segundosSinUsar: () => number
@@ -380,7 +388,7 @@ export class AvanceSolo {
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
     await this.d
-      .arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta, ia)
+      .arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta, ia, paso?.carpeta || null)
       .catch((err) => {
         this.d.registrar?.(
           `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
