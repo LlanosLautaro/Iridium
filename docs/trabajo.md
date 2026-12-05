@@ -974,7 +974,7 @@ Evaluada el 2026-12-04: que el avance solo tome «Ponerse al día» en un proyec
 Hecho el 2026-12-05: el avance solo pone al día con el framework un proyecto con novedades sin aplicar, después de tus respuestas y antes de lo demás; en la tarjeta se ve «Avanzando sola · Ponerse al día con el framework» (D-273).
 
 ## T-189 — El avance solo abre frentes en paralelo
-Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271
+Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271
 Tu nota en Q-387: que los frentes en paralelo arranquen solos durante el avance solo, sin abrirlos a mano ni vigilar que no choquen. Cuando un proyecto tiene pasos `sola` en frentes que no comparten nada (su «Toca»), el avance solo abre una copia por frente, hasta el máximo de «A la vez», y las junta al terminar. Primero la UX y el diseño técnico; la prueba de Q-387 se hace con esto.
 
 ## T-190 — Textos de la demo, más cortos y claros

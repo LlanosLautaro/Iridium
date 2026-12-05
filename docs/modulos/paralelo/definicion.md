@@ -93,7 +93,7 @@ Medido contra cómo trabaja hoy cada sesión:
 - Un botón en la tarjeta de Inicio para frenar un paso del avance en marcha (entra en la parte 1, D-227).
 
 ### Could
-- Que el avance solo tome dos frentes del mismo proyecto que no chocan (parte 3 aplicada al avance solo, no solo a mano).
+- Que el avance solo tome dos frentes del mismo proyecto que no chocan (parte 3 aplicada al avance solo, no solo a mano). Pasó a Must con Q-387 (D-271): `ux.md` y `diseno-tecnico.md` › Parte 4.
 
 ### Won't (por ahora)
 - Subagentes u orquestador — descartados (D-224); verlos mejor en la conversación es T-156, de Paridad.

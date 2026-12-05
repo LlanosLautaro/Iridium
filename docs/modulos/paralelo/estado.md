@@ -11,14 +11,15 @@
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
 | 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
-| 4. UX | hecho para las partes 1 (D-227), 2 (D-233) y 3 (D-254) | `ux.md` |
-| 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233) y 3 (D-254) | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | descartado para las tres partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 3 hechas; con Q-387 sigue que el avance solo abra frentes en paralelo, D-271) | este archivo |
+| 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
+| 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
+| 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
+| 7. Construcción | en curso (las partes 1 a 3 hechas; sigue la 4, que el avance solo abra frentes en paralelo: PA-I8 y PA-I9, D-274) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**La UX y el diseño técnico de la parte 4, hechos (2026-12-05, avance solo, D-274).** El avance solo trabaja un paso en la carpeta del proyecto, como hoy, y si mientras tanto hay un paso `sola` de otro frente que no toca lo mismo, lo abre en una copia aparte; todo cuenta contra «A la vez». Al terminar, la copia se junta y se borra sola; si no se pudo juntar, queda en ámbar como una a mano. Un interruptor nuevo, **Frentes en paralelo**, prendido de entrada. La tarjeta dice «▶ 2 avanzando solas». No espera Q-401 (la PC con dos IA es de Paridad). Sigue PA-I8, el motor.
 **T-188 hecho (2026-12-05, avance solo, D-273).** El avance solo pone al día con el framework un proyecto con novedades sin aplicar, como un trabajo más: después de tus respuestas y antes de la revisión y los pasos; chico con hasta tres novedades, mediano con más; no lo repite en 12 horas. En la tarjeta se ve «Avanzando sola · Ponerse al día con el framework». Sigue la UX y el diseño técnico de abrir frentes en paralelo solo (T-189).
 **2026-12-04, Q-387:** no lo probaste a mano y explicaste por qué: abrir frentes en paralelo a mano es complejo, y donde hace falta es en el avance solo. Elegido (D-271): el avance solo los abre por su cuenta cuando los frentes no chocan (T-189); la prueba se hace con eso. Antes, el avance solo también puede ponerse al día con el framework (T-188).
 **PA-I6 hecha (2026-12-03, avance solo).** Lo que se pone al día con las copias: el chat del proyecto, cuando se juntó un frente en paralelo que el `estado.md` general todavía no cuenta, recibe en su instrucción que lo pase a «En qué estamos» y a «Módulos»; el avance solo no toma un proyecto mientras trabaja la IA de una de sus copias, ni un frente con copia o que choca con una; `copias.json` guarda qué commits se juntaron, para que Novedades (NV-I2) los cuente como de esta PC; la tarjeta de Inicio dice «● 2 trabajando» con el chat del proyecto y su frente en paralelo, y la conversación de un frente hecho ofrece **Terminar en paralelo**. La calidad de la parte 3, hecha: encontró que con el teclado el foco se perdía al elegir en el selector (arreglado). Sigue tu prueba, Q-387.
@@ -56,8 +57,9 @@
 - [x] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
   - [x] La ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147, chico, sola)
 - [x] Ponerse al día con el framework, también en el avance solo (T-188, D-273)
-- [ ] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, mediano, sola)
-- [ ] Construir el avance solo en paralelo (T-189, grande; espera Q-401, qué pasa si dos quieren la PC)
+- [x] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, D-274)
+- [ ] El motor: dónde va cada paso, abrir y cerrar la copia del avance y el interruptor (T-189, PA-I8, grande, sola)
+- [ ] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9, mediano, sola)
 - [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, chico)
 
 ## Cambios requeridos en documentos generales
@@ -76,6 +78,8 @@
 | PA-I5 | Trabajar en paralelo, las copias, el selector, juntar y terminar (T-157) | hecho |
 | PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | hecho (la prueba, Q-387) |
 | PA-I7 | El avance solo se pone al día con el framework (T-188) | hecho |
+| PA-I8 | El motor del avance solo en paralelo: dónde va cada paso, abrir y cerrar la copia, el interruptor (T-189) | pendiente |
+| PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | pendiente |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -160,5 +164,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-La UX y el diseño técnico de abrir frentes en paralelo solo (T-189, D-271): cuándo el avance solo abre una copia, cuántas, cómo se ve y cuándo las junta.
-**Leer antes:** `trabajo.md` › T-189, D-271, `ux.md` y `diseno-tecnico.md` › Parte 3, este archivo › PA-I6.
+PA-I8, el motor del avance solo en paralelo (T-189, D-274): `lugarDe`, la fila por lugar, abrir y cerrar la copia del avance y el interruptor **Frentes en paralelo**, con sus pruebas de Vitest.
+**Leer antes:** `diseno-tecnico.md` › Parte 4 y `ux.md` › Parte 4 (PA-10, PA-11); `src/main/app/avance.ts` y `src/main/app/paralelo.ts`.

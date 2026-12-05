@@ -179,6 +179,85 @@ La tarjeta de Inicio, con dos IA en el mismo proyecto: «● 2 trabajando» en e
 - **Copia que falta** (borrada a mano): el selector la muestra en gris, «La copia ya no está», con **Quitar**; lo juntado sigue en el proyecto.
 
 ## Lo que no entra
-- Que el avance solo tome frentes en paralelo del mismo proyecto (Could).
+- Que el avance solo tome frentes en paralelo del mismo proyecto: pasó a la parte 4 (D-271).
 - Ver o editar los archivos de la copia desde Docs: se ven al juntarse.
 - Mandar dos frentes con un solo botón: uno por vez.
+
+# Parte 4 — El avance solo abre frentes en paralelo (T-189)
+
+**Fecha:** 2026-12-05
+**Estado:** escrita por la IA con lo elegido en Q-387 (D-271); las decisiones chicas, en D-274. Se ve en la prueba de la construcción.
+> Junta la parte 1 (varios pasos a la vez, cada uno en un proyecto distinto) con la 3 (las copias): el avance solo ya no se limita a un paso por proyecto. Lo que no cambia: qué paso elige (D-176, D-193, D-273), las reservas y «A la vez» (PA-1, PA-2), y cómo se juntan y se terminan las copias (PA-8, PA-9).
+
+## Puntos de entrada y salida
+- **Prenderlo o apagarlo:** Ajustes › Capacidades › Avance solo, un interruptor nuevo debajo de «A la vez». No hay botón propio: lo hace solo.
+- **Ver qué hace:** la tarjeta de Inicio, el selector de la conversación (cada copia, con su punto) y Frentes (la ruedita de T-181), como hoy.
+- **Frenarlo:** **Frenar el avance** del menú de la tarjeta frena todo lo del avance en ese proyecto; el detener de cada conversación, solo esa.
+- **Ver lo que hizo:** el aviso al volver, un renglón por paso; Git, «Se juntó Biblioteca · 3 commits».
+
+## Historias de usuario
+### PA-10 — Que avance en varios frentes de un proyecto sin vigilarlo
+Como usuario quiero que, si un proyecto tiene mucho por hacer en frentes que no se pisan, el avance solo trabaje en más de uno a la vez, sin que yo abra nada ni mire qué choca.
+- [ ] Con el avance trabajando un paso de un frente en la carpeta del proyecto, a la mirada siguiente puede tomar un paso `sola` de **otro** frente del mismo proyecto: lo trabaja en una copia aparte, como **Trabajar en paralelo**.
+- [ ] Solo cuando los dos frentes dicen qué tocan y no comparten nada (PA-5), ni con otra copia abierta del proyecto. Las respuestas de la Bandeja, ponerse al día, la revisión y los trabajos del Núcleo nunca van en una copia: tocan los documentos de todo el proyecto.
+- [ ] Al revés también: con una copia trabajando y la carpeta del proyecto libre, puede tomar ahí un paso de un frente que no choca con ella.
+- [ ] Todo cuenta contra **A la vez**: con 2, a lo sumo dos IA del avance en total, en uno o en varios proyectos; las copias abiertas a mano también cuentan. Las reservas de cada tamaño, como siempre.
+- [ ] Elige el paso con el orden de siempre: que vaya en una copia no lo adelanta ni lo atrasa.
+- [ ] No abre una copia en el proyecto que estoy usando (PA-2), en uno con mi chat trabajando, en uno sin git o con cambios sin commit en lo que toca ese frente: ahí sigue como hoy, un paso por proyecto.
+- [ ] Con el interruptor **Frentes en paralelo** apagado, todo es como hoy: un paso por proyecto.
+
+### PA-11 — Que la copia se cierre sola
+Como usuario quiero que las copias que abrió el avance no queden olvidadas ocupando disco.
+- [ ] Al terminar el paso, Iridium junta lo de la copia con el proyecto (PA-8) y, si quedó todo juntado y sin cambios sin commit, la borra. Su conversación pasa a Anteriores del proyecto, marcada «En paralelo · Biblioteca» y «Empezada sola».
+- [ ] Si no se pudo juntar o la IA dejó algo sin commit, la copia queda, en ámbar en el selector y en Git, con lo de siempre (**Juntar con la IA**, **Descartar la copia**). Mientras esté, el avance no toma pasos de ese frente ni de los que chocan con él, y la copia cuenta contra «A la vez».
+- [ ] Al cerrar Iridium con una copia del avance trabajando, se frena como cualquier sesión; al volver, si todo está juntado, se borra en la primera vuelta.
+- [ ] Una copia abierta a mano nunca la cierra el avance, aunque esté quieta.
+
+### PA-12 — Ver de un vistazo cuántas avanzan en un proyecto
+Como usuario quiero ver en Inicio que un proyecto avanza en varios frentes y en cuáles.
+- [ ] La tarjeta, con dos pasos del avance en el mismo proyecto: «▶ 2 avanzando solas · Cargar el tema propio, Pegar imágenes» (cortado con «…»; entero, uno por línea, al pasar el mouse y para el lector de pantalla). Con uno, como hoy.
+- [ ] Con una IA mía y una del avance: «● 2 trabajando», y al pasar el mouse cuál es cuál.
+- [ ] La cabecera de Inicio cuenta los pasos, no los proyectos: «2 avanzando solas» aunque sean del mismo.
+- [ ] En el selector de la conversación, la copia del avance dice «En paralelo: Biblioteca» con el robot de «Empezada sola» (T-168) y su punto verde mientras trabaja. Puedo abrirla y mirarla como cualquier otra; si le escribo, deja de ser del avance (como hoy con una conversación del avance) y la copia ya no se cierra sola.
+- [ ] El aviso al volver muestra un renglón por paso; el de una copia suma «en paralelo» después del frente, y «no se pudo juntar» en ámbar si quedó así.
+
+## Las formas
+Ajustes › Capacidades › Avance solo (lo nuevo, debajo de «A la vez»):
+```
+Avance solo                                   [●  ]
+  A la vez            [ 2 ]  pasos a la vez, cada uno en un proyecto distinto
+  Frentes en paralelo                         [●  ]
+    Dos frentes del mismo proyecto que no se pisan, cada uno en su copia
+  Solo cuando no uso Iridium                  [  ○]
+```
+La nota de «A la vez» pasa a «IA a la vez, contando las copias»; con «Frentes en paralelo» apagado vuelve a «pasos a la vez, cada uno en un proyecto distinto».
+
+La tarjeta de Inicio, dos pasos del avance en el mismo proyecto:
+```
+┌────────────────────────┐
+│ ◈ Alfa              2! │
+│ ● en desarrollo        │
+│ Una línea: qué es…     │
+│ Galería · 7. Constr…   │
+│ ▶ 2 avanzando solas ·… │
+└────────────────────────┘
+```
+El selector, con una copia del avance:
+```
+   ┌─────────────────────────────────┐
+   │ ✓ Chat del proyecto           ● │
+   │   En paralelo: Biblioteca  ▲  ● │   (▲ el robot de «Empezada sola»)
+   └─────────────────────────────────┘
+```
+Con piezas que ya existen (el interruptor, el punto, el robot de T-168): la UI no hace falta.
+
+## Estados
+- **Preparando la copia:** nada que mirar; la tarjeta pasa a «▶ 2 avanzando solas» cuando la IA empieza.
+- **No se pudo crear la copia** (sin disco, git roto): no toma ese paso en 12 horas, como un paso que no arrancó, y lo anota en el registro; el aviso al volver no lo cuenta.
+- **No se pudo juntar:** ámbar, como en PA-8; el aviso al volver lo dice.
+- **Interruptor apagado con copias del avance abiertas:** las que trabajan terminan su paso y se cierran como siempre; no abre más.
+
+## Lo que no entra
+- Seguir un paso en una copia abierta a mano y quieta: la copia es del usuario.
+- Abrir una copia en el proyecto que estás usando, aunque no tocaría tu carpeta: si se junta mientras trabajás, cambian archivos debajo tuyo. Se puede ver después de probarlo.
+- Guardar la copia para el próximo paso del mismo frente (se ahorraría instalar las dependencias): se mide en la prueba cuánto tarda.
