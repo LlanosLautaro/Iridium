@@ -43,7 +43,7 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo abre frentes en paralelo por su cuenta (Q-387, D-271, T-189; UX y diseño técnico hechos, D-274; sigue PA-I8, el motor) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo abre frentes en paralelo por su cuenta (Q-387, D-271, T-189; PA-I8 y PA-I9 hechas, D-274; espera tu prueba, Q-405) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
@@ -53,7 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-05, el avance solo ya abre frentes en paralelo** (avance solo, En paralelo, PA-I8, T-189): cuando el avance trabaja un frente de un proyecto y hay un paso `sola` de otro frente del mismo proyecto que no toca lo mismo, lo toma en una copia aparte; al terminar, lo de la copia queda en el proyecto y la copia se borra sola. Mientras una copia trabaja, en la carpeta del proyecto solo va otro frente que no choca: tus respuestas, ponerse al día y la revisión esperan. En Ajustes › Capacidades › Avance solo está el interruptor nuevo **Frentes en paralelo**, prendido. Probado con la app abierta: dos frentes de un proyecto de prueba a la vez y la copia borrada sola al terminar. Falta lo que se ve (PA-I9): por ahora la tarjeta muestra uno solo de los dos, aunque arriba diga «2 avanzando solas».
+**2026-12-05, el avance solo ya abre frentes en paralelo, y se ve** (avance solo, En paralelo, PA-I8 y PA-I9, T-189): cuando el avance trabaja un frente de un proyecto y hay un paso `sola` de otro frente que no toca lo mismo, lo toma en una copia aparte; al terminar, lo de la copia queda en el proyecto y la copia se borra sola. El interruptor **Frentes en paralelo** está en Ajustes › Capacidades › Avance solo, prendido. La tarjeta de Inicio dice «▶ 2 avanzando solas · …» con los dos pasos (enteros al pasar el mouse); el selector de la conversación marca la copia del avance con el robot; el aviso al volver dice «en paralelo» en el renglón de la copia (y «no se pudo juntar», en ámbar, si quedó así), y **Frenar el avance** detiene todo lo del avance en ese proyecto. Probado con la app abierta en un proyecto de prueba. Se prueba en Q-405.
 **2026-12-05, cómo el avance solo abre frentes en paralelo** (avance solo, En paralelo, T-189, D-274): un paso va en la carpeta del proyecto, como hoy; si mientras tanto hay un paso `sola` de otro frente que no toca lo mismo, lo abre en una copia aparte, contando contra «A la vez». Al terminar, la copia se junta y se borra sola. Un interruptor nuevo en Ajustes, **Frentes en paralelo**, prendido de entrada; la tarjeta dirá «▶ 2 avanzando solas». Sigue construirlo (PA-I8 y PA-I9), sin decisiones tuyas.
 **2026-12-05, el avance solo se pone al día con el framework** (avance solo, En paralelo, T-188, D-273): cuando un proyecto tiene novedades del framework sin aplicar, el avance solo las aplica solo, como un trabajo más: después de tus respuestas y antes de lo demás. En la tarjeta de Inicio se ve «Avanzando sola · Ponerse al día con el framework»; lo que necesite una decisión tuya queda como pregunta. Ya no hace falta que lo pidas desde la tarjeta o el chat (lo podés seguir pidiendo).
 **2026-12-05, cerrar Iridium desde el botón de apagar** (avance solo, T-192, tu Q-396): el botón de apagar al lado de Enviar ahora abre un menú con las dos opciones, **Apagar la PC** o **Cerrar Iridium**. Cerrar funciona como apagar: lo armás antes de escribir el pedido y, cuando la IA termina, cuenta 10 segundos y se cierra. Mientras espera, el botón dice «Se cierra al terminar» y abajo un aviso con **No cerrar**; cualquiera de los dos lo deshace. El botón «Cerrar cuando termine» del cuadro de cerrar sigue ahí, por si cerrás con la IA trabajando. Probado con la app abierta. Se prueba en Q-404.
@@ -90,6 +90,14 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-405 — Probá el avance solo con dos frentes a la vez**
+  Tipo: prueba · Frente: En paralelo
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión) y **Frentes en paralelo** prendido (Ajustes › Capacidades › Avance solo, con «A la vez» en 2 o más). Hace falta un proyecto con dos frentes con pasos `sola` que no tocan lo mismo (en Frentes dicen «Puede ir a la vez con …»); dejalo avanzar solo un rato. Es la prueba que quedaba de Q-387. `modulos/paralelo/ux.md` › Parte 4.
+  - [ ] La tarjeta de Inicio dice «▶ 2 avanzando solas · …» y, al pasar el mouse, los dos pasos
+  - [ ] En la conversación del proyecto, el selector de arriba muestra «En paralelo: <frente>» con el robot
+  - [ ] **Frenar el avance**, en el menú de la tarjeta, detiene los dos (probalo otra vez, o al final)
+  - [ ] Al volver, el aviso «Mientras no estabas» tiene un renglón por paso, el de la copia con «en paralelo»
+  - [ ] Al terminar, la copia ya no está en el selector y lo que hizo aparece en Git y en el frente
 - **Q-404 — Probá cerrar Iridium desde el botón de apagar**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**) y el botón prendido (Ajustes › Notificaciones › Mostrar el botón de apagar la PC). Reemplaza la prueba de Q-396. T-192.
@@ -153,8 +161,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: los textos de la Demo (T-190), lo que se ve del avance solo en paralelo (PA-I9, T-189), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403) y de cerrar desde el botón de apagar (Q-404).
+Lo que va solo: los textos de la Demo (T-190), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) y del avance solo con dos frentes a la vez (Q-405).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

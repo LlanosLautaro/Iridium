@@ -262,6 +262,10 @@ export interface RenglonArranqueVista {
   avance?: { frente: string; texto: string } | null
   /** Se quedó sin uso (D-194): se vuelve a tomar cuando se libera. */
   agotado?: boolean
+  /** El paso trabajó en una copia aparte (D-274 › 8): el renglón dice «en paralelo». */
+  enCopia?: boolean
+  /** Su copia no se pudo juntar con el proyecto: el renglón lo dice en ámbar. */
+  sinJuntar?: boolean
 }
 
 /** Una app que se armó sola mientras no estaba el usuario (frente Abrir, T-86): un renglón más del aviso al volver. */
@@ -904,6 +908,8 @@ export interface CopiaParalelo {
   desde: number
   /** Su frente ya no tiene pasos por hacer (PA-9): la conversación ofrece Terminar en paralelo, sin hacerlo sola. */
   hecho: boolean
+  /** La abrió el avance solo y se cierra sola al terminar (D-274): el selector la marca con el robot (PA-12). */
+  porAvance?: boolean
 }
 
 export type ResultadoParalelo = { tipo: 'ok'; carpeta: string } | { tipo: 'error'; mensaje: string }

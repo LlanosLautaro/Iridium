@@ -712,6 +712,11 @@
 .selector-paralelo .fila-paralelo .nombre-paralelo {
   flex: 1;
 }
+.selector-paralelo .sola-paralelo {
+  display: inline-flex;
+  flex: none;
+  color: var(--texto-3);
+}
 .selector-paralelo .hueco-punto {
   width: 7px;
   flex: none;

@@ -2,7 +2,7 @@
 // al framework o ver sus avisos (OR-8, T-48); y de la ficha, el estado, archivar y el ícono; y eliminarlo, con
 // confirmación (R-10). Si el proyecto marca lo que abre, Ejecutar Alfa (frente Abrir, AB-1). En rescate no está: pide decir qué proyecto lo reemplaza (eso, con la IA).
 
-import { avanceDe } from '../../../compartido/avanzando'
+import { rutasDelAvance } from '../../../compartido/avanzando'
 import { ordenarTarjetas } from '../../../compartido/grilla'
 import { diaDe } from '../../../compartido/notas'
 import type { ListaProyectos, ResultadoFicha, TarjetaProyecto } from '../../../compartido/puente'
@@ -15,7 +15,7 @@ import {
   TIPOS_PROYECTO,
   type TipoProyecto,
 } from '../../../compartido/tipos-proyecto'
-import { fichaDe, usarEstado } from '../../estado'
+import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { MenuContextual, type Punto } from '../../ui/MenuContextual'
 import { ejecutarProyecto, nombreEjecutar } from '../proyecto/ejecutar'
@@ -59,8 +59,11 @@ export function MenuTarjeta({
   eliminar: () => void
 }) {
   const verFramework = usarEstado((s) => s.verFramework)
-  // Frenar el avance (PA-3): con un paso del avance solo trabajando; es el detener de la conversación.
-  const avanzando = usarEstado((s) => avanceDe(fichaDe(s.fichas, p.ruta)) !== null)
+  // Frenar el avance (PA-3): con un paso del avance solo trabajando; es el detener de la conversación. Con frentes en
+  // paralelo, detiene todas las del avance en el proyecto: la de la carpeta y las de sus copias (D-274 › 8).
+  const fichas = usarEstado((s) => s.fichas)
+  const delAvance = rutasDelAvance(fichas, p.ruta)
+  const avanzando = delAvance.length > 0
   const citarPasarAlFramework = usarEstado((s) => s.citarPasarAlFramework)
   const citarPonerseAlDia = usarEstado((s) => s.citarPonerseAlDia)
   const danada = p.problema !== null
@@ -161,8 +164,10 @@ export function MenuTarjeta({
         <button
           type="button"
           role="menuitem"
-          title="Lo detiene como el botón de detener: lo hecho queda y el paso no se vuelve a tomar en 12 horas"
-          onClick={hacer(() => window.iridium.detener(p.ruta))}
+          title={`${delAvance.length > 1 ? `Detiene los ${delAvance.length} pasos` : 'Lo detiene'} como el botón de detener: lo hecho queda y el paso no se vuelve a tomar en 12 horas`}
+          onClick={hacer(async () => {
+            await Promise.all(delAvance.map((r) => window.iridium.detener(r)))
+          })}
         >
           <Icono nombre="pausa" />
           Frenar el avance

@@ -156,11 +156,16 @@ export function BotonParalelo({ ruta, f, porHacer }: { ruta: string; f: FrenteMa
   )
 }
 
-/** El punto y el nombre de una conversación en el selector. */
-function Fila({ nombre, clase }: { nombre: string; clase: string }) {
+/** El punto y el nombre de una conversación en el selector; la del avance solo, con el robot de «Empezada sola» (PA-12). */
+function Fila({ nombre, clase, sola = false }: { nombre: string; clase: string; sola?: boolean }) {
   return (
     <span className="fila-paralelo">
       <span className="nombre-paralelo">{nombre}</span>
+      {sola && (
+        <span className="sola-paralelo" title="La abrió el avance solo: se cierra sola al terminar">
+          <Icono nombre="robot" />
+        </span>
+      )}
       {clase ? <span className={clase} aria-hidden="true" /> : <span className="hueco-punto" />}
     </span>
   )
@@ -240,7 +245,7 @@ export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actua
                   type="button"
                   role="menuitemradio"
                   aria-checked={c === abierta}
-                  aria-label={`En paralelo: ${c.nombre}, ${DICHO[e]}`}
+                  aria-label={`En paralelo: ${c.nombre}${c.porAvance ? ', del avance solo' : ''}, ${DICHO[e]}`}
                   className={
                     [c === abierta && 'actual', e === 'falta' && 'falta'].filter(Boolean).join(' ') ||
                     undefined
@@ -257,7 +262,7 @@ export function SelectorParalelo({ proyecto, actual }: { proyecto: string; actua
                     elegir(c.carpeta)
                   }}
                 >
-                  <Fila nombre={`En paralelo: ${c.nombre}`} clase={PUNTO[e]} />
+                  <Fila nombre={`En paralelo: ${c.nombre}`} clase={PUNTO[e]} sola={c.porAvance === true} />
                 </button>
               )
             })}

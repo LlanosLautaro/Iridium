@@ -154,6 +154,7 @@ export class Paralelo {
       desde: c.desde,
       // Lo pone el puente con el mapa del proyecto (PA-9).
       hecho: false,
+      ...(c.porAvance ? { porAvance: true } : {}),
     }))
   }
 

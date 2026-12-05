@@ -6,7 +6,7 @@
 // desde cuándo en lugar del estado: «archivado el 12 oct».
 
 import type { MouseEvent } from 'react'
-import { avanceDe, trabajandoEn } from '../../../compartido/avanzando'
+import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
 import { diaCorto } from '../../../compartido/fechas'
@@ -61,8 +61,11 @@ interface Props {
   p: TarjetaProyecto
   /** La sesión del proyecto, si tiene una abierta: la tarjeta muestra el mismo estado que su ficha (H-2). */
   ficha: FichaSesion | null
-  /** Cuántas IA de sus copias en paralelo trabajan (D-254 › 2): con la del proyecto, «● 2 trabajando». */
-  enParalelo?: number
+  /**
+   * Las IA que trabajan en sus copias en paralelo (D-254 › 2): con la del proyecto, «● 2 trabajando»; si son todas del
+   * avance solo, «▶ 2 avanzando solas · …» (PA-12).
+   */
+  copias?: readonly FichaSesion[]
   abrir: () => void
   /** El clic con la ruedita (R-124): la abre como pestaña sin salir de Proyectos. */
   abrirAtras?: () => void
@@ -109,27 +112,41 @@ export function archivadoDesde(dia: string | null | undefined, hoy = new Date())
   return corto === 'hoy' || corto === 'ayer' ? `archivado ${corto}` : `archivado el ${corto}`
 }
 
-/** «▶ Avanzando sola · Cargar el tema propio» (PA-3): el paso cortado con «…» si no entra, entero al pasar el mouse. */
-export function SenalAvance({ paso }: { paso: string }) {
+/**
+ * «▶ Avanzando sola · Cargar el tema propio» (PA-3) o, con varios pasos del avance en el mismo proyecto, «▶ 2 avanzando
+ * solas · Cargar el tema propio, Pegar imágenes» (PA-12): cortado con «…» si no entra, entero (uno por línea) al pasar
+ * el mouse.
+ */
+export function SenalAvance({ pasos }: { pasos: readonly string[] }) {
   return (
-    <span className="senal verde avanzando" title={`Avanzando sola: ${paso}`}>
+    <span
+      className="senal verde avanzando"
+      title={
+        pasos.length === 1
+          ? `Avanzando sola: ${pasos[0]}`
+          : `Avanzando solas:\n${pasos.map((p) => `· ${p}`).join('\n')}`
+      }
+    >
       <Icono nombre="play" />
-      <span className="paso-t">Avanzando sola · {paso}</span>
+      <span className="paso-t">{textoAvances(pasos)}</span>
     </span>
   )
 }
 
-/** «● 2 trabajando»: el chat del proyecto y sus copias en paralelo (PA-7); con una sola, «Trabajando». */
-export function SenalVarias({ n }: { n: number }) {
+/**
+ * «● 2 trabajando»: el chat del proyecto y sus copias en paralelo (PA-7); con una sola, «Trabajando». Con una del avance
+ * entre ellas, al pasar el mouse dice cuál es cuál (PA-12).
+ */
+export function SenalVarias({ n, detalle }: { n: number; detalle?: readonly string[] | undefined }) {
   return (
-    <span className="senal verde">
+    <span className="senal verde" title={detalle && detalle.length > 1 ? detalle.join('\n') : undefined}>
       <Icono nombre="sync" gira />
       {n === 1 ? 'Trabajando' : `${n} trabajando`}
     </span>
   )
 }
 
-export function Tarjeta({ p, ficha, enParalelo = 0, abrir, abrirAtras, verAvisos, menu }: Props) {
+export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, menu }: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
     onMouseDown: (e: MouseEvent<HTMLElement>) => {
@@ -184,10 +201,19 @@ export function Tarjeta({ p, ficha, enParalelo = 0, abrir, abrirAtras, verAvisos
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
   const actualiza = actualizacion?.armando != null || actualizacion?.fallo === true
-  const conSenales = p.framework === 'viejo' || ficha !== null || enParalelo > 0 || actualiza
-  const varias = trabajandoEn(ficha, enParalelo)
-  // Con copias trabajando, «N trabajando» cuenta también la del proyecto: su «Trabajando» no se repite.
-  const conSesion = ficha !== null && !avanceDe(ficha) && !(ficha.estado === 'trabajando' && enParalelo > 0)
+  const conSenales = p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza
+  // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
+  const t = trabajoEn(ficha, copias)
+  const varias = t.tuyas + t.avances.length
+  const soloAvance = t.tuyas === 0 && t.avances.length > 0
+  // «● N trabajando» con una copia trabajando o con una IA tuya junto al avance; con una sola, la de la carpeta va
+  // con su señal de siempre (SenalSesion).
+  const conVarias = !soloAvance && (copias.length > 0 || (t.tuyas > 0 && t.avances.length > 0))
+  // Con varias, «N trabajando» cuenta también la del proyecto: su «Trabajando» no se repite.
+  const conSesion =
+    ficha !== null &&
+    !avanceDe(ficha) &&
+    !(ficha.estado === 'trabajando' && (copias.length > 0 || varias > 1))
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
@@ -204,10 +230,12 @@ export function Tarjeta({ p, ficha, enParalelo = 0, abrir, abrirAtras, verAvisos
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
     avisos,
     novedades,
-    avanceDe(ficha)
-      ? `avanzando sola: ${avanceDe(ficha)}`
+    soloAvance
+      ? t.avances.length === 1
+        ? `avanzando sola: ${t.avances[0]}`
+        : `${t.avances.length} avanzando solas: ${t.avances.join(', ')}`
       : conSesion && ficha && PALABRA_SESION[ficha.estado],
-    enParalelo > 0 && (varias === 1 ? 'trabajando' : `${varias} trabajando`),
+    conVarias && (varias === 1 ? 'trabajando' : `${varias} trabajando: ${t.lineas.join(', ')}`),
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
     p.archivado && archivadoDesde(p.archivadoEl),
@@ -308,9 +336,9 @@ export function Tarjeta({ p, ficha, enParalelo = 0, abrir, abrirAtras, verAvisos
           {conSenales && (
             <span className="linea senales-t">
               {p.framework === 'viejo' && <span className="senal viejo">framework viejo</span>}
-              {ficha && avanceDe(ficha) && <SenalAvance paso={avanceDe(ficha) ?? ''} />}
+              {soloAvance && <SenalAvance pasos={t.avances} />}
               {conSesion && <SenalSesion ficha={ficha} sinResponder={p.preguntas.sinResponder} />}
-              {enParalelo > 0 && <SenalVarias n={varias} />}
+              {conVarias && <SenalVarias n={varias} detalle={t.avances.length > 0 ? t.lineas : undefined} />}
               {actualiza && <SenalActualizacion a={actualizacion} />}
             </span>
           )}

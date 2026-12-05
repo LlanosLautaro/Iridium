@@ -340,7 +340,8 @@
 .aviso-flotante .renglones-arranque .fallo {
   color: var(--error);
 }
-.aviso-flotante .renglones-arranque .sin-uso {
+.aviso-flotante .renglones-arranque .sin-uso,
+.aviso-flotante .renglones-arranque .sin-juntar {
   color: var(--espera);
 }
 

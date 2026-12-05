@@ -52,6 +52,8 @@ export interface DependenciasArranque {
   alCambio?: () => void
   /** Cómo va la conversación que abrió el arranque (D-149 › 6: sale de `sesiones.json`, no se copia). */
   conversacion?: (ruta: string, cuando: number) => Promise<ConversacionArrancada>
+  /** Si la copia de un paso del avance en paralelo sigue abierta sin poder juntarse (D-274 › 8). */
+  copiaSinJuntar?: (carpeta: string) => boolean
 }
 
 /** La conversación de un arranque según `sesiones.json`: cómo terminó su último turno y las preguntas que dejó. */
@@ -183,7 +185,9 @@ export class Arranque {
     if (!r.proyecto) return { cuando: r.cuando, resultado: r.resultado, proyecto: null }
     const avance =
       r.momento === 'avance' ? { avance: r.paso ? { frente: r.paso.frente, texto: r.paso.texto } : null } : {}
-    const c = (await this.d.conversacion?.(r.proyecto.ruta, r.cuando).catch(() => null)) ?? null
+    // La conversación de un paso en una copia está en la carpeta de la copia (D-274 › 5).
+    const copia = r.momento === 'avance' ? r.copia : undefined
+    const c = (await this.d.conversacion?.(copia ?? r.proyecto.ruta, r.cuando).catch(() => null)) ?? null
     return {
       cuando: r.cuando,
       resultado: r.resultado,
@@ -197,6 +201,8 @@ export class Arranque {
       },
       ...avance,
       ...(r.agotado ? { agotado: true } : {}),
+      ...(copia ? { enCopia: true } : {}),
+      ...(copia && this.d.copiaSinJuntar?.(copia) ? { sinJuntar: true } : {}),
     }
   }
 

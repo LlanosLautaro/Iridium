@@ -137,6 +137,9 @@ function FilaArranque({ r }: { r: RenglonArranqueVista }) {
       <span>
         {/* Lo que tomó el avance solo (FS-5): el paso; sus respuestas de la Bandeja, como el Arranque. */}
         {r.avance && <>avanzó «{r.avance.texto}» · </>}
+        {/* En una copia aparte (D-274 › 8): «en paralelo», y en ámbar si no se pudo juntar. */}
+        {r.enCopia && <>en paralelo · </>}
+        {r.sinJuntar && <span className="sin-juntar">no se pudo juntar · </span>}
         <span
           className={
             sinUso ? 'sin-uso' : p.frenan > 0 ? 'cuenta frena' : p.estado === 'error' ? 'fallo' : undefined

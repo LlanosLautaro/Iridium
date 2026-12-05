@@ -3,7 +3,7 @@
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
 **Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx`
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 3 hechas; de la 4, PA-I8 hecha y sigue PA-I9, D-274) | este archivo |
+| 7. Construcción | en curso (las partes 1 a 3 hechas; de la 4, PA-I8 y PA-I9 hechas y espera tu prueba, Q-405, D-274) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**PA-I9 hecha (2026-12-05, avance solo, T-189, D-274 › 8): lo que se ve.** Con dos pasos del avance en el mismo proyecto, la tarjeta de Inicio dice «▶ 2 avanzando solas · Ver las fotos, Sonar al terminar» (entero, uno por línea, al pasar el mouse); con tu chat y uno del avance, «● 2 trabajando» y al pasar el mouse cuál es cuál. En el selector de la conversación, la copia del avance lleva el robot de «Empezada sola». El aviso al volver dice «en paralelo» en el renglón de la copia y «no se pudo juntar» en ámbar si quedó así. **Frenar el avance** detiene todo lo del avance en ese proyecto, la carpeta y sus copias. Probado con la app abierta. Sigue tu prueba, Q-405.
 **PA-I8 hecha (2026-12-05, avance solo, T-189, D-274): el motor.** Con un paso del avance trabajando un frente en la carpeta del proyecto, a la mirada siguiente toma un paso `sola` de otro frente del mismo proyecto que dice qué toca y no choca, y lo trabaja en una copia aparte; al terminar, la copia se junta y se borra sola (si falta algo, queda como una a mano). Con una copia trabajando, en la carpeta solo va un frente que no choca: tus respuestas, ponerse al día, la revisión y el Núcleo esperan. El interruptor **Frentes en paralelo** está en Ajustes › Capacidades, prendido de entrada. Probado con la app abierta: Alfa con Galería en la carpeta y Avisos en una copia, que se borró sola al terminar. Sigue PA-I9, lo que se ve.
 **La UX y el diseño técnico de la parte 4, hechos (2026-12-05, avance solo, D-274).** El avance solo trabaja un paso en la carpeta del proyecto, como hoy, y si mientras tanto hay un paso `sola` de otro frente que no toca lo mismo, lo abre en una copia aparte; todo cuenta contra «A la vez». Al terminar, la copia se junta y se borra sola; si no se pudo juntar, queda en ámbar como una a mano. Un interruptor nuevo, **Frentes en paralelo**, prendido de entrada. La tarjeta dice «▶ 2 avanzando solas». No espera Q-401 (la PC con dos IA es de Paridad). Sigue PA-I8, el motor.
 **T-188 hecho (2026-12-05, avance solo, D-273).** El avance solo pone al día con el framework un proyecto con novedades sin aplicar, como un trabajo más: después de tus respuestas y antes de la revisión y los pasos; chico con hasta tres novedades, mediano con más; no lo repite en 12 horas. En la tarjeta se ve «Avanzando sola · Ponerse al día con el framework». Sigue la UX y el diseño técnico de abrir frentes en paralelo solo (T-189).
@@ -60,8 +61,8 @@
 - [x] Ponerse al día con el framework, también en el avance solo (T-188, D-273)
 - [x] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, D-274)
 - [x] El motor: dónde va cada paso, abrir y cerrar la copia del avance y el interruptor (T-189, PA-I8)
-- [ ] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9, mediano, sola)
-- [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, chico)
+- [x] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9)
+- [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, Q-405, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -80,7 +81,7 @@
 | PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | hecho (la prueba, Q-387) |
 | PA-I7 | El avance solo se pone al día con el framework (T-188) | hecho |
 | PA-I8 | El motor del avance solo en paralelo: dónde va cada paso, abrir y cerrar la copia, el interruptor (T-189) | hecho |
-| PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | pendiente |
+| PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | hecho (la prueba, Q-405) |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -151,6 +152,11 @@
 - **Pruebas:** Vitest `tests/pa8-avance-copias.test.ts` (15: `lugarDe` y `vaEnLugar` con cada caso; el ajuste; el motor con copias falsas: Galería en la carpeta y Avisos en una copia, que se cierra al terminar; con «A la vez» en 1, el interruptor apagado o sin copias, no abre; un frente que choca, sin «Toca» o que no puede por git, tampoco; con la Bandeja o tu chat en la carpeta, nada; con la copia trabajando y la carpeta libre, ni el Núcleo ni la Bandeja; una copia sin juntar deja afuera su frente y los que chocan; la copia que no se pudo preparar queda `fallo` sin repetirse; con repositorios de verdad, la copia del avance se junta y se borra, queda con algo sin commit o la IA trabajando, la de a mano no se toca, la que es tuya no se cierra y la vuelta cierra la quieta recién a los 5 minutos). Playwright `tests/e2e/pa8-avance-copias.spec.ts` (2, con un repositorio de verdad: Galería en la carpeta y Avisos en una copia de los datos de Iridium, que al terminar se junta, se borra con su rama y queda en las terminadas; apagado, uno después del otro en la carpeta; captura `test-results/pa8-dos-en-alfa.png`) y `en-paralelo.spec.ts` › Ajustes con el interruptor (captura `test-results/pa1-ajustes.png`); con `fs1`, `fs2` y `oa2`: 13/13. Vitest completo: 1618 en verde. Typecheck y lint sin errores.
 - **Visto en la prueba:** la tarjeta de Alfa dice «Avanzando sola · Ver las fotos» y «Trabajando» en vez de «2 avanzando solas»; la cabecera y el aviso al volver ya cuentan los dos. Lo arregla PA-I9.
 
+### PA-I9 — Lo que se ve del avance solo en paralelo (2026-12-05, T-189, D-274 › 8)
+- **Hecho:** `compartido/avanzando.ts` suma `copiasTrabajandoDe` (las fichas de las copias de un proyecto que trabajan), `trabajoEn` (los pasos del avance de la carpeta y las copias, cuántas IA son tuyas y una línea por IA), `textoAvances` («Avanzando sola · …» o «N avanzando solas · a, b») y `rutasDelAvance` (las conversaciones del avance de un proyecto, la carpeta y sus copias). La tarjeta recibe las fichas de sus copias en vez de un número: todas del avance, `SenalAvance` con los pasos (el título, uno por línea; la etiqueta para el lector, «2 avanzando solas: a, b»); con una tuya, `SenalVarias` con el detalle de cuál es cuál. **Frenar el avance** (`MenuTarjeta`) detiene cada conversación de `rutasDelAvance`, y su título dice «Detiene los 2 pasos». `CopiaParalelo.porAvance` llega a la ventana y el selector suma el robot (`.sola-paralelo`) y «del avance solo» para el lector. El aviso al volver: `RenglonArranqueVista.enCopia` y `sinJuntar`; `Arranque` busca la conversación de un paso en una copia en la carpeta de la copia (antes la buscaba en la del proyecto y el renglón quedaba sin estado) y pregunta `copiaSinJuntar` (en el puente, la copia de `copias.json` con `choca`); `Avisos.tsx` escribe «en paralelo · » y, en ámbar, «no se pudo juntar · ».
+- **Cambios contra el diseño:** Frenar por proyecto se resuelve en la ventana (detiene cada conversación con el detener de siempre), sin canal nuevo en el puente.
+- **Pruebas:** Vitest `tests/pa9-avance-se-ve.test.ts` (7: dos del avance en un proyecto, uno como antes, tu chat con una copia del avance, una terminada y una tuya; Frenar con la carpeta, las copias, tus conversaciones y otro proyecto; el aviso con «en paralelo», la conversación buscada en la copia y «no se pudo juntar»). Playwright `tests/e2e/pa9-avance-se-ve.spec.ts` (2, con un repositorio de verdad: Alfa con Galería en la carpeta y Avisos en una copia, la tarjeta «2 avanzando solas» con los dos pasos y sin «Trabajando», y al terminar el aviso con «en paralelo» solo en el de la copia, capturas `test-results/pa9-dos-avanzando.png` y `pa9-aviso.png`; el selector con el robot en la copia y Frenar el avance desde Inicio, que detiene los dos, capturas `pa9-selector.png` y `pa9-frenado.png`); con `pa8-avance-copias`, `en-paralelo`, `pa5-ventana`, `fs1` y `fs2`: 18/18. Vitest completo: 1625 en verde. Typecheck sin errores; lint sin errores en lo cambiado.
+
 ## Calidad de la parte 3 (paso 8, 2026-12-03)
 **Historias.** PA-6 a PA-9 tienen su prueba: `tests/pa4-numeros.test.ts`, `pa5-copias.test.ts`, `pa6-al-dia.test.ts`, `t181-frentes-trabajando.test.ts` y `tests/e2e/pa5-ventana.spec.ts`. Lo que solo se ve con el uso (un frente en paralelo con la IA de verdad mientras usás el chat del proyecto), en Q-387.
 
@@ -173,5 +179,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-PA-I9, lo que se ve del avance solo en paralelo (T-189, D-274 › 8): la tarjeta de Inicio con varias («▶ 2 avanzando solas · a, b»), el robot de «Empezada sola» en el selector para una copia del avance, «en paralelo» y «no se pudo juntar» en el aviso al volver, y **Frenar el avance** para todo el proyecto (la carpeta y sus copias), con Playwright.
-**Leer antes:** `ux.md` › Parte 4 (PA-12, Las formas) y `diseno-tecnico.md` › Parte 4 (punto 8); `src/renderer/secciones/proyectos/Tarjeta.tsx`, `src/renderer/secciones/proyecto/Paralelo.tsx` y `src/renderer/marco/Avisos.tsx`.
+Tu prueba del avance solo con frentes en paralelo, Q-405 (el último paso de la parte 4, T-189). Lo que salga de ella, como trabajo del frente; con la prueba bien, la calidad de la parte 4 y cerrar el frente.
+**Leer antes:** las respuestas de Q-405 y, si algo falló, `diseno-tecnico.md` › Parte 4.
