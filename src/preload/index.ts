@@ -95,6 +95,8 @@ const api: ApiIridium = {
   alSincronizar: (f) => escuchar(CANALES.sincronizandoCambio, f),
   pendientes: (ruta) => ipcRenderer.invoke(CANALES.pendientes, ruta),
   responder: (ruta, pedido) => ipcRenderer.invoke(CANALES.responder, ruta, pedido),
+  pegarImagenRespuesta: (ruta, codigo, mime, base64) =>
+    ipcRenderer.invoke(CANALES.pegarImagenRespuesta, ruta, codigo, mime, base64),
   leerEscritos: () => ipcRenderer.invoke(CANALES.leerEscritos),
   guardarEscrito: (ruta, escrito) => ipcRenderer.invoke(CANALES.guardarEscrito, ruta, escrito),
   elegirAdjuntos: () => ipcRenderer.invoke(CANALES.elegirAdjuntos),
@@ -214,6 +216,8 @@ const api: ApiIridium = {
   skillsProyecto: (ruta) => ipcRenderer.invoke(CANALES.skillsProyecto, ruta),
   abrirDiseno: (ruta) => ipcRenderer.invoke(CANALES.abrirDiseno, ruta),
   marcarVista: (ruta, archivo) => ipcRenderer.invoke(CANALES.marcarVista, ruta, archivo),
+  capturaMaqueta: (url, huella, soloGuardada) =>
+    ipcRenderer.invoke(CANALES.capturaMaqueta, url, huella, soloGuardada),
   citaDiseno: (ruta, pedido) => ipcRenderer.invoke(CANALES.citaDiseno, ruta, pedido),
   quedarmeConVersion: (ruta, maqueta, version) =>
     ipcRenderer.invoke(CANALES.quedarmeConVersion, ruta, maqueta, version),

@@ -130,6 +130,56 @@ describe('Pendientes', () => {
     expect((await leer()).at(-1)?.codigo).toBe('Q-7')
   })
 
+  it('una imagen pegada va a respuestas/Q-n/ y la respuesta la cita; una procesada no recibe (R-158)', async () => {
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    const pegada = await pendientes.pegarImagen(carpeta, 'Q-9', 'image/png', png.toString('base64'))
+    expect(pegada).toMatchObject({
+      tipo: 'ok',
+      ruta: expect.stringMatching(/^Q-9\/\d{4}-\d{2}-\d{2}-1\.png$/),
+    })
+    if (pegada.tipo !== 'ok') return
+    expect(await readFile(join(carpeta, 'docs/respuestas', pegada.ruta))).toEqual(png)
+    // A medias, la imagen viene con la pregunta, lista para verse.
+    await pendientes.aMedias(carpeta, 'Q-9', {
+      ...borradorVacio(0),
+      nota: 'Así se ve.',
+      imagenes: [pegada.ruta],
+    })
+    const aMedias = (await leer()).find((p) => p.codigo === 'Q-9')
+    expect(aMedias?.imagenes[pegada.ruta]).toMatch(/^data:image\/png;base64,/)
+    const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
+    await pendientes.responder(carpeta, {
+      codigo: 'Q-9',
+      borrador: { ...borradorVacio(0), nota: 'Así se ve.', imagenes: [pegada.ruta] },
+      huella: q9?.huella ?? '',
+      forzar: false,
+    })
+    expect(await readFile(join(carpeta, 'docs/respuestas/Q-9.md'), 'utf8')).toBe(
+      `# Q-9 — ¿Qué nombre le ponemos?
+
+Así se ve.
+
+![imagen 1](${pegada.ruta})
+`,
+    )
+    const respondida = (await leer()).find((p) => p.codigo === 'Q-9')
+    expect(respondida?.borrador).toMatchObject({ nota: 'Así se ve.', imagenes: [pegada.ruta] })
+    expect(respondida?.imagenes[pegada.ruta]).toMatch(/^data:image\/png;base64,/)
+    // Una ya procesada, otra cosa que no es una imagen o una pregunta que no está: no se guarda.
+    expect(await pendientes.pegarImagen(carpeta, 'Q-5', 'image/png', png.toString('base64'))).toMatchObject({
+      tipo: 'error',
+    })
+    expect(await pendientes.pegarImagen(carpeta, 'Q-9', 'text/plain', 'aG9sYQ==')).toMatchObject({
+      tipo: 'error',
+    })
+    expect(await pendientes.pegarImagen(carpeta, 'Q-99', 'image/png', png.toString('base64'))).toMatchObject({
+      tipo: 'error',
+    })
+  })
+
   it('una prueba se responde punto por punto (H-11)', async () => {
     await pendientes.responder(carpeta, {
       codigo: 'Q-8',

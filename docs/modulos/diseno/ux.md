@@ -177,7 +177,7 @@ flowchart TD
 ### Pantallas
 #### DS-11 — Diseño › Pantallas
 - Propósito: ver todas las maquetas juntas.
-- Elementos: la cabecera (Diseño, las pestañas, «Probar una dirección», «Pasar al código · N» y, si hay comentarios sin enviar, «3 comentarios», que lleva a la Revisión); el lienzo, agrupado por sección, con cada maqueta viva y su nombre; arriba a la derecha, el tamaño de las miniaturas (chico · grande).
+- Elementos: la cabecera (Diseño, las pestañas, «Probar una dirección», «Pasar al código · N» y, si hay comentarios sin enviar, «3 comentarios», que lleva a la Revisión); el lienzo, agrupado por sección, con cada maqueta y su nombre (la captura de la maqueta, que se pone al día sola cuando cambia; la primera vez, viva mientras se saca: T-170); arriba a la derecha, el tamaño de las miniaturas (chico · grande).
 - Estados: sin `docs/diseno/` (recuadro punteado con Pedírselo a la IA); la IA escribiendo (las maquetas aparecen de a una); una cambiada sin mirar (punto junto al nombre); una rota (su lugar con el motivo); una dirección puesta (una línea arriba: «Probando: negro con azul · su frase · Hoy · Dirección · Lado a lado · Elegir · Descartar · ×»; Lado a lado pone cada maqueta de hoy junto a la misma con la dirección; la grande también la lleva, salvo la de hoy agrandada desde Lado a lado; una nueva pedida dice «Citada en la conversación…» y después «La IA está escribiendo la dirección…», y se pone sola cuando llega); muchas (el lienzo se desplaza y los grupos quedan como títulos).
 
 ```

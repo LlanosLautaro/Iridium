@@ -70,6 +70,9 @@ export function armarRespuestaDe(q: PreguntaParaResponder, b: Borrador, provisio
     )
   const nota = b.nota.replace(/\r\n/g, '\n').trim()
   if (nota !== '') partes.push(nota)
+  // Las imágenes pegadas (R-158), una por línea, como las lee `leerRespuesta` y como dice la guía (`respuestas/Q-n/`).
+  const imagenes = (b.imagenes ?? []).filter((r) => r.startsWith(`${q.codigo}/`))
+  if (imagenes.length > 0) partes.push(imagenes.map((r, i) => `![imagen ${i + 1}](${r})`).join('\n'))
   return `${partes.join('\n\n')}\n`
 }
 
@@ -106,5 +109,6 @@ export function borradorDeRespuesta(texto: string, q: PreguntaParaResponder): Bo
     siguiente = i + 1
   }
   b.nota = resto.join('\n').trim()
+  b.imagenes = [...leida.imagenes]
   return b
 }

@@ -135,6 +135,7 @@ import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { listarDiseno } from '../infra/diseno/archivos'
+import type { CapturasMaquetas } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
@@ -152,11 +153,11 @@ import type { Registro } from '../infra/registro'
 import type { ArchivoSesiones } from '../infra/sesiones'
 import {
   borrarGuardado,
-  descartarArchivo,
   choquesConLaNube,
+  descartarArchivo,
   guardarYSubir,
-  quedarmeConElRemoto,
   juntarEligiendo,
+  quedarmeConElRemoto,
   recuperarGuardado,
   sincronizar,
   sincronizarSolo,
@@ -276,6 +277,8 @@ export interface Servicios {
   zoom?: (paso: 1 | -1 | 0) => void
   /** Los proyectos abiertos en Diseño, que sirve el protocolo `maqueta:` (frente Diseño). */
   maquetas: MaquetasAbiertas
+  /** Las miniaturas de Diseño como capturas (T-170). */
+  capturas: CapturasMaquetas
   /** Lo que ya se miró de cada maqueta (`diseno.json`). */
   vistos: ArchivoVistos
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
@@ -1441,6 +1444,16 @@ export function registrarPuente(s: Servicios): Puente {
     if (r.tipo === 'guardado') subidas.anotar(carpeta, r.pendiente.codigo)
     return r
   })
+  ipcMain.handle(
+    CANALES.pegarImagenRespuesta,
+    async (_, ruta: unknown, codigo: unknown, mime: unknown, datos: unknown) =>
+      pendientes.pegarImagen(
+        await proyecto(ruta),
+        Codigo.parse(codigo),
+        Mime.parse(mime),
+        ImagenBase64.parse(datos),
+      ),
+  )
   ipcMain.handle(CANALES.aMedias, async (_, ruta: unknown, codigo: unknown, borrador: unknown) =>
     guardando(async () =>
       pendientes.aMedias(await proyecto(ruta), Codigo.parse(codigo), EsquemaBorrador.parse(borrador)),
@@ -1713,9 +1726,6 @@ export function registrarPuente(s: Servicios): Puente {
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
     return anotarSincronia(carpeta, await conRemoto(carpeta, () => quedarmeConElRemoto(carpeta)))
   })
-  ipcMain.handle(CANALES.descartarArchivo, async (_, ruta: unknown, archivo: unknown) => {
-    const carpeta = await proyecto(ruta)
-    if (iaEnMarcha(carpeta)) return ocupadaLaIa
   // Elegir archivo por archivo (T-174): mirar qué choca (trae lo de la nube) y juntar con lo elegido.
   ipcMain.handle(CANALES.choquesGit, async (_, ruta: unknown) => {
     const carpeta = await proyecto(ruta)
@@ -1727,6 +1737,9 @@ export function registrarPuente(s: Servicios): Puente {
     const e = z.record(Ruta, z.enum(['mio', 'nube'])).parse(elecciones)
     return anotarSincronia(carpeta, await conRemoto(carpeta, () => juntarEligiendo(carpeta, e)))
   })
+  ipcMain.handle(CANALES.descartarArchivo, async (_, ruta: unknown, archivo: unknown) => {
+    const carpeta = await proyecto(ruta)
+    if (iaEnMarcha(carpeta)) return ocupadaLaIa
     return descartarArchivo(carpeta, Ruta.parse(archivo))
   })
   ipcMain.handle(CANALES.recuperarGuardado, async (_, ruta: unknown, hash: unknown) => {
@@ -1862,6 +1875,13 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.abrirDiseno, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
     return vistaDiseno(r, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(r)}/`, s.vistos)
+  })
+  // La captura de una miniatura (T-170): solo de una maqueta de un proyecto abierto en Diseño.
+  ipcMain.handle(CANALES.capturaMaqueta, async (_, url: unknown, huella: unknown, soloGuardada: unknown) => {
+    if (typeof url !== 'string' || typeof huella !== 'string' || url.length > 1024 || huella.length > 80)
+      return null
+    if (s.maquetas.archivoDe(url) === null) return null
+    return s.capturas.pedir(url, huella, soloGuardada === true)
   })
   ipcMain.handle(CANALES.marcarVista, async (_, ruta: unknown, archivo: unknown) =>
     marcarVista(await proyecto(ruta), ArchivoMaqueta.parse(archivo), s.vistos),

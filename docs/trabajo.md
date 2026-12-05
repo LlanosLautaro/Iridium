@@ -873,10 +873,11 @@ Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 Hecha el 2026-12-04: la pregunta que cita, en el contexto o en una casilla (como en R-139), `scripts.md` › <nombre> de un script con **Ejecutar:** o **Abrir:** muestra, a la vista y sin abrir los detalles, un botón con el nombre que lo corre como en Scripts (en la consola de abajo, con cómo salió); una sección de `scripts.md` que no es un script queda como cita. `SKILL.md` › Los scripts lo cuenta. Pruebas en `tests/app-pendientes.test.ts` y `tests/e2e/t169-script-en-pregunta.spec.ts`.
 
 ## T-170 — Las miniaturas de Diseño, como capturas que se ponen al día solas
-Estado: pendiente · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
+Estado: hecho · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
 Evaluada el 2026-12-02: mediano, del frente Diseño. Hoy cada miniatura es la maqueta viva achicada, y con muchas tardan en aparecer. La idea: Iridium saca una captura de cada maqueta y muestra la imagen; cuando cambia el archivo de la maqueta (o los tokens y las piezas), la vuelve a sacar. Lo agrandado sigue vivo. Hay que ver cuánto se gana con las maquetas reales antes de elegir; necesita tu visto bueno.
 Comentado en la Revisión: «transformar las miniaturas en capturas normales… se renderiza la pantalla y se transforma a imagen, mostrando eso como miniatura, se actualizaría sola cuando cambie el código de la pantalla».
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). En la ruta de Diseño: primero se mide cuánto se gana con las maquetas reales.
+Hecho el 2026-12-05: medido con las 72 maquetas de Iridium, las capturas ganan por mucho (D-275). Cada miniatura es ahora la imagen de su maqueta, que Iridium saca de fondo y vuelve a sacar sola cuando la maqueta cambia; la primera vez se ve viva mientras se saca. Se prueba en Q-407.
 
 ## T-171 — Quedarme con lo de la nube, sin la IA
 Estado: hecho · Fecha: 2026-12-02 · Origen: D-239
@@ -899,8 +900,8 @@ Hecho el 2026-12-05: en Git, el grupo «Guardado aparte» (solo si hay algo) con
 Estado: hecho · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano, sola
 Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
-
 Hecho el 2026-12-05: en Git, cuando lo de esta PC choca con lo que baja, **Elegir archivo por archivo** (al lado de Quedarme con lo de la nube) lista los archivos que cambiaron los dos lados, cada uno con el último commit de cada lado y cuándo (o «Cambiado acá, sin commit», «Lo borraron en la otra PC»). Se elige el entero de un lado, o todos de una vez; **Juntar y subir** junta lo demás solo, hace el commit y lo sube, y lo del otro lado queda en el historial. Los cambios sin commit entran antes en un commit propio. Si algo nuevo choca desde que se abrió la lista, no toca nada. Pruebas: `tests/t174-elegir-archivos.test.ts` y `tests/e2e/i5-git.spec.ts` › T-174.
+
 ## T-175 — Trabajar con OpenAI (Codex) además de Claude
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
 Elegir Codex en un chat de proyecto con la cuenta de ChatGPT y que trabaje como Claude con Iridium: el framework, las `Q-n`, el control, el avance solo, los conectores y la PC. Para ya: el chat primero (OA-I1). Plan en `modulos/openai/estado.md`.
@@ -1010,3 +1011,6 @@ En la sección Revisión de un proyecto, la nota de un comentario no se puede co
 ## T-196 — Al abrir Iridium, las tarjetas con su nombre real
 Estado: pendiente · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: mediano, sola
 Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomodan cuando se lee la ficha. Tienen que salir con el nombre de la ficha desde el primer cuadro (por ejemplo, recordando la última lista), sin saltos. Lo de acelerar el arranque sigue en T-187.
+
+## T-197 — una nueva funciín "enjambre"
+Estado: nueva · Idea: usuario · Fecha: 2026-12-05

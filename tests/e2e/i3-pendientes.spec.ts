@@ -209,6 +209,46 @@ test('responder una decisión y una prueba, también a medias (H-10, H-11, F-3)'
   await app.close()
 })
 
+test('pegar una imagen en la respuesta: se ve, se quita con la ✕ y la respuesta la cita (R-158)', async () => {
+  const { app, win } = await abrir()
+  await bandeja(win, 'Alfa')
+  const q7 = win.locator('.pregunta[data-q="Q-7"]')
+  await q7.getByText('plana', { exact: true }).click()
+  const nota = q7.getByRole('textbox', { name: 'Nota' })
+  await nota.fill('Así se ve.')
+  // Pegar dos imágenes, como Ctrl+V con una captura en el portapapeles.
+  const pegar = () =>
+    nota.evaluate((el) => {
+      const b64 =
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+      const dt = new DataTransfer()
+      dt.items.add(new File([bytes], 'captura.png', { type: 'image/png' }))
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }))
+    })
+  await pegar()
+  await expect(q7.locator('.imagen-q img')).toHaveCount(1)
+  await pegar()
+  await expect(q7.locator('.imagen-q img')).toHaveCount(2)
+  // El texto de la nota no cambió: la imagen no se pega como texto.
+  await expect(nota).toHaveValue('Así se ve.')
+  await q7.getByRole('button', { name: 'Quitar la imagen 1' }).click()
+  await expect(q7.locator('.imagen-q img')).toHaveCount(1)
+  await win.screenshot({ path: 'test-results/r158-imagen-pegada.png' })
+  await q7.getByRole('button', { name: 'Enviar' }).click()
+  await expect(q7.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  const carpeta = join(raiz, 'Alfa', 'docs', 'respuestas')
+  const imagenes = (await readdir(join(carpeta, 'Q-7'))).sort()
+  expect(imagenes).toHaveLength(2)
+  expect(await readFile(join(carpeta, 'Q-7.md'), 'utf8')).toBe(
+    `# Q-7 — ¿La miniatura muestra el modelo 3D o la textura plana?\n\n**Opción:** B) plana\n\nAsí se ve.\n\n![imagen 1](Q-7/${imagenes[1]})\n`,
+  )
+  // Respondida, el resumen la muestra.
+  await abrirPregunta(q7)
+  await expect(q7.locator('.resumen-q .imagen-q img')).toHaveCount(1)
+  await app.close()
+})
+
 test('si la respuesta cambió afuera, pregunta antes de reemplazarla', async () => {
   const { app, win } = await abrir()
   await bandeja(win, 'Beta')

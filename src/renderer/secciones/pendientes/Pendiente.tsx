@@ -3,7 +3,7 @@
 // y nota; H-11 y W-6: una fila por casilla con su nota). El contexto y lo que cita van plegados en «Mostrar detalles»
 // (Q-62). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
-import { type MouseEvent, useId, useRef, useState } from 'react'
+import { type ClipboardEvent, type MouseEvent, useId, useRef, useState } from 'react'
 import {
   type CitaVista,
   type Destino,
@@ -16,6 +16,7 @@ import type { ScriptVista } from '../../../compartido/visor'
 import { claveBorrador, usarEstado } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
+import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 
@@ -258,6 +259,46 @@ function Formulario({
   )
 }
 
+/**
+ * Las imágenes pegadas en la respuesta (R-158), en una fila de miniaturas. Con `quitar`, cada una tiene su ✕ (solo la
+ * saca de la respuesta: el archivo queda en `respuestas/Q-n/`).
+ */
+function ImagenesQ({
+  rutas,
+  urls,
+  quitar,
+}: {
+  rutas: readonly string[]
+  urls: Record<string, string>
+  quitar?: (ruta: string) => void
+}) {
+  if (rutas.length === 0) return null
+  return (
+    <ul className="imagenes-q" aria-label="Imágenes de la respuesta">
+      {rutas.map((r, i) => (
+        <li key={r} className="imagen-q">
+          {urls[r] ? (
+            <img src={urls[r]} alt={`Imagen ${i + 1}`} />
+          ) : (
+            <span className="falta-imagen">Imagen {i + 1} (no se encuentra)</span>
+          )}
+          {quitar && (
+            <button
+              type="button"
+              className="boton sin-fondo chico solo-icono quitar-imagen"
+              aria-label={`Quitar la imagen ${i + 1}`}
+              title="Quitar de la respuesta"
+              onClick={() => quitar(r)}
+            >
+              <Icono nombre="x" />
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** Lo que quedó respondido, para leerlo de un vistazo. */
 function Resumen({ p }: { p: PendienteVista }) {
   const b = p.borrador
@@ -299,6 +340,7 @@ function Resumen({ p }: { p: PendienteVista }) {
       {b.nota !== '' && (
         <span className="nota">{elegida || p.puntos.length > 0 ? `Nota: ${b.nota}` : b.nota}</span>
       )}
+      <ImagenesQ rutas={b.imagenes ?? []} urls={p.imagenes} />
     </div>
   )
 }
@@ -368,14 +410,50 @@ export function Pendiente({
   const corrigiendo = p.estado === 'respondida' && enMemoria !== undefined
   const b = enMemoria ?? p.borrador
   const clave = `borrador|${claveBorrador(ruta, p.codigo)}`
-  const cambiar = (cambio: Partial<Borrador>) => {
-    const nuevo = { ...b, ...cambio }
+  const cambiar = (cambio: Partial<Borrador>) => guardar({ ...b, ...cambio })
+  const guardar = (nuevo: Borrador) => {
     escribirBorrador(ruta, p.codigo, nuevo)
     // Lo que se escribe queda guardado a medias solo (R-3): no se pierde al cerrar Iridium. Una respondida que se
     // corrige no: su respuesta ya está en el proyecto.
     if (p.estado !== 'respondida')
       guardarLuego(clave, () => void window.iridium.aMedias(ruta, p.codigo, nuevo).catch(() => {}))
   }
+
+  // Las imágenes pegadas (R-158): se guardan en `respuestas/Q-n/` al pegarlas y la respuesta las cita. Sus `data:`
+  // quedan acá hasta que el proceso principal las trae con la pregunta.
+  const [urls, setUrls] = useState<Record<string, string>>({})
+  const alPegar = (e: ClipboardEvent<HTMLDivElement>) => {
+    if (!mostrarFormulario) return
+    const archivos = imagenesDelPegado(e.clipboardData)
+    if (archivos.length === 0) return
+    e.preventDefault()
+    void (async () => {
+      const nuevas: string[] = []
+      for (const a of archivos) {
+        const base64 = await a.arrayBuffer().then((buf) => {
+          let bin = ''
+          const bytes = new Uint8Array(buf)
+          for (let i = 0; i < bytes.length; i += 0x8000)
+            bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+          return btoa(bin)
+        })
+        const r = await window.iridium
+          .pegarImagenRespuesta(ruta, p.codigo, a.type, base64)
+          .catch((err: unknown) => ({ tipo: 'error' as const, mensaje: String(err) }))
+        if (r.tipo === 'error') {
+          setEnvio({ tipo: 'aviso', mensaje: `No se pegó la imagen: ${r.mensaje}.` })
+          continue
+        }
+        nuevas.push(r.ruta)
+        setUrls((u) => ({ ...u, [r.ruta]: r.url }))
+      }
+      if (nuevas.length === 0) return
+      // Lo último que hay escrito, no lo de cuando se pegó: mientras se guardaba se pudo seguir escribiendo.
+      const actual = usarEstado.getState().borradores[claveBorrador(ruta, p.codigo)] ?? p.borrador
+      guardar({ ...actual, imagenes: [...(actual.imagenes ?? []), ...nuevas] })
+    })()
+  }
+  const quitarImagen = (r: string) => cambiar({ imagenes: (b.imagenes ?? []).filter((x) => x !== r) })
 
   const enviar = async (forzar = false, provisional = false) => {
     noGuardar(clave)
@@ -468,6 +546,7 @@ export function Pendiente({
         <div
           className="cuerpo-q"
           id={cuerpo}
+          onPaste={alPegar}
           onKeyDown={(e) => {
             // Enter envía y Shift+Enter hace el salto de línea, como en el chat (R-129).
             if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
@@ -508,7 +587,14 @@ export function Pendiente({
           )}
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
-          {mostrarFormulario ? <Formulario p={p} b={b} cambiar={cambiar} /> : <Resumen p={p} />}
+          {mostrarFormulario ? (
+            <>
+              <Formulario p={p} b={b} cambiar={cambiar} />
+              <ImagenesQ rutas={b.imagenes ?? []} urls={{ ...p.imagenes, ...urls }} quitar={quitarImagen} />
+            </>
+          ) : (
+            <Resumen p={p} />
+          )}
 
           {envio.tipo === 'error' && (
             <div className="recuadro error" role="alert">

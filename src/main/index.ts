@@ -39,6 +39,8 @@ import { buscarPc } from './infra/capacidades'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
+import { CapturasMaquetas } from './infra/diseno/capturas'
+import { FotografoElectron } from './infra/diseno/fotografo'
 import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
 import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
@@ -96,6 +98,9 @@ const config = new ArchivoConfig(join(carpetaDatos, 'config.json'))
 const datosRevision = new ArchivoRevision(join(carpetaDatos, 'revision.json'))
 /** Los proyectos abiertos en Diseño: el protocolo `maqueta:` y la grande solo cargan sus `docs/diseno/` (S-4). */
 const maquetas = new MaquetasAbiertas()
+/** Las miniaturas como capturas (T-170): la ventana escondida que las dibuja y las imágenes guardadas en los datos. */
+const fotografo = new FotografoElectron()
+const capturas = new CapturasMaquetas(join(carpetaDatos, 'miniaturas'), fotografo)
 // Las miniaturas de Diseño piden `maqueta://<id>/…` (S-4): se registra antes de que la app esté lista.
 protocol.registerSchemesAsPrivileged([
   { scheme: ESQUEMA_MAQUETA, privileges: { standard: true, supportFetchAPI: false } },
@@ -716,6 +721,9 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
  */
 function filtrarPedidosDeMaquetas(): void {
   session.defaultSession.webRequest.onBeforeRequest((d, responder) => {
+    // La ventana escondida de las capturas (T-170): solo su maqueta.
+    if (fotografo.esSuya(d.webContents))
+      return responder({ cancel: !(d.url.startsWith(`${ESQUEMA_MAQUETA}:`) || d.url.startsWith('data:')) })
     if (d.webContents?.getType() !== 'webview') return responder({})
     const deja =
       d.url.startsWith('chrome-extension:') ||
@@ -889,6 +897,7 @@ if (pasarALaInstalada) {
       versionNueva: vigiaVersion ?? actualizador,
       sinArmar: vigiaSinArmar,
       maquetas,
+      capturas,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       reiniciarAhora: () => {
         reiniciar = true

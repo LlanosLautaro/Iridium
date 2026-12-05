@@ -28,14 +28,27 @@ export async function imagenesDe(
   texto: string,
   valida: (ruta: string) => boolean,
 ): Promise<Record<string, string>> {
+  const rutas = leerNotas(texto).flatMap((b) => (b.tipo === 'imagen' ? [b.ruta] : []))
+  return imagenesComoUrl(carpeta, rutas, valida)
+}
+
+/**
+ * Unas imágenes relativas a `carpeta`, como `data:` (la ventana no lee el disco): las de una nota y las pegadas en una
+ * respuesta (R-158). Solo las que acepta `valida`; la que no está, pesa demasiado o no se lee, falta.
+ */
+export async function imagenesComoUrl(
+  carpeta: string,
+  rutas: readonly string[],
+  valida: (ruta: string) => boolean,
+): Promise<Record<string, string>> {
   const imagenes: Record<string, string> = {}
-  for (const b of leerNotas(texto)) {
-    if (b.tipo !== 'imagen' || !valida(b.ruta) || imagenes[b.ruta]) continue
+  for (const r of rutas) {
+    if (!valida(r) || imagenes[r]) continue
     try {
-      const ruta = join(carpeta, ...b.ruta.split('/'))
+      const ruta = join(carpeta, ...r.split('/'))
       if ((await stat(ruta)).size > LIMITE_IMAGEN_BYTES) continue
-      const mime = MIME_DE[b.ruta.split('.').pop()?.toLowerCase() ?? '']
-      imagenes[b.ruta] = `data:${mime};base64,${(await readFile(ruta)).toString('base64')}`
+      const mime = MIME_DE[r.split('.').pop()?.toLowerCase() ?? '']
+      imagenes[r] = `data:${mime};base64,${(await readFile(ruta)).toString('base64')}`
     } catch {
       // La que no está o no se lee se muestra como faltante.
     }

@@ -1,7 +1,7 @@
 # Estado del módulo: Diseño
 
 **Tipo:** sección (un «Claude Design» local dentro de Iridium; T-5, D-102)
-**Última actualización:** 2026-11-27
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2.
 **Toca:** `src/renderer/secciones/proyecto/diseno/`
 
@@ -46,7 +46,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Medir la calidad de Diseño: el teclado en el lienzo, la primera fila en menos de un segundo y las maquetas que quedaban vivas al salir
 - [x] Docs: los archivos de la raíz en un grupo aparte y todas las carpetas con nombre (T-105, Q-314)
 - [x] Decidir si se aclara el borde de los controles, a 1,9:1 (queda así, Q-313 B, D-205)
-- [ ] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, mediano, sola)
+- [x] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, D-275, Q-407)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -75,6 +75,11 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` › Iteraciones.
 
 ## Log de iteraciones
+### Las miniaturas como capturas — 2026-12-05 (avance solo, T-170, D-275)
+- **Medido antes** (`tools/medir-miniaturas.ts`, las 72 maquetas de Iridium): vivas, la primera vista tardaba 0,93 s, recorrer el lienzo 3,1 s, y con todas cargadas sumaban unos 550 MB y 16 % de procesador. Un prototipo de capturas: 0,24 s y 27 KB por maqueta; todas como imagen, 0,06 s, unos 70 MB y sin procesador.
+- **Hecho:** cada miniatura es la captura de su maqueta, sacada de fondo en una ventana escondida y guardada en los datos de Iridium (`miniaturas/`); se vuelve a sacar cuando cambia la maqueta, sus tokens o piezas, o la dirección puesta. Mientras no la hay, viva; al cambiar, la de antes hasta que llega la nueva. La grande, las versiones lado a lado y lo agrandado siguen vivos. `infra/diseno/capturas.ts` y `fotografo.ts`; el canal `capturaMaqueta`.
+- **Medido después** (la app sin armar, 72 maquetas): con las capturas guardadas, la primera vista en 0,09 s al volver y 0,34 s con Iridium abierto de nuevo, todas como imagen, unos 60 MB más que antes de entrar a Diseño y 0 % de procesador. La primera vez de todas, la primera vista tarda 2,9 s (vivas mientras se sacan) y las 72 quedan sacadas a los 18 s, de fondo.
+- **Pruebas:** `tests/t170-capturas.test.ts`; `di1-diseno.spec.ts` y `di4-direcciones.spec.ts` miran la captura (su fondo, la que se vuelve a sacar, ninguna viva al reabrir). Se prueba en Q-407.
 ### Cierre — 2026-11-27
 - **Q-314, todo bien:** Frentes muestra el paso que sigue de Paridad e Ideas, Docs con «Del proyecto» y las carpetas con nombre (T-105 hecha), el lienzo como una sola parada con Tab y las maquetas que vuelven al volver a Diseño.
 - **Q-313, B:** el borde de los controles queda a 1,9:1, como hueco aceptado en `06-ui.md` › Contraste (D-205). La dirección `borde-controles.css` se borró.
@@ -468,4 +473,4 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
 ## Próximo paso
-Frente completo (2026-11-27, 1.4.0). Lo que salga del uso va a `trabajo.md` con `Frente: Diseño`.
+Frente en operación (cerrado el 2026-11-27, 1.4.0; las capturas de T-170 esperan tu mirada en Q-407). Lo que salga del uso va a `trabajo.md` con `Frente: Diseño`.

@@ -63,15 +63,29 @@ async function fondoMini(
   conDireccion: boolean,
   archivo = 'pantallas/lista.html',
 ): Promise<string> {
-  const f = win
-    .frames()
-    .find(
-      (x) =>
-        x.url().startsWith('maqueta:') &&
-        x.url().includes(archivo) &&
-        x.url().includes('/~azul-apagado/') === conDireccion,
-    )
-  return f ? f.evaluate(() => getComputedStyle(document.body).backgroundColor).catch(() => '') : ''
+  // Las miniaturas son capturas (T-170): el color de su rincón, el más cercano de los dos fondos (es un JPEG).
+  const imgs = win.locator(`.di-marco img[data-captura*="${archivo}"]`)
+  for (const img of await imgs.all()) {
+    const url = (await img.getAttribute('data-captura')) ?? ''
+    if (url.includes('/~azul-apagado/') !== conDireccion) continue
+    const [r = 255, g = 255, b = 255] = await img
+      .evaluate(async (i: HTMLImageElement) => {
+        await i.decode()
+        const c = document.createElement('canvas')
+        c.width = i.naturalWidth
+        c.height = i.naturalHeight
+        const x = c.getContext('2d') as CanvasRenderingContext2D
+        x.drawImage(i, 0, 0)
+        return [...x.getImageData(c.width - 20, c.height - 20, 1, 1).data]
+      })
+      .catch(() => [255, 255, 255])
+    const lejos = (c: number[]) => Math.hypot(r - (c[0] ?? 0), g - (c[1] ?? 0), b - (c[2] ?? 0))
+    const negro = [0, 0, 0]
+    const azul = [5, 7, 13]
+    if (Math.min(lejos(negro), lejos(azul)) > 4) return ''
+    return lejos(negro) <= lejos(azul) ? NEGRO : AZUL
+  }
+  return ''
 }
 
 async function entrarADiseno(win: Page) {

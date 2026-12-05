@@ -31,6 +31,11 @@ export interface Borrador {
   marcas: boolean[]
   /** La nota de cada punto. */
   notas: string[]
+  /**
+   * Las imágenes pegadas (R-158), relativas a `docs/respuestas/` (`Q-7/2026-12-05-1.png`), en el orden en que se
+   * pegaron. Opcional: los borradores guardados antes no la tienen.
+   */
+  imagenes?: string[] | undefined
 }
 
 export function borradorVacio(puntos: number): Borrador {
@@ -40,6 +45,7 @@ export function borradorVacio(puntos: number): Borrador {
     nota: '',
     marcas: Array.from({ length: puntos }, () => false),
     notas: Array.from({ length: puntos }, () => ''),
+    imagenes: [],
   }
 }
 
@@ -51,7 +57,7 @@ export function puedeEnviar(
   const elegida = b.opcion !== null && (b.opcion !== OTRO || b.otro.trim() !== '' || b.nota.trim() !== '')
   if (q.puntos.length > 0) return elegida || tieneAlgo(b)
   if (q.opciones.length > 0) return elegida
-  return b.nota.trim() !== ''
+  return b.nota.trim() !== '' || (b.imagenes?.length ?? 0) > 0
 }
 
 /** ¿El borrador dice algo? (para guardarlo a medias) */
@@ -61,6 +67,7 @@ export function tieneAlgo(b: Borrador): boolean {
     b.otro.trim() !== '' ||
     b.nota.trim() !== '' ||
     b.marcas.some(Boolean) ||
-    b.notas.some((n) => n.trim() !== '')
+    b.notas.some((n) => n.trim() !== '') ||
+    (b.imagenes?.length ?? 0) > 0
   )
 }

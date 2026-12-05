@@ -351,3 +351,39 @@
 .error-script-q {
   flex-basis: 100%;
 }
+
+/* Las imágenes pegadas en una respuesta (R-158): una fila de miniaturas, con su ✕ mientras se escribe. */
+.imagenes-q {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+.imagen-q {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+.imagen-q img {
+  display: block;
+  min-width: 96px;
+  min-height: 64px;
+  max-width: 240px;
+  max-height: 160px;
+  object-fit: contain; /* una imagen chica no queda debajo de su ✕ */
+  background: var(--tarjeta);
+  border-radius: var(--radio-bloque);
+  border: 1px solid var(--borde);
+}
+.imagen-q .falta-imagen {
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}
+.imagen-q .quitar-imagen {
+  position: absolute;
+  top: var(--esp-1);
+  right: var(--esp-1);
+  background: var(--elevado);
+}

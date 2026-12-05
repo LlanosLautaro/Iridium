@@ -91,6 +91,15 @@ Las maquetas son HTML con scripts que escribe la IA en un proyecto: se muestran 
 4. Se dibuja a 1440×900 y se achica con `transform: scale()`; no recibe el ratón (lo toma la tarjeta de encima, que agranda). Solo cargan las que se ven (`IntersectionObserver`); las que salen de la vista hace rato se descargan.
 5. **Con una dirección puesta** (DI-I4) la base es `maqueta://<id>/~<dirección>/`: el `../tokens.css` de cada maqueta pide `/~<dirección>/tokens.css` y el protocolo devuelve `direcciones/<dirección>.css` (lo demás, lo de siempre; un nombre con `..` no se sirve). Hoy y la dirección lado a lado son dos `iframe` con dos bases. La huella de la miniatura suma la de la dirección: si la IA la cambia, se recarga.
 
+### Las miniaturas como capturas (T-170, D-275)
+Lo que muestra el lienzo (y la miniatura de Piezas en Sistema) es la **captura** de cada maqueta; el `iframe` de arriba queda para mientras no la hay.
+1. Cuando una miniatura se ve, pide `capturaMaqueta(url, huella)`: la dirección `maqueta://<id>/<archivo>` (con la dirección puesta, `~<dirección>/`) y su huella (la de la maqueta y lo que usa, más la de la dirección). El proceso principal solo atiende una dirección que el protocolo serviría (`MaquetasAbiertas.archivoDe`).
+2. `infra/diseno/capturas.ts` busca `miniaturas/<id>/<prefijo>-<huella>.jpg` en los datos de Iridium (el prefijo, la huella de la dirección). Si está, la devuelve como `data:` (la política de la ventana ya deja `img-src data:`). Si no, la pone en la cola y devuelve cuando está.
+3. La cola va de a una y **la última pedida primero** (la que se está mirando); un pedido repetido espera la misma y pasa adelante. Al guardar una, se borran las de otra huella de la misma maqueta.
+4. `infra/diseno/fotografo.ts` la saca en una `BrowserWindow` escondida y fuera de pantalla (`offscreen`) a 1440×900, sin Node ni preload, muda, sin abrir ventanas ni navegar; `index.ts` cancela todo pedido suyo que no sea `maqueta:` o `data:`, además de la política de contenido de siempre. Espera las letras y dos cuadros, captura, achica a 800 px de ancho (el doble de la miniatura grande) y guarda en JPEG (unos 27 KB). Una que no termina en 10 s no se guarda y la ventana se rehace. Se cierra a los 20 s sin trabajo.
+5. En la miniatura: si la guardada no llega en 150 ms, se muestra viva mientras se saca; al llegar, la imagen reemplaza al `iframe`. Si cambió la huella y ya había una imagen, queda la de antes hasta que llega la nueva. Si no se pudo sacar, queda viva. Fuera de Diseño (las maquetas descargadas, paso 8) no se pide ninguna y la imagen se queda.
+6. **Medido** (`tools/medir-miniaturas.ts`, las 72 maquetas de Iridium, 2026-12-05) › Riesgos.
+
 ### La grande: `<webview>` con `file://`
 La extensión de la Revisión solo entra en el marco principal de una página `file://` o local (`all_frames: false`, y no acepta esquemas propios): para que `F8` ande, la grande es un `<webview>` con la dirección `file://` de la maqueta, en la sesión donde el ayudante cargó la extensión (S-4: la extensión entra, los clics andan, `F8` abre el modo comentar y la captura sale).
 - La ventana de Iridium pasa a tener `webviewTag: true`, con estas reglas en `src/main/index.ts`:
@@ -198,6 +207,7 @@ No hay plugins (`05-arquitectura.md` › Puntos de extensión).
 
 ## Datos
 - **`docs/diseno/`** en cada proyecto (› El formato). Lo escribe la IA; Iridium, solo lo de DI-I4.
+- **`miniaturas/<id>/`** en los datos del Centro: la captura de cada maqueta (› Las miniaturas como capturas). Se puede borrar: se vuelven a sacar.
 - **`diseno.json`** en los datos del Centro: `{ "<ruta del proyecto>": { "<archivo>": "<huella vista>" } }`. Se puede perder: todo vuelve a contar como visto.
 - **`R-n.md`** suma el campo `**Maqueta:**` (› F8 sobre una maqueta).
 
@@ -210,12 +220,14 @@ Hereda P2 (`05-arquitectura.md` › Seguridad). Lo propio del módulo:
 | Una maqueta no sale a internet | Miniaturas: política de contenido sin `connect-src` ni orígenes de afuera. La grande: los pedidos de ese `webview` que no sean `file://` de su `docs/diseno/` o la extensión se cancelan. El control marca lo que apunte a la red |
 | Ni lee otros archivos de la PC | El protocolo solo sirve `docs/diseno/` del proyecto abierto (sin `..`). La grande solo navega dentro de su `docs/diseno/`; un `file://` de afuera se cancela |
 | `webviewTag` no abre una puerta | `will-attach-webview` rehace sus opciones y rechaza cualquier dirección que no sea una maqueta |
+| La captura no abre otra puerta | La ventana escondida de las capturas tiene las reglas de una miniatura: sin Node ni preload, sin navegar ni abrir ventanas, solo pedidos `maqueta:` y `data:`; el puente solo saca direcciones que el protocolo serviría |
 | Iridium no pisa ni borra sin aviso | Lo que escribe en `docs/diseno/` sale de un botón con su cuadro; lo borrado va a la papelera; lo demás, Git |
 
 ## Pruebas
 - **Lógica (Vitest):** el índice (tabla, rotos, pendientes de pasar con fechas), los tokens y sus grupos (con `negro.css` y `docs/ui/tokens.css`), las referencias de una maqueta, cada regla del control con su muestra mal escrita, el protocolo (`..`, otro proyecto, un id que no se abrió, un archivo que no está), el proyecto de un comentario hecho en una maqueta (antes que la carpeta del ayudante) y el texto de cada pedido.
 - **Muestra:** `tests/muestras/diseno/` con un `docs/diseno/` chico (tres maquetas, una rota, piezas y una dirección) para la app abierta.
 - **La app abierta (Playwright, motor falso):** las miniaturas cargan agrupadas; cambiar un archivo la redibuja con su punto; la rota muestra el motivo; agrandar, tocar algo de la maqueta, las flechas y Esc; un enlace a otra maqueta cambia la cabecera; una maqueta que pide algo a internet no lo recibe; Sistema muestra los colores y la letra; Pedírselo a la IA llega a la conversación con el cuadro antes. `F8` sobre una maqueta, con `IRIDIUM_AYUDANTE=1`: el `R-n` llega al proyecto de la maqueta con su campo **Maqueta** y la captura.
+- **Las capturas (T-170):** `tests/t170-capturas.test.ts` (la clave, la guardada sin sacarla, la huella nueva que reemplaza, la cola, lo que no es una maqueta); en la app, `di1-diseno.spec.ts` (la captura con el fondo de los tokens, la que pide algo a la red, la que se vuelve a sacar al cambiar y, con Iridium abierto de nuevo, ninguna viva) y `di4-direcciones.spec.ts` (con una dirección, el color de su captura).
 - **Que no rompa el resto:** `pnpm test`, `pnpm e2e`, `pnpm typecheck`, `pnpm lint`; en DI-I3 además la tanda 5 (`tools/accesibilidad.ts`) en AA y las capturas de antes y ahora.
 
 ## Cambios requeridos en el núcleo
@@ -241,6 +253,6 @@ En el orden de Q-151 (D-106). Cada una cierra con sus pruebas, capturas y una `Q
 | DI-I4 | Otra versión y Probar una dirección: lado a lado, quedarse con una, elegir o descartar | Dos versiones de la Bandeja lado a lado y una dirección sobre todo el lienzo |
 
 ## Riesgos
-- **Muchas maquetas vivas a la vez** pesan: se cargan solo las que se ven. Se mide en DI-I1 con las 30 de Iridium (que la primera fila aparezca en menos de un segundo).
+- **Muchas maquetas vivas a la vez** pesan: se cargan solo las que se ven. Se mide en DI-I1 con las 30 de Iridium (que la primera fila aparezca en menos de un segundo). Con las capturas (D-275) deja de pesar: medido con las 72 de Iridium, vivas, la primera vista tardaba 0,93 s, con todas cargadas sumaban unos 550 MB y 16 % de procesador; como imagen, la primera vista tarda 0,09 s al volver y 0,34 s con Iridium abierto de nuevo, con unos 60 MB más que antes de entrar y sin procesador. La primera vez de todas, mientras se sacan, la primera vista tarda 2,9 s y todas quedan sacadas a los 18 s.
 - **`webviewTag`** es una superficie más de Electron: la cubren las reglas de `will-attach-webview` y de navegación, con su prueba.
 - **La fecha de modificación** decide qué está pendiente de pasar: un `git checkout` la cambia y la maqueta vuelve a contarse como pendiente. Es un falso pendiente, no una pérdida; se acepta.

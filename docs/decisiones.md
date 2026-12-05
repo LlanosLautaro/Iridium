@@ -4696,6 +4696,17 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** usar la carpeta primero ahorra crear la copia e instalar dependencias en cada paso; cerrar la copia al terminar evita copias olvidadas (unos 400 MB cada una en Iridium); con el orden de siempre, las copias se abren justo en el proyecto con mucho por hacer, que es lo que pidió D-271.
 **Consecuencias:** dos iteraciones, PA-I8 (el motor) y PA-I9 (lo que se ve), las dos sin decisiones del usuario; después, la prueba (Q-387 se hace con esto). La instrucción de una sesión con otra IA en el mismo proyecto avisa que una prueba que falla por tiempo se repite sola antes de buscar el error.
 
+## D-275 — Las miniaturas de Diseño son capturas
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Diseño
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-170 (R-140): las miniaturas eran cada maqueta viva achicada y tardaban en aparecer. La ruta pedía medir antes cuánto se gana. Medido con las 72 maquetas de Iridium (`tools/medir-miniaturas.ts`): vivas, la primera vista tarda 0,93 s, con todas cargadas suman unos 550 MB y gastan 16 % de procesador (sus animaciones); un prototipo de capturas sacaba cada una en 0,24 s, pesaba 27 KB, y todas como imagen se veían en 0,06 s con unos 70 MB y sin procesador.
+**Decisión:** cada miniatura es una captura de su maqueta. Iridium la saca de fondo, en una ventana escondida, la primera vez que la maqueta se ve y cada vez que cambia ella o lo que usa (tokens, piezas, la dirección puesta); la guarda en los datos de Iridium (`miniaturas/`) y desde ahí la muestra. Mientras una no tiene captura, se ve viva como antes; cuando cambia, queda la de antes hasta que llega la nueva (unos 0,3 s). Lo agrandado, las versiones lado a lado y la grande siguen vivos.
+**Motivo:** la ganancia es grande y no se pierde nada: lo que se usa (tocar, navegar, comentar) siempre fue en la grande; en la miniatura solo se mira.
+**Consecuencias:** las capturas se sacan de a una, la que se está mirando primero; 72 maquetas nuevas tardan unos 17 s la primera vez, de fondo. La ventana escondida tiene las mismas reglas que una miniatura (sin Node, sin red, sin salir de la maqueta) y se cierra a los 20 s sin trabajo. Una animación queda en su primer cuadro.
+
 ## D-276 — El control a pedido, por un tubo de Iridium
 - **Fecha:** 2026-12-05
 - **Ámbito:** general (el control y el framework)

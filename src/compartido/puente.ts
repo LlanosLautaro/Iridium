@@ -754,6 +754,8 @@ export interface PendienteVista {
   scripts: ScriptVista[]
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
+  /** Las imágenes del borrador (R-158) como `data:`, por su ruta (`Q-n/archivo`); la que falta no está. */
+  imagenes: Record<string, string>
   /** Huella de la respuesta en el disco cuando se leyó: si cambia afuera, no se pisa sin preguntar. */
   huella: string
   /** El módulo del que es la pregunta (D-063); null si es del núcleo (`docs/estado.md`). */
@@ -1241,6 +1243,7 @@ export const CANALES = {
   instalarPc: 'capacidades:instalar-pc',
   pendientes: 'pendientes:proyecto',
   responder: 'pendientes:responder',
+  pegarImagenRespuesta: 'pendientes:pegar-imagen',
   aMedias: 'pendientes:a-medias',
   documento: 'pendientes:documento',
   documentos: 'docs:lista',
@@ -1376,6 +1379,7 @@ export const CANALES = {
   skillsProyecto: 'proyecto:skills',
   abrirDiseno: 'diseno:abrir',
   marcarVista: 'diseno:marcar-vista',
+  capturaMaqueta: 'diseno:captura',
   citaDiseno: 'diseno:cita',
   quedarmeConVersion: 'diseno:quedarme-version',
   elegirDireccion: 'diseno:elegir-direccion',
@@ -1520,6 +1524,8 @@ export interface ApiIridium {
   pendientes(ruta: string): Promise<PendientesProyecto>
   /** Escribe `docs/respuestas/Q-n.md` (H-10, H-11). */
   responder(ruta: string, pedido: PedidoResponder): Promise<ResultadoResponder>
+  /** Guarda una imagen pegada en la respuesta de una pregunta (R-158), en `docs/respuestas/Q-n/`. */
+  pegarImagenRespuesta(ruta: string, codigo: string, mime: string, base64: string): Promise<ImagenPegada>
   /** Lo escrito en el cuadro de cada conversación y no enviado, por ruta (D-060): sobrevive a cerrar Iridium. */
   leerEscritos(): Promise<Record<string, EscritoGuardado>>
   /** Guarda lo escrito en el cuadro de la conversación, con sus adjuntos; vacío, lo borra. */
@@ -1652,7 +1658,6 @@ export interface ApiIridium {
    * proyecto igual que el remoto.
    */
   quedarmeConElRemoto(ruta: string): Promise<ResultadoGit>
-  /** Descartar los cambios de un archivo sin commit (T-172): vuelve al último commit; lo de antes queda en un stash. */
   /** Los archivos que cambiaron esta PC y la nube a la vez (T-174): trae lo de la nube, sin tocar la carpeta. */
   choquesGit(ruta: string): Promise<ChoquesGit>
   /**
@@ -1660,6 +1665,7 @@ export interface ApiIridium {
    * lo demás se junta solo, se hace el commit y se sube.
    */
   juntarEligiendo(ruta: string, elecciones: Record<string, EleccionArchivo>): Promise<ResultadoGit>
+  /** Descartar los cambios de un archivo sin commit (T-172): vuelve al último commit; lo de antes queda en un stash. */
   descartarArchivo(ruta: string, archivo: string): Promise<ResultadoGit>
   /** Recuperar algo guardado aparte (T-173): lo vuelve a poner como cambios sin commit y lo saca de la lista. */
   recuperarGuardado(ruta: string, hash: string): Promise<ResultadoGit>
@@ -1752,6 +1758,11 @@ export interface ApiIridium {
   abrirDiseno(ruta: string): Promise<VistaDiseno>
   /** Agrandar una maqueta la marca vista (DS-3: se va el punto). */
   marcarVista(ruta: string, archivo: string): Promise<void>
+  /**
+   * La captura de una miniatura (T-170) como `data:`: la guardada si ya está con esa huella; si no, la saca (null si no
+   * pudo). Con `soloGuardada`, no la saca.
+   */
+  capturaMaqueta(url: string, huella: string, soloGuardada?: boolean): Promise<string | null>
   /**
    * El texto de un pedido de Diseño, para citarlo en la conversación sin mandarlo (D-196). De otra versión, también el
    * archivo que va a escribir la IA (`versiones/bandeja/b.html`), para mostrar su lugar mientras tanto.

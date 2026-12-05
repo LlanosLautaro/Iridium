@@ -117,6 +117,13 @@
   - [ ] La flecha del renglón lo manda ya y la IA lo toma en lo que está haciendo
   - [ ] **Editar** lo vuelve al cuadro y la ✕ lo quita
   - [ ] Si tocás **Detener**, dice «Sin mandar» y no sale hasta que toques la flecha
+- **Q-407 — Mirá las miniaturas de Diseño como capturas**
+  Tipo: prueba · Frente: Diseño
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), en Diseño de Iridium. T-170, D-275: cada miniatura es ahora la imagen de su maqueta; la primera vez se ve viva unos segundos mientras se saca.
+  - [ ] La segunda vez que entrás a Diseño, las miniaturas aparecen enseguida
+  - [ ] Se ven nítidas, igual que la maqueta
+  - [ ] Si la IA cambia una maqueta, su miniatura se pone al día sola
+  - [ ] Al agrandar una, sigue viva y se puede tocar
 - **Q-406 — Mirá los textos y el resalte nuevos de la demo**
   Tipo: prueba · Frente: Demo
   Contexto: en Diseño › Demo (propuesta), desde «Demo 1» hasta el cierre, tocando lo que pide cada globo. Los textos se rehicieron con `research/textos-de-guias.md` (T-190); el resalte es la bolita que pediste en Q-394 (T-191). Lo que no tildaste en Q-394 vuelve acá.

@@ -175,6 +175,11 @@ export const EsquemaBorrador = z
     nota: z.string().max(100_000),
     marcas: z.array(z.boolean()).max(200),
     notas: z.array(z.string().max(10_000)).max(200),
+    /** Las imágenes pegadas (R-158): `Q-n/archivo.ext`, dentro de `docs/respuestas/`. */
+    imagenes: z
+      .array(z.string().regex(/^Q-[1-9]\d{0,5}\/[\w.-]{1,80}$/))
+      .max(50)
+      .optional(),
   })
   .strict()
 

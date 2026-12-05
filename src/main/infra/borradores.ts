@@ -12,6 +12,7 @@ const EsquemaBorrador = z.object({
   nota: z.string(),
   marcas: z.array(z.boolean()),
   notas: z.array(z.string()),
+  imagenes: z.array(z.string()).optional(),
 })
 
 const Guardado = z.object({

@@ -109,7 +109,7 @@ test.afterEach(async () => {
   await rm(base, { recursive: true, force: true, maxRetries: 5 })
 })
 
-test('el lienzo: las maquetas vivas por sección, la rota con su motivo y el redibujo con su punto (DS-3)', async () => {
+test('el lienzo: las maquetas por sección, como capturas que se ponen al día solas, la rota con su motivo y el redibujo con su punto (DS-3)', async () => {
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win, 'Alfa')
   await expect(diseno.locator('.di-grupo-t')).toHaveText(['Notas 2', 'Cuenta 2'])
@@ -118,19 +118,12 @@ test('el lienzo: las maquetas vivas por sección, la rota con su motivo y el red
   await expect(diseno.locator('.di-mini[data-archivo="pantallas/ajustes.html"] .di-motivo')).toHaveText(
     'Falta ../piezas-que-falta.css',
   )
-  // Las demás, vivas en su iframe con los tokens del proyecto.
-  const lista = () => win.frames().find((f) => f.url().includes('pantallas/lista.html'))
-  await expect.poll(() => lista()?.title()).toBe('Lista')
-  expect(await lista()?.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)')
-  // Ni la miniatura que pide cosas a la red las recibe (la política de contenido).
-  await expect
-    .poll(() =>
-      win
-        .frames()
-        .find((f) => f.url().includes('pantallas/red.html'))
-        ?.title(),
-    )
-    .toBe('Red cargada')
+  // Las demás, como captura (T-170): Iridium las dibuja con los tokens del proyecto (el fondo negro) y guarda la imagen.
+  const captura = (archivo: string) => diseno.locator(`.di-mini[data-archivo="${archivo}"] img[data-captura]`)
+  await expect(captura('pantallas/lista.html')).toBeVisible({ timeout: 10_000 })
+  expect(await pixel(captura('pantallas/lista.html'))).toEqual({ ancho: 800, oscuro: true })
+  // También la que pide cosas a la red: se dibuja sin que le llegue nada (la política de contenido; abajo, el servidor).
+  await expect(captura('pantallas/red.html')).toBeVisible({ timeout: 10_000 })
   await win.screenshot({ path: 'test-results/di1-lienzo.png' })
 
   // Con el teclado, el lienzo es una sola parada: Tab entra a una miniatura y las flechas, Inicio y Fin recorren
@@ -157,16 +150,51 @@ test('el lienzo: las maquetas vivas por sección, la rota con su motivo y el red
   const archivo = join(raiz, 'Alfa', 'docs', 'diseno', 'pantallas', 'lista.html')
   await writeFile(
     archivo,
-    (await readFile(archivo, 'utf8')).replace('<title>Lista</title>', '<title>Lista nueva</title>'),
+    (await readFile(archivo, 'utf8')).replace(
+      '<title>Lista</title>',
+      '<title>Lista nueva</title><style>html, body { background: #fff }</style>',
+    ),
   )
   const mini = diseno.locator('.di-mini[data-archivo="pantallas/lista.html"]')
+  const antes = await captura('pantallas/lista.html').getAttribute('src')
   await expect(mini.locator('.di-punto')).toBeVisible({ timeout: 10_000 })
-  await expect.poll(() => lista()?.title()).toBe('Lista nueva')
+  // La captura se vuelve a sacar sola.
+  await expect
+    .poll(() => captura('pantallas/lista.html').getAttribute('src'), { timeout: 10_000 })
+    .not.toBe(antes)
+  expect(await pixel(captura('pantallas/lista.html'))).toEqual({ ancho: 800, oscuro: false })
   await expect(diseno.locator('.di-punto')).toHaveCount(1)
   await win.screenshot({ path: 'test-results/di1-punto.png' })
   expect(pedidosAfuera).toEqual([])
   await app.close()
+
+  // Con Iridium abierto de nuevo, las miniaturas son las capturas guardadas: ninguna maqueta se carga viva.
+  // (Se vuelve a abrir en el proyecto de antes, D-060.)
+  const otra = await abrir()
+  await otra.win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Diseño' })
+    .click()
+  const d2 = otra.win.locator('[data-seccion="diseno"]')
+  await expect(d2.locator('.di-mini img[data-captura]')).toHaveCount(3, { timeout: 5000 })
+  await otra.win.waitForTimeout(500)
+  expect(otra.win.frames().filter((f) => f.url().startsWith('maqueta:'))).toEqual([])
+  await otra.app.close()
 })
+
+/** El ancho natural de una captura y si su rincón de abajo a la derecha es oscuro (el fondo de los tokens). */
+function pixel(img: ReturnType<Page['locator']>) {
+  return img.evaluate(async (i: HTMLImageElement) => {
+    await i.decode()
+    const c = document.createElement('canvas')
+    c.width = i.naturalWidth
+    c.height = i.naturalHeight
+    const x = c.getContext('2d') as CanvasRenderingContext2D
+    x.drawImage(i, 0, 0)
+    const [r = 255, g = 255, b = 255] = x.getImageData(c.width - 20, c.height - 20, 1, 1).data
+    return { ancho: i.naturalWidth, oscuro: r < 24 && g < 24 && b < 24 }
+  })
+}
 
 test('la grande: se usa, un enlace lleva a otra maqueta, las flechas y Esc; nada sale a la red (DS-4, DS-12)', async () => {
   const { app, win } = await abrir()
@@ -258,16 +286,9 @@ test('Sistema: los colores, la letra, los tamaños y las piezas vivas (DS-13)', 
   await expect(accion.locator('.di-ficha-t')).toContainText('alto-control')
   await expect(piezas.locator('.di-ficha-t .roto')).toHaveCount(0)
   await piezas.locator('.di-fichas').screenshot({ path: 'test-results/t62-fichas.png' })
-  // Las miniaturas cargan al verse: Piezas queda abajo del todo.
+  // Las miniaturas cargan al verse: Piezas queda abajo del todo (como captura, T-170).
   await piezas.scrollIntoViewIfNeeded()
-  await expect
-    .poll(() =>
-      win
-        .frames()
-        .find((f) => f.url().includes('piezas.html'))
-        ?.title(),
-    )
-    .toBe('Piezas')
+  await expect(diseno.locator('.di-marco img[data-captura$="piezas.html"]')).toBeVisible({ timeout: 10_000 })
   await win.screenshot({ path: 'test-results/di1-sistema.png' })
   await app.close()
 })

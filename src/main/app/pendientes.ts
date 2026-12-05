@@ -1,6 +1,7 @@
 // Casos de uso de Pendientes (I-3, H-9, H-10, H-11, F-3): los pendientes de un proyecto con lo que citan, responder
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
+import { join } from 'node:path'
 import type {
   CitaVista,
   PedidoResponder,
@@ -15,11 +16,19 @@ import { leerTipo } from '../core/pendientes'
 import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
 import { esRutaDeDocumento } from '../core/visor/documentos'
 import type { PreguntaLeida } from '../core/visor/preguntas'
-import { estadoDe, huellaDe, leerRespuestaDe, rutaRespuesta } from '../core/visor/respuestas'
+import {
+  CARPETA_RESPUESTAS,
+  estadoDe,
+  huellaDe,
+  leerRespuestaDe,
+  rutaRespuesta,
+} from '../core/visor/respuestas'
 import { RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { ArchivoBorradores } from '../infra/borradores'
 import { escribirRespuesta, leerSiExiste } from '../infra/documentos'
+import type { ImagenPegada } from '../../compartido/notas'
 import { Documentos } from './documentos'
+import { esImagenEn, guardarImagenPegada, imagenesComoUrl } from './notas'
 import { type DocumentosProyecto, motivo } from './visor'
 
 const numero = (codigo: string) => Number(codigo.slice(2))
@@ -93,6 +102,11 @@ export class Pendientes {
       }
     }
     const tipo = leerTipo(q.contexto)
+    const imagenes = await imagenesComoUrl(
+      join(ruta, ...CARPETA_RESPUESTAS.split('/')),
+      borrador.imagenes ?? [],
+      (r) => esImagenEn(q.codigo, r),
+    )
     return {
       codigo: q.codigo,
       pregunta: q.pregunta,
@@ -105,6 +119,7 @@ export class Pendientes {
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
       scripts: scriptsCitados(d, [texto, ...puntos], documento, q.codigo),
       borrador,
+      imagenes,
       huella: huellaDe(respuesta, q.pregunta),
       // El de su línea `Frente:` (OR-3); sin ella, el del `estado.md` donde está escrita (D-063).
       frente: tipo.frente ?? frenteDe(d, documento),
@@ -150,6 +165,25 @@ export class Pendientes {
     }
   }
 
+  /**
+   * Una imagen pegada en la respuesta de una pregunta abierta (R-158): `docs/respuestas/Q-n/AAAA-MM-DD-n.<ext>`, sin
+   * pisar ninguna. Devuelve su ruta relativa a `docs/respuestas/`, la que va en la respuesta. Una ya procesada no.
+   */
+  async pegarImagen(ruta: string, codigo: string, mime: string, base64: string): Promise<ImagenPegada> {
+    try {
+      const d = await this.documentos(ruta)
+      const leida = d.preguntasLeidas().find((x) => x.pregunta.codigo === codigo)
+      if (!leida) return { tipo: 'error', mensaje: `${codigo} ya no está entre las preguntas abiertas` }
+      const disco = (await leerSiExiste(ruta, rutaRespuesta(codigo)))?.texto ?? null
+      const enDisco = leerRespuestaDe(disco, codigo, leida.pregunta.pregunta)
+      if (estadoDe(enDisco) === 'procesada' && enDisco?.opcion !== PROVISIONAL)
+        return { tipo: 'error', mensaje: 'la IA ya procesó esta respuesta' }
+      return await guardarImagenPegada(join(ruta, ...CARPETA_RESPUESTAS.split('/')), codigo, mime, base64)
+    } catch (e) {
+      return { tipo: 'error', mensaje: motivo(e) }
+    }
+  }
+
   /** Guarda el borrador fuera del proyecto (D-039). Vacío, lo borra. */
   async aMedias(ruta: string, codigo: string, borrador: Borrador): Promise<PendienteVista | null> {
     const d = await this.documentos(ruta)
@@ -186,6 +220,7 @@ function frenteDe(d: DocumentosProyecto, documento: string): string | null {
 function ajustar(b: Borrador, puntos: number): Borrador {
   return {
     ...b,
+    imagenes: b.imagenes ?? [],
     marcas: Array.from({ length: puntos }, (_, i) => b.marcas[i] ?? false),
     notas: Array.from({ length: puntos }, (_, i) => b.notas[i] ?? ''),
   }

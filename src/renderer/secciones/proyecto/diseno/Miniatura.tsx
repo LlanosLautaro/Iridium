@@ -1,5 +1,7 @@
-// Una maqueta viva y achicada en el lienzo (DS-3, S-4): un `iframe` aislado (sin `allow-same-origin`) que carga por
-// `maqueta://` y no recibe el ratón: tocarla la agranda. Solo carga cuando está a la vista. Rota, muestra el motivo.
+// Una maqueta achicada en el lienzo (DS-3, S-4): su captura (T-170), que Iridium saca la primera vez y vuelve a sacar
+// cuando cambia la maqueta o lo que usa; mientras no la tiene, la maqueta viva en un `iframe` aislado (sin
+// `allow-same-origin`) que carga por `maqueta://`. No recibe el ratón: tocarla la agranda. Solo carga cuando está a la
+// vista. Rota, muestra el motivo.
 // Si tiene otras versiones (DI-I4), lo dice junto al nombre; una versión nueva sin mirar también lleva el punto.
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { MaquetaVista } from '../../../../compartido/diseno'
@@ -37,6 +39,36 @@ export function Miniatura({
   const vivas = useContext(MaquetasVivas)
   const [aLaVista, setALaVista] = useState(false)
   const escala = ancho / ANCHO_MAQUETA
+  const url = `${base}${maqueta.archivo}`
+  /** La última captura que llegó (aunque sea de una huella anterior: mientras llega la nueva, se ve la de antes). */
+  const [captura, setCaptura] = useState<{ url: string; datos: string } | null>(null)
+  /** Sin captura todavía (o si no se pudo sacar), la maqueta viva. */
+  const [viva, setViva] = useState(false)
+  const hayCaptura = useRef(false)
+
+  useEffect(() => {
+    // Fuera de Diseño (las maquetas descargadas) se queda la imagen que había: no se saca ninguna.
+    if (!aLaVista || maqueta.rota || !vivas) return
+    let vale = true
+    // Si la guardada no llega enseguida, es que hay que sacarla: mientras tanto, viva (o la captura de antes, si cambió).
+    const espera = setTimeout(() => vale && !hayCaptura.current && setViva(true), 150)
+    window.iridium
+      .capturaMaqueta(url, maqueta.huella)
+      .then((d) => {
+        if (!vale) return
+        clearTimeout(espera)
+        if (d) {
+          hayCaptura.current = true
+          setCaptura({ url, datos: d })
+          setViva(false)
+        } else setViva(true)
+      })
+      .catch(() => vale && setViva(true))
+    return () => {
+      vale = false
+      clearTimeout(espera)
+    }
+  }, [aLaVista, url, maqueta.huella, maqueta.rota, vivas])
 
   useEffect(() => {
     const el = marco.current
@@ -74,13 +106,16 @@ export function Miniatura({
       >
         {maqueta.rota ? (
           <span className="di-motivo">{maqueta.rota}</span>
+        ) : captura && !viva ? (
+          <img src={captura.datos} alt="" aria-hidden="true" draggable={false} data-captura={captura.url} />
         ) : (
           aLaVista &&
-          vivas && (
+          vivas &&
+          viva && (
             <iframe
               key={maqueta.huella}
               title={maqueta.nombre}
-              src={`${base}${maqueta.archivo}?v=${maqueta.huella}`}
+              src={`${url}?v=${maqueta.huella}`}
               sandbox="allow-scripts"
               tabIndex={-1}
               aria-hidden="true"
