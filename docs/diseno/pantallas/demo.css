@@ -21,6 +21,7 @@
 .globo-demo { position: absolute; z-index: 25; width: 300px; padding: var(--esp-3) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; gap: var(--esp-2); background: var(--elevado); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); box-shadow: var(--sombra-menu); animation: entra-menu var(--dur-entrada) var(--sale); }
 .globo-demo p { margin: 0; color: var(--texto); line-height: 1.5; }
 .globo-demo p + p { color: var(--texto-2); font-size: var(--tam-chico); }
+.globo-demo p.accion { color: var(--texto); font-size: var(--tam-chico); font-weight: 600; } /* el «Tocá …» que cierra un globo de la vuelta por las secciones */
 .globo-demo .cab-globo { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--texto-3); }
 .globo-demo .puntos-pasos { display: inline-flex; gap: 4px; margin-left: auto; }
 .globo-demo .puntos-pasos i { width: 6px; height: 6px; border-radius: 50%; background: var(--borde-fuerte); }

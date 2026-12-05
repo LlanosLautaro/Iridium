@@ -978,8 +978,9 @@ Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 ·
 Tu nota en Q-387: que los frentes en paralelo arranquen solos durante el avance solo, sin abrirlos a mano ni vigilar que no choquen. Cuando un proyecto tiene pasos `sola` en frentes que no comparten nada (su «Toca»), el avance solo abre una copia por frente, hasta el máximo de «A la vez», y las junta al terminar. Primero la UX y el diseño técnico; la prueba de Q-387 se hace con esto.
 
 ## T-190 — Textos de la demo, más cortos y claros
-Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
+Estado: hecho · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
 Tu nota en Q-394: los globos tienen que ser más concisos y claros, sin mucho texto pero sin tratar a la persona como tonta. Investigar cómo se escriben las guías de primera vez (recorridos con globos) y reescribir el cartel y los once globos con eso; lo aprendido, en `research/`.
+Hecho el 2026-12-05: el cartel, los once globos, los cortes, el cierre y la fila de Ajustes, reescritos más cortos (una acción por globo y como mucho una línea más), en las maquetas y en `modulos/demo/ux.md`; lo investigado, en `research/textos-de-guias.md`. Se miran con el resalte nuevo (T-191).
 
 ## T-191 — El resalte de la demo: una bolita con estela
 Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
