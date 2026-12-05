@@ -983,8 +983,9 @@ Tu nota en Q-394: los globos tienen que ser más concisos y claros, sin mucho te
 Hecho el 2026-12-05: el cartel, los once globos, los cortes, el cierre y la fila de Ajustes, reescritos más cortos (una acción por globo y como mucho una línea más), en las maquetas y en `modulos/demo/ux.md`; lo investigado, en `research/textos-de-guias.md`. Se miran con el resalte nuevo (T-191).
 
 ## T-191 — El resalte de la demo: una bolita con estela
-Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
+Estado: hecho · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
 En lugar del borde que late, una bolita que recorre el borde de lo que hay que tocar, dejando una estela corta de bolitas. Primero en la maqueta; con «reducir movimiento» de Windows, queda quieto.
+Hecho el 2026-12-05: en las maquetas de la demo, lo que hay que tocar lo recorre una bolita en el acento con una estela de cuatro bolitas más chicas que se apagan, sobre un borde tenue; con «reducir movimiento», quieto (el borde entero, sin bolitas). Sirve también para el campo del nombre del paso 2. Se mira en Q-406.
 
 ## T-192 — Apagar al terminar ofrece también cerrar Iridium
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-396, T-186 · Tamaño: chico, sola

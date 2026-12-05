@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (rehecha como guía con Q-388, D-269; en Q-394, textos más cortos, hechos en T-190, y otro resalte, T-191) | `ux.md` |
+| 4. UX | en curso (rehecha como guía con Q-388, D-269; en Q-394, textos más cortos, T-190, y otro resalte, T-191, hechos; espera Q-406) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-05, el resalte nuevo** (avance solo, T-191): lo que hay que tocar ya no late: una bolita en el acento da vueltas por su borde dejando una estela corta de bolitas que se apagan, sobre un borde tenue; con «reducir movimiento» de Windows queda quieto, el borde entero en el acento. Va en una capa encima de la pantalla, así sirve también para el campo del nombre (paso 2). En las maquetas de la demo (`pantallas/demo.js` y `demo.css`), en `ux.md` y en el diseño técnico. Se miran los textos y el resalte en Q-406.
 **2026-12-05, los textos de la guía, más cortos** (avance solo, T-190): busqué cómo se escriben estas guías (`research/textos-de-guias.md`: un globo, una acción de hasta unas 10 palabras y como mucho una línea más; explicar de más hace que la app parezca difícil) y reescribí el cartel, los once globos, los cortes, el cierre y la fila de Ajustes con eso, en las maquetas y en `ux.md`. Ejemplo: el paso 6 pasó de «Ya contestaste. Tocá **Continuar**, arriba de la conversación, para que la IA siga con lo que elegiste» más dos frases a «Tocá **Continuar** para que la IA arme la página» · «Tarda uno o dos minutos y te deja una prueba». En la vuelta por las secciones, el «Tocá …» que sigue va resaltado. Se miran junto con el resalte nuevo (T-191).
 **2026-12-04, tu mirada a la guía (Q-394):** la vuelta por Frentes, Ideas, Docs y Git sirve. Los textos tienen que ser más concisos y claros, sin tratar a la persona como tonta, investigando cómo se escriben estas guías (T-190), y el resalte pasa a una bolita que recorre el borde con su estela (T-191). Las demás casillas se vuelven a mirar con eso.
 **2026-12-04, la corrida con ideas libres** (avance solo, D-269 › 7): la ficha Demo ya está escrita (`core/demo-pedidos.ts`, la que usará la app) y corrió de verdad con tres ideas (panadería, banda, recetas) en Haiku y en Luna: las seis al primer intento, sin un aviso del control; preguntas sobre la idea con su formato, y con Continuar la página según lo elegido y la prueba con casillas. Haiku, hasta 94 s y casi nada del período de 5 horas; Luna, hasta 111 s y 1 % del mes gratis por corrida. Una vez Luna hizo una sola pregunta: el globo del paso 6 dice «Ya contestaste» en vez de «Contestaste las dos». La corrida de la panadería con Haiku queda para la grabada (`corrida/libres/`).
@@ -44,8 +45,8 @@
 - [x] Mirar las maquetas (T-82, Q-388: rehacerlas como guía, D-269)
 - [x] Mirar las maquetas de la guía (T-82, Q-394: la vuelta por las secciones, bien; los textos, más cortos, y otro resalte)
 - [x] Rehacer los textos de la guía, más cortos y claros, con lo que se sabe de escribir estas guías (T-190; `research/textos-de-guias.md`)
-- [ ] El resalte: una bolita que recorre el borde con su estela (T-191, chico, sola)
-- [ ] Mirar los textos y el resalte nuevos (T-82, chico)
+- [x] El resalte: una bolita que recorre el borde con su estela (T-191)
+- [ ] Mirar los textos y el resalte nuevos (T-82, chico, Q-406)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
@@ -70,5 +71,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-El resalte de la guía (T-191): una bolita que recorre el borde de lo que hay que tocar dejando una estela, en `diseno/pantallas/demo.css` (quieta con movimiento reducido); después, una `Q-n` de prueba para mirar los textos (T-190) y el resalte en las maquetas de la demo.
-**Leer antes:** `respuestas/Q-394.md`, `modulos/demo/ux.md` › Cómo hablan los globos, `research/textos-de-guias.md`.
+Esperar Q-406 (mirar los textos y el resalte nuevos en las maquetas de la demo); con lo que diga, ajustar `ux.md` y las maquetas o cerrar la UX y seguir con DE-I1.
+**Leer antes:** `respuestas/Q-406.md`, `modulos/demo/ux.md` › Cómo hablan los globos.

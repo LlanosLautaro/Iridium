@@ -47,12 +47,13 @@
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX: los textos, más cortos (T-190, hecho); sigue el resalte nuevo (T-191) y mirarlos; después DE-I1 | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX: los textos, más cortos (T-190), y el resalte nuevo (T-191), hechos; espera tu mirada, Q-406; después DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 1. Propuesta (T-182, D-272) | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, el resalte nuevo de la demo** (avance solo, Demo, T-191): lo que hay que tocar ya no late: una bolita da vueltas por su borde, en el acento, dejando una estela corta de bolitas que se apagan; con «reducir movimiento» queda quieto. Está en las maquetas de la demo, en Diseño, y lo mirás junto con los textos en Q-406.
 **2026-12-05, los textos de la demo, más cortos** (avance solo, Demo, T-190): busqué cómo se escriben las guías de primera vez y reescribí el cartel y los globos con eso: una acción por globo, de unas 10 palabras, y como mucho una línea más; sin introducciones ni explicar lo obvio. Por ejemplo, el paso 6 ahora dice «Tocá **Continuar** para que la IA arme la página» · «Tarda uno o dos minutos y te deja una prueba». Está en las maquetas de la demo, en Diseño; lo vas a mirar junto con el resalte nuevo (T-191).
 **2026-12-05, el avance solo ya abre frentes en paralelo, y se ve** (avance solo, En paralelo, PA-I8 y PA-I9, T-189): cuando el avance trabaja un frente de un proyecto y hay un paso `sola` de otro frente que no toca lo mismo, lo toma en una copia aparte; al terminar, lo de la copia queda en el proyecto y la copia se borra sola. El interruptor **Frentes en paralelo** está en Ajustes › Capacidades › Avance solo, prendido. La tarjeta de Inicio dice «▶ 2 avanzando solas · …» con los dos pasos (enteros al pasar el mouse); el selector de la conversación marca la copia del avance con el robot; el aviso al volver dice «en paralelo» en el renglón de la copia (y «no se pudo juntar», en ámbar, si quedó así), y **Frenar el avance** detiene todo lo del avance en ese proyecto. Probado con la app abierta en un proyecto de prueba. Se prueba en Q-405.
 **2026-12-05, cómo el avance solo abre frentes en paralelo** (avance solo, En paralelo, T-189, D-274): un paso va en la carpeta del proyecto, como hoy; si mientras tanto hay un paso `sola` de otro frente que no toca lo mismo, lo abre en una copia aparte, contando contra «A la vez». Al terminar, la copia se junta y se borra sola. Un interruptor nuevo en Ajustes, **Frentes en paralelo**, prendido de entrada; la tarjeta dirá «▶ 2 avanzando solas». Sigue construirlo (PA-I8 y PA-I9), sin decisiones tuyas.
@@ -90,6 +91,15 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-406 — Mirá los textos y el resalte nuevos de la demo**
+  Tipo: prueba · Frente: Demo
+  Contexto: en Diseño › Demo (propuesta), desde «Demo 1» hasta el cierre, tocando lo que pide cada globo. Los textos se rehicieron con `research/textos-de-guias.md` (T-190); el resalte es la bolita que pediste en Q-394 (T-191). Lo que no tildaste en Q-394 vuelve acá.
+  - [ ] En cada paso se entiende qué tocar sin buscar: la bolita y la primera frase del globo
+  - [ ] La bolita con su estela se ve como pediste y no distrae del globo
+  - [ ] Los textos se entienden, cortos y sin tratarte como tonto
+  - [ ] En el paso 3 se entiende que escribís tu idea y que la ficha Demo va con tu mensaje
+  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
+  - [ ] Que la versión grabada siga con la panadería de ejemplo te parece bien
 - **Q-405 — Probá el avance solo con dos frentes a la vez**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión) y **Frentes en paralelo** prendido (Ajustes › Capacidades › Avance solo, con «A la vez» en 2 o más). Hace falta un proyecto con dos frentes con pasos `sola` que no tocan lo mismo (en Frentes dicen «Puede ir a la vez con …»); dejalo avanzar solo un rato. Es la prueba que quedaba de Q-387. `modulos/paralelo/ux.md` › Parte 4.
@@ -161,8 +171,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: el resalte de la Demo (T-191), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) y del avance solo con dos frentes a la vez (Q-405).
+Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) y la mirada a los textos y el resalte de la demo (Q-406).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

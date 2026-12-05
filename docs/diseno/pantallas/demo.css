@@ -1,6 +1,6 @@
 /* La demo de la primera vez (frente Demo, T-82, D-261, D-269): el cartel que la ofrece en Inicio, el globo que va
    diciendo qué tocar en cada paso y la marca alrededor de lo que se espera que toque. Solo con los tokens: el globo es un
-   menú que habla (el elevado, la sombra del menú y su radio); la marca, un borde en el acento que late. */
+   menú que habla (el elevado, la sombra del menú y su radio); la marca, una bolita en el acento que recorre el borde. */
 
 /* ── El cartel de Inicio ── en una PC sin proyectos ocupa el lugar de la grilla vacía; con «Ahora no» no vuelve. */
 .cartel-demo { max-width: 620px; margin: var(--esp-6) auto 0; padding: var(--esp-5) var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-tarjeta); }
@@ -47,12 +47,23 @@
 .globo-demo.corte::before { border-color: var(--error-borde); }
 .globo-demo.tarda::before { border-color: var(--espera-borde); }
 
-/* ── La marca ── lo que se espera que toque lleva un borde en el acento, que late despacio (se abre y se cierra) (Q-388: que se
-   vea solo qué tocar); con movimiento reducido, quieto. */
-.senalado { position: relative; z-index: 24; outline: 2px solid var(--acento); outline-offset: 3px; border-radius: var(--radio-control); animation: late-marca 1.6s var(--sale) infinite; }
-@keyframes late-marca { 50% { outline-offset: 6px; } }
+/* ── La marca ── lo que se espera que toque (.senalado) lo recorre una bolita en el acento con una estela corta de bolitas
+   que se apagan (Q-394, T-191: que se vea solo qué tocar, sin un borde que late). La dibuja demo.js en una capa encima de
+   la pantalla (.resalte-demo), así sirve también para un campo; debajo, la pista: el mismo borde, tenue. Con movimiento
+   reducido, quieto: la pista entera y sin bolitas. */
+.senalado { position: relative; z-index: 24; }
+.resalte-demo { position: fixed; z-index: 32; pointer-events: none; } /* encima del globo y del velo de un cuadro (paso 2) */
+.resalte-demo svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.resalte-demo rect { fill: none; stroke: var(--acento); }
+.resalte-demo .pista { stroke-width: 1px; stroke-opacity: 0.3; }
+.resalte-demo .bolita { stroke-linecap: round; stroke-dasharray: 0 calc(var(--largo) * 1px); animation: recorre-marca var(--vuelta, 2.4s) linear infinite; }
+@keyframes recorre-marca {
+  from { stroke-dashoffset: calc(var(--atras) * 1px); }
+  to { stroke-dashoffset: calc((var(--atras) - var(--largo)) * 1px); }
+}
+@media (prefers-reduced-motion: reduce) { .resalte-demo .bolita { display: none; } .resalte-demo .pista { stroke-width: 2px; stroke-opacity: 1; } }
 @keyframes gira { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .senalado, .globo-demo .trabajando .ic, .ruedita { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .globo-demo .trabajando .ic, .ruedita { animation: none; } }
 
 /* La parte de la demo arriba del globo: «Tu primer proyecto · 3 de 7» o «Conocer Iridium · 2 de 4». */
 .globo-demo .cab-globo b { font-weight: 600; color: var(--texto-2); }

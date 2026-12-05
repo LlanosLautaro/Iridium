@@ -16,7 +16,7 @@ Dos partes, para que no se sienta larga:
 - La primera línea es la acción, en blanco, de hasta unas 10 palabras («Tocá **Nuevo proyecto**.»). Debajo, en gris, como mucho una línea de hasta unas 15, solo si dice algo que no se ve (cuánto tarda, qué es la ★). Sin introducciones ni lo que la flecha ya muestra («arriba a la derecha»).
 - Habla Iridium, en voseo como el resto de la app («vamos a crear»); a la IA la nombra en tercera persona («la IA te dejó preguntas»), así no se confunde quién es quién.
 - Entendible antes que vendedor: nada de «potente» ni «increíble»; lo que pasa y para qué.
-- Lo que hay que tocar **late** con un borde en el acento (quieto con movimiento reducido); lo que se nombra sin tocarlo (la ficha Demo) lleva un borde punteado.
+- Lo que hay que tocar lo **recorre una bolita** en el acento, que da vueltas por su borde dejando una estela corta de bolitas que se apagan (Q-394, T-191); con movimiento reducido, quieto: el borde entero en el acento, sin bolitas. Donde la tabla dice «late», es esto. lo que se nombra sin tocarlo (la ficha Demo) lleva un borde punteado.
 
 ## Puntos de entrada y salida
 - **La primera vez, en una PC sin proyectos** (D-261): Proyectos muestra el cartel «¿Te muestro cómo se usa?» en lugar de la grilla vacía, con las dos partes, el modelo y cuánto gasta, **Cambiar**, **Ver la demo**, **Ver la versión grabada** y **Ahora no**. Con «Ahora no» o con el primer proyecto, el cartel no vuelve en esa PC.
@@ -27,7 +27,7 @@ Dos partes, para que no se sienta larga:
 ## Historias de usuario
 - DE-H1: Como alguien que acaba de instalar Iridium, quiero aprender a usarlo haciéndolo, con algo mío.
   - [ ] En una PC sin proyectos, Proyectos ofrece la demo; con proyectos, nunca aparece sola.
-  - [ ] Cada globo dice una sola cosa para hacer y lo que hay que tocar late; la demo avanza cuando lo hago.
+  - [ ] Cada globo dice una sola cosa para hacer y lo que hay que tocar lo recorre la bolita; la demo avanza cuando lo hago.
   - [ ] El proyecto lo creo yo con Nuevo proyecto y la idea la escribo yo; las preguntas de la IA son sobre mi idea.
 - DE-H2: Como persona que mira la demo, quiero que nada se mande ni gaste sin que yo lo toque.
   - [ ] El cartel dice con qué modelo trabaja y cuánto gasta antes de empezar.
