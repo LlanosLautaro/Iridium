@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**T-188 hecho (2026-12-05, avance solo, D-273).** El avance solo pone al día con el framework un proyecto con novedades sin aplicar, como un trabajo más: después de tus respuestas y antes de la revisión y los pasos; chico con hasta tres novedades, mediano con más; no lo repite en 12 horas. En la tarjeta se ve «Avanzando sola · Ponerse al día con el framework». Sigue la UX y el diseño técnico de abrir frentes en paralelo solo (T-189).
 **2026-12-04, Q-387:** no lo probaste a mano y explicaste por qué: abrir frentes en paralelo a mano es complejo, y donde hace falta es en el avance solo. Elegido (D-271): el avance solo los abre por su cuenta cuando los frentes no chocan (T-189); la prueba se hace con eso. Antes, el avance solo también puede ponerse al día con el framework (T-188).
 **PA-I6 hecha (2026-12-03, avance solo).** Lo que se pone al día con las copias: el chat del proyecto, cuando se juntó un frente en paralelo que el `estado.md` general todavía no cuenta, recibe en su instrucción que lo pase a «En qué estamos» y a «Módulos»; el avance solo no toma un proyecto mientras trabaja la IA de una de sus copias, ni un frente con copia o que choca con una; `copias.json` guarda qué commits se juntaron, para que Novedades (NV-I2) los cuente como de esta PC; la tarjeta de Inicio dice «● 2 trabajando» con el chat del proyecto y su frente en paralelo, y la conversación de un frente hecho ofrece **Terminar en paralelo**. La calidad de la parte 3, hecha: encontró que con el teclado el foco se perdía al elegir en el selector (arreglado). Sigue tu prueba, Q-387.
 **La ruedita en Frentes (2026-12-03, avance solo, T-181, R-147).** La fila de un frente donde trabaja una IA lleva la ruedita verde de las pestañas: la de su copia en paralelo, la del avance solo con un paso de ese frente y la del chat del proyecto cuando la IA abre un documento del frente. Se va al terminar. Sigue el resto de PA-I6.
@@ -54,7 +55,7 @@
 - [x] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
 - [x] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
   - [x] La ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147, chico, sola)
-- [ ] Ponerse al día con el framework, también en el avance solo (T-188, mediano, sola)
+- [x] Ponerse al día con el framework, también en el avance solo (T-188, D-273)
 - [ ] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, mediano, sola)
 - [ ] Construir el avance solo en paralelo (T-189, grande; espera Q-401, qué pasa si dos quieren la PC)
 - [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, chico)
@@ -74,6 +75,7 @@
 | PA-I4 | `iridium-numero` para todas las sesiones y las ideas de Iridium; «En una copia en paralelo» en el framework; el control de lo repetido (T-157) | hecho |
 | PA-I5 | Trabajar en paralelo, las copias, el selector, juntar y terminar (T-157) | hecho |
 | PA-I6 | El chat del proyecto al día, el avance solo y Novedades con las copias; la calidad de la parte 3 (T-157) | hecho (la prueba, Q-387) |
+| PA-I7 | El avance solo se pone al día con el framework (T-188) | hecho |
 
 ## Log de iteraciones
 ### PA-I1 — El motor con varios a la vez (2026-12-02)
@@ -132,6 +134,10 @@
 - **Cambios contra el diseño:** `copias.json` suma `hechos` (los commits) y `juntado` en las terminadas, que el diseño no tenía (punto 11 y punto 7 después de terminar). La instrucción solo llega al abrir la sesión del chat del proyecto (como la de antes): una sesión ya abierta cuando se junta se entera en la próxima conversación o al volver a abrir Iridium.
 - **Pruebas:** Vitest `tests/pa6-al-dia.test.ts` (15): sin disco, qué frentes deja afuera el avance (con choques de un solo lado), los juntados sin contar, la instrucción con uno y con varios, los commits con su tope, `copias.json` con lo nuevo y uno de PA-I5, `frenteHecho` y la cuenta de la tarjeta; con repositorios de verdad, la instrucción antes y después de juntar y de commitear el `estado.md` general, una copia terminada que sigue contando con sus dos commits (uno juntado por Terminar), un proyecto sin `estado.md` commiteado, `fueraDelAvance` y `AvanceSolo` (toma otro frente del mismo proyecto y no el de la copia ni el que choca; con la IA de la copia trabajando, otro proyecto); y los casos raros de abajo. `pa5-copias.test.ts`, al día con lo nuevo. Playwright `pa5-ventana.spec.ts` suma «2 trabajando» en Inicio (captura `test-results/pa6-dos-trabajando.png`) y el teclado con «El frente está hecho» (captura `test-results/pa6-frente-hecho.png`); con `en-paralelo`, `fs1` a `fs3`, `i8-frentes`, `ma2`, `or4-mapa` y `pa3-toca`: 32/32. Vitest completo: 1494 en verde; con todo junto fallaron dos de siempre (T-151, la de GitHub) y dos nuevas por tiempo (ahora con 60 s), que pasan solas. Typecheck y lint sin errores.
 
+### PA-I7 — Ponerse al día en el avance solo (2026-12-05, T-188, D-273)
+- **Hecho:** `core/avance.ts` suma `AlDiaSolo` (ruta, nombre y las novedades de la tarjeta), la elección `al-dia`, `tamanoAlDia` (chico hasta tres, mediano con más), `TEXTO_AL_DIA` y su clave (un paso sin carpeta: lo tomado se rearma de `arranques.json` como los demás y no se repite en 12 horas); `elegirPaso` la pone después de la Bandeja y antes de la revisión; `textoDe`, «Avance solo: » + `mensajePonerseAlDia`. `app/avance.ts`: la dependencia `alDia`, filtrada como la revisión (apagado, usado, trabajando) y anotada como paso del frente «Framework». `ipc/puente.ts` la arma con `framework.novedades` de cada tarjeta y lee los proyectos una vez para pasos, revisiones y al día (antes, dos veces por mirada). `core/sesiones.ts`: la instrucción ya no dice «no son para ahora» sin excepción. El framework: `SKILL.md` › El avance solo, qué hacer con ese mensaje (no pide nada a los proyectos: sin novedad).
+- **Pruebas:** Vitest `tests/t188-al-dia-solo.test.ts` (7: el orden en la fila, los tamaños y lo libre, el mensaje con la fecha de la última, la instrucción; `AvanceSolo` lo toma, lo anota, no lo repite en 12 horas y sí después; no toca uno apagado ni uno en uso). Con `fs2-avance`, `fs4-revision`, `en-paralelo`, `pa2` y `pa6`: 94/94.
+
 ## Calidad de la parte 3 (paso 8, 2026-12-03)
 **Historias.** PA-6 a PA-9 tienen su prueba: `tests/pa4-numeros.test.ts`, `pa5-copias.test.ts`, `pa6-al-dia.test.ts`, `t181-frentes-trabajando.test.ts` y `tests/e2e/pa5-ventana.spec.ts`. Lo que solo se ve con el uso (un frente en paralelo con la IA de verdad mientras usás el chat del proyecto), en Q-387.
 
@@ -154,5 +160,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Que el avance solo tome «Ponerse al día» en los proyectos con novedades del framework (T-188); después, la UX y el diseño técnico de abrir frentes en paralelo solo (T-189, D-271).
-**Leer antes:** `trabajo.md` › T-188 y T-189, D-271, este archivo › PA-I6.
+La UX y el diseño técnico de abrir frentes en paralelo solo (T-189, D-271): cuándo el avance solo abre una copia, cuántas, cómo se ve y cuándo las junta.
+**Leer antes:** `trabajo.md` › T-189, D-271, `ux.md` y `diseno-tecnico.md` › Parte 3, este archivo › PA-I6.

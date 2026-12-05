@@ -7,6 +7,7 @@ import type {
   UsoSuscripcion,
   VentanaUso,
 } from '../../compartido/puente'
+import { mensajePonerseAlDia, type NovedadFramework } from '../../compartido/skills'
 import { MENSAJE_SEGUI } from './sesiones'
 
 export const TAMANOS: readonly TamanoPaso[] = ['chico', 'mediano', 'grande']
@@ -211,10 +212,28 @@ export interface RevisionSola {
   sinLugar: { frente: string; codigos: string[] }[]
 }
 
+/** Un proyecto con novedades del framework sin aplicar (T-188): el avance solo lo pone al día como un paso más. */
+export interface AlDiaSolo {
+  ruta: string
+  nombre: string
+  /** Las novedades que le tocan, del más viejo al más nuevo (las de la tarjeta). */
+  novedades: NovedadFramework[]
+}
+
 export type Eleccion =
   | { tipo: 'bandeja'; candidato: RespuestasSolas }
+  | { tipo: 'al-dia'; alDia: AlDiaSolo }
   | { tipo: 'revision'; revision: RevisionSola }
   | { tipo: 'paso'; paso: PasoSolo }
+
+/** El texto con que se anota ponerse al día en `arranques.json` y se ve en la tarjeta y en el aviso al volver. */
+export const TEXTO_AL_DIA = 'Ponerse al día con el framework'
+
+/**
+ * Lo que cuesta ponerse al día (T-188): de una a tres novedades, chico (cada una pide un ajuste acotado: una línea, un
+ * campo, una regla); más, mediano.
+ */
+export const tamanoAlDia = (a: AlDiaSolo): TamanoPaso => (a.novedades.length <= 3 ? 'chico' : 'mediano')
 
 /** El texto con que se anota la revisión en `arranques.json` y se ve en el aviso al volver. */
 export const TEXTO_REVISION = 'Revisar las ideas y los frentes'
@@ -241,17 +260,22 @@ export function clave(
 /** La clave de la revisión de un proyecto: la de un paso sin carpeta con `TEXTO_REVISION`. */
 export const claveRevision = (ruta: string): string => clave(ruta, { carpeta: '', texto: TEXTO_REVISION }, [])
 
+/** La de ponerse al día (T-188): un paso sin carpeta con `TEXTO_AL_DIA`; no se repite en 12 horas, como un paso. */
+export const claveAlDia = (ruta: string): string => clave(ruta, { carpeta: '', texto: TEXTO_AL_DIA }, [])
+
 export function claveDe(e: Eleccion): string {
   return e.tipo === 'bandeja'
     ? clave(e.candidato.ruta, null, e.candidato.preguntas)
-    : e.tipo === 'revision'
-      ? claveRevision(e.revision.ruta)
-      : clave(e.paso.ruta, e.paso, [])
+    : e.tipo === 'al-dia'
+      ? claveAlDia(e.alDia.ruta)
+      : e.tipo === 'revision'
+        ? claveRevision(e.revision.ruta)
+        : clave(e.paso.ruta, e.paso, [])
 }
 
 /**
- * Qué toma (D-176, D-178 › 4, D-193), en orden: las respuestas de la Bandeja (como un paso chico), la que espera hace
- * más; después la revisión de un proyecto con algo para revisar (también chica); después el paso chico del frente que
+ * Qué toma (D-176, D-178 › 4, D-193, T-188), en orden: las respuestas de la Bandeja (como un paso chico), la que espera
+ * hace más; después ponerse al día con el framework (chico o mediano, según cuántas novedades); después la revisión de un proyecto con algo para revisar (también chica); después el paso chico del frente que
  * hace más que no se toca; después el primer paso que cabe, del frente en curso primero y de los demás (y del Núcleo)
  * después. Lo apagado y lo en pausa ya vienen sacados; `tomados`, las claves de lo que se tomó hace menos de 12 horas
  * (las revisiones, de un día).
@@ -263,6 +287,7 @@ export function elegirPaso(
   ajuste: AjusteAvance,
   tomados: ReadonlySet<string>,
   revisiones: readonly RevisionSola[] = [],
+  alDia: readonly AlDiaSolo[] = [],
 ): Eleccion | null {
   // Lo libre puede ser de cada proyecto: los que van con Codex miran el uso de Codex (OA-I2, D-244).
   const libreDe = typeof libre === 'number' ? () => libre : libre
@@ -274,6 +299,12 @@ export function elegirPaso(
     .map((candidato): Eleccion => ({ tipo: 'bandeja', candidato }))
     .find(nuevo)
   if (respuestas) return respuestas
+  // Antes que la revisión y los pasos: una novedad sin aplicar puede cambiar cómo se escriben (D-273).
+  const ponerse = alDia
+    .filter((a) => a.novedades.length > 0 && cabe(tamanoAlDia(a), libreDe(a.ruta), ajuste))
+    .map((a): Eleccion => ({ tipo: 'al-dia', alDia: a }))
+    .find(nuevo)
+  if (ponerse) return ponerse
   const revision = revisiones
     .filter((r) => hayQueRevisar(r) && chicoCabe(r.ruta))
     .map((revision): Eleccion => ({ tipo: 'revision', revision }))
@@ -299,6 +330,7 @@ export function elegirPaso(
 /** El primer mensaje de la conversación (FS-4): nombra el paso, su frente y dónde está; las respuestas, como el Arranque. */
 export function textoDe(e: Eleccion): string {
   if (e.tipo === 'bandeja') return MENSAJE_SEGUI
+  if (e.tipo === 'al-dia') return `Avance solo: ${mensajePonerseAlDia(e.alDia.novedades)}`
   if (e.tipo === 'revision') {
     const r = e.revision
     const partes = [

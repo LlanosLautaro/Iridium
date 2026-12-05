@@ -90,7 +90,7 @@ import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import { armadoParaElAviso } from '../core/arranque'
-import { alCrearProyecto } from '../core/avance'
+import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
@@ -1062,23 +1062,40 @@ export function registrarPuente(s: Servicios): Puente {
     },
   })
   // Lo que cada proyecto que se puede tocar le da al avance solo: sus pasos `sola` y lo que tiene para revisar (D-193).
-  const paraElAvance = async () => {
+  const leerParaElAvance = async () => {
     const lista = await listar()
     if (lista.tipo !== 'lista') return []
     const trabajando = new Set(conversaciones.enMarcha())
-    const r: { pasos: ReturnType<typeof pasosSolos>; revision: ReturnType<typeof revisionDe> }[] = []
+    const r: {
+      pasos: ReturnType<typeof pasosSolos>
+      revision: ReturnType<typeof revisionDe>
+      alDia: AlDiaSolo | null
+    }[] = []
     for (const t of lista.proyectos) {
       if (t.archivado || t.framework === null || t.framework === 'viejo' || trabajando.has(t.ruta)) continue
       if (await conversaciones.usadaAfuera(t.ruta)) continue
       try {
         const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
         const proyecto = { ruta: t.ruta, nombre: t.nombre }
-        r.push({ pasos: pasosSolos(d, preguntas, proyecto), revision: revisionDe(d, proyecto) })
+        // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
+        const novedades = t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
+        r.push({
+          pasos: pasosSolos(d, preguntas, proyecto),
+          revision: revisionDe(d, proyecto),
+          alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
+        })
       } catch {
         // Un proyecto que no se puede leer no frena a los demás.
       }
     }
     return r
+  }
+  // La fila pide los pasos, las revisiones y ponerse al día a la vez: una sola lectura de los proyectos para las tres.
+  let lecturaAvance: { cuando: number; r: ReturnType<typeof leerParaElAvance> } | null = null
+  const paraElAvance = () => {
+    if (!lecturaAvance || Date.now() - lecturaAvance.cuando > 2000)
+      lecturaAvance = { cuando: Date.now(), r: leerParaElAvance() }
+    return lecturaAvance.r
   }
   /**
    * El modelo elegido para el avance solo (T-177, D-252), si hoy se ofrece: uno que ya no está (Codex sin sesión, un
@@ -1118,6 +1135,7 @@ export function registrarPuente(s: Servicios): Puente {
     bandeja: () => candidatosListos(),
     pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
     revisiones: async () => (await paraElAvance()).map((p) => p.revision),
+    alDia: async () => (await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : [])),
     enMarcha: () => conversaciones.enMarcha(),
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
     // con copia o que chocan con una.

@@ -99,7 +99,8 @@ function frasesDe(e: LoQueEspera): string[] {
   if (n > 0)
     frases.push(
       `El framework tiene ${n === 1 ? '1 novedad' : `${n} novedades`} que este proyecto todavía no aplicó ` +
-        `(${listaCorta(e.novedades.map((t) => `«${t}»`))}): no son para ahora; el usuario las pide con Ponerse al día.`,
+        `(${listaCorta(e.novedades.map((t) => `«${t}»`))}): no son para ahora, salvo que el mensaje te pida ponerte al día; el usuario las pide con Ponerse al día y el ` +
+        'avance solo las toma cuando no hay nadie.',
     )
   return frases
 }

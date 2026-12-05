@@ -12,6 +12,7 @@ import {
   type VentanaUso,
 } from '../../compartido/puente'
 import {
+  type AlDiaSolo,
   apagado,
   ausente,
   clave,
@@ -27,7 +28,9 @@ import {
   type RespuestasSolas,
   type RevisionSola,
   reservado,
+  TEXTO_AL_DIA,
   TEXTO_REVISION,
+  tamanoAlDia,
   textoDe,
 } from '../core/avance'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
@@ -51,6 +54,8 @@ export interface DependenciasAvance {
   pasos: () => Promise<PasoSolo[]>
   /** Lo que cada proyecto que se puede tocar tiene para revisar (D-193); sin esto, no revisa. */
   revisiones?: () => Promise<RevisionSola[]>
+  /** Los proyectos que se pueden tocar con novedades del framework sin aplicar (T-188); sin esto, no los pone al día. */
+  alDia?: () => Promise<AlDiaSolo[]>
   /** Los proyectos con la IA trabajando en Iridium. */
   enMarcha: () => string[]
   /**
@@ -259,6 +264,7 @@ export class AvanceSolo {
         ajuste,
         fila.tomados,
         fila.revisiones,
+        fila.alDia,
       )
     const conocidoLibre = esperaClaude
       ? 0
@@ -299,9 +305,11 @@ export class AvanceSolo {
     bandeja: RespuestasSolas[]
     pasos: PasoSolo[]
     revisiones: RevisionSola[]
+    alDia: AlDiaSolo[]
   }): Promise<Map<string, Ia>> {
     const rutas = new Set([
       ...fila.bandeja.map((c) => c.ruta),
+      ...fila.alDia.map((a) => a.ruta),
       ...fila.pasos.map((p) => p.ruta),
       ...fila.revisiones.map((r) => r.ruta),
     ])
@@ -320,13 +328,15 @@ export class AvanceSolo {
     bandeja: RespuestasSolas[]
     pasos: PasoSolo[]
     revisiones: RevisionSola[]
+    alDia: AlDiaSolo[]
     tomados: Set<string>
   }> {
-    const [apagados, bandeja, pasos, revisiones, datos, paralelo] = await Promise.all([
+    const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
       this.d.apagados(),
       this.d.bandeja(),
       this.d.pasos(),
       this.d.revisiones?.() ?? Promise.resolve([]),
+      this.d.alDia?.().catch(() => []) ?? Promise.resolve([]),
       this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[] })),
       this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null),
     ])
@@ -354,6 +364,7 @@ export class AvanceSolo {
         (p) => libreDeUso(p.ruta) && !enParalelo(p) && !apagado(apagados, p.ruta, p.carpeta),
       ),
       revisiones: revisiones.filter((r) => libreDeUso(r.ruta) && !apagado(apagados, r.ruta)),
+      alDia: alDia.filter((a) => libreDeUso(a.ruta) && !apagado(apagados, a.ruta)),
       tomados,
     }
   }
@@ -367,19 +378,22 @@ export class AvanceSolo {
   ): Promise<void> {
     const cuando = this.ahora()
     const ruta = rutaDe(e)
-    // La revisión se anota como un paso chico sin carpeta (D-193): así el aviso al volver la cuenta como los demás.
+    // La revisión y ponerse al día se anotan como un paso sin carpeta (D-193, T-188): así el aviso al volver los cuenta
+    // como a los demás y no se repiten.
     const paso =
-      e.tipo === 'paso'
-        ? {
-            frente: e.paso.frente,
-            carpeta: e.paso.carpeta,
-            texto: e.paso.texto,
-            tamano: e.paso.tamano,
-            linea: e.paso.linea,
-          }
-        : e.tipo === 'revision'
-          ? { frente: 'Revisión', carpeta: '', texto: TEXTO_REVISION, tamano: 'chico' as const, linea: 0 }
-          : null
+      e.tipo === 'al-dia'
+        ? { frente: 'Framework', carpeta: '', texto: TEXTO_AL_DIA, tamano: tamanoAlDia(e.alDia), linea: 0 }
+        : e.tipo === 'paso'
+          ? {
+              frente: e.paso.frente,
+              carpeta: e.paso.carpeta,
+              texto: e.paso.texto,
+              tamano: e.paso.tamano,
+              linea: e.paso.linea,
+            }
+          : e.tipo === 'revision'
+            ? { frente: 'Revisión', carpeta: '', texto: TEXTO_REVISION, tamano: 'chico' as const, linea: 0 }
+            : null
     const renglon: RenglonArranque = {
       cuando,
       momento: 'avance',
@@ -387,7 +401,16 @@ export class AvanceSolo {
       proyecto:
         e.tipo === 'bandeja'
           ? { ruta, nombre: e.candidato.nombre, preguntas: e.candidato.preguntas }
-          : { ruta, nombre: e.tipo === 'revision' ? e.revision.nombre : e.paso.proyecto, preguntas: [] },
+          : {
+              ruta,
+              nombre:
+                e.tipo === 'revision'
+                  ? e.revision.nombre
+                  : e.tipo === 'al-dia'
+                    ? e.alDia.nombre
+                    : e.paso.proyecto,
+              preguntas: [],
+            },
       sinUsarIridium: this.d.segundosSinUsar(),
       ausente: ausente(this.d.segundosSinUsar(), ajuste, this.d.sinUsarS),
       ...(paso ? { paso } : {}),
@@ -422,5 +445,11 @@ const normal = (r: string) =>
 
 /** El proyecto de lo elegido. */
 function rutaDe(e: Eleccion): string {
-  return e.tipo === 'bandeja' ? e.candidato.ruta : e.tipo === 'revision' ? e.revision.ruta : e.paso.ruta
+  return e.tipo === 'bandeja'
+    ? e.candidato.ruta
+    : e.tipo === 'al-dia'
+      ? e.alDia.ruta
+      : e.tipo === 'revision'
+        ? e.revision.ruta
+        : e.paso.ruta
 }

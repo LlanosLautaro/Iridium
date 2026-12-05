@@ -969,8 +969,9 @@ La fase de optimización con muchas IA a la vez. Primera tanda hecha el 2026-12-
 Q-397 (2026-12-04): las tarjetas se ponen al día solas, bien; cambiar de sección o de proyecto sigue lento con varias IA, y al abrir Iridium cargar los proyectos también tarda. Sigue: medir el arranque y el cambio de sección con varias IA a la vez.
 
 ## T-188 — Ponerse al día, también en el avance solo
-Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04
 Evaluada el 2026-12-04: que el avance solo tome «Ponerse al día» en un proyecto con novedades del framework sin aplicar, como un paso más, cuando no hay nadie trabajando en él. Mediano, de En paralelo (donde vive el avance solo); va solo.
+Hecho el 2026-12-05: el avance solo pone al día con el framework un proyecto con novedades sin aplicar, después de tus respuestas y antes de lo demás; en la tarjeta se ve «Avanzando sola · Ponerse al día con el framework» (D-273).
 
 ## T-189 — El avance solo abre frentes en paralelo
 Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271

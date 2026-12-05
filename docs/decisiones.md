@@ -4673,3 +4673,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 5. **Quedan sin aprobar,** evaluadas, para cuando quieras: T-2 (el lienzo, postergado por D-008), T-15 (LocalSend), T-55 (diagramas), T-73 (un enlace para revisar juntos en el chat), T-74 (el informe de otra persona) y T-93 (su primera parte ya la hace la Demo).
 **Motivo:** lo chico y claro conviene que lo tome el avance solo; lo que cambia cómo se usa Iridium o toca lo privado lo elige el usuario.
 **Consecuencias:** los aprobados de un frente van a su ruta; los del Núcleo llevan `Tamaño:` y el avance solo los toma.
+
+## D-273 — El avance solo se pone al día con el framework
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente En paralelo (el avance solo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-188, idea del usuario: que «Ponerse al día» con las novedades del framework también lo tome el avance solo, en vez de esperar a que el usuario lo pida desde la tarjeta o el chat.
+**Decisión:** un proyecto con novedades del framework sin aplicar (las mismas que cuenta su tarjeta) le da al avance solo un trabajo más: va después de las respuestas de la Bandeja y antes de la revisión y de los pasos, porque una novedad puede cambiar cómo se escriben. Cuesta **chico** con hasta tres novedades y **mediano** con más. El primer mensaje es el mismo pedido de Ponerse al día, con «Avance solo:» adelante. Se anota como un paso del «Framework» y no se repite en 12 horas. No toca un proyecto apagado para el avance, el que el usuario está usando ni uno con la IA trabajando.
+**Motivo:** aplicar las novedades es trabajo de la IA sin decisiones del usuario (lo que necesite una, queda como `Q-n`), y hasta ahora dependía de que el usuario se acordara. No contradice D-196 (un pedido desde una sección lo manda el usuario): prender el avance solo ya es el permiso del usuario para que la IA trabaje sin él.
+**Consecuencias:** la instrucción del chat ya no dice que las novedades «no son para ahora» cuando el mensaje lo pide; el framework (`SKILL.md` › Cómo empezar › El avance solo) dice qué hacer con ese mensaje. La cita de Ponerse al día en el chat se va sola cuando el avance ya las aplicó.
