@@ -14,7 +14,7 @@ const Renglon = z.object({
   cuando: z.number(),
   /** `avance`: lo tomó el avance solo (frente Frentes, D-178 › 6). */
   momento: z.enum(['hora', 'vencimiento', 'avance']),
-  resultado: z.enum(['arranco', 'periodo-abierto', 'nada-listo', 'semana', 'sin-uso', 'sin-sesion', 'fallo']),
+  resultado: z.enum(['arranco', 'periodo-abierto', 'nada-listo', 'semana', 'sin-uso', 'sin-sesion', 'fallo', 'se-cierra']),
   /** El proyecto que arrancó: su conversación se encuentra por la marca `arranque` de `sesiones.json` (= `cuando`). */
   proyecto: z.object({ ruta: z.string(), nombre: z.string(), preguntas: z.array(z.string()) }).optional(),
   /** Cuánto llevaba Iridium sin usarse: el aviso al volver muestra solo los de 5 minutos o más (D-149 › 8). */

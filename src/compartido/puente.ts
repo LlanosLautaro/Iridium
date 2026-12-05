@@ -244,6 +244,8 @@ export type ResultadoArranque =
   | 'sin-sesion'
   /** El avance solo no pudo preparar la copia de un frente en paralelo (D-274 › 4): no entra al aviso. */
   | 'fallo'
+  /** Iridium se apaga o se cierra al terminar (T-134, T-192, Q-404): no empieza nada nuevo. No entra al aviso. */
+  | 'se-cierra'
 
 /** Un momento del arranque para mostrar (AR-2 a AR-4). */
 export interface RenglonArranqueVista {

@@ -233,13 +233,15 @@ describe('el arranque', () => {
     a.cerrar()
   })
 
-  it('con el período abierto, sin nada listo, sin sesión o sin uso no arranca, y lo anota', async () => {
+  it('con el período abierto, sin nada listo, sin sesión, sin uso o por cerrarse no arranca, y lo anota', async () => {
     const casos: [Partial<DependenciasArranque>, string][] = [
       [{ leerUso: async () => uso(A_LAS_3 + HORA) }, 'periodo-abierto'],
       [{ candidatos: async () => [] }, 'nada-listo'],
       [{ sesionLista: async () => false }, 'sin-sesion'],
       [{ leerUso: async () => null }, 'sin-uso'],
       [{ leerUso: async () => uso(null, 92) }, 'semana'],
+      // Con «Cerrar Iridium» o «Apagar la PC» armados no abre nada que lo demore (Q-404).
+      [{ quieto: () => true }, 'se-cierra'],
     ]
     for (const [cambio, resultado] of casos) {
       const { a, arrancados, archivo } = armar(cambio)

@@ -1069,6 +1069,7 @@ export function registrarPuente(s: Servicios): Puente {
       }
     },
     copiaSinJuntar: (carpeta) => !!paralelo?.deQuien(carpeta)?.choca,
+    quieto: () => apagado.estaArmado || cerrado.estaArmado,
   })
   // Lo que cada proyecto que se puede tocar le da al avance solo: sus pasos `sola` y lo que tiene para revisar (D-193).
   const leerParaElAvance = async () => {

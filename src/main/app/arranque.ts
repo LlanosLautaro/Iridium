@@ -54,6 +54,8 @@ export interface DependenciasArranque {
   conversacion?: (ruta: string, cuando: number) => Promise<ConversacionArrancada>
   /** Si la copia de un paso del avance en paralelo sigue abierta sin poder juntarse (D-274 › 8). */
   copiaSinJuntar?: (carpeta: string) => boolean
+  /** La PC se apaga o Iridium se cierra al terminar (Q-404): no abre una conversación nueva que lo demore. */
+  quieto?: () => boolean
 }
 
 /** La conversación de un arranque según `sesiones.json`: cómo terminó su último turno y las preguntas que dejó. */
@@ -262,6 +264,7 @@ export class Arranque {
   }
 
   private async decidir(): Promise<Pick<RenglonArranque, 'resultado' | 'proyecto'>> {
+    if (this.d.quieto?.()) return { resultado: 'se-cierra' }
     const uso = await this.d.leerUso()
     const no = bloqueo(uso, this.ahora())
     if (no) return { resultado: no }
