@@ -41,7 +41,7 @@
 - [x] Probar los comandos, los conectores y la sesión de Codex (Q-370)
 - [x] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
 - [x] Iniciar sesión en Codex desde Ajustes › IA, como con Claude (T-202)
-- [ ] Probar la cuenta de Codex en Ajustes › IA (Q-414)
+- [ ] Probar la cuenta de Codex en Ajustes › IA (Q-414, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

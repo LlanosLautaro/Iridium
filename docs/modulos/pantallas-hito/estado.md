@@ -25,7 +25,7 @@
 
 ## Ruta
 - [x] Escribir la propuesta: qué partes de los hitos ganan con una pantalla propia, cómo se escribe de vuelta en el documento y cómo encaja con Docs y la Bandeja, empezando por el tablero MoSCoW (T-94)
-- [ ] Elegir qué pantalla va primero y cómo se guarda (T-94, Q-410)
+- [ ] Elegir qué pantalla va primero y cómo se guarda (T-94, Q-410, chico)
 - [ ] Escribir la definición de la primera pantalla (T-94, Q-410, mediano, sola)
 
 ## Cambios requeridos en documentos generales
