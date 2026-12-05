@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición)
 **Toca:** `src/main/puente/` · `movil/`
 
@@ -31,7 +31,8 @@
 - [x] Investigar lo que ya existe y lo que frena: Remote Control y Dispatch de Claude, Tailscale fuera de casa, los avisos y la verificación de Android de 2027 (T-13, `investigacion.md`)
 - [x] Las maquetas en pantalla chica: emparejar, Inicio, la Bandeja e Ideas (`ux.md`, Diseño › Celular)
 - [x] El diseño técnico: con qué se escribe la app y cómo la PC ofrece Iridium a tu red privada, con emparejamiento (`diseno-tecnico.md`, D-255)
-- [ ] Emparejar y ver tus proyectos desde el celular (grande)
+- [ ] La parte de la PC: el servidor solo para tu red y Ajustes › Celular, con sus pruebas (AN-I1, grande, sola)
+- [ ] Emparejar y ver tus proyectos desde el celular: la app con Emparejar y Proyectos y el primer APK (AN-I1, grande, Q-413)
 - [ ] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (grande)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
@@ -53,5 +54,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-AN-I1: emparejar y ver tus proyectos, con la app en Capacitor (D-260). Antes, los pasos de la PC: Tailscale en la PC y en el celular (tuyo, con tu cuenta), y Java 21 con el SDK de Android de línea de comandos; si faltan al empezar, se anotan como `Q-n` con los pasos.
+AN-I1, la parte de la PC (va sola): el servidor solo para la PC que Tailscale publica en tu red, la clave de emparejar y Ajustes › Celular, con sus pruebas, sin Tailscale todavía. La app del celular y el primer APK esperan Q-413 (Tailscale en los dos y el permiso para instalar Java 21 y el SDK de Android).
 **Leer antes:** `diseno-tecnico.md`, `ux.md` › Emparejar y Proyectos, D-255 y D-260.

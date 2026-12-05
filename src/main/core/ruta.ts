@@ -19,6 +19,8 @@ export interface PasoRuta {
   /** Las marcas del paréntesis final (D-178): el tamaño y si la IA lo puede hacer sin preguntar. */
   tamano: TamanoPaso | null
   sola: boolean
+  /** No va solo porque espera algo que no es del usuario: otro frente o algo que tiene que pasar, dicho en el paso. */
+  depende: boolean
   /** Desde 1, en el `estado.md`. */
   linea: number
   ramas: PasoRuta[]
@@ -36,7 +38,7 @@ export interface RutaLeida {
 
 const CODIGO = /\b(?:Q-\d+|T-\d+|D-\d+|R-\d+|[A-Z]{1,3}-I\d+|I-\d+)\b/g
 
-const MARCA = /^(?:chico|mediano|grande|sola)$/
+const MARCA = /^(?:chico|mediano|grande|sola|depende)$/
 
 /** Las palabras sueltas del paréntesis final de un paso: ahí van los códigos y las marcas (D-178). */
 function finalDe(plano: string): { dentro: string; palabras: string[] } | null {
@@ -47,10 +49,20 @@ function finalDe(plano: string): { dentro: string; palabras: string[] } | null {
 }
 
 /** El tamaño y `sola` del paréntesis final de un paso; solo ahí, para que «grande» en el texto siga siendo texto. */
-export function marcasDe(texto: string): { tamano: TamanoPaso | null; sola: boolean; tamanos: TamanoPaso[] } {
+export function marcasDe(texto: string): {
+  tamano: TamanoPaso | null
+  sola: boolean
+  depende: boolean
+  tamanos: TamanoPaso[]
+} {
   const palabras = finalDe(textoPlano(texto))?.palabras ?? []
   const tamanos = palabras.filter((p): p is TamanoPaso => p === 'chico' || p === 'mediano' || p === 'grande')
-  return { tamano: tamanos[0] ?? null, sola: palabras.includes('sola'), tamanos }
+  return {
+    tamano: tamanos[0] ?? null,
+    sola: palabras.includes('sola'),
+    depende: palabras.includes('depende'),
+    tamanos,
+  }
 }
 
 /** Las palabras del paréntesis final que parecen una marca mal escrita (`chica`, `solo`, `Mediano`…). */
@@ -84,7 +96,7 @@ export function textoSinCodigos(texto: string): string {
 
 function paso(linea: number, marca: MarcaRuta, crudo: string): PasoRuta {
   const codigos = textoPlano(crudo).match(CODIGO) ?? []
-  const { tamano, sola } = marcasDe(crudo)
+  const { tamano, sola, depende } = marcasDe(crudo)
   return {
     texto: textoSinCodigos(crudo) || textoPlano(crudo).trim(),
     marca,
@@ -93,6 +105,7 @@ function paso(linea: number, marca: MarcaRuta, crudo: string): PasoRuta {
     iteracion: codigos.find((c) => /^(?:[A-Z]{1,3}-I\d+|I-\d+)$/.test(c)) ?? null,
     tamano,
     sola,
+    depende,
     linea,
     ramas: [],
   }

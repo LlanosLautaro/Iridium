@@ -246,3 +246,41 @@ describe('las marcas del avance solo', () => {
     ])
   })
 })
+
+// D-283: lo que sigue en un frente va solo, nombra la pregunta que espera o dice de qué depende.
+describe('lo que sigue en un frente dice qué espera', () => {
+  it('avisa del primer paso con tamaño, sin sola, sin pregunta y sin depende', () => {
+    const avisos = deRuta(
+      archivos('## Ruta\n- [x] Hecho\n- [ ] Emparejar el celular (grande)\n- [ ] Otro (chico)\n'),
+    )
+    expect(avisos.map((a) => [a.linea, a.texto.slice(0, 40)])).toEqual([
+      [3, '«Emparejar el celular» es lo que sigue, '],
+    ])
+  })
+
+  it('no avisa si va sola, si nombra la pregunta o si depende de otra cosa', () => {
+    expect(deRuta(archivos('## Ruta\n- [ ] Emparejar (grande, sola)\n'))).toEqual([])
+    expect(deRuta(archivos('## Ruta\n- [ ] Emparejar (grande, Q-3)\n'))).toEqual([])
+    expect(
+      deRuta(archivos('## Ruta\n- [ ] La variante del juego (grande, depende; cuando haya un juego)\n')),
+    ).toEqual([])
+  })
+
+  it('mira también la rama que sigue y el frente hecho, no el paso sin evaluar', () => {
+    expect(
+      deRuta(archivos('## Ruta\n- [x] Uno\n  - [ ] Una rama (mediano)\n- [ ] Dos (chico, sola)\n')),
+    ).toHaveLength(1)
+    expect(deRuta(archivos('## Ruta\n- [ ] Sin tamaño todavía\n'))).toEqual([])
+    const hecho = '# Estado del módulo: Beta\n\n## Ruta\n- [ ] Algo (chico)\n'
+    expect(deRuta(archivos('## Ruta\n- [ ] Uno (chico, sola)\n', hecho)).map((a) => a.archivo)).toEqual([
+      'docs/modulos/beta/estado.md',
+    ])
+  })
+
+  it('lee depende como marca y deja el de qué en el texto', () => {
+    const r = leerRuta('## Ruta\n- [ ] La variante del juego (T-52, grande, depende; cuando haya un juego)\n')
+    expect(r?.pasos.map((p) => [p.texto, p.depende, p.sola])).toEqual([
+      ['La variante del juego (cuando haya un juego)', true, false],
+    ])
+  })
+})

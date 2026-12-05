@@ -28,7 +28,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, TP-I1, Q-341)
 - [x] Escribir la variante en el framework, con la novedad para tus herramientas (T-1, TP-I2, Q-344)
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
-- [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-154, grande; depende de que exista un juego y de la parte de juegos de la Biblioteca)
+- [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-154, grande, depende; de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

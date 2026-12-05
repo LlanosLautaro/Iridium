@@ -4783,3 +4783,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** A: toda app de escritorio se usa instalada como Iridium; la versión nueva queda lista aunque la app esté abierta, con «Versión nueva lista» y **Reiniciar**, y si no, entra al cerrarla. Todo en esta PC, sin GitHub; publicar para otras PC es aparte (la receta que ya existe).
 **Motivo:** anda con las apps privadas y no expone nada.
 **Consecuencias:** una receta nueva de la biblioteca que se aplica siempre a una app de escritorio, con su novedad para los proyectos que ya existen; en Iridium, el vigía arma aunque la app esté abierta y la tarjeta dice «Versión nueva lista: entra al cerrar». Lleva su control y sus pruebas en el mismo cambio (D-086, D-092).
+
+## D-283 — Lo que sigue en un frente va solo o dice qué espera
+- **Fecha:** 2026-12-05
+- **Ámbito:** general (el framework, el control y Frentes)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** el usuario vio que Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso siguiente (emparejar el celular) no era `sola` porque necesita Tailscale, Java y el SDK de Android, pero eso no estaba preguntado en ninguna `Q-n`. Frentes decía «te necesita» sin decir para qué. Al revisar, había nueve frentes así: unos esperaban al usuario sin pregunta, otros se habían quedado sin `sola` pudiendo ir solos y dos esperaban algo de afuera (otro frente, que exista un juego).
+**Decisión:** el primer paso `[ ]` de la ruta de un frente que no está en pausa, si tiene tamaño, va `sola`, nombra la `Q-n` que espera, o lleva la marca nueva `depende` (espera otro frente o algo que tiene que pasar, dicho en el paso). El control marca el que no hace ninguna de las tres; Frentes dice «depende de otra cosa» en lugar de «te necesita». Si una parte puede ir sola, el paso se parte y esa parte va antes.
+**Motivo:** un frente quieto sin una pregunta es un frente olvidado: ni el usuario sabe qué hacer ni el avance solo lo toma.
+**Consecuencias:** las nueve rutas se pusieron al día en el mismo cambio; el framework (`SKILL.md` › La ruta de un frente y › La revisión del avance solo), su novedad, el lector de la ruta, el control y sus pruebas, juntos (D-086, D-092).

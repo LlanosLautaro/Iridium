@@ -32,7 +32,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Probar Ideas con sus historias, una por una
 - [-] «Rechazada» en gris, no en rojo (T-109; deshecho en Q-315, D-204)
 - [x] Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea (T-83)
-- [ ] La miniatura del sitio en un enlace pegado (T-76, mediano)
+- [ ] La miniatura del sitio en un enlace pegado (T-76, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

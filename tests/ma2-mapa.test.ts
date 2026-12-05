@@ -280,6 +280,7 @@ describe('listasDelMapa', () => {
                 iteracion: null,
                 tamano: null,
                 sola: false,
+                depende: false,
                 linea: 1,
                 ramas: [],
               },

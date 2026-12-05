@@ -44,10 +44,10 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo abre frentes en paralelo por su cuenta (Q-387, D-271, T-189; PA-I8 y PA-I9 hechas, D-274; espera tu prueba, Q-405) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1: la parte de la PC va sola, el celular espera Q-413) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX: los textos, más cortos (T-190), y el resalte nuevo (T-191), hechos; espera tu mirada, Q-406; después DE-I1 | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX: mirada en Q-406; sigue la guía un panel por vez (T-200, R-161) y el resalte en el borde del elemento (T-201); después DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 2. Definición: el alcance mínimo (Q-409, D-281) | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
@@ -55,28 +55,21 @@
 ## En qué estamos ahora
 **2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
+**Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
+**Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-- **Q-412 — Probá pegar imágenes en una respuesta**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), en la Bandeja de cualquier proyecto con una pregunta abierta. R-158.
-  - [ ] Con una captura copiada, Ctrl+V en la pregunta la muestra como miniatura debajo de las opciones
-  - [ ] La ✕ de la miniatura la saca de la respuesta
-  - [ ] Al Enviar, la respondida sigue mostrando la imagen
+- **Q-413 — Prepará la PC y el celular para la app de Android**
+  Tipo: tarea · Frente: Android
+  Contexto: para emparejar el celular (AN-I1) hacen falta cosas fuera de la carpeta de Iridium, que no instalo sin tu permiso. La parte de la PC (el servidor y Ajustes › Celular) va sola mientras tanto. `modulos/android/diseno-tecnico.md`, D-255 y D-260.
+  - [ ] Tailscale instalado en la PC, con tu cuenta
+  - [ ] Tailscale instalado en el celular, con la misma cuenta
+  - [ ] Dejo que la IA instale Java 21 y el SDK de Android de línea de comandos en esta PC
 - **Q-410 — ¿Cómo arrancan las pantallas por hito?**
   Tipo: decisión · Frente: Pantallas por hito
   Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
   Opciones: A) El tablero MoSCoW primero; al guardar, Iridium escribe el documento y la IA se entera; se abre desde la Bandeja y desde Docs (recomendada: es lo que más se corrige y lo ves escrito enseguida sin que la IA quede atrasada) · B) El tablero MoSCoW, pero solo como respuesta de una pregunta: la IA escribe el documento · C) El perfil del proyecto como formulario primero · D) Todavía no: dejar el frente en pausa
-- **Q-406 — Mirá los textos y el resalte nuevos de la demo**
-  Tipo: prueba · Frente: Demo
-  Contexto: en Diseño › Demo (propuesta), desde «Demo 1» hasta el cierre, tocando lo que pide cada globo. Los textos se rehicieron con `research/textos-de-guias.md` (T-190); el resalte es la bolita que pediste en Q-394 (T-191). Lo que no tildaste en Q-394 vuelve acá.
-  - [ ] En cada paso se entiende qué tocar sin buscar: la bolita y la primera frase del globo
-  - [ ] La bolita con su estela se ve como pediste y no distrae del globo
-  - [ ] Los textos se entienden, cortos y sin tratarte como tonto
-  - [ ] En el paso 3 se entiende que escribís tu idea y que la ficha Demo va con tu mensaje
-  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
-  - [ ] Que la versión grabada siga con la panadería de ejemplo te parece bien
 - **Q-405 — Probá el avance solo con dos frentes a la vez**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión) y **Frentes en paralelo** prendido (Ajustes › Capacidades › Avance solo, con «A la vez» en 2 o más). Hace falta un proyecto con dos frentes con pasos `sola` que no tocan lo mismo (en Frentes dicen «Puede ir a la vez con …»); dejalo avanzar solo un rato. Es la prueba que quedaba de Q-387. `modulos/paralelo/ux.md` › Parte 4.
@@ -85,18 +78,6 @@
   - [ ] **Frenar el avance**, en el menú de la tarjeta, detiene los dos (probalo otra vez, o al final)
   - [ ] Al volver, el aviso «Mientras no estabas» tiene un renglón por paso, el de la copia con «en paralelo»
   - [ ] Al terminar, la copia ya no está en el selector y lo que hizo aparece en Git y en el frente
-- **Q-403 — Mirá si Iridium queda en un solo ícono de la barra de tareas**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Al abrirla, Iridium arregla tu ícono anclado; si Windows no lo toma enseguida, cerrá Iridium y abrilo de nuevo desde el anclado. T-163.
-  - [ ] Al abrir Iridium desde el ícono anclado, la ventana queda en ese mismo ícono, sin uno nuevo al lado
-  - [ ] Abriéndolo desde el escritorio o el menú Inicio, también
-- **Q-399 — Probá F8 de nuevo**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Apretá F8 en cualquier pantalla de Iridium y tocá algo; después, lo mismo en una maqueta grande de Diseño.
-  - [ ] En Iridium, el cuadro para escribir aparece al tocar algo
-  - [ ] En una maqueta, también
-  - [ ] El comentario llega (Dejar dice «Guardado en…»)
-  - [ ] Si el cuadro dice que Iridium está cerrado con Iridium abierto, anotá la hora en la nota
 - **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
   Tipo: prueba · provisional · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
@@ -129,8 +110,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo tus notas de la Revisión (T-194, T-195, T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I1 de Novedades y AN-I1 de Android.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), del avance solo con dos frentes a la vez (Q-405), los textos y el resalte de la demo (Q-406) y pegar imágenes en una respuesta (Q-412). T-197 (el «enjambre») es una idea tuya sin evaluar.
+Lo que va solo, en este orden: del Núcleo tus notas de la Revisión (T-194, T-195, T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I1 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122, las maquetas de Apariencia y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410), preparar la PC y el celular para Android (Q-413) y la prueba del avance solo con dos frentes a la vez (Q-405). T-197 (el «enjambre») es una idea tuya sin evaluar.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

@@ -29,7 +29,7 @@
 - [x] Las maquetas: el changelog en Acerca de y el de cada proyecto, y qué cuenta como visto (T-160, mediano, sola)
 - [x] Mirar las maquetas (T-160; Q-375 C, D-251; R-141)
 - [x] El diseño técnico: de dónde sale cada lista, de quién es cada commit y dónde se guarda lo visto (T-160, chico, sola; D-253)
-- [ ] El changelog de Iridium en Acerca de, en lugar del aviso flotante (T-160, NV-I1, chico)
+- [ ] El changelog de Iridium en Acerca de, en lugar del aviso flotante (T-160, NV-I1, chico, sola)
 - [ ] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2, mediano)
 
 ## Cambios requeridos en documentos generales

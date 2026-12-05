@@ -63,7 +63,7 @@
 - [x] Elegir cómo llega (Q-385 B, D-263)
 - [x] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
 - [x] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386, provisional)
-- [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano)
+- [ ] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, mediano, sola)
 - [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)

@@ -225,6 +225,10 @@ describe('El tablero Frentes (FS-I3)', () => {
     expect(motivo(con({ tamano: 'chico', sola: false }))).toBe(
       'No avanza sola: «Ordenar por fecha» te necesita',
     )
+    // D-283: el que espera otro frente o algo que tiene que pasar lo dice, en lugar de «te necesita».
+    expect(motivo(con({ tamano: 'grande', sola: false, depende: true }))).toBe(
+      'No avanza sola: «Ordenar por fecha» depende de otra cosa',
+    )
     expect(motivo(con(undefined))).toMatch(/«Ordenar por fecha» está sin evaluar/)
     expect(motivo(con({ tamano: 'chico', sola: true }, 'Q-9'))).toMatch(
       /«Elegir la forma» espera tu respuesta a Q-5/,

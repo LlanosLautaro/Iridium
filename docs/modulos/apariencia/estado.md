@@ -25,7 +25,8 @@ AP-I1 está aprobada (Q-88): la ventana de Ajustes, los dos temas, los nombres y
 - [x] Elegir el tamaño de la letra y el zoom
 - [x] Poner tu nombre y el de la IA
 - [x] Pasar Iridium al negro, como único tema
-- [ ] Hacer tu propio tema con tokens, desde Ajustes (T-75, grande; antes hace falta que apruebes cómo se ve en Ajustes)
+- [ ] La maqueta de Ajustes › Tu tema, para que apruebes cómo se ve (T-75, chico, sola)
+- [ ] Hacer tu propio tema con tokens, desde Ajustes (T-75, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

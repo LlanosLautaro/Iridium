@@ -839,8 +839,11 @@ export interface PasoCamino {
   espera: string | null
   /** Su sección (la de su iteración, su documento); null si no tiene. */
   destino: Destino | null
-  /** Las marcas de la ruta (Frentes, FS-1): cuánto cuesta y si la IA lo puede hacer sola. Falta sin marcas. */
-  marcas?: { tamano: 'chico' | 'mediano' | 'grande' | null; sola: boolean }
+  /**
+   * Las marcas de la ruta (Frentes, FS-1): cuánto cuesta, si la IA lo puede hacer sola y si espera algo que no es del
+   * usuario (`depende`: otro frente o algo que tiene que pasar, dicho en el paso). Falta sin marcas.
+   */
+  marcas?: { tamano: 'chico' | 'mediano' | 'grande' | null; sola: boolean; depende?: boolean }
   /** Su iteración (`FS-I1`) o su primer `T-n`, al pie del paso en Frentes (FS-7); falta si no nombra ninguno. */
   codigo?: string
   ramas: PasoCamino[]

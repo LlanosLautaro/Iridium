@@ -98,6 +98,7 @@ export function motivoSinAvance(
   if (!sigue)
     return f.sinLugar.length > 0 ? 'No avanza sola: lo aprobado todavía no tiene lugar en la ruta' : null
   if (sigue.espera) return `No avanza sola: «${corto(sigue.texto)}» espera tu respuesta a ${sigue.espera}`
+  if (sigue.marcas?.depende) return `No avanza sola: «${corto(sigue.texto)}» depende de otra cosa`
   if (!sigue.marcas?.tamano)
     return `No avanza sola: «${corto(sigue.texto)}» está sin evaluar (no tiene tamaño)`
   return `No avanza sola: «${corto(sigue.texto)}» te necesita`

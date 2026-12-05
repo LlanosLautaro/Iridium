@@ -311,7 +311,9 @@ function pasoDeRuta(
     marca: p.marca,
     espera: p.preguntas.find((q) => abiertas.has(q)) ?? null,
     destino: nace ? { documento: nace.ruta, ancla: nace.ancla } : ancla ? { documento, ancla } : null,
-    ...(p.tamano || p.sola ? { marcas: { tamano: p.tamano, sola: p.sola } } : {}),
+    ...(p.tamano || p.sola || p.depende
+      ? { marcas: { tamano: p.tamano, sola: p.sola, ...(p.depende ? { depende: true } : {}) } }
+      : {}),
     ...(p.iteracion || p.trabajo[0] ? { codigo: p.iteracion ?? p.trabajo[0] } : {}),
     ramas: p.ramas.map((r) => pasoDeRuta(d, r, documento, abiertas)),
   }

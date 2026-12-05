@@ -23,7 +23,8 @@ function codigosQueExisten(estado: string, trabajo: string | null, respuestas: R
 function avisosDeMarcas(linea: string, p: PasoRuta): string[] {
   if (p.marca !== 'viene') return []
   const r = marcasDudosas(linea).map(
-    (x) => `«${x}» no es una marca de la ruta: \`chico\`, \`mediano\`, \`grande\` o \`sola\`, en minúscula`,
+    (x) =>
+      `«${x}» no es una marca de la ruta: \`chico\`, \`mediano\`, \`grande\`, \`sola\` o \`depende\`, en minúscula`,
   )
   const { tamanos } = marcasDe(linea)
   if (tamanos.length > 1)
@@ -127,6 +128,23 @@ export const reglaRuta: Regla = (a) => {
       }
     }
     revisar(ruta.pasos)
+    // Lo que sigue y no va solo tiene que decir qué espera (D-n de esta regla): un paso con tamaño, sin `sola` y sin
+    // una `Q-n` hace que Frentes diga «te necesita» sin nada en la Bandeja, y el frente queda quieto sin que se sepa.
+    const enOrden = (ps: PasoRuta[]): PasoRuta[] => ps.flatMap((p) => [p, ...enOrden(p.ramas)])
+    const sigue = enOrden(ruta.pasos).find((p) => p.marca === 'viene')
+    if (
+      fila?.estado !== 'en pausa' &&
+      sigue?.tamano &&
+      !sigue.sola &&
+      !sigue.depende &&
+      sigue.preguntas.length === 0
+    )
+      avisos.push({
+        regla: 'ruta',
+        archivo: e.ruta,
+        linea: sigue.linea,
+        texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: dejá la \`Q-n\` con lo que le pedís y nombrala en el paso, o marcalo \`sola\` si no hace falta (partilo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
+      })
   }
   for (const [c, pasos] of pasosDe) {
     const item = estadoDe.get(c)

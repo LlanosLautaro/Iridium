@@ -51,3 +51,7 @@ Desde ahora, cada `Q-n`, `D-n` y `T-n` nuevo sale del comando `iridium-numero` (
 ## 2026-12-03 — Las instrucciones de la IA van en AGENTS.md
 Solo si: CLAUDE.md
 Las instrucciones del proyecto para la IA pasan de `CLAUDE.md` a `AGENTS.md` en la raíz, el archivo que leen Claude y Codex: el texto pasa tal cual y `CLAUDE.md` se borra (con los dos, Claude lee solo `CLAUDE.md` y Codex solo `AGENTS.md`; si ya hay un `AGENTS.md`, se juntan en uno sin repetir). Donde los documentos del proyecto dicen que algo va o está en el `CLAUDE.md` (las herramientas de la IA, las reglas), pasa a decir `AGENTS.md`; lo que lo nombra como historia (decisiones, exploración) queda. Si una regla nombra a «Claude» cuando vale para cualquier IA, decí «la IA».
+
+## 2026-12-05 — Lo que sigue en un frente va solo o dice qué espera
+Solo si: docs/modulos
+En la `## Ruta` de cada frente que no está en pausa, mirá el primer paso `[ ]` con tamaño: si no es `sola`, tiene que nombrar la `Q-n` con lo que le pide al usuario (si no la hiciste, hacela; si una parte puede ir sola, partí el paso y ponela antes) o llevar la marca nueva `depende` si espera otro frente o algo que tiene que pasar, con de qué en el texto (`SKILL.md` › La ruta de un frente). Si se había quedado sin `sola` pudiendo ir solo, marcalo. El control lo marca.
