@@ -53,13 +53,18 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). En Ajustes › IA ya se inicia sesión en Codex como en Claude (T-202, se prueba en Q-414). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
+**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). En Ajustes › IA ya se inicia sesión en Codex como en Claude (T-202, se prueba en Q-414). Las versiones vuelven a subirse solas a GitHub para las otras PC: una carpeta suelta las frenaba desde el 4/12 (Q-415). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-415 — Fijate que las otras PC vuelvan a actualizarse**
+  Tipo: prueba · Frente: Compartir
+  Contexto: desde el 2026-12-04 no se subía ninguna versión a GitHub (la última era la 1.8.12): una carpeta de una herramienta de diseño, sin commitear, hacía creer que cada versión tenía cambios sin guardar. Ya está arreglado; la próxima versión que Iridium arme solo y ponga se sube sola cinco minutos después de abrirla. Lo que pasa queda en `release/publicar.log` (`scripts.md` › Publicar la versión para compartir, para hacerlo ya).
+  - [ ] En GitHub (Releases de Iridium) aparece una versión 1.9.x de hoy o mañana
+  - [ ] Otro dispositivo con Iridium instalado la baja y, al cerrarlo, queda con esa versión
 - **Q-414 — Probá la cuenta de Codex en Ajustes › IA**
   Tipo: prueba · Frente: OpenAI
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en Ajustes › IA, debajo de «Cuenta de Claude». No gasta uso. Detalle: `modulos/openai/estado.md` › En qué estamos ahora.
