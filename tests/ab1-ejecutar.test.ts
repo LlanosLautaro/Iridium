@@ -118,6 +118,32 @@ Sin acción.
     ])
   })
 
+  it('marca la línea de acción que no se lee (T-142)', () => {
+    const mal = `# Scripts
+
+## Compactar
+Libera espacio.
+**Ejecutar:** \`powershell -File compactar.ps1\` (en una terminal de administrador)
+
+## Ver
+**Abrir:** docs/capturas
+
+## Armar
+**Ejecutar:** \`npm run armar\`
+**Carpeta:** \`app\`, la de la interfaz
+`
+    expect(leerScripts(mal).map((s) => s.nombre)).toEqual(['Armar'])
+    expect(control(mal)).toEqual([
+      expect.stringMatching(
+        /^5: «Compactar»: la línea \*\*Ejecutar:\*\* no se lee: lleva solo el comando.*descripción$/,
+      ),
+      expect.stringMatching(
+        /^8: «Ver»: la línea \*\*Abrir:\*\* no se lee: el comando va entre comillas invertidas/,
+      ),
+      expect.stringMatching(/^12: «Armar»: la línea \*\*Carpeta:\*\* no se lee/),
+    ])
+  })
+
   it('sin scripts.md, no dice nada', () => {
     expect(
       correrControl({ estados: [], trabajo: '', respuestas: new Map(), documentos: [], frentes: [] }).filter(

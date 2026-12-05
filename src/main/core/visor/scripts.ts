@@ -48,8 +48,24 @@ export interface MarcaSuelta extends MarcaEscrita {
   seccion: string
 }
 
+/**
+ * Una línea que empieza con **Ejecutar:**, **Abrir:** o **Carpeta:** y no se lee (T-142): texto después del comando
+ * o sin las comillas invertidas. El lector la saltea y el script no aparece; el control la marca.
+ */
+export interface LineaIlegible {
+  linea: number
+  seccion: string
+  /** Qué dice la línea: `Ejecutar`, `Abrir` o `Carpeta`, como se escribió. */
+  tipo: string
+  /** `despues`: hay texto después del comando; `sin-comillas`: el comando no va entre comillas invertidas. */
+  falla: 'despues' | 'sin-comillas'
+}
+
 const LINEA =
   /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*(Ejecutar|Abrir|Carpeta)\s*:?\s*(?:\*\*|__)\s*:?\s*`([^`]+)`\s*\.?\s*$/i
+
+/** El comienzo de una línea de acción o de carpeta, se lea o no (T-142). */
+const COMIENZO = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*(Ejecutar|Abrir|Carpeta)\s*:?\s*(?:\*\*|__)\s*:?\s*(.*)$/i
 
 /** `**Marca:** ejecutar · escritorio`: sin comillas (si las tiene, igual se lee). */
 const LINEA_MARCA = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*Marca\s*:?\s*(?:\*\*|__)\s*:?\s*(.*?)\s*\.?\s*$/i
@@ -76,12 +92,17 @@ export function leerScripts(texto: string): ScriptLeido[] {
 }
 
 /** Los scripts y, aparte, las marcas escritas en secciones que no son un script (el control las marca). */
-export function leerScriptsYMarcas(texto: string): { scripts: ScriptLeido[]; sueltas: MarcaSuelta[] } {
+export function leerScriptsYMarcas(texto: string): {
+  scripts: ScriptLeido[]
+  sueltas: MarcaSuelta[]
+  ilegibles: LineaIlegible[]
+} {
   const lineas = partirLineas(texto)
   const ts = titulos(lineas)
   const fuera = lineasFueraDeCodigo(lineas)
   const scripts: ScriptLeido[] = []
   const sueltas: MarcaSuelta[] = []
+  const ilegibles: LineaIlegible[] = []
   for (const [i, t] of ts.entries()) {
     if (t.nivel !== 2) continue
     const fin = ts.slice(i + 1).find((x) => x.nivel <= 2)?.n ?? lineas.length
@@ -99,7 +120,17 @@ export function leerScriptsYMarcas(texto: string): { scripts: ScriptLeido[]; sue
         continue
       }
       const m = LINEA.exec(l.texto)
-      if (!m?.[1] || !m[2]) continue
+      if (!m?.[1] || !m[2]) {
+        const c = COMIENZO.exec(l.texto)
+        if (c?.[1])
+          ilegibles.push({
+            linea: l.n,
+            seccion: t.texto,
+            tipo: c[1],
+            falla: /^`[^`]+`/.test((c[2] ?? '').trim()) ? 'despues' : 'sin-comillas',
+          })
+        continue
+      }
       const tipo = m[1].toLowerCase()
       if (tipo === 'carpeta') {
         carpeta ??= m[2].trim()
@@ -134,7 +165,7 @@ export function leerScriptsYMarcas(texto: string): { scripts: ScriptLeido[]; sue
       marcaEscrita,
     })
   }
-  return { scripts, sueltas }
+  return { scripts, sueltas, ilegibles }
 }
 
 /** Una dirección web para **Abrir:** (D-156): la abre el navegador. */

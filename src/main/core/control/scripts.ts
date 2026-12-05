@@ -8,10 +8,17 @@ const TIPOS = '`ejecutar · escritorio`, `ejecutar · página`, `ejecutar · con
 export const reglaScripts: Regla = (a) => {
   const texto = a.documentos.find((d) => d.ruta === RUTA_SCRIPTS)?.texto
   if (!texto) return []
-  const { scripts, sueltas } = leerScriptsYMarcas(texto)
+  const { scripts, sueltas, ilegibles } = leerScriptsYMarcas(texto)
   const avisos: Aviso[] = []
   const av = (linea: number, t: string) =>
     avisos.push({ regla: 'scripts', archivo: RUTA_SCRIPTS, linea: linea + 1, texto: t })
+  for (const l of ilegibles)
+    av(
+      l.linea,
+      l.falla === 'despues'
+        ? `«${l.seccion}»: la línea **${l.tipo}:** no se lee: lleva solo el comando entre comillas invertidas; lo que sigue va en la descripción`
+        : `«${l.seccion}»: la línea **${l.tipo}:** no se lee: el comando va entre comillas invertidas (\`npm start\`)`,
+    )
   for (const s of sueltas)
     av(s.linea, `«${s.seccion}» tiene **Marca:** pero no una línea **Ejecutar:** o **Abrir:**`)
   let ejecutar: string | null = null

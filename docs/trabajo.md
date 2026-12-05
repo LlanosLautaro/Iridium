@@ -734,10 +734,11 @@ Mientras la IA trabaja, el paso dice «Buscando» o «Editando código» en vez 
 Hecho el 2026-12-03: el último grupo de herramientas dice qué hace la IA ahora («Corriendo las pruebas» `pnpm test` · 2 antes), con Claude y con Codex; se mira en Q-378.
 
 ## T-142 — El control avisa de una línea **Ejecutar:** que no se lee como script
-Estado: pendiente · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola
+Estado: hecho · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola
 Evaluada el 2026-11-27: chico, del Núcleo (el framework y su control, D-086). Puede ir directo a hacerse, sin nada tuyo: la regla en el control con su prueba y la frase en `SKILL.md` › Los scripts. Lo de pedir permiso de administrador desde un botón es otra idea, aparte, y esa sí necesita que decidas si vale la pena.
 En otro proyecto, `docs/scripts.md` tenía `**Ejecutar:** \`powershell … compactar-wsl.ps1\` (en una terminal de administrador)`: el texto después del comando hace que el lector no lo tome como script (pide que la línea termine en la comilla), y Scripts dijo «no tiene scripts con una línea Ejecutar:» sin que el control avisara. Fallé yo al escribirla (la explicación iba en la descripción), pero el framework no lo dice y el control solo revisa los scripts que ya se leyeron. Qué haría falta: que el control marque una línea que empieza con **Ejecutar:**/**Abrir:** y no se lee («lo que sigue al comando va en la descripción»), y una frase en `SKILL.md` › Los scripts: la línea de acción lleva solo el comando, nada después. Aparte: un script que necesita administrador no tiene forma de pedirlo desde el botón; allí lo resolví con un script que se vuelve a abrir pidiendo permiso.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
+Hecha el 2026-12-04: el control marca la línea **Ejecutar:**, **Abrir:** o **Carpeta:** que no se lee (con texto después del comando, o sin las comillas invertidas) y dice qué corregir; `SKILL.md` › Los scripts lo dice. Prueba en `tests/ab1-ejecutar.test.ts`. Lo del permiso de administrador desde un botón sigue siendo otra idea.
 
 ## T-143 — Un catálogo de estilos y de movimiento para los design systems
 Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-25 · Origen: Q-299, D-216
