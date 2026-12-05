@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes › Tu tema, activo</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  :root { --acento: var(--acento-violeta); } /* el tema de muestra pisa el acento */
+  .fondo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-3); }
+  .fondo-grilla span { height: 168px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); }
+  .cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font-size: var(--tam-titulo); font-weight: 600; }
+  .ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+  .ajuste + .ajuste { border-top: 1px solid var(--borde-suave); }
+  .ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .ajuste .que span { font-size: var(--tam-chico); color: var(--texto-3); }
+  .ajuste .control { display: flex; flex-direction: column; gap: var(--esp-2); align-items: flex-start; }
+  .control > .expl { display: block; font-size: var(--tam-chico); color: var(--texto-3); }
+  .control .juntos { display: flex; align-items: center; gap: var(--esp-2); }
+  .control .recuadro { align-self: stretch; }
+  .filtros.apagados { opacity: .45; pointer-events: none; }
+  .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="ajustes">
+<main class="seccion">
+  <div class="contenido"><div class="fondo-grilla"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical">
+          <a class="pestana" href="ajustes.html">Perfil</a>
+          <a class="pestana" href="ajustes.html">IA</a>
+          <a class="pestana" href="ajustes.html">Capacidades</a>
+          <a class="pestana elegida" href="ajustes-tema.html">Apariencia</a>
+          <a class="pestana" href="ajustes.html">Notificaciones</a>
+          <a class="pestana" href="ajustes.html">Proyectos</a>
+          <a class="pestana" href="ajustes.html">Git</a>
+          <a class="pestana" href="ajustes.html">Acerca de</a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="grilla.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <section>
+          <h3>Apariencia</h3>
+          <div class="ajuste"><div class="que">Acento<span>El color de lo activo: la sección elegida, lo que espera, lo que corre</span></div><div class="control"><div class="filtros apagados"><button class="filtro"><span class="muestra-color" style="background:var(--acento-cian)"></span>Cian</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-verde)"></span>Verde</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-azul)"></span>Azul</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-violeta)"></span>Violeta</button></div><span class="expl">Lo elige tu tema. Al quitarlo, vuelve el que elijas acá.</span></div></div>
+          <div class="ajuste"><div class="que">Tu tema<span>Tus colores y tu letra sobre el negro. Las versiones nuevas no lo tocan.</span></div>
+            <div class="control">
+              <span>Activo · cambia 9 colores y la letra</span>
+              <div class="juntos"><button class="boton secundario chico"><i data-ic="editar"></i>Editar con la IA</button><button class="boton sin-fondo chico">Quitar</button></div>
+              <span class="expl">Quitar vuelve al negro y guarda tu tema por si lo querés de nuevo.</span>
+            </div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

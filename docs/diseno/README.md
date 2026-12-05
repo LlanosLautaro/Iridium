@@ -13,6 +13,9 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Detalle de una skill | Inicio | pantallas/skill.html | 2026-11-18 15:21 |
 | Ideas | Inicio | pantallas/ideas.html | — |
 | Ajustes | Inicio | pantallas/ajustes.html | 2026-12-02 12:53 |
+| Ajustes › Tu tema, sin tema | Apariencia (propuesta) | pantallas/ajustes-tema-sin.html | — |
+| Ajustes › Tu tema, activo | Apariencia (propuesta) | pantallas/ajustes-tema.html | — |
+| Ajustes › Tu tema, con un aviso de contraste | Apariencia (propuesta) | pantallas/ajustes-tema-aviso.html | — |
 | A · Notas | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-a.html | — |
 | B · Tarjetas | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-b.html | — |
 | C · Ideas y enlaces para revisar | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-c.html | — |
