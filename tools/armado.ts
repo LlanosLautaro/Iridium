@@ -2,6 +2,9 @@
 // principal): cuándo, el commit, si había cambios sin commitear y los últimos commits.
 import { execSync } from 'node:child_process'
 
+/** Donde un archivo nuevo sin commitear entra en la app armada; `tools/actualizar.ps1` usa la misma lista. */
+export const CARPETAS_DE_LA_APP = ['src', 'recursos', 'extension', 'build']
+
 /** Acerca de lo muestra (CO-I5) y publicar lo mira (D-191). Sin git, sin commit ni cambios. */
 export function armado(carpeta = process.cwd()) {
   const git = (comando: string) => {
@@ -16,8 +19,13 @@ export function armado(carpeta = process.cwd()) {
     }
   }
   const [commit = '', mensaje = ''] = git('log -1 --format=%h%n%s').split('\n')
-  // `docs/` no va en la app: una respuesta o una idea sin commitear no cambia lo armado (y frenaba publicar, D-191).
-  const sinGuardar = git('status --porcelain -- . ":(exclude)docs"') !== ''
+  // Cuenta lo que entra en la app (D-191): un archivo del repo cambiado, salvo en `docs/` (una respuesta o una idea), y
+  // uno nuevo solo donde se arma la app (`CARPETAS_DE_LA_APP`). Un archivo suelto de una herramienta (la caché de
+  // `.impeccable/`, la configuración armada de electron-vite) no cambia lo armado y frenaba publicar: tres veces, la
+  // última del 2026-12-04 al 2026-12-05.
+  const cambiados = git('status --porcelain --untracked-files=no -- . ":(exclude)docs"')
+  const nuevos = git(`ls-files --others --exclude-standard -- ${CARPETAS_DE_LA_APP.join(' ')}`)
+  const sinGuardar = cambiados !== '' || nuevos !== ''
   return { fecha: Date.now(), commit, mensaje, sinGuardar, cambios: cambiosArmados(git) }
 }
 

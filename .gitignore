@@ -5,7 +5,8 @@ test-results/
 playwright-report/
 spikes/**/node_modules/
 spikes/**/sandbox-*/
-.impeccable/review/
+# La herramienta de diseño guarda acá su configuración y su caché de esta PC: no es parte de Iridium.
+.impeccable/
 tools/salida/
 tests/e2e/.tmp/
 release-tmp/

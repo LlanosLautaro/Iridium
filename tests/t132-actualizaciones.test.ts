@@ -144,6 +144,26 @@ describe('publicar sola la versión en uso', () => {
     expect(armado(repo).sinGuardar).toBe(true)
   })
 
+  // Del 2026-12-04 al 2026-12-05 no se publicó ninguna versión: la caché de una herramienta de diseño (`.impeccable/`)
+  // quedó sin commitear en la raíz y contaba como un cambio de la app.
+  it('un archivo nuevo fuera de donde se arma la app no cuenta; uno cambiado del repo, sí', async () => {
+    const repo = await temporal()
+    const git = (...a: string[]) => execFileSync('git', a, { cwd: repo, stdio: 'ignore', windowsHide: true })
+    git('init', '-q')
+    git('config', 'user.email', 'alfa@ejemplo.com')
+    git('config', 'user.name', 'Alfa')
+    await writeFile(join(repo, 'package.json'), '{}\n')
+    git('add', '.')
+    git('commit', '-q', '-m', 'inicio')
+    await mkdir(join(repo, '.herramienta'))
+    await writeFile(join(repo, '.herramienta', 'cache.json'), '{}\n')
+    await mkdir(join(repo, 'tools', 'salida'), { recursive: true })
+    await writeFile(join(repo, 'tools', 'salida', 'captura.txt'), 'x\n')
+    expect(armado(repo).sinGuardar).toBe(false)
+    await writeFile(join(repo, 'package.json'), '{ "version": "2.0.0" }\n')
+    expect(armado(repo).sinGuardar).toBe(true)
+  })
+
   it('con el archivo roto, publica igual', async () => {
     const datos = await temporal()
     const archivo = join(datos, 'publicar.json')

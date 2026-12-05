@@ -147,8 +147,10 @@ $datos = [ordered]@{
   fecha   = (Get-Date).ToString('yyyy-MM-ddTHH:mm:ss')
   commit  = $commit
   mensaje = (& git log -1 --format=%s).Trim()
-  # Lo armado incluye los cambios sin commitear, si los había; los de `docs/` no van en la app (D-191).
-  sinGuardar = [bool](& git status --porcelain -- . ':(exclude)docs')
+  # Lo armado incluye los cambios sin commitear, si los había (D-191): los del repo salvo `docs/`, y los archivos nuevos
+  # solo donde se arma la app (la misma lista que `CARPETAS_DE_LA_APP` de tools/armado.ts); un archivo suelto de una
+  # herramienta no frena publicar.
+  sinGuardar = [bool]((& git status --porcelain --untracked-files=no -- . ':(exclude)docs') -or (& git ls-files --others --exclude-standard -- src recursos extension build))
 }
 # El número, para la ventanita «Actualizando Iridium…» (T-128); con -SinArmar no se calculó.
 if ($version) { $datos.version = $version }
