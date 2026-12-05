@@ -1,10 +1,11 @@
-// Ajustes › IA (AJ-2, AJ-3, CO-I1, AR-1, T-72): la cuenta de Claude, el nombre, la imagen y el color de la IA en la
+// Ajustes › IA (AJ-2, AJ-3, CO-I1, AR-1, T-72): la cuenta de Claude y la de Codex (OA-I3), el nombre, la imagen y el color de la IA en la
 // conversación, el tono, uno de
 // los estilos de respuesta de Claude Code, y abrir el período de Claude mientras no está. El tono vale para las
 // sesiones de Iridium; VS Code y la terminal siguen con el suyo.
 import { useEffect, useState } from 'react'
 import { type EstilosRespuesta, LARGO_AJUSTES } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Perfil } from '../../ui/Perfil'
@@ -58,6 +59,69 @@ function CuentaClaude() {
         <Icono nombre={iniciando ? 'sync' : 'abrir'} gira={iniciando} />
         {iniciando ? 'Esperando el navegador…' : conSesion ? 'Cambiar de cuenta' : 'Iniciar sesión'}
       </button>
+    </Ajuste>
+  )
+}
+
+/**
+ * La cuenta de Codex (OA-I3, D-245), como la de Claude: con sesión, el plan y el uso, y Cambiar de cuenta; sin sesión,
+ * Iniciar sesión, que abre el navegador con ChatGPT y espera. El estado de Codex va dentro del de Claude Code: mientras
+ * Claude no está listo, no se sabe. Sin Codex en la PC, lo dice, sin botón.
+ */
+function CuentaCodex() {
+  const motor = usarEstado((s) => s.motor)
+  const [entrando, setEntrando] = useState(false)
+  const [fallo, setFallo] = useState(false)
+  const listo = motor.tipo === 'listo'
+  const cuenta = listo ? motor.codex : undefined
+  const sinSesion = listo && !cuenta && motor.codexSinSesion === true
+  const instalado = Boolean(cuenta) || sinSesion
+  const estado = !listo ? 'verificando' : cuenta ? 'con-sesion' : sinSesion ? 'sin-sesion' : 'sin-codex'
+  const texto = {
+    verificando:
+      motor.tipo === 'verificando'
+        ? 'Comprobando la sesión de Codex…'
+        : 'Se sabe cuando Claude Code esté listo.',
+    'con-sesion': `Sesión iniciada · ${cuenta ? detalleCodex(cuenta.plan, cuenta.uso?.usado ?? null) : ''}. Es la misma de Codex en VS Code y la terminal.`,
+    'sin-sesion':
+      'Sin sesión: sus modelos no aparecen en el chat. Se abre el navegador para entrar con tu cuenta de ChatGPT.',
+    'sin-codex': 'Codex no está instalado en esta PC.',
+  }[estado]
+  const entrar = () => {
+    setEntrando(true)
+    setFallo(false)
+    void window.iridium
+      .iniciarSesionCodex()
+      .then((e) => setFallo(e.tipo !== 'listo' || !e.codex))
+      .catch(() => setFallo(true))
+      .finally(() => setEntrando(false))
+  }
+  return (
+    <Ajuste
+      titulo="Cuenta de Codex"
+      detalle="La de ChatGPT, que usa Codex"
+      clase="cuenta-codex"
+      atributos={{ 'data-codex': estado }}
+    >
+      <span className="estado-cuenta">
+        {entrando ? 'Termina de entrar en el navegador; Iridium lo nota solo.' : texto}
+      </span>
+      {instalado && (
+        <button
+          type="button"
+          className={`boton ${cuenta ? 'sin-fondo' : 'principal'} chico`}
+          disabled={entrando}
+          onClick={entrar}
+        >
+          <Icono nombre={entrando ? 'sync' : 'abrir'} gira={entrando} />
+          {entrando ? 'Esperando el navegador…' : cuenta ? 'Cambiar de cuenta' : 'Iniciar sesión'}
+        </button>
+      )}
+      {fallo && !entrando && (
+        <span className="expl" role="status">
+          No quedó con la sesión iniciada: probá de nuevo.
+        </span>
+      )}
     </Ajuste>
   )
 }
@@ -219,6 +283,7 @@ export function Ia({ cambiar }: PropsSeccion) {
   return (
     <>
       <CuentaClaude />
+      <CuentaCodex />
       <CampoTexto
         clave="nombreIa"
         titulo="Nombre"

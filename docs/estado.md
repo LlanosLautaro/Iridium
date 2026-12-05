@@ -53,13 +53,19 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
+**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). En Ajustes › IA ya se inicia sesión en Codex como en Claude (T-202, se prueba en Q-414). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-414 — Probá la cuenta de Codex en Ajustes › IA**
+  Tipo: prueba · Frente: OpenAI
+  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en Ajustes › IA, debajo de «Cuenta de Claude». No gasta uso. Detalle: `modulos/openai/estado.md` › En qué estamos ahora.
+  - [ ] «Cuenta de Codex» dice «Sesión iniciada · Plan … · usaste el … %» y tiene **Cambiar de cuenta**
+  - [ ] **Cambiar de cuenta** abre el navegador con ChatGPT; al entrar (con la misma cuenta u otra), la fila vuelve a decir «Sesión iniciada»
+  - [ ] Si cerrás el navegador sin entrar, dice «No quedó con la sesión iniciada» y Codex sigue con la cuenta de antes en el selector del chat
 - **Q-413 — Prepará la PC y el celular para la app de Android**
   Tipo: tarea · Frente: Android
   Contexto: para emparejar el celular (AN-I1) hacen falta cosas fuera de la carpeta de Iridium, que no instalo sin tu permiso. La parte de la PC (el servidor y Ajustes › Celular) va sola mientras tanto. `modulos/android/diseno-tecnico.md`, D-255 y D-260.
@@ -111,7 +117,7 @@
 
 ## Próximo paso
 Lo que va solo, en este orden: del Núcleo tus notas de la Revisión (T-194, T-195, T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I1 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122, las maquetas de Apariencia y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410), preparar la PC y el celular para Android (Q-413) y la prueba del avance solo con dos frentes a la vez (Q-405). T-197 (el «enjambre») es una idea tuya sin evaluar.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410), preparar la PC y el celular para Android (Q-413) y la prueba del avance solo con dos frentes a la vez (Q-405) y la de la cuenta de Codex en Ajustes (Q-414). T-197 (el «enjambre») es una idea tuya sin evaluar.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

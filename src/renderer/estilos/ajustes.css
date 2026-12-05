@@ -77,6 +77,7 @@
 /* Lo que falla, en rojo: sin sesión de Claude, la carpeta que no está y la última actualización que no salió. */
 .cuenta-claude[data-motor="sin-sesion"] .estado-cuenta,
 .cuenta-claude[data-motor="falla"] .estado-cuenta,
+.cuenta-codex[data-codex="sin-sesion"] .estado-cuenta,
 .carpeta-proyectos[data-falta] .control > .expl,
 .actualizacion-proyecto .ultima.fallo {
   color: var(--error);

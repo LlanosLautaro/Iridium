@@ -1031,3 +1031,8 @@ En la vuelta por las secciones (`diseno/pantallas/demo-paso-8.html`), en vez de 
 ## T-201 — El resalte de la demo, en el borde del propio elemento
 Estado: pendiente · Frente: Demo · Fecha: 2026-12-05 · Origen: Q-406
 La bolita con su estela recorre el borde que el elemento ya tiene, como si ese borde se encendiera, en lugar de dibujar un borde nuevo alrededor.
+
+## T-202 — Iniciar sesión en Codex desde Ajustes › IA
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-05 · Origen: pedido del usuario en el chat
+Una «Cuenta de Codex» en Ajustes › IA, como la de Claude, con Iniciar sesión y Cambiar de cuenta.
+Hecho el 2026-12-05: debajo de la cuenta de Claude, la de Codex con su estado y el botón para entrar con ChatGPT o cambiar de cuenta; se prueba en Q-414.
