@@ -994,3 +994,19 @@ Hecho el 2026-12-05: en las maquetas de la demo, lo que hay que tocar lo recorre
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-396, T-186 · Tamaño: chico, sola
 Tu nota en Q-396: «Cerrar cuando termine» tiene que ser una opción del botón de apagar al terminar de la conversación: al tocarlo aparecen las dos, Apagar la PC o Cerrar Iridium. Después se vuelve a probar lo de Q-396.
 Hecho el 2026-12-05: el botón de apagar de la conversación abre un menú con las dos, **Apagar la PC** o **Cerrar Iridium**. Cerrar, elegido ahí, se comporta como apagar: si la IA está quieta espera a que le pidas algo y lo termine; un aviso abajo lo dice y el botón queda «Se cierra al terminar» (tocarlo lo deshace, igual que No cerrar). El botón del cuadro de cerrar sigue como estaba. Pruebas: `t134-apagar.test.ts`, `t134-apagar.spec.ts` y `t186-cerrar-al-terminar.spec.ts`. Se prueba en Q-404.
+
+## T-193 — Todas las apps de escritorio se ponen al día solas
+Estado: pendiente · Frente: Abrir · Fecha: 2026-12-05 · Origen: pedido del usuario (2026-12-05), Q-411
+Que toda app de escritorio de un proyecto, también las privadas de una sola PC, se actualice como Iridium. Cerrada, entra sola. Abierta, muestra «Versión nueva lista» con Reiniciar. Hoy solo las que se publican lo tienen fácil, y muchas piden correr un script a mano. La propuesta y sus opciones están en `modulos/abrir/actualizacion-de-todas.md`. Espera Q-411.
+
+## T-194 — El aviso de «Cerrar al terminar», más chico
+Estado: pendiente · Fecha: 2026-12-05 · Origen: R-153, R-154 · Tamaño: chico, sola
+R-153: quitar el aviso flotante «Iridium se cierra cuando termine la IA…». R-154: el botón «Se cierra al terminar» lleva una X que lo deshace («Cerrar al terminar ✕»). Así basta el botón y no hace falta el aviso.
+
+## T-195 — Corregir y borrar los comentarios de la Revisión
+Estado: pendiente · Fecha: 2026-12-05 · Origen: R-155, R-156 · Tamaño: chico, sola
+En la sección Revisión de un proyecto, la nota de un comentario no se puede corregir (R-155) y un comentario no se puede borrar (R-156). Falta poder editar la nota y eliminar el comentario, este último con confirmación.
+
+## T-196 — Al abrir Iridium, las tarjetas con su nombre real
+Estado: pendiente · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: mediano, sola
+Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomodan cuando se lee la ficha. Tienen que salir con el nombre de la ficha desde el primer cuadro (por ejemplo, recordando la última lista), sin saltos. Lo de acelerar el arranque sigue en T-187.

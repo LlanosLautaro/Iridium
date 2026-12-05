@@ -1,8 +1,9 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2026-11-27
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2.
+**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -36,6 +37,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Abrir y actualizar sola tu app que se usa instalada (AB-I3)
   - [x] Ponerla al día también en la otra PC, desde sus versiones publicadas: la receta, en el framework (T-87, D-207)
 - [x] Revisar que Ejecutar y la actualización sean confiables
+- [ ] Todas las apps de escritorio se ponen al día solas, con Reiniciar si están abiertas (T-193, Q-411, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

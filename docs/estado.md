@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, que todas tus apps de escritorio se pongan al día solas** (tu pedido, T-193): hoy Iridium arma tus apps solo cuando están cerradas y, si están abiertas, esperan sin avisar; la guía pide la actualización sola únicamente para las que se publican. La propuesta: que toda app de escritorio se use instalada como Iridium, que la versión nueva quede lista aunque esté abierta, con un aviso «Versión nueva lista» y **Reiniciar ahora**, y que si no, entre al cerrarla; todo en tu PC, sin GitHub. Lo elegís en Q-411 (`modulos/abrir/actualizacion-de-todas.md`). Tus cinco notas de la Revisión quedaron anotadas: el aviso de cerrar al terminar (T-194), corregir y borrar comentarios (T-195) y los nombres al abrir (T-196); las tres pueden ir solas.
 **2026-12-05, la IA corre el control cuando quiere** (avance solo, T-183, D-276): la IA de cada proyecto puede correr `iridium-control` en su terminal y ver en el momento lo que el control le devolvería al terminar el turno, en vez de revisar a mano (lo que te pasó al pasar un proyecto al framework). Anda con Iridium abierto, en las conversaciones que abre Iridium; el framework se lo pide sobre todo al pasar un proyecto al framework. Probado con un proyecto de prueba desde Git Bash y PowerShell; no hace falta que pruebes nada: lo vas a ver en lo que dicen las IA.
 **2026-12-05, elegir archivo por archivo** (avance solo, T-174): cuando esta PC y la nube cambiaron los mismos archivos, en Git aparece **Elegir archivo por archivo**, al lado de Quedarme con lo de la nube. Muestra los archivos que chocan y, de cada lado, quién lo cambió por última vez y cuándo; elegís el de esta PC o el de la nube (o todos de un lado) y **Juntar y subir** junta el resto solo y lo sube. Lo del lado que no elegiste no se pierde: queda en el historial. Probado con la app abierta con dos PC de prueba; no hace falta que pruebes nada aparte.
 **2026-12-05, la propuesta de Pantallas por hito** (avance solo, T-94): escrita en `modulos/pantallas-hito/propuesta.md`. La que más gana es el tablero MoSCoW del hito 2: las columnas Must, Should, Could y Won't, y arrastrás cada caso (o lo mandás a Ideas para después); después vendrían el perfil del proyecto como formulario y las historias por prioridad. Recomiendo que al guardar Iridium escriba el documento y la IA se entere para poner al día lo que depende, y que se abra desde la Bandeja (cuando la IA te pide revisar) y desde Docs. Lo elegís en Q-410.
@@ -96,6 +97,10 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-411 — ¿Cómo se ponen al día solas todas tus apps de escritorio?**
+  Tipo: decisión · Frente: Abrir
+  Contexto: `modulos/abrir/actualizacion-de-todas.md` (tu pedido: que todas se actualicen como Iridium, también las privadas). Hoy Iridium las arma solo con la app cerrada, y abierta no se entera. Con A, la app se instala como Iridium, la versión nueva queda lista aunque esté abierta, avisa con Reiniciar y, si no, entra al cerrarla.
+  Opciones: A) Todas, en esta PC y sin GitHub; publicar para otras PC es aparte (recomendada: anda con las privadas y no expone nada) · B) Todas publican sus versiones en un repo público · C) Solo el aviso con Reiniciar, sin instalarlas
 - **Q-410 — ¿Cómo arrancan las pantallas por hito?**
   Tipo: decisión · Frente: Pantallas por hito
   Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
@@ -192,8 +197,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: NV-I1 de Novedades y AN-I1 de Android; del Núcleo no queda nada aprobado para ir solo (T-183, el control a pedido, hecho hoy). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan cinco decisiones (Q-400 a Q-402 y el alcance de la Tienda, Q-409, y cómo arrancan las pantallas por hito, Q-410) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
+Lo que va solo: NV-I1 de Novedades y AN-I1 de Android, y del Núcleo tus notas de la Revisión (T-194, T-195, T-196). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan seis decisiones (Q-400 a Q-402 y el alcance de la Tienda, Q-409, cómo arrancan las pantallas por hito, Q-410, y cómo se ponen al día solas tus apps, Q-411) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
