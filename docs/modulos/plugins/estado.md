@@ -1,7 +1,7 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-04
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
 **Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts`
 
@@ -14,11 +14,12 @@
 | 4. UX | hecho (D-257; ajustada a la C de Q-383, D-262) | `ux.md` |
 | 5. Diseño técnico | hecho (D-257; ajustado a la C de Q-383, D-262) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (sin piezas nuevas, `ux.md`) | — |
-| 7. Construcción | hecho (PG-I1 y PG-I2 aprobadas, Q-389 y Q-390; PG-I3, la vista propia, D-268, espera Q-392) | este archivo |
+| 7. Construcción | hecho (PG-I1, PG-I2 y PG-I3 aprobadas, Q-389, Q-390 y Q-392) | este archivo |
 | 8. Calidad | hecho (2026-12-04, D-267: WebRTC cerrado, el panel con el teclado y el lector de pantalla, cuatro despiertos medidos; ver Calidad) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**Frente cerrado (2026-12-05, 1.9.0):** los plugins quedan en operación: botones, panel con las piezas de Iridium, la vista propia, avisos, acceso completo y carpetas simples, con el encierro probado. Llegan a tu Iridium con la próxima versión armada, y la lista de lo nuevo de esa versión lo cuenta. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins`.
 **2026-12-04, la vista propia probada (Q-392):** las cuatro cosas bien: la lista con sus íconos y el diseño de Iridium, los botones arriba, la confirmación con el cuadro de Iridium y los avisos por encima. Sigue el lanzamiento, que puede ir solo.
 **PG-I3 hecha (2026-12-04, D-268), la vista propia; espera tu prueba, Q-392:** un plugin con `"vista": "propia"` dibuja su propia pantalla en su sección (imágenes, íconos, tablas), debajo de la cabecera con sus botones. Arranca con el diseño de Iridium cargado: con sus clases se ve igual que el resto. Los avisos, menús y cuadros de Iridium quedan encima; para lo que no tiene vuelta atrás pide confirmación con el cuadro de Iridium (`$.confirmar`). El encierro es el mismo: probado con la app abierta, no llega a internet ni a Node. Si la IA cambia su código, la pantalla se recarga sola con lo nuevo. La guía de plugins del framework ya lo explica, con un ejemplo.
 **Tus pruebas, bien, y la vista propia elegida (2026-12-04, Q-389, Q-390, Q-391 A, D-268):** los plugins de botones y el panel con «Pruebas» andan como se pedía. Con Q-391 elegiste que un plugin pueda dibujar su propia pantalla (imágenes, íconos, tablas), con los colores y las piezas de Iridium ya cargados: la definición, la UX y el diseño técnico quedaron ajustados (`diseno-tecnico.md` › La vista propia). Sigue PG-I3; el lanzamiento, después.
@@ -46,7 +47,7 @@
 - [x] Elegir si un plugin dibuja su propia pantalla (T-95, Q-391 A, D-268)
 - [x] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, D-268)
 - [x] Probar la vista propia con un plugin de verdad (T-95, Q-392)
-- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95, chico, sola)
+- [x] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95; 1.9.0)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -60,7 +61,7 @@
 |---|---|---|
 | PG-I1 | Plugins de botones: la ficha y su control, el framework, de dónde vino cada plugin, Ajustes › Plugins con Prender, Apagar y la huella, los avisos de sumado, de nuevo y de pide más, la sección con los botones | hecha (D-265), aprobada (Q-389) |
 | PG-I2 | El código: el anfitrión con el sandbox, `$` con el acceso completo, las piezas con acciones por fila, las carpetas simples, despertar y dormir, las fallas y Pedir arreglo, la recarga, los avisos de un plugin y «Pruebas» | hecha (D-266), aprobada (Q-390) |
-| PG-I3 | La vista propia: `"vista": "propia"`, la página en un `webview` de la sección con `__iridium.css`, la adopción en el anfitrión, `$.confirmar` y `$.abrir`, la guía y el control | hecha (D-268), espera Q-392 |
+| PG-I3 | La vista propia: `"vista": "propia"`, la página en un `webview` de la sección con `__iridium.css`, la adopción en el anfitrión, `$.confirmar` y `$.abrir`, la guía y el control | hecha (D-268), aprobada (Q-392) |
 
 ## Log de iteraciones
 - **PG-I1 (2026-12-04, avance solo):** `compartido/plugins.ts` (la ficha, contrato 1, con zod; la huella; `pideMas`; `origenPlugin`; `decidir`, `prender` y `apagar`), `infra/plugins.ts` (las fichas, lo que dice git de cada carpeta y `plugins.json`), `app/plugins.ts` (encontrar, prender, apagar y el plan de un botón con la ficha aprobada), la vigía de `.iridium/plugins/`, los canales del puente, la sección `plugin:<carpeta>` en la barra y la vista, `PanelPlugin.tsx`, `PluginsProyecto.tsx` en Ajustes › Este proyecto, los avisos en `Avisos.tsx`, la regla `plugins` del control y «Los plugins» con `referencias/plugins.md` en el framework. Pruebas: `tests/plugins.test.ts` (24, con repositorios de verdad) y `tests/e2e/pg1-plugins.spec.ts` (3). Criterios de UX verificados con la app abierta: PG-H1 (las cinco casillas), PG-H3 (el botón en la consola, la falla la dice la fila) y PG-H6 (Apagar saca la sección al instante; Prender la trae). Lo de PG-H2, H4, H5 y H7 es de PG-I2. Fuera de lo pedido: nada.
@@ -81,5 +82,4 @@
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
 
 ## Próximo paso
-Lanzar el frente: subir el número del medio del `version` (D-182), pasar el frente a «en operación», cerrar T-95 y anotarlo en Novedades.
-**Leer antes:** este archivo › Ruta.
+Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.

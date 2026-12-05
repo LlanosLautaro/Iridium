@@ -20,7 +20,7 @@
 | Tipos de proyecto | plugin (el framework) | 1. Propuesta | `modulos/tipos/` |
 | En paralelo | sección, con su parte en el framework | 1. Propuesta | `modulos/paralelo/` |
 | Android | producto hermano (Iridium en el celular) | 1. Propuesta | `modulos/android/` |
-| Plugins | sección (plugins por proyecto) | 1. Propuesta | `modulos/plugins/` |
+| Plugins | sección (plugins por proyecto) | en operación (con el hito 10) | `modulos/plugins/` |
 | Demo | sección (la primera vez) | 1. Propuesta | `modulos/demo/` |
 | Novedades | sección (el changelog) | 4. UX | `modulos/novedades/` |
 | OpenAI | sección (Codex como segundo motor) | 1. Propuesta | `modulos/openai/` |

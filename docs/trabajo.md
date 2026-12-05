@@ -459,8 +459,9 @@ Hoy un documento largo (como la clasificación MoSCoW de un hito 2) solo se pued
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Pantallas por hito, que empieza por la propuesta (el tablero MoSCoW, primero).
 
 ## T-95 — plugins por proyecto, similares a los mods de claude desktop
-Estado: pendiente · Frente: Plugins · Idea: usuario · Fecha: 2026-11-21
+Estado: hecho · Frente: Plugins · Idea: usuario · Fecha: 2026-11-21
 Sin `sola`: es una función nueva grande que hay que definir con vos (qué puede hacer un plugin y dónde se ve) antes de construirla; conviene abrirla como frente.
+Hecho el 2026-12-05: cada proyecto puede sumar a Iridium su propia sección con botones, un panel o su propia pantalla y avisos, encerrada y con tu «Prender» para lo que llega de otra PC (frente Plugins cerrado, 1.9.0).
 
 ## T-96 — una muestra de como se ve el chat de Claude desktop, el + despliega esas opciones, el resto nosotros lo tenemos parecido.
 Estado: hecho · Frente: Paridad · Idea: usuario · Fecha: 2026-11-21 · Origen: D-165

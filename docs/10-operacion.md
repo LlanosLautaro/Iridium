@@ -88,6 +88,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-03, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-05, el frente Plugins cerrado** (1.9.0; lo tomó el avance solo): con la vista propia probada (Q-392), los plugins quedan en operación: cada proyecto puede sumar su sección con botones, un panel con las piezas de Iridium o su propia pantalla, y avisos; corre encerrado (sin internet ni Node salvo lo que declara), lo que llega de otra PC espera tu «Prender» y uno con acceso completo corre PowerShell. Detalle en `modulos/plugins/estado.md`.
 **2026-12-03, el frente OpenAI cerrado** (1.8.0): Q-377 aprobada: «Trabaja con» del avance solo, con el modelo que elegís, anda (D-252). Con eso, Codex en Iridium queda completo: chatear, avanzar solo, sus conectores y su sesión. Q-366 sigue para probar con el uso.
 **2026-12-03, lo que la IA dice en el camino queda como la respuesta** (Q-360): no se apaga (T-140 descartada); el grupo en marcha pasó al código el mismo día (T-141).
 **2026-12-03, el avance solo con el modelo que elegís** (T-177, D-252): en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos de Claude y de Codex que hay; el avance solo usa ese en todos los proyectos. Si el elegido deja de estar, trabaja con Claude. Mirado en Q-377; con eso se cerró el frente OpenAI (1.8.0).
