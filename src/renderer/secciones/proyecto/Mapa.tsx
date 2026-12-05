@@ -638,7 +638,7 @@ function VistaFrente({ ruta, f, otros }: { ruta: string; f: FrenteMapa; otros: F
         <span className={f.estado === 'otro' ? 'estado-frente fuera' : 'estado-frente'}>
           {archivado(f) ? 'Archivado' : ESTADO_FRENTE[f.estado] || f.estadoTexto}
         </span>
-        <BotonParalelo ruta={ruta} f={f} porHacer={!archivado(f) && queSigue(f.pasos) !== null} />
+        <BotonParalelo ruta={ruta} f={f} />
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
       </div>
       <ALaVez f={f} otros={otros} />

@@ -667,13 +667,6 @@
 .cab-frente .paralelo-frente + .avance-frente {
   margin-left: 0;
 }
-.cab-frente .motivo-paralelo {
-  color: var(--texto-3);
-  font: var(--estilo-meta);
-}
-.cab-frente .paralelo-error {
-  flex-basis: 100%;
-}
 /* La vista propia de un plugin (D-268): su página a todo el lugar de la sección, debajo de la cabecera. La línea de
    error y la de un botón que falló van arriba, con el margen de la sección. */
 .vista-plugin {

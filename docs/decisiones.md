@@ -4717,3 +4717,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** un comando `iridium-control`, al lado de `iridium-numero` y en el mismo PATH, que le pide el control a Iridium abierto por un tubo con nombre de Windows: un nombre al azar en cada arranque, que va solo en el entorno de las sesiones que abre Iridium. Iridium corre el mismo control del fin de turno sobre la carpeta y devuelve las mismas líneas. Sin Iridium, el comando lo dice y la IA sigue: el control corre igual al terminar el turno.
 **Motivo:** es el mismo control, sin un segundo lector ni una copia del código; responde en menos de un segundo. Abrir otro Iridium para cada pedido tardaba más y arrastraba todo el arranque de la app. El tubo solo lee y su nombre lo conocen las IA que abrió Iridium.
 **Consecuencias:** el framework lo nombra en › El control y en Pasar al framework (termina cuando `iridium-control` no encuentra nada); la instrucción de cada chat de proyecto también. Una terminal abierta fuera de Iridium no lo puede usar.
+
+## D-277 — Sin «Trabajar en paralelo» a mano
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** R-159: el usuario pidió quitar el botón **Trabajar en paralelo** de la cabecera de cada frente, «como lo hablamos antes» (Q-387, D-271: abrir frentes en paralelo a mano obliga a vigilar que no choquen). D-271 lo había dejado «para quien lo quiera».
+**Decisión:** las copias en paralelo las abre solo el avance solo. En la cabecera de un frente queda **Ver en paralelo** cuando trabaja en una copia, para abrir su conversación; el motivo en gris de por qué no puede ir en paralelo también se va (Frentes ya dice con quién puede ir a la vez). El selector y Terminar en paralelo siguen igual.
+**Motivo:** un botón que el usuario no usa y que pide algo que ya hace Iridium solo.
+**Consecuencias:** cambia lo último de D-271. El puente sigue teniendo cómo empezar una copia (lo usa el avance y las pruebas). `modulos/paralelo/ux.md` › Puntos de entrada lo dice.

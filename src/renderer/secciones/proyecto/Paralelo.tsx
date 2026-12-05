@@ -1,5 +1,5 @@
 // En paralelo, parte 3 (T-157, PA-6 a PA-9, D-254): lo que la ventana muestra de los frentes que trabajan en una copia
-// del proyecto. En Frentes, «Trabajar en paralelo» o «Ver en paralelo» (o por qué no, en gris); arriba de la
+// del proyecto. En Frentes, «Ver en paralelo» (empezarla a mano se quitó, R-159); arriba de la
 // conversación, el selector con el chat del proyecto y cada frente, con su punto; Terminar en paralelo, Descartar la
 // copia y Quitar una copia que ya no está; y en Git, lo que se juntó y lo que choca, con «Juntar con la IA».
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
@@ -95,64 +95,24 @@ export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
 }
 
 /**
- * En la cabecera de un frente de Frentes (PA-6): «Trabajar en paralelo» si puede, «Ver en paralelo» si ya trabaja, y
- * si no, por qué en gris. Solo en un frente con algo por hacer; sin copias posibles (sin datos de Iridium), nada.
+ * En la cabecera de un frente de Frentes (PA-6): «Ver en paralelo» cuando una copia trabaja ese frente (la abre el
+ * avance solo, D-271). El botón para empezarla a mano se quitó (R-159): abrir frentes en paralelo a mano obliga a
+ * vigilar que no choquen, y eso ya lo hace el avance solo.
  */
-export function BotonParalelo({ ruta, f, porHacer }: { ruta: string; f: FrenteMapa; porHacer: boolean }) {
+export function BotonParalelo({ ruta, f }: { ruta: string; f: FrenteMapa }) {
   const copias = useCopias(ruta)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
-  const [preparando, setPreparando] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const p = f.paralelo
-  if (!p) return null
   const copia = copias.find((c) => c.frente === f.clave)
-  if (p.tipo === 'ya' || copia) {
-    if (!copia) return null
-    return (
-      <button
-        type="button"
-        className="boton sin-fondo chico paralelo-frente"
-        title="Abrir su conversación a la derecha"
-        onClick={() => cambiarVista(ruta, { chatEn: copia.carpeta })}
-      >
-        Ver en paralelo
-      </button>
-    )
-  }
-  if (!porHacer) return null
-  if (p.tipo === 'no') return <span className="paralelo-frente motivo-paralelo">{p.motivo}</span>
-  const empezar = async () => {
-    setPreparando(true)
-    setError(null)
-    try {
-      const r = await window.iridium.empezarParalelo(ruta, f.clave)
-      if (r.tipo === 'ok') cambiarVista(ruta, { chatEn: r.carpeta })
-      else setError(r.mensaje)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setPreparando(false)
-    }
-  }
+  if (!copia) return null
   return (
-    <>
-      <button
-        type="button"
-        className="boton secundario chico paralelo-frente"
-        disabled={preparando}
-        aria-busy={preparando}
-        title="Otra IA sigue este frente en una copia del proyecto, mientras seguís con el chat del proyecto"
-        onClick={() => void empezar()}
-      >
-        {preparando ? 'Preparando la copia…' : 'Trabajar en paralelo'}
-      </button>
-      {error && (
-        <div className="recuadro error paralelo-error" role="alert">
-          <Icono nombre="error" />
-          <div className="cuerpo-recuadro">No se pudo empezar en paralelo: {error}</div>
-        </div>
-      )}
-    </>
+    <button
+      type="button"
+      className="boton sin-fondo chico paralelo-frente"
+      title="Abrir su conversación a la derecha"
+      onClick={() => cambiarVista(ruta, { chatEn: copia.carpeta })}
+    >
+      Ver en paralelo
+    </button>
   )
 }
 

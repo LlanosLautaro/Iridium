@@ -1,5 +1,5 @@
 // En paralelo, parte 3, la ventana (T-157, PA-I5, PA-6 a PA-9) con la app abierta, el motor falso y un repositorio de
-// verdad: en Frentes, Trabajar en paralelo (o por qué no), el selector arriba de la conversación con el chat del
+// verdad: en Frentes, Ver en paralelo (empezar a mano se quitó, R-159; acá la copia se empieza por el puente), el selector arriba de la conversación con el chat del
 // proyecto y el frente, «En paralelo · <frente>» debajo del título, Ver en paralelo, Terminar en paralelo y la copia
 // borrada a mano con Quitar.
 import { execFileSync } from 'node:child_process'
@@ -8,6 +8,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import type { ApiIridium } from '../../src/compartido/puente'
 
 let raiz: string
 let datos: string
@@ -132,6 +133,19 @@ async function irAFrentes(win: Page) {
   return win.locator('[data-seccion="mapa"]')
 }
 
+/**
+ * Empieza Galería en paralelo como lo hace el avance solo (el botón a mano se quitó, R-159) y abre su conversación con
+ * Ver en paralelo, desde la cabecera del frente.
+ */
+async function galeriaEnParalelo(win: Page, cab: ReturnType<Page['locator']>) {
+  const r = await win.evaluate(
+    (ruta) => (window as unknown as { iridium: ApiIridium }).iridium.empezarParalelo(ruta, 'galeria'),
+    join(raiz, 'Alfa'),
+  )
+  expect(r.tipo).toBe('ok')
+  await cab.getByRole('button', { name: 'Ver en paralelo' }).click()
+}
+
 test('un frente en paralelo: empezar, ir y volver entre conversaciones y terminar (PA-6, PA-7, PA-9)', async () => {
   const { win } = await abrir()
   const tablero = await irAFrentes(win)
@@ -143,16 +157,12 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   // Sin frentes en paralelo, el selector no está.
   await expect(tablero.locator('.frente-mapa h2')).toHaveText('Galería')
   await expect(selector).toHaveCount(0)
-  // Notas no dice qué toca: en gris, el motivo.
-  await columna.getByRole('tab', { name: 'Notas', exact: true }).click()
-  await expect(cab.locator('.motivo-paralelo')).toHaveText(
-    'Para ir en paralelo, primero tiene que decir qué toca',
-  )
+  // Empezar a mano no se ofrece (R-159): lo hace el avance solo.
   await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toHaveCount(0)
+  await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
-  // Galería puede: al tocarlo, la copia y su conversación a la derecha, con la IA del frente trabajando.
-  await columna.getByRole('tab', { name: 'Galería', exact: true }).click()
-  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  // Galería en paralelo: la copia y su conversación a la derecha, con la IA del frente trabajando.
+  await galeriaEnParalelo(win, cab)
   await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería')
   await expect(chat.locator('.hilo')).toContainText(
@@ -174,9 +184,9 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   expect(existsSync(carpeta)).toBe(true)
   expect(git('branch', '--show-current').trim()).toBe('master')
 
-  // Avisos toca lo mismo que Galería: ahora dice por qué no.
+  // Avisos no trabaja en paralelo: no tiene Ver en paralelo.
   await columna.getByRole('tab', { name: 'Avisos', exact: true }).click()
-  await expect(cab.locator('.motivo-paralelo')).toHaveText('Choca con Galería, que ya trabaja en paralelo')
+  await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
   // El selector: el chat del proyecto y el frente; se va y se vuelve sin cortar nada.
   await selector.locator('> .boton').click()
@@ -210,7 +220,7 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await expect(selector).toHaveCount(0)
   await expect(chat.locator('.nombre-conv')).not.toContainText('En paralelo')
   expect(existsSync(carpeta)).toBe(false)
-  await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toBeVisible()
+  await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 
   // Su conversación queda en Anteriores del proyecto, marcada con el frente, y se abre para leer (PA-9).
   await chat.getByRole('button', { name: 'Conversaciones anteriores' }).click()
@@ -232,7 +242,7 @@ test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que f
   const chat = win.getByRole('complementary', { name: 'Conversación' })
   const selector = chat.locator('.selector-paralelo')
 
-  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  await galeriaEnParalelo(win, cab)
   await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   await expect(chat.getByRole('button', { name: 'Continuar' })).toBeEnabled({ timeout: 30_000 })
   const copias = JSON.parse(await readFile(join(datos, 'copias.json'), 'utf8')) as {
@@ -251,7 +261,7 @@ test('una copia borrada a mano se ve en gris y se quita (Estados › Copia que f
   await expect(aviso).toContainText('La copia ya no está')
   await aviso.getByRole('button', { name: 'Quitar' }).click()
   await expect(selector).toHaveCount(0)
-  await expect(cab.getByRole('button', { name: 'Trabajar en paralelo' })).toBeVisible()
+  await expect(cab.getByRole('button', { name: 'Ver en paralelo' })).toHaveCount(0)
 })
 
 test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147)', async () => {
@@ -269,7 +279,7 @@ test('la ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T
   await expect(columna.locator('.senal.verde')).toHaveCount(0)
 
   // Galería en paralelo: su copia trabaja, su fila gira.
-  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  await galeriaEnParalelo(win, cab)
   await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   await expect(ruedita('Galería')).toBeVisible()
   await expect(ruedita('Galería')).toHaveAttribute('title', 'Una IA trabaja en este frente')
@@ -302,7 +312,7 @@ test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 tr
   const chat = win.getByRole('complementary', { name: 'Conversación' })
   const selector = chat.locator('.selector-paralelo')
 
-  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).click()
+  await galeriaEnParalelo(win, cab)
   await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   await selector.locator('> .boton').click()
   await selector.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
@@ -321,7 +331,7 @@ test('Inicio cuenta las IA del proyecto: el chat y su frente en paralelo, «2 tr
   await expect(tarjeta.locator('.senales-t .senal.verde')).toHaveCount(0, { timeout: 100_000 })
 })
 
-test('con el teclado: Trabajar en paralelo, el selector con Alt+↓ y las flechas, y «El frente está hecho» (PA-7, PA-9, calidad)', async () => {
+test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y «El frente está hecho» (PA-7, PA-9, calidad)', async () => {
   test.setTimeout(120_000)
   const { win } = await abrir()
   const tablero = await irAFrentes(win)
@@ -330,8 +340,12 @@ test('con el teclado: Trabajar en paralelo, el selector con Alt+↓ y las flecha
   const selector = chat.locator('.selector-paralelo')
   const boton = selector.locator('> .boton')
 
-  // Trabajar en paralelo con Enter.
-  await cab.getByRole('button', { name: 'Trabajar en paralelo' }).focus()
+  // Ver en paralelo con Enter.
+  await win.evaluate(
+    (ruta) => (window as unknown as { iridium: ApiIridium }).iridium.empezarParalelo(ruta, 'galeria'),
+    join(raiz, 'Alfa'),
+  )
+  await cab.getByRole('button', { name: 'Ver en paralelo' }).focus()
   await win.keyboard.press('Enter')
   await expect(boton).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   // Que la IA del frente termine su primer turno (el punto deja de ser verde).

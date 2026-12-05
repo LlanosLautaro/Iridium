@@ -113,13 +113,14 @@ Usa las letras y grises de la cabecera del frente: no hace falta una pieza nueva
 **Estado:** escrita por la IA con lo aprobado en la definición (`definicion.md` › Parte 3, D-248); las decisiones chicas, en D-254. Se ve en la prueba de la construcción.
 
 ## Puntos de entrada y salida
-- **Empezar un frente en paralelo:** Frentes, en la cabecera del frente elegido, **Trabajar en paralelo**. Es la única entrada: no hay ajuste ni pantalla propia.
+- **Empezar un frente en paralelo:** lo hace el avance solo (D-271, Parte 4). El botón **Trabajar en paralelo** de la cabecera del frente se quitó (R-159, D-277); queda **Ver en paralelo** cuando el frente trabaja en una copia.
 - **Ir y volver entre las conversaciones del proyecto:** el selector arriba de la conversación, a la izquierda del título («Chat del proyecto ▾»).
 - **Ver qué trabaja:** la tarjeta de Inicio, el selector (un punto en cada una que trabaja) y la pestaña Git del proyecto, que dice qué se juntó.
 - **Terminar:** en el selector, **Terminar en paralelo** junto a la conversación del frente. Borra la copia si todo está juntado.
 
 ## Historias de usuario
 ### PA-6 — Empezar un frente en paralelo
+> Desde D-277 (R-159) ya no se empieza a mano: lo que sigue quedó como historia de PA-I5; hoy de la cabecera solo queda **Ver en paralelo**.
 Como usuario quiero mandar a otra IA a trabajar en un frente mientras sigo con el chat del proyecto.
 - [ ] En la cabecera de un frente que dice «Puede ir a la vez con …» (PA-5) y tiene algo por hacer, al lado de «Avanza sola», está **Trabajar en paralelo**.
 - [ ] No está, y en su lugar dice por qué en gris, cuando: el frente no dice qué toca («Para ir en paralelo, primero tiene que decir qué toca»); choca con un frente que ya trabaja en paralelo («Choca con Avisos, que ya trabaja en paralelo»); ya hay tantos frentes en paralelo como «A la vez» de Ajustes («Ya trabajan 2 en paralelo: es el máximo de Ajustes › Capacidades»); el proyecto no tiene git («Hace falta git: lo prepara Publicar en GitHub») o tiene cambios sin commit en los archivos que toca el frente («Hay cambios sin guardar en lo que toca el frente: hacé Commit primero»).
