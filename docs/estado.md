@@ -60,6 +60,10 @@
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-416 — ¿Cómo va el «enjambre» (T-197)?**
+  Tipo: decisión · Frente: En paralelo
+  Contexto: `trabajo.md` › T-197. El enjambre es el avance solo de hoy disparado con un botón, en todos los proyectos, sin esperar el horario, más una pasada que ordena las ideas sueltas en frentes. El límite real no es la PC sino el plan: cada IA gasta su parte del período de 5 horas, y 10 a la vez lo terminan en minutos; con 2 copias de Iridium la PC ya llegaba al máximo. Las reservas por tamaño siguen protegiendo lo que te queda para vos.
+  Opciones: A) Botón **Enjambre ahora** con su propio tope, de 1 a 6, de entrada 4 (recomendada: aprovecha un período ocioso sin quemarlo ni trabar la PC) · B) El mismo botón usando el «A la vez» de hoy (1 a 4), sin tope aparte · C) Tope hasta 10, como lo pensaste · D) No hacerlo: alcanza con el avance solo
 - **Q-415 — Fijate que las otras PC vuelvan a actualizarse**
   Tipo: prueba · Frente: Compartir
   Contexto: desde el 2026-12-04 no se subía ninguna versión a GitHub (la última era la 1.8.12): una carpeta de una herramienta de diseño, sin commitear, hacía creer que cada versión tenía cambios sin guardar. Ya está arreglado; la próxima versión que Iridium arme solo y ponga se sube sola cinco minutos después de abrirla. Lo que pasa queda en `release/publicar.log` (`scripts.md` › Publicar la versión para compartir, para hacerlo ya).
@@ -122,7 +126,7 @@
 
 ## Próximo paso
 Lo que va solo, en este orden: del Núcleo tus notas de la Revisión (T-194, T-195, T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I1 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122, las maquetas de Apariencia y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410), preparar la PC y el celular para Android (Q-413) y la prueba del avance solo con dos frentes a la vez (Q-405) y la de la cuenta de Codex en Ajustes (Q-414). T-197 (el «enjambre») es una idea tuya sin evaluar.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410), preparar la PC y el celular para Android (Q-413) y la prueba del avance solo con dos frentes a la vez (Q-405) y la de la cuenta de Codex en Ajustes (Q-414). El «enjambre» (T-197) está evaluado: elegís cómo va en Q-416.
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
