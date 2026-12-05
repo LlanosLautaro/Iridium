@@ -534,13 +534,17 @@ test('Git: Quedarme con lo de la nube descarta lo de esta PC, con confirmación 
     await boton.click()
     await win.getByRole('alertdialog').getByRole('button', { name: 'Descartar lo de esta PC' }).click()
     await expect(g.locator('.git-aviso')).toContainText('Quedó igual que el remoto (trajo 1 commit).')
-    await expect(g.locator('.git-aviso')).toContainText('quedó guardado aparte')
+    await expect(g.locator('.git-aviso')).toContainText('quedaron en Guardado aparte')
     await expect(boton).toHaveCount(0)
     await expect(g.locator('.git-nada').first()).toContainText('Nada sin guardar')
     expect(git('Alfa', 'rev-parse', 'HEAD')).toBe(
       execFileSync('git', ['rev-parse', 'master'], { cwd: nube, encoding: 'utf8' }),
     )
     expect(git('Alfa', 'stash', 'list')).toContain('Iridium: respaldo')
+    // T-173: lo de esta PC se ve en Guardado aparte.
+    await expect(g.getByRole('region', { name: 'Guardado aparte' })).toContainText(
+      'Antes de quedarte con lo de la nube',
+    )
     await win.screenshot({ path: 'test-results/t171-listo.png' })
     await app.close()
   } finally {

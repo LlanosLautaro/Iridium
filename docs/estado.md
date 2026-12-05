@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-04
+**Última actualización:** 2026-12-05
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, ver y recuperar lo descartado** (avance solo, T-173): en Git, debajo de Cambios, aparece **Guardado aparte** cuando hay algo: lo que descartaste de un archivo, lo de esta PC al quedarte con lo de la nube, o lo que guardó la IA, cada uno con cuándo («Descartaste estado.md · recién») y, al abrirlo, sus archivos. Al lado, **Recuperar** lo vuelve a poner como cambios sin commit, y **Borrar** lo quita para siempre, con confirmación. Si un archivo tiene cambios ahora, Recuperar no lo pisa y lo dice; si choca con commits de después, no toca nada y queda guardado. Probado con la app abierta: descartar, verlo en la lista, recuperarlo y borrar otro. En Iridium vas a ver uno viejo, del 15 de noviembre («Cambios sin commit, sobre «Diseño: DI-I3 tanda 7…»»): lo podés borrar si no lo necesitás. No hace falta que pruebes nada aparte.
 **2026-12-04, descartar los cambios de un archivo** (avance solo, T-172): en Git › Cambios, al pasar el mouse por un archivo aparece al lado una flechita, **Descartar**. Pide confirmar y vuelve solo ese archivo a como está en el último commit (si era nuevo, se quita); los demás cambios quedan como estaban. Por las dudas, lo de antes queda guardado aparte, y con T-173 lo vas a poder ver y recuperar. Mientras trabaja la IA no deja. Probado con la app abierta: con Cancelar o Escape no toca nada; con Descartar, el archivo vuelve y el otro cambio sigue ahí. No hace falta que pruebes nada aparte.
 **2026-12-04, un script citado en una pregunta es un botón** (avance solo, T-169, tu R-139): cuando una pregunta dice, en su texto o en una casilla, por ejemplo «`scripts.md` › Armar la última versión», debajo de su título aparece un botón con ese nombre, a la vista sin abrir los detalles, que lo corre igual que en Scripts: en la consola de abajo y diciendo cómo salió. Si lo citado no es un script (no tiene **Ejecutar:** ni **Abrir:**), queda como antes. Probado con la app abierta: el botón corre el script y la consola muestra lo que hizo. Lo vas a ver en tus pruebas que ya lo citan (Q-386, Q-366, Q-355 y Q-361), con la versión nueva; no hace falta una prueba aparte.
 **2026-12-04, un solo ícono en la barra de tareas** (avance solo, T-163): el Iridium que tenés anclado es el acceso de octubre, que apunta a la copia vieja de `release` (la que abre la instalada y se cierra); para Windows eran dos programas distintos y por eso abría otro ícono al lado. Ahora Iridium le dice a Windows quién es (el mismo nombre que ponen los accesos del instalador) y, al abrir, arregla solo ese acceso anclado: lo apunta a la instalada y le pone ese nombre. Lo probé sobre una copia de tu acceso y quedó bien; que se vea un solo ícono lo ves vos en Q-403.
@@ -140,7 +141,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: lanzar Plugins (subir la versión y cerrarlo), los textos de la Demo (T-190), que el avance solo se ponga al día con el framework (T-188), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-192, T-180, T-183, T-173, T-174, T-138…; T-142, T-163, T-169 y T-172 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+Lo que va solo: lanzar Plugins (subir la versión y cerrarlo), los textos de la Demo (T-190), que el avance solo se ponga al día con el framework (T-188), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-192, T-180, T-183, T-174, T-138…; T-142, T-163, T-169, T-172 y T-173 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
 **Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399) y del ícono en la barra de tareas (Q-403).
 
 ## Hitos con huecos aceptados

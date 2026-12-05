@@ -6,6 +6,7 @@ import type {
   CambioArchivoGit,
   CommitGit,
   DiferenciaGit,
+  GuardadoGit,
   LineaDif,
 } from '../../compartido/puente'
 
@@ -203,4 +204,43 @@ export function dondeEsta(url: string): { github: boolean; nombre: string; web: 
   if (otro) return { github: false, nombre: `${otro[1]}/${otro[2]}`, web: null }
   // Una carpeta de la PC u otra cosa: solo el último nombre.
   return { github: false, nombre: limpia.split(/[/]/).filter(Boolean).at(-1) ?? 'otro remoto', web: null }
+}
+
+/** Cuántas cosas guardadas aparte se muestran (las más nuevas). */
+export const LIMITE_GUARDADO = 30
+
+/** `git stash list` con este formato: el hash, la fecha y el mensaje de cada stash, uno por registro. */
+export const FORMATO_GUARDADO = `%H${CAMPO}%ct${CAMPO}%gs${REGISTRO}`
+
+/**
+ * Qué fue algo guardado aparte, en palabras (T-173), a partir del mensaje del stash: «On dev: <mensaje>» o, el que
+ * guarda git sin mensaje, «WIP on dev: <hash> <commit>».
+ */
+export function tituloDeGuardado(mensaje: string): string {
+  const sinGit = /^(WIP )?on [^:]*: (.*)$/is.exec(mensaje.trim())
+  const texto = (sinGit?.[2] ?? mensaje).trim()
+  if (sinGit?.[1]) {
+    const commit = texto.replace(/^[0-9a-f]{7,40} /i, '')
+    return commit ? `Cambios sin commit, sobre «${commit}»` : 'Cambios sin commit'
+  }
+  const descartado = /^Iridium: descartado (.+?)(?: \(\d{8}-\d{6}\))?$/.exec(texto)
+  if (descartado?.[1]) return `Descartaste ${descartado[1].split('/').at(-1) ?? descartado[1]}`
+  if (/^Iridium: respaldo antes de quedarme con el remoto/.test(texto))
+    return 'Antes de quedarte con lo de la nube'
+  return texto || 'Guardado sin nombre'
+}
+
+/** La lista de `git stash list --format=FORMATO_GUARDADO`, sin los archivos (los pone `infra/git.ts`). */
+export function guardadoDe(salida: string): Omit<GuardadoGit, 'archivos'>[] {
+  const lista: Omit<GuardadoGit, 'archivos'>[] = []
+  for (const registro of salida.split(REGISTRO)) {
+    const [hash, fecha, ...mensaje] = registro.trimStart().split(CAMPO)
+    if (!hash || !esHashValido(hash)) continue
+    lista.push({
+      hash,
+      fecha: Number(fecha) * 1000 || 0,
+      titulo: tituloDeGuardado(mensaje.join(CAMPO)),
+    })
+  }
+  return lista
 }

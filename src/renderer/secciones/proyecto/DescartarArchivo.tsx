@@ -65,7 +65,7 @@ export function DescartarArchivo({
         <h2 id="descartar-t">¿Descartar los cambios de {nombre}?</h2>
         <div id="descartar-d">
           <p>{queHace} Los demás archivos no se tocan.</p>
-          <p>Por las dudas, lo de ahora queda guardado aparte y la IA lo puede recuperar si hiciera falta.</p>
+          <p>Por las dudas, lo de ahora queda en Guardado aparte, abajo, y se puede recuperar.</p>
         </div>
         {error && (
           <div className="recuadro error" role="alert">

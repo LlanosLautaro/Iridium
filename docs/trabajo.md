@@ -888,9 +888,10 @@ Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 Hecho el 2026-12-04: en Git › Cambios, al pasar el mouse por un archivo aparece al lado el botón Descartar (la flecha que vuelve). Pide confirmar (el foco empieza en Cancelar) y vuelve ese archivo a como está en el último commit; uno nuevo se quita y uno borrado vuelve. Los demás no se tocan. Lo de antes queda guardado aparte (un stash con solo ese archivo), para T-173. Mientras trabaja la IA, o con el archivo a medio juntar, no deja.
 
 ## T-173 — Ver y recuperar lo descartado
-Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
+Estado: hecho · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
 Evaluada el 2026-12-02: Quedarme con lo de la nube guarda lo de esta PC aparte, pero hoy solo la IA lo encuentra. En Git, una lista «Guardado aparte» con cada respaldo (fecha y qué tenía), con «Recuperar» (lo vuelve a poner como cambios sin commit) y «Borrar». Chico, del Núcleo; puede ir solo una vez aprobada.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
+Hecho el 2026-12-05: en Git, el grupo «Guardado aparte» (solo si hay algo) con cada respaldo: qué fue, cuándo y sus archivos al abrirlo. Recuperar lo vuelve a poner como cambios sin commit sin pisar nada; Borrar, con confirmación, lo quita. Los commits de Quedarme con lo de la nube siguen en su rama de respaldo, para la IA.
 
 ## T-174 — Elegir, archivo por archivo, lo mío o lo de la nube
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano, sola

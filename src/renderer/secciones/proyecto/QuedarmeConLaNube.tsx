@@ -76,8 +76,9 @@ export function QuedarmeConLaNube({
             lo de esta PC{pierde.length ? `: ${pierde.join(' y ')}` : ''}.
           </p>
           <p>
-            Sirve cuando la IA no está y lo de esta PC no importa. Por las dudas queda guardado aparte, y la
-            IA lo puede recuperar si hiciera falta. Las dependencias y los archivos con claves no se tocan.
+            Sirve cuando la IA no está y lo de esta PC no importa. Por las dudas, nada se pierde: los cambios
+            quedan en Guardado aparte y los commits, en una rama que la IA puede recuperar. Las dependencias y
+            los archivos con claves no se tocan.
           </p>
         </div>
         {error && (

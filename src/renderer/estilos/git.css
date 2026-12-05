@@ -452,3 +452,66 @@
 .git-fila:hover .git-descartar[disabled] {
   opacity: 0.4;
 }
+/* Guardado aparte (T-173): cada respaldo con cuándo, sus archivos al abrirlo y Recuperar y Borrar al lado */
+.git-guardado {
+  padding: 0 var(--esp-2) var(--esp-2);
+}
+.git-guardado-fila {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--esp-1);
+  height: var(--alto-nodo);
+  padding: 0 var(--esp-2) 0 var(--esp-1);
+  border-radius: var(--radio-control);
+  color: var(--texto);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.git-fila:hover .git-guardado-fila {
+  background: var(--hover);
+}
+.git-guardado-fila > svg {
+  flex: none;
+  color: var(--texto-3);
+  transition: transform var(--dur-hover) var(--sale);
+}
+.git-guardado-fila[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.git-guardado-fila .msj {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.git-guardado-fila .cuando {
+  flex: none;
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}
+.git-guardado-archivos {
+  margin: 0;
+  padding: 0 0 var(--esp-1) var(--esp-6);
+  list-style: none;
+}
+.git-guardado-archivos li {
+  display: flex;
+  gap: var(--esp-2);
+  min-width: 0;
+  line-height: var(--alto-nodo);
+  white-space: nowrap;
+}
+.git-guardado-archivos .nombre {
+  flex: none;
+  color: var(--texto);
+}
+.git-guardado-archivos .ruta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}

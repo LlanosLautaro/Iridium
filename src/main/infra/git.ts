@@ -9,6 +9,7 @@ import type {
   DetalleCommit,
   DiferenciaGit,
   GitProyecto,
+  GuardadoGit,
   RemotoGit,
 } from '../../compartido/puente'
 import { esBinario, LIMITE_TEXTO_BYTES, MUESTRA_BINARIO_BYTES } from '../core/archivos'
@@ -20,8 +21,11 @@ import {
   dondeEsta,
   esHashValido,
   estadoDe,
+  FORMATO_GUARDADO,
   FORMATO_LOG,
+  guardadoDe,
   historialDe,
+  LIMITE_GUARDADO,
   LIMITE_HISTORIAL,
   lineasDeTexto,
   numerosDe,
@@ -181,11 +185,29 @@ async function remotoDe(
   }
 }
 
+/** Lo guardado aparte (los `stash`, T-173), del más nuevo al más viejo, cada uno con sus archivos. */
+export async function leerGuardado(proyecto: string): Promise<GuardadoGit[]> {
+  const lista = guardadoDe(await correr(proyecto, ['stash', 'list', `--format=${FORMATO_GUARDADO}`])).slice(
+    0,
+    LIMITE_GUARDADO,
+  )
+  return Promise.all(
+    lista.map(async (g) => {
+      const archivos = await correr(
+        proyecto,
+        ['stash', 'show', '--include-untracked', '--name-only', '-z', g.hash],
+        [0, 1],
+      ).catch(() => '')
+      return { ...g, archivos: archivos.split('\0').filter(Boolean) }
+    }),
+  )
+}
+
 export async function leerGit(proyecto: string): Promise<GitProyecto> {
   try {
     if (!(await tieneRepo(proyecto))) return { tipo: 'sin-git' }
     const head = await cabeza(proyecto)
-    const [rama, cambios, log, r] = await Promise.all([
+    const [rama, cambios, log, r, guardado] = await Promise.all([
       correr(proyecto, ['branch', '--show-current']),
       cambiosSinGuardar(proyecto, head ?? ARBOL_VACIO),
       head
@@ -199,6 +221,7 @@ export async function leerGit(proyecto: string): Promise<GitProyecto> {
           ])
         : Promise.resolve(''),
       remotoDe(proyecto, head),
+      head ? leerGuardado(proyecto) : Promise.resolve([]),
     ])
     const local = r.remoto.tipo === 'local'
     const historial = historialDe(log).map((c) => ({ ...c, subido: local ? null : !r.sinSubir.has(c.hash) }))
@@ -211,6 +234,7 @@ export async function leerGit(proyecto: string): Promise<GitProyecto> {
       cambios,
       historial: historial.slice(0, LIMITE_HISTORIAL),
       hayMas: historial.length > LIMITE_HISTORIAL,
+      guardado,
     }
   } catch (e) {
     if (e instanceof SinPrograma) return { tipo: 'sin-programa' }

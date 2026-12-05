@@ -15,7 +15,7 @@ describe('lo que dice', () => {
   it('cuenta lo que trajo y dónde quedó lo de esta PC', () => {
     expect(avisoDeRespaldo(0, { rama: null, cambios: false })).toBe('Quedó igual que el remoto.')
     expect(avisoDeRespaldo(2, { rama: 'iridium-respaldo-x', cambios: true })).toBe(
-      'Quedó igual que el remoto (trajo 2 commits). Lo de esta PC quedó guardado aparte (los commits en la rama iridium-respaldo-x y los cambios sin commit en un stash): la IA lo puede recuperar.',
+      'Quedó igual que el remoto (trajo 2 commits). Los commits de esta PC quedaron en la rama iridium-respaldo-x: la IA los puede recuperar. Los cambios sin commit quedaron en Guardado aparte, para recuperarlos si hace falta.',
     )
   })
 })

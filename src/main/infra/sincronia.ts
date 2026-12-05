@@ -4,10 +4,11 @@
 // del Administrador de credenciales, como Publicar (D-081). Nunca pasa por una consola: los argumentos van tal cual.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ResultadoGit, SincroniaGit } from '../../compartido/puente'
 import { mensajeSugerido } from '../../compartido/sincronia'
-import { estadoDe } from '../core/git'
+import { esHashValido, estadoDe } from '../core/git'
 import { ladosDe, motivoAlGuardar, motivoAlJuntar, motivoDeRed, queTraer } from '../core/sincronia'
 import { tieneRepo } from './git'
 
@@ -307,12 +308,9 @@ export function avisoDeRespaldo(trajo: number, r: Respaldo): string {
     trajo > 0 ? ` (trajo ${trajo === 1 ? '1 commit' : `${trajo} commits`})` : '',
     '.',
   ]
-  const guardado = [
-    r.rama ? `los commits en la rama ${r.rama}` : '',
-    r.cambios ? 'los cambios sin commit en un stash' : '',
-  ].filter(Boolean)
-  if (guardado.length)
-    partes.push(` Lo de esta PC quedó guardado aparte (${guardado.join(' y ')}): la IA lo puede recuperar.`)
+  if (r.rama) partes.push(` Los commits de esta PC quedaron en la rama ${r.rama}: la IA los puede recuperar.`)
+  if (r.cambios)
+    partes.push(' Los cambios sin commit quedaron en Guardado aparte, para recuperarlos si hace falta.')
   return partes.join('')
 }
 
@@ -354,9 +352,96 @@ export async function descartarArchivo(
     const nombre = archivo.split('/').at(-1) ?? archivo
     return bien(
       a.sinSeguir
-        ? `Se quitó ${nombre}, que era nuevo. Quedó guardado aparte: la IA lo puede recuperar.`
-        : `${nombre} volvió a como está en el último commit. Lo de antes quedó guardado aparte: la IA lo puede recuperar.`,
+        ? `Se quitó ${nombre}, que era nuevo. Quedó en Guardado aparte, por si hace falta.`
+        : `${nombre} volvió a como está en el último commit. Lo de antes quedó en Guardado aparte, por si hace falta.`,
     )
+  } catch (e) {
+    if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
+    return mal(e instanceof Error ? e.message : String(e))
+  }
+}
+
+/** El lugar en la lista de `git stash` del guardado con ese hash (`stash@{n}`); null si ya no está. */
+async function lugarDelGuardado(ruta: string, hash: string): Promise<string | null> {
+  if (!esHashValido(hash)) return null
+  const r = await correr(ruta, ['stash', 'list', '--format=%H'], false)
+  if (r.codigo !== 0) return null
+  const i = r.texto.split(/\s+/).indexOf(hash)
+  return i < 0 ? null : `stash@{${i}}`
+}
+
+/** Los archivos de un guardado (con los nuevos). */
+async function archivosDelGuardado(ruta: string, hash: string): Promise<string[]> {
+  const r = await correr(ruta, ['stash', 'show', '--include-untracked', '--name-only', '-z', hash], false)
+  return r.texto.split('\0').filter(Boolean)
+}
+
+/**
+ * Recuperar algo guardado aparte (T-173): lo vuelve a poner como cambios sin commit y lo saca de la lista. Si alguno
+ * de sus archivos tiene cambios ahora, no hace nada (los pisaría). Si choca con lo que cambiaron los commits de
+ * después, deja sus archivos como en el último commit (no tenían cambios) y lo guardado sigue en la lista.
+ */
+export async function recuperarGuardado(ruta: string, hash: string): Promise<ResultadoGit> {
+  try {
+    if (!(await tieneRepo(ruta))) return mal('El proyecto no tiene git.')
+    if (await juntandoAMedias(ruta))
+      return mal('El proyecto quedó a medio juntar con lo de otra PC: primero hay que resolver eso.')
+    const lugar = await lugarDelGuardado(ruta, hash)
+    if (!lugar) return mal('Eso ya no está guardado aparte.')
+    const archivos = await archivosDelGuardado(ruta, hash)
+    const estado = await correr(
+      ruta,
+      ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all'],
+      false,
+    )
+    if (estado.codigo !== 0) return mal(motivoAlGuardar(estado.error))
+    const conCambios = new Set(estadoDe(estado.texto).map((a) => a.ruta))
+    const pisaria = archivos.filter((a) => conCambios.has(a))
+    if (pisaria.length > 0) {
+      const cual = pisaria.length === 1 ? (pisaria[0] ?? '') : `${pisaria.length} de sus archivos`
+      return mal(
+        `No se recuperó: ${cual} ${pisaria.length === 1 ? 'tiene' : 'tienen'} cambios ahora y se pisarían. Primero hace falta un commit o descartarlos.`,
+      )
+    }
+    const r = await correr(ruta, ['stash', 'pop', '--quiet', lugar], false)
+    if (r.codigo !== 0) {
+      const sinJuntar = await correr(ruta, ['ls-files', '--unmerged'], false)
+      if (sinJuntar.texto.trim() === '')
+        return mal(`No se recuperó y sigue guardado aparte: ${motivoAlGuardar(r.error)}`)
+      // Chocó con lo que cambiaron los commits de después: git deja marcas de conflicto y conserva el stash. Sus
+      // archivos no tenían cambios, así que vuelven al último commit (o se quitan, si no están en él) y no se pierde nada.
+      for (const a of archivos) {
+        const enHead = await correr(ruta, ['cat-file', '-e', `HEAD:${a}`], false)
+        if (enHead.codigo === 0) await correr(ruta, ['checkout', '-q', 'HEAD', '--', `:(literal)${a}`], false)
+        else {
+          await correr(ruta, ['rm', '-q', '--cached', '--ignore-unmatch', '--', `:(literal)${a}`], false)
+          await rm(join(ruta, ...a.split('/')), { force: true })
+        }
+      }
+      return mal(
+        'No se recuperó: choca con lo que cambiaron los commits de después. Sigue guardado aparte; la IA lo puede juntar a mano.',
+      )
+    }
+    const cuantos =
+      archivos.length === 1
+        ? `${archivos[0]?.split('/').at(-1) ?? ''} volvió`
+        : `${archivos.length} archivos volvieron`
+    return bien(`Recuperado: ${cuantos} como cambios sin commit.`)
+  } catch (e) {
+    if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
+    return mal(e instanceof Error ? e.message : String(e))
+  }
+}
+
+/** Borrar algo guardado aparte (T-173). */
+export async function borrarGuardado(ruta: string, hash: string): Promise<ResultadoGit> {
+  try {
+    if (!(await tieneRepo(ruta))) return mal('El proyecto no tiene git.')
+    const lugar = await lugarDelGuardado(ruta, hash)
+    if (!lugar) return bien(null)
+    const r = await correr(ruta, ['stash', 'drop', '--quiet', lugar], false)
+    if (r.codigo !== 0) return mal(motivoAlGuardar(r.error))
+    return bien('Se borró lo guardado aparte.')
   } catch (e) {
     if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
     return mal(e instanceof Error ? e.message : String(e))

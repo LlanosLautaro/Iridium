@@ -23,6 +23,7 @@ import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { DescartarArchivo } from './DescartarArchivo'
 import { useDocsCambian } from './enlaces'
+import { ListaGuardado } from './GuardadoAparte'
 import { ParaleloEnGit } from './Paralelo'
 import { PublicarGithub, SinRepositorio } from './PublicarGithub'
 import { QuedarmeConLaNube } from './QuedarmeConLaNube'
@@ -886,6 +887,21 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
             <div className="arbol git-arbol">{cambios.map(nodo)}</div>
           )}
         </Grupo>
+        {g.guardado.length > 0 && (
+          <Grupo
+            titulo="Guardado aparte"
+            cuenta={g.guardado.length}
+            plegado={plegadas.includes('guardado')}
+            alternar={() => alternar('guardado')}
+          >
+            <ListaGuardado
+              ruta={ruta}
+              guardado={g.guardado}
+              porQueNo={trabaja ? 'La IA está trabajando en este proyecto: espera a que termine.' : null}
+              terminar={terminar}
+            />
+          </Grupo>
+        )}
         <Grupo
           titulo="Historial"
           cuenta={g.historial.length}

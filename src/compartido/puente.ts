@@ -1013,6 +1013,21 @@ export interface CommitGit {
   subido: boolean | null
 }
 
+/**
+ * Algo guardado aparte (un `stash`, T-173): lo que se descartó de un archivo (T-172), lo de esta PC antes de quedarse
+ * con lo de la nube (T-171) o lo que guardó la IA. Se recupera como cambios sin commit o se borra.
+ */
+export interface GuardadoGit {
+  /** El commit del stash: lo identifica aunque cambie su lugar en la lista. */
+  hash: string
+  /** Cuándo se guardó (ms). */
+  fecha: number
+  /** Qué fue, en palabras: «Descartaste estado.md», «Antes de quedarte con lo de la nube» o el mensaje del stash. */
+  titulo: string
+  /** Los archivos que tiene. */
+  archivos: string[]
+}
+
 /** La sección Git de un proyecto (H-16): para mirar; solo crea el repositorio y lo publica (D-081). */
 export type GitProyecto =
   | {
@@ -1026,6 +1041,8 @@ export type GitProyecto =
       historial: CommitGit[]
       /** Hay más commits que los que se muestran. */
       hayMas: boolean
+      /** Lo guardado aparte (los `stash`), del más nuevo al más viejo (T-173). */
+      guardado: GuardadoGit[]
     }
   /** La carpeta no tiene su propio repositorio. */
   | { tipo: 'sin-git' }
@@ -1238,6 +1255,8 @@ export const CANALES = {
   sincronizarGit: 'git:sincronizar',
   quedarmeConElRemoto: 'git:quedarme-con-el-remoto',
   descartarArchivo: 'git:descartar-archivo',
+  recuperarGuardado: 'git:recuperar-guardado',
+  borrarGuardado: 'git:borrar-guardado',
   revisarRemoto: 'git:revisar-remoto',
   sincronias: 'git:sincronias',
   ponerseAlDia: 'git:ponerse-al-dia',
@@ -1585,6 +1604,10 @@ export interface ApiIridium {
   quedarmeConElRemoto(ruta: string): Promise<ResultadoGit>
   /** Descartar los cambios de un archivo sin commit (T-172): vuelve al último commit; lo de antes queda en un stash. */
   descartarArchivo(ruta: string, archivo: string): Promise<ResultadoGit>
+  /** Recuperar algo guardado aparte (T-173): lo vuelve a poner como cambios sin commit y lo saca de la lista. */
+  recuperarGuardado(ruta: string, hash: string): Promise<ResultadoGit>
+  /** Borrar algo guardado aparte (T-173), para siempre. */
+  borrarGuardado(ruta: string, hash: string): Promise<ResultadoGit>
   /** Los proyectos con su rama en un remoto y cómo salió la última sincronización de cada uno (Ajustes › Git, D-222). */
   sincronias(): Promise<{ ruta: string; sincronia: SincroniaGit }[]>
   /** Al entrar a un proyecto: si hace más de un minuto que no se miró su remoto, lo trae ya (D-159). */
