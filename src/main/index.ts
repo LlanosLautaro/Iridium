@@ -22,12 +22,14 @@ import { PUERTO_REVISION } from '../compartido/revision'
 import { Revision } from './app/revision/recibir'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
+import { ID_DE_WINDOWS } from './core/identidad'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
 import { zoomSiguiente } from './core/zoom'
 import { Actualizador } from './infra/actualizador'
 import { actualizableElectron } from './infra/actualizador-electron'
+import { arreglarAnclados, carpetaAnclados } from './infra/anclados'
 import { apagadorDePc } from './infra/apagar-pc'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
@@ -751,6 +753,9 @@ if (pasarALaInstalada) {
   // Una sola ventana de la app instalada; en desarrollo puede convivir con ella.
   app.quit()
 } else {
+  // La misma identidad que los accesos del instalador (T-163): Windows junta la ventana con el ícono anclado. En
+  // desarrollo no, así la versión sin armar queda en su propio ícono y no se mezcla con la instalada.
+  if (app.isPackaged) app.setAppUserModelId(ID_DE_WINDOWS)
   app.on('second-instance', () => {
     if (ventana?.isMinimized()) ventana.restore()
     ventana?.focus()
@@ -758,6 +763,12 @@ if (pasarALaInstalada) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
+    // El ícono anclado de antes (T-163) se junta con la ventana: misma identidad y la instalada como destino.
+    if (instalada && !oculta && !process.env.IRIDIUM_DATOS)
+      void arreglarAnclados(carpetaAnclados(app.getPath('appData')), process.execPath).then((cambiados) => {
+        if (cambiados.length > 0)
+          registro.escribir(`Accesos anclados arreglados (T-163): ${cambiados.join(', ')}`)
+      })
     // La marca de la sesión abierta (T-184): si quedó la del arranque anterior, Iridium se cerró sin pasar por su cierre.
     void marca.abrir().then(async ({ anterior, texto }) => {
       if (!texto || !anterior) return

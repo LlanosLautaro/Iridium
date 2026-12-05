@@ -835,9 +835,10 @@ Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132 · Tamaño: chico
 El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de que la IA arrancara. Antes de mandar, Iridium espera a que el proyecto esté al día con GitHub (D-172, hasta 15 s) y en ese momento corrían la sincronización sola (T-153) y armados de otros proyectos; el registro no dice cuánto esperó ni dónde. Desde 1.7.x el registro anota cada espera de más de 2 s («Mandar: … esperó N s a ponerse al día»). Con un par de casos registrados se ve si es GitHub o el arranque de Claude Code y se arregla lo que sea.
 
 ## T-163 — Un ícono de más en la barra de tareas
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-02 · Tamaño: chico, sola
 Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). El arreglo va solo; ver que quedó un solo ícono es una prueba tuya, con Iridium anclado.
+Hecha el 2026-12-04: la causa era doble. El programa no decía su identidad, y el acceso anclado era el de octubre, que apunta a `release/win-unpacked` (abre la instalada y se cierra: otro programa). Ahora el programa armado dice `com.lautaro.iridium` y la instalada, al abrir, deja los accesos anclados de Iridium apuntando a ella y con esa identidad (`tests/t163-identidad.test.ts`; probado sobre una copia del acceso real). Se prueba en Q-403.
 
 ## T-164 — Aprobar una prueba provisionalmente
 Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
