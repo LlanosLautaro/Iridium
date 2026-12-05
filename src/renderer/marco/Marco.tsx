@@ -203,7 +203,9 @@ function BarraActividad() {
         {visibles.filter((s) => s.grupo === 'sigue').map(boton)}
         {visibles.some((s) => s.grupo === 'sigue') && <div className="sep" />}
         {visibles.filter((s) => s.grupo === 'dentro' && s.id !== 'skills').map(boton)}
-        {/* Un plugin prendido es una sección más, después de Scripts (frente Plugins, `ux.md` › El panel). */}
+        {/* Un plugin prendido es una sección más, después de Scripts (frente Plugins, `ux.md` › El panel), separado
+            del proyecto por una línea, como los otros grupos (R-160). */}
+        {plugins.length > 0 && <div className="sep sep-plugins" />}
         {plugins.map((p) => (
           <BotonActividad
             key={`plugin:${p.carpeta}`}

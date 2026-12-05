@@ -53,7 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
+**2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404).
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 

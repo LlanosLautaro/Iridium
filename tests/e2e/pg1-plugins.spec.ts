@@ -124,6 +124,8 @@ test('escrito acá: prendido con su aviso, su sección y su botón en la consola
 
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const barra = win.getByRole('navigation', { name: 'Secciones del proyecto' })
+  // Los plugins van debajo de una línea, aparte de las secciones del proyecto (R-160).
+  await expect(barra.locator('.sep-plugins + button')).toHaveAccessibleName(/^Pruebas/)
   await barra.getByRole('button', { name: 'Pruebas' }).click()
   const panel = win.locator('[data-seccion="plugin:pruebas"]')
   await expect(panel.getByRole('heading', { name: 'Pruebas' })).toBeVisible()
@@ -148,6 +150,7 @@ test('escrito acá: prendido con su aviso, su sección y su botón en la consola
   await fila.getByRole('switch', { name: 'Usar Pruebas' }).click()
   await expect(fila.getByText('Apagado')).toBeVisible()
   await win.keyboard.press('Escape')
+  await expect(barra.locator('.sep-plugins')).toHaveCount(0)
   await expect(barra.getByRole('button', { name: 'Pruebas' })).toHaveCount(0)
   await expect(panel).toHaveCount(0)
 })
