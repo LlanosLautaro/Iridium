@@ -14,7 +14,7 @@ const Renglon = z.object({
   cuando: z.number(),
   /** `avance`: lo tomó el avance solo (frente Frentes, D-178 › 6). */
   momento: z.enum(['hora', 'vencimiento', 'avance']),
-  resultado: z.enum(['arranco', 'periodo-abierto', 'nada-listo', 'semana', 'sin-uso', 'sin-sesion']),
+  resultado: z.enum(['arranco', 'periodo-abierto', 'nada-listo', 'semana', 'sin-uso', 'sin-sesion', 'fallo']),
   /** El proyecto que arrancó: su conversación se encuentra por la marca `arranque` de `sesiones.json` (= `cuando`). */
   proyecto: z.object({ ruta: z.string(), nombre: z.string(), preguntas: z.array(z.string()) }).optional(),
   /** Cuánto llevaba Iridium sin usarse: el aviso al volver muestra solo los de 5 minutos o más (D-149 › 8). */
@@ -32,6 +32,8 @@ const Renglon = z.object({
     .catch(undefined),
   /** Lo tomó el avance solo con Codex (D-244): el uso es el de Codex (su ventana, como período). Sin esto, Claude. */
   ia: z.literal('codex').optional().catch(undefined),
+  /** La carpeta de la copia donde trabajó un paso del avance en paralelo (D-274 › 5); `proyecto.ruta` sigue siendo la del proyecto. */
+  copia: z.string().optional().catch(undefined),
   /** El uso al empezar y al terminar (% del período y de la semana): lo gastado, para compararlo con el tamaño. */
   uso: z.object({ antes: UsoAnotado, despues: UsoAnotado.nullable() }).optional().catch(undefined),
   /** La sesión del avance solo se quedó sin uso (D-194): no cuenta como tomado y el aviso no la da por fallada. */

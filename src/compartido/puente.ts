@@ -208,6 +208,11 @@ export interface AjusteAvance {
   aLaVez: number
   /** Solo con Iridium sin usar y ninguna sesión del usuario trabajando, como antes de D-226. */
   soloSinUsar: boolean
+  /**
+   * Frentes en paralelo (T-189, D-274): con un paso del avance trabajando un frente en la carpeta del proyecto, toma otro
+   * frente del mismo proyecto que no choca en una copia aparte. Apagado, un paso por proyecto, como antes.
+   */
+  frentesEnParalelo: boolean
   /** Cómo empiezan los proyectos nuevos (D-220): apagados, o prendidos como hasta ahora. */
   nuevosApagados: boolean
   /**
@@ -237,6 +242,8 @@ export type ResultadoArranque =
   | 'semana'
   | 'sin-uso'
   | 'sin-sesion'
+  /** El avance solo no pudo preparar la copia de un frente en paralelo (D-274 › 4): no entra al aviso. */
+  | 'fallo'
 
 /** Un momento del arranque para mostrar (AR-2 a AR-4). */
 export interface RenglonArranqueVista {

@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enParaleloDe, trabajandoEn } from '../src/compartido/avanzando'
 import type { AjusteAvance, FichaSesion, UsoSuscripcion } from '../src/compartido/puente'
 import { AvanceSolo } from '../src/main/app/avance'
-import { Paralelo } from '../src/main/app/paralelo'
+import { INSTRUCCION_OTRA_IA, Paralelo } from '../src/main/app/paralelo'
 import { AJUSTE_AVANCE_INICIAL, type PasoSolo } from '../src/main/core/avance'
 import {
   escribirCopias,
@@ -249,7 +249,7 @@ describe('el chat del proyecto se pone al día (D-254 › 7)', () => {
   it('sin nada juntado no dice nada; después de juntar, sí; con el estado.md commiteado después, ya no', async () => {
     const { p } = armar()
     const c = await p.empezar(alfa, 'biblioteca', frentes)
-    expect(await p.instruccion(alfa)).toBeNull()
+    expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
     await escribir(c.carpeta, 'docs/modulos/biblioteca/estado.md', '# Biblioteca\n\nHecho: la lista.\n')
     commit(c.carpeta, 'biblioteca: la lista')
     await p.alTerminarTurno(c.carpeta)
@@ -261,7 +261,7 @@ describe('el chat del proyecto se pone al día (D-254 › 7)', () => {
     const despues = new Date(Date.now() + 60_000).toISOString()
     commit(alfa, 'al día', { GIT_COMMITTER_DATE: despues, GIT_AUTHOR_DATE: despues })
     expect(await ultimoCambioDeEstado(alfa)).toBeGreaterThan(Date.now())
-    expect(await p.instruccion(alfa)).toBeNull()
+    expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
   })
 
   it('lo juntado de una copia ya terminada también cuenta, con sus commits para Novedades', async () => {
@@ -291,7 +291,7 @@ describe('el chat del proyecto se pone al día (D-254 › 7)', () => {
     await escribir(c.carpeta, 'docs/modulos/biblioteca/estado.md', '# Biblioteca\n\nUno.\n')
     commit(c.carpeta, 'biblioteca: uno')
     await p.alTerminarTurno(c.carpeta)
-    expect(await p.instruccion(alfa)).toBeNull()
+    expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
   })
 })
 
@@ -431,7 +431,7 @@ describe('casos raros de la parte 3 (calidad)', () => {
     await rm(alfa, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
     await expect(p.vuelta()).resolves.toBeUndefined()
     expect(registro.some((t) => t.includes('espera para juntar'))).toBe(true)
-    expect(await p.instruccion(alfa)).toBeNull()
+    expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
     expect((await p.fueraDelAvance(async () => [])).frentes).toEqual([
       { ruta: alfa, carpetas: ['biblioteca'] },
     ])

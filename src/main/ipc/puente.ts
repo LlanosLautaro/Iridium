@@ -941,6 +941,8 @@ export function registrarPuente(s: Servicios): Puente {
             if (!cf.sincroniaApagada.includes(ruta)) void sincronia.mirarYa(ruta)
           }),
         registrar: (t) => s.registro.escribir(t),
+        // La conversación de una copia borrada (a mano o sola, D-274 › 6) se olvida.
+        alTerminar: (carpeta) => void conversaciones.olvidar(normalize(carpeta)),
       })
     : null
   void paralelo?.iniciar().then(() => paralelo.vigilar())
@@ -1140,6 +1142,23 @@ export function registrarPuente(s: Servicios): Puente {
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
     // con copia o que chocan con una.
     ...(paralelo ? { paralelo: () => paralelo.fueraDelAvance(frentesDelMapa) } : {}),
+    // Frentes en paralelo (D-274): un paso de otro frente del mismo proyecto, en una copia que se cierra sola.
+    ...(paralelo
+      ? {
+          copias: {
+            frentes: frentesDelMapa,
+            pueden: async (ruta: string) => {
+              const puede = await paralelo.puede(ruta, await frentesDelMapa(ruta))
+              return new Set([...puede].filter(([, p]) => p.tipo === 'puede').map(([f]) => f))
+            },
+            abrir: async (ruta: string, frente: string) => {
+              await sincronia.alDia(ruta)
+              return (await paralelo.abrirParaElAvance(ruta, frente, await frentesDelMapa(ruta))).carpeta
+            },
+            cerrar: async (carpeta: string) => void (await paralelo.cerrarDelAvance(carpeta)),
+          },
+        }
+      : {}),
     ...(s.usadoEnIridium ? { usadoEnIridium: s.usadoEnIridium } : {}),
     sesionLista: async () => {
       const e = await motorListo()
@@ -1151,7 +1170,8 @@ export function registrarPuente(s: Servicios): Puente {
       ? { usoCodex: async () => (await s.cuentaCodex?.().catch(() => null))?.uso ?? null }
       : {}),
     arrancar: async (ruta, marca, texto, paso, ia, frente) => {
-      await sincronia.alDia(ruta)
+      // Una copia recién abierta sale de la base al día: no hace falta ponerse al día (D-274 › 4).
+      if (!paralelo?.deQuien(ruta)) await sincronia.alDia(ruta)
       return conversaciones.seguir(
         ruta,
         { nueva: true, ...(texto ? { texto } : {}) },
@@ -1382,6 +1402,8 @@ export function registrarPuente(s: Servicios): Puente {
     // Una copia, en cambio, trae lo del proyecto antes de cada turno (D-254 › 5) y Continuar sigue su frente.
     if (copia) await paralelo?.antesDeTurno(carpeta)
     else await sincronia.alDia(carpeta)
+    // Si le escribe a la conversación de una copia del avance, la copia pasa a ser suya y no se cierra sola (D-274 › 6).
+    if (copia?.porAvance) await paralelo?.delUsuario(carpeta)
     const texto =
       copia && !valido.texto?.trim() && !valido.adjuntos?.length ? paralelo?.mensajeContinuar(carpeta) : null
     await conversaciones.seguir(carpeta, {

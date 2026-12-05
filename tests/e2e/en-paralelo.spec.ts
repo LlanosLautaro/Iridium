@@ -81,7 +81,7 @@ test.beforeEach(async () => {
   for (const nombre of ['Alfa', 'Beta', 'Gamma']) {
     const archivos: Record<string, string> = {
       '.proyecto.json': ficha,
-      'docs/README.md': '# Docs\n\n**Framework:** 2026-11-17\n',
+      'docs/README.md': '# Docs\n\n**Framework:** 2099-01-01\n',
       'docs/estado.md': ESTADO,
       'docs/trabajo.md': '# Trabajo\n',
       'docs/10-operacion.md': '# Operación\n',
@@ -127,9 +127,24 @@ test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar c
   await expect(dialogo).toContainText('hasta 3 a la vez')
   await solo.check()
   await expect(minutos).toBeEnabled()
+  // Frentes en paralelo (D-274 › 7): prendido de entrada; apagado, la nota de «A la vez» vuelve a la de antes.
+  const frentes = dialogo.getByRole('switch', { name: 'Frentes en paralelo' })
+  await expect(frentes).toBeChecked()
+  await expect(dialogo).toContainText('IA a la vez, contando las copias')
+  await expect(dialogo).toContainText('o en otro frente del mismo, en una copia que se borra sola')
+  await frentes.uncheck()
+  await expect(dialogo).toContainText('pasos a la vez, cada uno en un proyecto distinto')
   await expect
     .poll(async () => (await config()).avanceSolo)
-    .toEqual({ ...avance, aLaVez: 3, soloSinUsar: true, nuevosApagados: false, modelo: null })
+    .toEqual({
+      ...avance,
+      aLaVez: 3,
+      soloSinUsar: true,
+      frentesEnParalelo: false,
+      nuevosApagados: false,
+      modelo: null,
+    })
+  await frentes.check()
   await aLaVez.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/pa1-ajustes.png' })
   await app.close()

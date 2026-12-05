@@ -8,7 +8,7 @@ import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { Paralelo } from '../src/main/app/paralelo'
+import { INSTRUCCION_OTRA_IA, Paralelo } from '../src/main/app/paralelo'
 import {
   escribirCopias,
   leerCopias,
@@ -411,7 +411,8 @@ describe('Paralelo: cuándo se junta y qué se le dice a la IA', () => {
     expect(await p.instruccion(c.carpeta)).toContain(
       'Trabajás en una copia del proyecto para el frente biblioteca',
     )
-    expect(await p.instruccion(alfa)).toBeNull()
+    // Al proyecto, con una copia abierta, solo que otra IA trabaja a la vez (D-274 › 9).
+    expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
     expect(p.mensajeContinuar(c.carpeta)).toBe(
       'En paralelo: seguí con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`).',
     )

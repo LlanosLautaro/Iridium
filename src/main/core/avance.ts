@@ -30,6 +30,7 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   tamanos: [...TAMANOS],
   aLaVez: 2,
   soloSinUsar: false,
+  frentesEnParalelo: true,
   nuevosApagados: false,
   modelo: null,
 }
@@ -185,6 +186,67 @@ export interface PasoSolo {
   codigo?: string
   /** La fecha de `**Última actualización:**` del `estado.md` del frente (ms); null si no la tiene. */
   actualizado: number | null
+  /** Va en una copia nueva del proyecto (D-274 › 1): lo pone la fila, no el que lee la ruta. */
+  enCopia?: boolean
+}
+
+// Dónde va cada paso (En paralelo, parte 4, D-274 › 1 y 2).
+
+/**
+ * El lugar libre de un proyecto para el avance solo:
+ * - `carpeta`: la carpeta del proyecto, como siempre; con `soloFrentes`, porque una copia trabaja, solo un paso de un
+ *   frente que dice qué toca (la Bandeja, ponerse al día, la revisión y el Núcleo tocan lo de todos y esperan);
+ * - `copia`: una copia nueva, porque en la carpeta trabaja un paso del avance del frente `ocupa`: solo un paso de otro
+ *   frente que dice qué toca y no choca con él;
+ * - null: nada (el proyecto que usás, tu chat en la carpeta, un paso del avance que no es de un frente, el interruptor
+ *   apagado con la carpeta ocupada).
+ */
+export type LugarLibre = { donde: 'carpeta'; soloFrentes: boolean } | { donde: 'copia'; ocupa: string } | null
+
+export function lugarDe(p: {
+  /** El usuario lo tocó en Iridium hace menos de 10 minutos (D-229 › 4). */
+  usado: boolean
+  /** Quién trabaja en la carpeta del proyecto: nadie, una sesión tuya o un paso del avance (con la carpeta de su frente, o null). */
+  carpeta: 'libre' | 'tuya' | { avance: string | null }
+  /** La IA de alguna copia del proyecto está trabajando. */
+  copiaTrabajando: boolean
+  /** El interruptor Frentes en paralelo (D-274 › 7). */
+  frentesEnParalelo: boolean
+}): LugarLibre {
+  if (p.usado) return null
+  if (p.carpeta === 'libre') return { donde: 'carpeta', soloFrentes: p.copiaTrabajando }
+  if (p.carpeta === 'tuya' || !p.frentesEnParalelo || !p.carpeta.avance) return null
+  return { donde: 'copia', ocupa: p.carpeta.avance }
+}
+
+/** Un frente como lo mira el avance para saber si choca (los del mapa, D-233). */
+export interface FrenteDelAvance {
+  clave: string
+  toca: readonly string[] | null
+  choques: readonly { clave: string }[]
+}
+
+/**
+ * Si un paso entra en el lugar libre de su proyecto. `fuera`, los frentes con copia abierta o que chocan con una
+ * (`frentesFueraDelAvance`); `frentes`, los del mapa (sin ellos, ningún paso va con una copia trabajando ni en una copia);
+ * `puede`, si su frente puede abrir una copia (git, cambios sin commit, el tope: `puedeIrEnParalelo`).
+ */
+export function vaEnLugar(
+  lugar: LugarLibre,
+  carpeta: string,
+  fuera: ReadonlySet<string>,
+  frentes: readonly FrenteDelAvance[] | null,
+  puede: (frente: string) => boolean = () => true,
+): boolean {
+  if (!lugar) return false
+  if (carpeta && fuera.has(carpeta)) return false
+  if (lugar.donde === 'carpeta' && !lugar.soloFrentes) return true
+  // Lo demás, solo un frente que dice qué toca.
+  const f = carpeta ? frentes?.find((x) => x.clave === carpeta) : undefined
+  if (!f?.toca) return false
+  if (lugar.donde === 'carpeta') return true
+  if (carpeta === lugar.ocupa || f.choques.some((c) => c.clave === lugar.ocupa)) return false
+  return puede(carpeta)
 }
 
 /** Un proyecto con respuestas del usuario sin procesar (la misma lectura del Arranque, `candidatosDe`). */

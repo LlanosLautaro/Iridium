@@ -54,6 +54,10 @@ export function siguienteNumero(dados: NumerosDados, escrito: number, tipo: Tipo
 
 // ── Las copias (PA-I5, D-254 › 1, 8 y 9) ──────────────────────────────────────────────────────────────────────────
 
+/** Lo que se suma al primer mensaje en una copia recién creada: no trae las dependencias instaladas. */
+export const LINEA_DEPENDENCIAS =
+  'Es una copia nueva: si el proyecto usa dependencias, instalalas primero (`scripts.md`).'
+
 /** Una copia abierta: un `git worktree` del proyecto para un frente, en los datos de Iridium. */
 export interface Copia {
   /** La carpeta del proyecto. */
@@ -77,6 +81,11 @@ export interface Copia {
   hechos?: string[]
   /** Lo que no se pudo juntar solo (las dos cambiaron lo mismo); se va al juntar bien. */
   choca?: { cuando: number; archivos: string[] }
+  /**
+   * La abrió el avance solo para un paso (D-274 › 4): al terminar se junta y se borra sola. Si el usuario le escribe,
+   * pasa a ser suya (se va la marca) y se cierra con Terminar.
+   */
+  porAvance?: boolean
 }
 
 /** Una copia terminada: su conversación queda en Anteriores del proyecto (PA-9). */
@@ -137,6 +146,7 @@ export function leerCopias(texto: string): DatosCopias {
     const ch = c.choca as Record<string, unknown> | undefined
     if (ch && esNumero(ch.cuando) && Array.isArray(ch.archivos))
       copia.choca = { cuando: ch.cuando, archivos: ch.archivos.filter(esTexto) }
+    if (c.porAvance === true) copia.porAvance = true
     copias.push(copia)
   }
   const terminadas: CopiaTerminada[] = []

@@ -23,6 +23,8 @@ export function porQueNo(r: RenglonArranqueVista): string {
       return 'no arrancó: no se pudo leer el uso'
     case 'periodo-abierto':
       return 'el período ya estaba abierto'
+    case 'fallo':
+      return 'no arrancó: no se pudo preparar la copia'
     case 'nada-listo':
       return 'no había respuestas tuyas esperando'
     default:

@@ -41,6 +41,8 @@ export const AjusteAvance = z.object({
   // En paralelo (D-226, D-229 › 5): si faltan, lo aprobado (2 a la vez, también mientras se usa Iridium).
   aLaVez: Entre(LIMITES_AVANCE.aLaVez).default(AJUSTE_AVANCE_INICIAL.aLaVez),
   soloSinUsar: z.boolean().default(AJUSTE_AVANCE_INICIAL.soloSinUsar),
+  // Frentes en paralelo (D-274 › 7): si falta, prendido (D-271 lo pidió así).
+  frentesEnParalelo: z.boolean().default(AJUSTE_AVANCE_INICIAL.frentesEnParalelo),
   // Los proyectos nuevos (D-220): si falta, prendidos, como antes.
   nuevosApagados: z.boolean().default(AJUSTE_AVANCE_INICIAL.nuevosApagados),
   // Con qué modelo (T-177, D-252): si falta, el de Claude de cada proyecto, como antes. El `ia` de D-244 se ignora.

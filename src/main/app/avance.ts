@@ -1,8 +1,9 @@
 // El avance solo (frente Frentes, D-176, D-178; `modulos/frentes/diseno-tecnico.md`; En paralelo, D-229): mira cada
 // minuto si se cumplen las condiciones baratas; recién entonces lee el uso, arma la fila y abre una conversación nueva
-// con el paso elegido. Hasta «A la vez» pasos en marcha, cada uno en un proyecto distinto, y a lo sumo uno nuevo por
-// mirada. Lo que tomó va a `arranques.json` (momento `avance`) con el uso al empezar; al terminar cada sesión, el de
-// después.
+// con el paso elegido. Hasta «A la vez» pasos en marcha y a lo sumo uno nuevo por mirada; cada uno en su lugar: la
+// carpeta de un proyecto o, con Frentes en paralelo (D-274), una copia nueva para otro frente que no choca con el que
+// trabaja en la carpeta, que se cierra sola al terminar. Lo que tomó va a `arranques.json` (momento `avance`) con el
+// uso al empezar; al terminar cada sesión, el de después.
 import {
   type AjusteAvance,
   type AvanceApagado,
@@ -21,6 +22,9 @@ import {
   disponibleCodex,
   type Eleccion,
   elegirPaso,
+  type FrenteDelAvance,
+  type LugarLibre,
+  lugarDe,
   NO_REPETIR_MS,
   type PasoSolo,
   puedeMirar,
@@ -32,7 +36,9 @@ import {
   TEXTO_REVISION,
   tamanoAlDia,
   textoDe,
+  vaEnLugar,
 } from '../core/avance'
+import { LINEA_DEPENDENCIAS } from '../core/paralelo'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
@@ -63,6 +69,11 @@ export interface DependenciasAvance {
    * por proyecto, las carpetas de los frentes que no se toman (con copia abierta o que chocan con una).
    */
   paralelo?: () => Promise<{ trabajando: string[]; frentes: { ruta: string; carpetas: string[] }[] }>
+  /**
+   * Frentes en paralelo (D-274): lo que el avance necesita para abrir copias. Sin esto, un paso por proyecto y, con la
+   * IA de una copia trabajando, nada de ese proyecto.
+   */
+  copias?: CopiasDelAvance
   /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. */
   usadoEnIridium?: (ruta: string) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
@@ -100,6 +111,18 @@ export interface DependenciasAvance {
   quieto?: () => boolean
 }
 
+/** Lo que el avance solo usa de En paralelo para trabajar un frente en una copia (D-274 › 4 y 6). */
+export interface CopiasDelAvance {
+  /** Los frentes del proyecto con lo que tocan y sus choques (los del mapa). */
+  frentes: (proyecto: string) => Promise<readonly FrenteDelAvance[]>
+  /** Qué frentes pueden abrir una copia ahora (`puedeIrEnParalelo`: git, cambios sin commit, el tope de copias). */
+  pueden: (proyecto: string, frentes: readonly FrenteDelAvance[]) => Promise<ReadonlySet<string>>
+  /** Abre la copia del frente para un paso del avance; da su carpeta. Tira si no pudo. */
+  abrir: (proyecto: string, frente: string) => Promise<string>
+  /** Terminó el paso de esa copia: se junta y, si quedó todo juntado, se borra. */
+  cerrar: (carpeta: string) => Promise<void>
+}
+
 /** Las dos IA con que puede trabajar un paso (D-244). */
 export type Ia = 'claude' | 'codex'
 
@@ -115,9 +138,15 @@ export class AvanceSolo {
   private temporizador: NodeJS.Timeout | null = null
   private mirando = false
   private cerrado = false
-  /** Lo que tomó y sigue trabajando, por proyecto (D-229 › 1): al terminar cada uno se anota lo gastado. */
-  private readonly enCurso = new Map<string, { cuando: number; tamano: TamanoPaso; ia: Ia }>()
-  /** Lo último que tomó en cada proyecto, aunque ya haya terminado: si se cortó sin uso, se lo marca (D-194). */
+  /**
+   * Lo que tomó y sigue trabajando, por lugar (D-229 › 1, D-274 › 3): la carpeta del proyecto o la de una copia, con su
+   * proyecto y la carpeta de su frente (vacía si no es un paso de un frente). Al terminar cada uno se anota lo gastado.
+   */
+  private readonly enCurso = new Map<
+    string,
+    { cuando: number; tamano: TamanoPaso; ia: Ia; proyecto: string; frente: string; copia: boolean }
+  >()
+  /** Lo último que tomó en cada lugar, aunque ya haya terminado: si se cortó sin uso, se lo marca (D-194). */
   private readonly ultimos = new Map<string, number>()
   /**
    * Hasta cuándo no toma nada con cada IA: una sesión se quedó sin uso y el período todavía no se liberó (D-194). Cada
@@ -181,10 +210,10 @@ export class AvanceSolo {
 
   /** Las sesiones que abrió y terminaron: lee el uso una vez y anota el de después de cada una (D-178 › 6). */
   private async terminado(): Promise<void> {
-    const trabajando = new Set(this.d.enMarcha())
-    const listos = [...this.enCurso].filter(([ruta]) => !trabajando.has(ruta))
+    const trabajando = new Set(this.d.enMarcha().map(normal))
+    const listos = [...this.enCurso].filter(([lugar]) => !trabajando.has(normal(lugar)))
     if (listos.length === 0) return
-    for (const [ruta] of listos) this.enCurso.delete(ruta)
+    for (const [lugar] of listos) this.enCurso.delete(lugar)
     // Cuándo terminó y si el usuario estaba (D-229 › 7), antes de leer el uso, que tarda.
     const termino = this.ahora()
     const ausenteAlTerminar = ausente(this.d.segundosSinUsar(), await this.d.ajuste(), this.d.sinUsarS)
@@ -212,14 +241,22 @@ export class AvanceSolo {
       })
     }
     this.d.alCambio?.()
+    // La copia de un paso que terminó se junta y, si quedó todo juntado, se borra sola (D-274 › 6).
+    for (const [lugar, t] of listos)
+      if (t.copia)
+        await this.d.copias?.cerrar(lugar).catch((e: unknown) => {
+          this.d.registrar?.(
+            `Avance solo: no se pudo cerrar la copia ${lugar}: ${e instanceof Error ? e.message : String(e)}`,
+          )
+        })
   }
 
   /** Cuántos de los suyos siguen en marcha y cuántas sesiones del usuario trabajan (D-229 › 2). */
   private sesiones(): { enCursoSuyos: number; trabajandoTuyas: number } {
-    const trabajando = this.d.enMarcha()
+    const suyos = new Set([...this.enCurso.keys()].map(normal))
     return {
       enCursoSuyos: this.enCurso.size,
-      trabajandoTuyas: trabajando.filter((r) => !this.enCurso.has(r)).length,
+      trabajandoTuyas: this.d.enMarcha().filter((r) => !suyos.has(normal(r))).length,
     }
   }
 
@@ -244,7 +281,7 @@ export class AvanceSolo {
     if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido })) return
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
-    const fila = await this.fila()
+    const fila = await this.fila(ajuste)
     const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
     const iaDe = (ruta: string): Ia => ias.get(ruta) ?? 'claude'
     // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
@@ -320,11 +357,11 @@ export class AvanceSolo {
   }
 
   /**
-   * Lo que podría tomar, sin mirar el uso: lo que no está apagado, ni en un proyecto con una sesión en marcha (uno por
-   * proyecto) o que el usuario está usando en Iridium (D-229 › 4), y las claves de lo tomado hace menos de 12 horas (las
-   * revisiones, de un día).
+   * Lo que podría tomar, sin mirar el uso: lo que no está apagado y entra en el lugar libre de su proyecto (D-274 › 1 y
+   * 2: la carpeta, con o sin una copia trabajando, o una copia nueva junto a un paso del avance de otro frente; nada en el
+   * que el usuario está usando, D-229 › 4), y las claves de lo tomado hace menos de 12 horas (las revisiones, de un día).
    */
-  private async fila(): Promise<{
+  private async fila(ajuste: AjusteAvance): Promise<{
     bandeja: RespuestasSolas[]
     pasos: PasoSolo[]
     revisiones: RevisionSola[]
@@ -349,22 +386,73 @@ export class AvanceSolo {
       const cada = k === claveRevision(m.proyecto.ruta) ? REVISAR_CADA_MS : NO_REPETIR_MS
       if (m.cuando >= ahora - cada) tomados.add(k)
     }
-    const trabajando = new Set(
-      [...this.d.enMarcha(), ...this.enCurso.keys(), ...(paralelo?.trabajando ?? [])].map(normal),
+    const enMarcha = new Set(this.d.enMarcha().map(normal))
+    const enCarpeta = new Map(
+      [...this.enCurso].filter(([, t]) => !t.copia).map(([lugar, t]) => [normal(lugar), t] as const),
     )
-    const libreDeUso = (ruta: string) => !trabajando.has(normal(ruta)) && !this.d.usadoEnIridium?.(ruta)
+    // La copia que el avance acaba de abrir cuenta aunque su IA todavía no figure trabajando.
+    const copiaTrabajando = new Set(
+      [
+        ...(paralelo?.trabajando ?? []),
+        ...[...this.enCurso.values()].filter((t) => t.copia).map((t) => t.proyecto),
+      ].map(normal),
+    )
     // Un frente con copia abierta, o que choca con una, lo trabaja su copia (D-254 › 10).
-    const fuera = new Set(
-      (paralelo?.frentes ?? []).flatMap((f) => f.carpetas.map((c) => `${normal(f.ruta)}|${c}`)),
-    )
-    const enParalelo = (p: PasoSolo) => !!p.carpeta && fuera.has(`${normal(p.ruta)}|${p.carpeta}`)
+    const fuera = new Map<string, Set<string>>()
+    for (const f of paralelo?.frentes ?? []) fuera.set(normal(f.ruta), new Set(f.carpetas))
+    const sinFuera = new Set<string>()
+    // El lugar de cada proyecto, y sus frentes y los que pueden abrir copia solo si hacen falta: una vez por proyecto.
+    const lugares = new Map<string, LugarLibre>()
+    const lugar = (ruta: string): LugarLibre => {
+      const k = normal(ruta)
+      if (!lugares.has(k)) {
+        const delAvance = enCarpeta.get(k)
+        lugares.set(
+          k,
+          lugarDe({
+            usado: this.d.usadoEnIridium?.(ruta) ?? false,
+            carpeta: delAvance ? { avance: delAvance.frente || null } : enMarcha.has(k) ? 'tuya' : 'libre',
+            copiaTrabajando: copiaTrabajando.has(k),
+            frentesEnParalelo: ajuste.frentesEnParalelo,
+          }),
+        )
+      }
+      return lugares.get(k) ?? null
+    }
+    const frentes = new Map<string, readonly FrenteDelAvance[] | null>()
+    const pueden = new Map<string, ReadonlySet<string>>()
+    const copias = this.d.copias
+    for (const ruta of new Set(pasos.map((p) => p.ruta))) {
+      const l = lugar(ruta)
+      if (!l || (l.donde === 'carpeta' && !l.soloFrentes)) continue
+      const k = normal(ruta)
+      const fs = copias ? await copias.frentes(ruta).catch(() => null) : null
+      frentes.set(k, fs)
+      if (l.donde === 'copia' && fs && copias)
+        pueden.set(k, await copias.pueden(ruta, fs).catch(() => new Set<string>()))
+    }
+    const vaEnSuLugar = (p: PasoSolo) => {
+      const k = normal(p.ruta)
+      return vaEnLugar(
+        lugar(p.ruta),
+        p.carpeta,
+        fuera.get(k) ?? sinFuera,
+        frentes.get(k) ?? null,
+        (f) => pueden.get(k)?.has(f) ?? false,
+      )
+    }
+    // La Bandeja, ponerse al día y la revisión tocan lo de todos: solo con la carpeta libre y sin copias trabajando.
+    const enCarpetaLibre = (ruta: string) => {
+      const l = lugar(ruta)
+      return l?.donde === 'carpeta' && !l.soloFrentes
+    }
     return {
-      bandeja: bandeja.filter((c) => libreDeUso(c.ruta) && !apagado(apagados, c.ruta)),
-      pasos: pasos.filter(
-        (p) => libreDeUso(p.ruta) && !enParalelo(p) && !apagado(apagados, p.ruta, p.carpeta),
-      ),
-      revisiones: revisiones.filter((r) => libreDeUso(r.ruta) && !apagado(apagados, r.ruta)),
-      alDia: alDia.filter((a) => libreDeUso(a.ruta) && !apagado(apagados, a.ruta)),
+      bandeja: bandeja.filter((c) => enCarpetaLibre(c.ruta) && !apagado(apagados, c.ruta)),
+      pasos: pasos
+        .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
+        .map((p) => (lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p)),
+      revisiones: revisiones.filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta)),
+      alDia: alDia.filter((a) => enCarpetaLibre(a.ruta) && !apagado(apagados, a.ruta)),
       tomados,
     }
   }
@@ -394,10 +482,22 @@ export class AvanceSolo {
           : e.tipo === 'revision'
             ? { frente: 'Revisión', carpeta: '', texto: TEXTO_REVISION, tamano: 'chico' as const, linea: 0 }
             : null
+    // Un paso de un frente junto a otro del avance va en una copia nueva (D-274 › 4).
+    let lugar = ruta
+    const enCopia = e.tipo === 'paso' && e.paso.enCopia === true && paso !== null && !!this.d.copias
+    let fallo: string | null = null
+    if (enCopia && paso && this.d.copias) {
+      try {
+        lugar = await this.d.copias.abrir(ruta, paso.carpeta)
+      } catch (err) {
+        fallo = err instanceof Error ? err.message : String(err)
+      }
+    }
     const renglon: RenglonArranque = {
       cuando,
       momento: 'avance',
-      resultado: 'arranco',
+      // Si no se pudo preparar la copia, queda como tomado (no se insiste en 12 horas) y no entra al aviso.
+      resultado: fallo !== null ? 'fallo' : 'arranco',
       proyecto:
         e.tipo === 'bandeja'
           ? { ruta, nombre: e.candidato.nombre, preguntas: e.candidato.preguntas }
@@ -415,23 +515,37 @@ export class AvanceSolo {
       ausente: ausente(this.d.segundosSinUsar(), ajuste, this.d.sinUsarS),
       ...(paso ? { paso } : {}),
       ...(ia === 'codex' ? { ia } : {}),
+      ...(enCopia && fallo === null ? { copia: lugar } : {}),
       uso: { antes: ia === 'codex' ? usoCodexAnotado(usoCodex) : usoAnotado(uso), despues: null },
     }
     // Se anota antes de arrancar: si arrancar falla, no se insiste con el mismo paso en 12 horas.
     await this.d.archivo.anotar(renglon).catch(() => {})
-    this.enCurso.set(ruta, { cuando, tamano: paso?.tamano ?? 'chico', ia })
-    this.ultimos.set(ruta, cuando)
+    if (fallo !== null) {
+      this.d.registrar?.(
+        `Avance solo: ${renglon.proyecto?.nombre} — no se pudo preparar la copia de ${paso?.frente}: ${fallo}`,
+      )
+      this.d.alCambio?.()
+      return
+    }
+    this.enCurso.set(lugar, {
+      cuando,
+      tamano: paso?.tamano ?? 'chico',
+      ia,
+      proyecto: ruta,
+      frente: paso?.carpeta ?? '',
+      copia: enCopia,
+    })
+    this.ultimos.set(lugar, cuando)
     this.d.registrar?.(
-      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${ia === 'codex' ? ' con Codex' : ''}`,
+      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? ' en una copia' : ''}${ia === 'codex' ? ' con Codex' : ''}`,
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
-    await this.d
-      .arrancar(ruta, cuando, e.tipo === 'bandeja' ? null : textoDe(e), enTarjeta, ia, paso?.carpeta || null)
-      .catch((err) => {
-        this.d.registrar?.(
-          `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
-        )
-      })
+    const texto = e.tipo === 'bandeja' ? null : enCopia ? `${textoDe(e)} ${LINEA_DEPENDENCIAS}` : textoDe(e)
+    await this.d.arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null).catch((err) => {
+      this.d.registrar?.(
+        `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
+      )
+    })
     this.d.alCambio?.()
   }
 }

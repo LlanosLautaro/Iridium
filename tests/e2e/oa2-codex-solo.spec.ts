@@ -82,7 +82,7 @@ test.beforeEach(async () => {
   datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
   const archivos: Record<string, string> = {
     '.proyecto.json': ficha,
-    'docs/README.md': '# Docs\n\n**Framework:** 2026-11-17\n',
+    'docs/README.md': '# Docs\n\n**Framework:** 2099-01-01\n',
     'docs/estado.md': ESTADO,
     'docs/trabajo.md': '# Trabajo\n',
     'docs/10-operacion.md': '# Operación\n',

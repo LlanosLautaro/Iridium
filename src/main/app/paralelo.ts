@@ -10,6 +10,7 @@ import {
   frentesFueraDelAvance,
   instruccionPonerseAlDia,
   juntadosSinContar,
+  LINEA_DEPENDENCIAS,
   nombreSeguro,
   type PuedeParalelo,
   puedeIrEnParalelo,
@@ -50,7 +51,19 @@ export interface DependenciasParalelo {
   ahora?: () => number
   /** Cuándo cambió por última vez el `estado.md` general en un commit (ms); por defecto, lo dice git. */
   ultimoEstado?: (proyecto: string) => Promise<number | null>
+  /** Se borró una copia (a mano o sola, D-274 › 6): la conversación de esa carpeta se olvida. */
+  alTerminar?: (carpeta: string) => void
 }
+
+/**
+ * Una copia del avance quieta se cierra en la vuelta recién pasado este tiempo desde que se abrió (D-274 › 6): así no se
+ * cierra entre que se crea y su IA empieza; lo normal es que la cierre el avance solo apenas termina el paso.
+ */
+export const CERRAR_QUIETA_MS = 5 * 60_000
+
+/** Lo que se suma a la instrucción con otra IA trabajando en el mismo proyecto (D-274 › 9). */
+export const INSTRUCCION_OTRA_IA =
+  'Otra IA trabaja en paralelo en este proyecto: si una prueba falla por tiempo, volvé a correr solo esa antes de buscar el error.'
 
 /** Lo que el avance solo deja afuera por las copias (D-254 › 10). */
 export interface FueraDelAvance {
@@ -68,16 +81,15 @@ export function instruccionDeCopia(c: Copia): string {
   return (
     `Trabajás en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
     'otras IA: seguí «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
-    '`estado.md` del frente y cada turno cierra con un commit).'
+    '`estado.md` del frente y cada turno cierra con un commit). ' +
+    INSTRUCCION_OTRA_IA
   )
 }
 
 /** El primer mensaje de la conversación del frente; Continuar manda lo mismo sin lo de las dependencias. */
 export function mensajeDeCopia(c: Copia, nueva: boolean): string {
   const base = `En paralelo: seguí con el Próximo paso del frente ${c.frente} (\`docs/modulos/${c.frente}/estado.md\`).`
-  return nueva
-    ? `${base} Es una copia nueva: si el proyecto usa dependencias, instalalas primero (\`scripts.md\`).`
-    : base
+  return nueva ? `${base} ${LINEA_DEPENDENCIAS}` : base
 }
 
 export class Paralelo {
@@ -170,20 +182,82 @@ export class Paralelo {
     frente: string,
     frentes: Parameters<typeof puedeIrEnParalelo>[1],
   ): Promise<Copia> {
+    const copia = await this.abrir(proyecto, frente, frentes, false)
+    await this.d.mandar(copia.carpeta, mensajeDeCopia(copia, true), true)
+    return copia
+  }
+
+  /**
+   * La copia de un paso del avance solo (D-274 › 4): lo mismo que `empezar`, sin mandar nada (el avance arranca la
+   * sesión con su paso) y marcada `porAvance`, para que se cierre sola. Tira con el motivo si no puede.
+   */
+  async abrirParaElAvance(
+    proyecto: string,
+    frente: string,
+    frentes: Parameters<typeof puedeIrEnParalelo>[1],
+  ): Promise<Copia> {
+    return this.abrir(proyecto, frente, frentes, true)
+  }
+
+  private async abrir(
+    proyecto: string,
+    frente: string,
+    frentes: Parameters<typeof puedeIrEnParalelo>[1],
+    porAvance: boolean,
+  ): Promise<Copia> {
     const copia = await this.enFila(proyecto, async () => {
       const puede = (await this.puede(proyecto, frentes)).get(frente)
       if (puede?.tipo === 'ya') throw new Error('Ese frente ya trabaja en paralelo')
       if (puede?.tipo === 'no') throw new Error(puede.motivo)
-      const c = await crearCopia(this.d.datos, proyecto, frente, this.ahora())
+      const c: Copia = await crearCopia(this.d.datos, proyecto, frente, this.ahora())
+      if (porAvance) c.porAvance = true
       const datos = await this.cargar()
       datos.copias.push(c)
       await this.guardar()
-      this.d.registrar?.(`En paralelo: copia de ${frente} (${nombreSeguro(frente)}) en ${c.carpeta}`)
+      this.d.registrar?.(
+        `En paralelo: copia de ${frente} (${nombreSeguro(frente)}) en ${c.carpeta}${porAvance ? ', del avance solo' : ''}`,
+      )
       return c
     })
     this.d.alCambio(proyecto)
-    await this.d.mandar(copia.carpeta, mensajeDeCopia(copia, true), true)
     return copia
+  }
+
+  /**
+   * Cierra la copia de un paso del avance (D-274 › 6): con su IA quieta, la junta y, si quedó todo juntado, la borra
+   * (su conversación va a Anteriores). Si falta algo, la deja (ámbar, PA-9). true si la borró.
+   */
+  async cerrarDelAvance(carpeta: string): Promise<boolean> {
+    const c = this.deQuien(carpeta)
+    if (!c?.porAvance || this.d.trabajando(c.carpeta)) return false
+    await this.juntarUna(c)
+    if (!existsSync(c.carpeta)) return false
+    const falta = await faltaParaTerminar(c).catch((e: unknown) =>
+      e instanceof Error ? e.message : String(e),
+    )
+    if (falta !== null) {
+      this.d.registrar?.(`En paralelo: la copia de ${c.frente} del avance queda: ${falta}`)
+      return false
+    }
+    try {
+      await this.terminar(c.carpeta)
+      return true
+    } catch (e) {
+      this.d.registrar?.(
+        `En paralelo: no se pudo cerrar la copia de ${c.frente}: ${e instanceof Error ? e.message : String(e)}`,
+      )
+      return false
+    }
+  }
+
+  /** El usuario le escribió a la conversación de una copia del avance: la copia pasa a ser suya (D-274 › 6). */
+  async delUsuario(carpeta: string): Promise<void> {
+    const c = this.deQuien(carpeta)
+    if (!c?.porAvance) return
+    delete c.porAvance
+    await this.guardar()
+    this.d.registrar?.(`En paralelo: la copia de ${c.frente} pasa a ser tuya`)
+    this.d.alCambio(c.proyecto)
   }
 
   /** El mensaje de Continuar en la conversación de una copia (el Próximo paso de su frente). */
@@ -200,13 +274,15 @@ export class Paralelo {
     const c = this.deQuien(ruta)
     if (c) return instruccionDeCopia(c)
     const datos = await this.cargar()
-    const juntados = [
-      ...datos.terminadas.filter((t) => mismaRuta(t.proyecto, ruta)),
-      ...datos.copias.filter((x) => mismaRuta(x.proyecto, ruta)),
-    ]
-    if (!juntados.some((j) => j.juntado)) return null
+    const abiertas = datos.copias.filter((x) => mismaRuta(x.proyecto, ruta))
+    const juntados = [...datos.terminadas.filter((t) => mismaRuta(t.proyecto, ruta)), ...abiertas]
+    // Con copias abiertas, otra IA puede estar corriendo sus pruebas a la vez (D-274 › 9).
+    const otra = abiertas.length > 0 ? INSTRUCCION_OTRA_IA : null
+    if (!juntados.some((j) => j.juntado)) return otra
     const ultimo = await (this.d.ultimoEstado ?? ultimoCambioDeEstado)(ruta).catch(() => null)
-    return instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo))
+    return (
+      [instruccionPonerseAlDia(juntadosSinContar(juntados, ultimo)), otra].filter(Boolean).join(' ') || null
+    )
   }
 
   /**
@@ -254,9 +330,16 @@ export class Paralelo {
     for (const x of await this.de(proyecto)) await this.juntarUna(x)
   }
 
-  /** Prueba juntar cada copia que no trabaja (la vuelta de cada minuto). */
+  /**
+   * Prueba juntar cada copia que no trabaja (la vuelta de cada minuto); las del avance quietas desde hace un rato,
+   * además, se cierran si quedó todo juntado (lo que esperaba al chat del proyecto, o lo de antes de cerrar Iridium).
+   */
   async vuelta(): Promise<void> {
-    for (const c of [...(await this.cargar()).copias]) await this.juntarUna(c)
+    const ahora = this.ahora()
+    for (const c of [...(await this.cargar()).copias]) {
+      if (c.porAvance && ahora - c.desde >= CERRAR_QUIETA_MS) await this.cerrarDelAvance(c.carpeta)
+      else await this.juntarUna(c)
+    }
   }
 
   /** Prende la vuelta de cada `VUELTA_MS`. */
@@ -354,6 +437,7 @@ export class Paralelo {
       await this.guardar()
     })
     this.d.registrar?.(`En paralelo: ${descartar ? 'descartada' : 'terminada'} la copia de ${c.frente}`)
+    this.d.alTerminar?.(c.carpeta)
     this.d.alCambio(c.proyecto)
   }
 

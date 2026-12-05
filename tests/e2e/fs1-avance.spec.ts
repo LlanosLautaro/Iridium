@@ -157,6 +157,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
       tamanos: ['chico', 'mediano'],
       aLaVez: 2,
       soloSinUsar: true,
+      frentesEnParalelo: true,
       nuevosApagados: false,
       modelo: null,
     })

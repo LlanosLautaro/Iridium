@@ -171,7 +171,30 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                 apagado={apagado}
                 guardar={(n) => poner({ aLaVez: n })}
               />
-              <span className="nota">pasos a la vez, cada uno en un proyecto distinto</span>
+              <span className="nota">
+                {a.frentesEnParalelo
+                  ? 'IA a la vez, contando las copias'
+                  : 'pasos a la vez, cada uno en un proyecto distinto'}
+              </span>
+            </div>
+            {/* Frentes en paralelo (T-189, D-274): dos frentes del mismo proyecto, cada uno en su copia. */}
+            <div className="fila-cond">
+              <label className="interruptor">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-checked={a.frentesEnParalelo}
+                  aria-describedby="nota-frentes-paralelo"
+                  checked={a.frentesEnParalelo}
+                  onChange={(e) => void poner({ frentesEnParalelo: e.target.checked })}
+                />
+                Frentes en paralelo
+              </label>
+            </div>
+            <div className="fila-cond sangria">
+              <span className="nota" id="nota-frentes-paralelo">
+                Dos frentes del mismo proyecto que no se pisan, cada uno en su copia
+              </span>
             </div>
             <div className="fila-cond">
               <label className="interruptor">
@@ -280,10 +303,14 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
           </fieldset>
           <span className="expl">
             Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un
-            proyecto distinto: primero tus respuestas, después lo chico más viejo, después el frente en curso.
-            No toca el proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita
-            Iridium abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen
-            no cambian al elegir cómo empiezan los nuevos.
+            proyecto distinto
+            {a.frentesEnParalelo
+              ? ' o en otro frente del mismo, en una copia que se borra sola al terminar'
+              : ''}
+            : primero tus respuestas, después lo chico más viejo, después el frente en curso. No toca el
+            proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita Iridium
+            abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no
+            cambian al elegir cómo empiezan los nuevos.
             {esDeCodex(a.modelo) &&
               ' Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de Claude: el % del período y el de la semana valen para su único período.'}
           </span>

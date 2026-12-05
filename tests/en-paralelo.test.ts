@@ -65,6 +65,8 @@ describe('los ajustes nuevos (PA-1, D-229 › 5)', () => {
       tamanos: ['chico'],
       aLaVez: 2,
       soloSinUsar: false,
+      // Frentes en paralelo (D-274 › 7): prendido si falta.
+      frentesEnParalelo: true,
       nuevosApagados: false,
       // Con qué modelo (D-252): el de Claude de cada proyecto, como antes.
       modelo: null,
