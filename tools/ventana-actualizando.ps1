@@ -121,6 +121,7 @@ $pasos = @{
 $script:paso = ''; $script:motivo = ''; $script:desde = Get-Date; $script:cerrarEn = $null
 $script:p = 0.0; $script:tope = 0.0; $script:vioInstalador = $false; $script:ticks = 0
 $script:reintento = $null
+$script:instalando = $false; $script:proximaDemora = 90
 
 function Mostrar([string]$paso, [string]$motivo = '') {
   if ($paso -eq $script:paso -and $motivo -eq $script:motivo) { return }
@@ -172,9 +173,36 @@ function IridiumAbierto {
 function Instalando {
   if (-not $Pendiente) { return $false }
   $p = [IO.Path]::GetFullPath($Pendiente).TrimEnd('\')
-  @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
+  $script:instalando = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
     $_.Path -and $_.Path.StartsWith("$p\", [StringComparison]::OrdinalIgnoreCase)
   }).Count -gt 0
+  $script:instalando
+}
+
+# El instalador que tarda (2026-12-04: tres veces seguidas más de tres minutos, y la ventanita se cerraba sin decir
+# nada): qué corre colgado de él (el desinstalador de la versión de antes, sus PowerShell) y qué sigue corriendo desde
+# la carpeta de Iridium, para saber qué lo frena.
+function AnotarDemora([int]$segundos) {
+  $todos = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
+  $p = [IO.Path]::GetFullPath($Pendiente).TrimEnd('\')
+  $raices = @($todos | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$p\", [StringComparison]::OrdinalIgnoreCase) })
+  $ids = New-Object 'System.Collections.Generic.HashSet[int]'
+  $desde = ($raices | Measure-Object -Property CreationDate -Minimum).Minimum
+  foreach ($r in $raices) { [void]$ids.Add([int]$r.ProcessId) }
+  do {
+    $n = $ids.Count
+    foreach ($x in $todos) {
+      if ($ids.Contains([int]$x.ParentProcessId) -and (-not $desde -or $x.CreationDate -ge $desde)) { [void]$ids.Add([int]$x.ProcessId) }
+    }
+  } while ($ids.Count -ne $n)
+  $arbol = @($todos | Where-Object { $ids.Contains([int]$_.ProcessId) } | ForEach-Object {
+      $c = "$($_.CommandLine)"; if ($c.Length -gt 220) { $c = $c.Substring(0, 220) + '…' }
+      "$($_.Name) ($($_.ProcessId)): $c"
+    })
+  $vivos = @($todos | Where-Object {
+      $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$Carpeta\", [StringComparison]::OrdinalIgnoreCase)
+    } | ForEach-Object { "$($_.Name) ($($_.ProcessId))" })
+  Anotar "tarda: el instalador sigue a los $segundos s; corre: $(if ($arbol) { $arbol -join ' · ' } else { 'nada' }); desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' })"
 }
 
 # Una vuelta de la copia instalada: no hay quien escriba los pasos, se miran.
@@ -184,7 +212,16 @@ function MirarInstalada {
     'cerrando' { if (-not (Get-Process -Id $Iridium -ErrorAction SilentlyContinue)) { Mostrar 'poniendo' } }
     'poniendo' {
       if (IridiumAbierto) { Mostrar 'abierta'; return }
-      if (Instalando) { $script:vioInstalador = $true; return }
+      if (Instalando) {
+        $script:vioInstalador = $true
+        # Lo normal son unos 20 s: al minuto y medio se anota qué lo frena, y otra vez cada tres minutos.
+        if ($segundos -ge $script:proximaDemora) {
+          AnotarDemora ([int]$segundos)
+          $script:proximaDemora = $segundos + 180
+          $detalle.Text = "$($pasos['poniendo'].t) · tarda más de lo normal"
+        }
+        return
+      }
       # Terminó el instalador (o nunca se vio, después de un rato): la versión entró si Iridium.exe cambió.
       if (-not $script:vioInstalador -and $segundos -lt 20) { return }
       if ((Huella) -and (Huella) -ne $huellaAntes) {
@@ -253,9 +290,16 @@ $reloj.Add_Tick({
     $lleno.Width = [int]($barra.Width * [Math]::Min(1.0, $script:p))
     if ($script:ticks % 10 -eq 0 -and (-not $script:cerrarEn -or $script:paso -eq 'fallo')) {
       if ($Iridium -gt 0) { MirarInstalada } else { MirarDiaria }
-      if (-not $script:cerrarEn -and $topes.ContainsKey($script:paso) -and ((Get-Date) - $script:desde).TotalSeconds -gt $topes[$script:paso]) {
+      # En la copia instalada, mientras el instalador siga corriendo se lo espera más (cortarlo a mitad de camino puede
+      # dejar Iridium sin sus archivos): cuando termina, MirarInstalada dice si entró o abre la de antes.
+      $tope = if ($script:paso -eq 'poniendo' -and $Iridium -gt 0 -and $script:instalando) { 900 } else { $topes[$script:paso] }
+      if (-not $script:cerrarEn -and $topes.ContainsKey($script:paso) -and ((Get-Date) - $script:desde).TotalSeconds -gt $tope) {
         Anotar "tope: $($script:paso) no terminó"
-        $script:cerrarEn = Get-Date
+        if ($tope -eq 900) {
+          Mostrar 'fallo' 'El instalador no termina. Esperá unos minutos y volvé a abrir Iridium; la versión nueva se prueba de nuevo al cerrar.'
+        } else {
+          $script:cerrarEn = Get-Date
+        }
       }
     }
     if ($script:cerrarEn -and (Get-Date) -ge $script:cerrarEn) {

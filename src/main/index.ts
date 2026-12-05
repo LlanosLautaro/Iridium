@@ -990,6 +990,10 @@ if (pasarALaInstalada) {
           actualizador?.cerrar()
           dejarDeMirar?.()
           servidor?.cerrar()
+          // La marca se borra antes de poner la versión: con Actualizar, el instalador cierra Iridium a la fuerza y el
+          // próximo arranque decía que el cierre no fue normal (2026-12-04).
+          clearInterval(latido)
+          await marca.cerrar()
           await (vigiaVersion ?? actualizador)
             ?.ponerAlCerrar(reiniciar)
             .then(
@@ -999,8 +1003,6 @@ if (pasarALaInstalada) {
             )
             .catch((e) => registro.escribir(`Versión nueva: no se pudo lanzar el ayudante: ${e}`))
           // Lo último del registro (la versión que se pone al cerrar) se perdía: la app salía antes de escribirlo.
-          clearInterval(latido)
-          await marca.cerrar()
           registro.escribir('Cierra Iridium')
           await Promise.race([registro.listo(), new Promise((r) => setTimeout(r, 1000))])
           app.quit()
