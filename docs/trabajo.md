@@ -453,7 +453,7 @@ Evaluada el 2026-11-26: dos partes: un recorrido guiado de la app (mediano, Inic
 Revisada el 2026-12-04: la primera parte, el recorrido guiado, ya la hace la Demo como guía (D-269); queda la segunda, la IA que guía con plantillas, con T-81.
 
 ## T-94 — Pantallas a medida para algunas partes de los hitos
-Estado: pendiente · Idea: usuario · Frente: Pantallas por hito · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
+Estado: en curso · Idea: usuario · Frente: Pantallas por hito · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
 Evaluada el 2026-11-26: un frente nuevo de pantallas por hito; la primera, el tablero MoSCoW del hito 2 (arrastrar casos entre columnas y que quede escrito en 02-definicion.md), es mediana; el frente entero, grande. No va directo: necesita su propuesta y que elijas qué pantalla va primero.
 Hoy un documento largo (como la clasificación MoSCoW de un hito 2) solo se puede leer y contestar con una pregunta: no hay forma cómoda de revisarlo y corregirlo. La idea es sumar cuestionarios o pantallas específicas para ciertas partes de ciertos hitos: por ejemplo, un tablero de decisiones del MVP con columnas (Must, Should, Could, Won't, postergar como idea) donde se arrastran los casos, o una pantalla de métricas para las fases de rendimiento. El usuario lo ve como un frente de mejora grande y casi sin costo.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Pantallas por hito, que empieza por la propuesta (el tablero MoSCoW, primero).

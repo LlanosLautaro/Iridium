@@ -50,9 +50,10 @@
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: los textos, más cortos (T-190), y el resalte nuevo (T-191), hechos; espera tu mirada, Q-406; después DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 1. Propuesta (escrita; espera Q-409) | pendiente |
-| Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
+| Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, la propuesta de Pantallas por hito** (avance solo, T-94): escrita en `modulos/pantallas-hito/propuesta.md`. La que más gana es el tablero MoSCoW del hito 2: las columnas Must, Should, Could y Won't, y arrastrás cada caso (o lo mandás a Ideas para después); después vendrían el perfil del proyecto como formulario y las historias por prioridad. Recomiendo que al guardar Iridium escriba el documento y la IA se entere para poner al día lo que depende, y que se abra desde la Bandeja (cuando la IA te pide revisar) y desde Docs. Lo elegís en Q-410.
 **2026-12-05, la propuesta de la Tienda** (avance solo, Tienda, T-182): escrita en `modulos/tienda/propuesta.md`. Cuatro cosas para elegir: qué se publica, dónde vive, quién sube y cómo se cuida lo privado. Recomiendo empezar por tus apps armadas (el instalador con su ficha y capturas), un repo público que es solo el catálogo y que solo subas vos; publicar siempre con tu botón, una vista previa y un repaso que frena si encuentra rutas de tu PC, nombres de tus otros proyectos o claves. Lo elegís en Q-409.
 **2026-12-05, mensajes en cola** (avance solo, Paridad, T-138): lo que escribís mientras la IA trabaja ya no la interrumpe: queda arriba del cuadro, «En cola: sale cuando la IA termine», y sale solo cuando termina. Cada uno se puede mandar ya (se suma a lo que está haciendo, como era antes), volver al cuadro para editarlo o quitar. Si la detenés, queda «Sin mandar» hasta que lo mandes. Si cerrás Iridium con algo en cola, eso se pierde. Falta tu prueba, Q-408.
 **2026-12-05, el resalte nuevo de la demo** (avance solo, Demo, T-191): lo que hay que tocar ya no late: una bolita da vueltas por su borde, en el acento, dejando una estela corta de bolitas que se apagan; con «reducir movimiento» queda quieto. Está en las maquetas de la demo, en Diseño, y lo mirás junto con los textos en Q-406.
@@ -93,6 +94,10 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-410 — ¿Cómo arrancan las pantallas por hito?**
+  Tipo: decisión · Frente: Pantallas por hito
+  Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
+  Opciones: A) El tablero MoSCoW primero; al guardar, Iridium escribe el documento y la IA se entera; se abre desde la Bandeja y desde Docs (recomendada: es lo que más se corrige y lo ves escrito enseguida sin que la IA quede atrasada) · B) El tablero MoSCoW, pero solo como respuesta de una pregunta: la IA escribe el documento · C) El perfil del proyecto como formulario primero · D) Todavía no: dejar el frente en pausa
 - **Q-409 — ¿Con qué alcance arranca la Tienda?**
   Tipo: decisión · Frente: Tienda
   Contexto: `modulos/tienda/propuesta.md` › Las cuatro cosas para elegir (las tablas, con ventajas y contras). En todas, publicar es tu botón, con vista previa y un repaso de privacidad. Si querés mezclar (por ejemplo, el mínimo pero con plugins), elegí Otro y decilo.
@@ -185,8 +190,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, la propuesta de Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan cuatro decisiones (Q-400 a Q-402 y el alcance de la Tienda, Q-409) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
+Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan cinco decisiones (Q-400 a Q-402 y el alcance de la Tienda, Q-409, y cómo arrancan las pantallas por hito, Q-410) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
