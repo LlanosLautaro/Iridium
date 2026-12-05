@@ -519,8 +519,8 @@ function AvisoApagar() {
 }
 
 /**
- * Cerrar cuando termine (T-186): mientras espera, cuántas IA faltan (el avance solo no empieza nada); con todo quieto,
- * la cuenta antes de cerrar. «No cerrar» lo deshace en cualquier momento.
+ * Cerrar cuando termine (T-186): con todo quieto, la cuenta antes de cerrar, con «No cerrar». Mientras espera no hay
+ * aviso (T-194, R-153): alcanza el botón «Cerrar al terminar ✕» de la conversación.
  */
 function AvisoCerrar() {
   const cerrar = usarEstado((s) => s.cerrarAlTerminar)
@@ -531,8 +531,7 @@ function AvisoCerrar() {
     const t = setInterval(() => setAhora(Date.now()), 500)
     return () => clearInterval(t)
   }, [cerrar.apagaEn])
-  if (!cerrar.armado) return null
-  const n = cerrar.esperando
+  if (!cerrar.armado || cerrar.apagaEn === null) return null
   return (
     <div
       className="aviso-flotante fijo"
@@ -541,16 +540,8 @@ function AvisoCerrar() {
       aria-label="Iridium se va a cerrar"
     >
       <Icono nombre="reloj" />
-      <b className="t">
-        {cerrar.apagaEn === null
-          ? 'Iridium se cierra cuando termine la IA'
-          : `La IA terminó: Iridium se cierra en ${cuentaRegresiva(cerrar.apagaEn - ahora)}`}
-      </b>
-      <span className="d">
-        {cerrar.apagaEn === null
-          ? `${n === 0 ? 'Espera a que la IA trabaje lo que le pidas' : n === 1 ? 'Falta 1 conversación' : `Faltan ${n} conversaciones`}. Mientras, el avance solo no empieza nada nuevo.`
-          : 'Las conversaciones quedan guardadas.'}
-      </span>
+      <b className="t">{`La IA terminó: Iridium se cierra en ${cuentaRegresiva(cerrar.apagaEn - ahora)}`}</b>
+      <span className="d">Las conversaciones quedan guardadas.</span>
       <div className="pie">
         <button
           type="button"
@@ -573,7 +564,7 @@ export function Avisos() {
   const dePlugins = usarPlugins((s) => s.avisos)
   const [novedades, novedadesVistas] = useNovedades()
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
-  const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado)
+  const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
   // cuadro para escribir (D-032).
   const seccion = usarEstado((s) => s.seccion)

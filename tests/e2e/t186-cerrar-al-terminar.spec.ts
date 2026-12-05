@@ -59,9 +59,10 @@ async function pedirYCerrar(app: ElectronApplication, win: Page) {
 test('Cerrar cuando termine deja trabajar a la IA y cierra Iridium solo al terminar', async () => {
   const { app, win } = await abrir()
   await pedirYCerrar(app, win)
+  // T-194: mientras espera no hay aviso; lo dice el botón «Cerrar al terminar ✕».
   const aviso = win.getByRole('alert', { name: 'Iridium se va a cerrar' })
-  await expect(aviso).toContainText('Iridium se cierra cuando termine la IA')
-  await expect(aviso).toContainText('Falta 1 conversación')
+  await expect(win.getByRole('button', { name: 'Cerrar al terminar' })).toBeVisible()
+  await expect(aviso).toHaveCount(0)
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })).toContainText('Trabajando')
   await win.screenshot({ path: 'test-results/t186-esperando.png' })
 
@@ -71,16 +72,17 @@ test('Cerrar cuando termine deja trabajar a la IA y cierra Iridium solo al termi
   await cerrada
 })
 
-test('No cerrar lo deshace: la IA termina y Iridium sigue abierto', async () => {
+test('La ✕ de «Cerrar al terminar» lo deshace: la IA termina y Iridium sigue abierto', async () => {
   const { app, win } = await abrir()
   await pedirYCerrar(app, win)
+  await win.getByRole('button', { name: 'Cerrar al terminar' }).click()
+  await expect(win.getByRole('button', { name: 'Cerrar al terminar' })).toHaveCount(0)
   const aviso = win.getByRole('alert', { name: 'Iridium se va a cerrar' })
-  await aviso.getByRole('button', { name: 'No cerrar' }).click()
-  await expect(aviso).toHaveCount(0)
   await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })).not.toContainText('Trabajando', {
     timeout: 40_000,
   })
   await win.waitForTimeout(3_000)
+  await expect(aviso).toHaveCount(0)
   await expect(win.getByRole('textbox', { name: 'Mensaje para la IA' })).toBeVisible()
   await app.close()
 })
@@ -105,15 +107,15 @@ test('T-192: el botón de apagar ofrece Cerrar Iridium; armado antes del pedido,
   await win.waitForTimeout(400) // la entrada del menú
   await win.screenshot({ path: 'test-results/t192-opciones.png' })
   await win.getByRole('menuitem', { name: /Cerrar Iridium/ }).click()
-  const armado = win.getByRole('button', { name: 'Se cierra al terminar' })
+  const armado = win.getByRole('button', { name: 'Cerrar al terminar' })
   await expect(armado).toHaveAttribute('aria-pressed', 'true')
   const aviso = win.getByRole('alert', { name: 'Iridium se va a cerrar' })
-  await expect(aviso).toContainText('Espera a que la IA trabaje lo que le pidas')
+  await expect(aviso).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t192-armado.png' })
 
   // Con la IA quieta no cuenta: espera el pedido.
   await win.waitForTimeout(3_000)
-  await expect(aviso).not.toContainText('se cierra en')
+  await expect(aviso).toHaveCount(0)
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await campo.fill('Algo corto')
   await campo.press('Enter')
@@ -122,7 +124,7 @@ test('T-192: el botón de apagar ofrece Cerrar Iridium; armado antes del pedido,
   await cerrada
 })
 
-test('T-192: tocar «Se cierra al terminar» lo desarma', async () => {
+test('T-192: tocar «Cerrar al terminar ✕» lo desarma', async () => {
   const { app, win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.keyboard.press('Control+,')
@@ -134,7 +136,8 @@ test('T-192: tocar «Se cierra al terminar» lo desarma', async () => {
   await win.keyboard.press('Escape')
   await win.getByRole('button', { name: 'Al terminar la IA' }).click()
   await win.getByRole('menuitem', { name: /Cerrar Iridium/ }).click()
-  await win.getByRole('button', { name: 'Se cierra al terminar' }).click()
+  await win.screenshot({ path: 'test-results/t194-boton.png' })
+  await win.getByRole('button', { name: 'Cerrar al terminar' }).click()
   await expect(win.getByRole('alert', { name: 'Iridium se va a cerrar' })).toHaveCount(0)
   await expect(win.getByRole('button', { name: 'Al terminar la IA' })).toBeVisible()
   await app.close()

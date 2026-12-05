@@ -1006,8 +1006,9 @@ Estado: pendiente · Frente: Abrir · Fecha: 2026-12-05 · Origen: pedido del us
 Que toda app de escritorio de un proyecto, también las privadas de una sola PC, se actualice como Iridium. Cerrada, entra sola. Abierta, muestra «Versión nueva lista» con Reiniciar. Hoy solo las que se publican lo tienen fácil, y muchas piden correr un script a mano. La propuesta y sus opciones están en `modulos/abrir/actualizacion-de-todas.md`. Espera Q-411.
 
 ## T-194 — El aviso de «Cerrar al terminar», más chico
-Estado: pendiente · Fecha: 2026-12-05 · Origen: R-153, R-154 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-05 · Origen: R-153, R-154 · Tamaño: chico, sola
 R-153: quitar el aviso flotante «Iridium se cierra cuando termine la IA…». R-154: el botón «Se cierra al terminar» lleva una X que lo deshace («Cerrar al terminar ✕»). Así basta el botón y no hace falta el aviso.
+Hecho el 2026-12-05: mientras espera ya no hay aviso flotante; el botón dice «Cerrar al terminar ✕» (o «Apagar al terminar ✕») y tocarlo lo deshace. Cuando la IA termina sigue la cuenta con «No cerrar», para que no se cierre de sorpresa.
 
 ## T-195 — Corregir y borrar los comentarios de la Revisión
 Estado: pendiente · Fecha: 2026-12-05 · Origen: R-155, R-156 · Tamaño: chico, sola

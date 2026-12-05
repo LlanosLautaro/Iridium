@@ -76,7 +76,7 @@ test('sin el ajuste no hay botón; prendido, arma y apaga cuando la IA termina l
   await campo.fill('Corré las pruebas de fondo')
   await campo.press('Enter')
   await armar(win)
-  const armado = win.getByRole('button', { name: 'Se apaga al terminar' })
+  const armado = win.getByRole('button', { name: 'Apagar al terminar' })
   await expect(armado).toHaveAttribute('aria-pressed', 'true')
   await win.screenshot({ path: 'test-results/t134-armado.png' })
 
@@ -106,7 +106,7 @@ test('No apagar en la cuenta lo desarma y no apaga; tocar el botón armado tambi
   // Q-296: con la IA quieta, armar no cuenta; espera a que trabaje y termine.
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
   await armar(win)
-  await expect(win.getByRole('button', { name: 'Se apaga al terminar' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Apagar al terminar' })).toBeVisible()
   await win.waitForTimeout(1500)
   await expect(aviso).toHaveCount(0)
   await campo.fill('Algo corto')
@@ -120,7 +120,7 @@ test('No apagar en la cuenta lo desarma y no apaga; tocar el botón armado tambi
   await campo.fill('Hacé algo lento')
   await campo.press('Enter')
   await armar(win)
-  await win.getByRole('button', { name: 'Se apaga al terminar' }).click()
+  await win.getByRole('button', { name: 'Apagar al terminar' }).click()
   await expect(boton).toBeVisible()
   await expect(win.getByRole('button', { name: 'Detener' })).toHaveCount(0, { timeout: 30_000 })
   await expect(aviso).toHaveCount(0)

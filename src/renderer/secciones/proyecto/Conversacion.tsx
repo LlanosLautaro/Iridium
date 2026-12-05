@@ -992,7 +992,8 @@ function BotonApagar() {
         }
       >
         <Icono nombre="apagar" />
-        {apaga ? 'Se apaga al terminar' : 'Se cierra al terminar'}
+        {apaga ? 'Apagar al terminar' : 'Cerrar al terminar'}
+        <Icono nombre="x" />
       </button>
     )
   return (
