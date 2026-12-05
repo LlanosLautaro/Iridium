@@ -130,7 +130,7 @@ Enter con fichas ─→ el mensaje con sus adjuntos ─→ las fichas en mi mens
 
 ## Estados y extremos
 - **Un comando escondido escrito a mano** (`/model`, `/effort`, `/fast`, `/output-style`, `/clear`, `/context`, `/usage` y los de la terminal, D-167): lo decide Q-246. No se manda (Q-246, D-168): una línea arriba del cuadro dice dónde está eso en Iridium y, si hay, el botón que lo hace: «`/clear`: en Iridium, otra conversación se empieza con [Nueva]», «`/model`: en Iridium, el modelo se elige abajo», «`/context`: el contexto está abajo, al lado del modelo», «`/usage`: el uso está en la barra de abajo», «`/color`: solo sirve en la terminal». `Enter` no hace nada mientras está la línea; se va al cambiar lo escrito.
-- **La IA trabajando:** el compositor funciona igual («Suma algo a lo que está haciendo…»): se pueden sumar adjuntos y comandos; los de Claude Code se responden cuando el motor los toma.
+- **La IA trabajando:** lo que se manda queda en cola y sale cuando termina (T-138, › Mensajes en cola); con **Mandar ahora** se suma a lo que está haciendo, como antes. Se pueden sumar adjuntos y comandos; los de Claude Code se responden cuando el motor los toma.
 - **Una foto demasiado grande** (más de unos 5 MB o 8000 px por lado): se achica sola antes de mandarla (Should). Si no se puede (un archivo dañado), la ficha queda con el borde rojo y «No se puede mandar: no es una imagen válida» al pasar el mouse, y el mensaje no sale hasta sacarla.
 - **Un texto pegado enorme** (más de 1 MB; paso 8): no entra; una línea arriba del cuadro dice «Pasa de 1 MB y no entra como texto pegado: guárdalo en un archivo y súmalo con el +». Uno que no cabe en el cuadro (más de 100 000 caracteres) queda como ficha aunque se haga `Ctrl+Z`, y la línea lo dice.
 - **Muchos adjuntos:** hasta 20 por mensaje; el 21 no entra y una línea arriba del cuadro lo dice. Las fichas se acomodan en varios renglones; el cuadro no se achica por debajo de dos líneas.
@@ -238,3 +238,29 @@ Cuando la IA le pasa una tarea a otro agente, la conversación lo muestra como u
 - **Desplegado:** todo lo que hizo, como la lista de herramientas («Leyó `docs/estado.md`»); si dio más de 200 pasos, arriba «N pasos antes».
 - Con la maqueta de la IA trabajando (T-140, T-141), el grupo en marcha dice «Delegando en un agente» mientras el bloque esté trabajando; el bloque es el mismo.
 - **Accesibilidad:** la línea de cómo va es una región viva mientras trabaja; la flecha es un botón con `aria-expanded` y, sin pasos, no se despliega.
+
+# Cuarta parte: mensajes en cola (T-138)
+
+Como en Claude Code: lo que escribís mientras la IA trabaja no la interrumpe, espera a que termine el turno y sale solo. Sin maqueta propia: usa la línea de arriba del cuadro (la de los comandos escondidos) y los botones de siempre.
+
+## Cómo se ve
+```
+┌──────────────────────────────────────────────────────────────────┐
+│ ○ En cola: sale cuando la IA termine                             │
+│ │ Revisá también el pie de página                [→] [Editar] ✕ │
+│ │ Y la foto · 1 adjunto                          [→] [Editar] ✕ │
+│ Escribe lo que sigue: sale cuando la IA termine…                 │
+│ [+] Modelo · Esfuerzo                         [■ Detener] [↑]    │
+└──────────────────────────────────────────────────────────────────┘
+```
+- Con la IA trabajando, el cuadro dice «Escribe lo que sigue: sale cuando la IA termine…» y Enter (o la flecha, que dice «Poner en cola») lo pone en la cola: el cuadro queda vacío, lo citado y los adjuntos se van con el mensaje.
+- Arriba del cuadro, «En cola: sale cuando la IA termine» y un renglón por mensaje: su primera línea (entero al pasar el mouse) y cuántos adjuntos lleva.
+- **Al terminar bien el turno** (también después de la corrección del control), salen en orden: el primero abre el turno y los demás se suman a él. La cola se va.
+- **Mandar ahora** (la flecha del renglón): lo manda ya; se suma a lo que está haciendo la IA (lo de antes).
+- **Editar:** vuelve al cuadro, debajo de lo que estuviera escrito, con sus adjuntos.
+- **✕:** lo quita.
+- **Si la detenés o el turno falla,** no sale: la línea pasa a «Sin mandar: detuviste a la IA» (o «…el turno terminó con un error»), en el color de lo que espera, y la flecha pasa a **Mandar**: sale como un mensaje. Poner otro mensaje en cola vuelve a esperar el fin del turno para todos.
+- Al cerrar Iridium con algo en cola, se pierde (como lo que la IA no llegó a hacer); el cuadro, en cambio, se guarda como siempre.
+
+## Accesibilidad
+La cola es una región «Mensajes en cola»; su línea es un `status`, así el lector anuncia cuando pasa a «Sin mandar». Cada ✕ dice qué quita.

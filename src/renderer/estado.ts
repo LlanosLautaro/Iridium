@@ -30,6 +30,7 @@ import {
 } from '../compartido/puente'
 import type { Borrador } from '../compartido/respuestas'
 import { CITA_PASAR_AL_FRAMEWORK, citaPonerseAlDia, type NovedadFramework } from '../compartido/skills'
+import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedidoDe } from './cola'
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
 import { guardarLuego } from './ui/guardarLuego'
 
@@ -347,6 +348,12 @@ interface EstadoApp {
   ponerConversacion(c: ConversacionProyecto): void
   sumarAnteriores(ruta: string, entradas: ConversacionProyecto['entradas']): void
   aplicarCambio(c: CambioConversacion): void
+  /** Los mensajes en cola de cada conversación (T-138): salen solos cuando la IA termina el turno. */
+  cola: Record<string, ColaConversacion>
+  /** Pone un mensaje en la cola de la conversación; lo que se había cortado vuelve a esperar el fin del turno. */
+  encolar(ruta: string, m: Omit<EnCola, 'id'>): void
+  /** Saca un mensaje de la cola (para mandarlo ya, editarlo o quitarlo); el mensaje, o null si ya no estaba. */
+  sacarDeCola(ruta: string, id: string): EnCola | null
   /** Cambia una preferencia en el acto y la guarda en `config.json`. */
   guardarPreferencias(cambio: Partial<Preferencias>): void
 }
@@ -684,7 +691,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
         },
       }
     }),
-  aplicarCambio: (cambio) =>
+  aplicarCambio: (cambio) => {
+    const fin = finDeTurno(fichaDe(get().fichas, cambio.ruta), cambio)
     set((s) => {
       const c = s.conversaciones[cambio.ruta]
       const base: ConversacionVista = c ?? {
@@ -725,7 +733,34 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
         fichas: conFicha(s.fichas, cambio.ruta, cambio.ficha),
         avisos: conAviso(s, cambio.ruta, cambio.ficha),
       }
-    }),
+    })
+    if (fin) alTerminarConCola(cambio.ruta, fin)
+  },
+  cola: {},
+  encolar: (ruta, m) =>
+    set((s) => ({
+      cola: {
+        ...s.cola,
+        [ruta]: {
+          mensajes: [...(s.cola[ruta]?.mensajes ?? []), { ...m, id: `c${siguienteEnCola++}` }],
+          sinMandar: null,
+        },
+      },
+    })),
+  sacarDeCola: (ruta, id) => {
+    const cola = get().cola[ruta]
+    const m = cola?.mensajes.find((x) => x.id === id) ?? null
+    if (cola && m)
+      set((s) => ({
+        cola: conCola(
+          s.cola,
+          ruta,
+          cola.mensajes.filter((x) => x !== m),
+          cola.sinMandar,
+        ),
+      }))
+    return m
+  },
   guardarPreferencias: (cambio) => {
     set({ preferencias: { ...get().preferencias, ...cambio } })
     void window.iridium.guardarPreferencias(cambio)
@@ -793,6 +828,48 @@ function conAviso(s: EstadoApp, ruta: string, ficha: FichaSesion | null): AvisoS
   if (aviso && aviso.estado === ficha.estado && aviso.preguntas !== preguntas)
     return s.avisos.map((a) => (a === aviso ? { ...a, preguntas, frenan } : a))
   return s.avisos
+}
+
+let siguienteEnCola = 1
+
+/** La cola de una conversación con esos mensajes; sin mensajes, se va. */
+function conCola(
+  cola: Record<string, ColaConversacion>,
+  ruta: string,
+  mensajes: EnCola[],
+  sinMandar: ColaConversacion['sinMandar'],
+): Record<string, ColaConversacion> {
+  const { [ruta]: _, ...resto } = cola
+  return mensajes.length ? { ...resto, [ruta]: { mensajes, sinMandar } } : resto
+}
+
+/**
+ * Terminó el turno de una conversación con mensajes en cola (T-138): si terminó bien, salen en orden (el primero abre
+ * el turno y los demás se suman a él, como en Claude Code); si se cortó, quedan «sin mandar» hasta que los mandes o
+ * los quites. Si uno no se pudo mandar, ese y los que siguen quedan sin mandar.
+ */
+function alTerminarConCola(ruta: string, fin: FinDeTurno): void {
+  const { cola } = usarEstado.getState()
+  const enCola = cola[ruta]
+  if (!enCola?.mensajes.length) return
+  if (fin !== 'ok') {
+    usarEstado.setState((s) => ({ cola: conCola(s.cola, ruta, enCola.mensajes, fin) }))
+    return
+  }
+  usarEstado.setState((s) => ({ cola: conCola(s.cola, ruta, [], null) }))
+  void (async () => {
+    for (const [i, m] of enCola.mensajes.entries()) {
+      try {
+        await window.iridium.seguir(ruta, pedidoDe(m))
+      } catch {
+        const quedan = enCola.mensajes.slice(i)
+        usarEstado.setState((s) => ({
+          cola: conCola(s.cola, ruta, [...quedan, ...(s.cola[ruta]?.mensajes ?? [])], 'error'),
+        }))
+        return
+      }
+    }
+  })()
 }
 
 /** Pone, cambia o quita la ficha de un proyecto sin cambiar el orden de las demás. */

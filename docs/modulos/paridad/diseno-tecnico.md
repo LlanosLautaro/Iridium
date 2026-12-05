@@ -214,3 +214,13 @@ Descartado: `toggleMcpServer` (queda en la configuración de Claude Code, decisi
 - **La ventana** (`Conversacion.tsx` › `Agente`, `estilos/conversacion.css` › `.agente-ia`): un bloque aparte del grupo de herramientas, con los tokens del sistema.
 - **El motor falso:** un mensaje con «subagente» lanza uno de tipo Explore que da dos pasos y termina.
 - **Pruebas:** `tests/pa-subagentes.test.ts` (las reglas, el seguidor con mensajes como los del SDK, lo guardado y la app con el motor falso) y `tests/e2e/pa-subagentes.spec.ts` (el bloque mientras trabaja y al terminar, desplegado).
+
+# Mensajes en cola (T-138)
+
+**Dónde vive:** en la ventana (`renderer/cola.ts` y el estado `cola` de `renderer/estado.ts`), por carpeta de conversación, sin tocar el proceso principal ni el puente. Así cada mensaje sale por el mismo `seguir` de siempre, con todo lo que hace antes (ponerse al día con GitHub, traer lo del proyecto a una copia en paralelo, hacer suya la copia del avance solo).
+
+**Cuándo sale:** `aplicarCambio` mira la ficha antes y después de cada cambio de la conversación (`finDeTurno`): estaba `trabajando` y dejó de estarlo. El control corre con la ficha todavía trabajando, así que la cola espera su corrección. Si terminó bien, se manda cada mensaje en orden con `seguir` (el primero abre el turno; los demás se suman a él, porque `seguir` resuelve apenas se mandó). Si la detuvo (el aviso `detenida` en el mismo cambio) o falló (ficha `error`), queda con `sinMandar` y no sale sola. Si un `seguir` falla, ese y los que siguen vuelven a la cola como `error`.
+
+**Lo que no hace:** no se guarda en disco (se pierde al cerrar Iridium) y no cambia lo que manda otra sección, el avance solo o el arranque, que siguen sumándose al turno como antes.
+
+**Pruebas:** `tests/t138-cola.test.ts` (cuándo termina un turno, con qué sale, qué vuelve al cuadro) y `tests/e2e/t138-cola.spec.ts` (en cola y sale solo al terminar, la ✕, Mandar ahora, Editar y Detener; capturas `test-results/t138-*.png`).

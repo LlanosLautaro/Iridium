@@ -47,6 +47,7 @@ import {
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
+import { type EnCola, pedidoDe, textoAlEditar } from '../../cola'
 import { type ConversacionVista, fichaDe, usarEstado, vistaDe } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
@@ -55,6 +56,7 @@ import { Perfil } from '../../ui/Perfil'
 import { cuandoFue, cuandoSera, hora, pc } from '../../ui/tiempo'
 import { type EnVisor, FichaCita, FichasCompositor, FichasEnviadas, Visor } from './Adjuntos'
 import { MedidorContexto, ModeloYEsfuerzo } from './AjustesIa'
+import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { tocarEnlace } from './enlaces'
 import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
@@ -1270,9 +1272,34 @@ export function Conversacion({
     )
   /** El pedido con lo escrito y los adjuntos; sin nada, Seguí. */
   const pedido = () => (sinNada ? {} : { texto: mensaje(), ...(adjuntos.length ? { adjuntos } : {}) })
+  // Con la IA trabajando, lo escrito no se mete en su turno: queda en cola y sale solo cuando termina (T-138).
+  const cola = usarEstado((s) => s.cola[ruta]) ?? null
+  const encolar = usarEstado((s) => s.encolar)
+  const sacarDeCola = usarEstado((s) => s.sacarDeCola)
   const enviar = () => {
     if (sinNada || enviando || escondido || frenado) return
+    if (trabajando) {
+      encolar(ruta, { texto: mensaje(), adjuntos })
+      setTexto('')
+      quitarCita(ruta)
+      if (adjuntos.length) adjuntar(ruta, [])
+      setLineaAdjuntos(null)
+      return
+    }
     void seguir(pedido())
+  }
+  /** Mandar ahora: con la IA trabajando se suma a lo que está haciendo; si no, sale como un mensaje (T-138). */
+  const mandarDeCola = (m: EnCola) => {
+    if (!sacarDeCola(ruta, m.id)) return
+    void window.iridium.seguir(ruta, enBlanco ? { ...pedidoDe(m), nueva: true } : pedidoDe(m))
+    if (enBlanco) cambiarVista(ruta, { enBlanco: false })
+  }
+  /** Editar: vuelve al cuadro, debajo de lo que haya escrito, con sus adjuntos. */
+  const editarDeCola = (m: EnCola) => {
+    if (!sacarDeCola(ruta, m.id)) return
+    setTexto(textoAlEditar(usarEstado.getState().escritos[ruta] ?? '', m))
+    if (m.adjuntos.length) adjuntar(ruta, [...(usarEstado.getState().adjuntos[ruta] ?? []), ...m.adjuntos])
+    requestAnimationFrame(() => caja.current?.focus())
   }
   /** Suma adjuntos a los del cuadro: sin fotos en el motor, una foto va como archivo (PA-6); hasta 20. */
   const sumar = (nuevos: AdjuntoPedido[]) => {
@@ -1739,6 +1766,15 @@ export function Conversacion({
             <span>{lineaAdjuntos}</span>
           </div>
         )}
+        {cola && (
+          <ColaDeMensajes
+            cola={cola}
+            trabajando={trabajando}
+            mandar={mandarDeCola}
+            editar={editarDeCola}
+            quitar={(m) => sacarDeCola(ruta, m.id)}
+          />
+        )}
         {(sobre || citas.length > 0 || adjuntos.length > 0) && (
           <FichasCompositor
             adjuntos={adjuntos}
@@ -1776,7 +1812,7 @@ export function Conversacion({
         )}
         <textarea
           ref={caja}
-          placeholder={trabajando ? 'Suma algo a lo que está haciendo…' : 'Escribe a la IA…'}
+          placeholder={trabajando ? 'Escribe lo que sigue: sale cuando la IA termine…' : 'Escribe a la IA…'}
           aria-label="Mensaje para la IA"
           value={texto}
           onChange={(e) => {
@@ -1866,8 +1902,12 @@ export function Conversacion({
             <button
               type="button"
               className="boton solo-icono chico"
-              title="Enviar (Enter; Shift+Enter, salto de línea)"
-              aria-label="Enviar"
+              title={
+                trabajando
+                  ? 'Poner en cola: sale cuando la IA termine (Enter; Shift+Enter, salto de línea)'
+                  : 'Enviar (Enter; Shift+Enter, salto de línea)'
+              }
+              aria-label={trabajando ? 'Poner en cola' : 'Enviar'}
               disabled={sinNada || enviando || escondido !== null || frenado}
               onClick={enviar}
             >

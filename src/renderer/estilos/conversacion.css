@@ -626,6 +626,57 @@
   margin-left: auto;
 }
 
+/* Mensajes en cola (T-138, modulos/paridad/ux.md › Mensajes en cola): arriba del cuadro, la línea que dice cuándo
+   salen y un renglón por mensaje, con su primera línea y las acciones a la derecha. Cortada (Detener o una falla), en
+   el color de lo que espera. */
+.cola {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.cola .linea-cmd {
+  margin: 0;
+}
+.cola.cortada .linea-cmd > .ic:first-child {
+  color: var(--espera);
+}
+.cola ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cola li {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: var(--alto-control-chico);
+  padding-left: var(--esp-3);
+  border-left: 2px solid var(--borde-fuerte);
+}
+.cola.cortada li {
+  border-left-color: var(--espera-borde);
+}
+.texto-cola {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: var(--estilo-cuerpo);
+  color: var(--texto-2);
+}
+.cola li > button {
+  flex: none;
+}
+.meta-cola {
+  flex: none;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+
 /* Paridad, los adjuntos (modulos/paridad/ux.md › PA-2 a PA-5; maquetas paridad-adjuntos.html, paridad-enviado.html y
    paridad-soltar.html): el visor (el cuadro de PZ-8 con la
    foto o el texto) y el estado de soltar de la conversación, en el panel que la contiene. */

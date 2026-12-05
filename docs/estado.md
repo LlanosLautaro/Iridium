@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, mensajes en cola** (avance solo, Paridad, T-138): lo que escribís mientras la IA trabaja ya no la interrumpe: queda arriba del cuadro, «En cola: sale cuando la IA termine», y sale solo cuando termina. Cada uno se puede mandar ya (se suma a lo que está haciendo, como era antes), volver al cuadro para editarlo o quitar. Si la detenés, queda «Sin mandar» hasta que lo mandes. Si cerrás Iridium con algo en cola, eso se pierde. Falta tu prueba, Q-408.
 **2026-12-05, el resalte nuevo de la demo** (avance solo, Demo, T-191): lo que hay que tocar ya no late: una bolita da vueltas por su borde, en el acento, dejando una estela corta de bolitas que se apagan; con «reducir movimiento» queda quieto. Está en las maquetas de la demo, en Diseño, y lo mirás junto con los textos en Q-406.
 **2026-12-05, los textos de la demo, más cortos** (avance solo, Demo, T-190): busqué cómo se escriben las guías de primera vez y reescribí el cartel y los globos con eso: una acción por globo, de unas 10 palabras, y como mucho una línea más; sin introducciones ni explicar lo obvio. Por ejemplo, el paso 6 ahora dice «Tocá **Continuar** para que la IA arme la página» · «Tarda uno o dos minutos y te deja una prueba». Está en las maquetas de la demo, en Diseño; lo vas a mirar junto con el resalte nuevo (T-191).
 **2026-12-05, el avance solo ya abre frentes en paralelo, y se ve** (avance solo, En paralelo, PA-I8 y PA-I9, T-189): cuando el avance trabaja un frente de un proyecto y hay un paso `sola` de otro frente que no toca lo mismo, lo toma en una copia aparte; al terminar, lo de la copia queda en el proyecto y la copia se borra sola. El interruptor **Frentes en paralelo** está en Ajustes › Capacidades › Avance solo, prendido. La tarjeta de Inicio dice «▶ 2 avanzando solas · …» con los dos pasos (enteros al pasar el mouse); el selector de la conversación marca la copia del avance con el robot; el aviso al volver dice «en paralelo» en el renglón de la copia (y «no se pudo juntar», en ámbar, si quedó así), y **Frenar el avance** detiene todo lo del avance en ese proyecto. Probado con la app abierta en un proyecto de prueba. Se prueba en Q-405.
@@ -91,6 +92,14 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-408 — Probá los mensajes en cola**
+  Tipo: prueba · Frente: Paridad
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), en la conversación de un proyecto de prueba, mientras la IA trabaja en algo que tarde un rato. `modulos/paridad/ux.md` › Cuarta parte. T-138.
+  - [ ] Lo que escribís y mandás mientras trabaja aparece arriba del cuadro, «En cola», y no la interrumpe
+  - [ ] Cuando termina, sale solo y la IA lo responde
+  - [ ] La flecha del renglón lo manda ya y la IA lo toma en lo que está haciendo
+  - [ ] **Editar** lo vuelve al cuadro y la ✕ lo quita
+  - [ ] Si tocás **Detener**, dice «Sin mandar» y no sale hasta que toques la flecha
 - **Q-406 — Mirá los textos y el resalte nuevos de la demo**
   Tipo: prueba · Frente: Demo
   Contexto: en Diseño › Demo (propuesta), desde «Demo 1» hasta el cierre, tocando lo que pide cada globo. Los textos se rehicieron con `research/textos-de-guias.md` (T-190); el resalte es la bolita que pediste en Q-394 (T-191). Lo que no tildaste en Q-394 vuelve acá.
@@ -172,7 +181,7 @@
 
 ## Próximo paso
 Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) y la mirada a los textos y el resalte de la demo (Q-406).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

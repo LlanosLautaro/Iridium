@@ -710,10 +710,11 @@ Estado: hecho · Frente: Núcleo · Idea: IA · Fecha: 2026-11-24
 Dos armados corrieron juntos en `release/nueva` y quedó puesta una app sin los archivos de Electron (Iridium.exe se cerraba al abrir). Ahora `actualizar.ps1` arma de a uno por carpeta y `cambiar-version.ps1` no pone una versión incompleta (sigue la de antes). En los commits del 2026-11-24 figura como T-133, número que ya tenía una idea tuya. El 2026-11-25, la suite entera mostró 10 pruebas de las actualizaciones en rojo por ese cambio (sus versiones de muestra no tenían los archivos de Electron): ahora los tienen, y una prueba nueva mira que una versión incompleta no se pone.
 
 ## T-138 — Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina
-Estado: pendiente · Idea: IA · Frente: Paridad · Fecha: 2026-11-25 · Origen: T-134
+Estado: hecho · Idea: IA · Frente: Paridad · Fecha: 2026-11-25 · Origen: T-134
 Evaluada el 2026-11-26: lo escrito con la IA trabajando queda en el cuadro como «en cola» y sale solo al terminar el turno, con forma de sacarlo o editarlo antes. Mediano, de Paridad. Puede ir directo a hacerse una vez aprobada.
 Lo mencionaste en T-134: escribir el próximo pedido con la IA a mitad de un trabajo y que Iridium lo mande solo al terminar el turno, sin interrumpirla. Sería parte de Paridad (Claude Code lo tiene).
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). En la ruta de Paridad.
+Hecho el 2026-12-05: lo que escribís con la IA trabajando queda en cola arriba del cuadro y sale solo cuando termina; se puede mandar ya, editar o quitar, y si la detenés queda sin mandar. Se prueba en Q-408.
 
 ## T-139 — Pasar al framework también queda citado en la conversación
 Estado: hecho · Idea: IA · Fecha: 2026-11-25 · Origen: D-196 · Tamaño: chico, sola

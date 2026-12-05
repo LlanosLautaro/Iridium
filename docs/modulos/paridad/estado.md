@@ -1,9 +1,9 @@
 # Estado del módulo: Paridad
 
 **Tipo:** sección
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx`
+**Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -36,6 +36,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **La IA trabajando, en el código** (2026-12-03, T-141): mientras la IA usa herramientas, el último grupo del proceso dice qué hace en palabras, con la ruedita verde: «Corriendo las pruebas» `pnpm test` y al lado «· 2 antes»; desplegado, lo que ya hizo en ese grupo. La línea «Trabajando · …» de abajo queda solo cuando todavía no usó ninguna herramienta (o delegó en un agente, que dice cómo va en su bloque). Al terminar, todo queda como siempre («Usó 3 herramientas»). Vale para Claude y para Codex. Se mira en Q-378.
 **La maqueta de la IA trabajando, mirada en Q-360** (2026-12-03): lo que la IA dice en el camino queda igual que la respuesta final, no apagado (T-140 descartada; la maqueta, cambiada). Lo de abajo, el grupo en marcha que dice qué hace y reemplaza a «Trabajando · …», aprobado: sigue pasarlo al código (T-141).
 
+**Mensajes en cola, en el código** (2026-12-05, T-138; lo tomó el avance solo): lo que escribís mientras la IA trabaja ya no se mete en su turno: queda arriba del cuadro («En cola: sale cuando la IA termine») y sale solo cuando termina, en orden. Cada renglón tiene la flecha (**Mandar ahora**, que lo suma a lo que está haciendo, como antes), **Editar** (vuelve al cuadro) y la ✕. Si la detenés o falla, queda «Sin mandar» hasta que lo mandes o lo quites. Se prueba en Q-408 (`ux.md` › Cuarta parte).
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
 - [x] Ver qué deja hacer el motor: comandos, fotos y archivos (S-5)
@@ -54,7 +55,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Mirar la maqueta de la IA trabajando (Q-360: las notas en el camino, igual que la respuesta; T-140 descartada)
 - [x] Pasar al código el grupo en marcha que dice qué hace la IA (T-141, chico, sola)
 - [x] Mirar qué dice la IA mientras trabaja (Q-378)
-- [ ] Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina (T-138, mediano, sola)
+- [x] Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina (T-138)
+- [ ] Probar los mensajes en cola (Q-408)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -106,6 +108,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - 2026-12-03 — Los subagentes (T-156, D-247; lo tomó el avance solo). `compartido/agentes.ts` con las reglas de la línea; en la frontera, la herramienta `Agent` lleva su subagente y `AgentesEnVivo` lo sigue (sus mensajes con `parent_tool_use_id`, `task_progress`, `task_notification`, el resultado de su herramienta; uno de fondo sigue hasta su aviso) con el evento `agente`; al reabrir, `agentesDeJsonl` y `getSubagentMessages`. La app reemplaza la entrada en su lugar; la ventana, el bloque `.agente-ia`. El motor falso lanza uno con «subagente». Vitest (9 nuevas, `pa-subagentes.test.ts`) y Playwright (1, con capturas). Con el real (`tools/probar-subagentes.ts`, Haiku): los pasos y el gasto en vivo y lo mismo al reabrir; Claude Code repite avisos sin cambios, que no se reenvían. De paso, el formato de `oa4-codex-calidad.spec.ts`, que hacía fallar el lint. Q-372.
 - 2026-12-03 — El grupo en marcha (T-141). `compartido/en-vivo.ts` con los textos (por herramienta y, los comandos de consola, por cómo empiezan, sin el `cd … &&`, las variables ni el `powershell -Command` de Codex); `describirHerramienta` (Claude) y `herramientasDe` (Codex) dan `ahora` con cada herramienta. En la ventana, `EnMarcha` reemplaza al último grupo mientras el turno sigue y lo último es una herramienta; región viva (`status`). La ruedita gira siempre, como el resto de la app (D-197: la línea de movimiento reducido de `ux.md` no aplica). El motor falso, con «en vivo», corre dos comandos seguidos. Vitest (`pa-en-vivo.test.ts`, 39) y Playwright (`pa-en-vivo.spec.ts`, con capturas). De paso, `en-paralelo.spec.ts` esperaba el ajuste de antes de T-177 (`ia`) y fallaba también sin este cambio. Q-378.
 - 2026-11-25 — Paso 8 de Capacidades (lo tomó el avance solo): ver Calidad, segunda parte. Al correr la suite entera aparecieron 10 pruebas de las actualizaciones en rojo desde T-137 (`cambiar-version.ps1` ya no pone una versión sin los archivos de Electron y las muestras no los tenían): las muestras los llevan ahora (`tests/muestras/version-armada.ts`) y una prueba nueva mira que una versión incompleta no se pone. Paridad completa; 1.1.0.
+- 2026-12-05 — Mensajes en cola (T-138; lo tomó el avance solo). La cola vive en la ventana (`renderer/cola.ts` y el estado `cola`), así cada mensaje sale por el `seguir` de siempre; sale cuando la ficha deja de trabajar (después del control), queda sin mandar si se detuvo o falló. `secciones/proyecto/Cola.tsx` la dibuja con la línea de los comandos escondidos. Pruebas: `t138-cola.test.ts` y `e2e/t138-cola.spec.ts` (las tres pasan; capturas `test-results/t138-*.png`). Sin maqueta: no suma piezas.
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
 **Historias.** Cada criterio de la definición tiene su prueba: «/» y la lista (`pa1-comandos`), adjuntar con el +, `Ctrl+U`, arrastrar y pegar una captura (`pa2-adjuntos`), el texto largo pegado (`pa3-pegado`), lo mandado al reabrir, y un motor sin comandos ni fotos que no los ofrece. **Funciona igual en la General y en la de Skills:** `tests/e2e/pa-calidad.spec.ts` pega, abre, saca y manda en esas dos, como en la de un proyecto (la de Ideas es la General). Con el Claude Code real, lo probó el usuario en Q-250, Q-251 y Q-258, y `tools/probar-fotos.ts`. Sin probar con el real: un comando de una skill con una foto (D-169 › 7).
