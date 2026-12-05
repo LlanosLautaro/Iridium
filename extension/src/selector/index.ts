@@ -30,8 +30,38 @@ const esc = (t: string) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c,
   )
 
+/**
+ * Lo que tarda de más se da por fallado. El service worker de la extensión (y el almacenamiento) a veces no contestan
+ * nunca, sobre todo en Electron: sin un límite, la tarjeta del comentario no aparecía y F8 solo resaltaba (2026-12-04).
+ */
+function conLimite<T>(promesa: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((listo, mal) => {
+    const reloj = setTimeout(() => mal(new Error('sin respuesta')), ms)
+    promesa.then(
+      (v) => {
+        clearTimeout(reloj)
+        listo(v)
+      },
+      (e) => {
+        clearTimeout(reloj)
+        mal(e)
+      },
+    )
+  })
+}
+
+/** Cuánto se espera cada pedido al service worker: guardar puede tardar (Iridium escribe y manda a la sesión). */
+const LIMITE_PEDIDO_MS: Record<Pedido['tipo'], number> = {
+  estado: 4000,
+  direccion: 4000,
+  capturar: 6000,
+  dejar: 20_000,
+}
+/** El almacenamiento de la extensión (los borradores): si no contesta, la tarjeta sale igual, sin borrador. */
+const LIMITE_GUARDADO_MS = 1500
+
 function pedir<T>(p: Pedido): Promise<T> {
-  return chrome.runtime.sendMessage<T>(p)
+  return conLimite(chrome.runtime.sendMessage<T>(p), LIMITE_PEDIDO_MS[p.tipo] ?? 4000)
 }
 
 const esperarCuadro = () => new Promise<void>((r) => requestAnimationFrame(() => r()))
@@ -273,8 +303,9 @@ const claveBorrador = (el: Element) => `borrador:${location.origin}${location.pa
 
 async function leerBorrador(el: Element): Promise<string> {
   const clave = claveBorrador(el)
-  const r = await chrome.storage.local.get(clave)
-  return typeof r[clave] === 'string' ? (r[clave] as string) : ''
+  const r = await conLimite(chrome.storage.local.get(clave), LIMITE_GUARDADO_MS).catch(() => ({}))
+  const texto = (r as Record<string, unknown>)[clave]
+  return typeof texto === 'string' ? texto : ''
 }
 
 let guardarBorrador: ReturnType<typeof setTimeout> | undefined
@@ -286,9 +317,10 @@ function guardarBorradorYa(): Promise<void> {
   const p = borradorPendiente
   borradorPendiente = null
   if (!p) return Promise.resolve()
-  return p.texto.trim()
-    ? chrome.storage.local.set({ [p.clave]: p.texto })
-    : chrome.storage.local.remove(p.clave)
+  return conLimite(
+    p.texto.trim() ? chrome.storage.local.set({ [p.clave]: p.texto }) : chrome.storage.local.remove(p.clave),
+    LIMITE_GUARDADO_MS,
+  ).catch(() => {})
 }
 
 function anotarBorrador(el: Element, texto: string): void {
@@ -441,7 +473,9 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
     await esperarCuadro()
     let captura: string | null = null
     try {
-      captura = await pedir<string | null>({ tipo: 'capturar', rect, ancho: window.innerWidth })
+      captura = await pedir<string | null>({ tipo: 'capturar', rect, ancho: window.innerWidth }).catch(
+        () => null,
+      )
     } finally {
       anfitrion.style.setProperty('visibility', 'visible', 'important')
     }
@@ -468,11 +502,14 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
       creado: new Date().toISOString(),
       enviar,
     }
-    const res = await pedir<ResultadoDejar>({ tipo: 'dejar', pedido })
+    // Sin respuesta, lo escrito queda en la tarjeta para volver a intentarlo.
+    const res = await pedir<ResultadoDejar>({ tipo: 'dejar', pedido }).catch(
+      (): ResultadoDejar => ({ tipo: 'error', mensaje: 'Iridium no respondió' }),
+    )
     if (res.tipo === 'guardado' || res.tipo === 'en-cola') {
       clearTimeout(guardarBorrador)
       borradorPendiente = null
-      await chrome.storage.local.remove(claveBorrador(el))
+      await conLimite(chrome.storage.local.remove(claveBorrador(el)), LIMITE_GUARDADO_MS).catch(() => {})
     }
     if (res.tipo === 'guardado') {
       proyecto = res.proyecto

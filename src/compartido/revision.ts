@@ -9,7 +9,7 @@ export const PUERTO_REVISION = 47321
 export const ID_EXTENSION = 'lnjpddimnapkmhoggokbjkoleaanbfhd'
 
 /** Versión del contrato y de la extensión: si la cargada es más vieja, se pide recargarla. */
-export const VERSION_EXTENSION = '0.2.0'
+export const VERSION_EXTENSION = '0.2.1'
 
 /** Lo más grande que acepta el receptor (un comentario con su captura). */
 export const LIMITE_PEDIDO_BYTES = 10 * 1024 * 1024
