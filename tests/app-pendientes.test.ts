@@ -77,6 +77,39 @@ describe('Pendientes', () => {
     expect(q9).toMatchObject({ tipo: 'consulta', frena: false, estado: 'sin-responder', huella: '' })
   })
 
+  it('los scripts citados en el contexto o en una casilla vienen para correrlos; otra sección de scripts.md, no (T-169)', async () => {
+    await escribir(
+      'docs/scripts.md',
+      '# Scripts\n\n## Armar la app\nLa arma.\n**Ejecutar:** `pnpm armar`\n\n## Notas\nSin línea para ejecutar.\n\n## Ver la salida\n**Abrir:** `salida`\n',
+    )
+    await escribir(
+      'docs/estado.md',
+      ESTADO.replace(
+        '- **Q-9 — ¿Qué nombre le ponemos?**',
+        [
+          '- **Q-9 — ¿Qué nombre le ponemos?**',
+          '  Tipo: prueba',
+          '  Contexto: con la versión nueva (`scripts.md` › Armar la app); ver `scripts.md` › Notas y `scripts.md` › Otro.',
+          '  - [ ] Abre `scripts.md` › Ver la salida y mirá el archivo',
+          '  - [ ] Armá de nuevo (`scripts.md` › Armar la app)',
+        ].join('\n'),
+      ),
+    )
+    const q9 = (await leer()).find((p) => p.codigo === 'Q-9')
+    // En el orden en que aparecen, sin repetir el que se cita dos veces.
+    expect(q9?.scripts).toMatchObject([
+      { nombre: 'Armar la app', modo: 'comando', valor: 'pnpm armar', falta: null },
+      { nombre: 'Ver la salida', modo: 'abrir', valor: 'salida' },
+    ])
+    // Las citas del contexto siguen igual, con Notas y la que no está.
+    expect(q9?.citas.map((c) => c.etiqueta)).toEqual([
+      'scripts.md › Armar la app',
+      'scripts.md › Notas',
+      'scripts.md › Otro',
+    ])
+    expect((await leer()).find((p) => p.codigo === 'Q-7')?.scripts).toEqual([])
+  })
+
   it('responder escribe respuestas/Q-n.md con el formato de la guía y pasa a «respondida» (H-10)', async () => {
     const q7 = (await leer()).find((p) => p.codigo === 'Q-7')
     const r = await pendientes.responder(carpeta, {

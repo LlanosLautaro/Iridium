@@ -9,13 +9,14 @@ import type {
   ResultadoResponder,
 } from '../../compartido/puente'
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
-import type { ContenidoDocumento } from '../../compartido/visor'
+import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
 import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
 import { esRutaDeDocumento } from '../core/visor/documentos'
 import type { PreguntaLeida } from '../core/visor/preguntas'
 import { estadoDe, huellaDe, leerRespuestaDe, rutaRespuesta } from '../core/visor/respuestas'
+import { RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { ArchivoBorradores } from '../infra/borradores'
 import { escribirRespuesta, leerSiExiste } from '../infra/documentos'
 import { Documentos } from './documentos'
@@ -102,6 +103,7 @@ export class Pendientes {
       opciones: q.opciones,
       puntos,
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
+      scripts: scriptsCitados(d, [texto, ...puntos], documento, q.codigo),
       borrador,
       huella: huellaDe(respuesta, q.pregunta),
       // El de su línea `Frente:` (OR-3); sin ella, el del `estado.md` donde está escrita (D-063).
@@ -187,6 +189,27 @@ function ajustar(b: Borrador, puntos: number): Borrador {
     marcas: Array.from({ length: puntos }, (_, i) => b.marcas[i] ?? false),
     notas: Array.from({ length: puntos }, (_, i) => b.notas[i] ?? ''),
   }
+}
+
+/**
+ * Los scripts de `docs/scripts.md` (con su Ejecutar o Abrir) que citan el contexto y las casillas, en el orden en que
+ * aparecen y sin repetir, para correrlos desde la pregunta (T-169). Una sección de scripts.md que no es un script, no.
+ */
+function scriptsCitados(
+  d: DocumentosProyecto,
+  textos: string[],
+  documento: string,
+  propio: string,
+): ScriptVista[] {
+  const lista = d.scripts()
+  const r: ScriptVista[] = []
+  for (const texto of textos)
+    for (const c of d.citas(texto, documento, propio)) {
+      if (c.tipo !== 'seccion' || c.ruta !== RUTA_SCRIPTS) continue
+      const s = lista.find((x) => x.id === c.ancla)
+      if (s && !r.includes(s)) r.push(s)
+    }
+  return r
 }
 
 function citaVista(d: DocumentosProyecto, c: ReturnType<DocumentosProyecto['citas']>[number]): CitaVista {

@@ -12,10 +12,12 @@ import {
   PROYECTOS_CON_FILTRO,
 } from '../../../compartido/puente'
 import { type Borrador, OTRO, puedeEnviar } from '../../../compartido/respuestas'
+import type { ScriptVista } from '../../../compartido/visor'
 import { claveBorrador, usarEstado } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
+import { Meta, useCorrida } from '../proyecto/Scripts'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
@@ -111,6 +113,45 @@ function Cita({ c, abrirDoc }: { c: CitaVista; abrirDoc: (d: Destino) => void })
         {ver}
       </div>
       {c.html !== '' && <TextoCita html={c.html} />}
+    </div>
+  )
+}
+
+/**
+ * Los scripts de `docs/scripts.md` que cita la pregunta (`scripts.md` › Armar la última versión), como botones que los
+ * corren igual que en Scripts (T-169): a la vista, sin abrir los detalles, porque casi siempre son el primer paso.
+ */
+function ScriptsCitados({ ruta, scripts }: { ruta: string; scripts: ScriptVista[] }) {
+  const { ultima, correr } = useCorrida(ruta)
+  return (
+    <div className="scripts-q">
+      {scripts.map((s) => {
+        const corrida = ultima?.id === s.id ? ultima.estado : null
+        const corriendo = corrida === 'corriendo'
+        const error = corrida !== null && !corriendo && corrida.tipo === 'error' ? corrida : null
+        const que = s.modo === 'comando' ? `Corre «${s.valor}» en una ventana de consola` : `Abre ${s.valor}`
+        return (
+          <div key={s.id} className="script-q" data-script={s.id}>
+            <button
+              type="button"
+              className="boton secundario chico correr-q"
+              disabled={s.falta !== null || corriendo}
+              title={s.falta ?? que}
+              onClick={() => void correr(s.id)}
+            >
+              <Icono nombre={s.modo === 'abrir' ? 'abrir' : 'play'} />
+              {s.nombre}
+            </button>
+            <Meta s={s} corrida={corrida} />
+            {error && (
+              <div className="recuadro error error-script-q" role="alert">
+                <Icono nombre="error" />
+                <span>{error.mensaje}</span>
+              </div>
+            )}
+          </div>
+        )
+      })}
     </div>
   )
 }
@@ -465,6 +506,7 @@ export function Pendiente({
               ))}
             </div>
           )}
+          {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
           {mostrarFormulario ? <Formulario p={p} b={b} cambiar={cambiar} /> : <Resumen p={p} />}
 

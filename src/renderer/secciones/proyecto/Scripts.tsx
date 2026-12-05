@@ -17,15 +17,9 @@ const AVISO_MS = 8000
 
 type Corrida = { id: string; estado: 'corriendo' | ResultadoScript }
 
-/** Los scripts del proyecto, que se releen si cambia `scripts.md`, y lo último que se tocó. */
-function useScripts(ruta: string) {
-  const [datos, setDatos] = useState<ScriptsProyecto | null>(null)
+/** Correr un script del proyecto y lo último que se tocó: aquí y en una pregunta que lo cita (T-169). */
+export function useCorrida(ruta: string) {
   const [ultima, setUltima] = useState<Corrida | null>(null)
-  const leer = useCallback(() => {
-    void window.iridium.scripts(ruta).then(setDatos)
-  }, [ruta])
-  useEffect(leer, [leer])
-  useDocsCambian(ruta, leer)
   useEffect(() => {
     if (!ultima || ultima.estado === 'corriendo' || ultima.estado.tipo === 'error') return
     const t = setTimeout(() => setUltima(null), AVISO_MS)
@@ -35,7 +29,18 @@ function useScripts(ruta: string) {
     setUltima({ id, estado: 'corriendo' })
     setUltima({ id, estado: await window.iridium.correrScript(ruta, id) })
   }
-  return { datos, ultima, correr }
+  return { ultima, correr }
+}
+
+/** Los scripts del proyecto, que se releen si cambia `scripts.md`, y lo último que se tocó. */
+function useScripts(ruta: string) {
+  const [datos, setDatos] = useState<ScriptsProyecto | null>(null)
+  const leer = useCallback(() => {
+    void window.iridium.scripts(ruta).then(setDatos)
+  }, [ruta])
+  useEffect(leer, [leer])
+  useDocsCambian(ruta, leer)
+  return { datos, ...useCorrida(ruta) }
 }
 
 /** El texto de la descripción, sin las marcas: el renglón de detalle y lo que se lee al pasar el mouse. */
@@ -65,7 +70,7 @@ function Ejecutar({ s, corriendo, correr }: { s: ScriptVista; corriendo: boolean
 }
 
 /** A la derecha de la fila: lo que falta, que está corriendo o cómo salió (un error abre la fila y va adentro). */
-function Meta({ s, corrida }: { s: ScriptVista; corrida: Corrida['estado'] | null }) {
+export function Meta({ s, corrida }: { s: ScriptVista; corrida: Corrida['estado'] | null }) {
   if (s.falta)
     return (
       <span className="senal rojo" title={s.falta}>

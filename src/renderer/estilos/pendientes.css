@@ -327,3 +327,27 @@
   overflow-y: auto;
   padding: 14px 18px 20px;
 }
+
+/* Los scripts que cita la pregunta, como botones para correrlos (T-169): el ícono en verde, como Ejecutar en Scripts */
+.scripts-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+.script-q {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.scripts-q > .script-q > .correr-q > .ic {
+  color: var(--bien);
+}
+.scripts-q > .script-q > .correr-q:disabled > .ic {
+  color: inherit;
+}
+.error-script-q {
+  flex-basis: 100%;
+}

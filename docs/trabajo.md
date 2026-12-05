@@ -864,10 +864,11 @@ Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02 · Or
 Pedido al probar el avance solo: «en el historial de chats algo que diferencie un chat empezado solo de uno empezado por el humano; el ícono del robotito estaría bien». Hecho el 2026-12-02: en Conversaciones anteriores, la que empezó el avance solo o el arranque del período dice «Empezada sola» con el robot, como Frentes.
 
 ## T-169 — Un script citado en una pregunta, como botón para correrlo
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-139 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-02 · Origen: R-139 · Tamaño: chico, sola
 Evaluada el 2026-12-02: chico, del Núcleo (la Bandeja). Cuando una pregunta dice «scripts.md › <nombre>» y ese nombre es un script de `docs/scripts.md` con su línea **Ejecutar:** o **Abrir:**, la Bandeja lo muestra como un botón que lo corre, como en Scripts; si el nombre no está, queda el texto. Puede ir sola una vez aprobada.
 Comentado en la Revisión: «cuando lo que se cita es un script válido de la lista de scripts estaría bien que apareciera aquí como botón para simplificar las cosas».
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
+Hecha el 2026-12-04: la pregunta que cita, en el contexto o en una casilla (como en R-139), `scripts.md` › <nombre> de un script con **Ejecutar:** o **Abrir:** muestra, a la vista y sin abrir los detalles, un botón con el nombre que lo corre como en Scripts (en la consola de abajo, con cómo salió); una sección de `scripts.md` que no es un script queda como cita. `SKILL.md` › Los scripts lo cuenta. Pruebas en `tests/app-pendientes.test.ts` y `tests/e2e/t169-script-en-pregunta.spec.ts`.
 
 ## T-170 — Las miniaturas de Diseño, como capturas que se ponen al día solas
 Estado: pendiente · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140

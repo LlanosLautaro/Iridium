@@ -736,6 +736,11 @@ export interface PendienteVista {
   puntos: string[]
   /** Los mismos puntos en HTML seguro, con los códigos y las citas como enlaces (Q-59). */
   puntosHtml: string[]
+  /**
+   * Los scripts de `docs/scripts.md` que cita (`scripts.md` › Nombre), en el contexto o en una casilla, en el orden en
+   * que aparecen: se corren desde la pregunta (T-169).
+   */
+  scripts: ScriptVista[]
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
   /** Huella de la respuesta en el disco cuando se leyó: si cambia afuera, no se pisa sin preguntar. */
