@@ -4794,3 +4794,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** el primer paso `[ ]` de la ruta de un frente que no está en pausa, si tiene tamaño, va `sola`, nombra la `Q-n` que espera, o lleva la marca nueva `depende` (espera otro frente o algo que tiene que pasar, dicho en el paso). El control marca el que no hace ninguna de las tres; Frentes dice «depende de otra cosa» en lugar de «te necesita». Si una parte puede ir sola, el paso se parte y esa parte va antes.
 **Motivo:** un frente quieto sin una pregunta es un frente olvidado: ni el usuario sabe qué hacer ni el avance solo lo toma.
 **Consecuencias:** las nueve rutas se pusieron al día en el mismo cambio; el framework (`SKILL.md` › La ruta de un frente y › La revisión del avance solo), su novedad, el lector de la ruta, el control y sus pruebas, juntos (D-086, D-092).
+
+## D-284 — El enjambre: el avance solo lanzado con un botón
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente En paralelo (el avance solo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-197, idea del usuario: un botón que lance en todos los proyectos lo que ya existe (el avance solo, los frentes en paralelo, las revisiones, Ponerse al día) y una pasada que ordene las ideas sueltas en frentes, con un tope de IA para no trabar la PC; pensó en 10. Q-416.
+**Decisión:** A) un botón **Enjambre ahora** que lanza el avance solo en el momento, sin esperar «Cuándo», con su propio tope de 1 a 6 IA a la vez (de entrada 4). Respeta las reservas por tamaño, el proyecto que el usuario usa y lo apagado por proyecto y por frente. Suma una pasada que propone a qué frente va cada idea suelta, sin aprobarla. No agrega trabajo que no exista.
+**Motivo:** el límite real es el período de 5 horas del plan (10 IA lo terminan en minutos) y la PC, que con dos copias de Iridium ya llegaba al máximo (PA-I5).
+**Consecuencias:** T-197 pasa a la ruta de En paralelo (su UX y diseño técnico, y la construcción).

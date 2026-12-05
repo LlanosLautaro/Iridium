@@ -1018,8 +1018,9 @@ Estado: pendiente · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: media
 Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomodan cuando se lee la ficha. Tienen que salir con el nombre de la ficha desde el primer cuadro (por ejemplo, recordando la última lista), sin saltos. Lo de acelerar el arranque sigue en T-187.
 
 ## T-197 — una nueva funciín "enjambre"
-Estado: nueva · Idea: usuario · Fecha: 2026-12-05
+Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-05
 Evaluada el 2026-12-05: casi todo ya lo hace el avance solo (todos los proyectos, frentes en paralelo con copias, revisión de ideas y pasos, Ponerse al día, tus respuestas); lo nuevo es un botón **Enjambre ahora** que lo lanza en el momento sin esperar el horario, un tope más alto que el de hoy (4) y una pasada que propone a qué frente va cada idea suelta (sin aprobarlas: eso sigue siendo tuyo). Mediano, del frente En paralelo. 10 a la vez no conviene: el período de 5 horas del plan se gasta en minutos y con 2 copias la PC ya llegaba al máximo (PA-I5); se elige el tope en Q-416.
+Aprobada el 2026-12-05 en Q-416 (A, D-284): botón **Enjambre ahora** con su tope de 1 a 6, de entrada 4. En la ruta de En paralelo.
 
 ## T-198 — «Poner en cola» como opción al escribir, con su ajuste
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-05 · Origen: Q-408

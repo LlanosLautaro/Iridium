@@ -65,6 +65,8 @@
 - [ ] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278, mediano, sola)
 - [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, Q-405, chico)
 - [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, grande)
+- [ ] La UX y el diseño técnico del enjambre: el botón, su tope y la pasada de las ideas (T-197, D-284, chico, sola)
+- [ ] Construir el enjambre (T-197, D-284, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
