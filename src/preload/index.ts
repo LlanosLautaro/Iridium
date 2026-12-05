@@ -57,7 +57,8 @@ const api: ApiIridium = {
   ponerApagar: (armado) => ipcRenderer.invoke(CANALES.apagarPoner, armado),
   alCambiarApagar: (f) => escuchar<EstadoApagar>(CANALES.apagarCambio, f),
   cerrarAlTerminar: () => ipcRenderer.invoke(CANALES.cerrarAlTerminar),
-  ponerCerrarAlTerminar: (armado) => ipcRenderer.invoke(CANALES.cerrarAlTerminarPoner, armado),
+  ponerCerrarAlTerminar: (armado, alTerminar) =>
+    ipcRenderer.invoke(CANALES.cerrarAlTerminarPoner, armado, alTerminar === true),
   alCambiarCerrarAlTerminar: (f) => escuchar<EstadoApagar>(CANALES.cerrarAlTerminarCambio, f),
   arranqueVisto: (hasta) => ipcRenderer.invoke(CANALES.arranqueVisto, hasta),
   novedades: () => ipcRenderer.invoke(CANALES.novedades),

@@ -1,7 +1,8 @@
 // T-186 (R-152) con la app abierta y el motor falso: en el cuadro de cerrar con la IA trabajando, «Cerrar cuando
 // termine» deja que la IA siga; un aviso dice cuántas faltan y, cuando termina, cuenta y cierra Iridium solo.
-// «No cerrar» lo deshace. IRIDIUM_APAGAR_SEG acorta la cuenta (la misma que la de apagar la PC).
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+// «No cerrar» lo deshace. T-192: lo mismo desde el botón de apagar de la conversación, que ofrece Apagar la PC o
+// Cerrar Iridium; armado antes de escribir el pedido, espera a que la IA trabaje y termine. IRIDIUM_APAGAR_SEG acorta la cuenta (la misma que la de apagar la PC).
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -81,5 +82,60 @@ test('No cerrar lo deshace: la IA termina y Iridium sigue abierto', async () => 
   })
   await win.waitForTimeout(3_000)
   await expect(win.getByRole('textbox', { name: 'Mensaje para la IA' })).toBeVisible()
+  await app.close()
+})
+
+test('T-192: el botón de apagar ofrece Cerrar Iridium; armado antes del pedido, cierra cuando la IA termina', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  // El ajuste que muestra el botón (Ajustes › Notificaciones).
+  await win.keyboard.press('Control+,')
+  await win.getByRole('dialog').getByRole('button', { name: 'Notificaciones' }).click()
+  await win
+    .getByRole('dialog', { name: 'Notificaciones' })
+    .getByRole('switch', { name: 'Mostrar el botón de apagar la PC' })
+    .click()
+  await expect
+    .poll(async () => JSON.parse(await readFile(join(datos, 'config.json'), 'utf8')).botonApagar)
+    .toBe(true)
+  await win.keyboard.press('Escape')
+
+  await win.getByRole('button', { name: 'Al terminar la IA' }).click()
+  await expect(win.getByRole('menuitem', { name: /Apagar la PC/ })).toBeVisible()
+  await win.waitForTimeout(400) // la entrada del menú
+  await win.screenshot({ path: 'test-results/t192-opciones.png' })
+  await win.getByRole('menuitem', { name: /Cerrar Iridium/ }).click()
+  const armado = win.getByRole('button', { name: 'Se cierra al terminar' })
+  await expect(armado).toHaveAttribute('aria-pressed', 'true')
+  const aviso = win.getByRole('alert', { name: 'Iridium se va a cerrar' })
+  await expect(aviso).toContainText('Espera a que la IA trabaje lo que le pidas')
+  await win.screenshot({ path: 'test-results/t192-armado.png' })
+
+  // Con la IA quieta no cuenta: espera el pedido.
+  await win.waitForTimeout(3_000)
+  await expect(aviso).not.toContainText('se cierra en')
+  const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await campo.fill('Algo corto')
+  await campo.press('Enter')
+  const cerrada = app.waitForEvent('close', { timeout: 60_000 })
+  await expect(aviso).toContainText('La IA terminó: Iridium se cierra en', { timeout: 40_000 })
+  await cerrada
+})
+
+test('T-192: tocar «Se cierra al terminar» lo desarma', async () => {
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  await win.keyboard.press('Control+,')
+  await win.getByRole('dialog').getByRole('button', { name: 'Notificaciones' }).click()
+  await win
+    .getByRole('dialog', { name: 'Notificaciones' })
+    .getByRole('switch', { name: 'Mostrar el botón de apagar la PC' })
+    .click()
+  await win.keyboard.press('Escape')
+  await win.getByRole('button', { name: 'Al terminar la IA' }).click()
+  await win.getByRole('menuitem', { name: /Cerrar Iridium/ }).click()
+  await win.getByRole('button', { name: 'Se cierra al terminar' }).click()
+  await expect(win.getByRole('alert', { name: 'Iridium se va a cerrar' })).toHaveCount(0)
+  await expect(win.getByRole('button', { name: 'Al terminar la IA' })).toBeVisible()
   await app.close()
 })

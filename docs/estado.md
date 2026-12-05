@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, cerrar Iridium desde el botón de apagar** (avance solo, T-192, tu Q-396): el botón de apagar al lado de Enviar ahora abre un menú con las dos opciones, **Apagar la PC** o **Cerrar Iridium**. Cerrar funciona como apagar: lo armás antes de escribir el pedido y, cuando la IA termina, cuenta 10 segundos y se cierra. Mientras espera, el botón dice «Se cierra al terminar» y abajo un aviso con **No cerrar**; cualquiera de los dos lo deshace. El botón «Cerrar cuando termine» del cuadro de cerrar sigue ahí, por si cerrás con la IA trabajando. Probado con la app abierta. Se prueba en Q-404.
 **2026-12-05, el control dice qué sobra en una pregunta** (avance solo, T-180): cuando una pregunta está mal escrita, el aviso ya no dice solo «no empieza con **Q-n — título**»: nombra lo que hay que cambiar. Con `**Q-1 — ¿Guarda al cerrar?** (decisión)` dice «sobra «(decisión)» después de la negrita: el tipo va en la línea Tipo: de abajo»; también avisa de la negrita que falta o se cierra antes, del guion corto o los dos puntos en lugar de la raya larga y del título que falta. Lo mismo para un título mal escrito en `trabajo.md`. Así cualquier IA, también una chica, encuentra el error al primer aviso.
 **2026-12-05, ver y recuperar lo descartado** (avance solo, T-173): en Git, debajo de Cambios, aparece **Guardado aparte** cuando hay algo: lo que descartaste de un archivo, lo de esta PC al quedarte con lo de la nube, o lo que guardó la IA, cada uno con cuándo («Descartaste estado.md · recién») y, al abrirlo, sus archivos. Al lado, **Recuperar** lo vuelve a poner como cambios sin commit, y **Borrar** lo quita para siempre, con confirmación. Si un archivo tiene cambios ahora, Recuperar no lo pisa y lo dice; si choca con commits de después, no toca nada y queda guardado. Probado con la app abierta: descartar, verlo en la lista, recuperarlo y borrar otro. En Iridium vas a ver uno viejo, del 15 de noviembre («Cambios sin commit, sobre «Diseño: DI-I3 tanda 7…»»): lo podés borrar si no lo necesitás. No hace falta que pruebes nada aparte.
 **2026-12-04, descartar los cambios de un archivo** (avance solo, T-172): en Git › Cambios, al pasar el mouse por un archivo aparece al lado una flechita, **Descartar**. Pide confirmar y vuelve solo ese archivo a como está en el último commit (si era nuevo, se quita); los demás cambios quedan como estaban. Por las dudas, lo de antes queda guardado aparte, y con T-173 lo vas a poder ver y recuperar. Mientras trabaja la IA no deja. Probado con la app abierta: con Cancelar o Escape no toca nada; con Descartar, el archivo vuelve y el otro cambio sigue ahí. No hace falta que pruebes nada aparte.
@@ -86,6 +87,13 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-404 — Probá cerrar Iridium desde el botón de apagar**
+  Tipo: prueba
+  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**) y el botón prendido (Ajustes › Notificaciones › Mostrar el botón de apagar la PC). Reemplaza la prueba de Q-396. T-192.
+  - [ ] Al tocar el botón de apagar aparecen Apagar la PC y Cerrar Iridium
+  - [ ] Con Cerrar Iridium, el botón dice «Se cierra al terminar» y abajo un aviso espera tu pedido
+  - [ ] Cuando la IA termina, el aviso cuenta e Iridium se cierra solo
+  - [ ] Tocar «Se cierra al terminar» o **No cerrar** lo deshace e Iridium queda abierto
 - **Q-403 — Mirá si Iridium queda en un solo ícono de la barra de tareas**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Al abrirla, Iridium arregla tu ícono anclado; si Windows no lo toma enseguida, cerrá Iridium y abrilo de nuevo desde el anclado. T-163.
@@ -142,8 +150,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: los textos de la Demo (T-190), que el avance solo se ponga al día con el framework (T-188), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-192, T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173 y T-180 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399) y del ícono en la barra de tareas (Q-403).
+Lo que va solo: los textos de la Demo (T-190), que el avance solo se ponga al día con el framework (T-188), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403) y de cerrar desde el botón de apagar (Q-404).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

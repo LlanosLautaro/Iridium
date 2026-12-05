@@ -4,7 +4,8 @@
 // Armado con todo quieto no cuenta: espera a que una IA trabaje y termine (Q-296: el botón es «al terminar», no «ya»;
 // así se arma antes de escribir el pedido).
 // Cerrar cuando termine (T-186) usa lo mismo con otra acción: cierra Iridium en vez de apagar, con una cuenta corta,
-// y armado con todo quieto cuenta enseguida (se arma desde el cuadro de cerrar, con una IA trabajando).
+// y armado desde el cuadro de cerrar con todo quieto cuenta enseguida (ahí hay una IA trabajando). Armado desde el
+// botón de la conversación (T-192), espera como apagar: a que una IA trabaje y termine.
 import type { EstadoApagar } from '../../compartido/puente'
 
 /** Cuánto se cuenta antes de apagar: el rato para cancelar si el usuario sigue ahí. */
@@ -47,11 +48,14 @@ export class ApagarAlTerminar {
     return { armado: this.armado, apagaEn: this.apagaEn, esperando: this.armado ? this.d.ocupadas() : 0 }
   }
 
-  /** Arma o desarma (el botón de la conversación, o Cancelar en el aviso). */
-  poner(armado: boolean): void {
+  /**
+   * Arma o desarma (el botón de la conversación, o Cancelar en el aviso). `contarQuieto` cambia, para esta vez, lo
+   * que dice la dependencia: armado con todo quieto, cuenta enseguida o espera a que una IA trabaje.
+   */
+  poner(armado: boolean, contarQuieto = !!this.d.contarQuieto): void {
     if (this.apagando) return
     this.armado = armado
-    this.trabajo = armado && !!this.d.contarQuieto
+    this.trabajo = armado && contarQuieto
     this.anotar(armado ? 'armado' : 'desarmado')
     if (!armado) this.cortar()
     this.revisar(true)

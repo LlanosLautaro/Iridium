@@ -786,9 +786,10 @@ export function registrarPuente(s: Servicios): Puente {
     cuentaMs: s.apagarCuentaMs ?? CUENTA_CERRAR_MS,
   })
   ipcMain.handle(CANALES.cerrarAlTerminar, () => cerrado.estado())
-  ipcMain.handle(CANALES.cerrarAlTerminarPoner, (_, armado: unknown) => {
+  ipcMain.handle(CANALES.cerrarAlTerminarPoner, (_, armado: unknown, alTerminar: unknown) => {
     if (typeof armado !== 'boolean') throw new Error('ponerCerrarAlTerminar: armado no es sí o no')
-    cerrado.poner(armado)
+    // Desde el botón de la conversación (T-192) espera a que la IA trabaje y termine, como apagar.
+    cerrado.poner(armado, alTerminar !== true)
   })
 
   const conversaciones = new Conversaciones({

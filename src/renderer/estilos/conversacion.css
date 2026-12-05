@@ -568,6 +568,12 @@
 .con-menu > .arriba {
   top: auto;
 }
+/* Apagar al terminar (T-192): el botón está contra el borde derecho; su menú se abre hacia la izquierda. */
+.con-menu.apagar > .arriba {
+  left: auto;
+  right: 0;
+  transform-origin: bottom right;
+}
 .comandos .nombre-cmd {
   font: var(--estilo-codigo);
   font-size: var(--tam-base);

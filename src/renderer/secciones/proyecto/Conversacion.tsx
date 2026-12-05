@@ -964,43 +964,80 @@ const SIN_CITAS: Cita[] = []
 /** Sin adjuntos: siempre el mismo arreglo. */
 const SIN_ADJUNTOS: AdjuntoPedido[] = []
 
-/** El ícono de la ficha de una cita, por lo que cita (Revisar, Idea, Comentario, Frente). */
 /**
- * Apagar al terminar (T-134, D-195): con el ajuste prendido, un botón al lado de Enviar. Armado, Iridium apaga la PC
- * cuando ninguna IA trabaja ni espera lo de fondo, sin pasar por la IA ni gastar uso; tocarlo de nuevo lo desarma.
+ * Apagar al terminar (T-134, D-195): con el ajuste prendido, un botón al lado de Enviar. Al tocarlo ofrece las dos
+ * (T-192): Apagar la PC o Cerrar Iridium. Armado, Iridium espera a que la IA trabaje y termine (también lo de fondo, en
+ * cualquier proyecto), sin pasar por la IA ni gastar uso; tocarlo de nuevo lo desarma.
  */
 function BotonApagar() {
   const visible = usarEstado((s) => s.preferencias.botonApagar)
-  const armado = usarEstado((s) => s.apagar.armado)
-  if (!visible && !armado) return null
-  const poner = (si: boolean) => void window.iridium.ponerApagar(si)
-  if (armado)
+  const apaga = usarEstado((s) => s.apagar.armado)
+  const cierra = usarEstado((s) => s.cerrarAlTerminar.armado)
+  if (!visible && !apaga && !cierra) return null
+  if (apaga || cierra)
     return (
       <button
         type="button"
         className="boton secundario chico apagar"
         aria-pressed="true"
-        title="Iridium apaga la PC cuando la IA termine. Tocalo para que no la apague."
-        onClick={() => poner(false)}
+        title={
+          apaga
+            ? 'Iridium apaga la PC cuando la IA termine. Tocalo para que no la apague.'
+            : 'Iridium se cierra cuando la IA termine. Tocalo para que no se cierre.'
+        }
+        onClick={() =>
+          void (apaga ? window.iridium.ponerApagar(false) : window.iridium.ponerCerrarAlTerminar(false))
+        }
       >
         <Icono nombre="apagar" />
-        Se apaga al terminar
+        {apaga ? 'Se apaga al terminar' : 'Se cierra al terminar'}
       </button>
     )
   return (
-    <button
-      type="button"
-      className="boton solo-icono chico apagar"
-      aria-pressed="false"
-      aria-label="Apagar la PC al terminar"
-      title="Apagar la PC cuando la IA termine (no gasta uso)"
-      onClick={() => poner(true)}
+    <Menu
+      clase="apagar"
+      claseBoton="boton solo-icono chico apagar"
+      enLista
+      claseLista="arriba"
+      titulo="Apagar la PC o cerrar Iridium cuando la IA termine (no gasta uso)"
+      boton={<Icono nombre="apagar" etiqueta="Al terminar la IA" />}
     >
-      <Icono nombre="apagar" />
-    </button>
+      {(cerrar) => (
+        <>
+          <h4 className="titulo-menu">Cuando la IA termine</h4>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              cerrar()
+              void window.iridium.ponerApagar(true)
+            }}
+          >
+            <span className="principal-fila">
+              <span className="titulo-fila">Apagar la PC</span>
+              <span className="detalle">Cuenta un minuto antes, para que lo puedas frenar</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              cerrar()
+              void window.iridium.ponerCerrarAlTerminar(true, true)
+            }}
+          >
+            <span className="principal-fila">
+              <span className="titulo-fila">Cerrar Iridium</span>
+              <span className="detalle">Las conversaciones quedan guardadas</span>
+            </span>
+          </button>
+        </>
+      )}
+    </Menu>
   )
 }
 
+/** El ícono de la ficha de una cita, por lo que cita (Revisar, Idea, Comentario, Frente). */
 function iconoDeCita(tipo: string): 'revision' | 'idea' | 'comentar' | 'mapa' | 'diseno' | 'marca' | 'ficha' {
   if (tipo === 'Diseño' || tipo === 'Otra versión' || tipo === 'Dirección nueva') return 'diseno'
   // Pasar al framework (T-139): la marca, como en el menú de la tarjeta.

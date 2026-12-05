@@ -1396,8 +1396,11 @@ export interface ApiIridium {
   alCambiarApagar(escuchar: (e: EstadoApagar) => void): () => void
   /** Cerrar cuando termine (T-186): si está armado, cuántas faltan y la cuenta antes de cerrar. */
   cerrarAlTerminar(): Promise<EstadoApagar>
-  /** Lo arma «Cerrar cuando termine» del cuadro de cerrar; lo desarma «No cerrar» del aviso. */
-  ponerCerrarAlTerminar(armado: boolean): Promise<void>
+  /**
+   * Lo arma «Cerrar cuando termine» del cuadro de cerrar, o «Cerrar Iridium» del botón de la conversación
+   * (`alTerminar`, T-192: espera a que una IA trabaje y termine, como apagar); lo desarma «No cerrar» del aviso.
+   */
+  ponerCerrarAlTerminar(armado: boolean, alTerminar?: boolean): Promise<void>
   alCambiarCerrarAlTerminar(escuchar: (e: EstadoApagar) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>

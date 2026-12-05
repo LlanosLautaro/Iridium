@@ -985,5 +985,6 @@ Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Orige
 En lugar del borde que late, una bolita que recorre el borde de lo que hay que tocar, dejando una estela corta de bolitas. Primero en la maqueta; con «reducir movimiento» de Windows, queda quieto.
 
 ## T-192 — Apagar al terminar ofrece también cerrar Iridium
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-396, T-186 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-396, T-186 · Tamaño: chico, sola
 Tu nota en Q-396: «Cerrar cuando termine» tiene que ser una opción del botón de apagar al terminar de la conversación: al tocarlo aparecen las dos, Apagar la PC o Cerrar Iridium. Después se vuelve a probar lo de Q-396.
+Hecho el 2026-12-05: el botón de apagar de la conversación abre un menú con las dos, **Apagar la PC** o **Cerrar Iridium**. Cerrar, elegido ahí, se comporta como apagar: si la IA está quieta espera a que le pidas algo y lo termine; un aviso abajo lo dice y el botón queda «Se cierra al terminar» (tocarlo lo deshace, igual que No cerrar). El botón del cuadro de cerrar sigue como estaba. Pruebas: `t134-apagar.test.ts`, `t134-apagar.spec.ts` y `t186-cerrar-al-terminar.spec.ts`. Se prueba en Q-404.

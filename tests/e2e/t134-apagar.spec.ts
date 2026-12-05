@@ -45,6 +45,12 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
+/** T-192: el botón ofrece las dos; se elige Apagar la PC. */
+async function armar(win: Page) {
+  await win.getByRole('button', { name: 'Al terminar la IA' }).click()
+  await win.getByRole('menuitem', { name: /Apagar la PC/ }).click()
+}
+
 async function prenderBoton(win: Page) {
   await win.keyboard.press('Control+,')
   await win.getByRole('dialog').getByRole('button', { name: 'Notificaciones' }).click()
@@ -62,14 +68,14 @@ test('sin el ajuste no hay botón; prendido, arma y apaga cuando la IA termina l
   const { app, win } = await abrir('2')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
-  const boton = win.getByRole('button', { name: 'Apagar la PC al terminar' })
+  const boton = win.getByRole('button', { name: 'Al terminar la IA' })
   await expect(campo).toBeVisible()
   await expect(boton).toHaveCount(0)
   await prenderBoton(win)
 
   await campo.fill('Corré las pruebas de fondo')
   await campo.press('Enter')
-  await boton.click()
+  await armar(win)
   const armado = win.getByRole('button', { name: 'Se apaga al terminar' })
   await expect(armado).toHaveAttribute('aria-pressed', 'true')
   await win.screenshot({ path: 'test-results/t134-armado.png' })
@@ -85,7 +91,7 @@ test('sin el ajuste no hay botón; prendido, arma y apaga cuando la IA termina l
   await win.screenshot({ path: 'test-results/t134-cuenta.png' })
   await expect.poll(apagado, { timeout: 10_000 }).toContain('apagar')
   // Una sola vez, y queda desarmado.
-  await expect(boton).toHaveAttribute('aria-pressed', 'false')
+  await expect(boton).toBeVisible()
   expect((await apagado()).trim().split('\n')).toHaveLength(1)
   await app.close()
 })
@@ -94,12 +100,12 @@ test('No apagar en la cuenta lo desarma y no apaga; tocar el botón armado tambi
   const { app, win } = await abrir('30')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await prenderBoton(win)
-  const boton = win.getByRole('button', { name: 'Apagar la PC al terminar' })
+  const boton = win.getByRole('button', { name: 'Al terminar la IA' })
   const aviso = win.getByRole('alert', { name: 'La PC se va a apagar' })
 
   // Q-296: con la IA quieta, armar no cuenta; espera a que trabaje y termine.
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
-  await boton.click()
+  await armar(win)
   await expect(win.getByRole('button', { name: 'Se apaga al terminar' })).toBeVisible()
   await win.waitForTimeout(1500)
   await expect(aviso).toHaveCount(0)
@@ -108,14 +114,14 @@ test('No apagar en la cuenta lo desarma y no apaga; tocar el botón armado tambi
   await expect(aviso).toBeVisible({ timeout: 30_000 })
   await aviso.getByRole('button', { name: 'No apagar' }).click()
   await expect(aviso).toHaveCount(0)
-  await expect(boton).toHaveAttribute('aria-pressed', 'false')
+  await expect(boton).toBeVisible()
 
   // Armado mientras trabaja y desarmado con el mismo botón: al terminar no cuenta.
   await campo.fill('Hacé algo lento')
   await campo.press('Enter')
-  await boton.click()
+  await armar(win)
   await win.getByRole('button', { name: 'Se apaga al terminar' }).click()
-  await expect(boton).toHaveAttribute('aria-pressed', 'false')
+  await expect(boton).toBeVisible()
   await expect(win.getByRole('button', { name: 'Detener' })).toHaveCount(0, { timeout: 30_000 })
   await expect(aviso).toHaveCount(0)
   expect(await apagado()).toBe('')

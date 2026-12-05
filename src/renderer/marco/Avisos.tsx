@@ -531,7 +531,12 @@ function AvisoCerrar() {
   if (!cerrar.armado) return null
   const n = cerrar.esperando
   return (
-    <div className="aviso-flotante fijo" data-estado="espera" role="alert" aria-label="Iridium se va a cerrar">
+    <div
+      className="aviso-flotante fijo"
+      data-estado="espera"
+      role="alert"
+      aria-label="Iridium se va a cerrar"
+    >
       <Icono nombre="reloj" />
       <b className="t">
         {cerrar.apagaEn === null
@@ -540,7 +545,7 @@ function AvisoCerrar() {
       </b>
       <span className="d">
         {cerrar.apagaEn === null
-          ? `${n === 1 ? 'Falta 1 conversación' : `Faltan ${n} conversaciones`}. Mientras, el avance solo no empieza nada nuevo.`
+          ? `${n === 0 ? 'Espera a que la IA trabaje lo que le pidas' : n === 1 ? 'Falta 1 conversación' : `Faltan ${n} conversaciones`}. Mientras, el avance solo no empieza nada nuevo.`
           : 'Las conversaciones quedan guardadas.'}
       </span>
       <div className="pie">

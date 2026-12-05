@@ -169,6 +169,21 @@ describe('cerrar cuando termine', () => {
     expect(apagadas).toBe(1)
   })
 
+  it('armado desde el botón de la conversación (T-192), con todo quieto espera a que la IA trabaje y termine', async () => {
+    const a = cerrarNuevo([])
+    a.poner(true, false)
+    expect(a.estado()).toMatchObject({ armado: true, apagaEn: null, esperando: 0 })
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(apagadas).toBe(0)
+    ocupadas = 1
+    a.revisar()
+    ocupadas = 0
+    a.revisar()
+    expect(a.estado().apagaEn).not.toBeNull()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(apagadas).toBe(1)
+  })
+
   it('No cerrar lo deshace, también durante la cuenta', async () => {
     const a = cerrarNuevo([])
     a.poner(true)
