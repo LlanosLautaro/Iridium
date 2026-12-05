@@ -945,9 +945,10 @@ Evaluada el 2026-12-04: tiene sentido como un frente nuevo, cerca de Compartir: 
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Tienda, que empieza por una propuesta con opciones para lo que tenés que elegir.
 
 ## T-183 — Que la IA de cada proyecto corra el control
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
 Evaluada el 2026-12-04: la IA de otro proyecto no pudo correr el control de Iridium a mitad del turno y revisó a mano. Haría falta un comando `iridium-control` junto a `iridium-numero`, que corra el mismo control de fin de turno sobre la carpeta y diga qué está mal, y que el framework lo nombre (sobre todo al pasar un proyecto al framework). Mediano, del Núcleo (el control y el framework); puede ir solo una vez aprobada.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
+Hecho el 2026-12-05: la IA de cada proyecto corre `iridium-control` en su terminal y ve en el momento lo que el control le devolvería al terminar el turno (con Iridium abierto; D-276). El framework se lo dice, sobre todo al pasar un proyecto al framework.
 
 ## T-184 — Iridium se cerró solo y cargó el procesador
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151 · Tamaño: chico

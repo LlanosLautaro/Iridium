@@ -4695,3 +4695,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** un paso va en la carpeta del proyecto si está libre, como hoy; en una copia nueva, solo si en la carpeta trabaja un paso del avance de otro frente y los dos dicen qué tocan sin compartir nada (ni con otras copias). La Bandeja, ponerse al día, la revisión y el Núcleo nunca van en una copia. Todo cuenta contra «A la vez», con el orden de siempre para elegir. No abre copias en el proyecto que usás ni con tu chat trabajando en la carpeta. Al terminar el paso, la copia se junta y, si quedó todo juntado, se borra sola; si no, queda en ámbar como una copia a mano. Un interruptor nuevo, **Frentes en paralelo** (prendido de entrada), lo apaga. No espera Q-401: dos IA con la PC ya pueden coincidir en dos proyectos y lo resuelve Paridad (T-166).
 **Motivo:** usar la carpeta primero ahorra crear la copia e instalar dependencias en cada paso; cerrar la copia al terminar evita copias olvidadas (unos 400 MB cada una en Iridium); con el orden de siempre, las copias se abren justo en el proyecto con mucho por hacer, que es lo que pidió D-271.
 **Consecuencias:** dos iteraciones, PA-I8 (el motor) y PA-I9 (lo que se ve), las dos sin decisiones del usuario; después, la prueba (Q-387 se hace con esto). La instrucción de una sesión con otra IA en el mismo proyecto avisa que una prueba que falla por tiempo se repite sola antes de buscar el error.
+
+## D-276 — El control a pedido, por un tubo de Iridium
+- **Fecha:** 2026-12-05
+- **Ámbito:** general (el control y el framework)
+- **Hito o paso:** 10 (T-183)
+- **Estado:** vigente
+
+**Contexto:** T-183: la IA de un proyecto no podía correr el control a mitad del turno (al pasar un proyecto al framework revisaba la lista a mano). El control es código de Iridium; la versión armada no corre como Node (D-076) y la PC del usuario no tiene por qué tener Node.
+**Decisión:** un comando `iridium-control`, al lado de `iridium-numero` y en el mismo PATH, que le pide el control a Iridium abierto por un tubo con nombre de Windows: un nombre al azar en cada arranque, que va solo en el entorno de las sesiones que abre Iridium. Iridium corre el mismo control del fin de turno sobre la carpeta y devuelve las mismas líneas. Sin Iridium, el comando lo dice y la IA sigue: el control corre igual al terminar el turno.
+**Motivo:** es el mismo control, sin un segundo lector ni una copia del código; responde en menos de un segundo. Abrir otro Iridium para cada pedido tardaba más y arrastraba todo el arranque de la app. El tubo solo lee y su nombre lo conocen las IA que abrió Iridium.
+**Consecuencias:** el framework lo nombra en › El control y en Pasar al framework (termina cuando `iridium-control` no encuentra nada); la instrucción de cada chat de proyecto también. Una terminal abierta fuera de Iridium no lo puede usar.

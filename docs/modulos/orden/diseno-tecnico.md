@@ -81,6 +81,8 @@ Una función pura por regla, `(archivos) => Aviso[]`, con `Aviso = { regla, arch
 - **Al terminar cada turno** con resultado `ok` de una sesión de proyecto (no en el chat general ni en el de Skills). No corre si el usuario detuvo a la IA.
 - **Al leer la tarjeta:** los avisos que se ven («! 2 avisos del framework») son el resultado del control en ese momento, no algo guardado. Se recalcula cuando la vigilancia ve un cambio en `docs/`, como hoy la tarjeta. Corre sobre texto ya leído: medido sobre este proyecto, tiene que tardar menos de 50 ms (se mide en la iteración).
 
+- **A pedido de la IA** (T-183): el comando `iridium-control`, al lado de `iridium-numero` en `herramientas/` de los datos (los dos los copia `instalarComando`), corre el mismo `controlarProyecto` sobre la carpeta de la terminal y muestra lo que el fin de turno devolvería (`textoDelComando`: las mismas líneas, otro encabezado). El control es código de Iridium y la versión armada no corre como Node (D-076), así que el comando se lo pide a Iridium abierto por un tubo con nombre de Windows (`infra/control-comando.ts`): un nombre al azar por arranque, en la variable `IRIDIUM_CONTROL` que heredan las sesiones, como el PATH. El pedido es la carpeta y un salto de línea; la respuesta, el código de salida (0 nada mal escrito, 1 avisos, 2 no corre: sin framework o sin carpeta) y el texto. Sin Iridium (la variable falta o el tubo no contesta), el comando sale con 3 y lo dice. Solo lee.
+
 ### Cómo se le devuelve a la IA
 Cada sesión se cierra al terminar el turno y se reabre con la misma conversación (D-037). En `terminarTurno`, con resultado `ok`:
 1. Si el turno no fue a su vez una devolución del control, corre el control.

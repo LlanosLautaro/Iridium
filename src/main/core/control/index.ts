@@ -55,6 +55,20 @@ export function mensajeDelControl(avisos: readonly Aviso[]): string {
   return [ENCABEZADO_CONTROL, '', ...lineas].join('\n')
 }
 
+/**
+ * Lo que muestra el comando `iridium-control` (T-183): las mismas líneas que el mensaje de fin de turno, con otro
+ * encabezado (la IA lo pidió a mitad del turno: no se le dice que no haga nada más).
+ */
+export function textoDelComando(avisos: readonly Aviso[]): string {
+  if (!avisos.length) return 'El control de Iridium no encontró nada mal escrito.'
+  const n = avisos.length
+  return [
+    `El control de Iridium encontró ${n === 1 ? 'una cosa mal escrita' : `${n} cosas mal escritas`}:`,
+    '',
+    ...avisos.map((a) => `- \`${dondeDe(a)}\` — ${a.texto}`),
+  ].join('\n')
+}
+
 /** Las cosas de un mensaje del control (al leer una conversación guardada), o null si no es uno. */
 export function leerMensajeDelControl(texto: string): { donde: string; texto: string }[] | null {
   if (!texto.startsWith(ENCABEZADO_CONTROL)) return null

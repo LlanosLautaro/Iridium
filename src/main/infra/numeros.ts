@@ -123,16 +123,20 @@ export async function darNumero(carpetaNumeros: string, carpeta: string, tipo: T
   }
 }
 
-/** Los tres archivos del comando: el script y cómo lo corren cmd/PowerShell (Codex) y Git Bash (Claude). */
+/** Los comandos de las IA: el de los números y el del control a pedido (T-183, `infra/control-comando.ts`). */
+export const COMANDOS = [NOMBRE_COMANDO, 'iridium-control'] as const
+
+/** Los tres archivos de cada comando: el script y cómo lo corren cmd/PowerShell (Codex) y Git Bash (Claude). */
 export async function instalarComando(origen: string, herramientas: string): Promise<void> {
-  const script = await readFile(join(origen, `${NOMBRE_COMANDO}.ps1`), 'utf8')
   const fin = (t: string, eol: string) => t.replace(/\r?\n/g, eol)
-  const archivos: [string, string][] = [
-    [`${NOMBRE_COMANDO}.ps1`, fin(script, '\r\n')],
-    [`${NOMBRE_COMANDO}.cmd`, fin(await readFile(join(origen, `${NOMBRE_COMANDO}.cmd`), 'utf8'), '\r\n')],
-    // Git Bash no lee un script con CRLF: va con LF aunque git lo haya traído con CRLF.
-    [NOMBRE_COMANDO, fin(await readFile(join(origen, NOMBRE_COMANDO), 'utf8'), '\n')],
-  ]
+  const archivos: [string, string][] = []
+  for (const comando of COMANDOS)
+    archivos.push(
+      [`${comando}.ps1`, fin(await readFile(join(origen, `${comando}.ps1`), 'utf8'), '\r\n')],
+      [`${comando}.cmd`, fin(await readFile(join(origen, `${comando}.cmd`), 'utf8'), '\r\n')],
+      // Git Bash no lee un script con CRLF: va con LF aunque git lo haya traído con CRLF.
+      [comando, fin(await readFile(join(origen, comando), 'utf8'), '\n')],
+    )
   await mkdir(herramientas, { recursive: true })
   for (const [nombre, contenido] of archivos) {
     const destino = join(herramientas, nombre)

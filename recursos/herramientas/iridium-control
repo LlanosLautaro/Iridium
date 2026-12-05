@@ -1,0 +1,4 @@
+#!/bin/sh
+# iridium-control: lo que el control de Iridium devolveria al terminar el turno (T-183), para Git Bash. Corre el .ps1 de al lado.
+d=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
+exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$d/iridium-control.ps1" "$@"

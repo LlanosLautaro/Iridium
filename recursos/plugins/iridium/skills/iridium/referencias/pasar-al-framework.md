@@ -11,7 +11,7 @@ Una **carpeta simple** (sin `docs/estado.md`) también se pasa: se vuelve proyec
 ## Reglas del turno
 1. **Primero esto, nada más.** Ni código, ni hitos, ni otra tarea. Lo que haya sin commitear de antes, no lo toques.
 2. **Solo forma, no contenido.** No cambies decisiones, alcance ni código. Lo que movés, movelo entero; antes de quitar algo de un documento, fijate que esté registrado en otro.
-3. **Termina cuando el control da cero.** Al terminar el turno el control te devuelve lo que quedó; corregilo.
+3. **Termina cuando el control da cero.** Corré `iridium-control` en la carpeta del proyecto y corregí lo que muestre hasta que diga que no encontró nada mal escrito; al terminar el turno el control te devuelve lo que haya quedado.
 
 ## Los estados viejos
 | Antes | Ahora |

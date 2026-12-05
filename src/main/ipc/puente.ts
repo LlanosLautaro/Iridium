@@ -132,6 +132,7 @@ import {
 } from '../infra/carpeta-iridium'
 import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
+import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { listarDiseno } from '../infra/diseno/archivos'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
@@ -863,7 +864,7 @@ export function registrarPuente(s: Servicios): Puente {
         : ruta === enDisco.rutas.skills
           ? INSTRUCCION_SKILLS
           : s.numeros
-            ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)}`
+            ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
             : INSTRUCCION_CENTRO,
     // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
     loQueEspera: (ruta) =>

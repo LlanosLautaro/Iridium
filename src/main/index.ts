@@ -19,6 +19,7 @@ import {
 } from 'electron'
 import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
+import { controlarProyecto } from './app/control'
 import { Revision } from './app/revision/recibir'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
@@ -37,6 +38,7 @@ import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
+import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
 import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
 import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
@@ -155,7 +157,15 @@ void instalarComando(
     : join(app.getAppPath(), 'recursos', 'herramientas'),
   herramientas,
 ).catch((e) =>
-  registro.escribir(`No se pudo copiar el comando iridium-numero: ${e instanceof Error ? e.message : e}`),
+  registro.escribir(`No se pudo copiar los comandos de las IA: ${e instanceof Error ? e.message : e}`),
+)
+
+// El control a pedido (T-183): `iridium-control` se lo pide a Iridium por un tubo con nombre al azar, que va en el
+// entorno de las sesiones como el PATH. Solo lee: corre el mismo control del fin de turno.
+const tuboControl = nombreDeTubo()
+process.env[VARIABLE_CONTROL] = tuboControl
+servirControl(tuboControl, controlarProyecto).catch((e) =>
+  registro.escribir(`No se pudo abrir el control a pedido: ${e instanceof Error ? e.message : e}`),
 )
 
 // Revisión de Iridium, en modo desarrollo y en la versión armada (D-052): F8 comenta la app y el comentario llega a su

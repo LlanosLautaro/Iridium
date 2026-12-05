@@ -162,7 +162,14 @@ describe('el comando iridium-numero', () => {
 
   it('se instala con los finales de línea de cada terminal', async () => {
     const h = join(datos, 'herramientas')
-    expect((await readdir(h)).sort()).toEqual(['iridium-numero', 'iridium-numero.cmd', 'iridium-numero.ps1'])
+    expect((await readdir(h)).sort()).toEqual([
+      'iridium-control',
+      'iridium-control.cmd',
+      'iridium-control.ps1',
+      'iridium-numero',
+      'iridium-numero.cmd',
+      'iridium-numero.ps1',
+    ])
     expect(await readFile(join(h, 'iridium-numero'), 'utf8')).not.toContain('\r')
     expect(await readFile(join(h, 'iridium-numero.cmd'), 'utf8')).toContain('\r\n')
     // El .ps1 sin BOM tiene que ser ASCII: Windows PowerShell lo lee con la página de códigos de la PC.
