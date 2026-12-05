@@ -1,5 +1,6 @@
 // Reglas de las preguntas (OR-2, A-13 a A-15): lo que está en «Preguntas abiertas» es una `Q-n` bien escrita, y las
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
+import { queFallaEnPregunta } from '../cabezas'
 import { TIPOS_PREGUNTA } from '../pendientes'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
 import { leerOpciones } from '../visor/preguntas'
@@ -55,8 +56,7 @@ function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<strin
       }
       const cabeza = (item[1] ?? '').trim()
       if (!CABEZA.test(cabeza)) {
-        if (!/^\(?ninguna\)?\.?$/i.test(cabeza))
-          av(l.n, 'el ítem no empieza con `**Q-n — título**` (en negrita, con raya larga)')
+        if (!/^\(?ninguna\)?\.?$/i.test(cabeza)) av(l.n, queFallaEnPregunta(cabeza))
         continue
       }
       // Las líneas del ítem: las sangradas que siguen, hasta el próximo ítem o un texto sin sangría.

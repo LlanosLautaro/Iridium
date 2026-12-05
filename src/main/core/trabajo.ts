@@ -3,6 +3,7 @@
 //   ## T-12 — Bandeja agrupada por frente
 //   Estado: pendiente · Frente: Orden · Fecha: 2026-11-05 · Origen: D-091
 //   Con filtros arriba, no una pestaña por frente.
+import { queFallaEnTrabajo } from './cabezas'
 import { type Estado, leerEstado } from './estados'
 import type { TamanoPaso } from './ruta'
 import { partirLineas, titulos } from './visor/lineas'
@@ -67,7 +68,7 @@ export function leerTrabajo(texto: string): TrabajoLeido {
     if (t.nivel !== 2) continue
     const m = CABEZA.exec(t.texto)
     if (!m?.[1] || !m[2]) {
-      problemas.push({ linea: t.n, texto: 'el título no empieza con `T-n — `' })
+      problemas.push({ linea: t.n, texto: queFallaEnTrabajo(t.texto) })
       continue
     }
     const fin = ts[i + 1]?.n ?? lineas.length

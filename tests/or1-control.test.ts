@@ -91,7 +91,10 @@ describe('las preguntas con frente y en pausa (OR-3, OR-6)', () => {
       enPausa: true,
       frente: 'Orden',
     })
-    expect(leerTipo('Contexto: nada')).toMatchObject({ tipo: 'consulta', frente: null })
+    expect(leerTipo('Contexto: nada')).toMatchObject({
+      tipo: 'consulta',
+      frente: null,
+    })
   })
   it('las que están en pausa no cuentan', () => {
     const estado = `## Preguntas abiertas
@@ -100,7 +103,11 @@ describe('las preguntas con frente y en pausa (OR-3, OR-6)', () => {
 - **Q-2 — Otra**
   Tipo: decisión · frena
 `
-    expect(contarPendientes([estado], () => null)).toEqual({ sinResponder: 1, frenan: 1, respondidas: 0 })
+    expect(contarPendientes([estado], () => null)).toEqual({
+      sinResponder: 1,
+      frenan: 1,
+      respondidas: 0,
+    })
   })
 })
 
@@ -117,7 +124,12 @@ describe('trabajo.md (D-094)', () => {
       origen: 'D-091',
       texto: 'Con filtros arriba.',
     })
-    expect(items[1]).toMatchObject({ codigo: 'T-2', estado: 'nueva', frente: null, texto: '' })
+    expect(items[1]).toMatchObject({
+      codigo: 'T-2',
+      estado: 'nueva',
+      frente: null,
+      texto: '',
+    })
   })
 
   it('lee de quién es la idea y la dirección de un enlace, con sus `_` (D-130)', () => {
@@ -260,7 +272,9 @@ describe('el control (OR-2)', () => {
     expect(r).toContain('trabajo: T-2: el código está repetido: renumerá el más nuevo')
     expect(r).toContainEqual(expect.stringContaining('«terminado» no es un estado'))
     expect(r).toContain('trabajo: T-2: el frente «Diseño» no existe')
-    expect(r).toContain('trabajo: el título no empieza con `T-n — `')
+    expect(r).toContainEqual(
+      expect.stringContaining('trabajo: el título no empieza con `T-n — `: falta el código'),
+    )
   })
 
   it('trabajo.md: el título largo de una idea del usuario evaluada o aprobada; ni la nueva sin evaluar ni la hecha (D-203)', () => {
@@ -310,7 +324,10 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
 `
     const nota = (ruta: string) => ({ ruta, texto: '```\n┌─ ⚙ ─┐\n```\n' })
     const r = reglas(
-      archivos({ trabajo, documentos: [nota('docs/ideas/T-6.md'), nota('docs/ideas/T-9.md')] }),
+      archivos({
+        trabajo,
+        documentos: [nota('docs/ideas/T-6.md'), nota('docs/ideas/T-9.md')],
+      }),
     )
     expect(r).toEqual([
       'trabajo: T-3: «Idea: alguien» no se entiende (usuario, IA o enlace)',
@@ -331,11 +348,23 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
 
   it('un dibujo con un símbolo que no está en la letra (R-13)', () => {
     const documentos = [
-      { ruta: 'docs/04-ux.md', texto: '# UX\n\n```\n┌──────┐\n│ ⚙ Ajustes │\n└──────┘\n```\n' },
-      { ruta: 'docs/bien.md', texto: '```\n┌──┐\n│ ● ✓ → │\n└──┘\n```\n\n```\nnpm ⚙ sin cuadro\n```\n' },
+      {
+        ruta: 'docs/04-ux.md',
+        texto: '# UX\n\n```\n┌──────┐\n│ ⚙ Ajustes │\n└──────┘\n```\n',
+      },
+      {
+        ruta: 'docs/bien.md',
+        texto: '```\n┌──┐\n│ ● ✓ → │\n└──┘\n```\n\n```\nnpm ⚙ sin cuadro\n```\n',
+      },
     ]
     const r = correrControl(archivos({ documentos }))
-    expect(r).toEqual([expect.objectContaining({ regla: 'dibujos', archivo: 'docs/04-ux.md', linea: 3 })])
+    expect(r).toEqual([
+      expect.objectContaining({
+        regla: 'dibujos',
+        archivo: 'docs/04-ux.md',
+        linea: 3,
+      }),
+    ])
     expect(r[0]?.texto).toContain('⚙')
   })
 
@@ -387,7 +416,12 @@ Estado: hecho · Fecha: 2026-11-06
 
   it('el mensaje para la IA y cuándo corre', () => {
     const m = mensajeDelControl([
-      { regla: 'preguntas', archivo: 'docs/estado.md', linea: 4, texto: 'Q-1: falta «Tipo:»' },
+      {
+        regla: 'preguntas',
+        archivo: 'docs/estado.md',
+        linea: 4,
+        texto: 'Q-1: falta «Tipo:»',
+      },
     ])
     expect(m).toBe(
       'El control de Iridium encontró esto mal escrito; corregilo y no hagas nada más:\n\n- `docs/estado.md:4` — Q-1: falta «Tipo:»',

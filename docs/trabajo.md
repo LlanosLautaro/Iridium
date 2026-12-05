@@ -925,9 +925,10 @@ Hoy una tarjeta sin preguntas ni robot se ve igual si el avance solo está apaga
 Hecho el 2026-12-03 (el avance solo): al pasar el mouse por una tarjeta, debajo de lo que sigue, dice por qué no avanza sola: apagada en Ajustes, en el proyecto o en el frente, en pausa, lo que sigue te espera (Q-n), te necesita (sin `sola`), está sin evaluar (sin tamaño) o es de un tamaño que Ajustes no deja; el lector de pantalla también lo oye. Con el avance solo apagado en Ajustes o en el proyecto, arriba del frente un aviso «Avance solo apagado» con **Prender** y **Ajustes**, solo si prendido tomaría algo. Se mira en Q-381.
 
 ## T-180 — Que el control diga qué sobra en la línea de una pregunta
-Estado: pendiente · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258) · Tamaño: chico, sola
+Estado: hecho · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258) · Tamaño: chico, sola
 Con `- **Q-1 — ¿La lista guarda lo anotado al cerrar?** (decisión)`, el control dice «el ítem no empieza con `**Q-n — título**`», que es cierto a medias: empieza bien y le sobra el «(decisión)» del final. Haiku lo recibió tres veces y no lo encontró. Que el aviso nombre lo que sobra o lo que falta («sobra «(decisión)» después de la negrita: el tipo va en la línea `Tipo:`») ayuda a cualquier modelo chico, no solo a la demo.
 Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita compare la línea con el formato y nombre lo que sobra o lo que falta, con sus pruebas (y lo mismo en los otros avisos de la forma «no empieza con…»). Chico, del Núcleo (el control); puede ir directo, sin nada tuyo.
+Hecho el 2026-12-05: el aviso de una pregunta mal escrita ahora dice qué sobra o qué falta (lo que sobra después de la negrita y adónde va, la negrita que falta o cierra antes, la raya corta o los dos puntos en lugar de « — », el código sin guion, el título que falta), varios a la vez si hay más de uno; lo mismo el título de un trabajo de `trabajo.md`. Pruebas en t180-que-sobra.test.ts.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-181 — La ruedita de Trabajando en los frentes donde trabaja una IA
