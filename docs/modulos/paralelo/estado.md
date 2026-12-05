@@ -62,7 +62,9 @@
 - [x] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, D-274)
 - [x] El motor: dónde va cada paso, abrir y cerrar la copia del avance y el interruptor (T-189, PA-I8)
 - [x] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9)
+- [ ] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278, mediano, sola)
 - [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, Q-405, chico)
+- [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -179,5 +181,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Tu prueba del avance solo con frentes en paralelo, Q-405 (el último paso de la parte 4, T-189). Lo que salga de ella, como trabajo del frente; con la prueba bien, la calidad de la parte 4 y cerrar el frente.
-**Leer antes:** las respuestas de Q-405 y, si algo falló, `diseno-tecnico.md` › Parte 4.
+Puede ir solo: escribir la propuesta de T-165 (D-278), cómo el framework abre frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos sin pasar los portones, con lo que cambia en el lector y el control. Espera tu prueba de Q-405; lo que salga de ella, como trabajo del frente. «Trabajar en paralelo» a mano se quitó (R-159, D-277).
+**Leer antes:** `respuestas/Q-400.md` (la nota del usuario), D-278, el framework › Los hitos y › Frentes (`recursos/plugins/iridium/skills/iridium/SKILL.md`, `referencias/modulos.md`); para Q-405, `diseno-tecnico.md` › Parte 4.

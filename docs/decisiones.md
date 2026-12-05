@@ -4728,3 +4728,58 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** las copias en paralelo las abre solo el avance solo. En la cabecera de un frente queda **Ver en paralelo** cuando trabaja en una copia, para abrir su conversación; el motivo en gris de por qué no puede ir en paralelo también se va (Frentes ya dice con quién puede ir a la vez). El selector y Terminar en paralelo siguen igual.
 **Motivo:** un botón que el usuario no usa y que pide algo que ya hace Iridium solo.
 **Consecuencias:** cambia lo último de D-271. El puente sigue teniendo cómo empezar una copia (lo usa el avance y las pruebas). `modulos/paralelo/ux.md` › Puntos de entrada lo dice.
+
+## D-278 — El avance solo tiene qué tomar antes de operación
+- **Fecha:** 2026-12-05
+- **Ámbito:** general (el framework y el avance solo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-165, Q-400: hasta operación, el camino de un proyecto son los hitos y el avance solo no tiene pasos `sola` que tomar. El usuario eligió C (las dos) y agregó: los hitos son «puertas grandes», la guía del flujo, pero no deberían frenar el avance salvo que haga falta; en la UX, por ejemplo, se diseñan tableros e interfaces en muchos lugares a la vez, y las investigaciones de una función también pueden ser frentes.
+**Decisión:** las dos cosas. A) El framework propone abrir un frente apenas aparece una parte con vida propia, en cualquier hito (una pantalla grande en la UX, la investigación de una función, la versión de celular), con sus pasos `sola`. B) El avance solo también toma trabajo de los hitos (investigar, escribir un borrador del entregable), y frena en cada portón: el visto bueno sigue siendo del usuario.
+**Motivo:** A ordena los proyectos grandes en partes que pueden ir a la vez; B hace avanzar hasta un proyecto recién creado.
+**Consecuencias:** cambia el framework (los frentes, la ruta de los hitos), lo que lee Iridium y su control, en el mismo cambio (D-086, D-092), con su novedad. En la ruta de En paralelo: primero la propuesta de cómo se escribe, después construirlo.
+
+## D-279 — Una IA por vez usa la PC
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Paridad (Usar la PC)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-166, Q-401: con el avance solo abriendo frentes en paralelo, dos IA pueden mover el mouse y escribir a la vez.
+**Decisión:** Iridium le da la PC a una conversación por vez; la segunda espera su turno y sigue sola cuando la otra la suelta. Se ve quién la tiene.
+**Motivo:** no se pierde trabajo ni hace falta que el usuario esté.
+**Consecuencias:** T-166 en la ruta de Paridad, mediano y puede ir solo.
+
+## D-280 — /consulta primero, que también sirve de sesión de dudas
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Paridad
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-402: tres ideas juntas, /consulta (T-120), las sesiones para resolver dudas (T-133) y el selector de modos (T-115).
+**Decisión:** primero /consulta: una sesión que lee todo y solo anota dudas y pasos, sin tocar código, y que también sirve para recorrer los frentes y dejar todo listo para el avance solo. El selector de modos (T-115) queda en Ideas.
+**Motivo:** chico, y cubre T-120 y T-133 con una sola cosa.
+**Consecuencias:** en la ruta de Paridad, primero definir qué lee, qué deja escrito y cómo termina (con la pregunta para el usuario si hace falta) y después construirlo.
+
+## D-281 — La Tienda arranca con lo mínimo
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-182, Q-409 (`modulos/tienda/propuesta.md` › Las cuatro cosas para elegir).
+**Decisión:** A: se publican las apps armadas del usuario (el instalador con su ficha y capturas), en un repo público que es solo el catálogo, y sube solo el usuario. Publicar es su botón, con vista previa y un repaso que frena si encuentra rutas de su PC, nombres de sus otros proyectos o claves.
+**Motivo:** lo de abajo (publicar una versión) ya está probado y no sale código ni historia de git.
+**Consecuencias:** sigue `definicion.md` del frente con ese alcance; abrirla a otras personas, plugins o el proyecto entero queda para después.
+
+## D-282 — Todas las apps de escritorio se ponen al día solas, en esta PC
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Abrir y el framework
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-193, Q-411 (`modulos/abrir/actualizacion-de-todas.md`): hoy Iridium arma las apps solo cerradas; abiertas esperan sin avisar, y la actualización sola es opcional y pide GitHub.
+**Decisión:** A: toda app de escritorio se usa instalada como Iridium; la versión nueva queda lista aunque la app esté abierta, con «Versión nueva lista» y **Reiniciar**, y si no, entra al cerrarla. Todo en esta PC, sin GitHub; publicar para otras PC es aparte (la receta que ya existe).
+**Motivo:** anda con las apps privadas y no expone nada.
+**Consecuencias:** una receta nueva de la biblioteca que se aplica siempre a una app de escritorio, con su novedad para los proyectos que ya existen; en Iridium, el vigía arma aunque la app esté abierta y la tarjeta dice «Versión nueva lista: entra al cerrar». Lleva su control y sus pruebas en el mismo cambio (D-086, D-092).

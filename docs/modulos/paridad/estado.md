@@ -48,7 +48,6 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Usar los plugins de Claude Code desde las sesiones (T-28; PA-I4)
 - [x] Usar la PC y el navegador desde las sesiones (T-28; PA-I5 y PA-I6)
 - [x] Medir la calidad de Capacidades (paso 8)
-- [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande)
 - [x] Ver mejor en la conversación cuando la IA delega en un subagente, con prioridad baja (T-156, mediano, sola)
 - [x] Probar cómo se ve un subagente, con Haiku (Q-376, provisional)
 - [x] Una maqueta de la conversación: lo que la IA dice mientras trabaja, más apagado, y en vivo qué hace («Buscando», «Editando código») (T-140, T-141, chico, sola)
@@ -56,7 +55,12 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Pasar al código el grupo en marcha que dice qué hace la IA (T-141, chico, sola)
 - [x] Mirar qué dice la IA mientras trabaja (Q-378)
 - [x] Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina (T-138)
-- [ ] Probar los mensajes en cola (Q-408)
+- [x] Probar los mensajes en cola (Q-408)
+- [ ] «Poner en cola» como opción al escribir, con lo que pasa sin tocarla en Ajustes, con Claude y con Codex (T-198, chico, sola)
+- [ ] Una IA por vez usa la PC: la otra espera su turno y se ve quién la tiene (T-166, D-279, mediano, sola)
+- [ ] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280, chico, sola)
+- [ ] Construir /consulta (T-120, T-133, D-280, mediano)
+- [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -138,4 +142,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
 ## Próximo paso
-Lo que queda abierto, sin fecha: ver en vivo lo que la IA produce (T-56, grande) y un comando de una skill con una foto con el real (D-169 › 7).
+Puede ir solo, en orden: «Poner en cola» como opción al escribir (T-198, tu nota de Q-408), una IA por vez en la PC (T-166, D-279) y definir /consulta (T-120, T-133, D-280). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `respuestas/Q-408.md` y `ux.md` › Cuarta parte (la cola); D-279 y T-166 para la PC.

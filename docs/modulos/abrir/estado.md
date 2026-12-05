@@ -37,7 +37,8 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Abrir y actualizar sola tu app que se usa instalada (AB-I3)
   - [x] Ponerla al día también en la otra PC, desde sus versiones publicadas: la receta, en el framework (T-87, D-207)
 - [x] Revisar que Ejecutar y la actualización sean confiables
-- [ ] Todas las apps de escritorio se ponen al día solas, con Reiniciar si están abiertas (T-193, Q-411, mediano)
+- [x] Elegir cómo se ponen al día todas: en esta PC, sin GitHub (T-193, Q-411, D-282)
+- [ ] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -101,4 +102,5 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Ninguno: frente cerrado. Lo que aparezca va como `T-n` con `Frente: Abrir`.
+Frente en operación. Puede ir solo: T-193 (D-282), la receta «La app de escritorio se pone al día sola» (instalada, «Versión nueva lista» con Reiniciar, entra al cerrar; probada con una app de prueba armada e instalada de verdad) con su novedad, y en Iridium el vigía que arma aunque la app esté abierta y la tarjeta que lo dice, con su control y sus pruebas en el mismo cambio.
+**Leer antes:** `actualizacion-de-todas.md`, D-282, la biblioteca › `recetas/actualizacion-sola.md`.

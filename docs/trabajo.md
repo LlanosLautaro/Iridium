@@ -586,6 +586,7 @@ Hecha el 2026-11-22: la primera vuelta empieza a los 2 s de abrir y el proyecto 
 Estado: nueva · Idea: usuario · Fecha: 2026-11-22
 Evaluada el 2026-11-26: el SDK ya tiene el modo de permisos (hoy Iridium lo fija en «sin confirmaciones»); elegir entre ese y el de solo planificar es chico, pero los modos que piden permiso necesitan mostrar los pedidos en la conversación: mediano. De Paridad, junto con T-120. No va directo: elegí qué modos querés tener.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
+En Q-402 se eligió /consulta primero (D-280): esta queda en Ideas.
 
 ## T-116 — que las consolas vengan dentro de iridium, podríamos colocar un algo que la haga aparecer como hero o como colapsable en algún lugar que no ocupe espacio, admitiría multiples consolas como vscode, podría también estar en la barra inferior o allí simplemente poner el indicador de que está running. De este modo nos ahorramos también que los scripts de iridium estén desplegando consolas en nuevas ventanas
 Estado: hecho · Idea: usuario · Fecha: 2026-11-22
@@ -611,9 +612,10 @@ Estado: hecho · Idea: usuario · Fecha: 2026-11-22
 Hecho el 2026-11-23: la extensión de VS Code estaba desinstalada, pero dejó cinco hooks en la configuración de usuario de Claude Code (al terminar, al pedir permiso, al preguntar, al mandar un mensaje y al terminar un subagente) que seguían sonando en cada sesión, también en las de Iridium. Se sacaron, y sus archivos y lo que quedaba de la extensión se borraron del todo, sin respaldo, a pedido del usuario. El sonido propio de Iridium es T-52 (D-183).
 
 ## T-120 — Comandos de Iridium, como /consulta
-Estado: nueva · Idea: usuario · Fecha: 2026-11-22
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-11-22
 Evaluada el 2026-11-26: se puede con los comandos del plugin de Iridium (los muestra la lista de «/» de PA-I1) y el modo de solo planificar del SDK: /consulta lee todo y escribe solo en trabajo.md y estado.md. Chico a mediano, de Paridad, junto con T-115 y T-133. No va directo: elegí qué comandos van primero.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
+Aprobada el 2026-12-05 en Q-402 (A, D-280): va primero y también sirve de sesión de dudas (T-133). En la ruta de Paridad.
 
 ## T-121 — cambiar como se nueran las versiones de iridium, usar 1.0.x etc en lugar de codigos alfanumericos
 Estado: hecho · Idea: usuario · Fecha: 2026-11-23 · Frente: Compartir · Origen: D-171
@@ -680,9 +682,10 @@ Pruebas nuevas en `t132-actualizaciones.test.ts` (las dos del ayudante fallan co
 2026-11-24, probada en Q-289. Con Q-290 (D-192): en GitHub quedan las últimas 10 versiones y cada versión nueva dice qué trae en el aviso de la esquina. Y la publicación sola no había corrido nunca: los archivos de `docs/` sin commitear (tus respuestas) hacían que la versión se viera «con cambios sin commitear»; ya no cuentan. Se ve en Q-291.
 
 ## T-133 — Sesiones para resolver dudas, no para avanzar
-Estado: nueva · Idea: usuario · Fecha: 2026-11-24
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-11-24
 Evaluada el 2026-11-26: un comando o modo de sesión que recorre los frentes y lo que viene, junta todas las dudas en una conversación y deja los pasos con tamaño y «sola» para que el avance solo siga horas. Mediano, de Frentes, junto con T-120 (/consulta). No va directo: hay que definir con vos cómo termina la sesión y qué deja escrito.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
+Aprobada el 2026-12-05 en Q-402 (A, D-280): se hace con /consulta (T-120), que también sirve de sesión de dudas. En la ruta de Paridad.
 
 ## T-134 — un modo de "apagar al finalizar". En configuraciones podríamos determinar una opcion que habilite el display o no de un botón en un chat, al tocar ese botón se configura que la computadora se apagará al terminar la tarea, esto sería independiente de la IA y podría reutilizar el mismo sistema de deteccion de tarea finalizada que usamos para las actualizaciones automáticas, de este modo podemos dejar a claude trabajando e irnos de la casa. Esto trae una ventaja, yo antes le pedía textualmente a claude que apague la pc al acabar cuando debía irme, pero si quería hacer que la apague y estaba a mitad de trabajo ya no tenía forma de hacerlo(ahora recuero que podemos añadir la funcionalidad de "en cola" para los mensajes, promts que van luego de que termine de hacer lo que est´ahora, es parte de paridad creo) e interrumpirla o pasarle otro prompt en cola pues cagaría contexto innecesario, esta funcionalidad evita todo eso, no gasta uso en lo más minimo tampoco
 Estado: hecho · Idea: usuario · Fecha: 2026-11-24 · Origen: D-195
@@ -848,14 +851,16 @@ Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Ban
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
 ## T-165 — Que los proyectos abran frentes para el avance solo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 Se elige en Q-400.
+Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frentes en cualquier hito y el avance solo también toma trabajo de los hitos, frenando en los portones. En la ruta de En paralelo.
 
 ## T-166 — Varias IA usando la PC a la vez
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
 Evaluada el 2026-12-03: es real: cada conversación con «Usar la PC» arranca su propio Windows-MCP y nada impide que dos (el avance solo, una copia en paralelo y tu chat) muevan el mouse y escriban a la vez. Haría falta que Iridium dé la PC a una sola por vez (la otra espera o se le avisa que está ocupada) y que se vea quién la tiene; mediano, del frente Paridad (Usar la PC), y cruza con En paralelo. Necesita que elijas qué pasa con la segunda: esperar, avisar o no prestarle la PC.
 Se elige en Q-401: con el avance solo abriendo frentes en paralelo (D-271) va a pasar más seguido.
+Aprobada el 2026-12-05 en Q-401 (A, D-279): la segunda IA espera su turno y sigue sola. En la ruta de Paridad.
 
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
@@ -1014,3 +1019,7 @@ Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomo
 
 ## T-197 — una nueva funciín "enjambre"
 Estado: nueva · Idea: usuario · Fecha: 2026-12-05
+
+## T-198 — «Poner en cola» como opción al escribir, con su ajuste
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-05 · Origen: Q-408
+Lo pediste al probar los mensajes en cola: al empezar a escribir con la IA trabajando, sobre el cuadro aparece **Poner en cola**; si la tocás, el mensaje queda en cola; si no, sale en el momento, como antes. Lo que pasa sin tocarla se elige en Ajustes. Revisar que ande con Claude y con Codex.

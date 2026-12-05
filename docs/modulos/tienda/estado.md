@@ -27,7 +27,7 @@
 
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
-- [ ] Elegir el alcance de la tienda (T-182, Q-409)
+- [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
 - [ ] Escribir la definición con el alcance elegido (T-182, Q-409, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -41,5 +41,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Con la respuesta de Q-409, registrar la decisión y escribir `definicion.md` (el alcance, el mínimo y lo que queda afuera; si cambia el nivel de protección).
-**Leer antes:** `propuesta.md`, `respuestas/Q-409.md`, la biblioteca › `recetas/actualizacion-sola.md`.
+Puede ir solo: escribir `definicion.md` con el alcance mínimo de D-281 (tus apps armadas, un repo público que es solo el catálogo, solo subís vos; lo que queda afuera y si cambia el nivel de protección).
+**Leer antes:** `propuesta.md`, D-281, la biblioteca › `recetas/actualizacion-sola.md`.

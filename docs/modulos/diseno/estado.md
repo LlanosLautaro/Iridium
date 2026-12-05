@@ -473,4 +473,4 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
 ## Próximo paso
-Frente en operación (cerrado el 2026-11-27, 1.4.0; las capturas de T-170 esperan tu mirada en Q-407). Lo que salga del uso va a `trabajo.md` con `Frente: Diseño`.
+Frente en operación (cerrado el 2026-11-27, 1.4.0; las capturas de T-170, bien en Q-407). Lo que salga del uso va a `trabajo.md` con `Frente: Diseño`.
