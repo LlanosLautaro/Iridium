@@ -123,9 +123,15 @@ export function armarComentario(d: DatosComentario): string {
   return lineas.join('\n')
 }
 
-/** El próximo número: el mayor de la carpeta más uno (los huecos no se reusan). */
-export function proximoNumero(nombres: string[]): number {
-  let mayor = 0
+/**
+ * El último número usado, en `docs/revision/.ultimo` (T-195): se escribe al eliminar un comentario, para que el
+ * número del borrado no vuelva a usarse aunque fuera el más alto.
+ */
+export const ARCHIVO_ULTIMO = '.ultimo'
+
+/** El próximo número: el mayor de la carpeta (o el último usado, si es más) más uno: los huecos no se reusan. */
+export function proximoNumero(nombres: string[], ultimo = 0): number {
+  let mayor = Number.isFinite(ultimo) && ultimo > 0 ? Math.floor(ultimo) : 0
   for (const n of nombres) {
     const m = /^R-(\d+)\.md$/i.exec(n)
     if (m) mayor = Math.max(mayor, Number(m[1]))
@@ -224,6 +230,30 @@ export function conHistoria(texto: string, fecha: Date, que: string): string {
 export function reabierto(texto: string, fecha: Date, nota: string): string {
   const limpia = enLinea(nota)
   return conHistoria(conEstado(texto, 'abierto'), fecha, limpia ? `reabierto: ${limpia}` : 'reabierto')
+}
+
+/**
+ * Corregir la nota desde Iridium (T-195, R-155): cambia «## Comentario» y el título, y la historia lo dice. El estado
+ * no cambia: si la IA ya lo había cerrado, el usuario lo reabre aparte si hace falta.
+ */
+export function corregido(texto: string, fecha: Date, nuevo: string): string {
+  const limpio = nuevo.replace(/\r\n/g, '\n').trim()
+  let lineas = texto.replace(/\s+$/, '').split(/\r?\n/)
+  lineas = lineas.map((l) =>
+    /^#\s+R-\d+\s*[—-]/.test(l) ? l.replace(/^(#\s+R-\d+)\s*[—-].*$/, `$1 — ${tituloDe(limpio)}`) : l,
+  )
+  const inicio = lineas.findIndex((l) => /^##\s+Comentario\s*$/i.test(l))
+  const cuerpo = escaparTitulos(limpio).split('\n')
+  if (inicio < 0) {
+    const historia = lineas.findIndex((l) => /^##\s+Historia\s*$/i.test(l))
+    const donde = historia < 0 ? lineas.length : historia
+    lineas.splice(donde, 0, '## Comentario', ...cuerpo, '')
+  } else {
+    let fin = lineas.findIndex((l, i) => i > inicio && /^##\s/.test(l))
+    if (fin < 0) fin = lineas.length
+    lineas.splice(inicio + 1, fin - inicio - 1, ...cuerpo, '')
+  }
+  return conHistoria(`${lineas.join('\n')}\n`, fecha, 'corregido por el usuario')
 }
 
 /** Lo que dice la historia del cierre: la última línea «cerrado…», con su fecha y lo que hizo la IA. */

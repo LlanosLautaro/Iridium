@@ -120,6 +120,9 @@ describe('el archivo R-n.md', () => {
   test('el próximo número es el mayor más uno, sin reusar huecos', () => {
     expect(proximoNumero([])).toBe(1)
     expect(proximoNumero(['R-1.md', 'R-1.png', 'R-7.md', 'r-3.md', 'notas.md'])).toBe(8)
+    // T-195: el último usado (se eliminó el más alto) no se reusa
+    expect(proximoNumero(['R-1.md'], 9)).toBe(10)
+    expect(proximoNumero(['R-12.md'], 9)).toBe(13)
   })
 
   test('la página se guarda corta, sin las carpetas de la PC (T-34)', () => {

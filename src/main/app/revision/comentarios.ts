@@ -1,18 +1,21 @@
 // Casos de uso de la sección Revisión (modulos/revision/diseno-tecnico.md › Sección Revisión, › Enviar ahora): listar
 // los comentarios de un proyecto, su captura, Enviar ahora, reabrir, cuántos hay abiertos y si una app Electron ya carga
-// la línea (H-R7). Nadie borra un comentario desde la app.
+// la línea (H-R7). El usuario corrige la nota o lo elimina (T-195): el eliminado va a la papelera, con su captura.
 import { readdir, readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { armarMensaje } from '../../../compartido/mensaje-revision'
 import type { ListaComentarios, ResultadoEnvio, VistaComentario } from '../../../compartido/puente'
 import {
+  ARCHIVO_ULTIMO,
   anotacionDe,
   CARPETA_REVISION,
   type Comentario,
   cierreDe,
   conHistoria,
+  corregido,
   fueReabierto,
   leerComentario,
+  proximoNumero,
   reabierto,
 } from '../../core/revision/comentario'
 import { escribirAtomico } from '../../infra/escritura'
@@ -24,6 +27,8 @@ export interface ServiciosComentarios {
   enviarALaSesion(ruta: string, texto: string): Promise<void>
   /** Última conexión de la extensión (ISO); null si nunca. */
   ultimaConexion(): Promise<string | null>
+  /** Manda un archivo a la papelera de Windows (en las pruebas, a una carpeta). */
+  papelera(archivo: string): Promise<void>
   ahora?(): Date
 }
 
@@ -240,6 +245,36 @@ export class Comentarios {
         }),
       )
       return 'enviado'
+    })
+  }
+
+  /** Corregir la nota (T-195, R-155): el texto nuevo, con «corregido por el usuario» en la historia. */
+  corregir(ruta: string, codigo: string, texto: string): Promise<void> {
+    return this.enFila(ruta, async () => {
+      if (!texto.trim()) throw new Error('La nota no puede quedar vacía')
+      const uno = await this.leerUno(ruta, codigo)
+      if (!uno || !leerComentario(`${codigo}.md`, uno.texto)) throw new Error(`${codigo} ya no está`)
+      await escribirAtomico(uno.archivo, corregido(uno.texto, this.ahora(), texto))
+    })
+  }
+
+  /**
+   * Eliminar (T-195, R-156): el `R-n.md` y su captura van a la papelera. Antes se anota el último número usado, para que
+   * el del eliminado no se reuse (lo pueden citar `trabajo.md` o un commit).
+   */
+  eliminar(ruta: string, codigo: string): Promise<void> {
+    return this.enFila(ruta, async () => {
+      const uno = await this.leerUno(ruta, codigo)
+      const c = uno && leerComentario(`${codigo}.md`, uno.texto)
+      if (!uno || !c) throw new Error(`${codigo} ya no está`)
+      const carpeta = this.carpeta(ruta)
+      const nombres = await readdir(carpeta)
+      const ultimoArchivo = join(carpeta, ARCHIVO_ULTIMO)
+      const antes = Number((await readFile(ultimoArchivo, 'utf8').catch(() => '0')).trim()) || 0
+      await escribirAtomico(ultimoArchivo, `${proximoNumero(nombres, antes) - 1}\n`)
+      if (c.captura && /^R-\d+\.png$/i.test(c.captura) && (await existe(join(carpeta, c.captura))))
+        await this.s.papelera(join(carpeta, c.captura))
+      await this.s.papelera(uno.archivo)
     })
   }
 

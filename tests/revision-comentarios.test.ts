@@ -1,9 +1,9 @@
 // R-I2: la sección Revisión del lado de Iridium (diseno-tecnico.md › Sección Revisión, › Enviar ahora, › Que la IA los
 // encuentre y los cierre): leer, cerrar y reabrir un `R-n.md`, el mensaje para la IA, Enviar ahora, el contador y la
 // instrucción de la sesión.
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { leerCitas, mensajeConCitas } from '../src/compartido/citas'
 import { armarMensaje, citaComentario, leerMensaje } from '../src/compartido/mensaje-revision'
@@ -18,6 +18,7 @@ import {
   cierreDe,
   conEstado,
   conHistoria,
+  corregido,
   fueReabierto,
   leerComentario,
   reabierto,
@@ -180,6 +181,11 @@ describe('Con carpetas', () => {
         enviados.push({ ruta, texto })
       },
       ultimaConexion: async () => '2026-10-29T17:32:00.000Z',
+      papelera: async (archivo) => {
+        await mkdir(join(raiz, 'papelera'), { recursive: true })
+        await writeFile(join(raiz, 'papelera', basename(archivo) ?? ''), await readFile(archivo))
+        await rm(archivo)
+      },
       ahora: () => DESPUES,
     })
 
@@ -259,6 +265,50 @@ describe('Con carpetas', () => {
     const r1 = l.tipo === 'ok' ? l.comentarios.find((x) => x.codigo === 'R-1') : null
     expect(r1).toMatchObject({ estado: 'abierto', reabierto: true, cierre: null })
     await expect(c.reabrir(alfa, 'R-77', '')).rejects.toThrow()
+  })
+
+  test('T-195: corregir la nota cambia el texto y el título, y la historia lo dice', async () => {
+    await tres()
+    const c = armar()
+    await c.corregir(alfa, 'R-2', 'el botón Guardar\n## va más abajo')
+    const leido = leerComentario('R-2.md', await readFile(join(carpeta, 'R-2.md'), 'utf8'))
+    expect(leido).toMatchObject({
+      texto: 'el botón Guardar\n## va más abajo',
+      titulo: 'el botón Guardar ## va más abajo',
+    })
+    expect(leido?.estado).toBe('abierto')
+    expect(leido?.historia.at(-1)).toEqual({ fecha: '2026-10-29 15:05', texto: 'corregido por el usuario' })
+    expect(leido?.archivo).toEqual({ ruta: 'src/Viejo.jsx', linea: 3 })
+    await expect(c.corregir(alfa, 'R-2', '   ')).rejects.toThrow()
+    await expect(c.corregir(alfa, 'R-77', 'algo')).rejects.toThrow()
+  })
+
+  test('T-195: corregir un archivo sin «## Comentario» lo agrega antes de la historia', () => {
+    const t = corregido(
+      '# R-5 — viejo\n\n**Estado:** abierto\n\n## Historia\n- 2026-10-29 14:32 — dejado\n',
+      DESPUES,
+      'nuevo',
+    )
+    expect(t).toContain('# R-5 — nuevo\n')
+    expect(t).toContain(
+      '## Comentario\nnuevo\n\n## Historia\n- 2026-10-29 14:32 — dejado\n- 2026-10-29 15:05 — corregido',
+    )
+  })
+
+  test('T-195: eliminar manda el comentario y su captura a la papelera, y su número no se reusa', async () => {
+    await tres()
+    const c = armar()
+    await c.eliminar(alfa, 'R-1')
+    expect((await readdir(carpeta)).filter((n) => n.startsWith('R-1'))).toEqual([])
+    expect((await readdir(join(raiz, 'papelera'))).sort()).toEqual(['R-1.md', 'R-1.png'])
+    await c.eliminar(alfa, 'R-4').catch(() => {}) // no es un comentario: no se toca
+    expect(await readdir(carpeta)).toContain('R-4.md')
+    await c.eliminar(alfa, 'R-3')
+    await c.eliminar(alfa, 'R-2')
+    expect((await readFile(join(carpeta, '.ultimo'), 'utf8')).trim()).toBe('4')
+    const l = await c.listar(alfa)
+    expect(l.tipo === 'ok' && l.comentarios).toEqual([])
+    await expect(c.eliminar(alfa, 'R-2')).rejects.toThrow()
   })
 
   test('el contador de abiertos y la vigilancia de docs/revision', async () => {

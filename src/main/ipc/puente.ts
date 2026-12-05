@@ -207,6 +207,7 @@ import {
   RutaAbsoluta,
   RutaArchivo,
   Tengo,
+  TextoComentario,
   TextoNotas,
 } from './esquemas'
 
@@ -750,6 +751,7 @@ export function registrarPuente(s: Servicios): Puente {
       return conversaciones.seguir(ruta, { texto })
     },
     ultimaConexion: s.ultimaConexionExtension,
+    papelera: (archivo) => aLaPapelera(archivo),
   })
 
   // La lista de «/» de cada carpeta (PA-1): se recuerda 10 minutos y una sesión la pone al día.
@@ -1668,6 +1670,12 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.reabrirComentario, async (_, ruta: unknown, codigo: unknown, nota: unknown) =>
     comentarios.reabrir(await proyecto(ruta), CodigoComentario.parse(codigo), NotaReabrir.parse(nota)),
+  )
+  ipcMain.handle(CANALES.corregirComentario, async (_, ruta: unknown, codigo: unknown, texto: unknown) =>
+    comentarios.corregir(await proyecto(ruta), CodigoComentario.parse(codigo), TextoComentario.parse(texto)),
+  )
+  ipcMain.handle(CANALES.eliminarComentario, async (_, ruta: unknown, codigo: unknown) =>
+    comentarios.eliminar(await proyecto(ruta), CodigoComentario.parse(codigo)),
   )
   // Lo de git de un proyecto se pide en cada cambio de sus documentos (la barra y la sección Git): mientras corre una
   // lectura, el que pide de nuevo recibe la que viene, no una más en paralelo (T-184).

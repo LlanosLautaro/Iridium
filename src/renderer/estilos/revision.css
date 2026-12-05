@@ -358,3 +358,14 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.rv-corregir {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.rv-corregir textarea {
+  width: 100%;
+  min-height: 8em;
+  font-size: var(--tam-lectura);
+  line-height: 1.65;
+}

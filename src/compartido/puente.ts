@@ -1298,6 +1298,8 @@ export const CANALES = {
   capturaComentario: 'revision:captura',
   enviarComentario: 'revision:enviar',
   reabrirComentario: 'revision:reabrir',
+  corregirComentario: 'revision:corregir',
+  eliminarComentario: 'revision:eliminar',
   git: 'git:proyecto',
   commit: 'git:commit',
   diferencia: 'git:diferencia',
@@ -1642,6 +1644,10 @@ export interface ApiIridium {
   enviarComentario(ruta: string, codigo: string): Promise<ResultadoEnvio>
   /** Reabrir un cerrado, con una nota opcional de qué falta (H-R5). */
   reabrirComentario(ruta: string, codigo: string, nota: string): Promise<void>
+  /** Corregir la nota de un comentario (T-195). */
+  corregirComentario(ruta: string, codigo: string, texto: string): Promise<void>
+  /** Eliminar un comentario: el archivo y su captura van a la papelera (T-195). */
+  eliminarComentario(ruta: string, codigo: string): Promise<void>
   /** La rama, los cambios sin guardar y el historial (H-16). */
   git(ruta: string): Promise<GitProyecto>
   /** El mensaje entero y los archivos de un commit. */

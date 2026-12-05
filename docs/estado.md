@@ -60,6 +60,12 @@
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-417 — Probá Cerrar al terminar y corregir o eliminar un comentario**
+  Tipo: prueba
+  Contexto: tus notas de la Revisión, T-194 (R-153, R-154) y T-195 (R-155, R-156). Llega con la próxima versión que Iridium se ponga sola.
+  - [ ] Con Cerrar al terminar armado, no aparece el aviso flotante y el botón dice «Cerrar al terminar ✕»; tocarlo lo deshace
+  - [ ] En Revisión, abrí un comentario y tocá **Corregir**: la nota se cambia y se guarda con Guardar (o Ctrl+Enter)
+  - [ ] **Eliminar** (el tachito en la fila, o en el detalle) pregunta antes y el comentario desaparece; está en la papelera de Windows
 - **Q-415 — Fijate que las otras PC vuelvan a actualizarse**
   Tipo: prueba · Frente: Compartir
   Contexto: desde el 2026-12-04 no se subía ninguna versión a GitHub (la última era la 1.8.12): una carpeta de una herramienta de diseño, sin commitear, hacía creer que cada versión tenía cambios sin guardar. Ya está arreglado; la próxima versión que Iridium arme solo y ponga se sube sola cinco minutos después de abrirla. Lo que pasa queda en `release/publicar.log` (`scripts.md` › Publicar la versión para compartir, para hacerlo ya).

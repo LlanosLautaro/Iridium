@@ -167,6 +167,9 @@ const api: ApiIridium = {
   enviarComentario: (ruta, codigo) => ipcRenderer.invoke(CANALES.enviarComentario, ruta, codigo),
   reabrirComentario: (ruta, codigo, nota) =>
     ipcRenderer.invoke(CANALES.reabrirComentario, ruta, codigo, nota),
+  corregirComentario: (ruta, codigo, texto) =>
+    ipcRenderer.invoke(CANALES.corregirComentario, ruta, codigo, texto),
+  eliminarComentario: (ruta, codigo) => ipcRenderer.invoke(CANALES.eliminarComentario, ruta, codigo),
   git: (ruta) => ipcRenderer.invoke(CANALES.git, ruta),
   commit: (ruta, hash) => ipcRenderer.invoke(CANALES.commit, ruta, hash),
   diferencia: (ruta, commit, archivo) => ipcRenderer.invoke(CANALES.diferencia, ruta, commit, archivo),

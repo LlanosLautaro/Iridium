@@ -4805,3 +4805,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** A) un botón **Enjambre ahora** que lanza el avance solo en el momento, sin esperar «Cuándo», con su propio tope de 1 a 6 IA a la vez (de entrada 4). Respeta las reservas por tamaño, el proyecto que el usuario usa y lo apagado por proyecto y por frente. Suma una pasada que propone a qué frente va cada idea suelta, sin aprobarla. No agrega trabajo que no exista.
 **Motivo:** el límite real es el período de 5 horas del plan (10 IA lo terminan en minutos) y la PC, que con dos copias de Iridium ya llegaba al máximo (PA-I5).
 **Consecuencias:** T-197 pasa a la ruta de En paralelo (su UX y diseño técnico, y la construcción).
+
+## D-285 — Los comentarios de la Revisión se corrigen y se eliminan desde Iridium
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Revisión de la app (la sección Revisión)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-195, R-155 y R-156: el usuario no podía corregir la nota de un comentario ni eliminarlo. El diseño de la Revisión decía «nadie borra un comentario desde la app» (`modulos/revision/ux.md` › W-R3, `diseno-tecnico.md` › Datos).
+**Decisión:** en el detalle, **Corregir** cambia la nota (y el título); la historia suma «corregido por el usuario» y el estado no cambia. **Eliminar**, en la fila y en el detalle, pide confirmación (el foco en Cancelar) y manda el `R-n.md` y su captura a la papelera de Windows, como lo que se descarta en Diseño. El número del eliminado no se reusa: se anota el último usado en `docs/revision/.ultimo`.
+**Motivo:** un comentario mal escrito o que ya no vale se arreglaba a mano en el archivo; la papelera mantiene la idea de que nada se pierde sin querer, y un número reusado confundiría lo que cita `trabajo.md` o un commit.
+**Consecuencias:** reemplaza la línea «nadie borra un comentario desde la app» del diseño de la Revisión.

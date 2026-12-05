@@ -3,8 +3,9 @@
 // sin hacer), Hechos y Todos, del más nuevo al más viejo. Cada uno es una Fila con su captura; uno nuevo o anotado se
 // puede mandar a la IA desde la fila: queda citado en la conversación, sin enviar (R-101). Uno elegido se ve entero: la captura grande, el texto, las pistas y su historia;
 // uno hecho se puede Reabrir con una nota. La lista se relee sola cuando la IA cierra uno.
-// Nada se borra desde acá.
-import { useCallback, useEffect, useState } from 'react'
+// La nota se corrige en el detalle y un comentario se elimina, con confirmación, desde la fila o el detalle: va a la
+// papelera con su captura (T-195, R-155, R-156).
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { citaComentario } from '../../../compartido/mensaje-revision'
 import type { ListaComentarios, VistaComentario } from '../../../compartido/puente'
 import { usarEstado, vistaDe } from '../../estado'
@@ -138,8 +139,115 @@ function Mandar({ ruta, c }: { ruta: string; c: VistaComentario }) {
   )
 }
 
-function Fila({ ruta, c, conEstado }: { ruta: string; c: VistaComentario; conEstado: boolean }) {
+/** ¿Eliminar R-n? (T-195, R-156): el archivo y su captura van a la papelera. El foco empieza en Cancelar. */
+function ConfirmarEliminar({
+  ruta,
+  c,
+  cerrar,
+  listo,
+}: {
+  ruta: string
+  c: VistaComentario
+  cerrar: () => void
+  listo: () => void
+}) {
+  const [error, setError] = useState<string | null>(null)
+  const [haciendo, setHaciendo] = useState(false)
+  const cancelar = useRef<HTMLButtonElement>(null)
+  useEffect(() => cancelar.current?.focus(), [])
+  useEffect(() => {
+    const alTeclado = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !haciendo) {
+        e.preventDefault()
+        cerrar()
+      }
+    }
+    window.addEventListener('keydown', alTeclado)
+    return () => window.removeEventListener('keydown', alTeclado)
+  }, [cerrar, haciendo])
+  const hacer = async () => {
+    setHaciendo(true)
+    setError(null)
+    try {
+      await window.iridium.eliminarComentario(ruta, c.codigo)
+      listo()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setHaciendo(false)
+    }
+  }
+  return (
+    <div className="velo capa-cuadro">
+      <div
+        className="cuadro"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="eliminar-comentario-t"
+        aria-describedby="eliminar-comentario-d"
+      >
+        <h2 id="eliminar-comentario-t">¿Eliminar {c.codigo}?</h2>
+        <div id="eliminar-comentario-d">
+          <p>«{c.texto.length > 120 ? `${c.texto.slice(0, 120)}…` : c.texto}»</p>
+          <p>
+            El comentario y su captura van a la papelera de Windows: si te arrepentís, se recuperan de ahí.
+          </p>
+        </div>
+        {error && (
+          <div className="recuadro error" role="alert">
+            <Icono nombre="error" />
+            <div className="cuerpo-recuadro">No se pudo eliminar: {error}</div>
+          </div>
+        )}
+        <div className="pie">
+          <button
+            ref={cancelar}
+            type="button"
+            className="boton sin-fondo"
+            disabled={haciendo}
+            onClick={cerrar}
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            className="boton principal peligroso"
+            disabled={haciendo}
+            onClick={() => void hacer()}
+          >
+            {haciendo ? 'Eliminando…' : 'Eliminar'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function BotonEliminar({ onClick, conTexto = false }: { onClick: () => void; conTexto?: boolean }) {
+  return conTexto ? (
+    <button type="button" className="boton sin-fondo chico" onClick={onClick}>
+      <Icono nombre="eliminar" />
+      Eliminar
+    </button>
+  ) : (
+    <button type="button" className="boton solo-icono chico" title="Eliminar el comentario" onClick={onClick}>
+      <Icono nombre="eliminar" etiqueta="Eliminar" />
+    </button>
+  )
+}
+
+function Fila({
+  ruta,
+  c,
+  conEstado,
+  releer,
+}: {
+  ruta: string
+  c: VistaComentario
+  conEstado: boolean
+  releer: () => void
+}) {
   const abrirComentario = usarEstado((s) => s.abrirComentario)
+  const [eliminando, setEliminando] = useState(false)
   const cerrado = c.estado === 'cerrado'
   return (
     <li className="fila se-abre rv-fila" data-codigo={c.codigo}>
@@ -171,10 +279,20 @@ function Fila({ ruta, c, conEstado }: { ruta: string; c: VistaComentario; conEst
         </span>
       </button>
       {conEstado && <Estado c={c} />}
-      {!cerrado && (
-        <span className="acciones">
-          <Mandar ruta={ruta} c={c} />
-        </span>
+      <span className="acciones">
+        {!cerrado && <Mandar ruta={ruta} c={c} />}
+        <BotonEliminar onClick={() => setEliminando(true)} />
+      </span>
+      {eliminando && (
+        <ConfirmarEliminar
+          ruta={ruta}
+          c={c}
+          cerrar={() => setEliminando(false)}
+          listo={() => {
+            setEliminando(false)
+            releer()
+          }}
+        />
       )}
     </li>
   )
@@ -329,6 +447,61 @@ function Reabrir({ ruta, codigo, cerrar }: { ruta: string; codigo: string; cerra
   )
 }
 
+/** Corregir la nota (T-195, R-155): el texto en un cuadro, Guardar (o Ctrl+Enter) y Cancelar (o Esc). */
+function Corregir({ ruta, c, cerrar }: { ruta: string; c: VistaComentario; cerrar: () => void }) {
+  const [texto, setTexto] = useState(c.texto)
+  const [guardando, setGuardando] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const vacio = !texto.trim()
+  const guardar = async () => {
+    if (vacio) return
+    if (texto.trim() === c.texto.trim()) return cerrar()
+    setGuardando(true)
+    try {
+      await window.iridium.corregirComentario(ruta, c.codigo, texto)
+      cerrar()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setGuardando(false)
+    }
+  }
+  return (
+    <div className="rv-corregir">
+      <textarea
+        className="area"
+        aria-label={`La nota de ${c.codigo}`}
+        // biome-ignore lint/a11y/noAutofocus: se abre al tocar Corregir, para escribir enseguida.
+        autoFocus
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && e.ctrlKey) void guardar()
+          if (e.key === 'Escape') cerrar()
+        }}
+      />
+      {error && (
+        <span className="senal rojo" role="alert">
+          No se pudo guardar: {error}
+        </span>
+      )}
+      <div className="acciones-recuadro">
+        <button type="button" className="boton sin-fondo chico" onClick={cerrar}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="boton secundario chico"
+          disabled={guardando || vacio}
+          title={vacio ? 'La nota no puede quedar vacía' : 'Ctrl+Enter'}
+          onClick={() => void guardar()}
+        >
+          Guardar
+        </button>
+      </div>
+    </div>
+  )
+}
+
 const ICONO_HISTORIA = (t: string) =>
   /^cerrad/i.test(t)
     ? 'check'
@@ -338,12 +511,19 @@ const ICONO_HISTORIA = (t: string) =>
         ? 'reabrir'
         : /^enviad/i.test(t)
           ? 'enviar'
-          : 'circulo'
+          : /^corregid/i.test(t)
+            ? 'comentar'
+            : 'circulo'
 
 function Detalle({ ruta, c }: { ruta: string; c: VistaComentario }) {
   const abrirArchivo = usarEstado((s) => s.abrirArchivo)
   const abrirMaqueta = usarEstado((s) => s.abrirMaqueta)
+  const volver = usarEstado((s) => s.volver)
+  const abrirComentario = usarEstado((s) => s.abrirComentario)
+  const hayAtras = usarEstado((s) => vistaDe(s.vistas, ruta).atras.length > 0)
   const [reabriendo, setReabriendo] = useState(false)
+  const [corrigiendo, setCorrigiendo] = useState(false)
+  const [eliminando, setEliminando] = useState(false)
   const cerrado = c.estado === 'cerrado'
   // Si cambia de estado (la IA lo cerró, o se reabrió), las acciones vuelven a empezar.
   // biome-ignore lint/correctness/useExhaustiveDependencies: se reinicia solo cuando cambia el estado.
@@ -364,12 +544,31 @@ function Detalle({ ruta, c }: { ruta: string; c: VistaComentario }) {
             </button>
           )}
           {!cerrado && <Mandar ruta={ruta} c={c} />}
+          {!corrigiendo && (
+            <button type="button" className="boton sin-fondo chico" onClick={() => setCorrigiendo(true)}>
+              <Icono nombre="comentar" />
+              Corregir
+            </button>
+          )}
+          <BotonEliminar conTexto onClick={() => setEliminando(true)} />
         </div>
       </div>
+      {eliminando && (
+        <ConfirmarEliminar
+          ruta={ruta}
+          c={c}
+          cerrar={() => setEliminando(false)}
+          listo={() => (hayAtras ? volver(ruta) : abrirComentario(ruta, null))}
+        />
+      )}
       <div className="rv-cuerpo">
         <Captura ruta={ruta} codigo={c.codigo} conCaptura={c.conCaptura} clase="grande" />
         <div className="rv-lado">
-          <p className="rv-comentario">{c.texto}</p>
+          {corrigiendo ? (
+            <Corregir ruta={ruta} c={c} cerrar={() => setCorrigiendo(false)} />
+          ) : (
+            <p className="rv-comentario">{c.texto}</p>
+          )}
           {reabriendo && <Reabrir ruta={ruta} codigo={c.codigo} cerrar={() => setReabriendo(false)} />}
         </div>
       </div>
@@ -560,7 +759,7 @@ export function Revision({ ruta }: { ruta: string }) {
         {l.electron.esElectron && !l.electron.cargaLinea && <AvisoElectron ruta={ruta} />}
         <ul className="filas con-lineas rv-filas">
           {mostrar.map((c) => (
-            <Fila key={c.codigo} ruta={ruta} c={c} conEstado={grupo === 'todos'} />
+            <Fila key={c.codigo} ruta={ruta} c={c} conEstado={grupo === 'todos'} releer={leer} />
           ))}
           {l.ilegibles.map((n) => (
             <Ilegible key={n} nombre={n} />

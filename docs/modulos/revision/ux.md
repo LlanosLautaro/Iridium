@@ -53,7 +53,7 @@ Diseña la definición aprobada (`definicion.md`, Q-68). Hay dos lugares: **la a
     - [ ] Al elegir uno se ve entero: la captura grande, el texto, todas las pistas y su historia (dejado, enviado, cerrado, reabierto).
     - [ ] El archivo y la línea son un enlace que abre Archivos en esa línea.
     - [ ] Un abierto se puede **Enviar ahora** desde acá. Un cerrado se puede **Reabrir**, con una nota opcional de qué falta; vuelve a Abiertos.
-    - [ ] No se borra nada desde la app (`04-ux.md` › Principios de interacción).
+    - [ ] Se corrige la nota en el detalle y se elimina con confirmación, a la papelera (D-285; antes no se borraba nada desde la app).
 
 ### H-R6 — Que la IA los encuentre sola
 - Como usuario quiero que la IA sepa que hay comentarios abiertos sin decírselo, y que los cierre cuando los resuelve (Q-21).

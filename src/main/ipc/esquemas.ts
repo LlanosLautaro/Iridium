@@ -199,6 +199,9 @@ export const CodigoComentario = z.string().regex(/^R-[1-9]\d{0,5}$/)
 /** La nota al reabrir un comentario. */
 export const NotaReabrir = z.string().max(5000)
 
+/** La nota corregida de un comentario de la Revisión (T-195): con texto. */
+export const TextoComentario = z.string().trim().min(1).max(20000)
+
 /** Un commit (solo letras hexadecimales) o `sin-guardar`: nunca empieza con `-`. */
 export const CommitPedido = z.string().regex(/^([0-9a-f]{4,64}|sin-guardar)$/)
 

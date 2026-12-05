@@ -12,6 +12,7 @@ import {
   VERSION_EXTENSION,
 } from '../../../compartido/revision'
 import {
+  ARCHIVO_ULTIMO,
   armarComentario,
   CARPETA_REVISION,
   idDe,
@@ -343,7 +344,10 @@ export class Revision {
       const texto = await readFile(join(carpeta, n), 'utf8').catch(() => '')
       if (idDe(texto) === pedido.id) return n.replace(/\.md$/i, '').toUpperCase()
     }
-    const numero = proximoNumero(nombres)
+    // El último número usado, si se eliminó el más alto (T-195): no se reusa.
+    const ultimo =
+      Number((await readFile(join(carpeta, ARCHIVO_ULTIMO), 'utf8').catch(() => '0')).trim()) || 0
+    const numero = proximoNumero(nombres, ultimo)
     const codigo = `R-${numero}`
     const captura = pedido.captura ? Buffer.from(pedido.captura.split(',')[1] ?? '', 'base64') : null
     if (captura?.length) await escribirAtomico(join(carpeta, `${codigo}.png`), captura)

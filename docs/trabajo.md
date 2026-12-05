@@ -1011,8 +1011,9 @@ R-153: quitar el aviso flotante «Iridium se cierra cuando termine la IA…». R
 Hecho el 2026-12-05: mientras espera ya no hay aviso flotante; el botón dice «Cerrar al terminar ✕» (o «Apagar al terminar ✕») y tocarlo lo deshace. Cuando la IA termina sigue la cuenta con «No cerrar», para que no se cierre de sorpresa.
 
 ## T-195 — Corregir y borrar los comentarios de la Revisión
-Estado: pendiente · Fecha: 2026-12-05 · Origen: R-155, R-156 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-05 · Origen: R-155, R-156 · Tamaño: chico, sola
 En la sección Revisión de un proyecto, la nota de un comentario no se puede corregir (R-155) y un comentario no se puede borrar (R-156). Falta poder editar la nota y eliminar el comentario, este último con confirmación.
+Hecho el 2026-12-05: en el detalle de un comentario, **Corregir** cambia la nota y la historia lo dice; **Eliminar**, en la fila o en el detalle, pregunta antes y lo manda con su captura a la papelera de Windows. El número del eliminado no se vuelve a usar (D-285).
 
 ## T-196 — Al abrir Iridium, las tarjetas con su nombre real
 Estado: pendiente · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: mediano, sola

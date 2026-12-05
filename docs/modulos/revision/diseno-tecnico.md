@@ -113,7 +113,7 @@ el botón queda muy pegado al título; separalo
 - El título lleva las primeras palabras del comentario (hasta 60 caracteres); el texto entero va en **Comentario**.
 - **Estado:** `abierto`, `anotado` o `cerrado` (palabras fijas; `anotado` desde R-9, D-088). Lo que falte (archivo y línea, componentes, captura) no se escribe; nunca se inventa.
 - **Numeración:** el próximo `R-n` es el mayor de la carpeta más uno. Los comentarios de un proyecto se guardan de a uno (una cola por proyecto en el proceso principal), así dos que llegan juntos no se pisan.
-- **Cerrar (la IA):** cambia **Estado** a `cerrado` y suma a **Historia** «cerrado por la IA: <qué hizo>». **Anotar (la IA, D-088):** si no lo hace ahora, **Estado** a `anotado` y «anotado por la IA: <dónde quedó y por qué>»; no cuenta como abierto (no se le pide en cada sesión) y se cierra cuando se hace. **Reabrir (Iridium):** **Estado** a `abierto` y «reabierto: <nota>». Nadie borra un comentario desde la app.
+- **Cerrar (la IA):** cambia **Estado** a `cerrado` y suma a **Historia** «cerrado por la IA: <qué hizo>». **Anotar (la IA, D-088):** si no lo hace ahora, **Estado** a `anotado` y «anotado por la IA: <dónde quedó y por qué>»; no cuenta como abierto (no se le pide en cada sesión) y se cierra cuando se hace. **Reabrir (Iridium):** **Estado** a `abierto` y «reabierto: <nota>». **Corregir y Eliminar (Iridium, D-285):** la nota cambia con «corregido por el usuario» en la historia; eliminar manda el archivo y su captura a la papelera y anota el último número en `.ultimo`, para no reusarlo.
 - **Captura:** PNG del elemento recortado, a lo sumo 1600 px de ancho. Si falta, no hay línea **Captura**.
 
 ### Datos del Centro: `revision.json`
