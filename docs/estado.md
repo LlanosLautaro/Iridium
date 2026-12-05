@@ -43,14 +43,17 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | Parte 3 construida y con su calidad (PA-I4 a PA-I6); espera tu prueba, Q-387 | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo abre frentes en paralelo por su cuenta (Q-387, D-271, T-189); antes, ponerse al día solo (T-188) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
-| Plugins (`modulos/plugins/estado.md`) | sección | 7. Construcción hecha: PG-I3, la vista propia (D-268), espera Q-392; después, el lanzamiento | en curso |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX (rehecha como guía, D-269; las maquetas esperan tu mirada, Q-394); la corrida con ideas libres anduvo; sigue DE-I1 | en curso |
+| Plugins (`modulos/plugins/estado.md`) | sección | 9. Lanzamiento: la vista propia probada (Q-392); sigue cerrarlo, solo | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX: textos más cortos y otro resalte (Q-394, T-190, T-191); sigue DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
+| Tienda (`modulos/tienda/estado.md`) | sección | 1. Propuesta (T-182, D-272) | pendiente |
+| Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (T-94, D-272) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-04, la pasada por las ideas** (tu pedido, D-272): aprobé las once que pueden ir solas: avisos más claros del control (T-142, T-180), que la IA de cada proyecto corra el control (T-183), un script citado en una pregunta como botón (T-169), tres de Git (descartar un archivo, ver lo descartado, elegir archivo por archivo: T-172 a T-174), el ícono de más en la barra de tareas (T-163), los mensajes en cola (T-138) y las miniaturas de Diseño como capturas (T-170). Abrí dos frentes que empiezan por una propuesta: **Tienda** (T-182) y **Pantallas por hito** (T-94). Tres cosas las elegís vos (Q-400 a Q-402); T-159 quedó descartada por repetida, y T-2, T-15, T-55, T-73, T-74 y T-93 siguen en Ideas sin aprobar. Tus respuestas: los plugins con su pantalla, bien (Q-392); la versión nueva se instaló sin reiniciar (Q-398); Iridium sigue lento al cambiar de sección y al abrir (Q-397, sigue en T-187); «Cerrar cuando termine» pasa a ser una opción del botón de apagar (Q-396, T-192); la demo, con textos más cortos y una bolita con estela (Q-394, T-190, T-191); y el avance solo va a abrir los frentes en paralelo por su cuenta (Q-387, D-271).
 **2026-12-04, F8 no abría el cuadro para escribir** (tu aviso): en la app y en las maquetas, F8 resaltaba lo que tocabas pero el cuadro del comentario no aparecía. Ese cuadro esperaba, antes de dibujarse, la respuesta de la parte de fondo de la extensión y de su almacenamiento, sin límite de tiempo: si alguna no contestaba, no salía nunca. Con tu Iridium instalada lo vi fallar una vez de diez; tu última nota que llegó bien fue R-152, a las 10:21. Ahora cada espera tiene su límite: el cuadro sale siempre (si Iridium no contestó, dice que queda guardado para mandarlo al abrir) y Dejar, si no hay respuesta, avisa «Iridium no respondió» y deja lo escrito. Una prueba nueva deja la extensión sin contestar nada: antes el cuadro no aparecía, ahora sí. La extensión pasa a 0.2.1: en Iridium se pone sola al abrir; en Chrome o Edge, si la usás, recargala en la página de extensiones. Se prueba en Q-399.
 **2026-12-04, la versión nueva no se instala** (tu aviso): la 1.8.58 baja bien y el archivo está sano, pero las tres veces de hoy (18:17, 20:54 y 21:07) el instalador se quedó trabado en «Poniendo la versión nueva». A los 3 minutos la ventanita se cerraba sin decir nada y quedabas sin Iridium, con la versión de antes (1.8.53) sin tocar. Ya había pasado una vez el 2 de diciembre. Probé el instalador entero en una carpeta aparte y ahí entra en 20 segundos, así que lo que lo frena es algo de tu PC que tiene en uso un archivo de Iridium mientras se instala, y no se ve después. Arreglé lo que pude: la ventanita ya no se cierra mientras el instalador sigue (espera hasta 15 minutos y después abre la de antes o te dice qué hacer), dice «tarda más de lo normal» y anota en el registro qué corre en ese momento, para saber qué lo frena. Y al abrir después de Actualizar ya no dice que el cierre anterior no fue normal: era un aviso falso. Esto entra recién cuando se instale una versión, así que para destrabarla ahora: Q-398.
 **2026-12-04, Iridium más liviano con muchas IA** (T-187, tu idea; D-270): encontré qué lo ponía lento. Cada vez que una IA escribía un documento, Iridium releía tus 23 proyectos enteros (sus avisos, su git, todos sus documentos), y con seis IA eso tardaba de 5 a 25 segundos y empezaba de nuevo enseguida: la parte de Iridium que contesta a la ventana estaba siempre ocupada, por eso las cosas tardaban en cargar. Ahora recuerda cada proyecto y relee solo el que cambió, y si no cambió nada no redibuja la grilla. Medido con tus proyectos: antes 2 segundos sin carga; ahora casi nada si cambió uno chico, medio segundo si cambió Iridium, que es el más pesado. Lo que sí: si una IA commitea sin tocar documentos, el orden de las tarjetas puede tardar hasta 10 minutos en moverse. Sobre los procesos olvidados que sospechabas (Q-393): miré lo que corría y no había ninguno; el procesador alto venía de las IA mismas y de un armado de Booru que hizo Abrir. La fase sigue (T-187); se prueba en Q-397. Tus pruebas de Q-393 (no se cerró solo) y Q-395 (el aviso del framework), bien, y el proyecto ya está al día con el framework (los números los da Iridium).
@@ -78,6 +81,18 @@
 **2026-12-03, los plugins, aprobados con tu idea** (Q-383 C, D-262): lo que se escribe en esta PC se prende solo (con un aviso que tiene **Apagar**) y lo que llega por git desde otra PC espera tu «Prender»; Iridium lo distingue mirando git. Con tu nota, un plugin puede pedir **acceso completo** (corre PowerShell o cmd y lee y escribe en toda la PC, como la IA; riesgo aceptado), sus listas tienen acciones por fila («Desinstalar», con confirmación) y también andan en **carpetas simples**: tu carpeta para ordenar la PC con un panel de las apps instaladas entra. Se siguen dibujando con las piezas de Iridium, así se ven como parte de la app. Sigue PG-I1.
 
 ## Preguntas abiertas
+- **Q-400 — ¿Cómo tiene el avance solo qué tomar en un proyecto que no llegó a operación?**
+  Tipo: decisión · Frente: En paralelo
+  Contexto: T-165. Hoy un proyecto abre frentes recién en el hito 10; antes, su camino son los hitos y el avance solo no toma nada.
+  Opciones: A) El framework propone un frente apenas aparece una parte con vida propia (la versión de celular, un plugin), con sus pasos `sola` · B) El avance solo también toma trabajo de los hitos (investigar, escribir un borrador), frenando en cada portón · C) Las dos (recomendada: A ordena los proyectos grandes y B hace avanzar hasta uno recién creado; los portones siguen siendo tuyos)
+- **Q-401 — Si dos IA quieren usar la PC a la vez, ¿qué hace la segunda?**
+  Tipo: decisión · Frente: Paridad
+  Contexto: T-166. Con el avance solo abriendo frentes en paralelo (D-271) va a pasar más seguido; hoy nada impide que dos muevan el mouse a la vez. Iridium le daría la PC a una por vez y mostraría quién la tiene.
+  Opciones: A) Espera su turno y sigue sola cuando la otra suelta la PC (recomendada: no se pierde trabajo ni hace falta que estés) · B) Se le avisa que está ocupada y sigue sin la PC · C) El avance solo no usa la PC: solo tus chats
+- **Q-402 — ¿Qué comando o modo de sesión va primero?**
+  Tipo: decisión · Frente: Paridad
+  Contexto: T-120, T-133 y T-115 van juntas. /consulta lee todo y solo anota dudas y pasos, sin tocar código; una sesión de dudas recorre los frentes y deja todo listo para el avance solo; el selector elige entre «sin confirmaciones» y «solo planificar».
+  Opciones: A) /consulta, que también sirve de sesión de dudas (recomendada: chica y cubre T-120 y T-133 con una sola cosa) · B) El selector de modos (T-115) · C) Los tres juntos, como un frente
 - **Q-399 — Probá F8 de nuevo**
   Tipo: prueba
   Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Apretá F8 en cualquier pantalla de Iridium y tocá algo; después, lo mismo en una maqueta grande de Diseño.
@@ -85,66 +100,18 @@
   - [ ] En una maqueta, también
   - [ ] El comentario llega (Dejar dice «Guardado en…»)
   - [ ] Si el cuadro dice que Iridium está cerrado con Iridium abierto, anotá la hora en la nota
-- **Q-398 — Instalá la versión nueva a mano**
-  Tipo: prueba
-  Contexto: el instalador se traba al cerrar Iridium (está en «En qué estamos ahora»). Reiniciá la PC, abrí Iridium y tocá abajo **Actualizar** antes de abrir otras cosas. Si vuelve a quedarse en «Poniendo la versión nueva» más de un minuto, esperá a que termine, cerrá Iridium y abrí con doble clic el `Iridium-Setup-….exe` de `C:\Users\Lautaro\AppData\Local\iridium-updater\pending`: sin Iridium abierto, el instalador muestra un cartel si no puede cambiar algún archivo.
-  - [ ] Con la PC recién reiniciada, Actualizar instaló la versión nueva (Ajustes › Acerca de dice 1.8.59 o más)
-  - [ ] Si no entró, el instalador a mano mostró un cartel: copiá su texto en la nota
-- **Q-397 — Usá Iridium con varias IA a la vez y fijate si sigue lento**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**). Trabajá como hoy, con varias IA a la vez durante un rato. Detalle: T-187.
-  - [ ] Cambiar de sección o de proyecto responde enseguida mientras las IA trabajan
-  - [ ] Las tarjetas de Proyectos se ponen al día solas cuando una IA deja una pregunta
-  - [ ] Si algo sigue lento, en la nota decí qué estabas tocando y la hora más o menos
-- **Q-396 — Probá Cerrar cuando termine**
-  Tipo: prueba
-  Contexto: con la versión nueva (Iridium la arma sola, abajo **Actualizar**), mandale algo a la IA en un proyecto y cerrá Iridium con la X mientras trabaja. Detalle: T-186.
-  - [ ] En el cuadro aparece **Cerrar cuando termine** entre Cancelar y Cerrar igual
-  - [ ] Al tocarlo, la IA sigue y abajo un aviso dice cuántas conversaciones faltan
-  - [ ] Cuando la IA termina, el aviso cuenta y Iridium se cierra solo
-  - [ ] **No cerrar** lo deshace e Iridium queda abierto
-- **Q-394 — Mirá la demo como guía, paso a paso**
-  Tipo: prueba · Frente: Demo
-  Contexto: Iridium › Diseño › Demo (propuesta): el cartel, los pasos del 1 al 11 (lo que late lleva al paso que sigue), los cortes, el cierre y Ajustes › Capacidades. Detalle: `modulos/demo/ux.md`. Si algo no te gusta, decilo en la nota de su casilla.
-  - [ ] En cada paso se entiende qué tocar sin buscar: lo que late y la primera frase del globo
-  - [ ] En el paso 3 se entiende que escribís tu propia idea y que la ficha Demo va adjunta a tu mensaje
-  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
-  - [ ] La vuelta por Frentes, Ideas, Docs y Git, tocando el ícono que late, sirve para saber dónde está cada cosa
-  - [ ] Los textos se entienden y no suenan a publicidad
-  - [ ] Que la versión grabada siga con una idea de ejemplo (la panadería) te parece bien
-- **Q-392 — Probá un plugin con su propia pantalla**
-  Tipo: prueba · Frente: Plugins
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). En el proyecto donde la IA no pudo poner los íconos, pedile: «pasá el plugin a vista propia y poné los íconos en la lista» (gasta ese turno). Detalle: `modulos/plugins/estado.md` › PG-I3.
-  - [ ] La sección del plugin muestra su lista con los íconos, con la letra, los colores y los botones de Iridium
-  - [ ] Los botones de la ficha siguen arriba, en la cabecera, y corren en la consola de abajo
-  - [ ] Una acción que borra o desinstala pide confirmación con el cuadro de Iridium, y Cancelar no hace nada
-  - [ ] Un aviso de Iridium que sale mientras estás en la sección se ve por encima de la pantalla del plugin
-
-
-
-- **Q-387 — Probá un frente en paralelo mientras usás el chat del proyecto**
-  Tipo: prueba · Frente: En paralelo
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba con git y un frente que diga qué toca (`**Toca:**`) y tenga algo por hacer. Trabajan dos IA a la vez: gasta del uso como dos conversaciones. Detalle: `modulos/paralelo/estado.md` › PA-I6.
-  - [ ] En Frentes, **Trabajar en paralelo** abre la conversación del frente a la derecha y su IA empieza sola
-  - [ ] Con el selector de arriba vas y volvés entre el chat del proyecto y el frente; mientras trabajan las dos, la tarjeta de Inicio dice «2 trabajando»
-  - [ ] Cuando la IA del frente termina su turno, en menos de un minuto Git dice «Se juntó …» y, si dejó una pregunta, aparece en la Bandeja
-  - [ ] Una conversación nueva del chat del proyecto pasa sola a «En qué estamos» lo que hizo el frente
-  - [ ] **Terminar en paralelo** borra la copia y su conversación queda en Anteriores, marcada «En paralelo · …»
-
 - **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
   Tipo: prueba · provisional · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
   - [ ] La tarjeta del proyecto con `CLAUDE.md` dice que tiene una novedad del framework, y **Ponerse al día** lo deja con `AGENTS.md` y sin `CLAUDE.md`
   - [ ] Después, **Seguí** con Claude lee `docs/estado.md` y sigue el Próximo paso como antes
   - [ ] Con Codex elegido, **Seguí** también lee `docs/estado.md`, y te responde en español explicando por consecuencias, sin que se lo pidas
-
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
   - [ ] Mientras el subagente trabaja, su bloque dice la tarea, «Trabajando · …» con los pasos y los tokens, y su último paso
   - [ ] Al terminar dice «Terminó en … · N pasos · N mil tokens», y al tocar «Le pidió a un agente» se ve lo que hizo
   - [ ] Cerrando y volviendo a abrir esa conversación, el bloque se ve igual
-
 - **Q-366 — Probá chatear con Codex en un proyecto**
   Tipo: prueba · provisional · Frente: OpenAI
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba o uno chico: cada turno gasta cerca del 1 % del uso gratis del mes (D-242). Detalle: `modulos/openai/estado.md` › OA-I1.
@@ -153,13 +120,11 @@
   - [ ] Codex responde, se ven los comandos que corre y debajo del título dice «con Codex»
   - [ ] Detener lo frena, y la conversación aparece en las anteriores y se vuelve a abrir con lo que dijo
   - [ ] Al volver a un modelo de Claude se abre otra conversación, que trabaja con Claude
-
 - **Q-355 — Mirá la biblioteca en Iridium y pedí una maqueta en un proyecto**
   Tipo: prueba · provisional · Frente: Biblioteca
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Detalle: `modulos/plantillas/estado.md` › PL-I3.
   - [ ] En Ajustes › Capacidades › Complementos, Iridium dice «2 skills» (antes, 1)
   - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
-
 - **Q-361 — Probá Quedarme con lo de la nube cuando te pase**
   Tipo: prueba · provisional
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
@@ -167,9 +132,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en cada frente: NV-I1 de Novedades (el changelog de Iridium en Acerca de, D-253) y AN-I1 de Android (emparejar y ver tus proyectos, D-255, D-260; antes, Tailscale, Java y el SDK como `Q-n` si faltan). Plugins espera tu prueba de la vista propia (Q-392) para lanzarse. La versión nueva que no se instala espera Q-398: si vuelve a trabarse, el registro de la ventanita (`ventanita-<día>.log`, renglón «tarda:») dice qué corría; con eso se arregla la causa. T-187 (Iridium lento con varias IA) sigue cuando llegue Q-397: medir con varias IA a la vez qué pesa todavía.
-**Leer antes:** `modulos/novedades/estado.md`. La Demo espera Q-394 (la corrida con ideas libres ya anduvo: las dos IA baratas siguen la ficha). Esperan tu prueba En paralelo (Q-387), la vista propia de los plugins (Q-392), tu mirada a la demo como guía (Q-394), Cerrar cuando termine (Q-396) Iridium con varias IA (Q-397) y F8 (Q-399).
-
+Lo que va solo: lanzar Plugins (subir la versión y cerrarlo), los textos de la Demo (T-190), que el avance solo se ponga al día con el framework (T-188), NV-I1 de Novedades, AN-I1 de Android, las propuestas de Tienda y Pantallas por hito, y del Núcleo los aprobados hoy (T-192, T-142, T-180, T-169, T-163…). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (Q-400 a Q-402) y la prueba de F8 (Q-399).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

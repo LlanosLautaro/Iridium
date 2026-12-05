@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233) y 3 (D-254) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233) y 3 (D-254) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las tres partes (usan piezas que ya existen) | — |
-| 7. Construcción | hecho (las partes 1 y 2, probadas en Q-354; la parte 3, PA-I4 a PA-I6; la prueba, en Q-387) | este archivo |
+| 7. Construcción | en curso (las partes 1 a 3 hechas; con Q-387 sigue que el avance solo abra frentes en paralelo, D-271) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-04, Q-387:** no lo probaste a mano y explicaste por qué: abrir frentes en paralelo a mano es complejo, y donde hace falta es en el avance solo. Elegido (D-271): el avance solo los abre por su cuenta cuando los frentes no chocan (T-189); la prueba se hace con eso. Antes, el avance solo también puede ponerse al día con el framework (T-188).
 **PA-I6 hecha (2026-12-03, avance solo).** Lo que se pone al día con las copias: el chat del proyecto, cuando se juntó un frente en paralelo que el `estado.md` general todavía no cuenta, recibe en su instrucción que lo pase a «En qué estamos» y a «Módulos»; el avance solo no toma un proyecto mientras trabaja la IA de una de sus copias, ni un frente con copia o que choca con una; `copias.json` guarda qué commits se juntaron, para que Novedades (NV-I2) los cuente como de esta PC; la tarjeta de Inicio dice «● 2 trabajando» con el chat del proyecto y su frente en paralelo, y la conversación de un frente hecho ofrece **Terminar en paralelo**. La calidad de la parte 3, hecha: encontró que con el teclado el foco se perdía al elegir en el selector (arreglado). Sigue tu prueba, Q-387.
 **La ruedita en Frentes (2026-12-03, avance solo, T-181, R-147).** La fila de un frente donde trabaja una IA lleva la ruedita verde de las pestañas: la de su copia en paralelo, la del avance solo con un paso de ese frente y la del chat del proyecto cuando la IA abre un documento del frente. Se va al terminar. Sigue el resto de PA-I6.
 **PA-I5 hecha (2026-12-03, avance solo).** Al terminar un frente en paralelo, su conversación queda en Anteriores del proyecto, marcada «En paralelo · Galería»; se abre para leer y lo que mandes empieza una conversación nueva en el proyecto. Probadas dos copias de Iridium a la vez: las pruebas con la app abierta pasan en las dos al mismo tiempo; las de Vitest, con las dos suites enteras juntas, tardan el doble y fallan unas 25 de cada lado por tiempo (la PC al máximo), no porque se pisen. Una copia de Iridium ocupa unos 400 MB de verdad (el código, 23 MB, y el Electron que baja cada copia, 370 MB; las librerías son enlaces al almacén de pnpm). Y apareció un error serio, ya arreglado: al terminar, `git worktree remove` entraba en los enlaces de carpeta de `node_modules` y borraba lo que había del otro lado, y dejaba la copia a medio borrar; ahora la borra Iridium sin seguir los enlaces. Sigue PA-I6.
@@ -53,7 +54,10 @@
 - [x] Dos frentes del mismo proyecto a la vez: las copias, el selector, juntar y terminar (T-157, PA-I5, grande, sola)
 - [x] El chat del proyecto se pone al día, el avance solo y Novedades con las copias, y la calidad de la parte 3 (T-157, PA-I6, mediano, sola)
   - [x] La ruedita de Trabajando en la fila de los frentes donde trabaja una IA (T-181, R-147, chico, sola)
-- [ ] Probar un frente en paralelo con el chat del proyecto en uso (T-157, Q-387, chico)
+- [ ] Ponerse al día con el framework, también en el avance solo (T-188, mediano, sola)
+- [ ] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, mediano, sola)
+- [ ] Construir el avance solo en paralelo (T-189, grande; espera Q-401, qué pasa si dos quieren la PC)
+- [ ] Probar el avance solo con frentes en paralelo (T-157, T-189, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -150,5 +154,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Esperar Q-387 (tu prueba de un frente en paralelo con el chat del proyecto en uso). Con todo bien, el paso 9: cerrar el frente (sumar el número del medio del `version`, D-182) y pasarlo a «en operación»; lo que falle, se arregla primero.
-**Leer antes:** la respuesta de Q-387 (`docs/respuestas/`).
+Que el avance solo tome «Ponerse al día» en los proyectos con novedades del framework (T-188); después, la UX y el diseño técnico de abrir frentes en paralelo solo (T-189, D-271).
+**Leer antes:** `trabajo.md` › T-188 y T-189, D-271, este archivo › PA-I6.

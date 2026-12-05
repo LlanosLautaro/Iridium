@@ -4646,3 +4646,30 @@ evision-cola-electron.json` y sale cuando Iridium está.
 4. **La ventana recibe la lista solo si cambió algo.**
 **Motivo:** con los proyectos reales, leerlos todos tardaba 1,7–2,5 s sin carga; con lo recordado, si cambió uno chico es casi nada, si cambió el más pesado (Iridium) 0,6 s, y sin cambios 6 ms (`tools/medir-lista.ts`).
 **Consecuencias:** el orden de la grilla puede tardar hasta 10 minutos en reflejar un commit sin cambios en `docs/`. El control del proyecto más pesado todavía corre en el proceso principal (0,4–0,6 s): si sigue pesando, va a un proceso aparte (T-187).
+
+## D-271 — El avance solo abre frentes en paralelo por su cuenta
+- **Fecha:** 2026-12-04
+- **Ámbito:** frente En paralelo (el avance solo y las copias)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** en Q-387 el usuario no probó **Trabajar en paralelo** y explicó por qué: abrir frentes en paralelo a mano es complejo (hay que vigilar que no choquen), y si hace falta avanzar en paralelo es porque hay mucho por hacer, que es lo que pasa durante el avance solo.
+**Decisión:** el avance solo abre las copias en paralelo por su cuenta cuando un proyecto tiene pasos `sola` en frentes que no comparten nada (su «Toca»), hasta el máximo de «A la vez», y las junta al terminar cada turno. El botón a mano queda para quien lo quiera.
+**Motivo:** lo que ya calcula Iridium (qué frentes pueden ir a la vez y por qué no) es justo lo que el usuario no quiere vigilar.
+**Consecuencias:** T-189 en la ruta de En paralelo (primero la UX y el diseño técnico); la prueba de Q-387 se hace con esto. Con más IA a la vez, dos pueden querer la PC (T-166, Q-401).
+
+## D-272 — La pasada por las ideas del 2026-12-04
+- **Fecha:** 2026-12-04
+- **Ámbito:** general (las ideas de `trabajo.md`)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** el usuario pidió dar una pasada por las ideas sin evaluar o sin aprobar, abrir frentes nuevos o dejar preguntas, y aprobar las que vayan para aprobar.
+**Decisión:**
+1. **Aprobadas, con tamaño** (pueden ir solas): T-142 y T-180 (avisos más claros del control), T-183 (`iridium-control`), T-169 (un script citado en una pregunta, como botón), T-172, T-173 y T-174 (Git: descartar un archivo, ver lo descartado, elegir archivo por archivo), T-163 (el ícono de más en la barra de tareas), T-138 (mensajes en cola, Paridad) y T-170 (miniaturas de Diseño como capturas).
+2. **Frentes nuevos:** Tienda (T-182) y Pantallas por hito (T-94), cada uno empezando por una propuesta que escribe la IA con las opciones para elegir.
+3. **Preguntas:** T-165 en Q-400, T-166 en Q-401, y T-115, T-120 y T-133 juntas en Q-402.
+4. **Descartada:** T-159, repetida (siguen T-184, hecha, y T-187).
+5. **Quedan sin aprobar,** evaluadas, para cuando quieras: T-2 (el lienzo, postergado por D-008), T-15 (LocalSend), T-55 (diagramas), T-73 (un enlace para revisar juntos en el chat), T-74 (el informe de otra persona) y T-93 (su primera parte ya la hace la Demo).
+**Motivo:** lo chico y claro conviene que lo tome el avance solo; lo que cambia cómo se usa Iridium o toca lo privado lo elige el usuario.
+**Consecuencias:** los aprobados de un frente van a su ruta; los del Núcleo llevan `Tamaño:` y el avance solo los toma.

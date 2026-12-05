@@ -450,11 +450,13 @@ Sin cambiar cuándo se verifica: un solo comando de cierre que corre todo y mues
 ## T-93 — Guiar a quien no sabe nada de desarrollo
 Estado: nueva · Idea: usuario · Fecha: 2026-11-20
 Evaluada el 2026-11-26: dos partes: un recorrido guiado de la app (mediano, Inicio o Compartir) y que la IA guíe a alguien sin nociones técnicas con plantillas por requisitos (sincronía celular, web o escritorio), que es grande y va con Plantillas (T-81). No va directo: hay que decidir con vos cuánto se le explica y cuánto se le esconde a esa persona.
+Revisada el 2026-12-04: la primera parte, el recorrido guiado, ya la hace la Demo como guía (D-269); queda la segunda, la IA que guía con plantillas, con T-81.
 
 ## T-94 — Pantallas a medida para algunas partes de los hitos
-Estado: nueva · Idea: usuario · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
+Estado: pendiente · Idea: usuario · Frente: Pantallas por hito · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
 Evaluada el 2026-11-26: un frente nuevo de pantallas por hito; la primera, el tablero MoSCoW del hito 2 (arrastrar casos entre columnas y que quede escrito en 02-definicion.md), es mediana; el frente entero, grande. No va directo: necesita su propuesta y que elijas qué pantalla va primero.
 Hoy un documento largo (como la clasificación MoSCoW de un hito 2) solo se puede leer y contestar con una pregunta: no hay forma cómoda de revisarlo y corregirlo. La idea es sumar cuestionarios o pantallas específicas para ciertas partes de ciertos hitos: por ejemplo, un tablero de decisiones del MVP con columnas (Must, Should, Could, Won't, postergar como idea) donde se arrastran los casos, o una pantalla de métricas para las fases de rendimiento. El usuario lo ve como un frente de mejora grande y casi sin costo.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Pantallas por hito, que empieza por la propuesta (el tablero MoSCoW, primero).
 
 ## T-95 — plugins por proyecto, similares a los mods de claude desktop
 Estado: pendiente · Frente: Plugins · Idea: usuario · Fecha: 2026-11-21
@@ -582,6 +584,7 @@ Hecha el 2026-11-22: la primera vuelta empieza a los 2 s de abrir y el proyecto 
 ## T-115 — Elegir el modo de permisos del SDK
 Estado: nueva · Idea: usuario · Fecha: 2026-11-22
 Evaluada el 2026-11-26: el SDK ya tiene el modo de permisos (hoy Iridium lo fija en «sin confirmaciones»); elegir entre ese y el de solo planificar es chico, pero los modos que piden permiso necesitan mostrar los pedidos en la conversación: mediano. De Paridad, junto con T-120. No va directo: elegí qué modos querés tener.
+Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
 
 ## T-116 — que las consolas vengan dentro de iridium, podríamos colocar un algo que la haga aparecer como hero o como colapsable en algún lugar que no ocupe espacio, admitiría multiples consolas como vscode, podría también estar en la barra inferior o allí simplemente poner el indicador de que está running. De este modo nos ahorramos también que los scripts de iridium estén desplegando consolas en nuevas ventanas
 Estado: hecho · Idea: usuario · Fecha: 2026-11-22
@@ -609,6 +612,7 @@ Hecho el 2026-11-23: la extensión de VS Code estaba desinstalada, pero dejó ci
 ## T-120 — Comandos de Iridium, como /consulta
 Estado: nueva · Idea: usuario · Fecha: 2026-11-22
 Evaluada el 2026-11-26: se puede con los comandos del plugin de Iridium (los muestra la lista de «/» de PA-I1) y el modo de solo planificar del SDK: /consulta lee todo y escribe solo en trabajo.md y estado.md. Chico a mediano, de Paridad, junto con T-115 y T-133. No va directo: elegí qué comandos van primero.
+Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
 
 ## T-121 — cambiar como se nueran las versiones de iridium, usar 1.0.x etc en lugar de codigos alfanumericos
 Estado: hecho · Idea: usuario · Fecha: 2026-11-23 · Frente: Compartir · Origen: D-171
@@ -677,6 +681,7 @@ Pruebas nuevas en `t132-actualizaciones.test.ts` (las dos del ayudante fallan co
 ## T-133 — Sesiones para resolver dudas, no para avanzar
 Estado: nueva · Idea: usuario · Fecha: 2026-11-24
 Evaluada el 2026-11-26: un comando o modo de sesión que recorre los frentes y lo que viene, junta todas las dudas en una conversación y deja los pasos con tamaño y «sola» para que el avance solo siga horas. Mediano, de Frentes, junto con T-120 (/consulta). No va directo: hay que definir con vos cómo termina la sesión y qué deja escrito.
+Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
 
 ## T-134 — un modo de "apagar al finalizar". En configuraciones podríamos determinar una opcion que habilite el display o no de un botón en un chat, al tocar ese botón se configura que la computadora se apagará al terminar la tarea, esto sería independiente de la IA y podría reutilizar el mismo sistema de deteccion de tarea finalizada que usamos para las actualizaciones automáticas, de este modo podemos dejar a claude trabajando e irnos de la casa. Esto trae una ventaja, yo antes le pedía textualmente a claude que apague la pc al acabar cuando debía irme, pero si quería hacer que la apague y estaba a mitad de trabajo ya no tenía forma de hacerlo(ahora recuero que podemos añadir la funcionalidad de "en cola" para los mensajes, promts que van luego de que termine de hacer lo que est´ahora, es parte de paridad creo) e interrumpirla o pasarle otro prompt en cola pues cagaría contexto innecesario, esta funcionalidad evita todo eso, no gasta uso en lo más minimo tampoco
 Estado: hecho · Idea: usuario · Fecha: 2026-11-24 · Origen: D-195
@@ -704,9 +709,10 @@ Estado: hecho · Frente: Núcleo · Idea: IA · Fecha: 2026-11-24
 Dos armados corrieron juntos en `release/nueva` y quedó puesta una app sin los archivos de Electron (Iridium.exe se cerraba al abrir). Ahora `actualizar.ps1` arma de a uno por carpeta y `cambiar-version.ps1` no pone una versión incompleta (sigue la de antes). En los commits del 2026-11-24 figura como T-133, número que ya tenía una idea tuya. El 2026-11-25, la suite entera mostró 10 pruebas de las actualizaciones en rojo por ese cambio (sus versiones de muestra no tenían los archivos de Electron): ahora los tienen, y una prueba nueva mira que una versión incompleta no se pone.
 
 ## T-138 — Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina
-Estado: nueva · Idea: IA · Fecha: 2026-11-25 · Origen: T-134
+Estado: pendiente · Idea: IA · Frente: Paridad · Fecha: 2026-11-25 · Origen: T-134
 Evaluada el 2026-11-26: lo escrito con la IA trabajando queda en el cuadro como «en cola» y sale solo al terminar el turno, con forma de sacarlo o editarlo antes. Mediano, de Paridad. Puede ir directo a hacerse una vez aprobada.
 Lo mencionaste en T-134: escribir el próximo pedido con la IA a mitad de un trabajo y que Iridium lo mande solo al terminar el turno, sin interrumpirla. Sería parte de Paridad (Claude Code lo tiene).
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). En la ruta de Paridad.
 
 ## T-139 — Pasar al framework también queda citado en la conversación
 Estado: hecho · Idea: IA · Fecha: 2026-11-25 · Origen: D-196 · Tamaño: chico, sola
@@ -728,9 +734,10 @@ Mientras la IA trabaja, el paso dice «Buscando» o «Editando código» en vez 
 Hecho el 2026-12-03: el último grupo de herramientas dice qué hace la IA ahora («Corriendo las pruebas» `pnpm test` · 2 antes), con Claude y con Codex; se mira en Q-378.
 
 ## T-142 — El control avisa de una línea **Ejecutar:** que no se lee como script
-Estado: nueva · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola
+Estado: pendiente · Idea: IA · Fecha: 2026-11-25 · Origen: otro proyecto, su Q-1 · Tamaño: chico, sola
 Evaluada el 2026-11-27: chico, del Núcleo (el framework y su control, D-086). Puede ir directo a hacerse, sin nada tuyo: la regla en el control con su prueba y la frase en `SKILL.md` › Los scripts. Lo de pedir permiso de administrador desde un botón es otra idea, aparte, y esa sí necesita que decidas si vale la pena.
 En otro proyecto, `docs/scripts.md` tenía `**Ejecutar:** \`powershell … compactar-wsl.ps1\` (en una terminal de administrador)`: el texto después del comando hace que el lector no lo tome como script (pide que la línea termine en la comilla), y Scripts dijo «no tiene scripts con una línea Ejecutar:» sin que el control avisara. Fallé yo al escribirla (la explicación iba en la descripción), pero el framework no lo dice y el control solo revisa los scripts que ya se leyeron. Qué haría falta: que el control marque una línea que empieza con **Ejecutar:**/**Abrir:** y no se lee («lo que sigue al comando va en la descripción»), y una frase en `SKILL.md` › Los scripts: la línea de acción lleva solo el comando, nada después. Aparte: un script que necesita administrador no tiene forma de pedirlo desde el botón; allí lo resolví con un script que se vuelve a abrir pidiendo permiso.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-143 — Un catálogo de estilos y de movimiento para los design systems
 Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-25 · Origen: Q-299, D-216
@@ -810,8 +817,9 @@ Cambiado por Q-346: el framework dice qué toca cada frente (carpetas, archivos,
 Una sección corta en `SKILL.md`: dividir por contexto y no por rol, un verificador con criterios concretos y tope de vueltas para cerrar cada iteración, flujos dinámicos solo para auditorías grandes (calidad, el control en todos los proyectos), cada agente en paralelo dueño de sus archivos. Con su novedad. Chico.
 
 ## T-159 — La PC lenta e Iridium que se cierra solo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Estado: descartado · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-02: el registro de hoy lo confirma: varios «Arranca Iridium» sin un «Cierra» antes (11:41, 13:27, 14:17, 14:39, 16:08), o sea cierres que no pasaron por el cierre normal, y no dice por qué ni qué quedaba corriendo. Primero, sumar al registro el motivo de cada caída (la ventana o un proceso que se cae, un error sin atrapar) y, cada pocos minutos con la PC cargada, cuántos procesos hijos siguen vivos (Claude Code, node, pruebas) y el procesador; con un par de casos se arregla la causa. Mediano, del núcleo; la parte de los registros puede ir sola, el arreglo espera esos casos.
+Descartada el 2026-12-04: repetida. Los registros de cada caída se sumaron con T-184 (hecha) y lo lento con varias IA sigue en T-187.
 
 ## T-160 — Las novedades como changelog en Acerca de y en cada proyecto
 Estado: pendiente · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
@@ -826,8 +834,9 @@ Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132 · Tamaño: chico
 El 2026-12-02 a las 13:35 «Continuar» quedó apretado varios segundos antes de que la IA arrancara. Antes de mandar, Iridium espera a que el proyecto esté al día con GitHub (D-172, hasta 15 s) y en ese momento corrían la sincronización sola (T-153) y armados de otros proyectos; el registro no dice cuánto esperó ni dónde. Desde 1.7.x el registro anota cada espera de más de 2 s («Mandar: … esperó N s a ponerse al día»). Con un par de casos registrados se ve si es GitHub o el arranque de Claude Code y se arregla lo que sea.
 
 ## T-163 — Un ícono de más en la barra de tareas
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Tamaño: chico, sola
 Evaluada el 2026-12-02: el proceso principal no le dice a Windows con qué identidad corre (el «AppUserModelID», que tendría que ser el mismo `com.lautaro.iridium` del instalador), y Windows no junta la ventana con el ícono anclado. Chico, del núcleo; el arreglo puede ir solo, pero ver que quedó un solo ícono es una prueba del usuario con Iridium anclado.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). El arreglo va solo; ver que quedó un solo ícono es una prueba tuya, con Iridium anclado.
 
 ## T-164 — Aprobar una prueba provisionalmente
 Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-12-02 · Origen: Q-352, D-230
@@ -837,10 +846,12 @@ Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalme
 ## T-165 — Que los proyectos abran frentes para el avance solo
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
+Se elige en Q-400.
 
 ## T-166 — Varias IA usando la PC a la vez
 Estado: nueva · Idea: usuario · Fecha: 2026-12-02
 Evaluada el 2026-12-03: es real: cada conversación con «Usar la PC» arranca su propio Windows-MCP y nada impide que dos (el avance solo, una copia en paralelo y tu chat) muevan el mouse y escriban a la vez. Haría falta que Iridium dé la PC a una sola por vez (la otra espera o se le avisa que está ocupada) y que se vea quién la tiene; mediano, del frente Paridad (Usar la PC), y cruza con En paralelo. Necesita que elijas qué pasa con la segunda: esperar, avisar o no prestarle la PC.
+Se elige en Q-401: con el avance solo abriendo frentes en paralelo (D-271) va a pasar más seguido.
 
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
@@ -851,14 +862,16 @@ Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02 · Or
 Pedido al probar el avance solo: «en el historial de chats algo que diferencie un chat empezado solo de uno empezado por el humano; el ícono del robotito estaría bien». Hecho el 2026-12-02: en Conversaciones anteriores, la que empezó el avance solo o el arranque del período dice «Empezada sola» con el robot, como Frentes.
 
 ## T-169 — Un script citado en una pregunta, como botón para correrlo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-02 · Origen: R-139
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-02 · Origen: R-139 · Tamaño: chico, sola
 Evaluada el 2026-12-02: chico, del Núcleo (la Bandeja). Cuando una pregunta dice «scripts.md › <nombre>» y ese nombre es un script de `docs/scripts.md` con su línea **Ejecutar:** o **Abrir:**, la Bandeja lo muestra como un botón que lo corre, como en Scripts; si el nombre no está, queda el texto. Puede ir sola una vez aprobada.
 Comentado en la Revisión: «cuando lo que se cita es un script válido de la lista de scripts estaría bien que apareciera aquí como botón para simplificar las cosas».
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-170 — Las miniaturas de Diseño, como capturas que se ponen al día solas
-Estado: nueva · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
+Estado: pendiente · Idea: usuario · Frente: Diseño · Fecha: 2026-12-02 · Origen: R-140
 Evaluada el 2026-12-02: mediano, del frente Diseño. Hoy cada miniatura es la maqueta viva achicada, y con muchas tardan en aparecer. La idea: Iridium saca una captura de cada maqueta y muestra la imagen; cuando cambia el archivo de la maqueta (o los tokens y las piezas), la vuelve a sacar. Lo agrandado sigue vivo. Hay que ver cuánto se gana con las maquetas reales antes de elegir; necesita tu visto bueno.
 Comentado en la Revisión: «transformar las miniaturas en capturas normales… se renderiza la pantalla y se transforma a imagen, mostrando eso como miniatura, se actualizaría sola cuando cambie el código de la pantalla».
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). En la ruta de Diseño: primero se mide cuánto se gana con las maquetas reales.
 
 ## T-171 — Quedarme con lo de la nube, sin la IA
 Estado: hecho · Fecha: 2026-12-02 · Origen: D-239
@@ -866,16 +879,19 @@ Pedido: «no tenemos forma manual de solucionar cuando hay conflictos de git… 
 Hecho el 2026-12-02: en Git, cuando esta PC tiene commits sin subir o algo que choca con lo que baja, aparece «Quedarme con lo de la nube». Con su confirmación, el proyecto queda igual que GitHub; lo de esta PC queda guardado aparte (una rama `iridium-respaldo-…` y un stash) por si la IA lo tiene que recuperar.
 
 ## T-172 — Descartar los cambios de un archivo
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico
+Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
 Evaluada el 2026-12-02: en Git › Cambios, al pasar el mouse por un archivo, «Descartar» (como VS Code), con confirmación: vuelve ese archivo a como está en el último commit, sin tocar los demás. Para cuando solo un archivo estorba. Chico, del Núcleo; puede ir solo una vez aprobada.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-173 — Ver y recuperar lo descartado
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico
+Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
 Evaluada el 2026-12-02: Quedarme con lo de la nube guarda lo de esta PC aparte, pero hoy solo la IA lo encuentra. En Git, una lista «Guardado aparte» con cada respaldo (fecha y qué tenía), con «Recuperar» (lo vuelve a poner como cambios sin commit) y «Borrar». Chico, del Núcleo; puede ir solo una vez aprobada.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-174 — Elegir, archivo por archivo, lo mío o lo de la nube
-Estado: nueva · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano
+Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano, sola
 Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-175 — Trabajar con OpenAI (Codex) además de Claude
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
@@ -904,9 +920,10 @@ Hoy una tarjeta sin preguntas ni robot se ve igual si el avance solo está apaga
 Hecho el 2026-12-03 (el avance solo): al pasar el mouse por una tarjeta, debajo de lo que sigue, dice por qué no avanza sola: apagada en Ajustes, en el proyecto o en el frente, en pausa, lo que sigue te espera (Q-n), te necesita (sin `sola`), está sin evaluar (sin tamaño) o es de un tamaño que Ajustes no deja; el lector de pantalla también lo oye. Con el avance solo apagado en Ajustes o en el proyecto, arriba del frente un aviso «Avance solo apagado» con **Prender** y **Ajustes**, solo si prendido tomaría algo. Se mira en Q-381.
 
 ## T-180 — Que el control diga qué sobra en la línea de una pregunta
-Estado: nueva · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258)
+Estado: pendiente · Idea: IA · Fecha: 2026-12-03 · Origen: investigación de la Demo (D-258) · Tamaño: chico, sola
 Con `- **Q-1 — ¿La lista guarda lo anotado al cerrar?** (decisión)`, el control dice «el ítem no empieza con `**Q-n — título**`», que es cierto a medias: empieza bien y le sobra el «(decisión)» del final. Haiku lo recibió tres veces y no lo encontró. Que el aviso nombre lo que sobra o lo que falta («sobra «(decisión)» después de la negrita: el tipo va en la línea `Tipo:`») ayuda a cualquier modelo chico, no solo a la demo.
 Evaluada el 2026-12-03: que el aviso del control de una pregunta mal escrita compare la línea con el formato y nombre lo que sobra o lo que falta, con sus pruebas (y lo mismo en los otros avisos de la forma «no empieza con…»). Chico, del Núcleo (el control); puede ir directo, sin nada tuyo.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-181 — La ruedita de Trabajando en los frentes donde trabaja una IA
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-03 · Origen: R-147
@@ -914,12 +931,14 @@ Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frent
 Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA trabaja en este frente» al pasar el mouse y para el lector de pantalla. El frente de cada IA: el de su copia en paralelo, el del paso del avance solo, o, en el chat del proyecto, el del último documento de un frente (`docs/modulos/<frente>/`) que abrió; se va al terminar.
 
 ## T-182 — Una tienda pública para las apps de Iridium
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04 · Tamaño: grande
+Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-04
 Evaluada el 2026-12-04: tiene sentido como un frente nuevo, cerca de Compartir: un repo público común donde cada proyecto publica su app (con su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Grande; antes necesita que elijas qué se publica (la app armada, el proyecto entero o también plugins), dónde vive el repo y quién puede subir, y cómo se cuida que no salga nada privado (D-082).
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Tienda, que empieza por una propuesta con opciones para lo que tenés que elegir.
 
 ## T-183 — Que la IA de cada proyecto corra el control
-Estado: nueva · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
 Evaluada el 2026-12-04: la IA de otro proyecto no pudo correr el control de Iridium a mitad del turno y revisó a mano. Haría falta un comando `iridium-control` junto a `iridium-numero`, que corra el mismo control de fin de turno sobre la carpeta y diga qué está mal, y que el framework lo nombre (sobre todo al pasar un proyecto al framework). Mediano, del Núcleo (el control y el framework); puede ir solo una vez aprobada.
+Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
 ## T-184 — Iridium se cerró solo y cargó el procesador
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Origen: R-151 · Tamaño: chico
@@ -940,3 +959,24 @@ Hecho el 2026-12-04: el botón **Cerrar cuando termine** sale en el cuadro cuand
 ## T-187 — Iridium lento con varias IA
 Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-393 · Tamaño: mediano
 La fase de optimización con muchas IA a la vez. Primera tanda hecha el 2026-12-04 (D-270): la lista de proyectos relee solo los que cambiaron (tardaba de 5 a 25 s en cada cambio, con el proceso principal ocupado). Sigue, midiendo antes con varias IA a la vez: el control del proyecto más pesado en un proceso aparte si todavía pesa; lo que hace la ventana con muchas conversaciones en vivo (cada una manda cada paso); y la sospecha del usuario de procesos que quedan corriendo (Q-393): el 2026-12-04 no había ninguno huérfano, todos eran de IA en marcha o de un armado de Abrir.
+Q-397 (2026-12-04): las tarjetas se ponen al día solas, bien; cambiar de sección o de proyecto sigue lento con varias IA, y al abrir Iridium cargar los proyectos también tarda. Sigue: medir el arranque y el cambio de sección con varias IA a la vez.
+
+## T-188 — Ponerse al día, también en el avance solo
+Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04
+Evaluada el 2026-12-04: que el avance solo tome «Ponerse al día» en un proyecto con novedades del framework sin aplicar, como un paso más, cuando no hay nadie trabajando en él. Mediano, de En paralelo (donde vive el avance solo); va solo.
+
+## T-189 — El avance solo abre frentes en paralelo
+Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271
+Tu nota en Q-387: que los frentes en paralelo arranquen solos durante el avance solo, sin abrirlos a mano ni vigilar que no choquen. Cuando un proyecto tiene pasos `sola` en frentes que no comparten nada (su «Toca»), el avance solo abre una copia por frente, hasta el máximo de «A la vez», y las junta al terminar. Primero la UX y el diseño técnico; la prueba de Q-387 se hace con esto.
+
+## T-190 — Textos de la demo, más cortos y claros
+Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
+Tu nota en Q-394: los globos tienen que ser más concisos y claros, sin mucho texto pero sin tratar a la persona como tonta. Investigar cómo se escriben las guías de primera vez (recorridos con globos) y reescribir el cartel y los once globos con eso; lo aprendido, en `research/`.
+
+## T-191 — El resalte de la demo: una bolita con estela
+Estado: pendiente · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
+En lugar del borde que late, una bolita que recorre el borde de lo que hay que tocar, dejando una estela corta de bolitas. Primero en la maqueta; con «reducir movimiento» de Windows, queda quieto.
+
+## T-192 — Apagar al terminar ofrece también cerrar Iridium
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-396, T-186 · Tamaño: chico, sola
+Tu nota en Q-396: «Cerrar cuando termine» tiene que ser una opción del botón de apagar al terminar de la conversación: al tocarlo aparecen las dos, Apagar la PC o Cerrar Iridium. Después se vuelve a probar lo de Q-396.

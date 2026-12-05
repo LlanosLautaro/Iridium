@@ -3,6 +3,7 @@
 **Tipo:** sección (un «Claude Design» local dentro de Iridium; T-5, D-102)
 **Última actualización:** 2026-11-27
 **Nivel de protección:** hereda P2.
+**Toca:** `src/renderer/secciones/proyecto/diseno/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -45,6 +46,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Medir la calidad de Diseño: el teclado en el lienzo, la primera fila en menos de un segundo y las maquetas que quedaban vivas al salir
 - [x] Docs: los archivos de la raíz en un grupo aparte y todas las carpetas con nombre (T-105, Q-314)
 - [x] Decidir si se aclara el borde de los controles, a 1,9:1 (queda así, Q-313 B, D-205)
+- [ ] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

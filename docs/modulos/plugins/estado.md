@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-04, la vista propia probada (Q-392):** las cuatro cosas bien: la lista con sus íconos y el diseño de Iridium, los botones arriba, la confirmación con el cuadro de Iridium y los avisos por encima. Sigue el lanzamiento, que puede ir solo.
 **PG-I3 hecha (2026-12-04, D-268), la vista propia; espera tu prueba, Q-392:** un plugin con `"vista": "propia"` dibuja su propia pantalla en su sección (imágenes, íconos, tablas), debajo de la cabecera con sus botones. Arranca con el diseño de Iridium cargado: con sus clases se ve igual que el resto. Los avisos, menús y cuadros de Iridium quedan encima; para lo que no tiene vuelta atrás pide confirmación con el cuadro de Iridium (`$.confirmar`). El encierro es el mismo: probado con la app abierta, no llega a internet ni a Node. Si la IA cambia su código, la pantalla se recarga sola con lo nuevo. La guía de plugins del framework ya lo explica, con un ejemplo.
 **Tus pruebas, bien, y la vista propia elegida (2026-12-04, Q-389, Q-390, Q-391 A, D-268):** los plugins de botones y el panel con «Pruebas» andan como se pedía. Con Q-391 elegiste que un plugin pueda dibujar su propia pantalla (imágenes, íconos, tablas), con los colores y las piezas de Iridium ya cargados: la definición, la UX y el diseño técnico quedaron ajustados (`diseno-tecnico.md` › La vista propia). Sigue PG-I3; el lanzamiento, después.
 **Calidad hecha (2026-12-04, D-267); esperan tus pruebas, Q-389 y Q-390:** probé con la app abierta por dónde podría salir un plugin a internet sin permiso. Por casi todos los caminos no sale, pero **por WebRTC sí salía** (el mecanismo de las videollamadas del navegador: mandó paquetes a un servidor de prueba). Ya está cerrado y la prueba lo vigila. El panel ahora se entiende con lector de pantalla (los títulos, el estado de cada fila, de qué fila es cada «Quitar», el aviso cuando termina un botón) y el cuadro de confirmar se maneja entero con el teclado. Medido: cada plugin despierto ocupa unos 110 MB; con cuatro, Iridium suma unos 440 MB, y el quinto duerme al más quieto. Sigue el lanzamiento, cuando apruebes Q-389 y Q-390.
@@ -44,8 +45,8 @@
 - [x] Probar los plugins de botones y los de código (T-95, Q-389, Q-390)
 - [x] Elegir si un plugin dibuja su propia pantalla (T-95, Q-391 A, D-268)
 - [x] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, D-268)
-- [ ] Probar la vista propia con un plugin de verdad (T-95, Q-392, chico)
-- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades, después de aprobar Q-392 (T-95, chico)
+- [x] Probar la vista propia con un plugin de verdad (T-95, Q-392)
+- [ ] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -80,5 +81,5 @@
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
 
 ## Próximo paso
-Espera tu prueba de la vista propia (Q-392); el lanzamiento va sin `sola` hasta entonces (el avance solo lo había tomado el 2026-12-04 y no lo hizo: sin la prueba no se lanza). Aprobada, el lanzamiento: subir el número del medio de la versión, cerrar el frente y anotarlo en Novedades.
-**Leer antes:** la respuesta de Q-392.
+Lanzar el frente: subir el número del medio del `version` (D-182), pasar el frente a «en operación», cerrar T-95 y anotarlo en Novedades.
+**Leer antes:** este archivo › Ruta.

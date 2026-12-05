@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (rehecha como guía con Q-388, D-269; las maquetas esperan Q-394) | `ux.md` |
+| 4. UX | en curso (rehecha como guía con Q-388, D-269; en Q-394, textos más cortos y otro resalte: T-190, T-191) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-04, tu mirada a la guía (Q-394):** la vuelta por Frentes, Ideas, Docs y Git sirve. Los textos tienen que ser más concisos y claros, sin tratar a la persona como tonta, investigando cómo se escriben estas guías (T-190), y el resalte pasa a una bolita que recorre el borde con su estela (T-191). Las demás casillas se vuelven a mirar con eso.
 **2026-12-04, la corrida con ideas libres** (avance solo, D-269 › 7): la ficha Demo ya está escrita (`core/demo-pedidos.ts`, la que usará la app) y corrió de verdad con tres ideas (panadería, banda, recetas) en Haiku y en Luna: las seis al primer intento, sin un aviso del control; preguntas sobre la idea con su formato, y con Continuar la página según lo elegido y la prueba con casillas. Haiku, hasta 94 s y casi nada del período de 5 horas; Luna, hasta 111 s y 1 % del mes gratis por corrida. Una vez Luna hizo una sola pregunta: el globo del paso 6 dice «Ya contestaste» en vez de «Contestaste las dos». La corrida de la panadería con Haiku queda para la grabada (`corrida/libres/`).
 **2026-12-04, la demo como guía** (Q-388, R-148, R-149, D-269): las maquetas confundían, así que la demo pasó a ser una guía que va diciendo qué tocar, en dos partes. «Tu primer proyecto»: la persona crea su proyecto con Nuevo proyecto, le cuenta su idea a la IA en el chat (con la ficha Demo adjunta, que le pide algo chico), ve a la IA trabajar, contesta las preguntas sobre su idea, toca Continuar y prueba la página. «Conocer Iridium»: toca Frentes, Ideas, Docs y Git, y en cada una el globo dice para qué sirve. Lo que hay que tocar late en el acento. La grabada usa una idea de ejemplo (una panadería). `ux.md` y las once maquetas rehechas; el diseño técnico, ajustado. Se miran en Q-394.
 **2026-12-03, el diseño técnico** (avance solo, D-264): la demo es un guía que mira lo que ya pasa en Iridium (el proyecto creado con Nuevo proyecto, la pregunta en `estado.md`, la respuesta en `docs/respuestas/`) y mueve el globo; no tiene un camino propio para conversar ni contestar. La versión grabada es un tercer motor detrás del repartidor (`grabada:`, como `codex:`) que escribe los archivos de la corrida de Haiku; el Claude falso de las pruebas usa el mismo guion, así la prueba automática recorre la demo entera sin gastar y falla con el nombre de la marca `data-demo` que falte. El estado va en `demo.json` (de cada PC) y la marca del proyecto en su ficha (`"demo": true`). Tres iteraciones: DE-I1 en vivo, DE-I2 la grabada y los cortes, DE-I3 Capacidades y lo que falta. De paso, las historias de `ux.md` pasan a `DE-H`, el prefijo del frente.
@@ -40,7 +41,10 @@
 - [x] Aprobar la definición y cuándo se ofrece sola (Q-384, D-261)
 - [x] Las maquetas de la demo, paso a paso, con el cartel de Inicio y la capacidad en Ajustes › Capacidades (T-82, mediano, sola)
 - [x] Mirar las maquetas (T-82, Q-388: rehacerlas como guía, D-269)
-- [ ] Mirar las maquetas de la guía (T-82, Q-394, chico)
+- [x] Mirar las maquetas de la guía (T-82, Q-394: la vuelta por las secciones, bien; los textos, más cortos, y otro resalte)
+- [ ] Rehacer los textos de la guía, más cortos y claros, con lo que se sabe de escribir estas guías (T-190, mediano, sola)
+- [ ] El resalte: una bolita que recorre el borde con su estela (T-191, chico, sola)
+- [ ] Mirar los textos y el resalte nuevos (T-82, chico)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
@@ -65,5 +69,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Espera Q-394 (mirar las maquetas de la guía). Con Q-394 contestada, pasar el paso 4 a hecho y construir DE-I1 (la ficha ya está en `core/demo-pedidos.ts`).
-**Leer antes:** `respuestas/Q-394.md`, `modulos/demo/diseno-tecnico.md` › Ajustes de D-269, D-269.
+Rehacer los textos de la guía (T-190): investigar cómo se escriben los recorridos de primera vez, anotarlo en `research/` y reescribir el cartel y los globos en las maquetas; después, el resalte (T-191) y una `Q-n` para mirarlos.
+**Leer antes:** `respuestas/Q-394.md`, `modulos/demo/ux.md`, D-269.
