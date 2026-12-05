@@ -515,3 +515,66 @@
   color: var(--texto-3);
   font-size: var(--tam-chico);
 }
+
+/* Elegir archivo por archivo (T-174): al lado de Quedarme con lo de la nube; el cuadro, más ancho para las rutas, con
+   la lista de los archivos que chocan y en cada uno las dos opciones, una al lado de la otra. */
+.git-resolver {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--esp-2);
+}
+/* Doble, para ganarle al ancho de la pieza del cuadro. */
+.elegir-archivos.elegir-archivos {
+  width: min(var(--ancho-lectura), 92vw);
+  max-height: 86vh;
+}
+.elegir-todos {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}
+.elegir-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.elegir-archivo {
+  margin: 0;
+  padding: var(--esp-3);
+  min-width: 0;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+}
+.elegir-lados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--esp-4);
+  margin-top: var(--esp-2);
+}
+.elegir-archivo legend {
+  max-width: 100%;
+  padding: 0 var(--esp-1);
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.elegir-archivo legend .nombre {
+  color: var(--texto);
+}
+.elegir-archivo legend .ruta {
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.elegir-lados .expl {
+  overflow-wrap: anywhere;
+}

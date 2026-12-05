@@ -6,7 +6,13 @@ import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ResultadoGit, SincroniaGit } from '../../compartido/puente'
+import type {
+  ArchivoQueChoca,
+  ChoquesGit,
+  EleccionArchivo,
+  ResultadoGit,
+  SincroniaGit,
+} from '../../compartido/puente'
 import { mensajeSugerido } from '../../compartido/sincronia'
 import { esHashValido, estadoDe } from '../core/git'
 import { ladosDe, motivoAlGuardar, motivoAlJuntar, motivoDeRed, queTraer } from '../core/sincronia'
@@ -26,7 +32,12 @@ interface Salida {
 class SinPrograma extends Error {}
 
 /** Corre `git` y devuelve el código, la salida y el error (no falla por un código distinto de 0). */
-function correr(carpeta: string, args: string[], interactivo: boolean): Promise<Salida> {
+function correr(
+  carpeta: string,
+  args: string[],
+  interactivo: boolean,
+  extra: Record<string, string> = {},
+): Promise<Salida> {
   return new Promise((listo, fallo) => {
     execFile(
       'git',
@@ -47,6 +58,7 @@ function correr(carpeta: string, args: string[], interactivo: boolean): Promise<
           // Un merge no abre el editor para el mensaje.
           GIT_MERGE_AUTOEDIT: 'no',
           GIT_EDITOR: 'true',
+          ...extra,
         },
       },
       (e, texto, error) => {
@@ -299,6 +311,226 @@ export async function quedarmeConElRemoto(ruta: string, ahora = new Date()): Pro
     if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
     return mal(e instanceof Error ? e.message : String(e))
   }
+}
+
+/**
+ * Lo de esta PC como un commit (T-174): HEAD si no hay cambios sin commit; si hay, un commit suelto encima de HEAD con
+ * la carpeta tal cual (también los archivos nuevos; lo ignorado no), armado con un índice aparte para no tocar el de
+ * git. No mueve la rama ni cambia la carpeta. Con un merge a medias, HEAD: lo de la carpeta son las marcas del choque.
+ */
+async function fotoDeEstaPc(ruta: string): Promise<{ commit: string; sinCommit: string[] } | string> {
+  const head = (await correr(ruta, ['rev-parse', '--verify', '-q', 'HEAD'], false)).texto.trim()
+  if (!head) return 'Todavía no hay ningún commit en esta PC.'
+  if (await juntandoAMedias(ruta)) return { commit: head, sinCommit: [] }
+  const estado = await correr(
+    ruta,
+    ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all'],
+    false,
+  )
+  if (estado.codigo !== 0) return motivoAlGuardar(estado.error)
+  const sinCommit = estadoDe(estado.texto).map((a) => a.ruta)
+  if (sinCommit.length === 0) return { commit: head, sinCommit }
+  const indice = (await correr(ruta, ['rev-parse', '--git-path', 'iridium-junta.index'], false)).texto.trim()
+  const env = { GIT_INDEX_FILE: join(ruta, indice) }
+  try {
+    for (const args of [
+      ['read-tree', 'HEAD'],
+      ['add', '--all'],
+    ]) {
+      const r = await correr(ruta, args, false, env)
+      if (r.codigo !== 0) return motivoAlGuardar(r.error)
+    }
+    const arbol = await correr(ruta, ['write-tree'], false, env)
+    if (arbol.codigo !== 0) return motivoAlGuardar(arbol.error)
+    const c = await correr(
+      ruta,
+      [
+        'commit-tree',
+        arbol.texto.trim(),
+        '-p',
+        head,
+        '-m',
+        'Cambios de esta PC sin commit, antes de juntar con la nube',
+      ],
+      false,
+    )
+    if (c.codigo !== 0) return motivoAlGuardar(c.error)
+    return { commit: c.texto.trim(), sinCommit }
+  } finally {
+    await rm(join(ruta, indice), { force: true })
+  }
+}
+
+/**
+ * `git merge-tree --write-tree --name-only -z`: el árbol juntado (con marcas en lo que choca) y los archivos que
+ * chocan. Null si git no lo pudo calcular (uno viejo).
+ */
+export function juntadoDe(codigo: number, salida: string): { arbol: string; chocan: string[] } | null {
+  if (codigo !== 0 && codigo !== 1) return null
+  const [lista = ''] = salida.split('\0\0')
+  const [arbol = '', ...chocan] = lista.split('\0').filter(Boolean)
+  if (!/^[0-9a-f]{40,64}$/.test(arbol)) return null
+  return { arbol, chocan: codigo === 1 ? [...new Set(chocan)] : [] }
+}
+
+/** Lo común antes de comparar con la nube (T-174): rama, remoto y lo de la nube traído. Un texto si no se puede. */
+async function listoParaJuntar(ruta: string, interactivo: boolean): Promise<string | null> {
+  if (!(await tieneRepo(ruta))) return 'El proyecto no tiene git.'
+  const rama = (await correr(ruta, ['branch', '--show-current'], false)).texto.trim()
+  if (!rama)
+    return 'No hay una rama elegida (se está mirando un commit suelto): pedile a la IA que lo arregle.'
+  if (!(await sigueAlRemoto(ruta))) return 'Esta rama no está en el remoto: no hay con qué juntar.'
+  const fallo = await fetch(ruta, interactivo)
+  return fallo ? motivoDeRed(fallo.error).motivo : null
+}
+
+/** Un lado de un archivo que choca: si lo tiene y el último commit que lo tocó desde donde se separaron. */
+async function ladoDe(ruta: string, base: string, punta: string, archivo: string) {
+  const existe = (await correr(ruta, ['cat-file', '-e', `${punta}:${archivo}`], false)).codigo === 0
+  const log = await correr(
+    ruta,
+    ['log', '-1', '--format=%ct%x09%s', base ? `${base}..${punta}` : punta, '--', `:(literal)${archivo}`],
+    false,
+  )
+  const [cuando = '', ...mensaje] = log.texto.trim().split('\t')
+  return {
+    existe,
+    sinCommit: false,
+    mensaje: mensaje.join('\t') || null,
+    fecha: cuando ? Number(cuando) * 1000 : null,
+  }
+}
+
+/**
+ * Los archivos que cambiaron esta PC (con sus commits y sus cambios sin commit) y la nube a la vez (T-174), para
+ * elegir en cada uno el entero de un lado. Trae lo de la nube; no toca la carpeta ni la rama.
+ */
+export async function choquesConLaNube(ruta: string): Promise<ChoquesGit> {
+  try {
+    const no = await listoParaJuntar(ruta, true)
+    if (no) return { tipo: 'error', mensaje: no }
+    const foto = await fotoDeEstaPc(ruta)
+    if (typeof foto === 'string') return { tipo: 'error', mensaje: foto }
+    const r = await correr(
+      ruta,
+      ['merge-tree', '--write-tree', '--name-only', '-z', foto.commit, '@{u}'],
+      false,
+    )
+    const j = juntadoDe(r.codigo, r.texto)
+    if (!j)
+      return { tipo: 'error', mensaje: 'El git de esta PC es muy viejo para comparar archivo por archivo.' }
+    const base = (await correr(ruta, ['merge-base', 'HEAD', '@{u}'], false)).texto.trim()
+    const sinCommit = new Set(foto.sinCommit)
+    const archivos: ArchivoQueChoca[] = []
+    for (const a of j.chocan) {
+      const mio = await ladoDe(ruta, base, foto.commit, a)
+      if (sinCommit.has(a)) Object.assign(mio, { sinCommit: true, mensaje: null, fecha: null })
+      archivos.push({ ruta: a, mio, nube: await ladoDe(ruta, base, '@{u}', a) })
+    }
+    return { tipo: 'ok', archivos, sinCommit: foto.sinCommit.length }
+  } catch (e) {
+    if (e instanceof SinPrograma) return { tipo: 'error', mensaje: 'No se encontró git en la PC.' }
+    return { tipo: 'error', mensaje: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/**
+ * Juntar eligiendo archivo por archivo (T-174): junta lo de esta PC (los cambios sin commit, en un commit propio) con
+ * lo de la nube; de cada archivo que choca queda el entero del lado elegido, lo demás se junta solo, y se sube. Nada
+ * se pierde: lo de los dos lados queda en el historial. Si aparece un archivo que choca sin elegir (algo cambió desde
+ * que se miró), no toca nada.
+ */
+export async function juntarEligiendo(
+  ruta: string,
+  elecciones: Record<string, EleccionArchivo>,
+): Promise<ResultadoGit> {
+  try {
+    const no = await listoParaJuntar(ruta, true)
+    if (no) return mal(no)
+    // Lo que quedó a medias (un merge o un rebase que chocó) se deshace: se vuelve a juntar con lo elegido.
+    if (await juntandoAMedias(ruta)) await correr(ruta, ['merge', '--abort'], false)
+    if (existsSync(join(ruta, '.git', 'rebase-merge')) || existsSync(join(ruta, '.git', 'rebase-apply')))
+      await correr(ruta, ['rebase', '--abort'], false)
+    const foto = await fotoDeEstaPc(ruta)
+    if (typeof foto === 'string') return mal(foto)
+    const nube = (await correr(ruta, ['rev-parse', '@{u}'], false)).texto.trim()
+    const yaEsta = await correr(ruta, ['merge-base', '--is-ancestor', nube, foto.commit], false)
+    let nuevo: string
+    const deCadaLado = { mio: 0, nube: 0 }
+    if (yaEsta.codigo === 0) nuevo = foto.commit
+    else {
+      const r = await correr(
+        ruta,
+        ['merge-tree', '--write-tree', '--name-only', '-z', foto.commit, nube],
+        false,
+      )
+      const j = juntadoDe(r.codigo, r.texto)
+      if (!j) return mal('El git de esta PC es muy viejo para juntar archivo por archivo.')
+      const faltan = j.chocan.filter((a) => !elecciones[a])
+      if (faltan.length > 0)
+        return mal(
+          `Desde que abriste la lista cambió algo: ${faltan.length === 1 ? `${faltan[0]} también choca` : `${faltan.length} archivos más chocan`}. No se tocó nada; volvé a abrir Elegir archivo por archivo.`,
+        )
+      const indice = (
+        await correr(ruta, ['rev-parse', '--git-path', 'iridium-junta.index'], false)
+      ).texto.trim()
+      const env = { GIT_INDEX_FILE: join(ruta, indice) }
+      try {
+        const leido = await correr(ruta, ['read-tree', j.arbol], false, env)
+        if (leido.codigo !== 0) return mal(motivoAlGuardar(leido.error))
+        for (const a of j.chocan) {
+          const lado = elecciones[a] === 'mio' ? foto.commit : nube
+          deCadaLado[elecciones[a] === 'mio' ? 'mio' : 'nube'] += 1
+          const ls = await correr(ruta, ['ls-tree', '-z', lado, '--', a], false)
+          const m = /^(\d+) blob ([0-9a-f]+)\t/.exec(ls.texto)
+          const u = m
+            ? await correr(ruta, ['update-index', '--add', '--cacheinfo', `${m[1]},${m[2]},${a}`], false, env)
+            : await correr(ruta, ['update-index', '--force-remove', '--', a], false, env)
+          if (u.codigo !== 0) return mal(motivoAlGuardar(u.error))
+        }
+        const arbol = await correr(ruta, ['write-tree'], false, env)
+        if (arbol.codigo !== 0) return mal(motivoAlGuardar(arbol.error))
+        const c = await correr(
+          ruta,
+          [
+            'commit-tree',
+            arbol.texto.trim(),
+            '-p',
+            foto.commit,
+            '-p',
+            nube,
+            '-m',
+            'Juntado con lo de la nube, eligiendo archivo por archivo',
+          ],
+          false,
+        )
+        if (c.codigo !== 0) return mal(motivoAlGuardar(c.error))
+        nuevo = c.texto.trim()
+      } finally {
+        await rm(join(ruta, indice), { force: true })
+      }
+    }
+    // La rama y la carpeta pasan a lo juntado. Lo de esta PC está en el commit de la foto, que queda en el historial.
+    const reset = await correr(ruta, ['reset', '--hard', '--quiet', nuevo], false)
+    if (reset.codigo !== 0) return mal(motivoAlGuardar(reset.error))
+    const p = await correr(ruta, ['push', '--quiet'], true)
+    const hecho = avisoDeJunta(deCadaLado)
+    if (p.codigo !== 0)
+      return bien(`${hecho} No se pudo subir (${motivoDeRed(p.error).motivo}): Sincronizar lo sube.`)
+    return bien(`${hecho} Subido.`)
+  } catch (e) {
+    if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
+    return mal(e instanceof Error ? e.message : String(e))
+  }
+}
+
+/** Lo que se dice al terminar de juntar eligiendo (T-174). */
+export function avisoDeJunta(n: { mio: number; nube: number }): string {
+  const partes = [
+    n.mio > 0 ? `${n.mio === 1 ? '1 archivo' : `${n.mio} archivos`} con lo de esta PC` : '',
+    n.nube > 0 ? `${n.nube === 1 ? '1 archivo' : `${n.nube} archivos`} con lo de la nube` : '',
+  ].filter(Boolean)
+  return partes.length ? `Juntado: ${partes.join(' y ')}.` : 'Juntado.'
 }
 
 /** Lo que se dice al terminar Quedarme con lo del remoto. */

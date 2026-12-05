@@ -896,10 +896,11 @@ Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 Hecho el 2026-12-05: en Git, el grupo «Guardado aparte» (solo si hay algo) con cada respaldo: qué fue, cuándo y sus archivos al abrirlo. Recuperar lo vuelve a poner como cambios sin commit sin pisar nada; Borrar, con confirmación, lo quita. Los commits de Quedarme con lo de la nube siguen en su rama de respaldo, para la IA.
 
 ## T-174 — Elegir, archivo por archivo, lo mío o lo de la nube
-Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano, sola
+Estado: hecho · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: mediano, sola
 Evaluada el 2026-12-02: cuando las dos PC cambiaron lo mismo, en vez de descartar todo, ver la lista de archivos que chocan y elegir en cada uno «el mío» o «el de la nube»; con todos elegidos, se junta y se sube. No hace falta leer código: se elige el archivo entero. Mediano, del Núcleo; puede ir solo una vez aprobada.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 
+Hecho el 2026-12-05: en Git, cuando lo de esta PC choca con lo que baja, **Elegir archivo por archivo** (al lado de Quedarme con lo de la nube) lista los archivos que cambiaron los dos lados, cada uno con el último commit de cada lado y cuándo (o «Cambiado acá, sin commit», «Lo borraron en la otra PC»). Se elige el entero de un lado, o todos de una vez; **Juntar y subir** junta lo demás solo, hace el commit y lo sube, y lo del otro lado queda en el historial. Los cambios sin commit entran antes en un commit propio. Si algo nuevo choca desde que se abrió la lista, no toca nada. Pruebas: `tests/t174-elegir-archivos.test.ts` y `tests/e2e/i5-git.spec.ts` › T-174.
 ## T-175 — Trabajar con OpenAI (Codex) además de Claude
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-02 · Origen: pedido del usuario del 2026-12-02
 Elegir Codex en un chat de proyecto con la cuenta de ChatGPT y que trabaje como Claude con Iridium: el framework, las `Q-n`, el control, el avance solo, los conectores y la PC. Para ya: el chat primero (OA-I1). Plan en `modulos/openai/estado.md`.

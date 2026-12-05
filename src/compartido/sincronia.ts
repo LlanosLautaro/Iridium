@@ -1,5 +1,6 @@
 // Commit y subir, y la sincronización con GitHub (D-159): lo que usan la ventana y el proceso principal.
-import type { ArchivoGit, SincroniaGit } from './puente'
+import { fechaRelativa } from './fechas'
+import type { ArchivoGit, EleccionArchivo, LadoQueChoca, SincroniaGit } from './puente'
 
 /** Lo más largo que se acepta como mensaje de un commit. */
 export const LARGO_MENSAJE = 5000
@@ -54,4 +55,12 @@ export function textoDeSincronia(s: SincroniaGit, donde: string, hace: string): 
     case 'error':
       return s.motivo ?? `No se pudo revisar ${donde}`
   }
+}
+
+/** Lo que se sabe de un lado, en una línea: «Lo borraste», «Cambiado acá, sin commit» o el último commit y cuándo. */
+export function detalleDe(l: LadoQueChoca, de: EleccionArchivo, ahora: number): string {
+  if (!l.existe) return de === 'mio' ? 'Lo borraste en esta PC' : 'Lo borraron en la otra PC'
+  if (l.sinCommit) return 'Cambiado acá, sin commit'
+  if (l.mensaje) return `«${l.mensaje}»${l.fecha ? ` · ${fechaRelativa(l.fecha, ahora)}` : ''}`
+  return de === 'mio' ? 'Como está en esta PC' : 'Como está en la nube'
 }

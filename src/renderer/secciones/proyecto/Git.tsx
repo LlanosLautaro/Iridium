@@ -22,6 +22,7 @@ import { usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { DescartarArchivo } from './DescartarArchivo'
+import { ElegirArchivos } from './ElegirArchivos'
 import { useDocsCambian } from './enlaces'
 import { ListaGuardado } from './GuardadoAparte'
 import { ParaleloEnGit } from './Paralelo'
@@ -393,6 +394,17 @@ export function hayQueDescartar(g: Extract<GitProyecto, { tipo: 'ok' }>): boolea
   return r.sinSubir > 0 || s === 'separada' || s === 'choca' || g.cambios.some((a) => a.cambio === 'otro')
 }
 
+/**
+ * Si se ofrece Elegir archivo por archivo (T-174): además de algo de esta PC, hay algo que baja de la nube (commits
+ * nuevos, una sincronización que chocó o un merge a medias). Con solo commits sin subir no hay nada que elegir.
+ */
+export function hayQueElegir(g: Extract<GitProyecto, { tipo: 'ok' }>): boolean {
+  const r = g.remoto
+  if (!hayQueDescartar(g) || r.tipo !== 'remoto') return false
+  const s = r.sincronia?.resultado
+  return r.sinBajar > 0 || s === 'separada' || s === 'choca' || g.cambios.some((a) => a.cambio === 'otro')
+}
+
 /** Las flechas de lo que falta bajar y subir, como VS Code: « ↓2 ↑1»; sin nada, vacío. */
 export function flechasDe(r: RemotoGit): string {
   if (r.tipo !== 'remoto') return ''
@@ -412,7 +424,7 @@ function Remoto({
   r: RemotoGit
   publicar: (() => void) | null
   /** Null si no hay nada de esta PC que choque o esté sin subir; con `porQueNo`, por qué no se puede ahora. */
-  quedarme: { hacer: () => void; porQueNo: string | null } | null
+  quedarme: { hacer: () => void; elegir: (() => void) | null; porQueNo: string | null } | null
 }) {
   if (r.tipo === 'local')
     return (
@@ -482,7 +494,21 @@ function Remoto({
         </p>
       )}
       {quedarme && (
-        <p className="git-estado">
+        <p className="git-estado git-resolver">
+          {quedarme.elegir && (
+            <button
+              type="button"
+              className="boton sin-fondo chico git-quedarme"
+              disabled={quedarme.porQueNo !== null}
+              title={
+                quedarme.porQueNo ??
+                `Muestra los archivos que cambiaron esta PC y ${donde} a la vez; de cada uno elegís el tuyo o el de la nube, y se junta y se sube.`
+              }
+              onClick={quedarme.elegir}
+            >
+              Elegir archivo por archivo
+            </button>
+          )}
           <button
             type="button"
             className="boton sin-fondo chico git-quedarme"
@@ -743,6 +769,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const [publicando, setPublicando] = useState(false)
   const [quedandome, setQuedandome] = useState(false)
+  const [eligiendo, setEligiendo] = useState(false)
   const [descartando, setDescartando] = useState<ArchivoGit | null>(null)
   const [sincronizando, setSincronizando] = useState(false)
   const sincronizandoSolo = useSincronizando(ruta)
@@ -828,6 +855,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
             hayQueDescartar(g)
               ? {
                   hacer: () => setQuedandome(true),
+                  elegir: hayQueElegir(g) ? () => setEligiendo(true) : null,
                   porQueNo:
                     porQueNo ??
                     (sincronizando || sincronizandoSolo ? 'Está sincronizando: espera a que termine.' : null),
@@ -953,6 +981,17 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
           cerrar={() => setDescartando(null)}
           listo={(r) => {
             setDescartando(null)
+            terminar(r)
+          }}
+        />
+      )}
+      {eligiendo && (
+        <ElegirArchivos
+          ruta={ruta}
+          donde={donde}
+          cerrar={() => setEligiendo(false)}
+          listo={(r) => {
+            setEligiendo(false)
             terminar(r)
           }}
         />

@@ -552,3 +552,75 @@ test('Git: Quedarme con lo de la nube descarta lo de esta PC, con confirmación 
     await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 })
+
+test('Git: Elegir archivo por archivo deja en cada uno el de esta PC o el de la nube, y sube (T-174)', async () => {
+  const nube = await mkdtemp(join(tmpdir(), 'iridium-e2e-nube-'))
+  const otra = await mkdtemp(join(tmpdir(), 'iridium-e2e-otra-'))
+  try {
+    execFileSync('git', ['init', '-q', '--bare', '-b', 'master', nube])
+    git('Alfa', 'remote', 'add', 'origin', nube)
+    git('Alfa', 'push', '-q', '-u', 'origin', 'master')
+    // La otra PC cambió la galería y el estado; esta, la galería en un commit y el estado sin commit (el beforeEach).
+    execFileSync('git', ['clone', '-q', nube, otra])
+    await writeFile(join(otra, 'src', 'galeria.ts'), 'export const columnas = 5\n')
+    await writeFile(join(otra, 'docs', 'estado.md'), 'El estado de la otra PC\n')
+    execFileSync(
+      'git',
+      ['-c', 'user.name=Otra', '-c', 'user.email=o@x', 'commit', '-q', '-am', 'Desde la otra PC'],
+      { cwd: otra },
+    )
+    execFileSync('git', ['push', '-q'], { cwd: otra })
+    await escribir('Alfa/src/galeria.ts', 'export const columnas = 6\n')
+    git('Alfa', 'commit', '-q', '--no-gpg-sign', '-m', 'I-4: seis columnas', '--', 'src/galeria.ts')
+
+    const { app, win } = await abrir()
+    const g = await irAGit(win, 'Alfa')
+    await expect(g.locator('.git-remoto')).toContainText('mismas líneas', { timeout: 20_000 })
+    const boton = g.getByRole('button', { name: 'Elegir archivo por archivo' })
+    await expect(boton).toBeEnabled()
+    await win.screenshot({ path: 'test-results/t174-boton.png' })
+
+    await boton.click()
+    const cuadro = win.getByRole('dialog', { name: 'Elegir archivo por archivo' })
+    const galeria = cuadro.getByRole('group', { name: /galeria\.ts/ })
+    const estado = cuadro.getByRole('group', { name: /estado\.md/ })
+    await expect(galeria).toBeVisible({ timeout: 20_000 })
+    await expect(cuadro.getByRole('group')).toHaveCount(2)
+    await expect(galeria).toContainText('«I-4: seis columnas»')
+    await expect(galeria).toContainText('«Desde la otra PC»')
+    await expect(estado).toContainText('Cambiado acá, sin commit')
+    await expect(cuadro).toContainText('Tus 2 cambios sin commit entran en un commit')
+    const juntar = cuadro.getByRole('button', { name: 'Juntar y subir' })
+    await expect(juntar).toBeDisabled()
+    await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+    await galeria.getByRole('radio', { name: /El de esta PC/ }).check()
+    await expect(juntar).toBeDisabled()
+    await estado.getByRole('radio', { name: /El de la nube/ }).check()
+    await expect(juntar).toBeEnabled()
+    await win.screenshot({ path: 'test-results/t174-elegir.png' })
+
+    await juntar.click()
+    await expect(cuadro).toHaveCount(0, { timeout: 20_000 })
+    await expect(g.locator('.git-aviso')).toContainText(
+      'Juntado: 1 archivo con lo de esta PC y 1 archivo con lo de la nube. Subido.',
+    )
+    await expect(boton).toHaveCount(0)
+    const enLaNube = (archivo: string) =>
+      execFileSync('git', ['show', `master:${archivo}`], { cwd: nube, encoding: 'utf8' }).replace(
+        /\r\n/g,
+        '\n',
+      )
+    expect(enLaNube('src/galeria.ts')).toBe('export const columnas = 6\n')
+    expect(enLaNube('docs/estado.md')).toBe('El estado de la otra PC\n')
+    // Lo que no chocaba (el archivo nuevo sin commit) también se juntó y subió.
+    expect(enLaNube('src/etiquetas.ts')).toContain('etiquetas')
+    expect(git('Alfa', 'rev-parse', 'HEAD')).toBe(
+      execFileSync('git', ['rev-parse', 'master'], { cwd: nube, encoding: 'utf8' }),
+    )
+    await win.screenshot({ path: 'test-results/t174-listo.png' })
+    await app.close()
+  } finally {
+    await rm(nube, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+    await rm(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+  }
+})

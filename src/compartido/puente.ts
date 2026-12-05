@@ -1041,6 +1041,38 @@ export interface GuardadoGit {
   archivos: string[]
 }
 
+/** Un lado de un archivo que choca (T-174): esta PC o la nube. */
+export interface LadoQueChoca {
+  /** ¿Tiene el archivo? Si no, ese lado lo borró. */
+  existe: boolean
+  /** Solo de esta PC: el cambio todavía no está en un commit. */
+  sinCommit: boolean
+  /** El último commit de ese lado que lo tocó (la primera línea), o null. */
+  mensaje: string | null
+  /** Cuándo (ms), o null. */
+  fecha: number | null
+}
+
+/** Un archivo que cambiaron las dos PC (T-174), para elegir el entero: el de esta PC o el de la nube. */
+export interface ArchivoQueChoca {
+  ruta: string
+  mio: LadoQueChoca
+  nube: LadoQueChoca
+}
+
+/** Los archivos que chocan con lo de la nube (T-174), o por qué no se pudo mirar. */
+export type ChoquesGit =
+  | {
+      tipo: 'ok'
+      archivos: ArchivoQueChoca[]
+      /** Los cambios sin commit de esta PC entran en un commit al juntar. */
+      sinCommit: number
+    }
+  | { tipo: 'error'; mensaje: string }
+
+/** Lo que se eligió de cada archivo que choca (T-174). */
+export type EleccionArchivo = 'mio' | 'nube'
+
 /** La sección Git de un proyecto (H-16): para mirar; solo crea el repositorio y lo publica (D-081). */
 export type GitProyecto =
   | {
@@ -1268,6 +1300,8 @@ export const CANALES = {
   sincronizarGit: 'git:sincronizar',
   quedarmeConElRemoto: 'git:quedarme-con-el-remoto',
   descartarArchivo: 'git:descartar-archivo',
+  choquesGit: 'git:choques',
+  juntarEligiendo: 'git:juntar-eligiendo',
   recuperarGuardado: 'git:recuperar-guardado',
   borrarGuardado: 'git:borrar-guardado',
   revisarRemoto: 'git:revisar-remoto',
@@ -1619,6 +1653,13 @@ export interface ApiIridium {
    */
   quedarmeConElRemoto(ruta: string): Promise<ResultadoGit>
   /** Descartar los cambios de un archivo sin commit (T-172): vuelve al último commit; lo de antes queda en un stash. */
+  /** Los archivos que cambiaron esta PC y la nube a la vez (T-174): trae lo de la nube, sin tocar la carpeta. */
+  choquesGit(ruta: string): Promise<ChoquesGit>
+  /**
+   * Juntar eligiendo archivo por archivo (T-174): de cada archivo que choca queda el entero de esta PC o el de la nube;
+   * lo demás se junta solo, se hace el commit y se sube.
+   */
+  juntarEligiendo(ruta: string, elecciones: Record<string, EleccionArchivo>): Promise<ResultadoGit>
   descartarArchivo(ruta: string, archivo: string): Promise<ResultadoGit>
   /** Recuperar algo guardado aparte (T-173): lo vuelve a poner como cambios sin commit y lo saca de la lista. */
   recuperarGuardado(ruta: string, hash: string): Promise<ResultadoGit>

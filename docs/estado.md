@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, elegir archivo por archivo** (avance solo, T-174): cuando esta PC y la nube cambiaron los mismos archivos, en Git aparece **Elegir archivo por archivo**, al lado de Quedarme con lo de la nube. Muestra los archivos que chocan y, de cada lado, quién lo cambió por última vez y cuándo; elegís el de esta PC o el de la nube (o todos de un lado) y **Juntar y subir** junta el resto solo y lo sube. Lo del lado que no elegiste no se pierde: queda en el historial. Probado con la app abierta con dos PC de prueba; no hace falta que pruebes nada aparte.
 **2026-12-05, la propuesta de Pantallas por hito** (avance solo, T-94): escrita en `modulos/pantallas-hito/propuesta.md`. La que más gana es el tablero MoSCoW del hito 2: las columnas Must, Should, Could y Won't, y arrastrás cada caso (o lo mandás a Ideas para después); después vendrían el perfil del proyecto como formulario y las historias por prioridad. Recomiendo que al guardar Iridium escriba el documento y la IA se entere para poner al día lo que depende, y que se abra desde la Bandeja (cuando la IA te pide revisar) y desde Docs. Lo elegís en Q-410.
 **2026-12-05, la propuesta de la Tienda** (avance solo, Tienda, T-182): escrita en `modulos/tienda/propuesta.md`. Cuatro cosas para elegir: qué se publica, dónde vive, quién sube y cómo se cuida lo privado. Recomiendo empezar por tus apps armadas (el instalador con su ficha y capturas), un repo público que es solo el catálogo y que solo subas vos; publicar siempre con tu botón, una vista previa y un repaso que frena si encuentra rutas de tu PC, nombres de tus otros proyectos o claves. Lo elegís en Q-409.
 **2026-12-05, mensajes en cola** (avance solo, Paridad, T-138): lo que escribís mientras la IA trabaja ya no la interrumpe: queda arriba del cuadro, «En cola: sale cuando la IA termine», y sale solo cuando termina. Cada uno se puede mandar ya (se suma a lo que está haciendo, como era antes), volver al cuadro para editarlo o quitar. Si la detenés, queda «Sin mandar» hasta que lo mandes. Si cerrás Iridium con algo en cola, eso se pierde. Falta tu prueba, Q-408.
@@ -190,7 +191,7 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, y del Núcleo los aprobados hoy (T-183, T-174, T-138…; T-142, T-163, T-169, T-172, T-173, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
+Lo que va solo: NV-I1 de Novedades, AN-I1 de Android, y del Núcleo los aprobados hoy (T-183…; T-138, T-142, T-163, T-169, T-172, T-173, T-174, T-180 y T-192 hechas). T-187 (lento con varias IA) sigue midiendo el arranque y el cambio de sección.
 **Leer antes:** el `estado.md` del frente que se tome. Te esperan cinco decisiones (Q-400 a Q-402 y el alcance de la Tienda, Q-409, y cómo arrancan las pantallas por hito, Q-410) y las pruebas de F8 (Q-399), del ícono en la barra de tareas (Q-403), de cerrar desde el botón de apagar (Q-404) del avance solo con dos frentes a la vez (Q-405) la mirada a los textos y el resalte de la demo (Q-406) y la prueba de los mensajes en cola (Q-408).
 
 ## Hitos con huecos aceptados

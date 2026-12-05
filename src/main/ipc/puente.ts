@@ -152,8 +152,10 @@ import type { ArchivoSesiones } from '../infra/sesiones'
 import {
   borrarGuardado,
   descartarArchivo,
+  choquesConLaNube,
   guardarYSubir,
   quedarmeConElRemoto,
+  juntarEligiendo,
   recuperarGuardado,
   sincronizar,
   sincronizarSolo,
@@ -1713,6 +1715,17 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.descartarArchivo, async (_, ruta: unknown, archivo: unknown) => {
     const carpeta = await proyecto(ruta)
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
+  // Elegir archivo por archivo (T-174): mirar qué choca (trae lo de la nube) y juntar con lo elegido.
+  ipcMain.handle(CANALES.choquesGit, async (_, ruta: unknown) => {
+    const carpeta = await proyecto(ruta)
+    return conRemoto(carpeta, () => choquesConLaNube(carpeta))
+  })
+  ipcMain.handle(CANALES.juntarEligiendo, async (_, ruta: unknown, elecciones: unknown) => {
+    const carpeta = await proyecto(ruta)
+    if (iaEnMarcha(carpeta)) return ocupadaLaIa
+    const e = z.record(Ruta, z.enum(['mio', 'nube'])).parse(elecciones)
+    return anotarSincronia(carpeta, await conRemoto(carpeta, () => juntarEligiendo(carpeta, e)))
+  })
     return descartarArchivo(carpeta, Ruta.parse(archivo))
   })
   ipcMain.handle(CANALES.recuperarGuardado, async (_, ruta: unknown, hash: unknown) => {
