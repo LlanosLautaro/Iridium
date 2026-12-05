@@ -1237,6 +1237,7 @@ export const CANALES = {
   guardarGit: 'git:guardar',
   sincronizarGit: 'git:sincronizar',
   quedarmeConElRemoto: 'git:quedarme-con-el-remoto',
+  descartarArchivo: 'git:descartar-archivo',
   revisarRemoto: 'git:revisar-remoto',
   sincronias: 'git:sincronias',
   ponerseAlDia: 'git:ponerse-al-dia',
@@ -1582,6 +1583,8 @@ export interface ApiIridium {
    * proyecto igual que el remoto.
    */
   quedarmeConElRemoto(ruta: string): Promise<ResultadoGit>
+  /** Descartar los cambios de un archivo sin commit (T-172): vuelve al último commit; lo de antes queda en un stash. */
+  descartarArchivo(ruta: string, archivo: string): Promise<ResultadoGit>
   /** Los proyectos con su rama en un remoto y cómo salió la última sincronización de cada uno (Ajustes › Git, D-222). */
   sincronias(): Promise<{ ruta: string; sincronia: SincroniaGit }[]>
   /** Al entrar a un proyecto: si hace más de un minuto que no se miró su remoto, lo trae ya (D-159). */

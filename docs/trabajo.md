@@ -882,9 +882,10 @@ Pedido: «no tenemos forma manual de solucionar cuando hay conflictos de git… 
 Hecho el 2026-12-02: en Git, cuando esta PC tiene commits sin subir o algo que choca con lo que baja, aparece «Quedarme con lo de la nube». Con su confirmación, el proyecto queda igual que GitHub; lo de esta PC queda guardado aparte (una rama `iridium-respaldo-…` y un stash) por si la IA lo tiene que recuperar.
 
 ## T-172 — Descartar los cambios de un archivo
-Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
+Estado: hecho · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola
 Evaluada el 2026-12-02: en Git › Cambios, al pasar el mouse por un archivo, «Descartar» (como VS Code), con confirmación: vuelve ese archivo a como está en el último commit, sin tocar los demás. Para cuando solo un archivo estorba. Chico, del Núcleo; puede ir solo una vez aprobada.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
+Hecho el 2026-12-04: en Git › Cambios, al pasar el mouse por un archivo aparece al lado el botón Descartar (la flecha que vuelve). Pide confirmar (el foco empieza en Cancelar) y vuelve ese archivo a como está en el último commit; uno nuevo se quita y uno borrado vuelve. Los demás no se tocan. Lo de antes queda guardado aparte (un stash con solo ese archivo), para T-173. Mientras trabaja la IA, o con el archivo a medio juntar, no deja.
 
 ## T-173 — Ver y recuperar lo descartado
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-171 · Tamaño: chico, sola

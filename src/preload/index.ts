@@ -173,6 +173,7 @@ const api: ApiIridium = {
   guardarGit: (ruta, mensaje, subir) => ipcRenderer.invoke(CANALES.guardarGit, ruta, mensaje, subir),
   sincronizarGit: (ruta) => ipcRenderer.invoke(CANALES.sincronizarGit, ruta),
   quedarmeConElRemoto: (ruta) => ipcRenderer.invoke(CANALES.quedarmeConElRemoto, ruta),
+  descartarArchivo: (ruta, archivo) => ipcRenderer.invoke(CANALES.descartarArchivo, ruta, archivo),
   sincronias: () => ipcRenderer.invoke(CANALES.sincronias),
   revisarRemoto: (ruta) => ipcRenderer.invoke(CANALES.revisarRemoto, ruta),
   ponerseAlDia: (ruta) => ipcRenderer.invoke(CANALES.ponerseAlDia, ruta),

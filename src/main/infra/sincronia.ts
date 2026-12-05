@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ResultadoGit, SincroniaGit } from '../../compartido/puente'
 import { mensajeSugerido } from '../../compartido/sincronia'
+import { estadoDe } from '../core/git'
 import { ladosDe, motivoAlGuardar, motivoAlJuntar, motivoDeRed, queTraer } from '../core/sincronia'
 import { tieneRepo } from './git'
 
@@ -313,6 +314,53 @@ export function avisoDeRespaldo(trajo: number, r: Respaldo): string {
   if (guardado.length)
     partes.push(` Lo de esta PC quedó guardado aparte (${guardado.join(' y ')}): la IA lo puede recuperar.`)
   return partes.join('')
+}
+
+/**
+ * Descartar los cambios de un archivo (T-172), como VS Code: lo vuelve a como está en el último commit (un archivo
+ * nuevo se quita) sin tocar los demás. Antes lo guarda aparte, en un `stash` solo con ese archivo, así la IA (o
+ * Guardado aparte, T-173) lo puede recuperar; si no puede guardarlo, no descarta nada. Solo un archivo que git nombra
+ * entre los cambios sin commit: la ventana no elige rutas libres. Uno en conflicto no se descarta solo.
+ */
+export async function descartarArchivo(
+  ruta: string,
+  archivo: string,
+  ahora = new Date(),
+): Promise<ResultadoGit> {
+  try {
+    if (!(await tieneRepo(ruta))) return mal('El proyecto no tiene git.')
+    const estado = await correr(
+      ruta,
+      ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all'],
+      false,
+    )
+    if (estado.codigo !== 0) return mal(motivoAlGuardar(estado.error))
+    const a = estadoDe(estado.texto).find((x) => x.ruta === archivo)
+    if (!a) return bien('Ese archivo ya no tenía cambios.')
+    if (a.cambio === 'otro')
+      return mal(
+        'Ese archivo quedó a medio juntar con lo de otra PC: usa Quedarme con lo de la nube o pídeselo a la IA.',
+      )
+    const head = await correr(ruta, ['rev-parse', '--verify', '-q', 'HEAD'], false)
+    if (head.codigo !== 0) return mal('Todavía no hay ningún commit: no hay a qué volver.')
+    const mensaje = `Iridium: descartado ${archivo} (${ramaDeRespaldo(ahora).slice(17)})`
+    const r = await correr(
+      ruta,
+      ['stash', 'push', '--include-untracked', '--quiet', '-m', mensaje, '--', `:(literal)${archivo}`],
+      false,
+    )
+    if (r.codigo !== 0)
+      return mal(`No se pudo guardar el respaldo, así que no se descartó nada: ${motivoAlGuardar(r.error)}`)
+    const nombre = archivo.split('/').at(-1) ?? archivo
+    return bien(
+      a.sinSeguir
+        ? `Se quitó ${nombre}, que era nuevo. Quedó guardado aparte: la IA lo puede recuperar.`
+        : `${nombre} volvió a como está en el último commit. Lo de antes quedó guardado aparte: la IA lo puede recuperar.`,
+    )
+  } catch (e) {
+    if (e instanceof SinPrograma) return mal('No se encontró git en la PC.')
+    return mal(e instanceof Error ? e.message : String(e))
+  }
 }
 
 /**

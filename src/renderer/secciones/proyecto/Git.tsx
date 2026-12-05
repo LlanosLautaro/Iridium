@@ -21,6 +21,7 @@ import { LARGO_MENSAJE, mensajeSugerido, textoDeSincronia } from '../../../compa
 import { usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
+import { DescartarArchivo } from './DescartarArchivo'
 import { useDocsCambian } from './enlaces'
 import { ParaleloEnGit } from './Paralelo'
 import { PublicarGithub, SinRepositorio } from './PublicarGithub'
@@ -657,8 +658,41 @@ function Acciones({
   )
 }
 
-/** Un archivo sin guardar en el panel: un nodo del Árbol con el nombre, su carpeta tenue y la letra, como VS Code. */
-function NodoArchivo({ a, sel, elegir }: { a: ArchivoGit; sel: boolean; elegir: () => void }) {
+/**
+ * Un archivo sin guardar en el panel: un nodo del Árbol con el nombre, su carpeta tenue y la letra, como VS Code. Con
+ * `descartar` (los cambios sin commit, T-172), al pasar el mouse o con el foco aparece al lado el botón Descartar.
+ */
+function NodoArchivo({
+  a,
+  sel,
+  elegir,
+  descartar,
+}: {
+  a: ArchivoGit
+  sel: boolean
+  elegir: () => void
+  descartar?: { hacer: () => void; porQueNo: string | null } | undefined
+}) {
+  const nodo = <BotonNodo a={a} sel={sel} elegir={elegir} />
+  if (!descartar) return nodo
+  return (
+    <div className="git-fila">
+      {nodo}
+      <button
+        type="button"
+        className="boton solo-icono chico git-descartar"
+        aria-label={`Descartar los cambios de ${a.ruta}`}
+        title={descartar.porQueNo ?? 'Descartar los cambios: vuelve a como está en el último commit'}
+        disabled={descartar.porQueNo !== null}
+        onClick={descartar.hacer}
+      >
+        <Icono nombre="reabrir" />
+      </button>
+    </div>
+  )
+}
+
+function BotonNodo({ a, sel, elegir }: { a: ArchivoGit; sel: boolean; elegir: () => void }) {
   const partes = a.ruta.split('/')
   return (
     <button
@@ -708,6 +742,7 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const [publicando, setPublicando] = useState(false)
   const [quedandome, setQuedandome] = useState(false)
+  const [descartando, setDescartando] = useState<ArchivoGit | null>(null)
   const [sincronizando, setSincronizando] = useState(false)
   const sincronizandoSolo = useSincronizando(ruta)
   const [aviso, setAviso] = useState<{ texto: string; error: boolean } | null>(null)
@@ -764,6 +799,14 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
       a={a}
       sel={origen === SIN_GUARDAR && archivoGit === a.ruta}
       elegir={() => elegir(SIN_GUARDAR, a.ruta)}
+      descartar={
+        a.cambio === 'otro'
+          ? undefined
+          : {
+              hacer: () => setDescartando(a),
+              porQueNo: trabaja ? 'La IA está trabajando en este proyecto: espera a que termine.' : null,
+            }
+      }
     />
   )
   const donde = g.remoto.tipo === 'remoto' && g.remoto.github ? 'GitHub' : 'el remoto'
@@ -887,6 +930,17 @@ function CuerpoGit({ ruta, g, leer }: { ruta: string; g: GitProyecto | null; lee
         <Visor ruta={ruta} g={g} origen={origen} archivo={archivoGit} cerrar={cerrar} />
       </div>
       {publicando && <PublicarGithub ruta={ruta} cerrar={() => setPublicando(false)} listo={listo} />}
+      {descartando && (
+        <DescartarArchivo
+          ruta={ruta}
+          archivo={descartando}
+          cerrar={() => setDescartando(null)}
+          listo={(r) => {
+            setDescartando(null)
+            terminar(r)
+          }}
+        />
+      )}
       {quedandome && g.remoto.tipo === 'remoto' && (
         <QuedarmeConLaNube
           ruta={ruta}

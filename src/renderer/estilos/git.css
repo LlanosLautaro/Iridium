@@ -423,3 +423,32 @@
   color: var(--texto-2);
   font: var(--estilo-meta);
 }
+/* Un cambio sin commit con Descartar al lado (T-172): el botón aparece al pasar el mouse o con el foco, como VS Code */
+.git-fila {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radio-control);
+}
+.git-fila .git-nodo {
+  flex: 1;
+  min-width: 0;
+}
+.git-fila:hover .git-nodo:not(.elegido) {
+  background: var(--hover);
+  color: var(--texto);
+}
+.git-descartar {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--dur-hover) var(--sale);
+}
+.git-fila:hover .git-descartar,
+.git-fila:focus-within .git-descartar {
+  opacity: 1;
+}
+.git-fila .git-descartar[disabled] {
+  opacity: 0;
+}
+.git-fila:hover .git-descartar[disabled] {
+  opacity: 0.4;
+}

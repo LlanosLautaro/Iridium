@@ -150,6 +150,7 @@ import { existeCarpeta } from '../infra/raiz'
 import type { Registro } from '../infra/registro'
 import type { ArchivoSesiones } from '../infra/sesiones'
 import {
+  descartarArchivo,
   guardarYSubir,
   quedarmeConElRemoto,
   sincronizar,
@@ -1664,6 +1665,11 @@ export function registrarPuente(s: Servicios): Puente {
     const carpeta = await proyecto(ruta)
     if (iaEnMarcha(carpeta)) return ocupadaLaIa
     return anotarSincronia(carpeta, await conRemoto(carpeta, () => quedarmeConElRemoto(carpeta)))
+  })
+  ipcMain.handle(CANALES.descartarArchivo, async (_, ruta: unknown, archivo: unknown) => {
+    const carpeta = await proyecto(ruta)
+    if (iaEnMarcha(carpeta)) return ocupadaLaIa
+    return descartarArchivo(carpeta, Ruta.parse(archivo))
   })
   ipcMain.handle(CANALES.revisarRemoto, async (_, ruta: unknown) => sincronia.revisar(await proyecto(ruta)))
   ipcMain.handle(CANALES.ponerseAlDia, async (_, ruta: unknown) => {
