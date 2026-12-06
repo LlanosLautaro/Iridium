@@ -2,8 +2,15 @@
 // cómo empiezan los proyectos nuevos, con qué modelo (OpenAI, T-177, D-252) y sus condiciones. Apagado, solo se ve el interruptor (R-135). Se guarda solo; un número fuera de rango vuelve
 // al anterior.
 import { useEffect, useState } from 'react'
-import { type AjusteAvance, esDeCodex, PREFIJO_CODEX, type TamanoPaso } from '../../../compartido/puente'
+import {
+  type AjusteAvance,
+  esDeCodex,
+  type GastoTamanos,
+  PREFIJO_CODEX,
+  type TamanoPaso,
+} from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
 
@@ -22,6 +29,43 @@ const TAMANOS: { id: TamanoPaso; nombre: string }[] = [
   { id: 'mediano', nombre: 'Medianos' },
   { id: 'grande', nombre: 'Grandes' },
 ]
+
+/**
+ * Lo que gastó de verdad cada tamaño (T-122): la mediana de los pasos que sirven para medir, de los últimos 7 días, y el
+ * aviso si no coincide con lo que dice el framework. Sin ningún paso medido, nada.
+ */
+export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
+  if (!gasto || gasto.desde === null) return null
+  const nombre = (t: TamanoPaso) => TAMANOS.find((x) => x.id === t)?.nombre.toLowerCase() ?? t
+  const partes = gasto.porTamano
+    .filter((p) => p.pasos > 0)
+    .map((p) =>
+      p.veredicto === 'pocos'
+        ? `${nombre(p.tamano)}: ${p.pasos === 1 ? 'un paso' : `${p.pasos} pasos`}, pocos para medir`
+        : `${nombre(p.tamano)} ${p.mediana} % (${p.pasos} pasos)`,
+    )
+  return (
+    <div className="gasto-tamanos">
+      <span className="expl">
+        Lo que gasta un paso solo, en los últimos 7 días: {partes.join(' · ')} del período. Cuenta solo los
+        que trabajaron sin otro a la vez y sin vos.
+      </span>
+      {gasto.aviso && (
+        <div className="recuadro aviso" role="note">
+          <Icono nombre="espera" />
+          <div className="cuerpo-recuadro">
+            <strong>{gasto.aviso}</strong>
+            {gasto.excedidos.slice(0, 3).map((e) => (
+              <span key={e.cuando}>
+                «{e.texto}» ({e.tamano}) gastó {e.gasto} %
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /** Un número del ajuste: se escribe libre y se guarda al salir si está en rango; si no, vuelve al guardado. */
 function Numero({
@@ -65,6 +109,7 @@ function Numero({
 
 export function AvanceSolo({ cambiar }: PropsSeccion) {
   const a = usarEstado((s) => s.preferencias.avanceSolo)
+  const gasto = usarEstado((s) => s.arranque?.tamanos)
   // Con qué modelo (D-252): los que ofrece hoy la verificación, los de Claude y, con Codex en la PC, los de Codex.
   const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : null)) ?? []
   const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
@@ -301,6 +346,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
               ))}
             </fieldset>
           </fieldset>
+          <GastoDeTamanos gasto={gasto} />
           <span className="expl">
             Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un
             proyecto distinto

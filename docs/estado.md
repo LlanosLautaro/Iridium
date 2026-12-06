@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, los tamaños contra lo gastado (avance solo, T-122, D-294):** en Ajustes › Capacidades › Avance solo, debajo de los tamaños, se ve cuánto gasta de verdad un paso chico, uno mediano y uno grande en la semana, y un aviso si no coincide con lo estimado. Lo medido: chico 1–2 %, mediano 3 %, grande 7 % del período, unas 8 veces menos de lo que el avance solo pide libre para empezarlos; por eso el enjambre del 5 a la noche no tomó nada con el 35 % libre. Qué hacemos con eso, en Q-431 (recalibración de tamaños); lo mirás en Q-432.
 **2026-12-06, todas tus apps de escritorio se ponen al día solas (avance solo, T-193, D-282):** la biblioteca tiene la receta para que cada app se use instalada y quede al día como Iridium: con cada commit Iridium la arma aunque esté abierta; la app avisa «Versión nueva lista» con **Reiniciar ahora**, y si no, entra al cerrarla, con tus datos intactos. Probada con una app de prueba instalada de verdad. Cada proyecto la recibe con **Ponerse al día**; lo probás en Q-430.
 **2026-12-06, la vista previa de un enlace (avance solo, T-76, D-293):** al pegar un enlace en una idea abierta, debajo aparece la tarjeta del sitio con su imagen, su título y su descripción, como en WhatsApp; la imagen queda guardada con la idea y se ve sin internet. Un clic abre el enlace y la ✕ la saca. Lo mirás en Q-429.
 **2026-12-06, las novedades de cada proyecto (avance solo, NV-I2):** cada proyecto con commits tiene la sección **Novedades** debajo de Diseño, con un punto mientras haya algo sin ver: lo que hizo la IA sola (con el robot) y lo que llegó de la otra PC, resaltado; lo de tu chat, ya visto. Un cambio se abre con su mensaje y **Ver en Git**. Lo mirás en Q-428.
@@ -184,10 +185,19 @@
   - [ ] Con la app abierta, pedile a su IA un cambio chico: en un rato la app avisa «Versión nueva lista» y su tarjeta en Iridium dice lo mismo
   - [ ] Reiniciar ahora en la app: se cierra y vuelve a abrir sola con el cambio
   - [ ] Otro cambio, y esta vez cerrala sin reiniciar: al abrirla tiene el cambio y tus datos siguen ahí
+- **Q-431 — Los pasos gastan unas 8 veces menos de lo que reserva el avance solo: ¿qué hacemos?**
+  Tipo: decisión · Frente: Frentes
+  Contexto: Medido en la última semana (D-294, unas 60 tomas solas): un chico gasta 1–2 % del período, un mediano 3 % y un grande 7 %, en ese orden, pero muy por debajo de lo que dice el framework (25, 50, más). Para empezar, el avance solo pide 40 % libre para un mediano y 70 % para un grande: frena pasos que entrarían de sobra. Ahora Ajustes › Capacidades › Avance solo lo avisa.
+  Opciones: A) Que el motor aprenda: lo que pide libre cada tamaño sale de lo medido (el doble del máximo, nunca menos de 10 %), y el aviso queda (recomendada: usa la cuota que queda sin que la IA cambie cómo estima) · B) Cambiar en el framework qué es cada tamaño (por ejemplo: chico menos de 3 %, mediano hasta 8 %, grande más), y los números del motor a mano · C) Dejarlo así: solo el aviso
+- **Q-432 — Mirá lo que gasta cada tamaño en Ajustes**
+  Tipo: prueba · Frente: Frentes
+  Contexto: Con la versión nueva, Ajustes › Capacidades › Avance solo (prendido), debajo de Chicos · Medianos · Grandes. Captura de la prueba: `test-results/t122-tamanos.png`.
+  - [ ] Se lee cuánto gasta un paso chico, uno mediano y uno grande, con cuántos pasos
+  - [ ] Aparece el recuadro «Los tamaños no coinciden con lo gastado» y se entiende qué dice
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; lo que quedó suelto con D-283 (T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y ocho pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424), la IA anotando con el conector (Q-426), la vista previa de un enlace en una idea (Q-429) y la actualización sola de una app tuya (Q-430).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; lo que quedó suelto con D-283 (la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cómo arrancan las pantallas por hito, Q-410, cómo se ve tu tema en Ajustes, Q-418, y si el avance solo aprende lo que gasta cada tamaño, Q-431), preparar la PC y el celular para Android (Q-413) y nueve pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424), la IA anotando con el conector (Q-426), la vista previa de un enlace en una idea (Q-429) la actualización sola de una app tuya (Q-430) y lo que gasta cada tamaño en Ajustes (Q-432).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

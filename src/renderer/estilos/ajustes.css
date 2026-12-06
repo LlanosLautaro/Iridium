@@ -127,6 +127,13 @@
   padding: 0;
   border: 0;
 }
+/* Lo que gasta cada tamaño (T-122): la cuenta y, si no coincide, el recuadro de aviso */
+.avance-solo .gasto-tamanos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin-bottom: var(--esp-2);
+}
 .avance-solo .horas {
   display: inline-flex;
   align-items: center;

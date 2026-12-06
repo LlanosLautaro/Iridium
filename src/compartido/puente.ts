@@ -322,6 +322,29 @@ export interface EstadoArranque {
   aviso: RenglonArranqueVista[]
   /** Las apps que se armaron solas y el aviso no mostró, del más viejo al más nuevo: la última de cada una. */
   armados: ArmadoSinUsarVista[]
+  /** Lo que gastó de verdad cada tamaño de paso del avance solo, en los últimos 7 días (T-122); falta si no se midió. */
+  tamanos?: GastoTamanos
+}
+
+/** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 3 pasos que sirven para medir. */
+export interface GastoDeUnTamano {
+  tamano: TamanoPaso
+  pasos: number
+  /** La mediana y el máximo de lo gastado, en % del período de 5 horas; null sin pasos. */
+  mediana: number | null
+  maximo: number | null
+  veredicto: 'pocos' | 'acorde' | 'menos' | 'mas'
+}
+
+/** Los tamaños contra lo gastado (T-122), para Ajustes › Capacidades › Avance solo. */
+export interface GastoTamanos {
+  porTamano: GastoDeUnTamano[]
+  /** Los pasos chicos o medianos que gastaron más de lo que permite su tamaño, el más nuevo primero. */
+  excedidos: { cuando: number; texto: string; tamano: TamanoPaso; gasto: number }[]
+  /** El primer paso medido; null sin ninguno. */
+  desde: number | null
+  /** La frase del aviso si algún tamaño no coincide; null si coinciden o no hay con qué medir. */
+  aviso: string | null
 }
 
 /** Lo más largo que puede ser cada texto de Ajustes. */

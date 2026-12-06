@@ -626,8 +626,9 @@ Hoy la versión es la fecha y la hora del armado (`2026.1123.1404`) y Acerca de 
 Hecho el 2026-11-23: con Q-269 (A, D-182), cada versión se numera 1.0.x: el último número sube solo con cada cambio, el del medio al cerrar un frente y el primero con tu ok. Acerca de muestra el número y cuándo se armó, sin el código. La lista de cambios sigue en T-38.
 
 ## T-122 — Avisar si los tamaños estimados no coinciden con lo gastado
-Estado: pendiente · Frente: Frentes · Fecha: 2026-11-23 · Origen: D-175
+Estado: hecho · Frente: Frentes · Fecha: 2026-11-23 · Origen: D-175
 El avance solo anota en `arranques.json` cuánto del período gastó cada paso (el uso de antes y de después). Con varias noches anotadas, avisar cuando un tamaño no se corresponde con lo gastado (un «mediano» que se come el período entero, un «grande» que gasta como uno chico), así la IA deja de estimar a ojo. La primera noche (Q-264): dos pasos medianos gastaron 10 % del período cada uno. Es la rama que quedó en la ruta de Frentes; espera más noches.
+Hecho el 2026-12-06: Ajustes › Capacidades › Avance solo muestra cuánto gasta cada tamaño en la semana y avisa si no coincide (D-294). Los medianos gastan 3 % y los grandes 7 %: qué hacer con eso, en Q-431.
 
 ## T-123 — Ronda de UX al cerrar Frentes
 Estado: hecho · Frente: Orden · Fecha: 2026-11-23 · Origen: D-096 (Frentes pasó a `hecho`)

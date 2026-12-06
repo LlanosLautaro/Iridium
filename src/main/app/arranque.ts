@@ -20,6 +20,7 @@ import {
   pendienteAlAbrir,
   proximoMomento,
 } from '../core/arranque'
+import { gastoDeLosTamanos } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 
 /**
@@ -166,6 +167,7 @@ export class Arranque {
         resultado: a.resultado,
         motivo: a.motivo ?? null,
       })),
+      tamanos: gastoDeLosTamanos(datos.momentos),
     }
   }
 

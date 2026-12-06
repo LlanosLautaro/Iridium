@@ -217,6 +217,7 @@
 | D-291 | 2026-12-06 | Biblioteca | PL-I7 | La IA anota preguntas, trabajos y decisiones con el conector, sin pisar a otra IA | vigente |
 | D-292 | 2026-12-06 | frente Android | AN-I1 (la parte de la PC) | Android: la parte de la PC — Quitar deja el servidor contestando «no emparejado» hasta cerrar Iridium, y el QR con qrcode-generator | vigente |
 | D-293 | 2026-12-06 | Ideas | 10; Ideas, T-76 | La vista previa de un enlace pegado: una cita en la nota y la imagen guardada con la idea | vigente |
+| D-294 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Cómo se mide lo que gasta cada tamaño de paso del avance solo | vigente |
 
 ---
 
@@ -4914,3 +4915,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que pedía la idea (verse sin internet) y no hace falta otro formato que la IA no sepa leer: es Markdown. Fingir ser Chrome hacía que Wikimedia rechazara la imagen; con un nombre propio la da (probado con tools/probar-vista-previa.ts).
 
 **Consecuencias:** Reddit no da su vista previa a programas que no conoce: su tarjeta queda con el título «Reddit». El detalle, en `modulos/ideas/diseno-tecnico.md` › La vista previa de un enlace pegado; la seguridad, en `05-arquitectura.md`. Si se quiere la tarjeta en un enlace para revisar del campo de arriba, es otro trabajo.
+
+## D-294 — Cómo se mide lo que gasta cada tamaño de paso del avance solo
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-122
+- **Estado:** vigente
+
+**Contexto:** T-122: avisar si los tamaños estimados (chico, mediano, grande) no coinciden con lo que gastan de verdad, con lo que anota el avance solo en `arranques.json` (el % del período al empezar y al terminar). Muchos pasos corren a la vez y el usuario a veces trabaja al mismo tiempo: lo que sube el período no siempre es de ese paso.
+
+**Decisión:** (1) Solo cuenta un paso terminado, con el uso de antes y de después, sin el usuario al empezar ni al terminar, sin otro paso del avance trabajando a la vez (uno sin fin anotado se supone en marcha una hora) y sin que el período baje en el medio (se reinició). Lo de Codex no cuenta: mide otra ventana. (2) Por tamaño, la mediana de lo gastado; con menos de 3 pasos no opina. (3) Se compara con el framework (chico, menos de 25 % del período; mediano, de 25 a 50; grande, más de 50): si la mediana cae afuera, el aviso dice como qué tamaño gasta. Un chico o mediano que se pasa de su tope se nombra aparte. (4) Se muestra en Ajustes › Capacidades › Avance solo, debajo de los tamaños, con los últimos 7 días (lo que guarda `arranques.json`). Solo avisa: no cambia lo que el motor reserva por tamaño (eso es Q de la recalibración).
+
+**Motivo:** Que el número sea de ese paso y no de lo que corría al lado; la mediana, para que un paso raro no haga de regla.
+
+**Consecuencias:** Con la semana del 2026-12-06 quedan unas 60 de 147 tomas. `src/main/core/tamanos.ts`; pruebas en `tests/t122-tamanos.test.ts` y `tests/e2e/fs1-avance.spec.ts`. Si el enjambre pasa a ser lo normal, quedarán pocas tomas solas para medir.

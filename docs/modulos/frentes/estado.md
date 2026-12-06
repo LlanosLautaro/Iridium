@@ -1,9 +1,9 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-03
+**Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx`
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -34,7 +34,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Dibujar el tablero Frentes: las tarjetas a la izquierda y el mapa de tareas al centro (Q-266)
 - [x] Construir el tablero, con las preguntas de cada frente en su lugar (FS-I3)
 - [x] Probar el tablero con los frentes de verdad (T-112, Q-267)
-  - [ ] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, mediano, sola)
+  - [x] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, Q-432)
+  - [ ] Que lo que pide libre cada tamaño salga de lo medido (Q-431, mediano)
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
@@ -115,6 +116,12 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - `frentes.ts` › `motivoSinAvance` y `frentesSiPrendiera` (la regla del robot, sin la interfaz); `Mapa.tsx` › `AvisoApagado`.
 - Pruebas: Vitest `fs3-tablero.test.ts` (2: cada motivo y la cuenta del aviso); Playwright `fs3-tablero.spec.ts` (el motivo en la tarjeta, el aviso y Prender, capturas `fs3-avance-apagado.png` y `fs3-motivo.png`). De paso, `fs1-avance.spec.ts` esperaba el `ia` de antes de D-252 (ahora `modelo`).
 
+### Los tamaños contra lo gastado (2026-12-06, T-122, D-294)
+- La tomó el avance solo. Ajustes › Capacidades › Avance solo, debajo de los tamaños: cuánto gasta un paso chico, uno mediano y uno grande en los últimos 7 días (la mediana, con cuántos pasos) y, si no coincide con el framework, el recuadro «Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico (se esperaba de 25 a 50 %)». Un chico o mediano que se pasa de su tope se nombra debajo. Qué tomas cuentan, en D-294.
+- Con la semana real (147 tomas, unas 60 sirven): chico 1–2 %, mediano 3 %, grande 7 %. El orden lo estima bien la IA; la escala del framework y lo que reserva el motor (10/40/70 %) quedan unas 8 veces arriba: frena medianos y grandes que entrarían. Qué hacer, en Q-431.
+- `core/tamanos.ts` › `gastoDeLosTamanos`; `app/arranque.ts` lo suma al estado del arranque (`tamanos`); `AvanceSolo.tsx` › `GastoDeTamanos`.
+- Pruebas: Vitest `t122-tamanos.test.ts` (12); Playwright `fs1-avance.spec.ts` (el recuadro en Capacidades, captura `t122-tamanos.png`). `pnpm test` (1819 pasan), typecheck, y Playwright `fs1-avance`, `fs2-avance`, `ar2-arranque` (11 pasan). Se prueba en Q-432.
+
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.
 
@@ -146,7 +153,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-FS-I4 hecha (Q-294, 2026-11-25): la revisión evaluó las ideas, marcó los pasos y después el avance solo tomó pasos de esos frentes y del Núcleo, sin pausar ninguno. Las sesiones en «falló» de esa noche fueron con la 1.1.2, antes de D-194: el arreglo, mirado otra noche en Q-298: ninguna sesión en «falló» por el uso. En operación, con el hito 10. Con varias noches anotadas en `arranques.json`, T-122 (avisar si los tamaños no coinciden con lo gastado). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-
-**2026-12-03, el orden de la ruta (D-243):** el motor y el robot toman de cada frente solo el primer paso `sola` del camino (con sus ramas); antes, lo chico de más abajo (una calidad) se adelantaba a lo mediano. Pruebas: Vitest `fs2-avance.test.ts` y `fs3-tablero.test.ts`.
-**Leer antes:** `modulos/frentes/estado.md` › Calidad del motor; D-179.
+T-122 hecho (2026-12-06, D-294): Ajustes avisa que los tamaños gastan mucho menos de lo estimado; se prueba en Q-432. Lo que sigue espera Q-431 (si lo que pide libre cada tamaño sale de lo medido). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › Los tamaños contra lo gastado; D-294.

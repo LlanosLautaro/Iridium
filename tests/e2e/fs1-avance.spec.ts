@@ -217,3 +217,72 @@ test('Capacidades elige cómo empiezan los proyectos nuevos; los que ya están n
   await expect(dialogo.getByRole('switch', { name: 'Avance solo' })).not.toBeChecked()
   await win.screenshot({ path: 'test-results/fs1-nuevo-apagado.png' })
 })
+
+test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo estimado (T-122)', async () => {
+  const ahora = Date.now()
+  const MIN = 60_000
+  // Tres medianos que gastan como uno chico, cada uno solo, sin el usuario; y un chico pisado por otro (no cuenta).
+  const paso = (en: number, tamano: string, antes: number, despues: number, dura = 10) => ({
+    cuando: ahora - en * MIN,
+    momento: 'avance',
+    resultado: 'arranco',
+    proyecto: { ruta: join(raiz, 'Alfa'), nombre: 'Alfa', preguntas: [] },
+    sinUsarIridium: 3600,
+    paso: { frente: 'Galería', carpeta: 'galeria', texto: `Paso a ${en}`, tamano, linea: 1 },
+    uso: { antes: { periodo: antes, semana: 10 }, despues: { periodo: despues, semana: 11 } },
+    termino: ahora - en * MIN + dura * MIN,
+    ausente: true,
+    ausenteAlTerminar: true,
+  })
+  await writeFile(
+    join(datos, 'arranques.json'),
+    JSON.stringify({
+      version: 1,
+      vistoHasta: ahora,
+      programado: null,
+      momentos: [
+        paso(300, 'mediano', 0, 3),
+        paso(240, 'mediano', 3, 7),
+        paso(180, 'mediano', 7, 9),
+        paso(120, 'chico', 9, 10),
+        paso(115, 'chico', 10, 12),
+      ],
+    }),
+  )
+  await writeFile(
+    join(datos, 'config.json'),
+    JSON.stringify({
+      version: 1,
+      raiz,
+      avanceSolo: {
+        prendido: true,
+        horario: null,
+        minutosSinUsar: 10,
+        libre: 0,
+        semana: 100,
+        tamanos: ['chico', 'mediano', 'grande'],
+        aLaVez: 2,
+        soloSinUsar: false,
+        frentesEnParalelo: true,
+        nuevosApagados: false,
+        modelo: null,
+        enjambre: 4,
+      },
+      // Apagado en Alfa: que no tome nada mientras se mira.
+      avanceApagado: { proyectos: [join(raiz, 'Alfa')], frentes: [] },
+    }),
+  )
+  const { win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
+  await win.keyboard.press('Control+,')
+  const dialogo = win.getByRole('dialog')
+  await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
+  const gasto = dialogo.locator('.gasto-tamanos')
+  await expect(gasto).toContainText('medianos 3 % (3 pasos)')
+  await expect(gasto).not.toContainText('chicos')
+  await expect(gasto.getByRole('note')).toHaveText(
+    /Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico \(se esperaba de 25 a 50 %\)\./,
+  )
+  await gasto.scrollIntoViewIfNeeded()
+  await win.screenshot({ path: 'test-results/t122-tamanos.png' })
+})
