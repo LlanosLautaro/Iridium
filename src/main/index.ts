@@ -20,6 +20,7 @@ import {
 import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
+import { contextoMcp } from './app/mcp-iridium'
 import { Revision } from './app/revision/recibir'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
@@ -46,6 +47,7 @@ import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { imagenesElectron } from './infra/imagenes'
+import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
@@ -172,6 +174,23 @@ process.env[VARIABLE_CONTROL] = tuboControl
 servirControl(tuboControl, controlarProyecto).catch((e) =>
   registro.escribir(`No se pudo abrir el control a pedido: ${e instanceof Error ? e.message : e}`),
 )
+
+// El conector de Iridium (T-118): la biblioteca y el control como herramientas de la IA, en cada conversación de
+// Claude y de Codex. Un servidor local con una llave por proyecto; si no abre, las conversaciones van sin él.
+let servidorMcp: ServidorMcp | null = null
+servirMcp((carpeta) =>
+  contextoMcp(carpeta, {
+    version: app.getVersion(),
+    biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+  }),
+)
+  .then((s) => {
+    servidorMcp = s
+  })
+  .catch((e) =>
+    registro.escribir(`No se pudo abrir el conector de Iridium: ${e instanceof Error ? e.message : e}`),
+  )
+const conexionIridium = (carpeta: string) => servidorMcp?.conexion(carpeta) ?? null
 
 // Revisión de Iridium, en modo desarrollo y en la versión armada (D-052): F8 comenta la app y el comentario llega a su
 // proyecto (docs/modulos/revision/diseno-tecnico.md › Ayudante de Electron). Las pruebas (con datos aparte) no la cargan,
@@ -336,6 +355,7 @@ function crearMotor(): Motor {
     codex = crearMotorCodex({
       plugins: elegirComplementos(carpetaPlugins(), existsSync),
       abrirEnNavegador,
+      iridium: conexionIridium,
       // Las instrucciones globales del usuario, las mismas que carga Claude (D-263).
       instruccionesUsuario: () =>
         readFile(join(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'), 'CLAUDE.md'), 'utf8').catch(
@@ -384,6 +404,7 @@ function crearMotorClaude(): Motor {
     return crearMotorSdk({
       ...(rutaClaude ? { rutaClaude } : {}),
       plugins,
+      iridium: conexionIridium,
       ...(consolas.disponible() ? { consola: consolaDeIridium } : {}),
     })
   } catch (e) {

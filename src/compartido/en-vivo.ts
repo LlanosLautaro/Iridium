@@ -84,6 +84,14 @@ export function ahoraDeHerramienta(nombre: string, entrada: Readonly<Record<stri
     default:
       if (nombre.startsWith('mcp__claude-in-chrome__')) return 'En el navegador'
       if (nombre.startsWith(`mcp__${CONECTOR_PC}__`)) return 'Usando la PC'
+      if (nombre.startsWith('mcp__iridium__')) return ahoraDeIridium(nombre.slice('mcp__iridium__'.length))
       return 'Usando una herramienta'
   }
+}
+
+/** Lo que hace la IA con una herramienta del conector de Iridium (T-118), en palabras del usuario. */
+export function ahoraDeIridium(herramienta: string): string {
+  if (herramienta.startsWith('biblioteca_')) return 'Consultando la biblioteca'
+  if (herramienta === 'revisar_formatos') return 'Revisando los formatos'
+  return 'Usando una herramienta'
 }

@@ -5,7 +5,7 @@ description: La biblioteca de Iridium, lo que sabe de diseño y desarrollo para 
 
 # La biblioteca de Iridium
 
-Este archivo es el índice: una línea por entrada, con lo que resuelve y para qué proyectos vale (el `tipo` de la ficha: app, herramienta, juego; y cómo corre: escritorio, página, consola). Elegí por esa línea y leé **solo esa entrada**, con la ruta relativa a esta carpeta. Si nada sirve, `fuentes/donde-buscar.md`.
+Este archivo es el índice: una línea por entrada, con lo que resuelve y para qué proyectos vale (el `tipo` de la ficha: app, herramienta, juego; y cómo corre: escritorio, página, consola). Elegí por esa línea y leé **solo esa entrada**, con la ruta relativa a esta carpeta. Si nada sirve, `fuentes/donde-buscar.md`. En una conversación de Iridium, el conector `iridium` hace lo mismo con `biblioteca_buscar` (por tema, con si vale para el tipo del proyecto) y `biblioteca_leer`.
 
 Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista para repasar lo que hacés; un catálogo trae opciones para mostrarle al usuario y que elija. A él se le cuenta por lo que cambia, no por su código.
 

@@ -47,7 +47,9 @@ import type {
   VentanaUso,
 } from '../../compartido/puente'
 import { carpetaDeConversaciones } from '../core/carpeta-iridium'
+import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { moverConversaciones } from '../infra/carpeta-iridium'
+import type { ConexionIridium } from '../infra/mcp-iridium'
 import { type ComplementoEnDisco, leerComplementos } from '../infra/skills'
 import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, UsoMotor } from './motor'
 
@@ -77,6 +79,8 @@ export interface OpcionesSdk {
    * que termine. Sin ella, el inicio de sesión abre una ventana de consola aparte, como antes.
    */
   consola?: (nombre: string, comando: string) => Promise<void>
+  /** El conector de Iridium (T-118) para las conversaciones de una carpeta; sin él, o null, van sin el conector. */
+  iridium?: (carpeta: string) => ConexionIridium | null
 }
 
 /**
@@ -999,6 +1003,32 @@ export function pcDeSesion(pc: { ejecutable: string } | null = null): Pick<Optio
 }
 
 /**
+ * El conector de Iridium (T-118) como conector de la sesión: por HTTP, con la llave del proyecto. No se registra en
+ * Claude Code: lo tiene solo esta sesión.
+ */
+export function iridiumDeSesion(conexion: ConexionIridium | null = null): Pick<Options, 'mcpServers'> {
+  if (!conexion) return {}
+  return {
+    mcpServers: {
+      [CONECTOR_IRIDIUM]: {
+        type: 'http',
+        url: conexion.url,
+        headers: { Authorization: `Bearer ${conexion.llave}` },
+      },
+    },
+  }
+}
+
+/** Los conectores propios de la sesión: la PC (si va) y el de Iridium (si lo hay). */
+export function conectoresDeSesion(
+  pc: { ejecutable: string } | null = null,
+  iridium: ConexionIridium | null = null,
+): Pick<Options, 'mcpServers'> {
+  const todos = { ...pcDeSesion(pc).mcpServers, ...iridiumDeSesion(iridium).mcpServers }
+  return Object.keys(todos).length ? { mcpServers: todos } : {}
+}
+
+/**
  * Lo que la IA tiene que saber al usar la PC: con Windows en español, los atajos de las apps cambian (probado: en el
  * Bloc de notas `Ctrl+A` abre un archivo y seleccionar todo es `Ctrl+E`).
  */
@@ -1033,7 +1063,7 @@ export function capacidadesDe(
   estados: readonly Pick<McpServerStatus, 'name' | 'status' | 'error'>[],
   complementos: readonly ComplementoEnDisco[],
 ): CapacidadesSesion {
-  const conectores = estados.map(conectorDe)
+  const conectores = estados.filter((s) => s.name !== CONECTOR_IRIDIUM).map(conectorDe)
   return {
     complementos: complementos.map((c) => ({
       ...c,
@@ -1362,7 +1392,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         ...tonoDeSesion(tono),
         ...apagadosDeSesion(apagados),
         ...navegadorDeSesion(navegador),
-        ...pcDeSesion(pc),
+        ...conectoresDeSesion(pc, opciones.iridium?.(carpeta) ?? null),
         ...(opciones.modelo ? { model: opciones.modelo } : {}),
         ...ejecutable,
       }

@@ -603,9 +603,10 @@ Revisada el 2026-11-22: Iridium muestra bien el estado que lee; el problema era 
 Hecho el 2026-11-22 (D-174): las dos pasan a Hechas, el framework dice cuándo se cierra una idea (al marcar hecho el último paso de la ruta que la nombra y al cerrar el frente que nació de ella) y el control lo avisa al terminar cada turno si la IA se olvida. Pruebas: `tests/ma1-ruta.test.ts`.
 
 ## T-118 — ¿Un MCP propio de Iridium?
-Estado: pendiente · Frente: Biblioteca · Idea: usuario · Fecha: 2026-11-22 · Origen: Q-380, D-259
+Estado: en curso · Frente: Biblioteca · Idea: usuario · Fecha: 2026-11-22 · Origen: Q-380, D-259
 Evaluada el 2026-11-26: un MCP de Iridium tendría sentido aunque todo sea local: le daría a la IA herramientas para leer y escribir preguntas, trabajos y rutas con el formato ya validado, en vez de editar los archivos y esperar al control. Mediano, del framework (Plantillas). La recomendación es esperar: el control ya corrige casi todo. Necesita tu decisión.
 Elegido en Q-385 B (D-263): va, para Claude y Codex, después del paso a `AGENTS.md`.
+El 2026-12-06 (PL-I6, D-290): el conector de Iridium, con buscar y leer la biblioteca y revisar con el control, para Claude y Codex; se mira en Q-425. Falta anotar preguntas, trabajos y decisiones con su número y su formato.
 
 ## T-119 — actualmente creo que tenemos rastros de un "claude notifer" que suena cuando claude termina de trabajar, eso yo lo desinstalé, creo que quedo como vestigio de un complemento de vscode, deberíamos quitarlo ya que hay una idea para que Iridiuj tenga su propia implementación de ello con algo más de control para eviatar justamente esto de q queda como vestigio
 Estado: hecho · Idea: usuario · Fecha: 2026-11-22

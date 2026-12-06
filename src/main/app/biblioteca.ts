@@ -13,6 +13,7 @@ import {
   revisarBiblioteca,
   sinBom,
 } from '../core/biblioteca'
+import type { EntradaParaIa } from '../core/mcp-iridium'
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
   try {
@@ -121,4 +122,29 @@ export async function abrirEntradaBiblioteca(carpeta: string, ruta: string): Pro
   if (!entrada || texto === undefined)
     return { tipo: 'error', texto: `La entrada ${ruta} ya no está en la biblioteca.` }
   return { tipo: 'ok', entrada, html: htmlDeEntrada(texto) }
+}
+
+/**
+ * Las entradas como las usa el conector de Iridium (T-118): sus datos, lo que dice de cada una el índice y su texto
+ * entero. null sin la biblioteca.
+ */
+export async function leerBibliotecaParaIa(carpeta: string): Promise<EntradaParaIa[] | null> {
+  const todo = await leerTodo(carpeta)
+  if (!todo) return null
+  const indice = sinBom((await textoSiExiste(join(carpeta, 'SKILL.md'))) ?? '').split(/\r?\n/)
+  const resumenes = new Map(
+    entradasDelIndice(indice.join('\n')).map((n) => [
+      n.archivo,
+      (indice[n.linea - 1] ?? '').replace(/^- `[^`]+`:?\s*/, '').trim() || null,
+    ]),
+  )
+  return todo.entradas.map((e) => ({
+    ruta: e.ruta,
+    titulo: e.titulo,
+    clase: e.clase,
+    para: e.para,
+    seAplica: e.seAplica,
+    resumen: resumenes.get(e.ruta) ?? null,
+    texto: todo.textos.get(e.ruta) ?? '',
+  }))
 }

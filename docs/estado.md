@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I5, las instrucciones en `AGENTS.md`, aprobada provisionalmente (Q-386); sigue el MCP de Iridium (T-118) | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I6, el conector de Iridium con la biblioteca y el control, hecha (D-290, se mira en Q-425); sigue anotar con el conector (T-118, va sola) | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, se prueba en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
@@ -53,17 +53,23 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. Sigue que anote preguntas, trabajos y decisiones con él (T-118).
 **2026-12-05, 23:20, el enjambre sin Iridium:** lo lanzaste con el período de 5 horas al 65 %: todos los pasos que Iridium puede hacer solo son medianos o grandes y piden más del 40 % libre, así que tomó solo la revisión de Bedrock Studio; se libera a la medianoche. Que el cartel lo diga es T-203 (el enjambre explica qué espera). Y se arregló una copia de Paridad que quedó a medio borrar cuando Iridium se actualizó: dejaba afuera a Paridad, En paralelo y OpenAI; ahora se termina de borrar sola.
 **2026-12-05, la guía de la demo con tus dos pedidos de Q-406 (T-200, T-201):** en «Conocer Iridium» va un panel por vez: cada sección tiene su globo con **Continuar**, que abre la siguiente (el último, **Terminar**), y el globo apunta a su ícono en la barra. Y la bolita con su estela ya no dibuja un borde nuevo alrededor: corre sobre el borde que el botón, el campo o el cuadro ya tienen, que se enciende un poco, como activo. En las maquetas de la demo; se miran en Q-424. **También**, en una conversación, con la IA trabajando aparece la casilla **Poner en cola** al escribir: sin tocarla, lo que mandás sale en el momento; marcada, espera a que termine (lo de entrada, en Ajustes › IA). Con Claude y con Codex; se prueba en Q-422 (T-198, D-288).
 **2026-12-05, tu prueba del enjambre (Q-419, D-289):** el botón ahora se llama **Enjambre** y abre un cartel en el centro que dice qué hace, con el tope; lo confirmás o lo cancelás. Mientras corre, el botón late y dice cuántas trabajan; al tocarlo, el mismo cartel pregunta si **Cerrar todas** las sesiones, dejar que **terminen lo suyo** o **Seguir**. Y ya no revisa dos veces lo mismo: Iridium anota qué mandó a revisar en cada proyecto y solo vuelve a revisar si hay algo nuevo. Se prueba en Q-423. Las novedades en Acerca de (Q-421), bien.
 **2026-12-05, a la noche:** el **enjambre** está hecho: en Proyectos, **Enjambre ahora** lanza ya el avance solo en todos tus proyectos, hasta el tope que elegís (1 a 6), aunque esté apagado o fuera de horario; termina solo cuando no queda nada y avisa cuántos tomó (PA-I10, D-286; se prueba en Q-419). Lo lanzaste y tomó uno solo: casi todo lo disponible era de Iridium, el proyecto que usabas; ahora sus frentes van en copias aparte (D-287). La revisión de las ideas ahora les escribe a qué frente van, así al aprobarlas ya caen en su ruta. En Frentes, el borde de la columna de los frentes se arrastra (tu R-162). Tus pruebas de la cuenta de Codex (Q-414), las otras PC al día (Q-415) y Cerrar al terminar y corregir comentarios (Q-417), bien.
-**Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Skills:** repasé qué skills se pueden traer a tu PC y con qué licencia; Word, PDF, PowerPoint y Excel ahora son libres. Elegís en Q-420.
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-425 — Mirá que la IA consulta la biblioteca con el conector de Iridium**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: con la próxima versión que Iridium se ponga sola. En la conversación de cualquier proyecto (con Claude o con Codex), pedile «buscá en la biblioteca qué hay sobre pruebas y revisá los formatos». Detalle: `modulos/plantillas/estado.md` › PL-I6 y D-290. Fijate:
+  - [ ] Mientras trabaja, la conversación dice «Consultando la biblioteca» y después «Revisando los formatos»
+  - [ ] Contesta con la receta de las pruebas sin ventanas y con lo que dijo el control, sin abrir archivos
+  - [ ] En Ajustes › IA, «iridium» no aparece entre tus conectores
 - **Q-420 — ¿Qué skills traemos a tu carpeta Skills?**
   Tipo: decisión · Frente: Skills
   Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.

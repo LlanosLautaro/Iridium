@@ -8,7 +8,7 @@ import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
 import { CONECTOR_PC, type ConectorSesion, type EstadoConector } from '../../compartido/capacidades'
-import { ahoraDeArchivo, ahoraDeComando } from '../../compartido/en-vivo'
+import { ahoraDeArchivo, ahoraDeComando, ahoraDeIridium } from '../../compartido/en-vivo'
 import {
   type AjusteIa,
   type ContextoConversacion,
@@ -18,6 +18,8 @@ import {
   type ModeloIa,
   PREFIJO_CODEX,
 } from '../../compartido/puente'
+import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
+import type { ConexionIridium } from '../infra/mcp-iridium'
 import type {
   ConversacionGuardada,
   EventoMotor,
@@ -87,19 +89,28 @@ export const PLUGINS_NAVEGADOR_CODEX = ['chrome@openai-bundled', 'browser@openai
  */
 export function configDeSesion(
   o: Pick<OpcionesSesion, 'apagados' | 'navegador' | 'pcPrendida'>,
+  iridium: ConexionIridium | null = null,
 ): Json | null {
   const plugins = [...(o.pcPrendida ? [] : PLUGINS_PC_CODEX), ...(o.navegador ? [] : PLUGINS_NAVEGADOR_CODEX)]
   const conectores = (o.apagados ?? []).filter((n) => n.startsWith(PREFIJO_CODEX)).map(sinPrefijo)
   const config: Json = {}
   if (plugins.length) config.plugins = Object.fromEntries(plugins.map((p) => [p, { enabled: false }]))
-  if (conectores.length)
-    config.mcp_servers = Object.fromEntries(conectores.map((n) => [n, { enabled: false }]))
+  const servidores: Json = Object.fromEntries(conectores.map((n) => [n, { enabled: false }]))
+  // El conector de Iridium (T-118), solo en esta conversación: por HTTP, con la llave del proyecto.
+  if (iridium)
+    servidores[CONECTOR_IRIDIUM] = {
+      url: iridium.url,
+      http_headers: { Authorization: `Bearer ${iridium.llave}` },
+    }
+  if (Object.keys(servidores).length) config.mcp_servers = servidores
   return Object.keys(config).length ? config : null
 }
 
 /** Un conector de `mcpServerStatus/list` en palabras de Iridium; null si es de la PC, del navegador o de Codex mismo. */
 export function conectorDeCodex(s: Json): ConectorSesion | null {
   if (typeof s?.name !== 'string') return null
+  // El conector de Iridium es de Iridium, no del usuario (T-118).
+  if (s.name === CONECTOR_IRIDIUM) return null
   // Los complementos que trae Codex (la PC, el navegador, sus herramientas propias) no son conectores del usuario.
   if (typeof s.pluginId === 'string' && s.pluginId.endsWith('@openai-bundled')) return null
   const estado: EstadoConector =
@@ -126,6 +137,8 @@ export interface OpcionesCodex {
   esperaSesionMs?: number
   /** Las instrucciones globales del usuario (las de Claude, D-263), leídas al empezar cada sesión; null si no hay. */
   instruccionesUsuario?: () => Promise<string | null>
+  /** El conector de Iridium (T-118) para las conversaciones de una carpeta; sin él, o null, van sin el conector. */
+  iridium?: (carpeta: string) => ConexionIridium | null
 }
 
 /** El `codex.exe` que trae el paquete `@openai/codex` (versión fija). En la app armada, fuera del `app.asar`. */
@@ -364,7 +377,12 @@ export function herramientasDe(item: Json, carpeta: string): MensajeMotor[] {
           tipo: 'herramienta',
           accion: 'Usó',
           objeto: `${item.server} · ${item.tool}`,
-          ahora: item.server === CONECTOR_PC ? 'Usando la PC' : 'Usando una herramienta',
+          ahora:
+            item.server === CONECTOR_PC
+              ? 'Usando la PC'
+              : item.server === CONECTOR_IRIDIUM
+                ? ahoraDeIridium(String(item.tool))
+                : 'Usando una herramienta',
         },
       ]
     case 'webSearch':
@@ -585,7 +603,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       let contexto: ContextoConversacion | null = null
       const enCola: { texto: string; fotos: FotoMotor[] }[] = []
       let soltar: (() => void)[] = []
-      const config = configDeSesion(o)
+      const config = configDeSesion(o, opciones.iridium?.(o.carpeta) ?? null)
 
       const cerrar = () => {
         if (cerrada) return
