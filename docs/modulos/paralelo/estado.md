@@ -94,6 +94,10 @@
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (la prueba, Q-423) |
 
 ## Log de iteraciones
+### Arreglo — La copia a medio borrar (2026-12-05)
+- **Qué pasó:** Iridium se actualizó y se reinició (22:36) mientras borraba la copia de Paridad ya juntada: quedó la carpeta con `node_modules` y sin su `.git`. Cada minuto «git no reconoce la copia» y nunca se cerraba; mientras tanto ocupaba un lugar del tope y dejaba fuera del avance y del enjambre a Paridad y a los frentes que chocan con ella (En paralelo, OpenAI).
+- **Arreglo:** `aMedioBorrar` en `infra/copias.ts`: una copia sin `.git` se termina de borrar si su rama está juntada; `cerrarDelAvance` también cierra la que perdió la carpeta entera. Prueba en `pa8-avance-copias.test.ts` (falla sin el arreglo).
+
 ### PA-I10 — El cartel y lo ya revisado (2026-12-05, por Q-419, D-289)
 - **Hecho:** `Enjambre.tsx`: el botón **Enjambre** abre `CartelLanzar` (qué hace, el tope, Cancelar o Lanzar); corriendo, late (`.latido`, el `radar` de las piezas) y abre `CartelCorriendo` («¿Cerrar el enjambre?»: Seguir, Que terminen lo suyo, Cerrar todas); si termina solo con el cartel abierto, se cierra. `AvanceSolo.enjambre(false, cortar)` detiene con `detener` las conversaciones que abrió el enjambre; fin `cortado` con su aviso. Lo revisado: `arranques.json` › `revisados` (ruta, clave, cuándo; hasta 3000, no se recorta a 7 días); `clavesDeRevision` y `sinRevisar` (`core/avance.ts`); la fila saca lo ya revisado y la revisión lleva solo lo nuevo; `revisionDe` guarda el texto de cada paso sin tamaño; sin uso, `olvidarRevisados`.
 - **Pruebas:** Vitest `pa10-enjambre.test.ts` (17: lo revisado no vuelve ni en otro enjambre y lo nuevo va solo; sin uso se olvida; Cerrar todas detiene solo las suyas; Que terminen lo suyo no detiene nada), `fs4-revision.test.ts` (al otro día va solo la idea nueva), `ar1-arranque`. Playwright `pa10-enjambre.spec.ts` (el cartel de lanzar, el de cerrar con Seguir; capturas `test-results/pa10-cuadro.png` y `pa10-cerrar.png`), `en-paralelo` y `fs2-avance`. Vitest completo en verde.

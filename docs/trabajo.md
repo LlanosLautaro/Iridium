@@ -1044,3 +1044,7 @@ Hecho el 2026-12-05: la bolita y su estela corren sobre el borde propio de lo qu
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-05 · Origen: pedido del usuario en el chat
 Una «Cuenta de Codex» en Ajustes › IA, como la de Claude, con Iniciar sesión y Cambiar de cuenta.
 Hecho el 2026-12-05: debajo de la cuenta de Claude, la de Codex con su estado y el botón para entrar con ChatGPT o cambiar de cuenta; se prueba en Q-414.
+
+## T-203 — El enjambre dice por qué no tomó lo que hay
+Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen: el enjambre del 2026-12-05 a las 23:12
+Lanzado con el período de 5 horas al 65 %, tomó solo un paso chico de otro proyecto y dejó afuera los medianos y grandes de Iridium sin decir por qué (un mediano pide más del 40 % libre). El cartel del enjambre podría decir «N pasos esperan a que se libere el uso, a las HH:MM» y, si lo dejás, tomarlos solo cuando se libere.

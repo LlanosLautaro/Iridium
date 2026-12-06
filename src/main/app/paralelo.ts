@@ -232,7 +232,9 @@ export class Paralelo {
     const c = this.deQuien(carpeta)
     if (!c?.porAvance || this.d.trabajando(c.carpeta)) return false
     await this.juntarUna(c)
-    if (!existsSync(c.carpeta)) return false
+    // Sin carpeta (se borró a mano, o el corte se la llevó entera) se cierra igual si su rama está juntada: si no, se
+    // quedaba en `copias.json` para siempre y sacaba del avance a su frente y a los que chocan con él.
+    if (!this.deQuien(c.carpeta)) return false
     const falta = await faltaParaTerminar(c).catch((e: unknown) =>
       e instanceof Error ? e.message : String(e),
     )

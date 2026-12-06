@@ -187,6 +187,7 @@ async function archivosEnChoque(carpeta: string): Promise<string[]> {
  */
 export async function traerALaCopia(c: Copia): Promise<Juntado> {
   if (!existsSync(c.carpeta)) return { resultado: 'espera', motivo: 'La copia ya no está' }
+  if (aMedioBorrar(c.carpeta)) return { resultado: 'espera', motivo: 'La copia quedó a medio borrar' }
   const atras = await texto(c.carpeta, ['rev-list', '--count', `HEAD..${c.base}`])
   if (atras === null) return { resultado: 'espera', motivo: `No se encontró la rama ${c.base} del proyecto` }
   if (atras === '0') return { resultado: 'al-dia' }
@@ -239,9 +240,18 @@ export async function juntar(c: Copia): Promise<Juntado> {
 
 // ── Terminar (D-254 › 9) ─────────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * La carpeta de la copia sigue ahí pero ya no es una copia de git: se cortó a la mitad de borrarla (Iridium se cerró o
+ * se actualizó mientras borraba, y quedó `node_modules` sin su `.git`). Lo que tenía sin guardar ya se había mirado
+ * antes de empezar a borrar: lo que queda se termina de borrar.
+ */
+export function aMedioBorrar(carpeta: string): boolean {
+  return existsSync(carpeta) && !existsSync(join(carpeta, '.git'))
+}
+
 /** Lo que falta para poder terminar una copia; null si se puede (todo juntado y sin cambios sin guardar). */
 export async function faltaParaTerminar(c: Copia): Promise<string | null> {
-  if (existsSync(c.carpeta)) {
+  if (existsSync(c.carpeta) && !aMedioBorrar(c.carpeta)) {
     const sucios = await sinGuardar(c.carpeta)
     if (sucios === null) return 'git no reconoce la copia'
     if (sucios.length) return 'Hay cambios sin guardar en la copia'

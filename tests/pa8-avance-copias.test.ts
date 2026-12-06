@@ -429,6 +429,27 @@ describe('la copia del avance (D-274 › 4 y 6)', () => {
     expect(await p.cerrarDelAvance(c.carpeta)).toBe(true)
   })
 
+  it('la que quedó a medio borrar (Iridium se actualizó mientras la borraba) se termina de borrar', async () => {
+    const { p } = armar()
+    const c = await p.abrirParaElAvance(alfa, 'biblioteca', frentesMapa)
+    await escribir(c.carpeta, 'docs/modulos/biblioteca/estado.md', '# Biblioteca\n\nHecho.\n')
+    commit(c.carpeta, 'biblioteca: hecho')
+    await p.alTerminarTurno(c.carpeta)
+    // El corte: se fue el `.git` de la copia y quedó `node_modules`.
+    await escribir(c.carpeta, 'node_modules/x/index.js', 'x\n')
+    await rm(join(c.carpeta, '.git'), { force: true })
+    expect(await p.cerrarDelAvance(c.carpeta)).toBe(true)
+    expect(existsSync(c.carpeta)).toBe(false)
+    expect(git(alfa, ['branch', '--list', 'paralelo/*']).trim()).toBe('')
+    expect((await leerArchivoCopias(datos)).copias).toEqual([])
+    expect(git(alfa, ['log', '--oneline', '-1'])).toContain('biblioteca: hecho')
+    // Y la que perdió la carpeta entera, con su rama ya juntada, también.
+    const otra = await p.abrirParaElAvance(alfa, 'avisos', frentesMapa)
+    await rm(otra.carpeta, { recursive: true, force: true })
+    expect(await p.cerrarDelAvance(otra.carpeta)).toBe(true)
+    expect((await leerArchivoCopias(datos)).copias).toEqual([])
+  })
+
   it('si le escribís, pasa a ser tuya: ni el avance ni la vuelta la cierran', async () => {
     const { p, pasar } = armar()
     const c = await p.abrirParaElAvance(alfa, 'biblioteca', frentesMapa)
