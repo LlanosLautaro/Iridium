@@ -1203,13 +1203,14 @@ export function registrarPuente(s: Servicios): Puente {
     alCambio: () => avisarArranque(),
     quieto: () => apagado.estaArmado || cerrado.estaArmado || esperaActualizar(),
     alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
+    detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
   enjambreActivo = () => avance.enjambreActivo
-  // El enjambre (T-197, D-284): **Enjambre ahora** en Proyectos lo lanza; su ✕ lo termina.
+  // El enjambre (T-197, D-284): **Enjambre** en Proyectos lo lanza y lo termina, con un cartel que confirma (Q-419).
   ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
-  ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown) => {
+  ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown, cortar: unknown) => {
     if (typeof activo !== 'boolean') throw new Error('ponerEnjambre: activo no es sí o no')
-    return avance.enjambre(activo)
+    return avance.enjambre(activo, cortar === true)
   })
 
   /** Lo que muestra el arranque cambió: se manda a la ventana (una vez aunque lo pidan varios juntos). */

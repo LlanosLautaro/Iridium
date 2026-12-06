@@ -1,6 +1,7 @@
-// El enjambre (frente En paralelo, T-197, D-284; `modulos/paralelo/ux.md` › Parte 5): **Enjambre ahora**, en la cabecera
-// de Proyectos, abre un cuadro con su tope (de 1 a 6 IA a la vez) y lo lanza; mientras dura, el botón dice cuántas
-// trabajan y su ✕ lo termina. Al terminar, el aviso de la grilla dice cómo terminó.
+// El enjambre (frente En paralelo, T-197, D-284; `modulos/paralelo/ux.md` › Parte 5; rehecho con Q-419): **Enjambre**,
+// en la cabecera de Proyectos, abre un cartel en el centro que dice qué hace, con su tope (de 1 a 6 IA a la vez), y se
+// confirma o se cancela. Mientras corre, el botón late y dice cuántas trabajan; tocarlo abre el mismo cartel, que
+// pregunta si cerrar todas las sesiones que abrió o solo dejar de tomar. Al terminar, el aviso de la grilla dice cómo.
 import { useEffect, useRef, useState } from 'react'
 import type { EstadoEnjambre } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
@@ -37,12 +38,17 @@ export function textoDelFin(fin: NonNullable<EstadoEnjambre['fin']>): AvisoGrill
         texto: `Terminaste el enjambre: tomó ${pasos(fin.tomados)}. Lo que está trabajando sigue hasta terminar.`,
         error: false,
       }
+    case 'cortado':
+      return {
+        texto: `Cerraste el enjambre: tomó ${pasos(fin.tomados)} y se detuvieron sus sesiones. Lo que alcanzaron a hacer queda en cada proyecto.`,
+        error: false,
+      }
   }
 }
 
 export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) {
   const [estado, setEstado] = useState<EstadoEnjambre | null>(null)
-  const [cuadro, setCuadro] = useState(false)
+  const [cartel, setCartel] = useState<'lanzar' | 'corriendo' | null>(null)
   /** El fin que ya se avisó (o el que había al abrir, que no se avisa): un fin más nuevo lleva su aviso. */
   const finVisto = useRef<number | null>(null)
 
@@ -67,35 +73,42 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
     }
   }, [estado, avisar])
 
-  if (estado?.activo)
-    return (
-      <button
-        type="button"
-        className="boton secundario enjambre activo"
-        title="Terminar el enjambre: no toma nada más; lo que está trabajando sigue hasta terminar"
-        onClick={() => void window.iridium.ponerEnjambre(false).then(setEstado)}
-      >
-        <Icono nombre="play" />
-        Enjambre · {estado.trabajando} de {estado.tope}
-        <Icono nombre="x" />
-      </button>
-    )
+  const activo = estado?.activo === true
+  // Si termina solo con el cartel de cerrarlo abierto, el cartel ya no tiene qué preguntar.
+  useEffect(() => {
+    if (cartel === 'corriendo' && !activo) setCartel(null)
+  }, [cartel, activo])
   return (
     <>
       <button
         type="button"
-        className="boton secundario enjambre"
-        title="Lanzar ya el avance solo en todos los proyectos, hasta un tope de IA a la vez"
-        onClick={() => setCuadro(true)}
+        className={`boton secundario enjambre${activo ? ' activo' : ''}`}
+        title={
+          activo
+            ? 'El enjambre está trabajando: tocá para ver cómo va o cerrarlo'
+            : 'Lanzar el avance solo en todos tus proyectos a la vez'
+        }
+        aria-haspopup="dialog"
+        onClick={() => setCartel(activo ? 'corriendo' : 'lanzar')}
       >
-        <Icono nombre="play" />
-        Enjambre ahora
+        {activo ? <span className="latido" aria-hidden="true" /> : <Icono nombre="play" />}
+        {activo && estado ? `Enjambre · ${estado.trabajando} de ${estado.tope}` : 'Enjambre'}
       </button>
-      {cuadro && (
-        <CuadroEnjambre
-          cerrar={() => setCuadro(false)}
+      {cartel === 'corriendo' && activo && estado && (
+        <CartelCorriendo
+          estado={estado}
+          cerrar={() => setCartel(null)}
+          hecho={(e) => {
+            setCartel(null)
+            setEstado(e)
+          }}
+        />
+      )}
+      {cartel === 'lanzar' && (
+        <CartelLanzar
+          cerrar={() => setCartel(null)}
           lanzado={(e) => {
-            setCuadro(false)
+            setCartel(null)
             setEstado(e)
           }}
         />
@@ -104,7 +117,21 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
   )
 }
 
-function CuadroEnjambre({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: EstadoEnjambre) => void }) {
+/** Escape cierra el cartel, salvo mientras espera la respuesta. */
+function useEscape(cerrar: () => void, ocupado: boolean) {
+  useEffect(() => {
+    const alTeclado = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !ocupado) {
+        e.preventDefault()
+        cerrar()
+      }
+    }
+    window.addEventListener('keydown', alTeclado)
+    return () => window.removeEventListener('keydown', alTeclado)
+  }, [cerrar, ocupado])
+}
+
+function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: EstadoEnjambre) => void }) {
   const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
   const cambiarAjustes = usarEstado((s) => s.cambiarAjustes)
   const [tope, setTope] = useState(String(ajuste.enjambre))
@@ -113,16 +140,7 @@ function CuadroEnjambre({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: 
   const lanzar = useRef<HTMLButtonElement>(null)
 
   useEffect(() => lanzar.current?.focus(), [])
-  useEffect(() => {
-    const alTeclado = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !lanzando) {
-        e.preventDefault()
-        cerrar()
-      }
-    }
-    window.addEventListener('keydown', alTeclado)
-    return () => window.removeEventListener('keydown', alTeclado)
-  }, [cerrar, lanzando])
+  useEscape(cerrar, lanzando)
 
   const n = Number(tope)
   const valido = Number.isInteger(n) && n >= TOPE.minimo && n <= TOPE.maximo
@@ -150,19 +168,12 @@ function CuadroEnjambre({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: 
         aria-labelledby="enjambre-t"
         aria-describedby="enjambre-d"
       >
-        <h2 id="enjambre-t">Enjambre ahora</h2>
-        <div id="enjambre-d" className="enjambre-texto">
-          <p>
-            Lanza ya el avance solo en todos tus proyectos, sin esperar a «Cuándo»: procesa tus respuestas, se
-            pone al día con el framework, revisa las ideas sueltas y propone a qué frente va cada una, y sigue
-            los pasos que pueden ir solos, con varios frentes a la vez donde no se pisan. No inventa trabajo
-            nuevo.
-          </p>
-          <p>
-            Respeta lo que dejás libre del uso, el proyecto que estás usando y lo que apagaste. Termina solo
-            cuando no queda nada.
-          </p>
-        </div>
+        <h2 id="enjambre-t">¿Lanzar el enjambre?</h2>
+        <p id="enjambre-d">
+          Varias IA trabajan a la vez en todos tus proyectos: procesan tus respuestas, revisan las ideas
+          nuevas y siguen los pasos que pueden ir solos. No inventan trabajo nuevo y terminan solas cuando no
+          queda nada.
+        </p>
         <label className="enjambre-tope">
           Hasta
           <input
@@ -179,8 +190,8 @@ function CuadroEnjambre({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: 
           IA a la vez
         </label>
         <p className="nota" id="enjambre-nota">
-          De {TOPE.minimo} a {TOPE.maximo}. Con más, el período de 5 horas se gasta más rápido y la PC trabaja
-          más.
+          De {TOPE.minimo} a {TOPE.maximo}. Con más, el período de 5 horas se gasta más rápido. Respeta el uso
+          que dejás libre, el proyecto que estás usando y lo que apagaste.
         </p>
         {error && (
           <p className="senal rojo" role="alert">
@@ -200,6 +211,79 @@ function CuadroEnjambre({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: 
           >
             <Icono nombre="play" />
             {lanzando ? 'Lanzando…' : 'Lanzar'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CartelCorriendo({
+  estado,
+  cerrar,
+  hecho,
+}: {
+  estado: EstadoEnjambre
+  cerrar: () => void
+  hecho: (e: EstadoEnjambre) => void
+}) {
+  const [ocupado, setOcupado] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const seguir = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => seguir.current?.focus(), [])
+  useEscape(cerrar, ocupado)
+
+  const terminar = async (cortar: boolean) => {
+    setOcupado(true)
+    setError(null)
+    try {
+      hecho(await window.iridium.ponerEnjambre(false, cortar))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      setOcupado(false)
+    }
+  }
+
+  return (
+    <div className="velo capa-cuadro">
+      <div
+        className="cuadro enjambre-cuadro"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="enjambre-t"
+        aria-describedby="enjambre-d"
+      >
+        <h2 id="enjambre-t">¿Cerrar el enjambre?</h2>
+        <p id="enjambre-d">
+          Está trabajando con {estado.trabajando} de {estado.tope} IA a la vez y tomó {pasos(estado.tomados)}.
+          Si lo cerrás, se detienen todas sus sesiones; lo que alcanzaron a hacer queda en cada proyecto.
+        </p>
+        {error && (
+          <p className="senal rojo" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="pie">
+          <button ref={seguir} type="button" className="boton secundario" onClick={cerrar} disabled={ocupado}>
+            Seguir
+          </button>
+          <button
+            type="button"
+            className="boton secundario"
+            title="No toma nada más; las sesiones que trabajan terminan lo suyo"
+            onClick={() => void terminar(false)}
+            disabled={ocupado}
+          >
+            Que terminen lo suyo
+          </button>
+          <button
+            type="button"
+            className="boton principal peligroso"
+            onClick={() => void terminar(true)}
+            disabled={ocupado}
+          >
+            Cerrar todas
           </button>
         </div>
       </div>

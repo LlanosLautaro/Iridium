@@ -14,7 +14,16 @@ const Renglon = z.object({
   cuando: z.number(),
   /** `avance`: lo tomó el avance solo (frente Frentes, D-178 › 6). */
   momento: z.enum(['hora', 'vencimiento', 'avance']),
-  resultado: z.enum(['arranco', 'periodo-abierto', 'nada-listo', 'semana', 'sin-uso', 'sin-sesion', 'fallo', 'se-cierra']),
+  resultado: z.enum([
+    'arranco',
+    'periodo-abierto',
+    'nada-listo',
+    'semana',
+    'sin-uso',
+    'sin-sesion',
+    'fallo',
+    'se-cierra',
+  ]),
   /** El proyecto que arrancó: su conversación se encuentra por la marca `arranque` de `sesiones.json` (= `cuando`). */
   proyecto: z.object({ ruta: z.string(), nombre: z.string(), preguntas: z.array(z.string()) }).optional(),
   /** Cuánto llevaba Iridium sin usarse: el aviso al volver muestra solo los de 5 minutos o más (D-149 › 8). */
@@ -59,6 +68,16 @@ const Armado = z.object({
 })
 export type ArmadoSinUsar = z.infer<typeof Armado>
 
+/**
+ * Lo que la revisión del avance solo ya miró en un proyecto (Q-419): una idea, un paso sin tamaño, un trabajo sin lugar.
+ * No se vuelve a mandar a revisar; `cuando` es el renglón de la revisión (si se quedó sin uso, se olvida).
+ */
+const Revisado = z.object({ ruta: z.string(), clave: z.string(), cuando: z.number() })
+export type Revisado = z.infer<typeof Revisado>
+
+/** Cuántos revisados se guardan, como mucho (los más viejos se van). */
+const MAX_REVISADOS = 3000
+
 const Archivo = z.object({
   version: z.literal(1),
   /** Hasta cuándo ya se mostró en el aviso al volver (Listo). */
@@ -68,10 +87,19 @@ const Archivo = z.object({
   momentos: z.array(Renglon.catch(() => null as unknown as RenglonArranque)).catch([]),
   /** Lo que se armó solo mientras no estaba el usuario; falta en los archivos de antes. */
   armados: z.array(Armado.catch(() => null as unknown as ArmadoSinUsar)).catch([]),
+  /** Lo que ya revisó el avance solo (Q-419); no se recorta a 7 días. Falta en los archivos de antes. */
+  revisados: z.array(Revisado.catch(() => null as unknown as Revisado)).catch([]),
 })
 export type DatosArranques = z.infer<typeof Archivo>
 
-const VACIO: DatosArranques = { version: 1, vistoHasta: null, programado: null, momentos: [], armados: [] }
+const VACIO: DatosArranques = {
+  version: 1,
+  vistoHasta: null,
+  programado: null,
+  momentos: [],
+  armados: [],
+  revisados: [],
+}
 
 export class ArchivoArranques {
   private actual: DatosArranques | null = null
@@ -83,7 +111,12 @@ export class ArchivoArranques {
     if (this.actual) return this.actual
     const leido = await leerDatos(this.archivo, (t) => Archivo.parse(JSON.parse(t)))
     this.actual = leido
-      ? { ...leido, momentos: leido.momentos.filter(Boolean), armados: leido.armados.filter(Boolean) }
+      ? {
+          ...leido,
+          momentos: leido.momentos.filter(Boolean),
+          armados: leido.armados.filter(Boolean),
+          revisados: leido.revisados.filter(Boolean),
+        }
       : { ...VACIO }
     return this.actual
   }
@@ -100,6 +133,21 @@ export class ArchivoArranques {
     const d = await this.leer()
     const desde = a.cuando - DIAS_GUARDADOS * DIA
     await this.guardar({ armados: [...d.armados.filter((m) => m.cuando >= desde), a] })
+  }
+
+  /** Anota lo que mandó a revisar la revisión del renglón `cuando` (Q-419). */
+  async anotarRevisados(ruta: string, claves: readonly string[], cuando: number): Promise<void> {
+    if (claves.length === 0) return
+    const d = await this.leer()
+    const nuevos = claves.map((clave) => ({ ruta, clave, cuando }))
+    await this.guardar({ revisados: [...d.revisados, ...nuevos].slice(-MAX_REVISADOS) })
+  }
+
+  /** Olvida lo de la revisión del renglón `cuando`: se cortó sin uso y no llegó a mirarlo. */
+  async olvidarRevisados(cuando: number): Promise<void> {
+    const d = await this.leer()
+    if (!d.revisados.some((r) => r.cuando === cuando)) return
+    await this.guardar({ revisados: d.revisados.filter((r) => r.cuando !== cuando) })
   }
 
   /** Cambia el renglón de `cuando` (lo gastado, al terminar la sesión del avance solo). */

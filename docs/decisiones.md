@@ -4839,3 +4839,10 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** la copia no toca tu carpeta: lo que hace se junta al terminar, y si choca con lo tuyo no se junta solo y lo dice (D-254). Así el enjambre aprovecha el proyecto con más trabajo sin pisarte.
 **Consecuencias:** cambia «respeta el proyecto que el usuario usa» de D-284; Q-419 lo prueba.
 
+
+## D-289 — El enjambre se confirma en un cartel y no revisa dos veces lo mismo
+**Fecha:** 2026-12-05
+**Contexto:** en Q-419 el usuario encontró el botón difícil de entender: **Enjambre ahora** con su ✕ cerraba al tocarlo, sin preguntar y sin parecer un botón de cancelar. Y el enjambre volvía a revisar ideas y frentes en proyectos que ya había revisado: la revisión no cambia el estado de lo que mira, así que lo que la IA no podía resolver (un paso que necesita al usuario, un trabajo sin tamaño) volvía a pedirla en cada enjambre.
+**Decisión:** (1) El botón se llama **Enjambre**; al tocarlo, un cartel en el centro dice qué hace, con el tope, y se confirma (**Lanzar**) o se cancela. Mientras corre, el botón late y dice «Enjambre · 2 de 4»; tocarlo abre el cartel «¿Cerrar el enjambre?» con **Seguir**, **Que terminen lo suyo** (deja de tomar; lo que trabaja termina) y **Cerrar todas** (detiene las sesiones que abrió el enjambre). (2) Iridium decide qué proyecto tiene algo para revisar y anota cada cosa que mandó a revisar (cada idea, paso sin tamaño, trabajo sin tamaño o sin lugar, en `arranques.json` › `revisados`): no la vuelve a mandar, ni al otro día ni en otro enjambre. Una revisión solo arranca con algo nuevo, y lleva solo lo nuevo. Si la sesión se quedó sin uso, lo suyo se olvida y vuelve a ir.
+**Motivo:** un botón que corta sin preguntar asusta y se toca sin querer; la revisión repetida gasta uso sin avanzar nada.
+**Consecuencias:** cambia la Parte 5 de `modulos/paralelo/ux.md` y la regla de D-193 de «una revisión por día» (sigue el día como tope, pero lo ya mirado no cuenta). Algo que la IA no pudo resolver en la revisión ya no se repite solo: queda a la vista en Frentes y en Ideas hasta que el usuario lo mueva. Se prueba en Q-423.

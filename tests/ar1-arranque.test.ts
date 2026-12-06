@@ -406,6 +406,7 @@ describe('arranques.json', () => {
       programado: null,
       momentos: [],
       armados: [],
+      revisados: [],
     })
     const renglon = (cuando: number) => ({
       cuando,

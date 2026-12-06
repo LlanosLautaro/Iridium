@@ -217,10 +217,10 @@ describe('lo que se lee de un proyecto', () => {
       nombre: 'Alfa',
       ideas: ['T-3'],
       pasos: [
-        { frente: 'Apariencia', cuantos: 1 },
-        { frente: 'Orden', cuantos: 2 },
+        { frente: 'Apariencia', cuantos: 1, textos: expect.any(Array) },
+        { frente: 'Orden', cuantos: 2, textos: expect.any(Array) },
         // Un frente hecho con algo por hacer también; uno hecho sin nada, no es un frente vacío.
-        { frente: 'Skills', cuantos: 1 },
+        { frente: 'Skills', cuantos: 1, textos: expect.any(Array) },
       ],
       nucleo: ['T-2'],
       sinPasos: ['Diseño'],
@@ -295,7 +295,8 @@ describe('AvanceSolo con la revisión', () => {
   }
 
   it('revisa, lo anota como un paso chico y no vuelve a revisar ese proyecto hasta el otro día', async () => {
-    const { a, archivo, arrancados, terminar, pasar } = armar([revision()], [paso()])
+    const revs = [revision()]
+    const { a, archivo, arrancados, terminar, pasar } = armar(revs, [paso()])
     await a.mirar()
     expect(arrancados).toEqual([
       expect.stringContaining('Avance solo: revisión. Revisá, sin hacer el trabajo'),
@@ -309,11 +310,15 @@ describe('AvanceSolo con la revisión', () => {
     pasar(13 * HORA)
     await a.mirar()
     expect(arrancados[1]).toContain('«Cargar el tema propio»')
-    // Al otro día, sí.
+    // Al otro día, sí, si hay algo nuevo, y solo eso: lo que ya mandó no lo repite (Q-419).
     terminar()
     pasar(12 * HORA)
+    const r0 = revs[0] as RevisionSola
+    revs[0] = { ...r0, ideas: [...r0.ideas, 'T-99'] }
     await a.mirar()
-    expect(arrancados[2]).toContain('Avance solo: revisión')
+    expect(arrancados[2]).toContain(
+      'Avance solo: revisión. Revisá, sin hacer el trabajo, ideas nuevas sin evaluar: T-99.',
+    )
   })
 
   it('no revisa un proyecto apagado', async () => {
