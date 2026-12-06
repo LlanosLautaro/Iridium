@@ -4,12 +4,12 @@
 **Para:** app, herramienta · escritorio (Electron, instalada)
 **Se aplica:** solo cuando el usuario la pide (no llega como novedad).
 **Fuente:** propia, probada de punta a punta en Iridium (D-207)
-**Revisada:** 2026-11-27
+**Revisada:** 2026-12-06
 
-Para una app de escritorio de Electron que el usuario usa **instalada** y en **más de una PC**. Es la receta que usa Iridium (probada de punta a punta) y se le cuenta por sus consecuencias, no por su código.
+Para una app de escritorio de Electron que el usuario usa **instalada** y en **más de una PC**. Va **sobre** `recetas/actualizacion-en-esta-pc.md`, que toda app de escritorio ya tiene: esa la pone al día en la PC del código; esta suma publicar las versiones para las otras. Es la receta que usa Iridium (probada de punta a punta) y se le cuenta por sus consecuencias, no por su código.
 
 ## Cómo queda
-- **En la PC del código:** cada commit con la app cerrada, Iridium la arma y la instala sola (`scripts.md` › la marca `armar`; en el framework, `SKILL.md` › Los scripts). Al terminar, el mismo script la **publica** en GitHub.
+- **En la PC del código:** como en `recetas/actualizacion-en-esta-pc.md` (Iridium la arma con cada commit, aunque esté abierta, y entra al cerrarla); al terminar de armar, el mismo script la **publica** en GitHub.
 - **En las otras PC:** no hace falta el código ni herramientas. La app, al abrirse, mira si hay una versión publicada más nueva, la baja sola (solo lo que cambió) y entra al cerrarla. Se instala a mano una sola vez.
 - Los datos del usuario no se tocan al instalar, actualizar ni desinstalar.
 
@@ -23,7 +23,8 @@ Para una app de escritorio de Electron que el usuario usa **instalada** y en **m
    - Al bajar una (`update-downloaded`), un aviso discreto, «Versión nueva lista · entra al cerrar», con **Reiniciar ahora** (`quitAndInstall(true, true)`).
    - Escucha `error` y lo anota en el registro de la app: sin red o sin versiones no molesta al usuario.
 5. **Publicar** (un script del proyecto, p. ej. `npm run publicar`): crea en GitHub la versión `v<número>` y le sube el instalador, su `.blockmap` y `latest.yml`. Usa la sesión de GitHub de git (`git credential fill`): **nunca una clave escrita en el repo ni en la app**. Si esa versión ya está publicada, no hace nada; borra las viejas y deja las últimas 5 (cada una pesa lo que el instalador). Sin red, lo dice y termina sin error: el próximo armado la publica.
-6. **El armado la encadena** después de instalar. Como el instalador lleva el número en el nombre, conviene un solo script del proyecto (`npm run actualizar`) que pone el número, arma el instalador, lo corre con `/S` (y `runAfterFinish: false`, o abriría la app en medio de la noche) y publica; la línea `**Ejecutar:**` del script con la marca `armar` es ese comando. Como publicar no falla por la red, un armado sin conexión igual queda instalado en esta PC.
+6. **El armado la encadena** después de `scripts/actualizar.mjs` (la receta de esta PC): `"actualizar": "node scripts/actualizar.mjs && npm run publicar"`, con la marca `armar · abierta`. Como publicar no falla por la red, un armado sin conexión igual queda listo en esta PC.
+7. **Las dos piezas conviven.** En la PC del código manda la de esta PC; electron-updater se prende solo donde no hay carpeta de versiones (`if (!existsSync(carpetaDeVersiones(nombre))) autoUpdater.checkForUpdates()`), así la misma versión no se pone dos veces.
 
 ## Si el repositorio es privado
 electron-updater no puede leer las versiones de un repositorio privado sin una clave, y una clave dentro de la app viaja en el instalador: cualquiera que lo tenga puede sacarla. Es una decisión del usuario (una `Q-n` en ese proyecto), con estas opciones:

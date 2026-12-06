@@ -166,12 +166,17 @@ function FilaArranque({ r }: { r: RenglonArranqueVista }) {
 function FilaArmado({ a }: { a: ArmadoSinUsarVista }) {
   const abrirProyecto = usarEstado((s) => s.abrirProyecto)
   const fallo = a.resultado === 'falla'
+  // Armada con la app abierta (T-193): la versión nueva entra al cerrarla.
+  const lista = a.resultado === 'lista'
   return (
     <li>
       <b>{a.nombre}</b>
       <span className="cuando">{horaCorta(a.cuando)}</span>
-      <span className={fallo ? 'fallo' : undefined} title={fallo ? (a.motivo ?? undefined) : undefined}>
-        {fallo ? 'no se pudo actualizar' : 'se actualizó'}
+      <span
+        className={fallo ? 'fallo' : undefined}
+        title={fallo ? (a.motivo ?? undefined) : lista ? 'Entra cuando la cierres.' : undefined}
+      >
+        {fallo ? 'no se pudo actualizar' : lista ? 'versión nueva lista' : 'se actualizó'}
       </span>
       <button
         type="button"

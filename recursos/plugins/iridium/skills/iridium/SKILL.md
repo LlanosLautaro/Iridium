@@ -217,14 +217,14 @@ Lo que el usuario ejecuta a mano va acá, nunca en el chat. Cada script es un bo
 # Scripts
 
 ## Abrir la app
-La versión armada, con los últimos cambios.
-**Ejecutar:** `dist/win-unpacked/Alfa.exe`
+La que está instalada, con los últimos cambios.
+**Ejecutar:** `%LOCALAPPDATA%\Programs\alfa\Alfa.exe`
 **Marca:** ejecutar · escritorio
 
-## Armar la app
-Arma la versión de uso con el código de ahora. Cerrala antes.
-**Ejecutar:** `npm run armar`
-**Marca:** armar
+## Actualizar la app
+Arma la versión nueva. Si la app está abierta, entra cuando la cierres.
+**Ejecutar:** `npm run actualizar`
+**Marca:** armar · abierta
 
 ## Abrir en modo desarrollo
 Abre la app con datos de prueba.
@@ -240,7 +240,7 @@ Una vez, o cuando la IA lo pida.
 ```
 
 - Un `##` por script con lo que hace en palabras del usuario, una línea de para qué sirve y **una** línea de acción: `**Ejecutar:**` (un comando, en la raíz o en la `**Carpeta:**` indicada; o un archivo del proyecto, `.exe`, `.msi`, `.bat`, `.lnk`…, que Windows abre) o `**Abrir:**` (una carpeta o un archivo para ver). La línea lleva solo el comando entre comillas invertidas, nada después: lo que haya que saber para correrlo («en una terminal de administrador») va en la descripción; si no, Iridium no la lee y el control lo marca.
-- **Lo que abre el proyecto lleva su marca**, una línea más, sin comillas: `**Marca:** ejecutar · escritorio` (un programa: `**Ejecutar:**` con su `.exe`), `ejecutar · página` (`**Abrir:**` con un `.html` o una dirección `https://`, que abre el navegador) o `ejecutar · consola` (`**Ejecutar:**` con un comando que se queda corriendo, como un bot o un servidor). Con ella, Iridium muestra **Ejecutar Alfa** en el menú de la tarjeta y en la barra del proyecto, y la descripción del script es lo que dice al pasar el mouse. Si es una app de escritorio, el script que la arma lleva `**Marca:** armar` (`**Ejecutar:**` con un comando que no pregunta nada y reemplaza el `.exe`). Una app que se usa instalada fuera del proyecto se marca con la ruta de su `.exe` empezando por una variable de Windows (`%LOCALAPPDATA%\Programs\alfa\Alfa.exe`), nunca con una ruta fija (la que empieza con la letra del disco), y su `armar` arma el instalador y lo corre sin preguntas (`npm run instalador && instalador\Alfa-instalador.exe /S`); si el usuario la usa en más de una PC y pide que se ponga al día sola en todas, la receta está en la biblioteca, `recetas/actualizacion-sola.md`. Una sola de cada una por proyecto. Se escriben una vez, cuando el proyecto ya tiene algo para usar (o al retomarlo), y se corrigen si cambia cómo se abre o cómo se arma.
+- **Lo que abre el proyecto lleva su marca**, una línea más, sin comillas: `**Marca:** ejecutar · escritorio` (un programa: `**Ejecutar:**` con su `.exe`), `ejecutar · página` (`**Abrir:**` con un `.html` o una dirección `https://`, que abre el navegador) o `ejecutar · consola` (`**Ejecutar:**` con un comando que se queda corriendo, como un bot o un servidor). Con ella, Iridium muestra **Ejecutar Alfa** en el menú de la tarjeta y en la barra del proyecto, y la descripción del script es lo que dice al pasar el mouse. **Toda app de escritorio se usa instalada y se pone al día sola** (D-282): seguí la receta de la biblioteca `recetas/actualizacion-en-esta-pc.md`. Su `ejecutar · escritorio` es la ruta del `.exe` instalado empezando por una variable de Windows (`%LOCALAPPDATA%\Programs\alfa\Alfa.exe`), nunca una ruta fija (la que empieza con la letra del disco), y el script que la arma lleva `**Marca:** armar · abierta` (`**Ejecutar:**` con un comando que no pregunta nada): Iridium la arma con cada commit aunque esté abierta, y la versión nueva entra al cerrarla, con «Versión nueva lista» en la tarjeta. `**Marca:** armar` sola es la de antes (reemplaza el `.exe`, así que Iridium arma solo con la app cerrada); el control marca `armar · abierta` sin la app instalada. Si el usuario la usa en más de una PC y pide que se ponga al día en todas, sobre esa va `recetas/actualizacion-sola.md`. Una sola de cada una por proyecto. Se escriben una vez, cuando el proyecto ya tiene algo para usar (o al retomarlo), y se corrigen si cambia cómo se abre o cómo se arma.
 - Lo más usado primero, no más de ocho. Las herramientas que usa solo la IA van en el `AGENTS.md`. Se corrige en la misma sesión en que algo cambia. Sin nada que ejecutar: «(Todavía no hay scripts: el proyecto no tiene código.)».
 - En una `Q-n`, citá el script (`scripts.md` › Abrir en modo desarrollo) en vez de repetir el comando: Iridium lo muestra en la pregunta como un botón que lo corre.
 

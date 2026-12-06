@@ -11,7 +11,8 @@ import { escribirAtomico, leerDatos } from './escritura'
 const Ultimo = z.object({
   cuando: z.number(),
   commit: z.string().nullable(),
-  resultado: z.enum(['ok', 'falla', 'ocupada']),
+  /** `lista`: salió bien con la app abierta; la versión nueva entra al cerrarla (`armar · abierta`, T-193). */
+  resultado: z.enum(['ok', 'falla', 'ocupada', 'lista']),
   motivo: z.string().optional(),
   /** Se cortó sin que fuera culpa del script (la PC se apagó a mitad): se vuelve a intentar una vez. */
   reintentar: z.boolean().optional(),

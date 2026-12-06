@@ -45,14 +45,18 @@ describe('la marca en scripts.md', () => {
     expect(leerMarca('ejecutar · escritorio')).toEqual({ tipo: 'ejecutar', como: 'escritorio' })
     expect(leerMarca('ejecutar · página')).toEqual({ tipo: 'ejecutar', como: 'pagina' })
     expect(leerMarca('`Ejecutar · consola`')).toEqual({ tipo: 'ejecutar', como: 'consola' })
-    expect(leerMarca('armar')).toEqual({ tipo: 'armar' })
+    expect(leerMarca('armar')).toEqual({ tipo: 'armar', abierta: false })
     expect(leerMarca('ejecutar')).toBeNull()
     expect(leerMarca('abrir · escritorio')).toBeNull()
   })
 
   it('la marca no queda en la descripción y las direcciones valen en **Abrir:**', () => {
     const s = leerScripts(SCRIPTS)
-    expect(s.map((x) => x.marca)).toEqual([{ tipo: 'ejecutar', como: 'escritorio' }, { tipo: 'armar' }, null])
+    expect(s.map((x) => x.marca)).toEqual([
+      { tipo: 'ejecutar', como: 'escritorio' },
+      { tipo: 'armar', abierta: false },
+      null,
+    ])
     expect(s[0]?.descripcion).toBe('La versión armada, con los **últimos** cambios.')
     expect(s[2]).toMatchObject({ accion: 'abrir', valor: 'https://ejemplo.com/docs' })
   })

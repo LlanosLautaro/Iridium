@@ -2,8 +2,8 @@
 // arman solos, de a uno y escondidos; la tarjeta dice «Actualizando…» mientras tanto y «No se pudo actualizar» si
 // falló. Ajustes › Este proyecto: el interruptor se recuerda, y un proyecto sin script de armar lo dice en gris. Los
 // armados son comandos de prueba (`ping` para tardar, `exit 1` para fallar): no se arma ninguna app de verdad.
-import { execFileSync } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { execFileSync, spawn } from 'node:child_process'
+import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -173,4 +173,51 @@ test('Ajustes › Este proyecto: el interruptor se recuerda y sin script de arma
       .getByText('Este proyecto todavía no está preparado', { exact: false }),
   ).toBeVisible()
   await app.close()
+})
+test('con la app abierta, la que sigue la receta se arma igual y dice «Versión nueva lista» (T-193)', async () => {
+  // La app «instalada» es una copia de ping que queda corriendo: Windows traba su .exe, como el de una app abierta.
+  const instaladas = join(base, 'Instaladas')
+  await mkdir(join(instaladas, 'Delta'), { recursive: true })
+  const exe = join(instaladas, 'Delta', 'Delta.exe')
+  await copyFile(join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'PING.EXE'), exe)
+  const corriendo = spawn(exe, ['-n', '120', '127.0.0.1'], { stdio: 'ignore', windowsHide: true })
+  try {
+    await proyecto('Delta', {
+      '.proyecto.json': ficha,
+      'docs/estado.md': estado,
+      'docs/scripts.md': `# Scripts
+
+## Abrir Delta
+La que está instalada.
+**Ejecutar:** \`%IRIDIUM_PRUEBA_INSTALADA%\\Delta\\Delta.exe\`
+**Marca:** ejecutar · escritorio
+
+## Actualizar Delta
+Arma la versión nueva; si está abierta, entra al cerrarla.
+**Ejecutar:** \`ping -n 2 127.0.0.1\`
+**Marca:** armar · abierta
+`,
+    })
+    process.env.IRIDIUM_PRUEBA_INSTALADA = instaladas
+    const { app, win } = await abrir()
+    const delta = win.locator('.tarjeta', { hasText: 'Delta' })
+    await expect(delta.locator('.senal', { hasText: 'Versión nueva lista' })).toBeVisible({ timeout: 45_000 })
+    await expect(delta.locator('.senal .solo-lector')).toHaveText(/entra cuando cierres la app/)
+    await delta.screenshot({ path: 'test-results/t193-version-lista.png' })
+    await delta.click()
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ajustes' })
+      .click()
+    const dialogo = win.getByRole('dialog', { name: 'Este proyecto' })
+    await expect(
+      dialogo.getByText(/Versión nueva lista hoy a las \d\d:\d\d: entra cuando cierres la app\./),
+    ).toBeVisible()
+    await expect(dialogo.getByText('aunque esté abierta', { exact: false })).toBeVisible()
+    await win.screenshot({ path: 'test-results/t193-ajustes.png' })
+    await app.close()
+  } finally {
+    delete process.env.IRIDIUM_PRUEBA_INSTALADA
+    corriendo.kill()
+  }
 })

@@ -35,6 +35,15 @@ export function puedeArmarse(scripts: readonly ScriptLeido[]): boolean {
   return scriptQueEjecuta(scripts)?.como === 'escritorio' && scriptQueArma(scripts)?.accion === 'ejecutar'
 }
 
+/**
+ * Si la app sigue la receta «La app de escritorio se pone al día sola» (`armar · abierta`, T-193, D-282): su armado deja
+ * la versión nueva lista sin tocar la instalada y la app la pone al cerrarse, así que se arma aunque esté abierta.
+ */
+export function armaConLaAppAbierta(scripts: readonly ScriptLeido[]): boolean {
+  const m = scriptQueArma(scripts)?.marca
+  return m?.tipo === 'armar' && m.abierta
+}
+
 /** La descripción de un script como texto de una línea: sin las marcas de Markdown. */
 function textoPlano(md: string): string {
   return md
@@ -58,6 +67,8 @@ export interface SituacionArmado {
   iaTrabajando: boolean
   /** La app está abierta (Windows no deja escribir su `.exe`). */
   abierta: boolean
+  /** Se arma aunque esté abierta (`armar · abierta`, T-193). */
+  armaAbierta?: boolean
   /** La actualización automática está prendida en el proyecto (D-154). */
   prendida: boolean
   /** El commit con que falló el último armado; null si el último no falló. */
@@ -74,7 +85,7 @@ export function porQueNoArma(s: SituacionArmado): PorQueNoArma | null {
   if (s.fallo === s.commit) return 'ya-fallo'
   if (!s.limpio) return 'a-medias'
   if (s.iaTrabajando) return 'ia'
-  if (s.abierta) return 'abierta'
+  if (s.abierta && !s.armaAbierta) return 'abierta'
   return null
 }
 

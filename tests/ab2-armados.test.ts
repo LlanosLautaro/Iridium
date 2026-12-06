@@ -69,6 +69,7 @@ describe('cuándo toca armar (D-156 › 5)', () => {
       exe: join('C:/P/Alfa', 'dist', 'Alfa.exe'),
       comando: 'npm run armar',
       cwd: join('C:/P/Alfa', 'app'),
+      conLaAppAbierta: false,
     })
     expect(planDeArmado('C:/P/Alfa', leerScripts(SCRIPTS.replace('**Marca:** armar', '')))).toBeNull()
     expect(

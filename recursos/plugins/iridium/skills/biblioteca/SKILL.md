@@ -11,7 +11,8 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 
 ## Recetas
 - `recetas/pruebas-sin-ventanas.md`: mientras corren las pruebas no aparece ninguna ventana ni consola, no se roba el foco ni suena nada. Todos los proyectos · escritorio, página.
-- `recetas/actualizacion-sola.md`: una app de escritorio instalada se pone al día sola en todas las PC desde sus versiones publicadas; solo si el usuario la pide. App, herramienta · escritorio.
+- `recetas/actualizacion-en-esta-pc.md`: toda app de escritorio se usa instalada y se pone al día sola en la PC de su código; abierta, avisa «Versión nueva lista» y entra al cerrarla. Siempre, desde que hay algo para usar. App, herramienta, juego · escritorio.
+- `recetas/actualizacion-sola.md`: sobre la anterior, la app se pone al día también en otras PC desde sus versiones publicadas; solo si el usuario la pide. App, herramienta · escritorio.
 
 ## Diseño
 - `diseno/repaso-de-maquetas.md`: la lista para repasar una maqueta antes de mostrarla (lo que sobra, el ruido, los textos, la letra, los espacios, el piso y lo que no va). Todos los que tienen interfaz.

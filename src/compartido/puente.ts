@@ -306,7 +306,8 @@ export interface ArmadoSinUsarVista {
   cuando: number
   ruta: string
   nombre: string
-  resultado: 'ok' | 'falla'
+  /** `lista`: se armó con la app abierta y la versión nueva entra al cerrarla (T-193). */
+  resultado: 'ok' | 'falla' | 'lista'
   motivo: string | null
 }
 
@@ -1199,9 +1200,13 @@ export interface ActualizacionProyecto {
   /** Desde cuándo se está armando (ms), o null. */
   armando: number | null
   /** Cómo terminó el último armado; null si nunca se armó desde Iridium. */
-  ultimo: { cuando: number; resultado: 'ok' | 'falla' | 'ocupada'; motivo: string | null } | null
+  ultimo: { cuando: number; resultado: 'ok' | 'falla' | 'ocupada' | 'lista'; motivo: string | null } | null
   /** La Señal «No se pudo actualizar» (AB-4): el último falló con el commit de ahora. */
   fallo: boolean
+  /** Se arma aunque la app esté abierta: sigue la receta de la actualización sola (`armar · abierta`, T-193). */
+  conLaAppAbierta: boolean
+  /** La Señal «Versión nueva lista» (T-193): se armó con la app abierta y entra cuando la cierren. */
+  lista: boolean
 }
 
 /** Un comentario de la Revisión para la sección Revisión (modulos/revision/ux.md › W-R3). */
@@ -1687,7 +1692,7 @@ export interface ApiIridium {
   actualizaciones(): Promise<Record<string, ActualizacionProyecto>>
   alCambiarActualizaciones(escuchar: (a: Record<string, ActualizacionProyecto>) => void): () => void
   /** Actualizar ahora (AB-4): arma aunque esté apagada o al día; termina cuando terminó de armar. */
-  actualizarAhora(ruta: string): Promise<'ok' | 'falla' | 'ocupada'>
+  actualizarAhora(ruta: string): Promise<'ok' | 'falla' | 'ocupada' | 'lista'>
   /** Ver la consola (AB-4): abre el log del último armado del proyecto. */
   consolaArmado(ruta: string): Promise<void>
   /**

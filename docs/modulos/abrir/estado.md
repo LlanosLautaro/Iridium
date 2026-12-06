@@ -1,9 +1,9 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts`
+**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-06, T-193 (D-282), el avance solo:** toda app de escritorio se pone al día sola como Iridium. La receta de la biblioteca «La app de escritorio se pone al día sola» (`recetas/actualizacion-en-esta-pc.md`), probada con una app de prueba instalada de verdad, con su novedad para tus proyectos; Iridium la arma aunque esté abierta y la tarjeta dice «Versión nueva lista». La probás en Q-430 (prueba de la actualización sola).
+
 **Frente cerrado (2026-11-27, 1.5.0).** T-87 (Q-323, D-207): cómo una app instalada se pone al día sola en todas las PC quedó como guía del framework (`referencias/actualizacion-sola.md`), para cualquier app del usuario; cada una la suma cuando él lo pida en su conversación. En operación, con el hito 10.
 
 Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154): dos partes, primero **Abrir** (AB-I1) y después la **actualización automática** de las apps de escritorio, sin IA, prendida de entrada y apagable por proyecto (AB-I2). UX aprobada (D-155): el botón es **Ejecutar Alfa**, con lo que hace al pasar el mouse. Diseño técnico cerrado (D-156). AB-I1 construida: la marca en `scripts.md` (lector, control y framework) y **Ejecutar Alfa** en el menú de la tarjeta y en la barra del proyecto, con el aviso de AB-2. La prueba (Q-218) no mostró el botón porque ningún proyecto tenía la marca; cómo marcarlos, Q-219. AB-I2 construida: las apps de escritorio se arman solas, de a una y escondidas, con la Señal en la tarjeta y Ajustes › Este proyecto. Tus proyectos marcados (D-157); las dos, probadas en Q-221. AB-I3 (D-158): la app que se usa instalada se abre y se actualiza sola, con la ruta de su `.exe` empezando por una variable de Windows; probada en Q-222: en esta PC se armó e instaló sola. Falta la otra PC, que no tiene el código: se va a actualizar sola desde sus versiones publicadas (D-160, T-87). **En pausa desde el 2026-11-20 (D-162):** vuelve Diseño, a pedido del usuario; el paso 8 y T-87 siguen al cerrar DI-I3.
@@ -38,7 +40,8 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
   - [x] Ponerla al día también en la otra PC, desde sus versiones publicadas: la receta, en el framework (T-87, D-207)
 - [x] Revisar que Ejecutar y la actualización sean confiables
 - [x] Elegir cómo se ponen al día todas: en esta PC, sin GitHub (T-193, Q-411, D-282)
-- [ ] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282, grande, sola)
+- [x] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282)
+- [ ] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -49,6 +52,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 | `05-arquitectura.md` › Modelo de datos | `armados.json` y `armados/` en los datos de Iridium; `actualizacionApagada` en Preferencias | D-156 | sí (2026-11-19, AB-I2) |
 | Scripts (`core/visor/scripts.ts`) | `**Abrir:**` acepta direcciones `http(s)://` (tipo página) | D-156 | sí (2026-11-19, AB-I1) |
 | El framework y Scripts | Una ruta que empieza con una variable de Windows, para la app instalada; el control marca una ruta fija | D-158 | sí (2026-11-19, AB-I3) |
+| El framework, la biblioteca y Scripts | La receta «La app de escritorio se pone al día sola», su novedad y la marca `armar · abierta` (lector y control) | D-282 | sí (2026-12-06, T-193) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -84,6 +88,12 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **De paso:** en el aviso, lo de ayer dice «ayer 23:50» en vez de «ayer a las 23:50»: la hora larga le dejaba al texto una columna angosta.
 - **Criterios verificados:** `tests/t86-armados-al-volver.test.ts` (5: qué armado cuenta, la última de cada app, un `arranques.json` de antes o roto, los 7 días, lo que va a la ventana y Listo), `tests/ab2-armados.test.ts` (el vigía avisa cada armado al terminar) y Playwright (`tests/e2e/ar2-arranque.spec.ts`: los dos renglones, el rojo, el motivo, Abrir y Listo; captura `t86-aviso-armados.png`). Una noche de verdad queda para tu prueba (Q-308). Vitest 1157 (1 omitida), Playwright 198 (una de las tarjetas falló una vez por un archivo trabado al borrar sus datos y sola pasa: T-144), typecheck, lint y control en verde.
 
+### T-193 — Todas las apps de escritorio se ponen al día solas — 2026-12-06 (avance solo)
+- **Leer antes:** `actualizacion-de-todas.md`, D-282.
+- **Hecho:** la receta nueva de la biblioteca, `recetas/actualizacion-en-esta-pc.md`, que vale siempre para una app de escritorio: instalada por usuario (NSIS), con el número que crece con los commits, y dos piezas que se copian tal cual. `scripts/actualizar.mjs` arma el instalador, lo deja con un `lista.json` en `%LOCALAPPDATA%\<name>-versiones` sin tocar la instalada y, si la app está cerrada, lo instala. `actualizacion.mjs`, en la app, mira esa carpeta al abrir y cada 30 segundos, avisa «Versión nueva lista · entra al cerrar» con Reiniciar ahora y pone la versión al cerrarse (o al reiniciar, y la vuelve a abrir). `recetas/actualizacion-sola.md` va ahora sobre esta (publicar para otras PC). `SKILL.md` › Los scripts, la plantilla de `scripts.md`, `07-construccion.md`, `09-lanzamiento.md` y la novedad «Toda app de escritorio se pone al día sola» (`Solo si: docs/scripts.md`; la que no tiene app de escritorio lo dice y no cambia nada). En Iridium: la marca `armar · abierta` (lector y control: el control la marca si la app no se usa instalada); el vigía la arma aunque la app esté abierta; al terminar con la app abierta queda `lista` (cuenta como armada) y, cuando la cierran, pasa a `ok`; si falla abierta es una falla, no «ocupada». La tarjeta dice «Versión nueva lista» (y el lector de pantalla, «entra cuando cierres la app»), Ajustes › Este proyecto dice «Versión nueva lista hoy a las…» y que se arma aunque esté abierta, y el aviso al volver, «versión nueva lista».
+- **Criterios verificados:** la receta, de punta a punta con instaladores de verdad (`tools/probar-actualizacion-en-esta-pc.ts`, las dos piezas copiadas de la receta): cerrada se instala la 1.0.1; abierta, la 1.0.2 no toca la instalada y la app avisa; al cerrarla entra la 1.0.2 con los datos; Reiniciar ahora pone la 1.0.3 y la abre sola; al final desinstala sin dejar nada. Vitest: `tests/t193-armar-abierta.test.ts` (12: la marca, el control, la regla, el vigía abierta y cerrada, un commit nuevo encima, la falla, sin la marca, la receta y su novedad) y las de AB, la biblioteca, el conector y las novedades al día. Playwright: `ab2-actualizacion` suma una app «abierta» de verdad (un `.exe` corriendo) con la Señal y Ajustes (capturas `t193-version-lista.png`, `t193-ajustes.png`).
+- **Prueba:** Q-430, con una app tuya, después de Ponerse al día.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
@@ -102,5 +112,5 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Frente en operación. Puede ir solo: T-193 (D-282), la receta «La app de escritorio se pone al día sola» (instalada, «Versión nueva lista» con Reiniciar, entra al cerrar; probada con una app de prueba armada e instalada de verdad) con su novedad, y en Iridium el vigía que arma aunque la app esté abierta y la tarjeta que lo dice, con su control y sus pruebas en el mismo cambio.
-**Leer antes:** `actualizacion-de-todas.md`, D-282, la biblioteca › `recetas/actualizacion-sola.md`.
+Frente en operación. Espera tu prueba de la actualización sola con una app tuya (Q-430): lo que falle va como `T-n` del frente.
+**Leer antes:** `respuestas/Q-430.md`, este archivo › T-193.

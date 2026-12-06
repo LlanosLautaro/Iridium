@@ -6,7 +6,7 @@
 
 ## Preguntas
 1. ¿Cómo se instala o accede? (ejecutable, instalador, web, tienda, desde el código)
-2. ¿Cómo se actualiza? ¿Automático o manual?
+2. ¿Cómo se actualiza? Una app de escritorio, sola, con la receta de la biblioteca `recetas/actualizacion-en-esta-pc.md`; en otras PC, solo si se publica.
 3. ¿Qué pasa con los datos del usuario al actualizar?
 4. ¿Quién necesita saber que existe y cómo usarla?
 
@@ -46,12 +46,12 @@ Si la ficha dice `"tipo": "herramienta"`, el hito 9 se llama **Ponerla en uso** 
 
 Portón:
 - [ ] Se abre desde Iridium: su script con la marca en `scripts.md` (`SKILL.md` › Los scripts).
-- [ ] Se arma desde cero con un clic (el script con `**Marca:** armar`), si se arma.
+- [ ] Se arma desde cero con un clic (el script con `**Marca:** armar · abierta`) y se pone al día sola, si es de escritorio (la biblioteca, `recetas/actualizacion-en-esta-pc.md`).
 - [ ] Sus datos tienen copia, si guarda algo que importe.
 - [ ] Volver atrás es volver a un commit, y se probó una vez.
 - [ ] El usuario la usó de verdad y dio el visto bueno (una `Q-n`).
 
-Si la usa en más de una PC y pide que se ponga al día sola, la receta de la biblioteca `recetas/actualizacion-sola.md`, como en una app. En el documento van solo las secciones Build, Migraciones de datos (si guarda algo) y Vuelta atrás.
+Si la usa en más de una PC y pide que se ponga al día sola también ahí, sobre esa va la receta `recetas/actualizacion-sola.md`, como en una app. En el documento van solo las secciones Build, Migraciones de datos (si guarda algo) y Vuelta atrás.
 
 ## Plantilla — `docs/09-lanzamiento.md`
 

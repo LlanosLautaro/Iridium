@@ -107,7 +107,10 @@ export function pendienteAlAbrir(programado: number | null, ahora: number): bool
  * Si un armado que terminó va al aviso al volver (T-86): el que salió bien o falló con Iridium sin usar hace 5 minutos o
  * más. «ocupada» (la abrieron mientras se armaba) se reintenta, no se cuenta.
  */
-export function armadoParaElAviso(resultado: 'ok' | 'falla' | 'ocupada', segundosSinUsar: number): boolean {
+export function armadoParaElAviso(
+  resultado: 'ok' | 'falla' | 'ocupada' | 'lista',
+  segundosSinUsar: number,
+): boolean {
   return resultado !== 'ocupada' && segundosSinUsar >= SIN_USAR_PARA_EL_AVISO_S
 }
 

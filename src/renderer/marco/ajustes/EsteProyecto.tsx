@@ -17,6 +17,7 @@ export function ultimaVez(a: ActualizacionProyecto): string {
   if (!u) return 'Todavía no se armó desde Iridium.'
   const cuando = cuandoFue(u.cuando)
   if (u.resultado === 'ok') return `Actualizada ${cuando}`
+  if (u.resultado === 'lista') return `Versión nueva lista ${cuando}: entra cuando cierres la app.`
   if (u.resultado === 'ocupada')
     return `No se pudo ${cuando}: estaba abierta. Se actualiza cuando la cierres.`
   return `Falló ${cuando}`
@@ -50,7 +51,11 @@ function Actualizacion({ cambiar }: PropsSeccion) {
   return (
     <Ajuste
       titulo="Actualización automática"
-      detalle={`Arma ${nombre ?? 'la app'} sola cuando tiene cambios y está cerrada, sin IA y sin gastar uso`}
+      detalle={
+        a.conLaAppAbierta
+          ? `Arma ${nombre ?? 'la app'} sola cuando tiene cambios, aunque esté abierta (la versión nueva entra al cerrarla), sin IA y sin gastar uso`
+          : `Arma ${nombre ?? 'la app'} sola cuando tiene cambios y está cerrada, sin IA y sin gastar uso`
+      }
       id="ajuste-actualizacion"
       clase="actualizacion-proyecto"
     >
@@ -73,7 +78,7 @@ function Actualizacion({ cambiar }: PropsSeccion) {
       </label>
       <span className={a.fallo ? 'expl ultima fallo' : 'expl ultima'}>
         {ultimaVez(a)}
-        {a.ultimo && a.ultimo.resultado !== 'ok' && a.armando === null && (
+        {a.ultimo && a.ultimo.resultado !== 'ok' && a.ultimo.resultado !== 'lista' && a.armando === null && (
           <>
             {' · '}
             <button type="button" className="enlace" onClick={() => void window.iridium.consolaArmado(ruta)}>

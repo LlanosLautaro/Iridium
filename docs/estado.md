@@ -39,7 +39,7 @@
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector de Iridium: la biblioteca y el control (PL-I6, D-290, Q-425) y anotar preguntas, trabajos y decisiones (PL-I7, D-291, Q-426), hechos; sigue T-176 cuando las mires | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
-| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
+| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, se prueba en Q-430) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, se prueba en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, todas tus apps de escritorio se ponen al día solas (avance solo, T-193, D-282):** la biblioteca tiene la receta para que cada app se use instalada y quede al día como Iridium: con cada commit Iridium la arma aunque esté abierta; la app avisa «Versión nueva lista» con **Reiniciar ahora**, y si no, entra al cerrarla, con tus datos intactos. Probada con una app de prueba instalada de verdad. Cada proyecto la recibe con **Ponerse al día**; lo probás en Q-430.
 **2026-12-06, la vista previa de un enlace (avance solo, T-76, D-293):** al pegar un enlace en una idea abierta, debajo aparece la tarjeta del sitio con su imagen, su título y su descripción, como en WhatsApp; la imagen queda guardada con la idea y se ve sin internet. Un clic abre el enlace y la ✕ la saca. Lo mirás en Q-429.
 **2026-12-06, las novedades de cada proyecto (avance solo, NV-I2):** cada proyecto con commits tiene la sección **Novedades** debajo de Diseño, con un punto mientras haya algo sin ver: lo que hizo la IA sola (con el robot) y lo que llegó de la otra PC, resaltado; lo de tu chat, ya visto. Un cambio se abre con su mensaje y **Ver en Git**. Lo mirás en Q-428.
 **2026-12-06, el celular, la parte de la PC (avance solo, D-292):** en Ajustes hay una pestaña **Celular**. Sin Tailscale dice qué falta; con él, **Emparejar un celular** muestra un QR y un código de seis letras por cinco minutos, con el nombre de tu PC debajo. El celular emparejado ya puede ver tu grilla por tu red privada, y **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. La app del celular espera Q-413.
@@ -176,10 +177,17 @@
   - [ ] Cerrá la idea y volvé a abrirla: la tarjeta sigue ahí con su imagen
   - [ ] Un clic en la tarjeta abre el enlace en el navegador
   - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
+- **Q-430 — Probá que una app tuya de escritorio se pone al día sola, abierta o cerrada**
+  Tipo: prueba · Frente: Abrir
+  Contexto: T-193 (D-282): la receta de la biblioteca «La app de escritorio se pone al día sola», probada con una app de prueba instalada de verdad (`modulos/abrir/estado.md` › T-193). Cada app tuya la recibe con la novedad del framework, desde su tarjeta.
+  - [ ] En una app tuya de escritorio, Ponerse al día con «Toda app de escritorio se pone al día sola»: su IA la deja instalada y Ejecutar abre la instalada
+  - [ ] Con la app abierta, pedile a su IA un cambio chico: en un rato la app avisa «Versión nueva lista» y su tarjeta en Iridium dice lo mismo
+  - [ ] Reiniciar ahora en la app: se cierra y vuelve a abrir sola con el cambio
+  - [ ] Otro cambio, y esta vez cerrala sin reiniciar: al abrirla tiene el cambio y tus datos siguen ahí
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; lo que quedó suelto con D-283 (T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y siete pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) la IA anotando con el conector (Q-426) y la vista previa de un enlace en una idea (Q-429).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; lo que quedó suelto con D-283 (T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y ocho pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424), la IA anotando con el conector (Q-426), la vista previa de un enlace en una idea (Q-429) y la actualización sola de una app tuya (Q-430).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

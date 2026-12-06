@@ -36,7 +36,11 @@ export interface ScriptLeido {
 /** Cómo se abre lo que hace el proyecto (D-156): un programa, una página o una consola. */
 export type ComoEjecuta = 'escritorio' | 'pagina' | 'consola'
 
-export type MarcaScript = { tipo: 'ejecutar'; como: ComoEjecuta } | { tipo: 'armar' }
+/**
+ * `armar · abierta` (T-193, D-282): la app sigue la receta «La app de escritorio se pone al día sola»; su armado deja la
+ * versión nueva lista sin tocar la instalada, así que se arma aunque la app esté abierta.
+ */
+export type MarcaScript = { tipo: 'ejecutar'; como: ComoEjecuta } | { tipo: 'armar'; abierta: boolean }
 
 export interface MarcaEscrita {
   linea: number
@@ -72,7 +76,7 @@ const LINEA_MARCA = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*Marca\s*:?\s*(?:\*\*|__)\s*:
 
 const COMO: Record<string, ComoEjecuta> = { escritorio: 'escritorio', pagina: 'pagina', consola: 'consola' }
 
-/** Lee el texto de una marca: `ejecutar · escritorio`, `armar`. null si no se entiende. */
+/** Lee el texto de una marca: `ejecutar · escritorio`, `armar`, `armar · abierta`. null si no se entiende. */
 export function leerMarca(texto: string): MarcaScript | null {
   const partes = texto
     .replace(/`/g, '')
@@ -81,7 +85,10 @@ export function leerMarca(texto: string): MarcaScript | null {
     .toLowerCase()
     .split('·')
     .map((p) => p.trim())
-  if (partes.length === 1 && partes[0] === 'armar') return { tipo: 'armar' }
+  if (partes[0] === 'armar') {
+    if (partes.length === 1) return { tipo: 'armar', abierta: false }
+    return partes.length === 2 && partes[1] === 'abierta' ? { tipo: 'armar', abierta: true } : null
+  }
   const como = partes.length === 2 && partes[0] === 'ejecutar' ? COMO[partes[1] ?? ''] : undefined
   return como ? { tipo: 'ejecutar', como } : null
 }

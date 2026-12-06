@@ -82,8 +82,9 @@ const PALABRA_SESION = {
 } as const
 
 /**
- * La actualización automática en la tarjeta (frente Abrir, AB-3, AB-4): «Actualizando…» mientras se arma y
- * «No se pudo actualizar» si falló con el commit de ahora; al día no se dice.
+ * La actualización automática en la tarjeta (frente Abrir, AB-3, AB-4): «Actualizando…» mientras se arma,
+ * «No se pudo actualizar» si falló con el commit de ahora y «Versión nueva lista» si se armó con la app abierta y entra
+ * al cerrarla (T-193); al día no se dice.
  */
 export function SenalActualizacion({ a }: { a: ActualizacionProyecto | undefined }) {
   if (a?.armando != null)
@@ -100,6 +101,14 @@ export function SenalActualizacion({ a }: { a: ActualizacionProyecto | undefined
         No se pudo actualizar
         {/* El motivo, que se lee al pasar el mouse, también para el lector de pantalla (paso 8). */}
         {a.ultimo?.motivo && <span className="solo-lector">: {a.ultimo.motivo}</span>}
+      </span>
+    )
+  if (a?.lista)
+    return (
+      <span className="senal actualizacion" title="Entra cuando cierres la app.">
+        <Icono nombre="bajar" />
+        Versión nueva lista
+        <span className="solo-lector">: entra cuando cierres la app</span>
       </span>
     )
   return null
@@ -200,7 +209,8 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
   // Al pie, solo el frente en curso: el hito y el Próximo paso no van en la tarjeta (R-83, R-84); se leen en el
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
-  const actualiza = actualizacion?.armando != null || actualizacion?.fallo === true
+  const actualiza =
+    actualizacion?.armando != null || actualizacion?.fallo === true || actualizacion?.lista === true
   const conSenales = p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
   const t = trabajoEn(ficha, copias)

@@ -63,7 +63,7 @@ const Armado = z.object({
   cuando: z.number(),
   ruta: z.string(),
   nombre: z.string(),
-  resultado: z.enum(['ok', 'falla']),
+  resultado: z.enum(['ok', 'falla', 'lista']),
   motivo: z.string().optional().catch(undefined),
 })
 export type ArmadoSinUsar = z.infer<typeof Armado>

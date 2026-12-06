@@ -1,9 +1,16 @@
 // `docs/scripts.md` (frente Abrir, D-156): la marca `**Marca:**` de lo que abre el proyecto y de cómo se arma. Un solo
 // script de cada una, un tipo conocido, que vaya con su acción y `armar` solo con un `ejecutar · escritorio`.
-import { esDireccionWeb, esRutaFija, leerScriptsYMarcas, RUTA_SCRIPTS } from '../visor/scripts'
+import {
+  esDireccionWeb,
+  esRutaFija,
+  leerScriptsYMarcas,
+  RUTA_SCRIPTS,
+  rutaConVariable,
+} from '../visor/scripts'
 import type { Aviso, Regla } from './tipos'
 
-const TIPOS = '`ejecutar · escritorio`, `ejecutar · página`, `ejecutar · consola` o `armar`'
+const TIPOS =
+  '`ejecutar · escritorio`, `ejecutar · página`, `ejecutar · consola`, `armar` o `armar · abierta`'
 
 export const reglaScripts: Regla = (a) => {
   const texto = a.documentos.find((d) => d.ruta === RUTA_SCRIPTS)?.texto
@@ -24,6 +31,8 @@ export const reglaScripts: Regla = (a) => {
   let ejecutar: string | null = null
   let armar: string | null = null
   let escritorio = false
+  let instalada = false
+  let armaAbierta: { nombre: string; linea: number } | null = null
   for (const s of scripts) {
     const e = s.marcaEscrita
     if (!e) continue
@@ -36,11 +45,15 @@ export const reglaScripts: Regla = (a) => {
       if (armar) av(e.linea, `«${s.nombre}»: ya marca \`armar\` «${armar}»; va en un solo script`)
       armar ??= s.nombre
       if (s.accion !== 'ejecutar') av(e.linea, `«${s.nombre}»: \`armar\` va con **Ejecutar:** y un comando`)
+      if (m.abierta) armaAbierta ??= { nombre: s.nombre, linea: e.linea }
       continue
     }
     if (ejecutar) av(e.linea, `«${s.nombre}»: ya marca \`ejecutar\` «${ejecutar}»; va en un solo script`)
     ejecutar ??= s.nombre
-    if (m.como === 'escritorio') escritorio = true
+    if (m.como === 'escritorio') {
+      escritorio = true
+      if (s.accion === 'ejecutar' && rutaConVariable(s.valor)) instalada = true
+    }
     if (m.como === 'pagina' && s.accion !== 'abrir')
       av(
         e.linea,
@@ -64,5 +77,12 @@ export const reglaScripts: Regla = (a) => {
       `«${armar}»: \`armar\` pide otro script marcado \`ejecutar · escritorio\``,
     )
   }
+  // T-193 (D-282): armar con la app abierta es para la que se usa instalada; la de la carpeta del proyecto no se puede
+  // reemplazar mientras corre.
+  if (armaAbierta && escritorio && !instalada)
+    av(
+      armaAbierta.linea,
+      `«${armaAbierta.nombre}»: \`armar · abierta\` es para la app que se usa instalada: su \`ejecutar · escritorio\` empieza con una variable de Windows (\`%LOCALAPPDATA%\\Programs\\…\`)`,
+    )
   return avisos
 }

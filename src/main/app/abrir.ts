@@ -3,7 +3,14 @@
 // `armar` y arma solo, de a uno y sin IA, el que tiene commits que su app no tiene, está cerrada y nadie trabaja en él.
 import { join, normalize } from 'node:path'
 import type { ActualizacionProyecto } from '../../compartido/puente'
-import { armadoSupuesto, porQueNoArma, puedeArmarse, scriptQueArma, scriptQueEjecuta } from '../core/abrir'
+import {
+  armaConLaAppAbierta,
+  armadoSupuesto,
+  porQueNoArma,
+  puedeArmarse,
+  scriptQueArma,
+  scriptQueEjecuta,
+} from '../core/abrir'
 import type { ScriptLeido } from '../core/visor/scripts'
 import type { ArchivoArmados, ArmadoProyecto, UltimoArmado } from '../infra/armados'
 import { rutaDelProyecto, rutaDeScript } from './visor'
@@ -30,6 +37,8 @@ export interface PlanArmado {
   exe: string
   comando: string
   cwd: string
+  /** Sigue la receta de la actualización sola (`armar · abierta`, T-193): se arma aunque la app esté abierta. */
+  conLaAppAbierta: boolean
 }
 
 /** El `.exe` (del proyecto o instalado fuera, D-158) y el comando de armar de un proyecto, según las marcas de su `scripts.md`; null si no se arma solo. */
@@ -48,6 +57,7 @@ export function planDeArmado(
     exe,
     comando: armar.valor.trim(),
     cwd: carpeta === '' ? ruta : join(ruta, ...carpeta.split('/')),
+    conLaAppAbierta: armaConLaAppAbierta(scripts),
   }
 }
 
@@ -193,6 +203,9 @@ export class VigiaArmados {
       let anotado = await this.d.archivo.de(ruta)
       if (anotado.enCurso) anotado = await this.revisarEnCurso(ruta, plan, anotado)
       if (anotado.enCurso) alguno = true
+      else if (anotado.ultimo?.resultado === 'lista' && !(await this.d.abierta(plan.exe)))
+        // La cerraron: la app puso la versión nueva al cerrarse (la receta, T-193).
+        await this.d.archivo.cambiar(ruta, { ultimo: { ...anotado.ultimo, resultado: 'ok' } })
     }
 
     // De a uno (D-156 › 5): primero lo pedido a mano, después lo que toca solo.
@@ -215,6 +228,7 @@ export class VigiaArmados {
         // Lo más lento al final: solo si lo demás deja armar.
         iaTrabajando: false,
         abierta: false,
+        armaAbierta: plan.conLaAppAbierta,
       })
     }
     if (!alguno) {
@@ -240,7 +254,8 @@ export class VigiaArmados {
       const completa = {
         ...s,
         iaTrabajando: await this.d.iaTrabajando(ruta),
-        abierta: await this.d.abierta(plan.exe),
+        // La que se arma abierta no necesita mirarlo (T-193).
+        abierta: plan.conLaAppAbierta ? false : await this.d.abierta(plan.exe),
       }
       if (porQueNoArma(completa) === null) return ruta
     }
@@ -270,10 +285,16 @@ export class VigiaArmados {
     const en = a.enCurso
     if (!en) return a
     const fin = await this.d.fin(this.d.carpeta(ruta))
-    if (fin === 'ok') return this.terminar(ruta, en.commit, 'ok')
+    if (fin === 'ok') {
+      // Con la app abierta, la que sigue la receta dejó la versión nueva lista: entra al cerrarla (T-193).
+      if (plan.conLaAppAbierta && (await this.d.abierta(plan.exe)))
+        return this.terminar(ruta, en.commit, 'lista')
+      return this.terminar(ruta, en.commit, 'ok')
+    }
     if (fin === 'falla') {
-      // No pudo reemplazar el `.exe` porque la abriste por fuera: se reintenta al cerrarla (D-156 › 8).
-      if (await this.d.abierta(plan.exe))
+      // No pudo reemplazar el `.exe` porque la abriste por fuera: se reintenta al cerrarla (D-156 › 8). La que sigue la
+      // receta no lo toca abierta: si falla, es una falla (T-193).
+      if (!plan.conLaAppAbierta && (await this.d.abierta(plan.exe)))
         return this.terminar(ruta, en.commit, 'ocupada', 'La app estaba abierta.')
       return this.terminar(ruta, en.commit, 'falla', 'El script de armar terminó con error.')
     }
@@ -333,7 +354,7 @@ export class VigiaArmados {
       this.propios.delete(en.pid)
     }
     const cambio: Partial<ArmadoProyecto> = { enCurso: null, ultimo }
-    if (resultado === 'ok') cambio.commit = commit
+    if (resultado === 'ok' || resultado === 'lista') cambio.commit = commit
     const nuevo = await this.d.archivo.cambiar(ruta, cambio)
     this.d.registrar(`Abrir: ${ruta} terminó de armar: ${resultado}${motivo ? ` — ${motivo}` : ''}`)
     this.d.alTerminar?.(ruta, ultimo)
@@ -351,7 +372,7 @@ export class VigiaArmados {
     apagados: readonly string[],
   ): Promise<void> {
     const estados: Record<string, ActualizacionProyecto> = {}
-    for (const ruta of planes.keys()) {
+    for (const [ruta, plan] of planes) {
       const a = await this.d.archivo.de(ruta)
       const commit = commits.get(ruta) ?? null
       estados[ruta] = {
@@ -365,6 +386,8 @@ export class VigiaArmados {
           a.ultimo?.resultado === 'falla' &&
           !a.ultimo.reintentar &&
           a.ultimo.commit === commit,
+        conLaAppAbierta: plan.conLaAppAbierta,
+        lista: a.enCurso === null && a.ultimo?.resultado === 'lista',
       }
     }
     // Lo pedido a un proyecto que ya no se arma solo (se borró la marca) no queda esperando.

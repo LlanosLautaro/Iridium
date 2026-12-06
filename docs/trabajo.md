@@ -1005,8 +1005,9 @@ Tu nota en Q-396: «Cerrar cuando termine» tiene que ser una opción del botón
 Hecho el 2026-12-05: el botón de apagar de la conversación abre un menú con las dos, **Apagar la PC** o **Cerrar Iridium**. Cerrar, elegido ahí, se comporta como apagar: si la IA está quieta espera a que le pidas algo y lo termine; un aviso abajo lo dice y el botón queda «Se cierra al terminar» (tocarlo lo deshace, igual que No cerrar). El botón del cuadro de cerrar sigue como estaba. Pruebas: `t134-apagar.test.ts`, `t134-apagar.spec.ts` y `t186-cerrar-al-terminar.spec.ts`. Se prueba en Q-404.
 
 ## T-193 — Todas las apps de escritorio se ponen al día solas
-Estado: pendiente · Frente: Abrir · Fecha: 2026-12-05 · Origen: pedido del usuario (2026-12-05), Q-411
+Estado: hecho · Frente: Abrir · Fecha: 2026-12-05 · Origen: pedido del usuario (2026-12-05), Q-411
 Que toda app de escritorio de un proyecto, también las privadas de una sola PC, se actualice como Iridium. Cerrada, entra sola. Abierta, muestra «Versión nueva lista» con Reiniciar. Hoy solo las que se publican lo tienen fácil, y muchas piden correr un script a mano. La propuesta y sus opciones están en `modulos/abrir/actualizacion-de-todas.md`. Espera Q-411.
+Hecho el 2026-12-06: la receta de la biblioteca «La app de escritorio se pone al día sola», probada con una app instalada de verdad, y su novedad para tus proyectos; Iridium arma la app aunque esté abierta y la tarjeta dice «Versión nueva lista», que entra al cerrarla o con Reiniciar ahora. Se prueba en Q-430.
 
 ## T-194 — El aviso de «Cerrar al terminar», más chico
 Estado: hecho · Fecha: 2026-12-05 · Origen: R-153, R-154 · Tamaño: chico, sola
