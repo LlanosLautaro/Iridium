@@ -46,6 +46,7 @@ import {
   PUERTO_CELULAR,
   probarCodigo,
 } from '../core/celular'
+import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { EstadoRed, RedLocal } from '../infra/red-local'
 import { type AtiendeCelular, type ServidorCelular, servirCelular } from './servidor'
@@ -75,6 +76,8 @@ export function mismoBorrador(a: BorradorCelular, b: BorradorCelular): boolean {
 
 export interface DependenciasCelular {
   archivo: ArchivoCelular
+  /** El APK que la PC tiene para darle al celular (AN-I4); sin él, la app no se pone al día. */
+  app?: ArchivoAppCelular
   red: RedLocal
   /** `PUERTO_CELULAR`; 0 en las pruebas (uno libre). */
   puerto: number
@@ -425,6 +428,7 @@ export class Celular {
           celular: (await this.leerGuardado())?.nombre ?? '',
         }
       },
+      app: async () => (await this.d.app?.leer()) ?? null,
       proyectos: async () => proyectosCelular(await this.d.proyectos()),
       proyecto: async (id) => {
         const t = await this.tarjeta(id)

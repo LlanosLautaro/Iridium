@@ -2,6 +2,7 @@
 // HTTP en la Wi-Fi de la casa, con la clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que
 // anduvo la última vez, primero) y se rinde a los cinco segundos: entonces la PC «no responde».
 import type {
+  AppEnLaPc,
   BandejaCelular,
   EventoCelular,
   IdeasCelular,
@@ -213,6 +214,15 @@ export function nuevoIdPedido(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
 }
 export const pedirProyectos = (v: Vinculo) => pedir<ProyectosCelular>(v, '/api/proyectos')
+/** La versión de la app que tiene la PC (AN-I4); una PC con Iridium viejo no la conoce: entonces no hay ninguna. */
+export async function pedirApp(v: Vinculo): Promise<AppEnLaPc> {
+  try {
+    return (await pedir<AppEnLaPc>(v, '/api/app')).datos
+  } catch (e) {
+    if (e instanceof NoEmparejado || e instanceof SinPc) throw e
+    return { app: null }
+  }
+}
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
 

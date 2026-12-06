@@ -2,6 +2,7 @@
 // preguntas te esperan (en naranja si alguna frena). Sin la PC, lo último visto con su hora y Reintentar.
 import type { ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
+import type { ReactNode } from 'react'
 import { SinPc } from './SinPc'
 
 export function Proyectos({
@@ -10,6 +11,7 @@ export function Proyectos({
   cargando,
   alAbrir,
   alReintentar,
+  arriba,
 }: {
   proyectos: ProyectoCelular[] | null
   /** La hora de lo que se ve si la PC no responde; null si respondió. */
@@ -17,6 +19,8 @@ export function Proyectos({
   cargando: boolean
   alAbrir: (p: ProyectoCelular) => void
   alReintentar: () => void
+  /** Lo que va antes de la lista: el aviso de la versión nueva de la app (AN-I4). */
+  arriba?: ReactNode
 }) {
   const visibles = proyectos?.filter((p) => !p.archivado) ?? null
   return (
@@ -25,6 +29,7 @@ export function Proyectos({
         <h1>Proyectos</h1>
       </header>
       <div className="cuerpo-cel">
+        {arriba}
         {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />}
         {visibles === null ? (
           cargando && <p className="gris">Buscando tu PC…</p>

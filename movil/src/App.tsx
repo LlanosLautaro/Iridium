@@ -2,7 +2,8 @@
 // Bandeja e Ideas) y lo que se abre encima de ellas (un proyecto, una pregunta, Anotar), que Atrás cierra. Lo último
 // visto se muestra enseguida y se pide lo nuevo a la PC; abierta, escucha lo que cambia. Lo que se manda (respuestas e
 // ideas) pasa por la cola En espera y sale cuando la PC responde. Si la PC dice que este celular ya no está emparejado
-// (lo quitaron en Ajustes › Celular), vuelve a Emparejar.
+// (lo quitaron en Ajustes › Celular), vuelve a Emparejar. Cada vez que pide lo nuevo, pregunta también si la PC tiene
+// una versión más nueva de la app (AN-I4): entonces Proyectos la ofrece.
 import type {
   BandejaCelular,
   BorradorCelular,
@@ -14,10 +15,12 @@ import type {
   ProyectosCelular,
 } from '@iridium/src/compartido/celular'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Actualizar, bajar, hayNueva } from './actualizar'
 import {
   escucharCambios,
   NoEmparejado,
   nuevoIdPedido,
+  pedirApp,
   pedirBandeja,
   pedirIdeas,
   pedirPregunta,
@@ -40,6 +43,7 @@ import {
 } from './guardado'
 import { Abajo, type Pestana } from './pantallas/Abajo'
 import { Anotar } from './pantallas/Anotar'
+import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Bandeja } from './pantallas/Bandeja'
 import { Emparejar } from './pantallas/Emparejar'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -73,6 +77,9 @@ export function App() {
   /** La hora de lo que se ve si la PC no responde (0 si no hay nada visto); null si respondió. */
   const [sinPc, setSinPc] = useState<number | null>(null)
   const [cargando, setCargando] = useState(false)
+  const [act, setAct] = useState<EstadoActualizacion>({ tipo: 'nada' })
+  const actAhora = useRef(act)
+  actAhora.current = act
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
   const arriba = capas[capas.length - 1] ?? null
   const ahora = useRef({ capas, pestana, lugarIdeas })
@@ -96,6 +103,22 @@ export function App() {
     setCapas([])
     setSinPc(null)
     setEstado({ tipo: 'emparejar' })
+  }, [])
+
+  /** Si la PC tiene una versión más nueva de la app (AN-I4). Lo que ya se está bajando o instalando no se pisa. */
+  const comprobarApp = useCallback(async (v: Vinculo) => {
+    const [{ app }, instalada] = await Promise.all([pedirApp(v), Actualizar.version()])
+    if (!hayNueva(instalada.codigo, app)) {
+      setAct({ tipo: 'nada' })
+      // Ya está al día: lo bajado para la versión anterior sobra.
+      void Actualizar.limpiar().catch(() => {})
+      return
+    }
+    setAct((a) =>
+      a.tipo !== 'nada' && a.app.sha256 === app.sha256
+        ? a
+        : { tipo: 'hay', app, instalada: instalada.version },
+    )
   }, [])
 
   /** Las ideas de un lugar: lo último visto enseguida y lo nuevo de la PC. */
@@ -123,6 +146,7 @@ export function App() {
           await guardarVinculo(r.vinculo)
           setEstado({ tipo: 'emparejado', vinculo: r.vinculo })
         }
+        await comprobarApp(r.vinculo).catch(() => {})
         const b = await pedirBandeja(r.vinculo)
         setBandeja(b.datos.preguntas)
         void guardarVisto<BandejaCelular>('bandeja', b.datos)
@@ -151,7 +175,7 @@ export function App() {
         setCargando(false)
       }
     },
-    [quitado, traerIdeas],
+    [quitado, traerIdeas, comprobarApp],
   )
 
   // Al emparejar o abrir la app: lo último visto enseguida, lo nuevo de la PC y, mientras esté abierta, sus cambios.
@@ -287,6 +311,48 @@ export function App() {
     if (vinculo) void actualizar(vinculo)
   }
 
+  /** Abre el instalador de Android con lo bajado; la primera vez, el permiso de instalar apps. */
+  const instalarApp = async () => {
+    const a = actAhora.current
+    if (a.tipo === 'nada') return
+    const datos = { app: a.app, instalada: a.instalada }
+    const r = await Actualizar.instalar().catch(() => ({ tipo: 'sin-archivo' as const }))
+    if (r.tipo === 'permiso') setAct({ tipo: 'permiso', ...datos })
+    else if (r.tipo === 'sin-archivo') setAct({ tipo: 'hay', ...datos })
+    else setAct({ tipo: 'lista', ...datos })
+  }
+
+  /** Baja la versión nueva de la PC y, si llegó bien, abre el instalador. */
+  const actualizarApp = async () => {
+    const a = actAhora.current
+    if (a.tipo === 'nada' || a.tipo === 'bajando' || !vinculo) return
+    setAct({ tipo: 'bajando', app: a.app, instalada: a.instalada, porcentaje: 0 })
+    // Se pregunta de nuevo qué tiene la PC: si la armó otra vez (un reintento), se baja la de ahora.
+    const enLaPc = await pedirApp(vinculo).catch(() => ({ app: a.app }))
+    const instalada = await Actualizar.version()
+    if (!hayNueva(instalada.codigo, enLaPc.app)) return setAct({ tipo: 'nada' })
+    const datos = { app: enLaPc.app, instalada: a.instalada }
+    setAct({ tipo: 'bajando', ...datos, porcentaje: 0 })
+    const fallo = await bajar(vinculo, enLaPc.app, (porcentaje) =>
+      setAct((x) => (x.tipo === 'bajando' ? { ...x, porcentaje } : x)),
+    )
+    if (fallo === 'no-emparejado') return void quitado()
+    if (fallo) return setAct({ tipo: 'error', ...datos, motivo: fallo })
+    actAhora.current = { tipo: 'lista', ...datos }
+    setAct(actAhora.current)
+    await instalarApp()
+  }
+
+  // Al volver del permiso de Android, la instalación sigue sola.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `instalarApp` lee el estado del momento.
+  useEffect(() => {
+    const alVolver = () => {
+      if (document.visibilityState === 'visible' && actAhora.current.tipo === 'permiso') void instalarApp()
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [])
+
   const sacar = async (id: string) => {
     await descartar(id)
     setCola(await leerCola())
@@ -356,6 +422,13 @@ export function App() {
           cargando={cargando}
           alAbrir={(p) => void abrirProyecto(p)}
           alReintentar={reintentar}
+          arriba={
+            <AppNueva
+              estado={act}
+              alActualizar={() => void actualizarApp()}
+              alInstalar={() => void instalarApp()}
+            />
+          }
         />
       )}
       {pestana === 'bandeja' && (

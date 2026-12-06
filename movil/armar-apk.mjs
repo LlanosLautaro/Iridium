@@ -1,10 +1,20 @@
 // Arma el APK de la app del celular (frente Android, `diseno-tecnico.md` › Armar el APK; D-297): las pantallas con
 // Vite, las copia a Android (`cap sync`) y arma el APK firmado con Gradle. Usa el Java y el SDK de Android de
 // `movil/.herramientas/` (fuera del repo) y la firma de `movil/.herramientas/firma/`, que crea la primera vez. Deja el
-// APK en `movil/apk/Iridium.apk`.
+// APK en `movil/apk/Iridium.apk` y lo publica para el celular (AN-I4): una copia con su versión y su huella en
+// `celular-app/` de los datos de Iridium, de donde la PC se la da a la app instalada cuando pregunta si hay una nueva.
 import { execFileSync } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash, randomBytes } from 'node:crypto'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -91,3 +101,27 @@ const salida = join(aca, 'android', 'app', 'build', 'outputs', 'apk', 'release',
 mkdirSync(join(aca, 'apk'), { recursive: true })
 copyFileSync(salida, join(aca, 'apk', 'Iridium.apk'))
 console.log(`Listo: movil/apk/Iridium.apk (versión ${version})`)
+
+// Publicarlo para el celular (AN-I4, `diseno-tecnico.md` › La app se pone al día). Primero el APK con su versión en el
+// nombre y después `version.json`, cada uno con un nombre temporal y renombrado: la PC nunca da uno a medio copiar.
+// Con IRIDIUM_DATOS (las pruebas), en esa carpeta.
+const datos = process.env.IRIDIUM_DATOS ?? join(process.env.APPDATA ?? '', 'Centro de Desarrollo')
+const publicada = join(datos, 'celular-app')
+mkdirSync(publicada, { recursive: true })
+const contenido = readFileSync(salida)
+const archivo = `Iridium-${version}.apk`
+writeFileSync(join(publicada, `${archivo}.tmp`), contenido)
+renameSync(join(publicada, `${archivo}.tmp`), join(publicada, archivo))
+const datosVersion = {
+  version,
+  codigo,
+  bytes: contenido.length,
+  sha256: createHash('sha256').update(contenido).digest('hex'),
+  archivo,
+}
+writeFileSync(join(publicada, 'version.json.tmp'), `${JSON.stringify(datosVersion, null, 2)}\n`)
+renameSync(join(publicada, 'version.json.tmp'), join(publicada, 'version.json'))
+for (const viejo of readdirSync(publicada))
+  if (/^Iridium-.*\.apk(\.tmp)?$/.test(viejo) && viejo !== archivo)
+    rmSync(join(publicada, viejo), { force: true })
+console.log(`Publicada para el celular: la app ${version} se ofrece sola la próxima vez que la abras.`)

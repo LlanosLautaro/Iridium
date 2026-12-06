@@ -225,6 +225,7 @@
 | D-299 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Lo que el avance solo pide libre para cada tamaño sale de lo medido | vigente |
 | D-300 | 2026-12-06 | general | 10 | Lo publicado que nombra dos proyectos se arregla de acá en adelante | vigente |
 | D-301 | 2026-12-06 | Android | AN-I2 | Contestar y anotar desde el celular: todo pasa por la cola En espera, y las fotos por la cámara de Android sin complemento | vigente |
+| D-302 | 2026-12-06 | Android | AN-I4 | La app del celular se pone al día desde la PC, por la Wi-Fi de la casa | vigente |
 
 ---
 
@@ -5063,3 +5064,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un solo camino para mandar hace que «sin la PC» no sea un caso aparte, y el identificador evita respuestas o ideas repetidas cuando la Wi-Fi corta la respuesta de la PC.
 
 **Consecuencias:** Contestar desde el celular deja el mismo `respuestas/Q-n.md` que la Bandeja de la PC y anotar usa el número de Iridium, como Ideas. Una imagen pegada en la PC en una respuesta a medias no viaja al celular (se contesta sin ella). Si un día se necesita la cámara con más control (flash, varias seguidas), se suma el complemento.
+
+## D-302 — La app del celular se pone al día desde la PC, por la Wi-Fi de la casa
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Android
+- **Hito o paso:** AN-I4
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió que la app ya instalada en el celular baje sus versiones nuevas de la PC por la Wi-Fi y se actualice como cualquier APK (parte de T-9). Hasta ahora cada versión había que pasarla a mano.
+
+**Opciones consideradas:**
+1. El APK en los datos de Iridium (celular-app/), publicado por movil/armar-apk.mjs (elegida: no agranda las versiones de Iridium, la firma queda en esta PC y una versión armada con Iridium abierto se ofrece enseguida)
+2. El APK dentro de la versión de Iridium (extraResources): suma ~37 MB a cada versión publicada y no se arma en las PC sin Java ni la firma
+3. Instalar sin preguntar: Android no lo permite a una app común (solo a un administrador del dispositivo)
+
+**Decisión:** movil/armar-apk.mjs deja el APK con su versión, su tamaño y su huella SHA-256 en celular-app/ de los datos de Iridium. El servidor del celular suma GET /api/app (qué versión tiene) y GET /api/app/apk (el archivo), solo con la clave del celular emparejado. La app pregunta al abrirse, al volver a primer plano y con cada cambio; si la de la PC es más nueva, Proyectos muestra «Hay una versión nueva de la app» con Actualizar: la baja con un complemento nativo propio, compara tamaño y huella, y abre el instalador de Android («¿Quieres actualizar esta app?»). La primera vez Android pide permitir que Iridium instale apps; al volver de ese permiso la instalación sigue sola.
+
+**Motivo:** Es lo mismo que instalar cualquier APK, sin servicios de afuera, y lo que llega se verifica dos veces: la huella que dio la PC y la firma, que Android exige igual a la instalada.
+
+**Consecuencias:** Sin la firma de movil/.herramientas/firma no hay más actualizaciones (T-211, respaldarla, sube de importancia). La 0.2.0 no trae el actualizador: la 0.3.0 se instala a mano una última vez. Cuando rija la verificación de Android (2027 en Argentina), una app sin registrar no se actualiza así: registrarla sigue en T-9. El aviso al celular de que hay versión nueva va con los avisos (T-14).

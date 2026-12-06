@@ -34,6 +34,7 @@ import { Actualizador } from './infra/actualizador'
 import { actualizableElectron } from './infra/actualizador-electron'
 import { arreglarAnclados, carpetaAnclados } from './infra/anclados'
 import { apagadorDePc } from './infra/apagar-pc'
+import { CARPETA_APP_CELULAR } from './infra/app-celular'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
 import { ArchivoBorradores } from './infra/borradores'
@@ -983,6 +984,7 @@ if (pasarALaInstalada) {
       // datos aparte, sin IRIDIUM_RED, es como si la PC no tuviera red; con `falso`, solo en 127.0.0.1.
       celular: {
         archivo: join(carpetaDatos, 'celular.json'),
+        app: join(carpetaDatos, CARPETA_APP_CELULAR),
         red:
           process.env.IRIDIUM_RED || process.env.IRIDIUM_DATOS
             ? redFalsa(process.env.IRIDIUM_RED ?? 'no')

@@ -109,6 +109,7 @@ import {
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
+import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
 import {
   type ArchivoArmados,
@@ -335,7 +336,8 @@ export interface Servicios {
    * El celular (frente Android, D-255 y D-297): `celular.json`, la red de la casa y el puerto del servidor (`PUERTO_CELULAR`; en las
    * pruebas, `IRIDIUM_CELULAR_PUERTO`). Sin esto, Ajustes › Celular dice que no está.
    */
-  celular?: { archivo: string; red: RedLocal; puerto: number; version: string }
+  /** `app`: la carpeta donde `movil/armar-apk.mjs` deja el APK para el celular (AN-I4). */
+  celular?: { archivo: string; app: string; red: RedLocal; puerto: number; version: string }
 }
 
 /** Cerrar cuando termine (T-186): la cuenta antes de cerrar, para ver el aviso y poder frenarlo. */
@@ -617,6 +619,7 @@ export function registrarPuente(s: Servicios): Puente {
   const celular = s.celular
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
+        app: archivoAppCelular(s.celular.app),
         red: s.celular.red,
         puerto: s.celular.puerto,
         version: s.celular.version,

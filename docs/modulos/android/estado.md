@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1 y AN-I2 hechas por la Wi-Fi de la casa, D-297 y D-301; se prueban en Q-437 y Q-439) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302; se prueban en Q-437, Q-439 y Q-440) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**La app se pone al día sola desde la PC (2026-12-06, AN-I4, D-302):** cada APK que se arma queda publicado en la PC; la app pregunta al abrirse y, si hay una más nueva, Proyectos ofrece **Actualizar**: la baja por la Wi-Fi, comprueba que llegó entera y abre el instalador de Android, como cualquier APK. La 0.3.0 se instala a mano una última vez; la PC ya ofrece la 0.3.1. Lo probás en Q-440.
 **Contestar y anotar desde el celular (2026-12-06, avance solo, AN-I2, D-301):** la app tiene abajo Proyectos, Bandeja e Ideas. La Bandeja trae las preguntas de todos los proyectos (Frenan, Sin responder, Respondidas sin procesar, con filtro por proyecto); una decisión o una prueba se contesta en su pantalla, con Aprobar provisionalmente, y deja en la PC el mismo `respuestas/Q-n.md` que la Bandeja de la PC. Ideas lista las de cada proyecto (o las sueltas) y Anotar suma fotos de la Cámara o la Galería, achicadas en el celular. Todo pasa por la cola En espera: sin la PC queda guardado y sale solo cuando vuelve, sin repetirse. APK 0.2.0; lo probás en Q-439.
 **El ícono de Iridium (2026-12-06, avance solo, T-210):** la app lleva la brújula de Iridium y arranca en negro; el APK es la versión 0.1.1. Se ve en la prueba de Q-437.
 **La primera versión, por la Wi-Fi de la casa (2026-12-06, D-297):** el usuario pidió empezar sin Tailscale, como LocalSend. La PC escucha en su red y atiende solo direcciones privadas; el QR lleva su dirección. **La app del celular existe** (`movil/`, Capacitor 9): Emparejar (escanear o escribir el código y la dirección), Proyectos (cada uno con su hito o frente y lo que te espera) y un proyecto por dentro (Ahora y Te esperan), con lo último visto y «Tu PC no responde» sin la PC. **El primer APK está armado y firmado** (`movil/apk/Iridium.apk`), con Java y el SDK dentro de `movil/.herramientas/`. Lo probás en Q-437.
@@ -49,7 +50,9 @@
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
-- [ ] La app se actualiza sola y Compartir con Iridium (T-9, grande)
+- [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
+- [ ] Probar en tu celular que la app se actualiza sola (AN-I4, chico, Q-440)
+- [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 
 ## Cambios requeridos en documentos generales
@@ -63,8 +66,15 @@
 | AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | en curso (hecha por la Wi-Fi de la casa, D-297; espera la prueba Q-437) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | en curso (hecha, D-301; espera la prueba Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
+| AN-I4 | La app se pone al día sola desde la PC | en curso (hecha, D-302; espera la prueba Q-440) |
 
 ## Log de iteraciones
+### AN-I4, la app se pone al día desde la PC — 2026-12-06 (D-302)
+- **Hecho:** `armar-apk.mjs` publica el APK con su versión y su huella en `celular-app/` de los datos de Iridium; `infra/app-celular.ts` lo lee; el servidor suma `GET /api/app` y `GET /api/app/apk`. En la app: el complemento nativo `ActualizarPlugin.java` (versión instalada, bajar con la clave comparando tamaño y SHA-256, abrir el instalador o el permiso de instalar apps), `actualizar.ts` (lo mismo con `fetch` en un navegador, para las pruebas) y el recuadro `AppNueva` arriba de Proyectos. Permiso `REQUEST_INSTALL_PACKAGES`. APK 0.3.0 (para instalar a mano) y 0.3.1 publicada en la PC para probarlo.
+- **Pruebas:** `tests/an4-celular.test.ts` (10: el número de versión, cuándo se ofrece, un APK a medio copiar o un `version.json` roto no se ofrecen, sin clave nada, el archivo entero con su huella, una versión armada con Iridium abierto). `tests/e2e/an4-movil.spec.ts` (3: la ofrece, la baja y abre el instalador; con la misma versión no ofrece nada; si llega distinta no se instala y Reintentar la baja de nuevo). Capturas en `test-results/an4-movil-*.png`. `aapt2` confirma que el APK pide el permiso de instalar.
+- **Aprendido:** Actualizar vuelve a preguntarle a la PC qué tiene antes de bajar: si la armó de nuevo entre medio, baja la de ahora y no falla por la huella vieja.
+- **Queda:** que la PC avise al celular apenas hay una versión nueva, con los avisos (T-14); registrar la app antes de 2027 (T-9).
+
 ### AN-I2, contestar y anotar desde el celular — 2026-12-06 (avance solo, D-301)
 - **Hecho:** en la PC, el servidor suma `GET /api/bandeja`, `GET /api/preguntas/:id/:codigo`, `POST …/respuesta`, `GET /api/ideas/:id` (o `sueltas`) y `POST /api/ideas` (hasta 5 fotos de 5 MB), validados con Zod; contestar llama a `Pendientes.responder` y anotar a `anotarIdea` con el número de Iridium, como la pantalla. Un envío repetido (mismo identificador) se hace una vez; tras cerrarse la PC, una respuesta ya escrita igual vale como guardada. En la app: la barra de abajo, la Bandeja con filtros, una pregunta (opciones con ★, Otro, nota; casillas con su nota; Aprobar provisionalmente; lo escrito se guarda al volver), un proyecto con sus preguntas que se abren y «+ Idea», Ideas con sus lugares y Anotar con Cámara y Galería (el selector de Android, achicadas a 2000 px en JPEG), y la cola En espera (`movil/src/cola.ts`) con Descartar para lo que la PC no aceptó. El ícono de la cámara, sumado a los de Iridium. APK 0.2.0.
 - **Pruebas:** `tests/an2-celular.test.ts` (15, con proyectos de verdad: misma respuesta que desde la PC, prueba y provisional, envío repetido, PC cerrada en el medio, ya procesada, formas raras; idea con foto en `trabajo.md` y `docs/ideas/T-n/`, suelta, repetida, tamaños). `tests/e2e/an2-movil.spec.ts` (4: contestar desde la Bandeja con filtro, el borrador al volver, una foto de 3000 × 2000 que llega de 2000 × 1333, y sin la PC En espera que sale al Reintentar). Capturas en `test-results/an2-movil-*.png`.
@@ -88,5 +98,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Ver en el celular lo que avanzó solo (puede ir solo); mientras tanto, probá la app 0.2.0 en tu celular (Q-437 y Q-439).
+Ver en el celular lo que avanzó solo (puede ir solo); mientras tanto, instalá a mano la app 0.3.0 y probala en tu celular (Q-437, Q-439 y que se actualice sola, Q-440).
 **Leer antes:** `ux.md` › Proyectos, `diseno-tecnico.md` › Qué usa del núcleo (lo que anota el avance solo), D-301.

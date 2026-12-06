@@ -40,4 +40,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- La red de la casa (D-297): Android 17 pide este permiso para hablarle a la PC por la Wi-Fi. -->
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- La app se pone al día desde la PC (AN-I4): abre el instalador de Android con la versión nueva. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

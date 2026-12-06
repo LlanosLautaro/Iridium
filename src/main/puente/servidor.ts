@@ -2,6 +2,7 @@
 // la red de la casa, como LocalSend: cada pedido tiene que venir de una dirección privada (tu Wi-Fi o tu cable) y, salvo
 // emparejar, con la clave del celular. Valida la forma y el
 // tamaño de lo que llega (Zod), no lee archivos por su ruta ni ejecuta nada: le pasa lo pedido a quien lo atiende.
+import { createReadStream } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import {
@@ -23,6 +24,7 @@ import {
   type Yo,
 } from '../../compartido/celular'
 import { claveDeCabecera, Freno, origenPermitido } from '../core/celular'
+import type { ApkEnLaPc } from '../infra/app-celular'
 import { vieneDeLaCasa } from '../infra/red-local'
 
 /** Emparejar y contestar: unos miles de letras como mucho. */
@@ -53,6 +55,8 @@ export interface AtiendeCelular {
   ideas(id: string): Promise<IdeasCelular | null>
   /** Anotar una idea con sus fotos. */
   anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
+  /** La versión de la app del celular que tiene la PC para darle (AN-I4); null si no hay un APK armado. */
+  app(): Promise<ApkEnLaPc | null>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
   registrar(texto: string): void
 }
@@ -134,6 +138,32 @@ function contestar(r: ServerResponse, codigo: number, cuerpo: unknown, origen: s
   }).end(JSON.stringify(cuerpo ?? {}))
 }
 
+/** Manda el APK de a pedazos (unos MB por la Wi-Fi), sin cargarlo entero en memoria. */
+function mandarArchivo(
+  r: ServerResponse,
+  ruta: string,
+  bytes: number,
+  origen: string | undefined,
+): Promise<void> {
+  return new Promise((listo, fallo) => {
+    const lector = createReadStream(ruta)
+    lector.once('open', () => {
+      r.writeHead(200, {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Content-Length': String(bytes),
+        'Cache-Control': 'no-store',
+        ...cabecerasDeOrigen(origen),
+      })
+      lector.pipe(r)
+    })
+    lector.once('error', (e) => (r.headersSent ? r.destroy() : fallo(e)))
+    r.once('close', () => {
+      lector.destroy()
+      listo()
+    })
+  })
+}
+
 /**
  * Abre el servidor.
  * @param puerto el de costumbre es `PUERTO_CELULAR`; 0, uno libre (las pruebas).
@@ -200,6 +230,15 @@ export async function servirCelular(
     if (metodo !== 'GET') throw new Rechazo(405, 'método')
 
     if (ruta === '/api/yo') return contestar(r, 200, await atiende.yo(), origen)
+    // La app se pone al día (AN-I4): qué versión tiene la PC y el APK, solo para el celular emparejado.
+    if (ruta === '/api/app') return contestar(r, 200, { app: (await atiende.app())?.app ?? null }, origen)
+    if (ruta === '/api/app/apk') {
+      const apk = await atiende.app()
+      if (!apk) throw new Rechazo(404, 'no existe')
+      await mandarArchivo(r, apk.ruta, apk.app.bytes, origen)
+      atiende.registrar(`Celular: se llevó la app ${apk.app.version}`)
+      return
+    }
     if (ruta === '/api/bandeja') return contestar(r, 200, await atiende.bandeja(), origen)
     const pregunta = /^\/api\/preguntas\/([0-9a-f]{16})\/(Q-[1-9]\d{0,5})$/.exec(ruta)
     if (pregunta?.[1] && pregunta[2]) {

@@ -125,7 +125,13 @@ No usa plugins.
 ### Armar el APK
 - `pnpm movil:apk` arma la app con Vite, la copia a Android (`cap sync`) y arma el APK firmado con Gradle. Pide **Java 21 y el SDK de Android** de línea de comandos en la PC (hoy no están: un paso tuyo, o de la IA con tu permiso, antes de la primera iteración).
 - **La firma** se guarda en los datos de Iridium y se respalda fuera del repo: sin ella, el celular no acepta una versión nueva encima de la vieja.
-- La primera vez se instala a mano (`investigacion.md` › 1); registrar la app y que se actualice sola es T-9.
+- La primera vez se instala a mano (`investigacion.md` › 1); registrar la app es T-9. Cada APK armado se publica para el celular (› La app se pone al día).
+
+### La app se pone al día (AN-I4, D-302)
+- **En la PC:** `movil/armar-apk.mjs`, después de armar, deja en `celular-app/` de los datos de Iridium `Iridium-<versión>.apk` y después `version.json` (versión, número de Android, tamaño, SHA-256 y archivo), cada uno con nombre temporal y renombrado; borra los APK viejos. `infra/app-celular.ts` lo lee y solo lo ofrece si el nombre tiene su forma y el tamaño coincide.
+- **El servidor:** `GET /api/app` → `{ app }` (null sin APK) y `GET /api/app/apk` → el archivo de a pedazos, los dos con la clave del celular.
+- **En el celular:** al pedir lo nuevo (abrir, volver, cada cambio) pregunta `/api/app`; si su número es mayor que el instalado, Proyectos lo ofrece. Actualizar vuelve a preguntar (por si la PC armó otra), baja con el complemento nativo `Actualizar` (`ActualizarPlugin.java`: baja a la caché con la clave, compara tamaño y huella) y abre el instalador de Android con `ACTION_VIEW` y el `FileProvider`. Sin el permiso de instalar apps, abre esa pantalla de Ajustes y, al volver, sigue sola. Ya al día, borra lo bajado.
+- **Seguridad:** solo el celular emparejado baja el APK; lo bajado se instala solo si la huella es la que dio la PC, y Android exige la misma firma que la instalada. Pide `REQUEST_INSTALL_PACKAGES`.
 
 ## La app del celular
 ```

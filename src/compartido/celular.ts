@@ -29,6 +29,23 @@ export interface Yo {
   celular: string
 }
 
+/**
+ * La versión de la app del celular que la PC tiene para darle (AN-I4, `diseno-tecnico.md` › La app se pone al día): la
+ * deja `movil/armar-apk.mjs` en los datos de Iridium. `codigo` es el número de versión de Android (`versionCode`): la
+ * app se actualiza si el suyo es menor. `sha256` es la huella del APK: el celular la compara antes de instalarlo.
+ */
+export interface AppCelular {
+  version: string
+  codigo: number
+  bytes: number
+  sha256: string
+}
+
+/** Lo que contesta `GET /api/app`: null si la PC no tiene un APK armado. */
+export interface AppEnLaPc {
+  app: AppCelular | null
+}
+
 /** Una fila de Proyectos en el celular (`movil-inicio`): lo mismo que la tarjeta de la grilla, sin la ruta. */
 export interface ProyectoCelular {
   id: string

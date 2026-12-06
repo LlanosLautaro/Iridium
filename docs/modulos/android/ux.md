@@ -52,6 +52,7 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - Propósito: la grilla de la PC, una fila por proyecto (iniciales, nombre, hito o frente, la cuenta de preguntas y, en verde con el robot, qué avanza solo).
 - Un proyecto: **Ahora** (el frente, su paso y su Próximo paso), **Te esperan** (sus preguntas, que abren la pregunta) y **Avanzó solo** (los pasos de hoy con su hora). El foco de arriba a la derecha anota una idea en ese proyecto.
 - Estados: con datos · un proyecto · sin la PC. Sin proyectos: lo mismo que la grilla vacía de la PC.
+- **La app se pone al día (AN-I4, D-302):** si tu PC tiene una versión más nueva, arriba de la lista va un recuadro: «Hay una versión nueva de la app · Tu PC tiene la 0.3.1 (esta es la 0.3.0)» con **Actualizar**; mientras baja, el porcentaje; lista, «Android te pregunta si quieres actualizar la app» con **Instalar**. La primera vez, «Falta un permiso para actualizar» con **Abrir el permiso**; si algo falla, el recuadro de error con **Reintentar**.
 
 ### Bandeja (`movil-bandeja`)
 - Propósito: las preguntas de todos los proyectos, como la Bandeja de la PC (Frenan, Sin responder, Respondidas sin procesar), con filtros por proyecto que se corren de costado.
