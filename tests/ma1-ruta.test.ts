@@ -164,6 +164,13 @@ describe('el control de la ruta', () => {
     ])
   })
 
+  // En una copia en paralelo, la Q-n del frente va en su propio estado.md (T-198 lo encontró): existe.
+  it('una Q-n de las preguntas del estado.md del frente existe para su ruta', () => {
+    const alfa =
+      '## Ruta\n- [ ] Probar (Q-40)\n\n## Preguntas abiertas\n- **Q-40 — Probá esto**\n  Tipo: prueba · Frente: Alfa\n  - [ ] Anda\n'
+    expect(deRuta(archivos(alfa))).toEqual([])
+  })
+
   // D-174 (T-117): el trabajo cumplido no queda abierto, o la idea sigue «Aprobada» en Ideas.
   it('avisa del T-n que la ruta solo nombra en pasos hechos y sigue abierto', () => {
     const avisos = deRuta(archivos('## Ruta\n- [x] Sonar cuando termina (T-52)\n'))

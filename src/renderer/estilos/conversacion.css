@@ -671,6 +671,12 @@
 .cola li > button {
   flex: none;
 }
+/* «Poner en cola» (T-198): la casilla arriba del cuadro con la IA trabajando, y al lado cuándo sale el mensaje. */
+.opcion-cola > label {
+  flex: none;
+  white-space: nowrap;
+  color: var(--texto);
+}
 .meta-cola {
   flex: none;
   font: var(--estilo-meta);

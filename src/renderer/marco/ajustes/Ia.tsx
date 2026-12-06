@@ -249,6 +249,49 @@ function ImagenYColor({ cambiar }: PropsSeccion) {
   )
 }
 
+/** Las dos formas de mandar con la IA trabajando (T-198); «Poner en cola», arriba del cuadro, cambia a la otra. */
+const CON_IA_TRABAJANDO = [
+  {
+    id: 'ahora',
+    nombre: 'Sale en el momento',
+    descripcion: 'Se suma a lo que está haciendo la IA. Marca «Poner en cola» para que espere.',
+  },
+  {
+    id: 'cola',
+    nombre: 'Queda en cola',
+    descripcion: 'Sale solo cuando la IA termina. Desmarca «Poner en cola» para mandarlo ya.',
+  },
+] as const
+
+/** Lo que se manda con la IA trabajando, si no tocás «Poner en cola» arriba del cuadro (T-198). Claude y Codex. */
+function ConIaTrabajando({ cambiar }: PropsSeccion) {
+  const actual = usarEstado((s) => s.preferencias.conIaTrabajando)
+  return (
+    <Ajuste
+      titulo="Mensajes con la IA trabajando"
+      detalle="Lo que pasa si no tocas «Poner en cola», arriba del cuadro"
+      id="ajuste-con-ia-trabajando"
+    >
+      <div className="opciones" role="radiogroup" aria-labelledby="ajuste-con-ia-trabajando">
+        {CON_IA_TRABAJANDO.map((o) => (
+          <label key={o.id} className="opcion">
+            <input
+              type="radio"
+              name="con-ia-trabajando"
+              checked={actual === o.id}
+              onChange={() => void cambiar({ conIaTrabajando: o.id })}
+            />
+            <span>
+              {o.nombre}
+              <span className="expl">{o.descripcion}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </Ajuste>
+  )
+}
+
 export function Ia({ cambiar }: PropsSeccion) {
   const tono = usarEstado((s) => s.preferencias.tono)
   // undefined = todavía no llegaron; null = no se pudieron leer.
@@ -319,6 +362,7 @@ export function Ia({ cambiar }: PropsSeccion) {
           VS Code y la terminal siguen con el suyo.
         </span>
       </Ajuste>
+      <ConIaTrabajando cambiar={cambiar} />
       <AbrirPeriodo cambiar={cambiar} />
     </>
   )

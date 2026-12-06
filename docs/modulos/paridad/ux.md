@@ -253,7 +253,8 @@ Como en Claude Code: lo que escribís mientras la IA trabaja no la interrumpe, e
 │ [+] Modelo · Esfuerzo                         [■ Detener] [↑]    │
 └──────────────────────────────────────────────────────────────────┘
 ```
-- Con la IA trabajando, el cuadro dice «Escribe lo que sigue: sale cuando la IA termine…» y Enter (o la flecha, que dice «Poner en cola») lo pone en la cola: el cuadro queda vacío, lo citado y los adjuntos se van con el mensaje.
+- **Poner en cola es una opción (T-198, D-288).** Con la IA trabajando y algo escrito, arriba del cuadro aparece la casilla **Poner en cola** y, al lado, «sale ahora: se suma a lo que hace» o «sale cuando la IA termine». Sin tocarla pasa lo elegido en Ajustes › IA › **Mensajes con la IA trabajando**: *Sale en el momento* (de entrada) o *Queda en cola*. Marcarla o desmarcarla vale para ese mensaje; después vuelve a lo de Ajustes. Igual con Claude y con Codex.
+- Con la IA trabajando, el cuadro dice «Suma algo a lo que está haciendo…» (o, con *Queda en cola* en Ajustes, «Escribe lo que sigue: sale cuando la IA termine…»). Con la casilla marcada, Enter (o la flecha, que dice «Poner en cola») lo pone en la cola: el cuadro queda vacío, lo citado y los adjuntos se van con el mensaje. Sin marcar, sale como siempre.
 - Arriba del cuadro, «En cola: sale cuando la IA termine» y un renglón por mensaje: su primera línea (entero al pasar el mouse) y cuántos adjuntos lleva.
 - **Al terminar bien el turno** (también después de la corrección del control), salen en orden: el primero abre el turno y los demás se suman a él. La cola se va.
 - **Mandar ahora** (la flecha del renglón): lo manda ya; se suma a lo que está haciendo la IA (lo de antes).

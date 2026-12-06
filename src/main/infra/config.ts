@@ -180,6 +180,8 @@ const Config = z.object({
   sonido: AjusteSonido.catch({ ...AJUSTE_SONIDO_INICIAL }),
   /** El botón «Apagar al terminar» (T-134): escondido si falta o está roto. */
   botonApagar: z.boolean().catch(false),
+  /** Con la IA trabajando, lo que se manda sale en el momento o queda en cola (T-198): en el momento si falta. */
+  conIaTrabajando: z.enum(['ahora', 'cola']).catch('ahora'),
   /** Capacidades (T-28): si falta o está roto, todo apagado. */
   capacidades: AjusteCapacidades.catch({ ...CAPACIDADES_INICIALES, conectoresApagados: [] }),
   /** El tamaño de todo, con Ctrl+= y Ctrl+- (Defecto 17): 1 = normal. */
@@ -234,6 +236,7 @@ const PREDETERMINADA: Config = {
   avanceApagado: { ...NINGUNO_APAGADO },
   sonido: { ...AJUSTE_SONIDO_INICIAL },
   botonApagar: false,
+  conIaTrabajando: 'ahora',
   capacidades: { ...CAPACIDADES_INICIALES, conectoresApagados: [] },
   zoom: 1,
   ventana: null,
@@ -276,6 +279,7 @@ export function preferenciasDe(c: Config): Preferencias {
     avanceApagado: c.avanceApagado,
     sonido: c.sonido as Preferencias['sonido'],
     botonApagar: c.botonApagar,
+    conIaTrabajando: c.conIaTrabajando,
     capacidades: c.capacidades,
   }
 }

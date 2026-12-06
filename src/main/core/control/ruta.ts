@@ -9,8 +9,16 @@ import { leerRuta, marcasDe, marcasDudosas, origenDeFrente, type PasoRuta, traba
 import { leerTrabajo } from '../trabajo'
 import { type Aviso, type Regla, sinAcentos } from './tipos'
 
-function codigosQueExisten(estado: string, trabajo: string | null, respuestas: ReadonlyMap<string, string>) {
-  const q = new Set([...estado.matchAll(/\*\*(Q-\d+)\s+—/g)].map((m) => m[1] ?? ''))
+/**
+ * Las `Q-n` que existen salen de todos los `estado.md`: en una copia en paralelo, las del frente van en el suyo
+ * (framework › En una copia en paralelo), y una ruta que las nombra no está mal escrita.
+ */
+function codigosQueExisten(
+  estados: readonly string[],
+  trabajo: string | null,
+  respuestas: ReadonlyMap<string, string>,
+) {
+  const q = new Set(estados.flatMap((e) => [...e.matchAll(/\*\*(Q-\d+)\s+—/g)].map((m) => m[1] ?? '')))
   for (const c of respuestas.keys()) q.add(c)
   const t = new Set([...(trabajo ?? '').matchAll(/^##\s+(T-\d+)\s+—/gm)].map((m) => m[1] ?? ''))
   return { q, t }
@@ -41,7 +49,11 @@ const ABIERTO: ReadonlySet<Estado> = new Set<Estado>(['nueva', 'pendiente', 'en 
 export const reglaRuta: Regla = (a) => {
   const avisos: Aviso[] = []
   const general = a.estados.find((e) => e.ruta === 'docs/estado.md')
-  const existen = codigosQueExisten(general?.texto ?? '', a.trabajo, a.respuestas)
+  const existen = codigosQueExisten(
+    a.estados.map((e) => e.texto),
+    a.trabajo,
+    a.respuestas,
+  )
   const estadoDe = new Map(leerTrabajo(a.trabajo ?? '').items.map((i) => [i.codigo, i]))
   const filas = leerFrentes(general?.texto ?? '', true).map((f) => ({
     ...f,

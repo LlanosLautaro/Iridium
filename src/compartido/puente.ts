@@ -154,9 +154,14 @@ export interface Preferencias {
   sonido: AjusteSonido
   /** El botón «Apagar al terminar» en la conversación (T-134, D-195): escondido al principio. */
   botonApagar: boolean
+  /** Lo que se manda con la IA trabajando (T-198): sale en el momento (se suma a su turno) o queda en cola. */
+  conIaTrabajando: ConIaTrabajando
   /** Lo que tiene la IA en las sesiones de Iridium (Capacidades, D-189): todo apagado y ningún conector apagado. */
   capacidades: AjusteCapacidades
 }
+
+/** Qué pasa con lo que se manda con la IA trabajando sin tocar «Poner en cola» (T-198): `ahora` al principio. */
+export type ConIaTrabajando = 'ahora' | 'cola'
 
 /** Capacidades (T-28, D-189): el navegador, la PC y los conectores apagados, solo para las sesiones de Iridium. */
 export interface AjusteCapacidades {

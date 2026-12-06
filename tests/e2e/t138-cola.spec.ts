@@ -40,7 +40,8 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
 test.beforeEach(async () => {
   raiz = await mkdtemp(join(tmpdir(), 'iridium-e2e-'))
   datos = await mkdtemp(join(tmpdir(), 'iridium-e2e-datos-'))
-  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz }))
+  // Con «Queda en cola» elegido en Ajustes (T-198): sin tocar la casilla, Enter la pone en cola.
+  await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz, conIaTrabajando: 'cola' }))
   await mkdir(join(raiz, 'Alfa', 'docs'), { recursive: true })
   await writeFile(join(raiz, 'Alfa', '.proyecto.json'), ficha)
   await writeFile(join(raiz, 'Alfa', 'docs', 'estado.md'), estado)

@@ -414,6 +414,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     avanceApagado: { proyectos: [], frentes: [] },
     sonido: { prendido: true, cual: 'campana', conAvance: false },
     botonApagar: false,
+    conIaTrabajando: 'ahora',
     capacidades: { navegador: false, pc: false, conectoresApagados: [] },
   },
   skills: { elegida: null, avisosDe: null, plegados: null, sinSobre: null, enviados: [], archivos: {} },

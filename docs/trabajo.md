@@ -1026,7 +1026,8 @@ Aprobada el 2026-12-05 en Q-416 (A, D-284): botón **Enjambre ahora** con su top
 Construido el 2026-12-05 (PA-I10, D-286): **Enjambre ahora** en Proyectos; espera tu prueba, Q-419.
 
 ## T-198 — «Poner en cola» como opción al escribir, con su ajuste
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-05 · Origen: Q-408
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-05 · Origen: Q-408
+Hecho el 2026-12-05: con la IA trabajando, al escribir aparece la casilla «Poner en cola» arriba del cuadro; sin tocarla sale en el momento (o queda en cola, si lo elegís en Ajustes › IA). Probado con Claude y con Codex falsos (D-288). Se prueba en Q-422.
 Lo pediste al probar los mensajes en cola: al empezar a escribir con la IA trabajando, sobre el cuadro aparece **Poner en cola**; si la tocás, el mensaje queda en cola; si no, sale en el momento, como antes. Lo que pasa sin tocarla se elige en Ajustes. Revisar que ande con Claude y con Codex.
 
 ## T-200 — La guía de la demo, un panel por vez

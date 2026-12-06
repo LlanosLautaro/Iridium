@@ -4839,3 +4839,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** la copia no toca tu carpeta: lo que hace se junta al terminar, y si choca con lo tuyo no se junta solo y lo dice (D-254). Así el enjambre aprovecha el proyecto con más trabajo sin pisarte.
 **Consecuencias:** cambia «respeta el proyecto que el usuario usa» de D-284; Q-419 lo prueba.
 
+## D-288 — Con la IA trabajando, lo que mandás sale en el momento salvo que marques «Poner en cola»
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente Paridad (la conversación)
+- **Hito o paso:** 10
+- **Estado:** vigente (cambia una parte de T-138)
+
+**Contexto:** con los mensajes en cola (T-138), todo lo que se mandaba con la IA trabajando esperaba al fin del turno. Al probarlo (Q-408), el usuario pidió que poner en cola sea una opción al escribir y que, sin tocarla, salga en el momento; lo que pasa sin tocarla, elegido en Ajustes, y que ande con Claude y con Codex.
+**Decisión:** con la IA trabajando y algo escrito, arriba del cuadro aparece la casilla **Poner en cola**, con al lado cuándo sale. Sin tocarla pasa lo elegido en Ajustes › IA › Mensajes con la IA trabajando: **Sale en el momento** (de entrada; se suma a lo que está haciendo, como antes de T-138) o **Queda en cola**. Marcarla o desmarcarla cambia solo ese mensaje: al mandarlo, al terminar el turno o al cambiar de proyecto, vuelve a lo de Ajustes. La cola, sus renglones y lo que pasa al detenerla no cambian.
+**Motivo:** casi siempre lo que se escribe a mitad de un trabajo es para corregirlo en el momento; la cola queda a un clic para lo que es «lo que sigue». La cola vive en la ventana, así vale igual para las dos IA.
+**Consecuencias:** `ux.md` › Cuarta parte y `diseno-tecnico.md` › Mensajes en cola al día; `config.json` suma `conIaTrabajando`. Se prueba en Q-422.
+

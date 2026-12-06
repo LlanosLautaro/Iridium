@@ -1273,13 +1273,22 @@ export function Conversacion({
     )
   /** El pedido con lo escrito y los adjuntos; sin nada, Seguí. */
   const pedido = () => (sinNada ? {} : { texto: mensaje(), ...(adjuntos.length ? { adjuntos } : {}) })
-  // Con la IA trabajando, lo escrito no se mete en su turno: queda en cola y sale solo cuando termina (T-138).
+  // Con la IA trabajando, lo escrito sale en el momento (se suma a su turno) o queda en cola y sale solo cuando
+  // termina (T-138). Qué pasa sin tocar nada se elige en Ajustes › IA; «Poner en cola», arriba del cuadro, cambia a la
+  // otra para ese mensaje (T-198). Vale igual con Claude y con Codex: la cola vive en la ventana.
   const cola = usarEstado((s) => s.cola[ruta]) ?? null
   const encolar = usarEstado((s) => s.encolar)
   const sacarDeCola = usarEstado((s) => s.sacarDeCola)
+  const conIaTrabajando = usarEstado((s) => s.preferencias.conIaTrabajando)
+  const [otraForma, setOtraForma] = useState(false)
+  // La casilla vale para el mensaje que se está escribiendo: al terminar el turno o cambiar de proyecto, vuelve.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: se reinicia cuando cambian
+  useEffect(() => setOtraForma(false), [trabajando, ruta])
+  const aCola = trabajando && (conIaTrabajando === 'cola') !== otraForma
   const enviar = () => {
     if (sinNada || enviando || escondido || frenado) return
-    if (trabajando) {
+    setOtraForma(false)
+    if (aCola) {
       encolar(ruta, { texto: mensaje(), adjuntos })
       setTexto('')
       quitarCita(ruta)
@@ -1811,9 +1820,24 @@ export function Conversacion({
             }
           />
         )}
+        {trabajando && !sinNada && (
+          <div className="linea-cmd opcion-cola">
+            <label className="casilla">
+              <input type="checkbox" checked={aCola} onChange={() => setOtraForma((o) => !o)} />
+              <span>Poner en cola</span>
+            </label>
+            <span>{aCola ? 'sale cuando la IA termine' : 'sale ahora: se suma a lo que hace'}</span>
+          </div>
+        )}
         <textarea
           ref={caja}
-          placeholder={trabajando ? 'Escribe lo que sigue: sale cuando la IA termine…' : 'Escribe a la IA…'}
+          placeholder={
+            !trabajando
+              ? 'Escribe a la IA…'
+              : conIaTrabajando === 'cola'
+                ? 'Escribe lo que sigue: sale cuando la IA termine…'
+                : 'Suma algo a lo que está haciendo…'
+          }
           aria-label="Mensaje para la IA"
           value={texto}
           onChange={(e) => {
@@ -1904,11 +1928,11 @@ export function Conversacion({
               type="button"
               className="boton solo-icono chico"
               title={
-                trabajando
+                aCola
                   ? 'Poner en cola: sale cuando la IA termine (Enter; Shift+Enter, salto de línea)'
                   : 'Enviar (Enter; Shift+Enter, salto de línea)'
               }
-              aria-label={trabajando ? 'Poner en cola' : 'Enviar'}
+              aria-label={aCola ? 'Poner en cola' : 'Enviar'}
               disabled={sinNada || enviando || escondido !== null || frenado}
               onClick={enviar}
             >

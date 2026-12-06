@@ -36,6 +36,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **La IA trabajando, en el código** (2026-12-03, T-141): mientras la IA usa herramientas, el último grupo del proceso dice qué hace en palabras, con la ruedita verde: «Corriendo las pruebas» `pnpm test` y al lado «· 2 antes»; desplegado, lo que ya hizo en ese grupo. La línea «Trabajando · …» de abajo queda solo cuando todavía no usó ninguna herramienta (o delegó en un agente, que dice cómo va en su bloque). Al terminar, todo queda como siempre («Usó 3 herramientas»). Vale para Claude y para Codex. Se mira en Q-378.
 **La maqueta de la IA trabajando, mirada en Q-360** (2026-12-03): lo que la IA dice en el camino queda igual que la respuesta final, no apagado (T-140 descartada; la maqueta, cambiada). Lo de abajo, el grupo en marcha que dice qué hace y reemplaza a «Trabajando · …», aprobado: sigue pasarlo al código (T-141).
 
+**«Poner en cola», una opción** (2026-12-05, T-198, D-288; lo tomó el avance solo): con la IA trabajando, al escribir aparece arriba del cuadro la casilla **Poner en cola**. Sin tocarla, lo que mandás sale en el momento y se suma a lo que está haciendo; marcada, queda en cola. Lo que pasa sin tocarla se elige en Ajustes › IA › Mensajes con la IA trabajando. Probado con Claude y con Codex falsos. Se prueba en Q-422.
 **Mensajes en cola, en el código** (2026-12-05, T-138; lo tomó el avance solo): lo que escribís mientras la IA trabaja ya no se mete en su turno: queda arriba del cuadro («En cola: sale cuando la IA termine») y sale solo cuando termina, en orden. Cada renglón tiene la flecha (**Mandar ahora**, que lo suma a lo que está haciendo, como antes), **Editar** (vuelve al cuadro) y la ✕. Si la detenés o falla, queda «Sin mandar» hasta que lo mandes o lo quites. Se prueba en Q-408 (`ux.md` › Cuarta parte).
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -56,7 +57,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Mirar qué dice la IA mientras trabaja (Q-378)
 - [x] Mensajes en cola: lo que escribís mientras la IA trabaja sale cuando termina (T-138)
 - [x] Probar los mensajes en cola (Q-408)
-- [ ] «Poner en cola» como opción al escribir, con lo que pasa sin tocarla en Ajustes, con Claude y con Codex (T-198, chico, sola)
+- [x] «Poner en cola» como opción al escribir, con lo que pasa sin tocarla en Ajustes, con Claude y con Codex (T-198, D-288)
 - [ ] Una IA por vez usa la PC: la otra espera su turno y se ve quién la tiene (T-166, D-279, mediano, sola)
 - [ ] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280, chico, sola)
 - [ ] Construir /consulta (T-120, T-133, D-280, mediano)
@@ -112,6 +113,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - 2026-12-03 — Los subagentes (T-156, D-247; lo tomó el avance solo). `compartido/agentes.ts` con las reglas de la línea; en la frontera, la herramienta `Agent` lleva su subagente y `AgentesEnVivo` lo sigue (sus mensajes con `parent_tool_use_id`, `task_progress`, `task_notification`, el resultado de su herramienta; uno de fondo sigue hasta su aviso) con el evento `agente`; al reabrir, `agentesDeJsonl` y `getSubagentMessages`. La app reemplaza la entrada en su lugar; la ventana, el bloque `.agente-ia`. El motor falso lanza uno con «subagente». Vitest (9 nuevas, `pa-subagentes.test.ts`) y Playwright (1, con capturas). Con el real (`tools/probar-subagentes.ts`, Haiku): los pasos y el gasto en vivo y lo mismo al reabrir; Claude Code repite avisos sin cambios, que no se reenvían. De paso, el formato de `oa4-codex-calidad.spec.ts`, que hacía fallar el lint. Q-372.
 - 2026-12-03 — El grupo en marcha (T-141). `compartido/en-vivo.ts` con los textos (por herramienta y, los comandos de consola, por cómo empiezan, sin el `cd … &&`, las variables ni el `powershell -Command` de Codex); `describirHerramienta` (Claude) y `herramientasDe` (Codex) dan `ahora` con cada herramienta. En la ventana, `EnMarcha` reemplaza al último grupo mientras el turno sigue y lo último es una herramienta; región viva (`status`). La ruedita gira siempre, como el resto de la app (D-197: la línea de movimiento reducido de `ux.md` no aplica). El motor falso, con «en vivo», corre dos comandos seguidos. Vitest (`pa-en-vivo.test.ts`, 39) y Playwright (`pa-en-vivo.spec.ts`, con capturas). De paso, `en-paralelo.spec.ts` esperaba el ajuste de antes de T-177 (`ia`) y fallaba también sin este cambio. Q-378.
 - 2026-11-25 — Paso 8 de Capacidades (lo tomó el avance solo): ver Calidad, segunda parte. Al correr la suite entera aparecieron 10 pruebas de las actualizaciones en rojo desde T-137 (`cambiar-version.ps1` ya no pone una versión sin los archivos de Electron y las muestras no los tenían): las muestras los llevan ahora (`tests/muestras/version-armada.ts`) y una prueba nueva mira que una versión incompleta no se pone. Paridad completa; 1.1.0.
+- 2026-12-05 — «Poner en cola» como opción (T-198, D-288; lo tomó el avance solo). `Preferencias.conIaTrabajando` (`ahora`/`cola`, en `config.json` y el esquema del puente); Ajustes › IA lo elige con dos opciones. En la conversación, la casilla (pieza `casilla`) en una `linea-cmd` arriba del cuadro, solo con la IA trabajando y algo escrito; invierte el ajuste para ese mensaje. `t138-cola.spec.ts` arranca con `cola` en Ajustes; `t198-poner-en-cola.spec.ts` (4) prueba la casilla con Claude y con Codex falsos, el ajuste en `cola` y Ajustes › IA. Vitest entero en verde (una de las actualizaciones falló por tiempo y pasa sola). Sin probar con los reales: lo que sale en el momento ya iba así antes de T-138 (Claude por la entrada en vivo, Codex con `turn/steer`). De paso, el control de la ruta no veía las `Q-n` del `estado.md` de un frente (las de una copia en paralelo) y marcaba como inexistente la que la ruta nombraba: ahora cuenta las de todos (`control/ruta.ts`, prueba en `ma1-ruta.test.ts`); hasta que se arme esa versión, la prueba Q-422 va sin rama en la ruta.
 - 2026-12-05 — Mensajes en cola (T-138; lo tomó el avance solo). La cola vive en la ventana (`renderer/cola.ts` y el estado `cola`), así cada mensaje sale por el `seguir` de siempre; sale cuando la ficha deja de trabajar (después del control), queda sin mandar si se detuvo o falló. `secciones/proyecto/Cola.tsx` la dibuja con la línea de los comandos escondidos. Pruebas: `t138-cola.test.ts` y `e2e/t138-cola.spec.ts` (las tres pasan; capturas `test-results/t138-*.png`). Sin maqueta: no suma piezas.
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
@@ -141,6 +143,16 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
+## Preguntas abiertas
+- **Q-422 — Probá «Poner en cola» al escribir**
+  Tipo: prueba · Frente: Paridad
+  Contexto: `ux.md` › Cuarta parte; D-288 (cola como opción). Con la versión armada, pedile a la IA algo que tarde y escribí mientras trabaja:
+  - [ ] Al escribir aparece arriba del cuadro la casilla «Poner en cola», sin marcar
+  - [ ] Sin marcarla, Enter lo manda en el momento y la IA lo toma en lo que está haciendo
+  - [ ] Marcada, el mensaje queda «En cola» y sale solo cuando la IA termina
+  - [ ] En Ajustes › IA › Mensajes con la IA trabajando, «Queda en cola» hace que la casilla venga marcada
+  - [ ] Lo mismo anda en una conversación con Codex
+
 ## Próximo paso
-Puede ir solo, en orden: «Poner en cola» como opción al escribir (T-198, tu nota de Q-408), una IA por vez en la PC (T-166, D-279) y definir /consulta (T-120, T-133, D-280). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `respuestas/Q-408.md` y `ux.md` › Cuarta parte (la cola); D-279 y T-166 para la PC.
+Puede ir solo, en orden: una IA por vez en la PC (T-166, D-279) y definir /consulta (T-120, T-133, D-280). «Poner en cola» espera tu prueba en Q-422. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** D-279 y T-166 para la PC; `05-arquitectura.md` › La interfaz `Motor`.

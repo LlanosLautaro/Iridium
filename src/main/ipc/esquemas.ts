@@ -60,6 +60,7 @@ export const CambioPreferencias = z
     avanceApagado: AvanceApagado.strict(),
     sonido: AjusteSonido.strict(),
     botonApagar: z.boolean(),
+    conIaTrabajando: z.enum(['ahora', 'cola']),
     capacidades: AjusteCapacidades.strict(),
   })
   .partial()
