@@ -1,11 +1,12 @@
 // Q-290 (D-192) — Lo que siguió a T-132: lo nuevo de cada versión, las versiones viejas que se borran de GitHub, y que
-// una respuesta sin commitear en `docs/` ya no frene la publicación sola (D-191).
+// una respuesta sin commitear en `docs/` ya no frene la publicación sola (D-191). Desde NV-I1 (D-253), lo nuevo es el
+// changelog de Ajustes › Acerca de: los cambios por las versiones abiertas en esta PC, con lo no visto resaltado.
 import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { type CambioArmado, novedadesDesde } from '../src/compartido/novedades'
+import { armarChangelog, type CambioArmado, frenteDe, sinVerDesde } from '../src/compartido/novedades'
 import { VERSIONES_PUBLICADAS, versionesParaBorrar } from '../src/compartido/versiones'
 import { archivoNovedades } from '../src/main/infra/novedades'
 import { armado } from '../tools/armado'
@@ -21,66 +22,134 @@ async function temporal(): Promise<string> {
   return c
 }
 
-/** Cinco commits, del más nuevo (e5) al más viejo (a1), uno por día. */
+/** Cinco commits, del más nuevo (e5) al más viejo (a1), uno por día; e5 y d4 son de la 1.9, los demás de la 1.8. */
+const VERSIONES = ['1.9.4', '1.9.2', '1.8.7', '1.8.3', '1.8.1']
 const CAMBIOS: CambioArmado[] = ['e5', 'd4', 'c3', 'b2', 'a1'].map((c, i) => ({
   commit: `${c}00000`,
   fecha: Date.UTC(2026, 10, 20 - i),
-  mensaje: `Cambio ${c}. Con más detalle.`,
+  mensaje: `${i % 2 === 0 ? 'En paralelo: ' : ''}Cambio ${c}. Con más detalle.`,
+  version: VERSIONES[i] ?? '',
 }))
 
-describe('lo que trae una versión', () => {
-  it('trae los commits más nuevos que el último visto', () => {
-    const n = novedadesDesde({ version: '1.0.5', cambios: CAMBIOS, visto: { commit: 'c300000', fecha: 0 } })
-    expect(n?.cambios.map((c) => c.commit)).toEqual(['e500000', 'd400000'])
-    expect(n?.mas).toBe(false)
+describe('lo no visto', () => {
+  it('son los commits más nuevos que el último visto', () => {
+    expect([...sinVerDesde(CAMBIOS, { commit: 'c300000', fecha: 0 })]).toEqual(['e500000', 'd400000'])
   })
 
   it('reconoce el commit aunque su código corto tenga otro largo', () => {
-    const n = novedadesDesde({ version: '1.0.5', cambios: CAMBIOS, visto: { commit: 'd40000012', fecha: 0 } })
-    expect(n?.cambios).toHaveLength(1)
+    expect(sinVerDesde(CAMBIOS, { commit: 'd40000012', fecha: 0 }).size).toBe(1)
   })
 
-  it('la primera vez en una PC, o con la misma versión, no avisa nada', () => {
-    expect(novedadesDesde({ version: '1.0.5', cambios: CAMBIOS, visto: null })).toBeNull()
-    expect(
-      novedadesDesde({ version: '1.0.5', cambios: CAMBIOS, visto: { commit: 'e500000', fecha: 0 } }),
-    ).toBeNull()
+  it('la primera vez en una PC, o con lo último visto, no hay nada', () => {
+    expect(sinVerDesde(CAMBIOS, null).size).toBe(0)
+    expect(sinVerDesde(CAMBIOS, { commit: 'e500000', fecha: 0 }).size).toBe(0)
   })
 
-  it('si el visto quedó más atrás que la lista, trae todos y dice que hay más', () => {
-    const n = novedadesDesde({
-      version: '1.0.5',
+  it('si el visto quedó más atrás que la lista, todos; si es más nuevo (pnpm volver), ninguno', () => {
+    expect(sinVerDesde(CAMBIOS, { commit: 'ffff', fecha: Date.UTC(2026, 9, 1) }).size).toBe(5)
+    expect(sinVerDesde(CAMBIOS, { commit: 'f600000', fecha: Date.UTC(2026, 10, 21) }).size).toBe(0)
+  })
+})
+
+describe('el changelog de Acerca de', () => {
+  it('el frente es lo de antes de «:», si son una o dos palabras', () => {
+    expect(frenteDe('OpenAI: Codex avanza solo.')).toEqual({ frente: 'OpenAI', resto: 'Codex avanza solo.' })
+    expect(frenteDe('En paralelo: copias.').frente).toBe('En paralelo')
+    expect(frenteDe('El enjambre (PA-I10, T-197): lanza ya.').frente).toBeNull()
+    expect(frenteDe('Respuestas a Q-414, Q-415 y Q-417').frente).toBeNull()
+    // Un código delante no es un frente: se saca, y lo que sigue empieza con mayúscula.
+    expect(frenteDe('T-202: la cuenta de Codex.')).toEqual({ frente: null, resto: 'La cuenta de Codex.' })
+    expect(frenteDe('T-195 (R-155, D-285): en Revisión.')).toEqual({ frente: null, resto: 'En Revisión.' })
+    expect(frenteDe('Publicar sola: un archivo nuevo.').resto).toBe('Un archivo nuevo.')
+  })
+
+  it('cada cambio va en la primera versión abierta que lo trae; lo de antes, por línea', () => {
+    const c = armarChangelog({
       cambios: CAMBIOS,
-      visto: { commit: 'ffff', fecha: Date.UTC(2026, 9, 1) },
+      abiertas: [
+        { version: '1.9.4', commit: 'e500000', fecha: 3 },
+        // Sin cambios propios (se armó de nuevo): no aparece.
+        { version: '1.8.9', commit: 'x', fecha: 2 },
+        { version: '1.8.8', commit: 'y', fecha: 1 },
+      ],
+      visto: { commit: 'd400000', fecha: 0 },
     })
-    expect(n?.cambios).toHaveLength(5)
-    expect(n?.mas).toBe(true)
+    expect(c.versiones.map((g) => [g.version, g.cambios.map((x) => x.commit)])).toEqual([
+      ['1.9.4', ['e500000', 'd400000']],
+      ['1.8.8', ['c300000', 'b200000', 'a100000']],
+    ])
+    expect(c.anteriores).toEqual([])
+    expect(c.sinVer).toBe(1)
+    const e5 = c.versiones[0]?.cambios[0]
+    expect(e5).toMatchObject({ frente: 'En paralelo', frase: 'Cambio e5.', sinVer: true })
   })
 
-  it('una versión más vieja que la vista (pnpm volver) no avisa nada', () => {
-    const visto = { commit: 'f600000', fecha: Date.UTC(2026, 10, 21) }
-    expect(novedadesDesde({ version: '1.0.4', cambios: CAMBIOS, visto })).toBeNull()
+  it('lo más nuevo que todas las abiertas va en la más nueva (armada con un número viejo)', () => {
+    const c = armarChangelog({
+      cambios: CAMBIOS,
+      abiertas: [{ version: '1.9.0', commit: 'x', fecha: 1 }],
+      visto: null,
+    })
+    expect(c.versiones.map((g) => [g.version, g.cambios.length])).toEqual([['1.9.0', 2]])
+    expect(c.anteriores.map((g) => g.version)).toEqual(['1.8'])
   })
 
-  it('novedades.json: la primera vez se anota sin avisar; con otra versión avisa hasta Listo', async () => {
+  it('la más vieja abierta se queda con los de su línea; los de líneas anteriores van plegados aparte', () => {
+    const c = armarChangelog({
+      cambios: CAMBIOS,
+      abiertas: [{ version: '1.9.4', commit: 'e500000', fecha: 3 }],
+      visto: null,
+    })
+    expect(c.versiones.map((g) => [g.version, g.cambios.length])).toEqual([['1.9.4', 2]])
+    expect(c.anteriores.map((g) => [g.version, g.cambios.length, g.fecha])).toEqual([
+      ['1.8', 3, CAMBIOS[2]?.fecha],
+    ])
+    expect(c.sinVer).toBe(0)
+  })
+})
+
+describe('novedades.json', () => {
+  const armadoDe = (n: number) => ({
+    version: VERSIONES[n] ?? '',
+    commit: `${'edcba'[n]}`,
+    cambios: CAMBIOS.slice(n),
+  })
+
+  it('la primera vez anota lo de ahora sin nada sin ver; la versión nueva marca lo suyo hasta salir de Acerca de', async () => {
     const archivo = join(await temporal(), 'datos', 'novedades.json')
-    const vieja = archivoNovedades(archivo, { version: '1.0.3', cambios: CAMBIOS.slice(2) })
-    expect(await vieja.pendientes()).toBeNull()
-    expect(JSON.parse(await readFile(archivo, 'utf8')).commit).toBe('c300000')
+    const vieja = archivoNovedades(archivo, armadoDe(2), () => 100)
+    expect((await vieja.leer())?.sinVer).toBe(0)
+    const guardado = JSON.parse(await readFile(archivo, 'utf8'))
+    expect(guardado).toMatchObject({
+      version: 2,
+      commit: 'c300000',
+      versiones: [{ version: '1.8.7', fecha: 100 }],
+    })
 
-    const nueva = archivoNovedades(archivo, { version: '1.0.5', cambios: CAMBIOS })
-    expect((await nueva.pendientes())?.cambios).toHaveLength(2)
-    // Sin Listo (cerró Iridium antes), vuelve a aparecer.
-    expect((await nueva.pendientes())?.cambios).toHaveLength(2)
+    const nueva = archivoNovedades(archivo, armadoDe(0), () => 200)
+    const c = await nueva.leer()
+    expect(c?.sinVer).toBe(2)
+    expect(c?.versiones.map((g) => g.version)).toEqual(['1.9.4', '1.8.7'])
+    // Sin salir de Acerca de (cerró Iridium antes), sigue sin ver.
+    expect((await nueva.leer())?.sinVer).toBe(2)
     await nueva.vistas()
-    expect(await nueva.pendientes()).toBeNull()
+    expect((await nueva.leer())?.sinVer).toBe(0)
+    expect(JSON.parse(await readFile(archivo, 'utf8')).versiones).toHaveLength(2)
   })
 
-  it('un novedades.json roto se toma como la primera vez', async () => {
+  it('el de antes (version 1) se lee: la versión de ahora queda como la primera abierta', async () => {
+    const archivo = join(await temporal(), 'novedades.json')
+    await writeFile(archivo, JSON.stringify({ version: 1, commit: 'c300000', fecha: 0 }))
+    const c = await archivoNovedades(archivo, armadoDe(0)).leer()
+    expect(c?.sinVer).toBe(2)
+    expect(c?.versiones.map((g) => g.version)).toEqual(['1.9.4'])
+    expect(c?.anteriores.map((g) => g.version)).toEqual(['1.8'])
+  })
+
+  it('uno roto se toma como la primera vez', async () => {
     const archivo = join(await temporal(), 'novedades.json')
     await writeFile(archivo, '{ roto')
-    const n = archivoNovedades(archivo, { version: '1.0.5', cambios: CAMBIOS })
-    expect(await n.pendientes()).toBeNull()
+    expect((await archivoNovedades(archivo, armadoDe(0)).leer())?.sinVer).toBe(0)
     expect(JSON.parse(await readFile(archivo, 'utf8')).commit).toBe('e500000')
   })
 })
@@ -122,6 +191,7 @@ describe('cambios sin commitear', () => {
     git(repo, 'config', 'user.email', 'a@b.c')
     git(repo, 'config', 'user.name', 'Alfa')
     await writeFile(join(repo, 'a.ts'), 'export {}\n')
+    await writeFile(join(repo, 'package.json'), '{\n  "version": "1.4.0"\n}\n')
     git(repo, 'add', '.')
     git(repo, 'commit', '-q', '-m', 'Primero. Con detalle.')
     await mkdir(join(repo, 'docs', 'respuestas'), { recursive: true })
@@ -129,9 +199,33 @@ describe('cambios sin commitear', () => {
     const a = armado(repo)
     expect(a.sinGuardar).toBe(false)
     expect(a.cambios).toEqual([
-      { commit: a.commit, fecha: expect.any(Number), mensaje: 'Primero. Con detalle.' },
+      { commit: a.commit, fecha: expect.any(Number), mensaje: 'Primero. Con detalle.', version: '1.4.0' },
     ])
     await writeFile(join(repo, 'a.ts'), 'export const x = 1\n')
     expect(armado(repo).sinGuardar).toBe(true)
-  })
+  }, 20_000)
+
+  it('cada cambio lleva su número de versión, como tools/version.ts; los que solo tocan docs/ no entran', async () => {
+    const repo = await temporal()
+    git(repo, 'init', '-q')
+    git(repo, 'config', 'user.email', 'a@b.c')
+    git(repo, 'config', 'user.name', 'Alfa')
+    const commit = async (archivo: string, texto: string, mensaje: string) => {
+      await mkdir(join(repo, archivo, '..'), { recursive: true })
+      await writeFile(join(repo, archivo), texto)
+      git(repo, 'add', '.')
+      git(repo, 'commit', '-q', '-m', mensaje)
+    }
+    await commit('package.json', '{\n  "version": "1.4.0"\n}\n', 'Uno.')
+    await commit('a.ts', 'export {}\n', 'Dos.')
+    await commit('docs/estado.md', '# Estado\n', 'Solo el plan.')
+    await commit('package.json', '{\n  "version": "1.5.0"\n}\n', 'Frente cerrado (1.5.0).')
+    await commit('a.ts', 'export const x = 1\n', 'Tres.')
+    expect(armado(repo).cambios.map((c) => [c.mensaje, c.version])).toEqual([
+      ['Tres.', '1.5.1'],
+      ['Frente cerrado (1.5.0).', '1.5.0'],
+      ['Dos.', '1.4.1'],
+      ['Uno.', '1.4.0'],
+    ])
+  }, 20_000)
 })

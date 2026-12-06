@@ -16,6 +16,7 @@ import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
 import { Avisos, ConfirmarCierre } from './Avisos'
+import { usarNovedades, useHayNovedades } from './ajustes/novedades'
 import { PanelConsolas, SenalConsolas } from './Consolas'
 import { UsoEnLaBarra } from './Uso'
 
@@ -86,21 +87,25 @@ function BotonActividad({
   )
 }
 
-/** El ⚙ abajo en la barra de íconos, en cualquier pantalla: abre la ventana de Ajustes (AJ-W1). */
-/** El ⚙ de abajo; dentro de un proyecto abre en «Este proyecto» (Ajustes del proyecto, W-3, AB-4). */
+/**
+ * El ⚙ de abajo, en cualquier pantalla: abre la ventana de Ajustes (AJ-W1); dentro de un proyecto, en «Este proyecto»
+ * (W-3, AB-4). Con novedades de Iridium sin ver, el punto del acento y, al tocarlo, Acerca de (NV-I1).
+ */
 function BotonAjustes({ seccion }: { seccion?: 'proyecto' }) {
   const abierta = usarEstado((s) => s.ajustes.abierta)
   const abrirAjustes = usarEstado((s) => s.abrirAjustes)
+  const novedades = useHayNovedades()
   return (
     <button
       type="button"
       className={abierta ? 'act elegida boton-ajustes' : 'act boton-ajustes'}
-      title="Ajustes (Ctrl+,)"
-      aria-label="Ajustes"
+      title={novedades ? 'Ajustes (Ctrl+,) · novedades de Iridium sin ver' : 'Ajustes (Ctrl+,)'}
+      aria-label={novedades ? 'Ajustes, novedades de Iridium sin ver' : 'Ajustes'}
       aria-haspopup="dialog"
-      onClick={() => abrirAjustes(seccion)}
+      onClick={() => abrirAjustes(novedades ? 'acerca' : seccion)}
     >
       <Icono nombre="ajustes" />
+      {novedades && <span className="punto acento" />}
     </button>
   )
 }
@@ -792,6 +797,11 @@ function ConsolasDelInicio() {
 
 export function Marco({ children }: { children: ReactNode }) {
   useEscucharPlugins()
+  // Las novedades de Iridium (NV-I1): una vez al arrancar, para el punto del ⚙.
+  const cargarNovedades = usarNovedades((s) => s.cargar)
+  useEffect(() => {
+    void cargarNovedades()
+  }, [cargarNovedades])
   return (
     <div className="app">
       <BarraTitulo />

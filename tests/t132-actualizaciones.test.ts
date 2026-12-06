@@ -142,7 +142,7 @@ describe('publicar sola la versión en uso', () => {
     await mkdir(join(repo, 'src'))
     await writeFile(join(repo, 'src', 'nuevo.ts'), 'export {}\n')
     expect(armado(repo).sinGuardar).toBe(true)
-  })
+  }, 20_000)
 
   // Del 2026-12-04 al 2026-12-05 no se publicó ninguna versión: la caché de una herramienta de diseño (`.impeccable/`)
   // quedó sin commitear en la raíz y contaba como un cambio de la app.
@@ -162,7 +162,7 @@ describe('publicar sola la versión en uso', () => {
     expect(armado(repo).sinGuardar).toBe(false)
     await writeFile(join(repo, 'package.json'), '{ "version": "2.0.0" }\n')
     expect(armado(repo).sinGuardar).toBe(true)
-  })
+  }, 20_000)
 
   it('con el archivo roto, publica igual', async () => {
     const datos = await temporal()

@@ -48,7 +48,7 @@
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: mirada en Q-406; sigue la guía un panel por vez (T-200, R-161) y el resalte en el borde del elemento (T-201); después DE-I1 | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (el diseño técnico hecho, D-253; sigue NV-I1) | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I1 hecha, se prueba en Q-421; sigue NV-I2, va sola) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 2. Definición: el alcance mínimo (Q-409, D-281) | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
@@ -59,9 +59,18 @@
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Skills:** repasé qué skills se pueden traer a tu PC y con qué licencia; Word, PDF, PowerPoint y Excel ahora son libres. Elegís en Q-420.
+**Novedades (NV-I1, lo tomó el avance solo):** se fue el aviso flotante «Iridium se actualizó a…». Si hay algo nuevo sin ver, el ⚙ de Ajustes lleva un punto y abre en **Acerca de**, con lo que trajo cada versión que abriste en esta PC y lo nuevo resaltado. Se prueba en Q-421.
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-421 — Probá las novedades en Acerca de**
+  Tipo: prueba · Frente: Novedades
+  Contexto: con la próxima versión que Iridium se ponga sola (o `scripts.md` › Armar la última versión). La primera vez anota la versión sin resaltar nada; desde la siguiente, lo nuevo se resalta. Detalle: `modulos/novedades/estado.md` › NV-I1.
+  - [ ] Ya no aparece el aviso flotante «Iridium se actualizó a…» al abrir una versión nueva
+  - [ ] Con una versión nueva, el ⚙ de abajo a la izquierda tiene un punto y al tocarlo abre Ajustes en Acerca de
+  - [ ] Acerca de muestra «Novedades N sin ver» y la versión de hoy abierta, con lo nuevo resaltado con un punto y el frente a la izquierda
+  - [ ] Al pasar el mouse por un cambio se ve su mensaje entero; las versiones se pliegan y despliegan
+  - [ ] Al salir de Acerca de el punto se va, y al volver ya nada sale resaltado
 - **Q-420 — ¿Qué skills traemos a tu carpeta Skills?**
   Tipo: decisión · Frente: Skills
   Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.
@@ -128,8 +137,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I1 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y dos pruebas: el avance solo con dos frentes a la vez (Q-405) y el enjambre (Q-419).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y tres pruebas: el avance solo con dos frentes a la vez (Q-405), el enjambre (Q-419) y las novedades en Acerca de (Q-421).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

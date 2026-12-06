@@ -5,8 +5,8 @@ declare global {
     commit: string
     mensaje: string
     sinGuardar: boolean
-    /** Los últimos commits, del más nuevo al más viejo (Q-290). */
-    cambios: { commit: string; fecha: number; mensaje: string }[]
+    /** Los últimos commits fuera de `docs/`, del más nuevo al más viejo, con su número de versión (Q-290, NV-I1). */
+    cambios: { commit: string; fecha: number; mensaje: string; version: string }[]
   }
 }
 

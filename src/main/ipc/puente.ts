@@ -7,7 +7,7 @@ import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actuali
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
-import type { Novedades } from '../../compartido/novedades'
+import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import type { TarjetaProyecto } from '../../compartido/puente'
 import {
@@ -288,8 +288,8 @@ export interface Servicios {
   archivoCapacidades?: string
   /** Lo prendido de cada plugin en esta PC (`plugins.json`, frente Plugins); sin él, en `plugins.json` de la carpeta de datos de la prueba. */
   archivoPlugins?: string
-  /** Lo nuevo de la versión (Q-290); sin él (en desarrollo y en las pruebas), no hay aviso. */
-  novedades?: { pendientes(): Promise<Novedades | null>; vistas(): Promise<void> }
+  /** Las novedades de Iridium en Acerca de (NV-I1); sin él (en desarrollo y en las pruebas), no hay lista. */
+  novedades?: { leer(): Promise<Changelog | null>; vistas(): Promise<void> }
   /** La PC (PA-I6, D-189 › 5 y 6): buscar Windows-MCP y uv, y correr su instalación en la consola de abajo. */
   pc?: {
     buscar(): Promise<PcEnLaPc>
@@ -1232,7 +1232,7 @@ export function registrarPuente(s: Servicios): Puente {
     return arranque.visto(hasta)
   })
 
-  ipcMain.handle(CANALES.novedades, () => s.novedades?.pendientes() ?? null)
+  ipcMain.handle(CANALES.novedades, () => s.novedades?.leer() ?? null)
   ipcMain.handle(CANALES.novedadesVistas, () => s.novedades?.vistas())
 
   ipcMain.handle(CANALES.listarProyectos, () => listar())

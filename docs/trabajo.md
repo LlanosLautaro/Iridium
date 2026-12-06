@@ -828,7 +828,7 @@ Evaluada el 2026-12-02: el registro de hoy lo confirma: varios «Arranca Iridium
 Descartada el 2026-12-04: repetida. Los registros de cada caída se sumaron con T-184 (hecha) y lo lento con varias IA sigue en T-187.
 
 ## T-160 — Las novedades como changelog en Acerca de y en cada proyecto
-Estado: pendiente · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
+Estado: en curso · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
 El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: en Ajustes › Acerca de, plegado al final, con lo que trajo cada versión; y en cada proyecto, en su barra de la izquierda, el suyo, con lo no visto resaltado. No gasta uso de la IA: es leer lo que ya está (el texto de cada versión y los commits o el `estado.md` de cada proyecto), sin pedirle nada. Mediano, del núcleo; va primero en la maqueta (dónde va en la barra del proyecto y qué cuenta como «visto»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba

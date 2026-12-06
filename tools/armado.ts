@@ -1,6 +1,7 @@
 // Con qué se armó esta versión (`__ARMADO__`, que `electron.vite.config.ts` pone en la ventana y en el proceso
 // principal): cuándo, el commit, si había cambios sin commitear y los últimos commits.
 import { execSync } from 'node:child_process'
+import { numeroDeVersion } from '../src/compartido/versiones.ts'
 
 /** Donde un archivo nuevo sin commitear entra en la app armada; `tools/actualizar.ps1` usa la misma lista. */
 export const CARPETAS_DE_LA_APP = ['src', 'recursos', 'extension', 'build']
@@ -13,6 +14,7 @@ export function armado(carpeta = process.cwd()) {
         cwd: carpeta,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
+        maxBuffer: 32 * 1024 * 1024,
       }).trim()
     } catch {
       return ''
@@ -29,11 +31,48 @@ export function armado(carpeta = process.cwd()) {
   return { fecha: Date.now(), commit, mensaje, sinGuardar, cambios: cambiosArmados(git) }
 }
 
-/** Los últimos commits, del más nuevo al más viejo: la versión que se abre por primera vez dice qué trae (Q-290). */
+/** Cuántos commits lleva la versión: alcanzan para «Versiones anteriores» en Acerca de (NV-I1, D-253). */
+export const CAMBIOS_ARMADOS = 300
+
+/**
+ * Los últimos commits que cambian la app (fuera de `docs/`: las respuestas y el plan no entran, NV-H1), del más nuevo
+ * al más viejo, con el mensaje entero y el número de la versión que los trajo: la que se armaría en ese commit, con la
+ * misma cuenta de `tools/version.ts` (los commits desde el último que cambió el `version` del `package.json`).
+ */
 function cambiosArmados(git: (comando: string) => string) {
-  return git('log -40 --format=%h%x09%ct%x09%s')
-    .split('\n')
-    .map((l) => l.split('\t'))
-    .filter((c): c is [string, string, string] => c.length === 3)
-    .map(([commit, fecha, mensaje]) => ({ commit, fecha: Number(fecha) * 1000, mensaje }))
+  const numeros = numerosDeVersion(git)
+  return git(`log -${CAMBIOS_ARMADOS} --format=%h%x1f%ct%x1f%B%x1e -- . ":(exclude)docs"`)
+    .split('\x1e')
+    .map((r) => r.replace(/^\s+/, '').split('\x1f'))
+    .filter((c): c is [string, string, string] => c.length === 3 && c[0] !== '')
+    .map(([commit, fecha, mensaje]) => ({
+      commit,
+      fecha: Number(fecha) * 1000,
+      mensaje: mensaje.trim(),
+      version: numeros.get(commit) ?? '',
+    }))
+}
+
+/** El número de versión de cada commit de la rama (por su código corto), recorriéndola del más viejo al más nuevo. */
+function numerosDeVersion(git: (comando: string) => string): Map<string, string> {
+  // Los commits que cambiaron el `version`, con su diff en una sola llamada: el número nuevo es la línea `+ "version"`.
+  // `version.:` (el punto, por las comillas): así el comando no depende de cómo escapa comillas la consola.
+  const base = new Map<string, string>()
+  for (const bloque of git('log --format=%x1e%h -U0 -G"version.:" -p -- package.json').split('\x1e')) {
+    const h = bloque.split('\n', 1)[0]?.trim()
+    const numero = /^\+\s*"version"\s*:\s*"([^"]+)"/m.exec(bloque)?.[1]
+    if (h && numero) base.set(h, numero)
+  }
+  const numeros = new Map<string, string>()
+  let actual = '1.0.0'
+  let cuenta = 0
+  for (const h of git('log --reverse --format=%h').split('\n').filter(Boolean)) {
+    const nuevo = base.get(h)
+    if (nuevo) {
+      actual = nuevo
+      cuenta = 0
+    } else cuenta++
+    numeros.set(h, numeroDeVersion(actual, cuenta))
+  }
+  return numeros
 }

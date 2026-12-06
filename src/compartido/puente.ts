@@ -11,7 +11,7 @@ import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from 
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada } from './notas'
-import type { Novedades } from './novedades'
+import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
@@ -1497,9 +1497,9 @@ export interface ApiIridium {
   alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>
-  /** Lo que trae esta versión desde la que se usaba antes en esta PC (Q-290); null si nada o la primera vez. */
-  novedades(): Promise<Novedades | null>
-  /** Listo en el aviso de lo nuevo: no vuelve a aparecer hasta la próxima versión. */
+  /** Las novedades de Iridium (NV-I1): lo que trajo cada versión abierta en esta PC, con lo no visto; null en desarrollo. */
+  novedades(): Promise<Changelog | null>
+  /** Al salir de Acerca de: lo de ahora queda visto y la próxima vez no se resalta. */
   novedadesVistas(): Promise<void>
   /** Se quiso cerrar la ventana con sesiones trabajando o consolas corriendo (F-6, I-10). */
   alPedirCierre(escuchar: (pedido: PedidoCierre) => void): () => void

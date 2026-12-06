@@ -2,10 +2,8 @@
 // sesiones trabajando (F-6).
 import { useEffect, useRef, useState } from 'react'
 import { textoDeCierre } from '../../compartido/consolas'
-import type { Novedades } from '../../compartido/novedades'
 import { textoArreglo } from '../../compartido/plugins'
 import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/puente'
-import { primeraFrase } from '../../compartido/versiones'
 import { type AvisoEjecutar, type AvisoSesion, tarjetaDe, usarEstado } from '../estado'
 import { armarProyecto } from '../secciones/proyecto/ejecutar'
 import { leerPlugins, usarPlugins, verPlugin } from '../secciones/proyecto/plugins'
@@ -250,53 +248,6 @@ function AvisoArranque({ filas, armados }: { filas: RenglonArranqueVista[]; arma
             void window.iridium.arranqueVisto(hasta)
           }}
         >
-          Listo
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/** Lo que trae esta versión (Q-290), una vez: la primera vez que se abre. Esta PC lo pide al arrancar. */
-function useNovedades(): [Novedades | null, () => void] {
-  const [novedades, setNovedades] = useState<Novedades | null>(null)
-  useEffect(() => {
-    void window.iridium.novedades().then(setNovedades, () => {})
-  }, [])
-  const vistas = () => {
-    setNovedades(null)
-    void window.iridium.novedadesVistas()
-  }
-  return [novedades, vistas]
-}
-
-/**
- * «Iridium se actualizó a 1.0.26» con lo que trae: la primera frase de cada cambio (el mensaje entero al pasar el
- * mouse), del más nuevo al más viejo. Como el aviso al volver, no se va solo: Listo lo cierra hasta la próxima versión.
- */
-function AvisoNovedades({ n, listo }: { n: Novedades; listo: () => void }) {
-  const [todas, setTodas] = useState(false)
-  const mostradas = todas ? n.cambios : n.cambios.slice(0, FILAS_ARRANQUE)
-  const resto = n.cambios.length - mostradas.length
-  return (
-    <div className="aviso-flotante fijo" data-estado="ok" role="status" aria-label="Lo nuevo de Iridium">
-      <Icono nombre="check" />
-      <b className="t">Iridium se actualizó a {n.version}</b>
-      <ul className="renglones-arranque">
-        {mostradas.map((c) => (
-          <li key={c.commit} className="novedad" title={c.mensaje}>
-            {primeraFrase(c.mensaje)}
-          </li>
-        ))}
-        {todas && n.mas && <li className="novedad">Y cambios anteriores.</li>}
-      </ul>
-      <div className="pie">
-        {resto > 0 && !todas && (
-          <button type="button" className="boton sin-fondo chico" onClick={() => setTodas(true)}>
-            y {resto} más
-          </button>
-        )}
-        <button type="button" className="boton principal chico" onClick={listo}>
           Listo
         </button>
       </div>
@@ -562,7 +513,6 @@ export function Avisos() {
   const quitar = usarEstado((s) => s.quitarAviso)
   const deEjecutar = usarEstado((s) => s.avisoEjecutar)
   const dePlugins = usarPlugins((s) => s.avisos)
-  const [novedades, novedadesVistas] = useNovedades()
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
@@ -593,7 +543,6 @@ export function Avisos() {
     armados.length === 0 &&
     !deEjecutar &&
     dePlugins.length === 0 &&
-    !novedades &&
     !apagar &&
     !cerrar
   )
@@ -602,7 +551,6 @@ export function Avisos() {
     <section className="avisos" aria-label="Avisos de las sesiones" style={{ right: ancho + 12 }}>
       {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
-      {novedades && <AvisoNovedades n={novedades} listo={novedadesVistas} />}
       {(delArranque.length > 0 || armados.length > 0) && (
         <AvisoArranque filas={delArranque} armados={armados} />
       )}

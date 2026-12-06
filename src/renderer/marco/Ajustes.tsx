@@ -12,6 +12,7 @@ import { EsteProyecto } from './ajustes/EsteProyecto'
 import { Git } from './ajustes/Git'
 import { Ia } from './ajustes/Ia'
 import { Notificaciones } from './ajustes/Notificaciones'
+import { useHayNovedades } from './ajustes/novedades'
 import { Perfil } from './ajustes/Perfil'
 import { Proyectos } from './ajustes/Proyectos'
 
@@ -52,6 +53,7 @@ export function Ajustes() {
   const [error, setError] = useState(false)
   const enProyecto = usarEstado((s) => s.seccion === 'proyecto' && s.proyectoAbierto !== null)
   const secciones = SECCIONES_AJUSTES.filter((s) => !s.soloEnProyecto || enProyecto)
+  const novedades = useHayNovedades()
 
   // Al abrir, el foco entra a la ventana; al cerrar, vuelve a donde estaba (el chat sigue con lo escrito).
   useEffect(() => {
@@ -124,6 +126,9 @@ export function Ajustes() {
                 onClick={() => abrirAjustes(s.id)}
               >
                 {s.nombre}
+                {s.id === 'acerca' && novedades && (
+                  <span className="punto acento" title="Novedades sin ver" />
+                )}
               </button>
             ))}
           </div>

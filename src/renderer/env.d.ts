@@ -8,7 +8,7 @@ declare global {
     mensaje: string
     sinGuardar: boolean
     /** Los últimos commits, del más nuevo al más viejo (Q-290). */
-    cambios: { commit: string; fecha: number; mensaje: string }[]
+    cambios: { commit: string; fecha: number; mensaje: string; version: string }[]
   }
   interface Window {
     iridium: ApiIridium

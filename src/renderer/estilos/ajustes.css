@@ -241,3 +241,102 @@
   color: var(--texto-3);
   font-size: var(--tam-chico);
 }
+
+/* Acerca de › Novedades (frente Novedades, NV-I1; maqueta novedades-acerca): una fila plegable por versión y, en cada
+   una, un cambio por línea: el frente en gris y la primera frase de su commit. Lo no visto, en el texto de lectura con el
+   punto del acento; lo visto, en el gris secundario. */
+.novedades-iridium {
+  border-top: 1px solid var(--borde-suave);
+  margin-top: var(--esp-4);
+  padding-top: var(--esp-5);
+}
+.novedades-iridium .version + .version {
+  margin-top: var(--esp-1);
+}
+.cab-version {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  width: 100%;
+  min-height: var(--alto-fila);
+  padding: 0 var(--esp-2);
+  border: 0;
+  border-radius: var(--radio-fila);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cab-version:hover {
+  background: var(--hover);
+}
+.cab-version .ic {
+  width: 14px;
+  height: 14px;
+  color: var(--texto-3);
+  transition: transform var(--dur-entrada) var(--sale);
+}
+.cab-version[aria-expanded="true"] .ic {
+  transform: rotate(90deg);
+}
+.cab-version b {
+  font-weight: 600;
+  font-family: var(--mono);
+}
+.cab-version .cuando {
+  margin-right: auto;
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}
+.novedades-iridium .cambios {
+  list-style: none;
+  margin: 0 0 var(--esp-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.novedades-iridium .cambio {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--esp-3);
+  align-items: baseline;
+  padding: 5px var(--esp-2) 5px calc(var(--esp-2) + 22px);
+  border-radius: var(--radio-fila);
+  color: var(--texto-2);
+}
+.novedades-iridium .cambio:hover {
+  background: var(--hover);
+}
+.novedades-iridium .cambio .frente {
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.novedades-iridium .cambio .que {
+  min-width: 0;
+}
+/* Sin frente (el mensaje no empieza con «Frente:»), la frase ocupa también su columna. */
+.novedades-iridium .cambio.sin-frente .que {
+  grid-column: 1 / -1;
+}
+.novedades-iridium .cambio.sin-ver {
+  color: var(--texto);
+  position: relative;
+}
+.novedades-iridium .cambio.sin-ver::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--esp-2) + 3px);
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.novedades-iridium .mas-versiones {
+  margin-top: var(--esp-2);
+  align-self: flex-start;
+}
