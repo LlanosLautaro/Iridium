@@ -46,21 +46,27 @@
 .globo-demo.corte::before { border-color: var(--error-borde); }
 .globo-demo.tarda::before { border-color: var(--espera-borde); }
 
-/* ── La marca ── lo que se espera que toque (.senalado) lo recorre una bolita en el acento con una estela corta de bolitas
-   que se apagan (Q-394, T-191: que se vea solo qué tocar, sin un borde que late). La dibuja demo.js en una capa encima de
-   la pantalla (.resalte-demo), así sirve también para un campo; debajo, la pista: el mismo borde, tenue. Con movimiento
-   reducido, quieto: la pista entera y sin bolitas. */
-.senalado { position: relative; z-index: 24; }
+/* ── La marca ── lo que se espera que toque (.senalado): su propio borde se enciende un poco, como activo, y lo recorre
+   una bolita en el acento con una estela corta de bolitas que se apagan, justo sobre esa línea (Q-394, T-191; en el
+   propio borde, Q-406, T-201). No se dibuja un borde nuevo alrededor. La bolita la dibuja demo.js en una capa encima de
+   la pantalla (.resalte-demo), así sirve también para un campo; si lo señalado no tiene borde a la vista, va por el
+   contorno de su caja sobre una pista tenue. Con movimiento reducido, quieto: el borde entero en el acento, sin bolitas. */
+.senalado { position: relative; z-index: 24; border-color: color-mix(in srgb, var(--acento) 45%, var(--borde-fuerte)); }
 .resalte-demo { position: fixed; z-index: 32; pointer-events: none; } /* encima del globo y del velo de un cuadro (paso 2) */
 .resalte-demo svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .resalte-demo rect { fill: none; stroke: var(--acento); }
 .resalte-demo .pista { stroke-width: 1px; stroke-opacity: 0.3; }
+.resalte-demo.con-borde .pista { display: none; }
 .resalte-demo .bolita { stroke-linecap: round; stroke-dasharray: 0 calc(var(--largo) * 1px); animation: recorre-marca var(--vuelta, 2.4s) linear infinite; }
 @keyframes recorre-marca {
   from { stroke-dashoffset: calc(var(--atras) * 1px); }
   to { stroke-dashoffset: calc((var(--atras) - var(--largo)) * 1px); }
 }
-@media (prefers-reduced-motion: reduce) { .resalte-demo .bolita { display: none; } .resalte-demo .pista { stroke-width: 2px; stroke-opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .senalado { border-color: var(--acento); }
+  .resalte-demo .bolita { display: none; }
+  .resalte-demo .pista { stroke-width: 2px; stroke-opacity: 1; }
+}
 @keyframes gira { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .globo-demo .trabajando .ic, .ruedita { animation: none; } }
 

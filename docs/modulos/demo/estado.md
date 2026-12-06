@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (rehecha como guía con Q-388, D-269; en Q-394, textos más cortos, T-190, y otro resalte, T-191, hechos; espera Q-406) | `ux.md` |
+| 4. UX | en curso (rehecha como guía con Q-388, D-269; con Q-406, un panel por vez, T-200, y el resalte en el propio borde, T-201, hechos; espera Q-424) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-05, el resalte en el borde del propio elemento** (avance solo, T-201, Q-406): la bolita con su estela ya no corre por un borde nuevo alrededor de lo que hay que tocar, sino justo sobre el borde que ya tiene (Nuevo proyecto, el campo del nombre, el cuadro de la conversación, Continuar), con su redondeo; ese borde se enciende un poco, mezclado con el acento, como activo. Las bolitas son más finas, del ancho de un borde. Si lo señalado no tiene borde a la vista (la línea «Escribiendo la propuesta» del paso 4, la pregunta del paso 5), la bolita va por su contorno sobre una pista tenue, como antes. Con movimiento reducido, el borde entero en el acento. En `pantallas/demo.js` y `demo.css`, `ux.md` y el diseño técnico; probado en Edge con las maquetas 1, 2, 3, 4, 5 y 8. Se mira con lo de T-200 en Q-424.
 **2026-12-05, la vuelta por las secciones, un panel por vez** (avance solo, T-200, R-161): en «Conocer Iridium» cada sección tiene su globo con **Continuar**, que abre la que sigue (Frentes, Ideas, Docs y Git; el último, **Terminar**), en lugar de pedir tocar la siguiente en la barra. El globo apunta al ícono de la sección, que queda punteado, y cada uno se explaya un poco más (qué es y, debajo, dos líneas de para qué sirve). En las maquetas 8 a 11, en `ux.md` › Parte 2 y en el diseño técnico. Se mira junto con el resalte en el borde del propio elemento (T-201).
 **2026-12-05, el resalte nuevo** (avance solo, T-191): lo que hay que tocar ya no late: una bolita en el acento da vueltas por su borde dejando una estela corta de bolitas que se apagan, sobre un borde tenue; con «reducir movimiento» de Windows queda quieto, el borde entero en el acento. Va en una capa encima de la pantalla, así sirve también para el campo del nombre (paso 2). En las maquetas de la demo (`pantallas/demo.js` y `demo.css`), en `ux.md` y en el diseño técnico. Se miran los textos y el resalte en Q-406.
 **2026-12-05, los textos de la guía, más cortos** (avance solo, T-190): busqué cómo se escriben estas guías (`research/textos-de-guias.md`: un globo, una acción de hasta unas 10 palabras y como mucho una línea más; explicar de más hace que la app parezca difícil) y reescribí el cartel, los once globos, los cortes, el cierre y la fila de Ajustes con eso, en las maquetas y en `ux.md`. Ejemplo: el paso 6 pasó de «Ya contestaste. Tocá **Continuar**, arriba de la conversación, para que la IA siga con lo que elegiste» más dos frases a «Tocá **Continuar** para que la IA arme la página» · «Tarda uno o dos minutos y te deja una prueba». En la vuelta por las secciones, el «Tocá …» que sigue va resaltado. Se miran junto con el resalte nuevo (T-191).
@@ -49,8 +50,8 @@
 - [x] El resalte: una bolita que recorre el borde con su estela (T-191)
 - [x] Mirar los textos y el resalte nuevos (T-82, Q-406: la grabada con la panadería, bien; lo demás vuelve con T-200 y T-201)
 - [x] La vuelta por las secciones, un panel por vez con Continuar (T-200)
-- [ ] El resalte en el borde del propio elemento (T-201, chico, sola)
-- [ ] Mirar de nuevo la guía con esos dos cambios (T-82, chico; la prueba la deja la IA al terminar)
+- [x] El resalte en el borde del propio elemento (T-201)
+- [ ] Mirar de nuevo la guía con esos dos cambios (T-82, Q-424)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
@@ -75,5 +76,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-El resalte en el borde del propio elemento (T-201): que la bolita recorra el borde que el elemento ya tiene; después, la prueba para mirar la guía con los dos cambios.
-**Leer antes:** `respuestas/Q-406.md`, `modulos/demo/ux.md` › Cómo hablan los globos, `diseno/pantallas/demo.js`.
+Con la respuesta a Q-424 (la guía con un panel por vez y el resalte en el propio borde): lo que falle, a la ruta; con todo bien, la UX pasa a hecho y sigue DE-I1, la demo en vivo.
+**Leer antes:** `respuestas/Q-424.md`, `modulos/demo/ux.md` › Cómo hablan los globos, `modulos/demo/diseno-tecnico.md`.

@@ -1036,8 +1036,9 @@ En la vuelta por las secciones (`diseno/pantallas/demo-paso-8.html`), en vez de 
 Hecho el 2026-12-05: en la vuelta por las secciones, cada una tiene su globo con Continuar, que abre la siguiente; el globo apunta a su ícono en la barra y cuenta qué es y para qué sirve en tres líneas cortas. Se mira junto con T-201.
 
 ## T-201 — El resalte de la demo, en el borde del propio elemento
-Estado: pendiente · Frente: Demo · Fecha: 2026-12-05 · Origen: Q-406
+Estado: hecho · Frente: Demo · Fecha: 2026-12-05 · Origen: Q-406
 La bolita con su estela recorre el borde que el elemento ya tiene, como si ese borde se encendiera, en lugar de dibujar un borde nuevo alrededor.
+Hecho el 2026-12-05: la bolita y su estela corren sobre el borde propio de lo que hay que tocar, que se enciende un poco con el acento; sin borde a la vista, por su contorno sobre una pista tenue. Se mira en Q-424.
 
 ## T-202 — Iniciar sesión en Codex desde Ajustes › IA
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-05 · Origen: pedido del usuario en el chat

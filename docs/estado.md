@@ -40,19 +40,20 @@
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I5, las instrucciones en `AGENTS.md`, aprobada provisionalmente (Q-386); sigue el MCP de Iridium (T-118) | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
-| Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
+| Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, se prueba en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286; el cartel y lo ya revisado, D-289, espera Q-423) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1: la parte de la PC va sola, el celular espera Q-413) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
-| Demo (`modulos/demo/estado.md`) | sección | 4. UX: mirada en Q-406; sigue la guía un panel por vez (T-200, R-161) y el resalte en el borde del elemento (T-201); después DE-I1 | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 4. UX: la guía un panel por vez (T-200) y el resalte en el borde del propio elemento (T-201), hechos; se miran en Q-424; después DE-I1 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I1 probada en Q-421; sigue NV-I2, va sola) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 2. Definición: el alcance mínimo (Q-409, D-281) | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, la guía de la demo con tus dos pedidos de Q-406 (T-200, T-201):** en «Conocer Iridium» va un panel por vez: cada sección tiene su globo con **Continuar**, que abre la siguiente (el último, **Terminar**), y el globo apunta a su ícono en la barra. Y la bolita con su estela ya no dibuja un borde nuevo alrededor: corre sobre el borde que el botón, el campo o el cuadro ya tienen, que se enciende un poco, como activo. En las maquetas de la demo; se miran en Q-424. **También**, en una conversación, con la IA trabajando aparece la casilla **Poner en cola** al escribir: sin tocarla, lo que mandás sale en el momento; marcada, espera a que termine (lo de entrada, en Ajustes › IA). Con Claude y con Codex; se prueba en Q-422 (T-198, D-288).
 **2026-12-05, tu prueba del enjambre (Q-419, D-289):** el botón ahora se llama **Enjambre** y abre un cartel en el centro que dice qué hace, con el tope; lo confirmás o lo cancelás. Mientras corre, el botón late y dice cuántas trabajan; al tocarlo, el mismo cartel pregunta si **Cerrar todas** las sesiones, dejar que **terminen lo suyo** o **Seguir**. Y ya no revisa dos veces lo mismo: Iridium anota qué mandó a revisar en cada proyecto y solo vuelve a revisar si hay algo nuevo. Se prueba en Q-423. Las novedades en Acerca de (Q-421), bien.
 **2026-12-05, a la noche:** el **enjambre** está hecho: en Proyectos, **Enjambre ahora** lanza ya el avance solo en todos tus proyectos, hasta el tope que elegís (1 a 6), aunque esté apagado o fuera de horario; termina solo cuando no queda nada y avisa cuántos tomó (PA-I10, D-286; se prueba en Q-419). Lo lanzaste y tomó uno solo: casi todo lo disponible era de Iridium, el proyecto que usabas; ahora sus frentes van en copias aparte (D-287). La revisión de las ideas ahora les escribe a qué frente van, así al aprobarlas ya caen en su ruta. En Frentes, el borde de la columna de los frentes se arrastra (tu R-162). Tus pruebas de la cuenta de Codex (Q-414), las otras PC al día (Q-415) y Cerrar al terminar y corregir comentarios (Q-417), bien.
 **2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). En Ajustes › IA ya se inicia sesión en Codex como en Claude (T-202, se prueba en Q-414). Las versiones vuelven a subirse solas a GitHub para las otras PC: una carpeta suelta las frenaba desde el 4/12 (Q-415). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404). **También hoy:** la maqueta de tu tema propio en Ajustes está en Diseño, espera tu visto bueno (Q-418). **Más tarde:** Cerrar al terminar ya no tiene aviso flotante, el botón dice «Cerrar al terminar ✕» (T-194); en Revisión la nota se corrige y un comentario se elimina, a la papelera (T-195, D-285); las dos cosas se prueban en Q-417. El «enjambre» quedó aprobado como botón **Enjambre ahora**, con su tope de 1 a 6 (Q-416, D-284).
@@ -67,6 +68,16 @@
   Tipo: decisión · Frente: Skills
   Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.
   Opciones: A) La selección: `impeccable` al día, `skill-creator`, Word/PDF/PowerPoint/Excel, seis de programación (depurar, pruebas, deuda técnica, arquitectura, diseño de sistemas, documentación) y la revisión de accesibilidad (recomendada: lo útil sin dos formas de hacer lo mismo) · B) Todo lo que la licencia permite, también las de diseño que repiten `impeccable` y las de equipos · C) Lo mínimo de D-014: `impeccable` y `skill-creator`; lo demás sigue desde la cuenta
+- **Q-424 — Mirá la guía de la demo con sus dos cambios**
+  Tipo: prueba · Frente: Demo
+  Contexto: en Diseño › Demo (propuesta), las maquetas del paso 1 al 11 (`modulos/demo/ux.md` › Cómo hablan los globos; tus pedidos de Q-406, T-200 y T-201). Fijate:
+  - [ ] La bolita con su estela corre sobre el borde que el elemento ya tiene (Nuevo proyecto, el campo del nombre, el cuadro de la conversación, Continuar), no en uno nuevo alrededor
+  - [ ] El borde de lo que hay que tocar se ve encendido, como activo, sin distraer del globo
+  - [ ] En cada paso se entiende qué tocar sin buscar: la bolita y la primera frase del globo
+  - [ ] En «Conocer Iridium», un panel por vez con Continuar se entiende y cada globo dice para qué sirve su sección
+  - [ ] Los textos se entienden, cortos y sin tratarte como tonto
+  - [ ] En el paso 3 se entiende que escribís tu idea y que la ficha Demo va con tu mensaje
+  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
 - **Q-423 — Probá el cartel del enjambre**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la próxima versión que Iridium se ponga sola. Toma pasos de verdad en tus proyectos y gasta uso: lanzalo cuando te sobre período. Reemplaza lo que quedó sin probar de Q-419. Detalle: D-289 y `modulos/paralelo/ux.md` › Parte 5.
@@ -130,8 +141,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y dos pruebas: el avance solo con dos frentes a la vez (Q-405) y el cartel del enjambre (Q-423).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y cuatro pruebas: el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422) y la guía de la demo (Q-424).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).
