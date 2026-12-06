@@ -218,6 +218,7 @@
 | D-292 | 2026-12-06 | frente Android | AN-I1 (la parte de la PC) | Android: la parte de la PC — Quitar deja el servidor contestando «no emparejado» hasta cerrar Iridium, y el QR con qrcode-generator | vigente |
 | D-293 | 2026-12-06 | Ideas | 10; Ideas, T-76 | La vista previa de un enlace pegado: una cita en la nota y la imagen guardada con la idea | vigente |
 | D-294 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Cómo se mide lo que gasta cada tamaño de paso del avance solo | vigente |
+| D-295 | 2026-12-06 | Tienda | Tienda, paso 5 (diseño técnico) | Tienda: el diseño técnico — catálogo con índice de una pieza, versión de latest.yml, publicar con un clon y el repaso con su propio 7-Zip | vigente |
 
 ---
 
@@ -4930,3 +4931,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que el número sea de ese paso y no de lo que corría al lado; la mediana, para que un paso raro no haga de regla.
 
 **Consecuencias:** Con la semana del 2026-12-06 quedan unas 60 de 147 tomas. `src/main/core/tamanos.ts`; pruebas en `tests/t122-tamanos.test.ts` y `tests/e2e/fs1-avance.spec.ts`. Si el enjambre pasa a ser lo normal, quedarán pocas tomas solas para medir.
+
+## D-295 — Tienda: el diseño técnico — catálogo con índice de una pieza, versión de latest.yml, publicar con un clon y el repaso con su propio 7-Zip
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda, paso 5 (diseño técnico)
+- **Estado:** vigente
+
+**Contexto:** T-182, D-281 y S-12: hacía falta cómo se guarda el catálogo, cómo se lee sin la API de GitHub, cómo se publica sin guardar claves y con qué se repasa el instalador en la app armada (`modulos/tienda/investigacion.md` › Lo que se recomienda).
+
+**Opciones consideradas:**
+1. Guardar versión y huella en la ficha: protege también de quien maneja el repo de versiones, pero obliga a publicar en cada versión (descartada: contradice un criterio de éxito)
+2. Publicar con la API de contenidos de GitHub en vez de un clon: sin carpeta local, pero con la API y su límite y una clave en cada pedido (descartada)
+3. Usar el 7za de la caché de electron-builder: sin binario nuevo, pero falla en una PC donde nunca se armó nada (descartada)
+
+**Decisión:** El catálogo es un repo público (dirección en `package.json` › `iridium.tienda`, no en el código; `IRIDIUM_TIENDA` para las pruebas) con `apps/<id>/ficha.json`, ícono y capturas, y un `catalogo.json` que Publicar rehace en el mismo commit. Iridium lo baja de raw.githubusercontent.com con su ETag y recuerda el último. La ficha no guarda versión ni huella: salen de `releases/latest/download/latest.yml`. Instalar baja solo de los dominios de GitHub, comprueba el SHA-512 y lo corre con el clic. Publicar trabaja sobre un clon en los datos de Iridium y sube con la sesión de git; solo lo ve la cuenta dueña del catálogo. El repaso es una regla pura (`core/repaso.ts`) que frena por lo propio y avisa por lo de terceros, sin guardar nunca el texto encontrado; la usa también `tools/publicar.ts` (T-205). Iridium lleva su propio `7za.exe` en `recursos/tienda/` y `@electron/asar` pasa a dependencias. Detalle: `modulos/tienda/diseno-tecnico.md`.
+
+**Motivo:** Sin la API no hay límite de 60 pedidos por hora que se gaste; leer la versión de latest.yml cumple que una versión nueva no obligue a publicar otra vez; el clon con git reutiliza la sesión que ya existe (D-081) sin guardar claves; llevar el 7-Zip evita depender de la caché de electron-builder.
+
+**Consecuencias:** Iridium suma un binario de 7-Zip (LGPL, como programa aparte) y crece unos MB. Una versión nueva de una app sale sin pasar por el repaso de la tienda: cómo se cubre, en una pregunta al usuario. Si algún día entran apps de otras personas (3.B), se revisa la huella y quién publica.
