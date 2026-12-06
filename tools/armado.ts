@@ -2,6 +2,8 @@
 // principal): cuándo, el commit, si había cambios sin commitear y los últimos commits.
 import { execSync } from 'node:child_process'
 import { numeroDeVersion } from '../src/compartido/versiones.ts'
+import { taparProyectos } from '../src/main/core/repaso.ts'
+import { privadoDeEstaPC, textoDeDependencias } from './repaso.ts'
 
 /** Donde un archivo nuevo sin commitear entra en la app armada; `tools/actualizar.ps1` usa la misma lista. */
 export const CARPETAS_DE_LA_APP = ['src', 'recursos', 'extension', 'build']
@@ -28,7 +30,16 @@ export function armado(carpeta = process.cwd()) {
   const cambiados = git('status --porcelain --untracked-files=no -- . ":(exclude)docs"')
   const nuevos = git(`ls-files --others --exclude-standard -- ${CARPETAS_DE_LA_APP.join(' ')}`)
   const sinGuardar = cambiados !== '' || nuevos !== ''
-  return { fecha: Date.now(), commit, mensaje, sinGuardar, cambios: cambiosArmados(git) }
+  // Los mensajes que lleva la app no nombran los otros proyectos del usuario (D-082, T-205): se tapan.
+  const proyectos = (() => {
+    try {
+      return privadoDeEstaPC(carpeta, textoDeDependencias(carpeta)).proyectos
+    } catch {
+      return []
+    }
+  })()
+  const cambios = cambiosArmados(git).map((c) => ({ ...c, mensaje: taparProyectos(c.mensaje, proyectos) }))
+  return { fecha: Date.now(), commit, mensaje: taparProyectos(mensaje, proyectos), sinGuardar, cambios }
 }
 
 /** Cuántos commits lleva la versión: alcanzan para «Versiones anteriores» en Acerca de (NV-I1, D-253). */

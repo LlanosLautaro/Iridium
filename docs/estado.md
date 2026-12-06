@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, lo publicado no nombra tus otros proyectos (avance solo, T-205, D-300):** cada versión que se publica lleva «otro proyecto» donde un mensaje de commit nombraba uno, y `pnpm publicar` (también el que corre solo) repasa lo armado antes de subirlo y no publica si lleva tu carpeta de proyectos, la de tu usuario, tu correo, el nombre de otro proyecto o una clave. Probado sobre la versión armada de hoy: frenó por los dos nombres de los mensajes viejos, que la próxima ya lleva tapados.
 **2026-12-06, las tarjetas con su nombre al abrir (avance solo, T-196, D-296):** Iridium recuerda la última lista de proyectos y al abrir la muestra enseguida, con el nombre de cada ficha, no el de su carpeta, su ícono y su lugar, y las pestañas también; la lista nueva, que tarda de 5 a 20 s, la reemplaza al llegar. Lo mirás en Q-436; acelerar el arranque sigue en T-187.
 **2026-12-06, el ícono de Iridium en la app del celular (avance solo, T-210):** el APK (versión 0.1.1) ya no sale con el ícono de Capacitor: lleva la brújula de Iridium, también en su versión de un color para los íconos temáticos de Android, y arranca en negro con la brújula al centro. Lo mirás con la prueba de la app (Q-437).
 **2026-12-06, los tamaños contra lo gastado (avance solo, T-122, D-294):** en Ajustes › Capacidades › Avance solo, debajo de los tamaños, se ve cuánto gasta de verdad un paso chico, uno mediano y uno grande en la semana, y un aviso si no coincide con lo estimado. Lo medido: chico 1–2 %, mediano 3 %, grande 7 % del período, unas 8 veces menos de lo que el avance solo pide libre para empezarlos; por eso el enjambre del 5 a la noche no tomó nada con el 35 % libre. Qué hacemos con eso, en Q-431 (recalibración de tamaños); lo mirás en Q-432.
@@ -180,7 +181,7 @@
   - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
 
 ## Próximo paso
-Lo que va solo, en este orden: en Android, AN-I2 (contestar y anotar ideas desde el celular); del Núcleo, sacar de lo que se publica los nombres de otros proyectos (T-205); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
+Lo que va solo, en este orden: en Android, AN-I2 (contestar y anotar ideas desde el celular); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
 **Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cómo arrancan las pantallas por hito, Q-410, la definición de la Tienda, Q-433, y cómo se repasan sus versiones nuevas, Q-435) y ocho pruebas: la vista previa en los enlaces para revisar (Q-438), la app del celular por tu Wi-Fi (Q-437), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la IA anotando con el conector (Q-426), la actualización sola de una app tuya (Q-430) y las tarjetas con su nombre al abrir (Q-436).
 
 ## Hitos con huecos aceptados

@@ -228,7 +228,7 @@ describe('los pasos en la PC, en palabras', () => {
     expect(paso('Click', { loc: [10, 20] })).toBe('En la PC: hizo clic')
     expect(paso('App', { mode: 'launch', name: 'Bloc de notas' })).toBe('En la PC: abrió Bloc de notas')
     expect(paso('App', { name: 'Bloc de notas' })).toBe('En la PC: abrió Bloc de notas')
-    expect(paso('App', { mode: 'switch', name: 'Bedrock Studio' })).toBe('En la PC: pasó a Bedrock Studio')
+    expect(paso('App', { mode: 'switch', name: 'Alfa' })).toBe('En la PC: pasó a Alfa')
     expect(paso('App', { mode: 'resize', name: 'Bloc de notas' })).toBe(
       'En la PC: cambió el tamaño de Bloc de notas',
     )

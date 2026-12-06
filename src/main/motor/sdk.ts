@@ -568,7 +568,7 @@ const PASOS_PC: Record<string, string> = {
   ControlStatus: 'miró si puede usar la PC',
 }
 
-/** App hace cosas distintas según su `mode`: se dice la que hizo («pasó a Bedrock Studio», no «abrió o cambió»). */
+/** App hace cosas distintas según su `mode`: se dice la que hizo («pasó a Alfa», no «abrió o cambió»). */
 const MODOS_APP: Record<string, string> = {
   launch: 'abrió',
   launch_executable: 'abrió',

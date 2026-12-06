@@ -7,16 +7,21 @@
 // Con `--desde <carpeta>`, la versión armada en otra carpeta (`tools/actualizar.ps1 -Release <carpeta>`): la de
 // `nueva`, con el commit de su `lista.json`, o, si ya se puso, la de `win-unpacked` con `--commit`. Sirve para publicar
 // sin cambiar la app de uso diario.
+// Antes de subir nada, repasa lo armado y las notas (T-205, `tools/repaso.ts`): si llevan la carpeta de proyectos, la
+// de tu usuario, tu correo, el nombre de otro proyecto o una clave, no publica y dice qué y dónde (nunca el texto).
+// Con `--repaso`, solo eso. Los nombres de otros proyectos en las notas se tapan («otro proyecto»).
 // La sesión de GitHub es la de git (D-081): si no hay, git abre su ventana.
 // Uso: node --experimental-strip-types tools/publicar.ts [--repo dueño/nombre] [--commit c] [--desde carpeta]
-//      [--version número]
+//      [--version número] [--repaso]
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { VERSIONES_PUBLICADAS, versionesParaBorrar } from '../src/compartido/versiones.ts'
+import { describirHallazgo } from '../src/main/core/repaso.ts'
 import { armarInstalador, versionDeApp } from './instalador.ts'
+import { repasarApp } from './repaso.ts'
 
 const API = 'https://api.github.com'
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
@@ -62,7 +67,21 @@ if (desde && !ref && !opcion('--commit')) throw new Error('Sin nueva/lista.json,
 const base = ref?.commit ?? opcion('--commit') ?? 'main'
 const commit = git('rev-parse', '--short', base)
 const largo = git('rev-parse', base)
-const mensaje = git('log', '-1', '--format=%s', base)
+const { hallazgos, notas: mensaje } = repasarApp({
+  repo: process.cwd(),
+  app,
+  notas: git('log', '-1', '--format=%s', base),
+})
+const frenan = hallazgos.filter((h) => h.frena)
+for (const h of hallazgos) console.log(`${h.frena ? 'Frena' : 'Aviso'}: ${describirHallazgo(h)}`)
+if (frenan.length)
+  throw new Error(
+    `No se publica: lo armado lleva algo privado (${frenan.length} ${frenan.length === 1 ? 'lugar' : 'lugares'}, arriba). Sacalo del código, commitealo y armá de nuevo.`,
+  )
+if (process.argv.includes('--repaso')) {
+  console.log('El repaso no encontró nada que frene.')
+  process.exit(0)
+}
 const version = versionDeApp(app)
 // Con `--version` (la que se publica sola, T-132): desde D-198 `win-unpacked` puede tener un armado que el Iridium
 // instalado todavía no puso. Se publica lo que está en uso, así que ese espera a entrar.
