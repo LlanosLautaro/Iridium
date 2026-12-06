@@ -20,6 +20,7 @@ import {
   ausente,
   clave,
   claveRevision,
+  clavesDeRevision,
   disponible,
   disponibleCodex,
   type Eleccion,
@@ -34,6 +35,7 @@ import {
   type RespuestasSolas,
   type RevisionSola,
   reservado,
+  sinRevisar,
   TEXTO_AL_DIA,
   TEXTO_REVISION,
   tamanoAlDia,
@@ -111,6 +113,8 @@ export interface DependenciasAvance {
   alCambio?: () => void
   /** La PC se apaga al terminar (T-134): no toma nada nuevo. */
   quieto?: () => boolean
+  /** Detiene la conversación de esa carpeta (la del proyecto o la de una copia): cerrar las del enjambre (Q-419). */
+  detener?: (lugar: string) => Promise<void>
   /** Cambió el enjambre (T-197): se lanzó, tomó un paso, terminó uno o se terminó. */
   alEnjambre?: (e: EstadoEnjambre) => void
 }
@@ -230,12 +234,27 @@ export class AvanceSolo {
   }
 
   /**
-   * **Enjambre ahora** (T-197, D-284): lanza el avance en el momento, hasta su tope, y mira enseguida. Su ✕ lo termina:
-   * no toma nada más y lo que trabaja sigue hasta terminar (Frenar el avance, en cada tarjeta, lo detiene).
+   * **Enjambre** (T-197, D-284): lanza el avance en el momento, hasta su tope, y mira enseguida. Terminarlo deja de
+   * tomar; lo que trabaja sigue hasta terminar, salvo con `cortar` (Q-419): ahí se detienen las conversaciones que abrió.
    */
-  async enjambre(activo: boolean): Promise<EstadoEnjambre> {
+  async enjambre(activo: boolean, cortar = false): Promise<EstadoEnjambre> {
     if (!activo) {
-      if (this.enjambreDesde !== null) this.terminarEnjambre('a-mano')
+      const desde = this.enjambreDesde
+      if (desde === null) return this.estadoEnjambre()
+      const suyos = [...this.enCurso].filter(([, t]) => t.cuando >= desde).map(([lugar]) => lugar)
+      this.terminarEnjambre(cortar ? 'cortado' : 'a-mano')
+      if (cortar && this.d.detener)
+        await Promise.all(
+          suyos.map((lugar) =>
+            this.d
+              .detener?.(lugar)
+              .catch((err) =>
+                this.d.registrar?.(
+                  `Avance solo: no se pudo detener ${lugar}: ${err instanceof Error ? err.message : err}`,
+                ),
+              ),
+          ),
+        )
       return this.estadoEnjambre()
     }
     if (this.enjambreDesde !== null || this.cerrado) return this.estadoEnjambre()
@@ -281,6 +300,8 @@ export class AvanceSolo {
     this.ultimos.delete(ruta)
     void this.d.archivo
       .cambiar(cuando, { agotado: true })
+      // Si era una revisión, no llegó a mirar lo suyo: queda para la próxima (Q-419).
+      .then(() => this.d.archivo.olvidarRevisados(cuando))
       .then(() => this.d.alCambio?.())
       .catch(() => {})
   }
@@ -454,7 +475,7 @@ export class AvanceSolo {
       this.d.pasos(),
       this.d.revisiones?.() ?? Promise.resolve([]),
       this.d.alDia?.().catch(() => []) ?? Promise.resolve([]),
-      this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[] })),
+      this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[], revisados: [] })),
       this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null),
     ])
     const ahora = this.ahora()
@@ -472,6 +493,13 @@ export class AvanceSolo {
           : ahora - (esRevision ? REVISAR_CADA_MS : NO_REPETIR_MS)
       if (m.cuando >= desde) tomados.add(k)
     }
+    const revisados = new Map<string, Set<string>>()
+    for (const r of datos.revisados) {
+      const k = normal(r.ruta)
+      if (!revisados.has(k)) revisados.set(k, new Set())
+      revisados.get(k)?.add(r.clave)
+    }
+    const revisadosDe = (ruta: string): ReadonlySet<string> => revisados.get(normal(ruta)) ?? new Set()
     const enMarcha = new Set(this.d.enMarcha().map(normal))
     const enCarpeta = new Map(
       [...this.enCurso].filter(([, t]) => !t.copia).map(([lugar, t]) => [normal(lugar), t] as const),
@@ -538,7 +566,10 @@ export class AvanceSolo {
       pasos: pasos
         .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
         .map((p) => (lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p)),
-      revisiones: revisiones.filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta)),
+      // Lo que ya se revisó no se vuelve a mandar (Q-419): Iridium decide qué proyecto tiene algo nuevo para revisar.
+      revisiones: revisiones
+        .filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta))
+        .map((r) => sinRevisar(r, revisadosDe(r.ruta))),
       alDia: alDia.filter((a) => enCarpetaLibre(a.ruta) && !apagado(apagados, a.ruta)),
       tomados,
     }
@@ -607,6 +638,9 @@ export class AvanceSolo {
     }
     // Se anota antes de arrancar: si arrancar falla, no se insiste con el mismo paso en 12 horas.
     await this.d.archivo.anotar(renglon).catch(() => {})
+    // Lo que manda a revisar queda anotado: no se vuelve a mandar (Q-419).
+    if (e.tipo === 'revision')
+      await this.d.archivo.anotarRevisados(ruta, clavesDeRevision(e.revision), cuando).catch(() => {})
     if (fallo !== null) {
       this.d.registrar?.(
         `Avance solo: ${renglon.proyecto?.nombre} — no se pudo preparar la copia de ${paso?.frente}: ${fallo}`,

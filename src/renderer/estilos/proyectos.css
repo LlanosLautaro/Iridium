@@ -247,7 +247,25 @@
   color: var(--texto-3);
 }
 
-/* El enjambre (T-197, D-284): el cuadro con el tope */
+/* El enjambre (T-197, D-284; Q-419): mientras corre, el botón late; el cartel con el tope */
+.enjambre.activo {
+  border-color: var(--acento);
+}
+.enjambre .latido {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radio-pildora);
+  background: var(--acento);
+}
+.enjambre .latido::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radio-pildora);
+  border: 2px solid var(--acento);
+  animation: radar var(--dur-pulso) var(--sale) infinite;
+}
 .enjambre-cuadro .enjambre-texto {
   display: flex;
   flex-direction: column;

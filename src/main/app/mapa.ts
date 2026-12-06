@@ -462,18 +462,18 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     const ruta = texto ? leerRuta(texto) : null
     if (!ruta) continue
     let vienen = 0
-    let sinTamano = 0
+    const sinTamano: string[] = []
     const contar = (pasos: PasoRuta[]) => {
       for (const p of pasos) {
         if (p.marca === 'viene') {
           vienen++
-          if (!p.tamano) sinTamano++
+          if (!p.tamano) sinTamano.push(p.texto)
         }
         contar(p.ramas)
       }
     }
     contar(ruta.pasos)
-    if (sinTamano) r.pasos.push({ frente: f.nombre, cuantos: sinTamano })
+    if (sinTamano.length) r.pasos.push({ frente: f.nombre, cuantos: sinTamano.length, textos: sinTamano })
     if (f.sinLugar.length) r.sinLugar.push({ frente: f.nombre, codigos: f.sinLugar.map((t) => t.codigo) })
     if (!vienen && f.estado !== 'en uso') r.sinPasos.push(f.nombre)
   }

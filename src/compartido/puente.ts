@@ -223,7 +223,7 @@ export interface AjusteAvance {
    */
   modelo: string | null
   /**
-   * El tope del enjambre (T-197, D-284): cuántas IA a la vez cuando se lo lanza con **Enjambre ahora**, de 1 a 6 (de
+   * El tope del enjambre (T-197, D-284): cuántas IA a la vez cuando se lo lanza con **Enjambre**, de 1 a 6 (de
    * entrada 4), contando las copias.
    */
   enjambre: number
@@ -243,7 +243,8 @@ export interface EstadoEnjambre {
   /** Cuántos pasos tomó desde que se lanzó (o el último, si ya terminó). */
   tomados: number
   /** Cómo terminó el último, para el aviso de Proyectos; null mientras sigue o si nunca se lanzó. */
-  fin: { cuando: number; motivo: 'listo' | 'nada' | 'quieto' | 'a-mano'; tomados: number } | null
+  /** `cortado`: se terminó deteniendo las conversaciones que abrió (Q-419). */
+  fin: { cuando: number; motivo: 'listo' | 'nada' | 'quieto' | 'a-mano' | 'cortado'; tomados: number } | null
 }
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
@@ -1492,8 +1493,8 @@ export interface ApiIridium {
   alCambiarCerrarAlTerminar(escuchar: (e: EstadoApagar) => void): () => void
   /** El enjambre (T-197, D-284): si está lanzado y cuántas trabajan. */
   enjambre(): Promise<EstadoEnjambre>
-  /** Lo lanza **Enjambre ahora** (con su tope ya guardado) y lo termina su ✕: lo que trabaja sigue hasta terminar. */
-  ponerEnjambre(activo: boolean): Promise<EstadoEnjambre>
+  /** Lanza o termina el enjambre; `cortar`, al terminarlo, detiene las conversaciones que abrió (Q-419). */
+  ponerEnjambre(activo: boolean, cortar?: boolean): Promise<EstadoEnjambre>
   alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>

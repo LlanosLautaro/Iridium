@@ -291,7 +291,8 @@ export interface RevisionSola {
   ruta: string
   nombre: string
   ideas: string[]
-  pasos: { frente: string; cuantos: number }[]
+  /** Los pasos sin tamaño de cada frente: cuántos y su texto (el texto, para recordar cuáles ya se revisaron). */
+  pasos: { frente: string; cuantos: number; textos?: string[] }[]
   nucleo: string[]
   /** Los frentes que no están en pausa ni hechos y no tienen nada por hacer en su ruta. */
   sinPasos: string[]
@@ -331,6 +332,44 @@ export const REVISAR_CADA_MS = 24 * 3_600_000
 /** Si hay algo para revisar: los frentes sin pasos solos no la piden (si la IA no pudo sumarles, se repetiría cada día). */
 export const hayQueRevisar = (r: RevisionSola): boolean =>
   r.ideas.length > 0 || r.pasos.length > 0 || r.nucleo.length > 0 || r.sinLugar.length > 0
+
+/**
+ * Las claves de lo que una revisión manda a mirar (Q-419): cada idea, cada trabajo del Núcleo, cada paso sin tamaño,
+ * cada trabajo sin lugar y cada frente sin pasos. Iridium las anota al tomarla y no las vuelve a mandar.
+ */
+export function clavesDeRevision(r: RevisionSola): string[] {
+  return [
+    ...r.ideas.map((c) => `idea|${c}`),
+    ...r.nucleo.map((c) => `nucleo|${c}`),
+    ...r.pasos.flatMap((p) => (p.textos ?? []).map((t) => `paso|${p.frente}|${t}`)),
+    ...r.sinLugar.flatMap((f) => f.codigos.map((c) => `lugar|${f.frente}|${c}`)),
+    ...r.sinPasos.map((f) => `sin-pasos|${f}`),
+  ]
+}
+
+/**
+ * Lo que queda por revisar de un proyecto sacando lo que ya se revisó (Q-419): si la IA no pudo resolver algo (un paso
+ * que necesita al usuario, una idea que dejó sin tamaño), no se le vuelve a mandar en cada revisión ni en cada enjambre.
+ * Un paso sin texto conocido (de antes) cuenta como nuevo.
+ */
+export function sinRevisar(r: RevisionSola, revisados: ReadonlySet<string>): RevisionSola {
+  const nuevo = (k: string) => !revisados.has(k)
+  return {
+    ...r,
+    ideas: r.ideas.filter((c) => nuevo(`idea|${c}`)),
+    nucleo: r.nucleo.filter((c) => nuevo(`nucleo|${c}`)),
+    pasos: r.pasos.flatMap((p) => {
+      if (!p.textos) return [p]
+      const textos = p.textos.filter((t) => nuevo(`paso|${p.frente}|${t}`))
+      return textos.length ? [{ ...p, cuantos: textos.length, textos }] : []
+    }),
+    sinLugar: r.sinLugar.flatMap((f) => {
+      const codigos = f.codigos.filter((c) => nuevo(`lugar|${f.frente}|${c}`))
+      return codigos.length ? [{ ...f, codigos }] : []
+    }),
+    sinPasos: r.sinPasos.filter((f) => nuevo(`sin-pasos|${f}`)),
+  }
+}
 
 /**
  * La clave con que se recuerda lo que se tomó, para no repetirlo en 12 horas: el paso por su texto (la línea cambia
