@@ -119,6 +119,7 @@ describe('el motor con el enjambre', () => {
     apagados?: string[]
     quieto?: () => boolean
     copias?: CopiasDelAvance
+    detener?: (lugar: string) => Promise<void>
   }) {
     let ahora = A_LAS_3
     const trabajando = new Set<string>()
@@ -157,6 +158,7 @@ describe('el motor con el enjambre', () => {
       segundosSinUsar: () => 0,
       ahora: () => ahora,
       alEnjambre: (e) => estados.push(e),
+      ...(o.detener ? { detener: o.detener } : {}),
       ...(o.quieto ? { quieto: o.quieto } : {}),
       ...(o.copias ? { copias: o.copias } : {}),
     })
@@ -236,6 +238,24 @@ describe('el motor con el enjambre', () => {
     expect(m.a.estadoEnjambre().fin?.motivo).toBe('quieto')
   })
 
+  it('Cerrar todas lo termina y detiene las sesiones que abrió, no las de antes (Q-419)', async () => {
+    const detenidas: string[] = []
+    const m = armar({ ajuste: { enjambre: 2 }, detener: async (l) => void detenidas.push(l) })
+    await m.lanzar()
+    expect(m.arrancados).toHaveLength(2)
+    await m.a.enjambre(false, true)
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: false, fin: { motivo: 'cortado', tomados: 2 } })
+    expect(detenidas).toEqual(['C:\\P\\Alfa', 'C:\\P\\Beta'])
+  })
+
+  it('Que terminen lo suyo lo termina sin detener nada', async () => {
+    const detenidas: string[] = []
+    const m = armar({ ajuste: { enjambre: 2 }, detener: async (l) => void detenidas.push(l) })
+    await m.lanzar()
+    await m.a.enjambre(false)
+    expect(detenidas).toEqual([])
+  })
+
   it('su ✕ lo termina: no toma más y lo que trabaja sigue', async () => {
     const m = armar({ ajuste: { enjambre: 2 } })
     await m.lanzar()
@@ -305,6 +325,63 @@ describe('el motor con el enjambre', () => {
     expect(m.a.estadoEnjambre().activo).toBe(false)
   })
 
+  it('lo que ya revisó no lo vuelve a mandar, ni en otro enjambre; lo nuevo sí, solo (Q-419)', async () => {
+    const revision: RevisionSola = {
+      ruta: 'C:\\P\\Alfa',
+      nombre: 'Alfa',
+      ideas: ['T-9'],
+      pasos: [{ frente: 'Galería', cuantos: 1, textos: ['Subir fotos'] }],
+      nucleo: ['T-4'],
+      sinPasos: [],
+      sinLugar: [],
+    }
+    const revisiones = [revision]
+    const m = armar({ pasos: [], revisiones })
+    await m.lanzar()
+    expect(m.arrancados).toHaveLength(1)
+    // La IA dejó todo como estaba (la idea sin evaluar, el paso sin tamaño): otro enjambre, más tarde, no la repite.
+    m.trabajando.clear()
+    m.pasar()
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre().activo).toBe(false)
+    m.pasar()
+    await m.lanzar()
+    expect(m.arrancados).toHaveLength(1)
+    expect(m.a.estadoEnjambre().fin?.motivo).toBe('nada')
+    // Una idea nueva y un paso nuevo: va la revisión, con solo lo nuevo.
+    revisiones[0] = {
+      ...revision,
+      ideas: ['T-9', 'T-10'],
+      pasos: [{ frente: 'Galería', cuantos: 2, textos: ['Subir fotos', 'Borrar fotos'] }],
+    }
+    m.pasar()
+    await m.lanzar()
+    expect(m.arrancados).toHaveLength(2)
+    const texto = m.arrancados[1]?.texto ?? ''
+    expect(texto).toContain('ideas nuevas sin evaluar: T-10;')
+    expect(texto).not.toContain('T-9')
+    expect(texto).not.toContain('T-4')
+    expect(texto).toContain('Galería (1)')
+  })
+
+  it('una revisión que se quedó sin uso no cuenta como revisada (Q-419)', async () => {
+    const revision: RevisionSola = {
+      ruta: 'C:\\P\\Alfa',
+      nombre: 'Alfa',
+      ideas: ['T-9'],
+      pasos: [],
+      nucleo: [],
+      sinPasos: [],
+      sinLugar: [],
+    }
+    const m = armar({ pasos: [], revisiones: [revision] })
+    await m.lanzar()
+    expect((await m.archivo.leer()).revisados.map((r) => r.clave)).toEqual(['idea|T-9'])
+    m.a.sinUso('C:\\P\\Alfa', null)
+    await new Promise((r) => setTimeout(r, 20))
+    expect((await m.archivo.leer()).revisados).toEqual([])
+  })
+
   it('en el proyecto que usás, toma sus frentes en copias aparte y no toca la carpeta ni el Núcleo', async () => {
     const FRENTES: FrenteDelAvance[] = [
       { clave: 'galeria', toca: ['src/galeria'], choques: [] },
@@ -330,7 +407,10 @@ describe('el motor con el enjambre', () => {
     })
     await m.lanzar()
     expect(abiertas).toEqual(['galeria', 'avisos'])
-    expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\Datos\\copias\\galeria', 'C:\\Datos\\copias\\avisos'])
+    expect(m.arrancados.map((x) => x.lugar)).toEqual([
+      'C:\\Datos\\copias\\galeria',
+      'C:\\Datos\\copias\\avisos',
+    ])
     // Sin el enjambre, el proyecto que usás no se toca.
     const sin = armar({
       ajuste: { prendido: true, soloSinUsar: false, aLaVez: 4 },

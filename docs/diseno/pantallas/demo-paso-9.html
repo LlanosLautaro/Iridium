@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Demo 9 · Ideas</title>
-<meta name="descripcion" content="Q-388, D-269: Ideas del proyecto; el globo dice para qué sirve y señala Docs">
+<meta name="descripcion" content="Q-388, D-269: Ideas del proyecto; el globo cuenta para qué sirve, con Continuar (T-200)">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
@@ -15,10 +15,10 @@
   <div class="contenido lugar"><div class="recuadro vacio"><span>Ninguna idea anotada.</span></div></div>
   <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 242px;" role="region" aria-label="Demo, conocer iridium, paso 2 de 4">
     <div class="cab-globo"><b>Conocer Iridium</b> · 2 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
-    <p><b>Ideas</b>: anotá lo que se te ocurra, aunque no esté claro.</p>
-    <p>La IA lo evalúa y, si lo aprobás, lo suma al plan.</p>
-    <p class="accion">Tocá <b>Docs</b>.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+    <p><b>Ideas</b>: anotá lo que se te ocurra, aunque esté a medias.</p>
+    <p>La IA la lee y te dice qué haría falta y cuánto lleva.</p>
+    <p>Si la aprobás, entra en el plan y la ves en Frentes.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico senalado" data-demo="continuar-vuelta" href="demo-paso-10.html">Continuar</a></span></div>
   </div>
 </main>
 <template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
@@ -31,7 +31,7 @@
 </div>
 </template>
 <script src="../piezas.js"></script>
-<script>{const a=document.querySelector('.actividad a[aria-label="Docs"]');a.classList.add('senalado');a.dataset.demo='seccion-docs';a.href='demo-paso-10.html'}</script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Ideas"]');a.classList.add('senalado-suave');a.dataset.demo='seccion-ideas';const g=document.querySelector('.globo-demo');g.style.top=(a.getBoundingClientRect().top-12)+'px'}</script>
 <script src="demo.js"></script>
 </body>
 </html>

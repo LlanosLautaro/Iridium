@@ -1,6 +1,6 @@
 # UX del módulo: Demo
 
-**Fecha:** 2026-12-04 (rehecha con Q-388, D-269; la primera versión, del 2026-12-03, en el historial de git); los textos, más cortos el 2026-12-05 (T-190)
+**Fecha:** 2026-12-04 (rehecha con Q-388, D-269; la primera versión, del 2026-12-03, en el historial de git); los textos, más cortos el 2026-12-05 (T-190); la vuelta por las secciones, un panel por vez con Continuar (T-200)
 > Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Base: `definicion.md` (D-261), `investigacion.md` › Lo que se recomienda (D-258) y D-269, que cambia los pasos.
 
 Las maquetas están en Diseño, grupo **Demo (propuesta)**: el cartel de Proyectos (`demo-inicio`), un paso por maqueta (`demo-paso-1` a `demo-paso-11`), los cortes (`demo-corte`), el cierre (`demo-fin`) y la capacidad (`demo-capacidades`). Lo propio (el globo, la marca y el cartel) está en `pantallas/demo.css`.
@@ -10,7 +10,7 @@ La demo es una **guía que va diciendo qué tocar**, sobre la app de verdad: la 
 
 Dos partes, para que no se sienta larga:
 1. **Tu primer proyecto** (7 pasos, haciendo): crear, ponerle nombre, contar la idea, ver a la IA trabajar, contestar, que siga, probar.
-2. **Conocer Iridium** (4 pasos, mirando): Frentes, Ideas, Docs y Git.
+2. **Conocer Iridium** (4 pasos, mirando): Frentes, Ideas, Docs y Git, un panel por vez con **Continuar** (T-200).
 
 **Cómo hablan los globos** (rehechos con T-190; las reglas y sus fuentes, en `research/textos-de-guias.md`):
 - La primera línea es la acción, en blanco, de hasta unas 10 palabras («Tocá **Nuevo proyecto**.»). Debajo, en gris, como mucho una línea de hasta unas 15, solo si dice algo que no se ve (cuánto tarda, qué es la ★). Sin introducciones ni lo que la flecha ya muestra («arriba a la derecha»).
@@ -35,7 +35,7 @@ Dos partes, para que no se sienta larga:
 - DE-H3: Como persona con poca experiencia, quiero que la demo no se trabe aunque falle la IA.
   - [ ] Un corte, el uso acabado o 4 minutos sin lo esperado cambian el globo con **Seguir con la versión grabada**, que dice que sigue con una idea de ejemplo.
 - DE-H4: Como persona nueva, quiero saber dónde está cada cosa sin leer un manual.
-  - [ ] La segunda parte me hace tocar Frentes, Ideas, Docs y Git, y en cada una me dice en una o dos frases para qué sirve.
+  - [ ] La segunda parte me muestra Frentes, Ideas, Docs y Git de a uno, con **Continuar** entre uno y otro, y en cada uno me dice en dos o tres frases para qué sirve; en la barra queda marcado dónde está.
 - DE-H5: Como usuario de Iridium, quiero repetir la demo o mostrársela a alguien sin buscarla.
   - [ ] Ajustes › Capacidades › Demo la abre cuando quiera, con o sin IA.
 
@@ -56,14 +56,14 @@ El globo es un menú que habla: el fondo elevado, el borde fuerte, la sombra del
 Mientras la IA trabaja en el paso 6, el globo suma la misma línea en vivo de la conversación (R-145), con el reloj.
 
 ### Parte 2 · Conocer Iridium
-Al enviar la prueba, el globo dice «Tocá **Frentes** para una vuelta por las secciones» y hace latir **Frentes**. En cada sección, el globo la presenta en una frase, por lo que se hace ahí, y termina con «Tocá …» la que sigue, que late.
+Un panel por vez (R-161, T-200): al enviar la prueba se abre **Frentes** con su globo; cada globo cuenta su sección y lleva **Continuar** (principal, a la derecha; lo recorre la bolita), que abre la que sigue. El globo apunta al ícono de la sección en la barra, que lleva el borde punteado (se nombra, no se toca): así la persona aprende dónde está sin tener que buscarla. Como acá se mira y no se hace, cada globo se explaya un poco más que los de la primera parte: la primera línea dice qué es, y debajo, en gris, hasta dos líneas cortas de para qué sirve. El último cambia **Continuar** por **Terminar**.
 
-| # | Sección abierta | Qué dice | Late después |
+| # | Sección abierta | Qué dice | Botón |
 |---|---|---|---|
-| 8 | Frentes | «**Frentes**: lo hecho y lo que sigue del proyecto.» · Cuando crece, la IA lo divide en partes y las hace de a una. | Ideas |
-| 9 | Ideas | «**Ideas**: anotá lo que se te ocurra, aunque no esté claro.» · La IA lo evalúa y, si lo aprobás, lo suma al plan. | Docs |
-| 10 | Docs | «**Docs**: lo que la IA sabe de tu proyecto, por escrito.» · Así no olvida nada de un chat a otro. No hace falta leerlo. | Git |
-| 11 | Git | «**Git**: cada cambio de la IA queda guardado y se puede deshacer.» · Para más adelante quedan **Diseño**, **Revisión** y **Scripts**. | **Terminar** (en el globo) |
+| 8 | Frentes | «**Frentes**: el plan de tu proyecto, paso a paso.» · Cada punto es un paso: los llenos ya están hechos, el vacío es el que sigue. · Si el proyecto crece, la IA lo divide en partes y avanza de a una. | Continuar |
+| 9 | Ideas | «**Ideas**: anotá lo que se te ocurra, aunque esté a medias.» · La IA la lee y te dice qué haría falta y cuánto lleva. · Si la aprobás, entra en el plan y la ves en Frentes. | Continuar |
+| 10 | Docs | «**Docs**: lo que la IA sabe de tu proyecto, por escrito.» · Lo que decidiste y por qué, el plan y cómo está hecho. · Así ningún chat empieza de cero. Leerlo es opcional. | Continuar |
+| 11 | Git | «**Git**: cada cambio de la IA queda guardado.» · Si algo sale mal, se vuelve a como estaba antes. · Para más adelante quedan **Diseño**, **Revisión** y **Scripts**. | **Terminar** |
 
 ## Lo que se le pide a la IA
 La idea es de la persona, así que el pedido cerrado de D-258 ya no es el mensaje: viaja como la ficha **Demo · Algo chico, para probar**, adjunta al mensaje que ella escribe (citada como cualquier pedido de una sección, D-196). La ficha le pide a la IA: una página de un solo archivo que se abra sin instalar nada; hasta **dos preguntas sobre esa idea**, con el formato exacto de la pregunta y su recomendada; y, al seguir, la página con lo elegido y una prueba con tres casillas, con el formato exacto. Si la idea es grande («una red social»), la IA hace una versión chica y lo dice en una línea.
@@ -82,7 +82,8 @@ Cada lugar que señala lleva una marca fija en la app (`data-demo`), la misma qu
 | `pregunta` | La primera pregunta sin contestar de la Bandeja | 5 |
 | `continuar` | Continuar, arriba de la conversación | 6 |
 | `prueba` | La prueba de la demo en la Bandeja | 7 |
-| `seccion-mapa`, `seccion-ideas`, `seccion-docs`, `seccion-git` | Los íconos de la barra de secciones | 8 a 11 |
+| `seccion-mapa`, `seccion-ideas`, `seccion-docs`, `seccion-git` | Los íconos de la barra de secciones (punteados: a ellos apunta el globo) | 8 a 11 |
+| `continuar-vuelta` y `terminar` | **Continuar** y **Terminar** del globo | 8 a 11 |
 | `capacidad-demo` | La fila Demo en Ajustes › Capacidades | — |
 
 Si la marca no está en pantalla (se cerró la conversación, se cambió de sección por otro lado), el globo queda en una esquina con **Volver**, que lleva al lugar.
@@ -96,7 +97,7 @@ Si la marca no está en pantalla (se cerró la conversación, se cambió de secc
 - **Al terminar o al saltar** (`demo-fin`): «Listo», una frase de lo que es Iridium y **Borrar** (a la papelera de Windows, y quita su conversación) o **Quedármelo** (principal: no borra nada sin pedirlo).
 
 ## Flujos
-1. Primera vez en una PC nueva → el cartel → Ver la demo → Nuevo proyecto → «Panadería» → Crear → escribe la idea → Enviar → la IA trabaja → contesta sus preguntas (una o dos) → Continuar → la prueba → Abrir la página, tilda, Enviar → Frentes → Ideas → Docs → Git → Terminar → Quedármelo.
+1. Primera vez en una PC nueva → el cartel → Ver la demo → Nuevo proyecto → «Panadería» → Crear → escribe la idea → Enviar → la IA trabaja → contesta sus preguntas (una o dos) → Continuar → la prueba → Abrir la página, tilda, Enviar → Frentes → Continuar → Ideas → Continuar → Docs → Continuar → Git → Terminar → Quedármelo.
 2. Con la IA trabajando en el paso 6, se corta → el globo en rojo → Seguir con la versión grabada → la página de ejemplo → paso 7.
 3. Sin sesión → el cartel → Ver la versión grabada → el paso 3 con la idea de ejemplo escrita → sigue igual.
 4. Un usuario de Iridium → Ajustes › Capacidades › Demo → Ver la demo → el cartel → sigue como el flujo 1, con un proyecto nuevo.

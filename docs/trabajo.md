@@ -1031,8 +1031,9 @@ Hecho el 2026-12-05: con la IA trabajando, al escribir aparece la casilla «Pone
 Lo pediste al probar los mensajes en cola: al empezar a escribir con la IA trabajando, sobre el cuadro aparece **Poner en cola**; si la tocás, el mensaje queda en cola; si no, sale en el momento, como antes. Lo que pasa sin tocarla se elige en Ajustes. Revisar que ande con Claude y con Codex.
 
 ## T-200 — La guía de la demo, un panel por vez
-Estado: pendiente · Frente: Demo · Fecha: 2026-12-05 · Origen: R-161, Q-406
+Estado: hecho · Frente: Demo · Fecha: 2026-12-05 · Origen: R-161, Q-406
 En la vuelta por las secciones (`diseno/pantallas/demo-paso-8.html`), en vez de un globo que cuenta Frentes, Ideas y los demás juntos, uno por panel: Frentes, **Continuar**, Ideas, **Continuar**, y así; cada globo puede explayarse un poco más sobre su panel. Volver a mirar los textos con eso (los no tildados de Q-406).
+Hecho el 2026-12-05: en la vuelta por las secciones, cada una tiene su globo con Continuar, que abre la siguiente; el globo apunta a su ícono en la barra y cuenta qué es y para qué sirve en tres líneas cortas. Se mira junto con T-201.
 
 ## T-201 — El resalte de la demo, en el borde del propio elemento
 Estado: pendiente · Frente: Demo · Fecha: 2026-12-05 · Origen: Q-406

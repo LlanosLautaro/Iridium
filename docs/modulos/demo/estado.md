@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-05, la vuelta por las secciones, un panel por vez** (avance solo, T-200, R-161): en «Conocer Iridium» cada sección tiene su globo con **Continuar**, que abre la que sigue (Frentes, Ideas, Docs y Git; el último, **Terminar**), en lugar de pedir tocar la siguiente en la barra. El globo apunta al ícono de la sección, que queda punteado, y cada uno se explaya un poco más (qué es y, debajo, dos líneas de para qué sirve). En las maquetas 8 a 11, en `ux.md` › Parte 2 y en el diseño técnico. Se mira junto con el resalte en el borde del propio elemento (T-201).
 **2026-12-05, el resalte nuevo** (avance solo, T-191): lo que hay que tocar ya no late: una bolita en el acento da vueltas por su borde dejando una estela corta de bolitas que se apagan, sobre un borde tenue; con «reducir movimiento» de Windows queda quieto, el borde entero en el acento. Va en una capa encima de la pantalla, así sirve también para el campo del nombre (paso 2). En las maquetas de la demo (`pantallas/demo.js` y `demo.css`), en `ux.md` y en el diseño técnico. Se miran los textos y el resalte en Q-406.
 **2026-12-05, los textos de la guía, más cortos** (avance solo, T-190): busqué cómo se escriben estas guías (`research/textos-de-guias.md`: un globo, una acción de hasta unas 10 palabras y como mucho una línea más; explicar de más hace que la app parezca difícil) y reescribí el cartel, los once globos, los cortes, el cierre y la fila de Ajustes con eso, en las maquetas y en `ux.md`. Ejemplo: el paso 6 pasó de «Ya contestaste. Tocá **Continuar**, arriba de la conversación, para que la IA siga con lo que elegiste» más dos frases a «Tocá **Continuar** para que la IA arme la página» · «Tarda uno o dos minutos y te deja una prueba». En la vuelta por las secciones, el «Tocá …» que sigue va resaltado. Se miran junto con el resalte nuevo (T-191).
 **2026-12-04, tu mirada a la guía (Q-394):** la vuelta por Frentes, Ideas, Docs y Git sirve. Los textos tienen que ser más concisos y claros, sin tratar a la persona como tonta, investigando cómo se escriben estas guías (T-190), y el resalte pasa a una bolita que recorre el borde con su estela (T-191). Las demás casillas se vuelven a mirar con eso.
@@ -47,7 +48,7 @@
 - [x] Rehacer los textos de la guía, más cortos y claros, con lo que se sabe de escribir estas guías (T-190; `research/textos-de-guias.md`)
 - [x] El resalte: una bolita que recorre el borde con su estela (T-191)
 - [x] Mirar los textos y el resalte nuevos (T-82, Q-406: la grabada con la panadería, bien; lo demás vuelve con T-200 y T-201)
-- [ ] La vuelta por las secciones, un panel por vez con Continuar (T-200, chico, sola)
+- [x] La vuelta por las secciones, un panel por vez con Continuar (T-200)
 - [ ] El resalte en el borde del propio elemento (T-201, chico, sola)
 - [ ] Mirar de nuevo la guía con esos dos cambios (T-82, chico; la prueba la deja la IA al terminar)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
@@ -74,5 +75,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Esperar Q-406 (mirar los textos y el resalte nuevos en las maquetas de la demo); con lo que diga, ajustar `ux.md` y las maquetas o cerrar la UX y seguir con DE-I1.
-**Leer antes:** `respuestas/Q-406.md`, `modulos/demo/ux.md` › Cómo hablan los globos.
+El resalte en el borde del propio elemento (T-201): que la bolita recorra el borde que el elemento ya tiene; después, la prueba para mirar la guía con los dos cambios.
+**Leer antes:** `respuestas/Q-406.md`, `modulos/demo/ux.md` › Cómo hablan los globos, `diseno/pantallas/demo.js`.

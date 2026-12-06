@@ -1,5 +1,5 @@
-// PA-I10 con la app abierta y el motor falso (T-197, D-284): con el avance solo apagado, **Enjambre ahora** abre su
-// cuadro con el tope, lo lanza, toma el paso `sola` de Alfa y el de Beta a la vez, el botón dice cuántas trabajan y, al no
+// PA-I10 con la app abierta y el motor falso (T-197, D-284; el cartel, Q-419): con el avance solo apagado, **Enjambre**
+// abre su cartel con el tope, lo lanza, mientras corre tocarlo pregunta si cerrarlo, toma el paso `sola` de Alfa y el de Beta a la vez, el botón dice cuántas trabajan y, al no
 // quedar nada, termina con su aviso. Y el borde de la columna de los frentes se arrastra y se recuerda (R-162).
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -109,14 +109,14 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
-test('Enjambre ahora: el cuadro con el tope, toma Alfa y Beta a la vez y termina con su aviso', async () => {
+test('Enjambre: el cartel con el tope, toma Alfa y Beta a la vez y termina con su aviso', async () => {
   const { app, win } = await abrir()
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   await win.waitForTimeout(2000)
   expect((await leerJson('arranques.json').catch(() => ({ momentos: [] }))).momentos).toEqual([])
 
-  await win.getByRole('button', { name: 'Enjambre ahora' }).click()
-  const cuadro = win.getByRole('dialog', { name: 'Enjambre ahora' })
+  await win.getByRole('button', { name: 'Enjambre', exact: true }).click()
+  const cuadro = win.getByRole('dialog', { name: '¿Lanzar el enjambre?' })
   await expect(cuadro).toBeVisible()
   const tope = cuadro.getByRole('spinbutton')
   await expect(tope).toHaveValue('4')
@@ -136,7 +136,16 @@ test('Enjambre ahora: el cuadro con el tope, toma Alfa y Beta a la vez y termina
       ),
     )
     .toEqual(expect.arrayContaining(['Alfa', 'Beta']))
-  await expect(win.getByRole('button', { name: /Enjambre · 2 de 3/ })).toBeVisible()
+  const corriendo = win.getByRole('button', { name: /Enjambre · 2 de 3/ })
+  await expect(corriendo).toBeVisible()
+  // Tocarlo pregunta si cerrarlo; Seguir no cambia nada.
+  await corriendo.click()
+  const cerrar = win.getByRole('alertdialog', { name: '¿Cerrar el enjambre?' })
+  await expect(cerrar).toBeVisible()
+  await expect(cerrar.getByRole('button', { name: 'Cerrar todas' })).toBeVisible()
+  await win.screenshot({ path: 'test-results/pa10-cerrar.png' })
+  await cerrar.getByRole('button', { name: 'Seguir' }).click()
+  await expect(cerrar).toHaveCount(0)
   // El tope quedó guardado.
   expect((await leerJson('config.json')).avanceSolo.enjambre).toBe(3)
   await win.screenshot({ path: 'test-results/pa10-trabajando.png' })
@@ -144,7 +153,7 @@ test('Enjambre ahora: el cuadro con el tope, toma Alfa y Beta a la vez y termina
   // El motor falso termina enseguida y el paso no se marca hecho: no se repite y no queda nada; termina con su aviso.
   const aviso = win.getByText('El enjambre terminó: tomó 2 pasos', { exact: false })
   await expect(aviso).toBeVisible({ timeout: 90_000 })
-  await expect(win.getByRole('button', { name: 'Enjambre ahora' })).toBeVisible()
+  await expect(win.getByRole('button', { name: 'Enjambre', exact: true })).toBeVisible()
   await win.screenshot({ path: 'test-results/pa10-termino.png' })
   expect((await leerJson('arranques.json')).momentos).toHaveLength(2)
   await app.close()

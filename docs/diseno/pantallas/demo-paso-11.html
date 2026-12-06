@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Demo 11 · Git</title>
-<meta name="descripcion" content="Q-388, D-269: Git del proyecto con los cambios de la IA; el globo dice para qué sirve, nombra en una línea lo que no se mostró y termina">
+<meta name="descripcion" content="Q-388, D-269: Git del proyecto con los cambios de la IA; el globo cuenta para qué sirve, nombra en una línea lo que no se mostró y termina">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
@@ -24,9 +24,10 @@
   </div>
   <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 318px;" role="region" aria-label="Demo, conocer iridium, paso 4 de 4">
     <div class="cab-globo"><b>Conocer Iridium</b> · 4 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i></span></div>
-    <p><b>Git</b>: cada cambio de la IA queda guardado y se puede deshacer.</p>
+    <p><b>Git</b>: cada cambio de la IA queda guardado.</p>
+    <p>Si algo sale mal, se vuelve a como estaba antes.</p>
     <p>Para más adelante quedan <b>Diseño</b>, <b>Revisión</b> y <b>Scripts</b>.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico" href="demo-fin.html">Terminar</a></span></div>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico senalado" data-demo="terminar" href="demo-fin.html">Terminar</a></span></div>
   </div>
 </main>
 <template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
@@ -39,5 +40,7 @@
 </div>
 </template>
 <script src="../piezas.js"></script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Git"]');a.classList.add('senalado-suave');a.dataset.demo='seccion-git';const g=document.querySelector('.globo-demo');g.style.top=(a.getBoundingClientRect().top-12)+'px'}</script>
+<script src="demo.js"></script>
 </body>
 </html>

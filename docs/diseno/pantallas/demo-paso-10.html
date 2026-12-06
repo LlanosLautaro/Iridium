@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Demo 10 · Docs</title>
-<meta name="descripcion" content="Q-388, D-269: Docs del proyecto con el estado que escribió la IA; el globo dice para qué sirve y señala Git">
+<meta name="descripcion" content="Q-388, D-269: Docs del proyecto con el estado que escribió la IA; el globo cuenta para qué sirve, con Continuar (T-200)">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
@@ -25,9 +25,9 @@
   <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 318px;" role="region" aria-label="Demo, conocer iridium, paso 3 de 4">
     <div class="cab-globo"><b>Conocer Iridium</b> · 3 de 4<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i></span></div>
     <p><b>Docs</b>: lo que la IA sabe de tu proyecto, por escrito.</p>
-    <p>Así no olvida nada de un chat a otro. No hace falta leerlo.</p>
-    <p class="accion">Tocá <b>Git</b>.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+    <p>Lo que decidiste y por qué, el plan y cómo está hecho.</p>
+    <p>Así ningún chat empieza de cero. Leerlo es opcional.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico senalado" data-demo="continuar-vuelta" href="demo-paso-11.html">Continuar</a></span></div>
   </div>
 </main>
 <template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
@@ -40,7 +40,7 @@
 </div>
 </template>
 <script src="../piezas.js"></script>
-<script>{const a=document.querySelector('.actividad a[aria-label="Git"]');a.classList.add('senalado');a.dataset.demo='seccion-git';a.href='demo-paso-11.html'}</script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Docs"]');a.classList.add('senalado-suave');a.dataset.demo='seccion-docs';const g=document.querySelector('.globo-demo');g.style.top=(a.getBoundingClientRect().top-12)+'px'}</script>
 <script src="demo.js"></script>
 </body>
 </html>

@@ -43,46 +43,39 @@
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; las dos partes probadas y con su calidad, la última el 2026-11-25) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
-| En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286, espera Q-419) | en curso |
+| En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286; el cartel y lo ya revisado, D-289, espera Q-423) | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1: la parte de la PC va sola, el celular espera Q-413) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: mirada en Q-406; sigue la guía un panel por vez (T-200, R-161) y el resalte en el borde del elemento (T-201); después DE-I1 | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I1 hecha, se prueba en Q-421; sigue NV-I2, va sola) | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I1 probada en Q-421; sigue NV-I2, va sola) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 2. Definición: el alcance mínimo (Q-409, D-281) | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-05, tu prueba del enjambre (Q-419, D-289):** el botón ahora se llama **Enjambre** y abre un cartel en el centro que dice qué hace, con el tope; lo confirmás o lo cancelás. Mientras corre, el botón late y dice cuántas trabajan; al tocarlo, el mismo cartel pregunta si **Cerrar todas** las sesiones, dejar que **terminen lo suyo** o **Seguir**. Y ya no revisa dos veces lo mismo: Iridium anota qué mandó a revisar en cada proyecto y solo vuelve a revisar si hay algo nuevo. Se prueba en Q-423. Las novedades en Acerca de (Q-421), bien.
 **2026-12-05, a la noche:** el **enjambre** está hecho: en Proyectos, **Enjambre ahora** lanza ya el avance solo en todos tus proyectos, hasta el tope que elegís (1 a 6), aunque esté apagado o fuera de horario; termina solo cuando no queda nada y avisa cuántos tomó (PA-I10, D-286; se prueba en Q-419). Lo lanzaste y tomó uno solo: casi todo lo disponible era de Iridium, el proyecto que usabas; ahora sus frentes van en copias aparte (D-287). La revisión de las ideas ahora les escribe a qué frente van, así al aprobarlas ya caen en su ruta. En Frentes, el borde de la columna de los frentes se arrastra (tu R-162). Tus pruebas de la cuenta de Codex (Q-414), las otras PC al día (Q-415) y Cerrar al terminar y corregir comentarios (Q-417), bien.
 **2026-12-05, hoy:** las miniaturas de Diseño son capturas y aparecen enseguida (T-170, bien en Q-407). En la Bandeja ya podés pegar imágenes en una respuesta (R-158, se prueba en Q-412). Los plugins van en la barra debajo de una línea propia (R-160). En Ajustes › IA ya se inicia sesión en Codex como en Claude (T-202, se prueba en Q-414). Las versiones vuelven a subirse solas a GitHub para las otras PC: una carpeta suelta las frenaba desde el 4/12 (Q-415). Se quitó **Trabajar en paralelo** de los frentes: las copias las abre el avance solo y queda **Ver en paralelo** (R-159, D-277). Con Cerrar Iridium o Apagar la PC armados, ya no arranca ninguna IA sola, tampoco el arranque programado (tu nota de Q-404). **También hoy:** la maqueta de tu tema propio en Ajustes está en Diseño, espera tu visto bueno (Q-418). **Más tarde:** Cerrar al terminar ya no tiene aviso flotante, el botón dice «Cerrar al terminar ✕» (T-194); en Revisión la nota se corrige y un comentario se elimina, a la papelera (T-195, D-285); las dos cosas se prueban en Q-417. El «enjambre» quedó aprobado como botón **Enjambre ahora**, con su tope de 1 a 6 (Q-416, D-284).
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
 **Skills:** repasé qué skills se pueden traer a tu PC y con qué licencia; Word, PDF, PowerPoint y Excel ahora son libres. Elegís en Q-420.
-**Novedades (NV-I1, lo tomó el avance solo):** se fue el aviso flotante «Iridium se actualizó a…». Si hay algo nuevo sin ver, el ⚙ de Ajustes lleva un punto y abre en **Acerca de**, con lo que trajo cada versión que abriste en esta PC y lo nuevo resaltado. Se prueba en Q-421.
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-- **Q-421 — Probá las novedades en Acerca de**
-  Tipo: prueba · Frente: Novedades
-  Contexto: con la próxima versión que Iridium se ponga sola (o `scripts.md` › Armar la última versión). La primera vez anota la versión sin resaltar nada; desde la siguiente, lo nuevo se resalta. Detalle: `modulos/novedades/estado.md` › NV-I1.
-  - [ ] Ya no aparece el aviso flotante «Iridium se actualizó a…» al abrir una versión nueva
-  - [ ] Con una versión nueva, el ⚙ de abajo a la izquierda tiene un punto y al tocarlo abre Ajustes en Acerca de
-  - [ ] Acerca de muestra «Novedades N sin ver» y la versión de hoy abierta, con lo nuevo resaltado con un punto y el frente a la izquierda
-  - [ ] Al pasar el mouse por un cambio se ve su mensaje entero; las versiones se pliegan y despliegan
-  - [ ] Al salir de Acerca de el punto se va, y al volver ya nada sale resaltado
 - **Q-420 — ¿Qué skills traemos a tu carpeta Skills?**
   Tipo: decisión · Frente: Skills
   Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.
   Opciones: A) La selección: `impeccable` al día, `skill-creator`, Word/PDF/PowerPoint/Excel, seis de programación (depurar, pruebas, deuda técnica, arquitectura, diseño de sistemas, documentación) y la revisión de accesibilidad (recomendada: lo útil sin dos formas de hacer lo mismo) · B) Todo lo que la licencia permite, también las de diseño que repiten `impeccable` y las de equipos · C) Lo mínimo de D-014: `impeccable` y `skill-creator`; lo demás sigue desde la cuenta
-- **Q-419 — Probá el enjambre**
+- **Q-423 — Probá el cartel del enjambre**
   Tipo: prueba · Frente: En paralelo
-  Contexto: con la próxima versión que Iridium se ponga sola. Toma pasos de verdad en tus proyectos y gasta uso: lanzalo cuando te sobre período. Detalle: `modulos/paralelo/ux.md` › Parte 5.
-  - [ ] En Proyectos, **Enjambre ahora** abre un cuadro con «Hasta 4 IA a la vez»; con 2, **Lanzar** lo cierra
-  - [ ] Enseguida arrancan hasta 2 proyectos a la vez (aunque el avance solo esté apagado) y el botón dice «Enjambre · 2 de 2 ✕»
-  - [ ] En el proyecto que estás usando no toca tu carpeta: sus frentes salen en copias («En paralelo» en el selector de la conversación); uno que apagaste no se toma
-  - [ ] Cuando no queda nada, aparece arriba «El enjambre terminó: tomó N pasos…» y el botón vuelve a «Enjambre ahora»
-  - [ ] Si lo lanzás otra vez y tocás la ✕, deja de tomar y lo que trabajaba termina igual
+  Contexto: con la próxima versión que Iridium se ponga sola. Toma pasos de verdad en tus proyectos y gasta uso: lanzalo cuando te sobre período. Reemplaza lo que quedó sin probar de Q-419. Detalle: D-289 y `modulos/paralelo/ux.md` › Parte 5.
+  - [ ] En Proyectos, **Enjambre** abre un cartel en el centro que dice qué hace, con «Hasta 4 IA a la vez»; **Cancelar** lo cierra sin lanzar nada
+  - [ ] Con 2 y **Lanzar**, arrancan hasta 2 proyectos a la vez y el botón late y dice «Enjambre · 2 de 2»
+  - [ ] En el proyecto que estás usando no toca tu carpeta: sus frentes salen en copias («En paralelo» en el selector de la conversación)
+  - [ ] Al tocar el botón mientras corre, el cartel pregunta «¿Cerrar el enjambre?»; **Seguir** lo deja como estaba
+  - [ ] **Cerrar todas** detiene las sesiones que abrió y aparece arriba «Cerraste el enjambre…»
+  - [ ] Lanzado otra vez, no vuelve a revisar las ideas de un proyecto que ya revisó (si no hay ideas nuevas)
 - **Q-418 — ¿Así se ve tu tema en Ajustes?**
   Tipo: decisión · Frente: Apariencia y ajustes
   Contexto: Diseño › Apariencia (propuesta), las tres pantallas de «Ajustes › Tu tema»: sin tema, activo y con un aviso de contraste (T-75, D-134). Con el tema activo, el Acento queda apagado porque lo elige tu tema; **Quitar** vuelve al negro y guarda el tema por si lo querés de nuevo; un color que no se lee se ve como en el negro hasta que la IA lo arregle. Si querés cambiar algo, elegí Otro y decilo, o comentalo con F8 sobre la maqueta.
@@ -138,7 +131,7 @@
 
 ## Próximo paso
 Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, «Poner en cola» al escribir (T-198) y una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android, T-200 y T-201 de Demo, y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y tres pruebas: el avance solo con dos frentes a la vez (Q-405), el enjambre (Q-419) y las novedades en Acerca de (Q-421).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y dos pruebas: el avance solo con dos frentes a la vez (Q-405) y el cartel del enjambre (Q-423).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Demo 8 · Frentes</title>
-<meta name="descripcion" content="Q-388, D-269: el recorrido por lo demás; al enviar la prueba, el globo pide tocar Frentes en la barra; abierto, dice para qué sirve y señala la sección que sigue, Ideas">
+<meta name="descripcion" content="Q-388, D-269: el recorrido por lo demás; al enviar la prueba, Frentes se abre con el globo; cada sección, un globo con Continuar (T-200)">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
@@ -24,10 +24,10 @@
   </div>
   <div class="globo-demo" data-punta="izquierda" style="position: fixed; left: 64px; top: 108px;" role="region" aria-label="Demo, conocer iridium, paso 1 de 4">
     <div class="cab-globo"><b>Conocer Iridium</b> · 1 de 4<span class="puntos-pasos"><i class="ahora"></i><i></i><i></i><i></i></span></div>
-    <p><b>Frentes</b>: lo hecho y lo que sigue del proyecto.</p>
-    <p>Cuando crece, la IA lo divide en partes y las hace de a una.</p>
-    <p class="accion">Tocá <b>Ideas</b>.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+    <p><b>Frentes</b>: el plan de tu proyecto, paso a paso.</p>
+    <p>Cada punto es un paso: los llenos ya están hechos, el vacío es el que sigue.</p>
+    <p>Si el proyecto crece, la IA lo divide en partes y avanza de a una.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button><span class="derecha"><a class="boton principal chico senalado" data-demo="continuar-vuelta" href="demo-paso-9.html">Continuar</a></span></div>
   </div>
 </main>
 <template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no">
@@ -40,7 +40,7 @@
 </div>
 </template>
 <script src="../piezas.js"></script>
-<script>{const a=document.querySelector('.actividad a[aria-label="Ideas"]');a.classList.add('senalado');a.dataset.demo='seccion-ideas';a.href='demo-paso-9.html'}</script>
+<script>{const a=document.querySelector('.actividad a[aria-label="Frentes"]');a.classList.add('senalado-suave');a.dataset.demo='seccion-mapa';const g=document.querySelector('.globo-demo');g.style.top=(a.getBoundingClientRect().top-12)+'px'}</script>
 <script src="demo.js"></script>
 </body>
 </html>

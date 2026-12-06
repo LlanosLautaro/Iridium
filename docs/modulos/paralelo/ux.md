@@ -265,6 +265,8 @@ Con piezas que ya existen (el interruptor, el punto, el robot de T-168): la UI n
 
 # Parte 5 — El enjambre (T-197, D-284)
 
+> **Cambiado por D-289 (Q-419, 2026-12-05):** el botón se llama **Enjambre** y no tiene ✕. Al tocarlo, un cartel en el centro («¿Lanzar el enjambre?») dice qué hace, con el tope, y se confirma o se cancela. Mientras corre, el botón late («Enjambre · 2 de 4») y tocarlo abre «¿Cerrar el enjambre?»: **Seguir**, **Que terminen lo suyo** o **Cerrar todas** (detiene sus sesiones). La revisión no vuelve a mandar lo que ya mandó. Donde lo de abajo diga otra cosa, manda esto.
+
 Lo que pidió el usuario: un botón que lance de una vez, en todos los proyectos, lo que el avance solo ya sabe hacer, con un tope de IA para no trabar la PC. No agrega trabajo que no exista.
 
 ## Puntos de entrada y salida
