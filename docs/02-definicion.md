@@ -294,6 +294,9 @@ Además de lo que está en *Won't*:
 | Emparejar | Darle permiso a un celular para hablarle a tu Iridium, una vez, con un código que muestra la PC (frente Android, D-238) |
 | La app del celular | Iridium para Android: la ventana del celular a la Iridium de tu PC (D-237) |
 | En espera | Lo que escribiste en el celular sin la PC disponible: se manda solo cuando vuelve (D-238) |
+| Tienda | El catálogo público de las apps hechas con Iridium y la sección que las muestra e instala (frente Tienda, D-281) |
+| Ficha de la tienda | Lo que se ve de una app en la tienda: nombre, descripción, ícono, capturas, la última versión y de dónde se baja (frente Tienda) |
+| Repaso de privacidad | Lo que Iridium revisa antes de publicar en la tienda: frena si encuentra rutas de la PC, el correo, nombres de otros proyectos o claves (frente Tienda) |
 
 ## Preguntas abiertas para el hito 3
 Ordenadas por lo que necesita el MVP primero. El detalle y las fuentes de partida están en `01-exploracion.md` › Pistas para la investigación técnica (hito 3).
