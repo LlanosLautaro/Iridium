@@ -1,0 +1,573 @@
+{
+  "fecha": "2026-12-06",
+  "instaladorMB": 399,
+  "entradasDelInstalador": 230,
+  "appAsar": {
+    "archivos": 1186,
+    "MB": 15
+  },
+  "loDemas": {
+    "archivos": 182,
+    "MB": 1253
+  },
+  "ms": {
+    "listar el instalador": 33,
+    "sacar todo": 3341,
+    "repasar app.asar": 298,
+    "repasar lo demás": 3536
+  },
+  "reglas": [
+    "carpeta de proyectos",
+    "carpeta del usuario",
+    "otra carpeta de usuario",
+    "tu correo",
+    "otro proyecto",
+    "clave de GitHub",
+    "clave de Anthropic u OpenAI",
+    "clave de AWS",
+    "clave privada"
+  ],
+  "nombresDeOtrosProyectos": 21,
+  "hallazgos": [
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk-win32-x64\\claude.exe",
+      "veces": 886,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "veces": 201,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "Iridium.exe",
+      "veces": 200,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "LICENSES.chromium.html",
+      "veces": 132,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\main\\index.js",
+      "veces": 113,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\renderer\\assets\\index-Cox827c4.js",
+      "veces": 42,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\node-addon-api\\napi.h",
+      "veces": 20,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\SKILL.md",
+      "veces": 16,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex-code-mode-host.exe",
+      "veces": 14,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\renderer\\assets\\index-Dhm_SH72.css",
+      "veces": 13,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-resources\\voice\\bin\\glib-2.0-0.dll",
+      "veces": 11,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\biblioteca\\recetas\\actualizacion-en-esta-pc.md",
+      "veces": 9,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\07-construccion.md",
+      "veces": 8,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\novedades.md",
+      "veces": 7,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\string.test.ts",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\preload\\index.cjs",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "icudtl.dat",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\08-calidad.md",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "clave privada",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk-win32-x64\\claude.exe",
+      "veces": 4,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\plantillas\\scripts.md",
+      "veces": 4,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "locales\\es.pak",
+      "veces": 3,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\plantillas\\instrucciones-ia.md",
+      "veces": 3,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\plugins.md",
+      "veces": 3,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "v8_context_snapshot.bin",
+      "veces": 3,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\encode.js",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\encode.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\js-yaml\\node_modules\\argparse\\argparse.js",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\browser\\markdown-it.esm.min.mjs.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\browser\\markdown-it.umd.min.js.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\markdown-it.cjs.js.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\error.test.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\schemas.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\tests\\compile-differential.test.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "locales\\en-US.pak",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk\\core-95gcz3n1.mjs",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk\\sdk.mjs",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\biblioteca\\recetas\\actualizacion-sola.md",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\09-lanzamiento.md",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\pasar-al-framework.md",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\src\\binary-search.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\types\\binary-search.d.cts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\types\\binary-search.d.mts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\electron-updater\\out\\PacmanUpdater.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\electron-updater\\out\\PacmanUpdater.js.map",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\decode-data-html.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\decode-data-xml.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\encode-html.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\decode-data-html.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\decode-data-xml.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\encode-html.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\markdown-it.mjs.map",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\semver\\bin\\semver.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\benchmarks\\primitives.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\tests\\language-server.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\tests\\partials.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\catch.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\codec-examples.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\cyclic-data.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\datetime.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\default-locale.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\from-json-schema.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\locales_ka.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\optional.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\union.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\compile.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\regexes.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\tests\\compile-global.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\compile.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\compile.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\regexes.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\regexes.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.d.cts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "locales\\es-419.pak",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk\\extractFromBunfs.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex\\bin\\codex.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-path\\rg.exe",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-resources\\voice\\licenses\\LGPL-2.1.txt",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-resources\\voice\\licenses\\proxy-libintl.txt",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-resources\\voice\\NOTICE.md",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\node-pty\\package.json",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\extension\\electron\\ayudante.mjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\plantillas\\README-docs.md",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\05-arquitectura.md",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "resources\\plugins\\iridium\\skills\\iridium\\referencias\\perfil-proyecto.md",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otra carpeta de usuario",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex-code-mode-host.exe",
+      "veces": 32,
+      "frena": false
+    },
+    {
+      "tipo": "otra carpeta de usuario",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\bin\\codex.exe",
+      "veces": 32,
+      "frena": false
+    },
+    {
+      "tipo": "otra carpeta de usuario",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@openai\\codex-win32-x64\\vendor\\x86_64-pc-windows-msvc\\codex-resources\\codex-windows-sandbox-setup.exe",
+      "veces": 32,
+      "frena": false
+    },
+    {
+      "tipo": "otra carpeta de usuario",
+      "archivo": "resources\\app.asar.unpacked\\node_modules\\@anthropic-ai\\claude-agent-sdk-win32-x64\\claude.exe",
+      "veces": 6,
+      "frena": false
+    }
+  ]
+}

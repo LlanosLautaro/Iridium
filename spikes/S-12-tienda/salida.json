@@ -1,0 +1,328 @@
+{
+  "fecha": "2026-12-06",
+  "instaladorMB": 399,
+  "entradasDelInstalador": 230,
+  "appAsar": {
+    "archivos": 1186,
+    "MB": 15
+  },
+  "ms": {
+    "listar el instalador": 68,
+    "sacar app.asar": 112,
+    "repasar app.asar": 479
+  },
+  "reglas": [
+    "carpeta de proyectos",
+    "carpeta del usuario",
+    "otra carpeta de usuario",
+    "tu correo",
+    "otro proyecto",
+    "clave de GitHub",
+    "clave de Anthropic u OpenAI",
+    "clave de AWS",
+    "clave privada"
+  ],
+  "nombresDeOtrosProyectos": 21,
+  "hallazgos": [
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\main\\index.js",
+      "veces": 113,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\renderer\\assets\\index-Cox827c4.js",
+      "veces": 42,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\node-addon-api\\napi.h",
+      "veces": 20,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\renderer\\assets\\index-Dhm_SH72.css",
+      "veces": 13,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\string.test.ts",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/out\\preload\\index.cjs",
+      "veces": 5,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\encode.js",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\encode.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\js-yaml\\node_modules\\argparse\\argparse.js",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\browser\\markdown-it.esm.min.mjs.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\browser\\markdown-it.umd.min.js.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\markdown-it.cjs.js.map",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\error.test.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\schemas.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\tests\\compile-differential.test.ts",
+      "veces": 2,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\src\\binary-search.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\types\\binary-search.d.cts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\@jridgewell\\trace-mapping\\types\\binary-search.d.mts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\electron-updater\\out\\PacmanUpdater.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\electron-updater\\out\\PacmanUpdater.js.map",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\decode-data-html.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\decode-data-xml.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\dist\\generated\\encode-html.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\decode-data-html.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\decode-data-xml.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\entities\\src\\generated\\encode-html.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\markdown-it\\dist\\markdown-it.mjs.map",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\semver\\bin\\semver.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\benchmarks\\primitives.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\tests\\language-server.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v3\\tests\\partials.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\catch.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\codec-examples.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\cyclic-data.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\datetime.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\default-locale.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\from-json-schema.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\locales_ka.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\optional.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\classic\\tests\\union.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\compile.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\regexes.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\src\\v4\\core\\tests\\compile-global.test.ts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\compile.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\compile.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\regexes.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\regexes.js",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.cjs",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.d.cts",
+      "veces": 1,
+      "frena": true
+    },
+    {
+      "tipo": "otro proyecto",
+      "archivo": "app.asar/node_modules\\zod\\v4\\core\\schemas.js",
+      "veces": 1,
+      "frena": true
+    }
+  ]
+}

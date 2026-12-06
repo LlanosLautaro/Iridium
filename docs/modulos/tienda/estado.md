@@ -10,7 +10,7 @@
 |---|---|---|
 | 1. Propuesta | hecho (D-281) | `propuesta.md` |
 | 2. Definición | en curso (escrita; espera Q-433) | `definicion.md` |
-| 3. Investigación | pendiente | `investigacion.md` |
+| 3. Investigación | hecho (S-12) | `investigacion.md` |
 | 4. UX | pendiente | `ux.md` |
 | 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
@@ -27,11 +27,13 @@
 
 **2026-12-06, la definición** (avance solo): escrita en `definicion.md` con el mínimo de D-281. Must: el repo-catálogo público (se crea una vez, con tu ok), **Publicar en la tienda** desde cada app de escritorio que ya publica sus versiones (si no, cita el pedido a la IA del proyecto), con vista previa y el repaso de privacidad que frena sin «publicar igual»; la sección **Tienda** con **Instalar** (comprueba la huella del instalador) y **Sacar de la tienda**. Sigue P2, con condiciones para Instalar. Tres términos nuevos al glosario. Falta tu visto bueno y quién ve la sección: Q-433.
 
+**2026-12-06, la investigación** (avance solo, S-12): en `investigacion.md` y `research/tienda-catalogos-e-instaladores.md`. El catálogo va como Homebrew: una ficha por app y un índice de una pieza que Iridium baja sin la API de GitHub (que sin sesión da 60 pedidos por hora); la versión y la huella se leen del `latest.yml` de cada app. El instalador se repasa por dentro sin instalarlo, con el 7-Zip que ya trae electron-builder: el de Iridium, en unos 7 s; el repaso frena por lo propio y solo avisa por lo de terceros. Las capturas, con datos de muestra; el OCR de Windows avisa. Al probarlo con el instalador de Iridium encontró dos nombres de tus proyectos en lo que ya se publica: T-205.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
 - [x] Escribir la definición con el alcance elegido (T-182, Q-409)
-- [ ] Investigar cómo guardan sus fichas otros catálogos y cómo revisar un instalador por dentro (T-182, mediano, sola)
+- [x] Investigar cómo guardan sus fichas otros catálogos y cómo revisar un instalador por dentro (T-182, S-12)
 - [ ] Diseñar cómo se publica con vista previa y cómo se ve la Tienda (T-182, Q-433, mediano, sola)
 - [ ] Escribir el diseño técnico: la ficha del catálogo, el repaso y la instalación (T-182, mediano, sola)
 
@@ -47,5 +49,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Puede ir solo: investigar cómo guardan sus fichas otros catálogos en GitHub y cómo revisar un instalador por dentro (`definicion.md` › Preguntas abiertas para investigar), con las notas en `docs/research/`; la UX espera Q-433 (visto bueno de la definición).
-**Leer antes:** `definicion.md`, `propuesta.md` › Las cuatro cosas para elegir.
+Espera Q-433 (visto bueno de la definición y quién ve la Tienda); con la respuesta, va solo: diseñar cómo se publica con vista previa y cómo se ve la Tienda, sumando si Iridium le pone la marca de internet al instalador (`investigacion.md` › Lo que se recomienda, punto 6).
+**Leer antes:** `definicion.md`, `investigacion.md` › Lo que se recomienda para el diseño técnico, `respuestas/Q-433.md`.
