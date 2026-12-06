@@ -1,5 +1,6 @@
 // El puente seguro: la única API que ve la ventana (`window.iridium`). No expone nada de Node ni de Electron.
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
+import type { EstadoCelular } from '../compartido/celular'
 import type { ConsolaVista, PedidoCierre, SalidaConsola } from '../compartido/consolas'
 import type { CambioDiseno } from '../compartido/diseno'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista } from '../compartido/plugins'
@@ -57,6 +58,11 @@ const api: ApiIridium = {
   apagar: () => ipcRenderer.invoke(CANALES.apagar),
   ponerApagar: (armado) => ipcRenderer.invoke(CANALES.apagarPoner, armado),
   alCambiarApagar: (f) => escuchar<EstadoApagar>(CANALES.apagarCambio, f),
+  celular: () => ipcRenderer.invoke(CANALES.celular),
+  emparejarCelular: () => ipcRenderer.invoke(CANALES.celularEmparejar),
+  cancelarEmparejar: () => ipcRenderer.invoke(CANALES.celularCancelar),
+  quitarCelular: () => ipcRenderer.invoke(CANALES.celularQuitar),
+  alCambiarCelular: (f) => escuchar<EstadoCelular>(CANALES.celularCambio, f),
   cerrarAlTerminar: () => ipcRenderer.invoke(CANALES.cerrarAlTerminar),
   ponerCerrarAlTerminar: (armado, alTerminar) =>
     ipcRenderer.invoke(CANALES.cerrarAlTerminarPoner, armado, alTerminar === true),

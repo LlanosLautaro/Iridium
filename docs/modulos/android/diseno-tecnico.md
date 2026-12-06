@@ -32,7 +32,7 @@ flowchart LR
 | Pieza | Dónde vive | Responsabilidad | Lo prueba |
 |---|---|---|---|
 | **Servidor del celular** | `src/main/puente/servidor.ts` | HTTP en `127.0.0.1:47322`: valida la clave, el origen por Tailscale, el tamaño y la forma (Zod) de cada pedido, y lo pasa a los casos de uso. Eventos en vivo por SSE | Vitest con pedidos reales a un puerto libre |
-| **Emparejar** | `src/main/puente/emparejar.ts` (+ reglas en `core/puente/`) | El código de seis caracteres, su vencimiento y sus intentos; la clave de cada celular (se guarda solo su huella), Quitar | Vitest, con reloj falso |
+| **Emparejar** | `src/main/puente/celular.ts` (+ reglas en `src/main/core/celular.ts`, `celular.json` en `infra/celular.ts`) | El código de seis caracteres, su vencimiento y sus intentos; la clave de cada celular (se guarda solo su huella), Quitar | Vitest, con reloj falso |
 | **Tailscale** | `src/main/infra/tailscale.ts` | Ver si Tailscale está y conectado (`tailscale status --json`), el nombre de la PC en la red (para el QR) y publicar o dejar de publicar el servidor (`tailscale serve --bg`) | Vitest con el ejecutable simulado; prueba real a mano |
 | **Avisos** | `src/main/puente/avisos.ts` | Arranca `ntfy serve` solo en la PC (Iridium lo trae, como trae a Claude Code) y le publica los avisos; ntfy los entrega a la app por UnifiedPush | Vitest con ntfy simulado; prueba real en la iteración de avisos |
 | **Lo que ve el celular** | `src/main/app/celular.ts` | Arma las respuestas en el formato del celular: la grilla, un proyecto, la Bandeja, las ideas. Llama a lo que ya existe (`listarProyectos`, `Pendientes`, `responder`, `anotarIdea`) | Vitest con carpetas temporales |
@@ -96,7 +96,7 @@ No usa plugins.
 1. La PC arma el código y el QR. El QR lleva `iridium://emparejar?pc=<nombre en la red>&codigo=<código>`; las letras que se ven son el mismo código.
 2. **Escaneando**, la app ya sabe a qué PC hablar. **Escribiendo el código**, la app necesita además el nombre de la PC en tu red: lo prueba solo con el que recuerda (si ya estuvo emparejada) y, si no, pide el nombre que la PC muestra debajo del código. *Ajuste a la maqueta aprobada:* las seis casillas solas no alcanzan la primera vez; va en Q-382.
 3. La app manda `POST /emparejar`; la PC compara, borra el código, crea una clave al azar de 256 bits, guarda su huella y la devuelve. La app la guarda cifrada y abre Proyectos. La PC pasa a «Tu celular» (`movil-emparejado-pc`).
-4. **Quitar el celular** borra la huella: el próximo pedido (y la conexión de eventos abierta, que se corta en el acto) recibe «no emparejado», y la app vuelve a Emparejar.
+4. **Quitar el celular** borra la huella: el próximo pedido (y la conexión de eventos abierta, que se corta en el acto) recibe «no emparejado», y la app vuelve a Emparejar. Para eso el servidor sigue abierto hasta cerrar Iridium; un código vencido o gastado tampoco lo cierra, así la app puede decir por qué no entró. Las respuestas: 401 `no-emparejado`, 410 `vencido`, 400 `equivocado` o `sin-codigo`, 409 `ya-hay-celular` (D-292).
 
 ### Mirar y contestar
 1. La app abre en Proyectos con lo último visto y pide `GET /proyectos`; con la PC en menos de 5 s (criterio de la definición). Abierta, escucha `GET /eventos` y vuelve a pedir solo lo que cambió.

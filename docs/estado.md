@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286; el cartel y lo ya revisado, D-289, espera Q-423) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la app con Capacitor, Q-382 A, D-260; sigue AN-I1: la parte de la PC va sola, el celular espera Q-413) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1: la parte de la PC hecha, D-292, se mira en Q-427; la app del celular espera Q-413) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: la guía un panel por vez (T-200) y el resalte en el borde del propio elemento (T-201), hechos; se miran en Q-424; después DE-I1 | en curso |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, el celular, la parte de la PC (avance solo, D-292):** en Ajustes hay una pestaña **Celular**. Sin Tailscale dice qué falta; con él, **Emparejar un celular** muestra un QR y un código de seis letras por cinco minutos, con el nombre de tu PC debajo. El celular emparejado ya puede ver tu grilla por tu red privada, y **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. La app del celular espera Q-413.
 **2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. **Y ya anota con él** (D-291): las preguntas, los trabajos y las decisiones las escribe Iridium con su número y su formato, sin pisar a otra IA que trabaje a la vez y solo si el control no tiene nada que decir; lo mirás en Q-426. T-118 hecho.
 **2026-12-05, 23:20, el enjambre sin Iridium:** lo lanzaste con el período de 5 horas al 65 %: todos los pasos que Iridium puede hacer solo son medianos o grandes y piden más del 40 % libre, así que tomó solo la revisión de Bedrock Studio; se libera a la medianoche. Que el cartel lo diga es T-203 (el enjambre explica qué espera). Y se arregló una copia de Paridad que quedó a medio borrar cuando Iridium se actualizó: dejaba afuera a Paridad, En paralelo y OpenAI; ahora se termina de borrar sola.
 **2026-12-05, la guía de la demo con tus dos pedidos de Q-406 (T-200, T-201):** en «Conocer Iridium» va un panel por vez: cada sección tiene su globo con **Continuar**, que abre la siguiente (el último, **Terminar**), y el globo apunta a su ícono en la barra. Y la bolita con su estela ya no dibuja un borde nuevo alrededor: corre sobre el borde que el botón, el campo o el cuadro ya tienen, que se enciende un poco, como activo. En las maquetas de la demo; se miran en Q-424. **También**, en una conversación, con la IA trabajando aparece la casilla **Poner en cola** al escribir: sin tocarla, lo que mandás sale en el momento; marcada, espera a que termine (lo de entrada, en Ajustes › IA). Con Claude y con Codex; se prueba en Q-422 (T-198, D-288).
@@ -151,10 +152,17 @@
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
   - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
+- **Q-427 — Mirá Ajustes › Celular en tu PC**
+  Tipo: prueba · Frente: Android
+  Contexto: Con la próxima versión que Iridium se ponga sola. La parte de la PC del celular (D-292): el servidor arranca recién al tocar Emparejar y solo se ve dentro de tu red de Tailscale. Las dos últimas casillas, cuando tengas Tailscale (Q-413); si todavía no, aprobala provisionalmente. Detalle: `modulos/android/estado.md` › Log de iteraciones.
+  - [ ] En Ajustes aparece la pestaña Celular, entre Notificaciones y Proyectos
+  - [ ] Sin Tailscale dice «Falta Tailscale en esta PC» con qué hacer, y no ofrece Emparejar
+  - [ ] Con Tailscale, Emparejar un celular muestra el QR, el código de seis letras con «Vence en 5:00» bajando y el nombre de tu PC debajo
+  - [ ] Cancelar vuelve al botón; el QR se lee con la cámara del celular (abre un enlace iridium://, que todavía no hace nada)
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android y lo que quedó suelto con D-283 (T-76, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y cinco pruebas: el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) y la IA anotando con el conector (Q-426).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades y lo que quedó suelto con D-283 (T-76, T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y seis pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) y la IA anotando con el conector (Q-426).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

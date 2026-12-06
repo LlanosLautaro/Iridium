@@ -215,6 +215,7 @@
 | D-206 | 2026-11-27 | Apariencia y ajustes | 10 (Q-317 A, T-102) | El ancho de lectura se elige solo en Docs | vigente |
 | D-207 | 2026-11-27 | framework (Abrir, T-87) | 10; frente Abrir, paso 7 (Q-323) | La actualización sola de una app instalada en varias PC es una guía del framework | vigente (precisa D-160) |
 | D-291 | 2026-12-06 | Biblioteca | PL-I7 | La IA anota preguntas, trabajos y decisiones con el conector, sin pisar a otra IA | vigente |
+| D-292 | 2026-12-06 | frente Android | AN-I1 (la parte de la PC) | Android: la parte de la PC — Quitar deja el servidor contestando «no emparejado» hasta cerrar Iridium, y el QR con qrcode-generator | vigente |
 
 ---
 
@@ -4878,3 +4879,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** D-290 › 3 dejó para un paso aparte que la IA anote con el conector de Iridium. La IA escribía las `Q-n`, los `T-n` y las `D-n` a mano, pedía el número con `iridium-numero` y esperaba al control del fin de turno; con otra IA en el mismo proyecto, las dos escriben los mismos archivos.
 **Decisión:** (1) Tres herramientas más en el conector: `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`. La IA pasa las partes (título, tipo, contexto, opciones o casillas, frente, origen, tamaño…) e Iridium pone el número, el formato y el lugar: la pregunta al final de «Preguntas abiertas» (en una copia en paralelo, en el `estado.md` del frente, con su `Frente:`); el trabajo al final de `trabajo.md` (`Idea: IA` si es una idea nueva); la decisión al final de `decisiones.md`, con la forma de la plantilla y su fila en el índice. (2) Solo agregan: cambiar o sacar algo, citarlo en el Próximo paso y sumar el trabajo a la ruta de su frente siguen siendo de la IA, que edita el archivo (la herramienta se lo recuerda). (3) Sin pisar a otra IA: el número sale de la misma cuenta que `iridium-numero` (con su candado, compartida con las copias); cada archivo se escribe de a una anotación por vez y solo si sigue como estaba al leerlo (si no, se relee y se suma sobre lo nuevo); la IA que edita el archivo con sus herramientas ve que cambió y lo relee. (4) Antes de escribir, el texto pasa por el control: si quedaría algo mal escrito, no se escribe y la herramienta dice qué; lo que ya estaba mal no cuenta. Un error de la IA (falta el contexto, una decisión sin recomendada, un frente que no existe) vuelve antes de pedir el número.
 **Consecuencias:** las dos IA anotan igual y bien a la primera, sin pedir el número aparte: probado con Claude (Haiku) y Codex (Luna) de verdad (`tools/probar-conector.ts --anotar`). Suma tres definiciones de herramientas a cada conversación. Sin el conector (si no abre), todo sigue a mano con `iridium-numero`. Que la IA las prefiera depende de que las use: lo dicen el framework y las instrucciones del conector; se mira en Q-426.
+
+## D-292 — Android: la parte de la PC — Quitar deja el servidor contestando «no emparejado» hasta cerrar Iridium, y el QR con qrcode-generator
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** frente Android
+- **Hito o paso:** AN-I1 (la parte de la PC)
+- **Estado:** vigente
+
+**Contexto:** Al construir el servidor del celular y Ajustes › Celular (D-255) quedaban detalles chicos que el diseño técnico no fijaba: qué pasa con el servidor al quitar el celular o cuando vence el código, con qué se dibuja el QR y desde qué páginas acepta pedidos.
+
+**Decisión:** 1. Quitar borra la huella y corta la conexión de eventos al instante, pero el servidor y su publicación siguen hasta cerrar Iridium: el celular quitado recibe «no emparejado» y vuelve a Emparejar, en vez de creer que la PC está apagada. Al abrir sin celular, no arranca y deja de publicar si había quedado publicado. 2. Un código vencido o gastado (cinco intentos) deja el servidor abierto, para que la app diga «El código venció»; Cancelar sí lo cierra si no hay celular. 3. El QR se arma con `qrcode-generator` 2.0.4 (MIT, sin dependencias, versión fija) con el margen de cuatro módulos; se verificó leyéndolo con otro lector. 4. Acepta pedidos sin `Origin` (lo nativo) o de la página de la app (`https://localhost`, `capacitor://localhost`, `http://localhost`); otra página, 403. 5. Pasados 20 rechazos en un minuto, todo lo que no traiga la clave buena contesta 429 hasta el minuto siguiente. 6. Las pruebas no tocan el Tailscale de verdad: con datos aparte es como si no estuviera, y `IRIDIUM_TAILSCALE=falso` lo simula conectado.
+
+**Motivo:** Que la app del celular sepa siempre por qué no entra (quitado, código vencido) en vez de ver una PC que no responde, sin abrir nada antes de que el usuario toque Emparejar.
+
+**Consecuencias:** `modulos/android/diseno-tecnico.md` lo dice en Emparejar y Seguridad. La app (siguiente paso de AN-I1) trata 401 «no-emparejado» como volver a Emparejar, 410 como código vencido, 400 «equivocado» como código mal escrito y 409 como «ya hay un celular».

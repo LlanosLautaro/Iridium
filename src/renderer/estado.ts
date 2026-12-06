@@ -45,6 +45,7 @@ export type SeccionAjustes =
   | 'capacidades'
   | 'apariencia'
   | 'notificaciones'
+  | 'celular'
   | 'proyectos'
   | 'git'
   | 'acerca'

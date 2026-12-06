@@ -22,6 +22,7 @@ import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
 import { Revision } from './app/revision/recibir'
+import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
@@ -64,6 +65,7 @@ import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
 import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
+import { tailscaleDeLaPc, tailscaleFalso } from './infra/tailscale'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -974,6 +976,17 @@ if (pasarALaInstalada) {
         },
         registrar: (t) => registro.escribir(t),
       }),
+      // El celular (frente Android, D-255). Las pruebas no tocan el Tailscale de verdad: con datos aparte, sin
+      // IRIDIUM_TAILSCALE, es como si no estuviera; con `falso`, conectado (`infra/tailscale.ts`).
+      celular: {
+        archivo: join(carpetaDatos, 'celular.json'),
+        tailscale:
+          process.env.IRIDIUM_TAILSCALE || process.env.IRIDIUM_DATOS
+            ? tailscaleFalso(process.env.IRIDIUM_TAILSCALE ?? 'no')
+            : tailscaleDeLaPc(),
+        puerto: Number(process.env.IRIDIUM_CELULAR_PUERTO) || PUERTO_CELULAR,
+        version: app.getVersion(),
+      },
       ...(process.env.IRIDIUM_APAGAR_SEG
         ? { apagarCuentaMs: Number(process.env.IRIDIUM_APAGAR_SEG) * 1000 }
         : {}),

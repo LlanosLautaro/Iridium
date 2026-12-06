@@ -8,6 +8,7 @@ import { Icono } from '../ui/Icono'
 import { AcercaDe } from './ajustes/AcercaDe'
 import { Apariencia } from './ajustes/Apariencia'
 import { Capacidades } from './ajustes/Capacidades'
+import { Celular } from './ajustes/Celular'
 import { EsteProyecto } from './ajustes/EsteProyecto'
 import { Git } from './ajustes/Git'
 import { Ia } from './ajustes/Ia'
@@ -37,6 +38,7 @@ const SECCIONES_AJUSTES: {
   { id: 'capacidades', nombre: 'Capacidades', Vista: Capacidades },
   { id: 'apariencia', nombre: 'Apariencia', Vista: Apariencia },
   { id: 'notificaciones', nombre: 'Notificaciones', Vista: Notificaciones },
+  { id: 'celular', nombre: 'Celular', Vista: Celular },
   { id: 'proyectos', nombre: 'Proyectos', Vista: Proyectos },
   { id: 'git', nombre: 'Git', Vista: Git },
   { id: 'acerca', nombre: 'Acerca de', Vista: AcercaDe },

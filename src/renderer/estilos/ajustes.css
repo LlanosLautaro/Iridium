@@ -340,3 +340,47 @@
   margin-top: var(--esp-2);
   align-self: flex-start;
 }
+
+/* Ajustes › Celular (frente Android, maquetas movil-emparejar-pc y movil-emparejado-pc): el QR para escanear y, al
+   lado, el código para escribir con su cuenta atrás y el nombre de la PC. El QR va oscuro sobre claro: así lo leen las
+   cámaras. */
+.ajuste .emparejando {
+  display: flex;
+  gap: var(--esp-5);
+  align-items: center;
+}
+.ajuste .qr-celular {
+  width: 152px;
+  height: 152px;
+  border-radius: var(--radio-bloque);
+  background: var(--texto);
+  color: var(--fondo);
+  flex: none;
+}
+.ajuste .qr-celular svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ajuste .codigo-pc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  align-items: flex-start;
+}
+.ajuste .codigo-pc .letras {
+  font: 500 var(--tam-grande) / 1 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--texto);
+}
+.ajuste .codigo-pc .nombre-pc {
+  display: block;
+  white-space: nowrap;
+  font-family: var(--mono);
+  color: var(--texto-2);
+  user-select: all;
+}
+.ajuste .fila-quitar {
+  display: flex;
+  gap: var(--esp-2);
+}

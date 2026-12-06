@@ -5,6 +5,7 @@ import { type BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { z } from 'zod'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
+import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
 import type { Changelog } from '../../compartido/novedades'
@@ -130,6 +131,7 @@ import {
   prepararCarpetaIridium,
   reenlazarSkills,
 } from '../infra/carpeta-iridium'
+import { archivoCelular } from '../infra/celular'
 import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
@@ -164,11 +166,13 @@ import {
   subirRespuestas,
   traerDelRemoto,
 } from '../infra/sincronia'
+import type { Tailscale } from '../infra/tailscale'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
 import { Anfitrion } from '../plugins/anfitrion'
 import { abrirPaginaElectron, vistasDePlugins } from '../plugins/pagina'
+import { Celular } from '../puente/celular'
 import {
   ArchivoMaqueta,
   CambioPreferencias,
@@ -319,6 +323,11 @@ export interface Servicios {
   copias?: string
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar (y de cerrar, T-186), en vez de un minuto. */
   apagarCuentaMs?: number
+  /**
+   * El celular (frente Android, D-255): `celular.json`, Tailscale y el puerto del servidor (`PUERTO_CELULAR`; en las
+   * pruebas, `IRIDIUM_CELULAR_PUERTO`). Sin esto, Ajustes › Celular dice que no está.
+   */
+  celular?: { archivo: string; tailscale: Tailscale; puerto: number; version: string }
 }
 
 /** Cerrar cuando termine (T-186): la cuenta antes de cerrar, para ver el aviso y poder frenarlo. */
@@ -581,9 +590,31 @@ export function registrarPuente(s: Servicios): Puente {
     if (texto !== ultimaEnviada) {
       ultimaEnviada = texto
       enviar(CANALES.proyectosCambiaron, l)
+      celular?.avisar({ que: 'proyectos' })
     }
     return l
   }, PAUSA_LISTA_MS)
+
+  // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
+  const celular = s.celular
+    ? new Celular({
+        archivo: archivoCelular(s.celular.archivo),
+        tailscale: s.celular.tailscale,
+        puerto: s.celular.puerto,
+        version: s.celular.version,
+        proyectos: async () => ultimaLista ?? (await listar()),
+        alCambio: (e) => enviar(CANALES.celularCambio, e),
+        registrar: (t) => s.registro.escribir(t),
+      })
+    : null
+  void celular
+    ?.arrancar()
+    .catch((e) => s.registro.escribir(`Celular: no arrancó: ${e instanceof Error ? e.message : String(e)}`))
+  const sinCelular = (): EstadoCelular => ({ tipo: 'sin-tailscale', motivo: 'sin-instalar' })
+  ipcMain.handle(CANALES.celular, () => celular?.estado() ?? sinCelular())
+  ipcMain.handle(CANALES.celularEmparejar, () => celular?.emparejar() ?? sinCelular())
+  ipcMain.handle(CANALES.celularCancelar, () => celular?.cancelar() ?? sinCelular())
+  ipcMain.handle(CANALES.celularQuitar, () => celular?.quitar() ?? sinCelular())
 
   /**
    * La ventana solo puede nombrar un proyecto de la carpeta de proyectos (una carpeta hija que exista) o una de las
@@ -2177,6 +2208,7 @@ export function registrarPuente(s: Servicios): Puente {
     },
     vistasPlugins,
     cerrar() {
+      void celular?.cerrar()
       arranque.cerrar()
       avance.cerrar()
       apagado.cerrar()

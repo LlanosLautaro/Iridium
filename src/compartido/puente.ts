@@ -6,6 +6,7 @@ import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
 import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
+import type { EstadoCelular } from './celular'
 import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
@@ -1371,6 +1372,11 @@ export const CANALES = {
   apagar: 'apagar:leer',
   apagarPoner: 'apagar:poner',
   apagarCambio: 'apagar:cambio',
+  celular: 'celular:leer',
+  celularEmparejar: 'celular:emparejar',
+  celularCancelar: 'celular:cancelar',
+  celularQuitar: 'celular:quitar',
+  celularCambio: 'celular:cambio',
   cerrarAlTerminar: 'cerrar-al-terminar:leer',
   cerrarAlTerminarPoner: 'cerrar-al-terminar:poner',
   cerrarAlTerminarCambio: 'cerrar-al-terminar:cambio',
@@ -1488,6 +1494,15 @@ export interface ApiIridium {
   /** Arma o desarma el apagado al terminar (el botón de la conversación, Cancelar en el aviso). */
   ponerApagar(armado: boolean): Promise<void>
   alCambiarApagar(escuchar: (e: EstadoApagar) => void): () => void
+  /** Ajustes › Celular (frente Android, D-255): Tailscale, el código a la vista o el celular emparejado. */
+  celular(): Promise<EstadoCelular>
+  /** Emparejar un celular: abre el servidor, lo publica en tu red y muestra un código por cinco minutos. */
+  emparejarCelular(): Promise<EstadoCelular>
+  /** Cancelar: borra el código. */
+  cancelarEmparejar(): Promise<EstadoCelular>
+  /** Quitar el celular: le corta el acceso al instante. */
+  quitarCelular(): Promise<EstadoCelular>
+  alCambiarCelular(escuchar: (e: EstadoCelular) => void): () => void
   /** Cerrar cuando termine (T-186): si está armado, cuántas faltan y la cuenta antes de cerrar. */
   cerrarAlTerminar(): Promise<EstadoApagar>
   /**
