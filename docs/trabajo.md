@@ -1021,8 +1021,9 @@ En la sección Revisión de un proyecto, la nota de un comentario no se puede co
 Hecho el 2026-12-05: en el detalle de un comentario, **Corregir** cambia la nota y la historia lo dice; **Eliminar**, en la fila o en el detalle, pregunta antes y lo manda con su captura a la papelera de Windows. El número del eliminado no se vuelve a usar (D-285).
 
 ## T-196 — Al abrir Iridium, las tarjetas con su nombre real
-Estado: pendiente · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-05 · Origen: R-157, T-187 · Tamaño: mediano, sola
 Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomodan cuando se lee la ficha. Tienen que salir con el nombre de la ficha desde el primer cuadro (por ejemplo, recordando la última lista), sin saltos. Lo de acelerar el arranque sigue en T-187.
+Hecho el 2026-12-06 (D-296): Iridium recuerda la última lista y al abrir la muestra enseguida, con el nombre, el ícono y el lugar de cada tarjeta y las pestañas con su nombre, mientras lee la de verdad (de 5 a 20 s), que la reemplaza al llegar. Se prueba en Q-436.
 
 ## T-197 — El enjambre: todos los proyectos a la vez
 Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-05

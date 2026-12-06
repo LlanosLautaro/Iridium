@@ -39,6 +39,7 @@ function escuchar<T>(canal: string, f: (dato: T) => void): () => void {
 const api: ApiIridium = {
   version,
   listarProyectos: () => ipcRenderer.invoke(CANALES.listarProyectos),
+  listaRecordada: () => ipcRenderer.invoke(CANALES.listaRecordada),
   alCambiarProyectos: (f) => escuchar<ListaProyectos>(CANALES.proyectosCambiaron, f),
   elegirCarpeta: () => ipcRenderer.invoke(CANALES.elegirCarpeta),
   mudar: () => ipcRenderer.invoke(CANALES.mudar),

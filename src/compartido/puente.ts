@@ -1279,6 +1279,7 @@ export type ResultadoPrenderPlugin = { tipo: 'ok' } | { tipo: 'cambio' } | { tip
 
 export const CANALES = {
   listarProyectos: 'proyectos:listar',
+  listaRecordada: 'proyectos:recordada',
   proyectosCambiaron: 'proyectos:cambiaron',
   elegirCarpeta: 'proyectos:elegir-carpeta',
   mudar: 'iridium:mudar',
@@ -1492,6 +1493,8 @@ export type ResultadoPlanEliminar = { tipo: 'ok'; plan: PlanEliminacion } | { ti
 export interface ApiIridium {
   version: string
   listarProyectos(): Promise<ListaProyectos>
+  /** La lista del último uso, para mostrarla al instante al abrir mientras se lee la de verdad (T-196); null sin ella. */
+  listaRecordada(): Promise<ListaProyectos | null>
   /** Avisa cuando cambia un `.proyecto.json`, un `estado.md` o una respuesta, con la lista ya releída. */
   alCambiarProyectos(escuchar: (lista: ListaProyectos) => void): () => void
   /** Abre el cuadro para elegir la carpeta de proyectos; null si se cancela. */

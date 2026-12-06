@@ -147,6 +147,7 @@ import { leerTextoMetadatos } from '../infra/escritura'
 import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
+import type { ArchivoListaRecordada } from '../infra/lista-recordada'
 import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
@@ -235,6 +236,8 @@ export interface Servicios {
   sesiones: ArchivoSesiones
   borradores: ArchivoBorradores
   escritos: ArchivoEscritos
+  /** La última lista de proyectos, para mostrarla al instante al abrir (T-196). Sin esto, la ventana espera la lista. */
+  listaRecordada?: ArchivoListaRecordada
   /** Las fotos del chat: leerlas, achicarlas, sus miniaturas y las pegadas (frente Paridad, PA-I2). */
   fotos: Fotos
   motor: Motor
@@ -515,7 +518,11 @@ export function registrarPuente(s: Servicios): Puente {
     enDisco = await prepararCarpetaIridium(iridium, !mudando && (await existeCarpeta(actual)), antes)
     if (raizActual !== actual) recuerdo.olvidarTodo()
     raizActual = actual
+    // Solo para las pruebas (T-196): la lista tarda esos ms de más, como con muchos proyectos al abrir.
+    const demora = Number(process.env.IRIDIUM_LISTA_MS ?? 0)
+    if (demora > 0) await new Promise((r) => setTimeout(r, demora))
     const lista = await listarProyectos(actual, iridium, enDisco, recuerdo)
+    void s.listaRecordada?.guardar(lista)
     // Cambiaron los proyectos (o es la primera lista): la actualización automática los mira ya, no al minuto.
     const rutas = (l: ListaProyectos | null) =>
       l?.tipo === 'lista' ? l.proyectos.map((p) => p.ruta).join('|') : ''
@@ -1307,6 +1314,8 @@ export function registrarPuente(s: Servicios): Puente {
   )
 
   ipcMain.handle(CANALES.listarProyectos, () => listar())
+  // La lista del último uso (T-196): la ventana la muestra mientras lee la de verdad.
+  ipcMain.handle(CANALES.listaRecordada, async () => (await s.listaRecordada?.leer(await raiz())) ?? null)
 
   ipcMain.handle(CANALES.elegirCarpeta, async () => {
     const v = s.ventana()

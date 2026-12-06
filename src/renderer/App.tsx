@@ -27,6 +27,14 @@ function useConexion() {
   const consolaAbierta = usarEstado((s) => s.consolaAbierta)
   useEffect(() => {
     const api = window.iridium
+    // Mientras se lee la lista (de 5 a 20 s con muchos proyectos), la del último uso, con el nombre y el ícono de cada
+    // ficha en su lugar (T-196); la de verdad la reemplaza al llegar.
+    void api
+      .listaRecordada()
+      .then((l) => {
+        if (l && usarEstado.getState().lista === null) ponerLista(l)
+      })
+      .catch(() => {})
     // Con las preferencias y la lista, se vuelve al proyecto que estaba abierto al cerrar (D-060).
     void Promise.all([
       api.leerPreferencias().then(ponerPreferencias),

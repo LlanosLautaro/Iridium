@@ -219,6 +219,7 @@
 | D-293 | 2026-12-06 | Ideas | 10; Ideas, T-76 | La vista previa de un enlace pegado: una cita en la nota y la imagen guardada con la idea | vigente |
 | D-294 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Cómo se mide lo que gasta cada tamaño de paso del avance solo | vigente |
 | D-295 | 2026-12-06 | Tienda | Tienda, paso 5 (diseño técnico) | Tienda: el diseño técnico — catálogo con índice de una pieza, versión de latest.yml, publicar con un clon y el repaso con su propio 7-Zip | vigente |
+| D-296 | 2026-12-06 | general | 10 | Al abrir, la grilla y las pestañas muestran la última lista recordada | vigente |
 
 ---
 
@@ -4951,3 +4952,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Sin la API no hay límite de 60 pedidos por hora que se gaste; leer la versión de latest.yml cumple que una versión nueva no obligue a publicar otra vez; el clon con git reutiliza la sesión que ya existe (D-081) sin guardar claves; llevar el 7-Zip evita depender de la caché de electron-builder.
 
 **Consecuencias:** Iridium suma un binario de 7-Zip (LGPL, como programa aparte) y crece unos MB. Una versión nueva de una app sale sin pasar por el repaso de la tienda: cómo se cubre, en una pregunta al usuario. Si algún día entran apps de otras personas (3.B), se revisa la huella y quién publica.
+
+## D-296 — Al abrir, la grilla y las pestañas muestran la última lista recordada
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-196 (R-157): al abrir Iridium, leer la lista de proyectos tarda de 5 a 22 s (los registros del 2026-12-05 y 06: el control y git de cada proyecto). Mientras tanto la grilla mostraba siluetas y las pestañas el nombre de la carpeta (la de Iridium, «Centro de Desarrollo»), que cambiaba al de la ficha al llegar la lista.
+
+**Opciones consideradas:**
+1. Recordar la última lista entera en los datos de Iridium y mostrarla al instante (elegida: nombre, ícono, lugar y cuentas como quedaron; sin saltos)
+2. Una primera lista rápida solo con las fichas, sin control ni git: el nombre sale bien, pero las cuentas y los avisos aparecen después y las tarjetas cambian de lugar por el último cambio
+3. Esperar la lista como antes y nombrar las pestañas con la carpeta: lo que se quería sacar
+
+**Decisión:** Cada lista leída se guarda en `lista-recordada.json` de la carpeta de datos (solo si cambió, sin frenar nada). Al abrir, la ventana pide la recordada y, si todavía no llegó la de verdad, la muestra; la de verdad la reemplaza al llegar. Solo vale para la misma carpeta de proyectos; rota o de otra forma, se espera la lista como antes.
+
+**Motivo:** Sale con el nombre de la ficha desde el primer cuadro y sin reacomodarse, sin tocar cómo se lee la lista (acelerarla sigue en T-187).
+
+**Consecuencias:** Durante esos segundos, las cuentas de preguntas y los avisos de cada tarjeta son los del último uso; un proyecto borrado entre medio se ve hasta que llega la lista. Para las pruebas, `IRIDIUM_LISTA_MS` demora la lista. Pruebas: tests/t196-lista-recordada.test.ts (5) y tests/e2e/t196-nombre-real.spec.ts.

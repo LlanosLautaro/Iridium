@@ -49,6 +49,7 @@ import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { imagenesElectron } from './infra/imagenes'
+import { ArchivoListaRecordada } from './infra/lista-recordada'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
@@ -898,6 +899,7 @@ if (pasarALaInstalada) {
       sesiones: new ArchivoSesiones(join(carpetaDatos, 'sesiones.json')),
       borradores: new ArchivoBorradores(join(carpetaDatos, 'borradores.json')),
       escritos,
+      listaRecordada: new ArchivoListaRecordada(join(carpetaDatos, 'lista-recordada.json')),
       fotos,
       motor: crearMotor(),
       // Codex se arma dentro de crearMotor: se lo busca al pedir.
