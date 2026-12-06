@@ -1455,6 +1455,7 @@ export const CANALES = {
   guardarIdea: 'proyecto:guardar-idea',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
   vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
+  vistaDeEnlaceAnotado: 'proyecto:vista-enlace-anotado',
   imagenDelPortapapeles: 'portapapeles:imagen',
   borrarIdea: 'proyecto:borrar-idea',
   moverIdea: 'proyecto:mover-idea',
@@ -1859,6 +1860,11 @@ export interface ApiIridium {
    * imagen, y guarda la imagen en `docs/ideas/T-n/`. Sin vista previa, `nada` (no escribe nada).
    */
   vistaDeEnlaceIdea(ruta: string, codigo: string, url: string): Promise<VistaDeEnlace>
+  /**
+   * La vista previa de un enlace para revisar recién anotado (T-215): la baja y la guarda en su nota, para su renglón.
+   * Una vez; sin vista previa, `nada`.
+   */
+  vistaDeEnlaceAnotado(ruta: string, codigo: string): Promise<VistaDeEnlace>
   /** La imagen del portapapeles de Windows, para cuando el pegado no la trae a la ventana (Q-189). Solo lee. */
   imagenDelPortapapeles(): Promise<ImagenDelPortapapeles>
   /** Borra una idea del usuario o un enlace, con su nota y sus imágenes (ID-8). */

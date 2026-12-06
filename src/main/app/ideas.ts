@@ -4,6 +4,7 @@
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type {
+  DeQuienIdea,
   EstadoDesdeIdeas,
   IdeasDeProyecto,
   IdeasProyecto,
@@ -11,7 +12,7 @@ import type {
   NotaIdea,
   ResultadoIdea,
 } from '../../compartido/ideas'
-import { diaDe, escribirNotas, type ImagenPegada } from '../../compartido/notas'
+import { diaDe, escribirNotas, type ImagenPegada, leerNotas, type Vista } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 import { tieneFramework } from '../core/control'
 import {
@@ -139,7 +140,54 @@ export async function ideasDeProyecto(lugar: string | LugarIdeas): Promise<Ideas
     const texto = (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? ''
     const nombres = await readdir(notasEn(l)).catch(() => [] as string[])
     const conNota = new Set(nombres.flatMap((n) => /^(T-\d+)\.md$/.exec(n)?.[1] ?? []))
-    return { tipo: 'ok', ideas: ideasDe(leerTrabajo(texto).items, conNota) }
+    const ideas = ideasDe(leerTrabajo(texto).items, conNota)
+    // Un enlace con su vista previa (T-215): la tarjeta va en su nota, con la imagen guardada con él.
+    for (const i of ideas)
+      if (i.de === 'enlace' && conNota.has(i.codigo)) {
+        const v = await vistaGuardada(l, i.codigo)
+        if (v) i.vista = v
+      }
+    return { tipo: 'ok', ideas }
+  } catch (e) {
+    return { tipo: 'error', mensaje: motivo(e) }
+  }
+}
+
+/** La vista previa guardada en la nota de un enlace (T-215), con la imagen como `data:`; null si no tiene. */
+async function vistaGuardada(l: LugarIdeas, codigo: string): Promise<IdeaVista['vista'] | null> {
+  const texto = (await leerSiExiste(l.carpeta, `${l.notas}/${codigo}.md`).catch(() => null))?.texto ?? ''
+  const v = leerNotas(texto).find((b): b is Vista => b.tipo === 'vista')
+  if (!v) return null
+  const imagenes = v.imagen ? await imagenesDe(notasEn(l), texto, (r) => esImagenEn(codigo, r)) : {}
+  return { titulo: v.titulo, descripcion: v.descripcion, imagen: (v.imagen && imagenes[v.imagen]) || null }
+}
+
+/**
+ * La dirección de un enlace para revisar que todavía no tiene vista previa (T-215); null si es una idea, si no está o
+ * si ya tiene nota (la vista previa se trae una vez, al anotarlo).
+ */
+export async function enlaceSinVista(lugar: string | LugarIdeas, codigo: string): Promise<string | null> {
+  const l = lugarDe(lugar)
+  if (await sinFramework(l)) return null
+  const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
+  if (typeof i === 'string' || i.de !== 'enlace' || !i.enlace) return null
+  const nota = await readFile(rutaNota(l, codigo), 'utf8').catch(() => null)
+  return nota === null ? i.enlace : null
+}
+
+/** Guarda la vista previa de un enlace para revisar en su nota (T-215): `docs/ideas/T-n.md`, con el formato de T-76. */
+export async function guardarVistaDeEnlace(
+  lugar: string | LugarIdeas,
+  codigo: string,
+  vista: Vista,
+): Promise<ResultadoIdea> {
+  const l = lugarDe(lugar)
+  try {
+    const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
+    if (typeof i === 'string') return { tipo: 'error', mensaje: i }
+    if (i.de !== 'enlace') return { tipo: 'error', mensaje: `${codigo} no es un enlace para revisar` }
+    await escribirNota(l, codigo, escribirNotas([vista]))
+    return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -280,6 +328,8 @@ export async function pegarImagenIdea(
   mime: string,
   base64: string,
   hoy = new Date(),
+  /** De quién puede ser: desde la ventana, solo del usuario; la vista previa de un enlace (T-215) suma los enlaces. */
+  acepta: readonly DeQuienIdea[] = ['usuario'],
 ): Promise<ImagenPegada> {
   const l = lugarDe(lugar)
   try {
@@ -287,7 +337,7 @@ export async function pegarImagenIdea(
     if (sin) return { tipo: 'error', mensaje: sin }
     const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
     if (typeof i === 'string') return { tipo: 'error', mensaje: i }
-    if (i.de !== 'usuario')
+    if (!acepta.includes(i.de))
       return { tipo: 'error', mensaje: 'solo las ideas del usuario se escriben desde Ideas' }
     return await guardarImagenPegada(notasEn(l), codigo, mime, base64, hoy)
   } catch (e) {

@@ -1057,7 +1057,8 @@ Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen:
 Lanzado con el período de 5 horas al 65 %, tomó solo un paso chico de otro proyecto y dejó afuera los medianos y grandes de Iridium sin decir por qué (un mediano pide más del 40 % libre). El cartel del enjambre podría decir «N pasos esperan a que se libere el uso, a las HH:MM» y, si lo dejás, tomarlos solo cuando se libere.
 
 ## T-204 — La vista previa en un enlace para revisar
-Estado: nueva · Idea: IA · Frente: Ideas · Fecha: 2026-12-06 · Origen: T-76
+Estado: hecho · Idea: IA · Frente: Ideas · Fecha: 2026-12-06 · Origen: T-76
+Hecho el 2026-12-06 con T-215: el renglón de un enlace para revisar muestra la imagen y el título del sitio.
 T-76 la trajo a la nota de una idea abierta. En el campo de arriba, una dirección sola no es una idea sino un enlace para revisar (un renglón, sin nota): podría llevar la imagen chica del sitio a la izquierda y su título en lugar del nombre sacado de la dirección. Chico a mediano; necesita ver cómo queda en la lista.
 
 ## T-205 — Los mensajes de commit publicados nombran otros proyectos
@@ -1097,8 +1098,9 @@ Estado: pendiente · Frente: Novedades · Fecha: 2026-12-06 · Origen: Q-428
 El usuario (Q-428): Novedades no debería ser un registro de commits (para eso está Git): tiene que mostrar exactamente lo mismo que el cartel «Mientras no estabas», pero quedarse y verse más cómodo por ser más ancho, útil cuando hubo mucho avance.
 
 ## T-215 — La vista previa también en las ideas de enlace
-Estado: pendiente · Frente: Ideas · Fecha: 2026-12-06 · Origen: Q-429
+Estado: hecho · Frente: Ideas · Fecha: 2026-12-06 · Origen: Q-429
 El usuario (Q-429): al pegar un enlace, la idea pasa a «para revisar» (Idea: enlace) y no se ve la tarjeta con la miniatura. La vista previa de T-76 tiene que verse también en esas ideas. Después, volver a probar las otras tres casillas de Q-429 (sigue al reabrir, el clic abre el enlace, la ✕ la saca).
+Hecho el 2026-12-06: al anotar un enlace en el campo de arriba, Iridium trae la vista previa del sitio y su renglón muestra la imagen, el título y la descripción; un clic sigue abriendo el enlace. Se prueba en Q-438, con las casillas que faltaban de Q-429.
 
 ## T-216 — Guías de cada sección desde Ajustes
 Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424

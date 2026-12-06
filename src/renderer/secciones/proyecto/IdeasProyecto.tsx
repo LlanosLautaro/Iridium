@@ -120,6 +120,9 @@ function Senal({ idea }: { idea: IdeaVista }) {
 }
 
 function IconoIdea({ idea }: { idea: IdeaVista }) {
+  // Un enlace con vista previa (T-215) lleva la imagen del sitio en lugar del ícono.
+  if (idea.de === 'enlace' && idea.vista?.imagen)
+    return <img className="idp-miniatura" src={idea.vista.imagen} alt="" draggable={false} />
   if (idea.de === 'enlace')
     return (
       <span className="icono-fila">
@@ -374,6 +377,11 @@ export function IdeasProyecto({
     setFallo(null)
     setEscrito('')
     setPegadas([])
+    // Un enlace para revisar trae su vista previa (T-215) después de anotarlo: llega sola a su renglón, o no llega.
+    void window.iridium.vistaDeEnlaceAnotado(en, r.codigo).then(
+      (v) => v.tipo === 'ok' && en === ruta && void leer(),
+      () => undefined,
+    )
     // Anotada en otro proyecto (ID-7): no está en esta lista; se avisa con Ver.
     if (en !== ruta) {
       setHecho({ texto: `Anotada en ${tarjetaDe(lista, en)?.nombre ?? 'el proyecto'}`, ruta: en })
@@ -540,11 +548,16 @@ export function IdeasProyecto({
   const fila = (idea: IdeaVista) => {
     const enlace = idea.de === 'enlace'
     const sitio = idea.enlace ? sitioDe(idea.enlace) : null
-    const detalle = enlace ? [sitio ?? idea.enlace, primeraLinea(idea.texto)].filter(Boolean).join(' · ') : ''
+    // Con vista previa (T-215), el título del sitio y su descripción, si no se escribió una.
+    const vista = enlace ? idea.vista : undefined
+    const detalle = enlace
+      ? [sitio ?? idea.enlace, primeraLinea(idea.texto) || vista?.descripcion].filter(Boolean).join(' · ')
+      : ''
     const clases = [
       'fila',
       'idp-item',
       enlace ? 'con-detalle' : '',
+      vista?.imagen ? 'con-miniatura' : '',
       idea.codigo === abierta ? 'abierta' : '',
       !enlace && idea.estado === 'aprobada' ? 'idp-aprobada' : '',
       !enlace && idea.estado === 'rechazada' ? 'idp-rechazada' : '',
@@ -569,7 +582,7 @@ export function IdeasProyecto({
         >
           <IconoIdea idea={idea} />
           <span className="principal-fila">
-            <span className="titulo-fila">{idea.titulo}</span>
+            <span className="titulo-fila">{vista?.titulo ?? idea.titulo}</span>
             {detalle && <span className="detalle">{detalle}</span>}
           </span>
           {!enlace && meta}

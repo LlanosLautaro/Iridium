@@ -128,6 +128,7 @@
   --ancho-globo: 280px; /* lo más ancho del texto de la «i» */
   --ancho-vista: 480px; /* lo más ancho de la vista previa de un enlace en una nota (PZ-17) */
   --ancho-vista-imagen: 120px; /* la imagen del sitio en la vista previa de un enlace (PZ-17) */
+  --ancho-miniatura: 64px; /* la imagen del sitio en el renglón de un enlace para revisar (T-215) */
 
   /* Sombras: solo lo que flota */
   --sombra-menu: 0 0 0 1px #2a2a2d, 0 10px 28px #00000099; /* menús y listas que se abren */

@@ -90,7 +90,7 @@ import { SubidaDeRespuestas } from '../app/subida'
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
-import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
+import { paraLaVista, vistaDeEnlaceAnotado, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
@@ -1972,6 +1972,10 @@ export function registrarPuente(s: Servicios): Puente {
       DireccionWeb.parse(url),
       paraLaVista(s.fotos.imagenes),
     ),
+  )
+  // La de un enlace para revisar recién anotado (T-215): la dirección la lee de su `T-n`.
+  ipcMain.handle(CANALES.vistaDeEnlaceAnotado, async (_, ruta: unknown, codigo: unknown) =>
+    vistaDeEnlaceAnotado(await lugar(ruta), CodigoIdea.parse(codigo), paraLaVista(s.fotos.imagenes)),
   )
   ipcMain.handle(CANALES.imagenDelPortapapeles, () => leerImagenDelPortapapeles())
   ipcMain.handle(CANALES.borrarIdea, async (_, ruta: unknown, codigo: unknown) =>

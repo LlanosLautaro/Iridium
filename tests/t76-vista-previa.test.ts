@@ -1,13 +1,19 @@
 // T-76: la vista previa de un enlace pegado en una idea. El formato en la nota (ida y vuelta), leer la página del sitio,
 // a qué direcciones se puede pedir, bajar la página y la imagen con un `fetch` de prueba, y el caso de uso en el disco
 // (la imagen queda con la idea; sin vista previa no se escribe nada).
-import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { escribirNotas, leerNotas } from '../src/compartido/notas'
+import { anotarIdea, ideasDeProyecto } from '../src/main/app/ideas'
 import { imagenesDe } from '../src/main/app/notas'
-import { imagenParaGuardar, type ParaLaVista, vistaDeEnlaceIdea } from '../src/main/app/vista-previa'
+import {
+  imagenParaGuardar,
+  type ParaLaVista,
+  vistaDeEnlaceAnotado,
+  vistaDeEnlaceIdea,
+} from '../src/main/app/vista-previa'
 import { notaConOtroCodigo } from '../src/main/core/ideas'
 import { codificacionDe, leerVistaPrevia, sePuedePedir, sinEntidades } from '../src/main/core/vista-previa'
 import type { Imagenes } from '../src/main/infra/fotos'
@@ -348,6 +354,48 @@ Estado: nueva · Idea: IA · Fecha: 2026-12-06
       tipo: 'nada',
       motivo: 'sin internet',
     })
+    expect(await enIdeas()).toEqual([])
+  })
+
+  // T-215: un enlace para revisar trae su vista previa al anotarlo, guardada en su nota, y su renglón la muestra.
+  it('un enlace anotado guarda su tarjeta en la nota y la lista la trae con la imagen', async () => {
+    const a = await anotarIdea(carpeta, 'https://github.com/tldraw/tldraw')
+    expect(a.tipo).toBe('ok')
+    if (a.tipo !== 'ok') return
+    const r = await vistaDeEnlaceAnotado(carpeta, a.codigo, con(OG))
+    expect(r).toMatchObject({
+      tipo: 'ok',
+      vista: { titulo: 'tldraw', url: 'https://github.com/tldraw/tldraw' },
+    })
+    const nota = await readFile(join(carpeta, 'docs', 'ideas', `${a.codigo}.md`), 'utf8')
+    expect(
+      nota.startsWith(`> [tldraw](https://github.com/tldraw/tldraw)\n> Una pizarra\n> ![](${a.codigo}/`),
+    ).toBe(true)
+    const l = await ideasDeProyecto(carpeta)
+    expect(l.tipo).toBe('ok')
+    if (l.tipo !== 'ok') return
+    const enlace = l.ideas.find((i) => i.codigo === a.codigo)
+    expect(enlace?.vista).toEqual({
+      titulo: 'tldraw',
+      descripcion: 'Una pizarra',
+      imagen: `data:image/jpeg;base64,${Buffer.from('jpeg-chica').toString('base64')}`,
+    })
+    // El título del renglón en trabajo.md no cambia: lo que lee la IA es el de siempre, con la tarjeta en la nota.
+    expect(enlace?.titulo).toBe('tldraw/tldraw')
+    // Una vez: con la nota ya escrita no se vuelve a pedir.
+    expect(await vistaDeEnlaceAnotado(carpeta, a.codigo, con(OG))).toMatchObject({ tipo: 'nada' })
+  })
+
+  it('un enlace sin vista previa queda sin nota, y una idea no la pide', async () => {
+    const a = await anotarIdea(carpeta, 'https://e.com/')
+    if (a.tipo !== 'ok') throw new Error(a.mensaje)
+    expect(await vistaDeEnlaceAnotado(carpeta, a.codigo, con('<body>nada</body>'))).toMatchObject({
+      tipo: 'nada',
+    })
+    expect(await readdir(join(carpeta, 'docs', 'ideas')).catch(() => [])).toEqual([])
+    const l = await ideasDeProyecto(carpeta)
+    expect(l.tipo === 'ok' && l.ideas.find((i) => i.codigo === a.codigo)?.vista).toBeUndefined()
+    expect(await vistaDeEnlaceAnotado(carpeta, 'T-1', con(OG))).toMatchObject({ tipo: 'nada' })
     expect(await enIdeas()).toEqual([])
   })
 

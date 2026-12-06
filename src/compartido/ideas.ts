@@ -40,6 +40,11 @@ export interface IdeaVista {
   texto: string
   /** Si tiene nota en `docs/ideas/T-n.md` (solo las del usuario). */
   conNota: boolean
+  /**
+   * La vista previa de un enlace para revisar (T-215), guardada en su nota al anotarlo: el título y la descripción del
+   * sitio y su imagen como `data:`. Falta si no tiene.
+   */
+  vista?: { titulo: string; descripcion: string | null; imagen: string | null }
 }
 
 export const FILTROS_IDEAS = [

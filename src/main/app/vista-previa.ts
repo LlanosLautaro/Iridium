@@ -1,12 +1,14 @@
 // La vista previa de un enlace pegado en una idea abierta (T-76): Iridium baja la página que se pegó, lee su título, su
 // descripción y su imagen, y guarda la imagen con la idea (`docs/ideas/T-n/`, como una imagen pegada) para que la
 // tarjeta se vea sin internet. Si el sitio no da nada o no responde, no se escribe nada y queda la Etiqueta de enlace.
+
+import type { DeQuienIdea } from '../../compartido/ideas'
 import type { VistaDeEnlace } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 import { leerVistaPrevia } from '../core/vista-previa'
 import type { Imagenes } from '../infra/fotos'
 import { traerImagen, traerPagina } from '../infra/vista-previa'
-import { type LugarIdeas, pegarImagenIdea } from './ideas'
+import { enlaceSinVista, guardarVistaDeEnlace, type LugarIdeas, pegarImagenIdea } from './ideas'
 import { motivo } from './visor'
 
 /** El lado más largo de la imagen guardada: la tarjeta la muestra chica. */
@@ -38,6 +40,8 @@ export async function vistaDeEnlaceIdea(
   codigo: string,
   url: string,
   con: ParaLaVista,
+  /** De quién es la idea: la abierta, del usuario; un enlace para revisar (T-215), `enlace`. */
+  de: DeQuienIdea = 'usuario',
 ): Promise<VistaDeEnlace> {
   let pagina: { html: string; url: string }
   try {
@@ -55,7 +59,14 @@ export async function vistaDeEnlaceIdea(
       const bajada = await con.imagen(datos.imagen)
       const guardar = imagenParaGuardar(bajada.bytes, bajada.mime, con.imagenes)
       if (guardar) {
-        const r = await pegarImagenIdea(lugar, codigo, guardar.mime, guardar.bytes.toString('base64'))
+        const r = await pegarImagenIdea(
+          lugar,
+          codigo,
+          guardar.mime,
+          guardar.bytes.toString('base64'),
+          new Date(),
+          [de],
+        )
         if (r.tipo === 'error') return { tipo: 'nada', motivo: r.mensaje }
         imagen = r.ruta
         imagenUrl = r.url
@@ -77,6 +88,24 @@ export async function vistaDeEnlaceIdea(
     vista: { tipo: 'vista', url, titulo: datos.titulo ?? sitio, descripcion: datos.descripcion, imagen },
     imagenUrl,
   }
+}
+
+/**
+ * La vista previa de un enlace para revisar recién anotado (T-215): la misma tarjeta que en una idea abierta, guardada
+ * en su nota (`docs/ideas/T-n.md`) con la imagen en `docs/ideas/T-n/`, para que su renglón la muestre. Una vez: si ya
+ * tiene nota, o no es un enlace, `nada`.
+ */
+export async function vistaDeEnlaceAnotado(
+  lugar: string | LugarIdeas,
+  codigo: string,
+  con: ParaLaVista,
+): Promise<VistaDeEnlace> {
+  const url = await enlaceSinVista(lugar, codigo).catch(() => null)
+  if (!url) return { tipo: 'nada', motivo: 'no es un enlace sin vista previa' }
+  const r = await vistaDeEnlaceIdea(lugar, codigo, url, con, 'enlace')
+  if (r.tipo !== 'ok') return r
+  const g = await guardarVistaDeEnlace(lugar, codigo, r.vista)
+  return g.tipo === 'ok' ? r : { tipo: 'nada', motivo: g.mensaje }
 }
 
 /** Un punto rojo de 1×1 en PNG: la imagen del sitio de prueba. */

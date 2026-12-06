@@ -136,3 +136,59 @@ test('Pegar un enlace en una idea trae la vista previa del sitio y la guarda con
     await app.close()
   }
 })
+
+test('Un enlace anotado en el campo de arriba muestra en su renglón la imagen y el título del sitio (T-215)', async () => {
+  const env = {
+    ...process.env,
+    IRIDIUM_DATOS: datos,
+    IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_REVISION: 'no',
+    IRIDIUM_VISTA_PREVIA: 'falsa',
+  } as Record<string, string>
+  delete env.ELECTRON_RUN_AS_NODE
+  const app = await electron.launch({ args: ['.'], env })
+  try {
+    const win = await app.firstWindow()
+    await win.setViewportSize({ width: 1440, height: 900 })
+    await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ideas' })
+      .click()
+    const ideas = win.locator('[data-seccion="ideas"]')
+    const campo = ideas.getByRole('textbox', { name: 'Anotar una idea o un enlace' })
+
+    // Con vista previa: el renglón lleva la imagen del sitio, su título y su descripción.
+    await campo.fill('https://github.com/tldraw/tldraw')
+    await campo.press('Enter')
+    const fila = ideas.locator('.idp-item[data-codigo="T-2"]')
+    await expect(fila.locator('.titulo-fila')).toHaveText('La página de github.com')
+    await expect(fila.locator('.detalle')).toHaveText('github.com · Una descripción de prueba del sitio.')
+    await expect(fila.locator('img.idp-miniatura')).toBeVisible()
+    await win.screenshot({ path: 'test-results/t215-enlace-con-vista.png' })
+
+    // En el disco: la tarjeta en la nota del enlace, con la imagen en su carpeta; trabajo.md sigue igual.
+    await expect
+      .poll(() => readFile(join(raiz, 'Alfa/docs/ideas/T-2.md'), 'utf8').catch(() => ''))
+      .toMatch(/^> \[La página de github\.com\]\(https:\/\/github\.com\/tldraw\/tldraw\)\n/)
+    expect(await readdir(join(raiz, 'Alfa/docs/ideas/T-2'))).toHaveLength(1)
+    expect(await readFile(join(raiz, 'Alfa/docs/trabajo.md'), 'utf8')).toContain('## T-2 — tldraw/tldraw')
+
+    // Un clic en el renglón abre el enlace, como antes.
+    await fila.getByRole('button').first().click()
+    await expect
+      .poll(() => app.evaluate(() => (globalThis as { enlacesAfuera?: string[] }).enlacesAfuera ?? []))
+      .toEqual(['https://github.com/tldraw/tldraw'])
+
+    // Sin vista previa: el renglón de siempre, con el ícono y el nombre sacado de la dirección.
+    await campo.fill('https://ejemplo.com/sin-vista')
+    await campo.press('Enter')
+    const otra = ideas.locator('.idp-item[data-codigo="T-3"]')
+    await expect(otra.locator('.titulo-fila')).toBeVisible()
+    await expect(otra.locator('img.idp-miniatura')).toHaveCount(0)
+    await expect(otra.locator('.icono-fila')).toBeVisible()
+    await expect(ideas.locator('.recuadro.error')).toHaveCount(0)
+  } finally {
+    await app.close()
+  }
+})

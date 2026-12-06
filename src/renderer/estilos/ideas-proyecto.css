@@ -76,6 +76,17 @@
   field-sizing: content;
 }
 
+/* Un enlace con vista previa (T-215): la imagen del sitio en lugar del ícono, apaisada como la de la tarjeta */
+.idp-miniatura {
+  flex: none;
+  width: var(--ancho-miniatura);
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--elevado);
+}
+
 /* Cada fila es un botón que la abre (o abre el enlace): ocupa la fila sin parecer un botón */
 .idp-abrir {
   flex: 1;
