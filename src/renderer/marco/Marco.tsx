@@ -12,6 +12,7 @@ import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
 import { useFrentesConAvance } from '../secciones/proyecto/Mapa'
 import { ConfirmacionesDePlugins } from '../secciones/proyecto/PanelPlugin'
 import { prendidos, useEscucharPlugins, usePlugins } from '../secciones/proyecto/plugins'
+import { usarNovedadesProyecto } from '../secciones/proyecto/sin-ver-novedades'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
@@ -122,10 +123,12 @@ function useGitDeLaBarra(ruta: string | null): {
   sincronizando: boolean
   alerta: boolean
   detalle: string
+  /** El último commit: si cambia, se cuentan de nuevo las novedades (NV-I2). */
+  cabeza: string | null
 } {
   const [g] = useGit(ruta ?? '', ruta !== null, GIT_BARRA_MS)
   const sincronizando = useSincronizando(ruta)
-  if (!ruta) return { cambios: 0, sincronizando: false, alerta: false, detalle: '' }
+  if (!ruta) return { cambios: 0, sincronizando: false, alerta: false, detalle: '', cabeza: null }
   const ok = g?.tipo === 'ok' ? g : null
   const flechas = ok ? flechasDe(ok.remoto).trim() : ''
   // Si las dos PC no se pudieron juntar (D-222), la pestaña lo avisa en naranja y dice por qué al pasar el mouse.
@@ -138,7 +141,35 @@ function useGitDeLaBarra(ruta: string | null): {
       : flechas
         ? ` · para sincronizar: ${flechas}`
         : ''
-  return { cambios: ok?.cambios.length ?? 0, sincronizando, alerta, detalle }
+  return {
+    cambios: ok?.cambios.length ?? 0,
+    sincronizando,
+    alerta,
+    detalle,
+    cabeza: ok?.historial[0]?.hash ?? null,
+  }
+}
+
+/**
+ * Lo sin ver de Novedades en el proyecto abierto (NV-I2): se cuenta al entrar, cuando cambia el último commit (los
+ * mismos momentos en que Git se relee) y cuando el avance solo anota los suyos. null: sin git o sin commits, la
+ * sección no está; undefined: todavía no se contó.
+ */
+function useNovedadesDeLaBarra(ruta: string | null, cabeza: string | null): number | null | undefined {
+  const n = usarNovedadesProyecto((s) => (ruta ? s.porRuta[ruta] : undefined))
+  const contar = usarNovedadesProyecto((s) => s.contar)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `cabeza` solo dispara la cuenta.
+  useEffect(() => {
+    if (ruta) void contar(ruta)
+  }, [ruta, cabeza, contar])
+  useEffect(
+    () =>
+      window.iridium.alCambiarNovedadesProyecto((e) => {
+        if (ruta && mismaRuta(e.ruta, ruta)) void contar(ruta)
+      }),
+    [ruta, contar],
+  )
+  return n
 }
 
 /** La barra de secciones (D-041): en el inicio, Proyectos, Skills e Ideas (D-111); dentro de un proyecto, las suyas. */
@@ -154,6 +185,9 @@ function BarraActividad() {
   const { sinResponder, frenan } = tarjeta?.preguntas ?? SIN_PREGUNTAS
   const git = useGitDeLaBarra(seccion === 'proyecto' ? ruta : null)
   const solos = useFrentesConAvance(seccion === 'proyecto' ? ruta : null)
+  const novedadesN = useNovedadesDeLaBarra(seccion === 'proyecto' ? ruta : null, git.cabeza)
+  // Mientras se mira Novedades, lo que llega se ve ahí: el punto espera a que salgas.
+  const sinVer = seccionProyecto === 'novedades' ? 0 : (novedadesN ?? 0)
   const plugins = prendidos(usePlugins(seccion === 'proyecto' ? ruta : null))
   if (seccion === 'proyecto' && ruta) {
     const boton = (s: SeccionDeProyecto) => (
@@ -170,7 +204,9 @@ function BarraActividad() {
                 ? git.detalle
                 : s.id === 'mapa' && solos > 0
                   ? ` · la IA avanza sola en ${solos === 1 ? 'un frente' : `${solos} frentes`}`
-                  : ''
+                  : s.id === 'novedades' && sinVer > 0
+                    ? ' · lo hizo la IA sola o llegó de la otra PC'
+                    : ''
         }
         icono={s.icono}
         n={
@@ -180,7 +216,9 @@ function BarraActividad() {
               ? sinResponder
               : s.id === 'git'
                 ? git.cambios
-                : 0
+                : s.id === 'novedades'
+                  ? sinVer
+                  : 0
         }
         queCuenta={
           s.id === 'pendientes'
@@ -189,19 +227,28 @@ function BarraActividad() {
               ? git.cambios === 1
                 ? 'cambio sin guardar'
                 : 'cambios sin guardar'
-              : revision === 1
-                ? 'abierto'
-                : 'abiertos'
+              : s.id === 'novedades'
+                ? 'sin ver'
+                : revision === 1
+                  ? 'abierto'
+                  : 'abiertos'
         }
         cifra={s.id === 'git' ? git.cambios : 0}
         gira={s.id === 'git' && git.sincronizando}
         alerta={s.id === 'git' && git.alerta}
         robot={s.id === 'mapa' && solos > 0}
-        punto={s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : 'gris'}
+        punto={
+          s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : s.id === 'novedades' ? 'acento' : 'gris'
+        }
         alTocar={() => irASeccion(ruta, s.id)}
       />
     )
-    const visibles = SECCIONES_PROYECTO.filter((s) => !s.soloSi || (tarjeta && s.soloSi(tarjeta)))
+    // Novedades, solo en un proyecto con commits (`ux.md` › Estados).
+    const visibles = SECCIONES_PROYECTO.filter(
+      (s) =>
+        (!s.soloSi || (tarjeta && s.soloSi(tarjeta))) &&
+        (s.id !== 'novedades' || (novedadesN !== null && novedadesN !== undefined)),
+    )
     // Dos grupos (W-3): lo que se sigue y, debajo de una línea, el proyecto por dentro.
     return (
       <nav className="actividad" aria-label="Secciones del proyecto">

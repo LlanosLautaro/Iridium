@@ -705,3 +705,106 @@
   top: var(--esp-5);
   left: var(--esp-6);
 }
+
+/* Novedades de un proyecto (frente Novedades, NV-I2; maqueta novedades-proyecto): un día por bloque y un cambio por
+   línea, con el frente en gris, la primera frase, quién lo hizo y la hora. Lo no visto, en el texto de lectura con el
+   punto del acento; lo visto, en el gris secundario. Un cambio se abre en su lugar con el mensaje entero. */
+.novedades-proyecto {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--esp-5) var(--esp-6) var(--esp-7);
+  display: flex;
+  flex-direction: column;
+}
+.dia-novedades {
+  max-width: 860px;
+}
+.dia-novedades > h2 {
+  padding: 0 var(--esp-2);
+}
+.novedades-proyecto .cambios {
+  list-style: none;
+  margin: 0 0 var(--esp-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.novedades-proyecto .cambio {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: var(--esp-3);
+  align-items: baseline;
+  width: 100%;
+  padding: 5px var(--esp-2) 5px calc(var(--esp-2) + 22px);
+  border: 0;
+  border-radius: var(--radio-fila);
+  background: none;
+  color: var(--texto-2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.novedades-proyecto .cambio:hover {
+  background: var(--hover);
+}
+.novedades-proyecto .cambio .frente,
+.novedades-proyecto .cambio .meta {
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+  white-space: nowrap;
+}
+.novedades-proyecto .cambio .frente {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.novedades-proyecto .cambio .que {
+  min-width: 0;
+}
+/* Sin frente, la frase ocupa también su columna. */
+.novedades-proyecto .cambio.sin-frente .que {
+  grid-column: 1 / 3;
+}
+.novedades-proyecto .cambio .meta .ic {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  margin-right: 2px;
+}
+.novedades-proyecto .cambio.sin-ver {
+  color: var(--texto);
+}
+.novedades-proyecto .cambio.sin-ver::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--esp-2) + 3px);
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+.novedades-proyecto .cambio.abierto {
+  background: var(--sel-fondo);
+  border-radius: var(--radio-bloque) var(--radio-bloque) 0 0;
+}
+.novedades-proyecto .cuerpo-cambio {
+  margin: 0 0 var(--esp-2);
+  padding: var(--esp-1) var(--esp-3) var(--esp-3) calc(var(--esp-2) + 22px + 96px + var(--esp-3));
+  background: var(--sel-fondo);
+  border-radius: 0 0 var(--radio-bloque) var(--radio-bloque);
+  color: var(--texto-2);
+}
+.novedades-proyecto .cuerpo-cambio .mensaje-novedad {
+  max-width: var(--ancho-lectura);
+  margin-bottom: var(--esp-2);
+}
+.novedades-proyecto .cuerpo-cambio .pie-fila {
+  display: flex;
+  gap: var(--esp-2);
+  margin-left: calc(-1 * var(--esp-2));
+}
+.novedades-proyecto .mas-versiones {
+  margin-top: var(--esp-2);
+  align-self: flex-start;
+}

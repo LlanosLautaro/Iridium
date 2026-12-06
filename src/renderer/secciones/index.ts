@@ -78,6 +78,9 @@ export const SECCIONES_PROYECTO: readonly SeccionDeProyecto[] = [
   { id: 'revision', nombre: 'Revisión', icono: 'revision', grupo: 'sigue', soloSi: sigue },
   // Las maquetas de `docs/diseno/` (frente Diseño, DS-8): de mirar y decidir, como el Mapa y la Revisión.
   { id: 'diseno', nombre: 'Diseño', icono: 'diseno', grupo: 'sigue', soloSi: sigue },
+  // Lo que cambió en el proyecto, de su git (frente Novedades, NV-I2), debajo de Diseño (R-141). Sin git o sin commits
+  // no está: lo sabe la barra al contar lo sin ver.
+  { id: 'novedades', nombre: 'Novedades', icono: 'novedades', grupo: 'sigue' },
   { id: 'docs', nombre: 'Docs', icono: 'docs', grupo: 'dentro', soloSi: sigue },
   { id: 'archivos', nombre: 'Archivos', icono: 'archivos', grupo: 'dentro' },
   { id: 'git', nombre: 'Git', icono: 'git', grupo: 'dentro' },

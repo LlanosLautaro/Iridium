@@ -1,9 +1,9 @@
 # Estado del módulo: Novedades
 
 **Tipo:** sección (el changelog de Iridium y de cada proyecto)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/e2e/q290-novedades.spec.ts`
+**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/nv2-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/nv2-novedades-proyecto.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-375 C, D-251; Novedades debajo de Diseño, R-141) | `ux.md` |
 | 5. Diseño técnico | hecho (D-253) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
-| 7. Construcción | en curso (NV-I1 hecha, espera Q-421; sigue NV-I2) | este archivo |
+| 7. Construcción | en curso (NV-I1 y NV-I2 hechas; NV-I2 espera Q-428) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-06, NV-I2** (lo tomó el avance solo): cada proyecto con commits tiene la sección Novedades debajo de Diseño, con el punto del acento mientras haya algo sin ver. Lo del avance solo (el robot y «sola») y lo de la otra PC («Otra PC») salen resaltados; lo de tu chat en esta PC entra visto. Un cambio se abre con su mensaje entero y Ver en Git. Abrir la sección deja todo visto para la próxima vez. Se prueba en Q-428.
 **2026-12-05, Q-421:** NV-I1 probada, las cinco casillas bien. Sigue NV-I2, va sola.
 **2026-12-05, NV-I1** (lo tomó el avance solo): se fue el aviso flotante «Iridium se actualizó a…». Ahora, si hay novedades sin ver, el ⚙ de Ajustes lleva el punto del acento y abre directo en **Acerca de**, que muestra lo que trajo cada versión abierta en esta PC (la más nueva abierta, las demás plegadas; lo de antes, por línea, en «Versiones anteriores»), con el frente a la izquierda y lo no visto resaltado. Al salir de Acerca de queda visto. Se prueba en Q-421.
 **2026-12-03, aviso de En paralelo (PA-I6):** `copias.json` (datos de Iridium) ya guarda en `hechos` de cada copia, abierta o terminada, los commits que se juntaron con el proyecto: son de esta PC aunque el reflog de la base los muestre como `merge`. NV-I2 los lee de ahí (`core/paralelo.ts` › `Copia.hechos`, `CopiaTerminada.hechos`), además del `reflog` de las ramas `paralelo/…` mientras existan.
@@ -32,7 +33,8 @@
 - [x] Mirar las maquetas (T-160; Q-375 C, D-251; R-141)
 - [x] El diseño técnico: de dónde sale cada lista, de quién es cada commit y dónde se guarda lo visto (T-160, chico, sola; D-253)
 - [x] El changelog de Iridium en Acerca de, en lugar del aviso flotante (T-160, NV-I1, probada en Q-421)
-- [ ] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2, mediano, sola)
+- [x] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2)
+- [ ] Probar el changelog de cada proyecto (T-160, Q-428)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -42,9 +44,17 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | NV-I1 | El changelog de Iridium en Acerca de, con el punto, sin el aviso flotante | hecho (probada en Q-421, 2026-12-05) |
-| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | pendiente |
+| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | en curso (hecha; espera Q-428) |
 
 ## Log de iteraciones
+### NV-I2 — El changelog de cada proyecto (2026-12-06)
+- **Reglas** (`compartido/novedades.ts`): de quién es cada commit (`aca`, `sola`, `otra-pc`), lo sin ver (lo más nuevo que lo visto que no es `aca`; si lo visto ya no está, por fecha), sin los commits que solo traen `docs/respuestas/`, y los días.
+- **Disco y git** (`infra/novedades-proyectos.ts`): el `git log` (200, con archivos); lo hecho acá, del reflog de HEAD, de las ramas `paralelo/…` y de `copias.json` › `hechos`; `novedades-proyectos.json` con `visto` y `sola` por proyecto (la primera vez, lo de ahora visto; lo de un proyecto que ya no está se limpia).
+- **El avance solo:** al terminar su turno (`FinDeTrabajo.desde`, cuando empezó su conversación) anota sus commits del reflog de la carpeta donde trabajó; en una copia, van al proyecto. El reflog guarda segundos: cuenta desde el segundo en que empezó.
+- **Ventana:** la sección (`secciones/proyecto/Novedades.tsx`), los últimos 7 días y «Días anteriores»; el punto de la barra se cuenta al entrar, al cambiar el último commit (cuando Git se relee) y cuando el avance solo anota los suyos (`novedades-proyecto:cambio`). Sin git o sin commits, no está en la barra.
+- **Ajuste al construir:** las preguntas y los documentos que nombra un cambio van como enlaces dentro de su mensaje (el mismo HTML de la conversación), no como botones aparte: así sirven todos los códigos y citas, no solo uno. Ver en Git abre el Historial con ese commit desplegado.
+- **Pruebas:** `tests/nv2-novedades-proyecto.test.ts` (11: reglas y un repositorio de verdad con un remoto, el avance solo y una copia); de punta a punta `tests/e2e/nv2-novedades-proyecto.spec.ts`. Capturas: `test-results/nv2-punto-barra.png` y `nv2-novedades.png`.
+
 ### NV-I1 — El changelog de Iridium en Acerca de (2026-12-05)
 - **Armado** (`tools/armado.ts`): la versión lleva los últimos 300 commits fuera de `docs/`, con el mensaje entero y el número de versión de cada uno (la cuenta de `tools/version.ts`, sacada del diff del `version` del `package.json` en una sola llamada a git).
 - **Reglas** (`compartido/novedades.ts`): el frente de un mensaje (lo de antes de «:», una o dos palabras; un código delante, como «T-202:», no es frente y se saca), las versiones abiertas con sus cambios y lo no visto. Ajuste al construir: un cambio más nuevo que todas las versiones abiertas (una versión armada con un número viejo, como en modo desarrollo) va en la más nueva, no en «anteriores».
@@ -54,5 +64,5 @@
 
 
 ## Próximo paso
-NV-I2: el changelog de cada proyecto en su barra, como dice `diseno-tecnico.md` › Las novedades de un proyecto (el reflog para saber de quién es cada commit, lo del avance solo anotado al terminar su turno, `novedades-proyectos.json` y la sección debajo de Diseño con su punto).
-**Leer antes:** `diseno-tecnico.md`; D-251, D-253; este archivo › En qué estamos ahora (el aviso de PA-I6 sobre `copias.json`).
+Esperar Q-428 (la prueba de NV-I2); con ella bien, T-160 hecho y el frente pasa a Calidad y Lanzamiento.
+**Leer antes:** `docs/respuestas/Q-428.md`; este archivo › Log de iteraciones › NV-I2.

@@ -966,6 +966,7 @@ if (pasarALaInstalada) {
       // Los números los da Iridium (D-254 › 4): a sus ideas y, con el comando, a las IA.
       numeros: { carpeta: join(carpetaDatos, 'numeros'), herramientas },
       copias: carpetaDatos,
+      archivoNovedadesProyectos: join(carpetaDatos, 'novedades-proyectos.json'),
       // Apagar al terminar (T-134): las pruebas nunca apagan; con IRIDIUM_APAGAR lo anotan en ese archivo.
       apagarPc: apagadorDePc({
         anotarEn: process.env.IRIDIUM_APAGAR ?? null,

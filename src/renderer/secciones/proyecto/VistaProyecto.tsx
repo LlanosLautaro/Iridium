@@ -17,6 +17,7 @@ import { Git } from './Git'
 import { IdeasProyecto } from './IdeasProyecto'
 import { Mapa, precargarMapa } from './Mapa'
 import { PanelPlugin } from './PanelPlugin'
+import { Novedades } from './Novedades'
 import { mismaCarpeta, useCopias } from './Paralelo'
 import { carpetaDeSeccion, prendidos, usarPlugins, usePlugins } from './plugins'
 import { Resumen } from './Resumen'
@@ -51,6 +52,8 @@ function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
       return <SkillsProyecto ruta={ruta} />
     case 'diseno':
       return <Diseno ruta={ruta} />
+    case 'novedades':
+      return <Novedades ruta={ruta} />
   }
 }
 

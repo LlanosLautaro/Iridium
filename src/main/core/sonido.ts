@@ -15,6 +15,8 @@ export interface FinDeTrabajo {
   fondo: number
   /** Lo tomó el avance solo (D-178). */
   avance: boolean
+  /** Del avance solo: cuándo empezó su conversación (ms), para anotar sus commits en Novedades (NV-I2). */
+  desde?: number
   /** Se cortó por el uso agotado (D-194): cuándo se libera, si se sabe. */
   agotado?: { libera: number | null; codex?: boolean }
   /** Lo hizo Codex (OA-I3): su uso se lee de nuevo. */
