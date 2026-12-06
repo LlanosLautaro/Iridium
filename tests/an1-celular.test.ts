@@ -480,3 +480,35 @@ describe('el servidor del celular, con pedidos reales', () => {
     expect((await emparejarCon(e.codigo)).status).toBe(200)
   })
 })
+
+// T-210: la app del celular lleva el ícono de Iridium y arranca en negro, no con lo de Capacitor (que `cap` no pisa,
+// pero un `cap add` de nuevo sí).
+describe('el ícono y el arranque de la app del celular', () => {
+  const res = join('movil', 'android', 'app', 'src', 'main', 'res')
+  const leer = (archivo: string) => readFile(join(res, archivo), 'utf8')
+
+  it('el ícono adaptable usa la brújula y el fondo de Iridium, con su versión de un color', async () => {
+    const svg = await readFile('.proyecto-icono.svg', 'utf8')
+    for (const archivo of ['mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-anydpi-v26/ic_launcher_round.xml']) {
+      const icono = await leer(archivo)
+      expect(icono).toContain('@drawable/ic_launcher_foreground')
+      expect(icono).toContain('@drawable/ic_launcher_monochrome')
+    }
+    const frente = await leer('drawable/ic_launcher_foreground.xml')
+    const fondo = await leer('drawable/ic_launcher_background.xml')
+    for (const color of ['#2ee6a6', '#a6f5d9']) {
+      expect(svg).toContain(color)
+      expect(frente.toLowerCase()).toContain(color)
+    }
+    for (const color of ['#0e3329', '#071a15']) expect(fondo.toLowerCase()).toContain(color)
+  })
+
+  it('arranca en negro con la brújula, sin las imágenes de Capacitor', async () => {
+    const estilos = await leer('values/styles.xml')
+    expect(estilos).toContain('<item name="windowSplashScreenBackground">#000000</item>')
+    expect(estilos).toContain('@drawable/ic_launcher_foreground')
+    expect(await leer('drawable/splash.xml')).toContain('#000000')
+    await expect(readFile(join(res, 'drawable', 'splash.png'))).rejects.toThrow()
+    await expect(readFile(join(res, 'mipmap-xxxhdpi', 'ic_launcher.png'))).rejects.toThrow()
+  })
+})

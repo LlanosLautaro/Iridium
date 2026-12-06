@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La brújula en un solo color, para los íconos temáticos de Android 13 en adelante (el sistema la tiñe). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="36"
+        android:pivotY="36"
+        android:scaleX="1.1"
+        android:scaleY="1.1"
+        android:translateX="18"
+        android:translateY="18">
+        <path
+            android:pathData="M36,13a23,23 0,1 1,0 46a23,23 0,1 1,0 -46z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="3" />
+        <group
+            android:pivotX="36"
+            android:pivotY="36"
+            android:rotation="35">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M36,17l7,19H29z" />
+            <path
+                android:fillAlpha="0.55"
+                android:fillColor="#FFFFFF"
+                android:pathData="M29,36h14l-7,19z" />
+        </group>
+    </group>
+</vector>

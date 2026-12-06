@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**El ícono de Iridium (2026-12-06, avance solo, T-210):** la app lleva la brújula de Iridium y arranca en negro; el APK es la versión 0.1.1. Se ve en la prueba de Q-437.
 **La primera versión, por la Wi-Fi de la casa (2026-12-06, D-297):** el usuario pidió empezar sin Tailscale, como LocalSend. La PC escucha en su red y atiende solo direcciones privadas; el QR lleva su dirección. **La app del celular existe** (`movil/`, Capacitor 9): Emparejar (escanear o escribir el código y la dirección), Proyectos (cada uno con su hito o frente y lo que te espera) y un proyecto por dentro (Ahora y Te esperan), con lo último visto y «Tu PC no responde» sin la PC. **El primer APK está armado y firmado** (`movil/apk/Iridium.apk`), con Java y el SDK dentro de `movil/.herramientas/`. Lo probás en Q-437.
 **La parte de la PC, hecha (2026-12-06, avance solo, D-292):** Ajustes › Celular dice si falta Tailscale; con él, **Emparejar un celular** abre el servidor solo en la PC, lo publica en tu red y muestra el QR y el código por cinco minutos, con el nombre de la PC debajo. Un celular se empareja con el código y recibe su clave (la PC guarda solo su huella); ya puede pedir `yo`, la grilla y los eventos en vivo. **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. Sigue la app del celular, que espera Q-413.
 **La app, con Capacitor (Q-382 A, D-260, 2026-12-03):** las pantallas del celular usan las mismas piezas de Iridium. Sigue AN-I1.
@@ -39,7 +40,7 @@
 - [ ] Probar la app en tu celular, en tu Wi-Fi (AN-I1, chico, Q-437)
   - [ ] Respaldar la firma del APK (T-211, chico, Q-437)
 - [ ] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (AN-I2, grande, sola)
-  - [ ] El ícono de Iridium en la app (T-210, chico, sola)
+  - [x] El ícono de Iridium en la app (T-210)
 - [ ] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, mediano, sola)
 - [ ] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, mediano, sola)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
@@ -61,6 +62,11 @@
 | AN-I3 | Los avisos (T-14) | pendiente |
 
 ## Log de iteraciones
+### El ícono de Iridium en la app — 2026-12-06 (avance solo, T-210)
+- **Hecho:** el ícono adaptable de Android con la brújula y el fondo de `.proyecto-icono.svg`, dibujados como vectores (nítidos en todo tamaño; la app pide Android 8 o más, así que no hacen falta las imágenes por densidad), con su versión de un color para los íconos temáticos de Android 13. El arranque, negro con la brújula al centro (`Theme.SplashScreen`), y el fondo de la app negro mientras carga. Se borraron los íconos y las imágenes de arranque de Capacitor. La app pasó a 0.1.1 y el APK se volvió a armar y firmar.
+- **Pruebas:** dos en `tests/an1-celular.test.ts` (el ícono usa los colores de Iridium y no quedan las imágenes de Capacitor). El ícono redondo, el redondeado, el temático y el arranque, dibujados desde los archivos de Android en `test-results/an-icono-movil.png`; `aapt2` confirma que el APK los lleva.
+- **Aprendido:** Gradle guardaba los recursos viejos: después de borrar los de Capacitor hubo que armar desde cero (`movil/android/app/build`).
+
 ### AN-I1, la app y la Wi-Fi de la casa — 2026-12-06 (D-297)
 - **Hecho:** la PC sin Tailscale (`infra/red-local.ts`: las direcciones de la casa sin las redes virtuales; el servidor en `0.0.0.0` que rechaza toda dirección no privada; el QR con `ip:puerto`, el código y el nombre; Ajustes › Celular con «Esta PC no está en una red» y la dirección debajo del código, en español neutro). Un proyecto por dentro en el servidor (`GET /api/proyectos/:id`: el Próximo paso y las preguntas abiertas, sin las que están en pausa). La app (`movil/`: Capacitor 9, React, las mismas piezas y tokens con las medidas del dedo): Emparejar, Proyectos, un proyecto, lo último visto con su hora, la escucha en vivo y volver a Emparejar si la PC lo quitó. El APK (`movil/armar-apk.mjs`): firmado, apunta a Android 16 y declara el permiso de red local de Android 17.
 - **Pruebas:** `tests/an1-celular.test.ts` (24: la red de la casa, direcciones públicas rechazadas, el QR nuevo, un proyecto por dentro), `tests/e2e/an1-celular.spec.ts` (2, con Iridium abierto) y `tests/e2e/an1-movil.spec.ts` (2: la app en Edge sin ventana, en tamaño de teléfono, contra el servidor de verdad: código equivocado, emparejar, Proyectos, un proyecto, sin la PC y quitado). Capturas en `test-results/an1-movil-*.png`. La firma del APK, verificada.

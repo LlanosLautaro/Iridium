@@ -1078,8 +1078,9 @@ Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 Si el router le da otra dirección a la PC, hoy la app no la encuentra hasta escribir la nueva. Que la PC se anuncie en la red (como LocalSend, por multicast) y la app la busque sola, también al escribir el código sin la dirección.
 
 ## T-210 — El ícono de Iridium en la app del celular
-Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
+Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
 El primer APK sale con el ícono de Capacitor y su pantalla de arranque. Pasar el ícono de Iridium a los tamaños de Android y una pantalla de arranque negra.
+Hecho el 2026-12-06: la app del celular lleva la brújula de Iridium como ícono (también en un color, para los íconos temáticos) y arranca en negro con la brújula al centro; APK 0.1.1.
 
 ## T-211 — Respaldar la firma del APK
 Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
