@@ -215,7 +215,8 @@ export interface PasoSolo {
  * - `carpeta`: la carpeta del proyecto, como siempre; con `soloFrentes`, porque una copia trabaja, solo un paso de un
  *   frente que dice qué toca (la Bandeja, ponerse al día, la revisión y el Núcleo tocan lo de todos y esperan);
  * - `copia`: una copia nueva, porque en la carpeta trabaja un paso del avance del frente `ocupa`: solo un paso de otro
- *   frente que dice qué toca y no choca con él;
+ *   frente que dice qué toca y no choca con él; con el enjambre, también en el proyecto que usás (`ocupa` vacío: la
+ *   carpeta es tuya y no se toca);
  * - null: nada (el proyecto que usás, tu chat en la carpeta, un paso del avance que no es de un frente, el interruptor
  *   apagado con la carpeta ocupada).
  */
@@ -230,10 +231,16 @@ export function lugarDe(p: {
   copiaTrabajando: boolean
   /** El interruptor Frentes en paralelo (D-274 › 7). */
   frentesEnParalelo: boolean
+  /**
+   * Hay un enjambre lanzado (D-287): el proyecto que usás o donde trabaja tu chat no se toca en su carpeta, pero sus
+   * frentes van en copias aparte (con Frentes en paralelo prendido).
+   */
+  enjambre?: boolean
 }): LugarLibre {
-  if (p.usado) return null
+  if (p.usado || p.carpeta === 'tuya')
+    return p.enjambre && p.frentesEnParalelo ? { donde: 'copia', ocupa: '' } : null
   if (p.carpeta === 'libre') return { donde: 'carpeta', soloFrentes: p.copiaTrabajando }
-  if (p.carpeta === 'tuya' || !p.frentesEnParalelo || !p.carpeta.avance) return null
+  if (!p.frentesEnParalelo || !p.carpeta.avance) return null
   return { donde: 'copia', ocupa: p.carpeta.avance }
 }
 

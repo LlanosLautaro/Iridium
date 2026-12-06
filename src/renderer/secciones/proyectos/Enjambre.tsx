@@ -43,7 +43,8 @@ export function textoDelFin(fin: NonNullable<EstadoEnjambre['fin']>): AvisoGrill
 export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) {
   const [estado, setEstado] = useState<EstadoEnjambre | null>(null)
   const [cuadro, setCuadro] = useState(false)
-  const activoAntes = useRef(false)
+  /** El fin que ya se avisó (o el que había al abrir, que no se avisa): un fin más nuevo lleva su aviso. */
+  const finVisto = useRef<number | null>(null)
 
   useEffect(() => {
     let vigente = true
@@ -54,11 +55,16 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
       dejar()
     }
   }, [])
-  // Al pasar de lanzado a terminado, el aviso de la grilla.
+  // Cada fin nuevo, su aviso en la grilla; por la fecha del fin y no por «antes estaba lanzado», que se pierde si
+  // termina en el acto y los dos cambios llegan juntos.
   useEffect(() => {
     if (!estado) return
-    if (activoAntes.current && !estado.activo && estado.fin) avisar(textoDelFin(estado.fin))
-    activoAntes.current = estado.activo
+    const cuando = estado.fin?.cuando ?? 0
+    if (finVisto.current === null) finVisto.current = cuando
+    else if (estado.fin && cuando > finVisto.current) {
+      finVisto.current = cuando
+      avisar(textoDelFin(estado.fin))
+    }
   }, [estado, avisar])
 
   if (estado?.activo)
@@ -91,8 +97,6 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
           lanzado={(e) => {
             setCuadro(false)
             setEstado(e)
-            // Si no tomó nada, terminó en el acto: el aviso lo dice igual.
-            if (!e.activo && e.fin) avisar(textoDelFin(e.fin))
           }}
         />
       )}

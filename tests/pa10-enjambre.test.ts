@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AjusteAvance, EstadoEnjambre, UsoSuscripcion } from '../src/compartido/puente'
-import { AvanceSolo } from '../src/main/app/avance'
+import { AvanceSolo, type CopiasDelAvance } from '../src/main/app/avance'
 import {
   AJUSTE_AVANCE_INICIAL,
   ajusteDelEnjambre,
+  type FrenteDelAvance,
+  lugarDe,
   type PasoSolo,
   type RevisionSola,
   TEXTO_REVISION,
@@ -55,6 +57,31 @@ describe('el ajuste del enjambre (D-284)', () => {
   })
 })
 
+describe('el proyecto que usás, en el enjambre (D-287)', () => {
+  const base = { copiaTrabajando: false, frentesEnParalelo: true }
+  it('sin el enjambre, nada; con él, sus frentes en una copia, nunca en la carpeta', () => {
+    expect(lugarDe({ ...base, usado: true, carpeta: 'libre' })).toBeNull()
+    expect(lugarDe({ ...base, usado: false, carpeta: 'tuya' })).toBeNull()
+    expect(lugarDe({ ...base, usado: true, carpeta: 'libre', enjambre: true })).toEqual({
+      donde: 'copia',
+      ocupa: '',
+    })
+    expect(lugarDe({ ...base, usado: false, carpeta: 'tuya', enjambre: true })).toEqual({
+      donde: 'copia',
+      ocupa: '',
+    })
+    // Con Frentes en paralelo apagado, como siempre.
+    expect(
+      lugarDe({ ...base, frentesEnParalelo: false, usado: true, carpeta: 'libre', enjambre: true }),
+    ).toBeNull()
+    // Lo demás no cambia.
+    expect(lugarDe({ ...base, usado: false, carpeta: 'libre', enjambre: true })).toEqual({
+      donde: 'carpeta',
+      soloFrentes: false,
+    })
+  })
+})
+
 describe('el motor con el enjambre', () => {
   let dir: string
   beforeEach(async () => {
@@ -91,6 +118,7 @@ describe('el motor con el enjambre', () => {
     usadoEnIridium?: (ruta: string) => boolean
     apagados?: string[]
     quieto?: () => boolean
+    copias?: CopiasDelAvance
   }) {
     let ahora = A_LAS_3
     const trabajando = new Set<string>()
@@ -130,6 +158,7 @@ describe('el motor con el enjambre', () => {
       ahora: () => ahora,
       alEnjambre: (e) => estados.push(e),
       ...(o.quieto ? { quieto: o.quieto } : {}),
+      ...(o.copias ? { copias: o.copias } : {}),
     })
     /** Lanza el enjambre y espera la mirada que larga (en Iridium no se la espera: el botón responde ya). */
     const lanzar = async () => {
@@ -274,5 +303,41 @@ describe('el motor con el enjambre', () => {
     await m.a.mirar()
     expect(m.arrancados).toHaveLength(1)
     expect(m.a.estadoEnjambre().activo).toBe(false)
+  })
+
+  it('en el proyecto que usás, toma sus frentes en copias aparte y no toca la carpeta ni el Núcleo', async () => {
+    const FRENTES: FrenteDelAvance[] = [
+      { clave: 'galeria', toca: ['src/galeria'], choques: [] },
+      { clave: 'avisos', toca: ['src/avisos'], choques: [] },
+      { clave: 'viejo', toca: null, choques: [] },
+    ]
+    const abiertas: string[] = []
+    const copias: CopiasDelAvance = {
+      frentes: async () => FRENTES,
+      pueden: async () => new Set(['galeria', 'avisos']),
+      abrir: async (_p, frente) => {
+        abiertas.push(frente)
+        return `C:\\Datos\\copias\\${frente}`
+      },
+      cerrar: async () => {},
+    }
+    const pasoDe = (carpeta: string, extra: Partial<PasoSolo> = {}) =>
+      paso('Alfa', { carpeta, frente: carpeta, texto: `Seguir ${carpeta}`, ...extra })
+    const m = armar({
+      usadoEnIridium: (r) => r === 'C:\\P\\Alfa',
+      copias,
+      pasos: [pasoDe('', { codigo: 'T-1' }), pasoDe('viejo'), pasoDe('galeria'), pasoDe('avisos')],
+    })
+    await m.lanzar()
+    expect(abiertas).toEqual(['galeria', 'avisos'])
+    expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\Datos\\copias\\galeria', 'C:\\Datos\\copias\\avisos'])
+    // Sin el enjambre, el proyecto que usás no se toca.
+    const sin = armar({
+      ajuste: { prendido: true, soloSinUsar: false, aLaVez: 4 },
+      usadoEnIridium: () => true,
+      copias,
+    })
+    await sin.a.mirar()
+    expect(sin.arrancados).toEqual([])
   })
 })

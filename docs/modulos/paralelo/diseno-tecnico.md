@@ -214,7 +214,8 @@ Descartado: que todo paso de un frente vaya siempre en una copia, aun con la car
 4. **La revisión no espera el día** mientras dura: cuenta como hecha solo la de este enjambre. Sigue yendo solo si hay algo para revisar.
 5. **Las copias en paralelo** usan el tope del enjambre en vez de «A la vez» mientras dura (`Paralelo.aLaVez`).
 6. **El tope** es `avanceSolo.enjambre` en `config.json` (1 a 6, de entrada 4; un archivo de antes toma 4). Se elige en el cuadro de **Enjambre ahora**, no en Ajustes.
-7. **Las miradas no se pisan**: `mirar()` devuelve la mirada en curso si ya hay una (antes salía sin esperar).
+7. **El proyecto que usás** (D-287): con el enjambre, `lugarDe` le da una copia (`ocupa` vacío) en vez de nada, así solo van sus frentes que dicen qué toca y no chocan con una copia abierta; y `leerParaElAvance` lee también el proyecto con tu chat trabajando.
+8. **Las miradas no se pisan**: `mirar()` devuelve la mirada en curso si ya hay una (antes salía sin esperar).
 
 ## Las piezas
 - `core/avance.ts`: `ajusteDelEnjambre`, `LIMITES_AVANCE.enjambre`, `AJUSTE_AVANCE_INICIAL.enjambre`.

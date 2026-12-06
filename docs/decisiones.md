@@ -4828,3 +4828,14 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** reusar el motor que ya tiene probadas las reservas, las copias y los apagados; un segundo motor podría pisarse con el primero. Escribir el frente en la idea hace que al aprobarla ya vaya a su ruta sin otra vuelta.
 **Consecuencias:** PA-I10 en En paralelo; el framework (› La revisión del avance solo) pide el `Frente:`; se prueba en Q-419.
 
+## D-287 — El enjambre también trabaja el proyecto que usás, en copias
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente En paralelo (el avance solo)
+- **Hito o paso:** 10
+- **Estado:** vigente (cambia una parte de D-284)
+
+**Contexto:** al lanzar el enjambre, el usuario vio que tomó un solo paso «con Iridium lleno de avance disponible». Mirado el registro: de los 13 pasos que podían ir solos, 12 eran del proyecto que el usuario estaba usando (con su chat trabajando), que D-284 dejaba afuera; el otro era grande y no entraba en el período que quedaba.
+**Decisión:** mientras dura un enjambre, en el proyecto que usás o donde trabaja tu chat, los pasos de los frentes que dicen qué toca van en copias aparte (como Frentes en paralelo), nunca en tu carpeta; tus respuestas, ponerse al día, la revisión y el Núcleo de ese proyecto siguen esperando. Sin el enjambre, nada cambia. Con Frentes en paralelo apagado, tampoco.
+**Motivo:** la copia no toca tu carpeta: lo que hace se junta al terminar, y si choca con lo tuyo no se junta solo y lo dice (D-254). Así el enjambre aprovecha el proyecto con más trabajo sin pisarte.
+**Consecuencias:** cambia «respeta el proyecto que el usuario usa» de D-284; Q-419 lo prueba.
+

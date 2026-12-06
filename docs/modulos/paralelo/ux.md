@@ -276,7 +276,7 @@ Como usuario, quiero que todos mis proyectos avancen ya, sin esperar el horario 
 - [x] **Enjambre ahora** abre un cuadro que dice qué hace y qué respeta, con «Hasta [4] IA a la vez» (de 1 a 6); fuera de rango, **Lanzar** queda apagado.
 - [x] **Lanzar** guarda el tope y lo lanza aunque el avance solo esté apagado, fuera de horario o con Iridium en uso.
 - [x] Toma hasta el tope enseguida, no uno por minuto: tus respuestas, ponerse al día, la revisión (que no espera el día) y los pasos `sola`, con frentes en copias donde no chocan.
-- [x] Respeta el uso que dejás libre, el tope de la semana, las reservas por tamaño, el proyecto que estás usando, lo apagado y Cerrar o Apagar al terminar.
+- [x] Respeta el uso que dejás libre, el tope de la semana, las reservas por tamaño, lo apagado y Cerrar o Apagar al terminar. En el proyecto que estás usando no toca tu carpeta: sus frentes van en copias aparte (D-287).
 
 ### PA-14 — Ver cómo va y cómo terminó
 - [x] Mientras dura, el botón dice «Enjambre · 2 de 4 ✕» (cuántas trabajan del tope) y las tarjetas, como siempre, «Avanzando sola · …».

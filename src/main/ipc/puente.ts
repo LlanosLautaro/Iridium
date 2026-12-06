@@ -1089,7 +1089,10 @@ export function registrarPuente(s: Servicios): Puente {
       alDia: AlDiaSolo | null
     }[] = []
     for (const t of lista.proyectos) {
-      if (t.archivado || t.framework === null || t.framework === 'viejo' || trabajando.has(t.ruta)) continue
+      // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
+      // sus frentes a copias aparte (D-287).
+      if (t.archivado || t.framework === null || t.framework === 'viejo') continue
+      if (trabajando.has(t.ruta) && !enjambreActivo()) continue
       if (await conversaciones.usadaAfuera(t.ruta)) continue
       try {
         const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])

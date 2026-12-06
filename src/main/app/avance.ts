@@ -500,6 +500,7 @@ export class AvanceSolo {
             carpeta: delAvance ? { avance: delAvance.frente || null } : enMarcha.has(k) ? 'tuya' : 'libre',
             copiaTrabajando: copiaTrabajando.has(k),
             frentesEnParalelo: ajuste.frentesEnParalelo,
+            enjambre: this.enjambreDesde !== null,
           }),
         )
       }
