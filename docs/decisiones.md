@@ -224,6 +224,7 @@
 | D-298 | 2026-12-06 | Apariencia y ajustes | 10; frente Apariencia y ajustes, T-75 | El tema propio se prende y se apaga con un interruptor, sin Quitar | vigente |
 | D-299 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Lo que el avance solo pide libre para cada tamaño sale de lo medido | vigente |
 | D-300 | 2026-12-06 | general | 10 | Lo publicado que nombra dos proyectos se arregla de acá en adelante | vigente |
+| D-301 | 2026-12-06 | Android | AN-I2 | Contestar y anotar desde el celular: todo pasa por la cola En espera, y las fotos por la cámara de Android sin complemento | vigente |
 
 ---
 
@@ -5041,3 +5042,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Son solo dos nombres de carpetas, sin datos ni rutas; borrar o reescribir lo público rompe las copias instaladas.
 
 **Consecuencias:** T-205 sigue como está (chico, sola).
+
+## D-301 — Contestar y anotar desde el celular: todo pasa por la cola En espera, y las fotos por la cámara de Android sin complemento
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Android
+- **Hito o paso:** AN-I2
+- **Estado:** vigente
+
+**Contexto:** AN-I2 (`modulos/android/diseno-tecnico.md` › Mirar y contestar y › Sin la PC): contestar preguntas, aprobar pruebas y anotar ideas con foto desde el celular, también sin la PC.
+
+**Opciones consideradas:**
+1. Mandar directo y guardar en la cola solo si falla: dos caminos para lo mismo, y lo que se corta a mitad de camino puede perderse
+2. Todo entra primero a la cola y sale en orden (elegida): un solo camino, y nada escrito se pierde aunque la app se cierre
+3. Fotos con el complemento de cámara de Capacitor: una dependencia más y un permiso de cámara propio
+4. Fotos con el selector de Android (Cámara o Galería) que la app ya trae (elegida): sin dependencias nuevas y la misma prueba en el navegador
+
+**Decisión:** Cada respuesta o idea entra primero a la cola En espera del celular, con un identificador propio, y sale en orden cuando la PC responde. La PC recuerda los últimos 500 identificadores y no repite un envío; si se cerró en el medio, una respuesta que ya está escrita igual vale como guardada. Lo que la PC no acepta (ya contestada en la PC, ya procesada) queda en la cola con el porqué y Descartar. Las fotos se sacan o eligen con el selector de Android y se achican en el celular a 2000 px en JPEG (hasta 5, de 5 MB cada una). La Bandeja del celular no muestra las preguntas en pausa ni las aprobadas a probar con el uso.
+
+**Motivo:** Un solo camino para mandar hace que «sin la PC» no sea un caso aparte, y el identificador evita respuestas o ideas repetidas cuando la Wi-Fi corta la respuesta de la PC.
+
+**Consecuencias:** Contestar desde el celular deja el mismo `respuestas/Q-n.md` que la Bandeja de la PC y anotar usa el número de Iridium, como Ideas. Una imagen pegada en la PC en una respuesta a medias no viaja al celular (se contesta sin ella). Si un día se necesita la cámara con más control (flash, varias seguidas), se suma el complemento.

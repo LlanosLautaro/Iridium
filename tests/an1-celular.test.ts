@@ -281,6 +281,9 @@ describe('el servidor del celular, con pedidos reales', () => {
           pendiente('Q-9', 'Para más adelante', { enPausa: true }),
         ],
       }),
+      responder: async () => ({ tipo: 'no-esta' }),
+      ideas: async () => ({ tipo: 'ok', ideas: [] }),
+      anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
       alCambio: (e) => estados.push(e),
       registrar: (t) => registro.push(t),
       reloj: () => ahora,
@@ -460,7 +463,7 @@ describe('el servidor del celular, con pedidos reales', () => {
 
     const grande = await pedir('/api/emparejar', {
       method: 'POST',
-      body: JSON.stringify({ codigo: e.codigo, nombre: 'x'.repeat(20_000) }),
+      body: JSON.stringify({ codigo: e.codigo, nombre: 'x'.repeat(200_000) }),
     })
     expect(grande.status).toBe(413)
     const rara = await pedir('/api/emparejar', {

@@ -2,11 +2,18 @@
 // HTTP en la Wi-Fi de la casa, con la clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que
 // anduvo la última vez, primero) y se rinde a los cinco segundos: entonces la PC «no responde».
 import type {
+  BandejaCelular,
   EventoCelular,
+  IdeasCelular,
   MotivoEmparejar,
+  PedidoIdea,
+  PedidoRespuesta,
+  PreguntaEntera,
   ProyectoAbierto,
   ProyectosCelular,
   RespuestaEmparejar,
+  ResultadoIdeaCelular,
+  ResultadoRespuesta,
   Yo,
 } from '@iridium/src/compartido/celular'
 
@@ -14,6 +21,8 @@ import type {
 export const PUERTO = 47322
 /** Lo que espera cada pedido antes de probar la dirección siguiente (definición: con la PC, en menos de 5 s). */
 const ESPERA_MS = 5000
+/** Una idea con fotos tarda más en subir por la Wi-Fi. */
+const ESPERA_FOTOS_MS = 30_000
 
 /** Con quién está emparejado el celular: lo guarda `guardado.ts`. */
 export interface Vinculo {
@@ -28,6 +37,13 @@ export interface Vinculo {
 export class SinPc extends Error {
   constructor() {
     super('La PC no responde')
+  }
+}
+
+/** La PC no aceptó lo que se mandó (la forma o el tamaño): reintentarlo no cambia nada. */
+export class Rechazado extends Error {
+  constructor(readonly estado: number) {
+    super(`La PC no lo aceptó (${estado})`)
   }
 }
 
@@ -73,9 +89,9 @@ export function normalizarCodigo(texto: string): string {
   return texto.toUpperCase().replace(/[\s-]+/g, '')
 }
 
-async function conEspera(url: string, o: RequestInit): Promise<Response> {
+async function conEspera(url: string, o: RequestInit, espera = ESPERA_MS): Promise<Response> {
   const corte = new AbortController()
-  const t = setTimeout(() => corte.abort(), ESPERA_MS)
+  const t = setTimeout(() => corte.abort(), espera)
   try {
     return await fetch(url, { ...o, signal: corte.signal, cache: 'no-store' })
   } finally {
@@ -145,7 +161,57 @@ async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: 
   throw new SinPc()
 }
 
+/**
+ * Un envío con la clave (contestar, anotar). Lo que la PC contesta con 200 o 409 es su respuesta («guardada» o por qué
+ * no); otra cosa que no sea «no emparejado» es un rechazo que no se arregla reintentando.
+ */
+async function enviar<T>(v: Vinculo, ruta: string, cuerpo: unknown, espera = ESPERA_MS): Promise<T> {
+  const texto = JSON.stringify(cuerpo)
+  for (const d of v.direcciones) {
+    let r: Response
+    try {
+      r = await conEspera(
+        `http://${d}${ruta}`,
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${v.clave}`, 'Content-Type': 'application/json' },
+          body: texto,
+        },
+        espera,
+      )
+    } catch {
+      continue
+    }
+    if (r.status === 401) throw new NoEmparejado()
+    if (r.ok || r.status === 409) return (await r.json()) as T
+    // Mucho que esperar (la PC frena los rechazos) o un error suyo: se reintenta después.
+    if (r.status === 429 || r.status >= 500) throw new SinPc()
+    throw new Rechazado(r.status)
+  }
+  throw new SinPc()
+}
+
 export const pedirYo = (v: Vinculo) => pedir<Yo>(v, '/api/yo')
+export const pedirBandeja = (v: Vinculo) => pedir<BandejaCelular>(v, '/api/bandeja')
+export const pedirPregunta = (v: Vinculo, id: string, codigo: string) =>
+  pedir<PreguntaEntera>(v, `/api/preguntas/${encodeURIComponent(id)}/${encodeURIComponent(codigo)}`)
+/** Las ideas de un proyecto, o las sueltas (`sueltas`). */
+export const pedirIdeas = (v: Vinculo, id: string) =>
+  pedir<IdeasCelular>(v, `/api/ideas/${encodeURIComponent(id)}`)
+export const enviarRespuesta = (v: Vinculo, id: string, codigo: string, p: PedidoRespuesta) =>
+  enviar<ResultadoRespuesta>(
+    v,
+    `/api/preguntas/${encodeURIComponent(id)}/${encodeURIComponent(codigo)}/respuesta`,
+    p,
+  )
+export const enviarIdea = (v: Vinculo, p: PedidoIdea) =>
+  enviar<ResultadoIdeaCelular>(v, '/api/ideas', p, p.fotos.length ? ESPERA_FOTOS_MS : ESPERA_MS)
+
+/** Un identificador para cada envío: si la PC lo recibe dos veces, lo hace una. */
+export function nuevoIdPedido(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`
+}
 export const pedirProyectos = (v: Vinculo) => pedir<ProyectosCelular>(v, '/api/proyectos')
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)

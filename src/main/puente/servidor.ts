@@ -5,19 +5,30 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import {
+  type BandejaCelular,
   type EventoCelular,
+  type IdeasCelular,
+  MAXIMO_FOTO_BYTES,
+  MAXIMO_FOTOS,
   type MotivoEmparejar,
   PedidoEmparejar,
+  PedidoIdea,
+  PedidoRespuesta,
+  type PreguntaEntera,
   type ProyectoAbierto,
   type ProyectosCelular,
   type RespuestaEmparejar,
+  type ResultadoIdeaCelular,
+  type ResultadoRespuesta,
   type Yo,
 } from '../../compartido/celular'
 import { claveDeCabecera, Freno, origenPermitido } from '../core/celular'
 import { vieneDeLaCasa } from '../infra/red-local'
 
-/** Por ahora solo llega el pedido de emparejar: unos cientos de letras. Las fotos (AN-I2) tendrán su propio tope. */
-const MAXIMO_CUERPO = 16_000
+/** Emparejar y contestar: unos miles de letras como mucho. */
+const MAXIMO_CUERPO = 160_000
+/** Una idea con sus fotos en base64 (un tercio más que los bytes) y lo escrito. */
+const MAXIMO_IDEA = Math.ceil((MAXIMO_FOTOS * MAXIMO_FOTO_BYTES * 4) / 3) + 100_000
 /** Cada cuánto se le manda algo a la conexión de eventos para que no la corte nadie en el camino. */
 const LATIDO_MS = 25_000
 
@@ -32,6 +43,16 @@ export interface AtiendeCelular {
   proyectos(): Promise<ProyectosCelular>
   /** Un proyecto por su identificador; null si no está. */
   proyecto(id: string): Promise<ProyectoAbierto | null>
+  /** Las preguntas de todos los proyectos (AN-I2). */
+  bandeja(): Promise<BandejaCelular>
+  /** Una pregunta de un proyecto; null si el proyecto o la pregunta no están. */
+  pregunta(id: string, codigo: string): Promise<PreguntaEntera | null>
+  /** Contestar una pregunta como desde la Bandeja de la PC; null si el proyecto no está. */
+  responder(id: string, codigo: string, p: PedidoRespuesta): Promise<ResultadoRespuesta | null>
+  /** Las ideas de un proyecto (o las sueltas, `sueltas`); null si el proyecto no está. */
+  ideas(id: string): Promise<IdeasCelular | null>
+  /** Anotar una idea con sus fotos. */
+  anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
   registrar(texto: string): void
 }
@@ -55,24 +76,42 @@ class Rechazo extends Error {
   }
 }
 
-function leerCuerpo(pedido: IncomingMessage): Promise<string> {
+function leerCuerpo(pedido: IncomingMessage, maximo = MAXIMO_CUERPO): Promise<string> {
   return new Promise((listo, fallo) => {
-    let cuerpo = ''
+    const partes: string[] = []
     let largo = 0
     pedido.setEncoding('utf8')
     pedido.on('data', (parte: string) => {
-      if (largo > MAXIMO_CUERPO) return
+      if (largo > maximo) return
       largo += Buffer.byteLength(parte)
-      if (largo > MAXIMO_CUERPO) {
+      if (largo > maximo) {
         // Se contesta y se cierra la conexión; lo que siga llegando se descarta.
         fallo(new Rechazo(413, 'pedido demasiado grande'))
         return
       }
-      cuerpo += parte
+      partes.push(parte)
     })
-    pedido.on('end', () => listo(cuerpo))
+    pedido.on('end', () => listo(partes.join('')))
     pedido.on('error', () => fallo(new Rechazo(400, 'pedido cortado')))
   })
+}
+
+/** El cuerpo como JSON con la forma del esquema; si no, un rechazo (suma al freno). */
+async function leerJson<T>(
+  pedido: IncomingMessage,
+  esquema: { safeParse: (d: unknown) => { success: true; data: T } | { success: false } },
+  maximo = MAXIMO_CUERPO,
+): Promise<T> {
+  let datos: unknown
+  try {
+    datos = JSON.parse(await leerCuerpo(pedido, maximo))
+  } catch (e) {
+    if (e instanceof Rechazo) throw e
+    throw new Rechazo(400, 'no es JSON')
+  }
+  const p = esquema.safeParse(datos)
+  if (!p.success) throw new Rechazo(400, 'forma del pedido')
+  return p.data
 }
 
 function cabecerasDeOrigen(origen: string | undefined): Record<string, string> {
@@ -132,16 +171,7 @@ export async function servirCelular(
 
     if (ruta === '/api/emparejar') {
       if (metodo !== 'POST') throw new Rechazo(405, 'método')
-      let datos: unknown
-      try {
-        datos = JSON.parse(await leerCuerpo(pedido))
-      } catch (e) {
-        if (e instanceof Rechazo) throw e
-        throw new Rechazo(400, 'no es JSON')
-      }
-      const p = PedidoEmparejar.safeParse(datos)
-      if (!p.success) throw new Rechazo(400, 'forma del pedido')
-      const hecho = await atiende.emparejar(p.data)
+      const hecho = await atiende.emparejar(await leerJson(pedido, PedidoEmparejar))
       if (hecho.tipo === 'no') {
         const codigo = hecho.motivo === 'ya-hay-celular' ? 409 : hecho.motivo === 'vencido' ? 410 : 400
         throw new Rechazo(codigo, `emparejar: ${hecho.motivo}`, { motivo: hecho.motivo })
@@ -153,9 +183,36 @@ export async function servirCelular(
     const clave = claveDeCabecera(pedido.headers.authorization)
     if (!clave || !(await atiende.autorizado(clave)))
       throw new Rechazo(401, clave ? 'clave que no vale' : 'sin clave', { motivo: 'no-emparejado' })
+
+    // Lo que escribe (AN-I2): contestar una pregunta y anotar una idea.
+    const responde = /^\/api\/preguntas\/([0-9a-f]{16})\/(Q-[1-9]\d{0,5})\/respuesta$/.exec(ruta)
+    if (responde?.[1] && responde[2]) {
+      if (metodo !== 'POST') throw new Rechazo(405, 'método')
+      const hecho = await atiende.responder(responde[1], responde[2], await leerJson(pedido, PedidoRespuesta))
+      if (!hecho) throw new Rechazo(404, 'no existe')
+      // Que alguien la haya contestado antes no es un rechazo: la app lo dice y no suma al freno.
+      return contestar(r, hecho.tipo === 'guardada' ? 200 : 409, hecho, origen)
+    }
+    if (ruta === '/api/ideas' && metodo === 'POST') {
+      const hecho = await atiende.anotar(await leerJson(pedido, PedidoIdea, MAXIMO_IDEA))
+      return contestar(r, hecho.tipo === 'anotada' ? 200 : 409, hecho, origen)
+    }
     if (metodo !== 'GET') throw new Rechazo(405, 'método')
 
     if (ruta === '/api/yo') return contestar(r, 200, await atiende.yo(), origen)
+    if (ruta === '/api/bandeja') return contestar(r, 200, await atiende.bandeja(), origen)
+    const pregunta = /^\/api\/preguntas\/([0-9a-f]{16})\/(Q-[1-9]\d{0,5})$/.exec(ruta)
+    if (pregunta?.[1] && pregunta[2]) {
+      const q = await atiende.pregunta(pregunta[1], pregunta[2])
+      if (!q) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, q, origen)
+    }
+    const ideas = /^\/api\/ideas\/([0-9a-f]{16}|sueltas)$/.exec(ruta)?.[1]
+    if (ideas) {
+      const i = await atiende.ideas(ideas)
+      if (!i) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, i, origen)
+    }
     if (ruta === '/api/proyectos') return contestar(r, 200, await atiende.proyectos(), origen)
     const id = /^\/api\/proyectos\/([0-9a-f]{16})$/.exec(ruta)?.[1]
     if (id) {

@@ -7,9 +7,34 @@
 // recibe «no emparejado» y vuelve a Emparejar, en vez de creer que la PC está apagada.
 import { randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
-import type { CelularEmparejado, EstadoCelular, EventoCelular, Yo } from '../../compartido/celular'
-import type { ListaProyectos, PendientesProyecto } from '../../compartido/puente'
-import { proyectoAbierto, proyectosCelular } from '../app/celular'
+import type {
+  BorradorCelular,
+  CelularEmparejado,
+  EstadoCelular,
+  EventoCelular,
+  PedidoIdea,
+  PedidoRespuesta,
+  ResultadoIdeaCelular,
+  ResultadoRespuesta,
+  Yo,
+} from '../../compartido/celular'
+import type { IdeasDeProyecto, ResultadoIdea } from '../../compartido/ideas'
+import type {
+  ListaProyectos,
+  PedidoResponder,
+  PendientesProyecto,
+  ResultadoResponder,
+  TarjetaProyecto,
+} from '../../compartido/puente'
+import {
+  ideasCelular,
+  ordenBandeja,
+  preguntaEntera,
+  preguntasEnteras,
+  proyectoAbierto,
+  proyectosCelular,
+} from '../app/celular'
+import type { ImagenAlAnotar } from '../app/ideas'
 import {
   BYTES_CLAVE,
   type CodigoVigente,
@@ -29,6 +54,24 @@ import { type AtiendeCelular, type ServidorCelular, servirCelular } from './serv
 const RED_VALE_MS = 30_000
 /** Lo visto se escribe en el disco como mucho una vez por minuto. */
 const VISTO_CADA_MS = 60_000
+/** Los envíos que la PC recuerda para no hacerlos dos veces si la app reintenta (`diseno-tecnico.md` › Qué expone). */
+const PEDIDOS_RECORDADOS = 500
+
+/** Si dos borradores dicen lo mismo (una respuesta ya escrita por este mismo envío, antes de que la PC se cerrara). */
+export function mismoBorrador(a: BorradorCelular, b: BorradorCelular): boolean {
+  const igual = (x: readonly unknown[], y: readonly unknown[]) =>
+    x.length === y.length && x.every((v, i) => v === y[i])
+  return (
+    a.opcion === b.opcion &&
+    a.otro.trim() === b.otro.trim() &&
+    a.nota.trim() === b.nota.trim() &&
+    igual(a.marcas, b.marcas) &&
+    igual(
+      a.notas.map((n) => n.trim()),
+      b.notas.map((n) => n.trim()),
+    )
+  )
+}
 
 export interface DependenciasCelular {
   archivo: ArchivoCelular
@@ -40,6 +83,12 @@ export interface DependenciasCelular {
   proyectos: () => Promise<ListaProyectos>
   /** Las preguntas de un proyecto, como las ve la Bandeja. */
   preguntas: (ruta: string) => Promise<PendientesProyecto>
+  /** Contestar como la Bandeja de la PC (`Pendientes.responder`). */
+  responder: (ruta: string, p: PedidoResponder) => Promise<ResultadoResponder>
+  /** Las ideas de un proyecto; null, las sueltas del inicio. */
+  ideas: (ruta: string | null) => Promise<IdeasDeProyecto>
+  /** Anotar como Ideas de la PC (`anotarIdea`, con el número de Iridium); null, suelta. */
+  anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoIdea>
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
@@ -89,6 +138,8 @@ export class Celular {
   private vistoEscrito = 0
   /** Se quitó un celular con Iridium abierto: el servidor sigue hasta cerrar (ver arriba). */
   private quitado = false
+  /** Los últimos envíos (respuestas e ideas) por su identificador, con lo que se contestó. */
+  private readonly hechos = new Map<string, Promise<unknown>>()
   private readonly reloj: () => number
   private readonly azar: (n: number) => Uint8Array
 
@@ -264,6 +315,71 @@ export class Celular {
     this.servidor = null
   }
 
+  /** Un envío se hace una vez: si llega de nuevo (la app reintentó), se contesta lo mismo. */
+  private unaVez<T>(id: string, hacer: () => Promise<T>): Promise<T> {
+    const antes = this.hechos.get(id)
+    if (antes) return antes as Promise<T>
+    const ahora = hacer()
+    this.hechos.set(id, ahora)
+    // Si falló de verdad (no un «no» de la PC), se puede volver a intentar.
+    ahora.catch(() => this.hechos.delete(id))
+    while (this.hechos.size > PEDIDOS_RECORDADOS) {
+      const primero = this.hechos.keys().next().value
+      if (primero === undefined) break
+      this.hechos.delete(primero)
+    }
+    return ahora
+  }
+
+  private async tarjeta(id: string): Promise<TarjetaProyecto | null> {
+    const lista = await this.d.proyectos()
+    return (lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)) || null
+  }
+
+  private async responder(
+    id: string,
+    codigo: string,
+    p: PedidoRespuesta,
+  ): Promise<ResultadoRespuesta | null> {
+    const t = await this.tarjeta(id)
+    if (!t) return null
+    const r = await this.d.responder(t.ruta, {
+      codigo,
+      borrador: { ...p.borrador, imagenes: [] },
+      huella: p.huella,
+      forzar: false,
+      provisional: p.provisional === true,
+    })
+    switch (r.tipo) {
+      case 'guardado':
+        this.d.registrar(`Celular: respondida ${codigo} de ${t.nombre}`)
+        return { tipo: 'guardada', pregunta: preguntaEntera(t, r.pendiente) }
+      case 'cambio': {
+        // Si lo guardado es lo mismo que manda, es este envío que ya había llegado (la PC se cerró en el medio).
+        const q = preguntaEntera(t, r.pendiente)
+        if (q.estado === 'respondida' && mismoBorrador(q.borrador, p.borrador))
+          return { tipo: 'guardada', pregunta: q }
+        return { tipo: 'no', motivo: 'ya-respondida' }
+      }
+      case 'procesada':
+        return { tipo: 'no', motivo: 'ya-procesada' }
+      case 'no-esta':
+        return { tipo: 'no', motivo: 'no-esta' }
+      default:
+        return { tipo: 'no', motivo: 'error', mensaje: r.mensaje }
+    }
+  }
+
+  private async anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular> {
+    const t = p.proyecto === null ? null : await this.tarjeta(p.proyecto)
+    if (p.proyecto !== null && !t)
+      return { tipo: 'no', motivo: 'no-esta', mensaje: 'ese proyecto ya no está en tu PC' }
+    const r = await this.d.anotar(t?.ruta ?? null, p.texto, p.fotos)
+    if (r.tipo === 'error') return { tipo: 'no', motivo: 'error', mensaje: r.mensaje }
+    this.d.registrar(`Celular: anotada ${r.codigo} en ${t?.nombre ?? 'las ideas sueltas'}`)
+    return { tipo: 'anotada', codigo: r.codigo }
+  }
+
   private atiende(): AtiendeCelular {
     return {
       autorizado: async (clave) => {
@@ -311,11 +427,34 @@ export class Celular {
       },
       proyectos: async () => proyectosCelular(await this.d.proyectos()),
       proyecto: async (id) => {
-        const lista = await this.d.proyectos()
-        const t =
-          lista.tipo === 'lista' ? lista.proyectos.find((x) => idDeProyecto(x.ruta) === id) : undefined
+        const t = await this.tarjeta(id)
         return t ? proyectoAbierto(t, await this.d.preguntas(t.ruta)) : null
       },
+      bandeja: async () => {
+        const lista = await this.d.proyectos()
+        const con =
+          lista.tipo === 'lista'
+            ? lista.proyectos.filter(
+                (t) => !t.archivado && t.preguntas.sinResponder + t.preguntas.respondidas > 0,
+              )
+            : []
+        const todas = await Promise.all(
+          con.map(async (t) => preguntasEnteras(t, await this.d.preguntas(t.ruta))),
+        )
+        return { preguntas: ordenBandeja(todas.flat()) }
+      },
+      pregunta: async (id, codigo) => {
+        const t = await this.tarjeta(id)
+        if (!t) return null
+        return preguntasEnteras(t, await this.d.preguntas(t.ruta)).find((q) => q.codigo === codigo) ?? null
+      },
+      responder: (id, codigo, p) => this.unaVez(p.pedido, () => this.responder(id, codigo, p)),
+      ideas: async (id) => {
+        if (id === 'sueltas') return ideasCelular(await this.d.ideas(null))
+        const t = await this.tarjeta(id)
+        return t ? ideasCelular(await this.d.ideas(t.ruta)) : null
+      },
+      anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
       registrar: (t) => this.d.registrar(t),
     }
   }

@@ -140,7 +140,7 @@ movil/
     └── celular.css            # las medidas del dedo: los mismos tokens con otros valores
 ```
 - **Reusa** `docs/diseno/tokens.css` y `src/renderer/estilos/piezas.css` tal cual; `celular.css` solo cambia valores (lo que se toca mide 44 px como mínimo, la letra sube un punto). El control de estilos se extiende a `movil/` (un color escrito o una pieza rehecha, marcados igual).
-- **Complementos:** la cámara y la galería, leer el QR, el almacén cifrado y, para los avisos, UnifiedPush. Versiones fijas, como el resto.
+- **Complementos:** leer el QR (la cámara y la galería van por el selector de Android que la app ya trae, D-301), el almacén cifrado y, para los avisos, UnifiedPush. Versiones fijas, como el resto.
 - **Comparte con la PC** solo los esquemas (`src/compartido/celular.ts`) y los estilos; nada de `main/`.
 
 ## Seguridad (nivel P2)

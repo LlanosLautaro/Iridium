@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1 hecha por la Wi-Fi de la casa, D-297; se prueba en Q-437) | este archivo |
+| 7. Construcción | en curso (AN-I1 y AN-I2 hechas por la Wi-Fi de la casa, D-297 y D-301; se prueban en Q-437 y Q-439) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Contestar y anotar desde el celular (2026-12-06, avance solo, AN-I2, D-301):** la app tiene abajo Proyectos, Bandeja e Ideas. La Bandeja trae las preguntas de todos los proyectos (Frenan, Sin responder, Respondidas sin procesar, con filtro por proyecto); una decisión o una prueba se contesta en su pantalla, con Aprobar provisionalmente, y deja en la PC el mismo `respuestas/Q-n.md` que la Bandeja de la PC. Ideas lista las de cada proyecto (o las sueltas) y Anotar suma fotos de la Cámara o la Galería, achicadas en el celular. Todo pasa por la cola En espera: sin la PC queda guardado y sale solo cuando vuelve, sin repetirse. APK 0.2.0; lo probás en Q-439.
 **El ícono de Iridium (2026-12-06, avance solo, T-210):** la app lleva la brújula de Iridium y arranca en negro; el APK es la versión 0.1.1. Se ve en la prueba de Q-437.
 **La primera versión, por la Wi-Fi de la casa (2026-12-06, D-297):** el usuario pidió empezar sin Tailscale, como LocalSend. La PC escucha en su red y atiende solo direcciones privadas; el QR lleva su dirección. **La app del celular existe** (`movil/`, Capacitor 9): Emparejar (escanear o escribir el código y la dirección), Proyectos (cada uno con su hito o frente y lo que te espera) y un proyecto por dentro (Ahora y Te esperan), con lo último visto y «Tu PC no responde» sin la PC. **El primer APK está armado y firmado** (`movil/apk/Iridium.apk`), con Java y el SDK dentro de `movil/.herramientas/`. Lo probás en Q-437.
 **La parte de la PC, hecha (2026-12-06, avance solo, D-292):** Ajustes › Celular dice si falta Tailscale; con él, **Emparejar un celular** abre el servidor solo en la PC, lo publica en tu red y muestra el QR y el código por cinco minutos, con el nombre de la PC debajo. Un celular se empareja con el código y recibe su clave (la PC guarda solo su huella); ya puede pedir `yo`, la grilla y los eventos en vivo. **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. Sigue la app del celular, que espera Q-413.
@@ -39,8 +40,10 @@
 - [x] Emparejar y ver tus proyectos desde el celular: la app con Emparejar y Proyectos, un proyecto por dentro y el primer APK (AN-I1)
 - [ ] Probar la app en tu celular, en tu Wi-Fi (AN-I1, chico, Q-437)
   - [ ] Respaldar la firma del APK (T-211, chico, Q-437)
-- [ ] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (AN-I2, grande, sola)
+- [x] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (AN-I2, D-301)
   - [x] El ícono de Iridium en la app (T-210)
+- [ ] Probar en tu celular contestar y anotar ideas con foto (AN-I2, chico, Q-439)
+- [ ] Ver en el celular lo que avanzó solo: la marca en cada proyecto y «Avanzó solo» por dentro (mediano, sola)
 - [ ] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, mediano, sola)
 - [ ] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, mediano, sola)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
@@ -58,10 +61,16 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | en curso (hecha por la Wi-Fi de la casa, D-297; espera la prueba Q-437) |
-| AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | pendiente |
+| AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | en curso (hecha, D-301; espera la prueba Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
 
 ## Log de iteraciones
+### AN-I2, contestar y anotar desde el celular — 2026-12-06 (avance solo, D-301)
+- **Hecho:** en la PC, el servidor suma `GET /api/bandeja`, `GET /api/preguntas/:id/:codigo`, `POST …/respuesta`, `GET /api/ideas/:id` (o `sueltas`) y `POST /api/ideas` (hasta 5 fotos de 5 MB), validados con Zod; contestar llama a `Pendientes.responder` y anotar a `anotarIdea` con el número de Iridium, como la pantalla. Un envío repetido (mismo identificador) se hace una vez; tras cerrarse la PC, una respuesta ya escrita igual vale como guardada. En la app: la barra de abajo, la Bandeja con filtros, una pregunta (opciones con ★, Otro, nota; casillas con su nota; Aprobar provisionalmente; lo escrito se guarda al volver), un proyecto con sus preguntas que se abren y «+ Idea», Ideas con sus lugares y Anotar con Cámara y Galería (el selector de Android, achicadas a 2000 px en JPEG), y la cola En espera (`movil/src/cola.ts`) con Descartar para lo que la PC no aceptó. El ícono de la cámara, sumado a los de Iridium. APK 0.2.0.
+- **Pruebas:** `tests/an2-celular.test.ts` (15, con proyectos de verdad: misma respuesta que desde la PC, prueba y provisional, envío repetido, PC cerrada en el medio, ya procesada, formas raras; idea con foto en `trabajo.md` y `docs/ideas/T-n/`, suelta, repetida, tamaños). `tests/e2e/an2-movil.spec.ts` (4: contestar desde la Bandeja con filtro, el borrador al volver, una foto de 3000 × 2000 que llega de 2000 × 1333, y sin la PC En espera que sale al Reintentar). Capturas en `test-results/an2-movil-*.png`.
+- **Aprendido:** la Bandeja se vuelve a dibujar al cerrar una pregunta: el filtro tiene que vivir en la app, si no se perdía (lo encontró la prueba).
+- **Queda:** la marca de lo que avanza solo y «Avanzó solo» en un proyecto (paso propio en la ruta); la cámara de verdad se ve en Q-439.
+
 ### El ícono de Iridium en la app — 2026-12-06 (avance solo, T-210)
 - **Hecho:** el ícono adaptable de Android con la brújula y el fondo de `.proyecto-icono.svg`, dibujados como vectores (nítidos en todo tamaño; la app pide Android 8 o más, así que no hacen falta las imágenes por densidad), con su versión de un color para los íconos temáticos de Android 13. El arranque, negro con la brújula al centro (`Theme.SplashScreen`), y el fondo de la app negro mientras carga. Se borraron los íconos y las imágenes de arranque de Capacitor. La app pasó a 0.1.1 y el APK se volvió a armar y firmar.
 - **Pruebas:** dos en `tests/an1-celular.test.ts` (el ícono usa los colores de Iridium y no quedan las imágenes de Capacitor). El ícono redondo, el redondeado, el temático y el arranque, dibujados desde los archivos de Android en `test-results/an-icono-movil.png`; `aapt2` confirma que el APK los lleva.
@@ -79,5 +88,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-AN-I2: la Bandeja, contestar preguntas y aprobar pruebas, y anotar ideas con foto desde el celular, con En espera (puede ir solo); mientras tanto, probá la app en tu celular (Q-437).
-**Leer antes:** `diseno-tecnico.md` › La primera versión, por la Wi-Fi de la casa y › Mirar y contestar, `ux.md` › Bandeja e Ideas, D-297.
+Ver en el celular lo que avanzó solo (puede ir solo); mientras tanto, probá la app 0.2.0 en tu celular (Q-437 y Q-439).
+**Leer antes:** `ux.md` › Proyectos, `diseno-tecnico.md` › Qué usa del núcleo (lo que anota el avance solo), D-301.

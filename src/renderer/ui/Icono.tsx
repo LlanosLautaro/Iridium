@@ -18,6 +18,13 @@ const TRAZOS = {
     </>
   ),
   izquierda: <path d="M14 7l-5 5 5 5" />,
+  // Anotar una idea con foto desde el celular (AN-I2, `movil-ideas`).
+  camara: (
+    <>
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
   proyectos: (
     <>
       <rect x="3" y="3" width="7" height="7" />

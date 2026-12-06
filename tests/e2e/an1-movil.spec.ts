@@ -110,6 +110,9 @@ test.beforeEach(async () => {
           ]
         : [],
     }),
+    responder: async () => ({ tipo: 'no-esta' }),
+    ideas: async () => ({ tipo: 'ok', ideas: [] }),
+    anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
     alCambio: (_e: EstadoCelular) => {},
     registrar: () => {},
   })

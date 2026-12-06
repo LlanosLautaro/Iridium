@@ -1,46 +1,120 @@
-// La app del celular (frente Android, AN-I1): sin emparejar, Emparejar; después, Proyectos y un proyecto. Lo último
-// visto se muestra enseguida y se pide lo nuevo a la PC; abierta, escucha lo que cambia. Si la PC dice que este celular
-// ya no está emparejado (lo quitaron en Ajustes › Celular), vuelve a Emparejar.
-import type { ProyectoAbierto, ProyectoCelular, ProyectosCelular } from '@iridium/src/compartido/celular'
+// La app del celular (frente Android, AN-I1 y AN-I2): sin emparejar, Emparejar; después, tres pestañas (Proyectos,
+// Bandeja e Ideas) y lo que se abre encima de ellas (un proyecto, una pregunta, Anotar), que Atrás cierra. Lo último
+// visto se muestra enseguida y se pide lo nuevo a la PC; abierta, escucha lo que cambia. Lo que se manda (respuestas e
+// ideas) pasa por la cola En espera y sale cuando la PC responde. Si la PC dice que este celular ya no está emparejado
+// (lo quitaron en Ajustes › Celular), vuelve a Emparejar.
+import type {
+  BandejaCelular,
+  BorradorCelular,
+  IdeasCelular,
+  PreguntaCelular,
+  PreguntaEntera,
+  ProyectoAbierto,
+  ProyectoCelular,
+  ProyectosCelular,
+} from '@iridium/src/compartido/celular'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { escucharCambios, NoEmparejado, pedirProyecto, pedirProyectos, SinPc, type Vinculo } from './cliente'
-import { guardarVinculo, guardarVisto, leerVinculo, leerVisto, olvidarVinculo } from './guardado'
+import {
+  escucharCambios,
+  NoEmparejado,
+  nuevoIdPedido,
+  pedirBandeja,
+  pedirIdeas,
+  pedirPregunta,
+  pedirProyecto,
+  pedirProyectos,
+  SinPc,
+  type Vinculo,
+} from './cliente'
+import { agregarACola, descartar, type EnEspera, enviarCola, leerCola } from './cola'
+import type { FotoLista } from './fotos'
+import {
+  guardarBorrador,
+  guardarUltimoLugar,
+  guardarVinculo,
+  guardarVisto,
+  leerUltimoLugar,
+  leerVinculo,
+  leerVisto,
+  olvidarVinculo,
+} from './guardado'
+import { Abajo, type Pestana } from './pantallas/Abajo'
+import { Anotar } from './pantallas/Anotar'
+import { Bandeja } from './pantallas/Bandeja'
 import { Emparejar } from './pantallas/Emparejar'
+import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
+import { Pregunta } from './pantallas/Pregunta'
 import { Proyecto } from './pantallas/Proyecto'
 import { Proyectos } from './pantallas/Proyectos'
 
 type Estado = { tipo: 'arrancando' } | { tipo: 'emparejar' } | { tipo: 'emparejado'; vinculo: Vinculo }
 
+/** Lo que se abre encima de las pestañas; Atrás cierra la de arriba. */
+type Capa =
+  | { tipo: 'proyecto'; fila: ProyectoCelular; datos: ProyectoAbierto | null }
+  | { tipo: 'pregunta'; q: PreguntaEntera }
+  | { tipo: 'anotar'; lugar: string }
+
+/** El título de una idea, como lo arma la PC: la primera línea escrita. */
+const tituloDe = (texto: string) => texto.trim().split('\n')[0]?.trim() || 'Imagen pegada'
+
 export function App() {
   const [estado, setEstado] = useState<Estado>({ tipo: 'arrancando' })
+  const [pestana, setPestana] = useState<Pestana>('proyectos')
+  const [capas, setCapas] = useState<Capa[]>([])
   const [proyectos, setProyectos] = useState<ProyectoCelular[] | null>(null)
-  const [abierto, setAbierto] = useState<{ fila: ProyectoCelular; datos: ProyectoAbierto | null } | null>(
-    null,
-  )
+  const [bandeja, setBandeja] = useState<PreguntaEntera[] | null>(null)
+  const [cola, setCola] = useState<EnEspera[]>([])
+  const [filtroBandeja, setFiltroBandeja] = useState<string | null>(null)
+  const [lugarIdeas, setLugarIdeas] = useState<string | null>(null)
+  /** El último lugar usado al abrir la app: va primero entre los de Ideas (no se reordenan al tocarlos). */
+  const [primero, setPrimero] = useState<string | null>(null)
+  const [ideas, setIdeas] = useState<Record<string, IdeasCelular>>({})
   /** La hora de lo que se ve si la PC no responde (0 si no hay nada visto); null si respondió. */
   const [sinPc, setSinPc] = useState<number | null>(null)
   const [cargando, setCargando] = useState(false)
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
-  const abiertoId = useRef<string | null>(null)
-  abiertoId.current = abierto?.fila.id ?? null
+  const arriba = capas[capas.length - 1] ?? null
+  const ahora = useRef({ capas, pestana, lugarIdeas })
+  ahora.current = { capas, pestana, lugarIdeas }
 
   useEffect(() => {
     void leerVinculo().then((v) => setEstado(v ? { tipo: 'emparejado', vinculo: v } : { tipo: 'emparejar' }))
+    void leerCola().then(setCola)
+    void leerUltimoLugar().then((l) => {
+      setPrimero(l)
+      if (l) setLugarIdeas((x) => x ?? l)
+    })
   }, [])
 
   const quitado = useCallback(async () => {
     await olvidarVinculo()
     setProyectos(null)
-    setAbierto(null)
+    setBandeja(null)
+    setIdeas({})
+    setCola([])
+    setCapas([])
     setSinPc(null)
     setEstado({ tipo: 'emparejar' })
   }, [])
 
-  /** Pide a la PC lo que se ve (la lista y, si hay uno abierto, ese proyecto). */
+  /** Las ideas de un lugar: lo último visto enseguida y lo nuevo de la PC. */
+  const traerIdeas = useCallback(async (v: Vinculo, lugar: string) => {
+    const visto = await leerVisto<IdeasCelular>(`ideas:${lugar}`)
+    if (visto) setIdeas((x) => (x[lugar] ? x : { ...x, [lugar]: visto.datos }))
+    const r = await pedirIdeas(v, lugar)
+    setIdeas((x) => ({ ...x, [lugar]: r.datos }))
+    void guardarVisto(`ideas:${lugar}`, r.datos)
+  }, [])
+
+  /** Manda lo que espera y pide a la PC lo que se ve: la lista, la Bandeja y lo que está abierto. */
   const actualizar = useCallback(
     async (v: Vinculo) => {
       setCargando(true)
       try {
+        const enviada = await enviarCola(v)
+        setCola(await leerCola())
+        if (enviada.tipo === 'sin-pc') throw new SinPc()
         const r = await pedirProyectos(v)
         setProyectos(r.datos.proyectos)
         setSinPc(null)
@@ -49,23 +123,35 @@ export function App() {
           await guardarVinculo(r.vinculo)
           setEstado({ tipo: 'emparejado', vinculo: r.vinculo })
         }
-        const id = abiertoId.current
-        if (id) {
-          const p = await pedirProyecto(r.vinculo, id)
-          setAbierto((a) => (a?.fila.id === id ? { fila: p.datos.proyecto, datos: p.datos } : a))
-          void guardarVisto(`proyecto:${id}`, p.datos)
-        }
+        const b = await pedirBandeja(r.vinculo)
+        setBandeja(b.datos.preguntas)
+        void guardarVisto<BandejaCelular>('bandeja', b.datos)
+        const { capas, pestana, lugarIdeas } = ahora.current
+        for (const c of capas)
+          if (c.tipo === 'proyecto') {
+            const id = c.fila.id
+            const p = await pedirProyecto(r.vinculo, id)
+            setCapas((cs) =>
+              cs.map((x) =>
+                x.tipo === 'proyecto' && x.fila.id === id
+                  ? { ...x, fila: p.datos.proyecto, datos: p.datos }
+                  : x,
+              ),
+            )
+            void guardarVisto(`proyecto:${id}`, p.datos)
+          }
+        if (pestana === 'ideas' && lugarIdeas) await traerIdeas(r.vinculo, lugarIdeas)
       } catch (e) {
         if (e instanceof NoEmparejado) await quitado()
-        else if (e instanceof SinPc) {
+        else {
           const visto = await leerVisto<ProyectosCelular>('proyectos')
           setSinPc(visto?.hora ?? 0)
-        } else setSinPc(0)
+        }
       } finally {
         setCargando(false)
       }
     },
-    [quitado],
+    [quitado, traerIdeas],
   )
 
   // Al emparejar o abrir la app: lo último visto enseguida, lo nuevo de la PC y, mientras esté abierta, sus cambios.
@@ -79,13 +165,16 @@ export function App() {
     void leerVisto<ProyectosCelular>('proyectos').then((v) => {
       if (vivo && v) setProyectos((p) => p ?? v.datos.proyectos)
     })
+    void leerVisto<BandejaCelular>('bandeja').then((v) => {
+      if (vivo && v) setBandeja((b) => b ?? v.datos.preguntas)
+    })
     void actualizar(vinculo)
     const dejar = escucharCambios(
       vinculo,
       () => void actualizar(vinculo),
       () => void quitado(),
     )
-    // Al volver a la app (el celular la tenía en segundo plano), se pide lo nuevo.
+    // Al volver a la app (el celular la tenía en segundo plano), se manda lo que espera y se pide lo nuevo.
     const alVolver = () => document.visibilityState === 'visible' && void actualizar(vinculo)
     document.addEventListener('visibilitychange', alVolver)
     return () => {
@@ -96,22 +185,45 @@ export function App() {
     // Solo al cambiar la clave: un cambio de dirección no vuelve a abrir la escucha.
   }, [clave, actualizar, quitado])
 
-  // El botón Atrás de Android: abrir un proyecto suma un paso a la historia, y Atrás lo cierra.
+  // El lugar de Ideas: el último usado o el primer proyecto; sus ideas, al abrir la pestaña o cambiar de lugar.
+  const opciones = lugares(proyectos ?? [], primero)
+  const lugar = lugarIdeas ?? opciones[0]?.id ?? null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a pedirlas al emparejar de nuevo.
   useEffect(() => {
-    const atras = () => setAbierto(null)
+    const v = ultimoVinculo.current
+    if (pestana !== 'ideas' || !lugar || !v) return
+    traerIdeas(v, lugar).catch((e: unknown) => {
+      if (e instanceof NoEmparejado) void quitado()
+      else setSinPc((s) => s ?? 0)
+    })
+  }, [pestana, lugar, clave, traerIdeas, quitado])
+
+  // El botón Atrás de Android: cada capa suma un paso a la historia, y Atrás cierra la de arriba.
+  useEffect(() => {
+    const atras = () => setCapas((cs) => cs.slice(0, -1))
     window.addEventListener('popstate', atras)
     return () => window.removeEventListener('popstate', atras)
   }, [])
+  const abrirCapa = (c: Capa) => {
+    history.pushState({ capa: c.tipo }, '')
+    setCapas((cs) => [...cs, c])
+  }
+  const volver = () => history.back()
 
-  const abrir = async (fila: ProyectoCelular) => {
+  const abrirProyecto = async (fila: ProyectoCelular) => {
     if (!vinculo) return
-    history.pushState({ proyecto: fila.id }, '')
     const visto = await leerVisto<ProyectoAbierto>(`proyecto:${fila.id}`)
-    setAbierto({ fila, datos: visto?.datos ?? null })
+    abrirCapa({ tipo: 'proyecto', fila, datos: visto?.datos ?? null })
     setCargando(true)
     try {
       const p = await pedirProyecto(vinculo, fila.id)
-      setAbierto((a) => (a?.fila.id === fila.id ? { fila: p.datos.proyecto, datos: p.datos } : a))
+      setCapas((cs) =>
+        cs.map((x) =>
+          x.tipo === 'proyecto' && x.fila.id === fila.id
+            ? { ...x, fila: p.datos.proyecto, datos: p.datos }
+            : x,
+        ),
+      )
       setSinPc(null)
       void guardarVisto(`proyecto:${fila.id}`, p.datos)
     } catch (e) {
@@ -120,6 +232,64 @@ export function App() {
     } finally {
       setCargando(false)
     }
+  }
+
+  const abrirPregunta = async (proyectoId: string, q: PreguntaCelular) => {
+    const entera = bandeja?.find((x) => x.proyecto.id === proyectoId && x.codigo === q.codigo)
+    if (entera) return abrirCapa({ tipo: 'pregunta', q: entera })
+    if (!vinculo) return
+    try {
+      abrirCapa({ tipo: 'pregunta', q: (await pedirPregunta(vinculo, proyectoId, q.codigo)).datos })
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else setSinPc((s) => s ?? 0)
+    }
+  }
+
+  const responder = async (q: PreguntaEntera, b: BorradorCelular, provisional: boolean) => {
+    const id = nuevoIdPedido()
+    await agregarACola({
+      id,
+      cuando: Date.now(),
+      tipo: 'respuesta',
+      proyecto: q.proyecto,
+      codigo: q.codigo,
+      pregunta: q.pregunta,
+      tipoPregunta: q.tipo,
+      pedido: { pedido: id, huella: q.huella, borrador: b, ...(provisional ? { provisional: true } : {}) },
+    })
+    await guardarBorrador(`${q.proyecto.id}:${q.codigo}`, null)
+    setCola(await leerCola())
+    volver()
+    if (vinculo) void actualizar(vinculo)
+  }
+
+  const anotar = async (donde: string, texto: string, fotos: FotoLista[]) => {
+    const id = nuevoIdPedido()
+    const p = donde === SUELTAS ? null : (proyectos?.find((x) => x.id === donde) ?? null)
+    await agregarACola({
+      id,
+      cuando: Date.now(),
+      tipo: 'idea',
+      proyecto: p && { id: p.id, nombre: p.nombre },
+      titulo: tituloDe(texto),
+      pedido: {
+        pedido: id,
+        proyecto: p?.id ?? null,
+        texto,
+        fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })),
+      },
+    })
+    void guardarUltimoLugar(donde)
+    setLugarIdeas(donde)
+    setCola(await leerCola())
+    volver()
+    if (vinculo) void actualizar(vinculo)
+  }
+
+  const sacar = async (id: string) => {
+    await descartar(id)
+    setCola(await leerCola())
   }
 
   if (estado.tipo === 'arrancando') return null
@@ -131,24 +301,94 @@ export function App() {
         }}
       />
     )
-  if (abierto)
+
+  const reintentar = () => vinculo && void actualizar(vinculo)
+  const enCola = (proyectoId: string, codigo: string) =>
+    cola.some(
+      (e) => e.tipo === 'respuesta' && e.proyecto.id === proyectoId && e.codigo === codigo && !e.problema,
+    )
+
+  if (arriba?.tipo === 'pregunta')
     return (
-      <Proyecto
-        fila={abierto.fila}
-        abierto={abierto.datos}
+      <Pregunta
+        q={arriba.q}
+        enEspera={enCola(arriba.q.proyecto.id, arriba.q.codigo)}
         sinPc={sinPc}
         cargando={cargando}
-        alVolver={() => history.back()}
-        alReintentar={() => vinculo && void actualizar(vinculo)}
+        alVolver={volver}
+        alReintentar={reintentar}
+        alEnviar={(b, provisional) => void responder(arriba.q, b, provisional)}
       />
     )
+  if (arriba?.tipo === 'anotar')
+    return (
+      <Anotar
+        opciones={lugares(proyectos ?? [], arriba.lugar)}
+        inicial={arriba.lugar}
+        alCerrar={volver}
+        alGuardar={(l, t, f) => void anotar(l, t, f)}
+      />
+    )
+  if (arriba?.tipo === 'proyecto')
+    return (
+      <Proyecto
+        fila={arriba.fila}
+        abierto={arriba.datos}
+        sinPc={sinPc}
+        cargando={cargando}
+        alVolver={volver}
+        alReintentar={reintentar}
+        alAbrirPregunta={(q) => void abrirPregunta(arriba.fila.id, q)}
+        alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: arriba.fila.id })}
+        esperando={(codigo) => enCola(arriba.fila.id, codigo)}
+      />
+    )
+
+  const frenan = (bandeja ?? []).filter(
+    (q) => q.frena && q.estado !== 'respondida' && !enCola(q.proyecto.id, q.codigo),
+  ).length
   return (
-    <Proyectos
-      proyectos={proyectos}
-      sinPc={sinPc}
-      cargando={cargando}
-      alAbrir={(p) => void abrir(p)}
-      alReintentar={() => vinculo && void actualizar(vinculo)}
-    />
+    <div className="con-pestanas">
+      {pestana === 'proyectos' && (
+        <Proyectos
+          proyectos={proyectos}
+          sinPc={sinPc}
+          cargando={cargando}
+          alAbrir={(p) => void abrirProyecto(p)}
+          alReintentar={reintentar}
+        />
+      )}
+      {pestana === 'bandeja' && (
+        <Bandeja
+          preguntas={bandeja}
+          cola={cola}
+          filtro={filtroBandeja}
+          sinPc={sinPc}
+          cargando={cargando}
+          alFiltrar={setFiltroBandeja}
+          alAbrir={(q) => abrirCapa({ tipo: 'pregunta', q })}
+          alReintentar={reintentar}
+          alDescartar={(id) => void sacar(id)}
+        />
+      )}
+      {pestana === 'ideas' && (
+        <Ideas
+          opciones={opciones}
+          lugar={lugar}
+          ideas={lugar ? (ideas[lugar] ?? null) : null}
+          cola={cola}
+          sinPc={sinPc}
+          cargando={cargando}
+          alElegir={(l) => {
+            setLugarIdeas(l)
+            void guardarUltimoLugar(l)
+          }}
+          alAnotar={() => lugar && abrirCapa({ tipo: 'anotar', lugar })}
+          alReintentar={reintentar}
+          alDescartar={(id) => void sacar(id)}
+        />
+      )}
+      <Abajo elegida={pestana} frenan={frenan} alElegir={setPestana} />
+    </div>
   )
 }

@@ -20,7 +20,7 @@ export function Proyectos({
 }) {
   const visibles = proyectos?.filter((p) => !p.archivado) ?? null
   return (
-    <div className="pantalla">
+    <div className="pantalla con-abajo">
       <header className="cab-cel">
         <h1>Proyectos</h1>
       </header>

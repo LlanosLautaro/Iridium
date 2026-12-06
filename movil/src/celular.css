@@ -281,3 +281,320 @@ ul {
 .nota {
   font: var(--estilo-meta);
 }
+
+/* Las pestañas de abajo (`movil-bandeja` › la barra): la pantalla de la pestaña ocupa lo que queda arriba. */
+.con-pestanas {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.con-pestanas > .pantalla {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  padding-bottom: 0;
+}
+.abajo-cel {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 64px;
+  border-top: 1px solid var(--borde-suave);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: content-box;
+}
+.abajo-cel button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: none;
+  border: 0;
+  color: var(--texto-3);
+  font: var(--estilo-meta);
+  position: relative;
+}
+.abajo-cel .ic {
+  width: 22px;
+  height: 22px;
+}
+.abajo-cel .elegida {
+  color: var(--texto);
+}
+.abajo-cel .elegida .ic {
+  color: var(--acento);
+}
+.abajo-cel .cuenta {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 14px);
+}
+.filtros-cel {
+  overflow-x: auto;
+  margin-top: calc(-1 * var(--esp-2));
+  flex: none;
+}
+.filtros-cel::-webkit-scrollbar {
+  height: 0;
+}
+.filtros-cel .filtro {
+  white-space: nowrap;
+  min-height: var(--alto-control-chico);
+}
+
+/* Las preguntas de un proyecto se abren. */
+.preguntas .preg {
+  width: 100%;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  min-height: var(--alto-control);
+}
+.preguntas li + li .preg {
+  border-top: 1px solid var(--borde-suave);
+}
+
+/* La Bandeja (`movil-bandeja`). */
+.grupo-q {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.q {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--esp-3) 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.grupo-q > div > * + * {
+  border-top: 1px solid var(--borde-suave);
+}
+.q .linea {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: baseline;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.q .linea .derecha {
+  margin-left: auto;
+}
+.q .titulo-q {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.q.respondida .titulo-q {
+  color: var(--texto-2);
+}
+.problema-cola {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  padding-bottom: var(--esp-3);
+  font: var(--estilo-meta);
+  color: var(--espera);
+}
+.problema-cola span {
+  flex: 1;
+}
+
+/* Una pregunta abierta. */
+.cab-preg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.cab-preg .linea {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: baseline;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.cab-preg h2 {
+  margin: 0;
+  font: var(--estilo-titulo);
+}
+.cab-preg .detalles {
+  align-self: flex-start;
+  margin-left: calc(-1 * var(--esp-2));
+}
+.cab-preg .contexto {
+  margin: 0;
+  color: var(--texto-2);
+  white-space: pre-wrap;
+  user-select: text;
+}
+.opciones-cel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.opciones-cel .opcion {
+  padding: var(--esp-3) 0;
+}
+.opciones-cel .opcion + .opcion {
+  border-top: 1px solid var(--borde-suave);
+}
+.opciones-cel .opcion input {
+  margin-top: 3px;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.opciones-cel .opcion input:checked {
+  box-shadow:
+    inset 0 0 0 5px var(--fondo),
+    inset 0 0 0 10px var(--marcado);
+}
+.estrella {
+  color: var(--recomendada);
+}
+.casillas-cel {
+  display: flex;
+  flex-direction: column;
+}
+.casillas-cel .item-prueba {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3) 0;
+}
+.casillas-cel .item-prueba + .item-prueba {
+  border-top: 1px solid var(--borde-suave);
+}
+.casillas-cel .casilla input {
+  margin-top: 3px;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.casillas-cel .casilla input:checked::after {
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+}
+.casillas-cel .item-prueba .campo {
+  margin-left: calc(20px + var(--esp-2));
+  width: calc(100% - 20px - var(--esp-2));
+}
+.area,
+.campo {
+  user-select: text;
+}
+
+/* Ideas y Anotar (`movil-ideas`). */
+.anotar-cel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.anotar-cel .area {
+  min-height: 120px;
+  font: var(--estilo-cuerpo);
+}
+.fotos {
+  display: flex;
+  gap: var(--esp-2);
+  overflow-x: auto;
+}
+.foto {
+  width: 88px;
+  height: 88px;
+  flex: none;
+  border-radius: var(--radio-bloque);
+  border: 1px solid var(--borde);
+  background: var(--elevado);
+  position: relative;
+  overflow: hidden;
+}
+.foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.foto .quitar {
+  position: absolute;
+  top: var(--esp-1);
+  right: var(--esp-1);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radio-pildora);
+  background: var(--velo);
+  border: 0;
+  color: var(--texto);
+  display: grid;
+  place-items: center;
+}
+.foto .quitar .ic {
+  width: 14px;
+  height: 14px;
+}
+.agregar {
+  display: flex;
+  gap: var(--esp-2);
+}
+.agregar .boton {
+  flex: 1;
+  justify-content: center;
+}
+.ideas-lista {
+  display: flex;
+  flex-direction: column;
+}
+.idea {
+  display: flex;
+  gap: var(--esp-3);
+  padding: var(--esp-3) 0;
+  align-items: flex-start;
+}
+.idea + .idea {
+  border-top: 1px solid var(--borde-suave);
+}
+.idea .ic-idea {
+  color: var(--texto-3);
+  margin-top: 3px;
+  display: flex;
+}
+.idea .ic-idea .ic {
+  width: 18px;
+  height: 18px;
+}
+.idea.aprobada .ic-idea {
+  color: var(--bien);
+}
+.idea .cuerpo-i {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.idea .linea {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: center;
+}
+.idea .mini {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--radio-control);
+  border: 1px solid var(--borde);
+  object-fit: cover;
+}

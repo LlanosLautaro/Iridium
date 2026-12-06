@@ -66,6 +66,126 @@ export interface ProyectoAbierto {
   preguntas: PreguntaCelular[]
 }
 
+/** Una opción de una decisión, como la muestra la PC (`A`, el texto y si es la recomendada). */
+export interface OpcionCelular {
+  letra: string
+  texto: string
+  recomendada: boolean
+}
+
+/** Lo que se contestó (o va contestado a medias) en una pregunta: lo mismo que el borrador de la PC, sin imágenes. */
+export const BorradorCelular = z
+  .object({
+    /** La letra de la opción, `Otro` o null. */
+    opcion: z
+      .string()
+      .regex(/^([A-Z]|Otro)$/)
+      .nullable(),
+    otro: z.string().max(10_000),
+    nota: z.string().max(20_000),
+    marcas: z.array(z.boolean()).max(200),
+    notas: z.array(z.string().max(10_000)).max(200),
+  })
+  .strict()
+export type BorradorCelular = z.infer<typeof BorradorCelular>
+
+/**
+ * Una pregunta entera, para contestarla en el celular (`movil-bandeja` › una decisión, una prueba): su proyecto, el
+ * contexto en texto, las opciones o las casillas y lo que ya se contestó.
+ */
+export interface PreguntaEntera extends PreguntaCelular {
+  proyecto: { id: string; nombre: string }
+  /** El contexto sin el `Tipo:`, las opciones ni las casillas, en texto. */
+  contexto: string
+  opciones: OpcionCelular[]
+  /** Las casillas de una prueba o una tarea, en texto. */
+  puntos: string[]
+  /** Lo guardado (respondida) o lo dejado a medias en la PC; vacío si nada. */
+  borrador: BorradorCelular
+  /** La huella de la respuesta en el disco: si cambió desde que se leyó, la PC no la pisa. */
+  huella: string
+  /** La respuesta guardada es «Aprobada provisionalmente». */
+  provisional: boolean
+}
+
+/** `GET /api/bandeja`: las preguntas de todos los proyectos, en el orden de la Bandeja de la PC, sin las en pausa. */
+export interface BandejaCelular {
+  preguntas: PreguntaEntera[]
+}
+
+/** Un identificador que arma la app para cada envío: si llega dos veces, la PC lo hace una (`diseno-tecnico.md`). */
+export const IdPedido = z.string().regex(/^[\w-]{8,64}$/)
+
+/** `POST /api/preguntas/:id/:codigo/respuesta`. */
+export const PedidoRespuesta = z
+  .object({
+    pedido: IdPedido,
+    huella: z.string().max(64),
+    borrador: BorradorCelular,
+    /** Aprobar provisionalmente una prueba (D-230). */
+    provisional: z.boolean().optional(),
+  })
+  .strict()
+export type PedidoRespuesta = z.infer<typeof PedidoRespuesta>
+
+/**
+ * Lo que contesta la PC a una respuesta: guardada (con la pregunta como quedó) o por qué no. `ya-respondida`: alguien
+ * la contestó en la PC desde que el celular la leyó; `ya-procesada`: la IA ya la procesó; `no-esta`: ya no está entre
+ * las preguntas abiertas.
+ */
+export type ResultadoRespuesta =
+  | { tipo: 'guardada'; pregunta: PreguntaEntera }
+  | { tipo: 'no'; motivo: 'ya-respondida' | 'ya-procesada' | 'no-esta' | 'error'; mensaje?: string }
+
+/** Las fotos de una idea: achicadas en el celular (2000 px, JPEG); hasta 5 y 5 MB cada una. */
+export const MAXIMO_FOTOS = 5
+export const MAXIMO_FOTO_BYTES = 5 * 1024 * 1024
+export const FotoCelular = z
+  .object({
+    mime: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+    base64: z
+      .string()
+      .max(Math.ceil((MAXIMO_FOTO_BYTES * 4) / 3) + 4)
+      .regex(/^[A-Za-z0-9+/]+=*$/),
+  })
+  .strict()
+export type FotoCelular = z.infer<typeof FotoCelular>
+
+/** `POST /api/ideas`: lo escrito y sus fotos, en un proyecto (su id) o suelta (null, las ideas del inicio). */
+export const PedidoIdea = z
+  .object({
+    pedido: IdPedido,
+    proyecto: z
+      .string()
+      .regex(/^[0-9a-f]{16}$/)
+      .nullable(),
+    texto: z.string().max(20_000),
+    fotos: z.array(FotoCelular).max(MAXIMO_FOTOS),
+  })
+  .strict()
+export type PedidoIdea = z.infer<typeof PedidoIdea>
+
+export type ResultadoIdeaCelular =
+  | { tipo: 'anotada'; codigo: string }
+  | { tipo: 'no'; motivo: 'no-esta' | 'error'; mensaje: string }
+
+/** Una idea en la lista del celular (`movil-ideas`): como en la PC, sin la nota. */
+export interface IdeaCelular {
+  codigo: string
+  titulo: string
+  de: 'usuario' | 'IA' | 'enlace'
+  estado: 'sin-evaluar' | 'aprobada' | 'rechazada' | 'hecha'
+  fecha: string | null
+  /** El sitio de un enlace para revisar (`github.com`); null en las ideas. */
+  sitio: string | null
+}
+
+/** `GET /api/ideas/:id` (`sueltas`, las del inicio): sin el framework, `sinFramework` y ninguna. */
+export interface IdeasCelular {
+  ideas: IdeaCelular[]
+  sinFramework: boolean
+}
+
 /** Un evento de `GET /api/eventos`: qué cambió, para que la app vuelva a pedir solo eso. */
 export interface EventoCelular {
   que: 'proyectos'

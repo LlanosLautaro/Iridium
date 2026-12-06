@@ -607,6 +607,12 @@ export function registrarPuente(s: Servicios): Puente {
     return l
   }, PAUSA_LISTA_MS)
 
+  /** Dónde anota el celular: un proyecto (como Ideas), o las ideas sueltas del inicio (null); null sin carpeta Ideas. */
+  const lugarDelCelular = async (ruta: string | null): Promise<string | LugarIdeas | null> => {
+    if (ruta !== null) return lugar(ruta)
+    const ideas = enDisco.rutas.ideas
+    return ideas ? lugarDeSueltas(ideas) : null
+  }
   // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
   const celular = s.celular
     ? new Celular({
@@ -616,6 +622,17 @@ export function registrarPuente(s: Servicios): Puente {
         version: s.celular.version,
         proyectos: async () => ultimaLista ?? (await listar()),
         preguntas: (ruta) => pendientes.proyecto(ruta),
+        // Contestar y anotar desde el celular es lo mismo que desde la Bandeja y desde Ideas (AN-I2).
+        responder: (ruta, p) => pendientes.responder(ruta, p),
+        ideas: async (ruta) => {
+          const l = await lugarDelCelular(ruta)
+          return l ? ideasDeProyecto(l) : { tipo: 'ok', ideas: [] }
+        },
+        anotar: async (ruta, escrito, imagenes) => {
+          const l = await lugarDelCelular(ruta)
+          if (!l) return { tipo: 'error', mensaje: 'no está la carpeta de las ideas sueltas' }
+          return anotarIdea(l, escrito, undefined, imagenes)
+        },
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })

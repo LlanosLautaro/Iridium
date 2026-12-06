@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286; el cartel y lo ya revisado, D-289, espera Q-423) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1 hecha por la Wi-Fi de la casa, D-297: la app y el primer APK; se prueba en Q-437) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1 y AN-I2 hechas por la Wi-Fi de la casa, D-297 y D-301: ver, contestar y anotar ideas con foto; se prueban en Q-437 y Q-439) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: la guía un panel por vez (T-200) y el resalte en el borde del propio elemento (T-201), hechos; se miran en Q-424; después DE-I1 | en curso |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, contestar y anotar ideas desde el celular (avance solo, AN-I2, D-301):** la app del celular (APK 0.2.0) tiene abajo Proyectos, Bandeja e Ideas: contestás las decisiones y las pruebas de todos tus proyectos (también Aprobar provisionalmente) y quedan en la PC como si las hubieras contestado ahí; anotás una idea en un proyecto o suelta, con fotos de la cámara o la galería. Sin la PC, lo que mandás queda «En espera» y sale solo cuando vuelve, sin repetirse. Lo probás en Q-439 (contestar desde el celular).
 **2026-12-06, lo publicado no nombra tus otros proyectos (avance solo, T-205, D-300):** cada versión que se publica lleva «otro proyecto» donde un mensaje de commit nombraba uno, y `pnpm publicar` (también el que corre solo) repasa lo armado antes de subirlo y no publica si lleva tu carpeta de proyectos, la de tu usuario, tu correo, el nombre de otro proyecto o una clave. Probado sobre la versión armada de hoy: frenó por los dos nombres de los mensajes viejos, que la próxima ya lleva tapados.
 **2026-12-06, las tarjetas con su nombre al abrir (avance solo, T-196, D-296):** Iridium recuerda la última lista de proyectos y al abrir la muestra enseguida, con el nombre de cada ficha, no el de su carpeta, su ícono y su lugar, y las pestañas también; la lista nueva, que tarda de 5 a 20 s, la reemplaza al llegar. Lo mirás en Q-436; acelerar el arranque sigue en T-187.
 **2026-12-06, el ícono de Iridium en la app del celular (avance solo, T-210):** el APK (versión 0.1.1) ya no sale con el ícono de Capacitor: lleva la brújula de Iridium, también en su versión de un color para los íconos temáticos de Android, y arranca en negro con la brújula al centro. Lo mirás con la prueba de la app (Q-437).
@@ -179,10 +180,19 @@
   - [ ] Abrí una idea tuya, pegá un enlace en su nota, cerrala y volvé a abrirla: la tarjeta sigue ahí con su imagen
   - [ ] Un clic en la tarjeta de la idea abre el enlace
   - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
+- **Q-439 — Probá contestar y anotar ideas desde el celular**
+  Tipo: prueba · Frente: Android
+  Contexto: Con la app 0.2.0 instalada encima de la anterior (`scripts.md` › Ver el APK del celular), emparejada y en tu Wi-Fi; Iridium abierto en la PC con su última versión. Usá un proyecto de prueba o preguntas que no te molesten. Detalle: `modulos/android/estado.md` › AN-I2 y D-301.
+  - [ ] Abajo se ven Proyectos, Bandeja (con la cuenta naranja de lo que frena) e Ideas
+  - [ ] En Bandeja, una decisión se abre con sus opciones y la recomendada con ★; Enviar la manda y en la PC aparece respondida
+  - [ ] Una prueba se contesta con sus casillas y una nota; Aprobar provisionalmente también llega a la PC
+  - [ ] Desde un proyecto, tocar una pregunta la abre; lo escrito sin mandar sigue ahí al volver
+  - [ ] En Ideas, Anotar con una foto de la Cámara y otra de la Galería: la idea aparece en Ideas de la PC con sus fotos
+  - [ ] Con la PC cerrada, lo que contestás o anotás dice «En espera»; al abrir Iridium y tocar Reintentar, llega solo
 
 ## Próximo paso
-Lo que va solo, en este orden: en Android, AN-I2 (contestar y anotar ideas desde el celular); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cómo arrancan las pantallas por hito, Q-410, la definición de la Tienda, Q-433, y cómo se repasan sus versiones nuevas, Q-435) y ocho pruebas: la vista previa en los enlaces para revisar (Q-438), la app del celular por tu Wi-Fi (Q-437), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la IA anotando con el conector (Q-426), la actualización sola de una app tuya (Q-430) y las tarjetas con su nombre al abrir (Q-436).
+Lo que va solo, en este orden: en Android, ver lo que avanzó solo desde el celular; en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cómo arrancan las pantallas por hito, Q-410, la definición de la Tienda, Q-433, y cómo se repasan sus versiones nuevas, Q-435) y nueve pruebas: la vista previa en los enlaces para revisar (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la IA anotando con el conector (Q-426), la actualización sola de una app tuya (Q-430) y las tarjetas con su nombre al abrir (Q-436).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

@@ -2,6 +2,7 @@
 // la PC y la clave) y lo último visto de cada pantalla con su hora, para mostrarlo sin la PC. Nada sale del celular
 // salvo hacia tu PC. En el navegador (las pruebas) va al almacenamiento de la página.
 import { Preferences } from '@capacitor/preferences'
+import type { BorradorCelular } from '@iridium/src/compartido/celular'
 import type { Vinculo } from './cliente'
 
 const VINCULO = 'vinculo'
@@ -47,3 +48,21 @@ export interface Visto<T> {
 export const leerVisto = <T>(pantalla: string) => leer<Visto<T>>(`visto:${pantalla}`)
 export const guardarVisto = <T>(pantalla: string, datos: T) =>
   escribir(`visto:${pantalla}`, { datos, hora: Date.now() } satisfies Visto<T>)
+
+/** Lo escrito en una pregunta y no mandado (`ux.md` › Contestar: se guarda al volver). Vacío, se borra. */
+export const leerBorrador = (pregunta: string) => leer<BorradorCelular>(`borrador:${pregunta}`)
+export async function guardarBorrador(pregunta: string, b: BorradorCelular | null): Promise<void> {
+  const algo =
+    b &&
+    (b.opcion !== null ||
+      b.otro.trim() !== '' ||
+      b.nota.trim() !== '' ||
+      b.marcas.some(Boolean) ||
+      b.notas.some((n) => n.trim() !== ''))
+  if (algo) await escribir(`borrador:${pregunta}`, b)
+  else await Preferences.remove({ key: `borrador:${pregunta}` })
+}
+
+/** El último lugar donde se anotó una idea (un proyecto o `sueltas`): va primero en Dónde y en la lista. */
+export const leerUltimoLugar = () => leer<string>('ultimo-lugar')
+export const guardarUltimoLugar = (lugar: string) => escribir('ultimo-lugar', lugar)

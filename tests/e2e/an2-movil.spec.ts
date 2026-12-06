@@ -1,0 +1,322 @@
+// AN-I2 (frente Android): la app del celular en un navegador sin ventana, con el tamaño de un teléfono, contra el
+// servidor del celular de verdad y proyectos de verdad en carpetas temporales. Contesta una decisión y una prueba desde
+// la Bandeja (y quedan en `respuestas/Q-n.md` como desde la PC), anota una idea con una foto grande (llega achicada a
+// `docs/ideas/T-n/`) y, con la PC apagada, lo contestado queda En espera y sale solo cuando vuelve. Usa el Edge de
+// Windows y la app ya armada (`movil/dist`, lo mismo que va dentro del APK).
+import { execFileSync } from 'node:child_process'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { tmpdir } from 'node:os'
+import { extname, join, normalize, resolve } from 'node:path'
+import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
+import type { TarjetaProyecto } from '../../src/compartido/puente'
+import { anotarIdea, ideasDeProyecto, lugarDeSueltas } from '../../src/main/app/ideas'
+import { Pendientes } from '../../src/main/app/pendientes'
+import { ArchivoBorradores } from '../../src/main/infra/borradores'
+import { archivoCelular } from '../../src/main/infra/celular'
+import { redFalsa } from '../../src/main/infra/red-local'
+import { Celular } from '../../src/main/puente/celular'
+
+const ESTADO = `# Estado
+
+**Última actualización:** 2026-12-06
+
+## Preguntas abiertas
+- **Q-7 — ¿La galería muestra una lista o una grilla?**
+  Tipo: decisión
+  Contexto: la lista entra más; la grilla se ve mejor con fotos.
+  Opciones: A) Lista (recomendada: entra más) · B) Grilla
+- **Q-8 — Probá la vista de fotos**
+  Tipo: prueba · frena · Frente: Galería
+  Contexto: con la versión nueva. Fijate:
+  - [ ] Abre en menos de dos segundos
+  - [ ] Filtrar por etiqueta muestra solo esas
+- **Q-9 — ¿Le ponemos sonido al terminar?**
+  Tipo: decisión
+  Contexto: un sonido corto cuando termina de importar.
+  Opciones: A) Sí · B) No (recomendada: no molesta)
+
+## Próximo paso
+Seguir.
+`
+
+let base: string
+let dist: string
+let navegador: Browser
+let celular: Celular | null = null
+let pagina: Page
+let puerto: number
+let pendientes: Pendientes
+
+const ruta = (nombre: string) => join(base, nombre)
+const respuesta = (codigo: string) => join(ruta('Alfa'), 'docs', 'respuestas', `${codigo}.md`)
+
+const tarjeta = (nombre: string): TarjetaProyecto => ({
+  nombre,
+  ruta: ruta(nombre),
+  inicial: nombre.slice(0, 2),
+  estado: 'en-desarrollo',
+  descripcion: '',
+  archivado: false,
+  reemplazadoPor: null,
+  icono: null,
+  problema: null,
+  hito: { numero: 7, nombre: 'Construcción', proximoPaso: 'Probar la vista de fotos' },
+  preguntas: { sinResponder: 3, frenan: 1, respondidas: 0 },
+  revision: 0,
+  skills: 0,
+  framework: null,
+  ultimoCambio: null,
+})
+
+const puertoLibre = () =>
+  new Promise<number>((listo) => {
+    const s = createServer()
+    s.listen(0, '127.0.0.1', () => {
+      const p = (s.address() as { port: number }).port
+      s.close(() => listo(p))
+    })
+  })
+
+/** La PC: el servidor en el mismo puerto cada vez, como en la casa. */
+async function prenderPc(): Promise<Celular> {
+  const c = new Celular({
+    archivo: archivoCelular(join(base, '.datos', 'celular.json')),
+    red: redFalsa('falso'),
+    puerto,
+    version: '9.9.9',
+    proyectos: async () => ({
+      tipo: 'lista',
+      raiz: base,
+      proyectos: [tarjeta('Alfa'), tarjeta('Beta')],
+      iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
+    }),
+    preguntas: (r) => pendientes.proyecto(r),
+    responder: (r, p) => pendientes.responder(r, p),
+    ideas: (r) => ideasDeProyecto(r ?? lugarDeSueltas(join(base, 'Ideas'))),
+    anotar: (r, escrito, imagenes) =>
+      anotarIdea(r ?? lugarDeSueltas(join(base, 'Ideas')), escrito, undefined, imagenes),
+    alCambio: () => {},
+    registrar: () => {},
+  })
+  await c.arrancar()
+  celular = c
+  return c
+}
+
+async function apagarPc() {
+  await celular?.cerrar()
+  celular = null
+}
+
+test.beforeAll(async () => {
+  const movil = resolve('movil')
+  execFileSync('npx vite build --logLevel error', {
+    cwd: movil,
+    stdio: 'inherit',
+    shell: true,
+    windowsHide: true,
+  })
+  dist = join(movil, 'dist')
+  navegador = await chromium.launch({
+    channel: 'msedge',
+    headless: true,
+    args: ['--disable-features=LocalNetworkAccessChecks'],
+  })
+})
+
+test.afterAll(async () => {
+  await navegador?.close()
+})
+
+test.beforeEach(async () => {
+  base = await mkdtemp(join(tmpdir(), 'iridium-an2-movil-'))
+  await mkdir(join(base, '.datos'), { recursive: true })
+  await mkdir(join(base, 'Ideas'), { recursive: true })
+  for (const nombre of ['Alfa', 'Beta']) {
+    await mkdir(join(ruta(nombre), 'docs'), { recursive: true })
+    await writeFile(join(ruta(nombre), 'docs', 'estado.md'), ESTADO)
+    await writeFile(join(ruta(nombre), 'docs', 'README.md'), '# Docs\n\n**Framework:** 2026-12-01\n')
+    await writeFile(
+      join(ruta(nombre), 'docs', 'trabajo.md'),
+      '# Trabajo\n\n## T-3 — Exportar como zip\nEstado: pendiente · Fecha: 2026-11-28 · Idea: usuario\n',
+    )
+  }
+  pendientes = new Pendientes(new ArchivoBorradores(join(base, '.datos', 'borradores.json')))
+  puerto = await puertoLibre()
+  const contexto = await navegador.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  })
+  const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
+  await contexto.route('http://localhost/**', async (r) => {
+    const camino = new URL(r.request().url()).pathname
+    const archivo = normalize(join(dist, camino === '/' ? 'index.html' : camino))
+    if (!archivo.startsWith(dist)) return r.fulfill({ status: 404 })
+    try {
+      await r.fulfill({
+        body: await readFile(archivo),
+        contentType: tipos[extname(archivo)] ?? 'application/octet-stream',
+      })
+    } catch {
+      await r.fulfill({ status: 404 })
+    }
+  })
+  pagina = await contexto.newPage()
+
+  // Emparejar escribiendo el código y la dirección.
+  const pc = await prenderPc()
+  await pagina.goto('http://localhost/')
+  const e = await pc.emparejar()
+  if (e.tipo !== 'emparejando') throw new Error(`no quedó emparejando: ${e.tipo}`)
+  await pagina.getByRole('button', { name: 'Escribir el código' }).click()
+  await pagina.getByLabel('Código', { exact: true }).fill(e.codigo)
+  await pagina.getByPlaceholder('192.168.1.34').fill(e.direccion)
+  await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+})
+
+test.afterEach(async () => {
+  await apagarPc()
+  await pagina?.context().close()
+  await rm(base, { recursive: true, force: true })
+})
+
+test('contestar una decisión y una prueba desde la Bandeja', async () => {
+  const abajo = pagina.getByRole('navigation', { name: 'Secciones' })
+  // La cuenta de lo que frena, en la pestaña: Q-8 de Alfa y de Beta.
+  await expect(abajo.getByRole('button', { name: /Bandeja/ })).toContainText('2')
+  await abajo.getByRole('button', { name: /Bandeja/ }).click()
+  await expect(pagina.getByRole('heading', { name: 'Bandeja' })).toBeVisible()
+  await expect(pagina.getByRole('heading', { name: /Frenan/ })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an2-movil-bandeja.png' })
+
+  // El filtro por proyecto deja solo los de Alfa.
+  await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
+  await expect(pagina.locator('.q', { hasText: 'Beta' })).toHaveCount(0)
+
+  // Una decisión: la recomendada con su estrella, una nota y Enviar.
+  await pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' }).click()
+  await expect(
+    pagina.getByRole('heading', { name: '¿La galería muestra una lista o una grilla?' }),
+  ).toBeVisible()
+  await expect(pagina.getByRole('button', { name: 'Enviar' })).toBeDisabled()
+  await pagina.getByRole('button', { name: 'Mostrar detalles' }).click()
+  await expect(pagina.getByText('la grilla se ve mejor con fotos')).toBeVisible()
+  await pagina.getByLabel(/A\) Lista/).check()
+  await pagina.getByRole('textbox', { name: 'Nota' }).fill('La lista, por ahora')
+  await pagina.screenshot({ path: 'test-results/an2-movil-decision.png' })
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.getByRole('heading', { name: 'Bandeja' })).toBeVisible()
+  await expect
+    .poll(() => readFile(respuesta('Q-7'), 'utf8').catch(() => ''))
+    .toContain('**Opción:** A) Lista')
+  expect(await readFile(respuesta('Q-7'), 'utf8')).toContain('La lista, por ahora')
+  await expect(pagina.getByRole('heading', { name: /Respondidas, sin procesar/ })).toBeVisible()
+
+  // Una prueba: una casilla marcada, la otra con su nota.
+  await pagina.locator('.q', { hasText: 'Probá la vista de fotos' }).click()
+  await pagina.getByRole('checkbox', { name: 'Abre en menos de dos segundos' }).check()
+  await pagina.getByLabel('Nota de «Filtrar por etiqueta muestra solo esas»').fill('Muestra también otras')
+  await pagina.screenshot({ path: 'test-results/an2-movil-prueba.png' })
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect
+    .poll(() => readFile(respuesta('Q-8'), 'utf8').catch(() => ''))
+    .toContain('Muestra también otras')
+  expect(await readFile(respuesta('Q-8'), 'utf8')).toMatch(/\[x\] Abre en menos de dos segundos/)
+})
+
+test('lo escrito y no mandado queda al volver; desde un proyecto, la pregunta se abre', async () => {
+  await pagina.getByRole('button', { name: /Alfa/ }).click()
+  await pagina.getByRole('button', { name: /Le ponemos sonido/ }).click()
+  await pagina.getByLabel(/B\) No/).check()
+  await pagina.goBack()
+  await pagina.getByRole('button', { name: /Le ponemos sonido/ }).click()
+  await expect(pagina.getByLabel(/B\) No/)).toBeChecked()
+})
+
+test('anotar una idea con una foto grande: llega achicada', async () => {
+  await pagina.getByRole('navigation', { name: 'Secciones' }).getByRole('button', { name: /Ideas/ }).click()
+  await expect(pagina.getByText('Exportar como zip')).toBeVisible()
+  await pagina.getByRole('button', { name: 'Anotar' }).click()
+  await pagina.getByLabel('Dónde').selectOption({ label: 'Alfa' })
+  await pagina.getByLabel('La idea').fill('Marcar en rojo lo que cambia\nComo en la foto del cuaderno')
+  // Una foto de 3000 × 2000, como la de una cámara.
+  const datos = await pagina.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 3000
+    c.height = 2000
+    const x = c.getContext('2d')
+    if (!x) return ''
+    const g = x.createLinearGradient(0, 0, 3000, 2000)
+    g.addColorStop(0, 'rgb(40,90,160)')
+    g.addColorStop(1, 'rgb(220,120,60)')
+    x.fillStyle = g
+    x.fillRect(0, 0, 3000, 2000)
+    return c.toDataURL('image/png').split(',')[1] ?? ''
+  })
+  await pagina.getByLabel('Elegir fotos').setInputFiles({
+    name: 'cuaderno.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(datos, 'base64'),
+  })
+  await expect(pagina.getByRole('img', { name: 'Foto 1' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an2-movil-anotar.png' })
+  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+
+  await expect(pagina.getByText('Marcar en rojo lo que cambia')).toBeVisible()
+  await expect
+    .poll(() => readFile(join(ruta('Alfa'), 'docs', 'trabajo.md'), 'utf8'))
+    .toContain('## T-4 — Marcar en rojo lo que cambia')
+  await expect(pagina.getByText(/T-4/)).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an2-movil-ideas.png' })
+  const [foto] = await readdir(join(ruta('Alfa'), 'docs', 'ideas', 'T-4'))
+  expect(foto).toMatch(/\.jpe?g$/)
+  const bytes = await readFile(join(ruta('Alfa'), 'docs', 'ideas', 'T-4', foto ?? ''))
+  // El JPEG dice su tamaño en su marca SOF0 (FF C0): alto y ancho.
+  const sof = bytes.indexOf(Buffer.from([0xff, 0xc0]))
+  expect(sof).toBeGreaterThan(0)
+  expect([bytes.readUInt16BE(sof + 7), bytes.readUInt16BE(sof + 5)]).toEqual([2000, 1333])
+  expect((await stat(join(ruta('Alfa'), 'docs', 'ideas', 'T-4', foto ?? ''))).size).toBeLessThan(
+    5 * 1024 * 1024,
+  )
+})
+
+test('sin la PC, lo contestado y lo anotado quedan en espera y salen solos cuando vuelve', async () => {
+  const abajo = pagina.getByRole('navigation', { name: 'Secciones' })
+  await abajo.getByRole('button', { name: /Bandeja/ }).click()
+  await expect(pagina.getByRole('heading', { name: /Frenan/ })).toBeVisible()
+  await apagarPc()
+
+  await pagina.locator('.filtro', { hasText: 'Alfa' }).click()
+  await pagina.locator('.q', { hasText: '¿La galería muestra una lista o una grilla?' }).click()
+  await pagina.getByLabel(/B\) Grilla/).check()
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 15_000 })
+  await expect(pagina.locator('.q', { hasText: '¿La galería' }).getByText('En espera')).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an2-movil-en-espera.png' })
+
+  await abajo.getByRole('button', { name: /Ideas/ }).click()
+  await pagina.getByRole('button', { name: 'Anotar' }).click()
+  await pagina.getByLabel('Dónde').selectOption({ label: 'Suelta, sin proyecto' })
+  await pagina.getByLabel('La idea').fill('Una app de recetas')
+  await pagina.getByRole('button', { name: 'Guardar la idea' }).click()
+  await expect(pagina.getByText('Una app de recetas')).toBeVisible()
+  await expect(pagina.getByText(/En espera/)).toBeVisible({ timeout: 15_000 })
+  await pagina.screenshot({ path: 'test-results/an2-movil-idea-en-espera.png' })
+  await expect.poll(() => readFile(respuesta('Q-7'), 'utf8').catch(() => 'nada')).toBe('nada')
+
+  // Vuelve la PC: Reintentar manda la cola, en orden.
+  await prenderPc()
+  await pagina.getByRole('button', { name: 'Reintentar' }).click()
+  await expect
+    .poll(() => readFile(respuesta('Q-7'), 'utf8').catch(() => ''))
+    .toContain('**Opción:** B) Grilla')
+  await expect
+    .poll(() => readFile(join(base, 'Ideas', 'sueltas.md'), 'utf8').catch(() => ''))
+    .toContain('Una app de recetas')
+  await expect(pagina.getByText('Tu PC no responde')).toHaveCount(0)
+  await expect(pagina.getByText(/En espera/)).toHaveCount(0)
+})
