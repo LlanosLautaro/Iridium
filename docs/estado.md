@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); PL-I6, el conector de Iridium con la biblioteca y el control, hecha (D-290, se mira en Q-425); sigue anotar con el conector (T-118, va sola) | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector de Iridium: la biblioteca y el control (PL-I6, D-290, Q-425) y anotar preguntas, trabajos y decisiones (PL-I7, D-291, Q-426), hechos; sigue T-176 cuando las mires | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; T-87, la guía del framework, D-207; cerrado el 2026-11-27, 1.5.0) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, se prueba en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
@@ -53,7 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
-**2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. Sigue que anote preguntas, trabajos y decisiones con él (T-118).
+**2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. **Y ya anota con él** (D-291): las preguntas, los trabajos y las decisiones las escribe Iridium con su número y su formato, sin pisar a otra IA que trabaje a la vez y solo si el control no tiene nada que decir; lo mirás en Q-426. T-118 hecho.
 **2026-12-05, 23:20, el enjambre sin Iridium:** lo lanzaste con el período de 5 horas al 65 %: todos los pasos que Iridium puede hacer solo son medianos o grandes y piden más del 40 % libre, así que tomó solo la revisión de Bedrock Studio; se libera a la medianoche. Que el cartel lo diga es T-203 (el enjambre explica qué espera). Y se arregló una copia de Paridad que quedó a medio borrar cuando Iridium se actualizó: dejaba afuera a Paridad, En paralelo y OpenAI; ahora se termina de borrar sola.
 **2026-12-05, la guía de la demo con tus dos pedidos de Q-406 (T-200, T-201):** en «Conocer Iridium» va un panel por vez: cada sección tiene su globo con **Continuar**, que abre la siguiente (el último, **Terminar**), y el globo apunta a su ícono en la barra. Y la bolita con su estela ya no dibuja un borde nuevo alrededor: corre sobre el borde que el botón, el campo o el cuadro ya tienen, que se enciende un poco, como activo. En las maquetas de la demo; se miran en Q-424. **También**, en una conversación, con la IA trabajando aparece la casilla **Poner en cola** al escribir: sin tocarla, lo que mandás sale en el momento; marcada, espera a que termine (lo de entrada, en Ajustes › IA). Con Claude y con Codex; se prueba en Q-422 (T-198, D-288).
 **2026-12-05, tu prueba del enjambre (Q-419, D-289):** el botón ahora se llama **Enjambre** y abre un cartel en el centro que dice qué hace, con el tope; lo confirmás o lo cancelás. Mientras corre, el botón late y dice cuántas trabajan; al tocarlo, el mismo cartel pregunta si **Cerrar todas** las sesiones, dejar que **terminen lo suyo** o **Seguir**. Y ya no revisa dos veces lo mismo: Iridium anota qué mandó a revisar en cada proyecto y solo vuelve a revisar si hay algo nuevo. Se prueba en Q-423. Las novedades en Acerca de (Q-421), bien.
@@ -64,6 +64,12 @@
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-426 — Mirá que la IA anota con el conector de Iridium**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: con la próxima versión que Iridium se ponga sola, en un proyecto de prueba o uno donde no moleste una pregunta de más (con Claude y con Codex). Pedile «anotá con el conector una pregunta para mí, un trabajo y una decisión de prueba». Detalle: `modulos/plantillas/estado.md` › PL-I7 y D-291. Fijate:
+  - [ ] Mientras trabaja, la conversación dice «Anotando una pregunta», «Anotando un trabajo» y «Anotando una decisión»
+  - [ ] La pregunta aparece en la Bandeja con su número, bien escrita, y el trabajo en Ideas o en el Mapa
+  - [ ] Al terminar el turno, el control no devuelve nada sobre lo anotado
 - **Q-425 — Mirá que la IA consulta la biblioteca con el conector de Iridium**
   Tipo: prueba · Frente: Biblioteca
   Contexto: con la próxima versión que Iridium se ponga sola. En la conversación de cualquier proyecto (con Claude o con Codex), pedile «buscá en la biblioteca qué hay sobre pruebas y revisá los formatos». Detalle: `modulos/plantillas/estado.md` › PL-I6 y D-290. Fijate:
@@ -147,8 +153,8 @@
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android y lo que quedó suelto con D-283 (T-76, T-118, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y cuatro pruebas: el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422) y la guía de la demo (Q-424).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; NV-I2 de Novedades, la parte de la PC de Android y lo que quedó suelto con D-283 (T-76, T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y cinco pruebas: el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) y la IA anotando con el conector (Q-426).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

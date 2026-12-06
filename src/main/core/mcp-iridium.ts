@@ -1,10 +1,12 @@
 // El conector propio de Iridium para la IA (frente Biblioteca, T-118, D-263 › 3): un servidor MCP que Iridium le ofrece
 // a cada conversación que abre, a Claude y a Codex por igual. Este módulo es lo que responde, sin red ni disco: los
 // mensajes JSON-RPC del protocolo MCP y lo que hace cada herramienta con lo que le pasan (`infra/mcp-iridium.ts` es el
-// servidor HTTP que lo atiende). Tres herramientas, todas de solo lectura:
+// servidor HTTP que lo atiende). Tres herramientas de solo lectura:
 // - `biblioteca_buscar`: las entradas de la biblioteca que tienen lo buscado, con si valen para este proyecto;
 // - `biblioteca_leer`: el texto de una entrada (solo las de la biblioteca);
-// - `revisar_formatos`: el control de fin de turno, en el momento (como `iridium-control`).
+// - `revisar_formatos`: el control de fin de turno, en el momento (como `iridium-control`);
+// y tres que anotan en los documentos del proyecto, con el número que da Iridium y su formato (`app/anotar.ts`):
+// `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`.
 
 /** El nombre del conector: sus herramientas son `mcp__iridium__…` en Claude y `iridium · …` en Codex. */
 export const CONECTOR_IRIDIUM = 'iridium'
@@ -39,6 +41,11 @@ export interface ContextoMcp {
   tipo(): Promise<string>
   /** El texto del control sobre el proyecto, como el de `iridium-control`; null si no pasó al framework. */
   revisar(): Promise<string | null>
+  /** Anota una pregunta, un trabajo o una decisión; lo que vuelve es lo que se le dice a la IA. */
+  anotar(
+    que: 'pregunta' | 'trabajo' | 'decision',
+    args: Record<string, unknown>,
+  ): Promise<{ ok: boolean; texto: string }>
 }
 
 type Id = string | number | null
@@ -58,10 +65,12 @@ const ERRORES = {
 } as const
 
 const INSTRUCCIONES =
-  'Las herramientas de Iridium, de solo lectura. biblioteca_buscar y biblioteca_leer: lo que sabe Iridium de diseño ' +
+  'Las herramientas de Iridium. biblioteca_buscar y biblioteca_leer: lo que sabe Iridium de diseño ' +
   'y desarrollo (recetas probadas, guías, catálogos); buscá antes de diseñar una pantalla, armar las pruebas o ' +
   'resolver un problema común, y leé solo la entrada que sirve. revisar_formatos: el control de Iridium sobre los ' +
-  'documentos del proyecto, el mismo que corre al terminar el turno.'
+  'documentos del proyecto, el mismo que corre al terminar el turno. anotar_pregunta, anotar_trabajo y ' +
+  'anotar_decision: anotan una Q-n, un T-n o una D-n con el número que da Iridium y su formato; usalas en vez de ' +
+  'escribirlas a mano y de pedir el número con iridium-numero.'
 
 export const HERRAMIENTAS = [
   {
@@ -112,6 +121,119 @@ export const HERRAMIENTAS = [
       'el que escribiste muchos formatos.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: 'anotar_pregunta',
+    title: 'Anotar una pregunta para el usuario',
+    description:
+      'Anota una pregunta para el usuario (Q-n) en «Preguntas abiertas» de docs/estado.md (en una copia en paralelo, ' +
+      'en el estado.md de su frente), con el número que da Iridium y su formato. Todo lo que esperás del usuario va ' +
+      'así: una decisión (con opciones, una recomendada), una consulta, una prueba o una tarea (con casillas) o un ' +
+      'formulario. Devuelve la Q-n. Para cambiar o sacar una pregunta, editá el archivo.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', description: 'La pregunta en una línea, como la lee el usuario.' },
+        tipo: { type: 'string', enum: ['decisión', 'consulta', 'prueba', 'tarea', 'formulario'] },
+        contexto: {
+          type: 'string',
+          description:
+            'Una o dos frases: qué pasa y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
+        },
+        opciones: {
+          type: 'array',
+          description: 'Solo en una decisión (y si querés, en una consulta): al menos dos, una recomendada.',
+          items: {
+            type: 'object',
+            properties: {
+              texto: { type: 'string' },
+              recomendada: {
+                type: 'string',
+                description: 'Solo en la recomendada: por qué, en pocas palabras.',
+              },
+            },
+            required: ['texto'],
+            additionalProperties: false,
+          },
+        },
+        casillas: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Solo en una prueba o una tarea: una corta por cosa, la acción y lo que tiene que pasar.',
+        },
+        frena: { type: 'boolean', description: 'Sin la respuesta no podés hacer el Próximo paso.' },
+        frente: { type: 'string', description: 'El frente de la pregunta (su nombre); sin él, del Núcleo.' },
+      },
+      required: ['titulo', 'tipo', 'contexto'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'anotar_trabajo',
+    title: 'Anotar un trabajo',
+    description:
+      'Anota un trabajo (T-n) al final de docs/trabajo.md con el número que da Iridium y su formato: un pendiente ' +
+      'tuyo, o una idea tuya sin evaluar (estado «nueva»). Devuelve el T-n. Si es de un frente, después sumalo a la ' +
+      'ruta de ese frente. Para cambiarle el estado, editá el archivo.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', description: 'De tres a ocho palabras.' },
+        estado: {
+          type: 'string',
+          enum: ['pendiente', 'nueva', 'en curso'],
+          description: 'Sin él, pendiente.',
+        },
+        texto: { type: 'string', description: 'Lo que hace falta saber, corto.' },
+        frente: { type: 'string', description: 'El frente (su nombre); sin él, del Núcleo.' },
+        origen: { type: 'string', description: 'De dónde salió: «D-12», «Q-40», «R-3», «PL-I6».' },
+        tamano: {
+          type: 'string',
+          enum: ['chico', 'mediano', 'grande'],
+          description: 'Solo sin frente (el de un frente va en su ruta).',
+        },
+        sola: {
+          type: 'boolean',
+          description: 'Con su tamaño: lo podés hacer sin preguntarle nada al usuario.',
+        },
+      },
+      required: ['titulo'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
+  {
+    name: 'anotar_decision',
+    title: 'Anotar una decisión',
+    description:
+      'Anota una decisión (D-n) al final de docs/decisiones.md, y en su índice si lo tiene, con el número que da ' +
+      'Iridium y la forma de la plantilla. Lo que decidió el usuario (o una decisión técnica tuya), con su porqué. ' +
+      'Devuelve la D-n.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: { type: 'string', description: 'La decisión en una línea.' },
+        hito: { type: 'string', description: 'El hito o el paso del frente: «10», «PL-I7».' },
+        ambito: { type: 'string', description: '«general» (sin él) o el frente.' },
+        contexto: {
+          type: 'string',
+          description: 'Qué problema o pregunta había (con la Q-n, si salió de una).',
+        },
+        opciones: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Las consideradas, con sus pros y contras.',
+        },
+        decision: { type: 'string', description: 'Qué se eligió.' },
+        motivo: { type: 'string', description: 'Por qué.' },
+        consecuencias: { type: 'string', description: 'Qué implica y qué habría que revisar si cambia.' },
+      },
+      required: ['titulo', 'hito', 'contexto', 'decision', 'consecuencias'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
 ] as const
 
@@ -225,6 +347,15 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
           'Este proyecto no pasó al framework (`docs/README.md` sin `**Framework:**`): el control no corre, ' +
             'tampoco al terminar el turno.',
       )
+    }
+    case 'anotar_pregunta':
+    case 'anotar_trabajo':
+    case 'anotar_decision': {
+      const r = await ctx.anotar(
+        nombre === 'anotar_pregunta' ? 'pregunta' : nombre === 'anotar_trabajo' ? 'trabajo' : 'decision',
+        args,
+      )
+      return texto(r.texto, !r.ok)
     }
     default:
       return null

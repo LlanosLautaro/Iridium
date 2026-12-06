@@ -265,13 +265,14 @@ La interfaz se diseña en maquetas HTML que Iridium muestra vivas en su sección
 
 - Un código **nace en un título que empieza por él** (`## D-4 — …`) o en la primera columna de una tabla; las `Q-n`, en su ítem. Así Iridium lo vuelve un enlace en todos lados. Otro prefijo del proyecto se declara antes en la tabla «Códigos» de `docs/README.md`. `P1`–`P5` son los niveles de protección: la P no se usa para otra cosa.
 - En `estado.md`, cada código va con un nombre de 2 a 5 palabras la primera vez en cada sección: «D-42 (referencia del juego)». Una sección se cita `archivo.md` › Título.
+- **Anotar con el conector.** Con el conector `iridium` (› La biblioteca), una `Q-n`, un `T-n` o una `D-n` nuevos se anotan con `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`: les pasás sus partes (el título, el tipo, el contexto, las opciones o las casillas, el frente…) e Iridium les da el número y los escribe con su formato donde van (en una copia en paralelo, la pregunta va al `estado.md` del frente), sin pisar lo que escribe otra IA a la vez y solo si el control no tiene nada que decir; si algo falta o está mal, la herramienta dice qué y no escribe nada. Lo demás (la cita en el Próximo paso, el paso en la ruta del frente, cambiar o sacar algo) lo editás vos. Sin el conector, a mano, con el número de `iridium-numero`.
 - **Los números.** Cada `Q-n`, `D-n` y `T-n` nuevo lo da Iridium: si tu instrucción nombra `iridium-numero`, corré `iridium-numero Q` (o `D`, o `T`) en la carpeta del proyecto y usá el que devuelve, aunque veas otro más alto + 1: puede haber otra IA trabajando en el mismo proyecto (› En una copia en paralelo) y así no se repiten. Pedilo recién al escribirlo, uno por código; uno pedido y no usado no se devuelve (queda un hueco, no importa). Sin el comando (fuera de Iridium), el más alto + 1. Una `Q-n` o una `D-n` repetidas las marca el control: la más nueva lleva otro número y se cambia donde se la cita.
 
 ### En una copia en paralelo
 Iridium puede abrir la conversación de un frente en una **copia** del proyecto (una carpeta aparte con su rama, un `git worktree`), mientras el chat del proyecto sigue en su carpeta; al terminar cada turno junta lo de la copia con el proyecto. Tu instrucción lo dice («Trabajás en una copia del proyecto para el frente …»). Ahí:
 - El `estado.md` general **no se toca**: lo cuenta el chat del proyecto. Las `Q-n` del frente van a una sección `## Preguntas abiertas` del `estado.md` del frente, con `Frente:` en su `Tipo:` (Iridium las lee ahí igual), y lo hecho, a su «En qué estamos ahora».
 - En `decisiones.md` y `trabajo.md` solo se **agrega al final** (las dos IA escriben ahí y se juntan sumando); de lo que ya estaba, solo se cambian los `T-n` del frente.
-- Los números, siempre con `iridium-numero`.
+- Los números, siempre de Iridium: con el conector (`anotar_…`) o con `iridium-numero`.
 - **Cada turno cierra con un commit**: sin él no hay qué juntar.
 - No corras a la vez lo que choca con otra copia (un servidor en el mismo puerto); si `scripts.md` dice qué no correr en paralelo, respetalo.
 

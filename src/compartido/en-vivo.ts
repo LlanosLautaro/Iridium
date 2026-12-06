@@ -93,5 +93,8 @@ export function ahoraDeHerramienta(nombre: string, entrada: Readonly<Record<stri
 export function ahoraDeIridium(herramienta: string): string {
   if (herramienta.startsWith('biblioteca_')) return 'Consultando la biblioteca'
   if (herramienta === 'revisar_formatos') return 'Revisando los formatos'
+  if (herramienta === 'anotar_pregunta') return 'Anotando una pregunta'
+  if (herramienta === 'anotar_trabajo') return 'Anotando un trabajo'
+  if (herramienta === 'anotar_decision') return 'Anotando una decisión'
   return 'Usando una herramienta'
 }

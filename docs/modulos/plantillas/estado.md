@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md`
+**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I7 hecha (2026-12-06, avance solo):** la IA anota con el conector (D-291). Con Claude o con Codex, una pregunta, un trabajo o una decisión se anotan por sus partes e Iridium les pone el número, el formato y el lugar, sin pisar lo que escribe otra IA a la vez y solo si el control no tiene nada que decir; si falta algo, la IA lo corrige sola. Probado con las dos de verdad. Lo mirás con el uso en Q-426; T-118 hecho.
+
 **PL-I6 hecha (2026-12-06, avance solo):** Iridium tiene su propio conector para la IA (D-290). En cada conversación que abre, con Claude o con Codex, la IA puede buscar en la biblioteca por tema (y sabe qué entradas valen para el tipo del proyecto), leer una entrada y revisar los formatos con el control, sin abrir archivos ni correr comandos. Mientras lo usa, la conversación dice «Consultando la biblioteca» o «Revisando los formatos». Probado con Claude y con Codex de verdad. Lo mirás con el uso en Q-425; sigue anotar con formato (T-118).
 
 **PL-I5 hecha (2026-12-03, avance solo):** las instrucciones de cada proyecto van en `AGENTS.md`, que leen Claude y Codex (D-263). **Nuevo proyecto** lo crea con ese nombre; el framework, su plantilla y Pasar al framework hablan de `AGENTS.md`; los proyectos con `CLAUDE.md` tienen la novedad «Las instrucciones de la IA van en AGENTS.md» para Ponerse al día; Ideas y Skills se pasan solas; Codex recibe además tus instrucciones globales (`~/.claude/CLAUDE.md`). Este proyecto ya está en `AGENTS.md`. Aprobada provisionalmente en Q-386 (2026-12-04); sigue el MCP de Iridium (T-118).
@@ -67,8 +69,9 @@
 - [x] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386, provisional)
 - [x] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, PL-I6, D-290)
   - [ ] Ver que la IA consulta la biblioteca en una conversación (Q-425)
-- [ ] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, mediano, sola)
-- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex (T-176, grande)
+- [x] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, PL-I7, D-291)
+  - [ ] Ver que la IA anota con el conector en una conversación (Q-426)
+- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, grande, depende; después de mirar el conector con el uso, Q-425 y Q-426)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
@@ -89,6 +92,7 @@
 | PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | hecha (Q-362) |
 | PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha (Q-386, provisional) |
 | PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (se mira en Q-425) |
+| PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (se mira en Q-426) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -192,6 +196,18 @@
 
 **Pruebas:** `tests/t118-mcp-iridium.test.ts` (19: la biblioteca real leída para la IA, la búsqueda, para qué tipo vale, el tipo de la ficha, el protocolo, cada herramienta y sus errores, nada fuera de la biblioteca, el servidor con su llave, cómo entra en Claude y en Codex, que no aparece entre tus conectores y lo que se ve mientras trabaja). Vitest entero: 1704 en verde. Typecheck sin errores; lint sin errores en lo tocado (el resto del repo ya tenía avisos de formato).
 
+### PL-I7 — Anotar con el conector
+**Leer antes:** `decisiones.md` › D-290 y D-291; este archivo › PL-I6.
+**Hecho (2026-12-06, avance solo):**
+- `core/anotar.ts`: lee lo que manda la IA y dice qué falta o qué está mal en palabras que la IA corrige sola (un tipo que no es, una decisión sin recomendada o con una sola opción, una prueba con opciones o sin casillas, el tamaño en un trabajo de un frente, «sola» sin tamaño); arma la pregunta (al final de «Preguntas abiertas», sin el «(ninguna)»; sin la sección, la crea antes del Próximo paso), el trabajo (al final; `Idea: IA` si es una idea nueva) y la decisión (al final, con la forma de la plantilla y su fila en el índice). Los títulos en una línea y sin lo que rompe el formato; una línea de texto que empieza con `#` va como `\#`; respeta los fines de línea del archivo.
+- `app/anotar.ts`: el frente por su carpeta o su nombre, escrito con su nombre (uno que no existe vuelve con la lista); en una copia en paralelo, la pregunta va al `estado.md` de su frente con su `Frente:`; el número de la cuenta del proyecto (`darNumero`, el mismo de `iridium-numero`), pedido recién después de ver que está todo; una anotación por vez en cada archivo y `cambiarConCuidado` (si el archivo cambió en el medio, se relee y se suma sobre lo nuevo); el control con el texto nuevo antes de escribir (`avisosNuevos`: lo que nombra el código nuevo y lo que aparece de más; lo que ya estaba mal no cuenta).
+- El conector suma `anotar_pregunta`, `anotar_trabajo` y `anotar_decision` (las únicas que no son de solo lectura), con lo que vuelve: el código y qué falta hacer a mano (citarla, sumar el trabajo a la ruta de su frente, marcar la decisión que reemplaza). En vivo, «Anotando una pregunta», «Anotando un trabajo» o «Anotando una decisión».
+- El framework (`SKILL.md` › Códigos y citas › Anotar con el conector, y En una copia en paralelo): con el conector se anota con él; sin él, a mano con `iridium-numero`. Sin novedad: ningún proyecto tiene que cambiar nada. `05-arquitectura.md` › Integraciones y Seguridad; `herramientas-ia.md` con `probar-conector.ts --anotar`.
+
+**Criterios verificados (con la IA de verdad, `tools/probar-conector.ts --anotar`):** Claude con Haiku anotó Q-1, T-1 y D-1 al primer intento, en 10 s, en un proyecto de muestra con el framework; Codex con Luna, lo mismo en 18 s (un trabajo volvió una vez por el tamaño en un frente y lo corrigió; el mensaje quedó más claro). Los tres documentos, sin nada que el control marque.
+
+**Pruebas:** `tests/t118-anotar.test.ts` (14: la decisión con su recomendada y el frente con su nombre, la prueba con sus casillas después de otra y el número que sigue al escrito, cada error sin escribir ni gastar número, la copia en paralelo, sin el framework, el trabajo del Núcleo, la idea y el de un frente, el tamaño en un frente, CRLF, la decisión con su índice y lo que le falta, ocho anotaciones a la vez, lo que otra IA escribió en el medio, el control antes de escribir y por el conector) y `t118-mcp-iridium` con las seis herramientas. Vitest entero: 1716 en verde; las dos que fallaron con todo junto (la ventanita de actualizar y esta misma, por un mensaje que cambió) pasan solas. Typecheck sin errores; lint sin errores en lo tocado.
+
 ## Próximo paso
-PL-I6 hecha (el conector de Iridium, D-290): lo mirás con el uso en Q-425. Sigue, solo, que la IA anote preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118): arranca por cómo escribe sin pisar lo que escribe otra IA a la vez.
-**Leer antes:** `decisiones.md` › D-290; este archivo › PL-I6; `src/main/core/mcp-iridium.ts`.
+PL-I7 hecha (anotar con el conector, D-291): lo mirás con el uso en Q-426, y la consulta de la biblioteca en Q-425. Con las dos miradas, sigue repasar qué le falta todavía a Codex de lo que sabe Iridium (T-176).
+**Leer antes:** `decisiones.md` › D-263, D-290 y D-291; `propuesta-cualquier-ia.md`; las respuestas de Q-425 y Q-426.

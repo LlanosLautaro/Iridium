@@ -21,12 +21,15 @@ import { capacidadesDe, conectoresDeSesion } from '../src/main/motor/sdk'
 
 const BIBLIOTECA = join(process.cwd(), 'recursos', 'plugins', 'iridium', 'skills', 'biblioteca')
 
+const SIN_ANOTAR = { numerar: async () => 'Q-1', frenteDeCopia: async () => null }
+
 function ctx(o: Partial<ContextoMcp> = {}): ContextoMcp {
   return {
     version: '9.9.9',
     biblioteca: () => leerBibliotecaParaIa(BIBLIOTECA),
     tipo: async () => 'app',
     revisar: async () => 'El control de Iridium no encontró nada mal escrito.',
+    anotar: async () => ({ ok: true, texto: 'Anotado' }),
     ...o,
   }
 }
@@ -111,9 +114,17 @@ describe('lo que responde el conector', () => {
       'biblioteca_buscar',
       'biblioteca_leer',
       'revisar_formatos',
+      'anotar_pregunta',
+      'anotar_trabajo',
+      'anotar_decision',
     ])
-    expect(lista.result.tools.every((t) => t.annotations.readOnlyHint)).toBe(true)
-    expect(HERRAMIENTAS).toHaveLength(3)
+    // Solo las de anotar escriben.
+    expect(lista.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
+      'anotar_pregunta',
+      'anotar_trabajo',
+      'anotar_decision',
+    ])
+    expect(HERRAMIENTAS).toHaveLength(6)
   })
 
   it('las notificaciones no llevan respuesta; un método desconocido, su error', async () => {
@@ -166,6 +177,7 @@ describe('lo que responde el conector', () => {
     const c = contextoMcp('C:\\Proyectos\\Alfa', {
       version: '1',
       biblioteca: BIBLIOTECA,
+      ...SIN_ANOTAR,
       controlar: async (ruta) => {
         carpetas.push(ruta)
         return [{ archivo: 'docs/estado.md', linea: 3, texto: 'falta la fecha' }] as never
@@ -178,6 +190,7 @@ describe('lo que responde el conector', () => {
     const sinFramework = contextoMcp('C:\\Beta', {
       version: '1',
       biblioteca: BIBLIOTECA,
+      ...SIN_ANOTAR,
       controlar: async () => null,
     })
     expect((await llamar('revisar_formatos', {}, sinFramework)).result.content[0]?.text).toMatch(
@@ -232,7 +245,7 @@ describe('el servidor', () => {
     )
     expect(r.status).toBe(200)
     expect(r.headers.get('content-type')).toMatch(/application\/json/)
-    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(3)
+    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(6)
     expect(pedidas.at(-1)).toBe('C:\\Proyectos\\Gamma')
     const aviso = await post(
       url,
@@ -298,5 +311,8 @@ describe('en las conversaciones', () => {
   it('lo que se ve mientras trabaja: «Consultando la biblioteca»', () => {
     expect(ahoraDeHerramienta('mcp__iridium__biblioteca_buscar', {})).toBe('Consultando la biblioteca')
     expect(ahoraDeHerramienta('mcp__iridium__revisar_formatos', {})).toBe('Revisando los formatos')
+    expect(ahoraDeHerramienta('mcp__iridium__anotar_pregunta', {})).toBe('Anotando una pregunta')
+    expect(ahoraDeHerramienta('mcp__iridium__anotar_trabajo', {})).toBe('Anotando un trabajo')
+    expect(ahoraDeHerramienta('mcp__iridium__anotar_decision', {})).toBe('Anotando una decisión')
   })
 })

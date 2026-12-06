@@ -40,6 +40,7 @@ import { buscarPc } from './infra/capacidades'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
+import { deQuien, leerArchivoCopias } from './infra/copias'
 import { CapturasMaquetas } from './infra/diseno/capturas'
 import { FotografoElectron } from './infra/diseno/fotografo'
 import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
@@ -51,7 +52,7 @@ import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
-import { instalarComando, ponerEnPath } from './infra/numeros'
+import { darNumero, instalarComando, ponerEnPath } from './infra/numeros'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
@@ -182,6 +183,8 @@ servirMcp((carpeta) =>
   contextoMcp(carpeta, {
     version: app.getVersion(),
     biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+    numerar: (carpeta, tipo) => darNumero(join(carpetaDatos, 'numeros'), carpeta, tipo),
+    frenteDeCopia: async (carpeta) => deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
   }),
 )
   .then((s) => {
