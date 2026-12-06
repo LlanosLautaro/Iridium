@@ -359,6 +359,7 @@ El usuario quiere que el Centro sea también el gestor de skills, usando solo la
 | Word, PDF, PowerPoint, Excel, navegador, Chrome, control de la PC | Bajan de la cuenta | **De Anthropic, con todos los derechos reservados:** prohíbe sacar copias fuera de sus servicios o hacer versiones propias | **No se pueden traer como copia local** |
 | Investigación, docs, Google Workspace, resumen de la mañana, importar memoria | Bajan de la cuenta | Sin licencia (todos los derechos reservados) | Dependen de conectores o de la app de Claude; sin ellos no sirven en local |
 
+- **Actualización 2026-12-05:** las de Word, PDF, PowerPoint y Excel ahora llevan licencia Apache 2.0 y sí se pueden traer (`modulos/skills/investigacion.md` › Qué se puede traer, Q-420).
 - El "todo local" tiene un límite: las mejores skills de documentos de Anthropic **no se pueden copiar**. O se aceptan desde la cuenta como excepción, o se dejan de lado (Q-23).
 - Las que sí se pueden traer conviene juntarlas en `Skills` con una sola copia cada una; eso se hace en una sesión de ese proyecto.
 - El gestor de skills del Centro tiene que mostrar **de dónde viene cada una** (propia, copia local de un tercero, desde la cuenta) y avisar cuando hay dos copias de la misma.

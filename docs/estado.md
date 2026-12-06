@@ -58,9 +58,14 @@
 **Tus respuestas:** el avance solo va a tener qué tomar antes de operación, con frentes en cualquier hito y trabajo de los hitos sin pasar los portones (Q-400, D-278); una IA por vez en la PC, la otra espera (Q-401, D-279); /consulta primero, también como sesión de dudas (Q-402, D-280); la Tienda arranca con lo mínimo (Q-409, D-281); todas tus apps de escritorio se ponen al día solas en esta PC (Q-411, D-282). Los mensajes en cola, bien; «Poner en cola» como opción al escribir es T-198 (Q-408).
 **Frentes quietos sin decir por qué (tu pregunta por Android, D-283):** Android no tenía nada en la Bandeja y tampoco avanzaba solo: su paso necesitaba cosas tuyas que nadie te había preguntado. Había nueve frentes así. Desde ahora lo que sigue en un frente va solo, nombra la pregunta que te espera o dice de qué depende, y el control lo marca. Android: la parte de la PC va sola y lo tuyo es Q-413; en Apariencia, Skills y Demo, una parte va sola antes; Ideas, Novedades, Biblioteca y Frentes ya van solos; Orden y Tipos dicen de qué dependen.
 **Tus pruebas:** F8 (Q-399), un solo ícono en la barra (Q-403) y pegar imágenes (Q-412), bien. La demo (Q-406): la grabada, bien; lo demás vuelve con la guía un panel por vez (T-200, tu R-161) y la bolita en el borde del propio elemento (T-201).
+**Skills:** repasé qué skills se pueden traer a tu PC y con qué licencia; Word, PDF, PowerPoint y Excel ahora son libres. Elegís en Q-420.
 **Lo anterior** quedó en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
+- **Q-420 — ¿Qué skills traemos a tu carpeta Skills?**
+  Tipo: decisión · Frente: Skills
+  Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.
+  Opciones: A) La selección: `impeccable` al día, `skill-creator`, Word/PDF/PowerPoint/Excel, seis de programación (depurar, pruebas, deuda técnica, arquitectura, diseño de sistemas, documentación) y la revisión de accesibilidad (recomendada: lo útil sin dos formas de hacer lo mismo) · B) Todo lo que la licencia permite, también las de diseño que repiten `impeccable` y las de equipos · C) Lo mínimo de D-014: `impeccable` y `skill-creator`; lo demás sigue desde la cuenta
 - **Q-419 — Probá el enjambre**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la próxima versión que Iridium se ponga sola. Toma pasos de verdad en tus proyectos y gasta uso: lanzalo cuando te sobre período. Detalle: `modulos/paralelo/ux.md` › Parte 5.

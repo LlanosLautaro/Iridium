@@ -1,7 +1,7 @@
 # Estado del módulo: Skills
 
 **Tipo:** sección
-**Última actualización:** 2026-11-20
+**Última actualización:** 2026-12-05
 **Nivel de protección:** hereda P2. Editar una skill la cambia para todos los proyectos: cada cambio va con git y se puede deshacer (D-018).
 **Toca:** `src/main/core/skills.ts` · `src/main/app/skills.ts` · `src/renderer/secciones/skills/`
 
@@ -24,8 +24,8 @@ La construcción del módulo está completa: SK-I1 aprobada (Q-95) y los archivo
 ## Ruta
 - [x] Ver y poner al día las skills
 - [x] Que el framework reemplace a la guía vieja y a gestor-proyectos (T-43)
-- [ ] Proponer qué skills se pueden traer, con su licencia, para que elijas (T-44, chico, sola)
-- [ ] Traer las que elijas (T-44, mediano; se hace en la carpeta de Skills, fuera de este repo)
+- [x] Proponer qué skills se pueden traer, con su licencia, para que elijas (T-44)
+- [ ] Traer las que elijas (T-44, Q-420, mediano; se hace en la carpeta de Skills, fuera de este repo)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -63,6 +63,11 @@ La construcción del módulo está completa: SK-I1 aprobada (Q-95) y los archivo
 - **Qué faltaba:** la señal «doble» de SK-2 ya estaba en la fila de cada copia y el aviso, en el detalle; pero los grupos De complementos y Desde la cuenta se pliegan solos con más de diez skills, y una doble adentro no se veía. Ahora la fila del grupo plegado lleva la misma señal ámbar «doble» (al pasar el mouse: «Una está dos veces» o «N están dos veces»). Sin la cuenta arriba de la lista: D-108 la sacó.
 - **Pruebas:** `sk1-skills.spec.ts` pliega los dos grupos: el de complementos lleva la señal y el de la cuenta no (captura `test-results/sk1-plegado-doble.png`). Vitest 1119 (1 omitida), Playwright de Skills 5/5, typecheck y lint en verde.
 
+### T-44 — Qué skills se pueden traer (2026-12-05, el avance solo)
+- **Repasadas** las skills de la cuenta, sus complementos y la copia local, con la licencia de cada una (en la PC y en el repositorio público del autor): `investigacion.md` › Qué se puede traer.
+- **Lo nuevo:** Word, PDF, PowerPoint y Excel ahora son Apache 2.0 y se pueden traer, al revés de lo que suponía D-014. La `impeccable` de la cuenta va por la 4.13.1; la local, por la 4.5.0.
+- **Propuesta** en Q-420: traer `impeccable`, `skill-creator`, las cuatro de documentos, seis de `engineering` y `accessibility-review` de `design`; dejar desde la cuenta solo lo que no se puede copiar.
+
 ## Próximo paso
-Lo que sigue en la ruta: traer las skills que la licencia permite (T-44), cuando se elija. Sus errores y mejoras van a `trabajo.md`.
-**Leer antes:** nada.
+Cuando respondas Q-420 (qué skills traer): traerlas a la carpeta Skills (T-44), con su licencia y su origen en su `README.md`, y registrar el cambio de D-014.
+**Leer antes:** `investigacion.md` › Qué se puede traer a la carpeta Skills; `docs/respuestas/Q-420.md`.
