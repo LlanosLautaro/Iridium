@@ -17,3 +17,14 @@ docs/diseno/app-hoy/
 # electron-vite deja la configuración armada al lado mientras la carga: `tools/armado.ts` la veía como un cambio sin
 # commitear y ninguna versión se publicaba sola (D-191, 2026-11-28).
 electron.vite.config.*.mjs
+# La app del celular (frente Android): sus paquetes, lo armado y las herramientas para armar el APK (Java y el SDK de
+# Android, D-293) quedan en esta PC.
+movil/node_modules/
+movil/dist/
+movil/.herramientas/
+movil/android/app/build/
+movil/android/build/
+movil/android/.gradle/
+movil/android/local.properties
+movil/android/app/src/main/assets/public/
+movil/apk/

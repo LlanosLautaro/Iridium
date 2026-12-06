@@ -33,6 +33,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [-] «Rechazada» en gris, no en rojo (T-109; deshecho en Q-315, D-204)
 - [x] Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea (T-83)
 - [x] La miniatura del sitio en un enlace pegado (T-76, Q-429)
+- [ ] La vista previa también en las ideas de enlace, «para revisar» (T-215, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -87,4 +88,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Módulo completo; T-76 hecho, se prueba en Q-429 (lo que falle, como `T-n` del frente). Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.
+T-215: la vista previa también en las ideas de enlace (Q-429 la vio faltar ahí); después, volver a probar. Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

@@ -19,9 +19,9 @@ Iridium lo hace solo (D-191): cinco minutos después de abrir, sube a GitHub la 
 Si una versión nueva falla, pone la que estaba antes (D-078). Dice cuál va a poner y espera un Enter; tarda unos minutos, porque la arma de nuevo. Como Armar la última versión: con Iridium abierto entra al cerrarlo, cerrado entra en el acto. Después Iridium muestra **Actualizar** con lo que quedó afuera: no lo arma solo hasta que haya un commit nuevo (D-122), y no lo toques hasta que la IA lo arregle, porque volvería a poner la versión que falla. Si Iridium no abre, ejecutalo desde una terminal en la carpeta del proyecto (o la de VS Code). Para volver a una versión precisa, agregá `-Commit` y el commit (el que muestra Acerca de).
 **Ejecutar:** `pnpm volver`
 
-## Abrir en modo desarrollo
-La app con los cambios en vivo, sin armarla.
-**Ejecutar:** `pnpm dev`
+## Ver el APK del celular
+La app de Iridium para Android (`Iridium.apk`), armada por la IA. Pasala al celular por cable o por tu nube y abrila; Android pide permitir instalar desde esa app. Una versión nueva se instala encima, sin perder el emparejamiento.
+**Abrir:** `movil/apk`
 
 ## Instalar dependencias
 Hace falta una vez, o cuando la IA lo pida.

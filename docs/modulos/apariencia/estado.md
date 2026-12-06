@@ -27,7 +27,7 @@ AP-I1 está aprobada (Q-88): la ventana de Ajustes, los dos temas, los nombres y
 - [x] Poner tu nombre y el de la IA
 - [x] Pasar Iridium al negro, como único tema
 - [x] La maqueta de Ajustes › Tu tema, para que apruebes cómo se ve (T-75, Q-418)
-- [ ] Hacer tu propio tema con tokens, desde Ajustes (T-75, Q-418, grande)
+- [ ] Hacer tu propio tema con tokens, desde Ajustes, con un interruptor para prenderlo y apagarlo (T-75, D-298, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -41,5 +41,5 @@ AP-I1 está aprobada (Q-88): la ventana de Ajustes, los dos temas, los nombres y
 | AP-I1 | La ventana de Ajustes (⚙ y `Ctrl+,`) con Perfil, IA (nombre y tono) y Apariencia (Iridium o Carbón), guardada en `config.json`, el tema sin parpadeo al abrir y el tono en las sesiones (AJ-1 a AJ-3) | hecho, aprobada por el usuario (Q-88) |
 
 ## Próximo paso
-Construir el tema propio (T-75) cuando apruebes la maqueta en Q-418: la carpeta `Tema` con `tema.css`, la guía armada de `tokens.css` y sus instrucciones para la IA, y Ajustes › Apariencia › Tu tema como en la maqueta.
+Construir el tema propio (T-75), con un interruptor en lugar de Quitar (Q-418 B, D-298): la carpeta `Tema` con `tema.css`, la guía armada de `tokens.css` y sus instrucciones para la IA, y Ajustes › Apariencia › Tu tema como en la maqueta.
 **Leer antes:** `decisiones.md` › D-134, `docs/diseno/pantallas/ajustes-tema*.html` y la respuesta de Q-418.

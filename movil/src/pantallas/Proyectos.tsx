@@ -1,0 +1,66 @@
+// Proyectos (maqueta `movil-inicio`): la grilla de la PC, una fila por proyecto con su hito o frente y cuántas
+// preguntas te esperan (en naranja si alguna frena). Sin la PC, lo último visto con su hora y Reintentar.
+import type { ProyectoCelular } from '@iridium/src/compartido/celular'
+import { Icono } from '@iridium/src/renderer/ui/Icono'
+import { SinPc } from './SinPc'
+
+export function Proyectos({
+  proyectos,
+  sinPc,
+  cargando,
+  alAbrir,
+  alReintentar,
+}: {
+  proyectos: ProyectoCelular[] | null
+  /** La hora de lo que se ve si la PC no responde; null si respondió. */
+  sinPc: number | null
+  cargando: boolean
+  alAbrir: (p: ProyectoCelular) => void
+  alReintentar: () => void
+}) {
+  const visibles = proyectos?.filter((p) => !p.archivado) ?? null
+  return (
+    <div className="pantalla">
+      <header className="cab-cel">
+        <h1>Proyectos</h1>
+      </header>
+      <div className="cuerpo-cel">
+        {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />}
+        {visibles === null ? (
+          cargando && <p className="gris">Buscando tu PC…</p>
+        ) : visibles.length === 0 ? (
+          <div className="recuadro vacio">
+            <strong>Todavía no hay proyectos</strong>
+            <span>Los que crees en Iridium, en tu PC, aparecen aquí.</span>
+          </div>
+        ) : (
+          <ul className="proyectos">
+            {visibles.map((p) => {
+              const cuenta = p.preguntas.sinResponder
+              return (
+                <li key={p.id}>
+                  <button type="button" className="proy" onClick={() => alAbrir(p)}>
+                    <span className="logo">{p.inicial}</span>
+                    <span className="cuerpo-p">
+                      <span className="nombre">{p.nombre}</span>
+                      {p.detalle && <span className="linea">{p.detalle}</span>}
+                    </span>
+                    {cuenta > 0 && (
+                      <span
+                        className={p.preguntas.frenan > 0 ? 'cuenta frena' : 'cuenta'}
+                        title={`${cuenta} ${cuenta === 1 ? 'pregunta te espera' : 'preguntas te esperan'}`}
+                      >
+                        {cuenta}
+                      </span>
+                    )}
+                    <Icono nombre="izquierda" style={{ transform: 'scaleX(-1)' }} />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}

@@ -154,6 +154,7 @@ import { darNumero, instruccionNumeros } from '../infra/numeros'
 import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
 import { leerImagenDelPortapapeles } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
+import type { RedLocal } from '../infra/red-local'
 import type { Registro } from '../infra/registro'
 import type { ArchivoSesiones } from '../infra/sesiones'
 import {
@@ -169,7 +170,6 @@ import {
   subirRespuestas,
   traerDelRemoto,
 } from '../infra/sincronia'
-import type { Tailscale } from '../infra/tailscale'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
@@ -332,10 +332,10 @@ export interface Servicios {
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar (y de cerrar, T-186), en vez de un minuto. */
   apagarCuentaMs?: number
   /**
-   * El celular (frente Android, D-255): `celular.json`, Tailscale y el puerto del servidor (`PUERTO_CELULAR`; en las
+   * El celular (frente Android, D-255 y D-297): `celular.json`, la red de la casa y el puerto del servidor (`PUERTO_CELULAR`; en las
    * pruebas, `IRIDIUM_CELULAR_PUERTO`). Sin esto, Ajustes › Celular dice que no está.
    */
-  celular?: { archivo: string; tailscale: Tailscale; puerto: number; version: string }
+  celular?: { archivo: string; red: RedLocal; puerto: number; version: string }
 }
 
 /** Cerrar cuando termine (T-186): la cuenta antes de cerrar, para ver el aviso y poder frenarlo. */
@@ -611,10 +611,11 @@ export function registrarPuente(s: Servicios): Puente {
   const celular = s.celular
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
-        tailscale: s.celular.tailscale,
+        red: s.celular.red,
         puerto: s.celular.puerto,
         version: s.celular.version,
         proyectos: async () => ultimaLista ?? (await listar()),
+        preguntas: (ruta) => pendientes.proyecto(ruta),
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })
@@ -622,7 +623,7 @@ export function registrarPuente(s: Servicios): Puente {
   void celular
     ?.arrancar()
     .catch((e) => s.registro.escribir(`Celular: no arrancó: ${e instanceof Error ? e.message : String(e)}`))
-  const sinCelular = (): EstadoCelular => ({ tipo: 'sin-tailscale', motivo: 'sin-instalar' })
+  const sinCelular = (): EstadoCelular => ({ tipo: 'sin-red' })
   ipcMain.handle(CANALES.celular, () => celular?.estado() ?? sinCelular())
   ipcMain.handle(CANALES.celularEmparejar, () => celular?.emparejar() ?? sinCelular())
   ipcMain.handle(CANALES.celularCancelar, () => celular?.cancelar() ?? sinCelular())

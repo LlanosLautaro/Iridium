@@ -2,6 +2,22 @@
 import type { CSSProperties } from 'react'
 
 const TRAZOS = {
+  // El celular (frente Android): el código para escanear, el teléfono y volver (los de `docs/diseno/piezas.js`).
+  qr: (
+    <>
+      <rect x="4" y="4" width="6" height="6" rx="1" />
+      <rect x="14" y="4" width="6" height="6" rx="1" />
+      <rect x="4" y="14" width="6" height="6" rx="1" />
+      <path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-3" />
+    </>
+  ),
+  celular: (
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  izquierda: <path d="M14 7l-5 5 5 5" />,
   proyectos: (
     <>
       <rect x="3" y="3" width="7" height="7" />

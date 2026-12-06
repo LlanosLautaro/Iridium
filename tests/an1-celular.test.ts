@@ -1,13 +1,12 @@
-// El celular en la PC (frente Android, AN-I1, D-255): las reglas de emparejar (`core/celular.ts`), Tailscale con el
-// ejecutable simulado (`infra/tailscale.ts`), `celular.json` y el servidor de verdad en un puerto libre, con pedidos
-// reales: sin clave, con la clave quitada, sin las cabeceras de Tailscale, el código vencido, usado o adivinado, otro
-// origen y tamaños de más.
+// El celular en la PC (frente Android, AN-I1, D-255 y D-297): las reglas de emparejar (`core/celular.ts`), la red de la
+// casa (`infra/red-local.ts`), `celular.json` y el servidor de verdad en un puerto libre, con pedidos reales: sin clave,
+// con la clave quitada, el código vencido, usado o adivinado, otro origen y tamaños de más.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { EstadoCelular } from '../src/compartido/celular'
-import type { ListaProyectos, TarjetaProyecto } from '../src/compartido/puente'
+import type { ListaProyectos, PendienteVista, TarjetaProyecto } from '../src/compartido/puente'
 import { detalleDeTarjeta, proyectosCelular } from '../src/main/app/celular'
 import {
   ALFABETO_CODIGO,
@@ -24,11 +23,10 @@ import {
   origenPermitido,
   probarCodigo,
   VIGENCIA_CODIGO_MS,
-  vieneDeTuRed,
 } from '../src/main/core/celular'
 import { archivoCelular } from '../src/main/infra/celular'
-import { crearTailscale, leerEstado, publicaPuerto, tailscaleFalso } from '../src/main/infra/tailscale'
-import { Celular, modulosQr, textoQr } from '../src/main/puente/celular'
+import { direccionesDeLaCasa, esPrivada, redFalsa, vieneDeLaCasa } from '../src/main/infra/red-local'
+import { Celular, direccionALaVista, modulosQr, textoQr } from '../src/main/puente/celular'
 
 describe('el código de emparejar', () => {
   it('tiene seis caracteres de un alfabeto de 32 sin O, 0, I ni 1', () => {
@@ -82,13 +80,6 @@ describe('la clave y quién le habla a la PC', () => {
     expect(claveDeCabecera(undefined)).toBeNull()
   })
 
-  it('solo vale lo que viene por Tailscale con la cuenta de esta PC', () => {
-    expect(vieneDeTuRed('Prueba@Ejemplo.com', 'prueba@ejemplo.com')).toBe(true)
-    expect(vieneDeTuRed('otra@ejemplo.com', 'prueba@ejemplo.com')).toBe(false)
-    expect(vieneDeTuRed(undefined, 'prueba@ejemplo.com')).toBe(false)
-    expect(vieneDeTuRed('prueba@ejemplo.com', null)).toBe(false)
-  })
-
   it('acepta la página de la app y lo nativo; rechaza otras páginas', () => {
     expect(origenPermitido(undefined)).toBe(true)
     expect(origenPermitido('https://localhost')).toBe(true)
@@ -112,52 +103,40 @@ describe('la clave y quién le habla a la PC', () => {
   })
 })
 
-describe('Tailscale', () => {
-  const STATUS = JSON.stringify({
-    BackendState: 'Running',
-    Self: { DNSName: 'pc.red.ts.net.', UserID: 42 },
-    User: { '42': { LoginName: 'yo@ejemplo.com' } },
+describe('la red de la casa', () => {
+  it('reconoce las direcciones privadas', () => {
+    for (const ip of ['192.168.1.34', '10.0.0.5', '172.16.0.1', '172.31.255.1'])
+      expect(esPrivada(ip)).toBe(true)
+    for (const ip of ['8.8.8.8', '172.32.0.1', '100.64.0.1', '192.169.0.1', 'fe80::1'])
+      expect(esPrivada(ip)).toBe(false)
   })
 
-  it('lee si está conectado, el nombre de la PC y la cuenta', () => {
-    expect(leerEstado(STATUS)).toEqual({
-      tipo: 'conectado',
-      nombre: 'pc.red.ts.net',
-      cuenta: 'yo@ejemplo.com',
-    })
-    expect(leerEstado(JSON.stringify({ BackendState: 'NeedsLogin' }))).toEqual({ tipo: 'desconectado' })
-    expect(leerEstado('no es json')).toEqual({ tipo: 'desconectado' })
+  it('solo atiende pedidos de la casa: privadas, la misma PC y enlace local; nunca una pública', () => {
+    for (const ip of ['192.168.1.20', '::ffff:192.168.1.20', '127.0.0.1', '::1', 'fe80::a1b2', '169.254.3.4'])
+      expect(vieneDeLaCasa(ip)).toBe(true)
+    for (const ip of ['8.8.8.8', '::ffff:200.1.2.3', '100.101.102.103', '2800:810::1', undefined])
+      expect(vieneDeLaCasa(ip)).toBe(false)
   })
 
-  it('sin el ejecutable, no está instalado; si falla, está desconectado', async () => {
-    const sin = crearTailscale(async () => {
-      throw Object.assign(new Error('no está'), { code: 'ENOENT' })
+  it('elige las direcciones de la Wi-Fi y el cable, sin las redes virtuales', () => {
+    const i = (nombre: string, direccion: string, familia = 'IPv4', interna = false) => ({
+      nombre,
+      direccion,
+      familia,
+      interna,
     })
-    expect(await sin.estado()).toEqual({ tipo: 'sin-instalar' })
-    const caido = crearTailscale(async () => {
-      throw new Error('failed to connect to local tailscaled')
-    })
-    expect(await caido.estado()).toEqual({ tipo: 'desconectado' })
-  })
-
-  it('publica solo en tu red (serve, nunca funnel) y lo deja de publicar', async () => {
-    const corridos: string[][] = []
-    const t = crearTailscale(async (args) => {
-      corridos.push(args)
-      return args[0] === 'serve' && args[1] === 'status'
-        ? '{"Web":{"pc:443":{"Handlers":{"/":{"Proxy":"http://127.0.0.1:47322"}}}}}'
-        : ''
-    })
-    expect(await t.publicado(47322)).toBe(true)
-    expect(await t.publicado(4732)).toBe(false)
-    await t.publicar(47322)
-    await t.dejarDePublicar()
-    expect(corridos.slice(2)).toEqual([
-      ['serve', '--bg', '--https=443', 'http://127.0.0.1:47322'],
-      ['serve', '--https=443', 'off'],
-    ])
-    expect(corridos.flat()).not.toContain('funnel')
-    expect(publicaPuerto('{}', 47322)).toBe(false)
+    expect(
+      direccionesDeLaCasa([
+        i('vEthernet (WSL)', '172.20.0.1'),
+        i('Loopback Pseudo-Interface 1', '127.0.0.1', 'IPv4', true),
+        i('Ethernet', '10.0.0.7'),
+        i('Wi-Fi', '192.168.1.34'),
+        i('Wi-Fi', 'fe80::1', 'IPv6'),
+        i('Tailscale', '100.101.102.103'),
+        i('VirtualBox Host-Only Network', '192.168.56.1'),
+      ]),
+    ).toEqual(['192.168.1.34', '10.0.0.7'])
+    expect(direccionesDeLaCasa([i('Tailscale', '100.101.102.103')])).toEqual([])
   })
 })
 
@@ -177,6 +156,28 @@ const tarjeta = (nombre: string, o: Partial<TarjetaProyecto> = {}): TarjetaProye
   skills: 0,
   framework: null,
   ultimoCambio: null,
+  ...o,
+})
+
+const pendiente = (codigo: string, pregunta: string, o: Partial<PendienteVista> = {}): PendienteVista => ({
+  codigo,
+  pregunta,
+  tipo: 'decisión',
+  frena: false,
+  estado: 'sin-responder',
+  contextoHtml: '',
+  citas: [],
+  opciones: [],
+  puntos: [],
+  puntosHtml: [],
+  scripts: [],
+  borrador: { opcion: null, texto: '', puntos: [] } as unknown as PendienteVista['borrador'],
+  imagenes: {},
+  huella: '',
+  frente: null,
+  provisional: false,
+  paraProbar: false,
+  enPausa: false,
   ...o,
 })
 
@@ -237,9 +238,13 @@ describe('celular.json', () => {
 })
 
 describe('el QR', () => {
-  it('lleva a qué PC hablar y el código', () => {
-    expect(textoQr('pc.red.ts.net', 'K7Q4MZ')).toBe('iridium://emparejar?pc=pc.red.ts.net&codigo=K7Q4MZ')
-    const m = modulosQr(textoQr('pc.red.ts.net', 'K7Q4MZ'))
+  it('lleva las direcciones de la PC con su puerto, el código y su nombre', () => {
+    expect(textoQr(['192.168.1.34', '10.0.0.7'], 47322, 'K7Q4MZ', 'ESCRITORIO')).toBe(
+      'iridium://emparejar?pc=192.168.1.34%3A47322%2C10.0.0.7%3A47322&codigo=K7Q4MZ&nombre=ESCRITORIO',
+    )
+    expect(direccionALaVista('192.168.1.34', 47322)).toBe('192.168.1.34')
+    expect(direccionALaVista('192.168.1.34', 50000)).toBe('192.168.1.34:50000')
+    const m = modulosQr(textoQr(['192.168.1.34'], 47322, 'K7Q4MZ', 'ESCRITORIO'))
     expect(m.length).toBeGreaterThanOrEqual(21)
     expect(m.every((fila) => fila.length === m.length)).toBe(true)
     // La esquina de arriba a la izquierda es el ojo del QR: oscura.
@@ -253,15 +258,12 @@ describe('el servidor del celular, con pedidos reales', () => {
   let celular: Celular
   let estados: EstadoCelular[]
   let registro: string[]
-  let tailscale: ReturnType<typeof tailscaleFalso>
   let puerto: number
-  const CUENTA = { 'Tailscale-User-Login': 'prueba@ejemplo.com' }
 
-  const crear = (como = 'falso') => {
-    tailscale = tailscaleFalso(como)
-    return new Celular({
+  const crear = (como = 'falso') =>
+    new Celular({
       archivo: archivoCelular(join(dir, 'celular.json')),
-      tailscale,
+      red: redFalsa(como),
       puerto: 0,
       version: '9.9.9',
       proyectos: async () => ({
@@ -270,15 +272,23 @@ describe('el servidor del celular, con pedidos reales', () => {
         proyectos: [tarjeta('Alfa')],
         iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
       }),
+      preguntas: async (ruta) => ({
+        tipo: 'ok',
+        ruta,
+        pendientes: [
+          pendiente('Q-7', '¿Lista o grilla?', { frena: true }),
+          pendiente('Q-8', 'Probá la primera versión', { tipo: 'prueba', frente: 'Compartir' }),
+          pendiente('Q-9', 'Para más adelante', { enPausa: true }),
+        ],
+      }),
       alCambio: (e) => estados.push(e),
       registrar: (t) => registro.push(t),
       reloj: () => ahora,
     })
-  }
 
   const url = (ruta: string) => `http://127.0.0.1:${puerto}${ruta}`
   const pedir = (ruta: string, o: RequestInit & { headers?: Record<string, string> } = {}) =>
-    fetch(url(ruta), { ...o, headers: { ...CUENTA, ...o.headers } })
+    fetch(url(ruta), o)
   const emparejarCon = (codigo: string, extra: Record<string, string> = {}) =>
     pedir('/api/emparejar', {
       method: 'POST',
@@ -290,7 +300,7 @@ describe('el servidor del celular, con pedidos reales', () => {
   const mostrarCodigo = async () => {
     const e = await celular.emparejar()
     if (e.tipo !== 'emparejando') throw new Error(`no quedó emparejando: ${e.tipo}`)
-    // El servidor de las pruebas escucha en un puerto libre: se lo saca de lo publicado.
+    // El servidor de las pruebas escucha en un puerto libre: se lo saca del servidor.
     puerto = (celular as unknown as { servidor: { puerto: number } }).servidor.puerto
     return e
   }
@@ -307,26 +317,25 @@ describe('el servidor del celular, con pedidos reales', () => {
     await rm(dir, { recursive: true, force: true })
   })
 
-  it('sin Tailscale no ofrece emparejar ni abre nada', async () => {
+  it('sin red no ofrece emparejar ni abre nada', async () => {
     celular = crear('no')
-    expect(await celular.estado()).toEqual({ tipo: 'sin-tailscale', motivo: 'sin-instalar' })
-    expect(await celular.emparejar()).toEqual({ tipo: 'sin-tailscale', motivo: 'sin-instalar' })
-    celular = crear('desconectado')
-    expect(await celular.estado()).toEqual({ tipo: 'sin-tailscale', motivo: 'desconectado' })
+    expect(await celular.estado()).toEqual({ tipo: 'sin-red' })
+    expect(await celular.emparejar()).toEqual({ tipo: 'sin-red' })
+    expect((celular as unknown as { servidor: unknown }).servidor).toBeNull()
   })
 
-  it('emparejar: el código abre y publica el servidor, y cambia por una clave de la que la PC guarda la huella', async () => {
+  it('emparejar: el código abre el servidor y cambia por una clave de la que la PC guarda la huella', async () => {
     expect((await celular.estado()).tipo).toBe('listo')
     const e = await mostrarCodigo()
-    expect(e.pc).toBe('pc-prueba.red-prueba.ts.net')
+    expect(e.pc).toBe('PC-PRUEBA')
+    expect(e.direccion).toBe(`127.0.0.1:${puerto}`)
     expect(e.vence).toBe(ahora + VIGENCIA_CODIGO_MS)
-    expect(await tailscale.publicado(puerto)).toBe(true)
 
     const r = await emparejarCon(e.codigo.toLowerCase())
     expect(r.status).toBe(200)
     const { clave, pc } = (await r.json()) as { clave: string; pc: string }
     expect(clave).toMatch(/^[A-Za-z0-9_-]{43}$/)
-    expect(pc).toBe('pc-prueba.red-prueba.ts.net')
+    expect(pc).toBe('PC-PRUEBA')
 
     const archivo = await readFile(join(dir, 'celular.json'), 'utf8')
     expect(archivo).not.toContain(clave)
@@ -344,7 +353,7 @@ describe('el servidor del celular, con pedidos reales', () => {
     const yo = await pedir('/api/yo', { headers: { Authorization: `Bearer ${clave}` } })
     expect(yo.status).toBe(200)
     expect(await yo.json()).toEqual({
-      pc: 'pc-prueba.red-prueba.ts.net',
+      pc: 'PC-PRUEBA',
       version: '9.9.9',
       celular: 'Pixel de prueba',
     })
@@ -353,26 +362,30 @@ describe('el servidor del celular, con pedidos reales', () => {
     expect(lista.proyectos.map((x) => x.nombre)).toEqual(['Alfa'])
     expect(lista.proyectos[0]?.id).toBe(idDeProyecto('C:\\Proyectos\\Alfa'))
     expect(JSON.stringify(lista)).not.toContain('Proyectos')
+
+    // Un proyecto por dentro: el Próximo paso y lo que te espera, sin lo que está en pausa.
+    const uno = await pedir(`/api/proyectos/${lista.proyectos[0]?.id}`, {
+      headers: { Authorization: `Bearer ${clave}` },
+    })
+    expect(uno.status).toBe(200)
+    const abierto = (await uno.json()) as { proximoPaso: string; preguntas: { codigo: string }[] }
+    expect(abierto.proximoPaso).toBe('Seguir')
+    expect(abierto.preguntas.map((q) => q.codigo)).toEqual(['Q-7', 'Q-8'])
+    expect(JSON.stringify(abierto)).not.toContain('Proyectos')
+    const otro = await pedir(`/api/proyectos/${'0'.repeat(16)}`, {
+      headers: { Authorization: `Bearer ${clave}` },
+    })
+    expect(otro.status).toBe(404)
   })
 
-  it('sin clave, con otra clave o sin venir por Tailscale con tu cuenta, no entra', async () => {
+  it('sin clave o con otra clave, no entra', async () => {
     const e = await mostrarCodigo()
-    const { clave } = (await (await emparejarCon(e.codigo)).json()) as { clave: string }
-
+    await emparejarCon(e.codigo)
     expect((await pedir('/api/yo')).status).toBe(401)
     expect((await pedir('/api/yo', { headers: { Authorization: `Bearer ${'x'.repeat(43)}` } })).status).toBe(
       401,
     )
-    // Sin la cabecera que agrega `tailscale serve`, o con otra cuenta, aunque traiga la clave.
-    expect((await fetch(url('/api/yo'), { headers: { Authorization: `Bearer ${clave}` } })).status).toBe(403)
-    expect(
-      (
-        await fetch(url('/api/yo'), {
-          headers: { Authorization: `Bearer ${clave}`, 'Tailscale-User-Login': 'otra@ejemplo.com' },
-        })
-      ).status,
-    ).toBe(403)
-    expect(registro.some((t) => t.includes('no viene por Tailscale'))).toBe(true)
+    expect(registro.some((t) => t.includes('sin clave'))).toBe(true)
   })
 
   it('el código equivocado suma intentos y al quinto se borra; vencido, no vale', async () => {
@@ -398,7 +411,6 @@ describe('el servidor del celular, con pedidos reales', () => {
   it('Cancelar borra el código y cierra el servidor si no hay celular', async () => {
     await mostrarCodigo()
     expect((await celular.cancelar()).tipo).toBe('listo')
-    expect(await tailscale.publicado(puerto)).toBe(false)
     await expect(emparejarCon('AAAAAA')).rejects.toThrow()
   })
 
@@ -425,14 +437,14 @@ describe('el servidor del celular, con pedidos reales', () => {
     expect(JSON.parse(await readFile(join(dir, 'celular.json'), 'utf8'))).toEqual({ celular: null })
   })
 
-  it('al abrir Iridium con un celular, el servidor arranca y se vuelve a publicar', async () => {
+  it('al abrir Iridium con un celular, el servidor arranca solo', async () => {
     const e = await mostrarCodigo()
     await emparejarCon(e.codigo)
     await celular.cerrar()
     celular = crear()
     await celular.arrancar()
     puerto = (celular as unknown as { servidor: { puerto: number } }).servidor.puerto
-    expect(await tailscale.publicado(puerto)).toBe(true)
+    expect(puerto).toBeGreaterThan(0)
     expect((await celular.estado()).tipo).toBe('emparejado')
   })
 

@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (rehecha como guía con Q-388, D-269; con Q-406, un panel por vez, T-200, y el resalte en el propio borde, T-201, hechos; espera Q-424) | `ux.md` |
+| 4. UX | en curso (rehecha como guía con Q-388, D-269; aprobada en Q-424; quedan los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -51,12 +51,14 @@
 - [x] Mirar los textos y el resalte nuevos (T-82, Q-406: la grabada con la panadería, bien; lo demás vuelve con T-200 y T-201)
 - [x] La vuelta por las secciones, un panel por vez con Continuar (T-200)
 - [x] El resalte en el borde del propio elemento (T-201)
-- [ ] Mirar de nuevo la guía con esos dos cambios (T-82, Q-424)
+- [x] Mirar de nuevo la guía con esos dos cambios (T-82, Q-424: todo bien)
+- [ ] Los ajustes de la Revisión a las maquetas: español neutro, el cartel más simple, el globo del paso 5 a la vista y qué hace Continuar en el paso 6 (T-217, mediano, sola)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
 - [ ] DE-I2: la versión grabada, los cortes, retomar y Terminar (T-82, grande)
 - [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, mediano)
+- [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -76,5 +78,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Con la respuesta a Q-424 (la guía con un panel por vez y el resalte en el propio borde): lo que falle, a la ruta; con todo bien, la UX pasa a hecho y sigue DE-I1, la demo en vivo.
-**Leer antes:** `respuestas/Q-424.md`, `modulos/demo/ux.md` › Cómo hablan los globos, `modulos/demo/diseno-tecnico.md`.
+T-217: los ajustes de la Revisión a las maquetas (R-163 a R-167: español neutro, el cartel más simple, el globo del paso 5, el paso 6); con eso la UX pasa a hecho y sigue DE-I1, la demo en vivo. Q-424 aprobó la guía; las guías de cada sección desde Ajustes son T-216.
+**Leer antes:** `trabajo.md` › T-217, `docs/revision/R-163.md` a `R-167.md`, `modulos/demo/ux.md` › Cómo hablan los globos.

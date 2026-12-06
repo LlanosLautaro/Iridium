@@ -1,6 +1,6 @@
-// El servidor del celular (frente Android, D-255; `modulos/android/diseno-tecnico.md` › Qué expone). HTTP solo en
-// 127.0.0.1: lo que llega del celular entra por `tailscale serve`, que lo publica con HTTPS solo dentro de tu red. Cada
-// pedido tiene que venir por Tailscale con tu cuenta y, salvo emparejar, con la clave del celular. Valida la forma y el
+// El servidor del celular (frente Android, D-255 y D-297; `modulos/android/diseno-tecnico.md` › Qué expone). HTTP en
+// la red de la casa, como LocalSend: cada pedido tiene que venir de una dirección privada (tu Wi-Fi o tu cable) y, salvo
+// emparejar, con la clave del celular. Valida la forma y el
 // tamaño de lo que llega (Zod), no lee archivos por su ruta ni ejecuta nada: le pasa lo pedido a quien lo atiende.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -8,11 +8,13 @@ import {
   type EventoCelular,
   type MotivoEmparejar,
   PedidoEmparejar,
+  type ProyectoAbierto,
   type ProyectosCelular,
   type RespuestaEmparejar,
   type Yo,
 } from '../../compartido/celular'
-import { claveDeCabecera, Freno, origenPermitido, vieneDeTuRed } from '../core/celular'
+import { claveDeCabecera, Freno, origenPermitido } from '../core/celular'
+import { vieneDeLaCasa } from '../infra/red-local'
 
 /** Por ahora solo llega el pedido de emparejar: unos cientos de letras. Las fotos (AN-I2) tendrán su propio tope. */
 const MAXIMO_CUERPO = 16_000
@@ -21,8 +23,6 @@ const LATIDO_MS = 25_000
 
 /** Quien atiende lo que pide el celular (`puente/celular.ts`). */
 export interface AtiendeCelular {
-  /** La cuenta de Tailscale de esta PC; null si Tailscale no está conectado. */
-  cuenta(): Promise<string | null>
   /** Si la clave es la del celular emparejado (y lo anota como visto). */
   autorizado(clave: string): Promise<boolean>
   emparejar(
@@ -30,6 +30,8 @@ export interface AtiendeCelular {
   ): Promise<{ tipo: 'ok'; respuesta: RespuestaEmparejar } | { tipo: 'no'; motivo: MotivoEmparejar }>
   yo(): Promise<Yo>
   proyectos(): Promise<ProyectosCelular>
+  /** Un proyecto por su identificador; null si no está. */
+  proyecto(id: string): Promise<ProyectoAbierto | null>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
   registrar(texto: string): void
 }
@@ -96,11 +98,13 @@ function contestar(r: ServerResponse, codigo: number, cuerpo: unknown, origen: s
 /**
  * Abre el servidor.
  * @param puerto el de costumbre es `PUERTO_CELULAR`; 0, uno libre (las pruebas).
+ * @param escucha `0.0.0.0` (toda la red de la casa) o `127.0.0.1` (las pruebas).
  * @param reloj para frenar los rechazos (las pruebas lo adelantan).
  */
 export async function servirCelular(
   atiende: AtiendeCelular,
   puerto: number,
+  escucha: string,
   reloj: () => number = Date.now,
 ): Promise<ServidorCelular> {
   const freno = new Freno(reloj)
@@ -123,8 +127,8 @@ export async function servirCelular(
     }
     if (!ruta.startsWith('/api/')) throw new Rechazo(404, 'no existe')
     if (freno.frenado()) throw new Rechazo(429, 'demasiados rechazos')
-    if (!vieneDeTuRed(pedido.headers['tailscale-user-login'], await atiende.cuenta()))
-      throw new Rechazo(403, 'no viene por Tailscale con tu cuenta')
+    if (!vieneDeLaCasa(pedido.socket.remoteAddress))
+      throw new Rechazo(403, `no viene de la red de la casa (${pedido.socket.remoteAddress})`)
 
     if (ruta === '/api/emparejar') {
       if (metodo !== 'POST') throw new Rechazo(405, 'método')
@@ -153,6 +157,12 @@ export async function servirCelular(
 
     if (ruta === '/api/yo') return contestar(r, 200, await atiende.yo(), origen)
     if (ruta === '/api/proyectos') return contestar(r, 200, await atiende.proyectos(), origen)
+    const id = /^\/api\/proyectos\/([0-9a-f]{16})$/.exec(ruta)?.[1]
+    if (id) {
+      const p = await atiende.proyecto(id)
+      if (!p) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, p, origen)
+    }
     if (ruta === '/api/eventos') {
       r.writeHead(200, {
         'Content-Type': 'text/event-stream; charset=utf-8',
@@ -196,7 +206,7 @@ export async function servirCelular(
 
   await new Promise<void>((listo, fallo) => {
     servidor.once('error', fallo)
-    servidor.listen(puerto, '127.0.0.1', () => {
+    servidor.listen(puerto, escucha, () => {
       servidor.off('error', fallo)
       listo()
     })

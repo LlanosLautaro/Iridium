@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo (PA-I8 y PA-I9, espera Q-405) y el enjambre (PA-I10, D-286; el cartel y lo ya revisado, D-289, espera Q-423) | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1: la parte de la PC hecha, D-292, se mira en Q-427; la app del celular espera Q-413) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1 hecha por la Wi-Fi de la casa, D-297: la app y el primer APK; se prueba en Q-437) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: la guía un panel por vez (T-200) y el resalte en el borde del propio elemento (T-201), hechos; se miran en Q-424; después DE-I1 | en curso |
@@ -59,7 +59,8 @@
 **2026-12-06, todas tus apps de escritorio se ponen al día solas (avance solo, T-193, D-282):** la biblioteca tiene la receta para que cada app se use instalada y quede al día como Iridium: con cada commit Iridium la arma aunque esté abierta; la app avisa «Versión nueva lista» con **Reiniciar ahora**, y si no, entra al cerrarla, con tus datos intactos. Probada con una app de prueba instalada de verdad. Cada proyecto la recibe con **Ponerse al día**; lo probás en Q-430.
 **2026-12-06, la vista previa de un enlace (avance solo, T-76, D-293):** al pegar un enlace en una idea abierta, debajo aparece la tarjeta del sitio con su imagen, su título y su descripción, como en WhatsApp; la imagen queda guardada con la idea y se ve sin internet. Un clic abre el enlace y la ✕ la saca. Lo mirás en Q-429.
 **2026-12-06, las novedades de cada proyecto (avance solo, NV-I2):** cada proyecto con commits tiene la sección **Novedades** debajo de Diseño, con un punto mientras haya algo sin ver: lo que hizo la IA sola (con el robot) y lo que llegó de la otra PC, resaltado; lo de tu chat, ya visto. Un cambio se abre con su mensaje y **Ver en Git**. Lo mirás en Q-428.
-**2026-12-06, el celular, la parte de la PC (avance solo, D-292):** en Ajustes hay una pestaña **Celular**. Sin Tailscale dice qué falta; con él, **Emparejar un celular** muestra un QR y un código de seis letras por cinco minutos, con el nombre de tu PC debajo. El celular emparejado ya puede ver tu grilla por tu red privada, y **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. La app del celular espera Q-413.
+**2026-12-06, la app del celular, por la Wi-Fi de tu casa (D-297):** como pediste, la primera versión va sin Tailscale, como LocalSend: Ajustes › Celular muestra el QR con la dirección de tu PC, y la app de Android (`scripts.md` › Ver el APK del celular) empareja escaneándolo o escribiendo el código y la dirección, muestra tus proyectos con lo que te espera, abre cada uno y, sin la PC, lo último visto. Java y el SDK de Android quedaron dentro del proyecto, sin instalar nada en Windows. Lo probás en Q-437. Tailscale, el cifrado y encontrar la PC sola, después (T-207 a T-209).
+**2026-12-06, tus respuestas:** el tema propio con interruptor (D-298), el avance solo aprende lo que gasta (D-299, T-212) y se adapta al plan (T-213), lo publicado viejo queda (D-300); la guía de la demo aprobada, con tu idea de guías por sección en Ajustes (T-216) y tus comentarios de las maquetas (T-217); Novedades va a mostrar lo de «Mientras no estabas» (T-214) y la vista previa falta en las ideas de enlace (T-215).
 **2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. **Y ya anota con él** (D-291): las preguntas, los trabajos y las decisiones las escribe Iridium con su número y su formato, sin pisar a otra IA que trabaje a la vez y solo si el control no tiene nada que decir; lo mirás en Q-426. T-118 hecho.
 **2026-12-05, 23:20, el enjambre sin Iridium:** lo lanzaste con el período de 5 horas al 65 %: todos los pasos que Iridium puede hacer solo son medianos o grandes y piden más del 40 % libre, así que tomó solo la revisión de Bedrock Studio; se libera a la medianoche. Que el cartel lo diga es T-203 (el enjambre explica qué espera). Y se arregló una copia de Paridad que quedó a medio borrar cuando Iridium se actualizó: dejaba afuera a Paridad, En paralelo y OpenAI; ahora se termina de borrar sola.
 **2026-12-05, la guía de la demo con tus dos pedidos de Q-406 (T-200, T-201):** en «Conocer Iridium» va un panel por vez: cada sección tiene su globo con **Continuar**, que abre la siguiente (el último, **Terminar**), y el globo apunta a su ícono en la barra. Y la bolita con su estela ya no dibuja un borde nuevo alrededor: corre sobre el borde que el botón, el campo o el cuadro ya tienen, que se enciende un poco, como activo. En las maquetas de la demo; se miran en Q-424. **También**, en una conversación, con la IA trabajando aparece la casilla **Poner en cola** al escribir: sin tocarla, lo que mandás sale en el momento; marcada, espera a que termine (lo de entrada, en Ajustes › IA). Con Claude y con Codex; se prueba en Q-422 (T-198, D-288).
@@ -86,16 +87,6 @@
   Tipo: decisión · Frente: Skills
   Contexto: `modulos/skills/investigacion.md` › Qué se puede traer (la tabla con la licencia de cada una). Novedad: Word, PDF, PowerPoint y Excel ahora son libres (Apache 2.0) y se pueden tener en la PC, al revés de lo que suponía D-014 (skills locales donde se pueda). Lo que se trae queda en tu PC con una sola copia; después quitás de tu cuenta de Claude lo traído. Navegador, control de la PC, investigación y docs no se pueden copiar y siguen desde la cuenta.
   Opciones: A) La selección: `impeccable` al día, `skill-creator`, Word/PDF/PowerPoint/Excel, seis de programación (depurar, pruebas, deuda técnica, arquitectura, diseño de sistemas, documentación) y la revisión de accesibilidad (recomendada: lo útil sin dos formas de hacer lo mismo) · B) Todo lo que la licencia permite, también las de diseño que repiten `impeccable` y las de equipos · C) Lo mínimo de D-014: `impeccable` y `skill-creator`; lo demás sigue desde la cuenta
-- **Q-424 — Mirá la guía de la demo con sus dos cambios**
-  Tipo: prueba · Frente: Demo
-  Contexto: en Diseño › Demo (propuesta), las maquetas del paso 1 al 11 (`modulos/demo/ux.md` › Cómo hablan los globos; tus pedidos de Q-406, T-200 y T-201). Fijate:
-  - [ ] La bolita con su estela corre sobre el borde que el elemento ya tiene (Nuevo proyecto, el campo del nombre, el cuadro de la conversación, Continuar), no en uno nuevo alrededor
-  - [ ] El borde de lo que hay que tocar se ve encendido, como activo, sin distraer del globo
-  - [ ] En cada paso se entiende qué tocar sin buscar: la bolita y la primera frase del globo
-  - [ ] En «Conocer Iridium», un panel por vez con Continuar se entiende y cada globo dice para qué sirve su sección
-  - [ ] Los textos se entienden, cortos y sin tratarte como tonto
-  - [ ] En el paso 3 se entiende que escribís tu idea y que la ficha Demo va con tu mensaje
-  - [ ] Las preguntas del paso 5 se sienten sobre tu idea
 - **Q-423 — Probá el cartel del enjambre**
   Tipo: prueba · Frente: En paralelo
   Contexto: con la próxima versión que Iridium se ponga sola. Toma pasos de verdad en tus proyectos y gasta uso: lanzalo cuando te sobre período. Reemplaza lo que quedó sin probar de Q-419. Detalle: D-289 y `modulos/paralelo/ux.md` › Parte 5.
@@ -105,16 +96,6 @@
   - [ ] Al tocar el botón mientras corre, el cartel pregunta «¿Cerrar el enjambre?»; **Seguir** lo deja como estaba
   - [ ] **Cerrar todas** detiene las sesiones que abrió y aparece arriba «Cerraste el enjambre…»
   - [ ] Lanzado otra vez, no vuelve a revisar las ideas de un proyecto que ya revisó (si no hay ideas nuevas)
-- **Q-418 — ¿Así se ve tu tema en Ajustes?**
-  Tipo: decisión · Frente: Apariencia y ajustes
-  Contexto: Diseño › Apariencia (propuesta), las tres pantallas de «Ajustes › Tu tema»: sin tema, activo y con un aviso de contraste (T-75, D-134). Con el tema activo, el Acento queda apagado porque lo elige tu tema; **Quitar** vuelve al negro y guarda el tema por si lo querés de nuevo; un color que no se lee se ve como en el negro hasta que la IA lo arregle. Si querés cambiar algo, elegí Otro y decilo, o comentalo con F8 sobre la maqueta.
-  Opciones: A) Va así: construilo (recomendada: sigue D-134 y es lo mínimo que necesitás para usarlo) · B) En vez de Quitar, un interruptor para prender y apagar el tema
-- **Q-413 — Prepará la PC y el celular para la app de Android**
-  Tipo: tarea · Frente: Android
-  Contexto: para emparejar el celular (AN-I1) hacen falta cosas fuera de la carpeta de Iridium, que no instalo sin tu permiso. La parte de la PC (el servidor y Ajustes › Celular) va sola mientras tanto. `modulos/android/diseno-tecnico.md`, D-255 y D-260.
-  - [ ] Tailscale instalado en la PC, con tu cuenta
-  - [ ] Tailscale instalado en el celular, con la misma cuenta
-  - [ ] Dejo que la IA instale Java 21 y el SDK de Android de línea de comandos en esta PC
 - **Q-410 — ¿Cómo arrancan las pantallas por hito?**
   Tipo: decisión · Frente: Pantallas por hito
   Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
@@ -157,29 +138,6 @@
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
   - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
-- **Q-427 — Mirá Ajustes › Celular en tu PC**
-  Tipo: prueba · Frente: Android
-  Contexto: Con la próxima versión que Iridium se ponga sola. La parte de la PC del celular (D-292): el servidor arranca recién al tocar Emparejar y solo se ve dentro de tu red de Tailscale. Las dos últimas casillas, cuando tengas Tailscale (Q-413); si todavía no, aprobala provisionalmente. Detalle: `modulos/android/estado.md` › Log de iteraciones.
-  - [ ] En Ajustes aparece la pestaña Celular, entre Notificaciones y Proyectos
-  - [ ] Sin Tailscale dice «Falta Tailscale en esta PC» con qué hacer, y no ofrece Emparejar
-  - [ ] Con Tailscale, Emparejar un celular muestra el QR, el código de seis letras con «Vence en 5:00» bajando y el nombre de tu PC debajo
-  - [ ] Cancelar vuelve al botón; el QR se lee con la cámara del celular (abre un enlace iridium://, que todavía no hace nada)
-- **Q-428 — Probá las novedades de cada proyecto**
-  Tipo: prueba · Frente: Novedades
-  Contexto: NV-I2: cada proyecto con commits tiene la sección Novedades debajo de Diseño (`modulos/novedades/estado.md` › NV-I2). Se ve en Iridium armada con `scripts.md` › Armar la última versión; lo resaltado aparece después de una noche de avance solo o de trabajar en la otra PC (la primera vez que abrís un proyecto, nada sale resaltado).
-  - [ ] Un proyecto con git tiene el ícono Novedades debajo de Diseño; uno sin git, no
-  - [ ] Después de que avanzó solo o de traer lo de la otra PC, Novedades tiene el punto del acento
-  - [ ] Al abrirla: un bloque por día; lo del avance solo resaltado con el robot y «sola», lo de la otra PC con «Otra PC», lo de tu chat en gris
-  - [ ] No aparecen los commits que solo traen respuestas
-  - [ ] Al tocar un cambio se abre con el mensaje entero (las preguntas y los documentos como enlaces) y Ver en Git lleva a ese commit
-  - [ ] Al salir y volver a entrar, el punto ya no está y nada sale resaltado
-- **Q-429 — Probá la vista previa de un enlace pegado en una idea**
-  Tipo: prueba · Frente: Ideas
-  Contexto: T-76 (D-293): al pegar una dirección en una idea abierta aparece debajo la tarjeta del sitio. Entra con la próxima versión armada (`scripts.md` › Armar la última versión). Reddit queda solo con su título: no le da la vista previa a programas que no conoce.
-  - [ ] Abrí una idea tuya en Ideas y pegá un enlace de GitHub o de YouTube: debajo de la etiqueta aparece la tarjeta con la imagen, el título y la descripción
-  - [ ] Cerrá la idea y volvé a abrirla: la tarjeta sigue ahí con su imagen
-  - [ ] Un clic en la tarjeta abre el enlace en el navegador
-  - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
 - **Q-430 — Probá que una app tuya de escritorio se pone al día sola, abierta o cerrada**
   Tipo: prueba · Frente: Abrir
   Contexto: T-193 (D-282): la receta de la biblioteca «La app de escritorio se pone al día sola», probada con una app de prueba instalada de verdad (`modulos/abrir/estado.md` › T-193). Cada app tuya la recibe con la novedad del framework, desde su tarjeta.
@@ -187,23 +145,10 @@
   - [ ] Con la app abierta, pedile a su IA un cambio chico: en un rato la app avisa «Versión nueva lista» y su tarjeta en Iridium dice lo mismo
   - [ ] Reiniciar ahora en la app: se cierra y vuelve a abrir sola con el cambio
   - [ ] Otro cambio, y esta vez cerrala sin reiniciar: al abrirla tiene el cambio y tus datos siguen ahí
-- **Q-431 — Los pasos gastan unas 8 veces menos de lo que reserva el avance solo: ¿qué hacemos?**
-  Tipo: decisión · Frente: Frentes
-  Contexto: Medido en la última semana (D-294, unas 60 tomas solas): un chico gasta 1–2 % del período, un mediano 3 % y un grande 7 %, en ese orden, pero muy por debajo de lo que dice el framework (25, 50, más). Para empezar, el avance solo pide 40 % libre para un mediano y 70 % para un grande: frena pasos que entrarían de sobra. Ahora Ajustes › Capacidades › Avance solo lo avisa.
-  Opciones: A) Que el motor aprenda: lo que pide libre cada tamaño sale de lo medido (el doble del máximo, nunca menos de 10 %), y el aviso queda (recomendada: usa la cuota que queda sin que la IA cambie cómo estima) · B) Cambiar en el framework qué es cada tamaño (por ejemplo: chico menos de 3 %, mediano hasta 8 %, grande más), y los números del motor a mano · C) Dejarlo así: solo el aviso
-- **Q-432 — Mirá lo que gasta cada tamaño en Ajustes**
-  Tipo: prueba · Frente: Frentes
-  Contexto: Con la versión nueva, Ajustes › Capacidades › Avance solo (prendido), debajo de Chicos · Medianos · Grandes. Captura de la prueba: `test-results/t122-tamanos.png`.
-  - [ ] Se lee cuánto gasta un paso chico, uno mediano y uno grande, con cuántos pasos
-  - [ ] Aparece el recuadro «Los tamaños no coinciden con lo gastado» y se entiende qué dice
 - **Q-433 — ¿Va la definición de la Tienda así?**
   Tipo: decisión · Frente: Tienda
   Contexto: `modulos/tienda/definicion.md`: tus apps de escritorio con su ficha en un repo-catálogo público, Publicar con vista previa y repaso que frena, y la sección Tienda con Instalar y Sacar. Falta elegir quién ve la sección: el catálogo es público igual.
   Opciones: A) Así, y la Tienda se ve en la Iridium de todos los que la usan, con tus apps (recomendada: es la vitrina que pediste y lo de afuera ya es público) · B) Así, pero la sección Tienda solo en tu Iridium; a otros les pasás el enlace
-- **Q-434 — ¿Qué hago con lo ya publicado que nombra dos de tus proyectos?**
-  Tipo: decisión
-  Contexto: Al probar el repaso de la Tienda con el instalador de Iridium aparecieron dos nombres de tus otros proyectos en lo que ya se publica: los mensajes de commit que la versión lleva para Novedades y un comentario del código (`trabajo.md` › T-205). Solo los nombres, sin datos ni rutas. El arreglo de acá en adelante va solo; lo viejo está en las versiones publicadas y en la historia del repo, que es público (D-132).
-  Opciones: A) Arreglarlo de acá en adelante y dejar lo viejo como está (recomendada: son solo dos nombres de carpetas; borrar o reescribir lo público rompe las copias instaladas) · B) Además, borrar las versiones viejas publicadas en GitHub (la historia del repo queda) · C) Además, empezar el repo de nuevo con un solo commit, como en D-084
 - **Q-435 — Tienda: ¿cómo se repasan las versiones nuevas de una app que ya está en la tienda?**
   Tipo: decisión · Frente: Tienda
   Contexto: El repaso de privacidad corre al publicar la ficha, pero cada versión nueva de la app sale sola por la receta, sin pasar por la tienda (`modulos/tienda/diseno-tecnico.md` › Seguridad). No frena el diseño: se decide antes de construir.
@@ -214,10 +159,21 @@
   - [ ] Cerrá y abrí Iridium: las tarjetas aparecen enseguida, sin siluetas, con su nombre (Moon, Iridium), no el de la carpeta
   - [ ] Las pestañas de arriba también salen con su nombre desde el principio
   - [ ] Las tarjetas no cambian de lugar cuando termina de cargar (salvo que algo haya cambiado de verdad)
+- **Q-437 — Probá la app del celular por la Wi-Fi de tu casa**
+  Tipo: prueba · Frente: Android
+  Contexto: La primera versión, sin Tailscale (D-297): el celular y la PC en la misma Wi-Fi. Reemplaza a Q-413 y Q-427. Primero Iridium tiene que ponerse al día con este cambio; el APK lo abrís con `scripts.md` › Ver el APK del celular (pasalo al celular por cable o por tu nube y abrilo; Android pide permitir instalar desde esa app). Detalle: `modulos/android/estado.md` › Log de iteraciones.
+  - [ ] En Ajustes › Celular, Emparejar un celular muestra el QR, el código con «Vence en 5:00» bajando y la dirección de tu PC debajo
+  - [ ] Si Windows pregunta si Iridium puede usar la red, elegís Permitir y sigue andando
+  - [ ] El APK se instala y la app abre en «Empareja con tu PC»
+  - [ ] Escanear el código desde la app empareja y abre Proyectos con tus proyectos, cada uno con su hito o frente y lo que te espera
+  - [ ] Al tocar un proyecto se ven Ahora y Te esperan; Atrás vuelve a la lista
+  - [ ] Con Iridium cerrado, la app muestra «Tu PC no responde» con la hora de lo que ves; al abrirlo, Reintentar trae lo nuevo
+  - [ ] Quitar el celular en la PC hace que la app vuelva a pedir emparejar; escribiendo el código y la dirección también empareja
+  - [ ] Guardaste una copia de la carpeta `movil/.herramientas/firma` fuera de la PC (sin ella no se pueden instalar versiones nuevas encima)
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo, sacar de lo que se publica los nombres de otros proyectos (T-205); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; lo que quedó suelto con D-283 (la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan seis decisiones (cómo arrancan las pantallas por hito, Q-410, cómo se ve tu tema en Ajustes, Q-418, si el avance solo aprende lo que gasta cada tamaño, Q-431, la definición de la Tienda, Q-433, cómo se repasan sus versiones nuevas, Q-435, y qué hacer con lo publicado que nombra dos de tus proyectos, Q-434), preparar la PC y el celular para Android (Q-413) y diez pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424), la IA anotando con el conector (Q-426), la vista previa de un enlace en una idea (Q-429), la actualización sola de una app tuya (Q-430), lo que gasta cada tamaño en Ajustes (Q-432) y las tarjetas con su nombre al abrir (Q-436).
+Lo que va solo, en este orden: en Android, AN-I2 (contestar y anotar ideas desde el celular); del Núcleo, sacar de lo que se publica los nombres de otros proyectos (T-205); en Frentes, lo que pide libre cada tamaño (T-212); en Ideas, la vista previa en las ideas de enlace (T-215); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cómo arrancan las pantallas por hito, Q-410, la definición de la Tienda, Q-433, y cómo se repasan sus versiones nuevas, Q-435) y siete pruebas: la app del celular por tu Wi-Fi (Q-437), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la IA anotando con el conector (Q-426), la actualización sola de una app tuya (Q-430) y las tarjetas con su nombre al abrir (Q-436).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

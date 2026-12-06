@@ -58,6 +58,7 @@ import { darNumero, instalarComando, ponerEnPath } from './infra/numeros'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
+import { redDeLaPc, redFalsa } from './infra/red-local'
 import { nombreDelDia, Registro } from './infra/registro'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
@@ -66,7 +67,6 @@ import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
 import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
-import { tailscaleDeLaPc, tailscaleFalso } from './infra/tailscale'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -979,14 +979,14 @@ if (pasarALaInstalada) {
         },
         registrar: (t) => registro.escribir(t),
       }),
-      // El celular (frente Android, D-255). Las pruebas no tocan el Tailscale de verdad: con datos aparte, sin
-      // IRIDIUM_TAILSCALE, es como si no estuviera; con `falso`, conectado (`infra/tailscale.ts`).
+      // El celular (frente Android, D-255 y D-297), por la red de la casa. Las pruebas no abren nada hacia la red: con
+      // datos aparte, sin IRIDIUM_RED, es como si la PC no tuviera red; con `falso`, solo en 127.0.0.1.
       celular: {
         archivo: join(carpetaDatos, 'celular.json'),
-        tailscale:
-          process.env.IRIDIUM_TAILSCALE || process.env.IRIDIUM_DATOS
-            ? tailscaleFalso(process.env.IRIDIUM_TAILSCALE ?? 'no')
-            : tailscaleDeLaPc(),
+        red:
+          process.env.IRIDIUM_RED || process.env.IRIDIUM_DATOS
+            ? redFalsa(process.env.IRIDIUM_RED ?? 'no')
+            : redDeLaPc(),
         puerto: Number(process.env.IRIDIUM_CELULAR_PUERTO) || PUERTO_CELULAR,
         version: app.getVersion(),
       },

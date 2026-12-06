@@ -35,7 +35,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Construir el tablero, con las preguntas de cada frente en su lugar (FS-I3)
 - [x] Probar el tablero con los frentes de verdad (T-112, Q-267)
   - [x] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, Q-432)
-  - [ ] Que lo que pide libre cada tamaño salga de lo medido (Q-431, mediano)
+  - [ ] Que lo que pide libre cada tamaño salga de lo medido (T-212, D-299, mediano, sola)
+  - [ ] Que la previsión se adapte al plan de Claude y recuerde el anterior (T-213, mediano, sola)
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
@@ -153,5 +154,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-T-122 hecho (2026-12-06, D-294): Ajustes avisa que los tamaños gastan mucho menos de lo estimado; se prueba en Q-432. Lo que sigue espera Q-431 (si lo que pide libre cada tamaño sale de lo medido). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-**Leer antes:** `modulos/frentes/estado.md` › Los tamaños contra lo gastado; D-294.
+T-212: que lo que pide libre cada tamaño salga de lo medido (Q-431 A, D-299), y después T-213: que lo medido se guarde por plan de Claude (Q-432). Q-432 vio bien el aviso de Ajustes. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › Los tamaños contra lo gastado; D-294, D-299; `trabajo.md` › T-212 y T-213.

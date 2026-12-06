@@ -1529,7 +1529,7 @@ export interface ApiIridium {
   /** Arma o desarma el apagado al terminar (el botón de la conversación, Cancelar en el aviso). */
   ponerApagar(armado: boolean): Promise<void>
   alCambiarApagar(escuchar: (e: EstadoApagar) => void): () => void
-  /** Ajustes › Celular (frente Android, D-255): Tailscale, el código a la vista o el celular emparejado. */
+  /** Ajustes › Celular (frente Android, D-255): la red de la casa, el código a la vista o el celular emparejado. */
   celular(): Promise<EstadoCelular>
   /** Emparejar un celular: abre el servidor, lo publica en tu red y muestra un código por cinco minutos. */
   emparejarCelular(): Promise<EstadoCelular>

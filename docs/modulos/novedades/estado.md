@@ -14,7 +14,7 @@
 | 4. UX | hecho (Q-375 C, D-251; Novedades debajo de Diseño, R-141) | `ux.md` |
 | 5. Diseño técnico | hecho (D-253) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
-| 7. Construcción | en curso (NV-I1 y NV-I2 hechas; NV-I2 espera Q-428) | este archivo |
+| 7. Construcción | en curso (NV-I1 y NV-I2 hechas y probadas; Q-428 pide otro contenido, T-214) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -34,7 +34,8 @@
 - [x] El diseño técnico: de dónde sale cada lista, de quién es cada commit y dónde se guarda lo visto (T-160, chico, sola; D-253)
 - [x] El changelog de Iridium en Acerca de, en lugar del aviso flotante (T-160, NV-I1, probada en Q-421)
 - [x] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2)
-- [ ] Probar el changelog de cada proyecto (T-160, Q-428)
+- [x] Probar el changelog de cada proyecto (T-160, Q-428: anda, pero tiene que mostrar otra cosa)
+- [ ] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -64,5 +65,5 @@
 
 
 ## Próximo paso
-Esperar Q-428 (la prueba de NV-I2); con ella bien, T-160 hecho y el frente pasa a Calidad y Lanzamiento.
-**Leer antes:** `docs/respuestas/Q-428.md`; este archivo › Log de iteraciones › NV-I2.
+T-214: que Novedades de cada proyecto muestre lo mismo que el cartel «Mientras no estabas» (lo que avanzó solo, lo que te espera), persistente y más ancho, en vez de los commits (Q-428).
+**Leer antes:** `docs/respuestas/Q-428.md`, `trabajo.md` › T-214 y lo que arma el cartel «Mientras no estabas» (frente Frentes › FS-I2).

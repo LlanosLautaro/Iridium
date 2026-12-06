@@ -832,8 +832,9 @@ Evaluada el 2026-12-02: el registro de hoy lo confirma: varios «Arranca Iridium
 Descartada el 2026-12-04: repetida. Los registros de cada caída se sumaron con T-184 (hecha) y lo lento con varias IA sigue en T-187.
 
 ## T-160 — Las novedades como changelog en Acerca de y en cada proyecto
-Estado: en curso · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
+Estado: hecho · Frente: Novedades · Idea: usuario · Fecha: 2026-12-02 · Origen: R-114
 El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: en Ajustes › Acerca de, plegado al final, con lo que trajo cada versión; y en cada proyecto, en su barra de la izquierda, el suyo, con lo no visto resaltado. No gasta uso de la IA: es leer lo que ya está (el texto de cada versión y los commits o el `estado.md` de cada proyecto), sin pedirle nada. Mediano, del núcleo; va primero en la maqueta (dónde va en la barra del proyecto y qué cuenta como «visto»).
+Hecho el 2026-12-06: las novedades de Iridium en Acerca de y las de cada proyecto en su barra, probadas en Q-421 y Q-428. Lo que muestran las de cada proyecto cambia en T-214 (lo mismo que «Mientras no estabas»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
 Estado: pendiente · Frente: Orden · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
@@ -1062,3 +1063,47 @@ T-76 la trajo a la nota de una idea abierta. En el campo de arriba, una direcci�
 ## T-205 — Los mensajes de commit publicados nombran otros proyectos
 Estado: pendiente · Fecha: 2026-12-06 · Origen: D-082 · Tamaño: chico, sola
 Hallado en S-12 (frente Tienda, 2026-12-06): el instalador de Iridium que se publica (D-085, D-132) trae adentro los últimos 300 mensajes de commit enteros (`tools/armado.ts` › cambios, para Novedades y Acerca de) y el `latest.yml` lleva el último en `releaseNotes`. Dos de esos mensajes nombran proyectos del usuario (uno en `src/main/motor/sdk.ts` como ejemplo de «pasó a …», también en `tests/pa6-pc.test.ts`; otro en un mensaje viejo), en contra de D-082. Hace falta: cambiar el ejemplo por un nombre neutro, que `pnpm publicar` corra el mismo repaso de privacidad que va a usar la Tienda sobre lo que embebe (o frene si un mensaje nombra una carpeta de la carpeta de proyectos), Lo ya publicado (las versiones y la historia del repo, público desde D-132) espera Q-434; el arreglo de acá en adelante va solo. Los nombres no se escriben acá (D-082): el repaso de `spikes/S-12-tienda/repaso.cjs` los encuentra.
+
+## T-207 — Tailscale para usar el celular fuera de casa
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+La primera versión anda solo en la Wi-Fi de la casa. Sumar Tailscale como segundo camino (D-255): la PC se publica con `tailscale serve` y la app prueba primero la casa y después la red de Tailscale. El código viejo de `infra/tailscale.ts` está en git (commit anterior a D-297).
+
+## T-208 — Cifrar lo que viaja por la Wi-Fi
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+Como LocalSend: HTTPS con un certificado propio de la PC, cuya huella va en el QR y la app la fija. Hace falta un complemento nativo chico para que la app confíe en ese certificado. Hasta entonces, conviene usarlo solo en la Wi-Fi de casa.
+
+## T-209 — Encontrar la PC sola en la red
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+Si el router le da otra dirección a la PC, hoy la app no la encuentra hasta escribir la nueva. Que la PC se anuncie en la red (como LocalSend, por multicast) y la app la busque sola, también al escribir el código sin la dirección.
+
+## T-210 — El ícono de Iridium en la app del celular
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
+El primer APK sale con el ícono de Capacitor y su pantalla de arranque. Pasar el ícono de Iridium a los tamaños de Android y una pantalla de arranque negra.
+
+## T-211 — Respaldar la firma del APK
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
+La firma está en `movil/.herramientas/firma/` (fuera del repo). Sin ella, el celular no acepta una versión nueva encima de la vieja. Copiarla a un lugar seguro fuera de la PC, o guardarla junto con los datos de Iridium que ya se respaldan.
+
+## T-212 — Que lo que pide libre cada tamaño salga de lo medido
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-431
+D-299: el doble del máximo medido de cada tamaño, nunca menos de 10 %; sin medidas, los números de hoy. El aviso de Ajustes queda.
+
+## T-213 — La previsión se adapta al plan de Claude
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-432
+El usuario pasó al plan de 100 USD y probablemente vuelva al de 20 USD el mes que sigue. Lo medido de cada tamaño (y lo que pide libre, D-299) se guarda por plan: al cambiar de plan, la previsión usa lo de ese plan sin olvidar el otro. El plan se reconoce solo (por cuánto rinde el período de 5 horas o lo que diga Claude Code), sin pedírselo al usuario.
+
+## T-214 — Novedades igual al cartel «Mientras no estabas»
+Estado: pendiente · Frente: Novedades · Fecha: 2026-12-06 · Origen: Q-428
+El usuario (Q-428): Novedades no debería ser un registro de commits (para eso está Git): tiene que mostrar exactamente lo mismo que el cartel «Mientras no estabas», pero quedarse y verse más cómodo por ser más ancho, útil cuando hubo mucho avance.
+
+## T-215 — La vista previa también en las ideas de enlace
+Estado: pendiente · Frente: Ideas · Fecha: 2026-12-06 · Origen: Q-429
+El usuario (Q-429): al pegar un enlace, la idea pasa a «para revisar» (Idea: enlace) y no se ve la tarjeta con la miniatura. La vista previa de T-76 tiene que verse también en esas ideas. Después, volver a probar las otras tres casillas de Q-429 (sigue al reabrir, el clic abre el enlace, la ✕ la saca).
+
+## T-216 — Guías de cada sección desde Ajustes
+Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
+El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
+
+## T-217 — Los ajustes de la Revisión a las maquetas de la demo
+Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
+Comentarios del usuario sobre las maquetas de la demo (2026-12-06): los textos en español neutro, sin voseo, en todos los globos y el cartel (R-163, R-165; D-110); el cartel de Inicio más simple: «Un tour por la app» y «Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible» (R-164); en el paso 5 el globo queda tapado por el chat: moverlo donde se vea (R-166); en el paso 6, Continuar es para que la IA lea las preguntas contestadas y siga respondiendo, no para que arme la página: decirlo así (R-167).

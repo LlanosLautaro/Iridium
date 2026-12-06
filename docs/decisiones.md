@@ -220,6 +220,10 @@
 | D-294 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Cómo se mide lo que gasta cada tamaño de paso del avance solo | vigente |
 | D-295 | 2026-12-06 | Tienda | Tienda, paso 5 (diseño técnico) | Tienda: el diseño técnico — catálogo con índice de una pieza, versión de latest.yml, publicar con un clon y el repaso con su propio 7-Zip | vigente |
 | D-296 | 2026-12-06 | general | 10 | Al abrir, la grilla y las pestañas muestran la última lista recordada | vigente |
+| D-297 | 2026-12-06 | Android | frente Android, AN-I1 | La primera versión del celular va por la Wi-Fi de la casa, sin Tailscale | vigente |
+| D-298 | 2026-12-06 | Apariencia y ajustes | 10; frente Apariencia y ajustes, T-75 | El tema propio se prende y se apaga con un interruptor, sin Quitar | vigente |
+| D-299 | 2026-12-06 | Frentes | 10; frente Frentes, T-122 | Lo que el avance solo pide libre para cada tamaño sale de lo medido | vigente |
+| D-300 | 2026-12-06 | general | 10 | Lo publicado que nombra dos proyectos se arregla de acá en adelante | vigente |
 
 ---
 
@@ -4972,3 +4976,68 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Sale con el nombre de la ficha desde el primer cuadro y sin reacomodarse, sin tocar cómo se lee la lista (acelerarla sigue en T-187).
 
 **Consecuencias:** Durante esos segundos, las cuentas de preguntas y los avisos de cada tarjeta son los del último uso; un proyecto borrado entre medio se ve hasta que llega la lista. Para las pruebas, `IRIDIUM_LISTA_MS` demora la lista. Pruebas: tests/t196-lista-recordada.test.ts (5) y tests/e2e/t196-nombre-real.spec.ts.
+
+## D-297 — La primera versión del celular va por la Wi-Fi de la casa, sin Tailscale
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Android
+- **Hito o paso:** frente Android, AN-I1
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió (2026-12-06, en el chat): «la primera viene solo con wifi local como LocalSend, luego añadiremos Tailscale». El diseño técnico (D-255) publicaba el servidor del celular con `tailscale serve`, y la app esperaba Q-413 (instalar Tailscale en la PC y el celular).
+
+**Opciones consideradas:**
+1. Wi-Fi de la casa por HTTP (elegida): nada que instalar; el tráfico va sin cifrar dentro de tu Wi-Fi
+2. Wi-Fi de la casa con HTTPS y certificado propio (como LocalSend): cifrado, pero la app necesita código nativo para confiar en el certificado; queda para después
+3. Tailscale (D-255): funciona fuera de casa, pero pide instalarlo e iniciar sesión en los dos
+
+**Decisión:** El servidor del celular escucha en la red de la casa (todas las direcciones de la PC, puerto 47322) y solo atiende pedidos de direcciones privadas (Wi-Fi o cable; nunca una pública). El QR lleva las direcciones de la PC en la casa con su puerto, el código y el nombre de la PC; escrito a mano, la app pide el código y la dirección que la PC muestra debajo. Por HTTP sin cifrar, con la clave del celular en cada pedido (la PC guarda solo su huella). Tailscale (fuera de casa) vuelve después, como paso propio de la ruta. Java 21, el SDK de Android, Gradle y la firma del APK quedan en `movil/.herramientas/`, dentro del proyecto y fuera del repo: no se instaló nada en el sistema.
+
+**Motivo:** Lo pidió el usuario: la primera versión sin cuentas ni programas aparte. Con la red de la casa alcanza para usar el celular en casa, y la clave y el filtro de direcciones privadas mantienen el nivel P2.
+
+**Consecuencias:** Fuera de casa, el celular no llega a la PC hasta sumar Tailscale. En una Wi-Fi pública, quien esté en la misma red podría leer lo que pasa (no la clave de la PC, pero sí la del celular en cada pedido): conviene emparejar y usar solo en casa hasta sumar el cifrado. La primera vez, Windows pregunta si Iridium puede usar la red: hay que elegir Permitir. Si la PC cambia de dirección (el router le da otra), la app no la encuentra hasta escribir la nueva: buscarla sola es un trabajo aparte. Reemplaza en D-255 lo que dice de Tailscale (publicar, la cabecera de la cuenta) y deja sin efecto el pedido de Q-413.
+
+## D-298 — El tema propio se prende y se apaga con un interruptor, sin Quitar
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Apariencia y ajustes
+- **Hito o paso:** 10; frente Apariencia y ajustes, T-75
+- **Estado:** vigente
+
+**Contexto:** Q-418: la maqueta de Ajustes › Tu tema tenía Quitar para volver al negro (guardando el tema).
+
+**Decisión:** B) En vez de Quitar, un interruptor para prender y apagar el tema. Apagado, Iridium vuelve al negro y el tema queda guardado; prendido, manda el tema y el Acento queda apagado.
+
+**Motivo:** Lo eligió el usuario: prender y apagar es más claro que quitar algo que sigue guardado.
+
+**Consecuencias:** La maqueta `ajustes-tema*.html` y la construcción de T-75 usan el interruptor (la pieza de siempre) en lugar del botón Quitar.
+
+## D-299 — Lo que el avance solo pide libre para cada tamaño sale de lo medido
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-122
+- **Estado:** vigente
+
+**Contexto:** Q-431: los pasos gastan unas 8 veces menos de lo que reserva el avance solo (D-294): pide 40 % libre para un mediano y 70 % para un grande, y frena pasos que entrarían de sobra.
+
+**Decisión:** A) El motor aprende: lo que pide libre cada tamaño es el doble del máximo medido para ese tamaño, nunca menos de 10 %; sin medidas, los números de hoy. El aviso de Ajustes queda.
+
+**Motivo:** Usa la cuota que queda sin cambiar cómo estima la IA; lo eligió el usuario.
+
+**Consecuencias:** Con el cambio de plan de Claude (Q-432) lo medido cambia de escala: va junto con que la previsión se adapte al plan (su T-n).
+
+## D-300 — Lo publicado que nombra dos proyectos se arregla de acá en adelante
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-434: los mensajes de commit que lleva la versión publicada y un comentario del código nombran dos de los otros proyectos del usuario (T-205, D-082).
+
+**Decisión:** A) Se arregla de acá en adelante (T-205) y lo viejo queda como está: ni se borran versiones publicadas ni se rehace el repo.
+
+**Motivo:** Son solo dos nombres de carpetas, sin datos ni rutas; borrar o reescribir lo público rompe las copias instaladas.
+
+**Consecuencias:** T-205 sigue como está (chico, sola).

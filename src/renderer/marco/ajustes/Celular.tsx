@@ -1,6 +1,6 @@
-// Ajustes › Celular (frente Android, D-255; maquetas `movil-emparejar-pc` y `movil-emparejado-pc`): emparejar el
-// celular con un código que vence a los cinco minutos (para escanear o escribir, con el nombre de la PC debajo, D-260),
-// el celular emparejado con Quitar, y qué falta en la PC (Tailscale) antes de poder emparejar.
+// Ajustes › Celular (frente Android, D-255 y D-297; maquetas `movil-emparejar-pc` y `movil-emparejado-pc`): emparejar
+// el celular con un código que vence a los cinco minutos (para escanear o escribir, con la dirección de la PC debajo),
+// el celular emparejado con Quitar, y qué falta (una red de la casa) antes de poder emparejar.
 import { useEffect, useState } from 'react'
 import type { EstadoCelular } from '../../../compartido/celular'
 import { Icono } from '../../ui/Icono'
@@ -76,11 +76,11 @@ export function Celular() {
   if (estado.tipo === 'mirando')
     return (
       <Ajuste titulo="Emparejar un celular" detalle="Con la app de Iridium para Android">
-        <span className="expl">Mirando Tailscale…</span>
+        <span className="expl">Mirando la red…</span>
       </Ajuste>
     )
 
-  if (estado.tipo === 'sin-tailscale')
+  if (estado.tipo === 'sin-red')
     return (
       <Ajuste
         titulo="Emparejar un celular"
@@ -90,15 +90,10 @@ export function Celular() {
         <div className="recuadro aviso">
           <Icono nombre="espera" />
           <div className="cuerpo-recuadro">
-            <strong>
-              {estado.motivo === 'sin-instalar'
-                ? 'Falta Tailscale en esta PC'
-                : 'Tailscale no está conectado en esta PC'}
-            </strong>
+            <strong>Esta PC no está en una red</strong>
             <span>
-              {estado.motivo === 'sin-instalar'
-                ? 'El celular le habla a tu PC por Tailscale, una red privada solo tuya. Instalalo desde tailscale.com, iniciá sesión con tu cuenta y hacé lo mismo en el celular.'
-                : 'Abrí Tailscale e iniciá sesión con tu cuenta; el celular tiene que usar la misma.'}
+              El celular le habla a tu PC por la Wi-Fi de tu casa, sin pasar por internet. Conecta la PC a tu
+              Wi-Fi o a tu router por cable, y el celular a la misma Wi-Fi.
             </span>
             <div className="acciones-recuadro">
               <button
@@ -127,8 +122,9 @@ export function Celular() {
           Emparejar un celular
         </button>
         <span className="expl">
-          Muestra un código por cinco minutos: lo escaneás o lo escribís en la app. Solo funciona dentro de tu
-          red de Tailscale.
+          Muestra un código por cinco minutos: lo escaneas o lo escribes en la app. El celular tiene que estar
+          en la misma Wi-Fi que esta PC. La primera vez, Windows pregunta si Iridium puede usar la red: elige
+          Permitir.
         </span>
         {estado.problema && (
           <div className="recuadro error" role="alert">
@@ -152,8 +148,8 @@ export function Celular() {
               Vence en {cuentaAtras(estado.vence - ahora)}
             </span>
             <span className="expl">
-              Si lo escribís, la app pide también tu PC:
-              <span className="nombre-pc">{estado.pc}</span>
+              Si lo escribes, la app pide también la dirección de tu PC:
+              <span className="nombre-pc">{estado.direccion}</span>
             </span>
             <button
               type="button"

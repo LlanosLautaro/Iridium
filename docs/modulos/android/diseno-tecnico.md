@@ -1,10 +1,19 @@
 # Diseño técnico del módulo: Android
 
-**Fecha:** 2026-12-03 · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño), D-260 (la app con Capacitor)
+**Fecha:** 2026-12-03 (la red, cambiada el 2026-12-06) · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño), D-260 (la app con Capacitor), D-297 (la primera versión, por la Wi-Fi de la casa)
 > Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `ux.md` y sus maquetas (Q-371), `investigacion.md` › Resumen, `definicion.md` › Cómo funciona.
 
 ## En una línea
 La Iridium de la PC abre un **servidor del celular** que escucha solo en la PC y que Tailscale publica, con HTTPS, solo dentro de tu red privada; la app del celular, hecha con **Capacitor** (React adentro de una app Android, Q-382), le habla con una clave que recibió al emparejar. Lo que hace la app pasa por los mismos casos de uso que la pantalla de la PC: no hay lógica nueva de proyectos, respuestas ni ideas.
+
+## La primera versión, por la Wi-Fi de la casa (D-297)
+El usuario pidió que la primera versión ande solo en la red de la casa, como LocalSend, y que Tailscale llegue después. Mientras tanto, donde este diseño dice Tailscale vale esto:
+- **El servidor** escucha en todas las direcciones de la PC, puerto 47322, y atiende solo pedidos de direcciones privadas (10/8, 172.16/12, 192.168/16, la misma PC y las de enlace local): una pública no llega ni a probar la clave. No hay cabecera de cuenta: lo que deja entrar es la clave.
+- **La red** (`src/main/infra/red-local.ts`, en lugar de `infra/tailscale.ts`): las direcciones de la PC en la Wi-Fi o el cable, sin las virtuales (WSL, máquinas virtuales, VPN), la de la Wi-Fi primero. Sin ninguna, Ajustes › Celular dice «Esta PC no está en una red».
+- **El QR** lleva `iridium://emparejar?pc=<ip:puerto>,<ip:puerto>&codigo=<código>&nombre=<la PC>`; la app prueba las direcciones en orden. **Escribiendo el código**, la app pide además la dirección que la PC muestra debajo (sin el puerto si es el de costumbre).
+- **Por HTTP sin cifrar** dentro de tu Wi-Fi (la app tiene permitido hablar sin cifrar, y apunta a Android 16, donde la protección de la red local todavía es opcional; declara el permiso nuevo para Android 17). Cifrarlo con un certificado propio, encontrar la PC sola si cambia de dirección y Tailscale fuera de casa son pasos aparte de la ruta.
+- **Windows** pregunta la primera vez si Iridium puede usar la red: hay que elegir Permitir (en redes privadas).
+- **Armar el APK** no pide nada instalado: Java 21, el SDK de Android, Gradle y la firma viven en `movil/.herramientas/`, fuera del repo (`movil/armar-apk.mjs`). La firma se respalda a mano (sin ella, el celular no acepta una versión nueva encima).
 
 ## Piezas
 ```mermaid
@@ -165,6 +174,6 @@ El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nad
 ## Iteraciones
 | ID | Objetivo | Pide antes |
 |---|---|---|
-| AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | Tailscale en la PC y el celular; Java y el SDK de Android |
+| AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | La PC y el celular en la misma Wi-Fi (D-297) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | AN-I1 |
 | AN-I3 | Los avisos (T-14) | AN-I1; la app ntfy en el celular |

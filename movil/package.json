@@ -1,0 +1,31 @@
+{
+  "name": "iridium-movil",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Iridium en el celular (frente Android): le habla a la Iridium de tu PC por la Wi-Fi de la casa.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "sync": "vite build && cap sync android",
+    "apk": "node armar-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.0",
+    "@capacitor/barcode-scanner": "4.0.0",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/device": "9.0.2",
+    "@capacitor/preferences": "9.0.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "typescript": "7.0.2",
+    "vite": "7.3.8"
+  }
+}

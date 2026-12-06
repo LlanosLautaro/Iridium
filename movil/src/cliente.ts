@@ -1,0 +1,208 @@
+// Cómo la app le habla a la Iridium de tu PC (frente Android, D-255 y D-297; `diseno-tecnico.md` › Qué expone): por
+// HTTP en la Wi-Fi de la casa, con la clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que
+// anduvo la última vez, primero) y se rinde a los cinco segundos: entonces la PC «no responde».
+import type {
+  EventoCelular,
+  MotivoEmparejar,
+  ProyectoAbierto,
+  ProyectosCelular,
+  RespuestaEmparejar,
+  Yo,
+} from '@iridium/src/compartido/celular'
+
+/** El puerto de costumbre del servidor del celular (`PUERTO_CELULAR` en la PC). */
+export const PUERTO = 47322
+/** Lo que espera cada pedido antes de probar la dirección siguiente (definición: con la PC, en menos de 5 s). */
+const ESPERA_MS = 5000
+
+/** Con quién está emparejado el celular: lo guarda `guardado.ts`. */
+export interface Vinculo {
+  /** `ip:puerto`, la que anduvo última primero. */
+  direcciones: string[]
+  clave: string
+  /** El nombre de la PC. */
+  pc: string | null
+}
+
+/** La PC no contestó en ninguna de sus direcciones. */
+export class SinPc extends Error {
+  constructor() {
+    super('La PC no responde')
+  }
+}
+
+/** La PC contestó que este celular ya no está emparejado (lo quitaron en Ajustes › Celular). */
+export class NoEmparejado extends Error {
+  constructor() {
+    super('No emparejado')
+  }
+}
+
+/** Lo que trae el QR de Ajustes › Celular: `iridium://emparejar?pc=ip:puerto,ip:puerto&codigo=…&nombre=…`. */
+export function leerQr(
+  texto: string,
+): { direcciones: string[]; codigo: string; nombre: string | null } | null {
+  const m = /^iridium:\/\/emparejar\?(.*)$/i.exec(texto.trim())
+  if (!m) return null
+  const datos = new URLSearchParams(m[1])
+  const direcciones = (datos.get('pc') ?? '')
+    .split(',')
+    .map((d) => normalizarDireccion(d))
+    .filter((d): d is string => d !== null)
+  const codigo = normalizarCodigo(datos.get('codigo') ?? '')
+  if (direcciones.length === 0 || codigo.length !== 6) return null
+  return { direcciones, codigo, nombre: datos.get('nombre') }
+}
+
+/** Lo que escribió la persona como `ip:puerto` (sin puerto, el de costumbre); null si no parece una dirección. */
+export function normalizarDireccion(texto: string): string | null {
+  const t = texto
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '')
+  const m = /^(\d{1,3}(?:\.\d{1,3}){3})(?::(\d{1,5}))?$/.exec(t)
+  if (!m?.[1]) return null
+  if (m[1].split('.').some((n) => Number(n) > 255)) return null
+  const puerto = m[2] ? Number(m[2]) : PUERTO
+  if (puerto < 1 || puerto > 65535) return null
+  return `${m[1]}:${puerto}`
+}
+
+/** El código como se compara: en mayúsculas y sin espacios ni guiones. */
+export function normalizarCodigo(texto: string): string {
+  return texto.toUpperCase().replace(/[\s-]+/g, '')
+}
+
+async function conEspera(url: string, o: RequestInit): Promise<Response> {
+  const corte = new AbortController()
+  const t = setTimeout(() => corte.abort(), ESPERA_MS)
+  try {
+    return await fetch(url, { ...o, signal: corte.signal, cache: 'no-store' })
+  } finally {
+    clearTimeout(t)
+  }
+}
+
+export type ResultadoEmparejar =
+  | { tipo: 'ok'; vinculo: Vinculo }
+  | { tipo: 'no'; motivo: MotivoEmparejar | 'sin-pc' | 'frenado' }
+
+/** Manda el código a la PC (a cada dirección, en orden, hasta que una conteste). */
+export async function emparejar(
+  direcciones: string[],
+  codigo: string,
+  nombre: string,
+  modelo: string | null,
+): Promise<ResultadoEmparejar> {
+  for (const d of direcciones) {
+    let r: Response
+    try {
+      r = await conEspera(`http://${d}/api/emparejar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo, nombre, ...(modelo ? { modelo } : {}) }),
+      })
+    } catch {
+      continue
+    }
+    if (r.status === 429) return { tipo: 'no', motivo: 'frenado' }
+    const cuerpo = (await r.json().catch(() => ({}))) as Partial<RespuestaEmparejar> & {
+      motivo?: MotivoEmparejar
+    }
+    if (r.ok && cuerpo.clave)
+      return {
+        tipo: 'ok',
+        vinculo: {
+          direcciones: [d, ...direcciones.filter((x) => x !== d)],
+          clave: cuerpo.clave,
+          pc: cuerpo.pc ?? null,
+        },
+      }
+    return { tipo: 'no', motivo: cuerpo.motivo ?? 'equivocado' }
+  }
+  return { tipo: 'no', motivo: 'sin-pc' }
+}
+
+/**
+ * Un pedido con la clave. Devuelve lo que contestó la PC y, si anduvo con otra dirección que la primera, el vínculo
+ * con esa adelante (para guardarlo).
+ */
+async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: Vinculo }> {
+  for (const d of v.direcciones) {
+    let r: Response
+    try {
+      r = await conEspera(`http://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } })
+    } catch {
+      continue
+    }
+    if (r.status === 401) throw new NoEmparejado()
+    if (!r.ok) throw new Error(`La PC contestó ${r.status}`)
+    const datos = (await r.json()) as T
+    const vinculo =
+      d === v.direcciones[0] ? v : { ...v, direcciones: [d, ...v.direcciones.filter((x) => x !== d)] }
+    return { datos, vinculo }
+  }
+  throw new SinPc()
+}
+
+export const pedirYo = (v: Vinculo) => pedir<Yo>(v, '/api/yo')
+export const pedirProyectos = (v: Vinculo) => pedir<ProyectosCelular>(v, '/api/proyectos')
+export const pedirProyecto = (v: Vinculo, id: string) =>
+  pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
+
+/**
+ * Escucha lo que cambia en la PC (`/api/eventos`) mientras la app está abierta y, si se corta, vuelve a intentar cada
+ * diez segundos. Devuelve con qué dejar de escuchar.
+ */
+export function escucharCambios(
+  v: Vinculo,
+  alCambio: (e: EventoCelular) => void,
+  alQuitado: () => void,
+): () => void {
+  let vivo = true
+  let corte: AbortController | null = null
+  const una = async () => {
+    corte = new AbortController()
+    const r = await fetch(`http://${v.direcciones[0]}/api/eventos`, {
+      headers: { Authorization: `Bearer ${v.clave}` },
+      signal: corte.signal,
+    })
+    if (r.status === 401) {
+      alQuitado()
+      vivo = false
+      return
+    }
+    const lector = r.body?.getReader()
+    if (!r.ok || !lector) return
+    const texto = new TextDecoder()
+    let resto = ''
+    for (;;) {
+      const { value, done } = await lector.read()
+      if (done) return
+      resto += texto.decode(value, { stream: true })
+      const partes = resto.split('\n\n')
+      resto = partes.pop() ?? ''
+      for (const p of partes) {
+        const datos = /^data: (.*)$/m.exec(p)?.[1]
+        if (/^event: cambio$/m.test(p) && datos) {
+          try {
+            alCambio(JSON.parse(datos) as EventoCelular)
+          } catch {
+            // Un evento roto no corta la escucha.
+          }
+        }
+      }
+    }
+  }
+  void (async () => {
+    while (vivo) {
+      await una().catch(() => {})
+      if (!vivo) return
+      await new Promise((listo) => setTimeout(listo, 10_000))
+    }
+  })()
+  return () => {
+    vivo = false
+    corte?.abort()
+  }
+}

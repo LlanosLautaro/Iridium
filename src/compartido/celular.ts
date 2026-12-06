@@ -15,7 +15,7 @@ export type PedidoEmparejar = z.infer<typeof PedidoEmparejar>
 export interface RespuestaEmparejar {
   /** La clave del celular: va en `Authorization: Bearer …` de cada pedido. La PC guarda solo su huella. */
   clave: string
-  /** El nombre de la PC en tu red, para volver a encontrarla. */
+  /** El nombre de la PC, para mostrarlo. */
   pc: string | null
 }
 
@@ -46,6 +46,26 @@ export interface ProyectosCelular {
   proyectos: ProyectoCelular[]
 }
 
+/** Una pregunta abierta de un proyecto, como la lista el celular. */
+export interface PreguntaCelular {
+  codigo: string
+  pregunta: string
+  /** `decisión`, `prueba`… */
+  tipo: string
+  frena: boolean
+  estado: 'sin-responder' | 'a-medias' | 'respondida'
+  /** El frente de la pregunta; null si es del núcleo. */
+  frente: string | null
+}
+
+/** `GET /api/proyectos/:id`: un proyecto por dentro (`movil-inicio` › un proyecto): Ahora y Te esperan. */
+export interface ProyectoAbierto {
+  proyecto: ProyectoCelular
+  /** La primera línea del Próximo paso. */
+  proximoPaso: string | null
+  preguntas: PreguntaCelular[]
+}
+
 /** Un evento de `GET /api/eventos`: qué cambió, para que la app vuelva a pedir solo eso. */
 export interface EventoCelular {
   que: 'proyectos'
@@ -53,19 +73,23 @@ export interface EventoCelular {
 
 /** Lo que muestra Ajustes › Celular (`movil-emparejar-pc`, `movil-emparejado-pc`). */
 export type EstadoCelular =
-  /** Mirando Tailscale. */
+  /** Mirando la red. */
   | { tipo: 'mirando' }
-  /** Sin Tailscale (o sin conectar) no se ofrece Emparejar: se dice qué hacer. */
-  | { tipo: 'sin-tailscale'; motivo: 'sin-instalar' | 'desconectado' }
-  /** Listo para emparejar. `problema`: lo que falló la última vez (abrir el servidor, publicarlo). */
+  /** Sin una red de la casa (Wi-Fi o cable) no se ofrece Emparejar: se dice qué hacer (D-297). */
+  | { tipo: 'sin-red' }
+  /** Listo para emparejar. `pc`: el nombre de la PC; `problema`: lo que falló la última vez (abrir el servidor). */
   | { tipo: 'listo'; pc: string; problema: string | null }
-  /** El código a la vista: `qr` son los módulos del QR, fila por fila (true, oscuro). */
-  | { tipo: 'emparejando'; pc: string; codigo: string; vence: number; qr: boolean[][] }
+  /**
+   * El código a la vista. `direccion`: la de la PC en la casa, para escribirla en la app; `qr` son los módulos del QR,
+   * fila por fila (true, oscuro).
+   */
+  | { tipo: 'emparejando'; pc: string; direccion: string; codigo: string; vence: number; qr: boolean[][] }
   | {
       tipo: 'emparejado'
       pc: string | null
+      direccion: string | null
       celular: CelularEmparejado
-      /** Lo que impide que el celular llegue (Tailscale apagado, no se pudo publicar); null si nada. */
+      /** Lo que impide que el celular llegue (sin red, no se pudo abrir el servidor); null si nada. */
       problema: string | null
     }
 

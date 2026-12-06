@@ -1,0 +1,283 @@
+/* La app del celular (frente Android, D-260): las mismas piezas de Iridium con las medidas del dedo, como las maquetas
+   (`docs/diseno/pantallas/celular.css`): lo que se toca mide 44px como mínimo, las filas 56px y la letra sube un punto.
+   Sin colores escritos: solo tokens. */
+:root {
+  --tam-chico: 13px;
+  --tam-base: 15px;
+  --tam-lectura: 16px;
+  --tam-titulo: 18px;
+  --tam-grande: 24px;
+  --estilo-documento: 600 var(--tam-grande) / 1.25 var(--ui);
+  --estilo-titulo: 600 var(--tam-titulo) / 1.35 var(--ui);
+  --estilo-lectura: 400 var(--tam-lectura) / 1.6 var(--ui);
+  --estilo-cuerpo: 400 var(--tam-base) / 1.5 var(--ui);
+  --estilo-boton: 500 var(--tam-base) / 1 var(--ui);
+  --estilo-control: 400 var(--tam-base) / 1 var(--ui);
+  --estilo-rotulo: 500 var(--tam-chico) / 1.5 var(--ui);
+  --estilo-meta: 400 var(--tam-chico) / 1.5 var(--ui);
+  --estilo-codigo: 400 var(--tam-chico) / 1.5 var(--mono);
+  --alto-control: 44px;
+  --alto-control-chico: 36px;
+  --alto-campo: 48px;
+  --alto-campo-chico: 40px;
+  --alto-fila: 56px;
+  /* En Android no están las letras de Windows: las del sistema. */
+  --ui: system-ui, "Roboto", sans-serif;
+  --mono: "Roboto Mono", "Droid Sans Mono", monospace;
+}
+
+/* La flecha de cada fila de Proyectos (antes que los íconos de los botones). */
+.proy > .ic {
+  width: 18px;
+  height: 18px;
+  color: var(--texto-3);
+  flex: none;
+}
+
+/* La base de la PC pide 1024px de ancho; acá, el ancho del teléfono y sin la ventana. */
+body {
+  min-width: 0;
+  font: var(--estilo-cuerpo);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.boton {
+  font: var(--estilo-boton);
+}
+.boton .ic {
+  width: 18px;
+  height: 18px;
+}
+.boton.solo-icono .ic {
+  width: 22px;
+  height: 22px;
+}
+.gris {
+  color: var(--texto-2);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.pantalla {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.cab-cel {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 56px;
+  padding: var(--esp-2) var(--esp-4) 0;
+}
+.cab-cel h1 {
+  margin: 0;
+  font: var(--estilo-documento);
+  flex: 1;
+  min-width: 0;
+}
+.cab-cel h1.chico {
+  font: var(--estilo-titulo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cab-cel .volver {
+  margin-left: calc(-1 * var(--esp-2));
+}
+.cuerpo-cel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--esp-2) var(--esp-4) var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+.cuerpo-cel::-webkit-scrollbar {
+  width: 0;
+}
+.pie-cel {
+  flex: none;
+  display: flex;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4) var(--esp-4);
+  border-top: 1px solid var(--borde-suave);
+}
+.pie-cel .boton {
+  flex: 1;
+  justify-content: center;
+}
+
+/* Emparejar (`movil-emparejar`). */
+.bienvenida {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--esp-4);
+  padding: 0 var(--esp-5);
+}
+.bienvenida h1 {
+  margin: 0;
+  font: var(--estilo-documento);
+}
+.bienvenida p {
+  margin: 0;
+}
+.bienvenida .marca {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radio-tarjeta);
+  border: 1px solid var(--borde-fuerte);
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+}
+.bienvenida .marca .ic {
+  width: 28px;
+  height: 28px;
+}
+.pasos-pc {
+  margin: 0;
+  padding-left: var(--esp-5);
+  color: var(--texto-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.pasos-pc b {
+  color: var(--texto);
+  font-weight: 500;
+}
+.acciones-cel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+}
+.acciones-cel .boton {
+  justify-content: center;
+}
+.codigo-cel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.codigo-cel p {
+  margin: 0;
+  color: var(--texto-2);
+}
+.casillas-codigo {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--esp-2);
+}
+.casillas-codigo span {
+  height: 56px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-control);
+  display: grid;
+  place-items: center;
+  font: 500 var(--tam-titulo) / 1 var(--mono);
+}
+.casillas-codigo span:nth-of-type(4) {
+  margin-left: var(--esp-3);
+}
+.casillas-codigo:focus-within span.foco {
+  border-color: var(--texto-2);
+}
+.casillas-codigo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  font-size: var(--tam-titulo);
+}
+
+/* Proyectos y un proyecto (`movil-inicio`). */
+.proyectos {
+  display: flex;
+  flex-direction: column;
+}
+.proy {
+  width: 100%;
+  min-height: var(--alto-fila);
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-3) 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.proyectos li + li .proy {
+  border-top: 1px solid var(--borde-suave);
+}
+.proy .logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio-pildora);
+  border: 1px solid var(--borde-fuerte);
+  display: grid;
+  place-items: center;
+  color: var(--texto-2);
+  flex: none;
+  font: var(--estilo-rotulo);
+}
+.proy .cuerpo-p {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.proy .nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proy .linea {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.preguntas {
+  display: flex;
+  flex-direction: column;
+}
+.preg {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--esp-2) 0;
+}
+.preg + .preg {
+  border-top: 1px solid var(--borde-suave);
+}
+.preg .linea {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: baseline;
+  font: var(--estilo-meta);
+}
+.preg .codigo {
+  font: var(--estilo-codigo);
+  color: var(--texto-3);
+}
+.nota {
+  font: var(--estilo-meta);
+}

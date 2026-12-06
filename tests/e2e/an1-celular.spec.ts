@@ -1,5 +1,5 @@
-// AN-I1 (frente Android, D-255) con la app abierta: Ajustes › Celular. Sin Tailscale dice qué falta; con Tailscale
-// (el falso, IRIDIUM_TAILSCALE=falso) muestra el QR y el código con su cuenta atrás, un celular de mentira se empareja
+// AN-I1 (frente Android, D-255 y D-297) con la app abierta: Ajustes › Celular. Sin red dice qué falta; con la red falsa
+// (IRIDIUM_RED=falso, solo en 127.0.0.1) muestra el QR y el código con su cuenta atrás, un celular de mentira se empareja
 // con un pedido real al servidor, la PC lo muestra con Quitar y Quitar le corta el acceso.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -11,13 +11,13 @@ const PUERTO = 47391
 let raiz: string
 let datos: string
 
-async function abrir(tailscale: string): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(red: string): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
     IRIDIUM_REVISION: 'no',
-    IRIDIUM_TAILSCALE: tailscale,
+    IRIDIUM_RED: red,
     IRIDIUM_CELULAR_PUERTO: String(PUERTO),
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
@@ -30,15 +30,11 @@ async function abrir(tailscale: string): Promise<{ app: ElectronApplication; win
   return { app, win }
 }
 
-/** Lo que manda la app del celular, como llega por `tailscale serve` (con la cuenta del Tailscale falso). */
+/** Lo que manda la app del celular. */
 const delCelular = (ruta: string, o: RequestInit & { headers?: Record<string, string> } = {}) =>
   fetch(`http://127.0.0.1:${PUERTO}${ruta}`, {
     ...o,
-    headers: {
-      'Tailscale-User-Login': 'prueba@ejemplo.com',
-      'Content-Type': 'application/json',
-      ...o.headers,
-    },
+    headers: { 'Content-Type': 'application/json', ...o.headers },
   })
 
 test.beforeEach(async () => {
@@ -57,12 +53,12 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
-test('sin Tailscale, Ajustes › Celular dice qué falta y no ofrece emparejar', async () => {
+test('sin red, Ajustes › Celular dice qué falta y no ofrece emparejar', async () => {
   const { app, win } = await abrir('no')
   const ajustes = win.getByRole('dialog', { name: 'Celular' })
-  await expect(ajustes.getByText('Falta Tailscale en esta PC')).toBeVisible()
+  await expect(ajustes.getByText('Esta PC no está en una red')).toBeVisible()
   await expect(ajustes.getByRole('button', { name: 'Emparejar un celular' })).toHaveCount(0)
-  await win.screenshot({ path: 'test-results/an1-celular-sin-tailscale.png' })
+  await win.screenshot({ path: 'test-results/an1-celular-sin-red.png' })
   // El servidor no arrancó: nada escucha en su puerto.
   await expect(delCelular('/api/yo')).rejects.toThrow()
   await app.close()
@@ -73,10 +69,10 @@ test('emparejar con el código, ver el celular en la PC y quitarlo', async () =>
   const ajustes = win.getByRole('dialog', { name: 'Celular' })
   await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
 
-  // El QR y el código, con su cuenta atrás y el nombre de la PC para escribirlo a mano.
+  // El QR y el código, con su cuenta atrás y la dirección de la PC para escribirlo a mano.
   await expect(ajustes.getByRole('img', { name: 'Código para escanear con el celular' })).toBeVisible()
   await expect(ajustes.getByText(/^Vence en 4:5\d$|^Vence en 5:00$/)).toBeVisible()
-  await expect(ajustes.getByText('pc-prueba.red-prueba.ts.net')).toBeVisible()
+  await expect(ajustes.getByText(`127.0.0.1:${PUERTO}`)).toBeVisible()
   const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
   expect(codigo).toMatch(/^[A-HJ-NP-Z2-9]{6}$/)
   await win.screenshot({ path: 'test-results/an1-celular-codigo.png' })

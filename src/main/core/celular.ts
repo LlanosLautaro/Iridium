@@ -1,4 +1,4 @@
-// Las reglas del celular (frente Android, D-255; `modulos/android/diseno-tecnico.md` › Emparejar): el código de
+// Las reglas del celular (frente Android, D-255 y D-297; `modulos/android/diseno-tecnico.md` › Emparejar): el código de
 // emparejar, su vencimiento y sus intentos, la huella de la clave y quién puede hablarle al servidor. Sin disco, sin red
 // y sin reloj propio: el reloj y el azar llegan de afuera, para probarlo.
 import { createHash, timingSafeEqual } from 'node:crypto'
@@ -13,7 +13,7 @@ export const VIGENCIA_CODIGO_MS = 5 * 60_000
 export const INTENTOS_CODIGO = 5
 /** La clave del celular: 256 bits. */
 export const BYTES_CLAVE = 32
-/** El puerto del servidor del celular, solo en la PC (127.0.0.1). */
+/** El puerto del servidor del celular en la red de la casa (D-297). */
 export const PUERTO_CELULAR = 47322
 
 /** Un código nuevo con `azar` (bytes al azar; `randomBytes` de costumbre). 256 es múltiplo de 32: sin sesgo. */
@@ -81,15 +81,6 @@ function iguales(a: string, b: string): boolean {
 /** La clave de `Authorization: Bearer …`; null sin ella. */
 export function claveDeCabecera(autorizacion: string | undefined): string | null {
   return /^Bearer\s+([A-Za-z0-9_-]{16,200})$/i.exec(autorizacion ?? '')?.[1] ?? null
-}
-
-/**
- * Si el pedido vino por `tailscale serve` desde tu misma cuenta: Tailscale agrega `Tailscale-User-Login` con la cuenta
- * de quien lo manda (y borra la que traiga el pedido). Sin la cuenta de esta PC no se acepta nada.
- */
-export function vieneDeTuRed(cabecera: string | string[] | undefined, cuentaDeLaPc: string | null): boolean {
-  if (!cuentaDeLaPc || typeof cabecera !== 'string') return false
-  return cabecera.trim().toLowerCase() === cuentaDeLaPc.trim().toLowerCase()
 }
 
 /**
