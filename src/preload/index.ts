@@ -10,6 +10,7 @@ import {
   type CambioConversacion,
   type EstadoApagar,
   type EstadoArranque,
+  type EstadoEnjambre,
   type EstadoMotor,
   type ListaProyectos,
   type SinArmar,
@@ -60,6 +61,9 @@ const api: ApiIridium = {
   ponerCerrarAlTerminar: (armado, alTerminar) =>
     ipcRenderer.invoke(CANALES.cerrarAlTerminarPoner, armado, alTerminar === true),
   alCambiarCerrarAlTerminar: (f) => escuchar<EstadoApagar>(CANALES.cerrarAlTerminarCambio, f),
+  enjambre: () => ipcRenderer.invoke(CANALES.enjambre),
+  ponerEnjambre: (activo) => ipcRenderer.invoke(CANALES.enjambrePoner, activo),
+  alCambiarEnjambre: (f) => escuchar<EstadoEnjambre>(CANALES.enjambreCambio, f),
   arranqueVisto: (hasta) => ipcRenderer.invoke(CANALES.arranqueVisto, hasta),
   novedades: () => ipcRenderer.invoke(CANALES.novedades),
   novedadesVistas: () => ipcRenderer.invoke(CANALES.novedadesVistas),

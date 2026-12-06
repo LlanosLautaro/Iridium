@@ -262,3 +262,46 @@ Con piezas que ya existen (el interruptor, el punto, el robot de T-168): la UI n
 - Seguir un paso en una copia abierta a mano y quieta: la copia es del usuario.
 - Abrir una copia en el proyecto que estás usando, aunque no tocaría tu carpeta: si se junta mientras trabajás, cambian archivos debajo tuyo. Se puede ver después de probarlo.
 - Guardar la copia para el próximo paso del mismo frente (se ahorraría instalar las dependencias): se mide en la prueba cuánto tarda.
+
+# Parte 5 — El enjambre (T-197, D-284)
+
+Lo que pidió el usuario: un botón que lance de una vez, en todos los proyectos, lo que el avance solo ya sabe hacer, con un tope de IA para no trabar la PC. No agrega trabajo que no exista.
+
+## Puntos de entrada y salida
+- **Entra:** **Enjambre ahora**, en la cabecera de Proyectos, al lado de Nuevo proyecto (secundario: el principal sigue siendo Nuevo proyecto).
+- **Sale:** solo, cuando no queda nada que pueda ir solo y no trabaja ninguna; o con la ✕ del mismo botón, que deja de tomar y no corta lo que trabaja (para cortar, **Frenar el avance** en cada tarjeta, como siempre).
+
+### PA-13 — Lanzar el enjambre
+Como usuario, quiero que todos mis proyectos avancen ya, sin esperar el horario del avance solo, para aprovechar un período de uso ocioso.
+- [x] **Enjambre ahora** abre un cuadro que dice qué hace y qué respeta, con «Hasta [4] IA a la vez» (de 1 a 6); fuera de rango, **Lanzar** queda apagado.
+- [x] **Lanzar** guarda el tope y lo lanza aunque el avance solo esté apagado, fuera de horario o con Iridium en uso.
+- [x] Toma hasta el tope enseguida, no uno por minuto: tus respuestas, ponerse al día, la revisión (que no espera el día) y los pasos `sola`, con frentes en copias donde no chocan.
+- [x] Respeta el uso que dejás libre, el tope de la semana, las reservas por tamaño, el proyecto que estás usando, lo apagado y Cerrar o Apagar al terminar.
+
+### PA-14 — Ver cómo va y cómo terminó
+- [x] Mientras dura, el botón dice «Enjambre · 2 de 4 ✕» (cuántas trabajan del tope) y las tarjetas, como siempre, «Avanzando sola · …».
+- [x] Al terminar, un aviso arriba de la grilla: «El enjambre terminó: tomó N pasos…»; si no había nada, «no encontró nada que pueda ir solo ahora…»; con Cerrar o Apagar armado, en rojo, por qué no tomó nada; con la ✕, «Terminaste el enjambre…».
+
+## La forma
+```
+ Proyectos 12                [▶ Enjambre ahora] [+ Nuevo proyecto]
+
+ ┌ Enjambre ahora ─────────────────────────────┐
+ │ Lanza ya el avance solo en todos tus         │
+ │ proyectos, sin esperar a «Cuándo»: …         │
+ │ Respeta lo que dejás libre del uso, …        │
+ │ Hasta [ 4 ] IA a la vez                      │
+ │ De 1 a 6. Con más, el período se gasta …     │
+ │                       [Cancelar] [▶ Lanzar]  │
+ └──────────────────────────────────────────────┘
+
+ Lanzado:                     [▶ Enjambre · 2 de 4 ✕] [+ Nuevo proyecto]
+```
+
+## La pasada de las ideas
+La revisión del avance solo ya evalúa cada idea nueva y dice de qué frente es. Con el enjambre, además, escribe `Frente: <nombre>` en la línea de datos de la idea cuando es de un frente que existe, sin cambiarle el estado: así, si el usuario la aprueba, ya va a la ruta de ese frente. Aprobarla sigue siendo del usuario. Como esto sirve igual sin el enjambre, va en toda revisión.
+
+## Lo que no entra
+- Más de 6 a la vez (D-284: el período de 5 horas y la PC).
+- Auditorías o trabajo que no esté en las rutas, la Bandeja, las ideas o las novedades.
+- Un horario propio del enjambre: para eso está el avance solo.

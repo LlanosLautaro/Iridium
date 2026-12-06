@@ -204,3 +204,23 @@ Descartado: que todo paso de un frente vaya siempre en una copia, aun con la car
 - **Juntar mientras la carpeta trabaja:** el paso de la carpeta no deja avanzar el proyecto (`--ff-only` espera a que la carpeta quede quieta, D-254 › 5): lo de la copia llega al proyecto cuando termina el paso de la carpeta. La copia se cierra recién ahí; mientras, ocupa un lugar de «A la vez». Si molesta, el motor puede no abrir otra copia en un proyecto con una esperando.
 - **Las dependencias en cada copia:** cada paso en una copia instala las suyas (en Iridium, un minuto y unos 400 MB, que se borran al cerrar). Se mide en la prueba; si pesa, se guarda la copia (lo de «Lo que no entra»).
 - **Dos IA que cambian el mismo `T-n`:** la de la carpeta puede cambiar un `T-n` del frente de la copia (en la revisión no, porque no va con copias trabajando; en un paso de su frente, no debería). `merge=union` deja las dos líneas y el control lo marca, como en la parte 3.
+
+# Parte 5 — El enjambre (T-197, D-284, D-286)
+
+## Las decisiones
+1. **Es el mismo motor** (`AvanceSolo`) en otro modo, no un motor aparte: `enjambre(true)` anota desde cuándo y mira enseguida; `enjambre(false)` lo termina. Mientras dura, `tomar()` decide con `ajusteDelEnjambre(ajuste)` (`core/avance.ts`): prendido, sin horario, sin «Solo cuando no uso Iridium», «A la vez» = el tope del enjambre y, sin ningún tamaño elegido, todos. Lo demás (lo libre del período, la semana, las reservas, los apagados, el proyecto que usás, `quieto`, el modelo) no cambia.
+2. **Toma hasta llenar el tope en una mirada**: con el enjambre, `mirar()` repite `tomar()` mientras tome algo (`tomar` devuelve si tomó). Sin él, uno por minuto como siempre.
+3. **Termina solo**: una mirada del enjambre que no tomó nada y sin pasos suyos trabajando lo termina, con el motivo (`listo`, `nada`, `quieto`) y cuántos tomó; la ✕ (`a-mano`) no corta lo que trabaja.
+4. **La revisión no espera el día** mientras dura: cuenta como hecha solo la de este enjambre. Sigue yendo solo si hay algo para revisar.
+5. **Las copias en paralelo** usan el tope del enjambre en vez de «A la vez» mientras dura (`Paralelo.aLaVez`).
+6. **El tope** es `avanceSolo.enjambre` en `config.json` (1 a 6, de entrada 4; un archivo de antes toma 4). Se elige en el cuadro de **Enjambre ahora**, no en Ajustes.
+7. **Las miradas no se pisan**: `mirar()` devuelve la mirada en curso si ya hay una (antes salía sin esperar).
+
+## Las piezas
+- `core/avance.ts`: `ajusteDelEnjambre`, `LIMITES_AVANCE.enjambre`, `AJUSTE_AVANCE_INICIAL.enjambre`.
+- `app/avance.ts`: `enjambre()`, `estadoEnjambre()`, `enjambreActivo`, el aviso `alEnjambre`.
+- `ipc/puente.ts`: los canales `enjambre:leer`, `enjambre:poner` y `enjambre:cambio`; el tope de las copias.
+- `renderer/secciones/proyectos/Enjambre.tsx`: el botón y el cuadro, con piezas que ya existen (botón, cuadro, campo).
+
+## Las iteraciones
+- **PA-I10:** todo lo anterior, con sus pruebas (`tests/pa10-enjambre.test.ts`, `tests/e2e/pa10-enjambre.spec.ts`).

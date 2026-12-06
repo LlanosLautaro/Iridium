@@ -1,0 +1,278 @@
+// PA-I10 (En paralelo, parte 5; T-197, D-284): el enjambre. **Enjambre ahora** lanza el avance solo en el momento, sin
+// esperar «Cuándo» (apagado, fuera de horario, con el usuario usando Iridium), hasta su tope y no uno por minuto; respeta
+// el uso que deja libre, el proyecto que el usuario usa y lo apagado; la revisión no espera el día; termina solo cuando no
+// queda nada, y su ✕ lo termina sin cortar lo que trabaja.
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { AjusteAvance, EstadoEnjambre, UsoSuscripcion } from '../src/compartido/puente'
+import { AvanceSolo } from '../src/main/app/avance'
+import {
+  AJUSTE_AVANCE_INICIAL,
+  ajusteDelEnjambre,
+  type PasoSolo,
+  type RevisionSola,
+  TEXTO_REVISION,
+} from '../src/main/core/avance'
+import { ArchivoArranques } from '../src/main/infra/arranques'
+import { AjusteAvance as EsquemaAvance } from '../src/main/infra/config'
+
+const MIN = 60_000
+const A_LAS_3 = new Date(2026, 11, 5, 15, 0).getTime()
+
+describe('el ajuste del enjambre (D-284)', () => {
+  it('de entrada 4, de 1 a 6, y un config.json de antes queda en 4', () => {
+    expect(AJUSTE_AVANCE_INICIAL.enjambre).toBe(4)
+    const { enjambre: _, ...viejo } = AJUSTE_AVANCE_INICIAL
+    expect(EsquemaAvance.parse(viejo).enjambre).toBe(4)
+    expect(EsquemaAvance.parse({ ...viejo, enjambre: 6 }).enjambre).toBe(6)
+    expect(() => EsquemaAvance.parse({ ...viejo, enjambre: 7 })).toThrow()
+    expect(() => EsquemaAvance.parse({ ...viejo, enjambre: 0 })).toThrow()
+  })
+
+  it('no espera «Cuándo» y va hasta su tope; lo demás, como está', () => {
+    const a: AjusteAvance = {
+      ...AJUSTE_AVANCE_INICIAL,
+      prendido: false,
+      horario: { desde: '23:00', hasta: '07:00' },
+      soloSinUsar: true,
+      aLaVez: 1,
+      libre: 20,
+      semana: 80,
+      tamanos: ['chico'],
+      enjambre: 5,
+    }
+    expect(ajusteDelEnjambre(a)).toEqual({
+      ...a,
+      prendido: true,
+      horario: null,
+      soloSinUsar: false,
+      aLaVez: 5,
+    })
+    // Sin ningún tamaño elegido, todos (si no, el botón no haría nada).
+    expect(ajusteDelEnjambre({ ...a, tamanos: [] }).tamanos).toEqual(['chico', 'mediano', 'grande'])
+  })
+})
+
+describe('el motor con el enjambre', () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'iridium-pa10-'))
+  })
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true })
+  })
+  const usoCon = (usado: number): UsoSuscripcion => ({
+    cincoHoras: { usado, libera: A_LAS_3 + 3_600_000, agotada: false },
+    semana: { usado: 20, libera: null, agotada: false },
+    ritmo: null,
+    leido: A_LAS_3,
+  })
+  let n = 0
+  const paso = (proyecto: string, extra: Partial<PasoSolo> = {}): PasoSolo => ({
+    ruta: `C:\\P\\${proyecto}`,
+    proyecto,
+    frente: 'Galería',
+    carpeta: 'galeria',
+    texto: `Seguir ${proyecto}`,
+    tamano: 'chico',
+    linea: 9,
+    enCurso: false,
+    actualizado: A_LAS_3 - 86_400_000,
+    ...extra,
+  })
+
+  function armar(o: {
+    ajuste?: Partial<AjusteAvance>
+    pasos?: PasoSolo[]
+    revisiones?: RevisionSola[]
+    usado?: number
+    usadoEnIridium?: (ruta: string) => boolean
+    apagados?: string[]
+    quieto?: () => boolean
+  }) {
+    let ahora = A_LAS_3
+    const trabajando = new Set<string>()
+    const arrancados: { lugar: string; texto: string | null }[] = []
+    const estados: EstadoEnjambre[] = []
+    // El avance solo apagado, con «Solo cuando no uso Iridium» y el usuario usándolo: sin el enjambre, nada.
+    const ajuste: AjusteAvance = {
+      ...AJUSTE_AVANCE_INICIAL,
+      prendido: false,
+      soloSinUsar: true,
+      aLaVez: 1,
+      enjambre: 3,
+      ...o.ajuste,
+    }
+    const archivo = new ArchivoArranques(join(dir, `arranques-${++n}.json`))
+    const uso = usoCon(o.usado ?? 5)
+    const a = new AvanceSolo({
+      ajuste: async () => ajuste,
+      apagados: async () => ({ proyectos: o.apagados ?? [], frentes: [] }),
+      usoActual: () => uso,
+      leerUso: async () => uso,
+      bandeja: async () => [],
+      pasos: async () =>
+        (o.pasos ?? ['Alfa', 'Beta', 'Gamma', 'Delta'].map((p) => paso(p))).filter(
+          (p) => !trabajando.has(p.ruta),
+        ),
+      revisiones: async () => o.revisiones ?? [],
+      enMarcha: () => [...trabajando],
+      ...(o.usadoEnIridium ? { usadoEnIridium: o.usadoEnIridium } : {}),
+      sesionLista: async () => true,
+      arrancar: async (lugar, _m, texto) => {
+        arrancados.push({ lugar, texto })
+        trabajando.add(lugar)
+      },
+      archivo,
+      segundosSinUsar: () => 0,
+      ahora: () => ahora,
+      alEnjambre: (e) => estados.push(e),
+      ...(o.quieto ? { quieto: o.quieto } : {}),
+    })
+    /** Lanza el enjambre y espera la mirada que larga (en Iridium no se la espera: el botón responde ya). */
+    const lanzar = async () => {
+      await a.enjambre(true)
+      await a.mirar()
+    }
+    return {
+      a,
+      archivo,
+      arrancados,
+      estados,
+      trabajando,
+      lanzar,
+      pasar: () => {
+        ahora += MIN
+      },
+    }
+  }
+
+  it('sin el enjambre, apagado y con el usuario usándolo, no toma nada', async () => {
+    const m = armar({})
+    await m.a.mirar()
+    expect(m.arrancados).toEqual([])
+  })
+
+  it('lanzado, toma hasta su tope en una sola mirada, aunque el avance esté apagado', async () => {
+    const m = armar({})
+    await m.lanzar()
+    expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\P\\Alfa', 'C:\\P\\Beta', 'C:\\P\\Gamma'])
+    expect(m.a.estadoEnjambre()).toMatchObject({
+      activo: true,
+      tope: 3,
+      trabajando: 3,
+      tomados: 3,
+      fin: null,
+    })
+    // Lleno: la mirada siguiente no toma más.
+    m.pasar()
+    await m.a.mirar()
+    expect(m.arrancados).toHaveLength(3)
+    // Termina uno: toma el que quedaba.
+    m.trabajando.delete('C:\\P\\Alfa')
+    m.pasar()
+    await m.a.mirar()
+    expect(m.arrancados.map((x) => x.lugar)).toContain('C:\\P\\Delta')
+    expect(m.a.estadoEnjambre().tomados).toBe(4)
+  })
+
+  it('termina solo cuando no queda nada y no trabaja ninguno, y avisa cuántos tomó', async () => {
+    const m = armar({ pasos: [paso('Alfa')] })
+    await m.lanzar()
+    expect(m.a.estadoEnjambre().activo).toBe(true)
+    m.trabajando.clear()
+    m.pasar()
+    await m.a.mirar()
+    // Alfa ya se tomó (no se repite en 12 horas): no queda nada.
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: false, fin: { motivo: 'listo', tomados: 1 } })
+    // Sin el enjambre, vuelve a lo de siempre: apagado, nada.
+    m.pasar()
+    await m.a.mirar()
+    expect(m.arrancados).toHaveLength(1)
+  })
+
+  it('sin nada para tomar, termina enseguida y lo dice', async () => {
+    const m = armar({ pasos: [] })
+    await m.lanzar()
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: false, fin: { motivo: 'nada', tomados: 0 } })
+    expect(m.estados.at(-1)?.activo).toBe(false)
+  })
+
+  it('con Cerrar o Apagar al terminar armado, no toma nada', async () => {
+    const m = armar({ quieto: () => true })
+    await m.lanzar()
+    expect(m.arrancados).toEqual([])
+    expect(m.a.estadoEnjambre().fin?.motivo).toBe('quieto')
+  })
+
+  it('su ✕ lo termina: no toma más y lo que trabaja sigue', async () => {
+    const m = armar({ ajuste: { enjambre: 2 } })
+    await m.lanzar()
+    expect(m.arrancados).toHaveLength(2)
+    await m.a.enjambre(false)
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: false, trabajando: 2, fin: { motivo: 'a-mano' } })
+    m.trabajando.clear()
+    m.pasar()
+    await m.a.mirar()
+    expect(m.arrancados).toHaveLength(2)
+  })
+
+  it('respeta el proyecto que usás, lo apagado y el uso que deja libre', async () => {
+    const m = armar({
+      usadoEnIridium: (r) => r === 'C:\\P\\Alfa',
+      apagados: ['C:\\P\\Beta'],
+    })
+    await m.lanzar()
+    expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\P\\Gamma', 'C:\\P\\Delta'])
+    // Con el período casi gastado (queda menos de lo que pide un paso chico), nada.
+    const sinUso = armar({ usado: 95 })
+    await sinUso.lanzar()
+    expect(sinUso.arrancados).toEqual([])
+    expect(sinUso.a.estadoEnjambre().activo).toBe(false)
+  })
+
+  it('las reservas por tamaño: con medio período, entra un mediano y no dos', async () => {
+    const m = armar({
+      usado: 40,
+      pasos: [paso('Alfa', { tamano: 'mediano' }), paso('Beta', { tamano: 'mediano' })],
+    })
+    await m.lanzar()
+    expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\P\\Alfa'])
+  })
+
+  it('la revisión no espera el día: la hecha antes del enjambre no cuenta, la de este sí', async () => {
+    const revision: RevisionSola = {
+      ruta: 'C:\\P\\Alfa',
+      nombre: 'Alfa',
+      ideas: ['T-9'],
+      pasos: [],
+      nucleo: [],
+      sinPasos: [],
+      sinLugar: [],
+    }
+    const m = armar({ pasos: [], revisiones: [revision] })
+    // Una revisión de Alfa hace una hora: sin el enjambre, no se repite en el día.
+    await m.archivo.anotar({
+      cuando: A_LAS_3 - 60 * MIN,
+      momento: 'avance',
+      resultado: 'arranco',
+      proyecto: { ruta: 'C:\\P\\Alfa', nombre: 'Alfa', preguntas: [] },
+      sinUsarIridium: 0,
+      ausente: false,
+      paso: { frente: 'Revisión', carpeta: '', texto: TEXTO_REVISION, tamano: 'chico', linea: 0 },
+      uso: { antes: { periodo: 0, semana: 0 }, despues: null },
+    })
+    await m.lanzar()
+    expect(m.arrancados).toEqual([
+      { lugar: 'C:\\P\\Alfa', texto: expect.stringContaining('ideas nuevas sin evaluar: T-9') },
+    ])
+    // La de este enjambre sí cuenta: al terminar, no la repite y el enjambre termina.
+    m.trabajando.clear()
+    m.pasar()
+    await m.a.mirar()
+    expect(m.arrancados).toHaveLength(1)
+    expect(m.a.estadoEnjambre().activo).toBe(false)
+  })
+})

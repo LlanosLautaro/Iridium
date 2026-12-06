@@ -160,6 +160,7 @@ test('Ajustes: el avance solo, apagado al principio, con sus condiciones; y el d
       frentesEnParalelo: true,
       nuevosApagados: false,
       modelo: null,
+      enjambre: 4,
     })
   await interruptor.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/fs1-ajustes.png' })

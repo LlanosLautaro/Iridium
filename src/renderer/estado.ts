@@ -8,6 +8,7 @@ import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
 import {
   type ActualizacionProyecto,
   ALTO_CONSOLAS,
+  ANCHO_COLUMNA_FRENTES,
   ANCHO_LISTA_IDEAS,
   ANCHO_LISTA_SKILLS,
   type CambioConversacion,
@@ -379,6 +380,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     anchoConversacion: SIN_ANCHOS,
     anchoListaSkills: ANCHO_LISTA_SKILLS.inicial,
     anchoListaIdeas: ANCHO_LISTA_IDEAS.inicial,
+    anchoColumnaFrentes: ANCHO_COLUMNA_FRENTES.inicial,
     altoConsolas: ALTO_CONSOLAS.inicial,
     anchoHoja: 'normal',
     acento: 'cian',
@@ -407,6 +409,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
       frentesEnParalelo: true,
       nuevosApagados: false,
       modelo: null,
+      enjambre: 4,
     },
     avanceApagado: { proyectos: [], frentes: [] },
     sonido: { prendido: true, cual: 'campana', conAvance: false },

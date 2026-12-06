@@ -111,6 +111,8 @@ export interface Preferencias {
   anchoListaSkills: number
   /** Ancho de la lista de la sección Ideas (modulos/inicio/), aparte del de Skills. */
   anchoListaIdeas: number
+  /** Ancho de la columna de los frentes en Frentes (R-162), en píxeles: se arrastra de su borde derecho. */
+  anchoColumnaFrentes: number
   /** Alto del panel de las consolas abierto (T-116, I-10), en píxeles: se arrastra de su borde de arriba. */
   altoConsolas: number
   /** Ancho del texto en el lector de Docs (D-035, Q-51). */
@@ -220,6 +222,28 @@ export interface AjusteAvance {
    * Claude, ese en todos; uno de Codex, Codex en todos, con su uso. Si el elegido deja de estar, el de Claude.
    */
   modelo: string | null
+  /**
+   * El tope del enjambre (T-197, D-284): cuántas IA a la vez cuando se lo lanza con **Enjambre ahora**, de 1 a 6 (de
+   * entrada 4), contando las copias.
+   */
+  enjambre: number
+}
+
+/**
+ * El enjambre (T-197, D-284): el avance solo lanzado a mano, sin esperar «Cuándo», hasta su tope. Termina solo cuando
+ * no queda nada que pueda ir solo, o con su ✕.
+ */
+export interface EstadoEnjambre {
+  activo: boolean
+  /** Cuándo se lanzó (ms); null si no está activo. */
+  desde: number | null
+  tope: number
+  /** Los pasos del avance que trabajan ahora. */
+  trabajando: number
+  /** Cuántos pasos tomó desde que se lanzó (o el último, si ya terminó). */
+  tomados: number
+  /** Cómo terminó el último, para el aviso de Proyectos; null mientras sigue o si nunca se lanzó. */
+  fin: { cuando: number; motivo: 'listo' | 'nada' | 'quieto' | 'a-mano'; tomados: number } | null
 }
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
@@ -333,6 +357,9 @@ export const ANCHO_LISTA_SKILLS = { minimo: 200, inicial: 264, maximo: 640 } as 
 
 /** La lista de Ideas, igual que la de Skills. */
 export const ANCHO_LISTA_IDEAS = ANCHO_LISTA_SKILLS
+
+/** La columna de los frentes (R-162) se arrastra de su borde derecho; de entrada, la de `--ancho-frentes`. */
+export const ANCHO_COLUMNA_FRENTES = { minimo: 200, inicial: 280, maximo: 560 } as const
 
 /** El panel de las consolas se arrastra de su borde de arriba (T-116, I-10); el inicial, el de `--alto-consolas`. */
 export const ALTO_CONSOLAS = { minimo: 120, inicial: 300, maximo: 1200 } as const
@@ -1341,6 +1368,9 @@ export const CANALES = {
   cerrarAlTerminar: 'cerrar-al-terminar:leer',
   cerrarAlTerminarPoner: 'cerrar-al-terminar:poner',
   cerrarAlTerminarCambio: 'cerrar-al-terminar:cambio',
+  enjambre: 'enjambre:leer',
+  enjambrePoner: 'enjambre:poner',
+  enjambreCambio: 'enjambre:cambio',
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
@@ -1460,6 +1490,11 @@ export interface ApiIridium {
    */
   ponerCerrarAlTerminar(armado: boolean, alTerminar?: boolean): Promise<void>
   alCambiarCerrarAlTerminar(escuchar: (e: EstadoApagar) => void): () => void
+  /** El enjambre (T-197, D-284): si está lanzado y cuántas trabajan. */
+  enjambre(): Promise<EstadoEnjambre>
+  /** Lo lanza **Enjambre ahora** (con su tope ya guardado) y lo termina su ✕: lo que trabaja sigue hasta terminar. */
+  ponerEnjambre(activo: boolean): Promise<EstadoEnjambre>
+  alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>
   /** Lo que trae esta versión desde la que se usaba antes en esta PC (Q-290); null si nada o la primera vez. */

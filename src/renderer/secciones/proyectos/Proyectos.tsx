@@ -12,6 +12,7 @@ import { Icono } from '../../ui/Icono'
 import { type Punto, puntoDelMenu } from '../../ui/MenuContextual'
 import { ChatGeneral } from '../inicio/ChatGeneral'
 import { EliminarProyecto } from './EliminarProyecto'
+import { BotonEnjambre } from './Enjambre'
 import { type AvisoGrilla, MenuTarjeta } from './MenuTarjeta'
 import { NuevoProyecto } from './NuevoProyecto'
 import { Tarjeta } from './Tarjeta'
@@ -238,6 +239,8 @@ export function Proyectos() {
                     Archivados <span className="cuenta">{archivados}</span>
                   </label>
                 )}
+                {/* El enjambre (T-197, D-284): el avance solo lanzado ya, hasta su tope. */}
+                {conGrilla && <BotonEnjambre avisar={setAviso} />}
                 <button type="button" className="boton principal" onClick={() => setNuevo(true)}>
                   <Icono nombre="mas" />
                   Nuevo proyecto

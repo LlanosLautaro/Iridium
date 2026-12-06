@@ -70,6 +70,8 @@ describe('los ajustes nuevos (PA-1, D-229 › 5)', () => {
       nuevosApagados: false,
       // Con qué modelo (D-252): el de Claude de cada proyecto, como antes.
       modelo: null,
+      // El tope del enjambre (D-284): 4 si falta.
+      enjambre: 4,
     })
     // El `ia` de D-244 se ignora: «la IA de cada proyecto» queda como el de Claude de cada proyecto.
     expect(EsquemaAvance.parse({ ...viejo, ia: 'proyecto' }).modelo).toBeNull()

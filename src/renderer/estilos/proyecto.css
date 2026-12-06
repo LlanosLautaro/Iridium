@@ -108,7 +108,7 @@
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: var(--ancho-frentes) minmax(0, 1fr);
+  grid-template-columns: var(--ancho-frentes) auto minmax(0, 1fr);
 }
 .columna-frentes {
   overflow: auto;
@@ -149,6 +149,9 @@
   .tablero-frentes {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+  .divisor-frentes {
+    display: none;
   }
   .columna-frentes {
     display: flex;

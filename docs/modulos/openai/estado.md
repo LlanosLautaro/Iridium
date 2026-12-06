@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**T-202 hecho (2026-12-05), la cuenta de Codex en Ajustes › IA:** pediste iniciar sesión en Codex desde los ajustes, como con Claude. Debajo de «Cuenta de Claude» está «Cuenta de Codex»: con sesión, el plan y el uso con **Cambiar de cuenta**; sin sesión, en rojo, con **Iniciar sesión**, que abre el navegador con ChatGPT; sin Codex en la PC, lo dice sin botón. La fila de Capacidades sigue. Espera tu prueba (Q-414).
+**T-202 hecho (2026-12-05), la cuenta de Codex en Ajustes › IA:** pediste iniciar sesión en Codex desde los ajustes, como con Claude. Debajo de «Cuenta de Claude» está «Cuenta de Codex»: con sesión, el plan y el uso con **Cambiar de cuenta**; sin sesión, en rojo, con **Iniciar sesión**, que abre el navegador con ChatGPT; sin Codex en la PC, lo dice sin botón. La fila de Capacidades sigue. Probada en Q-414: todo bien.
 **Frente cerrado (2026-12-03, 1.8.0):** Q-377 aprobada: el menú «Trabaja con» y el avance solo con el modelo elegido andan. Q-366 (el chat con Codex) sigue para probar con el uso: lo que falle va como `T-n` del frente.
 **T-177 hecho (2026-12-03), el avance solo con el modelo que elegís:** en Q-369 pediste elegir tu modelo favorito una vez, en las opciones (D-252). «Trabaja con» ahora es un menú: «el modelo de Claude de cada proyecto» (como siempre) y abajo los de Claude y los de Codex que hay en la PC; el avance solo usa ese en todos los proyectos. Si el elegido deja de estar (Codex sin sesión, un modelo retirado), trabaja con Claude y el menú lo dice. Se mira en Q-377.
 **OA-I1 y OA-I3 cerradas (2026-12-03):** Q-370 aprobada; Q-366 aprobada provisionalmente (la probás con el uso).
@@ -41,7 +41,7 @@
 - [x] Probar los comandos, los conectores y la sesión de Codex (Q-370)
 - [x] La calidad: sin Codex, sin sesión, uso agotado, una conversación vieja (OA-I4, chico, sola)
 - [x] Iniciar sesión en Codex desde Ajustes › IA, como con Claude (T-202)
-- [ ] Probar la cuenta de Codex en Ajustes › IA (Q-414, chico)
+- [x] Probar la cuenta de Codex en Ajustes › IA (Q-414)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -111,4 +111,4 @@
 **Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
 
 ## Próximo paso
-Frente cerrado; la cuenta de Codex en Ajustes › IA espera tu prueba (Q-414). Lo que salga del uso (y de Q-366, cuando la contestes de nuevo) va a `trabajo.md` con `Frente: OpenAI`.
+Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414. Lo que salga del uso (y de Q-366, cuando la contestes de nuevo) va a `trabajo.md` con `Frente: OpenAI`.

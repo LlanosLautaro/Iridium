@@ -18,6 +18,7 @@ export const LIMITES_AVANCE = {
   libre: { minimo: 0, maximo: 90 },
   semana: { minimo: 10, maximo: 100 },
   aLaVez: { minimo: 1, maximo: 4 },
+  enjambre: { minimo: 1, maximo: 6 },
 } as const
 
 /** Apagado al principio; prendido, de entrada drena todo (D-176). */
@@ -33,6 +34,23 @@ export const AJUSTE_AVANCE_INICIAL: AjusteAvance = {
   frentesEnParalelo: true,
   nuevosApagados: false,
   modelo: null,
+  enjambre: 4,
+}
+
+/**
+ * Cómo decide el avance mientras dura un enjambre (T-197, D-284): lanzado a mano, no espera «Cuándo» (ni el interruptor,
+ * ni el horario, ni los minutos sin usar) y va hasta su tope en vez de «A la vez». Lo demás no cambia: el uso que deja
+ * libre, el tope de la semana, las reservas por tamaño, los tamaños que acepta (sin ninguno, todos) y el modelo.
+ */
+export function ajusteDelEnjambre(a: AjusteAvance): AjusteAvance {
+  return {
+    ...a,
+    prendido: true,
+    horario: null,
+    soloSinUsar: false,
+    aLaVez: a.enjambre,
+    tamanos: a.tamanos.length > 0 ? a.tamanos : [...TAMANOS],
+  }
 }
 
 export const NINGUNO_APAGADO: AvanceApagado = { proyectos: [], frentes: [] }

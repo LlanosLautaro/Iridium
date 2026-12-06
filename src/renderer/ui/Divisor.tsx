@@ -9,7 +9,7 @@ import {
   conAncho,
   type VistaConversacion,
 } from '../../compartido/ancho-conversacion'
-import { ALTO_CONSOLAS, ANCHO_LISTA_SKILLS } from '../../compartido/puente'
+import { ALTO_CONSOLAS, ANCHO_COLUMNA_FRENTES, ANCHO_LISTA_SKILLS } from '../../compartido/puente'
 import { usarEstado } from '../estado'
 
 /** La vista principal necesita al menos esto (D-041): la conversación no la aplasta. */
@@ -161,6 +161,26 @@ export function DivisorListaSkills({ ancho }: { ancho: number }) {
       nombre="la lista de skills"
     />
   )
+}
+
+/** El borde derecho de la columna de los frentes en Frentes (R-162), igual que el de la lista de Skills. */
+export function DivisorColumnaFrentes({ ancho }: { ancho: number }) {
+  return (
+    <Borde
+      ancho={ancho}
+      cambiar={cambiarAnchoColumnaFrentes}
+      lado="izquierda"
+      limites={ANCHO_COLUMNA_FRENTES}
+      clase="divisor-columna divisor-frentes"
+      nombre="la columna de los frentes"
+    />
+  )
+}
+
+function cambiarAnchoColumnaFrentes(px: number, guardar: boolean): void {
+  const s = usarEstado.getState()
+  if (guardar) s.guardarPreferencias({ anchoColumnaFrentes: px })
+  else s.ponerPreferencias({ ...s.preferencias, anchoColumnaFrentes: px })
 }
 
 /** El ancho de la conversación de una vista: mientras se arrastra solo se ve; al soltar, se guarda. */

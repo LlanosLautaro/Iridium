@@ -5,7 +5,15 @@
 // del hito 10 o sin frentes, el camino son los hitos (D-142). La tarjeta elegida se recuerda en la vista del proyecto
 // (D-145). Se relee solo cuando cambia un documento del proyecto, sin mover la elegida ni lo desplegado. Los frentes en
 // uso sin nada por hacer se archivan: no están en la columna salvo con «Archivados» prendido, y ahí van en gris (D-152).
-import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import type {
   FrenteMapa,
   MapaProyecto,
@@ -15,6 +23,7 @@ import type {
 } from '../../../compartido/puente'
 import { usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
+import { DivisorColumnaFrentes } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
@@ -344,6 +353,8 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const todosArchivados = !m.hitos && m.frentes.length > 0 && tarjetas.length === 0
   const soloHitos = tarjetas.length <= 1 && !!m.hitos
   const id = useId()
+  // El ancho de la columna de los frentes (R-162): se arrastra de su borde y se recuerda.
+  const anchoColumna = usarEstado((s) => s.preferencias.anchoColumnaFrentes)
   const centro = todosArchivados ? (
     <p className="gris-mapa">
       Todos los frentes están archivados: ninguno tiene nada por hacer. Activa «Archivados» para verlos.
@@ -369,8 +380,9 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
       </div>
     )
   return (
-    <div className="tablero-frentes">
+    <div className="tablero-frentes" style={{ '--ancho-frentes': `${anchoColumna}px` } as CSSProperties}>
       <ColumnaFrentes id={id} tarjetas={tarjetas} elegida={elegida} elegir={elegir} />
+      <DivisorColumnaFrentes ancho={anchoColumna} />
       <div
         className="centro-frentes"
         role="tabpanel"

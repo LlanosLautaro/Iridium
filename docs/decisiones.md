@@ -4816,3 +4816,15 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** en el detalle, **Corregir** cambia la nota (y el título); la historia suma «corregido por el usuario» y el estado no cambia. **Eliminar**, en la fila y en el detalle, pide confirmación (el foco en Cancelar) y manda el `R-n.md` y su captura a la papelera de Windows, como lo que se descarta en Diseño. El número del eliminado no se reusa: se anota el último usado en `docs/revision/.ultimo`.
 **Motivo:** un comentario mal escrito o que ya no vale se arreglaba a mano en el archivo; la papelera mantiene la idea de que nada se pierde sin querer, y un número reusado confundiría lo que cita `trabajo.md` o un commit.
 **Consecuencias:** reemplaza la línea «nadie borra un comentario desde la app» del diseño de la Revisión.
+
+## D-286 — Cómo funciona el enjambre por dentro
+- **Fecha:** 2026-12-05
+- **Ámbito:** frente En paralelo (el avance solo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** D-284 aprobó **Enjambre ahora** con su tope de 1 a 6; faltaba decidir cómo se arma y qué se ve. `modulos/paralelo/ux.md` y `diseno-tecnico.md` › Parte 5.
+**Decisión:** el enjambre es el mismo avance solo en otro modo: mientras dura no espera «Cuándo» (interruptor, horario, minutos sin usar), va hasta su tope y no uno por minuto, la revisión no espera el día y las copias en paralelo usan su tope; lo demás (lo libre del período, la semana, las reservas, lo apagado, el proyecto que usás, Cerrar o Apagar al terminar) sigue igual. El tope se elige en el cuadro del botón, no en Ajustes. Termina solo cuando no queda nada; su ✕ deja de tomar sin cortar lo que trabaja. La «pasada de las ideas» es la revisión de siempre, que ahora además le escribe `Frente:` a la idea evaluada que es de un frente que existe (en toda revisión, no solo en el enjambre), sin aprobarla.
+**Motivo:** reusar el motor que ya tiene probadas las reservas, las copias y los apagados; un segundo motor podría pisarse con el primero. Escribir el frente en la idea hace que al aprobarla ya vaya a su ruta sin otra vuelta.
+**Consecuencias:** PA-I10 en En paralelo; el framework (› La revisión del avance solo) pide el `Frente:`; se prueba en Q-419.
+

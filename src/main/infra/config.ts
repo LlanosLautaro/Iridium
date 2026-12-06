@@ -7,6 +7,7 @@ import { ANCHO_CONVERSACION, migrarAnchos, PROYECTOS_CON_ANCHO } from '../../com
 import { RECIENTES } from '../../compartido/comandos'
 import {
   ALTO_CONSOLAS,
+  ANCHO_COLUMNA_FRENTES,
   ANCHO_LISTA_IDEAS,
   ANCHO_LISTA_SKILLS,
   COLOR_AJUSTE,
@@ -47,6 +48,8 @@ export const AjusteAvance = z.object({
   nuevosApagados: z.boolean().default(AJUSTE_AVANCE_INICIAL.nuevosApagados),
   // Con qué modelo (T-177, D-252): si falta, el de Claude de cada proyecto, como antes. El `ia` de D-244 se ignora.
   modelo: z.string().min(1).nullable().default(AJUSTE_AVANCE_INICIAL.modelo).catch(null),
+  // El tope del enjambre (T-197, D-284): si falta, 4.
+  enjambre: Entre(LIMITES_AVANCE.enjambre).default(AJUSTE_AVANCE_INICIAL.enjambre),
 })
 
 /** El sonido al terminar (T-52, D-183). */
@@ -135,6 +138,12 @@ const Config = z.object({
     .min(ANCHO_LISTA_IDEAS.minimo)
     .max(ANCHO_LISTA_IDEAS.maximo)
     .catch(ANCHO_LISTA_IDEAS.inicial),
+  anchoColumnaFrentes: z
+    .number()
+    .int()
+    .min(ANCHO_COLUMNA_FRENTES.minimo)
+    .max(ANCHO_COLUMNA_FRENTES.maximo)
+    .catch(ANCHO_COLUMNA_FRENTES.inicial),
   anchoHoja: z.enum(['angosto', 'normal', 'ancho']).catch('normal'),
   /** El acento (Pulido, D-197): cian si falta o está roto. */
   acento: z.enum(['cian', 'verde', 'azul', 'violeta']).catch('cian'),
@@ -206,6 +215,7 @@ const PREDETERMINADA: Config = {
   anchoConversacion: { proyectos: {} },
   anchoListaSkills: ANCHO_LISTA_SKILLS.inicial,
   anchoListaIdeas: ANCHO_LISTA_IDEAS.inicial,
+  anchoColumnaFrentes: ANCHO_COLUMNA_FRENTES.inicial,
   altoConsolas: ALTO_CONSOLAS.inicial,
   anchoHoja: 'normal',
   acento: 'cian',
@@ -239,6 +249,7 @@ export function preferenciasDe(c: Config): Preferencias {
     anchoConversacion: c.anchoConversacion,
     anchoListaSkills: c.anchoListaSkills,
     anchoListaIdeas: c.anchoListaIdeas,
+    anchoColumnaFrentes: c.anchoColumnaFrentes,
     altoConsolas: c.altoConsolas,
     anchoHoja: c.anchoHoja,
     acento: c.acento,

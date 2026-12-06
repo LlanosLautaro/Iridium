@@ -7,6 +7,7 @@
 import {
   type AjusteAvance,
   type AvanceApagado,
+  type EstadoEnjambre,
   esDeCodex,
   type TamanoPaso,
   type UsoSuscripcion,
@@ -14,6 +15,7 @@ import {
 } from '../../compartido/puente'
 import {
   type AlDiaSolo,
+  ajusteDelEnjambre,
   apagado,
   ausente,
   clave,
@@ -109,6 +111,8 @@ export interface DependenciasAvance {
   alCambio?: () => void
   /** La PC se apaga al terminar (T-134): no toma nada nuevo. */
   quieto?: () => boolean
+  /** Cambió el enjambre (T-197): se lanzó, tomó un paso, terminó uno o se terminó. */
+  alEnjambre?: (e: EstadoEnjambre) => void
 }
 
 /** Lo que el avance solo usa de En paralelo para trabajar un frente en una copia (D-274 › 4 y 6). */
@@ -136,7 +140,7 @@ const usoCodexAnotado = (u: VentanaUso | null) => ({ periodo: u?.usado ?? 0, sem
 
 export class AvanceSolo {
   private temporizador: NodeJS.Timeout | null = null
-  private mirando = false
+  private mirada: Promise<void> | null = null
   private cerrado = false
   /**
    * Lo que tomó y sigue trabajando, por lugar (D-229 › 1, D-274 › 3): la carpeta del proyecto o la de una copia, con su
@@ -154,6 +158,14 @@ export class AvanceSolo {
    */
   private readonly esperaHasta: Record<Ia, number> = { claude: 0, codex: 0 }
   private readonly ahora: () => number
+  /**
+   * El enjambre (T-197, D-284): desde cuándo está lanzado (null si no), cuántos pasos tomó y cómo terminó el último. Con
+   * él, cada mirada toma hasta llenar su tope (no uno por minuto) y la revisión de un proyecto no espera el día.
+   */
+  private enjambreDesde: number | null = null
+  private enjambreTomados = 0
+  private enjambreTope = 0
+  private enjambreFin: EstadoEnjambre['fin'] = null
 
   constructor(private readonly d: DependenciasAvance) {
     this.ahora = d.ahora ?? Date.now
@@ -172,18 +184,83 @@ export class AvanceSolo {
     this.temporizador = null
   }
 
-  /** Una mirada: anota lo gastado de cada uno que terminó y, si se cumple todo, toma a lo sumo un paso nuevo. */
-  async mirar(): Promise<void> {
-    if (this.mirando || this.cerrado) return
-    this.mirando = true
+  /**
+   * Una mirada: anota lo gastado de cada uno que terminó y, si se cumple todo, toma a lo sumo un paso nuevo. Con el
+   * enjambre, toma hasta llenar su tope y, si no tomó nada y no le queda ninguno trabajando, termina.
+   */
+  mirar(): Promise<void> {
+    if (this.cerrado) return Promise.resolve()
+    // Si ya está mirando, la misma mirada: quien espera, espera a que termine.
+    if (!this.mirada) this.mirada = this.unaMirada().finally(() => (this.mirada = null))
+    return this.mirada
+  }
+
+  private async unaMirada(): Promise<void> {
     try {
       await this.terminado()
-      await this.tomar()
+      if (this.enjambreDesde === null) await this.tomar()
+      else {
+        let tomo = 0
+        // Un paso por vuelta; el tope lo pone `puedeMirar` con «A la vez» del enjambre (y este límite, por las dudas).
+        while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0)
+          this.terminarEnjambre(this.d.quieto?.() ? 'quieto' : this.enjambreTomados > 0 ? 'listo' : 'nada')
+        else this.avisarEnjambre()
+      }
     } catch (e) {
       this.d.registrar?.(`Avance solo: falló al mirar: ${e instanceof Error ? e.message : String(e)}`)
-    } finally {
-      this.mirando = false
     }
+  }
+
+  /** Lo que muestra Proyectos del enjambre. */
+  estadoEnjambre(): EstadoEnjambre {
+    return {
+      activo: this.enjambreDesde !== null,
+      desde: this.enjambreDesde,
+      tope: this.enjambreTope,
+      trabajando: this.enCurso.size,
+      tomados: this.enjambreTomados,
+      fin: this.enjambreFin,
+    }
+  }
+
+  /** Si hay un enjambre lanzado (las copias en paralelo usan su tope mientras dura). */
+  get enjambreActivo(): boolean {
+    return this.enjambreDesde !== null
+  }
+
+  /**
+   * **Enjambre ahora** (T-197, D-284): lanza el avance en el momento, hasta su tope, y mira enseguida. Su ✕ lo termina:
+   * no toma nada más y lo que trabaja sigue hasta terminar (Frenar el avance, en cada tarjeta, lo detiene).
+   */
+  async enjambre(activo: boolean): Promise<EstadoEnjambre> {
+    if (!activo) {
+      if (this.enjambreDesde !== null) this.terminarEnjambre('a-mano')
+      return this.estadoEnjambre()
+    }
+    if (this.enjambreDesde !== null || this.cerrado) return this.estadoEnjambre()
+    this.enjambreDesde = this.ahora()
+    this.enjambreTomados = 0
+    this.enjambreTope = (await this.d.ajuste()).enjambre
+    this.enjambreFin = null
+    this.d.registrar?.(`Avance solo: enjambre lanzado, hasta ${this.enjambreTope} a la vez`)
+    this.avisarEnjambre()
+    // Mira enseguida, sin esperar: abrir las conversaciones tarda y el botón responde ya. Si justo estaba mirando (sin
+    // el enjambre), mira otra vez al terminar esa mirada.
+    const antes = this.mirada
+    void (antes ? antes.then(() => this.mirar()) : this.mirar())
+    return this.estadoEnjambre()
+  }
+
+  private terminarEnjambre(motivo: NonNullable<EstadoEnjambre['fin']>['motivo']): void {
+    this.enjambreDesde = null
+    this.enjambreFin = { cuando: this.ahora(), motivo, tomados: this.enjambreTomados }
+    this.d.registrar?.(`Avance solo: enjambre terminado (${motivo}), tomó ${this.enjambreTomados}`)
+    this.avisarEnjambre()
+  }
+
+  private avisarEnjambre(): void {
+    this.d.alEnjambre?.(this.estadoEnjambre())
   }
 
   /**
@@ -241,6 +318,7 @@ export class AvanceSolo {
       })
     }
     this.d.alCambio?.()
+    if (this.enjambreDesde !== null) this.avisarEnjambre()
     // La copia de un paso que terminó se junta y, si quedó todo juntado, se borra sola (D-274 › 6).
     for (const [lugar, t] of listos)
       if (t.copia)
@@ -260,15 +338,17 @@ export class AvanceSolo {
     }
   }
 
-  private async tomar(): Promise<void> {
-    if (this.d.quieto?.()) return
-    const ajuste = await this.d.ajuste()
+  /** Toma a lo sumo un paso; true si tomó uno (con el enjambre, mira si entra otro). */
+  private async tomar(): Promise<boolean> {
+    if (this.d.quieto?.()) return false
+    const guardado = await this.d.ajuste()
+    const ajuste = this.enjambreDesde !== null ? ajusteDelEnjambre(guardado) : guardado
     // Con un modelo de Codex elegido para el avance y Codex en la PC, va con Codex (D-252).
     const conCodex =
       esDeCodex(ajuste.modelo) && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
     const esperaClaude = this.ahora() < this.esperaHasta.claude
     const esperaCodex = this.ahora() < this.esperaHasta.codex
-    if (esperaClaude && (!conCodex || esperaCodex)) return
+    if (esperaClaude && (!conCodex || esperaCodex)) return false
     const condiciones = {
       ajuste,
       ahora: this.ahora(),
@@ -278,7 +358,7 @@ export class AvanceSolo {
     }
     const conocido = this.d.usoActual()
     // Con Codex, el uso de Claude no frena a todos: cada proyecto mira el de su IA al elegir.
-    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido })) return
+    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido })) return false
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
     const fila = await this.fila(ajuste)
@@ -309,19 +389,19 @@ export class AvanceSolo {
         ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
         : 100
     let elegido = elegir(conocidoLibre)
-    if (!elegido) return
+    if (!elegido) return false
     let uso: UsoSuscripcion | null = null
     if (iaDe(rutaDe(elegido)) === 'claude') {
       uso = await this.d.leerUso()
       const libre = disponible(uso, ajuste, this.ahora())
       // Sin uso de Claude, todavía puede ir un proyecto con Codex.
       elegido = elegir(libre === null || libre <= 0 ? 0 : libre)
-      if (!elegido) return
+      if (!elegido) return false
     }
     // Codex no necesita la sesión de Claude (su uso leído ya dice que tiene cuenta): sin ella, solo lo de Codex.
     if (iaDe(rutaDe(elegido)) === 'claude' && !(await this.d.sesionLista())) {
       elegido = conCodex ? elegir(0) : null
-      if (!elegido || iaDe(rutaDe(elegido)) !== 'codex') return
+      if (!elegido || iaDe(rutaDe(elegido)) !== 'codex') return false
     }
     const ia = iaDe(rutaDe(elegido))
     // Mientras leía, pudo volver el usuario o arrancar otra sesión.
@@ -333,8 +413,8 @@ export class AvanceSolo {
         uso: ia === 'claude' ? uso : null,
       })
     )
-      return
-    await this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
+      return false
+    return this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
   }
 
   /** La IA de cada proyecto de la fila (D-244). */
@@ -383,8 +463,14 @@ export class AvanceSolo {
       // Lo que se quedó sin uso no lo frenó nada del proyecto: se vuelve a tomar cuando se libera.
       if (m.momento !== 'avance' || !m.proyecto || m.agotado) continue
       const k = clave(m.proyecto.ruta, m.paso, m.proyecto.preguntas)
-      const cada = k === claveRevision(m.proyecto.ruta) ? REVISAR_CADA_MS : NO_REPETIR_MS
-      if (m.cuando >= ahora - cada) tomados.add(k)
+      const esRevision = k === claveRevision(m.proyecto.ruta)
+      // Con el enjambre, la revisión no espera el día: cuenta solo la que hizo este enjambre (D-284, la pasada de las
+      // ideas). Igual va solo si hay algo para revisar.
+      const desde =
+        esRevision && this.enjambreDesde !== null
+          ? Math.max(this.enjambreDesde, ahora - REVISAR_CADA_MS)
+          : ahora - (esRevision ? REVISAR_CADA_MS : NO_REPETIR_MS)
+      if (m.cuando >= desde) tomados.add(k)
     }
     const enMarcha = new Set(this.d.enMarcha().map(normal))
     const enCarpeta = new Map(
@@ -463,7 +549,7 @@ export class AvanceSolo {
     ajuste: AjusteAvance,
     ia: Ia,
     usoCodex: VentanaUso | null,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const cuando = this.ahora()
     const ruta = rutaDe(e)
     // La revisión y ponerse al día se anotan como un paso sin carpeta (D-193, T-188): así el aviso al volver los cuenta
@@ -525,8 +611,10 @@ export class AvanceSolo {
         `Avance solo: ${renglon.proyecto?.nombre} — no se pudo preparar la copia de ${paso?.frente}: ${fallo}`,
       )
       this.d.alCambio?.()
-      return
+      // Con el enjambre, que siga con otro: este ya quedó anotado como tomado.
+      return true
     }
+    if (this.enjambreDesde !== null) this.enjambreTomados++
     this.enCurso.set(lugar, {
       cuando,
       tamano: paso?.tamano ?? 'chico',
@@ -536,6 +624,8 @@ export class AvanceSolo {
       copia: enCopia,
     })
     this.ultimos.set(lugar, cuando)
+    // El botón del enjambre cuenta cuántas trabajan: al tomar cada una, no al final de la vuelta.
+    if (this.enjambreDesde !== null) this.avisarEnjambre()
     this.d.registrar?.(
       `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? ' en una copia' : ''}${ia === 'codex' ? ' con Codex' : ''}`,
     )
@@ -547,6 +637,7 @@ export class AvanceSolo {
       )
     })
     this.d.alCambio?.()
+    return true
   }
 }
 

@@ -143,6 +143,7 @@ test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar c
       frentesEnParalelo: false,
       nuevosApagados: false,
       modelo: null,
+      enjambre: 4,
     })
   await frentes.check()
   await aLaVez.scrollIntoViewIfNeeded()

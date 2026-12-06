@@ -934,6 +934,8 @@ export function registrarPuente(s: Servicios): Puente {
 
   const pendientes = new Pendientes(s.borradores, Date.now, docs)
 
+  // Mientras dura un enjambre (T-197, D-284), las copias usan su tope en vez de «A la vez»; lo sabe el avance, más abajo.
+  let enjambreActivo = (): boolean => false
   // En paralelo (T-157, D-254): los frentes que trabajan en una copia del proyecto mientras el usuario usa su chat.
   const enMarchaEn = (r: string) => conversaciones.enMarcha().some((x) => mismaRuta(x, r))
   const paralelo: Paralelo | null = s.copias
@@ -942,7 +944,10 @@ export function registrarPuente(s: Servicios): Puente {
         trabajando: enMarchaEn,
         mandar: (ruta, texto, nueva) =>
           conversaciones.seguir(ruta, nueva ? { nueva: true, texto } : { texto }),
-        aLaVez: async () => (await s.config.leer()).avanceSolo.aLaVez,
+        aLaVez: async () => {
+          const a = (await s.config.leer()).avanceSolo
+          return enjambreActivo() ? Math.max(a.aLaVez, a.enjambre) : a.aLaVez
+        },
         alCambio: (ruta) => enviar(CANALES.paraleloCambio, { ruta }),
         alJuntar: (ruta) =>
           void s.config.leer().then((cf) => {
@@ -1194,6 +1199,14 @@ export function registrarPuente(s: Servicios): Puente {
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
     quieto: () => apagado.estaArmado || cerrado.estaArmado || esperaActualizar(),
+    alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
+  })
+  enjambreActivo = () => avance.enjambreActivo
+  // El enjambre (T-197, D-284): **Enjambre ahora** en Proyectos lo lanza; su ✕ lo termina.
+  ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
+  ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown) => {
+    if (typeof activo !== 'boolean') throw new Error('ponerEnjambre: activo no es sí o no')
+    return avance.enjambre(activo)
   })
 
   /** Lo que muestra el arranque cambió: se manda a la ventana (una vez aunque lo pidan varios juntos). */
