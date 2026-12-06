@@ -33,7 +33,7 @@
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; ID-I4 probada en Q-198, calidad el 2026-11-17) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa de un enlace, T-76, se prueba en Q-429) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, la vista previa de un enlace (avance solo, T-76, D-293):** al pegar un enlace en una idea abierta, debajo aparece la tarjeta del sitio con su imagen, su título y su descripción, como en WhatsApp; la imagen queda guardada con la idea y se ve sin internet. Un clic abre el enlace y la ✕ la saca. Lo mirás en Q-429.
 **2026-12-06, las novedades de cada proyecto (avance solo, NV-I2):** cada proyecto con commits tiene la sección **Novedades** debajo de Diseño, con un punto mientras haya algo sin ver: lo que hizo la IA sola (con el robot) y lo que llegó de la otra PC, resaltado; lo de tu chat, ya visto. Un cambio se abre con su mensaje y **Ver en Git**. Lo mirás en Q-428.
 **2026-12-06, el celular, la parte de la PC (avance solo, D-292):** en Ajustes hay una pestaña **Celular**. Sin Tailscale dice qué falta; con él, **Emparejar un celular** muestra un QR y un código de seis letras por cinco minutos, con el nombre de tu PC debajo. El celular emparejado ya puede ver tu grilla por tu red privada, y **Quitar** le corta el acceso al instante. Probado con pedidos reales y con la app abierta; lo mirás en Q-427. La app del celular espera Q-413.
 **2026-12-06, el conector de Iridium (avance solo, D-290):** en cada conversación que abre Iridium, con Claude o con Codex, la IA tiene herramientas propias de Iridium: busca en la biblioteca por tema (sabiendo qué vale para el tipo del proyecto), lee una entrada y revisa los formatos con el control, sin abrir archivos. Probado con las dos de verdad; lo mirás en Q-425. **Y ya anota con él** (D-291): las preguntas, los trabajos y las decisiones las escribe Iridium con su número y su formato, sin pisar a otra IA que trabaje a la vez y solo si el control no tiene nada que decir; lo mirás en Q-426. T-118 hecho.
@@ -168,10 +169,17 @@
   - [ ] No aparecen los commits que solo traen respuestas
   - [ ] Al tocar un cambio se abre con el mensaje entero (las preguntas y los documentos como enlaces) y Ver en Git lleva a ese commit
   - [ ] Al salir y volver a entrar, el punto ya no está y nada sale resaltado
+- **Q-429 — Probá la vista previa de un enlace pegado en una idea**
+  Tipo: prueba · Frente: Ideas
+  Contexto: T-76 (D-293): al pegar una dirección en una idea abierta aparece debajo la tarjeta del sitio. Entra con la próxima versión armada (`scripts.md` › Armar la última versión). Reddit queda solo con su título: no le da la vista previa a programas que no conoce.
+  - [ ] Abrí una idea tuya en Ideas y pegá un enlace de GitHub o de YouTube: debajo de la etiqueta aparece la tarjeta con la imagen, el título y la descripción
+  - [ ] Cerrá la idea y volvé a abrirla: la tarjeta sigue ahí con su imagen
+  - [ ] Un clic en la tarjeta abre el enlace en el navegador
+  - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
 
 ## Próximo paso
-Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; lo que quedó suelto con D-283 (T-76, T-122 y la lista de skills).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y seis pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) y la IA anotando con el conector (Q-426).
+Lo que va solo, en este orden: del Núcleo las tarjetas con su nombre real al abrir (T-196); en Paridad, una IA por vez en la PC (T-166); la propuesta de T-165 en En paralelo; la definición de la Tienda; T-193 en Abrir; lo que quedó suelto con D-283 (T-122 y la lista de skills).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y cómo se ve tu tema en Ajustes, Q-418), preparar la PC y el celular para Android (Q-413) y siete pruebas: Ajustes › Celular (Q-427), el avance solo con dos frentes a la vez (Q-405), el cartel del enjambre (Q-423), «Poner en cola» (Q-422), la guía de la demo (Q-424) la IA anotando con el conector (Q-426) y la vista previa de un enlace en una idea (Q-429).
 
 ## Hitos con huecos aceptados
 - Hito 9: sin versión etiquetada ni `CHANGELOG.md`, por ahora (D-077).

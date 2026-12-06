@@ -76,6 +76,22 @@ En el mismo cambio, como pide el `CLAUDE.md` del proyecto:
 - El lector (`core/trabajo.ts`) suma `idea` y `enlace` a `ItemTrabajo`.
 - Reglas nuevas del control, cada una con su prueba: `Idea:` con un valor que no es `usuario`, `IA` ni `enlace`; `Idea: enlace` sin `Enlace:` o con algo que no es una dirección `http(s)`; una nota `docs/ideas/T-n.md` sin su `T-n` (por ejemplo, después de renumerar uno repetido: la IA tiene que renombrar la nota y su carpeta).
 
+## La vista previa de un enlace pegado (T-76)
+Al pegar una dirección sola en una idea abierta, además de la Etiqueta de enlace (PZ-14), Iridium trae debajo una tarjeta con la imagen, el título y la descripción del sitio (PZ-17), como WhatsApp o Reddit.
+- **En la nota** es una cita propia, después del párrafo del enlace, que la IA lee como Markdown:
+  ```
+  > [El título del sitio](https://ejemplo.com/pagina)
+  > La descripción, en un renglón.
+  > ![](T-n/AAAA-MM-DD-n.jpg)
+  ```
+  La descripción y la imagen son opcionales; los corchetes del título se escriben como paréntesis. Una cita que no empieza con un enlace solo sigue siendo texto. Al mover la idea, la imagen cambia de número como las demás.
+- **La imagen se guarda con la idea**, en `docs/ideas/T-n/` como una pegada, achicada a 640 px (PNG si venía en PNG, por la transparencia; si no, JPEG): la tarjeta se ve sin internet. Una que no se puede achicar (GIF, WebP) va tal cual si pesa hasta 1 MB; si no, la tarjeta va sin imagen.
+- **De dónde sale:** de la página que se pegó (`infra/vista-previa.ts`) se leen hasta 2 MB (YouTube pone sus etiquetas pasando los 850 KB), y de ahí las etiquetas `og:` de Open Graph, después las de Twitter y después el `<title>` y la descripción de siempre (`core/vista-previa.ts`). Sin título, va el sitio.
+- **La conexión (P2):** solo al sitio pegado y al de su imagen, sin cookies, con 8 s como mucho por pedido, la imagen hasta 5 MB y las redirecciones seguidas a mano (hasta cinco), cada una revisada: nunca a la PC ni a la red de la casa (`localhost`, `127.x`, `10.x`, `192.168.x`, `172.16–31.x`, `169.254.x`, la red de Tailscale, IPv6 locales), por nombre. Se presenta como «Iridium (vista previa de enlaces)»: Wikimedia frena al que finge ser un navegador. Reddit no da su vista previa a programas que no conoce: queda su título solo.
+- **En la hoja:** llega después de pegar y va debajo del párrafo del enlace; si el cursor seguía al final de ese párrafo, pasa a un renglón nuevo debajo de la tarjeta, como con una imagen. Un clic la abre; la ✕, al pasar el mouse, la saca de la nota. Una nota que termina en una imagen o una tarjeta se abre con un renglón vacío debajo, para seguir escribiendo (no se guarda).
+- **Si el sitio no da nada** (o no hay internet), no se escribe nada y queda la etiqueta sola, sin aviso: no es un error.
+- **Las pruebas** no salen a internet: `IRIDIUM_VISTA_PREVIA=falsa` es un sitio de prueba; con `IRIDIUM_DATOS` y sin la variable, ninguno. `tools/probar-vista-previa.ts` prueba sitios de verdad sin abrir la app.
+
 ## Las piezas del código
 | Pieza | Tipo | Qué hace |
 |---|---|---|

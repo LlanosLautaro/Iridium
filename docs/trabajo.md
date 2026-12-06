@@ -371,8 +371,9 @@ Revisada con la IA el 2026-11-16:
 - **Cómo sería:** una carpeta `Tema` en la carpeta Iridium (como `Ideas` y `Skills`), con `tema.css`, la guía y un `CLAUDE.md` que le dice a la IA qué puede tocar. En Ajustes › Apariencia: «Tema propio: activo», **Editar con la IA** (abre su conversación ahí), **Quitar** (vuelve al negro) y un aviso si un color no pasa el contraste. El cambio se ve al guardar, sin reiniciar. Chico a mediano: una o dos iteraciones, en el frente Apariencia y ajustes, después de Ideas.
 
 ## T-76 — La miniatura del sitio en un enlace pegado
-Estado: pendiente · Frente: Ideas · Idea: usuario · Fecha: 2026-11-17 · Origen: Q-189
+Estado: hecho · Frente: Ideas · Idea: usuario · Fecha: 2026-11-17 · Origen: Q-189
 Al pegar una dirección en una idea (y en el campo de arriba), además de la Etiqueta de enlace, una tarjeta con la imagen, el título y la descripción del sitio, como en WhatsApp o Reddit. Para eso Iridium tiene que bajar la página que se pegó (su vista previa: `og:image`, `og:title`) y guardar la imagen con la idea, para que se vea sin internet. Es una conexión al sitio que el usuario pegó, nada más (P2). Una iteración, después de ID-I4.
+Hecho el 2026-12-06 (D-293): al pegar una dirección en una idea abierta, debajo de la etiqueta aparece la tarjeta del sitio con su imagen, su título y su descripción; la imagen queda guardada con la idea, así que se ve sin internet, y un clic abre el enlace. Si el sitio no da nada, queda la etiqueta sola. En el campo de arriba, una dirección sola es un enlace para revisar, no una idea: su tarjeta queda como T-204. Se prueba en Q-429.
 
 ## T-77 — Los proyectos ordenados por el último cambio
 Estado: hecho · Frente: Inicio · Fecha: 2026-11-17 · Origen: R-80
@@ -1050,3 +1051,7 @@ Hecho el 2026-12-05: debajo de la cuenta de Claude, la de Codex con su estado y 
 ## T-203 — El enjambre dice por qué no tomó lo que hay
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen: el enjambre del 2026-12-05 a las 23:12
 Lanzado con el período de 5 horas al 65 %, tomó solo un paso chico de otro proyecto y dejó afuera los medianos y grandes de Iridium sin decir por qué (un mediano pide más del 40 % libre). El cartel del enjambre podría decir «N pasos esperan a que se libere el uso, a las HH:MM» y, si lo dejás, tomarlos solo cuando se libere.
+
+## T-204 — La vista previa en un enlace para revisar
+Estado: nueva · Idea: IA · Frente: Ideas · Fecha: 2026-12-06 · Origen: T-76
+T-76 la trajo a la nota de una idea abierta. En el campo de arriba, una dirección sola no es una idea sino un enlace para revisar (un renglón, sin nota): podría llevar la imagen chica del sitio a la izquierda y su título en lugar del nombre sacado de la dirección. Chico a mediano; necesita ver cómo queda en la lista.

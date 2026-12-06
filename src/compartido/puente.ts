@@ -11,7 +11,7 @@ import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
-import type { ImagenDelPortapapeles, ImagenPegada } from './notas'
+import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog, NovedadesProyecto } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
@@ -1425,6 +1425,7 @@ export const CANALES = {
   notaIdea: 'proyecto:nota-idea',
   guardarIdea: 'proyecto:guardar-idea',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
+  vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
   imagenDelPortapapeles: 'portapapeles:imagen',
   borrarIdea: 'proyecto:borrar-idea',
   moverIdea: 'proyecto:mover-idea',
@@ -1822,6 +1823,11 @@ export interface ApiIridium {
   guardarIdea(ruta: string, codigo: string, escrito: string): Promise<ResultadoIdea>
   /** Una imagen pegada en una idea abierta: `docs/ideas/T-n/AAAA-MM-DD-n.<ext>` (ID-2). */
   pegarImagenIdea(ruta: string, codigo: string, mime: string, base64: string): Promise<ImagenPegada>
+  /**
+   * La vista previa de un enlace pegado en una idea abierta (T-76): baja la página, lee su título, su descripción y su
+   * imagen, y guarda la imagen en `docs/ideas/T-n/`. Sin vista previa, `nada` (no escribe nada).
+   */
+  vistaDeEnlaceIdea(ruta: string, codigo: string, url: string): Promise<VistaDeEnlace>
   /** La imagen del portapapeles de Windows, para cuando el pegado no la trae a la ventana (Q-189). Solo lee. */
   imagenDelPortapapeles(): Promise<ImagenDelPortapapeles>
   /** Borra una idea del usuario o un enlace, con su nota y sus imágenes (ID-8). */

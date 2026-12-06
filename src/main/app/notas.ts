@@ -28,7 +28,9 @@ export async function imagenesDe(
   texto: string,
   valida: (ruta: string) => boolean,
 ): Promise<Record<string, string>> {
-  const rutas = leerNotas(texto).flatMap((b) => (b.tipo === 'imagen' ? [b.ruta] : []))
+  const rutas = leerNotas(texto).flatMap((b) =>
+    b.tipo === 'imagen' ? [b.ruta] : b.tipo === 'vista' && b.imagen ? [b.imagen] : [],
+  )
   return imagenesComoUrl(carpeta, rutas, valida)
 }
 

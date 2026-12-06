@@ -126,6 +126,8 @@
   --ancho-lista: 1080px; /* lo más ancho de una lista de renglones largos: las ideas (R-74) */
   --ancho-proyecto: 220px; /* lo más ancho de un proyecto en la barra de arriba; el nombre largo se corta */
   --ancho-globo: 280px; /* lo más ancho del texto de la «i» */
+  --ancho-vista: 480px; /* lo más ancho de la vista previa de un enlace en una nota (PZ-17) */
+  --ancho-vista-imagen: 120px; /* la imagen del sitio en la vista previa de un enlace (PZ-17) */
 
   /* Sombras: solo lo que flota */
   --sombra-menu: 0 0 0 1px #2a2a2d, 0 10px 28px #00000099; /* menús y listas que se abren */

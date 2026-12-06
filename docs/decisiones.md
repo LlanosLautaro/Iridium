@@ -216,6 +216,7 @@
 | D-207 | 2026-11-27 | framework (Abrir, T-87) | 10; frente Abrir, paso 7 (Q-323) | La actualización sola de una app instalada en varias PC es una guía del framework | vigente (precisa D-160) |
 | D-291 | 2026-12-06 | Biblioteca | PL-I7 | La IA anota preguntas, trabajos y decisiones con el conector, sin pisar a otra IA | vigente |
 | D-292 | 2026-12-06 | frente Android | AN-I1 (la parte de la PC) | Android: la parte de la PC — Quitar deja el servidor contestando «no emparejado» hasta cerrar Iridium, y el QR con qrcode-generator | vigente |
+| D-293 | 2026-12-06 | Ideas | 10; Ideas, T-76 | La vista previa de un enlace pegado: una cita en la nota y la imagen guardada con la idea | vigente |
 
 ---
 
@@ -4894,3 +4895,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que la app del celular sepa siempre por qué no entra (quitado, código vencido) en vez de ver una PC que no responde, sin abrir nada antes de que el usuario toque Emparejar.
 
 **Consecuencias:** `modulos/android/diseno-tecnico.md` lo dice en Emparejar y Seguridad. La app (siguiente paso de AN-I1) trata 401 «no-emparejado» como volver a Emparejar, 410 como código vencido, 400 «equivocado» como código mal escrito y 409 como «ya hay un celular».
+
+## D-293 — La vista previa de un enlace pegado: una cita en la nota y la imagen guardada con la idea
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Ideas
+- **Hito o paso:** 10; Ideas, T-76
+- **Estado:** vigente
+
+**Contexto:** T-76 (Q-189): al pegar una dirección en una idea, además de la Etiqueta de enlace, una tarjeta con la imagen, el título y la descripción del sitio, como en WhatsApp o Reddit, que se vea sin internet.
+
+**Opciones consideradas:**
+1. Guardar solo la dirección y bajar la vista cada vez que se abre la idea: no ocupa lugar, pero sin internet no se ve y cada apertura sale a internet
+2. Guardar la tarjeta en la nota y la imagen con la idea (elegida): se ve sin internet y la IA la lee como texto; ocupa unos KB por enlace
+
+**Decisión:** Iridium baja la vista previa una sola vez, al pegar. En la nota va como una cita propia debajo del párrafo del enlace (`> [título](url)`, `> descripción`, `> ![](T-n/archivo)`), y la imagen, achicada a 640 px, en `docs/ideas/T-n/` como una pegada. La conexión va solo al sitio pegado y al de su imagen, sin cookies, con 8 s y 5 MB como mucho, y ninguna redirección a la PC ni a la red de la casa; se presenta como «Iridium (vista previa de enlaces)», sin fingir ser un navegador. Si el sitio no da nada, queda la etiqueta sola, sin aviso. La tarjeta es una pieza nueva del sistema, PZ-17.
+
+**Motivo:** Es lo que pedía la idea (verse sin internet) y no hace falta otro formato que la IA no sepa leer: es Markdown. Fingir ser Chrome hacía que Wikimedia rechazara la imagen; con un nombre propio la da (probado con tools/probar-vista-previa.ts).
+
+**Consecuencias:** Reddit no da su vista previa a programas que no conoce: su tarjeta queda con el título «Reddit». El detalle, en `modulos/ideas/diseno-tecnico.md` › La vista previa de un enlace pegado; la seguridad, en `05-arquitectura.md`. Si se quiere la tarjeta en un enlace para revisar del campo de arriba, es otro trabajo.

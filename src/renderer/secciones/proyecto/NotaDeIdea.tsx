@@ -4,6 +4,8 @@
 // el portapapeles de Windows; sin ninguna, se dice qué trae (Q-189). Se pinta una vez al abrir; cada cambio sube como el
 // texto que guarda Iridium (el título en la primera línea), y quien la usa lo guarda un momento después.
 // Enter guarda y cierra la idea (`alListo`, sin cambiar su estado); Ctrl+Enter o Shift+Enter bajan de renglón (T-83, R-90).
+// Un enlace pegado solo trae debajo, cuando llega, la vista previa del sitio (PZ-17, T-76): Iridium baja la página y
+// guarda su imagen con la idea; si el sitio no da nada, queda la etiqueta sola, sin aviso.
 import {
   type ClipboardEvent,
   type DragEvent,
@@ -14,6 +16,7 @@ import {
   useState,
 } from 'react'
 import { bloquesDeIdea, escritoDeIdea } from '../../../compartido/ideas'
+import { esDireccion } from '../../../compartido/notas'
 import {
   abrirEnlace,
   base64De,
@@ -25,6 +28,7 @@ import {
   imagenesDelPegado,
   nodoImagen,
   nodoParrafo,
+  nodoVista,
   pegarTexto,
 } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
@@ -60,9 +64,15 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
       ...bloquesDeIdea(t, n).map((b) =>
         b.tipo === 'imagen'
           ? nodoImagen(b.ruta, im[b.ruta])
-          : nodoParrafo(b.tipo === 'parrafo' ? b.partes : [], icono),
+          : b.tipo === 'vista'
+            ? nodoVista(b, b.imagen ? im[b.imagen] : undefined, molde.current?.children[1] ?? null)
+            : nodoParrafo(b.tipo === 'parrafo' ? b.partes : [], icono),
       ),
     )
+    // Si termina en una imagen o una vista previa, un párrafo vacío debajo para poder seguir escribiendo ahí (T-76);
+    // vacío, no se guarda.
+    if (h.lastElementChild instanceof HTMLElement && h.lastElementChild.contentEditable === 'false')
+      h.append(nodoParrafo([], null))
     h.focus()
     if (h.firstChild) cursorAlFinal(h.firstChild)
   }, [])
@@ -100,6 +110,43 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     avisar()
   }
 
+  // La vista previa llega después de pegar: va debajo del párrafo del enlace, si el enlace sigue ahí y no la tiene.
+  const traerVista = async (url: string) => {
+    const r = await window.iridium.vistaDeEnlaceIdea(ruta, codigo, url).catch(() => null)
+    const h = editor.current
+    if (r?.tipo !== 'ok' || !h?.isConnected) return
+    const enlaces = [...h.querySelectorAll<HTMLElement>('a[data-url]')].filter((a) => a.dataset.url === url)
+    let bloque: Node | null = enlaces.at(-1) ?? null
+    while (bloque && bloque.parentNode !== h) bloque = bloque.parentNode
+    if (!(bloque instanceof HTMLElement)) return
+    const siguiente = bloque.nextElementSibling
+    if (
+      siguiente instanceof HTMLElement &&
+      siguiente.dataset.vista &&
+      JSON.parse(siguiente.dataset.vista).url === url
+    )
+      return
+    const tarjeta = nodoVista(r.vista, r.imagenUrl ?? undefined, molde.current?.children[1] ?? null)
+    // Si el cursor sigue al final del párrafo del enlace (no se escribió nada después), pasa a un párrafo nuevo debajo
+    // de la tarjeta, como con una imagen: así lo que se escriba no queda entre el enlace y su tarjeta.
+    const sel = getSelection()
+    const r0 = sel?.rangeCount ? sel.getRangeAt(0) : null
+    let alFinal = false
+    if (r0?.collapsed && bloque.contains(r0.startContainer)) {
+      const resto = document.createRange()
+      resto.setStart(r0.startContainer, r0.startOffset)
+      resto.setEndAfter(bloque.lastChild ?? bloque)
+      alFinal = resto.toString().trim() === ''
+    }
+    bloque.after(tarjeta)
+    if (alFinal) {
+      const sigue = nodoParrafo([], null)
+      tarjeta.after(sigue)
+      cursorAlFinal(sigue)
+    }
+    avisar()
+  }
+
   const deArchivos = (archivos: File[]) => archivos.map((a) => ({ mime: a.type, base64: () => base64De(a) }))
 
   // Lo que la ventana no ve (Q-189): la imagen, del portapapeles de Windows; sin ninguna, qué trae.
@@ -121,7 +168,12 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     e.preventDefault()
     const archivos = imagenesDelPegado(e.clipboardData)
     if (archivos.length) return void pegarImagenes(deArchivos(archivos))
-    if (pegarTexto(e, molde.current?.firstElementChild ?? null)) return avisar()
+    const pegado = e.clipboardData.getData('text/plain').trim()
+    if (pegarTexto(e, molde.current?.firstElementChild ?? null)) {
+      avisar()
+      if (esDireccion(pegado)) void traerVista(pegado)
+      return
+    }
     void pegarDelPortapapeles()
   }
 
@@ -143,7 +195,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
 
   // Apretar un enlace no mueve el cursor (la hoja se correría bajo el mouse); un clic lo abre en el navegador.
   const alApretar = (e: MouseEvent<HTMLDivElement>) => {
-    if (enlaceTocado(e.target)) e.preventDefault()
+    if (enlaceTocado(e.target) || (e.target as HTMLElement).closest('.nota-vista')) e.preventDefault()
   }
   const alTocar = (e: MouseEvent<HTMLDivElement>) => {
     // Un clic en una imagen la abre grande en el visor, también mientras se escribe la idea (R-122).
@@ -151,6 +203,18 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     if (img instanceof HTMLImageElement) {
       e.preventDefault()
       setEnVisor({ tipo: 'foto-leida', src: img.src, nombre: 'Imagen de la idea' })
+      return
+    }
+    // Un clic en una vista previa abre su enlace (PZ-17); su ✕ la saca de la nota.
+    const vista = (e.target as HTMLElement).closest<HTMLElement>('.nota-vista')
+    if (vista) {
+      e.preventDefault()
+      if ((e.target as HTMLElement).closest('.quitar')) {
+        vista.remove()
+        avisar()
+        return
+      }
+      if (/^https?:\/\//i.test(vista.title)) window.open(vista.title)
       return
     }
     const a = enlaceTocado(e.target)
@@ -163,6 +227,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     <>
       <span hidden ref={molde}>
         <Icono nombre="abrir" />
+        <Icono nombre="x" />
       </span>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/useSemanticElements: una nota con enlaces e imágenes no entra en un textarea; el clic solo abre los enlaces de adentro. */}
       <div

@@ -3,7 +3,7 @@
 // Pegar una dirección la vuelve una Etiqueta de enlace (PZ-14), pegar una imagen la guarda quien la usa, y el texto con
 // formato se pega como texto.
 import type { ClipboardEvent } from 'react'
-import { type Bloque, esDireccion, type Parte, verEnlace } from '../../compartido/notas'
+import { type Bloque, esDireccion, type Parte, type Vista, verEnlace } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 
 export function nodoEnlace(p: { texto: string | null; url: string }, icono: Element | null): HTMLElement {
@@ -55,6 +55,66 @@ export function nodoImagen(ruta: string, url: string | undefined): HTMLElement {
   return p
 }
 
+/**
+ * La vista previa de un enlace (PZ-17, T-76): la imagen del sitio, su título, su descripción y el sitio. Guarda lo que
+ * es en `data-vista` para leerla de vuelta tal cual.
+ */
+export function nodoVista(v: Vista, url: string | undefined, x: Element | null = null): HTMLElement {
+  const caja = document.createElement('div')
+  caja.className = 'nota-vista'
+  caja.contentEditable = 'false'
+  caja.title = v.url
+  caja.dataset.vista = JSON.stringify(v)
+  if (v.imagen && url) {
+    const img = document.createElement('img')
+    img.src = url
+    img.alt = ''
+    caja.append(img)
+  }
+  const texto = document.createElement('div')
+  texto.className = 'vista-texto'
+  const titulo = document.createElement('span')
+  titulo.className = 'vista-titulo'
+  titulo.textContent = v.titulo
+  texto.append(titulo)
+  if (v.descripcion) {
+    const d = document.createElement('span')
+    d.className = 'vista-descripcion'
+    d.textContent = v.descripcion
+    texto.append(d)
+  }
+  const sitio = document.createElement('span')
+  sitio.className = 'vista-sitio'
+  sitio.textContent = verEnlace({ texto: null, url: v.url }).sitio ?? v.url
+  texto.append(sitio)
+  caja.append(texto)
+  // La ✕ la saca de la nota (al pasar el mouse, como la de una Ficha).
+  const quitar = document.createElement('button')
+  quitar.type = 'button'
+  quitar.className = 'quitar'
+  quitar.title = 'Sacar la vista previa'
+  quitar.setAttribute('aria-label', 'Sacar la vista previa')
+  if (x) quitar.append(x.cloneNode(true))
+  caja.append(quitar)
+  return caja
+}
+
+function vistaDe(n: HTMLElement): Vista | null {
+  try {
+    const v = JSON.parse(n.dataset.vista ?? '') as Partial<Vista>
+    if (typeof v.url !== 'string' || typeof v.titulo !== 'string') return null
+    return {
+      tipo: 'vista',
+      url: v.url,
+      titulo: v.titulo,
+      descripcion: typeof v.descripcion === 'string' ? v.descripcion : null,
+      imagen: typeof v.imagen === 'string' ? v.imagen : null,
+    }
+  } catch {
+    return null
+  }
+}
+
 /** Las partes de un párrafo de la página: el texto, los saltos y los enlaces (lo demás, como su texto). */
 function partesDeNodo(nodo: Node, partes: Parte[]): void {
   for (const n of nodo.childNodes) {
@@ -76,7 +136,10 @@ export function bloquesDe(hoja: HTMLElement): Bloque[] {
     if (n instanceof HTMLElement && n.dataset.fecha) bloques.push({ tipo: 'fecha', fecha: n.dataset.fecha })
     else if (n instanceof HTMLElement && n.dataset.ruta)
       bloques.push({ tipo: 'imagen', ruta: n.dataset.ruta })
-    else {
+    else if (n instanceof HTMLElement && n.dataset.vista) {
+      const v = vistaDe(n)
+      if (v) bloques.push(v)
+    } else {
       const partes: Parte[] = []
       if (n.nodeType === Node.TEXT_NODE) partes.push({ tipo: 'texto', texto: n.textContent ?? '' })
       else partesDeNodo(n, partes)

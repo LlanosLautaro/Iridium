@@ -90,6 +90,7 @@ import { SubidaDeRespuestas } from '../app/subida'
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
+import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
@@ -136,7 +137,6 @@ import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { leerArchivoCopias, mismaRuta } from '../infra/copias'
-import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { listarDiseno } from '../infra/diseno/archivos'
 import type { CapturasMaquetas } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
@@ -148,6 +148,7 @@ import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import { abrirEnNavegador } from '../infra/navegador'
+import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
 import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
 import { leerImagenDelPortapapeles } from '../infra/portapapeles'
@@ -183,6 +184,7 @@ import {
   CodigoComentario,
   CodigoIdea,
   CommitPedido,
+  DireccionWeb,
   Documento,
   Escrito,
   EscritoConAdjuntos,
@@ -1951,6 +1953,15 @@ export function registrarPuente(s: Servicios): Puente {
         Mime.parse(mime),
         ImagenBase64.parse(datos),
       ),
+  )
+  // La vista previa de un enlace pegado (T-76): solo una dirección de internet; lo demás lo revisa al pedirla.
+  ipcMain.handle(CANALES.vistaDeEnlaceIdea, async (_, ruta: unknown, codigo: unknown, url: unknown) =>
+    vistaDeEnlaceIdea(
+      await lugar(ruta),
+      CodigoIdea.parse(codigo),
+      DireccionWeb.parse(url),
+      paraLaVista(s.fotos.imagenes),
+    ),
   )
   ipcMain.handle(CANALES.imagenDelPortapapeles, () => leerImagenDelPortapapeles())
   ipcMain.handle(CANALES.borrarIdea, async (_, ruta: unknown, codigo: unknown) =>

@@ -213,7 +213,8 @@ export function quitarIdea(texto: string, codigo: string): string | null {
  */
 export function notaConOtroCodigo(nota: string, de: string, a: string): string {
   return nota.replace(
-    new RegExp(`^(\\s*!\\[[^\\]]*\\]\\(<?)${de}/`, 'gm'),
+    // También la imagen de una vista previa (T-76), que va en la cita: `> ![](T-n/…)`.
+    new RegExp(`^(\\s*(?:>\\s?)?!\\[[^\\]]*\\]\\(<?)${de}/`, 'gm'),
     (_, inicio: string) => `${inicio}${a}/`,
   )
 }

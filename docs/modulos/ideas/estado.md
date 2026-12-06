@@ -1,9 +1,9 @@
 # Estado del módulo: Ideas
 
 **Tipo:** sección (las ideas y los enlaces para revisar de cada proyecto; D-127)
-**Última actualización:** 2026-11-27
+**Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css`
+**Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css` · `src/renderer/secciones/proyecto/NotaDeIdea.tsx` · `src/renderer/ui/hoja.ts` · `src/compartido/notas.ts` · `src/main/app/vista-previa.ts` · `src/main/core/vista-previa.ts` · `src/main/infra/vista-previa.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión) | este archivo |
 
 ## En qué estamos ahora
-La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) y el diseño técnico cerrado (D-130): cada idea es un `T-n` de `trabajo.md` con el campo `Idea:`, y la nota del usuario va en `docs/ideas/T-n.md`. Construcción en cuatro iteraciones; ID-I1 (Ideas en un proyecto) está hecha y probada (Q-181); ID-I2 (Revisar con la IA y Hablar de esta idea, que citan en la conversación sin enviar, D-131) está hecha y probada (Q-183); ID-I3 (la nota completa y Borrar) está probada (Q-189, Q-190). ID-I4 (las ideas sueltas del inicio, que reemplazan al bloc) está hecha y probada (Q-196, Q-198), con pegar imágenes también en el campo de arriba (R-87, R-88). **Módulo completo (2026-11-17):** la calidad está en la sección Calidad; el frente que sigue es el Mapa (D-140). La miniatura del sitio en un enlace pegado queda como T-76 y el estado «implementada» que anotaste, como T-78.
+La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) y el diseño técnico cerrado (D-130): cada idea es un `T-n` de `trabajo.md` con el campo `Idea:`, y la nota del usuario va en `docs/ideas/T-n.md`. Construcción en cuatro iteraciones; ID-I1 (Ideas en un proyecto) está hecha y probada (Q-181); ID-I2 (Revisar con la IA y Hablar de esta idea, que citan en la conversación sin enviar, D-131) está hecha y probada (Q-183); ID-I3 (la nota completa y Borrar) está probada (Q-189, Q-190). ID-I4 (las ideas sueltas del inicio, que reemplazan al bloc) está hecha y probada (Q-196, Q-198), con pegar imágenes también en el campo de arriba (R-87, R-88). **Módulo completo (2026-11-17):** la calidad está en la sección Calidad; el frente que sigue es el Mapa (D-140). La miniatura del sitio en un enlace pegado (T-76) está hecha desde el 2026-12-06 y se prueba en Q-429; su tarjeta en un enlace para revisar del campo de arriba es la idea T-204.
 
 ## Ruta
 - [x] Pensar las ideas como trabajo del proyecto
@@ -32,7 +32,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Probar Ideas con sus historias, una por una
 - [-] «Rechazada» en gris, no en rojo (T-109; deshecho en Q-315, D-204)
 - [x] Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea (T-83)
-- [ ] La miniatura del sitio en un enlace pegado (T-76, mediano, sola)
+- [x] La miniatura del sitio en un enlace pegado (T-76, Q-429)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -50,6 +50,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 
 ## Log de iteraciones
 ### En operación
+- **2026-12-06, T-76 (el avance solo, D-293):** al pegar una dirección sola en una idea abierta, debajo de la Etiqueta de enlace llega la vista previa del sitio, una pieza nueva (PZ-17, en las dos hojas de piezas, con `--ancho-vista` y `--ancho-vista-imagen`): la imagen a la izquierda, el título, la descripción y el sitio; un clic abre el enlace y la ✕, al pasar el mouse, la saca. En la nota va como una cita propia (`> [título](url)`, la descripción y `> ![](T-n/…)`), que la IA lee como Markdown; la imagen, achicada, queda en `docs/ideas/T-n/` y se ve sin internet; al mover la idea cambia de número como las demás. Iridium baja la página desde el proceso principal, sin cookies, con tiempo y tamaño máximos y sin redirecciones a la PC ni a la red de la casa; si el sitio no da nada, queda la etiqueta sola, sin aviso (`diseno-tecnico.md` › La vista previa de un enlace pegado). Dos arreglos de paso: lo que se escribe después de pegar va debajo de la tarjeta, y una nota que termina en una imagen o una tarjeta se abre con un renglón vacío debajo. Probado con sitios de verdad (`tools/probar-vista-previa.ts`): GitHub, YouTube, X, Wikipedia y Mercado Libre dan su tarjeta; Reddit, solo su título. Pruebas: `tests/t76-vista-previa.test.ts` (41: el formato ida y vuelta, leer la página, a qué direcciones se puede pedir, bajar con un sitio de prueba, la imagen, el caso de uso en el disco) y `tests/e2e/t76-vista-previa.spec.ts` (`IRIDIUM_VISTA_PREVIA=falsa`; capturas `test-results/t76-vista-previa.png` y `t76-quitar.png`). Verificado: `pnpm test`, `pnpm typecheck` y Playwright de Ideas (id1, in1 y t76, 11 de 11). El campo de arriba queda como T-204. Se prueba en Q-429.
 - **2026-11-27, Q-315 y Q-316:** T-83 probada, todo bien. T-109 deshecha: pediste volver al rojo («en rojo estaba bien»). «Rechazada» y su ícono van en rojo otra vez, en la app, en las dos maquetas y en `definicion.md` (D-204, reemplaza D-201); la prueba de Ideas ahora mide el rojo. Verificado: Playwright de Ideas 4/4, typecheck y lint.
 - **2026-11-27, T-83 (el avance solo, R-90):** en la nota de una idea abierta, Enter guarda lo escrito y cierra la idea, igual que Esc (`cerrar`: sin título no cierra y lo dice), sin cambiar su estado; Ctrl+Enter o Shift+Enter bajan de renglón (un párrafo nuevo, como hacía Enter); mientras se compone una letra, Enter es del compositor. Vale en Ideas de un proyecto y en las del inicio (es la misma nota). `ux.md` › ID-2 lo dice. Prueba: `tests/e2e/id1-ideas-proyecto.spec.ts` (Ctrl+Enter y Shift+Enter bajan de renglón; Enter cierra, la nota queda en el disco con el renglón nuevo y la idea sigue sin evaluar; captura `test-results/t83-enter.png`). Verificado: Playwright de Ideas (id1 e in1) 10/10, typecheck y lint. Se prueba en Q-316.
 - **2026-11-27, T-109 (el avance solo, D-201):** «Rechazada» y el ícono de una idea rechazada van en gris (`--texto-3`), con el título apagado como antes; el rojo queda para los errores (`06-ui.md`). Aprobada sigue en verde. Lo mismo en las maquetas `ideas-proyecto-c.html` e `ideas-inicio-c.html` y en `definicion.md`. Prueba: `tests/e2e/id1-ideas-proyecto.spec.ts` mide el color de la palabra y del ícono (el gris del texto apagado); captura `test-results/id1-ideas-lista.png`. Verificado: Playwright de Ideas 10/10, `tests/estilos.test.ts`, typecheck y lint. Se prueba en Q-315.
@@ -86,4 +87,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Módulo completo. Sigue T-76 (la miniatura del sitio, mediano). Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.
+Módulo completo; T-76 hecho, se prueba en Q-429 (lo que falle, como `T-n` del frente). Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.
