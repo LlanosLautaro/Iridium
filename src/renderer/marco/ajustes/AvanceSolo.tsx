@@ -48,11 +48,15 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
   const pide = gasto.porTamano.map(
     (p) => `${nombre(p.tamano)} ${p.reserva} %${p.medida ? '' : ' (sin medidas)'}`,
   )
+  // Lo medido es del plan de Claude de hoy (T-213): lo del otro plan queda guardado para cuando vuelvas a él.
+  const cuando = gasto.plan
+    ? `con tu plan ${gasto.plan.charAt(0).toUpperCase()}${gasto.plan.slice(1)} (los últimos 10 de cada tamaño; lo de otro plan queda guardado)`
+    : 'en los últimos 7 días'
   return (
     <div className="gasto-tamanos">
       <span className="expl">
-        Lo que gasta un paso solo, en los últimos 7 días: {partes.join(' · ')} del período. Cuenta solo los
-        que trabajaron sin otro a la vez y sin vos.
+        Lo que gasta un paso solo, {cuando}: {partes.join(' · ')} del período. Cuenta solo los que trabajaron
+        sin otro a la vez y sin vos.
       </span>
       <span className="expl">
         Para empezar uno, pide que quede libre del período: {pide.join(' · ')}. Con 3 pasos medidos, el doble

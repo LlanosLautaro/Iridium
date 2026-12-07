@@ -234,6 +234,7 @@
 | D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
 | D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
 | D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
+| D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
 
 ---
 
@@ -5242,3 +5243,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que un paso suelto no mueva la regla, que ningún tamaño quede imposible y que Codex no herede una escala que no es la suya.
 
 **Consecuencias:** Con la semana real (medianos de hasta unos 4 %), un mediano pide 10 % libre en vez de 40. Como los pasos viejos salen de los 7 días, sin avance un tiempo vuelve a los números fijos. Con el cambio de plan (T-213) lo medido cambia de escala. `core/tamanos.ts` › `reservasDe`; `core/avance.ts` › `RESERVA_SIN_MEDIDAS`; pruebas en `t122-tamanos.test.ts`, `fs2-avance.test.ts` y `fs1-avance.spec.ts`.
+
+## D-311 — Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-213
+- **Estado:** vigente
+
+**Contexto:** T-213 (de Q-432): el usuario pasa del plan de 20 USD al de 100 USD y puede volver; lo medido de cada tamaño (D-294) y lo que pide libre (D-299, D-310) cambia de escala con el plan. Hasta ahora salía de los últimos 7 días de `arranques.json`, sin saber el plan.
+
+**Opciones consideradas:**
+1. Plan de Claude Code (elegida): exacto y al instante; no distingue Max 5x de 20x
+2. Deducirlo de cuánto rinde el período: distinguiría los dos Max, pero tarda y se equivoca con pocos pasos
+
+**Decisión:** (1) El plan sale de lo que dice Claude Code de la cuenta («pro», «max»), sin preguntarle al usuario; mientras no lo dice, el del último paso anotado. Max de 100 y de 200 USD se llaman igual y cuentan como uno. (2) Cada paso del avance con Claude anota su plan. (3) Al terminar, lo que gastó un paso limpio queda recordado en `arranques.json` › `medidas`, que no se recorta a 7 días: los 10 más nuevos de cada plan y tamaño. (4) Lo medido y lo que pide libre usan solo lo del plan de hoy (los pasos de los 7 días y lo recordado, los 10 más nuevos de cada tamaño); reemplaza los «últimos 7 días» de D-310 › 1. (5) Los pasos de antes, sin plan, no cuentan para un plan conocido: con Max, se vuelve a medir desde cero (pide 10, 40 y 70 % hasta tener 3 pasos). (6) Ajustes › Capacidades › Avance solo dice «con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)».
+
+**Motivo:** Recordar el plan anterior obliga a guardar más allá de los 7 días; el plan que dice Claude Code es exacto para 20 contra 100 USD, mientras que deducirlo de cuánto rinde el período necesitaría semanas de medidas y se confunde con pasos raros.
+
+**Consecuencias:** Hasta 3 pasos medidos con Max, lo que pide libre vuelve a 10, 40 y 70 %. Si alguna vez se usa Max de 200 USD, se mezcla con el de 100. `core/tamanos.ts` › `planDeClaude`, `recordarMedidas`, `planParaMedir`; `infra/arranques.ts` › `plan` y `medidas`; pruebas en `t122-tamanos.test.ts`, `fs2-avance.test.ts` y `fs1-avance.spec.ts`.

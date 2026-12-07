@@ -645,6 +645,42 @@ describe('AvanceSolo', () => {
       await a.mirar()
       expect(arrancados).toHaveLength(0)
     })
+
+    // T-213: lo medido es del plan de Claude de hoy; lo del otro plan queda recordado.
+    it('con el plan Max, lo medido con Pro no cuenta; lo recordado de Max, sí, aunque sea de hace un mes', async () => {
+      const conPro = armar({ pasos: mediano, plan: () => 'max' })
+      for (const [i, g] of [3, 5, 4].entries()) await conPro.archivo.anotar({ ...medido(i, g), plan: 'pro' })
+      conPro.gastar(60)
+      await conPro.a.mirar()
+      expect(conPro.arrancados).toHaveLength(0)
+
+      const recordado = armar({ pasos: mediano, plan: () => 'max' })
+      const viejo = A_LAS_3 - 30 * 24 * HORA
+      await recordado.archivo.guardar({
+        medidas: [3, 5, 4].map((gasto, i) => ({
+          plan: 'max',
+          tamano: 'mediano' as const,
+          cuando: viejo + i,
+          gasto,
+        })),
+      })
+      recordado.gastar(60)
+      await recordado.a.mirar()
+      expect(recordado.arrancados.map((x) => x.texto)).toEqual([expect.stringContaining('«El mediano»')])
+    })
+
+    it('anota el plan al tomar un paso y, al terminar, recuerda lo que gastó con ese plan', async () => {
+      const { a, archivo, trabajando, pasar, gastar } = armar({ plan: () => 'max' })
+      await a.mirar()
+      expect((await archivo.leer()).momentos[0]?.plan).toBe('max')
+      gastar(3)
+      trabajando.clear()
+      pasar(MIN)
+      await a.mirar()
+      expect((await archivo.leer()).medidas).toEqual([
+        { plan: 'max', tamano: 'chico', cuando: A_LAS_3, gasto: 3 },
+      ])
+    })
   })
 })
 

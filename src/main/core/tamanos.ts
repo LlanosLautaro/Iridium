@@ -2,9 +2,10 @@
 // del período al empezar y al terminar cada paso), cuánto gasta de verdad un paso chico, uno mediano y uno grande, y si
 // eso coincide con lo que dice el framework (› La ruta de un frente: chico, menos de un cuarto del período; mediano,
 // hasta la mitad; grande, más). Y lo que el avance solo pide libre para empezar cada tamaño, que sale de lo medido
-// (D-299). Sin disco ni reloj.
+// (D-299). Lo medido se guarda por plan de Claude (T-213): al cambiar de plan, usa lo de ese plan sin olvidar el otro.
+// Sin disco ni reloj.
 import type { GastoDeUnTamano, GastoTamanos, TamanoPaso } from '../../compartido/puente'
-import type { RenglonArranque } from '../infra/arranques'
+import type { MedidaTamano, RenglonArranque } from '../infra/arranques'
 import { RESERVA_SIN_MEDIDAS, type Reservas } from './avance'
 
 /** Lo que el framework dice de cada tamaño, en % del período de 5 horas. */
@@ -21,6 +22,27 @@ export const MINIMO_PASOS = 3
 const SIN_FIN_MS = 3_600_000
 
 const ORDEN: readonly TamanoPaso[] = ['chico', 'mediano', 'grande']
+
+/** Cuántos pasos medidos de cada tamaño se recuerdan por plan (T-213): los más nuevos, sin importar cuándo. */
+export const MEDIDAS_POR_TAMANO = 10
+
+/**
+ * El plan de Claude, de lo que dice Claude Code de la cuenta (`subscriptionType`: «pro», «max», a veces «Claude Max»):
+ * en minúsculas y sin «Claude». Null si no lo dice. Max de 100 y de 200 USD se llaman igual: cuentan como uno.
+ */
+export function planDeClaude(suscripcion: string | null | undefined): string | null {
+  const p = (suscripcion ?? '')
+    .trim()
+    .replace(/^claude/i, '')
+    .trim()
+    .toLowerCase()
+  return p === '' ? null : p
+}
+
+/** Cómo se muestra un plan: «Pro», «Max». */
+export function nombreDelPlan(plan: string): string {
+  return plan.charAt(0).toUpperCase() + plan.slice(1)
+}
 
 /** Lo menos y lo más que pide libre un tamaño medido (D-299): con más de 90, un paso no empezaría nunca. */
 export const RESERVA_MINIMA = 10
@@ -58,7 +80,7 @@ export function reservasDe(g: GastoTamanos): Reservas {
 }
 
 /** Lo que gastó un paso del avance solo, o null si no sirve para medir (ver `gastoDeLosTamanos`). */
-function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
+export function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
   if (r.momento !== 'avance' || r.resultado !== 'arranco' || r.agotado || !r.paso) return null
   // Codex mide otra ventana (la del mes en la cuenta gratis): no se compara con el período de Claude.
   if (r.ia === 'codex') return null
@@ -106,22 +128,91 @@ function comoTamano(n: number): TamanoPaso {
 }
 
 /**
+ * Lo que se recuerda de lo medido (T-213): `medidas` con los pasos limpios de `momentos` que tienen plan, sin repetir,
+ * y solo los `MEDIDAS_POR_TAMANO` más nuevos de cada plan y tamaño. Los pasos de antes de T-213 no dicen su plan: no se
+ * recuerdan. Devuelve las mismas `medidas` si no cambió nada.
+ */
+export function recordarMedidas(
+  medidas: readonly MedidaTamano[],
+  momentos: readonly RenglonArranque[],
+): readonly MedidaTamano[] {
+  const ya = new Set(medidas.map((m) => `${m.plan}|${m.cuando}`))
+  const nuevas: MedidaTamano[] = []
+  for (const r of momentos) {
+    if (!r.plan || !r.paso || ya.has(`${r.plan}|${r.cuando}`)) continue
+    const gasto = gastoLimpio(r, momentos)
+    if (gasto === null) continue
+    nuevas.push({ plan: r.plan, tamano: r.paso.tamano, cuando: r.cuando, gasto })
+  }
+  if (nuevas.length === 0) return medidas
+  const todas = [...medidas, ...nuevas].sort((a, b) => a.cuando - b.cuando)
+  const cuenta = new Map<string, number>()
+  const quedan: MedidaTamano[] = []
+  for (let i = todas.length - 1; i >= 0; i--) {
+    const m = todas[i] as MedidaTamano
+    const k = `${m.plan}|${m.tamano}`
+    const c = cuenta.get(k) ?? 0
+    if (c >= MEDIDAS_POR_TAMANO) continue
+    cuenta.set(k, c + 1)
+    quedan.unshift(m)
+  }
+  return quedan
+}
+
+/** Con qué plan medir (T-213) y lo que se recuerda de cada plan. */
+export interface PlanDeLaMedida {
+  plan: string | null
+  medidas: readonly MedidaTamano[]
+}
+
+/** El plan para medir: el que dice Claude Code y, si todavía no lo dijo, el del último paso anotado con plan. */
+export function planParaMedir(
+  plan: string | null,
+  momentos: readonly RenglonArranque[],
+  medidas: readonly MedidaTamano[],
+): string | null {
+  if (plan) return plan
+  let ultimo: { cuando: number; plan: string } | null = null
+  for (const m of [...momentos, ...medidas])
+    if (m.plan && (ultimo === null || m.cuando > ultimo.cuando)) ultimo = { cuando: m.cuando, plan: m.plan }
+  return ultimo?.plan ?? null
+}
+
+/**
  * Lo que gastó cada tamaño, con los pasos del avance solo que sirven para medir: terminados, con el uso de antes y de
  * después, sin el usuario, sin otro paso del avance a la vez y sin que el período se reinicie en el medio. Lo de Codex no
  * cuenta. `aviso` es la frase para mostrar si algún tamaño, con al menos `MINIMO_PASOS`, gasta fuera de lo esperado;
  * `excedidos`, los pasos que gastaron más de lo que permite su tamaño (un mediano que se come el período entero).
+ *
+ * Con `porPlan` (T-213), solo lo de ese plan: los pasos de `momentos` anotados con él y lo recordado en `medidas`, los
+ * `MEDIDAS_POR_TAMANO` más nuevos de cada tamaño, sin importar cuándo. Con el plan desconocido (null), los pasos que no
+ * dicen plan, como antes. Sin `porPlan`, todos los de `momentos`.
  */
-export function gastoDeLosTamanos(momentos: readonly RenglonArranque[]): GastoTamanos {
-  const gastos: Record<TamanoPaso, number[]> = { chico: [], mediano: [], grande: [] }
+export function gastoDeLosTamanos(
+  momentos: readonly RenglonArranque[],
+  porPlan?: PlanDeLaMedida,
+): GastoTamanos {
+  const lista: { tamano: TamanoPaso; cuando: number; gasto: number }[] = []
   const excedidos: GastoTamanos['excedidos'] = []
-  let desde: number | null = null
+  const vistos = new Set<number>()
   for (const r of momentos) {
+    if (porPlan && (r.plan ?? null) !== porPlan.plan) continue
     const g = gastoLimpio(r, momentos)
     if (g === null || !r.paso) continue
-    gastos[r.paso.tamano].push(g)
-    desde = desde === null ? r.cuando : Math.min(desde, r.cuando)
+    lista.push({ tamano: r.paso.tamano, cuando: r.cuando, gasto: g })
+    vistos.add(r.cuando)
     if (r.paso.tamano !== 'grande' && g > ESPERADO[r.paso.tamano].hasta)
       excedidos.push({ cuando: r.cuando, texto: r.paso.texto, tamano: r.paso.tamano, gasto: g })
+  }
+  if (porPlan?.plan)
+    for (const m of porPlan.medidas) if (m.plan === porPlan.plan && !vistos.has(m.cuando)) lista.push(m)
+  const gastos: Record<TamanoPaso, number[]> = { chico: [], mediano: [], grande: [] }
+  let desde: number | null = null
+  for (const t of ORDEN) {
+    const deEse = lista.filter((x) => x.tamano === t).sort((a, b) => b.cuando - a.cuando)
+    const usados = porPlan ? deEse.slice(0, MEDIDAS_POR_TAMANO) : deEse
+    gastos[t] = usados.map((x) => x.gasto)
+    for (const x of usados) desde = desde === null ? x.cuando : Math.min(desde, x.cuando)
   }
   const medidos = ORDEN.map((t): Medido => {
     const xs = gastos[t]
@@ -145,5 +236,11 @@ export function gastoDeLosTamanos(momentos: readonly RenglonArranque[]): GastoTa
       : excedidos.length > 0
         ? `${excedidos.length === 1 ? 'Un paso gastó' : `${excedidos.length} pasos gastaron`} más de lo que permite su tamaño.`
         : null
-  return { porTamano, excedidos: excedidos.sort((a, b) => b.cuando - a.cuando), desde, aviso }
+  return {
+    porTamano,
+    excedidos: excedidos.sort((a, b) => b.cuando - a.cuando),
+    desde,
+    aviso,
+    plan: porPlan?.plan ?? null,
+  }
 }

@@ -208,7 +208,13 @@
   - [ ] Contestás, tocás Continuar y llega la prueba; Abrir la página abre la página que armó
   - [ ] Al enviar la prueba, la vuelta por Frentes, Ideas, Docs y Git con Continuar; Terminar y Quedármelo dejan el proyecto con la pastilla «demo»
   - [ ] En cada paso, la bolita recorre el borde de lo que hay que tocar y el globo no tapa lo que tenés que usar
+- **Q-450 — Probá que lo medido del avance solo va por plan de Claude**
+  Tipo: prueba · Frente: Frentes
+  Contexto: Con la versión nueva (`scripts.md` › Armar la última versión), después de una noche con el avance solo prendido. Detalle: D-311 y `modulos/frentes/estado.md` › Lo medido por plan.
+  - [ ] En Ajustes › Capacidades › Avance solo, debajo de los tamaños, dice «con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)»
+  - [ ] Los primeros días con Max, los tamaños con menos de 3 pasos dicen «(sin medidas)» y después pasan a su número
+  - [ ] Si volvés al plan de 20 USD, el texto dice «con tu plan Pro» y los números no se mezclan con los de Max
 
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, que lo medido se guarde por plan de Claude (T-213); en Demo, la versión grabada y los cortes (DE-I2, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y doce pruebas: la demo en vivo (Q-448), lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Demo, la versión grabada y los cortes (DE-I2, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y trece pruebas: lo medido por plan de Claude (Q-450), la demo en vivo (Q-448), lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

@@ -36,7 +36,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Probar el tablero con los frentes de verdad (T-112, Q-267)
   - [x] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, Q-432)
   - [x] Que lo que pide libre cada tamaño salga de lo medido (T-212, D-299, Q-447)
-  - [ ] Que la previsión se adapte al plan de Claude y recuerde el anterior (T-213, mediano, sola)
+  - [x] Que la previsión se adapte al plan de Claude y recuerde el anterior (T-213, D-311, Q-450)
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
@@ -129,6 +129,13 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - `core/tamanos.ts` › `reservasDe` (y `reserva`, `medida` en cada tamaño); `core/avance.ts` › `RESERVA_SIN_MEDIDAS`, `cabe`, `reservado` y `elegirPaso` con las reservas; `app/avance.ts` las calcula al armar la fila.
 - Pruebas: Vitest `t122-tamanos.test.ts` (3 nuevas) y `fs2-avance.test.ts` (3: sin medidas un mediano con 30 % libre no arranca; con medianos de hasta 5 % sí; con uno de 20 % no); Playwright `fs1-avance.spec.ts` (la línea en Capacidades, captura `t122-tamanos.png`). `pnpm test` (1896 pasan; las 3 que fallaron por tiempo pasan solas), typecheck, y Playwright `fs1-avance`, `fs2-avance`, `ar2-arranque`. Se prueba en Q-447.
 
+### Lo medido por plan de Claude (2026-12-07, T-213, D-311)
+- La tomó el avance solo. El plan sale de lo que dice Claude Code de la cuenta («pro», «max»; Max de 100 y 200 USD cuentan como uno); mientras no lo dice, el del último paso anotado. Cada paso con Claude anota su plan en `arranques.json`; al terminar, lo que gastó un paso limpio queda en `medidas`, que no vence a los 7 días: los 10 más nuevos de cada plan y tamaño.
+- Lo medido y lo que pide libre cada tamaño usan solo el plan de hoy: con Max no cuenta lo de Pro, y al volver a Pro se usa lo recordado de Pro aunque sea de hace un mes. Los pasos de antes, sin plan, no cuentan para un plan conocido: hasta 3 pasos con Max, pide 10, 40 y 70 %.
+- Ajustes › Capacidades › Avance solo: «Lo que gasta un paso solo, con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)».
+- `core/tamanos.ts` › `planDeClaude`, `recordarMedidas`, `planParaMedir` y `gastoDeLosTamanos` con el plan; `infra/arranques.ts` › `plan` y `medidas`; `app/avance.ts` y `app/arranque.ts` con `plan`; `ipc/puente.ts` › `planDelMotor`.
+- Pruebas: Vitest `t122-tamanos.test.ts` (7 nuevas), `fs2-avance.test.ts` (2: lo de Pro no cuenta con Max y lo recordado sí; anota el plan y lo recuerda al terminar), `ar1-arranque.test.ts` al día; Playwright `fs1-avance.spec.ts` (el texto del plan, con lo recordado de Pro sin contar; captura `t122-tamanos.png`). `pnpm test` (1937 pasan; las 3 que fallaron por tiempo pasan solas), typecheck, y Playwright `fs1-avance`, `fs2-avance`, `ar2-arranque` (11 pasan). Se prueba en Q-450.
+
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.
 
@@ -160,5 +167,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-T-213: que lo medido (y lo que pide libre cada tamaño, D-299, D-310) se guarde por plan de Claude. T-212 hecha; se prueba en Q-447. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-**Leer antes:** `modulos/frentes/estado.md` › Lo que pide libre cada tamaño; D-294, D-299, D-310; `trabajo.md` › T-213.
+Nada en la ruta: T-212 y T-213 hechas, se prueban en Q-447 y Q-450. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › Lo medido por plan de Claude; D-311.

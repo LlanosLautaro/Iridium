@@ -2,7 +2,14 @@
 // sirven para medir, la mediana de cada tamaño, el aviso cuando no coincide con el framework y los pasos excedidos.
 import { describe, expect, it } from 'vitest'
 import type { TamanoPaso } from '../src/compartido/puente'
-import { gastoDeLosTamanos, reservasDe } from '../src/main/core/tamanos'
+import {
+  gastoDeLosTamanos,
+  MEDIDAS_POR_TAMANO,
+  planDeClaude,
+  planParaMedir,
+  recordarMedidas,
+  reservasDe,
+} from '../src/main/core/tamanos'
 import type { RenglonArranque } from '../src/main/infra/arranques'
 
 const MIN = 60_000
@@ -193,5 +200,86 @@ describe('lo que pide libre cada tamaño', () => {
       paso('grande', 0, 40),
     ])
     expect(reservasDe(g)).toEqual({ chico: 24, mediano: 24, grande: 90 })
+  })
+})
+
+// T-213: lo medido se guarda por plan de Claude; al cambiar de plan usa lo de ese plan sin olvidar el otro.
+describe('lo medido por plan de Claude', () => {
+  const pro = (t: TamanoPaso, a: number, d: number) => paso(t, a, d, { plan: 'pro' })
+  const max = (t: TamanoPaso, a: number, d: number) => paso(t, a, d, { plan: 'max' })
+
+  it('el plan sale de lo que dice Claude Code de la cuenta', () => {
+    expect(planDeClaude('max')).toBe('max')
+    expect(planDeClaude('Claude Pro')).toBe('pro')
+    expect(planDeClaude(' MAX ')).toBe('max')
+    expect(planDeClaude(null)).toBeNull()
+    expect(planDeClaude('')).toBeNull()
+  })
+
+  it('con el plan de hoy, solo cuentan los pasos de ese plan', () => {
+    const momentos = [
+      pro('mediano', 0, 20),
+      pro('mediano', 0, 18),
+      pro('mediano', 0, 22),
+      max('mediano', 0, 4),
+    ]
+    const g = gastoDeLosTamanos(momentos, { plan: 'max', medidas: [] })
+    expect(del(g, 'mediano')).toMatchObject({ pasos: 1, medida: false, reserva: 40 })
+    expect(g.plan).toBe('max')
+    const p = gastoDeLosTamanos(momentos, { plan: 'pro', medidas: [] })
+    expect(del(p, 'mediano')).toMatchObject({ pasos: 3, medida: true, reserva: 44 })
+  })
+
+  it('los pasos de antes, sin plan, no cuentan para un plan conocido; con el plan desconocido, sí', () => {
+    const momentos = [paso('chico', 0, 3), paso('chico', 0, 4), paso('chico', 0, 6)]
+    expect(del(gastoDeLosTamanos(momentos, { plan: 'max', medidas: [] }), 'chico')?.pasos).toBe(0)
+    expect(del(gastoDeLosTamanos(momentos, { plan: null, medidas: [] }), 'chico')).toMatchObject({
+      pasos: 3,
+      reserva: 12,
+      medida: true,
+    })
+  })
+
+  it('recuerda lo medido de cada plan más allá de los 7 días y vuelve a usarlo al volver al plan', () => {
+    // Un mes con Pro: medianos de hasta 20 %. Esos pasos ya salieron de `momentos` (7 días), pero quedan recordados.
+    const conPro = [pro('mediano', 0, 15), pro('mediano', 0, 20), pro('mediano', 0, 12)]
+    const recordadas = recordarMedidas([], conPro)
+    expect(recordadas).toHaveLength(3)
+    // Después, una semana con Max: medianos de 4 %.
+    const conMax = [max('mediano', 0, 3), max('mediano', 0, 4), max('mediano', 0, 2)]
+    const todas = recordarMedidas(recordadas, conMax)
+    expect(todas).toHaveLength(6)
+    // Con Max, pide 10 % (el doble de 4, con el mínimo); con Pro de vuelta y sin pasos nuevos, lo recordado: 40 %.
+    expect(reservasDe(gastoDeLosTamanos(conMax, { plan: 'max', medidas: todas })).mediano).toBe(10)
+    const deVuelta = gastoDeLosTamanos([], { plan: 'pro', medidas: todas })
+    expect(del(deVuelta, 'mediano')).toMatchObject({ pasos: 3, maximo: 20, reserva: 40, medida: true })
+  })
+
+  it('no recuerda dos veces el mismo paso, ni los que no sirven, ni los que no dicen plan', () => {
+    const uno = pro('chico', 0, 2)
+    const m = recordarMedidas(
+      [],
+      [uno, paso('chico', 0, 3), pro('chico', 0, 1)].concat([{ ...pro('chico', 0, 5), agotado: true }]),
+    )
+    expect(m).toHaveLength(2)
+    expect(recordarMedidas(m, [uno])).toBe(m)
+  })
+
+  it(`guarda los ${MEDIDAS_POR_TAMANO} más nuevos de cada plan y tamaño`, () => {
+    const muchos = Array.from({ length: 14 }, (_, i) => pro('chico', 0, i + 1))
+    const m = recordarMedidas([], [...muchos, max('chico', 0, 1)])
+    expect(m.filter((x) => x.plan === 'pro')).toHaveLength(MEDIDAS_POR_TAMANO)
+    expect(m.filter((x) => x.plan === 'pro').map((x) => x.gasto)).toEqual([5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+    expect(m.filter((x) => x.plan === 'max')).toHaveLength(1)
+    // Lo recordado y lo de los 7 días juntos: los 10 más nuevos, sin contar dos veces el mismo paso.
+    const g = gastoDeLosTamanos(muchos, { plan: 'pro', medidas: m })
+    expect(del(g, 'chico')).toMatchObject({ pasos: MEDIDAS_POR_TAMANO, maximo: 14 })
+  })
+
+  it('sin el plan de la cuenta, mide con el del último paso que lo anotó', () => {
+    const momentos = [pro('chico', 0, 1), max('chico', 0, 1)]
+    expect(planParaMedir(null, momentos, [])).toBe('max')
+    expect(planParaMedir('pro', momentos, [])).toBe('pro')
+    expect(planParaMedir(null, [], [])).toBeNull()
   })
 })

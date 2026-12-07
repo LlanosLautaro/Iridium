@@ -353,6 +353,8 @@ export interface GastoTamanos {
   desde: number | null
   /** La frase del aviso si algún tamaño no coincide; null si coinciden o no hay con qué medir. */
   aviso: string | null
+  /** El plan de Claude de lo medido («pro», «max»; T-213); null si no se sabe. */
+  plan: string | null
 }
 
 /** Lo más largo que puede ser cada texto de Ajustes. */

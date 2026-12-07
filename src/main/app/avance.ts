@@ -45,7 +45,7 @@ import {
   vaEnLugar,
 } from '../core/avance'
 import { LINEA_DEPENDENCIAS } from '../core/paralelo'
-import { gastoDeLosTamanos, reservasDe } from '../core/tamanos'
+import { gastoDeLosTamanos, planParaMedir, recordarMedidas, reservasDe } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
@@ -85,6 +85,11 @@ export interface DependenciasAvance {
   usadoEnIridium?: (ruta: string) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
+  /**
+   * El plan de Claude de la cuenta («pro», «max»; `core/tamanos` › `planDeClaude`), null si no se sabe todavía (T-213):
+   * cada paso lo anota y lo que pide libre cada tamaño sale de lo medido con ese plan. Sin esto, de todo lo medido.
+   */
+  plan?: () => string | null
   /**
    * Con qué IA trabaja el proyecto (OA-I2): la del modelo elegido para el avance solo (D-252), si Codex lo ofrece hoy.
    * Sin esto, o con un modelo de Claude, todo va con Claude.
@@ -341,6 +346,10 @@ export class AvanceSolo {
           : {}),
       })
     }
+    // Lo medido de los que terminaron queda recordado por plan (T-213): sobrevive a los 7 días de `momentos`.
+    const datos = await this.d.archivo.leer()
+    const medidas = recordarMedidas(datos.medidas, datos.momentos)
+    if (medidas !== datos.medidas) await this.d.archivo.guardar({ medidas: [...medidas] }).catch(() => {})
     this.d.alCambio?.()
     if (this.enjambreDesde !== null) this.avisarEnjambre()
     // La copia de un paso que terminó se junta y, si quedó todo juntado, se borra sola (D-274 › 6).
@@ -486,7 +495,7 @@ export class AvanceSolo {
       this.d.pasos(),
       this.d.revisiones?.() ?? Promise.resolve([]),
       this.d.alDia?.().catch(() => []) ?? Promise.resolve([]),
-      this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[], revisados: [] })),
+      this.d.archivo.leer().catch(() => ({ momentos: [] as RenglonArranque[], revisados: [], medidas: [] })),
       this.d.paralelo?.().catch(() => null) ?? Promise.resolve(null),
     ])
     const ahora = this.ahora()
@@ -583,8 +592,15 @@ export class AvanceSolo {
         .map((r) => sinRevisar(r, revisadosDe(r.ruta))),
       alDia: alDia.filter((a) => enCarpetaLibre(a.ruta) && !apagado(apagados, a.ruta)),
       tomados,
-      // Lo que pide libre cada tamaño sale de lo que gastaron los pasos de los últimos 7 días (D-299).
-      reservas: reservasDe(gastoDeLosTamanos(datos.momentos)),
+      // Lo que pide libre cada tamaño sale de lo que gastaron los pasos (D-299), los del plan de Claude de hoy (T-213).
+      reservas: reservasDe(
+        gastoDeLosTamanos(
+          datos.momentos,
+          this.d.plan
+            ? { plan: planParaMedir(this.d.plan(), datos.momentos, datos.medidas), medidas: datos.medidas }
+            : undefined,
+        ),
+      ),
     }
   }
 
@@ -646,6 +662,8 @@ export class AvanceSolo {
       ausente: ausente(this.d.segundosSinUsar(), ajuste, this.d.sinUsarS),
       ...(paso ? { paso } : {}),
       ...(ia === 'codex' ? { ia } : {}),
+      // Con qué plan de Claude trabajó (T-213): lo que gaste se mide con ese plan.
+      ...(ia === 'claude' && this.d.plan?.() ? { plan: this.d.plan() as string } : {}),
       ...(enCopia && fallo === null ? { copia: lugar } : {}),
       uso: { antes: ia === 'codex' ? usoCodexAnotado(usoCodex) : usoAnotado(uso), despues: null },
     }

@@ -20,7 +20,7 @@ import {
   pendienteAlAbrir,
   proximoMomento,
 } from '../core/arranque'
-import { gastoDeLosTamanos } from '../core/tamanos'
+import { gastoDeLosTamanos, planParaMedir } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 
 /**
@@ -57,6 +57,8 @@ export interface DependenciasArranque {
   copiaSinJuntar?: (carpeta: string) => boolean
   /** La PC se apaga o Iridium se cierra al terminar (Q-404): no abre una conversación nueva que lo demore. */
   quieto?: () => boolean
+  /** El plan de Claude de la cuenta (T-213): Ajustes muestra lo medido con ese plan. Sin esto, todo lo medido. */
+  plan?: () => string | null
 }
 
 /** La conversación de un arranque según `sesiones.json`: cómo terminó su último turno y las preguntas que dejó. */
@@ -150,7 +152,7 @@ export class Arranque {
   async estado(): Promise<EstadoArranque> {
     const [ajuste, datos] = await Promise.all([
       this.d.ajuste(),
-      this.d.archivo.leer().catch(() => ({ momentos: [], vistoHasta: null, armados: [] })),
+      this.d.archivo.leer().catch(() => ({ momentos: [], vistoHasta: null, armados: [], medidas: [] })),
     ])
     const vista = (r: RenglonArranque) => this.vista(r)
     const semana = await Promise.all([...datos.momentos].sort((a, b) => b.cuando - a.cuando).map(vista))
@@ -176,7 +178,12 @@ export class Arranque {
           resultado: a.resultado,
           motivo: a.motivo ?? null,
         })),
-      tamanos: gastoDeLosTamanos(datos.momentos),
+      tamanos: gastoDeLosTamanos(
+        datos.momentos,
+        this.d.plan
+          ? { plan: planParaMedir(this.d.plan(), datos.momentos, datos.medidas), medidas: datos.medidas }
+          : undefined,
+      ),
     }
   }
 

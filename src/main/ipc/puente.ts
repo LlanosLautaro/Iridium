@@ -110,6 +110,7 @@ import {
   instruccionGeneral,
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
+import { planDeClaude } from '../core/tamanos'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -396,6 +397,9 @@ export function registrarPuente(s: Servicios): Puente {
   /** Mientras se muda, listar no crea carpetas: la mudanza las encontraría ocupadas. */
   let mudando = false
   let estadoMotor: EstadoMotor = { tipo: 'verificando' }
+
+  /** El plan de Claude de la cuenta, de lo que dice Claude Code (T-213); null mientras no lo dice. */
+  const planDelMotor = () => (estadoMotor.tipo === 'listo' ? planDeClaude(estadoMotor.suscripcion) : null)
 
   const enviar = (canal: string, dato: unknown) => {
     const v = s.ventana()
@@ -1186,6 +1190,7 @@ export function registrarPuente(s: Servicios): Puente {
       await sincronia.alDia(ruta)
       return conversaciones.seguir(ruta, { nueva: true }, { arranque: marca })
     },
+    plan: () => planDelMotor(),
     archivo: s.arranques,
     segundosSinUsar: () => s.segundosSinUso(),
     registrar: (t) => s.registro.escribir(t),
@@ -1315,6 +1320,7 @@ export function registrarPuente(s: Servicios): Puente {
       const e = await motorListo()
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
+    plan: () => planDelMotor(),
     // Con qué IA (OA-I2, D-252): la del modelo elegido para el avance, igual en todos los proyectos.
     iaDelProyecto: async () => (esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'),
     ...(s.cuentaCodex

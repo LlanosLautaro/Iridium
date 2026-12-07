@@ -233,6 +233,8 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
     termino: ahora - en * MIN + dura * MIN,
     ausente: true,
     ausenteAlTerminar: true,
+    // El motor falso dice plan Max (T-213): lo medido se cuenta con ese plan.
+    plan: 'max',
   })
   await writeFile(
     join(datos, 'arranques.json'),
@@ -247,6 +249,13 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
         paso(120, 'chico', 9, 10),
         paso(115, 'chico', 10, 12),
       ],
+      // Lo recordado de un mes con Pro (T-213): medianos de 20 %, que con Max no cuentan.
+      medidas: [1, 2, 3].map((i) => ({
+        plan: 'pro',
+        tamano: 'mediano',
+        cuando: ahora - 40 * 24 * 60 * MIN + i,
+        gasto: 20,
+      })),
     }),
   )
   await writeFile(
@@ -278,6 +287,9 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   const dialogo = win.getByRole('dialog')
   await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
   const gasto = dialogo.locator('.gasto-tamanos')
+  await expect(gasto).toContainText(
+    'con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)',
+  )
   await expect(gasto).toContainText('medianos 3 % (3 pasos)')
   await expect(gasto.locator('.expl').first()).not.toContainText('chicos')
   // Lo que pide libre cada tamaño (T-212, D-299): los medianos gastaron hasta 4 %, piden el mínimo, 10.

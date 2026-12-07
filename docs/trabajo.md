@@ -1101,8 +1101,9 @@ D-299: el doble del máximo medido de cada tamaño, nunca menos de 10 %; sin med
 Hecho el 2026-12-07 (D-310): con 3 pasos medidos, entre 10 y 90 %; Codex sigue con los números fijos; Ajustes muestra lo que pide cada tamaño. Se prueba en Q-447.
 
 ## T-213 — La previsión se adapta al plan de Claude
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-432
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-432
 El usuario pasó al plan de 100 USD y probablemente vuelva al de 20 USD el mes que sigue. Lo medido de cada tamaño (y lo que pide libre, D-299) se guarda por plan: al cambiar de plan, la previsión usa lo de ese plan sin olvidar el otro. El plan se reconoce solo (por cuánto rinde el período de 5 horas o lo que diga Claude Code), sin pedírselo al usuario.
+Hecho el 2026-12-07 (D-311): el plan sale de Claude Code; lo medido se recuerda por plan, los últimos 10 pasos de cada tamaño, sin vencer. Se prueba en Q-450.
 
 ## T-214 — Novedades igual al cartel «Mientras no estabas»
 Estado: hecho · Frente: Novedades · Fecha: 2026-12-06 · Origen: Q-428

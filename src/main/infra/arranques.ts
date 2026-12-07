@@ -41,6 +41,8 @@ const Renglon = z.object({
     .catch(undefined),
   /** Lo tomó el avance solo con Codex (D-244): el uso es el de Codex (su ventana, como período). Sin esto, Claude. */
   ia: z.literal('codex').optional().catch(undefined),
+  /** El plan de Claude con el que trabajó un paso del avance solo («pro», «max»; T-213): lo medido se guarda por plan. */
+  plan: z.string().optional().catch(undefined),
   /** La carpeta de la copia donde trabajó un paso del avance en paralelo (D-274 › 5); `proyecto.ruta` sigue siendo la del proyecto. */
   copia: z.string().optional().catch(undefined),
   /** El uso al empezar y al terminar (% del período y de la semana): lo gastado, para compararlo con el tamaño. */
@@ -75,6 +77,18 @@ export type ArmadoSinUsar = z.infer<typeof Armado>
 const Revisado = z.object({ ruta: z.string(), clave: z.string(), cuando: z.number() })
 export type Revisado = z.infer<typeof Revisado>
 
+/**
+ * Lo que gastó un paso limpio del avance solo, recordado por plan de Claude (T-213): no se recorta a 7 días, así al
+ * volver a un plan se usa lo que se midió con él. Se guardan los 10 más nuevos de cada plan y tamaño (`core/tamanos`).
+ */
+const MedidaTamano = z.object({
+  plan: z.string(),
+  tamano: z.enum(['chico', 'mediano', 'grande']),
+  cuando: z.number(),
+  gasto: z.number(),
+})
+export type MedidaTamano = z.infer<typeof MedidaTamano>
+
 /** Cuántos revisados se guardan, como mucho (los más viejos se van). */
 const MAX_REVISADOS = 3000
 
@@ -89,6 +103,8 @@ const Archivo = z.object({
   armados: z.array(Armado.catch(() => null as unknown as ArmadoSinUsar)).catch([]),
   /** Lo que ya revisó el avance solo (Q-419); no se recorta a 7 días. Falta en los archivos de antes. */
   revisados: z.array(Revisado.catch(() => null as unknown as Revisado)).catch([]),
+  /** Lo medido de cada tamaño por plan (T-213); no se recorta a 7 días. Falta en los archivos de antes. */
+  medidas: z.array(MedidaTamano.catch(() => null as unknown as MedidaTamano)).catch([]),
 })
 export type DatosArranques = z.infer<typeof Archivo>
 
@@ -99,6 +115,7 @@ const VACIO: DatosArranques = {
   momentos: [],
   armados: [],
   revisados: [],
+  medidas: [],
 }
 
 export class ArchivoArranques {
@@ -116,6 +133,7 @@ export class ArchivoArranques {
           momentos: leido.momentos.filter(Boolean),
           armados: leido.armados.filter(Boolean),
           revisados: leido.revisados.filter(Boolean),
+          medidas: leido.medidas.filter(Boolean),
         }
       : { ...VACIO }
     return this.actual
