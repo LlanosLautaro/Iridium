@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-06 · Toda app de escritorio se pone al día sola
+**Framework:** 2026-12-07 · Las versiones que se publican pasan el repaso de privacidad
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.

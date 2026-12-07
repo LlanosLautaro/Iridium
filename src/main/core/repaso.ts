@@ -3,7 +3,8 @@
 // correo, los nombres de sus otros proyectos y formas de clave. Puro: lo que se busca lo arma quien llama
 // (`tools/repaso.ts`) y no sale de la PC. El resultado nunca lleva el texto encontrado, solo el tipo, el archivo y
 // cuántas veces (`modulos/tienda/diseno-tecnico.md` › El repaso de privacidad).
-import { tieneClaves } from './github'
+// Con la extensión: `tools/publicar.ts` y `tools/armado.ts` lo cargan con Node solo, que no la adivina.
+import { tieneClaves } from './github.ts'
 
 export type TipoDeHallazgo =
   | 'carpeta-proyectos'

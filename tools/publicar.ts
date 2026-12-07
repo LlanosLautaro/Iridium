@@ -9,15 +9,19 @@
 // sin cambiar la app de uso diario.
 // Antes de subir nada, repasa lo armado y las notas (T-205, `tools/repaso.ts`): si llevan la carpeta de proyectos, la
 // de tu usuario, tu correo, el nombre de otro proyecto o una clave, no publica y dice qué y dónde (nunca el texto).
-// Con `--repaso`, solo eso. Los nombres de otros proyectos en las notas se tapan («otro proyecto»).
+// Y antes de crear la versión, el mismo repaso que cualquier app que publica (D-304, la receta
+// `recetas/actualizacion-sola.md`): `iridium-repaso` sobre el instalador ya armado, que mira también adentro de los
+// `.exe` y los archivos con claves; si frena o no pudo repasar, no publica y termina con error.
+// Con `--repaso`, solo los dos repasos (arma el instalador y no sube nada). Los nombres de otros proyectos en las
+// notas se tapan («otro proyecto»).
 // La sesión de GitHub es la de git (D-081): si no hay, git abre su ventana.
 // Uso: node --experimental-strip-types tools/publicar.ts [--repo dueño/nombre] [--commit c] [--desde carpeta]
 //      [--version número] [--repaso]
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, delimiter, join } from 'node:path'
 import { VERSIONES_PUBLICADAS, versionesParaBorrar } from '../src/compartido/versiones.ts'
 import { describirHallazgo } from '../src/main/core/repaso.ts'
 import { armarInstalador, versionDeApp } from './instalador.ts'
@@ -78,8 +82,34 @@ if (frenan.length)
   throw new Error(
     `No se publica: lo armado lleva algo privado (${frenan.length} ${frenan.length === 1 ? 'lugar' : 'lugares'}, arriba). Sacalo del código, commitealo y armá de nuevo.`,
   )
+
+/**
+ * El repaso del instalador que se va a subir (D-304), con el comando `iridium-repaso`: el que lleva la app que se
+ * publica (con su 7-Zip al lado) o, si se armó antes de tenerlo, el que Iridium deja en su carpeta de herramientas
+ * (en el PATH de lo que corre). Si frena (1) o no pudo repasar (2), tira: no se publica.
+ */
+function repasarInstalador(exe: string): void {
+  const repaso = [
+    join(app, 'resources', 'tienda', 'iridium-repaso.mjs'),
+    ...(process.env.PATH ?? '').split(delimiter).map((d) => join(d, 'repaso', 'iridium-repaso.mjs')),
+  ].find((f) => existsSync(f))
+  if (!repaso)
+    throw new Error('No está el repaso de privacidad de Iridium (iridium-repaso): armá la app de nuevo.')
+  const r = spawnSync(process.execPath, [repaso, exe, '--notas', mensaje, '--repo', process.cwd()], {
+    stdio: 'inherit',
+  })
+  if (r.status !== 0) throw new Error('No se publica: mirá arriba lo que encontró el repaso del instalador.')
+}
+
 if (process.argv.includes('--repaso')) {
-  console.log('El repaso no encontró nada que frene.')
+  const temporal = await mkdtemp(join(tmpdir(), 'iridium-repaso-'))
+  try {
+    console.log('Armando el instalador para repasarlo…')
+    const instalador = await armarInstalador({ app, trabajo: temporal, repo, commit, mensaje })
+    repasarInstalador(instalador.exe)
+  } finally {
+    await rm(temporal, { recursive: true, force: true })
+  }
   process.exit(0)
 }
 const version = versionDeApp(app)
@@ -157,6 +187,7 @@ try {
   const instalador = await armarInstalador({ app, trabajo: temporal, repo, commit, mensaje })
   const mb = async (archivo: string) => `${((await stat(archivo)).size / 1024 / 1024).toFixed(0)} MB`
   console.log(`     ${basename(instalador.exe)}: ${await mb(instalador.exe)}`)
+  repasarInstalador(instalador.exe)
 
   // Se crea como borrador y se publica al final: mientras se sube, las copias instaladas no la ven.
   console.log('3/4  Creando la versión en GitHub…')

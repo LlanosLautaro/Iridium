@@ -1,5 +1,6 @@
 // T-205 — El repaso de privacidad: lo que se publica de Iridium (lo armado y sus notas) no nombra los otros proyectos
 // del usuario, ni su carpeta de proyectos, ni su carpeta de usuario, ni su correo, ni lleva claves (D-082, D-300).
+import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -131,5 +132,19 @@ describe('repasarApp (lo que mira pnpm publicar)', () => {
     const r = repasarApp({ repo, app, notas: 'Ideas: como en Gamma (T-9)' })
     expect(r.notas).toBe('Ideas: como en otro proyecto (T-9)')
     expect(r.hallazgos.filter((h) => h.frena)).toEqual([])
+  })
+})
+
+describe('lo que carga Node solo', () => {
+  // `pnpm publicar` y el armado corren con `node --experimental-strip-types`, que no adivina la extensión de una
+  // importación: una sin `.ts` en lo que cargan dejó a publicar sin andar (2026-12-07).
+  it('tools/repaso.ts y lo que importa se cargan sin el armado', () => {
+    const r = spawnSync(
+      process.execPath,
+      ['--experimental-strip-types', '--input-type=module', '-e', "await import('./tools/repaso.ts')"],
+      { cwd: join(import.meta.dirname, '..'), encoding: 'utf8' },
+    )
+    expect(r.stderr).not.toContain('ERR_MODULE_NOT_FOUND')
+    expect(r.status).toBe(0)
   })
 })
