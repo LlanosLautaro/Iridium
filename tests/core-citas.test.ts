@@ -35,6 +35,10 @@ const DOCS = [
   },
   { ruta: 'docs/scripts.md', texto: '# Scripts\n\n## Abrir Iridium\nEjecutar: x\n' },
   {
+    ruta: 'docs/modulos/tienda/ux.md',
+    texto: '# UX\n\n## La marca de internet (`investigacion.md` › punto 6)\nRecomendado.\n',
+  },
+  {
     ruta: 'docs/estado.md',
     texto: '## Preguntas abiertas\n- **Q-7 — ¿3D o plana?**\n  Contexto: D-032.\n- **Q-8 — ¿Otra?**\n',
   },
@@ -90,5 +94,16 @@ describe('citasDe', () => {
 
   it('el código de la sección citada no se repite como código suelto', () => {
     expect(citasDe('`04-ux.md` › W-14 (Galería).', env)).toHaveLength(1)
+  })
+
+  it('un título con una aclaración entre paréntesis se cita por su nombre (R-169)', () => {
+    expect(citasDe('Si le pone la marca (`modulos/tienda/ux.md` › La marca de internet).', env)).toEqual([
+      {
+        tipo: 'seccion',
+        etiqueta: 'modulos/tienda/ux.md › La marca de internet',
+        ruta: 'docs/modulos/tienda/ux.md',
+        ancla: expect.stringContaining('la-marca-de-internet'),
+      },
+    ])
   })
 })

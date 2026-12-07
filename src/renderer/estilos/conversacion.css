@@ -745,8 +745,10 @@
   flex-wrap: wrap;
   row-gap: 0;
 }
+/* Ocupa toda su fila contando el margen negativo: con 100% quedaba un hueco al final donde se metía el título, con
+   ancho 0, y Nueva y Continuar pasaban a la izquierda (R-171) */
 .selector-paralelo {
-  flex: 0 0 100%;
+  flex: 0 0 calc(100% + var(--esp-2));
   min-width: 0;
   margin-left: calc(var(--esp-2) * -1);
 }

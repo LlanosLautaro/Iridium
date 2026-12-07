@@ -86,6 +86,13 @@ import { ESQUEMA_PLUGINS } from './plugins/pagina'
  */
 const COLORES = { fondo: '#000000', barra: '#000000', simbolos: '#a3a3a3' }
 const ALTO_BARRA = 36
+/**
+ * El alto de los tres botones de Windows: el de la barra menos su línea de abajo (`border-bottom` de `.titulo`), para
+ * que la línea siga debajo de ellos y se vean parte de la misma barra; a 36 la tapaban.
+ */
+function altoBotonesVentana(z: number): number {
+  return Math.floor((ALTO_BARRA - 1) * z)
+}
 /** El tamaño de la ventana (Defecto 17): la barra de Windows de arriba crece con él. */
 let zoom = 1
 /** Cuánto lleva Iridium sin usarse (T-67): Actualizar solo reinicia recién ahí. */
@@ -553,7 +560,11 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
     ...(oculta ? { x: -20_000, y: -20_000, skipTaskbar: true } : {}),
     autoHideMenuBar: true,
     titleBarStyle: 'hidden',
-    titleBarOverlay: { color: colores.barra, symbolColor: colores.simbolos, height: ALTO_BARRA },
+    titleBarOverlay: {
+      color: colores.barra,
+      symbolColor: colores.simbolos,
+      height: altoBotonesVentana(zoom),
+    },
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       // El número de la versión armada (R-107): el del `package.json` es siempre 1.0.0; el armado le pone 1.0.x.
@@ -782,7 +793,7 @@ function pintarVentana(): void {
   ventana.setTitleBarOverlay({
     color: COLORES.barra,
     symbolColor: COLORES.simbolos,
-    height: Math.round(ALTO_BARRA * zoom),
+    height: altoBotonesVentana(zoom),
   })
 }
 

@@ -202,6 +202,15 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await menu.getByRole('menuitemradio', { name: /Chat del proyecto/ }).click()
   await expect(selector.locator('> .boton')).toHaveText(/^Chat del proyecto$/i)
   await expect(chat.locator('.nombre-conv')).not.toContainText('En paralelo')
+  // Con el selector arriba, el título se ve y Nueva y Continuar siguen a la derecha (R-171).
+  const cabecera = chat.locator('.cab-conv')
+  const caja = await cabecera.boundingBox()
+  const continuar = await cabecera.getByRole('button', { name: 'Continuar' }).boundingBox()
+  await expect(chat.locator('.nombre-conv b')).toBeVisible()
+  expect((caja?.x ?? 0) + (caja?.width ?? 0) - ((continuar?.x ?? 0) + (continuar?.width ?? 0))).toBeLessThan(
+    24,
+  )
+  await cabecera.screenshot({ path: 'test-results/r171-cabecera.png' })
 
   // Ver en paralelo, desde Frentes, vuelve a la del frente.
   await columna.getByRole('tab', { name: 'Galería', exact: true }).click()

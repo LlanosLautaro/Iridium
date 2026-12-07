@@ -286,10 +286,14 @@ export function seccionCitada(
   let mejor: { ancla: string; texto: string } | null = null
   const minus = resto.toLowerCase()
   for (const e of encabezados) {
-    const t = e.texto
-    if (t === '' || !minus.startsWith(t.toLowerCase())) continue
-    if (/[\p{L}\p{N}]/u.test(resto.charAt(t.length))) continue
-    if (!mejor || t.length > mejor.texto.length) mejor = { ancla: e.ancla, texto: resto.slice(0, t.length) }
+    // Un título con una aclaración al final (`## La marca de internet (`investigacion.md` › punto 6)`) se cita
+    // por su nombre, sin ella (R-169).
+    const sinAclaracion = e.texto.replace(/\s*\([^()]*\)\s*$/, '')
+    for (const t of new Set([e.texto, sinAclaracion])) {
+      if (t === '' || !minus.startsWith(t.toLowerCase())) continue
+      if (/[\p{L}\p{N}]/u.test(resto.charAt(t.length))) continue
+      if (!mejor || t.length > mejor.texto.length) mejor = { ancla: e.ancla, texto: resto.slice(0, t.length) }
+    }
   }
   if (mejor) return mejor
   // `ux.md › W-14 (…)`: el código de un título de ese documento.

@@ -235,6 +235,7 @@
 | D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
 | D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
 | D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
+| D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
 
 ---
 
@@ -5262,3 +5263,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Recordar el plan anterior obliga a guardar más allá de los 7 días; el plan que dice Claude Code es exacto para 20 contra 100 USD, mientras que deducirlo de cuánto rinde el período necesitaría semanas de medidas y se confunde con pasos raros.
 
 **Consecuencias:** Hasta 3 pasos medidos con Max, lo que pide libre vuelve a 10, 40 y 70 %. Si alguna vez se usa Max de 200 USD, se mezcla con el de 100. `core/tamanos.ts` › `planDeClaude`, `recordarMedidas`, `planParaMedir`; `infra/arranques.ts` › `plan` y `medidas`; pruebas en `t122-tamanos.test.ts`, `fs2-avance.test.ts` y `fs1-avance.spec.ts`.
+
+## D-312 — La Tienda va como su UX, con la marca de internet en el instalador
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda, 4. UX
+- **Estado:** vigente
+
+**Contexto:** Q-451: aprobar la UX de la Tienda (`modulos/tienda/ux.md` y sus maquetas) y elegir si Iridium le pone la marca de internet al instalador que baja.
+
+**Opciones consideradas:**
+1. A) Con la marca: Windows revisa el instalador; un clic más la primera vez (elegida)
+2. B) Sin la marca: un clic menos, pero Windows no revisa lo que baja Iridium
+3. C) Cambiar algo de la UX
+
+**Decisión:** La UX queda aprobada como está. Iridium le pone la marca de internet al instalador antes de correrlo: Windows lo revisa como si se bajara con el navegador y la primera vez muestra «Windows protegió su PC» (Más información › Ejecutar de todas formas), avisado en la ficha antes de Instalar.
+
+**Motivo:** Iridium no se salta la protección de Windows con apps sin firma.
+
+**Consecuencias:** Instalar escribe la marca (Zone.Identifier con la dirección de origen) en el instalador bajado; la ficha lleva el aviso de qué va a mostrar Windows. Si algún día las apps se firman, el cartel deja de salir sin tocar esto. Destraba la construcción de la sección Tienda (T-182).

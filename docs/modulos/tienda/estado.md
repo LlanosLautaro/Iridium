@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (D-281) | `propuesta.md` |
 | 2. Definición | hecho (Q-433 A, D-303) | `definicion.md` |
 | 3. Investigación | hecho (S-12) | `investigacion.md` |
-| 4. UX | en curso (escrita; espera Q-451) | `ux.md` |
+| 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
 | 7. Construcción | en curso (el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar, sin pantallas) | este archivo |
@@ -50,13 +50,13 @@
 - [x] Investigar cómo guardan sus fichas otros catálogos y cómo revisar un instalador por dentro (T-182, S-12)
 - [x] Aprobar la definición: la Tienda se ve en la Iridium de todos (T-182, Q-433, D-303)
 - [x] Diseñar cómo se publica con vista previa y cómo se ve la Tienda (T-182)
-- [ ] Aprobar la UX y si Iridium le pone la marca de internet al instalador (T-182, Q-451)
+- [x] Aprobar la UX y si Iridium le pone la marca de internet al instalador (T-182, Q-451, D-312)
 - [x] La maqueta de la Tienda y la tira de capturas, la pieza nueva (T-182, mediano, sola)
 - [x] Escribir el diseño técnico: la ficha del catálogo, el repaso y la instalación (T-182, D-295)
 - [x] Elegir cómo se repasan las versiones nuevas: en el script de publicar de cada app (T-182, Q-435, D-304)
 - [x] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
 - [x] El repaso del instalador por dentro: 7-Zip en el armado, infra/repaso-instalador.ts y el OCR de las capturas, con sus pruebas (T-182, D-295, mediano, sola)
-- [ ] Construir la sección Tienda, Instalar, Publicar y Sacar, con sus pruebas (T-182, grande, espera Q-451)
+- [ ] Construir la sección Tienda, Instalar, Publicar y Sacar, con sus pruebas (T-182, D-312, grande, sola)
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -74,5 +74,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Espera Q-451: tu visto bueno a la UX y si Iridium le pone la marca de internet al instalador. Con la respuesta va la sección Tienda, Instalar, Publicar y Sacar (grande); lo que iba solo mientras tanto ya está hecho.
-**Leer antes:** `ux.md` con la respuesta de Q-451; `diseno-tecnico.md` › Procesos centrales y › Pruebas; `src/main/app/tienda.ts` e `infra/tienda.ts`.
+La UX quedó aprobada con la marca de internet (Q-451, D-312). Sigue, sola, la sección Tienda, Instalar (con la marca), Publicar y Sacar, con sus pruebas (grande).
+**Leer antes:** `ux.md` y D-312; `diseno-tecnico.md` › Procesos centrales y › Pruebas; `src/main/app/tienda.ts` e `infra/tienda.ts`.
