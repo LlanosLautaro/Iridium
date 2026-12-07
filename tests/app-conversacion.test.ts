@@ -199,6 +199,8 @@ describe('Conversaciones', () => {
     await c.seguir(alfa, { texto: 'Corré las pruebas de fondo' })
     await hasta(() => fichaDe(alfa)?.estado === 'terminada' && (fichaDe(alfa)?.fondo?.length ?? 0) > 0)
     expect(fichaDe(alfa)?.fondo).toEqual(['Pruebas con la app abierta (de prueba)'])
+    // Esperando lo de fondo sigue en marcha: el avance solo no le abre otra conversación encima (R-173, R-174).
+    expect(c.enMarcha()).toEqual([alfa])
     // Mientras espera, la sesión sigue abierta: la conversación no se avisa como usada afuera.
     expect((await c.abrir(alfa)).ficha?.fondo).toHaveLength(1)
     const antes = cambios.length

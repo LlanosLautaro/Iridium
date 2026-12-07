@@ -26,7 +26,7 @@ import {
   PEGADO_MAXIMO,
   sumarAdjuntos,
 } from '../../../compartido/adjuntos'
-import { type AgenteTrabajo, lineaDeAgente, nombreDeAgente } from '../../../compartido/agentes'
+import { type AgenteTrabajo, duracionCorta, lineaDeAgente, nombreDeAgente } from '../../../compartido/agentes'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -380,11 +380,26 @@ function Pasos({ pasos, enVivo = false }: { pasos: Paso[]; enVivo?: boolean }) {
  * El proceso de un turno (D-061): lo que la IA hizo y fue contando hasta su última herramienta, atenuado y sobre un
  * riel. Mientras trabaja se ve entero; al terminar con una respuesta queda plegado en una línea.
  */
-function Proceso({ pasos, plegable, enVivo }: { pasos: Paso[]; plegable: boolean; enVivo: boolean }) {
+function Proceso({
+  pasos,
+  plegable,
+  enVivo,
+  duracion = null,
+}: {
+  pasos: Paso[]
+  plegable: boolean
+  enVivo: boolean
+  /** Cuánto trabajó la IA en este tramo, en ms (R-172); null si no se sabe. */
+  duracion?: number | null
+}) {
   const [abierto, setAbierto] = useState(false)
   const h = pasos.filter((e) => e.tipo === 'herramienta').length
   const n = pasos.length - h
-  const resumen = [h > 0 && plural(h, 'herramienta', 'herramientas'), n > 0 && plural(n, 'nota', 'notas')]
+  const resumen = [
+    h > 0 && plural(h, 'herramienta', 'herramientas'),
+    n > 0 && plural(n, 'nota', 'notas'),
+    duracion !== null && duracion >= 1000 && duracionCorta(duracion),
+  ]
     .filter(Boolean)
     .join(' · ')
   if (!plegable)
@@ -508,13 +523,18 @@ function TurnoIa({
   turno,
   ruta,
   enCurso,
+  desde = null,
 }: {
   turno: Extract<Turno, { quien: 'ia' }>
   ruta: string
   enCurso: boolean
+  /** Cuándo se mandó el mensaje que lo empezó (R-172): desde ahí se cuenta cuánto trabajó; null si no hubo. */
+  desde?: number | null
 }) {
   const cuando = turno.entradas.find((e) => e.tipo === 'ia' && e.cuando !== null)
   const tramos = tramosDe(turno.entradas)
+  // Cada tramo empieza donde terminó el anterior (su respuesta) o, el primero, con el mensaje del usuario.
+  const inicios = tramos.map((_, i) => (i === 0 ? desde : (ultimoCuando(tramos[i - 1] ?? []) ?? null)))
   return (
     <div className="turno ia mensaje-ia">
       {/* Sin ruido (D-108): la hora, al pasar el mouse. */}
@@ -530,6 +550,7 @@ function TurnoIa({
           entradas={entradas}
           ruta={ruta}
           enCurso={enCurso && i === tramos.length - 1}
+          desde={inicios[i] ?? null}
         />
       ))}
     </div>
@@ -553,7 +574,38 @@ function tramosDe(entradas: EntradaIa[]): EntradaIa[][] {
   return tramos
 }
 
-function Tramo({ entradas, ruta, enCurso }: { entradas: EntradaIa[]; ruta: string; enCurso: boolean }) {
+/** La hora del último texto de la IA que la tiene. */
+function ultimoCuando(entradas: readonly EntradaIa[]): number | null {
+  for (let i = entradas.length - 1; i >= 0; i--) {
+    const e = entradas[i]
+    if (e?.tipo === 'ia' && e.cuando !== null) return e.cuando
+  }
+  return null
+}
+
+/**
+ * Cuánto trabajó la IA en un tramo terminado (R-172): desde el mensaje que lo empezó (o el primer texto de la IA, si
+ * retomó sola) hasta su respuesta.
+ */
+export function duracionDelTramo(entradas: readonly EntradaIa[], desde: number | null): number | null {
+  const inicio = desde ?? entradas.find((e) => e.tipo === 'ia' && e.cuando !== null)
+  const empezo = typeof inicio === 'number' ? inicio : inicio?.tipo === 'ia' ? inicio.cuando : null
+  const termino = ultimoCuando(entradas)
+  if (empezo === null || termino === null || termino < empezo) return null
+  return termino - empezo
+}
+
+function Tramo({
+  entradas,
+  ruta,
+  enCurso,
+  desde = null,
+}: {
+  entradas: EntradaIa[]
+  ruta: string
+  enCurso: boolean
+  desde?: number | null
+}) {
   const ultima = entradas.findLastIndex((e) => e.tipo === 'herramienta')
   const corte = enCurso ? entradas.length : ultima + 1
   const pasos: Paso[] = []
@@ -567,7 +619,12 @@ function Tramo({ entradas, ruta, enCurso }: { entradas: EntradaIa[]; ruta: strin
   return (
     <>
       {pasos.length > 0 && (
-        <Proceso pasos={pasos} plegable={!enCurso && hayRespuesta} enVivo={enCurso && enMarcha(entradas)} />
+        <Proceso
+          pasos={pasos}
+          plegable={!enCurso && hayRespuesta}
+          enVivo={enCurso && enMarcha(entradas)}
+          duracion={enCurso ? null : duracionDelTramo(entradas, desde)}
+        />
       )}
       {sueltas.map((e) => (
         <Final key={e.id} e={e} ruta={ruta} />
@@ -772,7 +829,16 @@ const Turnos = memo(function Turnos({
             />
           </div>
         ) : (
-          <TurnoIa key={t.clave} turno={t} ruta={ruta} enCurso={trabajando && i === turnos.length - 1} />
+          <TurnoIa
+            key={t.clave}
+            turno={t}
+            ruta={ruta}
+            enCurso={trabajando && i === turnos.length - 1}
+            desde={(() => {
+              const antes = turnos[i - 1]
+              return antes?.quien === 'usuario' ? antes.entrada.cuando : null
+            })()}
+          />
         ),
       )}
     </>

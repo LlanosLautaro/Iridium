@@ -834,9 +834,15 @@ export class Conversaciones {
     return usadaAfuera(ultima.modificada, usoCentro, this.ahora()) !== null
   }
 
-  /** Los proyectos con la IA trabajando (para cerrar la app, F-6). */
+  /**
+   * Los proyectos con la IA trabajando o esperando lo que dejó de fondo (T-65): cerrar la app los frena (F-6) y el avance
+   * solo no los toma. Antes contaba solo los que trabajaban y el avance abría otra conversación sobre la que esperaba sus
+   * pruebas: esa quedaba sin estado en la pantalla (R-173, R-174).
+   */
   enMarcha(): string[] {
-    return [...this.proyectos.values()].filter((p) => this.trabajando(p)).map((p) => p.ruta)
+    return [...this.proyectos.values()]
+      .filter((p) => this.trabajando(p) || p.fondo.length > 0)
+      .map((p) => p.ruta)
   }
 
   /**
