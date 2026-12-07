@@ -20,7 +20,8 @@ const ficha = JSON.stringify({
   archivado: false,
   reemplazadoPor: null,
 })
-const ESTADO = '# Estado\n\n## Hito actual\n7 — Construcción — en curso\n\n## Próximo paso\nArmar la galería.\n'
+const ESTADO =
+  '# Estado\n\n## Hito actual\n7 — Construcción — en curso\n\n## Próximo paso\nArmar la galería.\n'
 
 const git = (cwd: string, ...args: string[]) =>
   execFileSync(
@@ -38,6 +39,9 @@ test.beforeEach(async () => {
   await writeFile(join(alfa, '.proyecto.json'), ficha)
   await writeFile(join(alfa, 'docs', 'estado.md'), ESTADO)
   git(alfa, 'init', '-q', '-b', 'master')
+  // En el repo y no solo en `git()` (T-221): Iridium corre git con lo de la PC; con core.autocrlf=true el descartado
+  // volvía con CRLF y esta prueba, sin conversión, a veces lo veía modificado al volver a comparar el contenido.
+  git(alfa, 'config', 'core.autocrlf', 'false')
   git(alfa, 'add', '.')
   git(alfa, 'commit', '-q', '--no-gpg-sign', '-m', 'Primero')
   // Dos cambios sin commit: uno estorba (estado.md) y el otro se queda (notas.md).
@@ -92,7 +96,9 @@ test('descartar un archivo lo vuelve al último commit y deja los demás', async
   // Cancelar no toca nada; el foco empieza ahí (Enter no descarta).
   await boton.click()
   const cuadro = win.getByRole('alertdialog', { name: '¿Descartar los cambios de estado.md?' })
-  await expect(cuadro).toContainText('Vuelve a como está en el último commit. Los demás archivos no se tocan.')
+  await expect(cuadro).toContainText(
+    'Vuelve a como está en el último commit. Los demás archivos no se tocan.',
+  )
   await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
   await win.screenshot({ path: 'test-results/t172-confirmar.png' })
   await win.keyboard.press('Escape')

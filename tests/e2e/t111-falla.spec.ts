@@ -56,7 +56,11 @@ test('una falla al dibujar muestra qué pasó, queda en el registro y Volver a c
   const registros = join(base, 'datos', 'registros')
   await expect
     .poll(async () => {
-      const [hoy] = (await readdir(registros)).sort().reverse()
+      // Solo los del día (AAAA-MM-DD.log): en la carpeta también está la marca de la sesión, que ordena después.
+      const [hoy] = (await readdir(registros))
+        .filter((n) => /^\d{4}-\d{2}-\d{2}\.log$/.test(n))
+        .sort()
+        .reverse()
       return hoy ? readFile(join(registros, hoy), 'utf8') : ''
     })
     .toMatch(/Ventana: .*(TypeError|null)/)

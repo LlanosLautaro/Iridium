@@ -2140,21 +2140,29 @@ export function registrarPuente(s: Servicios): Puente {
       throw new Error('Ese proyecto no está en la carpeta de proyectos')
     return ruta
   }
-  const ficha = async (r: { ok: true } | { ok: false; mensaje: string }): Promise<ResultadoFicha> => {
+  /**
+   * La lista después de reescribir la ficha de `ruta`: su tarjeta recordada se olvida antes (T-187), si no la lista
+   * volvía con la ficha de antes hasta que la vigilancia del disco avisara, y la grilla deshacía el cambio (T-221).
+   */
+  const ficha = async (
+    ruta: string,
+    r: { ok: true } | { ok: false; mensaje: string },
+  ): Promise<ResultadoFicha> => {
     if (!r.ok) return { tipo: 'error', mensaje: r.mensaje }
+    recuerdo.olvidar(ruta)
     return { tipo: 'ok', lista: await listar() }
   }
   ipcMain.handle(CANALES.estadoProyecto, async (_, ruta: unknown, estado: unknown) => {
     const r = await deLaRaiz(ruta)
-    return ficha(await cambiarEstadoProyecto(await raiz(), r, EstadoFicha.parse(estado)))
+    return ficha(r, await cambiarEstadoProyecto(await raiz(), r, EstadoFicha.parse(estado)))
   })
   ipcMain.handle(CANALES.tipoProyecto, async (_, ruta: unknown, tipo: unknown) => {
     const r = await deLaRaiz(ruta)
-    return ficha(await cambiarTipoProyecto(await raiz(), r, z.enum(TIPOS_PROYECTO).parse(tipo)))
+    return ficha(r, await cambiarTipoProyecto(await raiz(), r, z.enum(TIPOS_PROYECTO).parse(tipo)))
   })
   ipcMain.handle(CANALES.archivarProyecto, async (_, ruta: unknown, archivado: unknown) => {
     const r = await deLaRaiz(ruta)
-    return ficha(await archivarProyecto(await raiz(), r, z.boolean().parse(archivado)))
+    return ficha(r, await archivarProyecto(await raiz(), r, z.boolean().parse(archivado)))
   })
   ipcMain.handle(CANALES.iconoProyecto, async (_, ruta: unknown): Promise<ResultadoFicha> => {
     const r = await deLaRaiz(ruta)
@@ -2167,7 +2175,7 @@ export function registrarPuente(s: Servicios): Puente {
     const elegido = await (v ? dialog.showOpenDialog(v, { ...opciones, properties: ['openFile'] }) : null)
     const archivo = elegido && !elegido.canceled ? elegido.filePaths[0] : undefined
     if (!archivo) return { tipo: 'cancelada' }
-    return ficha(await cambiarIconoProyecto(await raiz(), r, archivo))
+    return ficha(r, await cambiarIconoProyecto(await raiz(), r, archivo))
   })
   ipcMain.handle(
     CANALES.abrirEnVsCode,
@@ -2216,7 +2224,7 @@ export function registrarPuente(s: Servicios): Puente {
     if (trabajando(r))
       return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
     s.registro.escribir(`Eliminar: ${basename(r)}`)
-    return ficha(await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
+    return ficha(r, await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
   })
   ipcMain.handle(
     CANALES.nuevoProyecto,
