@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Demo 5 · Las preguntas sobre tu idea</title>
-<meta name="descripcion" content="Q-388, R-149, D-269: la IA terminó y dejó dos preguntas sobre la idea de la persona (los colores y qué va primero); el globo dice que son decisiones suyas y avanza cuando las dos quedan contestadas">
+<meta name="descripcion" content="Q-388, R-149, D-269: la IA terminó y dejó dos preguntas sobre la idea de la persona (los colores y qué va primero); el globo va arriba de las preguntas, a la vista aunque la ventana sea angosta (R-166), dice que son decisiones suyas y avanza cuando las dos quedan contestadas">
 <link rel="stylesheet" href="../tokens.css">
 <link rel="stylesheet" href="../piezas.css">
 <link rel="stylesheet" href="demo.css">
@@ -23,6 +23,12 @@
 <main class="seccion">
   <header class="cabecera"><div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta frena">2</span></h1></div></header>
   <div class="contenido lugar">
+    <div class="globo-demo en-linea" data-punta="abajo-izquierda" role="region" aria-label="Demo, tu primer proyecto, paso 5 de 7">
+    <div class="cab-globo"><b>Tu primer proyecto</b> · 5 de 7<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
+    <p>Elige una opción en cada pregunta y toca <b>Enviar</b>.</p>
+    <p>Son sobre tu idea. La ★ es la que recomienda la IA.</p>
+    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
+    </div>
     <div class="preguntas">
     <article class="pregunta senalado" data-demo="pregunta">
       <div class="cab-q"><span class="cuenta">Q-1</span><span class="senal">decisión</span></div>
@@ -45,12 +51,6 @@
       <div class="pie-q"><a class="boton principal" href="demo-paso-6.html">Enviar</a></div>
     </article>
     </div>
-    <div class="globo-demo" data-punta="izquierda" style="top: 0; left: calc(540px + var(--esp-6));" role="region" aria-label="Demo, tu primer proyecto, paso 5 de 7">
-    <div class="cab-globo"><b>Tu primer proyecto</b> · 5 de 7<span class="puntos-pasos"><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="hecho"></i><i class="ahora"></i><i></i><i></i></span></div>
-    <p>Elegí una opción en cada pregunta y tocá <b>Enviar</b>.</p>
-    <p>Son sobre tu idea. La ★ es la que recomienda la IA.</p>
-    <div class="pie-globo"><button class="boton sin-fondo chico">Saltar la demo</button></div>
-  </div>
   </div>
 </main>
 <template id="conversacion" data-titulo="Panadería" data-detalle="Haiku 5.5 · demo" data-seguir="no"><div class="mensaje-yo"><span class="ficha"><i data-ic="claude"></i><b>Demo</b><span class="nombre-ficha">Algo chico, para probar</span></span><p>Una página para la panadería de mi barrio, que muestre lo que venden y cómo llegar</p></div>

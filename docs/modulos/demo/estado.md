@@ -1,7 +1,7 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/demo/`
 
@@ -11,7 +11,7 @@
 | 1. Propuesta | hecho (Q-374 A, D-250) | `propuesta.md` |
 | 2. Definición | hecho (Q-384, D-261) | `definicion.md` |
 | 3. Investigación | hecho (D-258) | `investigacion.md` |
-| 4. UX | en curso (rehecha como guía con Q-388, D-269; aprobada en Q-424; quedan los ajustes de la Revisión, T-217) | `ux.md` |
+| 4. UX | hecho (rehecha como guía con Q-388, D-269; aprobada en Q-424; con los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-07, los ajustes de la Revisión** (avance solo, T-217, R-163 a R-167): las maquetas de la demo hablan en español neutro, de «tú» (D-110): «Toca Nuevo proyecto», «Elige una opción», «Cuéntale tu idea»; la regla de `ux.md` decía voseo y la corregí. El cartel de Inicio es ahora «Un tour por la app», con una sola línea («Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible.»), la fila del modelo y los botones. El globo del paso 5 va arriba de las preguntas, en la página, así la conversación no lo tapa en una ventana angosta. El del paso 6 dice para qué es Continuar: «la IA lee lo que contestaste y sigue». Probado en Edge a 1100 y 1440 de ancho. Con esto la UX queda hecha. De paso vi que el voseo sigue en otras pantallas de la app: T-220, va sola.
 **2026-12-05, el resalte en el borde del propio elemento** (avance solo, T-201, Q-406): la bolita con su estela ya no corre por un borde nuevo alrededor de lo que hay que tocar, sino justo sobre el borde que ya tiene (Nuevo proyecto, el campo del nombre, el cuadro de la conversación, Continuar), con su redondeo; ese borde se enciende un poco, mezclado con el acento, como activo. Las bolitas son más finas, del ancho de un borde. Si lo señalado no tiene borde a la vista (la línea «Escribiendo la propuesta» del paso 4, la pregunta del paso 5), la bolita va por su contorno sobre una pista tenue, como antes. Con movimiento reducido, el borde entero en el acento. En `pantallas/demo.js` y `demo.css`, `ux.md` y el diseño técnico; probado en Edge con las maquetas 1, 2, 3, 4, 5 y 8. Se mira con lo de T-200 en Q-424.
 **2026-12-05, la vuelta por las secciones, un panel por vez** (avance solo, T-200, R-161): en «Conocer Iridium» cada sección tiene su globo con **Continuar**, que abre la que sigue (Frentes, Ideas, Docs y Git; el último, **Terminar**), en lugar de pedir tocar la siguiente en la barra. El globo apunta al ícono de la sección, que queda punteado, y cada uno se explaya un poco más (qué es y, debajo, dos líneas de para qué sirve). En las maquetas 8 a 11, en `ux.md` › Parte 2 y en el diseño técnico. Se mira junto con el resalte en el borde del propio elemento (T-201).
 **2026-12-05, el resalte nuevo** (avance solo, T-191): lo que hay que tocar ya no late: una bolita en el acento da vueltas por su borde dejando una estela corta de bolitas que se apagan, sobre un borde tenue; con «reducir movimiento» de Windows queda quieto, el borde entero en el acento. Va en una capa encima de la pantalla, así sirve también para el campo del nombre (paso 2). En las maquetas de la demo (`pantallas/demo.js` y `demo.css`), en `ux.md` y en el diseño técnico. Se miran los textos y el resalte en Q-406.
@@ -52,10 +53,10 @@
 - [x] La vuelta por las secciones, un panel por vez con Continuar (T-200)
 - [x] El resalte en el borde del propio elemento (T-201)
 - [x] Mirar de nuevo la guía con esos dos cambios (T-82, Q-424: todo bien)
-- [ ] Los ajustes de la Revisión a las maquetas: español neutro, el cartel más simple, el globo del paso 5 a la vista y qué hace Continuar en el paso 6 (T-217, mediano, sola)
+- [x] Los ajustes de la Revisión a las maquetas: español neutro, el cartel más simple, el globo del paso 5 a la vista y qué hace Continuar en el paso 6 (T-217, mediano, sola)
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
-- [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande)
+- [ ] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande, sola)
 - [ ] DE-I2: la versión grabada, los cortes, retomar y Terminar (T-82, grande)
 - [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, mediano)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
@@ -78,5 +79,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-T-217: los ajustes de la Revisión a las maquetas (R-163 a R-167: español neutro, el cartel más simple, el globo del paso 5, el paso 6); con eso la UX pasa a hecho y sigue DE-I1, la demo en vivo. Q-424 aprobó la guía; las guías de cada sección desde Ajustes son T-216.
-**Leer antes:** `trabajo.md` › T-217, `docs/revision/R-163.md` a `R-167.md`, `modulos/demo/ux.md` › Cómo hablan los globos.
+DE-I1, la demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página, con su e2e en el motor falso (T-82, grande). Los textos y el lugar de cada globo salen de las maquetas y de `ux.md`, ya en español neutro (T-217). Las guías de cada sección desde Ajustes son T-216, después.
+**Leer antes:** `modulos/demo/diseno-tecnico.md` (con › Ajustes de D-269), `modulos/demo/ux.md` y `05-arquitectura.md` › Datos del Centro.

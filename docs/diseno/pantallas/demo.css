@@ -6,9 +6,6 @@
 .cartel-demo { max-width: 620px; margin: var(--esp-6) auto 0; padding: var(--esp-5) var(--esp-6); display: flex; flex-direction: column; gap: var(--esp-4); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-tarjeta); }
 .cartel-demo h2 { margin: 0; font: var(--estilo-titulo); }
 .cartel-demo > p { margin: 0; color: var(--texto-2); max-width: var(--ancho-lectura); }
-.cartel-demo .pasos-demo { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-2) var(--esp-4); color: var(--texto-2); font-size: var(--tam-chico); }
-.cartel-demo .pasos-demo li { display: flex; gap: var(--esp-2); }
-.cartel-demo .pasos-demo b { font-family: var(--mono); font-weight: 400; color: var(--texto-3); }
 .cartel-demo .con-que { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3) 0; border-top: 1px solid var(--borde-suave); border-bottom: 1px solid var(--borde-suave); }
 .cartel-demo .con-que .principal-fila { flex: 1; display: flex; flex-direction: column; }
 .cartel-demo .con-que .detalle { font-size: var(--tam-chico); color: var(--texto-3); }
@@ -95,5 +92,7 @@
 .globo-demo[data-punta="izquierda-abajo"]::before { left: -6px; bottom: 22px; border-top: 0; border-right: 0; }
 .mensaje-ia .paso + .en-vivo { margin-top: var(--esp-2); }
 /* El cartel con las dos partes de la guía (D-269). */
-.cartel-demo .pasos-demo.dos { grid-template-columns: 1fr 1fr; }
-.cartel-demo .pasos-demo .parte { color: var(--texto); }
+/* El globo en la página, arriba de lo que señala (paso 5, R-166): fuera de la capa flotante, así la conversación no lo tapa
+   aunque la ventana sea angosta; la punta, abajo a la izquierda, hacia la primera pregunta. */
+.globo-demo.en-linea { position: relative; margin-bottom: var(--esp-4); }
+.globo-demo[data-punta="abajo-izquierda"]::before { bottom: -6px; left: 28px; border-top: 0; border-left: 0; }

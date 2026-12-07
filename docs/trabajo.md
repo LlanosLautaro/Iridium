@@ -1117,8 +1117,9 @@ Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
 El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
 
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
-Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
+Estado: hecho · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
 Comentarios del usuario sobre las maquetas de la demo (2026-12-06): los textos en español neutro, sin voseo, en todos los globos y el cartel (R-163, R-165; D-110); el cartel de Inicio más simple: «Un tour por la app» y «Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible» (R-164); en el paso 5 el globo queda tapado por el chat: moverlo donde se vea (R-166); en el paso 6, Continuar es para que la IA lea las preguntas contestadas y siga respondiendo, no para que arme la página: decirlo así (R-167).
+Hecho el 2026-12-07: las maquetas de la demo y `ux.md` en español neutro; el cartel, «Un tour por la app» con una línea para elegir el modelo; el globo del paso 5, arriba de las preguntas; el del paso 6, «Toca Continuar: la IA lee lo que contestaste y sigue». R-163 a R-167 cerradas. El voseo que queda en el resto de la app, T-220.
 
 ## T-218 — Mejorar la skill y las guías de diseño
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
@@ -1127,3 +1128,7 @@ D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño 
 ## T-219 — Editar un enlace para revisar
 Estado: pendiente · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168
 En Ideas, un enlace no se puede editar: el clic lo abre en el navegador. Sumar «Editar» en su menú (clic derecho) que despliegue el renglón con su título y lo que escribiste sobre él, como una idea tuya, sin perder la vista previa guardada en su nota.
+
+## T-220 — Sacar el voseo que queda en la app
+Estado: pendiente · Fecha: 2026-12-07 · Origen: R-163 · Tamaño: mediano, sola
+Con T-217 apareció que el voseo sigue en textos de la app y de otras maquetas, pese a D-110 (R-29, R-163, R-165): unas 20 pantallas en src/renderer (Conversación, Paralelo, Enjambre, Diseño, Ajustes › IA, Capacidades, Avance solo, Notificaciones…) y maquetas como bandeja, ancho-chico, pulido, git y las del celular («probá», «arrastrás», «querés», «preferís»). Pasarlas a «tú» y sumar una prueba que marque las formas de voseo más comunes en los textos visibles (no en los comentarios), así no vuelve.

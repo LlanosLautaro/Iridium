@@ -10,7 +10,7 @@
 - **Explicar de más hace que la app parezca difícil.** En las pruebas de Nielsen Norman Group, quienes leyeron el tutorial no hicieron mejor las tareas y las calificaron como más difíciles que quienes lo saltearon; se aprende usando. Los globos sirven sobre lo que se está por tocar, no para contar todo de entrada. ([NN/g, Mobile tutorials](https://www.nngroup.com/articles/mobile-tutorials/), [NN/g, Onboarding tutorials](https://www.nngroup.com/articles/onboarding-tutorials/))
 
 ## Las reglas para los globos de Iridium
-1. **La primera línea es la acción**, en blanco, de hasta unas 10 palabras: «Tocá **Continuar** para que la IA arme la página.» Sin introducciones («Ya terminó; veamos qué sigue»).
+1. **La primera línea es la acción**, en blanco, de hasta unas 10 palabras: «Toca **Continuar**: la IA lee lo que contestaste y sigue.» En español neutro, de «tú» (D-110) Sin introducciones («Ya terminó; veamos qué sigue»).
 2. **Como mucho una línea más**, en gris, de hasta unas 15 palabras, y solo si dice algo que no se ve: cuánto tarda, qué pasa si falla, qué significa la ★. Si la pantalla ya lo dice, no va.
 3. **No contar lo que la flecha ya muestra** («arriba a la derecha», «en la barra de la izquierda»): lo que late es la indicación.
 4. **En la vuelta por las secciones**, la sección se presenta por lo que hace la persona ahí, en una frase: «**Ideas**: anotá lo que se te ocurra, aunque no esté claro.»

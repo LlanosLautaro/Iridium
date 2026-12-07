@@ -1,6 +1,6 @@
 # UX del módulo: Demo
 
-**Fecha:** 2026-12-04 (rehecha con Q-388, D-269; la primera versión, del 2026-12-03, en el historial de git); los textos, más cortos el 2026-12-05 (T-190); la vuelta por las secciones, un panel por vez con Continuar (T-200)
+**Fecha:** 2026-12-04 (rehecha con Q-388, D-269; la primera versión, del 2026-12-03, en el historial de git); los textos, más cortos el 2026-12-05 (T-190); la vuelta por las secciones, un panel por vez con Continuar (T-200); los ajustes de la Revisión (T-217, 2026-12-07): español neutro, el cartel más simple, el globo del paso 5 arriba de las preguntas y qué hace Continuar en el paso 6
 > Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Base: `definicion.md` (D-261), `investigacion.md` › Lo que se recomienda (D-258) y D-269, que cambia los pasos.
 
 Las maquetas están en Diseño, grupo **Demo (propuesta)**: el cartel de Proyectos (`demo-inicio`), un paso por maqueta (`demo-paso-1` a `demo-paso-11`), los cortes (`demo-corte`), el cierre (`demo-fin`) y la capacidad (`demo-capacidades`). Lo propio (el globo, la marca y el cartel) está en `pantallas/demo.css`.
@@ -13,13 +13,13 @@ Dos partes, para que no se sienta larga:
 2. **Conocer Iridium** (4 pasos, mirando): Frentes, Ideas, Docs y Git, un panel por vez con **Continuar** (T-200).
 
 **Cómo hablan los globos** (rehechos con T-190; las reglas y sus fuentes, en `research/textos-de-guias.md`):
-- La primera línea es la acción, en blanco, de hasta unas 10 palabras («Tocá **Nuevo proyecto**.»). Debajo, en gris, como mucho una línea de hasta unas 15, solo si dice algo que no se ve (cuánto tarda, qué es la ★). Sin introducciones ni lo que la flecha ya muestra («arriba a la derecha»).
-- Habla Iridium, en voseo como el resto de la app («vamos a crear»); a la IA la nombra en tercera persona («la IA te dejó preguntas»), así no se confunde quién es quién.
+- La primera línea es la acción, en blanco, de hasta unas 10 palabras («Toca **Nuevo proyecto**.»). Debajo, en gris, como mucho una línea de hasta unas 15, solo si dice algo que no se ve (cuánto tarda, qué es la ★). Sin introducciones ni lo que la flecha ya muestra («arriba a la derecha»).
+- Habla Iridium, en español neutro, de «tú» y sin voseo, como el resto de la app (D-110; R-163, R-165): «Toca», «Elige», «Cuéntale», no «Tocá», «Elegí», «Contale». A la IA la nombra en tercera persona («la IA te dejó preguntas»), así no se confunde quién es quién.
 - Entendible antes que vendedor: nada de «potente» ni «increíble»; lo que pasa y para qué.
 - Lo que hay que tocar lo **recorre una bolita** en el acento, que da vueltas por su borde dejando una estela corta de bolitas que se apagan (Q-394, T-191). Va sobre el borde que el elemento ya tiene, que se enciende un poco, como activo: no se dibuja un borde nuevo alrededor (Q-406, T-201); si no tiene borde a la vista (una línea de texto), la bolita va por su contorno sobre una pista tenue. Con movimiento reducido, quieto: el borde entero en el acento, sin bolitas. Donde la tabla dice «late», es esto. lo que se nombra sin tocarlo (la ficha Demo) lleva un borde punteado.
 
 ## Puntos de entrada y salida
-- **La primera vez, en una PC sin proyectos** (D-261): Proyectos muestra el cartel «¿Te muestro cómo se usa?» en lugar de la grilla vacía, con las dos partes, el modelo y cuánto gasta, **Cambiar**, **Ver la demo**, **Ver la versión grabada** y **Ahora no**. Con «Ahora no» o con el primer proyecto, el cartel no vuelve en esa PC.
+- **La primera vez, en una PC sin proyectos** (D-261): Proyectos muestra el cartel «Un tour por la app» en lugar de la grilla vacía, simple (R-164): una línea, «Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible.», la fila del modelo con cuánto gasta y **Cambiar**, y **Ver la demo**, **Ver la versión grabada** y **Ahora no**. Con «Ahora no» o con el primer proyecto, el cartel no vuelve en esa PC.
 - **Siempre:** Ajustes › Capacidades › **Demo**: la línea del modelo con Cambiar, **Ver la demo** y **Ver la versión grabada**. Si ya se hizo, lo dice: aquel proyecto queda como está y la demo empieza con uno nuevo.
 - **Una demo a medio hacer:** al abrir Iridium, el cartel dice «Dejaste la demo en el paso 5» con **Seguir** y **Salir de la demo**.
 - **Salida:** **Saltar la demo** en cada globo o **Terminar** en el último; los dos abren el cuadro final, **Borrar** o **Quedármelo**.
@@ -45,13 +45,13 @@ El globo es un menú que habla: el fondo elevado, el borde fuerte, la sombra del
 ### Parte 1 · Tu primer proyecto
 | # | Dónde y qué late | Qué dice (lo que se hace · para qué) | Avanza cuando |
 |---|---|---|---|
-| 1 | Proyectos vacío; late **Nuevo proyecto** | «Tocá **Nuevo proyecto**.» · Cada idea vive en un proyecto: lo que hablás, lo que decidís y lo que arma la IA. | Se abre el cuadro |
-| 2 | El cuadro de Nuevo proyecto de siempre; late el nombre | «Ponele un nombre y tocá **Crear**.» · Cualquiera sirve: la idea se la contás a la IA en el paso que sigue. | El proyecto queda creado (Iridium lo marca como de la demo) |
-| 3 | El proyecto abierto en la Bandeja; late el compositor, con la ficha **Demo** punteada (R-148) | «Contale tu idea a la IA, con tus palabras, y tocá **Enviar**.» · Por ejemplo: «una página para la panadería de mi barrio». · La ficha **Demo** va con tu mensaje: le pide algo chico, para terminar en minutos. | Toca Enviar con algo escrito |
+| 1 | Proyectos vacío; late **Nuevo proyecto** | «Toca **Nuevo proyecto**.» · Cada idea vive en un proyecto: lo que hablas, lo que decides y lo que arma la IA. | Se abre el cuadro |
+| 2 | El cuadro de Nuevo proyecto de siempre; late el nombre | «Ponle un nombre y toca **Crear**.» · Cualquiera sirve: la idea se la cuentas a la IA en el paso que sigue. | El proyecto queda creado (Iridium lo marca como de la demo) |
+| 3 | El proyecto abierto en la Bandeja; late el compositor, con la ficha **Demo** punteada (R-148) | «Cuéntale tu idea a la IA, con tus palabras, y toca **Enviar**.» · Por ejemplo: «una página para la panadería de mi barrio». · La ficha **Demo** va con tu mensaje: le pide algo chico, para terminar en minutos. | Toca Enviar con algo escrito |
 | 4 | Late la línea en vivo de la conversación; la pestaña del proyecto con la ruedita | «La IA está trabajando; tarda cerca de un minuto.» · Esta línea muestra qué hace. Cuando te deje preguntas, la demo sigue sola. | Las preguntas llegan a la Bandeja |
-| 5 | La Bandeja con las preguntas sobre su idea; late la primera (R-149) | «Elegí una opción en cada pregunta y tocá **Enviar**.» · Son sobre tu idea. La ★ es la que recomienda la IA. | Todas quedan contestadas |
-| 6 | Late **Continuar**, arriba de la conversación | «Tocá **Continuar** para que la IA arme la página.» · Tarda uno o dos minutos y te deja una prueba. | La prueba llega a la Bandeja |
-| 7 | La prueba en la Bandeja, que late; el globo trae **Abrir la página** | «Abrí la página, probala y tildá lo que anda. Después, **Enviar**.» · Si algo falla, escribilo en su nota: la IA lo arregla. | La prueba queda contestada (aprobada o con algo que falla) |
+| 5 | La Bandeja con las preguntas sobre su idea; late la primera (R-149); el globo va en la página, arriba de las preguntas y apuntando a la primera, para que la conversación no lo tape en una ventana angosta (R-166) | «Elige una opción en cada pregunta y toca **Enviar**.» · Son sobre tu idea. La ★ es la que recomienda la IA. | Todas quedan contestadas |
+| 6 | Late **Continuar**, arriba de la conversación | «Toca **Continuar**: la IA lee lo que contestaste y sigue.» · Aquí arma la página con eso y te deja una prueba. Tarda uno o dos minutos. (Continuar es para que la IA lea lo contestado y siga, no un botón de «armar», R-167.) | La prueba llega a la Bandeja |
+| 7 | La prueba en la Bandeja, que late; el globo trae **Abrir la página** | «Abre la página, pruébala y marca lo que anda. Después, **Enviar**.» · Si algo falla, escríbelo en su nota: la IA lo arregla. | La prueba queda contestada (aprobada o con algo que falla) |
 
 Mientras la IA trabaja en el paso 6, el globo suma la misma línea en vivo de la conversación (R-145), con el reloj.
 
@@ -61,7 +61,7 @@ Un panel por vez (R-161, T-200): al enviar la prueba se abre **Frentes** con su 
 | # | Sección abierta | Qué dice | Botón |
 |---|---|---|---|
 | 8 | Frentes | «**Frentes**: el plan de tu proyecto, paso a paso.» · Cada punto es un paso: los llenos ya están hechos, el vacío es el que sigue. · Si el proyecto crece, la IA lo divide en partes y avanza de a una. | Continuar |
-| 9 | Ideas | «**Ideas**: anotá lo que se te ocurra, aunque esté a medias.» · La IA la lee y te dice qué haría falta y cuánto lleva. · Si la aprobás, entra en el plan y la ves en Frentes. | Continuar |
+| 9 | Ideas | «**Ideas**: anota lo que se te ocurra, aunque esté a medias.» · La IA la lee y te dice qué haría falta y cuánto lleva. · Si la apruebas, entra en el plan y la ves en Frentes. | Continuar |
 | 10 | Docs | «**Docs**: lo que la IA sabe de tu proyecto, por escrito.» · Lo que decidiste y por qué, el plan y cómo está hecho. · Así ningún chat empieza de cero. Leerlo es opcional. | Continuar |
 | 11 | Git | «**Git**: cada cambio de la IA queda guardado.» · Si algo sale mal, se vuelve a como estaba antes. · Para más adelante quedan **Diseño**, **Revisión** y **Scripts**. | **Terminar** |
 
@@ -94,7 +94,7 @@ Si la marca no está en pantalla (se cerró la conversación, se cambió de secc
 - **Sin sesión de ninguna IA:** el cartel cambia la línea del modelo por «Sin sesión de Claude ni de ChatGPT» con **Iniciar sesión**; Ver la demo queda deshabilitado y **Ver la versión grabada** pasa a principal.
 - **Sin modelo barato:** «No encontré un modelo barato; uso el de siempre, que puede gastar más», con Cambiar.
 - **Una pregunta de más:** si la IA deja tres preguntas, el paso 5 espera a que estén todas contestadas; si deja una, igual.
-- **Al terminar o al saltar** (`demo-fin`): «Listo», una frase de lo que es Iridium y **Borrar** (a la papelera de Windows, y quita su conversación) o **Quedármelo** (principal: no borra nada sin pedirlo).
+- **Al terminar o al saltar** (`demo-fin`): «Listo», una frase de lo que es Iridium («tú cuentas, decides y pruebas; la IA construye») y **Borrar** (a la papelera de Windows, y quita su conversación) o **Quedármelo** (principal: no borra nada sin pedirlo).
 
 ## Flujos
 1. Primera vez en una PC nueva → el cartel → Ver la demo → Nuevo proyecto → «Panadería» → Crear → escribe la idea → Enviar → la IA trabaja → contesta sus preguntas (una o dos) → Continuar → la prueba → Abrir la página, tilda, Enviar → Frentes → Continuar → Ideas → Continuar → Docs → Continuar → Git → Terminar → Quedármelo.
