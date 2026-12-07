@@ -33,6 +33,7 @@
 
 **La calidad de la vista, hecha (2026-12-03, avance solo):** la Biblioteca se usa entera con el teclado (buscar, abrir con Enter, Escape vuelve a la misma fila), el lector de pantalla oye cuántas entradas quedan al buscar, y los casos raros (vacía, con BOM, una fecha que no existe) se leen bien. Qué sigue lo elegiste en Q-380: que lo que sabe Iridium llegue igual a Claude y a Codex (T-176 con T-118, D-259).
 
+**Q-355 confirmada (2026-12-07):** con el uso, la IA lee la biblioteca antes de escribir una maqueta.
 **PL-I3 y PL-I4 cerradas (2026-12-03):** la Biblioteca en Iridium, aprobada en Q-362; la skill, aprobada provisionalmente en Q-355 (en Complementos dice «2 skills»; que un chat la lea al diseñar lo mirás con el uso). Sigue la calidad de la vista (paso 8).
 
 **PL-I4 construida (2026-12-02):** la Biblioteca es una sección propia, con su ícono en la barra después de Ideas y `Ctrl+4`: la lista por áreas con su número y un buscador, cada entrada con su clase, para qué vale, si es solo a pedido y cuándo se revisó (con **para revisar** si es de afuera y pasó un año, y **mal escrita** si el control marca algo); al abrir una, sus datos en una línea, el texto como en Docs con los enlaces al navegador, y el chat de Skills «Sobre la entrada …». Espera Q-362.

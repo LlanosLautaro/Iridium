@@ -44,8 +44,8 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443 provisional, Q-444, Q-454; sigue respaldar la firma, Q-458) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443 provisional, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
+| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 8. Calidad (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, probada en Q-445) | en curso |
@@ -53,6 +53,8 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, tres pruebas que tenías con el uso, bien:** chatear con Codex (Q-366), que la IA lea la biblioteca al diseñar (Q-355) y Quedarme con lo de la nube (Q-361). Salen de la Bandeja.
+**2026-12-07, la firma del celular (Q-458, D-315):** como elegiste, no se respalda: si algún día se pierde, desinstalás la app del celular y volvés a emparejar. Se revisa si registrás la app en Google (T-9).
 **2026-12-07, el celular le cuenta sus errores a la PC (avance solo, T-226):** como propusiste en Q-440, lo que falla en la app (una versión que no baja, algo que la PC no acepta, una pantalla que se rompe) llega solo al registro de Iridium en tu PC, con el motivo y el detalle técnico: la IA lo lee sin pedirte capturas. Si la PC no está, el celular lo guarda y lo manda al volver. App 0.7.0: se ofrece sola al abrir la app, después de actualizar Iridium. No hace falta que lo pruebes.
 **2026-12-07, tus seis pruebas:** la app del celular anda en todo lo que probaste: emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444) y encontrar la PC sola (Q-443, provisional); y los arreglos de tus comentarios (Q-455), todo bien. Preguntaste qué es la firma del APK: es el sello con que tu PC firma cada versión de la app, y Android solo instala una encima de otra si trae el mismo; si se pierde, hay que desinstalar la app y volver a emparejar. Dónde la guardamos, en Q-458.
 **2026-12-07, tu comentario del enjambre (R-182):** ahora dice «Enjambre · buscando…» hasta tomar el primero, y el cartel y el aviso del final dicen por qué no tomó cada proyecto. En tu lanzada de las 18:55 tomó solo Bedrock Studio porque Iridium, con tus respuestas, era el proyecto que estabas usando (su carpeta no se toca) y lo de los demás ya se había tomado hace poco. Un error al buscar ya no lo deja colgado. Lo probás en Q-456.
@@ -115,24 +117,6 @@
   - [ ] Mientras el subagente trabaja, su bloque dice la tarea, «Trabajando · …» con los pasos y los tokens, y su último paso
   - [ ] Al terminar dice «Terminó en … · N pasos · N mil tokens», y al tocar «Le pidió a un agente» se ve lo que hizo
   - [ ] Cerrando y volviendo a abrir esa conversación, el bloque se ve igual
-- **Q-366 — Probá chatear con Codex en un proyecto**
-  Tipo: prueba · provisional · Frente: OpenAI
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba o uno chico: cada turno gasta cerca del 1 % del uso gratis del mes (D-242). Detalle: `modulos/openai/estado.md` › OA-I1.
-  - [ ] Al tocar el modelo, debajo de los de Claude aparece «OpenAI · Codex» con tu plan y cuánto usaste
-  - [ ] Al elegir GPT-6-Luna se abre una conversación nueva con el esfuerzo en Bajo
-  - [ ] Codex responde, se ven los comandos que corre y debajo del título dice «con Codex»
-  - [ ] Detener lo frena, y la conversación aparece en las anteriores y se vuelve a abrir con lo que dijo
-  - [ ] Al volver a un modelo de Claude se abre otra conversación, que trabaja con Claude
-- **Q-355 — Mirá la biblioteca en Iridium y pedí una maqueta en un proyecto**
-  Tipo: prueba · provisional · Frente: Biblioteca
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Detalle: `modulos/plantillas/estado.md` › PL-I3.
-  - [ ] En Ajustes › Capacidades › Complementos, Iridium dice «2 skills» (antes, 1)
-  - [ ] En el chat de un proyecto con maquetas, al pedir una pantalla nueva, la IA lee la biblioteca (se ve en sus pasos) antes de escribirla
-- **Q-361 — Probá Quedarme con lo de la nube cuando te pase**
-  Tipo: prueba · provisional
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
-  - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
-  - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
 - **Q-438 — Probá la vista previa en los enlaces para revisar y lo que faltaba de Q-429**
   Tipo: prueba · Frente: Ideas
   Contexto: T-215 (vista previa en enlaces): al anotar un enlace en el campo de arriba, su renglón trae la imagen, el título y la descripción del sitio. Los enlaces anotados antes quedan como estaban. Las otras casillas son las de Q-429, en una idea abierta.
@@ -160,10 +144,6 @@
   - [ ] Con varias trabajando, tocás el botón: el cartel dice qué proyectos no tomó y por qué
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
-- **Q-458 — ¿Dónde guardamos la firma de la app del celular?**
-  Tipo: decisión · Frente: Android
-  Contexto: Preguntaste qué es en Q-437: es el sello con que la PC firma cada versión de la app; sin él, para actualizar habría que desinstalar y volver a emparejar. Explicación en `trabajo.md` › T-211.
-  Opciones: A) Iridium guarda una copia sola en una carpeta que ya respaldás (OneDrive, Google Drive o un pendrive que elegís en Ajustes › Celular), y avisa si falta (recomendada: queda a salvo sin acordarte, y la eliges vos) · B) La copiás vos una vez a mano: Iridium te abre la carpeta y vos la pegás donde quieras · C) No guardarla: si se pierde, desinstalás la app del celular y volvés a emparejar (un par de minutos)
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente. Si contestás Q-458, primero respaldar la firma (T-211, chico).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y dónde guardar la firma de la app del celular, Q-458) y tres pruebas: lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
+**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y tres pruebas: lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).

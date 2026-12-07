@@ -14,7 +14,7 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; y los errores del celular, T-226; sigue respaldar la firma, Q-458) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; y los errores del celular, T-226; la firma no se respalda, D-315) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -45,7 +45,7 @@
 - [x] La primera versión por la Wi-Fi de la casa, sin Tailscale (D-297)
 - [x] Emparejar y ver tus proyectos desde el celular: la app con Emparejar y Proyectos, un proyecto por dentro y el primer APK (AN-I1)
 - [x] Probar la app en tu celular, en tu Wi-Fi (AN-I1, Q-437)
-  - [ ] Respaldar la firma del APK (T-211, chico, espera Q-458)
+  - [-] Respaldar la firma del APK (T-211: no se respalda, Q-458, D-315)
 - [x] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (AN-I2, D-301)
   - [x] El ícono de Iridium en la app (T-210)
 - [x] Probar en tu celular contestar y anotar ideas con foto (AN-I2, Q-439)

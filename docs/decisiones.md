@@ -238,6 +238,7 @@
 | D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
 | D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
 | D-314 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | El arranque se mide sobre la app instalada con los datos reales, y los pedidos juntos de los documentos comparten una lectura | vigente |
+| D-315 | 2026-12-07 | Android | AN-I4 | La firma de la app del celular no se respalda | vigente |
 
 ---
 
@@ -5325,3 +5326,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Con los datos reales y el mismo proyecto abierto, antes y después del cambio (la de `pnpm build`, la PC tranquila): el cuadro para escribir, de 9,6 s a 1,7 s; las preguntas de la Bandeja, de 19,1 s a 2,9 s; la conversación con sus mensajes, de 20,1 s a 3,4 s; la lista de proyectos de verdad, de 21,6 s a 5,2 s; Claude Code listo, de 10,1 s a 2,3 s. La fila del disco pasó de 6,3 s a 0,25 s como mucho.
 
 **Consecuencias:** Un pedido puede esperar a que termine la lectura en curso antes de empezar la suya (como mucho, una lectura de más). Lo que sigue pesando al abrir: la lista entera (4 s, con unas 24 mil lecturas del control y los documentos de los 23 proyectos) y git del proyecto abierto (1,3 a 3 s por lectura, varias al entrar). Si un arranque vuelve a salir lento: `tools/medir-instalada.ts` y mirar primero «La fila del disco» y «Operaciones del disco que empezaron en cada segundo». Pruebas: `tests/t187-lecturas-a-la-vez.test.ts` (sesenta pedidos juntos leen cada documento una vez).
+
+## D-315 — La firma de la app del celular no se respalda
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Android
+- **Hito o paso:** AN-I4
+- **Estado:** vigente
+
+**Contexto:** Q-458: dónde guardar la firma del APK (`movil/.herramientas/firma/`), el sello con que la PC firma cada versión de la app del celular.
+
+**Opciones consideradas:**
+1. A) Copia sola en una carpeta respaldada elegida en Ajustes › Celular: a salvo sin acordarse, pero un ajuste y una copia más que cuidar
+2. B) Copia a mano una vez: simple, depende de acordarse
+3. C) No guardarla (elegida): nada que hacer; perderla cuesta desinstalar y emparejar de nuevo
+
+**Decisión:** No guardarla en otro lado. Si se pierde, Iridium hace una nueva y el usuario desinstala la app del celular y vuelve a emparejar (un par de minutos, sin perder nada: los proyectos viven en la PC).
+
+**Motivo:** Elección del usuario: perderla cuesta poco mientras la app no esté registrada en Google.
+
+**Consecuencias:** T-211 queda descartado. Si algún día se registra la app en Google (T-9), la firma pasa a atar la app y conviene revisar esta decisión.

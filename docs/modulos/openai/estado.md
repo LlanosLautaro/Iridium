@@ -14,12 +14,13 @@
 | 4. UX | hecho (el selector con las dos IA, D-241; sin maqueta: usa las piezas del menú) | `definicion.md` |
 | 5. Diseño técnico | hecho | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no hay piezas nuevas) | — |
-| 7. Construcción | hecho (OA-I1, provisional en Q-366; OA-I2 en Q-377; OA-I3 en Q-370) | este archivo |
+| 7. Construcción | hecho (OA-I1 en Q-366; OA-I2 en Q-377; OA-I3 en Q-370) | este archivo |
 | 8. Calidad | hecho (OA-I4, D-246) | este archivo |
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
 **T-202 hecho (2026-12-05), la cuenta de Codex en Ajustes › IA:** pediste iniciar sesión en Codex desde los ajustes, como con Claude. Debajo de «Cuenta de Claude» está «Cuenta de Codex»: con sesión, el plan y el uso con **Cambiar de cuenta**; sin sesión, en rojo, con **Iniciar sesión**, que abre el navegador con ChatGPT; sin Codex en la PC, lo dice sin botón. La fila de Capacidades sigue. Probada en Q-414: todo bien.
+**Q-366 confirmada (2026-12-07):** el chat con Codex anda en todo lo que probaste con el uso.
 **Frente cerrado (2026-12-03, 1.8.0):** Q-377 aprobada: el menú «Trabaja con» y el avance solo con el modelo elegido andan. Q-366 (el chat con Codex) sigue para probar con el uso: lo que falle va como `T-n` del frente.
 **T-177 hecho (2026-12-03), el avance solo con el modelo que elegís:** en Q-369 pediste elegir tu modelo favorito una vez, en las opciones (D-252). «Trabaja con» ahora es un menú: «el modelo de Claude de cada proyecto» (como siempre) y abajo los de Claude y los de Codex que hay en la PC; el avance solo usa ese en todos los proyectos. Si el elegido deja de estar (Codex sin sesión, un modelo retirado), trabaja con Claude y el menú lo dice. Se mira en Q-377.
 **OA-I1 y OA-I3 cerradas (2026-12-03):** Q-370 aprobada; Q-366 aprobada provisionalmente (la probás con el uso).
@@ -32,7 +33,7 @@
 - [x] Probar que Codex trabaja desde Iridium con la cuenta de ChatGPT (S-10)
 - [x] Aprobar el camino y dónde se elige la IA (Q-363, Q-364, Q-365)
 - [x] Chatear con Codex en un proyecto: elegirlo, mandar, ver lo que hace, frenar, sus conversaciones y su uso (OA-I1)
-- [x] Probar el chat con Codex en un proyecto (Q-366, provisional)
+- [x] Probar el chat con Codex en un proyecto (Q-366, confirmada el 2026-12-07)
 - [x] Que Codex trabaje solo como Claude: el avance solo, En paralelo, el control y lo que dice en el camino (OA-I2, mediano, sola)
 - [x] Ver el avance solo con Codex en Ajustes (Q-369: elegir un modelo, D-252)
 - [x] El avance solo con el modelo que elegís en Ajustes (T-177, chico)
@@ -52,7 +53,7 @@
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| OA-I1 | Chatear con Codex en un proyecto (el MVP) | hecha (Q-366, provisional) |
+| OA-I1 | Chatear con Codex en un proyecto (el MVP) | hecha (Q-366) |
 | OA-I2 | Codex trabaja solo como Claude | hecha (Q-377, con el modelo elegido, T-177) |
 | OA-I3 | Comandos, uso al día, conectores, PC e iniciar sesión | hecha (Q-370) |
 | OA-I4 | Calidad | hecha |
