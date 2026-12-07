@@ -255,6 +255,38 @@ ul {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Lo que avanza solo (`movil-inicio`): la marca de la fila se corta con «…» y Avanzó solo, un paso por renglón. */
+.proy .avanza {
+  max-width: 100%;
+  margin-top: 2px;
+}
+.proy .avanza > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pasos {
+  display: flex;
+  flex-direction: column;
+}
+.paso-hecho {
+  display: flex;
+  gap: var(--esp-3);
+  align-items: baseline;
+  padding: var(--esp-2) 0;
+}
+.paso-hecho + .paso-hecho {
+  border-top: 1px solid var(--borde-suave);
+}
+.paso-hecho .que {
+  flex: 1;
+  min-width: 0;
+}
+.paso-hecho .meta {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+  white-space: nowrap;
+}
 .preguntas {
   display: flex;
   flex-direction: column;

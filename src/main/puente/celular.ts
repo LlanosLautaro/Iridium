@@ -27,12 +27,14 @@ import type {
   TarjetaProyecto,
 } from '../../compartido/puente'
 import {
+  type AvanceParaCelular,
   ideasCelular,
   ordenBandeja,
   preguntaEntera,
   preguntasEnteras,
   proyectoAbierto,
   proyectosCelular,
+  SIN_AVANCE,
 } from '../app/celular'
 import type { ImagenAlAnotar } from '../app/ideas'
 import {
@@ -92,6 +94,8 @@ export interface DependenciasCelular {
   ideas: (ruta: string | null) => Promise<IdeasDeProyecto>
   /** Anotar como Ideas de la PC (`anotarIdea`, con el número de Iridium); null, suelta. */
   anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoIdea>
+  /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
+  avance?: () => Promise<AvanceParaCelular>
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
@@ -339,6 +343,19 @@ export class Celular {
     return (lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)) || null
   }
 
+  /** Lo que avanza solo; si no se pudo leer, nada (la grilla se muestra igual). */
+  private async avance(): Promise<AvanceParaCelular> {
+    if (!this.d.avance) return SIN_AVANCE
+    try {
+      return await this.d.avance()
+    } catch (e) {
+      this.d.registrar(
+        `Celular: no se pudo leer el avance solo: ${e instanceof Error ? e.message : String(e)}`,
+      )
+      return SIN_AVANCE
+    }
+  }
+
   private async responder(
     id: string,
     codigo: string,
@@ -429,10 +446,15 @@ export class Celular {
         }
       },
       app: async () => (await this.d.app?.leer()) ?? null,
-      proyectos: async () => proyectosCelular(await this.d.proyectos()),
+      proyectos: async () => {
+        const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])
+        return proyectosCelular(lista, a)
+      },
       proyecto: async (id) => {
         const t = await this.tarjeta(id)
-        return t ? proyectoAbierto(t, await this.d.preguntas(t.ruta)) : null
+        if (!t) return null
+        const [p, a] = await Promise.all([this.d.preguntas(t.ruta), this.avance()])
+        return proyectoAbierto(t, p, a)
       },
       bandeja: async () => {
         const lista = await this.d.proyectos()

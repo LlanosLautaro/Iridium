@@ -57,6 +57,19 @@ export interface ProyectoCelular {
   detalle: string | null
   preguntas: { sinResponder: number; frenan: number }
   archivado: boolean
+  /** El paso que el avance solo trabaja ahora en el proyecto («la migración de los paquetes»); null si ninguno. */
+  avanza: string | null
+}
+
+/**
+ * Un paso del avance solo en un proyecto, para «Avanzó solo» (`movil-inicio` › un proyecto): `en-curso` trabaja
+ * ahora; `hecho` terminó; `cortado` se cortó o falló; `sin-uso` se quedó sin uso y vuelve cuando se libera.
+ */
+export interface PasoAvanzado {
+  texto: string
+  /** Cuándo empezó (ms); null en el que trabaja ahora si no se sabe. */
+  cuando: number | null
+  estado: 'en-curso' | 'hecho' | 'cortado' | 'sin-uso'
 }
 
 export interface ProyectosCelular {
@@ -75,12 +88,14 @@ export interface PreguntaCelular {
   frente: string | null
 }
 
-/** `GET /api/proyectos/:id`: un proyecto por dentro (`movil-inicio` › un proyecto): Ahora y Te esperan. */
+/** `GET /api/proyectos/:id`: un proyecto por dentro (`movil-inicio` › un proyecto): Ahora, Te esperan y Avanzó solo. */
 export interface ProyectoAbierto {
   proyecto: ProyectoCelular
   /** La primera línea del Próximo paso. */
   proximoPaso: string | null
   preguntas: PreguntaCelular[]
+  /** Avanzó solo: primero lo que trabaja ahora y después los pasos de hoy, el más nuevo primero. */
+  avanzo: PasoAvanzado[]
 }
 
 /** Una opción de una decisión, como la muestra la PC (`A`, el texto y si es la recomendada). */

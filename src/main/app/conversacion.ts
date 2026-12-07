@@ -839,6 +839,16 @@ export class Conversaciones {
     return [...this.proyectos.values()].filter((p) => this.trabajando(p)).map((p) => p.ruta)
   }
 
+  /**
+   * Los pasos del avance solo que trabajan ahora (lo que la tarjeta de Inicio dice «Avanzando sola»), con el proyecto
+   * de cada uno: el de la carpeta o, en una copia en paralelo, el de la copia. Para el celular (frente Android).
+   */
+  avanzando(): { proyecto: string; paso: string }[] {
+    return [...this.proyectos.values()]
+      .filter((p) => this.trabajando(p) && p.pasoAvance !== null)
+      .map((p) => ({ proyecto: this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta, paso: p.pasoAvance ?? '' }))
+  }
+
   /** Cuántas trabajan o esperan lo que dejaron de fondo (apagar al terminar, T-134). */
   ocupadas(): number {
     return [...this.proyectos.values()].filter((p) => this.trabajando(p) || p.fondo.length > 0).length

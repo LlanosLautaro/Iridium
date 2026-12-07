@@ -636,6 +636,12 @@ export function registrarPuente(s: Servicios): Puente {
           if (!l) return { tipo: 'error', mensaje: 'no está la carpeta de las ideas sueltas' }
           return anotarIdea(l, escrito, undefined, imagenes)
         },
+        // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
+        avance: async () => ({
+          vivos: conversaciones.avanzando(),
+          renglones: (await arranque.estado()).semana,
+          ahora: Date.now(),
+        }),
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })
@@ -1310,6 +1316,8 @@ export function registrarPuente(s: Servicios): Puente {
         (e) => enviar(CANALES.arranqueCambio, e),
         () => {},
       )
+      // El celular abierto vuelve a pedir los proyectos: cambió lo que avanza solo.
+      celular?.avisar({ que: 'proyectos' })
     }, 50)
   }
   ipcMain.handle(CANALES.arranque, () => arranque.estado())

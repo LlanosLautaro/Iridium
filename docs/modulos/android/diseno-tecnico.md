@@ -64,7 +64,7 @@ Lo que sigue está escrito para **A**; con B o C cambia solo la sección La app 
 |---|---|
 | `app/proyectos.ts` (la grilla, D-020) | Proyectos: cada fila con su hito o frente, la cuenta de preguntas y si avanza solo |
 | `app/documentos.ts` y `app/lo-que-espera.ts` | Un proyecto: Ahora, Te esperan |
-| Lo que anota el avance solo (`app/avance.ts`) | Un proyecto: Avanzó solo, con la hora de cada paso |
+| Lo que avanza solo ahora (`Conversaciones.avanzando`) y lo que anotó el arranque (`Arranque.estado().semana`, el del aviso al volver) | La marca de cada fila y Avanzó solo en un proyecto: lo de ahora y los pasos de hoy con su hora |
 | `app/pendientes.ts` › `Pendientes` y `responder` (D-230) | La Bandeja y contestar: escribe `respuestas/Q-n.md` como la pantalla de la PC, también Aprobar provisionalmente |
 | `app/ideas.ts` › `anotarIdea` (con imágenes) | Anotar una idea con foto, en un proyecto o suelta |
 | Vigilancia (`infra/vigilancia.ts`) | Avisar en vivo a la app abierta que algo cambió, y a los avisos que apareció una pregunta que frena |

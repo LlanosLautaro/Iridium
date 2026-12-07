@@ -4,6 +4,7 @@ import type {
   BorradorCelular,
   IdeaCelular,
   IdeasCelular,
+  PasoAvanzado,
   PreguntaEntera,
   ProyectoAbierto,
   ProyectoCelular,
@@ -14,6 +15,7 @@ import type {
   ListaProyectos,
   PendientesProyecto,
   PendienteVista,
+  RenglonArranqueVista,
   TarjetaProyecto,
 } from '../../compartido/puente'
 import { idDeProyecto } from '../core/celular'
@@ -30,7 +32,63 @@ export function detalleDeTarjeta(t: TarjetaProyecto): string | null {
   return h.proximoPaso
 }
 
-export function proyectoCelular(t: TarjetaProyecto): ProyectoCelular {
+/**
+ * Lo que el avance solo hizo y hace, para el celular: los pasos que trabajan ahora (`Conversaciones.avanzando`, por
+ * proyecto) y lo que anotó el arranque en los últimos 7 días (`Arranque.estado().semana`), con el momento de leerlo.
+ */
+export interface AvanceParaCelular {
+  vivos: { proyecto: string; paso: string }[]
+  renglones: RenglonArranqueVista[]
+  ahora: number
+}
+
+/** Sin el avance solo (las pruebas viejas, o si no se pudo leer): nada avanza. */
+export const SIN_AVANCE: AvanceParaCelular = { vivos: [], renglones: [], ahora: 0 }
+
+/** Lo que el avance hizo con las respuestas de la Bandeja (el arranque del período, o un paso sin texto). */
+export const TEXTO_RESPUESTAS = 'Procesar tus respuestas'
+
+/** La marca de la fila: el paso que avanza solo ahora en el proyecto y, si hay más de uno, cuántos más. */
+export function avanzaEn(ruta: string, a: AvanceParaCelular): string | null {
+  const pasos = a.vivos.filter((v) => v.proyecto === ruta).map((v) => v.paso.trim() || TEXTO_RESPUESTAS)
+  const [primero] = pasos
+  if (primero === undefined) return null
+  return pasos.length === 1 ? primero : `${primero} (y ${pasos.length - 1} más)`
+}
+
+/** El comienzo del día de `ahora`, en la hora de la PC. */
+function comienzoDelDia(ahora: number): number {
+  const d = new Date(ahora)
+  d.setHours(0, 0, 0, 0)
+  return d.getTime()
+}
+
+/**
+ * Avanzó solo en un proyecto: primero lo que trabaja ahora y después lo que el avance solo (o el arranque del período)
+ * tomó hoy, el más nuevo primero. Un renglón que todavía figura trabajando se omite si el proyecto tiene un paso en
+ * curso (es ese mismo); sin ninguno en curso, el usuario ya le escribió y el paso del avance quedó hecho.
+ */
+export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
+  const enCurso: PasoAvanzado[] = a.vivos
+    .filter((v) => v.proyecto === ruta)
+    .map((v) => ({ texto: v.paso.trim() || TEXTO_RESPUESTAS, cuando: null, estado: 'en-curso' }))
+  const hoy = comienzoDelDia(a.ahora)
+  const hechos = a.renglones
+    .filter((r) => r.resultado === 'arranco' && r.proyecto?.ruta === ruta && r.cuando >= hoy)
+    .filter((r) => !(enCurso.length > 0 && r.proyecto?.estado === 'trabajando'))
+    .sort((x, y) => y.cuando - x.cuando)
+    .map((r): PasoAvanzado => {
+      const e = r.proyecto?.estado
+      return {
+        texto: r.avance?.texto.trim() || TEXTO_RESPUESTAS,
+        cuando: r.cuando,
+        estado: r.agotado ? 'sin-uso' : e === 'error' || e === 'detenida' ? 'cortado' : 'hecho',
+      }
+    })
+  return [...enCurso, ...hechos]
+}
+
+export function proyectoCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_AVANCE): ProyectoCelular {
   return {
     id: idDeProyecto(t.ruta),
     nombre: t.nombre,
@@ -39,14 +97,22 @@ export function proyectoCelular(t: TarjetaProyecto): ProyectoCelular {
     detalle: detalleDeTarjeta(t),
     preguntas: { sinResponder: t.preguntas.sinResponder, frenan: t.preguntas.frenan },
     archivado: t.archivado,
+    avanza: avanzaEn(t.ruta, a),
   }
 }
 
-/** Un proyecto por dentro: su fila, el Próximo paso y lo que te espera (sin lo ya procesado ni lo que está en pausa). */
-export function proyectoAbierto(t: TarjetaProyecto, p: PendientesProyecto): ProyectoAbierto {
+/**
+ * Un proyecto por dentro: su fila, el Próximo paso, lo que te espera (sin lo ya procesado ni lo que está en pausa) y
+ * lo que avanzó solo hoy.
+ */
+export function proyectoAbierto(
+  t: TarjetaProyecto,
+  p: PendientesProyecto,
+  a: AvanceParaCelular = SIN_AVANCE,
+): ProyectoAbierto {
   const pendientes = p.tipo === 'ok' ? p.pendientes : []
   return {
-    proyecto: proyectoCelular(t),
+    proyecto: proyectoCelular(t, a),
     proximoPaso: t.hito?.proximoPaso ?? null,
     preguntas: pendientes.filter(seMuestra).map((q) => ({
       codigo: q.codigo,
@@ -56,12 +122,13 @@ export function proyectoAbierto(t: TarjetaProyecto, p: PendientesProyecto): Proy
       estado: q.estado,
       frente: q.frente,
     })),
+    avanzo: avanzoEn(t.ruta, a),
   }
 }
 
 /** La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. */
-export function proyectosCelular(lista: ListaProyectos): ProyectosCelular {
-  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map(proyectoCelular) : [] }
+export function proyectosCelular(lista: ListaProyectos, a: AvanceParaCelular = SIN_AVANCE): ProyectosCelular {
+  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a)) : [] }
 }
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }

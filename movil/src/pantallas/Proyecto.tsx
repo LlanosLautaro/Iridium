@@ -1,8 +1,37 @@
-// Un proyecto (maqueta `movil-inicio` › un proyecto): Ahora (su hito o frente y el Próximo paso) y Te esperan (sus
-// preguntas, que se abren para contestarlas, AN-I2). Arriba a la derecha, anotar una idea en este proyecto.
-import type { PreguntaCelular, ProyectoAbierto, ProyectoCelular } from '@iridium/src/compartido/celular'
+// Un proyecto (maqueta `movil-inicio` › un proyecto): Ahora (su hito o frente y el Próximo paso), Te esperan (sus
+// preguntas, que se abren para contestarlas, AN-I2) y Avanzó solo (lo que trabaja ahora y los pasos de hoy con su
+// hora). Arriba a la derecha, anotar una idea en este proyecto.
+import type {
+  PasoAvanzado,
+  PreguntaCelular,
+  ProyectoAbierto,
+  ProyectoCelular,
+} from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
+import { horaDe } from '../celular'
 import { SinPc } from './SinPc'
+
+/** Un paso de Avanzó solo: el robot si trabaja ahora, el tilde si terminó; la hora y, si no terminó bien, por qué. */
+function Paso({ paso }: { paso: PasoAvanzado }) {
+  const enCurso = paso.estado === 'en-curso'
+  const hora = paso.cuando !== null ? horaDe(paso.cuando) : ''
+  const meta = enCurso
+    ? 'en curso'
+    : paso.estado === 'cortado'
+      ? `${hora} · se cortó`
+      : paso.estado === 'sin-uso'
+        ? `${hora} · sin uso`
+        : hora
+  return (
+    <li className="paso-hecho">
+      <span className={paso.estado === 'hecho' || enCurso ? 'senal verde' : 'senal ambar'}>
+        <Icono nombre={enCurso ? 'robot' : paso.estado === 'hecho' ? 'tilde' : 'espera'} />
+      </span>
+      <span className="que">{enCurso ? `Ahora: ${paso.texto}` : paso.texto}</span>
+      <span className="meta">{meta}</span>
+    </li>
+  )
+}
 
 export function Proyecto({
   fila,
@@ -27,6 +56,8 @@ export function Proyecto({
   esperando: (codigo: string) => boolean
 }) {
   const preguntas = abierto?.preguntas ?? []
+  // Lo último visto por una versión anterior de la app no trae Avanzó solo.
+  const avanzo = abierto?.avanzo ?? []
   return (
     <div className="pantalla">
       <header className="cab-cel">
@@ -76,6 +107,16 @@ export function Proyecto({
                 ))}
               </ul>
             )}
+          </section>
+        )}
+        {avanzo.length > 0 && (
+          <section className="bloque">
+            <h2 className="bloque-titulo">Avanzó solo</h2>
+            <ul className="pasos">
+              {avanzo.map((p) => (
+                <Paso key={`${p.cuando ?? 'ahora'}-${p.texto}`} paso={p} />
+              ))}
+            </ul>
           </section>
         )}
       </div>

@@ -1,5 +1,6 @@
-// Proyectos (maqueta `movil-inicio`): la grilla de la PC, una fila por proyecto con su hito o frente y cuántas
-// preguntas te esperan (en naranja si alguna frena). Sin la PC, lo último visto con su hora y Reintentar.
+// Proyectos (maqueta `movil-inicio`): la grilla de la PC, una fila por proyecto con su hito o frente, cuántas
+// preguntas te esperan (en naranja si alguna frena) y, en verde con el robot, lo que avanza solo ahora. Sin la PC, lo
+// último visto con su hora y Reintentar.
 import type { ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import type { ReactNode } from 'react'
@@ -49,6 +50,12 @@ export function Proyectos({
                     <span className="cuerpo-p">
                       <span className="nombre">{p.nombre}</span>
                       {p.detalle && <span className="linea">{p.detalle}</span>}
+                      {p.avanza && (
+                        <span className="senal verde avanza">
+                          <Icono nombre="robot" />
+                          <span>Avanza solo: {p.avanza}</span>
+                        </span>
+                      )}
                     </span>
                     {cuenta > 0 && (
                       <span
