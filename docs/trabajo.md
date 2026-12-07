@@ -1135,3 +1135,7 @@ Hecho el 2026-12-07: «Editar» en el menú del enlace lo abre en su lugar con e
 ## T-220 — Sacar el voseo que queda en la app
 Estado: pendiente · Fecha: 2026-12-07 · Origen: R-163 · Tamaño: mediano, sola
 Con T-217 apareció que el voseo sigue en textos de la app y de otras maquetas, pese a D-110 (R-29, R-163, R-165): unas 20 pantallas en src/renderer (Conversación, Paralelo, Enjambre, Diseño, Ajustes › IA, Capacidades, Avance solo, Notificaciones…) y maquetas como bandeja, ancho-chico, pulido, git y las del celular («probá», «arrastrás», «querés», «preferís»). Pasarlas a «tú» y sumar una prueba que marque las formas de voseo más comunes en los textos visibles (no en los comentarios), así no vuelve.
+
+## T-221 — Arreglar cuatro pruebas e2e que fallan desde antes
+Estado: pendiente · Fecha: 2026-12-07 · Origen: DE-I1 · Tamaño: mediano, sola
+Fallan también en 2e81ba9, antes de DE-I1 (comprobado en una copia del repo): tp1-tipos «el menú cambia el tipo, avisa…» y «Nuevo proyecto y el grupo Tipo… (paso 8)» no ven el aviso al cambiar el tipo desde la tarjeta; t111-falla no encuentra «Ventana: … TypeError» en el registro del día; t172-descartar-archivo a veces deja `M docs/estado.md` después de descartar (inestable). Ver por qué y arreglar la app o la prueba.

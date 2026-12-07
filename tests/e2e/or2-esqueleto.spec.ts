@@ -105,6 +105,8 @@ test('la barra en dos grupos y se entra a la Bandeja si hay algo, si no al Mapa;
     'Ideas',
     'Revisión',
     'Diseño',
+    // Novedades va siempre, aunque el proyecto no tenga commits (T-214, D-309).
+    'Novedades',
     '—',
     'Docs',
     'Archivos',
