@@ -6,45 +6,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { EstadoEnjambre } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
+import { pasos, porQueNoTomo, textoDelFin } from './enjambre-textos'
 import type { AvisoGrilla } from './MenuTarjeta'
 
 /** Los límites de `core/avance.ts` (LIMITES_AVANCE.enjambre): la ventana no importa del proceso principal. */
 const TOPE = { minimo: 1, maximo: 6 } as const
-
-const pasos = (n: number) => (n === 1 ? '1 paso' : `${n} pasos`)
-
-/** Lo que dice el aviso de la grilla cuando el enjambre termina. */
-export function textoDelFin(fin: NonNullable<EstadoEnjambre['fin']>): AvisoGrilla {
-  switch (fin.motivo) {
-    case 'listo':
-      return {
-        texto: `El enjambre terminó: tomó ${pasos(fin.tomados)} y no queda nada que pueda ir solo. Lo hecho está en cada proyecto.`,
-        error: false,
-      }
-    case 'nada':
-      return {
-        texto:
-          'El enjambre no encontró nada que pueda ir solo ahora: ningún paso marcado para ir solo que entre en el uso que queda, o ya se tomó hace poco.',
-        error: false,
-      }
-    case 'quieto':
-      return {
-        texto:
-          'El enjambre no tomó nada: está armado Cerrar o Apagar al terminar, o Iridium espera para actualizarse.',
-        error: true,
-      }
-    case 'a-mano':
-      return {
-        texto: `Terminaste el enjambre: tomó ${pasos(fin.tomados)}. Lo que está trabajando sigue hasta terminar.`,
-        error: false,
-      }
-    case 'cortado':
-      return {
-        texto: `Cerraste el enjambre: tomó ${pasos(fin.tomados)} y se detuvieron sus sesiones. Lo que alcanzaron a hacer queda en cada proyecto.`,
-        error: false,
-      }
-  }
-}
 
 export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) {
   const [estado, setEstado] = useState<EstadoEnjambre | null>(null)
@@ -74,6 +40,9 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
   }, [estado, avisar])
 
   const activo = estado?.activo === true
+  // Sin ninguna trabajando, está buscando dónde (R-182): al lanzarlo tarda unos segundos en tomar la primera.
+  const buscando = activo && estado !== null && estado.trabajando === 0
+  const porQue = estado && activo ? porQueNoTomo(estado.esperan, estado.freno) : ''
   // Si termina solo con el cartel de cerrarlo abierto, el cartel ya no tiene qué preguntar.
   useEffect(() => {
     if (cartel === 'corriendo' && !activo) setCartel(null)
@@ -84,16 +53,30 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
         type="button"
         className={`boton secundario enjambre${activo ? ' activo' : ''}`}
         title={
-          activo
-            ? 'El enjambre está trabajando: toca para ver cómo va o cerrarlo'
-            : 'Lanzar el avance solo en todos tus proyectos a la vez'
+          buscando
+            ? 'El enjambre está buscando en tus proyectos qué tomar'
+            : activo
+              ? `El enjambre está trabajando${porQue ? `. No tomó: ${porQue}` : ''}. Toca para ver cómo va o cerrarlo`
+              : 'Lanzar el avance solo en todos tus proyectos a la vez'
         }
         aria-haspopup="dialog"
         onClick={() => setCartel(activo ? 'corriendo' : 'lanzar')}
       >
         {activo ? <span className="latido" aria-hidden="true" /> : <Icono nombre="play" />}
-        {activo && estado ? `Enjambre · ${estado.trabajando} de ${estado.tope}` : 'Enjambre'}
+        {buscando
+          ? 'Enjambre · buscando…'
+          : activo && estado
+            ? `Enjambre · ${estado.trabajando} de ${estado.tope}`
+            : 'Enjambre'}
       </button>
+      {/* El lector de pantalla oye cuando empieza a buscar y cuántas toma (R-182). */}
+      <span className="solo-lector" role="status">
+        {buscando
+          ? 'El enjambre está buscando qué tomar'
+          : activo && estado
+            ? `El enjambre trabaja con ${estado.trabajando}`
+            : ''}
+      </span>
       {cartel === 'corriendo' && activo && estado && (
         <CartelCorriendo
           estado={estado}
@@ -256,9 +239,14 @@ function CartelCorriendo({
       >
         <h2 id="enjambre-t">¿Cerrar el enjambre?</h2>
         <p id="enjambre-d">
-          Está trabajando con {estado.trabajando} de {estado.tope} IA a la vez y tomó {pasos(estado.tomados)}.
+          {estado.trabajando === 0
+            ? 'Está buscando en tus proyectos qué tomar.'
+            : `Está trabajando con ${estado.trabajando} de ${estado.tope} IA a la vez y tomó ${pasos(estado.tomados)}.`}{' '}
           Si lo cierras, se detienen todas sus sesiones; lo que alcanzaron a hacer queda en cada proyecto.
         </p>
+        {porQueNoTomo(estado.esperan, estado.freno) && (
+          <p className="nota">No tomó: {porQueNoTomo(estado.esperan, estado.freno)}.</p>
+        )}
         {error && (
           <p className="senal rojo" role="alert">
             {error}

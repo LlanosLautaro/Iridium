@@ -255,10 +255,34 @@ export interface EstadoEnjambre {
   trabajando: number
   /** Cuántos pasos tomó desde que se lanzó (o el último, si ya terminó). */
   tomados: number
+  /** Está mirando los proyectos para tomar (R-182): el botón lo dice mientras no trabaja ninguna. */
+  buscando: boolean
+  /** Lo que tiene algo por hacer y no tomó en la última mirada, con por qué (R-182). */
+  esperan: EsperaEnjambre[]
+  /** Lo que frenó a todos en la última mirada (R-182): sin uso libre o sin la sesión de Claude; null si nada. */
+  freno: FrenoEnjambre | null
   /** Cómo terminó el último, para el aviso de Proyectos; null mientras sigue o si nunca se lanzó. */
-  /** `cortado`: se terminó deteniendo las conversaciones que abrió (Q-419). */
-  fin: { cuando: number; motivo: 'listo' | 'nada' | 'quieto' | 'a-mano' | 'cortado'; tomados: number } | null
+  /** `cortado`: se terminó deteniendo las conversaciones que abrió (Q-419); `fallo`, con su `detalle` (R-182). */
+  fin: {
+    cuando: number
+    motivo: 'listo' | 'nada' | 'quieto' | 'a-mano' | 'cortado' | 'fallo'
+    tomados: number
+    esperan?: EsperaEnjambre[]
+    freno?: FrenoEnjambre | null
+    detalle?: string
+  } | null
 }
+
+/**
+ * Por qué el enjambre no tomó lo de un proyecto (R-182): lo estás usando, ya trabaja una IA ahí, el avance solo está
+ * apagado ahí, lo suyo ya se tomó hace poco, no entra en el uso que queda, o lo suyo no puede ir en una copia aparte.
+ */
+export type MotivoEspera = 'usando' | 'trabajando' | 'apagado' | 'reciente' | 'uso' | 'copia'
+export interface EsperaEnjambre {
+  nombre: string
+  motivo: MotivoEspera
+}
+export type FrenoEnjambre = 'sin-uso' | 'sin-sesion'
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
 export interface AvanceApagado {

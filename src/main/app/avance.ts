@@ -7,8 +7,11 @@
 import {
   type AjusteAvance,
   type AvanceApagado,
+  type EsperaEnjambre,
   type EstadoEnjambre,
   esDeCodex,
+  type FrenoEnjambre,
+  type MotivoEspera,
   type TamanoPaso,
   type UsoSuscripcion,
   type VentanaUso,
@@ -19,6 +22,7 @@ import {
   apagado,
   ausente,
   clave,
+  claveDe,
   claveRevision,
   clavesDeRevision,
   disponible,
@@ -26,6 +30,7 @@ import {
   type Eleccion,
   elegirPaso,
   type FrenteDelAvance,
+  hayQueRevisar,
   type LugarLibre,
   lugarDe,
   NO_REPETIR_MS,
@@ -178,6 +183,18 @@ export class AvanceSolo {
   private enjambreTomados = 0
   private enjambreTope = 0
   private enjambreFin: EstadoEnjambre['fin'] = null
+  /** Mira los proyectos para tomar (R-182). */
+  private enjambreBuscando = false
+  /** Lo que no tomó en la última mirada y por qué, y lo que frenó a todos (R-182). */
+  private enjambreEsperan: EsperaEnjambre[] = []
+  private enjambreFreno: FrenoEnjambre | null = null
+  /** Lo último anotado en el registro de por qué no toma más: se anota cuando cambia, no cada minuto. */
+  private enjambreAnotado = ''
+  /**
+   * Por qué la última `tomar` no tomó (R-182): lo que frenó a todos o lo que esperó en cada proyecto; null si tomó o si
+   * el tope ya está lleno (eso no es esperar).
+   */
+  private porQueNo: { freno: FrenoEnjambre | null; esperan: EsperaEnjambre[] } | null = null
 
   constructor(private readonly d: DependenciasAvance) {
     this.ahora = d.ahora ?? Date.now
@@ -212,16 +229,49 @@ export class AvanceSolo {
       await this.terminado()
       if (this.enjambreDesde === null) await this.tomar()
       else {
+        // El botón dice «buscando…» mientras mira (R-182): leer los proyectos y el uso tarda unos segundos.
+        if (!this.enjambreBuscando) {
+          this.enjambreBuscando = true
+          this.avisarEnjambre()
+        }
         let tomo = 0
+        this.porQueNo = null
         // Un paso por vuelta; el tope lo pone `puedeMirar` con «A la vez» del enjambre (y este límite, por las dudas).
         while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        this.enjambreBuscando = false
+        this.anotarEspera()
         if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0)
           this.terminarEnjambre(this.d.quieto?.() ? 'quieto' : this.enjambreTomados > 0 ? 'listo' : 'nada')
         else this.avisarEnjambre()
       }
     } catch (e) {
-      this.d.registrar?.(`Avance solo: falló al mirar: ${e instanceof Error ? e.message : String(e)}`)
+      const mensaje = e instanceof Error ? e.message : String(e)
+      this.d.registrar?.(`Avance solo: falló al mirar: ${mensaje}`)
+      // Con el enjambre, el fallo se dice (R-182): si no quedó ninguno trabajando, termina con el error a la vista.
+      if (this.enjambreDesde !== null) {
+        this.enjambreBuscando = false
+        if (this.enCurso.size === 0) this.terminarEnjambre('fallo', mensaje)
+        else this.avisarEnjambre()
+      }
     }
+  }
+
+  /**
+   * Lo que no tomó en esta mirada y por qué (R-182), para el botón, su cartel y el aviso del fin; al registro, solo
+   * cuando cambia. Con el tope lleno no hay nada que explicar: queda lo de antes.
+   */
+  private anotarEspera(): void {
+    const no = this.porQueNo
+    if (!no) return
+    this.enjambreEsperan = no.esperan
+    this.enjambreFreno = no.freno
+    const texto = [
+      ...(no.freno ? [no.freno] : []),
+      ...no.esperan.map((e) => `${e.nombre} (${e.motivo})`),
+    ].join(', ')
+    if (texto && texto !== this.enjambreAnotado)
+      this.d.registrar?.(`Avance solo: el enjambre no toma más: ${texto}`)
+    this.enjambreAnotado = texto
   }
 
   /** Lo que muestra Proyectos del enjambre. */
@@ -232,6 +282,9 @@ export class AvanceSolo {
       tope: this.enjambreTope,
       trabajando: this.enCurso.size,
       tomados: this.enjambreTomados,
+      buscando: this.enjambreDesde !== null && this.enjambreBuscando,
+      esperan: this.enjambreEsperan,
+      freno: this.enjambreFreno,
       fin: this.enjambreFin,
     }
   }
@@ -270,6 +323,11 @@ export class AvanceSolo {
     this.enjambreTomados = 0
     this.enjambreTope = (await this.d.ajuste()).enjambre
     this.enjambreFin = null
+    this.enjambreEsperan = []
+    this.enjambreFreno = null
+    this.enjambreAnotado = ''
+    // Ya se ve «buscando…»: la mirada que sigue tarda unos segundos en tomar el primero (R-182).
+    this.enjambreBuscando = true
     this.d.registrar?.(`Avance solo: enjambre lanzado, hasta ${this.enjambreTope} a la vez`)
     this.avisarEnjambre()
     // Mira enseguida, sin esperar: abrir las conversaciones tarda y el botón responde ya. Si justo estaba mirando (sin
@@ -279,9 +337,17 @@ export class AvanceSolo {
     return this.estadoEnjambre()
   }
 
-  private terminarEnjambre(motivo: NonNullable<EstadoEnjambre['fin']>['motivo']): void {
+  private terminarEnjambre(motivo: NonNullable<EstadoEnjambre['fin']>['motivo'], detalle?: string): void {
     this.enjambreDesde = null
-    this.enjambreFin = { cuando: this.ahora(), motivo, tomados: this.enjambreTomados }
+    this.enjambreBuscando = false
+    this.enjambreFin = {
+      cuando: this.ahora(),
+      motivo,
+      tomados: this.enjambreTomados,
+      esperan: this.enjambreEsperan,
+      freno: this.enjambreFreno,
+      ...(detalle ? { detalle } : {}),
+    }
     this.d.registrar?.(`Avance solo: enjambre terminado (${motivo}), tomó ${this.enjambreTomados}`)
     this.avisarEnjambre()
   }
@@ -381,7 +447,7 @@ export class AvanceSolo {
       esDeCodex(ajuste.modelo) && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
     const esperaClaude = this.ahora() < this.esperaHasta.claude
     const esperaCodex = this.ahora() < this.esperaHasta.codex
-    if (esperaClaude && (!conCodex || esperaCodex)) return false
+    if (esperaClaude && (!conCodex || esperaCodex)) return this.no('sin-uso')
     const condiciones = {
       ajuste,
       ahora: this.ahora(),
@@ -391,7 +457,8 @@ export class AvanceSolo {
     }
     const conocido = this.d.usoActual()
     // Con Codex, el uso de Claude no frena a todos: cada proyecto mira el de su IA al elegir.
-    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido })) return false
+    if (!puedeMirar({ ...condiciones, uso: conCodex ? null : conocido }))
+      return this.no(condiciones.enCursoSuyos >= ajuste.aLaVez ? null : 'sin-uso')
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
     const fila = await this.fila(ajuste)
@@ -428,20 +495,29 @@ export class AvanceSolo {
       : conocido
         ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
         : 100
+    // Lo que no entró y por qué (R-182): con lo libre con que se eligió, lo nuevo que no entra es por el uso.
+    const esperan = (libreClaude: number) =>
+      esperasDe(fila.pendientes, fila.tomados, (e) => {
+        const ruta = rutaDe(e)
+        const libre = iaDe(ruta) === 'codex' ? libreCodex - reserva('codex') : libreClaude - reserva('claude')
+        const t = tamanoDe(e)
+        return ajuste.tamanos.includes(t) && libre > reservasIa(iaDe(ruta))[t]
+      })
     let elegido = elegir(conocidoLibre)
-    if (!elegido) return false
+    if (!elegido) return this.no(null, esperan(conocidoLibre))
     let uso: UsoSuscripcion | null = null
     if (iaDe(rutaDe(elegido)) === 'claude') {
       uso = await this.d.leerUso()
       const libre = disponible(uso, ajuste, this.ahora())
       // Sin uso de Claude, todavía puede ir un proyecto con Codex.
-      elegido = elegir(libre === null || libre <= 0 ? 0 : libre)
-      if (!elegido) return false
+      const libreLeido = libre === null || libre <= 0 ? 0 : libre
+      elegido = elegir(libreLeido)
+      if (!elegido) return this.no(null, esperan(libreLeido))
     }
     // Codex no necesita la sesión de Claude (su uso leído ya dice que tiene cuenta): sin ella, solo lo de Codex.
     if (iaDe(rutaDe(elegido)) === 'claude' && !(await this.d.sesionLista())) {
       elegido = conCodex ? elegir(0) : null
-      if (!elegido || iaDe(rutaDe(elegido)) !== 'codex') return false
+      if (!elegido || iaDe(rutaDe(elegido)) !== 'codex') return this.no('sin-sesion')
     }
     const ia = iaDe(rutaDe(elegido))
     // Mientras leía, pudo volver el usuario o arrancar otra sesión.
@@ -455,6 +531,12 @@ export class AvanceSolo {
     )
       return false
     return this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
+  }
+
+  /** No tomó: anota por qué para el enjambre (R-182). `freno` null y sin `esperan`, el tope lleno: no cuenta. */
+  private no(freno: FrenoEnjambre | null, esperan: EsperaEnjambre[] = []): false {
+    this.porQueNo = freno === null && esperan.length === 0 ? null : { freno, esperan }
+    return false
   }
 
   /** La IA de cada proyecto de la fila (D-244). */
@@ -488,6 +570,7 @@ export class AvanceSolo {
     alDia: AlDiaSolo[]
     tomados: Set<string>
     reservas: Reservas
+    pendientes: Pendiente[]
   }> {
     const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
       this.d.apagados(),
@@ -581,7 +664,7 @@ export class AvanceSolo {
       const l = lugar(ruta)
       return l?.donde === 'carpeta' && !l.soloFrentes
     }
-    return {
+    const fila = {
       bandeja: bandeja.filter((c) => enCarpetaLibre(c.ruta) && !apagado(apagados, c.ruta)),
       pasos: pasos
         .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
@@ -591,6 +674,48 @@ export class AvanceSolo {
         .filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta))
         .map((r) => sinRevisar(r, revisadosDe(r.ruta))),
       alDia: alDia.filter((a) => enCarpetaLibre(a.ruta) && !apagado(apagados, a.ruta)),
+    }
+    // Cada proyecto con algo por hacer, con lo que entró en su lugar o, si nada entró, por qué (R-182).
+    const pendientes = new Map<string, Pendiente>()
+    const sumar = (ruta: string, nombre: string) => {
+      const k = normal(ruta)
+      if (!pendientes.has(k)) pendientes.set(k, { nombre, elegibles: [], motivo: null, trabaja: false })
+    }
+    for (const c of bandeja) sumar(c.ruta, c.nombre)
+    for (const a of alDia) if (a.novedades.length > 0) sumar(a.ruta, a.nombre)
+    for (const r of revisiones) if (hayQueRevisar(sinRevisar(r, revisadosDe(r.ruta)))) sumar(r.ruta, r.nombre)
+    for (const p of pasos) sumar(p.ruta, p.proyecto)
+    const elegibles: Eleccion[] = [
+      ...fila.bandeja.map((candidato): Eleccion => ({ tipo: 'bandeja', candidato })),
+      ...fila.alDia
+        .filter((a) => a.novedades.length > 0)
+        .map((a): Eleccion => ({ tipo: 'al-dia', alDia: a })),
+      ...fila.revisiones.filter(hayQueRevisar).map((revision): Eleccion => ({ tipo: 'revision', revision })),
+      ...fila.pasos.map((paso): Eleccion => ({ tipo: 'paso', paso })),
+    ]
+    for (const e of elegibles) pendientes.get(normal(rutaDe(e)))?.elegibles.push(e)
+    const trabajaElAvance = new Set([...this.enCurso.values()].map((t) => normal(t.proyecto)))
+    for (const [k, p] of pendientes) {
+      p.trabaja = trabajaElAvance.has(k)
+      if (p.elegibles.length > 0) continue
+      const ruta =
+        [...bandeja, ...alDia, ...revisiones, ...pasos].find((x) => normal(x.ruta) === k)?.ruta ?? k
+      p.motivo = apagado(apagados, ruta)
+        ? 'apagado'
+        : trabajaElAvance.has(k) || copiaTrabajando.has(k)
+          ? 'trabajando'
+          : (this.d.usadoEnIridium?.(ruta) ?? false) || enMarcha.has(k)
+            ? 'usando'
+            : // Con sus frentes apagados uno por uno, también apagado.
+              pasos.filter((x) => normal(x.ruta) === k).every((x) => apagado(apagados, x.ruta, x.carpeta)) &&
+                pasos.some((x) => normal(x.ruta) === k) &&
+                ![...bandeja, ...alDia, ...revisiones].some((x) => normal(x.ruta) === k)
+              ? 'apagado'
+              : 'copia'
+    }
+    return {
+      ...fila,
+      pendientes: [...pendientes.values()],
       tomados,
       // Lo que pide libre cada tamaño sale de lo que gastaron los pasos (D-299), los del plan de Claude de hoy (T-213).
       reservas: reservasDe(
@@ -723,4 +848,43 @@ function rutaDe(e: Eleccion): string {
       : e.tipo === 'revision'
         ? e.revision.ruta
         : e.paso.ruta
+}
+
+/** Un proyecto con algo por hacer en la fila (R-182): lo que entró en su lugar o, si nada, por qué. */
+export interface Pendiente {
+  nombre: string
+  elegibles: Eleccion[]
+  motivo: MotivoEspera | null
+  /** El avance ya trabaja ahí: si lo demás no entra, se dice eso. */
+  trabaja: boolean
+}
+
+/** El tamaño de lo elegido: las respuestas y la revisión, como un paso chico. */
+function tamanoDe(e: Eleccion): TamanoPaso {
+  return e.tipo === 'paso' ? e.paso.tamano : e.tipo === 'al-dia' ? tamanoAlDia(e.alDia) : 'chico'
+}
+
+/**
+ * Por qué no se tomó lo de cada proyecto (R-182): el motivo de su lugar o, si entró algo, si ya se tomó hace poco o si
+ * no entra en el uso que queda. Lo que entra y es nuevo no espera (lo toma la vuelta siguiente).
+ */
+export function esperasDe(
+  pendientes: readonly Pendiente[],
+  tomados: ReadonlySet<string>,
+  entra: (e: Eleccion) => boolean,
+): EsperaEnjambre[] {
+  const esperan: EsperaEnjambre[] = []
+  for (const p of pendientes) {
+    if (p.motivo) {
+      esperan.push({ nombre: p.nombre, motivo: p.motivo })
+      continue
+    }
+    const nuevos = p.elegibles.filter((e) => !tomados.has(claveDe(e)))
+    if (nuevos.some(entra)) continue
+    esperan.push({
+      nombre: p.nombre,
+      motivo: p.trabaja ? 'trabajando' : nuevos.length === 0 ? 'reciente' : 'uso',
+    })
+  }
+  return esperan.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }

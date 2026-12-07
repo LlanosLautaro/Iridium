@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-07, tu comentario R-182: el enjambre dice qué hace.** En tu registro se veía: lo lanzaste a las 18:55, tardó 7 s en tomar el primero sin decir nada y tomó solo Bedrock Studio; Iridium, con tus seis respuestas, quedó afuera porque lo estabas usando (su carpeta no se toca), y lo de los demás ya se había tomado hace poco. Ahora el botón dice «Enjambre · buscando…» mientras no trabaja ninguna; el cartel y el aviso del final dicen, por proyecto, por qué no lo tomó (lo usás, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso, no puede ir en una copia) o qué frenó a todos (sin uso libre, sin la sesión de Claude); un error al buscar ya no lo deja colgado: termina y lo dice. El registro del día anota por qué no toma más cuando cambia. Se prueba en Q-456.
 **2026-12-06, tus pruebas:** el cartel del enjambre anduvo entero (Q-423): PA-I10 probada y T-197 hecho. El avance solo con dos frentes a la vez no se prueba a mano (Q-405): ya los abre por su cuenta y las copias se vieron con el enjambre; se mira con el uso. T-157 y T-189, hechos.
 **El enjambre, en el proyecto que usás (2026-12-05, D-287).** Lo lanzaste y tomó un solo paso: casi todo lo que podía ir solo (12 de 13 pasos) era del proyecto que estabas usando, que el enjambre dejaba afuera, y el otro era grande para el período que quedaba. Ahora, mientras dura el enjambre, los frentes de ese proyecto van en copias aparte, sin tocar tu carpeta. También: el aviso de fin ya no se pierde si termina en el acto.
 **Q-419 (2026-12-05, D-289):** el botón confundía y cortaba sin preguntar; ahora **Enjambre** abre un cartel en el centro para lanzarlo y, mientras corre (late), el mismo cartel pregunta si cerrar todas las sesiones o dejar que terminen. Y no revisa dos veces lo mismo: Iridium anota qué mandó a revisar en cada proyecto. Se prueba en Q-423.
@@ -74,6 +75,8 @@
 - [x] Construir el enjambre (T-197, PA-I10)
 - [x] El cartel del enjambre y no revisar dos veces lo mismo (T-197, Q-419, D-289)
 - [x] Probar el enjambre con tus proyectos (T-197, Q-423)
+- [x] Que el enjambre diga que busca y por qué no toma cada proyecto (R-182)
+- [ ] Probar lo que dice el enjambre (R-182, Q-456)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

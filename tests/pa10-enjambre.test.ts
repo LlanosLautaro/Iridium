@@ -421,3 +421,138 @@ describe('el motor con el enjambre', () => {
     expect(sin.arrancados).toEqual([])
   })
 })
+
+// R-182: el enjambre dice que está buscando y, cuando no toma, por qué (por proyecto); un error al buscar se ve.
+describe('lo que dice el enjambre mientras busca y lo que no toma (R-182)', () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'iridium-r182-'))
+  })
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true })
+  })
+  const uso = (usado: number): UsoSuscripcion => ({
+    cincoHoras: { usado, libera: A_LAS_3 + 3_600_000, agotada: false },
+    semana: { usado: 20, libera: null, agotada: false },
+    ritmo: null,
+    leido: A_LAS_3,
+  })
+  const pasoDe = (proyecto: string, extra: Partial<PasoSolo> = {}): PasoSolo => ({
+    ruta: `C:\\P\\${proyecto}`,
+    proyecto,
+    frente: 'Galería',
+    carpeta: 'galeria',
+    texto: `Seguir ${proyecto}`,
+    tamano: 'chico',
+    linea: 9,
+    enCurso: false,
+    actualizado: A_LAS_3 - 86_400_000,
+    ...extra,
+  })
+  function armar(o: {
+    pasos: () => Promise<PasoSolo[]>
+    usado?: number
+    usadoEnIridium?: (ruta: string) => boolean
+    apagados?: string[]
+    sesion?: boolean
+  }) {
+    const trabajando = new Set<string>()
+    const estados: EstadoEnjambre[] = []
+    const registro: string[] = []
+    const u = uso(o.usado ?? 5)
+    const a = new AvanceSolo({
+      ajuste: async () => ({ ...AJUSTE_AVANCE_INICIAL, enjambre: 4 }),
+      apagados: async () => ({ proyectos: o.apagados ?? [], frentes: [] }),
+      usoActual: () => u,
+      leerUso: async () => u,
+      bandeja: async () => [],
+      // Con el enjambre, los pasos de un proyecto donde ya trabaja una IA se leen igual (como en `ipc/puente.ts`).
+      pasos: o.pasos,
+      enMarcha: () => [...trabajando],
+      ...(o.usadoEnIridium ? { usadoEnIridium: o.usadoEnIridium } : {}),
+      sesionLista: async () => o.sesion ?? true,
+      arrancar: async (lugar) => void trabajando.add(lugar),
+      archivo: new ArchivoArranques(join(dir, `arranques-${Math.random()}.json`)),
+      segundosSinUsar: () => 0,
+      ahora: () => A_LAS_3,
+      alEnjambre: (e) => estados.push(e),
+      registrar: (t) => void registro.push(t),
+    })
+    return { a, estados, registro, trabajando }
+  }
+
+  it('al lanzarlo ya dice que busca, y deja de decirlo al terminar de mirar', async () => {
+    const m = armar({ pasos: async () => [pasoDe('Alfa')] })
+    const lanzado = await m.a.enjambre(true)
+    expect(lanzado).toMatchObject({ activo: true, buscando: true, trabajando: 0 })
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: true, buscando: false, trabajando: 1 })
+  })
+
+  it('dice por qué no tomó cada proyecto: lo usás, apagado, ya trabaja ahí', async () => {
+    const m = armar({
+      pasos: async () => [
+        pasoDe('Alfa'),
+        pasoDe('Beta'),
+        pasoDe('Gamma'),
+        pasoDe('Gamma', { carpeta: 'avisos' }),
+      ],
+      usadoEnIridium: (r) => r === 'C:\\P\\Alfa',
+      apagados: ['C:\\P\\Beta'],
+    })
+    await m.a.enjambre(true)
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre()).toMatchObject({ trabajando: 1, freno: null })
+    expect(m.a.estadoEnjambre().esperan).toEqual([
+      { nombre: 'Alfa', motivo: 'usando' },
+      { nombre: 'Beta', motivo: 'apagado' },
+      { nombre: 'Gamma', motivo: 'trabajando' },
+    ])
+    expect(
+      m.registro.some((t) => t.includes('no toma más: Alfa (usando), Beta (apagado), Gamma (trabajando)')),
+    ).toBe(true)
+    // Libre Gamma, toma su otro frente; al terminar todo, el fin lo recuerda para el aviso.
+    m.trabajando.clear()
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre()).toMatchObject({ activo: true, trabajando: 1, tomados: 2 })
+    m.trabajando.clear()
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre().fin).toMatchObject({
+      motivo: 'listo',
+      esperan: expect.arrayContaining([{ nombre: 'Gamma', motivo: 'reciente' }]),
+    })
+  })
+
+  it('lo que no entra en el uso que queda, y sin uso o sin sesión, lo que frena a todos', async () => {
+    const grande = armar({ usado: 50, pasos: async () => [pasoDe('Alfa', { tamano: 'grande' })] })
+    await grande.a.enjambre(true)
+    await grande.a.mirar()
+    expect(grande.a.estadoEnjambre().fin).toMatchObject({
+      motivo: 'nada',
+      esperan: [{ nombre: 'Alfa', motivo: 'uso' }],
+    })
+    const sinUso = armar({ usado: 100, pasos: async () => [pasoDe('Alfa')] })
+    await sinUso.a.enjambre(true)
+    await sinUso.a.mirar()
+    expect(sinUso.a.estadoEnjambre().fin).toMatchObject({ motivo: 'nada', freno: 'sin-uso' })
+    const sinSesion = armar({ sesion: false, pasos: async () => [pasoDe('Alfa')] })
+    await sinSesion.a.enjambre(true)
+    await sinSesion.a.mirar()
+    expect(sinSesion.a.estadoEnjambre().fin).toMatchObject({ motivo: 'nada', freno: 'sin-sesion' })
+  })
+
+  it('un error al buscar no lo deja colgado: termina y dice cuál', async () => {
+    const m = armar({
+      pasos: async () => {
+        throw new Error('no se pudo leer el mapa')
+      },
+    })
+    await m.a.enjambre(true)
+    await m.a.mirar()
+    expect(m.a.estadoEnjambre()).toMatchObject({
+      activo: false,
+      buscando: false,
+      fin: { motivo: 'fallo', detalle: 'no se pudo leer el mapa' },
+    })
+  })
+})
