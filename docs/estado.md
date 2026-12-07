@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-07
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola y lo que avanzó solo; se prueban en Q-437, Q-439, Q-440 y Q-442) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-440, Q-442 y Q-443) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 4. UX: la guía un panel por vez (T-200) y el resalte en el borde del propio elemento (T-201), hechos; se miran en Q-424; después DE-I1 | en curso |
@@ -56,6 +56,7 @@
 **2026-12-06, Codex sabe lo mismo que Claude (avance solo, T-176, D-306):** repasé qué le faltaba todavía a Codex en las conversaciones de Iridium: ahora también tiene tus skills propias, las skills de cada proyecto (sin mezclarse entre proyectos) y el aviso de los atajos de Windows al usar la PC. Solo de Claude quedan el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y su memoria: lo que vale para cualquier IA va ahora al `AGENTS.md`. Lo probás en Q-441.
 **2026-12-06, tus respuestas y R-168:** la Tienda va como la definí y se ve en la Iridium de todos (D-303); cada versión nueva de una app de la tienda pasa el repaso al publicarse (D-304). No traemos skills de afuera: lo que se mejora es la parte de diseño de Iridium, cuando lo arranques (D-305, T-218). Bien: Poner en cola, el cartel del enjambre, el conector (consultar y anotar), la actualización sola de una app tuya y las tarjetas con su nombre; el avance en paralelo se mira con el uso (Q-405). En Ideas, un enlace anotado antes ya trae su miniatura y muestra lo que escribiste (R-168); editarlo va solo (T-219).
 **2026-12-07, lo que avanzó solo, en el celular (avance solo):** en Proyectos, cada proyecto que la IA está avanzando sola lo dice en verde con el robot («Avanza solo: …») y, al abrirlo, **Avanzó solo** muestra lo de ahora y los pasos de hoy con su hora, como en la maqueta. La app pasó a la 0.4.0 y tu PC ya la ofrece con Actualizar. Lo mirás en Q-442.
+**2026-12-07, la app del celular encuentra tu PC sola (avance solo, T-209, D-307):** si el router le da otra dirección a tu PC, la app la busca en la Wi-Fi, la reconoce por una prueba con su clave (no le manda la clave a ninguna otra máquina) y se queda con la nueva, sin que escribas nada. Y al emparejar escribiendo el código, la dirección ya no hace falta. La app pasó a la 0.5.0 y tu PC ya la ofrece; lo probás en Q-443.
 
 **2026-12-06, la app del celular se actualiza sola desde la PC (AN-I4, D-302):** como pediste, la PC hace de servidor: cada versión nueva de la app queda en tu PC y, al abrir la app en el celular, Proyectos te ofrece **Actualizar**; la baja por tu Wi-Fi, comprueba que llegó entera y te abre la ventana de Android de siempre, «¿Quieres actualizar esta app?». La 0.3.0 se instala a mano una última vez (la 0.2.0 no sabía actualizarse); la PC ya tiene la 0.3.1 para ofrecerle. Lo probás en Q-440.
 **2026-12-06, contestar y anotar ideas desde el celular (avance solo, AN-I2, D-301):** la app del celular (APK 0.2.0) tiene abajo Proyectos, Bandeja e Ideas: contestás las decisiones y las pruebas de todos tus proyectos (también Aprobar provisionalmente) y quedan en la PC como si las hubieras contestado ahí; anotás una idea en un proyecto o suelta, con fotos de la cámara o la galería. Sin la PC, lo que mandás queda «En espera» y sale solo cuando vuelve, sin repetirse. Lo probás en Q-439 (contestar desde el celular).
@@ -160,7 +161,13 @@
   - [ ] Al abrir ese proyecto, «Avanzó solo» muestra primero «Ahora: …» en curso y debajo los pasos de hoy con su hora
   - [ ] Cuando el paso termina, la marca de la fila se va sola, sin tocar nada
   - [ ] Un proyecto que hoy no avanzó solo no muestra la sección
+- **Q-443 — Probá en tu celular que la app encuentra la PC sola**
+  Tipo: prueba · Frente: Android
+  Contexto: La app 0.5.0 (ya ofrecida por tu PC con Actualizar) busca la PC en la Wi-Fi si cambió de dirección y empareja sin escribir la dirección (D-307, `modulos/android/diseno-tecnico.md` › Encontrar la PC sola). Antes, Iridium de la PC tiene que estar actualizado con este cambio.
+  - [ ] Con la app abierta en Proyectos, Actualizar a la 0.5.0: se instala encima y sigue emparejada
+  - [ ] Reiniciá el router (o la Wi-Fi de la PC) hasta que la PC tenga otra dirección (Ajustes › Celular la muestra): al abrir la app, Proyectos carga sin «Tu PC no responde»
+  - [ ] Quitá el celular en Ajustes › Celular, tocá Emparejar un celular y en la app escribí solo el código, con la dirección vacía: empareja
 
 ## Próximo paso
 Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y seis pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442) y que Codex sabe lo mismo que Claude (Q-441).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y siete pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443) y que Codex sabe lo mismo que Claude (Q-441).

@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/avance-celular.test.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, y lo que avanzó solo; se prueban en Q-437, Q-439, Q-440 y Q-442) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-440, Q-442 y Q-443) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
 **Lo que avanzó solo, en el celular (2026-12-07, avance solo):** cada fila de Proyectos dice en verde, con el robot, «Avanza solo: …» mientras el avance solo trabaja ese proyecto (también en una copia en paralelo), y un proyecto por dentro suma **Avanzó solo**: primero lo de ahora y después los pasos de hoy con su hora (y si se cortaron o se quedaron sin uso). Sale de lo mismo que usa la PC: la tarjeta de Inicio y el aviso al volver. App 0.4.0, ya publicada en la PC; lo mirás en Q-442.
 **La app se pone al día sola desde la PC (2026-12-06, AN-I4, D-302):** cada APK que se arma queda publicado en la PC; la app pregunta al abrirse y, si hay una más nueva, Proyectos ofrece **Actualizar**: la baja por la Wi-Fi, comprueba que llegó entera y abre el instalador de Android, como cualquier APK. La 0.3.0 se instala a mano una última vez; la PC ya ofrece la 0.3.1. Lo probás en Q-440.
 **Contestar y anotar desde el celular (2026-12-06, avance solo, AN-I2, D-301):** la app tiene abajo Proyectos, Bandeja e Ideas. La Bandeja trae las preguntas de todos los proyectos (Frenan, Sin responder, Respondidas sin procesar, con filtro por proyecto); una decisión o una prueba se contesta en su pantalla, con Aprobar provisionalmente, y deja en la PC el mismo `respuestas/Q-n.md` que la Bandeja de la PC. Ideas lista las de cada proyecto (o las sueltas) y Anotar suma fotos de la Cámara o la Galería, achicadas en el celular. Todo pasa por la cola En espera: sin la PC queda guardado y sale solo cuando vuelve, sin repetirse. APK 0.2.0; lo probás en Q-439.
@@ -47,7 +48,8 @@
 - [ ] Probar en tu celular contestar y anotar ideas con foto (AN-I2, chico, Q-439)
 - [x] Ver en el celular lo que avanzó solo: la marca en cada proyecto y «Avanzó solo» por dentro
 - [ ] Mirar en tu celular lo que avanzó solo (chico, Q-442)
-- [ ] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, mediano, sola)
+- [x] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, D-307)
+- [ ] Probar en tu celular que encuentra la PC sola (chico, Q-443)
 - [ ] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, mediano, sola)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
@@ -71,6 +73,12 @@
 | AN-I4 | La app se pone al día sola desde la PC | en curso (hecha, D-302; espera la prueba Q-440) |
 
 ## Log de iteraciones
+### Encontrar la PC sola en la red — 2026-12-07 (avance solo, T-209, D-307)
+- **Hecho:** en la PC, `puente/busqueda.ts` escucha UDP en el puerto del servidor mientras está abierto (grupo `224.0.0.167` en cada dirección de la casa, que repasa cada 30 s, y la difusión), contesta solo a la casa, a preguntas bien formadas y a 20 por segundo; `Celular.contestarBusqueda` dice el puerto, si muestra un código (con el nombre) y la prueba (`pruebaDeHuella`: HMAC del reto con la huella). Los mensajes, con Zod en `compartido/celular.ts`. En la app, el complemento nativo `BuscarPcPlugin.java` (pregunta al grupo y a la difusión, junta respuestas 1,5 s), `buscar.ts` (la prueba con WebCrypto, una búsqueda compartida cada 15 s) y `cliente.ts`, que busca cuando ninguna dirección contesta y deja la nueva adelante; Emparejar con la dirección opcional. APK 0.5.0, publicado en la PC.
+- **Pruebas:** `tests/busqueda-celular.test.ts` (8, con UDP de verdad: la pregunta mal formada, la prueba igual a la que calcula la app, sin servidor, mostrando el código, emparejada, el freno, al cancelar). `tests/e2e/busqueda-movil.spec.ts` (3: emparejar solo con el código, la PC en otra dirección con una Iridium ajena que contesta sin la prueba, y sin la PC). Capturas en `test-results/busqueda-movil-*.png`. Con la red real de esta PC, la escucha recibe y contesta por multicast, difusión y directa. El APK lleva el complemento.
+- **Aprendido:** varios pedidos fallan juntos al abrir la app; si cada uno buscaba por su cuenta, el segundo se quedaba sin resultado: comparten la búsqueda.
+- **Queda:** probarlo con el router de verdad (Q-443).
+
 ### Lo que avanzó solo, en el celular — 2026-12-07 (avance solo)
 - **Hecho:** `Conversaciones.avanzando()` da los pasos del avance que trabajan ahora (con el proyecto de una copia en paralelo); el servidor del celular los junta con lo que anotó el arranque (`Arranque.estado().semana`, el mismo del aviso al volver) en `app/celular.ts`: `avanza` en cada fila y `avanzo` en un proyecto (lo de ahora, después los pasos de hoy en la hora de la PC, el más nuevo primero; el arranque del período y los pasos con la Bandeja dicen «Procesar tus respuestas»). Si no se puede leer, la grilla sale igual sin la marca y queda en el registro. Cada cambio del arranque le avisa también a la app abierta. En la app, la marca verde con el robot (cortada con «…») y la sección Avanzó solo con el robot, el tilde o el aviso ámbar; lo último visto de una versión anterior no la rompe. APK 0.4.0, publicado en la PC.
 - **Pruebas:** `tests/avance-celular.test.ts` (10: la marca, también con dos pasos o sin texto; solo hoy, solo lo que arrancó y de ese proyecto; cortado y sin uso; un paso que el usuario siguió queda hecho; el servidor de verdad con y sin el avance). `tests/e2e/avance-movil.spec.ts` (1: la marca en dos filas y cortada, un proyecto con Ahora y dos pasos con hora, otro sin la sección). Capturas en `test-results/avance-movil-*.png`. Las otras pruebas de la app (an1, an2, an4) siguen pasando.
@@ -106,5 +114,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Encontrar la PC sola en la red aunque cambie de dirección (T-209, puede ir solo); mientras tanto, instalá a mano la app 0.3.0 y probala en tu celular (Q-437, Q-439, que se actualice sola a la 0.4.0, Q-440, y lo que avanzó solo, Q-442).
-**Leer antes:** `diseno-tecnico.md` › La primera versión, por la Wi-Fi de la casa, y T-209 en `docs/trabajo.md`.
+Cifrar lo que viaja por la Wi-Fi con un certificado propio de la PC (T-208, puede ir solo); mientras tanto, instalá a mano la app 0.3.0 y probala en tu celular (Q-437, Q-439, que se actualice sola a la 0.5.0, Q-440, lo que avanzó solo, Q-442, y que encuentre la PC sola, Q-443).
+**Leer antes:** `diseno-tecnico.md` › La primera versión, por la Wi-Fi de la casa y › Encontrar la PC sola, y T-208 en `docs/trabajo.md`.

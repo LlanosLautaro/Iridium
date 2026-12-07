@@ -1,7 +1,7 @@
 // Las reglas del celular (frente Android, D-255 y D-297; `modulos/android/diseno-tecnico.md` › Emparejar): el código de
 // emparejar, su vencimiento y sus intentos, la huella de la clave y quién puede hablarle al servidor. Sin disco, sin red
 // y sin reloj propio: el reloj y el azar llegan de afuera, para probarlo.
-import { createHash, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { resolve } from 'node:path'
 
 /** Sin los que se confunden (O, 0, I, 1): 24 letras y 8 números, 32 en total. */
@@ -64,6 +64,14 @@ export function probarCodigo(vigente: CodigoVigente | null, texto: string, ahora
 /** Lo que la PC guarda de la clave: su huella, nunca la clave. */
 export function huellaDeClave(clave: string): string {
   return createHash('sha256').update(clave, 'utf8').digest('hex')
+}
+
+/**
+ * Lo que la PC contesta al buscarla (T-209): el reto firmado con la huella de la clave. Prueba que es la PC de ese
+ * celular (la app sabe la huella porque tiene la clave) sin que la respuesta diga nada de la clave ni de la huella.
+ */
+export function pruebaDeHuella(huella: string, reto: string): string {
+  return createHmac('sha256', huella).update(reto, 'utf8').digest('hex')
 }
 
 /** Si la clave que llegó es la del celular emparejado (sin dar pistas por el tiempo que tarda). */

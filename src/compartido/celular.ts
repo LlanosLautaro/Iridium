@@ -253,3 +253,39 @@ export interface CelularEmparejado {
   /** La última vez que habló con la PC (ISO); null si todavía no. */
   visto: string | null
 }
+
+/**
+ * Buscar la PC en la red de la casa (T-209, como LocalSend): la app manda esto por UDP a todos (multicast y difusión)
+ * al puerto del servidor, con un reto nuevo cada vez; la PC le contesta solo a quien preguntó con `PcEncontrada`.
+ */
+export const BuscarPc = z
+  .object({
+    iridium: z.literal('buscar'),
+    v: z.literal(1),
+    /** 16 a 64 letras al azar: la PC prueba con él que es la del celular emparejado sin decir nada de la clave. */
+    reto: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/),
+  })
+  .strict()
+export type BuscarPc = z.infer<typeof BuscarPc>
+
+export const PcEncontrada = z.object({
+  iridium: z.literal('pc'),
+  v: z.literal(1),
+  /** Donde escucha el servidor del celular (la dirección es la de quien contestó). */
+  puerto: z.number().int().min(1).max(65535),
+  /** Si muestra un código para emparejar ahora: solo entonces dice su nombre. */
+  emparejando: z.boolean(),
+  nombre: z.string().max(100).nullable(),
+  /**
+   * HMAC-SHA256 del reto con la huella de la clave del celular emparejado (hex); null sin celular. La app lo calcula
+   * con su clave: si coincide, es su PC y recién entonces le manda la clave.
+   */
+  prueba: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullable(),
+})
+export type PcEncontrada = z.infer<typeof PcEncontrada>
+
+/** El grupo de multicast donde la PC escucha (de la red local: los routers no lo pasan afuera). */
+export const GRUPO_BUSCAR = '224.0.0.167'

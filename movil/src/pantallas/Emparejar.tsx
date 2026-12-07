@@ -1,11 +1,12 @@
 // Emparejar (maqueta `movil-emparejar`, D-297): la primera vez, el celular escanea el código de Ajustes › Celular o lo
-// escribe con la dirección de la PC que se ve debajo. Si no encuentra la PC, dice qué revisar y deja reintentar.
+// escribe. La dirección de la PC (la que se ve debajo del código) hace falta solo si la app no la encuentra sola en la
+// Wi-Fi (T-209). Si no encuentra la PC, dice qué revisar y deja reintentar.
 
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
 import { nombreDelCelular } from '../celular'
 import {
-  emparejar,
+  emparejarBuscando,
   leerQr,
   normalizarCodigo,
   normalizarDireccion,
@@ -20,7 +21,7 @@ const MENSAJES: Record<Motivo, { titulo: string; texto: string }> = {
   'sin-pc': {
     titulo: 'No encuentro tu PC',
     texto:
-      'Revisa que la PC esté prendida con Iridium abierto y que los dos estén en la misma Wi-Fi. Si Windows preguntó si Iridium puede usar la red, elige Permitir.',
+      'Revisa que la PC esté prendida con Iridium abierto y que los dos estén en la misma Wi-Fi. Si Windows preguntó si Iridium puede usar la red, elige Permitir. Si sigue sin aparecer, escribe la dirección que la PC muestra debajo del código.',
   },
   vencido: { titulo: 'El código venció', texto: 'En la PC, toca Emparejar un celular otra vez.' },
   equivocado: { titulo: 'El código no coincide', texto: 'Revísalo y vuelve a intentarlo.' },
@@ -58,7 +59,7 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
     setUltimo({ direcciones, codigo: cod })
     try {
       const { nombre, modelo } = await nombreDelCelular()
-      const r = await emparejar(direcciones, cod, nombre, modelo)
+      const r = await emparejarBuscando(direcciones, cod, nombre, modelo)
       if (r.tipo === 'ok') alEmparejar(r.vinculo)
       else setProblema(r.motivo)
     } finally {
@@ -91,6 +92,8 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
 
   const cod = normalizarCodigo(codigo).slice(0, 6)
   const dir = normalizarDireccion(direccion)
+  // Vacía, la app busca la PC sola; escrita, tiene que parecer una dirección.
+  const dirValida = direccion.trim() === '' || dir !== null
   const aviso = problema && (
     <div className="recuadro error" role="alert">
       <Icono nombre="error" />
@@ -192,7 +195,7 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
           </label>
         </div>
         <label className="etiqueta-campo">
-          La dirección de tu PC (debajo del código)
+          La dirección de tu PC (si no la encuentra sola)
           <input
             className="campo"
             inputMode="decimal"
@@ -208,8 +211,8 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
         <button
           type="button"
           className="boton principal"
-          disabled={ocupado || cod.length !== 6 || !dir}
-          onClick={() => dir && void intentar([dir], cod)}
+          disabled={ocupado || cod.length !== 6 || !dirValida}
+          onClick={() => void intentar(dir ? [dir] : [], cod)}
         >
           {ocupado ? 'Emparejando…' : 'Emparejar'}
         </button>

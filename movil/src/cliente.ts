@@ -1,6 +1,7 @@
 // Cómo la app le habla a la Iridium de tu PC (frente Android, D-255 y D-297; `diseno-tecnico.md` › Qué expone): por
 // HTTP en la Wi-Fi de la casa, con la clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que
-// anduvo la última vez, primero) y se rinde a los cinco segundos: entonces la PC «no responde».
+// anduvo la última vez, primero) y se rinde a los cinco segundos; si ninguna contesta, la busca en la red (T-209,
+// `buscar.ts`) por si cambió de dirección. Si tampoco aparece, la PC «no responde».
 import type {
   AppEnLaPc,
   BandejaCelular,
@@ -17,9 +18,13 @@ import type {
   ResultadoRespuesta,
   Yo,
 } from '@iridium/src/compartido/celular'
+import { buscarMiPc, buscarParaEmparejar } from './buscar'
 
 /** El puerto de costumbre del servidor del celular (`PUERTO_CELULAR` en la PC). */
 export const PUERTO = 47322
+/** Las direcciones que recuerda: la nueva adelante y las viejas atrás, por si la PC vuelve a la de antes. */
+const MAXIMO_DIRECCIONES = 4
+
 /** Lo que espera cada pedido antes de probar la dirección siguiente (definición: con la PC, en menos de 5 s). */
 const ESPERA_MS = 5000
 /** Una idea con fotos tarda más en subir por la Wi-Fi. */
@@ -90,6 +95,46 @@ export function normalizarCodigo(texto: string): string {
   return texto.toUpperCase().replace(/[\s-]+/g, '')
 }
 
+/** La dirección donde se encontró la PC en esta sesión (aunque el vínculo guardado todavía no la tenga). */
+let encontrada: { clave: string; direccion: string } | null = null
+
+/** Las direcciones a probar, en orden: la encontrada en esta sesión primero. */
+export function direccionesDe(v: Vinculo): string[] {
+  if (encontrada?.clave !== v.clave) return v.direcciones
+  const d = encontrada.direccion
+  return [d, ...v.direcciones.filter((x) => x !== d)]
+}
+
+/** El vínculo con `d` adelante (si ya estaba adelante, el mismo). */
+function conPrimera(v: Vinculo, d: string): Vinculo {
+  if (v.direcciones[0] === d) return v
+  return { ...v, direcciones: [d, ...v.direcciones.filter((x) => x !== d)].slice(0, MAXIMO_DIRECCIONES) }
+}
+
+/**
+ * Prueba `intentar` en cada dirección conocida; si ninguna contesta (`undefined`), busca la PC en la red y la prueba
+ * en las que encontró. Devuelve lo que dio y dónde, o null si la PC no aparece.
+ */
+async function porLaRed<T>(
+  v: Vinculo,
+  intentar: (d: string) => Promise<T | undefined>,
+): Promise<{ hecho: T; direccion: string } | null> {
+  const probadas = direccionesDe(v)
+  for (const d of probadas) {
+    const hecho = await intentar(d)
+    if (hecho !== undefined) return { hecho, direccion: d }
+  }
+  for (const d of await buscarMiPc(v)) {
+    if (probadas.includes(d)) continue
+    const hecho = await intentar(d)
+    if (hecho !== undefined) {
+      encontrada = { clave: v.clave, direccion: d }
+      return { hecho, direccion: d }
+    }
+  }
+  return null
+}
+
 async function conEspera(url: string, o: RequestInit, espera = ESPERA_MS): Promise<Response> {
   const corte = new AbortController()
   const t = setTimeout(() => corte.abort(), espera)
@@ -141,25 +186,49 @@ export async function emparejar(
 }
 
 /**
+ * Emparejar con las direcciones que se conocen (las del QR o la escrita) y, si ninguna contesta o no hay ninguna,
+ * con la PC que está mostrando un código en la red (T-209).
+ */
+export async function emparejarBuscando(
+  direcciones: string[],
+  codigo: string,
+  nombre: string,
+  modelo: string | null,
+): Promise<ResultadoEmparejar> {
+  if (direcciones.length > 0) {
+    const r = await emparejar(direcciones, codigo, nombre, modelo)
+    if (r.tipo === 'ok' || r.motivo !== 'sin-pc') return r
+  }
+  const vistas = (await buscarParaEmparejar()).filter((p) => !direcciones.includes(p.direccion))
+  let ultimo: ResultadoEmparejar = { tipo: 'no', motivo: 'sin-pc' }
+  for (const p of vistas) {
+    ultimo = await emparejar([p.direccion], codigo, nombre, modelo)
+    if (ultimo.tipo === 'ok')
+      return { tipo: 'ok', vinculo: { ...ultimo.vinculo, pc: ultimo.vinculo.pc ?? p.datos.nombre } }
+    // Con dos PC mostrando un código, el equivocado de una no corta: se prueba la otra.
+    if (ultimo.motivo === 'frenado') return ultimo
+  }
+  return ultimo
+}
+
+/**
  * Un pedido con la clave. Devuelve lo que contestó la PC y, si anduvo con otra dirección que la primera, el vínculo
  * con esa adelante (para guardarlo).
  */
 async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: Vinculo }> {
-  for (const d of v.direcciones) {
+  const r = await porLaRed(v, async (d) => {
     let r: Response
     try {
       r = await conEspera(`http://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } })
     } catch {
-      continue
+      return undefined
     }
     if (r.status === 401) throw new NoEmparejado()
     if (!r.ok) throw new Error(`La PC contestó ${r.status}`)
-    const datos = (await r.json()) as T
-    const vinculo =
-      d === v.direcciones[0] ? v : { ...v, direcciones: [d, ...v.direcciones.filter((x) => x !== d)] }
-    return { datos, vinculo }
-  }
-  throw new SinPc()
+    return (await r.json()) as T
+  })
+  if (!r) throw new SinPc()
+  return { datos: r.hecho, vinculo: conPrimera(v, r.direccion) }
 }
 
 /**
@@ -168,7 +237,7 @@ async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: 
  */
 async function enviar<T>(v: Vinculo, ruta: string, cuerpo: unknown, espera = ESPERA_MS): Promise<T> {
   const texto = JSON.stringify(cuerpo)
-  for (const d of v.direcciones) {
+  const r = await porLaRed(v, async (d) => {
     let r: Response
     try {
       r = await conEspera(
@@ -181,15 +250,16 @@ async function enviar<T>(v: Vinculo, ruta: string, cuerpo: unknown, espera = ESP
         espera,
       )
     } catch {
-      continue
+      return undefined
     }
     if (r.status === 401) throw new NoEmparejado()
     if (r.ok || r.status === 409) return (await r.json()) as T
     // Mucho que esperar (la PC frena los rechazos) o un error suyo: se reintenta después.
     if (r.status === 429 || r.status >= 500) throw new SinPc()
     throw new Rechazado(r.status)
-  }
-  throw new SinPc()
+  })
+  if (!r) throw new SinPc()
+  return r.hecho
 }
 
 export const pedirYo = (v: Vinculo) => pedir<Yo>(v, '/api/yo')
@@ -239,7 +309,8 @@ export function escucharCambios(
   let corte: AbortController | null = null
   const una = async () => {
     corte = new AbortController()
-    const r = await fetch(`http://${v.direcciones[0]}/api/eventos`, {
+    // La dirección de ahora: si la PC apareció en otra, la escucha la sigue ahí.
+    const r = await fetch(`http://${direccionesDe(v)[0]}/api/eventos`, {
       headers: { Authorization: `Bearer ${v.clave}` },
       signal: corte.signal,
     })

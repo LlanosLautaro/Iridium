@@ -230,6 +230,7 @@
 | D-304 | 2026-12-06 | Tienda | Tienda — 5. Diseño técnico | Cada versión nueva de una app de la Tienda pasa el repaso de privacidad antes de subir | vigente |
 | D-305 | 2026-12-06 | Skills | Skills — operación | No se traen skills de afuera a la carpeta Skills; lo que se mejora es lo de diseño de Iridium | vigente |
 | D-306 | 2026-12-06 | Biblioteca | 10 (T-176) | Codex recibe las skills propias del usuario, las del proyecto y el aviso de la PC, como Claude | vigente |
+| D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
 
 ---
 
@@ -5168,3 +5169,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que una conversación con Codex sepa lo mismo que una con Claude sin que el usuario tenga que mover archivos ni tocar la configuración de Codex.
 
 **Consecuencias:** Un proyecto con skills propias abre su propio proceso de Codex la primera vez que se usa con Codex, y queda abierto hasta cerrar Iridium. Lo que sigue sin llegar a Codex, a propósito: los estilos de respuesta (Codex no los tiene), las skills de afuera (D-305), los comandos con «/» y la memoria de Claude (lo que vale para cualquier IA va al `AGENTS.md`). `~/.codex/AGENTS.md` tiene una línea vieja para otro proyecto que llega a toda conversación de Codex; no se toca (es la configuración del usuario).
+
+## D-307 — La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Android
+- **Hito o paso:** 7. Construcción
+- **Estado:** vigente
+
+**Contexto:** T-209 (D-297): si el router le da otra dirección a la PC, la app no la encontraba hasta escribir la nueva; y emparejar escribiendo el código pedía la dirección.
+
+**Opciones consideradas:**
+1. Preguntar por UDP (multicast y difusión) con un complemento nativo chico — elegida: rápido, sin depender de la red del celular, igual que LocalSend
+2. Recorrer por HTTP las 254 direcciones de la red de la última dirección conocida: sin código nativo, pero lento, no sirve para emparejar sin dirección y manda la clave a cualquiera que conteste
+3. mDNS/NSD de Android: estándar, pero más piezas en la PC (un anunciante mDNS) y comportamiento desparejo entre celulares
+
+**Decisión:** Como LocalSend: la app manda una pregunta por UDP al puerto 47322 (grupo 224.0.0.167, difusión general y de su red) con un reto al azar; la PC, mientras su servidor del celular está abierto, contesta solo a quien preguntó con su puerto, si muestra un código (y solo entonces su nombre) y, con un celular emparejado, el reto firmado (HMAC-SHA256) con la huella de su clave. La app usa una PC encontrada solo si la prueba coincide con su clave, y recién entonces le manda la clave; para emparejar, la que muestra un código. Busca cuando ninguna dirección conocida contesta (como mucho una vez cada 15 s) y guarda la nueva adelante (hasta 4). Al escribir el código, la dirección pasa a ser opcional.
+
+**Motivo:** Resuelve los dos casos de T-209 con una pieza chica en cada lado; la prueba con la clave evita mandarle la clave a otra máquina de la red y elegir la Iridium de otra persona en la misma Wi-Fi.
+
+**Consecuencias:** La PC escucha UDP en el puerto 47322 mientras el servidor del celular está abierto (Windows: el mismo Permitir de la red cubre UDP). Un router con aislamiento de clientes o que filtre la difusión impide encontrarla: queda escribir la dirección. El cifrado (T-208) y Tailscale (T-207) no cambian esto; con Tailscale fuera de casa no hay difusión y se usa el nombre de la red.

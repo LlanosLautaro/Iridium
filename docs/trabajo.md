@@ -1081,8 +1081,9 @@ Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 Como LocalSend: HTTPS con un certificado propio de la PC, cuya huella va en el QR y la app la fija. Hace falta un complemento nativo chico para que la app confíe en ese certificado. Hasta entonces, conviene usarlo solo en la Wi-Fi de casa.
 
 ## T-209 — Encontrar la PC sola en la red
-Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 Si el router le da otra dirección a la PC, hoy la app no la encuentra hasta escribir la nueva. Que la PC se anuncie en la red (como LocalSend, por multicast) y la app la busque sola, también al escribir el código sin la dirección.
+Hecho el 2026-12-07 (D-307): la app pregunta por la Wi-Fi y la PC le contesta; la reconoce por una prueba con su clave y se queda con la dirección nueva. Al escribir el código, la dirección es opcional. App 0.5.0; se prueba en Q-443.
 
 ## T-210 — El ícono de Iridium en la app del celular
 Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1

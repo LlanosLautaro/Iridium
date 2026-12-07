@@ -12,6 +12,7 @@ import type {
   CelularEmparejado,
   EstadoCelular,
   EventoCelular,
+  PcEncontrada,
   PedidoIdea,
   PedidoRespuesta,
   ResultadoIdeaCelular,
@@ -47,10 +48,12 @@ import {
   nuevoCodigo,
   PUERTO_CELULAR,
   probarCodigo,
+  pruebaDeHuella,
 } from '../core/celular'
 import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { EstadoRed, RedLocal } from '../infra/red-local'
+import { type Busqueda, escucharBusquedas } from './busqueda'
 import { type AtiendeCelular, type ServidorCelular, servirCelular } from './servidor'
 
 /** Cuánto se cree lo que se vio de la red antes de volver a mirarla. */
@@ -135,6 +138,8 @@ const aLaVista = (g: CelularGuardado): CelularEmparejado => ({
 
 export class Celular {
   private servidor: ServidorCelular | null = null
+  /** Contesta a la app que la busca en la red (T-209), mientras el servidor esté abierto. */
+  private busqueda: Busqueda | null = null
   private abriendo: Promise<ServidorCelular> | null = null
   private codigo: CodigoVigente | null = null
   private vencimiento: ReturnType<typeof setTimeout> | null = null
@@ -232,9 +237,10 @@ export class Celular {
     if (this.servidor) return Promise.resolve(this.servidor)
     if (!this.abriendo) {
       this.abriendo = servirCelular(this.atiende(), this.d.puerto, this.d.red.escucha, this.reloj)
-        .then((s) => {
+        .then(async (s) => {
           this.servidor = s
           this.d.registrar(`Celular: escuchando en la red de la casa (puerto ${s.puerto})`)
+          await this.abrirBusqueda(s.puerto)
           return s
         })
         .finally(() => {
@@ -242,6 +248,53 @@ export class Celular {
         })
     }
     return this.abriendo
+  }
+
+  /** La búsqueda en la red, en el mismo puerto: si no se puede abrir, la app igual llega por la dirección conocida. */
+  private async abrirBusqueda(puerto: number): Promise<void> {
+    try {
+      this.busqueda = await escucharBusquedas({
+        puerto,
+        escucha: this.d.red.escucha,
+        direcciones: async () => {
+          const red = await this.d.red.estado()
+          return red.tipo === 'conectada' ? red.direcciones : []
+        },
+        contestar: (reto) => this.contestarBusqueda(reto),
+        registrar: this.d.registrar,
+        reloj: this.reloj,
+      })
+    } catch (e) {
+      this.d.registrar(
+        `Celular: no se pudo abrir la búsqueda en la red: ${e instanceof Error ? e.message : String(e)}`,
+      )
+    }
+  }
+
+  /**
+   * Lo que contesta a quien la busca (T-209): el puerto, si está mostrando un código (y solo entonces su nombre) y,
+   * con un celular emparejado, la prueba de que es su PC. Sin servidor, sin celular y sin código, no contesta.
+   */
+  async contestarBusqueda(reto: string): Promise<PcEncontrada | null> {
+    if (!this.servidor) return null
+    const guardado = await this.leerGuardado()
+    const emparejando = this.codigo !== null && this.reloj() < this.codigo.vence
+    if (!guardado && !emparejando) return null
+    const red = emparejando ? await this.estadoRed(false) : null
+    return {
+      iridium: 'pc',
+      v: 1,
+      puerto: this.servidor.puerto,
+      emparejando,
+      nombre: red?.tipo === 'conectada' ? red.nombre : null,
+      prueba: guardado ? pruebaDeHuella(guardado.huella, reto) : null,
+    }
+  }
+
+  private async cerrarBusqueda(): Promise<void> {
+    const b = this.busqueda
+    this.busqueda = null
+    await b?.cerrar()
   }
 
   /**
@@ -253,6 +306,7 @@ export class Celular {
     if ((await this.leerGuardado()) || this.codigo || this.quitado) return
     const servidor = this.servidor
     this.servidor = null
+    await this.cerrarBusqueda()
     await servidor?.cerrar()
   }
 
@@ -318,6 +372,7 @@ export class Celular {
   async cerrar(): Promise<void> {
     this.borrarCodigo()
     this.quitado = false
+    await this.cerrarBusqueda()
     await this.servidor?.cerrar()
     this.servidor = null
   }

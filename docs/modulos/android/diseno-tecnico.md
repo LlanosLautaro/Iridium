@@ -10,8 +10,8 @@ La Iridium de la PC abre un **servidor del celular** que escucha solo en la PC y
 El usuario pidió que la primera versión ande solo en la red de la casa, como LocalSend, y que Tailscale llegue después. Mientras tanto, donde este diseño dice Tailscale vale esto:
 - **El servidor** escucha en todas las direcciones de la PC, puerto 47322, y atiende solo pedidos de direcciones privadas (10/8, 172.16/12, 192.168/16, la misma PC y las de enlace local): una pública no llega ni a probar la clave. No hay cabecera de cuenta: lo que deja entrar es la clave.
 - **La red** (`src/main/infra/red-local.ts`, en lugar de `infra/tailscale.ts`): las direcciones de la PC en la Wi-Fi o el cable, sin las virtuales (WSL, máquinas virtuales, VPN), la de la Wi-Fi primero. Sin ninguna, Ajustes › Celular dice «Esta PC no está en una red».
-- **El QR** lleva `iridium://emparejar?pc=<ip:puerto>,<ip:puerto>&codigo=<código>&nombre=<la PC>`; la app prueba las direcciones en orden. **Escribiendo el código**, la app pide además la dirección que la PC muestra debajo (sin el puerto si es el de costumbre).
-- **Por HTTP sin cifrar** dentro de tu Wi-Fi (la app tiene permitido hablar sin cifrar, y apunta a Android 16, donde la protección de la red local todavía es opcional; declara el permiso nuevo para Android 17). Cifrarlo con un certificado propio, encontrar la PC sola si cambia de dirección y Tailscale fuera de casa son pasos aparte de la ruta.
+- **El QR** lleva `iridium://emparejar?pc=<ip:puerto>,<ip:puerto>&codigo=<código>&nombre=<la PC>`; la app prueba las direcciones en orden. **Escribiendo el código**, la app busca sola la PC que lo muestra; la dirección que la PC muestra debajo (sin el puerto si es el de costumbre) se escribe solo si no la encuentra (T-209, D-307).
+- **Por HTTP sin cifrar** dentro de tu Wi-Fi (la app tiene permitido hablar sin cifrar, y apunta a Android 16, donde la protección de la red local todavía es opcional; declara el permiso nuevo para Android 17). Cifrarlo con un certificado propio y Tailscale fuera de casa son pasos aparte de la ruta; encontrar la PC sola, abajo (D-307).
 - **Windows** pregunta la primera vez si Iridium puede usar la red: hay que elegir Permitir (en redes privadas).
 - **Armar el APK** no pide nada instalado: Java 21, el SDK de Android, Gradle y la firma viven en `movil/.herramientas/`, fuera del repo (`movil/armar-apk.mjs`). La firma se respalda a mano (sin ella, el celular no acepta una versión nueva encima).
 
@@ -133,6 +133,12 @@ No usa plugins.
 - **En el celular:** al pedir lo nuevo (abrir, volver, cada cambio) pregunta `/api/app`; si su número es mayor que el instalado, Proyectos lo ofrece. Actualizar vuelve a preguntar (por si la PC armó otra), baja con el complemento nativo `Actualizar` (`ActualizarPlugin.java`: baja a la caché con la clave, compara tamaño y huella) y abre el instalador de Android con `ACTION_VIEW` y el `FileProvider`. Sin el permiso de instalar apps, abre esa pantalla de Ajustes y, al volver, sigue sola. Ya al día, borra lo bajado.
 - **Seguridad:** solo el celular emparejado baja el APK; lo bajado se instala solo si la huella es la que dio la PC, y Android exige la misma firma que la instalada. Pide `REQUEST_INSTALL_PACKAGES`.
 
+### Encontrar la PC sola (T-209, D-307)
+- **La pregunta:** la app manda `{ iridium: 'buscar', v: 1, reto }` por UDP al puerto 47322, al grupo `224.0.0.167`, a `255.255.255.255` y a la difusión de su red, dos veces, y escucha respuestas 1,5 s. Lo hace el complemento nativo `BuscarPc` (`BuscarPcPlugin.java`): una página no manda UDP. No pide permisos.
+- **La PC** (`puente/busqueda.ts`) escucha en el mismo puerto mientras el servidor del celular está abierto, sumada al grupo en cada dirección de la casa (mira cada 30 s si hay una nueva). Contesta solo a direcciones de la casa, a una pregunta bien formada (Zod, 512 bytes) y a 20 por segundo como mucho: `{ iridium: 'pc', v: 1, puerto, emparejando, nombre, prueba }`. El nombre, solo si muestra un código; `prueba` = HMAC-SHA256 del reto con la huella de la clave del celular emparejado (null sin celular). Sin celular y sin código no contesta.
+- **La app** (`movil/src/buscar.ts`, `cliente.ts`): cuando ninguna dirección conocida contesta, busca (una vez cada 15 s como mucho; los pedidos que fallan juntos comparten la búsqueda) y prueba solo las PC cuya prueba coincide con la que calcula con su clave; recién ahí manda la clave. La que anduvo queda adelante en el vínculo (hasta cuatro direcciones) y la escucha de cambios la sigue. Para emparejar, prueba el código con las que muestran uno.
+- **Si no aparece:** un router con aislamiento de clientes o que filtre la difusión no deja encontrarla; queda escribir la dirección.
+
 ## La app del celular
 ```
 movil/
@@ -158,6 +164,7 @@ movil/
 | Validar todo lo que llega | Zod en cada pedido; tamaños máximos (texto y fotos); solo los pedidos de la lista; ninguno lee un archivo por su ruta ni ejecuta nada |
 | Nada por terceros | Todo viaja por Tailscale, cifrado de punta a punta; los avisos también (ntfy en tu PC) |
 | Secretos fuera del código | La clave, en el Keystore del celular y como huella en la PC; la firma del APK, fuera del repo |
+| Buscar la PC no le da la clave a otro | La PC contesta solo una prueba (HMAC del reto con la huella); la app manda la clave solo a la que prueba tenerla. Sin celular, solo dice su nombre mientras muestra un código (D-307) |
 | Registros | Se anota emparejar, quitar, los rechazos y sus motivos; nunca el texto de una respuesta o una idea |
 
 El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nada a internet.
