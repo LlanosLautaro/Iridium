@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo, encontrar la PC sola, D-307, y el cifrado, D-308; AN-I4 probada en Q-454; se prueban en Q-437, Q-439, Q-442, Q-443 y Q-444) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; sigue respaldar la firma, Q-458, y los errores del celular, T-226) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, aprobada provisionalmente). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
 **La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
 **Lo que avanzó solo, en el celular (2026-12-07, avance solo):** cada fila de Proyectos dice en verde, con el robot, «Avanza solo: …» mientras el avance solo trabaja ese proyecto (también en una copia en paralelo), y un proyecto por dentro suma **Avanzó solo**: primero lo de ahora y después los pasos de hoy con su hora (y si se cortaron o se quedaron sin uso). Sale de lo mismo que usa la PC: la tarjeta de Inicio y el aviso al volver. App 0.4.0, ya publicada en la PC; lo mirás en Q-442.
@@ -42,17 +43,17 @@
 - [x] La parte de la PC: el servidor y Ajustes › Celular, con sus pruebas (AN-I1)
 - [x] La primera versión por la Wi-Fi de la casa, sin Tailscale (D-297)
 - [x] Emparejar y ver tus proyectos desde el celular: la app con Emparejar y Proyectos, un proyecto por dentro y el primer APK (AN-I1)
-- [ ] Probar la app en tu celular, en tu Wi-Fi (AN-I1, chico, Q-437)
-  - [ ] Respaldar la firma del APK (T-211, chico, Q-437)
+- [x] Probar la app en tu celular, en tu Wi-Fi (AN-I1, Q-437)
+  - [ ] Respaldar la firma del APK (T-211, chico, espera Q-458)
 - [x] Responder preguntas, aprobar pruebas y anotar ideas con foto desde el celular (AN-I2, D-301)
   - [x] El ícono de Iridium en la app (T-210)
-- [ ] Probar en tu celular contestar y anotar ideas con foto (AN-I2, chico, Q-439)
+- [x] Probar en tu celular contestar y anotar ideas con foto (AN-I2, Q-439)
 - [x] Ver en el celular lo que avanzó solo: la marca en cada proyecto y «Avanzó solo» por dentro
-- [ ] Mirar en tu celular lo que avanzó solo (chico, Q-442)
+- [x] Mirar en tu celular lo que avanzó solo (Q-442)
 - [x] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, D-307)
-- [ ] Probar en tu celular que encuentra la PC sola (chico, Q-443)
+- [x] Probar en tu celular que encuentra la PC sola (Q-443, provisional)
 - [x] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, D-308)
-- [ ] Probar en tu celular que habla cifrado con la PC (chico, Q-444)
+- [x] Probar en tu celular que habla cifrado con la PC (Q-444)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
@@ -70,12 +71,16 @@
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | en curso (hecha por la Wi-Fi de la casa, D-297; espera la prueba Q-437) |
-| AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | en curso (hecha, D-301; espera la prueba Q-439) |
+| AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | hecha (por la Wi-Fi de la casa, D-297; probada en Q-437) |
+| AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | hecha (D-301; probada en Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 
 ## Log de iteraciones
+### Pruebas del celular — 2026-12-07 (Q-437, Q-439, Q-442, Q-443, Q-444)
+- **Hecho:** todas las casillas bien en el celular del usuario; Q-443 aprobada provisionalmente (se confirma con el uso). AN-I1 y AN-I2, hechas.
+- **Queda:** la casilla de respaldar la firma quedó sin marcar con «¿Eso qué es?»: explicada en T-211 y pasada a la decisión Q-458.
+
 ### Prueba: la app se actualiza sola — 2026-12-07 (Q-454)
 - **Hecho:** con la 0.6.1 a mano, la app ofreció la 0.6.2, la bajó, pidió el permiso de instalar, abrió la ventana de Android y siguió emparejada: AN-I4 queda hecha.
 - **Aprendido:** en cada versión Play Protect pregunta si analizar la app: cada APK nuevo es una app que Google nunca vio. Se instala bien con o sin análisis. No es de la app: se apaga en el celular (Play Store › tu perfil › Play Protect › ⚙ › «Mejorar la detección de apps dañinas»), sin apagar Play Protect. Publicarla en la Play Store no hace falta; registrarla (T-9) puede que lo evite cuando rija la verificación, sin confirmar.

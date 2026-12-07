@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola, probada en Q-454, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-442 y Q-443) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444, Q-454; sigue respaldar la firma, Q-458) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, tus seis pruebas:** la app del celular anda en todo lo que probaste: emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444) y encontrar la PC sola (Q-443, provisional); y los arreglos de tus comentarios (Q-455), todo bien. Preguntaste qué es la firma del APK: es el sello con que tu PC firma cada versión de la app, y Android solo instala una encima de otra si trae el mismo; si se pierde, hay que desinstalar la app y volver a emparejar. Dónde la guardamos, en Q-458.
 **2026-12-07, tu comentario del enjambre (R-182):** ahora dice «Enjambre · buscando…» hasta tomar el primero, y el cartel y el aviso del final dicen por qué no tomó cada proyecto. En tu lanzada de las 18:55 tomó solo Bedrock Studio porque Iridium, con tus respuestas, era el proyecto que estabas usando (su carpeta no se toca) y lo de los demás ya se había tomado hace poco. Un error al buscar ya no lo deja colgado. Lo probás en Q-456.
 **2026-12-07, tus siete pruebas y tus seis comentarios:** Novedades (Q-445), editar un enlace (Q-446), lo que pide libre cada tamaño (Q-447), la demo en vivo (Q-448), tu tema propio (Q-449), lo medido por plan (Q-450) e Iridium más rápido (Q-453), todo bien. Apariencia vuelve a operación (1.10.0); Novedades pasa a su calidad. Lo de Codex que pediste en Q-450 quedó como T-227 (va sola). De la Revisión: Ajustes más grande y Avance solo en grupos (R-176); en la demo, Nuevo proyecto con el tipo Demo y «Proyecto de demo» puesto (R-177), y Borrar en el cuadro final (R-180); los colores de cada parte del contexto (R-179); un clic afuera cierra la edición de un enlace (R-181). Lo de Haiku (R-178) no era el modelo solo: tu respuesta estaba en el disco y contestó de memoria; ahora Continuar, en una conversación ya abierta, le nombra a la IA las respuestas sin procesar. Lo miras en Q-455.
 **2026-12-07, Iridium abre rápido de verdad (T-187, D-314):** tenías razón, seguía lento: en tu app la lista de proyectos llegaba a los 33 s. Armé la medición sobre la app instalada con tus datos y tus proyectos reales (sin tocarlos) y apareció lo que la copia de prueba no mostraba: el cartel «Mientras no estabas» pedía las preguntas de Iridium unas 60 veces juntas y cada pedido releía sus 840 documentos, unas 100 mil lecturas; todo lo demás hacía fila detrás. Ahora comparten una sola lectura. Con tus datos: la conversación con sus mensajes, de 20 s a 3,4 s; las preguntas de la Bandeja, de 19 s a 2,9 s; los nombres de verdad de los proyectos, de 21 s a 5 s. Pasaba también durante el día, así que Iridium debería sentirse más liviano en general. Lo probás en Q-453, con la próxima versión.
@@ -131,17 +132,6 @@
   Contexto: con la versión nueva (`scripts.md` › Armar la última versión). Aparece en Git solo cuando esta PC tiene commits sin subir o algo que choca con GitHub; si no te pasa pronto, Aprobá provisionalmente. Detalle: D-239.
   - [ ] Debajo de lo que falta subir y bajar aparece «Quedarme con lo de la nube», y el cuadro dice qué se descarta
   - [ ] Con «Descartar lo de esta PC», Git queda sin cambios y con lo de GitHub, y dice dónde quedó guardado lo tuyo
-- **Q-437 — Probá la app del celular por la Wi-Fi de tu casa**
-  Tipo: prueba · Frente: Android
-  Contexto: La primera versión, sin Tailscale (D-297): el celular y la PC en la misma Wi-Fi. Reemplaza a Q-413 y Q-427. Primero Iridium tiene que ponerse al día con este cambio; el APK lo abrís con `scripts.md` › Ver el APK del celular (pasalo al celular por cable o por tu nube y abrilo; Android pide permitir instalar desde esa app). Detalle: `modulos/android/estado.md` › Log de iteraciones.
-  - [ ] En Ajustes › Celular, Emparejar un celular muestra el QR, el código con «Vence en 5:00» bajando y la dirección de tu PC debajo
-  - [ ] Si Windows pregunta si Iridium puede usar la red, elegís Permitir y sigue andando
-  - [ ] El APK se instala con el ícono de Iridium (la brújula verde) y la app abre en negro, en «Empareja con tu PC»
-  - [ ] Escanear el código desde la app empareja y abre Proyectos con tus proyectos, cada uno con su hito o frente y lo que te espera
-  - [ ] Al tocar un proyecto se ven Ahora y Te esperan; Atrás vuelve a la lista
-  - [ ] Con Iridium cerrado, la app muestra «Tu PC no responde» con la hora de lo que ves; al abrirlo, Reintentar trae lo nuevo
-  - [ ] Quitar el celular en la PC hace que la app vuelva a pedir emparejar; escribiendo el código y la dirección también empareja
-  - [ ] Guardaste una copia de la carpeta `movil/.herramientas/firma` fuera de la PC (sin ella no se pueden instalar versiones nuevas encima)
 - **Q-438 — Probá la vista previa en los enlaces para revisar y lo que faltaba de Q-429**
   Tipo: prueba · Frente: Ideas
   Contexto: T-215 (vista previa en enlaces): al anotar un enlace en el campo de arriba, su renglón trae la imagen, el título y la descripción del sitio. Los enlaces anotados antes quedan como estaban. Las otras casillas son las de Q-429, en una idea abierta.
@@ -151,49 +141,17 @@
   - [ ] Un clic en la tarjeta de la idea abre el enlace
   - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
   - [ ] Un enlace anotado antes (como OpenDesigner) muestra su imagen al entrar a Ideas y, debajo, lo que escribiste sobre él (R-168)
-- **Q-439 — Probá contestar y anotar ideas desde el celular**
-  Tipo: prueba · Frente: Android
-  Contexto: Con la app 0.2.0 instalada encima de la anterior (`scripts.md` › Ver el APK del celular), emparejada y en tu Wi-Fi; Iridium abierto en la PC con su última versión. Usá un proyecto de prueba o preguntas que no te molesten. Detalle: `modulos/android/estado.md` › AN-I2 y D-301.
-  - [ ] Abajo se ven Proyectos, Bandeja (con la cuenta naranja de lo que frena) e Ideas
-  - [ ] En Bandeja, una decisión se abre con sus opciones y la recomendada con ★; Enviar la manda y en la PC aparece respondida
-  - [ ] Una prueba se contesta con sus casillas y una nota; Aprobar provisionalmente también llega a la PC
-  - [ ] Desde un proyecto, tocar una pregunta la abre; lo escrito sin mandar sigue ahí al volver
-  - [ ] En Ideas, Anotar con una foto de la Cámara y otra de la Galería: la idea aparece en Ideas de la PC con sus fotos
-  - [ ] Con la PC cerrada, lo que contestás o anotás dice «En espera»; al abrir Iridium y tocar Reintentar, llega solo
 - **Q-441 — Probá que Codex sabe lo mismo que Claude**
   Tipo: prueba · Frente: Biblioteca
   Contexto: Codex ahora recibe tus skills propias, las skills del proyecto (las de su carpeta `.claude/skills`) y el aviso de los atajos al usar la PC (D-306). Cada mensaje gasta un poco del uso de Codex.
   - [ ] En tu proyecto que tiene skills propias, con Codex, preguntale «¿qué skills de este proyecto tenés?»: nombra las del proyecto
   - [ ] En otro proyecto, con Codex, la misma pregunta: no nombra las del primero
-- **Q-442 — Mirá en el celular lo que avanzó solo**
-  Tipo: prueba · Frente: Android
-  Contexto: Con Iridium al día en la PC y la app del celular actualizada a la 0.4.0 (Proyectos te la ofrece con Actualizar), un día en que el avance solo haya tomado algún paso. Detalle: `modulos/android/estado.md` › Log de iteraciones.
-  - [ ] Mientras el avance solo trabaja un proyecto, su fila en Proyectos dice en verde, con el robot, «Avanza solo:» y el paso
-  - [ ] Al abrir ese proyecto, «Avanzó solo» muestra primero «Ahora: …» en curso y debajo los pasos de hoy con su hora
-  - [ ] Cuando el paso termina, la marca de la fila se va sola, sin tocar nada
-  - [ ] Un proyecto que hoy no avanzó solo no muestra la sección
 - **Q-443 — Probá en tu celular que la app encuentra la PC sola**
-  Tipo: prueba · Frente: Android
+  Tipo: prueba · provisional · Frente: Android
   Contexto: La app 0.5.0 (ya ofrecida por tu PC con Actualizar) busca la PC en la Wi-Fi si cambió de dirección y empareja sin escribir la dirección (D-307, `modulos/android/diseno-tecnico.md` › Encontrar la PC sola). Antes, Iridium de la PC tiene que estar actualizado con este cambio.
   - [ ] Con la app abierta en Proyectos, Actualizar a la 0.5.0: se instala encima y sigue emparejada
   - [ ] Reiniciá el router (o la Wi-Fi de la PC) hasta que la PC tenga otra dirección (Ajustes › Celular la muestra): al abrir la app, Proyectos carga sin «Tu PC no responde»
   - [ ] Quitá el celular en Ajustes › Celular, tocá Emparejar un celular y en la app escribí solo el código, con la dirección vacía: empareja
-- **Q-444 — Probá en tu celular que la app habla cifrado con la PC**
-  Tipo: prueba · Frente: Android
-  Contexto: Antes, actualizá Iridium en la PC (la app 0.6 no habla con una Iridium de antes). Con la app 0.6.2, la que se puso al día sola en Q-454. Detalle: D-308, `modulos/android/diseno-tecnico.md` › Cifrado.
-  - [ ] Con la app vieja ya emparejada, al ponerse al día a la 0.6.0 sigue mostrando tus proyectos sin volver a emparejar
-  - [ ] En la PC, Ajustes › Celular dice «conexión cifrada» debajo de tu celular
-  - [ ] Contestar una pregunta y anotar una idea desde el celular sigue andando
-  - [ ] Quitar el celular y emparejarlo de nuevo con el QR anda, y Ajustes dice «conexión cifrada»
-- **Q-455 — Probá los arreglos de tus comentarios de la demo, Ajustes, el contexto e Ideas**
-  Tipo: prueba
-  Contexto: Con la versión nueva (`scripts.md` › Armar la última versión). Son R-176 a R-181, cerrados en `docs/revision/`.
-  - [ ] Ajustes es más grande y Capacidades › Avance solo se lee en grupos (Con qué, Cuántos a la vez, Cuándo, Cuánto gasta, Cómo elige)
-  - [ ] En la demo, Nuevo proyecto trae «Proyecto de demo» escrito y el tipo Demo solo
-  - [ ] En la demo, después de contestar, Continuar hace que la IA arme la página sin decir que no tiene tu respuesta
-  - [ ] Al final o al saltar la demo, Borrar manda el proyecto a la papelera y vuelve a Proyectos
-  - [ ] El detalle del contexto de una conversación muestra cada parte con su color, en la barra y junto a su nombre
-  - [ ] En Ideas, editando un enlace, un clic afuera lo guarda y lo cierra
 - **Q-456 — ¿El enjambre ahora dice que está buscando y por qué no toma más?**
   Tipo: prueba · Frente: En paralelo
   Contexto: Tu comentario R-182: el botón dice «Enjambre · buscando…» hasta que toma la primera, y el cartel y el aviso del final dicen por qué no tomó cada proyecto (lo estás usando, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso). Va con la próxima versión; detalle en `modulos/paralelo/estado.md` › En qué estamos.
@@ -201,6 +159,10 @@
   - [ ] Con varias trabajando, tocás el botón: el cartel dice qué proyectos no tomó y por qué
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
+- **Q-458 — ¿Dónde guardamos la firma de la app del celular?**
+  Tipo: decisión · Frente: Android
+  Contexto: Preguntaste qué es en Q-437: es el sello con que la PC firma cada versión de la app; sin él, para actualizar habría que desinstalar y volver a emparejar. Explicación en `trabajo.md` › T-211.
+  Opciones: A) Iridium guarda una copia sola en una carpeta que ya respaldás (OneDrive, Google Drive o un pendrive que elegís en Ajustes › Celular), y avisa si falta (recomendada: queda a salvo sin acordarte, y la eliges vos) · B) La copiás vos una vez a mano: Iridium te abre la carpeta y vos la pegás donde quieras · C) No guardarla: si se pierde, desinstalás la app del celular y volvés a emparejar (un par de minutos)
 ## Próximo paso
 Lo que va solo, en este orden: en Biblioteca, qué le falta todavía a Codex (T-176); en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y nueve pruebas: lo que dice el enjambre (Q-456), los arreglos de tus comentarios (Q-455), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410, y dónde guardar la firma de la app del celular, Q-458) y tres pruebas: lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).

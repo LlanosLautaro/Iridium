@@ -1095,8 +1095,9 @@ El primer APK sale con el ícono de Capacitor y su pantalla de arranque. Pasar e
 Hecho el 2026-12-06: la app del celular lleva la brújula de Iridium como ícono (también en un color, para los íconos temáticos) y arranca en negro con la brújula al centro; APK 0.1.1.
 
 ## T-211 — Respaldar la firma del APK
-Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
-La firma está en `movil/.herramientas/firma/` (fuera del repo). Sin ella, el celular no acepta una versión nueva encima de la vieja. Copiarla a un lugar seguro fuera de la PC, o guardarla junto con los datos de Iridium que ya se respaldan.
+Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1, Q-437
+La firma está en `movil/.herramientas/firma/` (fuera del repo, dos archivos chicos). Sin ella, el celular no acepta una versión nueva encima de la vieja. Copiarla a un lugar seguro fuera de la PC, o guardarla junto con los datos de Iridium que ya se respaldan.
+**Qué es, en simple (Q-437):** es el «sello» con el que tu PC firma cada versión de la app del celular. Android solo instala una versión encima de otra si trae el mismo sello: así sabe que la manda el mismo autor y no otro que se hace pasar. Si el disco de la PC se rompe o la carpeta se borra, Iridium haría un sello nuevo y el celular rechazaría las versiones nuevas: habría que desinstalar la app a mano una vez y volver a emparejar (un par de minutos, sin perder nada de tus proyectos, que viven en la PC). Pesa más si algún día registrás la app en Google (T-9): ahí la app queda atada a ese sello. Cómo se guarda, en Q-458.
 
 ## T-212 — Que lo que pide libre cada tamaño salga de lo medido
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-431
