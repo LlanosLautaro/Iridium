@@ -1,7 +1,7 @@
 // R-172: el resumen plegado del proceso dice también cuánto trabajó la IA, desde el mensaje hasta su respuesta.
 import { describe, expect, it } from 'vitest'
 import { duracionCorta } from '../src/compartido/agentes'
-import { duracionDelTramo } from '../src/renderer/secciones/proyecto/Conversacion'
+import { duracionDelTramo } from '../src/renderer/secciones/proyecto/duracion-tramo'
 
 const ia = (id: string, cuando: number | null) => ({ tipo: 'ia' as const, id, html: '', cuando })
 const herramienta = (id: string) => ({ tipo: 'herramienta' as const, id, accion: 'Leyó', objeto: null })

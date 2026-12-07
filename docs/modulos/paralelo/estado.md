@@ -69,6 +69,7 @@
 - [ ] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278, mediano, sola)
 - [-] Probar a mano el avance solo con frentes en paralelo (T-157, T-189, Q-405: se mira con el uso)
 - [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, grande)
+- [ ] Que la ventana no pida la conversación de una copia que ya no está (T-225, chico, sola)
 - [x] La UX y el diseño técnico del enjambre: el botón, su tope y la pasada de las ideas (T-197, D-284, D-286)
 - [x] Construir el enjambre (T-197, PA-I10)
 - [x] El cartel del enjambre y no revisar dos veces lo mismo (T-197, Q-419, D-289)

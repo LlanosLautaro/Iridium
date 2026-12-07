@@ -237,6 +237,7 @@
 | D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
 | D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
 | D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
+| D-314 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | El arranque se mide sobre la app instalada con los datos reales, y los pedidos juntos de los documentos comparten una lectura | vigente |
 
 ---
 
@@ -5304,3 +5305,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Son las dos esperas que se veían: la ventana que no aparecía y el proyecto que no se abría hasta leer los 23. Con la copia: el proyecto abierto con su sección a la vista pasa de 3,5 s (10,7 s con el disco frío) a 1,8 s, y con el Claude Code real recién instalado la ventana ya no espera los 6,7 s.
 
 **Consecuencias:** Volver antes al proyecto destapó dos lecturas a la vez de `borradores.json` y `escritos.json` donde la segunda veía la lista vacía (la pregunta salía sin lo marcado): ahora las dos esperan la misma lectura (`tests/t187-lecturas-a-la-vez.test.ts`). Lo que sigue lento y no se tocó: leer la lista entera (2 s en caliente; es un solo hilo que compite con lo que pide el proyecto abierto) y `git` del proyecto abierto (0,6 a 1,7 s por lectura, varias al entrar). Si un arranque vuelve a salir lento, mirar primero las líneas «Arranque:» del registro y correr `tools/medir-arranque.ts`. Pruebas: `t187-lanzar-aparte.test.ts`, `t196-nombre-real.spec.ts`.
+
+## D-314 — El arranque se mide sobre la app instalada con los datos reales, y los pedidos juntos de los documentos comparten una lectura
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Núcleo, el arranque (T-187)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Después de D-313 el usuario contó que Iridium seguía tardando bastante en arrancar y en mostrar la Bandeja, los nombres de los proyectos y lo demás, y pidió medir la app instalada con los datos reales. El registro de la app de uso diario lo confirmaba: la ventana a 1 s, pero la lista de proyectos a los 33 s en cada arranque, cuando la misma lectura suelta tarda 1,2 s. La medición de D-313 usaba una copia liviana de los proyectos y datos casi vacíos: no lo veía. Medido con `tools/medir-instalada.ts` (nuevo) sobre el Iridium instalado, con una copia de la carpeta de datos y la carpeta de proyectos de verdad: el proceso principal casi no trabajaba (7 s ocupado de 50), esperaba al disco. «Mientras no estabas» (`arranque:leer`) pide las preguntas del proyecto una vez por cada renglón de la semana (60 juntas para Iridium) y cada pedido recorría y leía todos sus documentos (unos 840): unas 100 mil lecturas en dos tandas, y todo lo demás (la lista recordada, la lista de verdad, la conversación, la Bandeja, git, la verificación de Claude Code) hacía fila detrás, 7 a 8 s cada tanda. Lo mismo pasaba durante el día cada vez que cambiaba lo del avance solo.
+
+**Opciones consideradas:**
+1. Que los pedidos juntos de los documentos de un proyecto, y de sus preguntas, compartan una sola lectura (elegida): saca la fila sin cambiar qué se lee ni cuándo; un pedido que llega después de un cambio igual lo ve, porque comparte la lectura siguiente, no la que ya corría
+2. Que el arranque pida las preguntas una vez por proyecto en vez de una por renglón: arregla este caso, pero cualquier otro lugar que pida lo mismo varias veces a la vez volvería a armar la fila
+3. Guardar los documentos leídos entre arranques: más rápido todavía, pero mucho más para mantener y puede mostrar algo viejo
+
+**Decisión:** (1) `DocumentosProyecto.cargar()` y `Pendientes.proyecto()` corren una lectura a la vez por proyecto: los pedidos que llegan mientras corre una comparten la siguiente (`sinApilar`). (2) El arranque se mide donde se usa: `tools/medir-instalada.ts` abre el Iridium instalado, escondido, con una copia de la carpeta de datos y los proyectos reales, sin tocarlos (avance solo, arranque, actualización de las apps y sincronización sola apagados en la copia; sin las copias de En paralelo, sin publicar y sin buscar versiones) y lo cierra a la fuerza al terminar; con `--sin-instalar`, la de `pnpm build`, para probar un cambio antes de que llegue a la instalada. Es la excepción a «nunca con la app de uso diario»: corre un minuto, con datos aparte, y nunca desde `release/`. (3) El perfil (`IRIDIUM_PERFIL`) anota también lo que el proceso principal espera sin gastar procesador, en `.esperas.json`: cada programa que lanza con lo que duró, cada operación del disco de 100 ms o más, cuántas empiezan por segundo y cuánto tarda el disco en contestar una consulta mínima (la fila).
+
+**Motivo:** Con los datos reales y el mismo proyecto abierto, antes y después del cambio (la de `pnpm build`, la PC tranquila): el cuadro para escribir, de 9,6 s a 1,7 s; las preguntas de la Bandeja, de 19,1 s a 2,9 s; la conversación con sus mensajes, de 20,1 s a 3,4 s; la lista de proyectos de verdad, de 21,6 s a 5,2 s; Claude Code listo, de 10,1 s a 2,3 s. La fila del disco pasó de 6,3 s a 0,25 s como mucho.
+
+**Consecuencias:** Un pedido puede esperar a que termine la lectura en curso antes de empezar la suya (como mucho, una lectura de más). Lo que sigue pesando al abrir: la lista entera (4 s, con unas 24 mil lecturas del control y los documentos de los 23 proyectos) y git del proyecto abierto (1,3 a 3 s por lectura, varias al entrar). Si un arranque vuelve a salir lento: `tools/medir-instalada.ts` y mirar primero «La fila del disco» y «Operaciones del disco que empezaron en cada segundo». Pruebas: `tests/t187-lecturas-a-la-vez.test.ts` (sesenta pedidos juntos leen cada documento una vez).

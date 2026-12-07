@@ -20,6 +20,7 @@ import {
 } from '../../compartido/visor'
 import { scriptQueArma, scriptQueEjecuta } from '../core/abrir'
 import { type Cita, citasDe } from '../core/citas'
+import { sinApilar } from '../core/salud'
 import { construirIndice, entradaPorAncla, type Indice, resolverCodigo } from '../core/visor/codigos'
 import {
   armarArbol,
@@ -104,9 +105,13 @@ export class DocumentosProyecto {
 
   /**
    * Lista los documentos y relee solo los nuevos o modificados. Devuelve las rutas que cambiaron
-   * (nuevas, modificadas o borradas).
+   * (nuevas, modificadas o borradas). Los pedidos que llegan mientras corre una lectura no lanzan otra cada uno:
+   * comparten una sola, que empieza al terminar esa (T-187: al abrir llegaban 60 juntos y cada uno recorría y leía
+   * todos los documentos, unas 100 mil lecturas que dejaban todo lo demás haciendo fila).
    */
-  async cargar(): Promise<string[]> {
+  readonly cargar: () => Promise<string[]> = sinApilar(() => this.cargarYa())
+
+  private async cargarYa(): Promise<string[]> {
     const [listados, conDocs] = await Promise.all([listarDocumentos(this.carpeta), tieneDocs(this.carpeta)])
     this.conDocs = conDocs
     const cambiadas: string[] = []

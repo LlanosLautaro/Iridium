@@ -2,6 +2,7 @@
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
 import { join } from 'node:path'
+import type { ImagenPegada } from '../../compartido/notas'
 import type {
   CitaVista,
   PedidoResponder,
@@ -14,6 +15,7 @@ import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
 import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
+import { sinApilar } from '../core/salud'
 import { esRutaDeDocumento } from '../core/visor/documentos'
 import type { PreguntaLeida } from '../core/visor/preguntas'
 import {
@@ -26,7 +28,6 @@ import {
 import { RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { ArchivoBorradores } from '../infra/borradores'
 import { escribirRespuesta, leerSiExiste } from '../infra/documentos'
-import type { ImagenPegada } from '../../compartido/notas'
 import { Documentos } from './documentos'
 import { esImagenEn, guardarImagenPegada, imagenesComoUrl } from './notas'
 import { type DocumentosProyecto, motivo } from './visor'
@@ -61,7 +62,19 @@ export class Pendientes {
   }
 
   /** Los pendientes de un proyecto, en el orden de W-5. Las respuestas ya procesadas no están. */
-  async proyecto(ruta: string): Promise<PendientesProyecto> {
+  proyecto(ruta: string): Promise<PendientesProyecto> {
+    let leer = this.lecturas.get(ruta)
+    if (!leer) {
+      leer = sinApilar(() => this.leerProyecto(ruta))
+      this.lecturas.set(ruta, leer)
+    }
+    return leer()
+  }
+
+  /** Una lectura por proyecto a la vez: los pedidos que llegan mientras corre comparten la siguiente (T-187). */
+  private readonly lecturas = new Map<string, () => Promise<PendientesProyecto>>()
+
+  private async leerProyecto(ruta: string): Promise<PendientesProyecto> {
     try {
       const d = await this.documentos(ruta)
       const vistas: PendienteVista[] = []
