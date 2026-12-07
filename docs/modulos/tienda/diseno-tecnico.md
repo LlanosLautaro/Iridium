@@ -130,7 +130,9 @@ Con su cuadro: borra `apps/<id>/`, rehace el índice y `LEEME.md`, commit «Saca
 
 **Las capturas:** se leen con el OCR de Windows y su texto pasa por el mismo repaso con `frena: false` (el OCR se equivoca: avisa, no frena; S-12). Sin OCR (otro Windows, PowerShell 5.1 que no carga), se dice en la vista previa y se sigue.
 
-**El 7-Zip:** Iridium lleva su propio `7za.exe` en `recursos/tienda/` (el mismo 7-Zip 24.09 que usa electron-builder, copiado de su caché al armar; LGPL, como programa aparte), para no depender de que la PC tenga la caché de electron-builder. `@electron/asar` pasa de `devDependencies` a `dependencies`.
+**El 7-Zip:** Iridium lleva su propio `7za.exe` en los recursos de la app armada (`resources/tienda/`, con su licencia y el `ocr.ps1`): el mismo 7-Zip 24.09 que usa electron-builder, que `tools/armar-tienda.mjs` pide con la función de electron-builder (lo baja a su caché si no está) y copia a `out/tienda/` en cada `pnpm build`, `dist` y `e2e`; LGPL, como programa aparte. Así no depende de que la PC tenga la caché de electron-builder. `@electron/asar` pasa de `devDependencies` a `dependencies`.
+
+**Cómo quedó** (`infra/repaso-instalador.ts`, 2026-12-07): lista el instalador con `7za l -slt` y frena antes de sacar nada si no es un 7z con `resources/app.asar`, si pasa de 4 GB desarmado o 50 000 archivos, o si una ruta sale de la carpeta. Repasa primero lo de terceros (y de paso saca los nombres de proyectos que aparecen ahí) y después lo propio, leyendo en tramos de 16 MB. Con el instalador de Iridium 1.9.97 (381 MB, 1,25 GB desarmado): 1368 archivos en 18 s (sin los nombres de proyectos, 15 s). El OCR (`infra/ocr.ts`) lee todas las capturas en una sola llamada a Windows PowerShell 5.1.
 
 ## Seguridad
 Nivel **P2** (hereda), con las condiciones de `definicion.md` › Impacto en el perfil:

@@ -33,6 +33,10 @@ extraResources:
   # Los complementos de las conversaciones (D-086): la skill de Iridium y la guía de hitos.
   - from: out/plugins
     to: plugins
+  # El repaso de privacidad de la Tienda (T-182, D-295): el 7-Zip para abrir un instalador sin instalarlo y el OCR de
+  # las capturas (los arma `tools/armar-tienda.mjs`).
+  - from: out/tienda
+    to: tienda
 asar: true
 # El SDK trae su propio Claude Code (claude.exe): tiene que quedar fuera del archivo comprimido para poder
 # ejecutarse (riesgo de la arquitectura probado en I-1).
