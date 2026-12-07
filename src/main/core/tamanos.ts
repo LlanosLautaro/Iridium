@@ -1,9 +1,11 @@
 // Los tamaños contra lo gastado (frente Frentes, T-122): con lo que anotó el avance solo en `arranques.json` (el uso
 // del período al empezar y al terminar cada paso), cuánto gasta de verdad un paso chico, uno mediano y uno grande, y si
 // eso coincide con lo que dice el framework (› La ruta de un frente: chico, menos de un cuarto del período; mediano,
-// hasta la mitad; grande, más). Sin disco ni reloj.
+// hasta la mitad; grande, más). Y lo que el avance solo pide libre para empezar cada tamaño, que sale de lo medido
+// (D-299). Sin disco ni reloj.
 import type { GastoDeUnTamano, GastoTamanos, TamanoPaso } from '../../compartido/puente'
 import type { RenglonArranque } from '../infra/arranques'
+import { RESERVA_SIN_MEDIDAS, type Reservas } from './avance'
 
 /** Lo que el framework dice de cada tamaño, en % del período de 5 horas. */
 export const ESPERADO: Record<TamanoPaso, { desde: number; hasta: number }> = {
@@ -19,6 +21,41 @@ export const MINIMO_PASOS = 3
 const SIN_FIN_MS = 3_600_000
 
 const ORDEN: readonly TamanoPaso[] = ['chico', 'mediano', 'grande']
+
+/** Lo menos y lo más que pide libre un tamaño medido (D-299): con más de 90, un paso no empezaría nunca. */
+export const RESERVA_MINIMA = 10
+export const RESERVA_MAXIMA = 90
+
+type Medido = Omit<GastoDeUnTamano, 'reserva' | 'medida'>
+
+/**
+ * Lo que pide libre cada tamaño (D-299): el doble de lo que más gastó un paso de ese tamaño, entre `RESERVA_MINIMA` y
+ * `RESERVA_MAXIMA`; con menos de `MINIMO_PASOS` medidos, el número sin medidas. Un tamaño medido nunca pide menos que
+ * uno más chico también medido: un mediano que pidiera menos que un chico no tendría sentido.
+ */
+function lasReservas(
+  medidos: readonly Medido[],
+): Record<TamanoPaso, Pick<GastoDeUnTamano, 'reserva' | 'medida'>> {
+  const r: Record<TamanoPaso, Pick<GastoDeUnTamano, 'reserva' | 'medida'>> = {
+    chico: { reserva: RESERVA_SIN_MEDIDAS.chico, medida: false },
+    mediano: { reserva: RESERVA_SIN_MEDIDAS.mediano, medida: false },
+    grande: { reserva: RESERVA_SIN_MEDIDAS.grande, medida: false },
+  }
+  let piso = RESERVA_MINIMA
+  for (const p of medidos) {
+    if (p.maximo === null || p.pasos < MINIMO_PASOS) continue
+    piso = Math.min(RESERVA_MAXIMA, Math.max(piso, Math.ceil(p.maximo * 2)))
+    r[p.tamano] = { reserva: piso, medida: true }
+  }
+  return r
+}
+
+/** Lo que pide libre cada tamaño para el motor (D-299), de lo que dice `gastoDeLosTamanos`. */
+export function reservasDe(g: GastoTamanos): Reservas {
+  const r: Reservas = { ...RESERVA_SIN_MEDIDAS }
+  for (const p of g.porTamano) r[p.tamano] = p.reserva
+  return r
+}
 
 /** Lo que gastó un paso del avance solo, o null si no sirve para medir (ver `gastoDeLosTamanos`). */
 function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
@@ -86,7 +123,7 @@ export function gastoDeLosTamanos(momentos: readonly RenglonArranque[]): GastoTa
     if (r.paso.tamano !== 'grande' && g > ESPERADO[r.paso.tamano].hasta)
       excedidos.push({ cuando: r.cuando, texto: r.paso.texto, tamano: r.paso.tamano, gasto: g })
   }
-  const porTamano: GastoDeUnTamano[] = ORDEN.map((t) => {
+  const medidos = ORDEN.map((t): Medido => {
     const xs = gastos[t]
     if (xs.length === 0) return { tamano: t, pasos: 0, mediana: null, maximo: null, veredicto: 'pocos' }
     const m = mediana(xs)
@@ -95,6 +132,8 @@ export function gastoDeLosTamanos(momentos: readonly RenglonArranque[]): GastoTa
       xs.length < MINIMO_PASOS ? 'pocos' : m < e.desde ? 'menos' : m > e.hasta ? 'mas' : 'acorde'
     return { tamano: t, pasos: xs.length, mediana: m, maximo: Math.max(...xs), veredicto }
   })
+  const reservas = lasReservas(medidos)
+  const porTamano: GastoDeUnTamano[] = medidos.map((p) => ({ ...p, ...reservas[p.tamano] }))
   const fuera = porTamano.filter((p) => p.veredicto === 'menos' || p.veredicto === 'mas')
   const partes = fuera.map(
     (p) =>

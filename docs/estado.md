@@ -193,7 +193,13 @@
   - [ ] Ctrl+Enter o Shift+Enter bajan de renglón sin cerrar
   - [ ] Borrar el título y tocar Enter: vuelve el título del sitio
   - [ ] Un clic en el renglón sigue abriendo el enlace en el navegador
+- **Q-447 — Mirá en Ajustes lo que el avance solo pide libre para cada tamaño**
+  Tipo: prueba · Frente: Frentes
+  Contexto: T-212: lo que el avance solo deja libre del período para empezar un paso sale ahora de lo que gastaron los pasos (el doble del que más gastó); antes pedía 40 % para un mediano y 70 % para un grande. Detalle: D-299 y D-310.
+  - [ ] En Ajustes › Capacidades › Avance solo, debajo de lo que gasta cada tamaño, se lee «Para empezar uno, pide que quede libre del período: …» con un % por tamaño
+  - [ ] Los tamaños con pocos pasos dicen «(sin medidas)» y piden lo de antes (10, 40 o 70 %)
+  - [ ] Una noche con el período a medio usar, el avance solo toma pasos medianos que antes esperaban (se ve en «Mientras no estabas»)
 
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y diez pruebas: editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, que lo medido se guarde por plan de Claude (T-213); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y once pruebas: lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

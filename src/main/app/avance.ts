@@ -31,7 +31,9 @@ import {
   NO_REPETIR_MS,
   type PasoSolo,
   puedeMirar,
+  RESERVA_SIN_MEDIDAS,
   REVISAR_CADA_MS,
+  type Reservas,
   type RespuestasSolas,
   type RevisionSola,
   reservado,
@@ -43,6 +45,7 @@ import {
   vaEnLugar,
 } from '../core/avance'
 import { LINEA_DEPENDENCIAS } from '../core/paralelo'
+import { gastoDeLosTamanos, reservasDe } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
@@ -385,9 +388,15 @@ export class AvanceSolo {
     const fila = await this.fila(ajuste)
     const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
     const iaDe = (ruta: string): Ia => ias.get(ruta) ?? 'claude'
+    // Lo que pide libre cada tamaño: lo medido es del período de Claude; Codex mide otra ventana y sigue con los números
+    // sin medidas (D-299).
+    const reservasIa = (ia: Ia): Reservas => (ia === 'codex' ? RESERVA_SIN_MEDIDAS : fila.reservas)
     // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
     const reserva = (ia: Ia) =>
-      reservado([...this.enCurso.values()].filter((t) => t.ia === ia).map((t) => t.tamano))
+      reservado(
+        [...this.enCurso.values()].filter((t) => t.ia === ia).map((t) => t.tamano),
+        reservasIa(ia),
+      )
     // El uso de Codex se lee sin gastar y sin abrir nada, solo si algún proyecto de la fila va con Codex.
     const usoCodex =
       !esperaCodex && [...ias.values()].includes('codex')
@@ -403,6 +412,7 @@ export class AvanceSolo {
         fila.tomados,
         fila.revisiones,
         fila.alDia,
+        (ruta) => reservasIa(iaDe(ruta)),
       )
     const conocidoLibre = esperaClaude
       ? 0
@@ -468,6 +478,7 @@ export class AvanceSolo {
     revisiones: RevisionSola[]
     alDia: AlDiaSolo[]
     tomados: Set<string>
+    reservas: Reservas
   }> {
     const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
       this.d.apagados(),
@@ -572,6 +583,8 @@ export class AvanceSolo {
         .map((r) => sinRevisar(r, revisadosDe(r.ruta))),
       alDia: alDia.filter((a) => enCarpetaLibre(a.ruta) && !apagado(apagados, a.ruta)),
       tomados,
+      // Lo que pide libre cada tamaño sale de lo que gastaron los pasos de los últimos 7 días (D-299).
+      reservas: reservasDe(gastoDeLosTamanos(datos.momentos)),
     }
   }
 

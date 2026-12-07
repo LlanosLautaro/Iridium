@@ -2,7 +2,7 @@
 // sirven para medir, la mediana de cada tamaño, el aviso cuando no coincide con el framework y los pasos excedidos.
 import { describe, expect, it } from 'vitest'
 import type { TamanoPaso } from '../src/compartido/puente'
-import { gastoDeLosTamanos } from '../src/main/core/tamanos'
+import { gastoDeLosTamanos, reservasDe } from '../src/main/core/tamanos'
 import type { RenglonArranque } from '../src/main/infra/arranques'
 
 const MIN = 60_000
@@ -155,5 +155,43 @@ describe('el aviso', () => {
       paso('chico', 0, 6),
     ])
     expect(del(g, 'chico')?.mediana).toBe(2.5)
+  })
+})
+
+// T-212, D-299: lo que el avance solo pide libre para empezar cada tamaño.
+describe('lo que pide libre cada tamaño', () => {
+  it('sin medidas, los números de siempre', () => {
+    const g = gastoDeLosTamanos([paso('chico', 0, 3), paso('chico', 0, 4)])
+    expect(reservasDe(g)).toEqual({ chico: 10, mediano: 40, grande: 70 })
+    expect(g.porTamano.map((p) => p.medida)).toEqual([false, false, false])
+  })
+
+  it('con 3 pasos medidos, el doble del máximo; nunca menos de 10', () => {
+    const g = gastoDeLosTamanos([
+      paso('chico', 0, 1),
+      paso('chico', 0, 2),
+      paso('chico', 0, 4),
+      paso('mediano', 0, 3),
+      paso('mediano', 0, 7.5),
+      paso('mediano', 0, 6),
+    ])
+    expect(reservasDe(g)).toEqual({ chico: 10, mediano: 15, grande: 70 })
+    expect(del(g, 'mediano')).toMatchObject({ reserva: 15, medida: true })
+    expect(del(g, 'grande')).toMatchObject({ reserva: 70, medida: false })
+  })
+
+  it('un tamaño medido no pide menos que uno más chico medido, ni más de 90', () => {
+    const g = gastoDeLosTamanos([
+      paso('chico', 0, 9),
+      paso('chico', 0, 12),
+      paso('chico', 0, 3),
+      paso('mediano', 0, 4),
+      paso('mediano', 0, 5),
+      paso('mediano', 0, 6),
+      paso('grande', 0, 60),
+      paso('grande', 0, 30),
+      paso('grande', 0, 40),
+    ])
+    expect(reservasDe(g)).toEqual({ chico: 24, mediano: 24, grande: 90 })
   })
 })

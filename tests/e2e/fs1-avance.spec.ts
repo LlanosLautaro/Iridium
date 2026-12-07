@@ -279,7 +279,11 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
   const gasto = dialogo.locator('.gasto-tamanos')
   await expect(gasto).toContainText('medianos 3 % (3 pasos)')
-  await expect(gasto).not.toContainText('chicos')
+  await expect(gasto.locator('.expl').first()).not.toContainText('chicos')
+  // Lo que pide libre cada tamaño (T-212, D-299): los medianos gastaron hasta 4 %, piden el mínimo, 10.
+  await expect(gasto).toContainText(
+    'pide que quede libre del período: chicos 10 % (sin medidas) · medianos 10 % · grandes 70 % (sin medidas)',
+  )
   await expect(gasto.getByRole('note')).toHaveText(
     /Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico \(se esperaba de 25 a 50 %\)\./,
   )

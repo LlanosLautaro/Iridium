@@ -233,6 +233,7 @@
 | D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
 | D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
 | D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
+| D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
 
 ---
 
@@ -5226,3 +5227,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario; reusar los datos del cartel evita una segunda fuente y mantiene las dos vistas iguales.
 
 **Consecuencias:** Lo de más de 7 días no se ve (si hace falta más, habría que guardar más tiempo en `arranques.json`, que también usa el detalle del uso). Lo de la otra PC ya no aparece en Novedades. `copias.json` › `hechos` queda sin lector en Novedades.
+
+## D-310 — Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-212
+- **Estado:** vigente
+
+**Contexto:** T-212 aplica D-299 (el doble del máximo medido, nunca menos de 10 %; sin medidas, los números de hoy). Faltaban los detalles que la decisión no decía.
+
+**Decisión:** (1) Un tamaño cuenta como medido con 3 pasos limpios o más de los últimos 7 días (los mismos de D-294 y el aviso de Ajustes); con menos, pide 10, 40 o 70 % como antes. (2) Lo medido se redondea hacia arriba y queda entre 10 y 90 % (con más de 90 un paso no empezaría nunca). (3) Un tamaño medido nunca pide menos que uno más chico también medido. (4) Los proyectos que van con Codex siguen con los números fijos: lo medido es del período de Claude. (5) Lo que reservan los pasos en marcha usa los mismos números. (6) Ajustes › Capacidades › Avance solo muestra lo que pide cada tamaño y si es «sin medidas».
+
+**Motivo:** Que un paso suelto no mueva la regla, que ningún tamaño quede imposible y que Codex no herede una escala que no es la suya.
+
+**Consecuencias:** Con la semana real (medianos de hasta unos 4 %), un mediano pide 10 % libre en vez de 40. Como los pasos viejos salen de los 7 días, sin avance un tiempo vuelve a los números fijos. Con el cambio de plan (T-213) lo medido cambia de escala. `core/tamanos.ts` › `reservasDe`; `core/avance.ts` › `RESERVA_SIN_MEDIDAS`; pruebas en `t122-tamanos.test.ts`, `fs2-avance.test.ts` y `fs1-avance.spec.ts`.

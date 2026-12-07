@@ -597,6 +597,55 @@ describe('AvanceSolo', () => {
       expect(arrancados).toHaveLength(1)
     })
   })
+
+  // T-212, D-299: lo que pide libre cada tamaño sale de lo que gastaron los pasos medidos.
+  describe('lo que pide libre cada tamaño, de lo medido', () => {
+    const medido = (i: number, gasto: number) => {
+      const cuando = A_LAS_3 - 5 * HORA + i * 30 * MIN
+      return {
+        cuando,
+        momento: 'avance' as const,
+        resultado: 'arranco' as const,
+        proyecto: { ruta: 'C:\\P\\Beta', nombre: 'Beta', preguntas: [] },
+        sinUsarIridium: 3600,
+        paso: {
+          frente: 'Notas',
+          carpeta: 'notas',
+          texto: `Medido ${i}`,
+          tamano: 'mediano' as const,
+          linea: 1,
+        },
+        uso: { antes: { periodo: 10, semana: 20 }, despues: { periodo: 10 + gasto, semana: 21 } },
+        termino: cuando + 10 * MIN,
+        ausente: true,
+        ausenteAlTerminar: true,
+      }
+    }
+    const mediano = async () => [paso({ tamano: 'mediano', texto: 'El mediano' })]
+
+    it('sin medidas, un mediano con 30 % libre no arranca (pide 40)', async () => {
+      const { a, arrancados, gastar } = armar({ pasos: mediano })
+      gastar(60)
+      await a.mirar()
+      expect(arrancados).toHaveLength(0)
+    })
+
+    it('con tres medianos que gastaron hasta 5 %, pide 10 y arranca con 30 % libre', async () => {
+      const { a, archivo, arrancados, gastar } = armar({ pasos: mediano })
+      for (const [i, g] of [3, 5, 4].entries()) await archivo.anotar(medido(i, g))
+      gastar(60)
+      await a.mirar()
+      expect(arrancados.map((x) => x.texto)).toEqual([expect.stringContaining('«El mediano»')])
+    })
+
+    it('con un mediano que gastó 20 %, pide 40 y con 30 libre no arranca', async () => {
+      const { a, archivo, arrancados, gastar } = armar({ pasos: mediano })
+      for (const [i, g] of [3, 20, 4].entries()) await archivo.anotar(medido(i, g))
+      gastar(60)
+      await a.mirar()
+      expect(arrancados).toHaveLength(0)
+    })
+  })
 })
 
 describe('el aviso al volver (FS-5)', () => {

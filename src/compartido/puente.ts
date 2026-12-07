@@ -336,6 +336,9 @@ export interface GastoDeUnTamano {
   mediana: number | null
   maximo: number | null
   veredicto: 'pocos' | 'acorde' | 'menos' | 'mas'
+  /** Lo que el avance solo pide libre del período para empezar uno (D-299); `medida`, si sale de lo gastado. */
+  reserva: number
+  medida: boolean
 }
 
 /** Los tamaños contra lo gastado (T-122), para Ajustes › Capacidades › Avance solo. */

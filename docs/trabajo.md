@@ -1096,8 +1096,9 @@ Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: AN-I1
 La firma está en `movil/.herramientas/firma/` (fuera del repo). Sin ella, el celular no acepta una versión nueva encima de la vieja. Copiarla a un lugar seguro fuera de la PC, o guardarla junto con los datos de Iridium que ya se respaldan.
 
 ## T-212 — Que lo que pide libre cada tamaño salga de lo medido
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-431
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-431
 D-299: el doble del máximo medido de cada tamaño, nunca menos de 10 %; sin medidas, los números de hoy. El aviso de Ajustes queda.
+Hecho el 2026-12-07 (D-310): con 3 pasos medidos, entre 10 y 90 %; Codex sigue con los números fijos; Ajustes muestra lo que pide cada tamaño. Se prueba en Q-447.
 
 ## T-213 — La previsión se adapta al plan de Claude
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-432

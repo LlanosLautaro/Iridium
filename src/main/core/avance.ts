@@ -82,9 +82,16 @@ export function alCrearProyecto(a: AvanceApagado, ajuste: AjusteAvance, ruta: st
 
 /**
  * Lo que tiene que quedar del período para cada tamaño (D-178 › 3): lo grande, con el período casi entero. Lo chico
- * gastó de 3 a 13 % (D-194): con menos de 10 libre, se queda sin uso a mitad de camino.
+ * gastó de 3 a 13 % (D-194): con menos de 10 libre, se queda sin uso a mitad de camino. Son los números sin medidas:
+ * con lo medido, cada tamaño pide el doble de lo que más gastó (D-299).
  */
-const HACE_FALTA: Record<TamanoPaso, number> = { chico: 10, mediano: 40, grande: 70 }
+export const RESERVA_SIN_MEDIDAS: Reservas = { chico: 10, mediano: 40, grande: 70 }
+
+/**
+ * Lo que tiene que quedar libre del período para empezar un paso de cada tamaño, en %. Sin medidas,
+ * `RESERVA_SIN_MEDIDAS`; con lo medido, el doble del máximo gastado (D-299, `core/tamanos.ts` › `reservasDe`).
+ */
+export type Reservas = Record<TamanoPaso, number>
 
 /** Un paso que se tomó y sigue sin hacer no se vuelve a tomar en este tiempo: algo lo frenó (D-178 › 4). */
 export const NO_REPETIR_MS = 12 * 3_600_000
@@ -117,8 +124,13 @@ export function disponibleCodex(uso: VentanaUso | null, ajuste: AjusteAvance, ah
 }
 
 /** Si un paso de ese tamaño cabe en lo disponible y el ajuste acepta ese tamaño. */
-export function cabe(tamano: TamanoPaso, libre: number, ajuste: AjusteAvance): boolean {
-  return ajuste.tamanos.includes(tamano) && libre > HACE_FALTA[tamano]
+export function cabe(
+  tamano: TamanoPaso,
+  libre: number,
+  ajuste: AjusteAvance,
+  reservas: Reservas = RESERVA_SIN_MEDIDAS,
+): boolean {
+  return ajuste.tamanos.includes(tamano) && libre > reservas[tamano]
 }
 
 const minutos = (hora: string): number => {
@@ -183,8 +195,8 @@ export function ausente(segundosSinUsar: number, ajuste: AjusteAvance, sinUsarS?
  * Lo que reservan los pasos en marcha (D-229 › 3): lo que pide cada tamaño para empezar. Se le resta a lo disponible
  * antes de elegir otro; es conservador a propósito (el uso releído ya cuenta lo que gastaron hasta ahí).
  */
-export function reservado(tamanos: readonly TamanoPaso[]): number {
-  return tamanos.reduce((suma, t) => suma + HACE_FALTA[t], 0)
+export function reservado(tamanos: readonly TamanoPaso[], reservas: Reservas = RESERVA_SIN_MEDIDAS): number {
+  return tamanos.reduce((suma, t) => suma + reservas[t], 0)
 }
 
 /** Un paso marcado `sola` en la ruta de un frente, con lo que hace falta para elegirlo. */
@@ -414,11 +426,15 @@ export function elegirPaso(
   tomados: ReadonlySet<string>,
   revisiones: readonly RevisionSola[] = [],
   alDia: readonly AlDiaSolo[] = [],
+  reservas: Reservas | ((ruta: string) => Reservas) = RESERVA_SIN_MEDIDAS,
 ): Eleccion | null {
   // Lo libre puede ser de cada proyecto: los que van con Codex miran el uso de Codex (OA-I2, D-244).
   const libreDe = typeof libre === 'number' ? () => libre : libre
+  // Lo que pide libre cada tamaño también: lo medido es del período de Claude (D-299).
+  const reservasDe = typeof reservas === 'function' ? reservas : () => reservas
+  const entra = (t: TamanoPaso, ruta: string) => cabe(t, libreDe(ruta), ajuste, reservasDe(ruta))
   const nuevo = (e: Eleccion) => !tomados.has(claveDe(e))
-  const chicoCabe = (ruta: string) => cabe('chico', libreDe(ruta), ajuste)
+  const chicoCabe = (ruta: string) => entra('chico', ruta)
   const respuestas = [...bandeja]
     .filter((c) => chicoCabe(c.ruta))
     .sort((a, b) => a.desde - b.desde || a.nombre.localeCompare(b.nombre, 'es'))
@@ -427,7 +443,7 @@ export function elegirPaso(
   if (respuestas) return respuestas
   // Antes que la revisión y los pasos: una novedad sin aplicar puede cambiar cómo se escriben (D-273).
   const ponerse = alDia
-    .filter((a) => a.novedades.length > 0 && cabe(tamanoAlDia(a), libreDe(a.ruta), ajuste))
+    .filter((a) => a.novedades.length > 0 && entra(tamanoAlDia(a), a.ruta))
     .map((a): Eleccion => ({ tipo: 'al-dia', alDia: a }))
     .find(nuevo)
   if (ponerse) return ponerse
@@ -447,7 +463,7 @@ export function elegirPaso(
   if (chico) return chico
   return (
     [...pasos.filter((p) => p.enCurso), ...pasos.filter((p) => !p.enCurso)]
-      .filter((p) => cabe(p.tamano, libreDe(p.ruta), ajuste))
+      .filter((p) => entra(p.tamano, p.ruta))
       .map((paso): Eleccion => ({ tipo: 'paso', paso }))
       .find(nuevo) ?? null
   )

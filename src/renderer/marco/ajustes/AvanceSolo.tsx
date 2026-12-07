@@ -44,11 +44,19 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
         ? `${nombre(p.tamano)}: ${p.pasos === 1 ? 'un paso' : `${p.pasos} pasos`}, pocos para medir`
         : `${nombre(p.tamano)} ${p.mediana} % (${p.pasos} pasos)`,
     )
+  // Lo que pide libre cada tamaño para empezar (D-299): de lo medido, o el número de siempre.
+  const pide = gasto.porTamano.map(
+    (p) => `${nombre(p.tamano)} ${p.reserva} %${p.medida ? '' : ' (sin medidas)'}`,
+  )
   return (
     <div className="gasto-tamanos">
       <span className="expl">
         Lo que gasta un paso solo, en los últimos 7 días: {partes.join(' · ')} del período. Cuenta solo los
         que trabajaron sin otro a la vez y sin vos.
+      </span>
+      <span className="expl">
+        Para empezar uno, pide que quede libre del período: {pide.join(' · ')}. Con 3 pasos medidos, el doble
+        de lo que más gastó.
       </span>
       {gasto.aviso && (
         <div className="recuadro aviso" role="note">
