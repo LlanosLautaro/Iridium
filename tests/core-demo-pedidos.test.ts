@@ -2,7 +2,7 @@
 // preguntas que la Bandeja (una decisión con su recomendada y una prueba con tres casillas).
 import { describe, expect, it } from 'vitest'
 import { leerCitas, mensajeConCitas } from '../src/compartido/citas'
-import { CITA_DEMO, TEXTO_FICHA_DEMO } from '../src/main/core/demo-pedidos'
+import { CITA_DEMO, TEXTO_FICHA_DEMO } from '../src/compartido/demo-pedidos'
 import { partesDelContexto } from '../src/main/core/responder'
 import { leerPreguntas } from '../src/main/core/visor/preguntas'
 

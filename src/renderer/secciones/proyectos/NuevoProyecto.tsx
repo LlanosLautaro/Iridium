@@ -2,6 +2,7 @@
 // y la abre; la idea, la ficha y el ícono se hacen después, conversando con la IA (D-101).
 import { useEffect, useRef, useState } from 'react'
 import { DATOS_TIPO, TIPOS_PROYECTO, type TipoProyecto } from '../../../compartido/tipos-proyecto'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Icono } from '../../ui/Icono'
 
 export function NuevoProyecto({ cerrar, listo }: { cerrar: () => void; listo: (ruta: string) => void }) {
@@ -12,6 +13,11 @@ export function NuevoProyecto({ cerrar, listo }: { cerrar: () => void; listo: (r
   const campo = useRef<HTMLInputElement>(null)
 
   useEffect(() => campo.current?.focus(), [])
+  // La demo espera ver este cuadro abierto en su paso 1 (D-269): el globo pasa al nombre.
+  const demoEnPaso1 = usarDemo((s) => s.demo?.enCurso?.paso === 1)
+  useEffect(() => {
+    if (demoEnPaso1) void window.iridium.demoVio('nuevo-proyecto')
+  }, [demoEnPaso1])
   useEffect(() => {
     const alTeclado = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !creando) {
@@ -64,6 +70,7 @@ export function NuevoProyecto({ cerrar, listo }: { cerrar: () => void; listo: (r
           <input
             ref={campo}
             className="campo"
+            data-demo="nombre-proyecto"
             value={nombre}
             maxLength={80}
             spellCheck={false}

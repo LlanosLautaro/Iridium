@@ -12,6 +12,7 @@ El formato de `.proyecto.json` está en `SKILL.md` › La ficha. Acá, cómo se 
 | `tipo` | Ver «El tipo». Sin el campo, app. |
 | `archivado` | `true` la saca de la grilla a «Archivados». No cambia el estado ni toca la carpeta. |
 | `archivadoEl` | Opcional: el día (`AAAA-MM-DD`) en que se archivó desde Iridium; la tarjeta dice «archivado el 12 oct». Lo escribe y lo saca Iridium; si falta o no es una fecha, dice «archivado». |
+| `demo` | Solo en el proyecto de la demo de Iridium: `true`. Lo escribe Iridium al crearlo con la demo y la tarjeta lleva la pastilla «demo»; no lo escribas ni lo saques. |
 | `reemplazadoPor` | Solo con `en-rescate`: la carpeta del proyecto que lo reemplaza, que tiene que existir. Con cualquier otro estado, `null`. |
 
 Al editar, cambiá solo lo necesario: conservá los campos que no conozcas y el orden. JSON válido, con 2 espacios de sangría, UTF-8 sin BOM; después de escribirlo, comprobá que se lee.

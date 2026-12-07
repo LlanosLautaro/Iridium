@@ -499,6 +499,8 @@ export function Pendiente({
     <article
       className={`pregunta${frena ? ' frena' : ''}`}
       data-q={p.codigo}
+      // Las marcas de la demo (pasos 5 y 7): la pregunta o la prueba sin contestar a la que apunta el globo.
+      data-demo={p.estado === 'respondida' ? undefined : /^prueba/i.test(p.tipo) ? 'prueba' : 'pregunta'}
       aria-label={`${p.codigo}: ${p.pregunta}`}
       onClick={(e) => alTocarEnlace(e, abrirDoc)}
     >

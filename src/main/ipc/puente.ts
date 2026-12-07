@@ -49,6 +49,7 @@ import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
 import { Conversaciones } from '../app/conversacion'
 import { crearProyecto } from '../app/creacion'
+import { Demo } from '../app/demo'
 import {
   descartarDireccion,
   elegirDireccion,
@@ -140,6 +141,7 @@ import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
+import { ArchivoDemo } from '../infra/demo'
 import { listarDiseno } from '../infra/diseno/archivos'
 import type { CapturasMaquetas } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
@@ -299,6 +301,8 @@ export interface Servicios {
   arranques: ArchivoArranques
   /** La última lista de Ajustes › Capacidades (`capacidades.json`, Q-287); sin ella, no se recuerda entre aperturas. */
   archivoCapacidades?: string
+  /** La demo de la primera vez (`demo.json`, frente Demo). */
+  archivoDemo: string
   /** Lo prendido de cada plugin en esta PC (`plugins.json`, frente Plugins); sin él, en `plugins.json` de la carpeta de datos de la prueba. */
   archivoPlugins?: string
   /** Las novedades de Iridium en Acerca de (NV-I1); sin él (en desarrollo y en las pruebas), no hay lista. */
@@ -561,7 +565,11 @@ export function registrarPuente(s: Servicios): Puente {
         250,
         // Un documento, una maqueta o un plugin que cambian pueden cambiar los avisos del control de la tarjeta.
         (proyectos) => {
-          for (const nombre of proyectos) enviar(CANALES.docsCambiaron, join(actual, nombre))
+          for (const nombre of proyectos) {
+            enviar(CANALES.docsCambiaron, join(actual, nombre))
+            // La demo mira las preguntas de su proyecto (D-264): la IA las dejó o se contestaron.
+            void demo.revisar(join(actual, nombre)).catch(() => {})
+          }
           olvidarYListar(actual, proyectos)
         },
         () => enviar(CANALES.skillsCambiaron, null),
@@ -914,6 +922,7 @@ export function registrarPuente(s: Servicios): Puente {
     preguntas: leerPreguntasAbiertas,
     alCambio: (c) => {
       enviar(CANALES.conversacionCambio, c)
+      if (c.ficha?.estado === 'trabajando') void demo.turno(c.ruta).catch(() => {})
       // La conversación de un arranque terminó o dejó preguntas: cambia lo que dicen el detalle del uso y el aviso.
       if (c.ficha && c.ficha.estado !== 'trabajando') {
         void arranque.arrancoEn(c.ruta).then((si) => si && avisarArranque())
@@ -961,9 +970,10 @@ export function registrarPuente(s: Servicios): Puente {
             ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
             : INSTRUCCION_CENTRO,
     // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
-    loQueEspera: (ruta) =>
-      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills
-        ? Promise.resolve(null)
+    loQueEspera: async (ruta) =>
+      // El proyecto de la demo empieza sin «lo que te espera» (D-258 › 1): la ficha Demo dice todo lo que tiene que hacer.
+      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || (await demo.ruta()) === ruta
+        ? null
         : leerLoQueEspera(ruta, {
             respuestas: async (r) => {
               const lista = await pendientes.proyecto(r)
@@ -1022,6 +1032,40 @@ export function registrarPuente(s: Servicios): Puente {
   })
 
   const pendientes = new Pendientes(s.borradores, Date.now, docs)
+
+  // La demo de la primera vez (frente Demo, D-264): mira lo que pasa en Iridium y mueve el globo de la ventana.
+  const demo = new Demo({
+    archivo: new ArchivoDemo(s.archivoDemo),
+    motor: () => estadoMotor,
+    ajustar: async (ruta, ajuste) => {
+      const c = await s.config.leer()
+      await s.config.guardar({ ajustesIa: { ...c.ajustesIa, [ruta]: ajuste } })
+    },
+    pendientes: (r) => pendientes.proyecto(r),
+    abrir: (archivo) => shell.openPath(archivo),
+    existe: (archivo) =>
+      stat(archivo).then(
+        (x) => x.isFile(),
+        () => false,
+      ),
+    alCambio: (e) => enviar(CANALES.demoCambio, e),
+    registrar: (t) => s.registro.escribir(t),
+  })
+  ipcMain.handle(CANALES.demoEstado, () => demo.estado())
+  ipcMain.handle(CANALES.demoEmpezar, async (_, modelo: unknown) => {
+    await motorListo()
+    return demo.empezar(
+      z
+        .string()
+        .nullable()
+        .parse(modelo ?? null),
+    )
+  })
+  ipcMain.handle(CANALES.demoAhoraNo, () => demo.ahoraNo())
+  ipcMain.handle(CANALES.demoVio, (_, marca: unknown) => demo.vio(z.literal('nuevo-proyecto').parse(marca)))
+  ipcMain.handle(CANALES.demoSiguiente, () => demo.siguiente())
+  ipcMain.handle(CANALES.demoTerminar, () => demo.terminar())
+  ipcMain.handle(CANALES.demoAbrirPagina, () => demo.abrirPagina())
 
   // Mientras dura un enjambre (T-197, D-284), las copias usan su tope en vez de «A la vez»; lo sabe el avance, más abajo.
   let enjambreActivo = (): boolean => false
@@ -1561,6 +1605,7 @@ export function registrarPuente(s: Servicios): Puente {
     const carpeta = await proyecto(ruta)
     const r = await pendientes.responder(carpeta, PedidoResponder.parse(pedido))
     if (r.tipo === 'guardado') subidas.anotar(carpeta, r.pendiente.codigo)
+    void demo.revisar(carpeta).catch(() => {})
     return r
   })
   ipcMain.handle(
@@ -2182,6 +2227,8 @@ export function registrarPuente(s: Servicios): Puente {
       )
       if (!creado.ok) return { tipo: 'error', mensaje: creado.mensaje }
       s.registro.escribir(`Proyecto nuevo: ${creado.nombre}`)
+      // Si la demo lo espera, lo adopta antes de listar: la tarjeta ya sale con su marca (D-269 › 1).
+      await demo.creado(creado.ruta).catch((e: unknown) => s.registro.escribir(`Demo: ${motivo(e)}`))
       // Empieza con el avance solo como dice Capacidades (D-220).
       const config = await s.config.leer()
       const apagados = alCrearProyecto(config.avanceApagado, config.avanceSolo, creado.ruta)

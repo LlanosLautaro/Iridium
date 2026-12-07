@@ -2,6 +2,7 @@
 import { contextBridge, ipcRenderer, webFrame, webUtils } from 'electron'
 import type { EstadoCelular } from '../compartido/celular'
 import type { ConsolaVista, PedidoCierre, SalidaConsola } from '../compartido/consolas'
+import type { EstadoDemo } from '../compartido/demo'
 import type { CambioDiseno } from '../compartido/diseno'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista } from '../compartido/plugins'
 import {
@@ -59,6 +60,14 @@ const api: ApiIridium = {
   apagar: () => ipcRenderer.invoke(CANALES.apagar),
   ponerApagar: (armado) => ipcRenderer.invoke(CANALES.apagarPoner, armado),
   alCambiarApagar: (f) => escuchar<EstadoApagar>(CANALES.apagarCambio, f),
+  demoEstado: () => ipcRenderer.invoke(CANALES.demoEstado),
+  demoEmpezar: (modelo) => ipcRenderer.invoke(CANALES.demoEmpezar, modelo),
+  demoAhoraNo: () => ipcRenderer.invoke(CANALES.demoAhoraNo),
+  demoVio: (marca) => ipcRenderer.invoke(CANALES.demoVio, marca),
+  demoSiguiente: () => ipcRenderer.invoke(CANALES.demoSiguiente),
+  demoTerminar: () => ipcRenderer.invoke(CANALES.demoTerminar),
+  demoAbrirPagina: () => ipcRenderer.invoke(CANALES.demoAbrirPagina),
+  alCambiarDemo: (f) => escuchar<EstadoDemo>(CANALES.demoCambio, f),
   celular: () => ipcRenderer.invoke(CANALES.celular),
   emparejarCelular: () => ipcRenderer.invoke(CANALES.celularEmparejar),
   cancelarEmparejar: () => ipcRenderer.invoke(CANALES.celularCancelar),

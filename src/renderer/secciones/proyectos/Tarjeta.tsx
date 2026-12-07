@@ -233,6 +233,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
     p.nombre,
     est.nombre,
     tipo,
+    p.demo && 'de la demo',
     p.reemplazadoPor && `pasa a ${p.reemplazadoPor}`,
     p.hito ? textoHito(p.hito) : 'sin estado',
     p.framework === 'viejo' && 'framework viejo',
@@ -271,7 +272,11 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
       <div className="cab-t">
         <span className="logo">{p.icono ? <img src={p.icono} alt="" /> : p.inicial}</span>
         <span className="nombre-t">
-          <span className="nombre">{p.nombre}</span>
+          <span className="nombre">
+            {p.nombre}
+            {/* El proyecto que creó la demo (D-264): se borra desde el menú de la tarjeta (DE-I3). */}
+            {p.demo && <span className="marca-demo">demo</span>}
+          </span>
           <span className="estado-t" data-color={p.archivado ? undefined : (est.color ?? undefined)}>
             {p.archivado ? (
               archivadoDesde(p.archivadoEl)

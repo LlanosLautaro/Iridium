@@ -37,6 +37,7 @@ import {
   escondidoDe,
   filtrarComandos,
 } from '../../../compartido/comandos'
+import { CITA_DEMO } from '../../../compartido/demo-pedidos'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
   CONTEXTO_ALTO,
@@ -156,7 +157,7 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
   const ahora = lista.at(-1)
   if (!ahora) return null
   return (
-    <div className="herramientas en-vivo" role="status">
+    <div className="herramientas en-vivo" role="status" data-demo="trabajando">
       <p>
         <Icono nombre="sync" gira />
         <span className="que">{ahora.ahora ?? ahora.accion}</span>
@@ -844,7 +845,7 @@ function Hilo({
       {turnos.length === 0 && !trabajando && vacio}
       <Turnos turnos={turnos} ruta={ruta} trabajando={trabajando} />
       {trabajando && !ficha?.reintento && !enMarcha(c.entradas) && (
-        <div className="ahora" role="status">
+        <div className="ahora" role="status" data-demo="trabajando">
           <Icono nombre="sync" gira />
           Trabajando
           {ultimaHerramienta?.tipo === 'herramienta' &&
@@ -1641,6 +1642,7 @@ export function Conversacion({
           <button
             type="button"
             className="boton principal chico"
+            data-demo="continuar"
             disabled={enviando || trabajando || frenado}
             title={
               trabajando
@@ -1723,7 +1725,7 @@ export function Conversacion({
       )}
 
       {/* Una sola línea alrededor (la pieza de las maquetas): lo escrito arriba, el pie abajo. */}
-      <div className="compositor">
+      <div className="compositor" data-demo="compositor">
         {listaAbierta && (
           <ListaComandos
             estado={estadoComandos}
@@ -1808,7 +1810,8 @@ export function Conversacion({
                   <FichaCita
                     key={c.clave}
                     icono={iconoDeCita(c.tipo)}
-                    clase="citado"
+                    // La ficha Demo se nombra en el globo del paso 3 sin tocarla: lleva el borde punteado (R-148).
+                    clase={c.clave === CITA_DEMO.clave ? 'citado senalado-suave' : 'citado'}
                     titulo={c.texto}
                     quitar={() => quitarCita(ruta, c.clave)}
                     textoQuitar={`Quitar la cita ${c.nombre}`}
@@ -1933,6 +1936,7 @@ export function Conversacion({
                   : 'Enviar (Enter; Shift+Enter, salto de línea)'
               }
               aria-label={aCola ? 'Poner en cola' : 'Enviar'}
+              data-demo="enviar"
               disabled={sinNada || enviando || escondido !== null || frenado}
               onClick={enviar}
             >

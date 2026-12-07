@@ -6,6 +6,8 @@ import { type CSSProperties, type ReactNode, useCallback, useState } from 'react
 import { avanceDe, copiasTrabajandoDe } from '../../../compartido/avanzando'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
+import { CartelDemo } from '../../marco/demo/CartelDemo'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
@@ -102,6 +104,8 @@ export function Proyectos() {
   const fichas = usarEstado((s) => s.fichas)
   const ponerLista = usarEstado((s) => s.ponerLista)
   const [eligiendo, setEligiendo] = useState(false)
+  // La demo de la primera vez (D-261): en una PC sin proyectos, el cartel ocupa el lugar de la grilla vacía.
+  const ofrecerDemo = usarDemo((s) => s.demo !== null && !s.demo.ofrecida && s.demo.enCurso === null)
   const [menu, setMenu] = useState<{ p: TarjetaProyecto; en: Punto } | null>(null)
   const [aviso, setAviso] = useState<AvisoGrilla | null>(null)
   const [nuevo, setNuevo] = useState(false)
@@ -159,6 +163,15 @@ export function Proyectos() {
           </button>
         </div>
       </div>
+    )
+  } else if (proyectos.length === 0 && ofrecerDemo) {
+    contenido = (
+      <>
+        <CartelDemo />
+        <p className="vacio-inicio">
+          Si prefieres empezar con lo tuyo, <b>Nuevo proyecto</b>. La demo queda en Ajustes › Capacidades.
+        </p>
+      </>
     )
   } else if (proyectos.length === 0) {
     contenido = (
@@ -241,7 +254,12 @@ export function Proyectos() {
                 )}
                 {/* El enjambre (T-197, D-284): el avance solo lanzado ya, hasta su tope. */}
                 {conGrilla && <BotonEnjambre avisar={setAviso} />}
-                <button type="button" className="boton principal" onClick={() => setNuevo(true)}>
+                <button
+                  type="button"
+                  className="boton principal"
+                  data-demo="nuevo-proyecto"
+                  onClick={() => setNuevo(true)}
+                >
                   <Icono nombre="mas" />
                   Nuevo proyecto
                 </button>

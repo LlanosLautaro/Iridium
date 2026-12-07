@@ -1,9 +1,16 @@
-// `.proyecto.json` (frente Tipos de proyecto, D-221): el `tipo`, si está, es uno que existe. Lo demás de la ficha lo
-// muestra la tarjeta («sin clasificar», el motivo de una dañada), así que acá no se repite.
+// `.proyecto.json` (frente Tipos de proyecto, D-221): el `tipo`, si está, es uno que existe; `demo` (frente Demo, D-264),
+// si está, es `true`. Lo demás de la ficha lo muestra la tarjeta («sin clasificar», el motivo de una dañada), así que
+// acá no se repite.
 import { leerTipo, tipoDesconocido } from '../../../compartido/tipos-proyecto'
-import type { Regla } from './tipos'
+import type { Aviso, Regla } from './tipos'
 
 export const RUTA_FICHA = '.proyecto.json'
+
+/** La línea (desde 1) donde está el campo; null si no se encuentra. */
+function lineaDe(ficha: string, campo: string): number | null {
+  const i = ficha.split('\n').findIndex((l) => l.includes(`"${campo}"`) && /"\s*:/.test(l))
+  return i >= 0 ? i + 1 : null
+}
 
 export const reglaFicha: Regla = (a) => {
   if (!a.ficha) return []
@@ -14,19 +21,27 @@ export const reglaFicha: Regla = (a) => {
     return []
   }
   if (typeof json !== 'object' || json === null || Array.isArray(json)) return []
-  const malo = tipoDesconocido((json as Record<string, unknown>).tipo)
-  if (malo === null) return []
-  // «Herramienta» o « juego»: la tarjeta ya lo lee bien (`leerTipo`), pero va escrito como lo espera el framework.
-  const casi = leerTipo(malo) !== 'app' ? leerTipo(malo) : null
-  const linea = a.ficha.split('\n').findIndex((l) => /"tipo"\s*:/.test(l))
-  return [
-    {
+  const o = json as Record<string, unknown>
+  const avisos: Aviso[] = []
+  // `demo` lo escribe Iridium al adoptar el proyecto de la demo: `true`, o sin el campo.
+  if ('demo' in o && o.demo !== true)
+    avisos.push({
       regla: 'ficha',
       archivo: RUTA_FICHA,
-      linea: linea >= 0 ? linea + 1 : null,
-      texto: casi
-        ? `el tipo se escribe \`${casi}\`, en minúscula y sin espacios (dice «${malo}»)`
-        : `el tipo «${malo}» no existe: es \`herramienta\` o \`juego\`; una app no lleva el campo`,
-    },
-  ]
+      linea: lineaDe(a.ficha, 'demo'),
+      texto: 'el campo `demo` lo escribe Iridium: va `true` en el proyecto de la demo, o no va',
+    })
+  const malo = tipoDesconocido(o.tipo)
+  if (malo === null) return avisos
+  // «Herramienta» o « juego»: la tarjeta ya lo lee bien (`leerTipo`), pero va escrito como lo espera el framework.
+  const casi = leerTipo(malo) !== 'app' ? leerTipo(malo) : null
+  avisos.push({
+    regla: 'ficha',
+    archivo: RUTA_FICHA,
+    linea: lineaDe(a.ficha, 'tipo'),
+    texto: casi
+      ? `el tipo se escribe \`${casi}\`, en minúscula y sin espacios (dice «${malo}»)`
+      : `el tipo «${malo}» no existe: es \`herramienta\` o \`juego\`; una app no lleva el campo`,
+  })
+  return avisos
 }

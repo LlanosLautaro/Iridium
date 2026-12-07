@@ -2,7 +2,7 @@
 // cualquiera. Viaja como cita adjunta al primer mensaje de la persona en su proyecto de prueba y queda en el contexto
 // de la conversación, así Continuar alcanza para la segunda parte (la página y la prueba). La usan la app y
 // `tools/probar-demo.ts`: las dos mandan el mismo texto.
-import type { Cita } from '../../compartido/citas'
+import type { Cita } from './citas'
 
 const MOLDE_DECISION = [
   '- **Q-n — [la pregunta, corta]**',

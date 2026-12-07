@@ -19,6 +19,9 @@ import { Ajustes } from './Ajustes'
 import { Avisos, ConfirmarCierre } from './Avisos'
 import { usarNovedades, useHayNovedades } from './ajustes/novedades'
 import { PanelConsolas, SenalConsolas } from './Consolas'
+import { useEscucharDemo } from './demo/estadoDemo'
+import { FinDemo } from './demo/FinDemo'
+import { GuiaDemo } from './demo/GuiaDemo'
 import { UsoEnLaBarra } from './Uso'
 
 const SIN_PREGUNTAS = { sinResponder: 0, frenan: 0 }
@@ -35,6 +38,7 @@ function BotonActividad({
   gira = false,
   alerta = false,
   robot = false,
+  demo,
   alTocar,
 }: {
   activa: boolean
@@ -54,6 +58,8 @@ function BotonActividad({
   alerta?: boolean
   /** El avance solo tiene algo para tomar en este proyecto: el robot abajo a la derecha de Frentes (R-137). */
   robot?: boolean
+  /** La marca de la demo (`seccion-mapa`…): el globo de la vuelta apunta acá. */
+  demo?: string
   alTocar: () => void
 }) {
   return (
@@ -63,6 +69,7 @@ function BotonActividad({
       title={`${nombre}${detalle}${n > 0 ? ` · ${n} ${queCuenta}` : ''}`}
       aria-label={`${nombre}${n > 0 ? `, ${n} ${queCuenta}` : ''}${robot ? ', la IA avanza sola' : ''}`}
       aria-current={activa ? 'page' : undefined}
+      data-demo={demo}
       onClick={alTocar}
     >
       <Icono nombre={icono} />
@@ -227,6 +234,7 @@ function BarraActividad() {
         gira={s.id === 'git' && git.sincronizando}
         alerta={s.id === 'git' && git.alerta}
         robot={s.id === 'mapa' && solos > 0}
+        demo={`seccion-${s.id}`}
         punto={
           s.id === 'pendientes' ? (frenan > 0 ? 'ambar' : 'acento') : s.id === 'novedades' ? 'acento' : 'gris'
         }
@@ -829,6 +837,7 @@ function ConsolasDelInicio() {
 
 export function Marco({ children }: { children: ReactNode }) {
   useEscucharPlugins()
+  useEscucharDemo()
   // Las novedades de Iridium (NV-I1): una vez al arrancar, para el punto del ⚙.
   const cargarNovedades = usarNovedades((s) => s.cargar)
   useEffect(() => {
@@ -845,6 +854,9 @@ export function Marco({ children }: { children: ReactNode }) {
       <ConfirmacionesDePlugins />
       <Ajustes />
       <ConfirmarCierre />
+      {/* La demo de la primera vez (frente Demo): el globo encima de todo y su cuadro final. */}
+      <GuiaDemo />
+      <FinDemo />
     </div>
   )
 }

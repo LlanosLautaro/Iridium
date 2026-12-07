@@ -28,6 +28,7 @@ import { usarEstado } from '../../estado'
 import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
+import { usarDemo } from '../demo/estadoDemo'
 import { Ajuste } from './Ajuste'
 import { AvanceSolo } from './AvanceSolo'
 
@@ -51,6 +52,11 @@ export function Capacidades({ cambiar }: PropsSeccion) {
         <>
           <FilaNavegador prendido={ajuste.navegador} poner={(navegador) => poner({ navegador })} />
           <FilaPc prendido={ajuste.pc} poner={(pc) => poner({ pc })} />
+        </>
+      )}
+      <FilaDemo />
+      {conConectores && (
+        <>
           <FilaCodex />
           <Lista ajuste={ajuste} poner={poner} />
         </>
@@ -206,6 +212,62 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
         prendelo solo cuando lo uses.
         {hayCodex && ' Con Codex, usa la PC con lo suyo, sin Windows-MCP.'}
       </span>
+    </Ajuste>
+  )
+}
+
+/**
+ * La demo (frente Demo, D-261): verla cuando quieras, con el modelo que usaría y lo que gasta. Cierra Ajustes y la
+ * guía empieza en Proyectos. Cambiar el modelo y la versión grabada llegan con DE-I3 y DE-I2.
+ */
+function FilaDemo() {
+  const demo = usarDemo((s) => s.demo)
+  const cerrarAjustes = usarEstado((s) => s.cerrarAjustes)
+  const irA = usarEstado((s) => s.irA)
+  const [error, setError] = useState<string | null>(null)
+  const modelo = demo?.modelo ?? null
+  const enCurso = demo?.enCurso ?? null
+  const ver = async () => {
+    setError(null)
+    try {
+      if (!enCurso) await window.iridium.demoEmpezar(null)
+      cerrarAjustes()
+      irA('proyectos')
+    } catch (e) {
+      setError(
+        e instanceof Error
+          ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+          : String(e),
+      )
+    }
+  }
+  return (
+    <Ajuste
+      titulo="Demo"
+      detalle={
+        modelo
+          ? `Un tour por la app con un proyecto tuyo · con ${modelo.nombre}: ${modelo.estimado}`
+          : 'Un tour por la app con un proyecto tuyo · necesita una IA con sesión'
+      }
+      id="ajuste-demo"
+      atributos={{ 'data-demo': 'capacidad-demo' }}
+    >
+      <button
+        type="button"
+        className="boton secundario chico"
+        disabled={!modelo && !enCurso}
+        onClick={() => void ver()}
+      >
+        {enCurso ? 'Seguir con la demo' : 'Ver la demo'}
+      </button>
+      {error && (
+        <span className="senal rojo" role="alert">
+          {error}
+        </span>
+      )}
+      {demo?.ofrecida && !enCurso && (
+        <span className="expl">Empieza con un proyecto nuevo; los que ya tienes quedan como están.</span>
+      )}
     </Ajuste>
   )
 }

@@ -74,6 +74,7 @@ import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
 import { type Puente, registrarPuente } from './ipc/puente'
 import { crearMotorCodex, type MotorCodex, rutaCodex } from './motor/codex'
+import { turnoDemoFalso } from './motor/demo-falsa'
 import { crearMotorFalso, crearMotorQueFalla, type Motor } from './motor/motor'
 import { codexDesdeMotor, crearMotorRepartidor } from './motor/repartidor'
 import { crearMotorSdk } from './motor/sdk'
@@ -405,6 +406,8 @@ function crearMotorClaude(): Motor {
         await dejarPreguntaFalsa(carpeta)
         await escribirMalFalso(carpeta, texto)
         await pasarAlFrameworkFalso(carpeta, texto)
+        // En el proyecto de la demo, lo que pide la ficha Demo (frente Demo, DE-I1).
+        await turnoDemoFalso(carpeta)
       },
       ...(estado ? { estado } : {}),
     })
@@ -950,6 +953,7 @@ if (pasarALaInstalada) {
       usadoEnIridium: (ruta) => uso.usadoEnIridium(ruta),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
+      archivoDemo: join(carpetaDatos, 'demo.json'),
       archivoPlugins: join(carpetaDatos, 'plugins.json'),
       // Las novedades de Iridium (Q-290, NV-I1), en la app de uso diario y en las copias instaladas; las pruebas lo piden.
       ...((app.isPackaged && !oculta) || process.env.IRIDIUM_NOVEDADES === 'si'

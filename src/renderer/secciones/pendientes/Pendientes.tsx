@@ -11,6 +11,7 @@ import {
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
@@ -78,6 +79,8 @@ export function ListaPendientes({
   const ponerPendientes = usarEstado((s) => s.ponerPendientes)
   const filtro = usarEstado((s) => s.preferencias.filtrosBandeja[p.ruta]) ?? TODOS
   const guardarPreferencias = usarEstado((s) => s.guardarPreferencias)
+  // El globo de la demo va en la página, arriba de las preguntas, en su paso 5 (R-166): la conversación no lo tapa.
+  const conGlobo = usarDemo((s) => s.demo?.enCurso?.paso === 5 && s.demo.enCurso.ruta === p.ruta)
   const setFiltro = (clave: string) => {
     // Todos no se guarda: es lo de siempre. El último elegido va al final, y se olvidan los más viejos.
     const { [p.ruta]: _, ...otros } = usarEstado.getState().preferencias.filtrosBandeja
@@ -145,6 +148,7 @@ export function ListaPendientes({
             <span>Cuando la IA necesite algo de ti, aparece aquí.</span>
           </div>
         )}
+        {conGlobo && <div data-demo-lugar="bandeja" />}
         {grupos.map((g) => (
           <section key={g.titulo} className="bloque grupo-q" aria-label={g.titulo}>
             <h2 className="bloque-titulo">

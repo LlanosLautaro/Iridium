@@ -26,6 +26,16 @@ La UX pasó a ser una guía en dos partes con la idea de la persona (`ux.md`). L
 6. **Cortes y «tardando»** corren en los pasos 4 y 6 (antes, 2 y 4).
 7. **Antes de construir**, otra corrida con `tools/probar-demo.ts` con la ficha y tres ideas libres (una página de una panadería, una de una banda, «algo para ordenar mis recetas»), con Haiku y con Luna: que las preguntas salgan sobre la idea y con el formato, que con Continuar la prueba salga con su formato, y cuánto tarda y gasta. Si una IA barata no sigue el molde con ideas libres, se vuelve a preguntar. **Hecha el 2026-12-04** (`investigacion.md` › La corrida con ideas libres): las seis corridas siguieron la ficha al primer intento; la ficha queda como está.
 
+## Al construir DE-I1 (2026-12-07)
+Lo que quedó distinto de lo de abajo, y manda:
+1. **Adoptar:** el caso de uso de Nuevo proyecto le avisa a la demo (`demo.creado`) antes de listar, así la tarjeta sale con su marca; la demo no lee la carpeta. Si el proyecto se crea con Enter antes de que se vea el cuadro, lo adopta igual. El primer proyecto de una PC sin demo también pone `ofrecida`.
+2. **Lo que mira:** el turno (la ficha de la conversación en `trabajando`), los documentos que cambian (la vigilancia de siempre) y cada respuesta guardada; con eso relee las preguntas de su proyecto con el lector de la Bandeja. La máquina de pasos (`core/demo.ts`) recibe la lista y decide; el paso 5 guarda los códigos de las decisiones y espera a que todas estén contestadas (o ya procesadas).
+3. **La ficha Demo** pasó a `src/compartido/demo-pedidos.ts`: la ventana la cita y la usan la app y `tools/probar-demo.ts`.
+4. **La IA falsa de la demo** (`motor/demo-falsa.ts`) mira el proyecto, no el mensaje: si tiene `"demo": true`, el primer turno deja la propuesta y dos preguntas; con las dos contestadas, el que sigue las procesa, arma `index.html` y deja la prueba. La grabada de DE-I2 usará el guion de la corrida de Haiku.
+5. **El globo** es la pieza **PZ-18 · Globo de guía** (`piezas.css`); el cartel va en `proyectos.css`. Se ubica midiendo la marca unas veces por segundo (no cada cuadro); la punta se corre para seguir apuntando aunque el globo se acomode en la ventana. El del paso 5 va dentro de la Bandeja, arriba de las preguntas (R-166). La bolita se mueve con la animación del navegador sobre su SVG chico: el control de estilos no deja animaciones sin fin del CSS que no sean `transform` u `opacity`, y la app no sigue «reducir movimiento» de Windows (D-197), así que no hay versión quieta.
+6. **Para poder probarla ya,** la fila **Demo** de Ajustes › Capacidades tiene Ver la demo (o Seguir con la demo); Cambiar el modelo y la grabada desde ahí siguen en DE-I3 y DE-I2. El cartel no muestra Ver la versión grabada hasta DE-I2.
+7. **Terminar o Saltar** abren el cuadro final solo con Quedármelo (Borrar, en DE-I2); antes de crear el proyecto, Saltar termina sin preguntar.
+
 ## Contrato con el núcleo
 ### Qué usa del núcleo
 | Función / dato / servicio | Para qué |

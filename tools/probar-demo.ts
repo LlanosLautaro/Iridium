@@ -1,6 +1,6 @@
 // Frente Demo (T-82): la demo de la primera vez con la IA real, como la hace Iridium desde D-269, en una carpeta
 // descartable fuera del repo. La persona crea su proyecto con Nuevo proyecto (el nombre que pase `--nombre`), le
-// cuenta su idea en el chat (`--idea`) con la ficha Demo adjunta (`core/demo-pedidos.ts`, la misma que usa la app); el
+// cuenta su idea en el chat (`--idea`) con la ficha Demo adjunta (`compartido/demo-pedidos.ts`, la misma que usa la app); el
 // control de Iridium revisa y, si marca algo, se lo devuelve una vez, como la app. Contesta cada pregunta como la
 // Bandeja (la primera con la A, la segunda con la B, para ver que la página siga lo elegido) y toca Continuar (el
 // mensaje de Seguí, con las respuestas en lo que espera); el mismo control. Mide el tiempo de cada turno, los tokens
@@ -18,7 +18,7 @@ import { mensajeConCitas } from '../src/compartido/citas'
 import { controlarProyecto } from '../src/main/app/control'
 import { crearProyecto } from '../src/main/app/creacion'
 import { mensajeDelControl } from '../src/main/core/control'
-import { CITA_DEMO } from '../src/main/core/demo-pedidos'
+import { CITA_DEMO } from '../src/compartido/demo-pedidos'
 import { armarRespuestaDe, partesDelContexto } from '../src/main/core/responder'
 import {
   INSTRUCCION_CENTRO,

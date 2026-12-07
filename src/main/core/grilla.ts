@@ -71,6 +71,8 @@ export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
   return {
     ...base,
     tipo,
+    // El proyecto de la demo (D-264): la marca la pone Iridium al adoptarlo y vive en `otros`, como el tipo.
+    ...(m.otros.demo === true ? { demo: true as const } : {}),
     hito,
     ...(nombre ? { nombre, inicial: inicialDe(nombre) } : {}),
     estado: m.estado,

@@ -285,3 +285,65 @@
   font-size: var(--tam-chico);
   color: var(--texto-3);
 }
+
+/* La demo de la primera vez (frente Demo, D-261, R-164): el cartel «Un tour por la app» en lugar de la grilla vacía,
+   y la pastilla de la tarjeta del proyecto que creó. Lo de las maquetas (`diseno/pantallas/demo.css`). */
+.cartel-demo {
+  max-width: 620px;
+  margin: var(--esp-6) auto 0;
+  padding: var(--esp-5) var(--esp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-tarjeta);
+}
+.cartel-demo h2 {
+  margin: 0;
+  font: var(--estilo-titulo);
+}
+.cartel-demo > p {
+  margin: 0;
+  color: var(--texto-2);
+  max-width: var(--ancho-lectura);
+}
+.cartel-demo .con-que {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-3) 0;
+  border-top: 1px solid var(--borde-suave);
+  border-bottom: 1px solid var(--borde-suave);
+}
+.cartel-demo .que-modelo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.cartel-demo .detalle-cartel {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.cartel-demo .pie-cartel {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+}
+.cartel-demo .pie-cartel .ahora-no {
+  margin-left: auto;
+}
+.vacio-inicio {
+  color: var(--texto-3);
+  text-align: center;
+  margin-top: var(--esp-5);
+  font-size: var(--tam-chico);
+}
+.tarjeta .marca-demo {
+  margin-left: var(--esp-2);
+  font-size: var(--tam-chico);
+  font-weight: 400;
+  color: var(--texto-3);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-pildora);
+  padding: 0 var(--esp-2);
+}

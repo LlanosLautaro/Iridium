@@ -399,6 +399,42 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .nota-vista .quitar:hover { background: var(--hover); color: var(--texto); }
 .nota-vista .quitar .ic { width: 14px; height: 14px; }
 
+/* ───────── PZ-18 · Globo de guía ─────────
+   Grupo: Avisos
+   Para qué: la guía que va diciendo qué tocar sobre la app de verdad (la demo de la primera vez, D-269): un menú que
+   habla, junto a lo que señala y con una punta hacia ese lado (data-punta). Arriba, la parte y el paso, con un punto por
+   paso; una línea con la acción y, en gris, una más; abajo, Saltar y, si el paso avanza con un toque, su botón. Lo que
+   hay que tocar lo recorre una bolita en el acento con su estela, sobre el borde que ya tiene (.resalte-guia, la capa
+   que dibuja la app); lo que se nombra sin tocarlo lleva un borde punteado (.senalado-suave).
+   Estados: junto a lo señalado, en la esquina con Volver (lo señalado no está a la vista), trabajando. */
+.globo-guia { position: fixed; z-index: 40; width: 300px; padding: var(--esp-3) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); background: var(--elevado); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); box-shadow: var(--sombra-menu); animation: entra-menu var(--dur-entrada) var(--sale); }
+.globo-guia p { margin: 0; color: var(--texto); line-height: 1.5; }
+.globo-guia p + p { color: var(--texto-2); font-size: var(--tam-chico); }
+.globo-guia .cab-globo { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--texto-3); }
+.globo-guia .cab-globo b { font-weight: 600; color: var(--texto-2); }
+.globo-guia .puntos-pasos { display: inline-flex; gap: 4px; margin-left: auto; }
+.globo-guia .puntos-pasos i { width: 6px; height: 6px; border-radius: 50%; background: var(--borde-fuerte); }
+.globo-guia .puntos-pasos i.hecho { background: var(--texto-3); }
+.globo-guia .puntos-pasos i.ahora { background: var(--texto); }
+.globo-guia .pie-globo { display: flex; gap: var(--esp-2); align-items: center; margin-top: var(--esp-1); }
+.globo-guia .pie-globo .derecha { margin-left: auto; display: flex; gap: var(--esp-2); }
+.globo-guia .trabajando { display: flex; gap: var(--esp-2); align-items: center; color: var(--texto-2); font-size: var(--tam-chico); }
+.globo-guia::before { content: ""; position: absolute; width: 10px; height: 10px; background: var(--elevado); border: 1px solid var(--borde-fuerte); transform: rotate(45deg); }
+.globo-guia:not([data-punta])::before { display: none; }
+.globo-guia[data-punta="izquierda"]::before { left: -6px; top: var(--punta-y, 22px); border-top: 0; border-right: 0; }
+.globo-guia[data-punta="derecha"]::before { right: -6px; top: var(--punta-y, 22px); border-bottom: 0; border-left: 0; }
+.globo-guia[data-punta="arriba"]::before { top: -6px; left: var(--punta-x, 28px); border-right: 0; border-bottom: 0; }
+.globo-guia[data-punta="abajo"]::before { bottom: -6px; left: var(--punta-x, 28px); border-top: 0; border-left: 0; }
+.globo-guia.en-linea { position: relative; z-index: auto; margin-bottom: var(--esp-4); }
+.senalado-guia { border-color: color-mix(in srgb, var(--acento) 45%, var(--borde-fuerte)) !important; }
+.senalado-suave { outline: 1px dashed var(--acento); outline-offset: 2px; }
+.resalte-guia { position: fixed; z-index: 41; pointer-events: none; }
+.resalte-guia svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.resalte-guia rect { fill: none; stroke: var(--acento); }
+.resalte-guia .pista { stroke-width: 1px; stroke-opacity: 0.3; }
+.resalte-guia.con-borde .pista { display: none; }
+.resalte-guia .bolita { stroke-linecap: round; }
+
 /* ───────── Información a pedido ─────────
    Grupo: Avisos
    Para qué: una «i» que muestra su texto al pasar el mouse o con el foco, en vez de un renglón de ayuda fijo (R-41).
