@@ -1,6 +1,6 @@
 // T-196 con la app abierta y el motor falso: al abrir Iridium, mientras lee la lista (que con muchos proyectos tarda
 // de 5 a 20 s), la grilla y las pestañas muestran la del último uso, con el nombre de cada ficha y no el de su carpeta;
-// la de verdad la reemplaza al llegar. La primera vez, sin lista recordada, se ven las siluetas como antes.
+// la de verdad la reemplaza al llegar; y se vuelve al proyecto que estaba abierto sin esperarla (T-187). La primera vez, sin lista recordada, se ven las siluetas como antes.
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -70,18 +70,23 @@ test('al abrir, las tarjetas y las pestañas salen con el nombre de la ficha ant
   await expect.poll(() => existsSync(join(datos, 'lista-recordada.json'))).toBe(true)
   await app.close()
 
-  // La segunda, la lista tarda 6 s más: antes de eso ya se ven los nombres de las fichas, nunca el de la carpeta.
+  // La segunda, la lista tarda 6 s más: antes de eso ya se volvió a Alfa, que estaba abierta (T-187), con el nombre de
+  // su ficha en la pestaña y su sección a la vista; nunca el de la carpeta.
   ;({ app, win } = await abrir(6000))
   const desde = Date.now()
-  await win.keyboard.press('Control+1').catch(() => {})
-  await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa Real' })).toBeVisible({ timeout: 4000 })
+  await expect(win.locator('.zona-principal')).toHaveAttribute('aria-label', 'Alfa Real', { timeout: 4000 })
+  await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa Real' })).toBeVisible()
+  await expect(win.locator('.seccion-vista:not([hidden])')).toBeVisible()
+  // Y la grilla, con lo recordado.
+  await win.keyboard.press('Control+1')
   await expect(win.locator('.tarjeta', { hasText: 'Alfa Real' })).toBeVisible({ timeout: 4000 })
   await expect(win.locator('.tarjeta', { hasText: 'Beta' })).toBeVisible()
   expect(Date.now() - desde).toBeLessThan(5500)
   await expect(win.getByText('carpeta-alfa')).toHaveCount(0)
   await win.screenshot({ path: 'test-results/t196-nombre-real.png' })
-  // Llega la lista de verdad y abre Alfa, como estaba: sigue con su nombre.
-  await expect(win.locator('.zona-principal')).toHaveAttribute('aria-label', 'Alfa Real', { timeout: 15_000 })
+  // Llega la lista de verdad: sigue en la grilla, donde fuiste, con los mismos nombres.
+  await win.waitForTimeout(Math.max(0, 7500 - (Date.now() - desde)))
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa Real' })).toBeVisible()
   await expect(win.getByText('carpeta-alfa')).toHaveCount(0)
   await app.close()
 })

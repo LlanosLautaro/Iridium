@@ -7,7 +7,7 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { buscarArchivos } from '../../../compartido/buscar-archivos'
 import type { CarpetaArchivos, ContenidoArchivo, ListaArchivos } from '../../../compartido/puente'
-import { fichaDe, rutaGeneral, rutaSkills, tarjetaDe, usarEstado, vistaDe } from '../../estado'
+import { fichaDe, rutaGeneral, rutaSkills, rutaTema, tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { useDocsCambian } from './enlaces'
@@ -426,12 +426,13 @@ function CarpetaSimple({ ruta }: { ruta: string }) {
 
 /** Debajo de la cabecera: el recuadro de la carpeta simple, el árbol con el nombre del proyecto y lo de la derecha. */
 function Cuerpo({ ruta, arbol, children }: { ruta: string; arbol: ReactNode; children: ReactNode }) {
-  // Las carpetas de Iridium (Ideas, Skills) tampoco tienen `estado.md`, pero no son proyectos para pasar.
+  // Las carpetas de Iridium (Ideas, Skills, Tema) tampoco tienen `estado.md`, pero no son proyectos para pasar.
   const simple = usarEstado(
     (s) =>
       tarjetaDe(s.lista, ruta)?.framework === null &&
       ruta !== rutaGeneral(s.lista) &&
-      ruta !== rutaSkills(s.lista),
+      ruta !== rutaSkills(s.lista) &&
+      ruta !== rutaTema(s.lista),
   )
   const nombre = usarEstado((s) => tarjetaDe(s.lista, ruta)?.nombre ?? '')
   return (

@@ -147,6 +147,8 @@ const Config = z.object({
   anchoHoja: z.enum(['angosto', 'normal', 'ancho']).catch('normal'),
   /** El acento (Pulido, D-197): cian si falta o está roto. */
   acento: z.enum(['cian', 'verde', 'azul', 'violeta']).catch('cian'),
+  /** El tema propio prendido (T-75, D-298): apagado si falta o está roto. */
+  temaPropio: z.boolean().catch(false),
   pestanas: z.array(z.string()).max(50).catch([]),
   /** El modelo y el esfuerzo de cada proyecto (C-58), por ruta; uno roto se descarta solo. */
   ajustesIa: z.record(z.string(), AjusteIa.optional().catch(undefined)).catch({}),
@@ -221,6 +223,7 @@ const PREDETERMINADA: Config = {
   altoConsolas: ALTO_CONSOLAS.inicial,
   anchoHoja: 'normal',
   acento: 'cian',
+  temaPropio: false,
   pestanas: [],
   ajustesIa: {},
   filtrosBandeja: {},
@@ -256,6 +259,7 @@ export function preferenciasDe(c: Config): Preferencias {
     altoConsolas: c.altoConsolas,
     anchoHoja: c.anchoHoja,
     acento: c.acento,
+    temaPropio: c.temaPropio,
     pestanas: c.pestanas,
     ajustesIa: Object.fromEntries(
       Object.entries(c.ajustesIa).filter((e): e is [string, z.infer<typeof AjusteIa>] => e[1] !== undefined),

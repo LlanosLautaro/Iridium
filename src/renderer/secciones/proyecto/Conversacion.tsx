@@ -49,7 +49,7 @@ import {
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
 import { type EnCola, pedidoDe, textoAlEditar } from '../../cola'
-import { type ConversacionVista, fichaDe, usarEstado, vistaDe } from '../../estado'
+import { type ConversacionVista, fichaDe, rutaTema, usarEstado, vistaDe } from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -1149,6 +1149,8 @@ export function Conversacion({
   const general = chat !== undefined
   // Una carpeta simple (W-3, D-095) no tiene `estado.md`: no hay próximo paso que seguir, solo lo que se le pida.
   const simple = !general && p.framework === null
+  // La del tema propio (T-75) es una carpeta simple con su propio saludo.
+  const deTema = usarEstado((s) => p.ruta === rutaTema(s.lista))
   // La conversación de un frente en paralelo es como cualquier otra, con la carpeta de su copia (PA-7).
   const ruta = en ?? p.ruta
   const copias = useCopias(p.ruta)
@@ -1619,7 +1621,12 @@ export function Conversacion({
         <Quien ia />
         {enBlanco && ' · conversación nueva'}
       </div>
-      {simple ? (
+      {deTema ? (
+        <p className="texto-doc conversacion">
+          Cuéntame cómo quieres tu tema: unos colores, un clima, una letra. Lo que guarde en{' '}
+          <code>tema.css</code> se ve en el momento, sin reiniciar.
+        </p>
+      ) : simple ? (
         <p className="texto-doc conversacion">
           Esta carpeta no sigue el framework: no hay un próximo paso. Escríbeme abajo lo que quieras que haga.
         </p>

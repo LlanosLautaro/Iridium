@@ -166,7 +166,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* ───────── PZ-6 · Filtros ─────────
    Grupo: Navegación
    Para qué: acotar una lista sin salir de la pantalla; cada filtro con su cuenta. Van debajo de la cabecera.
-   Estados: normal, elegido, con cuenta, con muestra de color (el acento en Ajustes), con acciones a la derecha. */
+   Estados: normal, elegido, con cuenta, con muestra de color (el acento en Ajustes), con acciones a la derecha, apagado (el acento con un tema propio que lo elige). */
 .filtros { display: flex; align-items: center; gap: var(--esp-4); }
 .filtro {
   display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 0;
@@ -174,6 +174,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
   font: 400 var(--tam-base)/1.2 var(--ui); color: var(--texto-3); cursor: pointer;
 }
 .filtro:hover { color: var(--texto-2); }
+.filtro:disabled { color: var(--texto-apagado); cursor: default; }
 .filtro.elegido { color: var(--texto); border-bottom-color: var(--texto); }
 .filtro .cuenta { font-size: var(--tam-chico); }
 .filtro .muestra-color { display: inline-block; align-self: center; width: 8px; height: 8px; border-radius: var(--radio-pildora); }
@@ -554,7 +555,6 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .resalte-guia.con-borde .pista { display: none; }
 .resalte-guia .bolita { stroke-linecap: round; }
 
-/* ───────── Información a pedido ─────────
 /* ───────── PZ-19 · Tira de capturas ─────────
    Grupo: Contenido
    Para qué: varias imágenes grandes para mirar en fila (las capturas de una app de la Tienda, T-182): todas de la misma
@@ -580,6 +580,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .captura-grande .pie-captura { display: flex; align-items: center; gap: var(--esp-3); color: var(--texto-2); font-size: var(--tam-chico); }
 .captura-grande .cerrar-captura { position: absolute; top: calc(-1 * var(--alto-control) - var(--esp-2)); right: 0; }
 
+/* ───────── Información a pedido ─────────
    Grupo: Avisos
    Para qué: una «i» que muestra su texto al pasar el mouse o con el foco, en vez de un renglón de ayuda fijo (R-41).
    Estados: cerrada, abierta. */

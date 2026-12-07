@@ -2,6 +2,7 @@
 // (los enlaces de las skills propias y las conversaciones de Claude Code).
 import { cp, lstat, mkdir, readdir, readlink, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import { CARPETA_TEMA } from '../../compartido/puente'
 import {
   type Cual,
   carpetaDeConversaciones,
@@ -16,6 +17,8 @@ export interface CarpetasEnDisco {
   rutas: Record<Cual, string | null>
   /** Las de antes que faltan mudar. */
   mudanza: Record<Cual, string | null> | null
+  /** La carpeta del tema propio (T-75), si ya se hizo: no se crea sola ni se muda. */
+  tema?: string | null
 }
 
 /** Crea una de las dos con lo que lleva al empezar. Si ya existe, no toca nada. */
@@ -70,7 +73,12 @@ export async function prepararCarpetaIridium(
     const ruta = rutas[cual]
     if (ruta) await pasarAAgents(ruta)
   }
-  return { rutas, mudanza: mudanza.ideas || mudanza.skills ? mudanza : null }
+  const tema = join(carpeta, CARPETA_TEMA)
+  return {
+    rutas,
+    mudanza: mudanza.ideas || mudanza.skills ? mudanza : null,
+    tema: (await existeCarpeta(tema)) ? tema : null,
+  }
 }
 
 /** Mueve una carpeta entera; entre discos distintos, copia y después borra la de origen. */

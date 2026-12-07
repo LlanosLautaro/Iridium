@@ -1,8 +1,9 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
-import { type BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, type BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { z } from 'zod'
+import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
 import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type { EstadoCelular } from '../../compartido/celular'
@@ -16,6 +17,7 @@ import {
   ajusteVigente,
   CANALES,
   CARPETA_IRIDIUM,
+  CARPETA_TEMA,
   type CuentaCodexVista,
   type EstadoMotor,
   type EstilosRespuesta,
@@ -107,10 +109,12 @@ import {
   INSTRUCCION_CARPETA_SIMPLE,
   INSTRUCCION_CENTRO,
   INSTRUCCION_SKILLS,
+  INSTRUCCION_TEMA,
   instruccionGeneral,
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude } from '../core/tamanos'
+import { ARCHIVO_TEMA } from '../core/tema'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -176,6 +180,7 @@ import {
   subirRespuestas,
   traerDelRemoto,
 } from '../infra/sincronia'
+import { leerEstadoTema, ponerGuia, prepararTema } from '../infra/tema'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
@@ -458,6 +463,19 @@ export function registrarPuente(s: Servicios): Puente {
   const raiz = async (): Promise<string> => normalize((await s.config.leer()).raiz ?? (await s.raizInicial()))
   /** La carpeta de Iridium: `.iridium` dentro de la carpeta de proyectos (D-087). */
   const carpetaIridium = async (): Promise<string> => join(await raiz(), CARPETA_IRIDIUM)
+  /** La carpeta del tema propio (T-75), o null si todavía no se hizo. */
+  const rutaTema = async (): Promise<string | null> => {
+    const carpeta = join(await carpetaIridium(), CARPETA_TEMA)
+    return (await existeCarpeta(carpeta)) ? carpeta : null
+  }
+  /** El tema cambió (se guardó `tema.css` o se hizo la carpeta): la ventana lo aplica en el momento. */
+  const avisarTema = async () => {
+    try {
+      enviar(CANALES.temaCambio, await leerEstadoTema(await rutaTema(), tokensCss))
+    } catch (e) {
+      s.registro.escribir(`Tema: no se pudo leer — ${motivo(e)}`)
+    }
+  }
   /**
    * Donde pudieron quedar Ideas y Skills antes: la carpeta Iridium aparte de D-083 (la elegida o la de Documentos) o
    * el `.iridium` de la carpeta de proyectos anterior. Si están ahí y no en `.iridium`, se ofrece Mover.
@@ -481,10 +499,11 @@ export function registrarPuente(s: Servicios): Puente {
   let verificando: Promise<EstadoMotor> | null = null
   const verificarMotor = (): Promise<EstadoMotor> => {
     verificando ??= (async () => {
+      const desde = Date.now()
       const v = await s.motor.verificar()
       if (v.estado.tipo !== estadoMotor.tipo || v.estado.tipo !== 'listo')
         s.registro.escribir(
-          `Claude Code: ${v.estado.tipo}${v.estado.tipo === 'falla' ? ` — ${v.estado.motivo}` : ''}`,
+          `Claude Code: ${v.estado.tipo}${v.estado.tipo === 'falla' ? ` — ${v.estado.motivo}` : ''} (${((Date.now() - desde) / 1000).toFixed(1)} s)`,
         )
       estadoMotor = v.estado
       enviar(CANALES.motorCambio, v.estado)
@@ -533,11 +552,22 @@ export function registrarPuente(s: Servicios): Puente {
    */
   let ultimaLista: ListaProyectos | null = null
   let ultimaEnviada = ''
+  /**
+   * Las carpetas de Ideas, Skills y Tema se conocen con la primera lectura (`enDisco`). Al abrir, la ventana vuelve al
+   * proyecto de antes sin esperar la lista (T-187) y puede nombrar una de ellas antes: ese pedido la espera.
+   */
+  let listando = false
+  let discoListo: () => void = () => {}
+  const discoPreparado = new Promise<void>((listo) => {
+    discoListo = listo
+  })
   const listar = async (deAviso = false): Promise<ListaProyectos> => {
     if (!deAviso) ultimaEnviada = ''
+    listando = true
     const [actual, iridium, antes] = await Promise.all([raiz(), carpetaIridium(), anteriores()])
     // Sin la carpeta de proyectos no se crea `.iridium`: crearla de rebote escondería que falta (CO-4).
     enDisco = await prepararCarpetaIridium(iridium, !mudando && (await existeCarpeta(actual)), antes)
+    discoListo()
     if (raizActual !== actual) recuerdo.olvidarTodo()
     raizActual = actual
     // Solo para las pruebas (T-196): la lista tarda esos ms de más, como con muchos proyectos al abrir.
@@ -607,6 +637,12 @@ export function registrarPuente(s: Servicios): Puente {
           olvidarYListar(iridium, carpetas)
         },
         () => enviar(CANALES.skillsCambiaron, null),
+        undefined,
+        undefined,
+        // Se guardó el tema (T-75): se aplica en el momento, sin reiniciar.
+        (cambios) => {
+          if (cambios.get(CARPETA_TEMA)?.has(ARCHIVO_TEMA)) void avisarTema()
+        },
       )
     }
     return lista
@@ -687,9 +723,15 @@ export function registrarPuente(s: Servicios): Puente {
    */
   const proyecto = async (dato: unknown): Promise<string> => {
     const ruta = normalize(Ruta.parse(dato))
-    const deIridium = ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills
-    if ((!deIridium && dirname(ruta) !== (await raiz())) || !(await existeCarpeta(ruta)))
-      throw new Error('Ese proyecto no está en la carpeta de proyectos')
+    const deIridium = () =>
+      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
+    if (!deIridium() && dirname(ruta) !== (await raiz())) {
+      // Puede ser Ideas, Skills o Tema antes de la primera lectura: se la espera (como mucho, 10 s).
+      if (!listando) void listar().catch(() => {})
+      await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 10_000))])
+      if (!deIridium()) throw new Error('Ese proyecto no está en la carpeta de proyectos')
+    }
+    if (!(await existeCarpeta(ruta))) throw new Error('Ese proyecto no está en la carpeta de proyectos')
     return ruta
   }
   /**
@@ -957,6 +999,7 @@ export function registrarPuente(s: Servicios): Puente {
       const simple =
         ruta !== enDisco.rutas.ideas &&
         ruta !== enDisco.rutas.skills &&
+        ruta !== enDisco.tema &&
         !(await stat(join(ruta, 'docs', 'estado.md')).then(
           () => true,
           () => false,
@@ -970,13 +1013,18 @@ export function registrarPuente(s: Servicios): Puente {
         ? instruccionGeneral(raizActual)
         : ruta === enDisco.rutas.skills
           ? INSTRUCCION_SKILLS
-          : s.numeros
-            ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
-            : INSTRUCCION_CENTRO,
+          : ruta === enDisco.tema
+            ? INSTRUCCION_TEMA
+            : s.numeros
+              ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
+              : INSTRUCCION_CENTRO,
     // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
     loQueEspera: async (ruta) =>
       // El proyecto de la demo empieza sin «lo que te espera» (D-258 › 1): la ficha Demo dice todo lo que tiene que hacer.
-      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || (await demo.ruta()) === ruta
+      ruta === enDisco.rutas.ideas ||
+      ruta === enDisco.rutas.skills ||
+      ruta === enDisco.tema ||
+      (await demo.ruta()) === ruta
         ? null
         : leerLoQueEspera(ruta, {
             respuestas: async (r) => {
@@ -1012,7 +1060,7 @@ export function registrarPuente(s: Servicios): Puente {
     alUso: (u) => uso.poner(u),
     // El control corre en las sesiones de proyecto con framework (OR-2), no en el chat general ni en el de Skills.
     control: (ruta) =>
-      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills
+      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
         ? Promise.resolve(null)
         : controlarProyecto(ruta),
     registrar: (texto) => s.registro.escribir(texto),
@@ -1383,7 +1431,18 @@ export function registrarPuente(s: Servicios): Puente {
     await novedadesProyectos?.vistas(await proyecto(dato), hasta)
   })
 
-  ipcMain.handle(CANALES.listarProyectos, () => listar())
+  // La primera lista de cada arranque queda en el registro con lo que tardó (T-187).
+  let primeraLista = true
+  ipcMain.handle(CANALES.listarProyectos, async () => {
+    if (!primeraLista) return listar()
+    primeraLista = false
+    const desde = Date.now()
+    const l = await listar()
+    s.registro.escribir(
+      `Arranque: la lista de proyectos, a los ${process.uptime().toFixed(1)} s (leerla tardó ${((Date.now() - desde) / 1000).toFixed(1)} s)`,
+    )
+    return l
+  })
   // La lista del último uso (T-196): la ventana la muestra mientras lee la de verdad.
   ipcMain.handle(CANALES.listaRecordada, async () => (await s.listaRecordada?.leer(await raiz())) ?? null)
 
@@ -1957,6 +2016,26 @@ export function registrarPuente(s: Servicios): Puente {
     return proyectosConFramework(lista.tipo === 'lista' ? lista.proyectos : [])
   }
   ipcMain.handle(CANALES.skills, () => leerSkills())
+  // El tema propio (T-75, D-134): la carpeta Tema de Iridium; al leerlo por primera vez, su guía se pone al día con los
+  // tokens de esta versión. Hacerlo crea la carpeta si falta, lo prende y la ventana abre su conversación.
+  let guiaAlDia = false
+  ipcMain.handle(CANALES.tema, async () => {
+    const carpeta = await rutaTema()
+    if (carpeta && !guiaAlDia) {
+      guiaAlDia = true
+      await ponerGuia(carpeta, tokensCss, app.getVersion()).catch((e: unknown) =>
+        s.registro.escribir(`Tema: no se pudo poner la guía al día — ${motivo(e)}`),
+      )
+    }
+    return leerEstadoTema(carpeta, tokensCss)
+  })
+  ipcMain.handle(CANALES.hacerTema, async () => {
+    const carpeta = await prepararTema(await carpetaIridium(), tokensCss, app.getVersion())
+    guiaAlDia = true
+    await listar()
+    void avisarTema()
+    return carpeta
+  })
   ipcMain.handle(CANALES.framework, () => conFramework())
   const carpetaDeSkill = (id: unknown): string => {
     const carpeta = Ruta.parse(id)
@@ -2064,7 +2143,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Mover solo va a un proyecto de la carpeta de proyectos (no a Ideas ni a Skills).
   ipcMain.handle(CANALES.moverIdea, async (_, desde: unknown, codigo: unknown, hacia: unknown) => {
     const a = await proyecto(hacia)
-    if (a === enDisco.rutas.ideas || a === enDisco.rutas.skills)
+    if (a === enDisco.rutas.ideas || a === enDisco.rutas.skills || a === enDisco.tema)
       throw new Error('Una idea solo se mueve a un proyecto')
     return moverIdea(await lugar(desde), CodigoIdea.parse(codigo), await lugar(a))
   })

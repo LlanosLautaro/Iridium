@@ -1,9 +1,9 @@
 # Estado del módulo: Apariencia y ajustes
 
 **Tipo:** sección
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2 (no suma nada que salga de la PC).
-**Toca:** `src/renderer/marco/ajustes/Apariencia.tsx` · `src/renderer/estilos/base.css` · `docs/diseno/tokens.css`
+**Toca:** `src/renderer/marco/ajustes/Apariencia.tsx` · `src/renderer/estilos/base.css` · `docs/diseno/tokens.css` · `src/main/core/tema.ts` · `src/main/infra/tema.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -21,13 +21,14 @@
 ## En qué estamos ahora
 AP-I1 está aprobada (Q-88): la ventana de Ajustes, los dos temas, los nombres y el tono funcionan, y las descripciones de Conciso y Proactivo quedaron bien. La construcción terminó y la calidad pasó con el hito 8 (los dos temas revisados, Q-108). Lanzado con el hito 9 (Q-111, 2026-11-02): el módulo está en uso y sigue con la operación del proyecto (hito 10).
 **2026-12-05:** la maqueta del tema propio (T-75, D-134) está en Diseño, sección Apariencia (propuesta), en sus tres estados: sin tema (**Hacer mi tema con la IA**), activo (**Editar con la IA** y **Quitar**; el Acento queda apagado porque lo elige el tema) y con un aviso de contraste (los colores que no se leen se ven como en el negro, con **Pedirle a la IA que lo arregle**, que lo deja citado en la conversación del tema, D-196). Espera tu visto bueno en Q-418; después se construye.
+**2026-12-07, AP-I2** (lo tomó el avance solo, T-75, D-134, D-298): el tema propio funciona. Ajustes › Apariencia › Tu tema tiene **Hacer mi tema con la IA**: crea la carpeta `.iridium\Tema` (con `tema.css` vacío, `GUIA.md` armada de los tokens de la versión instalada y un `AGENTS.md` que le dice a la IA qué puede tocar) y abre su conversación, que saluda con «Cuéntame cómo quieres tu tema» y no ofrece pasarla al framework. Lo que la IA guarda en `tema.css` se ve en el momento. Con tema, un interruptor lo prende y lo apaga (apagado, vuelve el negro y el tema queda guardado), **Editar con la IA** y, si un texto no llega a 4,5 a 1 sobre su fondo, el aviso con los pares que fallan y **Pedirle a la IA que lo arregle** (queda citado en la conversación del tema, D-196); esos colores se ven como en el negro mientras tanto. Solo se aceptan colores, líneas, letras y sombras (las medidas y los espacios no, y lo que no se usa se dice). El Acento queda apagado solo si el tema elige `--acento`; si no, sigue el que elijas. Se prueba en Q-449.
 
 ## Ruta
 - [x] Elegir el tamaño de la letra y el zoom
 - [x] Poner tu nombre y el de la IA
 - [x] Pasar Iridium al negro, como único tema
 - [x] La maqueta de Ajustes › Tu tema, para que apruebes cómo se ve (T-75, Q-418)
-- [ ] Hacer tu propio tema con tokens, desde Ajustes, con un interruptor para prenderlo y apagarlo (T-75, D-298, grande, sola)
+- [x] Hacer tu propio tema con tokens, desde Ajustes, con un interruptor para prenderlo y apagarlo (T-75, D-298, grande, sola; AP-I2)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -39,7 +40,8 @@ AP-I1 está aprobada (Q-88): la ventana de Ajustes, los dos temas, los nombres y
 | ID | Objetivo | Estado |
 |---|---|---|
 | AP-I1 | La ventana de Ajustes (⚙ y `Ctrl+,`) con Perfil, IA (nombre y tono) y Apariencia (Iridium o Carbón), guardada en `config.json`, el tema sin parpadeo al abrir y el tono en las sesiones (AJ-1 a AJ-3) | hecho, aprobada por el usuario (Q-88) |
+| AP-I2 | El tema propio (T-75, D-134, D-298): la carpeta Tema con su guía, Ajustes › Apariencia › Tu tema con el interruptor, el control de contraste y su conversación | en curso (hecha; espera Q-449) |
 
 ## Próximo paso
-Construir el tema propio (T-75), con un interruptor en lugar de Quitar (Q-418 B, D-298): la carpeta `Tema` con `tema.css`, la guía armada de `tokens.css` y sus instrucciones para la IA, y Ajustes › Apariencia › Tu tema como en la maqueta.
-**Leer antes:** `decisiones.md` › D-134, `docs/diseno/pantallas/ajustes-tema*.html` y la respuesta de Q-418.
+Esperar la prueba del tema propio (Q-449) y corregir lo que diga. Si da bien, AP-I2 queda hecha y el frente vuelve a operación (subir el número del medio de la versión al cerrarlo, D-182).
+**Leer antes:** la respuesta de Q-449.

@@ -89,6 +89,8 @@ export interface CarpetasIridium {
   ideas: TarjetaProyecto | null
   /** La carpeta del chat de Skills (D-068); null si no está. */
   skills: TarjetaProyecto | null
+  /** La carpeta del tema propio (T-75), para hablar con la IA; null hasta que se hace. */
+  tema?: TarjetaProyecto | null
   /**
    * Las de antes que faltan en `.iridium` (sueltas en la carpeta de proyectos, o en otra carpeta de Iridium): se ofrece
    * mudarlas y, mientras tanto, se usan ellas. null si no hay nada para mudar.
@@ -123,6 +125,8 @@ export interface Preferencias {
   anchoHoja: AnchoHoja
   /** El color de lo activo (frente Pulido, D-197), elegido en Ajustes › Apariencia. */
   acento: Acento
+  /** El tema propio prendido (T-75, D-298): apagado, Iridium se ve en el negro y el tema queda guardado. */
+  temaPropio: boolean
   /** Los proyectos abiertos como pestañas, en orden (D-043): quedan aunque no trabajen. */
   pestanas: string[]
   /** El modelo y el esfuerzo que eligió cada proyecto (C-58), por ruta. */
@@ -389,6 +393,38 @@ export const CARPETA_GENERAL = 'Ideas'
  * propias, instaladas como enlaces en `%USERPROFILE%\.claude\skills`.
  */
 export const CARPETA_SKILLS = 'Skills'
+
+/** La carpeta del tema propio (T-75, D-134), dentro de la carpeta Iridium: `tema.css`, su guía y las reglas para la IA. */
+export const CARPETA_TEMA = 'Tema'
+
+/** Un texto del tema que no se lee sobre su fondo (D-134 › 4): se ve como en el negro hasta que se arregle. */
+export interface ProblemaContraste {
+  texto: string
+  fondo: string
+  /** Qué es, para el aviso: «El texto de apoyo sobre el fondo». */
+  que: string
+  /** La razón de contraste, con un decimal (hace falta 4,5). */
+  razon: number
+}
+
+/** El tema propio como lo ve Ajustes (T-75): lo lee Iridium de `tema.css` cada vez que se guarda. */
+export interface EstadoTema {
+  /** La carpeta Tema, o null si todavía no se hizo. */
+  carpeta: string | null
+  /** El `:root { … }` que se aplica, sin los colores que no se leen; vacío si no cambia nada. */
+  css: string
+  /** Cuántos tokens cambia, y de ellos cuántos colores y si toca la letra. */
+  tokens: number
+  colores: number
+  letra: boolean
+  problemas: ProblemaContraste[]
+  /** Los tokens del archivo que no se usan y por qué. */
+  ignorados: { nombre: string; motivo: string }[]
+  /** Las líneas que no se entienden. */
+  errores: number
+  /** Si el tema elige el acento: entonces el de Ajustes queda apagado. */
+  cambiaAcento: boolean
+}
 
 export type AnchoHoja = 'angosto' | 'normal' | 'ancho'
 export type Acento = 'cian' | 'verde' | 'azul' | 'violeta'
@@ -1452,6 +1488,9 @@ export const CANALES = {
   carpetaSkill: 'skills:carpeta',
   archivoSkill: 'skills:archivo',
   skillsCambiaron: 'skills:cambiaron',
+  tema: 'tema:leer',
+  hacerTema: 'tema:hacer',
+  temaCambio: 'tema:cambio',
   biblioteca: 'biblioteca:lista',
   entradaBiblioteca: 'biblioteca:entrada',
   abrirCarpetaBiblioteca: 'biblioteca:abrir-carpeta',
@@ -1837,6 +1876,12 @@ export interface ApiIridium {
   archivoSkill(id: string, archivo: string): Promise<ContenidoArchivo>
   /** Avisa cuando cambia una skill propia o el formato de un proyecto (`docs/README.md`, `AGENTS.md`). */
   alCambiarSkills(escuchar: () => void): () => void
+  /** El tema propio (T-75): lo que dice `tema.css` y lo que se aplica. */
+  tema(): Promise<EstadoTema>
+  /** Crea la carpeta Tema si falta, con su guía al día; devuelve la carpeta para abrir su conversación. */
+  hacerTema(): Promise<string | null>
+  /** Se guardó `tema.css` (o cambió la carpeta): el estado nuevo. */
+  alCambiarTema(escuchar: (t: EstadoTema) => void): () => void
   /** La biblioteca de Iridium (PL-I4, BI-1): sus entradas con sus datos y lo que el control marca en cada una. */
   biblioteca(): Promise<LecturaBiblioteca>
   /** Una entrada de la biblioteca como documento (BI-2); `ruta`, una de la última lectura. */

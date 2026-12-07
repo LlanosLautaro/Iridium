@@ -48,6 +48,13 @@ export const INSTRUCCION_SKILLS =
   'habla de esa skill. Responde en el chat y, si necesitas algo de él, pregúntalo ahí, al final y en pocas palabras; ' +
   'no dejes preguntas en un estado.md.'
 
+/** El chat del tema propio (T-75, D-134): la IA solo toca `tema.css`, con la guía de los tokens de esta versión. */
+export const INSTRUCCION_TEMA =
+  'Trabajas desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de su tema propio: los colores y ' +
+  'la letra de Iridium. Las reglas están en el AGENTS.md de esta carpeta y la lista de los tokens que se pueden cambiar, ' +
+  'en GUIA.md: solo se edita tema.css, y Iridium lo aplica al guardarlo. Responde en el chat y, si necesitas algo de ' +
+  'él, pregúntalo ahí, al final y en pocas palabras; no dejes preguntas en un estado.md.'
+
 /**
  * Lo que espera a la IA en un proyecto (T-148, D-215), con los mismos lectores que la Bandeja y la tarjeta: las
  * respuestas sin procesar (sin las «Más tarde»), los comentarios de la Revisión abiertos, las ideas `nueva` sin evaluar

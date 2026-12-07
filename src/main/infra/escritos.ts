@@ -41,18 +41,21 @@ const Archivo = z.union([
 const vacio = (e: EscritoGuardado) => e.texto.trim() === '' && e.adjuntos.length === 0
 
 export class ArchivoEscritos {
-  private actual: Map<string, EscritoGuardado> | null = null
+  /** La lectura del archivo, una sola: quien pide mientras se lee espera la misma (antes veía la lista vacía). */
+  private actual: Promise<Map<string, EscritoGuardado>> | null = null
   private escribiendo: Promise<void> = Promise.resolve()
 
   constructor(private readonly archivo: string) {}
 
-  async todos(): Promise<Map<string, EscritoGuardado>> {
-    if (this.actual) return this.actual
-    this.actual = new Map()
-    // Sin archivo o roto, se arranca vacío (el roto queda aparte).
-    const datos = await leerDatos(this.archivo, (t) => Archivo.parse(JSON.parse(t)))
-    for (const [ruta, escrito] of Object.entries(datos?.escritos ?? {}))
-      if (!vacio(escrito)) this.actual.set(ruta, escrito)
+  todos(): Promise<Map<string, EscritoGuardado>> {
+    this.actual ??= (async () => {
+      const todos = new Map<string, EscritoGuardado>()
+      // Sin archivo o roto, se arranca vacío (el roto queda aparte).
+      const datos = await leerDatos(this.archivo, (t) => Archivo.parse(JSON.parse(t)))
+      for (const [ruta, escrito] of Object.entries(datos?.escritos ?? {}))
+        if (!vacio(escrito)) todos.set(ruta, escrito)
+      return todos
+    })()
     return this.actual
   }
 

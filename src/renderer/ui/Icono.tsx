@@ -262,6 +262,12 @@ const TRAZOS = {
       <path d="M18 1.5v1.2M18 9.3v1.2M13.5 6h1.2M21.3 6h1.2" />
     </>
   ),
+  editar: (
+    <>
+      <path d="M4.5 19.5l1-4L15.5 5.5l3 3-10 10z" />
+      <path d="M13.5 7.5l3 3" />
+    </>
+  ),
   diseno: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />

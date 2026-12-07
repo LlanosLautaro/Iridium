@@ -19,6 +19,7 @@ import {
   PREFIJO_CODEX,
 } from '../../compartido/puente'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
+import { calentar } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
 import type {
   ConversacionGuardada,
@@ -526,7 +527,18 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     return transporteProceso(exe)
   }
 
+  /**
+   * Antes del primer Codex, se lo lanza una vez desde un hilo aparte (T-187): recién instalado, Windows tarda en
+   * dejarlo correr y, lanzado desde acá, Iridium quedaba trabado mientras tanto.
+   */
+  const calentado = async (): Promise<void> => {
+    if (opciones.transporte) return
+    const exe = rutaCodex()
+    if (exe) await calentar(exe)
+  }
+
   const conectar = async (): Promise<Conexion> => {
+    await calentado()
     if (!conexion || conexion.cerrada) {
       const c = new Conexion(abrirTransporte(), esperaMs, raices)
       conexion = c
@@ -549,6 +561,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     let c: Conexion
     if (!delProyecto) c = await conectar()
     else {
+      await calentado()
       const clave = carpeta.toLowerCase()
       const vieja = deProyectos.get(clave)
       if (vieja && !vieja.cerrada) c = vieja

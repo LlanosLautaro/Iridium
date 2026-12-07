@@ -1,7 +1,7 @@
 // El motor real: el Agent SDK de Claude Code. Es el único archivo que importa el SDK (D-007, D-025).
 // Funciones exclusivas de Claude que usa (D-007): el modo *bypass*, la instrucción agregada al sistema y
 // desactivar la herramienta de preguntas con opciones.
-import { execFile, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
@@ -49,6 +49,7 @@ import type {
 import { carpetaDeConversaciones } from '../core/carpeta-iridium'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { moverConversaciones } from '../infra/carpeta-iridium'
+import { ejecutarAparte } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
 import { type ComplementoEnDisco, leerComplementos } from '../infra/skills'
 import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, UsoMotor } from './motor'
@@ -1104,25 +1105,24 @@ function claudeDelSdk(): string {
   )
 }
 
-/** Si Claude Code tiene sesión iniciada, según `claude auth status --json`; null si no se pudo saber. */
-function sesionIniciada(claude: string): Promise<boolean | null> {
+/**
+ * Si Claude Code tiene sesión iniciada, según `claude auth status --json`; null si no se pudo saber. Se lanza desde un
+ * hilo aparte (T-187): la primera vez después de instalar una versión, Windows tarda segundos en dejar correr a
+ * `claude.exe` y, lanzado desde acá, Iridium quedaba trabado sin ventana. `lanzado` dice cuándo ya corre.
+ */
+function sesionIniciada(claude: string): { lanzado: Promise<void>; iniciada: Promise<boolean | null> } {
   const env = { ...process.env }
   delete env.ELECTRON_RUN_AS_NODE
-  return new Promise((listo) => {
-    execFile(
-      claude,
-      ['auth', 'status', '--json'],
-      { env, timeout: 15_000, windowsHide: true },
-      (_e, salida) => {
-        try {
-          const r = JSON.parse(String(salida)) as { loggedIn?: unknown }
-          listo(typeof r.loggedIn === 'boolean' ? r.loggedIn : null)
-        } catch {
-          listo(null)
-        }
-      },
-    )
+  const { lanzado, salida } = ejecutarAparte(claude, ['auth', 'status', '--json'], { env, timeout: 15_000 })
+  const iniciada = salida.then((texto) => {
+    try {
+      const r = JSON.parse(String(texto)) as { loggedIn?: unknown }
+      return typeof r.loggedIn === 'boolean' ? r.loggedIn : null
+    } catch {
+      return null
+    }
   })
+  return { lanzado, iniciada }
 }
 
 /**
@@ -1230,13 +1230,18 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
 
     async verificar() {
       // R-5: lo de la cuenta solo no alcanza para saber si hay sesión; `auth status` corre a la par.
+      let lanzado: Promise<void> = Promise.resolve()
       const conSesion = (async () => {
         try {
-          return await sesionIniciada(opciones.rutaClaude ?? claudeDelSdk())
+          const s = sesionIniciada(opciones.rutaClaude ?? claudeDelSdk())
+          lanzado = s.lanzado
+          return await s.iniciada
         } catch {
           return null
         }
       })()
+      // La sesión de abajo lanza el mismo `claude.exe` desde acá: espera a que el hilo ya lo haya lanzado una vez.
+      await lanzado
       try {
         return await sinMensajes({ cwd: homedir(), settingSources: [], ...ejecutable }, async (s) => {
           const estado = estadoDeCuenta(await s.accountInfo(), await conSesion)

@@ -54,6 +54,11 @@
 .ajuste .control > input[type="text"] {
   max-width: 280px;
 }
+/* Tu tema (T-75): los botones de una fila, uno al lado del otro. */
+.ajuste .juntos {
+  display: flex;
+  gap: var(--esp-2);
+}
 /* La imagen y el color de la IA (T-72): el círculo grande y sus botones en una fila. */
 .ajuste .fila-perfil {
   display: flex;

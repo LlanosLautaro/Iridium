@@ -362,7 +362,7 @@ Evaluada el 2026-11-26: lo más simple, «Mandar un informe» (versión, avisos 
 Una forma de depurar la copia compartida: saber si su IA escribe los formatos que Iridium lee (lo que marca el control), si las sesiones fallan y con qué versión. Lo más simple y respetuoso: un botón en su Iridium, «Mandar un informe», que arma un resumen sin el contenido de sus proyectos (los avisos del control, los errores del registro y la versión) para que ella lo envíe; mandarlo solo, sin que lo pida, sería una conexión a un tercero que no eligió (P2) y necesita su permiso. Pensarlo en el chat antes de construir.
 
 ## T-75 — Un tema propio que no pisan las actualizaciones
-Estado: pendiente · Frente: Apariencia y ajustes · Idea: usuario · Fecha: 2026-11-16 · Origen: Q-187
+Estado: hecho · Frente: Apariencia y ajustes · Idea: usuario · Fecha: 2026-11-16 · Origen: Q-187
 Decidido en Q-187 (D-134): solo tokens, la guía dentro de la app y la IA desde Ajustes. Va después de Ideas.
 Revisada con la IA el 2026-11-16:
 - **Se puede, y sin tocar el código:** todos los colores, líneas y letras de Iridium salen de una lista de tokens (`docs/diseno/tokens.css`, D-104), y cada uno ya dice para qué se usa (D-114). Un tema propio es un archivo que pisa algunos de esos tokens; Iridium lo carga al abrir, después de los suyos.
@@ -984,6 +984,7 @@ Hecho el 2026-12-04: el botón **Cerrar cuando termine** sale en el cuadro cuand
 Estado: en curso · Idea: usuario · Fecha: 2026-12-04 · Origen: Q-393 · Tamaño: mediano
 La fase de optimización con muchas IA a la vez. Primera tanda hecha el 2026-12-04 (D-270): la lista de proyectos relee solo los que cambiaron (tardaba de 5 a 25 s en cada cambio, con el proceso principal ocupado). Sigue, midiendo antes con varias IA a la vez: el control del proyecto más pesado en un proceso aparte si todavía pesa; lo que hace la ventana con muchas conversaciones en vivo (cada una manda cada paso); y la sospecha del usuario de procesos que quedan corriendo (Q-393): el 2026-12-04 no había ninguno huérfano, todos eran de IA en marcha o de un armado de Abrir.
 Q-397 (2026-12-04): las tarjetas se ponen al día solas, bien; cambiar de sección o de proyecto sigue lento con varias IA, y al abrir Iridium cargar los proyectos también tarda. Sigue: medir el arranque y el cambio de sección con varias IA a la vez.
+Segunda tanda, el arranque, hecha el 2026-12-07 (D-313): medido con `tools/medir-arranque.ts`. Las pestañas no cargaban nada de más. Lo que frenaba: lanzar `claude.exe` recién instalado trababa a Iridium hasta 6,7 s antes de crear la ventana (ahora sale de un hilo aparte, y Codex igual), y volver al proyecto abierto esperaba la lista entera (ahora vuelve con la recordada: su sección a la vista a los 1,8 s en vez de 3,5 a 10,7 s). El registro anota cada arranque («Arranque: …»). Se prueba en Q-453. Sigue: el cambio de sección y de proyecto con varias IA a la vez; del arranque, lo que queda es leer la lista entera (2 s, un solo hilo) y `git` del proyecto abierto (varias lecturas de 0,6 a 1,7 s al entrar).
 
 ## T-188 — Ponerse al día, también en el avance solo
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04
@@ -1144,5 +1145,15 @@ Fallan también en 2e81ba9, antes de DE-I1 (comprobado en una copia del repo): t
 Hecho el 2026-12-07: las dos de tp1-tipos eran un error de la app: al cambiar el tipo, el estado, archivar, el ícono o eliminar, la lista que volvía salía de las tarjetas recordadas (T-187) con la ficha de antes, y la grilla deshacía el cambio hasta que la vigilancia del disco avisaba (y el aviso del tipo no salía); ahora se olvida esa tarjeta antes de listar. t111 leía el último archivo de `registros/` y ahí también está la marca de la sesión: lee solo los del día. t172: Iridium corre git con lo de la PC (core.autocrlf=true) y el descartado volvía con CRLF, que la prueba, sin conversión, a veces veía modificado; el repo de muestra fija core.autocrlf=false. Las cuatro pasan (t172, 5 de 5 seguidas).
 
 ## T-222 — Mostrar en la pregunta lo que cita: maquetas, diagramas, sitios
-Estado: nueva · Idea: usuario · Fecha: 2026-12-07 · Origen: R-170
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-07 · Origen: R-170
 Idea del usuario: que una Q-n muestre dentro de su tarjeta, cada cosa en su cuadro, lo que cita: las maquetas de Diseño (en chico, que se abren), los diagramas y maquetas en texto, y los sitios web (por ejemplo, de dónde bajar algo, con su vista previa). La IA solo agregaría una línea con la cita en un formato que Iridium sepa dibujar; casi no gasta más. Toca el framework (formato de la cita), el lector de citas, el control y la Bandeja.
+
+## T-223 — El Proceso dice cuánto tiempo trabajó
+Estado: hecho · Fecha: 2026-12-07 · Origen: R-172 · Tamaño: chico, sola
+En la conversación, el renglón plegado «Proceso · N herramientas · N notas» de cada turno de la IA dice también cuánto tiempo estuvo trabajando (R-172).
+Hecho el 2026-12-07 en la Revisión de R-172, antes de tomarlo: el proceso plegado dice cuánto trabajó la IA (`tests/r172-duracion-proceso.test.ts`).
+
+## T-224 — La conversación dice si la sesión se cortó
+Estado: hecho · Fecha: 2026-12-07 · Origen: R-173 · Tamaño: mediano, sola
+Cuando Iridium se reinicia (Actualizar solo) o la sesión de la IA se corta en medio de un turno, la conversación queda sin decir nada: no dice que sigue trabajando, que espera ni que se interrumpió (R-173, 2026-12-07: pasó con un turno largo que tenía pruebas corriendo de fondo; Iridium se actualizó a las 12:04 y el turno quedó cortado sin aviso). Tiene que verse en el hilo que el turno se cortó, por qué (Iridium se reinició, la sesión falló) y cómo retomarlo; y revisar si Actualizar solo debería esperar a un turno que tiene algo corriendo de fondo.
+Hecho el 2026-12-07 en la Revisión de R-173 y R-174, antes de tomarlo: una conversación que esperaba lo que dejó de fondo no contaba como en marcha y el avance solo le abrió otra encima; ahora cuenta, y la pantalla sigue diciendo «Esperando lo que dejó de fondo».

@@ -56,6 +56,14 @@ Ya está en `05-arquitectura.md` › Modelo de datos (AP-I1).
 ### Los nombres
 Se leen del estado del renderer; la conversación muestra `nombreUsuario || 'Vos'` y `nombreIa || 'IA'`, cortados con «…» si son largos. No se le dicen a la IA (Q-84: sin uso real por ahora).
 
+### El tema propio (T-75, D-134, D-298; AP-I2)
+1. **La carpeta:** `.iridium\Tema`, al lado de Ideas y Skills, fuera de la carpeta de la app. No se crea sola: la hace **Hacer mi tema con la IA** (`hacerTema`), con `tema.css` vacío (no se pisa si ya está), y `GUIA.md` y `AGENTS.md`, que Iridium reescribe si cambiaron. La guía sale del `tokens.css` armado con la app (`?raw`): coincide con la versión instalada y anda sin internet.
+2. **Qué se acepta** (`core/tema.ts`): solo los tokens de `tokens.css` de colores, líneas, letras, estilos de texto, tamaños de letra y sombras (el grupo se mira con el valor resuelto: `--acento` es un color). Las medidas, los espacios, los tokens que no existen y los valores con `;`, llaves, `@`, `url(` o `expression(` se dejan y se dicen en Ajustes.
+3. **El contraste:** doce pares de texto sobre su fondo (`PARES`), solo los que el tema toca, con 4,5 a 1 (WCAG AA). Si uno falla, se deja de lado el texto del tema; si con el texto de siempre tampoco pasa, también el fondo. Lo dejado se ve como en el negro; Ajustes muestra los pares y su razón.
+4. **Aplicarlo:** el puente vigila `.iridium` y, al guardarse `tema.css`, manda `temaCambio` con el `:root { … }` ya limpio. La ventana lo pone en un `<style id="tema-propio">` al final de `<head>` si `temaPropio` está prendido; si el tema elige `--acento`, se saca el `--acento` que pone el acento elegido y el Acento de Ajustes queda apagado.
+5. **La conversación:** la carpeta se abre como un proyecto (su tarjeta va en `iridium.tema` de la lista), con `INSTRUCCION_TEMA`, sin control, sin «lo que te espera» y sin el recuadro de carpeta simple. «Pedirle a la IA que lo arregle» deja citados los pares que fallan (D-196).
+6. **Sabido:** el tema se aplica cuando llega a la ventana, después de la primera pintura: al abrir Iridium se ve el negro un instante.
+
 ## Seguridad
 P2 sin cambios: nada sale de la PC. Los textos se validan con zod en el puente (largo máximo) y se muestran como texto, nunca como HTML. El tono solo acepta un nombre de la lista que dio Claude Code.
 

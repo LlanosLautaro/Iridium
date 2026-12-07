@@ -44,6 +44,8 @@ describe('prepararCarpetaIridium', () => {
     expect(r).toEqual({
       rutas: { ideas: join(iridium, 'Ideas'), skills: join(iridium, 'Skills') },
       mudanza: null,
+      // La carpeta Tema (T-75) no se crea sola: recién al hacer el tema.
+      tema: null,
     })
     expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual(['AGENTS.md', 'sueltas.md'])
     expect((await readdir(join(iridium, 'Skills'))).sort()).toEqual(['AGENTS.md', 'skills'])

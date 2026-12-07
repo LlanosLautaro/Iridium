@@ -21,6 +21,7 @@ function useConexion() {
   const ponerCierre = usarEstado((s) => s.ponerCierre)
   const ponerVersionNueva = usarEstado((s) => s.ponerVersionNueva)
   const ponerSinArmar = usarEstado((s) => s.ponerSinArmar)
+  const ponerTema = usarEstado((s) => s.ponerTema)
   const ponerEscritos = usarEstado((s) => s.ponerEscritos)
   const volverAlAbierto = usarEstado((s) => s.volverAlAbierto)
   const ponerConsolas = usarEstado((s) => s.ponerConsolas)
@@ -29,17 +30,17 @@ function useConexion() {
     const api = window.iridium
     // Mientras se lee la lista (de 5 a 20 s con muchos proyectos), la del último uso, con el nombre y el ícono de cada
     // ficha en su lugar (T-196); la de verdad la reemplaza al llegar.
-    void api
+    const preferencias = api.leerPreferencias().then(ponerPreferencias)
+    const recordada = api
       .listaRecordada()
       .then((l) => {
         if (l && usarEstado.getState().lista === null) ponerLista(l)
       })
       .catch(() => {})
-    // Con las preferencias y la lista, se vuelve al proyecto que estaba abierto al cerrar (D-060).
-    void Promise.all([
-      api.leerPreferencias().then(ponerPreferencias),
-      api.listarProyectos().then(ponerLista),
-    ]).then(volverAlAbierto)
+    // Con las preferencias y la lista, se vuelve al proyecto que estaba abierto al cerrar (D-060): ya con la recordada,
+    // si está en ella, sin esperar la de verdad (T-187).
+    void Promise.all([preferencias, recordada]).then(() => volverAlAbierto(true))
+    void Promise.all([preferencias, api.listarProyectos().then(ponerLista)]).then(() => volverAlAbierto())
     void api.leerEscritos().then(ponerEscritos)
     // Lo que se escribió recién y todavía esperaba para guardarse, se guarda al cerrar.
     window.addEventListener('beforeunload', guardarTodoYa)
@@ -51,11 +52,13 @@ function useConexion() {
     void api.actualizaciones().then(ponerActualizaciones)
     void api.versionNueva().then(ponerVersionNueva)
     void api.sinArmar().then(ponerSinArmar)
+    void api.tema().then(ponerTema)
     void api.consolas().then(ponerConsolas)
     const quitar = [
       api.alCambiarConsolas(ponerConsolas),
       api.alAbrirConsola(consolaAbierta),
       api.alCambiarProyectos(ponerLista),
+      api.alCambiarTema(ponerTema),
       api.alCambiarMotor(ponerMotor),
       api.alCambiarConversacion(aplicarCambio),
       api.alCambiarUso(ponerUso),
@@ -85,6 +88,7 @@ function useConexion() {
     ponerCierre,
     ponerVersionNueva,
     ponerSinArmar,
+    ponerTema,
     ponerEscritos,
     volverAlAbierto,
     ponerConsolas,
@@ -170,18 +174,44 @@ function useFocoAlCambiar(seccion: string, ruta: string | null) {
   }, [seccion, ruta])
 }
 
-/** El acento elegido en Ajustes › Apariencia (Pulido, D-197): todo lo demás (el brillo, el fondo tenue) sale de `--acento`. */
-function useAcento() {
+/**
+ * El acento elegido en Ajustes › Apariencia (Pulido, D-197): todo lo demás (el brillo, el fondo tenue) sale de `--acento`.
+ * Con el tema propio prendido (T-75, D-298), sus tokens van después de los de Iridium y lo pisan; si elige el acento,
+ * manda el suyo.
+ */
+function useApariencia() {
   const acento = usarEstado((s) => s.preferencias.acento)
+  const prendido = usarEstado((s) => s.preferencias.temaPropio)
+  const css = usarEstado((s) => s.tema?.css ?? '')
+  const cambiaAcento = usarEstado((s) => s.tema?.cambiaAcento ?? false)
   useEffect(() => {
-    document.documentElement.style.setProperty('--acento', `var(--acento-${acento})`)
-  }, [acento])
+    const raiz = document.documentElement
+    const conTema = prendido && css !== ''
+    let estilo = document.getElementById(ID_TEMA)
+    if (conTema) {
+      if (!estilo) {
+        estilo = document.createElement('style')
+        estilo.id = ID_TEMA
+      }
+      // Siempre al final: después de los estilos de la app, aunque se sume uno.
+      document.head.appendChild(estilo)
+      estilo.textContent = css
+      raiz.dataset.temaPropio = ''
+    } else {
+      estilo?.remove()
+      delete raiz.dataset.temaPropio
+    }
+    if (conTema && cambiaAcento) raiz.style.removeProperty('--acento')
+    else raiz.style.setProperty('--acento', `var(--acento-${acento})`)
+  }, [acento, prendido, css, cambiaAcento])
 }
+
+const ID_TEMA = 'tema-propio'
 
 export function App() {
   useConexion()
   useAtajos()
-  useAcento()
+  useApariencia()
   const seccion = usarEstado((s) => s.seccion)
   const ruta = usarEstado((s) => s.proyectoAbierto)
   const Vista = SECCIONES.find((s) => s.id === seccion)?.Vista

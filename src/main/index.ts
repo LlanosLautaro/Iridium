@@ -56,6 +56,7 @@ import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
 import { darNumero, instalarComando, instalarRepaso, ponerEnPath } from './infra/numeros'
+import { grabarPerfilDelArranque } from './infra/perfil'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
@@ -93,6 +94,7 @@ const ALTO_BARRA = 36
 function altoBotonesVentana(z: number): number {
   return Math.floor((ALTO_BARRA - 1) * z)
 }
+grabarPerfilDelArranque()
 /** El tamaño de la ventana (Defecto 17): la barra de Windows de arriba crece con él. */
 let zoom = 1
 /** Cuánto lleva Iridium sin usarse (T-67): Actualizar solo reinicia recién ahí. */
@@ -587,6 +589,8 @@ function crearVentana(puente: Puente, guardada: VentanaGuardada | null, deFondo:
   v.webContents.on('did-finish-load', () => ponerZoom(zoom))
   // Oculta, se «muestra» sin quitarle el foco a lo que el usuario está usando: no se ve, pero se dibuja.
   v.once('ready-to-show', () => {
+    // Cuánto tardó en haber algo para mostrar (T-187): si un arranque sale lento, el registro dice cuánto.
+    registro.escribir(`Arranque: la ventana, a los ${process.uptime().toFixed(1)} s`)
     if (oculta) return v.showInactive()
     // Actualizar solo reinició con Iridium minimizada o detrás de otra ventana (T-67): vuelve minimizada, sin tapar
     // lo que se está usando ni quitarle el foco; al abrirla, se maximiza si lo estaba.

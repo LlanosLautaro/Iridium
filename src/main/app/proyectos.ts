@@ -195,11 +195,12 @@ export async function listarProyectos(
   enDisco: CarpetasEnDisco = SIN_CARPETAS,
   recuerdo?: RecuerdoTarjetas<TarjetaProyecto>,
 ): Promise<ListaProyectos> {
-  const [ideas, skills] = await Promise.all([
+  const [ideas, skills, tema] = await Promise.all([
     tarjetaDeCarpeta(enDisco.rutas.ideas, recuerdo),
     tarjetaDeCarpeta(enDisco.rutas.skills, recuerdo),
+    tarjetaDeCarpeta(enDisco.tema ?? null, recuerdo),
   ])
-  const iridium: CarpetasIridium = { carpeta: carpetaIridium, ideas, skills, mudanza: enDisco.mudanza }
+  const iridium: CarpetasIridium = { carpeta: carpetaIridium, ideas, skills, tema, mudanza: enDisco.mudanza }
   let carpetas: CarpetaProyecto[]
   try {
     carpetas = await leerCarpetas(raiz)
@@ -214,7 +215,7 @@ export async function listarProyectos(
   )
   recuerdo?.quedarseCon([
     ...deGrilla.map((c) => c.ruta),
-    ...[enDisco.rutas.ideas, enDisco.rutas.skills].filter((r) => r !== null),
+    ...[enDisco.rutas.ideas, enDisco.rutas.skills, enDisco.tema ?? null].filter((r) => r !== null),
   ])
   return { tipo: 'lista', raiz, proyectos: ordenarTarjetas(tarjetas), iridium }
 }

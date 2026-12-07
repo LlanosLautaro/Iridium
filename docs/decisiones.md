@@ -236,6 +236,7 @@
 | D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
 | D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
 | D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
+| D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
 
 ---
 
@@ -5283,3 +5284,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Iridium no se salta la protección de Windows con apps sin firma.
 
 **Consecuencias:** Instalar escribe la marca (Zone.Identifier con la dirección de origen) en el instalador bajado; la ficha lleva el aviso de qué va a mostrar Windows. Si algún día las apps se firman, el cartel deja de salir sin tocar esto. Destraba la construcción de la sección Tienda (T-182).
+
+## D-313 — Al abrir, nada espera a Claude Code ni a la lista de proyectos
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Núcleo, el arranque (T-187)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió una pasada sobre el tiempo de arranque: Iridium tardaba varios segundos en mostrar los proyectos, las ideas y cualquier cosa, y sospechaba de las pestañas de proyectos. Medido con `tools/medir-arranque.ts` (nuevo) sobre una copia liviana de los proyectos reales: (a) las pestañas no cargan nada: solo se arma el proyecto abierto; (b) al arrancar, Iridium le pregunta a Claude Code si hay sesión (`claude auth status`) y lanzar `claude.exe` (400 MB, nuevo con cada versión de Iridium) trababa al proceso principal hasta que Windows terminaba de revisarlo: 6,7 s la primera vez, antes de crear la ventana (la ventana a los 8,7 s en vez de 1,2 s); Codex, 0,8 s más; (c) volver al proyecto que estaba abierto esperaba la lista de verdad de todos los proyectos (2 s con el disco en caliente, 8,8 s en frío, más en la PC real), aunque la recordada (D-296) ya estaba a los 0,4 s.
+
+**Opciones consideradas:**
+1. Lanzar Claude Code y Codex por primera vez desde un hilo aparte y volver al proyecto con la lista recordada (elegida): saca las dos esperas grandes sin cambiar qué se lee
+2. Solo crear la ventana antes de verificar Claude Code: la ventana aparece, pero queda congelada los mismos segundos, sin contestar nada
+3. Guardar las tarjetas entre arranques y no releerlas: más rápido todavía, pero muestra datos viejos sin avisar y la lista ya no frena lo que se ve primero
+
+**Decisión:** (1) El primer lanzamiento de `claude.exe` y de Codex sale de un hilo aparte (`infra/lanzar-aparte.ts`): el que espera a Windows es el hilo, y los lanzamientos siguientes del mismo ejecutable, ya desde el proceso principal, son rápidos. La verificación de Claude Code espera a ese primer lanzamiento antes de abrir su sesión. (2) Al abrir, la ventana vuelve al proyecto que estaba abierto apenas tiene la lista recordada y las preferencias, si el proyecto está en ella; la lista de verdad llega después y, si el proyecto ya no existe, vuelve al inicio. (3) Un pedido que nombra Ideas, Skills o Tema antes de la primera lectura espera a que Iridium conozca esas carpetas (como mucho 10 s) en vez de fallar. (4) Frentes se lee de antemano 1,2 s después de entrar al proyecto, para no competir con la sección de entrada y la conversación. (5) El registro del día anota cada arranque: «Arranque: la ventana, a los N s», «Arranque: la lista de proyectos, a los N s (leerla tardó N s)» y cuánto tardó la verificación de Claude Code.
+
+**Motivo:** Son las dos esperas que se veían: la ventana que no aparecía y el proyecto que no se abría hasta leer los 23. Con la copia: el proyecto abierto con su sección a la vista pasa de 3,5 s (10,7 s con el disco frío) a 1,8 s, y con el Claude Code real recién instalado la ventana ya no espera los 6,7 s.
+
+**Consecuencias:** Volver antes al proyecto destapó dos lecturas a la vez de `borradores.json` y `escritos.json` donde la segunda veía la lista vacía (la pregunta salía sin lo marcado): ahora las dos esperan la misma lectura (`tests/t187-lecturas-a-la-vez.test.ts`). Lo que sigue lento y no se tocó: leer la lista entera (2 s en caliente; es un solo hilo que compite con lo que pide el proyecto abierto) y `git` del proyecto abierto (0,6 a 1,7 s por lectura, varias al entrar). Si un arranque vuelve a salir lento, mirar primero las líneas «Arranque:» del registro y correr `tools/medir-arranque.ts`. Pruebas: `t187-lanzar-aparte.test.ts`, `t196-nombre-real.spec.ts`.

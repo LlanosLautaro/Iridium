@@ -19,6 +19,7 @@ import {
   type EstadoApagar,
   type EstadoArranque,
   type EstadoMotor,
+  type EstadoTema,
   type FichaSesion,
   type ListaProyectos,
   type PendientesProyecto,
@@ -238,7 +239,7 @@ interface EstadoApp {
   /** Cambia los adjuntos sin mandar de una conversación y los guarda con lo escrito. */
   adjuntar(ruta: string, adjuntos: AdjuntoPedido[]): void
   /** Al abrir Iridium, vuelve al proyecto que estaba abierto (D-060), si sigue en la carpeta. Una sola vez. */
-  volverAlAbierto(): void
+  volverAlAbierto(recordada?: boolean): void
   /** El uso de la suscripción (H-12); null hasta que se lee. */
   uso: UsoSuscripcion | null
   ponerUso(uso: UsoSuscripcion): void
@@ -285,6 +286,9 @@ interface EstadoApp {
   /** Los cambios sin armar (CO-I6); null en desarrollo. */
   sinArmar: SinArmar | null
   ponerSinArmar(s: SinArmar | null): void
+  /** El tema propio (T-75): lo que dice `tema.css`; null hasta que llega. */
+  tema: EstadoTema | null
+  ponerTema(t: EstadoTema): void
   /** Las consolas adentro (T-116, D-184): todas, de todos los proyectos. */
   consolas: ConsolaVista[]
   ponerConsolas(lista: ConsolaVista[]): void
@@ -387,6 +391,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     altoConsolas: ALTO_CONSOLAS.inicial,
     anchoHoja: 'normal',
     acento: 'cian',
+    temaPropio: false,
     pestanas: [],
     ajustesIa: {},
     filtrosBandeja: {},
@@ -489,10 +494,20 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     set((s) => ({ adjuntos: { ...s.adjuntos, [ruta]: adjuntos } }))
     guardarEscritoLuego(ruta)
   },
-  volverAlAbierto: () => {
+  volverAlAbierto: (recordada = false) => {
     const s = get()
     const ruta = s.preferencias.abierto
-    if (yaSeVolvio || !ruta || s.lista?.tipo !== 'lista') return
+    if (!ruta || s.lista?.tipo !== 'lista') return
+    if (yaSeVolvio) {
+      // Se volvió con la recordada y en la de verdad el proyecto ya no está: al inicio, y no se vuelve más a él.
+      if (!recordada && !tarjetaDe(s.lista, ruta)) {
+        s.guardarPreferencias({ abierto: null })
+        if (s.seccion === 'proyecto' && s.proyectoAbierto === ruta) s.irA('proyectos')
+      }
+      return
+    }
+    // Con la lista recordada (T-187) se vuelve enseguida si el proyecto está en ella; si no, decide la de verdad.
+    if (recordada && !tarjetaDe(s.lista, ruta)) return
     yaSeVolvio = true
     // Solo si se sigue en el inicio: si el usuario ya fue a otro lado mientras cargaba, no se lo saca de ahí.
     if (s.seccion !== 'proyectos' || s.proyectoAbierto) return
@@ -525,6 +540,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   ponerVersionNueva: (versionNueva) => set({ versionNueva }),
   sinArmar: null,
   ponerSinArmar: (sinArmar) => set({ sinArmar }),
+  tema: null,
+  ponerTema: (tema) => set({ tema }),
   consolas: [],
   ponerConsolas: (consolas) => set({ consolas }),
   panelConsolas: false,
@@ -916,6 +933,11 @@ export function rutaSkills(lista: ListaProyectos | null): string | null {
   return lista?.iridium.skills?.ruta ?? null
 }
 
+/** La carpeta del tema propio (T-75), si ya se hizo. */
+export function rutaTema(lista: ListaProyectos | null): string | null {
+  return lista?.iridium.tema?.ruta ?? null
+}
+
 export function claveBorrador(ruta: string, codigo: string): string {
   return `${ruta}|${codigo}`
 }
@@ -931,9 +953,10 @@ export function vistaDe(vistas: Record<string, VistaProyecto>, ruta: string): Vi
 /** La tarjeta de un proyecto de la grilla o de una carpeta de la carpeta Iridium (D-083). */
 export function tarjetaDe(lista: ListaProyectos | null, ruta: string | null): TarjetaProyecto | null {
   if (lista === null || ruta === null) return null
-  const { ideas, skills } = lista.iridium
+  const { ideas, skills, tema } = lista.iridium
   if (ideas?.ruta === ruta) return ideas
   if (skills?.ruta === ruta) return skills
+  if (tema?.ruta === ruta) return tema
   if (lista.tipo !== 'lista') return null
   return lista.proyectos.find((p) => p.ruta === ruta) ?? null
 }

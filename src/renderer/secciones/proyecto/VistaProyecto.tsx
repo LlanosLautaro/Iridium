@@ -16,8 +16,8 @@ import { seccionDeEntrada } from './entrada'
 import { Git } from './Git'
 import { IdeasProyecto } from './IdeasProyecto'
 import { Mapa, precargarMapa } from './Mapa'
-import { PanelPlugin } from './PanelPlugin'
 import { Novedades } from './Novedades'
+import { PanelPlugin } from './PanelPlugin'
 import { mismaCarpeta, useCopias } from './Paralelo'
 import { carpetaDeSeccion, prendidos, usarPlugins, usePlugins } from './plugins'
 import { Resumen } from './Resumen'
@@ -94,7 +94,10 @@ export function VistaProyecto() {
 
   // Frentes se lee de antemano al entrar (R-128): al abrirlo ya está, sin la espera de leer todos los documentos.
   useEffect(() => {
-    if (ruta) precargarMapa(ruta)
+    if (!ruta) return
+    // Un momento después, para no competir con lo que se ve primero: la sección de entrada y la conversación (T-187).
+    const t = window.setTimeout(() => precargarMapa(ruta), 1200)
+    return () => window.clearTimeout(t)
   }, [ruta])
 
   // Alt+← y el botón lateral del mouse vuelven un paso (F-4, Q-63), en cualquier sección del proyecto.

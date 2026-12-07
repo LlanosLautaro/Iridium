@@ -35,17 +35,20 @@ const Archivo = z.object({
 const clave = (ruta: string, codigo: string) => `${ruta}|${codigo}`
 
 export class ArchivoBorradores {
-  private actual: Map<string, BorradorGuardado> | null = null
+  /** La lectura del archivo, una sola: quien pide mientras se lee espera la misma (antes veía la lista vacía). */
+  private actual: Promise<Map<string, BorradorGuardado>> | null = null
   private escribiendo: Promise<void> = Promise.resolve()
 
   constructor(private readonly archivo: string) {}
 
-  private async todos(): Promise<Map<string, BorradorGuardado>> {
-    if (this.actual) return this.actual
-    this.actual = new Map()
-    // Sin archivo o roto, se arranca vacío (el roto queda aparte).
-    const datos = await leerDatos(this.archivo, (t) => Archivo.parse(JSON.parse(t)))
-    for (const [k, b] of Object.entries(datos?.borradores ?? {})) if (b) this.actual.set(k, b)
+  private todos(): Promise<Map<string, BorradorGuardado>> {
+    this.actual ??= (async () => {
+      const todos = new Map<string, BorradorGuardado>()
+      // Sin archivo o roto, se arranca vacío (el roto queda aparte).
+      const datos = await leerDatos(this.archivo, (t) => Archivo.parse(JSON.parse(t)))
+      for (const [k, b] of Object.entries(datos?.borradores ?? {})) if (b) todos.set(k, b)
+      return todos
+    })()
     return this.actual
   }
 
