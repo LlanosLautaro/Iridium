@@ -1,11 +1,6 @@
-// T-182 — El repaso de un instalador por dentro (D-295): un instalador chico armado acá con el 7-Zip de electron-builder
-// (un 7z con un `app.asar` adentro, pegado detrás de unos bytes como el de NSIS) que lleva rutas, un correo y nombres
-// de muestra. Lo propio frena, lo de terceros avisa, los nombres que están en las dependencias no se buscan, la
-// temporal se borra y el resultado nunca lleva lo encontrado.
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   ErrorDeInstalador,
@@ -15,6 +10,7 @@ import {
   rutaSegura,
 } from '../../src/main/infra/repaso-instalador'
 import { rutaDe7za } from '../../tools/siete-zip.mjs'
+import { armarAsar, armarInstalador, escribir } from './instalador-de-prueba'
 
 const enWindows = process.platform === 'win32'
 const PRIVADO = { carpetaProyectos: 'D:\\Datos\\Mis proyectos', usuario: 'ana', correo: 'ana@ejemplo.com' }
@@ -23,54 +19,6 @@ const PROYECTOS = ['Alfa Studio', 'Gamma', 'Beta']
 let base = ''
 let z = ''
 let instalador = ''
-
-function escribir(ruta: string, contenido: string | Buffer) {
-  mkdirSync(dirname(ruta), { recursive: true })
-  writeFileSync(ruta, contenido)
-}
-
-/**
- * Un `app.asar` con los archivos de `fuente`, escrito de una vez. `asar.createPackage` avisa que terminó antes de
- * cerrar el archivo y 7-Zip lo encontraba vacío. El formato: el largo del encabezado, el encabezado (un JSON con el
- * tamaño y el lugar de cada archivo) y los archivos uno detrás del otro.
- */
-function armarAsar(fuente: string, destino: string) {
-  const contenidos: Buffer[] = []
-  let lugar = 0
-  const carpeta = (dir: string): { files: Record<string, unknown> } => {
-    const files: Record<string, unknown> = {}
-    for (const d of readdirSync(dir, { withFileTypes: true }).sort((x, y) => x.name.localeCompare(y.name))) {
-      if (d.isDirectory()) files[d.name] = carpeta(join(dir, d.name))
-      else {
-        const bytes = readFileSync(join(dir, d.name))
-        files[d.name] = { size: bytes.length, offset: String(lugar) }
-        lugar += bytes.length
-        contenidos.push(bytes)
-      }
-    }
-    return { files }
-  }
-  const json = Buffer.from(JSON.stringify(carpeta(fuente)))
-  const relleno = (4 - (json.length % 4)) % 4
-  const encabezado = Buffer.alloc(8 + json.length + relleno)
-  encabezado.writeUInt32LE(4 + json.length + relleno, 0)
-  encabezado.writeInt32LE(json.length, 4)
-  json.copy(encabezado, 8)
-  const largo = Buffer.alloc(8)
-  largo.writeUInt32LE(4, 0)
-  largo.writeUInt32LE(encabezado.length, 4)
-  escribir(destino, Buffer.concat([largo, encabezado, ...contenidos]))
-}
-
-/** Un 7z de `carpeta`, pegado detrás de unos bytes que empiezan con «MZ» y seguido de una cola, como el de NSIS. */
-function armarInstalador(carpeta: string, salida: string) {
-  const siete = `${salida}.7z`
-  execFileSync(z, ['a', '-t7z', siete, '.'], { cwd: carpeta, stdio: 'ignore' })
-  const cabeza = Buffer.alloc(4096, 7)
-  cabeza.write('MZ', 0)
-  writeFileSync(salida, Buffer.concat([cabeza, readFileSync(siete), Buffer.alloc(512, 3)]))
-  rmSync(siete)
-}
 
 beforeAll(async () => {
   if (!enWindows) return
@@ -99,7 +47,7 @@ beforeAll(async () => {
     Buffer.concat([Buffer.from([0, 1, 2]), Buffer.from('C:\\Users\\ana\\build\\Beta', 'utf16le')]),
   )
   instalador = join(base, 'Alfa-Setup-1.0.0.exe')
-  armarInstalador(app, instalador)
+  armarInstalador(z, app, instalador)
 }, 60_000)
 
 afterAll(() => {
@@ -196,7 +144,7 @@ describe.runIf(enWindows)('el repaso de un instalador', () => {
     const app = join(base, 'limpia')
     armarAsar(fuente, join(app, 'resources', 'app.asar'))
     const limpio = join(base, 'Limpia-Setup.exe')
-    armarInstalador(app, limpio)
+    armarInstalador(z, app, limpio)
     const r = await repasarInstalador({
       instalador: limpio,
       sieteZip: z,
@@ -223,7 +171,7 @@ describe.runIf(enWindows)('el repaso de un instalador', () => {
     const sinApp = join(base, 'sin-app')
     escribir(join(sinApp, 'resources', 'leeme.txt'), 'nada')
     const instaladorSinApp = join(base, 'SinApp-Setup.exe')
-    armarInstalador(sinApp, instaladorSinApp)
+    armarInstalador(z, sinApp, instaladorSinApp)
     expect(await motivo(repasarInstalador({ instalador: instaladorSinApp, sieteZip: z, ...datos }))).toBe(
       'sin-app',
     )

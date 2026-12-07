@@ -3,7 +3,7 @@
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
-**Toca:** `src/main/core/tienda.ts` · `src/main/core/repaso.ts` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
+**Toca:** `src/main/core/tienda.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,7 +14,7 @@
 | 4. UX | en curso (escrita; espera Q-451) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (el repaso, la lectura del catálogo y el repaso del instalador, sin pantallas) | este archivo |
+| 7. Construcción | en curso (el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar, sin pantallas) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -41,6 +41,8 @@
 
 **2026-12-07, el repaso del instalador por dentro** (avance solo): Iridium abre el instalador de una app con 7-Zip en una carpeta temporal, sin instalarlo, y repasa cada archivo: los sueltos y los de adentro de `app.asar`. Lo que escribió el proyecto frena; lo de las dependencias y los binarios de Electron solo avisa, y los nombres de tus proyectos que aparecen ahí son palabras comunes y no se buscan. No acepta un instalador con rutas que salen de su carpeta, de más de 4 GB desarmado o sin `app.asar`, y borra la temporal siempre. Con el de Iridium 1.9.97 (381 MB): 1368 archivos en 18 s, nada que frene y cuatro avisos de rutas de otras PC en binarios de terceros. El OCR de Windows lee todas las capturas en una llamada y lo que encuentra solo avisa; sin OCR se dice y se sigue. La app armada lleva su 7-Zip (el de electron-builder, con su licencia) en `resources/tienda/`, y `@electron/asar` pasó a las dependencias. 14 pruebas nuevas: un instalador chico armado en la prueba y capturas dibujadas con texto.
 
+**2026-12-07, el repaso en el script de publicar de cada app** (avance solo, D-304): cada app que publica sus versiones en GitHub corre, antes de subir una, el mismo repaso que la Tienda con el comando `iridium-repaso`, que Iridium deja en su carpeta de herramientas con su 7-Zip (al lado de `iridium-numero`). Corre con el Node del proyecto, sin Iridium: abre el instalador, frena por lo que escribió el proyecto o por las notas de la versión, avisa por lo de las dependencias y dice qué y dónde, nunca lo encontrado. Si frena o no pudo repasar, la app no se publica y el armado lo muestra; la de la PC ya quedó al día. La receta `actualizacion-sola.md` suma el paso con el código para el script, y la novedad del framework del 2026-12-07 se lo pide a cada proyecto que ya publica. Con el instalador de Iridium, desde otra carpeta: lo mismo que adentro, 18 s y nada que frene. 7 pruebas nuevas, con una app de muestra en una carpeta de proyectos de prueba.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -55,7 +57,7 @@
 - [x] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
 - [x] El repaso del instalador por dentro: 7-Zip en el armado, infra/repaso-instalador.ts y el OCR de las capturas, con sus pruebas (T-182, D-295, mediano, sola)
 - [ ] Construir la sección Tienda, Instalar, Publicar y Sacar, con sus pruebas (T-182, grande, espera Q-451)
-- [ ] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
+- [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -72,5 +74,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Espera Q-451: tu visto bueno a la UX y si Iridium le pone la marca de internet al instalador. Con la respuesta va la sección Tienda, Instalar, Publicar y Sacar (grande); mientras, va sola el repaso en el script de publicar de cada app (la receta de la biblioteca y su novedad, D-304).
-**Leer antes:** `diseno-tecnico.md` › El repaso de privacidad; `src/main/infra/repaso-instalador.ts` y `tools/repaso.ts`; la receta `recursos/plugins/iridium/skills/biblioteca/recetas/actualizacion-sola.md`.
+Espera Q-451: tu visto bueno a la UX y si Iridium le pone la marca de internet al instalador. Con la respuesta va la sección Tienda, Instalar, Publicar y Sacar (grande); lo que iba solo mientras tanto ya está hecho.
+**Leer antes:** `ux.md` con la respuesta de Q-451; `diseno-tecnico.md` › Procesos centrales y › Pruebas; `src/main/app/tienda.ts` e `infra/tienda.ts`.

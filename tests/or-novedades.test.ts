@@ -97,7 +97,7 @@ describe('el lector de novedades.md', () => {
     expect(novedadesDelProyecto(solo, null, () => false)).toEqual([])
   })
 
-  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283 y D-282', async () => {
+  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282 y D-304', async () => {
     const texto = await readFile(RUTA_NOVEDADES_EN_REPO, 'utf8')
     const { novedades, problemas } = leerNovedades(texto)
     expect(problemas).toEqual([])
@@ -115,6 +115,7 @@ describe('el lector de novedades.md', () => {
       'Las instrucciones de la IA van en AGENTS.md',
       'Lo que sigue en un frente va solo o dice qué espera',
       'Toda app de escritorio se pone al día sola',
+      'Las versiones que se publican pasan el repaso de privacidad',
     ])
   })
 })

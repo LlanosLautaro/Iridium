@@ -123,8 +123,25 @@ export async function darNumero(carpetaNumeros: string, carpeta: string, tipo: T
   }
 }
 
-/** Los comandos de las IA: el de los números y el del control a pedido (T-183, `infra/control-comando.ts`). */
-export const COMANDOS = [NOMBRE_COMANDO, 'iridium-control'] as const
+/**
+ * Los comandos de las IA: el de los números, el del control a pedido (T-183, `infra/control-comando.ts`) y el repaso de
+ * privacidad para el script de publicar de cada app (T-182, D-304; lo que corre lo copia `instalarRepaso`).
+ */
+export const COMANDOS = [NOMBRE_COMANDO, 'iridium-control', 'iridium-repaso'] as const
+
+/** Lo que `iridium-repaso` necesita al lado, en `herramientas/repaso/`: lo arma `tools/armar-tienda.mjs` en `out/tienda/`. */
+export const ARCHIVOS_DEL_REPASO = ['iridium-repaso.mjs', '7za.exe', '7za-licencia.txt'] as const
+
+/** Copia el repaso armado y su 7-Zip a `herramientas/repaso/`; solo lo que cambió. Sin el armado, no copia nada. */
+export async function instalarRepaso(origen: string, herramientas: string): Promise<void> {
+  const destino = join(herramientas, 'repaso')
+  await mkdir(destino, { recursive: true })
+  for (const nombre of ARCHIVOS_DEL_REPASO) {
+    const nuevo = await readFile(join(origen, nombre))
+    const actual = await readFile(join(destino, nombre)).catch(() => null)
+    if (!actual?.equals(nuevo)) await writeFile(join(destino, nombre), nuevo)
+  }
+}
 
 /** Los tres archivos de cada comando: el script y cómo lo corren cmd/PowerShell (Codex) y Git Bash (Claude). */
 export async function instalarComando(origen: string, herramientas: string): Promise<void> {

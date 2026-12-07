@@ -169,6 +169,9 @@ describe('el comando iridium-numero', () => {
       'iridium-numero',
       'iridium-numero.cmd',
       'iridium-numero.ps1',
+      'iridium-repaso',
+      'iridium-repaso.cmd',
+      'iridium-repaso.ps1',
     ])
     expect(await readFile(join(h, 'iridium-numero'), 'utf8')).not.toContain('\r')
     expect(await readFile(join(h, 'iridium-numero.cmd'), 'utf8')).toContain('\r\n')

@@ -4,7 +4,7 @@
 **Para:** app, herramienta · escritorio (Electron, instalada)
 **Se aplica:** solo cuando el usuario la pide (no llega como novedad).
 **Fuente:** propia, probada de punta a punta en Iridium (D-207)
-**Revisada:** 2026-12-06
+**Revisada:** 2026-12-07
 
 Para una app de escritorio de Electron que el usuario usa **instalada** y en **más de una PC**. Va **sobre** `recetas/actualizacion-en-esta-pc.md`, que toda app de escritorio ya tiene: esa la pone al día en la PC del código; esta suma publicar las versiones para las otras. Es la receta que usa Iridium (probada de punta a punta) y se le cuenta por sus consecuencias, no por su código.
 
@@ -22,7 +22,15 @@ Para una app de escritorio de Electron que el usuario usa **instalada** y en **m
    - `autoDownload = true`, `autoInstallOnAppQuit = true`; mira unos segundos después de abrir y cada seis horas (`checkForUpdates`).
    - Al bajar una (`update-downloaded`), un aviso discreto, «Versión nueva lista · entra al cerrar», con **Reiniciar ahora** (`quitAndInstall(true, true)`).
    - Escucha `error` y lo anota en el registro de la app: sin red o sin versiones no molesta al usuario.
-5. **Publicar** (un script del proyecto, p. ej. `npm run publicar`): crea en GitHub la versión `v<número>` y le sube el instalador, su `.blockmap` y `latest.yml`. Usa la sesión de GitHub de git (`git credential fill`): **nunca una clave escrita en el repo ni en la app**. Si esa versión ya está publicada, no hace nada; borra las viejas y deja las últimas 5 (cada una pesa lo que el instalador). Sin red, lo dice y termina sin error: el próximo armado la publica.
+5. **Publicar** (un script del proyecto, p. ej. `npm run publicar`): crea en GitHub la versión `v<número>` y le sube el instalador, su `.blockmap` y `latest.yml`. Antes de subir nada, **el repaso de privacidad** (abajo): si frena, no publica. Usa la sesión de GitHub de git (`git credential fill`): **nunca una clave escrita en el repo ni en la app**. Si esa versión ya está publicada, no hace nada; borra las viejas y deja las últimas 5 (cada una pesa lo que el instalador). Sin red, lo dice y termina sin error: el próximo armado la publica.
+   - **El repaso de privacidad** (D-304): lo que sale en GitHub lo puede bajar cualquiera, así que antes de crear la versión el script corre `iridium-repaso` sobre el instalador que va a subir, con el texto de la versión si lleva uno. Lo deja Iridium en su carpeta de herramientas (en el PATH de todo lo que corre Iridium, con su 7-Zip): abre el instalador sin instalarlo y busca la carpeta de proyectos, la del usuario, el correo de git, los nombres de los otros proyectos y claves. Lo que escribió el proyecto frena; lo de las dependencias solo avisa. Dice qué y dónde, nunca lo encontrado. Sale con `0` (sigue; los avisos se muestran), `1` (frena) o `2` (no pudo repasar: Iridium nunca se abrió en esta PC, o el instalador no es de electron-builder). Con `1` o `2` el script **no publica y termina con error**, con lo que dijo el repaso a la vista: la app de esta PC ya quedó al día, y el próximo armado, con el arreglo commiteado, publica. Desde el script (Node):
+     ```js
+     const repaso = process.env.PATH.split(path.delimiter)
+       .map((d) => path.join(d, 'repaso', 'iridium-repaso.mjs')).find((f) => fs.existsSync(f))
+     if (!repaso) throw new Error('No está el repaso de privacidad de Iridium: armá la app desde Iridium.')
+     const r = spawnSync(process.execPath, [repaso, instalador, '--notas', notas], { stdio: 'inherit' })
+     if (r.status !== 0) throw new Error('No se publica: mirá arriba lo que encontró el repaso.')
+     ```
 6. **El armado la encadena** después de `scripts/actualizar.mjs` (la receta de esta PC): `"actualizar": "node scripts/actualizar.mjs && npm run publicar"`, con la marca `armar · abierta`. Como publicar no falla por la red, un armado sin conexión igual queda listo en esta PC.
 7. **Las dos piezas conviven.** En la PC del código manda la de esta PC; electron-updater se prende solo donde no hay carpeta de versiones (`if (!existsSync(carpetaDeVersiones(nombre))) autoUpdater.checkForUpdates()`), así la misma versión no se pone dos veces.
 
@@ -33,6 +41,7 @@ electron-updater no puede leer las versiones de un repositorio privado sin una c
 - **Bajar las versiones a mano en las otras PC**, como antes.
 
 ## Cómo se prueba
+- El repaso, sin publicar: `iridium-repaso dist\<nombre>-Setup-<número>.exe` en una terminal de Iridium sobre el último instalador; tiene que decir «El repaso no encontró nada que frene». Si frena, se arregla en el código antes del próximo armado.
 - Con instaladores de verdad, sin la otra PC: armar dos versiones con distinto número, instalar la primera, servir la segunda con un servidor local (`setFeedURL({ provider: 'generic', url })`, prendido solo por una variable de las pruebas) y ver que la baja y entra al cerrar con los datos intactos. Iridium lo hace así en su repo (`tools/probar-instalador.ts`).
 - Con el usuario: un commit en la PC del código y, en la otra, abrir la app, cerrarla y volver a abrirla: tiene que ser la versión nueva (que la app muestre su número, en Acerca de o en Ajustes, ayuda a mirarlo). Va como `Q-n` de prueba.
 

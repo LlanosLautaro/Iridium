@@ -1,0 +1,5 @@
+#!/bin/sh
+# iridium-repaso: el repaso de privacidad de la Tienda para el script de publicar de una app (T-182, D-304), para Git
+# Bash. Corre el .ps1 de al lado.
+d=$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))
+exec powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$d/iridium-repaso.ps1" "$@"

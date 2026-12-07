@@ -55,7 +55,7 @@ import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
-import { darNumero, instalarComando, ponerEnPath } from './infra/numeros'
+import { darNumero, instalarComando, instalarRepaso, ponerEnPath } from './infra/numeros'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
@@ -172,6 +172,13 @@ void instalarComando(
   herramientas,
 ).catch((e) =>
   registro.escribir(`No se pudo copiar los comandos de las IA: ${e instanceof Error ? e.message : e}`),
+)
+// El repaso de privacidad para el script de publicar de cada app (D-304): el comando armado y su 7-Zip, al lado.
+void instalarRepaso(
+  app.isPackaged ? join(process.resourcesPath, 'tienda') : join(app.getAppPath(), 'out', 'tienda'),
+  herramientas,
+).catch((e) =>
+  registro.escribir(`No se pudo copiar el repaso de privacidad: ${e instanceof Error ? e.message : e}`),
 )
 
 // El control a pedido (T-183): `iridium-control` se lo pide a Iridium por un tubo con nombre al azar, que va en el
