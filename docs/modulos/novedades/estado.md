@@ -14,7 +14,7 @@
 | 4. UX | hecho (Q-375 C, D-251; Novedades debajo de Diseño, R-141) | `ux.md` |
 | 5. Diseño técnico | hecho (D-253) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
-| 7. Construcción | en curso (NV-I1 y NV-I2 probadas; NV-I3, lo del cartel en lugar de los commits, se prueba en Q-445) | este archivo |
+| 7. Construcción | hecho (NV-I1, NV-I2 y NV-I3 probadas; NV-I3 en Q-445) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -37,7 +37,8 @@
 - [x] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2)
 - [x] Probar el changelog de cada proyecto (T-160, Q-428: anda, pero tiene que mostrar otra cosa)
 - [x] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola; NV-I3, D-309)
-- [ ] Probar Novedades con lo del cartel (T-214, Q-445)
+- [x] Probar Novedades con lo del cartel (T-214, Q-445: todo bien)
+- [ ] La calidad del frente (paso 8): el repaso de `08-calidad.md` sobre Novedades (mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -48,7 +49,7 @@
 |---|---|---|
 | NV-I1 | El changelog de Iridium en Acerca de, con el punto, sin el aviso flotante | hecho (probada en Q-421, 2026-12-05) |
 | NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | hecho (probada en Q-428; su contenido lo reemplaza NV-I3) |
-| NV-I3 | Novedades de cada proyecto con lo del cartel «Mientras no estabas», persistente y ancho (T-214, D-309) | en curso (hecha; espera Q-445) |
+| NV-I3 | Novedades de cada proyecto con lo del cartel «Mientras no estabas», persistente y ancho (T-214, D-309) | hecho (probada en Q-445, 2026-12-07) |
 
 ## Log de iteraciones
 ### NV-I3 — Lo del cartel «Mientras no estabas», en Novedades (2026-12-07)
@@ -74,4 +75,4 @@
 
 
 ## Próximo paso
-Esperar Q-445 (probar Novedades con lo del cartel). Con eso bien, calidad del frente (paso 8).
+La calidad del frente (paso 8): NV-I3 probada en Q-445, todo bien (va sola).

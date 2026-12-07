@@ -100,14 +100,45 @@
   color: var(--texto-3);
 }
 
-/* Avance solo (Frentes, FS-2): las condiciones debajo del interruptor; apagado, no se ven (R-135) */
+/* Avance solo (Frentes, FS-2): debajo del interruptor, en grupos con su rótulo (R-176); apagado, no se ven (R-135) */
+.avance-solo .control {
+  gap: var(--esp-4);
+}
 .avance-solo .condiciones {
   display: flex;
   flex-direction: column;
-  gap: var(--esp-2);
-  margin: var(--esp-2) 0;
+  gap: var(--esp-4);
+  margin: 0;
   padding: 0;
   border: 0;
+  min-width: 0;
+  color: var(--texto-2);
+}
+.avance-solo .grupo-avance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  width: 100%;
+}
+.avance-solo .grupo-avance + .grupo-avance,
+.avance-solo .condiciones + .grupo-avance,
+.avance-solo .grupo-avance + .condiciones {
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--borde-suave);
+}
+.avance-solo .grupo-avance h4 {
+  margin: 0;
+  font: var(--estilo-rotulo);
+  color: var(--texto-3);
+}
+/* Cada fila: a la izquierda qué es, a la derecha el control, alineados en columna */
+.avance-solo .filas-avance {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+.avance-solo .rot {
   color: var(--texto-2);
 }
 .avance-solo .fila-cond {
@@ -115,16 +146,15 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--esp-2) var(--esp-3);
+  min-width: 0;
 }
-/* Cómo empiezan los proyectos nuevos (D-220) */
-.avance-solo .nuevos {
+/* Un interruptor con lo que cuelga de él, debajo */
+.avance-solo .fila-cond.con-nota {
   flex-direction: column;
   align-items: flex-start;
-  margin-top: var(--esp-2);
-  color: var(--texto-2);
+  gap: var(--esp-1);
 }
 .avance-solo .eleccion {
-  display: inline-flex;
   gap: var(--esp-4);
 }
 .avance-solo .tamanos {
@@ -137,7 +167,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--esp-2);
-  margin-bottom: var(--esp-2);
+  margin-top: var(--esp-1);
 }
 .avance-solo .horas {
   display: inline-flex;
@@ -154,12 +184,18 @@
 .avance-solo.apagado .condiciones {
   color: var(--texto-3);
 }
-/* En paralelo (PA-1): los minutos sin usar cuelgan de «Solo cuando no uso Iridium»; apagado, en gris */
-.avance-solo .sangria {
-  padding-left: var(--esp-5);
-}
 .avance-solo .inactiva,
 .avance-solo .nota {
+  color: var(--texto-3);
+}
+/* Cómo elige: lo que antes era un párrafo largo, una idea por renglón */
+.avance-solo .como-elige {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0;
+  padding-left: var(--esp-4);
+  font-size: var(--tam-chico);
   color: var(--texto-3);
 }
 .aviso-guardar {

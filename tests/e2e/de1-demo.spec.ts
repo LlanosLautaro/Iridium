@@ -81,6 +81,11 @@ test('la demo en vivo, de punta a punta con el motor falso (DE-I1)', async () =>
   await win.locator('[data-demo="nuevo-proyecto"]').click()
   await globo(win, 2)
   const cuadro = win.getByRole('dialog', { name: 'Nuevo proyecto' })
+  // El cuadro de la demo (R-177): el tipo Demo solo y un nombre propuesto, que se puede cambiar.
+  await expect(cuadro.getByRole('textbox', { name: 'Nombre' })).toHaveValue('Proyecto de demo')
+  await expect(cuadro.getByRole('radio')).toHaveCount(1)
+  await expect(cuadro.getByRole('radio', { name: 'Demo' })).toBeChecked()
+  await cuadro.screenshot({ path: 'test-results/r177-nuevo-demo.png' })
   await cuadro.getByRole('textbox', { name: 'Nombre' }).fill('Panadería')
   await cuadro.getByRole('button', { name: 'Crear' }).click()
 
@@ -178,4 +183,34 @@ test('con proyectos, la demo se ve desde Ajustes › Capacidades y empieza en Pr
   await win.locator('[data-demo-globo="1"]').getByRole('button', { name: 'Saltar la demo' }).click()
   await expect(win.locator('.globo-guia')).toHaveCount(0)
   await app.close()
+})
+
+test('Saltar la demo con el proyecto creado: Borrar lo manda a la papelera y vuelve a Proyectos (R-180)', async () => {
+  test.setTimeout(60_000)
+  const papelera = await mkdtemp(join(tmpdir(), 'iridium-e2e-papelera-'))
+  process.env.IRIDIUM_PAPELERA = papelera
+  try {
+    const { app, win } = await abrir()
+    await win.getByRole('region', { name: 'La demo' }).getByRole('button', { name: 'Ver la demo' }).click()
+    await globo(win, 1)
+    await win.locator('[data-demo="nuevo-proyecto"]').click()
+    await globo(win, 2)
+    await win.getByRole('dialog', { name: 'Nuevo proyecto' }).getByRole('button', { name: 'Crear' }).click()
+    const g3 = await globo(win, 3)
+    const carpeta = join(raiz, 'Proyecto de demo')
+    expect((await leerJson(join(carpeta, '.proyecto.json'))).demo).toBe(true)
+    await g3.getByRole('button', { name: 'Saltar la demo' }).click()
+    const fin = win.getByRole('dialog', { name: 'Salir de la demo' })
+    await expect(fin.getByRole('button', { name: 'Quedármelo' })).toBeVisible()
+    await win.screenshot({ path: 'test-results/r180-fin-borrar.png' })
+    await fin.getByRole('button', { name: 'Borrar' }).click()
+    await expect(fin).toHaveCount(0)
+    await expect(win.locator('.globo-guia')).toHaveCount(0)
+    await expect.poll(() => readFile(join(carpeta, '.proyecto.json'), 'utf8').catch(() => null)).toBeNull()
+    expect(await leerJson(join(datos, 'demo.json'))).toEqual({ version: 1, ofrecida: true, enCurso: null })
+    await expect(win.locator('.tarjeta', { hasText: 'Proyecto de demo' })).toHaveCount(0)
+    await app.close()
+  } finally {
+    delete process.env.IRIDIUM_PAPELERA
+  }
 })

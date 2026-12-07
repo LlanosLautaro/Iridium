@@ -30,10 +30,10 @@
 | Revisión de la app (`modulos/revision/estado.md`) | producto hermano | en operación (con el hito 10) | hecho |
 | Skills (`modulos/skills/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Compartir (`modulos/compartir/estado.md`) | sección | en operación (con el hito 10; CO-I11, tu Iridium instalado, probada en Q-306) | hecho |
-| Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | 7. Construcción: el tema propio (AP-I2, T-75), hecho; se prueba en Q-449 | en curso |
+| Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, se prueba en Q-438; editar un enlace, T-219, en Q-446) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, se prueba en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
@@ -47,12 +47,13 @@
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola, probada en Q-454, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-442 y Q-443) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
-| Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, hecha (se prueba en Q-448); sigue DE-I2, la grabada y los cortes | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, D-309; se prueba en Q-445) | en curso |
+| Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | 8. Calidad (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, probada en Q-445) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: la UX aprobada con la marca de internet (Q-451, D-312); sin pantallas, el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar, hechos; sigue la sección (grande, sola) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, tus siete pruebas y tus seis comentarios:** Novedades (Q-445), editar un enlace (Q-446), lo que pide libre cada tamaño (Q-447), la demo en vivo (Q-448), tu tema propio (Q-449), lo medido por plan (Q-450) e Iridium más rápido (Q-453), todo bien. Apariencia vuelve a operación (1.10.0); Novedades pasa a su calidad. Lo de Codex que pediste en Q-450 quedó como T-227 (va sola). De la Revisión: Ajustes más grande y Avance solo en grupos (R-176); en la demo, Nuevo proyecto con el tipo Demo y «Proyecto de demo» puesto (R-177), y Borrar en el cuadro final (R-180); los colores de cada parte del contexto (R-179); un clic afuera cierra la edición de un enlace (R-181). Lo de Haiku (R-178) no era el modelo solo: tu respuesta estaba en el disco y contestó de memoria; ahora Continuar, en una conversación ya abierta, le nombra a la IA las respuestas sin procesar. Lo miras en Q-455.
 **2026-12-07, Iridium abre rápido de verdad (T-187, D-314):** tenías razón, seguía lento: en tu app la lista de proyectos llegaba a los 33 s. Armé la medición sobre la app instalada con tus datos y tus proyectos reales (sin tocarlos) y apareció lo que la copia de prueba no mostraba: el cartel «Mientras no estabas» pedía las preguntas de Iridium unas 60 veces juntas y cada pedido releía sus 840 documentos, unas 100 mil lecturas; todo lo demás hacía fila detrás. Ahora comparten una sola lectura. Con tus datos: la conversación con sus mensajes, de 20 s a 3,4 s; las preguntas de la Bandeja, de 19 s a 2,9 s; los nombres de verdad de los proyectos, de 21 s a 5 s. Pasaba también durante el día, así que Iridium debería sentirse más liviano en general. Lo probás en Q-453, con la próxima versión.
 **2026-12-07, tu comentario del chat (R-175):** la línea lateral queda solo en las herramientas; las notas que la IA va escribiendo en el camino salen en el mismo blanco que la respuesta, y «Trabajando» va al centro. Lo que quedó anotado: una copia de En paralelo a medio borrar deja un error en el registro al abrir (T-225, va sola).
 **2026-12-07, Iridium publica con el repaso del instalador (avance solo, novedad del framework, D-304):** `pnpm publicar` ya repasaba la app armada; ahora, antes de crear la versión en GitHub, también abre el instalador que va a subir y lo repasa como cualquier app tuya que publica: si frena o no pudo repasar, no publica. Probado con el instalador de la 1.9.107: nada que frene. De paso, un error: desde las 05:49 de hoy publicar no arrancaba (un archivo del repaso que Node no encontraba); arreglado, con una prueba que lo cuida. La próxima versión que se arme se publica sola como siempre. Nada para probar a mano.
@@ -183,61 +184,15 @@
   - [ ] En la PC, Ajustes › Celular dice «conexión cifrada» debajo de tu celular
   - [ ] Contestar una pregunta y anotar una idea desde el celular sigue andando
   - [ ] Quitar el celular y emparejarlo de nuevo con el QR anda, y Ajustes dice «conexión cifrada»
-- **Q-445 — Probá Novedades con lo del cartel «Mientras no estabas»**
-  Tipo: prueba · Frente: Novedades
-  Contexto: Novedades de cada proyecto ya no muestra commits: muestra lo mismo que el cartel «Mientras no estabas», de ese proyecto y sin irse (T-214, D-309). Detalle en `modulos/novedades/estado.md` › NV-I3.
-  - [ ] Después de que la IA avanzó sola en un proyecto, su Novedades tiene el punto y muestra los mismos renglones que el cartel para ese proyecto (el paso, en paralelo, lo que dejó)
-  - [ ] Se lee cómodo con todo el ancho y por día (Hoy, Ayer…)
-  - [ ] Un paso que dejó preguntas tiene «Ver en la Bandeja» y lleva ahí
-  - [ ] Después de tocar Listo en el cartel, Novedades lo sigue mostrando, sin resaltar
-  - [ ] Un proyecto donde no avanzó sola dice que no hubo nada en los últimos 7 días
-- **Q-446 — Probá editar un enlace para revisar desde su menú (T-219)**
-  Tipo: prueba · Frente: Ideas
-  Contexto: En Ideas, un enlace ahora tiene «Editar» en su menú: se abre en su lugar con el título (primera línea) y lo que escribiste debajo; la miniatura del sitio no cambia. Detalle en `modulos/ideas/estado.md` › Log de iteraciones.
-  - [ ] Clic derecho en un enlace › Editar: se abre con el título que ves y lo que escribiste, sin las líneas de la IA
-  - [ ] Cambiar el título y la descripción y tocar Enter: se cierra y el renglón muestra lo nuevo, con su miniatura
-  - [ ] Ctrl+Enter o Shift+Enter bajan de renglón sin cerrar
-  - [ ] Borrar el título y tocar Enter: vuelve el título del sitio
-  - [ ] Un clic en el renglón sigue abriendo el enlace en el navegador
-- **Q-447 — Mirá en Ajustes lo que el avance solo pide libre para cada tamaño**
-  Tipo: prueba · Frente: Frentes
-  Contexto: T-212: lo que el avance solo deja libre del período para empezar un paso sale ahora de lo que gastaron los pasos (el doble del que más gastó); antes pedía 40 % para un mediano y 70 % para un grande. Detalle: D-299 y D-310.
-  - [ ] En Ajustes › Capacidades › Avance solo, debajo de lo que gasta cada tamaño, se lee «Para empezar uno, pide que quede libre del período: …» con un % por tamaño
-  - [ ] Los tamaños con pocos pasos dicen «(sin medidas)» y piden lo de antes (10, 40 o 70 %)
-  - [ ] Una noche con el período a medio usar, el avance solo toma pasos medianos que antes esperaban (se ve en «Mientras no estabas»)
-- **Q-448 — Probá la demo en vivo, desde Ajustes › Capacidades › Demo**
-  Tipo: prueba · Frente: Demo
-  Contexto: DE-I1: la guía con el globo sobre la app de verdad, con Haiku (gasta casi nada del plan). Crea un proyecto nuevo con la marca «demo», que queda como uno más. Detalle en `modulos/demo/estado.md` › En qué estamos ahora.
-  - [ ] Ajustes › Capacidades › Demo dice el modelo y lo que gasta; Ver la demo cierra Ajustes y el globo señala Nuevo proyecto
-  - [ ] Creás el proyecto con el nombre que quieras y el globo pasa al chat, con la ficha «Demo · Algo chico, para probar» punteada
-  - [ ] Contás tu idea, Enviar, y la IA deja una o dos preguntas sobre tu idea; el globo aparece arriba de ellas en la Bandeja
-  - [ ] Contestás, tocás Continuar y llega la prueba; Abrir la página abre la página que armó
-  - [ ] Al enviar la prueba, la vuelta por Frentes, Ideas, Docs y Git con Continuar; Terminar y Quedármelo dejan el proyecto con la pastilla «demo»
-  - [ ] En cada paso, la bolita recorre el borde de lo que hay que tocar y el globo no tapa lo que tenés que usar
-- **Q-449 — Probá tu tema propio desde Ajustes**
-  Tipo: prueba · Frente: Apariencia y ajustes
-  Contexto: El tema propio ya funciona (AP-I2, T-75): `modulos/apariencia/estado.md` › En qué estamos ahora. El Acento queda apagado solo si el tema elige su propio acento; si no, sigue el que elegiste.
-  - [ ] Ajustes › Apariencia › Tu tema › Hacer mi tema con la IA: se cierra Ajustes y se abre la conversación «Tema», sin el recuadro de pasar al framework
-  - [ ] Le pides a la IA un tema (por ejemplo, «azul noche con letra más grande»): al guardar tema.css, Iridium cambia sin reiniciar
-  - [ ] Con el interruptor apagado Iridium vuelve al negro; prendido, vuelve tu tema; y sigue así al cerrar y abrir Iridium
-  - [ ] Si el tema elige un acento, los botones de Acento quedan apagados con «Lo elige tu tema»
-  - [ ] Si un texto no se lee, aparece el aviso con los colores que fallan, y «Pedirle a la IA que lo arregle» deja el pedido citado en la conversación del tema, sin mandarlo
-- **Q-450 — Probá que lo medido del avance solo va por plan de Claude**
-  Tipo: prueba · Frente: Frentes
-  Contexto: Con la versión nueva (`scripts.md` › Armar la última versión), después de una noche con el avance solo prendido. Detalle: D-311 y `modulos/frentes/estado.md` › Lo medido por plan.
-  - [ ] En Ajustes › Capacidades › Avance solo, debajo de los tamaños, dice «con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)»
-  - [ ] Los primeros días con Max, los tamaños con menos de 3 pasos dicen «(sin medidas)» y después pasan a su número
-  - [ ] Si volvés al plan de 20 USD, el texto dice «con tu plan Pro» y los números no se mezclan con los de Max
-- **Q-453 — Probá que Iridium abre más rápido**
+- **Q-455 — Probá los arreglos de tus comentarios de la demo, Ajustes, el contexto e Ideas**
   Tipo: prueba
-  Contexto: Con la versión nueva (`scripts.md` › Armar la última versión), cerrá Iridium con un proyecto abierto y volvé a abrirlo. La segunda casilla se mira justo después de que Iridium se actualice, que es cuando más tardaba. Detalle: D-313 y D-314 (lo medido con tus datos reales).
-  - [ ] Al abrir, a los dos o tres segundos ya estás en el proyecto que tenías abierto, con su sección y su conversación, sin pasar antes por la grilla de Proyectos
-  - [ ] Los mensajes de la conversación y las preguntas de la Bandeja aparecen en unos 3 a 5 segundos, no en 20
-  - [ ] En Proyectos, los nombres y el estado de verdad de cada tarjeta llegan en unos 5 a 8 segundos
-  - [ ] Justo después de una actualización, la ventana aparece enseguida en vez de tardar varios segundos en salir
-  - [ ] Lo que habías marcado o escrito en una pregunta de la Bandeja sigue ahí al reabrir
-  - [ ] Proyectos e Ideas (Ctrl+1 y Ctrl+3) muestran lo suyo apenas entras
-
+  Contexto: Con la versión nueva (`scripts.md` › Armar la última versión). Son R-176 a R-181, cerrados en `docs/revision/`.
+  - [ ] Ajustes es más grande y Capacidades › Avance solo se lee en grupos (Con qué, Cuántos a la vez, Cuándo, Cuánto gasta, Cómo elige)
+  - [ ] En la demo, Nuevo proyecto trae «Proyecto de demo» escrito y el tipo Demo solo
+  - [ ] En la demo, después de contestar, Continuar hace que la IA arme la página sin decir que no tiene tu respuesta
+  - [ ] Al final o al saltar la demo, Borrar manda el proyecto a la papelera y vuelve a Proyectos
+  - [ ] El detalle del contexto de una conversación muestra cada parte con su color, en la barra y junto a su nombre
+  - [ ] En Ideas, editando un enlace, un clic afuera lo guarda y lo cierra
 ## Próximo paso
-Lo que va solo, en este orden: en Biblioteca, qué le falta todavía a Codex (T-176); en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y catorce pruebas: que Iridium abre más rápido (Q-453), lo medido por plan de Claude (Q-450), tu tema propio (Q-449), la demo en vivo (Q-448), lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Biblioteca, qué le falta todavía a Codex (T-176); en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
+**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y ocho pruebas: los arreglos de tus comentarios (Q-455), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

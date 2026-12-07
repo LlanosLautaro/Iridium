@@ -372,3 +372,29 @@
 .medidor-uso .libera {
   color: var(--error);
 }
+/* R-179: cada parte del contexto con su color, en la barra y en un punto junto a su nombre */
+.barra-ctx {
+  display: flex;
+  height: 6px;
+  margin: 0 8px 6px;
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+  background: var(--borde-fuerte);
+}
+.barra-ctx > i {
+  flex: none;
+  min-width: 2px;
+}
+.desglose .n {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.desglose .n::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--color-parte, var(--texto-3));
+}

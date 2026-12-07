@@ -14,11 +14,12 @@
 | 4. UX | hecho (rehecha como guía con Q-388, D-269; aprobada en Q-424; con los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (el Globo de guía, PZ-18, con DE-I1) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (DE-I1 hecha, se prueba en Q-448) | este archivo |
+| 7. Construcción | en curso (DE-I1 probada en Q-448; sigue DE-I2) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-07, probaste la demo en vivo (Q-448): todo bien,** y dejaste tres comentarios en la Revisión, resueltos. **R-177:** durante la demo, Nuevo proyecto es el cuadro de la demo: el tipo Demo solo y el nombre «Proyecto de demo» ya puesto y seleccionado (se puede cambiar; si ya hay uno, «Proyecto de demo 2»). **R-180:** el cuadro final tiene **Borrar**, que manda el proyecto a la papelera de Windows (como Eliminar en Proyectos), termina la demo y vuelve a Proyectos; Quedármelo sigue siendo el principal. **R-178:** a Haiku no le faltó nada: la respuesta estaba en el disco, pero contestó de memoria con lo que había visto al empezar. Ahora Continuar, en una conversación ya abierta, le nombra a la IA las respuestas sin procesar (Q-1) para que las lea del disco; vale para todos los proyectos. Pruebas: `de1-demo.spec.ts` (4, una nueva para Borrar) y `app-conversacion.test.ts`.
 **2026-12-07, DE-I1: la demo en vivo** (avance solo, T-82): la guía anda sobre la app de verdad. En una PC sin proyectos, Proyectos muestra el cartel «Un tour por la app» con el modelo barato y lo que gasta (Cambiar elige otro); con proyectos, se ve desde Ajustes › Capacidades › Demo (sumé ahí Ver la demo, para que puedas probarla ya). La demo adopta el proyecto que creás con Nuevo proyecto (la marca `"demo": true` en su ficha, con su lector y su control, y el modelo solo para él), cita la ficha Demo en el chat, mira el turno, las preguntas y las respuestas y avanza los once globos; cada uno junto a su marca, con la bolita sobre el borde de lo que hay que tocar, y el del paso 5 dentro de la Bandeja, arriba de las preguntas. El paso 7 trae Abrir la página; Terminar o Saltar, Quedármelo. El globo es una pieza nueva (PZ-18). La prueba con la app abierta recorre la demo entera con una IA falsa que hace lo que pide la ficha, y falla con el nombre de la marca que falte. Lo que quedó distinto del diseño, en `diseno-tecnico.md` › Al construir DE-I1. Falta (DE-I2): la versión grabada, los cortes, retomar con el cartel y Borrar. Lo probás en Q-448.
 **2026-12-07, los ajustes de la Revisión** (avance solo, T-217, R-163 a R-167): las maquetas de la demo hablan en español neutro, de «tú» (D-110): «Toca Nuevo proyecto», «Elige una opción», «Cuéntale tu idea»; la regla de `ux.md` decía voseo y la corregí. El cartel de Inicio es ahora «Un tour por la app», con una sola línea («Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible.»), la fila del modelo y los botones. El globo del paso 5 va arriba de las preguntas, en la página, así la conversación no lo tapa en una ventana angosta. El del paso 6 dice para qué es Continuar: «la IA lee lo que contestaste y sigue». Probado en Edge a 1100 y 1440 de ancho. Con esto la UX queda hecha. De paso vi que el voseo sigue en otras pantallas de la app: T-220, va sola.
 **2026-12-05, el resalte en el borde del propio elemento** (avance solo, T-201, Q-406): la bolita con su estela ya no corre por un borde nuevo alrededor de lo que hay que tocar, sino justo sobre el borde que ya tiene (Nuevo proyecto, el campo del nombre, el cuadro de la conversación, Continuar), con su redondeo; ese borde se enciende un poco, mezclado con el acento, como activo. Las bolitas son más finas, del ancho de un borde. Si lo señalado no tiene borde a la vista (la línea «Escribiendo la propuesta» del paso 4, la pregunta del paso 5), la bolita va por su contorno sobre una pista tenue, como antes. Con movimiento reducido, el borde entero en el acento. En `pantallas/demo.js` y `demo.css`, `ux.md` y el diseño técnico; probado en Edge con las maquetas 1, 2, 3, 4, 5 y 8. Se mira con lo de T-200 en Q-424.
@@ -58,8 +59,8 @@
 - [x] La corrida con ideas libres: la ficha Demo con Haiku y con Luna, tres ideas (T-82, mediano, sola; `diseno-tecnico.md` › Ajustes de D-269; `investigacion.md` › La corrida con ideas libres)
 - [x] El diseño técnico: el globo y sus marcas, la versión grabada con el motor falso, el modelo entre los disponibles y la prueba automática (T-82, mediano, sola; D-264)
 - [x] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande, sola)
-- [ ] Probar la demo en vivo (T-82, Q-448)
-- [ ] DE-I2: la versión grabada, los cortes, retomar y Terminar (T-82, grande)
+- [x] Probar la demo en vivo (T-82, Q-448: bien; R-177, R-178 y R-180 resueltos)
+- [ ] DE-I2: la versión grabada, los cortes y retomar; Borrar en el cuadro final ya está (R-180) (T-82, grande, sola)
 - [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, mediano)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
@@ -74,7 +75,7 @@
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | hecha (2026-12-07), se prueba en Q-448 |
+| DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | hecha (2026-12-07), probada en Q-448 |
 | DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | pendiente |
 | DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | pendiente |
 
@@ -82,5 +83,5 @@
 - **DE-I1 (2026-12-07):** `core/demo.ts` (el modelo y la máquina de pasos), `infra/demo.ts` (`demo.json`), `app/demo.ts` (adoptar, mirar, avanzar, Abrir la página), la marca `demo` en la ficha (lector, `referencias/ficha.md`, `SKILL.md` y el control), el cartel, el globo (PZ-18), el cuadro final, la fila de Capacidades y las marcas `data-demo`; la IA falsa de la demo (`motor/demo-falsa.ts`). Pruebas: `tests/demo.test.ts` (16) y `tests/e2e/de1-demo.spec.ts` (3).
 
 ## Próximo paso
-DE-I2, la versión grabada y los cortes: el motor grabado con el guion de la panadería (grabarlo de nuevo con Haiku sobre la panadería), pasar a la grabada desde los pasos 4 y 6, los tres cortes y «tardando», el cartel «Dejaste la demo en el paso N» al abrir, Borrar en el cuadro final y Ver la versión grabada en el cartel (T-82, grande). Mientras, Q-448 (probar DE-I1).
+DE-I2, la versión grabada y los cortes: el motor grabado con el guion de la panadería (grabarlo de nuevo con Haiku sobre la panadería), pasar a la grabada desde los pasos 4 y 6, los tres cortes y «tardando», el cartel «Dejaste la demo en el paso N» al abrir y Ver la versión grabada en el cartel (T-82, grande). Borrar en el cuadro final ya está (R-180).
 **Leer antes:** `modulos/demo/diseno-tecnico.md` (› Al construir DE-I1, › El motor grabado, › Cortes y «tardando»), `modulos/demo/ux.md` › Estados y `investigacion.md` › La corrida con ideas libres.

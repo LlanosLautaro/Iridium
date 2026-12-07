@@ -302,17 +302,52 @@ function Anillo({ porcentaje }: { porcentaje: number }) {
   )
 }
 
+/** El color de cada parte del contexto (R-179); una que Claude Code sume después va en gris, sin romper nada. */
+const COLORES_CATEGORIA: Record<string, string> = {
+  system_prompt: 'var(--ctx-sistema)',
+  system_tools: 'var(--ctx-herramientas)',
+  mcp_tools: 'var(--ctx-conectores)',
+  mcp_instructions: 'var(--ctx-conectores)',
+  custom_agents: 'var(--ctx-agentes)',
+  memory_files: 'var(--ctx-memoria)',
+  skills: 'var(--ctx-skills)',
+  messages: 'var(--ctx-conversacion)',
+  autocompact_buffer: 'var(--ctx-reserva)',
+  compact_buffer: 'var(--ctx-reserva)',
+  free_space: 'var(--borde-fuerte)',
+}
+
+const colorDe = (c: CategoriaContexto) =>
+  COLORES_CATEGORIA[c.id] ??
+  (c.clase === 'libre'
+    ? 'var(--borde-fuerte)'
+    : c.clase === 'reserva'
+      ? 'var(--ctx-reserva)'
+      : 'var(--texto-3)')
+
 function Desglose({ categorias, maximo }: { categorias: CategoriaContexto[]; maximo: number }) {
+  // La barra, una parte por color en el orden de la lista; lo libre es el fondo que queda.
+  const partes = categorias.filter((c) => c.clase !== 'libre' && c.tokens > 0)
   return (
-    <ul className="desglose">
-      {categorias.map((c) => (
-        <li key={c.id} data-clase={c.clase}>
-          <span className="n">{NOMBRES_CATEGORIA[c.id] ?? c.nombre}</span>
-          <span className="t">{tokensCortos(c.tokens)}</span>
-          <span className="p">{pc((c.tokens / maximo) * 100)}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <span className="barra-ctx" aria-hidden="true">
+        {partes.map((c) => (
+          <i
+            key={c.id}
+            style={{ width: `${(c.tokens / maximo) * 100}%`, background: colorDe(c) } as CSSProperties}
+          />
+        ))}
+      </span>
+      <ul className="desglose">
+        {categorias.map((c) => (
+          <li key={c.id} data-clase={c.clase} style={{ '--color-parte': colorDe(c) } as CSSProperties}>
+            <span className="n">{NOMBRES_CATEGORIA[c.id] ?? c.nombre}</span>
+            <span className="t">{tokensCortos(c.tokens)}</span>
+            <span className="p">{pc((c.tokens / maximo) * 100)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -377,12 +412,14 @@ export function MedidorContexto({ contexto }: { contexto: ContextoConversacion }
               {miles(contexto.usados)} de {miles(contexto.maximo)} tokens
             </b>
             <span className="pc">{pc(contexto.porcentaje)}</span>
-            <span
-              className="barra"
-              style={{ '--v': `${Math.min(100, contexto.porcentaje)}%` } as CSSProperties}
-            >
-              <b />
-            </span>
+            {!contexto.categorias && (
+              <span
+                className="barra"
+                style={{ '--v': `${Math.min(100, contexto.porcentaje)}%` } as CSSProperties}
+              >
+                <b />
+              </span>
+            )}
           </div>
           {contexto.categorias ? (
             <Desglose categorias={contexto.categorias} maximo={contexto.maximo} />

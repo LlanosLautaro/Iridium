@@ -115,7 +115,7 @@ test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar c
   await expect(aLaVez).toHaveValue('2')
   await expect(solo).not.toBeChecked()
   await expect(minutos).toBeDisabled()
-  await expect(dialogo).toContainText('hasta 2 a la vez y cada uno en un proyecto distinto')
+  await expect(dialogo).toContainText('Hasta 2 a la vez, cada uno en un proyecto distinto')
   await expect(dialogo).toContainText('No toca el proyecto que estás usando')
 
   // Fuera de 1 a 4 vuelve al anterior; dentro, se guarda.
@@ -124,7 +124,7 @@ test('Ajustes: A la vez y Solo cuando no uso Iridium, con los minutos sin usar c
   await expect(aLaVez).toHaveValue('2')
   await aLaVez.fill('3')
   await aLaVez.press('Enter')
-  await expect(dialogo).toContainText('hasta 3 a la vez')
+  await expect(dialogo).toContainText('Hasta 3 a la vez')
   await solo.check()
   await expect(minutos).toBeEnabled()
   // Frentes en paralelo (D-274 › 7): prendido de entrada; apagado, la nota de «A la vez» vuelve a la de antes.

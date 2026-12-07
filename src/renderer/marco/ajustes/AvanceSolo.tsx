@@ -160,218 +160,261 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
       </label>
       {a.prendido && (
         <>
-          <div className="fila-cond nuevos" role="radiogroup" aria-label="Los proyectos nuevos empiezan">
-            Los proyectos nuevos empiezan
-            <span className="eleccion">
-              <label className="opcion">
-                <input
-                  type="radio"
-                  name="nuevos"
-                  checked={!a.nuevosApagados}
-                  onChange={() => void poner({ nuevosApagados: false })}
-                />
-                prendidos
+          {/* R-176: en grupos con su rótulo, cada fila «qué · control» alineada. */}
+          <section className="grupo-avance" aria-labelledby="avance-con-que">
+            <h4 id="avance-con-que">Con qué</h4>
+            <div className="filas-avance">
+              <label className="rot" htmlFor="modelo-avance">
+                Trabaja con
               </label>
-              <label className="opcion">
-                <input
-                  type="radio"
-                  name="nuevos"
-                  checked={a.nuevosApagados}
-                  onChange={() => void poner({ nuevosApagados: true })}
-                />
-                apagados
-              </label>
-            </span>
-          </div>
-          <div className="fila-cond nuevos">
-            <label htmlFor="modelo-avance">Trabaja con</label>
-            <select
-              id="modelo-avance"
-              className="selector"
-              value={a.modelo ?? ''}
-              onChange={(e) => void poner({ modelo: e.target.value || null })}
-            >
-              <option value="">el modelo de Claude de cada proyecto</option>
-              {deClaude.length > 0 && (
-                <optgroup label="Claude">
-                  {deClaude.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
+              <div className="fila-cond">
+                <select
+                  id="modelo-avance"
+                  className="selector"
+                  value={a.modelo ?? ''}
+                  onChange={(e) => void poner({ modelo: e.target.value || null })}
+                >
+                  <option value="">el modelo de Claude de cada proyecto</option>
+                  {deClaude.length > 0 && (
+                    <optgroup label="Claude">
+                      {deClaude.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.nombre}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {deCodex.length > 0 && (
+                    <optgroup label="OpenAI · Codex">
+                      {deCodex.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.nombre}
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
+                  {noEsta && a.modelo && (
+                    <option value={a.modelo}>
+                      {a.modelo.replace(PREFIJO_CODEX, '')} (no está: trabaja con Claude)
                     </option>
-                  ))}
-                </optgroup>
-              )}
-              {deCodex.length > 0 && (
-                <optgroup label="OpenAI · Codex">
-                  {deCodex.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {noEsta && a.modelo && (
-                <option value={a.modelo}>
-                  {a.modelo.replace(PREFIJO_CODEX, '')} (no está: trabaja con Claude)
-                </option>
-              )}
-            </select>
-          </div>
+                  )}
+                </select>
+              </div>
+              <span className="rot" id="avance-nuevos">
+                Proyectos nuevos
+              </span>
+              <div
+                className="fila-cond eleccion"
+                role="radiogroup"
+                aria-label="Los proyectos nuevos empiezan"
+              >
+                <label className="opcion">
+                  <input
+                    type="radio"
+                    name="nuevos"
+                    checked={!a.nuevosApagados}
+                    onChange={() => void poner({ nuevosApagados: false })}
+                  />
+                  empiezan prendidos
+                </label>
+                <label className="opcion">
+                  <input
+                    type="radio"
+                    name="nuevos"
+                    checked={a.nuevosApagados}
+                    onChange={() => void poner({ nuevosApagados: true })}
+                  />
+                  empiezan apagados
+                </label>
+              </div>
+            </div>
+          </section>
           <fieldset className="condiciones" disabled={apagado}>
             <legend className="solo-lector">Cuándo avanza sola</legend>
-            <div className="fila-cond">
-              A la vez
-              <Numero
-                valor={a.aLaVez}
-                limites={LIMITES.aLaVez}
-                etiqueta="Pasos a la vez"
-                apagado={apagado}
-                guardar={(n) => poner({ aLaVez: n })}
-              />
-              <span className="nota">
-                {a.frentesEnParalelo
-                  ? 'IA a la vez, contando las copias'
-                  : 'pasos a la vez, cada uno en un proyecto distinto'}
-              </span>
-            </div>
-            {/* Frentes en paralelo (T-189, D-274): dos frentes del mismo proyecto, cada uno en su copia. */}
-            <div className="fila-cond">
-              <label className="interruptor">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-checked={a.frentesEnParalelo}
-                  aria-describedby="nota-frentes-paralelo"
-                  checked={a.frentesEnParalelo}
-                  onChange={(e) => void poner({ frentesEnParalelo: e.target.checked })}
-                />
-                Frentes en paralelo
-              </label>
-            </div>
-            <div className="fila-cond sangria">
-              <span className="nota" id="nota-frentes-paralelo">
-                Dos frentes del mismo proyecto que no se pisan, cada uno en su copia
-              </span>
-            </div>
-            <div className="fila-cond">
-              <label className="interruptor">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-checked={a.soloSinUsar}
-                  checked={a.soloSinUsar}
-                  onChange={(e) => void poner({ soloSinUsar: e.target.checked })}
-                />
-                Solo cuando no uso Iridium
-              </label>
-            </div>
-            <div className={a.soloSinUsar ? 'fila-cond sangria' : 'fila-cond sangria inactiva'}>
-              Después de
-              <Numero
-                valor={a.minutosSinUsar}
-                limites={LIMITES.minutosSinUsar}
-                etiqueta="Minutos sin usar Iridium"
-                apagado={apagado || !a.soloSinUsar}
-                guardar={(n) => poner({ minutosSinUsar: n })}
-              />
-              minutos sin usar Iridium
-            </div>
-            <div className="fila-cond" role="radiogroup" aria-label="Cuándo">
-              <label className="opcion">
-                <input
-                  type="radio"
-                  name="horario"
-                  checked={a.horario === null}
-                  onChange={() => void poner({ horario: null })}
-                />
-                Siempre
-              </label>
-              <label className="opcion">
-                <input
-                  type="radio"
-                  name="horario"
-                  checked={a.horario !== null}
-                  aria-label="De una hora a otra"
-                  onChange={() => void poner({ horario: { desde, hasta } })}
-                />
-                De
-              </label>
-              <span className="horas">
-                <input
-                  type="time"
-                  className="campo chico"
-                  value={desde}
-                  disabled={apagado || a.horario === null}
-                  aria-label="Desde qué hora"
-                  onChange={(e) => ponerHora('desde', e.target.value)}
-                />
-                a
-                <input
-                  type="time"
-                  className="campo chico"
-                  value={hasta}
-                  disabled={apagado || a.horario === null}
-                  aria-label="Hasta qué hora"
-                  onChange={(e) => ponerHora('hasta', e.target.value)}
-                />
-              </span>
-            </div>
-            <div className="fila-cond">
-              Deja libre
-              <Numero
-                valor={a.libre}
-                limites={LIMITES.libre}
-                etiqueta="Porcentaje del período que deja libre"
-                apagado={apagado}
-                guardar={(n) => poner({ libre: n })}
-              />
-              % del período
-            </div>
-            <div className="fila-cond">
-              Hasta el
-              <Numero
-                valor={a.semana}
-                limites={LIMITES.semana}
-                etiqueta="Porcentaje de la semana"
-                apagado={apagado}
-                guardar={(n) => poner({ semana: n })}
-              />
-              % de la semana
-            </div>
-            <fieldset className="fila-cond tamanos">
-              <legend className="solo-lector">Tamaños</legend>
-              {TAMANOS.map((t) => (
-                <label key={t.id} className="casilla">
-                  <input
-                    type="checkbox"
-                    checked={a.tamanos.includes(t.id)}
-                    onChange={(e) =>
-                      void poner({
-                        tamanos: e.target.checked
-                          ? TAMANOS.map((x) => x.id).filter((x) => x === t.id || a.tamanos.includes(x))
-                          : a.tamanos.filter((x) => x !== t.id),
-                      })
-                    }
+            <section className="grupo-avance" aria-labelledby="avance-cuantos">
+              <h4 id="avance-cuantos">Cuántos a la vez</h4>
+              <div className="filas-avance">
+                <span className="rot">A la vez</span>
+                <div className="fila-cond">
+                  <Numero
+                    valor={a.aLaVez}
+                    limites={LIMITES.aLaVez}
+                    etiqueta="Pasos a la vez"
+                    apagado={apagado}
+                    guardar={(n) => poner({ aLaVez: n })}
                   />
-                  {t.nombre}
-                </label>
-              ))}
-            </fieldset>
+                  <span className="nota">
+                    {a.frentesEnParalelo
+                      ? 'IA a la vez, contando las copias'
+                      : 'pasos a la vez, cada uno en un proyecto distinto'}
+                  </span>
+                </div>
+                {/* Frentes en paralelo (T-189, D-274): dos frentes del mismo proyecto, cada uno en su copia. */}
+                <span className="rot">En paralelo</span>
+                <div className="fila-cond con-nota">
+                  <label className="interruptor">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      aria-checked={a.frentesEnParalelo}
+                      aria-describedby="nota-frentes-paralelo"
+                      checked={a.frentesEnParalelo}
+                      onChange={(e) => void poner({ frentesEnParalelo: e.target.checked })}
+                    />
+                    Frentes en paralelo
+                  </label>
+                  <span className="nota" id="nota-frentes-paralelo">
+                    Dos frentes del mismo proyecto que no se pisan, cada uno en su copia
+                  </span>
+                </div>
+              </div>
+            </section>
+            <section className="grupo-avance" aria-labelledby="avance-cuando">
+              <h4 id="avance-cuando">Cuándo</h4>
+              <div className="filas-avance">
+                <span className="rot">Horario</span>
+                <div className="fila-cond" role="radiogroup" aria-label="Cuándo">
+                  <label className="opcion">
+                    <input
+                      type="radio"
+                      name="horario"
+                      checked={a.horario === null}
+                      onChange={() => void poner({ horario: null })}
+                    />
+                    Siempre
+                  </label>
+                  <label className="opcion">
+                    <input
+                      type="radio"
+                      name="horario"
+                      checked={a.horario !== null}
+                      aria-label="De una hora a otra"
+                      onChange={() => void poner({ horario: { desde, hasta } })}
+                    />
+                    De
+                  </label>
+                  <span className="horas">
+                    <input
+                      type="time"
+                      className="campo chico"
+                      value={desde}
+                      disabled={apagado || a.horario === null}
+                      aria-label="Desde qué hora"
+                      onChange={(e) => ponerHora('desde', e.target.value)}
+                    />
+                    a
+                    <input
+                      type="time"
+                      className="campo chico"
+                      value={hasta}
+                      disabled={apagado || a.horario === null}
+                      aria-label="Hasta qué hora"
+                      onChange={(e) => ponerHora('hasta', e.target.value)}
+                    />
+                  </span>
+                </div>
+                <span className="rot">Mientras usas Iridium</span>
+                <div className="fila-cond con-nota">
+                  <label className="interruptor">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      aria-checked={a.soloSinUsar}
+                      checked={a.soloSinUsar}
+                      onChange={(e) => void poner({ soloSinUsar: e.target.checked })}
+                    />
+                    Solo cuando no uso Iridium
+                  </label>
+                  <span className={a.soloSinUsar ? 'fila-cond' : 'fila-cond inactiva'}>
+                    Después de
+                    <Numero
+                      valor={a.minutosSinUsar}
+                      limites={LIMITES.minutosSinUsar}
+                      etiqueta="Minutos sin usar Iridium"
+                      apagado={apagado || !a.soloSinUsar}
+                      guardar={(n) => poner({ minutosSinUsar: n })}
+                    />
+                    minutos sin usar Iridium
+                  </span>
+                </div>
+              </div>
+            </section>
+            <section className="grupo-avance" aria-labelledby="avance-gasto">
+              <h4 id="avance-gasto">Cuánto gasta</h4>
+              <div className="filas-avance">
+                <span className="rot">Deja libre</span>
+                <div className="fila-cond">
+                  <Numero
+                    valor={a.libre}
+                    limites={LIMITES.libre}
+                    etiqueta="Porcentaje del período que deja libre"
+                    apagado={apagado}
+                    guardar={(n) => poner({ libre: n })}
+                  />
+                  % del período
+                </div>
+                <span className="rot">Hasta el</span>
+                <div className="fila-cond">
+                  <Numero
+                    valor={a.semana}
+                    limites={LIMITES.semana}
+                    etiqueta="Porcentaje de la semana"
+                    apagado={apagado}
+                    guardar={(n) => poner({ semana: n })}
+                  />
+                  % de la semana
+                </div>
+                <span className="rot">Pasos que toma</span>
+                <fieldset className="fila-cond tamanos">
+                  <legend className="solo-lector">Tamaños</legend>
+                  {TAMANOS.map((t) => (
+                    <label key={t.id} className="casilla">
+                      <input
+                        type="checkbox"
+                        checked={a.tamanos.includes(t.id)}
+                        onChange={(e) =>
+                          void poner({
+                            tamanos: e.target.checked
+                              ? TAMANOS.map((x) => x.id).filter((x) => x === t.id || a.tamanos.includes(x))
+                              : a.tamanos.filter((x) => x !== t.id),
+                          })
+                        }
+                      />
+                      {t.nombre}
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+              <GastoDeTamanos gasto={gasto} />
+            </section>
           </fieldset>
-          <GastoDeTamanos gasto={gasto} />
-          <span className="expl">
-            Toma los pasos que la IA marcó para seguir sola, hasta {a.aLaVez} a la vez y cada uno en un
-            proyecto distinto
-            {a.frentesEnParalelo
-              ? ' o en otro frente del mismo, en una copia que se borra sola al terminar'
-              : ''}
-            : primero tus respuestas, después lo chico más viejo, después el frente en curso. No toca el
-            proyecto que estás usando. Un paso grande solo con el período recién abierto. Necesita Iridium
-            abierta. Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no
-            cambian al elegir cómo empiezan los nuevos.
-            {esDeCodex(a.modelo) &&
-              ' Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de Claude: el % del período y el de la semana valen para su único período.'}
-          </span>
+          <section className="grupo-avance" aria-labelledby="avance-como">
+            <h4 id="avance-como">Cómo elige</h4>
+            <ul className="como-elige">
+              <li>
+                Toma los pasos que la IA marcó para seguir sola: primero tus respuestas, después lo chico más
+                viejo, después el frente en curso.
+              </li>
+              <li>
+                Hasta {a.aLaVez} a la vez, cada uno en un proyecto distinto
+                {a.frentesEnParalelo
+                  ? ' o en otro frente del mismo, en una copia que se borra sola al terminar'
+                  : ''}
+                . No toca el proyecto que estás usando.
+              </li>
+              <li>Un paso grande, solo con el período recién abierto. Necesita Iridium abierta.</li>
+              <li>
+                Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no cambian
+                al elegir cómo empiezan los nuevos.
+              </li>
+              {esDeCodex(a.modelo) && (
+                <li>
+                  Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de
+                  Claude: el % del período y el de la semana valen para su único período.
+                </li>
+              )}
+            </ul>
+          </section>
         </>
       )}
     </Ajuste>

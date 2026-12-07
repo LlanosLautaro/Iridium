@@ -138,6 +138,21 @@ export function leerMensajeLoQueLlego(texto: string): string[] | null {
 /** El mensaje de Seguí: el `AGENTS.md` del proyecto le dice que lea `estado.md` (F-1). */
 export const MENSAJE_SEGUI = 'Continúa con el proyecto.'
 
+/**
+ * Continuar en una conversación ya abierta (R-178): la instrucción con lo que espera se leyó al abrirla, así que la
+ * IA no sabe de lo que se contestó después y respondía de memoria («todavía no tengo tu respuesta»). Lo pide la
+ * persona con Continuar, así que no es el aviso automático que sacó D-235: se le nombran las respuestas sin procesar.
+ */
+export function seguiConRespuestas(respuestas: readonly string[]): string {
+  if (respuestas.length === 0) return MENSAJE_SEGUI
+  const una = respuestas.length === 1
+  return (
+    `${MENSAJE_SEGUI} ${una ? 'Hay 1 respuesta' : `Hay ${respuestas.length} respuestas`} del usuario sin procesar ` +
+    `en docs/respuestas/ (${listaCorta(respuestas)}): ${una ? 'léela' : 'léelas'} del disco y ` +
+    `${una ? 'procésala' : 'procésalas'} como dice el framework.`
+  )
+}
+
 /** Lo que se le avisa a la IA al retomar después de Detener: sin esto, cree que le rechazaron un comando (S-2). */
 export const AVISO_DETENIDA =
   'Te detuve a mitad del turno anterior con el botón Detener de Iridium; no rechacé ningún comando. ' +

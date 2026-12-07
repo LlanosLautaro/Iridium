@@ -132,6 +132,9 @@ test('el contexto de la conversación y el modelo y el esfuerzo del proyecto, qu
   await expect(detalle).toContainText('170.000 de 200.000 tokens')
   await expect(detalle.locator('.desglose')).toContainText('La conversación')
   await expect(detalle.locator('.desglose')).toContainText('Instrucciones y memoria')
+  // Cada parte con su color, en la barra y junto a su nombre (R-179).
+  await expect(detalle.locator('.barra-ctx > i').first()).toBeVisible()
+  await detalle.screenshot({ path: 'test-results/r179-contexto-colores.png' })
   await expect(detalle.locator('.cache')).toContainText('Vence en 1 h')
   await win.waitForTimeout(300)
   await win.screenshot({ path: 'test-results/d060-contexto.png' })

@@ -301,6 +301,24 @@ export function IdeasProyecto({
     return true
   }, [ruta, abierta, texto, ideaAbierta, guardar, guardarEnlace, leer])
 
+  // Un clic fuera del enlace que se edita lo guarda y lo cierra (R-181), como Enter. Su renglón, su cuerpo y los menús
+  // o cuadros que se abren desde él no cuentan como fuera.
+  const cerrarRef = useRef(cerrar)
+  cerrarRef.current = cerrar
+  const enlaceAbierto = ideaAbierta?.de === 'enlace' ? ideaAbierta.codigo : null
+  useEffect(() => {
+    if (!enlaceAbierto) return
+    const alClic = (e: globalThis.MouseEvent) => {
+      const el = e.target instanceof Element ? e.target : null
+      if (!el?.isConnected) return
+      const propio = el.closest(`[data-codigo="${enlaceAbierto}"], [data-cuerpo="${enlaceAbierto}"]`)
+      if (propio || el.closest('.menu, .velo, [role="menu"], [role="dialog"]')) return
+      void cerrarRef.current()
+    }
+    document.addEventListener('mousedown', alClic)
+    return () => document.removeEventListener('mousedown', alClic)
+  }, [enlaceAbierto])
+
   const abrir = async (idea: IdeaVista) => {
     if (idea.de === 'enlace') {
       if (idea.enlace) window.open(idea.enlace)
@@ -690,7 +708,7 @@ export function IdeasProyecto({
   }
 
   const cuerpoEnlace = (idea: IdeaVista) => (
-    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`}>
+    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`} data-cuerpo={idea.codigo}>
       <textarea
         className="texto-doc idp-nota idp-nota-enlace"
         aria-label={`Enlace ${tituloDeEnlace(idea)}: la primera línea es el título`}
@@ -742,7 +760,7 @@ export function IdeasProyecto({
   )
 
   const cuerpo = (idea: IdeaVista) => (
-    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`}>
+    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`} data-cuerpo={idea.codigo}>
       {idea.de === 'usuario' ? (
         texto === null ? (
           <p className="idp-leyendo">Leyendo…</p>

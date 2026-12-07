@@ -111,6 +111,17 @@ Evaluada el 2026-11-26: leerlo y proponer qué copiar es chico.`)
     expect(await readFile(nota, 'utf8')).toBe(notaAntes)
     await win.screenshot({ path: 'test-results/t219-enlace-editado.png' })
 
+    // Un clic fuera del enlace que se edita lo guarda y lo cierra (R-181); un clic adentro no.
+    await fila.getByRole('button').first().click({ button: 'right' })
+    await win.getByRole('menuitem', { name: 'Editar' }).click()
+    const otraVez = ideas.getByRole('textbox', { name: /^Enlace La pizarra de tldraw/ })
+    await otraVez.fill('La pizarra de tldraw\nPara copiar el zoom y las flechas')
+    await otraVez.click()
+    await expect(otraVez).toBeVisible()
+    await win.locator('.cab-conv').click({ position: { x: 5, y: 5 } })
+    await expect(otraVez).toBeHidden()
+    await expect(fila.locator('.detalle')).toHaveText('github.com · Para copiar el zoom y las flechas')
+
     // Un clic en el renglón lo sigue abriendo en el navegador, no lo edita.
     await fila.getByRole('button').first().click()
     await expect(ideas.getByRole('textbox', { name: /^Enlace / })).toHaveCount(0)

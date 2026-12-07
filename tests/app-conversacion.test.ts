@@ -123,6 +123,34 @@ describe('Conversaciones', () => {
     expect(v.entradas.filter((e) => e.tipo === 'usuario').at(-1)).toMatchObject({ texto: MENSAJE_SEGUI })
   })
 
+  it('Continuar en una conversación abierta le nombra las respuestas sin procesar (R-178)', async () => {
+    const respuestas: string[] = []
+    const registro = new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json'))
+    const motor = crearMotorFalso({ pasoMs: 5 })
+    const c = new Conversaciones({
+      motor,
+      registro,
+      preguntas: leerPreguntasAbiertas,
+      alCambio: (x) => cambios.push(x),
+      loQueEspera: async () => ({ respuestas, comentarios: [], ideas: [], novedades: [] }),
+    })
+    await c.seguir(alfa, {})
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    respuestas.push('Q-1')
+    await c.seguir(alfa, {})
+    const ias = () => cambios.flatMap((x) => x.entradas).filter((e) => e.tipo === 'ia').length
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada' && ias() >= 4)
+    const id = cambios.at(-1)?.id as string
+    const enviados = (await motor.mensajes(alfa, id)).filter((m) => m.tipo === 'usuario')
+    const textos = enviados.map((m) => m.tipo === 'usuario' && m.texto)
+    // El primero abre la sesión (lo que espera va en la instrucción); el segundo, ya abierta, lo nombra.
+    expect(textos[0]).toBe(MENSAJE_SEGUI)
+    expect(textos[1]).toContain('docs/respuestas/ (Q-1)')
+    // Lo que se ve en el chat sigue siendo Continuar.
+    const v = await c.abrir(alfa)
+    expect(v.entradas.filter((e) => e.tipo === 'usuario').at(-1)).toMatchObject({ texto: MENSAJE_SEGUI })
+  })
+
   it('dos proyectos trabajan a la vez, una sesión por proyecto (H-6, D-015)', async () => {
     const abiertas: string[] = []
     const falso = crearMotorFalso({ pasoMs: 20 })

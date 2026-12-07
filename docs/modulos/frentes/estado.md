@@ -37,6 +37,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
   - [x] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, Q-432)
   - [x] Que lo que pide libre cada tamaño salga de lo medido (T-212, D-299, Q-447)
   - [x] Que la previsión se adapte al plan de Claude y recuerde el anterior (T-213, D-311, Q-450)
+  - [ ] Lo medido del avance solo, también con Codex: su período, aparte de lo de Claude (T-227, mediano, sola)
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
@@ -167,5 +168,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-Nada en la ruta: T-212 y T-213 hechas, se prueban en Q-447 y Q-450. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+T-212 y T-213 probadas en Q-447 y Q-450 (2026-12-07). Sigue T-227, lo medido también con Codex (va sola). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › Lo medido por plan de Claude; D-311.

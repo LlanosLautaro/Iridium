@@ -986,6 +986,7 @@ La fase de optimización con muchas IA a la vez. Primera tanda hecha el 2026-12-
 Q-397 (2026-12-04): las tarjetas se ponen al día solas, bien; cambiar de sección o de proyecto sigue lento con varias IA, y al abrir Iridium cargar los proyectos también tarda. Sigue: medir el arranque y el cambio de sección con varias IA a la vez.
 Segunda tanda, el arranque, hecha el 2026-12-07 (D-313): medido con `tools/medir-arranque.ts`. Las pestañas no cargaban nada de más. Lo que frenaba: lanzar `claude.exe` recién instalado trababa a Iridium hasta 6,7 s antes de crear la ventana (ahora sale de un hilo aparte, y Codex igual), y volver al proyecto abierto esperaba la lista entera (ahora vuelve con la recordada: su sección a la vista a los 1,8 s en vez de 3,5 a 10,7 s). El registro anota cada arranque («Arranque: …»). Se prueba en Q-453. Sigue: el cambio de sección y de proyecto con varias IA a la vez; del arranque, lo que queda es leer la lista entera (2 s, un solo hilo) y `git` del proyecto abierto (varias lecturas de 0,6 a 1,7 s al entrar).
 Tercera tanda, con los datos reales, hecha el 2026-12-07 (D-314): el usuario contó que seguía lento, y en su app la lista llegaba a los 33 s. Medido con `tools/medir-instalada.ts` (la app instalada, una copia de los datos y los proyectos de verdad): «Mientras no estabas» pedía las preguntas del proyecto una vez por renglón (60 juntas) y cada pedido releía todos los documentos, unas 100 mil lecturas que dejaban todo lo demás en fila. Los pedidos juntos comparten una lectura: la conversación, de 20 s a 3,4 s; la Bandeja, de 19 s a 2,9 s; la lista, de 21,6 s a 5,2 s. Pasaba también durante el día, con cada cambio del avance solo. Se prueba en Q-453. Sigue lo mismo de antes, y medir de nuevo con la instalada cuando tenga el cambio.
+Q-453 (2026-12-07): las seis casillas bien: abre en el proyecto en 2 o 3 s, la conversación y la Bandeja en 3 a 5 s, la lista en 5 a 8 s. Queda el cambio de sección y de proyecto con varias IA a la vez.
 
 ## T-188 — Ponerse al día, también en el avance solo
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04
@@ -1166,3 +1167,7 @@ Con una copia de En paralelo que quedó a medio borrar (paridad, 2026-12-07), ca
 ## T-226 — El celular le cuenta sus errores a la PC
 Estado: pendiente · Frente: Android · Fecha: 2026-12-07 · Origen: Q-440
 Idea del usuario en Q-440: aprovechar la conexión con la PC para que la app mande lo que falla (el motivo y el detalle técnico) y quede en el registro de Iridium, así la IA lo lee sin pedir capturas. Un pedido nuevo del servidor solo para el celular emparejado, con un tope de tamaño.
+
+## T-227 — Lo medido del avance solo, también con Codex
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
+Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta cada tamaño y lo que pide libre se mide por plan de Claude (D-311); con el avance solo en un modelo de Codex, medir y guardar aparte lo que gasta cada tamaño en su período (el de Codex), con su propio texto en Ajustes › Capacidades › Avance solo, sin mezclarlo con lo de Claude.

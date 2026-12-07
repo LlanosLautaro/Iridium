@@ -60,6 +60,16 @@
   --git-agregado: #73c991; /* la A o la U de un archivo agregado o nuevo; no es el verde del botón principal */
   --git-borrado: #e5484d; /* la D de un archivo borrado */
 
+  /* Lo que ocupa el contexto de una conversación, una parte por color (R-179); se distinguen sobre el negro */
+  --ctx-sistema: #6cb6ff; /* las instrucciones del sistema */
+  --ctx-herramientas: #a78bfa; /* las herramientas propias de la IA */
+  --ctx-conectores: #2dd4bf; /* las herramientas y las instrucciones de los conectores */
+  --ctx-agentes: #f472b6; /* los agentes */
+  --ctx-memoria: #e8b04a; /* las instrucciones del proyecto y la memoria */
+  --ctx-skills: #9ccc65; /* las skills */
+  --ctx-conversacion: #e6e6e6; /* la conversación misma */
+  --ctx-reserva: #4d4d4d; /* lo que se guarda para resumir */
+
   /* Letra: la del sistema para leer; la fija solo para códigos y números */
   --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; /* toda la interfaz y el texto que se lee */
   --mono: "Cascadia Mono", Consolas, monospace; /* solo códigos (D-n, Q-n), rutas, valores y números en columna */
@@ -114,8 +124,8 @@
   --ancho-menu: 200px; /* lo mínimo de un menú */
   --ancho-lista-menu: 320px; /* un menú en lista, con título y detalle en cada opción: las conversaciones */
   --ancho-cuadro: 440px; /* un cuadro que confirma o pide un dato; también el texto de un recuadro punteado */
-  --ancho-ventana: 860px; /* la ventana de Ajustes */
-  --alto-ventana: 600px; /* la ventana de Ajustes */
+  --ancho-ventana: 1000px; /* la ventana de Ajustes (R-176: más ancha, para que Avance solo entre ordenado) */
+  --alto-ventana: 720px; /* la ventana de Ajustes (R-176) */
   --alto-consolas: 300px; /* el panel de las consolas abierto, abajo de la sección (T-116) */
   --ancho-pestanas-ventana: 200px; /* las pestañas a la izquierda de la ventana de Ajustes */
   --ancho-arbol: 240px; /* la columna del árbol a la izquierda: los documentos de Docs, los archivos */

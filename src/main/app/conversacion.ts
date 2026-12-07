@@ -36,6 +36,7 @@ import {
   MENSAJE_SEGUI,
   mensajeParaLaIa,
   preguntasNuevas,
+  seguiConRespuestas,
   tocadaDespues,
   usadaAfuera,
   usoDelCentro,
@@ -661,7 +662,14 @@ export class Conversaciones {
       // Los adjuntos (D-169 › 5): las fotos aparte; los archivos y los textos pegados, en sus bloques antes de lo escrito
       // (después del comando, si empieza con uno).
       const { fotos, vistas, archivos, pegados } = await this.leerAdjuntos(pedidos, capacidades)
-      const conAdjuntos = conAdjuntosDespuesDelComando(texto, { pegados, archivos }, comando !== null)
+      // Continuar en una conversación ya abierta: lo contestado después de abrirla, nombrado (R-178).
+      const seguido =
+        !comando && texto === MENSAJE_SEGUI && p.id
+          ? seguiConRespuestas(
+              ((await this.d.loQueEspera?.(ruta).catch(() => null)) ?? null)?.respuestas ?? [],
+            )
+          : texto
+      const conAdjuntos = conAdjuntosDespuesDelComando(seguido, { pegados, archivos }, comando !== null)
       const mensaje = comando ? conAdjuntos : mensajeParaLaIa(conAdjuntos, p.detenida)
       if (!comando) {
         if (p.id && p.detenida)
