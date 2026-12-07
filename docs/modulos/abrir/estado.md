@@ -41,7 +41,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Revisar que Ejecutar y la actualización sean confiables
 - [x] Elegir cómo se ponen al día todas: en esta PC, sin GitHub (T-193, Q-411, D-282)
 - [x] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282)
-- [ ] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430, chico)
+- [x] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -112,5 +112,5 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Frente en operación. Espera tu prueba de la actualización sola con una app tuya (Q-430): lo que falle va como `T-n` del frente.
-**Leer antes:** `respuestas/Q-430.md`, este archivo › T-193.
+Frente en operación, sin nada por hacer: la actualización sola anduvo con una app tuya, abierta y cerrada (Q-430).
+**Leer antes:** nada.

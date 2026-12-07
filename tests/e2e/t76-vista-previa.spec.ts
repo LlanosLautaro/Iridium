@@ -192,3 +192,44 @@ test('Un enlace anotado en el campo de arriba muestra en su renglón la imagen y
     await app.close()
   }
 })
+
+test('Un enlace anotado antes de la vista previa la trae solo al verlo, y su detalle es lo que escribiste (R-168)', async () => {
+  await escribir(
+    'Alfa/docs/trabajo.md',
+    `${TRABAJO}
+## T-2 — tldraw/tldraw
+Estado: nueva · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/tldraw/tldraw
+Evaluada el 2026-11-26: leerlo y proponer qué copiar es chico.
+una pizarra para ver si copiamos ideas
+`,
+  )
+  const env = {
+    ...process.env,
+    IRIDIUM_DATOS: datos,
+    IRIDIUM_MOTOR: 'falso',
+    IRIDIUM_REVISION: 'no',
+    IRIDIUM_VISTA_PREVIA: 'falsa',
+  } as Record<string, string>
+  delete env.ELECTRON_RUN_AS_NODE
+  const app = await electron.launch({ args: ['.'], env })
+  try {
+    const win = await app.firstWindow()
+    await win.setViewportSize({ width: 1440, height: 900 })
+    await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: 'Ideas' })
+      .click()
+    const fila = win.locator('[data-seccion="ideas"] .idp-item[data-codigo="T-2"]')
+    await expect(fila.locator('img.idp-miniatura')).toBeVisible()
+    await expect(fila.locator('.titulo-fila')).toHaveText('La página de github.com')
+    await expect(fila.locator('.detalle')).toHaveText('github.com · una pizarra para ver si copiamos ideas')
+    await expect
+      .poll(() => readFile(join(raiz, 'Alfa/docs/ideas/T-2.md'), 'utf8').catch(() => ''))
+      .toMatch(/^> \[La página de github\.com\]/)
+    expect(await readdir(join(raiz, 'Alfa/docs/ideas/T-2'))).toHaveLength(1)
+    await win.screenshot({ path: 'test-results/r168-enlace-viejo.png' })
+  } finally {
+    await app.close()
+  }
+})

@@ -101,15 +101,21 @@ function sitioDe(url: string): string | null {
   }
 }
 
-/** La primera línea de un texto en Markdown, para el detalle de un enlace. */
+/** Las líneas que la IA suma a una idea al evaluarla o cerrarla («Evaluada el 2026-11-26: …»): no son su descripción. */
+const LINEA_DE_LA_IA =
+  /^(Evaluada|Aprobada|Hecho|Hecha|Construido|Construida|Definida|Revisado|Revisada) el \d{4}-\d{2}-\d{2}/
+
+/** La primera línea de un texto en Markdown, para el detalle de un enlace: la que escribió quien lo anotó (R-168). */
 function primeraLinea(texto: string): string {
-  return (
-    texto
-      .split(/\r?\n/)
-      .find((l) => l.trim())
-      ?.trim() ?? ''
-  )
+  const lineas = texto
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  return lineas.find((l) => !LINEA_DE_LA_IA.test(l)) ?? lineas[0] ?? ''
 }
+
+/** Los enlaces cuya vista previa ya se pidió en esta sesión (R-168): uno anotado antes de T-215 la trae una sola vez. */
+const vistasPedidas = new Set<string>()
 
 function Senal({ idea }: { idea: IdeaVista }) {
   if (idea.de === 'enlace') return idea.estado === 'hecha' ? <span className="senal">Revisado</span> : null
@@ -207,6 +213,22 @@ export function IdeasProyecto({
   }, [leer])
   // La IA cambia `trabajo.md` seguido: la lista se relee sola; lo que se está escribiendo es de la pantalla y no se toca.
   useDocsCambian(ruta, leer)
+
+  // Un enlace anotado antes de la vista previa (T-215) no la tenía: se pide la primera vez que se ve, en segundo plano,
+  // y queda guardada con el enlace (R-168). Si el sitio no la da, no se vuelve a pedir hasta reabrir Iridium.
+  useEffect(() => {
+    if (datos?.tipo !== 'ok') return
+    for (const i of datos.ideas) {
+      if (i.de !== 'enlace' || !i.enlace || i.vista) continue
+      const clave = `${ruta}|${i.codigo}`
+      if (vistasPedidas.has(clave)) continue
+      vistasPedidas.add(clave)
+      void window.iridium.vistaDeEnlaceAnotado(ruta, i.codigo).then(
+        (v) => v.tipo === 'ok' && void leer(),
+        () => undefined,
+      )
+    }
+  }, [datos, ruta, leer])
 
   const ideas = datos?.tipo === 'ok' ? datos.ideas : []
   const ideaAbierta = ideas.find((i) => i.codigo === abierta) ?? null
@@ -378,6 +400,7 @@ export function IdeasProyecto({
     setEscrito('')
     setPegadas([])
     // Un enlace para revisar trae su vista previa (T-215) después de anotarlo: llega sola a su renglón, o no llega.
+    vistasPedidas.add(`${en}|${r.codigo}`)
     void window.iridium.vistaDeEnlaceAnotado(en, r.codigo).then(
       (v) => v.tipo === 'ok' && en === ruta && void leer(),
       () => undefined,

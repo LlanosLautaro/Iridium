@@ -226,6 +226,9 @@
 | D-300 | 2026-12-06 | general | 10 | Lo publicado que nombra dos proyectos se arregla de acá en adelante | vigente |
 | D-301 | 2026-12-06 | Android | AN-I2 | Contestar y anotar desde el celular: todo pasa por la cola En espera, y las fotos por la cámara de Android sin complemento | vigente |
 | D-302 | 2026-12-06 | Android | AN-I4 | La app del celular se pone al día desde la PC, por la Wi-Fi de la casa | vigente |
+| D-303 | 2026-12-06 | Tienda | Tienda — 2. Definición | La definición de la Tienda va así, y la sección se ve en la Iridium de todos | vigente |
+| D-304 | 2026-12-06 | Tienda | Tienda — 5. Diseño técnico | Cada versión nueva de una app de la Tienda pasa el repaso de privacidad antes de subir | vigente |
+| D-305 | 2026-12-06 | Skills | Skills — operación | No se traen skills de afuera a la carpeta Skills; lo que se mejora es lo de diseño de Iridium | vigente |
 
 ---
 
@@ -5084,3 +5087,63 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo mismo que instalar cualquier APK, sin servicios de afuera, y lo que llega se verifica dos veces: la huella que dio la PC y la firma, que Android exige igual a la instalada.
 
 **Consecuencias:** Sin la firma de movil/.herramientas/firma no hay más actualizaciones (T-211, respaldarla, sube de importancia). La 0.2.0 no trae el actualizador: la 0.3.0 se instala a mano una última vez. Cuando rija la verificación de Android (2027 en Argentina), una app sin registrar no se actualiza así: registrarla sigue en T-9. El aviso al celular de que hay versión nueva va con los avisos (T-14).
+
+## D-303 — La definición de la Tienda va así, y la sección se ve en la Iridium de todos
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda — 2. Definición
+- **Estado:** vigente
+
+**Contexto:** Q-433: visto bueno de `modulos/tienda/definicion.md` y quién ve la sección Tienda (el catálogo es público igual).
+
+**Opciones consideradas:**
+1. A) Así, y la Tienda se ve en la Iridium de todos los que la usan, con las apps del usuario (elegida)
+2. B) Así, pero la sección solo en la Iridium del usuario; a otros se les pasa el enlace
+
+**Decisión:** La definición queda aprobada tal como está y la sección Tienda aparece en toda Iridium, mostrando las apps publicadas en el catálogo.
+
+**Motivo:** Es la vitrina que pidió el usuario y lo que muestra ya es público.
+
+**Consecuencias:** El paso 2 del frente pasa a hecho. El diseño de cómo se publica y cómo se ve la Tienda (UX) va solo. Publicar sigue disponible solo para la cuenta dueña del catálogo (D-295).
+
+## D-304 — Cada versión nueva de una app de la Tienda pasa el repaso de privacidad antes de subir
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda — 5. Diseño técnico
+- **Estado:** vigente
+
+**Contexto:** Q-435: el repaso corre al publicar la ficha, pero las versiones siguientes salen solas por la receta de actualización, sin pasar por la Tienda (`modulos/tienda/diseno-tecnico.md` › Seguridad).
+
+**Opciones consideradas:**
+1. A) El script de publicar de cada app corre el mismo repaso y no sube la versión si frena (elegida)
+2. B) Iridium repasa después de que salió y avisa, con Sacar de la tienda a mano
+3. C) Solo se repasa al publicar la ficha
+
+**Decisión:** El script de publicar de cada app corre el mismo repaso de privacidad que la Tienda y no sube la versión si frena. Va como cambio en la receta de la biblioteca, con su novedad para que cada proyecto lo tome.
+
+**Motivo:** Frena antes de que salga, como pasa con Iridium por T-205 (D-300).
+
+**Consecuencias:** El repaso (`core/repaso.ts`) tiene que poder correr fuera de Iridium, desde el script de publicar de una app. La receta de publicar de la biblioteca suma ese paso y su novedad del framework, en la construcción de la Tienda.
+
+## D-305 — No se traen skills de afuera a la carpeta Skills; lo que se mejora es lo de diseño de Iridium
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Skills
+- **Hito o paso:** Skills — operación
+- **Estado:** vigente
+
+**Contexto:** Q-420: qué skills traer a la carpeta Skills, ahora que Word, PDF, PowerPoint y Excel son libres (T-44, `modulos/skills/investigacion.md`).
+
+**Opciones consideradas:**
+1. A) La selección recomendada (impeccable, skill-creator, documentos, programación, accesibilidad)
+2. B) Todo lo que la licencia permite
+3. C) Lo mínimo de D-014
+4. Otro: ninguna (elegida)
+
+**Decisión:** No se trae ninguna skill. Para programar alcanzan las del proveedor; lo que se va a trabajar más adelante es la parte de diseño propia de Iridium: su skill y sus guías de diseño.
+
+**Motivo:** Las IA ya vienen bien entrenadas para programar, no tanto para diseño; ahí es donde Iridium suma.
+
+**Consecuencias:** T-44 termina sin traer nada; D-014 no cambia. Mejorar el diseño de Iridium queda como trabajo del frente Biblioteca, para hacerlo con el usuario.

@@ -9,10 +9,10 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (D-281) | `propuesta.md` |
-| 2. Definición | en curso (escrita; espera Q-433) | `definicion.md` |
+| 2. Definición | hecho (Q-433 A, D-303) | `definicion.md` |
 | 3. Investigación | hecho (S-12) | `investigacion.md` |
 | 4. UX | pendiente | `ux.md` |
-| 5. Diseño técnico | hecho (D-295; Q-435 antes de construir) | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
 | 7. Construcción | pendiente | este archivo |
 | 8. Calidad | pendiente | este archivo |
@@ -31,14 +31,19 @@
 
 **2026-12-06, el diseño técnico** (avance solo, D-295): en `diseno-tecnico.md`. El catálogo es un repo público con una carpeta por app y un índice que Iridium baja sin la API y recuerda para verlo sin internet; la versión y la huella de cada app salen de su `latest.yml`, así una versión nueva no pide publicar otra vez. Instalar baja solo de GitHub, comprueba la huella y espera tu clic. Publicar trabaja sobre un clon del catálogo con tu sesión de git y solo lo ve la cuenta dueña. El repaso es una pieza propia que frena por lo propio y avisa por lo de terceros, sin guardar nunca lo encontrado, y la usa también `pnpm publicar` (T-205); Iridium lleva su propio 7-Zip. Queda para vos cómo se repasan las versiones siguientes de una app: Q-435.
 
+**2026-12-06, tus respuestas:** la definición va así y la Tienda se ve en la Iridium de todos (Q-433, D-303); cada versión nueva de una app de la tienda pasa el repaso en su script de publicar y no sube si frena (Q-435, D-304). Sigue solo el diseño de cómo se publica y cómo se ve.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
 - [x] Escribir la definición con el alcance elegido (T-182, Q-409)
 - [x] Investigar cómo guardan sus fichas otros catálogos y cómo revisar un instalador por dentro (T-182, S-12)
-- [ ] Diseñar cómo se publica con vista previa y cómo se ve la Tienda (T-182, Q-433, mediano, sola)
+- [x] Aprobar la definición: la Tienda se ve en la Iridium de todos (T-182, Q-433, D-303)
+- [ ] Diseñar cómo se publica con vista previa y cómo se ve la Tienda (T-182, mediano, sola)
 - [x] Escribir el diseño técnico: la ficha del catálogo, el repaso y la instalación (T-182, D-295)
-- [ ] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, Q-433, Q-435, grande)
+- [x] Elegir cómo se repasan las versiones nuevas: en el script de publicar de cada app (T-182, Q-435, D-304)
+- [ ] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
+- [ ] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -54,5 +59,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Espera Q-433 (visto bueno de la definición y quién ve la Tienda); con la respuesta, va solo: diseñar cómo se publica con vista previa y cómo se ve la Tienda, sumando si Iridium le pone la marca de internet al instalador (`investigacion.md` › Lo que se recomienda, punto 6). El diseño técnico ya está (D-295); antes de construir, Q-435 (las versiones siguientes).
-**Leer antes:** `definicion.md`, `diseno-tecnico.md` › Procesos centrales, `respuestas/Q-433.md`.
+Va solo: diseñar cómo se publica con vista previa y cómo se ve la Tienda (que se ve en la Iridium de todos, D-303), sumando si Iridium le pone la marca de internet al instalador (`investigacion.md` › Lo que se recomienda, punto 6). Después, construir el repaso y el catálogo; el repaso corre también al publicar cada versión nueva de una app (D-304).
+**Leer antes:** `definicion.md`, `diseno-tecnico.md` › Procesos centrales, D-303 y D-304.

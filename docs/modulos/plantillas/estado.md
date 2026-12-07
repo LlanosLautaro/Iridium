@@ -68,11 +68,12 @@
 - [x] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
 - [x] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386, provisional)
 - [x] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, PL-I6, D-290)
-  - [ ] Ver que la IA consulta la biblioteca en una conversación (Q-425)
+  - [x] Ver que la IA consulta la biblioteca en una conversación (Q-425)
 - [x] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, PL-I7, D-291)
-  - [ ] Ver que la IA anota con el conector en una conversación (Q-426)
-- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, grande, depende; después de mirar el conector con el uso, Q-425 y Q-426)
+  - [x] Ver que la IA anota con el conector en una conversación (Q-426)
+- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, grande, sola)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
+- [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
 
@@ -91,8 +92,8 @@
 | PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | hecha (Q-355, provisional) |
 | PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | hecha (Q-362) |
 | PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha (Q-386, provisional) |
-| PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (se mira en Q-425) |
-| PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (se mira en Q-426) |
+| PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (visto en Q-425) |
+| PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (visto en Q-426) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -209,5 +210,5 @@
 **Pruebas:** `tests/t118-anotar.test.ts` (14: la decisión con su recomendada y el frente con su nombre, la prueba con sus casillas después de otra y el número que sigue al escrito, cada error sin escribir ni gastar número, la copia en paralelo, sin el framework, el trabajo del Núcleo, la idea y el de un frente, el tamaño en un frente, CRLF, la decisión con su índice y lo que le falta, ocho anotaciones a la vez, lo que otra IA escribió en el medio, el control antes de escribir y por el conector) y `t118-mcp-iridium` con las seis herramientas. Vitest entero: 1716 en verde; las dos que fallaron con todo junto (la ventanita de actualizar y esta misma, por un mensaje que cambió) pasan solas. Typecheck sin errores; lint sin errores en lo tocado.
 
 ## Próximo paso
-PL-I7 hecha (anotar con el conector, D-291): lo mirás con el uso en Q-426, y la consulta de la biblioteca en Q-425. Con las dos miradas, sigue repasar qué le falta todavía a Codex de lo que sabe Iridium (T-176).
-**Leer antes:** `decisiones.md` › D-263, D-290 y D-291; `propuesta-cualquier-ia.md`; las respuestas de Q-425 y Q-426.
+El conector, mirado y bien (Q-425 y Q-426). Puede ir solo: repasar qué le falta todavía a Codex de lo que sabe Iridium (T-176). Después, cuando lo arranques, mejorar la parte de diseño de Iridium (T-218, D-305).
+**Leer antes:** `decisiones.md` › D-263, D-290, D-291 y D-305; `propuesta-cualquier-ia.md`.

@@ -209,8 +209,9 @@ Estado: hecho (2026-11-20) · Frente: Skills · Origen: D-092, D-095
 Lo pendiente de las dos (D-062, D-063, D-068, Defectos 13 y 14, Q-115) ya estaba en el framework, salvo cómo se llena la ficha y el repaso de todos los proyectos: pasaron a `referencias/ficha.md`. Se borraron las dos skills (de la carpeta Skills, con git) y sus enlaces en la carpeta de Claude, y el hook `comprobar-preguntas.mjs` de la configuración global (lo revisa el control). Las instrucciones globales y el `CLAUDE.md` de Ideas dicen que los proyectos se trabajan desde Iridium (D-093, D-095) y apuntan a la carpeta Skills, no a la vieja. Los `CLAUDE.md` de los demás proyectos se ponen al día con Pasar al framework, uno por uno.
 
 ## T-44 — Chat de Skills: traer las skills que la licencia permite
-Estado: pendiente · Frente: Skills · Origen: D-014
+Estado: descartado (Q-420, D-305: no se trae ninguna; se mejora el diseño de Iridium, T-218) · Frente: Skills · Origen: D-014
 Traer a la carpeta Skills las skills que la licencia permite y sacar las copias dobles.
+El 2026-12-05 se repasó qué se puede traer, con su licencia (`modulos/skills/investigacion.md`).
 
 ## T-45 — Las rutas que nombran la carpeta vieja, después de Mover
 Estado: hecho (2026-11-20, con T-43) · Origen: Q-127
@@ -815,11 +816,12 @@ Prioridad baja (Q-346): sin agentes propios; solo que la conversación muestre m
 El complemento de Iridium trae subagentes definidos: un verificador que prueba los criterios de aceptación con la suite entera (y un tope de vueltas) antes de pedir la prueba al usuario, y un investigador para el hito 3 y `research/`, varios en paralelo. La conversación muestra cada subagente con lo que hace y lo que gastó (hoy solo se ve la línea «Agent»). Mediano a grande.
 
 ## T-157 — Dos frentes del mismo proyecto a la vez
-Estado: en curso · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
+Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
 Cada frente en su copia aislada del repositorio (worktree) con su propia conversación, y Iridium junta al terminar lo que no choca (como la sincronización de T-153). Cambia D-021 (una conversación por proyecto). Grande; conviene después de medir T-155 y T-156.
 Definida el 2026-12-03 (`modulos/paralelo/definicion.md` › Parte 3): cómo no se repiten los números ni chocan los documentos de todos, en Q-368.
 UX y diseño técnico el 2026-12-03 (D-254): Trabajar en paralelo en Frentes, el selector de conversaciones, copias con `git worktree`, `iridium-numero` para los números y juntar sin tocar el proyecto; se construye en PA-I4 a PA-I6.
 PA-I4 hecha el 2026-12-03: los números los da Iridium (`iridium-numero`, también para sus ideas), el framework sabe trabajar en una copia y el control marca una `Q-n` o una `D-n` repetidas.
+Hecho el 2026-12-06: dos frentes del mismo proyecto trabajan a la vez, cada uno en su copia, y se juntan solos al terminar; lo usan el avance solo y el enjambre (visto en Q-423).
 
 ## T-158 — Preparar los frentes para avanzar en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`, D-224
@@ -988,8 +990,9 @@ Evaluada el 2026-12-04: que el avance solo tome «Ponerse al día» en un proyec
 Hecho el 2026-12-05: el avance solo pone al día con el framework un proyecto con novedades sin aplicar, después de tus respuestas y antes de lo demás; en la tarjeta se ve «Avanzando sola · Ponerse al día con el framework» (D-273).
 
 ## T-189 — El avance solo abre frentes en paralelo
-Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-04 · Origen: Q-387, D-271
 Tu nota en Q-387: que los frentes en paralelo arranquen solos durante el avance solo, sin abrirlos a mano ni vigilar que no choquen. Cuando un proyecto tiene pasos `sola` en frentes que no comparten nada (su «Toca»), el avance solo abre una copia por frente, hasta el máximo de «A la vez», y las junta al terminar. Primero la UX y el diseño técnico; la prueba de Q-387 se hace con esto.
+Hecho el 2026-12-06: el avance solo abre por su cuenta un frente en una copia cuando no choca con el que trabaja, y se ve en la tarjeta, el selector y el aviso (PA-I8, PA-I9); sin prueba a mano (Q-405), se mira con el uso.
 
 ## T-190 — Textos de la demo, más cortos y claros
 Estado: hecho · Idea: usuario · Frente: Demo · Fecha: 2026-12-04 · Origen: Q-394
@@ -1027,10 +1030,11 @@ Al abrir, las tarjetas aparecen primero con el nombre de la carpeta y se reacomo
 Hecho el 2026-12-06 (D-296): Iridium recuerda la última lista y al abrir la muestra enseguida, con el nombre, el ícono y el lugar de cada tarjeta y las pestañas con su nombre, mientras lee la de verdad (de 5 a 20 s), que la reemplaza al llegar. Se prueba en Q-436.
 
 ## T-197 — El enjambre: todos los proyectos a la vez
-Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-05
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-05
 Evaluada el 2026-12-05: casi todo ya lo hace el avance solo (todos los proyectos, frentes en paralelo con copias, revisión de ideas y pasos, Ponerse al día, tus respuestas); lo nuevo es un botón **Enjambre ahora** que lo lanza en el momento sin esperar el horario, un tope más alto que el de hoy (4) y una pasada que propone a qué frente va cada idea suelta (sin aprobarlas: eso sigue siendo tuyo). Mediano, del frente En paralelo. 10 a la vez no conviene: el período de 5 horas del plan se gasta en minutos y con 2 copias la PC ya llegaba al máximo (PA-I5); se elige el tope en Q-416.
 Aprobada el 2026-12-05 en Q-416 (A, D-284): botón **Enjambre ahora** con su tope de 1 a 6, de entrada 4. En la ruta de En paralelo.
 Construido el 2026-12-05 (PA-I10, D-286): **Enjambre ahora** en Proyectos; espera tu prueba, Q-419.
+Hecho el 2026-12-06: **Enjambre** lanza el avance solo en todos tus proyectos con su tope, con su cartel para lanzarlo y cerrarlo, sin revisar dos veces lo mismo; probado en Q-423.
 
 ## T-198 — «Poner en cola» como opción al escribir, con su ajuste
 Estado: hecho · Frente: Paridad · Fecha: 2026-12-05 · Origen: Q-408
@@ -1111,3 +1115,11 @@ El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la de
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
 Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
 Comentarios del usuario sobre las maquetas de la demo (2026-12-06): los textos en español neutro, sin voseo, en todos los globos y el cartel (R-163, R-165; D-110); el cartel de Inicio más simple: «Un tour por la app» y «Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible» (R-164); en el paso 5 el globo queda tapado por el chat: moverlo donde se vea (R-166); en el paso 6, Continuar es para que la IA lea las preguntas contestadas y siga respondiendo, no para que arme la página: decirlo así (R-167).
+
+## T-218 — Mejorar la skill y las guías de diseño
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
+D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño (la parte de diseño del framework y las guías de la biblioteca), donde las IA vienen menos entrenadas. Se arranca con el usuario.
+
+## T-219 — Editar un enlace para revisar
+Estado: pendiente · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168
+En Ideas, un enlace no se puede editar: el clic lo abre en el navegador. Sumar «Editar» en su menú (clic derecho) que despliegue el renglón con su título y lo que escribiste sobre él, como una idea tuya, sin perder la vista previa guardada en su nota.

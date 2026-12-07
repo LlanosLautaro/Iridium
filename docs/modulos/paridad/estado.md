@@ -143,16 +143,6 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
-## Preguntas abiertas
-- **Q-422 — Probá «Poner en cola» al escribir**
-  Tipo: prueba · Frente: Paridad
-  Contexto: `ux.md` › Cuarta parte; D-288 (cola como opción). Con la versión armada, pedile a la IA algo que tarde y escribí mientras trabaja:
-  - [ ] Al escribir aparece arriba del cuadro la casilla «Poner en cola», sin marcar
-  - [ ] Sin marcarla, Enter lo manda en el momento y la IA lo toma en lo que está haciendo
-  - [ ] Marcada, el mensaje queda «En cola» y sale solo cuando la IA termina
-  - [ ] En Ajustes › IA › Mensajes con la IA trabajando, «Queda en cola» hace que la casilla venga marcada
-  - [ ] Lo mismo anda en una conversación con Codex
-
 ## Próximo paso
-Puede ir solo, en orden: una IA por vez en la PC (T-166, D-279) y definir /consulta (T-120, T-133, D-280). «Poner en cola» espera tu prueba en Q-422. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+Puede ir solo, en orden: una IA por vez en la PC (T-166, D-279) y definir /consulta (T-120, T-133, D-280). «Poner en cola», probado y bien (Q-422). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
 **Leer antes:** D-279 y T-166 para la PC; `05-arquitectura.md` › La interfaz `Motor`.

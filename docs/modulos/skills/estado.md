@@ -1,7 +1,7 @@
 # Estado del módulo: Skills
 
 **Tipo:** sección
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2. Editar una skill la cambia para todos los proyectos: cada cambio va con git y se puede deshacer (D-018).
 **Toca:** `src/main/core/skills.ts` · `src/main/app/skills.ts` · `src/renderer/secciones/skills/`
 
@@ -25,7 +25,7 @@ La construcción del módulo está completa: SK-I1 aprobada (Q-95) y los archivo
 - [x] Ver y poner al día las skills
 - [x] Que el framework reemplace a la guía vieja y a gestor-proyectos (T-43)
 - [x] Proponer qué skills se pueden traer, con su licencia, para que elijas (T-44)
-- [ ] Traer las que elijas (T-44, Q-420, mediano; se hace en la carpeta de Skills, fuera de este repo)
+- [-] Traer las que elijas (T-44, Q-420: ninguna, D-305; se mejora el diseño de Iridium, T-218)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -69,5 +69,5 @@ La construcción del módulo está completa: SK-I1 aprobada (Q-95) y los archivo
 - **Propuesta** en Q-420: traer `impeccable`, `skill-creator`, las cuatro de documentos, seis de `engineering` y `accessibility-review` de `design`; dejar desde la cuenta solo lo que no se puede copiar.
 
 ## Próximo paso
-Cuando respondas Q-420 (qué skills traer): traerlas a la carpeta Skills (T-44), con su licencia y su origen en su `README.md`, y registrar el cambio de D-014.
-**Leer antes:** `investigacion.md` › Qué se puede traer a la carpeta Skills; `docs/respuestas/Q-420.md`.
+Frente en operación, sin nada por hacer. En Q-420 elegiste no traer skills de afuera (D-305): para programar alcanzan las del proveedor, y lo que se mejora es la parte de diseño de Iridium (T-218, en Biblioteca).
+**Leer antes:** nada.
