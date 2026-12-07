@@ -14,7 +14,7 @@
 | 4. UX | en curso (escrita; espera Q-451) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | pendiente | este archivo |
+| 7. Construcción | en curso (el repaso y la lectura del catálogo, sin pantallas) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -37,6 +37,8 @@
 
 **2026-12-07, las maquetas y la tira de capturas** (avance solo): en Diseño, cuatro pantallas de la Tienda (`tienda.html`, `tienda-vacia.html`, `tienda-app.html` y `tienda-publicar.html`), con la Tienda como quinta sección del inicio. En la ficha de una app, la tira de capturas se desplaza de costado y un clic abre la grande sobre la app oscurecida, con ← y → para pasar y Esc para cerrar; **Instalar** recorre «Bajando N %», «Comprobando…», «Instalando…» e «Instalada» con **Abrir**, y el `…` tiene Poner al día y Sacar de la tienda con su confirmación. Publicar se ve con el instalador que frena: Publicar apagado con la razón al lado, **Pedir a la IA que lo saque** y los avisos plegados. La tira es una pieza nueva del sistema (PZ-19, en las dos hojas de piezas, con `--alto-captura` y `--alto-captura-chica`); su versión chica, la de Publicar, se ordena arrastrando y saca con la ✕. «Instalada» y «La armás en esta PC» van en gris, no en verde: el color queda para lo que espera o falla. Las mirás junto con la UX en Q-451.
 
+**2026-12-07, el repaso y el catálogo sin pantallas** (avance solo): Iridium ya sabe leer la Tienda, aunque todavía no se ve. Baja el índice del catálogo sin sesión ni la API de GitHub, lo recuerda para mostrarlo sin internet (con el día que lo viste) y no lo pisa si llega roto; trae la ficha entera de una app y su última versión de su `latest.yml`, sin seguir una redirección fuera de GitHub; baja los íconos y las capturas solo si son imágenes de verdad y de hasta 2 MB, y borra las de las apps que salieron; y dice qué apps están instaladas en la PC. Las fichas pasan por su esquema con los largos máximos; una de una Iridium más nueva se ve sin Instalar. El repaso de privacidad suma lo que pide la Tienda: las rutas en UTF-16 de los `.exe` y `.dll`, los archivos con nombre de clave, qué es propio y qué de terceros en una app armada (lo de terceros solo avisa) y al registro solo la cantidad de cada tipo. 36 pruebas con un GitHub falso (`tests/tienda/`), sin pedidos afuera.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -48,7 +50,9 @@
 - [x] La maqueta de la Tienda y la tira de capturas, la pieza nueva (T-182, mediano, sola)
 - [x] Escribir el diseño técnico: la ficha del catálogo, el repaso y la instalación (T-182, D-295)
 - [x] Elegir cómo se repasan las versiones nuevas: en el script de publicar de cada app (T-182, Q-435, D-304)
-- [ ] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
+- [x] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
+- [ ] El repaso del instalador por dentro: 7-Zip en el armado, infra/repaso-instalador.ts y el OCR de las capturas, con sus pruebas (T-182, D-295, mediano, sola)
+- [ ] Construir la sección Tienda, Instalar, Publicar y Sacar, con sus pruebas (T-182, grande, espera Q-451)
 - [ ] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -65,5 +69,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Espera Q-451: tu visto bueno a la UX y si Iridium le pone la marca de internet al instalador. Mientras, puede ir sola la construcción del repaso y el catálogo sin pantallas, que no depende de la UX.
-**Leer antes:** `ux.md`, `diseno-tecnico.md` › Procesos centrales y Estructura interna.
+Espera Q-451: tu visto bueno a la UX y si Iridium le pone la marca de internet al instalador. Mientras, va sola el repaso del instalador por dentro (7-Zip en el armado, `infra/repaso-instalador.ts` y el OCR de las capturas), que no depende de la UX.
+**Leer antes:** `diseno-tecnico.md` › El repaso de privacidad y Cambios requeridos en el núcleo; `src/main/core/repaso.ts` y `tools/repaso.ts`.

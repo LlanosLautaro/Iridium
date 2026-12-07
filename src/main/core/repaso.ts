@@ -3,6 +3,7 @@
 // correo, los nombres de sus otros proyectos y formas de clave. Puro: lo que se busca lo arma quien llama
 // (`tools/repaso.ts`) y no sale de la PC. El resultado nunca lleva el texto encontrado, solo el tipo, el archivo y
 // cuántas veces (`modulos/tienda/diseno-tecnico.md` › El repaso de privacidad).
+import { tieneClaves } from './github'
 
 export type TipoDeHallazgo =
   | 'carpeta-proyectos'
@@ -11,6 +12,7 @@ export type TipoDeHallazgo =
   | 'correo'
   | 'proyecto'
   | 'clave'
+  | 'archivo-sensible'
 
 export interface Regla {
   tipo: TipoDeHallazgo
@@ -52,6 +54,7 @@ export const NOMBRE_DEL_TIPO: Record<TipoDeHallazgo, string> = {
   correo: 'tu correo',
   proyecto: 'el nombre de otro proyecto',
   clave: 'una clave',
+  'archivo-sensible': 'un archivo con claves',
 }
 
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -150,4 +153,68 @@ export function taparProyectos(texto: string, proyectos: string[]): string {
 /** «el nombre de otro proyecto, 2 veces, en `out/main/index.js`»: lo que se muestra de un hallazgo. */
 export function describirHallazgo(h: Hallazgo): string {
   return `${NOMBRE_DEL_TIPO[h.tipo]}, ${h.veces === 1 ? 'una vez' : `${h.veces} veces`}, en ${h.archivo}`
+}
+
+/**
+ * El texto de un archivo cualquiera para el repaso: como UTF-8 y como UTF-16 (las rutas dentro de los binarios de
+ * Windows van en UTF-16). Leído de las dos formas, un texto no se cuenta dos veces: lo UTF-8 leído como UTF-16 (y al
+ * revés) no forma palabras.
+ */
+export function textoDeBytes(bytes: Uint8Array): string {
+  const b = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  if (b.length < 2) return b.toString('utf8')
+  // Las dos alineaciones: una cadena UTF-16 puede empezar en un byte impar del archivo.
+  return [b.toString('utf8'), b.toString('utf16le'), b.subarray(1).toString('utf16le')].join('\n')
+}
+
+/** Los tramos en que se lee un archivo grande, con un solape para que nada quede cortado entre dos. */
+export function tramos(
+  largo: number,
+  tramo = 16 * 1024 * 1024,
+  solape = 4096,
+): { desde: number; hasta: number }[] {
+  if (largo <= tramo) return [{ desde: 0, hasta: largo }]
+  const r: { desde: number; hasta: number }[] = []
+  for (let desde = 0; desde < largo; desde += tramo - solape) {
+    const hasta = Math.min(largo, desde + tramo)
+    r.push({ desde, hasta })
+    if (hasta === largo) break
+  }
+  return r
+}
+
+/** Los archivos con nombre de clave (`.env`, `.pem`, `id_rsa`…): frenan en lo propio, en lo de terceros avisan. */
+export function repasarNombres(archivos: { archivo: string; frena?: boolean }[]): Hallazgo[] {
+  return archivos
+    .filter(({ archivo }) => tieneClaves(archivo.replace(/\\/g, '/')))
+    .map(({ archivo, frena = true }) => ({ tipo: 'archivo-sensible' as const, archivo, veces: 1, frena }))
+}
+
+/**
+ * De quién es un archivo de una app armada con electron-builder, por su ruta dentro de la carpeta instalada
+ * (`resources/app.asar/out/main/index.js`): propio es lo de `resources/` fuera de cualquier `node_modules/` y del
+ * `default_app.asar` y el `elevate.exe` de Electron; lo demás (los `.exe`, `.dll` y `.pak` de Electron y las
+ * dependencias) es de terceros, que solo avisa.
+ */
+export function origenEnLaApp(ruta: string): 'propio' | 'terceros' {
+  const r = ruta.replace(/\\/g, '/').replace(/^\/+/, '')
+  if (!/^resources\//i.test(r)) return 'terceros'
+  if (/(?:^|\/)node_modules\//i.test(r)) return 'terceros'
+  if (/^resources\/(?:default_app\.asar|elevate\.exe)(?:\/|$)/i.test(r)) return 'terceros'
+  return 'propio'
+}
+
+/** Lo que va al registro: cuántos hallazgos de cada tipo y cuántos frenan; nunca los archivos ni lo encontrado. */
+export function resumenDelRepaso(hallazgos: Hallazgo[]): {
+  frenan: number
+  avisan: number
+  tipos: Partial<Record<TipoDeHallazgo, number>>
+} {
+  const tipos: Partial<Record<TipoDeHallazgo, number>> = {}
+  for (const h of hallazgos) tipos[h.tipo] = (tipos[h.tipo] ?? 0) + h.veces
+  return {
+    frenan: hallazgos.filter((h) => h.frena).length,
+    avisan: hallazgos.filter((h) => !h.frena).length,
+    tipos,
+  }
 }

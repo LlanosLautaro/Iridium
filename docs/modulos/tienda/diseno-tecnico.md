@@ -78,7 +78,7 @@ iridium-tienda/
 `{ "version": 1, "actualizado": "AAAA-MM-DDTHH:MM", "apps": [ <cada ficha sin capturas, con cuántas tiene> ] }`. Lo rehace Publicar (y Sacar) en el mismo commit que la ficha, a partir de todas las `apps/*/ficha.json`: así nunca se desacomodan. Tope: 1 MB; una ficha que no pasa el esquema se salta y se registra (las demás se ven).
 
 ### Lo que guarda Iridium (en sus datos, `tienda/`)
-- `catalogo.json` y `etag`: el último índice visto, para mostrar sin internet («Lo que viste el 5 de diciembre») y para preguntar con `If-None-Match`.
+- `catalogo.json`: el último índice visto con su `ETag` y cuándo se bajó (un solo archivo, así nunca se desacomodan), para mostrar sin internet («Lo que viste el 5 de diciembre») y para preguntar con `If-None-Match`. Un índice que llega roto no pisa el recordado.
 - `imagenes/<id>/`: los íconos y las capturas bajadas, que la ventana muestra por el mismo camino que las imágenes guardadas (sin cargar nada de internet, como la vista previa de T-76). Se borran las de las apps que ya no están en el índice.
 - `clon/`: el clon del catálogo, solo en la PC de quien publica.
 - Instalar baja a la carpeta temporal de Windows (`%TEMP%\iridium-tienda\`) y borra el instalador después de correrlo.

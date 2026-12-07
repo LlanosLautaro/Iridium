@@ -1,0 +1,242 @@
+// La Tienda (T-182, D-295): leer el catálogo. Baja el índice de `raw.githubusercontent.com` con su `ETag` y lo recuerda
+// para mostrarlo sin internet; baja el `latest.yml` de cada app de `github.com/<versiones>/releases/latest/download/`
+// y los íconos y las capturas a los datos de Iridium (la ventana los muestra desde ahí, sin cargar nada de internet).
+// Sin sesión, sin la API de GitHub y sin cookies; cada redirección se sigue a mano y se revisa
+// (`modulos/tienda/diseno-tecnico.md` › Ver la Tienda y Seguridad).
+import { mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import {
+  type AppDelCatalogo,
+  direccionEnCatalogo,
+  direccionLatest,
+  type FichaTienda,
+  interpretarFicha,
+  interpretarIndice,
+  LARGO_CAPTURA,
+  LARGO_ICONO,
+  LARGO_INDICE,
+  LARGO_LATEST,
+  leerLatestYml,
+  seAceptaParaBajar,
+  type VersionPublicada,
+} from '../core/tienda'
+import { escribirAtomico, leerDatos } from './escritura'
+
+/** El `fetch` que usa (las pruebas pasan otro). */
+export type Pedir = (url: string, opciones: RequestInit) => Promise<Response>
+
+export const TIEMPO_MAXIMO_MS = 8000
+const REDIRECCIONES = 5
+const AGENTE = 'Iridium (Tienda)'
+
+/** Lo que muestra la Tienda: las apps, de dónde salieron y cuándo se vieron. */
+export interface CatalogoVisto {
+  apps: AppDelCatalogo[]
+  /** `internet`: recién bajado (o confirmado con 304); `recordado`: lo último visto, porque no se pudo bajar. */
+  origen: 'internet' | 'recordado'
+  /** Cuándo se bajó por última vez (ISO). */
+  vistoEl: string
+  /** Por qué no se pudo bajar, si es lo recordado. */
+  motivo?: string
+  /** Las apps rotas que se saltaron (se registra; las demás se ven). */
+  saltadas: number
+}
+
+interface Recordado {
+  version: 1
+  etag: string | null
+  vistoEl: string
+  texto: string
+}
+
+function interpretarRecordado(texto: string): Recordado {
+  const o = JSON.parse(texto) as Partial<Recordado>
+  if (o.version !== 1 || typeof o.texto !== 'string' || typeof o.vistoEl !== 'string')
+    throw new Error('el catálogo recordado está roto')
+  interpretarIndice(o.texto)
+  return { version: 1, etag: typeof o.etag === 'string' ? o.etag : null, vistoEl: o.vistoEl, texto: o.texto }
+}
+
+/** Pide la dirección siguiendo las redirecciones a mano, cada una revisada. Devuelve también los 304. */
+async function pedir(
+  url: string,
+  para: 'catalogo' | 'versiones',
+  pedirCon: Pedir,
+  encabezados: Record<string, string> = {},
+): Promise<Response> {
+  let actual = url
+  for (let i = 0; i <= REDIRECCIONES; i++) {
+    if (!seAceptaParaBajar(actual, para)) throw new Error('la Tienda no baja de esa dirección')
+    const respuesta = await pedirCon(actual, {
+      redirect: 'manual',
+      credentials: 'omit',
+      signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+      headers: { 'User-Agent': AGENTE, ...encabezados },
+    })
+    const destino = respuesta.headers.get('location')
+    if (respuesta.status >= 300 && respuesta.status < 400 && respuesta.status !== 304 && destino) {
+      await respuesta.body?.cancel().catch(() => undefined)
+      actual = new URL(destino, actual).href
+      continue
+    }
+    if (respuesta.status === 304) return respuesta
+    if (!respuesta.ok) {
+      await respuesta.body?.cancel().catch(() => undefined)
+      throw new Error(`GitHub respondió ${respuesta.status}`)
+    }
+    return respuesta
+  }
+  throw new Error('demasiadas redirecciones')
+}
+
+/** El cuerpo entero si no pasa de `largo`; si pasa, error (no se usa a medias). */
+export async function leerEntero(respuesta: Response, largo: number): Promise<Buffer> {
+  const dice = Number(respuesta.headers.get('content-length') ?? '')
+  if (Number.isFinite(dice) && dice > largo) {
+    await respuesta.body?.cancel().catch(() => undefined)
+    throw new Error('pesa demasiado')
+  }
+  const lector = respuesta.body?.getReader()
+  if (!lector) return Buffer.alloc(0)
+  const partes: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await lector.read()
+    if (done) return Buffer.concat(partes)
+    total += value.length
+    if (total > largo) {
+      await lector.cancel().catch(() => undefined)
+      throw new Error('pesa demasiado')
+    }
+    partes.push(value)
+  }
+}
+
+/** Lo que dice el error, en corto, para el usuario y el registro. */
+function motivoDe(e: unknown): string {
+  const nombre = (e as { name?: string })?.name
+  if (nombre === 'TimeoutError' || nombre === 'AbortError') return 'GitHub no respondió a tiempo'
+  const m = e instanceof Error ? e.message : String(e)
+  return /fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|network/i.test(m) ? 'sin internet' : m
+}
+
+export class LectorTienda {
+  private readonly archivoRecordado: string
+  private readonly carpetaImagenes: string
+
+  constructor(
+    /** `tienda/` en los datos de Iridium. */
+    private readonly carpeta: string,
+    /** `dueño/repo` del catálogo. */
+    private readonly repo: string,
+    private readonly pedirCon: Pedir = fetch,
+    private readonly ahora: () => Date = () => new Date(),
+  ) {
+    this.archivoRecordado = join(carpeta, 'catalogo.json')
+    this.carpetaImagenes = join(carpeta, 'imagenes')
+  }
+
+  /**
+   * El catálogo: lo baja preguntando con el `ETag` de lo recordado (304, lo recordado sigue valiendo) y lo recuerda.
+   * Sin internet o con error, lo recordado con el motivo; sin recordado, error «No se pudo ver la Tienda: …».
+   */
+  async catalogo(): Promise<CatalogoVisto> {
+    const recordado = await leerDatos(this.archivoRecordado, interpretarRecordado)
+    try {
+      const respuesta = await pedir(
+        direccionEnCatalogo(this.repo, 'catalogo.json'),
+        'catalogo',
+        this.pedirCon,
+        recordado?.etag ? { 'If-None-Match': recordado.etag } : {},
+      )
+      const vistoEl = this.ahora().toISOString()
+      if (respuesta.status === 304 && recordado) {
+        await this.recordar({ ...recordado, vistoEl })
+        return { ...interpretarIndice(recordado.texto), origen: 'internet', vistoEl }
+      }
+      if (respuesta.status === 304) throw new Error('GitHub respondió 304 sin nada recordado')
+      const texto = (await leerEntero(respuesta, LARGO_INDICE)).toString('utf8')
+      const indice = interpretarIndice(texto)
+      await this.recordar({ version: 1, etag: respuesta.headers.get('etag'), vistoEl, texto })
+      await this.limpiarImagenes(indice.apps.map((a) => (a.tipo === 'app' ? a.app.id : a.id)))
+      return { ...indice, origen: 'internet', vistoEl }
+    } catch (e) {
+      const motivo = motivoDe(e)
+      if (!recordado) throw new Error(`No se pudo ver la Tienda: ${motivo}`)
+      return {
+        ...interpretarIndice(recordado.texto),
+        origen: 'recordado',
+        vistoEl: recordado.vistoEl,
+        motivo,
+      }
+    }
+  }
+
+  private async recordar(r: Recordado): Promise<void> {
+    await mkdir(this.carpeta, { recursive: true })
+    await escribirAtomico(this.archivoRecordado, JSON.stringify(r))
+  }
+
+  /** La ficha entera de una app (con sus capturas), de `apps/<id>/ficha.json`. */
+  async ficha(id: string): Promise<FichaTienda> {
+    const respuesta = await pedir(
+      direccionEnCatalogo(this.repo, 'apps', id, 'ficha.json'),
+      'catalogo',
+      this.pedirCon,
+    )
+    const f = interpretarFicha((await leerEntero(respuesta, 64 * 1024)).toString('utf8'))
+    if (!f || f.id !== id) throw new Error('la ficha de esa app está rota')
+    return f
+  }
+
+  /** La última versión que ofrece una app, de su `latest.yml`. */
+  async version(versiones: string): Promise<VersionPublicada> {
+    const respuesta = await pedir(direccionLatest(versiones), 'versiones', this.pedirCon)
+    const v = leerLatestYml((await leerEntero(respuesta, LARGO_LATEST)).toString('utf8'))
+    if (!v) throw new Error('la app no dice bien cuál es su última versión')
+    return v
+  }
+
+  /**
+   * Un ícono o una captura de una app, bajado a `imagenes/<id>/` la primera vez; devuelve dónde quedó. El nombre del
+   * archivo lo valida el esquema de la ficha (`icono.png`, `captura-1.png`…); acá se vuelve a revisar.
+   */
+  async imagen(id: string, archivo: string): Promise<string> {
+    if (!/^(?:icono\.(?:png|svg)|captura-[1-6]\.png)$/.test(archivo))
+      throw new Error('esa imagen no es de la ficha')
+    const url = direccionEnCatalogo(this.repo, 'apps', id, archivo)
+    const destino = join(this.carpetaImagenes, id, archivo)
+    try {
+      if ((await stat(destino)).size > 0) return destino
+    } catch {
+      // No está: se baja.
+    }
+    const respuesta = await pedir(url, 'catalogo', this.pedirCon)
+    const bytes = await leerEntero(respuesta, archivo.startsWith('icono') ? LARGO_ICONO : LARGO_CAPTURA)
+    if (!esLaImagen(bytes, archivo)) throw new Error('esa imagen no es lo que dice ser')
+    await mkdir(join(this.carpetaImagenes, id), { recursive: true })
+    await escribirAtomico(destino, bytes)
+    return destino
+  }
+
+  /** Borra las imágenes de las apps que ya no están en el índice. */
+  async limpiarImagenes(ids: string[]): Promise<void> {
+    const quedan = new Set(ids)
+    let carpetas: string[] = []
+    try {
+      carpetas = await readdir(this.carpetaImagenes)
+    } catch {
+      return
+    }
+    for (const c of carpetas)
+      if (!quedan.has(c))
+        await rm(join(this.carpetaImagenes, c), { recursive: true, force: true }).catch(() => {})
+  }
+}
+
+/** Un PNG empieza con su firma; un SVG es texto con `<svg`. Lo demás no se guarda. */
+function esLaImagen(bytes: Buffer, archivo: string): boolean {
+  if (archivo.endsWith('.png'))
+    return bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  return /<svg[\s>]/i.test(bytes.subarray(0, 4096).toString('utf8'))
+}
