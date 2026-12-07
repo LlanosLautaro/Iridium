@@ -190,6 +190,6 @@ Recomendado: **Iridium le pone la marca de internet al instalador que baja**, co
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |
 |---|---|---|
-| Tira de capturas (PZ-19): imágenes en fila con desplazamiento horizontal, y la ampliada sobre la app oscurecida con `←`/`→` | Ninguna pieza muestra varias imágenes grandes para mirar; las capturas de la Revisión son propias de su sección | no (paso 6) |
+| Tira de capturas (PZ-19): imágenes en fila con desplazamiento horizontal, y la ampliada sobre la app oscurecida con `←`/`→` | Ninguna pieza muestra varias imágenes grandes para mirar; las capturas de la Revisión son propias de su sección | sí (2026-12-07: `docs/diseno/piezas.css`, `--alto-captura` y `--alto-captura-chica` en los tokens) |
 
 Lo demás sale de lo que hay: la lista con `.filas`, la cabecera W-9, el estado con `.senal`, la ventana y el cuadro de PZ-8, los campos de PZ-5, `Ajuste` y los avisos de W-4.

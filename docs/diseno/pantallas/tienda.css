@@ -1,0 +1,90 @@
+/* Lo que comparten las maquetas de la Tienda (T-182, modulos/tienda/ux.md). La tira de capturas es una pieza del
+   sistema (PZ-19, piezas.css); acá va lo propio de la Tienda: el ícono de una app, su ficha y las capturas de muestra,
+   dibujadas con los tokens en vez de imágenes (datos de muestra, D-082). */
+
+/* El ícono de una app: su imagen o, mientras llega, su inicial. */
+.icono-app { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--radio-bloque); background: var(--elevado); border: 1px solid var(--borde); color: var(--texto-2); font-weight: 600; }
+.icono-app svg { width: 22px; height: 22px; }
+.icono-app.grande { width: 64px; height: 64px; border-radius: var(--radio-tarjeta); }
+.icono-app.grande svg { width: 34px; height: 34px; }
+.icono-app.inicial { color: var(--texto-3); }
+
+/* La lista: una fila por app con el ícono de 40 px. */
+.lista-tienda { padding: var(--esp-4) var(--esp-6); max-width: var(--ancho-centrado); }
+.lista-tienda .fila { gap: var(--esp-3); padding-block: var(--esp-3); }
+.pie-tienda { margin-top: var(--esp-4); text-align: right; font-size: var(--tam-chico); color: var(--texto-3); }
+
+/* La ficha de una app: la misma en la Tienda y en la vista previa de Publicar. */
+.ficha-app { display: flex; flex-direction: column; gap: var(--esp-5); }
+.ficha-app .cab-app { display: flex; gap: var(--esp-4); align-items: flex-start; }
+.ficha-app .cab-app .textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--esp-1); }
+.ficha-app .cab-app h1 { margin: 0; font: var(--estilo-titulo); font-size: var(--tam-titulo); }
+.ficha-app .cab-app .descripcion { color: var(--texto-2); }
+.ficha-app .cab-app .version { font-size: var(--tam-chico); color: var(--texto-3); }
+.ficha-app .acciones-app, .ficha-app .lugar-instalar { display: flex; gap: var(--esp-2); align-items: center; flex: none; }
+.ficha-app .progreso { display: inline-flex; gap: var(--esp-2); align-items: center; color: var(--texto-2); font-size: var(--tam-chico); }
+.ficha-app h2 { margin: 0 0 var(--esp-2); font-size: var(--tam-chico); font-weight: 400; color: var(--texto-3); }
+.ficha-app .cambio p { margin: 0; }
+.cuerpo-ficha { padding: var(--esp-5) var(--esp-6); max-width: var(--ancho-lista); overflow: auto; }
+
+/* Las capturas de muestra: una app de fotos dibujada con grises, distinta en cada una. */
+.muestra { width: 100%; height: 100%; display: grid; grid-template-columns: 22% 1fr; background: var(--fondo); }
+.muestra .lado { border-right: 1px solid var(--borde-suave); padding: 8% 10%; display: flex; flex-direction: column; gap: 7%; }
+.muestra .lado span { height: 6%; border-radius: 3px; background: var(--borde-fuerte); }
+.muestra .lado span:first-child { background: var(--texto-3); width: 70%; }
+.muestra .area { padding: 5%; display: grid; gap: 4%; }
+.muestra .area i { border-radius: 4%; background: var(--elevado); border: 1px solid var(--borde); }
+.muestra .area i:nth-child(3n) { background: var(--borde-fuerte); }
+.muestra .area i:nth-child(4n + 1) { background: var(--tarjeta); }
+.muestra.m1 .area { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; }
+.muestra.m2 .area { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+.muestra.m2 .area i { border-radius: 3px; }
+.muestra.m2 .area i:nth-child(odd) { background: none; border: 0; border-bottom: 1px solid var(--borde-fuerte); }
+.muestra.m3 { grid-template-columns: 1fr; }
+.muestra.m3 .lado { display: none; }
+.muestra.m3 .area { grid-template-columns: 3fr 1fr; padding: 6%; }
+.muestra.m3 .area i:first-child { grid-row: span 3; background: var(--borde-fuerte); }
+.muestra.m4 .area { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; }
+
+/* La vista previa de Publicar: una ventana ancha sin pestañas, lo que se edita a la izquierda y la ficha a la derecha. */
+.ventana.publicar { width: min(1080px, 94vw); height: min(740px, 92vh); display: flex; flex-direction: column; }
+.ventana.publicar > header { display: flex; align-items: center; padding: var(--esp-4) var(--esp-5) 0; }
+.ventana.publicar > header h2 { margin: 0; font: var(--estilo-titulo); }
+.ventana.publicar > header .boton { margin-left: auto; }
+.ventana.publicar .medio { flex: 1; min-height: 0; display: grid; grid-template-columns: 380px 1fr; gap: var(--esp-5); padding: var(--esp-4) var(--esp-5); overflow: auto; }
+.ventana.publicar .medio h3 { margin: 0 0 var(--esp-3); font-size: var(--tam-chico); font-weight: 400; color: var(--texto-3); }
+.ventana.publicar .medio > div { min-width: 0; }
+.editar-ficha { display: flex; flex-direction: column; gap: var(--esp-3); }
+.editar-ficha label { display: flex; flex-direction: column; gap: var(--esp-1); font-size: var(--tam-chico); color: var(--texto-2); }
+.editar-ficha .cuenta-letras { align-self: flex-end; color: var(--texto-3); }
+.editar-ficha .expl { font-size: var(--tam-chico); color: var(--texto-3); }
+.editar-ficha .con-agregar { display: flex; gap: var(--esp-2); align-items: center; flex-wrap: wrap; }
+.asi-se-ve { border: 1px solid var(--borde); border-radius: var(--radio-bloque); padding: var(--esp-4); overflow: hidden; }
+.asi-se-ve .ficha-app { --alto-captura: 120px; gap: var(--esp-4); }
+
+/* El repaso de privacidad: una línea por lo que repasa, con su marca y su palabra (nunca solo el color). */
+.repaso { border-top: 1px solid var(--borde-suave); padding: var(--esp-3) var(--esp-5); display: flex; flex-direction: column; gap: 2px; }
+.repaso h3 { margin: 0 0 var(--esp-2); font-size: var(--tam-chico); font-weight: 400; color: var(--texto-3); }
+.linea-repaso { display: grid; grid-template-columns: 20px 240px 1fr auto; gap: var(--esp-2); align-items: center; min-height: var(--alto-control); font-size: var(--tam-chico); color: var(--texto-2); }
+.linea-repaso .ic { width: 15px; height: 15px; }
+.linea-repaso.frena { color: var(--texto); }
+.linea-repaso.frena .marca-repaso, .linea-repaso.frena .palabra { color: var(--error); }
+.linea-repaso.avisa .marca-repaso, .linea-repaso.avisa .palabra { color: var(--espera); }
+.linea-repaso.limpio .marca-repaso { color: var(--bien); }
+.linea-repaso .que-encontro { color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detalle-repaso { margin: 0 0 var(--esp-2) 28px; padding: 0; list-style: none; font-size: var(--tam-chico); color: var(--texto-3); }
+.repaso .no-ve { margin-top: var(--esp-1); font-size: var(--tam-chico); color: var(--texto-3); }
+.ventana.publicar > footer { display: flex; gap: var(--esp-2); align-items: center; padding: var(--esp-3) var(--esp-5) var(--esp-4); border-top: 1px solid var(--borde-suave); }
+.ventana.publicar > footer .derecha { margin-left: auto; display: flex; gap: var(--esp-2); align-items: center; }
+.ventana.publicar > footer .razon { font-size: var(--tam-chico); color: var(--texto-3); }
+
+/* Ajustes › Este proyecto, como en ajustes.html. */
+.cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font-size: var(--tam-titulo); font-weight: 600; }
+.ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+.ajuste + .ajuste { border-top: 1px solid var(--borde-suave); }
+.ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+.ajuste .que span { font-size: var(--tam-chico); color: var(--texto-3); }
+.ajuste .control { display: flex; flex-direction: column; gap: var(--esp-2); align-items: flex-start; }
+.ajuste .control .expl { font-size: var(--tam-chico); color: var(--texto-3); }
+.ajuste .control .fila-botones { display: flex; gap: var(--esp-2); }
+.cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }

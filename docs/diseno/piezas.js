@@ -52,6 +52,7 @@ const ICONOS = {
   celular: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   novedades: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>',
   ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>',
+  tienda: '<path d="M5.5 8h13l-1 11a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
 }
 
 function icono(nombre, clase = 'ic') {
@@ -139,6 +140,9 @@ function armarMarco() {
   let secciones = tipo === 'proyecto' ? SECCIONES_PROYECTO : SECCIONES_INICIO
   // Una sección que la app todavía no tiene (una propuesta, como Ideas de un proyecto) se suma después del Mapa solo
   // en sus maquetas, con el nombre de data-nombre-seccion.
+  // En el inicio, una propuesta (la Tienda, T-182) va al final de la lista, también con su atajo (data-atajo).
+  if (tipo === 'inicio' && cuerpo.dataset.nombreSeccion && !secciones.some((s) => s?.[0] === seccion))
+    secciones = [...secciones, [seccion, cuerpo.dataset.nombreSeccion, cuerpo.dataset.inicioSeccion ?? location.pathname.split('/').pop(), cuerpo.dataset.atajo]]
   if (tipo === 'proyecto' && seccion && !secciones.some((s) => s?.[0] === seccion)) {
     // data-despues="<sección>": dónde va la propuesta (Novedades, debajo de Diseño: R-141); sin él, después del Mapa.
     const i = secciones.findIndex((s) => s?.[0] === (cuerpo.dataset.despues ?? 'mapa')) + 1

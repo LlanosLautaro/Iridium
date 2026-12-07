@@ -128,6 +128,8 @@
   --ancho-globo: 280px; /* lo más ancho del texto de la «i» */
   --ancho-vista: 480px; /* lo más ancho de la vista previa de un enlace en una nota (PZ-17) */
   --ancho-vista-imagen: 120px; /* la imagen del sitio en la vista previa de un enlace (PZ-17) */
+  --alto-captura: 200px; /* lo alto de una captura en la tira de la ficha de una app de la Tienda (PZ-19) */
+  --alto-captura-chica: 64px; /* una captura en la tira chica: la vista previa de Publicar (PZ-19) */
   --ancho-miniatura: 64px; /* la imagen del sitio en el renglón de un enlace para revisar (T-215) */
 
   /* Sombras: solo lo que flota */

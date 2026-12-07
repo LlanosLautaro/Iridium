@@ -436,6 +436,31 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .resalte-guia .bolita { stroke-linecap: round; }
 
 /* ───────── Información a pedido ─────────
+/* ───────── PZ-19 · Tira de capturas ─────────
+   Grupo: Contenido
+   Para qué: varias imágenes grandes para mirar en fila (las capturas de una app de la Tienda, T-182): todas de la misma
+   altura, con desplazamiento horizontal y la siguiente asomando para que se note que hay más. Un clic (o Enter) abre la
+   ampliada sobre la app oscurecida (.velo > .captura-grande), con ← y → para pasar, la cuenta («2 de 4») y Esc para
+   cerrar. La chica (.chica) es la que se edita: sin ampliar, se ordena arrastrando y cada una tiene su ✕. No para una
+   imagen sola dentro de un texto (esa va en el Texto de documento) ni para las capturas de la Revisión.
+   Estados: con capturas, cargando (recuadros vacíos), al pasar, ampliada, chica para editar (con la ✕ y la que se arrastra). */
+.tira-capturas { display: flex; gap: var(--esp-3); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: var(--esp-2); }
+.tira-capturas .captura { position: relative; flex: none; height: var(--alto-captura); aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); color: inherit; cursor: zoom-in; scroll-snap-align: start; transition: border-color var(--dur-hover) var(--sale); }
+.tira-capturas .captura:hover { border-color: var(--borde-control); }
+.tira-capturas .captura img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tira-capturas .captura.cargando { cursor: default; border-style: dashed; background: none; }
+.tira-capturas.chica { gap: var(--esp-2); padding-bottom: 0; }
+.tira-capturas.chica .captura { height: var(--alto-captura-chica); cursor: grab; }
+.tira-capturas.chica .captura.arrastrando { opacity: .4; }
+.tira-capturas .captura .quitar { position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: var(--alto-control-chico); height: var(--alto-control-chico); border: 0; border-radius: var(--radio-control); background: var(--elevado); color: var(--texto-2); cursor: pointer; opacity: 0; }
+.tira-capturas .captura:hover .quitar, .tira-capturas .captura .quitar:focus-visible { opacity: 1; }
+.tira-capturas .captura .quitar .ic { width: 14px; height: 14px; }
+.captura-grande { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); max-width: 90vw; animation: entra-cuadro var(--dur-entrada) var(--sale); }
+.captura-grande .imagen { max-width: 90vw; max-height: 80vh; aspect-ratio: 16 / 10; width: min(90vw, 1100px); overflow: hidden; border-radius: var(--radio-tarjeta); background: var(--tarjeta); box-shadow: var(--sombra-ventana); }
+.captura-grande .imagen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.captura-grande .pie-captura { display: flex; align-items: center; gap: var(--esp-3); color: var(--texto-2); font-size: var(--tam-chico); }
+.captura-grande .cerrar-captura { position: absolute; top: calc(-1 * var(--alto-control) - var(--esp-2)); right: 0; }
+
    Grupo: Avisos
    Para qué: una «i» que muestra su texto al pasar el mouse o con el foco, en vez de un renglón de ayuda fijo (R-41).
    Estados: cerrada, abierta. */

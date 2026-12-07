@@ -13,7 +13,7 @@
 | 3. Investigación | hecho (S-12) | `investigacion.md` |
 | 4. UX | en curso (escrita; espera Q-451) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
-| 6. UI (solo si hay piezas nuevas) | pendiente: la tira de capturas | `ux.md` › Piezas de UI nuevas |
+| 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
 | 7. Construcción | pendiente | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
@@ -35,6 +35,8 @@
 
 **2026-12-07, la UX** (avance solo): en `ux.md`. La Tienda es la quinta sección del inicio (`Ctrl+5`): una fila por app con su estado («Instalada», «La armás en esta PC») y, al abrirla, su ficha con las capturas, la versión, quién la publica y el aviso de lo que va a mostrar Windows antes de **Instalar**. Publicar va en Ajustes › Este proyecto › En la tienda (solo para el dueño y en apps de escritorio): una ventana con lo que editás a la izquierda, la ficha como se va a ver a la derecha y el repaso abajo, que frena sin «publicar igual» y ofrece pedirle el arreglo a la IA. Recomendé que Iridium le ponga la marca de internet al instalador; lo decidís en Q-451. Hace falta una pieza nueva, la tira de capturas (paso 6).
 
+**2026-12-07, las maquetas y la tira de capturas** (avance solo): en Diseño, cuatro pantallas de la Tienda (`tienda.html`, `tienda-vacia.html`, `tienda-app.html` y `tienda-publicar.html`), con la Tienda como quinta sección del inicio. En la ficha de una app, la tira de capturas se desplaza de costado y un clic abre la grande sobre la app oscurecida, con ← y → para pasar y Esc para cerrar; **Instalar** recorre «Bajando N %», «Comprobando…», «Instalando…» e «Instalada» con **Abrir**, y el `…` tiene Poner al día y Sacar de la tienda con su confirmación. Publicar se ve con el instalador que frena: Publicar apagado con la razón al lado, **Pedir a la IA que lo saque** y los avisos plegados. La tira es una pieza nueva del sistema (PZ-19, en las dos hojas de piezas, con `--alto-captura` y `--alto-captura-chica`); su versión chica, la de Publicar, se ordena arrastrando y saca con la ✕. «Instalada» y «La armás en esta PC» van en gris, no en verde: el color queda para lo que espera o falla. Las mirás junto con la UX en Q-451.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -43,7 +45,7 @@
 - [x] Aprobar la definición: la Tienda se ve en la Iridium de todos (T-182, Q-433, D-303)
 - [x] Diseñar cómo se publica con vista previa y cómo se ve la Tienda (T-182)
 - [ ] Aprobar la UX y si Iridium le pone la marca de internet al instalador (T-182, Q-451)
-- [ ] La maqueta de la Tienda y la tira de capturas, la pieza nueva (T-182, mediano, sola)
+- [x] La maqueta de la Tienda y la tira de capturas, la pieza nueva (T-182, mediano, sola)
 - [x] Escribir el diseño técnico: la ficha del catálogo, el repaso y la instalación (T-182, D-295)
 - [x] Elegir cómo se repasan las versiones nuevas: en el script de publicar de cada app (T-182, Q-435, D-304)
 - [ ] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)

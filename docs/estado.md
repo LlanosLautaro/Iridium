@@ -49,10 +49,11 @@
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, hecha (se prueba en Q-448); sigue DE-I2, la grabada y los cortes | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, D-309; se prueba en Q-445) | en curso |
-| Tienda (`modulos/tienda/estado.md`) | sección | 4. UX: escrita (`ux.md`), espera Q-451; mientras, el repaso y el catálogo sin pantallas van solos | pendiente |
+| Tienda (`modulos/tienda/estado.md`) | sección | 4. UX: escrita (`ux.md`) con sus maquetas y la tira de capturas (PZ-19), espera Q-451; mientras, el repaso y el catálogo sin pantallas van solos | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, las maquetas de la Tienda (avance solo, T-182):** en Diseño están la Tienda, una app con sus capturas (pasan de costado y se abren grandes, con las flechas), Instalar con en qué va, Sacar con su confirmación, y Publicar con la vista previa y el repaso frenando. Las capturas en fila son una pieza nueva del sistema. Las mirás junto con la UX en Q-451.
 **2026-12-07, cómo se ve la Tienda (avance solo, T-182):** la UX está escrita: la Tienda es la quinta sección del inicio, cada app con su ficha y **Instalar**, que avisa antes qué va a mostrar Windows; publicar va en Ajustes › Este proyecto, con una vista previa de la ficha y el repaso de privacidad al lado, que frena sin «publicar igual». Lo apruebas, y eliges si Iridium le pone la marca de internet al instalador, en Q-451.
 **2026-12-07, editar un enlace en Ideas (avance solo, T-219):** con clic derecho › Editar, un enlace para revisar se abre en su lugar con el título y lo que escribiste; Enter guarda y cierra. La miniatura del sitio y lo que anotó la IA quedan como estaban; si borras el título, vuelve el del sitio. Lo probás en Q-446.
 **2026-12-07, Novedades con lo del cartel (avance solo, T-214, D-309):** la sección Novedades de cada proyecto ya no es una lista de commits: muestra lo mismo que el cartel «Mientras no estabas» de ese proyecto (lo que la IA avanzó sola, lo que dejó, la app que se armó sola), de los últimos 7 días, con todo el ancho y sin irse al tocar Listo. Lo nuevo sale resaltado con el punto. Lo probás en Q-445.
@@ -217,7 +218,7 @@
   - [ ] Si volvés al plan de 20 USD, el texto dice «con tu plan Pro» y los números no se mezclan con los de Max
 - **Q-451 — ¿La Tienda va como está en su UX, con Iridium poniéndole la marca de internet al instalador?**
   Tipo: decisión · frena · Frente: Tienda
-  Contexto: La UX está en `modulos/tienda/ux.md`: la Tienda como quinta sección del inicio (Ctrl+5), Publicar en Ajustes › Este proyecto con una vista previa que muestra la ficha como se va a ver y el repaso al lado, y la ficha que avisa antes de Instalar qué va a mostrar Windows. Falta tu visto bueno y una elección: si Iridium le pone la marca de internet al instalador (`ux.md` › La marca de internet).
+  Contexto: La UX está en `modulos/tienda/ux.md` y se ve en Diseño, en las maquetas de la Tienda (la lista, una app con sus capturas e Instalar, y Publicar con el repaso): la Tienda como quinta sección del inicio (Ctrl+5), Publicar en Ajustes › Este proyecto con una vista previa que muestra la ficha como se va a ver y el repaso al lado, y la ficha que avisa antes de Instalar qué va a mostrar Windows. Falta tu visto bueno y una elección: si Iridium le pone la marca de internet al instalador (`ux.md` › La marca de internet).
   Opciones: A) Así, con la marca: Windows revisa el instalador como si lo bajaras del navegador y muestra «Windows protegió su PC» la primera vez (un clic más, avisado en la ficha) (recomendada: Iridium no se salta la protección de Windows con apps sin firma) · B) Así, sin la marca: se instala con un clic, sin el cartel de Windows, pero Windows no revisa lo que baja Iridium · C) Quiero cambiar algo de la UX (decime qué)
 
 ## Próximo paso

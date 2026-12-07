@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Publicar en la tienda</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="tienda.css">
+</head>
+<body data-marco="proyecto">
+<main class="seccion">
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical">
+          <a class="pestana" href="ajustes.html">IA</a>
+          <a class="pestana" href="ajustes.html">Apariencia</a>
+          <a class="pestana" href="ajustes.html">Proyectos</a>
+          <a class="pestana elegida">Este proyecto</a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="tienda.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <h3>Este proyecto</h3>
+        <div class="ajuste"><div class="que">Actualización automática<span>Arma Alfa sola cuando tiene cambios y está cerrada, sin IA y sin gastar uso</span></div><div class="control"><label class="interruptor"><input type="checkbox" checked>Prendida</label><span class="expl">Armó la 1.3.0 el 2 de diciembre</span></div></div>
+        <div class="ajuste"><div class="que">En la tienda<span>Que otras personas con Iridium vean Alfa y la instalen</span></div><div class="control"><button class="boton secundario" data-velo="velo-publicar">Publicar en la tienda</button><span class="expl">Otros casos: «Publicada el 5 de diciembre · la ven todas las Iridium» con Poner al día y Sacar de la tienda; o, si Alfa no publica sus versiones, «Su IA lo puede preparar» con Pedir a la IA que lo prepare.</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="velo" id="velo-publicar" data-se-cierra>
+    <div class="ventana publicar" role="dialog" aria-labelledby="publicar-t">
+      <header><h2 id="publicar-t">Publicar Alfa en la tienda</h2><button class="boton solo-icono" data-velo="velo-publicar" aria-label="Cerrar"><i data-ic="cerrar"></i></button></header>
+      <div class="medio">
+        <div class="editar-ficha">
+          <h3>Lo que sale</h3>
+          <label>Nombre<input class="campo" value="Alfa" maxlength="60"></label>
+          <label>Descripción<textarea class="area" rows="3" maxlength="300">Ordena las fotos de la cámara por fecha y lugar</textarea><span class="cuenta-letras">47 de 300</span></label>
+          <label>Capturas<span class="con-agregar"><span class="tira-capturas chica"><span class="captura" draggable="true" title="Arrastrá para ordenar"><div class="muestra m1"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="quitar" aria-label="Sacar la captura 1"><i data-ic="cerrar"></i></button></span><span class="captura" draggable="true" title="Arrastrá para ordenar"><div class="muestra m2"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><button class="quitar" aria-label="Sacar la captura 2"><i data-ic="cerrar"></i></button></span><span class="captura" draggable="true" title="Arrastrá para ordenar"><div class="muestra m3"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i></div></div><button class="quitar" aria-label="Sacar la captura 3"><i data-ic="cerrar"></i></button></span></span><button class="boton sin-fondo chico" data-abre="menu-agregar"><i data-ic="mas"></i>Agregar</button></span><span class="expl">Mejor con datos de muestra, sin tus cosas. Hasta 6.</span></label>
+          <label>Qué cambió<textarea class="area" rows="3" placeholder="Opcional; no son los commits">Ahora agrupa por lugar aunque la foto no tenga fecha.</textarea></label>
+        </div>
+        <div>
+          <h3>Así se ve en la Tienda</h3>
+          <div class="asi-se-ve"><div class="ficha-app">
+        <div class="cab-app">
+          <span class="icono-app grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M9 6l1.5-2h3L15 6"/></svg></span>
+          <div class="textos">
+            <h1>Alfa</h1>
+            <span class="descripcion">Ordena las fotos de la cámara por fecha y lugar</span>
+            <span class="version">Versión 1.3.0 · 2 de diciembre · 84 MB · la publica usuario</span>
+          </div>
+          <div class="acciones-app"><button class="boton principal" tabindex="-1"><i data-ic="descargar"></i>Instalar</button></div>
+        </div>
+        <div class="tira-capturas" data-app="Alfa"><button class="captura" aria-label="Captura 1 de Alfa"><div class="muestra m1"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></button><button class="captura" aria-label="Captura 2 de Alfa"><div class="muestra m2"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></button><button class="captura" aria-label="Captura 3 de Alfa"><div class="muestra m3"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i></div></div></button><button class="captura" aria-label="Captura 4 de Alfa"><div class="muestra m4"><div class="lado"><span></span><span></span><span></span><span></span></div><div class="area"><i></i><i></i><i></i><i></i></div></div></button></div>
+        <div class="cambio"><h2>Qué cambió</h2><p>Ahora agrupa por lugar aunque la foto no tenga fecha.</p></div>
+        <div class="recuadro aviso"><i data-ic="aviso"></i><div class="cuerpo-recuadro"><strong>No está firmada</strong><span>Al instalarla, Windows muestra «Windows protegió su PC»: tocá «Más información» y «Ejecutar de todas formas». Se instala solo para tu usuario y se pone al día sola.</span></div></div>
+      </div></div>
+        </div>
+      </div>
+      <section class="repaso" aria-live="polite">
+        <h3>Repaso de privacidad</h3>
+        <div class="linea-repaso limpio"><span class="marca-repaso"><i data-ic="ok"></i></span><span>La ficha y qué cambió</span><span class="que-encontro">sin nada</span><span></span></div>
+        <div class="linea-repaso frena"><span class="marca-repaso"><i data-ic="cerrar"></i></span><span>El instalador 1.3.0</span><span class="que-encontro"><b class="palabra">frena</b> · la carpeta de tu usuario · 3 veces · out/main/index.js</span><span></span></div>
+        <div class="linea-repaso avisa"><span class="marca-repaso"><i data-ic="aviso"></i></span><span>Las capturas (texto leído)</span><span class="que-encontro"><b class="palabra">avisa</b> · un nombre de proyecto · captura-2</span><button class="boton solo-icono chico" data-pliega="det-capturas" aria-expanded="false" aria-label="Ver detalle"><i data-ic="abajo"></i></button></div>
+        <ul class="detalle-repaso" id="det-capturas" hidden><li>Captura 2: el nombre de uno de tus proyectos, arriba a la izquierda. Cambiala por una con datos de muestra o dejala si es a propósito.</li></ul>
+        <div class="linea-repaso avisa"><span class="marca-repaso"><i data-ic="aviso"></i></span><span>Lo de terceros (2)</span><span class="que-encontro"><b class="palabra">avisa</b> · rutas de quien armó las dependencias</span><button class="boton solo-icono chico" data-pliega="det-terceros" aria-expanded="false" aria-label="Ver detalle"><i data-ic="abajo"></i></button></div>
+        <ul class="detalle-repaso" id="det-terceros" hidden><li>node_modules/sharp · una ruta de la PC de quien lo armó</li><li>node_modules/better-sqlite3 · una ruta de la PC de quien lo armó</li></ul>
+        <p class="no-ve">No ve: el texto comprimido en programas de terceros ni lo que la app baje después.</p>
+      </section>
+      <footer>
+        <button class="boton secundario">Pedir a la IA que lo saque</button>
+        <button class="boton sin-fondo">Repasar de nuevo</button>
+        <span class="derecha"><span class="razon">El instalador frena: hace falta una versión nueva</span><button class="boton sin-fondo" data-velo="velo-publicar">Cancelar</button><button class="boton principal" disabled title="El instalador frena: hace falta una versión nueva">Publicar</button></span>
+      </footer>
+    </div>
+    <div class="menu" id="menu-agregar">
+      <button><i data-ic="archivo"></i>Desde un archivo…</button>
+      <button><i data-ic="diseno"></i>Desde una maqueta de Diseño</button>
+    </div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Iridium" data-detalle=""></template>
+<script src="../piezas.js"></script>
+<script src="tienda.js"></script>
+</body>
+</html>

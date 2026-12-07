@@ -41,6 +41,7 @@ El juego del rediseño, con lo que reemplaza de hoy. La regla general: **se sepa
 | PZ-15 — Camino | hecho, el que sigue, te espera, en pausa, descartado, lo que viene, sin entender, rama, plegado | — (nueva, frente Mapa, MA-I2; sale de la maqueta `mapa-b.html`) | Mapa |
 | PZ-16 — Ficha | archivo, foto, no va, en un mensaje mandado | `.sobre-skill` y `.citado` del compositor, al construir Paridad (nueva, frente Paridad, paso 6; sale de las maquetas `paridad-*.html`) | la conversación |
 | PZ-17 — Vista previa de un enlace | con imagen, sin imagen, al pasar | — (nueva, frente Ideas, T-76) | Ideas (la nota de una idea) |
+| PZ-19 — Tira de capturas | con capturas, cargando, al pasar, ampliada (con ← →, la cuenta y Esc), chica para editar (con la ✕ y la que se arrastra) | — (nueva, frente Tienda, T-182; sale de las maquetas `tienda-*.html`) | la Tienda (la ficha de una app) y la vista previa de Publicar |
 
 PZ-11 y PZ-12 no estaban en la tabla de `definicion.md`: aparecieron al mirar las pantallas (el árbol se arma tres veces y el markdown, dos) y se suman ahí.
 
