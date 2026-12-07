@@ -85,7 +85,7 @@ test('Nuevo proyecto ofrece el tipo; una herramienta lo dice en la tarjeta (TP-H
   const tipos = cuadro.getByRole('radiogroup', { name: 'Tipo' })
   await expect(tipos.getByRole('radio')).toHaveCount(3)
   await expect(tipos.getByRole('radio', { name: /^App/ })).toBeChecked()
-  await expect(tipos).toContainText('La usás solo vos, para una tarea tuya.')
+  await expect(tipos).toContainText('La usas solo tú, para una tarea tuya.')
   await cuadro.getByRole('textbox', { name: 'Nombre' }).fill('Delta')
   // Con las flechas del teclado, como cualquier elección; Enter crea.
   await tipos.getByRole('radio', { name: /^App/ }).focus()
@@ -168,7 +168,7 @@ test('Nuevo proyecto y el grupo Tipo se usan con el teclado y el lector de panta
   await win.getByRole('button', { name: 'Nuevo proyecto' }).click()
   const cuadro = win.getByRole('dialog', { name: 'Nuevo proyecto' })
   const herramienta = cuadro.getByRole('radio', { name: 'Herramienta personal', exact: true })
-  await expect(herramienta).toHaveAccessibleDescription('La usás solo vos, para una tarea tuya.')
+  await expect(herramienta).toHaveAccessibleDescription('La usas solo tú, para una tarea tuya.')
   await win.keyboard.type('Delta')
   await win.keyboard.press('Tab')
   await expect(cuadro.getByRole('radio', { name: 'App', exact: true })).toBeFocused()

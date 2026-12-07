@@ -189,7 +189,7 @@ function ConfirmarEliminar({
         <div id="eliminar-comentario-d">
           <p>«{c.texto.length > 120 ? `${c.texto.slice(0, 120)}…` : c.texto}»</p>
           <p>
-            El comentario y su captura van a la papelera de Windows: si te arrepentís, se recuperan de ahí.
+            El comentario y su captura van a la papelera de Windows: si te arrepientes, se recuperan de ahí.
           </p>
         </div>
         {error && (

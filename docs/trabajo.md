@@ -1134,8 +1134,9 @@ En Ideas, un enlace no se puede editar: el clic lo abre en el navegador. Sumar �
 Hecho el 2026-12-07: «Editar» en el menú del enlace lo abre en su lugar con el título en la primera línea y lo que escribiste debajo; Enter guarda y cierra. Lo que sumó la IA y la vista previa quedan como estaban; sin título, vuelve el del sitio. Se prueba en Q-446.
 
 ## T-220 — Sacar el voseo que queda en la app
-Estado: pendiente · Fecha: 2026-12-07 · Origen: R-163 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-07 · Origen: R-163 · Tamaño: mediano, sola
 Con T-217 apareció que el voseo sigue en textos de la app y de otras maquetas, pese a D-110 (R-29, R-163, R-165): unas 20 pantallas en src/renderer (Conversación, Paralelo, Enjambre, Diseño, Ajustes › IA, Capacidades, Avance solo, Notificaciones…) y maquetas como bandeja, ancho-chico, pulido, git y las del celular («probá», «arrastrás», «querés», «preferís»). Pasarlas a «tú» y sumar una prueba que marque las formas de voseo más comunes en los textos visibles (no en los comentarios), así no vuelve.
+Hecho el 2026-12-07: unas 210 palabras en 48 archivos de la app (pantallas, avisos y errores, la extensión, y también los pedidos que Iridium cita o manda a la IA: avance solo, en paralelo, Diseño, Revisión, Ponerse al día) y 71 en 28 maquetas. Quedan a propósito «Escribí …» de la IA hablando de sí en pasado y dos ideas de muestra del usuario. Los mensajes de la Revisión ya mandados se siguen reconociendo con su «cerralo». La prueba `tests/t220-voseo.test.ts` recorre la app, el celular, la extensión y las maquetas sin los comentarios y marca el presente («podés»), los imperativos («probá») y los con pronombre («pedile»), y «vos».
 
 ## T-221 — Arreglar cuatro pruebas e2e que fallan desde antes
 Estado: pendiente · Fecha: 2026-12-07 · Origen: DE-I1 · Tamaño: mediano, sola

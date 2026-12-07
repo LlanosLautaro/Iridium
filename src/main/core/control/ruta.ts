@@ -75,7 +75,7 @@ export const reglaRuta: Regla = (a) => {
             regla: 'ruta',
             archivo: 'docs/trabajo.md',
             linea: item.linea + 1,
-            texto: `${c} originó el frente ${fila.nombre}, que está \`hecho\`, y sigue \`${item.estado}\`: pasalo a \`hecho\` (o a \`descartado\` con el motivo)`,
+            texto: `${c} originó el frente ${fila.nombre}, que está \`hecho\`, y sigue \`${item.estado}\`: pásalo a \`hecho\` (o a \`descartado\` con el motivo)`,
           })
       }
     const ruta = leerRuta(e.texto)
@@ -110,7 +110,7 @@ export const reglaRuta: Regla = (a) => {
           regla: 'ruta',
           archivo: 'docs/trabajo.md',
           linea: item.linea + 1,
-          texto: `${item.codigo} está \`${item.estado}\` en el frente ${fila?.nombre ?? nombreDeModulo(e.texto, carpeta)} y su ruta no lo nombra: sumalo a \`${e.ruta}\` › Ruta como un paso \`[ ]\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario)`,
+          texto: `${item.codigo} está \`${item.estado}\` en el frente ${fila?.nombre ?? nombreDeModulo(e.texto, carpeta)} y su ruta no lo nombra: súmalo a \`${e.ruta}\` › Ruta como un paso \`[ ]\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario)`,
         })
     const lineas = e.texto.split(/\r?\n/)
     const revisar = (ps: PasoRuta[]) => {
@@ -155,7 +155,7 @@ export const reglaRuta: Regla = (a) => {
         regla: 'ruta',
         archivo: e.ruta,
         linea: sigue.linea,
-        texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: dejá la \`Q-n\` con lo que le pedís y nombrala en el paso, o marcalo \`sola\` si no hace falta (partilo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
+        texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
       })
   }
   for (const [c, pasos] of pasosDe) {
@@ -167,7 +167,7 @@ export const reglaRuta: Regla = (a) => {
         regla: 'ruta',
         archivo: ultimo.archivo,
         linea: ultimo.linea,
-        texto: `${c} está hecho en la ruta y sigue \`${item.estado}\` en \`trabajo.md\`: pasalo a \`hecho\`, o nombrá lo que le falta en un paso sin marcar`,
+        texto: `${c} está hecho en la ruta y sigue \`${item.estado}\` en \`trabajo.md\`: pásalo a \`hecho\`, o nombra lo que le falta en un paso sin marcar`,
       })
   }
   return avisos

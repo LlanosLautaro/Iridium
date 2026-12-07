@@ -63,7 +63,7 @@ export const CERRAR_QUIETA_MS = 5 * 60_000
 
 /** Lo que se suma a la instrucción con otra IA trabajando en el mismo proyecto (D-274 › 9). */
 export const INSTRUCCION_OTRA_IA =
-  'Otra IA trabaja en paralelo en este proyecto: si una prueba falla por tiempo, volvé a correr solo esa antes de buscar el error.'
+  'Otra IA trabaja en paralelo en este proyecto: si una prueba falla por tiempo, vuelve a correr solo esa antes de buscar el error.'
 
 /** Lo que el avance solo deja afuera por las copias (D-254 › 10). */
 export interface FueraDelAvance {
@@ -79,8 +79,8 @@ export type CopiaVista = CopiaParalelo
 /** Lo que se le dice a la IA de una copia (D-254 › 3). */
 export function instruccionDeCopia(c: Copia): string {
   return (
-    `Trabajás en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
-    'otras IA: seguí «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
+    `Trabajas en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
+    'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
     '`estado.md` del frente y cada turno cierra con un commit). ' +
     INSTRUCCION_OTRA_IA
   )
@@ -88,7 +88,7 @@ export function instruccionDeCopia(c: Copia): string {
 
 /** El primer mensaje de la conversación del frente; Continuar manda lo mismo sin lo de las dependencias. */
 export function mensajeDeCopia(c: Copia, nueva: boolean): string {
-  const base = `En paralelo: seguí con el Próximo paso del frente ${c.frente} (\`docs/modulos/${c.frente}/estado.md\`).`
+  const base = `En paralelo: sigue con el Próximo paso del frente ${c.frente} (\`docs/modulos/${c.frente}/estado.md\`).`
   return nueva ? `${base} ${LINEA_DEPENDENCIAS}` : base
 }
 
@@ -417,7 +417,7 @@ export class Paralelo {
     const c = this.deQuien(carpeta)
     if (!c) throw new Error('Esa copia no existe')
     if (this.d.trabajando(c.carpeta))
-      throw new Error('La IA del frente está trabajando: frenala o esperá a que termine')
+      throw new Error('La IA del frente está trabajando: frénala o espera a que termine')
     await this.enFila(c.proyecto, async () => {
       // El proyecto solo avanza con su IA quieta; si trabaja, lo sin juntar lo dice `borrarCopia`.
       if (!descartar && !this.d.trabajando(c.proyecto)) {

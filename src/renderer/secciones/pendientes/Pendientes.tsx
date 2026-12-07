@@ -181,7 +181,7 @@ export function ListaPendientes({
               Para probar con el uso <span className="cuenta">{aProbar.length}</span>
             </summary>
             <p className="nota-grupo">
-              Las aprobaste provisionalmente: la IA siguió como si anduvieran. Contestalas cuando las pruebes;
+              Las aprobaste provisionalmente: la IA siguió como si anduvieran. Contéstalas cuando las pruebes;
               lo que falle vuelve como trabajo del frente.
             </p>
             <div className="preguntas">

@@ -19,9 +19,9 @@ const PREGUNTAS = (a: number, b: number) => [
 ]
 
 const PRUEBA = (n: number) => [
-  `- **Q-${n} — Probá la página**`,
+  `- **Q-${n} — Prueba la página**`,
   '  Tipo: prueba',
-  '  Contexto: abrí index.html con doble clic. Fijate:',
+  '  Contexto: abre index.html con doble clic. Fíjate:',
   '  - [ ] Se abre sin errores y se lee bien',
   '  - [ ] Están los productos con sus precios',
   '  - [ ] Los colores son los que elegiste',

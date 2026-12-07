@@ -502,7 +502,7 @@ function Remoto({
               disabled={quedarme.porQueNo !== null}
               title={
                 quedarme.porQueNo ??
-                `Muestra los archivos que cambiaron esta PC y ${donde} a la vez; de cada uno elegís el tuyo o el de la nube, y se junta y se sube.`
+                `Muestra los archivos que cambiaron esta PC y ${donde} a la vez; de cada uno eliges el tuyo o el de la nube, y se junta y se sube.`
               }
               onClick={quedarme.elegir}
             >

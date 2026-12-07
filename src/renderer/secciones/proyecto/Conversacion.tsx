@@ -985,8 +985,8 @@ function BotonApagar() {
         aria-pressed="true"
         title={
           apaga
-            ? 'Iridium apaga la PC cuando la IA termine. Tocalo para que no la apague.'
-            : 'Iridium se cierra cuando la IA termine. Tocalo para que no se cierre.'
+            ? 'Iridium apaga la PC cuando la IA termine. Tócalo para que no la apague.'
+            : 'Iridium se cierra cuando la IA termine. Tócalo para que no se cierre.'
         }
         onClick={() =>
           void (apaga ? window.iridium.ponerApagar(false) : window.iridium.ponerCerrarAlTerminar(false))

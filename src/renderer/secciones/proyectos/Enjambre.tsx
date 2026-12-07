@@ -85,7 +85,7 @@ export function BotonEnjambre({ avisar }: { avisar: (a: AvisoGrilla) => void }) 
         className={`boton secundario enjambre${activo ? ' activo' : ''}`}
         title={
           activo
-            ? 'El enjambre está trabajando: tocá para ver cómo va o cerrarlo'
+            ? 'El enjambre está trabajando: toca para ver cómo va o cerrarlo'
             : 'Lanzar el avance solo en todos tus proyectos a la vez'
         }
         aria-haspopup="dialog"
@@ -191,7 +191,7 @@ function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: Es
         </label>
         <p className="nota" id="enjambre-nota">
           De {TOPE.minimo} a {TOPE.maximo}. Con más, el período de 5 horas se gasta más rápido. Respeta el uso
-          que dejás libre, el proyecto que estás usando y lo que apagaste.
+          que dejas libre, el proyecto que estás usando y lo que apagaste.
         </p>
         {error && (
           <p className="senal rojo" role="alert">
@@ -257,7 +257,7 @@ function CartelCorriendo({
         <h2 id="enjambre-t">¿Cerrar el enjambre?</h2>
         <p id="enjambre-d">
           Está trabajando con {estado.trabajando} de {estado.tope} IA a la vez y tomó {pasos(estado.tomados)}.
-          Si lo cerrás, se detienen todas sus sesiones; lo que alcanzaron a hacer queda en cada proyecto.
+          Si lo cierras, se detienen todas sus sesiones; lo que alcanzaron a hacer queda en cada proyecto.
         </p>
         {error && (
           <p className="senal rojo" role="alert">

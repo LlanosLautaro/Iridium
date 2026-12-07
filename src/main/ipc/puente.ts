@@ -1876,7 +1876,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Commit y subir, y Sincronizar (D-159): no mientras la IA trabaja en el proyecto (guardaría su trabajo a medias).
   const ocupadaLaIa = {
     tipo: 'error',
-    mensaje: 'La IA está trabajando en este proyecto: esperá a que termine.',
+    mensaje: 'La IA está trabajando en este proyecto: espera a que termine.',
   } as const
   const anotarSincronia = (carpeta: string, r: ResultadoGit) => {
     if (r.tipo === 'ok')
@@ -2104,7 +2104,7 @@ export function registrarPuente(s: Servicios): Puente {
     const lista = await listarDiseno(r)
     if (!carpeta || !lista?.includes(pedido.maqueta)) throw new Error('Esa maqueta ya no está')
     const letra = proximaLetra(versionesDe(pedido.maqueta, lista))
-    if (!letra) throw new Error('Esa maqueta ya tiene 26 versiones: quedate con una antes de pedir otra')
+    if (!letra) throw new Error('Esa maqueta ya tiene 26 versiones: quédate con una antes de pedir otra')
     const version = `${carpeta}${letra}.html`
     return { texto: pedidoOtraVersion(pedido.maqueta, version), archivo: version }
   })
@@ -2200,7 +2200,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.planEliminarProyecto, async (_, ruta: unknown): Promise<ResultadoPlanEliminar> => {
     const r = await deLaRaiz(ruta)
     if (trabajando(r))
-      return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frenala primero.' }
+      return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
     const p = await prepararEliminacion(await raiz(), r, undefined)
     if (!p.ok) return { tipo: 'error', mensaje: p.mensaje }
     const plan = await medirRegenerables(p.ruta, p.plan)
@@ -2214,7 +2214,7 @@ export function registrarPuente(s: Servicios): Puente {
     if (!plan)
       return { tipo: 'error', mensaje: 'Primero hay que revisar la carpeta: vuelve a elegir Eliminar.' }
     if (trabajando(r))
-      return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frenala primero.' }
+      return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
     s.registro.escribir(`Eliminar: ${basename(r)}`)
     return ficha(await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
   })

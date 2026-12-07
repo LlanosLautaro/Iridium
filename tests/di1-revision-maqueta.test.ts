@@ -104,7 +104,7 @@ describe('es una maqueta', () => {
       captura: 'R-1.png',
       maqueta: 'docs/diseno/pantallas/lista.html',
     })
-    expect(m).toContain('Dónde: la maqueta docs/diseno/pantallas/lista.html (corregila ahí, no en el código)')
+    expect(m).toContain('Dónde: la maqueta docs/diseno/pantallas/lista.html (corrígela ahí, no en el código)')
     expect(leerMensaje(m)).toEqual({ codigo: 'R-1', texto: 'más grande', archivo: null })
   })
 

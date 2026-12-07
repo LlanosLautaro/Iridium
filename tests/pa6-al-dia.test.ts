@@ -79,9 +79,9 @@ describe('lo que se calcula sin disco', () => {
   it('la instrucción, con uno y con varios', () => {
     expect(instruccionPonerseAlDia([])).toBeNull()
     expect(instruccionPonerseAlDia(['biblioteca'])).toBe(
-      'Se juntó el frente en paralelo biblioteca con el proyecto: al empezar, pasá a «En qué estamos ahora» del ' +
-        '`estado.md` general lo que cerró (`docs/modulos/biblioteca/estado.md` › En qué estamos) y poné al día su ' +
-        'fila en «Módulos»; seguí «En una copia en paralelo» del framework.',
+      'Se juntó el frente en paralelo biblioteca con el proyecto: al empezar, pasa a «En qué estamos ahora» del ' +
+        '`estado.md` general lo que cerró (`docs/modulos/biblioteca/estado.md` › En qué estamos) y pon al día su ' +
+        'fila en «Módulos»; sigue «En una copia en paralelo» del framework.',
     )
     const varios = instruccionPonerseAlDia(['biblioteca', 'avisos', 'galeria'])
     expect(varios).toContain(
@@ -255,7 +255,7 @@ describe('el chat del proyecto se pone al día (D-254 › 7)', () => {
     await p.alTerminarTurno(c.carpeta)
     expect(await p.instruccion(alfa)).toContain('Se juntó el frente en paralelo biblioteca')
     // La de la copia sigue siendo la suya.
-    expect(await p.instruccion(c.carpeta)).toContain('Trabajás en una copia del proyecto')
+    expect(await p.instruccion(c.carpeta)).toContain('Trabajas en una copia del proyecto')
     // El chat del proyecto pasa lo cerrado al estado.md general y lo commitea (un minuto después).
     await escribir(alfa, 'docs/estado.md', '# Estado\n\nBiblioteca: la lista.\n')
     const despues = new Date(Date.now() + 60_000).toISOString()

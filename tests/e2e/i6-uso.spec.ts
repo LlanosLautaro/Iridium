@@ -80,7 +80,7 @@ test('el uso en la barra de estado, con su detalle; se actualiza con cada respue
   // 61 % y van poco más de 4 días: el día 5, unos 12 % por día; quedan 39 % para 3 días (13 % por día): alcanza.
   await expect(detalle.locator('.ritmo')).toContainText('12 % por día')
   // R-134: dice lo usado y en cuánto tiempo, para que el promedio no parezca otro número de la semana.
-  await expect(detalle.locator('.ritmo')).toContainText(/Llevás\s61\s%\sen\sel\sdía\s5\sde\s7/)
+  await expect(detalle.locator('.ritmo')).toContainText(/Llevas\s61\s%\sen\sel\sdía\s5\sde\s7/)
   await expect(detalle.locator('.ritmo')).toContainText('llegas al reinicio')
   await win.screenshot({ path: 'test-results/i6-uso.png' })
   await win.keyboard.press('Escape')

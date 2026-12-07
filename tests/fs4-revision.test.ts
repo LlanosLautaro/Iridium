@@ -136,13 +136,13 @@ describe('la fila con la revisión (D-193)', () => {
       }),
     })
     expect(texto).toBe(
-      'Avance solo: revisión. Revisá, sin hacer el trabajo, ideas nuevas sin evaluar: T-7, T-8; pasos sin tamaño ' +
+      'Avance solo: revisión. Revisa, sin hacer el trabajo, ideas nuevas sin evaluar: T-7, T-8; pasos sin tamaño ' +
         'en Orden (2); trabajos del Núcleo sin tamaño: T-3; frentes sin nada por hacer en su ruta: Diseño; ' +
         'trabajo aprobado sin lugar en la ruta de su frente: Ideas (T-76, T-83).',
     )
     expect(
       textoDe({ tipo: 'paso', paso: paso({ frente: 'Núcleo', carpeta: '', codigo: 'T-1', texto: 'Algo' }) }),
-    ).toBe('Avance solo: seguí con T-1 «Algo» del Núcleo (`docs/trabajo.md`, chico).')
+    ).toBe('Avance solo: sigue con T-1 «Algo» del Núcleo (`docs/trabajo.md`, chico).')
   })
 })
 
@@ -299,7 +299,7 @@ describe('AvanceSolo con la revisión', () => {
     const { a, archivo, arrancados, terminar, pasar } = armar(revs, [paso()])
     await a.mirar()
     expect(arrancados).toEqual([
-      expect.stringContaining('Avance solo: revisión. Revisá, sin hacer el trabajo'),
+      expect.stringContaining('Avance solo: revisión. Revisa, sin hacer el trabajo'),
     ])
     expect((await archivo.leer()).momentos[0]).toMatchObject({
       proyecto: { ruta: 'C:\\P\\Alfa', nombre: 'Alfa', preguntas: [] },
@@ -317,7 +317,7 @@ describe('AvanceSolo con la revisión', () => {
     revs[0] = { ...r0, ideas: [...r0.ideas, 'T-99'] }
     await a.mirar()
     expect(arrancados[2]).toContain(
-      'Avance solo: revisión. Revisá, sin hacer el trabajo, ideas nuevas sin evaluar: T-99.',
+      'Avance solo: revisión. Revisa, sin hacer el trabajo, ideas nuevas sin evaluar: T-99.',
     )
   })
 

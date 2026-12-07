@@ -47,7 +47,7 @@ export function tieneFramework(readme: string | null): boolean {
 }
 
 export const ENCABEZADO_CONTROL =
-  'El control de Iridium encontró esto mal escrito; corregilo y no hagas nada más:'
+  'El control de Iridium encontró esto mal escrito; corrígelo y no hagas nada más:'
 
 /** El mensaje que se le devuelve a la IA al terminar su turno. */
 export function mensajeDelControl(avisos: readonly Aviso[]): string {

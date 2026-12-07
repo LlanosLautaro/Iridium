@@ -11,7 +11,7 @@ export const DATOS_TIPO: Record<TipoProyecto, { nombre: string; corto: string; e
   herramienta: {
     nombre: 'Herramienta personal',
     corto: 'herramienta',
-    explicacion: 'La usás solo vos, para una tarea tuya.',
+    explicacion: 'La usas solo tú, para una tarea tuya.',
   },
   juego: {
     nombre: 'Juego',
@@ -70,5 +70,5 @@ export function avisoAlCambiarTipo(
 /** El pedido que queda citado en la conversación del proyecto con **Pedírselo a la IA** (D-196). */
 export function pedidoAlCambiarTipo(nombre: string, tipo: TipoProyecto): string {
   const que = tipo === 'herramienta' ? 'herramienta personal' : tipo === 'juego' ? 'juego' : 'app'
-  return `${nombre} pasó a ${que}: revisá los hitos ya hechos con ese tipo (el portón del 9, los huecos aceptados que ya no hagan falta) y escribí en la tabla de hitos de \`estado.md\` el nombre del hito 9 que le corresponde.`
+  return `${nombre} pasó a ${que}: revisa los hitos ya hechos con ese tipo (el portón del 9, los huecos aceptados que ya no hagan falta) y escribe en la tabla de hitos de \`estado.md\` el nombre del hito 9 que le corresponde.`
 }

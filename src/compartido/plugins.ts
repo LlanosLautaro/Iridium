@@ -720,8 +720,8 @@ export function palabraDeEstado(p: Pick<PluginVista, 'estado' | 'nuevo' | 'motiv
 export function textoArreglo(p: Pick<PluginVista, 'carpeta' | 'nombre' | 'estado' | 'motivo'>): string {
   const carpeta = `${CARPETA_PLUGINS}/${p.carpeta}/`
   if (p.estado === 'otra-version')
-    return `El plugin «${p.nombre}» (\`${carpeta}\`) ${p.motivo ?? 'pide otra versión del contrato'}. Ponelo al día con la versión ${CONTRATOS.at(-1)} del contrato, como dice \`referencias/plugins.md\` del framework.`
+    return `El plugin «${p.nombre}» (\`${carpeta}\`) ${p.motivo ?? 'pide otra versión del contrato'}. Ponlo al día con la versión ${CONTRATOS.at(-1)} del contrato, como dice \`referencias/plugins.md\` del framework.`
   if (p.estado === 'fallo' || p.estado === 'prendido')
-    return `El plugin «${p.nombre}» (\`${carpeta}\`) falla al correr: ${p.motivo ?? 'no respondió'}. El detalle está en el registro de Iridium de hoy. Arreglá su \`plugin.js\` como dice \`referencias/plugins.md\` del framework; al guardarlo, Iridium lo vuelve a probar.`
-  return `El plugin «${p.nombre}» (\`${carpeta}\`) no carga: ${p.motivo ?? 'la ficha está mal escrita'}. Arreglá su \`plugin.json\` como dice \`referencias/plugins.md\` del framework.`
+    return `El plugin «${p.nombre}» (\`${carpeta}\`) falla al correr: ${p.motivo ?? 'no respondió'}. El detalle está en el registro de Iridium de hoy. Arregla su \`plugin.js\` como dice \`referencias/plugins.md\` del framework; al guardarlo, Iridium lo vuelve a probar.`
+  return `El plugin «${p.nombre}» (\`${carpeta}\`) no carga: ${p.motivo ?? 'la ficha está mal escrita'}. Arregla su \`plugin.json\` como dice \`referencias/plugins.md\` del framework.`
 }

@@ -37,7 +37,7 @@ function comentario(numero: number, cambios: Partial<Parameters<typeof armarCome
   return armarComentario({
     numero,
     id: `id-${numero}-abcdefgh`,
-    texto: 'el botón queda muy pegado al título; separalo',
+    texto: 'el botón queda muy pegado al título; sepáralo',
     archivo: { ruta: 'src/Tarjeta.jsx', linea: 6 },
     componentes: ['Tarjeta', 'App'],
     url: 'http://localhost:5173/ajustes',
@@ -101,7 +101,7 @@ describe('El mensaje para la IA (W-R4)', () => {
     })
     expect(m.split('\n')[0]).toBe('[Comentario R-14 de la Revisión · docs/revision/R-14.md]')
     expect(m).toContain('Dónde: src/Tarjeta.jsx, línea 6 · Captura: docs/revision/R-14.png')
-    expect(m).toContain('cerralo')
+    expect(m).toContain('ciérralo')
     expect(leerMensaje(m)).toEqual({
       codigo: 'R-14',
       texto: 'el botón queda muy pegado\nal título',
@@ -119,7 +119,7 @@ describe('El mensaje para la IA (W-R4)', () => {
     })
     expect(m).toContain('Página: file:///app')
     expect(leerMensaje(m)).toEqual({ codigo: 'R-2', texto: 'no anda', archivo: null })
-    expect(leerMensaje('Seguí con el proyecto.')).toBeNull()
+    expect(leerMensaje('Sigue con el proyecto.')).toBeNull()
     expect(leerMensaje('[Comentario de algo]')).toBeNull()
   })
 
@@ -135,8 +135,8 @@ describe('El mensaje para la IA (W-R4)', () => {
     expect(cita).toMatchObject({ clave: 'comentario:R-7', tipo: 'Comentario' })
     expect(cita.nombre).toBe('R-7 · el título tiene que ir en negrita')
     expect(cita.texto).toContain('Captura: docs/revision/R-7.png')
-    const { citas, texto } = leerCitas(mensajeConCitas([cita], 'Mirá también el color'))
-    expect(texto).toBe('Mirá también el color')
+    const { citas, texto } = leerCitas(mensajeConCitas([cita], 'Mira también el color'))
+    expect(texto).toBe('Mira también el color')
     expect(leerMensaje(citas[0] ?? '')).toEqual({
       codigo: 'R-7',
       texto: 'el título tiene que ir en negrita\ny más grande',
@@ -346,7 +346,7 @@ describe('Con carpetas', () => {
     const pedido = (enviar: boolean): PedidoComentario => ({
       id: `id-${Math.random().toString(36).slice(2, 12)}`,
       url: 'http://localhost:5173/',
-      texto: 'separalo',
+      texto: 'sepáralo',
       elemento: { etiqueta: 'button', texto: '', selector: 'button', rect: { x: 0, y: 0, w: 1, h: 1 } },
       componentes: [],
       pila: null,
@@ -384,7 +384,7 @@ describe('Con carpetas', () => {
         leerLoQueEspera(ruta, { respuestas: async () => [], comentarios: (r) => armar().codigosAbiertos(r) }),
     })
     await c.seguir(alfa, {})
-    expect(opciones[0]?.instruccion).toMatch(/Trabajás desde Iridium.* Hay 2 comentarios de la Revisión/)
+    expect(opciones[0]?.instruccion).toMatch(/Trabajas desde Iridium.* Hay 2 comentarios de la Revisión/)
     c.cerrarTodo()
   })
 })

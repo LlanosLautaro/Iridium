@@ -64,7 +64,7 @@ export interface MotorCodex {
  * (`sesiÃ³n`). Con apply_patch no pasa.
  */
 export const INSTRUCCION_UTF8_CODEX =
-  'Los archivos del proyecto son UTF-8 sin BOM. Para crearlos o cambiarlos usá apply_patch; nunca Get-Content, ' +
+  'Los archivos del proyecto son UTF-8 sin BOM. Para crearlos o cambiarlos usa apply_patch; nunca Get-Content, ' +
   'Set-Content ni Out-File de PowerShell, que los leen y escriben en otra codificación y rompen los acentos.'
 
 /**
@@ -73,7 +73,7 @@ export const INSTRUCCION_UTF8_CODEX =
  */
 export const AVISO_PC_CODEX =
   'Al usar la PC: Windows puede estar en español y los atajos de las apps cambian (en el Bloc de notas, Ctrl+A abre ' +
-  'un archivo y Ctrl+E selecciona todo). Ante la duda, usá el menú o mirá con una captura antes de seguir.'
+  'un archivo y Ctrl+E selecciona todo). Ante la duda, usa el menú o mira con una captura antes de seguir.'
 
 /**
  * La instrucción de una sesión de Codex: la de Iridium, la de los acentos, el aviso de la PC si la usa y, si hay, las

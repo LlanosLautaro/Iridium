@@ -91,7 +91,7 @@ export async function correrRepaso(p: PedidoDeRepaso): Promise<{ codigo: number;
   } catch (e) {
     const porque =
       e instanceof ErrorDeInstalador && e.motivo === 'sin-7zip'
-        ? 'falta el 7-Zip de Iridium (abrí Iridium una vez para que lo deje)'
+        ? 'falta el 7-Zip de Iridium (abre Iridium una vez para que lo deje)'
         : e instanceof Error
           ? e.message
           : String(e)
@@ -113,7 +113,7 @@ export async function correrRepaso(p: PedidoDeRepaso): Promise<{ codigo: number;
   if (frenan.length) {
     lineas.push(
       `No se publica: lo armado lleva algo privado (${frenan.length} ${frenan.length === 1 ? 'lugar' : 'lugares'}, arriba). ` +
-        'Sacalo del código, commitealo y armá de nuevo.',
+        'Sácalo del código, commitéalo y arma de nuevo.',
     )
     return { codigo: SALIDA_REPASO.frena, lineas }
   }

@@ -173,7 +173,7 @@ export function ponerEnPath(herramientas: string, env: NodeJS.ProcessEnv = proce
 export function instruccionNumeros(herramientas: string): string {
   return (
     'Los números nuevos (Q-n, D-n, T-n) te los da Iridium, para que no se repitan con otra IA que trabaje en el ' +
-    `proyecto: corré \`${NOMBRE_COMANDO} Q\` (o D, o T) en la carpeta del proyecto y usá el que devuelve; ` +
+    `proyecto: corre \`${NOMBRE_COMANDO} Q\` (o D, o T) en la carpeta del proyecto y usa el que devuelve; ` +
     `si la terminal no lo encuentra, está en ${herramientas} (\`${NOMBRE_COMANDO}.cmd\` para cmd y PowerShell, ` +
     `\`${NOMBRE_COMANDO}\` para Git Bash).`
   )

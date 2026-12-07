@@ -35,7 +35,7 @@
   /* El nivel activo del mapa late como un radar (PZ-15); la señal de lo que espera, en naranja. */
   .camino .espera .senal { color: var(--espera); }
 
-  /* Las pestañas: las demás se corren para dejarle lugar a la que arrastrás. */
+  /* Las pestañas: las demás se corren para dejarle lugar a la que arrastras. */
   .pestanas.arrastrables { position: relative; user-select: none; }
   .pestanas.arrastrables .pestana { cursor: grab; transition: transform var(--dur-entrada) var(--sale), background var(--dur-hover) var(--sale), color var(--dur-hover) var(--sale); }
   .pestanas.arrastrables .pestana.arrastrada { cursor: grabbing; transition: none; z-index: 1; color: var(--texto); background: var(--acento-tenue); box-shadow: inset 0 0 0 1px var(--acento), var(--brillo-acento); }
@@ -89,12 +89,12 @@
           <div class="tramo principal hecho"><div class="carril abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Decidir cuánto color y cuánto movimiento lleva</span></div></div>
           <div class="tramo principal foco"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Ver las animaciones y los colores en una maqueta viva</span></div></div>
           <div class="tramo principal espera"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Probar Pulido en la app</span><span class="senal">Te espera · Q-304</span></div></div>
-          <div class="tramo principal"><div class="carril arriba"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Las pestañas se corren para dejar lugar mientras arrastrás una</span></div></div>
+          <div class="tramo principal"><div class="carril arriba"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Las pestañas se corren para dejar lugar mientras arrastras una</span></div></div>
         </div>
       </section>
 
       <section class="bloque">
-        <h2 class="bloque-titulo">Pestañas: arrastrá una</h2>
+        <h2 class="bloque-titulo">Pestañas: arrastra una</h2>
         <nav class="pestanas arrastrables" aria-label="Pestañas de prueba">
           <span class="pestana elegida">Bandeja</span><span class="pestana">Frentes</span><span class="pestana">Docs</span><span class="pestana">Diseño</span><span class="pestana">Git</span><span class="pestana">Scripts</span>
         </nav>

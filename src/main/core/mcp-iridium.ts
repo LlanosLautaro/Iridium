@@ -66,10 +66,10 @@ const ERRORES = {
 
 const INSTRUCCIONES =
   'Las herramientas de Iridium. biblioteca_buscar y biblioteca_leer: lo que sabe Iridium de diseño ' +
-  'y desarrollo (recetas probadas, guías, catálogos); buscá antes de diseñar una pantalla, armar las pruebas o ' +
-  'resolver un problema común, y leé solo la entrada que sirve. revisar_formatos: el control de Iridium sobre los ' +
+  'y desarrollo (recetas probadas, guías, catálogos); busca antes de diseñar una pantalla, armar las pruebas o ' +
+  'resolver un problema común, y lee solo la entrada que sirve. revisar_formatos: el control de Iridium sobre los ' +
   'documentos del proyecto, el mismo que corre al terminar el turno. anotar_pregunta, anotar_trabajo y ' +
-  'anotar_decision: anotan una Q-n, un T-n o una D-n con el número que da Iridium y su formato; usalas en vez de ' +
+  'anotar_decision: anotan una Q-n, un T-n o una D-n con el número que da Iridium y su formato; úsalas en vez de ' +
   'escribirlas a mano y de pedir el número con iridium-numero.'
 
 export const HERRAMIENTAS = [
@@ -78,9 +78,9 @@ export const HERRAMIENTAS = [
     title: 'Buscar en la biblioteca de Iridium',
     description:
       'Busca en la biblioteca de Iridium (recetas probadas, guías, catálogos y dónde buscar) las entradas que tratan ' +
-      'un tema, y dice cuáles valen para el tipo de este proyecto. Sin texto, devuelve todas, como un índice. Usala ' +
+      'un tema, y dice cuáles valen para el tipo de este proyecto. Sin texto, devuelve todas, como un índice. Úsala ' +
       'antes de diseñar una pantalla o una maqueta, antes de armar las pruebas y antes de resolver algo que suena a ' +
-      'problema común (actualizar una app, guardar datos, empaquetar). Después leé solo la que sirve con biblioteca_leer.',
+      'problema común (actualizar una app, guardar datos, empaquetar). Después lee solo la que sirve con biblioteca_leer.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -117,7 +117,7 @@ export const HERRAMIENTAS = [
     description:
       'Corre en el momento el control de Iridium sobre los documentos de este proyecto (estado.md, trabajo.md, las ' +
       'preguntas, las rutas de los frentes, scripts.md, las maquetas…) y dice qué está mal escrito, con el archivo y ' +
-      'la línea: lo mismo que te devolvería al terminar el turno. No cambia nada. Usala antes de cerrar un turno en ' +
+      'la línea: lo mismo que te devolvería al terminar el turno. No cambia nada. Úsala antes de cerrar un turno en ' +
       'el que escribiste muchos formatos.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -127,9 +127,9 @@ export const HERRAMIENTAS = [
     title: 'Anotar una pregunta para el usuario',
     description:
       'Anota una pregunta para el usuario (Q-n) en «Preguntas abiertas» de docs/estado.md (en una copia en paralelo, ' +
-      'en el estado.md de su frente), con el número que da Iridium y su formato. Todo lo que esperás del usuario va ' +
+      'en el estado.md de su frente), con el número que da Iridium y su formato. Todo lo que esperas del usuario va ' +
       'así: una decisión (con opciones, una recomendada), una consulta, una prueba o una tarea (con casillas) o un ' +
-      'formulario. Devuelve la Q-n. Para cambiar o sacar una pregunta, editá el archivo.',
+      'formulario. Devuelve la Q-n. Para cambiar o sacar una pregunta, edita el archivo.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -142,7 +142,7 @@ export const HERRAMIENTAS = [
         },
         opciones: {
           type: 'array',
-          description: 'Solo en una decisión (y si querés, en una consulta): al menos dos, una recomendada.',
+          description: 'Solo en una decisión (y si quieres, en una consulta): al menos dos, una recomendada.',
           items: {
             type: 'object',
             properties: {
@@ -162,7 +162,7 @@ export const HERRAMIENTAS = [
           description:
             'Solo en una prueba o una tarea: una corta por cosa, la acción y lo que tiene que pasar.',
         },
-        frena: { type: 'boolean', description: 'Sin la respuesta no podés hacer el Próximo paso.' },
+        frena: { type: 'boolean', description: 'Sin la respuesta no puedes hacer el Próximo paso.' },
         frente: { type: 'string', description: 'El frente de la pregunta (su nombre); sin él, del Núcleo.' },
       },
       required: ['titulo', 'tipo', 'contexto'],
@@ -175,8 +175,8 @@ export const HERRAMIENTAS = [
     title: 'Anotar un trabajo',
     description:
       'Anota un trabajo (T-n) al final de docs/trabajo.md con el número que da Iridium y su formato: un pendiente ' +
-      'tuyo, o una idea tuya sin evaluar (estado «nueva»). Devuelve el T-n. Si es de un frente, después sumalo a la ' +
-      'ruta de ese frente. Para cambiarle el estado, editá el archivo.',
+      'tuyo, o una idea tuya sin evaluar (estado «nueva»). Devuelve el T-n. Si es de un frente, después súmalo a la ' +
+      'ruta de ese frente. Para cambiarle el estado, edita el archivo.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -196,7 +196,7 @@ export const HERRAMIENTAS = [
         },
         sola: {
           type: 'boolean',
-          description: 'Con su tamaño: lo podés hacer sin preguntarle nada al usuario.',
+          description: 'Con su tamaño: lo puedes hacer sin preguntarle nada al usuario.',
         },
       },
       required: ['titulo'],
@@ -285,8 +285,8 @@ export function textoDeBusqueda(
 ): string {
   if (!encontradas.length)
     return (
-      `La biblioteca no tiene entradas sobre «${buscado.trim()}». Probá con otras palabras o sin texto para ver ` +
-      'todas; si nada sirve, leé «fuentes/donde-buscar.md».'
+      `La biblioteca no tiene entradas sobre «${buscado.trim()}». Prueba con otras palabras o sin texto para ver ` +
+      'todas; si nada sirve, lee «fuentes/donde-buscar.md».'
     )
   const cabeza = buscado.trim()
     ? `Entradas sobre «${buscado.trim()}» (este proyecto es de tipo ${tipo}):`
@@ -308,7 +308,7 @@ export function textoDeBusqueda(
       return lineas.join('\n')
     }),
     '',
-    'Leé solo la que sirve con biblioteca_leer.',
+    'Lee solo la que sirve con biblioteca_leer.',
   ].join('\n')
 }
 

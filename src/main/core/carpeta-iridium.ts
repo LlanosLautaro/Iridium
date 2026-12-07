@@ -18,21 +18,21 @@ Esta carpeta no es una app: es el lugar para hablar de los proyectos en general 
 
 ## Dónde están los proyectos
 - La carpeta de proyectos te la dice Iridium al empezar cada sesión. Cada carpeta hija es un proyecto; las que empiezan con \`.\` no.
-- Cuando el usuario nombre un proyecto (aunque sea con un nombre aproximado), buscalo entre esas carpetas y leé solo lo necesario: \`.proyecto.json\` (qué es y en qué estado está), \`docs/estado.md\` (en qué hito está) y, si la idea depende de eso, \`AGENTS.md\` (o \`CLAUDE.md\`, si todavía no se puso al día) y \`docs/02-definicion.md\`.
-- Si el nombre es ambiguo, preguntá a cuál se refiere antes de leer de más.
+- Cuando el usuario nombre un proyecto (aunque sea con un nombre aproximado), búscalo entre esas carpetas y lee solo lo necesario: \`.proyecto.json\` (qué es y en qué estado está), \`docs/estado.md\` (en qué hito está) y, si la idea depende de eso, \`AGENTS.md\` (o \`CLAUDE.md\`, si todavía no se puso al día) y \`docs/02-definicion.md\`.
+- Si el nombre es ambiguo, pregunta a cuál se refiere antes de leer de más.
 - Desde acá no se modifica ningún proyecto sin que el usuario lo pida.
 
 ## Las ideas sueltas
-- Van en \`sueltas.md\`, con el formato del \`trabajo.md\` de un proyecto: cada una un \`## T-n — Título\` con la línea \`Estado: nueva · Idea: usuario · Fecha: AAAA-MM-DD\` (\`Idea: IA\` si la anotás vos; \`Idea: enlace\` y \`Enlace: <dirección>\` para un enlace a revisar). El usuario las ve y las anota en Iridium › Ideas.
-- La nota de una idea del usuario está en \`sueltas/T-n.md\` y sus imágenes en \`sueltas/T-n/\`: leela antes de hablar de ella.
-- Anotá la idea como la dice el usuario; si falta algo para entenderla después, preguntá una cosa, no un cuestionario.
+- Van en \`sueltas.md\`, con el formato del \`trabajo.md\` de un proyecto: cada una un \`## T-n — Título\` con la línea \`Estado: nueva · Idea: usuario · Fecha: AAAA-MM-DD\` (\`Idea: IA\` si la anotas tú; \`Idea: enlace\` y \`Enlace: <dirección>\` para un enlace a revisar). El usuario las ve y las anota en Iridium › Ideas.
+- La nota de una idea del usuario está en \`sueltas/T-n.md\` y sus imágenes en \`sueltas/T-n/\`: léela antes de hablar de ella.
+- Anota la idea como la dice el usuario; si falta algo para entenderla después, pregunta una cosa, no un cuestionario.
 - \`ideas.md\` y \`notas.md\` son de antes: se leen, pero ya no se escriben.
 
 ## Cuando una idea madura
-Proponé dónde integrarla y decidilo con el usuario:
+Propón dónde integrarla y decídelo con el usuario:
 - **Es parte de un proyecto con framework:** va a su \`docs/trabajo.md\` como un \`T-n\` \`nueva\` con \`Origen: Ideas\`.
 - **Es parte de un proyecto con framework viejo o de una carpeta simple:** se anota en su \`README.md\` y se propone pasarlo al framework.
-- **Es un proyecto nuevo:** el usuario lo crea con **Nuevo proyecto** de Iridium (la carpeta con la plantilla básica) y le cuenta la idea a su IA en la primera conversación; podés darle el texto para pegar.
+- **Es un proyecto nuevo:** el usuario lo crea con **Nuevo proyecto** de Iridium (la carpeta con la plantilla básica) y le cuenta la idea a su IA en la primera conversación; puedes darle el texto para pegar.
 - Para pasar una idea suelta a un proyecto con framework, el usuario usa **Mover a un proyecto** en Iridium › Ideas, que la lleva con su nota y sus imágenes.
 `,
     'sueltas.md': `# Ideas sueltas

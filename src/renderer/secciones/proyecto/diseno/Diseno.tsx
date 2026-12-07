@@ -216,7 +216,7 @@ export function Diseno({ ruta }: { ruta: string }) {
         setModo('direccion')
         setAvisoDir(null)
       } else if (fin === 'no-llego')
-        setAvisoDir({ texto: 'La IA terminó sin escribir la dirección: mirá la conversación.', error: false })
+        setAvisoDir({ texto: 'La IA terminó sin escribir la dirección: mira la conversación.', error: false })
       setPidiendoDir(null)
     },
   })
@@ -334,7 +334,7 @@ export function Diseno({ ruta }: { ruta: string }) {
       ({ texto }) => {
         citar(ruta, { clave: 'diseno:empezar', tipo: 'Diseño', nombre: 'Armar el diseño', texto })
         setPedido(
-          'El pedido quedó citado en la conversación: mandalo cuando quieras. Las maquetas aparecen acá a medida que la IA las guarda.',
+          'El pedido quedó citado en la conversación: mándalo cuando quieras. Las maquetas aparecen acá a medida que la IA las guarda.',
         )
       },
       (e: unknown) => setPedido(`No se pudo armar el pedido: ${e instanceof Error ? e.message : String(e)}`),
@@ -527,7 +527,7 @@ export function Diseno({ ruta }: { ruta: string }) {
                 title={
                   trabajando
                     ? 'Su IA está trabajando'
-                    : 'Deja el pedido citado en la conversación: lo mandás cuando quieras'
+                    : 'Deja el pedido citado en la conversación: lo mandas cuando quieras'
                 }
                 onClick={pedir}
               >
@@ -546,7 +546,7 @@ export function Diseno({ ruta }: { ruta: string }) {
       {vista?.tipo === 'diseno' && pestana === 'pantallas' && pidiendoDir && (
         <p className="di-pedido" role="status">
           {citadaDir
-            ? 'Citada en la conversación: escribí qué dirección probar y mandala. Se pone sobre todas las maquetas cuando la IA la guarde.'
+            ? 'Citada en la conversación: escribe qué dirección probar y mándala. Se pone sobre todas las maquetas cuando la IA la guarde.'
             : 'La IA está escribiendo la dirección…'}
         </p>
       )}

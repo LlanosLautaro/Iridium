@@ -186,12 +186,12 @@ function confirmacion(
   ok: object,
 ): string {
   if (que === 'pregunta')
-    return `Anotada ${codigo} en \`${ruta}\` › Preguntas abiertas. Citala así en el Próximo paso o en la ruta del frente que la espera.`
+    return `Anotada ${codigo} en \`${ruta}\` › Preguntas abiertas. Cítala así en el Próximo paso o en la ruta del frente que la espera.`
   if (que === 'decision')
-    return `Anotada ${codigo} al final de \`${ruta}\` (y en su índice, si lo tiene). Si reemplaza a otra, marcá la vieja «reemplazada por ${codigo}».`
+    return `Anotada ${codigo} al final de \`${ruta}\` (y en su índice, si lo tiene). Si reemplaza a otra, marca la vieja «reemplazada por ${codigo}».`
   const estado = (ok as { estado: string }).estado
   const carpetaFrente = a.frentes.find((f) => f.nombre === frente)?.carpeta
   return frente && estado !== 'nueva' && carpetaFrente
-    ? `Anotado ${codigo} en \`${ruta}\`. Es del frente ${frente}: sumalo a la \`## Ruta\` de \`docs/modulos/${carpetaFrente}/estado.md\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario).`
+    ? `Anotado ${codigo} en \`${ruta}\`. Es del frente ${frente}: súmalo a la \`## Ruta\` de \`docs/modulos/${carpetaFrente}/estado.md\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario).`
     : `Anotado ${codigo} en \`${ruta}\`.`
 }

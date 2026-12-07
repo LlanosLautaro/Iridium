@@ -115,11 +115,11 @@ export function mensajePonerseAlDia(novedades: readonly NovedadFramework[]): str
   const ultima = u ? `${u.fecha} · ${u.titulo}` : ''
   const lista = novedades.map((n) => `- **${n.fecha} — ${n.titulo}.** ${n.texto.replace(/\s*\n\s*/g, ' ')}`)
   return [
-    `Ponete al día con el framework de Iridium (la skill \`iridium\`): ${novedades.length === 1 ? 'cambió una cosa que le pide algo' : `cambiaron ${novedades.length} cosas que le piden algo`} a este proyecto desde la fecha de \`**Framework:**\` de \`docs/README.md\`.`,
+    `Ponte al día con el framework de Iridium (la skill \`iridium\`): ${novedades.length === 1 ? 'cambió una cosa que le pide algo' : `cambiaron ${novedades.length} cosas que le piden algo`} a este proyecto desde la fecha de \`**Framework:**\` de \`docs/README.md\`.`,
     '',
     ...lista,
     '',
-    `Hacé lo que pide cada una (si alguna no aplica, decí por qué), y al terminar poné \`**Framework:** ${ultima}\` en \`docs/README.md\`. Si algo necesita una decisión mía, dejalo como pregunta.`,
+    `Haz lo que pide cada una (si alguna no aplica, di por qué), y al terminar pon \`**Framework:** ${ultima}\` en \`docs/README.md\`. Si algo necesita una decisión mía, déjalo como pregunta.`,
   ].join('\n')
 }
 
@@ -146,7 +146,7 @@ export function fueraDelFramework(e: EstadoFramework): boolean {
  * cero. El motor falso lo reconoce por `pasar-al-framework.md`.
  */
 export const MENSAJE_PASAR_AL_FRAMEWORK =
-  'Pasá este proyecto al framework de Iridium: seguí `referencias/pasar-al-framework.md` del framework ' +
+  'Pasa este proyecto al framework de Iridium: sigue `referencias/pasar-al-framework.md` del framework ' +
   '(la skill `iridium`) hasta que el control dé cero.'
 
 /**

@@ -244,7 +244,7 @@ export class DatosDePlugins {
       if (valor === null || valor === undefined) delete guardado[clave]
       else guardado[clave] = JSON.parse(JSON.stringify(valor)) as unknown
       if (JSON.stringify(guardado).length > MAX_GUARDADO)
-        throw new Error('lo guardado pasaría de 1 MB: guardá menos o borrá algo con guardar(clave, null)')
+        throw new Error('lo guardado pasaría de 1 MB: guarda menos o borra algo con guardar(clave, null)')
       return { ...d, guardado }
     })
   }

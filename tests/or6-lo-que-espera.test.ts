@@ -59,7 +59,7 @@ describe('la línea de lo que espera (D-215)', () => {
       }),
     )
     expect(texto).toMatch(/^Lo que te espera en este proyecto/)
-    expect(texto).toContain('Hay 1 respuesta del usuario sin procesar en docs/respuestas/ (Q-4): procesala')
+    expect(texto).toContain('Hay 1 respuesta del usuario sin procesar en docs/respuestas/ (Q-4): procésala')
     expect(texto).toContain('Hay 2 comentarios de la Revisión abiertos en docs/revision/ (R-2, R-3')
     expect(texto).toContain('cerrado por la IA')
     expect(texto).toContain('Hay 1 idea nueva sin evaluar en docs/trabajo.md (T-9): no son para ahora')
@@ -139,13 +139,13 @@ describe('la conversación de un proyecto (T-148)', () => {
   it('al abrir, la instrucción suma lo que espera; sin nada, queda la de siempre', async () => {
     const estado = { actual: espera({ respuestas: ['Q-7'] }) }
     const a = armar(estado)
-    await a.c.seguir(alfa, { texto: 'Seguí' })
+    await a.c.seguir(alfa, { texto: 'Sigue' })
     await hasta(a.terminada)
     expect(a.instrucciones[0]).toMatch(/^Base\. Lo que te espera en este proyecto/)
     expect(a.instrucciones[0]).toContain('(Q-7)')
 
     const b = armar({ actual: NADA_ESPERA })
-    await b.c.seguir(alfa, { texto: 'Seguí' })
+    await b.c.seguir(alfa, { texto: 'Sigue' })
     await hasta(b.terminada)
     expect(b.instrucciones[0]).toBe('Base.')
   })
@@ -155,10 +155,10 @@ describe('la conversación de un proyecto (T-148)', () => {
     const a = armar(estado, () => {
       estado.actual = espera({ respuestas: ['Q-2'], comentarios: ['R-4'] })
     })
-    await a.c.seguir(alfa, { texto: 'Seguí' })
+    await a.c.seguir(alfa, { texto: 'Sigue' })
     await hasta(a.terminada)
     await new Promise((r) => setTimeout(r, 100))
-    expect(a.enviados).toEqual(['Seguí'])
+    expect(a.enviados).toEqual(['Sigue'])
     expect(a.llegos()).toEqual([])
   })
 
@@ -167,19 +167,19 @@ describe('la conversación de un proyecto (T-148)', () => {
     const a = armar(estado, () => {
       estado.actual = espera({ ideas: ['T-9'], novedades: ['Algo nuevo'] })
     })
-    await a.c.seguir(alfa, { texto: 'Seguí' })
+    await a.c.seguir(alfa, { texto: 'Sigue' })
     await hasta(a.terminada)
     await new Promise((r) => setTimeout(r, 100))
-    expect(a.enviados).toEqual(['Seguí'])
+    expect(a.enviados).toEqual(['Sigue'])
     expect(a.llegos()).toEqual([])
   })
 
   it('lo que ya se le dijo al abrir no se le vuelve a avisar', async () => {
     const estado = { actual: espera({ respuestas: ['Q-1'], comentarios: ['R-1'] }) }
     const a = armar(estado)
-    await a.c.seguir(alfa, { texto: 'Seguí' })
+    await a.c.seguir(alfa, { texto: 'Sigue' })
     await hasta(a.terminada)
     await new Promise((r) => setTimeout(r, 100))
-    expect(a.enviados).toEqual(['Seguí'])
+    expect(a.enviados).toEqual(['Sigue'])
   })
 })

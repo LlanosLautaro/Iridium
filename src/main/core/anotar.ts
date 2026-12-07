@@ -152,8 +152,8 @@ export function leerTrabajo(args: Record<string, unknown>): Leido<TrabajoNuevo> 
   if (frente && (tamano || args.sola === true))
     return {
       error:
-        'Un trabajo de un frente va sin «tamano» ni «sola» (los lleva la ruta de su frente, donde lo sumás después): ' +
-        'anotalo con su frente y sin ellos. Solo un trabajo del Núcleo (sin «frente») los lleva acá.',
+        'Un trabajo de un frente va sin «tamano» ni «sola» (los lleva la ruta de su frente, donde lo sumas después): ' +
+        'anótalo con su frente y sin ellos. Solo un trabajo del Núcleo (sin «frente») los lleva acá.',
     }
   if (args.sola === true && !tamano) return { error: '«sola» va siempre con su «tamano».' }
   return {

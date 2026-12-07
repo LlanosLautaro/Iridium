@@ -166,7 +166,7 @@ describe('la fila (D-176, D-178 › 4)', () => {
     )
     expect(e).toEqual({ tipo: 'paso', paso: viejo })
     expect(textoDe(e as NonNullable<typeof e>)).toBe(
-      'Avance solo: seguí con «Ordenar» del frente Ideas (`docs/modulos/ideas/estado.md`, línea 20, chico).',
+      'Avance solo: sigue con «Ordenar» del frente Ideas (`docs/modulos/ideas/estado.md`, línea 20, chico).',
     )
   })
 

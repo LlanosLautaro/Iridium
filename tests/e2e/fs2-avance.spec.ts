@@ -150,7 +150,7 @@ test('prendido y sin usar Iridium, toma el paso sola de Alfa, lo dice en la conv
   await aviso.getByRole('button', { name: 'Abrir Alfa' }).click()
   await expect(
     win
-      .getByText('Avance solo: seguí con «Ver las fotos en una grilla» del frente Galería', { exact: false })
+      .getByText('Avance solo: sigue con «Ver las fotos en una grilla» del frente Galería', { exact: false })
       .first(),
   ).toBeVisible()
   await expect(win.getByText('para avanzar sola', { exact: false })).toBeVisible()

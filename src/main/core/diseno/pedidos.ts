@@ -13,12 +13,12 @@ export function tieneCodigo(entradasRaiz: readonly string[]): boolean {
 /** DS-1: empezar el diseño de un proyecto que todavía no tiene `docs/diseno/`. */
 export function pedidoEmpezar(conCodigo: boolean): string {
   const desde = conCodigo
-    ? 'Dibujá las pantallas como están hoy en la app: salen de su código y de `docs/06-ui.md` (si está).'
-    : 'Dibujá las pantallas desde `docs/04-ux.md` (las pantallas, sus estados y los wireframes) y la dirección visual de `docs/06-ui.md`, si está.'
+    ? 'Dibuja las pantallas como están hoy en la app: salen de su código y de `docs/06-ui.md` (si está).'
+    : 'Dibuja las pantallas desde `docs/04-ux.md` (las pantallas, sus estados y los wireframes) y la dirección visual de `docs/06-ui.md`, si está.'
   return [
-    'Armá el diseño de este proyecto en `docs/diseno/`, como dice el framework (`referencias/06-ui.md` › Maquetas): el índice, los tokens, las piezas y una maqueta por pantalla y por estado.',
+    'Arma el diseño de este proyecto en `docs/diseno/`, como dice el framework (`referencias/06-ui.md` › Maquetas): el índice, los tokens, las piezas y una maqueta por pantalla y por estado.',
     desde,
-    'Guardá cada maqueta apenas esté lista: aparecen de a una en Iridium › Diseño.',
+    'Guarda cada maqueta apenas esté lista: aparecen de a una en Iridium › Diseño.',
   ].join('\n\n')
 }
 
@@ -29,7 +29,7 @@ export function pedidoEmpezar(conCodigo: boolean): string {
  */
 export function pedidoOtraVersion(maqueta: string, version: string): string {
   return [
-    `Escribí otra versión de la maqueta \`docs/diseno/${maqueta}\` en \`docs/diseno/${version}\`, como dice el framework (\`referencias/06-ui.md\` › Maquetas), con lo que te pido después de esta cita; si no pido nada, probá una dirección distinta de la de hoy.`,
+    `Escribe otra versión de la maqueta \`docs/diseno/${maqueta}\` en \`docs/diseno/${version}\`, como dice el framework (\`referencias/06-ui.md\` › Maquetas), con lo que te pido después de esta cita; si no pido nada, prueba una dirección distinta de la de hoy.`,
     `Es una maqueta más, con las hojas a dos carpetas (\`../../tokens.css\`, \`../../piezas.css\`) y en \`<meta name="descripcion" content="…">\` una frase corta con lo que prueba. No cambies la maqueta de hoy ni el índice: Iridium las muestra lado a lado y el usuario elige con cuál quedarse.`,
   ].join('\n\n')
 }
@@ -41,10 +41,10 @@ export function pedidoOtraVersion(maqueta: string, version: string): string {
  */
 export function pedidoDireccion(existentes: readonly string[]): string {
   const hay = existentes.length
-    ? ` Ya están ${existentes.map((n) => `\`${n}\``).join(', ')}: usá otro nombre.`
+    ? ` Ya están ${existentes.map((n) => `\`${n}\``).join(', ')}: usa otro nombre.`
     : ''
   return [
-    `Escribí una dirección nueva para todas las maquetas en \`docs/diseno/direcciones/<nombre>.css\`, como dice el framework (\`referencias/06-ui.md\` › Maquetas), con lo que te pido después de esta cita; si no pido nada, probá una distinta de la de hoy.`,
+    `Escribe una dirección nueva para todas las maquetas en \`docs/diseno/direcciones/<nombre>.css\`, como dice el framework (\`referencias/06-ui.md\` › Maquetas), con lo que te pido después de esta cita; si no pido nada, prueba una distinta de la de hoy.`,
     `Es un \`tokens.css\` entero, con las mismas variables y su uso, y otros valores. El nombre, dos o tres palabras en minúscula con guiones que digan la dirección (\`negro-azul-apagado\`).${hay} En la primera línea, un comentario con una frase corta de lo que prueba: \`/* Negro con un azul apagado. */\`.`,
     'No cambies `tokens.css`, `piezas.css` ni las maquetas: Iridium la pone sobre todas apenas la guardes y el usuario la elige o la descarta.',
   ].join('\n\n')

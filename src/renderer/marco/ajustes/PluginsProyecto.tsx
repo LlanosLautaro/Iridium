@@ -108,7 +108,7 @@ function FilaPlugin({ ruta, p, abrir }: { ruta: string; p: PluginVista; abrir: b
     try {
       const r = await window.iridium.prenderPlugin(ruta, p.carpeta, p.huella)
       if (r.tipo === 'ok') setMirando(false)
-      else setAviso('Lo que pide cambió mientras lo mirabas: revisalo de nuevo antes de prenderlo.')
+      else setAviso('Lo que pide cambió mientras lo mirabas: revísalo de nuevo antes de prenderlo.')
     } finally {
       setOcupado(false)
       await leerPlugins(ruta)
@@ -262,7 +262,7 @@ export function PluginsProyecto() {
     >
       {lista.length === 0 ? (
         <span className="expl">
-          Este proyecto no tiene plugins. Pedile uno a su IA, por ejemplo: «haceme un botón que corra las
+          Este proyecto no tiene plugins. Pídele uno a su IA, por ejemplo: «hazme un botón que corra las
           pruebas y me muestre cómo salieron».
         </span>
       ) : (

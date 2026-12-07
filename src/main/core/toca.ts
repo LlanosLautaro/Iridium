@@ -32,11 +32,11 @@ function normal(ruta: string): string {
 /** Por qué una ruta no sirve, o null si sirve. `carpeta`: la del frente, cuyos documentos no hace falta nombrar. */
 function problemaDe(ruta: string, carpeta: string | null): string | null {
   if (ruta === '' || ruta === '.')
-    return 'una ruta vacía o el proyecto entero no dicen qué toca: nombrá las carpetas o archivos'
+    return 'una ruta vacía o el proyecto entero no dicen qué toca: nombra las carpetas o archivos'
   if (/^(?:\/|[a-z]:)/i.test(ruta) || ruta.split('/').includes('..'))
     return `\`${ruta}\` tiene que ser relativa a la carpeta del proyecto, sin \`..\``
   if (/[*?[\]{}]/.test(ruta))
-    return `\`${ruta}\` lleva comodines: nombrá la carpeta (\`src/estilos/\`) en su lugar`
+    return `\`${ruta}\` lleva comodines: nombra la carpeta (\`src/estilos/\`) en su lugar`
   if (esGeneral(ruta))
     return `\`${ruta}\` lo tocan todos los frentes y no va en «Toca»: solo lo propio de este frente`
   if (carpeta && (ruta === `docs/modulos/${carpeta}` || ruta.startsWith(`docs/modulos/${carpeta}/`)))

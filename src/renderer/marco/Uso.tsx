@@ -74,7 +74,7 @@ function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
     <p className="ritmo" data-alcanza={alcanza ? 'si' : 'no'}>
       <Icono nombre={alcanza ? 'check' : 'espera'} />
       <span>
-        Llevás {pc(semana.usado)} en el día {r.transcurridos} de 7: unos <b>{pc(r.porDia)} por día</b> (el
+        Llevas {pc(semana.usado)} en el día {r.transcurridos} de 7: unos <b>{pc(r.porDia)} por día</b> (el
         ritmo parejo es {pc(r.parejo)}).{' '}
         {alcanza ? (
           <>

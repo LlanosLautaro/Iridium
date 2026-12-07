@@ -265,7 +265,7 @@ describe('con carpetas de verdad', () => {
     await turnoDemoFalso(pan)
     texto = await readFile(join(pan, 'docs', 'estado.md'), 'utf8')
     expect(texto).not.toContain('Q-1')
-    expect(texto).toContain('- **Q-3 — Probá la página**\n  Tipo: prueba')
+    expect(texto).toContain('- **Q-3 — Prueba la página**\n  Tipo: prueba')
     expect(existsSync(join(pan, 'index.html'))).toBe(true)
     expect(await readFile(join(pan, 'docs', 'respuestas', 'Q-1.md'), 'utf8')).toContain('> Procesada el')
     // En un proyecto que no es de la demo, nada.

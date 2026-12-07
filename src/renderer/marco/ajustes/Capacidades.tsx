@@ -116,7 +116,7 @@ function FilaNavegador({ prendido, poner }: { prendido: boolean; poner: (prendid
         </>
       )}
       <span className="expl">
-        Para las conversaciones nuevas. Una página puede traer instrucciones escondidas: prendelo cuando lo
+        Para las conversaciones nuevas. Una página puede traer instrucciones escondidas: préndelo cuando lo
         uses. La extensión te pide permiso por sitio.
         {hayCodex && ' Con Codex, va con su navegador propio.'}
       </span>
@@ -204,12 +204,12 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
       )}
       {fallo && !instalando && (
         <span className="expl" role="status">
-          No quedó instalado: mirá en la consola de abajo qué pasó y probá Instalar de nuevo.
+          No quedó instalado: mira en la consola de abajo qué pasó y prueba Instalar de nuevo.
         </span>
       )}
       <span className="expl">
         Se instala una vez, en la consola de abajo. Con la PC prendida, la IA mueve el mouse y escribe:
-        prendelo solo cuando lo uses.
+        préndelo solo cuando lo uses.
         {hayCodex && ' Con Codex, usa la PC con lo suyo, sin Windows-MCP.'}
       </span>
     </Ajuste>
@@ -319,12 +319,12 @@ function FilaCodex() {
       )}
       {entrando && (
         <span className="expl" role="status">
-          Iniciá sesión en el navegador que se abrió; al terminar, esta fila se pone al día.
+          Inicia sesión en el navegador que se abrió; al terminar, esta fila se pone al día.
         </span>
       )}
       {fallo && !entrando && (
         <span className="expl" role="status">
-          No quedó con la sesión iniciada: probá de nuevo.
+          No quedó con la sesión iniciada: prueba de nuevo.
         </span>
       )}
       <span className="expl">
@@ -540,7 +540,7 @@ function Lista({
       )}
       <p className="nota-capacidades" aria-live="polite">
         Vale para las conversaciones nuevas: las abiertas siguen como estaban hasta Nueva.
-        {conectando && ' Iniciá sesión en el navegador que se abrió; al terminar, esta lista se pone al día.'}
+        {conectando && ' Inicia sesión en el navegador que se abrió; al terminar, esta lista se pone al día.'}
       </p>
     </div>
   )

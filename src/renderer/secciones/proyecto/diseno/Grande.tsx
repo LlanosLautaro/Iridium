@@ -226,7 +226,7 @@ export function Grande({
             title={
               trabajando
                 ? 'Su IA está trabajando'
-                : 'Deja el pedido citado en la conversación: lo mandás con lo que quieras probar'
+                : 'Deja el pedido citado en la conversación: lo mandas con lo que quieras probar'
             }
             onClick={otraVersion}
           >

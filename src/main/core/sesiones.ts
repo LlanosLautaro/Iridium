@@ -4,9 +4,9 @@ import type { PreguntaNueva } from '../../compartido/puente'
 
 /** Lo que se agrega a la instrucción del sistema de cada sesión del Centro (05-arquitectura.md › Seguí). */
 export const INSTRUCCION_CENTRO =
-  'Trabajás desde Iridium, la app del usuario para dirigir sus proyectos. Nadie mira esta sesión en vivo. ' +
+  'Trabajas desde Iridium, la app del usuario para dirigir sus proyectos. Nadie mira esta sesión en vivo. ' +
   'No esperes al usuario ni le preguntes en el chat: lo que necesites de él (una decisión, una prueba, un dato), ' +
-  'anotalo como Q-n en "Preguntas abiertas" de docs/estado.md con el formato de la guía y cerrá la iteración ' +
+  'anótalo como Q-n en "Preguntas abiertas" de docs/estado.md con el formato de la guía y cierra la iteración ' +
   '(estado al día y Próximo paso concreto).'
 
 /**
@@ -15,9 +15,9 @@ export const INSTRUCCION_CENTRO =
  */
 export const INSTRUCCION_CARPETA_SIMPLE =
   'Esta es una carpeta simple: no sigue el framework (no tiene docs/estado.md) y no se le crea docs/. Lo que ' +
-  'necesites del usuario, preguntalo en el chat. Si te pide un plugin (una sección propia en Iridium, con botones o ' +
-  'un panel, como uno que muestre las apps instaladas con un botón para desinstalarlas), leé referencias/plugins.md ' +
-  'de la skill iridium y escribilo en .iridium/plugins/<carpeta>/.'
+  'necesites del usuario, pregúntalo en el chat. Si te pide un plugin (una sección propia en Iridium, con botones o ' +
+  'un panel, como uno que muestre las apps instaladas con un botón para desinstalarlas), lee referencias/plugins.md ' +
+  'de la skill iridium y escríbelo en .iridium/plugins/<carpeta>/.'
 
 /**
  * La instrucción del chat de la vista de Proyectos (D-060)
@@ -25,10 +25,10 @@ export const INSTRUCCION_CARPETA_SIMPLE =
  * (ideas sueltas, proyectos nuevos, lo que toca a varios), así que la IA le responde y le pregunta en el chat.
  */
 export const INSTRUCCION_GENERAL =
-  'Trabajás desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la vista general: el usuario ' +
+  'Trabajas desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la vista general: el usuario ' +
   'te escribe para ordenar ideas sueltas, crear proyectos o hablar de varios a la vez; las reglas están en el ' +
-  'AGENTS.md de esta carpeta. Nadie mira la sesión en vivo: el usuario lee tu respuesta cuando vuelve. Respondé en ' +
-  'el chat y, si necesitás algo de él, preguntalo ahí, al final y en pocas palabras. Las ideas sueltas están en ' +
+  'AGENTS.md de esta carpeta. Nadie mira la sesión en vivo: el usuario lee tu respuesta cuando vuelve. Responde en ' +
+  'el chat y, si necesitas algo de él, pregúntalo ahí, al final y en pocas palabras. Las ideas sueltas están en ' +
   'sueltas.md, con el formato de trabajo.md (cada una un T-n con Idea:), y la nota de cada una en sueltas/T-n.md; ' +
   'ideas.md y notas.md son de antes y ya no se escriben.'
 
@@ -42,10 +42,10 @@ export function instruccionGeneral(raiz: string): string {
  * skills y conversa sobre ellas al lado, así que la IA le responde y le pregunta en el chat, como en el de Ideas.
  */
 export const INSTRUCCION_SKILLS =
-  'Trabajás desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la sección Skills: el usuario ' +
+  'Trabajas desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de la sección Skills: el usuario ' +
   'mira la lista de sus skills y te escribe para pensarlas o cambiarlas, y también sobre el resto de la configuración ' +
   'de Claude; las reglas están en el AGENTS.md de esta carpeta. Un mensaje que empieza con «Sobre la skill <nombre>:» ' +
-  'habla de esa skill. Respondé en el chat y, si necesitás algo de él, preguntalo ahí, al final y en pocas palabras; ' +
+  'habla de esa skill. Responde en el chat y, si necesitas algo de él, pregúntalo ahí, al final y en pocas palabras; ' +
   'no dejes preguntas en un estado.md.'
 
 /**
@@ -78,22 +78,22 @@ function frasesDe(e: LoQueEspera): string[] {
   if (r > 0)
     frases.push(
       `${r === 1 ? 'Hay 1 respuesta' : `Hay ${r} respuestas`} del usuario sin procesar en docs/respuestas/ ` +
-        `(${listaCorta(e.respuestas)}): ${r === 1 ? 'procesala' : 'procesalas'} como dice el framework.`,
+        `(${listaCorta(e.respuestas)}): ${r === 1 ? 'procésala' : 'procésalas'} como dice el framework.`,
     )
   const c = e.comentarios.length
   if (c > 0)
     frases.push(
       `${c === 1 ? 'Hay 1 comentario' : `Hay ${c} comentarios`} de la Revisión ${c === 1 ? 'abierto' : 'abiertos'} en ` +
-        `docs/revision/ (${listaCorta(e.comentarios)}, con su captura): son del usuario sobre la app. Leelos, ` +
-        'resolvelos y cerralos: Estado `cerrado` y una línea en Historia («- AAAA-MM-DD HH:MM — cerrado por la IA: qué ' +
-        'hiciste»). Cerrado es solo lo que quedó hecho de verdad: si lo dejás para después, creá su T-n, Estado ' +
-        '`anotado` y «- AAAA-MM-DD HH:MM — anotado por la IA: T-n (por qué después)»; cuando ese T-n quede hecho, cerralo.',
+        `docs/revision/ (${listaCorta(e.comentarios)}, con su captura): son del usuario sobre la app. Léelos, ` +
+        'resuélvelos y ciérralos: Estado `cerrado` y una línea en Historia («- AAAA-MM-DD HH:MM — cerrado por la IA: qué ' +
+        'hiciste»). Cerrado es solo lo que quedó hecho de verdad: si lo dejas para después, crea su T-n, Estado ' +
+        '`anotado` y «- AAAA-MM-DD HH:MM — anotado por la IA: T-n (por qué después)»; cuando ese T-n quede hecho, ciérralo.',
     )
   const i = e.ideas.length
   if (i > 0)
     frases.push(
       `${i === 1 ? 'Hay 1 idea nueva' : `Hay ${i} ideas nuevas`} sin evaluar en docs/trabajo.md (${listaCorta(e.ideas)}): ` +
-        'no son para ahora, seguí con tu trabajo; tenelas en cuenta si tocan lo que hacés.',
+        'no son para ahora, sigue con tu trabajo; tenlas en cuenta si tocan lo que haces.',
     )
   const n = e.novedades.length
   if (n > 0)
@@ -134,7 +134,7 @@ export const MENSAJE_SEGUI = 'Continúa con el proyecto.'
 /** Lo que se le avisa a la IA al retomar después de Detener: sin esto, cree que le rechazaron un comando (S-2). */
 export const AVISO_DETENIDA =
   'Te detuve a mitad del turno anterior con el botón Detener de Iridium; no rechacé ningún comando. ' +
-  'Revisá qué quedó hecho antes de seguir.'
+  'Revisa qué quedó hecho antes de seguir.'
 
 export function mensajeParaLaIa(texto: string, detenida: boolean): string {
   return detenida ? `${AVISO_DETENIDA}\n\n${texto}` : texto

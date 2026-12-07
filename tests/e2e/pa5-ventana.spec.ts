@@ -166,7 +166,7 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await expect(selector.locator('> .boton')).toHaveText(/^En paralelo: Galería$/, { timeout: 20_000 })
   await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería')
   await expect(chat.locator('.hilo')).toContainText(
-    'En paralelo: seguí con el Próximo paso del frente galeria',
+    'En paralelo: sigue con el Próximo paso del frente galeria',
     {
       timeout: 20_000,
     },
@@ -229,7 +229,7 @@ test('un frente en paralelo: empezar, ir y volver entre conversaciones y termina
   await fila.click()
   await expect(chat.locator('.nombre-conv span')).toContainText('En paralelo · Galería (terminada)')
   await expect(chat.locator('.hilo')).toContainText(
-    'En paralelo: seguí con el Próximo paso del frente galeria',
+    'En paralelo: sigue con el Próximo paso del frente galeria',
   )
   await expect(chat.locator('.de-copia')).toContainText('se lee, no se sigue')
   await win.screenshot({ path: 'test-results/pa5-anteriores.png' })
@@ -382,7 +382,7 @@ test('con el teclado: Ver en paralelo, el selector con Alt+↓ y las flechas, y 
   await win.keyboard.press('Enter')
   await expect(boton).toHaveText(/^En paralelo: Galería$/)
   const hecho = chat.locator('.aviso-copia')
-  await expect(hecho).toContainText('El frente está hecho: podés terminar en paralelo.', { timeout: 10_000 })
+  await expect(hecho).toContainText('El frente está hecho: puedes terminar en paralelo.', { timeout: 10_000 })
   await expect(hecho).toHaveAttribute('role', 'status')
   await hecho.screenshot({ path: 'test-results/pa6-frente-hecho.png' })
   await hecho.getByRole('button', { name: 'Terminar en paralelo' }).click()

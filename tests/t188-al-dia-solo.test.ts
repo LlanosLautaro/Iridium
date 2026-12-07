@@ -105,7 +105,7 @@ describe('la fila con ponerse al día', () => {
 
   it('el primer mensaje es el pedido de Ponerse al día, con la fecha de la última', () => {
     const texto = textoDe({ tipo: 'al-dia', alDia: alDia() })
-    expect(texto.startsWith('Avance solo: Ponete al día con el framework de Iridium')).toBe(true)
+    expect(texto.startsWith('Avance solo: Ponte al día con el framework de Iridium')).toBe(true)
     expect(texto).toContain('**2026-11-11 — Novedad 1.** Lo que pide la novedad 1.')
     expect(texto).toContain('`**Framework:** 2026-11-12 · Novedad 2`')
   })
@@ -167,7 +167,7 @@ describe('AvanceSolo pone al día', () => {
     expect(arrancados).toEqual([
       {
         ruta: 'C:\\P\\Alfa',
-        texto: expect.stringContaining('Avance solo: Ponete al día con el framework'),
+        texto: expect.stringContaining('Avance solo: Ponte al día con el framework'),
         paso: TEXTO_AL_DIA,
         frente: null,
       },

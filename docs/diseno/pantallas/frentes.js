@@ -8,7 +8,7 @@
 const h = (t, cod) => ({ t, e: 'hecho', cod })
 const FRENTES = [
   { nombre: 'Frentes', estado: 'En curso', sola: true,
-    preguntas: [['Q-264', 'Probá que la IA avanza sola una noche', 'prueba'], ['Q-265', 'Elegí cómo se ve el tablero Frentes', 'decisión']],
+    preguntas: [['Q-264', 'Prueba que la IA avanza sola una noche', 'prueba'], ['Q-265', 'Elige cómo se ve el tablero Frentes', 'decisión']],
     pasos: [
       h('Pensar cómo la IA trabaja sola y cómo se ve qué sigue'), h('Aprobar qué hace el avance solo y qué muestra el tablero'),
       h('Marcar en la ruta de cada frente el tamaño y si la IA sigue sola', 'FS-I1'), h('Apagar el avance solo por proyecto y por frente', 'FS-I1'),
@@ -21,7 +21,7 @@ const FRENTES = [
       { t: 'Avisar si los tamaños estimados no coinciden con lo gastado', tam: 'mediano', rama: true },
       { t: 'Medir la calidad del tablero', tam: 'mediano', sola: true } ] },
   { nombre: 'Núcleo', nucleo: true, sola: true,
-    preguntas: [['Q-260', 'Probá que mandar algo espera a GitHub', 'prueba']],
+    preguntas: [['Q-260', 'Prueba que mandar algo espera a GitHub', 'prueba']],
     pasos: [
       h('Cerrar las ideas terminadas que seguían aprobadas', 'T-117'), h('El Arranque abre el período a las 3:00', 'T-70'),
       { t: 'Esperar a GitHub antes de mandarle algo a la IA', e: 'tuya', cod: 'T-114', q: 'Q-260' },
@@ -29,7 +29,7 @@ const FRENTES = [
       { t: 'Una consola dentro del proyecto, para correr comandos sin salir', cod: 'T-116', tam: 'mediano' },
       { t: 'Medir si conviene un chat nuevo o seguir en el mismo', cod: 'T-68', tam: 'chico', sola: true } ] },
   { nombre: 'Compartir', estado: 'En uso', sola: true,
-    preguntas: [['Q-256', 'Instalá Iridium en la otra PC con el instalador', 'tarea']],
+    preguntas: [['Q-256', 'Instala Iridium en la otra PC con el instalador', 'tarea']],
     pasos: [
       h('Armar una copia de Iridium para otra persona'), h('Hacer público el repo para que se actualice sola'), h('Publicar una versión al día'),
       h('Arreglar el actualizador trabado en la otra PC', 'CO-I9'), h('Achicar el .zip de cada versión'),

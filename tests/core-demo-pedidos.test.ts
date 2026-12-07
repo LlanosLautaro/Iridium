@@ -28,7 +28,7 @@ describe('La ficha Demo', () => {
       '',
       '## Preguntas abiertas',
       completar('- **Q-n — [la pregunta', 1),
-      completar('- **Q-n — Probá', 2),
+      completar('- **Q-n — Prueba', 2),
       '',
     ].join('\n')
     const [decision, prueba] = leerPreguntas(estado)

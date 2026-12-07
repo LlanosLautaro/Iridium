@@ -56,7 +56,7 @@ export function siguienteNumero(dados: NumerosDados, escrito: number, tipo: Tipo
 
 /** Lo que se suma al primer mensaje en una copia recién creada: no trae las dependencias instaladas. */
 export const LINEA_DEPENDENCIAS =
-  'Es una copia nueva: si el proyecto usa dependencias, instalalas primero (`scripts.md`).'
+  'Es una copia nueva: si el proyecto usa dependencias, instálalas primero (`scripts.md`).'
 
 /** Una copia abierta: un `git worktree` del proyecto para un frente, en los datos de Iridium. */
 export interface Copia {
@@ -245,7 +245,7 @@ export function puedeIrEnParalelo(
     }
   if (sucios === null) return { tipo: 'no', motivo: 'Hace falta git: lo prepara Publicar en GitHub' }
   if (sucios.some((r) => tocaRuta(r, f.toca ?? [], clave)))
-    return { tipo: 'no', motivo: 'Hay cambios sin guardar en lo que toca el frente: hacé Commit primero' }
+    return { tipo: 'no', motivo: 'Hay cambios sin guardar en lo que toca el frente: haz Commit primero' }
   return { tipo: 'puede' }
 }
 
@@ -319,9 +319,9 @@ export function instruccionPonerseAlDia(frentes: readonly string[]): string | nu
   const docs = enLista(frentes.map((f) => `\`docs/modulos/${f}/estado.md\``))
   return (
     `Se ${uno ? 'juntó el frente' : 'juntaron los frentes'} en paralelo ${enLista(frentes)} con el proyecto: ` +
-    `al empezar, pasá a «En qué estamos ahora» del \`estado.md\` general lo que ${uno ? 'cerró' : 'cerraron'} ` +
-    `(${docs} › En qué estamos) y poné al día ${uno ? 'su fila' : 'sus filas'} en «Módulos»; ` +
-    'seguí «En una copia en paralelo» del framework.'
+    `al empezar, pasa a «En qué estamos ahora» del \`estado.md\` general lo que ${uno ? 'cerró' : 'cerraron'} ` +
+    `(${docs} › En qué estamos) y pon al día ${uno ? 'su fila' : 'sus filas'} en «Módulos»; ` +
+    'sigue «En una copia en paralelo» del framework.'
   )
 }
 

@@ -82,7 +82,7 @@ describe('el tipo (puro)', () => {
     expect(avisoAlCambiarTipo('Beta', 'app', 9)).toBe(
       'Beta ahora es una app. Sus hitos 1, 2, 9 y 10 cambian.',
     )
-    expect(pedidoAlCambiarTipo('Alfa', 'herramienta')).toContain('Alfa pasó a herramienta personal: revisá')
+    expect(pedidoAlCambiarTipo('Alfa', 'herramienta')).toContain('Alfa pasó a herramienta personal: revisa')
   })
 })
 

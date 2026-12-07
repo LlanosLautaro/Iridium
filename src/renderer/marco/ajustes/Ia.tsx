@@ -119,7 +119,7 @@ function CuentaCodex() {
       )}
       {fallo && !entrando && (
         <span className="expl" role="status">
-          No quedó con la sesión iniciada: probá de nuevo.
+          No quedó con la sesión iniciada: prueba de nuevo.
         </span>
       )}
     </Ajuste>

@@ -15,8 +15,8 @@ export const PROVISIONAL = 'Aprobada provisionalmente'
  * la guía ni de la instrucción de Iridium (también se lee desde VS Code).
  */
 export const LINEA_PROVISIONAL =
-  `**Opción:** ${PROVISIONAL}: seguí como si anduviera todo (cerrá lo que esperaba esta prueba) y dejá la pregunta ` +
-  'en «Preguntas abiertas» con `provisional` en su línea `Tipo:`; procesá esta respuesta como siempre, con su línea ' +
+  `**Opción:** ${PROVISIONAL}: sigue como si anduviera todo (cierra lo que esperaba esta prueba) y deja la pregunta ` +
+  'en «Preguntas abiertas» con `provisional` en su línea `Tipo:`; procesa esta respuesta como siempre, con su línea ' +
   '«> Procesada el …». El usuario la prueba con el uso y la contesta de nuevo.'
 
 /** Lo que el usuario lleva escrito en un pendiente. */

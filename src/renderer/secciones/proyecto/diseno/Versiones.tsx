@@ -112,7 +112,7 @@ export function Versiones({
           type="button"
           className="boton sin-fondo chico"
           disabled={trabajando}
-          title={ocupado ?? 'Deja el pedido citado en la conversación: lo mandás con lo que quieras probar'}
+          title={ocupado ?? 'Deja el pedido citado en la conversación: lo mandas con lo que quieras probar'}
           onClick={otraVersion}
         >
           <Icono nombre="mas" />
@@ -136,7 +136,7 @@ export function Versiones({
       {noLlego && (
         <p className="di-aviso" role="note">
           <Icono nombre="espera" />
-          La IA terminó sin escribir la versión {noLlego}: mirá la conversación.
+          La IA terminó sin escribir la versión {noLlego}: mira la conversación.
         </p>
       )}
       <div className="di-versiones">
@@ -192,7 +192,7 @@ export function Versiones({
                 </span>
                 <span className="di-version-frase">
                   {esperando.citada
-                    ? 'Citada en la conversación: escribí qué probar y mandala'
+                    ? 'Citada en la conversación: escribe qué probar y mándala'
                     : 'Pedida en la conversación'}
                 </span>
               </div>

@@ -144,11 +144,11 @@ export async function crearCopia(
   if (base === null) throw new Error('El proyecto no tiene git.')
   if (!base)
     throw new Error(
-      'El proyecto no está en una rama (git está en un commit suelto): volvé a una rama en Git.',
+      'El proyecto no está en una rama (git está en un commit suelto): vuelve a una rama en Git.',
     )
   const rama = ramaDeCopia(frente)
   if (await texto(proyecto, ['rev-parse', '--verify', '--quiet', `refs/heads/${rama}`]))
-    throw new Error(`Ya hay una rama ${rama} de una copia anterior: borrala en Git o descartá esa copia.`)
+    throw new Error(`Ya hay una rama ${rama} de una copia anterior: bórrala en Git o descarta esa copia.`)
   const carpeta = carpetaDeCopia(datos, proyecto, frente)
   if (existsSync(carpeta)) throw new Error(`Ya hay una carpeta en el lugar de la copia (${carpeta}).`)
   await mkdir(dirname(carpeta), { recursive: true })

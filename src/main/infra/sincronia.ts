@@ -378,7 +378,7 @@ async function listoParaJuntar(ruta: string, interactivo: boolean): Promise<stri
   if (!(await tieneRepo(ruta))) return 'El proyecto no tiene git.'
   const rama = (await correr(ruta, ['branch', '--show-current'], false)).texto.trim()
   if (!rama)
-    return 'No hay una rama elegida (se está mirando un commit suelto): pedile a la IA que lo arregle.'
+    return 'No hay una rama elegida (se está mirando un commit suelto): pídele a la IA que lo arregle.'
   if (!(await sigueAlRemoto(ruta))) return 'Esta rama no está en el remoto: no hay con qué juntar.'
   const fallo = await fetch(ruta, interactivo)
   return fallo ? motivoDeRed(fallo.error).motivo : null
@@ -469,7 +469,7 @@ export async function juntarEligiendo(
       const faltan = j.chocan.filter((a) => !elecciones[a])
       if (faltan.length > 0)
         return mal(
-          `Desde que abriste la lista cambió algo: ${faltan.length === 1 ? `${faltan[0]} también choca` : `${faltan.length} archivos más chocan`}. No se tocó nada; volvé a abrir Elegir archivo por archivo.`,
+          `Desde que abriste la lista cambió algo: ${faltan.length === 1 ? `${faltan[0]} también choca` : `${faltan.length} archivos más chocan`}. No se tocó nada; vuelve a abrir Elegir archivo por archivo.`,
         )
       const indice = (
         await correr(ruta, ['rev-parse', '--git-path', 'iridium-junta.index'], false)

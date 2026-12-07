@@ -186,7 +186,7 @@ export function pedidoRevisar(
   idea: Pick<IdeaVista, 'codigo' | 'enlace' | 'texto'>,
   proyecto: string,
 ): string {
-  const pedido = `Revisá ${idea.enlace} (${idea.codigo}): ¿qué podemos sacar de ahí para ${proyecto}?`
+  const pedido = `Revisa ${idea.enlace} (${idea.codigo}): ¿qué podemos sacar de ahí para ${proyecto}?`
   const descripcion = idea.texto.trim()
   return descripcion ? `${pedido}\n\n${descripcion}` : pedido
 }

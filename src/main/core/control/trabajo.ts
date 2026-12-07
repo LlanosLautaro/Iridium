@@ -37,7 +37,7 @@ export const reglaTrabajo: Regla = (a) => {
   for (const i of items) {
     const av = (texto: string) =>
       avisos.push({ regla: 'trabajo', archivo: ARCHIVO, linea: i.linea + 1, texto: `${i.codigo}: ${texto}` })
-    if (vistos.has(i.codigo)) av('el código está repetido: renumerá el más nuevo')
+    if (vistos.has(i.codigo)) av('el código está repetido: renumera el más nuevo')
     vistos.add(i.codigo)
     if (i.estadoTexto && i.estado === null) av(`«${i.estadoTexto}» no es un estado (${ESTADOS.join(', ')})`)
     if (i.frente && !frentes.has(sinAcentos(i.frente))) av(`el frente «${i.frente}» no existe`)
@@ -57,7 +57,7 @@ export const reglaTrabajo: Regla = (a) => {
       (i.estado !== 'nueva' || EVALUADA.test(i.texto))
     )
       av(
-        `el título es todo lo que escribió el usuario: ponele uno corto (de tres a ocho palabras) y pasá su texto tal cual al principio de su nota \`docs/ideas/${i.codigo}.md\``,
+        `el título es todo lo que escribió el usuario: ponle uno corto (de tres a ocho palabras) y pasa su texto tal cual al principio de su nota \`docs/ideas/${i.codigo}.md\``,
       )
     if (i.tamanoTexto && i.frente)
       av(

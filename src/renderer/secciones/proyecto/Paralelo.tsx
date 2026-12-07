@@ -89,9 +89,9 @@ export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
   if (c.choca)
     return (
       `Iridium no pudo juntar esta copia con el proyecto: las dos cambiaron ${c.choca.archivos.map((a) => `\`${a}\``).join(', ')}. ` +
-      `Traé a la copia lo del proyecto con \`git merge ${c.base}\`, resolvé lo que choca conservando lo de las dos y cerrá con un commit.`
+      `Trae a la copia lo del proyecto con \`git merge ${c.base}\`, resuelve lo que choca conservando lo de las dos y cierra con un commit.`
     )
-  return `Para terminar en paralelo falta esto: ${falta ?? 'lo que quedó sin juntar'}. Cerrá lo que estés haciendo con un commit en la copia, así Iridium lo junta con el proyecto.`
+  return `Para terminar en paralelo falta esto: ${falta ?? 'lo que quedó sin juntar'}. Cierra lo que estés haciendo con un commit en la copia, así Iridium lo junta con el proyecto.`
 }
 
 /**
@@ -302,7 +302,7 @@ export function AvisoCopia({ proyecto, carpeta }: { proyecto: string; carpeta: s
     return (
       <div className="recuadro aviso-copia" role="status">
         <Icono nombre="check" />
-        <div className="cuerpo-recuadro">El frente está hecho: podés terminar en paralelo.</div>
+        <div className="cuerpo-recuadro">El frente está hecho: puedes terminar en paralelo.</div>
         <button type="button" className="boton sin-fondo chico" onClick={() => setTerminando(true)}>
           Terminar en paralelo
         </button>

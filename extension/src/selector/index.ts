@@ -344,7 +344,7 @@ function cabecera(el: Element): string {
   const quien =
     preguntando || !proyecto
       ? ''
-      : `<button class="proy" data-accion="cambiar" title="Va a ${esc(proyecto)}. Tocá para elegir otro proyecto">${esc(proyecto)}${ic('chev')}</button>`
+      : `<button class="proy" data-accion="cambiar" title="Va a ${esc(proyecto)}. Toca para elegir otro proyecto">${esc(proyecto)}${ic('chev')}</button>`
   return `<div class="cab"><span class="que">${nombreHtml(el, pistas.get(el)).replace('<span class="sep">›</span>', '›')}</span>${quien}<button class="x" data-accion="cerrar" title="Cerrar (Esc); lo escrito queda">${ic('x')}</button></div>`
 }
 
@@ -373,7 +373,7 @@ async function abrirTarjeta(el: Element, mensaje?: { texto: string; mal?: boolea
   t.innerHTML =
     cabecera(el) +
     (preguntando
-      ? `<div class="elegir"><p>¿De qué proyecto es <code>${esc(direccion())}</code>?</p><div class="opciones" title="Si no elegís, Iridium lo busca por el código">${lista
+      ? `<div class="elegir"><p>¿De qué proyecto es <code>${esc(direccion())}</code>?</p><div class="opciones" title="Si no eliges, Iridium lo busca por el código">${lista
           .map((p) => `<button data-proyecto="${esc(p)}">${esc(p)}</button>`)
           .join('')}</div></div>`
       : '') +
@@ -540,7 +540,7 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
       estado = { tipo: 'abierto', version: '', proyecto: null, proyectos: res.proyectos }
       proyecto = null
       await abrirTarjeta(el, {
-        texto: 'Iridium no sabe de qué proyecto es: elegilo y volvé a apretar Dejar.',
+        texto: 'Iridium no sabe de qué proyecto es: elígelo y vuelve a apretar Dejar.',
       })
     } else {
       await abrirTarjeta(el, { texto: `${res.mensaje}. Lo escrito sigue acá.`, mal: true })
@@ -575,14 +575,14 @@ async function entrar(): Promise<void> {
   else if (!proyecto)
     avisar(
       'Comentando',
-      '¿De qué proyecto es esta app? Lo elegís en la tarjeta. F8 o Esc para salir.',
+      '¿De qué proyecto es esta app? Lo eliges en la tarjeta. F8 o Esc para salir.',
       true,
       true,
     )
   else if (estado.version && estado.version !== chrome.runtime.getManifest().version)
     avisar(
       `Comentando en ${proyecto}`,
-      'Hay una versión nueva de la extensión: recargala en la página de extensiones.',
+      'Hay una versión nueva de la extensión: recárgala en la página de extensiones.',
       true,
       true,
     )

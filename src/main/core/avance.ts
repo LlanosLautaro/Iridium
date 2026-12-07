@@ -486,13 +486,13 @@ export function textoDe(e: Eleccion): string {
         ? `trabajo aprobado sin lugar en la ruta de su frente: ${r.sinLugar.map((f) => `${f.frente} (${f.codigos.join(', ')})`).join(', ')}`
         : null,
     ].filter(Boolean)
-    return `Avance solo: revisión. Revisá, sin hacer el trabajo, ${partes.join('; ')}.`
+    return `Avance solo: revisión. Revisa, sin hacer el trabajo, ${partes.join('; ')}.`
   }
   const p = e.paso
   if (p.codigo)
-    return `Avance solo: seguí con ${p.codigo} «${p.texto}» del Núcleo (\`docs/trabajo.md\`, ${p.tamano}).`
+    return `Avance solo: sigue con ${p.codigo} «${p.texto}» del Núcleo (\`docs/trabajo.md\`, ${p.tamano}).`
   return (
-    `Avance solo: seguí con «${p.texto}» del frente ${p.frente} ` +
+    `Avance solo: sigue con «${p.texto}» del frente ${p.frente} ` +
     `(\`docs/modulos/${p.carpeta}/estado.md\`, línea ${p.linea}, ${p.tamano}).`
   )
 }

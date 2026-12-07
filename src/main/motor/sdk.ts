@@ -1034,7 +1034,7 @@ export function conectoresDeSesion(
  */
 export const AVISO_PC =
   'Al usar la PC (conector `pc`): Windows puede estar en español y los atajos de las apps cambian (en el Bloc de ' +
-  'notas, Ctrl+A abre un archivo y Ctrl+E selecciona todo). Ante la duda, usá el menú o mirá con una captura antes ' +
+  'notas, Ctrl+A abre un archivo y Ctrl+E selecciona todo). Ante la duda, usa el menú o mira con una captura antes ' +
   'de seguir.'
 
 /** La instrucción de la sesión, con el aviso de la PC si la sesión la tiene. */

@@ -28,7 +28,7 @@ const ESTADO_BIEN = `# Estado del proyecto
   Tipo: decisión · frena
   Contexto: \`04-ux.md\` › Pantalla principal.
   Opciones: A) Lista (recomendada) · B) Grilla
-- **Q-4 — Probá la primera versión**
+- **Q-4 — Prueba la primera versión**
   Tipo: prueba · Frente: Compartir
   - [ ] Se puede crear una nota
 
@@ -229,7 +229,7 @@ describe('el control (OR-2)', () => {
 
   it('una prueba aprobada provisionalmente: procesada lleva `provisional`, y la palabra no va en otra (T-164)', () => {
     const provisional = (procesada: boolean) =>
-      `# Q-4 — Probá la primera versión\n\n**Opción:** Aprobada provisionalmente: seguí.\n\n- [ ] Se puede crear una nota\n${
+      `# Q-4 — Prueba la primera versión\n\n**Opción:** Aprobada provisionalmente: sigue.\n\n- [ ] Se puede crear una nota\n${
         procesada ? '\n> Procesada el 2026-12-02 → provisional\n' : ''
       }`
     const marcada = ESTADO_BIEN.replace(
@@ -247,7 +247,7 @@ describe('el control (OR-2)', () => {
     expect(textos(new Map([['Q-4', provisional(false)]]))).toEqual([])
     expect(
       textos(
-        new Map([['Q-4', '# Q-4 — Probá la primera versión\n\n- [x] Se puede crear una nota\n']]),
+        new Map([['Q-4', '# Q-4 — Prueba la primera versión\n\n- [x] Se puede crear una nota\n']]),
         marcada,
       ),
     ).toEqual([])
@@ -269,7 +269,7 @@ describe('el control (OR-2)', () => {
     ])
     const trabajo = `${TRABAJO_BIEN}\n## T-2 — Repetida\nEstado: terminado · Frente: Diseño\n\n## Sin código\nEstado: nueva\n`
     const r = reglas(archivos({ trabajo }))
-    expect(r).toContain('trabajo: T-2: el código está repetido: renumerá el más nuevo')
+    expect(r).toContain('trabajo: T-2: el código está repetido: renumera el más nuevo')
     expect(r).toContainEqual(expect.stringContaining('«terminado» no es un estado'))
     expect(r).toContain('trabajo: T-2: el frente «Diseño» no existe')
     expect(r).toContainEqual(
@@ -303,8 +303,8 @@ Estado: pendiente · Idea: IA · Fecha: 2026-11-20
 `
     const r = reglas(archivos({ trabajo })).filter((x) => x.includes('el título es todo'))
     expect(r).toEqual([
-      'trabajo: T-4: el título es todo lo que escribió el usuario: ponele uno corto (de tres a ocho palabras) y pasá su texto tal cual al principio de su nota `docs/ideas/T-4.md`',
-      'trabajo: T-5: el título es todo lo que escribió el usuario: ponele uno corto (de tres a ocho palabras) y pasá su texto tal cual al principio de su nota `docs/ideas/T-5.md`',
+      'trabajo: T-4: el título es todo lo que escribió el usuario: ponle uno corto (de tres a ocho palabras) y pasa su texto tal cual al principio de su nota `docs/ideas/T-4.md`',
+      'trabajo: T-5: el título es todo lo que escribió el usuario: ponle uno corto (de tres a ocho palabras) y pasa su texto tal cual al principio de su nota `docs/ideas/T-5.md`',
     ])
   })
 
@@ -424,7 +424,7 @@ Estado: hecho · Fecha: 2026-11-06
       },
     ])
     expect(m).toBe(
-      'El control de Iridium encontró esto mal escrito; corregilo y no hagas nada más:\n\n- `docs/estado.md:4` — Q-1: falta «Tipo:»',
+      'El control de Iridium encontró esto mal escrito; corrígelo y no hagas nada más:\n\n- `docs/estado.md:4` — Q-1: falta «Tipo:»',
     )
     expect(tieneFramework('# Docs\n\n**Framework:** 2026-11-06\n')).toBe(true)
     expect(tieneFramework('**Formato de la guía:** 2026-11-01')).toBe(false)

@@ -217,14 +217,14 @@ describe('lo que va a la conversación (ID-4, ID-6)', () => {
   it('Revisar con la IA nombra el enlace, su código y el proyecto, con la descripción debajo', () => {
     const enlace = ideas().find((i) => i.codigo === 'T-4')
     expect(enlace && pedidoRevisar(enlace, 'Alfa')).toBe(
-      'Revisá https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n\nMirar los hooks.',
+      'Revisa https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n\nMirar los hooks.',
     )
   })
 
   it('sin descripción, va solo el pedido', () => {
     const revisado = ideas().find((i) => i.codigo === 'T-6')
     expect(revisado && pedidoRevisar(revisado, 'Beta')).toBe(
-      'Revisá https://ejemplo.com/a (T-6): ¿qué podemos sacar de ahí para Beta?',
+      'Revisa https://ejemplo.com/a (T-6): ¿qué podemos sacar de ahí para Beta?',
     )
   })
 
@@ -243,7 +243,7 @@ describe('lo que va a la conversación (ID-4, ID-6)', () => {
     const citas = [citaRevisar(enlace, 'Alfa'), citaHablar({ codigo: 'T-3', titulo: 'Una mía aprobada' })]
     expect(mensajeConCitas(citas, 'Me interesan los hooks')).toBe(
       `> <!-- cita: Revisar · ${citas[0]?.nombre} -->\n` +
-        '> Revisá https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n>\n> Mirar los hooks.\n\n' +
+        '> Revisa https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n>\n> Mirar los hooks.\n\n' +
         '> <!-- cita: Idea · Una mía aprobada -->\n> Sobre la idea T-3 «Una mía aprobada»\n\nMe interesan los hooks',
     )
     // Sin nada escrito, salen solas.
@@ -276,8 +276,8 @@ describe('leer las citas de un mensaje enviado (Q-182)', () => {
       texto: 'Hola\n\n> esto no es cita del principio',
     })
     // Una de antes, sin marca: sin etiqueta.
-    expect(leerCitas('> Revisá algo\n>\n> Con su descripción')).toEqual({
-      citas: ['Revisá algo\n\nCon su descripción'],
+    expect(leerCitas('> Revisa algo\n>\n> Con su descripción')).toEqual({
+      citas: ['Revisa algo\n\nCon su descripción'],
       etiquetas: [null],
       texto: '',
     })
@@ -292,10 +292,10 @@ describe('leer las citas de un mensaje enviado (Q-182)', () => {
       clave: 'diseno:direccion',
       tipo: 'Diseño',
       nombre: 'Una dirección --> nueva\ncon salto',
-      texto: 'Escribí una dirección.\n\nCon esto.',
+      texto: 'Escribe una dirección.\n\nCon esto.',
     }
     expect(leerCitas(mensajeConCitas([cita], 'el negro con un azul apagado'))).toEqual({
-      citas: ['Escribí una dirección.\n\nCon esto.'],
+      citas: ['Escribe una dirección.\n\nCon esto.'],
       etiquetas: [{ tipo: 'Diseño', nombre: 'Una dirección → nueva con salto' }],
       texto: 'el negro con un azul apagado',
     })

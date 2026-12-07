@@ -164,7 +164,7 @@ test('Pendientes dice de qué frente es cada pregunta, y Aprobar provisionalment
   await expect(q3.locator('.resumen-q')).toContainText('Aprobada provisionalmente:')
   const respuesta = join(raiz, 'Alfa', 'docs', 'respuestas', 'Q-3.md')
   const texto = await readFile(respuesta, 'utf8')
-  expect(texto).toContain('**Opción:** Aprobada provisionalmente: seguí como si anduviera todo')
+  expect(texto).toContain('**Opción:** Aprobada provisionalmente: sigue como si anduviera todo')
   expect(texto).toContain('- [x] Abre la galería.')
   // Aprobar provisionalmente marca todo como bien, también lo que no se tildó (R-143).
   expect(texto).toContain('- [x] Las miniaturas se ven.')

@@ -21,7 +21,7 @@ const ESTADO = `# Estado
   Contexto: D-032 (miniaturas), \`04-ux.md\` › W-14. Opciones: A) 3D (recomendada) · B) plana.
 - **Q-8 — ¿I-4 funciona?**
   Tipo: prueba · frena
-  Contexto: seguí \`07-construccion.md\` › I-4.
+  Contexto: sigue \`07-construccion.md\` › I-4.
   - [ ] Abre la app
   - [ ] Clasifica
 - **Q-9 — ¿Qué nombre le ponemos?**
@@ -90,8 +90,8 @@ describe('Pendientes', () => {
           '- **Q-9 — ¿Qué nombre le ponemos?**',
           '  Tipo: prueba',
           '  Contexto: con la versión nueva (`scripts.md` › Armar la app); ver `scripts.md` › Notas y `scripts.md` › Otro.',
-          '  - [ ] Abre `scripts.md` › Ver la salida y mirá el archivo',
-          '  - [ ] Armá de nuevo (`scripts.md` › Armar la app)',
+          '  - [ ] Abre `scripts.md` › Ver la salida y mira el archivo',
+          '  - [ ] Arma de nuevo (`scripts.md` › Armar la app)',
         ].join('\n'),
       ),
     )
@@ -206,7 +206,7 @@ Así se ve.
     })
     const texto = await readFile(join(carpeta, 'docs/respuestas/Q-8.md'), 'utf8')
     expect(texto).toMatch(
-      /^# Q-8 — ¿I-4 funciona\?\n\n\*\*Opción:\*\* Aprobada provisionalmente: seguí como si anduviera todo/,
+      /^# Q-8 — ¿I-4 funciona\?\n\n\*\*Opción:\*\* Aprobada provisionalmente: sigue como si anduviera todo/,
     )
     expect(texto).toContain('`provisional` en su línea `Tipo:`')
     expect(texto).toContain('- [x] Abre la app\n- [x] Clasifica\n')

@@ -22,7 +22,7 @@ export class FallaPantalla extends Component<{ children: ReactNode }, { error: E
         <h2>Iridium no pudo mostrar esta pantalla</h2>
         <span className="ruta">{error.message}</span>
         <p>
-          Quedó anotado en el registro de hoy. Volver a cargar suele alcanzar; si vuelve a pasar, avisá con
+          Quedó anotado en el registro de hoy. Volver a cargar suele alcanzar; si vuelve a pasar, avisa con
           ese registro.
         </p>
         <div className="acc">

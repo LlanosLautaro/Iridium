@@ -66,7 +66,7 @@ describe('cuándo un frente puede ir en paralelo (PA-6)', () => {
     expect(motivo('biblioteca', frentes, [], 0, 2, null)).toBe(
       'Hace falta git: lo prepara Publicar en GitHub',
     )
-    const sucio = 'Hay cambios sin guardar en lo que toca el frente: hacé Commit primero'
+    const sucio = 'Hay cambios sin guardar en lo que toca el frente: haz Commit primero'
     expect(motivo('biblioteca', frentes, [], 0, 2, ['src/biblioteca/lista.ts'])).toBe(sucio)
     expect(motivo('biblioteca', frentes, [], 0, 2, ['docs/modulos/biblioteca/estado.md'])).toBe(sucio)
     // Lo de otro frente o los documentos generales no frenan.
@@ -402,19 +402,19 @@ describe('Paralelo: cuándo se junta y qué se le dice a la IA', () => {
       {
         ruta: c.carpeta,
         texto:
-          'En paralelo: seguí con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`). Es una copia nueva: si el proyecto usa dependencias, instalalas primero (`scripts.md`).',
+          'En paralelo: sigue con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`). Es una copia nueva: si el proyecto usa dependencias, instálalas primero (`scripts.md`).',
         nueva: true,
       },
     ])
     expect(cambios).toEqual([alfa])
     expect(p.deQuien(c.carpeta)?.proyecto).toBe(alfa)
     expect(await p.instruccion(c.carpeta)).toContain(
-      'Trabajás en una copia del proyecto para el frente biblioteca',
+      'Trabajas en una copia del proyecto para el frente biblioteca',
     )
     // Al proyecto, con una copia abierta, solo que otra IA trabaja a la vez (D-274 › 9).
     expect(await p.instruccion(alfa)).toBe(INSTRUCCION_OTRA_IA)
     expect(p.mensajeContinuar(c.carpeta)).toBe(
-      'En paralelo: seguí con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`).',
+      'En paralelo: sigue con el Próximo paso del frente biblioteca (`docs/modulos/biblioteca/estado.md`).',
     )
     // Otra instancia (Iridium reabierto) la ve igual.
     const otra = armar().p

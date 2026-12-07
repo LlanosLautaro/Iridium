@@ -76,7 +76,7 @@ export function Notificaciones({ cambiar }: PropsSeccion) {
       </Ajuste>
       <Ajuste
         titulo="Mostrar el botón de apagar la PC"
-        detalle="Al lado de Enviar: tocalo y, cuando la IA termine, Iridium apaga la PC sin gastar uso"
+        detalle="Al lado de Enviar: tócalo y, cuando la IA termine, Iridium apaga la PC sin gastar uso"
         id="ajuste-apagar"
       >
         <label className="interruptor">

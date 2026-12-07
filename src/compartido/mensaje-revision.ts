@@ -14,7 +14,7 @@ export interface MensajeComentario {
 
 const CABECERA = /^\[Comentario (R-\d+) de la Revisión · [^\]]*\]\s*$/
 const PISTAS = /^(Dónde|Página|Captura):/
-const CIERRE = /^Al resolverlo, cerralo/
+const CIERRE = /^Al resolverlo, (?:ciérralo|cerralo)/
 
 export function armarMensaje(c: {
   codigo: string
@@ -26,7 +26,7 @@ export function armarMensaje(c: {
   maqueta?: string | null
 }): string {
   const pistas: string[] = []
-  if (c.maqueta) pistas.push(`Dónde: la maqueta ${c.maqueta} (corregila ahí, no en el código)`)
+  if (c.maqueta) pistas.push(`Dónde: la maqueta ${c.maqueta} (corrígela ahí, no en el código)`)
   else if (c.archivo) pistas.push(`Dónde: ${c.archivo.ruta}, línea ${c.archivo.linea}`)
   else if (c.pagina) pistas.push(`Página: ${c.pagina}`)
   if (c.captura) pistas.push(`Captura: docs/revision/${c.captura}`)
@@ -34,8 +34,8 @@ export function armarMensaje(c: {
     `[Comentario ${c.codigo} de la Revisión · docs/revision/${c.codigo}.md]`,
     c.texto.trim(),
     ...(pistas.length ? [pistas.join(' · ')] : []),
-    'Al resolverlo, cerralo en su archivo: Estado `cerrado` y una línea en Historia con lo que hiciste ' +
-      '(si no lo hacés ahora, Estado `anotado` con su T-n, y se cierra cuando ese T-n quede hecho).',
+    'Al resolverlo, ciérralo en su archivo: Estado `cerrado` y una línea en Historia con lo que hiciste ' +
+      '(si no lo haces ahora, Estado `anotado` con su T-n, y se cierra cuando ese T-n quede hecho).',
   ].join('\n')
 }
 

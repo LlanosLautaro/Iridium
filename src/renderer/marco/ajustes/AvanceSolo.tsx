@@ -56,7 +56,7 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
     <div className="gasto-tamanos">
       <span className="expl">
         Lo que gasta un paso solo, {cuando}: {partes.join(' · ')} del período. Cuenta solo los que trabajaron
-        sin otro a la vez y sin vos.
+        sin otro a la vez y sin ti.
       </span>
       <span className="expl">
         Para empezar uno, pide que quede libre del período: {pide.join(' · ')}. Con 3 pasos medidos, el doble

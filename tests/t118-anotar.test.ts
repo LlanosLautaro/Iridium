@@ -138,13 +138,13 @@ describe('anotar una pregunta', () => {
   it('una prueba con sus casillas va después de la anterior; el número sigue al más alto escrito', async () => {
     await writeFile(
       join(carpeta, 'docs', 'estado.md'),
-      ESTADO.replace('(ninguna)', '- **Q-7 — Probá algo**\n  Tipo: prueba\n  Contexto: x.\n  - [ ] Anda'),
+      ESTADO.replace('(ninguna)', '- **Q-7 — Prueba algo**\n  Tipo: prueba\n  Contexto: x.\n  - [ ] Anda'),
     )
     const r = await anotar(
       carpeta,
       'pregunta',
       {
-        titulo: 'Probá la galería',
+        titulo: 'Prueba la galería',
         tipo: 'prueba',
         contexto: 'Con `scripts.md` › Abrir.',
         casillas: ['Se ven las fotos', '[ ] Se abre una'],
@@ -153,7 +153,7 @@ describe('anotar una pregunta', () => {
     )
     expect(r.texto).toMatch(/Q-8/)
     expect(await leer('docs/estado.md')).toContain(
-      '  - [ ] Anda\n- **Q-8 — Probá la galería**\n  Tipo: prueba\n  Contexto: Con `scripts.md` › Abrir.\n  - [ ] Se ven las fotos\n  - [ ] Se abre una\n\n## Próximo paso',
+      '  - [ ] Anda\n- **Q-8 — Prueba la galería**\n  Tipo: prueba\n  Contexto: Con `scripts.md` › Abrir.\n  - [ ] Se ven las fotos\n  - [ ] Se abre una\n\n## Próximo paso',
     )
     expect(await avisosDeFormato()).toEqual([])
   })
@@ -195,13 +195,13 @@ describe('anotar una pregunta', () => {
     const r = await anotar(
       carpeta,
       'pregunta',
-      { titulo: 'Probá la galería', tipo: 'prueba', contexto: 'x.', casillas: ['Anda'] },
+      { titulo: 'Prueba la galería', tipo: 'prueba', contexto: 'x.', casillas: ['Anda'] },
       deps(),
     )
     expect(r.texto).toMatch(/docs\/modulos\/galeria\/estado\.md/)
     expect(await leer('docs/estado.md')).toBe(ESTADO)
     expect(await leer('docs/modulos/galeria/estado.md')).toContain(
-      '- [ ] Ver las fotos (chico, sola)\n\n## Preguntas abiertas\n- **Q-1 — Probá la galería**\n  Tipo: prueba · Frente: Galería\n  Contexto: x.\n  - [ ] Anda\n\n## Próximo paso',
+      '- [ ] Ver las fotos (chico, sola)\n\n## Preguntas abiertas\n- **Q-1 — Prueba la galería**\n  Tipo: prueba · Frente: Galería\n  Contexto: x.\n  - [ ] Anda\n\n## Próximo paso',
     )
     expect(await avisosDeFormato()).toEqual([])
   })
@@ -231,7 +231,7 @@ describe('anotar un trabajo', () => {
     const c = await anotar(carpeta, 'trabajo', { titulo: 'Fotos más grandes', frente: 'GALERÍA' }, deps())
     expect([a.texto, b.texto].every((t) => /^Anotado T-\d+ en `docs\/trabajo\.md`\.$/.test(t))).toBe(true)
     expect(c.texto).toMatch(
-      /T-7.*Es del frente Galería: sumalo a la `## Ruta` de `docs\/modulos\/galeria\/estado\.md`/,
+      /T-7.*Es del frente Galería: súmalo a la `## Ruta` de `docs\/modulos\/galeria\/estado\.md`/,
     )
     expect(await leer('docs/trabajo.md')).toBe(
       [

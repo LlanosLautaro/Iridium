@@ -45,7 +45,7 @@ export function MenuDirecciones({
       {(cerrar) => (
         <>
           <h4 className="titulo-menu">Direcciones guardadas</h4>
-          {direcciones.length === 0 && <p className="di-menu-vacio">Todavía no hay: pedile una a la IA.</p>}
+          {direcciones.length === 0 && <p className="di-menu-vacio">Todavía no hay: pídele una a la IA.</p>}
           {direcciones.map((d) => (
             <button
               key={d.archivo}
@@ -77,7 +77,7 @@ export function MenuDirecciones({
             <span className="principal-fila">
               <span className="titulo-fila">Una nueva…</span>
               <span className="detalle">
-                Queda citada en la conversación: escribís qué probar y la mandás
+                Queda citada en la conversación: escribes qué probar y la mandas
               </span>
             </span>
           </button>
@@ -142,7 +142,7 @@ export function Probando({
           title={
             ocupado ??
             (direccion.problema
-              ? `No se puede elegir: ${direccion.problema}. Pedile a la IA que la corrija.`
+              ? `No se puede elegir: ${direccion.problema}. Pídele a la IA que la corrija.`
               : 'Sus tokens pasan a ser los de todas las maquetas')
           }
           onClick={elegir}

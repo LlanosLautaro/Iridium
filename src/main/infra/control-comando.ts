@@ -100,7 +100,7 @@ export function servirControl(
 /** Lo que se le dice a la IA de un proyecto: cuándo correrlo. */
 export function instruccionControl(): string {
   return (
-    `Para ver a mitad del turno lo que el control de Iridium te devolvería al terminarlo, corré \`${NOMBRE_COMANDO_CONTROL}\` ` +
+    `Para ver a mitad del turno lo que el control de Iridium te devolvería al terminarlo, corre \`${NOMBRE_COMANDO_CONTROL}\` ` +
     'en la carpeta del proyecto (sobre todo al pasar un proyecto al framework o después de escribir muchos formatos).'
   )
 }
