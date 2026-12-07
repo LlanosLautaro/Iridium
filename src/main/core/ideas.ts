@@ -194,6 +194,24 @@ export function cambiarTitulo(texto: string, codigo: string, titulo: string): st
   return lineas.join(finDeLinea(texto))
 }
 
+/**
+ * Cambia el texto de un ítem (lo que va debajo de su línea de datos, hasta el título siguiente; T-219). Las líneas que
+ * empiezan con # se escriben como \#, como al anotar. null si el código no está.
+ */
+export function cambiarCuerpo(texto: string, codigo: string, cuerpo: string): string | null {
+  const lineas = partirLineas(texto)
+  const u = ubicar(lineas, codigo)
+  if (!u) return null
+  const desde = (u.datos ?? u.item.linea) + 1
+  let fin = desde
+  while (fin < lineas.length && !/^#{1,2}\s/.test(lineas[fin] ?? '')) fin++
+  const nuevas = cuerpo.trim() ? partirLineas(cuerpo.trim()).map((l) => l.replace(/^(\s*)#/, '$1\\#')) : []
+  // Una línea en blanco antes del ítem siguiente o, al final, la que cerraba el archivo.
+  if (fin < lineas.length || lineas.at(-1) === '') nuevas.push('')
+  lineas.splice(desde, fin - desde, ...nuevas)
+  return lineas.join(finDeLinea(texto))
+}
+
 /** Saca el ítem entero, hasta el título siguiente (ID-8; quién puede borrar lo decide quien llama). null si no está. */
 export function quitarIdea(texto: string, codigo: string): string | null {
   const lineas = partirLineas(texto)

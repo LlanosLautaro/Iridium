@@ -224,6 +224,8 @@ const api: ApiIridium = {
   estadoIdea: (ruta, codigo, estado) => ipcRenderer.invoke(CANALES.estadoIdea, ruta, codigo, estado),
   notaIdea: (ruta, codigo) => ipcRenderer.invoke(CANALES.notaIdea, ruta, codigo),
   guardarIdea: (ruta, codigo, escrito) => ipcRenderer.invoke(CANALES.guardarIdea, ruta, codigo, escrito),
+  editarEnlace: (ruta, codigo, titulo, descripcion) =>
+    ipcRenderer.invoke(CANALES.editarEnlace, ruta, codigo, titulo, descripcion),
   pegarImagenIdea: (ruta, codigo, mime, base64) =>
     ipcRenderer.invoke(CANALES.pegarImagenIdea, ruta, codigo, mime, base64),
   vistaDeEnlaceIdea: (ruta, codigo, url) => ipcRenderer.invoke(CANALES.vistaDeEnlaceIdea, ruta, codigo, url),

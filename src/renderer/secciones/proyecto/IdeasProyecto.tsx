@@ -26,12 +26,16 @@ import {
   citaRevisar,
   contarPorFiltro,
   type EstadoDesdeIdeas,
+  edicionDeEnlace,
   entraEnFiltro,
   escritoDeIdea,
   FILTROS_IDEAS,
   type FiltroIdeas,
   type IdeasDeProyecto,
   type IdeaVista,
+  LINEA_DE_LA_IA,
+  partesDeEnlace,
+  tituloDeEnlace,
 } from '../../../compartido/ideas'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { tarjetaDe, usarEstado } from '../../estado'
@@ -100,10 +104,6 @@ function sitioDe(url: string): string | null {
     return null
   }
 }
-
-/** Las líneas que la IA suma a una idea al evaluarla o cerrarla («Evaluada el 2026-11-26: …»): no son su descripción. */
-const LINEA_DE_LA_IA =
-  /^(Evaluada|Aprobada|Hecho|Hecha|Construido|Construida|Definida|Revisado|Revisada) el \d{4}-\d{2}-\d{2}/
 
 /** La primera línea de un texto en Markdown, para el detalle de un enlace: la que escribió quien lo anotó (R-168). */
 function primeraLinea(texto: string): string {
@@ -257,8 +257,34 @@ export function IdeasProyecto({
     [ruta],
   )
 
+  // Un enlace abierto para editar (T-219): la primera línea es el título y el resto, lo que se escribió sobre él.
+  const guardarEnlace = useCallback(
+    async (idea: IdeaVista, t: string) => {
+      if (t === guardado.current) return true
+      const { titulo, descripcion } = edicionDeEnlace(idea, t)
+      const r = await window.iridium.editarEnlace(ruta, idea.codigo, titulo, descripcion)
+      if (r.tipo === 'ok') {
+        guardado.current = t
+        setFallo(null)
+        return true
+      }
+      const copiado = await navigator.clipboard.writeText(t).then(
+        () => true,
+        () => false,
+      )
+      setFallo({ titulo: 'No se pudo guardar el enlace', mensaje: r.mensaje, copiado })
+      return false
+    },
+    [ruta],
+  )
+
   /** Cierra la idea abierta guardando ya lo que esperaba; con la primera línea vacía, no se cierra. */
   const cerrar = useCallback(async () => {
+    if (abierta && texto !== null && ideaAbierta?.de === 'enlace') {
+      noGuardar(claveGuardar(ruta, abierta))
+      if (!(await guardarEnlace(ideaAbierta, texto))) return false
+      void leer()
+    }
     if (abierta && texto !== null && ideaAbierta?.de === 'usuario') {
       noGuardar(claveGuardar(ruta, abierta))
       if (!texto.split(/\r?\n/)[0]?.trim()) {
@@ -273,7 +299,7 @@ export function IdeasProyecto({
     setBorrando(null)
     guardado.current = null
     return true
-  }, [ruta, abierta, texto, ideaAbierta, guardar])
+  }, [ruta, abierta, texto, ideaAbierta, guardar, guardarEnlace, leer])
 
   const abrir = async (idea: IdeaVista) => {
     if (idea.de === 'enlace') {
@@ -301,9 +327,25 @@ export function IdeasProyecto({
     setTexto(t)
   }
 
+  // Editar un enlace (T-219): se despliega su renglón con el título y lo que se escribió; un clic sigue abriéndolo.
+  const editar = async (idea: IdeaVista) => {
+    if (abierta === idea.codigo) return
+    if (!(await cerrar())) return
+    const t = [tituloDeEnlace(idea), partesDeEnlace(idea.texto).escrito].filter(Boolean).join('\n')
+    guardado.current = t
+    setLeida(null)
+    setTexto(t)
+    setAbierta(idea.codigo)
+  }
+
   const escribir = (t: string) => {
     setTexto(t)
     const codigo = abierta
+    if (ideaAbierta?.de === 'enlace') {
+      const idea = ideaAbierta
+      guardarLuego(claveGuardar(ruta, idea.codigo), () => void guardarEnlace(idea, t))
+      return
+    }
     if (!codigo || !t.split(/\r?\n/)[0]?.trim()) return
     guardarLuego(claveGuardar(ruta, codigo), () => void guardar(codigo, t))
   }
@@ -605,7 +647,7 @@ export function IdeasProyecto({
         >
           <IconoIdea idea={idea} />
           <span className="principal-fila">
-            <span className="titulo-fila">{vista?.titulo ?? idea.titulo}</span>
+            <span className="titulo-fila">{enlace ? tituloDeEnlace(idea) : idea.titulo}</span>
             {detalle && <span className="detalle">{detalle}</span>}
           </span>
           {!enlace && meta}
@@ -632,6 +674,72 @@ export function IdeasProyecto({
       </div>
     )
   }
+
+  // Enter guarda y cierra, como en la nota de una idea (T-83); Ctrl+Enter o Shift+Enter bajan de renglón.
+  const alTeclaEnlace = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
+    if (e.shiftKey) return
+    e.preventDefault()
+    if (!e.ctrlKey) {
+      void cerrar()
+      return
+    }
+    const c = e.currentTarget
+    c.setRangeText('\n', c.selectionStart, c.selectionEnd, 'end')
+    escribir(c.value)
+  }
+
+  const cuerpoEnlace = (idea: IdeaVista) => (
+    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`}>
+      <textarea
+        className="texto-doc idp-nota idp-nota-enlace"
+        aria-label={`Enlace ${tituloDeEnlace(idea)}: la primera línea es el título`}
+        placeholder={'El título\nY lo que quieras anotar sobre el enlace'}
+        spellCheck={false}
+        // biome-ignore lint/a11y/noAutofocus: Editar abre el renglón para escribir en él.
+        autoFocus
+        value={texto ?? ''}
+        onChange={(e) => escribir(e.target.value)}
+        onKeyDown={alTeclaEnlace}
+      />
+      <div className="pie-fila">
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          onClick={() => idea.enlace && window.open(idea.enlace)}
+        >
+          <Icono nombre="abrir" />
+          Abrir en el navegador
+        </button>
+        {idea.estado !== 'hecha' && (
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            title="La cita en la conversación de al lado, para que escribas sobre ella"
+            onClick={() => revisarConIa(idea)}
+          >
+            <Icono nombre="comentar" />
+            Revisar con la IA
+          </button>
+        )}
+        {sePuedeMover(idea) && (
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            aria-haspopup="menu"
+            onClick={(e) => setMoviendo({ codigo: idea.codigo, en: puntoDelMenu(e) })}
+          >
+            <Icono nombre="chev" />
+            Mover a un proyecto
+          </button>
+        )}
+        <button type="button" className="boton sin-fondo chico" onClick={() => setBorrando(idea.codigo)}>
+          <Icono nombre="eliminar" />
+          Borrar
+        </button>
+      </div>
+    </div>
+  )
 
   const cuerpo = (idea: IdeaVista) => (
     <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`}>
@@ -834,7 +942,11 @@ export function IdeasProyecto({
                   {g.titulo} <span className="cuenta">{g.ideas.length}</span>
                 </h2>
                 <div className="filas con-lineas">
-                  {g.ideas.flatMap((i) => (i.codigo === abierta ? [fila(i), cuerpo(i)] : [fila(i)]))}
+                  {g.ideas.flatMap((i) =>
+                    i.codigo !== abierta
+                      ? [fila(i)]
+                      : [fila(i), i.de === 'enlace' ? cuerpoEnlace(i) : cuerpo(i)],
+                  )}
                 </div>
               </section>
             ))
@@ -856,6 +968,17 @@ export function IdeasProyecto({
               >
                 <Icono nombre="abrir" />
                 Abrir en el navegador
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenu(null)
+                  void editar(ideaDelMenu)
+                }}
+              >
+                <Icono nombre="ficha" />
+                Editar
               </button>
               {ideaDelMenu.estado !== 'hecha' && (
                 <button

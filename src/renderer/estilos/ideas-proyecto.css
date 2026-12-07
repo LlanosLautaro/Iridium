@@ -157,6 +157,23 @@
   color: var(--texto-3);
   font-size: var(--tam-chico);
 }
+/* Un enlace abierto para editar (T-219): la misma hoja, en un campo de texto que crece con lo escrito */
+.idp-nota-enlace {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  line-height: inherit;
+  resize: none;
+  field-sizing: content;
+}
+.idp-nota-enlace::placeholder {
+  color: var(--texto-3);
+}
 .idp-texto-ia {
   font-size: var(--tam-base);
   white-space: pre-wrap;

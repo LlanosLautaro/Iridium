@@ -3,20 +3,22 @@
 // Las sueltas del inicio (ID-I4) van igual en `sueltas.md` de la carpeta Ideas, con sus notas en `sueltas/`.
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type {
-  DeQuienIdea,
-  EstadoDesdeIdeas,
-  IdeasDeProyecto,
-  IdeasProyecto,
-  IdeaVista,
-  NotaIdea,
-  ResultadoIdea,
+import {
+  type DeQuienIdea,
+  type EstadoDesdeIdeas,
+  type IdeasDeProyecto,
+  type IdeasProyecto,
+  type IdeaVista,
+  type NotaIdea,
+  partesDeEnlace,
+  type ResultadoIdea,
 } from '../../compartido/ideas'
 import { diaDe, escribirNotas, type ImagenPegada, leerNotas, type Vista } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 import { tieneFramework } from '../core/control'
 import {
   agregarIdea,
+  cambiarCuerpo,
   cambiarEstado,
   cambiarTitulo,
   type IdeaNueva,
@@ -401,6 +403,40 @@ export async function guardarIdea(
     if (r.tipo === 'error') return r
     await escribirNota(l, codigo, resto.join('\n'))
     return { tipo: 'ok', codigo }
+  } catch (e) {
+    return { tipo: 'error', mensaje: motivo(e) }
+  }
+}
+
+/**
+ * Editar un enlace para revisar (T-219): su título en el archivo y lo que se escribió sobre él, debajo de la línea de
+ * datos. Lo que sumó la IA («Evaluada el …» y lo que sigue) queda como estaba, y la vista previa (su nota) no se toca.
+ */
+export async function editarEnlace(
+  lugar: string | LugarIdeas,
+  codigo: string,
+  titulo: string,
+  descripcion: string,
+): Promise<ResultadoIdea> {
+  const l = lugarDe(lugar)
+  const limpio = limpiarTitulo(titulo)
+  if (!limpio) return { tipo: 'error', mensaje: 'el enlace necesita un título' }
+  try {
+    const sin = await sinFramework(l)
+    if (sin) return { tipo: 'error', mensaje: sin }
+    const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
+      const i = buscarIdea(l, texto, codigo)
+      if (typeof i === 'string') return { error: i }
+      if (i.de !== 'enlace') return { error: `${codigo} no es un enlace para revisar` }
+      const { deLaIa } = partesDeEnlace(i.texto)
+      const cuerpo = [descripcion.trim(), deLaIa].filter(Boolean).join('\n\n')
+      const conTitulo = i.titulo === limpio ? texto : cambiarTitulo(texto, codigo, limpio)
+      const nuevo = conTitulo === null ? null : cambiarCuerpo(conTitulo, codigo, cuerpo)
+      return nuevo === null
+        ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
+        : { texto: nuevo, dato: codigo }
+    })
+    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }

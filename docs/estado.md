@@ -33,7 +33,7 @@
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, se prueba en Q-438; editar un enlace, T-219, va solo) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, se prueba en Q-438; editar un enlace, T-219, en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, editar un enlace en Ideas (avance solo, T-219):** con clic derecho › Editar, un enlace para revisar se abre en su lugar con el título y lo que escribiste; Enter guarda y cierra. La miniatura del sitio y lo que anotó la IA quedan como estaban; si borras el título, vuelve el del sitio. Lo probás en Q-446.
 **2026-12-07, Novedades con lo del cartel (avance solo, T-214, D-309):** la sección Novedades de cada proyecto ya no es una lista de commits: muestra lo mismo que el cartel «Mientras no estabas» de ese proyecto (lo que la IA avanzó sola, lo que dejó, la app que se armó sola), de los últimos 7 días, con todo el ancho y sin irse al tocar Listo. Lo nuevo sale resaltado con el punto. Lo probás en Q-445.
 **2026-12-07, la demo en español neutro y más simple (avance solo, T-217):** las maquetas de la demo ya no tienen voseo («Toca», «Elige»); el cartel es «Un tour por la app» con una línea para elegir el modelo; el globo del paso 5 va arriba de las preguntas, donde el chat no lo tapa; el del paso 6 dice que Continuar hace que la IA lea lo contestado y siga. Con eso la UX de la demo queda hecha y sigue DE-I1. El voseo que queda en otras pantallas de la app va en T-220, sola.
 **2026-12-06, Codex sabe lo mismo que Claude (avance solo, T-176, D-306):** repasé qué le faltaba todavía a Codex en las conversaciones de Iridium: ahora también tiene tus skills propias, las skills de cada proyecto (sin mezclarse entre proyectos) y el aviso de los atajos de Windows al usar la PC. Solo de Claude quedan el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y su memoria: lo que vale para cualquier IA va ahora al `AGENTS.md`. Lo probás en Q-441.
@@ -184,7 +185,15 @@
   - [ ] Un paso que dejó preguntas tiene «Ver en la Bandeja» y lleva ahí
   - [ ] Después de tocar Listo en el cartel, Novedades lo sigue mostrando, sin resaltar
   - [ ] Un proyecto donde no avanzó sola dice que no hubo nada en los últimos 7 días
+- **Q-446 — Probá editar un enlace para revisar desde su menú (T-219)**
+  Tipo: prueba · Frente: Ideas
+  Contexto: En Ideas, un enlace ahora tiene «Editar» en su menú: se abre en su lugar con el título (primera línea) y lo que escribiste debajo; la miniatura del sitio no cambia. Detalle en `modulos/ideas/estado.md` › Log de iteraciones.
+  - [ ] Clic derecho en un enlace › Editar: se abre con el título que ves y lo que escribiste, sin las líneas de la IA
+  - [ ] Cambiar el título y la descripción y tocar Enter: se cierra y el renglón muestra lo nuevo, con su miniatura
+  - [ ] Ctrl+Enter o Shift+Enter bajan de renglón sin cerrar
+  - [ ] Borrar el título y tocar Enter: vuelve el título del sitio
+  - [ ] Un clic en el renglón sigue abriendo el enlace en el navegador
 
 ## Próximo paso
-Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y nueve pruebas: Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y diez pruebas: editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

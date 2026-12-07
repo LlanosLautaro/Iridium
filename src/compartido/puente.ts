@@ -1454,6 +1454,7 @@ export const CANALES = {
   estadoIdea: 'proyecto:estado-idea',
   notaIdea: 'proyecto:nota-idea',
   guardarIdea: 'proyecto:guardar-idea',
+  editarEnlace: 'proyecto:editar-enlace',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
   vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
   vistaDeEnlaceAnotado: 'proyecto:vista-enlace-anotado',
@@ -1852,6 +1853,8 @@ export interface ApiIridium {
   notaIdea(ruta: string, codigo: string): Promise<NotaIdea>
   /** Guarda una idea abierta: la primera línea es el título y el resto, la nota (ID-2). */
   guardarIdea(ruta: string, codigo: string, escrito: string): Promise<ResultadoIdea>
+  /** Edita un enlace para revisar: su título y lo que se escribió sobre él; la vista previa queda (T-219). */
+  editarEnlace(ruta: string, codigo: string, titulo: string, descripcion: string): Promise<ResultadoIdea>
   /** Una imagen pegada en una idea abierta: `docs/ideas/T-n/AAAA-MM-DD-n.<ext>` (ID-2). */
   pegarImagenIdea(ruta: string, codigo: string, mime: string, base64: string): Promise<ImagenPegada>
   /**

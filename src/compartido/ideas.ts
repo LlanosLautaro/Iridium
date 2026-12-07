@@ -130,6 +130,54 @@ export function nombreDeEnlace(url: string): { nombre: string; sitio: string | n
   }
 }
 
+// Editar un enlace para revisar (T-219): su título y lo que escribió quien lo anotó, sin tocar su vista previa.
+
+/** Las líneas que la IA suma a un enlace o una idea al evaluarla o cerrarla («Evaluada el 2026-11-26: …», R-168). */
+export const LINEA_DE_LA_IA =
+  /^(Evaluada|Aprobada|Hecho|Hecha|Construido|Construida|Definida|Revisado|Revisada) el \d{4}-\d{2}-\d{2}/
+
+/**
+ * El texto de un enlace partido en dos: lo que escribió quien lo anotó y las líneas que sumó la IA («Evaluada el …»,
+ * antes o después), que al editar quedan como estaban, debajo.
+ */
+export function partesDeEnlace(texto: string): { escrito: string; deLaIa: string } {
+  const lineas = texto.split(/\r?\n/)
+  const deLaIa = lineas.filter((l) => LINEA_DE_LA_IA.test(l.trim()))
+  const escrito = lineas.filter((l) => !LINEA_DE_LA_IA.test(l.trim()))
+  return {
+    escrito: escrito
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim(),
+    deLaIa: deLaIa.map((l) => l.trim()).join('\n'),
+  }
+}
+
+/** Si el título de un enlace lo puso el usuario: el que sale de la dirección es el automático (D-130). */
+export function tituloPropioDeEnlace(idea: Pick<IdeaVista, 'titulo' | 'enlace'>): boolean {
+  return Boolean(idea.enlace) && idea.titulo !== nombreDeEnlace(idea.enlace ?? '').nombre
+}
+
+/** El título que muestra el renglón de un enlace: el que puso el usuario o, si no, el del sitio (T-215) o el automático. */
+export function tituloDeEnlace(idea: Pick<IdeaVista, 'titulo' | 'enlace' | 'vista'>): string {
+  return tituloPropioDeEnlace(idea) ? idea.titulo : (idea.vista?.titulo ?? idea.titulo)
+}
+
+/**
+ * Lo escrito en un enlace abierto para editar (T-219): la primera línea es el título y el resto, lo que se escribió
+ * sobre él. Un título vacío, o el mismo que el del sitio, vuelve al automático: el renglón sigue mostrando el del sitio.
+ */
+export function edicionDeEnlace(
+  idea: Pick<IdeaVista, 'titulo' | 'enlace' | 'vista'>,
+  escrito: string,
+): { titulo: string; descripcion: string } {
+  const [primera = '', ...resto] = escrito.split(/\r?\n/)
+  const titulo = primera.replace(/\s+/g, ' ').trim()
+  const automatico = idea.enlace ? nombreDeEnlace(idea.enlace).nombre : idea.titulo
+  const delSitio = !tituloPropioDeEnlace(idea) && titulo === (idea.vista?.titulo ?? idea.titulo)
+  return { titulo: !titulo || delSitio ? automatico : titulo, descripcion: resto.join('\n').trim() }
+}
+
 /**
  * Revisar con la IA (ID-4, ID-9): el pedido que queda citado en la conversación del proyecto (Q-182), con el código del
  * enlace para que la IA anote lo que salga con ese `Origen:` y lo pase a `hecho`. La descripción, si hay, va debajo.

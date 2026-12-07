@@ -33,6 +33,7 @@
   - [ ] La IA propone en el chat; lo que el usuario elige, la IA lo anota como idea (con el robot, sin evaluar) y marca el enlace como revisado.
   - [ ] El tilde del renglón lo marca como revisado a mano. Un enlace revisado pasa a Hechas.
   - [ ] Un clic en el renglón abre el enlace en el navegador.
+  - [ ] Editar, en su menú (clic derecho), lo abre en su lugar: el título en la primera línea y lo que escribí debajo; Enter guarda y cierra, Ctrl+Enter baja de renglón. Lo que sumó la IA y la vista previa no cambian; sin título, vuelve el del sitio (T-219).
 - **ID-5 —** Como usuario quiero ver las ideas de la IA junto a las mías, para tener un solo lugar con lo que hay por pensar (Q-176).
   - [ ] Las ideas de la IA (los `T-n` que nacen como idea) llevan un robot en lugar de la lamparita (sin el código a la derecha: para el usuario es ruido, Q-183; la fecha sí).
   - [ ] Se aprueban y rechazan igual; su texto se lee al abrirlas, y para cambiarlo está Hablar de esta idea (no se borran: se rechazan).

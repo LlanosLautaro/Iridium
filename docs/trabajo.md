@@ -1127,8 +1127,9 @@ Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
 D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño (la parte de diseño del framework y las guías de la biblioteca), donde las IA vienen menos entrenadas. Se arranca con el usuario.
 
 ## T-219 — Editar un enlace para revisar
-Estado: pendiente · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168
+Estado: hecho · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168
 En Ideas, un enlace no se puede editar: el clic lo abre en el navegador. Sumar «Editar» en su menú (clic derecho) que despliegue el renglón con su título y lo que escribiste sobre él, como una idea tuya, sin perder la vista previa guardada en su nota.
+Hecho el 2026-12-07: «Editar» en el menú del enlace lo abre en su lugar con el título en la primera línea y lo que escribiste debajo; Enter guarda y cierra. Lo que sumó la IA y la vista previa quedan como estaban; sin título, vuelve el del sitio. Se prueba en Q-446.
 
 ## T-220 — Sacar el voseo que queda en la app
 Estado: pendiente · Fecha: 2026-12-07 · Origen: R-163 · Tamaño: mediano, sola
