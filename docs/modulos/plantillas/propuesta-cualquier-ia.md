@@ -37,3 +37,21 @@ Ventajas: los formatos dejan de depender de que la IA los copie bien (sobre todo
 ## Cómo se prueba (con A, y con B en su primera parte)
 - Sin gastar: `fuentes.mjs` con la configuración de Iridium muestra el `CLAUDE.md` del proyecto entre lo que cargó Codex; una prueba de `codex.ts` mira que la configuración y la instrucción lo lleven.
 - Con uso (cerca del 1 % del mes gratis por turno): en un proyecto de prueba, Seguí con Codex lee `docs/estado.md` y responde en español explicando por consecuencias, sin que el pedido lo diga.
+
+## Repaso del 2026-12-06: lo que le faltaba todavía a Codex
+Después de `AGENTS.md` (D-263) y el conector (D-290, D-291), medido en el código y con el App Server de Codex sin gastar (`spikes/S-10-codex/skillsProyecto.mjs`). Lo hecho, en D-306 y el log de PL-I8.
+
+| Qué | Claude | Codex antes | Codex ahora |
+|---|---|---|---|
+| Instrucciones del proyecto (`AGENTS.md`) y las tuyas | sí | sí | sí |
+| Las skills de Iridium (framework y biblioteca) | sí | sí | sí |
+| El conector de Iridium | sí | sí | sí |
+| Tus skills propias (las de la carpeta Skills, enlazadas en `~/.claude/skills`) | sí | **no** | sí |
+| Las skills del proyecto (`.claude/skills`) | sí | **no**: Codex solo busca `.agents/skills` | sí, en una conexión propia del proyecto para que no lleguen a otro |
+| El aviso de los atajos de Windows al usar la PC | sí | **no** | sí |
+| El tono (estilos de respuesta) | sí | no | no: Codex no tiene estilos (tiene `personality`, otra cosa); Ajustes lo dice |
+| La memoria de Claude del proyecto | sí | no | no: lo que vale para cualquier IA va al `AGENTS.md` (regla nueva del framework) |
+| Las skills de afuera (las carpetas sueltas de `~/.claude/skills`, las sincronizadas de claude.ai) | sí | no | no, a propósito (D-305): las de claude.ai hablan de herramientas de Claude |
+| Los comandos con «/» | sí | no | no: el App Server no los tiene |
+
+`~/.codex/AGENTS.md` (la configuración de Codex del usuario) tiene una línea vieja para otro proyecto que llega a toda conversación de Codex; no se toca desde acá.

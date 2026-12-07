@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-06
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I8 hecha (2026-12-06, avance solo):** repasé qué le faltaba todavía a Codex de lo que recibe Claude (D-306). Ahora Codex también tiene tus skills propias (las de la carpeta Skills), las skills de cada proyecto (las de su `.claude/skills`, sin que se mezclen entre proyectos) y el aviso de los atajos de Windows al usar la PC. Lo que sigue siendo solo de Claude, a propósito: el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y la memoria de Claude (lo que vale para cualquier IA va al `AGENTS.md`, regla nueva del framework). Lo probás en Q-441; T-176 hecho.
+
 **PL-I7 hecha (2026-12-06, avance solo):** la IA anota con el conector (D-291). Con Claude o con Codex, una pregunta, un trabajo o una decisión se anotan por sus partes e Iridium les pone el número, el formato y el lugar, sin pisar lo que escribe otra IA a la vez y solo si el control no tiene nada que decir; si falta algo, la IA lo corrige sola. Probado con las dos de verdad. Lo mirás con el uso en Q-426; T-118 hecho.
 
 **PL-I6 hecha (2026-12-06, avance solo):** Iridium tiene su propio conector para la IA (D-290). En cada conversación que abre, con Claude o con Codex, la IA puede buscar en la biblioteca por tema (y sabe qué entradas valen para el tipo del proyecto), leer una entrada y revisar los formatos con el control, sin abrir archivos ni correr comandos. Mientras lo usa, la conversación dice «Consultando la biblioteca» o «Revisando los formatos». Probado con Claude y con Codex de verdad. Lo mirás con el uso en Q-425; sigue anotar con formato (T-118).
@@ -71,7 +73,8 @@
   - [x] Ver que la IA consulta la biblioteca en una conversación (Q-425)
 - [x] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, PL-I7, D-291)
   - [x] Ver que la IA anota con el conector en una conversación (Q-426)
-- [ ] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, grande, sola)
+- [x] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, PL-I8, D-306)
+  - [ ] Probar que Codex sabe lo mismo que Claude (Q-441)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -94,6 +97,7 @@
 | PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha (Q-386, provisional) |
 | PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (visto en Q-425) |
 | PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (visto en Q-426) |
+| PL-I8 | Lo que le faltaba todavía a Codex: las skills propias, las del proyecto y el aviso de la PC (T-176, D-306) | en curso (espera Q-441) |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -209,6 +213,18 @@
 
 **Pruebas:** `tests/t118-anotar.test.ts` (14: la decisión con su recomendada y el frente con su nombre, la prueba con sus casillas después de otra y el número que sigue al escrito, cada error sin escribir ni gastar número, la copia en paralelo, sin el framework, el trabajo del Núcleo, la idea y el de un frente, el tamaño en un frente, CRLF, la decisión con su índice y lo que le falta, ocho anotaciones a la vez, lo que otra IA escribió en el medio, el control antes de escribir y por el conector) y `t118-mcp-iridium` con las seis herramientas. Vitest entero: 1716 en verde; las dos que fallaron con todo junto (la ventanita de actualizar y esta misma, por un mensaje que cambió) pasan solas. Typecheck sin errores; lint sin errores en lo tocado.
 
+### PL-I8 — Lo que le faltaba todavía a Codex
+**Leer antes:** `decisiones.md` › D-263, D-290 y D-306; `propuesta-cualquier-ia.md`.
+**Hecho (2026-12-06, avance solo):**
+- El repaso, en `propuesta-cualquier-ia.md` › Repaso del 2026-12-06: lo que Claude recibe y Codex no, después de `AGENTS.md` y el conector.
+- `motor/codex.ts`: la instrucción de Codex suma el aviso de la PC (`AVISO_PC_CODEX`) con «Usar la PC» prendido; cada conversación pone las raíces de skills (las de Iridium, las propias y las del proyecto) con `ponerRaices`, que solo las manda si cambiaron; un proyecto con skills propias va en su conexión (`deProyectos`), una por proyecto, cerrada al cerrar Iridium. `liberaDe`, `fallaAlEmpezar`, `turn/steer` y `turn/interrupt` usan la conexión de la conversación.
+- `infra/skills.ts`: `skillsPropiasParaCodex` (los enlaces de `~/.claude/skills` con su `SKILL.md`) y `skillsDelProyectoParaCodex`; `index.ts` se las pasa al motor de Codex.
+- Ajustes › IA › Tono dice que con Codex no cambia nada. El framework (`SKILL.md` › Reglas para la IA): lo que vale para cualquier IA va al `AGENTS.md`, no a la memoria de Claude; sin novedad (solo este proyecto tenía memoria, y su preferencia «todo local» pasó a su `AGENTS.md`).
+
+**Criterios verificados:** con el App Server real, sin gastar (`spikes/S-10-codex/skillsProyecto.mjs`): Codex lista una skill de `.agents/skills` del proyecto pero no una de `.claude/skills`; sumada como raíz, la lista; también una raíz que es la skill misma o una carpeta con enlaces (junction).
+
+**Pruebas:** `tests/motor-codex.test.ts` (3 nuevas: el aviso de la PC, las raíces de la conexión general y la del proyecto sin mezclarse, si leer las skills falla) y `tests/t176-skills-codex.test.ts` (2: los enlaces sí, las carpetas sueltas, rotas y la papelera no; las del proyecto solo si tiene). Vitest entero: 1862 en verde; las 3 que fallaron con todo junto (la ventana de actualizar y las actualizaciones, por tiempo) pasan solas. Typecheck y lint sin errores en lo tocado.
+
 ## Próximo paso
-El conector, mirado y bien (Q-425 y Q-426). Puede ir solo: repasar qué le falta todavía a Codex de lo que sabe Iridium (T-176). Después, cuando lo arranques, mejorar la parte de diseño de Iridium (T-218, D-305).
-**Leer antes:** `decisiones.md` › D-263, D-290, D-291 y D-305; `propuesta-cualquier-ia.md`.
+Codex ya recibe lo mismo que Claude (PL-I8, D-306); lo probás en Q-441. Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
+**Leer antes:** `decisiones.md` › D-305 y D-306.

@@ -229,6 +229,7 @@
 | D-303 | 2026-12-06 | Tienda | Tienda — 2. Definición | La definición de la Tienda va así, y la sección se ve en la Iridium de todos | vigente |
 | D-304 | 2026-12-06 | Tienda | Tienda — 5. Diseño técnico | Cada versión nueva de una app de la Tienda pasa el repaso de privacidad antes de subir | vigente |
 | D-305 | 2026-12-06 | Skills | Skills — operación | No se traen skills de afuera a la carpeta Skills; lo que se mejora es lo de diseño de Iridium | vigente |
+| D-306 | 2026-12-06 | Biblioteca | 10 (T-176) | Codex recibe las skills propias del usuario, las del proyecto y el aviso de la PC, como Claude | vigente |
 
 ---
 
@@ -5147,3 +5148,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Las IA ya vienen bien entrenadas para programar, no tanto para diseño; ahí es donde Iridium suma.
 
 **Consecuencias:** T-44 termina sin traer nada; D-014 no cambia. Mejorar el diseño de Iridium queda como trabajo del frente Biblioteca, para hacerlo con el usuario.
+
+## D-306 — Codex recibe las skills propias del usuario, las del proyecto y el aviso de la PC, como Claude
+
+- **Fecha:** 2026-12-06
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10 (T-176)
+- **Estado:** vigente
+
+**Contexto:** Repaso de T-176 (D-259, D-263): después de AGENTS.md y el conector (D-290, D-291), qué le seguía faltando a Codex de lo que Claude recibe en cada conversación de Iridium. Medido en el código y con el App Server de Codex sin gastar (`spikes/S-10-codex/skillsProyecto.mjs`): Codex no ve las skills de `.claude/skills` de un proyecto (solo las de `.agents/skills`), ni las skills propias del usuario (los enlaces de `~/.claude/skills` a la carpeta Skills), ni el aviso de los atajos de Windows en español al usar la PC; el tono (los estilos de Claude Code) no existe en Codex; y una preferencia guardada en la memoria de Claude del proyecto no le llega.
+
+**Opciones consideradas:**
+1. Mover las skills del proyecto a `.agents/skills`: Codex las ve, pero Claude no, y habría que tocar cada proyecto
+2. Sumar las skills de todos los proyectos a la conexión general: simple, pero las de un proyecto aparecerían en los demás
+3. Una conexión propia para el proyecto con skills (elegida): un proceso de Codex más solo mientras se usa ese proyecto con Codex
+
+**Decisión:** (1) Las skills propias del usuario (solo los enlaces de `~/.claude/skills`, no las carpetas sueltas que vienen de afuera, D-305) se le suman a Codex al empezar cada conversación. (2) Un proyecto con skills en `.claude/skills` va en una conexión de Codex propia, con esas skills sumadas: las raíces de skills valen para toda una conexión, así no aparecen en las conversaciones de otro proyecto. (3) Con «Usar la PC» prendido, Codex recibe el mismo aviso de los atajos que Claude. (4) El tono sigue siendo solo de Claude; Ajustes › IA lo dice. (5) El framework suma la regla: lo que vale para cualquier IA va al `AGENTS.md`, no a la memoria de Claude; la preferencia «todo local» de este proyecto pasó a su `AGENTS.md`.
+
+**Motivo:** Que una conversación con Codex sepa lo mismo que una con Claude sin que el usuario tenga que mover archivos ni tocar la configuración de Codex.
+
+**Consecuencias:** Un proyecto con skills propias abre su propio proceso de Codex la primera vez que se usa con Codex, y queda abierto hasta cerrar Iridium. Lo que sigue sin llegar a Codex, a propósito: los estilos de respuesta (Codex no los tiene), las skills de afuera (D-305), los comandos con «/» y la memoria de Claude (lo que vale para cualquier IA va al `AGENTS.md`). `~/.codex/AGENTS.md` tiene una línea vieja para otro proyecto que llega a toda conversación de Codex; no se toca (es la configuración del usuario).

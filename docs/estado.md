@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); sigue T-176, va solo; mejorar el diseño de Iridium (T-218, D-305) cuando lo arranques | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), se prueba en Q-441; mejorar el diseño de Iridium (T-218, D-305) cuando lo arranques | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-06, Codex sabe lo mismo que Claude (avance solo, T-176, D-306):** repasé qué le faltaba todavía a Codex en las conversaciones de Iridium: ahora también tiene tus skills propias, las skills de cada proyecto (sin mezclarse entre proyectos) y el aviso de los atajos de Windows al usar la PC. Solo de Claude quedan el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y su memoria: lo que vale para cualquier IA va ahora al `AGENTS.md`. Lo probás en Q-441.
 **2026-12-06, tus respuestas y R-168:** la Tienda va como la definí y se ve en la Iridium de todos (D-303); cada versión nueva de una app de la tienda pasa el repaso al publicarse (D-304). No traemos skills de afuera: lo que se mejora es la parte de diseño de Iridium, cuando lo arranques (D-305, T-218). Bien: Poner en cola, el cartel del enjambre, el conector (consultar y anotar), la actualización sola de una app tuya y las tarjetas con su nombre; el avance en paralelo se mira con el uso (Q-405). En Ideas, un enlace anotado antes ya trae su miniatura y muestra lo que escribiste (R-168); editarlo va solo (T-219).
 **2026-12-06, la app del celular se actualiza sola desde la PC (AN-I4, D-302):** como pediste, la PC hace de servidor: cada versión nueva de la app queda en tu PC y, al abrir la app en el celular, Proyectos te ofrece **Actualizar**; la baja por tu Wi-Fi, comprueba que llegó entera y te abre la ventana de Android de siempre, «¿Quieres actualizar esta app?». La 0.3.0 se instala a mano una última vez (la 0.2.0 no sabía actualizarse); la PC ya tiene la 0.3.1 para ofrecerle. Lo probás en Q-440.
 **2026-12-06, contestar y anotar ideas desde el celular (avance solo, AN-I2, D-301):** la app del celular (APK 0.2.0) tiene abajo Proyectos, Bandeja e Ideas: contestás las decisiones y las pruebas de todos tus proyectos (también Aprobar provisionalmente) y quedan en la PC como si las hubieras contestado ahí; anotás una idea en un proyecto o suelta, con fotos de la cámara o la galería. Sin la PC, lo que mandás queda «En espera» y sale solo cuando vuelve, sin repetirse. Lo probás en Q-439 (contestar desde el celular).
@@ -145,7 +146,12 @@
   - [ ] Actualizar la baja con el porcentaje y, la primera vez, Android pide permitir que Iridium instale apps
   - [ ] Al activar el permiso y volver, aparece sola la ventana de Android «¿Quieres actualizar esta app?»
   - [ ] Después de Actualizar, la app abre sin pedir emparejar de nuevo y el aviso ya no está
+- **Q-441 — Probá que Codex sabe lo mismo que Claude**
+  Tipo: prueba · Frente: Biblioteca
+  Contexto: Codex ahora recibe tus skills propias, las skills del proyecto (las de su carpeta `.claude/skills`) y el aviso de los atajos al usar la PC (D-306). Cada mensaje gasta un poco del uso de Codex.
+  - [ ] En tu proyecto que tiene skills propias, con Codex, preguntale «¿qué skills de este proyecto tenés?»: nombra las del proyecto
+  - [ ] En otro proyecto, con Codex, la misma pregunta: no nombra las del primero
 
 ## Próximo paso
 Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y cuatro pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439) y que la app del celular se actualice sola (Q-440).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y cuatro pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439) que la app del celular se actualice sola (Q-440) y que Codex sabe lo mismo que Claude (Q-441).

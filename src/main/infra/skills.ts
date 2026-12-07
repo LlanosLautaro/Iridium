@@ -226,3 +226,33 @@ export async function skillsEnProyecto(proyecto: string): Promise<string[]> {
 export function textoSkillDelProyecto(proyecto: string, nombre: string): Promise<string | null> {
   return texto(join(proyecto, ...SKILLS_DEL_PROYECTO, nombre, 'SKILL.md'))
 }
+
+/**
+ * Las skills propias del usuario para Codex (T-176): los enlaces de `.claude/skills` con su `SKILL.md`, que son las de
+ * la carpeta Skills (D-083). Las carpetas sueltas vienen de otro lado y no van (D-305). Nunca falla: sin carpeta, ninguna.
+ */
+export async function skillsPropiasParaCodex(carpetaClaude: string): Promise<string[]> {
+  const raiz = join(carpetaClaude, 'skills')
+  let nombres: string[]
+  try {
+    nombres = await readdir(raiz)
+  } catch {
+    return []
+  }
+  const con = await Promise.all(
+    nombres
+      .filter((n) => !seSalta(n))
+      .map(async (n) => {
+        const carpeta = join(raiz, n)
+        const enlace = (await lstat(carpeta).catch(() => null))?.isSymbolicLink() ?? false
+        const tiene = enlace && ((await stat(join(carpeta, 'SKILL.md')).catch(() => null))?.isFile() ?? false)
+        return tiene ? carpeta : null
+      }),
+  )
+  return con.filter((c) => c !== null)
+}
+
+/** La carpeta de las skills de un proyecto para Codex, si tiene alguna (T-176); null si no. */
+export async function skillsDelProyectoParaCodex(proyecto: string): Promise<string | null> {
+  return (await skillsEnProyecto(proyecto)).length > 0 ? join(proyecto, ...SKILLS_DEL_PROYECTO) : null
+}

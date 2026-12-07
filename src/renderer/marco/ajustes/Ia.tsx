@@ -359,7 +359,7 @@ export function Ia({ cambiar }: PropsSeccion) {
         </div>
         <span className="expl">
           Los estilos de respuesta de Claude Code. Vale para las sesiones de Iridium desde el próximo mensaje;
-          VS Code y la terminal siguen con el suyo.
+          VS Code y la terminal siguen con el suyo. Codex no tiene estilos: con él no cambia nada.
         </span>
       </Ajuste>
       <ConIaTrabajando cambiar={cambiar} />

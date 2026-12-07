@@ -68,11 +68,19 @@ export const INSTRUCCION_UTF8_CODEX =
   'Set-Content ni Out-File de PowerShell, que los leen y escriben en otra codificación y rompen los acentos.'
 
 /**
- * La instrucción de una sesión de Codex: la de Iridium, la de los acentos y, si hay, las instrucciones globales del
- * usuario (`~/.claude/CLAUDE.md`), que Claude carga solo y Codex no (D-263).
+ * Lo que se suma con «Usar la PC» prendido: el mismo aviso que recibe Claude con su conector `pc` (sdk.ts › AVISO_PC),
+ * para el uso de la PC de Codex (T-176).
  */
-export function instruccionDeCodex(instruccion: string, globales: string | null): string {
-  const base = `${instruccion} ${INSTRUCCION_UTF8_CODEX}`
+export const AVISO_PC_CODEX =
+  'Al usar la PC: Windows puede estar en español y los atajos de las apps cambian (en el Bloc de notas, Ctrl+A abre ' +
+  'un archivo y Ctrl+E selecciona todo). Ante la duda, usá el menú o mirá con una captura antes de seguir.'
+
+/**
+ * La instrucción de una sesión de Codex: la de Iridium, la de los acentos, el aviso de la PC si la usa y, si hay, las
+ * instrucciones globales del usuario (`~/.claude/CLAUDE.md`), que Claude carga solo y Codex no (D-263).
+ */
+export function instruccionDeCodex(instruccion: string, globales: string | null, pc = false): string {
+  const base = `${instruccion} ${INSTRUCCION_UTF8_CODEX}${pc ? ` ${AVISO_PC_CODEX}` : ''}`
   const texto = globales?.replace(/^﻿/, '').trim()
   return texto ? `${base}\n\nLas instrucciones del usuario para cualquier proyecto:\n\n${texto}` : base
 }
@@ -137,6 +145,16 @@ export interface OpcionesCodex {
   esperaSesionMs?: number
   /** Las instrucciones globales del usuario (las de Claude, D-263), leídas al empezar cada sesión; null si no hay. */
   instruccionesUsuario?: () => Promise<string | null>
+  /**
+   * Las carpetas con las skills propias del usuario, las que Claude carga de `~/.claude/skills` como enlaces (T-176);
+   * se leen al empezar cada sesión.
+   */
+  skillsPropias?: () => Promise<string[]>
+  /**
+   * La carpeta de las skills de un proyecto (`.claude/skills`, que Claude carga solo en él y Codex no); null si no
+   * tiene (T-176).
+   */
+  skillsDelProyecto?: (carpeta: string) => Promise<string | null>
   /** El conector de Iridium (T-118) para las conversaciones de una carpeta; sin él, o null, van sin el conector. */
   iridium?: (carpeta: string) => ConexionIridium | null
 }
@@ -190,6 +208,8 @@ class Conexion {
   private readonly alCaer = new Set<(motivo: string) => void>()
   cerrada = false
   readonly lista: Promise<void>
+  /** Las raíces de skills que tiene puestas, para no volver a mandarlas iguales. */
+  private raices = ''
 
   constructor(
     private readonly t: TransporteCodex,
@@ -209,11 +229,17 @@ class Conexion {
         capabilities: null,
       })
       this.t.escribir(JSON.stringify({ method: 'initialized' }))
-      if (raicesSkills.length > 0) {
-        await this.pedir('skills/extraRoots/set', { extraRoots: raicesSkills }).catch(() => null)
-      }
+      await this.ponerRaices(raicesSkills)
     })()
     this.lista.catch(() => {})
+  }
+
+  /** Las carpetas de skills que se le suman a Codex (S-10, T-176), si cambiaron. Valen para toda la conexión. */
+  async ponerRaices(raices: readonly string[]): Promise<void> {
+    const clave = raices.join('\n')
+    if (clave === this.raices) return
+    this.raices = clave
+    await this.pedir('skills/extraRoots/set', { extraRoots: raices }).catch(() => null)
   }
 
   private recibir(linea: string): void {
@@ -483,6 +509,11 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
   const esperaMs = opciones.esperaMs ?? 60_000
   const raices = (opciones.plugins ?? []).map((p) => join(p, 'skills'))
   let conexion: Conexion | null = null
+  /**
+   * Las conexiones de los proyectos con skills propias (`.claude/skills`): las raíces de skills valen para toda una
+   * conexión, así que cada uno va en la suya y sus skills no aparecen en otro proyecto (T-176).
+   */
+  const deProyectos = new Map<string, Conexion>()
   /** El modelo de Codex que se usa si no se eligió uno: el predeterminado de la cuenta (D-242). */
   let predeterminado: string | null = null
   /** Los modelos que ofrece la cuenta (sin el prefijo), si ya se leyeron: uno que ya no está no se pide (OA-I4). */
@@ -505,6 +536,33 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     }
     const c = conexion
     await c.lista
+    return c
+  }
+
+  /** La conexión de una conversación, con las skills de Iridium, las propias del usuario y las del proyecto. */
+  const conectarSesion = async (carpeta: string): Promise<Conexion> => {
+    const [propias, delProyecto] = await Promise.all([
+      (opciones.skillsPropias?.() ?? Promise.resolve([])).catch(() => [] as string[]),
+      (opciones.skillsDelProyecto?.(carpeta) ?? Promise.resolve(null)).catch(() => null),
+    ])
+    const todas = [...new Set([...raices, ...propias, ...(delProyecto ? [delProyecto] : [])])]
+    let c: Conexion
+    if (!delProyecto) c = await conectar()
+    else {
+      const clave = carpeta.toLowerCase()
+      const vieja = deProyectos.get(clave)
+      if (vieja && !vieja.cerrada) c = vieja
+      else {
+        c = new Conexion(abrirTransporte(), esperaMs, todas)
+        const esta = c
+        deProyectos.set(clave, esta)
+        esta.alTerminar(() => {
+          if (deProyectos.get(clave) === esta) deProyectos.delete(clave)
+        })
+      }
+      await c.lista
+    }
+    await c.ponerRaices(todas)
     return c
   }
 
@@ -559,17 +617,17 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
   }
 
   /** Cuándo se libera el uso de la cuenta (ms), sin gastar; null si no se sabe. */
-  const liberaDe = async (): Promise<number | null> => {
-    if (!conexion || conexion.cerrada) return null
-    const r = await conexion.pedir('account/rateLimits/read', {}).catch(() => null)
+  const liberaDe = async (c: Conexion | null): Promise<number | null> => {
+    if (!c || c.cerrada) return null
+    const r = await c.pedir('account/rateLimits/read', {}).catch(() => null)
     return usoDe(r)?.libera ?? null
   }
 
   /** Por qué no arrancó un turno: la conversación que ya no está, la cuenta sin sesión o cualquier otra cosa. */
-  const fallaAlEmpezar = async (motivo: string): Promise<FallaMotor> => {
+  const fallaAlEmpezar = async (motivo: string, c: Conexion | null): Promise<FallaMotor> => {
     if (esConversacionPerdida(motivo)) return { tipo: 'perdida' }
-    if (!conexion || conexion.cerrada) return { tipo: 'falla' }
-    const r = await conexion.pedir('account/read', {}).catch(() => undefined)
+    if (!c || c.cerrada) return { tipo: 'falla' }
+    const r = await c.pedir('account/read', {}).catch(() => undefined)
     return r && r.account?.type !== 'chatgpt' ? { tipo: 'sin-sesion' } : { tipo: 'falla' }
   }
 
@@ -598,6 +656,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       let ajuste = o.ajuste
       let cerrada = false
       let ocupada = false
+      /** La conexión de esta conversación (la general o la de su proyecto), desde que empezó. */
+      let mia: Conexion | null = null
       /** Detener llegó mientras arrancaba: se frena apenas haya turno (o antes de empezarlo). */
       let frenar = false
       let contexto: ContextoConversacion | null = null
@@ -656,7 +716,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             if (falla.tipo !== 'uso-agotado') terminar('error', motivo, falla)
             // Cuándo se libera lo dice el uso de la cuenta, no el error (OA-I4).
             else
-              void liberaDe().then((libera) => {
+              void liberaDe(mia).then((libera) => {
                 if (!cerrada) terminar('error', motivo, { tipo: 'uso-agotado', libera })
               })
           } else terminar('ok', null)
@@ -666,7 +726,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       const empezar = async (texto: string, fotos: FotoMotor[]) => {
         ocupada = true
         try {
-          const c = await conectar()
+          const c = await conectarSesion(o.carpeta)
+          mia = c
           if (cerrada) return
           soltar.push(c.escuchar(alAviso))
           soltar.push(
@@ -684,7 +745,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             cwd: o.carpeta,
             approvalPolicy: 'never',
             sandbox: 'danger-full-access',
-            developerInstructions: instruccionDeCodex(o.instruccion, globales),
+            developerInstructions: instruccionDeCodex(o.instruccion, globales, o.pcPrendida === true),
             ...(modelo ? { model: modelo } : {}),
             ...(config ? { config } : {}),
           }
@@ -715,7 +776,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
         } catch (e) {
           if (cerrada) return
           const motivo = e instanceof Error ? e.message : String(e)
-          const falla = await fallaAlEmpezar(motivo)
+          const falla = await fallaAlEmpezar(motivo, mia)
           if (!cerrada) terminar('error', motivo, falla)
         }
       }
@@ -725,8 +786,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           if (cerrada) return false
           if (!ocupada) {
             void empezar(texto, fotos)
-          } else if (turno && hilo && conexion) {
-            void conexion
+          } else if (turno && hilo && mia) {
+            void mia
               .pedir('turn/steer', { threadId: hilo, input: entrada(texto, fotos), expectedTurnId: turno })
               .catch(() => null)
           } else enCola.push({ texto, fotos })
@@ -739,8 +800,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           // Codex no tiene estilos de respuesta (research/codex-app-server.md).
         },
         async detener() {
-          if (turno && hilo && conexion) {
-            await conexion.pedir('turn/interrupt', { threadId: hilo, turnId: turno }).catch(() => null)
+          if (turno && hilo && mia) {
+            await mia.pedir('turn/interrupt', { threadId: hilo, turnId: turno }).catch(() => null)
           } else if (ocupada) frenar = true
           else cerrar()
         },
@@ -810,6 +871,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     cerrar() {
       conexion?.cerrar()
       conexion = null
+      for (const c of deProyectos.values()) c.cerrar()
+      deProyectos.clear()
     },
   }
   return motor

@@ -1,6 +1,7 @@
 // Frente OpenAI (OA-I1): la frontera con Codex contra un App Server simulado, y el repartidor entre Claude y Codex.
 import { describe, expect, it } from 'vitest'
 import {
+  AVISO_PC_CODEX,
   crearMotorCodex,
   fallaDe,
   herramientasDe,
@@ -457,5 +458,98 @@ describe('El repartidor entre Claude y Codex (D-241)', () => {
     expect(motor.capacidades()).toEqual(claude.capacidades())
     expect(motor.verificar).toBe(claude.verificar)
     expect(motor.conversaciones).toBe(claude.conversaciones)
+  })
+})
+
+describe('Codex: lo que Claude recibe y Codex no (T-176)', () => {
+  /** Una conversación en una carpeta, hasta que se cierra. */
+  async function turnoEn(motor: ReturnType<typeof crearMotorCodex>, carpeta: string, pcPrendida = false) {
+    let listo: () => void = () => {}
+    const cerrada = new Promise<void>((r) => (listo = r))
+    const sesion = motor.abrir(
+      {
+        carpeta,
+        conversacion: null,
+        instruccion: 'Trabajás desde Iridium.',
+        ajuste: { modelo: null, esfuerzo: null },
+        tono: null,
+        pcPrendida,
+      },
+      (e) => {
+        if (e.tipo === 'cerrada') listo()
+      },
+    )
+    sesion.enviar('Seguí')
+    await cerrada
+  }
+
+  it('con «Usar la PC» prendido, Codex recibe el aviso de los atajos de Windows en español, como Claude', async () => {
+    expect(instruccionDeCodex('Trabajás desde Iridium.', null, true)).toBe(
+      `Trabajás desde Iridium. ${INSTRUCCION_UTF8_CODEX} ${AVISO_PC_CODEX}`,
+    )
+    const s = servidor()
+    const motor = crearMotorCodex({ transporte: () => s.transporte })
+    await turnoEn(motor, CARPETA, true)
+    await turnoEn(motor, CARPETA, false)
+    const instrucciones = s.pedidos
+      .filter((p) => p.method === 'thread/start')
+      .map((p) => p.params.developerInstructions)
+    expect(instrucciones[0]).toContain('Ctrl+E selecciona todo')
+    expect(instrucciones[1]).not.toContain('Ctrl+E')
+  })
+
+  it('suma las skills propias del usuario y, en una conexión aparte, las del proyecto, sin que lleguen a otro', async () => {
+    const servidores: ReturnType<typeof servidor>[] = []
+    const motor = crearMotorCodex({
+      transporte: () => {
+        const s = servidor()
+        servidores.push(s)
+        return s.transporte
+      },
+      plugins: ['C:\\iridium\\plugins\\iridium'],
+      skillsPropias: async () => ['C:\\Users\\u\\.claude\\skills\\mia'],
+      skillsDelProyecto: async (c) => (c === CARPETA ? `${CARPETA}\\.claude\\skills` : null),
+    })
+    const n = (i: number) => servidores[i] as ReturnType<typeof servidor>
+    const raicesDe = (s: ReturnType<typeof servidor>) =>
+      s.pedidos.filter((p) => p.method === 'skills/extraRoots/set').map((p) => p.params.extraRoots)
+
+    await turnoEn(motor, 'D:\\Proyectos\\Beta')
+    expect(servidores).toHaveLength(1)
+    // La general: las de Iridium al conectar y las propias al empezar la conversación.
+    expect(raicesDe(n(0)).at(-1)).toEqual([
+      'C:\\iridium\\plugins\\iridium\\skills',
+      'C:\\Users\\u\\.claude\\skills\\mia',
+    ])
+
+    await turnoEn(motor, CARPETA)
+    await turnoEn(motor, CARPETA)
+    // Alfa tiene skills propias: va en su conexión, una sola para sus conversaciones, con las suyas.
+    expect(servidores).toHaveLength(2)
+    expect(raicesDe(n(1))).toEqual([
+      [
+        'C:\\iridium\\plugins\\iridium\\skills',
+        'C:\\Users\\u\\.claude\\skills\\mia',
+        `${CARPETA}\\.claude\\skills`,
+      ],
+    ])
+    expect(n(1).pedidos.filter((p) => p.method === 'thread/start')).toHaveLength(2)
+    // La general nunca recibió las de Alfa.
+    expect(raicesDe(n(0)).flat()).not.toContain(`${CARPETA}\\.claude\\skills`)
+    motor.cerrar()
+  })
+
+  it('si leer las skills falla, la conversación sigue con las de Iridium', async () => {
+    const s = servidor()
+    const motor = crearMotorCodex({
+      transporte: () => s.transporte,
+      plugins: ['C:\\iridium\\plugins\\iridium'],
+      skillsPropias: () => Promise.reject(new Error('no')),
+      skillsDelProyecto: () => Promise.reject(new Error('no')),
+    })
+    await turnoEn(motor, CARPETA)
+    expect(s.pedidos.some((p) => p.method === 'thread/start')).toBe(true)
+    const raices = s.pedidos.filter((p) => p.method === 'skills/extraRoots/set')
+    expect(raices).toHaveLength(1)
   })
 })

@@ -68,6 +68,7 @@ import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
 import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
+import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -368,6 +369,9 @@ function crearMotor(): Motor {
         readFile(join(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'), 'CLAUDE.md'), 'utf8').catch(
           () => null,
         ),
+      // Las skills que Claude carga y Codex no: las propias del usuario y las del proyecto (T-176).
+      skillsPropias: () => skillsPropiasParaCodex(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude')),
+      skillsDelProyecto: skillsDelProyectoParaCodex,
     })
   return crearMotorRepartidor(claude, codex)
 }

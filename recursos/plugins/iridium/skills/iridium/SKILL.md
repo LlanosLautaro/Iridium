@@ -356,6 +356,7 @@ Al terminar cada turno en el chat de un proyecto con framework, Iridium revisa l
 - **No agregues funciones que no estén en `02-definicion.md`.** Una idea nueva es un `T-n` `nueva`.
 - **Errores y ajustes que reporta el usuario: los clasificás vos**, sin preguntarle. Se resuelven ahora si son del hito o la iteración en curso, o si rompen el uso (bloquea, pierde datos, contradice un criterio ya cumplido), con la pista corta: qué pasa y qué tendría que pasar, la causa, el arreglo más acotado y una prueba que falla sin él. Si no, un `T-n` `pendiente` donde corresponda. Avisá en una línea qué hiciste.
 - **Si una decisión contradice un documento**, no la apliques en silencio: decilo, corregí el documento y registrala.
+- **Lo que vale para cualquier IA va al `AGENTS.md`, no a la memoria de Claude.** Una preferencia del usuario o una regla del proyecto que aprendiste (cómo quiere las pruebas, qué priorizar al proponer) va a las reglas del `AGENTS.md`, que leen Claude y Codex; la memoria de Claude, solo para lo que es de Claude (sus herramientas, su terminal). Si no, con Codex se pierde.
 - **Antes de mostrar una iteración**, verificá uno por uno sus criterios de aceptación con la app abierta; mostrala funcionando (capturas, demo, pruebas explicadas), nunca el código, y su prueba va como `Q-n` de tipo prueba.
 - **No copies documentación de terceros sin mirar su licencia**: notas propias con enlaces, o copias con fecha y atribución (`referencias/03-investigacion.md`).
 - **Nunca le pidas al usuario que escriba, edite o revise código.**
