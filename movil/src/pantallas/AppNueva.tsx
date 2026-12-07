@@ -11,7 +11,7 @@ export type EstadoActualizacion =
   | { tipo: 'bajando'; app: AppCelular; instalada: string; porcentaje: number }
   | { tipo: 'lista'; app: AppCelular; instalada: string }
   | { tipo: 'permiso'; app: AppCelular; instalada: string }
-  | { tipo: 'error'; app: AppCelular; instalada: string; motivo: FalloBajar }
+  | { tipo: 'error'; app: AppCelular; instalada: string; motivo: FalloBajar; detalle?: string | undefined }
 
 const MOTIVOS: Record<FalloBajar, string> = {
   'sin-pc': 'Se cortó la conexión con tu PC. Revisa que siga en la misma Wi-Fi.',
@@ -38,6 +38,7 @@ export function AppNueva({
         <div className="cuerpo-recuadro">
           <strong>No se pudo bajar la versión {app.version}</strong>
           <span>{MOTIVOS[estado.motivo]}</span>
+          {estado.detalle && <span className="detalle-fallo">Detalle: {estado.detalle}</span>}
           <div className="acciones-recuadro">
             <button type="button" className="boton secundario chico" onClick={alActualizar}>
               <Icono nombre="reintentar" />

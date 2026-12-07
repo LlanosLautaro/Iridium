@@ -21,7 +21,7 @@ Si una versión nueva falla, pone la que estaba antes (D-078). Dice cuál va a p
 **Ejecutar:** `pnpm volver`
 
 ## Ver el APK del celular
-La app de Iridium para Android (`Iridium.apk`), armada por la IA. Pasala al celular por cable o por tu nube y abrila; Android pide permitir instalar desde esa app. Desde la 0.3.0 la app se pone al día sola desde tu PC (te ofrece la versión nueva en Proyectos); la primera vez, o si la borraste, se instala a mano desde acá, sin perder el emparejamiento.
+La app de Iridium para Android (`Iridium.apk`), armada por la IA. Pasala al celular por cable o por tu nube y abrila; Android pide permitir instalar desde esa app. La app se pone al día sola desde tu PC (te ofrece la versión nueva en Proyectos) desde la 0.6.1: las de antes no podían, así que esa se instala a mano una vez desde acá («Iridium 0.6.1 (instalar a mano).apk»), encima de la que tengas y sin perder el emparejamiento; también si la borraste.
 **Abrir:** `movil/apk`
 
 ## Instalar dependencias

@@ -336,8 +336,8 @@ export function App() {
     const fallo = await bajar(vinculo, enLaPc.app, (porcentaje) =>
       setAct((x) => (x.tipo === 'bajando' ? { ...x, porcentaje } : x)),
     )
-    if (fallo === 'no-emparejado') return void quitado()
-    if (fallo) return setAct({ tipo: 'error', ...datos, motivo: fallo })
+    if (fallo?.motivo === 'no-emparejado') return void quitado()
+    if (fallo) return setAct({ tipo: 'error', ...datos, ...fallo })
     actAhora.current = { tipo: 'lista', ...datos }
     setAct(actAhora.current)
     await instalarApp()

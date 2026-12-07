@@ -14,7 +14,7 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo, encontrar la PC sola, D-307, y el cifrado, D-308; se prueban en Q-437, Q-439, Q-440, Q-442, Q-443 y Q-444) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo, encontrar la PC sola, D-307, y el cifrado, D-308; se prueban en Q-437, Q-439, Q-454, Q-442, Q-443 y Q-444) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -22,7 +22,7 @@
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
 **La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
 **Lo que avanzó solo, en el celular (2026-12-07, avance solo):** cada fila de Proyectos dice en verde, con el robot, «Avanza solo: …» mientras el avance solo trabaja ese proyecto (también en una copia en paralelo), y un proyecto por dentro suma **Avanzó solo**: primero lo de ahora y después los pasos de hoy con su hora (y si se cortaron o se quedaron sin uso). Sale de lo mismo que usa la PC: la tarjeta de Inicio y el aviso al volver. App 0.4.0, ya publicada en la PC; lo mirás en Q-442.
-**La app se pone al día sola desde la PC (2026-12-06, AN-I4, D-302):** cada APK que se arma queda publicado en la PC; la app pregunta al abrirse y, si hay una más nueva, Proyectos ofrece **Actualizar**: la baja por la Wi-Fi, comprueba que llegó entera y abre el instalador de Android, como cualquier APK. La 0.3.0 se instala a mano una última vez; la PC ya ofrece la 0.3.1. Lo probás en Q-440.
+**La app se pone al día sola desde la PC (2026-12-06, AN-I4, D-302):** cada APK que se arma queda publicado en la PC; la app pregunta al abrirse y, si hay una más nueva, Proyectos ofrece **Actualizar**: la baja por la Wi-Fi, comprueba que llegó entera y abre el instalador de Android, como cualquier APK. La 0.3.0 se instala a mano una última vez; la PC ya ofrece la 0.3.1. Q-440 mostró que no podía bajarla: arreglado en la 0.6.1 (a mano una vez), se prueba en Q-454.
 **Contestar y anotar desde el celular (2026-12-06, avance solo, AN-I2, D-301):** la app tiene abajo Proyectos, Bandeja e Ideas. La Bandeja trae las preguntas de todos los proyectos (Frenan, Sin responder, Respondidas sin procesar, con filtro por proyecto); una decisión o una prueba se contesta en su pantalla, con Aprobar provisionalmente, y deja en la PC el mismo `respuestas/Q-n.md` que la Bandeja de la PC. Ideas lista las de cada proyecto (o las sueltas) y Anotar suma fotos de la Cámara o la Galería, achicadas en el celular. Todo pasa por la cola En espera: sin la PC queda guardado y sale solo cuando vuelve, sin repetirse. APK 0.2.0; lo probás en Q-439.
 **El ícono de Iridium (2026-12-06, avance solo, T-210):** la app lleva la brújula de Iridium y arranca en negro; el APK es la versión 0.1.1. Se ve en la prueba de Q-437.
 **La primera versión, por la Wi-Fi de la casa (2026-12-06, D-297):** el usuario pidió empezar sin Tailscale, como LocalSend. La PC escucha en su red y atiende solo direcciones privadas; el QR lleva su dirección. **La app del celular existe** (`movil/`, Capacitor 9): Emparejar (escanear o escribir el código y la dirección), Proyectos (cada uno con su hito o frente y lo que te espera) y un proyecto por dentro (Ahora y Te esperan), con lo último visto y «Tu PC no responde» sin la PC. **El primer APK está armado y firmado** (`movil/apk/Iridium.apk`), con Java y el SDK dentro de `movil/.herramientas/`. Lo probás en Q-437.
@@ -57,7 +57,8 @@
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
-- [ ] Probar en tu celular que la app se actualiza sola (AN-I4, chico, Q-440)
+- [ ] Probar en tu celular que la app se actualiza sola (AN-I4, chico, Q-454)
+- [ ] El celular le cuenta sus errores a la PC (T-226, chico, sola)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 
@@ -72,9 +73,13 @@
 | AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | en curso (hecha por la Wi-Fi de la casa, D-297; espera la prueba Q-437) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | en curso (hecha, D-301; espera la prueba Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
-| AN-I4 | La app se pone al día sola desde la PC | en curso (hecha, D-302; espera la prueba Q-440) |
+| AN-I4 | La app se pone al día sola desde la PC | en curso (hecha, D-302; arreglada tras Q-440, espera la prueba Q-454) |
 
 ## Log de iteraciones
+### Arreglo: la app no podía bajar ninguna versión — 2026-12-07 (Q-440)
+- **Hecho:** en Q-440 el cartel decía «Algo falló al bajarla» y la PC no registró ningún pedido: el complemento de Android leía el tamaño del APK con `getLong`, que en Capacitor solo acepta un `Long`, y un tamaño de 37 MB llega como `Integer`; quedaba vacío y la descarga se cortaba antes de empezar («faltan datos»). Pasaba en todas las versiones de la 0.3.0 a la 0.6.0, así que ninguna puede ponerse al día sola: la 0.6.1 se instala a mano una vez y la PC ya ofrece la 0.6.2 (Q-454). El cartel de error muestra además, chico, lo que dijo el complemento («Detalle: …»). La idea del usuario de que el celular mande sus errores a la PC queda en T-226.
+- **Pruebas:** `tests/e2e/an4-movil.spec.ts` (3, ahora también el detalle del fallo) y `tests/an4-celular.test.ts`. La lectura del tamaño en Android no tiene prueba automática (se compila al armar el APK): la confirma Q-454.
+
 ### Cifrar lo que viaja por la Wi-Fi — 2026-12-07 (avance solo, T-208, D-308)
 - **Hecho:** en la PC, `core/certificado.ts` arma un X.509 v3 propio (ECDSA P-256, 20 años) sin dependencias e `infra/certificado-celular.ts` lo guarda en `celular-certificado.json`; el servidor atiende HTTPS y HTTP en el mismo puerto (mira el primer byte) y sin cifrar solo mientras el celular no habló cifrado (`cifrado` en `celular.json`; después 426, sin sumar al freno). El QR lleva `cert=`; Ajustes › Celular dice «conexión cifrada» o «sin cifrar hasta que la app se ponga al día». En la app, todo por `https://` con la huella fijada (`cifrado.ts`; la primera vez sin QR, la que presenta la PC); en Android, `Certificados.java`, `CifradoPlugin.java` y `ClienteWeb.java` (el WebView acepta solo esa huella), y `ActualizarPlugin` baja fijado. APK 0.6.0, publicado en la PC.
 - **Pruebas:** `tests/cifrado-celular.test.ts` (9: el certificado bien formado, el mismo de una vez a otra y otro si no sirve; emparejar cifrado; la app vieja que pasa a cifrado; un cliente que no confía y basura no lo rompen; y `Certificados.java` compilado con el Java de `movil/.herramientas/` contra el servidor real: ve la huella, habla fijado y corta a otro certificado). `tests/e2e/cifrado-movil.spec.ts` (3: emparejar escribiendo el código fija la huella; un vínculo de antes la aprende al abrir y la PC deja de atenderlo sin cifrar; Chromium ve el certificado como `ERR_CERT_AUTHORITY_INVALID`, el que el WebView deja aceptar). Las pruebas de la app (an1, an2, an4, avance, búsqueda) ya corren cifradas. El APK lleva las clases nuevas.
@@ -122,5 +127,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, actualizá Iridium, instalá a mano la app y probala en tu celular (Q-437, Q-439, que se actualice sola a la 0.6.0, Q-440, lo que avanzó solo, Q-442, que encuentre la PC sola, Q-443, y que hable cifrado, Q-444).
+Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, actualizá Iridium, instalá a mano la app y probala en tu celular (Q-437, Q-439, que se actualice sola, Q-454, lo que avanzó solo, Q-442, que encuentre la PC sola, Q-443, y que hable cifrado, Q-444).
 **Leer antes:** `diseno-tecnico.md` › Los avisos y › Cifrado, y T-14 en `docs/trabajo.md`.

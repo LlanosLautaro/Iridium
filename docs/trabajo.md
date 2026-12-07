@@ -1162,3 +1162,7 @@ Hecho el 2026-12-07 en la Revisión de R-173 y R-174, antes de tomarlo: una conv
 ## T-225 — La ventana pide la conversación de una copia borrada
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-07 · Origen: T-187
 Con una copia de En paralelo que quedó a medio borrar (paridad, 2026-12-07), cada arranque la ventana pide `conversacion:abrir` de esa carpeta, que ya no existe: el pedido espera 10 s y termina en «Ese proyecto no está en la carpeta de proyectos», sin atajar (queda en el registro como error de la ventana). Que la ventana no la pida, o que el pedido conteste enseguida que no hay conversación. Visto al medir el arranque (D-314).
+
+## T-226 — El celular le cuenta sus errores a la PC
+Estado: pendiente · Frente: Android · Fecha: 2026-12-07 · Origen: Q-440
+Idea del usuario en Q-440: aprovechar la conexión con la PC para que la app mande lo que falla (el motivo y el detalle técnico) y quede en el registro de Iridium, así la IA lo lee sin pedir capturas. Un pedido nuevo del servidor solo para el celular emparejado, con un tope de tamaño.

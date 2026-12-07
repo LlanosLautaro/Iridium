@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-440, Q-442 y Q-443) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302: ver, contestar, anotar ideas con foto, la app que se actualiza sola, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-454, Q-442 y Q-443) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, hecha (se prueba en Q-448); sigue DE-I2, la grabada y los cortes | en curso |
@@ -74,7 +74,7 @@
 **2026-12-07, lo que avanzó solo, en el celular (avance solo):** en Proyectos, cada proyecto que la IA está avanzando sola lo dice en verde con el robot («Avanza solo: …») y, al abrirlo, **Avanzó solo** muestra lo de ahora y los pasos de hoy con su hora, como en la maqueta. La app pasó a la 0.4.0 y tu PC ya la ofrece con Actualizar. Lo mirás en Q-442.
 **2026-12-07, la app del celular encuentra tu PC sola (avance solo, T-209, D-307):** si el router le da otra dirección a tu PC, la app la busca en la Wi-Fi, la reconoce por una prueba con su clave (no le manda la clave a ninguna otra máquina) y se queda con la nueva, sin que escribas nada. Y al emparejar escribiendo el código, la dirección ya no hace falta. La app pasó a la 0.5.0 y tu PC ya la ofrece; lo probás en Q-443.
 
-**2026-12-06, la app del celular se actualiza sola desde la PC (AN-I4, D-302):** como pediste, la PC hace de servidor: cada versión nueva de la app queda en tu PC y, al abrir la app en el celular, Proyectos te ofrece **Actualizar**; la baja por tu Wi-Fi, comprueba que llegó entera y te abre la ventana de Android de siempre, «¿Quieres actualizar esta app?». La 0.3.0 se instala a mano una última vez (la 0.2.0 no sabía actualizarse); la PC ya tiene la 0.3.1 para ofrecerle. Lo probás en Q-440.
+**2026-12-06, la app del celular se actualiza sola desde la PC (AN-I4, D-302):** como pediste, la PC hace de servidor: cada versión nueva de la app queda en tu PC y, al abrir la app en el celular, Proyectos te ofrece **Actualizar**; la baja por tu Wi-Fi, comprueba que llegó entera y te abre la ventana de Android de siempre, «¿Quieres actualizar esta app?». La 0.3.0 se instala a mano una última vez (la 0.2.0 no sabía actualizarse); la PC ya tiene la 0.3.1 para ofrecerle. Q-440 mostró que no podía bajarla: arreglado en la 0.6.1 (a mano una vez), se prueba en Q-454.
 **2026-12-06, contestar y anotar ideas desde el celular (avance solo, AN-I2, D-301):** la app del celular (APK 0.2.0) tiene abajo Proyectos, Bandeja e Ideas: contestás las decisiones y las pruebas de todos tus proyectos (también Aprobar provisionalmente) y quedan en la PC como si las hubieras contestado ahí; anotás una idea en un proyecto o suelta, con fotos de la cámara o la galería. Sin la PC, lo que mandás queda «En espera» y sale solo cuando vuelve, sin repetirse. Lo probás en Q-439 (contestar desde el celular).
 **2026-12-06, lo publicado no nombra tus otros proyectos (avance solo, T-205, D-300):** cada versión que se publica lleva «otro proyecto» donde un mensaje de commit nombraba uno, y `pnpm publicar` (también el que corre solo) repasa lo armado antes de subirlo y no publica si lleva tu carpeta de proyectos, la de tu usuario, tu correo, el nombre de otro proyecto o una clave. Probado sobre la versión armada de hoy: frenó por los dos nombres de los mensajes viejos, que la próxima ya lleva tapados.
 **2026-12-06, las tarjetas con su nombre al abrir (avance solo, T-196, D-296):** Iridium recuerda la última lista de proyectos y al abrir la muestra enseguida, con el nombre de cada ficha, no el de su carpeta, su ícono y su lugar, y las pestañas también; la lista nueva, que tarda de 5 a 20 s, la reemplaza al llegar. Lo mirás en Q-436; acelerar el arranque sigue en T-187.
@@ -158,13 +158,6 @@
   - [ ] Desde un proyecto, tocar una pregunta la abre; lo escrito sin mandar sigue ahí al volver
   - [ ] En Ideas, Anotar con una foto de la Cámara y otra de la Galería: la idea aparece en Ideas de la PC con sus fotos
   - [ ] Con la PC cerrada, lo que contestás o anotás dice «En espera»; al abrir Iridium y tocar Reintentar, llega solo
-- **Q-440 — Probá que la app del celular se actualiza sola desde la PC**
-  Tipo: prueba · Frente: Android
-  Contexto: Con la próxima versión que Iridium se ponga sola en la PC (la que trae esto). La 0.2.0 no sabe actualizarse: instalá a mano, una última vez, «Iridium 0.3.0 (instalar a mano).apk» de `scripts.md` › Ver el APK del celular; la PC ya tiene la 0.3.1 para ofrecerle. Sirve también para Q-437 y Q-439. Detalle: D-302.
-  - [ ] Con la 0.3.0 instalada, Proyectos muestra arriba «Hay una versión nueva de la app: tu PC tiene la 0.3.1»
-  - [ ] Actualizar la baja con el porcentaje y, la primera vez, Android pide permitir que Iridium instale apps
-  - [ ] Al activar el permiso y volver, aparece sola la ventana de Android «¿Quieres actualizar esta app?»
-  - [ ] Después de Actualizar, la app abre sin pedir emparejar de nuevo y el aviso ya no está
 - **Q-441 — Probá que Codex sabe lo mismo que Claude**
   Tipo: prueba · Frente: Biblioteca
   Contexto: Codex ahora recibe tus skills propias, las skills del proyecto (las de su carpeta `.claude/skills`) y el aviso de los atajos al usar la PC (D-306). Cada mensaje gasta un poco del uso de Codex.
@@ -185,7 +178,7 @@
   - [ ] Quitá el celular en Ajustes › Celular, tocá Emparejar un celular y en la app escribí solo el código, con la dirección vacía: empareja
 - **Q-444 — Probá en tu celular que la app habla cifrado con la PC**
   Tipo: prueba · Frente: Android
-  Contexto: Antes, actualizá Iridium en la PC (la app 0.6 no habla con una Iridium de antes). Con la app instalada (o dejando que se ponga al día sola a la 0.6.0, Q-440). Detalle: D-308, `modulos/android/diseno-tecnico.md` › Cifrado.
+  Contexto: Antes, actualizá Iridium en la PC (la app 0.6 no habla con una Iridium de antes). Con la app 0.6.1 instalada a mano (Q-454). Detalle: D-308, `modulos/android/diseno-tecnico.md` › Cifrado.
   - [ ] Con la app vieja ya emparejada, al ponerse al día a la 0.6.0 sigue mostrando tus proyectos sin volver a emparejar
   - [ ] En la PC, Ajustes › Celular dice «conexión cifrada» debajo de tu celular
   - [ ] Contestar una pregunta y anotar una idea desde el celular sigue andando
@@ -244,7 +237,14 @@
   - [ ] Justo después de una actualización, la ventana aparece enseguida en vez de tardar varios segundos en salir
   - [ ] Lo que habías marcado o escrito en una pregunta de la Bandeja sigue ahí al reabrir
   - [ ] Proyectos e Ideas (Ctrl+1 y Ctrl+3) muestran lo suyo apenas entras
+- **Q-454 — Probá de nuevo que la app del celular se actualiza sola desde la PC**
+  Tipo: prueba · Frente: Android
+  Contexto: La falla de Q-440 era de la app (de la 0.3.0 a la 0.6.0 ninguna podía bajar una versión), así que hay que instalar a mano una última vez «Iridium 0.6.1 (instalar a mano).apk» de `scripts.md` › Ver el APK del celular, encima de la que tenés; tu PC ya tiene la 0.6.2 para ofrecerle. Si falla, el cartel ahora muestra abajo un «Detalle:»: mandá una captura. Detalle: `modulos/android/estado.md` › Log de iteraciones.
+  - [ ] Con la 0.6.1 instalada, Proyectos muestra arriba «Hay una versión nueva de la app: tu PC tiene la 0.6.2»
+  - [ ] Actualizar la baja con el porcentaje y, la primera vez, Android pide permitir que Iridium instale apps
+  - [ ] Al activar el permiso y volver, aparece sola la ventana de Android «¿Quieres actualizar esta app?»
+  - [ ] Después de Actualizar, la app abre sin pedir emparejar de nuevo y el aviso ya no está
 
 ## Próximo paso
 Lo que va solo, en este orden: en Biblioteca, qué le falta todavía a Codex (T-176); en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y quince pruebas: que Iridium abre más rápido (Q-453), lo medido por plan de Claude (Q-450), tu tema propio (Q-449), la demo en vivo (Q-448), lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y quince pruebas: que Iridium abre más rápido (Q-453), lo medido por plan de Claude (Q-450), tu tema propio (Q-449), la demo en vivo (Q-448), lo que pide libre cada tamaño en Ajustes (Q-447), editar un enlace en Ideas (Q-446), Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola, ya arreglada (Q-454), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

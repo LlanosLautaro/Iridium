@@ -630,3 +630,10 @@ ul {
   border: 1px solid var(--borde);
   object-fit: cover;
 }
+
+/* Lo que dijo el complemento al fallar una descarga, para poder contarlo (Q-440). */
+.app-nueva .detalle-fallo {
+  font: var(--estilo-codigo);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}

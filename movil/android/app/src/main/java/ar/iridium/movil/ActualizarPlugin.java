@@ -60,15 +60,18 @@ public class ActualizarPlugin extends Plugin {
         String url = call.getString("url");
         String clave = call.getString("clave");
         String sha256 = call.getString("sha256");
-        Long bytes = call.getLong("bytes");
+        // El tamaño llega como Integer si cabe en uno (un APK de 37 MB) y `getLong` solo acepta Long: se lee como número
+        // (Q-440: con `getLong` la 0.3.0 a 0.6.0 no pudieron bajar ninguna versión).
+        Object crudo = call.getData().opt("bytes");
+        Long bytes = crudo instanceof Number ? Long.valueOf(((Number) crudo).longValue()) : null;
         // La huella del certificado de la PC (T-208): por HTTPS, solo se baja de ella.
         String certificado = call.getString("certificado");
         if (url == null || clave == null || sha256 == null || bytes == null) {
-            call.reject("Faltan datos", "datos");
+            call.reject("Faltan datos para bajarla", "datos");
             return;
         }
         if (url.startsWith("https:") && !Certificados.esHuella(certificado)) {
-            call.reject("Faltan datos", "datos");
+            call.reject("Faltan datos para bajarla", "datos");
             return;
         }
         new Thread(() -> {

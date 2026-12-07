@@ -203,6 +203,8 @@ test('si llega distinto de lo que dijo la PC, no se instala y se puede reintenta
   await aviso.getByRole('button', { name: 'Actualizar' }).click()
   await expect(aviso).toContainText('No se pudo bajar la versión 0.3.0')
   await expect(aviso).toContainText('Llegó distinta de la que tiene tu PC')
+  // Lo que dijo el complemento, chico, para poder contarlo (Q-440).
+  await expect(aviso.locator('.detalle-fallo')).toHaveText('Detalle: Llegó distinto (distinto)')
   await pagina.screenshot({ path: 'test-results/an4-movil-distinta.png' })
   expect(await instalado()).toBe(0)
 

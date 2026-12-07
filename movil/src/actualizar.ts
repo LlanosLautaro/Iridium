@@ -14,6 +14,11 @@ export { hayNueva } from './version-app'
 export type ResultadoInstalar = 'abierto' | 'permiso' | 'sin-archivo'
 /** Por qué no se pudo bajar: la PC no respondió o se cortó, llegó distinto de lo dicho, o el celular ya no está emparejado. */
 export type FalloBajar = 'sin-pc' | 'distinto' | 'no-emparejado' | 'otro'
+/** El fallo y lo que dijo el complemento, que el cartel muestra chico para poder contarlo (Q-440). */
+export interface Fallo {
+  motivo: FalloBajar
+  detalle?: string
+}
 
 interface ActualizarNativo {
   version(): Promise<{ codigo: number; version: string }>
@@ -92,19 +97,19 @@ export const Actualizar = registerPlugin<ActualizarNativo>('Actualizar', {
   web: () => new ActualizarWeb() as unknown as ActualizarNativo,
 })
 
-/** Baja la versión nueva de la PC; `alAvance` recibe de 0 a 100. Si falla, el motivo. */
+/** Baja la versión nueva de la PC; `alAvance` recibe de 0 a 100. Si falla, el motivo y su detalle. */
 export async function bajar(
   v: Vinculo,
   app: AppCelular,
   alAvance: (porcentaje: number) => void,
-): Promise<FalloBajar | null> {
+): Promise<Fallo | null> {
   const escucha = await Actualizar.addListener('progreso', (p) =>
     alAvance(Math.min(100, Math.floor((p.bajado / Math.max(1, p.total)) * 100))),
   )
   try {
     // Cifrado y solo de la PC de su certificado (T-208); sin la huella todavía, como sin la PC.
     const certificado = certificadoDe(v)
-    if (!certificado) return 'sin-pc'
+    if (!certificado) return { motivo: 'sin-pc', detalle: 'Falta la huella del certificado de la PC' }
     await Actualizar.descargar({
       url: `https://${direccionesDe(v)[0]}/api/app/apk`,
       clave: v.clave,
@@ -114,8 +119,10 @@ export async function bajar(
     })
     return null
   } catch (e) {
-    const codigo = (e as { code?: string }).code
-    return codigo === 'sin-pc' || codigo === 'distinto' || codigo === 'no-emparejado' ? codigo : 'otro'
+    const { code: codigo, message } = e as { code?: string; message?: string }
+    const motivo: FalloBajar =
+      codigo === 'sin-pc' || codigo === 'distinto' || codigo === 'no-emparejado' ? codigo : 'otro'
+    return { motivo, detalle: message ? `${message}${codigo ? ` (${codigo})` : ''}` : codigo }
   } finally {
     void escucha.remove()
   }
