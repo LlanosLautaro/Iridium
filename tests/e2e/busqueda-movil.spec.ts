@@ -13,6 +13,7 @@ import type { PendienteVista, TarjetaProyecto } from '../../src/compartido/puent
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
+import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
 
 const tarjeta = (nombre: string, o: Partial<TarjetaProyecto> = {}): TarjetaProyecto => ({
   nombre,
@@ -87,6 +88,7 @@ test.beforeEach(async () => {
   ajenas = []
   dir = await mkdtemp(join(tmpdir(), 'iridium-movil-'))
   celular = new Celular({
+    certificado: certificadoDeLaPrueba,
     archivo: archivoCelular(join(dir, 'celular.json')),
     red: redFalsa('falso'),
     puerto: 0,
@@ -127,11 +129,13 @@ test.beforeEach(async () => {
   })
   pc = celular
   const contexto = await navegador.newContext({
+    ...CONTEXTO_CIFRADO,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   })
+  await verCertificado(contexto)
   const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
   await contexto.route('http://localhost/**', async (ruta) => {
     const camino = new URL(ruta.request().url()).pathname

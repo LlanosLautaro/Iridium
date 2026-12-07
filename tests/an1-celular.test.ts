@@ -229,6 +229,7 @@ describe('celular.json', () => {
       huella: 'f'.repeat(64),
       emparejado: '2026-12-06T10:00:00.000Z',
       visto: null,
+      cifrado: false,
     }
     await a.guardar(c)
     expect(await a.leer()).toEqual(c)
@@ -347,7 +348,7 @@ describe('el servidor del celular, con pedidos reales', () => {
     expect(ahoraEs.tipo).toBe('emparejado')
     if (ahoraEs.tipo === 'emparejado')
       expect(ahoraEs.celular).toMatchObject({ nombre: 'Pixel de prueba', modelo: 'Pixel 8' })
-    expect(registro).toContain('Celular: emparejado Pixel de prueba')
+    expect(registro).toContain('Celular: emparejado Pixel de prueba (sin cifrar)')
 
     // El código ya se usó; y hay un solo celular por PC.
     expect((await emparejarCon(e.codigo)).status).toBe(409)

@@ -231,6 +231,7 @@
 | D-305 | 2026-12-06 | Skills | Skills — operación | No se traen skills de afuera a la carpeta Skills; lo que se mejora es lo de diseño de Iridium | vigente |
 | D-306 | 2026-12-06 | Biblioteca | 10 (T-176) | Codex recibe las skills propias del usuario, las del proyecto y el aviso de la PC, como Claude | vigente |
 | D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
+| D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
 
 ---
 
@@ -5189,3 +5190,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Resuelve los dos casos de T-209 con una pieza chica en cada lado; la prueba con la clave evita mandarle la clave a otra máquina de la red y elegir la Iridium de otra persona en la misma Wi-Fi.
 
 **Consecuencias:** La PC escucha UDP en el puerto 47322 mientras el servidor del celular está abierto (Windows: el mismo Permitir de la red cubre UDP). Un router con aislamiento de clientes o que filtre la difusión impide encontrarla: queda escribir la dirección. El cifrado (T-208) y Tailscale (T-207) no cambian esto; con Tailscale fuera de casa no hay difusión y se usa el nombre de la red.
+
+## D-308 — La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-208: desde D-297 la app le habla a la PC por HTTP sin cifrar en la Wi-Fi de la casa; la clave del celular y lo que se contesta viajaban a la vista de cualquiera en la misma red.
+
+**Opciones consideradas:**
+1. A) Certificado propio fijado por huella, con transición automática (elegida): cifra sin depender de nadie y deja que la app vieja se ponga al día sola
+2. B) Solo HTTPS desde ya: más simple, pero una app 0.3–0.5 instalada no podría ni actualizarse (Q-437/Q-440 quedarían rotas)
+3. C) Esperar a Tailscale (T-207): cifra de punta a punta, pero pide instalar Tailscale en la PC y el celular, y la Wi-Fi de la casa seguiría sin cifrar
+
+**Decisión:** Como LocalSend: la PC crea una vez su certificado (ECDSA P-256, 20 años, `celular-certificado.json` en sus datos, armado a mano en DER sin dependencias nuevas) y el servidor del celular atiende HTTPS en el mismo puerto 47322. La app fija la huella (SHA-256 del certificado): viene en el QR (`cert=`); si se empareja escribiendo el código o la app viene de antes de 0.6, toma la que presenta la PC la primera vez y desde ahí queda fija. En Android, `ClienteWeb.java` acepta en el WebView solo el certificado con esa huella y `ActualizarPlugin` baja el APK con la huella fijada. Transición: el mismo puerto sigue atendiendo HTTP sin cifrar solo hasta que el celular emparejado habla cifrado una vez (queda `cifrado: true` en `celular.json`); desde ahí, sin cifrar contesta 426 sin mirar la clave y sin sumar al freno. Ajustes › Celular dice si la conexión va cifrada. App 0.6.0.
+
+**Motivo:** Cifra lo que viaja por la Wi-Fi sin pedirle nada al usuario ni a terceros (todo local), y mantiene vivas las pruebas pendientes con la app vieja.
+
+**Consecuencias:** Emparejar escribiendo el código confía en la primera vez (con el QR, no): alguien que se haga pasar por la PC justo en esos cinco minutos podría colarse; recomendado emparejar con el QR. Si se borra `celular-certificado.json`, la PC crea otro y el celular la ve como «no responde» hasta emparejar de nuevo. La app 0.6 no habla con una Iridium de antes de esta versión: hay que actualizar Iridium antes de instalarla. Que el WebView de Android avise el certificado desconocido también en los pedidos de la página (no solo en la página entera) se confirma en el celular (Q de prueba); si no, el plan B es hacer los pedidos por un complemento nativo.

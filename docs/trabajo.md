@@ -1077,8 +1077,9 @@ Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 La primera versión anda solo en la Wi-Fi de la casa. Sumar Tailscale como segundo camino (D-255): la PC se publica con `tailscale serve` y la app prueba primero la casa y después la red de Tailscale. El código viejo de `infra/tailscale.ts` está en git (commit anterior a D-297).
 
 ## T-208 — Cifrar lo que viaja por la Wi-Fi
-Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 Como LocalSend: HTTPS con un certificado propio de la PC, cuya huella va en el QR y la app la fija. Hace falta un complemento nativo chico para que la app confíe en ese certificado. Hasta entonces, conviene usarlo solo en la Wi-Fi de casa.
+Hecho el 2026-12-07 (D-308): la app habla cifrado con la PC y solo con la de su certificado; una app de antes se pone al día y desde ahí la PC no la atiende sin cifrar. App 0.6.0; se prueba en Q-444.
 
 ## T-209 — Encontrar la PC sola en la red
 Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: D-297

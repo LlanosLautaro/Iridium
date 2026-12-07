@@ -52,6 +52,7 @@ import {
 } from '../core/celular'
 import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
+import type { CertificadoPc } from '../infra/certificado-celular'
 import type { EstadoRed, RedLocal } from '../infra/red-local'
 import { type Busqueda, escucharBusquedas } from './busqueda'
 import { type AtiendeCelular, type ServidorCelular, servirCelular } from './servidor'
@@ -84,6 +85,11 @@ export interface DependenciasCelular {
   /** El APK que la PC tiene para darle al celular (AN-I4); sin él, la app no se pone al día. */
   app?: ArchivoAppCelular
   red: RedLocal
+  /**
+   * El certificado propio de la PC (T-208): con él, el servidor habla cifrado y el QR lleva su huella. Sin él (algunas
+   * pruebas), solo sin cifrar.
+   */
+  certificado?: () => Promise<CertificadoPc>
   /** `PUERTO_CELULAR`; 0 en las pruebas (uno libre). */
   puerto: number
   version: string
@@ -122,11 +128,18 @@ export function direccionALaVista(ip: string, puerto: number): string {
 
 /**
  * Lo que lleva el QR (`diseno-tecnico.md` › Emparejar › 1): las direcciones de la PC en la casa con su puerto (la app
- * prueba en orden), el código y el nombre de la PC.
+ * prueba en orden), el código, el nombre de la PC y la huella de su certificado (T-208), que la app fija.
  */
-export function textoQr(direcciones: string[], puerto: number, codigo: string, nombre: string): string {
+export function textoQr(
+  direcciones: string[],
+  puerto: number,
+  codigo: string,
+  nombre: string,
+  certificado: string | null = null,
+): string {
   const pc = direcciones.map((d) => `${d}:${puerto}`).join(',')
-  return `iridium://emparejar?pc=${encodeURIComponent(pc)}&codigo=${codigo}&nombre=${encodeURIComponent(nombre)}`
+  const cert = certificado ? `&cert=${certificado}` : ''
+  return `iridium://emparejar?pc=${encodeURIComponent(pc)}&codigo=${codigo}&nombre=${encodeURIComponent(nombre)}${cert}`
 }
 
 const aLaVista = (g: CelularGuardado): CelularEmparejado => ({
@@ -134,6 +147,7 @@ const aLaVista = (g: CelularGuardado): CelularEmparejado => ({
   modelo: g.modelo,
   emparejado: g.emparejado,
   visto: g.visto,
+  cifrado: g.cifrado,
 })
 
 export class Celular {
@@ -141,6 +155,8 @@ export class Celular {
   /** Contesta a la app que la busca en la red (T-209), mientras el servidor esté abierto. */
   private busqueda: Busqueda | null = null
   private abriendo: Promise<ServidorCelular> | null = null
+  /** La huella del certificado con el que escucha el servidor (T-208); null sin certificado. */
+  private huellaCertificado: string | null = null
   private codigo: CodigoVigente | null = null
   private vencimiento: ReturnType<typeof setTimeout> | null = null
   private guardado: CelularGuardado | null | undefined
@@ -205,7 +221,9 @@ export class Celular {
         direccion,
         codigo: this.codigo.codigo,
         vence: this.codigo.vence,
-        qr: modulosQr(textoQr(red.direcciones, this.puerto(), this.codigo.codigo, red.nombre)),
+        qr: modulosQr(
+          textoQr(red.direcciones, this.puerto(), this.codigo.codigo, red.nombre, this.huellaCertificado),
+        ),
       }
     return { tipo: 'listo', pc: red.nombre, problema: this.problema }
   }
@@ -236,7 +254,18 @@ export class Celular {
   private abrirServidor(): Promise<ServidorCelular> {
     if (this.servidor) return Promise.resolve(this.servidor)
     if (!this.abriendo) {
-      this.abriendo = servirCelular(this.atiende(), this.d.puerto, this.d.red.escucha, this.reloj)
+      this.abriendo = (async () => {
+        const cert = this.d.certificado ? await this.d.certificado() : null
+        const s = await servirCelular(
+          this.atiende(),
+          this.d.puerto,
+          this.d.red.escucha,
+          this.reloj,
+          cert ? { clave: cert.clave, certificado: cert.certificado } : undefined,
+        )
+        this.huellaCertificado = cert?.huella ?? null
+        return s
+      })()
         .then(async (s) => {
           this.servidor = s
           this.d.registrar(`Celular: escuchando en la red de la casa (puerto ${s.puerto})`)
@@ -457,13 +486,15 @@ export class Celular {
 
   private atiende(): AtiendeCelular {
     return {
-      autorizado: async (clave) => {
+      autorizado: async (clave, cifrado) => {
         const g = await this.leerGuardado()
         if (!g || !claveValida(clave, g.huella)) return false
-        await this.anotarVisto(g)
+        if (cifrado && !g.cifrado) await this.anotarCifrado(g)
+        else await this.anotarVisto(g)
         return true
       },
-      emparejar: async (p) => {
+      sinCifrarPermitido: async () => !(await this.leerGuardado())?.cifrado,
+      emparejar: async (p, cifrado) => {
         if (await this.leerGuardado()) return { tipo: 'no', motivo: 'ya-hay-celular' }
         const r = probarCodigo(this.codigo, p.codigo, this.reloj())
         if (r.tipo !== 'ok') {
@@ -483,11 +514,12 @@ export class Celular {
           huella: huellaDeClave(clave),
           emparejado: ahora,
           visto: ahora,
+          cifrado,
         }
         await this.d.archivo.guardar(nuevo)
         this.guardado = nuevo
         this.vistoEscrito = this.reloj()
-        this.d.registrar(`Celular: emparejado ${nuevo.nombre}`)
+        this.d.registrar(`Celular: emparejado ${nuevo.nombre}${cifrado ? ' (cifrado)' : ' (sin cifrar)'}`)
         void this.avisarCambio()
         const red = await this.estadoRed(false)
         return { tipo: 'ok', respuesta: { clave, pc: red.tipo === 'conectada' ? red.nombre : null } }
@@ -537,6 +569,25 @@ export class Celular {
       },
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
       registrar: (t) => this.d.registrar(t),
+    }
+  }
+
+  /**
+   * El celular habló cifrado por primera vez (una app que se puso al día, T-208): desde ahora la PC no lo atiende sin
+   * cifrar. Se escribe en el acto, no como lo visto.
+   */
+  private async anotarCifrado(g: CelularGuardado): Promise<void> {
+    g.cifrado = true
+    g.visto = new Date(this.reloj()).toISOString()
+    this.vistoEscrito = this.reloj()
+    try {
+      if (this.guardado === g) await this.d.archivo.guardar(g)
+      this.d.registrar(`Celular: ${g.nombre} habla cifrado; ya no se lo atiende sin cifrar`)
+      void this.avisarCambio()
+    } catch (e) {
+      this.d.registrar(
+        `Celular: no se pudo anotar que habla cifrado: ${e instanceof Error ? e.message : String(e)}`,
+      )
     }
   }
 

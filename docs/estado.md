@@ -167,7 +167,14 @@
   - [ ] Con la app abierta en Proyectos, Actualizar a la 0.5.0: se instala encima y sigue emparejada
   - [ ] Reiniciá el router (o la Wi-Fi de la PC) hasta que la PC tenga otra dirección (Ajustes › Celular la muestra): al abrir la app, Proyectos carga sin «Tu PC no responde»
   - [ ] Quitá el celular en Ajustes › Celular, tocá Emparejar un celular y en la app escribí solo el código, con la dirección vacía: empareja
+- **Q-444 — Probá en tu celular que la app habla cifrado con la PC**
+  Tipo: prueba · Frente: Android
+  Contexto: Antes, actualizá Iridium en la PC (la app 0.6 no habla con una Iridium de antes). Con la app instalada (o dejando que se ponga al día sola a la 0.6.0, Q-440). Detalle: D-308, `modulos/android/diseno-tecnico.md` › Cifrado.
+  - [ ] Con la app vieja ya emparejada, al ponerse al día a la 0.6.0 sigue mostrando tus proyectos sin volver a emparejar
+  - [ ] En la PC, Ajustes › Celular dice «conexión cifrada» debajo de tu celular
+  - [ ] Contestar una pregunta y anotar una idea desde el celular sigue andando
+  - [ ] Quitar el celular y emparejarlo de nuevo con el QR anda, y Ajustes dice «conexión cifrada»
 
 ## Próximo paso
 Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, tus comentarios de las maquetas (T-217); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y siete pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443) y que Codex sabe lo mismo que Claude (Q-441).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y ocho pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

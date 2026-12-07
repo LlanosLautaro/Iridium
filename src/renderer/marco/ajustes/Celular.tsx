@@ -169,6 +169,7 @@ export function Celular() {
     c.modelo && c.modelo !== c.nombre ? `${c.nombre} (${c.modelo})` : c.nombre,
     `emparejado ${cuandoFue(Date.parse(c.emparejado))}`,
     c.visto ? `visto ${cuandoFue(Date.parse(c.visto))}` : null,
+    c.cifrado ? 'conexión cifrada' : 'sin cifrar hasta que la app se ponga al día',
   ].filter(Boolean)
   return (
     <Ajuste titulo="Tu celular" detalle="Puede ver tus proyectos, contestar y anotar ideas">

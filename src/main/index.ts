@@ -989,6 +989,7 @@ if (pasarALaInstalada) {
       celular: {
         archivo: join(carpetaDatos, 'celular.json'),
         app: join(carpetaDatos, CARPETA_APP_CELULAR),
+        certificado: join(carpetaDatos, 'celular-certificado.json'),
         red:
           process.env.IRIDIUM_RED || process.env.IRIDIUM_DATOS
             ? redFalsa(process.env.IRIDIUM_RED ?? 'no')

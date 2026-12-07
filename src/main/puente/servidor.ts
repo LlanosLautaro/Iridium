@@ -1,10 +1,16 @@
-// El servidor del celular (frente Android, D-255 y D-297; `modulos/android/diseno-tecnico.md` › Qué expone). HTTP en
-// la red de la casa, como LocalSend: cada pedido tiene que venir de una dirección privada (tu Wi-Fi o tu cable) y, salvo
-// emparejar, con la clave del celular. Valida la forma y el
-// tamaño de lo que llega (Zod), no lee archivos por su ruta ni ejecuta nada: le pasa lo pedido a quien lo atiende.
+// El servidor del celular (frente Android, D-255 y D-297; `modulos/android/diseno-tecnico.md` › Qué expone). En la red
+// de la casa, como LocalSend: cada pedido tiene que venir de una dirección privada (tu Wi-Fi o tu cable) y, salvo
+// emparejar, con la clave del celular. Valida la forma y el tamaño de lo que llega (Zod), no lee archivos por su ruta ni
+// ejecuta nada: le pasa lo pedido a quien lo atiende.
+//
+// Cifrado (T-208): con el certificado propio de la PC, el mismo puerto atiende HTTPS y, mirando el primer byte de cada
+// conexión, también HTTP sin cifrar, pero solo mientras quien lo atiende lo permita (una app de antes de 0.6 que todavía
+// no se puso al día); si no, contesta 426 sin mirar la clave.
 import { createReadStream } from 'node:fs'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import { createServer as createServerTls } from 'node:https'
+import { type AddressInfo, createServer as createServerNet, type Socket } from 'node:net'
+import type { TLSSocket } from 'node:tls'
 import {
   type BandejaCelular,
   type EventoCelular,
@@ -36,10 +42,13 @@ const LATIDO_MS = 25_000
 
 /** Quien atiende lo que pide el celular (`puente/celular.ts`). */
 export interface AtiendeCelular {
-  /** Si la clave es la del celular emparejado (y lo anota como visto). */
-  autorizado(clave: string): Promise<boolean>
+  /** Si la clave es la del celular emparejado (y lo anota como visto, y si vino cifrado). */
+  autorizado(clave: string, cifrado: boolean): Promise<boolean>
+  /** Si todavía se atiende sin cifrar (T-208): hasta que el celular emparejado habla cifrado. */
+  sinCifrarPermitido(): Promise<boolean>
   emparejar(
     p: PedidoEmparejar,
+    cifrado: boolean,
   ): Promise<{ tipo: 'ok'; respuesta: RespuestaEmparejar } | { tipo: 'no'; motivo: MotivoEmparejar }>
   yo(): Promise<Yo>
   proyectos(): Promise<ProyectosCelular>
@@ -164,17 +173,30 @@ function mandarArchivo(
   })
 }
 
+/** El primer byte de una conexión TLS (un «handshake»): así se sabe si viene cifrada. */
+const HANDSHAKE_TLS = 0x16
+/** Una conexión que no dice nada en este tiempo se cierra. */
+const PRIMER_BYTE_MS = 15_000
+
+/** La clave y el certificado de la PC, en PEM (`infra/certificado-celular.ts`). */
+export interface TlsCelular {
+  clave: string
+  certificado: string
+}
+
 /**
  * Abre el servidor.
  * @param puerto el de costumbre es `PUERTO_CELULAR`; 0, uno libre (las pruebas).
  * @param escucha `0.0.0.0` (toda la red de la casa) o `127.0.0.1` (las pruebas).
  * @param reloj para frenar los rechazos (las pruebas lo adelantan).
+ * @param tls el certificado de la PC: con él, cifrado (y sin cifrar mientras se permita); sin él, solo sin cifrar.
  */
 export async function servirCelular(
   atiende: AtiendeCelular,
   puerto: number,
   escucha: string,
   reloj: () => number = Date.now,
+  tls?: TlsCelular,
 ): Promise<ServidorCelular> {
   const freno = new Freno(reloj)
   const eventos = new Set<ServerResponse>()
@@ -198,10 +220,13 @@ export async function servirCelular(
     if (freno.frenado()) throw new Rechazo(429, 'demasiados rechazos')
     if (!vieneDeLaCasa(pedido.socket.remoteAddress))
       throw new Rechazo(403, `no viene de la red de la casa (${pedido.socket.remoteAddress})`)
+    const cifrado = (pedido.socket as TLSSocket).encrypted === true
+    if (tls && !cifrado && !(await atiende.sinCifrarPermitido()))
+      throw new Rechazo(426, 'sin cifrar', { motivo: 'cifrado' })
 
     if (ruta === '/api/emparejar') {
       if (metodo !== 'POST') throw new Rechazo(405, 'método')
-      const hecho = await atiende.emparejar(await leerJson(pedido, PedidoEmparejar))
+      const hecho = await atiende.emparejar(await leerJson(pedido, PedidoEmparejar), cifrado)
       if (hecho.tipo === 'no') {
         const codigo = hecho.motivo === 'ya-hay-celular' ? 409 : hecho.motivo === 'vencido' ? 410 : 400
         throw new Rechazo(codigo, `emparejar: ${hecho.motivo}`, { motivo: hecho.motivo })
@@ -211,7 +236,7 @@ export async function servirCelular(
     }
 
     const clave = claveDeCabecera(pedido.headers.authorization)
-    if (!clave || !(await atiende.autorizado(clave)))
+    if (!clave || !(await atiende.autorizado(clave, cifrado)))
       throw new Rechazo(401, clave ? 'clave que no vale' : 'sin clave', { motivo: 'no-emparejado' })
 
     // Lo que escribe (AN-I2): contestar una pregunta y anotar una idea.
@@ -278,7 +303,7 @@ export async function servirCelular(
     throw new Rechazo(404, 'no existe')
   }
 
-  const servidor: Server = createServer((pedido, r) => {
+  const manejar = (pedido: IncomingMessage, r: ServerResponse) => {
     const origen = typeof pedido.headers.origin === 'string' ? pedido.headers.origin : undefined
     const permitido = origenPermitido(origen) ? origen : undefined
     atender(pedido, r).catch((e: unknown) => {
@@ -287,23 +312,60 @@ export async function servirCelular(
         return
       }
       if (e instanceof Rechazo) {
-        // Lo que no existe no suma al freno (la app vieja que pide algo nuevo); lo demás, sí.
-        if (e.codigo !== 404 && e.codigo !== 429) rechazar(e.motivo, (pedido.url ?? '').split('?')[0] ?? '')
+        // Lo que no existe y lo que llegó sin cifrar no suman al freno (la app vieja que pide algo nuevo, o que
+        // todavía habla sin cifrar: si no, frenaría también a la nueva); lo demás, sí.
+        if (e.codigo !== 404 && e.codigo !== 429 && e.codigo !== 426)
+          rechazar(e.motivo, (pedido.url ?? '').split('?')[0] ?? '')
         contestar(r, e.codigo, e.cuerpo ?? { motivo: e.motivo }, permitido)
         return
       }
       atiende.registrar(`Celular: falló un pedido: ${e instanceof Error ? e.message : String(e)}`)
       contestar(r, 500, { motivo: 'error' }, permitido)
     })
-  })
+  }
+  const http: Server = createServer(manejar)
+  const https = tls
+    ? createServerTls(
+        // Un saludo cifrado que no termina se corta a los 10 s (no a los 120 de costumbre).
+        { key: tls.clave, cert: tls.certificado, minVersion: 'TLSv1.2', handshakeTimeout: 10_000 },
+        manejar,
+      )
+    : null
   // Un pedido que no termina de llegar no ocupa el servidor para siempre.
-  servidor.requestTimeout = 30_000
-  servidor.headersTimeout = 15_000
+  for (const s of [http, https]) {
+    if (!s) continue
+    s.requestTimeout = 30_000
+    s.headersTimeout = 15_000
+    // Detrás de la puerta los dos no escuchan por su cuenta y Node no les mide `requestTimeout`: una conexión callada
+    // se corta por inactividad (los eventos mandan un latido antes).
+    if (tls) s.timeout = 60_000
+  }
+  // Con el certificado, una sola puerta en el puerto: cada conexión va al servidor cifrado o al otro según su primer
+  // byte. Sin él, el servidor sin cifrar escucha directo.
+  const conexiones = new Set<Socket>()
+  const puerta =
+    https &&
+    createServerNet((socket) => {
+      conexiones.add(socket)
+      socket.once('close', () => conexiones.delete(socket))
+      socket.setTimeout(PRIMER_BYTE_MS, () => socket.destroy())
+      socket.once('error', () => socket.destroy())
+      socket.once('data', (primero: Buffer) => {
+        socket.setTimeout(0)
+        socket.pause()
+        socket.unshift(primero)
+        ;(primero[0] === HANDSHAKE_TLS ? https : http).emit('connection', socket)
+        process.nextTick(() => socket.resume())
+      })
+    })
+  // Los errores de TLS de una conexión (un cliente que no confía en el certificado y corta) no son del servidor.
+  https?.on('tlsClientError', (_e, s) => s.destroy())
+  const escuchando = puerta ?? http
 
   await new Promise<void>((listo, fallo) => {
-    servidor.once('error', fallo)
-    servidor.listen(puerto, escucha, () => {
-      servidor.off('error', fallo)
+    escuchando.once('error', fallo)
+    escuchando.listen(puerto, escucha, () => {
+      escuchando.off('error', fallo)
       listo()
     })
   })
@@ -314,7 +376,7 @@ export async function servirCelular(
   }
 
   return {
-    puerto: (servidor.address() as AddressInfo).port,
+    puerto: (escuchando.address() as AddressInfo).port,
     avisar(evento) {
       const linea = `event: cambio\ndata: ${JSON.stringify(evento)}\n\n`
       for (const r of eventos) r.write(linea)
@@ -323,8 +385,10 @@ export async function servirCelular(
     cerrar: () =>
       new Promise((listo) => {
         cortarEventos()
-        servidor.close(() => listo())
-        servidor.closeAllConnections()
+        escuchando.close(() => listo())
+        http.closeAllConnections()
+        https?.closeAllConnections()
+        for (const s of conexiones) s.destroy()
       }),
   }
 }

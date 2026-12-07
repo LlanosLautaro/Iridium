@@ -1,6 +1,6 @@
 # Diseño técnico del módulo: Android
 
-**Fecha:** 2026-12-03 (la red, cambiada el 2026-12-06) · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño), D-260 (la app con Capacitor), D-297 (la primera versión, por la Wi-Fi de la casa)
+**Fecha:** 2026-12-03 (la red, cambiada el 2026-12-06) · **Decisiones:** D-237 (una app Android propia), D-238 (qué entra primero), D-255 (este diseño), D-260 (la app con Capacitor), D-297 (la primera versión, por la Wi-Fi de la casa), D-308 (cifrado con un certificado propio)
 > Respeta la arquitectura, el stack y las convenciones de `05-arquitectura.md`. Base: `ux.md` y sus maquetas (Q-371), `investigacion.md` › Resumen, `definicion.md` › Cómo funciona.
 
 ## En una línea
@@ -10,8 +10,8 @@ La Iridium de la PC abre un **servidor del celular** que escucha solo en la PC y
 El usuario pidió que la primera versión ande solo en la red de la casa, como LocalSend, y que Tailscale llegue después. Mientras tanto, donde este diseño dice Tailscale vale esto:
 - **El servidor** escucha en todas las direcciones de la PC, puerto 47322, y atiende solo pedidos de direcciones privadas (10/8, 172.16/12, 192.168/16, la misma PC y las de enlace local): una pública no llega ni a probar la clave. No hay cabecera de cuenta: lo que deja entrar es la clave.
 - **La red** (`src/main/infra/red-local.ts`, en lugar de `infra/tailscale.ts`): las direcciones de la PC en la Wi-Fi o el cable, sin las virtuales (WSL, máquinas virtuales, VPN), la de la Wi-Fi primero. Sin ninguna, Ajustes › Celular dice «Esta PC no está en una red».
-- **El QR** lleva `iridium://emparejar?pc=<ip:puerto>,<ip:puerto>&codigo=<código>&nombre=<la PC>`; la app prueba las direcciones en orden. **Escribiendo el código**, la app busca sola la PC que lo muestra; la dirección que la PC muestra debajo (sin el puerto si es el de costumbre) se escribe solo si no la encuentra (T-209, D-307).
-- **Por HTTP sin cifrar** dentro de tu Wi-Fi (la app tiene permitido hablar sin cifrar, y apunta a Android 16, donde la protección de la red local todavía es opcional; declara el permiso nuevo para Android 17). Cifrarlo con un certificado propio y Tailscale fuera de casa son pasos aparte de la ruta; encontrar la PC sola, abajo (D-307).
+- **El QR** lleva `iridium://emparejar?pc=<ip:puerto>,<ip:puerto>&codigo=<código>&nombre=<la PC>&cert=<huella>`; la app prueba las direcciones en orden. **Escribiendo el código**, la app busca sola la PC que lo muestra; la dirección que la PC muestra debajo (sin el puerto si es el de costumbre) se escribe solo si no la encuentra (T-209, D-307).
+- **Por HTTPS** dentro de tu Wi-Fi, con el certificado propio de la PC fijado por su huella (› Cifrado, D-308). La app apunta a Android 16, donde la protección de la red local todavía es opcional, y declara el permiso nuevo para Android 17. Tailscale fuera de casa es un paso aparte de la ruta; encontrar la PC sola, abajo (D-307).
 - **Windows** pregunta la primera vez si Iridium puede usar la red: hay que elegir Permitir (en redes privadas).
 - **Armar el APK** no pide nada instalado: Java 21, el SDK de Android, Gradle y la firma viven en `movil/.herramientas/`, fuera del repo (`movil/armar-apk.mjs`). La firma se respalda a mano (sin ella, el celular no acepta una versión nueva encima).
 
@@ -139,6 +139,13 @@ No usa plugins.
 - **La app** (`movil/src/buscar.ts`, `cliente.ts`): cuando ninguna dirección conocida contesta, busca (una vez cada 15 s como mucho; los pedidos que fallan juntos comparten la búsqueda) y prueba solo las PC cuya prueba coincide con la que calcula con su clave; recién ahí manda la clave. La que anduvo queda adelante en el vínculo (hasta cuatro direcciones) y la escucha de cambios la sigue. Para emparejar, prueba el código con las que muestran uno.
 - **Si no aparece:** un router con aislamiento de clientes o que filtre la difusión no deja encontrarla; queda escribir la dirección.
 
+### Cifrado (T-208, D-308)
+- **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.
+- **El servidor** (`puente/servidor.ts`): una sola puerta en el puerto 47322 mira el primer byte de cada conexión y la pasa al servidor cifrado (TLS 1.2 o más) o al sin cifrar. Sin cifrar se atiende solo mientras el celular emparejado no habló cifrado nunca (`cifrado` en `celular.json`, para la app de antes de 0.6 que todavía tiene que ponerse al día); después, 426 `cifrado` sin mirar la clave y sin sumar al freno.
+- **La app** (`movil/src/cifrado.ts`, `cliente.ts`): todo por `https://`. La huella del vínculo viene del QR o, sin ella (código escrito o vínculo de antes de 0.6), de la que presenta la PC la primera vez (`CifradoPlugin.huellaDe`); queda guardada solo si la PC acepta la clave. Antes de cada pedido le dice al lado nativo en qué huella confiar (`Cifrado.confiar`).
+- **Android:** `ClienteWeb.java` (el `WebViewClient` de Capacitor) acepta el aviso de certificado desconocido solo si la huella es la confiable; si no, corta y la PC «no responde». `ActualizarPlugin` baja el APK con `Certificados.fabricaFijada`. `Certificados.java` no usa nada de Android: la prueba lo compila y lo usa contra el servidor real.
+- **Límites:** emparejar escribiendo el código confía en la primera vez (con el QR, no). Si el certificado se pierde, hay que emparejar de nuevo.
+
 ## La app del celular
 ```
 movil/
@@ -164,6 +171,7 @@ movil/
 | Validar todo lo que llega | Zod en cada pedido; tamaños máximos (texto y fotos); solo los pedidos de la lista; ninguno lee un archivo por su ruta ni ejecuta nada |
 | Nada por terceros | Todo viaja por Tailscale, cifrado de punta a punta; los avisos también (ntfy en tu PC) |
 | Secretos fuera del código | La clave, en el Keystore del celular y como huella en la PC; la firma del APK, fuera del repo |
+| Lo que viaja por la Wi-Fi va cifrado | HTTPS con el certificado propio de la PC; la app solo le habla a la de su huella (la del QR o la de la primera vez) y la clave no sale hacia otra. Sin cifrar, solo hasta que la app se pone al día (D-308) |
 | Buscar la PC no le da la clave a otro | La PC contesta solo una prueba (HMAC del reto con la huella); la app manda la clave solo a la que prueba tenerla. Sin celular, solo dice su nombre mientras muestra un código (D-307) |
 | Registros | Se anota emparejar, quitar, los rechazos y sus motivos; nunca el texto de una respuesta o una idea |
 

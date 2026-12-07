@@ -15,6 +15,7 @@ import { archivoAppCelular } from '../../src/main/infra/app-celular'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
+import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
 
 let base: string
 let dist: string
@@ -76,6 +77,7 @@ async function publicar(version: string, o: { sha256?: string } = {}) {
 async function abrir(instalada: string) {
   const puerto = await puertoLibre()
   const c = new Celular({
+    certificado: certificadoDeLaPrueba,
     archivo: archivoCelular(join(base, '.datos', 'celular.json')),
     app: archivoAppCelular(join(base, '.datos', 'celular-app')),
     red: redFalsa('falso'),
@@ -102,11 +104,13 @@ async function abrir(instalada: string) {
   celular = c
 
   const contexto = await navegador.newContext({
+    ...CONTEXTO_CIFRADO,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   })
+  await verCertificado(contexto)
   await contexto.addInitScript((v) => localStorage.setItem('iridium-prueba-version', v), instalada)
   const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
   await contexto.route('http://localhost/**', async (r) => {

@@ -12,7 +12,11 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ActualizarPlugin.class);
         // Encontrar la PC en la Wi-Fi aunque cambie de dirección (T-209).
         registerPlugin(BuscarPcPlugin.class);
+        // Cifrar lo que viaja por la Wi-Fi, con el certificado propio de la PC (T-208).
+        registerPlugin(CifradoPlugin.class);
         super.onCreate(savedInstanceState);
+        // Los pedidos de la página aceptan solo el certificado de la PC emparejada.
+        getBridge().setWebViewClient(new ClienteWeb(getBridge()));
         EdgeToEdge.enable(this);
     }
 }

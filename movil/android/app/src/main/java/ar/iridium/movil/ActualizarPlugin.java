@@ -22,6 +22,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 import java.security.MessageDigest;
 
 @CapacitorPlugin(name = "Actualizar")
@@ -60,7 +61,13 @@ public class ActualizarPlugin extends Plugin {
         String clave = call.getString("clave");
         String sha256 = call.getString("sha256");
         Long bytes = call.getLong("bytes");
+        // La huella del certificado de la PC (T-208): por HTTPS, solo se baja de ella.
+        String certificado = call.getString("certificado");
         if (url == null || clave == null || sha256 == null || bytes == null) {
+            call.reject("Faltan datos", "datos");
+            return;
+        }
+        if (url.startsWith("https:") && !Certificados.esHuella(certificado)) {
             call.reject("Faltan datos", "datos");
             return;
         }
@@ -70,6 +77,11 @@ public class ActualizarPlugin extends Plugin {
             HttpURLConnection con = null;
             try {
                 con = (HttpURLConnection) new URL(url).openConnection();
+                if (con instanceof HttpsURLConnection) {
+                    HttpsURLConnection cifrada = (HttpsURLConnection) con;
+                    cifrada.setSSLSocketFactory(Certificados.fabricaFijada(certificado));
+                    cifrada.setHostnameVerifier(Certificados.CUALQUIER_NOMBRE);
+                }
                 con.setConnectTimeout(5000);
                 con.setReadTimeout(30000);
                 con.setRequestProperty("Authorization", "Bearer " + clave);

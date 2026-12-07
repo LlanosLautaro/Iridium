@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo y encontrar la PC sola, D-307; se prueban en Q-437, Q-439, Q-440, Q-442 y Q-443) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas por la Wi-Fi de la casa, D-297, D-301 y D-302, lo que avanzó solo, encontrar la PC sola, D-307, y el cifrado, D-308; se prueban en Q-437, Q-439, Q-440, Q-442, Q-443 y Q-444) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
 **La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
 **Lo que avanzó solo, en el celular (2026-12-07, avance solo):** cada fila de Proyectos dice en verde, con el robot, «Avanza solo: …» mientras el avance solo trabaja ese proyecto (también en una copia en paralelo), y un proyecto por dentro suma **Avanzó solo**: primero lo de ahora y después los pasos de hoy con su hora (y si se cortaron o se quedaron sin uso). Sale de lo mismo que usa la PC: la tarjeta de Inicio y el aviso al volver. App 0.4.0, ya publicada en la PC; lo mirás en Q-442.
 **La app se pone al día sola desde la PC (2026-12-06, AN-I4, D-302):** cada APK que se arma queda publicado en la PC; la app pregunta al abrirse y, si hay una más nueva, Proyectos ofrece **Actualizar**: la baja por la Wi-Fi, comprueba que llegó entera y abre el instalador de Android, como cualquier APK. La 0.3.0 se instala a mano una última vez; la PC ya ofrece la 0.3.1. Lo probás en Q-440.
@@ -50,7 +51,8 @@
 - [ ] Mirar en tu celular lo que avanzó solo (chico, Q-442)
 - [x] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, D-307)
 - [ ] Probar en tu celular que encuentra la PC sola (chico, Q-443)
-- [ ] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, mediano, sola)
+- [x] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, D-308)
+- [ ] Probar en tu celular que habla cifrado con la PC (chico, Q-444)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
@@ -73,6 +75,12 @@
 | AN-I4 | La app se pone al día sola desde la PC | en curso (hecha, D-302; espera la prueba Q-440) |
 
 ## Log de iteraciones
+### Cifrar lo que viaja por la Wi-Fi — 2026-12-07 (avance solo, T-208, D-308)
+- **Hecho:** en la PC, `core/certificado.ts` arma un X.509 v3 propio (ECDSA P-256, 20 años) sin dependencias e `infra/certificado-celular.ts` lo guarda en `celular-certificado.json`; el servidor atiende HTTPS y HTTP en el mismo puerto (mira el primer byte) y sin cifrar solo mientras el celular no habló cifrado (`cifrado` en `celular.json`; después 426, sin sumar al freno). El QR lleva `cert=`; Ajustes › Celular dice «conexión cifrada» o «sin cifrar hasta que la app se ponga al día». En la app, todo por `https://` con la huella fijada (`cifrado.ts`; la primera vez sin QR, la que presenta la PC); en Android, `Certificados.java`, `CifradoPlugin.java` y `ClienteWeb.java` (el WebView acepta solo esa huella), y `ActualizarPlugin` baja fijado. APK 0.6.0, publicado en la PC.
+- **Pruebas:** `tests/cifrado-celular.test.ts` (9: el certificado bien formado, el mismo de una vez a otra y otro si no sirve; emparejar cifrado; la app vieja que pasa a cifrado; un cliente que no confía y basura no lo rompen; y `Certificados.java` compilado con el Java de `movil/.herramientas/` contra el servidor real: ve la huella, habla fijado y corta a otro certificado). `tests/e2e/cifrado-movil.spec.ts` (3: emparejar escribiendo el código fija la huella; un vínculo de antes la aprende al abrir y la PC deja de atenderlo sin cifrar; Chromium ve el certificado como `ERR_CERT_AUTHORITY_INVALID`, el que el WebView deja aceptar). Las pruebas de la app (an1, an2, an4, avance, búsqueda) ya corren cifradas. El APK lleva las clases nuevas.
+- **Aprendido:** la prueba de Java se colgaba porque `execFileSync` frenaba al mismo proceso que hacía de PC; con el Java aparte anduvo a la primera.
+- **Queda:** confirmar en el celular que el WebView avisa el certificado también en los pedidos de la página (Q-444); si no, los pedidos irían por un complemento nativo.
+
 ### Encontrar la PC sola en la red — 2026-12-07 (avance solo, T-209, D-307)
 - **Hecho:** en la PC, `puente/busqueda.ts` escucha UDP en el puerto del servidor mientras está abierto (grupo `224.0.0.167` en cada dirección de la casa, que repasa cada 30 s, y la difusión), contesta solo a la casa, a preguntas bien formadas y a 20 por segundo; `Celular.contestarBusqueda` dice el puerto, si muestra un código (con el nombre) y la prueba (`pruebaDeHuella`: HMAC del reto con la huella). Los mensajes, con Zod en `compartido/celular.ts`. En la app, el complemento nativo `BuscarPcPlugin.java` (pregunta al grupo y a la difusión, junta respuestas 1,5 s), `buscar.ts` (la prueba con WebCrypto, una búsqueda compartida cada 15 s) y `cliente.ts`, que busca cuando ninguna dirección contesta y deja la nueva adelante; Emparejar con la dirección opcional. APK 0.5.0, publicado en la PC.
 - **Pruebas:** `tests/busqueda-celular.test.ts` (8, con UDP de verdad: la pregunta mal formada, la prueba igual a la que calcula la app, sin servidor, mostrando el código, emparejada, el freno, al cancelar). `tests/e2e/busqueda-movil.spec.ts` (3: emparejar solo con el código, la PC en otra dirección con una Iridium ajena que contesta sin la prueba, y sin la PC). Capturas en `test-results/busqueda-movil-*.png`. Con la red real de esta PC, la escucha recibe y contesta por multicast, difusión y directa. El APK lleva el complemento.
@@ -114,5 +122,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Cifrar lo que viaja por la Wi-Fi con un certificado propio de la PC (T-208, puede ir solo); mientras tanto, instalá a mano la app 0.3.0 y probala en tu celular (Q-437, Q-439, que se actualice sola a la 0.5.0, Q-440, lo que avanzó solo, Q-442, y que encuentre la PC sola, Q-443).
-**Leer antes:** `diseno-tecnico.md` › La primera versión, por la Wi-Fi de la casa y › Encontrar la PC sola, y T-208 en `docs/trabajo.md`.
+Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, actualizá Iridium, instalá a mano la app y probala en tu celular (Q-437, Q-439, que se actualice sola a la 0.6.0, Q-440, lo que avanzó solo, Q-442, que encuentre la PC sola, Q-443, y que hable cifrado, Q-444).
+**Leer antes:** `diseno-tecnico.md` › Los avisos y › Cifrado, y T-14 en `docs/trabajo.md`.

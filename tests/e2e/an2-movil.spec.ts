@@ -16,6 +16,7 @@ import { ArchivoBorradores } from '../../src/main/infra/borradores'
 import { archivoCelular } from '../../src/main/infra/celular'
 import { redFalsa } from '../../src/main/infra/red-local'
 import { Celular } from '../../src/main/puente/celular'
+import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
 
 const ESTADO = `# Estado
 
@@ -81,6 +82,7 @@ const puertoLibre = () =>
 /** La PC: el servidor en el mismo puerto cada vez, como en la casa. */
 async function prenderPc(): Promise<Celular> {
   const c = new Celular({
+    certificado: certificadoDeLaPrueba,
     archivo: archivoCelular(join(base, '.datos', 'celular.json')),
     red: redFalsa('falso'),
     puerto,
@@ -145,11 +147,13 @@ test.beforeEach(async () => {
   pendientes = new Pendientes(new ArchivoBorradores(join(base, '.datos', 'borradores.json')))
   puerto = await puertoLibre()
   const contexto = await navegador.newContext({
+    ...CONTEXTO_CIFRADO,
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
     hasTouch: true,
   })
+  await verCertificado(contexto)
   const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
   await contexto.route('http://localhost/**', async (r) => {
     const camino = new URL(r.request().url()).pathname

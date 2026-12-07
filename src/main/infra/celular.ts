@@ -10,6 +10,8 @@ const Guardado = z.object({
   huella: z.string().regex(/^[0-9a-f]{64}$/),
   emparejado: z.string(),
   visto: z.string().nullable(),
+  /** Si ya habló cifrado (T-208): desde entonces la PC no lo atiende sin cifrar. Falta en los de antes de T-208. */
+  cifrado: z.boolean().default(false),
 })
 export type CelularGuardado = z.infer<typeof Guardado>
 

@@ -3,6 +3,7 @@
 // salvo hacia tu PC. En el navegador (las pruebas) va al almacenamiento de la página.
 import { Preferences } from '@capacitor/preferences'
 import type { BorradorCelular } from '@iridium/src/compartido/celular'
+import { esHuella } from './cifrado'
 import type { Vinculo } from './cliente'
 
 const VINCULO = 'vinculo'
@@ -22,9 +23,10 @@ const escribir = (clave: string, valor: unknown) =>
 
 export async function leerVinculo(): Promise<Vinculo | null> {
   const v = await leer<Vinculo>(VINCULO)
-  return v && Array.isArray(v.direcciones) && v.direcciones.length > 0 && typeof v.clave === 'string'
-    ? v
-    : null
+  if (!v || !Array.isArray(v.direcciones) || v.direcciones.length === 0 || typeof v.clave !== 'string')
+    return null
+  // Uno de antes de 0.6 no tiene la huella del certificado (T-208): se aprende la primera vez.
+  return { ...v, certificado: esHuella(v.certificado) ? v.certificado : null }
 }
 
 export const guardarVinculo = (v: Vinculo) => escribir(VINCULO, v)

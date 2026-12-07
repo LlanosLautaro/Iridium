@@ -252,6 +252,8 @@ export interface CelularEmparejado {
   emparejado: string
   /** La última vez que habló con la PC (ISO); null si todavía no. */
   visto: string | null
+  /** Si ya habla cifrado (T-208); false, una app de antes de 0.6 que todavía no se puso al día. */
+  cifrado: boolean
 }
 
 /**

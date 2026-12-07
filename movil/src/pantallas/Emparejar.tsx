@@ -42,7 +42,11 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
   const [direccion, setDireccion] = useState('')
   const [ocupado, setOcupado] = useState(false)
   const [problema, setProblema] = useState<Motivo | null>(null)
-  const [ultimo, setUltimo] = useState<{ direcciones: string[]; codigo: string } | null>(null)
+  const [ultimo, setUltimo] = useState<{
+    direcciones: string[]
+    codigo: string
+    certificado: string | null
+  } | null>(null)
   const [puedeEscanear, setPuedeEscanear] = useState(true)
   const campoCodigo = useRef<HTMLInputElement>(null)
 
@@ -53,13 +57,14 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
     })
   }, [])
 
-  const intentar = async (direcciones: string[], cod: string) => {
+  /** `certificado`: la huella del certificado de la PC, si vino en el QR (T-208). */
+  const intentar = async (direcciones: string[], cod: string, certificado: string | null = null) => {
     setOcupado(true)
     setProblema(null)
-    setUltimo({ direcciones, codigo: cod })
+    setUltimo({ direcciones, codigo: cod, certificado })
     try {
       const { nombre, modelo } = await nombreDelCelular()
-      const r = await emparejarBuscando(direcciones, cod, nombre, modelo)
+      const r = await emparejarBuscando(direcciones, cod, nombre, modelo, certificado)
       if (r.tipo === 'ok') alEmparejar(r.vinculo)
       else setProblema(r.motivo)
     } finally {
@@ -82,7 +87,7 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
         setProblema('equivocado')
         return
       }
-      await intentar(qr.direcciones, qr.codigo)
+      await intentar(qr.direcciones, qr.codigo, qr.certificado)
     } catch {
       // Sin cámara (o se canceló): queda escribirlo.
       setPuedeEscanear(false)
@@ -106,7 +111,7 @@ export function Emparejar({ alEmparejar }: { alEmparejar: (v: Vinculo) => void }
               type="button"
               className="boton secundario chico"
               disabled={ocupado}
-              onClick={() => void intentar(ultimo.direcciones, ultimo.codigo)}
+              onClick={() => void intentar(ultimo.direcciones, ultimo.codigo, ultimo.certificado)}
             >
               <Icono nombre="sync" />
               Reintentar

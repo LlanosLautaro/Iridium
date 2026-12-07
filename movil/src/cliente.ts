@@ -1,7 +1,8 @@
 // Cómo la app le habla a la Iridium de tu PC (frente Android, D-255 y D-297; `diseno-tecnico.md` › Qué expone): por
-// HTTP en la Wi-Fi de la casa, con la clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que
-// anduvo la última vez, primero) y se rinde a los cinco segundos; si ninguna contesta, la busca en la red (T-209,
-// `buscar.ts`) por si cambió de dirección. Si tampoco aparece, la PC «no responde».
+// HTTPS en la Wi-Fi de la casa, con el certificado propio de la PC fijado por su huella (T-208, `cifrado.ts`) y la
+// clave que recibió al emparejar. Prueba las direcciones de la PC en orden (la que anduvo la última vez, primero) y se
+// rinde a los cinco segundos; si ninguna contesta, la busca en la red (T-209, `buscar.ts`) por si cambió de dirección.
+// Si tampoco aparece, la PC «no responde»: también si alguien en la red se hace pasar por ella con otro certificado.
 import type {
   AppEnLaPc,
   BandejaCelular,
@@ -19,6 +20,7 @@ import type {
   Yo,
 } from '@iridium/src/compartido/celular'
 import { buscarMiPc, buscarParaEmparejar } from './buscar'
+import { confiarEn, esHuella, huellaQuePresenta } from './cifrado'
 
 /** El puerto de costumbre del servidor del celular (`PUERTO_CELULAR` en la PC). */
 export const PUERTO = 47322
@@ -37,6 +39,11 @@ export interface Vinculo {
   clave: string
   /** El nombre de la PC. */
   pc: string | null
+  /**
+   * La huella del certificado de la PC (T-208): la app habla solo con la que la tiene. null en un vínculo de antes de
+   * 0.6: se toma la que presenta la PC la primera vez.
+   */
+  certificado: string | null
 }
 
 /** La PC no contestó en ninguna de sus direcciones. */
@@ -60,10 +67,13 @@ export class NoEmparejado extends Error {
   }
 }
 
-/** Lo que trae el QR de Ajustes › Celular: `iridium://emparejar?pc=ip:puerto,ip:puerto&codigo=…&nombre=…`. */
+/**
+ * Lo que trae el QR de Ajustes › Celular: `iridium://emparejar?pc=ip:puerto,ip:puerto&codigo=…&nombre=…&cert=…`
+ * (`cert`, la huella del certificado de la PC, T-208).
+ */
 export function leerQr(
   texto: string,
-): { direcciones: string[]; codigo: string; nombre: string | null } | null {
+): { direcciones: string[]; codigo: string; nombre: string | null; certificado: string | null } | null {
   const m = /^iridium:\/\/emparejar\?(.*)$/i.exec(texto.trim())
   if (!m) return null
   const datos = new URLSearchParams(m[1])
@@ -73,7 +83,8 @@ export function leerQr(
     .filter((d): d is string => d !== null)
   const codigo = normalizarCodigo(datos.get('codigo') ?? '')
   if (direcciones.length === 0 || codigo.length !== 6) return null
-  return { direcciones, codigo, nombre: datos.get('nombre') }
+  const cert = datos.get('cert')?.toLowerCase()
+  return { direcciones, codigo, nombre: datos.get('nombre'), certificado: esHuella(cert) ? cert : null }
 }
 
 /** Lo que escribió la persona como `ip:puerto` (sin puerto, el de costumbre); null si no parece una dirección. */
@@ -111,25 +122,58 @@ function conPrimera(v: Vinculo, d: string): Vinculo {
   return { ...v, direcciones: [d, ...v.direcciones.filter((x) => x !== d)].slice(0, MAXIMO_DIRECCIONES) }
 }
 
+/** La huella que se aprendió en esta sesión para un vínculo de antes de 0.6 (sin la huella guardada). */
+let aprendida: { clave: string; huella: string } | null = null
+
+/** La huella del certificado de la PC de este vínculo; null si todavía no se sabe (un vínculo de antes de 0.6). */
+export function certificadoDe(v: Vinculo): string | null {
+  if (v.certificado) return v.certificado
+  return aprendida?.clave === v.clave ? aprendida.huella : null
+}
+
+/** El vínculo con su huella (si ya la tenía, el mismo). */
+function conCertificado(v: Vinculo, huella: string): Vinculo {
+  return v.certificado === huella ? v : { ...v, certificado: huella }
+}
+
+/**
+ * Antes de hablarle a `d`: la huella con la que se le habla (la del vínculo o, si no se sabe, la que presenta `d`, que
+ * queda como la aprendida solo si la PC después acepta la clave). null si no contesta cifrado.
+ */
+async function prepararCifrado(v: Vinculo, d: string): Promise<string | null> {
+  const h = certificadoDe(v) ?? (await huellaQuePresenta(d))
+  if (!h) return null
+  await confiarEn(h)
+  return h
+}
+
 /**
  * Prueba `intentar` en cada dirección conocida; si ninguna contesta (`undefined`), busca la PC en la red y la prueba
- * en las que encontró. Devuelve lo que dio y dónde, o null si la PC no aparece.
+ * en las que encontró. Devuelve lo que dio, dónde y con qué certificado, o null si la PC no aparece.
  */
 async function porLaRed<T>(
   v: Vinculo,
   intentar: (d: string) => Promise<T | undefined>,
-): Promise<{ hecho: T; direccion: string } | null> {
+): Promise<{ hecho: T; direccion: string; certificado: string } | null> {
+  const una = async (d: string) => {
+    const certificado = await prepararCifrado(v, d)
+    if (!certificado) return null
+    const hecho = await intentar(d)
+    if (hecho === undefined) return null
+    if (!v.certificado) aprendida = { clave: v.clave, huella: certificado }
+    return { hecho, direccion: d, certificado }
+  }
   const probadas = direccionesDe(v)
   for (const d of probadas) {
-    const hecho = await intentar(d)
-    if (hecho !== undefined) return { hecho, direccion: d }
+    const r = await una(d)
+    if (r) return r
   }
   for (const d of await buscarMiPc(v)) {
     if (probadas.includes(d)) continue
-    const hecho = await intentar(d)
-    if (hecho !== undefined) {
+    const r = await una(d)
+    if (r) {
       encontrada = { clave: v.clave, direccion: d }
-      return { hecho, direccion: d }
+      return r
     }
   }
   return null
@@ -149,17 +193,24 @@ export type ResultadoEmparejar =
   | { tipo: 'ok'; vinculo: Vinculo }
   | { tipo: 'no'; motivo: MotivoEmparejar | 'sin-pc' | 'frenado' }
 
-/** Manda el código a la PC (a cada dirección, en orden, hasta que una conteste). */
+/**
+ * Manda el código a la PC (a cada dirección, en orden, hasta que una conteste). `certificado`: la huella del QR; sin
+ * ella, la que presenta cada dirección (la primera vez, T-208).
+ */
 export async function emparejar(
   direcciones: string[],
   codigo: string,
   nombre: string,
   modelo: string | null,
+  certificado: string | null = null,
 ): Promise<ResultadoEmparejar> {
   for (const d of direcciones) {
+    const huella = certificado ?? (await huellaQuePresenta(d))
+    if (!huella) continue
     let r: Response
     try {
-      r = await conEspera(`http://${d}/api/emparejar`, {
+      await confiarEn(huella)
+      r = await conEspera(`https://${d}/api/emparejar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ codigo, nombre, ...(modelo ? { modelo } : {}) }),
@@ -178,6 +229,7 @@ export async function emparejar(
           direcciones: [d, ...direcciones.filter((x) => x !== d)],
           clave: cuerpo.clave,
           pc: cuerpo.pc ?? null,
+          certificado: huella,
         },
       }
     return { tipo: 'no', motivo: cuerpo.motivo ?? 'equivocado' }
@@ -194,15 +246,16 @@ export async function emparejarBuscando(
   codigo: string,
   nombre: string,
   modelo: string | null,
+  certificado: string | null = null,
 ): Promise<ResultadoEmparejar> {
   if (direcciones.length > 0) {
-    const r = await emparejar(direcciones, codigo, nombre, modelo)
+    const r = await emparejar(direcciones, codigo, nombre, modelo, certificado)
     if (r.tipo === 'ok' || r.motivo !== 'sin-pc') return r
   }
   const vistas = (await buscarParaEmparejar()).filter((p) => !direcciones.includes(p.direccion))
   let ultimo: ResultadoEmparejar = { tipo: 'no', motivo: 'sin-pc' }
   for (const p of vistas) {
-    ultimo = await emparejar([p.direccion], codigo, nombre, modelo)
+    ultimo = await emparejar([p.direccion], codigo, nombre, modelo, certificado)
     if (ultimo.tipo === 'ok')
       return { tipo: 'ok', vinculo: { ...ultimo.vinculo, pc: ultimo.vinculo.pc ?? p.datos.nombre } }
     // Con dos PC mostrando un código, el equivocado de una no corta: se prueba la otra.
@@ -219,7 +272,7 @@ async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: 
   const r = await porLaRed(v, async (d) => {
     let r: Response
     try {
-      r = await conEspera(`http://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } })
+      r = await conEspera(`https://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } })
     } catch {
       return undefined
     }
@@ -228,7 +281,7 @@ async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: 
     return (await r.json()) as T
   })
   if (!r) throw new SinPc()
-  return { datos: r.hecho, vinculo: conPrimera(v, r.direccion) }
+  return { datos: r.hecho, vinculo: conCertificado(conPrimera(v, r.direccion), r.certificado) }
 }
 
 /**
@@ -241,7 +294,7 @@ async function enviar<T>(v: Vinculo, ruta: string, cuerpo: unknown, espera = ESP
     let r: Response
     try {
       r = await conEspera(
-        `http://${d}${ruta}`,
+        `https://${d}${ruta}`,
         {
           method: 'POST',
           headers: { Authorization: `Bearer ${v.clave}`, 'Content-Type': 'application/json' },
@@ -309,8 +362,12 @@ export function escucharCambios(
   let corte: AbortController | null = null
   const una = async () => {
     corte = new AbortController()
+    // Todavía sin la huella (un vínculo de antes de 0.6): la aprende el primer pedido; se reintenta en diez segundos.
+    const huella = certificadoDe(v)
+    if (!huella) return
+    await confiarEn(huella)
     // La dirección de ahora: si la PC apareció en otra, la escucha la sigue ahí.
-    const r = await fetch(`http://${direccionesDe(v)[0]}/api/eventos`, {
+    const r = await fetch(`https://${direccionesDe(v)[0]}/api/eventos`, {
       headers: { Authorization: `Bearer ${v.clave}` },
       signal: corte.signal,
     })

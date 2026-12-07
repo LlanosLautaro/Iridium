@@ -134,6 +134,7 @@ import {
   reenlazarSkills,
 } from '../infra/carpeta-iridium'
 import { archivoCelular } from '../infra/celular'
+import { certificadoDeLaPc } from '../infra/certificado-celular'
 import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
@@ -336,8 +337,18 @@ export interface Servicios {
    * El celular (frente Android, D-255 y D-297): `celular.json`, la red de la casa y el puerto del servidor (`PUERTO_CELULAR`; en las
    * pruebas, `IRIDIUM_CELULAR_PUERTO`). Sin esto, Ajustes › Celular dice que no está.
    */
-  /** `app`: la carpeta donde `movil/armar-apk.mjs` deja el APK para el celular (AN-I4). */
-  celular?: { archivo: string; app: string; red: RedLocal; puerto: number; version: string }
+  /**
+   * `app`: la carpeta donde `movil/armar-apk.mjs` deja el APK para el celular (AN-I4); `certificado`: el archivo con el
+   * certificado propio de la PC (T-208).
+   */
+  celular?: {
+    archivo: string
+    app: string
+    certificado: string
+    red: RedLocal
+    puerto: number
+    version: string
+  }
 }
 
 /** Cerrar cuando termine (T-186): la cuenta antes de cerrar, para ver el aviso y poder frenarlo. */
@@ -616,10 +627,12 @@ export function registrarPuente(s: Servicios): Puente {
     return ideas ? lugarDeSueltas(ideas) : null
   }
   // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
+  const certificadoCelular = s.celular?.certificado ?? ''
   const celular = s.celular
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
         app: archivoAppCelular(s.celular.app),
+        certificado: () => certificadoDeLaPc(certificadoCelular, (t) => s.registro.escribir(t)),
         red: s.celular.red,
         puerto: s.celular.puerto,
         version: s.celular.version,

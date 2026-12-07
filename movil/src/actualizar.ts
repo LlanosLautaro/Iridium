@@ -6,7 +6,7 @@
 
 import { type PluginListenerHandle, registerPlugin, WebPlugin } from '@capacitor/core'
 import type { AppCelular } from '@iridium/src/compartido/celular'
-import type { Vinculo } from './cliente'
+import { certificadoDe, direccionesDe, type Vinculo } from './cliente'
 import { codigoDeVersion } from './version-app'
 
 export { hayNueva } from './version-app'
@@ -17,7 +17,13 @@ export type FalloBajar = 'sin-pc' | 'distinto' | 'no-emparejado' | 'otro'
 
 interface ActualizarNativo {
   version(): Promise<{ codigo: number; version: string }>
-  descargar(o: { url: string; clave: string; sha256: string; bytes: number }): Promise<void>
+  descargar(o: {
+    url: string
+    clave: string
+    sha256: string
+    bytes: number
+    certificado: string
+  }): Promise<void>
   instalar(): Promise<{ tipo: ResultadoInstalar }>
   limpiar(): Promise<void>
   addListener(
@@ -96,9 +102,13 @@ export async function bajar(
     alAvance(Math.min(100, Math.floor((p.bajado / Math.max(1, p.total)) * 100))),
   )
   try {
+    // Cifrado y solo de la PC de su certificado (T-208); sin la huella todavía, como sin la PC.
+    const certificado = certificadoDe(v)
+    if (!certificado) return 'sin-pc'
     await Actualizar.descargar({
-      url: `http://${v.direcciones[0]}/api/app/apk`,
+      url: `https://${direccionesDe(v)[0]}/api/app/apk`,
       clave: v.clave,
+      certificado,
       sha256: app.sha256,
       bytes: app.bytes,
     })
