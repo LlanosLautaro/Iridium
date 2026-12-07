@@ -9,14 +9,17 @@ import { Biblioteca } from './biblioteca/Biblioteca'
 import { Ideas } from './ideas/Ideas'
 import { Proyectos } from './proyectos/Proyectos'
 import { Skills } from './skills/Skills'
+import { Tienda } from './tienda/Tienda'
 
 export interface Seccion {
-  id: 'proyectos' | 'skills' | 'ideas' | 'biblioteca'
+  id: 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda'
   nombre: string
   icono: NombreIcono
   /** Tecla con Ctrl (04-ux.md › Principios de interacción). */
   atajo: string
   Vista: ComponentType
+  /** Solo si esta Iridium la tiene (la Tienda, sin catálogo, no aparece). */
+  soloConTienda?: boolean
 }
 
 export const SECCIONES: readonly Seccion[] = [
@@ -50,6 +53,15 @@ export const SECCIONES: readonly Seccion[] = [
     icono: 'biblioteca',
     atajo: '4',
     Vista: Biblioteca,
+  },
+  // Las apps hechas con Iridium (T-182, `modulos/tienda/ux.md`); sin catálogo, no aparece.
+  {
+    id: 'tienda',
+    nombre: 'Tienda',
+    icono: 'tienda',
+    atajo: '5',
+    Vista: Tienda,
+    soloConTienda: true,
   },
 ]
 

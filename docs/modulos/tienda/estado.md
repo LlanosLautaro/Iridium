@@ -14,7 +14,7 @@
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar, sin pantallas) | este archivo |
+| 7. Construcción | en curso (el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, hecha; siguen Instalar, y Publicar y Sacar) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -43,6 +43,8 @@
 
 **2026-12-07, el repaso en el script de publicar de cada app** (avance solo, D-304): cada app que publica sus versiones en GitHub corre, antes de subir una, el mismo repaso que la Tienda con el comando `iridium-repaso`, que Iridium deja en su carpeta de herramientas con su 7-Zip (al lado de `iridium-numero`). Corre con el Node del proyecto, sin Iridium: abre el instalador, frena por lo que escribió el proyecto o por las notas de la versión, avisa por lo de las dependencias y dice qué y dónde, nunca lo encontrado. Si frena o no pudo repasar, la app no se publica y el armado lo muestra; la de la PC ya quedó al día. La receta `actualizacion-sola.md` suma el paso con el código para el script, y la novedad del framework del 2026-12-07 se lo pide a cada proyecto que ya publica. Con el instalador de Iridium, desde otra carpeta: lo mismo que adentro, 18 s y nada que frene. 7 pruebas nuevas, con una app de muestra en una carpeta de proyectos de prueba.
 
+**2026-12-07, la sección Tienda para ver** (avance solo): en la vista general, la quinta sección (`Ctrl+5`, ícono de bolsa), solo si esta Iridium tiene catálogo (`package.json` › `iridium.tienda`; hoy no tiene: el catálogo se crea al publicar la primera app, así que todavía no se ve en tu Iridium). La lista trae cada app con su ícono (o su inicial mientras llega), nombre, descripción y «Instalada» o «Necesita una Iridium más nueva», la última publicada primero; sin internet, lo último que viste con «Sin internet: lo que viste el 5 de diciembre»; sin nada visto, el aviso con **Reintentar**. La ficha: el ícono grande, la versión con su día, tamaño y quién la publica, la tira de capturas (un clic la amplía; ← y → pasan, Esc cierra y el foco vuelve a la captura), «Qué cambió», el aviso de que no está firmada y el `…` con **Ver dónde se publica**. Sin versiones publicadas, la ficha se ve con «No se encontró la última versión de …». Esc o **‹ Tienda** vuelven a la lista con el foco en la app. Las imágenes las baja el proceso principal y la ventana las recibe como `data:`. Instalar todavía no está (es el paso que sigue). Pruebas: `tests/tienda/seccion-tienda.test.ts` (7) y `tests/e2e/tienda.spec.ts` (4, con una Tienda de muestra en una carpeta, `IRIDIUM_TIENDA_MUESTRA`); `pnpm test` entero pasa salvo las lentas de siempre, que solas pasan, y `t128` › «sin cambiar Iridium.exe», que falla igual sin este cambio.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -56,7 +58,9 @@
 - [x] Elegir cómo se repasan las versiones nuevas: en el script de publicar de cada app (T-182, Q-435, D-304)
 - [x] Construir el repaso de privacidad y el catálogo sin pantallas: core/repaso.ts, core/tienda.ts y su lectura, con sus pruebas (T-182, grande, sola)
 - [x] El repaso del instalador por dentro: 7-Zip en el armado, infra/repaso-instalador.ts y el OCR de las capturas, con sus pruebas (T-182, D-295, mediano, sola)
-- [ ] Construir la sección Tienda, Instalar, Publicar y Sacar, con sus pruebas (T-182, D-312, grande, sola)
+- [x] La sección Tienda para ver: la lista, la ficha y las capturas, sin internet con lo recordado, con sus pruebas (T-182, D-312)
+- [ ] Instalar desde la ficha: bajar, comprobar la huella, la marca de internet, correrlo y Abrir, con sus pruebas (T-182, D-312, mediano, sola)
+- [ ] Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (T-182, D-312, grande, sola)
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
 ## Cambios requeridos en documentos generales

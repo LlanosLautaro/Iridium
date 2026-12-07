@@ -17,6 +17,7 @@ import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
+import type { FichaTiendaVista, LecturaTienda } from './tienda'
 import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
@@ -1518,6 +1519,11 @@ export const CANALES = {
   biblioteca: 'biblioteca:lista',
   entradaBiblioteca: 'biblioteca:entrada',
   abrirCarpetaBiblioteca: 'biblioteca:abrir-carpeta',
+  hayTienda: 'tienda:hay',
+  tienda: 'tienda:lista',
+  fichaTienda: 'tienda:ficha',
+  imagenTienda: 'tienda:imagen',
+  verDondeSePublica: 'tienda:donde-se-publica',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -1912,6 +1918,16 @@ export interface ApiIridium {
   entradaBiblioteca(ruta: string): Promise<EntradaAbierta>
   /** Abre en el explorador la carpeta de la biblioteca, o la del área de una entrada de la lista. */
   abrirCarpetaBiblioteca(ruta?: string): Promise<void>
+  /** Si esta Iridium tiene Tienda (`package.json` › `iridium.tienda`): sin catálogo, la sección no aparece (T-182). */
+  hayTienda(): Promise<boolean>
+  /** La Tienda (T-182, TI-H1): las apps del catálogo, bajado o lo último visto. */
+  tienda(): Promise<LecturaTienda>
+  /** La ficha entera de una app de la última lista, con su última versión. */
+  fichaTienda(id: string): Promise<FichaTiendaVista>
+  /** El ícono o una captura de una app de la última lista, como `data:`; null si no se pudo bajar. */
+  imagenTienda(id: string, archivo: string): Promise<string | null>
+  /** Abre en el navegador el repo de versiones de una app de la última ficha abierta. */
+  verDondeSePublica(id: string): Promise<void>
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
   /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */

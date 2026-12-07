@@ -1,0 +1,460 @@
+// La Tienda (T-182, D-295; `modulos/tienda/ux.md` › La Tienda y La ficha de una app; maquetas `tienda.html`,
+// `tienda-vacia.html` y `tienda-app.html`): las apps hechas con Iridium, del catálogo bajado o de lo último visto, y la
+// ficha de cada una con sus capturas en la tira (PZ-19). Lo de afuera se muestra siempre como texto; las imágenes llegan
+// como `data:` desde el proceso principal (la ventana no carga nada de internet).
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type AppTienda,
+  type FichaTiendaVista,
+  inicialDe,
+  type LecturaTienda,
+  lineaDeVersion,
+  pieDeLaTienda,
+} from '../../../compartido/tienda'
+import { Cabecera } from '../../ui/Cabecera'
+import { Icono } from '../../ui/Icono'
+import { Menu } from '../../ui/Menu'
+
+/** Las imágenes ya bajadas en esta ventana, por `id/archivo` (null: no se pudo). */
+const imagenes = new Map<string, Promise<string | null>>()
+
+function useImagen(id: string, archivo: string | null): string | null {
+  const [url, setUrl] = useState<string | null>(null)
+  useEffect(() => {
+    if (!archivo) return
+    let vigente = true
+    const clave = `${id}/${archivo}`
+    let p = imagenes.get(clave)
+    if (!p) {
+      p = window.iridium.imagenTienda(id, archivo).catch(() => null)
+      imagenes.set(clave, p)
+    }
+    void p.then((u) => {
+      if (vigente) setUrl(u)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [id, archivo])
+  return url
+}
+
+/** El ícono de una app: su imagen o, mientras llega (o si no tiene), su inicial. */
+function IconoApp({
+  id,
+  icono,
+  nombre,
+  grande,
+}: {
+  id: string
+  icono: string | null
+  nombre: string
+  grande?: boolean
+}) {
+  const url = useImagen(id, icono)
+  return (
+    <span className={`icono-app${grande ? ' grande' : ''}${url ? '' : ' inicial'}`} aria-hidden="true">
+      {url ? <img src={url} alt="" /> : inicialDe(nombre)}
+    </span>
+  )
+}
+
+function SenalApp({ estado }: { estado: AppTienda['estado'] }) {
+  if (estado === 'instalada') return <span className="senal">Instalada</span>
+  if (estado === 'mas-nueva') return <span className="senal ambar">Necesita una Iridium más nueva</span>
+  return null
+}
+
+function Lista({
+  lectura,
+  reintentar,
+  abrir,
+  desde,
+}: {
+  lectura: LecturaTienda | null
+  reintentar: () => void
+  abrir: (a: AppTienda) => void
+  desde: string | null
+}) {
+  // «Cargando la Tienda…» recién después de medio segundo: casi siempre llega antes.
+  const [tarda, setTarda] = useState(false)
+  useEffect(() => {
+    if (lectura) return
+    const t = setTimeout(() => setTarda(true), 500)
+    return () => clearTimeout(t)
+  }, [lectura])
+  const lista = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (desde && lectura?.tipo === 'ok')
+      lista.current?.querySelector<HTMLElement>(`[data-app="${CSS.escape(desde)}"]`)?.focus()
+  }, [desde, lectura])
+
+  if (!lectura)
+    return (
+      <section className="seccion" aria-label="Tienda">
+        <Cabecera titulo="Tienda" nivel={1} />
+        <div className="contenido sin-margen">
+          <div className="lista-tienda">{tarda && <p className="ti-nada">Cargando la Tienda…</p>}</div>
+        </div>
+      </section>
+    )
+  if (lectura.tipo === 'error')
+    return (
+      <section className="seccion" aria-label="Tienda">
+        <Cabecera titulo="Tienda" nivel={1} />
+        <div className="contenido sin-margen">
+          <div className="lista-tienda">
+            <div className="recuadro aviso" role="alert">
+              <Icono nombre="espera" />
+              <div className="cuerpo-recuadro">
+                <strong>
+                  {lectura.motivo.startsWith('No se pudo')
+                    ? lectura.motivo
+                    : `No se pudo ver la Tienda: ${lectura.motivo}`}
+                </strong>
+                <button type="button" className="boton secundario chico" onClick={reintentar}>
+                  <Icono nombre="reintentar" />
+                  Reintentar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  const pie = pieDeLaTienda(lectura, new Date())
+  return (
+    <section className="seccion" aria-label="Tienda">
+      <Cabecera
+        titulo="Tienda"
+        nivel={1}
+        cuenta={lectura.apps.length}
+        vacia={
+          lectura.apps.length === 0
+            ? 'Acá van las apps hechas con Iridium. Todavía no hay ninguna.'
+            : undefined
+        }
+      />
+      <div className="contenido sin-margen">
+        <div className="lista-tienda">
+          {lectura.apps.length > 0 && (
+            <div className="filas con-lineas" ref={lista}>
+              {lectura.apps.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className="fila con-detalle ti-fila"
+                  data-app={a.id}
+                  onClick={() => abrir(a)}
+                >
+                  <IconoApp id={a.id} icono={a.icono} nombre={a.nombre} />
+                  <span className="principal-fila">
+                    <span className="titulo-fila">{a.nombre}</span>
+                    <span className="detalle">{a.descripcion}</span>
+                  </span>
+                  <SenalApp estado={a.estado} />
+                </button>
+              ))}
+            </div>
+          )}
+          {pie && (
+            <p className="pie-tienda" role="status">
+              {pie}
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** Una captura de la tira: su imagen o, mientras llega, el recuadro vacío. */
+function Captura({
+  id,
+  archivo,
+  n,
+  de,
+  nombre,
+  ampliar,
+}: {
+  id: string
+  archivo: string
+  n: number
+  de: number
+  nombre: string
+  ampliar: () => void
+}) {
+  const url = useImagen(id, archivo)
+  return (
+    <button
+      type="button"
+      className={url ? 'captura' : 'captura cargando'}
+      aria-label={`Captura ${n} de ${de} de ${nombre}`}
+      onClick={() => url && ampliar()}
+    >
+      {url && <img src={url} alt="" />}
+    </button>
+  )
+}
+
+/** La captura ampliada sobre la app oscurecida: ← y → pasan, Esc o un clic afuera cierran. */
+function CapturaGrande({
+  id,
+  capturas,
+  inicial,
+  nombre,
+  cerrar,
+}: {
+  id: string
+  capturas: string[]
+  inicial: number
+  nombre: string
+  cerrar: (ultima: number) => void
+}) {
+  const [i, setI] = useState(inicial)
+  const actual = useRef(inicial)
+  actual.current = i
+  const url = useImagen(id, capturas[i] ?? null)
+  const botonCerrar = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    botonCerrar.current?.focus()
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        cerrar(actual.current)
+      } else if (e.key === 'ArrowRight') setI((x) => Math.min(capturas.length - 1, x + 1))
+      else if (e.key === 'ArrowLeft') setI((x) => Math.max(0, x - 1))
+    }
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
+  }, [capturas.length, cerrar])
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
+    <div className="velo" onClick={(e) => e.target === e.currentTarget && cerrar(i)}>
+      <figure
+        className="captura-grande"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Captura ${i + 1} de ${capturas.length} de ${nombre}`}
+      >
+        <div className="imagen">{url && <img src={url} alt="" />}</div>
+        <figcaption className="pie-captura">
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            aria-label="Anterior"
+            disabled={i === 0}
+            onClick={() => setI(i - 1)}
+          >
+            <Icono nombre="izquierda" />
+          </button>
+          <span>
+            {i + 1} de {capturas.length}
+          </span>
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            aria-label="Siguiente"
+            disabled={i === capturas.length - 1}
+            onClick={() => setI(i + 1)}
+          >
+            <Icono nombre="chev" />
+          </button>
+          <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={() => cerrar(i)}>
+            Cerrar
+          </button>
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
+
+function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
+  const [ficha, setFicha] = useState<FichaTiendaVista | null>(null)
+  const [ampliada, setAmpliada] = useState<number | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const atras = useRef<HTMLButtonElement>(null)
+  const leer = useCallback(() => {
+    setFicha(null)
+    window.iridium
+      .fichaTienda(app.id)
+      .then(setFicha)
+      .catch((e: unknown) => setFicha({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }))
+  }, [app.id])
+  useEffect(() => {
+    leer()
+    atras.current?.focus()
+  }, [leer])
+  const tira = useRef<HTMLDivElement>(null)
+  // Al cerrar la ampliada, el foco vuelve a la captura que se miraba (así Esc sigue funcionando en la ficha).
+  const cerrarAmpliada = useCallback((ultima: number) => {
+    setAmpliada(null)
+    requestAnimationFrame(() => tira.current?.querySelectorAll<HTMLElement>('.captura')[ultima]?.focus())
+  }, [])
+  const f = ficha?.tipo === 'ok' ? ficha : null
+  const nombre = f?.nombre ?? app.nombre
+
+  return (
+    <section
+      className="seccion"
+      aria-label={`${nombre} en la Tienda`}
+      onKeyDown={(e) => {
+        if (e.key !== 'Escape' || ampliada !== null || e.defaultPrevented) return
+        e.preventDefault()
+        volver()
+      }}
+    >
+      <header className="cabecera">
+        <div className="fila-cab">
+          <button ref={atras} type="button" className="boton sin-fondo" onClick={volver}>
+            <Icono nombre="izquierda" />
+            Tienda
+          </button>
+        </div>
+      </header>
+      <div className="contenido sin-margen">
+        <div className="cuerpo-ficha">
+          <div className="ficha-app">
+            <div className="cab-app">
+              <IconoApp id={app.id} icono={f?.icono ?? app.icono} nombre={nombre} grande />
+              <div className="textos">
+                <h1>{nombre}</h1>
+                <span className="descripcion">{f?.descripcion ?? app.descripcion}</span>
+                <span className="version" role="status">
+                  {!ficha && 'Buscando la última versión…'}
+                  {f && lineaDeVersion(f, new Date())}
+                </span>
+              </div>
+              <div className="acciones-app">
+                {f?.instalada && <span className="senal">Instalada</span>}
+                {app.estado === 'mas-nueva' && (
+                  <span className="senal ambar">Necesita una Iridium más nueva</span>
+                )}
+                {f && (
+                  <Menu boton={<Icono nombre="puntos" />} titulo="Más" claseBoton="boton solo-icono">
+                    {(cerrar) => (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          cerrar()
+                          setError(null)
+                          window.iridium
+                            .verDondeSePublica(f.id)
+                            .catch(() => setError('No se pudo abrir el navegador.'))
+                        }}
+                      >
+                        <Icono nombre="abrir" />
+                        Ver dónde se publica
+                      </button>
+                    )}
+                  </Menu>
+                )}
+              </div>
+            </div>
+            {error && (
+              <p className="senal rojo" role="alert">
+                {error}
+              </p>
+            )}
+            {ficha?.tipo === 'error' && (
+              <div className="recuadro aviso" role="alert">
+                <Icono nombre="espera" />
+                <div className="cuerpo-recuadro">
+                  <strong>No se pudo abrir la ficha de {app.nombre}</strong>
+                  <span>{ficha.motivo}</span>
+                  <button type="button" className="boton secundario chico" onClick={leer}>
+                    <Icono nombre="reintentar" />
+                    Reintentar
+                  </button>
+                </div>
+              </div>
+            )}
+            {f && !f.version && (
+              <div className="recuadro aviso" role="note">
+                <Icono nombre="espera" />
+                <div className="cuerpo-recuadro">
+                  <strong>No se encontró la última versión de {f.nombre}</strong>
+                  {f.motivoVersion && <span>{f.motivoVersion}</span>}
+                  <button type="button" className="boton secundario chico" onClick={leer}>
+                    <Icono nombre="reintentar" />
+                    Reintentar
+                  </button>
+                </div>
+              </div>
+            )}
+            {f && f.capturas.length > 0 && (
+              <div className="tira-capturas" ref={tira}>
+                {f.capturas.map((c, i) => (
+                  <Captura
+                    key={c}
+                    id={f.id}
+                    archivo={c}
+                    n={i + 1}
+                    de={f.capturas.length}
+                    nombre={f.nombre}
+                    ampliar={() => setAmpliada(i)}
+                  />
+                ))}
+              </div>
+            )}
+            {f?.cambios && (
+              <div className="cambio">
+                <h2>Qué cambió</h2>
+                <p>{f.cambios}</p>
+              </div>
+            )}
+            {f && (
+              <div className="recuadro aviso" role="note">
+                <Icono nombre="info" />
+                <div className="cuerpo-recuadro">
+                  <strong>No está firmada</strong>
+                  <span>
+                    Al instalarla, Windows muestra «Windows protegió su PC»: toca «Más información» y
+                    «Ejecutar de todas formas». Se instala solo para tu usuario y se pone al día sola.
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      {f && ampliada !== null && (
+        <CapturaGrande
+          id={f.id}
+          capturas={f.capturas}
+          inicial={ampliada}
+          nombre={f.nombre}
+          cerrar={cerrarAmpliada}
+        />
+      )}
+    </section>
+  )
+}
+
+export function Tienda() {
+  const [lectura, setLectura] = useState<LecturaTienda | null>(null)
+  const [abierta, setAbierta] = useState<AppTienda | null>(null)
+  // La app que se acaba de cerrar: su fila recibe el foco al volver.
+  const [desde, setDesde] = useState<string | null>(null)
+  const leer = useCallback(() => {
+    setLectura(null)
+    window.iridium
+      .tienda()
+      .then(setLectura)
+      .catch((e: unknown) =>
+        setLectura({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }),
+      )
+  }, [])
+  useEffect(leer, [leer])
+  if (abierta)
+    return (
+      <Ficha
+        app={abierta}
+        volver={() => {
+          setDesde(abierta.id)
+          setAbierta(null)
+        }}
+      />
+    )
+  return <Lista lectura={lectura} reintentar={leer} abrir={setAbierta} desde={desde} />
+}

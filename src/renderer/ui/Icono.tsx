@@ -18,6 +18,13 @@ const TRAZOS = {
     </>
   ),
   izquierda: <path d="M14 7l-5 5 5 5" />,
+  // La Tienda (T-182): una bolsa, como en las maquetas.
+  tienda: (
+    <>
+      <path d="M5.5 8h13l-1 11a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z" />
+      <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+    </>
+  ),
   // Anotar una idea con foto desde el celular (AN-I2, `movil-ideas`).
   camara: (
     <>

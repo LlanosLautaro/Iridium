@@ -31,6 +31,10 @@ function useConexion() {
     // Mientras se lee la lista (de 5 a 20 s con muchos proyectos), la del último uso, con el nombre y el ícono de cada
     // ficha en su lugar (T-196); la de verdad la reemplaza al llegar.
     const preferencias = api.leerPreferencias().then(ponerPreferencias)
+    api
+      .hayTienda()
+      .then((hay) => usarEstado.getState().ponerHayTienda(hay))
+      .catch(() => {})
     const recordada = api
       .listaRecordada()
       .then((l) => {
@@ -123,7 +127,7 @@ function useAtajos() {
         return
       }
       const s = SECCIONES.find((x) => x.atajo === e.key)
-      if (!s) return
+      if (!s || (s.soloConTienda && !usarEstado.getState().hayTienda)) return
       e.preventDefault()
       irA(s.id)
     }

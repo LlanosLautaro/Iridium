@@ -1,0 +1,111 @@
+// Una Tienda de muestra en una carpeta (`IRIDIUM_TIENDA_MUESTRA`, `src/main/infra/tienda-muestra.ts`): el catálogo con
+// dos apps de nombres neutros, sus íconos y capturas (PNG de verdad, dibujados acá) y el `latest.yml` de cada una.
+// La usan las pruebas de la lectura y las de la app abierta.
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { deflateSync } from 'node:zlib'
+import { armarIndice } from '../../src/main/core/tienda'
+
+const TABLA = Array.from({ length: 256 }, (_, n) => {
+  let c = n
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
+  return c >>> 0
+})
+function crc(b: Buffer): number {
+  let c = 0xffffffff
+  for (const x of b) c = (TABLA[(c ^ x) & 0xff] ?? 0) ^ (c >>> 8)
+  return (c ^ 0xffffffff) >>> 0
+}
+function trozo(tipo: string, datos: Buffer): Buffer {
+  const largo = Buffer.alloc(4)
+  largo.writeUInt32BE(datos.length)
+  const cuerpo = Buffer.concat([Buffer.from(tipo, 'ascii'), datos])
+  const suma = Buffer.alloc(4)
+  suma.writeUInt32BE(crc(cuerpo))
+  return Buffer.concat([largo, cuerpo, suma])
+}
+
+/** Un PNG de `ancho`×`alto` con franjas de dos grises (una captura de muestra que se nota). */
+export function png(ancho: number, alto: number, claro: number, oscuro: number): Buffer {
+  const filas: Buffer[] = []
+  for (let y = 0; y < alto; y++) {
+    const fila = Buffer.alloc(1 + ancho * 3)
+    for (let x = 0; x < ancho; x++) {
+      const v = Math.floor((x + y) / 24) % 2 ? claro : oscuro
+      fila.fill(v, 1 + x * 3, 4 + x * 3)
+    }
+    filas.push(fila)
+  }
+  const cab = Buffer.alloc(13)
+  cab.writeUInt32BE(ancho, 0)
+  cab.writeUInt32BE(alto, 4)
+  cab[8] = 8
+  cab[9] = 2
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    trozo('IHDR', cab),
+    trozo('IDAT', deflateSync(Buffer.concat(filas))),
+    trozo('IEND', Buffer.alloc(0)),
+  ])
+}
+
+export const FICHA_ALFA = {
+  version: 1,
+  id: 'alfa',
+  nombre: 'Alfa',
+  descripcion: 'Ordena las fotos de la cámara por fecha y lugar',
+  icono: 'icono.svg',
+  capturas: ['captura-1.png', 'captura-2.png', 'captura-3.png'],
+  versiones: 'muestra/alfa-versiones',
+  instalada: { carpeta: 'Alfa', exe: 'Alfa.exe' },
+  publica: 'muestra',
+  cambios: 'Ahora agrupa por lugar aunque la foto no tenga fecha.',
+  publicadaEl: '2026-12-02',
+}
+export const FICHA_BETA = {
+  version: 1,
+  id: 'beta',
+  nombre: 'Beta',
+  descripcion: 'Un temporizador para trabajar en tandas',
+  capturas: [],
+  versiones: 'muestra/beta-versiones',
+  instalada: { carpeta: 'Beta', exe: 'Beta.exe' },
+  publica: 'muestra',
+  cambios: '',
+  publicadaEl: '2026-12-05',
+}
+const ICONO =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.6"><rect x="4" y="6" width="16" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/></svg>'
+const SHA = `${'A'.repeat(86)}==`
+
+/**
+ * Arma la Tienda de muestra en `carpeta`: Alfa (con ícono, tres capturas y su versión 1.3.0) y Beta (sin ícono ni
+ * capturas y sin versiones publicadas).
+ */
+export async function armarTiendaMuestra(carpeta: string): Promise<void> {
+  const catalogo = join(carpeta, 'catalogo')
+  const fichas = [FICHA_ALFA, FICHA_BETA]
+  for (const f of fichas) {
+    await mkdir(join(catalogo, 'apps', f.id), { recursive: true })
+    await writeFile(join(catalogo, 'apps', f.id, 'ficha.json'), JSON.stringify(f))
+  }
+  await writeFile(join(catalogo, 'apps', 'alfa', 'icono.svg'), ICONO)
+  const grises: [number, number][] = [
+    [70, 40],
+    [110, 60],
+    [150, 90],
+  ]
+  for (const [i, [claro, oscuro]] of grises.entries())
+    await writeFile(join(catalogo, 'apps', 'alfa', `captura-${i + 1}.png`), png(320, 200, claro, oscuro))
+  const { indice } = armarIndice(
+    fichas.map((f) => ({ carpeta: f.id, texto: JSON.stringify(f) })),
+    new Date(2026, 11, 5),
+  )
+  await writeFile(join(catalogo, 'catalogo.json'), JSON.stringify(indice))
+  const versiones = join(carpeta, 'versiones', 'muestra', 'alfa-versiones')
+  await mkdir(versiones, { recursive: true })
+  await writeFile(
+    join(versiones, 'latest.yml'),
+    `version: 1.3.0\nfiles:\n  - url: Alfa-1.3.0.exe\npath: Alfa-1.3.0.exe\nsha512: ${SHA}\nsize: 88080384\nreleaseDate: '2026-12-02T10:00:00.000Z'\n`,
+  )
+}

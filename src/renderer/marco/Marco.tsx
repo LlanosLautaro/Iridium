@@ -172,6 +172,7 @@ function useNovedadesDeLaBarra(ruta: string | null): number {
 /** La barra de secciones (D-041): en el inicio, Proyectos, Skills e Ideas (D-111); dentro de un proyecto, las suyas. */
 function BarraActividad() {
   const seccion = usarEstado((s) => s.seccion)
+  const hayTienda = usarEstado((s) => s.hayTienda)
   const lista = usarEstado((s) => s.lista)
   const ruta = usarEstado((s) => s.proyectoAbierto)
   const seccionProyecto = usarEstado((s) => (ruta ? vistaDe(s.vistas, ruta).seccion : null))
@@ -281,7 +282,7 @@ function BarraActividad() {
   }
   return (
     <nav className="actividad" aria-label="Secciones">
-      {SECCIONES.map((s) => (
+      {SECCIONES.filter((s) => !s.soloConTienda || hayTienda).map((s) => (
         <BotonActividad
           key={s.id}
           activa={seccion === s.id}

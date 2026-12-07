@@ -91,6 +91,7 @@ import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
 import { SubidaDeRespuestas } from '../app/subida'
+import { leerFichaVista, leerTiendaVista } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
@@ -115,6 +116,7 @@ import {
 import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
+import { REPO_GITHUB } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -181,6 +183,7 @@ import {
   traerDelRemoto,
 } from '../infra/sincronia'
 import { leerEstadoTema, ponerGuia, prepararTema } from '../infra/tema'
+import type { LectorTienda } from '../infra/tienda'
 import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
@@ -272,6 +275,8 @@ export interface Servicios {
   plantillas: string
   /** La biblioteca de Iridium (la skill `biblioteca` que trae esta versión; en las pruebas, `IRIDIUM_BIBLIOTECA`). */
   biblioteca: string
+  /** La Tienda (T-182): el lector del catálogo y `%LOCALAPPDATA%`; null si esta Iridium no tiene catálogo. */
+  tienda: { lector: LectorTienda; localAppData: string } | null
   /** La versión nueva lista (CO-I2); null en desarrollo, donde no hay app de uso diario. */
   versionNueva: {
     ultima(): VersionNueva | null
@@ -2070,6 +2075,43 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.entradaBiblioteca, (_, ruta: unknown) =>
     abrirEntradaBiblioteca(s.biblioteca, entradaDeLaLista(ruta)),
   )
+  // La Tienda (T-182): solo lee. La ficha, las imágenes y «Ver dónde se publica» aceptan solo apps de la última lista.
+  let appsTienda = new Map<string, string | null>()
+  const fichasTienda = new Map<string, string>()
+  const appDeLaTienda = (id: unknown) => {
+    const r = z.string().max(40).parse(id)
+    if (!appsTienda.has(r)) throw new Error('Esa app no es de la Tienda')
+    return r
+  }
+  ipcMain.handle(CANALES.hayTienda, () => s.tienda !== null)
+  ipcMain.handle(CANALES.tienda, async () => {
+    if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
+    const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData)
+    if (r.tipo === 'ok') appsTienda = new Map(r.apps.map((a) => [a.id, a.icono]))
+    else s.registro.escribir(`No se pudo ver la Tienda: ${r.motivo}`)
+    return r
+  })
+  ipcMain.handle(CANALES.fichaTienda, async (_, id: unknown) => {
+    if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
+    const r = await leerFichaVista(s.tienda.lector, appDeLaTienda(id), s.tienda.localAppData)
+    if (r.tipo === 'ok') fichasTienda.set(r.id, r.versiones)
+    return r
+  })
+  ipcMain.handle(CANALES.imagenTienda, async (_, id: unknown, archivo: unknown) => {
+    if (!s.tienda) return null
+    try {
+      const ruta = await s.tienda.lector.imagen(appDeLaTienda(id), z.string().max(20).parse(archivo))
+      const tipo = ruta.endsWith('.svg') ? 'image/svg+xml' : 'image/png'
+      return `data:${tipo};base64,${(await readFile(ruta)).toString('base64')}`
+    } catch {
+      return null
+    }
+  })
+  ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
+    const versiones = fichasTienda.get(appDeLaTienda(id))
+    if (!versiones || !REPO_GITHUB.test(versiones)) throw new Error('Esa app no tiene versiones')
+    await shell.openExternal(`https://github.com/${versiones}/releases`)
+  })
   ipcMain.handle(CANALES.abrirCarpetaBiblioteca, async (_, ruta: unknown) => {
     const carpeta =
       ruta === undefined || ruta === null

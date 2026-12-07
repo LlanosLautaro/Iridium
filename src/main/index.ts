@@ -1,6 +1,6 @@
 // Ventana, menú y ciclo de vida de la app (05-arquitectura.md › Estructura del repo).
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { cpus, homedir, tmpdir } from 'node:os'
@@ -27,6 +27,7 @@ import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
+import { repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
 import { zoomSiguiente } from './core/zoom'
@@ -70,6 +71,8 @@ import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
+import { LectorTienda } from './infra/tienda'
+import { pedirDeMuestra, REPO_MUESTRA } from './infra/tienda-muestra'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -189,6 +192,28 @@ void instalarRepaso(
 ).catch((e) =>
   registro.escribir(`No se pudo copiar el repaso de privacidad: ${e instanceof Error ? e.message : e}`),
 )
+
+// La Tienda (T-182, D-295): el catálogo es el de `package.json` › `iridium.tienda` (o `IRIDIUM_TIENDA`); sin él, la
+// sección no aparece. Las pruebas usan uno de muestra en una carpeta (`IRIDIUM_TIENDA_MUESTRA`), sin internet.
+function armarTienda(): { lector: LectorTienda; localAppData: string } | null {
+  const carpeta = join(carpetaDatos, 'tienda')
+  const localAppData =
+    process.env.IRIDIUM_LOCALAPPDATA ?? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+  const muestra = process.env.IRIDIUM_TIENDA_MUESTRA
+  if (muestra)
+    return { lector: new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra)), localAppData }
+  let repo = repoDelCatalogo(process.env.IRIDIUM_TIENDA)
+  if (!repo)
+    try {
+      const pkg = JSON.parse(readFileSync(join(app.getAppPath(), 'package.json'), 'utf8')) as {
+        iridium?: { tienda?: unknown }
+      }
+      repo = repoDelCatalogo(pkg.iridium?.tienda)
+    } catch {
+      repo = null
+    }
+  return repo ? { lector: new LectorTienda(carpeta, repo), localAppData } : null
+}
 
 // El control a pedido (T-183): `iridium-control` se lo pide a Iridium por un tubo con nombre al azar, que va en el
 // entorno de las sesiones como el PATH. Solo lee: corre el mismo control del fin de turno.
@@ -944,6 +969,7 @@ if (pasarALaInstalada) {
       carpetaClaude: process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'),
       plantillas: join(carpetaPlugins(), 'iridium', 'skills', 'iridium', 'plantillas'),
       biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+      tienda: armarTienda(),
       cerrarVentana: () => {
         cerrarSinPreguntar = true
         ventana?.close()

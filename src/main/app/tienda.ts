@@ -3,6 +3,7 @@
 // (`modulos/tienda/diseno-tecnico.md` › Procesos centrales).
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import type { AppTienda, FichaTiendaVista, LecturaTienda } from '../../compartido/tienda'
 import {
   type AppDelCatalogo,
   type FichaTienda,
@@ -49,5 +50,77 @@ export async function verFicha(
     return { ficha, version: await lector.version(ficha.versiones) }
   } catch (e) {
     return { ficha, version: null, motivo: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/** La lista para la ventana (`compartido/tienda.ts`): la última publicada primero; las de una Iridium más nueva, al final. */
+export async function leerTiendaVista(lector: LectorTienda, localAppData: string): Promise<LecturaTienda> {
+  try {
+    const t = await verTienda(lector, localAppData)
+    const apps: AppTienda[] = t.apps
+      .map((a): AppTienda & { publicadaEl: string } =>
+        a.tipo === 'app'
+          ? {
+              id: a.app.id,
+              nombre: a.app.nombre,
+              descripcion: a.app.descripcion,
+              icono: a.app.icono ?? null,
+              estado: a.instalada ? 'instalada' : null,
+              publicadaEl: a.app.publicadaEl,
+            }
+          : {
+              id: a.id,
+              nombre: a.nombre,
+              descripcion: a.descripcion,
+              icono: null,
+              estado: 'mas-nueva',
+              publicadaEl: '',
+            },
+      )
+      .sort((a, b) => b.publicadaEl.localeCompare(a.publicadaEl))
+      .map(({ publicadaEl: _, ...a }) => a)
+    return {
+      tipo: 'ok',
+      apps,
+      origen: t.origen,
+      vistoEl: t.vistoEl,
+      ...(t.motivo ? { motivo: t.motivo } : {}),
+    }
+  } catch (e) {
+    return { tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/** La ficha abierta para la ventana: la ficha, si está instalada y su última versión (o por qué no se sabe). */
+export async function leerFichaVista(
+  lector: LectorTienda,
+  id: string,
+  localAppData: string,
+  existe: (ruta: string) => boolean = existsSync,
+): Promise<FichaTiendaVista> {
+  try {
+    const { ficha, version, motivo } = await verFicha(lector, id)
+    return {
+      tipo: 'ok',
+      id: ficha.id,
+      nombre: ficha.nombre,
+      descripcion: ficha.descripcion,
+      icono: ficha.icono ?? null,
+      publica: ficha.publica,
+      versiones: ficha.versiones,
+      cambios: ficha.cambios,
+      capturas: ficha.capturas,
+      instalada: existe(join(localAppData, ...partesDeLaInstalada(ficha))),
+      version: version
+        ? {
+            numero: version.version,
+            ...(version.fecha ? { fecha: version.fecha } : {}),
+            ...(version.tamano ? { tamano: version.tamano } : {}),
+          }
+        : null,
+      ...(motivo ? { motivoVersion: motivo } : {}),
+    }
+  } catch (e) {
+    return { tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }
   }
 }

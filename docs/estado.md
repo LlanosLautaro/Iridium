@@ -49,10 +49,11 @@
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 8. Calidad (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, probada en Q-445) | en curso |
-| Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: la UX aprobada con la marca de internet (Q-451, D-312); sin pantallas, el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar, hechos; sigue la sección (grande, sola) | en curso |
+| Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: la UX aprobada con la marca de internet (Q-451, D-312); el repaso, la lectura del catálogo y la sección para ver, hechos; siguen Instalar, y Publicar y Sacar (solas) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, la Tienda ya se ve (avance solo, T-182):** la sección Tienda existe: la lista de apps con su ícono y si está instalada, la ficha de cada una con su versión, las capturas que se amplían y lo último visto sin internet. En tu Iridium todavía no aparece: necesita el catálogo, que se crea al publicar la primera app (lo que sigue, después de Instalar). Probada con una Tienda de muestra; nada para probar a mano todavía.
 **2026-12-07, tres pruebas que tenías con el uso, bien:** chatear con Codex (Q-366), que la IA lea la biblioteca al diseñar (Q-355) y Quedarme con lo de la nube (Q-361). Salen de la Bandeja.
 **2026-12-07, la firma del celular (Q-458, D-315):** como elegiste, no se respalda: si algún día se pierde, desinstalás la app del celular y volvés a emparejar. Se revisa si registrás la app en Google (T-9).
 **2026-12-07, el celular le cuenta sus errores a la PC (avance solo, T-226):** como propusiste en Q-440, lo que falla en la app (una versión que no baja, algo que la PC no acepta, una pantalla que se rompe) llega solo al registro de Iridium en tu PC, con el motivo y el detalle técnico: la IA lo lee sin pedirte capturas. Si la PC no está, el celular lo guarda y lo manda al volver. App 0.7.0: se ofrece sola al abrir la app, después de actualizar Iridium. No hace falta que lo pruebes.
@@ -145,5 +146,5 @@
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, la sección con Instalar, Publicar y Sacar (T-182, grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
+Lo que va solo, en este orden: en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
 **Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y tres pruebas: lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).

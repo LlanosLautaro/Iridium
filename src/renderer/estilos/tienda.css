@@ -1,0 +1,112 @@
+/* La Tienda (T-182, modulos/tienda/ux.md; maquetas tienda.html y tienda-app.html, tienda.css). La tira de capturas es
+   la pieza PZ-19 (piezas.css); acá va lo propio: el ícono de una app, la lista y la ficha. */
+
+/* El ícono de una app: su imagen o, mientras llega, su inicial. */
+.icono-app {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radio-bloque);
+  background: var(--elevado);
+  border: 1px solid var(--borde);
+  color: var(--texto-2);
+  font-weight: 600;
+}
+.icono-app img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.icono-app.grande {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radio-tarjeta);
+  font-size: var(--tam-titulo);
+}
+.icono-app.inicial {
+  color: var(--texto-3);
+}
+
+/* La lista: una fila por app con el ícono de 40 px. */
+.lista-tienda {
+  padding: var(--esp-4) var(--esp-6);
+  max-width: var(--ancho-centrado);
+}
+.ti-fila {
+  gap: var(--esp-3);
+  padding-block: var(--esp-3);
+  width: 100%;
+  text-align: left;
+}
+.ti-fila .detalle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pie-tienda {
+  margin-top: var(--esp-4);
+  text-align: right;
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.ti-nada {
+  color: var(--texto-3);
+}
+
+/* La ficha de una app. */
+.cuerpo-ficha {
+  padding: var(--esp-5) var(--esp-6);
+  max-width: var(--ancho-lista);
+  overflow: auto;
+}
+.ficha-app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+.ficha-app .cab-app {
+  display: flex;
+  gap: var(--esp-4);
+  align-items: flex-start;
+}
+.ficha-app .cab-app .textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.ficha-app .cab-app h1 {
+  margin: 0;
+  font: var(--estilo-titulo);
+  font-size: var(--tam-titulo);
+  overflow-wrap: anywhere;
+}
+.ficha-app .cab-app .descripcion {
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.ficha-app .cab-app .version {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.ficha-app .acciones-app {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+  flex: none;
+}
+.ficha-app h2 {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--tam-chico);
+  font-weight: 400;
+  color: var(--texto-3);
+}
+.ficha-app .cambio p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

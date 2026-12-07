@@ -36,7 +36,7 @@ import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedido
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
 import { guardarLuego } from './ui/guardarLuego'
 
-export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'proyecto'
+export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda' | 'proyecto'
 
 /** Las secciones de la ventana de Ajustes (AJ-W1); el frente Compartir suma las suyas. */
 export type SeccionAjustes =
@@ -198,6 +198,9 @@ export interface VistaBiblioteca {
 }
 
 interface EstadoApp {
+  /** Si esta Iridium tiene Tienda (T-182): sin catálogo, la sección no aparece. */
+  hayTienda: boolean
+  ponerHayTienda(hay: boolean): void
   seccion: Seccion
   /** Ruta del proyecto que se ve en la vista del proyecto. */
   proyectoAbierto: string | null
@@ -428,6 +431,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   skills: { elegida: null, avisosDe: null, plegados: null, sinSobre: null, enviados: [], archivos: {} },
   cambiarSkills: (cambio) => set((s) => ({ skills: { ...s.skills, ...cambio } })),
   biblioteca: { area: '', busqueda: '', abierta: null, sinSobre: null },
+  hayTienda: false,
+  ponerHayTienda: (hayTienda) => set({ hayTienda }),
   cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),
   verFramework: (ruta) => {
     get().cambiarSkills({ elegida: 'framework', avisosDe: ruta ?? null })
