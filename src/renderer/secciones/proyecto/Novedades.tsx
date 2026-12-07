@@ -1,56 +1,107 @@
-// La sección Novedades de un proyecto (frente Novedades, NV-I2; maqueta docs/diseno/pantallas/novedades-proyecto.html):
-// lo que cambió, un día por bloque, con quién lo hizo (el avance solo, la otra PC) y lo no visto resaltado. Abrirla deja
-// todo visto para la próxima vez; mientras se mira sigue resaltado (D-251). Un cambio se abre en su lugar con el mensaje
-// entero (con los códigos y las citas como enlaces) y Ver en Git.
-import { Fragment, useCallback, useEffect, useState } from 'react'
+// La sección Novedades de un proyecto (frente Novedades, T-214, Q-428): lo mismo que el cartel «Mientras no estabas»,
+// de este proyecto, sin irse al tocar Listo y con el ancho de la ventana para cuando hubo mucho avance. Lo que la IA
+// avanzó sola o abrió el arranque, con lo que dejó, y las veces que la app se armó sola, de los últimos 7 días, un día
+// por bloque. Lo sin ver sale resaltado mientras se mira; al entrar queda visto para la próxima vez.
+import { useEffect, useState } from 'react'
 import { diaCorto } from '../../../compartido/fechas'
-import { type CambioProyecto, type NovedadesProyecto, porDia } from '../../../compartido/novedades'
+import { type NovedadProyecto, porDia } from '../../../compartido/novedades-proyecto'
+import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../../compartido/puente'
 import { usarEstado, vistaDe } from '../../estado'
+import { queDejo } from '../../marco/arranque'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
-import { tocarEnlace } from './enlaces'
-import { usarNovedadesProyecto } from './sin-ver-novedades'
-
-/** Cuántos días se ven de entrada; «Días anteriores» trae el resto. */
-const DIAS_A_LA_VISTA = 7
-
-const hora = (ms: number) => {
-  const f = new Date(ms)
-  return `${String(f.getHours()).padStart(2, '0')}:${String(f.getMinutes()).padStart(2, '0')}`
-}
+import { hora } from '../../ui/tiempo'
+import { usarNovedadesProyecto, useNovedadesDe } from './sin-ver-novedades'
 
 const tituloDia = (dia: string) => {
   const t = diaCorto(dia, new Date())
   return t.charAt(0).toLocaleUpperCase('es') + t.slice(1)
 }
 
-/** Quién lo hizo: el robot y «sola» (el avance solo), «Otra PC», o nada (tu chat o vos a mano). */
-function Quien({ c }: { c: CambioProyecto }) {
-  if (c.quien === 'sola')
-    return (
-      <span className="meta" title="Lo hizo la IA sola (el avance solo)">
-        <Icono nombre="robot" />
-        sola · {hora(c.fecha)}
+/** Un momento del avance solo o del arranque: el paso, dónde trabajó y lo que dejó. */
+function FilaAvance({ ruta, r, sinVer }: { ruta: string; r: RenglonArranqueVista; sinVer: boolean }) {
+  const irASeccion = usarEstado((s) => s.irASeccion)
+  const p = r.proyecto
+  if (!p) return null
+  // Lo tomó el avance solo (FS-5) o lo abrió el arranque del período (AR-4).
+  const solo = r.avance !== undefined
+  const sinUso = r.agotado && p.estado === 'error'
+  const estado = sinUso
+    ? 'se quedó sin uso, sigue cuando se libere'
+    : p.frenan > 0
+      ? `${queDejo(p)} · ${p.frenan === 1 ? (p.preguntas === 1 ? 'frena' : 'una frena') : `${p.frenan} frenan`}`
+      : queDejo(p)
+  return (
+    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
+      <span className="cuando">{hora(r.cuando)}</span>
+      <span className="que">
+        <span className="quien" title={solo ? 'Lo hizo la IA sola (el avance solo)' : 'Lo abrió el arranque'}>
+          <Icono nombre={solo ? 'robot' : 'reloj'} />
+        </span>
+        {r.avance && <span className="frente">{r.avance.frente}</span>}
+        <span className="texto">{r.avance ? r.avance.texto : 'Procesó tus respuestas de la Bandeja'}</span>
+        {r.enCopia && <span className="marca">en paralelo</span>}
+        {r.sinJuntar && <span className="marca sin-juntar">no se pudo juntar</span>}
       </span>
-    )
-  if (c.quien === 'otra-pc')
-    return (
-      <span className="meta" title="Llegó de la otra PC">
-        Otra PC · {hora(c.fecha)}
+      <span
+        className={[
+          'estado',
+          sinUso ? 'sin-uso' : p.frenan > 0 ? 'frena' : p.estado === 'error' ? 'fallo' : null,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {estado}
       </span>
-    )
-  return <span className="meta">{hora(c.fecha)}</span>
+      <span className="accion">
+        {p.preguntas > 0 && (
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            onClick={() => irASeccion(ruta, 'pendientes')}
+          >
+            Ver en la Bandeja
+          </button>
+        )}
+      </span>
+    </li>
+  )
 }
 
-/** Abre el commit en Git, en el Historial, con sus archivos a la vista. */
-function verEnGit(ruta: string, commit: string) {
-  const s = usarEstado.getState()
-  const v = vistaDe(s.vistas, ruta)
-  s.abrirSeccion(ruta, 'git')
-  s.cambiarVista(ruta, {
-    gitAbiertos: v.gitAbiertos.includes(commit) ? v.gitAbiertos : [...v.gitAbiertos, commit],
-    gitPlegadas: v.gitPlegadas.filter((p) => p !== 'historial'),
-  })
+/** Una vez que la app del proyecto se armó sola (frente Abrir, T-86): se actualizó, quedó lista o no se pudo. */
+function FilaArmado({ a, sinVer }: { a: ArmadoSinUsarVista; sinVer: boolean }) {
+  const fallo = a.resultado === 'falla'
+  const lista = a.resultado === 'lista'
+  return (
+    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
+      <span className="cuando">{hora(a.cuando)}</span>
+      <span className="que">
+        <span className="quien" title="Lo hizo Iridium solo">
+          <Icono nombre="play" />
+        </span>
+        <span className="texto">
+          {fallo
+            ? 'La app no se pudo actualizar'
+            : lista
+              ? 'La versión nueva de la app está lista: entra cuando la cierres'
+              : 'La app se actualizó'}
+          {/* Con el ancho de la sección, el motivo se lee entero (en el cartel iba al pasar el mouse). */}
+          {fallo && a.motivo && <span className="motivo">{a.motivo}</span>}
+        </span>
+      </span>
+      {/* El texto ya dice cómo salió: a la derecha, solo la falla. */}
+      <span className={['estado', fallo && 'fallo'].filter(Boolean).join(' ')}>{fallo ? 'falló' : ''}</span>
+      <span className="accion" />
+    </li>
+  )
+}
+
+function Fila({ ruta, n, resaltada }: { ruta: string; n: NovedadProyecto; resaltada: boolean }) {
+  return n.tipo === 'avance' ? (
+    <FilaAvance ruta={ruta} r={n.r} sinVer={resaltada} />
+  ) : (
+    <FilaArmado a={n.a} sinVer={resaltada} />
+  )
 }
 
 export function Novedades({ ruta }: { ruta: string }) {
@@ -58,103 +109,52 @@ export function Novedades({ ruta }: { ruta: string }) {
     (s) => s.proyectoAbierto === ruta && vistaDe(s.vistas, ruta).seccion === 'novedades',
   )
   const vistas = usarNovedadesProyecto((s) => s.vistas)
-  const [datos, setDatos] = useState<NovedadesProyecto | null | undefined>(undefined)
-  const [abiertos, setAbiertos] = useState<string[]>([])
-  const [todos, setTodos] = useState(false)
+  const leido = usarNovedadesProyecto((s) => s.vistos !== null)
+  const { renglones } = useNovedadesDe(ruta)
+  // Lo que estaba sin ver al entrar (o llegó mientras se mira) sigue resaltado hasta salir (D-251).
+  const [resaltadas, setResaltadas] = useState<ReadonlySet<string>>(new Set())
+  const sinVer = renglones.filter((n) => n.sinVer)
+  const ultimo = renglones[0]?.cuando ?? null
+  const claves = sinVer.map((n) => n.clave).join(' ')
 
-  // Al entrar: se lee con lo no visto resaltado y queda visto para la próxima vez (sigue resaltado mientras se mira).
-  const leer = useCallback(async () => {
-    const n = await window.iridium.novedadesProyecto(ruta, true).catch(() => null)
-    setDatos(n)
-    if (n && n.sinVer > 0) vistas(ruta)
-  }, [ruta, vistas])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `claves` resume `sinVer`.
   useEffect(() => {
-    if (visible) void leer()
-  }, [visible, leer])
+    if (!visible) {
+      setResaltadas(new Set())
+      return
+    }
+    if (!leido || ultimo === null) return
+    if (sinVer.length > 0) setResaltadas((antes) => new Set([...antes, ...sinVer.map((n) => n.clave)]))
+    vistas(ruta, ultimo)
+  }, [visible, leido, ultimo, claves, ruta, vistas])
 
-  const alternar = (h: string) => setAbiertos((a) => (a.includes(h) ? a.filter((x) => x !== h) : [...a, h]))
-  const dias = datos ? porDia(datos.cambios) : []
-  const aLaVista = todos ? dias : dias.slice(0, DIAS_A_LA_VISTA)
-  const sinVer = datos?.sinVer ?? 0
-
+  const cuenta = resaltadas.size
   return (
     <>
       <Cabecera
         titulo="Novedades"
-        cuenta={sinVer > 0 ? <span className="cuenta">{sinVer} sin ver</span> : undefined}
+        cuenta={cuenta > 0 ? <span className="cuenta">{cuenta} sin ver</span> : undefined}
         vacia={
-          datos === null
-            ? 'Este proyecto todavía no tiene commits: lo que cambie va a aparecer acá, un día por bloque.'
+          renglones.length === 0
+            ? 'En los últimos 7 días la IA no avanzó sola en este proyecto. Lo que haga mientras no estás va a quedar acá, un día por bloque.'
             : undefined
         }
       />
-      <div className="novedades-proyecto">
-        {aLaVista.map((d) => (
-          <section key={d.dia} className="bloque dia-novedades" aria-label={tituloDia(d.dia)}>
-            <h2 className="bloque-titulo">{tituloDia(d.dia)}</h2>
-            <ul className="cambios">
-              {d.cambios.map((c) => {
-                const abierto = abiertos.includes(c.commit)
-                const cuerpo = `novedad-${c.commit.slice(0, 12)}`
-                return (
-                  <Fragment key={c.commit}>
-                    <li className="fila-cambio">
-                      <button
-                        type="button"
-                        className={[
-                          'cambio',
-                          c.sinVer && 'sin-ver',
-                          !c.frente && 'sin-frente',
-                          abierto && 'abierto',
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
-                        aria-expanded={abierto}
-                        aria-controls={cuerpo}
-                        title={abierto ? undefined : c.mensaje}
-                        onClick={() => alternar(c.commit)}
-                      >
-                        {c.frente && <span className="frente">{c.frente}</span>}
-                        <span className="que">{c.frase}</span>
-                        <Quien c={c} />
-                      </button>
-                    </li>
-                    {abierto && (
-                      <li className="cuerpo-cambio" id={cuerpo}>
-                        {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: solo delega los clics de los enlaces de adentro, que ya son enfocables. */}
-                        <div
-                          className="texto-doc conversacion mensaje-novedad"
-                          onClick={(e) => tocarEnlace(e, ruta)}
-                          // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
-                          dangerouslySetInnerHTML={{ __html: c.html ?? '' }}
-                        />
-                        <div className="pie-fila">
-                          <button
-                            type="button"
-                            className="boton sin-fondo chico"
-                            onClick={() => verEnGit(ruta, c.commit)}
-                          >
-                            Ver en Git
-                          </button>
-                        </div>
-                      </li>
-                    )}
-                  </Fragment>
-                )
-              })}
-            </ul>
-          </section>
-        ))}
-        {!todos && dias.length > DIAS_A_LA_VISTA && (
-          <button
-            type="button"
-            className="boton sin-fondo chico mas-versiones"
-            onClick={() => setTodos(true)}
-          >
-            Días anteriores
-          </button>
-        )}
-      </div>
+      {renglones.length > 0 && (
+        <div className="novedades-proyecto">
+          <p className="nota-novedades">Lo que pasó mientras no estabas, de los últimos 7 días.</p>
+          {porDia(renglones).map((d) => (
+            <section key={d.dia} className="bloque dia-novedades" aria-label={tituloDia(d.dia)}>
+              <h2 className="bloque-titulo">{tituloDia(d.dia)}</h2>
+              <ul className="novedades">
+                {d.renglones.map((n) => (
+                  <Fila key={n.clave} ruta={ruta} n={n} resaltada={resaltadas.has(n.clave)} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
     </>
   )
 }

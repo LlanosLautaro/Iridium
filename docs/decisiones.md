@@ -232,6 +232,7 @@
 | D-306 | 2026-12-06 | Biblioteca | 10 (T-176) | Codex recibe las skills propias del usuario, las del proyecto y el aviso de la PC, como Claude | vigente |
 | D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
 | D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
+| D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
 
 ---
 
@@ -4393,7 +4394,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-03
 - **Ámbito:** frente Novedades (T-160)
 - **Hito o paso:** 10; paso 5 del frente (diseño técnico)
-- **Estado:** vigente
+- **Estado:** vigente (lo de las novedades de cada proyecto, reemplazado por D-309; lo de Iridium en Acerca de sigue)
 
 **Contexto:** D-251 pide saber de quién es cada commit de un proyecto (un chat de esta PC, el avance solo u otra PC) y guardar hasta dónde se vio; la maqueta de Acerca de agrupa los cambios por versión (`modulos/novedades/diseno-tecnico.md`).
 **Decisión:** 1) Lo hecho en esta PC se sabe por el `reflog` de git (los commits hechos acá tienen su entrada `commit`; lo traído de GitHub, no); lo del avance solo, porque Iridium anota los commits de cada turno suyo al terminar. Nada se escribe en el repositorio de los proyectos (ni marcas en los mensajes ni notas de git). 2) Lo que vino de la otra PC dice «Otra PC», sin su nombre: git no lo guarda; lo que hizo el avance solo allá también es «Otra PC». 3) Las versiones de Acerca de son las que se abrieron en esta PC (se anotan desde ahora en `novedades.json`); lo anterior va plegado por línea (1.7, 1.6…). Lo visto se guarda por PC en los datos de Iridium.
@@ -5210,3 +5211,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cifra lo que viaja por la Wi-Fi sin pedirle nada al usuario ni a terceros (todo local), y mantiene vivas las pruebas pendientes con la app vieja.
 
 **Consecuencias:** Emparejar escribiendo el código confía en la primera vez (con el QR, no): alguien que se haga pasar por la PC justo en esos cinco minutos podría colarse; recomendado emparejar con el QR. Si se borra `celular-certificado.json`, la PC crea otro y el celular la ve como «no responde» hasta emparejar de nuevo. La app 0.6 no habla con una Iridium de antes de esta versión: hay que actualizar Iridium antes de instalarla. Que el WebView de Android avise el certificado desconocido también en los pedidos de la página (no solo en la página entera) se confirma en el celular (Q de prueba); si no, el plan B es hacer los pedidos por un complemento nativo.
+
+## D-309 — Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Novedades
+- **Hito o paso:** NV-I3
+- **Estado:** vigente
+
+**Contexto:** Q-428 / T-214: el usuario pidió que Novedades no sea un registro de commits (eso está en Git) sino lo mismo que el cartel «Mientras no estabas», persistente y más ancho. Cambia lo que decía D-253 sobre las novedades de un proyecto.
+
+**Decisión:** Novedades de un proyecto muestra lo del arranque (`arranques.json`): los pasos del avance solo y los arranques que abrieron una conversación en ese proyecto, con lo que dejaron, y las veces que su app se armó sola, de los últimos 7 días (lo que se guarda). Sin ver queda lo que el cartel todavía muestra y no se miró en la sección (tocar Listo en el cartel también cuenta como visto). Lo visto se guarda por PC en `novedades-proyectos.json` (v2, un momento por proyecto). La sección está en todos los proyectos, con o sin git. Se borró lo de NV-I2 que leía el `git log`, el reflog y anotaba los commits del avance solo.
+
+**Motivo:** Lo pidió el usuario; reusar los datos del cartel evita una segunda fuente y mantiene las dos vistas iguales.
+
+**Consecuencias:** Lo de más de 7 días no se ve (si hace falta más, habría que guardar más tiempo en `arranques.json`, que también usa el detalle del uso). Lo de la otra PC ya no aparece en Novedades. `copias.json` › `hechos` queda sin lector en Novedades.

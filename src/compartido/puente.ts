@@ -12,7 +12,7 @@ import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from 
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
-import type { Changelog, NovedadesProyecto } from './novedades'
+import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
@@ -322,6 +322,8 @@ export interface EstadoArranque {
   aviso: RenglonArranqueVista[]
   /** Las apps que se armaron solas y el aviso no mostró, del más viejo al más nuevo: la última de cada una. */
   armados: ArmadoSinUsarVista[]
+  /** Todas las apps que se armaron solas en los últimos 7 días, del más viejo al más nuevo (Novedades, T-214). */
+  armadosSemana?: ArmadoSinUsarVista[]
   /** Lo que gastó de verdad cada tamaño de paso del avance solo, en los últimos 7 días (T-122); falta si no se midió. */
   tamanos?: GastoTamanos
 }
@@ -1415,9 +1417,8 @@ export const CANALES = {
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
-  novedadesProyecto: 'novedades-proyecto:leer',
+  novedadesProyectos: 'novedades-proyecto:leer',
   novedadesProyectoVistas: 'novedades-proyecto:vistas',
-  novedadesProyectoCambio: 'novedades-proyecto:cambio',
   cancelarArmado: 'app:cancelar-armado',
   verConsolaArmado: 'app:ver-consola-armado',
   leerEscritos: 'escritos:leer',
@@ -1559,14 +1560,12 @@ export interface ApiIridium {
   /** Al salir de Acerca de: lo de ahora queda visto y la próxima vez no se resalta. */
   novedadesVistas(): Promise<void>
   /**
-   * Las novedades de un proyecto (NV-I2): sus commits con quién los hizo y lo no visto; null sin git o sin commits.
-   * `html`: con el mensaje entero en HTML (la sección); sin él, solo la cuenta (la barra).
+   * Hasta cuándo se vio Novedades en cada proyecto (T-214): la clave es la ruta en minúsculas y con `\`; el valor, el
+   * momento del último renglón visto, en ms.
    */
-  novedadesProyecto(ruta: string, html?: boolean): Promise<NovedadesProyecto | null>
-  /** Al abrir la sección Novedades: lo de ahora queda visto. */
-  novedadesProyectoVistas(ruta: string): Promise<void>
-  /** El avance solo anotó commits suyos en un proyecto: hay que volver a contar lo sin ver. */
-  alCambiarNovedadesProyecto(escuchar: (e: { ruta: string }) => void): () => void
+  novedadesProyectos(): Promise<Record<string, number>>
+  /** Al abrir la sección Novedades: lo que pasó hasta `hasta` queda visto en ese proyecto. */
+  novedadesProyectoVistas(ruta: string, hasta: number): Promise<void>
   /** Se quiso cerrar la ventana con sesiones trabajando o consolas corriendo (F-6, I-10). */
   alPedirCierre(escuchar: (pedido: PedidoCierre) => void): () => void
   /** «Cerrar igual» (F-6): frena las sesiones y cierra; las conversaciones quedan para Seguí. */

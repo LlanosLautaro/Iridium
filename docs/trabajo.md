@@ -1104,8 +1104,9 @@ Estado: pendiente · Frente: Frentes · Fecha: 2026-12-06 · Origen: Q-432
 El usuario pasó al plan de 100 USD y probablemente vuelva al de 20 USD el mes que sigue. Lo medido de cada tamaño (y lo que pide libre, D-299) se guarda por plan: al cambiar de plan, la previsión usa lo de ese plan sin olvidar el otro. El plan se reconoce solo (por cuánto rinde el período de 5 horas o lo que diga Claude Code), sin pedírselo al usuario.
 
 ## T-214 — Novedades igual al cartel «Mientras no estabas»
-Estado: pendiente · Frente: Novedades · Fecha: 2026-12-06 · Origen: Q-428
+Estado: hecho · Frente: Novedades · Fecha: 2026-12-06 · Origen: Q-428
 El usuario (Q-428): Novedades no debería ser un registro de commits (para eso está Git): tiene que mostrar exactamente lo mismo que el cartel «Mientras no estabas», pero quedarse y verse más cómodo por ser más ancho, útil cuando hubo mucho avance.
+Hecho el 2026-12-07 (NV-I3, D-309): Novedades muestra lo del cartel de ese proyecto, de los últimos 7 días, sin irse al tocar Listo. Se prueba en Q-445.
 
 ## T-215 — La vista previa también en las ideas de enlace
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-06 · Origen: Q-429

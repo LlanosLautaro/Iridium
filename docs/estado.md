@@ -48,11 +48,12 @@
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 provisional en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 5–7: la UX, hecha (aprobada en Q-424, con los ajustes de la Revisión, T-217); sigue DE-I1, la demo en vivo | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I2 hecha; espera Q-428) | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | 7. Construcción (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, D-309; se prueba en Q-445) | en curso |
 | Tienda (`modulos/tienda/estado.md`) | sección | 4. UX: diseñar cómo se publica y cómo se ve (definición aprobada, D-303; versiones nuevas, D-304), va solo | pendiente |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, Novedades con lo del cartel (avance solo, T-214, D-309):** la sección Novedades de cada proyecto ya no es una lista de commits: muestra lo mismo que el cartel «Mientras no estabas» de ese proyecto (lo que la IA avanzó sola, lo que dejó, la app que se armó sola), de los últimos 7 días, con todo el ancho y sin irse al tocar Listo. Lo nuevo sale resaltado con el punto. Lo probás en Q-445.
 **2026-12-07, la demo en español neutro y más simple (avance solo, T-217):** las maquetas de la demo ya no tienen voseo («Toca», «Elige»); el cartel es «Un tour por la app» con una línea para elegir el modelo; el globo del paso 5 va arriba de las preguntas, donde el chat no lo tapa; el del paso 6 dice que Continuar hace que la IA lea lo contestado y siga. Con eso la UX de la demo queda hecha y sigue DE-I1. El voseo que queda en otras pantallas de la app va en T-220, sola.
 **2026-12-06, Codex sabe lo mismo que Claude (avance solo, T-176, D-306):** repasé qué le faltaba todavía a Codex en las conversaciones de Iridium: ahora también tiene tus skills propias, las skills de cada proyecto (sin mezclarse entre proyectos) y el aviso de los atajos de Windows al usar la PC. Solo de Claude quedan el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y su memoria: lo que vale para cualquier IA va ahora al `AGENTS.md`. Lo probás en Q-441.
 **2026-12-06, tus respuestas y R-168:** la Tienda va como la definí y se ve en la Iridium de todos (D-303); cada versión nueva de una app de la tienda pasa el repaso al publicarse (D-304). No traemos skills de afuera: lo que se mejora es la parte de diseño de Iridium, cuando lo arranques (D-305, T-218). Bien: Poner en cola, el cartel del enjambre, el conector (consultar y anotar), la actualización sola de una app tuya y las tarjetas con su nombre; el avance en paralelo se mira con el uso (Q-405). En Ideas, un enlace anotado antes ya trae su miniatura y muestra lo que escribiste (R-168); editarlo va solo (T-219).
@@ -175,7 +176,15 @@
   - [ ] En la PC, Ajustes › Celular dice «conexión cifrada» debajo de tu celular
   - [ ] Contestar una pregunta y anotar una idea desde el celular sigue andando
   - [ ] Quitar el celular y emparejarlo de nuevo con el QR anda, y Ajustes dice «conexión cifrada»
+- **Q-445 — Probá Novedades con lo del cartel «Mientras no estabas»**
+  Tipo: prueba · Frente: Novedades
+  Contexto: Novedades de cada proyecto ya no muestra commits: muestra lo mismo que el cartel «Mientras no estabas», de ese proyecto y sin irse (T-214, D-309). Detalle en `modulos/novedades/estado.md` › NV-I3.
+  - [ ] Después de que la IA avanzó sola en un proyecto, su Novedades tiene el punto y muestra los mismos renglones que el cartel para ese proyecto (el paso, en paralelo, lo que dejó)
+  - [ ] Se lee cómodo con todo el ancho y por día (Hoy, Ayer…)
+  - [ ] Un paso que dejó preguntas tiene «Ver en la Bandeja» y lleva ahí
+  - [ ] Después de tocar Listo en el cartel, Novedades lo sigue mostrando, sin resaltar
+  - [ ] Un proyecto donde no avanzó sola dice que no hubo nada en los últimos 7 días
 
 ## Próximo paso
-Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Novedades, lo de «Mientras no estabas» (T-214); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y ocho pruebas: la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en Ideas, editar un enlace para revisar (T-219, R-168); en Tienda, diseñar cómo se publica y cómo se ve (D-303); en Biblioteca, qué le falta todavía a Codex (T-176); en Frentes, lo que pide libre cada tamaño (T-212); en Demo, la demo en vivo (DE-I1, grande); en el Núcleo, sacar el voseo que queda en la app (T-220); en Paridad, una IA por vez en la PC (T-166).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan una decisión (cómo arrancan las pantallas por hito, Q-410) y nueve pruebas: Novedades con lo del cartel «Mientras no estabas» (Q-445), la vista previa en los enlaces (Q-438), la app del celular por tu Wi-Fi (Q-437), contestar y anotar desde el celular (Q-439), que la app del celular se actualice sola (Q-440), lo que avanzó solo en el celular (Q-442), que la app del celular encuentre la PC sola (Q-443), que hable cifrado con la PC (Q-444) y que Codex sabe lo mismo que Claude (Q-441).

@@ -1158,7 +1158,6 @@ export class Conversaciones {
       resultado,
       fondo: p.fondo.length,
       avance: p.avance,
-      ...(p.avance && p.arrancada !== null ? { desde: p.arrancada } : {}),
       ...(esDeCodex(p.id) ? { codex: true } : {}),
       ...(falla?.tipo === 'uso-agotado'
         ? { agotado: { libera: falla.libera, ...(esDeCodex(p.id) ? { codex: true } : {}) } }

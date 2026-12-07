@@ -138,7 +138,7 @@ import { certificadoDeLaPc } from '../infra/certificado-celular'
 import { type ArchivoConfig, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
-import { leerArchivoCopias, mismaRuta } from '../infra/copias'
+import { mismaRuta } from '../infra/copias'
 import { listarDiseno } from '../infra/diseno/archivos'
 import type { CapturasMaquetas } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
@@ -700,18 +700,9 @@ export function registrarPuente(s: Servicios): Puente {
 
   const docs = new Documentos()
 
-  // Las novedades de cada proyecto (NV-I2, D-253): lo juntado de las copias en paralelo cuenta como hecho acá.
+  // Hasta dónde se miró Novedades en cada proyecto (T-214); lo que muestra sale del arranque.
   const novedadesProyectos = s.archivoNovedadesProyectos
-    ? archivoNovedadesProyectos({
-        archivo: s.archivoNovedadesProyectos,
-        hechosDeCopias: async (p) => {
-          if (!s.copias) return []
-          const d = await leerArchivoCopias(s.copias)
-          return [...d.copias, ...d.terminadas]
-            .filter((c) => mismaRuta(c.proyecto, p))
-            .flatMap((c) => c.hechos ?? [])
-        },
-      })
+    ? archivoNovedadesProyectos(s.archivoNovedadesProyectos)
     : null
 
   /** Los scripts de un proyecto, leídos del disco (sin cargar sus documentos). */
@@ -1014,14 +1005,6 @@ export function registrarPuente(s: Servicios): Puente {
     alTerminar: (ruta, fin) => {
       // Sin uso, el avance solo espera a que se libere en vez de seguir abriendo sesiones que fallan (D-194).
       if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
-      // Los commits del avance solo quedan anotados para Novedades (NV-I2): en una copia, son del proyecto.
-      if (fin.avance && fin.desde !== undefined && novedadesProyectos) {
-        const del = paralelo?.deQuien(ruta)?.proyecto ?? ruta
-        void novedadesProyectos
-          .anotarSola(del, ruta, fin.desde)
-          .then((n) => n > 0 && enviar(CANALES.novedadesProyectoCambio, { ruta: del }))
-          .catch(() => {})
-      }
       if (fin.codex) void refrescarCodex()
       apagado.revisar()
       cerrado.revisar()
@@ -1342,18 +1325,12 @@ export function registrarPuente(s: Servicios): Puente {
 
   ipcMain.handle(CANALES.novedades, () => s.novedades?.leer() ?? null)
   ipcMain.handle(CANALES.novedadesVistas, () => s.novedades?.vistas())
-  // Las novedades de cada proyecto (NV-I2): su git log con quién hizo cada commit; el mensaje en HTML, con los enlaces.
-  ipcMain.handle(CANALES.novedadesProyecto, async (_, dato: unknown, html: unknown) => {
-    if (!novedadesProyectos) return null
-    const ruta = await proyecto(dato)
-    const n = await novedadesProyectos.leer(ruta)
-    if (!n || html !== true) return n
-    const d = await docs.de(ruta)
-    return { ...n, cambios: n.cambios.map((c) => ({ ...c, html: d.html(c.mensaje, '') })) }
+  // Hasta dónde se miró Novedades en cada proyecto (T-214).
+  ipcMain.handle(CANALES.novedadesProyectos, async () => (await novedadesProyectos?.leer()) ?? {})
+  ipcMain.handle(CANALES.novedadesProyectoVistas, async (_, dato: unknown, hasta: unknown) => {
+    if (typeof hasta !== 'number' || !Number.isFinite(hasta)) return
+    await novedadesProyectos?.vistas(await proyecto(dato), hasta)
   })
-  ipcMain.handle(CANALES.novedadesProyectoVistas, async (_, dato: unknown) =>
-    novedadesProyectos?.vistas(await proyecto(dato)),
-  )
 
   ipcMain.handle(CANALES.listarProyectos, () => listar())
   // La lista del último uso (T-196): la ventana la muestra mientras lee la de verdad.

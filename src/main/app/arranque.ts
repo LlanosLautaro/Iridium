@@ -167,6 +167,15 @@ export class Arranque {
         resultado: a.resultado,
         motivo: a.motivo ?? null,
       })),
+      armadosSemana: [...datos.armados]
+        .sort((a, b) => a.cuando - b.cuando)
+        .map((a) => ({
+          cuando: a.cuando,
+          ruta: a.ruta,
+          nombre: a.nombre,
+          resultado: a.resultado,
+          motivo: a.motivo ?? null,
+        })),
       tamanos: gastoDeLosTamanos(datos.momentos),
     }
   }

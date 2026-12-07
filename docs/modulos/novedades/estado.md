@@ -1,9 +1,9 @@
 # Estado del módulo: Novedades
 
 **Tipo:** sección (el changelog de Iridium y de cada proyecto)
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/nv2-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/nv2-novedades-proyecto.spec.ts`
+**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/compartido/novedades-proyecto.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/t214-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/t214-novedades-proyecto.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-375 C, D-251; Novedades debajo de Diseño, R-141) | `ux.md` |
 | 5. Diseño técnico | hecho (D-253) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
-| 7. Construcción | en curso (NV-I1 y NV-I2 hechas y probadas; Q-428 pide otro contenido, T-214) | este archivo |
+| 7. Construcción | en curso (NV-I1 y NV-I2 probadas; NV-I3, lo del cartel en lugar de los commits, se prueba en Q-445) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-07, NV-I3** (lo tomó el avance solo, T-214, D-309): Novedades de cada proyecto ya no muestra commits. Muestra lo mismo que el cartel «Mientras no estabas», pero de ese proyecto, con todo el ancho y sin irse al tocar Listo: lo que la IA avanzó sola (el frente, el paso, «en paralelo», lo que dejó) y las veces que la app se armó sola, de los últimos 7 días, un día por bloque. Lo que el cartel todavía muestra sale resaltado y con el punto; un paso con preguntas tiene «Ver en la Bandeja». Está en todos los proyectos. Se prueba en Q-445.
 **2026-12-06, NV-I2** (lo tomó el avance solo): cada proyecto con commits tiene la sección Novedades debajo de Diseño, con el punto del acento mientras haya algo sin ver. Lo del avance solo (el robot y «sola») y lo de la otra PC («Otra PC») salen resaltados; lo de tu chat en esta PC entra visto. Un cambio se abre con su mensaje entero y Ver en Git. Abrir la sección deja todo visto para la próxima vez. Se prueba en Q-428.
 **2026-12-05, Q-421:** NV-I1 probada, las cinco casillas bien. Sigue NV-I2, va sola.
 **2026-12-05, NV-I1** (lo tomó el avance solo): se fue el aviso flotante «Iridium se actualizó a…». Ahora, si hay novedades sin ver, el ⚙ de Ajustes lleva el punto del acento y abre directo en **Acerca de**, que muestra lo que trajo cada versión abierta en esta PC (la más nueva abierta, las demás plegadas; lo de antes, por línea, en «Versiones anteriores»), con el frente a la izquierda y lo no visto resaltado. Al salir de Acerca de queda visto. Se prueba en Q-421.
@@ -35,7 +36,8 @@
 - [x] El changelog de Iridium en Acerca de, en lugar del aviso flotante (T-160, NV-I1, probada en Q-421)
 - [x] El changelog de cada proyecto en su barra, con lo no visto resaltado (T-160, NV-I2)
 - [x] Probar el changelog de cada proyecto (T-160, Q-428: anda, pero tiene que mostrar otra cosa)
-- [ ] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola)
+- [x] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola; NV-I3, D-309)
+- [ ] Probar Novedades con lo del cartel (T-214, Q-445)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -45,9 +47,16 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | NV-I1 | El changelog de Iridium en Acerca de, con el punto, sin el aviso flotante | hecho (probada en Q-421, 2026-12-05) |
-| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | en curso (hecha; espera Q-428) |
+| NV-I2 | El changelog de cada proyecto, con lo no visto resaltado y su punto en la barra; los commits de las copias de En paralelo cuentan como de esta PC (por el `reflog` de las ramas `paralelo/…` y `copias.json`, D-254 › 11) | hecho (probada en Q-428; su contenido lo reemplaza NV-I3) |
+| NV-I3 | Novedades de cada proyecto con lo del cartel «Mientras no estabas», persistente y ancho (T-214, D-309) | en curso (hecha; espera Q-445) |
 
 ## Log de iteraciones
+### NV-I3 — Lo del cartel «Mientras no estabas», en Novedades (2026-12-07)
+- **Reglas** (`compartido/novedades-proyecto.ts`): del arranque, los momentos que abrieron una conversación en el proyecto y sus armados, del más nuevo al más viejo; sin ver, lo que el cartel todavía muestra (`aviso`, `armados`) más nuevo que lo visto en la sección.
+- **Proceso principal:** el estado del arranque suma `armadosSemana` (todos los de los 7 días). `novedades-proyectos.json` pasa a v2: hasta cuándo se vio cada proyecto (el v1 se lee vacío). Se borró lo de NV-I2: el `git log`, el reflog y lo que anotaba el avance solo al terminar (`FinDeTrabajo.desde`).
+- **Ventana:** la sección con la hora, quién (el robot del avance solo, el reloj del arranque, ▷ para un armado), el frente y el paso, «en paralelo», lo que dejó a la derecha y «Ver en la Bandeja» si dejó preguntas; el motivo de un armado fallido se lee entero. El punto de la barra se cuenta con el arranque que la ventana ya tiene. Novedades está en todos los proyectos.
+- **Pruebas:** `tests/t214-novedades-proyecto.test.ts` (5: reglas y disco); de punta a punta `tests/e2e/t214-novedades-proyecto.spec.ts` (2). Captura: `test-results/t214-novedades.png`.
+
 ### NV-I2 — El changelog de cada proyecto (2026-12-06)
 - **Reglas** (`compartido/novedades.ts`): de quién es cada commit (`aca`, `sola`, `otra-pc`), lo sin ver (lo más nuevo que lo visto que no es `aca`; si lo visto ya no está, por fecha), sin los commits que solo traen `docs/respuestas/`, y los días.
 - **Disco y git** (`infra/novedades-proyectos.ts`): el `git log` (200, con archivos); lo hecho acá, del reflog de HEAD, de las ramas `paralelo/…` y de `copias.json` › `hechos`; `novedades-proyectos.json` con `visto` y `sola` por proyecto (la primera vez, lo de ahora visto; lo de un proyecto que ya no está se limpia).
@@ -65,5 +74,4 @@
 
 
 ## Próximo paso
-T-214: que Novedades de cada proyecto muestre lo mismo que el cartel «Mientras no estabas» (lo que avanzó solo, lo que te espera), persistente y más ancho, en vez de los commits (Q-428).
-**Leer antes:** `docs/respuestas/Q-428.md`, `trabajo.md` › T-214 y lo que arma el cartel «Mientras no estabas» (frente Frentes › FS-I2).
+Esperar Q-445 (probar Novedades con lo del cartel). Con eso bien, calidad del frente (paso 8).

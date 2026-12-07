@@ -12,7 +12,7 @@ import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
 import { useFrentesConAvance } from '../secciones/proyecto/Mapa'
 import { ConfirmacionesDePlugins } from '../secciones/proyecto/PanelPlugin'
 import { prendidos, useEscucharPlugins, usePlugins } from '../secciones/proyecto/plugins'
-import { usarNovedadesProyecto } from '../secciones/proyecto/sin-ver-novedades'
+import { usarNovedadesProyecto, useNovedadesDe } from '../secciones/proyecto/sin-ver-novedades'
 import { Cuenta } from '../ui/Cuenta'
 import { Icono, type NombreIcono } from '../ui/Icono'
 import { Ajustes } from './Ajustes'
@@ -151,25 +151,15 @@ function useGitDeLaBarra(ruta: string | null): {
 }
 
 /**
- * Lo sin ver de Novedades en el proyecto abierto (NV-I2): se cuenta al entrar, cuando cambia el último commit (los
- * mismos momentos en que Git se relee) y cuando el avance solo anota los suyos. null: sin git o sin commits, la
- * sección no está; undefined: todavía no se contó.
+ * Lo sin ver de Novedades en el proyecto abierto (T-214): lo del cartel «Mientras no estabas» de ese proyecto que no
+ * se miró en la sección. Se cuenta con el arranque, que la ventana ya tiene al día.
  */
-function useNovedadesDeLaBarra(ruta: string | null, cabeza: string | null): number | null | undefined {
-  const n = usarNovedadesProyecto((s) => (ruta ? s.porRuta[ruta] : undefined))
-  const contar = usarNovedadesProyecto((s) => s.contar)
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `cabeza` solo dispara la cuenta.
+function useNovedadesDeLaBarra(ruta: string | null): number {
+  const cargar = usarNovedadesProyecto((s) => s.cargar)
   useEffect(() => {
-    if (ruta) void contar(ruta)
-  }, [ruta, cabeza, contar])
-  useEffect(
-    () =>
-      window.iridium.alCambiarNovedadesProyecto((e) => {
-        if (ruta && mismaRuta(e.ruta, ruta)) void contar(ruta)
-      }),
-    [ruta, contar],
-  )
-  return n
+    void cargar()
+  }, [cargar])
+  return useNovedadesDe(ruta).sinVer
 }
 
 /** La barra de secciones (D-041): en el inicio, Proyectos, Skills e Ideas (D-111); dentro de un proyecto, las suyas. */
@@ -185,9 +175,9 @@ function BarraActividad() {
   const { sinResponder, frenan } = tarjeta?.preguntas ?? SIN_PREGUNTAS
   const git = useGitDeLaBarra(seccion === 'proyecto' ? ruta : null)
   const solos = useFrentesConAvance(seccion === 'proyecto' ? ruta : null)
-  const novedadesN = useNovedadesDeLaBarra(seccion === 'proyecto' ? ruta : null, git.cabeza)
+  const novedadesN = useNovedadesDeLaBarra(seccion === 'proyecto' ? ruta : null)
   // Mientras se mira Novedades, lo que llega se ve ahí: el punto espera a que salgas.
-  const sinVer = seccionProyecto === 'novedades' ? 0 : (novedadesN ?? 0)
+  const sinVer = seccionProyecto === 'novedades' ? 0 : novedadesN
   const plugins = prendidos(usePlugins(seccion === 'proyecto' ? ruta : null))
   if (seccion === 'proyecto' && ruta) {
     const boton = (s: SeccionDeProyecto) => (
@@ -205,7 +195,7 @@ function BarraActividad() {
                 : s.id === 'mapa' && solos > 0
                   ? ` · la IA avanza sola en ${solos === 1 ? 'un frente' : `${solos} frentes`}`
                   : s.id === 'novedades' && sinVer > 0
-                    ? ' · lo hizo la IA sola o llegó de la otra PC'
+                    ? ' · lo que la IA avanzó sola mientras no estabas'
                     : ''
         }
         icono={s.icono}
@@ -243,12 +233,7 @@ function BarraActividad() {
         alTocar={() => irASeccion(ruta, s.id)}
       />
     )
-    // Novedades, solo en un proyecto con commits (`ux.md` › Estados).
-    const visibles = SECCIONES_PROYECTO.filter(
-      (s) =>
-        (!s.soloSi || (tarjeta && s.soloSi(tarjeta))) &&
-        (s.id !== 'novedades' || (novedadesN !== null && novedadesN !== undefined)),
-    )
+    const visibles = SECCIONES_PROYECTO.filter((s) => !s.soloSi || (tarjeta && s.soloSi(tarjeta)))
     // Dos grupos (W-3): lo que se sigue y, debajo de una línea, el proyecto por dentro.
     return (
       <nav className="actividad" aria-label="Secciones del proyecto">
