@@ -12,6 +12,7 @@ import type {
   ResultadoRespuesta,
 } from '@iridium/src/compartido/celular'
 import { enviarIdea, enviarRespuesta, NoEmparejado, Rechazado, SinPc, type Vinculo } from './cliente'
+import { contarError } from './errores'
 
 const COLA = 'cola'
 
@@ -121,9 +122,10 @@ export const enviarCola = (v: Vinculo) =>
               : await enviarIdea(v, e.pedido)
           problema = porQueNo(r)
         } catch (x) {
-          if (x instanceof Rechazado)
+          if (x instanceof Rechazado) {
             problema = 'La PC no lo aceptó: quizá es de una versión vieja de la app.'
-          else throw x
+            void contarError(e.tipo === 'respuesta' ? 'mandar una respuesta' : 'mandar una idea', x)
+          } else throw x
         }
         queda = problema
           ? queda.map((y) => (y.id === e.id ? { ...y, problema } : y))

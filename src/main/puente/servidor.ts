@@ -19,12 +19,14 @@ import {
   MAXIMO_FOTOS,
   type MotivoEmparejar,
   PedidoEmparejar,
+  PedidoError,
   PedidoIdea,
   PedidoRespuesta,
   type PreguntaEntera,
   type ProyectoAbierto,
   type ProyectosCelular,
   type RespuestaEmparejar,
+  type ResultadoErrorCelular,
   type ResultadoIdeaCelular,
   type ResultadoRespuesta,
   type Yo,
@@ -37,6 +39,8 @@ import { vieneDeLaCasa } from '../infra/red-local'
 const MAXIMO_CUERPO = 160_000
 /** Una idea con sus fotos en base64 (un tercio más que los bytes) y lo escrito. */
 const MAXIMO_IDEA = Math.ceil((MAXIMO_FOTOS * MAXIMO_FOTO_BYTES * 4) / 3) + 100_000
+/** Un error de la app (T-226): el motivo y unos miles de letras de detalle. */
+const MAXIMO_ERROR = 16_000
 /** Cada cuánto se le manda algo a la conexión de eventos para que no la corte nadie en el camino. */
 const LATIDO_MS = 25_000
 
@@ -66,6 +70,8 @@ export interface AtiendeCelular {
   anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
   /** La versión de la app del celular que tiene la PC para darle (AN-I4); null si no hay un APK armado. */
   app(): Promise<ApkEnLaPc | null>
+  /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
+  errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
   registrar(texto: string): void
 }
@@ -252,6 +258,14 @@ export async function servirCelular(
       const hecho = await atiende.anotar(await leerJson(pedido, PedidoIdea, MAXIMO_IDEA))
       return contestar(r, hecho.tipo === 'anotada' ? 200 : 409, hecho, origen)
     }
+    // Lo que falló en la app (T-226): solo del celular emparejado y con un tope de tamaño.
+    if (ruta === '/api/errores' && metodo === 'POST')
+      return contestar(
+        r,
+        200,
+        await atiende.errorDeLaApp(await leerJson(pedido, PedidoError, MAXIMO_ERROR)),
+        origen,
+      )
     if (metodo !== 'GET') throw new Rechazo(405, 'método')
 
     if (ruta === '/api/yo') return contestar(r, 200, await atiende.yo(), origen)

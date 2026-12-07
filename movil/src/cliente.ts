@@ -9,12 +9,14 @@ import type {
   EventoCelular,
   IdeasCelular,
   MotivoEmparejar,
+  PedidoError,
   PedidoIdea,
   PedidoRespuesta,
   PreguntaEntera,
   ProyectoAbierto,
   ProyectosCelular,
   RespuestaEmparejar,
+  ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
   Yo,
@@ -330,6 +332,8 @@ export const enviarRespuesta = (v: Vinculo, id: string, codigo: string, p: Pedid
   )
 export const enviarIdea = (v: Vinculo, p: PedidoIdea) =>
   enviar<ResultadoIdeaCelular>(v, '/api/ideas', p, p.fotos.length ? ESPERA_FOTOS_MS : ESPERA_MS)
+/** Algo que falló en la app, al registro de la PC (T-226). */
+export const enviarError = (v: Vinculo, p: PedidoError) => enviar<ResultadoErrorCelular>(v, '/api/errores', p)
 
 /** Un identificador para cada envío: si la PC lo recibe dos veces, lo hace una. */
 export function nuevoIdPedido(): string {

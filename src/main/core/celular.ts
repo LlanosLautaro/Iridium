@@ -135,3 +135,48 @@ export class Freno {
     this.rechazos++
   }
 }
+
+/** Los errores que la app del celular puede contar por hora (T-226): más, no se anotan (un error que se repite en bucle no llena el registro). */
+export const ERRORES_POR_HORA = 30
+/** Las líneas del detalle que pasan al registro. */
+const LINEAS_DETALLE = 40
+
+/** Sin caracteres de control (salvo el salto de línea, que se maneja aparte): lo que llega se escribe en el registro. */
+function limpio(texto: string): string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: justamente se sacan.
+  return texto.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ')
+}
+
+const dosCifras = (n: number) => String(n).padStart(2, '0')
+
+/**
+ * Lo que queda en el registro del día por un error de la app del celular (T-226): la versión, el celular, en qué parte
+ * de la app y el motivo en la primera línea; el detalle técnico debajo, con sangría. Si pasó hace más de dos minutos
+ * (la PC no estaba), dice cuándo, en la hora de la PC.
+ */
+export function lineaDeErrorCelular(
+  p: { cuando: string; donde: string; version: string; mensaje: string; detalle?: string | undefined },
+  celular: string,
+  ahora: number,
+): string {
+  const una = (t: string) => limpio(t).replace(/\n+/g, ' ').trim()
+  const hora = Date.parse(p.cuando)
+  const cuando =
+    Number.isFinite(hora) && ahora - hora > 2 * 60_000
+      ? (() => {
+          const d = new Date(hora)
+          return `; pasó el ${dosCifras(d.getDate())}/${dosCifras(d.getMonth() + 1)} a las ${dosCifras(d.getHours())}:${dosCifras(d.getMinutes())}`
+        })()
+      : ''
+  const cabeza = `Celular: falló la app ${una(p.version) || '¿?'} de ${una(celular)} (${una(p.donde)}${cuando}): ${una(p.mensaje) || 'sin motivo'}`
+  const detalle = limpio(p.detalle ?? '')
+    .split('\n')
+    .map((l) => l.trimEnd())
+    .filter((l) => l.trim() !== '')
+  if (detalle.length === 0) return cabeza
+  const recortado =
+    detalle.length > LINEAS_DETALLE
+      ? [...detalle.slice(0, LINEAS_DETALLE), `(${detalle.length - LINEAS_DETALLE} líneas más)`]
+      : detalle
+  return [cabeza, ...recortado.map((l) => `    ${l.trim()}`)].join('\n')
+}

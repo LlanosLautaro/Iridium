@@ -13,8 +13,10 @@ import type {
   EstadoCelular,
   EventoCelular,
   PcEncontrada,
+  PedidoError,
   PedidoIdea,
   PedidoRespuesta,
+  ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
   Yo,
@@ -43,8 +45,10 @@ import {
   type CodigoVigente,
   claveValida,
   codigoVigente,
+  ERRORES_POR_HORA,
   huellaDeClave,
   idDeProyecto,
+  lineaDeErrorCelular,
   nuevoCodigo,
   PUERTO_CELULAR,
   probarCodigo,
@@ -484,6 +488,28 @@ export class Celular {
     return { tipo: 'anotada', codigo: r.codigo }
   }
 
+  /** Cuándo llegó cada error de la app en la última hora (T-226). */
+  private errores: number[] = []
+
+  /** Lo que falló en la app del celular, al registro del día; pasado el tope por hora, se avisa una vez y nada más. */
+  private async errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular> {
+    const ahora = this.reloj()
+    this.errores = this.errores.filter((t) => ahora - t < 60 * 60_000)
+    if (this.errores.length >= ERRORES_POR_HORA) {
+      if (this.errores.length === ERRORES_POR_HORA) {
+        this.errores.push(ahora)
+        this.d.registrar(
+          `Celular: la app mandó más de ${ERRORES_POR_HORA} errores en una hora; los que siguen no se anotan`,
+        )
+      }
+      return { tipo: 'de-mas' }
+    }
+    this.errores.push(ahora)
+    const g = await this.leerGuardado()
+    this.d.registrar(lineaDeErrorCelular(p, g?.nombre ?? 'el celular', ahora))
+    return { tipo: 'anotado' }
+  }
+
   private atiende(): AtiendeCelular {
     return {
       autorizado: async (clave, cifrado) => {
@@ -568,6 +594,7 @@ export class Celular {
         return t ? ideasCelular(await this.d.ideas(t.ruta)) : null
       },
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
+      errorDeLaApp: (p) => this.unaVez(p.pedido, () => this.errorDeLaApp(p)),
       registrar: (t) => this.d.registrar(t),
     }
   }

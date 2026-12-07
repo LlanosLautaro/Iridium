@@ -6,10 +6,18 @@ import './celular.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { contarError, escucharErroresSueltos } from './errores'
 
+// Lo que se rompe sin que nadie lo atrape también se le cuenta a la PC (T-226).
+escucharErroresSueltos()
 const raiz = document.getElementById('raiz')
 if (raiz)
-  createRoot(raiz).render(
+  createRoot(raiz, {
+    onUncaughtError: (e, info) => {
+      console.error(e)
+      void contarError('pantalla', e, info.componentStack ?? undefined)
+    },
+  }).render(
     <StrictMode>
       <App />
     </StrictMode>,

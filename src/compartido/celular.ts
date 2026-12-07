@@ -197,6 +197,32 @@ export const PedidoIdea = z
   .strict()
 export type PedidoIdea = z.infer<typeof PedidoIdea>
 
+/** Lo largo de lo que la app cuenta de un error (T-226): el motivo y el detalle técnico, sin datos de lo escrito. */
+export const MAXIMO_ERROR_MENSAJE = 500
+export const MAXIMO_ERROR_DETALLE = 4000
+
+/**
+ * `POST /api/errores` (T-226): algo que falló en la app del celular, para que quede en el registro del día de la PC y
+ * la IA lo lea sin pedir capturas. `donde`, la parte de la app (`bajar la versión`, `pantalla`…); `cuando`, la hora del
+ * celular en que pasó (puede llegar más tarde, si la PC no estaba).
+ */
+export const PedidoError = z
+  .object({
+    pedido: IdPedido,
+    cuando: z.string().max(40),
+    donde: z.string().trim().min(1).max(60),
+    version: z.string().max(20),
+    mensaje: z.string().max(MAXIMO_ERROR_MENSAJE),
+    detalle: z.string().max(MAXIMO_ERROR_DETALLE).optional(),
+  })
+  .strict()
+export type PedidoError = z.infer<typeof PedidoError>
+
+/** Lo que contesta la PC: anotado, o de más (pasó el tope por hora y no se anotó; la app no lo reintenta). */
+export interface ResultadoErrorCelular {
+  tipo: 'anotado' | 'de-mas'
+}
+
 export type ResultadoIdeaCelular =
   | { tipo: 'anotada'; codigo: string }
   | { tipo: 'no'; motivo: 'no-esta' | 'error'; mensaje: string }

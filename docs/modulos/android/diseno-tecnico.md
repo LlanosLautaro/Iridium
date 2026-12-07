@@ -82,6 +82,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
 | `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
+| `POST /errores` (dónde, versión, motivo y detalle; T-226) | Lo que falló en la app, al registro del día de la PC: hasta 16 KB cada uno y 30 por hora |
 | `GET /yo` | Saber si la PC responde y si la clave sigue valiendo (si no, vuelve a Emparejar) |
 | Puente de la ventana: `celular()`, `emparejarCelular()`, `cancelarEmparejar()`, `quitarCelular()` y el evento `celular` | Ajustes › Celular |
 
@@ -173,7 +174,7 @@ movil/
 | Secretos fuera del código | La clave, en el Keystore del celular y como huella en la PC; la firma del APK, fuera del repo |
 | Lo que viaja por la Wi-Fi va cifrado | HTTPS con el certificado propio de la PC; la app solo le habla a la de su huella (la del QR o la de la primera vez) y la clave no sale hacia otra. Sin cifrar, solo hasta que la app se pone al día (D-308) |
 | Buscar la PC no le da la clave a otro | La PC contesta solo una prueba (HMAC del reto con la huella); la app manda la clave solo a la que prueba tenerla. Sin celular, solo dice su nombre mientras muestra un código (D-307) |
-| Registros | Se anota emparejar, quitar, los rechazos y sus motivos; nunca el texto de una respuesta o una idea |
+| Registros | Se anota emparejar, quitar, los rechazos y sus motivos, y lo que falló en la app (T-226: el motivo y el detalle técnico, con tope de tamaño y 30 por hora); nunca el texto de una respuesta o una idea |
 
 El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nada a internet.
 

@@ -2,7 +2,8 @@
 // dentro del APK) en el Edge de Windows sin ventana, con el tamaño de un teléfono, contra el servidor del celular de
 // verdad. La PC tiene un APK más nuevo que el instalado: Proyectos lo ofrece, Actualizar lo baja por la red, compara su
 // huella y abre el instalador (en el navegador, queda anotado lo que se le pasó). Si la PC tiene la misma versión, no
-// ofrece nada; si llega distinto de lo que dijo la PC, no se instala y se puede reintentar.
+// ofrece nada; si llega distinto de lo que dijo la PC, no se instala y se puede reintentar. Lo que falla en la app (la
+// descarga, un error suelto) le llega a la PC y queda en su registro (T-226).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
@@ -22,6 +23,8 @@ let dist: string
 let navegador: Browser
 let celular: Celular | null = null
 let pagina: Page
+/** Lo que la PC anotó en su registro del día. */
+let registro: string[] = []
 
 /** Un «APK» de 2 MB: viaja en varios pedazos. */
 const APK = Buffer.alloc(2 * 1024 * 1024, 5)
@@ -98,7 +101,7 @@ async function abrir(instalada: string) {
     ideas: async () => ({ tipo: 'ok', ideas: [] }),
     anotar: async () => ({ tipo: 'error', mensaje: 'no' }),
     alCambio: () => {},
-    registrar: () => {},
+    registrar: (t) => registro.push(t),
   })
   await c.arrancar()
   celular = c
@@ -163,6 +166,7 @@ test.afterAll(async () => {
 
 test.beforeEach(async () => {
   base = await mkdtemp(join(tmpdir(), 'iridium-an4-movil-'))
+  registro = []
   await mkdir(join(base, '.datos'), { recursive: true })
 })
 
@@ -207,10 +211,33 @@ test('si llega distinto de lo que dijo la PC, no se instala y se puede reintenta
   await expect(aviso.locator('.detalle-fallo')).toHaveText('Detalle: Llegó distinto (distinto)')
   await pagina.screenshot({ path: 'test-results/an4-movil-distinta.png' })
   expect(await instalado()).toBe(0)
+  // La app se lo contó a la PC (T-226): queda en el registro del día, con el detalle.
+  await expect
+    .poll(() => registro.filter((l) => l.startsWith('Celular: falló la app')))
+    .toEqual([
+      expect.stringMatching(
+        /^Celular: falló la app 0\.2\.0 de .+ \(bajar la versión\): No se pudo bajar la 0\.3\.0 \(distinto\)\n {4}Llegó distinto \(distinto\)$/,
+      ),
+    ])
 
   // La PC vuelve a armarla bien: Reintentar la baja y abre el instalador.
   await publicar('0.3.0')
   await aviso.getByRole('button', { name: 'Reintentar' }).click()
   await expect(aviso).toContainText('La versión 0.3.0 está lista')
   expect(await instalado()).toBe(APK.length)
+})
+
+test('un error que nadie atrapó en la app también llega al registro de la PC (T-226)', async () => {
+  await publicar('0.3.0')
+  await abrir('0.3.0')
+  await pagina.evaluate(() => {
+    setTimeout(() => {
+      throw new Error('Algo se rompió en la prueba')
+    })
+  })
+  await expect
+    .poll(() => registro.find((l) => l.includes('Algo se rompió en la prueba')) ?? '')
+    .toMatch(
+      /^Celular: falló la app 0\.3\.0 de .+ \(sin atrapar\): Algo se rompió en la prueba\n {4}Error: Algo/,
+    )
 })

@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; sigue respaldar la firma, Q-458, y los errores del celular, T-226) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; y los errores del celular, T-226; sigue respaldar la firma, Q-458) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**El celular le cuenta sus errores a la PC (2026-12-07, avance solo, T-226):** lo que falla en la app (una versión que no se pudo bajar, algo que la PC no aceptó, una pantalla que se rompió o un error que nadie atrapó) queda guardado en el celular (los últimos 20) y sale hacia la PC en cuanto responde. La PC lo anota en su registro del día con la versión, el celular, en qué parte pasó, el motivo y el detalle técnico; si pasó sin la PC, dice a qué hora. Que la PC no responda no cuenta como error. Solo del celular emparejado, hasta 16 KB cada uno y 30 por hora (más, se avisa una vez y no se anotan); nunca lo escrito en una respuesta o una idea. App 0.7.0, publicada en la PC: se ofrece sola al abrir la app, después de actualizar Iridium (una Iridium de antes no conoce el pedido y la app descarta lo guardado). Sin prueba tuya: se confirma la próxima vez que algo falle y la IA lo lea en el registro.
 **Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, aprobada provisionalmente). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
 **La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
@@ -59,7 +60,7 @@
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
-- [ ] El celular le cuenta sus errores a la PC (T-226, chico, sola)
+- [x] El celular le cuenta sus errores a la PC (T-226)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 
@@ -77,6 +78,10 @@
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 
 ## Log de iteraciones
+### El celular le cuenta sus errores a la PC — 2026-12-07 (avance solo, T-226)
+- **Hecho:** `POST /api/errores` en el servidor (Zod, 16 KB, 30 por hora, una vez aunque llegue dos) y la línea del registro (`core/celular.ts` › `lineaDeErrorCelular`: sin caracteres de control, el detalle con sangría y hasta 40 líneas). En la app, `errores.ts`: la lista guardada, el envío en orden y los errores sueltos (`window`, `unhandledrejection` y los de React con su pila de componentes); los cuentan bajar e instalar la versión, traer lo de la PC, abrir un proyecto o una pregunta, ver si hay versión nueva y lo que la PC no aceptó de En espera. App 0.7.0.
+- **Pruebas:** `tests/errores-celular.test.ts` (7: el registro, sin clave, tamaños y forma, repetido, el tope por hora y la línea) y dos más en `tests/e2e/an4-movil.spec.ts` (la descarga que falla y un error sin atrapar llegan al registro). `pnpm test` entero: fallaron 5 pruebas lentas de git y de la ventanita de actualización (40–70 s con otra IA usando la PC); solas pasan, salvo `t128` › «si el instalador termina sin cambiar Iridium.exe», que no ve el instalador de Windows y no toca nada del celular.
+
 ### Pruebas del celular — 2026-12-07 (Q-437, Q-439, Q-442, Q-443, Q-444)
 - **Hecho:** todas las casillas bien en el celular del usuario; Q-443 aprobada provisionalmente (se confirma con el uso). AN-I1 y AN-I2, hechas.
 - **Queda:** la casilla de respaldar la firma quedó sin marcar con «¿Eso qué es?»: explicada en T-211 y pasada a la decisión Q-458.

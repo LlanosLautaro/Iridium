@@ -3,7 +3,8 @@
 // visto se muestra enseguida y se pide lo nuevo a la PC; abierta, escucha lo que cambia. Lo que se manda (respuestas e
 // ideas) pasa por la cola En espera y sale cuando la PC responde. Si la PC dice que este celular ya no está emparejado
 // (lo quitaron en Ajustes › Celular), vuelve a Emparejar. Cada vez que pide lo nuevo, pregunta también si la PC tiene
-// una versión más nueva de la app (AN-I4): entonces Proyectos la ofrece.
+// una versión más nueva de la app (AN-I4): entonces Proyectos la ofrece. Lo que falla (que no sea que la PC no está)
+// se le cuenta a la PC (T-226, `errores.ts`).
 import type {
   BandejaCelular,
   BorradorCelular,
@@ -30,6 +31,7 @@ import {
   type Vinculo,
 } from './cliente'
 import { agregarACola, descartar, type EnEspera, enviarCola, leerCola } from './cola'
+import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
 import type { FotoLista } from './fotos'
 import {
   guardarBorrador,
@@ -81,6 +83,7 @@ export function App() {
   const actAhora = useRef(act)
   actAhora.current = act
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
+  usarVinculo(vinculo)
   const arriba = capas[capas.length - 1] ?? null
   const ahora = useRef({ capas, pestana, lugarIdeas })
   ahora.current = { capas, pestana, lugarIdeas }
@@ -88,6 +91,9 @@ export function App() {
   useEffect(() => {
     void leerVinculo().then((v) => setEstado(v ? { tipo: 'emparejado', vinculo: v } : { tipo: 'emparejar' }))
     void leerCola().then(setCola)
+    void Actualizar.version()
+      .then((v) => usarVersion(v.version))
+      .catch(() => {})
     void leerUltimoLugar().then((l) => {
       setPrimero(l)
       if (l) setLugarIdeas((x) => x ?? l)
@@ -141,12 +147,16 @@ export function App() {
         const r = await pedirProyectos(v)
         setProyectos(r.datos.proyectos)
         setSinPc(null)
+        void mandarErrores(r.vinculo)
         void guardarVisto<ProyectosCelular>('proyectos', r.datos)
         if (r.vinculo !== v) {
           await guardarVinculo(r.vinculo)
           setEstado({ tipo: 'emparejado', vinculo: r.vinculo })
         }
-        await comprobarApp(r.vinculo).catch(() => {})
+        await comprobarApp(r.vinculo).catch((e: unknown) => {
+          if (!(e instanceof SinPc) && !(e instanceof NoEmparejado))
+            void contarError('ver si hay versión nueva', e)
+        })
         const b = await pedirBandeja(r.vinculo)
         setBandeja(b.datos.preguntas)
         void guardarVisto<BandejaCelular>('bandeja', b.datos)
@@ -168,6 +178,7 @@ export function App() {
       } catch (e) {
         if (e instanceof NoEmparejado) await quitado()
         else {
+          if (!(e instanceof SinPc)) void contarError('traer lo nuevo de la PC', e)
           const visto = await leerVisto<ProyectosCelular>('proyectos')
           setSinPc(visto?.hora ?? 0)
         }
@@ -218,7 +229,10 @@ export function App() {
     if (pestana !== 'ideas' || !lugar || !v) return
     traerIdeas(v, lugar).catch((e: unknown) => {
       if (e instanceof NoEmparejado) void quitado()
-      else setSinPc((s) => s ?? 0)
+      else {
+        if (!(e instanceof SinPc)) void contarError('traer las ideas', e)
+        setSinPc((s) => s ?? 0)
+      }
     })
   }, [pestana, lugar, clave, traerIdeas, quitado])
 
@@ -252,7 +266,10 @@ export function App() {
       void guardarVisto(`proyecto:${fila.id}`, p.datos)
     } catch (e) {
       if (e instanceof NoEmparejado) await quitado()
-      else setSinPc(visto?.hora ?? 0)
+      else {
+        if (!(e instanceof SinPc)) void contarError('abrir un proyecto', e)
+        setSinPc(visto?.hora ?? 0)
+      }
     } finally {
       setCargando(false)
     }
@@ -266,7 +283,10 @@ export function App() {
       abrirCapa({ tipo: 'pregunta', q: (await pedirPregunta(vinculo, proyectoId, q.codigo)).datos })
     } catch (e) {
       if (e instanceof NoEmparejado) await quitado()
-      else setSinPc((s) => s ?? 0)
+      else {
+        if (!(e instanceof SinPc)) void contarError('abrir una pregunta', e)
+        setSinPc((s) => s ?? 0)
+      }
     }
   }
 
@@ -316,7 +336,10 @@ export function App() {
     const a = actAhora.current
     if (a.tipo === 'nada') return
     const datos = { app: a.app, instalada: a.instalada }
-    const r = await Actualizar.instalar().catch(() => ({ tipo: 'sin-archivo' as const }))
+    const r = await Actualizar.instalar().catch((e: unknown) => {
+      void contarError('instalar la versión', e)
+      return { tipo: 'sin-archivo' as const }
+    })
     if (r.tipo === 'permiso') setAct({ tipo: 'permiso', ...datos })
     else if (r.tipo === 'sin-archivo') setAct({ tipo: 'hay', ...datos })
     else setAct({ tipo: 'lista', ...datos })
@@ -337,7 +360,14 @@ export function App() {
       setAct((x) => (x.tipo === 'bajando' ? { ...x, porcentaje } : x)),
     )
     if (fallo?.motivo === 'no-emparejado') return void quitado()
-    if (fallo) return setAct({ tipo: 'error', ...datos, ...fallo })
+    if (fallo) {
+      void contarError(
+        'bajar la versión',
+        `No se pudo bajar la ${enLaPc.app.version} (${fallo.motivo})`,
+        fallo.detalle,
+      )
+      return setAct({ tipo: 'error', ...datos, ...fallo })
+    }
     actAhora.current = { tipo: 'lista', ...datos }
     setAct(actAhora.current)
     await instalarApp()
