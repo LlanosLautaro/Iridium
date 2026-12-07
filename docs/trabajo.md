@@ -1058,6 +1058,7 @@ Hecho el 2026-12-05: debajo de la cuenta de Claude, la de Codex con su estado y 
 
 ## T-203 — El enjambre dice por qué no tomó lo que hay
 Estado: nueva · Idea: IA · Frente: En paralelo · Fecha: 2026-12-05 · Origen: el enjambre del 2026-12-05 a las 23:12
+Evaluada el 2026-12-06: es del frente En paralelo y tiene dos partes. Que el cartel cuente qué pasos dejó afuera por el uso y a qué hora se libera el período es mediano y va sola (el motor ya sabe cuánto pide cada tamaño: 10, 40 y 70 % libre). Que el enjambre se quede esperando y los tome al liberarse cambia cuánto dura y cuánto gasta: necesita que decidas si lo querés (una pregunta al aprobarla).
 Lanzado con el período de 5 horas al 65 %, tomó solo un paso chico de otro proyecto y dejó afuera los medianos y grandes de Iridium sin decir por qué (un mediano pide más del 40 % libre). El cartel del enjambre podría decir «N pasos esperan a que se libere el uso, a las HH:MM» y, si lo dejás, tomarlos solo cuando se libere.
 
 ## T-204 — La vista previa en un enlace para revisar
