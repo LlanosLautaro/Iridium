@@ -407,7 +407,9 @@ a.fila, .fila.se-abre { cursor: pointer; }
    paso; una línea con la acción y, en gris, una más; abajo, Saltar y, si el paso avanza con un toque, su botón. Lo que
    hay que tocar lo recorre una bolita en el acento con su estela, sobre el borde que ya tiene (.resalte-guia, la capa
    que dibuja la app); lo que se nombra sin tocarlo lleva un borde punteado (.senalado-suave).
-   Estados: junto a lo señalado, en la esquina con Volver (lo señalado no está a la vista), trabajando. */
+   Estados: junto a lo señalado, en la esquina con Volver (lo señalado no está a la vista), trabajando, cortado
+   (.corte: la conexión o el uso, en el rojo de error) y tardando (.tarda, en el ámbar de espera), con su ícono en la
+   cabecera. */
 .globo-guia { position: fixed; z-index: 40; width: 300px; padding: var(--esp-3) var(--esp-4); display: flex; flex-direction: column; gap: var(--esp-2); background: var(--elevado); border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); box-shadow: var(--sombra-menu); animation: entra-menu var(--dur-entrada) var(--sale); }
 .globo-guia p { margin: 0; color: var(--texto); line-height: 1.5; }
 .globo-guia p + p { color: var(--texto-2); font-size: var(--tam-chico); }
@@ -426,6 +428,11 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .globo-guia[data-punta="derecha"]::before { right: -6px; top: var(--punta-y, 22px); border-bottom: 0; border-left: 0; }
 .globo-guia[data-punta="arriba"]::before { top: -6px; left: var(--punta-x, 28px); border-right: 0; border-bottom: 0; }
 .globo-guia[data-punta="abajo"]::before { bottom: -6px; left: var(--punta-x, 28px); border-top: 0; border-left: 0; }
+.globo-guia.corte, .globo-guia.tarda { width: 400px; }
+.globo-guia.corte, .globo-guia.corte::before { border-color: var(--error-borde); }
+.globo-guia.tarda, .globo-guia.tarda::before { border-color: var(--espera-borde); }
+.globo-guia.corte .cab-globo .ic { color: var(--error); }
+.globo-guia.tarda .cab-globo .ic { color: var(--espera); }
 .globo-guia.en-linea { position: relative; z-index: auto; margin-bottom: var(--esp-4); }
 .senalado-guia { border-color: color-mix(in srgb, var(--acento) 45%, var(--borde-fuerte)) !important; }
 .senalado-suave { outline: 1px dashed var(--acento); outline-offset: 2px; }

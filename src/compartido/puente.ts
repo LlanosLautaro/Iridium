@@ -9,7 +9,7 @@ import type { Navegador, VistaCapacidades } from './capacidades'
 import type { EstadoCelular } from './celular'
 import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
-import type { EstadoDemo } from './demo'
+import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
@@ -494,6 +494,18 @@ export function esDeCodex(id: string | null | undefined): boolean {
 }
 
 /**
+ * La versión grabada de la demo (frente Demo, D-264): un tercer motor sin IA ni cuenta. Su modelo y sus conversaciones
+ * llevan este prefijo, como las de Codex el suyo; solo lo pone la demo, nunca el selector.
+ */
+export const PREFIJO_GRABADA = 'grabada:'
+export const MODELO_GRABADA = 'grabada:demo'
+
+/** Si una conversación o un modelo es de la versión grabada de la demo. */
+export function esDeGrabada(id: string | null | undefined): boolean {
+  return id?.startsWith(PREFIJO_GRABADA) ?? false
+}
+
+/**
  * El ajuste que vale hoy (OA-I4): un modelo de Codex guardado que Codex ya no ofrece (Codex sin sesión, sin uso de su
  * programa o sin ese modelo) cuenta como sin elegir, igual que lo muestra el selector. `modelos`: los de la
  * verificación lista; null mientras no se sabe, y entonces no se toca.
@@ -699,7 +711,8 @@ export function codexDe(e: EstadoMotor): EstadoCodex {
  * de Codex con su esfuerzo de siempre, que es lo que muestra el selector. Verificando, no se toca.
  */
 export function ajusteParaAbrir(ajuste: AjusteIa, e: EstadoMotor): AjusteIa {
-  if (e.tipo === 'verificando') return ajuste
+  // La versión grabada de la demo no necesita a ninguna IA: va tal cual.
+  if (e.tipo === 'verificando' || esDeGrabada(ajuste.modelo)) return ajuste
   const vigente = ajusteVigente(ajuste, modelosDelMotor(e))
   if ((e.tipo !== 'sin-sesion' && e.tipo !== 'falla') || esDeCodex(vigente.modelo)) return vigente
   const m = e.modelosCodex?.[0]
@@ -1542,6 +1555,9 @@ export const CANALES = {
   demoSiguiente: 'demo:siguiente',
   demoTerminar: 'demo:terminar',
   demoAbrirPagina: 'demo:abrir-pagina',
+  demoGrabada: 'demo:grabada',
+  demoReintentar: 'demo:reintentar',
+  demoEsperar: 'demo:esperar',
   demoCambio: 'demo:cambio',
   celular: 'celular:leer',
   celularEmparejar: 'celular:emparejar',
@@ -1682,8 +1698,14 @@ export interface ApiIridium {
   alCambiarApagar(escuchar: (e: EstadoApagar) => void): () => void
   /** La demo de la primera vez (frente Demo, D-264): si ya se ofreció, la que está a medio hacer y el modelo. */
   demoEstado(): Promise<EstadoDemo>
-  /** Ver la demo, con el modelo elegido (null: el recomendado). */
-  demoEmpezar(modelo: string | null): Promise<EstadoDemo>
+  /** Ver la demo, con el modelo elegido (null: el recomendado); `grabada`, la versión grabada, sin IA (DE-I2). */
+  demoEmpezar(modelo: string | null, modo?: ModoDemo): Promise<EstadoDemo>
+  /** Seguir con la versión grabada desde un corte (DE-I2): lo del ejemplo hasta ese paso, sin IA. */
+  demoGrabada(): Promise<void>
+  /** Reintentar después de un corte de conexión: vuelve a citar la ficha (paso 4) o a esperar Continuar (paso 6). */
+  demoReintentar(): Promise<void>
+  /** Esperar otros 4 minutos cuando tarda. */
+  demoEsperar(): Promise<void>
   /** Ahora no: el cartel no vuelve solo en esta PC (D-261). */
   demoAhoraNo(): Promise<void>
   /** La ventana vio algo que espera la demo: el cuadro de Nuevo proyecto abierto (paso 1). */

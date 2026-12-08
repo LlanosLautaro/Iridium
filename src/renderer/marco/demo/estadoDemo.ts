@@ -1,5 +1,6 @@
 // La demo en la ventana (frente Demo, D-264): lo que dice el proceso principal (`demoEstado` y su evento) y si está
-// abierto el cuadro del final. La máquina de pasos vive allá; acá solo se muestra.
+// abierto el cuadro del final. La máquina de pasos vive allá; acá solo se muestra. Al abrir Iridium con una demo a medio
+// hacer, primero el cuadro «Dejaste la demo en el paso N» (retomar, DE-I2).
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import type { EstadoDemo } from '../../../compartido/demo'
@@ -9,17 +10,25 @@ interface EstadoDemoVentana {
   demo: EstadoDemo | null
   /** El cuadro final (Terminar o Saltar la demo). */
   fin: boolean
+  /** El cuadro de retomar: al abrir Iridium había una demo a medio hacer y todavía no se eligió Seguir o Salir. */
+  retomar: boolean
+  /** Ya se leyó la demo al abrir (retomar se decide una sola vez). */
+  leida: boolean
   poner(e: EstadoDemo): void
   abrirFin(): void
   cerrarFin(): void
+  seguir(): void
 }
 
 export const usarDemo = create<EstadoDemoVentana>((set) => ({
   demo: null,
   fin: false,
-  poner: (demo) => set({ demo }),
+  retomar: false,
+  leida: false,
+  poner: (demo) => set((s) => (s.leida ? { demo } : { demo, leida: true, retomar: demo.enCurso !== null })),
   abrirFin: () => set({ fin: true }),
   cerrarFin: () => set({ fin: false }),
+  seguir: () => set({ retomar: false }),
 }))
 
 /**

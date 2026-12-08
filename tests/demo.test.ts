@@ -10,11 +10,27 @@ import type { EstadoMotor, ModeloIa, PendientesProyecto } from '../src/compartid
 import { Demo } from '../src/main/app/demo'
 import { reglaFicha } from '../src/main/core/control/ficha'
 import type { ArchivosControl } from '../src/main/core/control/tipos'
-import { avanzarDemo, elegirModeloDemo, estimadoDe, type PreguntaDemo } from '../src/main/core/demo'
+import {
+  avanzarDemo,
+  corteDeTurno,
+  elegirModeloDemo,
+  estimadoDe,
+  type PreguntaDemo,
+} from '../src/main/core/demo'
 import { armarTarjeta } from '../src/main/core/grilla'
 import { leerMetadatos } from '../src/main/core/metadatos'
+import { leerPreguntas } from '../src/main/core/visor/preguntas'
 import { ArchivoDemo } from '../src/main/infra/demo'
 import { turnoDemoFalso } from '../src/main/motor/demo-falsa'
+import {
+  conGrabada,
+  crearMotorGrabado,
+  escribirPaginaGrabada,
+  escribirPreguntasGrabadas,
+  paginaPanaderia,
+  turnoGrabado,
+} from '../src/main/motor/grabado'
+import type { EventoMotor, Motor } from '../src/main/motor/motor'
 
 const modelo = (id: string, nombre: string, extra: Partial<ModeloIa> = {}): ModeloIa => ({
   id,
@@ -73,6 +89,7 @@ describe('elegir el modelo de la demo', () => {
 
 const EN_CURSO: DemoEnCurso = {
   paso: 1,
+  modo: 'vivo',
   ruta: null,
   modelo: 'haiku',
   esfuerzo: null,
@@ -167,12 +184,19 @@ describe('con carpetas de verdad', () => {
     expect((await new ArchivoDemo(join(dir, 'demo.json')).leer()).enCurso?.paso).toBe(4)
   })
 
-  async function demo(motor: EstadoMotor = listo(CLAUDE)) {
+  async function demo(motor: EstadoMotor = listo(CLAUDE), tardaMs?: number) {
     const avisos: EstadoDemo[] = []
     const ajustes: Record<string, unknown> = {}
     let pendientes: PendientesProyecto = { tipo: 'ok', ruta: '', pendientes: [] }
     const abiertos: string[] = []
+    const detenidos: string[] = []
+    let n = 0
     const d = new Demo({
+      detener: async (r) => {
+        detenidos.push(r)
+      },
+      numerar: async () => `Q-${++n}`,
+      ...(tardaMs ? { tardaMs } : {}),
       archivo: new ArchivoDemo(join(dir, 'datos', 'demo.json')),
       motor: () => motor,
       ajustar: async (ruta, a) => {
@@ -192,6 +216,7 @@ describe('con carpetas de verdad', () => {
       avisos,
       ajustes,
       abiertos,
+      detenidos,
       ponerPendientes: (p: PendientesProyecto) => {
         pendientes = p
       },
@@ -203,7 +228,10 @@ describe('con carpetas de verdad', () => {
     await d.empezar(null)
     const pan = join(dir, 'Pan')
     await mkdir(pan)
-    await writeFile(join(pan, '.proyecto.json'), '{\n  "version": 1,\n  "estado": "idea",\n  "nombre": "Pan"\n}\n')
+    await writeFile(
+      join(pan, '.proyecto.json'),
+      '{\n  "version": 1,\n  "estado": "idea",\n  "nombre": "Pan"\n}\n',
+    )
     await d.vio('nuevo-proyecto')
     await d.creado(pan)
     expect(JSON.parse(await readFile(join(pan, '.proyecto.json'), 'utf8'))).toEqual({
@@ -316,5 +344,295 @@ describe('la marca en la ficha (D-264)', () => {
       },
     ])
     expect(reglaFicha(archivos('{"version":1,"estado":"idea","demo":true}'))).toEqual([])
+  })
+})
+
+describe('DE-I2: la versión grabada, los cortes y retomar', () => {
+  let dir: string
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'iridium-demo-grabada-'))
+  })
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true })
+  })
+
+  const ESTADO =
+    '# Estado del proyecto\n\n## En qué estamos ahora\n[algo]\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nX\n'
+  async function proyecto(nombre = 'Pan'): Promise<string> {
+    const r = join(dir, nombre)
+    await mkdir(join(r, 'docs', 'respuestas'), { recursive: true })
+    await writeFile(join(r, '.proyecto.json'), '{"version":1,"estado":"idea","demo":true}')
+    await writeFile(join(r, 'docs', 'estado.md'), ESTADO)
+    return r
+  }
+  const contestar = (r: string, codigo: string, letra: 'A' | 'B') =>
+    writeFile(
+      join(r, 'docs', 'respuestas', `${codigo}.md`),
+      `# ${codigo} — x\n\n**Opción:** ${letra}) algo\n`,
+    )
+  const estadoDe = (r: string) => readFile(join(r, 'docs', 'estado.md'), 'utf8')
+
+  it('el corte según el final del turno: la conexión, el uso con su hora, y nada fuera de los pasos con IA', () => {
+    const e: DemoEnCurso = { ...EN_CURSO, paso: 4, ruta: 'R/Pan' }
+    const error = { resultado: 'error' as const, fondo: 0, avance: false }
+    expect(corteDeTurno(e, error)).toEqual({ tipo: 'conexion', ia: 'claude' })
+    expect(corteDeTurno({ ...e, paso: 6 }, { ...error, agotado: { libera: 99 } })).toEqual({
+      tipo: 'agotado',
+      ia: 'claude',
+      libera: 99,
+    })
+    expect(corteDeTurno({ ...e, modelo: 'codex:gpt-6-luna' }, error)).toEqual({
+      tipo: 'conexion',
+      ia: 'codex',
+    })
+    expect(corteDeTurno(e, { ...error, resultado: 'ok' })).toBeNull()
+    expect(corteDeTurno(e, { ...error, resultado: 'detenida' })).toBeNull()
+    expect(corteDeTurno({ ...e, paso: 5 }, error)).toBeNull()
+    expect(corteDeTurno({ ...e, modo: 'grabada' }, error)).toBeNull()
+  })
+
+  it('la página de la panadería sigue lo elegido: qué va primero y si se arma un pedido', () => {
+    const aa = paginaPanaderia('A', 'A')
+    expect(aa.indexOf('Lunes a sábado')).toBeLessThan(aa.indexOf('Hoy en el mostrador'))
+    expect(aa).not.toContain('WhatsApp')
+    const bb = paginaPanaderia('B', 'B')
+    expect(bb.indexOf('Hoy en el mostrador')).toBeLessThan(bb.indexOf('Lunes a sábado'))
+    expect(bb).toContain('Mandar el pedido por WhatsApp')
+    expect(bb).toContain("'Hola, quiero pedir:\\n'")
+  })
+
+  it('el guion: dos preguntas con su formato; con las respuestas, la página elegida, la prueba y «Procesada»', async () => {
+    const pan = await proyecto()
+    let n = 4
+    const numerar = async () => `Q-${++n}`
+    await turnoGrabado(pan, numerar)
+    let texto = await estadoDe(pan)
+    expect(texto).toContain('versión grabada')
+    // La Bandeja las lee: dos decisiones con sus dos opciones y la recomendada.
+    const leidas = leerPreguntas(texto)
+    expect(leidas.map((q) => q.codigo)).toEqual(['Q-5', 'Q-6'])
+    expect(leidas.map((q) => q.opciones.length)).toEqual([2, 2])
+    // Sin contestar, otro turno no cambia nada.
+    await turnoGrabado(pan, numerar)
+    expect(await estadoDe(pan)).toBe(texto)
+    await contestar(pan, 'Q-5', 'B')
+    await contestar(pan, 'Q-6', 'B')
+    await turnoGrabado(pan, numerar)
+    texto = await estadoDe(pan)
+    expect(texto).not.toContain('Q-5')
+    expect(texto).not.toContain('Q-6')
+    const prueba = leerPreguntas(texto)
+    expect(prueba.map((q) => q.codigo)).toEqual(['Q-7'])
+    expect(texto).toContain('  Tipo: prueba')
+    expect(texto.match(/ {2}- \[ \]/g)).toHaveLength(3)
+    expect(texto).toContain('los productos del día con sus precios')
+    const pagina = await readFile(join(pan, 'index.html'), 'utf8')
+    expect(pagina).toBe(paginaPanaderia('B', 'B'))
+    // Lo que contestó la persona queda; se le suma la línea de procesada.
+    const respuesta = await readFile(join(pan, 'docs', 'respuestas', 'Q-5.md'), 'utf8')
+    expect(respuesta.startsWith('# Q-5 — x\n\n**Opción:** B) algo\n')).toBe(true)
+    expect(respuesta).toContain('> Procesada el')
+    // Con la página hecha, nada más.
+    await turnoGrabado(pan, numerar)
+    expect(await estadoDe(pan)).toBe(texto)
+  })
+
+  it('pasar a la grabada en el paso 6 arma la página con lo contestado sobre la idea de la persona', async () => {
+    const pan = await proyecto()
+    // La IA real dejó sus preguntas y la persona las contestó; el turno de Continuar se cortó.
+    await writeFile(
+      join(pan, 'docs', 'estado.md'),
+      ESTADO.replace(
+        '(ninguna)\n',
+        '- **Q-1 — ¿Uno?**\n  Tipo: decisión · frena\n  Opciones: A) a · B) b\n- **Q-2 — ¿Dos?**\n  Tipo: decisión · frena\n  Opciones: A) a · B) b\n',
+      ),
+    )
+    await contestar(pan, 'Q-1', 'A')
+    await contestar(pan, 'Q-2', 'B')
+    const prueba = await escribirPaginaGrabada(pan, undefined, ['Q-1', 'Q-2'])
+    expect(prueba).toBe('Q-3')
+    expect(await readFile(join(pan, 'index.html'), 'utf8')).toBe(paginaPanaderia('A', 'B'))
+    expect(leerPreguntas(await estadoDe(pan)).map((q) => q.codigo)).toEqual(['Q-3'])
+  })
+
+  it('las preguntas grabadas pisan la propuesta que haya, sin el numerador: siguen al mayor', async () => {
+    const pan = await proyecto()
+    await writeFile(join(pan, 'docs', 'estado.md'), ESTADO.replace('[algo]', 'Ver Q-8 de antes'))
+    expect(await escribirPreguntasGrabadas(pan)).toEqual(['Q-9', 'Q-10'])
+    expect(await estadoDe(pan)).not.toContain('Ver Q-8')
+  })
+
+  async function demoCon(tardaMs?: number) {
+    const avisos: EstadoDemo[] = []
+    const ajustes: Record<string, unknown> = {}
+    const detenidos: string[] = []
+    let pendientes: PendientesProyecto = { tipo: 'ok', ruta: '', pendientes: [] }
+    let n = 0
+    const d = new Demo({
+      archivo: new ArchivoDemo(join(dir, 'datos', 'demo.json')),
+      motor: () => listo(CLAUDE),
+      ajustar: async (ruta, a) => {
+        ajustes[ruta] = a
+      },
+      pendientes: async () => pendientes,
+      abrir: async () => '',
+      existe: async (a) => existsSync(a),
+      alCambio: (e) => avisos.push(e),
+      registrar: () => {},
+      detener: async (r) => {
+        detenidos.push(r)
+      },
+      numerar: async () => `Q-${++n}`,
+      ...(tardaMs ? { tardaMs } : {}),
+    })
+    return {
+      d,
+      avisos,
+      ajustes,
+      detenidos,
+      ponerPendientes: (p: PendientesProyecto) => {
+        pendientes = p
+      },
+    }
+  }
+  /** La demo en vivo con su proyecto adoptado y la IA trabajando (paso 4). */
+  async function enPaso4(tardaMs?: number) {
+    const x = await demoCon(tardaMs)
+    const pan = await proyecto()
+    await x.d.empezar(null)
+    await x.d.creado(pan)
+    await x.d.turno(pan)
+    expect((await x.d.estado()).enCurso?.paso).toBe(4)
+    return { ...x, pan }
+  }
+
+  it('un turno con error en el paso 4 corta; Reintentar vuelve al 3; uno bien no corta', async () => {
+    const { d, pan } = await enPaso4()
+    await d.terminoTurno(pan, { resultado: 'ok', fondo: 0, avance: false })
+    expect((await d.estado()).corte).toBeNull()
+    await d.terminoTurno(pan, { resultado: 'error', fondo: 0, avance: false })
+    expect((await d.estado()).corte).toEqual({ tipo: 'conexion', ia: 'claude' })
+    await d.reintentar()
+    const e = await d.estado()
+    expect(e.corte).toBeNull()
+    expect(e.enCurso?.paso).toBe(3)
+  })
+
+  it('a los 4 minutos sin preguntas, «tardando»; Esperar lo saca y vuelve a contar', async () => {
+    const { d } = await enPaso4(30)
+    await expect.poll(async () => (await d.estado()).corte).toEqual({ tipo: 'tardando' })
+    await d.esperar()
+    expect((await d.estado()).corte).toBeNull()
+    await expect.poll(async () => (await d.estado()).corte).toEqual({ tipo: 'tardando' })
+    await d.terminar()
+  })
+
+  it('seguir con la grabada desde el paso 4: detiene la IA, el modelo grabado y las preguntas de la panadería', async () => {
+    const { d, pan, ajustes, detenidos, ponerPendientes } = await enPaso4()
+    await d.terminoTurno(pan, { resultado: 'error', fondo: 0, avance: false, agotado: { libera: null } })
+    expect((await d.estado()).corte?.tipo).toBe('agotado')
+    ponerPendientes({
+      tipo: 'ok',
+      ruta: pan,
+      pendientes: [
+        { codigo: 'Q-1', tipo: 'decisión · frena', estado: 'abierta' },
+        { codigo: 'Q-2', tipo: 'decisión · frena', estado: 'abierta' },
+      ] as unknown as Extract<PendientesProyecto, { tipo: 'ok' }>['pendientes'],
+    })
+    await d.grabada()
+    expect(detenidos).toEqual([pan])
+    expect(ajustes[pan]).toEqual({ modelo: 'grabada:demo', esfuerzo: null })
+    expect(leerPreguntas(await estadoDe(pan)).map((q) => q.codigo)).toEqual(['Q-1', 'Q-2'])
+    await expect.poll(async () => (await d.estado()).enCurso?.paso).toBe(5)
+    const e = await d.estado()
+    expect(e.corte).toBeNull()
+    expect(e.enCurso).toMatchObject({ modo: 'grabada', modelo: 'grabada:demo', preguntas: ['Q-1', 'Q-2'] })
+    // En la grabada no hay cortes: un error no corta.
+    await d.terminoTurno(pan, { resultado: 'error', fondo: 0, avance: false })
+    expect((await d.estado()).corte).toBeNull()
+    // Quedármelo: vuelve al modelo de siempre.
+    await d.terminar()
+    expect(ajustes[pan]).toEqual({ modelo: null, esfuerzo: null })
+  })
+
+  it('la versión grabada desde el cartel empieza sin sesión de ninguna IA', async () => {
+    const d = new Demo({
+      archivo: new ArchivoDemo(join(dir, 'datos', 'demo.json')),
+      motor: () => ({ tipo: 'sin-sesion' }),
+      ajustar: async () => {},
+      pendientes: async () => ({ tipo: 'ok', ruta: '', pendientes: [] }),
+      abrir: async () => '',
+      existe: async () => false,
+      alCambio: () => {},
+      registrar: () => {},
+      detener: async () => {},
+    })
+    const e = await d.empezar(null, 'grabada')
+    expect(e.enCurso).toMatchObject({ paso: 1, modo: 'grabada', modelo: 'grabada:demo' })
+  })
+
+  it('retomar: al abrir con la IA a medio trabajar en el paso 4, vuelve al 3; una demo de DE-I1 es en vivo', async () => {
+    const archivo = join(dir, 'datos', 'demo.json')
+    await mkdir(join(dir, 'datos'), { recursive: true })
+    const { modo: _, ...deAntes } = { ...EN_CURSO, paso: 4, ruta: join(dir, 'Pan') }
+    await writeFile(archivo, JSON.stringify({ version: 1, ofrecida: true, enCurso: deAntes }))
+    const { d } = await demoCon()
+    expect((await d.estado()).enCurso).toMatchObject({ paso: 3, modo: 'vivo' })
+  })
+
+  it('el motor con la grabada: su modelo va a la grabada aunque la conversación sea de otra IA', () => {
+    const abiertos: string[] = []
+    const stub = (nombre: string) =>
+      ({
+        abrir: (o: { conversacion: string | null }) => {
+          abiertos.push(`${nombre}:${o.conversacion}`)
+          return {} as never
+        },
+        conversaciones: async () => [],
+        mensajes: async () => [],
+        contexto: async () => null,
+      }) as unknown as Motor
+    const m = conGrabada(stub('claude'), stub('grabado'))
+    const op = (modelo: string | null, conversacion: string | null) =>
+      ({ carpeta: 'R', conversacion, ajuste: { modelo, esfuerzo: null } }) as Parameters<Motor['abrir']>[0]
+    const nada = (_: EventoMotor) => {}
+    m.abrir(op('grabada:demo', 'abc'), nada)
+    m.abrir(op('haiku', 'abc'), nada)
+    m.abrir(op('haiku', 'grabada:falsa-1'), nada)
+    expect(abiertos).toEqual(['grabado:abc', 'claude:abc', 'claude:null'])
+  })
+
+  it('el motor grabado habla con sus frases, no gasta y escribe el guion', async () => {
+    const pan = await proyecto()
+    const m = crearMotorGrabado({ pasoMs: 5 })
+    const eventos: EventoMotor[] = []
+    const fin = new Promise<void>((listo) => {
+      const s = m.abrir(
+        {
+          carpeta: pan,
+          conversacion: null,
+          ajuste: { modelo: 'grabada:demo', esfuerzo: null },
+        } as Parameters<Motor['abrir']>[0],
+        (e) => {
+          eventos.push(e)
+          if (e.tipo === 'cerrada') listo()
+        },
+      )
+      // Lo que escriba la persona no dispara nada de las pruebas («sin red» cortaría al motor falso).
+      s.enviar('una panadería sin red')
+    })
+    await fin
+    expect(eventos.find((e) => e.tipo === 'conversacion')).toEqual({
+      tipo: 'conversacion',
+      id: 'grabada:falsa-1',
+    })
+    expect(eventos.some((e) => e.tipo === 'uso')).toBe(false)
+    expect(eventos.find((e) => e.tipo === 'turno')).toMatchObject({ resultado: 'ok' })
+    const dichos = eventos.flatMap((e) =>
+      e.tipo === 'mensaje' && e.mensaje.tipo === 'ia' ? [e.mensaje.texto] : [],
+    )
+    expect(dichos[0]).toContain('versión grabada')
+    expect(dichos.at(-1)).toContain('dos preguntas')
+    expect(leerPreguntas(await estadoDe(pan))).toHaveLength(2)
   })
 })

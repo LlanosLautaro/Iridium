@@ -68,6 +68,50 @@ export const TEXTOS_DEMO: Record<number, TextoPaso> = {
   },
 }
 
+/**
+ * En la versión grabada (DE-I2), lo que cambia: no hay una IA, la idea es la de ejemplo (la panadería) y el paso 3 la
+ * trae escrita (`ux.md` › Estados).
+ */
+export const TEXTOS_GRABADA: Partial<Record<number, TextoPaso>> = {
+  3: {
+    accion: 'Toca **Enviar**: la idea de ejemplo ya está escrita.',
+    detalle: ['Es la versión grabada: no usa una IA ni gasta, y sigue con una página para una panadería.'],
+  },
+  4: {
+    accion: 'La versión grabada está trabajando; tarda unos segundos.',
+    detalle: ['Esta línea muestra qué hace. Cuando deje las preguntas, la demo sigue sola.'],
+  },
+  6: {
+    accion: 'Toca **Continuar**: lee lo que contestaste y sigue.',
+    detalle: ['Aquí arma la página de la panadería con eso y te deja una prueba.'],
+  },
+}
+
+/**
+ * Lo que dice el globo cuando se corta la demo en vivo (`ux.md` › Estados, maqueta `demo-corte`): cada uno dice que la
+ * versión grabada no gasta y usa una idea de ejemplo. `vuelve`: cuándo se libera el uso, en palabras («hoy a las 18:40»).
+ */
+export function textoCorte(
+  corte: { tipo: 'conexion' | 'agotado' | 'tardando'; ia?: 'claude' | 'codex' },
+  vuelve: string | null,
+): TextoPaso {
+  const ia = corte.ia === 'codex' ? 'Codex' : 'Claude'
+  if (corte.tipo === 'conexion')
+    return {
+      accion: `Se cortó la conexión con ${ia}.`,
+      detalle: ['Reintenta, o sigue con la versión grabada: no gasta y usa una idea de ejemplo.'],
+    }
+  if (corte.tipo === 'agotado')
+    return {
+      accion: `Se acabó tu uso de ${ia === 'Claude' ? '5 horas de Claude' : 'Codex'}${vuelve ? `; vuelve ${vuelve}` : ''}.`,
+      detalle: ['La versión grabada sigue sin gastar, con una idea de ejemplo.'],
+    }
+  return {
+    accion: 'Está tardando más de lo normal: suele tardar menos de 2 minutos.',
+    detalle: ['Espera, o sigue con la versión grabada, con una idea de ejemplo.'],
+  }
+}
+
 /** Un texto con `**…**` en partes: las impares van en negrita. */
 export function partesConNegrita(texto: string): string[] {
   return texto.split('**')

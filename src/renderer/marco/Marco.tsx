@@ -22,6 +22,7 @@ import { PanelConsolas, SenalConsolas } from './Consolas'
 import { useEscucharDemo } from './demo/estadoDemo'
 import { FinDemo } from './demo/FinDemo'
 import { GuiaDemo } from './demo/GuiaDemo'
+import { RetomarDemo } from './demo/RetomarDemo'
 import { UsoEnLaBarra } from './Uso'
 
 const SIN_PREGUNTAS = { sinResponder: 0, frenan: 0 }
@@ -897,9 +898,10 @@ export function Marco({ children }: { children: ReactNode }) {
       <ConfirmacionesDePlugins />
       <Ajustes />
       <ConfirmarCierre />
-      {/* La demo de la primera vez (frente Demo): el globo encima de todo y su cuadro final. */}
+      {/* La demo de la primera vez (frente Demo): el globo encima de todo, su cuadro final y el de retomar. */}
       <GuiaDemo />
       <FinDemo />
+      <RetomarDemo />
     </div>
   )
 }

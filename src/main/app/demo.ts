@@ -1,13 +1,24 @@
 // La demo de la primera vez (frente Demo, D-264, D-269): un guía que mira lo que ya pasa en Iridium y mueve el globo.
 // No crea, no conversa ni contesta por la persona: adopta el proyecto que ella crea con Nuevo proyecto (le pone la
 // marca en la ficha y el modelo barato), mira sus turnos y sus preguntas y avanza la máquina de pasos (`core/demo.ts`).
-// DE-I1 es la demo en vivo; la grabada, los cortes y retomar llegan con DE-I2.
+// DE-I1 es la demo en vivo; DE-I2 suma la versión grabada (sin IA, con la panadería de ejemplo), los cortes mientras
+// la IA trabaja (la conexión, el uso, 4 minutos sin lo esperado) y retomar después de cerrar Iridium.
 import { join, relative, resolve } from 'node:path'
-import type { EstadoDemo } from '../../compartido/demo'
-import type { AjusteIa, EstadoMotor, PendientesProyecto } from '../../compartido/puente'
-import { avanzarDemo, elegirModeloDemo, type HechoDemo } from '../core/demo'
+import type { CorteDemo, EstadoDemo, ModoDemo } from '../../compartido/demo'
+import {
+  type AjusteIa,
+  type EstadoMotor,
+  MODELO_GRABADA,
+  type PendientesProyecto,
+} from '../../compartido/puente'
+import { avanzarDemo, corteDeTurno, elegirModeloDemo, type HechoDemo, iaConCorte } from '../core/demo'
+import type { FinDeTrabajo } from '../core/sonido'
 import type { ArchivoDemo, DatosDemo } from '../infra/demo'
 import { escribirMetadatos, leerTextoMetadatos } from '../infra/escritura'
+import { escribirPaginaGrabada, escribirPreguntasGrabadas, type Numerar } from '../motor/grabado'
+
+/** Cuánto se espera lo que tiene que dejar la IA antes de «Está tardando más de lo normal» (`ux.md` › Estados). */
+export const TARDA_MS = 4 * 60_000
 
 export interface DependenciasDemo {
   archivo: ArchivoDemo
@@ -20,16 +31,35 @@ export interface DependenciasDemo {
   existe: (archivo: string) => Promise<boolean>
   alCambio: (e: EstadoDemo) => void
   registrar: (t: string) => void
+  /** Detiene la IA del proyecto si trabaja (pasar a la grabada). */
+  detener: (ruta: string) => Promise<void>
+  /** El número que sigue de las preguntas del proyecto, del numerador de Iridium. */
+  numerar?: Numerar
+  /** Cuánto esperar antes de «tardando» (en las pruebas, menos). */
+  tardaMs?: number
 }
 
 export class Demo {
   private datos: DatosDemo | null = null
   private cola: Promise<unknown> = Promise.resolve()
+  /** El corte de ahora (no se guarda: al reabrir Iridium, la demo retoma sin él). */
+  private corte: CorteDemo | null = null
+  /** El reloj de «tardando», mientras la IA trabaja en los pasos 4 y 6. */
+  private reloj: NodeJS.Timeout | null = null
 
   constructor(private readonly d: DependenciasDemo) {}
 
   private async leer(): Promise<DatosDemo> {
-    this.datos ??= await this.d.archivo.leer()
+    if (this.datos) return this.datos
+    const leidos = await this.d.archivo.leer()
+    // Al abrir Iridium con la IA a medio trabajar en el paso 4, ese turno ya no sigue: vuelve al 3 (se cita de nuevo la
+    // ficha) y se miran las preguntas, por si llegaron antes de cerrar. En el 6, el globo ya pide Continuar.
+    const e = leidos.enCurso
+    this.datos = e?.paso === 4 ? { ...leidos, enCurso: { ...e, paso: 3 } } : leidos
+    if (e?.paso === 4 && e.ruta) {
+      const ruta = e.ruta
+      setTimeout(() => void this.revisar(ruta).catch(() => {}), 0)
+    }
     return this.datos
   }
 
@@ -43,13 +73,39 @@ export class Demo {
   async estado(): Promise<EstadoDemo> {
     const d = await this.leer()
     const { modelo, modelos } = elegirModeloDemo(this.d.motor())
-    return { ofrecida: d.ofrecida, enCurso: d.enCurso, modelo, modelos }
+    return { ofrecida: d.ofrecida, enCurso: d.enCurso, corte: this.corte, modelo, modelos }
   }
 
   private async guardar(d: DatosDemo): Promise<void> {
+    // Fuera de los pasos con IA, o en la grabada, no hay reloj ni corte.
+    const paso = d.enCurso?.paso ?? 0
+    if (!d.enCurso || d.enCurso.modo === 'grabada' || (paso !== 4 && paso !== 6)) {
+      this.pararReloj()
+      this.corte = null
+    } else if (paso !== this.datos?.enCurso?.paso) this.pararReloj()
     this.datos = d
     await this.d.archivo.guardar(d)
     this.d.alCambio(await this.estado())
+  }
+
+  private pararReloj(): void {
+    if (this.reloj) clearTimeout(this.reloj)
+    this.reloj = null
+  }
+
+  /** Empieza (o vuelve a empezar) los 4 minutos; al cumplirse sin lo esperado, el corte «tardando». */
+  private correrReloj(): void {
+    this.pararReloj()
+    this.reloj = setTimeout(() => {
+      this.reloj = null
+      void this.enCola(async () => {
+        const e = (await this.leer()).enCurso
+        if (!e || !iaConCorte(e) || this.corte) return
+        this.d.registrar(`Demo: tarda más de lo normal en el paso ${e.paso}`)
+        this.corte = { tipo: 'tardando' }
+        this.d.alCambio(await this.estado())
+      })
+    }, this.d.tardaMs ?? TARDA_MS)
   }
 
   /** La ruta del proyecto de la demo en curso, o null. */
@@ -57,17 +113,25 @@ export class Demo {
     return (await this.leer()).enCurso?.ruta ?? null
   }
 
-  /** Ver la demo: guarda el paso 1 sin carpeta (D-269 › 1); el proyecto lo crea la persona. */
-  empezar(modelo: string | null): Promise<EstadoDemo> {
+  /**
+   * Ver la demo: guarda el paso 1 sin carpeta (D-269 › 1); el proyecto lo crea la persona. La versión grabada no
+   * necesita una IA: su proyecto va con el modelo `grabada:demo`.
+   */
+  empezar(modelo: string | null, modo: ModoDemo = 'vivo'): Promise<EstadoDemo> {
     return this.enCola(async () => {
       const { modelos, modelo: recomendado } = elegirModeloDemo(this.d.motor())
-      const elegido = modelos.find((m) => m.id === modelo) ?? recomendado
+      const elegido =
+        modo === 'grabada'
+          ? { id: MODELO_GRABADA, esfuerzo: null }
+          : (modelos.find((m) => m.id === modelo) ?? recomendado)
       if (!elegido) throw new Error('No hay una IA con sesión para la demo.')
       this.d.registrar(`Demo: empieza con ${elegido.id}`)
+      this.corte = null
       await this.guardar({
         ofrecida: true,
         enCurso: {
           paso: 1,
+          modo,
           ruta: null,
           modelo: elegido.id,
           esfuerzo: elegido.esfuerzo,
@@ -88,12 +152,83 @@ export class Demo {
     })
   }
 
-  /** Terminar o saltar con Quedármelo: el proyecto queda como uno más, con su marca. */
+  /**
+   * Terminar o saltar con Quedármelo: el proyecto queda como uno más, con su marca. Si iba con la versión grabada,
+   * vuelve al modelo de siempre: con ella no se puede seguir trabajando.
+   */
   terminar(): Promise<void> {
     return this.enCola(async () => {
       const d = await this.leer()
-      if (d.enCurso) this.d.registrar(`Demo: termina en el paso ${d.enCurso.paso}`)
+      const e = d.enCurso
+      if (e) this.d.registrar(`Demo: termina en el paso ${e.paso}`)
+      if (e?.ruta && e.modo === 'grabada') await this.d.ajustar(e.ruta, { modelo: null, esfuerzo: null })
       await this.guardar({ ofrecida: true, enCurso: null })
+    })
+  }
+
+  /**
+   * Un turno del proyecto de la demo terminó (`alTerminar` de las conversaciones). Con error mientras la IA trabaja
+   * (pasos 4 y 6, en vivo), el corte: el uso agotado o la conexión. Uno que termina bien sin lo esperado deja correr el
+   * reloj; uno detenido no corta nada.
+   */
+  async terminoTurno(ruta: string, fin: FinDeTrabajo): Promise<void> {
+    if ((await this.ruta()) !== ruta) return
+    await this.enCola(async () => {
+      const e = (await this.leer()).enCurso
+      if (!e) return
+      const corte = corteDeTurno(e, fin)
+      if (!corte) return
+      this.pararReloj()
+      this.corte = corte
+      this.d.registrar(`Demo: corte (${corte.tipo}) en el paso ${e.paso}`)
+      this.d.alCambio(await this.estado())
+    })
+  }
+
+  /** Reintentar después de un corte: en el paso 4 vuelve al 3, que cita de nuevo la ficha; en el 6, Continuar. */
+  reintentar(): Promise<void> {
+    return this.enCola(async () => {
+      const d = await this.leer()
+      const e = d.enCurso
+      this.corte = null
+      if (!e) return
+      if (e.paso === 4) await this.guardar({ ...d, enCurso: { ...e, paso: 3 } })
+      else this.d.alCambio(await this.estado())
+    })
+  }
+
+  /** Esperar otros 4 minutos. */
+  esperar(): Promise<void> {
+    return this.enCola(async () => {
+      if (this.corte?.tipo !== 'tardando') return
+      this.corte = null
+      this.correrReloj()
+      this.d.alCambio(await this.estado())
+    })
+  }
+
+  /**
+   * Seguir con la versión grabada (desde un corte o «tardando»): detiene la IA, deja el proyecto con la grabada y
+   * escribe lo que la IA habría dejado hasta ese paso, con la panadería de ejemplo: en el 4, la propuesta y las dos
+   * preguntas; en el 6, la página según lo contestado y la prueba. No se vuelve a la IA real en la misma demo.
+   */
+  grabada(): Promise<void> {
+    return this.enCola(async () => {
+      const d = await this.leer()
+      const e = d.enCurso
+      if (!e) return
+      this.pararReloj()
+      this.corte = null
+      this.d.registrar(`Demo: sigue con la versión grabada desde el paso ${e.paso}`)
+      if (e.ruta) {
+        await this.d.detener(e.ruta).catch(() => {})
+        await this.d.ajustar(e.ruta, { modelo: MODELO_GRABADA, esfuerzo: null })
+        if (e.paso === 4) await escribirPreguntasGrabadas(e.ruta, this.d.numerar)
+        if (e.paso === 6) await escribirPaginaGrabada(e.ruta, this.d.numerar, e.preguntas)
+      }
+      await this.guardar({ ...d, enCurso: { ...e, modo: 'grabada', modelo: MODELO_GRABADA, esfuerzo: null } })
+      const ruta = e.ruta
+      if (ruta) setTimeout(() => void this.revisar(ruta).catch(() => {}), 0)
     })
   }
 
@@ -136,10 +271,12 @@ export class Demo {
     })
   }
 
-  /** Empezó un turno en un proyecto. */
+  /** Empezó un turno en un proyecto (llega con cada cambio mientras trabaja). En vivo, en los pasos 4 y 6, el reloj. */
   async turno(ruta: string): Promise<void> {
     if ((await this.ruta()) !== ruta) return
     await this.hecho({ tipo: 'turno', ruta })
+    const e = (await this.leer()).enCurso
+    if (e && iaConCorte(e) && !this.reloj && !this.corte) this.correrReloj()
   }
 
   /** Cambiaron los documentos de un proyecto, o se contestó una pregunta: se releen sus preguntas abiertas. */

@@ -20,6 +20,7 @@ import {
   type Entrada,
   type EstadoMotor,
   esDeCodex,
+  esDeGrabada,
   type FichaSesion,
   type PedidoSeguir,
   type PreguntaNueva,
@@ -588,7 +589,10 @@ export class Conversaciones {
           : p.iaAvance
             ? p.iaAvance === 'codex'
             : esDeCodex((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
-      const capacidades = conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor
+      // La versión grabada de la demo (DE-I2) no necesita sesión de Claude ni tiene comandos: va por su modelo.
+      const grabada =
+        opciones.motivo !== 'avance' && esDeGrabada((await this.d.ajuste?.(ruta).catch(() => null))?.modelo)
+      const capacidades = conCodex || grabada ? { ...delMotor, comandos: false, escondidos: {} } : delMotor
       // Un comando escondido no se manda (D-168): la ventana ya lo frenó y dijo dónde está eso en Iridium.
       if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return
       let reiniciar = false
@@ -631,7 +635,7 @@ export class Conversaciones {
       const texto = pedido.texto?.trim() || (pedidos.length ? '' : MENSAJE_SEGUI)
       // Sin sesión iniciada en Claude Code no se abre nada (F-5): el aviso dice cómo y Reintentar lo vuelve a mandar.
       // Con Codex no hace falta la sesión de Claude (T-228): si falta la suya, lo dice su turno.
-      if (!p.sesion && !conCodex && this.d.motorListo) {
+      if (!p.sesion && !conCodex && !grabada && this.d.motorListo) {
         const estado = await this.d.motorListo()
         if (estado.tipo === 'sin-sesion' || estado.tipo === 'falla') {
           const reintentar = pedido.texto?.trim() || null

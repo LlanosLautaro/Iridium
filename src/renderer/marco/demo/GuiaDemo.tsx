@@ -2,7 +2,9 @@
 // `data-demo` del paso), y la bolita que recorre el borde de eso (T-191, T-201). Vive en el marco, encima de todo; la
 // máquina de pasos está en el proceso principal y llega por `usarDemo`. Al entrar a un paso hace lo que la demo muestra:
 // el paso 3 cita la ficha Demo en la conversación del proyecto (la manda la persona, D-196) y la vuelta (8 a 11) abre
-// cada sección. Si la marca no está a la vista, el globo va a la esquina con Volver.
+// cada sección. Si la marca no está a la vista, el globo va a la esquina con Volver. Con la IA trabajando (pasos 4 y 6)
+// la demo puede cortarse o tardar: el globo lo dice y ofrece la versión grabada (DE-I2), que en el paso 3 trae escrita
+// la idea de ejemplo.
 import {
   type CSSProperties,
   Fragment,
@@ -13,12 +15,13 @@ import {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { MARCAS_DEMO, PASOS_DEMO, parteDe, SECCION_DEMO } from '../../../compartido/demo'
+import { IDEA_GRABADA, MARCAS_DEMO, PASOS_DEMO, parteDe, SECCION_DEMO } from '../../../compartido/demo'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
+import { cuandoSera } from '../../ui/tiempo'
 import { usarDemo } from './estadoDemo'
-import { partesConNegrita, TEXTOS_DEMO } from './textos'
+import { partesConNegrita, TEXTOS_DEMO, TEXTOS_GRABADA, textoCorte } from './textos'
 
 type Lado = 'derecha' | 'izquierda' | 'abajo' | 'arriba'
 
@@ -38,6 +41,8 @@ const LADOS: Record<number, Lado[]> = {
 }
 
 const ANCHO = 300
+/** Con un corte, más ancho: lleva dos botones largos (piezas.css › PZ-18). */
+const ANCHO_CORTE = 400
 const SEPARACION = 14
 const MARGEN = 8
 /** La punta queda a esta altura del borde del globo (piezas.css › PZ-18). */
@@ -66,25 +71,26 @@ export function ubicarGlobo(
   lados: Lado[],
   ancho = innerWidth,
   altoV = innerHeight,
+  anchoGlobo = ANCHO,
 ): Lugar {
   const dentro = (v: number, min: number, max: number) => Math.max(min, Math.min(v, max))
   const propuesta = (lado: Lado): Omit<Lugar, 'puntaEn'> & { entra: boolean } => {
     if (lado === 'derecha' || lado === 'izquierda') {
-      const left = lado === 'derecha' ? r.right + SEPARACION : r.left - SEPARACION - ANCHO
+      const left = lado === 'derecha' ? r.right + SEPARACION : r.left - SEPARACION - anchoGlobo
       const top = dentro(r.top + r.height / 2 - ALTURA_PUNTA, MARGEN, altoV - alto - MARGEN)
-      return { left, top, punta: PUNTA[lado], entra: left >= MARGEN && left + ANCHO <= ancho - MARGEN }
+      return { left, top, punta: PUNTA[lado], entra: left >= MARGEN && left + anchoGlobo <= ancho - MARGEN }
     }
     const top = lado === 'abajo' ? r.bottom + SEPARACION : r.top - SEPARACION - alto
-    const left = dentro(r.left, MARGEN, ancho - ANCHO - MARGEN)
+    const left = dentro(r.left, MARGEN, ancho - anchoGlobo - MARGEN)
     return { left, top, punta: PUNTA[lado], entra: top >= MARGEN && top + alto <= altoV - MARGEN }
   }
   const elegido = lados.map(propuesta).find((p) => p.entra) ?? propuesta(lados[0] ?? 'derecha')
-  const left = dentro(elegido.left, MARGEN, ancho - ANCHO - MARGEN)
+  const left = dentro(elegido.left, MARGEN, ancho - anchoGlobo - MARGEN)
   const top = dentro(elegido.top, MARGEN, altoV - alto - MARGEN)
   const deCostado = elegido.punta === 'izquierda' || elegido.punta === 'derecha'
   const puntaEn = deCostado
     ? dentro(r.top + r.height / 2 - top - 5, 12, alto - 24)
-    : dentro(r.left + Math.min(r.width / 2, 34) - left - 5, 12, ANCHO - 24)
+    : dentro(r.left + Math.min(r.width / 2, 34) - left - 5, 12, anchoGlobo - 24)
   return { left, top, punta: elegido.punta, puntaEn }
 }
 
@@ -222,10 +228,14 @@ const seccionDelPaso = (paso: number) => SECCION_DEMO[paso] ?? 'pendientes'
 export function GuiaDemo() {
   const demo = usarDemo((s) => s.demo)
   const fin = usarDemo((s) => s.fin)
+  const retomar = usarDemo((s) => s.retomar)
   const abrirFin = usarDemo((s) => s.abrirFin)
   const enCurso = demo?.enCurso ?? null
   const paso = enCurso?.paso ?? 0
   const ruta = enCurso?.ruta ?? null
+  const grabada = enCurso?.modo === 'grabada'
+  const corte = demo?.corte ?? null
+  const escribir = usarEstado((s) => s.escribir)
   const abrirProyecto = usarEstado((s) => s.abrirProyecto)
   const irASeccion = usarEstado((s) => s.irASeccion)
   const irA = usarEstado((s) => s.irA)
@@ -242,11 +252,15 @@ export function GuiaDemo() {
     if (!ruta || paso < 3) return
     abrirProyecto(ruta)
     irASeccion(ruta, seccionDelPaso(paso))
-    if (paso === 3) citar(ruta, CITA_DEMO)
-  }, [enCurso, paso, ruta, abrirProyecto, citar, irASeccion])
+    if (paso === 3) {
+      citar(ruta, CITA_DEMO)
+      // La versión grabada trae escrita la idea de ejemplo: la persona solo toca Enviar.
+      if (grabada) escribir(ruta, IDEA_GRABADA)
+    }
+  }, [enCurso, paso, ruta, grabada, abrirProyecto, citar, escribir, irASeccion])
 
   const buscar = useCallback(() => buscarMarca(paso), [paso])
-  const activo = enCurso !== null && !fin
+  const activo = enCurso !== null && !fin && !retomar
   const { el, r } = useMedida(buscar, activo)
   const globo = useRef<HTMLElement>(null)
   const [alto, setAlto] = useState(160)
@@ -273,14 +287,16 @@ export function GuiaDemo() {
   ).el
 
   if (!enCurso || !activo) return null
-  const texto = TEXTOS_DEMO[paso]
+  const texto = corte
+    ? textoCorte(corte, corte.tipo === 'agotado' && corte.libera ? cuandoSera(corte.libera) : null)
+    : ((grabada ? TEXTOS_GRABADA[paso] : undefined) ?? TEXTOS_DEMO[paso])
   if (!texto) return null
   const { parte, n, de } = parteDe(paso)
   const enLinea = enPagina !== null && r !== null
   const lugar: Lugar | null = enLinea
     ? { left: 0, top: 0, punta: 'abajo', puntaEn: 28 }
     : r
-      ? ubicarGlobo(r, alto, LADOS[paso] ?? ['derecha'])
+      ? ubicarGlobo(r, alto, LADOS[paso] ?? ['derecha'], innerWidth, innerHeight, corte ? ANCHO_CORTE : ANCHO)
       : null
   const estilo = (
     enLinea
@@ -307,11 +323,19 @@ export function GuiaDemo() {
     }
   }
   const abrirPagina = async () => setAviso(await window.iridium.demoAbrirPagina())
+  const aLaGrabada = () => void window.iridium.demoGrabada()
+  const clase = [
+    'globo-guia',
+    enLinea && 'en-linea',
+    corte && (corte.tipo === 'tardando' ? 'tarda' : 'corte'),
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   const elGlobo = (
     <section
       ref={globo}
-      className={enLinea ? 'globo-guia en-linea' : 'globo-guia'}
+      className={clase}
       data-punta={lugar?.punta ?? undefined}
       data-demo-globo={paso}
       data-demo-ubicado={lugar ? 'si' : 'esquina'}
@@ -319,6 +343,7 @@ export function GuiaDemo() {
       aria-label={`Demo, ${parte.toLowerCase()}, paso ${n} de ${de}`}
     >
       <div className="cab-globo">
+        {corte && <Icono nombre={corte.tipo === 'tardando' ? 'espera' : 'error'} />}
         <b>{parte}</b> · {n} de {de}
         <span className="puntos-pasos" aria-hidden="true">
           {Array.from({ length: de }, (_, i) => (
@@ -335,13 +360,16 @@ export function GuiaDemo() {
           <ConNegrita texto={d} />
         </p>
       ))}
-      {paso === 6 && trabajando && (
+      {grabada && paso >= 3 && paso <= 7 && !corte && (
+        <span className="trabajando">Versión grabada · no gasta · con una idea de ejemplo</span>
+      )}
+      {paso === 6 && trabajando && !grabada && !corte && (
         <span className="trabajando" role="status">
           <Icono nombre="sync" gira />
           La IA está trabajando
         </span>
       )}
-      {!lugar && (
+      {!lugar && !corte && (
         <p>
           <ConNegrita texto="Lo que sigue está en otra pantalla: toca **Volver**." />
         </p>
@@ -356,9 +384,32 @@ export function GuiaDemo() {
           Saltar la demo
         </button>
         <span className="derecha">
-          {!lugar && (
+          {!lugar && !corte && (
             <button type="button" className="boton secundario chico" onClick={volver}>
               Volver
+            </button>
+          )}
+          {corte?.tipo === 'conexion' && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={() => void window.iridium.demoReintentar()}
+            >
+              Reintentar
+            </button>
+          )}
+          {corte?.tipo === 'tardando' && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={() => void window.iridium.demoEsperar()}
+            >
+              Esperar
+            </button>
+          )}
+          {corte && (
+            <button type="button" className="boton principal chico" data-demo="grabada" onClick={aLaGrabada}>
+              Seguir con la versión grabada
             </button>
           )}
           {paso === 7 && (

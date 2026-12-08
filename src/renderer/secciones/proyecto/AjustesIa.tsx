@@ -9,6 +9,7 @@ import {
   type ContextoConversacion,
   type Esfuerzo,
   esDeCodex,
+  esDeGrabada,
   type ModeloIa,
   modelosDelMotor,
 } from '../../../compartido/puente'
@@ -93,6 +94,16 @@ export function ModeloYEsfuerzo({
   const [ajuste, cambiar] = useAjuste(ruta)
   // Sin Claude Code listo quedan los de Codex, si tiene sesión (T-228).
   const modelos = modelosDelMotor(motor)
+  // El proyecto de la demo con la versión grabada (DE-I2): no hay modelo que elegir; lo pone y lo saca la demo.
+  if (esDeGrabada(ajuste.modelo))
+    return (
+      <div className="ajustes-ia">
+        <span className="ajustes-ia-grabada" title="La versión grabada de la demo: no usa una IA ni gasta">
+          <Icono nombre="atomo" />
+          Versión grabada
+        </span>
+      </div>
+    )
   if (modelos.length === 0) return null
   const deClaude = modelos.filter((m) => m.motor !== 'codex')
   const deCodex = modelos.filter((m) => m.motor === 'codex')

@@ -9,6 +9,8 @@ import { escribirAtomico, leerDatos } from './escritura'
 
 const EnCurso = z.object({
   paso: z.number().int().min(1).max(11),
+  // Las de DE-I1 no lo tenían: eran en vivo.
+  modo: z.enum(['vivo', 'grabada']).catch('vivo'),
   ruta: z.string().nullable(),
   modelo: z.string().nullable(),
   esfuerzo: z.enum(ESFUERZOS).nullable().catch(null),

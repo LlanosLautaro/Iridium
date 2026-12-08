@@ -20,10 +20,14 @@ export interface ModeloDemo {
   barato: boolean
 }
 
+/** En vivo, con una IA de verdad; o la versión grabada, sin IA, con la idea de ejemplo (la panadería, DE-I2). */
+export type ModoDemo = 'vivo' | 'grabada'
+
 /** La demo a medio hacer (`demo.json` › `enCurso`). */
 export interface DemoEnCurso {
   /** 1 a 11. */
   paso: number
+  modo: ModoDemo
   /** La carpeta del proyecto que creó la persona; null hasta el paso 2. */
   ruta: string | null
   modelo: string | null
@@ -36,10 +40,21 @@ export interface DemoEnCurso {
   prueba: string | null
 }
 
+/**
+ * Lo que cortó la demo en vivo mientras la IA trabaja (pasos 4 y 6, `ux.md` › Estados): la conexión (o un error de la
+ * IA), el uso agotado, o 4 minutos sin lo esperado. En los tres se puede seguir con la versión grabada.
+ */
+export type CorteDemo =
+  | { tipo: 'conexion'; ia: 'claude' | 'codex' }
+  | { tipo: 'agotado'; ia: 'claude' | 'codex'; libera: number | null }
+  | { tipo: 'tardando' }
+
 export interface EstadoDemo {
   /** Ya se ofreció sola en esta PC (D-261): el cartel no vuelve a aparecer solo. */
   ofrecida: boolean
   enCurso: DemoEnCurso | null
+  /** El corte de ahora; se va al reintentar, al esperar o al pasar a la grabada. No se guarda: al reabrir, no está. */
+  corte: CorteDemo | null
   /** El modelo recomendado; null sin sesión de ninguna IA. */
   modelo: ModeloDemo | null
   /** Los que se pueden elegir con Cambiar, el recomendado primero dentro de su IA. */
@@ -78,3 +93,9 @@ export function parteDe(paso: number): { parte: string; n: number; de: number } 
     ? { parte: 'Tu primer proyecto', n: paso, de: PASOS_PRIMERA_PARTE }
     : { parte: 'Conocer Iridium', n: paso - PASOS_PRIMERA_PARTE, de: PASOS_DEMO - PASOS_PRIMERA_PARTE }
 }
+
+/** La idea de ejemplo de la versión grabada: el paso 3 la deja escrita en el compositor (`ux.md` › Estados). */
+export const IDEA_GRABADA = 'Una página para la panadería de mi barrio'
+
+/** Los pasos donde trabaja la IA y la demo puede cortarse o tardar. */
+export const PASOS_CON_IA = [4, 6] as const

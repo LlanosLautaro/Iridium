@@ -1,8 +1,9 @@
 // Las reglas de la demo (frente Demo, D-264 y sus ajustes de D-269): elegir el modelo entre los que hay y la máquina de
 // pasos. Puras: reciben lo que pasó y devuelven el estado nuevo; `app/demo.ts` mira el disco y las conversaciones.
-import type { DemoEnCurso, ModeloDemo } from '../../compartido/demo'
+import type { CorteDemo, DemoEnCurso, ModeloDemo } from '../../compartido/demo'
 import { PASOS_DEMO } from '../../compartido/demo'
 import { type EstadoMotor, esDeCodex, type ModeloIa, modelosDelMotor } from '../../compartido/puente'
+import type { FinDeTrabajo } from './sonido'
 
 /** Las familias baratas de cada IA, en orden de preferencia (D-261): se busca en el id o en el nombre, sin mayúsculas. */
 export const FAMILIAS_BARATAS = { claude: ['haiku'], codex: ['luna', 'mini', 'nano'] } as const
@@ -130,4 +131,20 @@ function conPreguntas(e: DemoEnCurso, lista: readonly PreguntaDemo[]): DemoEnCur
     return sigue ? e : { ...e, paso: 8 }
   }
   return e
+}
+
+/** La demo está en un paso donde la IA de verdad trabaja (4 y 6, en vivo): ahí puede cortarse o tardar. */
+export function iaConCorte(e: DemoEnCurso): boolean {
+  return e.modo === 'vivo' && e.ruta !== null && (e.paso === 4 || e.paso === 6)
+}
+
+/**
+ * El corte que deja un turno terminado (`ux.md` › Estados): con error mientras la IA trabaja, el uso agotado (con la
+ * hora en que vuelve) o la conexión (cualquier otro error: Reintentar). Bien o detenido, ninguno.
+ */
+export function corteDeTurno(e: DemoEnCurso, fin: FinDeTrabajo): CorteDemo | null {
+  if (!iaConCorte(e) || fin.resultado !== 'error') return null
+  const ia = fin.codex || esDeCodex(e.modelo) ? 'codex' : 'claude'
+  if (fin.agotado) return { tipo: 'agotado', ia, libera: fin.agotado.libera }
+  return { tipo: 'conexion', ia }
 }

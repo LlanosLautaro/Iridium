@@ -1092,6 +1092,8 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (texto) => s.registro.escribir(texto),
     // El sonido al terminar (T-52, D-183): la ventana lo toca; acá se decide si toca.
     alTerminar: (ruta, fin) => {
+      // En el proyecto de la demo, un turno con error es un corte (DE-I2).
+      void demo.terminoTurno(ruta, fin).catch(() => {})
       // Sin uso, el avance solo espera a que se libere en vez de seguir abriendo sesiones que fallan (D-194).
       if (fin.agotado) avance.sinUso(ruta, fin.agotado.libera, fin.agotado.codex ? 'codex' : 'claude')
       if (fin.codex) void refrescarCodex()
@@ -1128,17 +1130,29 @@ export function registrarPuente(s: Servicios): Puente {
       ),
     alCambio: (e) => enviar(CANALES.demoCambio, e),
     registrar: (t) => s.registro.escribir(t),
+    detener: (ruta) => conversaciones.detener(ruta),
+    ...(s.numeros ? { numerar: (ruta: string) => darNumero(s.numeros?.carpeta ?? '', ruta, 'Q') } : {}),
+    // En las pruebas, «tardando» llega antes (IRIDIUM_DEMO_TARDA_MS).
+    ...(Number(process.env.IRIDIUM_DEMO_TARDA_MS) > 0
+      ? { tardaMs: Number(process.env.IRIDIUM_DEMO_TARDA_MS) }
+      : {}),
   })
   ipcMain.handle(CANALES.demoEstado, () => demo.estado())
-  ipcMain.handle(CANALES.demoEmpezar, async (_, modelo: unknown) => {
-    await motorListo()
+  ipcMain.handle(CANALES.demoEmpezar, async (_, modelo: unknown, modo: unknown) => {
+    const elegido = z.enum(['vivo', 'grabada']).parse(modo ?? 'vivo')
+    // La grabada no espera a la IA: anda sin sesión.
+    if (elegido === 'vivo') await motorListo()
     return demo.empezar(
       z
         .string()
         .nullable()
         .parse(modelo ?? null),
+      elegido,
     )
   })
+  ipcMain.handle(CANALES.demoGrabada, () => demo.grabada())
+  ipcMain.handle(CANALES.demoReintentar, () => demo.reintentar())
+  ipcMain.handle(CANALES.demoEsperar, () => demo.esperar())
   ipcMain.handle(CANALES.demoAhoraNo, () => demo.ahoraNo())
   ipcMain.handle(CANALES.demoVio, (_, marca: unknown) => demo.vio(z.literal('nuevo-proyecto').parse(marca)))
   ipcMain.handle(CANALES.demoSiguiente, () => demo.siguiente())

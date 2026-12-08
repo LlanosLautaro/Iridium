@@ -2,7 +2,7 @@
 // pide la ficha Demo, así la prueba automática recorre la demo en vivo entera sin gastar. El primer turno deja la
 // propuesta y dos preguntas sobre la idea; con las dos contestadas, el turno que sigue (Continuar) las procesa, arma la
 // página según lo elegido y deja una prueba con tres casillas. Mira el proyecto, no el texto del mensaje: así anda
-// igual con el primer mensaje que con Continuar. La versión grabada de DE-I2 usa el guion de la corrida de Haiku.
+// igual con el primer mensaje que con Continuar. La versión grabada (`motor/grabado.ts`) tiene su propio guion, el de la corrida de Haiku.
 import { existsSync } from 'node:fs'
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -35,7 +35,7 @@ const PAGINA = `<!doctype html>
 `
 
 /** El bloque de cada `Q-n` de «Preguntas abiertas»: su línea y las de dos espacios que le siguen. */
-function bloques(estado: string): { codigo: string; tipo: string; desde: number; hasta: number }[] {
+export function bloques(estado: string): { codigo: string; tipo: string; desde: number; hasta: number }[] {
   const lineas = estado.split('\n')
   const lista: { codigo: string; tipo: string; desde: number; hasta: number }[] = []
   for (let i = 0; i < lineas.length; i++) {
@@ -49,11 +49,11 @@ function bloques(estado: string): { codigo: string; tipo: string; desde: number;
   return lista
 }
 
-const numeroMayor = (texto: string) =>
+export const numeroMayor = (texto: string) =>
   Math.max(0, ...[...texto.matchAll(/Q-(\d+)/g)].map((m) => Number(m[1])))
 
 /** Agrega líneas al principio de «Preguntas abiertas», en lugar de «(ninguna)». */
-const sumarPreguntas = (estado: string, lineas: string[]) =>
+export const sumarPreguntas = (estado: string, lineas: string[]) =>
   estado.replace(/(## Preguntas abiertas\r?\n)(\(ninguna\)\r?\n)?/, `$1${lineas.join('\n')}\n`)
 
 export async function turnoDemoFalso(carpeta: string): Promise<void> {

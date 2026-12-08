@@ -218,7 +218,8 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
 
 /**
  * La demo (frente Demo, D-261): verla cuando quieras, con el modelo que usaría y lo que gasta. Cierra Ajustes y la
- * guía empieza en Proyectos. Cambiar el modelo y la versión grabada llegan con DE-I3 y DE-I2.
+ * guía empieza en Proyectos. Ver la versión grabada la hace sin IA, con una idea de ejemplo (DE-I2). Cambiar el
+ * modelo llega con DE-I3.
  */
 function FilaDemo() {
   const demo = usarDemo((s) => s.demo)
@@ -227,10 +228,10 @@ function FilaDemo() {
   const [error, setError] = useState<string | null>(null)
   const modelo = demo?.modelo ?? null
   const enCurso = demo?.enCurso ?? null
-  const ver = async () => {
+  const ver = async (modo: 'vivo' | 'grabada') => {
     setError(null)
     try {
-      if (!enCurso) await window.iridium.demoEmpezar(null)
+      if (!enCurso) await window.iridium.demoEmpezar(null, modo)
       cerrarAjustes()
       irA('proyectos')
     } catch (e) {
@@ -256,10 +257,15 @@ function FilaDemo() {
         type="button"
         className="boton secundario chico"
         disabled={!modelo && !enCurso}
-        onClick={() => void ver()}
+        onClick={() => void ver('vivo')}
       >
         {enCurso ? 'Seguir con la demo' : 'Ver la demo'}
       </button>
+      {!enCurso && (
+        <button type="button" className="boton secundario chico" onClick={() => void ver('grabada')}>
+          Ver la versión grabada
+        </button>
+      )}
       {error && (
         <span className="senal rojo" role="alert">
           {error}

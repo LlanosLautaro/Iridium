@@ -213,6 +213,16 @@ export interface OpcionesFalso {
   alNavegador?: (carpeta: string, navegador: boolean) => void
   /** Con qué Windows-MCP se abre cada sesión; null, sin la PC (para las pruebas). */
   alPc?: (carpeta: string, pc: { ejecutable: string } | null) => void
+  /**
+   * Lo que «dice» la IA en cada turno, en lugar de las frases de prueba (la versión grabada de la demo, DE-I2): la
+   * primera, antes de `alTurno`, y la del final.
+   */
+  frases?: (carpeta: string) => Promise<{ inicio: string; final: string }>
+  /**
+   * El texto del mensaje no dispara nada de las pruebas («lento», «falla», «sin red», «subagente»…): la versión grabada
+   * recibe lo que escribe la persona, que puede decir cualquier cosa.
+   */
+  sinDisparadores?: boolean
 }
 
 /** Los estilos que trae Claude Code (los nombres que usa él), como los informa el motor real. */
@@ -512,7 +522,9 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
         ].filter(Boolean)
         return partes.length ? ` Vi ${partes.join(', ')}.` : ''
       }
-      const turno = (texto: string, fotos = 0) => {
+      const turno = (escrito: string, fotos = 0) => {
+        const texto = o.sinDisparadores ? '' : escrito
+        let dichas: { inicio: string; final: string } | null = null
         const ms = /lento/i.test(texto) ? paso * 10 : paso
         const falla = fallaDe(texto)
         const frenteFalso = /\b(?:del|el) frente ([a-z0-9-]+)/i.exec(texto)?.[1] ?? null
@@ -542,13 +554,17 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                   objeto: frenteFalso ? `docs/modulos/${frenteFalso}/estado.md` : 'docs/estado.md',
                   ahora: 'Leyendo',
                 }),
-              () =>
+              async () => {
+                dichas = (await o.frases?.(carpeta)) ?? null
                 emitir({
                   tipo: 'ia',
                   // Con un tono elegido, la IA falsa lo dice: así las pruebas ven que llegó a la sesión (AJ-3).
-                  texto: `Leí \`docs/estado.md\`. Sigo con el **próximo paso**.${tono ? ` (Estilo: ${tono}.)` : ''}`,
+                  texto:
+                    dichas?.inicio ??
+                    `Leí \`docs/estado.md\`. Sigo con el **próximo paso**.${tono ? ` (Estilo: ${tono}.)` : ''}`,
                   cuando: Date.now(),
-                }),
+                })
+              },
               async () => {
                 await o.alTurno?.(carpeta, texto)
                 emitir({
@@ -561,7 +577,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
               () =>
                 emitir({
                   tipo: 'ia',
-                  texto: `Listo: dejé el estado al día.${vio(texto, fotos)}`,
+                  texto: dichas?.final ?? `Listo: dejé el estado al día.${vio(texto, fotos)}`,
                   cuando: Date.now(),
                   final: true,
                 }),

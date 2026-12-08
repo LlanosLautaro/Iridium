@@ -1,6 +1,7 @@
 // El cartel «Un tour por la app» (frente Demo, D-261, R-164): en una PC sin proyectos, en lugar de la grilla vacía, la
 // primera vez. Dice con qué modelo trabaja la demo y cuánto gasta antes de empezar; Cambiar elige otro entre los que
-// hay. Con «Ahora no» o con el primer proyecto ya no vuelve solo. La versión grabada llega con DE-I2.
+// hay. Con «Ahora no» o con el primer proyecto ya no vuelve solo. Ver la versión grabada la hace sin IA, con una idea
+// de ejemplo (DE-I2); sin sesión de ninguna IA es el botón principal.
 import { useState } from 'react'
 import type { ModeloDemo } from '../../../compartido/demo'
 import { usarEstado } from '../../estado'
@@ -18,11 +19,11 @@ export function CartelDemo() {
   const [error, setError] = useState<string | null>(null)
   if (!demo || demo.ofrecida || demo.enCurso) return null
   const modelo = demo.modelos.find((m) => m.id === elegido) ?? demo.modelo
-  const empezar = async () => {
+  const empezar = async (modo: 'vivo' | 'grabada') => {
     setEmpezando(true)
     setError(null)
     try {
-      await window.iridium.demoEmpezar(modelo?.id ?? null)
+      await window.iridium.demoEmpezar(modo === 'vivo' ? (modelo?.id ?? null) : null, modo)
     } catch (e) {
       setError(
         e instanceof Error
@@ -57,7 +58,7 @@ export function CartelDemo() {
           <span className="que-modelo">
             <span>Sin sesión de Claude ni de ChatGPT</span>
             <span className="detalle-cartel">
-              La demo trabaja con una IA de verdad: inicia sesión para verla.
+              Inicia sesión para verla con tu idea, o mira la versión grabada: no usa una IA.
             </span>
           </span>
         )}
@@ -116,9 +117,17 @@ export function CartelDemo() {
           type="button"
           className="boton principal"
           disabled={!modelo || empezando}
-          onClick={() => void empezar()}
+          onClick={() => void empezar('vivo')}
         >
           Ver la demo
+        </button>
+        <button
+          type="button"
+          className={modelo ? 'boton secundario' : 'boton principal'}
+          disabled={empezando}
+          onClick={() => void empezar('grabada')}
+        >
+          Ver la versión grabada
         </button>
         <button
           type="button"

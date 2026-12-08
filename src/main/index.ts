@@ -79,6 +79,7 @@ import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from '
 import { type Puente, registrarPuente } from './ipc/puente'
 import { crearMotorCodex, type MotorCodex, rutaCodex } from './motor/codex'
 import { turnoDemoFalso } from './motor/demo-falsa'
+import { conGrabada, crearMotorGrabado } from './motor/grabado'
 import { crearMotorFalso, crearMotorQueFalla, type Motor } from './motor/motor'
 import { codexDesdeMotor, crearMotorRepartidor } from './motor/repartidor'
 import { crearMotorSdk } from './motor/sdk'
@@ -956,7 +957,17 @@ if (pasarALaInstalada) {
       escritos,
       listaRecordada: new ArchivoListaRecordada(join(carpetaDatos, 'lista-recordada.json')),
       fotos,
-      motor: crearMotor(),
+      // La versión grabada de la demo va con cualquier motor (DE-I2): sin IA, con los números de Iridium.
+      motor: conGrabada(
+        crearMotor(),
+        crearMotorGrabado({
+          numerar: (carpeta) => darNumero(join(carpetaDatos, 'numeros'), carpeta, 'Q'),
+          // En las pruebas, al paso del motor falso.
+          ...(process.env.IRIDIUM_MOTOR === 'falso'
+            ? { pasoMs: Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400 }
+            : {}),
+        }),
+      ),
       // Codex se arma dentro de crearMotor: se lo busca al pedir.
       cuentaCodex: async () => (codex ? await codex.cuenta() : null),
       iniciarSesionCodex: async () => (codex ? await codex.iniciarSesion() : false),
