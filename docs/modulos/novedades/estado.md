@@ -1,7 +1,7 @@
 # Estado del módulo: Novedades
 
 **Tipo:** sección (el changelog de Iridium y de cada proyecto)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/compartido/novedades-proyecto.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/t214-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/t214-novedades-proyecto.spec.ts` · `tests/e2e/nv-calidad.spec.ts`
 
@@ -16,9 +16,10 @@
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
 | 7. Construcción | hecho (NV-I1, NV-I2 y NV-I3 probadas; NV-I3 en Q-445) | este archivo |
 | 8. Calidad | hecho (2026-12-07: lo sin ver para el lector de pantalla, los textos largos que corrían la sección y el cartel, el teclado en Acerca de; ver Calidad) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.11.0, D-182, 2026-12-08) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-08, el frente cerrado** (lo tomó el avance solo): Novedades pasa a operación con la versión 1.11.0 (D-182); llega con el próximo Armar. Toca la ronda de UX de cerrar un frente: T-231.
 **2026-12-07, la calidad del frente** (lo tomó el avance solo): repasé Novedades con una semana cargada, con el teclado y como lo oye un lector de pantalla. Arreglado: un texto largo sin espacios corría la sección de costado (y en el cartel «Mientras no estabas» tapaba **Abrir**); lo sin ver se distinguía solo por el color; los botones «Ver en la Bandeja» se oían todos igual; y en Acerca de, traer «Versiones anteriores» con el teclado dejaba a Escape sin cerrar Ajustes. La UX del frente quedó al día con lo que la sección muestra desde D-309. Nada para probar a mano. Sigue el lanzamiento, que va solo.
 **2026-12-07, NV-I3** (lo tomó el avance solo, T-214, D-309): Novedades de cada proyecto ya no muestra commits. Muestra lo mismo que el cartel «Mientras no estabas», pero de ese proyecto, con todo el ancho y sin irse al tocar Listo: lo que la IA avanzó sola (el frente, el paso, «en paralelo», lo que dejó) y las veces que la app se armó sola, de los últimos 7 días, un día por bloque. Lo que el cartel todavía muestra sale resaltado y con el punto; un paso con preguntas tiene «Ver en la Bandeja». Está en todos los proyectos. Se prueba en Q-445.
 **2026-12-06, NV-I2** (lo tomó el avance solo): cada proyecto con commits tiene la sección Novedades debajo de Diseño, con el punto del acento mientras haya algo sin ver. Lo del avance solo (el robot y «sola») y lo de la otra PC («Otra PC») salen resaltados; lo de tu chat en esta PC entra visto. Un cambio se abre con su mensaje entero y Ver en Git. Abrir la sección deja todo visto para la próxima vez. Se prueba en Q-428.
@@ -40,7 +41,7 @@
 - [x] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola; NV-I3, D-309)
 - [x] Probar Novedades con lo del cartel (T-214, Q-445: todo bien)
 - [x] La calidad del frente (paso 8): el repaso de `08-calidad.md` sobre Novedades (mediano, sola)
-- [ ] Lanzar el frente (paso 9): subir la versión (1.11.0, D-182), cerrarlo y pasarlo a operación (chico, sola)
+- [x] Lanzar el frente (paso 9): subir la versión (1.11.0, D-182), cerrarlo y pasarlo a operación (chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -89,4 +90,5 @@
 **Verificado:** `pnpm typecheck`; `pnpm test` (2.039; fallan por tiempo tres o cuatro con todo junto, distintas en cada tanda, y pasan solas: `plugins-codigo`, `q290` › cambios sin commitear, `t132`, `t174`); las e2e de Novedades y del cartel (`nv-calidad`, `t214`, `q290-novedades`, `ar2-arranque`: 11/11). `pnpm lint`: lo de este cambio, sin errores; marca 58 en archivos que este cambio no tocó (formato de `conversacion.css`, `tools/recorrido.ts` y otros).
 
 ## Próximo paso
-Lanzar el frente (paso 9): subir la versión, cerrarlo y pasarlo a operación (va solo).
+Frente cerrado (2026-12-08, 1.11.0). Lo que salga del uso va a `trabajo.md` con `Frente: Novedades`; el menor de la calidad (en Acerca de, el mensaje entero de un cambio se lee solo al pasar el mouse) entra en la ronda de UX, T-231.
+**Leer antes:** nada.

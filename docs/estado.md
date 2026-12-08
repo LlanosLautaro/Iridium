@@ -48,11 +48,12 @@
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido por proveedor, T-229) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
-| Novedades (`modulos/novedades/estado.md`) | sección | 9. Lanzamiento (la calidad, hecha el 2026-12-07; NV-I3 probada en Q-445) | en curso |
+| Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: la UX aprobada con la marca de internet (Q-451, D-312); el repaso, la lectura del catálogo y la sección para ver, hechos; siguen Instalar, y Publicar y Sacar (solas) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-08, Novedades cerrado (avance solo, 1.11.0):** el changelog de Iridium en Ajustes › Acerca de y la sección Novedades de cada proyecto pasan a operación; llegan con el próximo Armar. Al cerrar un frente toca una ronda de UX de toda la app: T-231, que va sola y antes de la próxima función nueva.
 **2026-12-08, el enjambre se trababa (T-230):** tomaba un paso y nada más. La copia «paridad» de Iridium había quedado a medio borrar con un `.asar` de Electron adentro, que Iridium no lograba borrar nunca: eso colgaba todas las copias de Iridium y el enjambre esperaba detrás. Ahora se borra bien, y una copia que tarda más de 3 minutos se anota y el enjambre sigue con otro paso. Lo ves con la próxima versión: al abrirla, la copia vieja se borra sola y el enjambre toma hasta su tope.
 **2026-12-08, el uso de Codex en la barra (R-185, R-186):** abajo a la derecha, al lado de los medidores de Claude, los de Codex con su nombre; tocándolos, el detalle de las dos. Si Claude no tiene sesión y Codex sí, la señal de Claude va en gris, sin alarma. El modelo preferido por proveedor en Ajustes (R-184) quedó como T-229 en OpenAI.
 **2026-12-08, tres pruebas aprobadas:** la vista previa en los enlaces de Ideas (Q-438), que Codex sabe lo mismo que Claude (Q-441) y Codex en la PC sin Claude (Q-459), todo bien.
@@ -128,5 +129,5 @@
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
 
 ## Próximo paso
-Lo que va solo, en este orden: en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, lanzar el frente (chico); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
+Lo que va solo, en este orden: la ronda de UX de toda la app (T-231, mediano, antes de la próxima función nueva); en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
 **Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y una prueba: lo que dice el enjambre (Q-456).

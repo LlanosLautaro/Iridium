@@ -1189,3 +1189,7 @@ Elegir Fable 5.2 para una tarea dejó ese modelo como el del proyecto, y el avan
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-08 · Origen: pedido del usuario
 El enjambre tomaba un paso y no tomaba más, con seis frentes de Iridium listos para ir solos. La copia «paridad» de Iridium (del 5/12) había quedado a medio borrar con un solo archivo, el `default_app.asar` que trae Electron en `node_modules`; dentro de Iridium un `.asar` se lee como carpeta y su borrado no termina nunca. Cada vez que abría Iridium, la vuelta de las copias intentaba cerrarla y dejaba colgada la fila de copias de Iridium; el enjambre, al abrir la copia de un frente de Iridium, esperaba detrás para siempre.
 Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura de `.asar` (las copias, Eliminar, mover la carpeta de proyectos y el repaso del instalador), y si preparar una copia tarda más de 3 minutos el avance lo anota y sigue con otro paso.
+
+## T-231 — Ronda de UX al cerrar Novedades
+Estado: pendiente · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola
+Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
