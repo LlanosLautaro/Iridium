@@ -105,3 +105,21 @@ export function pieDeLaTienda(l: Extract<LecturaTienda, { tipo: 'ok' }>, hoy: Da
 
 /** La inicial de una app, para el ícono mientras no hay imagen. */
 export const inicialDe = (nombre: string) => (nombre.trim()[0] ?? '?').toLocaleUpperCase('es')
+
+/** En qué va Instalar una app (el evento `tienda:instalando`, `modulos/tienda/ux.md` › La ficha de una app). */
+export type InstalandoTienda =
+  | { id: string; estado: 'bajando'; porcentaje: number | null }
+  | { id: string; estado: 'comprobando' | 'instalando' | 'instalada' | 'cancelada' }
+  | { id: string; estado: 'error'; motivo: string }
+
+/** La señal que reemplaza a Instalar mientras trabaja: «Bajando 42 %», «Comprobando…», «Instalando…». */
+export function textoDeInstalando(e: InstalandoTienda): string | null {
+  if (e.estado === 'bajando') return e.porcentaje === null ? 'Bajando…' : `Bajando ${e.porcentaje} %`
+  if (e.estado === 'comprobando') return 'Comprobando…'
+  if (e.estado === 'instalando') return 'Instalando…'
+  return null
+}
+
+/** Si Instalar está trabajando (y no se puede volver a empezar). */
+export const estaInstalando = (e: InstalandoTienda | undefined): boolean =>
+  e?.estado === 'bajando' || e?.estado === 'comprobando' || e?.estado === 'instalando'

@@ -1,16 +1,19 @@
-// La Tienda (T-182, D-295): los casos de uso de ver. El catálogo con lo que se sabe en esta PC de cada app (si está
-// instalada) y la ficha abierta con su última versión. Instalar, publicar y sacar se suman con sus pantallas
-// (`modulos/tienda/diseno-tecnico.md` › Procesos centrales).
+// La Tienda (T-182, D-295): los casos de uso. El catálogo con lo que se sabe en esta PC de cada app (si está
+// instalada), la ficha abierta con su última versión e Instalar (bajar, comprobar la huella, la marca de internet y
+// correrlo, D-312). Publicar y sacar se suman con sus pantallas (`modulos/tienda/diseno-tecnico.md` › Procesos centrales).
 import { existsSync } from 'node:fs'
+import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AppTienda, FichaTiendaVista, LecturaTienda } from '../../compartido/tienda'
+import type { AppTienda, FichaTiendaVista, InstalandoTienda, LecturaTienda } from '../../compartido/tienda'
 import {
   type AppDelCatalogo,
+  direccionInstalador,
   type FichaTienda,
   partesDeLaInstalada,
+  porcentajeBajado,
   type VersionPublicada,
 } from '../core/tienda'
-import type { CatalogoVisto, LectorTienda } from '../infra/tienda'
+import { type CatalogoVisto, type LectorTienda, motivoDe } from '../infra/tienda'
 
 export type AppEnLaTienda = AppDelCatalogo & {
   /** Si su `.exe` está en `%LOCALAPPDATA%\Programs\<carpeta>\`. */
@@ -122,5 +125,99 @@ export async function leerFichaVista(
     }
   } catch (e) {
     return { tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+/** Lo que necesita Instalar; las pruebas y la Tienda de muestra pasan otro `correr`, `marcar` y `existe`. */
+export interface ParaInstalar {
+  lector: LectorTienda
+  /** `%LOCALAPPDATA%`: la app queda en `Programs\<carpeta>\<exe>`. */
+  localAppData: string
+  /** Dónde baja el instalador (`%TEMP%\iridium-tienda`); se borra al terminar. */
+  temporal: string
+  /** Le pone la marca de internet al instalador (D-312). */
+  marcar: (ruta: string, url: string) => Promise<void>
+  /** Corre el instalador y espera a que termine. */
+  correr: (ruta: string) => Promise<void>
+  existe?: (ruta: string) => boolean
+  /** En qué va (el evento `tienda:instalando`). */
+  avisar: (e: InstalandoTienda) => void
+  /** Cancelar mientras baja (o cerrar Iridium). */
+  senal: AbortSignal
+}
+
+class HuellaDistinta extends Error {}
+class NoQuedo extends Error {}
+
+/** El texto del error de Instalar, como lo dice la ficha (`modulos/tienda/ux.md` › La ficha de una app › Error). */
+function motivoDeInstalar(e: unknown, publica: string): string {
+  if (e instanceof HuellaDistinta) return `El instalador no es el que publicó ${publica}: no se instaló`
+  if (e instanceof NoQuedo)
+    return 'No se instaló: Windows o un antivirus la frenó. Si tienes Smart App Control prendido, Windows no deja instalar apps sin firma'
+  const motivo = motivoDe(e)
+  if (motivo === 'sin internet') return 'Sin internet: para instalarla hace falta conexión'
+  return `No se instaló: ${motivo}`
+}
+
+/**
+ * Instala una app de la Tienda, siempre por tu clic (D-295 › Instalar): lee su última versión de `latest.yml`, baja el
+ * instalador calculando su huella y lo compara con la publicada (si no coincide, lo borra sin correrlo; si se publicó
+ * una versión nueva justo en el medio, reintenta una vez), le pone la marca de internet (D-312), lo corre y mira si
+ * quedó el `.exe` de la app. Cada paso va por `avisar`; termina siempre con `instalada`, `cancelada` o `error`, y
+ * borra el instalador bajado.
+ */
+export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoTienda> {
+  const existe = p.existe ?? existsSync
+  const carpeta = join(p.temporal, id)
+  let publica = 'su autor'
+  const fin = (e: InstalandoTienda) => {
+    p.avisar(e)
+    return e
+  }
+  try {
+    p.avisar({ id, estado: 'bajando', porcentaje: null })
+    const ficha = await p.lector.ficha(id)
+    publica = ficha.publica
+    for (let intento = 0; ; intento++) {
+      const v = await p.lector.version(ficha.versiones)
+      await rm(carpeta, { recursive: true, force: true })
+      await mkdir(carpeta, { recursive: true })
+      const destino = join(carpeta, v.archivo)
+      let ultimo: number | null = null
+      p.avisar({ id, estado: 'bajando', porcentaje: porcentajeBajado(0, v.tamano) })
+      const huella = await p.lector.bajarInstalador(
+        ficha.versiones,
+        v,
+        destino,
+        (bajado) => {
+          const n = porcentajeBajado(bajado, v.tamano)
+          if (n !== ultimo) {
+            ultimo = n
+            p.avisar({ id, estado: 'bajando', porcentaje: n })
+          }
+        },
+        p.senal,
+      )
+      p.avisar({ id, estado: 'comprobando' })
+      if (huella !== v.sha512) {
+        await rm(destino, { force: true })
+        if (intento === 0) continue
+        throw new HuellaDistinta()
+      }
+      if (p.senal.aborted) return fin({ id, estado: 'cancelada' })
+      await p.marcar(destino, direccionInstalador(ficha.versiones, v.archivo))
+      p.avisar({ id, estado: 'instalando' })
+      let fallo: unknown = null
+      await p.correr(destino).catch((e: unknown) => {
+        fallo = e
+      })
+      if (!existe(join(p.localAppData, ...partesDeLaInstalada(ficha)))) throw new NoQuedo(String(fallo ?? ''))
+      return fin({ id, estado: 'instalada' })
+    }
+  } catch (e) {
+    if (p.senal.aborted) return fin({ id, estado: 'cancelada' })
+    return fin({ id, estado: 'error', motivo: motivoDeInstalar(e, publica) })
+  } finally {
+    await rm(carpeta, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined)
   }
 }

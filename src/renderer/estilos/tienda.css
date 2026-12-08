@@ -99,6 +99,14 @@
   align-items: center;
   flex: none;
 }
+/* Instalar trabajando: la señal de en qué va y Cancelar mientras baja (D-312). */
+.ficha-app .progreso {
+  display: inline-flex;
+  gap: var(--esp-2);
+  align-items: center;
+  color: var(--texto-2);
+  font-size: var(--tam-chico);
+}
 .ficha-app h2 {
   margin: 0 0 var(--esp-2);
   font-size: var(--tam-chico);

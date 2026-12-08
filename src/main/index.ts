@@ -15,6 +15,7 @@ import {
   protocol,
   screen,
   session,
+  shell,
   webContents,
 } from 'electron'
 import { CANALES } from '../compartido/puente'
@@ -71,8 +72,8 @@ import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
-import { LectorTienda } from './infra/tienda'
-import { pedirDeMuestra, REPO_MUESTRA } from './infra/tienda-muestra'
+import { correrInstalador, LectorTienda, marcarDeInternet } from './infra/tienda'
+import { abrirDeMuestra, correrDeMuestra, pedirDeMuestra, REPO_MUESTRA } from './infra/tienda-muestra'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -195,14 +196,21 @@ void instalarRepaso(
 )
 
 // La Tienda (T-182, D-295): el catálogo es el de `package.json` › `iridium.tienda` (o `IRIDIUM_TIENDA`); sin él, la
-// sección no aparece. Las pruebas usan uno de muestra en una carpeta (`IRIDIUM_TIENDA_MUESTRA`), sin internet.
-function armarTienda(): { lector: LectorTienda; localAppData: string } | null {
+// sección no aparece. Las pruebas usan uno de muestra en una carpeta (`IRIDIUM_TIENDA_MUESTRA`), sin internet y con un
+// instalador que no es un programa. Instalar baja a `%TEMP%\iridium-tienda` (D-295 › Lo que guarda Iridium).
+function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tienda']> | null {
   const carpeta = join(carpetaDatos, 'tienda')
   const localAppData =
     process.env.IRIDIUM_LOCALAPPDATA ?? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+  const instalar = { localAppData, temporal: join(tmpdir(), 'iridium-tienda'), marcar: marcarDeInternet }
   const muestra = process.env.IRIDIUM_TIENDA_MUESTRA
   if (muestra)
-    return { lector: new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra)), localAppData }
+    return {
+      ...instalar,
+      lector: new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra)),
+      correr: correrDeMuestra(localAppData),
+      abrir: abrirDeMuestra(muestra),
+    }
   let repo = repoDelCatalogo(process.env.IRIDIUM_TIENDA)
   if (!repo)
     try {
@@ -213,7 +221,17 @@ function armarTienda(): { lector: LectorTienda; localAppData: string } | null {
     } catch {
       repo = null
     }
-  return repo ? { lector: new LectorTienda(carpeta, repo), localAppData } : null
+  return repo
+    ? {
+        ...instalar,
+        lector: new LectorTienda(carpeta, repo),
+        correr: correrInstalador,
+        abrir: async (exe) => {
+          const error = await shell.openPath(exe)
+          if (error) throw new Error(error)
+        },
+      }
+    : null
 }
 
 // El control a pedido (T-183): `iridium-control` se lo pide a Iridium por un tubo con nombre al azar, que va en el

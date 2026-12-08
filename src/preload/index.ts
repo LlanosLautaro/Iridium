@@ -21,6 +21,7 @@ import {
   type UsoSuscripcion,
   type VersionNueva,
 } from '../compartido/puente'
+import type { InstalandoTienda } from '../compartido/tienda'
 
 // El tamaño de la ventana (Ctrl+= / Ctrl+-, Defecto 17) en `--zoom`: el ancho mínimo de la app se mide en píxeles de la
 // pantalla, así que al agrandar se achican los paneles en vez de cortarse. Cambiar el zoom cambia el ancho: `resize`.
@@ -229,6 +230,10 @@ const api: ApiIridium = {
   tienda: () => ipcRenderer.invoke(CANALES.tienda),
   fichaTienda: (id) => ipcRenderer.invoke(CANALES.fichaTienda, id),
   imagenTienda: (id, archivo) => ipcRenderer.invoke(CANALES.imagenTienda, id, archivo),
+  instalarTienda: (id) => ipcRenderer.invoke(CANALES.instalarTienda, id),
+  cancelarInstalarTienda: (id) => ipcRenderer.invoke(CANALES.cancelarInstalarTienda, id),
+  alInstalarTienda: (f) => escuchar<InstalandoTienda>(CANALES.tiendaInstalando, f),
+  abrirAppTienda: (id) => ipcRenderer.invoke(CANALES.abrirAppTienda, id),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),
   tipoProyecto: (ruta, tipo) => ipcRenderer.invoke(CANALES.tipoProyecto, ruta, tipo),

@@ -1,19 +1,23 @@
 // La Tienda (T-182, D-295; `modulos/tienda/ux.md` › La Tienda y La ficha de una app; maquetas `tienda.html`,
 // `tienda-vacia.html` y `tienda-app.html`): las apps hechas con Iridium, del catálogo bajado o de lo último visto, y la
-// ficha de cada una con sus capturas en la tira (PZ-19). Lo de afuera se muestra siempre como texto; las imágenes llegan
+// ficha de cada una con sus capturas en la tira (PZ-19) e Instalar (D-312): el botón se vuelve la señal de en qué va,
+// con Cancelar mientras baja, y al terminar «Instalada» con Abrir. Lo de afuera se muestra siempre como texto; las imágenes llegan
 // como `data:` desde el proceso principal (la ventana no carga nada de internet).
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type AppTienda,
+  estaInstalando,
   type FichaTiendaVista,
   inicialDe,
   type LecturaTienda,
   lineaDeVersion,
   pieDeLaTienda,
+  textoDeInstalando,
 } from '../../../compartido/tienda'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
+import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
 
 /** Las imágenes ya bajadas en esta ventana, por `id/archivo` (null: no se pudo). */
 const imagenes = new Map<string, Promise<string | null>>()
@@ -59,8 +63,9 @@ function IconoApp({
   )
 }
 
-function SenalApp({ estado }: { estado: AppTienda['estado'] }) {
-  if (estado === 'instalada') return <span className="senal">Instalada</span>
+function SenalApp({ id, estado }: { id: string; estado: AppTienda['estado'] }) {
+  const recien = usarInstalar((s) => s.porApp[id]?.estado === 'instalada')
+  if (estado === 'instalada' || recien) return <span className="senal">Instalada</span>
   if (estado === 'mas-nueva') return <span className="senal ambar">Necesita una Iridium más nueva</span>
   return null
 }
@@ -152,7 +157,7 @@ function Lista({
                     <span className="titulo-fila">{a.nombre}</span>
                     <span className="detalle">{a.descripcion}</span>
                   </span>
-                  <SenalApp estado={a.estado} />
+                  <SenalApp id={a.id} estado={a.estado} />
                 </button>
               ))}
             </div>
@@ -293,6 +298,30 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
   }, [])
   const f = ficha?.tipo === 'ok' ? ficha : null
   const nombre = f?.nombre ?? app.nombre
+  // Instalar: en qué va (sigue aunque cambies de sección) y, mientras la ficha está a la vista, sin aviso aparte.
+  const paso = usarInstalar((s) => s.porApp[app.id])
+  const ponerMirando = usarInstalar((s) => s.ponerMirando)
+  useEffect(() => {
+    escucharInstalar()
+    ponerMirando(app.id)
+    return () => ponerMirando(null)
+  }, [app.id, ponerMirando])
+  const trabajando = estaInstalando(paso)
+  const instalada = !trabajando && (paso?.estado === 'instalada' || (f?.instalada ?? false))
+  const [errorAbrir, setErrorAbrir] = useState<string | null>(null)
+  // Al terminar, el foco va a lo que queda (Abrir o Instalar de nuevo) para que el teclado no se pierda.
+  const acciones = useRef<HTMLDivElement>(null)
+  const estabaTrabajando = useRef(false)
+  useEffect(() => {
+    if (estabaTrabajando.current && !trabajando)
+      acciones.current?.querySelector<HTMLElement>('[data-foco-instalar]')?.focus()
+    estabaTrabajando.current = trabajando
+  }, [trabajando])
+  const instalarEsta = () => {
+    if (!f) return
+    setErrorAbrir(null)
+    instalarApp(f.id, f.nombre)
+  }
 
   return (
     <section
@@ -325,10 +354,47 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
                   {f && lineaDeVersion(f, new Date())}
                 </span>
               </div>
-              <div className="acciones-app">
-                {f?.instalada && <span className="senal">Instalada</span>}
+              <div className="acciones-app" ref={acciones}>
                 {app.estado === 'mas-nueva' && (
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
+                )}
+                {paso && trabajando && (
+                  <span className="progreso">
+                    <span role="status">{textoDeInstalando(paso)}</span>
+                    {paso.estado === 'bajando' && (
+                      <button
+                        type="button"
+                        className="boton sin-fondo chico"
+                        onClick={() => void window.iridium.cancelarInstalarTienda(app.id)}
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </span>
+                )}
+                {f && instalada && (
+                  <>
+                    <span className="senal">Instalada</span>
+                    <button
+                      type="button"
+                      className="boton secundario"
+                      data-foco-instalar
+                      onClick={() => {
+                        setErrorAbrir(null)
+                        window.iridium
+                          .abrirAppTienda(f.id)
+                          .catch(() => setErrorAbrir(`No se pudo abrir ${f.nombre}.`))
+                      }}
+                    >
+                      Abrir
+                    </button>
+                  </>
+                )}
+                {f?.version && !trabajando && !instalada && app.estado !== 'mas-nueva' && (
+                  <button type="button" className="boton principal" data-foco-instalar onClick={instalarEsta}>
+                    <Icono nombre="bajar" />
+                    Instalar
+                  </button>
                 )}
                 {f && (
                   <Menu boton={<Icono nombre="puntos" />} titulo="Más" claseBoton="boton solo-icono">
@@ -351,10 +417,22 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
                 )}
               </div>
             </div>
-            {error && (
+            {(error ?? errorAbrir) && (
               <p className="senal rojo" role="alert">
-                {error}
+                {error ?? errorAbrir}
               </p>
+            )}
+            {paso?.estado === 'error' && (
+              <div className="recuadro error" role="alert">
+                <Icono nombre="error" />
+                <div className="cuerpo-recuadro">
+                  <strong>{paso.motivo}</strong>
+                  <button type="button" className="boton secundario chico" onClick={instalarEsta}>
+                    <Icono nombre="reintentar" />
+                    Reintentar
+                  </button>
+                </div>
+              </div>
             )}
             {ficha?.tipo === 'error' && (
               <div className="recuadro aviso" role="alert">

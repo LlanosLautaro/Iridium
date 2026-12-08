@@ -7,6 +7,7 @@ import type { ArmadoSinUsarVista, RenglonArranqueVista } from '../../compartido/
 import { type AvisoEjecutar, type AvisoSesion, tarjetaDe, usarEstado } from '../estado'
 import { armarProyecto } from '../secciones/proyecto/ejecutar'
 import { leerPlugins, usarPlugins, verPlugin } from '../secciones/proyecto/plugins'
+import { type AvisoTienda, usarInstalar } from '../secciones/tienda/instalar'
 import { useAnchoConversacion } from '../ui/Divisor'
 import { Icono } from '../ui/Icono'
 import { horaCorta, porQueNo, queDejo } from './arranque'
@@ -300,6 +301,39 @@ function AvisoDeEjecutar({ a }: { a: AvisoEjecutar }) {
   )
 }
 
+/** Instalar desde la Tienda terminó mientras no mirabas su ficha (T-182, W-4): «Alfa quedó instalada» con Abrir. */
+function AvisoDeTienda({ a }: { a: AvisoTienda }) {
+  const quitar = usarInstalar((s) => s.quitarAviso)
+  return (
+    <div
+      className="aviso-flotante"
+      data-estado={a.error ? 'error' : 'ok'}
+      role={a.error ? 'alert' : 'status'}
+    >
+      <Icono nombre={a.error ? 'error' : 'check'} />
+      <b className="t">{a.titulo}</b>
+      <button type="button" className="x" aria-label="Cerrar el aviso" onClick={quitar}>
+        <Icono nombre="x" />
+      </button>
+      {a.detalle && <span className="d">{a.detalle}</span>}
+      {!a.error && (
+        <div className="pie">
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => {
+              quitar()
+              void window.iridium.abrirAppTienda(a.id).catch(() => undefined)
+            }}
+          >
+            Abrir
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 type AvisoDePluginVista = ReturnType<typeof usarPlugins.getState>['avisos'][number]
 
 /**
@@ -518,6 +552,7 @@ export function Avisos() {
   const quitar = usarEstado((s) => s.quitarAviso)
   const deEjecutar = usarEstado((s) => s.avisoEjecutar)
   const dePlugins = usarPlugins((s) => s.avisos)
+  const deTienda = usarInstalar((s) => s.aviso)
   const apagar = usarEstado((s) => (s.apagar.armado && s.apagar.apagaEn !== null) || !!s.apagar.fallo)
   const cerrar = usarEstado((s) => s.cerrarAlTerminar.armado && s.cerrarAlTerminar.apagaEn !== null)
   // A la izquierda de la conversación que esté a la vista (la del proyecto, la general o la de Skills): no tapa el
@@ -547,6 +582,7 @@ export function Avisos() {
     delArranque.length === 0 &&
     armados.length === 0 &&
     !deEjecutar &&
+    !deTienda &&
     dePlugins.length === 0 &&
     !apagar &&
     !cerrar
@@ -563,6 +599,7 @@ export function Avisos() {
         <Aviso key={a.id} a={a} />
       ))}
       {deEjecutar && <AvisoDeEjecutar a={deEjecutar} />}
+      {deTienda && <AvisoDeTienda a={deTienda} />}
       {dePlugins.map((a) => (
         <AvisoDePlugin key={a.id} a={a} />
       ))}

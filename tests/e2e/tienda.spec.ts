@@ -1,7 +1,9 @@
 // T-182 con la app abierta y la Tienda de muestra (`IRIDIUM_TIENDA_MUESTRA`, `modulos/tienda/ux.md` › TI-H1): el
 // ícono Tienda y Ctrl+5 (sin catálogo no aparecen), la lista con la última publicada primero y «Instalada», la ficha
-// con su versión, la tira de capturas y la ampliada con ← → y Esc, una app sin versiones, y sin internet lo recordado.
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+// con su versión, la tira de capturas y la ampliada con ← → y Esc, una app sin versiones, sin internet lo recordado, e
+// Instalar (D-312) hasta «Instalada» con Abrir, en la ficha y con el aviso si te fuiste.
+import { existsSync } from 'node:fs'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
@@ -164,4 +166,53 @@ test('sin internet y sin nada visto, el aviso con Reintentar', async () => {
   await rm(join(muestra, 'sin-internet'))
   await tienda.getByRole('button', { name: 'Reintentar' }).click()
   await expect(tienda.locator('.fila[data-app]')).toHaveCount(2)
+})
+
+test('Instalar: en qué va, Instalada y Abrir', async () => {
+  const exe = join(local, 'Programs', 'Alfa', 'Alfa.exe')
+  await rm(exe)
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await expect(tienda.locator('.fila[data-app="alfa"]')).not.toContainText('Instalada')
+  await tienda.locator('.fila[data-app="alfa"]').click()
+  const alfa = win.getByRole('region', { name: 'Alfa en la Tienda' })
+  const instalar = alfa.getByRole('button', { name: 'Instalar' })
+  await expect(instalar).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-instalar.png' })
+  await instalar.click()
+  // El instalador de muestra tarda un poco en «correr»: se ve Instalando… en lugar del botón.
+  await expect(alfa.locator('.progreso')).toHaveText('Instalando…')
+  await expect(instalar).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/tienda-instalando.png' })
+  await expect(alfa.getByText('Instalada', { exact: true })).toBeVisible()
+  const abrirApp = alfa.getByRole('button', { name: 'Abrir' })
+  await expect(abrirApp).toBeFocused()
+  expect(existsSync(exe)).toBe(true)
+  await win.screenshot({ path: 'test-results/tienda-instalada.png' })
+  await abrirApp.click()
+  await expect.poll(() => readFile(join(muestra, 'abierta.txt'), 'utf8').catch(() => '')).toBe(exe)
+  // Mirando la ficha, no hace falta el aviso; en la lista, Alfa ya dice Instalada.
+  await expect(win.getByRole('region', { name: 'Avisos de las sesiones' })).toHaveCount(0)
+  await win.keyboard.press('Escape')
+  await expect(tienda.locator('.fila[data-app="alfa"]')).toContainText('Instalada')
+})
+
+test('Instalar sigue si te vas de la ficha, y avisa al terminar', async () => {
+  await rm(join(local, 'Programs', 'Alfa', 'Alfa.exe'))
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="alfa"]').click()
+  const alfa = win.getByRole('region', { name: 'Alfa en la Tienda' })
+  await alfa.getByRole('button', { name: 'Instalar' }).click()
+  await alfa.getByRole('button', { name: 'Tienda' }).click()
+  const aviso = win.getByRole('region', { name: 'Avisos de las sesiones' })
+  await expect(aviso).toContainText('Alfa quedó instalada')
+  await win.screenshot({ path: 'test-results/tienda-aviso-instalada.png' })
+  await aviso.getByRole('button', { name: 'Abrir' }).click()
+  await expect(aviso).toHaveCount(0)
+  await expect
+    .poll(() => readFile(join(muestra, 'abierta.txt'), 'utf8').catch(() => ''))
+    .toBe(join(local, 'Programs', 'Alfa', 'Alfa.exe'))
 })

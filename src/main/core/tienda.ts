@@ -294,3 +294,19 @@ export function idDeNombre(nombre: string): string {
 export function partesDeLaInstalada(app: Pick<AppDelIndice, 'instalada'>): [string, string, string] {
   return ['Programs', app.instalada.carpeta, app.instalada.exe]
 }
+
+/**
+ * La marca de internet (D-312): el flujo `Zone.Identifier` que escribe el navegador a lo que baja. Con ella, Windows
+ * revisa el instalador como si viniera del navegador (SmartScreen y el antivirus). `ZoneId=3` es «Internet».
+ */
+export function marcaDeInternet(url: string): string {
+  if (!seAceptaParaBajar(url, 'versiones'))
+    throw new Error('la marca de internet es solo para lo bajado de GitHub')
+  return `[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=${url}\r\n`
+}
+
+/** En qué va Bajando: el porcentaje entero si se sabe el tamaño (nunca 100 antes de terminar); si no, null. */
+export function porcentajeBajado(bajado: number, tamano: number | undefined): number | null {
+  if (!tamano || tamano <= 0) return null
+  return Math.min(99, Math.floor((bajado / tamano) * 100))
+}

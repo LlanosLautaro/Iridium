@@ -17,7 +17,7 @@ import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
-import type { FichaTiendaVista, LecturaTienda } from './tienda'
+import type { FichaTiendaVista, InstalandoTienda, LecturaTienda } from './tienda'
 import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
@@ -1603,6 +1603,10 @@ export const CANALES = {
   fichaTienda: 'tienda:ficha',
   imagenTienda: 'tienda:imagen',
   verDondeSePublica: 'tienda:donde-se-publica',
+  instalarTienda: 'tienda:instalar',
+  cancelarInstalarTienda: 'tienda:cancelar-instalar',
+  tiendaInstalando: 'tienda:instalando',
+  abrirAppTienda: 'tienda:abrir-app',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -2013,6 +2017,14 @@ export interface ApiIridium {
   imagenTienda(id: string, archivo: string): Promise<string | null>
   /** Abre en el navegador el repo de versiones de una app de la última ficha abierta. */
   verDondeSePublica(id: string): Promise<void>
+  /** Instala una app de la última lista (D-295, D-312); en qué va llega por `alInstalarTienda`. Termina al terminar. */
+  instalarTienda(id: string): Promise<void>
+  /** Cancela Instalar mientras baja: borra lo bajado. */
+  cancelarInstalarTienda(id: string): Promise<void>
+  /** En qué va Instalar: Bajando N %, Comprobando, Instalando, Instalada, cancelada o el error. */
+  alInstalarTienda(f: (e: InstalandoTienda) => void): () => void
+  /** Abre una app instalada desde la Tienda. */
+  abrirAppTienda(id: string): Promise<void>
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
   /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */

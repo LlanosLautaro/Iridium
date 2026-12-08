@@ -1,6 +1,8 @@
 // Una Tienda de muestra en una carpeta (`IRIDIUM_TIENDA_MUESTRA`, `src/main/infra/tienda-muestra.ts`): el catálogo con
-// dos apps de nombres neutros, sus íconos y capturas (PNG de verdad, dibujados acá) y el `latest.yml` de cada una.
-// La usan las pruebas de la lectura y las de la app abierta.
+// dos apps de nombres neutros, sus íconos y capturas (PNG de verdad, dibujados acá), el `latest.yml` de cada una y el
+// instalador de muestra de Alfa (un JSON que dice qué `.exe` deja, `src/main/infra/tienda-muestra.ts`). La usan las
+// pruebas de la lectura y las de la app abierta.
+import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
@@ -76,7 +78,9 @@ export const FICHA_BETA = {
 }
 const ICONO =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.6"><rect x="4" y="6" width="16" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/></svg>'
-const SHA = `${'A'.repeat(86)}==`
+/** El instalador de muestra de Alfa: al «correrlo», deja `Programs\Alfa\Alfa.exe`. */
+export const INSTALADOR_ALFA = JSON.stringify({ crea: 'Alfa/Alfa.exe' })
+const SHA = createHash('sha512').update(INSTALADOR_ALFA).digest('base64')
 
 /**
  * Arma la Tienda de muestra en `carpeta`: Alfa (con ícono, tres capturas y su versión 1.3.0) y Beta (sin ícono ni
@@ -104,6 +108,7 @@ export async function armarTiendaMuestra(carpeta: string): Promise<void> {
   await writeFile(join(catalogo, 'catalogo.json'), JSON.stringify(indice))
   const versiones = join(carpeta, 'versiones', 'muestra', 'alfa-versiones')
   await mkdir(versiones, { recursive: true })
+  await writeFile(join(versiones, 'Alfa-1.3.0.exe'), INSTALADOR_ALFA)
   await writeFile(
     join(versiones, 'latest.yml'),
     `version: 1.3.0\nfiles:\n  - url: Alfa-1.3.0.exe\npath: Alfa-1.3.0.exe\nsha512: ${SHA}\nsize: 88080384\nreleaseDate: '2026-12-02T10:00:00.000Z'\n`,

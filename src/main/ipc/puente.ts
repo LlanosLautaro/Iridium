@@ -93,7 +93,7 @@ import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
 import { SubidaDeRespuestas } from '../app/subida'
-import { leerFichaVista, leerTiendaVista } from '../app/tienda'
+import { instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
@@ -118,7 +118,7 @@ import {
 import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
-import { REPO_GITHUB } from '../core/tienda'
+import { partesDeLaInstalada, REPO_GITHUB } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -277,8 +277,17 @@ export interface Servicios {
   plantillas: string
   /** La biblioteca de Iridium (la skill `biblioteca` que trae esta versión; en las pruebas, `IRIDIUM_BIBLIOTECA`). */
   biblioteca: string
-  /** La Tienda (T-182): el lector del catálogo y `%LOCALAPPDATA%`; null si esta Iridium no tiene catálogo. */
-  tienda: { lector: LectorTienda; localAppData: string } | null
+  /**
+   * La Tienda (T-182): el lector del catálogo, `%LOCALAPPDATA%` y lo que usa Instalar (dónde baja, la marca de
+   * internet, correr el instalador y abrir la app instalada); null si esta Iridium no tiene catálogo.
+   */
+  tienda:
+    | (Omit<ParaInstalar, 'avisar' | 'senal'> & {
+        lector: LectorTienda
+        localAppData: string
+        abrir: (exe: string) => Promise<void>
+      })
+    | null
   /** La versión nueva lista (CO-I2); null en desarrollo, donde no hay app de uso diario. */
   versionNueva: {
     ultima(): VersionNueva | null
@@ -2143,6 +2152,43 @@ export function registrarPuente(s: Servicios): Puente {
     } catch {
       return null
     }
+  })
+  // Instalar (D-295, D-312): una por app a la vez; Cancelar corta la bajada y cerrar Iridium corta todas.
+  const instalando = new Map<string, AbortController>()
+  app.on('will-quit', () => {
+    for (const c of instalando.values()) c.abort()
+  })
+  ipcMain.handle(CANALES.instalarTienda, async (_, id: unknown) => {
+    if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
+    const idApp = appDeLaTienda(id)
+    if (instalando.has(idApp)) return
+    const control = new AbortController()
+    instalando.set(idApp, control)
+    try {
+      const fin = await instalar(
+        {
+          ...s.tienda,
+          avisar: (e) => enviar(CANALES.tiendaInstalando, e),
+          senal: control.signal,
+        },
+        idApp,
+      )
+      s.registro.escribir(
+        fin.estado === 'error'
+          ? `Tienda: no se instaló ${idApp}: ${fin.motivo}`
+          : `Tienda: ${idApp} ${fin.estado === 'instalada' ? 'quedó instalada' : 'no se instaló (cancelada)'}`,
+      )
+    } finally {
+      instalando.delete(idApp)
+    }
+  })
+  ipcMain.handle(CANALES.cancelarInstalarTienda, (_, id: unknown) => {
+    instalando.get(appDeLaTienda(id))?.abort()
+  })
+  ipcMain.handle(CANALES.abrirAppTienda, async (_, id: unknown) => {
+    if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
+    const ficha = await s.tienda.lector.ficha(appDeLaTienda(id))
+    await s.tienda.abrir(join(s.tienda.localAppData, ...partesDeLaInstalada(ficha)))
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
     const versiones = fichasTienda.get(appDeLaTienda(id))

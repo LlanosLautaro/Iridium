@@ -3,11 +3,14 @@
 // y los íconos y las capturas a los datos de Iridium (la ventana los muestra desde ahí, sin cargar nada de internet).
 // Sin sesión, sin la API de GitHub y sin cookies; cada redirección se sigue a mano y se revisa
 // (`modulos/tienda/diseno-tecnico.md` › Ver la Tienda y Seguridad).
-import { mkdir, readdir, rm, stat } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, open, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   type AppDelCatalogo,
   direccionEnCatalogo,
+  direccionInstalador,
   direccionLatest,
   type FichaTienda,
   interpretarFicha,
@@ -15,8 +18,10 @@ import {
   LARGO_CAPTURA,
   LARGO_ICONO,
   LARGO_INDICE,
+  LARGO_INSTALADOR,
   LARGO_LATEST,
   leerLatestYml,
+  marcaDeInternet,
   seAceptaParaBajar,
   type VersionPublicada,
 } from '../core/tienda'
@@ -26,6 +31,8 @@ import { escribirAtomico, leerDatos } from './escritura'
 export type Pedir = (url: string, opciones: RequestInit) => Promise<Response>
 
 export const TIEMPO_MAXIMO_MS = 8000
+/** Bajando el instalador: si pasa este tiempo sin que llegue nada, se corta (el total puede tardar lo que haga falta). */
+export const SIN_NOVEDAD_MS = 30_000
 const REDIRECCIONES = 5
 const AGENTE = 'Iridium (Tienda)'
 
@@ -63,6 +70,7 @@ async function pedir(
   para: 'catalogo' | 'versiones',
   pedirCon: Pedir,
   encabezados: Record<string, string> = {},
+  senal: AbortSignal = AbortSignal.timeout(TIEMPO_MAXIMO_MS),
 ): Promise<Response> {
   let actual = url
   for (let i = 0; i <= REDIRECCIONES; i++) {
@@ -70,7 +78,7 @@ async function pedir(
     const respuesta = await pedirCon(actual, {
       redirect: 'manual',
       credentials: 'omit',
-      signal: AbortSignal.timeout(TIEMPO_MAXIMO_MS),
+      signal: senal,
       headers: { 'User-Agent': AGENTE, ...encabezados },
     })
     const destino = respuesta.headers.get('location')
@@ -113,7 +121,7 @@ export async function leerEntero(respuesta: Response, largo: number): Promise<Bu
 }
 
 /** Lo que dice el error, en corto, para el usuario y el registro. */
-function motivoDe(e: unknown): string {
+export function motivoDe(e: unknown): string {
   const nombre = (e as { name?: string })?.name
   if (nombre === 'TimeoutError' || nombre === 'AbortError') return 'GitHub no respondió a tiempo'
   const m = e instanceof Error ? e.message : String(e)
@@ -198,6 +206,76 @@ export class LectorTienda {
   }
 
   /**
+   * Baja el instalador de la versión `v` a `destino` y devuelve su SHA-512 (en base64, como `latest.yml`), calculado
+   * mientras baja. Corta si pasa del tamaño que dice `latest.yml` (o de 1 GB sin él), si pasan 30 s sin que llegue
+   * nada o si se cancela con `senal`; en esos casos borra lo bajado. `alAvanzar` recibe los bytes bajados.
+   */
+  async bajarInstalador(
+    versiones: string,
+    v: VersionPublicada,
+    destino: string,
+    alAvanzar: (bajado: number) => void,
+    senal: AbortSignal,
+  ): Promise<string> {
+    const tope = v.tamano ?? LARGO_INSTALADOR
+    const quieto = new AbortController()
+    let reloj: NodeJS.Timeout | undefined
+    const esperar = () => {
+      clearTimeout(reloj)
+      reloj = setTimeout(
+        () => quieto.abort(new DOMException('GitHub no respondió a tiempo', 'TimeoutError')),
+        SIN_NOVEDAD_MS,
+      )
+    }
+    esperar()
+    const corte = AbortSignal.any([senal, quieto.signal])
+    const archivo = await open(destino, 'w')
+    let bien = false
+    let soltar = () => {}
+    try {
+      const respuesta = await pedir(
+        direccionInstalador(versiones, v.archivo),
+        'versiones',
+        this.pedirCon,
+        {},
+        corte,
+      )
+      const dice = Number(respuesta.headers.get('content-length') ?? '')
+      if (Number.isFinite(dice) && dice > tope)
+        throw new Error('el instalador pesa más de lo que dice su versión')
+      const lector = respuesta.body?.getReader()
+      if (!lector) throw new Error('GitHub no mandó el instalador')
+      // Cancelar o la conexión quieta cortan también una lectura que espera (no todos los cuerpos miran la señal).
+      const cortar = () => void lector.cancel().catch(() => undefined)
+      corte.addEventListener('abort', cortar, { once: true })
+      soltar = () => corte.removeEventListener('abort', cortar)
+      const huella = createHash('sha512')
+      let bajado = 0
+      for (;;) {
+        const { done, value } = await lector.read()
+        corte.throwIfAborted()
+        if (done) break
+        esperar()
+        bajado += value.length
+        if (bajado > tope) {
+          await lector.cancel().catch(() => undefined)
+          throw new Error('el instalador pesa más de lo que dice su versión')
+        }
+        huella.update(value)
+        await archivo.write(value)
+        alAvanzar(bajado)
+      }
+      bien = true
+      return huella.digest('base64')
+    } finally {
+      soltar()
+      clearTimeout(reloj)
+      await archivo.close().catch(() => undefined)
+      if (!bien) await rm(destino, { force: true }).catch(() => undefined)
+    }
+  }
+
+  /**
    * Un ícono o una captura de una app, bajado a `imagenes/<id>/` la primera vez; devuelve dónde quedó. El nombre del
    * archivo lo valida el esquema de la ficha (`icono.png`, `captura-1.png`…); acá se vuelve a revisar.
    */
@@ -239,4 +317,46 @@ function esLaImagen(bytes: Buffer, archivo: string): boolean {
   if (archivo.endsWith('.png'))
     return bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
   return /<svg[\s>]/i.test(bytes.subarray(0, 4096).toString('utf8'))
+}
+
+/**
+ * Le pone la marca de internet al instalador bajado (D-312): el flujo `Zone.Identifier` con la dirección de donde
+ * salió, como hace el navegador. Así Windows lo revisa con SmartScreen y el antivirus antes de correrlo.
+ */
+export async function marcarDeInternet(ruta: string, url: string): Promise<void> {
+  await writeFile(`${ruta}:Zone.Identifier`, marcaDeInternet(url), 'utf8')
+}
+
+/**
+ * Corre el instalador como un doble clic (con `Start-Process`, que pasa por el Shell de Windows: sin eso, SmartScreen
+ * no mira la marca de internet) y espera a que termine. Error si Windows no lo dejó arrancar o si lo cancelaste en
+ * el cartel. Lo que hizo se mira después: si quedó el `.exe` de la app.
+ */
+export function correrInstalador(ruta: string): Promise<void> {
+  const powershell = join(
+    process.env.SystemRoot ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  )
+  return new Promise((resolver, fallar) => {
+    execFile(
+      powershell,
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        '$p = Start-Process -FilePath $env:IRIDIUM_INSTALADOR -PassThru -ErrorAction Stop; $p.WaitForExit()',
+      ],
+      {
+        env: { ...process.env, IRIDIUM_INSTALADOR: ruta },
+        windowsHide: true,
+        timeout: 30 * 60_000,
+      },
+      (e) => (e ? fallar(new Error('Windows no dejó correr el instalador')) : resolver()),
+    )
+  })
 }
