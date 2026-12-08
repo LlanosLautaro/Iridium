@@ -143,5 +143,5 @@
   - [ ] En un proyecto, el selector de modelo del chat muestra el modelo de Codex ya elegido
   - [ ] Mandás un mensaje en una conversación nueva: responde Codex («con Codex» debajo del título), sin el aviso de que Claude no tiene sesión
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
+Lo que va solo, en este orden: en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente; del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
 **Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y cuatro pruebas: Codex en la PC sin Claude (Q-459), lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).

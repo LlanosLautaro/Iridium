@@ -45,7 +45,7 @@
 - [x] Iniciar sesión en Codex desde Ajustes › IA, como con Claude (T-202)
 - [x] Probar la cuenta de Codex en Ajustes › IA (Q-414)
 - [x] Codex sin Claude en la PC: iniciar sesión, sus modelos y el chat (T-228)
-- [ ] Probar Codex en la PC sin Claude (Q-459)
+- [ ] Probar Codex en la PC sin Claude (Q-459, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

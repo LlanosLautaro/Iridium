@@ -76,7 +76,7 @@
 - [x] El cartel del enjambre y no revisar dos veces lo mismo (T-197, Q-419, D-289)
 - [x] Probar el enjambre con tus proyectos (T-197, Q-423)
 - [x] Que el enjambre diga que busca y por qué no toma cada proyecto (R-182)
-- [ ] Probar lo que dice el enjambre (R-182, Q-456)
+- [ ] Probar lo que dice el enjambre (R-182, Q-456, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

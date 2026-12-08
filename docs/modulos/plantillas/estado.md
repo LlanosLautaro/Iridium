@@ -75,7 +75,7 @@
 - [x] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, PL-I7, D-291)
   - [x] Ver que la IA anota con el conector en una conversación (Q-426)
 - [x] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, PL-I8, D-306)
-  - [ ] Probar que Codex sabe lo mismo que Claude (Q-441)
+  - [ ] Probar que Codex sabe lo mismo que Claude (Q-441, chico)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande)
 - [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
