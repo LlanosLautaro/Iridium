@@ -754,7 +754,7 @@ function Actualizar() {
     return (
       <span
         className="it actualizar-it"
-        title="Se arma en segundo plano y la app se sigue usando. Cuando esté lista aparece Actualizar, que solo reinicia; si no lo tocás, entra sola cuando ninguna IA trabaje y no uses Iridium un rato"
+        title="Se arma en segundo plano y la app se sigue usando. Cuando esté lista aparece Actualizar, que solo reinicia; si no lo tocas, entra sola cuando ninguna IA trabaje y no uses Iridium un rato"
       >
         <span className="armando">
           <Icono nombre="sync" gira />

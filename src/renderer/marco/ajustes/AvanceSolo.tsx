@@ -123,7 +123,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
   const a = usarEstado((s) => s.preferencias.avanceSolo)
   const gasto = usarEstado((s) => s.arranque?.tamanos)
   // Con qué modelo (D-252): los que ofrece hoy la verificación, los de Claude y, con Codex en la PC, los de Codex.
-  const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : null)) ?? []
+  const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : s.motor.modelosCodex)) ?? []
   const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
   const noEsta = a.modelo !== null && modelos.length > 0 && !modelos.some((m) => m.id === a.modelo)

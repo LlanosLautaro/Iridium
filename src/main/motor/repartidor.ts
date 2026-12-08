@@ -1,6 +1,7 @@
 // Dos motores detrás de la misma frontera (frente OpenAI, D-241): Claude, como siempre, y Codex. Una conversación
 // sigue con la IA con la que empezó (su id dice de cuál es); una nueva va con la IA del modelo elegido. Lo que no es
-// de una conversación (comandos, conectores, estilos, el uso de 5 horas) lo sigue dando Claude.
+// de una conversación (comandos, conectores, estilos, el uso de 5 horas) lo sigue dando Claude. La cuenta y los modelos
+// de Codex no dependen de Claude (T-228): van con cualquier estado suyo.
 
 import { esDeCodex, type ModeloIa, PREFIJO_CODEX } from '../../compartido/puente'
 import type { MotorCodex } from './codex'
@@ -96,11 +97,13 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
 
     async verificar() {
       const [v, cuenta] = await Promise.all([claude.verificar(), codex.cuenta().catch(() => undefined)])
-      if (v.estado.tipo !== 'listo') return v
-      // Codex responde, pero sin cuenta de ChatGPT: Capacidades ofrece iniciar sesión (OA-I3).
+      // Lo de Codex va con cualquier estado de Claude (T-228): sin Claude en la PC, se trabaja con Codex.
+      // Codex responde, pero sin cuenta de ChatGPT: Ajustes ofrece iniciar sesión (OA-I3).
       if (cuenta === null) return { ...v, estado: { ...v.estado, codexSinSesion: true } }
       if (!cuenta || cuenta.modelos.length === 0) return v
       const { modelos, ...vista } = cuenta
+      if (v.estado.tipo !== 'listo')
+        return { ...v, estado: { ...v.estado, codex: vista, modelosCodex: modelos } }
       return { ...v, estado: { ...v.estado, modelos: [...v.estado.modelos, ...modelos], codex: vista } }
     },
 

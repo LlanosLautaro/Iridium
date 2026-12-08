@@ -171,7 +171,7 @@ test('Ajustes › IA: sin Codex en la PC, la cuenta lo dice y no ofrece entrar',
   await win.getByRole('dialog').getByRole('button', { name: 'IA', exact: true }).click()
   const cuenta = win.locator('.cuenta-codex')
   await expect(cuenta).toHaveAttribute('data-codex', 'sin-codex')
-  await expect(cuenta).toContainText('Codex no está instalado en esta PC.')
+  await expect(cuenta).toContainText('Codex viene con Iridium (no hay que instalar nada), pero no respondió')
   await expect(cuenta.getByRole('button')).toHaveCount(0)
   await app.close()
 })

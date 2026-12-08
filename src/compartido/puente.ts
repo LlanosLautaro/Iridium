@@ -627,22 +627,57 @@ export interface ActualizarSolo {
   quietoSeg: number
 }
 
+/**
+ * Lo de Codex, que no depende de Claude Code (T-228): va con cualquier estado de Claude, así una PC sin Claude puede
+ * iniciar sesión en Codex y trabajar con él.
+ */
+export interface EstadoCodex {
+  /** Hay una cuenta de ChatGPT en Codex (frente OpenAI). */
+  codex?: CuentaCodexVista
+  /** Codex responde pero sin cuenta de ChatGPT: Ajustes ofrece iniciar sesión (OA-I3). */
+  codexSinSesion?: true
+  /** Los modelos de Codex mientras Claude Code no está listo; listo, van en `modelos` con los suyos. */
+  modelosCodex?: ModeloIa[]
+}
+
 /** Si Claude Code tiene sesión iniciada y usa la suscripción (05-arquitectura.md › La interfaz `Motor`, `verificar`). */
-export type EstadoMotor =
+export type EstadoMotor = (
   | { tipo: 'verificando' }
-  /** `codex`: hay una cuenta de ChatGPT en Codex y sus modelos van en `modelos` (frente OpenAI). */
-  | {
-      tipo: 'listo'
-      suscripcion: string | null
-      modelos: ModeloIa[]
-      codex?: CuentaCodexVista
-      /** Codex está en la PC pero sin cuenta de ChatGPT: Ajustes › Capacidades ofrece iniciar sesión (OA-I3). */
-      codexSinSesion?: true
-    }
+  | { tipo: 'listo'; suscripcion: string | null; modelos: ModeloIa[] }
   | { tipo: 'sin-sesion' }
   /** Hay una clave de API pisando la suscripción: se gastaría por uso, no con el plan. */
   | { tipo: 'clave-api'; origen: string }
   | { tipo: 'falla'; motivo: string }
+) &
+  EstadoCodex
+
+/** Los modelos que se pueden elegir hoy: con Claude Code listo, los suyos y los de Codex; si no, solo los de Codex. */
+export function modelosDelMotor(e: EstadoMotor): ModeloIa[] {
+  return e.tipo === 'listo' ? e.modelos : (e.modelosCodex ?? [])
+}
+
+/** Lo de Codex de un estado, para llevarlo a otro (Claude cambió y Codex no). */
+export function codexDe(e: EstadoMotor): EstadoCodex {
+  return {
+    ...(e.codex ? { codex: e.codex } : {}),
+    ...(e.codexSinSesion ? { codexSinSesion: true as const } : {}),
+    ...(e.tipo !== 'listo' && e.modelosCodex ? { modelosCodex: e.modelosCodex } : {}),
+  }
+}
+
+/**
+ * El ajuste con que se abre una conversación nueva (T-228): el del proyecto, sin un modelo de Codex que hoy no se
+ * ofrece (`ajusteVigente`); y si Claude Code no puede trabajar (sin sesión o no arranca) y Codex sí, el primer modelo
+ * de Codex con su esfuerzo de siempre, que es lo que muestra el selector. Verificando, no se toca.
+ */
+export function ajusteParaAbrir(ajuste: AjusteIa, e: EstadoMotor): AjusteIa {
+  if (e.tipo === 'verificando') return ajuste
+  const vigente = ajusteVigente(ajuste, modelosDelMotor(e))
+  if ((e.tipo !== 'sin-sesion' && e.tipo !== 'falla') || esDeCodex(vigente.modelo)) return vigente
+  const m = e.modelosCodex?.[0]
+  if (!m) return vigente
+  return { modelo: m.id, esfuerzo: null }
+}
 
 /** Una `Q-n` que la IA dejó en su último turno (H-5). */
 export interface PreguntaNueva {

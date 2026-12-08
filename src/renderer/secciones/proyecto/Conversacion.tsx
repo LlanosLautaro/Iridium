@@ -40,6 +40,7 @@ import {
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
+  ajusteParaAbrir,
   CONTEXTO_ALTO,
   type ConversacionAnterior,
   type Entrada,
@@ -1194,13 +1195,15 @@ export function Conversacion({
   // Con Codex no hay comandos con «/» (OA-I3): ni la lista, ni el botón, ni el aviso de los escondidos; lo que se
   // escribe con «/» va como texto. Una conversación nueva es de Codex si el modelo elegido lo es.
   const delMotor = useCapacidades()
-  const modeloElegido = usarEstado((s) => s.preferencias.ajustesIa[ruta]?.modelo ?? null)
   // Un modelo de Codex que hoy no se ofrece (Codex sin sesión o sin él) no cuenta: la conversación va con Claude (OA-I4).
-  const codexDisponible = usarEstado(
-    (s) => s.motor.tipo !== 'listo' || s.motor.modelos.some((m) => m.id === modeloElegido),
+  // Y sin Claude Code, con Codex listo, va con Codex (T-228): la misma cuenta que hace Iridium al abrirla.
+  const nuevaConCodex = usarEstado((s) =>
+    esDeCodex(
+      ajusteParaAbrir(s.preferencias.ajustesIa[ruta] ?? { modelo: null, esfuerzo: null }, s.motor).modelo,
+    ),
   )
   const idAbierta = pidioEnBlanco && ficha?.estado !== 'trabajando' ? null : (c?.id ?? null)
-  const conCodex = idAbierta ? esDeCodex(idAbierta) : esDeCodex(modeloElegido) && codexDisponible
+  const conCodex = idAbierta ? esDeCodex(idAbierta) : nuevaConCodex
   const capacidades = useMemo(
     () => (delMotor && conCodex ? { ...delMotor, comandos: false, escondidos: {} } : delMotor),
     [delMotor, conCodex],

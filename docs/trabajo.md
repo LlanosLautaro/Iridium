@@ -1174,3 +1174,8 @@ Hecho el 2026-12-07 (avance solo, app 0.7.0): lo que falla en la app queda guard
 ## T-227 — Lo medido del avance solo, también con Codex
 Estado: pendiente · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
 Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta cada tamaño y lo que pide libre se mide por plan de Claude (D-311); con el avance solo en un modelo de Codex, medir y guardar aparte lo que gasta cada tamaño en su período (el de Codex), con su propio texto en Ajustes › Capacidades › Avance solo, sin mezclarlo con lo de Claude.
+
+## T-228 — Codex sin Claude en la PC
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-07 · Origen: pedido del usuario
+En una PC sin sesión de Claude Code no se podía iniciar sesión en Codex («Se sabe cuando Claude Code esté listo», sin botón) ni se veían sus modelos, y la fila no decía que Codex ya viene con Iridium: el estado de Codex iba dentro del de Claude.
+Hecho el 2026-12-07: la cuenta y los modelos de Codex van con cualquier estado de Claude Code; sin Claude, una conversación nueva trabaja con Codex. Detalle en `modulos/openai/estado.md`.

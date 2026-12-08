@@ -2,7 +2,7 @@
 // pasos. Puras: reciben lo que pasó y devuelven el estado nuevo; `app/demo.ts` mira el disco y las conversaciones.
 import type { DemoEnCurso, ModeloDemo } from '../../compartido/demo'
 import { PASOS_DEMO } from '../../compartido/demo'
-import { type EstadoMotor, esDeCodex, type ModeloIa } from '../../compartido/puente'
+import { type EstadoMotor, esDeCodex, type ModeloIa, modelosDelMotor } from '../../compartido/puente'
 
 /** Las familias baratas de cada IA, en orden de preferencia (D-261): se busca en el id o en el nombre, sin mayúsculas. */
 export const FAMILIAS_BARATAS = { claude: ['haiku'], codex: ['luna', 'mini', 'nano'] } as const
@@ -41,8 +41,8 @@ const aModeloDemo = (m: ModeloIa): ModeloDemo => {
  * Cambiar: los de cada IA, con el barato primero.
  */
 export function elegirModeloDemo(motor: EstadoMotor): { modelo: ModeloDemo | null; modelos: ModeloDemo[] } {
-  if (motor.tipo !== 'listo') return { modelo: null, modelos: [] }
-  const todos = motor.modelos.map(aModeloDemo)
+  // Sin Claude Code listo, los de Codex si tiene sesión (T-228).
+  const todos = modelosDelMotor(motor).map(aModeloDemo)
   const ordenar = (ia: 'claude' | 'codex') => {
     const de = todos.filter((m) => m.ia === ia)
     const orden = FAMILIAS_BARATAS[ia]

@@ -14,17 +14,19 @@ import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import type { TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
-  ajusteVigente,
+  ajusteParaAbrir,
   CANALES,
   CARPETA_IRIDIUM,
   CARPETA_TEMA,
   type CuentaCodexVista,
+  codexDe,
   type EstadoMotor,
   type EstilosRespuesta,
   esDeCodex,
   type GitProyecto,
   LARGO_IMAGEN_IA,
   type ListaProyectos,
+  modelosDelMotor,
   type Preferencias,
   type ResultadoAbrir,
   type ResultadoAdjunto,
@@ -522,14 +524,19 @@ export function registrarPuente(s: Servicios): Puente {
   }
   /**
    * El uso de Codex al día (OA-I3): al terminar cada turno de Codex se lee de nuevo, sin gastar, y el selector de modelo
-   * se entera. Solo si Claude Code está listo (el estado de Codex va dentro del suyo).
+   * se entera. Vale con cualquier estado de Claude Code (T-228).
    */
   const refrescarCodex = async () => {
     const cuenta = await s.cuentaCodex?.().catch(() => undefined)
-    if (cuenta === undefined || estadoMotor.tipo !== 'listo') return
-    const { codex: _antes, codexSinSesion: _sin, ...resto } = estadoMotor
+    if (cuenta === undefined || estadoMotor.tipo === 'verificando') return
+    const { codex: _antes, codexSinSesion: _sin, modelosCodex, ...resto } = estadoMotor
     if (cuenta === null) estadoMotor = { ...resto, codexSinSesion: true }
-    else estadoMotor = { ...resto, codex: { plan: cuenta.plan, uso: cuenta.uso } }
+    else
+      estadoMotor = {
+        ...resto,
+        codex: { plan: cuenta.plan, uso: cuenta.uso },
+        ...(resto.tipo !== 'listo' && modelosCodex ? { modelosCodex } : {}),
+      }
     enviar(CANALES.motorCambio, estadoMotor)
   }
 
@@ -1042,9 +1049,9 @@ export function registrarPuente(s: Servicios): Puente {
           }),
     // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4).
     ajuste: async (ruta) =>
-      ajusteVigente(
+      ajusteParaAbrir(
         (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
-        estadoMotor.tipo === 'listo' ? estadoMotor.modelos : null,
+        estadoMotor,
       ),
     tono: async () => (await s.config.leer()).tono || null,
     apagados: async () => (await s.config.leer()).capacidades.conectoresApagados,
@@ -1059,7 +1066,13 @@ export function registrarPuente(s: Servicios): Puente {
     alPerderSesion: () => {
       if (estadoMotor.tipo === 'sin-sesion') return
       s.registro.escribir('Claude Code: sin-sesion (lo dijo un turno)')
-      estadoMotor = { tipo: 'sin-sesion' }
+      // Lo de Codex queda: Claude perdió la sesión, Codex no. Sus modelos, que iban con los de Claude, aparte.
+      const deCodex = modelosDelMotor(estadoMotor).filter((m) => esDeCodex(m.id))
+      estadoMotor = {
+        tipo: 'sin-sesion',
+        ...codexDe(estadoMotor),
+        ...(deCodex.length > 0 ? { modelosCodex: deCodex } : {}),
+      }
       enviar(CANALES.motorCambio, estadoMotor)
     },
     alUso: (u) => uso.poner(u),
@@ -1314,8 +1327,10 @@ export function registrarPuente(s: Servicios): Puente {
    */
   const modeloDelAvance = async (): Promise<string | null> => {
     const m = (await s.config.leer()).avanceSolo.modelo
-    if (m === null || estadoMotor.tipo !== 'listo') return m
-    return estadoMotor.modelos.some((x) => x.id === m) ? m : null
+    if (m === null || estadoMotor.tipo === 'verificando') return m
+    // Con Claude Code sin sesión, un modelo suyo guardado se deja: el avance dice que falta la sesión.
+    if (estadoMotor.tipo !== 'listo' && !esDeCodex(m)) return m
+    return modelosDelMotor(estadoMotor).some((x) => x.id === m) ? m : null
   }
   // El avance solo (frente Frentes, D-178): con Iridium sin usar, toma de a un paso marcado `sola`.
   // Con una actualización en camino, no toma nada nuevo (T-178): lo que está en marcha termina, Actualizar solo reinicia

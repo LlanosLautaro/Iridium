@@ -240,6 +240,7 @@
 | D-314 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | El arranque se mide sobre la app instalada con los datos reales, y los pedidos juntos de los documentos comparten una lectura | vigente |
 | D-315 | 2026-12-07 | Android | AN-I4 | La firma de la app del celular no se respalda | vigente |
 | D-316 | 2026-12-07 | Orden | 10 | Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar | vigente |
+| D-317 | 2026-12-07 | OpenAI | 10 | Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex | vigente |
 
 ---
 
@@ -5366,3 +5367,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Tocar Actualizar debería ser una acción corta y segura (reiniciar), no una espera de minutos con la app «Actualizando…».
 
 **Consecuencias:** Ya no se puede pedir que arme ya: arma cuando la IA de Iridium queda libre un rato y sin cambios a medias (D-122). Lo que `pnpm volver` dejó afuera no muestra botón. Código: `src/renderer/marco/Marco.tsx` › Actualizar; prueba `tests/e2e/co6-sin-armar.spec.ts` (modo solo).
+
+## D-317 — Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** OpenAI
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En una PC sin sesión de Claude Code no se podía iniciar sesión en Codex ni usarlo: su cuenta y sus modelos iban dentro del estado «listo» de Claude (T-228, pedido del usuario el 2026-12-07).
+
+**Decisión:** La cuenta de Codex, si le falta la sesión y sus modelos van con cualquier estado de Claude Code. Con Claude sin sesión o sin arrancar y Codex con cuenta, una conversación nueva va con el primer modelo de Codex y su esfuerzo de siempre (lo que muestra el selector), sin pedir la sesión de Claude. Ajustes › IA dice que Codex ya viene con Iridium y no se instala aparte.
+
+**Motivo:** Iridium trae su propio Codex: quien solo tiene ChatGPT tiene que poder usarlo sin instalar ni iniciar sesión en Claude.
+
+**Consecuencias:** La señal «Claude sin sesión» de la barra de abajo sigue apareciendo aunque se trabaje con Codex. Los comandos con «/», los estilos, el uso de 5 horas y los conectores de Claude siguen dependiendo de Claude. Una conversación de Claude ya empezada sigue pidiendo su sesión. Si un día Iridium deja de traer Codex, hay que volver a decir cómo instalarlo.

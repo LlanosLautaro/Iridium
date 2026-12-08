@@ -274,9 +274,7 @@ function FilaDemo() {
 
 /** Si Codex está en la PC, con sesión o sin ella (OA-I3). */
 function useHayCodex(): boolean {
-  return usarEstado(
-    (s) => s.motor.tipo === 'listo' && (s.motor.codex !== undefined || s.motor.codexSinSesion === true),
-  )
+  return usarEstado((s) => s.motor.codex !== undefined || s.motor.codexSinSesion === true)
 }
 
 /**
@@ -287,13 +285,13 @@ function FilaCodex() {
   const motor = usarEstado((s) => s.motor)
   const [entrando, setEntrando] = useState(false)
   const [fallo, setFallo] = useState(false)
-  if (motor.tipo !== 'listo' || (!motor.codex && !motor.codexSinSesion)) return null
+  if (!motor.codex && !motor.codexSinSesion) return null
   const entrar = () => {
     setEntrando(true)
     setFallo(false)
     void window.iridium
       .iniciarSesionCodex()
-      .then((e) => setFallo(e.tipo !== 'listo' || !e.codex))
+      .then((e) => setFallo(!e.codex))
       .catch(() => setFallo(true))
       .finally(() => setEntrando(false))
   }

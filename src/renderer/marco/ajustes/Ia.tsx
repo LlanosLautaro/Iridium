@@ -65,34 +65,37 @@ function CuentaClaude() {
 
 /**
  * La cuenta de Codex (OA-I3, D-245), como la de Claude: con sesión, el plan y el uso, y Cambiar de cuenta; sin sesión,
- * Iniciar sesión, que abre el navegador con ChatGPT y espera. El estado de Codex va dentro del de Claude Code: mientras
- * Claude no está listo, no se sabe. Sin Codex en la PC, lo dice, sin botón.
+ * Iniciar sesión, que abre el navegador con ChatGPT y espera. No depende de Claude Code (T-228): en una PC sin Claude
+ * se entra igual. Codex viene con Iridium, no se instala aparte: si no responde, lo dice, sin botón.
  */
 function CuentaCodex() {
   const motor = usarEstado((s) => s.motor)
   const [entrando, setEntrando] = useState(false)
   const [fallo, setFallo] = useState(false)
-  const listo = motor.tipo === 'listo'
-  const cuenta = listo ? motor.codex : undefined
-  const sinSesion = listo && !cuenta && motor.codexSinSesion === true
+  const cuenta = motor.codex
+  const sinSesion = !cuenta && motor.codexSinSesion === true
   const instalado = Boolean(cuenta) || sinSesion
-  const estado = !listo ? 'verificando' : cuenta ? 'con-sesion' : sinSesion ? 'sin-sesion' : 'sin-codex'
+  const estado = cuenta
+    ? 'con-sesion'
+    : sinSesion
+      ? 'sin-sesion'
+      : motor.tipo === 'verificando'
+        ? 'verificando'
+        : 'sin-codex'
   const texto = {
-    verificando:
-      motor.tipo === 'verificando'
-        ? 'Comprobando la sesión de Codex…'
-        : 'Se sabe cuando Claude Code esté listo.',
+    verificando: 'Comprobando la sesión de Codex…',
     'con-sesion': `Sesión iniciada · ${cuenta ? detalleCodex(cuenta.plan, cuenta.uso?.usado ?? null) : ''}. Es la misma de Codex en VS Code y la terminal.`,
     'sin-sesion':
-      'Sin sesión: sus modelos no aparecen en el chat. Se abre el navegador para entrar con tu cuenta de ChatGPT.',
-    'sin-codex': 'Codex no está instalado en esta PC.',
+      'Sin sesión: sus modelos no aparecen en el chat. Codex ya viene con Iridium, no hay que instalar nada: se abre el navegador para entrar con tu cuenta de ChatGPT.',
+    'sin-codex':
+      'Codex viene con Iridium (no hay que instalar nada), pero no respondió. Cierra Iridium y vuelve a abrirlo; si sigue igual, instala Iridium de nuevo.',
   }[estado]
   const entrar = () => {
     setEntrando(true)
     setFallo(false)
     void window.iridium
       .iniciarSesionCodex()
-      .then((e) => setFallo(e.tipo !== 'listo' || !e.codex))
+      .then((e) => setFallo(!e.codex))
       .catch(() => setFallo(true))
       .finally(() => setEntrando(false))
   }

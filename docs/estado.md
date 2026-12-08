@@ -45,7 +45,7 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
+| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, se prueba en Q-459) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 8. Calidad (NV-I3, lo del cartel «Mientras no estabas» en lugar de los commits, probada en Q-445) | en curso |
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, Codex sin Claude (T-228, D-317):** en una PC sin sesión de Claude no se podía entrar a Codex: Iridium esperaba a Claude para mostrar su cuenta y sus modelos. Ya no: Ajustes › IA › Cuenta de Codex ofrece **Iniciar sesión** siempre, el selector del chat muestra el modelo de Codex y una conversación nueva trabaja con Codex sin pedir la sesión de Claude. Y no hay nada que instalar: Codex viene dentro de Iridium, y la fila ahora lo dice. Lo probás en Q-459, en la otra PC, con la próxima versión.
 **2026-12-07, Actualizar arma en segundo plano (R-183, D-316):** como VS Code: mientras se prepara la versión nueva, la barra de abajo dice «Preparando la versión nueva» y cuánto lleva, sin botón; **Actualizar** aparece cuando está lista y solo reinicia. Lo ves con la próxima versión: la primera vez que se arme, abajo a la izquierda.
 **2026-12-07, dos pruebas confirmadas con el uso:** que la app del celular encuentra la PC sola (Q-443) y las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386), todo bien. Salen de la Bandeja.
 **2026-12-07, la Tienda ya se ve (avance solo, T-182):** la sección Tienda existe: la lista de apps con su ícono y si está instalada, la ficha de cada una con su versión, las capturas que se amplían y lo último visto sin internet. En tu Iridium todavía no aparece: necesita el catálogo, que se crea al publicar la primera app (lo que sigue, después de Instalar). Probada con una Tienda de muestra; nada para probar a mano todavía.
@@ -135,6 +136,12 @@
   - [ ] Con varias trabajando, tocás el botón: el cartel dice qué proyectos no tomó y por qué
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
+- **Q-459 — Probá Codex en la PC que no tiene Claude**
+  Tipo: prueba · Frente: OpenAI
+  Contexto: Codex ya no espera a Claude (T-228): en una PC sin sesión de Claude se entra a Codex y se trabaja con él. Codex viene con Iridium, no hay que instalar nada. Va con la próxima versión; en la otra PC, actualizá Iridium primero.
+  - [ ] En la PC sin Claude, Ajustes › IA › Cuenta de Codex muestra Iniciar sesión: abre el navegador con ChatGPT y, al terminar, dice «Sesión iniciada» con tu plan
+  - [ ] En un proyecto, el selector de modelo del chat muestra el modelo de Codex ya elegido
+  - [ ] Mandás un mensaje en una conversación nueva: responde Codex («con Codex» debajo del título), sin el aviso de que Claude no tiene sesión
 ## Próximo paso
 Lo que va solo, en este orden: en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, la calidad del frente.
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y tres pruebas: lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).
+**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y cuatro pruebas: Codex en la PC sin Claude (Q-459), lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).

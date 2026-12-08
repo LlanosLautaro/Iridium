@@ -10,6 +10,7 @@ import {
   type Esfuerzo,
   esDeCodex,
   type ModeloIa,
+  modelosDelMotor,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -90,7 +91,8 @@ export function ModeloYEsfuerzo({
 }) {
   const motor = usarEstado((s) => s.motor)
   const [ajuste, cambiar] = useAjuste(ruta)
-  const modelos = motor.tipo === 'listo' ? motor.modelos : []
+  // Sin Claude Code listo quedan los de Codex, si tiene sesión (T-228).
+  const modelos = modelosDelMotor(motor)
   if (modelos.length === 0) return null
   const deClaude = modelos.filter((m) => m.motor !== 'codex')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
@@ -122,10 +124,12 @@ export function ModeloYEsfuerzo({
       >
         {(cerrar) => (
           <>
-            <h4 className="titulo-menu">{deCodex.length > 0 ? 'Claude' : 'Modelo de este proyecto'}</h4>
+            {deClaude.length > 0 && (
+              <h4 className="titulo-menu">{deCodex.length > 0 ? 'Claude' : 'Modelo de este proyecto'}</h4>
+            )}
             {[...deClaude, ...deCodex].map((m, i) => (
               <Fragment key={m.id}>
-                {i === deClaude.length && motor.tipo === 'listo' && (
+                {i === deClaude.length && (
                   <h4 className="titulo-menu" title="Trabaja con Codex, con tu cuenta de ChatGPT">
                     OpenAI · Codex
                     <span className="detalle">

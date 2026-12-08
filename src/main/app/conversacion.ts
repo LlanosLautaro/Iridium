@@ -630,7 +630,8 @@ export class Conversaciones {
       // Solo con adjuntos, el mensaje sale sin texto (PA-2); sin nada, es Seguí.
       const texto = pedido.texto?.trim() || (pedidos.length ? '' : MENSAJE_SEGUI)
       // Sin sesión iniciada en Claude Code no se abre nada (F-5): el aviso dice cómo y Reintentar lo vuelve a mandar.
-      if (!p.sesion && this.d.motorListo) {
+      // Con Codex no hace falta la sesión de Claude (T-228): si falta la suya, lo dice su turno.
+      if (!p.sesion && !conCodex && this.d.motorListo) {
         const estado = await this.d.motorListo()
         if (estado.tipo === 'sin-sesion' || estado.tipo === 'falla') {
           const reintentar = pedido.texto?.trim() || null
