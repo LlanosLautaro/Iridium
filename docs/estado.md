@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -53,6 +53,7 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-08, el enjambre se trababa (T-230):** tomaba un paso y nada más. La copia «paridad» de Iridium había quedado a medio borrar con un `.asar` de Electron adentro, que Iridium no lograba borrar nunca: eso colgaba todas las copias de Iridium y el enjambre esperaba detrás. Ahora se borra bien, y una copia que tarda más de 3 minutos se anota y el enjambre sigue con otro paso. Lo ves con la próxima versión: al abrirla, la copia vieja se borra sola y el enjambre toma hasta su tope.
 **2026-12-08, el uso de Codex en la barra (R-185, R-186):** abajo a la derecha, al lado de los medidores de Claude, los de Codex con su nombre; tocándolos, el detalle de las dos. Si Claude no tiene sesión y Codex sí, la señal de Claude va en gris, sin alarma. El modelo preferido por proveedor en Ajustes (R-184) quedó como T-229 en OpenAI.
 **2026-12-08, tres pruebas aprobadas:** la vista previa en los enlaces de Ideas (Q-438), que Codex sabe lo mismo que Claude (Q-441) y Codex en la PC sin Claude (Q-459), todo bien.
 **2026-12-07, la calidad de Novedades (avance solo):** repasé la sección con una semana cargada, con el teclado y como la oye un lector de pantalla. Arreglado: un texto largo sin espacios corría Novedades de costado y, en el cartel «Mientras no estabas», tapaba **Abrir**; lo sin ver se distinguía solo por el color; y en Acerca de, traer «Versiones anteriores» con el teclado dejaba a Escape sin cerrar Ajustes. Nada para probar a mano; sigue cerrar el frente, que va solo.

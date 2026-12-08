@@ -1,6 +1,6 @@
 // La carpeta Iridium en el disco (D-083): crear Ideas y Skills si faltan, y mudarlas con lo que depende de su ruta
 // (los enlaces de las skills propias y las conversaciones de Claude Code).
-import { cp, lstat, mkdir, readdir, readlink, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readdir, readlink, rename, symlink, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { CARPETA_TEMA } from '../../compartido/puente'
 import {
@@ -10,6 +10,7 @@ import {
   rutaMudada,
   rutasIridium,
 } from '../core/carpeta-iridium'
+import { borrarTodo, copiarTodo } from './fs-sin-asar'
 import { existeCarpeta } from './raiz'
 
 export interface CarpetasEnDisco {
@@ -89,8 +90,8 @@ export async function moverCarpeta(origen: string, destino: string): Promise<voi
     await rename(origen, destino)
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code !== 'EXDEV') throw e
-    await cp(origen, destino, { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true })
-    await rm(origen, { recursive: true, force: true, maxRetries: 3 })
+    await copiarTodo(origen, destino, { errorOnExist: true, force: false, preserveTimestamps: true })
+    await borrarTodo(origen, { maxRetries: 3 })
   }
 }
 

@@ -1,10 +1,11 @@
 // Copiado de la app anterior de proyectos (D-026).
 // Eliminar un proyecto en disco (D-006): analizar qué es regenerable y borrarlo definitivamente.
 // Mandar a la papelera lo hace VS Code (extension/), que es quien tiene acceso a ella.
-import { lstat, readdir, readFile, rm, rmdir } from 'node:fs/promises'
+import { lstat, readdir, readFile, rmdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PlanEliminacion } from '../../compartido/tipos'
 import { esRegenerable, estaIgnorada, type Gitignore, NOMBRES_REGENERABLES } from '../core/regenerables'
+import { borrarTodo } from './fs-sin-asar'
 import { recorrer } from './recorrido'
 
 interface Entrada {
@@ -107,7 +108,7 @@ export async function tamanoCarpeta(carpeta: string): Promise<number> {
 
 /** Borrado definitivo, solo para carpetas regenerables (D-006). Reintenta si Windows tiene algo tomado. */
 export async function borrarDefinitivamente(carpeta: string): Promise<void> {
-  await rm(carpeta, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 })
+  await borrarTodo(carpeta, { maxRetries: 3, retryDelay: 100 })
 }
 
 /** Nombres de lo que hay en la carpeta (primer nivel). */

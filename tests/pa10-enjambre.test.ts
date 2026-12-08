@@ -5,9 +5,9 @@
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AjusteAvance, EstadoEnjambre, UsoSuscripcion } from '../src/compartido/puente'
-import { AvanceSolo, type CopiasDelAvance } from '../src/main/app/avance'
+import { AvanceSolo, type CopiasDelAvance, ESPERA_COPIA_MS } from '../src/main/app/avance'
 import {
   AJUSTE_AVANCE_INICIAL,
   ajusteDelEnjambre,
@@ -125,6 +125,7 @@ describe('el motor con el enjambre', () => {
     const trabajando = new Set<string>()
     const arrancados: { lugar: string; texto: string | null }[] = []
     const estados: EstadoEnjambre[] = []
+    const registro: string[] = []
     // El avance solo apagado, con «Solo cuando no uso Iridium» y el usuario usándolo: sin el enjambre, nada.
     const ajuste: AjusteAvance = {
       ...AJUSTE_AVANCE_INICIAL,
@@ -158,6 +159,7 @@ describe('el motor con el enjambre', () => {
       segundosSinUsar: () => 0,
       ahora: () => ahora,
       alEnjambre: (e) => estados.push(e),
+      registrar: (t) => void registro.push(t),
       ...(o.detener ? { detener: o.detener } : {}),
       ...(o.quieto ? { quieto: o.quieto } : {}),
       ...(o.copias ? { copias: o.copias } : {}),
@@ -172,6 +174,7 @@ describe('el motor con el enjambre', () => {
       archivo,
       arrancados,
       estados,
+      registro,
       trabajando,
       lanzar,
       pasar: () => {
@@ -419,6 +422,52 @@ describe('el motor con el enjambre', () => {
     })
     await sin.a.mirar()
     expect(sin.arrancados).toEqual([])
+  })
+
+  // T-230: una copia a medio borrar (con un `.asar` adentro) colgaba la fila de copias del proyecto; el enjambre, que
+  // esperaba preparar la suya, no tomaba nada más hasta cerrar Iridium.
+  it('si preparar una copia se cuelga, lo anota y sigue con lo demás', async () => {
+    try {
+      let colgada = () => {}
+      const llegoALaCopia = new Promise<void>((r) => {
+        colgada = r
+      })
+      const copias: CopiasDelAvance = {
+        frentes: async () => [
+          { clave: 'galeria', toca: ['src/galeria'], choques: [] },
+          { clave: 'avisos', toca: ['src/avisos'], choques: [] },
+        ],
+        pueden: async () => new Set(['galeria', 'avisos']),
+        // La de Galería no termina nunca, como el borrado de la copia colgada.
+        abrir: (_p, frente) => {
+          if (frente !== 'galeria') return Promise.resolve(`C:\\Datos\\copias\\${frente}`)
+          // El reloj falso desde acá: el tope de la copia se pone enseguida; lo de antes usa el disco de verdad.
+          vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+          colgada()
+          return new Promise<string>(() => {})
+        },
+        cerrar: async () => {},
+      }
+      const pasoDe = (carpeta: string) =>
+        paso('Alfa', { carpeta, frente: carpeta, texto: `Seguir ${carpeta}` })
+      const m = armar({
+        usadoEnIridium: (r) => r === 'C:\\P\\Alfa',
+        copias,
+        pasos: [pasoDe('galeria'), pasoDe('avisos'), paso('Beta')],
+      })
+      await m.a.enjambre(true)
+      const mirada = m.a.mirar()
+      await llegoALaCopia
+      await vi.advanceTimersByTimeAsync(ESPERA_COPIA_MS)
+      await mirada
+      expect(m.registro).toContain(
+        'Avance solo: Alfa — no se pudo preparar la copia de galeria: preparar la copia tardó más de 3 minutos',
+      )
+      expect(m.arrancados.map((x) => x.lugar)).toEqual(['C:\\Datos\\copias\\avisos', 'C:\\P\\Beta'])
+      expect(m.a.estadoEnjambre().buscando).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

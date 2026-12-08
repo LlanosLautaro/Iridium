@@ -5,7 +5,7 @@
 // Nunca pasa por una consola: los argumentos van tal cual.
 import { execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import {
   type Copia,
@@ -18,6 +18,7 @@ import {
   SIN_COPIAS,
 } from '../core/paralelo'
 import { escribirAtomico, leerDatos } from './escritura'
+import { borrarTodo } from './fs-sin-asar'
 import { idDeCuenta, normalizarRuta } from './numeros'
 
 export const ARCHIVO_COPIAS = 'copias.json'
@@ -276,7 +277,7 @@ export async function borrarCopia(c: Copia, forzar = false): Promise<void> {
   if (existsSync(c.carpeta)) {
     await correr(c.proyecto, ['worktree', 'unlock', c.carpeta])
     try {
-      await rm(c.carpeta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+      await borrarTodo(c.carpeta, { maxRetries: 5, retryDelay: 200 })
     } catch (e) {
       throw new Error(`No se pudo borrar la copia: ${e instanceof Error ? e.message : String(e)}`)
     }

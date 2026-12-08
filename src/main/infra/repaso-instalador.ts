@@ -4,7 +4,7 @@
 // palabras comunes y no se buscan (S-12). Nunca guarda ni devuelve lo encontrado; la temporal se borra al terminar.
 // El instalador es el de electron-builder (NSIS con la app en un 7z adentro); también sirve un 7z suelto.
 import { execFile } from 'node:child_process'
-import { mkdtemp, open, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, open, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import asar from '@electron/asar'
@@ -20,6 +20,7 @@ import {
   textoDeBytes,
   tramos,
 } from '../core/repaso'
+import { borrarTodo } from './fs-sin-asar'
 
 /** Lo más que se saca de un instalador (desarmado): el de Iridium pesa 1,25 GB. Más es raro o es una trampa. */
 export const TOPE_DESARMADO = 4 * 1024 ** 3
@@ -235,7 +236,7 @@ export async function repasarInstalador(o: {
     for (const t of todos) if (t.origen === 'terceros') await repasarUno(t, false)
     for (const t of todos) if (t.origen === 'propio') await repasarUno(t, true)
   } finally {
-    await rm(tmp, { recursive: true, force: true }).catch(() => undefined)
+    await borrarTodo(tmp).catch(() => undefined)
   }
   return { hallazgos: juntar(hallazgos), archivos, propios }
 }

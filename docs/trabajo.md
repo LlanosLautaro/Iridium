@@ -1184,3 +1184,8 @@ Hecho el 2026-12-07: la cuenta y los modelos de Codex van con cualquier estado d
 ## T-229 — Modelo preferido por proveedor en Ajustes
 Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
 Elegir Fable 5.2 para una tarea dejó ese modelo como el del proyecto, y el avance solo y los chats nuevos siguieron con él. En Ajustes › IA: un proveedor preferido (Claude o Codex) y un modelo preferido de cada uno. El avance solo y cada conversación nueva arrancan con el preferido; lo que se elige en el selector vale solo para esa conversación. Toca D-252 («Trabaja con») y el ajuste por proyecto.
+
+## T-230 — El enjambre se trababa con una copia a medio borrar
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-08 · Origen: pedido del usuario
+El enjambre tomaba un paso y no tomaba más, con seis frentes de Iridium listos para ir solos. La copia «paridad» de Iridium (del 5/12) había quedado a medio borrar con un solo archivo, el `default_app.asar` que trae Electron en `node_modules`; dentro de Iridium un `.asar` se lee como carpeta y su borrado no termina nunca. Cada vez que abría Iridium, la vuelta de las copias intentaba cerrarla y dejaba colgada la fila de copias de Iridium; el enjambre, al abrir la copia de un frente de Iridium, esperaba detrás para siempre.
+Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura de `.asar` (las copias, Eliminar, mover la carpeta de proyectos y el repaso del instalador), y si preparar una copia tarda más de 3 minutos el avance lo anota y sigue con otro paso.

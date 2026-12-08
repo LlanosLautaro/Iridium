@@ -56,6 +56,19 @@ import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
 const CADA_MS = 60_000
 
+/** Lo más que espera a que se prepare la copia de un paso (T-230): crearla tarda segundos; más es que se colgó. */
+export const ESPERA_COPIA_MS = 3 * 60_000
+
+/** La promesa, o el error de `vencida` si no termina en `ms`. */
+function aTiempo<T>(p: Promise<T>, ms: number, vencida: () => Error): Promise<T> {
+  let reloj: ReturnType<typeof setTimeout> | undefined
+  const tope = new Promise<never>((_, mal) => {
+    reloj = setTimeout(() => mal(vencida()), ms)
+    reloj.unref?.()
+  })
+  return Promise.race([p, tope]).finally(() => clearTimeout(reloj))
+}
+
 /** Si una sesión se quedó sin uso y no se sabe cuándo se libera, cuánto espera antes de volver a mirar. */
 const ESPERA_SIN_HORA_MS = 30 * 60_000
 
@@ -760,7 +773,10 @@ export class AvanceSolo {
     let fallo: string | null = null
     if (enCopia && paso && this.d.copias) {
       try {
-        lugar = await this.d.copias.abrir(ruta, paso.carpeta)
+        // Con un tope (T-230): si preparar la copia se cuelga, la mirada no queda esperando y el enjambre sigue con otro.
+        lugar = await aTiempo(this.d.copias.abrir(ruta, paso.carpeta), ESPERA_COPIA_MS, () =>
+          Error('preparar la copia tardó más de 3 minutos'),
+        )
       } catch (err) {
         fallo = err instanceof Error ? err.message : String(err)
       }
