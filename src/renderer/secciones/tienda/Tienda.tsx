@@ -3,7 +3,7 @@
 // ficha de cada una con sus capturas en la tira (PZ-19) e Instalar (D-312): el botón se vuelve la señal de en qué va,
 // con Cancelar mientras baja, y al terminar «Instalada» con Abrir. Lo de afuera se muestra siempre como texto; las imágenes llegan
 // como `data:` desde el proceso principal (la ventana no carga nada de internet).
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
   type AppTienda,
   estaInstalando,
@@ -18,6 +18,7 @@ import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
+import { CuadroSacar } from './Publicar'
 
 /** Las imágenes ya bajadas en esta ventana, por `id/archivo` (null: no se pudo). */
 const imagenes = new Map<string, Promise<string | null>>()
@@ -65,6 +66,7 @@ function IconoApp({
 
 function SenalApp({ id, estado }: { id: string; estado: AppTienda['estado'] }) {
   const recien = usarInstalar((s) => s.porApp[id]?.estado === 'instalada')
+  if (estado === 'en-esta-pc') return <span className="senal">La armas en esta PC</span>
   if (estado === 'instalada' || recien) return <span className="senal">Instalada</span>
   if (estado === 'mas-nueva') return <span className="senal ambar">Necesita una Iridium más nueva</span>
   return null
@@ -274,10 +276,83 @@ function CapturaGrande({
   )
 }
 
-function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
+/**
+ * La ficha de una app tal como se ve en la Tienda: la cabecera con el ícono, el nombre, la descripción, la línea de la
+ * versión y las acciones; lo que haga falta decir (errores), la tira de capturas, «Qué cambió» y el aviso de que no está
+ * firmada. La usan la ficha abierta y la vista previa de Publicar (la misma, no una copia).
+ */
+export function FichaApp({
+  icono,
+  nombre,
+  descripcion,
+  version,
+  acciones,
+  avisos,
+  tira,
+  cambios,
+  avisoFirma = true,
+}: {
+  avisoFirma?: boolean
+  icono: ReactNode
+  nombre: string
+  descripcion: string
+  version: ReactNode
+  acciones?: ReactNode
+  avisos?: ReactNode
+  tira?: ReactNode
+  cambios: string
+}) {
+  return (
+    <div className="ficha-app">
+      <div className="cab-app">
+        {icono}
+        <div className="textos">
+          <h1>{nombre}</h1>
+          <span className="descripcion">{descripcion}</span>
+          <span className="version" role="status">
+            {version}
+          </span>
+        </div>
+        {acciones}
+      </div>
+      {avisos}
+      {tira}
+      {cambios && (
+        <div className="cambio">
+          <h2>Qué cambió</h2>
+          <p>{cambios}</p>
+        </div>
+      )}
+      {avisoFirma && (
+        <div className="recuadro aviso" role="note">
+          <Icono nombre="info" />
+          <div className="cuerpo-recuadro">
+            <strong>No está firmada</strong>
+            <span>
+              Al instalarla, Windows muestra «Windows protegió su PC»: toca «Más información» y «Ejecutar de
+              todas formas». Se instala solo para tu usuario y se pone al día sola.
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** El ícono de una app que llega ya como `data:` (la vista previa de Publicar). */
+export function IconoDeDatos({ url, nombre }: { url: string | null; nombre: string }) {
+  return (
+    <span className={`icono-app grande${url ? '' : ' inicial'}`} aria-hidden="true">
+      {url ? <img src={url} alt="" /> : inicialDe(nombre)}
+    </span>
+  )
+}
+
+function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sacada: () => void }) {
   const [ficha, setFicha] = useState<FichaTiendaVista | null>(null)
   const [ampliada, setAmpliada] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [sacando, setSacando] = useState(false)
   const atras = useRef<HTMLButtonElement>(null)
   const leer = useCallback(() => {
     setFicha(null)
@@ -307,7 +382,8 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
     return () => ponerMirando(null)
   }, [app.id, ponerMirando])
   const trabajando = estaInstalando(paso)
-  const instalada = !trabajando && (paso?.estado === 'instalada' || (f?.instalada ?? false))
+  const enEstaPC = f?.enEstaPC ?? app.estado === 'en-esta-pc'
+  const instalada = !trabajando && !enEstaPC && (paso?.estado === 'instalada' || (f?.instalada ?? false))
   const [errorAbrir, setErrorAbrir] = useState<string | null>(null)
   // Al terminar, el foco va a lo que queda (Abrir o Instalar de nuevo) para que el teclado no se pierda.
   const acciones = useRef<HTMLDivElement>(null)
@@ -328,7 +404,7 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
       className="seccion"
       aria-label={`${nombre} en la Tienda`}
       onKeyDown={(e) => {
-        if (e.key !== 'Escape' || ampliada !== null || e.defaultPrevented) return
+        if (e.key !== 'Escape' || ampliada !== null || sacando || e.defaultPrevented) return
         e.preventDefault()
         volver()
       }}
@@ -343,21 +419,22 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
       </header>
       <div className="contenido sin-margen">
         <div className="cuerpo-ficha">
-          <div className="ficha-app">
-            <div className="cab-app">
-              <IconoApp id={app.id} icono={f?.icono ?? app.icono} nombre={nombre} grande />
-              <div className="textos">
-                <h1>{nombre}</h1>
-                <span className="descripcion">{f?.descripcion ?? app.descripcion}</span>
-                <span className="version" role="status">
-                  {!ficha && 'Buscando la última versión…'}
-                  {f && lineaDeVersion(f, new Date())}
-                </span>
-              </div>
+          <FichaApp
+            icono={<IconoApp id={app.id} icono={f?.icono ?? app.icono} nombre={nombre} grande />}
+            nombre={nombre}
+            descripcion={f?.descripcion ?? app.descripcion}
+            version={
+              <>
+                {!ficha && 'Buscando la última versión…'}
+                {f && lineaDeVersion(f, new Date())}
+              </>
+            }
+            acciones={
               <div className="acciones-app" ref={acciones}>
                 {app.estado === 'mas-nueva' && (
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
                 )}
+                {enEstaPC && <span className="senal">La armas en esta PC</span>}
                 {paso && trabajando && (
                   <span className="progreso">
                     <span role="status">{textoDeInstalando(paso)}</span>
@@ -390,7 +467,7 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
                     </button>
                   </>
                 )}
-                {f?.version && !trabajando && !instalada && app.estado !== 'mas-nueva' && (
+                {f?.version && !trabajando && !instalada && !enEstaPC && app.estado !== 'mas-nueva' && (
                   <button type="button" className="boton principal" data-foco-instalar onClick={instalarEsta}>
                     <Icono nombre="bajar" />
                     Instalar
@@ -399,101 +476,106 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
                 {f && (
                   <Menu boton={<Icono nombre="puntos" />} titulo="Más" claseBoton="boton solo-icono">
                     {(cerrar) => (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          cerrar()
-                          setError(null)
-                          window.iridium
-                            .verDondeSePublica(f.id)
-                            .catch(() => setError('No se pudo abrir el navegador.'))
-                        }}
-                      >
-                        <Icono nombre="abrir" />
-                        Ver dónde se publica
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            cerrar()
+                            setError(null)
+                            window.iridium
+                              .verDondeSePublica(f.id)
+                              .catch(() => setError('No se pudo abrir el navegador.'))
+                          }}
+                        >
+                          <Icono nombre="abrir" />
+                          Ver dónde se publica
+                        </button>
+                        {f.puedeSacar && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              cerrar()
+                              setSacando(true)
+                            }}
+                          >
+                            <Icono nombre="eliminar" />
+                            Sacar de la tienda
+                          </button>
+                        )}
+                      </>
                     )}
                   </Menu>
                 )}
               </div>
-            </div>
-            {(error ?? errorAbrir) && (
-              <p className="senal rojo" role="alert">
-                {error ?? errorAbrir}
-              </p>
-            )}
-            {paso?.estado === 'error' && (
-              <div className="recuadro error" role="alert">
-                <Icono nombre="error" />
-                <div className="cuerpo-recuadro">
-                  <strong>{paso.motivo}</strong>
-                  <button type="button" className="boton secundario chico" onClick={instalarEsta}>
-                    <Icono nombre="reintentar" />
-                    Reintentar
-                  </button>
+            }
+            avisos={
+              <>
+                {(error ?? errorAbrir) && (
+                  <p className="senal rojo" role="alert">
+                    {error ?? errorAbrir}
+                  </p>
+                )}
+                {paso?.estado === 'error' && (
+                  <div className="recuadro error" role="alert">
+                    <Icono nombre="error" />
+                    <div className="cuerpo-recuadro">
+                      <strong>{paso.motivo}</strong>
+                      <button type="button" className="boton secundario chico" onClick={instalarEsta}>
+                        <Icono nombre="reintentar" />
+                        Reintentar
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {ficha?.tipo === 'error' && (
+                  <div className="recuadro aviso" role="alert">
+                    <Icono nombre="espera" />
+                    <div className="cuerpo-recuadro">
+                      <strong>No se pudo abrir la ficha de {app.nombre}</strong>
+                      <span>{ficha.motivo}</span>
+                      <button type="button" className="boton secundario chico" onClick={leer}>
+                        <Icono nombre="reintentar" />
+                        Reintentar
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {f && !f.version && (
+                  <div className="recuadro aviso" role="note">
+                    <Icono nombre="espera" />
+                    <div className="cuerpo-recuadro">
+                      <strong>No se encontró la última versión de {f.nombre}</strong>
+                      {f.motivoVersion && <span>{f.motivoVersion}</span>}
+                      <button type="button" className="boton secundario chico" onClick={leer}>
+                        <Icono nombre="reintentar" />
+                        Reintentar
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </>
+            }
+            tira={
+              f &&
+              f.capturas.length > 0 && (
+                <div className="tira-capturas" ref={tira}>
+                  {f.capturas.map((c, i) => (
+                    <Captura
+                      key={c}
+                      id={f.id}
+                      archivo={c}
+                      n={i + 1}
+                      de={f.capturas.length}
+                      nombre={f.nombre}
+                      ampliar={() => setAmpliada(i)}
+                    />
+                  ))}
                 </div>
-              </div>
-            )}
-            {ficha?.tipo === 'error' && (
-              <div className="recuadro aviso" role="alert">
-                <Icono nombre="espera" />
-                <div className="cuerpo-recuadro">
-                  <strong>No se pudo abrir la ficha de {app.nombre}</strong>
-                  <span>{ficha.motivo}</span>
-                  <button type="button" className="boton secundario chico" onClick={leer}>
-                    <Icono nombre="reintentar" />
-                    Reintentar
-                  </button>
-                </div>
-              </div>
-            )}
-            {f && !f.version && (
-              <div className="recuadro aviso" role="note">
-                <Icono nombre="espera" />
-                <div className="cuerpo-recuadro">
-                  <strong>No se encontró la última versión de {f.nombre}</strong>
-                  {f.motivoVersion && <span>{f.motivoVersion}</span>}
-                  <button type="button" className="boton secundario chico" onClick={leer}>
-                    <Icono nombre="reintentar" />
-                    Reintentar
-                  </button>
-                </div>
-              </div>
-            )}
-            {f && f.capturas.length > 0 && (
-              <div className="tira-capturas" ref={tira}>
-                {f.capturas.map((c, i) => (
-                  <Captura
-                    key={c}
-                    id={f.id}
-                    archivo={c}
-                    n={i + 1}
-                    de={f.capturas.length}
-                    nombre={f.nombre}
-                    ampliar={() => setAmpliada(i)}
-                  />
-                ))}
-              </div>
-            )}
-            {f?.cambios && (
-              <div className="cambio">
-                <h2>Qué cambió</h2>
-                <p>{f.cambios}</p>
-              </div>
-            )}
-            {f && (
-              <div className="recuadro aviso" role="note">
-                <Icono nombre="info" />
-                <div className="cuerpo-recuadro">
-                  <strong>No está firmada</strong>
-                  <span>
-                    Al instalarla, Windows muestra «Windows protegió su PC»: toca «Más información» y
-                    «Ejecutar de todas formas». Se instala solo para tu usuario y se pone al día sola.
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
+              )
+            }
+            cambios={f?.cambios ?? ''}
+            avisoFirma={!!f}
+          />
         </div>
       </div>
       {f && ampliada !== null && (
@@ -503,6 +585,17 @@ function Ficha({ app, volver }: { app: AppTienda; volver: () => void }) {
           inicial={ampliada}
           nombre={f.nombre}
           cerrar={cerrarAmpliada}
+        />
+      )}
+      {f && sacando && (
+        <CuadroSacar
+          id={f.id}
+          nombre={f.nombre}
+          cerrar={() => setSacando(false)}
+          listo={() => {
+            setSacando(false)
+            sacada()
+          }}
         />
       )}
     </section>
@@ -531,6 +624,10 @@ export function Tienda() {
         volver={() => {
           setDesde(abierta.id)
           setAbierta(null)
+        }}
+        sacada={() => {
+          setAbierta(null)
+          leer()
         }}
       />
     )

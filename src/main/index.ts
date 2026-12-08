@@ -22,6 +22,7 @@ import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
+import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
 import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
@@ -41,6 +42,7 @@ import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
+import { ClonCatalogo, cuentasDeGithub, type RemotoCatalogo, remotoDeGithub } from './infra/catalogo-tienda'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
@@ -51,6 +53,7 @@ import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
 import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
+import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
@@ -58,12 +61,15 @@ import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
 import { darNumero, instalarComando, instalarRepaso, ponerEnPath } from './infra/numeros'
+import { repasarCapturas, rutaDelOcr } from './infra/ocr'
 import { grabarPerfilDelArranque } from './infra/perfil'
+import { datosDeLaPC, nombresDeProyectos, raizDelRepo } from './infra/privado-de-la-pc'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
 import { redDeLaPc, redFalsa } from './infra/red-local'
 import { nombreDelDia, Registro } from './infra/registro'
+import { repasarInstalador, rutaDelSieteZip } from './infra/repaso-instalador'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
@@ -73,7 +79,13 @@ import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
 import { correrInstalador, LectorTienda, marcarDeInternet } from './infra/tienda'
-import { abrirDeMuestra, correrDeMuestra, pedirDeMuestra, REPO_MUESTRA } from './infra/tienda-muestra'
+import {
+  abrirDeMuestra,
+  correrDeMuestra,
+  pedirDeMuestra,
+  REPO_MUESTRA,
+  repasarDeMuestra,
+} from './infra/tienda-muestra'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -203,14 +215,50 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
   const localAppData =
     process.env.IRIDIUM_LOCALAPPDATA ?? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
   const instalar = { localAppData, temporal: join(tmpdir(), 'iridium-tienda'), marcar: marcarDeInternet }
+  // Publicar y Sacar (D-295): el clon del catálogo en los datos, el repaso de privacidad con el 7-Zip y el OCR de Iridium.
+  const recursos = { armada: app.isPackaged, recursos: process.resourcesPath, app: app.getAppPath() }
+  const paraPublicar = (
+    lector: LectorTienda,
+    catalogo: string,
+    remoto: RemotoCatalogo,
+    cuentas: () => Promise<string[]>,
+    repasar: ParaPublicar['repasarInstalador'],
+  ): ParaPublicar => ({
+    lector,
+    catalogo,
+    remoto,
+    clon: new ClonCatalogo(join(carpeta, 'clon'), remoto),
+    cuentas,
+    carpeta,
+    temporal: join(tmpdir(), 'iridium-tienda'),
+    privado: (proyecto) => {
+      const raiz = raizDelRepo(proyecto)
+      return { privado: datosDeLaPC(raiz), nombres: nombresDeProyectos(raiz) }
+    },
+    repasarInstalador: repasar,
+    repasarCapturas: (imagenes, reglas, nombre) =>
+      repasarCapturas({ imagenes, script: rutaDelOcr(recursos), reglas, nombre }),
+    imagenes: imagenesElectron,
+    ahora: () => new Date(),
+  })
   const muestra = process.env.IRIDIUM_TIENDA_MUESTRA
-  if (muestra)
+  if (muestra) {
+    const lector = new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra))
     return {
       ...instalar,
-      lector: new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra)),
+      lector,
       correr: correrDeMuestra(localAppData),
       abrir: abrirDeMuestra(muestra),
+      // El catálogo de muestra es un repo de git en la carpeta; la cuenta dueña es «muestra».
+      publicar: paraPublicar(
+        lector,
+        REPO_MUESTRA,
+        { url: join(muestra, 'catalogo'), crear: async () => undefined },
+        async () => ['muestra'],
+        repasarDeMuestra,
+      ),
     }
+  }
   let repo = repoDelCatalogo(process.env.IRIDIUM_TIENDA)
   if (!repo)
     try {
@@ -221,10 +269,31 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
     } catch {
       repo = null
     }
+  if (!repo) return null
+  const lector = new LectorTienda(carpeta, repo)
+  const github = process.env.IRIDIUM_GITHUB === 'falso' ? githubFalso() : githubReal()
+  const sieteZip = rutaDelSieteZip(recursos)
   return repo
     ? {
         ...instalar,
-        lector: new LectorTienda(carpeta, repo),
+        lector,
+        publicar: paraPublicar(
+          lector,
+          repo,
+          remotoDeGithub(repo, async (nombre) => {
+            await github.crear({ nombre, privado: false })
+          }),
+          cuentasDeGithub,
+          (instalador, proyecto) => {
+            const raiz = raizDelRepo(proyecto)
+            return repasarInstalador({
+              instalador,
+              sieteZip,
+              privado: datosDeLaPC(raiz),
+              proyectos: nombresDeProyectos(raiz),
+            })
+          },
+        ),
         correr: correrInstalador,
         abrir: async (exe) => {
           const error = await shell.openPath(exe)

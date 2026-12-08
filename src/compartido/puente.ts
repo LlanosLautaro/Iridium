@@ -17,7 +17,19 @@ import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
-import type { FichaTiendaVista, InstalandoTienda, LecturaTienda } from './tienda'
+import type {
+  CapturaElegida,
+  DatosFichaTienda,
+  EnLaTienda,
+  FichaTiendaVista,
+  InstalandoTienda,
+  LecturaTienda,
+  LineaDelRepaso,
+  ParteDelRepaso,
+  RepasandoTienda,
+  ResultadoTienda,
+  VistaPublicar,
+} from './tienda'
 import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
@@ -1607,6 +1619,15 @@ export const CANALES = {
   cancelarInstalarTienda: 'tienda:cancelar-instalar',
   tiendaInstalando: 'tienda:instalando',
   abrirAppTienda: 'tienda:abrir-app',
+  enLaTienda: 'tienda:en-la-tienda',
+  prepararPublicacion: 'tienda:preparar-publicacion',
+  guardarFichaTienda: 'tienda:guardar-ficha',
+  agregarCapturaTienda: 'tienda:agregar-captura',
+  ordenarCapturasTienda: 'tienda:ordenar-capturas',
+  repasarTienda: 'tienda:repasar',
+  tiendaRepasando: 'tienda:repasando',
+  publicarTienda: 'tienda:publicar',
+  sacarTienda: 'tienda:sacar',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -2028,6 +2049,29 @@ export interface ApiIridium {
   alInstalarTienda(f: (e: InstalandoTienda) => void): () => void
   /** Abre una app instalada desde la Tienda. */
   abrirAppTienda(id: string): Promise<void>
+  /** El bloque «En la tienda» de Ajustes › Este proyecto (T-182, TI-H3 y TI-H5). */
+  enLaTienda(ruta: string): Promise<EnLaTienda>
+  /** Abre la vista previa de Publicar: lo editado y guardado, las capturas, el ícono y la versión que se ofrece. */
+  prepararPublicacion(ruta: string): Promise<VistaPublicar>
+  /** Guarda lo que se escribió en la vista previa (para la próxima vez en esta PC). */
+  guardarFichaTienda(ruta: string, datos: DatosFichaTienda): Promise<void>
+  /** Suma una captura desde un archivo (abre el cuadro de Windows); null si no se eligió ninguna. */
+  agregarCapturaTienda(ruta: string): Promise<CapturaElegida[] | null>
+  /** El orden nuevo de las capturas; las que no están se sacan. */
+  ordenarCapturasTienda(ruta: string, claves: string[]): Promise<CapturaElegida[]>
+  /** Una parte del repaso de privacidad; `deNuevo` vuelve a bajar y repasar el instalador. */
+  repasarTienda(
+    ruta: string,
+    parte: ParteDelRepaso,
+    datos: DatosFichaTienda,
+    deNuevo?: boolean,
+  ): Promise<LineaDelRepaso[]>
+  /** En qué va el repaso del instalador («Bajando el instalador 1.3.0…»); vacío al terminar. */
+  alRepasarTienda(f: (e: RepasandoTienda) => void): () => void
+  /** Publica (o pone al día) la app del proyecto: solo si nada frena (lo comprueba el proceso principal). */
+  publicarTienda(ruta: string, datos: DatosFichaTienda): Promise<ResultadoTienda>
+  /** Saca una app de la tienda (con la confirmación ya dada). */
+  sacarTienda(id: string): Promise<ResultadoTienda>
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
   /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */

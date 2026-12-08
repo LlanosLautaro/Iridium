@@ -118,3 +118,182 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Publicar en la tienda (maqueta tienda-publicar.html): la ventana con lo que sale a la izquierda, la ficha como se ve
+   a la derecha y el repaso abajo. El repaso dice su estado con marca y palabra, nunca solo con el color. */
+.publicar-tienda {
+  width: min(1080px, 94vw);
+  height: min(740px, 92vh);
+  display: flex;
+  flex-direction: column;
+}
+.publicar-tienda > header {
+  display: flex;
+  align-items: center;
+  padding: var(--esp-4) var(--esp-5) 0;
+}
+.publicar-tienda > header h2 {
+  margin: 0;
+  font: var(--estilo-titulo);
+}
+.publicar-tienda > header .cerrar-publicar {
+  margin-left: auto;
+}
+.publicar-tienda .medio {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: var(--esp-5);
+  padding: var(--esp-4) var(--esp-5);
+  overflow: auto;
+}
+.publicar-tienda .medio-mensaje {
+  flex: 1;
+  padding: var(--esp-5);
+}
+.publicar-tienda .medio h3 {
+  margin: 0 0 var(--esp-3);
+  font-size: var(--tam-chico);
+  font-weight: 400;
+  color: var(--texto-3);
+}
+.publicar-tienda .medio > div {
+  min-width: 0;
+}
+.editar-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.editar-ficha label,
+.editar-ficha .campo-capturas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.editar-ficha .cuenta-letras {
+  align-self: flex-end;
+  color: var(--texto-3);
+}
+.editar-ficha .expl {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.editar-ficha .con-agregar {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tira-capturas.chica .captura img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+.asi-se-ve {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  padding: var(--esp-4);
+  overflow: hidden;
+}
+.asi-se-ve .ficha-app {
+  --alto-captura: 120px;
+  gap: var(--esp-4);
+}
+.asi-se-ve .tira-capturas .captura {
+  cursor: default;
+}
+.repaso {
+  border-top: 1px solid var(--borde-suave);
+  padding: var(--esp-3) var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.publicar-tienda .repaso h3 {
+  margin: 0 0 var(--esp-2);
+  font-size: var(--tam-chico);
+  font-weight: 400;
+  color: var(--texto-3);
+}
+.linea-repaso {
+  display: grid;
+  grid-template-columns: 20px 240px 1fr auto;
+  gap: var(--esp-2);
+  align-items: center;
+  min-height: var(--alto-control);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.linea-repaso .ic {
+  width: 15px;
+  height: 15px;
+}
+.linea-repaso.frena {
+  color: var(--texto);
+}
+.linea-repaso.frena .marca-repaso,
+.linea-repaso.frena .palabra {
+  color: var(--error);
+}
+.linea-repaso.avisa .marca-repaso,
+.linea-repaso.avisa .palabra,
+.linea-repaso.no-pudo .marca-repaso,
+.linea-repaso.no-pudo .palabra {
+  color: var(--espera);
+}
+.linea-repaso.limpio .marca-repaso {
+  color: var(--bien);
+}
+.linea-repaso.repasando .marca-repaso {
+  color: var(--texto-3);
+}
+.linea-repaso .que-encontro {
+  color: var(--texto-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linea-repaso [aria-expanded="true"] .ic {
+  transform: rotate(90deg);
+}
+.detalle-repaso {
+  margin: 0 0 var(--esp-2) 28px;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.repaso .no-ve {
+  margin: var(--esp-1) 0 0;
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.publicar-tienda .error-publicar {
+  margin: 0 var(--esp-5) var(--esp-2);
+}
+.publicar-tienda > footer {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+  padding: var(--esp-3) var(--esp-5) var(--esp-4);
+  border-top: 1px solid var(--borde-suave);
+}
+.publicar-tienda > footer .derecha {
+  margin-left: auto;
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+}
+.publicar-tienda > footer .razon {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.acciones-en-tienda {
+  display: flex;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}

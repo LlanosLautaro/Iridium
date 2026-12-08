@@ -89,6 +89,18 @@ import { Paralelo } from '../app/paralelo'
 import { Pendientes } from '../app/pendientes'
 import { Plugins } from '../app/plugins'
 import { leerPreguntasAbiertas, listarProyectos } from '../app/proyectos'
+import {
+  agregarCaptura,
+  cuentaDuena,
+  enLaTienda,
+  guardarDatos,
+  ordenarCapturas,
+  type ParaPublicar,
+  prepararPublicacion,
+  publicar as publicarEnTienda,
+  repasarParte,
+  sacar as sacarDeTienda,
+} from '../app/publicar-tienda'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
@@ -288,6 +300,8 @@ export interface Servicios {
         lector: LectorTienda
         localAppData: string
         abrir: (exe: string) => Promise<void>
+        /** Publicar y Sacar (solo el dueño del catálogo los ve). */
+        publicar: ParaPublicar
       })
     | null
   /** La versión nueva lista (CO-I2); null en desarrollo, donde no hay app de uso diario. */
@@ -2183,7 +2197,10 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.fichaTienda, async (_, id: unknown) => {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
     const r = await leerFichaVista(s.tienda.lector, appDeLaTienda(id), s.tienda.localAppData)
-    if (r.tipo === 'ok') fichasTienda.set(r.id, r.versiones)
+    if (r.tipo === 'ok') {
+      fichasTienda.set(r.id, r.versiones)
+      if (await cuentaDuena(s.tienda.publicar)) return { ...r, puedeSacar: true }
+    }
     return r
   })
   ipcMain.handle(CANALES.imagenTienda, async (_, id: unknown, archivo: unknown) => {
@@ -2232,6 +2249,75 @@ export function registrarPuente(s: Servicios): Puente {
     if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
     const ficha = await s.tienda.lector.ficha(appDeLaTienda(id))
     await s.tienda.abrir(join(s.tienda.localAppData, ...partesDeLaInstalada(ficha)))
+  })
+  // Publicar y Sacar (D-295, D-312): solo para el dueño del catálogo; lo comprueba cada caso de uso.
+  const datosFicha = z.object({
+    nombre: z.string().max(200),
+    descripcion: z.string().max(1000),
+    cambios: z.string().max(5000),
+  })
+  const conTienda = () => {
+    if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
+    return s.tienda.publicar
+  }
+  ipcMain.handle(CANALES.enLaTienda, async (_, ruta: unknown) =>
+    s.tienda ? enLaTienda(s.tienda.publicar, await proyecto(ruta)) : { tipo: 'no' },
+  )
+  ipcMain.handle(CANALES.prepararPublicacion, async (_, ruta: unknown) =>
+    prepararPublicacion(conTienda(), await proyecto(ruta)),
+  )
+  ipcMain.handle(CANALES.guardarFichaTienda, async (_, ruta: unknown, datos: unknown) =>
+    guardarDatos(conTienda(), await proyecto(ruta), datosFicha.parse(datos)),
+  )
+  ipcMain.handle(CANALES.agregarCapturaTienda, async (_, ruta: unknown) => {
+    const p = conTienda()
+    const carpeta = await proyecto(ruta)
+    const v = s.ventana()
+    const opciones = {
+      title: 'Elegir una captura',
+      filters: [{ name: 'Imágenes', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+    }
+    const elegido = await (v ? dialog.showOpenDialog(v, { ...opciones, properties: ['openFile'] }) : null)
+    const archivo = elegido && !elegido.canceled ? elegido.filePaths[0] : undefined
+    if (!archivo) return null
+    if ((await stat(archivo)).size > 30 * 1024 * 1024) throw new Error('Esa imagen es demasiado grande')
+    return agregarCaptura(p, carpeta, await readFile(archivo))
+  })
+  ipcMain.handle(CANALES.ordenarCapturasTienda, async (_, ruta: unknown, claves: unknown) =>
+    ordenarCapturas(conTienda(), await proyecto(ruta), z.array(z.string().max(40)).max(12).parse(claves)),
+  )
+  ipcMain.handle(
+    CANALES.repasarTienda,
+    async (_, ruta: unknown, parte: unknown, datos: unknown, deNuevo: unknown) =>
+      repasarParte(
+        conTienda(),
+        await proyecto(ruta),
+        z.enum(['ficha', 'instalador', 'capturas']).parse(parte),
+        datosFicha.parse(datos),
+        (e) => enviar(CANALES.tiendaRepasando, e),
+        deNuevo === true,
+      ),
+  )
+  ipcMain.handle(CANALES.publicarTienda, async (_, ruta: unknown, datos: unknown) => {
+    const carpeta = await proyecto(ruta)
+    const r = await publicarEnTienda(conTienda(), carpeta, datos)
+    s.registro.escribir(
+      r.tipo === 'ok' ? `Tienda: se publicó la app de ${carpeta}` : `Tienda: no se publicó: ${r.motivo}`,
+    )
+    return r
+  })
+  ipcMain.handle(CANALES.sacarTienda, async (_, id: unknown) => {
+    // La app la busca `sacar` en el catálogo: desde Ajustes, la lista de la Tienda puede no estar leída.
+    const idApp = z
+      .string()
+      .max(40)
+      .regex(/^[a-z0-9-]+$/)
+      .parse(id)
+    const r = await sacarDeTienda(conTienda(), idApp)
+    s.registro.escribir(
+      r.tipo === 'ok' ? `Tienda: se sacó ${idApp}` : `Tienda: no se sacó ${idApp}: ${r.motivo}`,
+    )
+    return r
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
     const versiones = fichasTienda.get(appDeLaTienda(id))

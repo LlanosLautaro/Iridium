@@ -2,6 +2,9 @@
   "name": "iridium",
   "version": "1.11.0",
   "private": true,
+  "iridium": {
+    "tienda": "LlanosLautaro/iridium-tienda"
+  },
   "description": "Iridium: plataforma de desarrollo personal donde el usuario dirige con sus ideas y la IA desarrolla.",
   "main": "out/main/index.js",
   "type": "module",

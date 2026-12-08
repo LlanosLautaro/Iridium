@@ -7,6 +7,8 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
+import type { Hallazgo } from '../core/repaso'
+import type { RepasoDeInstalador } from './repaso-instalador'
 import type { Pedir } from './tienda'
 
 /** El catálogo de muestra: el `dueño/repo` que usa la Tienda con `IRIDIUM_TIENDA_MUESTRA`. */
@@ -46,4 +48,27 @@ export function correrDeMuestra(localAppData: string): (ruta: string) => Promise
 /** Abrir la app instalada, en la Tienda de muestra: anota cuál en `abierta.txt`. */
 export function abrirDeMuestra(carpeta: string): (exe: string) => Promise<void> {
   return (exe) => writeFile(join(carpeta, 'abierta.txt'), exe)
+}
+
+/**
+ * El repaso del instalador de muestra (no es un 7z): lo que dice su `repaso` (`limpio`, `frena`: la carpeta de tu
+ * usuario en lo propio; `terceros`: una ruta de otra PC en una dependencia, que solo avisa).
+ */
+export async function repasarDeMuestra(instalador: string): Promise<RepasoDeInstalador> {
+  const dice = JSON.parse(await readFile(instalador, 'utf8')) as { repaso?: string }
+  await new Promise((r) => setTimeout(r, 300))
+  const hallazgos: Hallazgo[] =
+    dice.repaso === 'frena'
+      ? [{ tipo: 'carpeta-usuario', archivo: 'resources/app.asar/out/main/index.js', veces: 3, frena: true }]
+      : dice.repaso === 'terceros'
+        ? [
+            {
+              tipo: 'otra-carpeta-usuario',
+              archivo: 'resources/app.asar/node_modules/muestra/index.node',
+              veces: 1,
+              frena: false,
+            },
+          ]
+        : []
+  return { hallazgos, archivos: 12, propios: 4 }
 }

@@ -21,7 +21,7 @@ import {
   type UsoSuscripcion,
   type VersionNueva,
 } from '../compartido/puente'
-import type { InstalandoTienda } from '../compartido/tienda'
+import type { InstalandoTienda, RepasandoTienda } from '../compartido/tienda'
 
 // El tamaño de la ventana (Ctrl+= / Ctrl+-, Defecto 17) en `--zoom`: el ancho mínimo de la app se mide en píxeles de la
 // pantalla, así que al agrandar se achican los paneles en vez de cortarse. Cambiar el zoom cambia el ancho: `resize`.
@@ -234,6 +234,16 @@ const api: ApiIridium = {
   cancelarInstalarTienda: (id) => ipcRenderer.invoke(CANALES.cancelarInstalarTienda, id),
   alInstalarTienda: (f) => escuchar<InstalandoTienda>(CANALES.tiendaInstalando, f),
   abrirAppTienda: (id) => ipcRenderer.invoke(CANALES.abrirAppTienda, id),
+  enLaTienda: (ruta) => ipcRenderer.invoke(CANALES.enLaTienda, ruta),
+  prepararPublicacion: (ruta) => ipcRenderer.invoke(CANALES.prepararPublicacion, ruta),
+  guardarFichaTienda: (ruta, datos) => ipcRenderer.invoke(CANALES.guardarFichaTienda, ruta, datos),
+  agregarCapturaTienda: (ruta) => ipcRenderer.invoke(CANALES.agregarCapturaTienda, ruta),
+  ordenarCapturasTienda: (ruta, claves) => ipcRenderer.invoke(CANALES.ordenarCapturasTienda, ruta, claves),
+  repasarTienda: (ruta, parte, datos, deNuevo) =>
+    ipcRenderer.invoke(CANALES.repasarTienda, ruta, parte, datos, deNuevo),
+  alRepasarTienda: (f) => escuchar<RepasandoTienda>(CANALES.tiendaRepasando, f),
+  publicarTienda: (ruta, datos) => ipcRenderer.invoke(CANALES.publicarTienda, ruta, datos),
+  sacarTienda: (id) => ipcRenderer.invoke(CANALES.sacarTienda, id),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),
   tipoProyecto: (ruta, tipo) => ipcRenderer.invoke(CANALES.tipoProyecto, ruta, tipo),

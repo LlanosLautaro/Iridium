@@ -114,3 +114,85 @@ export async function armarTiendaMuestra(carpeta: string): Promise<void> {
     `version: 1.3.0\nfiles:\n  - url: Alfa-1.3.0.exe\npath: Alfa-1.3.0.exe\nsha512: ${SHA}\nsize: 88080384\nreleaseDate: '2026-12-02T10:00:00.000Z'\n`,
   )
 }
+
+/** Los `docs/scripts.md` de una app de escritorio: la marca que pide Publicar en la tienda. */
+export const SCRIPTS_ESCRITORIO = `# Scripts
+
+## Abrir la app
+**Ejecutar:** \`dist/Gamma.exe\`
+**Marca:** ejecutar · escritorio
+`
+
+/**
+ * El catálogo de muestra como repo de git (Publicar y Sacar suben ahí): `receive.denyCurrentBranch=updateInstead`, así
+ * un push pone al día los archivos que lee la Tienda de muestra.
+ */
+export async function catalogoConGit(carpeta: string): Promise<void> {
+  const { execFileSync } = await import('node:child_process')
+  const catalogo = join(carpeta, 'catalogo')
+  const git = (...args: string[]) =>
+    execFileSync('git', ['-c', 'core.autocrlf=false', ...args], { cwd: catalogo, stdio: 'ignore' })
+  git('init', '-q', '-b', 'main')
+  git('config', 'receive.denyCurrentBranch', 'updateInstead')
+  git('add', '-A')
+  git(
+    '-c',
+    'user.name=muestra',
+    '-c',
+    'user.email=muestra@ejemplo.com',
+    'commit',
+    '-q',
+    '-m',
+    'Catálogo de muestra',
+  )
+}
+
+/**
+ * Gamma, un proyecto con una app de escritorio que publica sus versiones en `muestra/gamma-versiones`, y su versión
+ * 2.0.0. `repaso`: lo que encuentra el repaso de muestra en su instalador (`limpio`, `frena` o `terceros`).
+ */
+export async function armarGamma(
+  raiz: string,
+  muestra: string,
+  repaso: 'limpio' | 'frena' | 'terceros' = 'limpio',
+): Promise<string> {
+  const ruta = join(raiz, 'Gamma')
+  await mkdir(join(ruta, 'docs'), { recursive: true })
+  await writeFile(
+    join(ruta, '.proyecto.json'),
+    JSON.stringify({
+      version: 1,
+      descripcion: 'Convierte documentos a PDF sin internet',
+      estado: 'en-desarrollo',
+      etiquetas: [],
+      icono: null,
+      archivado: false,
+      reemplazadoPor: null,
+    }),
+  )
+  await writeFile(join(ruta, 'docs', 'scripts.md'), SCRIPTS_ESCRITORIO)
+  await writeFile(join(ruta, 'package.json'), JSON.stringify({ name: 'gamma', version: '2.0.0' }))
+  await writeFile(
+    join(ruta, 'electron-builder.yml'),
+    'appId: com.muestra.gamma\nproductName: Gamma\npublish:\n  provider: github\n  owner: muestra\n  repo: gamma-versiones\n',
+  )
+  await versionDeGamma(muestra, '2.0.0', repaso)
+  return ruta
+}
+
+/** Publica (en la muestra) otra versión de Gamma, con lo que encuentra su repaso. */
+export async function versionDeGamma(
+  muestra: string,
+  version: string,
+  repaso: 'limpio' | 'frena' | 'terceros',
+): Promise<void> {
+  const versiones = join(muestra, 'versiones', 'muestra', 'gamma-versiones')
+  await mkdir(versiones, { recursive: true })
+  const instalador = JSON.stringify({ crea: 'gamma/Gamma.exe', repaso, version })
+  const sha = createHash('sha512').update(instalador).digest('base64')
+  await writeFile(join(versiones, `Gamma-${version}.exe`), instalador)
+  await writeFile(
+    join(versiones, 'latest.yml'),
+    `version: ${version}\npath: Gamma-${version}.exe\nsha512: ${sha}\nsize: ${instalador.length}\nreleaseDate: '2026-12-07T10:00:00.000Z'\n`,
+  )
+}

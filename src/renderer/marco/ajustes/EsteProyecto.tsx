@@ -1,9 +1,11 @@
 // Ajustes › Este proyecto (frente Abrir, AB-4; el avance solo, Frentes FS-3; `modulos/abrir/ux.md` › Ajustes del proyecto): solo dentro de un
 // proyecto. La actualización automática: el interruptor, la última vez y Actualizar ahora; si el proyecto no marca
-// cómo se arma, para qué sirve y que su IA lo puede preparar (T-106).
+// cómo se arma, para qué sirve y que su IA lo puede preparar (T-106). Debajo, En la tienda (T-182): publicar, poner al
+// día y sacar la app del proyecto, solo para el dueño del catálogo.
 import { useState } from 'react'
 import type { ActualizacionProyecto } from '../../../compartido/puente'
 import { tarjetaDe, usarEstado } from '../../estado'
+import { EnLaTiendaAjuste } from '../../secciones/tienda/Publicar'
 import { Icono } from '../../ui/Icono'
 import { cuandoFue } from '../../ui/tiempo'
 import type { PropsSeccion } from '../Ajustes'
@@ -145,6 +147,7 @@ export function EsteProyecto({ cambiar }: PropsSeccion) {
   return (
     <>
       <Actualizacion cambiar={cambiar} />
+      <EnLaTiendaAjuste />
       <PluginsProyecto />
       <AvanceDelProyecto cambiar={cambiar} />
     </>

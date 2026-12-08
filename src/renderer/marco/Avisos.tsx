@@ -328,7 +328,7 @@ function AvisoDeTienda({ a }: { a: AvisoTienda }) {
         <Icono nombre="x" />
       </button>
       {a.detalle && <span className="d">{a.detalle}</span>}
-      {!a.error && (
+      {!a.error && !a.sinAbrir && (
         <div className="pie">
           <button
             type="button"

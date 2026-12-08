@@ -110,6 +110,8 @@ No cambia el modelo general de datos.
 6. **Con tu ok:** escribe `apps/<id>/`, rehace `catalogo.json` y `LEEME.md`, un commit «Publicar <nombre> en la tienda» (o «Poner al día…») y `git push` con la sesión de git. Si el push choca (otro cambio en el medio, otra PC), trae lo del remoto, rehace el índice y prueba una vez más; si vuelve a chocar, dice que no se pudo y no deja nada a medias en el clon (vuelve a lo del remoto).
 7. La ficha queda en el registro del proyecto: Iridium recuerda que esa app está en la tienda (para mostrar Poner al día y Sacar), leyéndolo del índice, no de un archivo del proyecto.
 
+**Cómo quedó** (2026-12-08): `app/publicar-tienda.ts` (el bloque, la vista previa, el repaso por partes, Publicar y Sacar) e `infra/catalogo-tienda.ts` (el clon, el commit y el push con su reintento). Quién es el dueño sale de `git credential-manager github list`, que no abre ninguna ventana. El commit va con la cuenta y `<cuenta>@users.noreply.github.com`, no con el correo de git. Lo editado se guarda en `tienda/borradores/<proyecto>/`. Como `raw.githubusercontent.com` tarda hasta 5 minutos, lo recién publicado o sacado se recuerda 10 minutos para el bloque. Un `catalogo.json` que responde 404 es la Tienda vacía, y `existeCatalogo` dice si la primera app tiene que crear el repo.
+
 ### Sacar de la tienda
 Con su cuadro: borra `apps/<id>/`, rehace el índice y `LEEME.md`, commit «Sacar <nombre> de la tienda» y push, con el mismo manejo de choques. Las versiones de la app siguen en su repo; lo instalado en otras PC no se toca. Las demás Iridium dejan de verla cuando bajan el índice (hasta 5 minutos por la caché de `raw.githubusercontent.com`).
 

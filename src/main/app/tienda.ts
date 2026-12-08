@@ -10,6 +10,7 @@ import {
   direccionInstalador,
   type FichaTienda,
   partesDeLaInstalada,
+  partesDeLasVersionesLocales,
   porcentajeBajado,
   type VersionPublicada,
 } from '../core/tienda'
@@ -18,6 +19,8 @@ import { type CatalogoVisto, type LectorTienda, motivoDe } from '../infra/tienda
 export type AppEnLaTienda = AppDelCatalogo & {
   /** Si su `.exe` está en `%LOCALAPPDATA%\Programs\<carpeta>\`. */
   instalada: boolean
+  /** Si la armas en esta PC: tiene su carpeta de versiones de la receta (`%LOCALAPPDATA%\<carpeta>-versiones`). */
+  enEstaPC: boolean
 }
 
 export interface TiendaVista extends Omit<CatalogoVisto, 'apps'> {
@@ -36,6 +39,7 @@ export async function verTienda(
     apps: visto.apps.map((a) => ({
       ...a,
       instalada: a.tipo === 'app' && existe(join(localAppData, ...partesDeLaInstalada(a.app))),
+      enEstaPC: a.tipo === 'app' && existe(join(localAppData, ...partesDeLasVersionesLocales(a.app))),
     })),
   }
 }
@@ -68,7 +72,7 @@ export async function leerTiendaVista(lector: LectorTienda, localAppData: string
               nombre: a.app.nombre,
               descripcion: a.app.descripcion,
               icono: a.app.icono ?? null,
-              estado: a.instalada ? 'instalada' : null,
+              estado: a.enEstaPC ? 'en-esta-pc' : a.instalada ? 'instalada' : null,
               publicadaEl: a.app.publicadaEl,
             }
           : {
@@ -114,6 +118,7 @@ export async function leerFichaVista(
       cambios: ficha.cambios,
       capturas: ficha.capturas,
       instalada: existe(join(localAppData, ...partesDeLaInstalada(ficha))),
+      enEstaPC: existe(join(localAppData, ...partesDeLasVersionesLocales(ficha))),
       version: version
         ? {
             numero: version.version,

@@ -310,3 +310,123 @@ export function porcentajeBajado(bajado: number, tamano: number | undefined): nu
   if (!tamano || tamano <= 0) return null
   return Math.min(99, Math.floor((bajado / tamano) * 100))
 }
+
+// ---------- Publicar en la tienda (D-295 › Publicar en la tienda, D-312) ----------
+
+/**
+ * De dónde publica sus versiones una app de electron-builder: el `owner/repo` de su `publish` de GitHub, en su
+ * `electron-builder.yml` (o `.yaml`) o en el `build` de su `package.json`. Sin una biblioteca de YAML: busca el bloque
+ * `publish:` (de una línea, `{ provider: github, owner: X, repo: Y }`, o con sangría, también como lista) y lee
+ * `provider`, `owner` y `repo`. Null si no publica en GitHub.
+ */
+export function versionesDelBuilder(texto: string, formato: 'yml' | 'json'): string | null {
+  const armar = (o: { provider?: unknown; owner?: unknown; repo?: unknown }) => {
+    if (o.provider !== undefined && o.provider !== 'github') return null
+    const r = `${String(o.owner ?? '')}/${String(o.repo ?? '')}`
+    return typeof o.owner === 'string' && typeof o.repo === 'string' && REPO_GITHUB.test(r) ? r : null
+  }
+  if (formato === 'json') {
+    try {
+      const pkg = JSON.parse(texto) as { build?: { publish?: unknown } }
+      const p = pkg.build?.publish
+      for (const o of Array.isArray(p) ? p : [p])
+        if (o && typeof o === 'object') {
+          const r = armar(o as Record<string, unknown>)
+          if (r) return r
+        }
+    } catch {
+      // No es JSON: no publica.
+    }
+    return null
+  }
+  const lineas = texto.split(/\r?\n/)
+  const i = lineas.findIndex((l) => /^publish:/.test(l))
+  if (i < 0) return null
+  const sacarComillas = (v: string) => v.trim().replace(/^(['"])(.*)\1$/, '$2')
+  const leer = (bloque: string) => {
+    const o: Record<string, string> = {}
+    for (const m of bloque.matchAll(/(?:^|[\s,{-])(provider|owner|repo)\s*:\s*([^,}\r\n#]+)/g))
+      if (m[1] && m[2] && !(m[1] in o)) o[m[1]] = sacarComillas(m[2])
+    return o
+  }
+  const primera = (lineas[i] ?? '').replace(/^publish:/, '')
+  if (primera.trim() && !primera.trim().startsWith('#')) return armar(leer(primera))
+  const bloque: string[] = []
+  for (const l of lineas.slice(i + 1)) {
+    if (/^\S/.test(l)) break
+    bloque.push(l)
+  }
+  // Como lista, cada `- provider:` empieza otra; la primera de GitHub con dueño y repo sirve.
+  for (const parte of bloque.join('\n').split(/\n\s*-\s+(?=\w)/)) {
+    const r = armar(leer(parte))
+    if (r) return r
+  }
+  return null
+}
+
+/** El `productName` de primer nivel de un `electron-builder.yml`, si está. */
+export function productNameDelBuilder(texto: string): string | null {
+  const m = /^productName:[ \t]*(.+?)[ \t]*$/m.exec(texto)
+  const v = m?.[1]?.replace(/^(['"])(.*)\1$/, '$2').trim()
+  return v ? v : null
+}
+
+/**
+ * Dónde queda instalada una app por usuario, como lo hace el instalador de electron-builder de la receta:
+ * `%LOCALAPPDATA%\Programs\<name>\<productName>.exe`. Null si los nombres no sirven para una carpeta.
+ */
+export function instaladaDe(name: string, productName: string | null): FichaTienda['instalada'] | null {
+  const r = FichaTienda.shape.instalada.safeParse({ carpeta: name, exe: `${productName ?? name}.exe` })
+  return r.success ? r.data : null
+}
+
+/**
+ * Si una app de la tienda se arma en esta PC: la receta «se pone al día en esta PC» deja sus versiones en
+ * `%LOCALAPPDATA%\<name>-versiones` (`recetas/actualizacion-en-esta-pc.md`), y `instalada.carpeta` es ese `name`.
+ */
+export function partesDeLasVersionesLocales(app: Pick<AppDelIndice, 'instalada'>): [string] {
+  return [`${app.instalada.carpeta}-versiones`]
+}
+
+/** Lo que se edita en la vista previa (y queda guardado para la próxima vez en esta PC). */
+export const DatosDePublicar = z.object({
+  nombre: Base.nombre,
+  descripcion: Base.descripcion,
+  cambios: Base.cambios,
+})
+export type DatosDePublicar = z.infer<typeof DatosDePublicar>
+
+/** La ficha que se publica: lo editado, lo que sale del proyecto y lo que ya tenía si se publicó antes. */
+export function armarFichaParaPublicar(o: {
+  id: string
+  datos: DatosDePublicar
+  icono: 'icono.png' | 'icono.svg' | null
+  capturas: number
+  versiones: string
+  instalada: FichaTienda['instalada']
+  publica: string
+  hoy: Date
+}): FichaTienda {
+  return FichaTienda.parse({
+    version: VERSION_FICHA,
+    id: o.id,
+    nombre: o.datos.nombre.trim(),
+    descripcion: o.datos.descripcion.trim(),
+    ...(o.icono ? { icono: o.icono } : {}),
+    versiones: o.versiones,
+    instalada: o.instalada,
+    publica: o.publica,
+    cambios: o.datos.cambios.trim(),
+    publicadaEl: marcaDeTiempo(o.hoy).slice(0, 10),
+    capturas: Array.from({ length: o.capturas }, (_, i) => `captura-${i + 1}.png`),
+  })
+}
+
+/** El dueño de un `dueño/repo`. */
+export const duenoDe = (repo: string) => repo.split('/')[0] ?? ''
+
+/** Si una cuenta de GitHub es la dueña del catálogo (GitHub no distingue mayúsculas en las cuentas). */
+export function esDuenoDelCatalogo(catalogo: string, cuentas: readonly string[]): string | null {
+  const dueno = duenoDe(catalogo).toLowerCase()
+  return cuentas.find((c) => c.toLowerCase() === dueno) ?? null
+}

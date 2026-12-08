@@ -8,8 +8,11 @@ export interface AppTienda {
   descripcion: string
   /** `icono.png` o `icono.svg` si tiene; sin él, su inicial. */
   icono: string | null
-  /** `instalada`: su `.exe` está en esta PC; `mas-nueva`: es de una Iridium más nueva (se ve, sin Instalar). */
-  estado: 'instalada' | 'mas-nueva' | null
+  /**
+   * `instalada`: su `.exe` está en esta PC; `en-esta-pc`: es una app que armas en esta PC (tiene su carpeta de
+   * versiones de la receta); `mas-nueva`: es de una Iridium más nueva (se ve, sin Instalar).
+   */
+  estado: 'instalada' | 'en-esta-pc' | 'mas-nueva' | null
 }
 
 export type LecturaTienda =
@@ -39,6 +42,10 @@ export type FichaTiendaVista =
       /** Los archivos de sus capturas (`captura-1.png`…), en orden. */
       capturas: string[]
       instalada: boolean
+      /** La armas en esta PC: ningún botón, la señal «La armas en esta PC». */
+      enEstaPC?: boolean
+      /** Quien mira es el dueño del catálogo: el `…` tiene Sacar de la tienda. */
+      puedeSacar?: boolean
       /** La última versión que ofrece; null si no se pudo leer (con `motivoVersion`). */
       version: { numero: string; fecha?: string; tamano?: number } | null
       motivoVersion?: string
@@ -123,3 +130,96 @@ export function textoDeInstalando(e: InstalandoTienda): string | null {
 /** Si Instalar está trabajando (y no se puede volver a empezar). */
 export const estaInstalando = (e: InstalandoTienda | undefined): boolean =>
   e?.estado === 'bajando' || e?.estado === 'comprobando' || e?.estado === 'instalando'
+
+// ---------- Publicar y Sacar (Ajustes › Este proyecto › En la tienda; `modulos/tienda/ux.md`) ----------
+
+/** El bloque «En la tienda» de Ajustes › Este proyecto. `no`: el bloque no está (sin Tienda, sin ser el dueño o sin app de escritorio). */
+export type EnLaTienda =
+  | { tipo: 'no' }
+  | { tipo: 'sin-versiones'; nombre: string }
+  | { tipo: 'sin-publicar'; nombre: string }
+  | { tipo: 'publicada'; nombre: string; id: string; publicadaEl: string }
+
+/** Una captura elegida para publicar: su clave (el archivo guardado en esta PC) y la imagen como `data:`. */
+export interface CapturaElegida {
+  clave: string
+  url: string
+}
+
+/** Lo que se edita en la vista previa. */
+export interface DatosFichaTienda {
+  nombre: string
+  descripcion: string
+  cambios: string
+}
+
+/** Los largos máximos de lo que se edita (los mismos del esquema de la ficha). */
+export const LARGOS_FICHA = { nombre: 60, descripcion: 300, cambios: 2000 } as const
+/** Las capturas que lleva una ficha, como mucho. */
+export const MAX_CAPTURAS = 6
+
+/** La vista previa de Publicar al abrirla. */
+export type VistaPublicar =
+  | {
+      tipo: 'ok'
+      id: string
+      datos: DatosFichaTienda
+      capturas: CapturaElegida[]
+      icono: string | null
+      /** La versión que se ofrece (la última publicada de la app). */
+      version: { numero: string; fecha?: string; tamano?: number }
+      /** La cuenta que publica. */
+      publica: string
+      /** La primera app: se crea el repo público del catálogo. */
+      catalogoNuevo: string | null
+      /** Ya está en la tienda: Publicar es Poner al día. */
+      yaPublicada: boolean
+    }
+  /** La app no publica sus versiones en un repo público (o no se pudo leer su `latest.yml`). */
+  | { tipo: 'sin-versiones'; nombre: string; motivo: string }
+  | { tipo: 'error'; motivo: string }
+
+/** Lo que repasa el repaso de la vista previa, cada uno con su línea. */
+export type ParteDelRepaso = 'ficha' | 'instalador' | 'capturas'
+
+/** Una línea del repaso: qué repasó, cómo le fue y lo que encontró (sin el texto encontrado, nunca). */
+export interface LineaDelRepaso {
+  clave: 'ficha' | 'instalador' | 'terceros' | 'capturas'
+  /** «La ficha y qué cambió», «El instalador 1.3.0», «Lo de terceros (2)», «Las capturas (texto leído)». */
+  titulo: string
+  estado: 'limpio' | 'frena' | 'avisa' | 'no-pudo'
+  /** Lo que se ve al lado: «sin nada», «la carpeta de tu usuario · 3 veces · out/main/index.js». */
+  resumen: string
+  /** Cada hallazgo, para el detalle plegado. */
+  detalle: string[]
+}
+
+/** En qué va el repaso del instalador (el evento `tienda:repasando`). */
+export interface RepasandoTienda {
+  ruta: string
+  texto: string
+}
+
+/** Cómo terminó Publicar o Sacar. */
+export type ResultadoTienda = { tipo: 'ok' } | { tipo: 'error'; motivo: string; choque?: boolean }
+
+/** Si una línea frena la publicación. */
+export const frenaElRepaso = (lineas: readonly LineaDelRepaso[]) => lineas.some((l) => l.estado === 'frena')
+
+/** El pedido a la IA del proyecto cuando el repaso frena (D-196): qué y dónde, nunca el texto encontrado. */
+export function pedidoParaSacar(nombre: string, version: string, lineas: readonly LineaDelRepaso[]): string {
+  const frenan = lineas
+    .filter((l) => l.estado === 'frena')
+    .flatMap((l) => l.detalle.map((d) => `- ${l.titulo}: ${d}`))
+  return [
+    `El repaso de privacidad de la Tienda frena la publicación de ${nombre} ${version}: lleva algo privado.`,
+    ...frenan,
+    '',
+    'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y publica una versión nueva con el script de publicar. Después vuelvo a abrir Publicar en la tienda y repaso de nuevo.',
+  ].join('\n')
+}
+
+/** El pedido a la IA del proyecto cuando la app no publica sus versiones (D-196). */
+export function pedidoParaPreparar(nombre: string): string {
+  return `Quiero publicar ${nombre} en la Tienda de Iridium. Para eso tiene que publicar sus versiones en un repo público de GitHub: aplica la receta de la biblioteca \`recetas/actualizacion-sola.md\`, con un repo \`…-versiones\` si el del código es privado, y publica la primera versión.`
+}
