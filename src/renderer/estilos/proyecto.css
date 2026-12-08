@@ -775,8 +775,10 @@
   font-size: var(--tam-chico);
   white-space: nowrap;
 }
+/* Un texto sin espacios (una ruta, un nombre largo) se corta en vez de correr la sección de costado. */
 .novedades-proyecto .novedad .texto {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .novedades-proyecto .novedad .motivo {
   display: block;

@@ -130,12 +130,10 @@ function useGitDeLaBarra(ruta: string | null): {
   sincronizando: boolean
   alerta: boolean
   detalle: string
-  /** El último commit: si cambia, se cuentan de nuevo las novedades (NV-I2). */
-  cabeza: string | null
 } {
   const [g] = useGit(ruta ?? '', ruta !== null, GIT_BARRA_MS)
   const sincronizando = useSincronizando(ruta)
-  if (!ruta) return { cambios: 0, sincronizando: false, alerta: false, detalle: '', cabeza: null }
+  if (!ruta) return { cambios: 0, sincronizando: false, alerta: false, detalle: '' }
   const ok = g?.tipo === 'ok' ? g : null
   const flechas = ok ? flechasDe(ok.remoto).trim() : ''
   // Si las dos PC no se pudieron juntar (D-222), la pestaña lo avisa en naranja y dice por qué al pasar el mouse.
@@ -153,7 +151,6 @@ function useGitDeLaBarra(ruta: string | null): {
     sincronizando,
     alerta,
     detalle,
-    cabeza: ok?.historial[0]?.hash ?? null,
   }
 }
 

@@ -365,6 +365,7 @@
 }
 .novedades-iridium .cambio .que {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* Sin frente (el mensaje no empieza con «Frente:»), la frase ocupa también su columna. */
 .novedades-iridium .cambio.sin-frente .que {

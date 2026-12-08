@@ -103,4 +103,69 @@ describe('lo visto en el disco (novedades-proyectos.json)', () => {
     const guardado = JSON.parse(await readFile(archivo, 'utf8'))
     expect(guardado.version).toBe(2)
   })
+
+  // La calidad del frente (paso 8): lo que puede perder lo visto.
+  it('uno roto se lee vacío y queda su copia; lo que se anota después se guarda', async () => {
+    const alfa = join(carpeta, 'Alfa')
+    await mkdir(alfa)
+    const archivo = join(carpeta, 'novedades-proyectos.json')
+    for (const roto of ['{ roto', JSON.stringify({ version: 2, vistos: { x: 'ayer' } }), '']) {
+      await rm(`${archivo}.roto`, { force: true })
+      await writeFile(archivo, roto)
+      const a = archivoNovedadesProyectos(archivo)
+      expect(await a.leer()).toEqual({})
+      expect(existsSync(`${archivo}.roto`)).toBe(true)
+      await a.vistas(alfa, 300)
+      expect(await a.leer()).toEqual({ [claveDeRuta(alfa)]: 300 })
+    }
+  })
+
+  it('dos proyectos que anotan a la vez no se pisan', async () => {
+    const rutas = await Promise.all(
+      ['Alfa', 'Beta', 'Gamma', 'Delta'].map(async (n) => {
+        await mkdir(join(carpeta, n))
+        return join(carpeta, n)
+      }),
+    )
+    const archivo = join(carpeta, 'novedades-proyectos.json')
+    const a = archivoNovedadesProyectos(archivo)
+    await Promise.all(rutas.flatMap((r, i) => [a.vistas(r, i + 1), a.vistas(r, 100 + i)]))
+    expect(await a.leer()).toEqual(Object.fromEntries(rutas.map((r, i) => [claveDeRuta(r), 100 + i])))
+    // Sin temporales sueltos.
+    expect(existsSync(`${archivo}.tmp`)).toBe(false)
+  })
+})
+
+describe('una semana cargada (la calidad del frente)', () => {
+  it('2000 renglones de 40 proyectos: los de uno, en orden, sin trabar', () => {
+    const rutas = Array.from({ length: 40 }, (_, i) => `C:\\Proyectos\\P${i}`)
+    const semana = Array.from({ length: 2000 }, (_, i) => avance(T0 - i * 60_000, rutas[i % 40] ?? ALFA))
+    const armados = Array.from({ length: 400 }, (_, i) => armado(T0 - i * 60_000 - 1, rutas[i % 40] ?? ALFA))
+    const arranque = { semana, aviso: semana, armados, armadosSemana: armados }
+    const antes = performance.now()
+    const n = novedadesDeProyecto(rutas[7] ?? ALFA, arranque, null)
+    const tardo = performance.now() - antes
+    expect(n.renglones).toHaveLength(60)
+    expect(n.sinVer).toBe(60)
+    expect(n.renglones.map((r) => r.cuando)).toEqual(
+      [...n.renglones.map((r) => r.cuando)].sort((x, y) => y - x),
+    )
+    expect(new Set(n.renglones.map((r) => r.clave)).size).toBe(60)
+    // La barra lo cuenta en cada dibujo: medido en 2–4 ms; el tope es holgado porque otras pruebas corren a la vez.
+    expect(tardo).toBeLessThan(500)
+  })
+
+  it('un renglón sin proyecto, de otro resultado o con la ruta vacía no entra ni rompe', () => {
+    const raros = [
+      { cuando: T0, resultado: 'arranco' as const, proyecto: null },
+      { ...avance(T0 - 1, ALFA), resultado: 'fallo' as const },
+      avance(T0 - 2, ''),
+      avance(T0 - 3, ALFA),
+    ]
+    const n = novedadesDeProyecto(ALFA, { semana: raros, aviso: raros, armados: [], armadosSemana: [] }, null)
+    expect(n.renglones.map((r) => r.cuando)).toEqual([T0 - 3])
+    expect(
+      novedadesDeProyecto('', { semana: raros, aviso: raros, armados: [] }, null).renglones,
+    ).toHaveLength(1)
+  })
 })

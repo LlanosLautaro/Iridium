@@ -1,7 +1,7 @@
 // Ajustes › Acerca de (CO-I5, Q-103): la versión de Iridium y cuándo se armó (modulos/compartir/ux.md › CO-5), y sus
 // novedades (frente Novedades, NV-I1; maqueta docs/diseno/pantallas/novedades-acerca.html): lo que trajo cada versión
 // que se abrió en esta PC, con lo no visto resaltado. Al salir queda visto (D-251).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { diaCorto, fechaExacta } from '../../../compartido/fechas'
 import type { GrupoDeCambios } from '../../../compartido/novedades'
 import { primeraFrase } from '../../../compartido/versiones'
@@ -65,7 +65,10 @@ function NovedadesDeIridium() {
       ))}
       {changelog.anteriores.length > 0 &&
         (anteriores ? (
-          changelog.anteriores.map((g) => <FilaVersion key={g.version} g={g} abierta={false} />)
+          // El botón que las trajo se va: el foco pasa a la primera, así el teclado no queda fuera de Ajustes.
+          changelog.anteriores.map((g, i) => (
+            <FilaVersion key={g.version} g={g} abierta={false} conFoco={i === 0} />
+          ))
         ) : (
           <button
             type="button"
@@ -79,12 +82,17 @@ function NovedadesDeIridium() {
   )
 }
 
-function FilaVersion({ g, abierta }: { g: GrupoDeCambios; abierta: boolean }) {
+function FilaVersion({ g, abierta, conFoco }: { g: GrupoDeCambios; abierta: boolean; conFoco?: boolean }) {
   const [abierto, setAbierto] = useState(abierta)
+  const boton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (conFoco) boton.current?.focus()
+  }, [conFoco])
   const id = `cambios-${g.version.replace(/\W/g, '-')}`
   return (
     <div className="version">
       <button
+        ref={boton}
         type="button"
         className="cab-version"
         aria-expanded={abierto}
@@ -107,7 +115,11 @@ function FilaVersion({ g, abierta }: { g: GrupoDeCambios; abierta: boolean }) {
               title={c.mensaje}
             >
               {c.frente && <span className="frente">{c.frente}</span>}
-              <span className="que">{c.frase}</span>
+              <span className="que">
+                {/* Lo sin ver no se dice solo con el color y el punto. */}
+                {c.sinVer && <span className="solo-lector">Sin ver: </span>}
+                {c.frase}
+              </span>
             </li>
           ))}
         </ul>

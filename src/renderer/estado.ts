@@ -64,7 +64,7 @@ export type SeccionProyecto =
   | 'scripts'
   | 'skills'
   | 'diseno'
-  /** Lo que cambió en el proyecto (frente Novedades, NV-I2). */
+  /** Lo que pasó en el proyecto mientras no estabas (frente Novedades, NV-I3, D-309). */
   | 'novedades'
   /** El panel de un plugin prendido (frente Plugins): `plugin:<carpeta>`. */
   | `plugin:${string}`

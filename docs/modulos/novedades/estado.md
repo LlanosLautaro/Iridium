@@ -3,7 +3,7 @@
 **Tipo:** sección (el changelog de Iridium y de cada proyecto)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/compartido/novedades-proyecto.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/t214-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/t214-novedades-proyecto.spec.ts`
+**Toca:** `src/renderer/marco/Avisos.tsx` · `src/renderer/marco/ajustes/AcercaDe.tsx` · `src/renderer/marco/ajustes/novedades.ts` · `src/compartido/novedades.ts` · `src/main/infra/novedades.ts` · `src/main/infra/novedades-proyectos.ts` · `src/compartido/novedades-proyecto.ts` · `src/renderer/secciones/proyecto/Novedades.tsx` · `src/renderer/secciones/proyecto/sin-ver-novedades.ts` · `tools/armado.ts` · `tests/q290-actualizaciones.test.ts` · `tests/t214-novedades-proyecto.test.ts` · `tests/e2e/q290-novedades.spec.ts` · `tests/e2e/t214-novedades-proyecto.spec.ts` · `tests/e2e/nv-calidad.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho (D-253) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (usa piezas que ya hay; si al construir aparece una, se suma) | — |
 | 7. Construcción | hecho (NV-I1, NV-I2 y NV-I3 probadas; NV-I3 en Q-445) | este archivo |
-| 8. Calidad | pendiente | este archivo |
+| 8. Calidad | hecho (2026-12-07: lo sin ver para el lector de pantalla, los textos largos que corrían la sección y el cartel, el teclado en Acerca de; ver Calidad) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-07, la calidad del frente** (lo tomó el avance solo): repasé Novedades con una semana cargada, con el teclado y como lo oye un lector de pantalla. Arreglado: un texto largo sin espacios corría la sección de costado (y en el cartel «Mientras no estabas» tapaba **Abrir**); lo sin ver se distinguía solo por el color; los botones «Ver en la Bandeja» se oían todos igual; y en Acerca de, traer «Versiones anteriores» con el teclado dejaba a Escape sin cerrar Ajustes. La UX del frente quedó al día con lo que la sección muestra desde D-309. Nada para probar a mano. Sigue el lanzamiento, que va solo.
 **2026-12-07, NV-I3** (lo tomó el avance solo, T-214, D-309): Novedades de cada proyecto ya no muestra commits. Muestra lo mismo que el cartel «Mientras no estabas», pero de ese proyecto, con todo el ancho y sin irse al tocar Listo: lo que la IA avanzó sola (el frente, el paso, «en paralelo», lo que dejó) y las veces que la app se armó sola, de los últimos 7 días, un día por bloque. Lo que el cartel todavía muestra sale resaltado y con el punto; un paso con preguntas tiene «Ver en la Bandeja». Está en todos los proyectos. Se prueba en Q-445.
 **2026-12-06, NV-I2** (lo tomó el avance solo): cada proyecto con commits tiene la sección Novedades debajo de Diseño, con el punto del acento mientras haya algo sin ver. Lo del avance solo (el robot y «sola») y lo de la otra PC («Otra PC») salen resaltados; lo de tu chat en esta PC entra visto. Un cambio se abre con su mensaje entero y Ver en Git. Abrir la sección deja todo visto para la próxima vez. Se prueba en Q-428.
 **2026-12-05, Q-421:** NV-I1 probada, las cinco casillas bien. Sigue NV-I2, va sola.
@@ -38,7 +39,8 @@
 - [x] Probar el changelog de cada proyecto (T-160, Q-428: anda, pero tiene que mostrar otra cosa)
 - [x] Novedades muestra lo mismo que el cartel «Mientras no estabas», persistente y más ancho, no los commits (T-214, mediano, sola; NV-I3, D-309)
 - [x] Probar Novedades con lo del cartel (T-214, Q-445: todo bien)
-- [ ] La calidad del frente (paso 8): el repaso de `08-calidad.md` sobre Novedades (mediano, sola)
+- [x] La calidad del frente (paso 8): el repaso de `08-calidad.md` sobre Novedades (mediano, sola)
+- [ ] Lanzar el frente (paso 9): subir la versión (1.11.0, D-182), cerrarlo y pasarlo a operación (chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -73,6 +75,18 @@
 - **Ventana:** el punto en el ⚙ y en la pestaña Acerca de; el ⚙ con algo sin ver abre en Acerca de. Lo visto se anota al salir de Acerca de. El aviso flotante se borró de `Avisos.tsx`.
 - **Pruebas:** reglas y disco en `tests/q290-actualizaciones.test.ts` (15); de punta a punta en `tests/e2e/q290-novedades.spec.ts` (el punto, Acerca de con 3 sin ver, plegar, al salir queda visto, la primera vez nada). Capturas: `test-results/nv1-punto-ajustes.png` y `nv1-acerca-de.png`.
 
+## Calidad (paso 8, 2026-12-07, el avance solo)
+**Historias.** NV-H1 y NV-H3 en Acerca de: `tests/q290-actualizaciones.test.ts` y `tests/e2e/q290-novedades.spec.ts`. NV-H2 y NV-H3 en un proyecto: `tests/t214-novedades-proyecto.test.ts` y `tests/e2e/t214-novedades-proyecto.spec.ts`; con el uso, Q-421 y Q-445. **Encontrado y arreglado:** `ux.md` seguía describiendo los commits de NV-I2 (un cambio que se abre, Ver en Git, «solo con git»); ahora dice lo que muestra la sección desde D-309. De NV-I2 quedaban un dato sin uso en la barra (el último commit) y tres comentarios: sacados.
+
+**Casos límite.** `tests/e2e/nv-calidad.spec.ts` › una semana cargada: 300 pasos del avance solo, un texto con HTML, uno de 400 letras sin espacios y un armado que falló con un motivo de 12 renglones. **Encontrado y arreglado:** el texto sin espacios corría la sección 1.584 px de costado, y en el cartel «Mientras no estabas» sacaba una barra de desplazamiento y tapaba **Abrir**; ahora se corta en los dos (y en Acerca de), también con la ventana en 1024 px. El HTML se ve como texto. En el disco (`t214` › lo visto): un `novedades-proyectos.json` roto, vacío o con otro formato se lee vacío, deja su copia `.roto` y lo que se anota después se guarda; cuatro proyectos anotando a la vez no se pisan. Renglones sin proyecto o de otro resultado no entran ni rompen. `novedades.json` roto ya tenía prueba (`q290`).
+
+**Seguridad (P2).** Por lectura: la sección no escribe en los proyectos; solo `novedades.json` y `novedades-proyectos.json` en los datos de Iridium, con la escritura atómica. Lo que pide la ventana se valida: el proyecto tiene que ser uno de la carpeta de proyectos y el momento, un número. Los mensajes de los commits y los textos de los pasos se muestran como texto (probado con HTML). No sale a la red: los cambios de cada versión viajan dentro de la app armada.
+
+**Accesibilidad.** `nv-calidad.spec.ts`, en las dos pantallas. **Encontrado y arreglado:** lo sin ver se distinguía solo por el color y el punto (ahora el lector de pantalla oye «Sin ver»); el ícono de quién lo hizo no tenía nombre («La IA sola», «El arranque», «Iridium solo»); con varios pasos con preguntas, todos los botones se oían «Ver en la Bandeja» (ahora dicen de qué paso); y en Acerca de, traer «Versiones anteriores» con el teclado dejaba el foco fuera de Ajustes y Escape ya no lo cerraba (ahora el foco pasa a la primera versión que trajo). Contraste: 0 textos por debajo de 4,5:1 (más de 600 medidos en la sección y los de Acerca de). El foco se ve, Tab llega a «Ver en la Bandeja» y Enter lleva a la Bandeja; la fila de una versión se pliega con Enter y dice si está abierta; cerrar Ajustes con Escape deja todo visto. Capturas: `test-results/nvc-semana-cargada.png`, `nvc-angosta.png` y `nvc-acerca-teclado.png`. Queda como menor: en Acerca de, el mensaje entero de un cambio se lee solo al pasar el mouse.
+
+**Rendimiento.** La sección con 301 renglones se dibuja en 0,2–0,3 s. La barra cuenta lo sin ver en cada dibujo: con 2.000 renglones de 40 proyectos, unos milisegundos (`t214` › una semana cargada). El cartel compartiendo una sola lectura es de D-314.
+
+**Verificado:** `pnpm typecheck`; `pnpm test` (2.039; fallan por tiempo tres o cuatro con todo junto, distintas en cada tanda, y pasan solas: `plugins-codigo`, `q290` › cambios sin commitear, `t132`, `t174`); las e2e de Novedades y del cartel (`nv-calidad`, `t214`, `q290-novedades`, `ar2-arranque`: 11/11). `pnpm lint`: lo de este cambio, sin errores; marca 58 en archivos que este cambio no tocó (formato de `conversacion.css`, `tools/recorrido.ts` y otros).
 
 ## Próximo paso
-La calidad del frente (paso 8): NV-I3 probada en Q-445, todo bien (va sola).
+Lanzar el frente (paso 9): subir la versión, cerrarlo y pasarlo a operación (va solo).

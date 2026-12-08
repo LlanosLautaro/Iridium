@@ -320,7 +320,7 @@ export interface Servicios {
   archivoPlugins?: string
   /** Las novedades de Iridium en Acerca de (NV-I1); sin él (en desarrollo y en las pruebas), no hay lista. */
   novedades?: { leer(): Promise<Changelog | null>; vistas(): Promise<void> }
-  /** `novedades-proyectos.json` (NV-I2): lo visto de cada proyecto y los commits del avance solo; sin él, no se guarda. */
+  /** `novedades-proyectos.json` (NV-I3): hasta cuándo se vio Novedades en cada proyecto; sin él, no se guarda. */
   archivoNovedadesProyectos?: string
   /** La PC (PA-I6, D-189 › 5 y 6): buscar Windows-MCP y uv, y correr su instalación en la consola de abajo. */
   pc?: {

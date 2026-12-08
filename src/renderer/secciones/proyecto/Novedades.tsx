@@ -18,6 +18,9 @@ const tituloDia = (dia: string) => {
   return t.charAt(0).toLocaleUpperCase('es') + t.slice(1)
 }
 
+/** Lo sin ver no se dice solo con el color y el punto: el lector de pantalla lo lee antes de la hora. */
+const SinVer = () => <span className="solo-lector">Sin ver, </span>
+
 /** Un momento del avance solo o del arranque: el paso, dónde trabajó y lo que dejó. */
 function FilaAvance({ ruta, r, sinVer }: { ruta: string; r: RenglonArranqueVista; sinVer: boolean }) {
   const irASeccion = usarEstado((s) => s.irASeccion)
@@ -31,15 +34,19 @@ function FilaAvance({ ruta, r, sinVer }: { ruta: string; r: RenglonArranqueVista
     : p.frenan > 0
       ? `${queDejo(p)} · ${p.frenan === 1 ? (p.preguntas === 1 ? 'frena' : 'una frena') : `${p.frenan} frenan`}`
       : queDejo(p)
+  const texto = r.avance ? r.avance.texto : 'Procesó tus respuestas de la Bandeja'
   return (
     <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
-      <span className="cuando">{hora(r.cuando)}</span>
+      <span className="cuando">
+        {sinVer && <SinVer />}
+        {hora(r.cuando)}
+      </span>
       <span className="que">
         <span className="quien" title={solo ? 'Lo hizo la IA sola (el avance solo)' : 'Lo abrió el arranque'}>
-          <Icono nombre={solo ? 'robot' : 'reloj'} />
+          <Icono nombre={solo ? 'robot' : 'reloj'} etiqueta={solo ? 'La IA sola' : 'El arranque'} />
         </span>
         {r.avance && <span className="frente">{r.avance.frente}</span>}
-        <span className="texto">{r.avance ? r.avance.texto : 'Procesó tus respuestas de la Bandeja'}</span>
+        <span className="texto">{texto}</span>
         {r.enCopia && <span className="marca">en paralelo</span>}
         {r.sinJuntar && <span className="marca sin-juntar">no se pudo juntar</span>}
       </span>
@@ -58,6 +65,8 @@ function FilaAvance({ ruta, r, sinVer }: { ruta: string; r: RenglonArranqueVista
           <button
             type="button"
             className="boton sin-fondo chico"
+            // Con varios pasos con preguntas, el lector de pantalla dice de cuál es cada botón.
+            aria-label={`Ver en la Bandeja lo que dejó «${texto}»`}
             onClick={() => irASeccion(ruta, 'pendientes')}
           >
             Ver en la Bandeja
@@ -74,10 +83,13 @@ function FilaArmado({ a, sinVer }: { a: ArmadoSinUsarVista; sinVer: boolean }) {
   const lista = a.resultado === 'lista'
   return (
     <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
-      <span className="cuando">{hora(a.cuando)}</span>
+      <span className="cuando">
+        {sinVer && <SinVer />}
+        {hora(a.cuando)}
+      </span>
       <span className="que">
         <span className="quien" title="Lo hizo Iridium solo">
-          <Icono nombre="play" />
+          <Icono nombre="play" etiqueta="Iridium solo" />
         </span>
         <span className="texto">
           {fallo
