@@ -1177,7 +1177,7 @@ Hecho el 2026-12-07 (avance solo, app 0.7.0): lo que falla en la app queda guard
 ## T-227 — Lo medido del avance solo, también con Codex
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
 Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta cada tamaño y lo que pide libre se mide por plan de Claude (D-311); con el avance solo en un modelo de Codex, medir y guardar aparte lo que gasta cada tamaño en su período (el de Codex), con su propio texto en Ajustes › Capacidades › Avance solo, sin mezclarlo con lo de Claude.
-Hecho el 2026-12-08 (D-319): lo de Codex se mide en su ventana y con su plan («codex:plus»), decide lo que pide libre con Codex y tiene su texto en Capacidades. Detalle en `modulos/frentes/estado.md`; se prueba en Q-467.
+Hecho el 2026-12-08 (D-319): lo de Codex se mide en su ventana y con su plan («codex:plus»), decide lo que pide libre con Codex y tiene su texto en Capacidades. Detalle en `modulos/frentes/estado.md`; probado en Q-467.
 
 ## T-228 — Codex sin Claude en la PC
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-07 · Origen: pedido del usuario
