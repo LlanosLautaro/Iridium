@@ -24,8 +24,10 @@ import {
   type VistaCapacidades,
 } from '../../../compartido/capacidades'
 import type { AjusteCapacidades } from '../../../compartido/puente'
+import { textoTurnoPc } from '../../../compartido/turno-pc'
 import { usarEstado } from '../../estado'
 import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
+import { nombreDeRuta, useTurnoPc } from '../../turno-pc'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { usarDemo } from '../demo/estadoDemo'
@@ -156,6 +158,8 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
   }
   // Prendido de antes y sin instalar (lo desinstalaron): se ve prendido, pero las sesiones van sin la PC.
   const falta = instalada === false
+  // Una IA por vez (T-166): quién la está usando y quiénes esperan su turno.
+  const turno = textoTurnoPc(useTurnoPc(), nombreDeRuta)
   return (
     <Ajuste
       titulo="Usar la PC"
@@ -207,9 +211,16 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
           No quedó instalado: mira en la consola de abajo qué pasó y prueba Instalar de nuevo.
         </span>
       )}
+      {turno && (
+        <span className="senal" role="status" data-turno-pc>
+          <Icono nombre="pc" />
+          {turno}
+        </span>
+      )}
       <span className="expl">
         Se instala una vez, en la consola de abajo. Con la PC prendida, la IA mueve el mouse y escribe:
-        préndelo solo cuando lo uses.
+        préndelo solo cuando lo uses. La usa una conversación por vez: las otras esperan su turno y siguen
+        solas.
         {hayCodex && ' Con Codex, usa la PC con lo suyo, sin Windows-MCP.'}
       </span>
     </Ajuste>

@@ -865,10 +865,11 @@ Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frente
 Escrito el 2026-12-08 en `modulos/paralelo/definicion.md` › Parte 6; quién abre los frentes antes de operación se elige en Q-460.
 
 ## T-166 — Varias IA usando la PC a la vez
-Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
+Estado: hecho · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
 Evaluada el 2026-12-03: es real: cada conversación con «Usar la PC» arranca su propio Windows-MCP y nada impide que dos (el avance solo, una copia en paralelo y tu chat) muevan el mouse y escriban a la vez. Haría falta que Iridium dé la PC a una sola por vez (la otra espera o se le avisa que está ocupada) y que se vea quién la tiene; mediano, del frente Paridad (Usar la PC), y cruza con En paralelo. Necesita que elijas qué pasa con la segunda: esperar, avisar o no prestarle la PC.
 Se elige en Q-401: con el avance solo abriendo frentes en paralelo (D-271) va a pasar más seguido.
 Aprobada el 2026-12-05 en Q-401 (A, D-279): la segunda IA espera su turno y sigue sola. En la ruta de Paridad.
+Hecho el 2026-12-08: cada conversación de Claude con «Usar la PC» pide su turno antes de cada herramienta de la PC; si la tiene otra, espera y sigue sola cuando la otra termina su turno o deja de usarla 90 s. La que espera dice «Esperando la PC: la tiene Alfa» y Ajustes › Capacidades dice quién la usa y quién espera. Probado con el Claude Code real. Con Codex no todavía (T-234). Se prueba en Q-463.
 
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
@@ -1195,3 +1196,15 @@ Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura d
 ## T-231 — Ronda de UX al cerrar Novedades
 Estado: pendiente · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
+
+## T-232 — «Mientras no estabas» desde el panel de abajo
+Estado: nueva · Idea: IA · Fecha: 2026-12-08 · Origen: R-187 · Tamaño: mediano
+Comentado en la Revisión: el aviso «Mientras no estabas» es angosto y el texto de cada renglón queda en una columna de una o dos palabras, ilegible. Pedido: si se conserva, que salga del panel de abajo, a lo ancho. Cambia dónde vive el aviso (W-4, AR-4): necesita UX y tu visto bueno.
+
+## T-233 — Las preguntas de la Bandeja, claras de entrada
+Estado: nueva · Idea: IA · Fecha: 2026-12-08 · Origen: R-188 · Tamaño: grande
+Comentado en la Revisión sobre una pregunta de visto bueno («¿Va así la definición…?»): Iridium junta el contexto, la decisión citada y el archivo, pero no se entiende qué se está aprobando. El usuario nota que la IA explica todo al final de su respuesta y propone cambiar cómo escribe la salida para que la Bandeja muestre lo que hace falta; pide abrirlo como frente.
+
+## T-234 — El turno de la PC también con Codex
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-08 · Origen: T-166
+T-166 hace que las conversaciones de Claude esperen su turno antes de usar la PC (un hook antes de cada herramienta de Windows-MCP). Codex usa la PC con sus propios complementos (computer-use) y corre sin aprobaciones, así que Iridium no lo puede frenar: una conversación de Codex con la PC no espera ni hace esperar. Hay que ver si el app-server de Codex deja frenar una herramienta (una aprobación solo para las de la PC) o, si no, al menos marcar que la tiene para que Claude espere.

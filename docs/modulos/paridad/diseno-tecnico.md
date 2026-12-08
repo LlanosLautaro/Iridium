@@ -226,3 +226,21 @@ Descartado: `toggleMcpServer` (queda en la configuración de Claude Code, decisi
 **Lo que no hace:** no se guarda en disco (se pierde al cerrar Iridium) y no cambia lo que manda otra sección, el avance solo o el arranque, que siguen sumándose al turno como antes.
 
 **Pruebas:** `tests/t138-cola.test.ts` (cuándo termina un turno, con qué sale, qué vuelve al cuadro) y `tests/e2e/t138-cola.spec.ts` (en cola y sale solo al terminar, la ✕, Mandar ahora, Editar y Detener; capturas `test-results/t138-*.png`). La casilla y el ajuste, en `tests/e2e/t198-poner-en-cola.spec.ts`, con Claude y con Codex falsos (capturas `test-results/t198-*.png`).
+
+# Una IA por vez usa la PC (T-166, D-279)
+
+**Dónde vive el turno:** en el proceso de Iridium (`main/app/turno-pc.ts` › `TurnoPc`), uno solo para todas las conversaciones: las de los proyectos, las de las copias en paralelo y las del avance solo corren todas ahí. Quién la tiene es una sesión (no una carpeta), así dos sesiones de la misma carpeta tampoco la usan a la vez.
+
+**Cómo se pide:** con la PC prendida, `abrir` suma un hook `PreToolUse` solo para las herramientas de `pc` (`sdk.ts` › `turnoPcDeSesion`, matcher `^mcp__pc__`). Antes de cada una, el hook pide el turno: si es suya o está libre, sigue en el acto; si la tiene otra, la herramienta espera en la fila (en orden de llegada) y corre cuando le toca. Nada más cambia para la IA: no ve la espera, solo que la herramienta tardó.
+
+**Cuándo se suelta:** al terminar el turno (el `result` de Claude Code), al detenerla, al cerrarse la sesión, o tras 90 s sin usar la PC aunque siga trabajando (`SUELTA_PC_MS`): escribir código o correr las pruebas no deja a la otra esperando un turno entero; si la vuelve a necesitar, la pide de nuevo. Detenerla mientras espera la saca de la fila.
+
+**Si espera de más:** a los 20 min (`ESPERA_PC_MAX_MS`) el hook niega la herramienta y la IA lee que la tiene otra conversación de Iridium (con su nombre) y que siga con otra cosa o termine dejándolo anotado. El hook lleva `onFailure: 'block'` y un tiempo de 21 min: si igual se corta, Claude Code no corre la herramienta (no la usa a la vez que la otra). Probado con el real: la sesión abre con el hook (`tools/probar-pc.ts --turno`) y, con otra que tenía la PC 30 s, la captura de Haiku esperó y siguió sola al soltarla.
+
+**Se ve quién la tiene:** el turno avisa cada cambio a la ventana (`pc:turno-cambio`; al abrir, `pc:turno`) con la carpeta de quien la tiene y de las que esperan, y de qué proyecto y frente es cada copia (`Paralelo.deQuien`). La ventana pone el nombre de la lista (`renderer/turno-pc.ts`): «Alfa» o «Alfa · paridad».
+- En la conversación que espera, el grupo en marcha dice «Esperando la PC: la tiene Alfa» con el reloj quieto, en vez de «Usando la PC» (`Conversacion.tsx` › `EnMarcha`, que sabe su carpeta por `RutaConversacion`).
+- En Ajustes › Capacidades, la fila «Usar la PC» dice «La está usando Alfa · espera Beta» mientras alguien la tiene.
+
+**Lo que no cubre:** Codex usa la PC con sus complementos y sin aprobaciones, así que no espera ni hace esperar (T-234). Un Claude Code abierto fuera de Iridium (la terminal, VS Code) tampoco: no tiene la PC de Iridium.
+
+**Pruebas:** `tests/t166-turno-pc.test.ts` (la fila, soltar por turno, por rato y al detenerse, esperar de más, las copias, los textos, el hook y dos conversaciones con el motor falso) y `tests/e2e/t166-turno-pc.spec.ts` (Alfa usa la PC, Beta espera y lo dice, Capacidades dice quién la tiene, y Beta termina sola; capturas `test-results/t166-*.png`). El motor falso, con la PC y «usar la pc» en el mensaje, saca una captura y hace clic pidiendo el turno como el real.

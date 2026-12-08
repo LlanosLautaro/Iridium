@@ -285,6 +285,18 @@ function AvisoDeEjecutar({ a }: { a: AvisoEjecutar }) {
         <Icono nombre="x" />
       </button>
       {a.detalle && <span className="d">{a.detalle}</span>}
+      {/* Mientras se arma escondida, su consola se puede mirar (R-190), como en Ajustes › Este proyecto. */}
+      {a.esperaArmado && (
+        <div className="pie">
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => void window.iridium.consolaArmado(a.ruta)}
+          >
+            Ver la consola
+          </button>
+        </div>
+      )}
       {a.armar && (
         <div className="pie">
           <button

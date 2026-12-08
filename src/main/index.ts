@@ -23,6 +23,7 @@ import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
 import { Revision } from './app/revision/recibir'
+import { TurnoPc } from './app/turno-pc'
 import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
@@ -437,6 +438,12 @@ function crearMotor(): Motor {
   return crearMotorRepartidor(claude, codex)
 }
 
+/**
+ * Una IA por vez usa la PC (T-166, D-279): el turno es uno solo para todas las conversaciones de Iridium. El puente le
+ * dice después de quién es cada copia y a quién avisar.
+ */
+const turnoPc = new TurnoPc()
+
 function crearMotorClaude(): Motor {
   if (process.env.IRIDIUM_MOTOR === 'falso') {
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
@@ -447,6 +454,7 @@ function crearMotorClaude(): Motor {
     const periodoCerrado = process.env.IRIDIUM_FALSO_PERIODO === 'cerrado'
     return crearMotorFalso({
       pasoMs,
+      turnoPc,
       // IRIDIUM_FALSO_COMANDOS=no: un motor sin comandos con «/» (PA-6).
       ...(process.env.IRIDIUM_FALSO_COMANDOS === 'no' ? { comandos: false } : {}),
       // IRIDIUM_FALSO_FOTOS=no: un motor que no recibe fotos (PA-6).
@@ -479,6 +487,7 @@ function crearMotorClaude(): Motor {
       ...(rutaClaude ? { rutaClaude } : {}),
       plugins,
       iridium: conexionIridium,
+      turnoPc,
       ...(consolas.disponible() ? { consola: consolaDeIridium } : {}),
     })
   } catch (e) {
@@ -717,6 +726,10 @@ function guardarVentana(v: BrowserWindow): void {
 const ESCRIBIENDO = `(() => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT|IRIDIUM-REVISION)$/.test(a.tagName)) })()`
 /** Si el modo comentar de la extensión está prendido en la página: su capa está puesta solo mientras tanto. */
 const COMENTANDO = `!!document.querySelector('iridium-revision')`
+/** Lo que la maqueta escribe en su consola cuando se toca el botón «atrás» del mouse adentro de ella (R-189). */
+const MARCA_ATRAS = 'iridium:atras-del-mouse'
+/** El botón «atrás» del mouse es el 3: adentro de la maqueta no llega a Iridium, así que la página lo avisa. */
+const ATRAS_DEL_MOUSE = `(() => { if (window.__iridiumAtras) return; window.__iridiumAtras = true; const f = (e) => { if (e.button !== 3) return; e.preventDefault(); if (e.type === 'mouseup') console.debug('${MARCA_ATRAS}') }; addEventListener('mousedown', f, true); addEventListener('mouseup', f, true) })()`
 /** Prende el modo comentar de la extensión si ya entró en la página (su capa aparece al prenderse). */
 const PRENDER_COMENTAR = `(() => { if (document.querySelector('iridium-revision')) return true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8' })); return !!document.querySelector('iridium-revision') })()`
 
@@ -790,6 +803,13 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
           () => {},
         )
       }
+    })
+    // El botón «atrás» del mouse adentro de la maqueta también vuelve al lienzo (R-189), como Esc.
+    wc.on('dom-ready', () => {
+      wc.executeJavaScript(ATRAS_DEL_MOUSE, true).catch(() => {})
+    })
+    wc.on('console-message', (e) => {
+      if (e.message === MARCA_ATRAS && !comentando) avisar(CANALES.disenoEscape, null)
     })
     // Pasar a otra maqueta comentando sigue comentando en la nueva, cuando la extensión entre en ella.
     let seguir = false
@@ -975,6 +995,7 @@ if (pasarALaInstalada) {
       escritos,
       listaRecordada: new ArchivoListaRecordada(join(carpetaDatos, 'lista-recordada.json')),
       fotos,
+      turnoPc,
       // La versión grabada de la demo va con cualquier motor (DE-I2): sin IA, con los números de Iridium.
       motor: conGrabada(
         crearMotor(),

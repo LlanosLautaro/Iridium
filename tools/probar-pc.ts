@@ -4,14 +4,17 @@
 // archivos ni registro). Con `--gastar <carpeta vacía fuera de este repo>`, abre una conversación con Haiku que le pide
 // a la IA sacar una captura de la pantalla y decir en una línea qué programa está adelante; gasta un poco de uso. Con
 // `--navegador`, la sesión sin gastar lleva también el navegador (los dos juntos) y dice el estado de `claude-in-chrome`.
-// Uso: npx jiti tools/probar-pc.ts [--exe <windows-mcp.exe>] [--navegador] [--gastar <carpeta>]
+// Con `--turno`, la sesión sin gastar lleva el hook del turno de la PC (T-166) y dice si Claude Code lo aceptó; con
+// `--gastar`, otra conversación tiene la PC los primeros 30 s: la captura de Haiku espera y sigue cuando la suelta.
+// Uso: npx jiti tools/probar-pc.ts [--exe <windows-mcp.exe>] [--navegador] [--turno] [--gastar <carpeta>]
 import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
 import { INSTRUCCION_CENTRO } from '../src/main/core/sesiones.ts'
 import type { EventoMotor } from '../src/main/motor/motor.ts'
-import { crearMotorSdk, navegadorDeSesion, pcDeSesion } from '../src/main/motor/sdk.ts'
+import { TurnoPc } from '../src/main/app/turno-pc.ts'
+import { crearMotorSdk, navegadorDeSesion, pcDeSesion, turnoPcDeSesion } from '../src/main/motor/sdk.ts'
 
 const t0 = Date.now()
 const log = (...a: unknown[]) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
@@ -38,6 +41,9 @@ if (carpeta === null) {
       settingSources: ['user', 'project', 'local'],
       ...pcDeSesion({ ejecutable }),
       ...navegadorDeSesion(process.argv.includes('--navegador')),
+      ...(process.argv.includes('--turno')
+        ? turnoPcDeSesion(new TurnoPc(), { ejecutable }, 'prueba', homedir())
+        : {}),
     },
   })
   const termino = (async () => {
@@ -46,6 +52,11 @@ if (carpeta === null) {
     }
   })().catch(() => {})
   try {
+    if (process.argv.includes('--turno')) {
+      // Con `onFailure: 'block'`, el SDK no abre la sesión si Claude Code no acepta los hooks así.
+      const r = await q.initializationResult()
+      log('turno de la PC: la sesión abrió con el hook', JSON.stringify({ modelos: r.models?.length ?? 0 }))
+    }
     let lista = await q.mcpServerStatus()
     while (lista.some((s) => s.status === 'pending') && Date.now() - t0 < 30_000) {
       await new Promise((r) => setTimeout(r, 500))
@@ -72,7 +83,17 @@ if (carpeta === null) {
 } else {
   if (!carpeta) throw new Error('Falta la carpeta de prueba')
   await mkdir(carpeta, { recursive: true })
-  const motor = crearMotorSdk({ modelo: 'haiku' })
+  const turno = process.argv.includes('--turno')
+    ? new TurnoPc({ alCambiar: (e) => log('turno de la PC:', JSON.stringify(e)) })
+    : undefined
+  if (turno) {
+    await turno.pedir('otra', join(homedir(), 'Otra'))
+    setTimeout(() => {
+      log('la otra suelta la PC')
+      turno.soltar('otra')
+    }, 30000)
+  }
+  const motor = crearMotorSdk({ modelo: 'haiku', ...(turno ? { turnoPc: turno } : {}) })
   await new Promise<void>((listo) => {
     const s = motor.abrir(
       {

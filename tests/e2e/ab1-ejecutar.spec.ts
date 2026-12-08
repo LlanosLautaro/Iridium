@@ -104,9 +104,11 @@ test('Ejecutar Alfa en el menú de la tarjeta, con su detalle, y el aviso de una
   await expect(aviso).toBeVisible()
   await win.screenshot({ path: 'test-results/ab1-sin-armar.png' })
   await aviso.getByRole('button', { name: 'Armar ahora' }).click()
-  await expect(
-    win.locator('.aviso-flotante', { hasText: 'Alfa se está armando: abre en cuanto termine' }),
-  ).toBeVisible()
+  const armando = win.locator('.aviso-flotante', { hasText: 'Alfa se está armando: abre en cuanto termine' })
+  await expect(armando).toBeVisible()
+  // Mientras se arma escondida, su consola se puede mirar (R-190). No se toca: abriría el Bloc de notas.
+  await expect(armando.getByRole('button', { name: 'Ver la consola' })).toBeVisible()
+  await win.screenshot({ path: 'test-results/ab1-armando.png' })
   await app.close()
 })
 

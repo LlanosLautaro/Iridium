@@ -239,6 +239,27 @@ test('la grande: se usa, un enlace lleva a otra maqueta, las flechas y Esc; nada
   await app.close()
 })
 
+test('la grande: el botón «atrás» del mouse vuelve al lienzo, adentro de la maqueta y sobre la cabecera (R-189)', async () => {
+  const { app, win } = await abrir()
+  const diseno = await entrarADiseno(win, 'Alfa')
+  const titulo = diseno.locator('.di-grande-t')
+  const atras =
+    'document.body.dispatchEvent(new MouseEvent("mousedown", { button: 3, bubbles: true })), document.body.dispatchEvent(new MouseEvent("mouseup", { button: 3, bubbles: true }))'
+  // Adentro de la maqueta: la página lo avisa y vuelve al lienzo.
+  await diseno.locator('.di-mini[data-archivo="pantallas/lista.html"]').click()
+  await expect(titulo).toHaveText('Lista · 1 de 4')
+  await expect.poll(() => enLaGrande<string>(app, 'document.title').catch(() => '')).toBe('Lista')
+  await enLaGrande(app, atras)
+  await expect(diseno.locator('.di-lienzo')).toBeVisible()
+  // Sobre la cabecera, en Iridium: vuelve al lienzo, no a la sección de antes.
+  await diseno.locator('.di-mini[data-archivo="pantallas/lista.html"]').click()
+  await expect(titulo).toHaveText('Lista · 1 de 4')
+  await win.evaluate(atras)
+  await expect(diseno.locator('.di-lienzo')).toBeVisible()
+  await expect(diseno).toBeVisible()
+  await app.close()
+})
+
 test('Sistema: los colores, la letra, los tamaños y las piezas vivas (DS-13)', async () => {
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win, 'Alfa')

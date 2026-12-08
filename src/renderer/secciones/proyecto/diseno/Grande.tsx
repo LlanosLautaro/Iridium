@@ -165,7 +165,17 @@ export function Grande({
         irA.current(e.key === 'ArrowRight' ? 1 : -1)
       }
     }
+    // El botón «atrás» del mouse vuelve al lienzo (R-189), no a la sección de antes: se atiende antes que el de la
+    // vista del proyecto (en la captura) y no sigue. Adentro de la maqueta lo avisa la página (`alEscapeDiseno`).
+    const alMouse = (e: MouseEvent) => {
+      if (e.button !== 3) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (e.type === 'mouseup') volver()
+    }
     window.addEventListener('keydown', alTeclado)
+    window.addEventListener('mousedown', alMouse, true)
+    window.addEventListener('mouseup', alMouse, true)
     const quitar = [
       window.iridium.alEscapeDiseno(volver),
       window.iridium.alFlechaDiseno((paso) => irA.current(paso)),
@@ -173,6 +183,8 @@ export function Grande({
     ]
     return () => {
       window.removeEventListener('keydown', alTeclado)
+      window.removeEventListener('mousedown', alMouse, true)
+      window.removeEventListener('mouseup', alMouse, true)
       for (const q of quitar) q()
     }
   }, [volver, quieto])
