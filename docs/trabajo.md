@@ -862,6 +862,7 @@ Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 Se elige en Q-400.
 Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frentes en cualquier hito y el avance solo también toma trabajo de los hitos, frenando en los portones. En la ruta de En paralelo.
+Escrito el 2026-12-08 en `modulos/paralelo/definicion.md` › Parte 6; quién abre los frentes antes de operación se elige en Q-460.
 
 ## T-166 — Varias IA usando la PC a la vez
 Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02

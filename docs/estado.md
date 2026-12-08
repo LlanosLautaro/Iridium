@@ -127,7 +127,11 @@
   - [ ] Con varias trabajando, tocás el botón: el cartel dice qué proyectos no tomó y por qué
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
+- **Q-460 — ¿Quién abre un frente antes de operación?**
+  Tipo: decisión · Frente: En paralelo
+  Contexto: T-165 (D-278), escrito en `modulos/paralelo/definicion.md` › Parte 6: los hitos tienen ruta, el avance solo toma de ella y frena en cada portón, y los frentes se abren en cualquier hito sin adelantarse al proyecto. Falta solo esto; elegir es también aprobar la Parte 6 (si algo no te cierra, Otro).
+  Opciones: A) La IA lo abre y te lo cuenta en una línea (recomendada: el avance solo tiene qué tomar enseguida y cerrar uno que no convence es fácil) · B) La IA lo propone con una pregunta y espera tu sí · C) Como A, pero el primer frente de cada proyecto lo aprobás vos
 
 ## Próximo paso
 Lo que va solo, en este orden: la ronda de UX de toda la app (T-231, mediano, antes de la próxima función nueva); en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y una prueba: lo que dice el enjambre (Q-456).
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan dos decisiones (cómo arrancan las pantallas por hito, Q-410; quién abre un frente antes de operación, Q-460) y una prueba: lo que dice el enjambre (Q-456).

@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx`
 
@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
-| 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248) | `definicion.md` |
+| 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, escrita (espera Q-460) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-08, T-165 escrito (D-278): antes de operación.** En `definicion.md` › Parte 6: cada hito en curso tiene su `## Ruta` (como la de un frente, con el visto bueno del portón al final y nunca `sola`); el avance solo toma de ella, en la carpeta como el Núcleo, y nunca pasa un hito: marca las casillas del portón y deja la pregunta del visto bueno. Los frentes se abren en el hito en que aparecen (una superficie de la UX, la investigación de una función) y no se adelantan: su diseño técnico espera el hito 5 y su construcción el 7. Dice qué cambia en el framework, el Mapa, el avance solo, la revisión y el control. Falta que elijas quién abre un frente antes de operación (Q-460); después, construirlo.
 **2026-12-07, tu comentario R-182: el enjambre dice qué hace.** En tu registro se veía: lo lanzaste a las 18:55, tardó 7 s en tomar el primero sin decir nada y tomó solo Bedrock Studio; Iridium, con tus seis respuestas, quedó afuera porque lo estabas usando (su carpeta no se toca), y lo de los demás ya se había tomado hace poco. Ahora el botón dice «Enjambre · buscando…» mientras no trabaja ninguna; el cartel y el aviso del final dicen, por proyecto, por qué no lo tomó (lo usás, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso, no puede ir en una copia) o qué frenó a todos (sin uso libre, sin la sesión de Claude); un error al buscar ya no lo deja colgado: termina y lo dice. El registro del día anota por qué no toma más cuando cambia. Se prueba en Q-456.
 **2026-12-06, tus pruebas:** el cartel del enjambre anduvo entero (Q-423): PA-I10 probada y T-197 hecho. El avance solo con dos frentes a la vez no se prueba a mano (Q-405): ya los abre por su cuenta y las copias se vieron con el enjambre; se mira con el uso. T-157 y T-189, hechos.
 **El enjambre, en el proyecto que usás (2026-12-05, D-287).** Lo lanzaste y tomó un solo paso: casi todo lo que podía ir solo (12 de 13 pasos) era del proyecto que estabas usando, que el enjambre dejaba afuera, y el otro era grande para el período que quedaba. Ahora, mientras dura el enjambre, los frentes de ese proyecto van en copias aparte, sin tocar tu carpeta. También: el aviso de fin ya no se pierde si termina en el acto.
@@ -67,9 +68,9 @@
 - [x] La UX y el diseño técnico: el avance solo abre frentes en paralelo por su cuenta (T-189, D-271, D-274)
 - [x] El motor: dónde va cada paso, abrir y cerrar la copia del avance y el interruptor (T-189, PA-I8)
 - [x] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9)
-- [ ] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278, mediano, sola)
+- [x] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278)
 - [-] Probar a mano el avance solo con frentes en paralelo (T-157, T-189, Q-405: se mira con el uso)
-- [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, grande)
+- [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, Q-460, grande, sola)
 - [ ] Que la ventana no pida la conversación de una copia que ya no está (T-225, chico, sola)
 - [x] La UX y el diseño técnico del enjambre: el botón, su tope y la pasada de las ideas (T-197, D-284, D-286)
 - [x] Construir el enjambre (T-197, PA-I10)
@@ -208,5 +209,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Puede ir solo: escribir la propuesta de T-165 (D-278), cómo el framework abre frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos sin pasar los portones, con lo que cambia en el lector y el control. El enjambre, probado (Q-423); el avance en paralelo se mira con el uso.
-**Leer antes:** `respuestas/Q-400.md` (la nota del usuario), D-278, el framework › Los hitos y › Frentes (`recursos/plugins/iridium/skills/iridium/SKILL.md`, `referencias/modulos.md`).
+Te espera Q-460 (quién abre un frente antes de operación; elegirla aprueba la Parte 6). Con la respuesta puede ir solo: construir T-165, el framework con su novedad, el Mapa, el avance solo, la revisión y el control, en el mismo cambio (D-086).
+**Leer antes:** `definicion.md` › Parte 6, `respuestas/Q-460.md`, D-278.
