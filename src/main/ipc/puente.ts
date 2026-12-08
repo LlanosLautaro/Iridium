@@ -126,7 +126,9 @@ import {
   type ArchivoArmados,
   abiertaAhora,
   carpetaDeArmado,
+  comandoSeguirArmado,
   cortarArmado,
+  FIN_ARMADO,
   fechaDe,
   finDeArmado,
   gitDeArmado,
@@ -1934,9 +1936,48 @@ export function registrarPuente(s: Servicios): Puente {
     if (!armados || !(await planDe(carpeta))) return 'falla'
     return armados.armarYa(carpeta)
   })
-  ipcMain.handle(CANALES.consolaArmado, async (_, ruta: unknown) => {
+  // Ver la consola del armado (AB-4, R-190): en la consola de abajo, con lo que va armando hasta que termina; si la
+  // consola de adentro no cargó, el log con Windows. Una que ya lo está siguiendo no se repite: se
+  // vuelve a mostrar.
+  ipcMain.handle(CANALES.consolaArmado, async (_, ruta: unknown, alArmar: unknown) => {
     if (!s.armados) return
-    await shell.openPath(join(carpetaDeArmado(s.armados.carpetaDatos, await proyecto(ruta)), LOG_ARMADO))
+    const r = await proyecto(ruta)
+    // Recién pedido (Ejecutar o Armar ahora): el armado empieza en la próxima vuelta; hasta entonces el log es el de
+    // la vez anterior. Si no empieza en 20 s, nada.
+    if (alArmar === true) {
+      const desde = Date.now()
+      const fin = join(carpetaDeArmado(s.armados.carpetaDatos, r), FIN_ARMADO)
+      // Uno muy corto puede terminar entre dos miradas: su marca de fin, nueva, también vale.
+      const empezo = async () => armados?.armando(r) || ((await fechaDe(fin)) ?? 0) >= desde - 1000
+      while (!(await empezo())) {
+        if (Date.now() > desde + 20_000) return
+        await new Promise((listo) => setTimeout(listo, 250))
+      }
+    }
+    const carpeta = carpetaDeArmado(s.armados.carpetaDatos, r)
+    const consolas = s.consolas
+    if (consolas?.disponible()) {
+      const nombre = `Armado de ${basename(r)}`
+      const ya = consolas
+        .lista()
+        .find((c) => c.estado === 'corriendo' && c.nombre === nombre && c.proyecto === r)
+      if (ya) return consolas.mostrar(ya.id)
+      const armando = armados?.armando(r) ?? false
+      const comando = await comandoSeguirArmado(carpeta, armando)
+      if (comando) {
+        const v = consolas.abrir({ nombre, proyecto: r, cwd: carpeta, comando })
+        // Si el armado se corta sin dejar su marca, la consola no se queda esperando para siempre.
+        if (armando && armados)
+          void armados.esperar(r).then(() =>
+            setTimeout(() => {
+              if (consolas.lista().some((c) => c.id === v.id && c.estado === 'corriendo'))
+                consolas.detener(v.id)
+            }, 5000),
+          )
+        return
+      }
+    }
+    await shell.openPath(join(carpeta, LOG_ARMADO))
   })
   ipcMain.handle(CANALES.comentarios, async (_, ruta: unknown) => comentarios.listar(await proyecto(ruta)))
   ipcMain.handle(CANALES.capturaComentario, async (_, ruta: unknown, codigo: unknown) =>

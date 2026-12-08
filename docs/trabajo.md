@@ -1195,3 +1195,7 @@ Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura d
 ## T-231 — Ronda de UX al cerrar Novedades
 Estado: pendiente · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
+
+## T-235 — Frente nuevo: preguntas que se entienden solas
+Estado: pendiente · Fecha: 2026-12-08 · Origen: R-188 · Tamaño: mediano, sola
+Pedido del usuario en R-188: una Q-n de decisión en la Bandeja («¿Va así la definición de la Taberna?», Q-149 de otro proyecto) no se termina de entender: el Contexto remite a un documento, la decisión citada (D-n) ocupa la tarjeta con su Contexto y sus Opciones consideradas, y no queda claro qué se decide ni qué cambia con cada opción. Lo que la IA contesta al final del turno suele explicarlo mejor. Abrirlo como frente: la propuesta (qué tiene que mostrar la tarjeta de una pregunta para decidir sin abrir nada: qué se decide en una línea, qué cambia con cada opción, lo citado plegado; y cómo la IA escribe la Q-n para eso), con maquetas de la tarjeta y su Q-n para aprobarla. Construirlo toca el formato del framework, el lector, el control y la Bandeja en un mismo cambio (D-086). Se junta con T-222 (mostrar lo que cita la pregunta).

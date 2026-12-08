@@ -150,6 +150,20 @@ test('al volver, el aviso con lo que hizo mientras no estabas; «y N más» desp
   // Abrir lleva al proyecto.
   await aviso.getByRole('button', { name: 'Abrir' }).click()
   await expect(win.getByRole('tablist', { name: 'Proyectos abiertos' })).toContainText('Alfa')
+  // R-187: pegado a la barra de abajo y ancho, de la barra de secciones a la conversación; cada renglón en una línea.
+  const caja = await aviso.boundingBox()
+  expect(caja?.width ?? 0).toBeGreaterThan(600)
+  expect((caja?.y ?? 0) + (caja?.height ?? 0)).toBeGreaterThan(900 - 60)
+  const alto = await aviso
+    .locator('.renglones-arranque li b')
+    .first()
+    .evaluate((b) => b.getBoundingClientRect().height)
+  const textoAlto = await aviso
+    .locator('.renglones-arranque li > :nth-child(3)')
+    .first()
+    .evaluate((t) => t.getBoundingClientRect().height)
+  expect(textoAlto).toBeLessThan(alto * 1.6)
+  await win.screenshot({ path: 'test-results/r187-aviso-ancho.png' })
 
   // Listo lo cierra y queda anotado hasta dónde se vio.
   await aviso.getByRole('button', { name: 'Listo' }).click()

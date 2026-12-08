@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MaquetaVista } from '../../../../compartido/diseno'
 import { Icono } from '../../../ui/Icono'
+import { useAtrasAlLienzo } from './atras'
 import { ALTO_MAQUETA, ANCHO_MAQUETA } from './Miniatura'
 
 /** Una maqueta viva al ancho de su columna: un `iframe` aislado, como las miniaturas, pero que se puede usar. */
@@ -76,6 +77,7 @@ export function Versiones({
   otraVersion: () => void
   volver: () => void
 }) {
+  useAtrasAlLienzo(volver, quieto)
   useEffect(() => {
     const alTeclado = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !quieto) volver()

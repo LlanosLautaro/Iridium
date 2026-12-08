@@ -10,8 +10,12 @@ export function nombreEjecutar(p: Pick<TarjetaProyecto, 'nombre'>): string {
   return `Ejecutar ${p.nombre}`
 }
 
-/** Se está armando (AB-2): la abre sola al terminar. */
+/**
+ * Se está armando (AB-2): la abre sola al terminar. La consola de abajo muestra el armado mientras tanto (R-190): se
+ * ve que avanza y, si falla, por qué.
+ */
 function avisoArmando(p: Proyecto) {
+  void window.iridium.consolaArmado(p.ruta, true).catch(() => {})
   return {
     ruta: p.ruta,
     titulo: `${p.nombre} se está armando: abre en cuanto termine`,

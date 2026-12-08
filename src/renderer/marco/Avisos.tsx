@@ -198,7 +198,8 @@ const cuandoDe = (x: RenglonAviso) => (x.tipo === 'arranque' ? x.r.cuando : x.a.
 
 /**
  * AR-4: lo que hizo el arranque mientras no estaba el usuario, con las apps que se armaron solas (T-86). No se va solo:
- * es lo primero que ve al volver; Listo lo cierra y lo que mostró no vuelve a aparecer.
+ * es lo primero que ve al volver; Listo lo cierra y lo que mostró no vuelve a aparecer. Sube desde la barra de abajo,
+ * a todo el ancho de la sección (R-187): cada renglón en una línea, no apilado en una columna angosta.
  */
 function AvisoArranque({ filas, armados }: { filas: RenglonArranqueVista[]; armados: ArmadoSinUsarVista[] }) {
   const [cerrado, setCerrado] = useState<number | null>(null)
@@ -218,7 +219,7 @@ function AvisoArranque({ filas, armados }: { filas: RenglonArranqueVista[]; arma
   const espera = filas.some((r) => !r.proyecto || r.proyecto.preguntas > 0 || r.agotado)
   return (
     <div
-      className="aviso-flotante fijo"
+      className="aviso-flotante fijo aviso-abajo"
       data-estado={falla ? 'error' : espera ? 'espera' : 'ok'}
       role="status"
       aria-label="Lo que hizo Iridium mientras no estabas"
@@ -285,12 +286,23 @@ function AvisoDeEjecutar({ a }: { a: AvisoEjecutar }) {
         <Icono nombre="x" />
       </button>
       {a.detalle && <span className="d">{a.detalle}</span>}
+      {a.esperaArmado && armando && (
+        <div className="pie">
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            onClick={() => void window.iridium.consolaArmado(a.ruta)}
+          >
+            Ver la consola
+          </button>
+        </div>
+      )}
       {a.armar && (
         <div className="pie">
           <button
             type="button"
             className="boton principal chico"
-            title="La arma sin mostrar la consola y la abre al terminar"
+            title="La arma mostrando cómo va en la consola de abajo y la abre al terminar"
             onClick={() => void armarProyecto({ ruta: a.ruta, nombre })}
           >
             Armar ahora
@@ -592,9 +604,6 @@ export function Avisos() {
     <section className="avisos" aria-label="Avisos de las sesiones" style={{ right: ancho + 12 }}>
       {cerrar && <AvisoCerrar />}
       {apagar && <AvisoApagar />}
-      {(delArranque.length > 0 || armados.length > 0) && (
-        <AvisoArranque filas={delArranque} armados={armados} />
-      )}
       {avisos.map((a) => (
         <Aviso key={a.id} a={a} />
       ))}
@@ -603,6 +612,10 @@ export function Avisos() {
       {dePlugins.map((a) => (
         <AvisoDePlugin key={a.id} a={a} />
       ))}
+      {/* El último, pegado a la barra de abajo y a todo el ancho (R-187): sus renglones se leen enteros. */}
+      {(delArranque.length > 0 || armados.length > 0) && (
+        <AvisoArranque filas={delArranque} armados={armados} />
+      )}
     </section>
   )
 }

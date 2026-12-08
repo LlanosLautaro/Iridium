@@ -720,6 +720,14 @@ const COMENTANDO = `!!document.querySelector('iridium-revision')`
 /** Prende el modo comentar de la extensión si ya entró en la página (su capa aparece al prenderse). */
 const PRENDER_COMENTAR = `(() => { if (document.querySelector('iridium-revision')) return true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8' })); return !!document.querySelector('iridium-revision') })()`
 
+/** Lo que escribe en su consola una maqueta grande cuando se toca el botón «atrás» del mouse (R-189). */
+const MARCA_ATRAS = 'iridium:volver-al-lienzo'
+/** El botón «atrás» del mouse es el 3; se escucha antes que la página y no hace nada más. */
+const ESCUCHAR_ATRAS = `(() => { if (window.__iridiumAtras) return; window.__iridiumAtras = true
+  const frenar = (e) => { if (e.button !== 3) return; e.preventDefault(); e.stopPropagation(); return true }
+  addEventListener('mousedown', frenar, true)
+  addEventListener('mouseup', (e) => { if (frenar(e)) console.info(${JSON.stringify(MARCA_ATRAS)}) }, true) })()`
+
 /**
  * El `webview` de la maqueta grande (S-4, `modulos/diseno/diseno-tecnico.md` › La grande): sin preload, sin Node,
  * aislado, y solo dentro de `docs/diseno/` de un proyecto abierto en Diseño. Nunca abre ventanas.
@@ -790,6 +798,14 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
           () => {},
         )
       }
+    })
+    // El botón «atrás» del mouse también vuelve (R-189): adentro de la maqueta el clic no llega a Iridium, así que la
+    // página lo avisa por su consola. Comentando no, como Esc.
+    wc.on('dom-ready', () => {
+      wc.executeJavaScript(ESCUCHAR_ATRAS, true).catch(() => {})
+    })
+    wc.on('console-message', (e) => {
+      if (e.message === MARCA_ATRAS && !comentando) avisar(CANALES.disenoEscape, null)
     })
     // Pasar a otra maqueta comentando sigue comentando en la nueva, cuando la extensión entre en ella.
     let seguir = false

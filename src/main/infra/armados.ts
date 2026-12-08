@@ -80,7 +80,9 @@ export function carpetaDeArmado(datos: string, ruta: string): string {
 }
 
 export const LOG_ARMADO = 'armado.log'
-const FIN = 'fin'
+/** La marca de fin: `ok` o `falla`; se borra al empezar y se escribe al terminar. */
+export const FIN_ARMADO = 'fin'
+const FIN = FIN_ARMADO
 const LANZADOR = 'armar.cmd'
 const COMANDO = 'comando.cmd'
 
@@ -200,6 +202,66 @@ export async function finDeArmado(carpeta: string): Promise<'ok' | 'falla' | nul
   const t = await readFile(join(carpeta, FIN), 'utf8').catch(() => null)
   if (t === null) return null
   return t.trim() === 'ok' ? 'ok' : 'falla'
+}
+
+const SEGUIR = 'seguir.ps1'
+
+/**
+ * Lo que corre la consola que sigue un armado (R-190): muestra `armado.log` desde el principio y, con `-Esperar`, lo
+ * que se va sumando hasta que aparece la marca de fin; termina con el resultado (sale con 1 si falló). Lee el log sin
+ * trabarlo: el armado sigue escribiendo.
+ */
+const SCRIPT_SEGUIR = [
+  'param([string]$Log, [string]$Fin, [switch]$Esperar)',
+  '$utf8 = New-Object System.Text.UTF8Encoding $false',
+  '[Console]::OutputEncoding = $utf8',
+  '$dec = $utf8.GetDecoder()',
+  '$pos = 0',
+  'while ($true) {',
+  '  $termino = Test-Path -LiteralPath $Fin',
+  '  if (Test-Path -LiteralPath $Log) {',
+  "    $f = [IO.File]::Open($Log, 'Open', 'Read', 'ReadWrite, Delete')",
+  '    try {',
+  '      if ($f.Length -gt $pos) {',
+  '        $f.Position = $pos',
+  '        $b = New-Object byte[] ($f.Length - $pos)',
+  '        $n = $f.Read($b, 0, $b.Length)',
+  '        $pos += $n',
+  '        $c = New-Object char[] ($dec.GetCharCount($b, 0, $n))',
+  '        [void]$dec.GetChars($b, 0, $n, $c, 0)',
+  '        [Console]::Out.Write($c)',
+  '      }',
+  '    } finally { $f.Close() }',
+  '  }',
+  '  if ($termino -or -not $Esperar) { break }',
+  '  Start-Sleep -Milliseconds 400',
+  '}',
+  "$r = if (Test-Path -LiteralPath $Fin) { (Get-Content -LiteralPath $Fin -Raw).Trim() } else { '' }",
+  "Write-Host ''",
+  "if ($r -eq 'ok') { Write-Host 'Listo: terminó de armarse.' -ForegroundColor Green; exit 0 }",
+  "if ($r -eq '') { Write-Host 'El armado se cortó antes de terminar.' -ForegroundColor Yellow; exit 1 }",
+  "Write-Host 'No se pudo armar: lo de arriba dice por qué.' -ForegroundColor Red",
+  'exit 1',
+  '',
+].join('\r\n')
+
+/**
+ * La línea para la consola de adentro que sigue el armado de un proyecto (R-190), o null si nunca se armó (no hay
+ * log). `esperar`: se está armando ahora, sigue hasta el final; si no, muestra el último y termina.
+ */
+export async function comandoSeguirArmado(carpeta: string, esperar: boolean): Promise<string | null> {
+  const log = join(carpeta, LOG_ARMADO)
+  if ((await fechaDe(log)) === null) return null
+  const script = join(carpeta, SEGUIR)
+  // Con BOM: Windows PowerShell lee así los acentos de los mensajes.
+  await writeFile(script, `﻿${SCRIPT_SEGUIR}`, 'utf8')
+  return [
+    'powershell.exe -NoProfile -ExecutionPolicy Bypass',
+    `-File "${script}" -Log "${log}" -Fin "${join(carpeta, FIN)}"`,
+    esperar ? '-Esperar' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export function procesoVivo(pid: number): boolean {

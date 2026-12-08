@@ -1909,8 +1909,11 @@ export interface ApiIridium {
   alCambiarActualizaciones(escuchar: (a: Record<string, ActualizacionProyecto>) => void): () => void
   /** Actualizar ahora (AB-4): arma aunque esté apagada o al día; termina cuando terminó de armar. */
   actualizarAhora(ruta: string): Promise<'ok' | 'falla' | 'ocupada' | 'lista'>
-  /** Ver la consola (AB-4): abre el log del último armado del proyecto. */
-  consolaArmado(ruta: string): Promise<void>
+  /**
+   * Ver la consola (AB-4, R-190): el armado del proyecto en la consola de abajo, en vivo si se está armando.
+   * `alArmar`: recién pedido; espera a que empiece para no mostrar el de la vez anterior.
+   */
+  consolaArmado(ruta: string, alArmar?: boolean): Promise<void>
   /**
    * Las consolas adentro (T-116, D-184): la lista, lo guardado de una para dibujarla y lo que se les hace. Se abren solo
    * desde Scripts, Ejecutar y el inicio de sesión: la ventana no puede correr un comando propio.

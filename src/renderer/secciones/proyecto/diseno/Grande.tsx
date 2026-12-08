@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MaquetaVista } from '../../../../compartido/diseno'
 import { Icono } from '../../../ui/Icono'
+import { useAtrasAlLienzo } from './atras'
 
 interface Webview extends HTMLElement {
   reload(): void
@@ -153,6 +154,8 @@ export function Grande({
   }
   const irA = useRef(ir)
   irA.current = ir
+
+  useAtrasAlLienzo(volver, quieto)
 
   // Las flechas del teclado pasan de maqueta con el foco en Iridium o adentro de la maqueta (R-24).
   useEffect(() => {

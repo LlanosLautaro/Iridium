@@ -178,7 +178,7 @@ const api: ApiIridium = {
   alCambiarActualizaciones: (f) =>
     escuchar<Record<string, ActualizacionProyecto>>(CANALES.actualizacionCambio, f),
   actualizarAhora: (ruta) => ipcRenderer.invoke(CANALES.actualizarAhora, ruta),
-  consolaArmado: (ruta) => ipcRenderer.invoke(CANALES.consolaArmado, ruta),
+  consolaArmado: (ruta, alArmar) => ipcRenderer.invoke(CANALES.consolaArmado, ruta, alArmar === true),
   consolas: () => ipcRenderer.invoke(CANALES.consolas),
   alCambiarConsolas: (f) => escuchar<ConsolaVista[]>(CANALES.consolasCambio, f),
   alAbrirConsola: (f) => escuchar<ConsolaVista>(CANALES.consolaAbierta, f),

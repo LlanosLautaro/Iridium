@@ -107,6 +107,15 @@ test('Ejecutar Alfa en el menú de la tarjeta, con su detalle, y el aviso de una
   await expect(
     win.locator('.aviso-flotante', { hasText: 'Alfa se está armando: abre en cuanto termine' }),
   ).toBeVisible()
+  // R-190: el armado se ve en la consola de abajo mientras tanto.
+  await expect(win.getByRole('tab', { name: /Armado de Alfa/ })).toBeVisible({ timeout: 15_000 })
+  // Muestra lo que imprimió el armado y, al terminar, el resultado; la consola termina sola (la consola separa con
+  // espacios duros: \s).
+  const consola = win.locator('.xterm-rows')
+  await expect(consola).toContainText('armada', { timeout: 20_000 })
+  await expect(consola).toContainText(/Listo:\sterminó\sde\sarmarse\./, { timeout: 20_000 })
+  await expect(win.getByRole('tab', { name: /Armado de Alfa/ }).locator('.corre')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/r190-consola-armado.png' })
   await app.close()
 })
 
