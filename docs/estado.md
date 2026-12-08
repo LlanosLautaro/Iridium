@@ -44,7 +44,7 @@
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
-| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443 provisional, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
+| Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
@@ -53,6 +53,8 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-07, Actualizar arma en segundo plano (R-183, D-316):** como VS Code: mientras se prepara la versión nueva, la barra de abajo dice «Preparando la versión nueva» y cuánto lleva, sin botón; **Actualizar** aparece cuando está lista y solo reinicia. Lo ves con la próxima versión: la primera vez que se arme, abajo a la izquierda.
+**2026-12-07, dos pruebas confirmadas con el uso:** que la app del celular encuentra la PC sola (Q-443) y las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386), todo bien. Salen de la Bandeja.
 **2026-12-07, la Tienda ya se ve (avance solo, T-182):** la sección Tienda existe: la lista de apps con su ícono y si está instalada, la ficha de cada una con su versión, las capturas que se amplían y lo último visto sin internet. En tu Iridium todavía no aparece: necesita el catálogo, que se crea al publicar la primera app (lo que sigue, después de Instalar). Probada con una Tienda de muestra; nada para probar a mano todavía.
 **2026-12-07, tres pruebas que tenías con el uso, bien:** chatear con Codex (Q-366), que la IA lea la biblioteca al diseñar (Q-355) y Quedarme con lo de la nube (Q-361). Salen de la Bandeja.
 **2026-12-07, la firma del celular (Q-458, D-315):** como elegiste, no se respalda: si algún día se pierde, desinstalás la app del celular y volvés a emparejar. Se revisa si registrás la app en Google (T-9).
@@ -106,12 +108,6 @@
   Tipo: decisión · Frente: Pantallas por hito
   Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
   Opciones: A) El tablero MoSCoW primero; al guardar, Iridium escribe el documento y la IA se entera; se abre desde la Bandeja y desde Docs (recomendada: es lo que más se corrige y lo ves escrito enseguida sin que la IA quede atrasada) · B) El tablero MoSCoW, pero solo como respuesta de una pregunta: la IA escribe el documento · C) El perfil del proyecto como formulario primero · D) Todavía no: dejar el frente en pausa
-- **Q-386 — Probá las instrucciones en AGENTS.md con Claude y con Codex**
-  Tipo: prueba · provisional · Frente: Biblioteca
-  Contexto: con la versión nueva (`scripts.md` › Armar la última versión), en un proyecto de prueba que tenga `CLAUDE.md` (o creá uno con **Nuevo proyecto**: ya nace con `AGENTS.md`). El turno de Codex gasta cerca del 1 % del uso gratis del mes. Detalle: `modulos/plantillas/estado.md` › PL-I5.
-  - [ ] La tarjeta del proyecto con `CLAUDE.md` dice que tiene una novedad del framework, y **Ponerse al día** lo deja con `AGENTS.md` y sin `CLAUDE.md`
-  - [ ] Después, **Seguí** con Claude lee `docs/estado.md` y sigue el Próximo paso como antes
-  - [ ] Con Codex elegido, **Seguí** también lee `docs/estado.md`, y te responde en español explicando por consecuencias, sin que se lo pidas
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
@@ -132,12 +128,6 @@
   Contexto: Codex ahora recibe tus skills propias, las skills del proyecto (las de su carpeta `.claude/skills`) y el aviso de los atajos al usar la PC (D-306). Cada mensaje gasta un poco del uso de Codex.
   - [ ] En tu proyecto que tiene skills propias, con Codex, preguntale «¿qué skills de este proyecto tenés?»: nombra las del proyecto
   - [ ] En otro proyecto, con Codex, la misma pregunta: no nombra las del primero
-- **Q-443 — Probá en tu celular que la app encuentra la PC sola**
-  Tipo: prueba · provisional · Frente: Android
-  Contexto: La app 0.5.0 (ya ofrecida por tu PC con Actualizar) busca la PC en la Wi-Fi si cambió de dirección y empareja sin escribir la dirección (D-307, `modulos/android/diseno-tecnico.md` › Encontrar la PC sola). Antes, Iridium de la PC tiene que estar actualizado con este cambio.
-  - [ ] Con la app abierta en Proyectos, Actualizar a la 0.5.0: se instala encima y sigue emparejada
-  - [ ] Reiniciá el router (o la Wi-Fi de la PC) hasta que la PC tenga otra dirección (Ajustes › Celular la muestra): al abrir la app, Proyectos carga sin «Tu PC no responde»
-  - [ ] Quitá el celular en Ajustes › Celular, tocá Emparejar un celular y en la app escribí solo el código, con la dirección vacía: empareja
 - **Q-456 — ¿El enjambre ahora dice que está buscando y por qué no toma más?**
   Tipo: prueba · Frente: En paralelo
   Contexto: Tu comentario R-182: el botón dice «Enjambre · buscando…» hasta que toma la primera, y el cartel y el aviso del final dicen por qué no tomó cada proyecto (lo estás usando, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso). Va con la próxima versión; detalle en `modulos/paralelo/estado.md` › En qué estamos.

@@ -69,7 +69,7 @@
 - [x] Proponer cómo llega lo que sabe Iridium a Claude y a Codex: qué le falta hoy a Codex, y si va con un MCP propio de Iridium, con la instrucción de la sesión o con las dos (T-176, T-118, mediano, sola; `propuesta-cualquier-ia.md`)
 - [x] Elegir cómo llega (Q-385 B, D-263)
 - [x] Las instrucciones de cada proyecto en `AGENTS.md`: el framework, sus plantillas, Pasar al framework, lo que Iridium crea y controla, la novedad para pasar de `CLAUDE.md`, y tus instrucciones globales pegadas a Codex (T-176, D-263, mediano, sola)
-- [x] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386, provisional)
+- [x] Probar las instrucciones en `AGENTS.md` con Claude y con Codex (Q-386)
 - [x] Que la IA consulte la biblioteca con herramientas propias de Iridium (T-118, PL-I6, D-290)
   - [x] Ver que la IA consulta la biblioteca en una conversación (Q-425)
 - [x] Que la IA anote preguntas, trabajos y decisiones con las herramientas de Iridium, con su número y su formato (T-118, PL-I7, D-291)
@@ -95,7 +95,7 @@
 | PL-I2 | Una sola fuente del design system, sin skills de afuera (T-146) | hecho |
 | PL-I3 | La biblioteca: la skill con su índice, la forma de una entrada con su control, y las recetas y el repaso adentro | hecha (Q-355, provisional) |
 | PL-I4 | Ver la biblioteca desde Iridium: su ícono en la barra, la lista por áreas con buscador y una entrada abierta (D-236) | hecha (Q-362) |
-| PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha (Q-386, provisional) |
+| PL-I5 | Las instrucciones de cada proyecto en `AGENTS.md`, para Claude y Codex (D-263) | hecha (Q-386) |
 | PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (visto en Q-425) |
 | PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (visto en Q-426) |
 | PL-I8 | Lo que le faltaba todavía a Codex: las skills propias, las del proyecto y el aviso de la PC (T-176, D-306) | en curso (espera Q-441) |
@@ -186,7 +186,7 @@
 - Codex recibe tus instrucciones globales: Iridium lee `~/.claude/CLAUDE.md` al empezar o retomar cada conversación de Codex y las suma a su instrucción («Las instrucciones del usuario para cualquier proyecto»); si no está o no se puede leer, va sin ellas.
 - Este proyecto: `CLAUDE.md` pasó a `AGENTS.md` y `05-arquitectura.md` lo nombra así. Su `**Framework:**` no se adelanta: «Los números los da Iridium» sigue esperando Ponerse al día.
 
-**Criterios verificados:** con el Codex real y sin gastar (`spikes/S-10-codex/fuentes.mjs`), una conversación en este proyecto carga su `AGENTS.md` sin ningún ajuste. Que Claude lo carga sin `CLAUDE.md` está comprobado en su programa (D-263); con uso, en Q-386.
+**Criterios verificados:** con el Codex real y sin gastar (`spikes/S-10-codex/fuentes.mjs`), una conversación en este proyecto carga su `AGENTS.md` sin ningún ajuste. Que Claude lo carga sin `CLAUDE.md` está comprobado en su programa (D-263); con uso, en Q-386 (confirmado el 2026-12-07).
 
 **Pruebas:** `tests/pl5-agents.test.ts` (el framework, la plantilla, Pasar al framework, la novedad solo para quien tiene `CLAUDE.md`, Ideas y Skills); `motor-codex` (las instrucciones globales al empezar y al retomar, con BOM, vacías o sin poder leerlas); `d083` (el `CLAUDE.md` de antes pasa a `AGENTS.md`; con los dos no se toca); `r7-r8`, `sk1`, `d060` y `or-novedades` al día. Vitest entero: todo en verde salvo las de tiempo conocidas (paralelo, GitHub, la ventanita, armar), que pasan solas. E2E de lo tocado (`d083`, `i6-uso`, `in1-ideas`, `r7-r8`): 24 pasan. Typecheck sin errores; lint sin errores en lo tocado (el resto del repo ya tenía avisos de formato).
 

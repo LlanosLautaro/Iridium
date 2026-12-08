@@ -239,6 +239,7 @@
 | D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
 | D-314 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | El arranque se mide sobre la app instalada con los datos reales, y los pedidos juntos de los documentos comparten una lectura | vigente |
 | D-315 | 2026-12-07 | Android | AN-I4 | La firma de la app del celular no se respalda | vigente |
+| D-316 | 2026-12-07 | Orden | 10 | Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar | vigente |
 
 ---
 
@@ -5346,3 +5347,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Elección del usuario: perderla cuesta poco mientras la app no esté registrada en Google.
 
 **Consecuencias:** T-211 queda descartado. Si algún día se registra la app en Google (T-9), la firma pasa a atar la app y conviene revisar esta decisión.
+
+## D-316 — Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar
+
+- **Fecha:** 2026-12-07
+- **Ámbito:** Orden
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Comentario R-183: el botón Actualizar juntaba armar la versión (minutos) con ponerla (reiniciar). El usuario pidió que armar vaya en segundo plano diciendo qué pasa, y que el botón aparezca solo cuando haga falta reiniciar, como VS Code.
+
+**Opciones consideradas:**
+1. A) Como VS Code: armar solo y en segundo plano con «Preparando la versión nueva · N min» en la barra; Actualizar aparece con la versión lista y solo reinicia (elegida: la pidió el usuario)
+2. B) Dejar el botón siempre, que arme y reinicie (lo de antes: mezclaba dos esperas muy distintas)
+
+**Decisión:** Con Actualizar solo prendido (siempre en la app de uso diario): con commits sin armar no hay botón; mientras arma, la barra dice «Preparando la versión nueva» y cuánto lleva, sin botón; con la versión lista aparece Actualizar, que solo reinicia (o entra sola, como en D-122). Si había una versión lista y llegó algo más nuevo, el botón pone la lista. Si el armado falla, sigue «No se pudo actualizar» con Reintentar (que vuelve a armar en segundo plano) y Ver la consola. Con Actualizar solo apagado (las pruebas), el botón también arma, como antes.
+
+**Motivo:** Tocar Actualizar debería ser una acción corta y segura (reiniciar), no una espera de minutos con la app «Actualizando…».
+
+**Consecuencias:** Ya no se puede pedir que arme ya: arma cuando la IA de Iridium queda libre un rato y sin cambios a medias (D-122). Lo que `pnpm volver` dejó afuera no muestra botón. Código: `src/renderer/marco/Marco.tsx` › Actualizar; prueba `tests/e2e/co6-sin-armar.spec.ts` (modo solo).

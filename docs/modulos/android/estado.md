@@ -14,13 +14,13 @@
 | 4. UX | hecho (las maquetas aprobadas en Q-371; sin la hora arriba, R-142) | `ux.md` |
 | 5. Diseño técnico | hecho (D-255; la app con Capacitor, Q-382 A, D-260) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | pendiente | — |
-| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443 provisional, Q-444 y Q-454; y los errores del celular, T-226; la firma no se respalda, D-315) | este archivo |
+| 7. Construcción | en curso (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola y el cifrado: Q-437, Q-439, Q-442, Q-443, Q-444 y Q-454; y los errores del celular, T-226; la firma no se respalda, D-315) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
 **El celular le cuenta sus errores a la PC (2026-12-07, avance solo, T-226):** lo que falla en la app (una versión que no se pudo bajar, algo que la PC no aceptó, una pantalla que se rompió o un error que nadie atrapó) queda guardado en el celular (los últimos 20) y sale hacia la PC en cuanto responde. La PC lo anota en su registro del día con la versión, el celular, en qué parte pasó, el motivo y el detalle técnico; si pasó sin la PC, dice a qué hora. Que la PC no responda no cuenta como error. Solo del celular emparejado, hasta 16 KB cada uno y 30 por hora (más, se avisa una vez y no se anotan); nunca lo escrito en una respuesta o una idea. App 0.7.0, publicada en la PC: se ofrece sola al abrir la app, después de actualizar Iridium (una Iridium de antes no conoce el pedido y la app descarta lo guardado). Sin prueba tuya: se confirma la próxima vez que algo falle y la IA lo lea en el registro.
-**Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, aprobada provisionalmente). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
+**Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, confirmada con el uso el 2026-12-07). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
 **La app encuentra la PC sola en la Wi-Fi (2026-12-07, avance solo, T-209, D-307):** si el router le da otra dirección a la PC, la app la busca en la red, la reconoce por una prueba con su clave (sin mandarle la clave a nadie más) y se queda con la nueva; al escribir el código, la dirección ya no hace falta. App 0.5.0, publicada en la PC; lo probás en Q-443.
 **Lo que avanzó solo, en el celular (2026-12-07, avance solo):** cada fila de Proyectos dice en verde, con el robot, «Avanza solo: …» mientras el avance solo trabaja ese proyecto (también en una copia en paralelo), y un proyecto por dentro suma **Avanzó solo**: primero lo de ahora y después los pasos de hoy con su hora (y si se cortaron o se quedaron sin uso). Sale de lo mismo que usa la PC: la tarjeta de Inicio y el aviso al volver. App 0.4.0, ya publicada en la PC; lo mirás en Q-442.
@@ -52,7 +52,7 @@
 - [x] Ver en el celular lo que avanzó solo: la marca en cada proyecto y «Avanzó solo» por dentro
 - [x] Mirar en tu celular lo que avanzó solo (Q-442)
 - [x] Encontrar la PC sola en la red, aunque cambie de dirección (T-209, D-307)
-- [x] Probar en tu celular que encuentra la PC sola (Q-443, provisional)
+- [x] Probar en tu celular que encuentra la PC sola (Q-443)
 - [x] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, D-308)
 - [x] Probar en tu celular que habla cifrado con la PC (Q-444)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
@@ -83,7 +83,7 @@
 - **Pruebas:** `tests/errores-celular.test.ts` (7: el registro, sin clave, tamaños y forma, repetido, el tope por hora y la línea) y dos más en `tests/e2e/an4-movil.spec.ts` (la descarga que falla y un error sin atrapar llegan al registro). `pnpm test` entero: fallaron 5 pruebas lentas de git y de la ventanita de actualización (40–70 s con otra IA usando la PC); solas pasan, salvo `t128` › «si el instalador termina sin cambiar Iridium.exe», que no ve el instalador de Windows y no toca nada del celular.
 
 ### Pruebas del celular — 2026-12-07 (Q-437, Q-439, Q-442, Q-443, Q-444)
-- **Hecho:** todas las casillas bien en el celular del usuario; Q-443 aprobada provisionalmente (se confirma con el uso). AN-I1 y AN-I2, hechas.
+- **Hecho:** todas las casillas bien en el celular del usuario; Q-443 aprobada provisionalmente y confirmada con el uso el 2026-12-07. AN-I1 y AN-I2, hechas.
 - **Queda:** la casilla de respaldar la firma quedó sin marcar con «¿Eso qué es?»: explicada en T-211 y pasada a la decisión Q-458.
 
 ### Prueba: la app se actualiza sola — 2026-12-07 (Q-454)
@@ -104,7 +104,7 @@
 - **Hecho:** en la PC, `puente/busqueda.ts` escucha UDP en el puerto del servidor mientras está abierto (grupo `224.0.0.167` en cada dirección de la casa, que repasa cada 30 s, y la difusión), contesta solo a la casa, a preguntas bien formadas y a 20 por segundo; `Celular.contestarBusqueda` dice el puerto, si muestra un código (con el nombre) y la prueba (`pruebaDeHuella`: HMAC del reto con la huella). Los mensajes, con Zod en `compartido/celular.ts`. En la app, el complemento nativo `BuscarPcPlugin.java` (pregunta al grupo y a la difusión, junta respuestas 1,5 s), `buscar.ts` (la prueba con WebCrypto, una búsqueda compartida cada 15 s) y `cliente.ts`, que busca cuando ninguna dirección contesta y deja la nueva adelante; Emparejar con la dirección opcional. APK 0.5.0, publicado en la PC.
 - **Pruebas:** `tests/busqueda-celular.test.ts` (8, con UDP de verdad: la pregunta mal formada, la prueba igual a la que calcula la app, sin servidor, mostrando el código, emparejada, el freno, al cancelar). `tests/e2e/busqueda-movil.spec.ts` (3: emparejar solo con el código, la PC en otra dirección con una Iridium ajena que contesta sin la prueba, y sin la PC). Capturas en `test-results/busqueda-movil-*.png`. Con la red real de esta PC, la escucha recibe y contesta por multicast, difusión y directa. El APK lleva el complemento.
 - **Aprendido:** varios pedidos fallan juntos al abrir la app; si cada uno buscaba por su cuenta, el segundo se quedaba sin resultado: comparten la búsqueda.
-- **Queda:** probarlo con el router de verdad (Q-443).
+- **Queda:** nada; probado con el router de verdad (Q-443, 2026-12-07).
 
 ### Lo que avanzó solo, en el celular — 2026-12-07 (avance solo)
 - **Hecho:** `Conversaciones.avanzando()` da los pasos del avance que trabajan ahora (con el proyecto de una copia en paralelo); el servidor del celular los junta con lo que anotó el arranque (`Arranque.estado().semana`, el mismo del aviso al volver) en `app/celular.ts`: `avanza` en cada fila y `avanzo` en un proyecto (lo de ahora, después los pasos de hoy en la hora de la PC, el más nuevo primero; el arranque del período y los pasos con la Bandeja dicen «Procesar tus respuestas»). Si no se puede leer, la grilla sale igual sin la marca y queda en el registro. Cada cambio del arranque le avisa también a la app abierta. En la app, la marca verde con el robot (cortada con «…») y la sección Avanzó solo con el robot, el tilde o el aviso ámbar; lo último visto de una versión anterior no la rompe. APK 0.4.0, publicado en la PC.

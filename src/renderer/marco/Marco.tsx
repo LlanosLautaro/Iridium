@@ -611,6 +611,8 @@ function SenalClaude({ motor }: { motor: EstadoMotor }) {
  * terminar. Mientras la IA del código de Iridium trabaja, no arma: tomaría su trabajo a mitad de camino.
  * Además lo hace solo (T-67, `queHacerSolo`): arma cuando los cambios están commiteados y la IA de Iridium lleva un rato
  * libre, y reinicia cuando ninguna IA trabaja ni espera y nadie usa Iridium hace unos minutos (la PC puede seguir en uso).
+ * Con eso prendido (R-183), el botón aparece solo cuando falta reiniciar; mientras arma, la barra dice «Preparando la
+ * versión nueva». Apagado (las pruebas), el botón también arma.
  */
 function Actualizar() {
   const sinArmar = usarEstado((s) => s.sinArmar)
@@ -704,7 +706,8 @@ function Actualizar() {
     // `armar` responde, el estado nuevo (armando) ya llegó.
     const r = await window.iridium.armar()
     if (r.tipo === 'error') setError(r.mensaje)
-    else ponerPedido({ antes })
+    // Con Actualizar solo (R-183), Reintentar vuelve a armar en segundo plano: no reinicia al terminar, aparece el botón.
+    else if (!solo) ponerPedido({ antes })
   }
   const actualizar = () => {
     if (estado.tipo === 'disponible' && estado.lista) reiniciarAhora()
@@ -745,13 +748,28 @@ function Actualizar() {
         </span>
       </span>
     )
+  // Armar en segundo plano (R-183, como VS Code): mientras se prepara, la barra lo dice sin botón; Actualizar aparece
+  // cuando solo falta reiniciar.
+  if (estado.tipo === 'armando' && !pedido && solo)
+    return (
+      <span
+        className="it actualizar-it"
+        title="Se arma en segundo plano y la app se sigue usando. Cuando esté lista aparece Actualizar, que solo reinicia; si no lo tocás, entra sola cuando ninguna IA trabaje y no uses Iridium un rato"
+      >
+        <span className="armando">
+          <Icono nombre="sync" gira />
+          Preparando la versión nueva
+          <span className="t">{tiempoArmando(estado.desde, ahora) || 'recién empieza'}</span>
+        </span>
+      </span>
+    )
   if (estado.tipo === 'armando' && !pedido)
     return (
       <span className="it actualizar-it">
         <button
           type="button"
           className="boton secundario chico"
-          title={`Preparando la versión nueva (${tiempoArmando(estado.desde, ahora) || 'recién empieza'}); entra sola cuando ninguna IA trabaje y no uses Iridium un rato. Actualizar la pone apenas esté lista`}
+          title={`Preparando la versión nueva (${tiempoArmando(estado.desde, ahora) || 'recién empieza'}). Actualizar la pone apenas esté lista`}
           onClick={() => void armar()}
         >
           <Icono nombre="bajar" />
@@ -759,6 +777,26 @@ function Actualizar() {
         </button>
       </span>
     )
+  // Con commits sin armar, se arman solos cuando la IA de Iridium queda libre: no hay botón hasta que estén listos.
+  // Si ya había una versión lista de antes, el botón pone esa (lo nuevo se arma después).
+  const porArmar = estado.tipo === 'bloqueado' || (estado.tipo === 'disponible' && !estado.lista)
+  if (solo && porArmar) {
+    if (!version) return null
+    const lista = estadoActualizar({ sinArmar: null, version, iaTrabajando: false })
+    return (
+      <span className="it actualizar-it">
+        <button
+          type="button"
+          className="boton secundario chico"
+          title={lista.tipo === 'disponible' ? `${lista.detalle}. Actualizar reinicia con ella` : undefined}
+          onClick={reiniciarAhora}
+        >
+          <Icono nombre="bajar" />
+          Actualizar
+        </button>
+      </span>
+    )
+  }
   if (estado.tipo === 'armando')
     return (
       <span
