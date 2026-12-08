@@ -334,3 +334,15 @@ export function frenteHecho(pasos: readonly { marca: string; ramas: readonly unk
     ps.some((p) => p.marca === 'viene' || pendiente(p.ramas as typeof ps))
   return pasos.length > 0 && !pendiente(pasos)
 }
+
+/** Dónde va lo que la ventana pide de una conversación que nombra una copia anotada en `copias.json` (T-225). */
+export type LugarDeCopia = { tipo: 'copia'; carpeta: string } | { tipo: 'ya-no-esta' }
+
+/**
+ * Una copia anotada es de Iridium aunque su carpeta ya no esté (quedó a medio borrar): su conversación se sigue leyendo
+ * (Claude la guarda aparte) y contesta enseguida, sin esperar a la lista de proyectos; solo seguirla necesita la
+ * carpeta, y eso contesta enseguida que la copia ya no está.
+ */
+export function lugarDeCopia(carpeta: string, existe: boolean, paraSeguir: boolean): LugarDeCopia {
+  return existe || !paraSeguir ? { tipo: 'copia', carpeta } : { tipo: 'ya-no-esta' }
+}

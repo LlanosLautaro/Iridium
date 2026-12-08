@@ -12,6 +12,7 @@ import { INSTRUCCION_OTRA_IA, Paralelo } from '../src/main/app/paralelo'
 import {
   escribirCopias,
   leerCopias,
+  lugarDeCopia,
   nombreSeguro,
   puedeIrEnParalelo,
   ramaDeCopia,
@@ -497,5 +498,19 @@ describe('Paralelo: cuándo se junta y qué se le dice a la IA', () => {
     await p.antesDeTurno(c.carpeta)
     expect(existsSync(join(c.carpeta, 'docs/respuestas/Q-4.md'))).toBe(true)
     await p.antesDeTurno(alfa) // un proyecto no es una copia: nada
+  })
+})
+
+describe('la conversación de una copia que ya no está (T-225)', () => {
+  const carpeta = 'C:/datos/copias/alfa-galeria'
+  it('se lee enseguida aunque su carpeta no esté: no espera a la lista de proyectos', () => {
+    expect(lugarDeCopia(carpeta, false, false)).toEqual({ tipo: 'copia', carpeta })
+  })
+  it('seguirla dice enseguida que ya no está', () => {
+    expect(lugarDeCopia(carpeta, false, true)).toEqual({ tipo: 'ya-no-esta' })
+  })
+  it('con la carpeta, se lee y se sigue', () => {
+    expect(lugarDeCopia(carpeta, true, false)).toEqual({ tipo: 'copia', carpeta })
+    expect(lugarDeCopia(carpeta, true, true)).toEqual({ tipo: 'copia', carpeta })
   })
 })

@@ -105,7 +105,7 @@ import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
 import { leerMetadatos } from '../core/metadatos'
-import { frenteHecho } from '../core/paralelo'
+import { frenteHecho, lugarDeCopia } from '../core/paralelo'
 import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import { sinApilar } from '../core/salud'
 import {
@@ -752,13 +752,17 @@ export function registrarPuente(s: Servicios): Puente {
   }
   /**
    * Lo que puede nombrar la conversación: un proyecto, o la copia de un frente en paralelo anotada en `copias.json`
-   * (D-254 › 2; la carpeta de la copia la eligió Iridium, en sus datos).
+   * (D-254 › 2; la carpeta de la copia la eligió Iridium, en sus datos). Una copia cuya carpeta ya no está contesta
+   * enseguida (T-225): se lee su conversación; seguirla dice que la copia ya no está.
    */
-  const conversacionDe = async (dato: unknown): Promise<string> => {
+  const conversacionDe = async (dato: unknown, paraSeguir = false): Promise<string> => {
     const ruta = normalize(Ruta.parse(dato))
     const copia = paralelo?.deQuien(ruta)
-    if (copia && (await existeCarpeta(copia.carpeta))) return normalize(copia.carpeta)
-    return proyecto(ruta)
+    if (!copia) return proyecto(ruta)
+    const lugar = lugarDeCopia(normalize(copia.carpeta), await existeCarpeta(copia.carpeta), paraSeguir)
+    if (lugar.tipo === 'ya-no-esta')
+      throw new Error(`La copia de ${copia.frente} ya no está: quitala de En paralelo`)
+    return lugar.carpeta
   }
 
   /** La papelera de Windows; en las pruebas, la carpeta `IRIDIUM_PAPELERA` (Eliminar y Quedarme con esta). */
@@ -1655,7 +1659,7 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
     const valido = Pedido.parse(pedido)
-    const carpeta = await conversacionDe(ruta)
+    const carpeta = await conversacionDe(ruta, true)
     const copia = paralelo?.deQuien(carpeta)
     // La ventana ya esperó con `ponerseAlDia`; esto cubre lo que llegue sin pasar por ahí (enseguida si ya se miró).
     // Una copia, en cambio, trae lo del proyecto antes de cada turno (D-254 › 5) y Continuar sigue su frente.

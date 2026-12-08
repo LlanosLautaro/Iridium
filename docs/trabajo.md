@@ -1165,8 +1165,9 @@ Cuando Iridium se reinicia (Actualizar solo) o la sesión de la IA se corta en m
 Hecho el 2026-12-07 en la Revisión de R-173 y R-174, antes de tomarlo: una conversación que esperaba lo que dejó de fondo no contaba como en marcha y el avance solo le abrió otra encima; ahora cuenta, y la pantalla sigue diciendo «Esperando lo que dejó de fondo».
 
 ## T-225 — La ventana pide la conversación de una copia borrada
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-07 · Origen: T-187
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-07 · Origen: T-187
 Con una copia de En paralelo que quedó a medio borrar (paridad, 2026-12-07), cada arranque la ventana pide `conversacion:abrir` de esa carpeta, que ya no existe: el pedido espera 10 s y termina en «Ese proyecto no está en la carpeta de proyectos», sin atajar (queda en el registro como error de la ventana). Que la ventana no la pida, o que el pedido conteste enseguida que no hay conversación. Visto al medir el arranque (D-314).
+Hecho el 2026-12-08 (avance solo): una copia anotada sin carpeta contesta enseguida; su conversación se lee y seguirla dice que ya no está. Detalle en `modulos/paralelo/estado.md`.
 
 ## T-226 — El celular le cuenta sus errores a la PC
 Estado: hecho · Frente: Android · Fecha: 2026-12-07 · Origen: Q-440
