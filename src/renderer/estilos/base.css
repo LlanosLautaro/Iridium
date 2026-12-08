@@ -155,3 +155,21 @@ fieldset {
   align-items: center;
   gap: var(--esp-4);
 }
+
+/* R-191: un diagrama de Mermaid se ve dibujado adentro de su bloque de código, que esconde el texto. */
+pre[data-diagrama="listo"] {
+  white-space: normal;
+  overflow-x: auto;
+}
+pre[data-diagrama="listo"] > code {
+  display: none;
+}
+figure.diagrama {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+figure.diagrama svg {
+  max-width: 100%;
+  height: auto;
+}
