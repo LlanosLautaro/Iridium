@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { frenaElRepaso, pedidoParaSacar } from '../../src/compartido/tienda'
+import { maquetasDelProyecto } from '../../src/main/app/diseno'
 import {
   agregarCaptura,
   enLaTienda,
@@ -18,6 +19,7 @@ import {
   ordenarCapturas,
   type ParaPublicar,
   prepararPublicacion,
+  proyectoDeLaApp,
   publicar,
   repasarParte,
   sacar,
@@ -26,7 +28,14 @@ import { esDuenoDelCatalogo, instaladaDe, versionesDelBuilder } from '../../src/
 import { ChoqueEnElCatalogo, ClonCatalogo } from '../../src/main/infra/catalogo-tienda'
 import { LectorTienda } from '../../src/main/infra/tienda'
 import { pedirDeMuestra, REPO_MUESTRA, repasarDeMuestra } from '../../src/main/infra/tienda-muestra'
-import { armarGamma, armarTiendaMuestra, catalogoConGit, png, versionDeGamma } from '../muestras/tienda'
+import {
+  armarGamma,
+  armarTiendaMuestra,
+  catalogoConGit,
+  disenoDeGamma,
+  png,
+  versionDeGamma,
+} from '../muestras/tienda'
 
 const carpetas: string[] = []
 afterEach(async () => {
@@ -168,6 +177,29 @@ describe('el bloque En la tienda', { timeout: 40_000 }, () => {
       versiones: 'muestra/gamma-versiones',
       instalada: { carpeta: 'gamma', exe: 'Gamma.exe' },
     })
+  })
+})
+
+describe('desde la Tienda y desde Diseño', { timeout: 40_000 }, () => {
+  it('el proyecto de una app: el que publica en ese repo de versiones, sin distinguir mayúsculas', async () => {
+    const raiz = await mkdtemp(join(tmpdir(), 'iridium-tienda-proyecto-'))
+    carpetas.push(raiz)
+    const gamma = await armarGamma(raiz, join(raiz, 'muestra'))
+    const otro = join(raiz, 'Delta')
+    await mkdir(otro)
+    expect(await proyectoDeLaApp([otro, gamma], 'Muestra/Gamma-Versiones')).toBe(gamma)
+    expect(await proyectoDeLaApp([otro, gamma], 'muestra/otra-versiones')).toBeNull()
+    expect(await proyectoDeLaApp([join(raiz, 'no-existe')], 'muestra/gamma-versiones')).toBeNull()
+  })
+  it('las maquetas para una captura: las del índice que existen, con su sección', async () => {
+    const raiz = await mkdtemp(join(tmpdir(), 'iridium-tienda-maquetas-'))
+    carpetas.push(raiz)
+    const gamma = await armarGamma(raiz, join(raiz, 'muestra'))
+    expect(await maquetasDelProyecto(gamma)).toEqual([])
+    await disenoDeGamma(gamma)
+    expect(await maquetasDelProyecto(gamma)).toEqual([
+      { seccion: 'Inicio', nombre: 'La lista', archivo: 'pantallas/lista.html' },
+    ])
   })
 })
 

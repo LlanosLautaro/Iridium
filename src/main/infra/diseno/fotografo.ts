@@ -14,6 +14,12 @@ const TOPE_MS = 10_000
 export class FotografoElectron implements Fotografo {
   private ventana: BrowserWindow | null = null
 
+  /**
+   * `miniatura`: JPEG a `ANCHO_CAPTURA` (las de Diseño); `ficha`: PNG al tamaño de la maqueta (1440 × 900), para una
+   * captura de la Tienda (T-182). Cada uso tiene su ventana: no se pisan.
+   */
+  constructor(private readonly como: 'miniatura' | 'ficha' = 'miniatura') {}
+
   /** Si esa página es la de la ventana escondida (para filtrar sus pedidos). */
   esSuya(wc: WebContents | undefined | null): boolean {
     return !!wc && !!this.ventana && !this.ventana.isDestroyed() && wc.id === this.ventana.webContents.id
@@ -57,6 +63,10 @@ export class FotografoElectron implements Fotografo {
       )
       const img = await v.webContents.capturePage()
       if (img.isEmpty()) return null
+      if (this.como === 'ficha') {
+        const { width } = img.getSize()
+        return (width > ANCHO_MAQUETA ? img.resize({ width: ANCHO_MAQUETA, quality: 'best' }) : img).toPNG()
+      }
       return img.resize({ width: ANCHO_CAPTURA, quality: 'good' }).toJPEG(82)
     }
     const r = await Promise.race([dibujar().catch(() => null), tope])

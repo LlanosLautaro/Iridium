@@ -81,7 +81,7 @@ Sacar      En la tienda ─→ [Sacar de la tienda] ─→ «¿Sacar Alfa de la 
 ```
 - Cabecera (W-9) con título y cuenta; sin acciones. Una fila (PZ-2) por app, con el ícono de la app a 40 px, nombre, descripción en una línea y su estado a la derecha como `.senal` con palabra. Clic o `Enter` abre la ficha. El orden: la última publicada primero.
 - Estados:
-  - **Vacío:** «Acá van las apps hechas con Iridium. Todavía no hay ninguna.» Para el dueño, suma: «Publicá una desde un proyecto: Ajustes › Este proyecto › En la tienda.»
+  - **Vacío:** «Acá van las apps hechas con Iridium. Todavía no hay ninguna.» Para el dueño, suma: «Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.»
   - **Cargando:** con algo recordado, se ve al instante y se reemplaza sin parpadeo. Sin nada recordado, «Cargando la Tienda…» después de medio segundo. Los íconos que faltan llegan solos; mientras, la inicial de la app en su lugar.
   - **Con datos:** como arriba.
   - **Error:** sin internet con lo recordado, la línea gris de abajo; sin recordado, «No se pudo ver la Tienda: sin internet» con **Reintentar**. Una ficha rota no aparece (las demás sí).

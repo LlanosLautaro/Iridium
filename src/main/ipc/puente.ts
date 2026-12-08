@@ -57,6 +57,7 @@ import { Demo } from '../app/demo'
 import {
   descartarDireccion,
   elegirDireccion,
+  maquetasDelProyecto,
   marcarVista,
   quedarmeConVersion,
   vistaDiseno,
@@ -97,6 +98,7 @@ import {
   ordenarCapturas,
   type ParaPublicar,
   prepararPublicacion,
+  proyectoDeLaApp,
   publicar as publicarEnTienda,
   repasarParte,
   sacar as sacarDeTienda,
@@ -166,7 +168,7 @@ import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { ArchivoDemo } from '../infra/demo'
 import { listarDiseno } from '../infra/diseno/archivos'
-import type { CapturasMaquetas } from '../infra/diseno/capturas'
+import type { CapturasMaquetas, Fotografo } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
@@ -333,6 +335,8 @@ export interface Servicios {
   maquetas: MaquetasAbiertas
   /** Las miniaturas de Diseño como capturas (T-170). */
   capturas: CapturasMaquetas
+  /** Dibuja una maqueta a tamaño de ficha, para una captura de la Tienda (T-182); sin él, no se ofrece. */
+  fotografoTienda?: Fotografo
   /** Lo que ya se miró de cada maqueta (`diseno.json`). */
   vistos: ArchivoVistos
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
@@ -2192,6 +2196,9 @@ export function registrarPuente(s: Servicios): Puente {
     const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData)
     if (r.tipo === 'ok') appsTienda = new Map(r.apps.map((a) => [a.id, a.icono]))
     else s.registro.escribir(`No se pudo ver la Tienda: ${r.motivo}`)
+    // Vacía: al dueño se le dice dónde se publica la primera.
+    if (r.tipo === 'ok' && r.apps.length === 0 && (await cuentaDuena(s.tienda.publicar)))
+      return { ...r, esDueno: true }
     return r
   })
   ipcMain.handle(CANALES.fichaTienda, async (_, id: unknown) => {
@@ -2283,6 +2290,30 @@ export function registrarPuente(s: Servicios): Puente {
     if ((await stat(archivo)).size > 30 * 1024 * 1024) throw new Error('Esa imagen es demasiado grande')
     return agregarCaptura(p, carpeta, await readFile(archivo))
   })
+  // Una captura desde una maqueta de Diseño del proyecto (`ux.md` › La vista previa): solo una del índice, dibujada en
+  // su ventana escondida (sin red, como las miniaturas) a tamaño de ficha.
+  ipcMain.handle(CANALES.maquetasParaTienda, async (_, ruta: unknown) => {
+    if (!s.fotografoTienda) return []
+    return maquetasDelProyecto(await proyecto(ruta))
+  })
+  ipcMain.handle(CANALES.agregarCapturaDeMaqueta, async (_, ruta: unknown, archivo: unknown) => {
+    const p = conTienda()
+    const carpeta = await proyecto(ruta)
+    const fotografo = s.fotografoTienda
+    if (!fotografo) throw new Error('Esta Iridium no dibuja maquetas')
+    const elegida = (await maquetasDelProyecto(carpeta)).find((m) => m.archivo === archivo)
+    if (!elegida) throw new Error('Esa maqueta ya no está en el diseño del proyecto')
+    const base = `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(carpeta)}/`
+    const url = new URL(elegida.archivo.split('/').map(encodeURIComponent).join('/'), base).href
+    let png: Buffer | null
+    try {
+      png = await fotografo.sacar(url)
+    } finally {
+      fotografo.cerrar()
+    }
+    if (!png) throw new Error(`No se pudo dibujar «${elegida.nombre}»`)
+    return agregarCaptura(p, carpeta, png)
+  })
   ipcMain.handle(CANALES.ordenarCapturasTienda, async (_, ruta: unknown, claves: unknown) =>
     ordenarCapturas(conTienda(), await proyecto(ruta), z.array(z.string().max(40)).max(12).parse(claves)),
   )
@@ -2318,6 +2349,14 @@ export function registrarPuente(s: Servicios): Puente {
       r.tipo === 'ok' ? `Tienda: se sacó ${idApp}` : `Tienda: no se sacó ${idApp}: ${r.motivo}`,
     )
     return r
+  })
+  // Poner al día desde el `…` de la ficha: el proyecto de esta PC que publica esa app (solo para el dueño).
+  ipcMain.handle(CANALES.proyectoDeAppTienda, async (_, id: unknown) => {
+    const versiones = fichasTienda.get(appDeLaTienda(id))
+    if (!versiones || !(await cuentaDuena(conTienda()))) return null
+    const lista = ultimaLista ?? (await listar())
+    const rutas = lista.tipo === 'lista' ? lista.proyectos.filter((x) => !x.archivado).map((x) => x.ruta) : []
+    return proyectoDeLaApp(rutas, versiones)
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
     const versiones = fichasTienda.get(appDeLaTienda(id))

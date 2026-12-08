@@ -5,6 +5,7 @@
 // principal vuelve a comprobar que nada frene.
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { create } from 'zustand'
 import {
   type CapturaElegida,
   type DatosFichaTienda,
@@ -14,6 +15,7 @@ import {
   LARGOS_FICHA,
   type LineaDelRepaso,
   MAX_CAPTURAS,
+  type MaquetaParaTienda,
   type ParteDelRepaso,
   pedidoParaPreparar,
   pedidoParaSacar,
@@ -23,6 +25,7 @@ import {
 import { usarEstado } from '../../estado'
 import { Ajuste } from '../../marco/ajustes/Ajuste'
 import { Icono } from '../../ui/Icono'
+import { Menu } from '../../ui/Menu'
 import { usarInstalar } from './instalar'
 import { FichaApp, IconoDeDatos } from './Tienda'
 
@@ -30,6 +33,17 @@ const motivoDe = (e: unknown) =>
   e instanceof Error
     ? e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
     : String(e)
+
+/** El proyecto cuya vista previa de Publicar se pidió abrir desde la Tienda (Poner al día desde el `…` de la ficha). */
+const usarPedidoPublicar = create<{ ruta: string | null }>(() => ({ ruta: null }))
+
+/** Poner al día desde la Tienda: abre el proyecto, Ajustes › Este proyecto y su vista previa (`ux.md` › Puntos de entrada). */
+export function ponerAlDia(ruta: string): void {
+  usarPedidoPublicar.setState({ ruta })
+  const e = usarEstado.getState()
+  e.abrirProyecto(ruta)
+  e.abrirAjustes('proyecto')
+}
 
 /** Un aviso de la Tienda (W-4) sin Abrir: «Alfa está en la tienda». */
 function avisar(id: string, nombre: string, titulo: string): void {
@@ -144,6 +158,13 @@ export function EnLaTiendaAjuste() {
       .catch(() => setEstado({ tipo: 'no' }))
   }, [ruta])
   useEffect(leer, [leer])
+  // Pedida desde la Tienda: la vista previa se abre sola cuando el bloque ya sabe que se puede publicar.
+  const pedido = usarPedidoPublicar((x) => x.ruta)
+  useEffect(() => {
+    if (!pedido || pedido !== ruta || !estado) return
+    usarPedidoPublicar.setState({ ruta: null })
+    if (estado.tipo === 'publicada' || estado.tipo === 'sin-publicar') setPublicando(true)
+  }, [pedido, ruta, estado])
   if (!ruta || !estado || estado.tipo === 'no') return null
   if (estado.tipo === 'sin-versiones')
     return (
@@ -313,6 +334,8 @@ function VentanaPublicar({
   const [error, setError] = useState<string | null>(null)
   const [citado, setCitado] = useState(false)
   const [arrastrando, setArrastrando] = useState<string | null>(null)
+  const [maquetas, setMaquetas] = useState<MaquetaParaTienda[] | null>(null)
+  const [dibujando, setDibujando] = useState<string | null>(null)
   const primerCampo = useRef<HTMLInputElement>(null)
   const datosActuales = useRef(datos)
   datosActuales.current = datos
@@ -389,6 +412,17 @@ function VentanaPublicar({
       if (r) cambiarCapturas(r)
     } catch (e) {
       setError(motivoDe(e))
+    }
+  }
+  const agregarDeMaqueta = async (m: MaquetaParaTienda) => {
+    setError(null)
+    setDibujando(m.nombre)
+    try {
+      cambiarCapturas(await window.iridium.agregarCapturaDeMaqueta(ruta, m.archivo))
+    } catch (e) {
+      setError(motivoDe(e))
+    } finally {
+      setDibujando(null)
     }
   }
   const ordenar = async (claves: string[]) => {
@@ -564,12 +598,71 @@ function VentanaPublicar({
                     ))}
                   </span>
                 )}
-                {capturas.length < MAX_CAPTURAS && (
-                  <button type="button" className="boton sin-fondo chico" onClick={() => void agregar()}>
-                    <Icono nombre="mas" />
-                    Agregar
-                  </button>
-                )}
+                {capturas.length < MAX_CAPTURAS &&
+                  (dibujando ? (
+                    <span className="expl" role="status">
+                      Dibujando «{dibujando}»…
+                    </span>
+                  ) : (
+                    <Menu
+                      boton={
+                        <>
+                          <Icono nombre="mas" />
+                          Agregar
+                        </>
+                      }
+                      titulo="Agregar una captura"
+                      enLista
+                      clase="capturas-desde"
+                      claseLista="arriba"
+                      alAbrir={() => {
+                        if (maquetas === null)
+                          window.iridium
+                            .maquetasParaTienda(ruta)
+                            .then(setMaquetas)
+                            .catch(() => setMaquetas([]))
+                      }}
+                    >
+                      {(cerrarMenu) => (
+                        <>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              cerrarMenu()
+                              void agregar()
+                            }}
+                          >
+                            <span className="principal-fila">
+                              <span className="titulo-fila">Desde un archivo…</span>
+                            </span>
+                          </button>
+                          <hr />
+                          <p className="titulo-menu">Desde una maqueta de Diseño</p>
+                          {maquetas === null && <p className="titulo-menu">Buscando las maquetas…</p>}
+                          {maquetas?.length === 0 && (
+                            <p className="titulo-menu">Este proyecto no tiene maquetas en Diseño</p>
+                          )}
+                          {maquetas?.map((m) => (
+                            <button
+                              key={m.archivo}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                cerrarMenu()
+                                void agregarDeMaqueta(m)
+                              }}
+                            >
+                              <span className="principal-fila">
+                                <span className="titulo-fila">{m.nombre}</span>
+                                <span className="detalle">{m.seccion}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </>
+                      )}
+                    </Menu>
+                  ))}
               </span>
               <span className="expl">Mejor con datos de muestra, sin tus cosas. Hasta {MAX_CAPTURAS}.</span>
             </div>
@@ -644,7 +737,12 @@ function VentanaPublicar({
 
   return createPortal(
     <div className="velo capa-cuadro">
-      <div className="ventana publicar-tienda" role="dialog" aria-modal="true" aria-labelledby="publicar-tienda-t">
+      <div
+        className="ventana publicar-tienda"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="publicar-tienda-t"
+      >
         <header>
           <h2 id="publicar-tienda-t">{titulo}</h2>
           <button

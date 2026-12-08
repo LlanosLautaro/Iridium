@@ -136,6 +136,8 @@ const maquetas = new MaquetasAbiertas()
 /** Las miniaturas como capturas (T-170): la ventana escondida que las dibuja y las imágenes guardadas en los datos. */
 const fotografo = new FotografoElectron()
 const capturas = new CapturasMaquetas(join(carpetaDatos, 'miniaturas'), fotografo)
+/** Las capturas de la Tienda desde una maqueta (T-182): otra ventana escondida, a tamaño de ficha. */
+const fotografoTienda = new FotografoElectron('ficha')
 // Las miniaturas de Diseño piden `maqueta://<id>/…` (S-4): se registra antes de que la app esté lista.
 protocol.registerSchemesAsPrivileged([
   { scheme: ESQUEMA_MAQUETA, privileges: { standard: true, supportFetchAPI: false } },
@@ -259,6 +261,8 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
       ),
     }
   }
+  // `IRIDIUM_TIENDA=no`: sin Tienda aunque `package.json` tenga catálogo (la prueba de la sección que no aparece).
+  if (process.env.IRIDIUM_TIENDA === 'no') return null
   let repo = repoDelCatalogo(process.env.IRIDIUM_TIENDA)
   if (!repo)
     try {
@@ -908,7 +912,7 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
 function filtrarPedidosDeMaquetas(): void {
   session.defaultSession.webRequest.onBeforeRequest((d, responder) => {
     // La ventana escondida de las capturas (T-170): solo su maqueta.
-    if (fotografo.esSuya(d.webContents))
+    if (fotografo.esSuya(d.webContents) || fotografoTienda.esSuya(d.webContents))
       return responder({ cancel: !(d.url.startsWith(`${ESQUEMA_MAQUETA}:`) || d.url.startsWith('data:')) })
     if (d.webContents?.getType() !== 'webview') return responder({})
     const deja =
@@ -1096,6 +1100,7 @@ if (pasarALaInstalada) {
       sinArmar: vigiaSinArmar,
       maquetas,
       capturas,
+      fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       reiniciarAhora: () => {
         reiniciar = true

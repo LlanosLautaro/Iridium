@@ -18,7 +18,7 @@ import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
-import { CuadroSacar } from './Publicar'
+import { CuadroSacar, ponerAlDia } from './Publicar'
 
 /** Las imágenes ya bajadas en esta ventana, por `id/archivo` (null: no se pudo). */
 const imagenes = new Map<string, Promise<string | null>>()
@@ -137,9 +137,17 @@ function Lista({
         nivel={1}
         cuenta={lectura.apps.length}
         vacia={
-          lectura.apps.length === 0
-            ? 'Acá van las apps hechas con Iridium. Todavía no hay ninguna.'
-            : undefined
+          lectura.apps.length === 0 ? (
+            <>
+              Acá van las apps hechas con Iridium. Todavía no hay ninguna.
+              {lectura.esDueno && (
+                <>
+                  <br />
+                  Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.
+                </>
+              )}
+            </>
+          ) : undefined
         }
       />
       <div className="contenido sin-margen">
@@ -474,7 +482,12 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   </button>
                 )}
                 {f && (
-                  <Menu boton={<Icono nombre="puntos" />} titulo="Más" claseBoton="boton solo-icono">
+                  <Menu
+                    boton={<Icono nombre="puntos" />}
+                    titulo="Más"
+                    clase="mas-app"
+                    claseBoton="boton solo-icono"
+                  >
                     {(cerrar) => (
                       <>
                         <button
@@ -490,6 +503,27 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                           <Icono nombre="abrir" />
                           Ver dónde se publica
                         </button>
+                        {f.puedeSacar && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              cerrar()
+                              setError(null)
+                              window.iridium
+                                .proyectoDeAppTienda(f.id)
+                                .then((ruta) => {
+                                  if (ruta) ponerAlDia(ruta)
+                                  else setError(`No se encontró en esta PC el proyecto de ${f.nombre}.`)
+                                })
+                                .catch(() =>
+                                  setError(`No se encontró en esta PC el proyecto de ${f.nombre}.`),
+                                )
+                            }}
+                          >
+                            <Icono nombre="reintentar" />
+                            Poner al día
+                          </button>
+                        )}
                         {f.puedeSacar && (
                           <button
                             type="button"

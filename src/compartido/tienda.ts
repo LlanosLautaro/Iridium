@@ -23,8 +23,18 @@ export type LecturaTienda =
       origen: 'internet' | 'recordado'
       vistoEl: string
       motivo?: string
+      /** Vacía y quien mira es el dueño del catálogo: suma cómo publicar una (`ux.md` › La Tienda › Vacío). */
+      esDueno?: boolean
     }
   | { tipo: 'error'; motivo: string }
+
+/** Una maqueta de Diseño que se puede capturar para la ficha (la vista previa de Publicar). */
+export interface MaquetaParaTienda {
+  seccion: string
+  nombre: string
+  /** Relativo a `docs/diseno/`. */
+  archivo: string
+}
 
 /** La ficha abierta de una app. */
 export type FichaTiendaVista =

@@ -149,6 +149,18 @@ export async function leerAppDelProyecto(ruta: string): Promise<AppDelProyecto |
   }
 }
 
+/**
+ * El proyecto de esta PC que publica sus versiones en ese repo: el de una app de la Tienda, para **Poner al día** desde
+ * su ficha (`ux.md` › Puntos de entrada). Null si ninguno.
+ */
+export async function proyectoDeLaApp(rutas: string[], versiones: string): Promise<string | null> {
+  for (const ruta of rutas) {
+    const app = await leerAppDelProyecto(ruta).catch(() => null)
+    if (app?.versiones && mismoRepo(app.versiones, versiones)) return ruta
+  }
+  return null
+}
+
 /** Si quien usa Iridium es el dueño del catálogo: su cuenta, o null. */
 export async function cuentaDuena(p: Pick<ParaPublicar, 'catalogo' | 'cuentas'>): Promise<string | null> {
   try {
@@ -158,7 +170,9 @@ export async function cuentaDuena(p: Pick<ParaPublicar, 'catalogo' | 'cuentas'>)
   }
 }
 
-const mismoRepo = (a: string, b: string) => a.toLowerCase() === b.toLowerCase()
+function mismoRepo(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase()
+}
 
 /**
  * Lo recién publicado o sacado desde esta Iridium: `raw.githubusercontent.com` tarda hasta 5 minutos en mostrar el

@@ -49,7 +49,7 @@
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448; DE-I2, la versión grabada, los cortes y retomar, se prueba en Q-461; sigue DE-I3 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
-| Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: la UX aprobada con la marca de internet (Q-451, D-312); el repaso, la lectura del catálogo, la sección para ver e Instalar, hechos; siguen Publicar y Sacar (sola) | en curso |
+| Tienda (`modulos/tienda/estado.md`) | sección | 8. Calidad: la construcción completa (ver, Instalar, Publicar con capturas desde un archivo o una maqueta, Poner al día y Sacar); espera tu prueba con la primera app (Q-466) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
@@ -159,12 +159,15 @@
 - **Q-466 — Probar Publicar en la tienda con tu primera app de verdad**
   Tipo: prueba · Frente: Tienda
   Contexto: Publicar y Sacar ya están en Ajustes › Este proyecto › En la tienda (solo para tu cuenta de GitHub y en apps de escritorio). La primera publicación crea el repo público iridium-tienda en tu GitHub, por eso la hacés vos. Detalle en `modulos/tienda/estado.md` › En qué estamos ahora.
+  - [ ] Con la próxima versión de Iridium, antes de publicar nada, la sección Tienda (Ctrl+5) dice «Todavía no hay ninguna» y abajo «Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.»
   - [ ] Con la próxima versión de Iridium (abajo a la izquierda, Actualizar), abrí una app de escritorio tuya que ya publique sus versiones y entrá a Ajustes › Este proyecto: ves «En la tienda» con Publicar en la tienda
   - [ ] Abrí Publicar en la tienda: a la izquierda el nombre, la descripción y Qué cambió; a la derecha la ficha tal como se verá; abajo el repaso dice «Bajando el instalador…» y termina en unos 20 segundos
   - [ ] Agregá una captura con datos de muestra: aparece en las dos columnas y el repaso de las capturas vuelve a correr
+  - [ ] Si la app tiene maquetas en Diseño, en + Agregar elegí una de «Desde una maqueta de Diseño»: dice «Dibujando…» y la captura de esa pantalla aparece en la tira
   - [ ] Si nada frena, Publicar se habilita y dice «Se crea el repo público iridium-tienda en tu GitHub»; tocalo: sale «… está en la tienda» y el bloque dice «Publicada el …»
   - [ ] En la sección Tienda (Ctrl+5) aparece la app (puede tardar hasta 5 minutos) con «La armas en esta PC»
+  - [ ] En la ficha de la app en la Tienda, el … tiene Poner al día: te lleva a Ajustes › Este proyecto de esa app con la vista previa abierta
   - [ ] Probá Sacar de la tienda y volvé a publicarla: pide confirmación y el bloque vuelve a Publicar en la tienda
 ## Próximo paso
-Lo que va solo, en este orden: la ronda de UX de toda la app (T-231, mediano, antes de la próxima función nueva); en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Tienda, las capturas desde una maqueta y Poner al día desde la ficha (T-182, mediano); en Demo, Capacidades, Borrar desde la tarjeta y la calidad (DE-I3, mediano); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano), junto con la del frente nuevo de preguntas que se entienden solas (T-235, mediano, tu R-188).
+Lo que va solo, en este orden: la ronda de UX de toda la app (T-231, mediano, antes de la próxima función nueva); en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Demo, Capacidades, Borrar desde la tarjeta y la calidad (DE-I3, mediano); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano), junto con la del frente nuevo de preguntas que se entienden solas (T-235, mediano, tu R-188).
 **Leer antes:** el `estado.md` del frente que se tome. Te esperan tres decisiones (cuánto libre pide el enjambre para un paso mediano o grande, Q-462; cómo arrancan las pantallas por hito, Q-410; quién abre un frente antes de operación, Q-460) y cuatro pruebas: lo que dice el enjambre (Q-456), la demo sin IA (Q-461), tus comentarios de hoy (Q-464) y Publicar en la tienda con tu primera app (Q-466).

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
-import { armarGamma, armarTiendaMuestra, catalogoConGit } from '../muestras/tienda'
+import { armarGamma, armarTiendaMuestra, catalogoConGit, disenoDeGamma } from '../muestras/tienda'
 
 let base: string
 let raiz: string
@@ -39,7 +39,9 @@ async function abrir(conTienda = true): Promise<{ app: ElectronApplication; win:
     ...(conTienda ? { IRIDIUM_TIENDA_MUESTRA: muestra } : {}),
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
-  delete env.IRIDIUM_TIENDA
+  // Sin la muestra, tampoco el catálogo de `package.json`.
+  if (conTienda) delete env.IRIDIUM_TIENDA
+  else env.IRIDIUM_TIENDA = 'no'
   const app = await electron.launch({ args: ['.'], env })
   abierta = app
   const win = await app.firstWindow()
@@ -317,4 +319,72 @@ test('Publicar con un repaso que frena: sin Publicar, con Pedir a la IA que lo s
   await expect(ventana).toHaveCount(0)
   await expect(ajustes).toBeVisible()
   expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma'))).toBe(false)
+})
+
+test('la Tienda vacía: al dueño le dice dónde se publica la primera', async () => {
+  // Un catálogo que todavía no existe se ve como la Tienda vacía; la cuenta de la muestra es la dueña.
+  await rm(join(muestra, 'catalogo'), { recursive: true, force: true })
+  await mkdir(join(muestra, 'catalogo'), { recursive: true })
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await expect(tienda.getByText('Acá van las apps hechas con Iridium. Todavía no hay ninguna.')).toBeVisible()
+  await expect(
+    tienda.getByText('Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.'),
+  ).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-vacia-dueno.png' })
+})
+
+test('una captura desde una maqueta de Diseño, y Poner al día desde el … de la ficha', async () => {
+  await catalogoConGit(muestra)
+  const gamma = await armarGamma(raiz, muestra, 'limpio')
+  await disenoDeGamma(gamma)
+  const { win } = await abrir()
+  const ajustes = await ajustesDeGamma(win)
+  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await expect(ventana.locator('[data-linea="instalador"]')).toContainText('sin nada')
+  // + Agregar: desde un archivo o desde una de las maquetas del índice (la que no tiene archivo no está).
+  await ventana.getByRole('button', { name: 'Agregar' }).click()
+  const menu = ventana.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: 'Desde un archivo…' })).toBeVisible()
+  await expect(menu.getByText('Desde una maqueta de Diseño')).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /La lista/ })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /El ajuste/ })).toHaveCount(0)
+  await win.waitForTimeout(300) // que termine de aparecer, para la captura
+  await win.screenshot({ path: 'test-results/tienda-captura-de-maqueta-menu.png' })
+  await menu.getByRole('menuitem', { name: /La lista/ }).click()
+  // La captura llega a la tira chica, al tamaño de la maqueta, y el repaso de las capturas vuelve a correr.
+  const captura = ventana.locator('.tira-capturas.chica img')
+  await expect(captura).toHaveCount(1, { timeout: 20_000 })
+  expect(await captura.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([
+    1440, 900,
+  ])
+  await expect(ventana.locator('.asi-se-ve .tira-capturas img')).toHaveCount(1)
+  await expect(ventana.locator('[data-linea="capturas"]')).not.toContainText('sin capturas', {
+    timeout: 30_000,
+  })
+  await win.screenshot({ path: 'test-results/tienda-captura-de-maqueta.png' })
+  const publicar = ventana.getByRole('button', { name: 'Publicar', exact: true })
+  await expect(publicar).toBeEnabled({ timeout: 30_000 })
+  await publicar.click()
+  await expect(ventana).toHaveCount(0)
+  expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma', 'captura-1.png'))).toBe(true)
+
+  // Desde la Tienda: el … de la ficha de Gamma lleva a la vista previa en su proyecto.
+  await ajustes.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ajustes).toHaveCount(0)
+  await win.getByRole('button', { name: 'Inicio' }).first().click()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="gamma"]').click()
+  const ficha = win.getByRole('region', { name: 'Gamma en la Tienda' })
+  await ficha.getByRole('button', { name: 'Más' }).click()
+  await win.waitForTimeout(300)
+  await win.screenshot({ path: 'test-results/tienda-poner-al-dia-menu.png' })
+  await ficha.getByRole('button', { name: 'Poner al día' }).click()
+  const otraVez = win.getByRole('dialog', { name: 'Poner al día Gamma en la tienda' })
+  await expect(otraVez).toBeVisible()
+  await expect(otraVez.locator('.tira-capturas.chica img')).toHaveCount(1)
+  await expect(win.getByRole('dialog', { name: 'Este proyecto' })).toBeVisible()
 })

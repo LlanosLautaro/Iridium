@@ -188,6 +188,16 @@
   align-items: center;
   flex-wrap: wrap;
 }
+/* El `…` de la ficha está contra el borde derecho: su menú se abre hacia la izquierda. */
+.con-menu.mas-app > [role="menu"] {
+  left: auto;
+  right: 0;
+  transform-origin: top right;
+}
+/* + Agregar captura: se abre hacia arriba (abajo la corta el borde de la ventana) y se desplaza con muchas maquetas. */
+.con-menu.capturas-desde > [role="menu"] {
+  max-height: 280px;
+}
 .tira-capturas.chica .captura img {
   height: 100%;
   width: auto;

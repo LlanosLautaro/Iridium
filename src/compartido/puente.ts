@@ -25,6 +25,7 @@ import type {
   InstalandoTienda,
   LecturaTienda,
   LineaDelRepaso,
+  MaquetaParaTienda,
   ParteDelRepaso,
   RepasandoTienda,
   ResultadoTienda,
@@ -1628,6 +1629,9 @@ export const CANALES = {
   tiendaRepasando: 'tienda:repasando',
   publicarTienda: 'tienda:publicar',
   sacarTienda: 'tienda:sacar',
+  maquetasParaTienda: 'tienda:maquetas',
+  agregarCapturaDeMaqueta: 'tienda:captura-de-maqueta',
+  proyectoDeAppTienda: 'tienda:proyecto-de-app',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -2057,6 +2061,12 @@ export interface ApiIridium {
   guardarFichaTienda(ruta: string, datos: DatosFichaTienda): Promise<void>
   /** Suma una captura desde un archivo (abre el cuadro de Windows); null si no se eligió ninguna. */
   agregarCapturaTienda(ruta: string): Promise<CapturaElegida[] | null>
+  /** Las maquetas del diseño del proyecto que se pueden capturar para la ficha (vacío si no tiene diseño). */
+  maquetasParaTienda(ruta: string): Promise<MaquetaParaTienda[]>
+  /** Suma una captura dibujando una maqueta del diseño del proyecto (`archivo`, relativo a `docs/diseno/`). */
+  agregarCapturaDeMaqueta(ruta: string, archivo: string): Promise<CapturaElegida[]>
+  /** El proyecto de esta PC que publica esa app de la Tienda (Poner al día desde su ficha); null si ninguno. */
+  proyectoDeAppTienda(id: string): Promise<string | null>
   /** El orden nuevo de las capturas; las que no están se sacan. */
   ordenarCapturasTienda(ruta: string, claves: string[]): Promise<CapturaElegida[]>
   /** Una parte del repaso de privacidad; `deNuevo` vuelve a bajar y repasar el instalador. */

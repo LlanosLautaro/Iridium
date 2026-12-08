@@ -196,3 +196,20 @@ export async function versionDeGamma(
     `version: ${version}\npath: Gamma-${version}.exe\nsha512: ${sha}\nsize: ${instalador.length}\nreleaseDate: '2026-12-07T10:00:00.000Z'\n`,
   )
 }
+
+/**
+ * El diseño de Gamma: el índice con dos pantallas (una de ellas, sin su archivo) y la maqueta de la lista, que se dibuja
+ * de un color parejo para reconocerla en la captura.
+ */
+export async function disenoDeGamma(ruta: string): Promise<void> {
+  const diseno = join(ruta, 'docs', 'diseno')
+  await mkdir(join(diseno, 'pantallas'), { recursive: true })
+  await writeFile(
+    join(diseno, 'README.md'),
+    '# Diseño\n\n## Pantallas\n| Pantalla | Sección | Archivo | En la app |\n|---|---|---|---|\n| La lista | Inicio | pantallas/lista.html | — |\n| El ajuste | Ajustes | pantallas/ajuste.html | — |\n',
+  )
+  await writeFile(
+    join(diseno, 'pantallas', 'lista.html'),
+    '<!doctype html><html><head><meta charset="utf-8"><title>La lista</title></head><body style="margin:0;background:rgb(40,120,200)"><h1 style="color:white">Gamma</h1></body></html>',
+  )
+}

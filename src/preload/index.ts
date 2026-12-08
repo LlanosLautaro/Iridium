@@ -244,6 +244,10 @@ const api: ApiIridium = {
   alRepasarTienda: (f) => escuchar<RepasandoTienda>(CANALES.tiendaRepasando, f),
   publicarTienda: (ruta, datos) => ipcRenderer.invoke(CANALES.publicarTienda, ruta, datos),
   sacarTienda: (id) => ipcRenderer.invoke(CANALES.sacarTienda, id),
+  maquetasParaTienda: (ruta) => ipcRenderer.invoke(CANALES.maquetasParaTienda, ruta),
+  agregarCapturaDeMaqueta: (ruta, archivo) =>
+    ipcRenderer.invoke(CANALES.agregarCapturaDeMaqueta, ruta, archivo),
+  proyectoDeAppTienda: (id) => ipcRenderer.invoke(CANALES.proyectoDeAppTienda, id),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),
   tipoProyecto: (ruta, tipo) => ipcRenderer.invoke(CANALES.tipoProyecto, ruta, tipo),
