@@ -33,11 +33,11 @@
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, se prueba en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), se prueba en Q-441; mejorar el diseño de Iridium (T-218, D-305) cuando lo arranques | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; mejorar el diseño de Iridium (T-218, D-305) cuando lo arranques | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; sigue una IA por vez en la PC, T-166, va sola) | hecho |
@@ -45,7 +45,7 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, se prueba en Q-459) | hecho |
+| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido por proveedor, T-229) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448 (con Borrar y el cuadro de la demo, R-177 y R-180); sigue DE-I2, la grabada y los cortes | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | 9. Lanzamiento (la calidad, hecha el 2026-12-07; NV-I3 probada en Q-445) | en curso |
@@ -53,6 +53,8 @@
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | 1. Propuesta (escrita; espera Q-410) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-08, el uso de Codex en la barra (R-185, R-186):** abajo a la derecha, al lado de los medidores de Claude, los de Codex con su nombre; tocándolos, el detalle de las dos. Si Claude no tiene sesión y Codex sí, la señal de Claude va en gris, sin alarma. El modelo preferido por proveedor en Ajustes (R-184) quedó como T-229 en OpenAI.
+**2026-12-08, tres pruebas aprobadas:** la vista previa en los enlaces de Ideas (Q-438), que Codex sabe lo mismo que Claude (Q-441) y Codex en la PC sin Claude (Q-459), todo bien.
 **2026-12-07, la calidad de Novedades (avance solo):** repasé la sección con una semana cargada, con el teclado y como la oye un lector de pantalla. Arreglado: un texto largo sin espacios corría Novedades de costado y, en el cartel «Mientras no estabas», tapaba **Abrir**; lo sin ver se distinguía solo por el color; y en Acerca de, traer «Versiones anteriores» con el teclado dejaba a Escape sin cerrar Ajustes. Nada para probar a mano; sigue cerrar el frente, que va solo.
 **2026-12-07, Codex sin Claude (T-228, D-317):** en una PC sin sesión de Claude no se podía entrar a Codex: Iridium esperaba a Claude para mostrar su cuenta y sus modelos. Ya no: Ajustes › IA › Cuenta de Codex ofrece **Iniciar sesión** siempre, el selector del chat muestra el modelo de Codex y una conversación nueva trabaja con Codex sin pedir la sesión de Claude. Y no hay nada que instalar: Codex viene dentro de Iridium, y la fila ahora lo dice. Lo probás en Q-459, en la otra PC, con la próxima versión.
 **2026-12-07, Actualizar arma en segundo plano (R-183, D-316):** como VS Code: mientras se prepara la versión nueva, la barra de abajo dice «Preparando la versión nueva» y cuánto lleva, sin botón; **Actualizar** aparece cuando está lista y solo reinicia. Lo ves con la próxima versión: la primera vez que se arme, abajo a la izquierda.
@@ -116,20 +118,6 @@
   - [ ] Mientras el subagente trabaja, su bloque dice la tarea, «Trabajando · …» con los pasos y los tokens, y su último paso
   - [ ] Al terminar dice «Terminó en … · N pasos · N mil tokens», y al tocar «Le pidió a un agente» se ve lo que hizo
   - [ ] Cerrando y volviendo a abrir esa conversación, el bloque se ve igual
-- **Q-438 — Probá la vista previa en los enlaces para revisar y lo que faltaba de Q-429**
-  Tipo: prueba · Frente: Ideas
-  Contexto: T-215 (vista previa en enlaces): al anotar un enlace en el campo de arriba, su renglón trae la imagen, el título y la descripción del sitio. Los enlaces anotados antes quedan como estaban. Las otras casillas son las de Q-429, en una idea abierta.
-  - [ ] Pegá un enlace de GitHub o YouTube en el campo de arriba de Ideas y Enter: unos segundos después el renglón muestra la imagen del sitio a la izquierda, su título y su descripción
-  - [ ] Un clic en ese renglón abre el enlace en el navegador
-  - [ ] Abrí una idea tuya, pegá un enlace en su nota, cerrala y volvé a abrirla: la tarjeta sigue ahí con su imagen
-  - [ ] Un clic en la tarjeta de la idea abre el enlace
-  - [ ] Al pasar el mouse por la tarjeta aparece una ✕ arriba a la derecha: la saca y el enlace queda
-  - [ ] Un enlace anotado antes (como OpenDesigner) muestra su imagen al entrar a Ideas y, debajo, lo que escribiste sobre él (R-168)
-- **Q-441 — Probá que Codex sabe lo mismo que Claude**
-  Tipo: prueba · Frente: Biblioteca
-  Contexto: Codex ahora recibe tus skills propias, las skills del proyecto (las de su carpeta `.claude/skills`) y el aviso de los atajos al usar la PC (D-306). Cada mensaje gasta un poco del uso de Codex.
-  - [ ] En tu proyecto que tiene skills propias, con Codex, preguntale «¿qué skills de este proyecto tenés?»: nombra las del proyecto
-  - [ ] En otro proyecto, con Codex, la misma pregunta: no nombra las del primero
 - **Q-456 — ¿El enjambre ahora dice que está buscando y por qué no toma más?**
   Tipo: prueba · Frente: En paralelo
   Contexto: Tu comentario R-182: el botón dice «Enjambre · buscando…» hasta que toma la primera, y el cartel y el aviso del final dicen por qué no tomó cada proyecto (lo estás usando, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso). Va con la próxima versión; detalle en `modulos/paralelo/estado.md` › En qué estamos.
@@ -137,12 +125,7 @@
   - [ ] Con varias trabajando, tocás el botón: el cartel dice qué proyectos no tomó y por qué
   - [ ] Si no hay nada para tomar, el aviso arriba de la grilla dice por qué no tomó cada proyecto (no termina en silencio)
   - [ ] Si tomó uno solo con varios proyectos posibles, el aviso o el cartel explica por qué no tomó los otros
-- **Q-459 — Probá Codex en la PC que no tiene Claude**
-  Tipo: prueba · Frente: OpenAI
-  Contexto: Codex ya no espera a Claude (T-228): en una PC sin sesión de Claude se entra a Codex y se trabaja con él. Codex viene con Iridium, no hay que instalar nada. Va con la próxima versión; en la otra PC, actualizá Iridium primero.
-  - [ ] En la PC sin Claude, Ajustes › IA › Cuenta de Codex muestra Iniciar sesión: abre el navegador con ChatGPT y, al terminar, dice «Sesión iniciada» con tu plan
-  - [ ] En un proyecto, el selector de modelo del chat muestra el modelo de Codex ya elegido
-  - [ ] Mandás un mensaje en una conversación nueva: responde Codex («con Codex» debajo del título), sin el aviso de que Claude no tiene sesión
+
 ## Próximo paso
-Lo que va solo, en este orden: en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, lanzar el frente (chico); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
-**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y cuatro pruebas: Codex en la PC sin Claude (Q-459), lo que dice el enjambre (Q-456), la vista previa en los enlaces (Q-438) y que Codex sabe lo mismo que Claude (Q-441).
+Lo que va solo, en este orden: en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Tienda, Instalar desde la ficha (T-182, mediano) y después Publicar y Sacar (grande); en Demo, la versión grabada y los cortes (DE-I2, grande); en Paridad, una IA por vez en la PC (T-166); en Frentes, lo medido también con Codex (T-227); en Novedades, lanzar el frente (chico); del Núcleo, la propuesta y las maquetas de mostrar en la pregunta lo que cita (T-222, mediano).
+**Leer antes:** el `estado.md` del frente que se tome. Te espera una decisión (cómo arrancan las pantallas por hito, Q-410) y una prueba: lo que dice el enjambre (Q-456).

@@ -534,7 +534,11 @@ export function registrarPuente(s: Servicios): Puente {
     else
       estadoMotor = {
         ...resto,
-        codex: { plan: cuenta.plan, uso: cuenta.uso },
+        codex: {
+          plan: cuenta.plan,
+          uso: cuenta.uso,
+          ...(cuenta.ventanas ? { ventanas: cuenta.ventanas } : {}),
+        },
         ...(resto.tipo !== 'listo' && modelosCodex ? { modelosCodex } : {}),
       }
     enviar(CANALES.motorCambio, estadoMotor)

@@ -560,11 +560,14 @@ function BarraTitulo() {
 
 /**
  * Claude abajo solo cuando falla (D-108, R-21): sin sesión, en rojo, y tocarlo inicia sesión (CO-I1); con una clave
- * de API en vez de la suscripción, en ámbar; si no arranca, en rojo. Verificando o listo, nada.
+ * de API en vez de la suscripción, en ámbar; si no arranca, en rojo. Verificando o listo, nada. Si Codex tiene sesión
+ * se sigue trabajando con él: la falta de Claude se dice en gris, sin alarma (R-186).
  */
 function SenalClaude({ motor }: { motor: EstadoMotor }) {
   const iniciando = usarEstado((s) => s.iniciandoSesion)
   const iniciarSesion = usarEstado((s) => s.iniciarSesion)
+  const conCodex = motor.codex !== undefined
+  const falta = conCodex ? 'senal' : 'senal rojo'
   switch (motor.tipo) {
     case 'verificando':
     case 'listo':
@@ -573,12 +576,16 @@ function SenalClaude({ motor }: { motor: EstadoMotor }) {
       return (
         <button
           type="button"
-          className="senal rojo"
+          className={falta}
           disabled={iniciando}
-          title="Abre el navegador para entrar con tu cuenta de Claude, como desde VS Code"
+          title={
+            conCodex
+              ? 'Mientras tanto se trabaja con Codex. Abre el navegador para entrar con tu cuenta de Claude'
+              : 'Abre el navegador para entrar con tu cuenta de Claude, como desde VS Code'
+          }
           onClick={iniciarSesion}
         >
-          <Icono nombre={iniciando ? 'sync' : 'error'} gira={iniciando} />
+          <Icono nombre={iniciando ? 'sync' : conCodex ? 'info' : 'error'} gira={iniciando} />
           {iniciando ? 'Esperando el navegador…' : 'Claude sin sesión · Iniciar sesión'}
         </button>
       )
@@ -594,8 +601,8 @@ function SenalClaude({ motor }: { motor: EstadoMotor }) {
       )
     case 'falla':
       return (
-        <span className="senal rojo" title={motor.motivo}>
-          <Icono nombre="error" />
+        <span className={falta} title={conCodex ? `Se trabaja con Codex. ${motor.motivo}` : motor.motivo}>
+          <Icono nombre={conCodex ? 'info' : 'error'} />
           Claude no arranca
         </span>
       )

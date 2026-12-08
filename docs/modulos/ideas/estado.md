@@ -93,4 +93,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Puede ir solo: editar un enlace para revisar desde su menú (T-219, R-168). La vista previa en los enlaces espera tu prueba (Q-438). Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.
+Puede ir solo: editar un enlace para revisar desde su menú (T-219, R-168). La vista previa en los enlaces, probada en Q-438: todo bien. Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

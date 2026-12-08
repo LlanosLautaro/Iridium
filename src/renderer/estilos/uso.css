@@ -45,6 +45,21 @@
 .nota-uso {
   color: var(--texto-3);
 }
+/* R-185: con Codex, sus medidores al lado de los de Claude, cada grupo con el nombre de su IA */
+.grupo-uso {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-4);
+}
+.grupo-uso + .grupo-uso {
+  padding-left: var(--esp-4);
+  border-left: 1px solid var(--borde-fuerte);
+}
+.ia-uso {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-2);
+}
 
 .detalle-uso {
   display: grid;

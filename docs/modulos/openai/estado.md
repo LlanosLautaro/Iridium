@@ -3,7 +3,7 @@
 **Tipo:** sección (un segundo motor, Codex, detrás de la frontera D-025)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/marco/ajustes/Ia.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts` · `src/main/infra/config.ts` · `src/main/core/demo.ts` · `tests/t228-codex-sin-claude.test.ts` · `tests/e2e/t228-codex-sin-claude.spec.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/marco/ajustes/Ia.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts` · `src/main/infra/config.ts` · `src/main/core/demo.ts` · `tests/t228-codex-sin-claude.test.ts` · `tests/e2e/t228-codex-sin-claude.spec.ts` · `src/renderer/marco/Uso.tsx` · `src/renderer/marco/Marco.tsx` · `src/renderer/estilos/uso.css`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**R-185 y R-186 hechos (2026-12-08):** la barra de abajo muestra el uso de Codex al lado del de Claude («Claude 5 h · Semana | Codex 5 h · Semana», sus ventanas como las dice Codex) y el detalle trae las dos; si Claude no tiene sesión o no arranca y Codex sí, la señal de Claude va en gris («se trabaja con Codex»), no en rojo. Pruebas: `tests/r185-uso-codex.test.ts` y `tests/e2e/r185-uso-codex.spec.ts`. Sigue T-229 (R-184), el modelo preferido por proveedor.
+**Q-459 aprobada (2026-12-08):** en la PC sin Claude se inicia sesión en Codex desde Ajustes, el selector trae su modelo y una conversación nueva va con Codex.
 **T-228 hecho (2026-12-07), Codex sin Claude (D-317):** en una PC sin sesión de Claude Code, «Cuenta de Codex» decía «Se sabe cuando Claude Code esté listo», sin botón, y sus modelos no aparecían: lo de Codex iba dentro del estado «listo» de Claude. Ahora la cuenta, si le falta la sesión y sus modelos van con cualquier estado de Claude (`EstadoCodex`, `modelosDelMotor`); sin Claude y con Codex, una conversación nueva va con el primer modelo de Codex (`ajusteParaAbrir`) y no pide la sesión de Claude. La fila dice que Codex viene con Iridium y no se instala. Pruebas: `tests/t228-codex-sin-claude.test.ts` (8), `tests/e2e/t228-codex-sin-claude.spec.ts`. Se prueba en Q-459.
 **T-202 hecho (2026-12-05), la cuenta de Codex en Ajustes › IA:** pediste iniciar sesión en Codex desde los ajustes, como con Claude. Debajo de «Cuenta de Claude» está «Cuenta de Codex»: con sesión, el plan y el uso con **Cambiar de cuenta**; sin sesión, en rojo, con **Iniciar sesión**, que abre el navegador con ChatGPT; sin Codex en la PC, lo dice sin botón. La fila de Capacidades sigue. Probada en Q-414: todo bien.
 **Q-366 confirmada (2026-12-07):** el chat con Codex anda en todo lo que probaste con el uso.
@@ -45,7 +47,9 @@
 - [x] Iniciar sesión en Codex desde Ajustes › IA, como con Claude (T-202)
 - [x] Probar la cuenta de Codex en Ajustes › IA (Q-414)
 - [x] Codex sin Claude en la PC: iniciar sesión, sus modelos y el chat (T-228)
-- [ ] Probar Codex en la PC sin Claude (Q-459, chico)
+- [x] Probar Codex en la PC sin Claude (Q-459)
+- [x] El uso de Codex en la barra de abajo, al lado del de Claude, y Claude sin sesión en gris si Codex trabaja (R-185, R-186)
+- [ ] Un proveedor y un modelo preferido de cada uno en Ajustes, para el avance solo y los chats nuevos (T-229, R-184, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -115,4 +119,4 @@
 **Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
 
 ## Próximo paso
-Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228) espera la prueba de Q-459. Lo que salga del uso (y de Q-366, cuando la contestes de nuevo) va a `trabajo.md` con `Frente: OpenAI`.
+Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. Puede ir solo: el proveedor y el modelo preferido en Ajustes (T-229, R-184). Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

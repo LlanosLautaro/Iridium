@@ -144,7 +144,16 @@ export function codexDesdeMotor(
   return {
     cuenta: async () =>
       conSesion
-        ? { plan: opciones.plan ?? 'free', uso: { usado, libera: null, agotada: false }, modelos }
+        ? {
+            plan: opciones.plan ?? 'free',
+            uso: { usado, libera: null, agotada: false },
+            // Las dos ventanas, como el Codex real con un plan pago (R-185): 5 horas y la semana.
+            ventanas: [
+              { usado, libera: null, agotada: false, minutos: 300 },
+              { usado: 20, libera: null, agotada: false, minutos: 10_080 },
+            ],
+            modelos,
+          }
         : null,
     capacidades: async () => [
       { nombre: `${PREFIJO_CODEX}notion`, estado: notion.estado },

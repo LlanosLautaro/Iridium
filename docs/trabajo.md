@@ -1180,3 +1180,7 @@ Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta 
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-07 · Origen: pedido del usuario
 En una PC sin sesión de Claude Code no se podía iniciar sesión en Codex («Se sabe cuando Claude Code esté listo», sin botón) ni se veían sus modelos, y la fila no decía que Codex ya viene con Iridium: el estado de Codex iba dentro del de Claude.
 Hecho el 2026-12-07: la cuenta y los modelos de Codex van con cualquier estado de Claude Code; sin Claude, una conversación nueva trabaja con Codex. Detalle en `modulos/openai/estado.md`.
+
+## T-229 — Modelo preferido por proveedor en Ajustes
+Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
+Elegir Fable 5.2 para una tarea dejó ese modelo como el del proyecto, y el avance solo y los chats nuevos siguieron con él. En Ajustes › IA: un proveedor preferido (Claude o Codex) y un modelo preferido de cada uno. El avance solo y cada conversación nueva arrancan con el preferido; lo que se elige en el selector vale solo para esa conversación. Toca D-252 («Trabaja con») y el ajuste por proyecto.

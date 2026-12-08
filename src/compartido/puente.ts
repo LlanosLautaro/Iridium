@@ -506,7 +506,35 @@ export function ajusteVigente(ajuste: AjusteIa, modelos: readonly ModeloIa[] | n
 /** Lo que se sabe de Codex sin gastar (frente OpenAI): el plan de la cuenta de ChatGPT y su uso. */
 export interface CuentaCodexVista {
   plan: string | null
+  /** La ventana principal de Codex: la que mira el avance solo. */
   uso: VentanaUso | null
+  /**
+   * Las ventanas de uso de la cuenta con cuánto dura cada una en minutos (la principal y, si el plan la tiene, la
+   * segunda, que suele ser la semana), para la barra de abajo como las de Claude (R-185). Sin datos, no viene.
+   */
+  ventanas?: VentanaCodex[]
+}
+
+/** Una ventana de uso de Codex y cuánto dura (minutos; null si Codex no lo dice). */
+export interface VentanaCodex extends VentanaUso {
+  minutos: number | null
+}
+
+/** Las ventanas de Codex que muestra la barra (R-185): las que trae su cuenta o, si no las dice, la principal sola. */
+export function ventanasCodex(c: CuentaCodexVista | undefined): VentanaCodex[] {
+  if (!c) return []
+  if (c.ventanas?.length) return c.ventanas
+  return c.uso ? [{ ...c.uso, minutos: null }] : []
+}
+
+/** El nombre corto de una ventana de uso por lo que dura (R-185): «5 h», «Semana», «3 días»; sin duración, «Uso». */
+export function nombreDeVentana(minutos: number | null): string {
+  if (minutos === null || minutos <= 0) return 'Uso'
+  const horas = Math.round(minutos / 60)
+  if (horas < 24) return `${Math.max(1, horas)} h`
+  const dias = Math.round(horas / 24)
+  if (dias === 7) return 'Semana'
+  return dias === 1 ? 'Día' : `${dias} días`
 }
 
 /** El modelo y el esfuerzo de un proyecto; null = lo que use Claude Code por defecto. */

@@ -17,6 +17,7 @@ import {
   type Esfuerzo,
   type ModeloIa,
   PREFIJO_CODEX,
+  type VentanaCodex,
 } from '../../compartido/puente'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { calentar } from '../infra/lanzar-aparte'
@@ -328,15 +329,28 @@ export function modeloDeCodex(m: Json): ModeloIa {
   }
 }
 
-/** El uso de la cuenta (`rateLimits`): la ventana principal de Codex. */
-function usoDe(r: Json): CuentaCodexVista['uso'] {
-  const p = r?.rateLimits?.primary
+/** Una ventana de `rateLimits` (`primary` o `secondary`) como la lee Iridium; null si no viene. */
+function ventanaDe(r: Json, cual: 'primary' | 'secondary'): VentanaCodex | null {
+  const p = r?.rateLimits?.[cual]
   if (!p || typeof p.usedPercent !== 'number') return null
   return {
     usado: p.usedPercent,
     libera: typeof p.resetsAt === 'number' ? p.resetsAt * 1000 : null,
-    agotada: p.usedPercent >= 100 || Boolean(r.rateLimits.rateLimitReachedType),
+    agotada: p.usedPercent >= 100 || (cual === 'primary' && Boolean(r.rateLimits.rateLimitReachedType)),
+    minutos: typeof p.windowDurationMins === 'number' ? p.windowDurationMins : null,
   }
+}
+
+/** El uso de la cuenta (`rateLimits`): la ventana principal de Codex. */
+export function usoDe(r: Json): CuentaCodexVista['uso'] {
+  const v = ventanaDe(r, 'primary')
+  if (!v) return null
+  return { usado: v.usado, libera: v.libera, agotada: v.agotada }
+}
+
+/** Las ventanas de uso de la cuenta, la principal primero, con lo que dura cada una (R-185). */
+export function ventanasDe(r: Json): VentanaCodex[] {
+  return [ventanaDe(r, 'primary'), ventanaDe(r, 'secondary')].filter((v): v is VentanaCodex => v !== null)
 }
 
 /** La falla de un turno en los motivos de Iridium (F-5). */
@@ -659,6 +673,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       return {
         plan: cuenta.account.planType ?? null,
         uso: usoDe(uso),
+        ...(ventanasDe(uso).length ? { ventanas: ventanasDe(uso) } : {}),
         modelos: visibles.map(modeloDeCodex),
       }
     },

@@ -1,7 +1,15 @@
 // El uso de la suscripción en la barra de estado (H-12, D-045): la ventana de 5 horas y la semana con medidores finos
 // (D-032). Tocándolos se despliega el detalle (R-1): cuándo se libera cada una y si el ritmo alcanza hasta el reinicio.
+// Con Codex, sus ventanas van al lado con el nombre de cada IA, y su detalle debajo del de Claude (R-185).
 import type { CSSProperties } from 'react'
-import type { RitmoSemana, UsoSuscripcion, VentanaUso } from '../../compartido/puente'
+import {
+  nombreDeVentana,
+  type RitmoSemana,
+  type UsoSuscripcion,
+  type VentanaCodex,
+  type VentanaUso,
+  ventanasCodex,
+} from '../../compartido/puente'
 import { usarEstado } from '../estado'
 import { Icono } from '../ui/Icono'
 import { Menu } from '../ui/Menu'
@@ -92,10 +100,9 @@ function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
   )
 }
 
-function Detalle({ uso }: { uso: UsoSuscripcion }) {
+function DetalleClaude({ uso }: { uso: UsoSuscripcion }) {
   return (
-    <div className="detalle-uso">
-      <h4 className="titulo-menu">Uso de la suscripción</h4>
+    <>
       <Ventana titulo="Ventana de 5 horas" v={uso.cincoHoras} />
       <Ventana titulo="Semana" v={uso.semana} />
       {uso.ritmo && uso.semana && (
@@ -104,36 +111,90 @@ function Detalle({ uso }: { uso: UsoSuscripcion }) {
           <Ritmo r={uso.ritmo} semana={uso.semana} />
         </>
       )}
+    </>
+  )
+}
+
+const tituloDeVentana = (minutos: number | null) => {
+  const n = nombreDeVentana(minutos)
+  if (n === 'Uso') return 'Ventana principal'
+  return n === 'Semana' ? 'Semana' : `Ventana de ${n.replace(' h', ' horas')}`
+}
+
+function Detalle({
+  uso,
+  codex,
+  plan,
+}: {
+  uso: UsoSuscripcion | null
+  codex: VentanaCodex[]
+  plan: string | null
+}) {
+  return (
+    <div className="detalle-uso">
+      {uso && (
+        <>
+          <h4 className="titulo-menu">{codex.length ? 'Uso de Claude' : 'Uso de la suscripción'}</h4>
+          <DetalleClaude uso={uso} />
+        </>
+      )}
+      {codex.length > 0 && (
+        <>
+          <h4 className="titulo-menu">Uso de Codex{plan ? ` · plan ${plan}` : ''}</h4>
+          {codex.map((v) => (
+            <Ventana key={`${v.minutos}`} titulo={tituloDeVentana(v.minutos)} v={v} />
+          ))}
+        </>
+      )}
     </div>
   )
 }
 
-/** En la barra de estado: los dos medidores; tocándolos, el detalle. */
+/**
+ * En la barra de estado: los medidores de Claude y, con Codex, los suyos al lado (R-185); con las dos IA, cada grupo
+ * con su nombre. Tocándolos, el detalle.
+ */
 export function UsoEnLaBarra() {
   const uso = usarEstado((s) => s.uso)
   const motor = usarEstado((s) => s.motor)
-  if (!uso) {
+  const codex = ventanasCodex(motor.codex)
+  if (!uso && codex.length === 0) {
     if (motor.tipo !== 'listo') return null
     return <span className="it nota-uso">Leyendo el uso…</span>
   }
-  const agotada = [uso.cincoHoras, uso.semana].find((v) => v?.agotada)
+  const dos = Boolean(uso) && codex.length > 0
+  const agotada = [uso?.cincoHoras, uso?.semana, ...codex].find((v) => v?.agotada)
+  const quien = dos ? 'Uso de Claude y de Codex' : uso ? 'Uso de la suscripción' : 'Uso de Codex'
   return (
     <Menu
       clase="uso"
       titulo={
         agotada
-          ? 'Se agotó el uso de la suscripción: toca para ver cuándo se libera'
-          : 'Uso de la suscripción: toca para ver cuándo se libera y si el ritmo alcanza'
+          ? `${quien}: se agotó una ventana, toca para ver cuándo se libera`
+          : `${quien}: toca para ver cuándo se libera y si el ritmo alcanza`
       }
       boton={
         <>
-          {uso.cincoHoras && <Medidor etiqueta="5 h" v={uso.cincoHoras} />}
-          {uso.semana && <Medidor etiqueta="Semana" v={uso.semana} />}
-          {!uso.cincoHoras && !uso.semana && 'Uso sin datos'}
+          {uso && (
+            <span className="grupo-uso" data-ia="claude">
+              {dos && <span className="ia-uso">Claude</span>}
+              {uso.cincoHoras && <Medidor etiqueta="5 h" v={uso.cincoHoras} />}
+              {uso.semana && <Medidor etiqueta="Semana" v={uso.semana} />}
+              {!uso.cincoHoras && !uso.semana && 'Uso sin datos'}
+            </span>
+          )}
+          {codex.length > 0 && (
+            <span className="grupo-uso" data-ia="codex">
+              <span className="ia-uso">Codex</span>
+              {codex.map((v) => (
+                <Medidor key={`${v.minutos}`} etiqueta={nombreDeVentana(v.minutos)} v={v} />
+              ))}
+            </span>
+          )}
         </>
       }
     >
-      {() => <Detalle uso={uso} />}
+      {() => <Detalle uso={uso} codex={codex} plan={motor.codex?.plan ?? null} />}
     </Menu>
   )
 }
