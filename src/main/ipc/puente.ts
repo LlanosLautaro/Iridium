@@ -130,7 +130,7 @@ import {
   instruccionGeneral,
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
-import { planDeClaude } from '../core/tamanos'
+import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
 import { partesDeLaInstalada, REPO_GITHUB } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
@@ -1310,6 +1310,7 @@ export function registrarPuente(s: Servicios): Puente {
       return conversaciones.seguir(ruta, { nueva: true }, { arranque: marca })
     },
     plan: () => planDelMotor(),
+    planCodex: () => planDeCodex(estadoMotor.codex?.plan),
     archivo: s.arranques,
     segundosSinUsar: () => s.segundosSinUso(),
     registrar: (t) => s.registro.escribir(t),
@@ -1442,6 +1443,7 @@ export function registrarPuente(s: Servicios): Puente {
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
     plan: () => planDelMotor(),
+    planCodex: () => planDeCodex(estadoMotor.codex?.plan),
     // Con qué IA (OA-I2, D-252): la del modelo elegido para el avance, igual en todos los proyectos.
     iaDelProyecto: async () => (esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'),
     ...(s.cuentaCodex

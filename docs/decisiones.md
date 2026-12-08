@@ -233,7 +233,7 @@
 | D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
 | D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
 | D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
-| D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
+| D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | reemplazada en parte por D-319 |
 | D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
 | D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
 | D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
@@ -242,6 +242,7 @@
 | D-316 | 2026-12-07 | Orden | 10 | Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar | vigente |
 | D-317 | 2026-12-07 | OpenAI | 10 | Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex | vigente |
 | D-318 | 2026-12-08 | En paralelo | 10 | Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente | vigente |
+| D-319 | 2026-12-08 | Frentes | 10; frente Frentes, T-227 | Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex | vigente |
 
 ---
 
@@ -5241,7 +5242,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-07
 - **Ámbito:** Frentes
 - **Hito o paso:** 10; frente Frentes, T-212
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-319 (› 4, Codex)
 
 **Contexto:** T-212 aplica D-299 (el doble del máximo medido, nunca menos de 10 %; sin medidas, los números de hoy). Faltaban los detalles que la decisión no decía.
 
@@ -5403,3 +5404,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo más simple que hace imposible el trabajo doble: siempre hay un solo dueño de lo pendiente, y la carpeta es donde está el usuario.
 
 **Consecuencias:** Con el usuario fuera y solo copias trabajando, los comentarios esperan a un paso en la carpeta (el avance solo ya los toma ahí). Si se quisieran repartir entre copias, habría que pasar a reservas (opción B). Archivos: `src/main/app/lo-que-espera.ts`, `src/main/app/paralelo.ts`, `src/main/core/control/copia.ts`, `src/main/infra/copias.ts` › cambiadosEnLaCopia.
+
+## D-319 — Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-227
+- **Estado:** vigente
+
+**Contexto:** T-227 (de Q-450, «añadir compatibilidad con codex»): lo medido de cada tamaño y lo que pide libre (D-299, D-310, D-311) era solo de Claude; con Codex, el avance pedía siempre 10, 40 y 70 % libre de su ventana (D-310 › 4).
+
+**Opciones consideradas:**
+1. Medir Codex aparte, por su plan, con la misma regla (elegida): Codex deja de frenar medianos que entran; la regla es la misma para las dos IA
+2. Seguir con los números fijos para Codex: simple, pero frena pasos que entran, como pasaba con Claude antes de D-299
+
+**Decisión:** (1) Los pasos del avance con Codex se miden en su ventana principal (D-244), con las mismas reglas de D-294 y D-310; reemplaza D-310 › 4. (2) Cada paso con Codex anota el plan de su cuenta con prefijo («codex:plus», «codex:free»): lo recordado de Codex (`medidas`) nunca se mezcla con un plan de Claude; sin el plan de la cuenta, el del último paso de Codex. (3) Un paso de Codex a la vez que uno de Claude no lo pisa (gastan de períodos distintos); dos de la misma IA, sí. (4) Lo que pide libre un paso con Codex sale de lo medido con Codex; sin 3 pasos medidos, 10, 40 y 70 %. (5) Ajustes › Capacidades › Avance solo muestra lo de Codex en un texto propio («Con Codex, lo que gasta un paso solo, con tu plan Plus de Codex… del período de Codex»), solo con algún paso de Codex medido.
+
+**Motivo:** Que Codex no herede la escala de Claude (D-310 › 4 lo evitaba) pero tampoco quede con los números fijos que frenan pasos que entran; y que cambiar de plan de Codex se recuerde como con Claude.
+
+**Consecuencias:** Los pasos de Codex de antes, sin plan, no cuentan para un plan de Codex conocido: con Codex se mide desde cero (hasta 3 pasos, 10/40/70 %). Si la cuenta gratis de Codex tiene una ventana larga (de días), un paso gasta poco de ella y pide poco libre: se mide en su propia escala. `core/tamanos.ts` › `planDeCodex`, `iaDelPlan`, `planParaMedir` y `gastoDeLosTamanos` con `ia`; `app/avance.ts` › `planCodex` y `reservasCodex`; `EstadoArranque.tamanosCodex`; pruebas en `t122-tamanos.test.ts`, `oa2-codex-solo.test.ts` y `fs1-avance.spec.ts`.

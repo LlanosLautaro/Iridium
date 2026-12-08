@@ -59,6 +59,8 @@ export interface DependenciasArranque {
   quieto?: () => boolean
   /** El plan de Claude de la cuenta (T-213): Ajustes muestra lo medido con ese plan. Sin esto, todo lo medido. */
   plan?: () => string | null
+  /** El plan de Codex de la cuenta, con su prefijo (T-227): Ajustes muestra aparte lo medido con Codex. */
+  planCodex?: () => string | null
 }
 
 /** La conversación de un arranque según `sesiones.json`: cómo terminó su último turno y las preguntas que dejó. */
@@ -184,6 +186,12 @@ export class Arranque {
           ? { plan: planParaMedir(this.d.plan(), datos.momentos, datos.medidas), medidas: datos.medidas }
           : undefined,
       ),
+      // Lo de Codex, aparte (T-227): en su ventana y con su plan.
+      tamanosCodex: gastoDeLosTamanos(datos.momentos, {
+        plan: planParaMedir(this.d.planCodex?.() ?? null, datos.momentos, datos.medidas, 'codex'),
+        medidas: datos.medidas,
+        ia: 'codex',
+      }),
     }
   }
 

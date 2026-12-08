@@ -1175,8 +1175,9 @@ Idea del usuario en Q-440: aprovechar la conexión con la PC para que la app man
 Hecho el 2026-12-07 (avance solo, app 0.7.0): lo que falla en la app queda guardado en el celular y sale hacia la PC en cuanto responde; la PC lo anota en el registro del día («Celular: falló la app …»). Detalle en `modulos/android/estado.md`.
 
 ## T-227 — Lo medido del avance solo, también con Codex
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
 Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta cada tamaño y lo que pide libre se mide por plan de Claude (D-311); con el avance solo en un modelo de Codex, medir y guardar aparte lo que gasta cada tamaño en su período (el de Codex), con su propio texto en Ajustes › Capacidades › Avance solo, sin mezclarlo con lo de Claude.
+Hecho el 2026-12-08 (D-319): lo de Codex se mide en su ventana y con su plan («codex:plus»), decide lo que pide libre con Codex y tiene su texto en Capacidades. Detalle en `modulos/frentes/estado.md`; se prueba en Q-467.
 
 ## T-228 — Codex sin Claude en la PC
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-07 · Origen: pedido del usuario
@@ -1207,3 +1208,6 @@ Evaluada el 2026-12-08: es la puesta al día de la app del celular (AN-I4) para 
 ## T-237 — Tienda: publicar en privado o en público
 Estado: nueva · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
+
+## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-08

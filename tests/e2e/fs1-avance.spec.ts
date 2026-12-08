@@ -248,6 +248,10 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
         paso(180, 'mediano', 7, 9),
         paso(120, 'chico', 9, 10),
         paso(115, 'chico', 10, 12),
+        // Con Codex (T-227): tres medianos de hasta 15 % de su ventana, con el plan Free; no se mezclan con los de Claude.
+        { ...paso(60, 'mediano', 5, 17), ia: 'codex', plan: 'codex:free' },
+        { ...paso(45, 'mediano', 17, 32), ia: 'codex', plan: 'codex:free' },
+        { ...paso(30, 'mediano', 32, 42), ia: 'codex', plan: 'codex:free' },
       ],
       // Lo recordado de un mes con Pro (T-213): medianos de 20 %, que con Max no cuentan.
       medidas: [1, 2, 3].map((i) => ({
@@ -286,7 +290,7 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   await win.keyboard.press('Control+,')
   const dialogo = win.getByRole('dialog')
   await dialogo.getByRole('button', { name: 'Capacidades', exact: true }).click()
-  const gasto = dialogo.locator('.gasto-tamanos')
+  const gasto = dialogo.locator('.gasto-tamanos[data-ia="claude"]')
   await expect(gasto).toContainText(
     'con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)',
   )
@@ -299,6 +303,15 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   await expect(gasto.getByRole('note')).toHaveText(
     /Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico \(se esperaba de 25 a 50 %\)\./,
   )
-  await gasto.scrollIntoViewIfNeeded()
+  // Lo de Codex, aparte (T-227): en su ventana y con su plan, sin los pasos de Claude.
+  const codex = dialogo.locator('.gasto-tamanos[data-ia="codex"]')
+  await expect(codex).toContainText(
+    'Con Codex, lo que gasta un paso solo, con tu plan Free de Codex (los últimos 10 de cada tamaño; lo de otro plan queda guardado): medianos 12 % (3 pasos) del período de Codex',
+  )
+  await expect(codex).toContainText(
+    'pide que quede libre del período de Codex: chicos 10 % (sin medidas) · medianos 30 % · grandes 70 % (sin medidas)',
+  )
+  await expect(codex.getByRole('note')).toContainText('los medianos gastan 12 % del período de Codex')
+  await codex.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/t122-tamanos.png' })
 })

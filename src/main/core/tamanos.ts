@@ -3,6 +3,7 @@
 // eso coincide con lo que dice el framework (› La ruta de un frente: chico, menos de un cuarto del período; mediano,
 // hasta la mitad; grande, más). Y lo que el avance solo pide libre para empezar cada tamaño, que sale de lo medido
 // (D-299). Lo medido se guarda por plan de Claude (T-213): al cambiar de plan, usa lo de ese plan sin olvidar el otro.
+// Lo de Codex se mide aparte (T-227): en su ventana, con su plan («codex:plus»), sin mezclarse con lo de Claude.
 // Sin disco ni reloj.
 import type { GastoDeUnTamano, GastoTamanos, TamanoPaso } from '../../compartido/puente'
 import type { MedidaTamano, RenglonArranque } from '../infra/arranques'
@@ -39,10 +40,31 @@ export function planDeClaude(suscripcion: string | null | undefined): string | n
   return p === '' ? null : p
 }
 
-/** Cómo se muestra un plan: «Pro», «Max». */
-export function nombreDelPlan(plan: string): string {
-  return plan.charAt(0).toUpperCase() + plan.slice(1)
+/** Con qué IA trabajó un paso: los de Codex lo anotan (`ia: "codex"`); sin la marca, Claude. */
+export type IaMedida = 'claude' | 'codex'
+
+/** Lo que antecede al plan de Codex en lo anotado (T-227): así un plan de Codex nunca se toma por uno de Claude. */
+export const PREFIJO_CODEX = 'codex:'
+
+/**
+ * El plan de Codex, de lo que dice su cuenta (`planType`: «free», «plus», «pro»…), con su prefijo: «codex:plus». Null si
+ * no lo dice.
+ */
+export function planDeCodex(planType: string | null | undefined): string | null {
+  const p = (planType ?? '').trim().toLowerCase()
+  return p === '' ? null : `${PREFIJO_CODEX}${p}`
 }
+
+/** De qué IA es un plan anotado. */
+export const iaDelPlan = (plan: string): IaMedida => (plan.startsWith(PREFIJO_CODEX) ? 'codex' : 'claude')
+
+/** Cómo se muestra un plan: «Pro», «Max»; el de Codex, sin el prefijo («Plus»). */
+export function nombreDelPlan(plan: string): string {
+  const p = plan.startsWith(PREFIJO_CODEX) ? plan.slice(PREFIJO_CODEX.length) : plan
+  return p.charAt(0).toUpperCase() + p.slice(1)
+}
+
+const iaDe = (r: { ia?: 'codex' | undefined }): IaMedida => r.ia ?? 'claude'
 
 /** Lo menos y lo más que pide libre un tamaño medido (D-299): con más de 90, un paso no empezaría nunca. */
 export const RESERVA_MINIMA = 10
@@ -82,8 +104,6 @@ export function reservasDe(g: GastoTamanos): Reservas {
 /** Lo que gastó un paso del avance solo, o null si no sirve para medir (ver `gastoDeLosTamanos`). */
 export function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
   if (r.momento !== 'avance' || r.resultado !== 'arranco' || r.agotado || !r.paso) return null
-  // Codex mide otra ventana (la del mes en la cuenta gratis): no se compara con el período de Claude.
-  if (r.ia === 'codex') return null
   const antes = r.uso?.antes
   const despues = r.uso?.despues
   if (!antes || !despues || r.termino === undefined) return null
@@ -91,12 +111,14 @@ export function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[
   if (r.ausente === false || r.ausenteAlTerminar === false) return null
   // Bajó: el período se reinició en el medio y lo gastado no se sabe.
   if (despues.periodo < antes.periodo) return null
-  // Otro paso del avance trabajando a la vez gasta del mismo período.
+  // Otro paso del avance trabajando a la vez con la misma IA gasta del mismo período (T-227: uno de Codex no gasta del
+  // de Claude, ni al revés).
   const fin = r.termino
   const pisado = todos.some(
     (o) =>
       o !== r &&
       o.momento === 'avance' &&
+      iaDe(o) === iaDe(r) &&
       o.resultado === 'arranco' &&
       o.cuando < fin &&
       (o.termino ?? o.cuando + SIN_FIN_MS) > r.cuando,
@@ -159,29 +181,35 @@ export function recordarMedidas(
   return quedan
 }
 
-/** Con qué plan medir (T-213) y lo que se recuerda de cada plan. */
+/** Con qué plan medir (T-213), lo que se recuerda de cada plan y de qué IA (T-227; sin esto, Claude). */
 export interface PlanDeLaMedida {
   plan: string | null
   medidas: readonly MedidaTamano[]
+  ia?: IaMedida
 }
 
-/** El plan para medir: el que dice Claude Code y, si todavía no lo dijo, el del último paso anotado con plan. */
+/**
+ * El plan para medir: el que dice la cuenta y, si todavía no lo dijo, el del último paso anotado con un plan de esa IA
+ * (`ia`; sin esto, Claude).
+ */
 export function planParaMedir(
   plan: string | null,
   momentos: readonly RenglonArranque[],
   medidas: readonly MedidaTamano[],
+  ia: IaMedida = 'claude',
 ): string | null {
   if (plan) return plan
   let ultimo: { cuando: number; plan: string } | null = null
   for (const m of [...momentos, ...medidas])
-    if (m.plan && (ultimo === null || m.cuando > ultimo.cuando)) ultimo = { cuando: m.cuando, plan: m.plan }
+    if (m.plan && iaDelPlan(m.plan) === ia && (ultimo === null || m.cuando > ultimo.cuando))
+      ultimo = { cuando: m.cuando, plan: m.plan }
   return ultimo?.plan ?? null
 }
 
 /**
  * Lo que gastó cada tamaño, con los pasos del avance solo que sirven para medir: terminados, con el uso de antes y de
- * después, sin el usuario, sin otro paso del avance a la vez y sin que el período se reinicie en el medio. Lo de Codex no
- * cuenta. `aviso` es la frase para mostrar si algún tamaño, con al menos `MINIMO_PASOS`, gasta fuera de lo esperado;
+ * después, sin el usuario, sin otro paso del avance de la misma IA a la vez y sin que el período se reinicie en el medio.
+ * Solo los de una IA: la de `porPlan.ia` (T-227), y sin ella, Claude. `aviso` es la frase para mostrar si algún tamaño, con al menos `MINIMO_PASOS`, gasta fuera de lo esperado;
  * `excedidos`, los pasos que gastaron más de lo que permite su tamaño (un mediano que se come el período entero).
  *
  * Con `porPlan` (T-213), solo lo de ese plan: los pasos de `momentos` anotados con él y lo recordado en `medidas`, los
@@ -195,7 +223,9 @@ export function gastoDeLosTamanos(
   const lista: { tamano: TamanoPaso; cuando: number; gasto: number }[] = []
   const excedidos: GastoTamanos['excedidos'] = []
   const vistos = new Set<number>()
+  const ia = porPlan?.ia ?? 'claude'
   for (const r of momentos) {
+    if (iaDe(r) !== ia) continue
     if (porPlan && (r.plan ?? null) !== porPlan.plan) continue
     const g = gastoLimpio(r, momentos)
     if (g === null || !r.paso) continue
@@ -228,7 +258,7 @@ export function gastoDeLosTamanos(
   const fuera = porTamano.filter((p) => p.veredicto === 'menos' || p.veredicto === 'mas')
   const partes = fuera.map(
     (p) =>
-      `los ${PLURAL[p.tamano]} gastan ${p.mediana} % del período, como uno ${comoTamano(p.mediana ?? 0)} (se esperaba ${rango(p.tamano)})`,
+      `los ${PLURAL[p.tamano]} gastan ${p.mediana} % del período${ia === 'codex' ? ' de Codex' : ''}, como uno ${comoTamano(p.mediana ?? 0)} (se esperaba ${rango(p.tamano)})`,
   )
   const aviso =
     partes.length > 0
@@ -242,5 +272,6 @@ export function gastoDeLosTamanos(
     desde,
     aviso,
     plan: porPlan?.plan ?? null,
+    ...(ia === 'codex' ? { ia } : {}),
   }
 }

@@ -5,7 +5,9 @@ import type { TamanoPaso } from '../src/compartido/puente'
 import {
   gastoDeLosTamanos,
   MEDIDAS_POR_TAMANO,
+  nombreDelPlan,
   planDeClaude,
+  planDeCodex,
   planParaMedir,
   recordarMedidas,
   reservasDe,
@@ -281,5 +283,80 @@ describe('lo medido por plan de Claude', () => {
     expect(planParaMedir(null, momentos, [])).toBe('max')
     expect(planParaMedir('pro', momentos, [])).toBe('pro')
     expect(planParaMedir(null, [], [])).toBeNull()
+  })
+})
+
+// T-227: lo de Codex se mide aparte, en su ventana y con su plan («codex:plus»), sin mezclarse con lo de Claude.
+describe('lo medido con Codex, aparte de lo de Claude', () => {
+  const codex = (t: TamanoPaso, a: number, d: number, plan: string | null = 'codex:plus') =>
+    paso(t, a, d, { ia: 'codex', ...(plan ? { plan } : {}) })
+  const conCodex = (plan: string | null, medidas: Parameters<typeof recordarMedidas>[0] = []) => ({
+    plan,
+    medidas,
+    ia: 'codex' as const,
+  })
+
+  it('el plan de Codex sale de su cuenta, con su prefijo', () => {
+    expect(planDeCodex('plus')).toBe('codex:plus')
+    expect(planDeCodex(' Pro ')).toBe('codex:pro')
+    expect(planDeCodex(null)).toBeNull()
+    expect(planDeCodex('')).toBeNull()
+    expect(nombreDelPlan('codex:plus')).toBe('Plus')
+    expect(nombreDelPlan('max')).toBe('Max')
+  })
+
+  it('cada IA mide solo lo suyo: lo de Codex no cuenta para Claude, ni al revés', () => {
+    const momentos = [
+      paso('mediano', 0, 4, { plan: 'max' }),
+      paso('mediano', 0, 3, { plan: 'max' }),
+      paso('mediano', 0, 5, { plan: 'max' }),
+      codex('mediano', 0, 30),
+      codex('mediano', 0, 20),
+      codex('mediano', 0, 25),
+    ]
+    const claude = gastoDeLosTamanos(momentos, { plan: 'max', medidas: [] })
+    expect(del(claude, 'mediano')).toMatchObject({ pasos: 3, maximo: 5, reserva: 10 })
+    expect(claude.ia).toBeUndefined()
+    const deCodex = gastoDeLosTamanos(momentos, conCodex('codex:plus'))
+    expect(del(deCodex, 'mediano')).toMatchObject({ pasos: 3, maximo: 30, reserva: 60, medida: true })
+    expect(deCodex).toMatchObject({ plan: 'codex:plus', ia: 'codex' })
+    // Sin plan de Claude conocido, lo de Codex sigue sin contar para Claude.
+    expect(del(gastoDeLosTamanos(momentos, { plan: null, medidas: [] }), 'mediano')?.pasos).toBe(0)
+    expect(del(gastoDeLosTamanos(momentos), 'mediano')?.pasos).toBe(3)
+  })
+
+  it('un paso de Claude a la vez que uno de Codex no lo pisa: gastan de períodos distintos', () => {
+    const momentos = [
+      paso('chico', 0, 2, { en: 0, dura: 30 }),
+      { ...codex('chico', 0, 6, null), cuando: T0 + 5 * MIN, termino: T0 + 20 * MIN },
+    ]
+    expect(del(gastoDeLosTamanos(momentos), 'chico')?.pasos).toBe(1)
+    expect(del(gastoDeLosTamanos(momentos, conCodex(null)), 'chico')?.pasos).toBe(1)
+    // Dos de Codex a la vez sí se pisan.
+    const dos = [
+      { ...codex('chico', 0, 6), cuando: T0, termino: T0 + 30 * MIN },
+      { ...codex('chico', 0, 6), cuando: T0 + 5 * MIN, termino: T0 + 20 * MIN },
+    ]
+    expect(del(gastoDeLosTamanos(dos, conCodex('codex:plus')), 'chico')?.pasos).toBe(0)
+  })
+
+  it('recuerda lo de cada plan de Codex aparte y, sin el plan de la cuenta, usa el último de Codex', () => {
+    const momentos = [
+      codex('chico', 0, 8, 'codex:free'),
+      codex('chico', 0, 2),
+      codex('chico', 0, 3),
+      codex('chico', 0, 1),
+      paso('chico', 0, 1, { plan: 'max' }),
+    ]
+    const m = recordarMedidas([], momentos)
+    expect(m.filter((x) => x.plan === 'codex:plus')).toHaveLength(3)
+    expect(m.filter((x) => x.plan === 'codex:free')).toHaveLength(1)
+    // El último anotado es de Claude: para Codex vale el último de Codex.
+    expect(planParaMedir(null, momentos, m, 'codex')).toBe('codex:plus')
+    expect(planParaMedir(null, momentos, m)).toBe('max')
+    expect(planParaMedir('codex:free', momentos, m, 'codex')).toBe('codex:free')
+    // Lo recordado de Plus vuelve a usarse sin los pasos de la semana; lo de Free no se mezcla.
+    const g = gastoDeLosTamanos([], conCodex('codex:plus', m))
+    expect(del(g, 'chico')).toMatchObject({ pasos: 3, maximo: 3, reserva: 10, medida: true })
   })
 })

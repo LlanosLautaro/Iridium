@@ -36,7 +36,6 @@ import {
   NO_REPETIR_MS,
   type PasoSolo,
   puedeMirar,
-  RESERVA_SIN_MEDIDAS,
   REVISAR_CADA_MS,
   type Reservas,
   type RespuestasSolas,
@@ -108,6 +107,11 @@ export interface DependenciasAvance {
    * cada paso lo anota y lo que pide libre cada tamaño sale de lo medido con ese plan. Sin esto, de todo lo medido.
    */
   plan?: () => string | null
+  /**
+   * El plan de Codex de la cuenta, con su prefijo («codex:plus»; `core/tamanos` › `planDeCodex`), null si no se sabe
+   * (T-227): cada paso con Codex lo anota y lo que pide libre cada tamaño con Codex sale de lo medido en su ventana.
+   */
+  planCodex?: () => string | null
   /**
    * Con qué IA trabaja el proyecto (OA-I2): la del modelo elegido para el avance solo (D-252), si Codex lo ofrece hoy.
    * Sin esto, o con un modelo de Claude, todo va con Claude.
@@ -477,9 +481,8 @@ export class AvanceSolo {
     const fila = await this.fila(ajuste)
     const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
     const iaDe = (ruta: string): Ia => ias.get(ruta) ?? 'claude'
-    // Lo que pide libre cada tamaño: lo medido es del período de Claude; Codex mide otra ventana y sigue con los números
-    // sin medidas (D-299).
-    const reservasIa = (ia: Ia): Reservas => (ia === 'codex' ? RESERVA_SIN_MEDIDAS : fila.reservas)
+    // Lo que pide libre cada tamaño (D-299): cada IA con lo medido en su ventana y con su plan (T-227).
+    const reservasIa = (ia: Ia): Reservas => (ia === 'codex' ? fila.reservasCodex : fila.reservas)
     // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
     const reserva = (ia: Ia) =>
       reservado(
@@ -583,6 +586,7 @@ export class AvanceSolo {
     alDia: AlDiaSolo[]
     tomados: Set<string>
     reservas: Reservas
+    reservasCodex: Reservas
     pendientes: Pendiente[]
   }> {
     const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
@@ -739,6 +743,14 @@ export class AvanceSolo {
             : undefined,
         ),
       ),
+      // Con Codex, lo medido en su ventana y con su plan, aparte (T-227).
+      reservasCodex: reservasDe(
+        gastoDeLosTamanos(datos.momentos, {
+          plan: planParaMedir(this.d.planCodex?.() ?? null, datos.momentos, datos.medidas, 'codex'),
+          medidas: datos.medidas,
+          ia: 'codex',
+        }),
+      ),
     }
   }
 
@@ -805,6 +817,8 @@ export class AvanceSolo {
       ...(ia === 'codex' ? { ia } : {}),
       // Con qué plan de Claude trabajó (T-213): lo que gaste se mide con ese plan.
       ...(ia === 'claude' && this.d.plan?.() ? { plan: this.d.plan() as string } : {}),
+      // El de Codex, con su prefijo (T-227): lo medido con Codex queda aparte del de Claude.
+      ...(ia === 'codex' && this.d.planCodex?.() ? { plan: this.d.planCodex() as string } : {}),
       ...(enCopia && fallo === null ? { copia: lugar } : {}),
       uso: { antes: ia === 'codex' ? usoCodexAnotado(usoCodex) : usoAnotado(uso), despues: null },
     }

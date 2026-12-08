@@ -371,6 +371,8 @@ export interface EstadoArranque {
   armadosSemana?: ArmadoSinUsarVista[]
   /** Lo que gastó de verdad cada tamaño de paso del avance solo, en los últimos 7 días (T-122); falta si no se midió. */
   tamanos?: GastoTamanos
+  /** Lo mismo con Codex, en su ventana y con su plan (T-227); falta si no se midió. */
+  tamanosCodex?: GastoTamanos
 }
 
 /** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 3 pasos que sirven para medir. */
@@ -395,8 +397,10 @@ export interface GastoTamanos {
   desde: number | null
   /** La frase del aviso si algún tamaño no coincide; null si coinciden o no hay con qué medir. */
   aviso: string | null
-  /** El plan de Claude de lo medido («pro», «max»; T-213); null si no se sabe. */
+  /** El plan de lo medido («pro», «max»; con Codex, «codex:plus»; T-213, T-227); null si no se sabe. */
   plan: string | null
+  /** Lo medido es de Codex, en su ventana (T-227); sin esto, de Claude. */
+  ia?: 'codex'
 }
 
 /** Lo más largo que puede ser cada texto de Ajustes. */

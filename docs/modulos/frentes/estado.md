@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts`
 
@@ -37,7 +37,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
   - [x] Avisar si los tamaños estimados no coinciden con lo gastado, con las noches ya anotadas (T-122, Q-432)
   - [x] Que lo que pide libre cada tamaño salga de lo medido (T-212, D-299, Q-447)
   - [x] Que la previsión se adapte al plan de Claude y recuerde el anterior (T-213, D-311, Q-450)
-  - [ ] Lo medido del avance solo, también con Codex: su período, aparte de lo de Claude (T-227, mediano, sola)
+  - [x] Lo medido del avance solo, también con Codex: su período, aparte de lo de Claude (T-227, D-319, Q-467)
 - [x] Medir la calidad del tablero
 - [x] Que el avance solo revise ideas y frentes, y tome el Núcleo (T-135, T-136, FS-I4)
 - [x] Probar la revisión una noche (T-135, T-136, Q-294)
@@ -137,6 +137,13 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - `core/tamanos.ts` › `planDeClaude`, `recordarMedidas`, `planParaMedir` y `gastoDeLosTamanos` con el plan; `infra/arranques.ts` › `plan` y `medidas`; `app/avance.ts` y `app/arranque.ts` con `plan`; `ipc/puente.ts` › `planDelMotor`.
 - Pruebas: Vitest `t122-tamanos.test.ts` (7 nuevas), `fs2-avance.test.ts` (2: lo de Pro no cuenta con Max y lo recordado sí; anota el plan y lo recuerda al terminar), `ar1-arranque.test.ts` al día; Playwright `fs1-avance.spec.ts` (el texto del plan, con lo recordado de Pro sin contar; captura `t122-tamanos.png`). `pnpm test` (1937 pasan; las 3 que fallaron por tiempo pasan solas), typecheck, y Playwright `fs1-avance`, `fs2-avance`, `ar2-arranque` (11 pasan). Se prueba en Q-450.
 
+### Lo medido con Codex (2026-12-08, T-227, D-319)
+- La tomó el avance solo. Los pasos del avance con Codex ya no se descartan al medir: se miden en su ventana principal (la que hace de período, D-244), con las mismas reglas que los de Claude, y lo que pide libre un paso con Codex sale de lo medido con Codex (antes, siempre 10, 40 y 70 %; D-310 › 4, reemplazado).
+- Cada paso con Codex anota el plan de su cuenta con prefijo («codex:plus»): lo recordado de Codex no se mezcla con el de Claude, y al cambiar de plan de Codex se recuerda lo del otro, como con Claude. Un paso de Codex a la vez que uno de Claude no lo pisa (gastan de períodos distintos).
+- Ajustes › Capacidades › Avance solo, debajo de lo de Claude y solo con algún paso de Codex medido: «Con Codex, lo que gasta un paso solo, con tu plan Free de Codex (…): medianos 12 % (3 pasos) del período de Codex», lo que pide libre del período de Codex y su aviso si los tamaños no coinciden.
+- `core/tamanos.ts` › `planDeCodex`, `iaDelPlan`, `planParaMedir` y `gastoDeLosTamanos` con `ia`; `app/avance.ts` › `planCodex` y `reservasCodex`; `app/arranque.ts` › `tamanosCodex`; `ipc/puente.ts` (el plan de la cuenta de Codex); `AvanceSolo.tsx` (el bloque de Codex, `data-ia`).
+- Pruebas: Vitest `t122-tamanos.test.ts` (4 nuevas: el plan de Codex, cada IA mide lo suyo, Claude y Codex a la vez no se pisan, lo recordado por plan de Codex) y `oa2-codex-solo.test.ts` (1: con medianos de Codex medidos arranca con 40 % libre y anota «codex:plus»; con solo medidas de Claude, no); Playwright `fs1-avance.spec.ts` (el texto de Codex en Capacidades, captura `t122-tamanos.png`). Se prueba en Q-467.
+
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.
 
@@ -168,5 +175,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-T-212 y T-213 probadas en Q-447 y Q-450 (2026-12-07). Sigue T-227, lo medido también con Codex (va sola). Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-**Leer antes:** `modulos/frentes/estado.md` › Lo medido por plan de Claude; D-311.
+T-227, lo medido también con Codex, hecha (2026-12-08); se prueba en Q-467 cuando el avance haya trabajado unas noches con Codex. No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › Lo medido con Codex; D-319.
