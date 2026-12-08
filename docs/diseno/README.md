@@ -84,6 +84,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | La Tienda vacía | Tienda (propuesta) | pantallas/tienda-vacia.html | — |
 | Una app de la Tienda: la tira de capturas, Instalar y Sacar | Tienda (propuesta) | pantallas/tienda-app.html | — |
 | Publicar en la tienda: la vista previa y el repaso | Tienda (propuesta) | pantallas/tienda-publicar.html | — |
+| Una pregunta con lo que cita a la vista: maquetas, un diagrama, un dibujo y un sitio | Preguntas (propuesta) | pantallas/pregunta-citas.html | — |
 
 ## Cómo están hechas
 - **El sistema:** `tokens.css` (la dirección negra; desde DI-I3 la app lo importa tal cual), `piezas.css` con las doce piezas (PZ-1 a PZ-12, `modulos/diseno/ux.md` › Las piezas) y `piezas.html`, que las muestra con sus variantes.

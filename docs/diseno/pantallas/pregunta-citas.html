@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Una pregunta con lo que cita a la vista</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* La tarjeta de una pregunta, como en la Bandeja de hoy (bandeja.html). */
+  .pregunta { display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-5) 0; }
+  .pregunta + .pregunta { border-top: 1px solid var(--borde); }
+  .pregunta .cab-q { display: flex; align-items: baseline; gap: var(--esp-3); }
+  .pregunta .cab-q .derecha { margin-left: auto; }
+  .pregunta h3 { margin: 0; font-size: var(--tam-titulo); font-weight: 600; line-height: 1.35; }
+  .pregunta .titulo-q { all: unset; display: flex; align-items: baseline; gap: var(--esp-2); cursor: pointer; }
+  .pregunta .titulo-q .ic { flex: none; color: var(--texto-3); transform: rotate(90deg); align-self: center; }
+  .pregunta .cuerpo-q { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .pregunta .detalles { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
+  .pregunta .detalles[aria-expanded="true"] .ic { transform: rotate(90deg); }
+  .pregunta .contexto { margin: 0; }
+  .opciones .fila { align-items: flex-start; padding-block: var(--esp-2); }
+  .opciones .fila .casilla { flex: 1; line-height: 1.5; }
+  .casillas .fila { align-items: flex-start; padding-block: var(--esp-2); }
+  .casillas .fila .casilla { flex: 1; line-height: 1.5; }
+  .casillas .fila .campo { width: 260px; flex: none; }
+  .pie-q { display: flex; align-items: center; gap: var(--esp-3); justify-content: flex-end; }
+  .pie-q .campo { flex: 1; }
+
+  /* Lo nuevo (T-222): lo que cita la pregunta, a la vista, cada cosa en su cuadro, entre los detalles y las opciones
+     (donde hoy van los scripts citados, T-169). Al construirlo pasa a ser una pieza del sistema. */
+  .citado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
+  .cab-citado { display: flex; align-items: baseline; gap: var(--esp-2); font: var(--estilo-meta); color: var(--texto-3); }
+  .cab-citado .que { color: var(--texto-2); }
+  .cab-citado code { font-family: var(--mono); color: var(--texto-2); }
+  .cab-citado .boton { margin-left: auto; }
+  /* Una maqueta citada: la de Diseño, viva y en chico, en la Tira de capturas (PZ-19); su nombre debajo. */
+  .tira-capturas .captura.maqueta { cursor: zoom-in; }
+  .captura.maqueta iframe { width: 1440px; height: 900px; border: 0; transform: scale(.2222); transform-origin: 0 0; pointer-events: none; }
+  .nombre-maqueta { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-2); }
+  .maqueta-y-nombre { flex: none; }
+  /* Un diagrama o un dibujo en texto de una sección citada: solo el dibujo, en su cuadro. */
+  .cuadro-dibujo { margin: 0; padding: var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); overflow-x: auto; }
+  .cuadro-dibujo pre { margin: 0; font: var(--estilo-codigo); line-height: 1.35; color: var(--texto-2); }
+  .cuadro-dibujo svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  .cuadro-dibujo svg .nodo rect { fill: var(--elevado); stroke: var(--borde-fuerte); }
+  .cuadro-dibujo svg .nodo.decide rect { fill: var(--tarjeta); stroke: var(--texto-3); }
+  .cuadro-dibujo svg text { fill: var(--texto); font-family: var(--ui); font-size: 13px; }
+  .cuadro-dibujo svg .rotulo { fill: var(--texto-3); font-size: 11px; }
+  .cuadro-dibujo svg .flecha { stroke: var(--texto-3); fill: none; }
+  .cuadro-dibujo svg .punta { fill: var(--texto-3); }
+  /* Un sitio citado: la Vista previa de un enlace (PZ-17), sin la ✕ (la pregunta no se edita). */
+  .citado-q .nota-vista { margin: 0; }
+  .citado-q .nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font-size: var(--tam-titulo); font-weight: 600; }
+  /* La maqueta ampliada, sobre la Bandeja oscurecida (la de PZ-19), con la maqueta viva y usable. */
+  .captura-grande .imagen iframe { width: 1440px; height: 900px; border: 0; transform: scale(.7639); transform-origin: 0 0; }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="bandeja">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta">3</span></h1></div>
+  </header>
+  <div class="contenido centrado">
+    <div>
+      <h2 class="bloque-titulo">Sin responder <span class="cuenta">3</span></h2>
+
+      <!-- 1 · Cita dos maquetas de Diseño: van a la vista, vivas y en chico; un clic las agranda. -->
+      <article class="pregunta">
+        <div class="cab-q"><span class="cuenta">Q-451</span><span class="senal">decisión</span><span class="senal derecha">Tienda</span></div>
+        <h3><button class="titulo-q"><i data-ic="derecha"></i>¿La Tienda va como está en su UX?</button></h3>
+        <div class="cuerpo-q">
+          <button class="boton sin-fondo chico detalles" data-pliega="ctx-451" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto y 1 cita</button>
+          <div class="texto-doc conversacion contexto" id="ctx-451" hidden><p>La UX está en <code>modulos/tienda/ux.md</code> y se ve en las maquetas: la Tienda como quinta sección del inicio y la ficha de una app con sus capturas e Instalar.</p></div>
+          <div class="citado-q">
+            <div class="cab-citado"><span class="que">2 maquetas</span><span>de Diseño</span></div>
+            <div class="tira-capturas">
+              <div class="maqueta-y-nombre">
+                <button class="captura maqueta" data-velo="velo-maqueta" aria-label="Agrandar la maqueta La Tienda"><iframe src="tienda.html" tabindex="-1" title="La Tienda"></iframe></button>
+                <span class="nombre-maqueta">La Tienda</span>
+              </div>
+              <div class="maqueta-y-nombre">
+                <button class="captura maqueta" data-velo="velo-maqueta" aria-label="Agrandar la maqueta Una app de la Tienda"><iframe src="tienda-app.html" tabindex="-1" title="Una app de la Tienda"></iframe></button>
+                <span class="nombre-maqueta">Una app de la Tienda</span>
+              </div>
+            </div>
+          </div>
+          <div class="filas con-lineas opciones">
+            <div class="fila"><label class="casilla"><input type="radio" name="q451"><span>A) Así, como está en las maquetas <span class="senal">recomendada</span></span></label></div>
+            <div class="fila"><label class="casilla"><input type="radio" name="q451"><span>B) Publicar va en la Tienda, no en Ajustes</span></label></div>
+            <div class="fila"><label class="casilla"><input type="radio" name="q451"><span>Otro</span></label></div>
+          </div>
+          <div class="pie-q"><button class="boton principal">Enviar</button></div>
+        </div>
+      </article>
+
+      <!-- 2 · Cita una sección con un diagrama y otra con un dibujo en texto: se muestra solo el dibujo, en su cuadro. -->
+      <article class="pregunta">
+        <div class="cab-q"><span class="cuenta">Q-470</span><span class="senal">decisión</span><span class="senal derecha">Novedades</span></div>
+        <h3><button class="titulo-q"><i data-ic="derecha"></i>¿El aviso «Mientras no estabas» sale antes o después de abrir el proyecto?</button></h3>
+        <div class="cuerpo-q">
+          <button class="boton sin-fondo chico detalles" data-pliega="ctx-470" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto y 2 citas</button>
+          <div class="texto-doc conversacion contexto" id="ctx-470" hidden><p>El recorrido está en <code>04-ux.md</code> › F-12 y la pantalla en <code>ux.md</code> › W-4. Antes, lo ves aunque no abras nada; después, no tapa la grilla.</p></div>
+          <div class="citado-q">
+            <div class="cab-citado"><span class="que">Diagrama</span><code>04-ux.md › F-12 — Volver a Iridium</code><button class="boton sin-fondo chico">Ver entero</button></div>
+            <figure class="cuadro-dibujo">
+              <svg viewBox="0 0 760 150" width="760" height="150" role="img" aria-label="Diagrama: abrir Iridium, si avanzó solo, el aviso antes o la grilla directo">
+                <defs><marker id="punta" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="punta" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+                <g class="nodo"><rect x="10" y="55" width="130" height="40" rx="6"/><text x="75" y="80" text-anchor="middle">Abres Iridium</text></g>
+                <g class="nodo decide"><rect x="190" y="55" width="150" height="40" rx="20"/><text x="265" y="80" text-anchor="middle">¿Avanzó solo?</text></g>
+                <g class="nodo"><rect x="410" y="10" width="160" height="40" rx="6"/><text x="490" y="35" text-anchor="middle">Mientras no estabas</text></g>
+                <g class="nodo"><rect x="410" y="100" width="160" height="40" rx="6"/><text x="490" y="125" text-anchor="middle">La grilla</text></g>
+                <g class="nodo"><rect x="620" y="55" width="130" height="40" rx="6"/><text x="685" y="80" text-anchor="middle">Abres un proyecto</text></g>
+                <path class="flecha" d="M140 75 H188" marker-end="url(#punta)"/>
+                <path class="flecha" d="M340 70 C370 70 380 30 408 30" marker-end="url(#punta)"/>
+                <path class="flecha" d="M340 80 C370 80 380 120 408 120" marker-end="url(#punta)"/>
+                <path class="flecha" d="M490 50 V98" marker-end="url(#punta)"/>
+                <path class="flecha" d="M570 120 C595 120 595 75 618 75" marker-end="url(#punta)"/>
+                <text class="rotulo" x="372" y="40">sí</text><text class="rotulo" x="372" y="118">no</text><text class="rotulo" x="498" y="80">Listo</text>
+              </svg>
+            </figure>
+            <div class="cab-citado"><span class="que">Dibujo</span><code>ux.md › W-4 — El aviso al volver</code><button class="boton sin-fondo chico">Ver entero</button></div>
+            <figure class="cuadro-dibujo"><pre>┌──────────────────────────────────────────────┐
+│ Mientras no estabas                      [x] │
+│ - Alfa: avanzó solo, la grilla nueva   Abrir │
+│ - Beta: te dejó 2 preguntas            Abrir │
+│                                        Listo │
+└──────────────────────────────────────────────┘</pre></figure>
+          </div>
+          <div class="filas con-lineas opciones">
+            <div class="fila"><label class="casilla"><input type="radio" name="q470"><span>A) Antes, al abrir Iridium <span class="senal">recomendada</span></span></label></div>
+            <div class="fila"><label class="casilla"><input type="radio" name="q470"><span>B) Después, al abrir el proyecto</span></label></div>
+            <div class="fila"><label class="casilla"><input type="radio" name="q470"><span>Otro</span></label></div>
+          </div>
+          <div class="pie-q"><button class="boton principal">Enviar</button></div>
+        </div>
+      </article>
+
+      <!-- 3 · Una tarea que pide bajar algo: el sitio va con su vista previa; un clic lo abre en el navegador. -->
+      <article class="pregunta">
+        <div class="cab-q"><span class="cuenta">Q-471</span><span class="senal">tarea</span><span class="senal derecha">Android</span></div>
+        <h3><button class="titulo-q"><i data-ic="derecha"></i>Instala la app de Tailscale en la PC y en el celular</button></h3>
+        <div class="cuerpo-q">
+          <button class="boton sin-fondo chico detalles" data-pliega="ctx-471" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto</button>
+          <div class="texto-doc conversacion contexto" id="ctx-471" hidden><p>Para que el celular llegue a la PC fuera de casa. Se baja de https://tailscale.com/download; es gratis para uso personal.</p></div>
+          <div class="citado-q">
+            <div class="nota-vista" role="link" tabindex="0" title="Se abre en el navegador">
+              <span class="sin-imagen" aria-hidden="true">T</span>
+              <div class="vista-texto">
+                <span class="vista-titulo">Download Tailscale</span>
+                <span class="vista-descripcion">Tailscale para Windows, macOS, Linux, iOS y Android. Instálalo y conecta tus dispositivos en minutos.</span>
+                <span class="vista-sitio">tailscale.com</span>
+              </div>
+            </div>
+          </div>
+          <div class="filas con-lineas casillas">
+            <div class="fila"><label class="casilla"><input type="checkbox"><span>Bajé e instalé Tailscale en la PC e inicié sesión</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
+            <div class="fila"><label class="casilla"><input type="checkbox"><span>Lo instalé en el celular desde Google Play con la misma cuenta</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
+          </div>
+          <div class="pie-q"><button class="boton principal">Enviar</button></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<!-- La maqueta ampliada sobre la Bandeja: viva (se puede tocar), con ← → entre las que cita y Abrir en Diseño. -->
+<div class="velo" id="velo-maqueta" data-se-cierra hidden>
+  <figure class="captura-grande">
+    <button class="boton sin-fondo cerrar-captura" data-velo="velo-maqueta" aria-label="Cerrar"><i data-ic="cerrar"></i></button>
+    <div class="imagen"><iframe src="tienda.html" title="La Tienda"></iframe></div>
+    <figcaption class="pie-captura"><button class="boton sin-fondo chico" aria-label="Anterior"><i data-ic="izquierda"></i></button><span>La Tienda · 1 de 2</span><button class="boton sin-fondo chico" aria-label="Siguiente"><i data-ic="derecha"></i></button><button class="boton secundario chico"><i data-ic="diseno"></i>Abrir en Diseño</button></figcaption>
+  </figure>
+</div>
+<script src="../piezas.js"></script>
+</body>
+</html>
