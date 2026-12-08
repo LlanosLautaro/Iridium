@@ -88,8 +88,14 @@ async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl
   return { indice, entradas: entradasLeidas }
 }
 
-/** Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). */
-export async function controlarProyecto(ruta: string): Promise<Aviso[] | null> {
+/**
+ * Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). En una copia en paralelo, `copia`
+ * dice su frente y lo que cambió (Q-465).
+ */
+export async function controlarProyecto(
+  ruta: string,
+  copia?: ArchivosControl['copia'],
+): Promise<Aviso[] | null> {
   if (!tieneFramework(await textoSiExiste(join(ruta, 'docs', 'README.md')))) return null
-  return correrControl(await leerArchivosControl(ruta))
+  return correrControl({ ...(await leerArchivosControl(ruta)), copia: copia ?? null })
 }

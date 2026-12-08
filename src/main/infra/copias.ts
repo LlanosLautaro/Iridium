@@ -92,6 +92,19 @@ export function deQuien(d: DatosCopias, ruta: string): Copia | null {
   return d.copias.find((c) => mismaRuta(c.carpeta, ruta)) ?? null
 }
 
+/**
+ * Lo que cambió la copia desde que salió de la base (Q-465): lo commiteado (`base...HEAD`, sin lo que trajo del
+ * proyecto) y lo que tiene sin commit. Sin git, nada.
+ */
+export async function cambiadosEnLaCopia(c: Copia): Promise<string[]> {
+  const [hechos, sueltos] = await Promise.all([
+    texto(c.carpeta, ['diff', '--name-only', `${c.base}...HEAD`]),
+    sinGuardar(c.carpeta),
+  ])
+  const todos = [...(hechos ? hechos.split(/\r?\n/) : []), ...(sueltos ?? [])]
+  return [...new Set(todos.map((r) => r.trim().replaceAll('\\', '/')).filter(Boolean))]
+}
+
 // ── El proyecto ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** Las rutas con cambios sin commit del proyecto; null si no tiene git. */

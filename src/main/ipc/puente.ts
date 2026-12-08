@@ -1058,6 +1058,8 @@ export function registrarPuente(s: Servicios): Puente {
       (await demo.ruta()) === ruta
         ? null
         : leerLoQueEspera(ruta, {
+            // En una copia en paralelo, las respuestas y los comentarios son de la carpeta (Q-465).
+            enCopia: paralelo?.deQuien(ruta) != null,
             respuestas: async (r) => {
               const lista = await pendientes.proyecto(r)
               return lista.tipo === 'ok'
@@ -1099,7 +1101,7 @@ export function registrarPuente(s: Servicios): Puente {
     control: (ruta) =>
       ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
         ? Promise.resolve(null)
-        : controlarProyecto(ruta),
+        : (async () => controlarProyecto(ruta, (await paralelo?.loDeLaCopia(ruta)) ?? null))(),
     registrar: (texto) => s.registro.escribir(texto),
     // El sonido al terminar (T-52, D-183): la ventana lo toca; acá se decide si toca.
     alTerminar: (ruta, fin) => {

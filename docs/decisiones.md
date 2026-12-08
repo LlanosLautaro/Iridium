@@ -241,6 +241,7 @@
 | D-315 | 2026-12-07 | Android | AN-I4 | La firma de la app del celular no se respalda | vigente |
 | D-316 | 2026-12-07 | Orden | 10 | Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar | vigente |
 | D-317 | 2026-12-07 | OpenAI | 10 | Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex | vigente |
+| D-318 | 2026-12-08 | En paralelo | 10 | Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente | vigente |
 
 ---
 
@@ -5382,3 +5383,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Iridium trae su propio Codex: quien solo tiene ChatGPT tiene que poder usarlo sin instalar ni iniciar sesión en Claude.
 
 **Consecuencias:** La señal «Claude sin sesión» de la barra de abajo sigue apareciendo aunque se trabaje con Codex. Los comandos con «/», los estilos, el uso de 5 horas y los conectores de Claude siguen dependiendo de Claude. Una conversación de Claude ya empezada sigue pidiendo su sesión. Si un día Iridium deja de traer Codex, hay que volver a decir cómo instalarlo.
+
+## D-318 — Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-465: la copia de Paridad (T-166, del avance) recibió en «Lo que te espera» los comentarios R-187 a R-190 abiertos y los resolvió a la vez que el chat de la carpeta; el mismo arreglo hecho dos veces con código distinto dejó la copia en «no se pudo juntar».
+
+**Opciones consideradas:**
+1. A) Las copias no los reciben y el control marca uno tocado desde una copia: simple, sin choques; lo pendiente espera a que trabaje la carpeta.
+2. B) Reservas por comentario o respuesta: reparte el trabajo, pero suma piezas y uno tomado por una copia trabada queda frenado.
+3. C) Gana la carpeta al juntar: ordena el resultado pero no evita el trabajo doble ni los choques en el código.
+
+**Decisión:** Los comentarios de la Revisión y las respuestas del usuario tienen un solo dueño, la conversación de la carpeta del proyecto. Una copia en paralelo no los recibe en «Lo que te espera», su instrucción dice que no son suyos, el framework lo dice en «En una copia en paralelo», y el control marca un R-n, una respuesta o el `estado.md` general cambiados desde la copia (lo que cambió desde que salió de la base, sin lo que trajo del proyecto). En la copia, el control tampoco pide cerrar un comentario anotado con su T-n hecho.
+
+**Motivo:** Lo más simple que hace imposible el trabajo doble: siempre hay un solo dueño de lo pendiente, y la carpeta es donde está el usuario.
+
+**Consecuencias:** Con el usuario fuera y solo copias trabajando, los comentarios esperan a un paso en la carpeta (el avance solo ya los toma ahí). Si se quisieran repartir entre copias, habría que pasar a reservas (opción B). Archivos: `src/main/app/lo-que-espera.ts`, `src/main/app/paralelo.ts`, `src/main/core/control/copia.ts`, `src/main/infra/copias.ts` › cambiadosEnLaCopia.

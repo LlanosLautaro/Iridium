@@ -18,6 +18,7 @@ import {
 } from '../core/paralelo'
 import {
   borrarCopia,
+  cambiadosEnLaCopia,
   crearCopia,
   deQuien,
   faltaParaTerminar,
@@ -81,7 +82,8 @@ export function instruccionDeCopia(c: Copia): string {
   return (
     `Trabajas en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
     'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
-    '`estado.md` del frente y cada turno cierra con un commit). ' +
+    '`estado.md` del frente y cada turno cierra con un commit). Los comentarios de la Revisión y las respuestas del ' +
+    'usuario no son tuyos: los procesa la conversación de la carpeta del proyecto (no los toques aunque los veas). ' +
     INSTRUCCION_OTRA_IA
   )
 }
@@ -133,6 +135,14 @@ export class Paralelo {
   /** De qué copia es una carpeta; null si no es una (o todavía no se cargó). */
   deQuien(ruta: string): Copia | null {
     return this.datos ? deQuien(this.datos, ruta) : null
+  }
+
+  /** Si la carpeta es una copia, su frente y lo que cambió desde que salió (para el control, Q-465); si no, null. */
+  async loDeLaCopia(ruta: string): Promise<{ frente: string; base: string; cambiados: string[] } | null> {
+    const c = this.deQuien(ruta)
+    return c
+      ? { frente: c.frente, base: c.base, cambiados: await cambiadosEnLaCopia(c).catch(() => []) }
+      : null
   }
 
   /** Las copias abiertas de un proyecto. */
