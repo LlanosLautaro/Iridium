@@ -21,7 +21,9 @@ import {
   type EstadoMotor,
   esDeCodex,
   esDeGrabada,
+  esfuerzoPreferido,
   type FichaSesion,
+  type IaPreferida,
   type PedidoSeguir,
   type PreguntaNueva,
 } from '../../compartido/puente'
@@ -87,6 +89,11 @@ export interface DependenciasConversacion {
   loQueEspera?: (ruta: string) => Promise<LoQueEspera | null>
   /** El modelo y el esfuerzo que eligió el proyecto (C-58). Sin esto, los de Claude Code. */
   ajuste?: (ruta: string) => Promise<AjusteIa>
+  /**
+   * La IA y los modelos preferidos (T-229): el avance solo trabaja con el esfuerzo preferido de su modelo y, si va con
+   * Claude, con el modelo preferido de Claude, nunca con lo elegido en el chat del proyecto. Sin esto, los de Claude Code.
+   */
+  preferida?: () => Promise<IaPreferida>
   /** El tono de la IA en Iridium (AJ-3, D-065), igual para todos los proyectos. Sin esto, el de Claude Code. */
   tono?: () => Promise<string | null>
   /** Los conectores apagados en Iridium (Capacidades, D-189 › 2): las sesiones nuevas no los cargan. */
@@ -761,16 +768,22 @@ export class Conversaciones {
           .filter(Boolean)
           .join(' ') || null
       const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
-      // El avance solo trabaja con su modelo (D-252), con el esfuerzo del proyecto si es el mismo; sin él, con Claude no
-      // abre Codex aunque el proyecto tenga un modelo de Codex (D-244).
-      const ajuste = p.modeloAvance
-        ? {
-            modelo: p.modeloAvance,
-            esfuerzo: elegido.modelo === p.modeloAvance ? elegido.esfuerzo : null,
-          }
-        : p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
-          ? SIN_AJUSTE
-          : elegido
+      // El avance solo trabaja con su modelo (D-252) y el esfuerzo preferido de ese modelo; sin él (va con Claude), con
+      // el preferido de Claude (T-229): lo elegido en el chat del proyecto vale solo para esa conversación (R-184).
+      const preferida = p.avance ? await this.d.preferida?.().catch(() => null) : null
+      const ajuste = !p.avance
+        ? elegido
+        : p.modeloAvance
+          ? {
+              modelo: p.modeloAvance,
+              esfuerzo: preferida ? esfuerzoPreferido(preferida, p.modeloAvance) : null,
+            }
+          : p.iaAvance === 'claude' && preferida
+            ? preferida.claude
+            : // Sin el preferido (las pruebas viejas): el del proyecto, y con Claude nunca uno de Codex (D-244).
+              p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
+              ? SIN_AJUSTE
+              : elegido
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false

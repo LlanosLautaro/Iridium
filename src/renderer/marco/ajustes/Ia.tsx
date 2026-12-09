@@ -1,11 +1,21 @@
 // Ajustes › IA (AJ-2, AJ-3, CO-I1, AR-1, T-72): la cuenta de Claude y la de Codex (OA-I3), el nombre, la imagen y el color de la IA en la
 // conversación, el tono, uno de
 // los estilos de respuesta de Claude Code, y abrir el período de Claude mientras no está. El tono vale para las
-// sesiones de Iridium; VS Code y la terminal siguen con el suyo.
+// sesiones de Iridium; VS Code y la terminal siguen con el suyo. Y con qué IA y modelo arranca cada conversación nueva y
+// el avance solo (T-229).
 import { useEffect, useState } from 'react'
-import { type EstilosRespuesta, LARGO_AJUSTES } from '../../../compartido/puente'
+import {
+  type AjusteIa,
+  ESFUERZOS,
+  type Esfuerzo,
+  type EstilosRespuesta,
+  type IaPreferida,
+  LARGO_AJUSTES,
+  type ModeloIa,
+  modelosDelMotor,
+} from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
-import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
+import { detalleCodex, NOMBRE_ESFUERZO } from '../../secciones/proyecto/AjustesIa'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Perfil } from '../../ui/Perfil'
@@ -252,6 +262,157 @@ function ImagenYColor({ cambiar }: PropsSeccion) {
   )
 }
 
+/** Un modelo y su esfuerzo preferidos (T-229): dos menús en una fila. `modelos`, los de esa IA. */
+function ModeloPreferido({
+  ia,
+  modelos,
+  ajuste,
+  poner,
+}: {
+  ia: 'claude' | 'codex'
+  modelos: readonly ModeloIa[]
+  ajuste: AjusteIa
+  poner: (a: AjusteIa) => void
+}) {
+  // Claude sin elegir es su fila «default» (el de Claude Code); Codex sin elegir, el primero que ofrece.
+  const elegido =
+    modelos.find((m) => m.id === (ajuste.modelo ?? (ia === 'claude' ? 'default' : ''))) ?? modelos[0]
+  const esfuerzos: readonly Esfuerzo[] = elegido?.esfuerzos ?? []
+  const esfuerzo = ajuste.esfuerzo && esfuerzos.includes(ajuste.esfuerzo) ? ajuste.esfuerzo : null
+  const nombre = ia === 'claude' ? 'Claude' : 'Codex'
+  return (
+    <div className="fila-cond">
+      <select
+        className="selector"
+        aria-label={`Modelo preferido de ${nombre}`}
+        value={elegido?.id ?? ''}
+        onChange={(e) => {
+          const m = modelos.find((x) => x.id === e.target.value)
+          if (!m) return
+          poner({
+            modelo: m.id === 'default' ? null : m.id,
+            esfuerzo: esfuerzo && m.esfuerzos.includes(esfuerzo) ? esfuerzo : null,
+          })
+        }}
+      >
+        {modelos.map((m) => (
+          <option key={m.id} value={m.id}>
+            {m.id === 'default' ? 'El de Claude Code' : m.nombre}
+          </option>
+        ))}
+      </select>
+      <select
+        className="selector"
+        aria-label={`Esfuerzo preferido de ${nombre}`}
+        disabled={esfuerzos.length === 0}
+        value={esfuerzo ?? ''}
+        onChange={(e) => {
+          const v = e.target.value
+          poner({
+            modelo: ajuste.modelo ?? (ia === 'codex' ? (elegido?.id ?? null) : null),
+            esfuerzo: ESFUERZOS.find((x) => x === v) ?? null,
+          })
+        }}
+      >
+        <option value="">
+          {elegido?.esfuerzoPredeterminado
+            ? `Predeterminado (${NOMBRE_ESFUERZO[elegido.esfuerzoPredeterminado]})`
+            : 'Predeterminado'}
+        </option>
+        {esfuerzos.map((e) => (
+          <option key={e} value={e}>
+            {NOMBRE_ESFUERZO[e]}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+/**
+ * Con qué arranca (T-229, R-184): la IA preferida y el modelo preferido de cada una. Cada conversación nueva y el avance
+ * solo («Trabaja con: el preferido») empiezan con el de la preferida; lo que se elige en el chat vale para esa
+ * conversación. Codex se puede elegir solo si ofrece modelos (instalado y con sesión).
+ */
+function ConQueArranca({ cambiar }: PropsSeccion) {
+  const p = usarEstado((s) => s.preferencias.iaPreferida)
+  const motor = usarEstado((s) => s.motor)
+  const modelos = modelosDelMotor(motor)
+  const deClaude = modelos.filter((m) => m.motor !== 'codex')
+  const deCodex = modelos.filter((m) => m.motor === 'codex')
+  const poner = (cambio: Partial<IaPreferida>) => void cambiar({ iaPreferida: { ...p, ...cambio } })
+  const elegirIa = (ia: 'claude' | 'codex') => {
+    // Codex sin un modelo elegido toma el primero que ofrece, con el esfuerzo más bajo (D-242).
+    const primero = deCodex[0]
+    const codex =
+      ia === 'codex' && !p.codex.modelo && primero
+        ? { modelo: primero.id, esfuerzo: primero.esfuerzos.includes('low') ? ('low' as const) : null }
+        : p.codex
+    poner({ ia, codex })
+  }
+  return (
+    <Ajuste
+      titulo="Con qué empieza"
+      detalle="Cada conversación nueva y el avance solo. Lo que eliges en el chat vale solo para esa conversación."
+      id="ajuste-ia-preferida"
+      clase="ia-preferida"
+    >
+      <div className="opciones eleccion" role="radiogroup" aria-labelledby="ajuste-ia-preferida">
+        <label className="opcion">
+          <input
+            type="radio"
+            name="ia-preferida"
+            checked={p.ia === 'claude' || deCodex.length === 0}
+            onChange={() => elegirIa('claude')}
+          />
+          <span>Claude</span>
+        </label>
+        <label className="opcion">
+          <input
+            type="radio"
+            name="ia-preferida"
+            disabled={deCodex.length === 0}
+            checked={p.ia === 'codex' && deCodex.length > 0}
+            onChange={() => elegirIa('codex')}
+          />
+          <span>Codex</span>
+        </label>
+      </div>
+      {modelos.length === 0 ? (
+        <span className="expl">Los modelos aparecen cuando Claude Code o Codex estén disponibles.</span>
+      ) : (
+        <div className="filas-preferida">
+          {deClaude.length > 0 && (
+            <>
+              <span className="rot">Claude</span>
+              <ModeloPreferido
+                ia="claude"
+                modelos={deClaude}
+                ajuste={p.claude}
+                poner={(claude) => poner({ claude })}
+              />
+            </>
+          )}
+          {deCodex.length > 0 && (
+            <>
+              <span className="rot">Codex</span>
+              <ModeloPreferido
+                ia="codex"
+                modelos={deCodex}
+                ajuste={p.codex}
+                poner={(codex) => poner({ codex })}
+              />
+            </>
+          )}
+        </div>
+      )}
+      {p.ia === 'codex' && deCodex.length === 0 && (
+        <span className="expl">Codex no está disponible ahora: se empieza con Claude.</span>
+      )}
+    </Ajuste>
+  )
+}
+
 /** Las dos formas de mandar con la IA trabajando (T-198); «Poner en cola», arriba del cuadro, cambia a la otra. */
 const CON_IA_TRABAJANDO = [
   {
@@ -330,6 +491,7 @@ export function Ia({ cambiar }: PropsSeccion) {
     <>
       <CuentaClaude />
       <CuentaCodex />
+      <ConQueArranca cambiar={cambiar} />
       <CampoTexto
         clave="nombreIa"
         titulo="Nombre"

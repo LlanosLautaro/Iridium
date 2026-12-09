@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import {
   type AjusteAvance,
+  ajustePreferido,
   esDeCodex,
   type GastoTamanos,
   PREFIJO_CODEX,
@@ -133,6 +134,9 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
   const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
   const noEsta = a.modelo !== null && modelos.length > 0 && !modelos.some((m) => m.id === a.modelo)
+  // Sin uno elegido acá, el preferido de Ajustes › IA (T-229).
+  const preferida = usarEstado((s) => s.preferencias.iaPreferida)
+  const modeloQueUsa = a.modelo ?? ajustePreferido(preferida, modelos.length > 0 ? modelos : null).modelo
   const poner = (cambio: Partial<AjusteAvance>) => cambiar({ avanceSolo: { ...a, ...cambio } })
   const apagado = !a.prendido
   const horario = a.horario ?? { desde: '23:00', hasta: '07:00' }
@@ -180,7 +184,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                   value={a.modelo ?? ''}
                   onChange={(e) => void poner({ modelo: e.target.value || null })}
                 >
-                  <option value="">el modelo de Claude de cada proyecto</option>
+                  <option value="">el preferido (Ajustes › IA)</option>
                   {deClaude.length > 0 && (
                     <optgroup label="Claude">
                       {deClaude.map((m) => (
@@ -414,7 +418,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                 Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no cambian
                 al elegir cómo empiezan los nuevos.
               </li>
-              {esDeCodex(a.modelo) && (
+              {esDeCodex(modeloQueUsa) && (
                 <li>
                   Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de
                   Claude: el % del período y el de la semana valen para su único período.

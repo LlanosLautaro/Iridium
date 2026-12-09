@@ -45,7 +45,7 @@
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | 7. Construcción: el avance solo en paralelo y el enjambre, hechos (Q-423); sigue T-165, va solo | en curso |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
-| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido por proveedor, T-229) | hecho |
+| OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, hecho y se prueba en Q-474) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | 7. Construcción: DE-I1, la demo en vivo, probada en Q-448; DE-I2, la versión grabada, los cortes y retomar, se prueba en Q-461; sigue DE-I3 | en curso |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
@@ -55,6 +55,7 @@
 | Preguntas (`modulos/preguntas/estado.md`) | sección | 7. Construcción: la forma elegida en Q-471 (D-325); construirla (T-235) va sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-09, el modelo preferido (T-229, tu R-184, D-326):** en Ajustes › IA eliges con qué IA empieza cada conversación nueva y el modelo y el esfuerzo de cada una. Lo que eliges en el chat vale solo para esa conversación: Nueva vuelve al preferido, y el avance solo trabaja con el preferido, nunca con el del chat. Lo pruebas en Q-474.
 **2026-12-09, tu prueba Q-469:** F8 anduvo entero en tu app Tauri (comentar, guardar con captura y Enviar ahora); el paso queda hecho en Revisión.
 **2026-12-09, tus respuestas Q-470 y Q-471:** en el celular los íconos se ven, pero el «Trabajando» se quedaba atrás de la PC. La causa: si la conexión con la PC se cortaba sin avisar (pantalla apagada, cambio de Wi-Fi), el celular seguía esperando avisos que no llegaban y, al reconectar, no pedía lo que cambió en el medio. Ahora nota el corte en un minuto, se reconecta y se pone al día, y dos pedidos seguidos ya no se pisan. App 0.8.1; lo pruebas en Q-472. Y elegiste que cada decisión diga arriba qué se decide y en cada opción qué cambia (D-325): construirlo (T-235) va solo ahora.
 **2026-12-09, `pnpm lint` pasa de nuevo (avance solo, T-244):** casi todos los errores eran finales de línea de Windows en la copia de trabajo, no código; ahora el repo fija el final de línea de cada archivo, sin cambiar su contenido. El resto, formato en algunas pruebas. Sin cambios en la app; nada para probar.
@@ -195,6 +196,13 @@
   - [ ] Con la app abierta, escríbele a la IA en un proyecto desde la PC: su fila dice «Trabajando» y se va cuando termina
   - [ ] Apaga la pantalla del celular un par de minutos mientras una IA trabaja, vuelve a la app: la fila coincide con la PC (como mucho en un minuto)
   - [ ] Usa el celular un rato normal: no ves un «Trabajando» que no esté en la PC, ni al revés
+- **Q-474 — Prueba el modelo preferido en Ajustes › IA**
+  Tipo: prueba · Frente: OpenAI
+  Contexto: Tu R-184 (T-229, D-326): elegir un modelo en el chat ya no lo deja para el avance solo ni para las conversaciones nuevas. Va con la próxima versión (abajo a la izquierda, Actualizar). Detalle en `modulos/openai/estado.md` › En qué estamos ahora.
+  - [ ] Ajustes › IA › «Con qué empieza»: eliges Claude o Codex y, de cada uno, el modelo y el esfuerzo
+  - [ ] En un proyecto eliges otro modelo en el chat (por ejemplo Fable) y trabajas: esa conversación sigue con él
+  - [ ] Tocas Nueva: el selector vuelve al preferido
+  - [ ] Ajustes › Capacidades › Avance solo › «Trabaja con» dice «el preferido (Ajustes › IA)», y el siguiente avance solo trabaja con el preferido, no con el que elegiste en el chat
 ## Próximo paso
-Lo que va solo, en este orden: en OpenAI, el proveedor y el modelo preferido en Ajustes (T-229, mediano); en Demo, Capacidades, Borrar desde la tarjeta y la calidad (DE-I3, mediano, después de tu prueba Q-461); la propuesta del frente Mascotas (T-239, mediano); que la herramienta de capturas vea Novedades y Acerca de con datos (T-242, chico); en Paridad, una IA por vez en la PC (T-166); la pregunta que se entiende sola (T-235, grande, D-325); construir lo que cita la pregunta (T-222, grande) espera Q-468.
-**Leer antes:** el `estado.md` del frente que se tome. Te esperan cuatro decisiones (cuánto libre pide el enjambre para un paso mediano o grande, Q-462; cómo arrancan las pantallas por hito, Q-410; quién abre un frente antes de operación, Q-460; cómo muestra la pregunta lo que cita, Q-468) y cinco pruebas: lo que dice el enjambre (Q-456), la demo sin IA (Q-461), tus comentarios de hoy (Q-464), Publicar en la tienda con tu primera app (Q-466) y el «Trabajando» del celular al día (Q-472).
+Lo que va solo, en este orden: en Demo, Capacidades, Borrar desde la tarjeta y la calidad (DE-I3, mediano, después de tu prueba Q-461); la propuesta del frente Mascotas (T-239, mediano); que la herramienta de capturas vea Novedades y Acerca de con datos (T-242, chico); en Paridad, una IA por vez en la PC (T-166); la pregunta que se entiende sola (T-235, grande, D-325); construir lo que cita la pregunta (T-222, grande) espera Q-468.
+**Leer antes:** el `estado.md` del frente que se tome. Te esperan cuatro decisiones (cuánto libre pide el enjambre para un paso mediano o grande, Q-462; cómo arrancan las pantallas por hito, Q-410; quién abre un frente antes de operación, Q-460; cómo muestra la pregunta lo que cita, Q-468) y seis pruebas: el modelo preferido (Q-474), lo que dice el enjambre (Q-456), la demo sin IA (Q-461), tus comentarios de hoy (Q-464), Publicar en la tienda con tu primera app (Q-466) y el «Trabajando» del celular al día (Q-472).

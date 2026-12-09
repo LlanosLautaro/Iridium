@@ -1186,8 +1186,9 @@ En una PC sin sesión de Claude Code no se podía iniciar sesión en Codex («Se
 Hecho el 2026-12-07: la cuenta y los modelos de Codex van con cualquier estado de Claude Code; sin Claude, una conversación nueva trabaja con Codex. Detalle en `modulos/openai/estado.md`.
 
 ## T-229 — Modelo preferido por proveedor en Ajustes
-Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
 Elegir Fable 5.2 para una tarea dejó ese modelo como el del proyecto, y el avance solo y los chats nuevos siguieron con él. En Ajustes › IA: un proveedor preferido (Claude o Codex) y un modelo preferido de cada uno. El avance solo y cada conversación nueva arrancan con el preferido; lo que se elige en el selector vale solo para esa conversación. Toca D-252 («Trabaja con») y el ajuste por proyecto.
+Hecho el 2026-12-09: en Ajustes › IA, «Con qué empieza» elige Claude o Codex y el modelo y el esfuerzo de cada uno; Nueva vuelve al preferido, lo del chat vale para esa conversación y el avance solo trabaja con «el preferido» (D-326). Se prueba en Q-474.
 
 ## T-230 — El enjambre se trababa con una copia a medio borrar
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-08 · Origen: pedido del usuario

@@ -249,6 +249,7 @@
 | D-323 | 2026-12-09 | Preguntas | 10 | Abrir el frente Preguntas | vigente |
 | D-324 | 2026-12-09 | Abrir | 10 | La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias | vigente |
 | D-325 | 2026-12-09 | Preguntas | Preguntas (paso 1, Propuesta) | Una decisión dice arriba qué se decide y cada opción, lo que cambia | vigente |
+| D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
 
 ---
 
@@ -4404,7 +4405,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** D-244 puso «Trabaja con: Claude · la IA de cada proyecto». En Q-369 el usuario pidió otra cosa: elegir su modelo favorito en las opciones y listo, sin que dependa del modelo de cada proyecto.
 **Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos que hay (los de Claude y, con Codex en la PC, los de Codex); el avance solo usa ese en todos los proyectos. Al principio, el de Claude de siempre. Si el elegido deja de estar (Codex sin sesión o un modelo retirado), trabaja con el de Claude de siempre, como D-246. El esfuerzo es el que tiene el proyecto con ese modelo; con Codex, el de Codex por defecto (Bajo en GPT-6-Luna).
 **Motivo:** una sola elección, a la vista, y nada se gasta de Codex sin que lo elijas.
-**Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre.
+**Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre. Precisada por D-326: sin modelo elegido, el avance trabaja con el preferido de Ajustes › IA, no con el del proyecto.
 
 ## D-253 — Novedades: de quién es cada commit sale de esta PC, y las versiones son las que abriste
 - **Fecha:** 2026-12-03
@@ -5538,3 +5539,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo único que el control puede vigilar y deja escrito lo que faltaba para decidir sin abrir nada.
 
 **Consecuencias:** Habilita construir T-235 (grande, va sola). Cambia cómo escribe la IA las decisiones en todos los proyectos: lleva su novedad del framework. Si se cambia, se revisan el control de preguntas y `anotar_pregunta`.
+
+## D-326 — La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** frente OpenAI
+- **Hito o paso:** 10 (T-229)
+- **Estado:** vigente
+
+**Contexto:** R-184: el usuario eligió Fable en el chat de un proyecto para una tarea y el avance solo siguiente siguió con Fable, porque «Trabaja con: el modelo de Claude de cada proyecto» (D-252) usaba lo elegido en el chat, que quedaba como el modelo del proyecto. Pidió un proveedor preferido y un modelo preferido por proveedor en Ajustes (T-229, aprobado).
+
+**Decisión:** En Ajustes › IA, «Con qué empieza»: Claude o Codex, y el modelo y el esfuerzo preferidos de cada uno. Cada conversación nueva arranca con el de la IA preferida (Nueva y un pedido citado en una nueva vuelven a él); lo que se elige en el selector del chat vale para esa conversación. En el avance solo, «Trabaja con» empieza en «el preferido (Ajustes › IA)» en lugar de «el modelo de Claude de cada proyecto»; un modelo elegido ahí sigue mandando, con el esfuerzo preferido de ese modelo. El avance nunca usa lo elegido en el chat. Elegir en el chat un modelo de la otra IA abre una conversación nueva con ese modelo (no vuelve al preferido). Con Codex preferido y Codex no disponible, se empieza con el preferido de Claude.
+
+**Motivo:** Una elección a la vista que no cambia sola por una tarea puntual; el avance solo gasta con lo que el usuario eligió para trabajar sin él.
+
+**Consecuencias:** Reemplaza en D-252 «el de Claude de cada proyecto» por «el preferido» y el esfuerzo «del proyecto» por el preferido. Al principio el preferido es Claude con el modelo de Claude Code, así que nada cambia hasta elegir. Lo que ya estaba elegido en el chat de un proyecto queda hasta la próxima Nueva. La versión grabada de la demo no se toca.

@@ -15,6 +15,7 @@ import type { TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
   ajusteParaAbrir,
+  ajustePreferido,
   CANALES,
   CARPETA_IRIDIUM,
   CARPETA_TEMA,
@@ -165,7 +166,7 @@ import {
 } from '../infra/carpeta-iridium'
 import { archivoCelular } from '../infra/celular'
 import { certificadoDeLaPc } from '../infra/certificado-celular'
-import { type ArchivoConfig, preferenciasDe } from '../infra/config'
+import { type ArchivoConfig, type Config, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
@@ -258,6 +259,14 @@ import {
 const SE_EJECUTA = /\.(exe|bat|cmd|ps1|msi|lnk|vbs|js|com|scr)$/i
 /** Lo más que pesa una foto pegada (`diseno-tecnico.md` › Seguridad). */
 const MAX_PEGADA = 20 * 2 ** 20
+
+/**
+ * El modelo con que trabaja el avance solo (D-252): el de «Trabaja con» o, con «el preferido» (null, T-229), el de la IA
+ * preferida en Ajustes › IA.
+ */
+function modeloElegidoDelAvance(c: Config): string | null {
+  return c.avanceSolo.modelo ?? ajustePreferido(c.iaPreferida).modelo
+}
 
 async function existe(ruta: string): Promise<boolean> {
   return stat(ruta).then(
@@ -1111,12 +1120,16 @@ export function registrarPuente(s: Servicios): Puente {
             },
             comentarios: (r) => comentarios.codigosAbiertos(r),
           }),
-    // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4).
-    ajuste: async (ruta) =>
-      ajusteParaAbrir(
-        (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
+    // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4). Sin nada elegido en
+    // el chat del proyecto, el preferido (T-229).
+    ajuste: async (ruta) => {
+      const c = await s.config.leer()
+      return ajusteParaAbrir(
+        c.ajustesIa[ruta] ?? ajustePreferido(c.iaPreferida, modelosDelMotor(estadoMotor)),
         estadoMotor,
-      ),
+      )
+    },
+    preferida: async () => (await s.config.leer()).iaPreferida,
     tono: async () => (await s.config.leer()).tono || null,
     apagados: async () => (await s.config.leer()).capacidades.conectoresApagados,
     navegador: async () => (await s.config.leer()).capacidades.navegador,
@@ -1405,7 +1418,7 @@ export function registrarPuente(s: Servicios): Puente {
    * modelo retirado) cuenta como sin elegir, el de Claude de cada proyecto (como D-246). Mientras no se sabe, vale.
    */
   const modeloDelAvance = async (): Promise<string | null> => {
-    const m = (await s.config.leer()).avanceSolo.modelo
+    const m = modeloElegidoDelAvance(await s.config.leer())
     if (m === null || estadoMotor.tipo === 'verificando') return m
     // Con Claude Code sin sesión, un modelo suyo guardado se deja: el avance dice que falta la sesión.
     if (estadoMotor.tipo !== 'listo' && !esDeCodex(m)) return m
@@ -1433,7 +1446,11 @@ export function registrarPuente(s: Servicios): Puente {
     return espera
   }
   const avance = new AvanceSolo({
-    ajuste: async () => (await s.config.leer()).avanceSolo,
+    // «Trabaja con: el preferido» (T-229) es el modelo de la IA preferida en Ajustes › IA.
+    ajuste: async () => {
+      const c = await s.config.leer()
+      return { ...c.avanceSolo, modelo: modeloElegidoDelAvance(c) }
+    },
     apagados: async () => (await s.config.leer()).avanceApagado,
     usoActual: () => uso.get(),
     leerUso: () => leerUsoDeNuevo(),

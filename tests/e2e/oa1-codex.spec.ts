@@ -97,7 +97,7 @@ test('sin cuenta de ChatGPT el selector es el de siempre', async () => {
   const { app, win } = await abrir('0')
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win.locator('.compositor').getByRole('button', { name: 'Opus' }).click()
-  await expect(win.locator('.titulo-menu', { hasText: 'Modelo de este proyecto' })).toBeVisible()
+  await expect(win.locator('.titulo-menu', { hasText: 'Modelo de esta conversación' })).toBeVisible()
   await expect(win.locator('.titulo-menu', { hasText: 'OpenAI' })).toHaveCount(0)
   await app.close()
 })

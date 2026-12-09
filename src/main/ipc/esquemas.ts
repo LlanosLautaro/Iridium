@@ -40,6 +40,9 @@ export const CambioPreferencias = z
     temaPropio: z.boolean(),
     pestanas: z.array(z.string().min(1).max(1024)).max(50),
     ajustesIa: z.record(z.string().min(1).max(1024), AjusteIa.strict()),
+    iaPreferida: z
+      .object({ ia: z.enum(['claude', 'codex']), claude: AjusteIa.strict(), codex: AjusteIa.strict() })
+      .strict(),
     filtrosBandeja: z
       .record(z.string().min(1).max(1024), z.string().max(200))
       .refine((f) => Object.keys(f).length <= PROYECTOS_CON_FILTRO),

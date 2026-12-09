@@ -4,6 +4,7 @@
 import { type CSSProperties, Fragment, useEffect, useState } from 'react'
 import {
   type AjusteIa,
+  ajustePreferido,
   type CategoriaContexto,
   CONTEXTO_ALTO,
   type ContextoConversacion,
@@ -17,8 +18,6 @@ import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { hora, pc } from '../../ui/tiempo'
-
-const SIN_AJUSTE: AjusteIa = { modelo: null, esfuerzo: null }
 
 export const NOMBRE_ESFUERZO: Record<Esfuerzo, string> = {
   low: 'Bajo',
@@ -61,8 +60,12 @@ function descripcionModelo(m: ModeloIa): string {
   return 'El que usa Claude Code si no eliges otro'
 }
 
+/** El de la conversación del proyecto; sin nada elegido en el chat, el preferido de Ajustes › IA (T-229). */
 function useAjuste(ruta: string) {
-  const ajuste = usarEstado((s) => s.preferencias.ajustesIa[ruta]) ?? SIN_AJUSTE
+  const elegido = usarEstado((s) => s.preferencias.ajustesIa[ruta])
+  const preferida = usarEstado((s) => s.preferencias.iaPreferida)
+  const motor = usarEstado((s) => s.motor)
+  const ajuste = elegido ?? ajustePreferido(preferida, modelosDelMotor(motor))
   const guardar = usarEstado((s) => s.guardarPreferencias)
   const cambiar = (nuevo: AjusteIa) => {
     const todos = usarEstado.getState().preferencias.ajustesIa
@@ -136,7 +139,7 @@ export function ModeloYEsfuerzo({
         {(cerrar) => (
           <>
             {deClaude.length > 0 && (
-              <h4 className="titulo-menu">{deCodex.length > 0 ? 'Claude' : 'Modelo de este proyecto'}</h4>
+              <h4 className="titulo-menu">{deCodex.length > 0 ? 'Claude' : 'Modelo de esta conversación'}</h4>
             )}
             {[...deClaude, ...deCodex].map((m, i) => (
               <Fragment key={m.id}>
@@ -198,7 +201,7 @@ export function ModeloYEsfuerzo({
       >
         {(cerrar) => (
           <>
-            <h4 className="titulo-menu">Esfuerzo de este proyecto</h4>
+            <h4 className="titulo-menu">Esfuerzo de esta conversación</h4>
             <button
               type="button"
               role="menuitemradio"

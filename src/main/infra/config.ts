@@ -12,6 +12,7 @@ import {
   ANCHO_LISTA_SKILLS,
   COLOR_AJUSTE,
   ESFUERZOS,
+  IA_PREFERIDA_INICIAL,
   LARGO_AJUSTES,
   LARGO_IMAGEN_IA,
   PLEGADAS_POR_PROYECTO,
@@ -152,6 +153,10 @@ const Config = z.object({
   pestanas: z.array(z.string()).max(50).catch([]),
   /** El modelo y el esfuerzo de cada proyecto (C-58), por ruta; uno roto se descarta solo. */
   ajustesIa: z.record(z.string(), AjusteIa.optional().catch(undefined)).catch({}),
+  /** La IA y los modelos preferidos (T-229): Claude con el de siempre si falta o está roto. */
+  iaPreferida: z
+    .object({ ia: z.enum(['claude', 'codex']), claude: AjusteIa, codex: AjusteIa })
+    .catch(IA_PREFERIDA_INICIAL),
   /** El frente elegido en la Bandeja de cada proyecto (R-55), por ruta (`''`, el núcleo); uno roto se descarta solo. */
   filtrosBandeja: z.record(z.string(), z.string().max(200).optional().catch(undefined)).catch({}),
   /** Las preguntas plegadas en la Bandeja de cada proyecto (R-104), por ruta; una lista rota se descarta sola. */
@@ -226,6 +231,7 @@ const PREDETERMINADA: Config = {
   temaPropio: false,
   pestanas: [],
   ajustesIa: {},
+  iaPreferida: IA_PREFERIDA_INICIAL,
   filtrosBandeja: {},
   qPlegadas: {},
   abierto: null,
@@ -264,6 +270,7 @@ export function preferenciasDe(c: Config): Preferencias {
     ajustesIa: Object.fromEntries(
       Object.entries(c.ajustesIa).filter((e): e is [string, z.infer<typeof AjusteIa>] => e[1] !== undefined),
     ),
+    iaPreferida: c.iaPreferida,
     filtrosBandeja: Object.fromEntries(
       Object.entries(c.filtrosBandeja).filter((e): e is [string, string] => e[1] !== undefined),
     ),

@@ -41,16 +41,25 @@ import { CITA_DEMO } from '../../../compartido/demo-pedidos'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
   ajusteParaAbrir,
+  ajustePreferido,
   CONTEXTO_ALTO,
   type ConversacionAnterior,
   type Entrada,
   esDeCodex,
   type FichaSesion,
+  modelosDelMotor,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
 import { type EnCola, pedidoDe, textoAlEditar } from '../../cola'
-import { type ConversacionVista, fichaDe, rutaTema, usarEstado, vistaDe } from '../../estado'
+import {
+  type ConversacionVista,
+  fichaDe,
+  rutaTema,
+  usarEstado,
+  vistaDe,
+  volverAlPreferido,
+} from '../../estado'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -1199,7 +1208,11 @@ export function Conversacion({
   // Y sin Claude Code, con Codex listo, va con Codex (T-228): la misma cuenta que hace Iridium al abrirla.
   const nuevaConCodex = usarEstado((s) =>
     esDeCodex(
-      ajusteParaAbrir(s.preferencias.ajustesIa[ruta] ?? { modelo: null, esfuerzo: null }, s.motor).modelo,
+      ajusteParaAbrir(
+        s.preferencias.ajustesIa[ruta] ??
+          ajustePreferido(s.preferencias.iaPreferida, modelosDelMotor(s.motor)),
+        s.motor,
+      ).modelo,
     ),
   )
   const idAbierta = pidioEnBlanco && ficha?.estado !== 'trabajando' ? null : (c?.id ?? null)
@@ -1309,9 +1322,14 @@ export function Conversacion({
     }
   }
   // Nueva deja el cursor en el campo para escribir de una (R-52).
-  const nueva = () => {
+  const abrirEnBlanco = () => {
     cambiarVista(ruta, { enBlanco: true })
     requestAnimationFrame(() => caja.current?.focus())
+  }
+  // Nueva vuelve al modelo preferido (T-229); elegir en el selector un modelo de la otra IA abre una con ese modelo.
+  const nueva = () => {
+    volverAlPreferido(usarEstado.getState(), ruta)
+    abrirEnBlanco()
   }
   // Las citas van al principio del mensaje (Q-182); sin nada escrito, salen solas.
   // Se puede mandar solo con adjuntos, sin texto (PA-2).
@@ -1972,7 +1990,7 @@ export function Conversacion({
           <ModeloYEsfuerzo
             ruta={ruta}
             conversacion={enBlanco ? null : (c?.id ?? null)}
-            alCambiarDeIa={nueva}
+            alCambiarDeIa={abrirEnBlanco}
           />
           {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} />}
           <div className="enviar">

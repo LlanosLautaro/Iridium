@@ -143,8 +143,13 @@ export interface Preferencias {
   temaPropio: boolean
   /** Los proyectos abiertos como pestañas, en orden (D-043): quedan aunque no trabajen. */
   pestanas: string[]
-  /** El modelo y el esfuerzo que eligió cada proyecto (C-58), por ruta. */
+  /**
+   * El modelo y el esfuerzo elegidos en el chat de cada proyecto (C-58), por ruta: valen para su conversación; Nueva
+   * los saca y la siguiente vuelve al preferido (T-229).
+   */
   ajustesIa: Record<string, AjusteIa>
+  /** La IA y el modelo preferidos de cada una (T-229), en Ajustes › IA: con ellos arrancan los chats y el avance solo. */
+  iaPreferida: IaPreferida
   /** El frente elegido en la Bandeja de entrada de cada proyecto (R-55), por ruta; sin él, Todos. */
   filtrosBandeja: Record<string, string>
   /** Las preguntas que el usuario plegó en la Bandeja de cada proyecto (R-104), por ruta; las demás van abiertas. */
@@ -570,6 +575,40 @@ export function nombreDeVentana(minutos: number | null): string {
 export interface AjusteIa {
   modelo: string | null
   esfuerzo: Esfuerzo | null
+}
+
+/**
+ * La IA preferida y el modelo preferido de cada una (T-229, R-184): cada conversación nueva y el avance solo arrancan
+ * con el de la preferida; lo que se elige en el chat vale solo para esa conversación.
+ */
+export interface IaPreferida {
+  ia: 'claude' | 'codex'
+  claude: AjusteIa
+  codex: AjusteIa
+}
+
+export const IA_PREFERIDA_INICIAL: IaPreferida = {
+  ia: 'claude',
+  claude: { modelo: null, esfuerzo: null },
+  codex: { modelo: null, esfuerzo: null },
+}
+
+/**
+ * El ajuste preferido (T-229): el de la IA preferida; con Codex sin un modelo elegido o que hoy no se ofrece
+ * (`modelos`, los de la verificación; null mientras no se sabe), el de Claude.
+ */
+export function ajustePreferido(p: IaPreferida, modelos: readonly ModeloIa[] | null = null): AjusteIa {
+  const codex = p.codex.modelo
+  if (p.ia === 'codex' && esDeCodex(codex) && (!modelos || modelos.some((m) => m.id === codex)))
+    return p.codex
+  return p.claude
+}
+
+/** El esfuerzo preferido para un modelo (T-229): el que se eligió con él en Ajustes › IA, o null (el de siempre). */
+export function esfuerzoPreferido(p: IaPreferida, modelo: string | null): Esfuerzo | null {
+  if (p.claude.modelo === modelo) return p.claude.esfuerzo
+  if (p.codex.modelo === modelo) return p.codex.esfuerzo
+  return null
 }
 
 /** Una ventana de uso de la suscripción: cuánto se usó (0 a 100) y cuándo se libera (ms). */

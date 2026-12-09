@@ -438,3 +438,30 @@
   display: flex;
   gap: var(--esp-2);
 }
+
+/* Con qué empieza (T-229): la IA preferida y, debajo, el modelo y el esfuerzo preferidos de cada una */
+.ia-preferida .control {
+  gap: var(--esp-3);
+}
+.ia-preferida .eleccion {
+  flex-direction: row;
+  gap: var(--esp-5);
+}
+.ia-preferida .filas-preferida {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+}
+.ia-preferida .rot {
+  color: var(--texto-2);
+}
+.ia-preferida .fila-cond {
+  display: flex;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.ia-preferida .fila-cond > select {
+  flex: 1 1 0;
+  min-width: 0;
+}
