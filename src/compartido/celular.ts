@@ -59,6 +59,16 @@ export interface ProyectoCelular {
   archivado: boolean
   /** El paso que el avance solo trabaja ahora en el proyecto («la migración de los paquetes»); null si ninguno. */
   avanza: string | null
+  /**
+   * El ícono de la ficha, achicado para el celular (`data:`); null sin ícono, y se muestra la inicial (T-241). Una PC
+   * de antes no lo manda.
+   */
+  icono?: string | null
+  /**
+   * Cuántas IA tuyas trabajan ahora en el proyecto: su chat y sus copias en paralelo, sin el avance solo (T-240). Una
+   * PC de antes no lo manda.
+   */
+  trabajando?: number
 }
 
 /**

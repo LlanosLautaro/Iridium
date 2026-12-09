@@ -1218,3 +1218,11 @@ Evaluada el 2026-12-08: el armado solo espera a que no haya cambios a medias en 
 ## T-239 — Mascotas que se mueven según lo que hace la IA
 Estado: en curso · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
 Como las mascotas de Codex: una mascota animada junto al turno de la IA que cambia de animación según lo que está haciendo (leyendo, usando la consola, editando, pensando). Se gasta uso una sola vez para crear la mascota personalizada; después solo se reproducen sus animaciones según el paso del turno, sin IA. No aporta valor de fondo: hace la app más amigable. Pediste abrirlo como frente (R-193).
+
+## T-240 — Mostrar en el celular los proyectos que estén trabajando, esto es un indicador en sus cards
+Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
+Hecho el 2026-12-09: cada fila de Proyectos en el celular dice en verde «Trabajando» (o «2 trabajando» con copias en paralelo) mientras una IA tuya trabaja en el proyecto, como la tarjeta de la PC; lo del avance solo sigue con su «Avanza solo». El celular abierto se entera solo cuando una empieza o termina. App 0.8.0.
+
+## T-241 — Ni se ven los iconos de los proyectos en el celular
+Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
+Hecho el 2026-12-09: la PC no le mandaba el ícono al celular, solo la inicial. Ahora manda el de la ficha achicado (96 px; un SVG chico, tal cual) y la fila lo muestra como la tarjeta de la PC; sin ícono, sigue la inicial. App 0.8.0.

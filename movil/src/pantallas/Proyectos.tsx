@@ -1,6 +1,7 @@
 // Proyectos (maqueta `movil-inicio`): la grilla de la PC, una fila por proyecto con su hito o frente, cuántas
-// preguntas te esperan (en naranja si alguna frena) y, en verde con el robot, lo que avanza solo ahora. Sin la PC, lo
-// último visto con su hora y Reintentar.
+// preguntas te esperan (en naranja si alguna frena), en verde «Trabajando» si una IA tuya trabaja ahí (T-240) y, con
+// el robot, lo que avanza solo ahora. El logo es el ícono de la ficha (T-241) o la inicial. Sin la PC, lo último visto
+// con su hora y Reintentar.
 import type { ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import type { ReactNode } from 'react'
@@ -43,13 +44,20 @@ export function Proyectos({
           <ul className="proyectos">
             {visibles.map((p) => {
               const cuenta = p.preguntas.sinResponder
+              const trabajan = p.trabajando ?? 0
               return (
                 <li key={p.id}>
                   <button type="button" className="proy" onClick={() => alAbrir(p)}>
-                    <span className="logo">{p.inicial}</span>
+                    <span className="logo">{p.icono ? <img src={p.icono} alt="" /> : p.inicial}</span>
                     <span className="cuerpo-p">
                       <span className="nombre">{p.nombre}</span>
                       {p.detalle && <span className="linea">{p.detalle}</span>}
+                      {trabajan > 0 && (
+                        <span className="senal verde trabaja">
+                          <Icono nombre="sync" gira />
+                          <span>{trabajan === 1 ? 'Trabajando' : `${trabajan} trabajando`}</span>
+                        </span>
+                      )}
                       {p.avanza && (
                         <span className="senal verde avanza">
                           <Icono nombre="robot" />

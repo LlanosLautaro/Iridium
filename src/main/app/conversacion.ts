@@ -868,6 +868,16 @@ export class Conversaciones {
       .map((p) => ({ proyecto: this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta, paso: p.pasoAvance ?? '' }))
   }
 
+  /**
+   * Las IA tuyas que trabajan ahora (la tarjeta dice «Trabajando»), sin los pasos del avance solo: el proyecto de cada
+   * una, el de la carpeta o el de su copia en paralelo. Para el celular (T-240).
+   */
+  trabajandoTuyas(): string[] {
+    return [...this.proyectos.values()]
+      .filter((p) => this.trabajando(p) && p.pasoAvance === null)
+      .map((p) => this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta)
+  }
+
   /** Cuántas trabajan o esperan lo que dejaron de fondo (apagar al terminar, T-134). */
   ocupadas(): number {
     return [...this.proyectos.values()].filter((p) => this.trabajando(p) || p.fondo.length > 0).length

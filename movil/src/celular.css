@@ -234,6 +234,13 @@ ul {
   color: var(--texto-2);
   flex: none;
   font: var(--estilo-rotulo);
+  overflow: hidden;
+}
+/* El ícono de la ficha (T-241), como en la tarjeta de la PC. */
+.proy .logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .proy .cuerpo-p {
   flex: 1;
@@ -256,7 +263,8 @@ ul {
   white-space: nowrap;
 }
 /* Lo que avanza solo (`movil-inicio`): la marca de la fila se corta con «…» y Avanzó solo, un paso por renglón. */
-.proy .avanza {
+.proy .avanza,
+.proy .trabaja {
   max-width: 100%;
   margin-top: 2px;
 }

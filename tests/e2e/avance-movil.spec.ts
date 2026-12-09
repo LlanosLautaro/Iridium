@@ -50,6 +50,11 @@ const renglon = (
   avance: { frente: 'paquetes', texto },
 })
 
+/** El ícono de Beta (T-241): un círculo violeta. */
+const ICONO = `data:image/svg+xml;base64,${Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#8b5cf6"/></svg>',
+).toString('base64')}`
+
 let dir: string
 /** La app armada; se sirve como `http://localhost/`, la misma página que dentro del APK. */
 let dist: string
@@ -100,7 +105,7 @@ test.beforeEach(async () => {
           },
           preguntas: { sinResponder: 2, frenan: 1, respondidas: 0 },
         }),
-        tarjeta('Beta', { preguntas: { sinResponder: 1, frenan: 0, respondidas: 0 } }),
+        tarjeta('Beta', { preguntas: { sinResponder: 1, frenan: 0, respondidas: 0 }, icono: ICONO }),
         tarjeta('Gamma, un proyecto con un nombre bastante largo'),
       ],
       iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
@@ -124,7 +129,11 @@ test.beforeEach(async () => {
         renglon(hoyA(14, 0), 'La migración de los paquetes', 'trabajando'),
       ],
       ahora: Date.now(),
+      // En Beta trabaja una IA tuya (T-240).
+      tuyas: ['C:\\Proyectos\\Beta'],
     }),
+    // El ícono de Beta va tal cual: achicarlo es de Electron (T-241).
+    achicarIcono: (icono) => icono,
     alCambio: (_e: EstadoCelular) => {},
     registrar: () => {},
   })
@@ -172,6 +181,12 @@ test('cada fila dice lo que avanza solo y un proyecto, lo que avanzó hoy', asyn
   await expect(pagina.getByText('Avanza solo: La migración de los paquetes')).toBeVisible()
   await expect(pagina.locator('.proy .avanza')).toHaveCount(2)
   await expect(pagina.getByRole('button', { name: /Beta/ }).locator('.avanza')).toHaveCount(0)
+  // Beta, con su ícono en vez de la inicial y «Trabajando» (T-240, T-241); los otros, con la inicial y sin la señal.
+  const beta = pagina.getByRole('button', { name: /Beta/ })
+  await expect(beta.locator('.logo img')).toHaveAttribute('src', ICONO)
+  await expect(beta.locator('.trabaja')).toHaveText('Trabajando')
+  await expect(pagina.locator('.proy .trabaja')).toHaveCount(1)
+  await expect(pagina.getByRole('button', { name: /Alfa/ }).locator('.logo')).toHaveText('Al')
   // Lo largo no se sale de la fila: se corta con «…».
   const larga = pagina.locator('.proy .avanza > span').nth(1)
   const { ancho, entero } = await larga.evaluate((el) => ({ ancho: el.clientWidth, entero: el.scrollWidth }))

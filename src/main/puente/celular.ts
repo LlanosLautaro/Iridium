@@ -109,6 +109,10 @@ export interface DependenciasCelular {
   anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoIdea>
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
+  /**
+   * Achica el ícono de un proyecto para el celular (T-241); null si no se puede. Sin esto, la fila muestra la inicial.
+   */
+  achicarIcono?: (icono: string) => string | null
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
@@ -172,6 +176,8 @@ export class Celular {
   private quitado = false
   /** Los últimos envíos (respuestas e ideas) por su identificador, con lo que se contestó. */
   private readonly hechos = new Map<string, Promise<unknown>>()
+  /** Los íconos ya achicados, por proyecto: se rehacen solo si cambia el de la ficha. */
+  private readonly iconos = new Map<string, { de: string; chico: string | null }>()
   private readonly reloj: () => number
   private readonly azar: (n: number) => Uint8Array
 
@@ -431,6 +437,22 @@ export class Celular {
     return (lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)) || null
   }
 
+  /** El ícono achicado de un proyecto, guardado mientras el de la ficha no cambie (T-241). */
+  private readonly icono = (ruta: string, icono: string): string | null => {
+    const achicar = this.d.achicarIcono
+    if (!achicar) return null
+    const visto = this.iconos.get(ruta)
+    if (visto?.de === icono) return visto.chico
+    let chico: string | null = null
+    try {
+      chico = achicar(icono)
+    } catch (e) {
+      this.d.registrar(`Celular: no se pudo achicar un ícono: ${e instanceof Error ? e.message : String(e)}`)
+    }
+    this.iconos.set(ruta, { de: icono, chico })
+    return chico
+  }
+
   /** Lo que avanza solo; si no se pudo leer, nada (la grilla se muestra igual). */
   private async avance(): Promise<AvanceParaCelular> {
     if (!this.d.avance) return SIN_AVANCE
@@ -561,13 +583,13 @@ export class Celular {
       app: async () => (await this.d.app?.leer()) ?? null,
       proyectos: async () => {
         const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])
-        return proyectosCelular(lista, a)
+        return proyectosCelular(lista, a, this.icono)
       },
       proyecto: async (id) => {
         const t = await this.tarjeta(id)
         if (!t) return null
         const [p, a] = await Promise.all([this.d.preguntas(t.ruta), this.avance()])
-        return proyectoAbierto(t, p, a)
+        return proyectoAbierto(t, p, a, this.icono)
       },
       bandeja: async () => {
         const lista = await this.d.proyectos()

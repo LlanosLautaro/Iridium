@@ -40,6 +40,11 @@ export interface AvanceParaCelular {
   vivos: { proyecto: string; paso: string }[]
   renglones: RenglonArranqueVista[]
   ahora: number
+  /**
+   * Las IA tuyas que trabajan ahora (`Conversaciones.trabajandoTuyas`), una entrada por cada una con su proyecto: el
+   * de la carpeta o, en una copia en paralelo, el de la copia (T-240). Sin el avance solo, que va en `vivos`.
+   */
+  tuyas?: string[]
 }
 
 /** Sin el avance solo (las pruebas viejas, o si no se pudo leer): nada avanza. */
@@ -88,7 +93,42 @@ export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
   return [...enCurso, ...hechos]
 }
 
-export function proyectoCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_AVANCE): ProyectoCelular {
+/**
+ * El ícono de la ficha para el celular (T-241): lo achica quien arma la respuesta (la PC lo tiene hasta en 512 KB);
+ * sin quien lo achique, ninguno.
+ */
+export type IconoParaCelular = (ruta: string, icono: string) => string | null
+
+/** El lado del ícono en el celular: el logo de la fila mide 40 px; el doble se ve nítido en una pantalla densa. */
+export const LADO_ICONO_CELULAR = 96
+
+/** Un ícono que no se puede achicar (SVG, o uno que Electron no lee) viaja tal cual solo hasta este tamaño. */
+export const MAX_ICONO_CELULAR = 48 * 1024
+
+/**
+ * El ícono de la ficha (`data:`) listo para el celular: una imagen se achica a PNG de `LADO_ICONO_CELULAR`; un SVG, o
+ * una que no se pudo achicar, va tal cual si es chica; si no, null (la fila muestra la inicial).
+ */
+export function iconoAchicado(
+  icono: string,
+  achicar: (bytes: Buffer, lado: number) => Buffer | null,
+): string | null {
+  const m = /^data:([^;,]+);base64,(.*)$/s.exec(icono)
+  if (!m) return null
+  const [, tipo = '', datos = ''] = m
+  const bytes = Buffer.from(datos, 'base64')
+  if (tipo !== 'image/svg+xml') {
+    const chico = achicar(bytes, LADO_ICONO_CELULAR)
+    if (chico && chico.length > 0) return `data:image/png;base64,${chico.toString('base64')}`
+  }
+  return bytes.length <= MAX_ICONO_CELULAR ? icono : null
+}
+
+export function proyectoCelular(
+  t: TarjetaProyecto,
+  a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
+): ProyectoCelular {
   return {
     id: idDeProyecto(t.ruta),
     nombre: t.nombre,
@@ -98,6 +138,8 @@ export function proyectoCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_A
     preguntas: { sinResponder: t.preguntas.sinResponder, frenan: t.preguntas.frenan },
     archivado: t.archivado,
     avanza: avanzaEn(t.ruta, a),
+    icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
+    trabajando: (a.tuyas ?? []).filter((r) => r === t.ruta).length,
   }
 }
 
@@ -109,10 +151,11 @@ export function proyectoAbierto(
   t: TarjetaProyecto,
   p: PendientesProyecto,
   a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
 ): ProyectoAbierto {
   const pendientes = p.tipo === 'ok' ? p.pendientes : []
   return {
-    proyecto: proyectoCelular(t, a),
+    proyecto: proyectoCelular(t, a, icono),
     proximoPaso: t.hito?.proximoPaso ?? null,
     preguntas: pendientes.filter(seMuestra).map((q) => ({
       codigo: q.codigo,
@@ -127,8 +170,12 @@ export function proyectoAbierto(
 }
 
 /** La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. */
-export function proyectosCelular(lista: ListaProyectos, a: AvanceParaCelular = SIN_AVANCE): ProyectosCelular {
-  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a)) : [] }
+export function proyectosCelular(
+  lista: ListaProyectos,
+  a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
+): ProyectosCelular {
+  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a, icono)) : [] }
 }
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }

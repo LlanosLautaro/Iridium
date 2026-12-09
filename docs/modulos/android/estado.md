@@ -1,9 +1,9 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-09
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**Los íconos y «Trabajando» en Proyectos (2026-12-09, T-240, T-241):** la PC manda el ícono de cada ficha achicado (96 px; un SVG chico, tal cual) y cuántas IA tuyas trabajan en el proyecto, sin el avance solo; la fila muestra el ícono en vez de la inicial y «Trabajando» en verde, y el celular abierto vuelve a pedir la lista cuando una empieza o termina. Una PC de antes no manda ninguno de los dos y la fila queda como antes. App 0.8.0, publicada en la PC; lo probás en Q-470.
 **El celular le cuenta sus errores a la PC (2026-12-07, avance solo, T-226):** lo que falla en la app (una versión que no se pudo bajar, algo que la PC no aceptó, una pantalla que se rompió o un error que nadie atrapó) queda guardado en el celular (los últimos 20) y sale hacia la PC en cuanto responde. La PC lo anota en su registro del día con la versión, el celular, en qué parte pasó, el motivo y el detalle técnico; si pasó sin la PC, dice a qué hora. Que la PC no responda no cuenta como error. Solo del celular emparejado, hasta 16 KB cada uno y 30 por hora (más, se avisa una vez y no se anotan); nunca lo escrito en una respuesta o una idea. App 0.7.0, publicada en la PC: se ofrece sola al abrir la app, después de actualizar Iridium (una Iridium de antes no conoce el pedido y la app descarta lo guardado). Sin prueba tuya: se confirma la próxima vez que algo falle y la IA lo lea en el registro.
 **Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, confirmada con el uso el 2026-12-07). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
@@ -55,6 +56,8 @@
 - [x] Probar en tu celular que encuentra la PC sola (Q-443)
 - [x] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, D-308)
 - [x] Probar en tu celular que habla cifrado con la PC (Q-444)
+- [x] Los íconos de los proyectos y «Trabajando» en cada fila (T-240, T-241)
+- [ ] Probar en tu celular los íconos y «Trabajando» (Q-470)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)

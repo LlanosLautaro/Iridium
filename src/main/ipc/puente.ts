@@ -49,6 +49,7 @@ import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
 import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
+import { iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
 import { Conversaciones } from '../app/conversacion'
@@ -748,7 +749,11 @@ export function registrarPuente(s: Servicios): Puente {
           vivos: conversaciones.avanzando(),
           renglones: (await arranque.estado()).semana,
           ahora: Date.now(),
+          tuyas: conversaciones.trabajandoTuyas(),
         }),
+        // El ícono de cada proyecto, achicado: la PC lo tiene hasta en 512 KB (T-241).
+        achicarIcono: (icono) =>
+          iconoAchicado(icono, (bytes, lado) => s.fotos.imagenes.achicar(bytes, lado, 'png')),
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })
@@ -992,6 +997,8 @@ export function registrarPuente(s: Servicios): Puente {
     cerrado.poner(armado, alTerminar !== true)
   })
 
+  /** Las IA tuyas que trabajaban la última vez que se le avisó al celular (T-240). */
+  let trabajandoEnCelular = ''
   const conversaciones = new Conversaciones({
     motor: s.motor,
     registro: s.sesiones,
@@ -1039,6 +1046,12 @@ export function registrarPuente(s: Servicios): Puente {
       if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
       apagado.revisar()
       cerrado.revisar()
+      // El celular abierto vuelve a pedir los proyectos si una IA tuya empezó o terminó (su «Trabajando», T-240).
+      const tuyas = conversaciones.trabajandoTuyas().sort().join('|')
+      if (tuyas !== trabajandoEnCelular) {
+        trabajandoEnCelular = tuyas
+        celular?.avisar({ que: 'proyectos' })
+      }
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
     // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
