@@ -200,6 +200,16 @@ describe('el control (OR-2)', () => {
     )
   })
 
+  it('una opción con su letra dos veces, como dejó anotar_pregunta en R-188', () => {
+    const repetida = ESTADO_BIEN.replace(
+      'A) Lista (recomendada) · B) Grilla',
+      'A) A) Lista (recomendada) · B) B) Grilla',
+    )
+    expect(reglas(archivos({}, repetida))).toContain(
+      'preguntas: Q-3: la opción A lleva su letra dos veces: «A) A) …»',
+    )
+  })
+
   it('un tipo o un frente que no existen', () => {
     const estado = ESTADO_BIEN.replace('Tipo: decisión · frena', 'Tipo: urgente · frena · Frente: Diseño')
     const r = reglas(archivos({}, estado))

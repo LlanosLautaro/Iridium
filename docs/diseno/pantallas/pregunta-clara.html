@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Una pregunta que se entiende sola</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* La tarjeta de una pregunta, como en la Bandeja de hoy (bandeja.html y pregunta-citas.html). */
+  .pregunta { display: flex; flex-direction: column; gap: var(--esp-3); padding: var(--esp-5) 0; min-width: 0; }
+  .pregunta + .pregunta { border-top: 1px solid var(--borde); }
+  .pregunta .cab-q { display: flex; align-items: baseline; gap: var(--esp-3); }
+  .pregunta .cab-q .derecha { margin-left: auto; }
+  .pregunta h3 { margin: 0; font-size: var(--tam-titulo); font-weight: 600; line-height: 1.35; }
+  .pregunta .titulo-q { all: unset; display: flex; align-items: baseline; gap: var(--esp-2); cursor: pointer; }
+  .pregunta .titulo-q .ic { flex: none; color: var(--texto-3); transform: rotate(90deg); align-self: center; }
+  .pregunta .cuerpo-q { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .pregunta .detalles { align-self: flex-start; margin-left: calc(-1 * var(--esp-2)); }
+  .pregunta .detalles[aria-expanded="true"] .ic { transform: rotate(90deg); }
+  .pregunta .contexto { margin: 0; }
+  .opciones .fila { align-items: flex-start; padding-block: var(--esp-2); gap: var(--esp-2); }
+  .opciones .letra { flex: none; min-width: 2.5ch; font: var(--estilo-codigo); color: var(--texto-2); line-height: 1.5; }
+  .opciones .texto { flex: 1; line-height: 1.5; }
+  .opciones .estrella { color: var(--recomendada); }
+  .casillas .fila { align-items: flex-start; padding-block: var(--esp-2); }
+  .casillas .fila .casilla { flex: 1; line-height: 1.5; }
+  .casillas .fila .campo { width: 220px; flex: none; }
+  .pie-q { display: flex; align-items: center; gap: var(--esp-3); justify-content: flex-end; }
+  .pie-q .campo { flex: 1; }
+  /* Las citas de hoy: una línea gris a la izquierda y el texto entero (src/renderer/estilos/pendientes.css). */
+  .cita { display: flex; flex-direction: column; gap: var(--esp-1); padding-left: var(--esp-3); border-left: 2px solid var(--borde-fuerte); }
+  .cab-cita { display: flex; align-items: baseline; gap: var(--esp-2); }
+  .cab-cita .ref { flex: none; white-space: nowrap; font: var(--estilo-codigo); color: var(--texto-2); }
+  .cab-cita .nombre { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .cab-cita .boton { margin-left: auto; flex: none; }
+  .cita ul { margin: 0; padding-left: var(--esp-5); }
+
+  /* La comparación: hoy y con la propuesta, una al lado de la otra. */
+  .comparar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-6); align-items: start; }
+  .comparar > section { min-width: 0; }
+  .rotulo-lado { font: var(--estilo-rotulo); color: var(--texto-2); margin: 0 0 var(--esp-1); display: flex; gap: var(--esp-2); align-items: baseline; }
+  .rotulo-lado .senal { font-weight: 400; }
+  .notas-lado { margin: var(--esp-2) 0 0; padding-left: var(--esp-5); font: var(--estilo-meta); color: var(--texto-3); }
+
+  /* Lo nuevo (T-235). Al construirlo pasa a ser una pieza del sistema. */
+  /* «Qué se decide»: la línea Decide:, en el blanco del texto, con su rótulo chico arriba. */
+  .decide { display: flex; flex-direction: column; gap: var(--esp-1); max-width: var(--ancho-lectura); }
+  .decide .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); }
+  .decide p { margin: 0; font: var(--estilo-lectura); color: var(--texto); }
+  /* Cada opción con lo que cambia debajo, en gris. */
+  .opciones .cambia { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-2); }
+  /* Lo citado, una línea por cita: su código, su título y Ver; nada se despliega. */
+  .citas-linea { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .citas-linea .cab-cita { padding-left: var(--esp-3); border-left: 2px solid var(--borde-fuerte); }
+  .contenido.ancho { max-width: 1240px; margin-inline: auto; }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="bandeja">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Bandeja de entrada <span class="cuenta frena">2</span></h1></div>
+  </header>
+  <div class="contenido ancho">
+
+    <!-- 1 · La misma decisión de R-188, hoy y con la propuesta (A: Decide: y las opciones con lo que cambia). -->
+    <h2 class="bloque-titulo">Una aprobación, hoy y con la propuesta</h2>
+    <div class="comparar">
+      <section aria-label="Hoy">
+        <p class="rotulo-lado">Hoy <span class="senal">como en la captura de R-188</span></p>
+        <article class="pregunta">
+          <div class="cab-q"><span class="cuenta">Q-7</span><span class="senal">decisión</span><span class="senal ambar">Frena</span><span class="senal derecha">Alfa</span></div>
+          <h3><button class="titulo-q"><i data-ic="derecha"></i>¿Va así la definición de Alfa?</button></h3>
+          <div class="cuerpo-q">
+            <button class="boton sin-fondo chico detalles" aria-expanded="true"><i data-ic="derecha"></i>Ocultar detalles</button>
+            <div class="texto-doc conversacion contexto"><p>Con tus respuestas (D-29) la IA escribió qué hace la primera versión: fichas con su propio mundo (ligadas o no a un personaje, varias por personaje), chat con otra respuesta, editar y seguir, historias con uno o varios personajes, y el modelo en la PC. Importar tarjetas quedó como Should, no en lo primero. Detalle en <code>modulos/alfa/definicion.md</code>.</p></div>
+            <div class="cita">
+              <div class="cab-cita"><span class="ref">D-29</span><span class="nombre">Alfa: chat e historias juntos desde la primera versión, solo IA local y el mundo dentro de cada ficha</span><button class="boton sin-fondo chico">Ver entero</button></div>
+              <div class="texto-doc conversacion">
+                <ul><li><b>Fecha:</b> 2026-12-08</li><li><b>Ámbito:</b> Alfa</li><li><b>Hito o paso:</b> Alfa, 1 (Q-3 a Q-5)</li><li><b>Estado:</b> vigente</li></ul>
+                <p><b>Contexto:</b> El borrador de la propuesta dejaba tres elecciones: qué va primero (Q-3), qué IA se usa (Q-4) y si el mundo va como un texto propio (Q-5).</p>
+                <p><b>Opciones consideradas:</b></p>
+                <ol><li>Q-3: A) primero el chat (recomendada) · B) primero historias · C) las dos juntas</li><li>Q-4: A) solo IA local (recomendada) · B) local y nube · C) local ahora, nube como idea</li><li>Q-5: A) un texto por mundo (recomendada) · B) después · C) el mundo va dentro de cada ficha</li></ol>
+              </div>
+            </div>
+            <div class="cita"><div class="cab-cita"><span class="ref">modulos/alfa/definicion.md</span><button class="boton sin-fondo chico">Ver entero</button></div></div>
+            <div class="filas con-lineas opciones">
+              <label class="fila"><input type="radio" name="hoy"><span class="letra">A)</span><span class="texto">A) Va así: seguir con la investigación y la UX (es lo que elegiste y lo demás espera a que se use) <span class="senal"><i data-ic="ok" class="estrella"></i> recomendada</span></span></label>
+              <label class="fila"><input type="radio" name="hoy"><span class="letra">B)</span><span class="texto">B) Va, pero importar tarjetas entra desde la primera versión (para no escribir las fichas de cero)</span></label>
+              <label class="fila"><input type="radio" name="hoy"><span class="letra">C)</span><span class="texto">C) Va, sumando o sacando algo (contalo en Otro)</span></label>
+              <label class="fila"><input type="radio" name="hoy"><span class="letra">Otro</span><span class="texto"><input class="campo chico" placeholder="Cuéntalo con tus palabras"></span></label>
+            </div>
+            <div class="pie-q"><input class="campo" placeholder="Nota (opcional)"><button class="boton principal">Enviar</button></div>
+          </div>
+        </article>
+        <ul class="notas-lado">
+          <li>El título no dice qué se elige.</li>
+          <li>Lo más grande es D-29, lo que ya elegiste.</li>
+          <li>Lo que se aprueba está plegado en otro documento.</li>
+          <li>Las opciones no dicen qué cambia; C repite Otro.</li>
+        </ul>
+      </section>
+
+      <section aria-label="Con la propuesta">
+        <p class="rotulo-lado">Con la propuesta <span class="senal">A: Decide: y lo que cambia</span></p>
+        <article class="pregunta">
+          <div class="cab-q"><span class="cuenta">Q-7</span><span class="senal">decisión</span><span class="senal ambar">Frena</span><span class="senal derecha">Alfa</span></div>
+          <h3><button class="titulo-q"><i data-ic="derecha"></i>¿La primera versión trae importar tarjetas o espera?</button></h3>
+          <div class="cuerpo-q">
+            <div class="decide">
+              <span class="rotulo">Qué se decide</span>
+              <p>Si importar tarjetas de otro programa entra en la primera versión. Lo demás de la definición ya lo elegiste (D-29); esto es lo único que agregué. Mientras no contestes, la investigación espera.</p>
+            </div>
+            <div class="filas con-lineas opciones">
+              <label class="fila"><input type="radio" name="nueva"><span class="letra">A)</span><span class="texto">Espera <span class="senal"><i data-ic="ok" class="estrella"></i> recomendada: lo demás no lo necesita</span><span class="cambia">Sigo con la investigación y la UX. Las fichas se escriben a mano hasta que se use.</span></span></label>
+              <label class="fila"><input type="radio" name="nueva"><span class="letra">B)</span><span class="texto">Entra ahora<span class="cambia">La primera versión tarda una iteración más. No escribís las fichas de cero.</span></span></label>
+              <label class="fila"><input type="radio" name="nueva"><span class="letra">Otro</span><span class="texto"><input class="campo chico" placeholder="Cuéntalo con tus palabras"></span></label>
+            </div>
+            <button class="boton sin-fondo chico detalles" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto y 2 citas</button>
+            <div class="citas-linea" hidden>
+              <div class="cab-cita"><span class="ref">D-29</span><span class="nombre">Alfa: chat e historias juntos, solo IA local y el mundo dentro de cada ficha</span><button class="boton sin-fondo chico">Ver</button></div>
+              <div class="cab-cita"><span class="ref">modulos/alfa/definicion.md</span><span class="nombre">La definición de la primera versión</span><button class="boton sin-fondo chico">Ver</button></div>
+            </div>
+            <div class="pie-q"><input class="campo" placeholder="Nota (opcional)"><button class="boton principal">Enviar</button></div>
+          </div>
+        </article>
+        <ul class="notas-lado">
+          <li>El título nombra lo que se elige.</li>
+          <li>«Qué se decide» va arriba, en el blanco: lo nuevo y qué frena.</li>
+          <li>Cada opción dice qué pasa después, en gris.</li>
+          <li>Lo citado, plegado y en una línea cada cosa (abierto, abajo).</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 2 · Lo citado, abierto: una línea por cita, sin desplegar la D-n con sus campos. -->
+    <h2 class="bloque-titulo" style="margin-top: var(--esp-6)">Lo citado, abierto</h2>
+    <div class="comparar">
+      <section aria-label="Mostrar detalles abierto">
+        <article class="pregunta">
+          <div class="cuerpo-q">
+            <button class="boton sin-fondo chico detalles" aria-expanded="true"><i data-ic="derecha"></i>Ocultar detalles</button>
+            <div class="texto-doc conversacion contexto"><p>La definición está en <code>modulos/alfa/definicion.md</code>; importar quedó como Should.</p></div>
+            <div class="citas-linea">
+              <div class="cab-cita"><span class="ref">D-29</span><span class="nombre">Alfa: chat e historias juntos, solo IA local y el mundo dentro de cada ficha</span><button class="boton sin-fondo chico">Ver</button></div>
+              <div class="cab-cita"><span class="ref">modulos/alfa/definicion.md</span><span class="nombre">La definición de la primera versión</span><button class="boton sin-fondo chico">Ver</button></div>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section aria-label="Cómo lo escribe la IA">
+        <p class="rotulo-lado">Lo que escribe la IA</p>
+        <pre class="texto-doc" style="font: var(--estilo-codigo); color: var(--texto-2); white-space: pre-wrap; margin: 0">- **Q-7 — ¿La primera versión trae importar tarjetas o espera?**
+  Tipo: decisión · frena · Frente: Alfa
+  Decide: si importar tarjetas de otro programa entra en la
+  primera versión. Lo demás ya lo elegiste (D-29); esto es lo
+  único que agregué. Frena la investigación.
+  Contexto: la definición está en `modulos/alfa/definicion.md`;
+  importar quedó como Should.
+  Opciones:
+  A) Espera (recomendada: lo demás no lo necesita) — sigo con
+     la investigación y la UX; las fichas se escriben a mano
+  B) Entra ahora — la primera versión tarda una iteración más;
+     no escribís las fichas de cero</pre>
+      </section>
+    </div>
+
+    <!-- 3 · Una prueba que cierra algo: lleva Decide: arriba; sus casillas no cambian. -->
+    <h2 class="bloque-titulo" style="margin-top: var(--esp-6)">Una prueba que cierra algo</h2>
+    <div class="comparar">
+      <section aria-label="Prueba con la propuesta">
+        <article class="pregunta">
+          <div class="cab-q"><span class="cuenta">Q-8</span><span class="senal">prueba</span><span class="senal derecha">Beta</span></div>
+          <h3><button class="titulo-q"><i data-ic="derecha"></i>Probá exportar una ficha</button></h3>
+          <div class="cuerpo-q">
+            <div class="decide">
+              <span class="rotulo">Qué se decide</span>
+              <p>Si anda, el frente Beta cierra y entra con el próximo Armar; si algo falla, lo arreglo antes de cerrarlo.</p>
+            </div>
+            <div class="filas con-lineas casillas">
+              <div class="fila"><label class="casilla"><input type="checkbox"><span>En una ficha, <b>Exportar</b> guarda un archivo en Descargas</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
+              <div class="fila"><label class="casilla"><input type="checkbox"><span>Abrirlo en otra PC muestra la ficha con su imagen</span></label><input class="campo chico" placeholder="Nota, si falló"></div>
+            </div>
+            <button class="boton sin-fondo chico detalles" aria-expanded="false"><i data-ic="derecha"></i>Mostrar detalles · contexto</button>
+            <div class="pie-q"><button class="boton principal">Enviar</button></div>
+          </div>
+        </article>
+      </section>
+      <section aria-label="Notas de la prueba">
+        <ul class="notas-lado">
+          <li>Una prueba o una tarea no cambia: sus casillas ya dicen qué hacer.</li>
+          <li>Puede llevar <code>Decide:</code> cuando la prueba cierra algo, y va arriba igual.</li>
+          <li>En el celular va lo mismo: título, «Qué se decide», las opciones con lo que cambia y los detalles plegados.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

@@ -114,7 +114,7 @@ describe('anotar una pregunta', () => {
         frena: true,
         frente: 'galeria',
         contexto: 'La lista entra más;\nla grilla se ve mejor. Detalle: `04-ux.md` › Pantalla principal.',
-        opciones: [{ texto: 'Lista', recomendada: 'entra más' }, { texto: 'Grilla · con fotos' }],
+        opciones: [{ texto: 'Lista', recomendada: 'entra más' }, { texto: 'B) Grilla · con fotos' }],
       },
       deps(),
     )

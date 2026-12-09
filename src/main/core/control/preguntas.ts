@@ -124,6 +124,12 @@ function avisosDePregunta(
       const leidas = leerOpciones(opciones.texto.replace(/^\s*Opciones:\s*/, ''))
       if (leidas.length < 2) av(opciones.n, 'las opciones no se entienden: `A) … · B) …`')
       else if (!leidas.some((o) => o.recomendada)) av(opciones.n, 'falta marcar la opción (recomendada)')
+      const repetida = leidas.find((o) => o.texto.startsWith(`${o.letra})`))
+      if (repetida)
+        av(
+          opciones.n,
+          `la opción ${repetida.letra} lleva su letra dos veces: «${repetida.letra}) ${repetida.letra}) …»`,
+        )
     }
   }
   return avisos

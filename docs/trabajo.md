@@ -839,7 +839,7 @@ El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: 
 Hecho el 2026-12-06: las novedades de Iridium en Acerca de y las de cada proyecto en su barra, probadas en Q-421 y Q-428. Lo que muestran las de cada proyecto cambia en T-214 (lo mismo que «Mientras no estabas»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: pendiente · Frente: Orden · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
+Estado: pendiente · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
 
 ## T-162 — «Continuar» tarda en arrancar la IA
@@ -1199,8 +1199,9 @@ Estado: hecho · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
 
 ## T-235 — Frente nuevo: preguntas que se entienden solas
-Estado: pendiente · Fecha: 2026-12-08 · Origen: R-188 · Tamaño: mediano, sola
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
 Pedido del usuario en R-188: una Q-n de decisión en la Bandeja («¿Va así la definición de la Taberna?», Q-149 de otro proyecto) no se termina de entender: el Contexto remite a un documento, la decisión citada (D-n) ocupa la tarjeta con su Contexto y sus Opciones consideradas, y no queda claro qué se decide ni qué cambia con cada opción. Lo que la IA contesta al final del turno suele explicarlo mejor. Abrirlo como frente: la propuesta (qué tiene que mostrar la tarjeta de una pregunta para decidir sin abrir nada: qué se decide en una línea, qué cambia con cada opción, lo citado plegado; y cómo la IA escribe la Q-n para eso), con maquetas de la tarjeta y su Q-n para aprobarla. Construirlo toca el formato del framework, el lector, el control y la Bandeja en un mismo cambio (D-086). Se junta con T-222 (mostrar lo que cita la pregunta).
+Propuesta hecha el 2026-12-09, con el frente Preguntas abierto (D-323): `modulos/preguntas/propuesta.md` y la maqueta `diseno/pantallas/pregunta-clara.html`. De paso, la letra repetida de las opciones («A) A)») venía de `anotar_pregunta`; arreglada, con el control. Lo que sigue es construirlo (grande), cuando contestes Q-471.
 
 ## T-236 — Bajar al celular los APK de los proyectos
 Estado: nueva · Frente: Android · Idea: usuario · Fecha: 2026-12-08
@@ -1230,3 +1231,7 @@ Hecho el 2026-12-09: la PC no le mandaba el ícono al celular, solo la inicial. 
 ## T-242 — Capturas de Novedades y Acerca de con datos
 Estado: pendiente · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
 La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta de datos vacía: Novedades dice que la IA no avanzó sola, Acerca de no muestra versiones anteriores y Codex figura como «no respondió». Copiar a esa carpeta el registro del avance solo y las versiones abiertas (como `medir-arranque.ts --datos`), para que la próxima ronda las vea con contenido.
+
+## T-243 — Dos pruebas que no pasan el typecheck
+Estado: pendiente · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
+`pnpm typecheck` falla en dos pruebas ya commiteadas: `tests/e2e/d320-tauri.spec.ts` (la carpeta opcional puede llegar como undefined) y `tests/r192-ritmo-ultimo-dia.test.ts` (importa un .tsx y la configuración de tipos de las pruebas no tiene JSX). Visto el 2026-12-09 al cerrar T-235; no rompe la app.

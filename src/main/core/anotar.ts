@@ -91,7 +91,10 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
   const opciones: OpcionNueva[] = []
   for (const o of lista(args.opciones)) {
     const c = (o && typeof o === 'object' ? o : { texto: o }) as Record<string, unknown>
-    const ot = dato(texto(c.texto)).replace(/\s*\(recomendad[ao][^)]*\)/gi, '')
+    // La letra la pone Iridium: si la IA ya la escribió («A) Va así»), salía repetida en la Bandeja (R-188).
+    const ot = dato(texto(c.texto))
+      .replace(/\s*\(recomendad[ao][^)]*\)/gi, '')
+      .replace(/^[A-Z]\)\s*/, '')
     if (!ot) return { error: 'Cada opción lleva su «texto».' }
     const r = c.recomendada
     const porque =

@@ -246,6 +246,7 @@
 | D-320 | 2026-12-08 | Revisión | 10, a pedido del usuario | F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura | vigente |
 | D-321 | 2026-12-08 | Mascotas | 10 | Abrir el frente Mascotas | vigente |
 | D-322 | 2026-12-09 | general | 10, a pedido del usuario | Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron | vigente |
+| D-323 | 2026-12-09 | Preguntas | 10 | Abrir el frente Preguntas | vigente |
 
 ---
 
@@ -5480,3 +5481,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Va en la app y no en quien la abre: vale para las pruebas y herramientas que existen y para las que vengan, y funciona justo cuando el que la abrió ya no puede hacer nada.
 
 **Consecuencias:** Una prueba que necesite que la app sobreviva a quien la abrió pone `IRIDIUM_PADRE=no`. Si se cambia cómo se abre la app en las pruebas (sin Playwright), hay que pasarle `IRIDIUM_PADRE`. Por qué gastaban procesador una vez huérfanas no se llegó a medir (se cerraron antes); corrían una versión a medio hacer de R-190.
+
+## D-323 — Abrir el frente Preguntas
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-188 el usuario mostró una Q-n de decisión que no se entendía sin abrir otra cosa (el título no decía qué se elegía, la D-n citada ocupaba la tarjeta, las opciones no decían qué cambia) y pidió abrirlo como frente (T-235).
+
+**Decisión:** Se abre el frente Preguntas (sección): la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA. Empieza por la propuesta (`modulos/preguntas/propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`); T-161 (aprobar mostrando lo que se aprueba) pasa a este frente, y T-222 (lo citado a la vista) se junta con él.
+
+**Motivo:** Lo pidió el usuario; la Bandeja es lo que más usa y cada decisión que no se entiende la contesta a ciegas o tiene que salir a leer.
+
+**Consecuencias:** Construirlo cambia el formato de la Q-n en el framework, el lector, el control, anotar_pregunta, la Bandeja y el celular en un mismo cambio (D-086). Cómo lo escribe la IA lo elige el usuario en la Q-n de la propuesta.
