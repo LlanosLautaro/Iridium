@@ -243,6 +243,7 @@
 | D-317 | 2026-12-07 | OpenAI | 10 | Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex | vigente |
 | D-318 | 2026-12-08 | En paralelo | 10 | Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente | vigente |
 | D-319 | 2026-12-08 | Frentes | 10; frente Frentes, T-227 | Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex | vigente |
+| D-320 | 2026-12-08 | Revisión | 10, a pedido del usuario | F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura | vigente |
 
 ---
 
@@ -5423,3 +5424,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que Codex no herede la escala de Claude (D-310 › 4 lo evitaba) pero tampoco quede con los números fijos que frenan pasos que entran; y que cambiar de plan de Codex se recuerde como con Claude.
 
 **Consecuencias:** Los pasos de Codex de antes, sin plan, no cuentan para un plan de Codex conocido: con Codex se mide desde cero (hasta 3 pasos, 10/40/70 %). Si la cuenta gratis de Codex tiene una ventana larga (de días), un paso gasta poco de ella y pide poco libre: se mide en su propia escala. `core/tamanos.ts` › `planDeCodex`, `iaDelPlan`, `planParaMedir` y `gastoDeLosTamanos` con `ia`; `app/avance.ts` › `planCodex` y `reservasCodex`; `EstadoArranque.tamanosCodex`; pruebas en `t122-tamanos.test.ts`, `oa2-codex-solo.test.ts` y `fs1-avance.spec.ts`.
+
+## D-320 — F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Revisión
+- **Hito o paso:** 10, a pedido del usuario
+- **Estado:** vigente (amplía D-047, D-051 y D-073)
+
+**Contexto:** el usuario pidió F8 en las apps Tauri, «probablemente como un archivo de JS crudo que se pueda añadir tal cual al frontend y una adaptación del backend». En Windows, Tauri muestra la app con WebView2: no carga extensiones de Chrome ni Edge, no tiene la línea de Electron, y una página no puede hablarle al receptor de Iridium, que solo acepta el origen de la extensión (diseño técnico › Seguridad).
+
+**Opciones consideradas:**
+1. Un archivo de Rust que la app copia y suma con dos líneas (elegida): mete el selector en cada página con un script de arranque, atiende sus pedidos con un protocolo propio y se los pasa al receptor con el origen de la extensión, como el proceso principal de Electron (D-073); la captura la saca Iridium de la pantalla
+2. El JS en el frontend que habla directo con el receptor: obliga a aceptar el origen de la página (`http://localhost:1420`, `http://tauri.localhost`), que cualquier servidor de la PC puede tener, y no hay cómo capturar
+3. El JS en el frontend y comandos de Tauri en el backend: los comandos de un plugin piden permisos en `capabilities` y en `build.rs`; más líneas que tocar en cada app
+
+**Decisión:** (1) `extension/tauri/iridium_revision.rs` (va con la extensión a `%APPDATA%\Centro de Desarrollo\extension\tauri\`): la app lo copia a `src-tauri/src/` y suma `mod iridium_revision;` y `.plugin(iridium_revision::init())`. Sin dependencias, sin permisos, sin tocar el frontend. (2) Al abrir la app lee `tauri/revision.js` de esa carpeta (la página, el puente y el selector en uno, `extension/src/tauri.ts`) y lo mete en la ventana principal: el modo comentar se pone al día con Iridium sin recompilar la app. (3) El protocolo `iridium-revision` contesta solo a la página de la app (su origen) y pasa `/estado`, `/comentarios` y `/direcciones` al receptor con el origen de la extensión. (4) Captura: la página da el rectángulo, el archivo de Rust le suma la posición de la ventana y la escala de la pantalla y lo pide a Iridium con `POST /captura`; Iridium lo saca de la pantalla (`desktopCapturer`) y lo recorta. (5) El proyecto: en desarrollo, la carpeta `src-tauri` (de cuando se compiló); armada, la del programa, y Iridium pregunta una vez, como con una app Electron instalada. (6) La cola de lo que no llegó vive en el almacenamiento de la página; los borradores, mientras la ventana está abierta. (7) El selector pone sus estilos con una hoja construida y el CSSOM, para que una política de contenido estricta no lo deje sin estilos (también en la extensión, sin cambio a la vista). (8) La guía del framework (`07-construccion.md` › Revisión de Iridium) lo pide en las apps Tauri.
+
+**Motivo:** Es lo más cerca de «un archivo que se suma tal cual»: el JS no hace falta agregarlo al frontend, y sin el lado de Rust no hay forma segura de llegar a Iridium. El receptor no abre la puerta a ningún origen nuevo. Iridium ya sabe capturar la pantalla, y la app no suma bibliotecas.
+
+**Consecuencias:** Si la app tiene `app.security.csp`, necesita `http://iridium-revision.localhost` en `connect-src`. Con varias ventanas en una misma pantalla, la captura es lo que se ve en ese rectángulo (si otra ventana tapa la app, sale tapada). `POST /captura` es nuevo en el receptor (`compartido/revision.ts` › `PedidoCaptura`; `core/revision/pantalla.ts`; `infra/revision/pantalla.ts`). Pruebas: `tests/d320-tauri.test.ts` y `tests/e2e/d320-tauri.spec.ts`, con la app de prueba `tests/tauri-prueba` (corre solo con `IRIDIUM_TAURI_EXE`, porque compilarla tarda).

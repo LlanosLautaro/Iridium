@@ -80,3 +80,20 @@ export type RespuestaComentario =
       envio: 'enviado' | 'sin-sesion' | null
     }
   | { tipo: 'sin-proyecto'; proyectos: string[] }
+
+/**
+ * `POST /captura` (D-320): un rectángulo de la pantalla, en píxeles reales de Windows. Lo pide el ayudante de Tauri,
+ * que no tiene cómo capturar su propia ventana sin sumar bibliotecas a la app: la captura la saca Iridium.
+ */
+export const PedidoCaptura = z.object({
+  x: z.number().int().min(-100_000).max(100_000),
+  y: z.number().int().min(-100_000).max(100_000),
+  w: z.number().int().min(1).max(20_000),
+  h: z.number().int().min(1).max(20_000),
+})
+export type PedidoCaptura = z.infer<typeof PedidoCaptura>
+
+/** `POST /captura`: el PNG recortado (a lo sumo 1600 px de ancho) o null si no se pudo. */
+export interface RespuestaCaptura {
+  captura: string | null
+}

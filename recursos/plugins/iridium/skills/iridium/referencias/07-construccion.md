@@ -16,6 +16,7 @@
       .catch(() => {})
     ```
     Si la app filtra los pedidos de su sesión (`webRequest`), deja pasar `chrome-extension://lnjpddimnapkmhoggokbjkoleaanbfhd/` y `http://127.0.0.1:47321/`. Si su interfaz se sirve con un protocolo propio (no `file://` ni `localhost`) o muestra datos privados, la versión armada queda sin la línea hasta que el usuario lo decida.
+  - **App Tauri 2:** copia `%APPDATA%\Centro de Desarrollo\extension\tauri\iridium_revision.rs` a `src-tauri/src/` y suma dos líneas donde se arma la app (`lib.rs`, o `main.rs` si no hay): `mod iridium_revision;` arriba y `.plugin(iridium_revision::init())` en el `tauri::Builder`. No suma dependencias ni permisos ni toca el frontend: mete el modo comentar en la ventana y le pasa los comentarios a Iridium. Si la app tiene política de contenido (`app.security.csp`), suma `http://iridium-revision.localhost` a `connect-src`. En desarrollo, el comentario llega con archivo y línea si el frontend es React con Vite; en la versión armada, Iridium pregunta una vez de qué proyecto es. Si el archivo cambia (su `VERSION`), se vuelve a copiar.
   - **App web con servidor de desarrollo local** (Vite, React): no lleva nada; la extensión de Iridium la comenta en Edge o Chrome.
   - El detalle está en la documentación de Iridium (el módulo Revisión, su diseño técnico › Ayudante de Electron).
 

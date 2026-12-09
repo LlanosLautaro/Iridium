@@ -10,19 +10,23 @@ const raiz = fileURLToPath(new URL('..', import.meta.url))
 const salida = join(raiz, 'out', 'extension')
 
 await rm(salida, { recursive: true, force: true })
-for (const [nombre, entrada] of [
+const { version } = JSON.parse(await readFile(join(raiz, 'extension', 'manifest.json'), 'utf8'))
+for (const [nombre, entrada, carpeta = 'js'] of [
   ['pagina', 'extension/src/pagina.ts'],
   ['selector', 'extension/src/selector/index.ts'],
   ['sw', 'extension/src/sw.ts'],
   // Lo que el ayudante mete en una interfaz propia de una app Electron, donde la extensión no entra.
   ['inyectado', 'extension/src/inyectado.ts'],
+  // Lo que el ayudante de Tauri mete en cada página de la app (D-320): la página, el puente y el selector, en uno.
+  ['revision', 'extension/src/tauri.ts', 'tauri'],
 ]) {
   await build({
     configFile: false,
     root: raiz,
     logLevel: 'warn',
+    define: { __VERSION_EXTENSION__: JSON.stringify(version) },
     build: {
-      outDir: join(salida, 'js'),
+      outDir: join(salida, carpeta),
       emptyOutDir: false,
       minify: false,
       target: 'chrome120',
@@ -39,6 +43,8 @@ await cp(join(raiz, 'extension', 'manifest.json'), join(salida, 'manifest.json')
 await cp(join(raiz, 'extension', 'fuentes'), join(salida, 'fuentes'), { recursive: true })
 // El ayudante de Electron va tal cual: lo carga la línea de cada app con `import()`.
 await cp(join(raiz, 'extension', 'electron'), join(salida, 'electron'), { recursive: true })
+// El ayudante de Tauri: el archivo de Rust que cada app copia a su `src-tauri/src/` (D-320).
+await cp(join(raiz, 'extension', 'tauri'), join(salida, 'tauri'), { recursive: true })
 await cp(join(raiz, 'build', 'icon.png'), join(salida, 'icono.png'))
 
 // La marca de compilación: Iridium copia la extensión a su carpeta fija solo si cambió.

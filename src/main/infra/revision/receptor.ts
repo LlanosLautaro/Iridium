@@ -5,9 +5,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import {
   ID_EXTENSION,
   LIMITE_PEDIDO_BYTES,
+  PedidoCaptura,
   PedidoComentario,
   PedidoDireccion,
   PedidoEstado,
+  type RespuestaCaptura,
   type RespuestaComentario,
   type RespuestaEstado,
 } from '../../../compartido/revision'
@@ -16,6 +18,8 @@ export interface AtencionRevision {
   estado(direccion: string, version: string | null, carpeta?: string): Promise<RespuestaEstado>
   comentario(pedido: PedidoComentario): Promise<RespuestaComentario>
   direccion(pedido: PedidoDireccion): Promise<void>
+  /** Un rectángulo de la pantalla (el ayudante de Tauri, D-320); sin esto, `/captura` responde 404. */
+  captura?(rect: PedidoCaptura): Promise<RespuestaCaptura>
 }
 
 export interface Receptor {
@@ -93,6 +97,11 @@ export function arrancarReceptor(
         if (!pedido.success) throw new Rechazo(400, 'dirección mal formada')
         await atencion.direccion(pedido.data)
         return responder(res, 204)
+      }
+      if (req.method === 'POST' && url.pathname === '/captura' && atencion.captura) {
+        const pedido = PedidoCaptura.safeParse(await leerCuerpo(req))
+        if (!pedido.success) throw new Rechazo(400, 'rectángulo mal formado')
+        return responder(res, 200, await atencion.captura(pedido.data))
       }
       return responder(res, 404)
     } catch (e) {

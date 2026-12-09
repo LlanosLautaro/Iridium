@@ -100,12 +100,19 @@ function cargarLetras(): Promise<void> {
 // ---------- La capa: un elemento propio con un Shadow DOM cerrado ----------
 
 const anfitrion = document.createElement('iridium-revision')
-anfitrion.setAttribute(
-  'style',
-  'all: initial !important; position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; display: block !important;',
-)
+// Por el CSSOM y con una hoja construida, no con `style=` ni `<style>`: la política de contenido de una app (Tauri, D-320)
+// puede no dejar estilos escritos en la página, y estos no los frena.
+anfitrion.style.cssText =
+  'all: initial !important; position: fixed !important; inset: 0 !important; z-index: 2147483647 !important; pointer-events: none !important; display: block !important;'
 const sombra = anfitrion.attachShadow({ mode: 'closed' })
-sombra.innerHTML = `<style>${ESTILOS}</style><div class="capa"></div>`
+try {
+  const hoja = new CSSStyleSheet()
+  hoja.replaceSync(ESTILOS)
+  sombra.adoptedStyleSheets = [hoja]
+  sombra.innerHTML = '<div class="capa"></div>'
+} catch {
+  sombra.innerHTML = `<style>${ESTILOS}</style><div class="capa"></div>`
+}
 const capa = sombra.querySelector('.capa') as HTMLDivElement
 const resalte = document.createElement('div')
 const etiqueta = document.createElement('div')

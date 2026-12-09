@@ -72,6 +72,7 @@ import { nombreDelDia, Registro } from './infra/registro'
 import { repasarInstalador, rutaDelSieteZip } from './infra/repaso-instalador'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
+import { capturarPantalla } from './infra/revision/pantalla'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
 import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
 import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
@@ -644,6 +645,7 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
       estado: (d, v, c) => revision.estado(d, v, c),
       comentario: (p) => revision.comentario(p),
       direccion: (p) => revision.direccion(p),
+      captura: (r) => capturarPantalla(r),
     },
     {
       puerto: Number(process.env.IRIDIUM_REVISION_PUERTO) || PUERTO_REVISION,
