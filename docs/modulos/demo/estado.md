@@ -62,8 +62,8 @@
 - [x] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande, sola)
 - [x] Probar la demo en vivo (T-82, Q-448: bien; R-177, R-178 y R-180 resueltos)
 - [x] DE-I2: la versión grabada, los cortes y retomar; Borrar en el cuadro final ya está (R-180) (T-82, grande, sola)
-- [ ] Probar la versión grabada, los cortes y retomar (T-82, Q-461)
-- [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, mediano)
+- [ ] Probar la versión grabada, los cortes y retomar (T-82, Q-461, chico)
+- [ ] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82, Q-461, mediano, sola)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
 ## Cambios requeridos en documentos generales

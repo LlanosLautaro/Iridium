@@ -1208,7 +1208,13 @@ Evaluada el 2026-12-08: es la puesta al día de la app del celular (AN-I4) para 
 
 ## T-237 — Tienda: publicar en privado o en público
 Estado: nueva · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
+Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma que la Tienda acepte apps de celular y un repo público solo con los instaladores. Mediano, del frente Tienda; no va directo: depende de Q-466 y de T-236, crear el repo público es tuyo (sale a internet) y pide tu prueba.
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
 
 ## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-08
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-08 · Tamaño: mediano, sola
+Evaluada el 2026-12-08: el armado solo espera a que no haya cambios a medias en archivos del repo, a que la IA no esté trabajando y a que la app esté cerrada; Ejecutar se salta esas esperas. Con el avance solo y otra IA en paralelo casi nunca se dan, por eso la versión nueva llega recién al tocar Ejecutar. Arreglo: armar el último commit en una copia aparte (sin esperar a la IA ni a los cambios a medias) y ver en el registro de armados cuál espera lo frena. Puede ir solo.
+
+## T-239 — Mascotas que se mueven según lo que hace la IA
+Estado: en curso · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
+Como las mascotas de Codex: una mascota animada junto al turno de la IA que cambia de animación según lo que está haciendo (leyendo, usando la consola, editando, pensando). Se gasta uso una sola vez para crear la mascota personalizada; después solo se reproducen sus animaciones según el paso del turno, sin IA. No aporta valor de fondo: hace la app más amigable. Pediste abrirlo como frente (R-193).

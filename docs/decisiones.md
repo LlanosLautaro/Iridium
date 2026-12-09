@@ -244,6 +244,7 @@
 | D-318 | 2026-12-08 | En paralelo | 10 | Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente | vigente |
 | D-319 | 2026-12-08 | Frentes | 10; frente Frentes, T-227 | Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex | vigente |
 | D-320 | 2026-12-08 | Revisión | 10, a pedido del usuario | F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura | vigente |
+| D-321 | 2026-12-08 | Mascotas | 10 | Abrir el frente Mascotas | vigente |
 
 ---
 
@@ -5444,3 +5445,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo más cerca de «un archivo que se suma tal cual»: el JS no hace falta agregarlo al frontend, y sin el lado de Rust no hay forma segura de llegar a Iridium. El receptor no abre la puerta a ningún origen nuevo. Iridium ya sabe capturar la pantalla, y la app no suma bibliotecas.
 
 **Consecuencias:** Si la app tiene `app.security.csp`, necesita `http://iridium-revision.localhost` en `connect-src`. Con varias ventanas en una misma pantalla, la captura es lo que se ve en ese rectángulo (si otra ventana tapa la app, sale tapada). `POST /captura` es nuevo en el receptor (`compartido/revision.ts` › `PedidoCaptura`; `core/revision/pantalla.ts`; `infra/revision/pantalla.ts`). Pruebas: `tests/d320-tauri.test.ts` y `tests/e2e/d320-tauri.spec.ts`, con la app de prueba `tests/tauri-prueba` (corre solo con `IRIDIUM_TAURI_EXE`, porque compilarla tarda).
+
+## D-321 — Abrir el frente Mascotas
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Mascotas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-193 el usuario propuso replicar las mascotas de Codex (se mueven según lo que hace el agente; la personalizada gasta uso solo al crearla) y pidió abrirlo como frente.
+
+**Decisión:** Se abre el frente Mascotas (sección) con T-239; empieza por la propuesta, que puede ir sola.
+
+**Motivo:** Lo pidió el usuario; hace la app más amigable con un costo de uso único.
+
+**Consecuencias:** La propuesta elige cómo se crea la mascota, dónde se ve y cómo se apaga; toca el turno de la IA en la conversación.

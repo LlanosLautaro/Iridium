@@ -67,7 +67,7 @@
 - [x] La sección Tienda para ver: la lista, la ficha y las capturas, sin internet con lo recordado, con sus pruebas (T-182, D-312)
 - [x] Instalar desde la ficha: bajar, comprobar la huella, la marca de internet, correrlo y Abrir, con sus pruebas (T-182, D-312, mediano, sola)
 - [x] Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (T-182, D-312, grande, sola)
-- [ ] Probar Publicar con tu primera app de verdad (T-182, Q-466)
+- [ ] Probar Publicar con tu primera app de verdad (T-182, Q-466, chico)
 - [x] Las capturas desde una maqueta de Diseño, Poner al día desde el `…` de la ficha y la línea para el dueño en la Tienda vacía (T-182, D-312, mediano, sola)
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 
