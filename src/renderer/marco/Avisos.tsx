@@ -576,7 +576,7 @@ export function Avisos() {
       ? { proyecto: ruta }
       : seccion === 'skills' || seccion === 'biblioteca'
         ? 'skills'
-        : seccion === 'proyecto'
+        : seccion === 'proyecto' || seccion === 'tienda' // la Tienda no tiene conversación: van a la esquina
           ? null
           : 'general',
   )

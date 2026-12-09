@@ -1195,7 +1195,7 @@ El enjambre tomaba un paso y no tomaba más, con seis frentes de Iridium listos 
 Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura de `.asar` (las copias, Eliminar, mover la carpeta de proyectos y el repaso del instalador), y si preparar una copia tarda más de 3 minutos el avance lo anota y sigue con otro paso.
 
 ## T-231 — Ronda de UX al cerrar Novedades
-Estado: pendiente · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola · Hecho: 2026-12-09 (ronda 3, `10-operacion.md` › Rondas de UX)
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
 
 ## T-235 — Frente nuevo: preguntas que se entienden solas
@@ -1226,3 +1226,7 @@ Hecho el 2026-12-09: cada fila de Proyectos en el celular dice en verde «Trabaj
 ## T-241 — Ni se ven los iconos de los proyectos en el celular
 Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
 Hecho el 2026-12-09: la PC no le mandaba el ícono al celular, solo la inicial. Ahora manda el de la ficha achicado (96 px; un SVG chico, tal cual) y la fila lo muestra como la tarjeta de la PC; sin ícono, sigue la inicial. App 0.8.0.
+
+## T-242 — Capturas de Novedades y Acerca de con datos
+Estado: pendiente · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
+La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta de datos vacía: Novedades dice que la IA no avanzó sola, Acerca de no muestra versiones anteriores y Codex figura como «no respondió». Copiar a esa carpeta el registro del avance solo y las versiones abiertas (como `medir-arranque.ts --datos`), para que la próxima ronda las vea con contenido.

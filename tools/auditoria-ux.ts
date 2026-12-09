@@ -80,9 +80,14 @@ const delProyecto = (nombre: string) =>
     .getByRole('button', { name: nombre, exact: true })
 
 await paso('arranque', () => win.waitForSelector('.tarjeta', { timeout: 60_000 }))
-await paso('grilla', () =>
-  win.waitForSelector('[data-motor]:not([data-motor="verificando"])', { state: 'attached', timeout: 30_000 }),
-)
+await paso('grilla', async () => {
+  await win.waitForSelector('[data-motor]:not([data-motor="verificando"])', {
+    state: 'attached',
+    timeout: 30_000,
+  })
+  // Las siluetas se van cuando llega la lista de verdad.
+  await win.waitForSelector('.tarjeta:not(.silueta)', { timeout: 60_000 })
+})
 const archivados = win.getByRole('switch', { name: /Archivados/ })
 await paso('grilla-archivados', () => archivados.click())
 await archivados.click().catch(() => {})
@@ -99,6 +104,8 @@ await win.setViewportSize({ width: ancho, height: alto })
 for (const [nombre, atajo] of [
   ['skills', '2'],
   ['ideas', '3'],
+  ['biblioteca', '4'],
+  ['tienda', '5'],
 ] as const) {
   await paso(nombre, async () => {
     await win.keyboard.press(`Control+${atajo}`)
@@ -159,7 +166,12 @@ console.log('secciones del proyecto:', secciones)
 for (const s of secciones) {
   const corto = (s.split(',')[0] ?? s).trim()
   await paso(`proyecto-${corto.toLowerCase().replace(/\s+/g, '-')}`, async () => {
-    await delProyecto(s).click()
+    // Por el nombre corto: la cuenta de al lado («Git, 1 cambio») puede cambiar mientras se recorre.
+    await win
+      .getByRole('navigation', { name: 'Secciones del proyecto' })
+      .getByRole('button', { name: corto })
+      .first()
+      .click()
     await win.waitForTimeout(1000)
   })
 }

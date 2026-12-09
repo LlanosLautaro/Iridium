@@ -1564,6 +1564,8 @@ export function Conversacion({
     }
   }
 
+  // El chat de Skills también acompaña a la Biblioteca (D-236): ahí lo que se elige a la izquierda es una entrada.
+  const enBiblioteca = usarEstado((s) => s.seccion === 'biblioteca')
   const paso = p.hito?.proximoPaso
   const hayConversacion = !enBlanco && ((c?.entradas.length ?? 0) > 0 || (c?.anteriores ?? 0) > 0)
 
@@ -1573,7 +1575,12 @@ export function Conversacion({
         <Quien ia />
         {enBlanco && ' · conversación nueva'}
       </div>
-      {chat === 'skills' ? (
+      {chat === 'skills' && enBiblioteca ? (
+        <p className="texto-doc conversacion">
+          Pregúntame por lo que sabe la biblioteca: elige una entrada a la izquierda y lo que escribas va
+          sobre ella. Las entradas vienen con Iridium: cambiar una se pide en el proyecto de Iridium.
+        </p>
+      ) : chat === 'skills' ? (
         <p className="texto-doc conversacion">
           Pregúntame por una skill o pídeme que la cambie: elígela a la izquierda y lo que escribas va sobre
           ella. Los cambios quedan en la carpeta <code>{p.nombre}</code>, con git, y se pueden deshacer.
@@ -1645,7 +1652,9 @@ export function Conversacion({
         primerMensaje(c?.entradas ?? []) ??
         (c?.modificada ? `Conversación de ${cuandoFue(c.modificada)}` : 'Conversación de hoy'))
       : chat === 'skills'
-        ? 'Skills y configuración de Claude'
+        ? enBiblioteca
+          ? 'Biblioteca, skills y configuración'
+          : 'Skills y configuración de Claude'
         : general
           ? 'Ideas y proyectos'
           : // Sin conversación (T-101, Q-248): un título corto; «Sin conversación todavía» quedaba cortado.

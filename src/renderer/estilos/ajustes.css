@@ -214,6 +214,11 @@
 .capacidades h4:first-child {
   margin-top: 0;
 }
+/* Los complementos van en su propio bloque (aria-busy mientras se ponen al día): su título es el primero de ese
+   bloque, pero viene después de la Demo y necesita el mismo aire que los demás grupos (ronda de UX 3). */
+.capacidades [aria-busy] > h4:first-child {
+  margin-top: var(--esp-5);
+}
 .nota-capacidades {
   margin: var(--esp-3) 0 0;
   font-size: var(--tam-chico);
