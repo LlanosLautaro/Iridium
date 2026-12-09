@@ -15,7 +15,7 @@ import type {
   ProyectoCelular,
   ProyectosCelular,
 } from '@iridium/src/compartido/celular'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
 import {
   escucharCambios,
@@ -32,6 +32,7 @@ import {
 } from './cliente'
 import { agregarACola, descartar, type EnEspera, enviarCola, leerCola } from './cola'
 import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
+import { unaALaVez } from './escucha'
 import type { FotoLista } from './fotos'
 import {
   guardarBorrador,
@@ -137,7 +138,7 @@ export function App() {
   }, [])
 
   /** Manda lo que espera y pide a la PC lo que se ve: la lista, la Bandeja y lo que está abierto. */
-  const actualizar = useCallback(
+  const actualizarYa = useCallback(
     async (v: Vinculo) => {
       setCargando(true)
       try {
@@ -188,6 +189,9 @@ export function App() {
     },
     [quitado, traerIdeas, comprobarApp],
   )
+  // De a uno: un aviso que llega mientras se pide todo vuelve a pedir al terminar, y una respuesta vieja no tapa a la
+  // nueva (Q-470, el «Trabajando» que se quedaba).
+  const actualizar = useMemo(() => unaALaVez(actualizarYa), [actualizarYa])
 
   // Al emparejar o abrir la app: lo último visto enseguida, lo nuevo de la PC y, mientras esté abierta, sus cambios.
   const ultimoVinculo = useRef(vinculo)
@@ -208,6 +212,8 @@ export function App() {
       vinculo,
       () => void actualizar(vinculo),
       () => void quitado(),
+      // Volvió a conectar después de un corte: lo que cambió en el medio se perdió.
+      () => void actualizar(vinculo),
     )
     // Al volver a la app (el celular la tenía en segundo plano), se manda lo que espera y se pide lo nuevo.
     const alVolver = () => document.visibilityState === 'visible' && void actualizar(vinculo)

@@ -23,6 +23,7 @@ import type {
 } from '@iridium/src/compartido/celular'
 import { buscarMiPc, buscarParaEmparejar } from './buscar'
 import { confiarEn, esHuella, huellaQuePresenta } from './cifrado'
+import { escucharFlujo } from './escucha'
 
 /** El puerto de costumbre del servidor del celular (`PUERTO_CELULAR` en la PC). */
 export const PUERTO = 47322
@@ -354,63 +355,30 @@ export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
 
 /**
- * Escucha lo que cambia en la PC (`/api/eventos`) mientras la app está abierta y, si se corta, vuelve a intentar cada
- * diez segundos. Devuelve con qué dejar de escuchar.
+ * Escucha lo que cambia en la PC (`/api/eventos`) mientras la app está abierta. Si se corta, o queda muerta sin
+ * avisar (sin el latido de la PC), vuelve a intentar; al volver a conectar, `alConectado` (Q-470: lo que cambió en el
+ * medio, como un «Trabajando», se perdía). Devuelve con qué dejar de escuchar.
  */
 export function escucharCambios(
   v: Vinculo,
   alCambio: (e: EventoCelular) => void,
   alQuitado: () => void,
+  alConectado: () => void = () => {},
 ): () => void {
-  let vivo = true
-  let corte: AbortController | null = null
-  const una = async () => {
-    corte = new AbortController()
-    // Todavía sin la huella (un vínculo de antes de 0.6): la aprende el primer pedido; se reintenta en diez segundos.
-    const huella = certificadoDe(v)
-    if (!huella) return
-    await confiarEn(huella)
-    // La dirección de ahora: si la PC apareció en otra, la escucha la sigue ahí.
-    const r = await fetch(`https://${direccionesDe(v)[0]}/api/eventos`, {
-      headers: { Authorization: `Bearer ${v.clave}` },
-      signal: corte.signal,
-    })
-    if (r.status === 401) {
-      alQuitado()
-      vivo = false
-      return
-    }
-    const lector = r.body?.getReader()
-    if (!r.ok || !lector) return
-    const texto = new TextDecoder()
-    let resto = ''
-    for (;;) {
-      const { value, done } = await lector.read()
-      if (done) return
-      resto += texto.decode(value, { stream: true })
-      const partes = resto.split('\n\n')
-      resto = partes.pop() ?? ''
-      for (const p of partes) {
-        const datos = /^data: (.*)$/m.exec(p)?.[1]
-        if (/^event: cambio$/m.test(p) && datos) {
-          try {
-            alCambio(JSON.parse(datos) as EventoCelular)
-          } catch {
-            // Un evento roto no corta la escucha.
-          }
-        }
-      }
-    }
-  }
-  void (async () => {
-    while (vivo) {
-      await una().catch(() => {})
-      if (!vivo) return
-      await new Promise((listo) => setTimeout(listo, 10_000))
-    }
-  })()
-  return () => {
-    vivo = false
-    corte?.abort()
-  }
+  return escucharFlujo<EventoCelular>({
+    alCambio,
+    alQuitado,
+    alConectado,
+    abrir: async (corte) => {
+      // Todavía sin la huella (un vínculo de antes de 0.6): la aprende el primer pedido; se reintenta después.
+      const huella = certificadoDe(v)
+      if (!huella) return null
+      await confiarEn(huella)
+      // La dirección de ahora: si la PC apareció en otra, la escucha la sigue ahí.
+      return fetch(`https://${direccionesDe(v)[0]}/api/eventos`, {
+        headers: { Authorization: `Bearer ${v.clave}` },
+        signal: corte,
+      })
+    },
+  })
 }

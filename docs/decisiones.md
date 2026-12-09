@@ -248,6 +248,7 @@
 | D-322 | 2026-12-09 | general | 10, a pedido del usuario | Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron | vigente |
 | D-323 | 2026-12-09 | Preguntas | 10 | Abrir el frente Preguntas | vigente |
 | D-324 | 2026-12-09 | Abrir | 10 | La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias | vigente |
+| D-325 | 2026-12-09 | Preguntas | Preguntas (paso 1, Propuesta) | Una decisión dice arriba qué se decide y cada opción, lo que cambia | vigente |
 
 ---
 
@@ -5517,3 +5518,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El instalador de la receta deja la app fuera del repo, así que da igual dónde se arme; la copia ve solo lo commiteado, que es lo que corresponde armar.
 
 **Consecuencias:** Cada app instalada ocupa en disco una copia de sus archivos (sin la historia de git) y lo que arma. Si un commit cambia dependencias, la copia usa el node_modules del proyecto como estaba, igual que antes. Un archivo ignorado que el armado necesite (un .env) hace fallar la copia y ese commit va al proyecto. Código: `src/main/app/abrir.ts` (VigiaArmados), `src/main/infra/armados.ts` › prepararCopia; prueba `tests/t238-armar-en-copia.test.ts`.
+
+## D-325 — Una decisión dice arriba qué se decide y cada opción, lo que cambia
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Preguntas
+- **Hito o paso:** Preguntas (paso 1, Propuesta)
+- **Estado:** vigente
+
+**Contexto:** Q-471, por R-188: una Q-n de decisión no se entendía sola (el título no decía qué se elegía, la D-n citada tapaba la tarjeta y las opciones no decían qué cambia). Las tres formas, en `modulos/preguntas/propuesta.md` › Cómo lo escribe la IA.
+
+**Opciones consideradas:**
+1. A) Una línea «Qué se decide» (Decide:) arriba y cada opción con lo que cambia debajo, cuidado por el control: dos o tres líneas más por decisión; las viejas siguen como están
+2. B) Solo reglas, sin formato nuevo: nada que aprender, pero depende de que la IA se acuerde y el control no ayuda
+3. C) Un resumen libre arriba: se lee natural, pero crece y las opciones siguen sin decir qué cambia
+
+**Decisión:** A: cada Q-n de decisión lleva una línea «Qué se decide» arriba y, en cada opción, lo que cambia con ella; el formato va en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular en un mismo cambio (D-086). Las preguntas viejas siguen válidas sin esas líneas.
+
+**Motivo:** Es lo único que el control puede vigilar y deja escrito lo que faltaba para decidir sin abrir nada.
+
+**Consecuencias:** Habilita construir T-235 (grande, va sola). Cambia cómo escribe la IA las decisiones en todos los proyectos: lleva su novedad del framework. Si se cambia, se revisan el control de preguntas y `anotar_pregunta`.

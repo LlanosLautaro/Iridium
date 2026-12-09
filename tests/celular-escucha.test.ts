@@ -1,0 +1,152 @@
+// La escucha del celular (Q-470): el «Trabajando» se desincronizaba porque una conexión de eventos muerta sin avisar
+// no se notaba, y al volver a conectar nadie pedía lo que cambió en el medio. Y dos pedidos a la vez podían dejar la
+// respuesta vieja encima de la nueva.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { escucharFlujo, unaALaVez } from '../movil/src/escucha'
+
+/** Una respuesta de eventos que se controla desde la prueba. */
+function flujo() {
+  let control: ReadableStreamDefaultController<Uint8Array> | null = null
+  const cuerpo = new ReadableStream<Uint8Array>({
+    start(c) {
+      control = c
+    },
+  })
+  const t = new TextEncoder()
+  return {
+    respuesta: new Response(cuerpo, { status: 200 }),
+    mandar: (texto: string) => control?.enqueue(t.encode(texto)),
+    cerrar: () => control?.close(),
+  }
+}
+
+const esperar = (ms: number) => new Promise((listo) => setTimeout(listo, ms))
+
+describe('escucharFlujo', () => {
+  let dejar: (() => void) | null = null
+  afterEach(() => dejar?.())
+
+  it('pasa los cambios y no avisa de reconexión la primera vez', async () => {
+    const f = flujo()
+    const cambios: unknown[] = []
+    const conectado = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => f.respuesta,
+      alCambio: (e) => cambios.push(e),
+      alConectado: conectado,
+      alQuitado: () => {},
+    })
+    await esperar(20)
+    f.mandar(': hola\n\nevent: cambio\ndata: {"que":"proyectos"}\n\n')
+    await esperar(20)
+    expect(cambios).toEqual([{ que: 'proyectos' }])
+    expect(conectado).not.toHaveBeenCalled()
+  })
+
+  it('si la conexión se corta, vuelve a conectar y pide todo de nuevo', async () => {
+    const flujos = [flujo(), flujo()]
+    let abiertas = 0
+    const conectado = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => flujos[abiertas++]?.respuesta ?? null,
+      alCambio: () => {},
+      alConectado: conectado,
+      alQuitado: () => {},
+      reintentoMs: 10,
+    })
+    await esperar(20)
+    flujos[0]?.cerrar()
+    await esperar(60)
+    expect(abiertas).toBe(2)
+    expect(conectado).toHaveBeenCalledTimes(1)
+  })
+
+  it('una conexión muerta sin avisar (sin latidos) se da por cortada y se abre otra', async () => {
+    const flujos = [flujo(), flujo()]
+    let abiertas = 0
+    const conectado = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => flujos[abiertas++]?.respuesta ?? null,
+      alCambio: () => {},
+      alConectado: conectado,
+      alQuitado: () => {},
+      esperaMs: 50,
+      reintentoMs: 10,
+    })
+    // La primera nunca manda nada: ni latido ni fin.
+    await esperar(90)
+    expect(abiertas).toBeGreaterThanOrEqual(2)
+    expect(conectado).toHaveBeenCalled()
+  })
+
+  it('los latidos la mantienen viva', async () => {
+    const f = flujo()
+    let abiertas = 0
+    dejar = escucharFlujo({
+      abrir: async () => {
+        abiertas++
+        return f.respuesta
+      },
+      alCambio: () => {},
+      alConectado: () => {},
+      alQuitado: () => {},
+      esperaMs: 60,
+      reintentoMs: 10,
+    })
+    for (let i = 0; i < 5; i++) {
+      await esperar(30)
+      f.mandar(': latido\n\n')
+    }
+    expect(abiertas).toBe(1)
+  })
+
+  it('un 401 deja de escuchar: el celular fue quitado', async () => {
+    let abiertas = 0
+    const quitado = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => {
+        abiertas++
+        return new Response(null, { status: 401 })
+      },
+      alCambio: () => {},
+      alConectado: () => {},
+      alQuitado: quitado,
+      reintentoMs: 10,
+    })
+    await esperar(60)
+    expect(quitado).toHaveBeenCalledTimes(1)
+    expect(abiertas).toBe(1)
+  })
+})
+
+describe('unaALaVez', () => {
+  it('no corre dos a la vez: lo pedido en el medio corre una vez al terminar, con lo último', async () => {
+    const corridas: number[] = []
+    let enCurso = 0
+    let maximo = 0
+    const tarea = unaALaVez(async (n: number) => {
+      enCurso++
+      maximo = Math.max(maximo, enCurso)
+      await esperar(20)
+      corridas.push(n)
+      enCurso--
+    })
+    void tarea(1)
+    void tarea(2)
+    void tarea(3)
+    await esperar(80)
+    expect(maximo).toBe(1)
+    expect(corridas).toEqual([1, 3])
+  })
+
+  it('sigue andando después de una que falla', async () => {
+    const corridas: number[] = []
+    const tarea = unaALaVez(async (n: number) => {
+      corridas.push(n)
+      if (n === 1) throw new Error('sin PC')
+    })
+    await tarea(1).catch(() => {})
+    await tarea(2)
+    expect(corridas).toEqual([1, 2])
+  })
+})
