@@ -247,6 +247,7 @@
 | D-321 | 2026-12-08 | Mascotas | 10 | Abrir el frente Mascotas | vigente |
 | D-322 | 2026-12-09 | general | 10, a pedido del usuario | Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron | vigente |
 | D-323 | 2026-12-09 | Preguntas | 10 | Abrir el frente Preguntas | vigente |
+| D-324 | 2026-12-09 | Abrir | 10 | La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias | vigente |
 
 ---
 
@@ -5496,3 +5497,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario; la Bandeja es lo que más usa y cada decisión que no se entiende la contesta a ciegas o tiene que salir a leer.
 
 **Consecuencias:** Construirlo cambia el formato de la Q-n en el framework, el lector, el control, anotar_pregunta, la Bandeja y el celular en un mismo cambio (D-086). Cómo lo escribe la IA lo elige el usuario en la Q-n de la propuesta.
+
+## D-324 — La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Abrir
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-238: el armado solo esperaba a que no hubiera cambios a medias, a que la IA no trabajara y a que la app estuviera cerrada (D-156 › 5). Con el avance solo y otra IA en paralelo casi nunca se daba, y la versión nueva llegaba recién al tocar Ejecutar.
+
+**Opciones consideradas:**
+1. A) Armar el último commit en una copia aparte (un clon que comparte los objetos de git, con node_modules enlazado) para las apps que se usan instaladas (`armar · abierta`); si ahí falla, ese commit se intenta en el proyecto como antes (elegida)
+2. B) Armar en la carpeta del proyecto aunque haya cambios a medias o la IA trabaje: arma código a medio escribir
+3. C) Seguir esperando y solo anotar en el registro qué espera lo frena: no resuelve que la versión llegue tarde
+
+**Decisión:** A. La copia vive en la carpeta del armado de Iridium (`armados/<proyecto>/copia`), no toca el repo del proyecto (ni su rama ni sus worktrees) y guarda lo armado para el próximo. Lo pedido a mano (Ejecutar, Actualizar ahora) sigue armando en el proyecto. La app que se arma en su propia carpeta (`armar` sin `abierta`) espera como antes. El registro de Iridium dice, cuando cambia, qué espera frena un armado.
+
+**Motivo:** El instalador de la receta deja la app fuera del repo, así que da igual dónde se arme; la copia ve solo lo commiteado, que es lo que corresponde armar.
+
+**Consecuencias:** Cada app instalada ocupa en disco una copia de sus archivos (sin la historia de git) y lo que arma. Si un commit cambia dependencias, la copia usa el node_modules del proyecto como estaba, igual que antes. Un archivo ignorado que el armado necesite (un .env) hace fallar la copia y ese commit va al proyecto. Código: `src/main/app/abrir.ts` (VigiaArmados), `src/main/infra/armados.ts` › prepararCopia; prueba `tests/t238-armar-en-copia.test.ts`.

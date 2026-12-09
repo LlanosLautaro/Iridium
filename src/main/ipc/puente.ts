@@ -140,6 +140,7 @@ import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra
 import {
   type ArchivoArmados,
   abiertaAhora,
+  COPIA_ARMADO,
   carpetaDeArmado,
   comandoSeguirArmado,
   cortarArmado,
@@ -150,6 +151,7 @@ import {
   inicioDeProceso,
   LOG_ARMADO,
   lanzarArmado,
+  prepararCopia,
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
@@ -839,6 +841,14 @@ export function registrarPuente(s: Servicios): Puente {
         archivo: datosArmados.archivo,
         carpeta: (ruta) => carpetaDeArmado(datosArmados.carpetaDatos, ruta),
         lanzar: lanzarArmado,
+        // La copia aparte del último commit (T-238), en la carpeta del armado.
+        copia: (ruta, commit, cwd) =>
+          prepararCopia(
+            ruta,
+            join(carpetaDeArmado(datosArmados.carpetaDatos, ruta), COPIA_ARMADO),
+            commit,
+            cwd,
+          ),
         fin: finDeArmado,
         vivo: procesoVivo,
         inicio: inicioDeProceso,
@@ -853,6 +863,8 @@ export function registrarPuente(s: Servicios): Puente {
           if (
             u.resultado === 'ocupada' ||
             u.reintentar ||
+            // Falló en la copia aparte: se intenta en el proyecto, y el aviso dice cómo termina ese (T-238).
+            (u.resultado === 'falla' && u.enCopia) ||
             !armadoParaElAviso(u.resultado, s.segundosSinUso())
           )
             return

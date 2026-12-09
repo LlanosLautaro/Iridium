@@ -1,9 +1,9 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-09
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
+**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-09, T-238 (D-324), el avance solo:** la app que se usa instalada se arma sola en una copia aparte con el último commit, sin esperar a que la IA termine ni a que no haya cambios a medias: la versión nueva llega sin tocar Ejecutar, también con el avance solo y otra IA trabajando. Si en la copia falla, ese commit se arma en el proyecto como antes. El registro de Iridium dice qué espera frena un armado.
+
 **2026-12-06, T-193 (D-282), el avance solo:** toda app de escritorio se pone al día sola como Iridium. La receta de la biblioteca «La app de escritorio se pone al día sola» (`recetas/actualizacion-en-esta-pc.md`), probada con una app de prueba instalada de verdad, con su novedad para tus proyectos; Iridium la arma aunque esté abierta y la tarjeta dice «Versión nueva lista». La probás en Q-430 (prueba de la actualización sola).
 
 **Frente cerrado (2026-11-27, 1.5.0).** T-87 (Q-323, D-207): cómo una app instalada se pone al día sola en todas las PC quedó como guía del framework (`referencias/actualizacion-sola.md`), para cualquier app del usuario; cada una la suma cuando él lo pida en su conversación. En operación, con el hito 10.
@@ -42,6 +44,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Elegir cómo se ponen al día todas: en esta PC, sin GitHub (T-193, Q-411, D-282)
 - [x] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282)
 - [x] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430)
+- [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -93,6 +96,12 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Hecho:** la receta nueva de la biblioteca, `recetas/actualizacion-en-esta-pc.md`, que vale siempre para una app de escritorio: instalada por usuario (NSIS), con el número que crece con los commits, y dos piezas que se copian tal cual. `scripts/actualizar.mjs` arma el instalador, lo deja con un `lista.json` en `%LOCALAPPDATA%\<name>-versiones` sin tocar la instalada y, si la app está cerrada, lo instala. `actualizacion.mjs`, en la app, mira esa carpeta al abrir y cada 30 segundos, avisa «Versión nueva lista · entra al cerrar» con Reiniciar ahora y pone la versión al cerrarse (o al reiniciar, y la vuelve a abrir). `recetas/actualizacion-sola.md` va ahora sobre esta (publicar para otras PC). `SKILL.md` › Los scripts, la plantilla de `scripts.md`, `07-construccion.md`, `09-lanzamiento.md` y la novedad «Toda app de escritorio se pone al día sola» (`Solo si: docs/scripts.md`; la que no tiene app de escritorio lo dice y no cambia nada). En Iridium: la marca `armar · abierta` (lector y control: el control la marca si la app no se usa instalada); el vigía la arma aunque la app esté abierta; al terminar con la app abierta queda `lista` (cuenta como armada) y, cuando la cierran, pasa a `ok`; si falla abierta es una falla, no «ocupada». La tarjeta dice «Versión nueva lista» (y el lector de pantalla, «entra cuando cierres la app»), Ajustes › Este proyecto dice «Versión nueva lista hoy a las…» y que se arma aunque esté abierta, y el aviso al volver, «versión nueva lista».
 - **Criterios verificados:** la receta, de punta a punta con instaladores de verdad (`tools/probar-actualizacion-en-esta-pc.ts`, las dos piezas copiadas de la receta): cerrada se instala la 1.0.1; abierta, la 1.0.2 no toca la instalada y la app avisa; al cerrarla entra la 1.0.2 con los datos; Reiniciar ahora pone la 1.0.3 y la abre sola; al final desinstala sin dejar nada. Vitest: `tests/t193-armar-abierta.test.ts` (12: la marca, el control, la regla, el vigía abierta y cerrada, un commit nuevo encima, la falla, sin la marca, la receta y su novedad) y las de AB, la biblioteca, el conector y las novedades al día. Playwright: `ab2-actualizacion` suma una app «abierta» de verdad (un `.exe` corriendo) con la Señal y Ajustes (capturas `t193-version-lista.png`, `t193-ajustes.png`).
 - **Prueba:** Q-430, con una app tuya, después de Ponerse al día.
+
+### T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar — 2026-12-09 (avance solo)
+- **Leer antes:** D-156 › 5, D-282.
+- **Hecho:** para la app con `armar · abierta`, el vigía prepara una copia aparte (`armados/<proyecto>/copia` en los datos de Iridium: un clon `--shared` puesto en el último commit, con cada `node_modules` del proyecto enlazado) y corre ahí el script de armar; no espera a la IA ni a los cambios a medias. Si la copia no se puede preparar o el armado falla ahí, queda anotado `enCopia` (sin la Señal roja ni el aviso al volver) y ese commit se arma en el proyecto con las esperas de antes; el commit siguiente vuelve a la copia. Ejecutar y Actualizar ahora siguen armando en el proyecto. El registro anota, cuando cambia, qué espera frena a un proyecto con commits sin armar («espera que la IA termine», «…que no haya archivos a medio cambiar», «…que cierren la app»).
+- **Criterios verificados:** `tests/t238-armar-en-copia.test.ts` (10: la regla, el vigía en la copia, la falla en la copia y luego en el proyecto, la copia que no se prepara, lo pedido a mano, el registro, y la copia con git de verdad: sin lo a medias, con node_modules enlazado, sin tocar el proyecto, en una subcarpeta y con eñe). Una vez, con electron-builder de verdad: la app de prueba de la receta armada en la copia se instaló con lo commiteado (1.0.1), sin el cambio a medias y sin `dist/` en el proyecto. `pnpm test` (lo de Abrir al día), `pnpm typecheck`.
+- **Prueba:** ninguna a mano; se ve con la próxima versión: con una IA trabajando en un proyecto con app instalada, cada commit llega a la app solo.
 
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.

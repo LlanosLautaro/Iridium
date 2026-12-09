@@ -1213,8 +1213,9 @@ Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma 
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
 
 ## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-08 · Tamaño: mediano, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-08 · Tamaño: mediano, sola
 Evaluada el 2026-12-08: el armado solo espera a que no haya cambios a medias en archivos del repo, a que la IA no esté trabajando y a que la app esté cerrada; Ejecutar se salta esas esperas. Con el avance solo y otra IA en paralelo casi nunca se dan, por eso la versión nueva llega recién al tocar Ejecutar. Arreglo: armar el último commit en una copia aparte (sin esperar a la IA ni a los cambios a medias) y ver en el registro de armados cuál espera lo frena. Puede ir solo.
+Hecho el 2026-12-09 (D-324): la app que se usa instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias; si ahí falla, ese commit va en el proyecto como antes. El registro dice qué espera frena un armado.
 
 ## T-239 — Mascotas que se mueven según lo que hace la IA
 Estado: en curso · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
@@ -1236,3 +1237,7 @@ La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta
 Estado: hecho · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
 `pnpm typecheck` falla en dos pruebas ya commiteadas: `tests/e2e/d320-tauri.spec.ts` (la carpeta opcional puede llegar como undefined) y `tests/r192-ritmo-ultimo-dia.test.ts` (importa un .tsx y la configuración de tipos de las pruebas no tiene JSX). Visto el 2026-12-09 al cerrar T-235; no rompe la app.
 Hecho el 2026-12-09: la de Tauri guarda la carpeta solo cuando llega; la del ritmo pasó a `tests/interfaz/`, que se revisa con la configuración de la ventana (con JSX). `pnpm typecheck` pasa de nuevo.
+
+## T-244 — pnpm lint falla con 66 errores viejos
+Estado: pendiente · Fecha: 2026-12-09 · Origen: T-238 · Tamaño: chico, sola
+Visto el 2026-12-09 al cerrar T-238: `pnpm lint` da 66 errores en archivos que T-238 no tocó (useDomNodeTextContent en `tools/recorrido.ts` y `extension/src/selector/index.ts`, noDescendingSpecificity en `movil/src/celular.css`, y otros). Revisar cada uno: cambiar innerText por textContent cambia qué texto se lee, no va a ciegas.

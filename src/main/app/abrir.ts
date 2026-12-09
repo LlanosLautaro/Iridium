@@ -1,13 +1,17 @@
 // La actualización automática (frente Abrir, AB-I2, D-156 › 5 a 8; `modulos/abrir/diseno-tecnico.md` › Procesos
 // centrales): cada minuto, y al terminar un turno de la IA, mira los proyectos que marcan `ejecutar · escritorio` y
 // `armar` y arma solo, de a uno y sin IA, el que tiene commits que su app no tiene, está cerrada y nadie trabaja en él.
+// La que se usa instalada (`armar · abierta`) se arma en una copia aparte con el último commit, sin esperar a la IA ni a
+// lo que esté a medio cambiar (T-238); si ahí falla, ese commit se intenta en la carpeta del proyecto, como antes.
 import { join, normalize } from 'node:path'
 import type { ActualizacionProyecto } from '../../compartido/puente'
 import {
   armaConLaAppAbierta,
   armadoSupuesto,
+  type PorQueNoArma,
   porQueNoArma,
   puedeArmarse,
+  QUE_ESPERA,
   scriptQueArma,
   scriptQueEjecuta,
 } from '../core/abrir'
@@ -75,6 +79,11 @@ export interface DependenciasArmados {
   /** La carpeta del log y la marca de fin del proyecto. */
   carpeta(ruta: string): string
   lanzar(carpeta: string, comando: string, cwd: string): Promise<number>
+  /**
+   * Deja el `commit` del proyecto en una copia aparte y devuelve dónde corre ahí el armado (`cwd` es dónde corre en el
+   * proyecto). Sin esto, todo se arma en la carpeta del proyecto.
+   */
+  copia?(ruta: string, commit: string, cwd: string): Promise<string>
   fin(carpeta: string): Promise<'ok' | 'falla' | null>
   vivo(pid: number): boolean
   /** Cuándo arrancó ese proceso (ms), o null si no se sabe: para no confundir el armado con otro programa. */
@@ -92,9 +101,14 @@ export interface DependenciasArmados {
   limiteMs?: number
 }
 
-/** El commit con que falló el último armado (y no se vuelve a intentar), o null. */
+/** El commit con que falló el último armado (y no se vuelve a intentar), o null. El de la copia se intenta en el proyecto. */
 function fallado(u: UltimoArmado | null): string | null {
-  return u?.resultado === 'falla' && !u.reintentar ? u.commit : null
+  return u?.resultado === 'falla' && !u.reintentar && !u.enCopia ? u.commit : null
+}
+
+/** Si ese commit ya falló en la copia: va en la carpeta del proyecto (T-238). */
+function falloEnCopia(u: UltimoArmado | null, commit: string | null): boolean {
+  return u?.resultado === 'falla' && u.enCopia === true && u.commit === commit
 }
 
 function igual(a: string, b: string): boolean {
@@ -114,6 +128,8 @@ export class VigiaArmados {
   private propios = new Set<number>()
   /** El tiempo que corrió cada armado con Iridium mirando: la última mirada y lo acumulado. */
   private corrido = new Map<number, { ultima: number; ms: number }>()
+  /** Lo último anotado en el registro de lo que espera cada proyecto (T-238): se anota solo cuando cambia. */
+  private esperas = new Map<string, PorQueNoArma | null>()
 
   constructor(private readonly d: DependenciasArmados) {}
 
@@ -219,7 +235,9 @@ export class VigiaArmados {
         if (supuesto) anotado = await this.d.archivo.cambiar(ruta, { commit: supuesto })
       }
       if (alguno || anotado.enCurso) continue
+      const commit = git?.commit ?? null
       situaciones.set(ruta, {
+        enCopia: plan.conLaAppAbierta && !!this.d.copia && !falloEnCopia(anotado.ultimo, commit),
         commit: git?.commit ?? null,
         armado: anotado.commit,
         limpio: git?.limpio ?? false,
@@ -236,7 +254,9 @@ export class VigiaArmados {
       const elegido = pedido ?? (await this.elegir(situaciones, planes))
       if (elegido) {
         const plan = planes.get(elegido)
-        if (plan) await this.lanzar(elegido, plan, commits.get(elegido) ?? null)
+        // Lo pedido a mano (Ejecutar, Actualizar ahora) se arma en el proyecto, con lo que tenga.
+        const enCopia = !pedido && situaciones.get(elegido)?.enCopia === true
+        if (plan) await this.lanzar(elegido, plan, commits.get(elegido) ?? null, enCopia)
         this.pedidos = this.pedidos.filter((r) => r !== elegido)
       }
     }
@@ -247,36 +267,69 @@ export class VigiaArmados {
     situaciones: Map<string, Parameters<typeof porQueNoArma>[0]>,
     planes: Map<string, PlanArmado>,
   ): Promise<string | null> {
+    let elegido: string | null = null
     for (const [ruta, s] of situaciones) {
-      if (porQueNoArma(s) !== null) continue
       const plan = planes.get(ruta)
       if (!plan) continue
-      const completa = {
-        ...s,
-        iaTrabajando: await this.d.iaTrabajando(ruta),
-        // La que se arma abierta no necesita mirarlo (T-193).
-        abierta: plan.conLaAppAbierta ? false : await this.d.abierta(plan.exe),
+      let espera = porQueNoArma(s)
+      if (espera === null && elegido === null) {
+        espera = porQueNoArma({
+          ...s,
+          // En la copia no importa si la IA trabaja (T-238).
+          iaTrabajando: s.enCopia ? false : await this.d.iaTrabajando(ruta),
+          // La que se arma abierta no necesita mirarlo (T-193).
+          abierta: plan.conLaAppAbierta ? false : await this.d.abierta(plan.exe),
+        })
+        if (espera === null) elegido = ruta
       }
-      if (porQueNoArma(completa) === null) return ruta
+      if (espera !== null || elegido === ruta) this.anotarEspera(ruta, espera)
     }
-    return null
+    return elegido
   }
 
-  private async lanzar(ruta: string, plan: PlanArmado, commit: string | null): Promise<void> {
+  /** En el registro, qué frena el armado de un proyecto con commits sin armar, cuando cambia (T-238). */
+  private anotarEspera(ruta: string, espera: PorQueNoArma | null): void {
+    const antes = this.esperas.get(ruta)
+    this.esperas.set(ruta, espera)
+    if (antes === espera || espera === 'al-dia' || espera === 'sin-git') return
+    if (espera === null) {
+      if (antes) this.d.registrar(`Abrir: ${ruta} ya no espera (${QUE_ESPERA[antes]})`)
+      return
+    }
+    this.d.registrar(`Abrir: ${ruta} tiene commits sin armar y ${QUE_ESPERA[espera]}`)
+  }
+
+  private async lanzar(
+    ruta: string,
+    plan: PlanArmado,
+    commit: string | null,
+    enCopia = false,
+  ): Promise<void> {
     const carpeta = this.d.carpeta(ruta)
+    const enLaCopia = enCopia && commit !== null && this.d.copia ? this.d.copia.bind(this.d) : null
     try {
-      const pid = await this.d.lanzar(carpeta, plan.comando, plan.cwd)
+      const cwd = enLaCopia && commit ? await enLaCopia(ruta, commit, plan.cwd) : plan.cwd
+      const pid = await this.d.lanzar(carpeta, plan.comando, cwd)
       const desde = this.d.ahora()
       this.propios.add(pid)
       this.corrido.set(pid, { ultima: desde, ms: 0 })
-      await this.d.archivo.cambiar(ruta, { enCurso: { pid, desde, commit } })
-      this.d.registrar(`Abrir: arma ${ruta} (${commit?.slice(0, 7) ?? 'sin commit'})`)
+      await this.d.archivo.cambiar(ruta, {
+        enCurso: { pid, desde, commit, ...(enLaCopia ? { enCopia: true } : {}) },
+      })
+      this.d.registrar(
+        `Abrir: arma ${ruta} (${commit?.slice(0, 7) ?? 'sin commit'})${enLaCopia ? ' en una copia aparte' : ''}`,
+      )
     } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e)
       await this.terminar(
         ruta,
         commit,
         'falla',
-        `No se pudo empezar a armar: ${e instanceof Error ? e.message : e}`,
+        enLaCopia
+          ? `No se pudo preparar la copia aparte: ${motivo}. Se arma en la carpeta del proyecto.`
+          : `No se pudo empezar a armar: ${motivo}`,
+        undefined,
+        enLaCopia !== null,
       )
     }
   }
@@ -296,18 +349,34 @@ export class VigiaArmados {
       // receta no lo toca abierta: si falla, es una falla (T-193).
       if (!plan.conLaAppAbierta && (await this.d.abierta(plan.exe)))
         return this.terminar(ruta, en.commit, 'ocupada', 'La app estaba abierta.')
+      if (en.enCopia)
+        return this.terminar(
+          ruta,
+          en.commit,
+          'falla',
+          'En la copia aparte el script de armar terminó con error: se arma en la carpeta del proyecto.',
+          undefined,
+          true,
+        )
       return this.terminar(ruta, en.commit, 'falla', 'El script de armar terminó con error.')
     }
     if (!this.d.vivo(en.pid) || !(await this.esElArmado(en.pid, en.desde))) {
       // Se cortó sin culpa del script (la PC se apagó a mitad): se intenta otra vez, una sola con ese commit.
       const yaSeCorto = a.ultimo?.reintentar === true && a.ultimo.commit === en.commit
       return yaSeCorto
-        ? this.terminar(ruta, en.commit, 'falla', SE_CORTO)
-        : this.terminar(ruta, en.commit, 'falla', `${SE_CORTO} Se vuelve a intentar.`, true)
+        ? this.terminar(ruta, en.commit, 'falla', SE_CORTO, undefined, en.enCopia)
+        : this.terminar(ruta, en.commit, 'falla', `${SE_CORTO} Se vuelve a intentar.`, true, en.enCopia)
     }
     if (this.corrio(en.pid) > (this.d.limiteMs ?? LIMITE_ARMADO_MS)) {
       await this.d.cortar(en.pid)
-      return this.terminar(ruta, en.commit, 'falla', 'Tardó más de 10 minutos y se cortó.')
+      return this.terminar(
+        ruta,
+        en.commit,
+        'falla',
+        'Tardó más de 10 minutos y se cortó.',
+        undefined,
+        en.enCopia,
+      )
     }
     return a
   }
@@ -340,6 +409,7 @@ export class VigiaArmados {
     resultado: ResultadoArmado,
     motivo?: string,
     reintentar?: true,
+    enCopia?: boolean,
   ): Promise<ArmadoProyecto> {
     const ultimo: UltimoArmado = {
       cuando: this.d.ahora(),
@@ -347,6 +417,7 @@ export class VigiaArmados {
       resultado,
       ...(motivo ? { motivo } : {}),
       ...(reintentar ? { reintentar } : {}),
+      ...(enCopia ? { enCopia } : {}),
     }
     const en = (await this.d.archivo.de(ruta)).enCurso
     if (en) {
@@ -385,6 +456,7 @@ export class VigiaArmados {
           a.enCurso === null &&
           a.ultimo?.resultado === 'falla' &&
           !a.ultimo.reintentar &&
+          !a.ultimo.enCopia &&
           a.ultimo.commit === commit,
         conLaAppAbierta: plan.conLaAppAbierta,
         lista: a.enCurso === null && a.ultimo?.resultado === 'lista',
