@@ -158,9 +158,15 @@ test('Enjambre: el cartel con el tope, toma Alfa y Beta a la vez y termina con s
   expect((await leerJson('arranques.json')).momentos).toHaveLength(2)
 
   // R-182: lanzado otra vez, no queda nada nuevo: no termina en silencio, dice por qué no tomó cada proyecto.
-  await win.getByRole('region', { name: 'Proyectos' }).getByRole('button', { name: 'Cerrar el aviso' }).click()
+  await win
+    .getByRole('region', { name: 'Proyectos' })
+    .getByRole('button', { name: 'Cerrar el aviso' })
+    .click()
   await win.getByRole('button', { name: 'Enjambre', exact: true }).click()
-  await win.getByRole('dialog', { name: '¿Lanzar el enjambre?' }).getByRole('button', { name: 'Lanzar' }).click()
+  await win
+    .getByRole('dialog', { name: '¿Lanzar el enjambre?' })
+    .getByRole('button', { name: 'Lanzar' })
+    .click()
   const porQue = win.getByText('El enjambre no tomó nada: Alfa y Beta: lo suyo ya se tomó hace poco.')
   await expect(porQue).toBeVisible({ timeout: 30_000 })
   await win.screenshot({ path: 'test-results/r182-por-que.png' })

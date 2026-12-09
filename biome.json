@@ -51,6 +51,16 @@
   },
   "overrides": [
     {
+      "includes": ["tools/**", "extension/**", "tests/e2e/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/**", "!src/main/motor/**"],
       "linter": {
         "rules": {

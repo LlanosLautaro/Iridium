@@ -67,7 +67,9 @@ describe('la biblioteca para la IA', () => {
     expect(buscarEntradas(entradas, 'MAQUETA')[0]?.ruta).toBe('diseno/repaso-de-maquetas.md')
     // La de esta PC va primero: es la que vale para toda app de escritorio (T-193).
     expect(buscarEntradas(entradas, 'actualizacion')[0]?.ruta).toBe('recetas/actualizacion-en-esta-pc.md')
-    expect(buscarEntradas(entradas, 'actualizacion publicadas')[0]?.ruta).toBe('recetas/actualizacion-sola.md')
+    expect(buscarEntradas(entradas, 'actualizacion publicadas')[0]?.ruta).toBe(
+      'recetas/actualizacion-sola.md',
+    )
     expect(buscarEntradas(entradas, 'zzzz inexistente')).toEqual([])
     expect(buscarEntradas(entradas, '')).toHaveLength(entradas.length)
   })

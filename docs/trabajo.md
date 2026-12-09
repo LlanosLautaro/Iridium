@@ -1239,5 +1239,6 @@ Estado: hecho · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
 Hecho el 2026-12-09: la de Tauri guarda la carpeta solo cuando llega; la del ritmo pasó a `tests/interfaz/`, que se revisa con la configuración de la ventana (con JSX). `pnpm typecheck` pasa de nuevo.
 
 ## T-244 — pnpm lint falla con 66 errores viejos
-Estado: pendiente · Fecha: 2026-12-09 · Origen: T-238 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-238 · Tamaño: chico, sola
 Visto el 2026-12-09 al cerrar T-238: `pnpm lint` da 66 errores en archivos que T-238 no tocó (useDomNodeTextContent en `tools/recorrido.ts` y `extension/src/selector/index.ts`, noDescendingSpecificity en `movil/src/celular.css`, y otros). Revisar cada uno: cambiar innerText por textContent cambia qué texto se lee, no va a ciegas.
+Hecho el 2026-12-09: 63 de los errores eran solo finales de línea de Windows en la copia de trabajo (git los guarda bien); un `.gitattributes` fija LF para todo y CRLF para los scripts de Windows, sin cambiar el contenido de ningún archivo. Los otros 7, formato y orden de imports en pruebas. `innerText` queda donde se quiere el texto visible (las herramientas, la extensión y las pruebas e2e: el aviso se apagó ahí) y se arreglaron cuatro avisos chicos. `pnpm lint` pasa; quedan 47 avisos que no lo frenan: 45 de orden de reglas en el CSS (reordenarlas cambia qué estilo gana, no va a ciegas) y 2 en una prueba.

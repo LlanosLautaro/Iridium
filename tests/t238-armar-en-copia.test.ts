@@ -186,7 +186,9 @@ describe('el vigía arma en la copia (T-238)', () => {
     const m = await mundo({ scripts: SCRIPTS.replace('armar · abierta', 'armar') })
     await m.mirar()
     expect(m.lanzados).toEqual([])
-    expect(m.registro).toEqual(['Abrir: C:/P/Alfa tiene commits sin armar y espera que no haya archivos a medio cambiar'])
+    expect(m.registro).toEqual([
+      'Abrir: C:/P/Alfa tiene commits sin armar y espera que no haya archivos a medio cambiar',
+    ])
     // Se anota una vez, no en cada mirada.
     await m.mirar()
     expect(m.registro).toHaveLength(1)

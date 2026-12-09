@@ -77,7 +77,9 @@ test('hacer el tema, verlo al guardar, el aviso de contraste y el interruptor (T
   await expect(fila.getByRole('switch', { name: 'Usar mi tema' })).toBeChecked()
   await expect(fila).toContainText('cambia 4 colores')
   await expect(fila.getByRole('note')).toContainText('2 colores no se leen bien')
-  await expect(win.getByRole('group', { name: 'Acento' }).getByRole('button', { name: 'Violeta' })).toBeDisabled()
+  await expect(
+    win.getByRole('group', { name: 'Acento' }).getByRole('button', { name: 'Violeta' }),
+  ).toBeDisabled()
   await win.screenshot({ path: 'test-results/t075-tema-aviso.png' })
 
   // Apagado: vuelve el negro y el tema queda guardado.
@@ -86,17 +88,16 @@ test('hacer el tema, verlo al guardar, el aviso de contraste y el interruptor (T
   await expect(apagada).toBeVisible()
   await expect.poll(() => token(win, '--fondo')).toBe('#000000')
   await expect.poll(async () => (await leerConfig()).temaPropio).toBe(false)
-  await expect(win.getByRole('group', { name: 'Acento' }).getByRole('button', { name: 'Violeta' })).toBeEnabled()
+  await expect(
+    win.getByRole('group', { name: 'Acento' }).getByRole('button', { name: 'Violeta' }),
+  ).toBeEnabled()
   expect(await readFile(join(carpeta, 'tema.css'), 'utf8')).toContain('#10141a')
   await win.screenshot({ path: 'test-results/t075-tema-apagado.png' })
 
   // Prendido otra vez, el pedido a la IA queda citado en la conversación del tema (D-196), sin mandarse.
   await apagada.getByRole('switch', { name: 'Usar mi tema' }).click()
   await expect.poll(() => token(win, '--fondo')).toBe('#10141a')
-  await win
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Pedirle a la IA que lo arregle' })
-    .click()
+  await win.getByRole('dialog').getByRole('button', { name: 'Pedirle a la IA que lo arregle' }).click()
   await expect(win.getByRole('dialog')).toHaveCount(0)
   await expect(win.locator('.zona-principal')).toHaveAttribute('aria-label', 'Tema')
   await expect(win.getByText('Colores que no se leen')).toBeVisible()

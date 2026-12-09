@@ -52,7 +52,10 @@ test('con Codex, la barra muestra el uso de Claude y el de Codex, y el detalle l
   await expect(detalle).toContainText('Uso de Claude')
   await expect(detalle).toContainText('Uso de Codex · plan free')
   await expect(detalle.locator('.ventana-uso')).toHaveCount(4)
-  await win.screenshot({ path: 'test-results/r185-uso-codex.png', clip: { x: 900, y: 500, width: 540, height: 400 } })
+  await win.screenshot({
+    path: 'test-results/r185-uso-codex.png',
+    clip: { x: 900, y: 500, width: 540, height: 400 },
+  })
   await app.close()
 })
 
@@ -70,7 +73,10 @@ test('Claude sin sesión y Codex con sesión: la señal de Claude va en gris y e
   await expect(senal).toContainText('Claude sin sesión')
   await expect(senal).not.toHaveClass(/rojo/)
   await expect(win.locator('.estado-barra .grupo-uso[data-ia="codex"] .medidor-uso')).toHaveCount(2)
-  await win.screenshot({ path: 'test-results/r186-claude-gris.png', clip: { x: 0, y: 860, width: 1440, height: 40 } })
+  await win.screenshot({
+    path: 'test-results/r186-claude-gris.png',
+    clip: { x: 0, y: 860, width: 1440, height: 40 },
+  })
   await app.close()
 })
 
