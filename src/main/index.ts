@@ -28,6 +28,7 @@ import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
+import { padresQueVigilar, procesoVive, vigilarPadres } from './core/padre'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
 import { repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
@@ -165,6 +166,33 @@ const registro = new Registro(join(carpetaDatos, 'registros'))
 const marca = new MarcaDeSesion(join(carpetaDatos, 'registros'), app.getVersion())
 registro.escribir(`Arranca Iridium ${app.getVersion()}${app.isPackaged ? '' : ' (desarrollo)'}`)
 void registro.limpiar()
+// Abierta por una prueba o una herramienta (Playwright la lanza con su puerto de depuración), se cierra sola si quien
+// la abrió ya no está (D-322): una prueba cortada a la mitad no deja un Iridium escondido gastando procesador.
+vigilarPadres(
+  padresQueVigilar(
+    process.env.IRIDIUM_PADRE,
+    app.commandLine.hasSwitch('remote-debugging-port'),
+    process.ppid,
+  ),
+  procesoVive,
+  (padre) => {
+    registro.escribir(`Quien abrió esta prueba ya no está (proceso ${padre}): Iridium se cierra solo`)
+    app.quit()
+    // Si el cierre normal se traba, a la fuerza y con todo lo que cuelga de ella (consolas, la IA falsa).
+    setTimeout(() => {
+      try {
+        spawn('taskkill', ['/PID', String(process.pid), '/T', '/F'], {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        }).unref()
+      } catch {
+        // Sin taskkill, al menos ella.
+      }
+      setTimeout(() => app.exit(0), 2000)
+    }, 5000)
+  },
+)
 process.on('uncaughtException', (e) => {
   registro.escribir(`Error sin atrapar: ${e.stack ?? e.message}`)
   console.error(e)

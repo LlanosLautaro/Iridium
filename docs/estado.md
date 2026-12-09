@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-08
+**Última actualización:** 2026-12-09
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -54,6 +54,7 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | 1. Propuesta (abierto el 2026-12-08 con R-193) | pendiente |
 
 ## En qué estamos ahora
+**2026-12-09, las cinco pruebas colgadas (a pedido tuyo, D-322):** eran cinco Iridium de prueba de ayer a la mañana (11:01 a 11:17, mientras se arreglaba R-190): la tanda de pruebas se cortó a la mitad y cada uno quedó abierto, escondido, gastando procesador unas 12 horas. Cerrados. Para que no vuelva a pasar, un Iridium abierto por una prueba o una herramienta ahora se cierra solo en 2 segundos cuando desaparece quien lo abrió (probado matando la prueba a la fuerza), y cada tanda de pruebas empieza cerrando lo que hubiera quedado y borrando sus carpetas temporales viejas (había 650 desde octubre; quedaron las de hoy). Tu Iridium de uso diario no cambia. Nada para probar a mano.
 **2026-12-08, revisión del avance solo y el frente Mascotas (R-193, D-321):** abrí el frente Mascotas que pediste (una mascota que se mueve según lo que hace la IA, T-239); su propuesta puede ir sola. Evaluada T-237 (publicar en privado o en público: mediana, espera Q-466 y T-236). T-238 (armar las versiones nuevas sin esperar a Ejecutar) tiene tamaño, mediano y va solo. Los pasos de prueba de Revisión, Demo y Tienda, con tamaño; DE-I3 va solo después de Q-461.
 **2026-12-08, F8 en las apps Tauri (D-320, a pedido tuyo):** una app Tauri 2 suma un archivo de Rust (va con Iridium, en `%APPDATA%\Centro de Desarrollo\extension\tauri\`) y dos líneas; no hace falta tocar el frontend ni sumar bibliotecas. Ese archivo mete el modo comentar en la ventana y le pasa los comentarios a Iridium; la captura la saca Iridium de la pantalla. Probado con una app Tauri de prueba (con una política de seguridad estricta): el comentario llega con la carpeta de la app y la captura. La guía lo pide en las apps Tauri. Lo probás en una app tuya en Q-469.
 **2026-12-08, mostrar en la pregunta lo que cita (avance solo, T-222):** la propuesta de tu idea de R-170 está escrita, con su maqueta en Diseño › Preguntas: una pregunta muestra a la vista, cada cosa en su cuadro, las maquetas de Diseño que cita (vivas y en chico; un clic las agranda sobre la Bandeja, con **Abrir en Diseño**), el diagrama o el dibujo en texto de la sección que cita, y el sitio que pide visitar con su vista previa. Lo que tienes que elegir es si la IA escribe algo nuevo para eso o si Iridium reconoce lo que ya cita: Q-468. Construirlo va solo después.

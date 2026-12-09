@@ -245,6 +245,7 @@
 | D-319 | 2026-12-08 | Frentes | 10; frente Frentes, T-227 | Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex | vigente |
 | D-320 | 2026-12-08 | Revisión | 10, a pedido del usuario | F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura | vigente |
 | D-321 | 2026-12-08 | Mascotas | 10 | Abrir el frente Mascotas | vigente |
+| D-322 | 2026-12-09 | general | 10, a pedido del usuario | Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron | vigente |
 
 ---
 
@@ -5460,3 +5461,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo pidió el usuario; hace la app más amigable con un costo de uso único.
 
 **Consecuencias:** La propuesta elige cómo se crea la mascota, dónde se ve y cómo se apaga; toca el turno de la IA en la conversación.
+
+## D-322 — Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron
+- **Fecha:** 2026-12-09
+- **Ámbito:** general
+- **Hito o paso:** 10, a pedido del usuario
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-09 otro proyecto avisó de cinco pruebas de Iridium colgadas desde la mañana anterior usando el procesador. Eran cinco corridas de `tests/e2e/ab1-ejecutar.spec.ts` (11:01 a 11:17 del 8, mientras se hacía R-190) cortadas a la mitad: al morir la tanda de pruebas a la fuerza (una terminal que venció su tiempo), su cierre nunca corre y el Iridium de prueba queda abierto, escondido (D-072) y sin nadie que lo cierre; cada uno llevaba unas 12 horas de procesador. Había además 650 carpetas temporales de pruebas desde octubre.
+
+**Opciones consideradas:**
+- Que cada prueba y cada herramienta cierre mejor su app: son 117 lugares que abren la app y no sirve cuando el que muere es justamente el que tenía que cerrarla.
+- Que la app de prueba se cierre sola al desaparecer quien la abrió, sin que nadie tenga que acordarse de pedirlo (elegida).
+- Solo una limpieza al empezar la próxima tanda: las colgadas quedan gastando hasta entonces (queda como red).
+
+**Decisión:** La app, cuando la lanza Playwright (las pruebas y las herramientas de `tools/`; se reconoce por el puerto de depuración con que la abre), mira cada 2 s si sigue vivo quien la lanzó y el proceso de `IRIDIUM_PADRE` (lo pone `playwright.config.ts` con el de la tanda); si falta alguno, lo anota en el registro y se cierra, a la fuerza y con todo lo que cuelga de ella si el cierre normal se traba (`core/padre.ts`). Como red, cada tanda de `pnpm e2e` empieza cerrando los Iridium de prueba de este repo que quedaron sin quien los abrió y borrando las carpetas temporales de pruebas de más de un día (`tests/e2e/limpiar-huerfanas.ts`). La app de uso diario no vigila a nadie.
+
+**Motivo:** Va en la app y no en quien la abre: vale para las pruebas y herramientas que existen y para las que vengan, y funciona justo cuando el que la abrió ya no puede hacer nada.
+
+**Consecuencias:** Una prueba que necesite que la app sobreviva a quien la abrió pone `IRIDIUM_PADRE=no`. Si se cambia cómo se abre la app en las pruebas (sin Playwright), hay que pasarle `IRIDIUM_PADRE`. Por qué gastaban procesador una vez huérfanas no se llegó a medir (se cerraron antes); corrían una versión a medio hacer de R-190.
