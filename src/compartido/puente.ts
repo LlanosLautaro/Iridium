@@ -1002,8 +1002,10 @@ export interface PendienteVista {
   tipo: string
   frena: boolean
   estado: EstadoPendiente
-  /** El contexto sin la línea `Tipo:`, las opciones ni los puntos, en HTML seguro con los códigos como enlaces. */
+  /** El contexto sin la línea `Tipo:`, `Decide:`, las opciones ni los puntos, en HTML seguro con los códigos como enlaces. */
   contextoHtml: string
+  /** Qué se decide (la línea `Decide:`, D-325), en HTML seguro; vacío si la pregunta no la tiene. Va arriba, a la vista. */
+  decideHtml: string
   citas: CitaVista[]
   opciones: OpcionPregunta[]
   /** Los puntos de una prueba o una tarea (D-019). */

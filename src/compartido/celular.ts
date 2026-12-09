@@ -113,6 +113,8 @@ export interface OpcionCelular {
   letra: string
   texto: string
   recomendada: boolean
+  /** Lo que cambia si se elige (D-325); falta si la opción no lo dice. */
+  cambia?: string
 }
 
 /** Lo que se contestó (o va contestado a medias) en una pregunta: lo mismo que el borrador de la PC, sin imágenes. */
@@ -137,8 +139,10 @@ export type BorradorCelular = z.infer<typeof BorradorCelular>
  */
 export interface PreguntaEntera extends PreguntaCelular {
   proyecto: { id: string; nombre: string }
-  /** El contexto sin el `Tipo:`, las opciones ni las casillas, en texto. */
+  /** El contexto sin el `Tipo:`, `Decide:`, las opciones ni las casillas, en texto. */
   contexto: string
+  /** Qué se decide (la línea `Decide:`, D-325), en texto; falta si la pregunta no la tiene. Va arriba, a la vista. */
+  decide?: string
   opciones: OpcionCelular[]
   /** Las casillas de una prueba o una tarea, en texto. */
   puntos: string[]

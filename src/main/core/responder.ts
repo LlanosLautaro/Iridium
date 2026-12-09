@@ -17,21 +17,37 @@ const PUNTO = /^[-*+]\s+\[([ xX])\]\s+(.+)$/
 /** En el contexto, un punto de la prueba es `- [ ] …` (D-019) o un paso numerado `1. …` (Q-70). */
 const PASO = /^(?:[-*+]\s+\[[ xX]\]|\d{1,2}[.)])\s+(.+)$/
 
+/** Un rótulo al principio de la línea (`Contexto:`, `Decide:`): corta lo que venía de la línea anterior. */
+const ROTULO = /^\s*[A-ZÁÉÍÓÚÑ][\p{L} ]{0,24}:\s/u
+
 /**
  * Separa el contexto de una pregunta (ya sin el tramo `Opciones:`): quita la línea `Tipo:` y el rótulo
- * `Contexto:`, y saca los puntos `- [ ]` (o los pasos `1.`) de las pruebas y las tareas (D-019), que pasan a ser casillas.
+ * `Contexto:`, saca la línea `Decide:` (qué se decide, D-325; con las que la siguen hasta otro rótulo) y los puntos
+ * `- [ ]` (o los pasos `1.`) de las pruebas y las tareas (D-019), que pasan a ser casillas.
  */
-export function partesDelContexto(contexto: string): { texto: string; puntos: string[] } {
+export function partesDelContexto(contexto: string): { texto: string; puntos: string[]; decide: string } {
   const lineas = contexto.split('\n')
   if (/^\s*Tipo:/i.test(lineas[0] ?? '')) lineas.shift()
   const puntos: string[] = []
   const texto: string[] = []
+  const decide: string[] = []
+  let enDecide = false
   for (const l of lineas) {
     const p = PASO.exec(l.trim())
-    if (p?.[1]) puntos.push(p[1].trim())
-    else texto.push(l.replace(/^\s*Contexto:\s*/i, ''))
+    const d = /^\s*Decide:\s*(.*)$/i.exec(l)
+    if (d) {
+      enDecide = true
+      decide.push(d[1] ?? '')
+    } else if (p?.[1]) {
+      enDecide = false
+      puntos.push(p[1].trim())
+    } else if (enDecide && l.trim() !== '' && !ROTULO.test(l)) decide.push(l.trim())
+    else {
+      enDecide = false
+      texto.push(l.replace(/^\s*Contexto:\s*/i, ''))
+    }
   }
-  return { texto: texto.join('\n').trim(), puntos }
+  return { texto: texto.join('\n').trim(), puntos, decide: decide.join(' ').trim() }
 }
 
 /** Una línea: lo que va en la línea de la opción o de un punto no puede partirla. */

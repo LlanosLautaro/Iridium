@@ -30,7 +30,8 @@ const estado = (preguntas: string) =>
 
 const ALFA = `- **Q-7 — ¿La miniatura muestra el modelo 3D o la textura plana?**
   Tipo: decisión · frena
-  Contexto: D-032 (miniaturas), \`04-ux.md\` › W-14. Opciones: A) 3D (recomendada) · B) plana.
+  Decide: cómo se ve cada modelo en la galería. Frena la galería.
+  Contexto: D-032 (miniaturas), \`04-ux.md\` › W-14. Opciones: A) 3D (recomendada) — tarda un poco más en cargar · B) plana.
 - **Q-8 — ¿I-4 (clasificar) funciona como esperabas?**
   Tipo: prueba
   Contexto: instalá la última versión (\`scripts.md\` › Abrir Iridium).
@@ -102,11 +103,17 @@ test('los pendientes del proyecto con lo que citan y «Ver entero» en Docs (H-9
   const q7 = win.locator('.pregunta[data-q="Q-7"]')
   await expect(q7.locator('.cab-q')).toContainText('decisión')
   await expect(q7.locator('.cab-q')).toContainText('Frena')
-  // El contexto y las citas, plegados en «Mostrar detalles» (Q-62).
-  await expect(q7.locator('.cita')).toHaveCount(0)
+  // Qué se decide, arriba y a la vista (D-325); cada opción con lo que cambia, debajo.
+  await expect(q7.locator('.decide')).toContainText('Qué se decide')
+  await expect(q7.locator('.decide p')).toHaveText('cómo se ve cada modelo en la galería. Frena la galería.')
+  await expect(q7.locator('.opcion-q').first().locator('.cambia')).toHaveText('tarda un poco más en cargar')
+  await expect(q7.locator('.opcion-q').nth(1).locator('.cambia')).toHaveCount(0)
+  // El contexto y las citas, plegados en «Mostrar detalles» (Q-62); lo citado, una línea por cita, sin su texto.
+  await expect(q7.locator('.cab-cita')).toHaveCount(0)
   await q7.getByRole('button', { name: 'Mostrar detalles · contexto y 2 citas' }).click()
-  await expect(q7.locator('.cita').first()).toContainText('Las miniaturas se generan al importar')
-  await expect(q7.locator('.cita').nth(1)).toContainText('Grilla de cuatro columnas')
+  await expect(q7.locator('.cab-cita .ref')).toHaveText(['D-032', '04-ux.md › W-14'])
+  await expect(q7.locator('.cab-cita .nombre')).toHaveText(['Miniaturas en la galería', 'Galería'])
+  await expect(q7.locator('.citas-linea')).not.toContainText('Las miniaturas se generan al importar')
   await expect(q7.locator('.opcion-q').first()).toContainText('recomendada')
   // La estrella de la recomendada va en amarillo (R-85).
   await expect(q7.locator('.recomendada .ic')).toHaveCSS('color', 'rgb(242, 201, 76)')
@@ -122,8 +129,8 @@ test('los pendientes del proyecto con lo que citan y «Ver entero» en Docs (H-9
   await expect(win.locator('.grupo-q .bloque-titulo')).toHaveText([/^Frenan el proyecto/, /^Sin responder/])
   await win.screenshot({ path: 'test-results/i3-pendientes.png' })
 
-  // «Ver entero» abre el documento en Docs, en su sección; Atrás vuelve a la Bandeja.
-  await q7.locator('.cita').nth(1).getByRole('button', { name: 'Ver entero' }).click()
+  // «Ver» abre el documento en Docs, en su sección; Atrás vuelve a la Bandeja.
+  await q7.locator('.cab-cita').nth(1).getByRole('button', { name: 'Ver' }).click()
   const docs = win.locator('[data-seccion="docs"]')
   await expect(docs.locator('.docs-ruta')).toHaveText('04-ux.md')
   await expect(docs.locator('[id="w-14"]')).toBeInViewport()

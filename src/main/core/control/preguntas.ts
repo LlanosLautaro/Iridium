@@ -10,6 +10,26 @@ const SECCION = /^preguntas abiertas\b/i
 const ITEM = /^ ?[-*+][ \t]+(.*)$/
 const CABEZA = /^\*\*Q-\d{1,4} — .+\*\*\s*$/
 const Q_SUELTA = /^(?:\*\*|__)?\s*Q-?\d/
+/** La novedad del framework que trae «Qué se decide» (D-325): los proyectos al día con ella la cumplen en toda decisión. */
+export const NOVEDAD_DECIDE = {
+  fecha: '2026-12-09',
+  titulo: 'Las decisiones dicen qué se decide y qué cambia',
+}
+
+/**
+ * Si el proyecto ya está al día con la novedad de «Qué se decide» (su `**Framework:**` es de después, o de ese día con
+ * ese título): ahí toda decisión la lleva. Antes, las preguntas de siempre siguen valiendo sin ella (D-325).
+ */
+export function alDiaConDecide(readme: string | null): boolean {
+  const m = /^\s*(?:[-*]\s*)?\*\*Framework:\*\*\s*(\d{4}-\d{2}-\d{2})(.*)$/m.exec(readme ?? '')
+  if (!m?.[1]) return false
+  if (m[1] > NOVEDAD_DECIDE.fecha) return true
+  const titulo = (m[2] ?? '')
+    .replace(/^[\s·—–-]+/, '')
+    .replace(/[`«»"]/g, '')
+    .trim()
+  return m[1] === NOVEDAD_DECIDE.fecha && sinAcentos(titulo) === sinAcentos(NOVEDAD_DECIDE.titulo)
+}
 
 /** Las palabras que puede llevar `Tipo:` después del tipo. */
 function palabraValida(p: string, frentes: Set<string>): string | null {
@@ -25,7 +45,12 @@ function palabraValida(p: string, frentes: Set<string>): string | null {
  * @param vistas las `Q-n` ya leídas en este u otro `estado.md` (D-254): un número en dos lugares se marca, porque la
  * Bandeja muestra solo el primero.
  */
-function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<string, string>): Aviso[] {
+function avisosDeEstado(
+  a: ArchivoLeido,
+  frentes: Set<string>,
+  vistas: Map<string, string>,
+  alDia: boolean,
+): Aviso[] {
   const avisos: Aviso[] = []
   const av = (linea: number, texto: string) =>
     avisos.push({ regla: 'preguntas', archivo: a.ruta, linea: linea + 1, texto })
@@ -76,7 +101,7 @@ function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<strin
           )
         else vistas.set(q, `${a.ruta}:${l.n + 1}`)
       }
-      avisos.push(...avisosDePregunta(a.ruta, l.n, cabeza, cuerpo, frentes))
+      avisos.push(...avisosDePregunta(a.ruta, l.n, cabeza, cuerpo, frentes, alDia))
     }
   }
   return avisos
@@ -88,6 +113,7 @@ function avisosDePregunta(
   cabeza: string,
   cuerpo: { n: number; texto: string }[],
   frentes: Set<string>,
+  alDia: boolean,
 ): Aviso[] {
   const avisos: Aviso[] = []
   const codigo = /Q-\d+/.exec(cabeza)?.[0] ?? 'La pregunta'
@@ -112,6 +138,23 @@ function avisosDePregunta(
   if (frentePropio?.[1] && !frentes.has(sinAcentos(frentePropio[1].replace(/[*_`.]/g, ''))))
     av(cuerpo[1]?.n ?? n, `el frente «${frentePropio[1]}» no existe`)
   const opciones = cuerpo.find((s) => /(^|[\s.;,])Opciones:/.test(s.texto))
+  // Una opción por renglón (D-325): las líneas `B) …` que siguen a `Opciones:` son parte del tramo.
+  const enRenglones = opciones
+    ? cuerpo.filter((s) => s.n > opciones.n).findIndex((s) => !/^\s*[A-Z]\)\s/.test(s.texto))
+    : -1
+  const tramoOpciones = opciones
+    ? [
+        opciones.texto,
+        ...cuerpo
+          .filter((s) => s.n > opciones.n)
+          .slice(0, enRenglones < 0 ? undefined : enRenglones)
+          .map((s) => s.texto),
+      ].join('\n')
+    : ''
+  const lineaDecide = cuerpo.find((s) => /^\s*Decide:/i.test(s.texto))
+  const decide = lineaDecide
+    ? { n: lineaDecide.n, texto: lineaDecide.texto.replace(/^\s*Decide:\s*/i, '') }
+    : null
   const casillas = cuerpo.some((s) => /^\s*[-*+]\s+\[[ xX]\]/.test(s.texto))
   if (t === 'prueba' || t === 'tarea') {
     if (opciones) av(opciones.n, `una ${t} va solo con casillas, sin «Opciones:»`)
@@ -121,7 +164,7 @@ function avisosDePregunta(
     if (!opciones) av(n, 'una decisión lleva la línea «Opciones: A) … · B) …»')
     else if (!/^\s*Opciones:/.test(opciones.texto)) av(opciones.n, '«Opciones:» va en una línea propia')
     else {
-      const leidas = leerOpciones(opciones.texto.replace(/^\s*Opciones:\s*/, ''))
+      const leidas = leerOpciones(tramoOpciones.replace(/^\s*Opciones:\s*/, ''))
       if (leidas.length < 2) av(opciones.n, 'las opciones no se entienden: `A) … · B) …`')
       else if (!leidas.some((o) => o.recomendada)) av(opciones.n, 'falta marcar la opción (recomendada)')
       const repetida = leidas.find((o) => o.texto.startsWith(`${o.letra})`))
@@ -130,9 +173,39 @@ function avisosDePregunta(
           opciones.n,
           `la opción ${repetida.letra} lleva su letra dos veces: «${repetida.letra}) ${repetida.letra}) …»`,
         )
+      if (decide || alDia) avisosDeDecide(cabeza, leidas, opciones.n, n, av)
     }
+    // «Qué se decide» (D-325): en un proyecto al día con su novedad, toda decisión la lleva.
+    if (alDia && !decide)
+      av(
+        n,
+        'una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)',
+      )
   }
+  if (decide && decide.texto.trim() === '')
+    av(decide.n, '«Decide:» está vacía: qué se elige, por qué ahora y qué frena')
   return avisos
+}
+
+/** Lo que pide una decisión con «Qué se decide» (D-325): el título nombra lo que se elige y cada opción, lo que cambia. */
+function avisosDeDecide(
+  cabeza: string,
+  opciones: readonly { letra: string; texto: string; cambia?: string }[],
+  lineaOpciones: number,
+  n: number,
+  av: (linea: number, texto: string) => void,
+): void {
+  const titulo = cabeza.replace(/^\*\*Q-\d+ — /, '').replace(/\*\*\s*$/, '')
+  if (/^¿?\s*van? así(?!\p{L})/iu.test(titulo))
+    av(n, 'el título nombra lo que se elige («¿La primera versión trae X o espera?»), no solo «¿Va así…?»')
+  const sinCambia = opciones.filter((o) => !o.cambia).map((o) => o.letra)
+  if (sinCambia.length)
+    av(
+      lineaOpciones,
+      `${sinCambia.length === 1 ? 'la opción' : 'las opciones'} ${sinCambia.join(', ')} no ${sinCambia.length === 1 ? 'dice' : 'dicen'} qué cambia: cada una en su renglón, \`A) Texto — lo que hace la IA después y lo que se gana o se pierde\``,
+    )
+  const otro = opciones.find((o) => /\b(?:(?:con|cuen|cuén)talo|decilo|dilo)\s+en\s+otro\b/i.test(o.texto))
+  if (otro) av(lineaOpciones, `la opción ${otro.letra} repite «Otro», que Iridium ya suma: sacala`)
 }
 
 /** Las preguntas de cada `estado.md`. */
@@ -142,5 +215,7 @@ export const reglaPreguntas: Regla = (a) => {
     ...a.frentes.flatMap((f) => [sinAcentos(f.carpeta), sinAcentos(f.nombre)]),
   ])
   const vistas = new Map<string, string>()
-  return a.estados.flatMap((e) => avisosDeEstado(e, frentes, vistas))
+  const readme = (a.documentos ?? []).find((d) => d.ruta === 'docs/README.md')?.texto ?? null
+  const alDia = alDiaConDecide(readme)
+  return a.estados.flatMap((e) => avisosDeEstado(e, frentes, vistas, alDia))
 }

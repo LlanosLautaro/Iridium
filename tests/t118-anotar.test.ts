@@ -109,12 +109,16 @@ describe('anotar una pregunta', () => {
       carpeta,
       'pregunta',
       {
-        titulo: '¿Lista o grilla?',
+        titulo: '¿La galería es una lista o una grilla?',
         tipo: 'decision',
         frena: true,
         frente: 'galeria',
+        decide: 'cómo se ve la galería.\nFrena la UX.',
         contexto: 'La lista entra más;\nla grilla se ve mejor. Detalle: `04-ux.md` › Pantalla principal.',
-        opciones: [{ texto: 'Lista', recomendada: 'entra más' }, { texto: 'B) Grilla · con fotos' }],
+        opciones: [
+          { texto: 'Lista', recomendada: 'entra más', cambia: 'sigo con la UX; entran 20' },
+          { texto: 'B) Grilla · con fotos — las fotos se ven mejor' },
+        ],
       },
       deps(),
     )
@@ -123,10 +127,13 @@ describe('anotar una pregunta', () => {
     expect(estado).toContain(
       [
         '## Preguntas abiertas',
-        '- **Q-1 — ¿Lista o grilla?**',
+        '- **Q-1 — ¿La galería es una lista o una grilla?**',
         '  Tipo: decisión · frena · Frente: Galería',
+        '  Decide: cómo se ve la galería. Frena la UX.',
         '  Contexto: La lista entra más; la grilla se ve mejor. Detalle: `04-ux.md` › Pantalla principal.',
-        '  Opciones: A) Lista (recomendada: entra más) · B) Grilla, con fotos',
+        '  Opciones:',
+        '  A) Lista (recomendada: entra más) — sigo con la UX; entran 20',
+        '  B) Grilla, con fotos — las fotos se ven mejor',
         '',
         '## Próximo paso',
       ].join('\n'),
@@ -171,6 +178,55 @@ describe('anotar una pregunta', () => {
         { titulo: 'a', tipo: 'decisión', contexto: 'x', opciones: [{ texto: 'A', recomendada: 'sí' }] },
         /al menos dos/,
       ],
+      [
+        {
+          titulo: 'a',
+          tipo: 'decisión',
+          contexto: 'x',
+          opciones: [
+            { texto: 'A', recomendada: 'sí', cambia: 'c' },
+            { texto: 'B', cambia: 'd' },
+          ],
+        },
+        /lleva «decide»/,
+      ],
+      [
+        {
+          titulo: 'a',
+          tipo: 'decisión',
+          decide: 'd',
+          contexto: 'x',
+          opciones: [{ texto: 'A', recomendada: 'sí', cambia: 'c' }, { texto: 'B' }],
+        },
+        /cada opción lleva «cambia».*falta en B/,
+      ],
+      [
+        {
+          titulo: '¿Va así la definición?',
+          tipo: 'decisión',
+          decide: 'd',
+          contexto: 'x',
+          opciones: [
+            { texto: 'A', recomendada: 'sí', cambia: 'c' },
+            { texto: 'B', cambia: 'd' },
+          ],
+        },
+        /nombra lo que se elige/,
+      ],
+      [
+        {
+          titulo: 'a',
+          tipo: 'decisión',
+          decide: 'd',
+          contexto: 'x',
+          opciones: [
+            { texto: 'A', recomendada: 'sí', cambia: 'c' },
+            { texto: 'Otra (cuéntalo en Otro)', cambia: 'd' },
+          ],
+        },
+        /no es una opción/,
+      ],
+      [{ titulo: 'a', tipo: 'consulta', decide: 'd', contexto: 'x' }, /«decide» va en una decisión/],
       [{ titulo: 'a', tipo: 'prueba', contexto: 'x', opciones: [{ texto: 'A' }] }, /solo con «casillas»/],
       [{ titulo: 'a', tipo: 'tarea', contexto: 'x' }, /lleva «casillas»/],
       [{ titulo: 'a', tipo: 'consulta', contexto: 'x', casillas: ['b'] }, /solo en una prueba o una tarea/],

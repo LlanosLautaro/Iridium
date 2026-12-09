@@ -138,28 +138,28 @@
   margin-bottom: 0;
 }
 
-/* Lo que cita la pregunta, con su texto ahí mismo: una línea gris a la izquierda, sin caja */
-.cita {
+/* Lo que cita la pregunta, una línea por cita (D-325): una línea gris a la izquierda, sin caja ni texto desplegado */
+.citas-linea {
   display: flex;
   flex-direction: column;
   gap: var(--esp-1);
-  padding-left: var(--esp-3);
-  border-left: 2px solid var(--borde-fuerte);
-  min-width: 0;
 }
 .cab-cita {
   display: flex;
   align-items: baseline;
   gap: var(--esp-2);
   min-width: 0;
+  padding-left: var(--esp-3);
+  border-left: 2px solid var(--borde-fuerte);
 }
 .cab-cita .ref {
+  flex: none;
+  max-width: 60%;
   font: var(--estilo-codigo);
   color: var(--texto-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  min-width: 0;
 }
 .cab-cita .nombre {
   font-size: var(--tam-chico);
@@ -171,13 +171,10 @@
 }
 .ver-cita {
   margin-left: auto;
+  flex: none;
 }
-.cita.falta {
+.cab-cita.falta {
   border-left-style: dashed;
-}
-/* El texto de lo citado y el contexto, en el blanco del chat (R-126): se leen igual que la conversación */
-.texto-cita {
-  color: var(--texto);
 }
 
 /* Responder: una fila por casilla con su nota, las opciones en filas, la nota general al pie */

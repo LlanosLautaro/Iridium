@@ -133,12 +133,24 @@ export const HERRAMIENTAS = [
     inputSchema: {
       type: 'object',
       properties: {
-        titulo: { type: 'string', description: 'La pregunta en una línea, como la lee el usuario.' },
+        titulo: {
+          type: 'string',
+          description:
+            'La pregunta en una línea, como la lee el usuario. En una decisión, nombra lo que se elige ' +
+            '(«¿La primera versión trae importar o espera?»), no solo «¿Va así…?».',
+        },
         tipo: { type: 'string', enum: ['decisión', 'consulta', 'prueba', 'tarea', 'formulario'] },
+        decide: {
+          type: 'string',
+          description:
+            'Obligatorio en una decisión: qué se decide, en una o dos frases que se entiendan sin abrir nada: qué se ' +
+            'elige, por qué ahora y qué frena. En una aprobación, lo nuevo respecto de lo que el usuario ya eligió. ' +
+            'Una prueba lo lleva solo si cierra algo («si anda, el frente cierra»).',
+        },
         contexto: {
           type: 'string',
           description:
-            'Una o dos frases: qué pasa y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
+            'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
         },
         opciones: {
           type: 'array',
@@ -146,7 +158,13 @@ export const HERRAMIENTAS = [
           items: {
             type: 'object',
             properties: {
-              texto: { type: 'string' },
+              texto: { type: 'string', description: 'La opción, corta y sin su letra (la pone Iridium).' },
+              cambia: {
+                type: 'string',
+                description:
+                  'Obligatorio en una decisión: qué cambia si la elige: lo que haces después y lo que el usuario ' +
+                  'gana o pierde. «Cuéntalo en Otro» no es una opción: Otro ya está.',
+              },
               recomendada: {
                 type: 'string',
                 description: 'Solo en la recomendada: por qué, en pocas palabras.',

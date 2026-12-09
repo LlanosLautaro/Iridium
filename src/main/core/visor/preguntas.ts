@@ -111,6 +111,7 @@ export function separarOpciones(contexto: string): { contexto: string; opciones:
 /**
  * `A) 3D (recomendada) · B) plana.` → dos opciones, la primera recomendada. Si una parte no se entiende, ninguna.
  * También acepta una opción por línea (`Opciones:` y debajo `A) …`, `B) …`) y `(recomendada: motivo)`, que deja el motivo.
+ * Lo que va después de ` — ` es lo que cambia con esa opción (D-325) y queda aparte, en `cambia`.
  */
 export function leerOpciones(tramo: string): OpcionPregunta[] {
   const partes = tramo
@@ -127,14 +128,24 @@ export function leerOpciones(tramo: string): OpcionPregunta[] {
       .replace(/\.$/, '')
     const marca = /\s*\(recomendad[ao](?:\s*[:,—–-]\s*([^()]*(?:\([^()]*\)[^()]*)*))?\)/i.exec(texto)
     const recomendada = marca !== null
+    let motivo = ''
     if (marca) {
-      const motivo = marca[1]?.trim().replace(/\.$/, '')
+      motivo = marca[1]?.trim().replace(/\.$/, '') ?? ''
       texto = (texto.slice(0, marca.index) + texto.slice(marca.index + marca[0].length))
         .trim()
         .replace(/\.$/, '')
-      if (motivo) texto += ` (${motivo})`
     }
-    opciones.push({ letra: m[1], texto, recomendada })
+    // Lo que cambia con la opción va después de la primera raya (D-325): `Espera — sigo con la UX`.
+    const raya = /\s+—\s+/.exec(texto)
+    const cambia = raya
+      ? texto
+          .slice(raya.index + raya[0].length)
+          .trim()
+          .replace(/\.$/, '')
+      : ''
+    if (raya) texto = texto.slice(0, raya.index).trim()
+    if (motivo) texto += ` (${motivo})`
+    opciones.push({ letra: m[1], texto, recomendada, ...(cambia ? { cambia } : {}) })
   }
   return opciones
 }
