@@ -33,7 +33,7 @@ test.beforeAll(async () => {
   receptor = await arrancarReceptor(
     {
       estado: async (direccion, _v, carpeta) => {
-        estados.push({ direccion, carpeta })
+        estados.push(carpeta === undefined ? { direccion } : { direccion, carpeta })
         return { version: VERSION_EXTENSION, proyecto: 'Luna', proyectos: ['Luna'] }
       },
       comentario: async (p) => {

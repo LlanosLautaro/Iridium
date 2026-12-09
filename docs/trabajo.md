@@ -1233,5 +1233,6 @@ Estado: pendiente · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
 La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta de datos vacía: Novedades dice que la IA no avanzó sola, Acerca de no muestra versiones anteriores y Codex figura como «no respondió». Copiar a esa carpeta el registro del avance solo y las versiones abiertas (como `medir-arranque.ts --datos`), para que la próxima ronda las vea con contenido.
 
 ## T-243 — Dos pruebas que no pasan el typecheck
-Estado: pendiente · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
 `pnpm typecheck` falla en dos pruebas ya commiteadas: `tests/e2e/d320-tauri.spec.ts` (la carpeta opcional puede llegar como undefined) y `tests/r192-ritmo-ultimo-dia.test.ts` (importa un .tsx y la configuración de tipos de las pruebas no tiene JSX). Visto el 2026-12-09 al cerrar T-235; no rompe la app.
+Hecho el 2026-12-09: la de Tauri guarda la carpeta solo cuando llega; la del ritmo pasó a `tests/interfaz/`, que se revisa con la configuración de la ventana (con JSX). `pnpm typecheck` pasa de nuevo.

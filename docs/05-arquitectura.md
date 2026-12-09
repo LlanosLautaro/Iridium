@@ -268,6 +268,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 │       └── ui/                 # componentes del design system (hito 6)
 ├── tests/
 │   ├── muestras/               # docs/ reales copiados como casos
+│   ├── interfaz/               # Vitest que dibuja componentes de la ventana (tsconfig.web)
 │   └── e2e/                    # Playwright con la app abierta
 ├── tools/                      # herramientas de la IA (capturas, medir)
 └── AGENTS.md
@@ -286,6 +287,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 - **Casos de uso (`app`) y disco (`infra`):** con carpetas temporales y un **motor falso** que imita los eventos del SDK (trabajando, texto, terminada, detenida, error, uso agotado). No gastan uso.
 - **Frontera (`motor`):** contra el SDK simulado, más una prueba real a mano con un modelo barato al cambiar la versión del SDK (como S-1 y S-2).
 - **La app abierta:** Playwright con Electron recorre F-1 a F-6 con el motor falso y saca capturas, que son lo que ve el usuario para aprobar. La ventana se abre fuera de la pantalla, para que el usuario pueda usar la PC mientras corren (D-072). Si la tanda se corta a la mitad, la app se cierra sola al notar que quien la abrió ya no está (D-322).
+- **Componentes de la ventana:** las pruebas de Vitest que dibujan un componente (`.tsx`) van en `tests/interfaz/`: el typecheck las revisa con la configuración de la ventana, que entiende JSX, y no con la del proceso principal (T-243).
 - **Manual (el usuario):** cada iteración termina con una prueba como `Q-n` con casillas (D-019).
 - Detalle en el hito 8.
 

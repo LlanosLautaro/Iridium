@@ -25,5 +25,6 @@
     "src/compartido/**/*",
     "tests/**/*",
     "tools/**/*.ts"
-  ]
+  ],
+  "exclude": ["tests/interfaz/**/*"]
 }

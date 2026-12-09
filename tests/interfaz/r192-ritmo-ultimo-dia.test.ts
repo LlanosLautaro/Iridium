@@ -2,8 +2,8 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ritmoSemana } from '../src/main/core/uso'
-import { Ritmo } from '../src/renderer/marco/Uso'
+import { ritmoSemana } from '../../src/main/core/uso'
+import { Ritmo } from '../../src/renderer/marco/Uso'
 
 const HORA = 3_600_000
 const AHORA = Date.UTC(2026, 11, 8, 15)
