@@ -486,3 +486,14 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .perfil img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .perfil.con-imagen { background: none; box-shadow: 0 0 0 1px var(--color-perfil, var(--ia-claude)); }
 .perfil.grande { width: var(--alto-perfil-grande); height: var(--alto-perfil-grande); font-size: var(--tam-titulo); box-shadow: 0 0 0 2px var(--color-perfil, var(--ia-claude)); }
+
+/* ───────── Qué se decide ─────────
+   Grupo: Del dominio
+   Para qué: lo que hace que una pregunta de decisión se entienda sin abrir nada (D-325). Arriba, debajo del título,
+   «Qué se decide» (.decide): la línea `Decide:` con su rótulo chico, en el blanco del texto. En cada opción, lo que
+   cambia si se elige (.cambia), debajo de su texto y en gris. No para el contexto, que sigue plegado en «Mostrar detalles».
+   Estados: con lo que se decide, opción con lo que cambia, opción sin él (las preguntas de antes). */
+.decide { display: flex; flex-direction: column; gap: var(--esp-1); max-width: var(--ancho-lectura); }
+.decide .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); }
+.decide p { margin: 0; font: var(--estilo-lectura); color: var(--texto); }
+.cambia { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-2); }

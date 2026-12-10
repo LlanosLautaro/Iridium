@@ -166,6 +166,7 @@ const pendiente = (codigo: string, pregunta: string, o: Partial<PendienteVista> 
   frena: false,
   estado: 'sin-responder',
   contextoHtml: '',
+  decideHtml: '',
   citas: [],
   opciones: [],
   puntos: [],

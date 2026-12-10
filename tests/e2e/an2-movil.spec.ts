@@ -25,8 +25,11 @@ const ESTADO = `# Estado
 ## Preguntas abiertas
 - **Q-7 — ¿La galería muestra una lista o una grilla?**
   Tipo: decisión
+  Decide: cómo se ven las fotos al abrir la galería.
   Contexto: la lista entra más; la grilla se ve mejor con fotos.
-  Opciones: A) Lista (recomendada: entra más) · B) Grilla
+  Opciones:
+  A) Lista (recomendada: entra más) — sigo con la UX; entran 20 por pantalla
+  B) Grilla — las fotos se ven mejor; entran 8
 - **Q-8 — Probá la vista de fotos**
   Tipo: prueba · frena · Frente: Galería
   Contexto: con la versión nueva. Fijate:
@@ -207,6 +210,13 @@ test('contestar una decisión y una prueba desde la Bandeja', async () => {
     pagina.getByRole('heading', { name: '¿La galería muestra una lista o una grilla?' }),
   ).toBeVisible()
   await expect(pagina.getByRole('button', { name: 'Enviar' })).toBeDisabled()
+  // Qué se decide, a la vista, y cada opción con lo que cambia (D-325).
+  await expect(pagina.locator('.decide p')).toHaveText('cómo se ven las fotos al abrir la galería.')
+  await expect(pagina.locator('.opciones-cel .cambia')).toHaveText([
+    'sigo con la UX; entran 20 por pantalla',
+    'las fotos se ven mejor; entran 8',
+  ])
+  await expect(pagina.getByText('Decide:')).toHaveCount(0)
   await pagina.getByRole('button', { name: 'Mostrar detalles' }).click()
   await expect(pagina.getByText('la grilla se ve mejor con fotos')).toBeVisible()
   await pagina.getByLabel(/A\) Lista/).check()

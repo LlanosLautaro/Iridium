@@ -1,6 +1,6 @@
-// Una pregunta (maqueta `movil-bandeja` › una decisión, una prueba): el código, el tipo y si frena; el título;
-// «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
-// y una nota; las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
+// Una pregunta (maqueta `movil-bandeja` › una decisión, una prueba): el código, el tipo y si frena; el título; «Qué se
+// decide» (D-325); «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
+// y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
 // escrito y no mandado se guarda en el celular al volver.
 import type { BorradorCelular, PreguntaEntera } from '@iridium/src/compartido/celular'
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
@@ -92,6 +92,12 @@ export function Pregunta({
             {q.frente && <span>{q.frente}</span>}
           </span>
           <h2>{q.pregunta}</h2>
+          {q.decide && (
+            <div className="decide">
+              <span className="rotulo">Qué se decide</span>
+              <p>{q.decide}</p>
+            </div>
+          )}
           {q.contexto && (
             <button
               type="button"
@@ -138,6 +144,7 @@ export function Pregunta({
                       </span>
                     </>
                   )}
+                  {o.cambia && <span className="cambia">{o.cambia}</span>}
                 </span>
               </label>
             ))}

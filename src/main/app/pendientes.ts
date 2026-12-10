@@ -102,7 +102,7 @@ export class Pendientes {
     // La aprobada provisionalmente que la IA ya procesó sigue abierta para probar con el uso (D-230).
     const paraProbar = estadoDisco === 'procesada' && leida?.opcion === PROVISIONAL
     if (estadoDisco === 'procesada' && !paraProbar) return null
-    const { texto, puntos } = partesDelContexto(q.contexto)
+    const { texto, puntos, decide } = partesDelContexto(q.contexto)
     const datos = { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos }
     let estado: PendienteVista['estado'] = estadoDisco === 'respondida' ? 'respondida' : 'sin-responder'
     let borrador: Borrador = borradorVacio(puntos.length)
@@ -126,7 +126,9 @@ export class Pendientes {
       ...tipo,
       estado,
       contextoHtml: d.enLinea(texto, documento),
-      citas: d.citas(texto, documento, q.codigo).map((c) => citaVista(d, c)),
+      decideHtml: decide ? d.enLinea(decide, documento) : '',
+      // Lo citado en «Qué se decide» también va en lo citado (en una línea, D-325).
+      citas: d.citas([decide, texto].join('\n'), documento, q.codigo).map((c) => citaVista(d, c)),
       opciones: q.opciones,
       puntos,
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),

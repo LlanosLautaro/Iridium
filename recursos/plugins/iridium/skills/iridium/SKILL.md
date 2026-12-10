@@ -167,8 +167,11 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 ## Preguntas abiertas
 - **Q-3 — ¿La pantalla principal muestra una lista o una grilla?**
   Tipo: decisión · frena
-  Contexto: `04-ux.md` › Pantalla principal. La lista entra más; la grilla se ve mejor con fotos.
-  Opciones: A) Lista (recomendada: entra más) · B) Grilla
+  Decide: cómo se ven las notas al abrir la app. Lo demás de la pantalla ya lo elegiste (D-12); frena la UX.
+  Contexto: `04-ux.md` › Pantalla principal.
+  Opciones:
+  A) Lista (recomendada: entra más) — sigo con la UX; entran unas 20 notas por pantalla
+  B) Grilla — las fotos se ven mejor; entran 8 y hay que bajar más
 - **Q-4 — Probá la primera versión**
   Tipo: prueba · Frente: Compartir
   Contexto: abrila con `scripts.md` › Abrir en modo desarrollo. Fijate:
@@ -178,7 +181,13 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
 
 - Un ítem de lista que empieza con `**Q-n — título**` (negrita, raya larga), en una línea. Nunca un título `### Q-n` ni texto suelto. Lo demás, en las líneas siguientes, con sangría.
 - La primera línea es `Tipo:` con `decisión`, `consulta`, `prueba`, `tarea` o `formulario`, y después, separadas por ` · `, solo estas palabras: `frena` (si sin la respuesta no podés hacer el Próximo paso), `en pausa` (no cuenta ni avisa hasta que se reactive), `provisional` (una prueba que el usuario aprobó provisionalmente: ver Las respuestas) y `Frente: <nombre>` (un frente que existe).
-- **Decisiones:** `Opciones: A) … · B) …` en una línea propia, con la recomendada marcada `(recomendada: por qué)`. Iridium suma siempre **Otro** con texto libre.
+- **Decisiones: se deciden sin abrir nada** (D-325). La Bandeja y el celular muestran arriba «Qué se decide» y cada opción con lo que cambia debajo; el `Contexto:` y lo citado quedan plegados.
+  - El **título** nombra lo que se elige («¿La primera versión trae importar o espera?»); «¿Va así…?» solo, no.
+  - `Decide:`, en la línea que sigue a `Tipo:`: qué se elige, por qué ahora y qué frena, en una o dos frases que se entiendan sin abrir nada. En una **aprobación** (un portón, una definición), lo nuevo respecto de lo que el usuario ya eligió: lo que agregaste y lo que dejaste afuera; lo que ya eligió no se repite, se cita (la `D-n`).
+  - `Opciones:` en una línea propia y debajo **una opción por renglón**: `A) Texto (recomendada: por qué) — lo que cambia`. Lo que va después de la raya es lo que pasa si la elige: lo que hacés después y lo que gana o pierde. La recomendada lleva `(recomendada: por qué)`. Iridium suma siempre **Otro** con texto libre: «contalo en Otro» no es una opción.
+  - El `Contexto:` es cómo se llegó y dónde está el detalle, no lo que se decide.
+  - Una prueba o una tarea puede llevar `Decide:` cuando cierra algo («Si anda, el frente cierra»).
+  - Las decisiones escritas antes de esta regla siguen valiendo sin `Decide:` (`Opciones: A) … · B) …` en una línea también se lee); el control la pide en toda decisión desde que el proyecto se pone al día con su novedad.
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
 - El número lo da Iridium (› Códigos y citas › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.

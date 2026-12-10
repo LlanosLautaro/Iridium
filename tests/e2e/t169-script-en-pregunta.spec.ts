@@ -118,5 +118,5 @@ test('un script citado en una pregunta es un botón que lo corre, como en Script
 
   // Los detalles siguen mostrando las dos citas.
   await q4.getByRole('button', { name: /Mostrar detalles/ }).click()
-  await expect(q4.locator('.cita .ref')).toHaveText(['scripts.md › Saludar', 'scripts.md › Notas'])
+  await expect(q4.locator('.cab-cita .ref')).toHaveText(['scripts.md › Saludar', 'scripts.md › Notas'])
 })

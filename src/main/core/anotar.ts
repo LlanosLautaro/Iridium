@@ -12,6 +12,8 @@ export type Tamano = (typeof TAMANOS)[number]
 
 export interface OpcionNueva {
   texto: string
+  /** Lo que cambia si se elige (D-325); null si no lo dice (solo fuera de una decisión). */
+  cambia: string | null
   /** Por qué es la recomendada; null si no lo es. */
   recomendada: string | null
 }
@@ -22,6 +24,8 @@ export interface PreguntaNueva {
   frena: boolean
   /** Como lo escribió la IA; Iridium lo cambia por el nombre del frente. */
   frente: string | null
+  /** Qué se decide (D-325): obligatorio en una decisión; null si no va. */
+  decide: string | null
   contexto: string
   opciones: OpcionNueva[]
   casillas: string[]
@@ -88,6 +92,9 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       error:
         'Falta el contexto: en una o dos frases, qué pasa y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
     }
+  const decide = enUnaLinea(texto(args.decide))
+  if (decide && tipo !== 'decisión' && tipo !== 'prueba' && tipo !== 'tarea')
+    return { error: '«decide» va en una decisión (o en una prueba o una tarea que cierra algo).' }
   const opciones: OpcionNueva[] = []
   for (const o of lista(args.opciones)) {
     const c = (o && typeof o === 'object' ? o : { texto: o }) as Record<string, unknown>
@@ -96,10 +103,15 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       .replace(/\s*\(recomendad[ao][^)]*\)/gi, '')
       .replace(/^[A-Z]\)\s*/, '')
     if (!ot) return { error: 'Cada opción lleva su «texto».' }
+    // Lo que cambia va después de la raya: una raya en el texto lo partiría (D-325).
+    const [antes = '', ...tras] = ot.split(/\s+—\s+/)
+    const cambia = dato(texto(c.cambia)) || tras.join(', ') || null
+    if (/\b(?:(?:con|cuen|cuén)talo|decilo|dilo)\s+en\s+otro\b/i.test(antes))
+      return { error: '«Cuéntalo en Otro» no es una opción: Iridium ya suma Otro con texto libre. Sácala.' }
     const r = c.recomendada
     const porque =
       typeof r === 'string' ? dato(r).replace(/[()]/g, '').replace(/\.$/, '') : r === true ? '' : null
-    opciones.push({ texto: ot, recomendada: porque })
+    opciones.push({ texto: antes.replace(/\s+—\s*$/, ''), cambia, recomendada: porque })
   }
   const casillas = lista(args.casillas)
     .map((c) => enUnaLinea(texto(c)).replace(/^\[[ xX]?\]\s*/, ''))
@@ -121,6 +133,22 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       }
     if (!recomendadas[0]?.recomendada)
       return { error: 'La opción recomendada dice por qué en «recomendada» (unas palabras).' }
+    if (!decide)
+      return {
+        error:
+          'Una decisión lleva «decide»: qué se elige, por qué ahora y qué frena, en una o dos frases que se ' +
+          'entiendan sin abrir nada (en una aprobación, lo nuevo respecto de lo que el usuario ya eligió).',
+      }
+    const sinCambia = opciones.flatMap((o, i) => (o.cambia ? [] : [String.fromCharCode(65 + i)]))
+    if (sinCambia.length)
+      return {
+        error: `En una decisión cada opción lleva «cambia»: lo que haces después y lo que el usuario gana o pierde (falta en ${sinCambia.join(', ')}).`,
+      }
+    if (/^¿?\s*van? así(?!\p{L})/iu.test(t))
+      return {
+        error:
+          'El título de una decisión nombra lo que se elige («¿La primera versión trae X o espera?»), no solo «¿Va así…?».',
+      }
   }
   if (opciones.length > 26) return { error: 'Demasiadas opciones: de la A a la Z.' }
   const frente = dato(texto(args.frente))
@@ -130,6 +158,7 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       tipo,
       frena: args.frena === true,
       frente: frente || null,
+      decide: decide || null,
       contexto,
       opciones,
       casillas,
@@ -204,16 +233,18 @@ function finDeLinea(t: string): string {
 /** Las líneas del ítem `- **Q-n — …**` con su sangría; `frente` ya es el nombre del frente. */
 export function lineasDePregunta(codigo: string, p: PreguntaNueva, frente: string | null): string[] {
   const tipo = [p.tipo, ...(p.frena ? ['frena'] : []), ...(frente ? [`Frente: ${frente}`] : [])].join(' · ')
-  const lineas = [`- **${codigo} — ${p.titulo}**`, `  Tipo: ${tipo}`, `  Contexto: ${p.contexto}`]
-  if (p.opciones.length)
-    lineas.push(
-      `  Opciones: ${p.opciones
-        .map(
-          (o, i) =>
-            `${String.fromCharCode(65 + i)}) ${o.texto}${o.recomendada !== null ? ` (recomendada: ${o.recomendada})` : ''}`,
-        )
-        .join(' · ')}`,
-    )
+  const lineas = [
+    `- **${codigo} — ${p.titulo}**`,
+    `  Tipo: ${tipo}`,
+    ...(p.decide ? [`  Decide: ${p.decide}`] : []),
+    `  Contexto: ${p.contexto}`,
+  ]
+  const opcion = (o: OpcionNueva, i: number) =>
+    `${String.fromCharCode(65 + i)}) ${o.texto}${o.recomendada !== null ? ` (recomendada: ${o.recomendada})` : ''}${o.cambia ? ` — ${o.cambia}` : ''}`
+  // Con lo que cambia, una opción por renglón (D-325); sin él, en una línea como antes.
+  if (p.opciones.some((o) => o.cambia))
+    lineas.push('  Opciones:', ...p.opciones.map((o, i) => `  ${opcion(o, i)}`))
+  else if (p.opciones.length) lineas.push(`  Opciones: ${p.opciones.map(opcion).join(' · ')}`)
   for (const c of p.casillas) lineas.push(`  - [ ] ${c}`)
   return lineas
 }
