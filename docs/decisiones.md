@@ -253,6 +253,8 @@
 | D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
 | D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
 | D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
+| D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
+| D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
 
 ---
 
@@ -5638,3 +5640,45 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que el avance solo tenga qué tomar desde el hito 1 sin pasar nunca un portón, y que lo de antes de esta regla siga valiendo hasta que el proyecto se ponga al día.
 
 **Consecuencias:** Los proyectos con framework reciben la novedad; los que están en operación no tienen nada que hacer. Cambian `core/ruta-hito.ts` (nuevo), `app/mapa.ts` (`pasosSolos`, `revisionDe` y el camino del hito), `core/avance.ts` (el paso del hito y su mensaje, la revisión), el control (`control/ruta-hito.ts`, nuevo, con lo común de la ruta en `control/ruta.ts`) y el framework (`SKILL.md`, `modulos.md`, las referencias del 2 al 6 y del 10, `novedades.md`). Pruebas: `tests/t165-ruta-hito.test.ts` y la del Mapa con la app abierta (`ma2-mapa.spec.ts`).
+
+## D-331 — Se descarta el frente Pantallas por hito
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Pantallas por hito
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-410: con qué pantalla arrancaba el frente (T-94, el tablero MoSCoW primero). El usuario respondió en Otro: cancelado. Le veía sentido porque los diagramas de UX se perdían con facilidad, pero ahora la pregunta los muestra en la Bandeja (lo citado a la vista, Q-468, D-332; y la pregunta que se entiende sola, D-325).
+
+**Opciones consideradas:**
+1. A) El tablero MoSCoW con escritura directa al documento: lo que más se corrige, pero suma un formato que Iridium escribe y una sección grande
+2. B) El tablero solo como respuesta de una pregunta
+3. C) El perfil como formulario primero
+4. D) Dejar el frente en pausa
+5. Otro (elegida): cancelarlo
+
+**Decisión:** El frente Pantallas por hito se cierra como descartado y T-94 pasa a descartado. Lo que se corrige de un hito (la clasificación MoSCoW, el perfil) se sigue corrigiendo con preguntas que se entienden solas y muestran lo que citan.
+
+**Motivo:** El problema de fondo era que lo que hay que revisar de un hito no se veía al decidir; con lo citado a la vista en la pregunta (Q-468) y «Qué se decide» (D-325) eso queda cubierto sin una sección nueva ni un formato que escriban Iridium y la IA a la vez.
+
+**Consecuencias:** No se construye nada del frente; su carpeta queda como registro. Si con el uso la clasificación MoSCoW sigue costando de corregir con preguntas, se vuelve a abrir como idea nueva, partiendo de `modulos/pantallas-hito/propuesta.md`. Depende de que se construya T-222.
+
+## D-332 — La pregunta muestra lo que ya cita, sin formato nuevo
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-468: cómo escribe la IA lo que una pregunta quiere mostrar a la vista (maquetas, diagramas, dibujos y sitios citados). T-222, idea del usuario en R-170; propuesta en `modulos/orden/propuesta-lo-que-cita.md` y la maqueta Diseño › Preguntas › «Una pregunta con lo que cita a la vista».
+
+**Opciones consideradas:**
+1. A) Sin formato nuevo: Iridium reconoce lo que la IA ya cita y lo muestra a la vista, con topes (elegida)
+2. B) Una línea «Muestra:» con lo que va a la vista: la IA elige, pero suma un formato y las preguntas de hoy no cambian
+3. C) Como A, pero todo plegado en «Mostrar detalles»
+
+**Decisión:** Iridium reconoce en la pregunta lo que la IA ya cita (la ruta de una maqueta de Diseño, la sección de un documento con un diagrama o un dibujo en texto, un enlace) y lo muestra a la vista en la tarjeta, cada cosa en su cuadro: la maqueta viva en chico que se agranda sobre la Bandeja, el diagrama en su cuadro y el sitio con su vista previa. Con tope de 4 cosas a la vista; el resto queda en «Mostrar detalles». Se aprueba también la maqueta.
+
+**Motivo:** No gasta nada más a la IA ni suma un formato al framework, y las preguntas que ya están abiertas se ven así desde el primer día.
+
+**Consecuencias:** Se construye en el frente Preguntas (T-222, grande): el lector de citas, la Bandeja y el celular, con sus pruebas. Sin formato nuevo no hace falta novedad del framework; sí una línea en `SKILL.md` › Las preguntas que diga que lo citado se ve. Desbloquea T-161 (aprobar mostrando lo que se aprueba). Si la IA cita muchas cosas de paso, se ven solo las primeras 4.
