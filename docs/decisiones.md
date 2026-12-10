@@ -252,6 +252,7 @@
 | D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
 | D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
 | D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
+| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
 
 ---
 
@@ -5596,3 +5597,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Con los números de ese día habría entrado un mediano de Iridium junto a otros dos proyectos, y las medidas se siguen juntando con el enjambre.
 
 **Consecuencias:** Cambia `core/tamanos.ts` (mínimo de medidas y el reparto entre simultáneos), donde se anota lo gastado por paso y el texto del enjambre. Es T-n del frente En paralelo; va solo.
+
+## D-329 — El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I11
+- **Estado:** vigente
+
+**Contexto:** El usuario (chat, 2026-12-09) vio que el enjambre no arrancaba en proyectos con frentes que llevan el robot del avance solo, sin saber por qué, y pidió un cartel que muestre qué califica antes de empezar. En el registro: el enjambre lanzado a las 22:00 quedó frenado en silencio porque Iridium tenía una versión nueva lista y esperaba para actualizarse (T-178), y la actualización no podía entrar porque el usuario tenía chats trabajando; a las 20:49 ya había pasado lo mismo media hora. Además, si una IA terminaba mientras el enjambre miraba, no se enteraba hasta un minuto después.
+
+**Opciones consideradas:**
+1. A) Vista previa en el cartel (qué tomaría y qué no, cosa por cosa, con su porqué) y el enjambre no espera la actualización (elegida)
+2. B) Solo decir «Iridium espera para actualizarse» y seguir frenado: se entiende, pero el enjambre sigue sin arrancar mientras haya un chat trabajando y una versión lista
+3. C) Solo la vista previa, sin tocar el freno: muestra candidatos que después no toma
+
+**Decisión:** El cartel de Enjambre, antes de lanzar y mientras corre, muestra «Qué tomaría ahora»: por proyecto, cada cosa que toma (el paso, su frente, su tamaño y si va en una copia) y cada una que no, con su porqué (apagado, lo usás, ya trabaja una IA ahí, su frente no dice qué toca, choca, no puede abrir su copia y por qué, es del Núcleo y la carpeta está ocupada, ya se tomó en 12 horas, el tamaño, o cuánto uso pide y cuánto hay), lo que frena a todos y los proyectos que no se miran. La arma el mismo motor que después toma, sin tomar ni gastar nada. El enjambre ya no espera la actualización de Iridium (el avance solo de siempre, sí): se lanzó a mano para trabajar ya, como con «Cuándo» (D-284). Cerrar o Apagar al terminar sí lo frena, y ahora lo dice. Al terminar una conversación, si justo estaba mirando, mira otra vez.
+
+**Motivo:** Sin la lista no se podía saber si el enjambre no tomaba por algo del proyecto o por algo de Iridium; y un freno que depende de que no trabaje ningún chat deja al enjambre quieto justo cuando el usuario está trabajando.
+
+**Consecuencias:** Con un enjambre largo, la versión nueva de Iridium entra recién cuando termina (o con Actualizar a mano). La vista previa usa el uso ya conocido, no lo vuelve a leer: puede diferir un poco de lo que toma. Cambia `app/avance.ts` (`vista`, `esperaActualizar` aparte de `quieto`, `alTerminarUna`), el puente (`vistaEnjambre`), `Enjambre.tsx` y sus textos. Parte de T-246 (decir cuánto pide y cuánto queda) ya se ve en la vista previa; falta en el aviso del final.

@@ -1050,7 +1050,7 @@ export function registrarPuente(s: Servicios): Puente {
       if (c.ficha && c.ficha.estado !== 'trabajando') {
         void arranque.arrancoEn(c.ruta).then((si) => si && avisarArranque())
         // Si era lo que tomó el avance solo, se anota lo gastado y mira si sigue con otro.
-        void avance.mirar()
+        void avance.alTerminarUna()
         armados?.alTerminarTurno(c.ruta)
         subidas.reintentar(c.ruta)
         // Los commits que hizo la IA suben solos (D-222): se mira ya, sin esperar la vuelta de cinco minutos.
@@ -1383,16 +1383,26 @@ export function registrarPuente(s: Servicios): Puente {
       pasos: ReturnType<typeof pasosSolos>
       revision: ReturnType<typeof revisionDe>
       alDia: AlDiaSolo | null
+      /** No se leyó: su conversación se usó fuera de Iridium hace poco (la vista previa del enjambre lo dice). */
+      afuera?: string
     }[] = []
     for (const t of lista.proyectos) {
       // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
       // sus frentes a copias aparte (D-287).
       if (t.archivado || t.framework === null || t.framework === 'viejo') continue
       if (trabajando.has(t.ruta) && !enjambreActivo()) continue
-      if (await conversaciones.usadaAfuera(t.ruta)) continue
+      const proyecto = { ruta: t.ruta, nombre: t.nombre }
+      if (await conversaciones.usadaAfuera(t.ruta)) {
+        r.push({
+          pasos: [],
+          revision: { ...proyecto, ideas: [], pasos: [], nucleo: [], sinPasos: [], sinLugar: [] },
+          alDia: null,
+          afuera: t.nombre,
+        })
+        continue
+      }
       try {
         const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
-        const proyecto = { ruta: t.ruta, nombre: t.nombre }
         // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
         const novedades = t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
         r.push({
@@ -1407,10 +1417,13 @@ export function registrarPuente(s: Servicios): Puente {
     return r
   }
   // La fila pide los pasos, las revisiones y ponerse al día a la vez: una sola lectura de los proyectos para las tres.
-  let lecturaAvance: { cuando: number; r: ReturnType<typeof leerParaElAvance> } | null = null
+  // Con el enjambre (o su vista previa) se leen más proyectos: una lectura de sin él no sirve.
+  let lecturaAvance: { cuando: number; enjambre: boolean; r: ReturnType<typeof leerParaElAvance> } | null =
+    null
   const paraElAvance = () => {
-    if (!lecturaAvance || Date.now() - lecturaAvance.cuando > 2000)
-      lecturaAvance = { cuando: Date.now(), r: leerParaElAvance() }
+    const enjambre = enjambreActivo()
+    if (!lecturaAvance || lecturaAvance.enjambre !== enjambre || Date.now() - lecturaAvance.cuando > 2000)
+      lecturaAvance = { cuando: Date.now(), enjambre, r: leerParaElAvance() }
     return lecturaAvance.r
   }
   /**
@@ -1458,6 +1471,7 @@ export function registrarPuente(s: Servicios): Puente {
     pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
     revisiones: async () => (await paraElAvance()).map((p) => p.revision),
     alDia: async () => (await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : [])),
+    afuera: async () => (await paraElAvance()).flatMap((p) => (p.afuera ? [p.afuera] : [])),
     enMarcha: () => conversaciones.enMarcha(),
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
     // con copia o que chocan con una.
@@ -1470,6 +1484,12 @@ export function registrarPuente(s: Servicios): Puente {
             pueden: async (ruta: string) => {
               const puede = await paralelo.puede(ruta, await frentesDelMapa(ruta))
               return new Set([...puede].filter(([, p]) => p.tipo === 'puede').map(([f]) => f))
+            },
+            motivos: async (ruta: string) => {
+              const puede = await paralelo.puede(ruta, await frentesDelMapa(ruta))
+              return new Map(
+                [...puede].flatMap(([f, p]) => (p.tipo === 'no' ? [[f, p.motivo] as const] : [])),
+              )
             },
             abrir: async (ruta: string, frente: string) => {
               await sincronia.alDia(ruta)
@@ -1505,13 +1525,16 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (t) => s.registro.escribir(t),
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
-    quieto: () => apagado.estaArmado || cerrado.estaArmado || esperaActualizar(),
+    quieto: () => apagado.estaArmado || cerrado.estaArmado,
+    // El enjambre no la espera (se lanzó a mano); el avance de siempre, sí (T-178).
+    esperaActualizar,
     alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
     detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
   enjambreActivo = () => avance.enjambreActivo
   // El enjambre (T-197, D-284): **Enjambre** en Proyectos lo lanza y lo termina, con un cartel que confirma (Q-419).
   ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
+  ipcMain.handle(CANALES.enjambreVista, () => avance.vista())
   ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown, cortar: unknown) => {
     if (typeof activo !== 'boolean') throw new Error('ponerEnjambre: activo no es sí o no')
     return avance.enjambre(activo, cortar === true)

@@ -64,7 +64,8 @@ describe('la configuración guarda la IA preferida', () => {
     dir = await mkdtemp(join(tmpdir(), 'iridium-t229-'))
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    // Algo puede seguir escribiendo un instante después de terminar la prueba: sin reintentos fallaba a veces (ENOTEMPTY).
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   })
 
   it('sin el campo, o roto, es Claude con el de siempre; guardada, vuelve igual', async () => {
@@ -88,7 +89,8 @@ describe('el avance solo no hereda el modelo elegido en el chat (R-184)', () => 
     await mkdir(join(alfa, 'docs'), { recursive: true })
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    // Algo puede seguir escribiendo un instante después de terminar la prueba: sin reintentos fallaba a veces (ENOTEMPTY).
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   })
 
   /** Las conversaciones con un motor falso que anota con qué ajuste se abre cada sesión. */

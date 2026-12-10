@@ -284,6 +284,12 @@ Como usuario, quiero que todos mis proyectos avancen ya, sin esperar el horario 
 - [x] Mientras dura, el botón dice «Enjambre · 2 de 4 ✕» (cuántas trabajan del tope) y las tarjetas, como siempre, «Avanzando sola · …».
 - [x] Al terminar, un aviso arriba de la grilla: «El enjambre terminó: tomó N pasos…»; si no había nada, «no encontró nada que pueda ir solo ahora…»; con Cerrar o Apagar armado, en rojo, por qué no tomó nada; con la ✕, «Terminaste el enjambre…».
 
+### PA-15 — Saber qué va a tomar antes de lanzarlo (D-329)
+- [x] El cartel de lanzar muestra «Qué tomaría ahora»: por proyecto, cada cosa con una tilde, su frente y su tamaño (y «en una copia»), o con una cruz y debajo su porqué.
+- [x] Arriba, lo que frena a todos (sin uso, sin la sesión de Claude, Cerrar o Apagar al terminar) y cuánto del período queda para tomar; abajo, los proyectos que no se miran.
+- [x] Mientras corre, el cartel muestra «Qué le queda por tomar», al día.
+- [x] Una versión nueva de Iridium lista no frena al enjambre.
+
 ## La forma
 ```
  Proyectos 12                [▶ Enjambre ahora] [+ Nuevo proyecto]

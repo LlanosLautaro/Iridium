@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-08
+**Última actualización:** 2026-12-09
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx`
 
@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 4 y el enjambre hechos; sigue T-165, D-278) | este archivo |
+| 7. Construcción | en curso (las partes 1 a 4 y el enjambre hechos; el cartel con lo que tomaría, PA-I11, se prueba en Q-479; sigue T-165, D-278) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-09, PA-I11 (D-329): el enjambre no arrancaba y no decía por qué.** En tu registro: lo lanzaste a las 22:00 con una versión nueva de Iridium lista; el avance espera a que entre (T-178), pero no podía entrar con tus chats trabajando, y el enjambre quedó lanzado sin tomar nada ni decirlo (a las 20:49 ya había pasado media hora así). Ahora: el enjambre no espera la actualización (entra cuando termina); el cartel muestra «Qué tomaría ahora» antes de lanzar y «Qué le queda por tomar» mientras corre, cosa por cosa, con una tilde o con su porqué (apagado, lo usas, ya trabaja una IA ahí, su frente no dice qué toca, choca, no puede abrir su copia y por qué, es del Núcleo, ya se tomó en 12 horas, el tamaño, cuánto uso pide y cuánto hay), lo que frena a todos y los proyectos que no se miran; y si una IA termina mientras el enjambre mira, mira otra vez (antes tardaba hasta un minuto en enterarse). Se prueba en Q-479. Visto de paso: la copia de Paridad del avance lleva horas con «Queda 1 commit sin juntar» (chocó en 10 archivos) y deja afuera a Paridad y a los frentes que chocan con ella; se resuelve con **Juntar con la IA** en su conversación.
 **2026-12-08, T-225 hecho (avance solo): una copia a medio borrar ya no traba el arranque.** Con una copia anotada cuya carpeta ya no está, la ventana pedía su conversación y la PC esperaba 10 s a la lista de proyectos para terminar en error. Ahora contesta enseguida: la conversación se sigue leyendo (Claude la guarda aparte) y, si le escribís, dice al instante «La copia de … ya no está: quitala de En paralelo». Con su prueba.
 **2026-12-09, tus respuestas:** lo que dice el enjambre, bien (Q-456). La IA abre los frentes antes de operación y lo cuenta en una línea (Q-460 A, D-327): construir T-165 va solo. Lo medido se usa desde 2 pasos, los que corren a la vez también se miden y el enjambre dice cuánto pide y cuánto queda (Q-462 A, D-328, T-246, va solo).
 **2026-12-08, T-165 escrito (D-278): antes de operación.** En `definicion.md` › Parte 6: cada hito en curso tiene su `## Ruta` (como la de un frente, con el visto bueno del portón al final y nunca `sola`); el avance solo toma de ella, en la carpeta como el Núcleo, y nunca pasa un hito: marca las casillas del portón y deja la pregunta del visto bueno. Los frentes se abren en el hito en que aparecen (una superficie de la UX, la investigación de una función) y no se adelantan: su diseño técnico espera el hito 5 y su construcción el 7. Dice qué cambia en el framework, el Mapa, el avance solo, la revisión y el control. Falta que elijas quién abre un frente antes de operación (Q-460); después, construirlo.
@@ -80,7 +81,9 @@
 - [x] Probar el enjambre con tus proyectos (T-197, Q-423)
 - [x] Que el enjambre diga que busca y por qué no toma cada proyecto (R-182)
 - [x] Probar lo que dice el enjambre (R-182, Q-456: todo bien)
-- [ ] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide (T-246, D-328, mediano, sola)
+- [ ] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide también en el aviso del final (la vista previa ya lo dice, D-329) (T-246, D-328, mediano, sola)
+- [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
+- [ ] Probar el cartel del enjambre con lo que tomaría (Q-479)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -101,8 +104,14 @@
 | PA-I8 | El motor del avance solo en paralelo: dónde va cada paso, abrir y cerrar la copia, el interruptor (T-189) | hecho |
 | PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | hecho (sin prueba a mano, Q-405; se mira con el uso) |
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (probado en Q-423) |
+| PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | en curso (hecha; se prueba en Q-479) |
 
 ## Log de iteraciones
+### PA-I11 — Qué tomaría el enjambre y por qué no (2026-12-09, D-329)
+- **Qué pasaba:** `tomar()` salía en `quieto()` (que incluía la espera de la actualización, T-178) antes de anotar por qué: con algo trabajando, el enjambre quedaba lanzado sin tomar ni decir nada; sin nada, terminaba «quieto» a la media hora. Y `mirar()` devolvía la mirada en curso: si una conversación terminaba mientras miraba, nadie volvía a mirar hasta la vuelta del minuto (la prueba con la app abierta del enjambre fallaba por eso con la PC cargada).
+- **Hecho:** `AvanceSolo.vista()` arma la vista previa con la misma `fila` del motor (ahora con `detallado`: cada cosa por hacer con su `MotivoCandidato`), el ajuste del enjambre y el uso conocido, sin tomar nada; mientras se arma, `enjambreActivo` vale para que se lean los proyectos y el tope de copias como con el enjambre. `esperaActualizar` es una dependencia aparte de `quieto` y solo frena sin enjambre; `quieto` anota el freno `apagar`. `alTerminarUna()` pide otra mirada si ya estaba mirando. El puente: `vistaEnjambre`, `afuera` (los proyectos usados fuera de Iridium) y `motivos` (por qué un frente no puede abrir su copia, el texto de `puedeIrEnParalelo`). `Enjambre.tsx`: `VistaPrevia` en los dos carteles (el de mientras corre se vuelve a mirar cuando toma o termina algo), con sus textos en `enjambre-textos.ts`; el cuadro se ensancha.
+- **Pruebas:** Vitest `tests/pa11-vista-enjambre.test.ts` (8: qué tomaría sin tomar ni leer el uso; cada porqué; el proyecto que usas con copias; coincide con lo que toma después; lo que frena a todos; la actualización no frena al enjambre y sí al avance; Cerrar o Apagar se dice; la mirada pedida al terminar una). Playwright `pa10-enjambre.spec.ts` suma la vista previa antes de lanzar, mientras corre y cuando no puede tomar nada (capturas `test-results/pa10-cuadro.png` y `pa11-vista-no-toma.png`); pasa en 6 s (antes, hasta un minuto o fallaba). Con `en-paralelo` y `fs2-avance`, 8/8. Vitest completo: las de este frente en verde; fallan por tiempo con todo junto las de git y disco de siempre, que pasan solas. De paso, `t229-modelo-preferido` fallaba a veces al borrar su carpeta temporal: ahora reintenta.
+
 ### Arreglo — La copia a medio borrar (2026-12-05)
 - **Qué pasó:** Iridium se actualizó y se reinició (22:36) mientras borraba la copia de Paridad ya juntada: quedó la carpeta con `node_modules` y sin su `.git`. Cada minuto «git no reconoce la copia» y nunca se cerraba; mientras tanto ocupaba un lugar del tope y dejaba fuera del avance y del enjambre a Paridad y a los frentes que chocan con ella (En paralelo, OpenAI).
 - **Arreglo:** `aMedioBorrar` en `infra/copias.ts`: una copia sin `.git` se termina de borrar si su rama está juntada; `cerrarDelAvance` también cierra la que perdió la carpeta entera. Prueba en `pa8-avance-copias.test.ts` (falla sin el arreglo).

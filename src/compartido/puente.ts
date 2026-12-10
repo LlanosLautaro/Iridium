@@ -278,7 +278,7 @@ export interface EstadoEnjambre {
   buscando: boolean
   /** Lo que tiene algo por hacer y no tomó en la última mirada, con por qué (R-182). */
   esperan: EsperaEnjambre[]
-  /** Lo que frenó a todos en la última mirada (R-182): sin uso libre o sin la sesión de Claude; null si nada. */
+  /** Lo que frenó a todos en la última mirada (R-182): sin uso libre, sin la sesión de Claude o por apagarse; null si nada. */
   freno: FrenoEnjambre | null
   /** Cómo terminó el último, para el aviso de Proyectos; null mientras sigue o si nunca se lanzó. */
   /** `cortado`: se terminó deteniendo las conversaciones que abrió (Q-419); `fallo`, con su `detalle` (R-182). */
@@ -301,7 +301,56 @@ export interface EsperaEnjambre {
   nombre: string
   motivo: MotivoEspera
 }
-export type FrenoEnjambre = 'sin-uso' | 'sin-sesion'
+/** Lo que frena a todos: sin uso libre, sin la sesión de Claude o con Cerrar o Apagar al terminar armado. */
+export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar'
+
+/**
+ * Por qué el enjambre no tomaría ahora una cosa (la vista previa del cartel): apagado ahí; el proyecto lo estás usando o
+ * ya trabaja una IA en su carpeta; su frente ya tiene una copia abierta o choca con una; es del Núcleo y la carpeta
+ * está ocupada; su frente no dice qué toca; choca con el frente que trabaja; no puede abrir su copia (con el `detalle`);
+ * ya se tomó hace poco; es de un tamaño que Ajustes no deja; o no entra en el uso que queda (con el `detalle`).
+ */
+export type MotivoCandidato =
+  | 'apagado'
+  | 'usando'
+  | 'trabajando'
+  | 'copia-abierta'
+  | 'nucleo'
+  | 'sin-toca'
+  | 'choca'
+  | 'copia'
+  | 'reciente'
+  | 'tamano'
+  | 'uso'
+
+/** Una cosa que el enjambre encontró para hacer en un proyecto: la toma (`motivo` null) o por qué no. */
+export interface CandidatoEnjambre {
+  /** El paso, «Tus respuestas (Q-3)», «Revisar las ideas y los frentes» o «Ponerse al día con el framework». */
+  que: string
+  /** El frente del paso; «Núcleo» para un trabajo sin frente; null si no es un paso. */
+  frente: string | null
+  tamano: TamanoPaso
+  /** Iría en una copia aparte del proyecto, no en su carpeta. */
+  enCopia: boolean
+  motivo: MotivoCandidato | null
+  detalle?: string
+}
+
+/**
+ * Lo que el enjambre tomaría si se lanzara ahora, proyecto por proyecto, y lo que no con su porqué: el cartel lo muestra
+ * antes de lanzar y mientras corre. No toma ni gasta nada: usa el uso que ya se conoce.
+ */
+export interface VistaEnjambre {
+  /** Lo que frena a todos ahora; null si nada. */
+  freno: FrenoEnjambre | null
+  /** Cuántos pasos del avance trabajan ya. */
+  trabajando: number
+  /** Lo que queda del período para tomar, en % (lo libre menos lo que reservan los que trabajan); null si no se sabe. */
+  libre: number | null
+  proyectos: { nombre: string; candidatos: CandidatoEnjambre[] }[]
+  /** Los proyectos que no se miran: su conversación se usó fuera de Iridium hace poco. */
+  afuera: string[]
+}
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
 export interface AvanceApagado {
@@ -1630,6 +1679,7 @@ export const CANALES = {
   enjambre: 'enjambre:leer',
   enjambrePoner: 'enjambre:poner',
   enjambreCambio: 'enjambre:cambio',
+  enjambreVista: 'enjambre:vista',
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
@@ -1814,6 +1864,8 @@ export interface ApiIridium {
   enjambre(): Promise<EstadoEnjambre>
   /** Lanza o termina el enjambre; `cortar`, al terminarlo, detiene las conversaciones que abrió (Q-419). */
   ponerEnjambre(activo: boolean, cortar?: boolean): Promise<EstadoEnjambre>
+  /** Lo que el enjambre tomaría ahora y lo que no, con su porqué: no toma ni gasta nada. */
+  vistaEnjambre(): Promise<VistaEnjambre>
   alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>

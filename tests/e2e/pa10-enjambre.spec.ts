@@ -120,6 +120,13 @@ test('Enjambre: el cartel con el tope, toma Alfa y Beta a la vez y termina con s
   await expect(cuadro).toBeVisible()
   const tope = cuadro.getByRole('spinbutton')
   await expect(tope).toHaveValue('4')
+  // La vista previa: antes de lanzar, qué tomaría en cada proyecto.
+  const vista = cuadro.getByRole('region', { name: 'Qué tomaría ahora' })
+  await expect(vista.getByText('Puede tomar 2 cosas en 2 proyectos.')).toBeVisible({ timeout: 30_000 })
+  await expect(vista.getByRole('listitem').filter({ hasText: 'Alfa' }).first()).toContainText(
+    'Ver las fotos en una grilla',
+  )
+  await expect(vista.getByText('Galería · chico')).toHaveCount(2)
   // Fuera de 1 a 6, no se puede lanzar.
   await tope.fill('9')
   await expect(cuadro.getByRole('button', { name: 'Lanzar' })).toBeDisabled()
@@ -143,6 +150,7 @@ test('Enjambre: el cartel con el tope, toma Alfa y Beta a la vez y termina con s
   const cerrar = win.getByRole('alertdialog', { name: '¿Cerrar el enjambre?' })
   await expect(cerrar).toBeVisible()
   await expect(cerrar.getByRole('button', { name: 'Cerrar todas' })).toBeVisible()
+  await expect(cerrar.getByRole('region', { name: 'Qué le queda por tomar' })).toBeVisible()
   await win.screenshot({ path: 'test-results/pa10-cerrar.png' })
   await cerrar.getByRole('button', { name: 'Seguir' }).click()
   await expect(cerrar).toHaveCount(0)
@@ -163,10 +171,14 @@ test('Enjambre: el cartel con el tope, toma Alfa y Beta a la vez y termina con s
     .getByRole('button', { name: 'Cerrar el aviso' })
     .click()
   await win.getByRole('button', { name: 'Enjambre', exact: true }).click()
-  await win
-    .getByRole('dialog', { name: '¿Lanzar el enjambre?' })
-    .getByRole('button', { name: 'Lanzar' })
-    .click()
+  // Antes de lanzarlo, la vista previa ya dice que no puede tomar nada y por qué.
+  const otra = win.getByRole('dialog', { name: '¿Lanzar el enjambre?' })
+  await expect(otra.getByText('No puede tomar nada: hay 2 cosas y ninguna puede ir ahora.')).toBeVisible({
+    timeout: 30_000,
+  })
+  await expect(otra.getByText('ya se tomó en las últimas 12 horas', { exact: false })).toHaveCount(2)
+  await win.screenshot({ path: 'test-results/pa11-vista-no-toma.png' })
+  await otra.getByRole('button', { name: 'Lanzar' }).click()
   const porQue = win.getByText('El enjambre no tomó nada: Alfa y Beta: lo suyo ya se tomó hace poco.')
   await expect(porQue).toBeVisible({ timeout: 30_000 })
   await win.screenshot({ path: 'test-results/r182-por-que.png' })

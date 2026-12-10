@@ -1,5 +1,12 @@
 // Lo que dicen el botón, el cartel y el aviso del enjambre (T-197, D-284; R-182: por qué no tomó cada proyecto).
-import type { EsperaEnjambre, EstadoEnjambre, FrenoEnjambre, MotivoEspera } from '../../../compartido/puente'
+import type {
+  CandidatoEnjambre,
+  EsperaEnjambre,
+  EstadoEnjambre,
+  FrenoEnjambre,
+  MotivoEspera,
+  VistaEnjambre,
+} from '../../../compartido/puente'
 
 /** El aviso de la grilla (el `AvisoGrilla` de `MenuTarjeta`, sin botón). */
 export interface AvisoDelEnjambre {
@@ -26,6 +33,61 @@ const ORDEN: MotivoEspera[] = ['usando', 'trabajando', 'uso', 'copia', 'reciente
 const FRENOS: Record<FrenoEnjambre, string> = {
   'sin-uso': 'no queda uso libre en el período (o llegó al tope de la semana)',
   'sin-sesion': 'Claude Code no tiene la sesión iniciada',
+  apagar: 'está armado Cerrar o Apagar al terminar',
+}
+
+/** Lo que frena a todos, para el cartel. */
+export const textoDelFreno = (freno: FrenoEnjambre): string => FRENOS[freno]
+
+/** Por qué no tomaría una cosa (la vista previa del cartel), en una frase sin punto. */
+export function porQueNoVa(c: CandidatoEnjambre): string {
+  switch (c.motivo) {
+    case null:
+      return ''
+    case 'apagado':
+      return 'el avance solo está apagado ahí'
+    case 'usando':
+      return 'lo usaste en los últimos 10 minutos o tu chat trabaja ahí: su carpeta no se toca'
+    case 'trabajando':
+      return 'ya trabaja una IA ahí: espera a que termine'
+    case 'copia-abierta':
+      return 'su frente ya tiene una copia en paralelo abierta, o choca con una'
+    case 'nucleo':
+      return 'no es de un frente: va en la carpeta del proyecto, que está ocupada'
+    case 'sin-toca':
+      return 'su frente no dice qué toca, así que no puede ir en una copia aparte'
+    case 'choca':
+      return 'toca lo mismo que el frente que ya trabaja ahí'
+    case 'copia':
+      return c.detalle
+        ? `no puede ir en una copia aparte: ${c.detalle.charAt(0).toLowerCase()}${c.detalle.slice(1)}`
+        : 'no puede ir en una copia aparte ahora'
+    case 'reciente':
+      return 'ya se tomó en las últimas 12 horas y sigue sin hacer: algo lo frenó'
+    case 'tamano':
+      return `es ${c.tamano} y Ajustes › Capacidades no deja tomar ese tamaño`
+    case 'uso':
+      return c.detalle ? `no entra en el uso que queda: ${c.detalle}` : 'no entra en el uso que queda'
+  }
+}
+
+/** «Galería · chico · en una copia»: los datos de una cosa de la vista previa. */
+export const datosDe = (c: CandidatoEnjambre): string =>
+  [c.frente, c.tamano, c.enCopia && !c.motivo ? 'en una copia' : null].filter(Boolean).join(' · ')
+
+const cosas = (n: number) => (n === 1 ? '1 cosa' : `${n} cosas`)
+const proyectos = (n: number) => (n === 1 ? '1 proyecto' : `${n} proyectos`)
+
+/** La línea de arriba de la vista previa: cuánto puede tomar y cuánto no. */
+export function resumenDeLaVista(v: VistaEnjambre): string {
+  const todos = v.proyectos.flatMap((p) => p.candidatos)
+  const van = todos.filter((c) => !c.motivo).length
+  const no = todos.length - van
+  const conAlgo = v.proyectos.filter((p) => p.candidatos.some((c) => !c.motivo)).length
+  if (todos.length === 0)
+    return 'Ningún proyecto tiene nada que pueda ir solo: ni respuestas sin procesar, ni ideas sin revisar, ni pasos marcados para ir solos.'
+  if (van === 0) return `No puede tomar nada: hay ${cosas(no)} y ninguna puede ir ahora.`
+  return `Puede tomar ${cosas(van)} en ${proyectos(conAlgo)}${no ? `; ${no === 1 ? 'otra no' : `otras ${no} no`}, con su porqué` : ''}.`
 }
 
 /** «Alfa», «Alfa y Beta», «Alfa, Beta y Gamma». */
@@ -76,8 +138,7 @@ export function textoDelFin(fin: NonNullable<EstadoEnjambre['fin']>): AvisoDelEn
       }
     case 'quieto':
       return {
-        texto:
-          'El enjambre no tomó nada: está armado Cerrar o Apagar al terminar, o Iridium espera para actualizarse.',
+        texto: 'El enjambre no tomó nada: está armado Cerrar o Apagar al terminar.',
         error: true,
       }
     case 'a-mano':

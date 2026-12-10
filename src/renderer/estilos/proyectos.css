@@ -285,6 +285,78 @@
   font-size: var(--tam-chico);
   color: var(--texto-3);
 }
+/* La vista previa: qué tomaría en cada proyecto y qué no, con su porqué. El cuadro se ensancha para que entre. */
+.enjambre-cuadro {
+  width: min(var(--ancho-lectura), calc(100vw - var(--esp-6) * 2));
+  max-height: calc(100vh - var(--esp-6) * 2);
+}
+.enjambre-vista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-height: 0;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--borde-suave);
+}
+.enjambre-vista h3 {
+  margin: 0;
+  font: var(--estilo-rotulo);
+  color: var(--texto-3);
+}
+.enjambre-vista .freno {
+  white-space: normal;
+}
+.enjambre-proyectos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  overflow: auto;
+  min-height: 0;
+}
+.enjambre-proyectos ul {
+  margin: var(--esp-1) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.enjambre-proyectos ul li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  column-gap: var(--esp-2);
+  align-items: baseline;
+  font-size: var(--tam-chico);
+}
+.enjambre-proyectos ul li .ic {
+  width: 14px;
+  height: 14px;
+  align-self: center;
+}
+.enjambre-proyectos .va .ic {
+  color: var(--bien);
+}
+.enjambre-proyectos .no .ic,
+.enjambre-proyectos .no .que {
+  color: var(--texto-3);
+}
+.enjambre-proyectos .que {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.enjambre-proyectos .dato {
+  font-family: var(--mono);
+  color: var(--texto-3);
+  white-space: nowrap;
+}
+.enjambre-proyectos .porque {
+  grid-column: 2 / -1;
+  color: var(--espera);
+}
 
 /* La demo de la primera vez (frente Demo, D-261, R-164): el cartel «Un tour por la app» en lugar de la grilla vacía,
    y la pastilla de la tarjeta del proyecto que creó. Lo de las maquetas (`diseno/pantallas/demo.css`). */
