@@ -1247,9 +1247,13 @@ Visto el 2026-12-09 al cerrar T-238: `pnpm lint` da 66 errores en archivos que T
 Hecho el 2026-12-09: 63 de los errores eran solo finales de línea de Windows en la copia de trabajo (git los guarda bien); un `.gitattributes` fija LF para todo y CRLF para los scripts de Windows, sin cambiar el contenido de ningún archivo. Los otros 7, formato y orden de imports en pruebas. `innerText` queda donde se quiere el texto visible (las herramientas, la extensión y las pruebas e2e: el aviso se apagó ahí) y se arreglaron cuatro avisos chicos. `pnpm lint` pasa; quedan 47 avisos que no lo frenan: 45 de orden de reglas en el CSS (reordenarlas cambia qué estilo gana, no va a ciegas) y 2 en una prueba.
 
 ## T-245 — Poner al día dos pruebas e2e desactualizadas
-Estado: pendiente · Fecha: 2026-12-09 · Origen: DE-I3 · Tamaño: chico, sola
-Visto en la calidad de DE-I3 (2026-12-09), fallan igual sin ese cambio: `i1-esqueleto.spec.ts:63` espera 5 secciones en el inicio y hay 6; `i6-uso.spec.ts:95` espera que el modelo elegido en el chat quede en `ajustesIa` del proyecto, y desde D-326 vale solo para esa conversación. Además `tests/t229-modelo-preferido.test.ts` falla a veces al borrar su carpeta temporal (ENOTEMPTY).
+Estado: hecho · Fecha: 2026-12-09 · Origen: DE-I3 · Tamaño: chico, sola
+Hecho el 2026-12-10: el inicio cuenta 6 secciones con la Tienda; el modelo elegido en el chat se recuerda hasta Nueva, que vuelve al preferido (D-326); la de T-229 ya reintentaba al borrar. Visto en la calidad de DE-I3 (2026-12-09), fallan igual sin ese cambio: `i1-esqueleto.spec.ts:63` espera 5 secciones en el inicio y hay 6; `i6-uso.spec.ts:95` espera que el modelo elegido en el chat quede en `ajustesIa` del proyecto, y desde D-326 vale solo para esa conversación. Además `tests/t229-modelo-preferido.test.ts` falla a veces al borrar su carpeta temporal (ENOTEMPTY).
 
 ## T-246 — El enjambre usa lo medido desde 2 pasos
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
 D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez se miden repartiendo lo gastado; el enjambre dice cuánto pide y cuánto queda.
+
+## T-247 — La prueba del robot rompe la verificación de tipos
+Estado: pendiente · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
+Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-tarjeta.test.ts`, que importa `Tarjeta.tsx` desde la configuración de Node (TS6142, `--jsx` sin poner). La prueba pasa en Vitest; hay que sacar `robotDe` a un archivo `.ts` o mover la prueba a donde se revisa con JSX.
