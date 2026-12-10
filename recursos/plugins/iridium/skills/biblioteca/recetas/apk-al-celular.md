@@ -1,7 +1,7 @@
 # La app de Android llega al celular desde Iridium
 
 **Clase:** receta
-**Para:** app, herramienta, juego · celular (Android)
+**Para:** app, herramienta, juego
 **Se aplica:** a todo proyecto que arma una app de Android (un APK), desde que tiene algo para usar (hito 7), y al retomar uno que se instala a mano.
 **Fuente:** propia, probada en Iridium con proyectos de prueba y la app del celular (T-236, D-333)
 **Revisada:** 2026-12-10
