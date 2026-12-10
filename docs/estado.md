@@ -64,8 +64,13 @@
 ## Preguntas abiertas
 - **Q-410 — ¿Cómo arrancan las pantallas por hito?**
   Tipo: decisión · Frente: Pantallas por hito
-  Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras). Si querés otra pantalla primero o mezclar, elegí Otro y decilo.
-  Opciones: A) El tablero MoSCoW primero; al guardar, Iridium escribe el documento y la IA se entera; se abre desde la Bandeja y desde Docs (recomendada: es lo que más se corrige y lo ves escrito enseguida sin que la IA quede atrasada) · B) El tablero MoSCoW, pero solo como respuesta de una pregunta: la IA escribe el documento · C) El perfil del proyecto como formulario primero · D) Todavía no: dejar el frente en pausa
+  Decide: con qué pantalla arranca el frente, cómo vuelve lo que corregís al documento y desde dónde se abre. Sin esto no escribo la definición del frente.
+  Contexto: `modulos/pantallas-hito/propuesta.md` › Qué partes de los hitos ganan con una pantalla propia, › Cómo se escribe de vuelta en el documento y › Cómo encaja con Docs y la Bandeja (las tablas, con ventajas y contras).
+  Opciones:
+  A) El tablero MoSCoW primero; al guardar, Iridium escribe el documento y la IA se entera; se abre desde la Bandeja y desde Docs (recomendada: es lo que más se corrige y lo ves escrito enseguida sin que la IA quede atrasada) — escribo la definición del tablero; arrastrás los casos entre columnas y el documento cambia al guardar
+  B) El tablero MoSCoW, pero solo como respuesta de una pregunta: la IA escribe el documento — más simple de construir; solo se abre cuando la IA lo pide y el documento cambia recién cuando ella trabaja
+  C) El perfil del proyecto como formulario primero — el cuestionario del arranque se contesta en una pantalla en vez de en varias preguntas sueltas; el MoSCoW espera
+  D) Todavía no: dejar el frente en pausa — no se construye nada; la clasificación se sigue corrigiendo con preguntas y texto como hoy
 - **Q-376 — Probá de nuevo cómo se ve un subagente, con Haiku**
   Tipo: prueba · provisional · Frente: Paridad
   Contexto: en Q-372 no se vio porque la versión no traía el cambio (había quedado sin commitear); ya está y Iridium la arma sola (abajo, **Actualizar**). En un proyecto de prueba con framework, elegí **Haiku 5.5** en el selector de modelo, abrí una conversación nueva y mandá esto tal cual: «Usá la herramienta Agent para lanzar un subagente de tipo Explore que lea docs/estado.md y docs/trabajo.md y te devuelva en tres líneas el próximo paso y cuántas T-n pendientes hay. No los leas vos: delegalo y esperá su respuesta.» Gasta poco uso. Detalle: D-247.
@@ -86,8 +91,12 @@
   - [ ] Probá Sacar de la tienda y volvé a publicarla: pide confirmación y el bloque vuelve a Publicar en la tienda
 - **Q-468 — ¿Cómo muestra la pregunta las maquetas, diagramas y sitios que cita?**
   Tipo: decisión
-  Contexto: Tu idea de R-170 (T-222), en `modulos/orden/propuesta-lo-que-cita.md` › Cómo lo escribe la IA (la tabla, con ventajas y contras) y en la maqueta Diseño › Preguntas › «Una pregunta con lo que cita a la vista»: las maquetas vivas en chico que se agrandan sobre la Bandeja, el diagrama y el dibujo en su cuadro y el sitio con su vista previa. Elegir es también aprobar la maqueta; si algo no te cierra, Otro.
-  Opciones: A) Sin formato nuevo: Iridium reconoce lo que la IA ya cita (la ruta de la maqueta, la sección con el diagrama, el enlace) y lo muestra a la vista, con topes (recomendada: no gasta nada más y las preguntas que ya están se ven así desde el primer día) · B) Una línea «Muestra:» en la pregunta con lo que va a la vista; lo demás sigue plegado en los detalles · C) Como A, pero todo plegado dentro de «Mostrar detalles»
+  Decide: cómo escribe la IA lo que una pregunta quiere mostrarte a la vista (maquetas, diagramas, dibujos y sitios citados). Elegir también aprueba la maqueta; con la respuesta lo construyo (es grande).
+  Contexto: Tu idea de R-170 (T-222), en `modulos/orden/propuesta-lo-que-cita.md` › Cómo lo escribe la IA (la tabla, con ventajas y contras) y en la maqueta Diseño › Preguntas › «Una pregunta con lo que cita a la vista»: las maquetas vivas en chico que se agrandan sobre la Bandeja, el diagrama y el dibujo en su cuadro y el sitio con su vista previa.
+  Opciones:
+  A) Sin formato nuevo: Iridium reconoce lo que la IA ya cita (la ruta de la maqueta, la sección con el diagrama, el enlace) y lo muestra a la vista, con topes (recomendada: no gasta nada más y las preguntas que ya están se ven así desde el primer día) — las preguntas abiertas hoy ya se ven con sus maquetas; si la IA cita muchas de paso, se ven las primeras 4
+  B) Una línea «Muestra:» en la pregunta con lo que va a la vista; lo demás sigue plegado en los detalles — ves solo lo que la IA eligió mostrar; las preguntas de hoy no cambian hasta que la IA use la línea, y el control suma un formato
+  C) Como A, pero todo plegado dentro de «Mostrar detalles» — la tarjeta queda como hoy; lo citado se ve lindo, pero a un clic
 - **Q-472 — ¿El «Trabajando» del celular sigue a la PC sin desincronizarse?**
   Tipo: prueba · Frente: Android
   Contexto: En Q-470 el «Trabajando» del celular se quedaba atrás de la PC: si la conexión con la PC se cortaba sin avisar (pantalla apagada, cambio de Wi-Fi), el celular no se enteraba y no volvía a pedir lo nuevo. Ahora lo nota en un minuto, se reconecta y se pone al día. App 0.8.1, después de actualizar Iridium.
