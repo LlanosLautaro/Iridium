@@ -6,6 +6,8 @@
 // de hoy al lado de su maqueta. Esa carpeta no va al repo (son los proyectos reales, D-082).
 // Con AUDITORIA_TOKENS=<archivo .css>, pone esos tokens encima de los de la app (el frente Diseño prueba así una
 // dirección visual sin tocar el código) y deja las capturas en una carpeta con el nombre del archivo.
+
+import { readdirSync } from 'node:fs'
 import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
@@ -26,6 +28,16 @@ const real = JSON.parse(
   await readFile(join(process.env.APPDATA ?? '', 'Centro de Desarrollo', 'config.json'), 'utf8'),
 ) as { raiz: string; carpetaIridium?: string }
 const datos = await mkdtemp(join(tmpdir(), 'iridium-auditoria-'))
+// T-242: Novedades y Acerca de con datos. Se copian el registro del avance solo y del arranque, las veces que las apps
+// se armaron solas y las versiones de Iridium abiertas en esta PC (con las rutas reales: los proyectos son los mismos).
+const datosReales = join(process.env.APPDATA ?? '', 'Centro de Desarrollo')
+// Las conversaciones también: sin ellas, cada momento del avance solo se ve «falló» (no se sabe cómo terminó).
+for (const nombre of ['arranques.json', 'armados.json', 'novedades.json', 'sesiones.json'])
+  await copyFile(join(datosReales, nombre), join(datos, nombre)).catch(() => console.log('sin', nombre))
+// Nada se arma solo mientras mira: la actualización automática, apagada en todos los proyectos.
+const proyectos = readdirSync(real.raiz, { withFileTypes: true })
+  .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
+  .map((e) => join(real.raiz, e.name))
 await writeFile(
   join(datos, 'config.json'),
   JSON.stringify({
@@ -33,6 +45,7 @@ await writeFile(
     raiz: real.raiz,
     carpetaIridium: real.carpetaIridium ?? join(real.raiz, '.iridium'),
     nombreUsuario: 'Usuario',
+    actualizacionApagada: proyectos,
   }),
 )
 
@@ -43,6 +56,9 @@ Object.assign(env, {
   IRIDIUM_MOTOR: 'falso',
   IRIDIUM_REVISION: 'no',
   IRIDIUM_OCULTA: '1',
+  // Acerca de con las novedades de Iridium (escondida, la app no las lee sin esto) y Codex con sesión (motor falso).
+  IRIDIUM_NOVEDADES: 'si',
+  IRIDIUM_FALSO_CODEX: '1',
 })
 env.IRIDIUM_VSCODE = 'falso'
 
@@ -140,7 +156,8 @@ for (const s of seccionesAjustes) {
   await paso(`ajustes-${s.trim().toLowerCase().replace(/\s+/g, '-')}`, () =>
     win
       .getByRole('navigation', { name: 'Secciones de Ajustes' })
-      .getByRole('button', { name: s.trim(), exact: true })
+      // Por el comienzo: Acerca de lleva el punto de lo sin ver en su nombre.
+      .getByRole('button', { name: new RegExp(`^${s.trim()}`) })
       .click(),
   )
 }

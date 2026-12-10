@@ -1076,9 +1076,12 @@ if (pasarALaInstalada) {
         ? vigilarArchivo(join(locales, 'latest.yml'), () => void actualizador.mirar(true))
         : null
     // Las novedades del framework (T-64): las lee del `novedades.md` del framework que trae esta versión; las pruebas
-    // usan una carpeta de muestra (IRIDIUM_NOVEDADES).
+    // usan una carpeta de muestra (IRIDIUM_NOVEDADES); `si` no es una carpeta: prende las novedades de Iridium (Q-290).
+    const muestraFramework = process.env.IRIDIUM_NOVEDADES
     fijarCarpetaFramework(
-      process.env.IRIDIUM_NOVEDADES ?? join(carpetaPlugins(), 'iridium', 'skills', 'iridium'),
+      muestraFramework && muestraFramework !== 'si'
+        ? muestraFramework
+        : join(carpetaPlugins(), 'iridium', 'skills', 'iridium'),
     )
     const escritos = new ArchivoEscritos(join(carpetaDatos, 'escritos.json'))
     // Las fotos pegadas sin mandar viven en los datos hasta mandarlas; al abrir se borran las que ningún escrito nombra.

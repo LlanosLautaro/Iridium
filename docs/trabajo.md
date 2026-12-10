@@ -1232,8 +1232,9 @@ Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
 Hecho el 2026-12-09: la PC no le mandaba el ícono al celular, solo la inicial. Ahora manda el de la ficha achicado (96 px; un SVG chico, tal cual) y la fila lo muestra como la tarjeta de la PC; sin ícono, sigue la inicial. App 0.8.0.
 
 ## T-242 — Capturas de Novedades y Acerca de con datos
-Estado: pendiente · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
 La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta de datos vacía: Novedades dice que la IA no avanzó sola, Acerca de no muestra versiones anteriores y Codex figura como «no respondió». Copiar a esa carpeta el registro del avance solo y las versiones abiertas (como `medir-arranque.ts --datos`), para que la próxima ronda las vea con contenido.
+Hecho el 2026-12-10: la herramienta copia de tus datos el registro del avance solo, las apps armadas, las versiones abiertas y las conversaciones; Novedades muestra lo que hizo la IA sola y cómo terminó, Acerca de las versiones con lo sin ver, y Codex figura con sesión (el falso). Además apaga la actualización automática de los proyectos mientras mira, para que no arme ninguno.
 
 ## T-243 — Dos pruebas que no pasan el typecheck
 Estado: hecho · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
