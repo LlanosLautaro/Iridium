@@ -1152,11 +1152,12 @@ Fallan también en 2e81ba9, antes de DE-I1 (comprobado en una copia del repo): t
 Hecho el 2026-12-07: las dos de tp1-tipos eran un error de la app: al cambiar el tipo, el estado, archivar, el ícono o eliminar, la lista que volvía salía de las tarjetas recordadas (T-187) con la ficha de antes, y la grilla deshacía el cambio hasta que la vigilancia del disco avisaba (y el aviso del tipo no salía); ahora se olvida esa tarjeta antes de listar. t111 leía el último archivo de `registros/` y ahí también está la marca de la sesión: lee solo los del día. t172: Iridium corre git con lo de la PC (core.autocrlf=true) y el descartado volvía con CRLF, que la prueba, sin conversión, a veces veía modificado; el repo de muestra fija core.autocrlf=false. Las cuatro pasan (t172, 5 de 5 seguidas).
 
 ## T-222 — Mostrar en la pregunta lo que cita: maquetas, diagramas, sitios
-Estado: pendiente · Idea: usuario · Frente: Preguntas · Fecha: 2026-12-07 · Origen: R-170
+Estado: en curso · Idea: usuario · Frente: Preguntas · Fecha: 2026-12-07 · Origen: R-170
 Evaluada el 2026-12-07: lo que va solo primero es la propuesta, de tamaño mediano: el formato de la cita que Iridium sabe dibujar y las maquetas de la tarjeta con una maqueta, un diagrama y un sitio, con su `Q-n` para aprobarlas. Construirlo (el framework, el lector de citas, el control y la Bandeja, en un mismo cambio) es grande y espera esa respuesta.
 Idea del usuario: que una Q-n muestre dentro de su tarjeta, cada cosa en su cuadro, lo que cita: las maquetas de Diseño (en chico, que se abren), los diagramas y maquetas en texto, y los sitios web (por ejemplo, de dónde bajar algo, con su vista previa). La IA solo agregaría una línea con la cita en un formato que Iridium sepa dibujar; casi no gasta más. Toca el framework (formato de la cita), el lector de citas, el control y la Bandeja.
 Propuesta hecha el 2026-12-08: `modulos/orden/propuesta-lo-que-cita.md` y la maqueta `diseno/pantallas/pregunta-citas.html`. Lo que sigue es construirlo (grande), cuando contestes Q-468 (cómo lo escribe la IA).
 Elegida la A en Q-468 el 2026-12-10 (D-332): sin formato nuevo, Iridium reconoce lo que ya se cita. En la ruta del frente Preguntas, va solo.
+Avance del 2026-12-10 (PR-I2): en la Bandeja, cada pregunta muestra a la vista lo que cita: las maquetas de Diseño vivas y en chico (un clic las agranda, con «Abrir en Diseño»), el diagrama o el dibujo de una sección citada y los sitios con su vista previa. Falta el celular (T-250); con él pasa a hecho.
 
 ## T-223 — El Proceso dice cuánto tiempo trabajó
 Estado: hecho · Fecha: 2026-12-07 · Origen: R-172 · Tamaño: chico, sola
@@ -1269,3 +1270,7 @@ Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; harí
 ## T-249 — El avance solo espera la respuesta procesada
 Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
 Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
+
+## T-250 — Lo citado a la vista en el celular
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-10 · Origen: T-222
+La pregunta en el celular muestra los sitios citados con su vista previa y las maquetas por su nombre, sin la miniatura (propuesta-lo-que-cita.md › Qué se muestra). En la PC ya está (PR-I2).

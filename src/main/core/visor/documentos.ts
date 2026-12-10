@@ -81,7 +81,12 @@ export interface Seccion {
 }
 
 /** Comienzo de la sección donde nace un código: unas 12 líneas, la fila con sus encabezados o la pregunta. */
-export function seccionDe(texto: string, entrada: EntradaCodigo, indice: Indice): Seccion | null {
+export function seccionDe(
+  texto: string,
+  entrada: EntradaCodigo,
+  indice: Indice,
+  limite = LINEAS_VISTA_PREVIA,
+): Seccion | null {
   const lineas = partirLineas(texto)
   if (entrada.nace === 'tabla') return filaDe(lineas, entrada)
   if (entrada.nace === 'pregunta') {
@@ -91,17 +96,29 @@ export function seccionDe(texto: string, entrada: EntradaCodigo, indice: Indice)
   }
   const e = indice.encabezados.get(entrada.ruta)?.find((x) => x.n === entrada.n)
   if (!e) return null
-  return seccionDeTitulo(lineas, e.n, e.nivel, e.texto)
+  return seccionDeTitulo(lineas, e.n, e.nivel, e.texto, limite)
 }
 
 /** Sección de un título cualquiera (por ancla), para la vista previa de una cita `archivo.md › Sección`. */
-export function seccionDeAncla(texto: string, ancla: string, indice: Indice, ruta: string): Seccion | null {
+export function seccionDeAncla(
+  texto: string,
+  ancla: string,
+  indice: Indice,
+  ruta: string,
+  limite = LINEAS_VISTA_PREVIA,
+): Seccion | null {
   const e = indice.encabezados.get(ruta)?.find((x) => x.ancla === ancla || x.slug === ancla)
   if (!e) return null
-  return seccionDeTitulo(partirLineas(texto), e.n, e.nivel, e.texto)
+  return seccionDeTitulo(partirLineas(texto), e.n, e.nivel, e.texto, limite)
 }
 
-function seccionDeTitulo(lineas: string[], n: number, nivel: number, titulo: string): Seccion {
+function seccionDeTitulo(
+  lineas: string[],
+  n: number,
+  nivel: number,
+  titulo: string,
+  limite = LINEAS_VISTA_PREVIA,
+): Seccion {
   const fuera = new Set(lineasFueraDeCodigo(lineas).map((l) => l.n))
   let fin = lineas.length
   for (let i = n + 1; i < lineas.length; i++) {
@@ -114,7 +131,7 @@ function seccionDeTitulo(lineas: string[], n: number, nivel: number, titulo: str
   const cuerpo = lineas.slice(n + 1, fin)
   while (cuerpo.length && (cuerpo[0] ?? '').trim() === '') cuerpo.shift()
   while (cuerpo.length && (cuerpo[cuerpo.length - 1] ?? '').trim() === '') cuerpo.pop()
-  const corte = cuerpo.slice(0, LINEAS_VISTA_PREVIA)
+  const corte = cuerpo.slice(0, limite)
   // Si el corte deja un bloque de código abierto, se cierra.
   if (lineasFueraDeCodigo([...corte, '']).at(-1)?.n !== corte.length) {
     const cerca = corte

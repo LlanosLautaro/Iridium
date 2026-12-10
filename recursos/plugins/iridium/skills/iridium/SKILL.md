@@ -214,6 +214,7 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
   - Las decisiones escritas antes de esta regla siguen valiendo sin `Decide:` (`Opciones: A) … · B) …` en una línea también se lee); el control la pide en toda decisión desde que el proyecto se pone al día con su novedad.
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
+- **Lo que se mira, citalo para que se vea** (D-332): si la pregunta es sobre una pantalla, citá su maqueta por la ruta (`diseno/pantallas/tienda.html`); si pide bajar algo, el enlace entero (`https://…`); un recorrido o un wireframe, por su sección (`04-ux.md` › F-12). Iridium los muestra a la vista en la tarjeta, cada cosa en su cuadro (hasta 4 maquetas, 2 dibujos y 3 sitios), sin formato nuevo. Una maqueta citada que no está, el control la marca.
 - El número lo da Iridium (› Códigos y citas › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.
 
 ### Las respuestas: `docs/respuestas/Q-n.md`

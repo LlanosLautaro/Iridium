@@ -1052,6 +1052,24 @@ export type CitaVista =
   | { tipo: 'documento'; etiqueta: string; ruta: string }
   | { tipo: 'falta'; etiqueta: string }
 
+/**
+ * Lo que cita una pregunta y se mira, a la vista en su tarjeta (T-222, D-332): las maquetas de Diseño, los diagramas y
+ * dibujos en texto de las secciones citadas y los sitios, con topes (`core/citado.ts`).
+ */
+export interface CitadoAVista {
+  /** Relativas a `docs/diseno/` (`pantallas/tienda.html`), con su nombre del índice; `falta` si ya no está. */
+  maquetas: { archivo: string; nombre: string; falta: boolean }[]
+  /** El bloque de la sección citada en HTML seguro (un `mermaid` se dibuja solo, R-191), con la cita para «Ver entero». */
+  dibujos: { tipo: 'diagrama' | 'dibujo'; etiqueta: string; ruta: string; ancla: string; html: string }[]
+  /** Los enlaces enteros, con su sitio (`tailscale.com`); la vista previa se pide aparte (`vistaDeSitio`). */
+  sitios: { url: string; sitio: string }[]
+}
+
+/** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
+export type VistaDeSitio =
+  | { tipo: 'ok'; titulo: string; descripcion: string | null; sitio: string; imagen: string | null }
+  | { tipo: 'nada' }
+
 /** En qué está un pendiente. «A medias»: guardado sin enviar, la IA no lo ve (D-039). */
 export type EstadoPendiente = 'sin-responder' | 'a-medias' | 'respondida'
 
@@ -1077,6 +1095,8 @@ export interface PendienteVista {
    * que aparecen: se corren desde la pregunta (T-169).
    */
   scripts: ScriptVista[]
+  /** Lo que cita y se mira, a la vista entre los detalles y las opciones (T-222, D-332). */
+  citado: CitadoAVista
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
   /** Las imágenes del borrador (R-158) como `data:`, por su ruta (`Q-n/archivo`); la que falta no está. */
@@ -1757,6 +1777,8 @@ export const CANALES = {
   editarEnlace: 'proyecto:editar-enlace',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
   vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
+  vistaDeSitio: 'pendientes:vista-de-sitio',
+  baseMaquetas: 'pendientes:base-maquetas',
   vistaDeEnlaceAnotado: 'proyecto:vista-enlace-anotado',
   imagenDelPortapapeles: 'portapapeles:imagen',
   borrarIdea: 'proyecto:borrar-idea',
@@ -2248,6 +2270,10 @@ export interface ApiIridium {
    * Una vez; sin vista previa, `nada`.
    */
   vistaDeEnlaceAnotado(ruta: string, codigo: string): Promise<VistaDeEnlace>
+  /** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
+  vistaDeSitio(url: string): Promise<VistaDeSitio>
+  /** La base `maqueta://<id>/` de las maquetas de un proyecto, para mostrar las que cita una pregunta (T-222). */
+  baseMaquetas(ruta: string): Promise<string>
   /** La imagen del portapapeles de Windows, para cuando el pegado no la trae a la ventana (Q-189). Solo lee. */
   imagenDelPortapapeles(): Promise<ImagenDelPortapapeles>
   /** Borra una idea del usuario o un enlace, con su nota y sus imágenes (ID-8). */

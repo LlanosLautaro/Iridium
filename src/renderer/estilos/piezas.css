@@ -497,3 +497,26 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .decide .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); }
 .decide p { margin: 0; font: var(--estilo-lectura); color: var(--texto); }
 .cambia { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-2); }
+
+/* ───────── Lo citado a la vista ─────────
+   Grupo: Del dominio
+   Para qué: lo que cita una pregunta y se mira, en su tarjeta entre «Mostrar detalles» y las opciones (T-222, D-332),
+   cada cosa en su cuadro: las maquetas de Diseño vivas y en chico en la Tira de capturas (PZ-19), con su nombre debajo y
+   un clic que las agranda vivas sobre la Bandeja; un diagrama o un dibujo en texto de una sección citada, solo el dibujo
+   (.cuadro-dibujo), con la cita arriba y «Ver entero»; y los sitios con la Vista previa de un enlace (PZ-17), sin la ✕.
+   No para el texto de las citas, que sigue plegado en «Mostrar detalles».
+   Estados: maqueta, maqueta que falta, maqueta ampliada (viva), diagrama, dibujo, sitio con vista previa, sitio sin ella. */
+.citado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
+.cab-citado { display: flex; align-items: baseline; gap: var(--esp-2); min-width: 0; font: var(--estilo-meta); color: var(--texto-3); }
+.cab-citado .que { flex: none; color: var(--texto-2); }
+.cab-citado code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); color: var(--texto-2); }
+.cab-citado .boton { flex: none; margin-left: auto; }
+.maqueta-citada { flex: none; display: flex; flex-direction: column; gap: var(--esp-1); }
+.maqueta-citada .nombre-maqueta { font: var(--estilo-meta); color: var(--texto-2); }
+.tira-capturas .captura.falta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1); padding: var(--esp-3); border-style: dashed; background: none; cursor: default; font: var(--estilo-meta); color: var(--texto-3); text-align: center; }
+.marco-maqueta { width: 100%; height: 100%; overflow: hidden; }
+.marco-maqueta iframe { display: block; border: 0; transform-origin: 0 0; }
+.cuadro-dibujo { margin: 0; padding: var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); overflow-x: auto; }
+.cuadro-dibujo pre { margin: 0; padding: 0; border: 0; background: none; font: var(--estilo-codigo); line-height: 1.35; color: var(--texto-2); }
+.citado-q .nota-vista { margin: 0; text-decoration: none; }
+.citado-q .nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font: var(--estilo-titulo); }

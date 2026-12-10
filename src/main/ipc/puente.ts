@@ -113,6 +113,7 @@ import { instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '..
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
+import type { VistasDeSitios } from '../app/vista-de-sitio'
 import { paraLaVista, vistaDeEnlaceAnotado, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
@@ -347,6 +348,8 @@ export interface Servicios {
   maquetas: MaquetasAbiertas
   /** Las miniaturas de Diseño como capturas (T-170). */
   capturas: CapturasMaquetas
+  /** Las vistas previas de los sitios citados en las preguntas (T-222); sin él, la tarjeta muestra la dirección. */
+  sitios?: VistasDeSitios
   /** Dibuja una maqueta a tamaño de ficha, para una captura de la Tienda (T-182); sin él, no se ofrece. */
   fotografoTienda?: Fotografo
   /** Lo que ya se miró de cada maqueta (`diseno.json`). */
@@ -2496,6 +2499,14 @@ export function registrarPuente(s: Servicios): Puente {
   // La de un enlace para revisar recién anotado (T-215): la dirección la lee de su `T-n`.
   ipcMain.handle(CANALES.vistaDeEnlaceAnotado, async (_, ruta: unknown, codigo: unknown) =>
     vistaDeEnlaceAnotado(await lugar(ruta), CodigoIdea.parse(codigo), paraLaVista(s.fotos.imagenes)),
+  )
+  // Lo citado a la vista en una pregunta (T-222): la vista previa de un sitio y la base de sus maquetas.
+  ipcMain.handle(CANALES.vistaDeSitio, async (_, url: unknown) =>
+    s.sitios ? s.sitios.de(DireccionWeb.parse(url)) : { tipo: 'nada' },
+  )
+  ipcMain.handle(
+    CANALES.baseMaquetas,
+    async (_, ruta: unknown) => `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(await proyecto(ruta))}/`,
   )
   ipcMain.handle(CANALES.imagenDelPortapapeles, () => leerImagenDelPortapapeles())
   ipcMain.handle(CANALES.borrarIdea, async (_, ruta: unknown, codigo: unknown) =>

@@ -84,7 +84,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | La Tienda vacía | Tienda (propuesta) | pantallas/tienda-vacia.html | — |
 | Una app de la Tienda: la tira de capturas, Instalar y Sacar | Tienda (propuesta) | pantallas/tienda-app.html | — |
 | Publicar en la tienda: la vista previa y el repaso | Tienda (propuesta) | pantallas/tienda-publicar.html | — |
-| Una pregunta con lo que cita a la vista: maquetas, un diagrama, un dibujo y un sitio | Preguntas (propuesta) | pantallas/pregunta-citas.html | — |
+| Una pregunta con lo que cita a la vista: maquetas, un diagrama, un dibujo y un sitio | Preguntas (propuesta) | pantallas/pregunta-citas.html | 2026-12-10 17:48 |
 | Una pregunta que se entiende sola: la de hoy y la propuesta, con Qué se decide y lo que cambia cada opción | Preguntas (propuesta) | pantallas/pregunta-clara.html | 2026-12-09 20:46 |
 
 ## Cómo están hechas

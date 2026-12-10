@@ -3,7 +3,7 @@
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
 **Última actualización:** 2026-12-10
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/iridium/` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
+**Toca:** `recursos/plugins/iridium/skills/iridium/` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,20 +14,22 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 hecha; espera Q-476, la prueba) | este archivo |
+| 7. Construcción | en curso (PR-I1 y PR-I2 hechas; esperan Q-476 y Q-481, las pruebas) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
 **Abierto el 2026-12-09 con R-188 (D-323, T-235).** Una pregunta de decisión tiene que entenderse sin abrir nada. La propuesta (`propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`) pone arriba «Qué se decide» (una línea `Decide:`), cada opción con lo que cambia debajo, y lo citado plegado en una línea por cita (la `D-n` ya no se despliega con sus campos). De paso se arregló la letra repetida de R-188 («A) A)»): `anotar_pregunta` la quita si la IA ya la escribió y el control la marca. Elegiste en Q-471 la forma A (D-325). **Construida el 2026-12-09 (PR-I1):** la Bandeja y el celular muestran «Qué se decide» arriba y lo que cambia en cada opción; lo citado va en una línea por cita con «Ver». El framework, `anotar_pregunta` y el control lo piden en las decisiones nuevas; las de antes siguen valiendo hasta que cada proyecto se pone al día con su novedad. Falta que lo pruebes (Q-476).
 
-**2026-12-10, lo citado a la vista (Q-468 A, D-332):** T-222 pasa a este frente. Sin formato nuevo: Iridium reconoce en la pregunta las maquetas, diagramas y enlaces que ya se citan y los muestra en su cuadro (hasta 4). Va solo, grande.
+**2026-12-10, lo citado a la vista (Q-468 A, D-332; PR-I2, hecha):** sin formato nuevo, la pregunta muestra a la vista lo que ya cita: las maquetas de Diseño vivas y en chico (un clic las agranda, viva, con ← → y «Abrir en Diseño»), el diagrama o el dibujo en texto de una sección citada, y los sitios con su vista previa (bajada una vez, guardada en los datos de Iridium). El control marca una maqueta citada que no está. Falta que lo pruebes (Q-481) y el celular (T-250).
 
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
 - [x] Construir la pregunta que se entiende sola: el formato en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular, en un mismo cambio (T-235, PR-I1)
 - [ ] Probarla en la Bandeja y en el celular (T-235, Q-476, chico)
-- [ ] Mostrar en la pregunta lo que cita: maquetas, diagramas y sitios, sin formato nuevo (T-222, D-332, grande, sola)
+- [x] Mostrar en la pregunta lo que cita: maquetas, diagramas y sitios, sin formato nuevo (T-222, D-332, PR-I2)
+  - [ ] Probar lo citado a la vista en la Bandeja (Q-481, chico)
+- [ ] Lo citado a la vista en el celular: los sitios con su vista previa y las maquetas por su nombre (T-222, T-250, mediano, sola)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; con lo citado a la vista, T-222)
 
 ## Cambios requeridos en documentos generales
@@ -38,6 +40,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | PR-I1 | La pregunta que se entiende sola: «Qué se decide», lo que cambia en cada opción y lo citado en una línea (T-235, D-325) | en curso (hecha; espera Q-476) |
+| PR-I2 | Lo citado a la vista: maquetas, diagramas, dibujos y sitios en la tarjeta, sin formato nuevo (T-222, D-332) | en curso (hecha; espera Q-481) |
 
 ## Log de iteraciones
 
@@ -51,9 +54,17 @@
 - **Pruebas:** lector, control, conector, respuesta y celular (Vitest), y de punta a punta la Bandeja (`i3-pendientes`, `t169`) y el celular (`an1-movil`, `an2-movil`), con capturas.
 - La versión del `package.json` no sube: el frente no cierra (sigue T-161).
 
+### PR-I2 — Lo citado a la vista (2026-12-10)
+- **Lector** (`core/citado.ts`): reconoce las maquetas por su ruta (`diseno/pantallas/…`, `diseno/versiones/…`, con o sin `docs/`), los enlaces enteros `https://` y, en cada sección citada, su primer bloque `mermaid` (o que empieza como un diagrama) o con líneas de cuadro. Topes: 4 maquetas, 2 dibujos, 3 sitios. Lee el título, `Decide:`, el contexto, las casillas y las opciones.
+- **Bandeja** (`Citado.tsx`, pieza «Lo citado a la vista» en `piezas.css`): entre «Mostrar detalles» y las opciones. Las maquetas vivas en la Tira de capturas con su nombre del índice (la que falta: «No se encontró la maqueta…»); un clic la agranda viva sobre la Bandeja, con ← →, Esc y «Abrir en Diseño». El diagrama se dibuja con los colores del tema; el dibujo, tal cual; los dos con «Ver entero». Los sitios con la Vista previa de un enlace; sin ella, la dirección.
+- **Vista previa de un sitio** (`app/vista-de-sitio.ts`): se baja una vez y se guarda en los datos de Iridium (`sitios/`), no en el proyecto; sin vista previa se reintenta al otro día. Nunca la red de la casa ni `http`.
+- **Control:** una maqueta citada que no está en `docs/diseno/` se marca. **Framework:** la regla «Lo que se mira, citalo para que se vea» en `SKILL.md` › Las preguntas (sin novedad: no pide nada a los proyectos).
+- **Pruebas:** `t222-lo-citado.test.ts` (lector, tarjeta, control, vista previa) y de punta a punta `t222-lo-citado.spec.ts`, con capturas (`test-results/t222-*.png`).
+- El celular queda para T-250. La versión no sube: el frente no cierra.
+
 ## Próximo paso
-Construir lo citado a la vista (T-222, D-332), que va solo; con la prueba Q-476, pasar T-235 a `hecho`. Después, T-161.
-**Leer antes:** `modulos/orden/propuesta-lo-que-cita.md`, la maqueta `diseno/pantallas/pregunta-citas.html` y D-332.
+Con las pruebas Q-476 y Q-481, pasar T-235 a `hecho` y cerrar PR-I1 y PR-I2; mientras tanto, el celular (T-250) va solo; con él, T-222 pasa a `hecho` (y la conversación del proyecto cierra R-170). Después, T-161.
+**Leer antes:** este archivo › Log de iteraciones › PR-I2 y `modulos/orden/propuesta-lo-que-cita.md` › Qué se muestra.
 
 ## Preguntas abiertas
 - **Q-476 — Probá la pregunta que se entiende sola**
@@ -63,3 +74,10 @@ Construir lo citado a la vista (T-222, D-332), que va solo; con la prueba Q-476,
   - [ ] Cada opción dice debajo, en gris, qué cambia si la elegís
   - [ ] En «Mostrar detalles», cada cita es una sola línea con «Ver», y «Ver» abre el documento
   - [ ] En el celular, la misma decisión muestra «Qué se decide» y lo que cambia en cada opción
+- **Q-481 — Probá lo citado a la vista en la Bandeja**
+  Tipo: prueba · Frente: Preguntas
+  Contexto: Entra con la próxima versión armada (`scripts.md` › Armar la última versión). Se ve en las preguntas que citan una maqueta por su ruta, una sección con un diagrama o un dibujo, o un enlace entero; lo que se hizo, en `modulos/preguntas/estado.md` › PR-I2. Las capturas de la prueba automática están en `test-results/t222-lo-citado.png`, `t222-maqueta-grande.png` y `t222-sitio.png`.
+  - [ ] Una pregunta que cita una maqueta la muestra viva y en chico, con su nombre debajo, sin abrir los detalles
+  - [ ] Al tocarla se agranda sobre la Bandeja, se puede usar, y «Abrir en Diseño» la abre en Diseño
+  - [ ] Un diagrama citado se ve dibujado, y «Ver entero» abre su sección
+  - [ ] Un sitio citado se ve con su imagen, título y descripción, y al tocarlo se abre en el navegador

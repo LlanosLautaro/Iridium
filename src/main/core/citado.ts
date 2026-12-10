@@ -1,0 +1,102 @@
+// Lo citado a la vista (T-222, D-332): lo que una `Q-n` ya cita y se mira, sin formato nuevo. Iridium reconoce en el
+// contexto y en las casillas las maquetas de Diseño (por su ruta, `diseno/pantallas/tienda.html`), los enlaces enteros
+// (`https://…`) y, en las secciones citadas, un diagrama (un bloque `mermaid`) o un dibujo en texto (un bloque con
+// líneas de cuadro). La tarjeta los muestra, cada cosa en su cuadro, con topes para que no se vuelva un documento
+// (`modulos/orden/propuesta-lo-que-cita.md` › Qué se muestra). Reglas puras: el disco y el índice entran de afuera.
+
+/** Cuántas se muestran como mucho de cada cosa (la propuesta › Topes). */
+export const TOPE_MAQUETAS = 4
+export const TOPE_DIBUJOS = 2
+export const TOPE_SITIOS = 3
+
+/** `diseno/pantallas/tienda.html` o `docs/diseno/versiones/tienda/b.html` → `pantallas/tienda.html`… */
+const MAQUETA =
+  /(?<![\w/.-])(?:docs\/)?diseno\/((?:pantallas|versiones)\/[^\s`'"()<>[\]|,;*]+?\.html?)(?![\w-]|\.\w)/gi
+
+/** Un enlace entero; lo que lo cierra (un punto, una coma, un paréntesis) no es parte de él. */
+const SITIO = /https:\/\/[^\s`'"<>()[\]|*]+/gi
+
+/** Las líneas de cuadro de los dibujos en texto (SKILL.md › Los dibujos en texto). */
+const CUADRO = /[─│┌┐└┘├┤┬┴┼]/
+
+/** El comienzo de un diagrama de Mermaid sin la marca `mermaid` (como en `renderer/ui/diagramas.ts`). */
+const DIAGRAMA =
+  /^\s*(flowchart|graph)\s+(TD|TB|BT|RL|LR)\b|^\s*(sequenceDiagram|stateDiagram(-v2)?|classDiagram|erDiagram|gantt|pie|mindmap|journey|timeline|gitGraph|quadrantChart)\b/
+
+/** Las maquetas citadas, relativas a `docs/diseno/`, en el orden en que aparecen y sin repetir (sin tope). */
+export function maquetasCitadas(textos: readonly string[]): string[] {
+  const r: string[] = []
+  for (const texto of textos)
+    for (const m of texto.matchAll(MAQUETA)) {
+      const archivo = m[1]
+      if (archivo && !r.some((x) => x.toLowerCase() === archivo.toLowerCase())) r.push(archivo)
+    }
+  return r
+}
+
+/** Los enlaces enteros, en el orden en que aparecen y sin repetir (sin tope). */
+export function sitiosCitados(textos: readonly string[]): string[] {
+  const r: string[] = []
+  for (const texto of textos)
+    for (const m of texto.matchAll(SITIO)) {
+      const url = m[0].replace(/[.,;:!?»”’]+$/, '')
+      try {
+        if (!new URL(url).hostname.includes('.')) continue
+      } catch {
+        continue
+      }
+      if (!r.includes(url)) r.push(url)
+    }
+  return r
+}
+
+/** El sitio de una dirección, como se muestra: `tailscale.com`. */
+export function sitioDe(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+export interface BloqueDibujo {
+  tipo: 'diagrama' | 'dibujo'
+  /** El bloque de código entero, con sus cercas, listo para mostrarse como Markdown. */
+  markdown: string
+}
+
+/** El primer diagrama o dibujo en texto de una sección (su Markdown), o null si no tiene. */
+export function dibujoDe(markdown: string): BloqueDibujo | null {
+  const lineas = markdown.split(/\r?\n/)
+  for (let i = 0; i < lineas.length; i++) {
+    const apertura = /^ {0,3}(`{3,}|~{3,})\s*([\w-]*)/.exec(lineas[i] ?? '')
+    if (!apertura?.[1]) continue
+    const cerca = apertura[1]
+    const lenguaje = (apertura[2] ?? '').toLowerCase()
+    let fin = i + 1
+    while (
+      fin < lineas.length &&
+      !new RegExp(`^ {0,3}${cerca[0]}{${cerca.length},}\\s*$`).test(lineas[fin] ?? '')
+    )
+      fin++
+    const cuerpo = lineas.slice(i + 1, fin).join('\n')
+    const bloque = [`${cerca}${lenguaje}`, cuerpo, cerca].join('\n')
+    if (lenguaje === 'mermaid' || DIAGRAMA.test(cuerpo)) return { tipo: 'diagrama', markdown: bloque }
+    if (CUADRO.test(cuerpo)) return { tipo: 'dibujo', markdown: bloque }
+    i = fin
+  }
+  return null
+}
+
+/** El nombre de una maqueta para mostrar: el del índice; el de una versión, el de su maqueta con la letra. */
+export function nombreDeMaqueta(archivo: string, nombres: ReadonlyMap<string, string>): string {
+  const del = (a: string) => nombres.get(a.toLowerCase())
+  const propio = del(archivo)
+  if (propio) return propio
+  const version = /^versiones\/([^/]+)\/([^/]+)\.html?$/i.exec(archivo)
+  if (version?.[1] && version[2]) {
+    const base = del(`pantallas/${version[1]}.html`) ?? version[1]
+    return `${base} · versión ${version[2].toUpperCase()}`
+  }
+  return (archivo.split('/').pop() ?? archivo).replace(/\.html?$/i, '')
+}

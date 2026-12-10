@@ -1,10 +1,11 @@
 // Reglas de las preguntas (OR-2, A-13 a A-15): lo que está en «Preguntas abiertas» es una `Q-n` bien escrita, y las
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
 import { queFallaEnPregunta } from '../cabezas'
+import { maquetasCitadas } from '../citado'
 import { TIPOS_PREGUNTA } from '../pendientes'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
-import { leerOpciones } from '../visor/preguntas'
-import { type ArchivoLeido, type Aviso, type Regla, sinAcentos } from './tipos'
+import { leerOpciones, leerPreguntas } from '../visor/preguntas'
+import { type ArchivoLeido, type ArchivosDiseno, type Aviso, type Regla, sinAcentos } from './tipos'
 
 const SECCION = /^preguntas abiertas\b/i
 const ITEM = /^ ?[-*+][ \t]+(.*)$/
@@ -225,5 +226,31 @@ export const reglaPreguntas: Regla = (a) => {
   const vistas = new Map<string, string>()
   const readme = (a.documentos ?? []).find((d) => d.ruta === 'docs/README.md')?.texto ?? null
   const alDia = alDiaConDecide(readme)
-  return a.estados.flatMap((e) => avisosDeEstado(e, frentes, vistas, alDia))
+  return a.estados.flatMap((e) => [
+    ...avisosDeEstado(e, frentes, vistas, alDia),
+    ...maquetasQueFaltan(e, a.diseno ?? null),
+  ])
+}
+
+/**
+ * Las maquetas que cita una pregunta por su ruta (`diseno/pantallas/tienda.html`) y no están en `docs/diseno/`: la
+ * tarjeta las muestra a la vista (T-222, D-332) y una que falta sale como «No se encontró la maqueta».
+ */
+function maquetasQueFaltan(a: ArchivoLeido, diseno: ArchivosDiseno | null): Aviso[] {
+  const hay = new Set([...(diseno?.existentes ?? [])].map((x) => x.toLowerCase()))
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(a.texto))
+    for (const archivo of maquetasCitadas([
+      q.pregunta,
+      q.contexto,
+      ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`),
+    ]))
+      if (!hay.has(archivo.toLowerCase()))
+        avisos.push({
+          regla: 'preguntas',
+          archivo: a.ruta,
+          linea: q.linea + 1,
+          texto: `${q.codigo}: cita la maqueta \`diseno/${archivo}\`, que no está en \`docs/diseno/\`: corrige la ruta o sácala`,
+        })
+  return avisos
 }

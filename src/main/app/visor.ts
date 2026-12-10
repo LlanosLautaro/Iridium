@@ -459,6 +459,19 @@ export class DocumentosProyecto {
     }
   }
 
+  /** La sección entera (sin cortar) de un código o de una cita, en Markdown; null si no está (T-222). */
+  seccionEntera(ruta: string, ancla: string): string | null {
+    const d = this.docs.get(ruta)
+    if (!d?.texto) return null
+    const indice = this.indiceActual
+    const entrada = entradaPorAncla(indice, ruta, ancla)
+    const sinLimite = Number.POSITIVE_INFINITY
+    const seccion = entrada
+      ? seccionDe(d.texto, entrada, indice, sinLimite)
+      : seccionDeAncla(d.texto, ancla, indice, ruta, sinLimite)
+    return seccion?.markdown ?? null
+  }
+
   // ---------- Respuestas (D-030, D-033, D-035) ----------
 
   async guardarRespuesta(p: {

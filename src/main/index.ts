@@ -24,6 +24,8 @@ import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
 import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
+import { VistasDeSitios } from './app/vista-de-sitio'
+import { paraLaVista } from './app/vista-previa'
 import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
@@ -1133,6 +1135,7 @@ if (pasarALaInstalada) {
       sinArmar: vigiaSinArmar,
       maquetas,
       capturas,
+      sitios: new VistasDeSitios(join(carpetaDatos, 'sitios'), () => paraLaVista(fotos.imagenes)),
       fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       reiniciarAhora: () => {

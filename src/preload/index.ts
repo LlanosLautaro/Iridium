@@ -271,6 +271,8 @@ const api: ApiIridium = {
   pegarImagenIdea: (ruta, codigo, mime, base64) =>
     ipcRenderer.invoke(CANALES.pegarImagenIdea, ruta, codigo, mime, base64),
   vistaDeEnlaceIdea: (ruta, codigo, url) => ipcRenderer.invoke(CANALES.vistaDeEnlaceIdea, ruta, codigo, url),
+  vistaDeSitio: (url) => ipcRenderer.invoke(CANALES.vistaDeSitio, url),
+  baseMaquetas: (ruta) => ipcRenderer.invoke(CANALES.baseMaquetas, ruta),
   vistaDeEnlaceAnotado: (ruta, codigo) => ipcRenderer.invoke(CANALES.vistaDeEnlaceAnotado, ruta, codigo),
   imagenDelPortapapeles: () => ipcRenderer.invoke(CANALES.imagenDelPortapapeles),
   borrarIdea: (ruta, codigo) => ipcRenderer.invoke(CANALES.borrarIdea, ruta, codigo),

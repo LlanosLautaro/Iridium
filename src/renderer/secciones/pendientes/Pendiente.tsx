@@ -1,7 +1,8 @@
 // Un pendiente de W-5 con las piezas (DI-I3, tanda 6; `docs/diseno/pantallas/bandeja.html`): código, tipo y si frena
 // como Señales; la pregunta, que se pliega desde su título (R-39; abierta salvo que el usuario la haya plegado, R-104); y el formulario para responder (H-10: opciones, Otro
 // y nota; H-11 y W-6: una fila por casilla con su nota). Arriba, «Qué se decide» (D-325), y cada opción con lo que cambia;
-// el contexto y lo que cita van plegados en «Mostrar detalles» (Q-62), lo citado en una línea por cita. Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
+// el contexto y lo que cita van plegados en «Mostrar detalles» (Q-62), lo citado en una línea por cita; lo que se mira
+// (maquetas, diagramas y sitios), a la vista debajo (T-222, `Citado.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
 import { type ClipboardEvent, type MouseEvent, useId, useRef, useState } from 'react'
 import {
@@ -19,6 +20,7 @@ import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
+import { LoCitado } from './Citado'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
@@ -587,6 +589,7 @@ export function Pendiente({
               )}
             </div>
           )}
+          <LoCitado ruta={ruta} citado={p.citado} abrirDoc={abrirDoc} />
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
           {mostrarFormulario ? (
