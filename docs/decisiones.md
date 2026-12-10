@@ -5617,3 +5617,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Sin la lista no se podía saber si el enjambre no tomaba por algo del proyecto o por algo de Iridium; y un freno que depende de que no trabaje ningún chat deja al enjambre quieto justo cuando el usuario está trabajando.
 
 **Consecuencias:** Con un enjambre largo, la versión nueva de Iridium entra recién cuando termina (o con Actualizar a mano). La vista previa usa el uso ya conocido, no lo vuelve a leer: puede diferir un poco de lo que toma. Cambia `app/avance.ts` (`vista`, `esperaActualizar` aparte de `quieto`, `alTerminarUna`), el puente (`vistaEnjambre`), `Enjambre.tsx` y sus textos. Parte de T-246 (decir cuánto pide y cuánto queda) ya se ve en la vista previa; falta en el aviso del final.
+
+## D-330 — Cómo se construyó la ruta de los hitos y los frentes antes de operación
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** general (el framework, el Mapa, el avance solo y el control; frente En paralelo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-165, la Parte 6 de `modulos/paralelo/definicion.md` aprobada en Q-460 (D-278, D-327). Al construirla quedaban detalles que la definición no fijaba.
+
+**Decisión:**
+1. **El visto bueno del portón** es el último paso de la ruta del hito, nunca `sola`, y lleva su `Q-n` recién cuando llega su turno (todo lo demás hecho): una pregunta de aprobación dejada al escribir la ruta estaría días en la Bandeja sin poder contestarse. El control reconoce el paso porque nombra «portón» o «visto bueno».
+2. **Un paso del hito** va en la carpeta del proyecto, como el Núcleo (toca los documentos de todos), cuenta como el frente en curso y se ve «Las historias de usuario (hito 4)»; el mensaje al avance solo nombra el hito y su documento con la línea.
+3. **Un frente se adelanta** si un paso de su `## Progreso` del 5 al 9 está empezado o hecho con el proyecto en un hito anterior, o si un paso `sola` de su ruta empieza con «Construir…» o «La construcción…» antes del hito 7: el control lo marca y el avance solo no lo toma.
+4. **La revisión del avance solo** pide la ruta del hito en curso que no la tiene, el tamaño de sus pasos (menos los que esperan una pregunta) y sacarles el `depende` a los pasos de un frente que esperaban un hito que ya llegó (los que nombran «hito N» con el proyecto en N o más).
+5. **El control pide la ruta** del hito en curso solo en los proyectos al día con la novedad «Los hitos tienen ruta y los frentes se abren en cualquier hito»; también marca un hito `hecho` cuyo visto bueno no tiene respuesta.
+6. **En el Mapa**, las ramas de un paso de la ruta del hito van en línea, después de él: el camino de los hitos dibuja un solo nivel debajo del actual.
+
+**Motivo:** Que el avance solo tenga qué tomar desde el hito 1 sin pasar nunca un portón, y que lo de antes de esta regla siga valiendo hasta que el proyecto se ponga al día.
+
+**Consecuencias:** Los proyectos con framework reciben la novedad; los que están en operación no tienen nada que hacer. Cambian `core/ruta-hito.ts` (nuevo), `app/mapa.ts` (`pasosSolos`, `revisionDe` y el camino del hito), `core/avance.ts` (el paso del hito y su mensaje, la revisión), el control (`control/ruta-hito.ts`, nuevo, con lo común de la ruta en `control/ruta.ts`) y el framework (`SKILL.md`, `modulos.md`, las referencias del 2 al 6 y del 10, `novedades.md`). Pruebas: `tests/t165-ruta-hito.test.ts` y la del Mapa con la app abierta (`ma2-mapa.spec.ts`).

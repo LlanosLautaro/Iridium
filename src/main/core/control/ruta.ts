@@ -5,7 +5,15 @@
 // aprobado de un frente tenga lugar en su ruta: si no, la tarjeta del frente no lo cuenta y el avance solo no lo toma.
 import type { Estado } from '../estados'
 import { frenteDeEstado, leerFrentes, nombreDeModulo } from '../mapa'
-import { leerRuta, marcasDe, marcasDudosas, origenDeFrente, type PasoRuta, trabajoDeRuta } from '../ruta'
+import {
+  leerRuta,
+  marcasDe,
+  marcasDudosas,
+  origenDeFrente,
+  type PasoRuta,
+  type RutaLeida,
+  trabajoDeRuta,
+} from '../ruta'
 import { leerTrabajo } from '../trabajo'
 import { type Aviso, type Regla, sinAcentos } from './tipos'
 
@@ -13,7 +21,7 @@ import { type Aviso, type Regla, sinAcentos } from './tipos'
  * Las `Q-n` que existen salen de todos los `estado.md`: en una copia en paralelo, las del frente van en el suyo
  * (framework › En una copia en paralelo), y una ruta que las nombra no está mal escrita.
  */
-function codigosQueExisten(
+export function codigosQueExisten(
   estados: readonly string[],
   trabajo: string | null,
   respuestas: ReadonlyMap<string, string>,
@@ -42,6 +50,52 @@ function avisosDeMarcas(linea: string, p: PasoRuta): string[] {
       'un paso `sola` lleva su tamaño (`chico`, `mediano` o `grande`): sin él, el avance solo no lo toma',
     )
   return r
+}
+
+/**
+ * Lo que se revisa de los pasos de una ruta, la de un frente o la de un hito (T-165): las marcas, que los códigos
+ * existan y que lo que sigue vaya solo o diga qué espera. `alTrabajo`, por cada `T-n` que nombra un paso.
+ */
+export function avisosDePasos(
+  archivo: string,
+  texto: string,
+  ruta: RutaLeida,
+  existen: ReturnType<typeof codigosQueExisten>,
+  enPausa: boolean,
+  alTrabajo?: (codigo: string, p: PasoRuta) => void,
+): Aviso[] {
+  const avisos: Aviso[] = []
+  const lineas = texto.split(/\r?\n/)
+  const revisar = (ps: PasoRuta[]) => {
+    for (const p of ps) {
+      for (const t of avisosDeMarcas(lineas[p.linea - 1] ?? '', p))
+        avisos.push({ regla: 'ruta', archivo, linea: p.linea, texto: t })
+      for (const c of p.preguntas.filter((x) => !existen.q.has(x)))
+        avisos.push({
+          regla: 'ruta',
+          archivo,
+          linea: p.linea,
+          texto: `${c} no está en «Preguntas abiertas» ni en \`respuestas/\``,
+        })
+      for (const c of p.trabajo.filter((x) => !existen.t.has(x)))
+        avisos.push({ regla: 'ruta', archivo, linea: p.linea, texto: `${c} no está en \`trabajo.md\`` })
+      for (const c of p.trabajo) alTrabajo?.(c, p)
+      revisar(p.ramas)
+    }
+  }
+  revisar(ruta.pasos)
+  // Lo que sigue y no va solo tiene que decir qué espera (D-n de esta regla): un paso con tamaño, sin `sola` y sin
+  // una `Q-n` hace que Frentes diga «te necesita» sin nada en la Bandeja, y el frente queda quieto sin que se sepa.
+  const enOrden = (ps: PasoRuta[]): PasoRuta[] => ps.flatMap((p) => [p, ...enOrden(p.ramas)])
+  const sigue = enOrden(ruta.pasos).find((p) => p.marca === 'viene')
+  if (!enPausa && sigue?.tamano && !sigue.sola && !sigue.depende && sigue.preguntas.length === 0)
+    avisos.push({
+      regla: 'ruta',
+      archivo,
+      linea: sigue.linea,
+      texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
+    })
+  return avisos
 }
 
 const ABIERTO: ReadonlySet<Estado> = new Set<Estado>(['nueva', 'pendiente', 'en curso', 'en pausa'])
@@ -112,51 +166,14 @@ export const reglaRuta: Regla = (a) => {
           linea: item.linea + 1,
           texto: `${item.codigo} está \`${item.estado}\` en el frente ${fila?.nombre ?? nombreDeModulo(e.texto, carpeta)} y su ruta no lo nombra: súmalo a \`${e.ruta}\` › Ruta como un paso \`[ ]\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario)`,
         })
-    const lineas = e.texto.split(/\r?\n/)
-    const revisar = (ps: PasoRuta[]) => {
-      for (const p of ps) {
-        for (const texto of avisosDeMarcas(lineas[p.linea - 1] ?? '', p))
-          avisos.push({ regla: 'ruta', archivo: e.ruta, linea: p.linea, texto })
-        for (const c of p.preguntas.filter((x) => !existen.q.has(x)))
-          avisos.push({
-            regla: 'ruta',
-            archivo: e.ruta,
-            linea: p.linea,
-            texto: `${c} no está en «Preguntas abiertas» ni en \`respuestas/\``,
-          })
-        for (const c of p.trabajo.filter((x) => !existen.t.has(x)))
-          avisos.push({
-            regla: 'ruta',
-            archivo: e.ruta,
-            linea: p.linea,
-            texto: `${c} no está en \`trabajo.md\``,
-          })
-        for (const c of p.trabajo)
-          pasosDe.set(c, [
-            ...(pasosDe.get(c) ?? []),
-            { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
-          ])
-        revisar(p.ramas)
-      }
-    }
-    revisar(ruta.pasos)
-    // Lo que sigue y no va solo tiene que decir qué espera (D-n de esta regla): un paso con tamaño, sin `sola` y sin
-    // una `Q-n` hace que Frentes diga «te necesita» sin nada en la Bandeja, y el frente queda quieto sin que se sepa.
-    const enOrden = (ps: PasoRuta[]): PasoRuta[] => ps.flatMap((p) => [p, ...enOrden(p.ramas)])
-    const sigue = enOrden(ruta.pasos).find((p) => p.marca === 'viene')
-    if (
-      fila?.estado !== 'en pausa' &&
-      sigue?.tamano &&
-      !sigue.sola &&
-      !sigue.depende &&
-      sigue.preguntas.length === 0
+    avisos.push(
+      ...avisosDePasos(e.ruta, e.texto, ruta, existen, fila?.estado === 'en pausa', (c, p) =>
+        pasosDe.set(c, [
+          ...(pasosDe.get(c) ?? []),
+          { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
+        ]),
+      ),
     )
-      avisos.push({
-        regla: 'ruta',
-        archivo: e.ruta,
-        linea: sigue.linea,
-        texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
-      })
   }
   for (const [c, pasos] of pasosDe) {
     const item = estadoDe.get(c)

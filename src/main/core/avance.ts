@@ -218,6 +218,11 @@ export interface PasoSolo {
   actualizado: number | null
   /** Va en una copia nueva del proyecto (D-274 › 1): lo pone la fila, no el que lee la ruta. */
   enCopia?: boolean
+  /**
+   * Un paso de la ruta del hito en curso (T-165, D-278): la carpeta va vacía (toca los documentos de todos, como el
+   * Núcleo) y `texto` lleva «(hito 4)» para la tarjeta; `paso` es el texto de la ruta, sin eso.
+   */
+  hito?: { numero: number; nombre: string; documento: string; paso: string }
 }
 
 // Dónde va cada paso (En paralelo, parte 4, D-274 › 1 y 2).
@@ -310,6 +315,10 @@ export interface RevisionSola {
   sinPasos: string[]
   /** El trabajo aprobado de un frente que su ruta no nombra: la IA lo ubica en la ruta, con su tamaño. */
   sinLugar: { frente: string; codigos: string[] }[]
+  /** El hito en curso (1 a 9) cuyo documento no tiene `## Ruta` (T-165): «4 — UX (`docs/04-ux.md`)». */
+  hitoSinRuta?: string | null
+  /** Los pasos `depende` de un frente que esperaban un hito que ya llegó (T-165): la IA les saca el `depende`. */
+  llegaron?: { frente: string; textos: string[] }[]
 }
 
 /** Un proyecto con novedades del framework sin aplicar (T-188): el avance solo lo pone al día como un paso más. */
@@ -343,7 +352,12 @@ export const REVISAR_CADA_MS = 24 * 3_600_000
 
 /** Si hay algo para revisar: los frentes sin pasos solos no la piden (si la IA no pudo sumarles, se repetiría cada día). */
 export const hayQueRevisar = (r: RevisionSola): boolean =>
-  r.ideas.length > 0 || r.pasos.length > 0 || r.nucleo.length > 0 || r.sinLugar.length > 0
+  r.ideas.length > 0 ||
+  r.pasos.length > 0 ||
+  r.nucleo.length > 0 ||
+  r.sinLugar.length > 0 ||
+  !!r.hitoSinRuta ||
+  (r.llegaron?.length ?? 0) > 0
 
 /**
  * Las claves de lo que una revisión manda a mirar (Q-419): cada idea, cada trabajo del Núcleo, cada paso sin tamaño,
@@ -356,6 +370,8 @@ export function clavesDeRevision(r: RevisionSola): string[] {
     ...r.pasos.flatMap((p) => (p.textos ?? []).map((t) => `paso|${p.frente}|${t}`)),
     ...r.sinLugar.flatMap((f) => f.codigos.map((c) => `lugar|${f.frente}|${c}`)),
     ...r.sinPasos.map((f) => `sin-pasos|${f}`),
+    ...(r.hitoSinRuta ? [`hito-sin-ruta|${r.hitoSinRuta}`] : []),
+    ...(r.llegaron ?? []).flatMap((f) => f.textos.map((t) => `llego|${f.frente}|${t}`)),
   ]
 }
 
@@ -380,6 +396,11 @@ export function sinRevisar(r: RevisionSola, revisados: ReadonlySet<string>): Rev
       return codigos.length ? [{ ...f, codigos }] : []
     }),
     sinPasos: r.sinPasos.filter((f) => nuevo(`sin-pasos|${f}`)),
+    hitoSinRuta: r.hitoSinRuta && nuevo(`hito-sin-ruta|${r.hitoSinRuta}`) ? r.hitoSinRuta : null,
+    llegaron: (r.llegaron ?? []).flatMap((f) => {
+      const textos = f.textos.filter((t) => nuevo(`llego|${f.frente}|${t}`))
+      return textos.length ? [{ ...f, textos }] : []
+    }),
   }
 }
 
@@ -485,10 +506,19 @@ export function textoDe(e: Eleccion): string {
       r.sinLugar.length
         ? `trabajo aprobado sin lugar en la ruta de su frente: ${r.sinLugar.map((f) => `${f.frente} (${f.codigos.join(', ')})`).join(', ')}`
         : null,
+      r.hitoSinRuta ? `el hito en curso no tiene ruta: ${r.hitoSinRuta}` : null,
+      r.llegaron?.length
+        ? `pasos de un frente que esperaban un hito que ya llegó: ${r.llegaron.map((f) => `${f.frente} (${f.textos.map((t) => `«${t}»`).join(', ')})`).join(', ')}`
+        : null,
     ].filter(Boolean)
     return `Avance solo: revisión. Revisa, sin hacer el trabajo, ${partes.join('; ')}.`
   }
   const p = e.paso
+  if (p.hito)
+    return (
+      `Avance solo: sigue con «${p.hito.paso}» del hito ${p.hito.numero} — ${p.hito.nombre} ` +
+      `(\`${p.hito.documento}\`, línea ${p.linea}, ${p.tamano}).`
+    )
   if (p.codigo)
     return `Avance solo: sigue con ${p.codigo} «${p.texto}» del Núcleo (\`docs/trabajo.md\`, ${p.tamano}).`
   return (

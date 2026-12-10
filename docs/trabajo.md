@@ -357,7 +357,7 @@ Evaluada el 2026-11-26: leer el repositorio y proponer qué ideas de diseño cop
 una skill de diseño para ver si podemos copiar ideas
 
 ## T-74 — Ver desde acá si la IA de la otra persona trabaja bien con Iridium
-Estado: nueva · Idea: usuario · Fecha: 2026-11-16 · Origen: pedido del usuario al hacer público el repo (D-132)
+Estado: descartado · Idea: usuario · Fecha: 2026-11-16 · Origen: pedido del usuario al hacer público el repo (D-132)
 Evaluada el 2026-11-26: lo más simple, «Mandar un informe» (versión, avisos del control y errores del registro, sin el contenido de los proyectos) que la otra persona envía, es mediano y de Compartir. El canal entre las dos IA o el acceso remoto de la nota es grande y toca la protección (P2). No va directo: hay que conversarlo y elegir el alcance.
 Una forma de depurar la copia compartida: saber si su IA escribe los formatos que Iridium lee (lo que marca el control), si las sesiones fallan y con qué versión. Lo más simple y respetuoso: un botón en su Iridium, «Mandar un informe», que arma un resumen sin el contenido de sus proyectos (los avisos del control, los errores del registro y la versión) para que ella lo envíe; mandarlo solo, sin que lo pida, sería una conexión a un tercero que no eligió (P2) y necesita su permiso. Pensarlo en el chat antes de construir.
 
@@ -858,11 +858,12 @@ Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Ban
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
 ## T-165 — Que los proyectos abran frentes para el avance solo
-Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
+Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 Se elige en Q-400.
 Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frentes en cualquier hito y el avance solo también toma trabajo de los hitos, frenando en los portones. En la ruta de En paralelo.
 Escrito el 2026-12-08 en `modulos/paralelo/definicion.md` › Parte 6; quién abre los frentes antes de operación se elige en Q-460.
+Construido el 2026-12-10 (D-330): la ruta del hito en curso en el framework, el Mapa, el avance solo, la revisión y el control, con su novedad. Espera tu prueba (Q-480).
 
 ## T-166 — Varias IA usando la PC a la vez
 Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
@@ -1206,7 +1207,7 @@ Propuesta hecha el 2026-12-09, con el frente Preguntas abierto (D-323): `modulos
 Construida el 2026-12-09 (PR-I1, D-325): «Qué se decide» arriba y lo que cambia en cada opción, en la Bandeja y en el celular, con el framework, el control y `anotar_pregunta`. Espera tu prueba (Q-476).
 
 ## T-236 — Bajar al celular los APK de los proyectos
-Estado: nueva · Frente: Android · Idea: usuario · Fecha: 2026-12-08
+Estado: pendiente · Frente: Android · Idea: usuario · Fecha: 2026-12-08
 Evaluada el 2026-12-08: es la puesta al día de la app del celular (AN-I4) para varias apps: la PC ofrece por la Wi-Fi el último APK de cada proyecto que arma uno y la app del celular los lista con Instalar o Actualizar, con la misma comprobación de huella. Hace falta que Iridium sepa qué proyectos arman un APK (hoy no lo sabe: Abrir no arma apps de celular), una pantalla «Apps» en el celular y que cada proyecto firme siempre con la misma firma. Mediano, del frente Android; se junta con la parte de los APK de T-14 (deja de hacer falta Obtainium). Necesita un proyecto tuyo que arme un APK y tu celular para probarlo. Lo de publicar en público o en privado en la Tienda quedó aparte: T-237.
 
 ## T-237 — Tienda: publicar en privado o en público
@@ -1258,3 +1259,6 @@ D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez s
 Estado: hecho · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
 Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-tarjeta.test.ts`, que importa `Tarjeta.tsx` desde la configuración de Node (TS6142, `--jsx` sin poner). La prueba pasa en Vitest; hay que sacar `robotDe` a un archivo `.ts` o mover la prueba a donde se revisa con JSX.
 Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.
+
+## T-248 — que las ideas rechazadas tengan su por qué fueropn rechazadas, solo de ahora en más, no las que ya estaban rechazadas.
+Estado: nueva · Idea: usuario · Fecha: 2026-12-10

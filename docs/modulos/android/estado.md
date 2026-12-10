@@ -67,6 +67,7 @@
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
+- [ ] Bajar al celular los APK de tus proyectos, con Instalar o Actualizar (T-236, mediano, depende; cuando tengas un proyecto que arme un APK para probarlo)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 

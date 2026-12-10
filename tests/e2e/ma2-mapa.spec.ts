@@ -505,3 +505,62 @@ Usarla.
     await app.close()
   })
 })
+
+// T-165 (D-278): antes de operación, el hito en curso con `## Ruta` muestra su ruta como camino, en vez del portón.
+test('antes del hito 10, la ruta del hito en curso es su camino, con «Te espera» y sus marcas (T-165)', async () => {
+  await proyecto('Delta', {
+    '.proyecto.json': ficha,
+    'docs/README.md':
+      '# Docs\n\n**Framework:** 2026-12-10 · Los hitos tienen ruta y los frentes se abren en cualquier hito\n',
+    'docs/estado.md': `# Estado del proyecto
+
+## Hito actual
+4 — UX — en curso
+
+## Progreso de hitos
+| # | Hito | Estado | Documento |
+|---|---|---|---|
+| 3 | Investigación de dominio | hecho | \`03-investigacion.md\` |
+| 4 | UX | en curso | \`04-ux.md\` |
+| 5 | Arquitectura técnica | pendiente | |
+
+## Preguntas abiertas
+- **Q-15 — Repasá los flujos**
+  Tipo: tarea
+  - [ ] Los leíste
+
+## Próximo paso
+Las historias.
+`,
+    'docs/04-ux.md': `# UX
+
+## Ruta
+- [x] Las preguntas del hito
+- [ ] Las historias de usuario de lo Must (mediano, sola)
+  - [ ] Cómo resuelven el vacío otras apps (chico, sola)
+- [ ] Los flujos principales (mediano, sola)
+- [ ] Repasar con vos los flujos (Q-15)
+- [ ] El visto bueno del portón
+
+## Portón
+- [ ] Historias escritas
+`,
+  })
+  const { app, win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Delta' }).click()
+  const mapa = await alMapa(win)
+  const camino = mapa.locator('.camino')
+  await expect(camino.locator('.tramo.foco')).toHaveText('UX')
+  await expect(camino.locator('.tramo.rama .nombre-tramo')).toContainText([
+    'Las preguntas del hito',
+    'Las historias de usuario de lo Must',
+    'Los flujos principales',
+    'Repasar con vos los flujos',
+    'El visto bueno del portón',
+  ])
+  // La casilla del portón ya no se muestra: manda la ruta.
+  await expect(camino).not.toContainText('Historias escritas')
+  await expect(camino.locator('.tramo.rama.espera')).toContainText('Te espera · Q-15')
+  await win.screenshot({ path: 'test-results/t165-mapa-ruta-hito.png' })
+  await app.close()
+})

@@ -21,14 +21,22 @@ export const NOVEDAD_DECIDE = {
  * ese título): ahí toda decisión la lleva. Antes, las preguntas de siempre siguen valiendo sin ella (D-325).
  */
 export function alDiaConDecide(readme: string | null): boolean {
+  return alDiaConNovedad(readme, NOVEDAD_DECIDE)
+}
+
+/**
+ * Si el proyecto ya está al día con una novedad del framework: su `**Framework:**` es de después, o de ese día con ese
+ * título (o el de una novedad posterior del mismo día no se distingue: se cuenta como al día solo con el mismo título).
+ */
+export function alDiaConNovedad(readme: string | null, novedad: { fecha: string; titulo: string }): boolean {
   const m = /^\s*(?:[-*]\s*)?\*\*Framework:\*\*\s*(\d{4}-\d{2}-\d{2})(.*)$/m.exec(readme ?? '')
   if (!m?.[1]) return false
-  if (m[1] > NOVEDAD_DECIDE.fecha) return true
+  if (m[1] > novedad.fecha) return true
   const titulo = (m[2] ?? '')
     .replace(/^[\s·—–-]+/, '')
     .replace(/[`«»"]/g, '')
     .trim()
-  return m[1] === NOVEDAD_DECIDE.fecha && sinAcentos(titulo) === sinAcentos(NOVEDAD_DECIDE.titulo)
+  return m[1] === novedad.fecha && sinAcentos(titulo) === sinAcentos(novedad.titulo)
 }
 
 /** Las palabras que puede llevar `Tipo:` después del tipo. */

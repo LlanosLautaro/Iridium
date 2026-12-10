@@ -38,7 +38,8 @@ Primero, el cuestionario de perfil completo de `referencias/perfil-proyecto.md`.
 - **Fuera de alcance.** Escribe explícitamente lo que no se va a hacer. Es la herramienta principal contra el crecimiento descontrolado.
 - **Glosario.** Define los términos propios del dominio (por ejemplo, qué es un "pack", un "recurso", un "proyecto" dentro de la app). Evita que el mismo concepto tenga tres nombres en el código y la documentación.
 - **Qué investigar.** Lista las preguntas técnicas o de dominio abiertas: son la entrada del hito 3. Si no hay ninguna relevante, justifica por qué se salta el hito 3.
-- **Módulos previstos.** Si la respuesta a la pregunta 9 es sí, lista los módulos candidatos con su tipo (sección, plugin, producto hermano) según `referencias/modulos.md`. No se definen ahora: solo se identifican, para que la arquitectura los tenga en cuenta. Si hay plugins de terceros, refléjalo en el perfil (contenido de terceros, mínimo P2).
+- **Módulos previstos.** Si la respuesta a la pregunta 9 es sí, lista los módulos candidatos con su tipo (sección, plugin, producto hermano) según `referencias/modulos.md`. Se identifican para que la arquitectura los tenga en cuenta; los que tienen vida propia clara se abren ya como frente (› Frentes en este hito). Si hay plugins de terceros, refléjalo en el perfil (contenido de terceros, mínimo P2).
+- **Frentes en este hito.** Los módulos previstos con vida propia clara (la versión de celular, un importador) se abren ya como frente, con su propuesta y su ruta (`SKILL.md` › Frentes); los demás solo se identifican.
 
 ## Checklist de salida
 - [ ] `perfil-proyecto.md` completo, con nivel de protección asignado y justificado.
@@ -49,6 +50,7 @@ Primero, el cuestionario de perfil completo de `referencias/perfil-proyecto.md`.
 - [ ] Glosario inicial.
 - [ ] Preguntas abiertas para el hito 3 (o justificación para saltarlo).
 - [ ] Módulos previstos identificados (o "ninguno").
+- [ ] Los frentes abiertos tienen al día su fila en Módulos y sus cambios en los documentos generales aplicados.
 
 ## Cómo escala según el perfil
 La definición es igual de completa en cualquier perfil. Lo que cambia es el contenido: en P4–P5 se suman objetivos de negocio, modelo de ingresos y requisitos legales; en P1–P2 el foco está en el uso propio y el crecimiento a largo plazo.
