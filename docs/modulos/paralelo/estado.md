@@ -14,7 +14,7 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, se prueba en Q-479; la parte 6, PA-I12, en Q-480; sigue T-246) | este archivo |
+| 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, en Q-480; sigue T-246) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -85,7 +85,7 @@
 - [x] Probar lo que dice el enjambre (R-182, Q-456: todo bien)
 - [ ] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide también en el aviso del final (la vista previa ya lo dice, D-329) (T-246, D-328, mediano, sola)
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
-- [ ] Probar el cartel del enjambre con lo que tomaría (Q-479, chico)
+- [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -106,7 +106,7 @@
 | PA-I8 | El motor del avance solo en paralelo: dónde va cada paso, abrir y cerrar la copia, el interruptor (T-189) | hecho |
 | PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | hecho (sin prueba a mano, Q-405; se mira con el uso) |
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (probado en Q-423) |
-| PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | en curso (hecha; se prueba en Q-479) |
+| PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | hecho (probada en Q-479, todo bien) |
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | en curso (hecha; se prueba en Q-480) |
 
 ## Log de iteraciones

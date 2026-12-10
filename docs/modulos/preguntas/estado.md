@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-10
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
 
@@ -21,10 +21,13 @@
 ## En qué estamos ahora
 **Abierto el 2026-12-09 con R-188 (D-323, T-235).** Una pregunta de decisión tiene que entenderse sin abrir nada. La propuesta (`propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`) pone arriba «Qué se decide» (una línea `Decide:`), cada opción con lo que cambia debajo, y lo citado plegado en una línea por cita (la `D-n` ya no se despliega con sus campos). De paso se arregló la letra repetida de R-188 («A) A)»): `anotar_pregunta` la quita si la IA ya la escribió y el control la marca. Elegiste en Q-471 la forma A (D-325). **Construida el 2026-12-09 (PR-I1):** la Bandeja y el celular muestran «Qué se decide» arriba y lo que cambia en cada opción; lo citado va en una línea por cita con «Ver». El framework, `anotar_pregunta` y el control lo piden en las decisiones nuevas; las de antes siguen valiendo hasta que cada proyecto se pone al día con su novedad. Falta que lo pruebes (Q-476).
 
+**2026-12-10, lo citado a la vista (Q-468 A, D-332):** T-222 pasa a este frente. Sin formato nuevo: Iridium reconoce en la pregunta las maquetas, diagramas y enlaces que ya se citan y los muestra en su cuadro (hasta 4). Va solo, grande.
+
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
 - [x] Construir la pregunta que se entiende sola: el formato en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular, en un mismo cambio (T-235, PR-I1)
 - [ ] Probarla en la Bandeja y en el celular (T-235, Q-476, chico)
+- [ ] Mostrar en la pregunta lo que cita: maquetas, diagramas y sitios, sin formato nuevo (T-222, D-332, grande, sola)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; con lo citado a la vista, T-222)
 
 ## Cambios requeridos en documentos generales
@@ -49,8 +52,8 @@
 - La versión del `package.json` no sube: el frente no cierra (sigue T-161).
 
 ## Próximo paso
-Esperar la prueba Q-476 (la pregunta que se entiende sola); con ella, pasar T-235 a `hecho` y seguir con T-161.
-**Leer antes:** `modulos/preguntas/estado.md` › Log de iteraciones › PR-I1.
+Construir lo citado a la vista (T-222, D-332), que va solo; con la prueba Q-476, pasar T-235 a `hecho`. Después, T-161.
+**Leer antes:** `modulos/orden/propuesta-lo-que-cita.md`, la maqueta `diseno/pantallas/pregunta-citas.html` y D-332.
 
 ## Preguntas abiertas
 - **Q-476 — Probá la pregunta que se entiende sola**
