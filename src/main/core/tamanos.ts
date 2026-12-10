@@ -16,8 +16,8 @@ export const ESPERADO: Record<TamanoPaso, { desde: number; hasta: number }> = {
   grande: { desde: 50, hasta: 100 },
 }
 
-/** Con menos pasos limpios de un tamaño no se opina: uno raro haría de regla. */
-export const MINIMO_PASOS = 3
+/** Con menos pasos limpios de un tamaño no se opina ni se usa lo medido: uno raro haría de regla (D-328: desde 2). */
+export const MINIMO_PASOS = 2
 
 /** Un paso sin `termino` (se cerró Iridium a mitad, o es de antes) se supone en marcha hasta una hora después. */
 const SIN_FIN_MS = 3_600_000
@@ -101,30 +101,68 @@ export function reservasDe(g: GastoTamanos): Reservas {
   return r
 }
 
-/** Lo que gastó un paso del avance solo, o null si no sirve para medir (ver `gastoDeLosTamanos`). */
-export function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
-  if (r.momento !== 'avance' || r.resultado !== 'arranco' || r.agotado || !r.paso) return null
-  const antes = r.uso?.antes
-  const despues = r.uso?.despues
-  if (!antes || !despues || r.termino === undefined) return null
+/** Un paso del avance que arrancó: lo que gasta del período de su IA. */
+const esDelAvance = (o: RenglonArranque) => o.momento === 'avance' && o.resultado === 'arranco'
+
+/** Hasta cuándo trabajó un paso: sin `termino`, una hora después de empezar. */
+const finDe = (o: RenglonArranque) => o.termino ?? o.cuando + SIN_FIN_MS
+
+/**
+ * Los pasos del avance de la misma IA que trabajaron a la vez que `r`, con él y con los que se pisan con esos (una
+ * cadena: A con B y B con C es un solo grupo), en el orden en que empezaron.
+ */
+function grupoDe(r: RenglonArranque, todos: readonly RenglonArranque[]): RenglonArranque[] {
+  const ia = iaDe(r)
+  const candidatos = todos.filter((o) => esDelAvance(o) && iaDe(o) === ia)
+  const grupo = new Set<RenglonArranque>([r])
+  let desde = r.cuando
+  let hasta = finDe(r)
+  for (let cambio = true; cambio; ) {
+    cambio = false
+    for (const o of candidatos) {
+      if (grupo.has(o) || !(o.cuando < hasta && finDe(o) > desde)) continue
+      grupo.add(o)
+      desde = Math.min(desde, o.cuando)
+      hasta = Math.max(hasta, finDe(o))
+      cambio = true
+    }
+  }
+  return [...grupo].sort((a, b) => a.cuando - b.cuando)
+}
+
+/** Si lo que se anotó de un paso sirve para medir lo que gastó, sea solo o a la vez que otros. */
+function sirve(r: RenglonArranque): boolean {
+  if (r.agotado || r.termino === undefined || !r.uso?.antes || !r.uso.despues) return false
   // Con el usuario al empezar o al terminar, parte de lo gastado puede ser suyo.
-  if (r.ausente === false || r.ausenteAlTerminar === false) return null
+  if (r.ausente === false || r.ausenteAlTerminar === false) return false
   // Bajó: el período se reinició en el medio y lo gastado no se sabe.
-  if (despues.periodo < antes.periodo) return null
-  // Otro paso del avance trabajando a la vez con la misma IA gasta del mismo período (T-227: uno de Codex no gasta del
-  // de Claude, ni al revés).
-  const fin = r.termino
-  const pisado = todos.some(
-    (o) =>
-      o !== r &&
-      o.momento === 'avance' &&
-      iaDe(o) === iaDe(r) &&
-      o.resultado === 'arranco' &&
-      o.cuando < fin &&
-      (o.termino ?? o.cuando + SIN_FIN_MS) > r.cuando,
-  )
-  if (pisado) return null
-  return despues.periodo - antes.periodo
+  return r.uso.despues.periodo >= r.uso.antes.periodo
+}
+
+/**
+ * Lo que gastó un paso del avance solo, o null si no sirve para medir (ver `gastoDeLosTamanos`). Los que trabajaron a
+ * la vez con la misma IA gastan del mismo período (T-227: uno de Codex no gasta del de Claude, ni al revés): se
+ * reparten lo que subió el período de que empezó el primero a que terminó el último, según cuánto duró cada uno
+ * (D-328). Si uno del grupo no sirve (sigue trabajando, estaba el usuario, se agotó), no se mide ninguno.
+ */
+export function gastoLimpio(r: RenglonArranque, todos: readonly RenglonArranque[]): number | null {
+  if (!esDelAvance(r) || !r.paso || !sirve(r)) return null
+  const grupo = grupoDe(r, todos)
+  if (grupo.length === 1) return (r.uso?.despues?.periodo ?? 0) - (r.uso?.antes?.periodo ?? 0)
+  if (!grupo.every(sirve)) return null
+  // Lo leído en cada punto, en orden: si en algún momento baja, el período se reinició en el medio.
+  const lecturas = grupo
+    .flatMap((o) => [
+      { t: o.cuando, n: o.uso?.antes?.periodo ?? 0 },
+      { t: o.termino ?? o.cuando, n: o.uso?.despues?.periodo ?? 0 },
+    ])
+    .sort((a, b) => a.t - b.t)
+  if (lecturas.some((l, i) => i > 0 && l.n < (lecturas[i - 1]?.n ?? 0))) return null
+  const total = (lecturas.at(-1)?.n ?? 0) - (lecturas[0]?.n ?? 0)
+  const dura = (o: RenglonArranque) => Math.max(0, (o.termino ?? o.cuando) - o.cuando)
+  const suma = grupo.reduce((s, o) => s + dura(o), 0)
+  const parte = suma > 0 ? dura(r) / suma : 1 / grupo.length
+  return Math.round(total * parte * 10) / 10
 }
 
 function mediana(xs: readonly number[]): number {
@@ -208,7 +246,8 @@ export function planParaMedir(
 
 /**
  * Lo que gastó cada tamaño, con los pasos del avance solo que sirven para medir: terminados, con el uso de antes y de
- * después, sin el usuario, sin otro paso del avance de la misma IA a la vez y sin que el período se reinicie en el medio.
+ * después, sin el usuario y sin que el período se reinicie en el medio; los que trabajaron a la vez con la misma IA, con
+ * su parte de lo gastado (D-328).
  * Solo los de una IA: la de `porPlan.ia` (T-227), y sin ella, Claude. `aviso` es la frase para mostrar si algún tamaño, con al menos `MINIMO_PASOS`, gasta fuera de lo esperado;
  * `excedidos`, los pasos que gastaron más de lo que permite su tamaño (un mediano que se come el período entero).
  *

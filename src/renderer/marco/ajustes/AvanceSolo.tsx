@@ -61,10 +61,11 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
     <div className="gasto-tamanos" data-ia={deCodex ? 'codex' : 'claude'}>
       <span className="expl">
         {deCodex ? 'Con Codex, lo' : 'Lo'} que gasta un paso solo, {cuando}: {partes.join(' · ')} {periodo}.
-        Cuenta solo los que trabajaron sin otro {deCodex ? 'de Codex ' : ''}a la vez y sin ti.
+        Cuenta los que trabajaron sin ti; los que van a la vez se reparten lo gastado según cuánto duró cada
+        uno.
       </span>
       <span className="expl">
-        Para empezar uno, pide que quede libre {periodo}: {pide.join(' · ')}. Con 3 pasos medidos, el doble de
+        Para empezar uno, pide que quede libre {periodo}: {pide.join(' · ')}. Con 2 pasos medidos, el doble de
         lo que más gastó.
       </span>
       {gasto.aviso && (

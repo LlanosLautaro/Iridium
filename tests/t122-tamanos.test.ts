@@ -83,23 +83,44 @@ describe('qué pasos sirven para medir', () => {
     expect(del(g, 'chico')?.pasos).toBe(1)
   })
 
-  it('dos pasos a la vez gastan del mismo período: no cuenta ninguno de los dos', () => {
+  it('dos pasos a la vez se reparten lo que subió el período, según cuánto duró cada uno (D-328)', () => {
     const g = gastoDeLosTamanos([
       paso('mediano', 10, 20, { en: 0, dura: 30 }),
-      paso('chico', 12, 18, { en: 10, dura: 5 }),
+      paso('chico', 12, 18, { en: 10, dura: 10 }),
       paso('chico', 20, 22, { en: 40, dura: 5 }),
     ])
-    expect(del(g, 'mediano')?.pasos).toBe(0)
-    expect(del(g, 'chico')?.pasos).toBe(1)
+    // Del 10 al 20 entre los dos: el mediano duró 30 de 40 minutos, 7,5; el chico, 2,5.
+    expect(del(g, 'mediano')).toMatchObject({ pasos: 1, maximo: 7.5 })
+    expect(del(g, 'chico')).toMatchObject({ pasos: 2, maximo: 2.5 })
   })
 
-  it('uno sin fin anotado pisa a los de la hora siguiente', () => {
+  it('una cadena (A con B, B con C) es un solo grupo: lo del primero al último', () => {
     const g = gastoDeLosTamanos([
+      paso('chico', 0, 4, { en: 0, dura: 10 }),
+      paso('chico', 3, 9, { en: 5, dura: 10 }),
+      paso('chico', 8, 12, { en: 12, dura: 10 }),
+    ])
+    // Del 0 al 12, tres pasos de 10 minutos: 4 cada uno.
+    expect(del(g, 'chico')).toMatchObject({ pasos: 3, mediana: 4, maximo: 4 })
+  })
+
+  it('si uno del grupo no sirve, no cuenta ninguno: con el usuario, sin terminar o con el período reiniciado', () => {
+    const conUsuario = gastoDeLosTamanos([
+      paso('mediano', 10, 20, { en: 0, dura: 30 }),
+      paso('chico', 12, 18, { en: 10, dura: 5, ausente: false }),
+    ])
+    expect(del(conUsuario, 'mediano')?.pasos).toBe(0)
+    const sinFin = gastoDeLosTamanos([
       paso('mediano', 10, null, { en: 0, termino: undefined }),
       paso('chico', 12, 14, { en: 30 }),
       paso('chico', 20, 22, { en: 70 }),
     ])
-    expect(del(g, 'chico')?.pasos).toBe(1)
+    expect(del(sinFin, 'chico')?.pasos).toBe(1)
+    const reinicio = gastoDeLosTamanos([
+      paso('mediano', 80, 3, { en: 0, dura: 30 }),
+      paso('chico', 85, 90, { en: 5, dura: 10 }),
+    ])
+    expect(del(reinicio, 'chico')?.pasos).toBe(0)
   })
 })
 
@@ -117,8 +138,8 @@ describe('el aviso', () => {
     expect(g.aviso).toBeNull()
   })
 
-  it('con menos de tres pasos no opina, aunque gasten fuera de lo esperado', () => {
-    const g = gastoDeLosTamanos([paso('grande', 0, 4), paso('grande', 0, 5)])
+  it('con un solo paso no opina, aunque gaste fuera de lo esperado', () => {
+    const g = gastoDeLosTamanos([paso('grande', 0, 4)])
     expect(del(g, 'grande')?.veredicto).toBe('pocos')
     expect(g.aviso).toBeNull()
   })
@@ -170,9 +191,15 @@ describe('el aviso', () => {
 // T-212, D-299: lo que el avance solo pide libre para empezar cada tamaño.
 describe('lo que pide libre cada tamaño', () => {
   it('sin medidas, los números de siempre', () => {
-    const g = gastoDeLosTamanos([paso('chico', 0, 3), paso('chico', 0, 4)])
+    const g = gastoDeLosTamanos([paso('chico', 0, 3), paso('mediano', 0, 4)])
     expect(reservasDe(g)).toEqual({ chico: 10, mediano: 40, grande: 70 })
     expect(g.porTamano.map((p) => p.medida)).toEqual([false, false, false])
+  })
+
+  it('con 2 pasos medidos ya vale lo medido (D-328)', () => {
+    const g = gastoDeLosTamanos([paso('mediano', 0, 9), paso('mediano', 0, 13), paso('grande', 0, 13)])
+    expect(reservasDe(g)).toEqual({ chico: 10, mediano: 26, grande: 70 })
+    expect(del(g, 'mediano')).toMatchObject({ reserva: 26, medida: true })
   })
 
   it('con 3 pasos medidos, el doble del máximo; nunca menos de 10', () => {
@@ -332,12 +359,15 @@ describe('lo medido con Codex, aparte de lo de Claude', () => {
     ]
     expect(del(gastoDeLosTamanos(momentos), 'chico')?.pasos).toBe(1)
     expect(del(gastoDeLosTamanos(momentos, conCodex(null)), 'chico')?.pasos).toBe(1)
-    // Dos de Codex a la vez sí se pisan.
+    // Dos de Codex a la vez sí gastan del mismo: se reparten el 6 % según lo que duró cada uno (30 y 15 minutos).
     const dos = [
       { ...codex('chico', 0, 6), cuando: T0, termino: T0 + 30 * MIN },
       { ...codex('chico', 0, 6), cuando: T0 + 5 * MIN, termino: T0 + 20 * MIN },
     ]
-    expect(del(gastoDeLosTamanos(dos, conCodex('codex:plus')), 'chico')?.pasos).toBe(0)
+    expect(del(gastoDeLosTamanos(dos, conCodex('codex:plus')), 'chico')).toMatchObject({
+      pasos: 2,
+      maximo: 4,
+    })
   })
 
   it('recuerda lo de cada plan de Codex aparte y, sin el plan de la cuenta, usa el último de Codex', () => {
