@@ -5598,7 +5598,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 
 **Motivo:** Con los números de ese día habría entrado un mediano de Iridium junto a otros dos proyectos, y las medidas se siguen juntando con el enjambre.
 
-**Consecuencias:** Cambia `core/tamanos.ts` (mínimo de medidas y el reparto entre simultáneos), donde se anota lo gastado por paso y el texto del enjambre. Es T-n del frente En paralelo; va solo.
+**Consecuencias:** Cambia `core/tamanos.ts` (mínimo de medidas y el reparto entre simultáneos), donde se anota lo gastado por paso y el texto del enjambre. Es T-n del frente En paralelo; va solo. Construido en T-246 (2026-12-10): el reparto es según cuánto duró cada paso, y si uno del grupo no sirve para medir (estaba el usuario, no terminó) no cuenta ninguno.
 
 ## D-329 — El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium
 

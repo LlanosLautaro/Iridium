@@ -1254,8 +1254,9 @@ Estado: hecho · Fecha: 2026-12-09 · Origen: DE-I3 · Tamaño: chico, sola
 Hecho el 2026-12-10: el inicio cuenta 6 secciones con la Tienda; el modelo elegido en el chat se recuerda hasta Nueva, que vuelve al preferido (D-326); la de T-229 ya reintentaba al borrar. Visto en la calidad de DE-I3 (2026-12-09), fallan igual sin ese cambio: `i1-esqueleto.spec.ts:63` espera 5 secciones en el inicio y hay 6; `i6-uso.spec.ts:95` espera que el modelo elegido en el chat quede en `ajustesIa` del proyecto, y desde D-326 vale solo para esa conversación. Además `tests/t229-modelo-preferido.test.ts` falla a veces al borrar su carpeta temporal (ENOTEMPTY).
 
 ## T-246 — El enjambre usa lo medido desde 2 pasos
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
 D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez se miden repartiendo lo gastado; el enjambre dice cuánto pide y cuánto queda.
+Hecho el 2026-12-10: los pasos a la vez se reparten lo gastado según cuánto duró cada uno (de lo anotado salen 28 medidas en vez de 16); lo medido vale desde 2; el aviso del final dice «pide 26 % libre y quedan 13 %». Con tus números, pide libre chico 10 %, mediano 26 %, grande 36 %.
 
 ## T-247 — La prueba del robot rompe la verificación de tipos
 Estado: hecho · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola

@@ -534,13 +534,22 @@ export class AvanceSolo {
         ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
         : 100
     // Lo que no entró y por qué (R-182): con lo libre con que se eligió, lo nuevo que no entra es por el uso.
-    const esperan = (libreClaude: number) =>
-      esperasDe(fila.pendientes, fila.tomados, (e) => {
+    const esperan = (libreClaude: number) => {
+      const cuanto = (e: Eleccion) => {
         const ruta = rutaDe(e)
         const libre = iaDe(ruta) === 'codex' ? libreCodex - reserva('codex') : libreClaude - reserva('claude')
-        const t = tamanoDe(e)
-        return ajuste.tamanos.includes(t) && libre > reservasIa(iaDe(ruta))[t]
-      })
+        return { pide: reservasIa(iaDe(ruta))[tamanoDe(e)], libre }
+      }
+      return esperasDe(
+        fila.pendientes,
+        fila.tomados,
+        (e) => {
+          const c = cuanto(e)
+          return ajuste.tamanos.includes(tamanoDe(e)) && c.libre > c.pide
+        },
+        (e) => (ajuste.tamanos.includes(tamanoDe(e)) ? cuanto(e) : null),
+      )
+    }
     let elegido = elegir(conocidoLibre)
     if (!elegido) return this.no(null, esperan(conocidoLibre))
     let uso: UsoSuscripcion | null = null
@@ -1163,12 +1172,14 @@ function tamanoDe(e: Eleccion): TamanoPaso {
 
 /**
  * Por qué no se tomó lo de cada proyecto (R-182): el motivo de su lugar o, si entró algo, si ya se tomó hace poco o si
- * no entra en el uso que queda. Lo que entra y es nuevo no espera (lo toma la vuelta siguiente).
+ * no entra en el uso que queda. Lo que entra y es nuevo no espera (lo toma la vuelta siguiente). Con `cuanto`, lo que
+ * no entra por el uso dice cuánto pide libre lo que menos pide y cuánto queda (D-328).
  */
 export function esperasDe(
   pendientes: readonly Pendiente[],
   tomados: ReadonlySet<string>,
   entra: (e: Eleccion) => boolean,
+  cuanto?: (e: Eleccion) => { pide: number; libre: number } | null,
 ): EsperaEnjambre[] {
   const esperan: EsperaEnjambre[] = []
   for (const p of pendientes) {
@@ -1178,10 +1189,17 @@ export function esperasDe(
     }
     const nuevos = p.elegibles.filter((e) => !tomados.has(claveDe(e)))
     if (nuevos.some(entra)) continue
-    esperan.push({
-      nombre: p.nombre,
-      motivo: p.trabaja ? 'trabajando' : nuevos.length === 0 ? 'reciente' : 'uso',
-    })
+    const motivo: MotivoEspera = p.trabaja ? 'trabajando' : nuevos.length === 0 ? 'reciente' : 'uso'
+    let detalle: string | undefined
+    if (motivo === 'uso' && cuanto) {
+      const menor = nuevos
+        .map(cuanto)
+        .filter((c): c is { pide: number; libre: number } => c !== null)
+        .sort((a, b) => a.pide - b.pide)[0]
+      if (menor)
+        detalle = `pide ${Math.round(menor.pide)} % libre y quedan ${Math.max(0, Math.round(menor.libre))} %`
+    }
+    esperan.push({ nombre: p.nombre, motivo, ...(detalle ? { detalle } : {}) })
   }
   return esperan.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }

@@ -98,7 +98,7 @@ function lista(nombres: string[]): string {
 
 /**
  * Lo que no tomó y por qué, agrupado por motivo (R-182): «Iridium: lo estás usando…; Alfa y Beta: lo suyo ya se tomó
- * hace poco». Vacío si no hay nada que decir.
+ * hace poco»; lo que no entra en el uso, con cuánto pide si se sabe. Vacío si no hay nada que decir.
  */
 export function porQueNoTomo(
   esperan: readonly EsperaEnjambre[],
@@ -107,7 +107,9 @@ export function porQueNoTomo(
   const partes: string[] = []
   if (freno) partes.push(FRENOS[freno])
   for (const motivo of ORDEN) {
-    const nombres = esperan.filter((e) => e.motivo === motivo).map((e) => e.nombre)
+    // Lo que no entra en el uso y dice cuánto pide (D-328) va de a uno: «Iridium: pide 26 % libre y quedan 13 %».
+    for (const e of esperan) if (e.motivo === motivo && e.detalle) partes.push(`${e.nombre}: ${e.detalle}`)
+    const nombres = esperan.filter((e) => e.motivo === motivo && !e.detalle).map((e) => e.nombre)
     if (nombres.length === 0) continue
     const [uno, varios] = MOTIVOS[motivo]
     partes.push(`${lista(nombres)}: ${nombres.length === 1 ? uno : varios}`)

@@ -300,6 +300,8 @@ export type MotivoEspera = 'usando' | 'trabajando' | 'apagado' | 'reciente' | 'u
 export interface EsperaEnjambre {
   nombre: string
   motivo: MotivoEspera
+  /** Con `uso` (D-328): cuánto pide libre lo más chico que tiene y cuánto queda, «pide 26 % libre y quedan 13 %». */
+  detalle?: string
 }
 /** Lo que frena a todos: sin uso libre, sin la sesión de Claude o con Cerrar o Apagar al terminar armado. */
 export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar'
@@ -438,7 +440,7 @@ export interface EstadoArranque {
   tamanosCodex?: GastoTamanos
 }
 
-/** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 3 pasos que sirven para medir. */
+/** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 2 pasos que sirven para medir. */
 export interface GastoDeUnTamano {
   tamano: TamanoPaso
   pasos: number

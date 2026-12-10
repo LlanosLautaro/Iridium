@@ -578,7 +578,9 @@ describe('lo que dice el enjambre mientras busca y lo que no toma (R-182)', () =
     await grande.a.mirar()
     expect(grande.a.estadoEnjambre().fin).toMatchObject({
       motivo: 'nada',
-      esperan: [{ nombre: 'Alfa', motivo: 'uso' }],
+      esperan: [
+        { nombre: 'Alfa', motivo: 'uso', detalle: expect.stringMatching(/^pide 70 % libre y quedan \d+ %$/) },
+      ],
     })
     const sinUso = armar({ usado: 100, pasos: async () => [pasoDe('Alfa')] })
     await sinUso.a.enjambre(true)
