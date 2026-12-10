@@ -83,7 +83,7 @@
 - [x] Probar lo que dice el enjambre (R-182, Q-456: todo bien)
 - [ ] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide también en el aviso del final (la vista previa ya lo dice, D-329) (T-246, D-328, mediano, sola)
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
-- [ ] Probar el cartel del enjambre con lo que tomaría (Q-479)
+- [ ] Probar el cartel del enjambre con lo que tomaría (Q-479, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

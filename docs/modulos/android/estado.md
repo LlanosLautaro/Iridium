@@ -60,7 +60,7 @@
 - [x] Los íconos de los proyectos y «Trabajando» en cada fila (T-240, T-241)
 - [x] Probar en tu celular los íconos y «Trabajando» (Q-470)
   - [x] Que el «Trabajando» no se quede atrás: la escucha nota un corte y se pone al día al reconectar (app 0.8.1)
-- [ ] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
+- [ ] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472, chico)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
