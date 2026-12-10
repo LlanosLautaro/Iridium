@@ -263,6 +263,13 @@ ul {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Apps (T-236): la fila no se toca entera, lleva su botón a la derecha; el motivo de un fallo puede ocupar dos renglones. */
+.app-fila .senal {
+  white-space: normal;
+}
+.app-fila > .boton {
+  flex: none;
+}
 /* Lo que avanza solo (`movil-inicio`): la marca de la fila se corta con «…» y Avanzó solo, un paso por renglón. */
 .proy .avanza,
 .proy .trabaja {
@@ -338,7 +345,7 @@ ul {
 .abajo-cel {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   height: 64px;
   border-top: 1px solid var(--borde-suave);
   padding-bottom: env(safe-area-inset-bottom);

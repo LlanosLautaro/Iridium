@@ -255,6 +255,7 @@
 | D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
 | D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
 | D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
+| D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
 
 ---
 
@@ -5682,3 +5683,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** No gasta nada más a la IA ni suma un formato al framework, y las preguntas que ya están abiertas se ven así desde el primer día.
 
 **Consecuencias:** Se construye en el frente Preguntas (T-222, grande): el lector de citas, la Bandeja y el celular, con sus pruebas. Sin formato nuevo no hace falta novedad del framework; sí una línea en `SKILL.md` › Las preguntas que diga que lo citado se ve. Desbloquea T-161 (aprobar mostrando lo que se aprueba). Si la IA cita muchas cosas de paso, se ven solo las primeras 4.
+
+## D-333 — Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-236: el usuario tiene proyectos que arman APK y quiere instalarlos y tenerlos al día desde el celular, como una tienda privada por la Wi-Fi de la casa (pedido del 2026-12-10). Iridium no sabía qué proyectos arman un APK.
+
+**Opciones consideradas:**
+1. Un campo en la ficha (.proyecto.json) con la ruta del APK: Iridium tendría que leer el id y la versión de adentro del APK (formato binario de Android), frágil.
+2. El script de armar deja el APK y un apk.json (paquete, versión, código, archivo) en .iridium/apk/ del proyecto (elegida): un formato propio, simple, que el control revisa en palabras; el tamaño y la huella los saca la PC.
+3. Que cada proyecto escriba en la carpeta de datos de Iridium, como la app del celular misma: ata los proyectos a una ruta de Iridium.
+
+**Decisión:** Cada proyecto con app de Android deja su último APK y apk.json en .iridium/apk/ (fuera de git), con el script de la receta recetas/apk-al-celular.md. La PC lo ofrece en GET /api/apps y /api/apps/<id>/apk (solo al celular emparejado, sin archivados ni la app del celular misma) y la app del celular suma la pestaña Apps con Instalar, Actualizar (con la cuenta en la pestaña) o Abrir. Ve las apps instaladas con <queries> de las que se abren desde el inicio, sin pedir ver todas.
+
+**Motivo:** Reusa lo probado de AN-I4 (bajar cifrado, comprobar la huella, el instalador de Android) y deja a cada proyecto un contrato mínimo y revisable. Nada sale a internet: es lo privado de T-237.
+
+**Consecuencias:** Formato nuevo del framework: va con su lector (infra/apk-proyectos.ts), el control (regla apk), sus pruebas, la receta y su novedad. La app del celular cambia su parte nativa (0.10.0): hay que actualizarla. Cada proyecto firma siempre con la misma firma; si la pierde, hay que desinstalar. Iridium todavía no arma el APK solo con cada commit: lo corre la IA al cerrar cada iteración.

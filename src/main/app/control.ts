@@ -2,6 +2,7 @@
 // (`docs/README.md` con `**Framework:**`); en los demás devuelve null. Nunca escribe nada.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { ARCHIVO_APK, CARPETA_APK } from '../core/apk-proyecto'
 import { RUTA_BIBLIOTECA_EN_REPO } from '../core/biblioteca'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
 import type { ArchivoLeido } from '../core/control/tipos'
@@ -76,7 +77,20 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
     biblioteca: await leerBiblioteca(ruta),
     plugins: (await leerFichas(ruta)).map((f) => ({ carpeta: f.carpeta, texto: f.texto })),
+    apk: await leerCarpetaApk(ruta),
   }
+}
+
+/** `.iridium/apk/` del proyecto (T-236): `apk.json` y lo que hay al lado; null si no tiene la carpeta. */
+async function leerCarpetaApk(ruta: string): Promise<NonNullable<ArchivosControl['apk']> | null> {
+  const carpeta = join(ruta, ...CARPETA_APK.split('/'))
+  let nombres: string[]
+  try {
+    nombres = (await readdir(carpeta, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name)
+  } catch {
+    return null
+  }
+  return { texto: await textoSiExiste(join(carpeta, ARCHIVO_APK)), archivos: nombres }
 }
 
 /** La biblioteca de Iridium, si el proyecto la trae (solo el repo de Iridium, D-228); null en los demás. */

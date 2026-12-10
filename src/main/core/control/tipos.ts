@@ -28,6 +28,11 @@ export interface ArchivosControl {
   /** Las fichas de `.iridium/plugins/*\/plugin.json` (frente Plugins); texto null si la carpeta no la tiene. */
   plugins?: readonly { carpeta: string; texto: string | null }[]
   /**
+   * `.iridium/apk/` (frente Android, T-236): `apk.json` (null si falta) y los nombres de lo que hay en la carpeta; null
+   * o ausente si el proyecto no la tiene.
+   */
+  apk?: { texto: string | null; archivos: readonly string[] } | null
+  /**
    * Solo en una copia en paralelo (Q-465): su frente, la rama del proyecto de la que salió y lo que cambió desde que salió del proyecto (rutas relativas,
    * con `/`). Ahí no se tocan los comentarios de la Revisión, las respuestas ni el `estado.md` general.
    */

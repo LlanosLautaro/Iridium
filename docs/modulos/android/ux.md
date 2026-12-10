@@ -64,6 +64,11 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - La lista muestra las ideas de un proyecto como en la PC (las de la IA con el robot, las aprobadas en verde, los enlaces para revisar); revisar, aprobar o hablar de una idea sigue en la PC.
 - Estados: anotar con foto · la lista · sin la PC (En espera).
 
+### Apps (T-236, D-333)
+- Propósito: instalar y tener al día las apps de Android de tus proyectos, como una tienda propia por la Wi-Fi de la casa. Una fila por app con su ícono, su versión y un botón: **Instalar** (no está), **Actualizar** (la PC tiene una más nueva; «Tienes la 1.1 · hay 1.2», y la pestaña cuenta cuántas) o **Abrir** (al día). Bajando, el porcentaje; si falla, el motivo y Reintentar.
+- La primera vez, Android pide permitir que Iridium instale apps; al volver, la instalación sigue sola. Al volver del instalador, la fila se pone al día.
+- Estados: la lista · vacía («Todavía no hay apps») · una PC con Iridium viejo («Tu PC todavía no ofrece apps») · sin la PC (lo último visto). Sin maqueta propia: son las filas de Proyectos con un botón de las piezas.
+
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |
 |---|---|---|

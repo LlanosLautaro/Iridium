@@ -12,6 +12,8 @@ import { createServer as createServerTls } from 'node:https'
 import { type AddressInfo, createServer as createServerNet, type Socket } from 'node:net'
 import type { TLSSocket } from 'node:tls'
 import {
+  type AppDeProyecto,
+  type AppsCelular,
   type BandejaCelular,
   type EventoCelular,
   type IdeasCelular,
@@ -70,6 +72,10 @@ export interface AtiendeCelular {
   anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
   /** La versión de la app del celular que tiene la PC para darle (AN-I4); null si no hay un APK armado. */
   app(): Promise<ApkEnLaPc | null>
+  /** Las apps de Android de tus proyectos (T-236): el último APK que dejó cada uno en `.iridium/apk/`. */
+  apps(): Promise<AppsCelular>
+  /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
+  apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
   errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
@@ -276,6 +282,16 @@ export async function servirCelular(
       if (!apk) throw new Rechazo(404, 'no existe')
       await mandarArchivo(r, apk.ruta, apk.app.bytes, origen)
       atiende.registrar(`Celular: se llevó la app ${apk.app.version}`)
+      return
+    }
+    // Las apps de tus proyectos (T-236): la lista y el APK de cada una, solo para el celular emparejado.
+    if (ruta === '/api/apps') return contestar(r, 200, await atiende.apps(), origen)
+    const apkDe = /^\/api\/apps\/([0-9a-f]{16})\/apk$/.exec(ruta)?.[1]
+    if (apkDe) {
+      const apk = await atiende.apkDeProyecto(apkDe)
+      if (!apk) throw new Rechazo(404, 'no existe')
+      await mandarArchivo(r, apk.ruta, apk.app.bytes, origen)
+      atiende.registrar(`Celular: se llevó ${apk.app.nombre} ${apk.app.version}`)
       return
     }
     if (ruta === '/api/bandeja') return contestar(r, 200, await atiende.bandeja(), origen)

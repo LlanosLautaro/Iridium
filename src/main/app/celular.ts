@@ -1,6 +1,7 @@
 // Lo que ve el celular (frente Android, D-255 › 3): las respuestas en su formato, armadas con lo mismo que usa la
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 import type {
+  AppDeProyecto,
   BorradorCelular,
   CitadoCelular,
   IdeaCelular,
@@ -20,6 +21,7 @@ import type {
   TarjetaProyecto,
   VistaDeSitio,
 } from '../../compartido/puente'
+import type { FichaApk } from '../core/apk-proyecto'
 import { idDeProyecto } from '../core/celular'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
@@ -142,6 +144,25 @@ export function proyectoCelular(
     avanza: avanzaEn(t.ruta, a),
     icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
     trabajando: (a.tuyas ?? []).filter((r) => r === t.ruta).length,
+  }
+}
+
+/** La app de Android de un proyecto para Apps en el celular (T-236): su fila y su último APK. */
+export function appDeProyecto(
+  t: TarjetaProyecto,
+  apk: { ficha: FichaApk; bytes: number; sha256: string },
+  icono?: IconoParaCelular,
+): AppDeProyecto {
+  return {
+    id: idDeProyecto(t.ruta),
+    nombre: t.nombre,
+    inicial: t.inicial,
+    icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
+    paquete: apk.ficha.paquete,
+    version: apk.ficha.version,
+    codigo: apk.ficha.codigo,
+    bytes: apk.bytes,
+    sha256: apk.sha256,
   }
 }
 

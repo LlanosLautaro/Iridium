@@ -4,8 +4,11 @@
 // ideas) pasa por la cola En espera y sale cuando la PC responde. Si la PC dice que este celular ya no está emparejado
 // (lo quitaron en Ajustes › Celular), vuelve a Emparejar. Cada vez que pide lo nuevo, pregunta también si la PC tiene
 // una versión más nueva de la app (AN-I4): entonces Proyectos la ofrece. Lo que falla (que no sea que la PC no está)
-// se le cuenta a la PC (T-226, `errores.ts`).
+// se le cuenta a la PC (T-226, `errores.ts`). Apps (T-236) lista las apps de Android de tus proyectos con Instalar,
+// Actualizar o Abrir; se baja e instala como la app misma, y al volver del instalador se mira qué quedó instalado.
 import type {
+  AppDeProyecto,
+  AppsCelular,
   BandejaCelular,
   BorradorCelular,
   IdeasCelular,
@@ -17,11 +20,13 @@ import type {
 } from '@iridium/src/compartido/celular'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
+import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
 import {
   escucharCambios,
   NoEmparejado,
   nuevoIdPedido,
   pedirApp,
+  pedirApps,
   pedirBandeja,
   pedirIdeas,
   pedirPregunta,
@@ -47,6 +52,7 @@ import {
 import { Abajo, type Pestana } from './pantallas/Abajo'
 import { Anotar } from './pantallas/Anotar'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
+import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { Bandeja } from './pantallas/Bandeja'
 import { Emparejar } from './pantallas/Emparejar'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
@@ -83,6 +89,12 @@ export function App() {
   const [act, setAct] = useState<EstadoActualizacion>({ tipo: 'nada' })
   const actAhora = useRef(act)
   actAhora.current = act
+  /** Apps (T-236): las de tus proyectos (`vieja` si la PC no las ofrece), qué hay instalado y lo que se baja. */
+  const [apps, setApps] = useState<AppDeProyecto[] | null | 'vieja'>(null)
+  const [instaladas, setInstaladas] = useState<Record<string, Instalada>>({})
+  const [progresoApps, setProgresoApps] = useState<Record<string, ProgresoApp>>({})
+  const appsAhora = useRef({ apps, progresoApps })
+  appsAhora.current = { apps, progresoApps }
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
   usarVinculo(vinculo)
   const arriba = capas[capas.length - 1] ?? null
@@ -128,6 +140,39 @@ export function App() {
     )
   }, [])
 
+  /** Qué versión de cada app hay en el celular; lo bajado de una que ya quedó al día sobra. */
+  const mirarInstaladas = useCallback(async (lista: AppDeProyecto[]) => {
+    const leidas = await Promise.all(
+      lista.map(async (a) => {
+        const i = await Actualizar.instalada({ paquete: a.paquete }).catch(() => null)
+        return [a.paquete, i ?? { codigo: null, version: null }] as const
+      }),
+    )
+    const nuevas = Object.fromEntries(leidas)
+    setInstaladas(nuevas)
+    setProgresoApps((p) => {
+      const queda = { ...p }
+      for (const a of lista)
+        if (queda[a.id]?.tipo === 'lista' && queHacer(a, nuevas[a.paquete]) === 'abrir') {
+          delete queda[a.id]
+          void Actualizar.limpiar({ archivo: archivoDeApp(a) }).catch(() => {})
+        }
+      return queda
+    })
+  }, [])
+
+  /** Las apps de tus proyectos (T-236): lo último visto enseguida, lo de la PC y qué está instalado. */
+  const traerApps = useCallback(
+    async (v: Vinculo) => {
+      const r = await pedirApps(v)
+      if (!r) return setApps('vieja')
+      setApps(r.apps)
+      void guardarVisto<AppsCelular>('apps', r)
+      await mirarInstaladas(r.apps)
+    },
+    [mirarInstaladas],
+  )
+
   /** Las ideas de un lugar: lo último visto enseguida y lo nuevo de la PC. */
   const traerIdeas = useCallback(async (v: Vinculo, lugar: string) => {
     const visto = await leerVisto<IdeasCelular>(`ideas:${lugar}`)
@@ -158,6 +203,10 @@ export function App() {
           if (!(e instanceof SinPc) && !(e instanceof NoEmparejado))
             void contarError('ver si hay versión nueva', e)
         })
+        await traerApps(r.vinculo).catch((e: unknown) => {
+          if (e instanceof NoEmparejado) throw e
+          if (!(e instanceof SinPc)) void contarError('traer las apps', e)
+        })
         const b = await pedirBandeja(r.vinculo)
         setBandeja(b.datos.preguntas)
         void guardarVisto<BandejaCelular>('bandeja', b.datos)
@@ -187,7 +236,7 @@ export function App() {
         setCargando(false)
       }
     },
-    [quitado, traerIdeas, comprobarApp],
+    [quitado, traerIdeas, comprobarApp, traerApps],
   )
   // De a uno: un aviso que llega mientras se pide todo vuelve a pedir al terminar, y una respuesta vieja no tapa a la
   // nueva (Q-470, el «Trabajando» que se quedaba).
@@ -203,6 +252,12 @@ export function App() {
     let vivo = true
     void leerVisto<ProyectosCelular>('proyectos').then((v) => {
       if (vivo && v) setProyectos((p) => p ?? v.datos.proyectos)
+    })
+    void leerVisto<AppsCelular>('apps').then((v) => {
+      if (v) {
+        setApps((x) => x ?? v.datos.apps)
+        void mirarInstaladas(v.datos.apps)
+      }
     })
     void leerVisto<BandejaCelular>('bandeja').then((v) => {
       if (vivo && v) setBandeja((b) => b ?? v.datos.preguntas)
@@ -224,7 +279,7 @@ export function App() {
       document.removeEventListener('visibilitychange', alVolver)
     }
     // Solo al cambiar la clave: un cambio de dirección no vuelve a abrir la escucha.
-  }, [clave, actualizar, quitado])
+  }, [clave, actualizar, quitado, mirarInstaladas])
 
   // El lugar de Ideas: el último usado o el primer proyecto; sus ideas, al abrir la pestaña o cambiar de lugar.
   const opciones = lugares(proyectos ?? [], primero)
@@ -389,6 +444,63 @@ export function App() {
     return () => document.removeEventListener('visibilitychange', alVolver)
   }, [])
 
+  /** Abre el instalador de Android con lo bajado de una app; la primera vez, el permiso de instalar apps. */
+  const instalarDeProyecto = async (app: AppDeProyecto) => {
+    const r = await Actualizar.instalar({ archivo: archivoDeApp(app) }).catch((e: unknown) => {
+      void contarError(`instalar ${app.nombre}`, e)
+      return { tipo: 'sin-archivo' as const }
+    })
+    setProgresoApps((p) => {
+      const queda = { ...p }
+      if (r.tipo === 'sin-archivo') delete queda[app.id]
+      else queda[app.id] = { tipo: r.tipo === 'permiso' ? 'permiso' : 'lista' }
+      return queda
+    })
+  }
+
+  /** Baja de la PC el APK de una app y, si llegó bien, abre el instalador. */
+  const bajarDeProyecto = async (app: AppDeProyecto) => {
+    if (!vinculo || appsAhora.current.progresoApps[app.id]?.tipo === 'bajando') return
+    const poner = (x: ProgresoApp) => setProgresoApps((p) => ({ ...p, [app.id]: x }))
+    poner({ tipo: 'bajando', porcentaje: 0 })
+    const fallo = await bajar(vinculo, app, (porcentaje) => poner({ tipo: 'bajando', porcentaje }), {
+      camino: caminoDeApp(app),
+      archivo: archivoDeApp(app),
+    })
+    if (fallo?.motivo === 'no-emparejado') return void quitado()
+    if (fallo) {
+      void contarError(
+        `bajar ${app.nombre}`,
+        `No se pudo bajar la ${app.version} (${fallo.motivo})`,
+        fallo.detalle,
+      )
+      return poner({ tipo: 'error', ...fallo })
+    }
+    poner({ tipo: 'lista' })
+    await instalarDeProyecto(app)
+  }
+
+  const abrirDeProyecto = async (app: AppDeProyecto) => {
+    const r = await Actualizar.abrir({ paquete: app.paquete }).catch(() => ({ abierta: false }))
+    // Si ya no está (la desinstalaron), se vuelve a mirar y la fila ofrece Instalar.
+    if (!r.abierta && Array.isArray(apps)) void mirarInstaladas(apps)
+  }
+
+  // Al volver al celular (del instalador o del permiso de Android): qué quedó instalado y, si faltaba el permiso, la
+  // instalación sigue sola.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: lee el estado del momento.
+  useEffect(() => {
+    const alVolver = () => {
+      if (document.visibilityState !== 'visible') return
+      const { apps: lista, progresoApps: p } = appsAhora.current
+      if (!Array.isArray(lista)) return
+      void mirarInstaladas(lista)
+      for (const a of lista) if (p[a.id]?.tipo === 'permiso') void instalarDeProyecto(a)
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [])
+
   const sacar = async (id: string) => {
     await descartar(id)
     setCola(await leerCola())
@@ -497,7 +609,29 @@ export function App() {
           alDescartar={(id) => void sacar(id)}
         />
       )}
-      <Abajo elegida={pestana} frenan={frenan} alElegir={setPestana} />
+      {pestana === 'apps' && (
+        <Apps
+          apps={apps}
+          instaladas={instaladas}
+          progreso={progresoApps}
+          sinPc={sinPc}
+          cargando={cargando}
+          alBajar={(a) => void bajarDeProyecto(a)}
+          alInstalar={(a) => void instalarDeProyecto(a)}
+          alAbrir={(a) => void abrirDeProyecto(a)}
+          alReintentar={reintentar}
+        />
+      )}
+      <Abajo
+        elegida={pestana}
+        frenan={frenan}
+        actualizables={
+          Array.isArray(apps)
+            ? apps.filter((a) => queHacer(a, instaladas[a.paquete]) === 'actualizar').length
+            : 0
+        }
+        alElegir={setPestana}
+      />
     </div>
   )
 }

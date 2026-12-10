@@ -137,6 +137,7 @@ import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
 import { partesDeLaInstalada, REPO_GITHUB } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
+import { lectorApks } from '../infra/apk-proyectos'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
 import {
@@ -741,6 +742,8 @@ export function registrarPuente(s: Servicios): Puente {
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
         app: archivoAppCelular(s.celular.app),
+        // El último APK de cada proyecto, para Apps en el celular (T-236).
+        apks: lectorApks(),
         certificado: () => certificadoDeLaPc(certificadoCelular, (t) => s.registro.escribir(t)),
         red: s.celular.red,
         puerto: s.celular.puerto,

@@ -91,6 +91,7 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-10, la ruta de los hitos (T-165, D-330):** antes de operación, el hito en curso tiene su ruta con pasos que el avance solo puede tomar, y frena siempre en el portón: el visto bueno sigue siendo tuyo. El Mapa la muestra como el camino del hito; los frentes se abren en cualquier hito pero su construcción espera el hito 7. Llega a tus proyectos como novedad del framework; lo pruebas en Q-480.
 **2026-12-09, en paralelo, la demo en Ajustes y Borrar desde la tarjeta (DE-I3, T-82):** Ajustes › Capacidades › Demo cambia el modelo, sigue o empieza de nuevo; el proyecto de la demo se borra desde el menú de su tarjeta. La calidad arregló el globo encima de Ajustes, la pastilla «demo» cortada y una demo sin su carpeta. Lo pruebas en Q-475; con eso cierra el frente.
 **2026-12-09, el modelo preferido (T-229, tu R-184, D-326):** en Ajustes › IA eliges con qué IA empieza cada conversación nueva y el modelo y el esfuerzo de cada una. Lo que eliges en el chat vale solo para esa conversación: Nueva vuelve al preferido, y el avance solo trabaja con el preferido, nunca con el del chat. Lo pruebas en Q-474.
 **2026-12-09, tu prueba Q-469:** F8 anduvo entero en tu app Tauri (comentar, guardar con captura y Enviar ahora); el paso queda hecho en Revisión.

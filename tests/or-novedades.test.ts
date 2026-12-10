@@ -97,7 +97,7 @@ describe('el lector de novedades.md', () => {
     expect(novedadesDelProyecto(solo, null, () => false)).toEqual([])
   })
 
-  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325 y D-278', async () => {
+  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325, D-278 y D-333', async () => {
     const texto = await readFile(RUTA_NOVEDADES_EN_REPO, 'utf8')
     const { novedades, problemas } = leerNovedades(texto)
     expect(problemas).toEqual([])
@@ -118,6 +118,7 @@ describe('el lector de novedades.md', () => {
       'Las versiones que se publican pasan el repaso de privacidad',
       'Las decisiones dicen qué se decide y qué cambia',
       'Los hitos tienen ruta y los frentes se abren en cualquier hito',
+      'Las apps de Android llegan al celular desde Iridium',
     ])
   })
 })

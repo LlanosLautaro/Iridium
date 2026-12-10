@@ -5,6 +5,7 @@
 // Si tampoco aparece, la PC «no responde»: también si alguien en la red se hace pasar por ella con otro certificado.
 import type {
   AppEnLaPc,
+  AppsCelular,
   BandejaCelular,
   EventoCelular,
   IdeasCelular,
@@ -349,6 +350,15 @@ export async function pedirApp(v: Vinculo): Promise<AppEnLaPc> {
   } catch (e) {
     if (e instanceof NoEmparejado || e instanceof SinPc) throw e
     return { app: null }
+  }
+}
+/** Las apps de tus proyectos (T-236); una PC con Iridium de antes no las conoce: entonces `null`. */
+export async function pedirApps(v: Vinculo): Promise<AppsCelular | null> {
+  try {
+    return (await pedir<AppsCelular>(v, '/api/apps')).datos
+  } catch (e) {
+    if (e instanceof NoEmparejado || e instanceof SinPc) throw e
+    return null
   }
 }
 export const pedirProyecto = (v: Vinculo, id: string) =>

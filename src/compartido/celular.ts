@@ -46,6 +46,25 @@ export interface AppEnLaPc {
   app: AppCelular | null
 }
 
+/**
+ * La app de Android de un proyecto, para Apps en el celular (T-236, `diseno-tecnico.md` › Los APK de tus proyectos):
+ * el último APK que dejó su script de armar en `.iridium/apk/`. `paquete` es su id en Android: con él, el celular sabe
+ * si está instalada y qué versión tiene. `codigo`, `bytes` y `sha256`, como en `AppCelular`.
+ */
+export interface AppDeProyecto extends AppCelular {
+  /** El proyecto (`ProyectoCelular.id`): `GET /api/apps/<id>/apk` baja su APK. */
+  id: string
+  nombre: string
+  inicial: string
+  icono: string | null
+  paquete: string
+}
+
+/** Lo que contesta `GET /api/apps`: las apps de tus proyectos, por nombre. Una PC de antes contesta 404. */
+export interface AppsCelular {
+  apps: AppDeProyecto[]
+}
+
 /** Una fila de Proyectos en el celular (`movil-inicio`): lo mismo que la tarjeta de la grilla, sin la ruta. */
 export interface ProyectoCelular {
   id: string

@@ -1,6 +1,6 @@
 {
   "name": "iridium-movil",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Iridium en el celular (frente Android): le habla a la Iridium de tu PC por la Wi-Fi de la casa.",
   "type": "module",

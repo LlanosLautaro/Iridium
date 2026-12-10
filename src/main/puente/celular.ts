@@ -8,6 +8,7 @@
 import { randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
 import type {
+  AppDeProyecto,
   BorradorCelular,
   CelularEmparejado,
   EstadoCelular,
@@ -32,6 +33,7 @@ import type {
 } from '../../compartido/puente'
 import {
   type AvanceParaCelular,
+  appDeProyecto,
   ideasCelular,
   ordenBandeja,
   preguntaEntera,
@@ -53,10 +55,12 @@ import {
   idDeProyecto,
   lineaDeErrorCelular,
   nuevoCodigo,
+  PAQUETE_IRIDIUM,
   PUERTO_CELULAR,
   probarCodigo,
   pruebaDeHuella,
 } from '../core/celular'
+import type { ApkDeProyecto, LectorApks } from '../infra/apk-proyectos'
 import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { CertificadoPc } from '../infra/certificado-celular'
@@ -120,6 +124,10 @@ export interface DependenciasCelular {
   archivo: ArchivoCelular
   /** El APK que la PC tiene para darle al celular (AN-I4); sin él, la app no se pone al día. */
   app?: ArchivoAppCelular
+  /**
+   * El último APK de un proyecto, por su carpeta (T-236): lo que Apps ofrece en el celular. Sin esto, Apps está vacía.
+   */
+  apks?: LectorApks
   red: RedLocal
   /**
    * El certificado propio de la PC (T-208): con él, el servidor habla cifrado y el QR lleva su huella. Sin él (algunas
@@ -474,6 +482,28 @@ export class Celular {
     return (lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)) || null
   }
 
+  /**
+   * Las apps de Android de tus proyectos (T-236), por nombre: las de los proyectos sin archivar que dejaron un APK en
+   * `.iridium/apk/`, menos la del celular mismo (se pone al día por su lado, AN-I4). Con `id`, solo ese proyecto.
+   */
+  private async apps(id?: string): Promise<{ app: AppDeProyecto; ruta: string }[]> {
+    const leer = this.d.apks
+    if (!leer) return []
+    const lista = await this.d.proyectos()
+    if (lista.tipo !== 'lista') return []
+    const tarjetas = lista.proyectos.filter(
+      (t) => !t.archivado && (id === undefined || idDeProyecto(t.ruta) === id),
+    )
+    const leidas = await Promise.all(
+      tarjetas.map(async (t) => ({ t, apk: await leer(t.ruta).catch(() => null) })),
+    )
+    return leidas
+      .filter((x): x is { t: TarjetaProyecto; apk: ApkDeProyecto } => x.apk !== null)
+      .filter((x) => x.apk.ficha.paquete !== PAQUETE_IRIDIUM)
+      .map(({ t, apk }) => ({ app: appDeProyecto(t, apk, this.icono), ruta: apk.ruta }))
+      .sort((a, b) => a.app.nombre.localeCompare(b.app.nombre, 'es'))
+  }
+
   /** Las vistas previas de los sitios que citan estas preguntas (T-250), con la espera de `vistasConEspera`. */
   private async vistas(ps: PendientesProyecto[]): Promise<VistasParaCelular> {
     const sitio = this.d.sitio
@@ -631,6 +661,8 @@ export class Celular {
         }
       },
       app: async () => (await this.d.app?.leer()) ?? null,
+      apps: async () => ({ apps: (await this.apps()).map((x) => x.app) }),
+      apkDeProyecto: async (id) => (await this.apps(id)).find((x) => x.app.id === id) ?? null,
       proyectos: async () => {
         const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])
         return proyectosCelular(lista, a, this.icono)
