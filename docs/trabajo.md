@@ -1263,3 +1263,7 @@ Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`pr
 ## T-248 — El porqué de una idea rechazada
 Estado: nueva · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
 Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; haría falta que pida el motivo en una línea (en Ideas y desde el celular), lo guarde en la idea y lo muestre debajo de «Rechazada», solo para lo que se rechace desde ahora; y que las rechazadas de más de un mes pasen a un grupo «Archivadas» plegado al final. Mediano, del frente Ideas; antes necesita dos decisiones tuyas: si el motivo es obligatorio u opcional, y si archivar es solo plegarlas (siguen en el archivo) o sacarlas de la lista.
+
+## T-249 — El avance solo espera la respuesta procesada
+Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
+Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
