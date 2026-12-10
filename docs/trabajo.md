@@ -1260,5 +1260,6 @@ Estado: hecho · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
 Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-tarjeta.test.ts`, que importa `Tarjeta.tsx` desde la configuración de Node (TS6142, `--jsx` sin poner). La prueba pasa en Vitest; hay que sacar `robotDe` a un archivo `.ts` o mover la prueba a donde se revisa con JSX.
 Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.
 
-## T-248 — que las ideas rechazadas tengan su por qué fueropn rechazadas, solo de ahora en más, no las que ya estaban rechazadas.
-Estado: nueva · Idea: usuario · Fecha: 2026-12-10
+## T-248 — El porqué de una idea rechazada
+Estado: nueva · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
+Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; haría falta que pida el motivo en una línea (en Ideas y desde el celular), lo guarde en la idea y lo muestre debajo de «Rechazada», solo para lo que se rechace desde ahora; y que las rechazadas de más de un mes pasen a un grupo «Archivadas» plegado al final. Mediano, del frente Ideas; antes necesita dos decisiones tuyas: si el motivo es obligatorio u opcional, y si archivar es solo plegarlas (siguen en el archivo) o sacarlas de la lista.
