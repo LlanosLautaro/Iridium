@@ -1255,5 +1255,6 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
 D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez se miden repartiendo lo gastado; el enjambre dice cuánto pide y cuánto queda.
 
 ## T-247 — La prueba del robot rompe la verificación de tipos
-Estado: pendiente · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
 Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-tarjeta.test.ts`, que importa `Tarjeta.tsx` desde la configuración de Node (TS6142, `--jsx` sin poner). La prueba pasa en Vitest; hay que sacar `robotDe` a un archivo `.ts` o mover la prueba a donde se revisa con JSX.
+Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.

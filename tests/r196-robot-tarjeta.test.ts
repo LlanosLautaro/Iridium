@@ -9,7 +9,7 @@ import type { AjusteAvance, CandidatoEnjambre } from '../src/compartido/puente'
 import { AvanceSolo } from '../src/main/app/avance'
 import { AJUSTE_AVANCE_INICIAL, type PasoSolo } from '../src/main/core/avance'
 import { ArchivoArranques } from '../src/main/infra/arranques'
-import { robotDe } from '../src/renderer/secciones/proyectos/Tarjeta'
+import { robotDe } from '../src/renderer/secciones/proyectos/robot'
 
 const AHORA = new Date(2026, 11, 10, 10, 0).getTime()
 let dir: string

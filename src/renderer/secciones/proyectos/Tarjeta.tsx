@@ -15,7 +15,6 @@ import type {
   ActualizacionProyecto,
   CandidatoEnjambre,
   FichaSesion,
-  MotivoCandidato,
   TarjetaProyecto,
 } from '../../../compartido/puente'
 import type { Estado } from '../../../compartido/tipos'
@@ -24,7 +23,7 @@ import { usarEstado } from '../../estado'
 import { SenalSesion } from '../../marco/Marco'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
-import { porQueNoVa } from './enjambre-textos'
+import { robotDe } from './robot'
 
 /**
  * El estado, con su punto (PZ-7) y su color (D-197): en uso verde, en desarrollo azul, idea violeta, en rescate coral,
@@ -58,33 +57,6 @@ export function textoNovedades(f: TarjetaProyecto['framework']): string | null {
   const n = f === null || f === 'viejo' ? 0 : (f.novedades?.length ?? 0)
   if (n === 0) return null
   return `${n} ${n === 1 ? 'novedad' : 'novedades'} del framework`
-}
-
-/**
- * Lo que no cuenta como «tiene para avanzar solo» (R-196): apagado, de un tamaño que Ajustes no deja, sin `Toca:` o
- * lo que ya trabaja una IA. Lo demás espera algo que pasa solo (que lo dejes de usar, que termine otra, el uso).
- */
-const NO_DISPONIBLE: readonly MotivoCandidato[] = ['apagado', 'tamano', 'sin-toca', 'trabajando']
-
-/**
- * El robot de la tarjeta (R-196): el proyecto tiene algo que el avance solo puede tomar. `ahora` si lo tomaría ya; si
- * no, espera (el robot va tenue). Al pasar el mouse, qué es y, si espera, por qué. Null sin nada para tomar.
- */
-export function robotDe(
-  candidatos: readonly CandidatoEnjambre[] | undefined,
-): { ahora: boolean; texto: string } | null {
-  const hay = (candidatos ?? []).filter((c) => c.motivo === null || !NO_DISPONIBLE.includes(c.motivo))
-  if (hay.length === 0) return null
-  const van = hay.filter((c) => c.motivo === null)
-  if (van.length > 0)
-    return {
-      ahora: true,
-      texto: `La IA puede avanzar sola:\n${van.map((c) => `· ${c.que}`).join('\n')}`,
-    }
-  return {
-    ahora: false,
-    texto: `La IA tiene para avanzar sola, pero ahora espera:\n${hay.map((c) => `· ${c.que}: ${porQueNoVa(c)}`).join('\n')}`,
-  }
 }
 
 export function textoHito(h: NonNullable<TarjetaProyecto['hito']>): string {
