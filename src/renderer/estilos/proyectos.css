@@ -339,6 +339,7 @@
   font-size: var(--tam-chico);
 }
 .tarjeta .marca-demo {
+  flex-shrink: 0;
   margin-left: var(--esp-2);
   font-size: var(--tam-chico);
   font-weight: 400;

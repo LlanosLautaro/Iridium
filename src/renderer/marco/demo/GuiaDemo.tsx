@@ -105,6 +105,30 @@ function buscarMarca(paso: number): HTMLElement | null {
   return null
 }
 
+/**
+ * Si hay un cuadro abierto (`.velo`) y la marca del paso no está adentro (DE-I3): el globo va por encima de los cuadros
+ * para el del paso 2 (Nuevo proyecto), pero no tiene que tapar Ajustes ni una confirmación. Se mira unas veces por
+ * segundo, como la marca.
+ */
+function useTapado(buscar: () => HTMLElement | null, activo: boolean): boolean {
+  const [tapado, setTapado] = useState(false)
+  useEffect(() => {
+    if (!activo) {
+      setTapado(false)
+      return
+    }
+    const mirar = () => {
+      const velos = [...document.querySelectorAll<HTMLElement>('.velo')]
+      const el = buscar()
+      setTapado(velos.length > 0 && !velos.some((v) => el && v.contains(el)))
+    }
+    mirar()
+    const reloj = setInterval(mirar, 150)
+    return () => clearInterval(reloj)
+  }, [buscar, activo])
+  return tapado
+}
+
 const igual = (a: DOMRect | null, b: DOMRect | null) =>
   a === b ||
   (!!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height)
@@ -260,7 +284,9 @@ export function GuiaDemo() {
   }, [enCurso, paso, ruta, grabada, abrirProyecto, citar, escribir, irASeccion])
 
   const buscar = useCallback(() => buscarMarca(paso), [paso])
-  const activo = enCurso !== null && !fin && !retomar
+  // Con un cuadro abierto que no es el del paso (Ajustes, Eliminar…), el globo se esconde: no va encima del cuadro.
+  const tapado = useTapado(buscar, enCurso !== null && !fin && !retomar)
+  const activo = enCurso !== null && !fin && !retomar && !tapado
   const { el, r } = useMedida(buscar, activo)
   const globo = useRef<HTMLElement>(null)
   const [alto, setAlto] = useState(160)

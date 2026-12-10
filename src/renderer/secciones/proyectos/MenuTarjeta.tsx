@@ -304,7 +304,8 @@ export function MenuTarjeta({
       <hr />
       <button type="button" role="menuitem" className="peligroso" onClick={hacer(async () => eliminar())}>
         <Icono nombre="eliminar" />
-        Eliminar…
+        {/* El proyecto que creó la demo (D-264, DE-I3): se borra desde acá, con la misma confirmación. */}
+        {p.demo ? 'Borrar el proyecto de la demo…' : 'Eliminar…'}
       </button>
     </MenuContextual>
   )

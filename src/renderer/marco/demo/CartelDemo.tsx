@@ -3,13 +3,9 @@
 // hay. Con «Ahora no» o con el primer proyecto ya no vuelve solo. Ver la versión grabada la hace sin IA, con una idea
 // de ejemplo (DE-I2); sin sesión de ninguna IA es el botón principal.
 import { useState } from 'react'
-import type { ModeloDemo } from '../../../compartido/demo'
 import { usarEstado } from '../../estado'
-import { Icono } from '../../ui/Icono'
-import { Menu } from '../../ui/Menu'
 import { usarDemo } from './estadoDemo'
-
-const nombreIa = (m: ModeloDemo) => (m.ia === 'claude' ? 'Claude' : 'Codex')
+import { MenuModeloDemo, nombreIa } from './MenuModeloDemo'
 
 export function CartelDemo() {
   const demo = usarDemo((s) => s.demo)
@@ -34,9 +30,6 @@ export function CartelDemo() {
       setEmpezando(false)
     }
   }
-  const grupos = (['claude', 'codex'] as const)
-    .map((ia) => demo.modelos.filter((m) => m.ia === ia))
-    .filter((g) => g.length > 0)
 
   return (
     <section className="cartel-demo" aria-label="La demo">
@@ -63,40 +56,7 @@ export function CartelDemo() {
           </span>
         )}
         {modelo ? (
-          <Menu boton="Cambiar" titulo="Elegir el modelo de la demo" enLista>
-            {(cerrar) => (
-              <>
-                {grupos.map((g) => (
-                  <div key={g[0]?.ia}>
-                    <p className="titulo-menu">{g[0] && nombreIa(g[0])}</p>
-                    {g.map((m) => (
-                      <button
-                        key={m.id}
-                        type="button"
-                        role="menuitem"
-                        className={m.id === modelo.id ? 'actual' : undefined}
-                        onClick={() => {
-                          setElegido(m.id)
-                          cerrar()
-                        }}
-                      >
-                        <span className="principal-fila">
-                          <span className="titulo-fila">{m.nombre}</span>
-                          <span className="detalle">{m.estimado}</span>
-                        </span>
-                        {m.id === modelo.id && (
-                          <span className="meta">
-                            <Icono nombre="check" />
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                ))}
-                <p className="titulo-menu">Vale solo para el proyecto de la demo.</p>
-              </>
-            )}
-          </Menu>
+          <MenuModeloDemo modelos={demo.modelos} actual={modelo} elegir={setElegido} />
         ) : (
           <button
             type="button"

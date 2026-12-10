@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { cantidadArchivos, tamanoLegible } from '../../../compartido/tamanos'
 import type { PlanEliminacion } from '../../../compartido/tipos'
+import { usarDemo } from '../../marco/demo/estadoDemo'
 import { Icono } from '../../ui/Icono'
 
 export function EliminarProyecto({
@@ -20,6 +21,7 @@ export function EliminarProyecto({
   const [error, setError] = useState<string | null>(null)
   const [eliminando, setEliminando] = useState(false)
   const cancelar = useRef<HTMLButtonElement>(null)
+  const demoEnCurso = usarDemo((s) => s.demo?.enCurso?.ruta === p.ruta)
 
   useEffect(() => {
     let vigente = true
@@ -72,8 +74,14 @@ export function EliminarProyecto({
         aria-labelledby="eliminar-t"
         aria-describedby="eliminar-d"
       >
-        <h2 id="eliminar-t">¿Eliminar «{p.nombre}»?</h2>
+        <h2 id="eliminar-t">{p.demo ? `¿Borrar «${p.nombre}»?` : `¿Eliminar «${p.nombre}»?`}</h2>
         <div id="eliminar-d">
+          {p.demo && (
+            <p>
+              Es el proyecto que creó la demo.
+              {demoEnCurso ? ' La demo termina: puedes volver a verla en Ajustes › Capacidades › Demo.' : ''}
+            </p>
+          )}
           {!plan && !error && <p>Revisando la carpeta…</p>}
           {plan && (
             <>
@@ -119,7 +127,7 @@ export function EliminarProyecto({
             disabled={!plan || eliminando}
             onClick={() => void eliminar()}
           >
-            {eliminando ? 'Eliminando…' : 'Eliminar'}
+            {eliminando ? (p.demo ? 'Borrando…' : 'Eliminando…') : p.demo ? 'Borrar' : 'Eliminar'}
           </button>
         </div>
       </div>

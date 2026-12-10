@@ -2640,7 +2640,18 @@ export function registrarPuente(s: Servicios): Puente {
     if (trabajando(r))
       return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
     s.registro.escribir(`Eliminar: ${basename(r)}`)
-    return ficha(r, await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
+    const hecho = await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera)
+    if (hecho.ok) {
+      // Lo que Iridium recordaba de esa carpeta: su sesión abierta y su modelo; y si era el de la demo, la demo termina.
+      conversaciones.olvidar(r)
+      const c = await s.config.leer()
+      if (c.ajustesIa[r]) {
+        const { [r]: _, ...otros } = c.ajustesIa
+        await s.config.guardar({ ajustesIa: otros })
+      }
+      await demo.eliminado(r).catch((e: unknown) => s.registro.escribir(`Demo: ${motivo(e)}`))
+    }
+    return ficha(r, hecho)
   })
   ipcMain.handle(
     CANALES.nuevoProyecto,

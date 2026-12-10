@@ -29,6 +29,7 @@ import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { usarDemo } from '../demo/estadoDemo'
+import { MenuModeloDemo, nombreIa } from '../demo/MenuModeloDemo'
 import { Ajuste } from './Ajuste'
 import { AvanceSolo } from './AvanceSolo'
 
@@ -217,21 +218,25 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
 }
 
 /**
- * La demo (frente Demo, D-261): verla cuando quieras, con el modelo que usaría y lo que gasta. Cierra Ajustes y la
- * guía empieza en Proyectos. Ver la versión grabada la hace sin IA, con una idea de ejemplo (DE-I2). Cambiar el
- * modelo llega con DE-I3.
+ * La demo (frente Demo, D-261): verla cuando quieras, con el modelo que usaría y lo que gasta. Cambiar elige otro entre
+ * los que hay (DE-I3). Ver la demo cierra Ajustes y la guía empieza en Proyectos; Ver la versión grabada la hace sin
+ * IA, con una idea de ejemplo (DE-I2). Con una demo a medio hacer, Seguir o Empezar de nuevo, que deja aquel proyecto
+ * como está y empieza con uno nuevo.
  */
 function FilaDemo() {
   const demo = usarDemo((s) => s.demo)
   const cerrarAjustes = usarEstado((s) => s.cerrarAjustes)
   const irA = usarEstado((s) => s.irA)
-  const [error, setError] = useState<string | null>(null)
-  const modelo = demo?.modelo ?? null
   const enCurso = demo?.enCurso ?? null
-  const ver = async (modo: 'vivo' | 'grabada') => {
+  // Con una demo a medio hacer, el de esa demo; Cambiar elige con qué empieza la próxima.
+  const [elegido, setElegido] = useState<string | null>(enCurso?.modelo ?? null)
+  const [error, setError] = useState<string | null>(null)
+  const modelo = demo?.modelos.find((m) => m.id === elegido) ?? demo?.modelo ?? null
+  const ver = async (modo: 'vivo' | 'grabada', deNuevo = false) => {
     setError(null)
     try {
-      if (!enCurso) await window.iridium.demoEmpezar(null, modo)
+      if (!enCurso || deNuevo)
+        await window.iridium.demoEmpezar(modo === 'vivo' ? (modelo?.id ?? null) : null, modo)
       cerrarAjustes()
       irA('proyectos')
     } catch (e) {
@@ -247,32 +252,63 @@ function FilaDemo() {
       titulo="Demo"
       detalle={
         modelo
-          ? `Un tour por la app con un proyecto tuyo · con ${modelo.nombre}: ${modelo.estimado}`
-          : 'Un tour por la app con un proyecto tuyo · necesita una IA con sesión'
+          ? `Un tour por la app con un proyecto tuyo · con ${nombreIa(modelo)} ${modelo.nombre}: ${modelo.estimado}`
+          : 'Un tour por la app con un proyecto tuyo · sin sesión de una IA, solo la versión grabada'
       }
       id="ajuste-demo"
       atributos={{ 'data-demo': 'capacidad-demo' }}
     >
-      <button
-        type="button"
-        className="boton secundario chico"
-        disabled={!modelo && !enCurso}
-        onClick={() => void ver('vivo')}
-      >
-        {enCurso ? 'Seguir con la demo' : 'Ver la demo'}
-      </button>
-      {!enCurso && (
-        <button type="button" className="boton secundario chico" onClick={() => void ver('grabada')}>
-          Ver la versión grabada
-        </button>
+      {modelo && demo && (
+        <MenuModeloDemo
+          modelos={demo.modelos}
+          actual={modelo}
+          elegir={setElegido}
+          claseBoton="boton secundario chico"
+        />
+      )}
+      {enCurso ? (
+        <>
+          <button type="button" className="boton secundario chico" onClick={() => void ver(enCurso.modo)}>
+            Seguir con la demo
+          </button>
+          <button
+            type="button"
+            className="boton secundario chico"
+            onClick={() => void ver(modelo ? 'vivo' : 'grabada', true)}
+          >
+            Empezar de nuevo
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            className="boton secundario chico"
+            disabled={!modelo}
+            onClick={() => void ver('vivo')}
+          >
+            Ver la demo
+          </button>
+          <button type="button" className="boton secundario chico" onClick={() => void ver('grabada')}>
+            Ver la versión grabada
+          </button>
+        </>
       )}
       {error && (
         <span className="senal rojo" role="alert">
           {error}
         </span>
       )}
-      {demo?.ofrecida && !enCurso && (
-        <span className="expl">Empieza con un proyecto nuevo; los que ya tienes quedan como están.</span>
+      {enCurso ? (
+        <span className="expl">
+          Vas por el paso {enCurso.paso}
+          {enCurso.modo === 'grabada' ? ' de la versión grabada' : ''}. Empezar de nuevo deja ese proyecto
+          como está y empieza con uno nuevo.
+        </span>
+      ) : (
+        demo?.ofrecida && (
+          <span className="expl">Empieza con un proyecto nuevo; los que ya tienes quedan como están.</span>
+        )
       )}
     </Ajuste>
   )

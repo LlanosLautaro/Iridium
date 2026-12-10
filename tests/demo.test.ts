@@ -574,10 +574,28 @@ describe('DE-I2: la versión grabada, los cortes y retomar', () => {
   it('retomar: al abrir con la IA a medio trabajar en el paso 4, vuelve al 3; una demo de DE-I1 es en vivo', async () => {
     const archivo = join(dir, 'datos', 'demo.json')
     await mkdir(join(dir, 'datos'), { recursive: true })
-    const { modo: _, ...deAntes } = { ...EN_CURSO, paso: 4, ruta: join(dir, 'Pan') }
+    const { modo: _, ...deAntes } = { ...EN_CURSO, paso: 4, ruta: await proyecto() }
     await writeFile(archivo, JSON.stringify({ version: 1, ofrecida: true, enCurso: deAntes }))
     const { d } = await demoCon()
     expect((await d.estado()).enCurso).toMatchObject({ paso: 3, modo: 'vivo' })
+  })
+
+  it('al abrir, si su proyecto se borró por fuera de Iridium, la demo termina: no hay qué retomar (DE-I3)', async () => {
+    const archivo = join(dir, 'datos', 'demo.json')
+    await mkdir(join(dir, 'datos'), { recursive: true })
+    await writeFile(
+      archivo,
+      JSON.stringify({
+        version: 1,
+        ofrecida: true,
+        enCurso: { ...EN_CURSO, paso: 5, ruta: join(dir, 'Borrado') },
+      }),
+    )
+    const { d } = await demoCon()
+    const e = await d.estado()
+    expect(e.enCurso).toBeNull()
+    expect(e.ofrecida).toBe(true)
+    expect(JSON.parse(await readFile(archivo, 'utf8')).enCurso).toBeNull()
   })
 
   it('el motor con la grabada: su modelo va a la grabada aunque la conversación sea de otra IA', () => {
@@ -634,5 +652,34 @@ describe('DE-I2: la versión grabada, los cortes y retomar', () => {
     expect(dichos[0]).toContain('versión grabada')
     expect(dichos.at(-1)).toContain('dos preguntas')
     expect(leerPreguntas(await estadoDe(pan))).toHaveLength(2)
+  })
+
+  // DE-I3: Empezar de nuevo desde Capacidades y borrar el proyecto de la demo desde su tarjeta.
+  it('empezar de nuevo: vuelve al paso 1 sin carpeta, con el modelo elegido; el proyecto grabado vuelve al de siempre', async () => {
+    const { d, pan, ajustes } = await enPaso4()
+    await d.grabada()
+    expect(ajustes[pan]).toEqual({ modelo: 'grabada:demo', esfuerzo: null })
+    const e = await d.empezar('opus')
+    expect(ajustes[pan]).toEqual({ modelo: null, esfuerzo: null })
+    expect(e.enCurso).toMatchObject({
+      paso: 1,
+      ruta: null,
+      modo: 'vivo',
+      modelo: 'opus',
+      preguntas: [],
+      prueba: null,
+    })
+    expect(e.corte).toBeNull()
+  })
+
+  it('borrar el proyecto de la demo en curso la termina; borrar otro no la toca', async () => {
+    const { d, pan } = await enPaso4()
+    await d.eliminado(join(dir, 'Otro'))
+    expect((await d.estado()).enCurso?.paso).toBe(4)
+    await d.eliminado(pan)
+    const e = await d.estado()
+    expect(e.enCurso).toBeNull()
+    expect(e.ofrecida).toBe(true)
+    expect(e.corte).toBeNull()
   })
 })
