@@ -44,6 +44,10 @@ const ESTADO = `# Estado
 Seguir.
 `
 
+/** Una imagen de 1×1 para la vista previa de prueba. */
+const PIXEL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+
 let base: string
 let dist: string
 let navegador: Browser
@@ -101,6 +105,17 @@ async function prenderPc(): Promise<Celular> {
     ideas: (r) => ideasDeProyecto(r ?? lugarDeSueltas(join(base, 'Ideas'))),
     anotar: (r, escrito, imagenes) =>
       anotarIdea(r ?? lugarDeSueltas(join(base, 'Ideas')), escrito, undefined, imagenes),
+    // La vista previa de los sitios citados (T-250): la de Tailscale la tiene; las demás, nada.
+    sitio: async (url) =>
+      url.startsWith('https://tailscale.com/')
+        ? {
+            tipo: 'ok',
+            titulo: 'Descargar Tailscale',
+            descripcion: 'Una red privada entre tus equipos.',
+            sitio: 'tailscale.com',
+            imagen: PIXEL,
+          }
+        : { tipo: 'nada' },
     alCambio: () => {},
     registrar: () => {},
   })
@@ -189,6 +204,52 @@ test.afterEach(async () => {
   await apagarPc()
   await pagina?.context().close()
   await rm(base, { recursive: true, force: true })
+})
+
+test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista previa (T-250)', async () => {
+  const alfa = ruta('Alfa')
+  await mkdir(join(alfa, 'docs', 'diseno', 'pantallas'), { recursive: true })
+  await writeFile(
+    join(alfa, 'docs', 'diseno', 'README.md'),
+    '# Diseño\n\n## Pantallas\n| Pantalla | Sección | Archivo | En la app |\n|---|---|---|---|\n| La galería | Fotos | `pantallas/galeria.html` | — |\n',
+  )
+  await writeFile(join(alfa, 'docs', 'diseno', 'pantallas', 'galeria.html'), '<!doctype html><p>Galería</p>')
+  const estado = await readFile(join(alfa, 'docs', 'estado.md'), 'utf8')
+  await writeFile(
+    join(alfa, 'docs', 'estado.md'),
+    estado.replace(
+      '\n\n## Próximo paso',
+      `\n- **Q-10 — ¿La galería va como en la maqueta?**
+  Tipo: decisión
+  Decide: si la galería se arma como la maqueta o con la vieja.
+  Contexto: la maqueta \`diseno/pantallas/galeria.html\` y la vieja \`diseno/pantallas/vieja.html\`; para verla desde el celular, https://tailscale.com/download y https://ejemplo.org/sin-vista
+  Opciones:
+  A) Como la maqueta (recomendada: es la nueva) — sigo con la construcción
+  B) Como la vieja — la rehago
+
+## Próximo paso`,
+    ),
+  )
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.q', { hasText: '¿La galería va como en la maqueta?' }).first().click()
+  await expect(pagina.getByRole('heading', { name: '¿La galería va como en la maqueta?' })).toBeVisible()
+  // Las maquetas, por su nombre del índice; la que no está, avisada.
+  const maquetas = pagina.getByRole('list', { name: 'Maquetas citadas' })
+  await expect(maquetas.getByRole('listitem')).toHaveCount(2)
+  await expect(maquetas.getByText('La galería')).toBeVisible()
+  await expect(maquetas.getByText(/No se encontró la maqueta/)).toBeVisible()
+  // El sitio con su vista previa, y el que no la tiene, con la dirección; los dos son enlaces que abren el navegador.
+  const sitio = pagina.locator('.sitio-citado', { hasText: 'Descargar Tailscale' })
+  await expect(sitio).toHaveAttribute('href', 'https://tailscale.com/download')
+  await expect(sitio.getByText('Una red privada entre tus equipos.')).toBeVisible()
+  await expect(sitio.locator('img')).toBeVisible()
+  await expect(pagina.locator('.sitio-citado.sin-vista')).toContainText('https://ejemplo.org/sin-vista')
+  // Todo antes de las opciones y sin abrir los detalles.
+  await expect(pagina.getByRole('button', { name: 'Mostrar detalles' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/t250-movil-citado.png', fullPage: true })
 })
 
 test('contestar una decisión y una prueba desde la Bandeja', async () => {

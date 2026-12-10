@@ -768,6 +768,10 @@ export function registrarPuente(s: Servicios): Puente {
         // El ícono de cada proyecto, achicado: la PC lo tiene hasta en 512 KB (T-241).
         achicarIcono: (icono) =>
           iconoAchicado(icono, (bytes, lado) => s.fotos.imagenes.achicar(bytes, lado, 'png')),
+        // Los sitios que cita una pregunta, con la misma vista previa guardada que la Bandeja (T-250).
+        ...(s.sitios
+          ? { sitio: (url: string) => s.sitios?.de(url) ?? Promise.resolve({ tipo: 'nada' as const }) }
+          : {}),
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })

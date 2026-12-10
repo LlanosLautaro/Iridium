@@ -2,6 +2,7 @@
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 import type {
   BorradorCelular,
+  CitadoCelular,
   IdeaCelular,
   IdeasCelular,
   PasoAvanzado,
@@ -17,6 +18,7 @@ import type {
   PendienteVista,
   RenglonArranqueVista,
   TarjetaProyecto,
+  VistaDeSitio,
 } from '../../compartido/puente'
 import { idDeProyecto } from '../core/celular'
 
@@ -206,8 +208,48 @@ function borradorCelular(q: PendienteVista): BorradorCelular {
   return { opcion: b.opcion, otro: b.otro, nota: b.nota, marcas: b.marcas, notas: b.notas }
 }
 
+/** Las vistas previas de los sitios citados que la PC ya tiene, por su dirección (T-250). */
+export type VistasParaCelular = ReadonlyMap<string, VistaDeSitio>
+
+/**
+ * Lo citado a la vista de una pregunta, para el celular (T-250): las maquetas por su nombre y los sitios con la vista
+ * previa que haya; nada si no cita nada que se mire. Los diagramas y dibujos quedan para la PC.
+ */
+export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): CitadoCelular | null {
+  const c = q.citado
+  if (!c || c.maquetas.length + c.sitios.length === 0) return null
+  return {
+    maquetas: c.maquetas.map((m) => ({ nombre: m.nombre, falta: m.falta })),
+    sitios: c.sitios.map((s) => {
+      const v = vistas.get(s.url)
+      if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }
+      return {
+        url: s.url,
+        sitio: v.sitio || s.sitio,
+        titulo: v.titulo,
+        ...(v.descripcion ? { descripcion: v.descripcion } : {}),
+        ...(v.imagen ? { imagen: v.imagen } : {}),
+      }
+    }),
+  }
+}
+
+/** Las direcciones de los sitios que citan las preguntas que ve el celular, sin repetir (T-250). */
+export function sitiosDePreguntas(ps: PendientesProyecto[]): string[] {
+  const urls = new Set<string>()
+  for (const p of ps)
+    if (p.tipo === 'ok')
+      for (const q of p.pendientes.filter(seMuestra)) for (const s of q.citado?.sitios ?? []) urls.add(s.url)
+  return [...urls]
+}
+
 /** Una pregunta entera para contestarla en el celular. */
-export function preguntaEntera(t: TarjetaProyecto, q: PendienteVista): PreguntaEntera {
+export function preguntaEntera(
+  t: TarjetaProyecto,
+  q: PendienteVista,
+  vistas: VistasParaCelular = new Map(),
+): PreguntaEntera {
+  const citado = citadoCelular(q, vistas)
   return {
     codigo: q.codigo,
     pregunta: q.pregunta,
@@ -228,12 +270,17 @@ export function preguntaEntera(t: TarjetaProyecto, q: PendienteVista): PreguntaE
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,
+    ...(citado ? { citado } : {}),
   }
 }
 
 /** Las preguntas de un proyecto que muestra el celular, enteras; ninguna si no se pudieron leer. */
-export function preguntasEnteras(t: TarjetaProyecto, p: PendientesProyecto): PreguntaEntera[] {
-  return p.tipo === 'ok' ? p.pendientes.filter(seMuestra).map((q) => preguntaEntera(t, q)) : []
+export function preguntasEnteras(
+  t: TarjetaProyecto,
+  p: PendientesProyecto,
+  vistas: VistasParaCelular = new Map(),
+): PreguntaEntera[] {
+  return p.tipo === 'ok' ? p.pendientes.filter(seMuestra).map((q) => preguntaEntera(t, q, vistas)) : []
 }
 
 /**

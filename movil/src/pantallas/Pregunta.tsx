@@ -1,8 +1,9 @@
 // Una pregunta (maqueta `movil-bandeja` › una decisión, una prueba): el código, el tipo y si frena; el título; «Qué se
 // decide» (D-325); «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
 // y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
-// escrito y no mandado se guarda en el celular al volver.
-import type { BorradorCelular, PreguntaEntera } from '@iridium/src/compartido/celular'
+// escrito y no mandado se guarda en el celular al volver. Lo que cita y se mira (T-250), entre los detalles y la
+// respuesta: las maquetas por su nombre y los sitios con su vista previa.
+import type { BorradorCelular, CitadoCelular, PreguntaEntera } from '@iridium/src/compartido/celular'
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
@@ -26,6 +27,60 @@ function inicial(q: PreguntaEntera, local: BorradorCelular | null): BorradorCelu
   const n = q.puntos.length
   const ajustar = <T,>(xs: T[], vacio: T) => Array.from({ length: n }, (_, i) => xs[i] ?? vacio)
   return { ...b, marcas: ajustar(b.marcas, false), notas: ajustar(b.notas, '') }
+}
+
+/**
+ * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre (vivas, solo en la PC) y los
+ * sitios con la Vista previa de un enlace (PZ-17); tocar un sitio lo abre en el navegador del celular.
+ */
+function LoCitado({ c }: { c: CitadoCelular }) {
+  return (
+    <div className="citado-q citado-cel">
+      {c.maquetas.length > 0 && (
+        <ul className="maquetas-cel" aria-label="Maquetas citadas">
+          {c.maquetas.map((m) => (
+            <li key={`${m.falta}-${m.nombre}`} className={m.falta ? 'falta' : undefined}>
+              <span className="maqueta-cel" aria-hidden="true">
+                <Icono nombre="diseno" />
+              </span>
+              {m.falta ? (
+                <span className="nombre-maqueta-cel">
+                  No se encontró la maqueta: puede que haya cambiado de nombre
+                </span>
+              ) : (
+                <span className="nombre-maqueta-cel">
+                  <strong>{m.nombre}</strong>
+                  <span className="donde">Maqueta · se ve viva en Diseño, en la PC</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {c.sitios.map((s) => (
+        <a
+          key={s.url}
+          className={s.titulo ? 'nota-vista sitio-citado' : 'nota-vista sitio-citado sin-vista'}
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {s.imagen ? (
+            <img src={s.imagen} alt="" />
+          ) : (
+            <span className="sin-imagen" aria-hidden="true">
+              {s.titulo ? (s.sitio[0] ?? '?').toUpperCase() : <Icono nombre="abrir" />}
+            </span>
+          )}
+          <div className="vista-texto">
+            <span className="vista-titulo">{s.titulo ?? s.url}</span>
+            {s.descripcion && <span className="vista-descripcion">{s.descripcion}</span>}
+            <span className="vista-sitio">{s.sitio}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  )
 }
 
 export function Pregunta({
@@ -111,6 +166,7 @@ export function Pregunta({
           )}
           {detalles && <p className="contexto">{q.contexto}</p>}
         </div>
+        {q.citado && <LoCitado c={q.citado} />}
         {(enEspera || q.estado === 'respondida') && (
           <div className="recuadro" role="status">
             <Icono nombre={enEspera ? 'reloj' : 'info'} />

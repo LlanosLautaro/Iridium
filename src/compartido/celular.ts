@@ -152,6 +152,27 @@ export interface PreguntaEntera extends PreguntaCelular {
   huella: string
   /** La respuesta guardada es «Aprobada provisionalmente». */
   provisional: boolean
+  /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
+  citado?: CitadoCelular
+}
+
+/**
+ * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre, sin la miniatura (la maqueta
+ * viva queda para la PC), y los sitios con la vista previa que la PC ya bajó y guardó. Los diagramas no van.
+ */
+export interface CitadoCelular {
+  /** `falta`: la ruta citada ya no está en `docs/diseno/`. */
+  maquetas: { nombre: string; falta: boolean }[]
+  sitios: SitioCelular[]
+}
+
+/** Un sitio citado: la dirección y su sitio; con la vista previa, el título, la descripción y la imagen (`data:`). */
+export interface SitioCelular {
+  url: string
+  sitio: string
+  titulo?: string
+  descripcion?: string
+  imagen?: string
 }
 
 /** `GET /api/bandeja`: las preguntas de todos los proyectos, en el orden de la Bandeja de la PC, sin las en pausa. */

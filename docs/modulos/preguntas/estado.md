@@ -3,7 +3,7 @@
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
 **Última actualización:** 2026-12-10
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/iridium/` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
+**Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,7 +14,7 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 y PR-I2 hechas; esperan Q-476 y Q-481, las pruebas) | este archivo |
+| 7. Construcción | en curso (PR-I1 a PR-I3 hechas; esperan Q-476, Q-481 y Q-482, las pruebas) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -23,14 +23,17 @@
 
 **2026-12-10, lo citado a la vista (Q-468 A, D-332; PR-I2, hecha):** sin formato nuevo, la pregunta muestra a la vista lo que ya cita: las maquetas de Diseño vivas y en chico (un clic las agranda, viva, con ← → y «Abrir en Diseño»), el diagrama o el dibujo en texto de una sección citada, y los sitios con su vista previa (bajada una vez, guardada en los datos de Iridium). El control marca una maqueta citada que no está. Falta que lo pruebes (Q-481) y el celular (T-250).
 
+**2026-12-10, lo citado en el celular (T-250; PR-I3, hecha):** la pregunta en el celular muestra, debajo de «Mostrar detalles», las maquetas citadas por su nombre (la maqueta viva queda en la PC) y los sitios con la misma vista previa que guardó la PC; tocar un sitio lo abre en el navegador. Con esto T-222 quedó hecho y se cerró R-170. Va en la app 0.9.0, que trae también lo de PR-I1 (antes no había llegado al celular). Falta que lo pruebes (Q-482).
+
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
 - [x] Construir la pregunta que se entiende sola: el formato en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular, en un mismo cambio (T-235, PR-I1)
 - [ ] Probarla en la Bandeja y en el celular (T-235, Q-476, chico)
 - [x] Mostrar en la pregunta lo que cita: maquetas, diagramas y sitios, sin formato nuevo (T-222, D-332, PR-I2)
   - [ ] Probar lo citado a la vista en la Bandeja (Q-481, chico)
-- [ ] Lo citado a la vista en el celular: los sitios con su vista previa y las maquetas por su nombre (T-222, T-250, mediano, sola)
-- [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; con lo citado a la vista, T-222)
+- [x] Lo citado a la vista en el celular: los sitios con su vista previa y las maquetas por su nombre (T-222, T-250, PR-I3)
+  - [ ] Probar lo citado en el celular (Q-482, chico)
+- [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; espera que pruebes lo citado a la vista, Q-481 y Q-482)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -41,6 +44,7 @@
 |---|---|---|
 | PR-I1 | La pregunta que se entiende sola: «Qué se decide», lo que cambia en cada opción y lo citado en una línea (T-235, D-325) | en curso (hecha; espera Q-476) |
 | PR-I2 | Lo citado a la vista: maquetas, diagramas, dibujos y sitios en la tarjeta, sin formato nuevo (T-222, D-332) | en curso (hecha; espera Q-481) |
+| PR-I3 | Lo citado en el celular: las maquetas por su nombre y los sitios con su vista previa (T-250) | en curso (hecha; espera Q-482) |
 
 ## Log de iteraciones
 
@@ -62,9 +66,15 @@
 - **Pruebas:** `t222-lo-citado.test.ts` (lector, tarjeta, control, vista previa) y de punta a punta `t222-lo-citado.spec.ts`, con capturas (`test-results/t222-*.png`).
 - El celular queda para T-250. La versión no sube: el frente no cierra.
 
+### PR-I3 — Lo citado en el celular (2026-12-10)
+- **La PC** (`app/celular.ts`, `puente/celular.ts`): cada pregunta que va al celular lleva `citado` (solo si cita algo que se mira): las maquetas por su nombre del índice (y si falta) y los sitios con la vista previa de la Bandeja (`VistasDeSitios`, la misma guardada). Una vista previa que la PC todavía no tiene espera hasta 2,5 s; si tarda más, va la dirección sola y llega en la próxima lectura. Los diagramas y dibujos no van.
+- **El celular** (`Pregunta.tsx`, `celular.css`): debajo de «Mostrar detalles», la lista de maquetas («se ve viva en Diseño, en la PC»; la que falta, avisada) y los sitios con la Vista previa de un enlace (PZ-17), que se abren en el navegador. Imagen de 88 px.
+- **App 0.9.0**, armada y publicada en la PC: trae también «Qué se decide» de PR-I1, que no había salido en un APK.
+- **Pruebas:** `t250-citado-celular.test.ts` (lo que arma la PC y la espera de la vista previa) y de punta a punta en `an2-movil.spec.ts`, con la captura `test-results/t250-movil-citado.png`.
+
 ## Próximo paso
-Con las pruebas Q-476 y Q-481, pasar T-235 a `hecho` y cerrar PR-I1 y PR-I2; mientras tanto, el celular (T-250) va solo; con él, T-222 pasa a `hecho` (y la conversación del proyecto cierra R-170). Después, T-161.
-**Leer antes:** este archivo › Log de iteraciones › PR-I2 y `modulos/orden/propuesta-lo-que-cita.md` › Qué se muestra.
+Con las pruebas Q-476, Q-481 y Q-482, pasar T-235 a `hecho` y cerrar PR-I1 a PR-I3; después, T-161 (que una pregunta para aprobar muestre lo que se aprueba).
+**Leer antes:** este archivo › Log de iteraciones y `trabajo.md` › T-161.
 
 ## Preguntas abiertas
 - **Q-476 — Probá la pregunta que se entiende sola**
