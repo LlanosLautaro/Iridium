@@ -3,20 +3,28 @@
 // nombre; la cuenta de la bandeja arriba a la derecha, amarilla solo si algo frena (D-100); sin nada que responder, una marca: el tilde si todo está respondido y
 // la IA puede seguir, el círculo vacío si la bandeja está vacía o el proyecto no empezó (R-81). Con el
 // clic derecho (o la tecla de menú), o con el ⋯ que aparece al pasar el mouse, sus acciones (R-7, T-58). Una archivada dice
-// desde cuándo en lugar del estado: «archivado el 12 oct».
+// desde cuándo en lugar del estado: «archivado el 12 oct». Si el avance solo tiene algo para tomar, el robot antes de la
+// cuenta, tenue si espera (R-196).
 
 import type { MouseEvent } from 'react'
 import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
 import { diaCorto } from '../../../compartido/fechas'
-import type { ActualizacionProyecto, FichaSesion, TarjetaProyecto } from '../../../compartido/puente'
+import type {
+  ActualizacionProyecto,
+  CandidatoEnjambre,
+  FichaSesion,
+  MotivoCandidato,
+  TarjetaProyecto,
+} from '../../../compartido/puente'
 import type { Estado } from '../../../compartido/tipos'
 import { DATOS_TIPO } from '../../../compartido/tipos-proyecto'
 import { usarEstado } from '../../estado'
 import { SenalSesion } from '../../marco/Marco'
 import { Cuenta } from '../../ui/Cuenta'
 import { Icono } from '../../ui/Icono'
+import { porQueNoVa } from './enjambre-textos'
 
 /**
  * El estado, con su punto (PZ-7) y su color (D-197): en uso verde, en desarrollo azul, idea violeta, en rescate coral,
@@ -52,6 +60,33 @@ export function textoNovedades(f: TarjetaProyecto['framework']): string | null {
   return `${n} ${n === 1 ? 'novedad' : 'novedades'} del framework`
 }
 
+/**
+ * Lo que no cuenta como «tiene para avanzar solo» (R-196): apagado, de un tamaño que Ajustes no deja, sin `Toca:` o
+ * lo que ya trabaja una IA. Lo demás espera algo que pasa solo (que lo dejes de usar, que termine otra, el uso).
+ */
+const NO_DISPONIBLE: readonly MotivoCandidato[] = ['apagado', 'tamano', 'sin-toca', 'trabajando']
+
+/**
+ * El robot de la tarjeta (R-196): el proyecto tiene algo que el avance solo puede tomar. `ahora` si lo tomaría ya; si
+ * no, espera (el robot va tenue). Al pasar el mouse, qué es y, si espera, por qué. Null sin nada para tomar.
+ */
+export function robotDe(
+  candidatos: readonly CandidatoEnjambre[] | undefined,
+): { ahora: boolean; texto: string } | null {
+  const hay = (candidatos ?? []).filter((c) => c.motivo === null || !NO_DISPONIBLE.includes(c.motivo))
+  if (hay.length === 0) return null
+  const van = hay.filter((c) => c.motivo === null)
+  if (van.length > 0)
+    return {
+      ahora: true,
+      texto: `La IA puede avanzar sola:\n${van.map((c) => `· ${c.que}`).join('\n')}`,
+    }
+  return {
+    ahora: false,
+    texto: `La IA tiene para avanzar sola, pero ahora espera:\n${hay.map((c) => `· ${c.que}: ${porQueNoVa(c)}`).join('\n')}`,
+  }
+}
+
 export function textoHito(h: NonNullable<TarjetaProyecto['hito']>): string {
   if (h.numero === null) return h.nombre ?? 'Sin hito'
   return `Hito ${h.numero}${h.nombre ? ` · ${h.nombre}` : ''}`
@@ -73,6 +108,8 @@ interface Props {
   verAvisos?: () => void
   /** El clic derecho o el ⋯: abre el menú de la tarjeta (R-7). */
   menu?: (e: MouseEvent<HTMLElement>) => void
+  /** Lo que el avance solo tiene para tomar en el proyecto (R-196): con algo, el robot. */
+  avance?: readonly CandidatoEnjambre[] | undefined
 }
 
 const PALABRA_SESION = {
@@ -155,7 +192,7 @@ export function SenalVarias({ n, detalle }: { n: number; detalle?: readonly stri
   )
 }
 
-export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, menu }: Props) {
+export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, menu, avance }: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
     onMouseDown: (e: MouseEvent<HTMLElement>) => {
@@ -227,6 +264,8 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
   const conAvisos = avisos !== null && p.framework !== null && p.framework !== 'viejo'
   // Un archivado no espera nada: sin marca.
   const marca = p.archivado ? 'cuenta' : marcaDeBandeja(p.preguntas, p.hito !== null)
+  // Un archivado no avanza: sin robot.
+  const robot = p.archivado ? null : robotDe(avance)
   // El tipo (D-221) va después del estado, tenue; una app no agrega nada (TP-H2).
   const tipo = p.tipo && p.tipo !== 'app' ? DATOS_TIPO[p.tipo].corto : null
   const etiqueta = [
@@ -239,6 +278,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
     p.framework === 'viejo' && 'framework viejo',
     enQue,
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
+    robot && (robot.ahora ? 'la IA puede avanzar sola' : 'la IA tiene para avanzar sola, cuando se pueda'),
     avisos,
     novedades,
     soloAvance
@@ -291,6 +331,18 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
           </span>
         </span>
         <span className="derecha-t">
+          {robot && (
+            <span
+              className={robot.ahora ? 'senal robot-t' : 'senal robot-t espera'}
+              title={robot.texto}
+              role="img"
+              aria-label={
+                robot.ahora ? 'La IA puede avanzar sola' : 'La IA tiene para avanzar sola, cuando se pueda'
+              }
+            >
+              <Icono nombre="robot" />
+            </span>
+          )}
           {marca === 'cuenta' ? (
             <Cuenta n={p.preguntas.sinResponder} frenan={p.preguntas.frenan} />
           ) : (

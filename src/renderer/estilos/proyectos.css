@@ -124,6 +124,10 @@
   gap: var(--esp-2);
   align-items: center;
 }
+/* El robot (R-196): el avance solo tiene algo para tomar; tenue si ahora espera. */
+.tarjeta .robot-t.espera {
+  opacity: 0.5;
+}
 /* El ⋯ aparece al pasar el mouse, como la maqueta (T-58). */
 .tarjeta .mas-t {
   opacity: 0;

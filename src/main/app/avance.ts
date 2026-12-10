@@ -8,6 +8,7 @@ import {
   type AjusteAvance,
   type AvanceApagado,
   type CandidatoEnjambre,
+  type DisponibleAvance,
   type EsperaEnjambre,
   type EstadoEnjambre,
   esDeCodex,
@@ -670,21 +671,7 @@ export class AvanceSolo {
       }
       const k = normal(ruta)
       if (!proyectos.has(k)) proyectos.set(k, { nombre: c.nombre, candidatos: [] })
-      proyectos.get(k)?.candidatos.push({
-        que:
-          c.e.tipo === 'bandeja'
-            ? `Tus respuestas (${c.e.candidato.preguntas.join(', ')})`
-            : c.e.tipo === 'al-dia'
-              ? TEXTO_AL_DIA
-              : c.e.tipo === 'revision'
-                ? TEXTO_REVISION
-                : c.e.paso.texto,
-        frente: c.e.tipo === 'paso' ? c.e.paso.frente : null,
-        tamano: t,
-        enCopia: c.enCopia,
-        motivo,
-        ...(detalle ? { detalle } : {}),
-      })
+      proyectos.get(k)?.candidatos.push(paraVer(c, motivo, detalle))
     }
     return {
       freno,
@@ -699,6 +686,28 @@ export class AvanceSolo {
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
       afuera: [...afuera].sort((a, b) => a.localeCompare(b, 'es')),
     }
+  }
+
+  /**
+   * Lo que el avance solo tiene para tomar en cada proyecto (R-196, el robot de la tarjeta): lo mismo que mira la vista
+   * previa, sin el uso (eso cambia de un minuto a otro y no dice si el proyecto tiene algo) y sin marcarse como enjambre
+   * (las copias en paralelo no cambian su tope mientras mira). No toma ni gasta nada.
+   */
+  async disponibles(): Promise<DisponibleAvance[]> {
+    const ajuste = ajusteDelEnjambre(await this.d.ajuste())
+    const fila = await this.fila(ajuste, this.enjambreDesde ?? this.ahora(), true)
+    const porRuta = new Map<string, DisponibleAvance>()
+    for (const c of fila.candidatos) {
+      const ruta = rutaDe(c.e)
+      const t = tamanoDe(c.e)
+      const motivo =
+        c.motivo ??
+        (fila.tomados.has(claveDe(c.e)) ? 'reciente' : !ajuste.tamanos.includes(t) ? 'tamano' : null)
+      const k = normal(ruta)
+      if (!porRuta.has(k)) porRuta.set(k, { ruta, candidatos: [] })
+      porRuta.get(k)?.candidatos.push(paraVer(c, motivo, motivo ? c.detalle : undefined))
+    }
+    return [...porRuta.values()]
   }
 
   /** No tomó: anota por qué para el enjambre (R-182). `freno` null y sin `esperan`, el tope lleno: no cuenta. */
@@ -1107,6 +1116,29 @@ interface Fila {
 }
 
 /** Una cosa por hacer de un proyecto, para la vista previa: `motivo` null si entra en su lugar. */
+/** Una cosa de la fila como la muestran el cartel y la tarjeta. */
+function paraVer(
+  c: Candidato,
+  motivo: MotivoCandidato | null,
+  detalle: string | undefined,
+): CandidatoEnjambre {
+  return {
+    que:
+      c.e.tipo === 'bandeja'
+        ? `Tus respuestas (${c.e.candidato.preguntas.join(', ')})`
+        : c.e.tipo === 'al-dia'
+          ? TEXTO_AL_DIA
+          : c.e.tipo === 'revision'
+            ? TEXTO_REVISION
+            : c.e.paso.texto,
+    frente: c.e.tipo === 'paso' ? c.e.paso.frente : null,
+    tamano: tamanoDe(c.e),
+    enCopia: c.enCopia,
+    motivo,
+    ...(detalle ? { detalle } : {}),
+  }
+}
+
 interface Candidato {
   nombre: string
   e: Eleccion

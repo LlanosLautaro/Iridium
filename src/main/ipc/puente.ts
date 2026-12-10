@@ -1535,6 +1535,7 @@ export function registrarPuente(s: Servicios): Puente {
   // El enjambre (T-197, D-284): **Enjambre** en Proyectos lo lanza y lo termina, con un cartel que confirma (Q-419).
   ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
   ipcMain.handle(CANALES.enjambreVista, () => avance.vista())
+  ipcMain.handle(CANALES.avanceDisponible, () => avance.disponibles())
   ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown, cortar: unknown) => {
     if (typeof activo !== 'boolean') throw new Error('ponerEnjambre: activo no es sí o no')
     return avance.enjambre(activo, cortar === true)

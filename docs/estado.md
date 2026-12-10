@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-10
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -55,11 +55,11 @@
 | Preguntas (`modulos/preguntas/estado.md`) | sección | 7. Construcción: PR-I1, la pregunta que se entiende sola, hecha (D-325); se prueba en Q-476 | en curso |
 
 ## En qué estamos ahora
+**2026-12-10, tu comentario R-196 (el robot en la tarjeta):** en Proyectos, la tarjeta de un proyecto con algo que el avance solo puede tomar lleva el robot, al lado de la marca de la Bandeja; al pasar el mouse dice qué tomaría. Si ahora espera (lo estás usando, ya trabaja otra cosa ahí), el robot va tenue y dice por qué. Sin robot: nada para tomar, el avance solo apagado en ese proyecto o lo suyo de un tamaño que Ajustes no deja. Se mira al abrir la grilla, cuando algo cambia y cada dos minutos.
 **2026-12-09, tu pedido sobre el enjambre que no arrancaba (D-329):** estaba frenado en silencio porque Iridium tenía una versión lista y esperaba para actualizarse, cosa que no podía pasar con tus chats trabajando. Ahora el enjambre no espera la actualización (el avance solo de siempre, sí) y su cartel muestra, antes de lanzar y mientras corre, «Qué tomaría ahora»: cada cosa de cada proyecto, si la toma o por qué no. Además se entera enseguida cuando una IA termina (antes podía tardar un minuto). Lo pruebas en Q-479. La copia de Paridad lleva horas sin poder juntarse y deja afuera a los frentes que chocan con ella: se resuelve desde su conversación, con **Juntar con la IA**.
 **2026-12-09, tus dos comentarios de la noche (R-194, R-195):** la pestaña de un proyecto ahora cuenta las IA de sus frentes en paralelo («2 trabajando», y cuál es cuál al pasar el mouse); antes solo miraba el chat del proyecto, aunque la tarjeta dijera «2 avanzando solas». Y el reloj de las conversaciones se abre siempre: arriba, «Trabajando ahora» con el chat o los frentes en paralelo que trabajan (un clic los abre), y en la lista la que trabaja lo dice con un punto. Lo pruebas en Q-478.
 **2026-12-09, en paralelo, la pregunta que se entiende sola (PR-I1, T-235, D-325):** la Bandeja y el celular muestran «Qué se decide» arriba de cada decisión nueva y, debajo de cada opción, lo que cambia; lo citado va plegado, una línea por cita. El framework, el conector y el control lo piden en las decisiones nuevas. Lo pruebas en Q-476.
-**2026-12-09, en paralelo, la demo en Ajustes y Borrar desde la tarjeta (DE-I3, T-82):** Ajustes › Capacidades › Demo cambia el modelo, sigue o empieza de nuevo; el proyecto de la demo se borra desde el menú de su tarjeta. La calidad arregló el globo encima de Ajustes, la pastilla «demo» cortada y una demo sin su carpeta. Lo pruebas en Q-475; con eso cierra el frente.
-**Antes:** tus respuestas del 2026-12-09 (Q-456, Q-460 a Q-462 y Q-464: D-327, D-328), el modelo preferido en Ajustes › IA (Q-474), el «Trabajando» del celular al día (Q-472) y lo demás, en `10-operacion.md` › Lo hecho, resumido.
+**Antes:** la demo en Ajustes (DE-I3, Q-475), tus respuestas del 2026-12-09 (Q-456, Q-460 a Q-462 y Q-464: D-327, D-328), el modelo preferido en Ajustes › IA (Q-474), el «Trabajando» del celular al día (Q-472) y lo demás, en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
 - **Q-410 — ¿Cómo arrancan las pantallas por hito?**

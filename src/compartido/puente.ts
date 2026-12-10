@@ -352,6 +352,15 @@ export interface VistaEnjambre {
   afuera: string[]
 }
 
+/**
+ * Lo que el avance solo tiene para tomar en un proyecto (R-196): el robot de su tarjeta. Las mismas cosas que la vista
+ * previa del enjambre, sin mirar el uso que queda.
+ */
+export interface DisponibleAvance {
+  ruta: string
+  candidatos: CandidatoEnjambre[]
+}
+
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
 export interface AvanceApagado {
   proyectos: string[]
@@ -1680,6 +1689,7 @@ export const CANALES = {
   enjambrePoner: 'enjambre:poner',
   enjambreCambio: 'enjambre:cambio',
   enjambreVista: 'enjambre:vista',
+  avanceDisponible: 'avance:disponible',
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
@@ -1866,6 +1876,8 @@ export interface ApiIridium {
   ponerEnjambre(activo: boolean, cortar?: boolean): Promise<EstadoEnjambre>
   /** Lo que el enjambre tomaría ahora y lo que no, con su porqué: no toma ni gasta nada. */
   vistaEnjambre(): Promise<VistaEnjambre>
+  /** Lo que el avance solo tiene para tomar en cada proyecto (R-196): no toma ni gasta nada. */
+  avanceDisponible(): Promise<DisponibleAvance[]>
   alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>

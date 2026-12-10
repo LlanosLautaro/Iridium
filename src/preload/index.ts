@@ -85,6 +85,7 @@ const api: ApiIridium = {
   enjambre: () => ipcRenderer.invoke(CANALES.enjambre),
   ponerEnjambre: (activo, cortar) => ipcRenderer.invoke(CANALES.enjambrePoner, activo, cortar === true),
   vistaEnjambre: () => ipcRenderer.invoke(CANALES.enjambreVista),
+  avanceDisponible: () => ipcRenderer.invoke(CANALES.avanceDisponible),
   alCambiarEnjambre: (f) => escuchar<EstadoEnjambre>(CANALES.enjambreCambio, f),
   arranqueVisto: (hasta) => ipcRenderer.invoke(CANALES.arranqueVisto, hasta),
   novedades: () => ipcRenderer.invoke(CANALES.novedades),
