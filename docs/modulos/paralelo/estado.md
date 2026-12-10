@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-347 A, D-225) | `propuesta.md` |
-| 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, escrita (espera Q-460) | `definicion.md` |
+| 2. Definición | hecho (Q-348 A, D-226; la parte 3, Q-368 A, D-248); la parte 6, aprobada en Q-460 (D-327) | `definicion.md` |
 | 3. Investigación | hecho (`research/subagentes-y-paralelo.md`; lo de dos IA en el mismo repositorio, en la definición) | `../../research/subagentes-y-paralelo.md` |
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
@@ -20,6 +20,7 @@
 
 ## En qué estamos ahora
 **2026-12-08, T-225 hecho (avance solo): una copia a medio borrar ya no traba el arranque.** Con una copia anotada cuya carpeta ya no está, la ventana pedía su conversación y la PC esperaba 10 s a la lista de proyectos para terminar en error. Ahora contesta enseguida: la conversación se sigue leyendo (Claude la guarda aparte) y, si le escribís, dice al instante «La copia de … ya no está: quitala de En paralelo». Con su prueba.
+**2026-12-09, tus respuestas:** lo que dice el enjambre, bien (Q-456). La IA abre los frentes antes de operación y lo cuenta en una línea (Q-460 A, D-327): construir T-165 va solo. Lo medido se usa desde 2 pasos, los que corren a la vez también se miden y el enjambre dice cuánto pide y cuánto queda (Q-462 A, D-328, T-246, va solo).
 **2026-12-08, T-165 escrito (D-278): antes de operación.** En `definicion.md` › Parte 6: cada hito en curso tiene su `## Ruta` (como la de un frente, con el visto bueno del portón al final y nunca `sola`); el avance solo toma de ella, en la carpeta como el Núcleo, y nunca pasa un hito: marca las casillas del portón y deja la pregunta del visto bueno. Los frentes se abren en el hito en que aparecen (una superficie de la UX, la investigación de una función) y no se adelantan: su diseño técnico espera el hito 5 y su construcción el 7. Dice qué cambia en el framework, el Mapa, el avance solo, la revisión y el control. Falta que elijas quién abre un frente antes de operación (Q-460); después, construirlo.
 **2026-12-07, tu comentario R-182: el enjambre dice qué hace.** En tu registro se veía: lo lanzaste a las 18:55, tardó 7 s en tomar el primero sin decir nada y tomó solo Bedrock Studio; Iridium, con tus seis respuestas, quedó afuera porque lo estabas usando (su carpeta no se toca), y lo de los demás ya se había tomado hace poco. Ahora el botón dice «Enjambre · buscando…» mientras no trabaja ninguna; el cartel y el aviso del final dicen, por proyecto, por qué no lo tomó (lo usás, ya trabaja una IA ahí, apagado, ya se tomó hace poco, no entra en el uso, no puede ir en una copia) o qué frenó a todos (sin uso libre, sin la sesión de Claude); un error al buscar ya no lo deja colgado: termina y lo dice. El registro del día anota por qué no toma más cuando cambia. Se prueba en Q-456.
 **2026-12-06, tus pruebas:** el cartel del enjambre anduvo entero (Q-423): PA-I10 probada y T-197 hecho. El avance solo con dos frentes a la vez no se prueba a mano (Q-405): ya los abre por su cuenta y las copias se vieron con el enjambre; se mira con el uso. T-157 y T-189, hechos.
@@ -71,14 +72,15 @@
 - [x] Lo que se ve: la tarjeta con varias, el robot en el selector, el aviso y Frenar por proyecto (T-189, PA-I9)
 - [x] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278)
 - [-] Probar a mano el avance solo con frentes en paralelo (T-157, T-189, Q-405: se mira con el uso)
-- [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo (T-165, D-278, Q-460, grande, sola)
+- [ ] Construirlo: el framework, lo que lee Iridium, su control y el avance solo; la IA abre los frentes y lo cuenta en una línea (T-165, D-278, D-327, grande, sola)
 - [x] Que la ventana no pida la conversación de una copia que ya no está (T-225, chico, sola)
 - [x] La UX y el diseño técnico del enjambre: el botón, su tope y la pasada de las ideas (T-197, D-284, D-286)
 - [x] Construir el enjambre (T-197, PA-I10)
 - [x] El cartel del enjambre y no revisar dos veces lo mismo (T-197, Q-419, D-289)
 - [x] Probar el enjambre con tus proyectos (T-197, Q-423)
 - [x] Que el enjambre diga que busca y por qué no toma cada proyecto (R-182)
-- [ ] Probar lo que dice el enjambre (R-182, Q-456, chico)
+- [x] Probar lo que dice el enjambre (R-182, Q-456: todo bien)
+- [ ] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide (T-246, D-328, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -210,5 +212,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Te espera Q-460 (quién abre un frente antes de operación; elegirla aprueba la Parte 6). Con la respuesta puede ir solo: construir T-165, el framework con su novedad, el Mapa, el avance solo, la revisión y el control, en el mismo cambio (D-086).
-**Leer antes:** `definicion.md` › Parte 6, `respuestas/Q-460.md`, D-278.
+Va solo: construir T-165 (la Parte 6 aprobada en Q-460; la IA abre los frentes y lo cuenta, D-327): el framework con su novedad, el Mapa, el avance solo, la revisión y el control, en el mismo cambio (D-086).
+**Leer antes:** `definicion.md` › Parte 6, D-278 y D-327. Después, T-246 (D-328: lo medido desde 2 pasos).

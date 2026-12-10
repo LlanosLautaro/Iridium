@@ -101,6 +101,18 @@ describe('Conversaciones', () => {
     expect(ultima).toMatchObject({ tipo: 'preguntas', preguntas: [{ codigo: 'Q-2' }] })
   })
 
+  it('Anteriores marca la conversación que trabaja ahora (R-194)', async () => {
+    const { c } = armar()
+    await c.seguir(alfa, { texto: 'Hacé algo lento' })
+    await hasta(() => !!cambios.at(-1)?.id)
+    const id = cambios.at(-1)?.id as string
+    await hasta(() => fichaDe(alfa)?.estado === 'trabajando')
+    expect((await c.lista(alfa)).find((x) => x.id === id)?.trabajando).toBe(true)
+    await c.detener(alfa)
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    expect((await c.lista(alfa)).find((x) => x.id === id)?.trabajando).toBeUndefined()
+  })
+
   it('Detener frena en el acto y el próximo mensaje se lo avisa a la IA (H-14)', async () => {
     const { c, motor } = armar()
     await c.seguir(alfa, { texto: 'Hacé algo lento' })

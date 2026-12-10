@@ -250,6 +250,8 @@
 | D-324 | 2026-12-09 | Abrir | 10 | La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias | vigente |
 | D-325 | 2026-12-09 | Preguntas | Preguntas (paso 1, Propuesta) | Una decisión dice arriba qué se decide y cada opción, lo que cambia | vigente |
 | D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
+| D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
+| D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
 
 ---
 
@@ -5554,3 +5556,43 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Una elección a la vista que no cambia sola por una tarea puntual; el avance solo gasta con lo que el usuario eligió para trabajar sin él.
 
 **Consecuencias:** Reemplaza en D-252 «el de Claude de cada proyecto» por «el preferido» y el esfuerzo «del proyecto» por el preferido. Al principio el preferido es Claude con el modelo de Claude Code, así que nada cambia hasta elegir. Lo que ya estaba elegido en el chat de un proyecto queda hasta la próxima Nueva. La versión grabada de la demo no se toca.
+
+## D-327 — La IA abre un frente antes de operación y lo cuenta en una línea
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-460: con T-165 (D-278) los frentes se abren en cualquier hito; faltaba quién decide abrir uno antes de operación. Elegir era también aprobar `modulos/paralelo/definicion.md` › Parte 6.
+
+**Opciones consideradas:**
+1. A) La IA lo abre y lo cuenta en una línea (elegida)
+2. B) La IA lo propone con una pregunta y espera el sí: más control, frena el avance solo
+3. C) Como A, pero el primer frente de cada proyecto lo aprueba el usuario
+
+**Decisión:** Opción A: la IA abre el frente cuando hace falta y se lo cuenta al usuario en una línea (en «En qué estamos ahora» y en su respuesta). La Parte 6 de la definición queda aprobada.
+
+**Motivo:** El avance solo tiene qué tomar enseguida, y cerrar un frente que no convence es fácil.
+
+**Consecuencias:** Construir T-165 (el framework, lo que lee Iridium, su control y el avance solo) ya no espera nada: va solo. El framework dice que la IA abre frentes antes de operación sin pedir permiso, con la línea que lo cuenta.
+
+## D-328 — El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-462: el enjambre no tomaba pasos medianos o grandes de Iridium porque sin 3 medidas por tamaño pide 40 % y 70 % libre, y los pasos que corren a la vez no se miden nunca (D-299, `core/tamanos.ts`).
+
+**Opciones consideradas:**
+1. A) Lo medido desde 2 pasos, medir los simultáneos y decir cuánto pide (elegida)
+2. B) Bajar los números sin medidas a 10/20/35 % para el plan Pro
+3. C) Dejarlo así y solo cambiar el texto
+
+**Decisión:** Opción A: lo medido se usa desde 2 pasos (no 3); los pasos que corren a la vez también se miden, repartiendo lo gastado en el período entre ellos; y el enjambre dice cuánto pide y cuánto queda («Iridium: pide 40 % libre, quedan 13 %») en vez de «no entra en el uso que queda».
+
+**Motivo:** Con los números de ese día habría entrado un mediano de Iridium junto a otros dos proyectos, y las medidas se siguen juntando con el enjambre.
+
+**Consecuencias:** Cambia `core/tamanos.ts` (mínimo de medidas y el reparto entre simultáneos), donde se anota lo gastado por paso y el texto del enjambre. Es T-n del frente En paralelo; va solo.

@@ -529,6 +529,10 @@ export class Conversaciones {
       for (const c of await this.d.motor.conversaciones(copia.carpeta).catch(() => []))
         if (!guardadas.some((g) => g.id === c.id)) guardadas.push({ ...c, paralelo: copia.nombre })
     guardadas.sort((a, b) => b.modificada - a.modificada)
+    // Las que trabajan ahora, en esta carpeta o en otra (R-194): la lista las marca.
+    const trabajan = new Set(
+      [...this.proyectos.values()].filter((p) => p.id && this.trabajando(p)).map((p) => p.id as string),
+    )
     return Promise.all(
       guardadas.map(async (c) => {
         const r = await this.d.registro.de(c.id)
@@ -540,6 +544,7 @@ export class Conversaciones {
           // La empezó Iridium solo: el avance solo o el arranque del período (Q-354).
           sola: r?.empezadaEn === 'iridium' && r.arranque != null,
           ...(c.paralelo ? { paralelo: c.paralelo } : {}),
+          ...(trabajan.has(c.id) ? { trabajando: true } : {}),
         }
       }),
     )

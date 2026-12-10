@@ -927,19 +927,38 @@ function Hilo({
   )
 }
 
-/** Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. */
+/**
+ * Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. Arriba,
+ * las que trabajan ahora en otro lado (R-194): el chat del proyecto o un frente en paralelo, que se abren con un clic;
+ * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás no se eligen.
+ */
 function Anteriores({
   ruta,
+  proyecto,
   actual,
   trabajando,
 }: {
   ruta: string
+  /** La carpeta del proyecto (con un frente en paralelo abierto, `ruta` es la de su copia). */
+  proyecto: string
   actual: string | null
   trabajando: boolean
 }) {
   const [lista, setLista] = useState<ConversacionAnterior[] | null>(null)
   const ponerConversacion = usarEstado((s) => s.ponerConversacion)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
+  const fichas = usarEstado((s) => s.fichas)
+  const copias = useCopias(proyecto)
+  const trabaja = (carpeta: string) => fichaDe(fichas, carpeta)?.estado === 'trabajando'
+  // Lo que trabaja ahora fuera de esta carpeta: se abre en el selector de su conversación (PA-7).
+  const enOtroLado: { carpeta: string | null; nombre: string; sola: boolean }[] = [
+    ...(!mismaCarpeta(ruta, proyecto) && trabaja(proyecto)
+      ? [{ carpeta: null, nombre: 'Chat del proyecto', sola: !!fichaDe(fichas, proyecto)?.avance }]
+      : []),
+    ...copias
+      .filter((c) => !mismaCarpeta(c.carpeta, ruta) && trabaja(c.carpeta))
+      .map((c) => ({ carpeta: c.carpeta, nombre: `En paralelo: ${c.nombre}`, sola: c.porAvance === true })),
+  ]
   const nombre = usarEstado(
     (s) => s.lista?.tipo === 'lista' && s.lista.proyectos.find((x) => x.ruta === ruta)?.nombre,
   )
@@ -956,10 +975,9 @@ function Anteriores({
       enLista
       titulo={
         trabajando
-          ? 'Mientras la IA trabaja no se cambia de conversación'
+          ? 'Conversaciones de este proyecto (mientras la IA trabaja no se cambia de conversación)'
           : 'Conversaciones anteriores de este proyecto'
       }
-      deshabilitado={trabajando}
       alAbrir={() => {
         setLista(null)
         void window.iridium.conversacionesAnteriores(ruta).then(setLista)
@@ -968,6 +986,32 @@ function Anteriores({
     >
       {(cerrar) => (
         <>
+          {enOtroLado.length > 0 && (
+            <>
+              <h4 className="titulo-menu">Trabajando ahora</h4>
+              {enOtroLado.map((o) => (
+                <button
+                  key={o.carpeta ?? 'proyecto'}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    cerrar()
+                    cambiarVista(proyecto, { chatEn: o.carpeta })
+                  }}
+                >
+                  <span className="principal-fila">
+                    <span className="titulo-fila">{o.nombre}</span>
+                    <span className="detalle">
+                      {o.sola && <Icono nombre="robot" />}
+                      {o.sola ? 'Avanzando sola' : 'Trabajando'}
+                    </span>
+                  </span>
+                  <span className="punto acento" aria-hidden="true" />
+                </button>
+              ))}
+              <hr />
+            </>
+          )}
           <h4 className="titulo-menu">Conversaciones{nombre ? ` de ${nombre}` : ''}</h4>
           {!lista && <p className="nota">Buscando…</p>}
           {lista?.length === 0 && <p className="nota">Este proyecto todavía no tiene conversaciones.</p>}
@@ -978,6 +1022,7 @@ function Anteriores({
               role="menuitem"
               className={c.id === actual ? 'actual' : undefined}
               aria-current={c.id === actual}
+              disabled={trabajando && c.id !== actual}
               onClick={() => {
                 cerrar()
                 if (c.id !== actual) void elegir(c.id)
@@ -999,8 +1044,10 @@ function Anteriores({
                         ? 'Empezada sola'
                         : 'Iridium'}
                   {c.id === actual && ' · abierta'}
+                  {c.trabajando && ' · trabajando ahora'}
                 </span>
               </span>
+              {c.trabajando && <span className="punto acento" aria-hidden="true" />}
               <time className="meta">{fechaCorta(c.modificada)}</time>
             </button>
           ))}
@@ -1704,7 +1751,12 @@ export function Conversacion({
           {titulo && <b title={titulo}>{titulo}</b>}
           {subtituloVisto && <span title={subtituloVisto}>{subtituloVisto}</span>}
         </div>
-        <Anteriores ruta={ruta} actual={enBlanco ? null : (c?.id ?? null)} trabajando={trabajando} />
+        <Anteriores
+          ruta={ruta}
+          proyecto={p.ruta}
+          actual={enBlanco ? null : (c?.id ?? null)}
+          trabajando={trabajando}
+        />
         {!sinConversacion && (
           <button
             type="button"

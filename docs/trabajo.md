@@ -1248,3 +1248,7 @@ Hecho el 2026-12-09: 63 de los errores eran solo finales de línea de Windows en
 ## T-245 — Poner al día dos pruebas e2e desactualizadas
 Estado: pendiente · Fecha: 2026-12-09 · Origen: DE-I3 · Tamaño: chico, sola
 Visto en la calidad de DE-I3 (2026-12-09), fallan igual sin ese cambio: `i1-esqueleto.spec.ts:63` espera 5 secciones en el inicio y hay 6; `i6-uso.spec.ts:95` espera que el modelo elegido en el chat quede en `ajustesIa` del proyecto, y desde D-326 vale solo para esa conversación. Además `tests/t229-modelo-preferido.test.ts` falla a veces al borrar su carpeta temporal (ENOTEMPTY).
+
+## T-246 — El enjambre usa lo medido desde 2 pasos
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
+D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez se miden repartiendo lo gastado; el enjambre dice cuánto pide y cuánto queda.

@@ -939,6 +939,8 @@ export interface ConversacionAnterior {
   sola?: boolean
   /** Es de una copia en paralelo ya terminada (PA-9): el nombre de su frente. Se abre para leer. */
   paralelo?: string
+  /** La IA trabaja ahora en ella (R-194). */
+  trabajando?: boolean
 }
 
 export interface PedidoSeguir {

@@ -14,7 +14,7 @@
 | 4. UX | hecho (rehecha como guía con Q-388, D-269; aprobada en Q-424; con los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (el Globo de guía, PZ-18, con DE-I1) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (las tres iteraciones hechas; DE-I2 se prueba en Q-461 y DE-I3 en Q-475) | este archivo |
+| 7. Construcción | en curso (las tres iteraciones hechas; DE-I2 probada en Q-461, DE-I3 se prueba en Q-475) | este archivo |
 | 8. Calidad | hecho (2026-12-09, › Calidad) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -63,10 +63,10 @@
 - [x] DE-I1: la demo en vivo, con el cartel, el globo y sus marcas, y su prueba con el motor falso (T-82, grande, sola)
 - [x] Probar la demo en vivo (T-82, Q-448: bien; R-177, R-178 y R-180 resueltos)
 - [x] DE-I2: la versión grabada, los cortes y retomar; Borrar en el cuadro final ya está (R-180) (T-82, grande, sola)
-- [ ] Probar la versión grabada, los cortes y retomar (T-82, Q-461, chico)
+- [x] Probar la versión grabada, los cortes y retomar (T-82, Q-461: todo bien)
 - [x] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82)
 - [ ] Probar Capacidades › Demo y Borrar desde la tarjeta (T-82, Q-475, chico)
-- [ ] Lanzamiento: cerrar el frente con la versión nueva (D-182, el número del medio con tu ok) (T-82, Q-461, Q-475, chico, sola)
+- [ ] Lanzamiento: cerrar el frente con la versión nueva (D-182, el número del medio con tu ok) (T-82, Q-475, chico, sola)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
 ## Cambios requeridos en documentos generales
@@ -81,7 +81,7 @@
 | ID | Objetivo | Estado |
 |---|---|---|
 | DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | hecha (2026-12-07), probada en Q-448 |
-| DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | hecha (2026-12-08), se prueba en Q-461 |
+| DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | hecha (2026-12-08), probada en Q-461 |
 | DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | hecha (2026-12-09), se prueba en Q-475 |
 
 ## Log de iteraciones
@@ -119,5 +119,5 @@
   - [ ] Clic derecho en la tarjeta del proyecto de la demo › Borrar el proyecto de la demo…: el cuadro dice que la demo termina; con Borrar va a la papelera y el globo desaparece
 
 ## Próximo paso
-Probar la versión grabada (Q-461) y Capacidades con Borrar desde la tarjeta (Q-475); con las dos bien, el lanzamiento: cerrar el frente con la versión nueva (D-182) y pasar T-82 a hecho.
-**Leer antes:** `modulos/demo/estado.md` › Calidad y `respuestas/Q-461.md` y `Q-475.md` cuando estén.
+Probar Capacidades con Borrar desde la tarjeta (Q-475; la versión grabada, bien en Q-461); con eso, el lanzamiento: cerrar el frente con la versión nueva (D-182) y pasar T-82 a hecho.
+**Leer antes:** `modulos/demo/estado.md` › Calidad y `respuestas/Q-475.md` cuando esté.
