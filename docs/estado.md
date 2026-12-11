@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-11
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -55,6 +55,7 @@
 | Preguntas (`modulos/preguntas/estado.md`) | sección | 7. Construcción: la pregunta que se entiende sola (PR-I1, Q-476) y lo citado a la vista en la Bandeja (PR-I2, Q-481) y en el celular (PR-I3, Q-482), hechas; después, T-161 | en curso |
 
 ## En qué estamos ahora
+**2026-12-11, «Tu PC no responde» en el celular:** la PC escucha bien y llega al celular por la red, pero ningún pedido del celular le llegó (quizás la actualización de Android le sacó el permiso de red local); además se quitó el celular a las 00:26. El registro de la PC ahora anota cada conexión del celular y si corta el cifrado. Lo probás en Q-488.
 **2026-12-10, la propuesta de Mascotas (T-239):** una mascota junto al «Trabajando» del turno, con diez animaciones que salen de lo que Iridium ya sabe de cada paso (leyendo, escribiendo, en la consola, probando, festeja…); moverla no gasta uso. Elegís cómo se crea (Q-486) y dónde se ve (Q-487); detalle en `modulos/mascotas/propuesta.md`.
 **2026-12-10, tu app de Android en la Tienda (T-252, D-334):** la Tienda de la PC suma la sección **Android**, debajo de las apps de la Tienda, con las apps de Android de tus proyectos como **Archivada** (se instalan desde Apps del celular); un clic abre el proyecto. No sale nada a internet. Lo probás en Q-485, con la próxima versión.
 **2026-12-10, tus APK al celular (T-236, D-333):** el celular de Iridium suma **Apps**, una tienda privada por la Wi-Fi de la casa: las apps de Android de tus proyectos con Instalar, Actualizar (la pestaña cuenta cuántas) o Abrir, bajadas cifradas y con la huella comprobada, como la app misma. Cada proyecto deja su APK con la receta nueva de la biblioteca, que le llega como novedad del framework (Ponerse al día). App 0.10.0, ya publicada en la PC; lo probás en Q-483. Lo público: una Iridium de otra PC solo ve la Tienda pública; dónde viven sus instaladores, sin código y solo la última versión, lo elegís en Q-484. A tu app de escritorio pública le dejé el pendiente de publicarse (en su `trabajo.md`).
@@ -155,6 +156,13 @@
   A) En el turno del chat, junto al «Trabajando» (recomendada: donde ya mirás lo que hace la IA, sin tapar nada) — Chica, al lado de la línea que dice qué hace la IA; se duerme al terminar. Solo se ve con el chat abierto
   B) En el chat y además en la tarjeta del proyecto — Ves en Inicio qué hace cada proyecto de un vistazo, pero con varios trabajando hay mucho movimiento
   C) Flotando en una esquina de la ventana — La ves en cualquier sección, pero tapa contenido, distrae y hay que poder moverla
+- **Q-488 — ¿El celular vuelve a hablar con la PC después de la actualización de Android?**
+  Tipo: prueba · Frente: Android
+  Contexto: El 2026-12-11 el celular decía «Tu PC no responde» al actualizar. La PC sí escucha y llega al celular por la red, pero ningún pedido del celular le llegó. A las 00:26 se quitó el celular en Ajustes › Celular, así que hay que volver a emparejarlo. Desde la próxima versión, el registro de la PC anota cada conexión del celular y si corta el cifrado.
+  - [ ] En el celular, Ajustes › Aplicaciones › Iridium › Permisos: si aparece «Dispositivos cercanos» o «Red local», queda en Permitir
+  - [ ] El celular está en la Wi-Fi de la casa (no en datos móviles) y la app de Iridium se abre
+  - [ ] En la PC, Ajustes › Celular › Emparejar: escaneás el QR con el celular y queda emparejado
+  - [ ] En el celular, Actualizar baja la versión nueva sin «Tu PC no responde»
 ## Próximo paso
 En Paridad, una IA por vez en la PC (T-166), lo único que va solo; Mascotas sigue con la definición cuando respondas Q-486 y Q-487.
 **Leer antes:** `modulos/paridad/estado.md`. Te esperan tres decisiones: cómo se crea la mascota (Q-486), dónde se ve (Q-487) y dónde viven los instaladores públicos de la Tienda (Q-484). Y once pruebas: tu app de Android en la Tienda de la PC (Q-485), Apps en el celular con tus APK (Q-483), lo citado a la vista en el celular (Q-482) y en la Bandeja (Q-481, en `modulos/preguntas/estado.md`), la ruta de los hitos antes de operación (Q-480), la pestaña y el reloj con frentes en paralelo (Q-478), la pregunta que se entiende sola (Q-476, en `modulos/preguntas/estado.md`), la demo en Ajustes y Borrar desde la tarjeta (Q-475, en `modulos/demo/estado.md`), el modelo preferido (Q-474), Publicar en la tienda con tu primera app (Q-466) y el «Trabajando» del celular al día (Q-472).

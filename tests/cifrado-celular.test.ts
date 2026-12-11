@@ -230,6 +230,26 @@ describe('el servidor, cifrado', () => {
       r.end()
     })
     expect(rechazado).toBe('DEPTH_ZERO_SELF_SIGNED_CERT')
+    // El registro dice que llegó y que cortó el cifrado, una sola vez aunque vuelva a probar (Q-488).
+    await new Promise((listo) => setTimeout(listo, 100))
+    expect(registro).toContain('Celular: conexión desde 127.0.0.1')
+    expect(
+      registro.filter((t) => t.startsWith('Celular: 127.0.0.1 cortó la conexión cifrada (')),
+    ).toHaveLength(1)
+    await new Promise<void>((listo) => {
+      const r = pedirHttps({
+        host: '127.0.0.1',
+        port: puerto,
+        path: '/',
+        rejectUnauthorized: true,
+        agent: false,
+      })
+      r.on('error', () => listo())
+      r.end()
+    })
+    await new Promise((listo) => setTimeout(listo, 100))
+    expect(registro.filter((t) => t.includes('cortó la conexión cifrada'))).toHaveLength(1)
+    expect(registro.filter((t) => t.startsWith('Celular: conexión desde'))).toHaveLength(1)
     // Una conexión que manda basura, tampoco.
     await new Promise<void>((listo) => {
       const s = connect(puerto, '127.0.0.1', () => s.write('basura'))
