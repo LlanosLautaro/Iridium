@@ -228,7 +228,7 @@ Tiene que tener `escritorio`, `android` o los dos: un proyecto con las dos apps 
 - **En la PC que la arma**, una app pública aparece una sola vez: en el catálogo, con «La armas en esta PC» (la de escritorio por su carpeta de versiones, la de Android por su `paquete` igual al de un proyecto). El bloque Android (D-334) sigue mostrando solo las privadas.
 
 ### Las versiones nuevas
-Cada versión nueva que arma esta PC de una app pública **no sale sola**: Poner al día la sube con su repaso, y el bloque y la ficha dicen que hay una más nueva sin subir. Que salga sola al armarla (con el repaso, que frena si encuentra algo) es tuyo: va en Q-489, porque la definición dejó afuera publicar sin el botón. Si eligís que salga sola, Iridium la sube después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, y avisa solo si el repaso frena.
+Cada versión nueva que arma esta PC de una app pública **sale sola** (Q-489, D-339): Iridium la sube después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, y avisa solo si el repaso frena.
 
 ### Estructura
 | Pieza | Capa | Qué suma |

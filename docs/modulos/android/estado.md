@@ -64,7 +64,7 @@
   - [x] Que el «Trabajando» no se quede atrás: la escucha nota un corte y se pone al día al reconectar (app 0.8.1)
 - [x] Apps: las apps de Android de tus proyectos en el celular (T-236, AN-I5, Q-483: todo bien)
 - [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
-- [ ] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472, chico)
+- [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
@@ -159,5 +159,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, el usuario prueba el «Trabajando» al día (Q-472).
+Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; el «Trabajando» al día anduvo (Q-472, 2026-12-11).
 **Leer antes:** `diseno-tecnico.md` › Los avisos y › Cifrado, y T-14 en `docs/trabajo.md`.

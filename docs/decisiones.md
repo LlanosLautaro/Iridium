@@ -261,6 +261,7 @@
 | D-336 | 2026-12-11 | Mascotas | MA-1 | La mascota: unas pocas de Iridium y la tuya dibujada por la IA | vigente |
 | D-337 | 2026-12-11 | Mascotas | MA-1 | La mascota se ve en el turno del chat, junto al «Trabajando» | vigente |
 | D-338 | 2026-12-11 | Tienda | Tienda — 5. Diseño técnico (T-237) | Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular | vigente |
+| D-339 | 2026-12-11 | Tienda | 10 | Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso | vigente |
 
 ---
 
@@ -5803,3 +5804,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Reusa Instalar, el repaso, el catálogo y Apps del celular; el código de cada app sigue privado y ya no hace falta que publique sus versiones en GitHub, alcanza con armarla en esta PC.
 
 **Consecuencias:** Una Iridium que solo entiende la ficha 1 ve las apps nuevas sin Instalar. El actualizador propio de una app con repo privado falla callado en otra PC: la pone al día la Tienda. Si las versiones nuevas suben solas lo decide Q-489. Cambia `05-arquitectura.md` (Integraciones y Seguridad) y el puente del celular.
+
+## D-339 — Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-489: cuando esta PC arma una versión nueva de una app que ya es pública, ¿Iridium la sube sola o espera a Poner al día? La definición había dejado afuera publicar sin el botón (D-338 dejaba la versión nueva esperando a Poner al día).
+
+**Opciones consideradas:**
+1. A) Suben solas con el repaso (elegida): las otras PC siempre tienen la última; si el repaso frena, no sube
+2. B) Solo con Poner al día: control de cada versión, pero las otras PC quedan atrás hasta tocar el botón
+
+**Decisión:** Suben solas después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, siempre con el repaso de privacidad: si frena, no sube y avisa. Publicar la ficha y hacerla pública siguen siendo botones del usuario.
+
+**Motivo:** Es lo que pidió el usuario para lo público: que otra PC vea siempre la última versión sin hacer nada.
+
+**Consecuencias:** Amplía la definición de la Tienda (publicar sin el botón, solo para versiones nuevas de una app ya pública). Cambia `modulos/tienda/diseno-tecnico.md` › Lo público y suma el paso a la construcción de lo público (T-237). Si el repaso fallara en dejar pasar algo privado, saldría sin que nadie lo mire: el repaso tiene que frenar ante la duda.
