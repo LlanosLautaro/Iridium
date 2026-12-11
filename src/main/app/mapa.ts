@@ -578,7 +578,8 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     if (llego.length) r.llegaron.push({ frente: f.nombre, textos: llego })
     if (sinTamano.length) r.pasos.push({ frente: f.nombre, cuantos: sinTamano.length, textos: sinTamano })
     if (f.sinLugar.length) r.sinLugar.push({ frente: f.nombre, codigos: f.sinLugar.map((t) => t.codigo) })
-    if (!vienen && f.estado !== 'en uso') r.sinPasos.push(f.nombre)
+    // Un frente descartado, como uno hecho, no pide pasos (T-255).
+    if (!vienen && f.estado !== 'en uso' && !/^descartado\b/i.test(f.estadoTexto)) r.sinPasos.push(f.nombre)
   }
   return r
 }

@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-08
+**Última actualización:** 2026-12-11
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts`
 
@@ -45,7 +45,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (D-220, Q-353)
 - [x] Que el avance solo espere a que Iridium se actualice (T-178, chico)
 - [x] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico)
-- [ ] Que la revisión no le pida pasos a un frente descartado (T-255, chico, sola)
+- [x] Que la revisión no le pida pasos a un frente descartado (T-255)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -145,6 +145,10 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - `core/tamanos.ts` › `planDeCodex`, `iaDelPlan`, `planParaMedir` y `gastoDeLosTamanos` con `ia`; `app/avance.ts` › `planCodex` y `reservasCodex`; `app/arranque.ts` › `tamanosCodex`; `ipc/puente.ts` (el plan de la cuenta de Codex); `AvanceSolo.tsx` (el bloque de Codex, `data-ia`).
 - Pruebas: Vitest `t122-tamanos.test.ts` (4 nuevas: el plan de Codex, cada IA mide lo suyo, Claude y Codex a la vez no se pisan, lo recordado por plan de Codex) y `oa2-codex-solo.test.ts` (1: con medianos de Codex medidos arranca con 40 % libre y anota «codex:plus»; con solo medidas de Claude, no); Playwright `fs1-avance.spec.ts` (el texto de Codex en Capacidades, captura `t122-tamanos.png`). Probado en Q-467 (2026-12-08), todo bien.
 
+### La revisión y los frentes descartados (2026-12-11, T-255)
+- La tomó el avance solo. La revisión del avance solo le pedía pasos a un frente descartado (Pantallas por hito, D-331) como si no estuviera terminado; ahora uno descartado, como uno hecho, no pide pasos (`app/mapa.ts` › `revisionDe`).
+- Pruebas: Vitest `t255-revision-descartado.test.ts` (falla sin el arreglo: pedía pasos a «Pantallas»).
+
 ## Calidad del motor (paso 8, 2026-11-23)
 La tomó el avance solo. Cubre el motor (FS-1 a FS-5); el tablero (FS-6 a FS-8) tiene su paso aparte.
 
@@ -176,5 +180,5 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
 ## Próximo paso
-T-227, lo medido también con Codex, hecha y probada en Q-467 (2026-12-08). No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+T-255 hecha (2026-12-11, avance solo): la revisión ya no le pide pasos a un frente descartado. No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › Lo medido con Codex; D-319.

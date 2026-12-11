@@ -1300,5 +1300,6 @@ Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
 Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente (Moon) recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
 
 ## T-255 — La revisión no pide pasos a un frente descartado
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249
 La revisión del avance solo del 2026-12-11 recibió «Pantallas por hito» como frente sin nada por hacer, aunque está descartado (D-331): `estadoDe` en `app/mapa.ts` lee «descartado» como «otro» y `revisionDe` lo suma a `sinPasos`. Un frente descartado, como uno hecho, no tiene que pedir pasos. Arreglo acotado con su prueba.
+Hecho el 2026-12-11: la revisión del avance solo ya no le pide pasos a un frente descartado (prueba `t255-revision-descartado.test.ts`).
