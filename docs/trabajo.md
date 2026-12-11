@@ -1286,3 +1286,11 @@ Hecho el 2026-12-10 (PR-I3): en el celular, debajo de «Mostrar detalles», las 
 ## T-252 — Android en la Tienda de la PC
 Estado: en curso · Frente: Tienda · Fecha: 2026-12-10 · Origen: T-236
 Pedido del usuario el 2026-12-10: un proyecto publicó su app de Android (dejó su APK en .iridium/apk/) y no aparecía en la Tienda de la PC. Va en una sección Android de la misma Tienda, como «Archivada»: no se instala en la PC sino desde Apps del celular, y no sale a internet.
+
+## T-253 — El control marca dibujos con renglones desparejos
+Estado: pendiente · Fecha: 2026-12-11 · Origen: R-199 · Tamaño: mediano, sola
+En R-199 el dibujo se veía roto y no era Iridium: la IA de ese proyecto escribió dentro de un marco renglones más anchos o más cortos que su borde (la letra y el alto de línea dibujan bien, comprobado). Pasa también en 6 documentos de este repo. Una regla del control (`core/control/dibujos.ts`): dentro de un marco ┌…┐, cada renglón tiene su borde derecho en la misma columna y el cierre └…┘ también; el aviso dice el renglón. El framework lo dice en «Los dibujos en texto», con su novedad (corregir los dibujos que marque), y se corrigen los de este repo.
+
+## T-254 — El enjambre toma los proyectos de una vez
+Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
+Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente (Moon) recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
