@@ -1,7 +1,7 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-11
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
 **Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
@@ -12,9 +12,9 @@
 | 2. Definición | hecho (Q-433 A, D-303) | `definicion.md` |
 | 3. Investigación | hecho (S-12) | `investigacion.md` |
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
-| 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | hecho (el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
+| 7. Construcción | en curso (lo público, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
 | 8. Calidad | en curso (espera tu prueba con la primera app, Q-466) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -53,6 +53,8 @@
 
 **2026-12-10, la sección Android** (tu pedido, T-252, D-334): la app de Android que publicó un proyecto no aparecía en la Tienda de la PC, porque la Tienda solo leía el catálogo público y los APK solo los veía el celular. Ahora, debajo de las apps de la Tienda, el bloque **Android** muestra las apps de Android de tus proyectos (las mismas que Apps del celular) con su versión, su tamaño, «se instala desde el celular, en Apps» y la señal **Archivada**; un clic abre el proyecto. Todo es de esta PC: se ve sin internet y no sale nada afuera. Pruebas: `tests/apps-celular.test.ts` y `tests/e2e/tienda.spec.ts`. Lo probás en Q-485.
 
+**2026-12-11, el diseño técnico de lo público** (avance solo, T-237, D-338): en `diseno-tecnico.md` › Lo público. Cada app pública tiene en el repo `iridium-tienda-apps` una versión de GitHub con su último instalador y su último APK; Iridium los sube desde lo que ya arma esta PC (ya no hace falta que la app publique sus versiones en GitHub), después del repaso, que ahora abre también los APK. En Ajustes › Este proyecto › En la tienda, una app es **privada** (como hoy: solo esta PC y tu celular) hasta que tocás **Hacer pública**; **Volver a privada** la saca. En otra PC, la Tienda instala y **actualiza** la de escritorio, y la de Android se **manda al celular** y aparece en Apps, con sus versiones nuevas. Si cada versión nueva sube sola o con Poner al día, lo elegís en Q-489.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -74,8 +76,9 @@
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 - [x] La sección Android: las apps de Android de tus proyectos, archivadas en esta PC (T-252, D-334)
 - [ ] Probar la sección Android con tu app de verdad (T-252, Q-485, chico)
-- [ ] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, mediano, sola)
-- [ ] Construir lo público, con sus pruebas, sin crear el repo (lo crea tu primera publicación) (T-237, D-335, grande, sola)
+- [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
+- [ ] Construir lo público: la ficha 2, subir al repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, Actualizar y Mandar al celular, con sus pruebas y sin crear el repo (lo crea tu primera publicación); al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
+- [ ] Subir solas las versiones nuevas de una app pública, si lo elegís (T-237, Q-489, chico)
 - [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
 
 ## Cambios requeridos en documentos generales
@@ -85,6 +88,8 @@
 | `05-arquitectura.md` › Integraciones y Seguridad | El catálogo de la Tienda y lo que se instala desde ella | D-295 | sí (2026-12-06) |
 | `package.json`, `electron-builder.yml` | `@electron/asar` a dependencias y `7za.exe` en el armado (`tools/armar-tienda.mjs` › `out/tienda/`) | D-295 | sí (2026-12-07) |
 | `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | sí (2026-12-08) |
+| `05-arquitectura.md` › Integraciones y Seguridad | El repo de instaladores, la API de subida y el APK de la Tienda al celular | D-338 | sí (2026-12-11) |
+| `puente/servidor.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular | D-338 | no (con la construcción) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -93,5 +98,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-La construcción está completa. Espera tu prueba con la primera app de verdad (Q-466): Publicar (ahora también con una captura desde una maqueta), verla en la Tienda y Poner al día desde su `…`. Con ella, la prueba de verdad de Instalar con el cartel de Windows (`tools/probar-tienda.ts`, `diseno-tecnico.md` › Pruebas) y el cierre del frente (paso 8).
-**Leer antes:** la respuesta de Q-466 en `docs/estado.md`; `diseno-tecnico.md` › Pruebas.
+Construir lo público (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, espera tu prueba con la primera app de verdad (Q-466): Publicar (ahora también con una captura desde una maqueta), verla en la Tienda y Poner al día desde su `…`. Con ella, la prueba de verdad de Instalar con el cartel de Windows (`tools/probar-tienda.ts`, `diseno-tecnico.md` › Pruebas) y el cierre del frente (paso 8).
+**Leer antes:** `diseno-tecnico.md` › Lo público: el repo de instaladores, Android y privado o público; para Q-466, su respuesta y `diseno-tecnico.md` › Pruebas.

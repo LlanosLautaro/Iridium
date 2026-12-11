@@ -260,6 +260,7 @@
 | D-335 | 2026-12-11 | Tienda | 10 | Los instaladores de las apps públicas viven en un repo público solo de instaladores | vigente |
 | D-336 | 2026-12-11 | Mascotas | MA-1 | La mascota: unas pocas de Iridium y la tuya dibujada por la IA | vigente |
 | D-337 | 2026-12-11 | Mascotas | MA-1 | La mascota se ve en el turno del chat, junto al «Trabajando» | vigente |
+| D-338 | 2026-12-11 | Tienda | Tienda — 5. Diseño técnico (T-237) | Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular | vigente |
 
 ---
 
@@ -5782,3 +5783,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Está donde el usuario ya mira lo que hace la IA, sin tapar nada.
 
 **Consecuencias:** Solo se ve con el chat abierto; la tarjeta y el celular no la muestran en la primera versión.
+
+## D-338 — Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda — 5. Diseño técnico (T-237)
+- **Estado:** vigente
+
+**Contexto:** D-335 eligió un repo público solo de instaladores; faltaba cómo se guardan ahí, cómo llegan las apps de Android al catálogo y cómo se elige privado o público al publicar (`modulos/tienda/diseno-tecnico.md` › Lo público).
+
+**Opciones consideradas:**
+1. Una versión de GitHub por app (etiqueta = id) con el último instalador, el último APK y sus archivos de datos (elegida): hasta 2 GB por archivo, no engorda el repo y la dirección de bajada no cambia
+2. Los instaladores en git (con Git LFS): límite de 100 MB por archivo y cuota de LFS
+3. Una versión de GitHub por versión de la app: más historia, pero hay que limpiar y buscar la última con la API
+
+**Decisión:** El repo `<catálogo>-apps` tiene una versión de GitHub por app con el último instalador (y `latest.yml`) y el último APK (y `android.json`); Iridium los sube desde la carpeta de versiones de esta PC y `.iridium/apk/`, después del repaso (que ahora abre también APK), con la sesión de git en memoria y la API de subida. La ficha pasa a la versión 2 (`instaladores`, `escritorio`, `android`, `ultima`). Privada es lo de hoy; el bloque En la tienda ofrece Hacer pública y Volver a privada (Sacar, que también borra su versión de GitHub). En otra PC, la Tienda actualiza la app de escritorio comparando la versión del .exe instalado y manda la de Android al celular por Apps (`/api/apps`, id `tienda:`), bajándole sola las versiones nuevas. En la PC que la arma, una app pública se ve una sola vez, en el catálogo con «La armas en esta PC».
+
+**Motivo:** Reusa Instalar, el repaso, el catálogo y Apps del celular; el código de cada app sigue privado y ya no hace falta que publique sus versiones en GitHub, alcanza con armarla en esta PC.
+
+**Consecuencias:** Una Iridium que solo entiende la ficha 1 ve las apps nuevas sin Instalar. El actualizador propio de una app con repo privado falla callado en otra PC: la pone al día la Tienda. Si las versiones nuevas suben solas lo decide Q-489. Cambia `05-arquitectura.md` (Integraciones y Seguridad) y el puente del celular.

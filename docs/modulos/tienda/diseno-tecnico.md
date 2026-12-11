@@ -167,3 +167,96 @@ Nivel **P2** (hereda), con las condiciones de `definicion.md` › Impacto en el 
 | `05-arquitectura.md` › Integraciones y Seguridad: una fila para la Tienda (catálogo, instalar) | Es una integración nueva con GitHub y la primera vez que Iridium corre un instalador bajado | D-295 |
 | `package.json` › `iridium.tienda` (`dueño/repo` del catálogo) y la variable `IRIDIUM_TIENDA` en `herramientas-ia.md` | La dirección del catálogo, sin escribirla en el código; las pruebas sin internet | D-295 |
 | `tools/publicar.ts` usa `core/repaso.ts` sobre el instalador de Iridium | T-205: el mismo repaso para lo que ya se publica. Hecho el 2026-12-06: `src/main/core/repaso.ts` (`reglasDeRepaso`, `repasar`, `proyectosDistintivos`, `taparProyectos`) y `tools/repaso.ts` (lo privado de esta PC y `repasarApp` sobre `win-unpacked`); la Tienda le suma el instalador por dentro con 7-Zip, UTF-16, los archivos sensibles y los avisos de lo de terceros | T-205 |
+
+## Lo público: el repo de instaladores, Android y privado o público (2026-12-11, T-237, D-335)
+> Cambia lo de arriba en lo que pedía que cada app publique sus versiones en un repo público propio (D-303): ahora Iridium sube el instalador a un repo público solo de instaladores, y el código de cada app sigue privado. Lo demás (el catálogo, el repaso, la vista previa, Instalar con su huella y su marca de internet) queda como está y se reusa.
+
+### En una frase
+Cada app pública tiene en el repo `iridium-tienda-apps` una versión de GitHub (un *release*) con su nombre, que guarda solo el último instalador de escritorio y el último APK, cada uno con su archivo de datos; Iridium los sube desde lo que ya arma esta PC, después del repaso, y la Iridium de otra PC instala, pone al día y manda al celular desde ahí, sin sesión.
+
+### Privado o público
+- **Privada** es como está hoy cualquier app, sin hacer nada: la de escritorio se instala y se pone al día en esta PC (`recetas/actualizacion-en-esta-pc.md`) y la de Android llega al celular por la Wi-Fi de la casa (D-333). No sale nada a internet.
+- **Pública** es la que está en el catálogo: la ven todas las Iridium y la bajan del repo de instaladores.
+- El bloque **En la tienda** de Ajustes › Este proyecto (solo para la cuenta dueña) aparece en un proyecto con `ejecutar · escritorio` **o** con `.iridium/apk/apk.json`. Privada: «Privada: solo en esta PC y tu celular» con **Hacer pública** (abre la vista previa de Publicar de siempre). Pública: «Pública desde el 8 de diciembre · versión 1.4.27» con **Poner al día** (si esta PC armó una versión más nueva que la publicada, lo dice: «Armaste la 1.4.28») y **Volver a privada** (es Sacar de la tienda, con su cuadro de confirmación).
+- Ya no hace falta que la app publique sus versiones en GitHub: alcanza con que se arme en esta PC. **Pedir a la IA que lo prepare** queda para el proyecto de escritorio sin carpeta de versiones (no aplicó `recetas/actualizacion-en-esta-pc.md`) o el de Android sin `apk.json` válido (`recetas/apk-al-celular.md`).
+
+### El repo de instaladores
+Público, en la misma cuenta que el catálogo, con el nombre del catálogo más `-apps` (`dueño/iridium-tienda-apps`): sale de `package.json` › `iridium.tienda`, sin otra configuración (las pruebas, con `IRIDIUM_TIENDA` como siempre). Tiene un solo archivo en git, `LEEME.md` («Los instaladores de la Tienda de Iridium; el código de cada app no está acá»), y una **versión de GitHub por app**, con la etiqueta igual al `id` de la ficha (`alfa`), marcada para no ser «la última» del repo (`make_latest: false`), con estos archivos:
+
+| Archivo | Qué es |
+|---|---|
+| `<Nombre>-Setup-<versión>.exe` | el último instalador de escritorio, el mismo que armó esta PC |
+| `latest.yml` | su versión, su nombre, su SHA-512, su tamaño y la fecha, en el formato de electron-updater (lo escribe Iridium) |
+| `<archivo>.apk` | el último APK, el mismo de `.iridium/apk/` |
+| `android.json` | `{ paquete, version, codigo, archivo, sha256, bytes }`: lo de `apk.json` más el tamaño y la huella, que calcula Iridium |
+
+Se baja sin sesión de `https://github.com/<dueño>/iridium-tienda-apps/releases/download/<id>/<archivo>`, que redirige a `release-assets.githubusercontent.com` (ya está entre los tres dominios aceptados). Los archivos de una versión de GitHub pueden pesar hasta 2 GB y no engordan el repo, por eso no van en git (D-335, opción C descartada).
+
+**Subir una versión** (Publicar o Poner al día), con la sesión de git en memoria (`git credential fill`, como al crear un repo, D-081) y la API de subida de GitHub (`uploads.github.com`), que es la única forma de subir archivos a una versión:
+1. Si la versión `<id>` no existe, la crea (y la etiqueta, sobre el commit del `LEEME.md`).
+2. Sube el instalador (o el APK) nuevo con su nombre con versión; si ya está con ese nombre y la misma huella, no lo sube otra vez.
+3. Sube el archivo de datos nuevo como `latest.yml.nuevo`, borra el viejo y le cambia el nombre al nuevo (`PATCH` del archivo): el hueco es de un segundo, y Instalar reintenta una vez si lo encuentra en ese momento.
+4. Borra los instaladores y APK viejos de esa versión. Así siempre hay uno de cada uno, y el archivo de datos nunca nombra uno que no está.
+5. Pone la versión publicada en la ficha (`ultima`, abajo) con el commit del catálogo de siempre.
+
+Si algo falla en el medio, lo que queda arriba sigue siendo coherente (el archivo de datos apunta al instalador viejo o al nuevo, los dos están) y la próxima vez se retoma desde el paso 2. Al registro: qué app, qué versión y cómo terminó.
+
+**Volver a privada** borra la ficha del catálogo (Sacar, como hoy) y después la versión `<id>` del repo de instaladores con su etiqueta. Lo instalado en otras PC no se toca, pero deja de ponerse al día.
+
+### Lo que se sube y de dónde sale
+- **Escritorio:** de la carpeta de versiones de esta PC (`%LOCALAPPDATA%\<name>-versiones`, la de la receta), el instalador que nombra su `lista.json`. Iridium calcula su SHA-512 y su tamaño y escribe el `latest.yml`. Si la app además publica en su propio repo de versiones (la receta `actualizacion-sola.md`), no importa: la Tienda usa el de esta PC.
+- **Android:** el APK de `.iridium/apk/` con su `apk.json`, leído con el lector de D-333 (`infra/apk-proyectos.ts`, que ya calcula el SHA-256).
+- **El repaso** corre sobre lo que se va a subir, como hoy. El instalador, igual que antes (7-Zip y `app.asar`). El APK es un zip que 7-Zip también abre: es **propio** lo de `assets/` (las apps hechas con web llevan ahí su código) y `res/`; los `classes*.dex` son propios para las rutas, el correo y las claves (frenan) y avisan por los nombres de proyectos (llevan también el código de las bibliotecas, con palabras comunes); `lib/`, `kotlin/` y `META-INF/` son de terceros (solo avisan). Un APK sin `AndroidManifest.xml` o que no abre no se repasa ni se sube.
+
+### La ficha, versión 2
+Publicar escribe desde ahora `version: 2`. Lo que cambia respecto de la versión 1:
+
+| Campo | Qué es |
+|---|---|
+| `versiones` | ya no está: lo reemplaza `instaladores` |
+| `instaladores` | `dueño/repo` del repo de instaladores (el patrón de siempre) |
+| `escritorio` | opcional: `{ instalada: { carpeta, exe } }`, como antes |
+| `android` | opcional: `{ paquete }`, el id de Android, para saber si ya está en el celular y para juntarla con la de esta PC |
+| `ultima` | `{ escritorio?: "1.4.27", android?: "1.0.27" }`: la versión publicada, para la lista y para avisar que hay una nueva sin bajar nada; quien instala la vuelve a leer del archivo de datos |
+
+Tiene que tener `escritorio`, `android` o los dos: un proyecto con las dos apps es una sola ficha con las dos. El índice lleva `escritorio`, `android` y `ultima` de cada app. Una Iridium que solo entiende la versión 1 la muestra con «Esta app necesita una Iridium más nueva», sin Instalar (está pensado así desde el principio). La versión 1 se sigue leyendo; todavía no hay ninguna publicada (Q-466).
+
+### En la Iridium de otra PC
+- **Instalar (escritorio)**: lo de siempre, con la dirección del repo de instaladores en vez de la del repo de versiones: lee `latest.yml`, baja, comprueba el SHA-512, le pone la marca de internet y lo corre por el Shell de Windows.
+- **Ponerse al día (escritorio)**: la Tienda lee la versión de la app instalada del `.exe` (su `ProductVersion`, que electron-builder escribe con la versión de la app; una sola llamada a PowerShell para todas, recordada mientras el `.exe` no cambie) y, si `ultima.escritorio` es mayor, la lista dice «Versión nueva» y la ficha cambia Instalar por **Actualizar**, que hace lo mismo que Instalar (el instalador de la receta se instala encima y guarda los datos). Si la app está abierta, dice «Cerrá Alfa para actualizarla» y espera. El actualizador propio de la app (electron-updater) no sirve en otra PC si su repo es privado: falla callado (la receta lo anota en su registro sin molestar), así que la pone al día la Tienda. En la PC que la arma, sigue como siempre su receta.
+- **Android**: la PC no instala APK. La ficha de una app de Android dice «Se instala desde el celular» y tiene **Mandar al celular** (con un celular emparejado; sin él, cómo emparejarlo): la PC baja el APK a sus datos (`tienda/apk/<id>/`), comprueba el SHA-256 de `android.json` y lo suma a lo que ofrece al celular (`GET /api/apps`), con la misma forma que las apps de los proyectos y un id que empieza por `tienda:`, así la app del celular lo muestra en **Apps** con Instalar, Actualizar o Abrir sin cambiar. Mientras esté mandada, cada vez que la Tienda ve una versión nueva en el índice, la PC baja la nueva sola (es de una app que ya elegiste) y el celular muestra Actualizar. **Dejar de mandar** la saca de Apps y borra el APK de la PC.
+- **En la PC que la arma**, una app pública aparece una sola vez: en el catálogo, con «La armas en esta PC» (la de escritorio por su carpeta de versiones, la de Android por su `paquete` igual al de un proyecto). El bloque Android (D-334) sigue mostrando solo las privadas.
+
+### Las versiones nuevas
+Cada versión nueva que arma esta PC de una app pública **no sale sola**: Poner al día la sube con su repaso, y el bloque y la ficha dicen que hay una más nueva sin subir. Que salga sola al armarla (con el repaso, que frena si encuentra algo) es tuyo: va en Q-489, porque la definición dejó afuera publicar sin el botón. Si eligís que salga sola, Iridium la sube después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, y avisa solo si el repaso frena.
+
+### Estructura
+| Pieza | Capa | Qué suma |
+|---|---|---|
+| `core/tienda.ts` | reglas puras | La ficha y el índice versión 2; escribir `latest.yml` y `android.json`; si una versión es mayor que otra; qué archivo viejo se borra |
+| `core/repaso.ts` | reglas puras | Lo propio y lo de terceros de un APK |
+| `infra/instaladores-tienda.ts` (nuevo) | red | La API de versiones de GitHub para el repo de instaladores: crear la versión, subir, renombrar y borrar archivos, borrar la versión con su etiqueta, crear el repo la primera vez |
+| `infra/repaso-instalador.ts` | disco | Abrir un APK con 7-Zip |
+| `infra/tienda.ts` | disco y red | Bajar `latest.yml`, `android.json` y el APK del repo de instaladores; la versión de los `.exe` instalados |
+| `app/publicar-tienda.ts` | casos de uso | El bloque con privada o pública, la vista previa con Android, Publicar, Poner al día y Volver a privada con el repo de instaladores |
+| `app/tienda.ts` | casos de uso | Actualizar, Mandar al celular y Dejar de mandar; juntar lo publicado con lo que arma esta PC |
+| `puente/servidor.ts` | puente | Las apps mandadas desde la Tienda en `GET /api/apps` y su APK |
+| `renderer/secciones/tienda/` y Ajustes › Este proyecto | ventana | Los textos y botones de arriba, con las piezas que ya están (no hay pieza nueva) |
+
+### Seguridad
+Sigue **P2**. Lo nuevo:
+- **La sesión de GitHub sube archivos**: la clave sale del Administrador de credenciales, se usa en memoria solo para la API de subida del repo de instaladores y nunca se guarda ni va al registro, como al crear un repo (D-081).
+- **Lo que se baja** del repo de instaladores pasa por lo mismo que antes: solo `https`, los tres dominios de GitHub, el tope de tamaño del archivo de datos y su huella comprobada antes de correrlo o mandarlo al celular. El `archivo` de `android.json` y el `path` de `latest.yml` tienen que ser un nombre sin carpetas.
+- **Al celular** solo llega lo que elegiste mandar, por el canal cifrado de siempre (D-333), con su huella.
+- **Nada privado sale**: el repaso corre sobre cada instalador y cada APK antes de subir, también en Poner al día y, si sale sola, en cada versión nueva.
+
+### Pruebas
+- **Vitest** (`tests/tienda/`): la ficha y el índice versión 2 (con escritorio, con Android, con los dos, sin ninguno, una versión 1 que se sigue leyendo); `latest.yml` y `android.json` que se escriben y se vuelven a leer; comparar versiones; el repaso de un APK armado en la prueba (una ruta en `assets/` frena, en `lib/` avisa); subir a un GitHub falso (la versión que no existe, el archivo que ya está, el hueco del renombre, lo que falla en el medio y se retoma, borrar lo viejo, Volver a privada); Actualizar con una versión mayor y con la app abierta; Mandar al celular con la huella buena y la mala, y lo que ve `/api/apps`.
+- **Playwright** (`tests/e2e/tienda.spec.ts`, con `IRIDIUM_TIENDA_MUESTRA`): el bloque privado y Hacer pública hasta Volver a privada; una app de Android en el catálogo con Mandar al celular; Actualizar en la lista y en la ficha.
+- **De verdad** (con tu primera publicación, Q-466): crear los dos repos, publicar una app y bajarla desde otra PC.
+
+### Cambios en el núcleo
+| Cambio | Motivo | Decisión |
+|---|---|---|
+| `05-arquitectura.md` › Integraciones y Seguridad: el repo de instaladores, la API de subida y lo que se manda al celular desde la Tienda | Una integración nueva con GitHub (subir archivos) | D-338 |
+| `puente/servidor.ts`: las apps de la Tienda en Apps del celular | Mandar al celular | D-338 |

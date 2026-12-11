@@ -1218,10 +1218,11 @@ Construido el 2026-12-10 (AN-I5, D-333): la pestaña Apps del celular, con el AP
 Hecho el 2026-12-11: probado con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima desde Apps del celular.
 
 ## T-237 — Tienda: publicar en privado o en público
-Estado: pendiente · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
+Estado: en curso · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
 Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma que la Tienda acepte apps de celular y un repo público solo con los instaladores. Mediano, del frente Tienda; no va directo: depende de Q-466 y de T-236, crear el repo público es tuyo (sale a internet) y pide tu prueba.
 Lo privado quedó resuelto con T-236 (D-333). El 2026-12-10 pediste que otra PC vea solo lo público y siempre la última versión de instaladores, sin código: dónde viven esos instaladores es Q-484.
 Elegido el 2026-12-11 en Q-484 (A, D-335): un repo público solo de instaladores, con la última versión de escritorio o Android. En la ruta de Tienda.
+Diseñado el 2026-12-11 (D-338): `modulos/tienda/diseno-tecnico.md` › Lo público; la construcción va sola y si las versiones nuevas suben solas es Q-489.
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
 
 ## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
