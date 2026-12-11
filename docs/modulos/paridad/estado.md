@@ -59,6 +59,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Probar los mensajes en cola (Q-408)
 - [x] «Poner en cola» como opción al escribir, con lo que pasa sin tocarla en Ajustes, con Claude y con Codex (T-198, D-288)
 - [ ] Una IA por vez usa la PC: la otra espera su turno y se ve quién la tiene (T-166, D-279, mediano, sola)
+- [ ] Leer otra conversación mientras la IA trabaja (T-256, R-200, mediano, sola)
 - [ ] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280, chico, sola)
 - [ ] Construir /consulta (T-120, T-133, D-280, mediano)
 - [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande)

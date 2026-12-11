@@ -1304,3 +1304,7 @@ Hecho el 2026-12-11: el cartel y cada vuelta del enjambre usan la lista de proye
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249
 La revisión del avance solo del 2026-12-11 recibió «Pantallas por hito» como frente sin nada por hacer, aunque está descartado (D-331): `estadoDe` en `app/mapa.ts` lee «descartado» como «otro» y `revisionDe` lo suma a `sinPasos`. Un frente descartado, como uno hecho, no tiene que pedir pasos. Arreglo acotado con su prueba.
 Hecho el 2026-12-11: la revisión del avance solo ya no le pide pasos a un frente descartado (prueba `t255-revision-descartado.test.ts`).
+
+## T-256 — Leer otra conversación mientras la IA trabaja
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
+Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las otras en gris. Que se puedan abrir para leer, sin cortar ni cambiar la que trabaja: una vista de solo lectura con «Volver a la que trabaja», y escribir ahí espera a que termine (o empieza una nueva al terminar). Hoy `elegir` cambia la sesión del proyecto, por eso se frena.
