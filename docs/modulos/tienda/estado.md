@@ -56,6 +56,8 @@
 
 **2026-12-11, el diseño técnico de lo público** (avance solo, T-237, D-338): en `diseno-tecnico.md` › Lo público. Cada app pública tiene en el repo `iridium-tienda-apps` una versión de GitHub con su último instalador y su último APK; Iridium los sube desde lo que ya arma esta PC (ya no hace falta que la app publique sus versiones en GitHub), después del repaso, que ahora abre también los APK. En Ajustes › Este proyecto › En la tienda, una app es **privada** (como hoy: solo esta PC y tu celular) hasta que tocás **Hacer pública**; **Volver a privada** la saca. En otra PC, la Tienda instala y **actualiza** la de escritorio, y la de Android se **manda al celular** y aparece en Apps, con sus versiones nuevas. Elegiste que cada versión nueva suba sola con el repaso (Q-489, D-339).
 
+**2026-12-11, subir solas las versiones nuevas** (avance solo, D-339): no se pudo hacer. Necesita lo que trae «Construir lo público» (subir al repo de instaladores, el repaso del APK y saber qué app es pública), que todavía no está construido; armarlo acá sería hacer ese paso grande de costado. Queda esperando esa construcción (`depende` en la ruta); después es chico: engancharlo al final de cada armado que termina bien.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -79,7 +81,7 @@
 - [x] Probar la sección Android con tu app de verdad (T-252, Q-485)
 - [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
 - [ ] Construir lo público: la ficha 2, subir al repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, Actualizar y Mandar al celular, con sus pruebas y sin crear el repo (lo crea tu primera publicación); al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
-- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, sola)
+- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público: la subida al repo de instaladores y el estado «pública»)
 - [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
 
 ## Cambios requeridos en documentos generales
