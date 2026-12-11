@@ -257,6 +257,9 @@
 | D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
 | D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
 | D-334 | 2026-12-10 | Tienda | 10 | Las apps de Android de tus proyectos se ven en la Tienda de la PC, archivadas | vigente |
+| D-335 | 2026-12-11 | Tienda | 10 | Los instaladores de las apps públicas viven en un repo público solo de instaladores | vigente |
+| D-336 | 2026-12-11 | Mascotas | MA-1 | La mascota: unas pocas de Iridium y la tuya dibujada por la IA | vigente |
+| D-337 | 2026-12-11 | Mascotas | MA-1 | La mascota se ve en el turno del chat, junto al «Trabajando» | vigente |
 
 ---
 
@@ -5719,3 +5722,63 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que pidió el usuario y no toca lo público: no sale nada a internet ni pasa por el catálogo, así que no depende de Q-484 (dónde viven los instaladores públicos).
 
 **Consecuencias:** La cuenta de la Tienda suma las de Android. Si en Q-484 la Tienda pública acepta apps de celular, una app publicada se vería en el catálogo y además archivada en Android en la PC que la arma: habría que decidir si se juntan (como «La armas en esta PC»).
+
+## D-335 — Los instaladores de las apps públicas viven en un repo público solo de instaladores
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-484: una Iridium de otra PC solo ve la Tienda pública y tiene que poder bajar el instalador de una app pública cuyo código es privado (un repo privado no se baja sin sesión). Parte pública de T-237.
+
+**Opciones consideradas:**
+1. A) Un repo público solo de instaladores: el código queda privado y hay un solo lugar que cuidar (elegida)
+2. B) Cada app con su repo público de versiones: sin cambios en la Tienda, pero un repo por app
+3. C) Los instaladores dentro del repo de la Tienda: un solo repo, pero mezcla fichas con archivos grandes
+
+**Decisión:** Publicar sube a un repo público aparte (por ejemplo iridium-tienda-apps) solo el instalador de la última versión, de escritorio o Android, y borra el anterior; el repaso de privacidad corre igual. Otras PC instalan y se ponen al día desde ahí.
+
+**Motivo:** El código de cada app queda privado y hay un solo repo más que cuidar en GitHub.
+
+**Consecuencias:** T-237 pasa a pendiente: la ficha del catálogo apunta al repo de instaladores, Publicar sube y borra ahí, y la Tienda acepta apps de Android. Crear el repo es del usuario (sale a internet), en su primera publicación, como iridium-tienda (Q-466). Cambia D-303 en lo que pedía un repo público de versiones por app.
+
+## D-336 — La mascota: unas pocas de Iridium y la tuya dibujada por la IA
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Mascotas
+- **Hito o paso:** MA-1
+- **Estado:** vigente
+
+**Contexto:** Q-486: cómo se consigue la mascota que acompaña el turno de la IA (`modulos/mascotas/propuesta.md` › Cómo se crea: opciones).
+
+**Opciones consideradas:**
+1. A) Las de Iridium y la tuya dibujada por la IA (elegida)
+2. B) Solo las de Iridium: cero uso, sin una propia
+3. C) La tuya desde una imagen: resultado irregular y más uso
+
+**Decisión:** Iridium trae 3 o 4 mascotas listas; con «Crear la mía» el usuario cuenta cómo la quiere, la IA la dibuja con sus animaciones (un paso chico de uso) y se ve cada estado antes de guardarla. Estilo simple, de dibujo plano.
+
+**Motivo:** Es la mascota del usuario y gasta uso una sola vez; moverla nunca gasta.
+
+**Consecuencias:** La definición del frente incluye las mascotas de fábrica y el flujo «Crear la mía» con su vista previa por estado.
+
+## D-337 — La mascota se ve en el turno del chat, junto al «Trabajando»
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Mascotas
+- **Hito o paso:** MA-1
+- **Estado:** vigente
+
+**Contexto:** Q-487: dónde se ve la mascota mientras trabaja la IA (`modulos/mascotas/propuesta.md` › Dónde se ve y cómo se apaga).
+
+**Opciones consideradas:**
+1. A) En el turno del chat (elegida)
+2. B) En el chat y en la tarjeta del proyecto: mucho movimiento con varios trabajando
+3. C) Flotando en una esquina: tapa contenido y distrae
+
+**Decisión:** Chica, al lado de la línea que dice qué hace la IA en el turno del chat; se duerme al terminar. Se elige y se apaga en Ajustes › Apariencia › Mascota y viene apagada.
+
+**Motivo:** Está donde el usuario ya mira lo que hace la IA, sin tapar nada.
+
+**Consecuencias:** Solo se ve con el chat abierto; la tarjeta y el celular no la muestran en la primera versión.

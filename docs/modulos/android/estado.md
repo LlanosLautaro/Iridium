@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-11, tus pruebas:** Apps en el celular anduvo entera con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima; AN-I5 probada y T-236 hecho. Y el celular volvió a hablar con la PC después de la actualización de Android: con el permiso de red local, la Wi-Fi de la casa y emparejado de nuevo, Actualizar bajó la versión sin «Tu PC no responde» (Q-488).
 **Apps, las de tus proyectos en el celular (2026-12-10, AN-I5, T-236, D-333):** una tienda privada por la Wi-Fi de la casa. Cada proyecto que arma una app de Android deja su último APK con `apk.json` en `.iridium/apk/` (la receta `recetas/apk-al-celular.md`, que les llega como novedad del framework; el control la revisa). La PC lo ofrece solo al celular emparejado y la app suma la pestaña **Apps**: Instalar, Actualizar (con la cuenta en la pestaña) o Abrir, bajando cifrado y con la huella comprobada como la app misma. App 0.10.0, publicada en la PC; lo probás en Q-483. Lo público (otras PC) es de la Tienda: Q-484.
 **Los íconos y «Trabajando» en Proyectos (2026-12-09, T-240, T-241):** la PC manda el ícono de cada ficha achicado (96 px; un SVG chico, tal cual) y cuántas IA tuyas trabajan en el proyecto, sin el avance solo; la fila muestra el ícono en vez de la inicial y «Trabajando» en verde, y el celular abierto vuelve a pedir la lista cuando una empieza o termina. Una PC de antes no manda ninguno de los dos y la fila queda como antes. App 0.8.0, publicada en la PC; lo probás en Q-470.
 **El «Trabajando» al día (2026-12-09, Q-470):** se quedaba atrás de la PC. La escucha de avisos (`movil/src/escucha.ts`) no notaba una conexión muerta sin avisar y, al reconectar, no pedía lo que cambió en el medio. Ahora da la conexión por muerta si pasa un minuto sin el latido de la PC (cada 25 s), al reconectar vuelve a pedir todo, y los pedidos van de a uno (uno que llega mientras otro corre se repite al terminar, así una respuesta vieja no tapa a la nueva). Pruebas: `tests/celular-escucha.test.ts` (7). App 0.8.1, publicada en la PC; lo probás en Q-472.
@@ -61,6 +62,8 @@
 - [x] Los íconos de los proyectos y «Trabajando» en cada fila (T-240, T-241)
 - [x] Probar en tu celular los íconos y «Trabajando» (Q-470)
   - [x] Que el «Trabajando» no se quede atrás: la escucha nota un corte y se pone al día al reconectar (app 0.8.1)
+- [x] Apps: las apps de Android de tus proyectos en el celular (T-236, AN-I5, Q-483: todo bien)
+- [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
 - [ ] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472, chico)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
@@ -85,7 +88,7 @@
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | hecha (D-301; probada en Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
-| AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333); se prueba en Q-483 |
+| AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 
 ## Log de iteraciones
 ### AN-I5, Apps — 2026-12-10 (T-236, D-333)
@@ -156,5 +159,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, el usuario prueba Apps con un proyecto suyo que arme un APK (Q-483, app 0.10.0) y el «Trabajando» al día (Q-472).
+Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, el usuario prueba el «Trabajando» al día (Q-472).
 **Leer antes:** `diseno-tecnico.md` › Los avisos y › Cifrado, y T-14 en `docs/trabajo.md`.

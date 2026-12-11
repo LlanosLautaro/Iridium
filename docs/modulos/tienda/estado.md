@@ -74,6 +74,9 @@
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 - [x] La sección Android: las apps de Android de tus proyectos, archivadas en esta PC (T-252, D-334)
 - [ ] Probar la sección Android con tu app de verdad (T-252, Q-485, chico)
+- [ ] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, mediano, sola)
+- [ ] Construir lo público, con sus pruebas, sin crear el repo (lo crea tu primera publicación) (T-237, D-335, grande, sola)
+- [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

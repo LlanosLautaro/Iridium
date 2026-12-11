@@ -859,12 +859,13 @@ Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Ban
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
 ## T-165 — Que los proyectos abran frentes para el avance solo
-Estado: en curso · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 Se elige en Q-400.
 Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frentes en cualquier hito y el avance solo también toma trabajo de los hitos, frenando en los portones. En la ruta de En paralelo.
 Escrito el 2026-12-08 en `modulos/paralelo/definicion.md` › Parte 6; quién abre los frentes antes de operación se elige en Q-460.
 Construido el 2026-12-10 (D-330): la ruta del hito en curso en el framework, el Mapa, el avance solo, la revisión y el control, con su novedad. Espera tu prueba (Q-480).
+Hecho el 2026-12-11: probado en un proyecto antes de operación (Q-480): la ruta del hito en Frentes, el avance solo tomando de ella y el visto bueno sin pasar el portón.
 
 ## T-166 — Varias IA usando la PC a la vez
 Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
@@ -1211,14 +1212,16 @@ Propuesta hecha el 2026-12-09, con el frente Preguntas abierto (D-323): `modulos
 Construida el 2026-12-09 (PR-I1, D-325): «Qué se decide» arriba y lo que cambia en cada opción, en la Bandeja y en el celular, con el framework, el control y `anotar_pregunta`. Espera tu prueba (Q-476).
 
 ## T-236 — Bajar al celular los APK de los proyectos
-Estado: en curso · Frente: Android · Idea: usuario · Fecha: 2026-12-08
+Estado: hecho · Frente: Android · Idea: usuario · Fecha: 2026-12-08
 Evaluada el 2026-12-08: es la puesta al día de la app del celular (AN-I4) para varias apps: la PC ofrece por la Wi-Fi el último APK de cada proyecto que arma uno y la app del celular los lista con Instalar o Actualizar, con la misma comprobación de huella. Hace falta que Iridium sepa qué proyectos arman un APK (hoy no lo sabe: Abrir no arma apps de celular), una pantalla «Apps» en el celular y que cada proyecto firme siempre con la misma firma. Mediano, del frente Android; se junta con la parte de los APK de T-14 (deja de hacer falta Obtainium). Necesita un proyecto tuyo que arme un APK y tu celular para probarlo. Lo de publicar en público o en privado en la Tienda quedó aparte: T-237.
 Construido el 2026-12-10 (AN-I5, D-333): la pestaña Apps del celular, con el APK que cada proyecto deja en `.iridium/apk/` (la receta llega como novedad del framework). Espera tu prueba con un proyecto de verdad (Q-483). Deja de hacer falta Obtainium de T-14.
+Hecho el 2026-12-11: probado con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima desde Apps del celular.
 
 ## T-237 — Tienda: publicar en privado o en público
-Estado: nueva · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
+Estado: pendiente · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
 Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma que la Tienda acepte apps de celular y un repo público solo con los instaladores. Mediano, del frente Tienda; no va directo: depende de Q-466 y de T-236, crear el repo público es tuyo (sale a internet) y pide tu prueba.
 Lo privado quedó resuelto con T-236 (D-333). El 2026-12-10 pediste que otra PC vea solo lo público y siempre la última versión de instaladores, sin código: dónde viven esos instaladores es Q-484.
+Elegido el 2026-12-11 en Q-484 (A, D-335): un repo público solo de instaladores, con la última versión de escritorio o Android. En la ruta de Tienda.
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
 
 ## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar

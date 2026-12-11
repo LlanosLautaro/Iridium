@@ -512,21 +512,36 @@ export class Conversaciones {
     ruta: string,
     id: string,
   ): Promise<{ conversacion: ConversacionGuardada; copia: { nombre: string; carpeta: string } } | null> {
-    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? []) {
-      const lista = await this.d.motor.conversaciones(copia.carpeta).catch(() => [])
+    for (const { copia, lista } of await this.deCopias(ruta)) {
       const conversacion = lista.find((c) => c.id === id)
       if (conversacion) return { conversacion, copia }
     }
     return null
   }
 
+  /**
+   * Las conversaciones de cada copia terminada del proyecto, todas a la vez (R-197): Codex tarda más de medio
+   * segundo por carpeta, así que una tras otra la lista de un proyecto con varias copias tardaba segundos.
+   */
+  private async deCopias(
+    ruta: string,
+  ): Promise<{ copia: { nombre: string; carpeta: string }; lista: ConversacionGuardada[] }[]> {
+    const copias = (await this.d.terminadas?.(ruta).catch(() => [])) ?? []
+    return Promise.all(
+      copias.map(async (copia) => ({
+        copia,
+        lista: await this.d.motor.conversaciones(copia.carpeta).catch(() => []),
+      })),
+    )
+  }
+
   /** Las conversaciones guardadas del proyecto, la más nueva primero, con su título y de dónde vienen (H-17). */
   async lista(ruta: string): Promise<ConversacionAnterior[]> {
-    const guardadas: (ConversacionGuardada & { paralelo?: string })[] =
-      await this.d.motor.conversaciones(ruta)
-    // Las de las copias en paralelo terminadas, marcadas con su frente (PA-9).
-    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? [])
-      for (const c of await this.d.motor.conversaciones(copia.carpeta).catch(() => []))
+    // Las del proyecto y las de sus copias en paralelo terminadas, marcadas con su frente (PA-9), a la vez (R-197).
+    const [propias, deCopias] = await Promise.all([this.d.motor.conversaciones(ruta), this.deCopias(ruta)])
+    const guardadas: (ConversacionGuardada & { paralelo?: string })[] = [...propias]
+    for (const { copia, lista } of deCopias)
+      for (const c of lista)
         if (!guardadas.some((g) => g.id === c.id)) guardadas.push({ ...c, paralelo: copia.nombre })
     guardadas.sort((a, b) => b.modificada - a.modificada)
     // Las que trabajan ahora, en esta carpeta o en otra (R-194): la lista las marca.

@@ -51,7 +51,7 @@
 - [x] Probar Codex en la PC sin Claude (Q-459)
 - [x] El uso de Codex en la barra de abajo, al lado del de Claude, y Claude sin sesión en gris si Codex trabaja (R-185, R-186)
 - [x] Un proveedor y un modelo preferido de cada uno en Ajustes, para el avance solo y los chats nuevos (T-229, R-184, D-326)
-- [ ] Probar el modelo preferido (Q-474, chico)
+- [x] Probar el modelo preferido (Q-474, provisional)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -121,4 +121,4 @@
 **Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
 
 ## Próximo paso
-Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; espera tu prueba Q-474. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.
+Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

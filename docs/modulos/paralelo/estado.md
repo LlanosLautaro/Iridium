@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, en Q-480; sigue T-246) | este archivo |
+| 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-11, tu prueba de la ruta de los hitos (Q-480): todo bien.** La novedad, la ruta en Frentes, el avance solo tomando un paso del hito y el visto bueno sin pasar el portón. PA-I12 probada y T-165 hecho. Falta medir la calidad de PA-I12 y cerrar el frente.
 **2026-12-10, T-246 hecho (D-328): el avance solo mide también los pasos que van a la vez.** Antes, un paso que trabajó junto con otro no contaba, y con el enjambre casi todos van juntos: de lo anotado salían 17 medidas; ahora salen 28 (11 de pasos a la vez, que se reparten lo que subió el período según cuánto duró cada uno). Lo medido vale desde 2 pasos por tamaño. Con tus números de hoy (plan Pro) pide libre: chico 10 %, mediano 26 %, grande 36 % (antes, el grande pedía 26 % con solo 3 medidas; ahora hay 8 y una de 17,7 %). El aviso del final dice cuánto pide y cuánto queda: «Iridium: pide 26 % libre y quedan 13 %».
 **2026-12-10, PA-I12 (T-165, D-330): antes de operación.** El documento del hito en curso (del 1 al 9) lleva su `## Ruta`, como la de un frente, que termina en el visto bueno del portón (nunca `sola`). El Mapa la muestra como el camino del hito; el avance solo toma de ella el primer paso `sola` (en la carpeta, como el Núcleo; la tarjeta dice «… (hito 4)») y nunca pasa un hito; la revisión pide la ruta que falta y saca el `depende` de los pasos de un frente cuyo hito llegó. Los frentes se abren en cualquier hito, los abre la IA y lo cuenta; no se adelantan (el control marca un frente en Diseño técnico o Construcción antes de su hito, y el avance no lo toma). El framework, sus referencias del 2 al 6 y la novedad, en el mismo cambio. 13 pruebas nuevas y la del Mapa con la app abierta. Se prueba en Q-480.
 **2026-12-09, PA-I11 (D-329): el enjambre no arrancaba y no decía por qué.** En tu registro: lo lanzaste a las 22:00 con una versión nueva de Iridium lista; el avance espera a que entre (T-178), pero no podía entrar con tus chats trabajando, y el enjambre quedó lanzado sin tomar nada ni decirlo (a las 20:49 ya había pasado media hora así). Ahora: el enjambre no espera la actualización (entra cuando termina); el cartel muestra «Qué tomaría ahora» antes de lanzar y «Qué le queda por tomar» mientras corre, cosa por cosa, con una tilde o con su porqué (apagado, lo usas, ya trabaja una IA ahí, su frente no dice qué toca, choca, no puede abrir su copia y por qué, es del Núcleo, ya se tomó en 12 horas, el tamaño, cuánto uso pide y cuánto hay), lo que frena a todos y los proyectos que no se miran; y si una IA termina mientras el enjambre mira, mira otra vez (antes tardaba hasta un minuto en enterarse). Se prueba en Q-479. Visto de paso: la copia de Paridad del avance lleva horas con «Queda 1 commit sin juntar» (chocó en 10 archivos) y deja afuera a Paridad y a los frentes que chocan con ella; se resuelve con **Juntar con la IA** en su conversación.
@@ -76,7 +77,7 @@
 - [x] Escribir cómo se abren frentes en cualquier hito y cómo el avance solo toma trabajo de los hitos, frenando en los portones (T-165, D-278)
 - [-] Probar a mano el avance solo con frentes en paralelo (T-157, T-189, Q-405: se mira con el uso)
 - [x] Construirlo: el framework, lo que lee Iridium, su control y el avance solo; la IA abre los frentes y lo cuenta en una línea (D-278, D-327, D-330, PA-I12)
-  - [ ] Probar la ruta de los hitos en un proyecto antes de operación (T-165, Q-480, chico)
+  - [x] Probar la ruta de los hitos en un proyecto antes de operación (T-165, Q-480: todo bien)
 - [x] Que la ventana no pida la conversación de una copia que ya no está (T-225, chico, sola)
 - [x] La UX y el diseño técnico del enjambre: el botón, su tope y la pasada de las ideas (T-197, D-284, D-286)
 - [x] Construir el enjambre (T-197, PA-I10)
@@ -87,6 +88,8 @@
 - [x] Que el enjambre use lo medido desde 2 pasos, mida los que corren a la vez y diga cuánto pide también en el aviso del final (la vista previa ya lo dice, D-329) (T-246, D-328)
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
 - [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
+- [ ] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla (mediano, sola)
+- [ ] Cerrar el frente: el lanzamiento y la versión (chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -108,7 +111,7 @@
 | PA-I9 | Lo que se ve del avance solo en paralelo: la tarjeta, el selector, el aviso y Frenar (T-189) | hecho (sin prueba a mano, Q-405; se mira con el uso) |
 | PA-I10 | El enjambre: **Enjambre**, su tope y la pasada de las ideas (T-197, D-284, D-286; el cartel y lo ya revisado, D-289) | hecho (probado en Q-423) |
 | PA-I11 | El cartel del enjambre con lo que tomaría y por qué no; no espera la actualización; se entera enseguida cuando una termina (D-329) | hecho (probada en Q-479, todo bien) |
-| PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | en curso (hecha; se prueba en Q-480) |
+| PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
 
 ## Log de iteraciones
 ### T-246 — Lo medido desde 2 pasos y los pasos a la vez (2026-12-10, D-328)
@@ -230,5 +233,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Esperar tu prueba de la ruta de los hitos antes de operación (Q-480); con ella, la calidad de PA-I12 y el lanzamiento del frente.
-**Leer antes:** Q-480 en `../../estado.md` › Preguntas abiertas.
+La calidad de PA-I12 (casos raros de la ruta de un hito, teclado y lector de pantalla en el Mapa) y el lanzamiento del frente, con la versión.
+**Leer antes:** `definicion.md` › Parte 6 y PA-I12 en este archivo.

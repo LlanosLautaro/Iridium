@@ -932,6 +932,12 @@ function Hilo({
  * las que trabajan ahora en otro lado (R-194): el chat del proyecto o un frente en paralelo, que se abren con un clic;
  * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás no se eligen.
  */
+/**
+ * La última lista de conversaciones de cada carpeta (R-197): al abrir el reloj se ve enseguida y se pone al día
+ * por detrás, porque buscarlas (sobre todo las de Codex) puede tardar un par de segundos.
+ */
+const listasRecordadas = new Map<string, ConversacionAnterior[]>()
+
 function Anteriores({
   ruta,
   proyecto,
@@ -944,7 +950,21 @@ function Anteriores({
   actual: string | null
   trabajando: boolean
 }) {
-  const [lista, setLista] = useState<ConversacionAnterior[] | null>(null)
+  const [lista, setLista] = useState<ConversacionAnterior[] | null>(() => listasRecordadas.get(ruta) ?? null)
+  const buscar = useCallback(() => {
+    void window.iridium
+      .conversacionesAnteriores(ruta)
+      .then((l) => {
+        listasRecordadas.set(ruta, l)
+        setLista(l)
+      })
+      .catch(() => setLista((antes) => antes ?? []))
+  }, [ruta])
+  // Se busca al abrir el chat, así la primera vez que se toca el reloj ya está.
+  useEffect(() => {
+    setLista(listasRecordadas.get(ruta) ?? null)
+    buscar()
+  }, [ruta, buscar])
   const ponerConversacion = usarEstado((s) => s.ponerConversacion)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
   const fichas = usarEstado((s) => s.fichas)
@@ -979,8 +999,8 @@ function Anteriores({
           : 'Conversaciones anteriores de este proyecto'
       }
       alAbrir={() => {
-        setLista(null)
-        void window.iridium.conversacionesAnteriores(ruta).then(setLista)
+        setLista(listasRecordadas.get(ruta) ?? null)
+        buscar()
       }}
       boton={<Icono nombre="reloj" etiqueta="Conversaciones anteriores" />}
     >
