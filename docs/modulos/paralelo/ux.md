@@ -159,9 +159,9 @@ Puede ir a la vez con Avisos
 ```
 El selector, arriba de la conversación (PZ-8, el menú que ya usan el modelo y Anteriores):
 ```
-┌──────────────────────────────────────────────┐
-│ [Chat del proyecto ▾]  Título…  [Anteriores]  + Nueva  ▶ Continuar
-└──────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│ [Chat del proyecto ▾]  Título…  [Anteriores]  + Nueva  ▶ Continuar │
+└────────────────────────────────────────────────────────────────────┘
    ┌─────────────────────────────────┐
    │ ✓ Chat del proyecto           ● │
    │   En paralelo: Biblioteca     ● │
@@ -294,7 +294,7 @@ Como usuario, quiero que todos mis proyectos avancen ya, sin esperar el horario 
 ```
  Proyectos 12                [▶ Enjambre ahora] [+ Nuevo proyecto]
 
- ┌ Enjambre ahora ─────────────────────────────┐
+ ┌ Enjambre ahora ──────────────────────────────┐
  │ Lanza ya el avance solo en todos tus         │
  │ proyectos, sin esperar a «Cuándo»: …         │
  │ Respeta lo que dejás libre del uso, …        │

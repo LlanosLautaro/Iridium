@@ -139,9 +139,9 @@ Sacar      En la tienda ─→ [Sacar de la tienda] ─→ «¿Sacar Alfa de la 
  ┌─ Lo que sale ────────────────┐  ┌─ Así se ve en la Tienda ───────────────┐
  │ Nombre      [Alfa         ]  │  │ ┌──┐ Alfa                  [Instalar]  │
  │ Descripción [Ordena las …  ] │  │ │◆ │ Ordena las fotos de la cámara …   │
- │ Capturas    ■ ■ ■  [+ Agregar ▾]│ │ └──┘ Versión 1.3.0 · 2 de diciembre   │
+ │ Capturas  ■ ■ ■ [+ Agregar ▾]│  │ └──┘ Versión 1.3.0 · 2 de diciembre    │
  │ Qué cambió  [              ] │  │ ■ ■ ■                                  │
- │ (opcional; no son los commits)│ │ Qué cambió …                           │
+ │ (opcional; no los commits)   │  │ Qué cambió …                           │
  └──────────────────────────────┘  └────────────────────────────────────────┘
  Repaso de privacidad
  ✓ La ficha y qué cambió          sin nada

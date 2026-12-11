@@ -1289,8 +1289,9 @@ Estado: en curso · Frente: Tienda · Fecha: 2026-12-10 · Origen: T-236
 Pedido del usuario el 2026-12-10: un proyecto publicó su app de Android (dejó su APK en .iridium/apk/) y no aparecía en la Tienda de la PC. Va en una sección Android de la misma Tienda, como «Archivada»: no se instala en la PC sino desde Apps del celular, y no sale a internet.
 
 ## T-253 — El control marca dibujos con renglones desparejos
-Estado: pendiente · Fecha: 2026-12-11 · Origen: R-199 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-11 · Origen: R-199 · Tamaño: mediano, sola
 En R-199 el dibujo se veía roto y no era Iridium: la IA de ese proyecto escribió dentro de un marco renglones más anchos o más cortos que su borde (la letra y el alto de línea dibujan bien, comprobado). Pasa también en 6 documentos de este repo. Una regla del control (`core/control/dibujos.ts`): dentro de un marco ┌…┐, cada renglón tiene su borde derecho en la misma columna y el cierre └…┘ también; el aviso dice el renglón. El framework lo dice en «Los dibujos en texto», con su novedad (corregir los dibujos que marque), y se corrigen los de este repo.
+Hecho el 2026-12-11: el control marca el renglón de un dibujo cuyo borde derecho no cae en la columna de su marco (desde que el proyecto se pone al día con la novedad «Los dibujos en texto tienen el marco parejo»); el framework lo dice y se corrigieron los dibujos de este repo (9 documentos, no 6: la primera cuenta no veía los renglones más cortos).
 
 ## T-254 — El enjambre toma los proyectos de una vez
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198

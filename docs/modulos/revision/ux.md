@@ -141,7 +141,7 @@ Abierto ──(la IA lo resuelve y lo cierra, con una línea de lo que hizo)─�
 │  │  Tarjeta › button        │ ← etiqueta del resaltado             │
 │  └──────────────────────────┘                                      │
 │                         ┌──────────────────────────────────────┐   │
-│                         │● Comentando en otra app                  │   │ ← aviso, 2 s
+│                         │● Comentando en Alfa                  │   │ ← aviso, 2 s
 │                         │  Alt+↑ la caja · F8 o Esc para salir │   │
 │                         └──────────────────────────────────────┘   │
 └────────────────────────────────────────────────────────────────────┘
@@ -154,10 +154,10 @@ Abierto ──(la IA lo resuelve y lo cierra, con una línea de lo que hizo)─�
 - Wireframe:
 
 ```
- ┏━━━━━━━━━┓  ┌ Tarjeta › button · Tarjeta.jsx:6 ──── otra app ▾ × ┐
+ ┏━━━━━━━━━┓  ┌ Tarjeta › button · Tarjeta.jsx:6 ───── Alfa ▾ × ┐
  ┃ Guardar ┃  │ > el botón queda muy pegado al título; separalo │
- ┗━━━━━━━━━┛  │                                                 │
-              │ Enter deja · Ctrl+Enter envía   [Enviar ahora] [Dejar] │
+ ┗━━━━━━━━━┛  │ Enter deja · Ctrl+Enter envía                   │
+              │                          [Enviar ahora] [Dejar] │
               └─────────────────────────────────────────────────┘
 ```
 - Se ubica al lado del elemento, del lado donde entra; si no entra, abajo. El elemento elegido queda resaltado mientras la tarjeta está abierta.
@@ -176,8 +176,8 @@ Abierto ──(la IA lo resuelve y lo cierra, con una línea de lo que hizo)─�
 - Wireframe:
 
 ```
-┌──┬─[● otra app ×]──────────────────────────────────────────────────[─ □ ×]┐
-│◆ │ otra app · Hito 7 · I-3                    │ Conversación              │
+┌──┬─[● Alfa ×]──────────────────────────────────────────────────[─ □ ×]┐
+│◆ │ Alfa · Hito 7 · I-3                    │ Conversación              │
 ├──┤────────────────────────────────────────┼───────────────────────────│
 │■ │ Revisión     [Abiertos 3] [Cerrados 12]│ …                         │
 │◈ │ ┌────┐ el botón queda muy pegado al    │                           │
@@ -187,7 +187,7 @@ Abierto ──(la IA lo resuelve y lo cierra, con una línea de lo que hizo)─�
 │3 │ │cap.│ afuera                          │                           │
 │◇ │ └────┘ Menu.tsx:41 · ayer              │                           │
 │▶ │                                        │ [ escribir…             ] │
-└──┴──────────────────── barra de estado ─────────────────────────────────┘
+└──┴──────────────────── barra de estado ───────────────────────────────┘
  ●  Revisión (3 abiertos; el número no va en ámbar: esperan a la IA, no al usuario)
 ```
 - Comentario elegido (reemplaza la lista; **Atrás** vuelve):

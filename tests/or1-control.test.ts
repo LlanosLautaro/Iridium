@@ -441,6 +441,67 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
     expect(r[0]?.texto).toContain('⚙')
   })
 
+  it('un dibujo con renglones más anchos o más cortos que su marco, desde la novedad (T-253, R-199)', () => {
+    const roto = [
+      '# UX',
+      '',
+      '```',
+      '┌──────┬──────┐',
+      '│ Alfa │ Beta │',
+      '│ Gamma, más larga │ x │',
+      '├──────┼──────┤',
+      '│ ok   │ ok   │',
+      '│ corto│ ok │',
+      '└──────┴──────┘',
+      '```',
+      '',
+    ].join('\n')
+    const parejo = [
+      '```',
+      ' ┌ Título ───┐  ┌──┐',
+      ' │ ● ✓ →     │  │◆ │',
+      ' │ ┌───┐     │  └──┘',
+      ' │ │ x │ [Ir]│',
+      ' │ └───┘     │',
+      ' └───────────┘',
+      '```',
+      '',
+      '```',
+      '┌──┐ sin cerrar',
+      'texto suelto que no es del marco',
+      '```',
+      '',
+    ].join('\n')
+    const corto = '```\n┌────┐\n│ ab │\n└───┘\n```\n'
+    const readme = (fecha: string) => ({
+      ruta: 'docs/README.md',
+      texto: `# Docs\n\n**Framework:** ${fecha}\n`,
+    })
+    const documentos = [
+      { ruta: 'docs/04-ux.md', texto: roto },
+      { ruta: 'docs/bien.md', texto: parejo },
+      { ruta: 'docs/cierre.md', texto: corto },
+    ]
+    const dibujos = (r: ReturnType<typeof correrControl>) => r.filter((x) => x.regla === 'dibujos')
+    const al = dibujos(
+      correrControl(
+        archivos({
+          documentos: [readme('2026-12-11 · Los dibujos en texto tienen el marco parejo'), ...documentos],
+        }),
+      ),
+    )
+    expect(al.map((x) => [x.archivo, x.linea])).toEqual([
+      ['docs/04-ux.md', 6],
+      ['docs/cierre.md', 4],
+    ])
+    expect(al[0]?.texto).toContain('renglón 6')
+    expect(al[0]?.texto).toContain('(y 1 renglón más)')
+    // Antes de ponerse al día con la novedad, no se pide.
+    expect(dibujos(correrControl(archivos({ documentos: [readme('2026-12-10'), ...documentos] })))).toEqual(
+      [],
+    )
+  })
+
   it('un comentario anotado: apunta a su T-n y se cierra cuando está hecho (R-12)', () => {
     const r = (n: number, historia: string) => ({
       ruta: `docs/revision/R-${n}.md`,
