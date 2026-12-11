@@ -323,20 +323,22 @@ export async function candidatosDe(
   d: DependenciasCandidatos,
 ): Promise<Candidato[]> {
   const trabajando = new Set(d.enMarcha())
-  const candidatos: Candidato[] = []
-  for (const t of tarjetas) {
-    if (t.archivado || t.framework === null || t.framework === 'viejo') continue
-    if (t.preguntas.respondidas === 0 || trabajando.has(t.ruta)) continue
-    const listas = ((await d.pendientes(t.ruta)) ?? []).filter((p) => p.estado === 'respondida')
-    if (listas.length === 0 || (await d.usadaAfuera(t.ruta))) continue
-    const fechas = await Promise.all(listas.map((p) => d.fechaRespuesta(t.ruta, p.codigo)))
-    const conocidas = fechas.filter((f): f is number => f !== null)
-    candidatos.push({
-      ruta: t.ruta,
-      nombre: t.nombre,
-      preguntas: listas.map((p) => p.codigo),
-      desde: conocidas.length > 0 ? Math.min(...conocidas) : Number.MAX_SAFE_INTEGER,
-    })
-  }
-  return candidatos
+  // Todos a la vez (T-254): de a uno, la lista de conversaciones de cada proyecto sumaba segundos al enjambre.
+  const candidatos = await Promise.all(
+    tarjetas.map(async (t): Promise<Candidato | null> => {
+      if (t.archivado || t.framework === null || t.framework === 'viejo') return null
+      if (t.preguntas.respondidas === 0 || trabajando.has(t.ruta)) return null
+      const listas = ((await d.pendientes(t.ruta)) ?? []).filter((p) => p.estado === 'respondida')
+      if (listas.length === 0 || (await d.usadaAfuera(t.ruta))) return null
+      const fechas = await Promise.all(listas.map((p) => d.fechaRespuesta(t.ruta, p.codigo)))
+      const conocidas = fechas.filter((f): f is number => f !== null)
+      return {
+        ruta: t.ruta,
+        nombre: t.nombre,
+        preguntas: listas.map((p) => p.codigo),
+        desde: conocidas.length > 0 ? Math.min(...conocidas) : Number.MAX_SAFE_INTEGER,
+      }
+    }),
+  )
+  return candidatos.filter((c): c is Candidato => c !== null)
 }

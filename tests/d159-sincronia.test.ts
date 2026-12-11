@@ -53,6 +53,15 @@ describe('reglas de la sincronización', () => {
       'Elegir archivo por archivo',
     )
     expect(motivoAlGuardar('*** Please tell me who you are.')).toContain('no sabe tu nombre')
+    // El aviso de los saltos de línea no tapa el error (T-254, visto en el registro del 2026-12-11).
+    expect(
+      motivoAlGuardar(
+        "warning: in the working copy of 'docs/respuestas/Q-1.md', LF will be replaced by CRLF the next time Git touches it\nerror: pathspec 'x' did not match any file(s) known to git",
+      ),
+    ).toBe("pathspec 'x' did not match any file(s) known to git")
+    expect(motivoAlGuardar("warning: in the working copy of 'a.md', LF will be replaced by CRLF")).toBe(
+      'No se pudo hacer el commit.',
+    )
     const s: SincroniaGit = { cuando: 0, resultado: 'bajado', bajados: 2, motivo: null }
     expect(textoDeSincronia(s, 'GitHub', 'hace 2 min')).toBe('Trajo 2 commits de GitHub hace 2 min')
     expect(textoDeSincronia({ ...s, resultado: 'al-dia' }, 'GitHub', 'recién')).toBe('Revisado recién')

@@ -59,6 +59,8 @@ import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
 const CADA_MS = 60_000
 
+/** Desde cuánto se anota que la vista previa del enjambre tardó en leer los proyectos (T-254). */
+const VISTA_LENTA_MS = 3000
 /** Lo más que espera a que se prepare la copia de un paso (T-230): crearla tarda segundos; más es que se colgó. */
 export const ESPERA_COPIA_MS = 3 * 60_000
 
@@ -229,6 +231,13 @@ export class AvanceSolo {
   private porQueNo: { freno: FrenoEnjambre | null; esperan: EsperaEnjambre[] } | null = null
   /** Cuántas vistas previas se están armando: mientras, los proyectos y las copias se leen como con el enjambre. */
   private previendo = 0
+  /**
+   * El uso de Claude leído en esta vuelta del enjambre (T-254): leerlo abre Claude Code y tarda; entre un paso y el
+   * siguiente de la misma vuelta no cambia (lo que reservan los que acaba de tomar ya se resta aparte).
+   */
+  private usoDeLaVuelta: UsoSuscripcion | null = null
+  /** Cuánto tardó leer los proyectos en esta vuelta (T-254): va al registro con lo que tardó la vuelta. */
+  private filaMs = 0
 
   constructor(private readonly d: DependenciasAvance) {
     this.ahora = d.ahora ?? Date.now
@@ -286,8 +295,20 @@ export class AvanceSolo {
         }
         let tomo = 0
         this.porQueNo = null
+        const desde = Date.now()
+        this.filaMs = 0
+        this.usoDeLaVuelta = null
         // Un paso por vuelta; el tope lo pone `puedeMirar` con «A la vez» del enjambre (y este límite, por las dudas).
-        while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        try {
+          while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        } finally {
+          this.usoDeLaVuelta = null
+        }
+        // Lo que tardó en tomar (T-254): así se ve en el registro si algo lo frena entre uno y otro.
+        if (tomo > 0)
+          this.d.registrar?.(
+            `Avance solo: el enjambre tomó ${tomo} en ${segundos(Date.now() - desde)} (leer los proyectos: ${segundos(this.filaMs)})`,
+          )
         this.enjambreBuscando = false
         this.anotarEspera()
         if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0)
@@ -510,7 +531,9 @@ export class AvanceSolo {
       return this.no(condiciones.enCursoSuyos >= ajuste.aLaVez ? null : 'sin-uso')
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
+    const desdeFila = Date.now()
     const fila = await this.fila(ajuste, this.enjambreDesde)
+    this.filaMs += Date.now() - desdeFila
     const { iaDe, reservasIa, reserva, usoCodex, libreCodex } = await this.medios(
       fila,
       ajuste,
@@ -554,7 +577,9 @@ export class AvanceSolo {
     if (!elegido) return this.no(null, esperan(conocidoLibre))
     let uso: UsoSuscripcion | null = null
     if (iaDe(rutaDe(elegido)) === 'claude') {
-      uso = await this.d.leerUso()
+      // Con el enjambre, una lectura por vuelta (T-254); el avance de siempre toma uno por minuto y lo lee cada vez.
+      uso = this.enjambreDesde !== null && this.usoDeLaVuelta ? this.usoDeLaVuelta : await this.d.leerUso()
+      if (this.enjambreDesde !== null) this.usoDeLaVuelta = uso
       const libre = disponible(uso, ajuste, this.ahora())
       // Sin uso de Claude, todavía puede ir un proyecto con Codex.
       const libreLeido = libre === null || libre <= 0 ? 0 : libre
@@ -636,6 +661,7 @@ export class AvanceSolo {
     this.previendo++
     let fila: Fila
     let afuera: string[]
+    const desde = Date.now()
     try {
       ;[fila, afuera] = await Promise.all([
         this.fila(ajuste, this.enjambreDesde ?? this.ahora(), true),
@@ -644,6 +670,11 @@ export class AvanceSolo {
     } finally {
       this.previendo--
     }
+    // El cartel espera esto para decir qué tomaría (T-254): si tarda, que quede en el registro.
+    if (Date.now() - desde >= VISTA_LENTA_MS)
+      this.d.registrar?.(
+        `Avance solo: el cartel del enjambre tardó ${segundos(Date.now() - desde)} en leer los proyectos`,
+      )
     const { iaDe, reservasIa, reserva, libreCodex } = await this.medios(fila, ajuste, conCodex, esperaCodex)
     const conocido = this.d.usoActual()
     const libreConocido = conocido ? disponible(conocido, ajuste, this.ahora()) : 100
@@ -1082,12 +1113,18 @@ export class AvanceSolo {
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
     const texto = e.tipo === 'bandeja' ? null : enCopia ? `${textoDe(e)} ${LINEA_DEPENDENCIAS}` : textoDe(e)
-    await this.d.arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null).catch((err) => {
-      this.d.registrar?.(
-        `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
-      )
-    })
-    this.d.alCambio?.()
+    const arranque = this.d
+      .arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null)
+      .catch((err) => {
+        this.d.registrar?.(
+          `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
+        )
+      })
+      .then(() => this.d.alCambio?.())
+    // El enjambre no espera a que arranque (T-254): ponerse al día con el remoto y abrir la IA tardan, y el lugar ya
+    // quedó tomado; sigue buscando el siguiente. El avance de siempre toma uno y lo espera.
+    if (this.enjambreDesde === null) await arranque
+    else this.d.alCambio?.()
     return true
   }
 }
@@ -1202,4 +1239,9 @@ export function esperasDe(
     esperan.push({ nombre: p.nombre, motivo, ...(detalle ? { detalle } : {}) })
   }
   return esperan.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+/** Unos milisegundos, en segundos con un decimal: «4.2 s». */
+function segundos(ms: number): string {
+  return `${(ms / 1000).toFixed(1)} s`
 }

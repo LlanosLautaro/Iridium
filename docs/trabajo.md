@@ -1296,8 +1296,9 @@ En R-199 el dibujo se veía roto y no era Iridium: la IA de ese proyecto escribi
 Hecho el 2026-12-11: el control marca el renglón de un dibujo cuyo borde derecho no cae en la columna de su marco (desde que el proyecto se pone al día con la novedad «Los dibujos en texto tienen el marco parejo»); el framework lo dice y se corrigieron los dibujos de este repo (9 documentos, no 6: la primera cuenta no veía los renglones más cortos).
 
 ## T-254 — El enjambre toma los proyectos de una vez
-Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
-Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente (Moon) recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
+Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente proyecto recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
+Hecho el 2026-12-11: el cartel y cada vuelta del enjambre usan la lista de proyectos que Iridium ya tiene al día (antes la releían entera, de 5 a 20 s, dos veces por paso) y leen todos los proyectos a la vez; en una vuelta lee el uso una sola vez y no espera a que cada conversación arranque. El registro anota cuánto tardó cada vuelta y el cartel si pasa de 3 s. Se prueba en Q-492.
 
 ## T-255 — La revisión no pide pasos a un frente descartado
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249

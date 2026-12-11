@@ -1326,9 +1326,16 @@ export function registrarPuente(s: Servicios): Puente {
     return uso.get()
   }
 
+  /**
+   * La lista para el avance solo y el arranque (T-254): la última leída, que la vigilancia del disco pone al día con
+   * cada cambio. Releerla entera tardaba de 5 a 20 s, y el enjambre la pedía dos veces por cada paso que tomaba.
+   */
+  const listaDelAvance = async (): Promise<ListaProyectos> =>
+    ultimaLista?.tipo === 'lista' && raizActual === (await raiz()) ? ultimaLista : listar()
+
   /** Los proyectos con respuestas del usuario sin procesar: los toman el arranque y el avance solo. */
   const candidatosListos = async () => {
-    const lista = await listar()
+    const lista = await listaDelAvance()
     if (lista.tipo !== 'lista') return []
     return candidatosDe(lista.proyectos, {
       enMarcha: () => conversaciones.enMarcha(),
@@ -1388,45 +1395,49 @@ export function registrarPuente(s: Servicios): Puente {
   })
   // Lo que cada proyecto que se puede tocar le da al avance solo: sus pasos `sola` y lo que tiene para revisar (D-193).
   const leerParaElAvance = async () => {
-    const lista = await listar()
+    const lista = await listaDelAvance()
     if (lista.tipo !== 'lista') return []
     const trabajando = new Set(conversaciones.enMarcha())
-    const r: {
+    type Leido = {
       pasos: ReturnType<typeof pasosSolos>
       revision: ReturnType<typeof revisionDe>
       alDia: AlDiaSolo | null
       /** No se leyó: su conversación se usó fuera de Iridium hace poco (la vista previa del enjambre lo dice). */
       afuera?: string
-    }[] = []
-    for (const t of lista.proyectos) {
-      // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
-      // sus frentes a copias aparte (D-287).
-      if (t.archivado || t.framework === null || t.framework === 'viejo') continue
-      if (trabajando.has(t.ruta) && !enjambreActivo()) continue
-      const proyecto = { ruta: t.ruta, nombre: t.nombre }
-      if (await conversaciones.usadaAfuera(t.ruta)) {
-        r.push({
-          pasos: [],
-          revision: { ...proyecto, ideas: [], pasos: [], nucleo: [], sinPasos: [], sinLugar: [] },
-          alDia: null,
-          afuera: t.nombre,
-        })
-        continue
-      }
-      try {
-        const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
-        // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
-        const novedades = t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
-        r.push({
-          pasos: pasosSolos(d, preguntas, proyecto),
-          revision: revisionDe(d, proyecto),
-          alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
-        })
-      } catch {
-        // Un proyecto que no se puede leer no frena a los demás.
-      }
     }
-    return r
+    // Todos los proyectos a la vez (T-254): de a uno, mirar si se usó afuera (la lista de conversaciones, más de medio
+    // segundo con Codex) y leer sus documentos sumaba segundos por proyecto.
+    const leidos = await Promise.all(
+      lista.proyectos.map(async (t): Promise<Leido | null> => {
+        // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
+        // sus frentes a copias aparte (D-287).
+        if (t.archivado || t.framework === null || t.framework === 'viejo') return null
+        if (trabajando.has(t.ruta) && !enjambreActivo()) return null
+        const proyecto = { ruta: t.ruta, nombre: t.nombre }
+        try {
+          if (await conversaciones.usadaAfuera(t.ruta))
+            return {
+              pasos: [],
+              revision: { ...proyecto, ideas: [], pasos: [], nucleo: [], sinPasos: [], sinLugar: [] },
+              alDia: null,
+              afuera: t.nombre,
+            }
+          const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
+          // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
+          const novedades =
+            t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
+          return {
+            pasos: pasosSolos(d, preguntas, proyecto),
+            revision: revisionDe(d, proyecto),
+            alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
+          }
+        } catch {
+          // Un proyecto que no se puede leer no frena a los demás.
+          return null
+        }
+      }),
+    )
+    return leidos.filter((l): l is Leido => l !== null)
   }
   // La fila pide los pasos, las revisiones y ponerse al día a la vez: una sola lectura de los proyectos para las tres.
   // Con el enjambre (o su vista previa) se leen más proyectos: una lectura de sin él no sirve.
