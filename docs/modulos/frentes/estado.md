@@ -45,6 +45,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Elegir en Capacidades si los proyectos nuevos empiezan con el avance solo prendido o apagado (D-220, Q-353)
 - [x] Que el avance solo espere a que Iridium se actualice (T-178, chico)
 - [x] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico)
+- [ ] Que la revisión no le pida pasos a un frente descartado (T-255, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

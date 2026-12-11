@@ -1277,6 +1277,7 @@ Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; harí
 
 ## T-249 — El avance solo espera la respuesta procesada
 Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
+Evaluada el 2026-12-11: chico, del frente Frentes. Lo que lee el avance solo ya distingue «sin responder» de «respondida sin procesar» (`estadoDe` en `core/pendientes.ts`); hace falta que un paso libere su Q-n recién con la respuesta procesada, con una prueba del caso Q-410. Puede ir directo a hacerse una vez aprobada.
 Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
 
 ## T-250 — Lo citado a la vista en el celular
@@ -1297,3 +1298,7 @@ Hecho el 2026-12-11: el control marca el renglón de un dibujo cuyo borde derech
 ## T-254 — El enjambre toma los proyectos de una vez
 Estado: pendiente · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
 Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente (Moon) recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
+
+## T-255 — La revisión no pide pasos a un frente descartado
+Estado: pendiente · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249
+La revisión del avance solo del 2026-12-11 recibió «Pantallas por hito» como frente sin nada por hacer, aunque está descartado (D-331): `estadoDe` en `app/mapa.ts` lee «descartado» como «otro» y `revisionDe` lo suma a `sinPasos`. Un frente descartado, como uno hecho, no tiene que pedir pasos. Arreglo acotado con su prueba.
