@@ -46,6 +46,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Android (T-252): las apps de Android de tus proyectos, debajo de las del catálogo. */
+.ti-android:not(:first-child) {
+  margin-top: var(--esp-5);
+}
 .pie-tienda {
   margin-top: var(--esp-4);
   text-align: right;

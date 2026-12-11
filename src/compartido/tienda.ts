@@ -97,6 +97,29 @@ export function tamanoEnPalabras(bytes: number): string {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
+/**
+ * Una app de Android de tus proyectos, en la Tienda de la PC (T-252): el último APK que dejó su script de armar en
+ * `.iridium/apk/` (`recetas/apk-al-celular.md`). Queda archivada en esta PC: no se instala acá, sino en el celular,
+ * desde Apps (D-333). No sale de la PC ni pasa por el catálogo público.
+ */
+export interface AppAndroidTienda {
+  /** El proyecto (`idDeProyecto`). */
+  id: string
+  /** La carpeta del proyecto, para abrirlo desde la fila. */
+  ruta: string
+  nombre: string
+  inicial: string
+  /** El ícono del proyecto, como lo muestra su tarjeta; null, su inicial. */
+  icono: string | null
+  version: string
+  bytes: number
+}
+
+/** La línea de una app de Android: «Versión 0.1.2 · 35 MB · se instala desde el celular, en Apps». */
+export function lineaDeAndroid(a: Pick<AppAndroidTienda, 'version' | 'bytes'>): string {
+  return `Versión ${a.version} · ${tamanoEnPalabras(a.bytes)} · se instala desde el celular, en Apps`
+}
+
 /** La línea de la versión de la ficha: «Versión 1.3.0 · 2 de diciembre · 84 MB · la publica usuario». */
 export function lineaDeVersion(f: Extract<FichaTiendaVista, { tipo: 'ok' }>, hoy: Date): string {
   const partes: string[] = []

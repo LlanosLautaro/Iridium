@@ -18,6 +18,7 @@ import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
 import type {
+  AppAndroidTienda,
   CapturaElegida,
   DatosFichaTienda,
   EnLaTienda,
@@ -1761,6 +1762,7 @@ export const CANALES = {
   maquetasParaTienda: 'tienda:maquetas',
   agregarCapturaDeMaqueta: 'tienda:captura-de-maqueta',
   proyectoDeAppTienda: 'tienda:proyecto-de-app',
+  appsAndroidTienda: 'tienda:android',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -2200,6 +2202,8 @@ export interface ApiIridium {
   maquetasParaTienda(ruta: string): Promise<MaquetaParaTienda[]>
   /** Suma una captura dibujando una maqueta del diseño del proyecto (`archivo`, relativo a `docs/diseno/`). */
   agregarCapturaDeMaqueta(ruta: string, archivo: string): Promise<CapturaElegida[]>
+  /** Las apps de Android de tus proyectos, archivadas en esta PC (T-252): la sección Android de la Tienda. */
+  appsAndroidTienda(): Promise<AppAndroidTienda[]>
   /** El proyecto de esta PC que publica esa app de la Tienda (Poner al día desde su ficha); null si ninguno. */
   proyectoDeAppTienda(id: string): Promise<string | null>
   /** El orden nuevo de las capturas; las que no están se sacan. */

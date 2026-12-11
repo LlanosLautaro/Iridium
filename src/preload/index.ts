@@ -250,6 +250,7 @@ const api: ApiIridium = {
   agregarCapturaDeMaqueta: (ruta, archivo) =>
     ipcRenderer.invoke(CANALES.agregarCapturaDeMaqueta, ruta, archivo),
   proyectoDeAppTienda: (id) => ipcRenderer.invoke(CANALES.proyectoDeAppTienda, id),
+  appsAndroidTienda: () => ipcRenderer.invoke(CANALES.appsAndroidTienda),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),
   tipoProyecto: (ruta, tipo) => ipcRenderer.invoke(CANALES.tipoProyecto, ruta, tipo),

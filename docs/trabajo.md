@@ -1279,3 +1279,7 @@ Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponde
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-10 · Origen: T-222
 La pregunta en el celular muestra los sitios citados con su vista previa y las maquetas por su nombre, sin la miniatura (propuesta-lo-que-cita.md › Qué se muestra). En la PC ya está (PR-I2).
 Hecho el 2026-12-10 (PR-I3): en el celular, debajo de «Mostrar detalles», las maquetas citadas por su nombre y los sitios con la misma vista previa que la PC ya guardó; tocar un sitio lo abre en el navegador. App 0.9.0; se prueba en Q-482.
+
+## T-252 — Android en la Tienda de la PC
+Estado: en curso · Frente: Tienda · Fecha: 2026-12-10 · Origen: T-236
+Pedido del usuario el 2026-12-10: un proyecto publicó su app de Android (dejó su APK en .iridium/apk/) y no aparecía en la Tienda de la PC. Va en una sección Android de la misma Tienda, como «Archivada»: no se instala en la PC sino desde Apps del celular, y no sale a internet.

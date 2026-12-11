@@ -5,15 +5,18 @@
 // como `data:` desde el proceso principal (la ventana no carga nada de internet).
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import {
+  type AppAndroidTienda,
   type AppTienda,
   estaInstalando,
   type FichaTiendaVista,
   inicialDe,
   type LecturaTienda,
+  lineaDeAndroid,
   lineaDeVersion,
   pieDeLaTienda,
   textoDeInstalando,
 } from '../../../compartido/tienda'
+import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -72,13 +75,51 @@ function SenalApp({ id, estado }: { id: string; estado: AppTienda['estado'] }) {
   return null
 }
 
+/**
+ * Android (T-252): las apps de Android de tus proyectos, archivadas en esta PC. No se instalan acá: el celular las
+ * instala desde Apps (D-333). Un clic abre el proyecto que la arma.
+ */
+function Android({ apps }: { apps: AppAndroidTienda[] }) {
+  if (apps.length === 0) return null
+  return (
+    <section className="bloque ti-android" aria-label="Android">
+      <h2 className="bloque-titulo">
+        Android <span className="cuenta">{apps.length}</span>
+      </h2>
+      <div className="filas con-lineas">
+        {apps.map((a) => (
+          <button
+            key={a.id}
+            type="button"
+            className="fila con-detalle ti-fila"
+            data-android={a.id}
+            title={`Abrir el proyecto ${a.nombre}`}
+            onClick={() => usarEstado.getState().abrirProyecto(a.ruta)}
+          >
+            <span className={`icono-app${a.icono ? '' : ' inicial'}`} aria-hidden="true">
+              {a.icono ? <img src={a.icono} alt="" /> : a.inicial}
+            </span>
+            <span className="principal-fila">
+              <span className="titulo-fila">{a.nombre}</span>
+              <span className="detalle">{lineaDeAndroid(a)}</span>
+            </span>
+            <span className="senal">Archivada</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function Lista({
   lectura,
+  android,
   reintentar,
   abrir,
   desde,
 }: {
   lectura: LecturaTienda | null
+  android: AppAndroidTienda[]
   reintentar: () => void
   abrir: (a: AppTienda) => void
   desde: string | null
@@ -125,6 +166,7 @@ function Lista({
                 </button>
               </div>
             </div>
+            <Android apps={android} />
           </div>
         </div>
       </section>
@@ -135,9 +177,9 @@ function Lista({
       <Cabecera
         titulo="Tienda"
         nivel={1}
-        cuenta={lectura.apps.length}
+        cuenta={lectura.apps.length + android.length}
         vacia={
-          lectura.apps.length === 0 ? (
+          lectura.apps.length === 0 && android.length === 0 ? (
             <>
               Acá van las apps hechas con Iridium. Todavía no hay ninguna.
               {lectura.esDueno && (
@@ -172,6 +214,7 @@ function Lista({
               ))}
             </div>
           )}
+          <Android apps={android} />
           {pie && (
             <p className="pie-tienda" role="status">
               {pie}
@@ -638,11 +681,16 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
 
 export function Tienda() {
   const [lectura, setLectura] = useState<LecturaTienda | null>(null)
+  const [android, setAndroid] = useState<AppAndroidTienda[]>([])
   const [abierta, setAbierta] = useState<AppTienda | null>(null)
   // La app que se acaba de cerrar: su fila recibe el foco al volver.
   const [desde, setDesde] = useState<string | null>(null)
   const leer = useCallback(() => {
     setLectura(null)
+    window.iridium
+      .appsAndroidTienda()
+      .then(setAndroid)
+      .catch(() => setAndroid([]))
     window.iridium
       .tienda()
       .then(setLectura)
@@ -665,5 +713,5 @@ export function Tienda() {
         }}
       />
     )
-  return <Lista lectura={lectura} reintentar={leer} abrir={setAbierta} desde={desde} />
+  return <Lista lectura={lectura} android={android} reintentar={leer} abrir={setAbierta} desde={desde} />
 }

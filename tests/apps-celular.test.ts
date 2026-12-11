@@ -2,6 +2,7 @@
 // (`apk.json` y el APK), cómo lo lee la PC (un `apk.json` roto o un APK que falta no se ofrecen; la huella la saca la
 // PC), qué dice el control y el servidor de verdad en un puerto libre: la lista y el APK, solo con la clave del celular
 // emparejado, sin los proyectos archivados ni la app del celular misma. Y qué botón lleva cada app en el celular.
+// T-252: las mismas apps, archivadas en la sección Android de la Tienda de la PC.
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -10,7 +11,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { archivoDeApp, queHacer, tamanoALaVista } from '../movil/src/apps'
 import type { AppDeProyecto, AppsCelular } from '../src/compartido/celular'
 import type { TarjetaProyecto } from '../src/compartido/puente'
+import { lineaDeAndroid } from '../src/compartido/tienda'
 import { leerArchivosControl } from '../src/main/app/control'
+import { appsAndroid } from '../src/main/app/tienda'
 import { leerFichaApk, problemasDeApk } from '../src/main/core/apk-proyecto'
 import { idDeProyecto } from '../src/main/core/celular'
 import { correrControl } from '../src/main/core/control'
@@ -270,5 +273,39 @@ describe('qué botón lleva cada app en el celular', () => {
     expect(archivoDeApp(app)).toMatch(/^[a-z0-9-]{1,40}\.apk$/)
     expect(tamanoALaVista(app.bytes)).toBe('12 MB')
     expect(tamanoALaVista(850 * 1024)).toBe('850 KB')
+  })
+})
+
+describe('la sección Android de la Tienda de la PC (T-252)', () => {
+  it('lista por nombre las apps de Android de tus proyectos, sin archivados, rotos ni la app del celular', async () => {
+    await dejarApk('Gamma', { version: '0.1.2' })
+    await dejarApk('Alfa')
+    await dejarApk('Delta')
+    await dejarApk('Iridium', { paquete: 'ar.iridium.movil' })
+    await dejarApk('Beta', { ficha: '{ roto' })
+    const tarjetas = [
+      tarjeta('Gamma', { icono: 'iridium-icono://gamma' }),
+      tarjeta('Alfa'),
+      tarjeta('Beta'),
+      tarjeta('Delta', { archivado: true }),
+      tarjeta('Iridium'),
+      tarjeta('Epsilon'),
+    ]
+    const apps = await appsAndroid(tarjetas, lectorApks())
+    expect(apps.map((a) => a.nombre)).toEqual(['Alfa', 'Gamma'])
+    expect(apps[1]).toEqual({
+      id: idDeProyecto(join(base, 'Gamma')),
+      ruta: join(base, 'Gamma'),
+      nombre: 'Gamma',
+      inicial: 'Ga',
+      icono: 'iridium-icono://gamma',
+      version: '0.1.2',
+      bytes: APK.length,
+    })
+    expect(lineaDeAndroid(apps[1]!)).toBe('Versión 0.1.2 · 200 KB · se instala desde el celular, en Apps')
+  })
+
+  it('sin APK en ningún proyecto, la sección no tiene nada que mostrar', async () => {
+    expect(await appsAndroid([tarjeta('Alfa'), tarjeta('Beta')], lectorApks())).toEqual([])
   })
 })

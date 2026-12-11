@@ -171,6 +171,49 @@ test('sin internet y sin nada visto, el aviso con Reintentar', async () => {
   await expect(tienda.locator('.fila[data-app]')).toHaveCount(2)
 })
 
+/** Lo que deja el script de armar de una app de Android en `.iridium/apk/` (`recetas/apk-al-celular.md`). */
+async function dejarApk(proyecto: string, version: string) {
+  const carpeta = join(raiz, proyecto, '.iridium', 'apk')
+  await mkdir(carpeta, { recursive: true })
+  const archivo = `${proyecto}-${version}.apk`
+  await writeFile(join(carpeta, archivo), Buffer.alloc(3 * 1024 * 1024, 7))
+  await writeFile(
+    join(carpeta, 'apk.json'),
+    JSON.stringify({ paquete: `ar.${proyecto.toLowerCase()}.app`, version, codigo: 102, archivo }),
+  )
+}
+
+test('Android: las apps de Android de tus proyectos, archivadas, también sin internet (T-252)', async () => {
+  await mkdir(join(raiz, 'Gamma'), { recursive: true })
+  await writeFile(join(raiz, 'Gamma', '.proyecto.json'), ficha)
+  await dejarApk('Gamma', '0.1.2')
+  await writeFile(join(muestra, 'sin-internet'), '')
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  // Sin internet el catálogo no se ve, pero lo de Android está en esta PC.
+  await expect(tienda.getByRole('alert')).toContainText('sin internet')
+  const android = tienda.getByRole('region', { name: 'Android' })
+  await expect(android.getByRole('heading', { name: /Android/ })).toContainText('1')
+  const fila = android.locator('.fila[data-android]')
+  await expect(fila).toHaveCount(1)
+  await expect(fila).toContainText('Gamma')
+  await expect(fila).toContainText('Versión 0.1.2 · 3 MB · se instala desde el celular, en Apps')
+  await expect(fila).toContainText('Archivada')
+
+  // Con el catálogo de vuelta, Android va debajo de las apps de la Tienda.
+  await rm(join(muestra, 'sin-internet'))
+  await tienda.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(tienda.locator('.fila[data-app]')).toHaveCount(2)
+  await expect(tienda.getByRole('heading', { name: /^Tienda/ })).toContainText('3')
+  await expect(android.locator('.fila[data-android]')).toHaveCount(1)
+  await win.screenshot({ path: 'test-results/tienda-android.png' })
+
+  // Un clic abre el proyecto que la arma.
+  await android.locator('.fila[data-android]').click()
+  await expect(win.getByRole('region', { name: 'Tienda' })).toHaveCount(0)
+})
+
 test('Instalar: en qué va, Instalada y Abrir', async () => {
   const exe = join(local, 'Programs', 'Alfa', 'Alfa.exe')
   await rm(exe)

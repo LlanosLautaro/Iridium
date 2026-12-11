@@ -109,7 +109,7 @@ import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
 import { SubidaDeRespuestas } from '../app/subida'
-import { instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
+import { appsAndroid, instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
@@ -736,14 +736,16 @@ export function registrarPuente(s: Servicios): Puente {
     const ideas = enDisco.rutas.ideas
     return ideas ? lugarDeSueltas(ideas) : null
   }
+  // El último APK de cada proyecto (T-236), con su memoria de huellas: lo leen el celular y la Tienda (T-252).
+  const apks = lectorApks()
   // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
   const certificadoCelular = s.celular?.certificado ?? ''
   const celular = s.celular
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
         app: archivoAppCelular(s.celular.app),
-        // El último APK de cada proyecto, para Apps en el celular (T-236).
-        apks: lectorApks(),
+        // El último APK de cada proyecto, para Apps en el celular (T-236); el mismo que lee la Tienda (T-252).
+        apks,
         certificado: () => certificadoDeLaPc(certificadoCelular, (t) => s.registro.escribir(t)),
         red: s.celular.red,
         puerto: s.celular.puerto,
@@ -2427,6 +2429,12 @@ export function registrarPuente(s: Servicios): Puente {
       r.tipo === 'ok' ? `Tienda: se sacó ${idApp}` : `Tienda: no se sacó ${idApp}: ${r.motivo}`,
     )
     return r
+  })
+  // La sección Android de la Tienda (T-252): las apps de Android de tus proyectos, archivadas en esta PC. No sale nada
+  // a internet: son los APK que cada proyecto dejó en `.iridium/apk/`, los mismos que el celular ve en Apps.
+  ipcMain.handle(CANALES.appsAndroidTienda, async () => {
+    const lista = ultimaLista ?? (await listar())
+    return lista.tipo === 'lista' ? appsAndroid(lista.proyectos, apks) : []
   })
   // Poner al día desde el `…` de la ficha: el proyecto de esta PC que publica esa app (solo para el dueño).
   ipcMain.handle(CANALES.proyectoDeAppTienda, async (_, id: unknown) => {

@@ -256,6 +256,7 @@
 | D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
 | D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
 | D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
+| D-334 | 2026-12-10 | Tienda | 10 | Las apps de Android de tus proyectos se ven en la Tienda de la PC, archivadas | vigente |
 
 ---
 
@@ -5703,3 +5704,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Reusa lo probado de AN-I4 (bajar cifrado, comprobar la huella, el instalador de Android) y deja a cada proyecto un contrato mínimo y revisable. Nada sale a internet: es lo privado de T-237.
 
 **Consecuencias:** Formato nuevo del framework: va con su lector (infra/apk-proyectos.ts), el control (regla apk), sus pruebas, la receta y su novedad. La app del celular cambia su parte nativa (0.10.0): hay que actualizarla. Cada proyecto firma siempre con la misma firma; si la pierde, hay que desinstalar. Iridium todavía no arma el APK solo con cada commit: lo corre la IA al cerrar cada iteración.
+
+## D-334 — Las apps de Android de tus proyectos se ven en la Tienda de la PC, archivadas
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió el 2026-12-10 que la app de Android que publicó un proyecto (su APK en .iridium/apk/, D-333) aparezca en la Tienda de Iridium de escritorio, «archivada», en una sección Android. Hasta ahora la Tienda de la PC solo mostraba el catálogo público y los APK solo los veía el celular, en Apps.
+
+**Decisión:** La Tienda suma, debajo de las apps del catálogo, un bloque «Android» con las apps de Android de los proyectos sin archivar (las mismas que ofrece Apps del celular, sin la app de Iridium del celular): nombre, versión, tamaño, «se instala desde el celular, en Apps» y la señal «Archivada». Un clic abre el proyecto que la arma. Se ve también sin internet y aunque el catálogo falle, porque todo es de esta PC.
+
+**Motivo:** Es lo que pidió el usuario y no toca lo público: no sale nada a internet ni pasa por el catálogo, así que no depende de Q-484 (dónde viven los instaladores públicos).
+
+**Consecuencias:** La cuenta de la Tienda suma las de Android. Si en Q-484 la Tienda pública acepta apps de celular, una app publicada se vería en el catálogo y además archivada en Android en la PC que la arma: habría que decidir si se juntan (como «La armas en esta PC»).
