@@ -14,7 +14,7 @@
 | 4. UX | hecho (rehecha como guía con Q-388, D-269; aprobada en Q-424; con los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (el Globo de guía, PZ-18, con DE-I1) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (las tres iteraciones hechas; DE-I2 probada en Q-461, DE-I3 se prueba en Q-475) | este archivo |
+| 7. Construcción | en curso (las tres iteraciones hechas; DE-I2 probada en Q-461, DE-I3 comprobada por el evaluador en Q-475; falta T-269) | este archivo |
 | 8. Calidad | hecho (2026-12-09, › Calidad) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -65,8 +65,9 @@
 - [x] DE-I2: la versión grabada, los cortes y retomar; Borrar en el cuadro final ya está (R-180) (T-82, grande, sola)
 - [x] Probar la versión grabada, los cortes y retomar (T-82, Q-461: todo bien)
 - [x] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82)
-- [ ] Probar Capacidades › Demo y Borrar desde la tarjeta (T-82, Q-475, chico)
-- [ ] Lanzamiento: cerrar el frente con la versión nueva (D-182, el número del medio con tu ok) (T-82, Q-475, chico, sola)
+- [x] Probar Capacidades › Demo y Borrar desde la tarjeta (T-82; la comprobó el evaluador; la pastilla cortada va en T-269)
+- [ ] Que la pastilla «demo» de la tarjeta se lea entera (T-269, chico, sola)
+- [ ] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, chico, sola)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
 ## Cambios requeridos en documentos generales
@@ -82,12 +83,13 @@
 |---|---|---|
 | DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | hecha (2026-12-07), probada en Q-448 |
 | DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | hecha (2026-12-08), probada en Q-461 |
-| DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | hecha (2026-12-09), se prueba en Q-475 |
+| DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | hecha (2026-12-09), comprobada por el evaluador (Q-475, `evidencia/Q-475.md`) |
 
 ## Log de iteraciones
 - **DE-I1 (2026-12-07):** `core/demo.ts` (el modelo y la máquina de pasos), `infra/demo.ts` (`demo.json`), `app/demo.ts` (adoptar, mirar, avanzar, Abrir la página), la marca `demo` en la ficha (lector, `referencias/ficha.md`, `SKILL.md` y el control), el cartel, el globo (PZ-18), el cuadro final, la fila de Capacidades y las marcas `data-demo`; la IA falsa de la demo (`motor/demo-falsa.ts`). Pruebas: `tests/demo.test.ts` (16) y `tests/e2e/de1-demo.spec.ts` (3).
 - **DE-I2 (2026-12-08):** `motor/grabado.ts` (el guion de la panadería, `paginaPanaderia`, el motor grabado y `conGrabada`), `frases` y `sinDisparadores` en el motor falso, la grabada sin esperar la sesión de Claude (`app/conversacion.ts`), los cortes, el reloj, `demoGrabada`, `demoReintentar` y `demoEsperar` (`app/demo.ts`, `core/demo.ts`), `modo` en `demo.json`, el globo cortado (PZ-18), `RetomarDemo.tsx`, Ver la versión grabada en el cartel y en Capacidades, y «Versión grabada» en el selector de modelo. Pruebas: `tests/demo.test.ts` (28) y `tests/e2e/de2-demo.spec.ts` (4).
 - **DE-I3 (2026-12-09):** `MenuModeloDemo.tsx` (Cambiar, compartido por el cartel y Capacidades), la fila Demo con el modelo elegido, Seguir y Empezar de nuevo; `demo.empezar` deja el proyecto grabado anterior con el modelo de siempre; `demo.eliminado` (Eliminar en el puente: la demo termina, y se olvidan la sesión y el modelo del proyecto borrado); Borrar el proyecto de la demo en el menú de la tarjeta y su confirmación; el globo escondido con un cuadro abierto (`useTapado`); la pastilla «demo» sin cortarse; al abrir, una demo sin su carpeta termina. Pruebas: `tests/demo.test.ts` (31) y `tests/e2e/de3-demo.spec.ts` (2).
+- Q-475 cerrada por el evaluador el 2026-12-13 (evidencia/Q-475.md): seis de siete andan; la pastilla «demo» se corta en la tarjeta, va en T-269.
 
 ## Calidad (paso 8, 2026-12-09, el avance solo)
 **Historias.** Cada entrada y salida de `ux.md` › Puntos de entrada y salida tiene su prueba con la app abierta: el cartel y Ahora no, Capacidades (Ver la demo, Cambiar, Seguir, Empezar de nuevo), retomar, Saltar y Terminar con Borrar o Quedármelo, y Borrar desde la tarjeta (`de1`, `de2` y `de3-demo.spec.ts`, 10 en total, con la marca de cada globo); los cortes, «tardando» y la grabada en `de2` y `tests/demo.test.ts`.
@@ -106,18 +108,6 @@
 
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
-## Preguntas abiertas
-- **Q-475 — Prueba Ajustes › Capacidades › Demo y Borrar desde la tarjeta**
-  Tipo: prueba · Frente: Demo
-  Contexto: DE-I3, en `modulos/demo/estado.md` › En qué estamos ahora. Con Iridium al día, en Ajustes › Capacidades › Demo. Gasta casi nada si dejas Haiku; la versión grabada no gasta.
-  - [ ] Cambiar en la fila Demo muestra los modelos con lo que gasta cada uno, y la fila dice el elegido
-  - [ ] Ver la demo cierra Ajustes y la guía empieza en Proyectos con ese modelo
-  - [ ] Con la demo a medio hacer, la fila dice en qué paso vas, con Seguir con la demo y Empezar de nuevo
-  - [ ] Empezar de nuevo vuelve al primer globo y el proyecto de antes queda en Proyectos con su marca «demo»
-  - [ ] Con Ajustes abierto, el globo de la demo no queda encima
-  - [ ] La pastilla «demo» de la tarjeta se lee entera
-  - [ ] Clic derecho en la tarjeta del proyecto de la demo › Borrar el proyecto de la demo…: el cuadro dice que la demo termina; con Borrar va a la papelera y el globo desaparece
-
 ## Próximo paso
-Probar Capacidades con Borrar desde la tarjeta (Q-475; la versión grabada, bien en Q-461); con eso, el lanzamiento: cerrar el frente con la versión nueva (D-182) y pasar T-82 a hecho.
-**Leer antes:** `modulos/demo/estado.md` › Calidad y `respuestas/Q-475.md` cuando esté.
+Que la pastilla «demo» de la tarjeta se lea entera (T-269, va sola; Q-475 la cerró el evaluador); con eso, el lanzamiento: cerrar el frente con la versión nueva (D-182) y pasar T-82 a hecho.
+**Leer antes:** `evidencia/Q-475.md` y `trabajo.md` › T-269.

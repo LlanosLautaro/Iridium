@@ -63,7 +63,7 @@ Las pruebas escritas antes del evaluador, o sin él, se le pasan juntas una vez,
    - `[x]`: la casilla sale de la prueba, que suma ``Comprobado: `evidencia/Q-n.md` ``.
    - `[ ]`: en esta pasada no se arregla. Va a un `T-n` `pendiente` de su frente, con la `Q-n` en su `Origen:` y lo que pasó, y la casilla sale de la prueba: el usuario no tiene que encontrar lo que ya se sabe roto; cuando el `T-n` se haga, lleva su propia prueba.
    - `[-]`: queda en la prueba.
-   - **Sin casillas, se cierra:** sale de «Preguntas abiertas» y lo que esperaba (el paso de la ruta, la iteración, el frente, el `T-n`) se cierra como si el usuario la hubiera aprobado, con una línea en su log: `Q-466 cerrada por el evaluador el AAAA-MM-DD (evidencia/Q-466.md)`.
+   - **Sin casillas, se cierra:** sale de «Preguntas abiertas» y lo que esperaba (el paso de la ruta, la iteración, el frente, el `T-n`) se cierra como si el usuario la hubiera aprobado, con una línea en su log: `Q-466 cerrada por el evaluador el AAAA-MM-DD (evidencia/Q-466.md)`. La ruta puede seguir nombrándola en su paso `[x]`: su informe alcanza para el control. Un paso `[ ]` que la nombraba deja de nombrarla (ya no espera nada).
 5. **Lo que se cuenta:** una línea en «En qué estamos ahora» con cuántas se cerraron, cuántas quedan (y por qué son del usuario) y qué falló, con sus `T-n`; y lo mismo en el Próximo paso, donde se nombran las pruebas que esperan.
 
 Sin forma de abrir la app sin ocupar la pantalla del usuario (no tiene pruebas automáticas que la abran), no hay recorrida: decilo y las pruebas quedan como están.

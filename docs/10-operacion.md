@@ -96,6 +96,8 @@ Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido 
 
 **2026-12-11, cómo se dirige un proyecto con agentes** (pedido del usuario): `research/desarrollo-con-agentes-2026.md` con lo último de Anthropic, OpenAI, Google y NN/g. Se cae el dibujo estático de la UX, no sus decisiones; el evaluador aparte y la persona solo donde hace falta juicio. De 108 pruebas (Q-300 a Q-489), 92 pasaron enteras. Respuestas: Q-472 y Q-485 anduvieron, Q-489 → D-339. Decisiones: Q-490 (maquetas en gris desde el hito 4) y Q-491 (un evaluador antes de la Bandeja).
 
+**2026-12-13, Q-478 cerrada por el evaluador** (evidencia/Q-478.md): la pestaña y el reloj con frentes en paralelo (R-194, R-195), las cuatro casillas andan.
+
 **2026-12-11, tus respuestas:** anduvieron la ruta de los hitos antes de operación (Q-480, T-165 hecho), Apps en el celular (Q-483, T-236 hecho), el celular de vuelta con la PC (Q-488) y los subagentes a la vista (Q-376); el modelo preferido, aprobado provisionalmente (Q-474). Elegiste: un repo público solo de instaladores para la Tienda (Q-484, D-335; lo público, T-237, va solo en su ruta), y la mascota de Iridium o la tuya dibujada por la IA (D-336), en el turno del chat (D-337); la definición de Mascotas va sola.
 
 **2026-12-11, «Tu PC no responde» en el celular:** la PC escucha bien y llega al celular por la red, pero ningún pedido del celular le llegó (quizás la actualización de Android le sacó el permiso de red local); además se quitó el celular a las 00:26. El registro de la PC ahora anota cada conexión del celular y si corta el cifrado. Probado en Q-488: con el permiso de red local y emparejado de nuevo, anduvo.

@@ -93,9 +93,9 @@
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
 - [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
 - [x] Que el enjambre tome de una vez todo lo que entra: medir qué lo frena entre uno y otro (T-254, R-198)
-  - [ ] Probar el enjambre que toma de una vez (Q-492, chico)
+  - [ ] Probar el enjambre que toma de una vez: si es más rápido que ir proyecto por proyecto (Q-492, chico)
 - [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
-  - [ ] Probar el enjambre sin frenos de más (Q-493, chico)
+  - [x] Probar el enjambre sin frenos de más (la comprobó el evaluador)
 - [x] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla
 - [x] Cerrar el frente: el lanzamiento y la versión (1.12.0)
 
@@ -122,6 +122,7 @@
 | PA-I12 | La ruta de los hitos y los frentes antes de operación: el framework, el Mapa, el avance solo, la revisión y el control (T-165, D-330) | hecho (probada en Q-480, todo bien) |
 
 ## Log de iteraciones
+- Q-493 cerrada por el evaluador el 2026-12-13 (evidencia/Q-493.md). Q-492: el cartel y Lanzar los comprobó el evaluador (evidencia/Q-492.md); queda tu juicio de si es más rápido.
 ### T-254 — El enjambre toma de una vez (2026-12-11, R-198)
 - **Medido en el registro:** el 2026-12-11 no hubo «enjambre lanzado»; la lista de proyectos tardó 19,7 s al abrir y de 5 a 9,5 s después. `vista()` y cada `tomar()` pedían `listar()` dos veces (la Bandeja y los pasos), y `leerParaElAvance` y `candidatosDe` iban de a un proyecto (con `usadaAfuera`, la lista de conversaciones). Cada `tomar()` del enjambre leía el uso y esperaba `arrancar` (`sincronia.alDia` y abrir la IA).
 - **Hecho:** `listaDelAvance` (`ipc/puente.ts`) usa `ultimaLista`, que la vigilancia pone al día; `leerParaElAvance` y `candidatosDe` leen todos a la vez sin cambiar el orden. `AvanceSolo`: `usoDeLaVuelta` (una lectura por vuelta del enjambre), el enjambre no espera `arrancar` (el avance de siempre sí), y anota «el enjambre tomó N en X s (leer los proyectos: Y s)» y la vista previa de 3 s o más. `motivoAlGuardar` salta las líneas `warning:` y `hint:` de git.
@@ -262,5 +263,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Frente cerrado (2026-12-13, 1.12.0). Quedan tus pruebas del enjambre (Q-492, Q-493); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
+Frente cerrado (2026-12-13, 1.12.0). Queda tu prueba del enjambre (Q-492, si es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
 **Leer antes:** nada.

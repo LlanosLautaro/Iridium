@@ -70,6 +70,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] El turno de la PC también con Codex (T-234)
 - [x] Leer otra conversación mientras la IA trabaja (T-256, R-200)
 - [ ] Probar leer otra conversación mientras la IA trabaja (Q-501, chico)
+- [ ] La cuenta de tokens del turno a la vista mientras la IA trabaja (T-270, R-205, mediano, sola)
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
 - [ ] La UX y el diseño técnico de /consulta: la marca en la conversación, Terminar la consulta y el freno fuera de `docs/` (T-120, T-133, Q-502, mediano)
 - [ ] Construir /consulta, con Claude y con Codex (T-120, T-133, Q-502, grande)

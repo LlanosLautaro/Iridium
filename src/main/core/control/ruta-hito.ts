@@ -39,6 +39,7 @@ export const reglaRutaHito: Regla = (a) => {
     a.estados.map((e) => e.texto),
     a.trabajo,
     a.respuestas,
+    a.evidencia,
   )
   // Las preguntas sin responder: las que están en algún `estado.md` y no tienen respuesta.
   const abiertas = new Set(

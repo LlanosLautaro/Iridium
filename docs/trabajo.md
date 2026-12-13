@@ -1366,4 +1366,19 @@ Ronda de UX 4: con la ventana angosta (1024) y nueve frentes con preguntas, los 
 Hecho el 2026-12-13: con muchos frentes, los filtros de la Bandeja quedan en un renglón; la rueda del mouse los corre de costado, el lado con más filtros escondidos se desvanece y el elegido queda a la vista también al volver al proyecto. Es una variante de la pieza Filtros (PZ-6, «en una línea»), con su prueba en `tests/e2e/or2-bandeja.spec.ts`.
 
 ## T-267 — Avanzar en el frente de agentes y luego en el de Android, para acelerar la velocidad de desarrollo en general. En el de Android no puedo escribir mensajes a la IA aún
-Estado: nueva · Idea: usuario · Fecha: 2026-12-13
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-13
+
+## T-268 — El selector del avance solo muestra el preferido
+Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: Q-474
+El evaluador (evidencia/Q-474.md): «Trabaja con» dice «el preferido (Ajustes › IA)», pero en la conversación que abre el avance solo el selector de abajo muestra el modelo elegido antes en el chat (Haiku) y no el preferido (Opus). Que el selector muestre con qué trabaja de verdad esa conversación.
+
+## T-269 — La pastilla «demo» se corta en la tarjeta
+Estado: pendiente · Frente: Demo · Fecha: 2026-12-13 · Origen: Q-475
+El evaluador (evidencia/Q-475.md): en la tarjeta de «Proyecto de demo», con la ventana a 1440 × 900, la pastilla dice «de…». Tiene que leerse entera.
+
+## T-270 — La cuenta de tokens mientras la IA trabaja
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-13 · Origen: R-205
+Tu R-205: la cuenta de tokens del turno se ve recién al final. Mostrarla lo antes posible y que suba mientras la IA trabaja, en el pie del cuadro de escribir (al lado del modelo y Detener).
+
+## T-271 — sobre el evaluador... no es que saque solo casillas, es que saque los pendientes que pueda sacar
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-13

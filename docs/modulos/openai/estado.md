@@ -52,7 +52,8 @@
 - [x] Probar Codex en la PC sin Claude (Q-459)
 - [x] El uso de Codex en la barra de abajo, al lado del de Claude, y Claude sin sesión en gris si Codex trabaja (R-185, R-186)
 - [x] Un proveedor y un modelo preferido de cada uno en Ajustes, para el avance solo y los chats nuevos (T-229, R-184, D-326)
-- [x] Probar el modelo preferido (Q-474, provisional)
+- [x] Probar el modelo preferido (Q-474; la comprobó el evaluador; el selector del avance solo va en T-268)
+  - [ ] Que el selector de la conversación del avance solo muestre el modelo preferido (T-268, chico, sola)
 - [x] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264)
 - [ ] Probar que Codex usa la PC desde tu Iridium (Q-504)
 
@@ -71,6 +72,8 @@
 | OA-I4 | Calidad | hecha |
 
 ## Log de iteraciones
+
+- Q-474 cerrada por el evaluador el 2026-12-13 (evidencia/Q-474.md): tres de cuatro andan; en la conversación del avance solo el selector muestra el modelo del chat, no el preferido (T-268).
 
 ### OA-I1 — Chatear con Codex en un proyecto
 **Leer antes:** `diseno-tecnico.md`; `../../research/codex-app-server.md`.

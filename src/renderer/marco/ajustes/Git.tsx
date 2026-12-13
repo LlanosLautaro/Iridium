@@ -41,9 +41,10 @@ export function Git({ cambiar }: PropsSeccion) {
   return (
     <>
       <p className="expl intro-git">
-        Cada commit sube solo y lo de la otra PC baja solo; si las dos tienen commits distintos, se juntan
-        cuando no tocan las mismas líneas. Los cambios sin commit no se suben. Solo los proyectos que están en
-        GitHub (u otro remoto). Mientras la IA trabaja en un proyecto, espera a que termine.
+        Sincronización automática con GitHub: cada commit sube solo y lo nuevo de GitHub baja solo. Si hay
+        cambios de los dos lados, se juntan cuando no tocan las mismas líneas. Los cambios sin commit no se
+        suben. Solo los proyectos que están en GitHub (u otro remoto). Mientras la IA trabaja en un proyecto,
+        espera a que termine.
       </p>
       {sincronias === null && <p className="expl">Leyendo…</p>}
       {sincronias !== null && filas.length === 0 && (
