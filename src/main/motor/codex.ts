@@ -123,6 +123,66 @@ export function configDeSesion(
   return Object.keys(config).length ? config : null
 }
 
+/** Lo que hace falta de la app de escritorio de Codex para su consola de la PC (T-264, `infra/codex-escritorio.ts`). */
+export interface CodexEscritorio {
+  /** Su carpeta `resources` de hoy, con `cua_node\bin\node_repl.exe`. */
+  recursos: string
+  /** La definición de la consola del complemento de la PC (`cua_repl`), como la guarda Codex; null si no hay. */
+  cua: Json | null
+}
+
+/** Una carpeta `resources` de la app de escritorio de Codex, de cualquier versión, dentro de un texto. */
+const RECURSOS_CODEX = /[A-Za-z]:\\[^"';\r\n]*?\\OpenAI\.Codex_\d[^\\"';\r\n]*\\app\\resources/g
+
+/**
+ * Cambia, en todos los textos de una definición, la carpeta de la app de Codex de otra versión por la de hoy. Saca los
+ * campos vacíos (`null`): Codex los devuelve al leer su configuración pero no los acepta de vuelta.
+ */
+function conRecursos(valor: Json, recursos: string): Json {
+  if (typeof valor === 'string') return valor.replace(RECURSOS_CODEX, () => recursos)
+  if (Array.isArray(valor)) return valor.map((v) => conRecursos(v, recursos))
+  if (valor && typeof valor === 'object')
+    return Object.fromEntries(
+      Object.entries(valor)
+        .filter(([, v]) => v !== null && v !== undefined)
+        .map(([k, v]) => [k, conRecursos(v, recursos)]),
+    )
+  return valor
+}
+
+/**
+ * Una consola de JavaScript de Codex puesta al día para esta conversación (T-264, S-15): con la carpeta de la app de
+ * escritorio de hoy (la que dejó escrita puede ser de una versión que ya no está, y entonces no arranca). Con la PC, usa
+ * su propio ayudante en lugar del que abre la app de escritorio (`SKY_CUA_NATIVE_PIPE` en 0): así usa la PC aunque esa
+ * app esté cerrada. Sin la PC, se queda sin ninguno de los dos (el de la app sin su tubo, y el propio no lo acepta con
+ * el 1): sigue sirviendo para el navegador, pero no llega a la PC aunque la app de escritorio esté abierta (D-245).
+ */
+export function consolaAlDia(definicion: Json, recursos: string, pc: boolean): Json {
+  const d = conRecursos(definicion, recursos)
+  if (!d.env || typeof d.env !== 'object') return pc ? { ...d, env: { SKY_CUA_NATIVE_PIPE: '0' } } : d
+  const { SKY_CUA_NATIVE_PIPE_DIRECTORY: _sinTubo, ...env } = d.env
+  return { ...d, env: { ...env, SKY_CUA_NATIVE_PIPE: pc ? '0' : '1' } }
+}
+
+/**
+ * Las consolas de Codex que se cambian solo en esta conversación (`mcp_servers` de su configuración): la general
+ * (`node_repl`, de la configuración del usuario), siempre que esté, porque también es la del navegador; y la del
+ * complemento de la PC (`cua_repl`), solo con «Usar la PC» prendido (si no, ese complemento va apagado). null si no hay
+ * nada que cambiar.
+ */
+export function consolasDeSesion(
+  general: Json | null,
+  escritorio: CodexEscritorio | null,
+  pc: boolean,
+): Json | null {
+  if (!escritorio) return null
+  const servidores: Json = {}
+  if (general?.command) servidores.node_repl = consolaAlDia(general, escritorio.recursos, pc)
+  if (pc && escritorio.cua?.command)
+    servidores.cua_repl = consolaAlDia(escritorio.cua, escritorio.recursos, true)
+  return Object.keys(servidores).length ? servidores : null
+}
+
 /** El curl que trae Windows (desde Windows 10): el hook del turno de la PC lo usa para hablar con Iridium. */
 export function rutaCurl(): string {
   return join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'curl.exe')
@@ -246,6 +306,11 @@ export interface OpcionesCodex {
   turnoPc?: Pick<TurnoPcMotor, 'soltar'>
   /** El curl del hook (las pruebas); si no, el de Windows. */
   curl?: string
+  /**
+   * La app de escritorio de Codex, para poner al día su consola de la PC en cada conversación (T-264); null si no está.
+   * Sin esto, las consolas van como las dejó escritas Codex.
+   */
+  codexEscritorio?: () => Promise<CodexEscritorio | null>
 }
 
 /** El `codex.exe` que trae el paquete `@openai/codex` (versión fija). En la app armada, fuera del `app.asar`. */
@@ -625,6 +690,29 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
     confianzas.set(c, m)
     return m
   }
+  /**
+   * La consola general de Codex (`node_repl`) como la tiene escrita el usuario, leída una vez por conexión
+   * (`config/read`); null si no tiene o no se pudo leer (T-264).
+   */
+  const generales = new WeakMap<Conexion, Promise<Json | null>>()
+  const consolaGeneral = (c: Conexion, cwd: string): Promise<Json | null> => {
+    let p = generales.get(c)
+    if (!p) {
+      p = c
+        .pedir('config/read', { includeLayers: false, cwd })
+        .then((r: Json) => r?.config?.mcp_servers?.node_repl ?? null)
+        .catch(() => null)
+      generales.set(c, p)
+    }
+    return p
+  }
+  /** Las consolas de esta conversación al día con la app de escritorio de Codex (T-264); null si no hay que cambiar. */
+  const consolasPara = async (c: Conexion, cwd: string, pc: boolean): Promise<Json | null> => {
+    if (!opciones.codexEscritorio) return null
+    const escritorio = await opciones.codexEscritorio().catch(() => null)
+    if (!escritorio) return null
+    return consolasDeSesion(await consolaGeneral(c, cwd), escritorio, pc)
+  }
   /** El modelo de Codex que se usa si no se eligió uno: el predeterminado de la cuenta (D-242). */
   let predeterminado: string | null = null
   /** Los modelos que ofrece la cuenta (sin el prefijo), si ya se leyeron: uno que ya no está no se pide (OA-I4). */
@@ -875,7 +963,11 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           const globales = await (opciones.instruccionesUsuario?.() ?? Promise.resolve(null)).catch(
             () => null,
           )
-          const conf = await conConfianza(c, o.carpeta, config, confianzasDe(c))
+          const confianza = await conConfianza(c, o.carpeta, config, confianzasDe(c))
+          const consolas = await consolasPara(c, o.carpeta, o.pcPrendida === true)
+          const conf = consolas
+            ? { ...(confianza ?? {}), mcp_servers: { ...(confianza?.mcp_servers ?? {}), ...consolas } }
+            : confianza
           if (cerrada) return
           const base = {
             cwd: o.carpeta,

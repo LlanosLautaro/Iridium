@@ -1,0 +1,117 @@
+# T-264 · criterios 3 y 4: qué consolas carga una conversación de Codex abierta por el motor de Iridium, sin gastar
+# Cómo: un script del evaluador (fuera del repo) abre una conversación con crearMotorCodex y el codex.exe real que trae Iridium (0.173.0);
+# el turn/start se corta antes de llegar a Codex (no gasta) y a los 20 s se le pide a Codex mcpServerStatus/list de esa conversación.
+# Escenarios: con/sin «Usar la PC» (pcPrendida) y con la app de escritorio (la detección real, recursosCodexEscritorio) o sin ella (codexEscritorio da null, lo mismo que hace src/main/index.ts cuando no la encuentra).
+# Estado de la PC al probar (2026-12-13): la app de escritorio de Codex cerrada (ningún proceso de WindowsApps\OpenAI.Codex_* corriendo; solo el codex.exe de Iridium de uso diario). Instalada: OpenAI.Codex 26.1209.4107.0. La configuración de ~/.codex (mcp_servers.node_repl) y la caché del complemento unified-computer-use (cua_repl) nombran la carpeta de la versión 26.1123.13983.0, que ya no existe (Test-Path: False): la app se actualizó y no se volvió a abrir.
+
+=== escenario sinpc-escritorio ===
+[0.1s] escenario sinpc-escritorio | app de escritorio: C:\Program Files\WindowsApps\OpenAI.Codex_26.1209.4107.0_x64__2p2nqsd0c76g0\app\resources
+[1.9s] thread/start config.plugins = {"computer-use@openai-bundled":{"enabled":false},"unified-computer-use@openai-bundled":{"enabled":false},"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.9s] thread/start config.mcp_servers: claves = ["node_repl"]
+[1.9s]   node_repl.command = C:\Program Files\WindowsApps\OpenAI.Codex_26.1209.4107.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe | SKY_CUA_NATIVE_PIPE = 1 | PIPE_DIRECTORY = \\.\pipe\codex-computer-use-aae5b79a-e46e-4184-bd33-ebff9e86bf7e
+[2.3s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.4s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"node_repl","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.8s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[6.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-8589-7a82-a815-457f29c24d49","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.4s] CONSOLA node_repl | estado: connected | herramientas: js_reset,turn_ended,js,js_add_node_module_dir | error: ""
+[22.4s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","node_repl"]
+
+=== escenario pc-escritorio ===
+[0.1s] escenario pc-escritorio | app de escritorio: C:\Program Files\WindowsApps\OpenAI.Codex_26.1209.4107.0_x64__2p2nqsd0c76g0\app\resources
+[1.9s] thread/start config.plugins = {"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.9s] thread/start config.mcp_servers: claves = ["node_repl","cua_repl"]
+[1.9s]   node_repl.command = C:\Program Files\WindowsApps\OpenAI.Codex_26.1209.4107.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe | SKY_CUA_NATIVE_PIPE = 0 | PIPE_DIRECTORY = (no)
+[1.9s]   cua_repl.command = C:\Program Files\WindowsApps\OpenAI.Codex_26.1209.4107.0_x64__2p2nqsd0c76g0\app\resources\cua_node\bin\node_repl.exe | SKY_CUA_NATIVE_PIPE = 0 | PIPE_DIRECTORY = (no)
+[2.3s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"cua_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.4s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"cua_repl","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.4s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"node_repl","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.8s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[6.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a27109-e3a2-7022-bae9-fcc59f7395e2","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.5s] CONSOLA cua_repl | estado: connected | herramientas: turn_ended,js_reset,js | error: ""
+[22.5s] CONSOLA node_repl | estado: connected | herramientas: turn_ended,js_reset,js,js_add_node_module_dir | error: ""
+[22.5s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","cua_repl","node_repl"]
+
+=== escenario sinpc-sinapp ===
+[0.0s] escenario sinpc-sinapp | app de escritorio: (se simula que no está: codexEscritorio da null)
+[1.9s] thread/start config.plugins = {"computer-use@openai-bundled":{"enabled":false},"unified-computer-use@openai-bundled":{"enabled":false},"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.9s] thread/start config.mcp_servers: claves = []
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"node_repl","environmentId":null,"status":"failed","error":"MCP client for `node_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.3s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.8s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[6.1s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-41c2-7e90-865b-c8136546f49f","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.3s] CONSOLA node_repl | estado: failed | herramientas:  | error: ""
+[22.3s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","node_repl"]
+
+=== escenario pc-sinapp ===
+[0.0s] escenario pc-sinapp | app de escritorio: (se simula que no está: codexEscritorio da null)
+[1.8s] thread/start config.plugins = {"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.8s] thread/start config.mcp_servers: claves = []
+[2.2s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"cua_repl","environmentId":"local","status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"node_repl","environmentId":null,"status":"failed","error":"MCP client for `node_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"cua_repl","environmentId":"local","status":"failed","error":"MCP client for `cua_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.2s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.6s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[6.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710a-9eff-7a43-af9a-6e885f53caab","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.2s] CONSOLA cua_repl | estado: failed | herramientas:  | error: ""
+[22.2s] CONSOLA node_repl | estado: failed | herramientas:  | error: ""
+[22.2s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","cua_repl","node_repl"]
+
+
+############ LÍNEA DE BASE: el mismo script sobre el código del último commit (HEAD 2b11144, sin el cambio de T-264) ############
+
+=== ANTES (commit HEAD, sin el cambio) escenario sinpc-sinapp ===
+[0.0s] escenario sinpc-sinapp | app de escritorio: (se simula que no está: codexEscritorio da null)
+[1.7s] thread/start config.plugins = {"computer-use@openai-bundled":{"enabled":false},"unified-computer-use@openai-bundled":{"enabled":false},"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.7s] thread/start config.mcp_servers: claves = []
+[1.9s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[1.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[1.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[1.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[1.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[1.9s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"node_repl","environmentId":null,"status":"failed","error":"MCP client for `node_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.5s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[5.8s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-3e5c-7eb3-a048-e675e902fd2c","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.0s] CONSOLA node_repl | estado: failed | herramientas:  | error: ""
+[22.0s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","node_repl"]
+
+=== ANTES (commit HEAD, sin el cambio) escenario pc-sinapp ===
+[0.0s] escenario pc-sinapp | app de escritorio: (se simula que no está: codexEscritorio da null)
+[1.8s] thread/start config.plugins = {"chrome@openai-bundled":{"enabled":false},"browser@openai-bundled":{"enabled":false}}
+[1.8s] thread/start config.mcp_servers: claves = []
+[2.0s] turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"codebase-memory","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"chrome-devtools","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"codex_apps","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"node_repl","environmentId":null,"status":"starting","error":null,"failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"cua_repl","environmentId":"local","status":"starting","error":null,"failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"node_repl","environmentId":null,"status":"failed","error":"MCP client for `node_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.0s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"cua_repl","environmentId":"local","status":"failed","error":"MCP client for `cua_repl` failed to start: MCP startup failed: El sistema no puede encontrar la ruta especificada. (os error 3)","failureReason":null}
+[2.1s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"codebase-memory","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[2.5s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"codex_apps","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[5.8s] aviso mcpServer/startupStatus/updated {"threadId":"01a2710b-9b0f-7ac0-8b9b-cb3c8de2d22b","name":"chrome-devtools","environmentId":null,"status":"ready","error":null,"failureReason":null}
+[22.1s] CONSOLA cua_repl | estado: failed | herramientas:  | error: ""
+[22.1s] CONSOLA node_repl | estado: failed | herramientas:  | error: ""
+[22.1s] todas las consolas de la conversación: ["chrome-devtools","codebase-memory","codex_app","codex_apps","cua_repl","node_repl"]
+

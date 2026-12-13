@@ -48,6 +48,7 @@ import { ArchivoArranques } from './infra/arranques'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
 import { ClonCatalogo, cuentasDeGithub, type RemotoCatalogo, remotoDeGithub } from './infra/catalogo-tienda'
+import { consolaDelComplementoPc, recursosCodexEscritorio } from './infra/codex-escritorio'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
@@ -582,6 +583,11 @@ function crearMotor(): Motor {
       // Las skills que Claude carga y Codex no: las propias del usuario y las del proyecto (T-176).
       skillsPropias: () => skillsPropiasParaCodex(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude')),
       skillsDelProyecto: skillsDelProyectoParaCodex,
+      // La consola de la PC de Codex, al día con su app de escritorio de hoy (T-264).
+      codexEscritorio: async () => {
+        const recursos = await recursosCodexEscritorio()
+        return recursos ? { recursos, cua: await consolaDelComplementoPc() } : null
+      },
     })
   return crearMotorRepartidor(claude, codex)
 }

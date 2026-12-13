@@ -1,0 +1,43 @@
+# T-264 · criterios 1 y 2: la cadena con el Codex real (un turno real, modelo luna, esfuerzo bajo)
+# Comando: pnpm exec vitest run --config spikes/S-15-pc-codex/vitest.config.ts --reporter=verbose
+# Usa el motor de Iridium (crearMotorCodex) con codexEscritorio como en src/main/index.ts, el turno de la PC real (TurnoPc) y el conector de Iridium real (servirMcp) que recibe el hook de Codex.
+# Otra conversación ('claude-otra') tiene la PC desde el segundo 0 y la suelta a los 15 s.
+# Estado de la PC al probar (2026-12-13): la app de escritorio de Codex cerrada (ningún proceso de WindowsApps\OpenAI.Codex_* corriendo; solo el codex.exe de Iridium de uso diario). Instalada: OpenAI.Codex 26.1209.4107.0. La configuración de ~/.codex (mcp_servers.node_repl) y la caché del complemento unified-computer-use (cua_repl) nombran la carpeta de la versión 26.1123.13983.0, que ya no existe (Test-Path: False): la app se actualizó y no se volvió a abrir.
+
+
+ RUN  v5.1.2 D:/Carpeta Personal/Herramientas Dev/PROYECTOS/Centro de Desarrollo
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[0.0s] turno: {"tiene":{"carpeta":"C:ProyectosAlfa","proyecto":"C:ProyectosAlfa","frente":null},"esperan":[]}
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[6.6s] hook de Codex: mcp__cua_repl__js
+[6.6s] turno: {"tiene":{"carpeta":"C:ProyectosAlfa","proyecto":"C:ProyectosAlfa","frente":null},"esperan":[{"carpeta":"D:\\Carpeta Personal\\Herramientas Dev\\PROYECTOS\\Centro de Desarrollo","proyecto":"D:\\Carpeta Personal\\Herramientas Dev\\PROYECTOS\\Centro de Desarrollo","frente":null}]}
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[15.0s] la otra suelta la PC
+[15.0s] turno: {"tiene":{"carpeta":"D:\\Carpeta Personal\\Herramientas Dev\\PROYECTOS\\Centro de Desarrollo","proyecto":"D:\\Carpeta Personal\\Herramientas Dev\\PROYECTOS\\Centro de Desarrollo","frente":null},"esperan":[]}
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[15.0s] hook de Codex: respuesta tuya
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[17.8s] mensaje herramienta Usando la PC 
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[22.4s] mensaje ia  Veo 39 apps; sí, anduvo.
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[22.5s] turno: {"tiene":null,"esperan":[]}
+[22.5s] turno terminado ok null
+
+stdout | spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno
+[22.5s] respuesta: Veo 39 apps; sí, anduvo.
+
+ ✓ spikes/S-15-pc-codex/cadena.test.ts > Codex usa la PC desde Iridium y espera su turno 22533ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  17:15:58
+   Duration  22.90s (tests 99%)
+

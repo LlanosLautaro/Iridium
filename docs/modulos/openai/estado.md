@@ -1,9 +1,9 @@
 # Estado del módulo: OpenAI
 
 **Tipo:** sección (un segundo motor, Codex, detrás de la frontera D-025)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/marco/ajustes/Ia.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts` · `src/main/infra/config.ts` · `src/main/core/demo.ts` · `tests/t228-codex-sin-claude.test.ts` · `tests/e2e/t228-codex-sin-claude.spec.ts` · `src/renderer/marco/Uso.tsx` · `src/renderer/marco/Marco.tsx` · `src/renderer/estilos/uso.css` · `src/renderer/estilos/ajustes.css` · `tests/t229-modelo-preferido.test.ts` · `tests/e2e/t229-modelo-preferido.spec.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/renderer/marco/ajustes/Capacidades.tsx` · `src/renderer/marco/ajustes/Ia.tsx` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/compartido/capacidades.ts` · `src/main/ipc/puente.ts` · `tests/oa3-codex-capacidades.test.ts` · `tests/e2e/oa3-codex.spec.ts` · `src/main/motor/repartidor.ts` · `src/renderer/secciones/proyecto/AjustesIa.tsx` · `tests/motor-codex.test.ts` · `tests/e2e/oa1-codex.spec.ts` · `tools/probar-codex.ts` · `src/main/app/avance.ts` · `src/main/core/avance.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `tests/oa2-codex-solo.test.ts` · `tests/e2e/oa2-codex-solo.spec.ts` · `src/main/app/conversacion.ts` · `src/compartido/puente.ts` · `tests/oa4-codex-calidad.test.ts` · `tests/e2e/oa4-codex-calidad.spec.ts` · `src/main/infra/config.ts` · `src/main/core/demo.ts` · `tests/t228-codex-sin-claude.test.ts` · `tests/e2e/t228-codex-sin-claude.spec.ts` · `src/renderer/marco/Uso.tsx` · `src/renderer/marco/Marco.tsx` · `src/renderer/estilos/uso.css` · `src/renderer/estilos/ajustes.css` · `tests/t229-modelo-preferido.test.ts` · `tests/e2e/t229-modelo-preferido.spec.ts` · `src/main/infra/codex-escritorio.ts` · `tests/t264-pc-codex.test.ts` · `spikes/S-15-pc-codex/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, Codex usa la PC desde Iridium (T-264, D-346; lo tomó el avance solo):** su consola de la PC venía en la app de escritorio de Codex, que se actualizó sin abrirse, y la configuración seguía nombrando la carpeta de la versión vieja. Ahora Iridium la pone al día en cada conversación y, con «Usar la PC», usa su propio ayudante: anda con la app de Codex cerrada y espera su turno de la PC. Sin «Usar la PC», no llega a la PC ni con esa app abierta. Lo comprobó otra IA con el Codex real (`evidencia/T-264.md`); lo probás en Q-504.
 2026-12-09, el modelo preferido (T-229, R-184, D-326): en Ajustes › IA, «Con qué empieza» elige Claude o Codex y el modelo y el esfuerzo preferidos de cada uno. Cada conversación nueva (Nueva, o un pedido citado en una nueva) arranca con el preferido; lo elegido en el selector del chat vale para esa conversación (elegir un modelo de la otra IA abre una nueva con él). En el avance solo, «Trabaja con» empieza en «el preferido» y nunca usa lo del chat. Pruebas: `tests/t229-modelo-preferido.test.ts` y `tests/e2e/t229-modelo-preferido.spec.ts`. Lo pruebas en Q-474.
 **R-185 y R-186 hechos (2026-12-08):** la barra de abajo muestra el uso de Codex al lado del de Claude («Claude 5 h · Semana | Codex 5 h · Semana», sus ventanas como las dice Codex) y el detalle trae las dos; si Claude no tiene sesión o no arranca y Codex sí, la señal de Claude va en gris («se trabaja con Codex»), no en rojo. Pruebas: `tests/r185-uso-codex.test.ts` y `tests/e2e/r185-uso-codex.spec.ts`. Sigue T-229 (R-184), el modelo preferido por proveedor.
 **Q-459 aprobada (2026-12-08):** en la PC sin Claude se inicia sesión en Codex desde Ajustes, el selector trae su modelo y una conversación nueva va con Codex.
@@ -52,7 +53,8 @@
 - [x] El uso de Codex en la barra de abajo, al lado del de Claude, y Claude sin sesión en gris si Codex trabaja (R-185, R-186)
 - [x] Un proveedor y un modelo preferido de cada uno en Ajustes, para el avance solo y los chats nuevos (T-229, R-184, D-326)
 - [x] Probar el modelo preferido (Q-474, provisional)
-- [ ] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264, mediano, sola)
+- [x] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264)
+- [ ] Probar que Codex usa la PC desde tu Iridium (Q-504)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -121,5 +123,14 @@
 - Lo que cambie Codex en su protocolo: la versión del paquete está fija (OA-I1); lo que no conoce se deja pasar.
 **Pruebas:** `tests/oa4-codex-calidad.test.ts` (14), `tests/e2e/oa4-codex-calidad.spec.ts` (2); las e2e de OA-I1 a OA-I3 siguen pasando; `pnpm test` entero pasa salvo `co6-sin-armar`, de tiempos, que pasa sola; `pnpm typecheck` y `pnpm lint` sin errores.
 
+### T-264 — La PC de Codex desde Iridium (2026-12-13)
+**Leer antes:** `spikes/S-15-pc-codex/README.md`; D-346.
+**Hecho:** `infra/codex-escritorio.ts` busca la app de escritorio de Codex de hoy (el registro de Windows, la versión más nueva) y la consola del complemento de la PC en la caché de Codex; `codex.ts` › `consolasDeSesion` pone al día, solo en la conversación, `node_repl` (de `config/read`, una vez por conexión) y, con «Usar la PC», `cua_repl`: la carpeta de hoy, sin los campos vacíos que Codex no acepta de vuelta y con el ayudante propio (`SKY_CUA_NATIVE_PIPE=0`); sin la PC, `node_repl` sin ayudante. `codexUsaLaPc`: `cua_repl` siempre es la PC (su librería es `cua`, no `sky`), para el turno de la PC.
+**Criterios verificados:**
+- Con el Codex real y la app de escritorio cerrada: las dos consolas arrancan (antes, «no encuentra la ruta») y Codex vio las apps abiertas.
+- Con el motor de Iridium, el conector y el turno reales: otra conversación tenía la PC, Codex esperó y la usó al soltarla (`spikes/S-15-pc-codex/cadena.test.ts`).
+- Sin «Usar la PC», sin `cua_repl`; sin la app de escritorio, la conversación va como antes. Lo comprobó otra IA: `evidencia/T-264.md`.
+**Pruebas:** `tests/t264-pc-codex.test.ts` (11); `pnpm test` entero con 2 fallas de tiempos (`pa10-enjambre`, `t128-ventana-actualizando`) que pasan solas; `pnpm typecheck` y biome sin errores.
+
 ## Próximo paso
-Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.
+Q-504: probar que Codex usa la PC desde tu Iridium. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

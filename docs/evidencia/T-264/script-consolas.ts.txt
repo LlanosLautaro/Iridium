@@ -1,0 +1,73 @@
+// Evaluador T-264: el motor de Iridium con el Codex real, sin gastar: se corta el turn/start antes de llegar a Codex
+// y se pregunta a Codex qué consolas (MCP) cargó esa conversación y en qué estado.
+import { spawn } from 'node:child_process'
+import { createInterface } from 'node:readline'
+const repo = process.argv[2]
+const escenario = process.argv[3] // pc-escritorio | sinpc-escritorio | pc-sinapp | sinpc-sinapp
+const { crearMotorCodex } = await import(`${repo}/src/main/motor/codex.ts`)
+const { recursosCodexEscritorio, consolaDelComplementoPc } = await import(`${repo}/src/main/infra/codex-escritorio.ts`).catch(() => ({ recursosCodexEscritorio: async () => null, consolaDelComplementoPc: async () => null }))
+const exe = `${repo}/node_modules/.pnpm/@openai+codex@0.173.0-win32-x64/node_modules/@openai/codex/vendor/x86_64-pc-windows-msvc/bin/codex.exe`
+const pc = escenario.startsWith('pc')
+const conApp = escenario.endsWith('escritorio')
+const t0 = Date.now()
+const log = (...a: unknown[]) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
+let threadId = ''
+let inicioId: number | null = null
+const transporte = () => {
+  const p = spawn(exe, ['app-server'], { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+  p.stderr.on('data', (d) => { const s = String(d); if (/node_repl|cua_repl/i.test(s)) log('stderr:', s.trim().slice(0, 500)) })
+  const oyentes: ((l: string) => void)[] = []
+  const cierres: ((m: string) => void)[] = []
+  p.on('exit', (c) => cierres.forEach((f) => f(`exit ${c}`)))
+  const propios = new Map<number, (m: any) => void>()
+  createInterface({ input: p.stdout }).on('line', (l) => {
+    const m = JSON.parse(l)
+    if (m.id !== undefined && propios.has(m.id)) { propios.get(m.id)!(m); propios.delete(m.id); return }
+    if (m.id === inicioId && m.result?.thread?.id) threadId = m.result.thread.id
+    if (m.method && /mcp/i.test(m.method)) log('aviso', m.method, JSON.stringify(m.params).slice(0, 400))
+    oyentes.forEach((f) => f(l))
+  })
+  const pedir = (id: number, method: string, params: any) => new Promise<any>((r) => { propios.set(id, r); p.stdin.write(JSON.stringify({ id, method, params }) + '\n') })
+  return {
+    escribir(l: string) {
+      const m = JSON.parse(l)
+      if (m.method === 'thread/start' || m.method === 'thread/resume') {
+        inicioId = m.id
+        const cfg = m.params.config ?? {}
+        log('thread/start config.plugins =', JSON.stringify(cfg.plugins ?? null))
+        const srv = cfg.mcp_servers ?? {}
+        log('thread/start config.mcp_servers: claves =', JSON.stringify(Object.keys(srv)))
+        for (const k of ['node_repl', 'cua_repl']) if (srv[k]) log(`  ${k}.command =`, srv[k].command, '| SKY_CUA_NATIVE_PIPE =', srv[k].env?.SKY_CUA_NATIVE_PIPE, '| PIPE_DIRECTORY =', srv[k].env?.SKY_CUA_NATIVE_PIPE_DIRECTORY ?? '(no)')
+      }
+      if (m.method === 'turn/start') {
+        log('turn/start cortado (no llega a Codex: no gasta). Espero 20 s y pido el estado de las consolas...')
+        setTimeout(async () => {
+          const r = await pedir(990001, 'mcpServerStatus/list', { detail: 'toolsAndAuthOnly', threadId })
+          if (r.error) log('error', JSON.stringify(r.error))
+          for (const s of r.result?.data ?? []) if (/repl|computer/i.test(s.name)) log('CONSOLA', s.name, '| estado:', s.runtimeStatus ?? s.status ?? '?', '| herramientas:', Object.keys(s.tools ?? {}).join(','), '| error:', JSON.stringify(s.error ?? s.startupError ?? '').slice(0, 300))
+          const nombres = (r.result?.data ?? []).map((s: any) => s.name)
+          log('todas las consolas de la conversación:', JSON.stringify(nombres))
+          oyentes.forEach((f) => f(JSON.stringify({ id: m.id, error: { code: -1, message: 'cortado por el evaluador' } })))
+          setTimeout(() => { p.kill(); process.exit(0) }, 1000)
+        }, 20000)
+        return
+      }
+      p.stdin.write(l + '\n')
+    },
+    alLinea: (f: any) => oyentes.push(f),
+    alCerrar: (f: any) => cierres.push(f),
+    cerrar: () => p.kill(),
+  }
+}
+const motor = crearMotorCodex({
+  transporte,
+  codexEscritorio: async () => {
+    if (!conApp) return null
+    const recursos = await recursosCodexEscritorio()
+    return recursos ? { recursos, cua: await consolaDelComplementoPc() } : null
+  },
+})
+log('escenario', escenario, '| app de escritorio:', conApp ? await recursosCodexEscritorio() : '(se simula que no está: codexEscritorio da null)')
+const s = motor.abrir({ carpeta: repo, conversacion: null, instruccion: 'Prueba.', ajuste: { modelo: 'codex:gpt-5.6-luna', esfuerzo: 'low' }, tono: null, navegador: false, pcPrendida: pc }, (e: any) => { if (e.tipo === 'error') log('evento error', JSON.stringify(e).slice(0, 200)) })
+s.enviar('hola')
+setTimeout(() => { log('tiempo agotado'); process.exit(1) }, 90000)

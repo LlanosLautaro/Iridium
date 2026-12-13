@@ -268,6 +268,7 @@
 | D-343 | 2026-12-13 | Diseño | T-260 | La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión | vigente |
 | D-344 | 2026-12-13 | Agentes | 10 | El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA | vigente |
 | D-345 | 2026-12-13 | Tienda | Tienda — 7. Construcción (T-237, T-257) | En un APK, un nombre de proyecto en el código solo avisa | vigente |
+| D-346 | 2026-12-13 | OpenAI | 10 (T-264) | La consola de la PC de Codex, al día con su app de escritorio y con su propio ayudante | vigente |
 
 ---
 
@@ -5949,3 +5950,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un nombre que aparece en código empaquetado con sus bibliotecas no dice que la app lleve tus proyectos; una ruta, un correo o una clave sí. El aviso queda a la vista en el repaso.
 
 **Consecuencias:** Con esto, el APK real de la app del celular de Iridium pasa el repaso (nada frena, 4 avisos). Se ve en `core/repaso.ts` › origenEnElApk. Si algún día una app muestra un nombre de proyecto como texto propio en su código, el repaso solo avisa: hay que leer los avisos.
+
+## D-346 — La consola de la PC de Codex, al día con su app de escritorio y con su propio ayudante
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** OpenAI
+- **Hito o paso:** 10 (T-264)
+- **Estado:** vigente
+
+**Contexto:** T-264: con «Usar la PC», Codex no podía usar la PC desde Iridium. Su consola de JavaScript (`node_repl`, y `cua_repl` del complemento de la PC) viene en la app de escritorio de Codex, y la configuración que esa app deja en `~/.codex` nombra la carpeta de la versión instalada al escribirla; la app se puso al día (26.1123 → 26.1209) sin abrirse y la carpeta vieja ya no está. Además, la consola usaba un ayudante que solo existe con la app de escritorio abierta (spike S-15).
+
+**Opciones consideradas:**
+1. Corregir el `config.toml` del usuario: arregla también la app de escritorio, pero escribe en la configuración de otro programa y se rompe en la próxima actualización
+2. Pedirle al usuario que abra la app de escritorio de Codex después de cada actualización: no toca nada, pero depende de que se acuerde y de tener esa app abierta mientras Codex usa la PC
+3. Corregirlo solo en cada conversación de Iridium (elegida): la carpeta de hoy, leída del registro de Windows, y el ayudante propio de la librería de la PC; no escribe nada de Codex
+
+**Decisión:** En cada conversación de Codex, Iridium pone al día sus consolas en la configuración de esa conversación (sin tocar la de Codex): cambia la carpeta de la app de escritorio por la de hoy y saca los campos vacíos. Con «Usar la PC», la consola usa su propio ayudante (`SKY_CUA_NATIVE_PIPE=0`), así anda con la app de escritorio cerrada, y la consola del complemento de la PC (`cua_repl`) cuenta siempre como usar la PC para el turno (D-279). Sin «Usar la PC», la consola general queda sin ningún ayudante: sirve para el navegador y no llega a la PC aunque la app de escritorio esté abierta (D-245). Sin la app de escritorio instalada, todo va como antes.
+
+**Motivo:** Anda sola después de cada actualización de la app de Codex, sin que el usuario haga nada ni tenga esa app abierta, y no escribe en la configuración de otro programa. Probado con el Codex real: vio las apps abiertas y esperó su turno de la PC.
+
+**Consecuencias:** Depende de dónde guarda la app de escritorio de Codex su consola (`app\resources\cua_node\bin`), de su registro en Windows y de las variables de la librería de la PC (`SKY_CUA_NATIVE_PIPE`): si OpenAI las cambia, la consola vuelve a no arrancar, y lo marca `spikes/S-15-pc-codex/cadena.test.ts`. Código: `infra/codex-escritorio.ts` y `motor/codex.ts` › `consolasDeSesion`.

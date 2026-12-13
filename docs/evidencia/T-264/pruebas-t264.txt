@@ -1,0 +1,22 @@
+# T-264 · pruebas automáticas del cambio: pnpm exec vitest run tests/t264-pc-codex.test.ts --reporter=verbose
+
+
+ RUN  v5.1.2 D:/Carpeta Personal/Herramientas Dev/PROYECTOS/Centro de Desarrollo
+
+ ✓ tests/t264-pc-codex.test.ts > la consola de la PC de Codex, al día > cambia la carpeta de la versión vieja por la de hoy en el programa y en cada variable 2ms
+ ✓ tests/t264-pc-codex.test.ts > la consola de la PC de Codex, al día > con la PC, usa su propio ayudante y no el que abre la app de escritorio 0ms
+ ✓ tests/t264-pc-codex.test.ts > la consola de la PC de Codex, al día > con «Usar la PC», las dos consolas; sin ella, solo la general (la del navegador) 1ms
+ ✓ tests/t264-pc-codex.test.ts > la consola de la PC de Codex, al día > sin la app de escritorio, o sin consolas escritas, no cambia nada 0ms
+ ✓ tests/t264-pc-codex.test.ts > la consola de la PC de Codex, al día > la consola del complemento de la PC siempre es usar la PC (su librería es `cua`, no `sky`) 0ms
+ ✓ tests/t264-pc-codex.test.ts > dónde está la app de escritorio de Codex > lee la versión del nombre del paquete y no confunde el de sus complementos 1ms
+ ✓ tests/t264-pc-codex.test.ts > dónde está la app de escritorio de Codex > toma la consola del complemento de la versión más nueva de la caché de Codex 17ms
+ ✓ tests/t264-pc-codex.test.ts > dónde está la app de escritorio de Codex > en esta PC, la carpeta que da tiene la consola de la PC 120ms
+ ✓ tests/t264-pc-codex.test.ts > la conversación de Codex lleva sus consolas al día > con «Usar la PC», las dos consolas con la carpeta de hoy y su ayudante 95ms
+ ✓ tests/t264-pc-codex.test.ts > la conversación de Codex lleva sus consolas al día > sin la PC, el complemento de la PC sigue apagado y la general va al día 110ms
+ ✓ tests/t264-pc-codex.test.ts > la conversación de Codex lleva sus consolas al día > sin la app de escritorio de Codex, la conversación va como antes 93ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  17:15:51
+   Duration  794ms (tests 80%, import 12%, transform 7%, worker 1%)
+

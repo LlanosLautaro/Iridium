@@ -1352,8 +1352,9 @@ El control pide cerrar R-200 porque T-166 está hecho, pero R-200 está anotado 
 Hecho el 2026-12-13: el control toma solo los T-n de antes del paréntesis del «anotado por la IA:»; los que nombra el porqué ya no cuentan. Y si la línea nombra su T-n, un T-n con «Origen: R-n» no se toma como el suyo (este mismo T-263 nació de R-200 sin ser el suyo). Casos R-15 y R-16 en `or1-control.test.ts`.
 
 ## T-264 — La PC de Codex no arranca desde Iridium
-Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: T-234
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-13 · Origen: T-234
 Visto al hacer T-234 (2026-12-13, spike S-14): con el Codex que trae Iridium, la consola de JavaScript con la que Codex usa la PC (`node_repl`, y `cua_repl` del complemento nuevo) no arranca en esta PC: «MCP startup failed: El sistema no puede encontrar la ruta especificada». Así, con «Usar la PC» prendido, Codex no puede usar la PC desde Iridium. Averiguar qué ruta busca (probablemente el Node que trae la app de escritorio de Codex) y si se le puede dar. Cuando ande, probar con el real que el turno de la PC (T-234) frena su uso.
+Hecho el 2026-12-13: la app de escritorio de Codex se había actualizado sin abrirse y su configuración nombraba la carpeta vieja. Iridium pone la consola al día en cada conversación y usa su propio ayudante, así Codex usa la PC con esa app cerrada y espera su turno de la PC (D-346). Comprobado por otra IA con el Codex real; tu prueba, Q-504.
 
 ## T-265 — Ronda de UX al cerrar En paralelo
 Estado: hecho · Fecha: 2026-12-13 · Origen: En paralelo pasó a hecho · Tamaño: mediano, sola
@@ -1363,3 +1364,6 @@ Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los 
 Estado: hecho · Fecha: 2026-12-13 · Origen: T-265 · Tamaño: chico, sola
 Ronda de UX 4: con la ventana angosta (1024) y nueve frentes con preguntas, los filtros de la Bandeja bajan a un segundo renglón y empujan las preguntas. Que queden en un renglón que se desplaza de costado, como las pestañas, con el elegido a la vista.
 Hecho el 2026-12-13: con muchos frentes, los filtros de la Bandeja quedan en un renglón; la rueda del mouse los corre de costado, el lado con más filtros escondidos se desvanece y el elegido queda a la vista también al volver al proyecto. Es una variante de la pieza Filtros (PZ-6, «en una línea»), con su prueba en `tests/e2e/or2-bandeja.spec.ts`.
+
+## T-267 — Avanzar en el frente de agentes y luego en el de Android, para acelerar la velocidad de desarrollo en general. En el de Android no puedo escribir mensajes a la IA aún
+Estado: nueva · Idea: usuario · Fecha: 2026-12-13

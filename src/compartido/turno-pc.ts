@@ -113,9 +113,13 @@ export function decisionTurnoPc(
  */
 export const HERRAMIENTAS_PC_CODEX = /^mcp__(node_repl|cua_repl)__js$/
 
-/** Si esa herramienta de Codex usa la PC: la consola de JavaScript con código que nombra `sky`. */
+/**
+ * Si esa herramienta de Codex usa la PC: la consola del complemento de la PC (`cua_repl`, con su librería `cua`)
+ * siempre (T-264); la consola general (`node_repl`), con código que nombra `sky` (sin él, es el navegador).
+ */
 export function codexUsaLaPc(herramienta: unknown, entrada: unknown): boolean {
   if (typeof herramienta !== 'string' || !HERRAMIENTAS_PC_CODEX.test(herramienta)) return false
+  if (herramienta === 'mcp__cua_repl__js') return true
   let texto: string
   try {
     texto = typeof entrada === 'string' ? entrada : JSON.stringify(entrada ?? '')
