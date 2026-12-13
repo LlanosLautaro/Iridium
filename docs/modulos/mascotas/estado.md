@@ -31,8 +31,9 @@ Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
 - [ ] Investigar cómo animar un SVG liviano, cambiar de animación al instante y mostrar seguro el que dibuja la IA, con un spike (T-239, mediano, sola)
 - [ ] La UX: dónde va en el turno, Ajustes › Apariencia › Mascota y Crear la mía, con su maqueta (T-239, mediano, sola)
 - [ ] Dibujar las mascotas de Iridium en una maqueta con sus diez animaciones (T-239, mediano, sola)
-- [ ] Elegir las mascotas de Iridium y repasar la UX con su maqueta (T-239, depende; cuando estén la UX y la maqueta, va como pregunta)
-- [ ] El diseño técnico y la construcción (T-239, depende; después de tu elección)
+- [ ] Elegir las mascotas de Iridium y repasar la UX con su maqueta (T-239, chico, depende; cuando estén la UX y la maqueta, va como pregunta)
+- [ ] El diseño técnico (T-239, mediano, depende; después de tu elección)
+- [ ] La construcción: la mascota en el turno, Ajustes › Apariencia › Mascota y Crear la mía (T-239, grande, depende; después del diseño técnico)
 
 ## Próximo paso
 La investigación (`investigacion.md`): cómo animar un SVG liviano con CSS, cambiar de animación al instante y mostrar seguro el que dibuja la IA, con un spike fuera del código; va sola.
