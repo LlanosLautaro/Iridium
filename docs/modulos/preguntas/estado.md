@@ -3,7 +3,7 @@
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
 **Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts` · `docs/evidencia/` · `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md`
+**Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
 ## Progreso
 | Paso | Estado | Documento |

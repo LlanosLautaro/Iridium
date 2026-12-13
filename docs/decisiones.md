@@ -264,6 +264,7 @@
 | D-339 | 2026-12-11 | Tienda | 10 | Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso | vigente |
 | D-340 | 2026-12-13 | general | 10 | Las maquetas vivas empiezan en el hito de UX, con color | vigente |
 | D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
+| D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
 
 ---
 
@@ -5866,3 +5867,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Menos pruebas, y las que quedan son las que encuentran algo; un evaluador separado juzga mejor que el que hizo el trabajo (Anthropic).
 
 **Consecuencias:** Cada iteración gasta algo más del plan. Cambian el framework (cómo se cierra una iteración y cómo se escribe una prueba) y quizá Iridium (mostrar las capturas del evaluador junto a la prueba).
+
+## D-342 — Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Charla en el chat del 2026-12-13, después de PR-I4 (el evaluador aparte, D-341): si conviene sumar agentes de crítica (UI/UX, DX, pruebas), cuántos y cada cuánto, sin gastar cuota de más. Trabaja siempre una IA por vez; los agentes no reparten el trabajo, lo critican.
+
+**Opciones consideradas:**
+1. A) Un crítico con lentes según lo que se tocó: funcional siempre, UI/UX si hay pantalla, el código al cerrar un frente; calibrado con las pruebas del usuario (elegida, junto con C)
+2. B) Críticos separados (UI/UX, DX, pruebas), cada uno con su disparador: más claro de nombrar, pero más caro y se pisan
+3. C) Medir primero el evaluador de hoy en 5 a 10 iteraciones (cuántas pruebas tuyas fallan, cuánto gasta) y decidir con números (elegida, junto con A)
+
+**Decisión:** A y C: un solo crítico que suma listas (lentes) según lo que tocó la iteración, empezando por la de UI/UX, disparado por lo que pasa (una iteración con algo para ver, el cierre de un frente, la ronda de UX) y nunca por reloj; antes se mide el evaluador actual. Las críticas se ven como el avance solo: quedan en una conversación propia y en el registro del avance solo, con un chip de color que identifica al agente de revisiones, pruebas y críticas. Es un frente propio, Agentes, que crecerá junto con Diseño y su repositorio de referencias.
+
+**Motivo:** Los agentes son el mismo modelo: lo que suma es mirar sin el contexto de quien hizo el trabajo y con una lista escrita; tres agentes o uno con tres listas dan casi lo mismo, y los disparadores por evento evitan gastar cuota de más. Las pruebas que fallaron (Q-491) fueron por entender o gustar: la lista de UI/UX es la primera. Medir antes evita agrandar algo que no rinde.
+
+**Consecuencias:** Se abre el frente Agentes (`modulos/agentes/`). El crítico de DX no va aparte: es una pasada del código al cerrar un frente (paso 8, Calidad); el de pruebas es una línea más en la lista del evaluador. Cuando una prueba del usuario falle en algo que el crítico dio por bueno, vuelve a su lista (calibración). Revisar si los números de la medición dicen que no rinde.
