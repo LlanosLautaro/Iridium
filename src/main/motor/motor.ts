@@ -13,6 +13,7 @@ import type {
   ReintentoSesion,
   VentanaUso,
 } from '../../compartido/puente'
+import type { EstadoTurnoPc } from '../../compartido/turno-pc'
 
 /** Una foto que va dentro de un mensaje (PA-I2), en base64. */
 export interface FotoMotor {
@@ -54,6 +55,13 @@ export type FallaMotor =
 export interface UsoMotor {
   cincoHoras: VentanaUso | null
   semana: VentanaUso | null
+}
+
+/** El turno de la PC (T-166, D-279), como lo usa la frontera; lo da `app/turno-pc.ts`. */
+export interface TurnoPcMotor {
+  pedir(sesion: string, carpeta: string, senal?: AbortSignal): Promise<'tuya' | 'cancelado' | 'ocupada'>
+  soltar(sesion: string): void
+  estado(): EstadoTurnoPc
 }
 
 export type EventoMotor =
@@ -213,6 +221,8 @@ export interface OpcionesFalso {
   alNavegador?: (carpeta: string, navegador: boolean) => void
   /** Con qué Windows-MCP se abre cada sesión; null, sin la PC (para las pruebas). */
   alPc?: (carpeta: string, pc: { ejecutable: string } | null) => void
+  /** El turno de la PC (T-166): con la PC y «usar la pc» en el mensaje, la IA falsa la pide como la de verdad. */
+  turnoPc?: TurnoPcMotor
   /**
    * Lo que «dice» la IA en cada turno, en lugar de las frases de prueba (la versión grabada de la demo, DE-I2): la
    * primera, antes de `alTurno`, y la del final.
@@ -484,6 +494,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
       o.alNavegador?.(carpeta, navegador ?? false)
       o.alPc?.(carpeta, pc ?? null)
       const id = conversacion ?? `falsa-${siguiente++}`
+      const sesionPc = `pc-${id}-${siguiente++}`
       const guardada = guardadas.get(id) ?? {
         carpeta,
         modificada: Date.now(),
@@ -654,8 +665,24 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
               }),
             () => emitir({ tipo: 'herramienta', accion: 'Ejecutó', objeto: 'el control de diseño' }),
           )
+        // «usar la pc» (T-166): con la PC prendida, saca una captura y hace clic. Antes de cada una pide el turno: si
+        // la tiene otra conversación, espera ahí hasta que la suelte, como el hook de la de verdad.
+        if (!comando && pc && o.turnoPc && /usar la pc/i.test(texto)) {
+          const turnoPc = o.turnoPc
+          const enLaPc = (accion: string) => async () => {
+            emitir({
+              tipo: 'herramienta',
+              accion: `En la PC: ${accion}`,
+              objeto: null,
+              ahora: 'Usando la PC',
+            })
+            await turnoPc.pedir(sesionPc, carpeta)
+          }
+          pasos.splice(pasos.length - 1, 0, enLaPc('sacó una captura'), enLaPc('hizo clic'), () => {})
+        }
         let detenido = false
         const terminar = () => {
+          o.turnoPc?.soltar(sesionPc)
           alDetener = null
           if (falla) {
             cola.length = 0
@@ -715,6 +742,7 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
         dar(0)
         alDetener = () => {
           detenido = true
+          o.turnoPc?.soltar(sesionPc)
           alDetener = null
           for (const t of temporizadores) clearTimeout(t)
           cola.length = 0

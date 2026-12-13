@@ -5,10 +5,12 @@
 import {
   type ClipboardEvent,
   type CSSProperties,
+  createContext,
   type KeyboardEvent,
   memo,
   type ReactNode,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -51,6 +53,7 @@ import {
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
+import { esperaLaPc, textoEsperandoPc } from '../../../compartido/turno-pc'
 import { type EnCola, pedidoDe, textoAlEditar } from '../../cola'
 import {
   type ConversacionVista,
@@ -60,6 +63,7 @@ import {
   vistaDe,
   volverAlPreferido,
 } from '../../estado'
+import { nombreQuienPc, useTurnoPc } from '../../turno-pc'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -166,16 +170,32 @@ function Herramientas({
  */
 function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[] }) {
   const ahora = lista.at(-1)
+  const ruta = useContext(RutaConversacion)
+  const turnoPc = useTurnoPc()
   if (!ahora) return null
+  // Una IA por vez usa la PC (T-166): si la tiene otra conversación, esta dice que espera y quién la tiene.
+  const espera = ruta !== null && ahora.accion.startsWith('En la PC') && esperaLaPc(turnoPc, ruta)
   return (
-    <div className="herramientas en-vivo" role="status" data-demo="trabajando">
+    <div
+      className="herramientas en-vivo"
+      role="status"
+      data-demo="trabajando"
+      data-espera-pc={espera || undefined}
+    >
       <p>
-        <Icono nombre="sync" gira />
-        <span className="que">{ahora.ahora ?? ahora.accion}</span>
+        <Icono nombre={espera ? 'reloj' : 'sync'} gira={!espera} />
+        <span className="que">
+          {espera
+            ? textoEsperandoPc(turnoPc.tiene ? nombreQuienPc(turnoPc.tiene) : null)
+            : (ahora.ahora ?? ahora.accion)}
+        </span>
       </p>
     </div>
   )
 }
+
+/** La carpeta de la conversación que se dibuja: la línea en vivo la usa para saber si espera la PC (T-166). */
+const RutaConversacion = createContext<string | null>(null)
 
 type ConAgente = Extract<Entrada, { tipo: 'herramienta' }> & { agente: AgenteTrabajo }
 
@@ -547,24 +567,26 @@ function TurnoIa({
   // Cada tramo empieza donde terminó el anterior (su respuesta) o, el primero, con el mensaje del usuario.
   const inicios = tramos.map((_, i) => (i === 0 ? desde : (ultimoCuando(tramos[i - 1] ?? []) ?? null)))
   return (
-    <div className="turno ia mensaje-ia">
-      {/* Sin ruido (D-108): la hora, al pasar el mouse. */}
-      <div
-        className="quien"
-        title={cuando?.tipo === 'ia' && cuando.cuando !== null ? hora(cuando.cuando) : undefined}
-      >
-        <Quien ia />
+    <RutaConversacion.Provider value={ruta}>
+      <div className="turno ia mensaje-ia">
+        {/* Sin ruido (D-108): la hora, al pasar el mouse. */}
+        <div
+          className="quien"
+          title={cuando?.tipo === 'ia' && cuando.cuando !== null ? hora(cuando.cuando) : undefined}
+        >
+          <Quien ia />
+        </div>
+        {tramos.map((entradas, i) => (
+          <Tramo
+            key={entradas[0]?.id ?? i}
+            entradas={entradas}
+            ruta={ruta}
+            enCurso={enCurso && i === tramos.length - 1}
+            desde={inicios[i] ?? null}
+          />
+        ))}
       </div>
-      {tramos.map((entradas, i) => (
-        <Tramo
-          key={entradas[0]?.id ?? i}
-          entradas={entradas}
-          ruta={ruta}
-          enCurso={enCurso && i === tramos.length - 1}
-          desde={inicios[i] ?? null}
-        />
-      ))}
-    </div>
+    </RutaConversacion.Provider>
   )
 }
 

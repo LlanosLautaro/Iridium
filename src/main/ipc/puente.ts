@@ -44,6 +44,7 @@ import {
 } from '../../compartido/puente'
 import type { PlanEliminacion } from '../../compartido/tipos'
 import { leerTipo, TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
+import { TURNO_PC_LIBRE } from '../../compartido/turno-pc'
 import { planDeArmado, VigiaArmados } from '../app/abrir'
 import { ApagarAlTerminar } from '../app/apagar'
 import { Arranque, candidatosDe } from '../app/arranque'
@@ -111,6 +112,7 @@ import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../
 import { SubidaDeRespuestas } from '../app/subida'
 import { appsAndroid, instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
+import type { TurnoPc } from '../app/turno-pc'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import type { VistasDeSitios } from '../app/vista-de-sitio'
@@ -286,6 +288,8 @@ export interface Servicios {
   listaRecordada?: ArchivoListaRecordada
   /** Las fotos del chat: leerlas, achicarlas, sus miniaturas y las pegadas (frente Paridad, PA-I2). */
   fotos: Fotos
+  /** Una IA por vez usa la PC (T-166, D-279): el mismo turno que tienen las conversaciones. */
+  turnoPc?: TurnoPc
   motor: Motor
   /** La cuenta de Codex sin gastar (frente OpenAI, D-244): el avance solo mira su uso. Sin Codex, no está. */
   cuentaCodex?: () => Promise<CuentaCodexVista | null>
@@ -1774,6 +1778,15 @@ export function registrarPuente(s: Servicios): Puente {
     s.registro.escribir('Actualizar: Cancelar')
     await s.sinArmar?.cancelar()
   })
+  // Una IA por vez usa la PC (T-166): de quién es cada copia (para nombrarla) y cada cambio a la ventana.
+  s.turnoPc?.conectar({
+    deCopia: (carpeta) => {
+      const c = paralelo?.deQuien(carpeta)
+      return c ? { proyecto: c.proyecto, frente: basename(c.frente) } : null
+    },
+    alCambiar: (e) => enviar(CANALES.turnoPcCambio, e),
+  })
+  ipcMain.handle(CANALES.turnoPc, () => s.turnoPc?.estado() ?? TURNO_PC_LIBRE)
   ipcMain.handle(CANALES.verConsolaArmado, async () => {
     if (!s.sinArmar) return { tipo: 'error', mensaje: 'No hay armado.' }
     const error = await shell.openPath(s.sinArmar.consola())
