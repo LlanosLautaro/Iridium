@@ -111,8 +111,8 @@ test('el Mapa antes del hito 10 con un frente abierto: «Hitos» primero y el fr
   // Skills no está en ninguna tabla, pero tiene su carpeta: es un frente. Con un frente, el Núcleo (D-181).
   await expect(barra.getByRole('tab').locator('.titulo-fila')).toHaveText(['Hitos', 'Skills', 'Núcleo'])
   await expect(barra.getByRole('tab', { name: 'Hitos' })).toHaveAttribute('aria-selected', 'true')
-  await expect(mapa.locator('.camino .tramo.foco')).toHaveText('Construcción')
-  await expect(mapa.locator('.camino .tramo.rama')).toHaveText(['Frentes'])
+  await expect(mapa.locator('.camino .tramo.foco .nombre-tramo')).toHaveText('Construcción')
+  await expect(mapa.locator('.camino .tramo.rama .nombre-tramo')).toHaveText(['Frentes'])
 
   // El frente, sin ruta: los pasos del método con la línea gris (MA-9).
   await barra.getByRole('tab', { name: 'Skills' }).click()
@@ -122,7 +122,7 @@ test('el Mapa antes del hito 10 con un frente abierto: «Hitos» primero y el fr
     'Todavía sin ruta: la IA la escribe la próxima vez que trabaje en este frente.',
   )
   await expect(frente.locator('.camino .nombre-tramo')).toHaveText(['1. Propuesta', '2. Definición', '3. UX'])
-  await expect(frente.locator('.camino .tramo.foco')).toHaveText('2. Definición')
+  await expect(frente.locator('.camino .tramo.foco .nombre-tramo')).toHaveText('2. Definición')
   await win.screenshot({ path: 'test-results/i8-mapa-frente.png' })
 
   // Con el foco en la barra, las flechas pasan de una pestaña a otra.

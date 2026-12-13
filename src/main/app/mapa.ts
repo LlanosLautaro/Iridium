@@ -29,6 +29,7 @@ import {
 import { leerRuta, listasDelMapa, origenDeFrente, type PasoRuta, textoSinCodigos } from '../core/ruta'
 import {
   construyeAntes,
+  esVistoBueno,
   hitoDelProyecto,
   hitoQueEspera,
   hitosEnCurso,
@@ -135,9 +136,30 @@ function caminoDeHitos(
       marca: MARCA_HITO[h.estado] ?? 'viene',
       espera: null,
       destino: documento ? { documento, ancla: '' } : null,
-      ramas: h.numero === actual ? pasosDelHito(d, documento, detalle, abiertas, framework) : [],
+      // El actual con sus pasos; otro hito en curso a la vez (el 5 y el 6), con su ruta si la tiene: el avance solo
+      // también toma de ella, así que el Mapa la muestra (paso 8 de PA-I12).
+      ramas:
+        h.numero === actual
+          ? pasosDelHito(d, documento, detalle, abiertas, framework)
+          : h.estado === 'en-curso' && h.numero >= 1 && h.numero < OPERACION
+            ? rutaDelHito(d, documento, abiertas)
+            : [],
     }
   })
+}
+
+/** Los pasos de la ruta de un hito que no es el actual (el 6 junto al 5): solo la ruta, sin el portón. */
+function rutaDelHito(
+  d: DocumentosProyecto,
+  documento: string | null,
+  abiertas: ReadonlySet<string>,
+): PasoCamino[] {
+  const texto = documento ? d.texto(documento) : null
+  const ruta = texto ? leerRuta(texto) : null
+  if (!documento || !ruta) return []
+  return ruta.pasos.flatMap((p) =>
+    [p, ...p.ramas].map((x) => ({ ...pasoDeRuta(d, x, documento, abiertas), ramas: [] })),
+  )
 }
 
 function pasosDelHito(
@@ -437,12 +459,18 @@ export function pasosSolos(
   return r
 }
 
-/** Los documentos de los hitos en curso antes de operación (1 a 9) que existen, con su ruta si la tienen. */
+/**
+ * Los documentos de los hitos en curso antes de operación (1 a 9), con su ruta si la tienen. El que la tabla nombra y
+ * todavía no existe (el hito recién empezado) va sin ruta, como `docs/<nombre>`: la revisión pide escribirla.
+ */
 function rutasDeHitos(d: DocumentosProyecto, estado: string) {
   return hitosEnCurso(estado).flatMap((h) => {
+    if (!h.documento) return []
     const documento = documentoDe(d, h.documento)
     const texto = documento ? d.texto(documento) : null
-    return documento && texto ? [{ ...h, documento, texto, ruta: leerRuta(texto) }] : []
+    if (!documento || !texto)
+      return [{ ...h, documento: documento ?? `docs/${h.documento.replace(/^docs\//, '')}`, ruta: null }]
+    return [{ ...h, documento, ruta: leerRuta(texto) }]
   })
 }
 
@@ -463,7 +491,13 @@ function pasosDelHitoEnCurso(
     let tomoDelCamino = false
     const juntar = (pasos: PasoRuta[], camino: boolean) => {
       for (const p of pasos) {
-        const puede = p.marca === 'viene' && p.sola && p.tamano && !p.preguntas.some((q) => abiertas.has(q))
+        // El visto bueno del portón nunca, aunque diga `sola` por error (el control lo marca): es del usuario.
+        const puede =
+          p.marca === 'viene' &&
+          p.sola &&
+          p.tamano &&
+          !esVistoBueno(p.texto) &&
+          !p.preguntas.some((q) => abiertas.has(q))
         if (camino && puede) {
           if (tomoDelCamino) continue
           tomoDelCamino = true
@@ -545,7 +579,8 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     const sinTamano: string[] = []
     const contar = (pasos: PasoRuta[]) => {
       for (const p of pasos) {
-        if (p.marca === 'viene' && !p.tamano && !p.preguntas.length) sinTamano.push(p.texto)
+        if (p.marca === 'viene' && !p.tamano && !p.preguntas.length && !esVistoBueno(p.texto))
+          sinTamano.push(p.texto)
         contar(p.ramas)
       }
     }

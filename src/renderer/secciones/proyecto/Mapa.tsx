@@ -981,6 +981,17 @@ function Tramo({
   const destino = p.destino
   const titulo =
     p.marca === 'otro' ? 'Iridium no entiende esta línea de la ruta: se muestra tal cual' : undefined
+  // Lo que el camino dice con el color, para el lector de pantalla (paso 8 de PA-I12): un texto que no se ve después
+  // del nombre (los pasos sin destino no son botones) y, en un botón, su descripción al llegar con Tab.
+  const idComoVa = useId()
+  const comoVa =
+    p.marca === 'hecho'
+      ? 'hecho'
+      : p.marca === 'descartado'
+        ? 'descartado'
+        : foco && !espera && !enPausa
+          ? 'es el que sigue'
+          : undefined
   return (
     <div
       className={`tramo ${rama ? 'rama' : 'principal'} ${clase}`.trim()}
@@ -998,6 +1009,7 @@ function Tramo({
             type="button"
             className="nombre-tramo"
             title="Abrir su sección en Docs"
+            aria-describedby={comoVa ? idComoVa : undefined}
             onClick={() => abrirDoc(ruta, destino)}
           >
             {p.texto}
@@ -1005,6 +1017,11 @@ function Tramo({
         ) : (
           <span className="nombre-tramo" title={titulo}>
             {p.texto}
+          </span>
+        )}
+        {comoVa && (
+          <span id={idComoVa} className="solo-lector">
+            , {comoVa}
           </span>
         )}
         {(p.codigo || (viene && (p.marcas || espera || enPausa))) && (

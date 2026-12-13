@@ -295,10 +295,11 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
     'con tu plan Max (los últimos 10 de cada tamaño; lo de otro plan queda guardado)',
   )
   await expect(gasto).toContainText('medianos 3 % (3 pasos)')
-  await expect(gasto.locator('.expl').first()).not.toContainText('chicos')
+  // Lo medido vale desde 2 pasos (T-246, D-328): los chicos, con 2, ya cuentan.
+  await expect(gasto.locator('.expl').first()).toContainText('chicos 1.5 % (2 pasos)')
   // Lo que pide libre cada tamaño (T-212, D-299): los medianos gastaron hasta 4 %, piden el mínimo, 10.
   await expect(gasto).toContainText(
-    'pide que quede libre del período: chicos 10 % (sin medidas) · medianos 10 % · grandes 70 % (sin medidas)',
+    'pide que quede libre del período: chicos 10 % · medianos 10 % · grandes 70 % (sin medidas)',
   )
   await expect(gasto.getByRole('note')).toHaveText(
     /Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico \(se esperaba de 25 a 50 %\)\./,

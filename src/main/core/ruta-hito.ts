@@ -80,9 +80,12 @@ export function construyeAntes(p: PasoRuta, hito: number | null): boolean {
   return hito !== null && hito < CONSTRUCCION && nombraConstruccion(p.texto)
 }
 
-/** El hito que espera un paso `depende` («… depende; cuando el proyecto llegue al hito 5»), o null. */
+/**
+ * El hito que espera un paso `depende` («… depende; cuando el proyecto llegue al hito 5»), o null. «Los hitos 5 y 6»
+ * espera el primero que nombra.
+ */
 export function hitoQueEspera(texto: string): number | null {
-  const m = /\bhito\s+(\d+)\b/.exec(sinAcentos(texto))
+  const m = /\bhitos?\s+(\d+)\b/.exec(sinAcentos(texto))
   return m?.[1] ? Number(m[1]) : null
 }
 

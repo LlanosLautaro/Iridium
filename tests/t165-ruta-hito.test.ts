@@ -175,12 +175,121 @@ describe('un proyecto en el hito 4, en disco', () => {
       '# UX\n\n## Ruta\n- [ ] Los flujos\n- [ ] Repasar con vos (Q-15)\n- [ ] El visto bueno del portón\n',
     )
     const r = revisionDe(await leer(), { ruta: dir, nombre: 'Alfa' })
-    expect(r.pasos).toContainEqual({
-      frente: 'hito 4',
-      cuantos: 2,
-      textos: ['Los flujos', 'El visto bueno del portón'],
-    })
+    // El visto bueno tampoco: no lo toma el avance solo, así que su tamaño no sirve (paso 8 de PA-I12).
+    expect(r.pasos).toContainEqual({ frente: 'hito 4', cuantos: 1, textos: ['Los flujos'] })
     expect(r.hitoSinRuta).toBeNull()
+  })
+
+  // La calidad de PA-I12 (paso 8, 2026-12-13): lo que no es el camino de siempre.
+  describe('los casos raros (paso 8)', () => {
+    const pasos = async () =>
+      pasosSolos(await leer(), await leerPreguntasAbiertas(dir), { ruta: dir, nombre: 'Alfa' }).filter(
+        (p) => p.hito,
+      )
+    const FILAS_56 =
+      '| 4 | UX | hecho | `04-ux.md` |\n| 5 | Arquitectura técnica | en curso | `05-arquitectura.md` |\n' +
+      '| 6 | UI | en curso | `06-ui.md` |'
+
+    it('el 5 y el 6 a la vez: el avance toma de los dos y el Mapa muestra las dos rutas', async () => {
+      await escribir('docs/estado.md', ESTADO('5 — Arquitectura técnica — en curso', FILAS_56))
+      await escribir(
+        'docs/05-arquitectura.md',
+        '# Arquitectura\n\n## Ruta\n- [ ] Elegir el stack (mediano, sola)\n- [ ] El visto bueno del portón\n',
+      )
+      await escribir(
+        'docs/06-ui.md',
+        '# UI\n\n## Ruta\n- [ ] Los tokens del design system (chico, sola)\n- [ ] El visto bueno del portón\n',
+      )
+      expect((await pasos()).map((p) => p.texto)).toEqual([
+        'Elegir el stack (hito 5)',
+        'Los tokens del design system (hito 6)',
+      ])
+      const mapa = mapaDe(await leer(), [])
+      if (mapa.tipo !== 'mapa') throw new Error('sin mapa')
+      const ramas = (n: string) => mapa.hitos?.find((h) => h.texto === n)?.ramas.map((p) => p.texto)
+      expect(ramas('Arquitectura técnica')).toEqual(['Elegir el stack', 'El visto bueno del portón'])
+      expect(ramas('UI')).toEqual(['Los tokens del design system', 'El visto bueno del portón'])
+      // Un hito que no está en curso no muestra pasos aunque su documento tenga ruta.
+      expect(ramas('UX')).toEqual([])
+    })
+
+    it('el visto bueno marcado `sola` por error no lo toma nunca', async () => {
+      await escribir(
+        'docs/04-ux.md',
+        '# UX\n\n## Ruta\n- [x] Todo lo de antes\n- [ ] El visto bueno del portón (chico, sola)\n',
+      )
+      expect(await pasos()).toEqual([])
+    })
+
+    it('con fin de línea de Windows se lee igual', async () => {
+      await escribir('docs/04-ux.md', UX.replace(/\n/g, '\r\n'))
+      expect((await pasos()).map((p) => [p.texto, p.linea])).toEqual([
+        ['Las historias de usuario de lo Must (hito 4)', 5],
+        ['Cómo resuelven el vacío otras apps (hito 4)', 6],
+      ])
+    })
+
+    it('una ruta de ejemplo dentro de un bloque de código no es la ruta del hito', async () => {
+      await escribir(
+        'docs/04-ux.md',
+        '# UX\n\nAsí se escribe:\n\n```markdown\n## Ruta\n- [ ] Un paso de ejemplo (chico, sola)\n```\n\n## Portón\n- [ ] Algo\n',
+      )
+      expect(await pasos()).toEqual([])
+      expect(revisionDe(await leer(), { ruta: dir, nombre: 'Alfa' }).hitoSinRuta).toBe(
+        '4 — UX (`docs/04-ux.md`)',
+      )
+    })
+
+    it('el hito recién empezado, sin documento todavía: la revisión pide escribirlo con su ruta', async () => {
+      await rm(join(dir, 'docs/04-ux.md'))
+      expect(await pasos()).toEqual([])
+      expect(revisionDe(await leer(), { ruta: dir, nombre: 'Alfa' }).hitoSinRuta).toBe(
+        '4 — UX (`docs/04-ux.md`)',
+      )
+    })
+
+    it('«Hito actual» desactualizado: toma del que la tabla dice en curso, no del que ya está hecho', async () => {
+      await escribir(
+        'docs/estado.md',
+        ESTADO(
+          '4 — UX — en curso',
+          '| 4 | UX | hecho | `04-ux.md` |\n| 5 | Arquitectura técnica | en curso | `05-arquitectura.md` |',
+        ),
+      )
+      await escribir(
+        'docs/05-arquitectura.md',
+        '# Arquitectura\n\n## Ruta\n- [ ] Elegir el stack (mediano, sola)\n- [ ] El visto bueno del portón\n',
+      )
+      expect((await pasos()).map((p) => p.texto)).toEqual(['Elegir el stack (hito 5)'])
+    })
+
+    it('al pasar a operación, la ruta del 9 que quedó en curso ya no se toma', async () => {
+      await escribir(
+        'docs/estado.md',
+        ESTADO(
+          '10 — Operación — en curso',
+          '| 9 | Lanzamiento | en curso | `09-lanzamiento.md` |\n| 10 | Operación | en curso | `10-operacion.md` |',
+        ),
+      )
+      await escribir(
+        'docs/09-lanzamiento.md',
+        '# Lanzamiento\n\n## Ruta\n- [ ] Publicar (chico, sola)\n- [ ] El visto bueno del portón\n',
+      )
+      expect(await pasos()).toEqual([])
+      expect(revisionDe(await leer(), { ruta: dir, nombre: 'Alfa' }).hitoSinRuta).toBeNull()
+    })
+
+    it('un paso que espera «los hitos 5 y 6» llega con el 5', async () => {
+      expect(hitoQueEspera('La UI del tablero (depende; cuando lleguen los hitos 5 y 6)')).toBe(5)
+      await escribir('docs/estado.md', ESTADO('5 — Arquitectura técnica — en curso', FILAS_56))
+      await escribir(
+        'docs/modulos/tablero/estado.md',
+        '# Estado del módulo: Tablero\n\n## Ruta\n- [x] La UX\n- [ ] La UI del tablero (mediano, depende; cuando lleguen los hitos 5 y 6)\n',
+      )
+      expect(revisionDe(await leer(), { ruta: dir, nombre: 'Alfa' }).llegaron).toEqual([
+        { frente: 'Tablero', textos: ['La UI del tablero (cuando lleguen los hitos 5 y 6)'] },
+      ])
+    })
   })
 })
 

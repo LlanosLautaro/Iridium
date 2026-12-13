@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
 | 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
-| 8. Calidad | hecho para las partes 1 y 2 (2026-12-02) y la 3 (2026-12-03) | este archivo |
+| 8. Calidad | hecho para las partes 1 y 2 (2026-12-02), la 3 (2026-12-03) y la 6 (2026-12-13) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
 **2026-12-11, T-254 hecho (tu R-198): el enjambre toma de una vez.** En tu registro, a las 13:58 el enjambre ni llegó a lanzarse: lo lento era armar el cartel, que releía la lista entera de proyectos (ese día tardó de 5 a 20 s) y después cada proyecto de a uno. Lanzado, por cada paso que tomaba repetía eso dos veces, leía el uso (abre Claude Code) y esperaba a que la conversación arrancara (ponerse al día con el remoto y abrir la IA) antes de buscar el siguiente. Ahora usa la lista que Iridium ya tiene al día, lee todos los proyectos a la vez, lee el uso una vez por vuelta y no espera cada arranque. El registro dice «el enjambre tomó 3 en 4.2 s (leer los proyectos: 1.1 s)» y, si el cartel pasa de 3 s, cuánto tardó. Pruebas: `t254-enjambre-de-una-vez.test.ts` y, con la app abierta, el enjambre, el avance y En paralelo (8 de 8). Se prueba en Q-492. De paso: el registro mostraba un aviso de git («LF will be replaced by CRLF») en lugar del error real al subir respuestas; ahora muestra la causa.
 **2026-12-11, tu prueba de la ruta de los hitos (Q-480): todo bien.** La novedad, la ruta en Frentes, el avance solo tomando un paso del hito y el visto bueno sin pasar el portón. PA-I12 probada y T-165 hecho. Falta medir la calidad de PA-I12 y cerrar el frente.
@@ -94,7 +95,7 @@
   - [ ] Probar el enjambre que toma de una vez (Q-492, chico)
 - [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
   - [ ] Probar el enjambre sin frenos de más (Q-493, chico)
-- [ ] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla (mediano, sola)
+- [x] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla
 - [ ] Cerrar el frente: el lanzamiento y la versión (chico, sola)
 
 ## Cambios requeridos en documentos generales
@@ -222,6 +223,22 @@
 - **Cambios contra el diseño:** Frenar por proyecto se resuelve en la ventana (detiene cada conversación con el detener de siempre), sin canal nuevo en el puente.
 - **Pruebas:** Vitest `tests/pa9-avance-se-ve.test.ts` (7: dos del avance en un proyecto, uno como antes, tu chat con una copia del avance, una terminada y una tuya; Frenar con la carpeta, las copias, tus conversaciones y otro proyecto; el aviso con «en paralelo», la conversación buscada en la copia y «no se pudo juntar»). Playwright `tests/e2e/pa9-avance-se-ve.spec.ts` (2, con un repositorio de verdad: Alfa con Galería en la carpeta y Avisos en una copia, la tarjeta «2 avanzando solas» con los dos pasos y sin «Trabajando», y al terminar el aviso con «en paralelo» solo en el de la copia, capturas `test-results/pa9-dos-avanzando.png` y `pa9-aviso.png`; el selector con el robot en la copia y Frenar el avance desde Inicio, que detiene los dos, capturas `pa9-selector.png` y `pa9-frenado.png`); con `pa8-avance-copias`, `en-paralelo`, `pa5-ventana`, `fs1` y `fs2`: 18/18. Vitest completo: 1625 en verde. Typecheck sin errores; lint sin errores en lo cambiado.
 
+## Calidad de la parte 6 (paso 8, 2026-12-13, PA-I12)
+**Historias.** La ruta del hito en el Mapa, lo que toma el avance solo, la revisión y el control tienen su prueba (`tests/t165-ruta-hito.test.ts`); lo que se ve con el uso lo probaste en Q-480.
+
+**Casos raros.** `tests/t165-ruta-hito.test.ts` › los casos raros (paso 8) suma ocho. Bien sin cambiar nada: el documento con fin de línea de Windows; una ruta de ejemplo dentro de un bloque de código (no cuenta como la ruta: la revisión pide la de verdad); «Hito actual» desactualizado con la tabla ya en el hito siguiente (toma del que la tabla dice en curso); el paso a operación con la fila del 9 todavía en curso (no toma nada de ahí). **Encontrados y arreglados:**
+- El 5 y el 6 a la vez: el avance tomaba de los dos, pero el Mapa mostraba solo la ruta del de «Hito actual». Ahora el otro hito en curso muestra su ruta debajo (`caminoDeHitos`, `rutaDelHito`).
+- Un visto bueno del portón marcado `sola` por error: el control lo marcaba, pero el avance lo habría tomado igual. Ahora `pasosDelHitoEnCurso` nunca lo toma.
+- El hito recién empezado, sin su documento todavía: la revisión no decía nada (solo miraba documentos que existen). Ahora dice «el hito en curso no tiene ruta: 4 — UX (`docs/04-ux.md`)» y la IA lo escribe con su ruta.
+- La revisión pedía el tamaño del visto bueno, que el avance nunca toma (el comentario decía lo contrario que el código): ya no.
+- Un paso de un frente que espera «los hitos 5 y 6» no se reconocía como esperando un hito; ahora llega con el 5 (`hitoQueEspera`).
+
+**Accesibilidad.** En el camino del Mapa (hitos y frentes), el estado de cada paso era solo el color. Ahora el lector de pantalla lo oye después del nombre («Las preguntas del hito, hecho»; «descartado»; «es el que sigue»), con un texto que no se ve, y en los que son botones (los hitos, los pasos con su sección) también como descripción al llegar con Tab; el nombre queda igual. Con el teclado, desde el hito Tab llega a «Te espera · Q-15» (los pasos del hito no abren nada y no detienen el foco) y Enter lleva a la Bandeja. Lo comprueba `tests/e2e/pa12-calidad.spec.ts` (también las dos rutas del 5 y el 6; capturas `test-results/pa12-calidad-hito.png` y `pa12-calidad-5-y-6.png`).
+
+**Seguridad (P2).** Sin superficie nueva: la ruta del hito solo se lee como texto; el documento que la revisión nombra sale de la tabla de hitos y no se abre ni se crea desde Iridium (lo escribe la IA en su sesión).
+
+**Verificado:** Vitest entero 2296 de 2297 (la de publicar en GitHub, `d081`, falló por tiempo con todo junto y pasa sola); `pnpm typecheck`; `pnpm lint` sin errores; las e2e del Mapa y los frentes (`pa12-calidad`, `ma2-mapa`, `i4-tres-paneles`, `i8-frentes`, `fs1-avance`, `fs3-tablero`, `co6-sin-armar`, `d061-chat-legible`, `pg-calidad`) pasan. Las del celular no corren en esta copia (le faltan las dependencias de `movil/`). Las pruebas viejas que leían el texto entero de un paso ahora leen su nombre; la de Capacidades (`fs1-avance` › T-122) seguía esperando lo de antes de T-246 (los chicos con 2 pasos ya cuentan) y quedó al día.
+
 ## Calidad de la parte 3 (paso 8, 2026-12-03)
 **Historias.** PA-6 a PA-9 tienen su prueba: `tests/pa4-numeros.test.ts`, `pa5-copias.test.ts`, `pa6-al-dia.test.ts`, `t181-frentes-trabajando.test.ts` y `tests/e2e/pa5-ventana.spec.ts`. Lo que solo se ve con el uso (un frente en paralelo con la IA de verdad mientras usás el chat del proyecto), en Q-387.
 
@@ -244,5 +261,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-La calidad de PA-I12 (casos raros de la ruta de un hito, teclado y lector de pantalla en el Mapa) y el lanzamiento del frente, con la versión.
-**Leer antes:** `definicion.md` › Parte 6 y PA-I12 en este archivo.
+Cerrar el frente: el lanzamiento (paso 9) y la versión del medio del `package.json`, en el mismo commit (D-182); Q-492 y Q-493 (probar el enjambre) pueden quedar abiertas como pruebas con el uso.
+**Leer antes:** este archivo › Progreso y Calidad de la parte 6.

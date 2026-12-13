@@ -132,8 +132,8 @@ test('el Mapa antes del hito 10: los hitos como camino y de un paso a su secció
     'Pruebas y calidad',
   ])
   // El que sigue es el hito en curso; sus iteraciones, ramas.
-  await expect(camino.locator('.tramo.foco')).toHaveText('Construcción')
-  await expect(camino.locator('.tramo.rama.hecho')).toHaveText('Importar')
+  await expect(camino.locator('.tramo.foco .nombre-tramo')).toHaveText('Construcción')
+  await expect(camino.locator('.tramo.rama.hecho .nombre-tramo')).toHaveText('Importar')
   await win.screenshot({ path: 'test-results/i4-mapa.png' })
 
   // Los hechos de antes se despliegan y se pliegan.

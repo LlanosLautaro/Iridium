@@ -205,13 +205,13 @@ test('el Mapa en operación: la barra, el camino del activo y lo que espera (MA-
   const espera = camino.locator('.tramo.espera').first()
   await expect(espera.locator('.pie-paso')).toHaveText('Te espera · Q-5')
   // Resaltado, el que la IA puede hacer: aquí, la rama del que espera (D-181).
-  await expect(camino.locator('.tramo.foco')).toHaveText('Las fotos verticales sin recortar')
+  await expect(camino.locator('.tramo.foco .nombre-tramo')).toHaveText('Las fotos verticales sin recortar')
   // Sus ramas: lo que viene y lo descartado, tachado.
   await expect(camino.locator('.tramo.rama .nombre-tramo')).toHaveText([
     'Las fotos verticales sin recortar',
     'Un modo mosaico',
   ])
-  await expect(camino.locator('.tramo.rama.descartado')).toHaveText('Un modo mosaico')
+  await expect(camino.locator('.tramo.rama.descartado .nombre-tramo')).toHaveText('Un modo mosaico')
   // Lo aprobado sin lugar en la ruta; no lo que la originó (T-10) (MA-8).
   await expect(frente.locator('.aparte-mapa .titulo-fila')).toHaveText(['Compartir una foto por enlace'])
   await win.screenshot({ path: 'test-results/ma2-mapa-frente.png' })
@@ -401,13 +401,13 @@ Usarla.
     let mapa = await alMapa(win)
     await expect(mapa.getByRole('tablist')).toHaveCount(0)
     const camino = mapa.locator('.camino')
-    await expect(camino.locator('.tramo.foco')).toHaveText('UX')
+    await expect(camino.locator('.tramo.foco .nombre-tramo')).toHaveText('UX')
     // La lista del portón, como ramas: lo hecho con el punto lleno, lo que falta vacío y sin el código.
     await expect(camino.locator('.tramo.rama .nombre-tramo')).toHaveText([
       'Historias con criterios',
       'Flujos aprobados',
     ])
-    await expect(camino.locator('.tramo.rama.hecho')).toHaveText('Historias con criterios')
+    await expect(camino.locator('.tramo.rama.hecho .nombre-tramo')).toHaveText('Historias con criterios')
     await expect(camino.locator('.tramo.rama.espera')).toContainText('Te espera · Q-7')
     await win.screenshot({ path: 'test-results/ma8-mapa-porton.png' })
 
@@ -415,7 +415,7 @@ Usarla.
     await win.locator('.tarjeta', { hasText: 'Gamma' }).click()
     mapa = await alMapa(win)
     await expect(mapa.getByRole('tablist')).toHaveCount(0)
-    await expect(mapa.locator('.camino .tramo.foco')).toHaveText('Operación')
+    await expect(mapa.locator('.camino .tramo.foco .nombre-tramo')).toHaveText('Operación')
     await expect(mapa).toContainText(
       'Todavía no hay frentes: la IA abre uno cuando haya algo grande para hacer.',
     )
@@ -550,7 +550,7 @@ Las historias.
   await win.locator('.tarjeta', { hasText: 'Delta' }).click()
   const mapa = await alMapa(win)
   const camino = mapa.locator('.camino')
-  await expect(camino.locator('.tramo.foco')).toHaveText('UX')
+  await expect(camino.locator('.tramo.foco .nombre-tramo')).toHaveText('UX')
   await expect(camino.locator('.tramo.rama .nombre-tramo')).toContainText([
     'Las preguntas del hito',
     'Las historias de usuario de lo Must',
