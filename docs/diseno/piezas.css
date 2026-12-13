@@ -576,7 +576,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
    Grupo: Contenido
    Para qué: varias imágenes grandes para mirar en fila (las capturas de una app de la Tienda, T-182): todas de la misma
    altura, con desplazamiento horizontal y la siguiente asomando para que se note que hay más. Un clic (o Enter) abre la
-   ampliada sobre la app oscurecida (.velo > .captura-grande), con ← y → para pasar, la cuenta («2 de 4») y Esc para
+   ampliada sobre la app oscurecida (.velo > .captura-grande), con flechas a los costados (y ← → del teclado) para pasar, la cuenta («2 de 4») y Esc para
    cerrar. La chica (.chica) es la que se edita: sin ampliar, se ordena arrastrando y cada una tiene su ✕. No para una
    imagen sola dentro de un texto (esa va en el Texto de documento) ni para las capturas de la Revisión.
    Estados: con capturas, cargando (recuadros vacíos), al pasar, ampliada, chica para editar (con la ✕ y la que se arrastra). */
@@ -594,6 +594,10 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .captura-grande { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); max-width: 90vw; animation: entra-cuadro var(--dur-entrada) var(--sale); }
 .captura-grande .imagen { max-width: 90vw; max-height: 80vh; aspect-ratio: 16 / 10; width: min(90vw, 1100px); overflow: hidden; border-radius: var(--radio-tarjeta); background: var(--tarjeta); box-shadow: var(--sombra-ventana); }
 .captura-grande .imagen img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.captura-grande .pasar-captura { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--alto-control); height: var(--alto-control); border: 0; border-radius: 50%; background: var(--elevado); box-shadow: var(--sombra-menu); color: var(--texto); cursor: pointer; transition: opacity var(--dur-hover) var(--sale); }
+.captura-grande .pasar-captura.anterior { left: var(--esp-3); }
+.captura-grande .pasar-captura.siguiente { right: var(--esp-3); }
+.captura-grande .pasar-captura:disabled { opacity: 0; pointer-events: none; }
 .captura-grande .pie-captura { display: flex; align-items: center; gap: var(--esp-3); color: var(--texto-2); font-size: var(--tam-chico); }
 .captura-grande .cerrar-captura { position: absolute; top: calc(-1 * var(--alto-control) - var(--esp-2)); right: 0; }
 

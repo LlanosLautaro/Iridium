@@ -357,12 +357,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   ) : empezar ? (
     <PorEmpezar key={empezar.nombre} ruta={ruta} f={empezar} />
   ) : frente ? (
-    <VistaFrente
-      key={frente.clave}
-      ruta={ruta}
-      f={frente}
-      otros={activos.filter((o) => o.clave !== frente.clave)}
-    />
+    <VistaFrente key={frente.clave} ruta={ruta} f={frente} />
   ) : (
     <VistaHitos ruta={ruta} m={m} />
   )
@@ -623,7 +618,7 @@ function PreguntasFrente({ ruta, preguntas }: { ruta: string; preguntas: Pregunt
   )
 }
 
-function VistaFrente({ ruta, f, otros }: { ruta: string; f: FrenteMapa; otros: FrenteMapa[] }) {
+function VistaFrente({ ruta, f }: { ruta: string; f: FrenteMapa }) {
   const abrirDoc = usarEstado((s) => s.abrirDoc)
   const abrirTrabajo = usarEstado((s) => s.abrirTrabajo)
   const todoHecho = f.pasos.length > 0 && !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
@@ -646,7 +641,6 @@ function VistaFrente({ ruta, f, otros }: { ruta: string; f: FrenteMapa; otros: F
         <BotonParalelo ruta={ruta} f={f} />
         {(f.estado !== 'en uso' || queSigue(f.pasos)) && <InterruptorAvance ruta={ruta} carpeta={f.clave} />}
       </div>
-      <ALaVez f={f} otros={otros} />
       <PreguntasFrente ruta={ruta} preguntas={f.preguntas} />
       {f.error && (
         <div className="recuadro error" role="alert">
@@ -672,59 +666,6 @@ function VistaFrente({ ruta, f, otros }: { ruta: string; f: FrenteMapa; otros: F
         </section>
       )}
     </section>
-  )
-}
-
-/** «A, B y C». */
-function enLista(nombres: readonly string[]): string {
-  return nombres.length <= 1 ? (nombres[0] ?? '') : `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`
-}
-
-/**
- * Con qué frentes que tienen algo por hacer puede ir a la vez este (En paralelo, PA-5, D-233): lo calcula Iridium con
- * el «Toca» de cada uno. Uno archivado, o el único con algo por hacer, no lo dice.
- */
-function ALaVez({ f, otros }: { f: FrenteMapa; otros: FrenteMapa[] }) {
-  if (archivado(f) || otros.length === 0) return null
-  if (f.toca === null)
-    return (
-      <p className="a-la-vez sin-toca">
-        Todavía no se sabe con qué frentes puede ir a la vez: la IA escribe lo que toca la próxima vez que
-        trabaje en él.
-      </p>
-    )
-  const choca = otros.flatMap((o) => {
-    const c = f.choques.find((x) => x.clave === o.clave)
-    return c ? [{ nombre: o.nombre, en: c.en }] : []
-  })
-  const puede = otros.filter((o) => o.toca !== null && !f.choques.some((x) => x.clave === o.clave))
-  const sinToca = otros.filter((o) => o.toca === null)
-  return (
-    <div className="a-la-vez">
-      {/* Con muchos, la cuenta y no la lista (T-265): lo que importa leer es con cuál no va. */}
-      {puede.length > 0 && puede.length <= 4 && (
-        <p>Puede ir a la vez con {enLista(puede.map((o) => o.nombre))}</p>
-      )}
-      {puede.length > 4 && (
-        <p title={puede.map((o) => o.nombre).join('\n')}>
-          Puede ir a la vez con {puede.length} frentes
-          <span className="solo-lector">: {enLista(puede.map((o) => o.nombre))}</span>
-        </p>
-      )}
-      {choca.map((c) => (
-        <p key={c.nombre} title={c.en.join('\n')}>
-          No va a la vez con {c.nombre}: los dos tocan <code>{c.en[0]}</code>
-          {c.en.length > 1 ? ` y ${c.en.length - 1} más` : ''}
-          {/* El resto, que con el mouse se ve en el title, para el lector de pantalla (paso 8). */}
-          {c.en.length > 1 && <span className="solo-lector">: {c.en.slice(1).join(', ')}</span>}
-        </p>
-      ))}
-      {sinToca.length > 0 && (
-        <p className="sin-toca">
-          Sin saber qué toca{sinToca.length === 1 ? '' : 'n'}: {enLista(sinToca.map((o) => o.nombre))}
-        </p>
-      )}
-    </div>
   )
 }
 

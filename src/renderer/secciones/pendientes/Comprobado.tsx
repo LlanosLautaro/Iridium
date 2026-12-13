@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComprobadoVista, Destino } from '../../../compartido/puente'
 import { Icono } from '../../ui/Icono'
+import { PasarCaptura } from '../../ui/PasarCaptura'
 
 interface Captura {
   ruta: string
@@ -49,34 +50,14 @@ function CapturaGrande({
       <figure className="captura-grande" role="dialog" aria-modal="true" aria-label={c.criterio}>
         <div className="imagen">
           <img src={c.url} alt="" />
+          {/* Las flechas a los costados de la imagen (R-203), como en un visor de fotos. */}
+          {capturas.length > 1 && <PasarCaptura i={i} total={capturas.length} ir={setI} />}
         </div>
         <figcaption className="pie-captura">
-          {capturas.length > 1 && (
-            <button
-              type="button"
-              className="boton sin-fondo chico"
-              aria-label="Anterior"
-              disabled={i === 0}
-              onClick={() => setI(i - 1)}
-            >
-              <Icono nombre="izquierda" />
-            </button>
-          )}
           <span>
             {c.criterio}
             {capturas.length > 1 && ` · ${i + 1} de ${capturas.length}`}
           </span>
-          {capturas.length > 1 && (
-            <button
-              type="button"
-              className="boton sin-fondo chico"
-              aria-label="Siguiente"
-              disabled={i === capturas.length - 1}
-              onClick={() => setI(i + 1)}
-            >
-              <Icono nombre="chev" />
-            </button>
-          )}
           <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={cerrar}>
             Cerrar
           </button>

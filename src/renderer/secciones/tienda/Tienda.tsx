@@ -20,6 +20,7 @@ import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
+import { PasarCaptura } from '../../ui/PasarCaptura'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
 import { CuadroSacar, ponerAlDia } from './Publicar'
 
@@ -304,29 +305,14 @@ function CapturaGrande({
         aria-modal="true"
         aria-label={`Captura ${i + 1} de ${capturas.length} de ${nombre}`}
       >
-        <div className="imagen">{url && <img src={url} alt="" />}</div>
+        <div className="imagen">
+          {url && <img src={url} alt="" />}
+          {capturas.length > 1 && <PasarCaptura i={i} total={capturas.length} ir={setI} />}
+        </div>
         <figcaption className="pie-captura">
-          <button
-            type="button"
-            className="boton sin-fondo chico"
-            aria-label="Anterior"
-            disabled={i === 0}
-            onClick={() => setI(i - 1)}
-          >
-            <Icono nombre="izquierda" />
-          </button>
           <span>
             {i + 1} de {capturas.length}
           </span>
-          <button
-            type="button"
-            className="boton sin-fondo chico"
-            aria-label="Siguiente"
-            disabled={i === capturas.length - 1}
-            onClick={() => setI(i + 1)}
-          >
-            <Icono nombre="chev" />
-          </button>
           <button type="button" ref={botonCerrar} className="boton sin-fondo chico" onClick={() => cerrar(i)}>
             Cerrar
           </button>

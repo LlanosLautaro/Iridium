@@ -1,5 +1,5 @@
-// En paralelo, parte 2 (T-158, D-233, PA-5) con la app abierta y el motor falso: en Frentes, cada frente dice con qué
-// otros puede ir a la vez según su «Toca», con cuáles no (y qué comparten) y cuáles todavía no lo dicen.
+// En paralelo, parte 2 (T-158, D-233, PA-5) con la app abierta y el motor falso. Desde R-204 el frente ya no lista con
+// cuáles puede ir a la vez: Iridium usa el «Toca» por su cuenta.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -117,7 +117,7 @@ test.afterEach(async () => {
   await rm(datos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
-test('cada frente dice con cuáles puede ir a la vez, con cuáles no y cuáles no dicen qué tocan (PA-5)', async () => {
+test('el frente no lista con cuáles puede ir a la vez: Iridium lo maneja solo (R-204)', async () => {
   const { win } = await abrir()
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win
@@ -125,32 +125,9 @@ test('cada frente dice con cuáles puede ir a la vez, con cuáles no y cuáles n
     .getByRole('button', { name: 'Frentes' })
     .click()
   const tablero = win.locator('[data-seccion="mapa"]')
-  const columna = tablero.getByRole('tablist', { name: 'Frentes' })
-  const nota = tablero.locator('.frente-mapa .a-la-vez')
-
-  // Galería, el que cambió último: va con Búsqueda; con Avisos no (los dos tocan src/core/); Notas no dice qué toca.
   await expect(tablero.locator('.frente-mapa h2')).toHaveText('Galería')
-  await expect(nota.locator('p')).toHaveText([
-    'Puede ir a la vez con Búsqueda',
-    // El resto va oculto para el lector de pantalla (paso 8): se ve «y 1 más» y se oye la ruta.
-    'No va a la vez con Avisos: los dos tocan src/core/fotos.ts y 1 más: src/core/miniaturas.ts',
-    'Sin saber qué toca: Notas',
-  ])
-  await expect(nota.locator('p', { hasText: 'Avisos' })).toHaveAttribute(
-    'title',
-    'src/core/fotos.ts\nsrc/core/miniaturas.ts',
-  )
+  await expect(
+    tablero.getByText(/a la vez con|Sin saber qué toca|Todavía no se sabe con qué frentes/),
+  ).toHaveCount(0)
   await tablero.screenshot({ path: 'test-results/pa3-frentes.png' })
-
-  // Búsqueda no choca con nadie.
-  await columna.getByRole('tab', { name: 'Búsqueda', exact: true }).click()
-  await expect(nota.locator('p')).toHaveText([
-    'Puede ir a la vez con Galería y Avisos',
-    'Sin saber qué toca: Notas',
-  ])
-
-  // Notas, sin «Toca»: lo dice en gris, una sola línea.
-  await columna.getByRole('tab', { name: 'Notas', exact: true }).click()
-  await expect(nota).toHaveText(/Todavía no se sabe con qué frentes puede ir a la vez/)
-  await expect(nota).toHaveClass(/sin-toca/)
 })
