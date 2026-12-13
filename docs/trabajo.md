@@ -1329,8 +1329,9 @@ Una lanzada del 2026-12-13 no tomó nada: 7 cosas y el 100 % del período libre.
 Hecho el 2026-12-13: al lanzar, «lo usaste hace poco» cuenta solo si tocaste el proyecto después; tu chat trabajando ahí sigue frenando. El frente con su copia abierta y quieta sigue su paso en esa copia; con su IA trabajando, o el que choca con ella, espera. El apagado se respeta (sin la casilla: no hizo falta). Las tres copias del freno eran una sola: la de Paridad del 2026-12-08, que no se puede juntar porque choca con `dev`. Se prueba en Q-493.
 
 ## T-259 — Maquetas vivas con color desde el hito de UX
-Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-13 · Origen: D-340
+Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-13 · Origen: D-340
 El framework: referencias 04 y 06, la dirección provisional al empezar la UX, las estructuras para elegir lado a lado, su novedad y el control, en el mismo cambio (D-086).
+Hecho el 2026-12-13: desde el hito 4 la UX se dibuja en maquetas con color en Diseño, con una dirección provisional elegida al empezar y la estructura de la pantalla principal elegida entre dos o tres; el hito 6 pule las mismas. Su novedad y el control, mientras dura el hito 4 (PL-I9).
 
 ## T-260 — Una papelera para las maquetas viejas
 Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490

@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-13 · El informe del evaluador anota cuánto gastó
+**Framework:** 2026-12-13 · La UX se ve en maquetas vivas desde el hito 4
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.

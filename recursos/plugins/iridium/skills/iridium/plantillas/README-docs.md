@@ -22,7 +22,7 @@ Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación 
 | `01-exploracion.md` | Alternativas existentes y diferencial |
 | `02-definicion.md` | Objetivo, funcionalidades, MVP, fuera de alcance, glosario |
 | `03-investigacion.md` + `research/` | Conocimiento del dominio y recursos reutilizables |
-| `04-ux.md` + `ux/` | Historias, flujos, wireframes, estados |
+| `04-ux.md` + `ux/` | Historias, flujos, la dirección provisional, las pantallas con su maqueta, estados |
 | `05-arquitectura.md` | Stack, componentes, datos, seguridad, pruebas |
 | `06-ui.md` | Design system y pantallas |
 | `07-construccion.md` | Iteraciones, deuda técnica |

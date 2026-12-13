@@ -48,7 +48,7 @@ Cada paso usa la referencia del hito equivalente como guía, con las preguntas y
 | 1. Propuesta | Hitos 0 y 1 | `propuesta.md` | Problema, por qué ahora, cómo encaja en el producto, alternativas (¿alcanza con una funcionalidad simple? ¿existe un plugin o librería?) |
 | 2. Definición | Hito 2 | `definicion.md` | Alcance, MoSCoW, MVP del módulo, fuera de alcance, términos nuevos para el glosario. ¿Cambia el perfil? |
 | 3. Investigación | Hito 3 | `investigacion.md` + `research/` del general | Condicional, mismo criterio que el hito 3. Las notas van a `docs/research/` general, porque el conocimiento de dominio puede servir a otros módulos |
-| 4. UX | Hito 4 | `ux.md` | Flujos y wireframes del módulo; cómo se entra y se sale de él desde el resto de la app |
+| 4. UX | Hito 4 | `ux.md` | Flujos y maquetas vivas del módulo (con el design system del proyecto, o con su dirección provisional si todavía no lo hay: D-340); cómo se entra y se sale de él desde el resto de la app |
 | 5. Diseño técnico | Hito 5 | `diseno-tecnico.md` | Estructura interna y contrato con el núcleo: qué usa, qué expone, qué datos comparte |
 | 6. UI | Hito 6 | en `ux.md` o `diseno-tecnico.md` | Solo si hace falta algo nuevo; los componentes nuevos se agregan a `06-ui.md` general |
 | 7–9. Construcción, calidad, lanzamiento | Hitos 7, 8, 9 | `estado.md` del módulo | Mismas reglas. Las pruebas incluyen que el módulo no rompa el resto de la app |

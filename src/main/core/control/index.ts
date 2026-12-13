@@ -19,6 +19,7 @@ import { reglaScripts } from './scripts'
 import type { ArchivosControl, Aviso, Regla } from './tipos'
 import { reglaToca } from './toca'
 import { reglaTrabajo } from './trabajo'
+import { reglaUxMaquetas } from './ux-maquetas'
 
 export type { ArchivosControl, Aviso } from './tipos'
 
@@ -34,6 +35,7 @@ export const REGLAS: readonly Regla[] = [
   reglaDiseno,
   reglaRuta,
   reglaRutaHito,
+  reglaUxMaquetas,
   reglaToca,
   reglaScripts,
   reglaNovedades,

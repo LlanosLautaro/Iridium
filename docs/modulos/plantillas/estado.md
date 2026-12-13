@@ -1,9 +1,9 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-06
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I9 hecha (2026-12-13, avance solo):** la UX se ve en maquetas vivas con color desde el hito 4 (D-340). La referencia 04 empieza por una dirección provisional (dos o tres, como pregunta de decisión) con pocos tokens y piezas mínimas; cada pantalla `W-n` cita su maqueta, y la principal se elige entre dos o tres estructuras como versiones lado a lado. La 06 afina esa dirección y pule las mismas maquetas. La novedad «La UX se ve en maquetas vivas desde el hito 4» y una regla nueva del control, solo mientras el hito 4 está en curso. T-259 hecho.
 **Q-441 aprobada (2026-12-08):** con Codex, cada proyecto nombra sus skills y no las de otro. PL-I8 cerrada.
 **PL-I8 hecha (2026-12-06, avance solo):** repasé qué le faltaba todavía a Codex de lo que recibe Claude (D-306). Ahora Codex también tiene tus skills propias (las de la carpeta Skills), las skills de cada proyecto (las de su `.claude/skills`, sin que se mezclen entre proyectos) y el aviso de los atajos de Windows al usar la PC. Lo que sigue siendo solo de Claude, a propósito: el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y la memoria de Claude (lo que vale para cualquier IA va al `AGENTS.md`, regla nueva del framework). Lo probás en Q-441; T-176 hecho.
 
@@ -77,7 +78,7 @@
   - [x] Ver que la IA anota con el conector en una conversación (Q-426)
 - [x] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, PL-I8, D-306)
   - [x] Probar que Codex sabe lo mismo que Claude (Q-441)
-- [ ] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, grande, sola)
+- [x] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, PL-I9)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; va con el diseño de Iridium, T-218, cuando lo arranques)
 - [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -101,6 +102,7 @@
 | PL-I6 | El conector de Iridium: buscar y leer la biblioteca y revisar con el control, para Claude y Codex (T-118, D-290) | hecho (visto en Q-425) |
 | PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (visto en Q-426) |
 | PL-I8 | Lo que le faltaba todavía a Codex: las skills propias, las del proyecto y el aviso de la PC (T-176, D-306) | hecha (Q-441) |
+| PL-I9 | La UX en maquetas vivas con color desde el hito 4: referencias 04 y 06, la novedad y el control (T-259, D-340) | hecho |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -228,6 +230,20 @@
 
 **Pruebas:** `tests/motor-codex.test.ts` (3 nuevas: el aviso de la PC, las raíces de la conexión general y la del proyecto sin mezclarse, si leer las skills falla) y `tests/t176-skills-codex.test.ts` (2: los enlaces sí, las carpetas sueltas, rotas y la papelera no; las del proyecto solo si tiene). Vitest entero: 1862 en verde; las 3 que fallaron con todo junto (la ventana de actualizar y las actualizaciones, por tiempo) pasan solas. Typecheck y lint sin errores en lo tocado.
 
+
+### PL-I9 — La UX en maquetas vivas desde el hito 4
+**Leer antes:** `decisiones.md` › D-340; `research/desarrollo-con-agentes-2026.md`.
+**Hecho (2026-12-13, avance solo):**
+- `referencias/04-ux.md`: el objetivo pasa a maquetas vivas con color; actividad 0, la dirección provisional (una decisión con dos o tres, `tokens.css` con pocos tokens y un `piezas.css` mínimo, la otra como `direcciones/` si hay duda); la 4, una maqueta por pantalla con las reglas de `06-ui.md` › Maquetas y su repaso, las estructuras lado a lado como versiones y el dibujo en texto solo para lo que no es una pantalla; los estados se dibujan; la validación es en Diseño con F8. El portón pide la dirección y las maquetas; los errores comunes cambian «meterse en colores» por pulir antes de tiempo, una sola estructura y rehacer en el 6. La plantilla suma `## Dirección provisional` y `Maqueta:` en cada `W-n`.
+- `referencias/06-ui.md`: parte de lo que dejó el 4 y afina y pule esas mismas maquetas; las direcciones se prueban sobre ellas; un cambio de estructura al pulir se decide con el usuario. Los proyectos de antes (hito 4 con dibujos en texto) siguen como siempre.
+- `SKILL.md` (el ejemplo de la ruta del hito 4 y Las maquetas), `modulos.md` y la plantilla `ux.md` de un frente (maquetas en vez de wireframes), `README-docs.md`.
+- La novedad «La UX se ve en maquetas vivas desde el hito 4» (`Solo si: docs/estado.md`): en el hito 4, sumar la dirección y las maquetas a la ruta; antes, nada ahora; después, lo hecho no cambia.
+- El control (`core/control/ux-maquetas.ts`, regla `ux`): en un proyecto al día con la novedad y con el hito 4 en curso, cada `W-n` de `04-ux.md` cita una maqueta que existe, y con alguna pantalla escrita, el documento lleva `## Dirección provisional`. Iridium se puso al día (está en operación: nada que hacer).
+
+**Sin evaluador aparte:** no cambia nada de la pantalla de Iridium; lo que se ve es la próxima UX de un proyecto.
+
+**Pruebas:** `tests/t259-ux-maquetas.test.ts` (las pantallas y sus maquetas, sin contar un bloque de código; la dirección con o sin tilde; bien escrita sin avisos; sin maqueta, la que no está y la dirección que falta; sin pantallas no pide la dirección; sin la novedad o con el hito 4 hecho, nada; lo que dicen las referencias; la novedad) y `or-novedades` con la nueva. Vitest entero: 2328 en verde; las dos de tiempo (GitHub y la ventanita de actualizar) fallaron con la suite cargada y pasan solas. Typecheck sin errores, Biome sin avisos en lo tocado, `iridium-control` sin nada mal escrito.
+
 ## Próximo paso
-Codex ya recibe lo mismo que Claude (PL-I8, D-306), probado en Q-441. Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
-**Leer antes:** `decisiones.md` › D-305 y D-306.
+La UX en maquetas vivas desde el hito 4 está en el framework (PL-I9, D-340). Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
+**Leer antes:** `decisiones.md` › D-305 y D-340.

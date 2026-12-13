@@ -16,7 +16,7 @@
 ## Pantallas
 ### [Pantalla]
 - Propósito:
-- Wireframe:
+- Maqueta: `diseno/pantallas/…html`
 - Estados: vacío / cargando / con datos / error / extremos
 
 ## Piezas de UI nuevas

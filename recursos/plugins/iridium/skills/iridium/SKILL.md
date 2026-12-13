@@ -100,11 +100,12 @@ Del hito 1 al 9, el documento del hito en curso (`03-investigacion.md`, `04-ux.m
 ```markdown
 ## Ruta
 - [x] Las preguntas del hito (Q-12)
+- [ ] Elegir la dirección provisional entre dos o tres (Q-13)
 - [ ] Las historias de usuario de lo Must (mediano, sola)
 - [ ] Los flujos principales y sus errores (mediano, sola)
   - [ ] Investigar cómo resuelven el vacío otras apps parecidas (chico, sola)
-- [ ] Los wireframes de cada pantalla principal (grande, sola)
-- [ ] Repasar con vos los flujos y los wireframes (Q-15)
+- [ ] Las maquetas de cada pantalla principal, con la dirección provisional (Q-13, grande)
+- [ ] Repasar con vos los flujos y las maquetas (Q-15)
 - [ ] El visto bueno del portón
 ```
 
@@ -280,7 +281,7 @@ Una vez, o cuando la IA lo pida.
 - En una `Q-n`, citá el script (`scripts.md` › Abrir en modo desarrollo) en vez de repetir el comando: Iridium lo muestra en la pregunta como un botón que lo corre.
 
 ### Las maquetas: `docs/diseno/` (plantilla `plantillas/diseno/README.md`)
-La interfaz se diseña en maquetas HTML que Iridium muestra vivas en su sección Diseño. Cómo se arman, en `referencias/06-ui.md` › Maquetas; antes de mostrar una, repasala con `referencias/06-ui.md` › Repaso antes de mostrar una maqueta. Lo que lee Iridium y revisa el control:
+La interfaz se diseña en maquetas HTML que Iridium muestra vivas en su sección Diseño, desde el hito 4 (con una dirección provisional) y pulidas en el 6, sin rehacerlas (D-340). En `04-ux.md`, cada pantalla `W-n` cita su maqueta (`Maqueta: diseno/pantallas/inicio.html`) y el documento lleva `## Dirección provisional`; el control lo pide mientras el hito 4 está en curso. Cómo se arman, en `referencias/06-ui.md` › Maquetas; antes de mostrar una, repasala con `referencias/06-ui.md` › Repaso antes de mostrar una maqueta. Lo que lee Iridium y revisa el control:
 - `docs/diseno/README.md` con `## Pantallas` y la tabla `| Pantalla | Sección | Archivo | En la app |`: **Sección** es el grupo, **Archivo** va dentro de `pantallas/` (relativo a `docs/diseno/`) y **En la app** es `—` o `AAAA-MM-DD HH:MM`, la fecha en que terminaste de pasarla al código. Cada `.html` de `pantallas/` está en la tabla.
 - `tokens.css`: los tokens como variables en `:root`, uno por línea y cada uno con su uso en un comentario después del `;` (`--principal: #3ccf7f; /* el botón principal, uno por pantalla */`): Diseño › Sistema lo muestra y elegís el token por lo que dice, no por cómo se ve. Los estilos de texto (título, cuerpo, rótulo, código…) son tokens `--estilo-<nombre>` con el atajo `font`: `--estilo-titulo: 600 var(--tam-titulo)/1.35 var(--ui);`, y las piezas los usan con `font: var(--estilo-…)`. Las medidas fijas (la barra, la altura de los controles y de las filas, el ancho de los paneles) son tokens `--alto-<nombre>` o `--ancho-<nombre>` con una sola medida (`--alto-control: 30px;`), y las piezas las usan en lugar del número: el control avisa de una medida de 20px o más escrita a mano en tres reglas de `piezas.css`. `piezas.css` y los `<style>` de las maquetas no escriben colores, usan `var(--…)` de tokens que existan.
 - `piezas.css`: cada pieza empieza con su ficha, el comentario que la encabeza con `Grupo:` (acciones, navegación, avisos, contenido, del dominio…), `Para qué:` (cuándo se usa y, si confunde, cuándo no) y `Estados:` (las variantes, separadas por comas). Los tokens que usa los saca Iridium de sus reglas, hasta el próximo comentario que empiece una línea. Diseño › Sistema muestra las fichas por grupo.
