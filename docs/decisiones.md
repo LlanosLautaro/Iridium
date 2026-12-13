@@ -265,6 +265,7 @@
 | D-340 | 2026-12-13 | general | 10 | Las maquetas vivas empiezan en el hito de UX, con color | vigente |
 | D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
 | D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
+| D-343 | 2026-12-13 | Diseño | T-260 | La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión | vigente |
 
 ---
 
@@ -5887,3 +5888,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Los agentes son el mismo modelo: lo que suma es mirar sin el contexto de quien hizo el trabajo y con una lista escrita; tres agentes o uno con tres listas dan casi lo mismo, y los disparadores por evento evitan gastar cuota de más. Las pruebas que fallaron (Q-491) fueron por entender o gustar: la lista de UI/UX es la primera. Medir antes evita agrandar algo que no rinde.
 
 **Consecuencias:** Se abre el frente Agentes (`modulos/agentes/`). El crítico de DX no va aparte: es una pasada del código al cerrar un frente (paso 8, Calidad); el de pruebas es una línea más en la lista del evaluador. Cuando una prueba del usuario falle en algo que el crítico dio por bueno, vuelve a su lista (calibración). Revisar si los números de la medición dicen que no rinde.
+
+## D-343 — La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Diseño
+- **Hito o paso:** T-260
+- **Estado:** vigente
+
+**Contexto:** T-260 (Q-490): lo que Diseño saca de docs/diseno/ iba a la papelera de Windows, donde no se ve desde la sección ni se vacía sola.
+
+**Opciones consideradas:**
+1. En los datos de Iridium (elegida): no toca el proyecto ni Git; se pierde si el proyecto cambia de carpeta
+2. Dentro del proyecto (`docs/diseno/.papelera/`): viaja con el proyecto, pero entra a Git y el control la leería
+3. Seguir con la papelera de Windows: no se ve desde Diseño ni se vacía al mes
+
+**Decisión:** Lo que Diseño saca (la maqueta de antes al quedarse con una versión, cada versión que no se eligió, la dirección elegida o descartada) va a una papelera propia en los datos de Iridium (`papelera-diseno/`, con su índice), se recupera desde el botón «Papelera · N» de la cabecera de Diseño y se borra sola a los 30 días (al arrancar Iridium y al abrir Diseño). Recuperar la deja en su lugar; si está ocupado, una dirección vuelve con otro nombre (`-2`), una versión con la letra libre y la maqueta de antes como una versión de la de hoy, para mirarlas lado a lado.
+
+**Motivo:** En los datos de Iridium no ensucia Git ni el control del proyecto; volver como versión evita pisar la maqueta de hoy y reusa Quedarme con esta para elegir.
+
+**Consecuencias:** Lo que se mueve solo a la papelera (lo que «no se usa») queda para decidir en una pregunta; hoy entra solo lo que Diseño saca con un botón. Una versión cuya maqueta ya no está no se puede recuperar.

@@ -1323,7 +1323,7 @@ Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-13 · Origen: D-340
 El framework: referencias 04 y 06, la dirección provisional al empezar la UX, las estructuras para elegir lado a lado, su novedad y el control, en el mismo cambio (D-086).
 
 ## T-260 — Una papelera para las maquetas viejas
-Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papelera de Diseño y se borran al mes; se pueden recuperar mientras tanto.
 
 ## T-261 — Elegir entre opciones creativas en Diseño

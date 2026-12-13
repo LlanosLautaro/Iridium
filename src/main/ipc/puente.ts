@@ -173,8 +173,9 @@ import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { ArchivoDemo } from '../infra/demo'
-import { listarDiseno } from '../infra/diseno/archivos'
+import { carpetaDiseno, listarDiseno } from '../infra/diseno/archivos'
 import type { CapturasMaquetas, Fotografo } from '../infra/diseno/capturas'
+import type { PapeleraDiseno } from '../infra/diseno/papelera'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
@@ -355,6 +356,8 @@ export interface Servicios {
   fotografoTienda?: Fotografo
   /** Lo que ya se miró de cada maqueta (`diseno.json`). */
   vistos: ArchivoVistos
+  /** La papelera de Diseño (T-260): lo que la sección saca de `docs/diseno/`, un mes antes de borrarse. */
+  papeleraDiseno: PapeleraDiseno
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
   arranques: ArchivoArranques
   /** La última lista de Ajustes › Capacidades (`capacidades.json`, Q-287); sin ella, no se recuerda entre aperturas. */
@@ -2550,7 +2553,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Diseño (frente Diseño, DS-11 a DS-13): abrirlo da de alta el proyecto para el protocolo `maqueta:` y la grande.
   ipcMain.handle(CANALES.abrirDiseno, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
-    return vistaDiseno(r, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(r)}/`, s.vistos)
+    return vistaDiseno(r, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(r)}/`, s.vistos, s.papeleraDiseno)
   })
   // La captura de una miniatura (T-170): solo de una maqueta de un proyecto abierto en Diseño.
   ipcMain.handle(CANALES.capturaMaqueta, async (_, url: unknown, huella: unknown, soloGuardada: unknown) => {
@@ -2585,7 +2588,15 @@ export function registrarPuente(s: Servicios): Puente {
     const version = `${carpeta}${letra}.html`
     return { texto: pedidoOtraVersion(pedido.maqueta, version), archivo: version }
   })
-  // Quedarme con esta (DS-5): lo de antes queda en Git y lo que se borra va a la papelera (o a `IRIDIUM_PAPELERA`).
+  /** Lo que Diseño saca de `docs/diseno/` va a su papelera (T-260), no a la de Windows: se recupera desde la sección. */
+  const papeleraDe =
+    (proyectoDiseno: string) =>
+    (absoluta: string): Promise<void> =>
+      s.papeleraDiseno.mandar(
+        proyectoDiseno,
+        relative(carpetaDiseno(proyectoDiseno), absoluta).split(/[\\/]/).join('/'),
+      )
+  // Quedarme con esta (DS-5): lo de antes queda en Git y lo que se saca va a la papelera de Diseño (T-260).
   ipcMain.handle(CANALES.quedarmeConVersion, async (_, ruta: unknown, maqueta: unknown, version: unknown) => {
     const r = await proyecto(ruta)
     if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
@@ -2593,7 +2604,7 @@ export function registrarPuente(s: Servicios): Puente {
       r,
       ArchivoMaqueta.parse(maqueta),
       version === null ? null : ArchivoMaqueta.parse(version),
-      aLaPapelera,
+      papeleraDe(r),
     )
   })
 
@@ -2601,12 +2612,24 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.elegirDireccion, async (_, ruta: unknown, archivo: unknown) => {
     const r = await proyecto(ruta)
     if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
-    return elegirDireccion(r, ArchivoMaqueta.parse(archivo), aLaPapelera)
+    return elegirDireccion(r, ArchivoMaqueta.parse(archivo), papeleraDe(r))
   })
   ipcMain.handle(CANALES.descartarDireccion, async (_, ruta: unknown, archivo: unknown) => {
     const r = await proyecto(ruta)
     if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
-    await descartarDireccion(r, ArchivoMaqueta.parse(archivo), aLaPapelera)
+    await descartarDireccion(r, ArchivoMaqueta.parse(archivo), papeleraDe(r))
+  })
+  // Recuperar de la papelera de Diseño (T-260): vuelve a su lugar o, si está ocupado, como otra versión o con otro nombre.
+  ipcMain.handle(CANALES.recuperarDePapelera, async (_, ruta: unknown, id: unknown) => {
+    const r = await proyecto(ruta)
+    if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
+    return s.papeleraDiseno.recuperar(
+      r,
+      z
+        .string()
+        .regex(/^[a-z0-9]{1,40}$/)
+        .parse(id),
+    )
   })
 
   // El menú de la tarjeta y Nuevo proyecto (R-7, D-089). Solo sobre carpetas de la carpeta de proyectos (no Ideas ni

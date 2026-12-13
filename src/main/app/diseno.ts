@@ -2,7 +2,7 @@
 // `docs/diseno/` del proyecto — los grupos de maquetas con su estado y sus versiones, el sistema — y marca lo que ya
 // se miró. Quedarse con una versión y elegir o descartar una dirección (DI-I4) es lo único que Iridium escribe ahí.
 import { createHash } from 'node:crypto'
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, rm, rmdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type {
@@ -38,6 +38,7 @@ import { leerFichas, variablesPropias } from '../core/diseno/piezas'
 import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, letraDe, reubicar, sinDescripcion, versionesDe } from '../core/diseno/versiones'
 import { carpetaDiseno, listarDiseno } from '../infra/diseno/archivos'
+import type { PapeleraDiseno } from '../infra/diseno/papelera'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { escribirAtomico } from '../infra/escritura'
 
@@ -219,6 +220,7 @@ export async function vistaDiseno(
   proyecto: string,
   base: string,
   vistos: ArchivoVistos,
+  papelera?: PapeleraDiseno,
 ): Promise<VistaDiseno> {
   const lista = await listarDiseno(proyecto)
   if (!lista) {
@@ -267,6 +269,7 @@ export async function vistaDiseno(
     sistema: sis,
     problemaIndice,
     direcciones: await direcciones(c),
+    papelera: papelera ? await papelera.de(proyecto).catch(() => []) : [],
   }
 }
 
@@ -282,7 +285,8 @@ export async function marcarVista(proyecto: string, archivo: string, vistos: Arc
 /**
  * Quedarme con esta (DS-5, `diseno-tecnico.md` › Lo que Iridium escribe): con una versión, esa pasa a ser la maqueta
  * (con sus enlaces reescritos para su carpeta y sin la frase del pedido) y la de antes va a la papelera; con null, la de
- * hoy queda como está. En los dos casos la carpeta de las versiones va a la papelera: nada se pierde sin Git.
+ * hoy queda como está. En los dos casos cada versión que no se eligió va a la papelera (la de Diseño, T-260: se recupera durante un mes)
+ * y su carpeta, si queda vacía, se quita: nada se pierde sin Git.
  */
 export async function quedarmeConVersion(
   proyecto: string,
@@ -301,7 +305,11 @@ export async function quedarmeConVersion(
     await papelera(join(base, ...archivo.split('/')))
     await escribirAtomico(join(base, archivo), sinDescripcion(reubicar(html, version, archivo)))
   }
-  if (todas.length > 0) await papelera(join(base, ...carpeta.split('/').filter(Boolean)))
+  // La elegida ya es la maqueta: se quita; las demás, a la papelera.
+  for (const v of todas)
+    if (v === version) await rm(join(base, ...v.split('/')), { force: true })
+    else await papelera(join(base, ...v.split('/')))
+  if (todas.length > 0) await rmdir(join(base, ...carpeta.split('/').filter(Boolean))).catch(() => {})
 }
 
 /** La dirección (`direcciones/<nombre>.css`), si existe en la carpeta; si no, un error que se puede mostrar. */

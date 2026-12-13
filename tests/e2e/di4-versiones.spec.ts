@@ -37,6 +37,14 @@ const version = (titulo: string, frase: string) => `<!doctype html>
 </body></html>
 `
 
+/** Lo que hay en la papelera de Diseño (T-260), en los datos de Iridium: de dónde salió cada cosa. */
+async function enPapelera(): Promise<string[]> {
+  const t = await readFile(join(datos, 'papelera-diseno', 'indice.json'), 'utf8').catch(
+    () => '{"entradas":[]}',
+  )
+  return (JSON.parse(t) as { entradas: { archivo: string }[] }).entradas.map((e) => e.archivo).sort()
+}
+
 async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
@@ -141,7 +149,7 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   await b.getByRole('button', { name: 'Quedarme con esta' }).click()
   const cuadro = win.getByRole('dialog', { name: 'Quedarme con la versión B' })
   await expect(cuadro).toContainText('pasa a ser la maqueta «Lista»')
-  await expect(cuadro).toContainText('papelera de Windows')
+  await expect(cuadro).toContainText('papelera de Diseño')
   await win.screenshot({ path: 'test-results/di4-quedarme.png' })
   await cuadro.getByRole('button', { name: 'Quedarme con esta' }).click()
   await expect(titulo).toHaveText('Lista · 1 de 3')
@@ -155,10 +163,22 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   expect(ahora).toContain('href="../tokens.css"')
   expect(ahora).toContain('href="nota.html"')
   expect(ahora).not.toContain('descripcion')
-  // Lo de antes, en la papelera: la maqueta vieja y la carpeta de las versiones.
-  expect((await readdir(papelera)).map((n) => n.replace(/^\d+-/, '')).sort()).toEqual(['lista', 'lista.html'])
+  // Lo de antes, en la papelera de Diseño (T-260): la maqueta vieja y cada versión que no se eligió.
+  // La elegida no: ya es la maqueta (lo comprobó el evaluador, `evidencia/T-260.md`).
+  expect(await enPapelera()).toEqual(['pantallas/lista.html'])
+  expect(await readdir(papelera).catch(() => [])).toEqual([])
   await win.keyboard.press('Escape')
   await expect(mini.locator('.di-nversiones')).toHaveCount(0)
+  // Recuperar la de antes: vuelve como una versión, para mirarla lado a lado.
+  await diseno.getByRole('button', { name: 'Papelera · 1' }).click()
+  await expect(win.getByRole('menuitem', { name: /Maqueta de antes/ })).toContainText('se borra en 30 días')
+  await win.waitForTimeout(400)
+  await win.screenshot({ path: 'test-results/t260-papelera.png' })
+  await win.getByRole('menuitem', { name: /Maqueta de antes/ }).click()
+  await expect(diseno.getByText(/como la versión [A-Z]: mírala lado a lado/)).toBeVisible()
+  await expect(mini.locator('.di-nversiones')).toHaveCount(1)
+  await expect(diseno.getByRole('button', { name: /^Papelera/ })).toHaveCount(0)
+  expect(await enPapelera()).toEqual([])
   await app.close()
 })
 
