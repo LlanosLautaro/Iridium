@@ -16,13 +16,17 @@ export const reglaRevision: Regla = (a) => {
     const nombre = RUTA.exec(d.ruta)?.[1]
     const c = nombre ? leerComentario(nombre, d.texto) : null
     if (c?.estado !== 'anotado') continue
-    // Su T-n: el que cita la última línea «anotado por la IA: …», o un T-n cuyo Origen es este R-n.
+    // Su T-n: el que cita la última línea «anotado por la IA: T-n (por qué después)», o un T-n cuyo Origen es
+    // este R-n. Solo cuenta lo de antes del paréntesis: el porqué puede nombrar otros T-n (T-263).
     const anotado = c.historia.findLast((h) => /^anotado por la IA\b/i.test(h.texto))
-    const citados = new Set(
-      [...(anotado?.texto.matchAll(/\bT-0*(\d+)\b/g) ?? [])].map((m) => `T-${Number(m[1])}`),
-    )
-    const deOrigen = items.filter((i) => new RegExp(`\\b${c.codigo}\\b`).test(i.origen ?? ''))
-    const suyos = [...[...citados].flatMap((t) => porCodigo.get(t) ?? []), ...deOrigen]
+    const cabeza = anotado?.texto.split('(')[0] ?? ''
+    const citados = new Set([...cabeza.matchAll(/\bT-0*(\d+)\b/g)].map((m) => `T-${Number(m[1])}`))
+    // El Origen cuenta solo si la línea no nombra su T-n: un arreglo que nació del comentario no es el suyo (T-263).
+    const deCita = [...citados].flatMap((t) => porCodigo.get(t) ?? [])
+    const suyos =
+      deCita.length > 0
+        ? deCita
+        : items.filter((i) => new RegExp(`\\b${c.codigo}\\b`).test(i.origen ?? ''))
     const av = (texto: string) =>
       avisos.push({ regla: 'revision', archivo: d.ruta, linea: null, texto: `${c.codigo}: ${texto}` })
     if (suyos.length === 0) {

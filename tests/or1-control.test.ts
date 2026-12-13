@@ -523,6 +523,9 @@ Estado: hecho · Fecha: 2026-11-06 · Origen: R-12
 
 ## T-4 — Hecho, citado en el comentario
 Estado: hecho · Fecha: 2026-11-06
+
+## T-5 — Un arreglo que nació de un comentario
+Estado: hecho · Fecha: 2026-11-06 · Origen: R-16
 `
     const documentos = [
       r(10, '- 2026-11-06 09:00 — anotado por la IA: T-1 (en la próxima iteración)'),
@@ -536,6 +539,10 @@ Estado: hecho · Fecha: 2026-11-06
         ...r(14, '- 2026-11-06 09:00 — cerrado por la IA: hecho'),
         texto: r(14, '').texto.replace('anotado', 'cerrado'),
       },
+      // El porqué nombra un T-n hecho, pero el suyo es T-1, pendiente: no se pide cerrarlo (T-263).
+      r(15, '- 2026-11-06 09:00 — anotado por la IA: T-1 (va sola, después de T-4)'),
+      // T-5 nació de R-16 y está hecho, pero el suyo es T-1: el Origen no cuenta si la línea nombra su T-n.
+      r(16, '- 2026-11-06 09:00 — anotado por la IA: T-1 (más adelante)'),
     ]
     const avisos = correrControl(archivos({ trabajo, documentos })).filter((a) => a.regla === 'revision')
     expect(avisos.map((a) => [a.archivo, a.texto.split(':')[0]])).toEqual([

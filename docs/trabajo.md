@@ -1342,8 +1342,9 @@ Al cerrar una iteración, otra IA recorre la app con los criterios de aceptació
 Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). Falta mostrarlo en el celular.
 
 ## T-263 — El control lee mal el T-n de un anotado
-Estado: pendiente · Fecha: 2026-12-13 · Origen: R-200 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-13 · Origen: control · Tamaño: chico, sola
 El control pide cerrar R-200 porque T-166 está hecho, pero R-200 está anotado con T-256 («anotado por la IA: T-256 (… va sola en Paridad, después de T-166)»): toma cualquier T-n de la línea en vez del primero, el que va después de «anotado por la IA:». Arreglarlo en el lector del control y su prueba, con este caso.
+Hecho el 2026-12-13: el control toma solo los T-n de antes del paréntesis del «anotado por la IA:»; los que nombra el porqué ya no cuentan. Y si la línea nombra su T-n, un T-n con «Origen: R-n» no se toma como el suyo (este mismo T-263 nació de R-200 sin ser el suyo). Casos R-15 y R-16 en `or1-control.test.ts`.
 
 ## T-264 — La PC de Codex no arranca desde Iridium
 Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: T-234
