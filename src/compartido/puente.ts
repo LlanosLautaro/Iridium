@@ -976,6 +976,19 @@ export interface ConversacionProyecto {
   deCopia?: string
 }
 
+/**
+ * Una conversación guardada abierta para leer mientras la IA trabaja en otra (T-256, R-200): no cambia la del
+ * proyecto ni manda nada; todas sus entradas, de una vez.
+ */
+export interface ConversacionLeida {
+  id: string
+  titulo: string | null
+  modificada: number | null
+  entradas: Entrada[]
+  /** Fue de una copia en paralelo ya terminada (PA-9): el nombre de su frente. */
+  deCopia?: string
+}
+
 /** Lo que cambió en la conversación de un proyecto. */
 export interface CambioConversacion {
   ruta: string
@@ -1639,6 +1652,7 @@ export const CANALES = {
   archivo: 'archivos:archivo',
   conversacionesAnteriores: 'conversacion:lista',
   elegirConversacion: 'conversacion:elegir',
+  leerConversacion: 'conversacion:leer',
   scripts: 'scripts:lista',
   correrScript: 'scripts:correr',
   plugins: 'plugins:lista',
@@ -2064,6 +2078,8 @@ export interface ApiIridium {
   alCambiarParalelo(f: (c: { ruta: string }) => void): () => void
   /** Muestra esa conversación: lo que se escriba la continúa (H-17). */
   elegirConversacion(ruta: string, id: string): Promise<ConversacionProyecto>
+  /** La lee sin cambiar la del proyecto: para leer otra mientras la IA trabaja (T-256); null si no está. */
+  leerConversacion(ruta: string, id: string): Promise<ConversacionLeida | null>
   scripts(ruta: string): Promise<ScriptsProyecto>
   /** Ejecuta el script `id` (lo busca de nuevo en `docs/scripts.md`: no confía en lo que mande la ventana). */
   correrScript(ruta: string, id: string): Promise<ResultadoScript>

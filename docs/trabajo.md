@@ -1312,8 +1312,9 @@ La revisión del avance solo del 2026-12-11 recibió «Pantallas por hito» como
 Hecho el 2026-12-11: la revisión del avance solo ya no le pide pasos a un frente descartado (prueba `t255-revision-descartado.test.ts`).
 
 ## T-256 — Leer otra conversación mientras la IA trabaja
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
 Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las otras en gris. Que se puedan abrir para leer, sin cortar ni cambiar la que trabaja: una vista de solo lectura con «Volver a la que trabaja», y escribir ahí espera a que termine (o empieza una nueva al terminar). Hoy `elegir` cambia la sesión del proyecto, por eso se frena.
+Hecho el 2026-12-13: con la IA trabajando, el reloj abre otra conversación para leer, sin cortar la que trabaja; «Volver a la que trabaja» vuelve, y si la IA termina mientras lees, «Seguir esta» la continúa. Se prueba en Q-501.
 
 ## T-257 — publicar iridium android en la tienda de iridium, en publico
 Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13

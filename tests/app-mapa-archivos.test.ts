@@ -331,6 +331,49 @@ describe('Conversaciones anteriores (H-17)', () => {
     // Sin copias terminadas, la lista es la de siempre.
     expect((await c.lista(join(raiz, 'otro'))).every((x) => !x.paralelo)).toBe(true)
   })
+
+  it('mientras la IA trabaja, otra se lee sin cambiar la que trabaja (T-256, R-200)', async () => {
+    const cambios: CambioConversacion[] = []
+    const c = new Conversaciones({
+      motor: crearMotorFalso({ pasoMs: 5 }),
+      registro: new ArchivoSesiones(join(raiz, 'datos', 'sesiones.json')),
+      preguntas: leerPreguntasAbiertas,
+      alCambio: (x) => cambios.push(x),
+    })
+    const quieta = async () => {
+      const fin = Date.now() + 4000
+      while (c.enMarcha().length > 0 || cambios.at(-1)?.ficha?.estado !== 'terminada') {
+        if (Date.now() > fin) throw new Error('No terminó')
+        await new Promise((r) => setTimeout(r, 5))
+      }
+    }
+    await c.seguir(carpeta, { texto: 'La vieja charla' })
+    await quieta()
+    const vieja = (await c.lista(carpeta))[0]?.id ?? ''
+    // Una nueva que tarda: mientras trabaja, se lee la vieja.
+    void c.seguir(carpeta, { texto: 'Algo lento', nueva: true })
+    const fin = Date.now() + 2000
+    while (cambios.at(-1)?.ficha?.estado !== 'trabajando') {
+      if (Date.now() > fin) throw new Error('No empezó')
+      await new Promise((r) => setTimeout(r, 5))
+    }
+    const trabaja = (await c.abrir(carpeta)).id
+    expect(trabaja).not.toBe(vieja)
+    const l = await c.leer(carpeta, vieja)
+    expect(l?.id).toBe(vieja)
+    expect(l?.titulo).toBe('La vieja charla')
+    expect(l?.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'La vieja charla' })
+    expect(l?.entradas.some((e) => e.tipo === 'ia')).toBe(true)
+    // La que trabaja sigue siendo la del proyecto, trabajando.
+    const despues = await c.abrir(carpeta)
+    expect(despues.id).toBe(trabaja)
+    expect(despues.ficha?.estado).toBe('trabajando')
+    expect(despues.entradas[0]).toMatchObject({ tipo: 'usuario', texto: 'Algo lento' })
+    // Una que no está no se inventa.
+    expect(await c.leer(carpeta, 'no-existe')).toBeNull()
+    await quieta()
+    expect((await c.abrir(carpeta)).id).toBe(trabaja)
+  })
 })
 
 describe('Scripts como botones (C-11, D-043)', () => {

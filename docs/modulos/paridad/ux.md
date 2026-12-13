@@ -265,3 +265,16 @@ Como en Claude Code: lo que escribís mientras la IA trabaja no la interrumpe, e
 
 ## Accesibilidad
 La cola es una región «Mensajes en cola»; su línea es un `status`, así el lector anuncia cuando pasa a «Sin mandar». Cada ✕ dice qué quita.
+
+# Quinta parte: leer otra conversación mientras la IA trabaja (T-256, R-200)
+
+## Qué cambia
+- Con la IA trabajando, el reloj (Conversaciones anteriores) ya no deja las otras en gris: tocar una la **abre para leer**, sin cortar ni cambiar la que trabaja. Al pasar el mouse: «Abrirla para leer: la IA sigue en la suya».
+- La que se lee lleva arriba su título y debajo «Solo lectura · cuándo fue» (y «En paralelo · …» o «con Codex» si corresponde). El hilo muestra sus mensajes, de a 150 con «Ver mensajes anteriores».
+- En lugar del cuadro de escribir, un recuadro: «Solo para leer: la IA sigue trabajando en la otra. Para escribirle, vuelve a esa; cuando termine, puedes seguir esta.» con **Volver a la que trabaja**. Lo escrito y sin mandar en el cuadro queda guardado.
+- Si la IA termina con la otra abierta, el recuadro pasa a «Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.» con **Volver a la otra** y **Seguir esta**, que la deja como la conversación del proyecto (como elegirla en el reloj, H-17).
+- En el reloj, la que se lee dice «leyendo» y la que trabaja, «trabajando ahora»; tocar la que trabaja vuelve a ella. **Nueva** también deja de leer; **Continuar** no está mientras se lee.
+- Sin la IA trabajando, el reloj elige como siempre (H-17).
+
+## Accesibilidad
+El hilo que se lee es una región «Conversación abierta para leer»; el recuadro es una nota con sus dos botones alcanzables con `Tab`.

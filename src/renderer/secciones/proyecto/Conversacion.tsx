@@ -46,6 +46,7 @@ import {
   ajustePreferido,
   CONTEXTO_ALTO,
   type ConversacionAnterior,
+  type ConversacionLeida,
   type Entrada,
   esDeCodex,
   type FichaSesion,
@@ -960,9 +961,57 @@ function Hilo({
 }
 
 /**
+ * Otra conversación abierta para leer mientras la IA trabaja (T-256, R-200): sus mensajes, sin la línea de «Trabajando»
+ * ni nada que la siga. Muestra las últimas y las anteriores de a tandas, como el hilo; abre al final.
+ */
+function HiloLeido({ l, ruta }: { l: ConversacionLeida; ruta: string }) {
+  const ref = useRef<HTMLElement>(null)
+  const [mostradas, setMostradas] = useState(ENTRADAS_A_LA_VISTA)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: otra conversación vuelve a las últimas.
+  useEffect(() => setMostradas(ENTRADAS_A_LA_VISTA), [l.id])
+  const desde = Math.max(0, l.entradas.length - mostradas)
+  const turnos = useMemo(() => enTurnos(l.entradas.slice(desde)), [l.entradas, desde])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: al abrir otra, al final.
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [l.id])
+  const verAnteriores = () => {
+    const el = ref.current
+    const desdeAbajo = el ? el.scrollHeight - el.scrollTop : 0
+    setMostradas((m) => m + ENTRADAS_A_LA_VISTA)
+    requestAnimationFrame(() => {
+      if (el) el.scrollTop = el.scrollHeight - desdeAbajo
+    })
+  }
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: solo delega los clics de los enlaces de adentro, que ya son enfocables.
+    <section
+      ref={ref}
+      className="hilo leyendo"
+      aria-label="Conversación abierta para leer"
+      onClick={(e) => tocarEnlace(e, ruta)}
+    >
+      {desde > 0 && (
+        <div className="mas-arriba">
+          <button type="button" className="boton secundario" onClick={verAnteriores}>
+            Ver mensajes anteriores ({desde})
+          </button>
+        </div>
+      )}
+      {turnos.length === 0 && <p className="nota">Esta conversación no tiene mensajes para leer.</p>}
+      <Turnos turnos={turnos} ruta={ruta} trabajando={false} />
+    </section>
+  )
+}
+
+/** Cuántas entradas muestra de una vez una conversación abierta para leer (las mismas que trae el hilo). */
+const ENTRADAS_A_LA_VISTA = 150
+
+/**
  * Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. Arriba,
  * las que trabajan ahora en otro lado (R-194): el chat del proyecto o un frente en paralelo, que se abren con un clic;
- * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás no se eligen.
+ * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás se abren para leer (T-256).
  */
 /**
  * La última lista de conversaciones de cada carpeta (R-197): al abrir el reloj se ve enseguida y se pone al día
@@ -975,12 +1024,21 @@ function Anteriores({
   proyecto,
   actual,
   trabajando,
+  leyendo,
+  alLeer,
+  alVolver,
 }: {
   ruta: string
   /** La carpeta del proyecto (con un frente en paralelo abierto, `ruta` es la de su copia). */
   proyecto: string
   actual: string | null
   trabajando: boolean
+  /** La que está abierta para leer (T-256); null si se ve la del proyecto. */
+  leyendo: string | null
+  /** Abrir una para leer, sin cambiar la que trabaja (T-256). */
+  alLeer: (id: string) => void
+  /** Volver a la del proyecto (deja de leer la otra). */
+  alVolver: () => void
 }) {
   const [lista, setLista] = useState<ConversacionAnterior[] | null>(() => listasRecordadas.get(ruta) ?? null)
   const buscar = useCallback(() => {
@@ -1019,6 +1077,7 @@ function Anteriores({
     posiciones.delete(ruta)
     cambiarVista(ruta, { enBlanco: false })
     ponerConversacion(r)
+    alVolver()
   }
   return (
     <Menu
@@ -1027,7 +1086,7 @@ function Anteriores({
       enLista
       titulo={
         trabajando
-          ? 'Conversaciones de este proyecto (mientras la IA trabaja no se cambia de conversación)'
+          ? 'Conversaciones de este proyecto (mientras la IA trabaja, las otras se abren para leer)'
           : 'Conversaciones anteriores de este proyecto'
       }
       alAbrir={() => {
@@ -1072,12 +1131,15 @@ function Anteriores({
               key={c.id}
               type="button"
               role="menuitem"
-              className={c.id === actual ? 'actual' : undefined}
-              aria-current={c.id === actual}
-              disabled={trabajando && c.id !== actual}
+              className={c.id === (leyendo ?? actual) ? 'actual' : undefined}
+              aria-current={c.id === (leyendo ?? actual)}
+              title={trabajando && c.id !== actual ? 'Abrirla para leer: la IA sigue en la suya' : undefined}
               onClick={() => {
                 cerrar()
-                if (c.id !== actual) void elegir(c.id)
+                // La del proyecto: deja de leer la otra. Mientras trabaja, las demás se abren para leer (T-256).
+                if (c.id === actual) alVolver()
+                else if (trabajando) alLeer(c.id)
+                else void elegir(c.id)
               }}
             >
               <span className="principal-fila">
@@ -1095,7 +1157,8 @@ function Anteriores({
                       : c.sola
                         ? 'Empezada sola'
                         : 'Iridium'}
-                  {c.id === actual && ' · abierta'}
+                  {c.id === actual && !leyendo && ' · abierta'}
+                  {c.id === leyendo && ' · leyendo'}
                   {c.trabajando && ' · trabajando ahora'}
                 </span>
               </span>
@@ -1360,6 +1423,33 @@ export function Conversacion({
   const trabajando = ficha?.estado === 'trabajando'
   const esperandoFondo = !trabajando && (ficha?.fondo?.length ?? 0) > 0
   const enBlanco = pidioEnBlanco && !trabajando
+  // Otra conversación abierta para leer mientras la IA trabaja (T-256, R-200): no cambia la que trabaja ni el cuadro.
+  const [leyendo, setLeyendo] = useState<ConversacionLeida | null>(null)
+  const pidiendoLeer = useRef<string | null>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: otra carpeta vuelve a la suya.
+  useEffect(() => {
+    pidiendoLeer.current = null
+    setLeyendo(null)
+  }, [ruta])
+  const leer = async (id: string) => {
+    pidiendoLeer.current = id
+    const l = await window.iridium.leerConversacion(ruta, id).catch(() => null)
+    if (pidiendoLeer.current === id) setLeyendo(l)
+  }
+  const volverDeLeer = useCallback(() => {
+    pidiendoLeer.current = null
+    setLeyendo(null)
+  }, [])
+  /** Con la IA ya terminada, la que se lee pasa a ser la del proyecto y lo que se escriba la sigue (H-17). */
+  const seguirLeida = async () => {
+    if (!leyendo || trabajando) return
+    const r = await window.iridium.elegirConversacion(ruta, leyendo.id)
+    posiciones.delete(ruta)
+    cambiarVista(ruta, { enBlanco: false })
+    ponerConversacion(r)
+    volverDeLeer()
+    requestAnimationFrame(() => caja.current?.focus())
+  }
 
   // Otra sección dejó un pedido para la IA (Pedírselo a la IA, H-R7): queda escrito, sin enviar.
   useEffect(() => {
@@ -1791,16 +1881,30 @@ export function Conversacion({
   // Debajo del título, de qué frente es (PA-7), también en blanco o antes de su primera respuesta.
   // La de una copia ya terminada (PA-9) también, en Anteriores del proyecto.
   const frenteVisto = frenteEn ?? (c?.deCopia ? `${c.deCopia} (terminada)` : null)
-  const subtituloVisto = frenteVisto
+  const subtituloSinLeer = frenteVisto
     ? [`En paralelo · ${frenteVisto}`, subtitulo].filter(Boolean).join(' · ')
     : subtitulo
+  // La que se lee (T-256) lleva su título y «Solo lectura» debajo.
+  const tituloVisto = leyendo
+    ? (leyendo.titulo ?? primerMensaje(leyendo.entradas) ?? 'Conversación sin título')
+    : titulo
+  const subtituloVisto = leyendo
+    ? [
+        'Solo lectura',
+        leyendo.modificada !== null ? cuandoFue(leyendo.modificada) : null,
+        leyendo.deCopia ? `En paralelo · ${leyendo.deCopia} (terminada)` : null,
+        esDeCodex(leyendo.id) ? 'con Codex' : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : subtituloSinLeer
 
   return (
     <>
       <div ref={cabecera} className="cab-conv">
         {!general && <SelectorParalelo proyecto={p.ruta} actual={en} />}
         <div className="nombre-conv">
-          {titulo && <b title={titulo}>{titulo}</b>}
+          {tituloVisto && <b title={tituloVisto}>{tituloVisto}</b>}
           {subtituloVisto && <span title={subtituloVisto}>{subtituloVisto}</span>}
         </div>
         <Anteriores
@@ -1808,6 +1912,9 @@ export function Conversacion({
           proyecto={p.ruta}
           actual={enBlanco ? null : (c?.id ?? null)}
           trabajando={trabajando}
+          leyendo={leyendo?.id ?? null}
+          alLeer={(id) => void leer(id)}
+          alVolver={volverDeLeer}
         />
         {!sinConversacion && (
           <button
@@ -1819,13 +1926,16 @@ export function Conversacion({
                 ? 'Abrir una conversación en blanco: empieza con lo que le escribas'
                 : 'Abrir una conversación en blanco: empieza con lo que le escribas, o con Continuar'
             }
-            onClick={nueva}
+            onClick={() => {
+              volverDeLeer()
+              nueva()
+            }}
           >
             <Icono nombre="mas" />
             Nueva
           </button>
         )}
-        {!general && !simple && (
+        {!general && !simple && !leyendo && (
           <button
             type="button"
             className="boton principal chico"
@@ -1846,7 +1956,9 @@ export function Conversacion({
         )}
       </div>
       {en && <AvisoCopia proyecto={p.ruta} carpeta={en} />}
-      {c ? (
+      {leyendo ? (
+        <HiloLeido l={leyendo} ruta={ruta} />
+      ) : c ? (
         <Hilo
           c={enBlanco ? { ...c, entradas: [], anteriores: 0 } : c}
           ficha={ficha}
@@ -1859,7 +1971,7 @@ export function Conversacion({
         </section>
       )}
 
-      {c && hayConversacion && !trabajando && (c.contexto?.porcentaje ?? 0) >= CONTEXTO_ALTO && (
+      {!leyendo && c && hayConversacion && !trabajando && (c.contexto?.porcentaje ?? 0) >= CONTEXTO_ALTO && (
         <div className="recuadro aviso retomar contexto-alto" role="note">
           <Icono nombre="espera" />
           <span className="cuerpo-recuadro">
@@ -1873,7 +1985,7 @@ export function Conversacion({
         </div>
       )}
 
-      {novedades.length > 0 && !trabajando && !yaCitado && (
+      {!leyendo && novedades.length > 0 && !trabajando && !yaCitado && (
         <div className="recuadro aviso retomar novedades-chat" role="note">
           <Icono nombre="marca" />
           <span className="cuerpo-recuadro">
@@ -1891,7 +2003,7 @@ export function Conversacion({
         </div>
       )}
 
-      {c && hayConversacion && !trabajando && c.deCopia && (
+      {!leyendo && c && hayConversacion && !trabajando && c.deCopia && (
         <div className="recuadro aviso retomar de-copia" role="note">
           <Icono nombre="espera" />
           <span className="cuerpo-recuadro">
@@ -1901,7 +2013,7 @@ export function Conversacion({
         </div>
       )}
 
-      {c && hayConversacion && !trabajando && c.usadaAfuera !== null && (
+      {!leyendo && c && hayConversacion && !trabajando && c.usadaAfuera !== null && (
         <div className="recuadro aviso retomar usada-afuera" role="note">
           <Icono nombre="espera" />
           <span className="cuerpo-recuadro">
@@ -1911,8 +2023,31 @@ export function Conversacion({
         </div>
       )}
 
+      {/* Leyendo otra (T-256): en lugar del cuadro, de qué se trata y cómo volver; lo escrito queda guardado. */}
+      {leyendo && (
+        <div className="recuadro retomar leyendo-otra" role="note">
+          <Icono nombre={trabajando ? 'sync' : 'info'} gira={trabajando} />
+          <div className="cuerpo-recuadro">
+            <span>
+              {trabajando
+                ? 'Solo para leer: la IA sigue trabajando en la otra. Para escribirle, vuelve a esa; cuando termine, puedes seguir esta.'
+                : 'Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.'}
+            </span>
+            <div className="acciones-recuadro">
+              <button type="button" className="boton principal chico" onClick={volverDeLeer}>
+                {trabajando ? 'Volver a la que trabaja' : 'Volver a la otra'}
+              </button>
+              {!trabajando && (
+                <button type="button" className="boton secundario chico" onClick={() => void seguirLeida()}>
+                  Seguir esta
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
       {/* Una sola línea alrededor (la pieza de las maquetas): lo escrito arriba, el pie abajo. */}
-      <div className="compositor" data-demo="compositor">
+      <div className="compositor" data-demo="compositor" hidden={leyendo !== null}>
         {listaAbierta && (
           <ListaComandos
             estado={estadoComandos}

@@ -154,6 +154,7 @@ const api: ApiIridium = {
   archivo: (ruta, archivo) => ipcRenderer.invoke(CANALES.archivo, ruta, archivo),
   conversacionesAnteriores: (ruta) => ipcRenderer.invoke(CANALES.conversacionesAnteriores, ruta),
   elegirConversacion: (ruta, id) => ipcRenderer.invoke(CANALES.elegirConversacion, ruta, id),
+  leerConversacion: (ruta, id) => ipcRenderer.invoke(CANALES.leerConversacion, ruta, id),
   scripts: (ruta) => ipcRenderer.invoke(CANALES.scripts, ruta),
   correrScript: (ruta, id) => ipcRenderer.invoke(CANALES.correrScript, ruta, id),
   plugins: (ruta) => ipcRenderer.invoke(CANALES.plugins, ruta),

@@ -2220,6 +2220,9 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.elegirConversacion, async (_, ruta: unknown, id: unknown) =>
     conversaciones.elegir(await conversacionDe(ruta), IdConversacion.parse(id)),
   )
+  ipcMain.handle(CANALES.leerConversacion, async (_, ruta: unknown, id: unknown) =>
+    conversaciones.leer(await conversacionDe(ruta), IdConversacion.parse(id)),
+  )
 
   // Skills (modulos/skills/): se lee todo cada vez (unas 35 carpetas). Abrir carpeta y Actualizar al framework solo aceptan
   // lo que salió de la última lectura (diseno-tecnico.md › Seguridad).

@@ -415,6 +415,13 @@
 .contexto-alto {
   align-items: center;
 }
+/* Leyendo otra conversación mientras la IA trabaja (T-256): en lugar del cuadro, abajo del todo. */
+.leyendo-otra {
+  margin-bottom: var(--esp-3);
+}
+.compositor[hidden] {
+  display: none;
+}
 
 /* El compositor: una sola línea alrededor; lo escrito arriba y el pie abajo */
 .compositor {

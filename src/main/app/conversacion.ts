@@ -16,6 +16,7 @@ import {
   type CambioConversacion,
   type ContextoConversacion,
   type ConversacionAnterior,
+  type ConversacionLeida,
   type ConversacionProyecto,
   type Entrada,
   type EstadoMotor,
@@ -575,6 +576,36 @@ export class Conversaciones {
       }
       return this.vista(p)
     })
+  }
+
+  /**
+   * Lee otra conversación guardada sin tocar la del proyecto (T-256, R-200): mientras la IA trabaja se puede leer lo
+   * que se habló en otra. No pasa por la fila del proyecto, no abre sesión ni lee el contexto. null si no está.
+   */
+  async leer(ruta: string, id: string): Promise<ConversacionLeida | null> {
+    const p = this.proyecto(ruta)
+    let guardada = (await this.d.motor.conversaciones(ruta).catch(() => [])).find((c) => c.id === id)
+    let copia: { nombre: string; carpeta: string } | null = null
+    if (!guardada) {
+      const t = await this.deCopiaTerminada(ruta, id)
+      if (!t) return null
+      guardada = t.conversacion
+      copia = t.copia
+    }
+    if (p.html === htmlDeMensaje) await this.prepararHtml(p)
+    let mensajes: MensajeMotor[] = []
+    try {
+      mensajes = await this.d.motor.mensajes(copia?.carpeta ?? ruta, id)
+    } catch {
+      // Un historial que no se puede leer se muestra vacío, como al elegirla.
+    }
+    return {
+      id,
+      titulo: guardada.titulo,
+      modificada: guardada.modificada,
+      entradas: mensajes.map((m) => this.entradaDe(p, m)),
+      ...(copia ? { deCopia: copia.nombre } : {}),
+    }
   }
 
   /** Las entradas anteriores a las `tengo` últimas. */

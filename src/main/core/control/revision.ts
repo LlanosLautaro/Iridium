@@ -24,9 +24,7 @@ export const reglaRevision: Regla = (a) => {
     // El Origen cuenta solo si la línea no nombra su T-n: un arreglo que nació del comentario no es el suyo (T-263).
     const deCita = [...citados].flatMap((t) => porCodigo.get(t) ?? [])
     const suyos =
-      deCita.length > 0
-        ? deCita
-        : items.filter((i) => new RegExp(`\\b${c.codigo}\\b`).test(i.origen ?? ''))
+      deCita.length > 0 ? deCita : items.filter((i) => new RegExp(`\\b${c.codigo}\\b`).test(i.origen ?? ''))
     const av = (texto: string) =>
       avisos.push({ regla: 'revision', archivo: d.ruta, linea: null, texto: `${c.codigo}: ${texto}` })
     if (suyos.length === 0) {
