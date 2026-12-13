@@ -3,7 +3,7 @@
 **Fecha:** 2026-12-03
 > Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Base: `definicion.md` › Must; `investigacion.md` › Resumen.
 
-Las maquetas están en Diseño, grupo **Celular (propuesta)**: `movil-emparejar`, `movil-inicio`, `movil-bandeja`, `movil-ideas` (cada una con sus estados en celulares uno al lado del otro) y, en la PC, `movil-emparejar-pc` y `movil-emparejado-pc`. Se miran en Q-371.
+Las maquetas están en Diseño, grupo **Celular (propuesta)**: `movil-emparejar`, `movil-inicio`, `movil-bandeja`, `movil-ideas`, `movil-chat` (cada una con sus estados en celulares uno al lado del otro) y, en la PC, `movil-emparejar-pc` y `movil-emparejado-pc`. Se miran en Q-371.
 
 ## Puntos de entrada y salida
 - **Entrada:** la app del celular. La primera vez abre en Emparejar; después, en Proyectos. Un aviso (T-14, más adelante) abre la pregunta o el proyecto que nombra.
@@ -68,6 +68,18 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - Propósito: instalar y tener al día las apps de Android de tus proyectos, como una tienda propia por la Wi-Fi de la casa. Una fila por app con su ícono, su versión y un botón: **Instalar** (no está), **Actualizar** (la PC tiene una más nueva; «Tienes la 1.1 · hay 1.2», y la pestaña cuenta cuántas) o **Abrir** (al día). Bajando, el porcentaje; si falla, el motivo y Reintentar.
 - La primera vez, Android pide permitir que Iridium instale apps; al volver, la instalación sigue sola. Al volver del instalador, la fila se pone al día.
 - Estados: la lista · vacía («Todavía no hay apps») · una PC con Iridium viejo («Tu PC todavía no ofrece apps») · sin la PC (lo último visto). Sin maqueta propia: son las filas de Proyectos con un botón de las piezas.
+
+### La conversación de un proyecto (`movil-chat`, T-267)
+- Propósito: seguir desde el celular lo que hace la IA en un proyecto y escribirle, como en la conversación de la PC (definicion.md › El chat de un proyecto). Es la misma conversación: lo que mandás desde el celular aparece en la PC y al revés.
+- Se abre desde un proyecto: en **Ahora**, el botón **Conversación**, con «Trabajando» en verde si la IA está en un turno (`movil-inicio`, un proyecto).
+- Arriba, el nombre del proyecto y debajo cómo está: «Trabajando · 3 min» con el punto que late, o «Terminó a las 14:31 · 42 mil tokens». El reloj abre las conversaciones anteriores para leer.
+- El hilo: tus mensajes a la derecha, con sus fotos; lo de la IA con quién es (Claude · Opus), su texto y sus pasos en una línea cada uno («Leyó docs/estado.md», «Usando la consola: pnpm test» en vivo).
+- Abajo, el cuadro, con **Sacar una foto** (la cámara) y **Elegir una imagen** (la galería):
+  - **Trabajando:** el botón es **Detener**; lo que escribas queda **En cola** arriba del cuadro (con Sacar) y sale solo cuando termina, como «Poner en cola» de la PC (T-198).
+  - **Terminó:** vacío, el botón es **Continuar**; con texto o una foto, **Enviar**.
+  - **Sin la PC:** el aviso «Tu PC no responde» con la hora de lo que ves, y el cuadro apagado: no se escribe.
+- Estados: trabajando · terminó, escribiendo con una foto · sin la PC.
+- **Lo que elegí sin preguntarte** (se mira en la prueba): sin la PC no se le escribe a la IA, en vez de dejarlo «En espera» como una respuesta, porque un mensaje que llega horas después puede arrancar un turno que ya no querés; lo escrito con la IA trabajando va a la cola, como en la PC, en vez de cortar el turno; se entra desde el proyecto y no hay una pestaña Conversaciones abajo, para no sumar una cuarta.
 
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |

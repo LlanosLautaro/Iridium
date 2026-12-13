@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · La conversación de un proyecto</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* La conversación de un proyecto en el celular (frente Android, T-267; definicion.md › El chat de un proyecto): la
+     misma conversación de la PC, sus mensajes y sus pasos, con el cuadro abajo a mano del pulgar. Se abre desde un
+     proyecto (Ahora › Conversación). Mientras la IA trabaja: Detener y lo escrito queda en cola; al terminar, Continuar
+     o un mensaje con fotos. Sin la PC no se escribe: se ve lo último. */
+  .cab-cel .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cab-cel .nombre-conv b { font: var(--estilo-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab-cel .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .hilo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-2) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--esp-4); }
+  .hilo::-webkit-scrollbar { width: 0; }
+  .hilo p { margin: 0; }
+  .hilo .mensaje-ia { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .hilo .mensaje-ia .paso .ic { width: 16px; height: 16px; }
+  .hilo .mensaje-ia .paso code { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hilo .mensaje-ia .gasto { font: var(--estilo-meta); color: var(--texto-3); }
+  .hilo .mensaje-yo { max-width: 88%; }
+  .hilo .anteriores { align-self: center; font: var(--estilo-meta); color: var(--texto-3); }
+
+  /* «Trabajando» con el punto que late, como la pestaña de la PC. */
+  .vivo { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--acento); }
+  .vivo::before { content: ""; width: 6px; height: 6px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+
+  .celular .compositor { margin: 0 var(--esp-3) var(--esp-3); padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+  .celular .compositor textarea { min-height: 44px; font: var(--estilo-cuerpo); }
+  .celular .compositor .pie-comp { gap: var(--esp-2); }
+  .celular .compositor .enviar { margin-left: auto; }
+  .celular .compositor.apagado { border-color: var(--borde-suave); }
+  .celular .compositor.apagado textarea::placeholder { color: var(--texto-apagado); }
+  .cola { display: flex; align-items: center; gap: var(--esp-2); margin: 0 var(--esp-3) var(--esp-2); font: var(--estilo-meta); color: var(--texto-2); }
+  .cola .ic { width: 14px; height: 14px; color: var(--texto-3); flex: none; }
+  .cola span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aviso-cel { margin: 0 var(--esp-4) var(--esp-2); }
+  .aviso-cel .cuerpo-recuadro { font: var(--estilo-meta); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Alfa</b><span class="vivo">Trabajando · 3 min</span></span>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo">
+      <span class="anteriores">Hoy, 14:20</span>
+      <div class="mensaje-yo"><p>Continuar</p></div>
+      <div class="mensaje-ia">
+        <div class="quien">Claude · Opus</div>
+        <p>Leo tu respuesta a Q-41: los paquetes viejos se migran solos. Sigo con la migración.</p>
+        <span class="paso"><i data-ic="docs"></i>Leyó <code>docs/estado.md</code></span>
+        <span class="paso"><i data-ic="editar"></i>Cambió <code>src/paquetes/migrar.ts</code></span>
+        <span class="paso vivo"><i data-ic="scripts"></i>Usando la consola: <code>pnpm test</code></span>
+      </div>
+    </div>
+    <div class="cola"><i data-ic="reloj"></i><span>En cola: «Cuando termines, mirá también los paquetes…»</span><button class="boton sin-fondo chico">Sacar</button></div>
+    <div class="compositor">
+      <textarea rows="1" placeholder="Para cuando termine…"></textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton enviar">Detener</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>La IA trabaja: la sigues en vivo; lo que escribes queda en cola</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Alfa</b><span>Terminó a las 14:31 · 42 mil tokens</span></span>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo">
+      <div class="mensaje-ia">
+        <span class="paso"><i data-ic="scripts"></i>Usó la consola: <code>pnpm test</code></span>
+        <p>Listo: los 214 paquetes viejos pasaron al formato nuevo y las piezas elegidas siguen. Las pruebas, en verde.</p>
+        <p>Te dejé <b>Q-42</b> para que compares dos paquetes lado a lado; está en tu Bandeja.</p>
+      </div>
+      <div class="mensaje-yo">
+        <div class="fichas enviadas"><span class="ficha foto"><span class="abrir-ficha"><i data-ic="imagen"></i></span></span></div>
+        <p>En el celular la lista se corta así, mirá la foto</p>
+      </div>
+    </div>
+    <div class="compositor">
+      <div class="fichas"><span class="ficha foto"><span class="abrir-ficha"><i data-ic="imagen"></i></span><button class="quitar" aria-label="Sacar la foto"><i data-ic="cerrar"></i></button></span></div>
+      <textarea rows="1">Y que el botón no tape el último paquete</textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton principal enviar"><i data-ic="enviar"></i>Enviar</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Terminó: le escribes, con fotos de la cámara o la galería</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html#proyecto" aria-label="Volver a Beta"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Beta</b><span>Terminó a las 09:12</span></span>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="recuadro aviso aviso-cel"><i data-ic="aviso"></i><div class="cuerpo-recuadro"><strong>Tu PC no responde</strong><span>Lo que ves es de las 09:40. Para escribirle a la IA, la PC tiene que estar prendida con Iridium.</span></div></div>
+    <div class="hilo">
+      <div class="mensaje-ia">
+        <p>Respondiste Q-88: la vista de etiquetas anduvo con las mil imágenes. Cerré la iteración y te dejé el próximo paso.</p>
+      </div>
+    </div>
+    <div class="compositor apagado">
+      <textarea rows="1" placeholder="Sin la PC no se le puede escribir" disabled></textarea>
+      <div class="pie-comp">
+        <button class="boton principal enviar" disabled>Continuar</button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Sin la PC: lo último que viste, sin escribir</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

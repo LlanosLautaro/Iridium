@@ -66,6 +66,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Proyectos | Celular (propuesta) | pantallas/movil-inicio.html | — |
 | Bandeja | Celular (propuesta) | pantallas/movil-bandeja.html | — |
 | Ideas | Celular (propuesta) | pantallas/movil-ideas.html | — |
+| La conversación de un proyecto | Celular (propuesta) | pantallas/movil-chat.html | — |
 | Ajustes › Celular | Celular (propuesta) | pantallas/movil-emparejar-pc.html | — |
 | Ajustes › Celular, emparejado | Celular (propuesta) | pantallas/movil-emparejado-pc.html | — |
 | Acerca de, con lo que trajo cada versión | Novedades (propuesta) | pantallas/novedades-acerca.html | — |

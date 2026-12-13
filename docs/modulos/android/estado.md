@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, la maqueta de la conversación en el celular (T-267):** `diseno/pantallas/movil-chat.html`, en Diseño › Celular, con tres estados: la IA trabajando (la seguís en vivo, Detener, y lo que escribís queda en cola), terminada (Continuar, o un mensaje con fotos de la cámara o la galería) y sin la PC (lo último, sin escribir). Se entra desde un proyecto, con el botón Conversación en Ahora. Lo que elegí sin preguntarte está en `ux.md` › La conversación de un proyecto; sigue construirla, sola.
 **2026-12-13, lo que sigue (tu T-267):** escribirle a la IA desde el celular va primero: la maqueta del chat de un proyecto en pantalla chica y después construirlo, los dos solos; los avisos, después.
 **2026-12-11, tus pruebas:** Apps en el celular anduvo entera con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima; AN-I5 probada y T-236 hecho. Y el celular volvió a hablar con la PC después de la actualización de Android: con el permiso de red local, la Wi-Fi de la casa y emparejado de nuevo, Actualizar bajó la versión sin «Tu PC no responde» (Q-488).
 **Apps, las de tus proyectos en el celular (2026-12-10, AN-I5, T-236, D-333):** una tienda privada por la Wi-Fi de la casa. Cada proyecto que arma una app de Android deja su último APK con `apk.json` en `.iridium/apk/` (la receta `recetas/apk-al-celular.md`, que les llega como novedad del framework; el control la revisa). La PC lo ofrece solo al celular emparejado y la app suma la pestaña **Apps**: Instalar, Actualizar (con la cuenta en la pestaña) o Abrir, bajando cifrado y con la huella comprobada como la app misma. App 0.10.0, publicada en la PC; lo probás en Q-483. Lo público (otras PC) es de la Tienda: Q-484.
@@ -67,7 +68,7 @@
 - [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
 - [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
-- [ ] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, mediano, sola)
+- [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, grande, sola)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
@@ -161,5 +162,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-La maqueta del chat de un proyecto en el celular (T-267, va sola): ver lo que hace la IA, escribirle, Continuar y Detener, con las piezas de las otras pantallas del celular; después, construirlo. Los avisos (T-14) y Tailscale (T-207), más adelante.
-**Leer antes:** `ux.md` (las pantallas del celular y sus medidas), `diseno-tecnico.md` › la API de la PC y `05-arquitectura.md` › la conversación de un proyecto.
+Construir la conversación de un proyecto en el celular (T-267, va sola) como en `ux.md` › La conversación de un proyecto y su maqueta `diseno/pantallas/movil-chat.html`: el servidor del celular le pasa la conversación en vivo y recibe mensajes, fotos, Continuar y Detener por los mismos caminos de la ventana de la PC; la app, la pantalla con sus tres estados. Los avisos (T-14) y Tailscale (T-207), más adelante.
+**Leer antes:** `ux.md` › La conversación de un proyecto, `diseno-tecnico.md` › la API de la PC y `05-arquitectura.md` › la conversación de un proyecto.
