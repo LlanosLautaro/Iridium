@@ -43,6 +43,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **«Poner en cola», una opción** (2026-12-05, T-198, D-288; lo tomó el avance solo): con la IA trabajando, al escribir aparece arriba del cuadro la casilla **Poner en cola**. Sin tocarla, lo que mandás sale en el momento y se suma a lo que está haciendo; marcada, queda en cola. Lo que pasa sin tocarla se elige en Ajustes › IA › Mensajes con la IA trabajando. Probado con Claude y con Codex falsos. Se prueba en Q-422.
 **Mensajes en cola, en el código** (2026-12-05, T-138; lo tomó el avance solo): lo que escribís mientras la IA trabaja ya no se mete en su turno: queda arriba del cuadro («En cola: sale cuando la IA termine») y sale solo cuando termina, en orden. Cada renglón tiene la flecha (**Mandar ahora**, que lo suma a lo que está haciendo, como antes), **Editar** (vuelve al cuadro) y la ✕. Si la detenés o falla, queda «Sin mandar» hasta que lo mandes o lo quites. Se prueba en Q-408 (`ux.md` › Cuarta parte).
 **Leer otra conversación mientras la IA trabaja** (2026-12-13, T-256, R-200; lo tomó el avance solo): con la IA trabajando, el reloj ya no deja las otras en gris: tocar una la abre para leer, con «Solo lectura» bajo su título, sin cortar ni cambiar la que trabaja. En lugar del cuadro, un recuadro con «Volver a la que trabaja»; si la IA termina mientras lees, ofrece «Seguir esta». Lo comprobó otra IA con la app (`evidencia/T-256.md`, los ocho criterios bien). Se prueba en Q-501.
+**/consulta, definida** (2026-12-13, T-120, T-133, D-280; lo tomó el avance solo): `/consulta ¿…?` pregunta algo suelto y `/consulta` solo es una sesión de dudas: la IA recorre las preguntas, las ideas y los frentes, te pregunta en el chat y deja escrito lo resuelto (decisiones, trabajo, pasos con tamaño y `sola`), sin tocar el código; Iridium frena lo que edite fuera de `docs/` y avisa si algo cambió igual. Al terminar, un resumen con cuánto quedó listo para el avance solo. En `definicion.md` › Tercera parte; cuánto dura y el visto bueno, en Q-502.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -69,8 +70,9 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] El turno de la PC también con Codex (T-234)
 - [x] Leer otra conversación mientras la IA trabaja (T-256, R-200)
 - [ ] Probar leer otra conversación mientras la IA trabaja (Q-501, chico)
-- [ ] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280, chico, sola)
-- [ ] Construir /consulta (T-120, T-133, D-280, mediano, depende; cuando la definición esté hecha y la hayas mirado)
+- [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
+- [ ] La UX y el diseño técnico de /consulta: la marca en la conversación, Terminar la consulta y el freno fuera de `docs/` (T-120, T-133, Q-502, mediano)
+- [ ] Construir /consulta, con Claude y con Codex (T-120, T-133, Q-502, grande)
 - [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande, depende; lo que mida el frente Agentes con el evaluador aparte, D-341, cambia qué falta de esto)
 
 ## Cambios requeridos en documentos generales
@@ -82,6 +84,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 | `05-arquitectura.md` › Spikes | S-5 | D-165 | sí |
 | `04-ux.md` › W-12 — La conversación | El + en el pie, la lista de «/», las fichas de los adjuntos y cómo se ven en los mensajes | D-168 | sí |
 | `06-ui.md`, `DESIGN.md` y `diseno/piezas.css` | La Ficha (PZ-16), el menú arriba del compositor y el estado de soltar | Q-247, D-170 | sí |
+| `02-definicion.md` › Glosario | Consulta y comando de Iridium (/consulta) | D-280, Q-502 | no (al aprobar la definición) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -140,6 +143,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   8. *(tu ojo)* Se entiende que es solo para leer y cómo volver.
 
   Hecho: `Conversaciones.leer` (canal `conversacion:leer`) lee el historial de otra sin tocar la sesión del proyecto ni su fila; en la ventana, `HiloLeido` y el recuadro en lugar del compositor (escondido, no desmontado: lo escrito queda). Diseño en `diseno-tecnico.md` › Leer otra conversación; UX en `ux.md` › Quinta parte; H-17 suma su criterio. Vitest (`app-mapa-archivos.test.ts`, 1 nueva) y Playwright (`t256-leer-otra.spec.ts`, capturas `test-results/t256-*.png`) en verde, con los e2e del reloj, en paralelo, la cola y la calidad de Paridad; `pnpm test` entero en verde. El evaluador aparte comprobó los ocho criterios (`evidencia/T-256.md`); notó que «Solo lectura» va chico y que el reloj se ve como siempre (no resalta que ahora se puede usar): queda para tu ojo en Q-501. De paso: el control de voseo marcaba «Escribí mascota.svg» de las maquetas de Mascotas (es pasado, no voseo) y el lint, el formato de `control/revision.ts`. Q-501.
+- 2026-12-13 — Definición de /consulta (T-120, T-133, D-280; lo tomó el avance solo): `definicion.md` › Tercera parte, con qué lee (en el orden en que se frena el avance solo), qué deja escrito (solo `docs/`, con los formatos de siempre), cómo se cuida el código (instrucción, el freno con un hook como el turno de la PC y el aviso al terminar el turno) y cómo termina (Terminar la consulta, con el resumen). Es un comando de Iridium, no del motor, para que ande con Claude y con Codex. Q-502: cuánto dura y el visto bueno.
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
 **Historias.** Cada criterio de la definición tiene su prueba: «/» y la lista (`pa1-comandos`), adjuntar con el +, `Ctrl+U`, arrastrar y pegar una captura (`pa2-adjuntos`), el texto largo pegado (`pa3-pegado`), lo mandado al reabrir, y un motor sin comandos ni fotos que no los ofrece. **Funciona igual en la General y en la de Skills:** `tests/e2e/pa-calidad.spec.ts` pega, abre, saca y manda en esas dos, como en la de un proyecto (la de Ideas es la General). Con el Claude Code real, lo probó el usuario en Q-250, Q-251 y Q-258, y `tools/probar-fotos.ts`. Sin probar con el real: un comando de una skill con una foto (D-169 › 7).
@@ -177,7 +181,14 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   - [ ] Enseguida, en otro proyecto, pídele: «Usa la PC y saca una captura de la pantalla»: su conversación dice «Esperando la PC: la tiene …» con el nombre del primero, y no mueve nada mientras tanto
   - [ ] Con las dos trabajando, Ajustes › Capacidades dice «La está usando … · espera …»
   - [ ] Cuando la primera termina, la segunda saca su captura sola, sin que toques nada
+- **Q-502 — ¿/consulta dura toda la conversación o solo el mensaje que la empieza?**
+  Tipo: decisión · Frente: Paridad
+  Decide: Cómo se usa /consulta, que sirve para preguntar algo suelto y para una sesión de dudas que deja trabajo listo para el avance solo. Lo nuevo: la IA te pregunta en el chat, escribe solo en los documentos (Iridium frena lo demás y avisa si algo cambió igual) y al terminar dice cuánto quedó listo. Falta elegir cuánto dura; frena construirla.
+  Contexto: Es el visto bueno de la definición de /consulta (T-120, T-133, D-280): `modulos/paridad/definicion.md` › Tercera parte: /consulta.
+  Opciones:
+  A) Toda la conversación, hasta «Terminar la consulta» o una conversación nueva (recomendada: una sesión de dudas son muchos mensajes) — La pestaña dice «Consulta» mientras dura; al terminarla la IA deja el resumen y la conversación vuelve a trabajar normal. Apruebo la definición así y sigo con la UX y la construcción.
+  B) Solo el mensaje que empieza con /consulta — Más simple: no hay botón para terminar, pero en una sesión de dudas tenés que escribir /consulta en cada mensaje, y el resumen sale después de cada uno.
 
 ## Próximo paso
-Puede ir solo: definir /consulta (T-120, T-133, D-280). Esperan tu prueba: la PC de a una (Q-463) y leer otra conversación mientras la IA trabaja (Q-501). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** T-120, T-133 y D-280.
+Con tu respuesta a Q-502 (cuánto dura /consulta y el visto bueno de su definición), la UX y el diseño técnico de /consulta. Esperan tu prueba: la PC de a una (Q-463) y leer otra conversación mientras la IA trabaja (Q-501). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `definicion.md` › Tercera parte: /consulta y `diseno-tecnico.md` › Una IA por vez usa la PC (el freno con un hook, que /consulta reusa).

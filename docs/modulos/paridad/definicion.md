@@ -136,3 +136,95 @@ Sube el cuidado, no el nivel: sigue P2. Con el navegador, la IA usa las cuentas 
 - [x] Términos nuevos en el glosario general
 - [x] ¿Requirió cambios en los documentos generales? Sí: los tres términos en `02-definicion.md` › Glosario (aplicado)
 - [x] Visto bueno del usuario (Q-284, D-188)
+
+---
+
+# Tercera parte: /consulta (T-120, T-133)
+
+**Fecha:** 2026-12-13
+**Estado:** en curso (borrador; el visto bueno, en la pregunta del frente)
+**Base:** D-280 (/consulta primero y también como sesión de dudas), las dos ideas tal como las escribió el usuario (`ideas/T-120.md`, `ideas/T-133.md`) y la lista de «/» de PA-I1 (D-167).
+
+## Objetivo
+Una conversación del proyecto en la que **se habla, no se avanza**: la IA lee todo lo que quiera, contesta, pregunta y deja escrito lo que se resolvió, sin tocar el código. Sirve para dos cosas con un solo comando:
+- **Una consulta suelta:** `/consulta ¿por qué el Mapa tarda en abrir?` La IA mira el código y responde, sin arreglar nada.
+- **Una sesión de dudas** (T-133): `/consulta` solo. La IA recorre los frentes y lo que viene, junta todo lo que necesita del usuario y lo resuelve con él en la charla, para que después el avance solo trabaje horas sin frenarse. «Como un programador que le rinde cuentas al cliente».
+
+## Criterios de éxito
+- Escribe `/consulta` (o lo elige en la lista de «/») y la conversación queda marcada **Consulta**; se nota en la pestaña y arriba del cuadro.
+- En una consulta, la IA **pregunta en el chat** (el usuario está ahí), de a pocas preguntas, con opciones y una recomendada, en vez de dejar `Q-n` para después.
+- Al terminar, lo resuelto quedó escrito donde va (decisiones, trabajo, rutas) y la IA dice en un resumen **cuánto trabajo quedó listo para el avance solo**.
+- El código del proyecto no cambió. Si la IA cambió algo fuera de `docs/` por la consola, Iridium lo dice al terminar el turno, con qué archivos.
+- Anda igual con Claude y con Codex: es un comando de Iridium, no del motor.
+
+## Qué lee
+Todo, como cualquier conversación: el código, los documentos y la carpeta entera. En la sesión de dudas, en este orden, que es por dónde se frena el avance solo:
+1. `estado.md` y sus **preguntas abiertas** (las de cada frente también): las que se pueden contestar charlando se contestan ahí.
+2. Las **respuestas sin procesar** de `respuestas/` (se procesan como siempre, en el chat del proyecto).
+3. Las **ideas nuevas** de `trabajo.md`: se evalúan con el usuario y él dice si van.
+4. Cada **frente con algo por hacer**: los pasos de su ruta que no son `sola` ni dicen qué esperan, y los que esperan una `Q-n`.
+5. El **hito en curso** y su ruta, si el proyecto no está en operación.
+
+## Qué deja escrito
+Lo único que escribe está en `docs/`, con los formatos de siempre:
+- **Las decisiones** que se tomaron charlando, en `decisiones.md` (`D-n`), y las `Q-n` que se contestaron en el chat, con su respuesta en `respuestas/Q-n.md` («respondida en la consulta») y procesada.
+- **El trabajo:** las ideas evaluadas (su línea `Evaluada el …`) y aprobadas o descartadas según lo que dijo el usuario; lo nuevo que salió, como `T-n`.
+- **Las rutas:** cada paso que quedó resuelto, con su tamaño y `sola`; los que siguen esperando algo, con su `Q-n` o su `depende`.
+- **Lo que quedó sin contestar** (el usuario no lo sabía, o hay que probar algo con sus manos): como `Q-n` en la Bandeja, igual que hoy.
+- `estado.md` al día, como al cerrar cualquier sesión.
+
+No escribe código, maquetas ni scripts: si en la charla aparece algo para hacer, es un `T-n` o un paso de una ruta, no un cambio.
+
+## Cómo se cuida que no toque el código
+Sin ser estricto (como pidió el usuario: sí puede escribir en las ideas y el trabajo):
+- **La instrucción** de la conversación cambia: el usuario está, se le pregunta en el chat, y no se cambia nada fuera de `docs/`.
+- **Iridium frena** cada edición de un archivo fuera de `docs/` antes de que pase (como frena hoy el turno de la PC, D-279), con Claude y con Codex; la IA lee el motivo y sigue.
+- **Al terminar cada turno**, si algo fuera de `docs/` cambió igual (por la consola), la conversación lo dice con los archivos y el usuario decide si lo deja o lo deshace.
+
+## Cómo termina
+- La consulta **dura toda la conversación**, no un solo mensaje: lo que se escribe después sigue siendo consulta.
+- Termina con **Terminar la consulta** (arriba del cuadro) o al abrir una conversación nueva. Al terminarla, la IA cierra: escribe lo que falte, pone al día `estado.md` y deja el **resumen**: qué se decidió, qué quedó como `Q-n` y cuánto trabajo quedó listo para el avance solo (los pasos `sola` por frente, con su tamaño).
+- Si la sesión se corta (se gastó el período de 5 horas, se cerró Iridium), lo charlado hasta el último turno ya está escrito: la IA escribe al cerrar **cada** turno, no solo al final.
+- Después de terminarla, la misma conversación sigue como una común (trabaja de nuevo).
+
+## Funcionalidades
+### Must
+- `/consulta` en la lista de «/», con o sin texto, y como comando de Iridium (no va al motor): con Claude y con Codex.
+- La conversación marcada **Consulta** mientras dura, con **Terminar la consulta**.
+- La instrucción de la consulta: pregunta en el chat, lee todo, escribe solo en `docs/`, cierra cada turno con lo resuelto escrito.
+- El freno de las ediciones fuera de `docs/` y el aviso de lo que cambió igual.
+- El resumen al terminar, con el trabajo que quedó listo para el avance solo.
+- El framework (la skill) cuenta qué es una consulta y cómo se cierra, con su control (D-086).
+
+### Should
+- En una sesión de dudas, la IA empieza diciendo cuántas cosas tiene para charlar («12 cosas: 3 preguntas abiertas, 4 ideas, 5 pasos de frentes») y va de a una tanda.
+- Mientras dura, el avance solo no toma el chat del proyecto (ya pasa: el chat está en uso).
+
+### Could
+- Un botón **Resolver dudas** en Frentes, que deja citado `/consulta` en la conversación del proyecto (lo manda el usuario, D-196).
+
+### Won't (por ahora)
+- El selector de modos de sesión (T-115): queda en Ideas (D-280).
+- Una consulta en un frente en paralelo (su copia): la consulta va en la conversación del proyecto, que es la que ve todo.
+- Que la consulta sea estricta (sin escribir nada).
+
+## Fuera de alcance
+- Otros comandos de Iridium: este abre el camino (la lista de «/» con los de Iridium), y los demás serían ideas aparte.
+
+## Impacto en el perfil
+Sin cambios: sigue P2. Una consulta hace menos que una conversación común.
+
+## Términos nuevos (van al glosario general)
+| Término | Significado |
+|---|---|
+| Consulta | Una conversación del proyecto en la que se habla y se resuelven dudas sin tocar el código; lo resuelto queda escrito en los documentos |
+| Comando de Iridium | Un comando de la lista de «/» que hace Iridium, no la IA, y anda igual con cualquier motor |
+
+## Portón
+- [x] Objetivo, criterios de éxito y MoSCoW escritos
+- [x] Qué lee, qué deja escrito y cómo termina
+- [x] Fuera de alcance y lo que queda como idea (T-115)
+- [x] Perfil revisado: sigue P2
+- [ ] Términos nuevos en el glosario general (al aprobarla)
+- [x] ¿Requirió cambios en los documentos generales? Sí: los dos términos y W-12 en la UX (al aprobarla)
+- [ ] Visto bueno del usuario
