@@ -1,7 +1,7 @@
 // La cabecera de una sección (04-ux.md › W-9, A-8), con la Cabecera de sección (PZ-9) de las piezas: la misma en todas.
 // Título y cuenta a la izquierda, la ruta en gris, una o dos acciones a la derecha y, debajo, los Filtros (PZ-6) con su
 // cuenta. Vacía, debajo, una línea de para qué es la sección con su acción principal.
-import type { ReactNode } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState, type WheelEvent } from 'react'
 
 export type Filtro = { clave: string; nombre: string; n?: number; titulo?: string }
 
@@ -11,15 +11,57 @@ export function Filtros({
   elegido,
   elegir,
   etiqueta,
+  enLinea = false,
 }: {
   filtros: readonly Filtro[]
   elegido: string
   elegir: (clave: string) => void
   /** Para el lector de pantalla: «Filtrar por frente». */
   etiqueta: string
+  /** Muchos filtros (la Bandeja con varios frentes, T-266): en un renglón que se desplaza de costado, con el elegido a la vista. */
+  enLinea?: boolean
 }) {
+  const grupo = useRef<HTMLFieldSetElement>(null)
+  // El lado con más filtros escondidos se desvanece: un filtro cortado no parece un error.
+  const [mas, setMas] = useState({ izq: false, der: false })
+  const medir = useCallback(() => {
+    const el = grupo.current
+    if (!el) return
+    const izq = el.scrollLeft > 1
+    const der = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    setMas((m) => (m.izq === izq && m.der === der ? m : { izq, der }))
+  }, [])
+  const posicion = filtros.findIndex((f) => f.clave === elegido)
+  // El elegido, a la vista: al abrir y al cambiar (también si lo cambia otro, como volver a Todos).
+  useEffect(() => {
+    if (!enLinea) return
+    grupo.current?.children[posicion]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    medir()
+  }, [enLinea, posicion, medir])
+  useEffect(() => {
+    if (!enLinea || !grupo.current) return
+    const obs = new ResizeObserver(medir)
+    obs.observe(grupo.current)
+    return () => obs.disconnect()
+  }, [enLinea, medir])
+  // Sin barra a la vista: la rueda del mouse los corre de costado, como las pestañas de las consolas.
+  const rueda = (e: WheelEvent<HTMLFieldSetElement>) => {
+    const el = grupo.current
+    if (!el || e.deltaY === 0 || el.scrollWidth <= el.clientWidth) return
+    el.scrollLeft += e.deltaY
+  }
   return (
-    <fieldset className="grupo-filtros" aria-label={etiqueta}>
+    <fieldset
+      ref={grupo}
+      className={
+        enLinea
+          ? `grupo-filtros en-linea${mas.izq ? ' mas-izq' : ''}${mas.der ? ' mas-der' : ''}`
+          : 'grupo-filtros'
+      }
+      aria-label={etiqueta}
+      onWheel={enLinea ? rueda : undefined}
+      onScroll={enLinea ? medir : undefined}
+    >
       {filtros.map((f) => (
         <button
           key={f.clave}

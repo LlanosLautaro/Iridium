@@ -1359,5 +1359,6 @@ Estado: hecho · Fecha: 2026-12-13 · Origen: En paralelo pasó a hecho · Tama�
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 3 (2026-12-09) cambió sobre todo lo de En paralelo: el cartel del enjambre con lo que tomaría, la ruta del hito en el Mapa y lo que oye el lector de pantalla en el camino. Va antes de la próxima función nueva.
 
 ## T-266 — Los filtros de la Bandeja en una línea
-Estado: pendiente · Fecha: 2026-12-13 · Origen: T-265 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-13 · Origen: T-265 · Tamaño: chico, sola
 Ronda de UX 4: con la ventana angosta (1024) y nueve frentes con preguntas, los filtros de la Bandeja bajan a un segundo renglón y empujan las preguntas. Que queden en un renglón que se desplaza de costado, como las pestañas, con el elegido a la vista.
+Hecho el 2026-12-13: con muchos frentes, los filtros de la Bandeja quedan en un renglón; la rueda del mouse los corre de costado, el lado con más filtros escondidos se desvanece y el elegido queda a la vista también al volver al proyecto. Es una variante de la pieza Filtros (PZ-6, «en una línea»), con su prueba en `tests/e2e/or2-bandeja.spec.ts`.

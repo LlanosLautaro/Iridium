@@ -188,3 +188,68 @@ test('Q-165: entre varias pestañas, la elegida se distingue (su fondo y su nomb
   await win.locator('.barra-proyectos').screenshot({ path: 'test-results/q165-pestanas.png' })
   await app.close()
 })
+
+test('T-266: con la ventana angosta y muchos frentes, los filtros quedan en un renglón y el elegido a la vista', async () => {
+  const frentes = [
+    'Apariencia',
+    'Compartir',
+    'Diseño',
+    'Frentes',
+    'Mascotas',
+    'Paridad',
+    'Preguntas',
+    'Tienda',
+    'Zeta',
+  ]
+  const preguntas = frentes
+    .map(
+      (f, i) =>
+        `- **Q-${i + 1} — Probá lo de ${f}**\n  Tipo: prueba · Frente: ${f}\n  Contexto: con la última versión.\n  - [ ] Anda`,
+    )
+    .join('\n')
+  await proyecto('Gamma', { '.proyecto.json': ficha, 'docs/estado.md': estado(preguntas) })
+  const { app, win } = await abrir()
+  await win.setViewportSize({ width: 1024, height: 700 })
+  await win.locator('.tarjeta', { hasText: 'Gamma' }).click()
+  const grupo = win.getByRole('group', { name: 'Filtrar por frente' })
+  const filtros = grupo.getByRole('button')
+  await expect(filtros).toHaveCount(frentes.length + 1)
+
+  // Un solo renglón: todos a la misma altura, y el grupo no pasa del alto de uno.
+  const cajas = await filtros.evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().top))
+  expect(new Set(cajas.map(Math.round)).size).toBe(1)
+  const alto = (await grupo.boundingBox())!.height
+  const altoFiltro = (await filtros.first().boundingBox())!.height
+  expect(alto).toBeLessThan(altoFiltro * 1.5)
+  // No entran: el renglón se desplaza de costado.
+  expect(await grupo.evaluate((g) => g.scrollWidth > g.clientWidth)).toBe(true)
+  // Lo que no entra, a la derecha: ese lado se desvanece.
+  await expect(grupo).toHaveClass(/mas-der/)
+  await expect(grupo).not.toHaveClass(/mas-izq/)
+  await win.screenshot({ path: 'test-results/t266-filtros-en-linea.png' })
+
+  // La rueda del mouse los corre de costado.
+  await grupo.hover()
+  await win.mouse.wheel(0, 300)
+  await expect.poll(() => grupo.evaluate((g) => g.scrollLeft)).toBeGreaterThan(0)
+  await expect(grupo).toHaveClass(/mas-izq/)
+
+  // El último, elegido; al volver al proyecto (el grupo se arma de nuevo) sigue a la vista.
+  await win.getByRole('button', { name: 'Zeta 1' }).click()
+  await expect(win.getByRole('button', { name: 'Zeta 1' })).toHaveAttribute('aria-pressed', 'true')
+  await win.keyboard.press('Control+1')
+  await win.locator('.tarjeta', { hasText: 'Beta' }).click()
+  await expect(win.locator('.zona-principal')).toHaveAttribute('aria-label', 'Beta')
+  await win.locator('.barra-proyectos .proy', { hasText: 'Gamma' }).getByRole('tab').click()
+  const zeta = win.getByRole('button', { name: 'Zeta 1' })
+  await expect(zeta).toHaveAttribute('aria-pressed', 'true')
+  await expect
+    .poll(async () => {
+      const g = (await grupo.boundingBox())!
+      const z = (await zeta.boundingBox())!
+      return z.x >= g.x - 1 && z.x + z.width <= g.x + g.width + 1
+    })
+    .toBe(true)
+  await win.screenshot({ path: 'test-results/t266-filtros-elegido.png' })
+  await app.close()
+})

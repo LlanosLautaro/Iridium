@@ -145,7 +145,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* ───────── PZ-6 · Filtros ─────────
    Grupo: Navegación
    Para qué: acotar una lista sin salir de la pantalla; cada filtro con su cuenta. Van debajo de la cabecera.
-   Estados: normal, elegido, con cuenta, con muestra de color (el acento en Ajustes), con acciones a la derecha, apagado (el acento con un tema propio que lo elige). */
+   Estados: normal, elegido, con cuenta, con muestra de color (el acento en Ajustes), con acciones a la derecha, apagado (el acento con un tema propio que lo elige), en una línea (muchos filtros con la ventana angosta: no bajan de renglón, se desplazan de costado con la rueda y el elegido queda a la vista y el lado con más se desvanece, T-266). */
 .filtros { display: flex; align-items: center; gap: var(--esp-4); }
 .filtro {
   display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 0;
@@ -158,6 +158,11 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .filtro .cuenta { font-size: var(--tam-chico); }
 .filtro .muestra-color { display: inline-block; align-self: center; width: 8px; height: 8px; border-radius: var(--radio-pildora); }
 .filtros .derecha { margin-left: auto; display: flex; gap: var(--esp-2); align-items: center; }
+.filtros .en-linea { flex-wrap: nowrap; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding-bottom: 1px; margin-bottom: -1px; }
+.en-linea .filtro { flex: none; white-space: nowrap; }
+.en-linea.mas-izq { mask-image: linear-gradient(to right, transparent, var(--texto) var(--esp-6)); }
+.en-linea.mas-der { mask-image: linear-gradient(to left, transparent, var(--texto) var(--esp-6)); }
+.en-linea.mas-izq.mas-der { mask-image: linear-gradient(to right, transparent, var(--texto) var(--esp-6), var(--texto) calc(100% - var(--esp-6)), transparent); }
 
 /* ───────── PZ-7 · Cuenta y señal ─────────
    Grupo: Avisos

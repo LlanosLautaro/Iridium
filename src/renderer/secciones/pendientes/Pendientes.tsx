@@ -136,7 +136,13 @@ export function ListaPendientes({
         cuenta={cuenta}
         filtros={
           filtros.length > 0 && (
-            <Filtros filtros={filtros} elegido={elegido} elegir={setFiltro} etiqueta="Filtrar por frente" />
+            <Filtros
+              filtros={filtros}
+              elegido={elegido}
+              elegir={setFiltro}
+              etiqueta="Filtrar por frente"
+              enLinea
+            />
           )
         }
       />
