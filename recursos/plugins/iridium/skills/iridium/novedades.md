@@ -77,3 +77,7 @@ Si el proyecto arma una app de Android, aplicá la receta de la biblioteca `rece
 
 ## 2026-12-11 — Los dibujos en texto tienen el marco parejo
 Dentro de un marco `┌…┐` de un dibujo en texto, cada renglón tiene su borde derecho en la columna del `┐` y el cierre `└…┘` también (`SKILL.md` › Los dibujos en texto): un renglón más ancho o más corto desarma el dibujo en Docs, en la Bandeja y en el celular. Corré `iridium-control` (o `revisar_formatos`) después de poner al día la fecha del framework: marca cada dibujo con un renglón desparejo. Corregilos completando o sacando espacios antes del borde, sin cambiar lo que dicen; si un texto no entra, agrandá el marco entero. Desde que el proyecto está al día con esta novedad, el control lo pide.
+
+## 2026-12-13 — El informe del evaluador anota cuánto gastó
+Solo si: docs/evidencia
+Cada informe del evaluador aparte (`docs/evidencia/<ID>.md`) lleva, debajo de `**Cómo:**`, la línea `**Gasto:**` con lo que costó cada pasada: `52 mil tokens en 9 min`, y la segunda vuelta, si la hubo, después de « · » (`referencias/evaluador.md` › El informe). La escribís vos cuando el evaluador termina, con lo que dice el resultado del subagente (sus tokens y su duración); si no se puede saber, `sin medir` y por qué. A los informes que ya están, sumales `**Gasto:** sin medir (de antes de que el informe lo anotara)`. Desde que el proyecto está al día con esta novedad, el control lo pide.

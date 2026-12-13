@@ -2,6 +2,7 @@
 **Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
 **Fecha:** 2026-12-13
 **Cómo:** la app del celular ya armada (`movil/dist`) en un Edge sin ventana del tamaño de un teléfono, contra el servidor del celular de verdad y un proyecto en una carpeta temporal (Playwright, con la preparación de `tests/e2e/an2-movil.spec.ts` en una prueba temporal ya borrada); el informe citado tenía 2 `[x]`, 1 `[ ]` y 2 `[-]`. También pasa la prueba existente de T-262 en `an2-movil.spec.ts`.
+**Gasto:** sin medir (de antes de que el informe lo anotara)
 
 - [x] Arriba dice quién lo comprobó y cuántos andan y cuántos quedan para el usuario: «Lo comprobó otra IA · 2 de 3 andan · 2 quedan para ti», y con `**Quién:** la misma IA (…)` dice «Lo comprobó la misma IA que lo hizo» — `evidencia/PR-I5/otra-ia.png` `evidencia/PR-I5/misma-ia.png`
 - [x] Cada criterio comprobado con ✓ (verde) si anda y ✕ (rojo) si falla; el porqué del que falla («falla: salen por nombre») va debajo, en gris — `evidencia/PR-I5/otra-ia.png`

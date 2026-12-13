@@ -7,7 +7,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Pendientes } from '../src/main/app/pendientes'
 import { leerPregunta, lineasDePregunta } from '../src/main/core/anotar'
-import { avisosDeInforme, informeCitado, leerInforme } from '../src/main/core/comprobado'
+import { avisosDeInforme, informeCitado, leerGasto, leerInforme } from '../src/main/core/comprobado'
 import { reglaEvidencia, reglaPreguntas } from '../src/main/core/control/preguntas'
 import type { ArchivosControl } from '../src/main/core/control/tipos'
 import { partesDelContexto } from '../src/main/core/responder'
@@ -17,6 +17,7 @@ const INFORME = `# Comprobado — PR-I4 · Lo comprobado en la Bandeja
 **Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
 **Fecha:** 2026-12-13
 **Cómo:** \`pnpm e2e tests/e2e/t262-comprobado.spec.ts\`, con el motor falso
+**Gasto:** 52 mil tokens en 9 min · 18.000 tokens en 3,5 min (segunda vuelta)
 
 - [x] La tarjeta muestra lo comprobado — \`evidencia/PR-I4/tarjeta.png\`
 - [x] La captura se agranda — \`evidencia/PR-I4/grande.png\` y \`docs/evidencia/PR-I4/pie.png\`
@@ -56,6 +57,24 @@ describe('el informe (core/comprobado)', () => {
     ])
   })
 
+  it('el gasto de cada pasada: tokens y minutos, sumados; «sin medir» con su porqué', () => {
+    const g = leerInforme(INFORME).gasto
+    expect(g?.pasadas).toEqual([
+      { tokens: 52000, minutos: 9 },
+      { tokens: 18000, minutos: 3.5 },
+    ])
+    expect([g?.tokens, g?.minutos, g?.sinMedir]).toEqual([70000, 12.5, false])
+    expect(leerGasto('1,2 millones de tokens en 20 minutos')?.tokens).toBe(1_200_000)
+    expect(leerGasto('64512 tokens en 7 min; 9 mil tokens en 1 min')?.tokens).toBe(73512)
+    expect(leerGasto('sin medir (Codex no lo dice)')).toMatchObject({
+      sinMedir: true,
+      pasadas: [],
+    })
+    expect(leerGasto('mucho')).toBeNull()
+    expect(leerGasto('52 mil tokens en 9 min · un rato')).toBeNull()
+    expect(leerGasto('')).toBeNull()
+  })
+
   it('«la misma IA» se dice tal cual: no cuenta como otra', () => {
     expect(leerInforme('**Quién:** la misma IA (Codex no pudo abrir otra)\n- [x] Algo').otraIa).toBe(false)
     expect(leerInforme('- [x] Algo').otraIa).toBe(false)
@@ -70,15 +89,21 @@ describe('el informe (core/comprobado)', () => {
   it('el control del informe: quién, criterios, el porqué de lo que no anda y las capturas que existen', () => {
     const hay = new Set(['evidencia/PR-I4/tarjeta.png', 'evidencia/PR-I4/grande.png'])
     expect(avisosDeInforme(INFORME, (r) => hay.has(r)).map((a) => [a.linea, a.texto])).toEqual([
-      [7, 'la captura `evidencia/PR-I4/pie.png` no está en `docs/evidencia/`: corrige la ruta o sácala'],
+      [8, 'la captura `evidencia/PR-I4/pie.png` no está en `docs/evidencia/`: corrige la ruta o sácala'],
     ])
     const mal = avisosDeInforme('# Comprobado\n- [ ] Falla sin decir qué\n- [-] Sin comprobar', () => true)
     expect(mal.map((a) => a.texto)).toEqual([
       expect.stringContaining('falta «**Quién:**»'),
+      expect.stringContaining('falta «**Gasto:**»'),
       expect.stringContaining('un criterio que falla dice qué pasó'),
       expect.stringContaining('un criterio sin comprobar dice por qué'),
     ])
-    expect(avisosDeInforme('**Quién:** otra IA', () => true)[0]?.texto).toContain('no tiene criterios')
+    expect(avisosDeInforme('**Quién:** otra IA\n**Gasto:** sin medir', () => true)[0]?.texto).toContain(
+      'no tiene criterios',
+    )
+    expect(
+      avisosDeInforme('**Quién:** otra IA\n**Gasto:** mucho\n- [x] Algo', () => true).map((a) => a.texto),
+    ).toEqual([expect.stringContaining('«**Gasto:** mucho» no se entiende')])
   })
 })
 
@@ -150,8 +175,33 @@ describe('la línea Comprobado: de la pregunta', () => {
       evidencia: new Set(['evidencia/PR-I4.md', 'evidencia/PR-I4/tarjeta.png', 'evidencia/PR-I4/grande.png']),
     }
     expect(reglaEvidencia(a).map((x) => [x.archivo, x.linea, x.regla])).toEqual([
-      ['docs/evidencia/PR-I4.md', 7, 'evidencia'],
+      ['docs/evidencia/PR-I4.md', 8, 'evidencia'],
     ])
+  })
+
+  it('el gasto que falta lo pide solo el proyecto al día con su novedad; uno que no se entiende, siempre', () => {
+    const sinGasto = '**Quién:** otra IA\n- [x] Algo'
+    const avisos = (readme: string | null, informe: string) =>
+      reglaEvidencia({
+        estados: [],
+        trabajo: null,
+        respuestas: new Map(),
+        documentos: [
+          ...(readme ? [{ ruta: 'docs/README.md', texto: readme }] : []),
+          { ruta: 'docs/evidencia/I-1.md', texto: informe },
+        ],
+        frentes: [],
+        evidencia: new Set(['evidencia/I-1.md']),
+      }).map((x) => x.texto)
+    const alDia = '**Framework:** 2026-12-13 · El informe del evaluador anota cuánto gastó'
+    expect(avisos(alDia, sinGasto)).toEqual([expect.stringContaining('falta «**Gasto:**»')])
+    expect(avisos('**Framework:** 2026-12-14 · Otra', sinGasto)).toHaveLength(1)
+    expect(
+      avisos('**Framework:** 2026-12-11 · Los dibujos en texto tienen el marco parejo', sinGasto),
+    ).toEqual([])
+    expect(avisos(null, sinGasto)).toEqual([])
+    expect(avisos(null, `${sinGasto}\n**Gasto:** mucho`)).toEqual([expect.stringContaining('no se entiende')])
+    expect(avisos(alDia, `${sinGasto}\n**Gasto:** sin medir (Codex no lo dice)`)).toEqual([])
   })
 
   it('anotar_pregunta escribe la línea después del contexto; una ruta que no es .md, no', () => {

@@ -32,6 +32,7 @@ Pasale esto, completado (los criterios, tal cual; cómo se abre la app, del `AGE
 **Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
 **Fecha:** 2026-12-13
 **Cómo:** `pnpm e2e tests/e2e/t262-comprobado.spec.ts`, con el motor falso
+**Gasto:** 52 mil tokens en 9 min · 18 mil tokens en 3 min (segunda vuelta)
 
 - [x] La tarjeta muestra lo comprobado — `evidencia/PR-I4/tarjeta.png`
 - [x] Una captura se agranda al tocarla — `evidencia/PR-I4/grande.png`
@@ -40,8 +41,9 @@ Pasale esto, completado (los criterios, tal cual; cómo se abre la app, del `AGE
 ```
 
 - `**Quién:**` es obligatorio: otra IA (cuál) o `la misma IA` y por qué. `**Fecha:**` y `**Cómo:**` (con qué abrió la app), también.
+- `**Gasto:**` es obligatorio (frente Agentes, D-342): lo que costó cada pasada, para medir si el evaluador rinde. Lo escribís vos, no el evaluador, cuando termina: con Claude, el resultado del subagente dice sus tokens (`total_tokens`) y cuánto tardó (`duration_ms`); va redondeado, `52 mil tokens en 9 min`. Si hubo una segunda vuelta, se suma a la misma línea después de « · ». Si no se puede saber (Codex sin otro agente, que no los dice), `sin medir` y por qué.
 - Un criterio por renglón: `[x]` anda, `[ ]` falla, `[-]` no se pudo comprobar. Después de la raya, sus capturas entre comillas invertidas, relativas a `docs/` (`evidencia/PR-I4/tarjeta.png`, varias separadas por comas); un `[ ]` o un `[-]` dice además qué pasó o por qué.
-- La Bandeja muestra hasta seis capturas. El control marca un informe sin `**Quién:**` o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
+- La Bandeja muestra hasta seis capturas. El control marca un informe sin `**Quién:**`, sin `**Gasto:**` (o con uno que no se entiende) o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
 
 ## Después
 

@@ -2,7 +2,7 @@
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
 import { queFallaEnPregunta } from '../cabezas'
 import { maquetasCitadas } from '../citado'
-import { avisosDeInforme, informeCitado } from '../comprobado'
+import { avisosDeInforme, informeCitado, NOVEDAD_GASTO } from '../comprobado'
 import { TIPOS_PREGUNTA } from '../pendientes'
 import { partesDelContexto } from '../responder'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
@@ -258,13 +258,18 @@ function comprobadosQueFaltan(a: ArchivoLeido, documentos: readonly ArchivoLeido
   return avisos
 }
 
-/** Los informes del evaluador aparte (`docs/evidencia/*.md`, D-341): quién, sus criterios y sus capturas. */
+/**
+ * Los informes del evaluador aparte (`docs/evidencia/*.md`, D-341): quién, su gasto (que falte, si el proyecto está al
+ * día con su novedad), sus criterios y sus capturas.
+ */
 export const reglaEvidencia: Regla = (a) => {
   const existe = (r: string) => [...(a.evidencia ?? [])].some((x) => x.toLowerCase() === r.toLowerCase())
+  const readme = (a.documentos ?? []).find((d) => d.ruta === 'docs/README.md')?.texto ?? null
+  const pideGasto = alDiaConNovedad(readme, NOVEDAD_GASTO)
   return (a.documentos ?? [])
     .filter((d) => /^docs\/evidencia\/[^/]+\.md$/i.test(d.ruta))
     .flatMap((d) =>
-      avisosDeInforme(d.texto, existe).map((x) => ({
+      avisosDeInforme(d.texto, existe, pideGasto).map((x) => ({
         regla: 'evidencia',
         archivo: d.ruta,
         linea: x.linea,
