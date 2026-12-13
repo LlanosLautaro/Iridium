@@ -20,7 +20,8 @@ Dos partes, para que no se sienta larga:
 
 ## Puntos de entrada y salida
 - **La primera vez, en una PC sin proyectos** (D-261): Proyectos muestra el cartel «Un tour por la app» en lugar de la grilla vacía, simple (R-164): una línea, «Elige el modelo que vas a usar para la demo; se recomienda el más barato disponible.», la fila del modelo con cuánto gasta y **Cambiar**, y **Ver la demo**, **Ver la versión grabada** y **Ahora no**. Con «Ahora no» o con el primer proyecto, el cartel no vuelve en esa PC.
-- **Siempre:** Ajustes › Capacidades › **Demo**: la línea del modelo con Cambiar, **Ver la demo** y **Ver la versión grabada**. Si ya se hizo, lo dice: aquel proyecto queda como está y la demo empieza con uno nuevo.
+- **Siempre:** Ajustes › Capacidades › **Demo**: la línea del modelo con Cambiar, **Ver la demo** y **Ver la versión grabada**. Si ya se hizo, lo dice: aquel proyecto queda como está y la demo empieza con uno nuevo. Con una demo a medio hacer, dice en qué paso va, con **Seguir con la demo** y **Empezar de nuevo** (DE-I3).
+- **El proyecto de la demo** se borra cuando quieras desde el menú de su tarjeta: **Borrar el proyecto de la demo…**, con la confirmación de Eliminar; si la demo sigue en curso, termina.
 - **Una demo a medio hacer:** al abrir Iridium, el cartel dice «Dejaste la demo en el paso 5» con **Seguir** y **Salir de la demo**.
 - **Salida:** **Saltar la demo** en cada globo o **Terminar** en el último; los dos abren el cuadro final, **Borrar** o **Quedármelo**.
 

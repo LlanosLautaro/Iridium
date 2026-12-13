@@ -7,14 +7,18 @@
 import {
   type AjusteAvance,
   type AvanceApagado,
+  type CandidatoEnjambre,
+  type DisponibleAvance,
   type EsperaEnjambre,
   type EstadoEnjambre,
   esDeCodex,
   type FrenoEnjambre,
+  type MotivoCandidato,
   type MotivoEspera,
   type TamanoPaso,
   type UsoSuscripcion,
   type VentanaUso,
+  type VistaEnjambre,
 } from '../../compartido/puente'
 import {
   type AlDiaSolo,
@@ -36,7 +40,6 @@ import {
   NO_REPETIR_MS,
   type PasoSolo,
   puedeMirar,
-  RESERVA_SIN_MEDIDAS,
   REVISAR_CADA_MS,
   type Reservas,
   type RespuestasSolas,
@@ -56,6 +59,8 @@ import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
 const CADA_MS = 60_000
 
+/** Desde cuánto se anota que la vista previa del enjambre tardó en leer los proyectos (T-254). */
+const VISTA_LENTA_MS = 3000
 /** Lo más que espera a que se prepare la copia de un paso (T-230): crearla tarda segundos; más es que se colgó. */
 export const ESPERA_COPIA_MS = 3 * 60_000
 
@@ -93,14 +98,22 @@ export interface DependenciasAvance {
    * En paralelo (D-254 › 10): los proyectos donde trabaja la IA de una copia (cuentan como con una sesión en marcha) y,
    * por proyecto, las carpetas de los frentes que no se toman (con copia abierta o que chocan con una).
    */
-  paralelo?: () => Promise<{ trabajando: string[]; frentes: { ruta: string; carpetas: string[] }[] }>
+  paralelo?: () => Promise<{
+    trabajando: string[]
+    frentes: { ruta: string; carpetas: string[] }[]
+    /** Las copias sin su IA trabajando (T-258): con el enjambre, el paso de su frente sigue en ella. */
+    quietas?: { ruta: string; frente: string; carpeta: string }[]
+  }>
   /**
    * Frentes en paralelo (D-274): lo que el avance necesita para abrir copias. Sin esto, un paso por proyecto y, con la
    * IA de una copia trabajando, nada de ese proyecto.
    */
   copias?: CopiasDelAvance
-  /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. */
-  usadoEnIridium?: (ruta: string) => boolean
+  /**
+   * Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. Con `desde` (el
+   * enjambre, T-258), solo si lo tocó desde entonces.
+   */
+  usadoEnIridium?: (ruta: string, desde?: number | null) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
   /**
@@ -108,6 +121,11 @@ export interface DependenciasAvance {
    * cada paso lo anota y lo que pide libre cada tamaño sale de lo medido con ese plan. Sin esto, de todo lo medido.
    */
   plan?: () => string | null
+  /**
+   * El plan de Codex de la cuenta, con su prefijo («codex:plus»; `core/tamanos` › `planDeCodex`), null si no se sabe
+   * (T-227): cada paso con Codex lo anota y lo que pide libre cada tamaño con Codex sale de lo medido en su ventana.
+   */
+  planCodex?: () => string | null
   /**
    * Con qué IA trabaja el proyecto (OA-I2): la del modelo elegido para el avance solo (D-252), si Codex lo ofrece hoy.
    * Sin esto, o con un modelo de Claude, todo va con Claude.
@@ -139,6 +157,13 @@ export interface DependenciasAvance {
   alCambio?: () => void
   /** La PC se apaga al terminar (T-134): no toma nada nuevo. */
   quieto?: () => boolean
+  /**
+   * Iridium tiene una actualización en camino (T-178): el avance no toma nada nuevo, así los que trabajan terminan y
+   * entra. El enjambre no la espera: se lanzó a mano para trabajar ya, y la actualización entra cuando termina.
+   */
+  esperaActualizar?: () => boolean
+  /** Los proyectos que no se leen porque su conversación se usó fuera de Iridium hace poco (para la vista previa). */
+  afuera?: () => Promise<string[]>
   /** Detiene la conversación de esa carpeta (la del proyecto o la de una copia): cerrar las del enjambre (Q-419). */
   detener?: (lugar: string) => Promise<void>
   /** Cambió el enjambre (T-197): se lanzó, tomó un paso, terminó uno o se terminó. */
@@ -151,6 +176,8 @@ export interface CopiasDelAvance {
   frentes: (proyecto: string) => Promise<readonly FrenteDelAvance[]>
   /** Qué frentes pueden abrir una copia ahora (`puedeIrEnParalelo`: git, cambios sin commit, el tope de copias). */
   pueden: (proyecto: string, frentes: readonly FrenteDelAvance[]) => Promise<ReadonlySet<string>>
+  /** Por qué no puede abrir una copia cada frente que no puede, en palabras (para la vista previa del enjambre). */
+  motivos?: (proyecto: string, frentes: readonly FrenteDelAvance[]) => Promise<ReadonlyMap<string, string>>
   /** Abre la copia del frente para un paso del avance; da su carpeta. Tira si no pudo. */
   abrir: (proyecto: string, frente: string) => Promise<string>
   /** Terminó el paso de esa copia: se junta y, si quedó todo juntado, se borra. */
@@ -171,6 +198,8 @@ const usoCodexAnotado = (u: VentanaUso | null) => ({ periodo: u?.usado ?? 0, sem
 export class AvanceSolo {
   private temporizador: NodeJS.Timeout | null = null
   private mirada: Promise<void> | null = null
+  /** Pidieron mirar mientras miraba, porque terminó una conversación: al terminar, mira otra vez. */
+  private otraMirada = false
   private cerrado = false
   /**
    * Lo que tomó y sigue trabajando, por lugar (D-229 › 1, D-274 › 3): la carpeta del proyecto o la de una copia, con su
@@ -208,6 +237,15 @@ export class AvanceSolo {
    * el tope ya está lleno (eso no es esperar).
    */
   private porQueNo: { freno: FrenoEnjambre | null; esperan: EsperaEnjambre[] } | null = null
+  /** Cuántas vistas previas se están armando: mientras, los proyectos y las copias se leen como con el enjambre. */
+  private previendo = 0
+  /**
+   * El uso de Claude leído en esta vuelta del enjambre (T-254): leerlo abre Claude Code y tarda; entre un paso y el
+   * siguiente de la misma vuelta no cambia (lo que reservan los que acaba de tomar ya se resta aparte).
+   */
+  private usoDeLaVuelta: UsoSuscripcion | null = null
+  /** Cuánto tardó leer los proyectos en esta vuelta (T-254): va al registro con lo que tardó la vuelta. */
+  private filaMs = 0
 
   constructor(private readonly d: DependenciasAvance) {
     this.ahora = d.ahora ?? Date.now
@@ -233,8 +271,24 @@ export class AvanceSolo {
   mirar(): Promise<void> {
     if (this.cerrado) return Promise.resolve()
     // Si ya está mirando, la misma mirada: quien espera, espera a que termine.
-    if (!this.mirada) this.mirada = this.unaMirada().finally(() => (this.mirada = null))
+    if (!this.mirada)
+      this.mirada = this.unaMirada().finally(() => {
+        this.mirada = null
+        if (this.otraMirada) {
+          this.otraMirada = false
+          void this.mirar()
+        }
+      })
     return this.mirada
+  }
+
+  /**
+   * Terminó una conversación: mira ya. Si justo estaba mirando, esa mirada pudo pasar antes de verla terminada: mira otra
+   * vez al terminar (si no, el enjambre no se entera hasta la vuelta del minuto y queda «1 de 3» sin que trabaje nadie).
+   */
+  alTerminarUna(): Promise<void> {
+    if (this.mirada) this.otraMirada = true
+    return this.mirar()
   }
 
   private async unaMirada(): Promise<void> {
@@ -249,8 +303,20 @@ export class AvanceSolo {
         }
         let tomo = 0
         this.porQueNo = null
+        const desde = Date.now()
+        this.filaMs = 0
+        this.usoDeLaVuelta = null
         // Un paso por vuelta; el tope lo pone `puedeMirar` con «A la vez» del enjambre (y este límite, por las dudas).
-        while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        try {
+          while (this.enjambreDesde !== null && tomo < this.enjambreTope && (await this.tomar())) tomo++
+        } finally {
+          this.usoDeLaVuelta = null
+        }
+        // Lo que tardó en tomar (T-254): así se ve en el registro si algo lo frena entre uno y otro.
+        if (tomo > 0)
+          this.d.registrar?.(
+            `Avance solo: el enjambre tomó ${tomo} en ${segundos(Date.now() - desde)} (leer los proyectos: ${segundos(this.filaMs)})`,
+          )
         this.enjambreBuscando = false
         this.anotarEspera()
         if (this.enjambreDesde !== null && this.enCurso.size === 0 && tomo === 0)
@@ -302,9 +368,9 @@ export class AvanceSolo {
     }
   }
 
-  /** Si hay un enjambre lanzado (las copias en paralelo usan su tope mientras dura). */
+  /** Si hay un enjambre lanzado, o se arma su vista previa (las copias en paralelo usan su tope mientras dura). */
   get enjambreActivo(): boolean {
-    return this.enjambreDesde !== null
+    return this.enjambreDesde !== null || this.previendo > 0
   }
 
   /**
@@ -452,14 +518,13 @@ export class AvanceSolo {
 
   /** Toma a lo sumo un paso; true si tomó uno (con el enjambre, mira si entra otro). */
   private async tomar(): Promise<boolean> {
-    if (this.d.quieto?.()) return false
+    // Con Cerrar o Apagar al terminar armado, nada; el enjambre lo dice (antes quedaba lanzado sin decir por qué).
+    if (this.d.quieto?.()) return this.no('apagar')
+    // La actualización en camino frena al avance de siempre (T-178), no al enjambre.
+    if (this.enjambreDesde === null && this.d.esperaActualizar?.()) return false
     const guardado = await this.d.ajuste()
     const ajuste = this.enjambreDesde !== null ? ajusteDelEnjambre(guardado) : guardado
-    // Con un modelo de Codex elegido para el avance y Codex en la PC, va con Codex (D-252).
-    const conCodex =
-      esDeCodex(ajuste.modelo) && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined
-    const esperaClaude = this.ahora() < this.esperaHasta.claude
-    const esperaCodex = this.ahora() < this.esperaHasta.codex
+    const { conCodex, esperaClaude, esperaCodex } = this.conQue(ajuste)
     if (esperaClaude && (!conCodex || esperaCodex)) return this.no('sin-uso')
     const condiciones = {
       ajuste,
@@ -474,24 +539,15 @@ export class AvanceSolo {
       return this.no(condiciones.enCursoSuyos >= ajuste.aLaVez ? null : 'sin-uso')
     // La fila primero, con el uso que ya se conoce (sin él, como con el período entero): leer el uso abre Claude Code,
     // y sin nada para tomar no se lo abre cada minuto toda la noche (paso 8).
-    const fila = await this.fila(ajuste)
-    const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
-    const iaDe = (ruta: string): Ia => ias.get(ruta) ?? 'claude'
-    // Lo que pide libre cada tamaño: lo medido es del período de Claude; Codex mide otra ventana y sigue con los números
-    // sin medidas (D-299).
-    const reservasIa = (ia: Ia): Reservas => (ia === 'codex' ? RESERVA_SIN_MEDIDAS : fila.reservas)
-    // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
-    const reserva = (ia: Ia) =>
-      reservado(
-        [...this.enCurso.values()].filter((t) => t.ia === ia).map((t) => t.tamano),
-        reservasIa(ia),
-      )
-    // El uso de Codex se lee sin gastar y sin abrir nada, solo si algún proyecto de la fila va con Codex.
-    const usoCodex =
-      !esperaCodex && [...ias.values()].includes('codex')
-        ? await (this.d.usoCodex?.() ?? Promise.resolve(null)).catch(() => null)
-        : null
-    const libreCodex = disponibleCodex(usoCodex, ajuste, this.ahora()) ?? 0
+    const desdeFila = Date.now()
+    const fila = await this.fila(ajuste, this.enjambreDesde)
+    this.filaMs += Date.now() - desdeFila
+    const { iaDe, reservasIa, reserva, usoCodex, libreCodex } = await this.medios(
+      fila,
+      ajuste,
+      conCodex,
+      esperaCodex,
+    )
     const elegir = (libreClaude: number) =>
       elegirPaso(
         fila.bandeja,
@@ -509,18 +565,29 @@ export class AvanceSolo {
         ? (disponible(conocido, ajuste, this.ahora()) ?? 0)
         : 100
     // Lo que no entró y por qué (R-182): con lo libre con que se eligió, lo nuevo que no entra es por el uso.
-    const esperan = (libreClaude: number) =>
-      esperasDe(fila.pendientes, fila.tomados, (e) => {
+    const esperan = (libreClaude: number) => {
+      const cuanto = (e: Eleccion) => {
         const ruta = rutaDe(e)
         const libre = iaDe(ruta) === 'codex' ? libreCodex - reserva('codex') : libreClaude - reserva('claude')
-        const t = tamanoDe(e)
-        return ajuste.tamanos.includes(t) && libre > reservasIa(iaDe(ruta))[t]
-      })
+        return { pide: reservasIa(iaDe(ruta))[tamanoDe(e)], libre }
+      }
+      return esperasDe(
+        fila.pendientes,
+        fila.tomados,
+        (e) => {
+          const c = cuanto(e)
+          return ajuste.tamanos.includes(tamanoDe(e)) && c.libre > c.pide
+        },
+        (e) => (ajuste.tamanos.includes(tamanoDe(e)) ? cuanto(e) : null),
+      )
+    }
     let elegido = elegir(conocidoLibre)
     if (!elegido) return this.no(null, esperan(conocidoLibre))
     let uso: UsoSuscripcion | null = null
     if (iaDe(rutaDe(elegido)) === 'claude') {
-      uso = await this.d.leerUso()
+      // Con el enjambre, una lectura por vuelta (T-254); el avance de siempre toma uno por minuto y lo lee cada vez.
+      uso = this.enjambreDesde !== null && this.usoDeLaVuelta ? this.usoDeLaVuelta : await this.d.leerUso()
+      if (this.enjambreDesde !== null) this.usoDeLaVuelta = uso
       const libre = disponible(uso, ajuste, this.ahora())
       // Sin uso de Claude, todavía puede ir un proyecto con Codex.
       const libreLeido = libre === null || libre <= 0 ? 0 : libre
@@ -546,6 +613,151 @@ export class AvanceSolo {
     return this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
   }
 
+  /** Con qué IA puede ir y cuál espera su uso (D-252, D-194). */
+  private conQue(ajuste: AjusteAvance): { conCodex: boolean; esperaClaude: boolean; esperaCodex: boolean } {
+    return {
+      // Con un modelo de Codex elegido para el avance y Codex en la PC, va con Codex (D-252).
+      conCodex:
+        esDeCodex(ajuste.modelo) && this.d.iaDelProyecto !== undefined && this.d.usoCodex !== undefined,
+      esperaClaude: this.ahora() < this.esperaHasta.claude,
+      esperaCodex: this.ahora() < this.esperaHasta.codex,
+    }
+  }
+
+  /** Con qué cuenta cada proyecto de la fila: su IA, lo que pide libre cada tamaño y lo que reservan los que trabajan. */
+  private async medios(
+    fila: Fila,
+    ajuste: AjusteAvance,
+    conCodex: boolean,
+    esperaCodex: boolean,
+  ): Promise<{
+    iaDe: (ruta: string) => Ia
+    reservasIa: (ia: Ia) => Reservas
+    reserva: (ia: Ia) => number
+    usoCodex: VentanaUso | null
+    libreCodex: number
+  }> {
+    const ias = conCodex ? await this.ias(fila) : new Map<string, Ia>()
+    // Lo que pide libre cada tamaño (D-299): cada IA con lo medido en su ventana y con su plan (T-227).
+    const reservasIa = (ia: Ia): Reservas => (ia === 'codex' ? fila.reservasCodex : fila.reservas)
+    // El uso de Codex se lee sin gastar y sin abrir nada, solo si algún proyecto de la fila va con Codex.
+    const usoCodex =
+      !esperaCodex && [...ias.values()].includes('codex')
+        ? await (this.d.usoCodex?.() ?? Promise.resolve(null)).catch(() => null)
+        : null
+    return {
+      iaDe: (ruta) => ias.get(ruta) ?? 'claude',
+      reservasIa,
+      // Lo que reservan los que están en marcha se resta antes de elegir (D-229 › 3), de la IA de cada uno.
+      reserva: (ia) =>
+        reservado(
+          [...this.enCurso.values()].filter((t) => t.ia === ia).map((t) => t.tamano),
+          reservasIa(ia),
+        ),
+      usoCodex,
+      libreCodex: disponibleCodex(usoCodex, ajuste, this.ahora()) ?? 0,
+    }
+  }
+
+  /**
+   * La vista previa del enjambre: lo que tomaría si se lanzara ahora (o lo que le queda, si ya corre), proyecto por
+   * proyecto, y lo que no con su porqué. No toma nada ni lee el uso de nuevo (leerlo abre Claude Code): usa el conocido.
+   */
+  async vista(): Promise<VistaEnjambre> {
+    const ajuste = ajusteDelEnjambre(await this.d.ajuste())
+    const { conCodex, esperaClaude, esperaCodex } = this.conQue(ajuste)
+    this.previendo++
+    let fila: Fila
+    let afuera: string[]
+    const desde = Date.now()
+    try {
+      ;[fila, afuera] = await Promise.all([
+        this.fila(ajuste, this.enjambreDesde ?? this.ahora(), true),
+        this.d.afuera?.().catch(() => []) ?? Promise.resolve([]),
+      ])
+    } finally {
+      this.previendo--
+    }
+    // El cartel espera esto para decir qué tomaría (T-254): si tarda, que quede en el registro.
+    if (Date.now() - desde >= VISTA_LENTA_MS)
+      this.d.registrar?.(
+        `Avance solo: el cartel del enjambre tardó ${segundos(Date.now() - desde)} en leer los proyectos`,
+      )
+    const { iaDe, reservasIa, reserva, libreCodex } = await this.medios(fila, ajuste, conCodex, esperaCodex)
+    const conocido = this.d.usoActual()
+    const libreConocido = conocido ? disponible(conocido, ajuste, this.ahora()) : 100
+    const sinUsoClaude = esperaClaude || libreConocido === null || libreConocido <= 0
+    const libreClaude = sinUsoClaude ? 0 : (libreConocido ?? 0)
+    const libreDe = (ruta: string) =>
+      iaDe(ruta) === 'codex' ? libreCodex - reserva('codex') : libreClaude - reserva('claude')
+    const freno: FrenoEnjambre | null = this.d.quieto?.()
+      ? 'apagar'
+      : conCodex
+        ? esperaClaude && esperaCodex
+          ? 'sin-uso'
+          : null
+        : sinUsoClaude
+          ? 'sin-uso'
+          : (await this.d.sesionLista().catch(() => true))
+            ? null
+            : 'sin-sesion'
+    const proyectos = new Map<string, { nombre: string; candidatos: CandidatoEnjambre[] }>()
+    for (const c of fila.candidatos) {
+      const ruta = rutaDe(c.e)
+      const t = tamanoDe(c.e)
+      let motivo = c.motivo
+      let detalle = c.detalle
+      if (!motivo) {
+        const pide = reservasIa(iaDe(ruta))[t]
+        const libre = libreDe(ruta)
+        if (fila.tomados.has(claveDe(c.e))) motivo = 'reciente'
+        else if (!ajuste.tamanos.includes(t)) motivo = 'tamano'
+        else if (!(libre > pide)) {
+          motivo = 'uso'
+          detalle = `pide más de ${Math.round(pide)} % del período libre y hay ${Math.max(0, Math.round(libre))} %`
+        }
+      }
+      const k = normal(ruta)
+      if (!proyectos.has(k)) proyectos.set(k, { nombre: c.nombre, candidatos: [] })
+      proyectos.get(k)?.candidatos.push(paraVer(c, motivo, detalle))
+    }
+    return {
+      freno,
+      trabajando: this.enCurso.size,
+      libre: conCodex && !conocido ? null : Math.max(0, Math.round(libreClaude - reserva('claude'))),
+      proyectos: [...proyectos.values()]
+        .map((p) => ({
+          ...p,
+          // Lo que toma, primero.
+          candidatos: [...p.candidatos.filter((c) => !c.motivo), ...p.candidatos.filter((c) => c.motivo)],
+        }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+      afuera: [...afuera].sort((a, b) => a.localeCompare(b, 'es')),
+    }
+  }
+
+  /**
+   * Lo que el avance solo tiene para tomar en cada proyecto (R-196, el robot de la tarjeta): lo mismo que mira la vista
+   * previa, sin el uso (eso cambia de un minuto a otro y no dice si el proyecto tiene algo) y sin marcarse como enjambre
+   * (las copias en paralelo no cambian su tope mientras mira). No toma ni gasta nada.
+   */
+  async disponibles(): Promise<DisponibleAvance[]> {
+    const ajuste = ajusteDelEnjambre(await this.d.ajuste())
+    const fila = await this.fila(ajuste, this.enjambreDesde ?? this.ahora(), true)
+    const porRuta = new Map<string, DisponibleAvance>()
+    for (const c of fila.candidatos) {
+      const ruta = rutaDe(c.e)
+      const t = tamanoDe(c.e)
+      const motivo =
+        c.motivo ??
+        (fila.tomados.has(claveDe(c.e)) ? 'reciente' : !ajuste.tamanos.includes(t) ? 'tamano' : null)
+      const k = normal(ruta)
+      if (!porRuta.has(k)) porRuta.set(k, { ruta, candidatos: [] })
+      porRuta.get(k)?.candidatos.push(paraVer(c, motivo, motivo ? c.detalle : undefined))
+    }
+    return [...porRuta.values()]
+  }
+
   /** No tomó: anota por qué para el enjambre (R-182). `freno` null y sin `esperan`, el tope lleno: no cuenta. */
   private no(freno: FrenoEnjambre | null, esperan: EsperaEnjambre[] = []): false {
     this.porQueNo = freno === null && esperan.length === 0 ? null : { freno, esperan }
@@ -553,12 +765,9 @@ export class AvanceSolo {
   }
 
   /** La IA de cada proyecto de la fila (D-244). */
-  private async ias(fila: {
-    bandeja: RespuestasSolas[]
-    pasos: PasoSolo[]
-    revisiones: RevisionSola[]
-    alDia: AlDiaSolo[]
-  }): Promise<Map<string, Ia>> {
+  private async ias(
+    fila: Pick<Fila, 'bandeja' | 'pasos' | 'revisiones' | 'alDia'>,
+  ): Promise<Map<string, Ia>> {
     const rutas = new Set([
       ...fila.bandeja.map((c) => c.ruta),
       ...fila.alDia.map((a) => a.ruta),
@@ -576,15 +785,13 @@ export class AvanceSolo {
    * 2: la carpeta, con o sin una copia trabajando, o una copia nueva junto a un paso del avance de otro frente; nada en el
    * que el usuario está usando, D-229 › 4), y las claves de lo tomado hace menos de 12 horas (las revisiones, de un día).
    */
-  private async fila(ajuste: AjusteAvance): Promise<{
-    bandeja: RespuestasSolas[]
-    pasos: PasoSolo[]
-    revisiones: RevisionSola[]
-    alDia: AlDiaSolo[]
-    tomados: Set<string>
-    reservas: Reservas
-    pendientes: Pendiente[]
-  }> {
+  private async fila(
+    ajuste: AjusteAvance,
+    /** Desde cuándo hay un enjambre (o desde ahora, para su vista previa); null sin él. */
+    enjambre: number | null,
+    /** Para la vista previa: también por qué no entra cada cosa que no entra (`candidatos`). */
+    detallado = false,
+  ): Promise<Fila> {
     const [apagados, bandeja, pasos, revisiones, alDia, datos, paralelo] = await Promise.all([
       this.d.apagados(),
       this.d.bandeja(),
@@ -604,8 +811,8 @@ export class AvanceSolo {
       // Con el enjambre, la revisión no espera el día: cuenta solo la que hizo este enjambre (D-284, la pasada de las
       // ideas). Igual va solo si hay algo para revisar.
       const desde =
-        esRevision && this.enjambreDesde !== null
-          ? Math.max(this.enjambreDesde, ahora - REVISAR_CADA_MS)
+        esRevision && enjambre !== null
+          ? Math.max(enjambre, ahora - REVISAR_CADA_MS)
           : ahora - (esRevision ? REVISAR_CADA_MS : NO_REPETIR_MS)
       if (m.cuando >= desde) tomados.add(k)
     }
@@ -631,6 +838,19 @@ export class AvanceSolo {
     const fuera = new Map<string, Set<string>>()
     for (const f of paralelo?.frentes ?? []) fuera.set(normal(f.ruta), new Set(f.carpetas))
     const sinFuera = new Set<string>()
+    // Con el enjambre, el frente con su copia abierta y quieta sigue en ella (T-258): «tomá todo» no espera a que se
+    // cierre. No cuenta la que el avance acaba de abrir aunque su IA todavía no figure trabajando.
+    const delAvance = new Set([...this.enCurso.keys()].map(normal))
+    const quietas = new Map<string, Map<string, string>>()
+    if (enjambre !== null)
+      for (const q of paralelo?.quietas ?? []) {
+        if (delAvance.has(normal(q.carpeta))) continue
+        const k = normal(q.ruta)
+        if (!quietas.has(k)) quietas.set(k, new Map())
+        quietas.get(k)?.set(q.frente, q.carpeta)
+      }
+    const quietaDe = (p: PasoSolo): string | undefined =>
+      p.carpeta ? quietas.get(normal(p.ruta))?.get(p.carpeta) : undefined
     // El lugar de cada proyecto, y sus frentes y los que pueden abrir copia solo si hacen falta: una vez por proyecto.
     const lugares = new Map<string, LugarLibre>()
     const lugar = (ruta: string): LugarLibre => {
@@ -640,11 +860,11 @@ export class AvanceSolo {
         lugares.set(
           k,
           lugarDe({
-            usado: this.d.usadoEnIridium?.(ruta) ?? false,
+            usado: this.d.usadoEnIridium?.(ruta, enjambre) ?? false,
             carpeta: delAvance ? { avance: delAvance.frente || null } : enMarcha.has(k) ? 'tuya' : 'libre',
             copiaTrabajando: copiaTrabajando.has(k),
             frentesEnParalelo: ajuste.frentesEnParalelo,
-            enjambre: this.enjambreDesde !== null,
+            enjambre: enjambre !== null,
           }),
         )
       }
@@ -652,6 +872,7 @@ export class AvanceSolo {
     }
     const frentes = new Map<string, readonly FrenteDelAvance[] | null>()
     const pueden = new Map<string, ReadonlySet<string>>()
+    const motivosCopia = new Map<string, ReadonlyMap<string, string>>()
     const copias = this.d.copias
     for (const ruta of new Set(pasos.map((p) => p.ruta))) {
       const l = lugar(ruta)
@@ -659,10 +880,14 @@ export class AvanceSolo {
       const k = normal(ruta)
       const fs = copias ? await copias.frentes(ruta).catch(() => null) : null
       frentes.set(k, fs)
-      if (l.donde === 'copia' && fs && copias)
+      if (l.donde === 'copia' && fs && copias) {
         pueden.set(k, await copias.pueden(ruta, fs).catch(() => new Set<string>()))
+        if (detallado && copias.motivos)
+          motivosCopia.set(k, await copias.motivos(ruta, fs).catch(() => new Map<string, string>()))
+      }
     }
     const vaEnSuLugar = (p: PasoSolo) => {
+      if (quietaDe(p)) return true
       const k = normal(p.ruta)
       return vaEnLugar(
         lugar(p.ruta),
@@ -681,7 +906,11 @@ export class AvanceSolo {
       bandeja: bandeja.filter((c) => enCarpetaLibre(c.ruta) && !apagado(apagados, c.ruta)),
       pasos: pasos
         .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
-        .map((p) => (lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p)),
+        .map((p) => {
+          const copiaAbierta = quietaDe(p)
+          if (copiaAbierta) return { ...p, enCopia: true, copiaAbierta }
+          return lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p
+        }),
       // Lo que ya se revisó no se vuelve a mandar (Q-419): Iridium decide qué proyecto tiene algo nuevo para revisar.
       revisiones: revisiones
         .filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta))
@@ -717,7 +946,7 @@ export class AvanceSolo {
         ? 'apagado'
         : trabajaElAvance.has(k) || copiaTrabajando.has(k)
           ? 'trabajando'
-          : (this.d.usadoEnIridium?.(ruta) ?? false) || enMarcha.has(k)
+          : (this.d.usadoEnIridium?.(ruta, enjambre) ?? false) || enMarcha.has(k)
             ? 'usando'
             : // Con sus frentes apagados uno por uno, también apagado.
               pasos.filter((x) => normal(x.ruta) === k).every((x) => apagado(apagados, x.ruta, x.carpeta)) &&
@@ -726,9 +955,72 @@ export class AvanceSolo {
               ? 'apagado'
               : 'copia'
     }
+    // Para la vista previa: cada cosa con algo por hacer, entre o no en su lugar, y por qué no.
+    const candidatos: Candidato[] = []
+    if (detallado) {
+      // La carpeta ocupada: por el avance (o una copia que trabaja) o por ti.
+      const ocupado = (ruta: string): MotivoCandidato =>
+        trabajaElAvance.has(normal(ruta)) || copiaTrabajando.has(normal(ruta)) ? 'trabajando' : 'usando'
+      // La Bandeja, ponerse al día y la revisión van solo en la carpeta libre.
+      const deTodos = (ruta: string): MotivoCandidato | null =>
+        apagado(apagados, ruta) ? 'apagado' : enCarpetaLibre(ruta) ? null : ocupado(ruta)
+      const delPaso = (p: PasoSolo): { motivo: MotivoCandidato | null; detalle?: string } => {
+        if (apagado(apagados, p.ruta, p.carpeta)) return { motivo: 'apagado' }
+        const l = lugar(p.ruta)
+        const k = normal(p.ruta)
+        // El avance ya trabaja ese frente (o el Núcleo) de ese proyecto.
+        if ([...this.enCurso.values()].some((t) => normal(t.proyecto) === k && t.frente === p.carpeta))
+          return { motivo: 'trabajando' }
+        if (quietaDe(p)) return { motivo: null }
+        if (!l) return { motivo: ocupado(p.ruta) }
+        if (p.carpeta && (fuera.get(k) ?? sinFuera).has(p.carpeta)) return { motivo: 'copia-abierta' }
+        if (l.donde === 'carpeta' && !l.soloFrentes) return { motivo: null }
+        if (!p.carpeta) return { motivo: 'nucleo' }
+        const f = frentes.get(k)?.find((x) => x.clave === p.carpeta)
+        if (!f?.toca) return { motivo: 'sin-toca' }
+        if (l.donde === 'carpeta') return { motivo: null }
+        if (p.carpeta === l.ocupa || f.choques.some((c) => c.clave === l.ocupa)) return { motivo: 'choca' }
+        if (pueden.get(k)?.has(p.carpeta)) return { motivo: null }
+        const detalle = motivosCopia.get(k)?.get(p.carpeta)
+        return { motivo: 'copia', ...(detalle ? { detalle } : {}) }
+      }
+      for (const c of bandeja)
+        candidatos.push({
+          nombre: c.nombre,
+          e: { tipo: 'bandeja', candidato: c },
+          motivo: deTodos(c.ruta),
+          enCopia: false,
+        })
+      for (const a of alDia)
+        if (a.novedades.length > 0)
+          candidatos.push({
+            nombre: a.nombre,
+            e: { tipo: 'al-dia', alDia: a },
+            motivo: deTodos(a.ruta),
+            enCopia: false,
+          })
+      for (const r of revisiones) {
+        const revision = sinRevisar(r, revisadosDe(r.ruta))
+        if (hayQueRevisar(revision))
+          candidatos.push({
+            nombre: r.nombre,
+            e: { tipo: 'revision', revision },
+            motivo: deTodos(r.ruta),
+            enCopia: false,
+          })
+      }
+      for (const p of pasos)
+        candidatos.push({
+          nombre: p.proyecto,
+          e: { tipo: 'paso', paso: p },
+          ...delPaso(p),
+          enCopia: lugar(p.ruta)?.donde === 'copia' || quietaDe(p) !== undefined,
+        })
+    }
     return {
       ...fila,
       pendientes: [...pendientes.values()],
+      candidatos,
       tomados,
       // Lo que pide libre cada tamaño sale de lo que gastaron los pasos (D-299), los del plan de Claude de hoy (T-213).
       reservas: reservasDe(
@@ -738,6 +1030,14 @@ export class AvanceSolo {
             ? { plan: planParaMedir(this.d.plan(), datos.momentos, datos.medidas), medidas: datos.medidas }
             : undefined,
         ),
+      ),
+      // Con Codex, lo medido en su ventana y con su plan, aparte (T-227).
+      reservasCodex: reservasDe(
+        gastoDeLosTamanos(datos.momentos, {
+          plan: planParaMedir(this.d.planCodex?.() ?? null, datos.momentos, datos.medidas, 'codex'),
+          medidas: datos.medidas,
+          ia: 'codex',
+        }),
       ),
     }
   }
@@ -769,9 +1069,16 @@ export class AvanceSolo {
             : null
     // Un paso de un frente junto a otro del avance va en una copia nueva (D-274 › 4).
     let lugar = ruta
-    const enCopia = e.tipo === 'paso' && e.paso.enCopia === true && paso !== null && !!this.d.copias
+    const enCopia =
+      e.tipo === 'paso' &&
+      e.paso.enCopia === true &&
+      paso !== null &&
+      (!!this.d.copias || e.paso.copiaAbierta !== undefined)
     let fallo: string | null = null
-    if (enCopia && paso && this.d.copias) {
+    const copiaAbierta = e.tipo === 'paso' ? e.paso.copiaAbierta : undefined
+    // La copia abierta y quieta de su frente (T-258): sigue ahí, sin abrir otra.
+    if (enCopia && copiaAbierta) lugar = copiaAbierta
+    else if (enCopia && paso && this.d.copias) {
       try {
         // Con un tope (T-230): si preparar la copia se cuelga, la mirada no queda esperando y el enjambre sigue con otro.
         lugar = await aTiempo(this.d.copias.abrir(ruta, paso.carpeta), ESPERA_COPIA_MS, () =>
@@ -805,6 +1112,8 @@ export class AvanceSolo {
       ...(ia === 'codex' ? { ia } : {}),
       // Con qué plan de Claude trabajó (T-213): lo que gaste se mide con ese plan.
       ...(ia === 'claude' && this.d.plan?.() ? { plan: this.d.plan() as string } : {}),
+      // El de Codex, con su prefijo (T-227): lo medido con Codex queda aparte del de Claude.
+      ...(ia === 'codex' && this.d.planCodex?.() ? { plan: this.d.planCodex() as string } : {}),
       ...(enCopia && fallo === null ? { copia: lugar } : {}),
       uso: { antes: ia === 'codex' ? usoCodexAnotado(usoCodex) : usoAnotado(uso), despues: null },
     }
@@ -834,16 +1143,22 @@ export class AvanceSolo {
     // El botón del enjambre cuenta cuántas trabajan: al tomar cada una, no al final de la vuelta.
     if (this.enjambreDesde !== null) this.avisarEnjambre()
     this.d.registrar?.(
-      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? ' en una copia' : ''}${ia === 'codex' ? ' con Codex' : ''}`,
+      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? (copiaAbierta ? ' en la copia abierta de su frente' : ' en una copia') : ''}${ia === 'codex' ? ' con Codex' : ''}`,
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
     const texto = e.tipo === 'bandeja' ? null : enCopia ? `${textoDe(e)} ${LINEA_DEPENDENCIAS}` : textoDe(e)
-    await this.d.arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null).catch((err) => {
-      this.d.registrar?.(
-        `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
-      )
-    })
-    this.d.alCambio?.()
+    const arranque = this.d
+      .arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null)
+      .catch((err) => {
+        this.d.registrar?.(
+          `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
+        )
+      })
+      .then(() => this.d.alCambio?.())
+    // El enjambre no espera a que arranque (T-254): ponerse al día con el remoto y abrir la IA tardan, y el lugar ya
+    // quedó tomado; sigue buscando el siguiente. El avance de siempre toma uno y lo espera.
+    if (this.enjambreDesde === null) await arranque
+    else this.d.alCambio?.()
     return true
   }
 }
@@ -866,6 +1181,52 @@ function rutaDe(e: Eleccion): string {
         : e.paso.ruta
 }
 
+/** Lo que la fila le da a una mirada: lo que entra en su lugar, lo ya tomado y lo que pide libre cada tamaño. */
+interface Fila {
+  bandeja: RespuestasSolas[]
+  pasos: PasoSolo[]
+  revisiones: RevisionSola[]
+  alDia: AlDiaSolo[]
+  tomados: Set<string>
+  reservas: Reservas
+  reservasCodex: Reservas
+  pendientes: Pendiente[]
+  /** Solo con `detallado`: todo lo que hay por hacer, con por qué no entra en su lugar lo que no entra. */
+  candidatos: Candidato[]
+}
+
+/** Una cosa por hacer de un proyecto, para la vista previa: `motivo` null si entra en su lugar. */
+/** Una cosa de la fila como la muestran el cartel y la tarjeta. */
+function paraVer(
+  c: Candidato,
+  motivo: MotivoCandidato | null,
+  detalle: string | undefined,
+): CandidatoEnjambre {
+  return {
+    que:
+      c.e.tipo === 'bandeja'
+        ? `Tus respuestas (${c.e.candidato.preguntas.join(', ')})`
+        : c.e.tipo === 'al-dia'
+          ? TEXTO_AL_DIA
+          : c.e.tipo === 'revision'
+            ? TEXTO_REVISION
+            : c.e.paso.texto,
+    frente: c.e.tipo === 'paso' ? c.e.paso.frente : null,
+    tamano: tamanoDe(c.e),
+    enCopia: c.enCopia,
+    motivo,
+    ...(detalle ? { detalle } : {}),
+  }
+}
+
+interface Candidato {
+  nombre: string
+  e: Eleccion
+  motivo: MotivoCandidato | null
+  detalle?: string
+  enCopia: boolean
+}
+
 /** Un proyecto con algo por hacer en la fila (R-182): lo que entró en su lugar o, si nada, por qué. */
 export interface Pendiente {
   nombre: string
@@ -882,12 +1243,14 @@ function tamanoDe(e: Eleccion): TamanoPaso {
 
 /**
  * Por qué no se tomó lo de cada proyecto (R-182): el motivo de su lugar o, si entró algo, si ya se tomó hace poco o si
- * no entra en el uso que queda. Lo que entra y es nuevo no espera (lo toma la vuelta siguiente).
+ * no entra en el uso que queda. Lo que entra y es nuevo no espera (lo toma la vuelta siguiente). Con `cuanto`, lo que
+ * no entra por el uso dice cuánto pide libre lo que menos pide y cuánto queda (D-328).
  */
 export function esperasDe(
   pendientes: readonly Pendiente[],
   tomados: ReadonlySet<string>,
   entra: (e: Eleccion) => boolean,
+  cuanto?: (e: Eleccion) => { pide: number; libre: number } | null,
 ): EsperaEnjambre[] {
   const esperan: EsperaEnjambre[] = []
   for (const p of pendientes) {
@@ -897,10 +1260,22 @@ export function esperasDe(
     }
     const nuevos = p.elegibles.filter((e) => !tomados.has(claveDe(e)))
     if (nuevos.some(entra)) continue
-    esperan.push({
-      nombre: p.nombre,
-      motivo: p.trabaja ? 'trabajando' : nuevos.length === 0 ? 'reciente' : 'uso',
-    })
+    const motivo: MotivoEspera = p.trabaja ? 'trabajando' : nuevos.length === 0 ? 'reciente' : 'uso'
+    let detalle: string | undefined
+    if (motivo === 'uso' && cuanto) {
+      const menor = nuevos
+        .map(cuanto)
+        .filter((c): c is { pide: number; libre: number } => c !== null)
+        .sort((a, b) => a.pide - b.pide)[0]
+      if (menor)
+        detalle = `pide ${Math.round(menor.pide)} % libre y quedan ${Math.max(0, Math.round(menor.libre))} %`
+    }
+    esperan.push({ nombre: p.nombre, motivo, ...(detalle ? { detalle } : {}) })
   }
   return esperan.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+/** Unos milisegundos, en segundos con un decimal: «4.2 s». */
+function segundos(ms: number): string {
+  return `${(ms / 1000).toFixed(1)} s`
 }

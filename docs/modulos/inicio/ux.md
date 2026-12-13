@@ -55,7 +55,7 @@ Volver: ícono Ideas (sigue donde estaba)
 
 ```
 ┌───┬──────────────────────────────────────────────────────────────────────────────────┐
-│ ◆ │ Ideas · 7 sin integrar                 [Abrir como proyecto]  Uso 34 % · [● otra app] │
+│ ◆ │ Ideas · 7 sin integrar                [Abrir como proyecto]  Uso 34 % · [● Alfa] │
 │───│────────────────────┬───────────────────────────┬─────────────────────────────────│
 │ ■ │ SUELTAS · 3        │ App de arquitectura       │ Chat general             18 %   │
 │ □3│▌App de arquitect…  │ guiada por IA             │                                 │
@@ -64,11 +64,11 @@ Volver: ícono Ideas (sigue donde estaba)
 │   │   16 oct.          │ Para más adelante. Una    │        │ módulo de Iridium?   │ │
 │   │ Lanzador de juegos │ persona sin conocimientos │        └──────────────────────┘ │
 │   │   16 oct.          │ habla con una IA que hace │ Podría, pero el dominio es…     │
-│   │ PARA la carpeta de proyectos · 4 │ de arquitecto… (entera)   │                                 │
-│   │ otra app y otro proyecto co…  │                           │ ┌─────────────────────────────┐ │
-│   │   otra app · otro proyecto   │ Toca a: Centro de Desarr. │ │ Sobre la idea «App de ar… ✕ │ │
+│   │ PARA ALFA · 4      │ de arquitecto… (entera)   │                                 │
+│   │ Lista de compras…  │                           │ ┌─────────────────────────────┐ │
+│   │   Alfa · Beta      │ Toca a: Centro de Desarr. │ │ Sobre la idea «App de ar… ✕ │ │
 │   │ …                  │                           │ │ Escribile a la IA…          │ │
-│   │ INTEGRADAS · 5     │      [Pedir que la integren]│ └─────────────────────────────┘ │
+│   │ INTEGRADAS · 5     │   [Pedir que la integren] │ └─────────────────────────────┘ │
 │ ◇ │ ▸ (plegado)        │                           │                     [Enviar]    │
 └───┴────────────────────┴───────────────────────────┴─────────────────────────────────┘
  ○  Ideas (ícono nuevo, el cuarto)

@@ -1,0 +1,40 @@
+// R-195: la tarjeta decía «2 avanzando solas» y la pestaña del proyecto no mostraba nada: las IA de las copias en
+// paralelo no contaban en la pestaña.
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import type { FichaSesion } from '../../src/compartido/puente'
+import { EstadoPestana } from '../../src/renderer/marco/Marco'
+
+const SIN = { sinResponder: 0, frenan: 0 }
+const copia = (frente: string, avance: string | null): FichaSesion => ({
+  ruta: `C:/copias/${frente}`,
+  estado: 'trabajando',
+  preguntas: [],
+  motivo: null,
+  avance,
+  frente,
+  deProyecto: 'C:/P/Alfa',
+})
+
+const texto = (ficha: FichaSesion | null, copias: FichaSesion[], preguntas = SIN) =>
+  renderToStaticMarkup(createElement(EstadoPestana, { ficha, copias, preguntas }))
+
+describe('la pestaña cuenta las copias en paralelo (R-195)', () => {
+  it('con dos pasos del avance en copias, dice «2 trabajando» y cuál es cuál al pasar el mouse', () => {
+    const t = texto(null, [copia('demo', 'Borrar desde la tarjeta'), copia('preguntas', 'La pregunta clara')])
+    expect(t).toContain('2 trabajando')
+    expect(t).toContain('Avanzando sola: Borrar desde la tarjeta (en paralelo: demo)')
+    expect(t).toContain('senal verde')
+  })
+
+  it('con una sola copia trabajando, «Trabajando», aunque haya preguntas sin responder', () => {
+    const t = texto(null, [copia('demo', null)], { sinResponder: 3, frenan: 1 })
+    expect(t).toContain('Trabajando')
+    expect(t).not.toContain('2 trabajando')
+  })
+
+  it('sin copias, como antes: la cuenta de la Bandeja', () => {
+    expect(texto(null, [], { sinResponder: 2, frenan: 0 })).not.toContain('Trabajando')
+  })
+})

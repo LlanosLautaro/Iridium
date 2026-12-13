@@ -12,6 +12,8 @@ import { createServer as createServerTls } from 'node:https'
 import { type AddressInfo, createServer as createServerNet, type Socket } from 'node:net'
 import type { TLSSocket } from 'node:tls'
 import {
+  type AppDeProyecto,
+  type AppsCelular,
   type BandejaCelular,
   type EventoCelular,
   type IdeasCelular,
@@ -70,6 +72,10 @@ export interface AtiendeCelular {
   anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
   /** La versión de la app del celular que tiene la PC para darle (AN-I4); null si no hay un APK armado. */
   app(): Promise<ApkEnLaPc | null>
+  /** Las apps de Android de tus proyectos (T-236): el último APK que dejó cada uno en `.iridium/apk/`. */
+  apps(): Promise<AppsCelular>
+  /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
+  apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
   errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
@@ -183,6 +189,8 @@ function mandarArchivo(
 const HANDSHAKE_TLS = 0x16
 /** Una conexión que no dice nada en este tiempo se cierra. */
 const PRIMER_BYTE_MS = 15_000
+/** Cada cuánto se vuelve a anotar en el registro la conexión de una misma dirección (Q-488). */
+const ANOTAR_CADA_MS = 10 * 60_000
 
 /** La clave y el certificado de la PC, en PEM (`infra/certificado-celular.ts`). */
 export interface TlsCelular {
@@ -210,6 +218,30 @@ export async function servirCelular(
   const rechazar = (motivo: string, ruta: string) => {
     freno.sumar()
     atiende.registrar(`Celular: rechazado ${ruta} (${motivo})`)
+  }
+
+  // Lo que pasa antes de un pedido (Q-488: el celular decía «La PC no responde» y el registro no mostraba si llegaba):
+  // cada conexión nueva y cada saludo cifrado cortado, una vez por dirección cada diez minutos para no llenarlo.
+  const anotados = new Map<string, number>()
+  const anotarUnaVez = (clave: string, texto: string) => {
+    const ahora = reloj()
+    const antes = anotados.get(clave)
+    if (antes !== undefined && ahora - antes < ANOTAR_CADA_MS) return
+    if (anotados.size > 200) anotados.clear()
+    anotados.set(clave, ahora)
+    atiende.registrar(texto)
+  }
+  // La dirección se guarda al entrar: cuando el cifrado se corta, el socket ya no la sabe.
+  const direcciones = new WeakMap<object, string>()
+  const direccionDe = (s: Socket) => {
+    const padre = (s as { _parent?: object })._parent
+    const guardada = direcciones.get(s) ?? (padre ? direcciones.get(padre) : undefined)
+    return guardada ?? (s.remoteAddress ?? '?').replace(/^::ffff:/, '')
+  }
+  const anotarConexion = (s: Socket) => {
+    const d = direccionDe(s)
+    direcciones.set(s, d)
+    anotarUnaVez(`conexion ${d}`, `Celular: conexión desde ${d}`)
   }
 
   const atender = async (pedido: IncomingMessage, r: ServerResponse): Promise<void> => {
@@ -276,6 +308,16 @@ export async function servirCelular(
       if (!apk) throw new Rechazo(404, 'no existe')
       await mandarArchivo(r, apk.ruta, apk.app.bytes, origen)
       atiende.registrar(`Celular: se llevó la app ${apk.app.version}`)
+      return
+    }
+    // Las apps de tus proyectos (T-236): la lista y el APK de cada una, solo para el celular emparejado.
+    if (ruta === '/api/apps') return contestar(r, 200, await atiende.apps(), origen)
+    const apkDe = /^\/api\/apps\/([0-9a-f]{16})\/apk$/.exec(ruta)?.[1]
+    if (apkDe) {
+      const apk = await atiende.apkDeProyecto(apkDe)
+      if (!apk) throw new Rechazo(404, 'no existe')
+      await mandarArchivo(r, apk.ruta, apk.app.bytes, origen)
+      atiende.registrar(`Celular: se llevó ${apk.app.nombre} ${apk.app.version}`)
       return
     }
     if (ruta === '/api/bandeja') return contestar(r, 200, await atiende.bandeja(), origen)
@@ -360,6 +402,7 @@ export async function servirCelular(
   const puerta =
     https &&
     createServerNet((socket) => {
+      anotarConexion(socket)
       conexiones.add(socket)
       socket.once('close', () => conexiones.delete(socket))
       socket.setTimeout(PRIMER_BYTE_MS, () => socket.destroy())
@@ -373,7 +416,13 @@ export async function servirCelular(
       })
     })
   // Los errores de TLS de una conexión (un cliente que no confía en el certificado y corta) no son del servidor.
-  https?.on('tlsClientError', (_e, s) => s.destroy())
+  // Se anota (una vez por dirección cada tanto): es lo que se ve cuando el celular no confía en el certificado.
+  https?.on('tlsClientError', (e: NodeJS.ErrnoException, s) => {
+    const d = direccionDe(s)
+    anotarUnaVez(`tls ${d}`, `Celular: ${d} cortó la conexión cifrada (${e.code ?? e.message})`)
+    s.destroy()
+  })
+  if (!puerta) http.on('connection', anotarConexion)
   const escuchando = puerta ?? http
 
   await new Promise<void>((listo, fallo) => {

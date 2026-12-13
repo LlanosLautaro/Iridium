@@ -17,7 +17,21 @@ import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
 import type { Borrador } from './respuestas'
 import type { ListaSkills, NovedadFramework, ProyectoFramework, SkillProyecto } from './skills'
-import type { FichaTiendaVista, InstalandoTienda, LecturaTienda } from './tienda'
+import type {
+  AppAndroidTienda,
+  CapturaElegida,
+  DatosFichaTienda,
+  EnLaTienda,
+  FichaTiendaVista,
+  InstalandoTienda,
+  LecturaTienda,
+  LineaDelRepaso,
+  MaquetaParaTienda,
+  ParteDelRepaso,
+  RepasandoTienda,
+  ResultadoTienda,
+  VistaPublicar,
+} from './tienda'
 import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
@@ -131,8 +145,13 @@ export interface Preferencias {
   temaPropio: boolean
   /** Los proyectos abiertos como pestañas, en orden (D-043): quedan aunque no trabajen. */
   pestanas: string[]
-  /** El modelo y el esfuerzo que eligió cada proyecto (C-58), por ruta. */
+  /**
+   * El modelo y el esfuerzo elegidos en el chat de cada proyecto (C-58), por ruta: valen para su conversación; Nueva
+   * los saca y la siguiente vuelve al preferido (T-229).
+   */
   ajustesIa: Record<string, AjusteIa>
+  /** La IA y el modelo preferidos de cada una (T-229), en Ajustes › IA: con ellos arrancan los chats y el avance solo. */
+  iaPreferida: IaPreferida
   /** El frente elegido en la Bandeja de entrada de cada proyecto (R-55), por ruta; sin él, Todos. */
   filtrosBandeja: Record<string, string>
   /** Las preguntas que el usuario plegó en la Bandeja de cada proyecto (R-104), por ruta; las demás van abiertas. */
@@ -261,7 +280,7 @@ export interface EstadoEnjambre {
   buscando: boolean
   /** Lo que tiene algo por hacer y no tomó en la última mirada, con por qué (R-182). */
   esperan: EsperaEnjambre[]
-  /** Lo que frenó a todos en la última mirada (R-182): sin uso libre o sin la sesión de Claude; null si nada. */
+  /** Lo que frenó a todos en la última mirada (R-182): sin uso libre, sin la sesión de Claude o por apagarse; null si nada. */
   freno: FrenoEnjambre | null
   /** Cómo terminó el último, para el aviso de Proyectos; null mientras sigue o si nunca se lanzó. */
   /** `cortado`: se terminó deteniendo las conversaciones que abrió (Q-419); `fallo`, con su `detalle` (R-182). */
@@ -283,8 +302,68 @@ export type MotivoEspera = 'usando' | 'trabajando' | 'apagado' | 'reciente' | 'u
 export interface EsperaEnjambre {
   nombre: string
   motivo: MotivoEspera
+  /** Con `uso` (D-328): cuánto pide libre lo más chico que tiene y cuánto queda, «pide 26 % libre y quedan 13 %». */
+  detalle?: string
 }
-export type FrenoEnjambre = 'sin-uso' | 'sin-sesion'
+/** Lo que frena a todos: sin uso libre, sin la sesión de Claude o con Cerrar o Apagar al terminar armado. */
+export type FrenoEnjambre = 'sin-uso' | 'sin-sesion' | 'apagar'
+
+/**
+ * Por qué el enjambre no tomaría ahora una cosa (la vista previa del cartel): apagado ahí; el proyecto lo estás usando o
+ * ya trabaja una IA en su carpeta; su frente ya tiene una copia abierta o choca con una; es del Núcleo y la carpeta
+ * está ocupada; su frente no dice qué toca; choca con el frente que trabaja; no puede abrir su copia (con el `detalle`);
+ * ya se tomó hace poco; es de un tamaño que Ajustes no deja; o no entra en el uso que queda (con el `detalle`).
+ */
+export type MotivoCandidato =
+  | 'apagado'
+  | 'usando'
+  | 'trabajando'
+  | 'copia-abierta'
+  | 'nucleo'
+  | 'sin-toca'
+  | 'choca'
+  | 'copia'
+  | 'reciente'
+  | 'tamano'
+  | 'uso'
+
+/** Una cosa que el enjambre encontró para hacer en un proyecto: la toma (`motivo` null) o por qué no. */
+export interface CandidatoEnjambre {
+  /** El paso, «Tus respuestas (Q-3)», «Revisar las ideas y los frentes» o «Ponerse al día con el framework». */
+  que: string
+  /** El frente del paso; «Núcleo» para un trabajo sin frente; null si no es un paso. */
+  frente: string | null
+  tamano: TamanoPaso
+  /** Iría en una copia aparte del proyecto, no en su carpeta. */
+  enCopia: boolean
+  motivo: MotivoCandidato | null
+  detalle?: string
+}
+
+/**
+ * Lo que el enjambre tomaría si se lanzara ahora, proyecto por proyecto, y lo que no con su porqué: el cartel lo muestra
+ * antes de lanzar y mientras corre. No toma ni gasta nada: usa el uso que ya se conoce.
+ */
+export interface VistaEnjambre {
+  /** Lo que frena a todos ahora; null si nada. */
+  freno: FrenoEnjambre | null
+  /** Cuántos pasos del avance trabajan ya. */
+  trabajando: number
+  /** Lo que queda del período para tomar, en % (lo libre menos lo que reservan los que trabajan); null si no se sabe. */
+  libre: number | null
+  proyectos: { nombre: string; candidatos: CandidatoEnjambre[] }[]
+  /** Los proyectos que no se miran: su conversación se usó fuera de Iridium hace poco. */
+  afuera: string[]
+}
+
+/**
+ * Lo que el avance solo tiene para tomar en un proyecto (R-196): el robot de su tarjeta. Las mismas cosas que la vista
+ * previa del enjambre, sin mirar el uso que queda.
+ */
+export interface DisponibleAvance {
+  ruta: string
+  candidatos: CandidatoEnjambre[]
+}
 
 /** Lo apagado del avance solo (FS-3): lo que no está, prendido. */
 export interface AvanceApagado {
@@ -359,9 +438,11 @@ export interface EstadoArranque {
   armadosSemana?: ArmadoSinUsarVista[]
   /** Lo que gastó de verdad cada tamaño de paso del avance solo, en los últimos 7 días (T-122); falta si no se midió. */
   tamanos?: GastoTamanos
+  /** Lo mismo con Codex, en su ventana y con su plan (T-227); falta si no se midió. */
+  tamanosCodex?: GastoTamanos
 }
 
-/** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 3 pasos que sirven para medir. */
+/** Lo que gastó un tamaño de paso del avance solo (T-122): `pocos` con menos de 2 pasos que sirven para medir. */
 export interface GastoDeUnTamano {
   tamano: TamanoPaso
   pasos: number
@@ -383,8 +464,10 @@ export interface GastoTamanos {
   desde: number | null
   /** La frase del aviso si algún tamaño no coincide; null si coinciden o no hay con qué medir. */
   aviso: string | null
-  /** El plan de Claude de lo medido («pro», «max»; T-213); null si no se sabe. */
+  /** El plan de lo medido («pro», «max»; con Codex, «codex:plus»; T-213, T-227); null si no se sabe. */
   plan: string | null
+  /** Lo medido es de Codex, en su ventana (T-227); sin esto, de Claude. */
+  ia?: 'codex'
 }
 
 /** Lo más largo que puede ser cada texto de Ajustes. */
@@ -554,6 +637,40 @@ export function nombreDeVentana(minutos: number | null): string {
 export interface AjusteIa {
   modelo: string | null
   esfuerzo: Esfuerzo | null
+}
+
+/**
+ * La IA preferida y el modelo preferido de cada una (T-229, R-184): cada conversación nueva y el avance solo arrancan
+ * con el de la preferida; lo que se elige en el chat vale solo para esa conversación.
+ */
+export interface IaPreferida {
+  ia: 'claude' | 'codex'
+  claude: AjusteIa
+  codex: AjusteIa
+}
+
+export const IA_PREFERIDA_INICIAL: IaPreferida = {
+  ia: 'claude',
+  claude: { modelo: null, esfuerzo: null },
+  codex: { modelo: null, esfuerzo: null },
+}
+
+/**
+ * El ajuste preferido (T-229): el de la IA preferida; con Codex sin un modelo elegido o que hoy no se ofrece
+ * (`modelos`, los de la verificación; null mientras no se sabe), el de Claude.
+ */
+export function ajustePreferido(p: IaPreferida, modelos: readonly ModeloIa[] | null = null): AjusteIa {
+  const codex = p.codex.modelo
+  if (p.ia === 'codex' && esDeCodex(codex) && (!modelos || modelos.some((m) => m.id === codex)))
+    return p.codex
+  return p.claude
+}
+
+/** El esfuerzo preferido para un modelo (T-229): el que se eligió con él en Ajustes › IA, o null (el de siempre). */
+export function esfuerzoPreferido(p: IaPreferida, modelo: string | null): Esfuerzo | null {
+  if (p.claude.modelo === modelo) return p.claude.esfuerzo
+  if (p.codex.modelo === modelo) return p.codex.esfuerzo
+  return null
 }
 
 /** Una ventana de uso de la suscripción: cuánto se usó (0 a 100) y cuándo se libera (ms). */
@@ -884,6 +1001,8 @@ export interface ConversacionAnterior {
   sola?: boolean
   /** Es de una copia en paralelo ya terminada (PA-9): el nombre de su frente. Se abre para leer. */
   paralelo?: string
+  /** La IA trabaja ahora en ella (R-194). */
+  trabajando?: boolean
 }
 
 export interface PedidoSeguir {
@@ -937,6 +1056,50 @@ export type CitaVista =
   | { tipo: 'documento'; etiqueta: string; ruta: string }
   | { tipo: 'falta'; etiqueta: string }
 
+/**
+ * Lo que cita una pregunta y se mira, a la vista en su tarjeta (T-222, D-332): las maquetas de Diseño, los diagramas y
+ * dibujos en texto de las secciones citadas y los sitios, con topes (`core/citado.ts`).
+ */
+export interface CitadoAVista {
+  /** Relativas a `docs/diseno/` (`pantallas/tienda.html`), con su nombre del índice; `falta` si ya no está. */
+  maquetas: { archivo: string; nombre: string; falta: boolean }[]
+  /** El bloque de la sección citada en HTML seguro (un `mermaid` se dibuja solo, R-191), con la cita para «Ver entero». */
+  dibujos: { tipo: 'diagrama' | 'dibujo'; etiqueta: string; ruta: string; ancla: string; html: string }[]
+  /** Los enlaces enteros, con su sitio (`tailscale.com`); la vista previa se pide aparte (`vistaDeSitio`). */
+  sitios: { url: string; sitio: string }[]
+}
+
+/** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
+export type VistaDeSitio =
+  | { tipo: 'ok'; titulo: string; descripcion: string | null; sitio: string; imagen: string | null }
+  | { tipo: 'nada' }
+
+/**
+ * Lo que ya comprobó el evaluador aparte (T-262, D-341): el informe que cita la línea `Comprobado:` de la pregunta
+ * (`core/comprobado.ts`), con sus capturas como `data:`.
+ */
+export interface ComprobadoVista {
+  /** Relativa a `docs/` (`evidencia/PR-I4.md`), para «Ver el informe». */
+  ruta: string
+  /** El informe no está: la tarjeta lo dice y no muestra nada más. */
+  falta: boolean
+  /** Lo que dice `**Quién:**`. */
+  quien: string
+  /** Lo comprobó otra IA, no la que hizo el trabajo. */
+  otraIa: boolean
+  fecha: string
+  como: string
+  criterios: {
+    estado: 'anda' | 'falla' | 'no'
+    texto: string
+    nota: string
+    /** Relativas a `docs/`; su imagen, en `imagenes` (la que falta o pasa del tope, no está). */
+    capturas: string[]
+  }[]
+  /** Las capturas como `data:`, por su ruta. */
+  imagenes: Record<string, string>
+}
+
 /** En qué está un pendiente. «A medias»: guardado sin enviar, la IA no lo ve (D-039). */
 export type EstadoPendiente = 'sin-responder' | 'a-medias' | 'respondida'
 
@@ -947,8 +1110,10 @@ export interface PendienteVista {
   tipo: string
   frena: boolean
   estado: EstadoPendiente
-  /** El contexto sin la línea `Tipo:`, las opciones ni los puntos, en HTML seguro con los códigos como enlaces. */
+  /** El contexto sin la línea `Tipo:`, `Decide:`, las opciones ni los puntos, en HTML seguro con los códigos como enlaces. */
   contextoHtml: string
+  /** Qué se decide (la línea `Decide:`, D-325), en HTML seguro; vacío si la pregunta no la tiene. Va arriba, a la vista. */
+  decideHtml: string
   citas: CitaVista[]
   opciones: OpcionPregunta[]
   /** Los puntos de una prueba o una tarea (D-019). */
@@ -960,6 +1125,10 @@ export interface PendienteVista {
    * que aparecen: se corren desde la pregunta (T-169).
    */
   scripts: ScriptVista[]
+  /** Lo que cita y se mira, a la vista entre los detalles y las opciones (T-222, D-332). */
+  citado: CitadoAVista
+  /** Lo que ya comprobó otra IA (la línea `Comprobado:`, D-341), o null si la pregunta no lo cita. */
+  comprobado: ComprobadoVista | null
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
   /** Las imágenes del borrador (R-158) como `data:`, por su ruta (`Q-n/archivo`); la que falta no está. */
@@ -1573,6 +1742,8 @@ export const CANALES = {
   enjambre: 'enjambre:leer',
   enjambrePoner: 'enjambre:poner',
   enjambreCambio: 'enjambre:cambio',
+  enjambreVista: 'enjambre:vista',
+  avanceDisponible: 'avance:disponible',
   arranqueVisto: 'arranque:visto',
   novedades: 'app:novedades',
   novedadesVistas: 'app:novedades-vistas',
@@ -1610,6 +1781,19 @@ export const CANALES = {
   cancelarInstalarTienda: 'tienda:cancelar-instalar',
   tiendaInstalando: 'tienda:instalando',
   abrirAppTienda: 'tienda:abrir-app',
+  enLaTienda: 'tienda:en-la-tienda',
+  prepararPublicacion: 'tienda:preparar-publicacion',
+  guardarFichaTienda: 'tienda:guardar-ficha',
+  agregarCapturaTienda: 'tienda:agregar-captura',
+  ordenarCapturasTienda: 'tienda:ordenar-capturas',
+  repasarTienda: 'tienda:repasar',
+  tiendaRepasando: 'tienda:repasando',
+  publicarTienda: 'tienda:publicar',
+  sacarTienda: 'tienda:sacar',
+  maquetasParaTienda: 'tienda:maquetas',
+  agregarCapturaDeMaqueta: 'tienda:captura-de-maqueta',
+  proyectoDeAppTienda: 'tienda:proyecto-de-app',
+  appsAndroidTienda: 'tienda:android',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -1628,6 +1812,8 @@ export const CANALES = {
   editarEnlace: 'proyecto:editar-enlace',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
   vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
+  vistaDeSitio: 'pendientes:vista-de-sitio',
+  baseMaquetas: 'pendientes:base-maquetas',
   vistaDeEnlaceAnotado: 'proyecto:vista-enlace-anotado',
   imagenDelPortapapeles: 'portapapeles:imagen',
   borrarIdea: 'proyecto:borrar-idea',
@@ -1745,6 +1931,10 @@ export interface ApiIridium {
   enjambre(): Promise<EstadoEnjambre>
   /** Lanza o termina el enjambre; `cortar`, al terminarlo, detiene las conversaciones que abrió (Q-419). */
   ponerEnjambre(activo: boolean, cortar?: boolean): Promise<EstadoEnjambre>
+  /** Lo que el enjambre tomaría ahora y lo que no, con su porqué: no toma ni gasta nada. */
+  vistaEnjambre(): Promise<VistaEnjambre>
+  /** Lo que el avance solo tiene para tomar en cada proyecto (R-196): no toma ni gasta nada. */
+  avanceDisponible(): Promise<DisponibleAvance[]>
   alCambiarEnjambre(escuchar: (e: EstadoEnjambre) => void): () => void
   /** Listo en el aviso al volver (AR-4): lo mostrado hasta `hasta` no vuelve a aparecer. */
   arranqueVisto(hasta: number): Promise<void>
@@ -1915,8 +2105,11 @@ export interface ApiIridium {
   alCambiarActualizaciones(escuchar: (a: Record<string, ActualizacionProyecto>) => void): () => void
   /** Actualizar ahora (AB-4): arma aunque esté apagada o al día; termina cuando terminó de armar. */
   actualizarAhora(ruta: string): Promise<'ok' | 'falla' | 'ocupada' | 'lista'>
-  /** Ver la consola (AB-4): abre el log del último armado del proyecto. */
-  consolaArmado(ruta: string): Promise<void>
+  /**
+   * Ver la consola (AB-4, R-190): el armado del proyecto en la consola de abajo, en vivo si se está armando.
+   * `alArmar`: recién pedido; espera a que empiece para no mostrar el de la vez anterior.
+   */
+  consolaArmado(ruta: string, alArmar?: boolean): Promise<void>
   /**
    * Las consolas adentro (T-116, D-184): la lista, lo guardado de una para dibujarla y lo que se les hace. Se abren solo
    * desde Scripts, Ejecutar y el inicio de sesión: la ventana no puede correr un comando propio.
@@ -2031,6 +2224,37 @@ export interface ApiIridium {
   alInstalarTienda(f: (e: InstalandoTienda) => void): () => void
   /** Abre una app instalada desde la Tienda. */
   abrirAppTienda(id: string): Promise<void>
+  /** El bloque «En la tienda» de Ajustes › Este proyecto (T-182, TI-H3 y TI-H5). */
+  enLaTienda(ruta: string): Promise<EnLaTienda>
+  /** Abre la vista previa de Publicar: lo editado y guardado, las capturas, el ícono y la versión que se ofrece. */
+  prepararPublicacion(ruta: string): Promise<VistaPublicar>
+  /** Guarda lo que se escribió en la vista previa (para la próxima vez en esta PC). */
+  guardarFichaTienda(ruta: string, datos: DatosFichaTienda): Promise<void>
+  /** Suma una captura desde un archivo (abre el cuadro de Windows); null si no se eligió ninguna. */
+  agregarCapturaTienda(ruta: string): Promise<CapturaElegida[] | null>
+  /** Las maquetas del diseño del proyecto que se pueden capturar para la ficha (vacío si no tiene diseño). */
+  maquetasParaTienda(ruta: string): Promise<MaquetaParaTienda[]>
+  /** Suma una captura dibujando una maqueta del diseño del proyecto (`archivo`, relativo a `docs/diseno/`). */
+  agregarCapturaDeMaqueta(ruta: string, archivo: string): Promise<CapturaElegida[]>
+  /** Las apps de Android de tus proyectos, archivadas en esta PC (T-252): la sección Android de la Tienda. */
+  appsAndroidTienda(): Promise<AppAndroidTienda[]>
+  /** El proyecto de esta PC que publica esa app de la Tienda (Poner al día desde su ficha); null si ninguno. */
+  proyectoDeAppTienda(id: string): Promise<string | null>
+  /** El orden nuevo de las capturas; las que no están se sacan. */
+  ordenarCapturasTienda(ruta: string, claves: string[]): Promise<CapturaElegida[]>
+  /** Una parte del repaso de privacidad; `deNuevo` vuelve a bajar y repasar el instalador. */
+  repasarTienda(
+    ruta: string,
+    parte: ParteDelRepaso,
+    datos: DatosFichaTienda,
+    deNuevo?: boolean,
+  ): Promise<LineaDelRepaso[]>
+  /** En qué va el repaso del instalador («Bajando el instalador 1.3.0…»); vacío al terminar. */
+  alRepasarTienda(f: (e: RepasandoTienda) => void): () => void
+  /** Publica (o pone al día) la app del proyecto: solo si nada frena (lo comprueba el proceso principal). */
+  publicarTienda(ruta: string, datos: DatosFichaTienda): Promise<ResultadoTienda>
+  /** Saca una app de la tienda (con la confirmación ya dada). */
+  sacarTienda(id: string): Promise<ResultadoTienda>
   /** El menú de la tarjeta (R-7, D-089): cambia el estado de la ficha (sin ficha, la crea). */
   estadoProyecto(ruta: string, estado: Estado): Promise<ResultadoFicha>
   /** El tipo del proyecto (TP-F2, D-221): app, herramienta o juego; una app no escribe el campo. */
@@ -2086,6 +2310,10 @@ export interface ApiIridium {
    * Una vez; sin vista previa, `nada`.
    */
   vistaDeEnlaceAnotado(ruta: string, codigo: string): Promise<VistaDeEnlace>
+  /** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
+  vistaDeSitio(url: string): Promise<VistaDeSitio>
+  /** La base `maqueta://<id>/` de las maquetas de un proyecto, para mostrar las que cita una pregunta (T-222). */
+  baseMaquetas(ruta: string): Promise<string>
   /** La imagen del portapapeles de Windows, para cuando el pegado no la trae a la ventana (Q-189). Solo lee. */
   imagenDelPortapapeles(): Promise<ImagenDelPortapapeles>
   /** Borra una idea del usuario o un enlace, con su nota y sus imágenes (ID-8). */

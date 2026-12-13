@@ -31,7 +31,6 @@ Frente abierto el 2026-11-05 con prioridad máxima (D-091): las funciones nuevas
 - [x] Que un proyecto sepa cuándo el framework le pide algo (OR-I5, T-64)
 - [x] Avisarle a la IA lo que la espera al abrir un chat (T-148, OR-I6, Q-356)
 - [x] Aprobar una prueba provisionalmente (T-164, OR-I7, Q-356)
-- [ ] Que una pregunta para aprobar muestre lo que se aprueba: el diagrama, la maqueta o el texto entero (T-161, grande, depende; cuando lo pidas: R-119 lo dejó para más adelante)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -201,5 +200,5 @@ Q-311 volvió con A (D-199): como en las maquetas.
 **Probada en Q-312** (2026-11-26), todo bien: la tarjeta, la lista abierta desde ella, el filtro, Ponerse al día citado desde la fila y el menú, y al mandarlo las novedades desaparecen. Iridium quedó con `**Framework:** 2026-11-12` (ya cumplía las dos). Con ella, el paso 9: entra con Armar, como cada versión, y el frente se cierra (1.3.0, D-182).
 
 ## Próximo paso
-En operación: lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Lo que sigue en la ruta es T-161 (que una pregunta para aprobar muestre lo que se aprueba, grande), que necesita su UX antes.
-**Leer antes:** T-161 en `trabajo.md`.
+En operación: lo que falle o haga falta del control, la Bandeja, Ideas o las novedades se anota como `T-n` con `Frente: Orden`. Lo que quedaba en la ruta, T-161 (que una pregunta para aprobar muestre lo que se aprueba), pasó al frente Preguntas (D-323).
+**Leer antes:** nada; las preguntas siguen en `modulos/preguntas/estado.md`.

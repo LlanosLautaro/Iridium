@@ -16,6 +16,7 @@
       .catch(() => {})
     ```
     Si la app filtra los pedidos de su sesión (`webRequest`), deja pasar `chrome-extension://lnjpddimnapkmhoggokbjkoleaanbfhd/` y `http://127.0.0.1:47321/`. Si su interfaz se sirve con un protocolo propio (no `file://` ni `localhost`) o muestra datos privados, la versión armada queda sin la línea hasta que el usuario lo decida.
+  - **App Tauri 2:** copia `%APPDATA%\Centro de Desarrollo\extension\tauri\iridium_revision.rs` a `src-tauri/src/` y suma dos líneas donde se arma la app (`lib.rs`, o `main.rs` si no hay): `mod iridium_revision;` arriba y `.plugin(iridium_revision::init())` en el `tauri::Builder`. No suma dependencias ni permisos ni toca el frontend: mete el modo comentar en la ventana y le pasa los comentarios a Iridium. Si la app tiene política de contenido (`app.security.csp`), suma `http://iridium-revision.localhost` a `connect-src`. En desarrollo, el comentario llega con archivo y línea si el frontend es React con Vite; en la versión armada, Iridium pregunta una vez de qué proyecto es. Si el archivo cambia (su `VERSION`), se vuelve a copiar.
   - **App web con servidor de desarrollo local** (Vite, React): no lleva nada; la extensión de Iridium la comenta en Edge o Chrome.
   - El detalle está en la documentación de Iridium (el módulo Revisión, su diseño técnico › Ayudante de Electron).
 
@@ -29,11 +30,11 @@ Ordena las historias de usuario del MVP en iteraciones siguiendo estos criterios
 Cada iteración tiene un objetivo en una frase, una lista de historias y su **contexto**: en su detalle, **Leer antes** con las secciones que hay que leer para construirla (`04-ux.md` › H-7, `05-arquitectura.md` › Procesos centrales, decisiones que la afectan) y las restricciones que aplican (seguridad, rendimiento, lo que no hay que romper). Así una sesión nueva arranca la iteración sin leer toda la carpeta `docs/`.
 
 ## Ciclo de cada iteración
-1. **Planificar:** leer el contexto de la iteración (su **Leer antes**), elegir las historias, revisar sus criterios de aceptación y el diseño correspondiente.
+1. **Planificar:** leer el contexto de la iteración (su **Leer antes**), elegir las historias, revisar el diseño correspondiente y escribir en el log los criterios de aceptación que va a comprobar el evaluador, antes de construir (`referencias/evaluador.md` › Los criterios, antes de construir).
 2. **Construir:** en pasos pequeños; cada paso compila, pasa los tests y se puede commitear.
 3. **Probar:** tests automáticos de la lógica nueva + prueba manual de los criterios de aceptación. Como el usuario no revisa código, los tests son la red de seguridad principal: toda lógica de dominio nueva lleva tests. Las pruebas no ocupan la pantalla del usuario: al armarlas, la receta de la biblioteca `recetas/pruebas-sin-ventanas.md` (`SKILL.md` › La biblioteca).
-4. **Verificar antes de mostrar:** recorrer uno por uno los criterios de aceptación de las historias de la iteración contra lo construido (con la app abierta, no de memoria) y anotar en el log cuáles se cumplen y cuáles no. Lo que falta se termina o se dice; una iteración no se da por hecha con un criterio sin cumplir.
-5. **Revisar con el usuario:** mostrar lo construido funcionando (capturas, demo, criterios de aceptación cumplidos), nunca el código, con su prueba como `Q-n` de tipo prueba (un punto por cosa que tiene que comprobar); ajustar.
+4. **La comprueba otra IA:** un evaluador aparte, que no hizo el trabajo, recorre los criterios con la app abierta y deja su informe con capturas en `docs/evidencia/` (`referencias/evaluador.md`). Lo que falla se arregla y se vuelve a comprobar; una iteración no se da por hecha con un criterio sin cumplir.
+5. **Revisar con el usuario:** mostrar lo construido funcionando, nunca el código, con su prueba como `Q-n` de tipo prueba: la línea `Comprobado:` con el informe del evaluador y un punto por cosa que solo el usuario puede comprobar (su ojo, su mundo real); ajustar.
 6. **Documentar:** actualizar el log de iteraciones, `estado.md` y los documentos afectados. Si algo cambió respecto del diseño o la arquitectura, actualizar ese documento y registrar la decisión.
 7. **Cerrar la sesión:** hacer el cierre de sesión y, si la conversación ya es pesada, proponer un chat nuevo para la siguiente iteración (`SKILL.md` › Al cerrar cada sesión de un proyecto, que dice cuándo conviene). Si la iteración es larga, se corta también entre historias.
 

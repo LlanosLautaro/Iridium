@@ -1,9 +1,9 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-10
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,10 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-11, tus pruebas:** Apps en el celular anduvo entera con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima; AN-I5 probada y T-236 hecho. Y el celular volvió a hablar con la PC después de la actualización de Android: con el permiso de red local, la Wi-Fi de la casa y emparejado de nuevo, Actualizar bajó la versión sin «Tu PC no responde» (Q-488).
+**Apps, las de tus proyectos en el celular (2026-12-10, AN-I5, T-236, D-333):** una tienda privada por la Wi-Fi de la casa. Cada proyecto que arma una app de Android deja su último APK con `apk.json` en `.iridium/apk/` (la receta `recetas/apk-al-celular.md`, que les llega como novedad del framework; el control la revisa). La PC lo ofrece solo al celular emparejado y la app suma la pestaña **Apps**: Instalar, Actualizar (con la cuenta en la pestaña) o Abrir, bajando cifrado y con la huella comprobada como la app misma. App 0.10.0, publicada en la PC; lo probás en Q-483. Lo público (otras PC) es de la Tienda: Q-484.
+**Los íconos y «Trabajando» en Proyectos (2026-12-09, T-240, T-241):** la PC manda el ícono de cada ficha achicado (96 px; un SVG chico, tal cual) y cuántas IA tuyas trabajan en el proyecto, sin el avance solo; la fila muestra el ícono en vez de la inicial y «Trabajando» en verde, y el celular abierto vuelve a pedir la lista cuando una empieza o termina. Una PC de antes no manda ninguno de los dos y la fila queda como antes. App 0.8.0, publicada en la PC; lo probás en Q-470.
+**El «Trabajando» al día (2026-12-09, Q-470):** se quedaba atrás de la PC. La escucha de avisos (`movil/src/escucha.ts`) no notaba una conexión muerta sin avisar y, al reconectar, no pedía lo que cambió en el medio. Ahora da la conexión por muerta si pasa un minuto sin el latido de la PC (cada 25 s), al reconectar vuelve a pedir todo, y los pedidos van de a uno (uno que llega mientras otro corre se repite al terminar, así una respuesta vieja no tapa a la nueva). Pruebas: `tests/celular-escucha.test.ts` (7). App 0.8.1, publicada en la PC; lo probás en Q-472.
 **El celular le cuenta sus errores a la PC (2026-12-07, avance solo, T-226):** lo que falla en la app (una versión que no se pudo bajar, algo que la PC no aceptó, una pantalla que se rompió o un error que nadie atrapó) queda guardado en el celular (los últimos 20) y sale hacia la PC en cuanto responde. La PC lo anota en su registro del día con la versión, el celular, en qué parte pasó, el motivo y el detalle técnico; si pasó sin la PC, dice a qué hora. Que la PC no responda no cuenta como error. Solo del celular emparejado, hasta 16 KB cada uno y 30 por hora (más, se avisa una vez y no se anotan); nunca lo escrito en una respuesta o una idea. App 0.7.0, publicada en la PC: se ofrece sola al abrir la app, después de actualizar Iridium (una Iridium de antes no conoce el pedido y la app descarta lo guardado). Sin prueba tuya: se confirma la próxima vez que algo falle y la IA lo lea en el registro.
 **Tus cinco pruebas del celular, bien (2026-12-07):** emparejar y ver tus proyectos (Q-437), contestar y anotar con fotos (Q-439), lo que avanzó solo (Q-442), el cifrado (Q-444, también en los pedidos de la página: el WebView avisa el certificado, no hace falta un complemento) y encontrar la PC sola (Q-443, confirmada con el uso el 2026-12-07). AN-I1 y AN-I2 quedan hechas. Preguntaste qué es la firma: explicada en `trabajo.md` › T-211; dónde se guarda, en Q-458.
 **Lo que viaja por la Wi-Fi va cifrado (2026-12-07, avance solo, T-208, D-308):** como LocalSend, la PC tiene su propio certificado y la app le habla solo a la que lo tiene (la huella viene en el QR o se toma la primera vez); alguien en tu red que se haga pasar por la PC no recibe la clave. Una app vieja se pone al día y desde ahí la PC ya no la atiende sin cifrar; Ajustes › Celular dice si la conexión va cifrada. App 0.6.0, publicada en la PC; lo probás en Q-444 (antes, actualizá Iridium).
@@ -55,12 +59,20 @@
 - [x] Probar en tu celular que encuentra la PC sola (Q-443)
 - [x] Cifrar lo que viaja por la Wi-Fi, con un certificado propio de la PC (T-208, D-308)
 - [x] Probar en tu celular que habla cifrado con la PC (Q-444)
+- [x] Los íconos de los proyectos y «Trabajando» en cada fila (T-240, T-241)
+- [x] Probar en tu celular los íconos y «Trabajando» (Q-470)
+  - [x] Que el «Trabajando» no se quede atrás: la escucha nota un corte y se pone al día al reconectar (app 0.8.1)
+- [x] Apps: las apps de Android de tus proyectos en el celular (T-236, AN-I5, Q-483: todo bien)
+- [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
+- [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (grande)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
+- [x] Bajar al celular los APK de tus proyectos, con Instalar o Actualizar (AN-I5, T-236, D-333)
+- [ ] Probar Apps en tu celular con un proyecto tuyo que arme un APK (T-236, Q-483, chico)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 
@@ -76,8 +88,14 @@
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | hecha (D-301; probada en Q-439) |
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
+| AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 
 ## Log de iteraciones
+### AN-I5, Apps — 2026-12-10 (T-236, D-333)
+- **Hecho:** el formato `.iridium/apk/apk.json` (`core/apk-proyecto.ts`) con su regla del control (`core/control/apk.ts`) y su lector (`infra/apk-proyectos.ts`: el tamaño y la huella los saca la PC, guardada mientras el APK no cambie). El servidor suma `GET /api/apps` (sin archivados ni `ar.iridium.movil`) y `GET /api/apps/<id>/apk`. En la app, la pestaña Apps (`pantallas/Apps.tsx`, `apps.ts`), y el complemento nativo `Actualizar` baja cada app con su propio nombre, dice qué versión hay instalada (`instalada`) y la abre (`abrir`); el manifiesto ve solo las apps que se abren desde el inicio (`<queries>`). La receta de la biblioteca y su novedad. App 0.10.0.
+- **Pruebas:** `tests/apps-celular.test.ts` (12: `apk.json`, el control, el lector, el servidor con y sin clave, y qué botón lleva cada app) y `tests/e2e/apps-movil.spec.ts` (2, con capturas `t236-movil-apps*.png`). `pnpm test` entero pasó (t128 falló por tiempo con otra IA en la PC; sola, pasa).
+- **Queda:** la prueba en tu celular con un proyecto de verdad (Q-483); que Iridium arme el APK solo con cada commit, como las apps de escritorio (por ahora lo corre la IA de cada proyecto al cerrar una iteración).
+
 ### El celular le cuenta sus errores a la PC — 2026-12-07 (avance solo, T-226)
 - **Hecho:** `POST /api/errores` en el servidor (Zod, 16 KB, 30 por hora, una vez aunque llegue dos) y la línea del registro (`core/celular.ts` › `lineaDeErrorCelular`: sin caracteres de control, el detalle con sangría y hasta 40 líneas). En la app, `errores.ts`: la lista guardada, el envío en orden y los errores sueltos (`window`, `unhandledrejection` y los de React con su pila de componentes); los cuentan bajar e instalar la versión, traer lo de la PC, abrir un proyecto o una pregunta, ver si hay versión nueva y lo que la PC no aceptó de En espera. App 0.7.0.
 - **Pruebas:** `tests/errores-celular.test.ts` (7: el registro, sin clave, tamaños y forma, repetido, el tope por hora y la línea) y dos más en `tests/e2e/an4-movil.spec.ts` (la descarga que falla y un error sin atrapar llegan al registro). `pnpm test` entero: fallaron 5 pruebas lentas de git y de la ventanita de actualización (40–70 s con otra IA usando la PC); solas pasan, salvo `t128` › «si el instalador termina sin cambiar Iridium.exe», que no ve el instalador de Windows y no toca nada del celular.
@@ -141,5 +159,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; mientras tanto, actualizá Iridium, instalá a mano la app y probala en tu celular (Q-437, Q-439, lo que avanzó solo, Q-442, que encuentre la PC sola, Q-443, y que hable cifrado, Q-444).
+Avisos al celular (T-14, AN-I3) o usarlo fuera de casa con Tailscale (T-207), cuando el usuario lo pida; el «Trabajando» al día anduvo (Q-472, 2026-12-11).
 **Leer antes:** `diseno-tecnico.md` › Los avisos y › Cifrado, y T-14 en `docs/trabajo.md`.

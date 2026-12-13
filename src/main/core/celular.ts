@@ -15,6 +15,8 @@ export const INTENTOS_CODIGO = 5
 export const BYTES_CLAVE = 32
 /** El puerto del servidor del celular en la red de la casa (D-297). */
 export const PUERTO_CELULAR = 47322
+/** El id en Android de la app del celular misma: se pone al día por su lado (AN-I4), no aparece en Apps (T-236). */
+export const PAQUETE_IRIDIUM = 'ar.iridium.movil'
 
 /** Un código nuevo con `azar` (bytes al azar; `randomBytes` de costumbre). 256 es múltiplo de 32: sin sesgo. */
 export function nuevoCodigo(azar: (n: number) => Uint8Array): string {

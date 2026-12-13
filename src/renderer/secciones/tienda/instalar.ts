@@ -10,6 +10,8 @@ export interface AvisoTienda {
   titulo: string
   detalle: string | null
   error: boolean
+  /** Un aviso de Publicar o Sacar («Alfa está en la tienda»): sin Abrir. */
+  sinAbrir?: boolean
 }
 
 interface EstadoInstalar {

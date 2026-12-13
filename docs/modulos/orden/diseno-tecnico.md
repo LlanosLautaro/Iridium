@@ -71,7 +71,7 @@ Sin `trabajo.md`, Iridium lo crea con su título. Una idea suelta se escribe en 
 
 ## El control (`core/control/` y `app/control.ts`)
 ### Qué lee
-`estado.md` (y los `estado.md` de `docs/modulos/*`), `trabajo.md`, `docs/respuestas/`, `docs/README.md` y los bloques de código de `docs/**/*.md` (la regla de los dibujos, R-13). Lo lee con los mismos lectores que la pantalla: no hay un segundo lector (A-16).
+`estado.md` (y los `estado.md` de `docs/modulos/*`), `trabajo.md`, `docs/respuestas/`, `docs/README.md` y los bloques de código de `docs/**/*.md` (la regla de los dibujos, R-13: los caracteres de la letra y, desde su novedad, el marco parejo, T-253). Lo lee con los mismos lectores que la pantalla: no hay un segundo lector (A-16).
 
 ### Las reglas
 Una función pura por regla, `(archivos) => Aviso[]`, con `Aviso = { regla, archivo, linea, texto }`, donde `texto` le dice a la IA qué arreglar en una línea. Las reglas son las de `definicion.md` › El control. Cada caso de la auditoría (A-13 a A-17) es una prueba de su regla.

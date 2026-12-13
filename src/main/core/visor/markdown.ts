@@ -137,7 +137,10 @@ function marcarScripts(state: StateCore, scripts: NonNullable<EntornoRender['scr
   }
 }
 
-/** `- [ ] tarea` y `- [x] hecha`: casilla dibujada (no es un control). */
+/**
+ * `- [ ] tarea`, `- [x] hecha` y `- [-] afuera` (lo descartado de una ruta, o lo que el evaluador no pudo comprobar,
+ * D-341): casilla dibujada (no es un control).
+ */
 function marcarCasillas(state: StateCore): void {
   const tokens = state.tokens
   for (let i = 0; i < tokens.length; i++) {
@@ -146,13 +149,14 @@ function marcarCasillas(state: StateCore): void {
     const inline = tokens[i + 1]?.type === 'paragraph_open' ? tokens[i + 2] : undefined
     const primero = inline?.children?.[0]
     if (!inline?.children || primero?.type !== 'text') continue
-    const m = /^\[([ xX])\][ \t]+/.exec(primero.content)
+    const m = /^\[([ xX-])\][ \t]+/.exec(primero.content)
     if (!m) continue
-    const hecha = m[1] !== ' '
+    const hecha = m[1] === 'x' || m[1] === 'X'
+    const fuera = m[1] === '-'
     primero.content = primero.content.slice(m[0].length)
-    li.attrJoin('class', hecha ? 'casilla-doc hecha' : 'casilla-doc')
+    li.attrJoin('class', hecha ? 'casilla-doc hecha' : fuera ? 'casilla-doc fuera' : 'casilla-doc')
     const abre = new state.Token('html_inline', '', 0)
-    abre.content = `<span class="casilla-doc-caja" role="img" aria-label="${hecha ? 'Hecho' : 'Pendiente'}"></span><span>`
+    abre.content = `<span class="casilla-doc-caja" role="img" aria-label="${hecha ? 'Hecho' : fuera ? 'Afuera' : 'Pendiente'}"></span><span>`
     const cierra = new state.Token('html_inline', '', 0)
     cierra.content = '</span>'
     inline.children = [abre, ...inline.children, cierra]

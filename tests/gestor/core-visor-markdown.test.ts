@@ -169,6 +169,14 @@ describe('casillas y preguntas', () => {
     expect(r).not.toContain('<input')
   })
 
+  it('`[-]` también: lo descartado o lo que el evaluador no pudo comprobar (D-341), no «[-]» escrito', () => {
+    const r = html('- [-] sin comprobar')
+    expect(r).toContain(
+      '<li class="casilla-doc fuera"><span class="casilla-doc-caja" role="img" aria-label="Afuera">',
+    )
+    expect(r).not.toContain('[-]')
+  })
+
   it('cada Q-n de "Preguntas abiertas" deja el lugar de su tarjeta, solo al mostrar un estado.md', () => {
     const texto = docs[2]?.texto ?? ''
     const conTarjeta = renderizar(texto, entorno('docs/estado.md', true))

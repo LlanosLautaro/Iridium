@@ -1,6 +1,8 @@
 // El control (frente Orden, OR-2; `modulos/orden/diseno-tecnico.md` › El control): revisa que lo que escribió la IA
 // esté como Iridium lo lee y arma el mensaje con el que se le devuelve. Una regla por archivo, todas puras.
+import { reglaApk } from './apk'
 import { reglaBiblioteca } from './biblioteca'
+import { reglaCopia } from './copia'
 import { reglaDecisiones } from './decisiones'
 import { reglaDibujos } from './dibujos'
 import { reglaDiseno } from './diseno'
@@ -8,10 +10,11 @@ import { reglaEstados } from './estado'
 import { reglaFicha } from './ficha'
 import { reglaNovedades } from './novedades-framework'
 import { reglaPlugins } from './plugins'
-import { reglaPreguntas } from './preguntas'
+import { reglaEvidencia, reglaPreguntas } from './preguntas'
 import { reglaRespuestas } from './respuestas'
 import { reglaRevision } from './revision'
 import { reglaRuta } from './ruta'
+import { reglaRutaHito } from './ruta-hito'
 import { reglaScripts } from './scripts'
 import type { ArchivosControl, Aviso, Regla } from './tipos'
 import { reglaToca } from './toca'
@@ -21,6 +24,7 @@ export type { ArchivosControl, Aviso } from './tipos'
 
 export const REGLAS: readonly Regla[] = [
   reglaPreguntas,
+  reglaEvidencia,
   reglaRespuestas,
   reglaTrabajo,
   reglaDecisiones,
@@ -29,12 +33,15 @@ export const REGLAS: readonly Regla[] = [
   reglaDibujos,
   reglaDiseno,
   reglaRuta,
+  reglaRutaHito,
   reglaToca,
   reglaScripts,
   reglaNovedades,
   reglaFicha,
   reglaBiblioteca,
   reglaPlugins,
+  reglaApk,
+  reglaCopia,
 ]
 
 export function correrControl(archivos: ArchivosControl): Aviso[] {

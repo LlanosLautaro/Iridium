@@ -357,7 +357,7 @@ Evaluada el 2026-11-26: leer el repositorio y proponer qué ideas de diseño cop
 una skill de diseño para ver si podemos copiar ideas
 
 ## T-74 — Ver desde acá si la IA de la otra persona trabaja bien con Iridium
-Estado: nueva · Idea: usuario · Fecha: 2026-11-16 · Origen: pedido del usuario al hacer público el repo (D-132)
+Estado: descartado · Idea: usuario · Fecha: 2026-11-16 · Origen: pedido del usuario al hacer público el repo (D-132)
 Evaluada el 2026-11-26: lo más simple, «Mandar un informe» (versión, avisos del control y errores del registro, sin el contenido de los proyectos) que la otra persona envía, es mediano y de Compartir. El canal entre las dos IA o el acceso remoto de la nota es grande y toca la protección (P2). No va directo: hay que conversarlo y elegir el alcance.
 Una forma de depurar la copia compartida: saber si su IA escribe los formatos que Iridium lee (lo que marca el control), si las sesiones fallan y con qué versión. Lo más simple y respetuoso: un botón en su Iridium, «Mandar un informe», que arma un resumen sin el contenido de sus proyectos (los avisos del control, los errores del registro y la versión) para que ella lo envíe; mandarlo solo, sin que lo pida, sería una conexión a un tercero que no eligió (P2) y necesita su permiso. Pensarlo en el chat antes de construir.
 
@@ -455,10 +455,11 @@ Evaluada el 2026-11-26: dos partes: un recorrido guiado de la app (mediano, Inic
 Revisada el 2026-12-04: la primera parte, el recorrido guiado, ya la hace la Demo como guía (D-269); queda la segunda, la IA que guía con plantillas, con T-81.
 
 ## T-94 — Pantallas a medida para algunas partes de los hitos
-Estado: en curso · Idea: usuario · Frente: Pantallas por hito · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
+Estado: descartado · Idea: usuario · Frente: Pantallas por hito · Fecha: 2026-11-21 · Origen: una respuesta del usuario en otro proyecto
 Evaluada el 2026-11-26: un frente nuevo de pantallas por hito; la primera, el tablero MoSCoW del hito 2 (arrastrar casos entre columnas y que quede escrito en 02-definicion.md), es mediana; el frente entero, grande. No va directo: necesita su propuesta y que elijas qué pantalla va primero.
 Hoy un documento largo (como la clasificación MoSCoW de un hito 2) solo se puede leer y contestar con una pregunta: no hay forma cómoda de revisarlo y corregirlo. La idea es sumar cuestionarios o pantallas específicas para ciertas partes de ciertos hitos: por ejemplo, un tablero de decisiones del MVP con columnas (Must, Should, Could, Won't, postergar como idea) donde se arrastran los casos, o una pantalla de métricas para las fases de rendimiento. El usuario lo ve como un frente de mejora grande y casi sin costo.
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Pantallas por hito, que empieza por la propuesta (el tablero MoSCoW, primero).
+Descartada el 2026-12-10 en Q-410 (D-331): con lo citado a la vista en la pregunta (T-222, D-332) y «Qué se decide» (D-325), lo que había que revisar de un hito ya se ve al decidir; el frente se cierra.
 
 ## T-95 — plugins por proyecto, similares a los mods de claude desktop
 Estado: hecho · Frente: Plugins · Idea: usuario · Fecha: 2026-11-21
@@ -839,7 +840,7 @@ El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: 
 Hecho el 2026-12-06: las novedades de Iridium en Acerca de y las de cada proyecto en su barra, probadas en Q-421 y Q-428. Lo que muestran las de cada proyecto cambia en T-214 (lo mismo que «Mientras no estabas»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: pendiente · Frente: Orden · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
+Estado: pendiente · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
 
 ## T-162 — «Continuar» tarda en arrancar la IA
@@ -858,11 +859,13 @@ Evaluada el 2026-12-02: un botón «Aprobar por ahora» en las pruebas de la Ban
 Decidido el 2026-12-02 (D-230): opción A, con el botón «Aprobar provisionalmente».
 
 ## T-165 — Que los proyectos abran frentes para el avance solo
-Estado: pendiente · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-02
 Evaluada el 2026-12-03: hoy el framework abre frentes recién en operación (hito 10); antes, el camino son los hitos y el avance solo no tiene pasos `sola` que tomar. Haría falta una regla del framework (con su lector y su control) para proponer un frente apenas aparece una parte con vida propia (la versión de celular), o que el avance solo tome pasos de los hitos; mediano, del frente En paralelo (donde vive el avance solo). Necesita que elijas cuál de las dos.
 Se elige en Q-400.
 Aprobada el 2026-12-05 en Q-400 (C, las dos, D-278): el framework propone frentes en cualquier hito y el avance solo también toma trabajo de los hitos, frenando en los portones. En la ruta de En paralelo.
 Escrito el 2026-12-08 en `modulos/paralelo/definicion.md` › Parte 6; quién abre los frentes antes de operación se elige en Q-460.
+Construido el 2026-12-10 (D-330): la ruta del hito en curso en el framework, el Mapa, el avance solo, la revisión y el control, con su novedad. Espera tu prueba (Q-480).
+Hecho el 2026-12-11: probado en un proyecto antes de operación (Q-480): la ruta del hito en Frentes, el avance solo tomando de ella y el visto bueno sin pasar el portón.
 
 ## T-166 — Varias IA usando la PC a la vez
 Estado: hecho · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
@@ -1151,9 +1154,13 @@ Fallan también en 2e81ba9, antes de DE-I1 (comprobado en una copia del repo): t
 Hecho el 2026-12-07: las dos de tp1-tipos eran un error de la app: al cambiar el tipo, el estado, archivar, el ícono o eliminar, la lista que volvía salía de las tarjetas recordadas (T-187) con la ficha de antes, y la grilla deshacía el cambio hasta que la vigilancia del disco avisaba (y el aviso del tipo no salía); ahora se olvida esa tarjeta antes de listar. t111 leía el último archivo de `registros/` y ahí también está la marca de la sesión: lee solo los del día. t172: Iridium corre git con lo de la PC (core.autocrlf=true) y el descartado volvía con CRLF, que la prueba, sin conversión, a veces veía modificado; el repo de muestra fija core.autocrlf=false. Las cuatro pasan (t172, 5 de 5 seguidas).
 
 ## T-222 — Mostrar en la pregunta lo que cita: maquetas, diagramas, sitios
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-07 · Origen: R-170 · Tamaño: mediano, sola
+Estado: hecho · Idea: usuario · Frente: Preguntas · Fecha: 2026-12-07 · Origen: R-170
 Evaluada el 2026-12-07: lo que va solo primero es la propuesta, de tamaño mediano: el formato de la cita que Iridium sabe dibujar y las maquetas de la tarjeta con una maqueta, un diagrama y un sitio, con su `Q-n` para aprobarlas. Construirlo (el framework, el lector de citas, el control y la Bandeja, en un mismo cambio) es grande y espera esa respuesta.
 Idea del usuario: que una Q-n muestre dentro de su tarjeta, cada cosa en su cuadro, lo que cita: las maquetas de Diseño (en chico, que se abren), los diagramas y maquetas en texto, y los sitios web (por ejemplo, de dónde bajar algo, con su vista previa). La IA solo agregaría una línea con la cita en un formato que Iridium sepa dibujar; casi no gasta más. Toca el framework (formato de la cita), el lector de citas, el control y la Bandeja.
+Propuesta hecha el 2026-12-08: `modulos/orden/propuesta-lo-que-cita.md` y la maqueta `diseno/pantallas/pregunta-citas.html`. Lo que sigue es construirlo (grande), cuando contestes Q-468 (cómo lo escribe la IA).
+Elegida la A en Q-468 el 2026-12-10 (D-332): sin formato nuevo, Iridium reconoce lo que ya se cita. En la ruta del frente Preguntas, va solo.
+Avance del 2026-12-10 (PR-I2): en la Bandeja, cada pregunta muestra a la vista lo que cita: las maquetas de Diseño vivas y en chico (un clic las agranda, con «Abrir en Diseño»), el diagrama o el dibujo de una sección citada y los sitios con su vista previa. Falta el celular (T-250); con él pasa a hecho.
+Hecho el 2026-12-10: la pregunta muestra lo que cita en la PC (las maquetas vivas, los diagramas y los sitios con su vista previa) y en el celular (las maquetas por su nombre y los sitios con su vista previa, app 0.9.0). Se prueba en Q-481 y Q-482.
 
 ## T-223 — El Proceso dice cuánto tiempo trabajó
 Estado: hecho · Fecha: 2026-12-07 · Origen: R-172 · Tamaño: chico, sola
@@ -1176,8 +1183,9 @@ Idea del usuario en Q-440: aprovechar la conexión con la PC para que la app man
 Hecho el 2026-12-07 (avance solo, app 0.7.0): lo que falla en la app queda guardado en el celular y sale hacia la PC en cuanto responde; la PC lo anota en el registro del día («Celular: falló la app …»). Detalle en `modulos/android/estado.md`.
 
 ## T-227 — Lo medido del avance solo, también con Codex
-Estado: pendiente · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-07 · Origen: Q-450
 Al aprobar Q-450 pediste «añadir compatibilidad con codex». Hoy lo que gasta cada tamaño y lo que pide libre se mide por plan de Claude (D-311); con el avance solo en un modelo de Codex, medir y guardar aparte lo que gasta cada tamaño en su período (el de Codex), con su propio texto en Ajustes › Capacidades › Avance solo, sin mezclarlo con lo de Claude.
+Hecho el 2026-12-08 (D-319): lo de Codex se mide en su ventana y con su plan («codex:plus»), decide lo que pide libre con Codex y tiene su texto en Capacidades. Detalle en `modulos/frentes/estado.md`; probado en Q-467.
 
 ## T-228 — Codex sin Claude en la PC
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-07 · Origen: pedido del usuario
@@ -1185,8 +1193,9 @@ En una PC sin sesión de Claude Code no se podía iniciar sesión en Codex («Se
 Hecho el 2026-12-07: la cuenta y los modelos de Codex van con cualquier estado de Claude Code; sin Claude, una conversación nueva trabaja con Codex. Detalle en `modulos/openai/estado.md`.
 
 ## T-229 — Modelo preferido por proveedor en Ajustes
-Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-08 · Origen: R-184
 Elegir Fable 5.2 para una tarea dejó ese modelo como el del proyecto, y el avance solo y los chats nuevos siguieron con él. En Ajustes › IA: un proveedor preferido (Claude o Codex) y un modelo preferido de cada uno. El avance solo y cada conversación nueva arrancan con el preferido; lo que se elige en el selector vale solo para esa conversación. Toca D-252 («Trabaja con») y el ajuste por proyecto.
+Hecho el 2026-12-09: en Ajustes › IA, «Con qué empieza» elige Claude o Codex y el modelo y el esfuerzo de cada uno; Nueva vuelve al preferido, lo del chat vale para esa conversación y el avance solo trabaja con «el preferido» (D-326). Se prueba en Q-474.
 
 ## T-230 — El enjambre se trababa con una copia a medio borrar
 Estado: hecho · Frente: En paralelo · Fecha: 2026-12-08 · Origen: pedido del usuario
@@ -1194,17 +1203,138 @@ El enjambre tomaba un paso y no tomaba más, con seis frentes de Iridium listos 
 Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura de `.asar` (las copias, Eliminar, mover la carpeta de proyectos y el repaso del instalador), y si preparar una copia tarda más de 3 minutos el avance lo anota y sigue con otro paso.
 
 ## T-231 — Ronda de UX al cerrar Novedades
-Estado: pendiente · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola · Hecho: 2026-12-09 (ronda 3, `10-operacion.md` › Rondas de UX)
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
-
-## T-232 — «Mientras no estabas» desde el panel de abajo
-Estado: nueva · Idea: IA · Fecha: 2026-12-08 · Origen: R-187 · Tamaño: mediano
-Comentado en la Revisión: el aviso «Mientras no estabas» es angosto y el texto de cada renglón queda en una columna de una o dos palabras, ilegible. Pedido: si se conserva, que salga del panel de abajo, a lo ancho. Cambia dónde vive el aviso (W-4, AR-4): necesita UX y tu visto bueno.
-
-## T-233 — Las preguntas de la Bandeja, claras de entrada
-Estado: nueva · Idea: IA · Fecha: 2026-12-08 · Origen: R-188 · Tamaño: grande
-Comentado en la Revisión sobre una pregunta de visto bueno («¿Va así la definición…?»): Iridium junta el contexto, la decisión citada y el archivo, pero no se entiende qué se está aprobando. El usuario nota que la IA explica todo al final de su respuesta y propone cambiar cómo escribe la salida para que la Bandeja muestre lo que hace falta; pide abrirlo como frente.
 
 ## T-234 — El turno de la PC también con Codex
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-08 · Origen: T-166
 T-166 hace que las conversaciones de Claude esperen su turno antes de usar la PC (un hook antes de cada herramienta de Windows-MCP). Codex usa la PC con sus propios complementos (computer-use) y corre sin aprobaciones, así que Iridium no lo puede frenar: una conversación de Codex con la PC no espera ni hace esperar. Hay que ver si el app-server de Codex deja frenar una herramienta (una aprobación solo para las de la PC) o, si no, al menos marcar que la tiene para que Claude espere.
+
+## T-235 — Frente nuevo: preguntas que se entienden solas
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
+Pedido del usuario en R-188: una Q-n de decisión en la Bandeja («¿Va así la definición de la Taberna?», Q-149 de otro proyecto) no se termina de entender: el Contexto remite a un documento, la decisión citada (D-n) ocupa la tarjeta con su Contexto y sus Opciones consideradas, y no queda claro qué se decide ni qué cambia con cada opción. Lo que la IA contesta al final del turno suele explicarlo mejor. Abrirlo como frente: la propuesta (qué tiene que mostrar la tarjeta de una pregunta para decidir sin abrir nada: qué se decide en una línea, qué cambia con cada opción, lo citado plegado; y cómo la IA escribe la Q-n para eso), con maquetas de la tarjeta y su Q-n para aprobarla. Construirlo toca el formato del framework, el lector, el control y la Bandeja en un mismo cambio (D-086). Se junta con T-222 (mostrar lo que cita la pregunta).
+Propuesta hecha el 2026-12-09, con el frente Preguntas abierto (D-323): `modulos/preguntas/propuesta.md` y la maqueta `diseno/pantallas/pregunta-clara.html`. De paso, la letra repetida de las opciones («A) A)») venía de `anotar_pregunta`; arreglada, con el control. Lo que sigue es construirlo (grande), cuando contestes Q-471.
+Construida el 2026-12-09 (PR-I1, D-325): «Qué se decide» arriba y lo que cambia en cada opción, en la Bandeja y en el celular, con el framework, el control y `anotar_pregunta`. Espera tu prueba (Q-476).
+
+## T-236 — Bajar al celular los APK de los proyectos
+Estado: hecho · Frente: Android · Idea: usuario · Fecha: 2026-12-08
+Evaluada el 2026-12-08: es la puesta al día de la app del celular (AN-I4) para varias apps: la PC ofrece por la Wi-Fi el último APK de cada proyecto que arma uno y la app del celular los lista con Instalar o Actualizar, con la misma comprobación de huella. Hace falta que Iridium sepa qué proyectos arman un APK (hoy no lo sabe: Abrir no arma apps de celular), una pantalla «Apps» en el celular y que cada proyecto firme siempre con la misma firma. Mediano, del frente Android; se junta con la parte de los APK de T-14 (deja de hacer falta Obtainium). Necesita un proyecto tuyo que arme un APK y tu celular para probarlo. Lo de publicar en público o en privado en la Tienda quedó aparte: T-237.
+Construido el 2026-12-10 (AN-I5, D-333): la pestaña Apps del celular, con el APK que cada proyecto deja en `.iridium/apk/` (la receta llega como novedad del framework). Espera tu prueba con un proyecto de verdad (Q-483). Deja de hacer falta Obtainium de T-14.
+Hecho el 2026-12-11: probado con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima desde Apps del celular.
+
+## T-237 — Tienda: publicar en privado o en público
+Estado: en curso · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
+Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma que la Tienda acepte apps de celular y un repo público solo con los instaladores. Mediano, del frente Tienda; no va directo: depende de Q-466 y de T-236, crear el repo público es tuyo (sale a internet) y pide tu prueba.
+Lo privado quedó resuelto con T-236 (D-333). El 2026-12-10 pediste que otra PC vea solo lo público y siempre la última versión de instaladores, sin código: dónde viven esos instaladores es Q-484.
+Elegido el 2026-12-11 en Q-484 (A, D-335): un repo público solo de instaladores, con la última versión de escritorio o Android. En la ruta de Tienda.
+Diseñado el 2026-12-11 (D-338): `modulos/tienda/diseno-tecnico.md` › Lo público; la construcción va sola, y las versiones nuevas suben solas con el repaso (Q-489, D-339).
+Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
+
+## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
+Estado: hecho · Idea: usuario · Fecha: 2026-12-08 · Tamaño: mediano, sola
+Evaluada el 2026-12-08: el armado solo espera a que no haya cambios a medias en archivos del repo, a que la IA no esté trabajando y a que la app esté cerrada; Ejecutar se salta esas esperas. Con el avance solo y otra IA en paralelo casi nunca se dan, por eso la versión nueva llega recién al tocar Ejecutar. Arreglo: armar el último commit en una copia aparte (sin esperar a la IA ni a los cambios a medias) y ver en el registro de armados cuál espera lo frena. Puede ir solo.
+Hecho el 2026-12-09 (D-324): la app que se usa instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias; si ahí falla, ese commit va en el proyecto como antes. El registro dice qué espera frena un armado.
+
+## T-239 — Mascotas que se mueven según lo que hace la IA
+Estado: en curso · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
+Como las mascotas de Codex: una mascota animada junto al turno de la IA que cambia de animación según lo que está haciendo (leyendo, usando la consola, editando, pensando). Se gasta uso una sola vez para crear la mascota personalizada; después solo se reproducen sus animaciones según el paso del turno, sin IA. No aporta valor de fondo: hace la app más amigable. Pediste abrirlo como frente (R-193).
+
+## T-240 — Mostrar en el celular los proyectos que estén trabajando, esto es un indicador en sus cards
+Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
+Hecho el 2026-12-09: cada fila de Proyectos en el celular dice en verde «Trabajando» (o «2 trabajando» con copias en paralelo) mientras una IA tuya trabaja en el proyecto, como la tarjeta de la PC; lo del avance solo sigue con su «Avanza solo». El celular abierto se entera solo cuando una empieza o termina. App 0.8.0.
+
+## T-241 — Ni se ven los iconos de los proyectos en el celular
+Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
+Hecho el 2026-12-09: la PC no le mandaba el ícono al celular, solo la inicial. Ahora manda el de la ficha achicado (96 px; un SVG chico, tal cual) y la fila lo muestra como la tarjeta de la PC; sin ícono, sigue la inicial. App 0.8.0.
+
+## T-242 — Capturas de Novedades y Acerca de con datos
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-231 · Tamaño: chico, sola
+La herramienta de capturas (`tools/auditoria-ux.ts`) abre la app con una carpeta de datos vacía: Novedades dice que la IA no avanzó sola, Acerca de no muestra versiones anteriores y Codex figura como «no respondió». Copiar a esa carpeta el registro del avance solo y las versiones abiertas (como `medir-arranque.ts --datos`), para que la próxima ronda las vea con contenido.
+Hecho el 2026-12-10: la herramienta copia de tus datos el registro del avance solo, las apps armadas, las versiones abiertas y las conversaciones; Novedades muestra lo que hizo la IA sola y cómo terminó, Acerca de las versiones con lo sin ver, y Codex figura con sesión (el falso). Además apaga la actualización automática de los proyectos mientras mira, para que no arme ninguno.
+
+## T-243 — Dos pruebas que no pasan el typecheck
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-235 · Tamaño: chico, sola
+`pnpm typecheck` falla en dos pruebas ya commiteadas: `tests/e2e/d320-tauri.spec.ts` (la carpeta opcional puede llegar como undefined) y `tests/r192-ritmo-ultimo-dia.test.ts` (importa un .tsx y la configuración de tipos de las pruebas no tiene JSX). Visto el 2026-12-09 al cerrar T-235; no rompe la app.
+Hecho el 2026-12-09: la de Tauri guarda la carpeta solo cuando llega; la del ritmo pasó a `tests/interfaz/`, que se revisa con la configuración de la ventana (con JSX). `pnpm typecheck` pasa de nuevo.
+
+## T-244 — pnpm lint falla con 66 errores viejos
+Estado: hecho · Fecha: 2026-12-09 · Origen: T-238 · Tamaño: chico, sola
+Visto el 2026-12-09 al cerrar T-238: `pnpm lint` da 66 errores en archivos que T-238 no tocó (useDomNodeTextContent en `tools/recorrido.ts` y `extension/src/selector/index.ts`, noDescendingSpecificity en `movil/src/celular.css`, y otros). Revisar cada uno: cambiar innerText por textContent cambia qué texto se lee, no va a ciegas.
+Hecho el 2026-12-09: 63 de los errores eran solo finales de línea de Windows en la copia de trabajo (git los guarda bien); un `.gitattributes` fija LF para todo y CRLF para los scripts de Windows, sin cambiar el contenido de ningún archivo. Los otros 7, formato y orden de imports en pruebas. `innerText` queda donde se quiere el texto visible (las herramientas, la extensión y las pruebas e2e: el aviso se apagó ahí) y se arreglaron cuatro avisos chicos. `pnpm lint` pasa; quedan 47 avisos que no lo frenan: 45 de orden de reglas en el CSS (reordenarlas cambia qué estilo gana, no va a ciegas) y 2 en una prueba.
+
+## T-245 — Poner al día dos pruebas e2e desactualizadas
+Estado: hecho · Fecha: 2026-12-09 · Origen: DE-I3 · Tamaño: chico, sola
+Hecho el 2026-12-10: el inicio cuenta 6 secciones con la Tienda; el modelo elegido en el chat se recuerda hasta Nueva, que vuelve al preferido (D-326); la de T-229 ya reintentaba al borrar. Visto en la calidad de DE-I3 (2026-12-09), fallan igual sin ese cambio: `i1-esqueleto.spec.ts:63` espera 5 secciones en el inicio y hay 6; `i6-uso.spec.ts:95` espera que el modelo elegido en el chat quede en `ajustesIa` del proyecto, y desde D-326 vale solo para esa conversación. Además `tests/t229-modelo-preferido.test.ts` falla a veces al borrar su carpeta temporal (ENOTEMPTY).
+
+## T-246 — El enjambre usa lo medido desde 2 pasos
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-09 · Origen: Q-462
+D-328: lo medido vale desde 2 pasos por tamaño; los pasos que corren a la vez se miden repartiendo lo gastado; el enjambre dice cuánto pide y cuánto queda.
+Hecho el 2026-12-10: los pasos a la vez se reparten lo gastado según cuánto duró cada uno (de lo anotado salen 28 medidas en vez de 16); lo medido vale desde 2; el aviso del final dice «pide 26 % libre y quedan 13 %». Con tus números, pide libre chico 10 %, mediano 26 %, grande 36 %.
+
+## T-247 — La prueba del robot rompe la verificación de tipos
+Estado: hecho · Fecha: 2026-12-10 · Origen: R-196 · Tamaño: chico, sola
+Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-tarjeta.test.ts`, que importa `Tarjeta.tsx` desde la configuración de Node (TS6142, `--jsx` sin poner). La prueba pasa en Vitest; hay que sacar `robotDe` a un archivo `.ts` o mover la prueba a donde se revisa con JSX.
+Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.
+
+## T-248 — El porqué de una idea rechazada
+Estado: nueva · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
+Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; haría falta que pida el motivo en una línea (en Ideas y desde el celular), lo guarde en la idea y lo muestre debajo de «Rechazada», solo para lo que se rechace desde ahora; y que las rechazadas de más de un mes pasen a un grupo «Archivadas» plegado al final. Mediano, del frente Ideas; antes necesita dos decisiones tuyas: si el motivo es obligatorio u opcional, y si archivar es solo plegarlas (siguen en el archivo) o sacarlas de la lista.
+
+## T-249 — El avance solo espera la respuesta procesada
+Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
+Evaluada el 2026-12-11: chico, del frente Frentes. Lo que lee el avance solo ya distingue «sin responder» de «respondida sin procesar» (`estadoDe` en `core/pendientes.ts`); hace falta que un paso libere su Q-n recién con la respuesta procesada, con una prueba del caso Q-410. Puede ir directo a hacerse una vez aprobada.
+Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
+
+## T-250 — Lo citado a la vista en el celular
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-10 · Origen: T-222
+La pregunta en el celular muestra los sitios citados con su vista previa y las maquetas por su nombre, sin la miniatura (propuesta-lo-que-cita.md › Qué se muestra). En la PC ya está (PR-I2).
+Hecho el 2026-12-10 (PR-I3): en el celular, debajo de «Mostrar detalles», las maquetas citadas por su nombre y los sitios con la misma vista previa que la PC ya guardó; tocar un sitio lo abre en el navegador. App 0.9.0; se prueba en Q-482.
+
+## T-252 — Android en la Tienda de la PC
+Estado: hecho · Frente: Tienda · Fecha: 2026-12-10 · Origen: T-236
+Pedido del usuario el 2026-12-10: un proyecto publicó su app de Android (dejó su APK en .iridium/apk/) y no aparecía en la Tienda de la PC. Va en una sección Android de la misma Tienda, como «Archivada»: no se instala en la PC sino desde Apps del celular, y no sale a internet.
+Hecho el 2026-12-11: la Tienda de la PC muestra tus apps de Android archivadas, con su versión y su tamaño, también sin internet; probado en Q-485.
+
+## T-253 — El control marca dibujos con renglones desparejos
+Estado: hecho · Fecha: 2026-12-11 · Origen: R-199 · Tamaño: mediano, sola
+En R-199 el dibujo se veía roto y no era Iridium: la IA de ese proyecto escribió dentro de un marco renglones más anchos o más cortos que su borde (la letra y el alto de línea dibujan bien, comprobado). Pasa también en 6 documentos de este repo. Una regla del control (`core/control/dibujos.ts`): dentro de un marco ┌…┐, cada renglón tiene su borde derecho en la misma columna y el cierre └…┘ también; el aviso dice el renglón. El framework lo dice en «Los dibujos en texto», con su novedad (corregir los dibujos que marque), y se corrigen los de este repo.
+Hecho el 2026-12-11: el control marca el renglón de un dibujo cuyo borde derecho no cae en la columna de su marco (desde que el proyecto se pone al día con la novedad «Los dibujos en texto tienen el marco parejo»); el framework lo dice y se corrigieron los dibujos de este repo (9 documentos, no 6: la primera cuenta no veía los renglones más cortos).
+
+## T-254 — El enjambre toma los proyectos de una vez
+Estado: hecho · Frente: En paralelo · Fecha: 2026-12-11 · Origen: R-198
+Tu R-198: el enjambre tarda tanto en armarse que es más rápido tocar Continuar a mano en cada proyecto con el robot. En el registro del 2026-12-11: tomó Iridium a las 13:58 y el siguiente proyecto recién a las 14:11; en el medio, leer la lista de proyectos tardó de 5 a 10 s cada vez (D-270 lo había bajado) y después del commit esperó a que Iridium se actualice. Medir con el enjambre lanzado qué lo frena entre uno y otro (la lista, la reserva de uso, la actualización) y que tome de una vez todo lo que entra.
+Hecho el 2026-12-11: el cartel y cada vuelta del enjambre usan la lista de proyectos que Iridium ya tiene al día (antes la releían entera, de 5 a 20 s, dos veces por paso) y leen todos los proyectos a la vez; en una vuelta lee el uso una sola vez y no espera a que cada conversación arranque. El registro anota cuánto tardó cada vuelta y el cartel si pasa de 3 s. Se prueba en Q-492.
+
+## T-255 — La revisión no pide pasos a un frente descartado
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-11 · Origen: T-249
+La revisión del avance solo del 2026-12-11 recibió «Pantallas por hito» como frente sin nada por hacer, aunque está descartado (D-331): `estadoDe` en `app/mapa.ts` lee «descartado» como «otro» y `revisionDe` lo suma a `sinPasos`. Un frente descartado, como uno hecho, no tiene que pedir pasos. Arreglo acotado con su prueba.
+Hecho el 2026-12-11: la revisión del avance solo ya no le pide pasos a un frente descartado (prueba `t255-revision-descartado.test.ts`).
+
+## T-256 — Leer otra conversación mientras la IA trabaja
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
+Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las otras en gris. Que se puedan abrir para leer, sin cortar ni cambiar la que trabaja: una vista de solo lectura con «Volver a la que trabaja», y escribir ahí espera a que termine (o empieza una nueva al terminar). Hoy `elegir` cambia la sesión del proyecto, por eso se frena.
+
+## T-257 — publicar iridium android en la tienda de iridium, en publico
+Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
+Evaluada el 2026-12-13: es de la Tienda y va después de construir lo público (T-237, D-338), que ya sube APK, los repasa y los manda al celular de otra PC. Falta que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (hoy se publica solo en los datos de Iridium, no en `.iridium/apk/`): chico y solo; publicarla pública (Hacer pública, que crea el repo la primera vez) la hacés vos.
+
+## T-258 — Lanzar el enjambre se salta los frenos redundantes
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-13
+Una lanzada del 2026-12-13 no tomó nada: 7 cosas y el 100 % del período libre. Lanzar el enjambre es decir «tomá todo», así que los frenos que solo cuidan que no te pises con la IA no deberían frenarlo; los que evitan que dos IA se pisen, sí. (1) «Lo usaste en los últimos 10 minutos» (`usadoEnIridium`, dos proyectos): al lanzar no cuenta, y contestar Q-n ya marcaba el proyecto como usado y bloqueaba justo lo recién preparado. Solo frena un chat tuyo trabajando ahí (`enMarcha`); si volvés a tocar el proyecto después de lanzar, desde ahí lo suelta. (2) «Su frente ya tiene una copia en paralelo abierta» (`copia-abierta`: Paridad, En paralelo, Mascotas): si esa copia está quieta, sin IA trabajando, el paso sigue dentro de esa misma copia en vez de esperar; frena solo si una IA trabaja ahí o si choca. Ver si eran copias viejas sin cerrar. (3) «El avance solo está apagado ahí» (MI PC): se respeta; a lo sumo, una casilla en el cartel «incluir los apagados esta vez». Se mantienen: chocar con otro frente, cambios sin guardar, una IA ya trabajando y el uso que queda.
+Hecho el 2026-12-13: al lanzar, «lo usaste hace poco» cuenta solo si tocaste el proyecto después; tu chat trabajando ahí sigue frenando. El frente con su copia abierta y quieta sigue su paso en esa copia; con su IA trabajando, o el que choca con ella, espera. El apagado se respeta (sin la casilla: no hizo falta). Las tres copias del freno eran una sola: la de Paridad del 2026-12-08, que no se puede juntar porque choca con `dev`. Se prueba en Q-493.
+
+## T-259 — Maquetas vivas con color desde el hito de UX
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-13 · Origen: D-340
+El framework: referencias 04 y 06, la dirección provisional al empezar la UX, las estructuras para elegir lado a lado, su novedad y el control, en el mismo cambio (D-086).
+
+## T-260 — Una papelera para las maquetas viejas
+Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papelera de Diseño y se borran al mes; se pueden recuperar mientras tanto.
+
+## T-261 — Elegir entre opciones creativas en Diseño
+Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
+
+## T-262 — El evaluador aparte antes de tu Bandeja
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
+Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). Falta mostrarlo en el celular.

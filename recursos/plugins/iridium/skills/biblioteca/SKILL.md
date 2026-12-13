@@ -12,6 +12,7 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 ## Recetas
 - `recetas/pruebas-sin-ventanas.md`: mientras corren las pruebas no aparece ninguna ventana ni consola, no se roba el foco ni suena nada. Todos los proyectos · escritorio, página.
 - `recetas/actualizacion-en-esta-pc.md`: toda app de escritorio se usa instalada y se pone al día sola en la PC de su código; abierta, avisa «Versión nueva lista» y entra al cerrarla. Siempre, desde que hay algo para usar. App, herramienta, juego · escritorio.
+- `recetas/apk-al-celular.md`: la app de Android de un proyecto llega al celular desde Iridium, por la Wi-Fi de la casa: en Apps del celular, Instalar, Actualizar o Abrir, sin tiendas ni internet. Desde que arma un APK. App, herramienta, juego · celular.
 - `recetas/actualizacion-sola.md`: sobre la anterior, la app se pone al día también en otras PC desde sus versiones publicadas; solo si el usuario la pide. App, herramienta · escritorio.
 
 ## Diseño
@@ -40,7 +41,7 @@ Un archivo `.md` en la carpeta de su área (`recetas/`, `diseno/`, `desarrollo/`
 ```
 
 - **Clase:** `receta` (lleva `## Cómo se prueba`), `guía`, `catálogo` o `fuentes`.
-- **Para:** `todos`, o los tipos de proyecto separados por comas (`app`, `herramienta`, `juego`); después de ` · `, cómo corre (`escritorio`, `página`, `consola`, con una aclaración entre paréntesis si hace falta).
+- **Para:** `todos`, o los tipos de proyecto separados por comas (`app`, `herramienta`, `juego`); después de ` · `, cómo corre (`escritorio`, `página`, `consola`, `celular`, con una aclaración entre paréntesis si hace falta).
 - **Se aplica:** cuándo se lee; si es solo a pedido, lo dice.
 - **Fuente:** `propia`, con la `D-n` o el spike que la probó; o lo de afuera con su enlace y su licencia, en nuestras palabras, nunca copiado.
 - **Revisada:** la fecha en que se comprobó que sigue valiendo. Una de afuera con más de un año se vuelve a revisar.

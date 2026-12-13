@@ -2,6 +2,7 @@
 // (`docs/README.md` con `**Framework:**`); en los demás devuelve null. Nunca escribe nada.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { ARCHIVO_APK, CARPETA_APK } from '../core/apk-proyecto'
 import { RUTA_BIBLIOTECA_EN_REPO } from '../core/biblioteca'
 import { type ArchivosControl, type Aviso, correrControl, tieneFramework } from '../core/control'
 import type { ArchivoLeido } from '../core/control/tipos'
@@ -76,7 +77,32 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     ficha: await textoSiExiste(join(ruta, '.proyecto.json')),
     biblioteca: await leerBiblioteca(ruta),
     plugins: (await leerFichas(ruta)).map((f) => ({ carpeta: f.carpeta, texto: f.texto })),
+    apk: await leerCarpetaApk(ruta),
+    evidencia: await archivosDe(join(docs, 'evidencia'), 'evidencia'),
   }
+}
+
+/** Todos los archivos de una carpeta, relativos con `/` y con `prefijo` adelante (`evidencia/PR-I4/a.png`). */
+async function archivosDe(carpeta: string, prefijo: string): Promise<Set<string>> {
+  const r = new Set<string>()
+  for (const e of await entradas(carpeta)) {
+    if (e.isDirectory())
+      for (const x of await archivosDe(join(carpeta, e.name), `${prefijo}/${e.name}`)) r.add(x)
+    else if (e.isFile()) r.add(`${prefijo}/${e.name}`)
+  }
+  return r
+}
+
+/** `.iridium/apk/` del proyecto (T-236): `apk.json` y lo que hay al lado; null si no tiene la carpeta. */
+async function leerCarpetaApk(ruta: string): Promise<NonNullable<ArchivosControl['apk']> | null> {
+  const carpeta = join(ruta, ...CARPETA_APK.split('/'))
+  let nombres: string[]
+  try {
+    nombres = (await readdir(carpeta, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name)
+  } catch {
+    return null
+  }
+  return { texto: await textoSiExiste(join(carpeta, ARCHIVO_APK)), archivos: nombres }
 }
 
 /** La biblioteca de Iridium, si el proyecto la trae (solo el repo de Iridium, D-228); null en los demás. */
@@ -88,8 +114,14 @@ async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl
   return { indice, entradas: entradasLeidas }
 }
 
-/** Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). */
-export async function controlarProyecto(ruta: string): Promise<Aviso[] | null> {
+/**
+ * Los avisos del control, o null si el proyecto no pasó al framework (ahí no corre). En una copia en paralelo, `copia`
+ * dice su frente y lo que cambió (Q-465).
+ */
+export async function controlarProyecto(
+  ruta: string,
+  copia?: ArchivosControl['copia'],
+): Promise<Aviso[] | null> {
   if (!tieneFramework(await textoSiExiste(join(ruta, 'docs', 'README.md')))) return null
-  return correrControl(await leerArchivosControl(ruta))
+  return correrControl({ ...(await leerArchivosControl(ruta)), copia: copia ?? null })
 }

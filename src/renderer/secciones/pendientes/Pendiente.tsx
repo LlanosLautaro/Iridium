@@ -1,7 +1,8 @@
 // Un pendiente de W-5 con las piezas (DI-I3, tanda 6; `docs/diseno/pantallas/bandeja.html`): código, tipo y si frena
 // como Señales; la pregunta, que se pliega desde su título (R-39; abierta salvo que el usuario la haya plegado, R-104); y el formulario para responder (H-10: opciones, Otro
-// y nota; H-11 y W-6: una fila por casilla con su nota). El contexto y lo que cita van plegados en «Mostrar detalles»
-// (Q-62). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
+// y nota; H-11 y W-6: una fila por casilla con su nota). Arriba, «Qué se decide» (D-325), y cada opción con lo que cambia;
+// el contexto y lo que cita van plegados en «Mostrar detalles» (Q-62), lo citado en una línea por cita; lo que se mira
+// (maquetas, diagramas y sitios), a la vista debajo (T-222, `Citado.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
 import { type ClipboardEvent, type MouseEvent, useId, useRef, useState } from 'react'
 import {
@@ -19,6 +20,9 @@ import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
+import { LoCitado } from './Citado'
+import { LoComprobado } from './Comprobado'
+import { claseDelTipo } from './filtros'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
@@ -60,60 +64,40 @@ export function alTocarEnlace(e: MouseEvent, abrirDoc: (d: Destino) => void): vo
 }
 
 /**
- * El texto de una cita (Texto de documento, PZ-12), entero: «Mostrar detalles» ya es el único desplegar (R-126); antes
- * cada cita largo pedía además su «Mostrar todo».
+ * Lo citado, en una línea por cita (D-325): su código o su documento, el nombre de la sección y **Ver**, que la abre en
+ * el panel. Nada se despliega ahí: la `D-n` con todos sus campos tapaba la pregunta (R-188).
  */
-function TextoCita({ html }: { html: string }) {
-  return (
-    <div
-      className="texto-doc conversacion texto-cita"
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  )
-}
-
 function Cita({ c, abrirDoc }: { c: CitaVista; abrirDoc: (d: Destino) => void }) {
   if (c.tipo === 'falta')
     return (
-      <div className="cita falta">
-        <div className="cab-cita">
-          <span className="ref">{c.etiqueta}</span>
-        </div>
+      <div className="cab-cita falta">
+        <span className="ref">{c.etiqueta}</span>
         <span className="senal">
           <Icono nombre="busca" />
           No se encontró la sección: puede que haya cambiado de nombre.
         </span>
       </div>
     )
-  const ver = (
-    <button
-      type="button"
-      className="boton sin-fondo chico ver-cita"
-      onClick={() => abrirDoc({ documento: c.ruta, ancla: c.tipo === 'seccion' ? c.ancla : '' })}
-    >
-      Ver entero
-    </button>
-  )
-  if (c.tipo === 'documento')
-    return (
-      <div className="cita">
-        <div className="cab-cita">
-          <span className="ref">{c.etiqueta}</span>
-          {ver}
-        </div>
-      </div>
-    )
   // El nombre de la sección, sin el código que ya dice la etiqueta.
-  const nombre = c.titulo.replace(/^[A-Z]{1,4}-?\d{1,4}\s*[—–:-]\s*/, '')
+  const nombre =
+    c.tipo === 'seccion' && !c.etiqueta.endsWith(c.titulo)
+      ? c.titulo.replace(/^[A-Z]{1,4}-?\d{1,4}\s*[—–:-]\s*/, '')
+      : ''
   return (
-    <div className="cita">
-      <div className="cab-cita">
-        <span className="ref">{c.etiqueta}</span>
-        {nombre !== '' && !c.etiqueta.endsWith(c.titulo) && <span className="nombre">{nombre}</span>}
-        {ver}
-      </div>
-      {c.html !== '' && <TextoCita html={c.html} />}
+    <div className="cab-cita">
+      <span className="ref">{c.etiqueta}</span>
+      {nombre !== '' && (
+        <span className="nombre" title={nombre}>
+          {nombre}
+        </span>
+      )}
+      <button
+        type="button"
+        className="boton sin-fondo chico ver-cita"
+        onClick={() => abrirDoc({ documento: c.ruta, ancla: c.tipo === 'seccion' ? c.ancla : '' })}
+      >
+        Ver
+      </button>
     </div>
   )
 }
@@ -218,7 +202,11 @@ function Formulario({
               />
             </span>
             <span className="letra-q">{o.letra})</span>
-            <span className="texto-opcion">{o.texto}</span>
+            {/* Lo que cambia va debajo del texto, en gris (D-325); la recomendada, al lado, como siempre. */}
+            <span className="texto-opcion">
+              <span>{o.texto}</span>
+              {o.cambia && <span className="cambia">{o.cambia}</span>}
+            </span>
             {o.recomendada && (
               <span className="senal recomendada">
                 <Icono nombre="estrella" />
@@ -314,7 +302,10 @@ function Resumen({ p }: { p: PendienteVista }) {
       {elegida && (
         <span className="r">
           <b>{elegida.letra})</b>
-          {elegida.texto}
+          <span>
+            {elegida.texto}
+            {elegida.cambia && <span className="cambia">{elegida.cambia}</span>}
+          </span>
         </span>
       )}
       {b.opcion === OTRO && (
@@ -506,7 +497,7 @@ export function Pendiente({
     >
       <div className="cab-q">
         <span className="cuenta">{p.codigo}</span>
-        <span className="senal">{p.tipo}</span>
+        <span className={`senal ${claseDelTipo(p.tipo)}`}>{p.tipo}</span>
         {frena && (
           <span className="senal ambar">
             <Icono nombre="espera" />
@@ -562,6 +553,15 @@ export function Pendiente({
             if (!guardando && puedeEnviar(b, p)) void enviar()
           }}
         >
+          {p.decideHtml !== '' && (
+            <div className="decide">
+              <span className="rotulo">Qué se decide</span>
+              <p
+                // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML armado por el proceso principal con markdown-it sin HTML crudo (D-027).
+                dangerouslySetInnerHTML={{ __html: p.decideHtml }}
+              />
+            </div>
+          )}
           {hayDetalles && (
             <button
               type="button"
@@ -582,9 +582,20 @@ export function Pendiente({
                   dangerouslySetInnerHTML={{ __html: p.contextoHtml }}
                 />
               )}
-              {p.citas.map((c) => (
-                <Cita key={c.etiqueta} c={c} abrirDoc={abrirDoc} />
-              ))}
+              {p.citas.length > 0 && (
+                <div className="citas-linea">
+                  {p.citas.map((c) => (
+                    <Cita key={c.etiqueta} c={c} abrirDoc={abrirDoc} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+          <LoCitado ruta={ruta} citado={p.citado} abrirDoc={abrirDoc} />
+          <LoComprobado comprobado={p.comprobado} abrirDoc={abrirDoc} />
+          {p.comprobado && !p.comprobado.falta && p.puntos.length > 0 && (
+            <div className="cab-citado te-toca">
+              <span className="que">Lo que te toca a ti</span>
             </div>
           )}
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}

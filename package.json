@@ -2,6 +2,9 @@
   "name": "iridium",
   "version": "1.11.0",
   "private": true,
+  "iridium": {
+    "tienda": "LlanosLautaro/iridium-tienda"
+  },
   "description": "Iridium: plataforma de desarrollo personal donde el usuario dirige con sus ideas y la IA desarrolla.",
   "main": "out/main/index.js",
   "type": "module",
@@ -31,6 +34,7 @@
     "@openai/codex": "0.173.0",
     "electron-updater": "6.8.12",
     "markdown-it": "15.0.3",
+    "mermaid": "11.17.2",
     "node-pty": "1.1.0",
     "qrcode-generator": "2.0.4",
     "zod": "4.6.7"

@@ -77,6 +77,7 @@
   - [x] Ver que la IA anota con el conector en una conversación (Q-426)
 - [x] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, PL-I8, D-306)
   - [x] Probar que Codex sabe lo mismo que Claude (Q-441)
+- [ ] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, grande, sola)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; va con el diseño de Iridium, T-218, cuando lo arranques)
 - [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)

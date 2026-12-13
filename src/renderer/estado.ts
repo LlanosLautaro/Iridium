@@ -20,7 +20,9 @@ import {
   type EstadoArranque,
   type EstadoMotor,
   type EstadoTema,
+  esDeGrabada,
   type FichaSesion,
+  IA_PREFERIDA_INICIAL,
   type ListaProyectos,
   type PendientesProyecto,
   type PendienteVista,
@@ -377,7 +379,20 @@ function citarEnNueva(s: EstadoApp, ruta: string, cita: Cita): void {
   s.cambiarSkills({ enviados: [...s.skills.enviados.filter((r) => r !== ruta), ruta] })
   s.abrirProyecto(ruta)
   s.cambiarVista(ruta, { enBlanco: true })
+  volverAlPreferido(s, ruta)
   s.citar(ruta, cita)
+}
+
+/**
+ * Una conversación nueva vuelve al modelo preferido (T-229, R-184): lo elegido en el chat del proyecto valía para la
+ * anterior. La versión grabada de la demo (DE-I2) queda: la pone y la saca la demo.
+ */
+export function volverAlPreferido(s: EstadoApp, ruta: string): void {
+  const todos = s.preferencias.ajustesIa
+  const actual = todos[ruta]
+  if (!actual || esDeGrabada(actual.modelo)) return
+  const { [ruta]: _, ...otros } = todos
+  s.guardarPreferencias({ ajustesIa: otros })
 }
 
 export const usarEstado = create<EstadoApp>((set, get) => ({
@@ -397,6 +412,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     temaPropio: false,
     pestanas: [],
     ajustesIa: {},
+    iaPreferida: IA_PREFERIDA_INICIAL,
     filtrosBandeja: {},
     qPlegadas: {},
     abierto: null,

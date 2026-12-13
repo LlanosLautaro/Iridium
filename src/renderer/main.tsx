@@ -20,7 +20,11 @@ import './estilos/ideas-proyecto.css'
 import './estilos/diseno.css'
 import './estilos/consolas.css'
 import { App } from './App'
+import { vigilarDiagramas } from './ui/diagramas'
 import { FallaPantalla } from './ui/FallaPantalla'
+
+// Los bloques de Mermaid se ven dibujados en toda la ventana (R-191).
+vigilarDiagramas()
 
 const raiz = document.getElementById('raiz')
 if (raiz)

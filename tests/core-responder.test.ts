@@ -24,6 +24,8 @@ describe('partesDelContexto', () => {
     expect(partesDelContexto(contexto)).toEqual({
       texto: 'instalá la última versión (`scripts.md` › Instalar).',
       puntos: ['Abre la app sin errores', 'Clasifica en Pendientes'],
+      decide: '',
+      comprobado: '',
     })
   })
 
@@ -37,6 +39,8 @@ describe('partesDelContexto', () => {
     expect(partesDelContexto(contexto)).toEqual({
       texto: 'R-I1.',
       puntos: ['Apretá `F8` → aviso.', 'Clic → tarjeta.'],
+      decide: '',
+      comprobado: '',
     })
   })
 
@@ -44,6 +48,23 @@ describe('partesDelContexto', () => {
     expect(partesDelContexto('D-32 (miniaturas), `04-ux.md` › W-14.')).toEqual({
       texto: 'D-32 (miniaturas), `04-ux.md` › W-14.',
       puntos: [],
+      decide: '',
+      comprobado: '',
+    })
+  })
+
+  it('saca «Qué se decide» (D-325), también si sigue en la línea de abajo, y deja el contexto', () => {
+    const contexto = [
+      'Tipo: decisión · frena',
+      'Decide: si importar tarjetas entra en la primera versión.',
+      'Lo demás ya lo elegiste (D-29).',
+      'Contexto: la definición está en `modulos/alfa/definicion.md`.',
+    ].join('\n')
+    expect(partesDelContexto(contexto)).toEqual({
+      texto: 'la definición está en `modulos/alfa/definicion.md`.',
+      puntos: [],
+      decide: 'si importar tarjetas entra en la primera versión. Lo demás ya lo elegiste (D-29).',
+      comprobado: '',
     })
   })
 })

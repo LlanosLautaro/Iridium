@@ -21,7 +21,9 @@ import {
   type EstadoMotor,
   esDeCodex,
   esDeGrabada,
+  esfuerzoPreferido,
   type FichaSesion,
+  type IaPreferida,
   type PedidoSeguir,
   type PreguntaNueva,
 } from '../../compartido/puente'
@@ -87,6 +89,11 @@ export interface DependenciasConversacion {
   loQueEspera?: (ruta: string) => Promise<LoQueEspera | null>
   /** El modelo y el esfuerzo que eligió el proyecto (C-58). Sin esto, los de Claude Code. */
   ajuste?: (ruta: string) => Promise<AjusteIa>
+  /**
+   * La IA y los modelos preferidos (T-229): el avance solo trabaja con el esfuerzo preferido de su modelo y, si va con
+   * Claude, con el modelo preferido de Claude, nunca con lo elegido en el chat del proyecto. Sin esto, los de Claude Code.
+   */
+  preferida?: () => Promise<IaPreferida>
   /** El tono de la IA en Iridium (AJ-3, D-065), igual para todos los proyectos. Sin esto, el de Claude Code. */
   tono?: () => Promise<string | null>
   /** Los conectores apagados en Iridium (Capacidades, D-189 › 2): las sesiones nuevas no los cargan. */
@@ -505,23 +512,42 @@ export class Conversaciones {
     ruta: string,
     id: string,
   ): Promise<{ conversacion: ConversacionGuardada; copia: { nombre: string; carpeta: string } } | null> {
-    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? []) {
-      const lista = await this.d.motor.conversaciones(copia.carpeta).catch(() => [])
+    for (const { copia, lista } of await this.deCopias(ruta)) {
       const conversacion = lista.find((c) => c.id === id)
       if (conversacion) return { conversacion, copia }
     }
     return null
   }
 
+  /**
+   * Las conversaciones de cada copia terminada del proyecto, todas a la vez (R-197): Codex tarda más de medio
+   * segundo por carpeta, así que una tras otra la lista de un proyecto con varias copias tardaba segundos.
+   */
+  private async deCopias(
+    ruta: string,
+  ): Promise<{ copia: { nombre: string; carpeta: string }; lista: ConversacionGuardada[] }[]> {
+    const copias = (await this.d.terminadas?.(ruta).catch(() => [])) ?? []
+    return Promise.all(
+      copias.map(async (copia) => ({
+        copia,
+        lista: await this.d.motor.conversaciones(copia.carpeta).catch(() => []),
+      })),
+    )
+  }
+
   /** Las conversaciones guardadas del proyecto, la más nueva primero, con su título y de dónde vienen (H-17). */
   async lista(ruta: string): Promise<ConversacionAnterior[]> {
-    const guardadas: (ConversacionGuardada & { paralelo?: string })[] =
-      await this.d.motor.conversaciones(ruta)
-    // Las de las copias en paralelo terminadas, marcadas con su frente (PA-9).
-    for (const copia of (await this.d.terminadas?.(ruta).catch(() => [])) ?? [])
-      for (const c of await this.d.motor.conversaciones(copia.carpeta).catch(() => []))
+    // Las del proyecto y las de sus copias en paralelo terminadas, marcadas con su frente (PA-9), a la vez (R-197).
+    const [propias, deCopias] = await Promise.all([this.d.motor.conversaciones(ruta), this.deCopias(ruta)])
+    const guardadas: (ConversacionGuardada & { paralelo?: string })[] = [...propias]
+    for (const { copia, lista } of deCopias)
+      for (const c of lista)
         if (!guardadas.some((g) => g.id === c.id)) guardadas.push({ ...c, paralelo: copia.nombre })
     guardadas.sort((a, b) => b.modificada - a.modificada)
+    // Las que trabajan ahora, en esta carpeta o en otra (R-194): la lista las marca.
+    const trabajan = new Set(
+      [...this.proyectos.values()].filter((p) => p.id && this.trabajando(p)).map((p) => p.id as string),
+    )
     return Promise.all(
       guardadas.map(async (c) => {
         const r = await this.d.registro.de(c.id)
@@ -533,6 +559,7 @@ export class Conversaciones {
           // La empezó Iridium solo: el avance solo o el arranque del período (Q-354).
           sola: r?.empezadaEn === 'iridium' && r.arranque != null,
           ...(c.paralelo ? { paralelo: c.paralelo } : {}),
+          ...(trabajan.has(c.id) ? { trabajando: true } : {}),
         }
       }),
     )
@@ -761,16 +788,22 @@ export class Conversaciones {
           .filter(Boolean)
           .join(' ') || null
       const elegido = (await this.d.ajuste?.(ruta).catch(() => null)) ?? SIN_AJUSTE
-      // El avance solo trabaja con su modelo (D-252), con el esfuerzo del proyecto si es el mismo; sin él, con Claude no
-      // abre Codex aunque el proyecto tenga un modelo de Codex (D-244).
-      const ajuste = p.modeloAvance
-        ? {
-            modelo: p.modeloAvance,
-            esfuerzo: elegido.modelo === p.modeloAvance ? elegido.esfuerzo : null,
-          }
-        : p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
-          ? SIN_AJUSTE
-          : elegido
+      // El avance solo trabaja con su modelo (D-252) y el esfuerzo preferido de ese modelo; sin él (va con Claude), con
+      // el preferido de Claude (T-229): lo elegido en el chat del proyecto vale solo para esa conversación (R-184).
+      const preferida = p.avance ? await this.d.preferida?.().catch(() => null) : null
+      const ajuste = !p.avance
+        ? elegido
+        : p.modeloAvance
+          ? {
+              modelo: p.modeloAvance,
+              esfuerzo: preferida ? esfuerzoPreferido(preferida, p.modeloAvance) : null,
+            }
+          : p.iaAvance === 'claude' && preferida
+            ? preferida.claude
+            : // Sin el preferido (las pruebas viejas): el del proyecto, y con Claude nunca uno de Codex (D-244).
+              p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
+              ? SIN_AJUSTE
+              : elegido
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
@@ -866,6 +899,16 @@ export class Conversaciones {
     return [...this.proyectos.values()]
       .filter((p) => this.trabajando(p) && p.pasoAvance !== null)
       .map((p) => ({ proyecto: this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta, paso: p.pasoAvance ?? '' }))
+  }
+
+  /**
+   * Las IA tuyas que trabajan ahora (la tarjeta dice «Trabajando»), sin los pasos del avance solo: el proyecto de cada
+   * una, el de la carpeta o el de su copia en paralelo. Para el celular (T-240).
+   */
+  trabajandoTuyas(): string[] {
+    return [...this.proyectos.values()]
+      .filter((p) => this.trabajando(p) && p.pasoAvance === null)
+      .map((p) => this.d.proyectoDeCopia?.(p.ruta) ?? p.ruta)
   }
 
   /** Cuántas trabajan o esperan lo que dejaron de fondo (apagar al terminar, T-134). */

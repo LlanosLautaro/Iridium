@@ -65,10 +65,11 @@ export function motivoAlGuardar(error: string): string {
   if (/index\.lock/i.test(error))
     return 'Otro programa está usando git en este proyecto (quizás la IA): prueba de nuevo en un momento.'
   if (/nothing to commit|no changes added/i.test(error)) return 'No hay cambios para guardar.'
-  return (
+  // Los avisos de git («warning: … LF will be replaced by CRLF») no son el error: antes tapaban la causa en el registro.
+  const causa =
     error
-      .trim()
-      .split('\n')[0]
-      ?.replace(/^(fatal|error): /i, '') || 'No se pudo hacer el commit.'
-  )
+      .split('\n')
+      .map((l) => l.trim())
+      .find((l) => l !== '' && !/^(warning|hint): /i.test(l)) ?? ''
+  return causa.replace(/^(fatal|error): /i, '') || 'No se pudo hacer el commit.'
 }

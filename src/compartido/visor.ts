@@ -8,6 +8,10 @@ export interface OpcionPregunta {
   letra: string
   texto: string
   recomendada: boolean
+  /**
+   * Lo que cambia si se elige (D-325): lo que va después de la raya, `A) Espera — sigo con la UX`. Sin raya, no está.
+   */
+  cambia?: string
 }
 
 export interface ImagenRespuesta {

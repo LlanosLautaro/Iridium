@@ -15,6 +15,17 @@ describe('por qué no tomó (R-182)', () => {
         null,
       ),
     ).toBe('Alfa: lo estás usando y su carpeta no se toca; Beta, Gamma y Delta: lo suyo ya se tomó hace poco')
+    // Lo que no entra en el uso dice cuánto pide y cuánto queda (D-328), de a uno.
+    expect(
+      porQueNoTomo(
+        [
+          { nombre: 'Alfa', motivo: 'uso', detalle: 'pide 26 % libre y quedan 13 %' },
+          { nombre: 'Beta', motivo: 'uso' },
+          { nombre: 'Gamma', motivo: 'uso' },
+        ],
+        null,
+      ),
+    ).toBe('Alfa: pide 26 % libre y quedan 13 %; Beta y Gamma: lo suyo no entra en el uso que queda')
     expect(porQueNoTomo([], 'sin-sesion')).toBe('Claude Code no tiene la sesión iniciada')
     expect(porQueNoTomo([], null)).toBe('')
   })

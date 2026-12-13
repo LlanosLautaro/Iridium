@@ -3,8 +3,8 @@
 // trabado), el último commit de un proyecto y el armado escondido, con su log y su marca de fin en `armados/`.
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, open, readFile, rm, stat, writeFile } from 'node:fs/promises'
-import { basename, dirname, join } from 'node:path'
+import { lstat, mkdir, open, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { basename, dirname, join, relative } from 'node:path'
 import { z } from 'zod'
 import { escribirAtomico, leerDatos } from './escritura'
 
@@ -16,10 +16,17 @@ const Ultimo = z.object({
   motivo: z.string().optional(),
   /** Se cortó sin que fuera culpa del script (la PC se apagó a mitad): se vuelve a intentar una vez. */
   reintentar: z.boolean().optional(),
+  /** Se armó en la copia aparte (T-238): si falló, ese commit se vuelve a intentar en la carpeta del proyecto. */
+  enCopia: z.boolean().optional(),
 })
 export type UltimoArmado = z.infer<typeof Ultimo>
 
-const EnCurso = z.object({ pid: z.number().int(), desde: z.number(), commit: z.string().nullable() })
+const EnCurso = z.object({
+  pid: z.number().int(),
+  desde: z.number(),
+  commit: z.string().nullable(),
+  enCopia: z.boolean().optional(),
+})
 export type ArmadoEnCurso = z.infer<typeof EnCurso>
 
 const Proyecto = z.object({
@@ -80,7 +87,9 @@ export function carpetaDeArmado(datos: string, ruta: string): string {
 }
 
 export const LOG_ARMADO = 'armado.log'
-const FIN = 'fin'
+/** La marca de fin: `ok` o `falla`; se borra al empezar y se escribe al terminar. */
+export const FIN_ARMADO = 'fin'
+const FIN = FIN_ARMADO
 const LANZADOR = 'armar.cmd'
 const COMANDO = 'comando.cmd'
 
@@ -129,6 +138,62 @@ export async function gitDeArmado(
   const [commit = '', segundos = ''] = ultimo.split('\n')
   const estado = await correr('git', ['--no-pager', 'status', '--porcelain', '--untracked-files=no'], ruta)
   return { commit, fecha: Number(segundos) * 1000, limpio: estado === '' }
+}
+
+/** La copia aparte donde se arma el último commit (T-238), dentro de la carpeta del armado. */
+export const COPIA_ARMADO = 'copia'
+
+function git(args: string[], cwd?: string): Promise<void> {
+  return new Promise((listo, fallo) =>
+    execFile(
+      'git',
+      args,
+      { cwd, encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } },
+      (e, _salida, error) => (e ? fallo(new Error(String(error || e.message).trim())) : listo()),
+    ),
+  )
+}
+
+/** Si existe (sin seguir un enlace). */
+async function hay(ruta: string): Promise<boolean> {
+  return lstat(ruta).then(
+    () => true,
+    () => false,
+  )
+}
+
+/**
+ * Deja en `copia` el `commit` del repositorio de `ruta`, sin tocarlo (T-238): un clon que comparte sus objetos
+ * (`--shared`, sin copiar la historia) y se pone en ese commit, sin lo que haya a medio cambiar en el proyecto. Lo
+ * ignorado de una vez anterior (lo armado) queda, para que el armado siguiente sea más corto. Las dependencias no
+ * están en git: cada `node_modules` del proyecto (el de la raíz y el de la carpeta donde se arma) se enlaza en la
+ * copia, sin copiarlo. Devuelve la carpeta de la copia donde corre el armado.
+ */
+export async function prepararCopia(
+  ruta: string,
+  copia: string,
+  commit: string,
+  cwd: string,
+): Promise<string> {
+  if (!(await hay(join(copia, '.git')))) {
+    // A medio hacer: se empieza de nuevo. `rm` no entra en un enlace a `node_modules`: lo borra a él solo.
+    await rm(copia, { recursive: true, force: true })
+    await mkdir(dirname(copia), { recursive: true })
+    await git(['clone', '--shared', '--no-checkout', '--quiet', ruta, copia])
+  }
+  await git(['-c', 'advice.detachedHead=false', 'checkout', '--force', '--quiet', '--detach', commit], copia)
+  await git(['clean', '-fdq'], copia)
+  const dentro = relative(ruta, cwd)
+  const enCopia = join(copia, dentro)
+  for (const d of new Set(['', dentro])) {
+    const origen = join(ruta, d, 'node_modules')
+    const destino = join(copia, d, 'node_modules')
+    if ((await hay(origen)) && !(await hay(destino))) {
+      await mkdir(dirname(destino), { recursive: true })
+      await symlink(origen, destino, 'junction')
+    }
+  }
+  return enCopia
 }
 
 /**
@@ -200,6 +265,66 @@ export async function finDeArmado(carpeta: string): Promise<'ok' | 'falla' | nul
   const t = await readFile(join(carpeta, FIN), 'utf8').catch(() => null)
   if (t === null) return null
   return t.trim() === 'ok' ? 'ok' : 'falla'
+}
+
+const SEGUIR = 'seguir.ps1'
+
+/**
+ * Lo que corre la consola que sigue un armado (R-190): muestra `armado.log` desde el principio y, con `-Esperar`, lo
+ * que se va sumando hasta que aparece la marca de fin; termina con el resultado (sale con 1 si falló). Lee el log sin
+ * trabarlo: el armado sigue escribiendo.
+ */
+const SCRIPT_SEGUIR = [
+  'param([string]$Log, [string]$Fin, [switch]$Esperar)',
+  '$utf8 = New-Object System.Text.UTF8Encoding $false',
+  '[Console]::OutputEncoding = $utf8',
+  '$dec = $utf8.GetDecoder()',
+  '$pos = 0',
+  'while ($true) {',
+  '  $termino = Test-Path -LiteralPath $Fin',
+  '  if (Test-Path -LiteralPath $Log) {',
+  "    $f = [IO.File]::Open($Log, 'Open', 'Read', 'ReadWrite, Delete')",
+  '    try {',
+  '      if ($f.Length -gt $pos) {',
+  '        $f.Position = $pos',
+  '        $b = New-Object byte[] ($f.Length - $pos)',
+  '        $n = $f.Read($b, 0, $b.Length)',
+  '        $pos += $n',
+  '        $c = New-Object char[] ($dec.GetCharCount($b, 0, $n))',
+  '        [void]$dec.GetChars($b, 0, $n, $c, 0)',
+  '        [Console]::Out.Write($c)',
+  '      }',
+  '    } finally { $f.Close() }',
+  '  }',
+  '  if ($termino -or -not $Esperar) { break }',
+  '  Start-Sleep -Milliseconds 400',
+  '}',
+  "$r = if (Test-Path -LiteralPath $Fin) { (Get-Content -LiteralPath $Fin -Raw).Trim() } else { '' }",
+  "Write-Host ''",
+  "if ($r -eq 'ok') { Write-Host 'Listo: terminó de armarse.' -ForegroundColor Green; exit 0 }",
+  "if ($r -eq '') { Write-Host 'El armado se cortó antes de terminar.' -ForegroundColor Yellow; exit 1 }",
+  "Write-Host 'No se pudo armar: lo de arriba dice por qué.' -ForegroundColor Red",
+  'exit 1',
+  '',
+].join('\r\n')
+
+/**
+ * La línea para la consola de adentro que sigue el armado de un proyecto (R-190), o null si nunca se armó (no hay
+ * log). `esperar`: se está armando ahora, sigue hasta el final; si no, muestra el último y termina.
+ */
+export async function comandoSeguirArmado(carpeta: string, esperar: boolean): Promise<string | null> {
+  const log = join(carpeta, LOG_ARMADO)
+  if ((await fechaDe(log)) === null) return null
+  const script = join(carpeta, SEGUIR)
+  // Con BOM: Windows PowerShell lee así los acentos de los mensajes.
+  await writeFile(script, `﻿${SCRIPT_SEGUIR}`, 'utf8')
+  return [
+    'powershell.exe -NoProfile -ExecutionPolicy Bypass',
+    `-File "${script}" -Log "${log}" -Fin "${join(carpeta, FIN)}"`,
+    esperar ? '-Esperar' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
 }
 
 export function procesoVivo(pid: number): boolean {

@@ -43,6 +43,7 @@
 **6. Spikes (opcional).** Si una duda solo se resuelve probando ("¿puedo leer este formato en el navegador?"), haz un prototipo descartable en una carpeta separada (`spikes/`), anota la conclusión y no lo reutilices como código de producto sin revisarlo.
 
 **7. Ajustar la definición.** Si la investigación muestra que algo del MVP es inviable o mucho más caro de lo pensado, o que algo era mucho más fácil, propone cambios en `02-definicion.md` y regístralos en `decisiones.md`.
+- **Frentes en este hito.** La investigación de una función con su propio dominio (un formato de archivo, una API de terceros) puede abrirse como frente y avanzar en paralelo (`SKILL.md` › Frentes).
 
 ## Checklist de salida
 - [ ] Cada pregunta abierta del hito 2 tiene respuesta o está marcada como riesgo aceptado.
@@ -50,6 +51,7 @@
 - [ ] Notas en `docs/research/` con fuentes, fecha y versión.
 - [ ] Muestras de prueba disponibles o documentado cómo obtenerlas.
 - [ ] Ajustes a la definición aplicados y registrados (si los hubo).
+- [ ] Los frentes abiertos tienen al día su fila en Módulos y sus cambios en los documentos generales aplicados.
 
 ## Cómo escala según el perfil
 La profundidad depende del dominio, no del perfil. El perfil solo cambia la importancia de las licencias: en P1–P2 el copyleft rara vez importa; desde P3, y sobre todo si se distribuye, condiciona decisiones.

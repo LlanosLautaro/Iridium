@@ -15,6 +15,11 @@ export interface DependenciasLoQueEspera {
   respuestas: (ruta: string) => Promise<string[]>
   /** Los comentarios de la Revisión abiertos (los códigos). */
   comentarios: (ruta: string) => Promise<string[]>
+  /**
+   * Es una copia en paralelo (Q-465): las respuestas y los comentarios los procesa la conversación de la carpeta del
+   * proyecto, así que no se le cuentan (si no, las dos IA hacen lo mismo y la copia no se puede juntar).
+   */
+  enCopia?: boolean
 }
 
 async function textoSiExiste(ruta: string): Promise<string | null> {
@@ -28,8 +33,8 @@ async function textoSiExiste(ruta: string): Promise<string | null> {
 /** Lo que espera en el proyecto; una parte que no se puede leer cuenta como vacía. */
 export async function leerLoQueEspera(ruta: string, d: DependenciasLoQueEspera): Promise<LoQueEspera> {
   const [respuestas, comentarios, trabajo, readme, todas] = await Promise.all([
-    d.respuestas(ruta).catch(() => []),
-    d.comentarios(ruta).catch(() => []),
+    d.enCopia ? [] : d.respuestas(ruta).catch(() => []),
+    d.enCopia ? [] : d.comentarios(ruta).catch(() => []),
     textoSiExiste(join(ruta, 'docs', 'trabajo.md')),
     textoSiExiste(join(ruta, 'docs', 'README.md')),
     novedadesDelFramework().catch(() => []),

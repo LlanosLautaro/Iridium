@@ -7,7 +7,7 @@ export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/plugins/iridium/skills/bibliote
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
 export const CLASES = ['receta', 'guía', 'catálogo', 'fuentes'] as const
 const TIPOS = ['app', 'herramienta', 'juego']
-const CORRE = ['escritorio', 'página', 'consola']
+const CORRE = ['escritorio', 'página', 'consola', 'celular']
 const CAMPOS = ['Clase', 'Para', 'Se aplica', 'Fuente', 'Revisada'] as const
 /** Más líneas que esto y la entrada se parte en dos. */
 export const MAXIMO_LINEAS = 300

@@ -1,10 +1,12 @@
 // Casos de uso de Pendientes (I-3, H-9, H-10, H-11, F-3): los pendientes de un proyecto con lo que citan, responder
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import type { ImagenPegada } from '../../compartido/notas'
 import type {
+  CitadoAVista,
   CitaVista,
+  ComprobadoVista,
   PedidoResponder,
   PendientesProyecto,
   PendienteVista,
@@ -12,6 +14,18 @@ import type {
 } from '../../compartido/puente'
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
 import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
+import {
+  dibujoDe,
+  maquetasCitadas,
+  nombreDeMaqueta,
+  sitioDe,
+  sitiosCitados,
+  TOPE_DIBUJOS,
+  TOPE_MAQUETAS,
+  TOPE_SITIOS,
+} from '../core/citado'
+import { informeCitado, leerInforme, TOPE_CAPTURAS } from '../core/comprobado'
+import { leerIndice } from '../core/diseno/indice'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
 import { armarRespuestaDe, borradorDeRespuesta, partesDelContexto } from '../core/responder'
@@ -27,6 +41,7 @@ import {
 } from '../core/visor/respuestas'
 import { RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { ArchivoBorradores } from '../infra/borradores'
+import { listarDiseno } from '../infra/diseno/archivos'
 import { escribirRespuesta, leerSiExiste } from '../infra/documentos'
 import { Documentos } from './documentos'
 import { esImagenEn, guardarImagenPegada, imagenesComoUrl } from './notas'
@@ -77,9 +92,10 @@ export class Pendientes {
   private async leerProyecto(ruta: string): Promise<PendientesProyecto> {
     try {
       const d = await this.documentos(ruta)
+      const diseno = await disenoDe(ruta, d)
       const vistas: PendienteVista[] = []
       for (const leida of d.preguntasLeidas()) {
-        const v = await this.vista(ruta, d, leida)
+        const v = await this.vista(ruta, d, leida, diseno)
         if (v) vistas.push(v)
       }
       return { tipo: 'ok', ruta, pendientes: ordenarPendientes(vistas) }
@@ -96,13 +112,14 @@ export class Pendientes {
       pregunta: q,
       respuesta,
     }: { documento: string; pregunta: PreguntaLeida; respuesta: string | null },
+    diseno: DisenoDelProyecto,
   ): Promise<PendienteVista | null> {
     const leida = leerRespuestaDe(respuesta, q.codigo, q.pregunta)
     const estadoDisco = estadoDe(leida)
     // La aprobada provisionalmente que la IA ya procesó sigue abierta para probar con el uso (D-230).
     const paraProbar = estadoDisco === 'procesada' && leida?.opcion === PROVISIONAL
     if (estadoDisco === 'procesada' && !paraProbar) return null
-    const { texto, puntos } = partesDelContexto(q.contexto)
+    const { texto, puntos, decide, comprobado } = partesDelContexto(q.contexto)
     const datos = { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos }
     let estado: PendienteVista['estado'] = estadoDisco === 'respondida' ? 'respondida' : 'sin-responder'
     let borrador: Borrador = borradorVacio(puntos.length)
@@ -126,11 +143,21 @@ export class Pendientes {
       ...tipo,
       estado,
       contextoHtml: d.enLinea(texto, documento),
-      citas: d.citas(texto, documento, q.codigo).map((c) => citaVista(d, c)),
+      decideHtml: decide ? d.enLinea(decide, documento) : '',
+      // Lo citado en «Qué se decide» también va en lo citado (en una línea, D-325).
+      citas: d.citas([decide, texto].join('\n'), documento, q.codigo).map((c) => citaVista(d, c)),
       opciones: q.opciones,
       puntos,
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
       scripts: scriptsCitados(d, [texto, ...puntos], documento, q.codigo),
+      citado: citadoDe(
+        d,
+        [decide, texto, ...puntos, ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`)],
+        documento,
+        q.codigo,
+        diseno,
+      ),
+      comprobado: await comprobadoDe(ruta, d, comprobado),
       borrador,
       imagenes,
       huella: huellaDe(respuesta, q.pregunta),
@@ -144,7 +171,7 @@ export class Pendientes {
   private async pendiente(ruta: string, codigo: string): Promise<PendienteVista | null> {
     const d = await this.documentos(ruta)
     const leida = d.preguntasLeidas().find((x) => x.pregunta.codigo === codigo)
-    return leida ? this.vista(ruta, d, leida) : null
+    return leida ? this.vista(ruta, d, leida, await disenoDe(ruta, d)) : null
   }
 
   /** Escribe la respuesta de forma atómica; si cambió afuera desde que se leyó, no la pisa sin `forzar`. */
@@ -209,7 +236,7 @@ export class Pendientes {
         guardado: this.ahora(),
       })
     else await this.borradores.quitar(ruta, codigo)
-    return this.vista(ruta, d, leida)
+    return this.vista(ruta, d, leida, await disenoDe(ruta, d))
   }
 
   /** Un documento entero del proyecto, para «Ver entero». */
@@ -258,6 +285,112 @@ function scriptsCitados(
       if (s && !r.includes(s)) r.push(s)
     }
   return r
+}
+
+/** Lo de `docs/diseno/` que hace falta para mostrar las maquetas citadas: qué archivos hay y sus nombres del índice. */
+interface DisenoDelProyecto {
+  archivos: ReadonlySet<string>
+  nombres: ReadonlyMap<string, string>
+}
+
+async function disenoDe(ruta: string, d: DocumentosProyecto): Promise<DisenoDelProyecto> {
+  const lista = await listarDiseno(ruta).catch(() => null)
+  const readme = d.texto('docs/diseno/README.md')
+  const nombres = new Map<string, string>()
+  if (readme !== null)
+    for (const p of leerIndice(readme).pantallas)
+      if (p.archivo && p.nombre) nombres.set(p.archivo.toLowerCase(), p.nombre)
+  return { archivos: new Set((lista ?? []).map((a) => a.toLowerCase())), nombres }
+}
+
+/**
+ * Lo que cita la pregunta y se mira (T-222, D-332): las maquetas por su ruta, los diagramas y dibujos de las secciones
+ * citadas y los sitios, con los topes de la propuesta. Lo que pasa del tope de dibujos queda en la cita plegada.
+ */
+function citadoDe(
+  d: DocumentosProyecto,
+  textos: string[],
+  documento: string,
+  propio: string,
+  diseno: DisenoDelProyecto,
+): CitadoAVista {
+  const maquetas = maquetasCitadas(textos)
+    .slice(0, TOPE_MAQUETAS)
+    .map((archivo) => ({
+      archivo,
+      nombre: nombreDeMaqueta(archivo, diseno.nombres),
+      falta: !diseno.archivos.has(archivo.toLowerCase()),
+    }))
+  const dibujos: CitadoAVista['dibujos'] = []
+  const vistas = new Set<string>()
+  for (const texto of textos)
+    for (const c of d.citas(texto, documento, propio)) {
+      if (dibujos.length >= TOPE_DIBUJOS) break
+      if (c.tipo !== 'seccion' || vistas.has(`${c.ruta}#${c.ancla}`)) continue
+      vistas.add(`${c.ruta}#${c.ancla}`)
+      const markdown = d.seccionEntera(c.ruta, c.ancla)
+      const bloque = markdown === null ? null : dibujoDe(markdown)
+      if (!bloque) continue
+      dibujos.push({
+        tipo: bloque.tipo,
+        etiqueta: c.etiqueta,
+        ruta: c.ruta,
+        ancla: c.ancla,
+        html: d.html(bloque.markdown, c.ruta),
+      })
+    }
+  const sitios = sitiosCitados(textos)
+    .slice(0, TOPE_SITIOS)
+    .map((url) => ({ url, sitio: sitioDe(url) }))
+  return { maquetas, dibujos, sitios }
+}
+
+/**
+ * Lo que ya comprobó otra IA (T-262, D-341): el informe que cita la línea `Comprobado:`, con sus capturas (hasta el
+ * tope) como `data:`. null si la pregunta no lo cita.
+ */
+async function comprobadoDe(
+  ruta: string,
+  d: DocumentosProyecto,
+  linea: string,
+): Promise<ComprobadoVista | null> {
+  if (!linea) return null
+  const informe = informeCitado(linea)
+  if (!informe) return null
+  const texto = d.texto(`docs/${informe}`)
+  if (texto === null)
+    return {
+      ruta: informe,
+      falta: true,
+      quien: '',
+      otraIa: false,
+      fecha: '',
+      como: '',
+      criterios: [],
+      imagenes: {},
+    }
+  const leido = leerInforme(texto)
+  const capturas = leido.criterios.flatMap((c) => c.capturas).slice(0, TOPE_CAPTURAS)
+  const imagenes = await imagenesComoUrl(
+    join(ruta, 'docs'),
+    capturas,
+    (r) => !r.split('/').includes('..') && !isAbsolute(r),
+  )
+  return {
+    ruta: informe,
+    falta: false,
+    quien: leido.quien,
+    otraIa: leido.otraIa,
+    fecha: leido.fecha,
+    como: leido.como,
+    criterios: leido.criterios.map(({ estado, texto: t, nota, capturas: c }) => ({
+      estado,
+      texto: t,
+      nota,
+      capturas: c,
+    })),
+    imagenes,
+  }
 }
 
 function citaVista(d: DocumentosProyecto, c: ReturnType<DocumentosProyecto['citas']>[number]): CitaVista {

@@ -200,6 +200,79 @@ describe('el control (OR-2)', () => {
     )
   })
 
+  it('una opción con su letra dos veces, como dejó anotar_pregunta en R-188', () => {
+    const repetida = ESTADO_BIEN.replace(
+      'A) Lista (recomendada) · B) Grilla',
+      'A) A) Lista (recomendada) · B) B) Grilla',
+    )
+    expect(reglas(archivos({}, repetida))).toContain(
+      'preguntas: Q-3: la opción A lleva su letra dos veces: «A) A) …»',
+    )
+  })
+
+  describe('«Qué se decide» y lo que cambia (D-325)', () => {
+    const NUEVA = ESTADO_BIEN.replace(
+      '- **Q-3 — ¿Lista o grilla?**',
+      '- **Q-3 — ¿La pantalla principal es una lista o una grilla?**',
+    )
+      .replace(
+        '  Tipo: decisión · frena\n',
+        '  Tipo: decisión · frena\n  Decide: cómo se ve la pantalla principal. Frena la UX.\n',
+      )
+      .replace(
+        '  Opciones: A) Lista (recomendada) · B) Grilla',
+        '  Opciones:\n  A) Lista (recomendada: entra más) — sigo con la UX; entran 20 por pantalla\n  B) Grilla — las fotos se ven mejor; entran 8',
+      )
+    const alDia = (readme: string) => ({ documentos: [{ ruta: 'docs/README.md', texto: readme }] })
+    const README_AL_DIA =
+      '# Docs\n\n**Framework:** 2026-12-09 · Las decisiones dicen qué se decide y qué cambia\n'
+    const preguntas = (r: string[]) => r.filter((x) => x.startsWith('preguntas:'))
+
+    it('una decisión bien escrita, con una opción por renglón, no tiene avisos', () => {
+      expect(preguntas(reglas(archivos(alDia(README_AL_DIA), NUEVA)))).toEqual([])
+    })
+
+    it('las preguntas de antes siguen valiendo sin «Decide:» mientras el proyecto no está al día', () => {
+      expect(preguntas(reglas(archivos({}, ESTADO_BIEN)))).toEqual([])
+      const viejo = alDia(
+        '# Docs\n\n**Framework:** 2026-12-07 · Las versiones que se publican pasan el repaso',
+      )
+      expect(preguntas(reglas(archivos(viejo, ESTADO_BIEN)))).toEqual([])
+    })
+
+    it('al día con la novedad, toda decisión lleva «Decide:» y cada opción lo que cambia', () => {
+      const r = preguntas(reglas(archivos(alDia(README_AL_DIA), ESTADO_BIEN)))
+      expect(r).toContainEqual(
+        expect.stringMatching(/^preguntas: Q-3: una decisión lleva debajo de «Tipo:» la línea «Decide:»/),
+      )
+      expect(r).toContainEqual(
+        expect.stringMatching(/^preguntas: Q-3: las opciones A, B no dicen qué cambia/),
+      )
+      const despues = alDia('**Framework:** 2027-01-02')
+      expect(preguntas(reglas(archivos(despues, ESTADO_BIEN))).length).toBeGreaterThan(0)
+    })
+
+    it('con «Decide:», una opción sin lo que cambia, el «¿Va así?» solo y la opción que repite Otro', () => {
+      const mal = NUEVA.replace(
+        '¿La pantalla principal es una lista o una grilla?',
+        '¿Va así la pantalla principal?',
+      ).replace(
+        '  B) Grilla — las fotos se ven mejor; entran 8',
+        '  B) Grilla\n  C) Otra cosa (cuéntalo en Otro) — la vemos',
+      )
+      const r = preguntas(reglas(archivos({}, mal)))
+      expect(r).toContain(
+        'preguntas: Q-3: el título nombra lo que se elige («¿La primera versión trae X o espera?»), no solo «¿Va así…?»',
+      )
+      expect(r).toContainEqual(expect.stringMatching(/^preguntas: Q-3: la opción B no dice qué cambia/))
+      expect(r).toContain('preguntas: Q-3: la opción C repite «Otro», que Iridium ya suma: sacala')
+      const vacia = NUEVA.replace('Decide: cómo se ve la pantalla principal. Frena la UX.', 'Decide:')
+      expect(preguntas(reglas(archivos({}, vacia)))).toContain(
+        'preguntas: Q-3: «Decide:» está vacía: qué se elige, por qué ahora y qué frena',
+      )
+    })
+  })
+
   it('un tipo o un frente que no existen', () => {
     const estado = ESTADO_BIEN.replace('Tipo: decisión · frena', 'Tipo: urgente · frena · Frente: Diseño')
     const r = reglas(archivos({}, estado))
@@ -366,6 +439,67 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
       }),
     ])
     expect(r[0]?.texto).toContain('⚙')
+  })
+
+  it('un dibujo con renglones más anchos o más cortos que su marco, desde la novedad (T-253, R-199)', () => {
+    const roto = [
+      '# UX',
+      '',
+      '```',
+      '┌──────┬──────┐',
+      '│ Alfa │ Beta │',
+      '│ Gamma, más larga │ x │',
+      '├──────┼──────┤',
+      '│ ok   │ ok   │',
+      '│ corto│ ok │',
+      '└──────┴──────┘',
+      '```',
+      '',
+    ].join('\n')
+    const parejo = [
+      '```',
+      ' ┌ Título ───┐  ┌──┐',
+      ' │ ● ✓ →     │  │◆ │',
+      ' │ ┌───┐     │  └──┘',
+      ' │ │ x │ [Ir]│',
+      ' │ └───┘     │',
+      ' └───────────┘',
+      '```',
+      '',
+      '```',
+      '┌──┐ sin cerrar',
+      'texto suelto que no es del marco',
+      '```',
+      '',
+    ].join('\n')
+    const corto = '```\n┌────┐\n│ ab │\n└───┘\n```\n'
+    const readme = (fecha: string) => ({
+      ruta: 'docs/README.md',
+      texto: `# Docs\n\n**Framework:** ${fecha}\n`,
+    })
+    const documentos = [
+      { ruta: 'docs/04-ux.md', texto: roto },
+      { ruta: 'docs/bien.md', texto: parejo },
+      { ruta: 'docs/cierre.md', texto: corto },
+    ]
+    const dibujos = (r: ReturnType<typeof correrControl>) => r.filter((x) => x.regla === 'dibujos')
+    const al = dibujos(
+      correrControl(
+        archivos({
+          documentos: [readme('2026-12-11 · Los dibujos en texto tienen el marco parejo'), ...documentos],
+        }),
+      ),
+    )
+    expect(al.map((x) => [x.archivo, x.linea])).toEqual([
+      ['docs/04-ux.md', 6],
+      ['docs/cierre.md', 4],
+    ])
+    expect(al[0]?.texto).toContain('renglón 6')
+    expect(al[0]?.texto).toContain('(y 1 renglón más)')
+    // Antes de ponerse al día con la novedad, no se pide.
+    expect(dibujos(correrControl(archivos({ documentos: [readme('2026-12-10'), ...documentos] })))).toEqual(
+      [],
+    )
   })
 
   it('un comentario anotado: apunta a su T-n y se cierra cuando está hecho (R-12)', () => {

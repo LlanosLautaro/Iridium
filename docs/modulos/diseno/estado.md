@@ -47,6 +47,8 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Docs: los archivos de la raíz en un grupo aparte y todas las carpetas con nombre (T-105, Q-314)
 - [x] Decidir si se aclara el borde de los controles, a 1,9:1 (queda así, Q-313 B, D-205)
 - [x] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, D-275, Q-407)
+- [ ] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, mediano, sola)
+- [ ] Elegir entre opciones creativas lado a lado, como impeccable (T-261, grande, depende; después de las maquetas desde la UX, T-259)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

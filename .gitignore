@@ -28,3 +28,5 @@ movil/android/.gradle/
 movil/android/local.properties
 movil/android/app/src/main/assets/public/
 movil/apk/
+tests/tauri-prueba/Cargo.lock
+tests/tauri-prueba/gen/

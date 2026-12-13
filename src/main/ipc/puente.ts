@@ -15,6 +15,7 @@ import type { TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
   ajusteParaAbrir,
+  ajustePreferido,
   CANALES,
   CARPETA_IRIDIUM,
   CARPETA_TEMA,
@@ -50,6 +51,7 @@ import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
 import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
+import { iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
 import { Conversaciones } from '../app/conversacion'
@@ -58,6 +60,7 @@ import { Demo } from '../app/demo'
 import {
   descartarDireccion,
   elegirDireccion,
+  maquetasDelProyecto,
   marcarVista,
   quedarmeConVersion,
   vistaDiseno,
@@ -90,15 +93,29 @@ import { Paralelo } from '../app/paralelo'
 import { Pendientes } from '../app/pendientes'
 import { Plugins } from '../app/plugins'
 import { leerPreguntasAbiertas, listarProyectos } from '../app/proyectos'
+import {
+  agregarCaptura,
+  cuentaDuena,
+  enLaTienda,
+  guardarDatos,
+  ordenarCapturas,
+  type ParaPublicar,
+  prepararPublicacion,
+  proyectoDeLaApp,
+  publicar as publicarEnTienda,
+  repasarParte,
+  sacar as sacarDeTienda,
+} from '../app/publicar-tienda'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
 import { SubidaDeRespuestas } from '../app/subida'
-import { instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
+import { appsAndroid, instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import type { TurnoPc } from '../app/turno-pc'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
+import type { VistasDeSitios } from '../app/vista-de-sitio'
 import { paraLaVista, vistaDeEnlaceAnotado, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
@@ -118,23 +135,28 @@ import {
   instruccionGeneral,
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
-import { planDeClaude } from '../core/tamanos'
+import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
 import { partesDeLaInstalada, REPO_GITHUB } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
+import { lectorApks } from '../infra/apk-proyectos'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
 import {
   type ArchivoArmados,
   abiertaAhora,
+  COPIA_ARMADO,
   carpetaDeArmado,
+  comandoSeguirArmado,
   cortarArmado,
+  FIN_ARMADO,
   fechaDe,
   finDeArmado,
   gitDeArmado,
   inicioDeProceso,
   LOG_ARMADO,
   lanzarArmado,
+  prepararCopia,
   procesoVivo,
 } from '../infra/armados'
 import type { ArchivoArranques } from '../infra/arranques'
@@ -148,13 +170,13 @@ import {
 } from '../infra/carpeta-iridium'
 import { archivoCelular } from '../infra/celular'
 import { certificadoDeLaPc } from '../infra/certificado-celular'
-import { type ArchivoConfig, preferenciasDe } from '../infra/config'
+import { type ArchivoConfig, type Config, preferenciasDe } from '../infra/config'
 import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { ArchivoDemo } from '../infra/demo'
 import { listarDiseno } from '../infra/diseno/archivos'
-import type { CapturasMaquetas } from '../infra/diseno/capturas'
+import type { CapturasMaquetas, Fotografo } from '../infra/diseno/capturas'
 import { ESQUEMA_MAQUETA, type MaquetasAbiertas } from '../infra/diseno/protocolo'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
 import { type EnConsola, ejecutarPlan } from '../infra/ejecutar'
@@ -242,6 +264,14 @@ const SE_EJECUTA = /\.(exe|bat|cmd|ps1|msi|lnk|vbs|js|com|scr)$/i
 /** Lo más que pesa una foto pegada (`diseno-tecnico.md` › Seguridad). */
 const MAX_PEGADA = 20 * 2 ** 20
 
+/**
+ * El modelo con que trabaja el avance solo (D-252): el de «Trabaja con» o, con «el preferido» (null, T-229), el de la IA
+ * preferida en Ajustes › IA.
+ */
+function modeloElegidoDelAvance(c: Config): string | null {
+  return c.avanceSolo.modelo ?? ajustePreferido(c.iaPreferida).modelo
+}
+
 async function existe(ruta: string): Promise<boolean> {
   return stat(ruta).then(
     () => true,
@@ -290,6 +320,8 @@ export interface Servicios {
         lector: LectorTienda
         localAppData: string
         abrir: (exe: string) => Promise<void>
+        /** Publicar y Sacar (solo el dueño del catálogo los ve). */
+        publicar: ParaPublicar
       })
     | null
   /** La versión nueva lista (CO-I2); null en desarrollo, donde no hay app de uso diario. */
@@ -312,7 +344,7 @@ export interface Servicios {
   /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
   proyectoAbierto?: (ruta: string | null) => void
   /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos: el avance solo no lo toma. */
-  usadoEnIridium?: (ruta: string) => boolean
+  usadoEnIridium?: (ruta: string, desde?: number | null) => boolean
   /** Se canceló la confirmación de F-6: si era para reiniciar, ya no. */
   cancelarCierre: () => void
   /** Ctrl+= / Ctrl+- / Ctrl+0 (Defecto 17): la ventana agranda, achica o vuelve al tamaño normal. */
@@ -321,6 +353,10 @@ export interface Servicios {
   maquetas: MaquetasAbiertas
   /** Las miniaturas de Diseño como capturas (T-170). */
   capturas: CapturasMaquetas
+  /** Las vistas previas de los sitios citados en las preguntas (T-222); sin él, la tarjeta muestra la dirección. */
+  sitios?: VistasDeSitios
+  /** Dibuja una maqueta a tamaño de ficha, para una captura de la Tienda (T-182); sin él, no se ofrece. */
+  fotografoTienda?: Fotografo
   /** Lo que ya se miró de cada maqueta (`diseno.json`). */
   vistos: ArchivoVistos
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
@@ -704,12 +740,16 @@ export function registrarPuente(s: Servicios): Puente {
     const ideas = enDisco.rutas.ideas
     return ideas ? lugarDeSueltas(ideas) : null
   }
+  // El último APK de cada proyecto (T-236), con su memoria de huellas: lo leen el celular y la Tienda (T-252).
+  const apks = lectorApks()
   // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
   const certificadoCelular = s.celular?.certificado ?? ''
   const celular = s.celular
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
         app: archivoAppCelular(s.celular.app),
+        // El último APK de cada proyecto, para Apps en el celular (T-236); el mismo que lee la Tienda (T-252).
+        apks,
         certificado: () => certificadoDeLaPc(certificadoCelular, (t) => s.registro.escribir(t)),
         red: s.celular.red,
         puerto: s.celular.puerto,
@@ -732,7 +772,15 @@ export function registrarPuente(s: Servicios): Puente {
           vivos: conversaciones.avanzando(),
           renglones: (await arranque.estado()).semana,
           ahora: Date.now(),
+          tuyas: conversaciones.trabajandoTuyas(),
         }),
+        // El ícono de cada proyecto, achicado: la PC lo tiene hasta en 512 KB (T-241).
+        achicarIcono: (icono) =>
+          iconoAchicado(icono, (bytes, lado) => s.fotos.imagenes.achicar(bytes, lado, 'png')),
+        // Los sitios que cita una pregunta, con la misma vista previa guardada que la Bandeja (T-250).
+        ...(s.sitios
+          ? { sitio: (url: string) => s.sitios?.de(url) ?? Promise.resolve({ tipo: 'nada' as const }) }
+          : {}),
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })
@@ -818,6 +866,14 @@ export function registrarPuente(s: Servicios): Puente {
         archivo: datosArmados.archivo,
         carpeta: (ruta) => carpetaDeArmado(datosArmados.carpetaDatos, ruta),
         lanzar: lanzarArmado,
+        // La copia aparte del último commit (T-238), en la carpeta del armado.
+        copia: (ruta, commit, cwd) =>
+          prepararCopia(
+            ruta,
+            join(carpetaDeArmado(datosArmados.carpetaDatos, ruta), COPIA_ARMADO),
+            commit,
+            cwd,
+          ),
         fin: finDeArmado,
         vivo: procesoVivo,
         inicio: inicioDeProceso,
@@ -832,6 +888,8 @@ export function registrarPuente(s: Servicios): Puente {
           if (
             u.resultado === 'ocupada' ||
             u.reintentar ||
+            // Falló en la copia aparte: se intenta en el proyecto, y el aviso dice cómo termina ese (T-238).
+            (u.resultado === 'falla' && u.enCopia) ||
             !armadoParaElAviso(u.resultado, s.segundosSinUso())
           )
             return
@@ -976,6 +1034,8 @@ export function registrarPuente(s: Servicios): Puente {
     cerrado.poner(armado, alTerminar !== true)
   })
 
+  /** Las IA tuyas que trabajaban la última vez que se le avisó al celular (T-240). */
+  let trabajandoEnCelular = ''
   const conversaciones = new Conversaciones({
     motor: s.motor,
     registro: s.sesiones,
@@ -1006,7 +1066,7 @@ export function registrarPuente(s: Servicios): Puente {
       if (c.ficha && c.ficha.estado !== 'trabajando') {
         void arranque.arrancoEn(c.ruta).then((si) => si && avisarArranque())
         // Si era lo que tomó el avance solo, se anota lo gastado y mira si sigue con otro.
-        void avance.mirar()
+        void avance.alTerminarUna()
         armados?.alTerminarTurno(c.ruta)
         subidas.reintentar(c.ruta)
         // Los commits que hizo la IA suben solos (D-222): se mira ya, sin esperar la vuelta de cinco minutos.
@@ -1023,6 +1083,12 @@ export function registrarPuente(s: Servicios): Puente {
       if (copia) enviar(CANALES.paraleloCambio, { ruta: copia.proyecto })
       apagado.revisar()
       cerrado.revisar()
+      // El celular abierto vuelve a pedir los proyectos si una IA tuya empezó o terminó (su «Trabajando», T-240).
+      const tuyas = conversaciones.trabajandoTuyas().sort().join('|')
+      if (tuyas !== trabajandoEnCelular) {
+        trabajandoEnCelular = tuyas
+        celular?.avisar({ que: 'proyectos' })
+      }
     },
     // La IA de una copia sabe que trabaja en una copia y para qué frente (D-254 › 3).
     // Y el chat del proyecto, que se ponga al día con lo que juntaron sus copias (D-254 › 7).
@@ -1060,6 +1126,8 @@ export function registrarPuente(s: Servicios): Puente {
       (await demo.ruta()) === ruta
         ? null
         : leerLoQueEspera(ruta, {
+            // En una copia en paralelo, las respuestas y los comentarios son de la carpeta (Q-465).
+            enCopia: paralelo?.deQuien(ruta) != null,
             respuestas: async (r) => {
               const lista = await pendientes.proyecto(r)
               return lista.tipo === 'ok'
@@ -1068,12 +1136,16 @@ export function registrarPuente(s: Servicios): Puente {
             },
             comentarios: (r) => comentarios.codigosAbiertos(r),
           }),
-    // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4).
-    ajuste: async (ruta) =>
-      ajusteParaAbrir(
-        (await s.config.leer()).ajustesIa[ruta] ?? { modelo: null, esfuerzo: null },
+    // Un modelo de Codex que hoy no se ofrece cuenta como sin elegir, como en el selector (OA-I4). Sin nada elegido en
+    // el chat del proyecto, el preferido (T-229).
+    ajuste: async (ruta) => {
+      const c = await s.config.leer()
+      return ajusteParaAbrir(
+        c.ajustesIa[ruta] ?? ajustePreferido(c.iaPreferida, modelosDelMotor(estadoMotor)),
         estadoMotor,
-      ),
+      )
+    },
+    preferida: async () => (await s.config.leer()).iaPreferida,
     tono: async () => (await s.config.leer()).tono || null,
     apagados: async () => (await s.config.leer()).capacidades.conectoresApagados,
     navegador: async () => (await s.config.leer()).capacidades.navegador,
@@ -1101,7 +1173,7 @@ export function registrarPuente(s: Servicios): Puente {
     control: (ruta) =>
       ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
         ? Promise.resolve(null)
-        : controlarProyecto(ruta),
+        : (async () => controlarProyecto(ruta, (await paralelo?.loDeLaCopia(ruta)) ?? null))(),
     registrar: (texto) => s.registro.escribir(texto),
     // El sonido al terminar (T-52, D-183): la ventana lo toca; acá se decide si toca.
     alTerminar: (ruta, fin) => {
@@ -1258,9 +1330,16 @@ export function registrarPuente(s: Servicios): Puente {
     return uso.get()
   }
 
+  /**
+   * La lista para el avance solo y el arranque (T-254): la última leída, que la vigilancia del disco pone al día con
+   * cada cambio. Releerla entera tardaba de 5 a 20 s, y el enjambre la pedía dos veces por cada paso que tomaba.
+   */
+  const listaDelAvance = async (): Promise<ListaProyectos> =>
+    ultimaLista?.tipo === 'lista' && raizActual === (await raiz()) ? ultimaLista : listar()
+
   /** Los proyectos con respuestas del usuario sin procesar: los toman el arranque y el avance solo. */
   const candidatosListos = async () => {
-    const lista = await listar()
+    const lista = await listaDelAvance()
     if (lista.tipo !== 'lista') return []
     return candidatosDe(lista.proyectos, {
       enMarcha: () => conversaciones.enMarcha(),
@@ -1292,6 +1371,7 @@ export function registrarPuente(s: Servicios): Puente {
       return conversaciones.seguir(ruta, { nueva: true }, { arranque: marca })
     },
     plan: () => planDelMotor(),
+    planCodex: () => planDeCodex(estadoMotor.codex?.plan),
     archivo: s.arranques,
     segundosSinUsar: () => s.segundosSinUso(),
     registrar: (t) => s.registro.escribir(t),
@@ -1319,41 +1399,58 @@ export function registrarPuente(s: Servicios): Puente {
   })
   // Lo que cada proyecto que se puede tocar le da al avance solo: sus pasos `sola` y lo que tiene para revisar (D-193).
   const leerParaElAvance = async () => {
-    const lista = await listar()
+    const lista = await listaDelAvance()
     if (lista.tipo !== 'lista') return []
     const trabajando = new Set(conversaciones.enMarcha())
-    const r: {
+    type Leido = {
       pasos: ReturnType<typeof pasosSolos>
       revision: ReturnType<typeof revisionDe>
       alDia: AlDiaSolo | null
-    }[] = []
-    for (const t of lista.proyectos) {
-      // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
-      // sus frentes a copias aparte (D-287).
-      if (t.archivado || t.framework === null || t.framework === 'viejo') continue
-      if (trabajando.has(t.ruta) && !enjambreActivo()) continue
-      if (await conversaciones.usadaAfuera(t.ruta)) continue
-      try {
-        const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
-        const proyecto = { ruta: t.ruta, nombre: t.nombre }
-        // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
-        const novedades = t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
-        r.push({
-          pasos: pasosSolos(d, preguntas, proyecto),
-          revision: revisionDe(d, proyecto),
-          alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
-        })
-      } catch {
-        // Un proyecto que no se puede leer no frena a los demás.
-      }
+      /** No se leyó: su conversación se usó fuera de Iridium hace poco (la vista previa del enjambre lo dice). */
+      afuera?: string
     }
-    return r
+    // Todos los proyectos a la vez (T-254): de a uno, mirar si se usó afuera (la lista de conversaciones, más de medio
+    // segundo con Codex) y leer sus documentos sumaba segundos por proyecto.
+    const leidos = await Promise.all(
+      lista.proyectos.map(async (t): Promise<Leido | null> => {
+        // Con tu chat trabajando, sus pasos se leen igual: el avance no toca la carpeta, pero el enjambre puede llevar
+        // sus frentes a copias aparte (D-287).
+        if (t.archivado || t.framework === null || t.framework === 'viejo') return null
+        if (trabajando.has(t.ruta) && !enjambreActivo()) return null
+        const proyecto = { ruta: t.ruta, nombre: t.nombre }
+        try {
+          if (await conversaciones.usadaAfuera(t.ruta))
+            return {
+              pasos: [],
+              revision: { ...proyecto, ideas: [], pasos: [], nucleo: [], sinPasos: [], sinLugar: [] },
+              alDia: null,
+              afuera: t.nombre,
+            }
+          const [d, preguntas] = await Promise.all([docs.de(t.ruta), leerPreguntasAbiertas(t.ruta)])
+          // Las novedades del framework sin aplicar, las mismas de la tarjeta (T-188).
+          const novedades =
+            t.framework && typeof t.framework === 'object' ? (t.framework.novedades ?? []) : []
+          return {
+            pasos: pasosSolos(d, preguntas, proyecto),
+            revision: revisionDe(d, proyecto),
+            alDia: novedades.length > 0 ? { ...proyecto, novedades } : null,
+          }
+        } catch {
+          // Un proyecto que no se puede leer no frena a los demás.
+          return null
+        }
+      }),
+    )
+    return leidos.filter((l): l is Leido => l !== null)
   }
   // La fila pide los pasos, las revisiones y ponerse al día a la vez: una sola lectura de los proyectos para las tres.
-  let lecturaAvance: { cuando: number; r: ReturnType<typeof leerParaElAvance> } | null = null
+  // Con el enjambre (o su vista previa) se leen más proyectos: una lectura de sin él no sirve.
+  let lecturaAvance: { cuando: number; enjambre: boolean; r: ReturnType<typeof leerParaElAvance> } | null =
+    null
   const paraElAvance = () => {
-    if (!lecturaAvance || Date.now() - lecturaAvance.cuando > 2000)
-      lecturaAvance = { cuando: Date.now(), r: leerParaElAvance() }
+    const enjambre = enjambreActivo()
+    if (!lecturaAvance || lecturaAvance.enjambre !== enjambre || Date.now() - lecturaAvance.cuando > 2000)
+      lecturaAvance = { cuando: Date.now(), enjambre, r: leerParaElAvance() }
     return lecturaAvance.r
   }
   /**
@@ -1361,7 +1458,7 @@ export function registrarPuente(s: Servicios): Puente {
    * modelo retirado) cuenta como sin elegir, el de Claude de cada proyecto (como D-246). Mientras no se sabe, vale.
    */
   const modeloDelAvance = async (): Promise<string | null> => {
-    const m = (await s.config.leer()).avanceSolo.modelo
+    const m = modeloElegidoDelAvance(await s.config.leer())
     if (m === null || estadoMotor.tipo === 'verificando') return m
     // Con Claude Code sin sesión, un modelo suyo guardado se deja: el avance dice que falta la sesión.
     if (estadoMotor.tipo !== 'listo' && !esDeCodex(m)) return m
@@ -1389,7 +1486,11 @@ export function registrarPuente(s: Servicios): Puente {
     return espera
   }
   const avance = new AvanceSolo({
-    ajuste: async () => (await s.config.leer()).avanceSolo,
+    // «Trabaja con: el preferido» (T-229) es el modelo de la IA preferida en Ajustes › IA.
+    ajuste: async () => {
+      const c = await s.config.leer()
+      return { ...c.avanceSolo, modelo: modeloElegidoDelAvance(c) }
+    },
     apagados: async () => (await s.config.leer()).avanceApagado,
     usoActual: () => uso.get(),
     leerUso: () => leerUsoDeNuevo(),
@@ -1397,6 +1498,7 @@ export function registrarPuente(s: Servicios): Puente {
     pasos: async () => (await paraElAvance()).flatMap((p) => p.pasos),
     revisiones: async () => (await paraElAvance()).map((p) => p.revision),
     alDia: async () => (await paraElAvance()).flatMap((p) => (p.alDia ? [p.alDia] : [])),
+    afuera: async () => (await paraElAvance()).flatMap((p) => (p.afuera ? [p.afuera] : [])),
     enMarcha: () => conversaciones.enMarcha(),
     // Las copias de En paralelo (D-254 › 10): el proyecto con la IA de una copia trabajando no se toma, ni los frentes
     // con copia o que chocan con una.
@@ -1409,6 +1511,12 @@ export function registrarPuente(s: Servicios): Puente {
             pueden: async (ruta: string) => {
               const puede = await paralelo.puede(ruta, await frentesDelMapa(ruta))
               return new Set([...puede].filter(([, p]) => p.tipo === 'puede').map(([f]) => f))
+            },
+            motivos: async (ruta: string) => {
+              const puede = await paralelo.puede(ruta, await frentesDelMapa(ruta))
+              return new Map(
+                [...puede].flatMap(([f, p]) => (p.tipo === 'no' ? [[f, p.motivo] as const] : [])),
+              )
             },
             abrir: async (ruta: string, frente: string) => {
               await sincronia.alDia(ruta)
@@ -1424,6 +1532,7 @@ export function registrarPuente(s: Servicios): Puente {
       return e.tipo === 'listo' || e.tipo === 'clave-api'
     },
     plan: () => planDelMotor(),
+    planCodex: () => planDeCodex(estadoMotor.codex?.plan),
     // Con qué IA (OA-I2, D-252): la del modelo elegido para el avance, igual en todos los proyectos.
     iaDelProyecto: async () => (esDeCodex(await modeloDelAvance()) ? 'codex' : 'claude'),
     ...(s.cuentaCodex
@@ -1443,13 +1552,17 @@ export function registrarPuente(s: Servicios): Puente {
     registrar: (t) => s.registro.escribir(t),
     ...(s.avanceSinUsarS !== undefined ? { sinUsarS: s.avanceSinUsarS } : {}),
     alCambio: () => avisarArranque(),
-    quieto: () => apagado.estaArmado || cerrado.estaArmado || esperaActualizar(),
+    quieto: () => apagado.estaArmado || cerrado.estaArmado,
+    // El enjambre no la espera (se lanzó a mano); el avance de siempre, sí (T-178).
+    esperaActualizar,
     alEnjambre: (e) => enviar(CANALES.enjambreCambio, e),
     detener: async (lugar) => conversaciones.detener(await conversacionDe(lugar)),
   })
   enjambreActivo = () => avance.enjambreActivo
   // El enjambre (T-197, D-284): **Enjambre** en Proyectos lo lanza y lo termina, con un cartel que confirma (Q-419).
   ipcMain.handle(CANALES.enjambre, () => avance.estadoEnjambre())
+  ipcMain.handle(CANALES.enjambreVista, () => avance.vista())
+  ipcMain.handle(CANALES.avanceDisponible, () => avance.disponibles())
   ipcMain.handle(CANALES.enjambrePoner, (_, activo: unknown, cortar: unknown) => {
     if (typeof activo !== 'boolean') throw new Error('ponerEnjambre: activo no es sí o no')
     return avance.enjambre(activo, cortar === true)
@@ -1947,9 +2060,48 @@ export function registrarPuente(s: Servicios): Puente {
     if (!armados || !(await planDe(carpeta))) return 'falla'
     return armados.armarYa(carpeta)
   })
-  ipcMain.handle(CANALES.consolaArmado, async (_, ruta: unknown) => {
+  // Ver la consola del armado (AB-4, R-190): en la consola de abajo, con lo que va armando hasta que termina; si la
+  // consola de adentro no cargó, el log con Windows. Una que ya lo está siguiendo no se repite: se
+  // vuelve a mostrar.
+  ipcMain.handle(CANALES.consolaArmado, async (_, ruta: unknown, alArmar: unknown) => {
     if (!s.armados) return
-    await shell.openPath(join(carpetaDeArmado(s.armados.carpetaDatos, await proyecto(ruta)), LOG_ARMADO))
+    const r = await proyecto(ruta)
+    // Recién pedido (Ejecutar o Armar ahora): el armado empieza en la próxima vuelta; hasta entonces el log es el de
+    // la vez anterior. Si no empieza en 20 s, nada.
+    if (alArmar === true) {
+      const desde = Date.now()
+      const fin = join(carpetaDeArmado(s.armados.carpetaDatos, r), FIN_ARMADO)
+      // Uno muy corto puede terminar entre dos miradas: su marca de fin, nueva, también vale.
+      const empezo = async () => armados?.armando(r) || ((await fechaDe(fin)) ?? 0) >= desde - 1000
+      while (!(await empezo())) {
+        if (Date.now() > desde + 20_000) return
+        await new Promise((listo) => setTimeout(listo, 250))
+      }
+    }
+    const carpeta = carpetaDeArmado(s.armados.carpetaDatos, r)
+    const consolas = s.consolas
+    if (consolas?.disponible()) {
+      const nombre = `Armado de ${basename(r)}`
+      const ya = consolas
+        .lista()
+        .find((c) => c.estado === 'corriendo' && c.nombre === nombre && c.proyecto === r)
+      if (ya) return consolas.mostrar(ya.id)
+      const armando = armados?.armando(r) ?? false
+      const comando = await comandoSeguirArmado(carpeta, armando)
+      if (comando) {
+        const v = consolas.abrir({ nombre, proyecto: r, cwd: carpeta, comando })
+        // Si el armado se corta sin dejar su marca, la consola no se queda esperando para siempre.
+        if (armando && armados)
+          void armados.esperar(r).then(() =>
+            setTimeout(() => {
+              if (consolas.lista().some((c) => c.id === v.id && c.estado === 'corriendo'))
+                consolas.detener(v.id)
+            }, 5000),
+          )
+        return
+      }
+    }
+    await shell.openPath(join(carpeta, LOG_ARMADO))
   })
   ipcMain.handle(CANALES.comentarios, async (_, ruta: unknown) => comentarios.listar(await proyecto(ruta)))
   ipcMain.handle(CANALES.capturaComentario, async (_, ruta: unknown, codigo: unknown) =>
@@ -2148,12 +2300,18 @@ export function registrarPuente(s: Servicios): Puente {
     const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData)
     if (r.tipo === 'ok') appsTienda = new Map(r.apps.map((a) => [a.id, a.icono]))
     else s.registro.escribir(`No se pudo ver la Tienda: ${r.motivo}`)
+    // Vacía: al dueño se le dice dónde se publica la primera.
+    if (r.tipo === 'ok' && r.apps.length === 0 && (await cuentaDuena(s.tienda.publicar)))
+      return { ...r, esDueno: true }
     return r
   })
   ipcMain.handle(CANALES.fichaTienda, async (_, id: unknown) => {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
     const r = await leerFichaVista(s.tienda.lector, appDeLaTienda(id), s.tienda.localAppData)
-    if (r.tipo === 'ok') fichasTienda.set(r.id, r.versiones)
+    if (r.tipo === 'ok') {
+      fichasTienda.set(r.id, r.versiones)
+      if (await cuentaDuena(s.tienda.publicar)) return { ...r, puedeSacar: true }
+    }
     return r
   })
   ipcMain.handle(CANALES.imagenTienda, async (_, id: unknown, archivo: unknown) => {
@@ -2202,6 +2360,113 @@ export function registrarPuente(s: Servicios): Puente {
     if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
     const ficha = await s.tienda.lector.ficha(appDeLaTienda(id))
     await s.tienda.abrir(join(s.tienda.localAppData, ...partesDeLaInstalada(ficha)))
+  })
+  // Publicar y Sacar (D-295, D-312): solo para el dueño del catálogo; lo comprueba cada caso de uso.
+  const datosFicha = z.object({
+    nombre: z.string().max(200),
+    descripcion: z.string().max(1000),
+    cambios: z.string().max(5000),
+  })
+  const conTienda = () => {
+    if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
+    return s.tienda.publicar
+  }
+  ipcMain.handle(CANALES.enLaTienda, async (_, ruta: unknown) =>
+    s.tienda ? enLaTienda(s.tienda.publicar, await proyecto(ruta)) : { tipo: 'no' },
+  )
+  ipcMain.handle(CANALES.prepararPublicacion, async (_, ruta: unknown) =>
+    prepararPublicacion(conTienda(), await proyecto(ruta)),
+  )
+  ipcMain.handle(CANALES.guardarFichaTienda, async (_, ruta: unknown, datos: unknown) =>
+    guardarDatos(conTienda(), await proyecto(ruta), datosFicha.parse(datos)),
+  )
+  ipcMain.handle(CANALES.agregarCapturaTienda, async (_, ruta: unknown) => {
+    const p = conTienda()
+    const carpeta = await proyecto(ruta)
+    const v = s.ventana()
+    const opciones = {
+      title: 'Elegir una captura',
+      filters: [{ name: 'Imágenes', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+    }
+    const elegido = await (v ? dialog.showOpenDialog(v, { ...opciones, properties: ['openFile'] }) : null)
+    const archivo = elegido && !elegido.canceled ? elegido.filePaths[0] : undefined
+    if (!archivo) return null
+    if ((await stat(archivo)).size > 30 * 1024 * 1024) throw new Error('Esa imagen es demasiado grande')
+    return agregarCaptura(p, carpeta, await readFile(archivo))
+  })
+  // Una captura desde una maqueta de Diseño del proyecto (`ux.md` › La vista previa): solo una del índice, dibujada en
+  // su ventana escondida (sin red, como las miniaturas) a tamaño de ficha.
+  ipcMain.handle(CANALES.maquetasParaTienda, async (_, ruta: unknown) => {
+    if (!s.fotografoTienda) return []
+    return maquetasDelProyecto(await proyecto(ruta))
+  })
+  ipcMain.handle(CANALES.agregarCapturaDeMaqueta, async (_, ruta: unknown, archivo: unknown) => {
+    const p = conTienda()
+    const carpeta = await proyecto(ruta)
+    const fotografo = s.fotografoTienda
+    if (!fotografo) throw new Error('Esta Iridium no dibuja maquetas')
+    const elegida = (await maquetasDelProyecto(carpeta)).find((m) => m.archivo === archivo)
+    if (!elegida) throw new Error('Esa maqueta ya no está en el diseño del proyecto')
+    const base = `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(carpeta)}/`
+    const url = new URL(elegida.archivo.split('/').map(encodeURIComponent).join('/'), base).href
+    let png: Buffer | null
+    try {
+      png = await fotografo.sacar(url)
+    } finally {
+      fotografo.cerrar()
+    }
+    if (!png) throw new Error(`No se pudo dibujar «${elegida.nombre}»`)
+    return agregarCaptura(p, carpeta, png)
+  })
+  ipcMain.handle(CANALES.ordenarCapturasTienda, async (_, ruta: unknown, claves: unknown) =>
+    ordenarCapturas(conTienda(), await proyecto(ruta), z.array(z.string().max(40)).max(12).parse(claves)),
+  )
+  ipcMain.handle(
+    CANALES.repasarTienda,
+    async (_, ruta: unknown, parte: unknown, datos: unknown, deNuevo: unknown) =>
+      repasarParte(
+        conTienda(),
+        await proyecto(ruta),
+        z.enum(['ficha', 'instalador', 'capturas']).parse(parte),
+        datosFicha.parse(datos),
+        (e) => enviar(CANALES.tiendaRepasando, e),
+        deNuevo === true,
+      ),
+  )
+  ipcMain.handle(CANALES.publicarTienda, async (_, ruta: unknown, datos: unknown) => {
+    const carpeta = await proyecto(ruta)
+    const r = await publicarEnTienda(conTienda(), carpeta, datos)
+    s.registro.escribir(
+      r.tipo === 'ok' ? `Tienda: se publicó la app de ${carpeta}` : `Tienda: no se publicó: ${r.motivo}`,
+    )
+    return r
+  })
+  ipcMain.handle(CANALES.sacarTienda, async (_, id: unknown) => {
+    // La app la busca `sacar` en el catálogo: desde Ajustes, la lista de la Tienda puede no estar leída.
+    const idApp = z
+      .string()
+      .max(40)
+      .regex(/^[a-z0-9-]+$/)
+      .parse(id)
+    const r = await sacarDeTienda(conTienda(), idApp)
+    s.registro.escribir(
+      r.tipo === 'ok' ? `Tienda: se sacó ${idApp}` : `Tienda: no se sacó ${idApp}: ${r.motivo}`,
+    )
+    return r
+  })
+  // La sección Android de la Tienda (T-252): las apps de Android de tus proyectos, archivadas en esta PC. No sale nada
+  // a internet: son los APK que cada proyecto dejó en `.iridium/apk/`, los mismos que el celular ve en Apps.
+  ipcMain.handle(CANALES.appsAndroidTienda, async () => {
+    const lista = ultimaLista ?? (await listar())
+    return lista.tipo === 'lista' ? appsAndroid(lista.proyectos, apks) : []
+  })
+  // Poner al día desde el `…` de la ficha: el proyecto de esta PC que publica esa app (solo para el dueño).
+  ipcMain.handle(CANALES.proyectoDeAppTienda, async (_, id: unknown) => {
+    const versiones = fichasTienda.get(appDeLaTienda(id))
+    if (!versiones || !(await cuentaDuena(conTienda()))) return null
+    const lista = ultimaLista ?? (await listar())
+    const rutas = lista.tipo === 'lista' ? lista.proyectos.filter((x) => !x.archivado).map((x) => x.ruta) : []
+    return proyectoDeLaApp(rutas, versiones)
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
     const versiones = fichasTienda.get(appDeLaTienda(id))
@@ -2273,6 +2538,14 @@ export function registrarPuente(s: Servicios): Puente {
   // La de un enlace para revisar recién anotado (T-215): la dirección la lee de su `T-n`.
   ipcMain.handle(CANALES.vistaDeEnlaceAnotado, async (_, ruta: unknown, codigo: unknown) =>
     vistaDeEnlaceAnotado(await lugar(ruta), CodigoIdea.parse(codigo), paraLaVista(s.fotos.imagenes)),
+  )
+  // Lo citado a la vista en una pregunta (T-222): la vista previa de un sitio y la base de sus maquetas.
+  ipcMain.handle(CANALES.vistaDeSitio, async (_, url: unknown) =>
+    s.sitios ? s.sitios.de(DireccionWeb.parse(url)) : { tipo: 'nada' },
+  )
+  ipcMain.handle(
+    CANALES.baseMaquetas,
+    async (_, ruta: unknown) => `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(await proyecto(ruta))}/`,
   )
   ipcMain.handle(CANALES.imagenDelPortapapeles, () => leerImagenDelPortapapeles())
   ipcMain.handle(CANALES.borrarIdea, async (_, ruta: unknown, codigo: unknown) =>
@@ -2441,7 +2714,18 @@ export function registrarPuente(s: Servicios): Puente {
     if (trabajando(r))
       return { tipo: 'error', mensaje: 'La IA de ese proyecto está trabajando: frénala primero.' }
     s.registro.escribir(`Eliminar: ${basename(r)}`)
-    return ficha(r, await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera))
+    const hecho = await ejecutarEliminacion(await raiz(), r, plan, undefined, aLaPapelera)
+    if (hecho.ok) {
+      // Lo que Iridium recordaba de esa carpeta: su sesión abierta y su modelo; y si era el de la demo, la demo termina.
+      conversaciones.olvidar(r)
+      const c = await s.config.leer()
+      if (c.ajustesIa[r]) {
+        const { [r]: _, ...otros } = c.ajustesIa
+        await s.config.guardar({ ajustesIa: otros })
+      }
+      await demo.eliminado(r).catch((e: unknown) => s.registro.escribir(`Demo: ${motivo(e)}`))
+    }
+    return ficha(r, hecho)
   })
   ipcMain.handle(
     CANALES.nuevoProyecto,

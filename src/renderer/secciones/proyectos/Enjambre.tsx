@@ -3,10 +3,18 @@
 // confirma o se cancela. Mientras corre, el botón late y dice cuántas trabajan; tocarlo abre el mismo cartel, que
 // pregunta si cerrar todas las sesiones que abrió o solo dejar de tomar. Al terminar, el aviso de la grilla dice cómo.
 import { useEffect, useRef, useState } from 'react'
-import type { EstadoEnjambre } from '../../../compartido/puente'
+import type { EstadoEnjambre, VistaEnjambre } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
-import { pasos, porQueNoTomo, textoDelFin } from './enjambre-textos'
+import {
+  datosDe,
+  pasos,
+  porQueNoTomo,
+  porQueNoVa,
+  resumenDeLaVista,
+  textoDelFin,
+  textoDelFreno,
+} from './enjambre-textos'
 import type { AvisoGrilla } from './MenuTarjeta'
 
 /** Los límites de `core/avance.ts` (LIMITES_AVANCE.enjambre): la ventana no importa del proceso principal. */
@@ -114,6 +122,85 @@ function useEscape(cerrar: () => void, ocupado: boolean) {
   }, [cerrar, ocupado])
 }
 
+/**
+ * La vista previa (lo que pediste al ver que no arrancaba): qué tomaría ahora en cada proyecto y qué no, con su porqué.
+ * La arma el mismo motor que después toma, sin tomar ni gastar nada; tarda unos segundos en leer los proyectos.
+ */
+function VistaPrevia({ titulo, cambio }: { titulo: string; cambio?: unknown }) {
+  const [vista, setVista] = useState<VistaEnjambre | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  // `cambio`: mientras corre, se vuelve a mirar cuando el enjambre toma o termina algo.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `cambio` solo dispara otra lectura
+  useEffect(() => {
+    let vigente = true
+    window.iridium.vistaEnjambre().then(
+      (v) => {
+        if (!vigente) return
+        setVista(v)
+        setError(null)
+      },
+      (e: unknown) => vigente && setError(e instanceof Error ? e.message : String(e)),
+    )
+    return () => {
+      vigente = false
+    }
+  }, [cambio])
+
+  return (
+    <section className="enjambre-vista" aria-labelledby="enjambre-v" aria-busy={!vista && !error}>
+      <h3 id="enjambre-v">{titulo}</h3>
+      {error ? (
+        <p className="senal rojo" role="alert">
+          No se pudo mirar: {error}
+        </p>
+      ) : !vista ? (
+        <p className="nota" role="status">
+          Mirando tus proyectos…
+        </p>
+      ) : (
+        <>
+          {vista.freno && (
+            <p className="senal ambar freno" role="status">
+              Ahora no tomaría nada: {textoDelFreno(vista.freno)}.
+            </p>
+          )}
+          <p className="nota" role="status">
+            {resumenDeLaVista(vista)}
+            {vista.libre !== null && ` Queda ${vista.libre} % del período para tomar.`}
+          </p>
+          {vista.proyectos.length > 0 && (
+            <ul className="enjambre-proyectos">
+              {vista.proyectos.map((p) => (
+                <li key={p.nombre}>
+                  <strong>{p.nombre}</strong>
+                  <ul>
+                    {p.candidatos.map((c, i) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: la lista no se reordena entre lecturas
+                      <li key={i} className={c.motivo ? 'no' : 'va'}>
+                        <Icono nombre={c.motivo ? 'x' : 'check'} etiqueta={c.motivo ? 'No va:' : 'Va:'} />
+                        <span className="que" title={c.que}>
+                          {c.que}
+                        </span>
+                        <span className="dato">{datosDe(c)}</span>
+                        {c.motivo && <span className="porque">{porQueNoVa(c)}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          )}
+          {vista.afuera.length > 0 && (
+            <p className="nota">
+              Sin mirar: {vista.afuera.join(', ')} (su conversación se usó fuera de Iridium hace poco).
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
 function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: EstadoEnjambre) => void }) {
   const ajuste = usarEstado((s) => s.preferencias.avanceSolo)
   const cambiarAjustes = usarEstado((s) => s.cambiarAjustes)
@@ -176,6 +263,7 @@ function CartelLanzar({ cerrar, lanzado }: { cerrar: () => void; lanzado: (e: Es
           De {TOPE.minimo} a {TOPE.maximo}. Con más, el período de 5 horas se gasta más rápido. Respeta el uso
           que dejas libre, el proyecto que estás usando y lo que apagaste.
         </p>
+        <VistaPrevia titulo="Qué tomaría ahora" />
         {error && (
           <p className="senal rojo" role="alert">
             {error}
@@ -244,9 +332,7 @@ function CartelCorriendo({
             : `Está trabajando con ${estado.trabajando} de ${estado.tope} IA a la vez y tomó ${pasos(estado.tomados)}.`}{' '}
           Si lo cierras, se detienen todas sus sesiones; lo que alcanzaron a hacer queda en cada proyecto.
         </p>
-        {porQueNoTomo(estado.esperan, estado.freno) && (
-          <p className="nota">No tomó: {porQueNoTomo(estado.esperan, estado.freno)}.</p>
-        )}
+        <VistaPrevia titulo="Qué le queda por tomar" cambio={`${estado.tomados}-${estado.trabajando}`} />
         {error && (
           <p className="senal rojo" role="alert">
             {error}

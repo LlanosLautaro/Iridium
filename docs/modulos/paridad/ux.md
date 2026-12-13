@@ -247,8 +247,8 @@ Como en Claude Code: lo que escribís mientras la IA trabaja no la interrumpe, e
 ```
 ┌──────────────────────────────────────────────────────────────────┐
 │ ○ En cola: sale cuando la IA termine                             │
-│ │ Revisá también el pie de página                [→] [Editar] ✕ │
-│ │ Y la foto · 1 adjunto                          [→] [Editar] ✕ │
+│ │ Revisá también el pie de página                [→] [Editar] ✕  │
+│ │ Y la foto · 1 adjunto                          [→] [Editar] ✕  │
 │ Escribe lo que sigue: sale cuando la IA termine…                 │
 │ [+] Modelo · Esfuerzo                         [■ Detener] [↑]    │
 └──────────────────────────────────────────────────────────────────┘

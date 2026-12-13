@@ -1,0 +1,14 @@
+# App Tauri de prueba para la Revisión (D-320): carga el ayudante igual que una app real. La arma y la abre
+# `tests/d320-tauri-app.test.ts` (solo con IRIDIUM_TAURI=1: compilarla tarda).
+[package]
+name = "luna-tauri"
+version = "0.1.0"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[workspace]

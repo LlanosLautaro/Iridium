@@ -43,17 +43,26 @@ import { CITA_DEMO } from '../../../compartido/demo-pedidos'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
   ajusteParaAbrir,
+  ajustePreferido,
   CONTEXTO_ALTO,
   type ConversacionAnterior,
   type Entrada,
   esDeCodex,
   type FichaSesion,
+  modelosDelMotor,
   type TarjetaProyecto,
 } from '../../../compartido/puente'
 import { CLAVE_PONERSE_AL_DIA, cuentaNovedades } from '../../../compartido/skills'
 import { esperaLaPc, textoEsperandoPc } from '../../../compartido/turno-pc'
 import { type EnCola, pedidoDe, textoAlEditar } from '../../cola'
-import { type ConversacionVista, fichaDe, rutaTema, usarEstado, vistaDe } from '../../estado'
+import {
+  type ConversacionVista,
+  fichaDe,
+  rutaTema,
+  usarEstado,
+  vistaDe,
+  volverAlPreferido,
+} from '../../estado'
 import { nombreQuienPc, useTurnoPc } from '../../turno-pc'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
@@ -940,19 +949,58 @@ function Hilo({
   )
 }
 
-/** Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. */
+/**
+ * Las conversaciones anteriores del proyecto (H-17): la más nueva arriba; elegir una la muestra y se continúa. Arriba,
+ * las que trabajan ahora en otro lado (R-194): el chat del proyecto o un frente en paralelo, que se abren con un clic;
+ * y en la lista, la que trabaja lo dice. Mientras trabaja la de esta carpeta, las demás no se eligen.
+ */
+/**
+ * La última lista de conversaciones de cada carpeta (R-197): al abrir el reloj se ve enseguida y se pone al día
+ * por detrás, porque buscarlas (sobre todo las de Codex) puede tardar un par de segundos.
+ */
+const listasRecordadas = new Map<string, ConversacionAnterior[]>()
+
 function Anteriores({
   ruta,
+  proyecto,
   actual,
   trabajando,
 }: {
   ruta: string
+  /** La carpeta del proyecto (con un frente en paralelo abierto, `ruta` es la de su copia). */
+  proyecto: string
   actual: string | null
   trabajando: boolean
 }) {
-  const [lista, setLista] = useState<ConversacionAnterior[] | null>(null)
+  const [lista, setLista] = useState<ConversacionAnterior[] | null>(() => listasRecordadas.get(ruta) ?? null)
+  const buscar = useCallback(() => {
+    void window.iridium
+      .conversacionesAnteriores(ruta)
+      .then((l) => {
+        listasRecordadas.set(ruta, l)
+        setLista(l)
+      })
+      .catch(() => setLista((antes) => antes ?? []))
+  }, [ruta])
+  // Se busca al abrir el chat, así la primera vez que se toca el reloj ya está.
+  useEffect(() => {
+    setLista(listasRecordadas.get(ruta) ?? null)
+    buscar()
+  }, [ruta, buscar])
   const ponerConversacion = usarEstado((s) => s.ponerConversacion)
   const cambiarVista = usarEstado((s) => s.cambiarVista)
+  const fichas = usarEstado((s) => s.fichas)
+  const copias = useCopias(proyecto)
+  const trabaja = (carpeta: string) => fichaDe(fichas, carpeta)?.estado === 'trabajando'
+  // Lo que trabaja ahora fuera de esta carpeta: se abre en el selector de su conversación (PA-7).
+  const enOtroLado: { carpeta: string | null; nombre: string; sola: boolean }[] = [
+    ...(!mismaCarpeta(ruta, proyecto) && trabaja(proyecto)
+      ? [{ carpeta: null, nombre: 'Chat del proyecto', sola: !!fichaDe(fichas, proyecto)?.avance }]
+      : []),
+    ...copias
+      .filter((c) => !mismaCarpeta(c.carpeta, ruta) && trabaja(c.carpeta))
+      .map((c) => ({ carpeta: c.carpeta, nombre: `En paralelo: ${c.nombre}`, sola: c.porAvance === true })),
+  ]
   const nombre = usarEstado(
     (s) => s.lista?.tipo === 'lista' && s.lista.proyectos.find((x) => x.ruta === ruta)?.nombre,
   )
@@ -969,18 +1017,43 @@ function Anteriores({
       enLista
       titulo={
         trabajando
-          ? 'Mientras la IA trabaja no se cambia de conversación'
+          ? 'Conversaciones de este proyecto (mientras la IA trabaja no se cambia de conversación)'
           : 'Conversaciones anteriores de este proyecto'
       }
-      deshabilitado={trabajando}
       alAbrir={() => {
-        setLista(null)
-        void window.iridium.conversacionesAnteriores(ruta).then(setLista)
+        setLista(listasRecordadas.get(ruta) ?? null)
+        buscar()
       }}
       boton={<Icono nombre="reloj" etiqueta="Conversaciones anteriores" />}
     >
       {(cerrar) => (
         <>
+          {enOtroLado.length > 0 && (
+            <>
+              <h4 className="titulo-menu">Trabajando ahora</h4>
+              {enOtroLado.map((o) => (
+                <button
+                  key={o.carpeta ?? 'proyecto'}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    cerrar()
+                    cambiarVista(proyecto, { chatEn: o.carpeta })
+                  }}
+                >
+                  <span className="principal-fila">
+                    <span className="titulo-fila">{o.nombre}</span>
+                    <span className="detalle">
+                      {o.sola && <Icono nombre="robot" />}
+                      {o.sola ? 'Avanzando sola' : 'Trabajando'}
+                    </span>
+                  </span>
+                  <span className="punto acento" aria-hidden="true" />
+                </button>
+              ))}
+              <hr />
+            </>
+          )}
           <h4 className="titulo-menu">Conversaciones{nombre ? ` de ${nombre}` : ''}</h4>
           {!lista && <p className="nota">Buscando…</p>}
           {lista?.length === 0 && <p className="nota">Este proyecto todavía no tiene conversaciones.</p>}
@@ -991,6 +1064,7 @@ function Anteriores({
               role="menuitem"
               className={c.id === actual ? 'actual' : undefined}
               aria-current={c.id === actual}
+              disabled={trabajando && c.id !== actual}
               onClick={() => {
                 cerrar()
                 if (c.id !== actual) void elegir(c.id)
@@ -1012,8 +1086,10 @@ function Anteriores({
                         ? 'Empezada sola'
                         : 'Iridium'}
                   {c.id === actual && ' · abierta'}
+                  {c.trabajando && ' · trabajando ahora'}
                 </span>
               </span>
+              {c.trabajando && <span className="punto acento" aria-hidden="true" />}
               <time className="meta">{fechaCorta(c.modificada)}</time>
             </button>
           ))}
@@ -1221,7 +1297,11 @@ export function Conversacion({
   // Y sin Claude Code, con Codex listo, va con Codex (T-228): la misma cuenta que hace Iridium al abrirla.
   const nuevaConCodex = usarEstado((s) =>
     esDeCodex(
-      ajusteParaAbrir(s.preferencias.ajustesIa[ruta] ?? { modelo: null, esfuerzo: null }, s.motor).modelo,
+      ajusteParaAbrir(
+        s.preferencias.ajustesIa[ruta] ??
+          ajustePreferido(s.preferencias.iaPreferida, modelosDelMotor(s.motor)),
+        s.motor,
+      ).modelo,
     ),
   )
   const idAbierta = pidioEnBlanco && ficha?.estado !== 'trabajando' ? null : (c?.id ?? null)
@@ -1331,9 +1411,14 @@ export function Conversacion({
     }
   }
   // Nueva deja el cursor en el campo para escribir de una (R-52).
-  const nueva = () => {
+  const abrirEnBlanco = () => {
     cambiarVista(ruta, { enBlanco: true })
     requestAnimationFrame(() => caja.current?.focus())
+  }
+  // Nueva vuelve al modelo preferido (T-229); elegir en el selector un modelo de la otra IA abre una con ese modelo.
+  const nueva = () => {
+    volverAlPreferido(usarEstado.getState(), ruta)
+    abrirEnBlanco()
   }
   // Las citas van al principio del mensaje (Q-182); sin nada escrito, salen solas.
   // Se puede mandar solo con adjuntos, sin texto (PA-2).
@@ -1586,6 +1671,8 @@ export function Conversacion({
     }
   }
 
+  // El chat de Skills también acompaña a la Biblioteca (D-236): ahí lo que se elige a la izquierda es una entrada.
+  const enBiblioteca = usarEstado((s) => s.seccion === 'biblioteca')
   const paso = p.hito?.proximoPaso
   const hayConversacion = !enBlanco && ((c?.entradas.length ?? 0) > 0 || (c?.anteriores ?? 0) > 0)
 
@@ -1595,7 +1682,12 @@ export function Conversacion({
         <Quien ia />
         {enBlanco && ' · conversación nueva'}
       </div>
-      {chat === 'skills' ? (
+      {chat === 'skills' && enBiblioteca ? (
+        <p className="texto-doc conversacion">
+          Pregúntame por lo que sabe la biblioteca: elige una entrada a la izquierda y lo que escribas va
+          sobre ella. Las entradas vienen con Iridium: cambiar una se pide en el proyecto de Iridium.
+        </p>
+      ) : chat === 'skills' ? (
         <p className="texto-doc conversacion">
           Pregúntame por una skill o pídeme que la cambie: elígela a la izquierda y lo que escribas va sobre
           ella. Los cambios quedan en la carpeta <code>{p.nombre}</code>, con git, y se pueden deshacer.
@@ -1667,7 +1759,9 @@ export function Conversacion({
         primerMensaje(c?.entradas ?? []) ??
         (c?.modificada ? `Conversación de ${cuandoFue(c.modificada)}` : 'Conversación de hoy'))
       : chat === 'skills'
-        ? 'Skills y configuración de Claude'
+        ? enBiblioteca
+          ? 'Biblioteca, skills y configuración'
+          : 'Skills y configuración de Claude'
         : general
           ? 'Ideas y proyectos'
           : // Sin conversación (T-101, Q-248): un título corto; «Sin conversación todavía» quedaba cortado.
@@ -1699,7 +1793,12 @@ export function Conversacion({
           {titulo && <b title={titulo}>{titulo}</b>}
           {subtituloVisto && <span title={subtituloVisto}>{subtituloVisto}</span>}
         </div>
-        <Anteriores ruta={ruta} actual={enBlanco ? null : (c?.id ?? null)} trabajando={trabajando} />
+        <Anteriores
+          ruta={ruta}
+          proyecto={p.ruta}
+          actual={enBlanco ? null : (c?.id ?? null)}
+          trabajando={trabajando}
+        />
         {!sinConversacion && (
           <button
             type="button"
@@ -1985,7 +2084,7 @@ export function Conversacion({
           <ModeloYEsfuerzo
             ruta={ruta}
             conversacion={enBlanco ? null : (c?.id ?? null)}
-            alCambiarDeIa={nueva}
+            alCambiarDeIa={abrirEnBlanco}
           />
           {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} />}
           <div className="enviar">

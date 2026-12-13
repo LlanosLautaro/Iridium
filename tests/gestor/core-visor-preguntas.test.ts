@@ -82,6 +82,36 @@ Respuesta: en el chat o en \`respuestas/Q-n.md\`.
     expect(leerOpciones('A) sí · B) no.')).toHaveLength(2)
   })
 
+  it('lo que va después de la raya es lo que cambia con la opción (D-325), con la recomendada antes o después', () => {
+    const texto = [
+      '## Preguntas abiertas',
+      '- **Q-7 — ¿La primera versión trae importar tarjetas o espera?**',
+      '  Tipo: decisión · frena',
+      '  Decide: si importar tarjetas entra en la primera versión.',
+      '  Contexto: la definición está en `modulos/alfa/definicion.md`.',
+      '  Opciones:',
+      '  A) Espera (recomendada: lo demás no lo necesita) — sigo con la investigación; las fichas, a mano',
+      '  B) Entra ahora — tarda una iteración más (recomendada: no)',
+      '  C) Lo veo después',
+    ].join('\n')
+    const q = leerPreguntas(texto)[0]
+    expect(q?.opciones).toEqual([
+      {
+        letra: 'A',
+        texto: 'Espera (lo demás no lo necesita)',
+        recomendada: true,
+        cambia: 'sigo con la investigación; las fichas, a mano',
+      },
+      { letra: 'B', texto: 'Entra ahora (no)', recomendada: true, cambia: 'tarda una iteración más' },
+      { letra: 'C', texto: 'Lo veo después', recomendada: false },
+    ])
+    expect(q?.contexto).toContain('Decide: si importar tarjetas')
+    expect(leerOpciones('A) Sí — sigo · B) No.')).toEqual([
+      { letra: 'A', texto: 'Sí', recomendada: false, cambia: 'sigo' },
+      { letra: 'B', texto: 'No', recomendada: false },
+    ])
+  })
+
   it('una sola opción también vale; lo demás va en Otro (Q-70 de Iridium)', () => {
     const texto = [
       '## Preguntas abiertas',

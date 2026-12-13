@@ -71,9 +71,9 @@ Volver: ícono Skills (sigue donde estaba)
 
 ```
 ┌───┬──────────────────────────────────────────────────────────────────────────────────┐
-│ ◆ │ Skills · 34 · ! 1 doble                                 Uso 34 % · 61 %  [● otra app]│
+│ ◆ │ Skills · 34 · ! 1 doble                                Uso 34 % · 61 %  [● Alfa] │
 │───│────────────────────┬───────────────────────────┬─────────────────────────────────│
-│ ■ │ ○ Proyectos atrasa-│ hitos-desarrollo-app      │ Skills          18 %   │
+│ ■ │ ○ Proyectos atrasa-│ hitos-desarrollo-app      │ Skills                   18 %   │
 │ □3│   dos · 3          │ Propia · enlace a Skills  │                                 │
 │ ✶ │────────────────────│ y Claude  [Abrir carpeta] │        ┌──────────────────────┐ │
 │   │ PROPIAS · 2        │                           │        │ ¿Se puede hacer que  │ │
@@ -97,12 +97,12 @@ Volver: ícono Skills (sigue donde estaba)
  impeccable                                Proyectos atrasados · 3
  Copia de un tercero · carpeta suelta      La guía va por el formato del 29 de octubre
  [Abrir carpeta]                           ┌──────────────────────────────────────┐
- ┌ ! Está dos veces ──────────────────┐    │ [ícono] otra app               │
+ ┌ ! Está dos veces ──────────────────┐    │ [ícono] Alfa                         │
  │ También llega del complemento      │    │  formato del 16 de octubre           │
  │ impeccable (impeccable:impeccable).│    │                      [Poner al día]  │
- │ Sobra esta carpeta: la del         │    │ [ícono] otro proyecto  marcado a mano       │
+ │ Sobra esta carpeta: la del         │    │ [ícono] Beta   marcado a mano        │
  │ complemento es más nueva (D-014).  │    │                      [Poner al día]  │
- │            [Pedir que la saquen]   │    │ [ícono] otra app   formato del 16 oct.  │
+ │            [Pedir que la saquen]   │    │ [ícono] Gamma  formato del 16 oct.   │
  └────────────────────────────────────┘    │  ● trabajando  Ver la conversación   │
  Use when the user wants to design…        └──────────────────────────────────────┘
  No se edita desde Iridium: es de          El pedido sale en la conversación de

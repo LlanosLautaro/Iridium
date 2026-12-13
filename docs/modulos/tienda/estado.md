@@ -1,9 +1,9 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-08
+**Última actualización:** 2026-12-11
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
-**Toca:** `src/main/core/tienda.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
+**Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -12,10 +12,10 @@
 | 2. Definición | hecho (Q-433 A, D-303) | `definicion.md` |
 | 3. Investigación | hecho (S-12) | `investigacion.md` |
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
-| 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304) | `diseno-tecnico.md` |
+| 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (el repaso, la lectura del catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver e Instalar, hechos; siguen Publicar y Sacar) | este archivo |
-| 8. Calidad | pendiente | este archivo |
+| 7. Construcción | en curso (lo público, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
+| 8. Calidad | en curso (espera tu prueba con la primera app, Q-466) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
@@ -47,6 +47,17 @@
 
 **2026-12-08, Instalar desde la ficha** (avance solo, D-312): en la ficha, **Instalar** (si no está instalada y tiene versión publicada) lee la última versión de su `latest.yml`, baja el instalador siguiendo a mano las redirecciones de GitHub (solo sus tres dominios) y calcula el SHA-512 mientras baja; corta si pasa del tamaño que dice la versión o si pasan 30 s sin que llegue nada. Si la huella no coincide, lo borra sin correrlo y reintenta una vez desde la versión (por si se publicó otra en el medio); la segunda vez, «El instalador no es el que publicó <cuenta>: no se instaló». Le escribe la marca de internet (`Zone.Identifier`, zona Internet y la dirección de GitHub) y lo corre con `Start-Process` (por el Shell de Windows: sin eso SmartScreen no mira la marca), espera a que termine y mira si quedó el `.exe` de la ficha; si no, «No se instaló: Windows o un antivirus la frenó…» con lo de Smart App Control. El instalador bajado (en `%TEMP%\iridium-tienda\<id>\`) se borra siempre. El botón se vuelve la señal de en qué va («Bajando 42 %», «Comprobando…», «Instalando…», con **Cancelar** mientras baja), sigue aunque cambies de sección y termina en «Instalada» con **Abrir** (el foco va ahí); si no mirabas la ficha, el aviso «Alfa quedó instalada» con **Abrir**. Cada error queda en la ficha con **Reintentar**; cerrar Iridium corta las bajadas. Al registro, solo qué app y cómo terminó. Pruebas: `tests/tienda/instalar-tienda.test.ts` (12: la bajada con redirección, la huella mala dos veces, la versión nueva en el medio, lo que frena Windows, sin internet, lo que pesa de más, la redirección afuera, Cancelar, la marca escrita en el archivo y los textos) y `tests/e2e/tienda.spec.ts` (2 más: Instalar hasta Abrir, y el aviso al irse de la ficha), con un instalador de muestra que no es un programa (`IRIDIUM_TIENDA_MUESTRA`). Una vez de verdad, con una copia de un programa de Windows: corre por el Shell, espera a que termine, y Windows consume la marca al revisarlo. El cartel con una app sin firma se prueba con la primera app publicada (con Publicar). `pnpm test` pasa salvo las lentas de siempre (solas pasan) y `t128` › «sin cambiar Iridium.exe», como antes.
 
+**2026-12-08, Publicar y Sacar** (avance solo, D-295, D-312): en **Ajustes › Este proyecto**, debajo de la actualización automática, el bloque **En la tienda**, solo en un proyecto `ejecutar · escritorio` y solo si tu cuenta de GitHub (la que guarda git, leída sin abrir ninguna ventana) es la dueña del catálogo. Dice «Que otras personas con Iridium vean Gamma y la instalen» con **Publicar en la tienda**; ya publicada, «Publicada el 8 de diciembre · la ven todas las Iridium» con **Poner al día** y **Sacar de la tienda**; si la app no publica sus versiones en GitHub, lo dice con **Pedir a la IA que lo prepare** (cita el pedido de la receta, D-196). De dónde publica cada app lo lee del `publish` de su `electron-builder.yml` o del `build` de su `package.json`, en la raíz o en `app/`. **La vista previa** es la ventana de la maqueta: el nombre, la descripción (con su cuenta de letras), las capturas (se suman desde un archivo, se ordenan arrastrando y se sacan con la ✕, hasta 6, achicadas a 1600 px y 2 MB) y Qué cambió a la izquierda; a la derecha la misma ficha de la Tienda, que cambia mientras escribís; abajo el repaso por partes: la ficha (frena), el instalador de la última versión bajado y comprobado como en Instalar (lo propio frena; lo de terceros va aparte y solo avisa, plegado) y el texto de las capturas con el OCR (solo avisa). Lo escrito y las capturas quedan guardados en esta PC para la próxima vez. **Publicar** se habilita solo sin nada que frene y el proceso principal lo vuelve a comprobar (la ficha de nuevo y que el instalador sea el repasado: si salió otra versión en el medio, pide repasarla). Con algo que frena: **Pedir a la IA que lo saque** (qué y dónde, nunca el texto) y **Repasar de nuevo**. Publicar trabaja en un clon del catálogo en los datos de Iridium: escribe `apps/<id>/`, rehace `catalogo.json` y `LEEME.md` desde todas las fichas, un commit con tu cuenta y su correo `noreply` (el de git no sale en un repo público) y el push con la sesión de git; si choca con otro cambio, trae y prueba una vez más, y si vuelve a chocar lo dice y deja el clon como el remoto. La primera app crea el repo público (`iridium-tienda`) y la ventana lo avisa antes. **Sacar** pide confirmación (el cuadro de la UX) y está también en el `…` de la ficha para el dueño. Un catálogo que todavía no existe se ve como la Tienda vacía (antes era un error), y `package.json` › `iridium.tienda` ya apunta al tuyo, así la Tienda aparece. **La armas en esta PC**: en la lista y en la ficha (sin Instalar ni Abrir) para las apps con su carpeta de versiones de la receta en esta PC. Pruebas: `tests/tienda/publicar-tienda.test.ts` (14: leer el `publish`, el bloque, la vista previa y lo guardado, el repaso por partes, Publicar con y sin repaso, la versión nueva en el medio, la primera app que crea el catálogo, el push que choca una y dos veces, Sacar) y `tests/e2e/tienda.spec.ts` (3 más: La armas en esta PC, Publicar limpio hasta Sacar, y un repaso que frena), con el catálogo de muestra como repo de git en una carpeta. Quedan para después: las capturas desde una maqueta de Diseño (hoy solo desde un archivo), **Poner al día** desde el `…` de la ficha y la línea para el dueño en la Tienda vacía. Lo probás con tu primera app en Q-466.
+
+**2026-12-08, lo que faltaba de la UX** (avance solo, D-312): **+ Agregar** captura en la vista previa de Publicar es ahora un menú con **Desde un archivo…** y, debajo, las maquetas de Diseño del proyecto (las del índice que existen, con su sección); al elegir una, Iridium la dibuja en una ventana escondida propia (sin red, como las miniaturas de Diseño, pero a 1440 × 900 en PNG) y la suma a la tira, con «Dibujando «La lista»…» mientras tanto; el repaso de las capturas corre de nuevo. El menú se abre hacia arriba, donde hay lugar. En la ficha de una app, el `…` del dueño suma **Poner al día**: busca el proyecto de esta PC que publica esa app (por su repo de versiones), lo abre en Ajustes › Este proyecto con la vista previa ya abierta; si no está en esta PC, lo dice. La Tienda vacía, para el dueño, suma «Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.» (en tú, como la app: la UX lo tenía de vos). De paso: el `…` de la ficha se cortaba contra el borde derecho y ahora abre hacia la izquierda, y `IRIDIUM_TIENDA=no` apaga la Tienda (la prueba de «sin catálogo» fallaba desde que `package.json` apunta a tu catálogo). Pruebas: `tests/tienda/publicar-tienda.test.ts` (2 más: el proyecto de una app y las maquetas que se ofrecen) y `tests/e2e/tienda.spec.ts` (2 más: la Tienda vacía del dueño, y una captura desde una maqueta hasta Publicar y Poner al día desde la ficha); las 11 de la Tienda pasan. `pnpm test` pasa salvo las lentas de siempre, que solas pasan.
+
+**2026-12-10, la sección Android** (tu pedido, T-252, D-334): la app de Android que publicó un proyecto no aparecía en la Tienda de la PC, porque la Tienda solo leía el catálogo público y los APK solo los veía el celular. Ahora, debajo de las apps de la Tienda, el bloque **Android** muestra las apps de Android de tus proyectos (las mismas que Apps del celular) con su versión, su tamaño, «se instala desde el celular, en Apps» y la señal **Archivada**; un clic abre el proyecto. Todo es de esta PC: se ve sin internet y no sale nada afuera. Pruebas: `tests/apps-celular.test.ts` y `tests/e2e/tienda.spec.ts`. Lo probás en Q-485.
+**2026-12-11, tus respuestas:** la sección Android anduvo (Q-485, T-252 hecho) y las versiones nuevas de una app pública suben solas con el repaso (Q-489, D-339), que va solo después de construir lo público.
+
+**2026-12-11, el diseño técnico de lo público** (avance solo, T-237, D-338): en `diseno-tecnico.md` › Lo público. Cada app pública tiene en el repo `iridium-tienda-apps` una versión de GitHub con su último instalador y su último APK; Iridium los sube desde lo que ya arma esta PC (ya no hace falta que la app publique sus versiones en GitHub), después del repaso, que ahora abre también los APK. En Ajustes › Este proyecto › En la tienda, una app es **privada** (como hoy: solo esta PC y tu celular) hasta que tocás **Hacer pública**; **Volver a privada** la saca. En otra PC, la Tienda instala y **actualiza** la de escritorio, y la de Android se **manda al celular** y aparece en Apps, con sus versiones nuevas. Elegiste que cada versión nueva suba sola con el repaso (Q-489, D-339).
+
+**2026-12-11, subir solas las versiones nuevas** (avance solo, D-339): no se pudo hacer. Necesita lo que trae «Construir lo público» (subir al repo de instaladores, el repaso del APK y saber qué app es pública), que todavía no está construido; armarlo acá sería hacer ese paso grande de costado. Queda esperando esa construcción (`depende` en la ruta); después es chico: engancharlo al final de cada armado que termina bien.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -62,8 +73,17 @@
 - [x] El repaso del instalador por dentro: 7-Zip en el armado, infra/repaso-instalador.ts y el OCR de las capturas, con sus pruebas (T-182, D-295, mediano, sola)
 - [x] La sección Tienda para ver: la lista, la ficha y las capturas, sin internet con lo recordado, con sus pruebas (T-182, D-312)
 - [x] Instalar desde la ficha: bajar, comprobar la huella, la marca de internet, correrlo y Abrir, con sus pruebas (T-182, D-312, mediano, sola)
-- [ ] Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (T-182, D-312, grande, sola)
+- [x] Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (T-182, D-312, grande, sola)
+- [ ] Probar Publicar con tu primera app de verdad (T-182, Q-466, chico)
+- [x] Las capturas desde una maqueta de Diseño, Poner al día desde el `…` de la ficha y la línea para el dueño en la Tienda vacía (T-182, D-312, mediano, sola)
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
+- [x] La sección Android: las apps de Android de tus proyectos, archivadas en esta PC (T-252, D-334)
+- [x] Probar la sección Android con tu app de verdad (T-252, Q-485)
+- [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
+- [ ] Construir lo público: la ficha 2, subir al repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, Actualizar y Mandar al celular, con sus pruebas y sin crear el repo (lo crea tu primera publicación); al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
+- [ ] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee, para hacerla pública (T-257, chico, depende; cuando esté construido lo público)
+- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público: la subida al repo de instaladores y el estado «pública»)
+- [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -71,7 +91,9 @@
 | `02-definicion.md` › Glosario | Tienda, Ficha de la tienda, Repaso de privacidad | D-281 | sí (2026-12-06) |
 | `05-arquitectura.md` › Integraciones y Seguridad | El catálogo de la Tienda y lo que se instala desde ella | D-295 | sí (2026-12-06) |
 | `package.json`, `electron-builder.yml` | `@electron/asar` a dependencias y `7za.exe` en el armado (`tools/armar-tienda.mjs` › `out/tienda/`) | D-295 | sí (2026-12-07) |
-| `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | no (con la sección) |
+| `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | sí (2026-12-08) |
+| `05-arquitectura.md` › Integraciones y Seguridad | El repo de instaladores, la API de subida y el APK de la Tienda al celular | D-338 | sí (2026-12-11) |
+| `puente/servidor.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular | D-338 | no (con la construcción) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -80,5 +102,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Instalar está hecho. Sigue, sola, Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (grande); con la primera app publicada, la prueba de verdad de Instalar con el cartel de Windows (`tools/probar-tienda.ts`, `diseno-tecnico.md` › Pruebas).
-**Leer antes:** `ux.md` › En la tienda, La vista previa de Publicar y Sacar de la tienda; `diseno-tecnico.md` › Publicar en la tienda, Sacar de la tienda y Pruebas; `src/main/app/tienda.ts` e `infra/tienda.ts`.
+Construir lo público (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, espera tu prueba con la primera app de verdad (Q-466): Publicar (ahora también con una captura desde una maqueta), verla en la Tienda y Poner al día desde su `…`. Con ella, la prueba de verdad de Instalar con el cartel de Windows (`tools/probar-tienda.ts`, `diseno-tecnico.md` › Pruebas) y el cierre del frente (paso 8).
+**Leer antes:** `diseno-tecnico.md` › Lo público: el repo de instaladores, Android y privado o público; para Q-466, su respuesta y `diseno-tecnico.md` › Pruebas.

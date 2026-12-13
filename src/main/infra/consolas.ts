@@ -143,6 +143,12 @@ export class Consolas {
     return { ...vista }
   }
 
+  /** Vuelve a abrir el panel en su pestaña, como al abrirla (Ver la consola del armado, R-190). */
+  mostrar(id: string): void {
+    const a = this.abiertas.get(id)
+    if (a) this.o.alAbrir?.({ ...a.vista })
+  }
+
   /** Espera a que termine; devuelve su código (el del comando). */
   esperar(id: string): Promise<number> {
     return this.abiertas.get(id)?.fin ?? Promise.resolve(-1)

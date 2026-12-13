@@ -5,7 +5,9 @@ import type { TamanoPaso } from '../src/compartido/puente'
 import {
   gastoDeLosTamanos,
   MEDIDAS_POR_TAMANO,
+  nombreDelPlan,
   planDeClaude,
+  planDeCodex,
   planParaMedir,
   recordarMedidas,
   reservasDe,
@@ -81,23 +83,44 @@ describe('qué pasos sirven para medir', () => {
     expect(del(g, 'chico')?.pasos).toBe(1)
   })
 
-  it('dos pasos a la vez gastan del mismo período: no cuenta ninguno de los dos', () => {
+  it('dos pasos a la vez se reparten lo que subió el período, según cuánto duró cada uno (D-328)', () => {
     const g = gastoDeLosTamanos([
       paso('mediano', 10, 20, { en: 0, dura: 30 }),
-      paso('chico', 12, 18, { en: 10, dura: 5 }),
+      paso('chico', 12, 18, { en: 10, dura: 10 }),
       paso('chico', 20, 22, { en: 40, dura: 5 }),
     ])
-    expect(del(g, 'mediano')?.pasos).toBe(0)
-    expect(del(g, 'chico')?.pasos).toBe(1)
+    // Del 10 al 20 entre los dos: el mediano duró 30 de 40 minutos, 7,5; el chico, 2,5.
+    expect(del(g, 'mediano')).toMatchObject({ pasos: 1, maximo: 7.5 })
+    expect(del(g, 'chico')).toMatchObject({ pasos: 2, maximo: 2.5 })
   })
 
-  it('uno sin fin anotado pisa a los de la hora siguiente', () => {
+  it('una cadena (A con B, B con C) es un solo grupo: lo del primero al último', () => {
     const g = gastoDeLosTamanos([
+      paso('chico', 0, 4, { en: 0, dura: 10 }),
+      paso('chico', 3, 9, { en: 5, dura: 10 }),
+      paso('chico', 8, 12, { en: 12, dura: 10 }),
+    ])
+    // Del 0 al 12, tres pasos de 10 minutos: 4 cada uno.
+    expect(del(g, 'chico')).toMatchObject({ pasos: 3, mediana: 4, maximo: 4 })
+  })
+
+  it('si uno del grupo no sirve, no cuenta ninguno: con el usuario, sin terminar o con el período reiniciado', () => {
+    const conUsuario = gastoDeLosTamanos([
+      paso('mediano', 10, 20, { en: 0, dura: 30 }),
+      paso('chico', 12, 18, { en: 10, dura: 5, ausente: false }),
+    ])
+    expect(del(conUsuario, 'mediano')?.pasos).toBe(0)
+    const sinFin = gastoDeLosTamanos([
       paso('mediano', 10, null, { en: 0, termino: undefined }),
       paso('chico', 12, 14, { en: 30 }),
       paso('chico', 20, 22, { en: 70 }),
     ])
-    expect(del(g, 'chico')?.pasos).toBe(1)
+    expect(del(sinFin, 'chico')?.pasos).toBe(1)
+    const reinicio = gastoDeLosTamanos([
+      paso('mediano', 80, 3, { en: 0, dura: 30 }),
+      paso('chico', 85, 90, { en: 5, dura: 10 }),
+    ])
+    expect(del(reinicio, 'chico')?.pasos).toBe(0)
   })
 })
 
@@ -115,8 +138,8 @@ describe('el aviso', () => {
     expect(g.aviso).toBeNull()
   })
 
-  it('con menos de tres pasos no opina, aunque gasten fuera de lo esperado', () => {
-    const g = gastoDeLosTamanos([paso('grande', 0, 4), paso('grande', 0, 5)])
+  it('con un solo paso no opina, aunque gaste fuera de lo esperado', () => {
+    const g = gastoDeLosTamanos([paso('grande', 0, 4)])
     expect(del(g, 'grande')?.veredicto).toBe('pocos')
     expect(g.aviso).toBeNull()
   })
@@ -168,9 +191,15 @@ describe('el aviso', () => {
 // T-212, D-299: lo que el avance solo pide libre para empezar cada tamaño.
 describe('lo que pide libre cada tamaño', () => {
   it('sin medidas, los números de siempre', () => {
-    const g = gastoDeLosTamanos([paso('chico', 0, 3), paso('chico', 0, 4)])
+    const g = gastoDeLosTamanos([paso('chico', 0, 3), paso('mediano', 0, 4)])
     expect(reservasDe(g)).toEqual({ chico: 10, mediano: 40, grande: 70 })
     expect(g.porTamano.map((p) => p.medida)).toEqual([false, false, false])
+  })
+
+  it('con 2 pasos medidos ya vale lo medido (D-328)', () => {
+    const g = gastoDeLosTamanos([paso('mediano', 0, 9), paso('mediano', 0, 13), paso('grande', 0, 13)])
+    expect(reservasDe(g)).toEqual({ chico: 10, mediano: 26, grande: 70 })
+    expect(del(g, 'mediano')).toMatchObject({ reserva: 26, medida: true })
   })
 
   it('con 3 pasos medidos, el doble del máximo; nunca menos de 10', () => {
@@ -281,5 +310,83 @@ describe('lo medido por plan de Claude', () => {
     expect(planParaMedir(null, momentos, [])).toBe('max')
     expect(planParaMedir('pro', momentos, [])).toBe('pro')
     expect(planParaMedir(null, [], [])).toBeNull()
+  })
+})
+
+// T-227: lo de Codex se mide aparte, en su ventana y con su plan («codex:plus»), sin mezclarse con lo de Claude.
+describe('lo medido con Codex, aparte de lo de Claude', () => {
+  const codex = (t: TamanoPaso, a: number, d: number, plan: string | null = 'codex:plus') =>
+    paso(t, a, d, { ia: 'codex', ...(plan ? { plan } : {}) })
+  const conCodex = (plan: string | null, medidas: Parameters<typeof recordarMedidas>[0] = []) => ({
+    plan,
+    medidas,
+    ia: 'codex' as const,
+  })
+
+  it('el plan de Codex sale de su cuenta, con su prefijo', () => {
+    expect(planDeCodex('plus')).toBe('codex:plus')
+    expect(planDeCodex(' Pro ')).toBe('codex:pro')
+    expect(planDeCodex(null)).toBeNull()
+    expect(planDeCodex('')).toBeNull()
+    expect(nombreDelPlan('codex:plus')).toBe('Plus')
+    expect(nombreDelPlan('max')).toBe('Max')
+  })
+
+  it('cada IA mide solo lo suyo: lo de Codex no cuenta para Claude, ni al revés', () => {
+    const momentos = [
+      paso('mediano', 0, 4, { plan: 'max' }),
+      paso('mediano', 0, 3, { plan: 'max' }),
+      paso('mediano', 0, 5, { plan: 'max' }),
+      codex('mediano', 0, 30),
+      codex('mediano', 0, 20),
+      codex('mediano', 0, 25),
+    ]
+    const claude = gastoDeLosTamanos(momentos, { plan: 'max', medidas: [] })
+    expect(del(claude, 'mediano')).toMatchObject({ pasos: 3, maximo: 5, reserva: 10 })
+    expect(claude.ia).toBeUndefined()
+    const deCodex = gastoDeLosTamanos(momentos, conCodex('codex:plus'))
+    expect(del(deCodex, 'mediano')).toMatchObject({ pasos: 3, maximo: 30, reserva: 60, medida: true })
+    expect(deCodex).toMatchObject({ plan: 'codex:plus', ia: 'codex' })
+    // Sin plan de Claude conocido, lo de Codex sigue sin contar para Claude.
+    expect(del(gastoDeLosTamanos(momentos, { plan: null, medidas: [] }), 'mediano')?.pasos).toBe(0)
+    expect(del(gastoDeLosTamanos(momentos), 'mediano')?.pasos).toBe(3)
+  })
+
+  it('un paso de Claude a la vez que uno de Codex no lo pisa: gastan de períodos distintos', () => {
+    const momentos = [
+      paso('chico', 0, 2, { en: 0, dura: 30 }),
+      { ...codex('chico', 0, 6, null), cuando: T0 + 5 * MIN, termino: T0 + 20 * MIN },
+    ]
+    expect(del(gastoDeLosTamanos(momentos), 'chico')?.pasos).toBe(1)
+    expect(del(gastoDeLosTamanos(momentos, conCodex(null)), 'chico')?.pasos).toBe(1)
+    // Dos de Codex a la vez sí gastan del mismo: se reparten el 6 % según lo que duró cada uno (30 y 15 minutos).
+    const dos = [
+      { ...codex('chico', 0, 6), cuando: T0, termino: T0 + 30 * MIN },
+      { ...codex('chico', 0, 6), cuando: T0 + 5 * MIN, termino: T0 + 20 * MIN },
+    ]
+    expect(del(gastoDeLosTamanos(dos, conCodex('codex:plus')), 'chico')).toMatchObject({
+      pasos: 2,
+      maximo: 4,
+    })
+  })
+
+  it('recuerda lo de cada plan de Codex aparte y, sin el plan de la cuenta, usa el último de Codex', () => {
+    const momentos = [
+      codex('chico', 0, 8, 'codex:free'),
+      codex('chico', 0, 2),
+      codex('chico', 0, 3),
+      codex('chico', 0, 1),
+      paso('chico', 0, 1, { plan: 'max' }),
+    ]
+    const m = recordarMedidas([], momentos)
+    expect(m.filter((x) => x.plan === 'codex:plus')).toHaveLength(3)
+    expect(m.filter((x) => x.plan === 'codex:free')).toHaveLength(1)
+    // El último anotado es de Claude: para Codex vale el último de Codex.
+    expect(planParaMedir(null, momentos, m, 'codex')).toBe('codex:plus')
+    expect(planParaMedir(null, momentos, m)).toBe('max')
+    expect(planParaMedir('codex:free', momentos, m, 'codex')).toBe('codex:free')
+    // Lo recordado de Plus vuelve a usarse sin los pasos de la semana; lo de Free no se mezcla.
+    const g = gastoDeLosTamanos([], conCodex('codex:plus', m))
+    expect(del(g, 'chico')).toMatchObject({ pasos: 3, maximo: 3, reserva: 10, medida: true })
   })
 })

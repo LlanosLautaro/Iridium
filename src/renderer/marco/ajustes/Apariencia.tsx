@@ -150,7 +150,7 @@ function TuTema({ cambiar }: PropsSeccion) {
 export function Apariencia({ cambiar }: PropsSeccion) {
   const acento = usarEstado((s) => s.preferencias.acento)
   const prendido = usarEstado((s) => s.preferencias.temaPropio)
-  const delTema = usarEstado((s) => s.tema !== null && s.tema.cambiaAcento && s.tema.css !== '')
+  const delTema = usarEstado((s) => s.tema?.cambiaAcento === true && s.tema.css !== '')
   const apagado = prendido && delTema
   return (
     <>

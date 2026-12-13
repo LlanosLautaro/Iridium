@@ -106,7 +106,7 @@ Lo que es una pantalla más dentro de un flujo sigue siendo parte del hito, no u
 
 **Los hitos no esperan a los frentes, salvo en lo que necesitan del general.** El portón de un hito no pide que los frentes abiertos hayan llegado a su paso: un frente puede terminar su UX después de que el hito 4 cerró. Lo único que el portón sí pide es lo de siempre de los frentes: que lo que necesitaron de los documentos generales esté aplicado y registrado (su tabla «Cambios requeridos en documentos generales»). Una casilla nueva en los portones de 2 a 6: «Los frentes abiertos tienen al día su fila en Módulos y sus cambios en los documentos generales aplicados».
 
-**Quién lo abre.** Lo decidís en Q-460 (abajo, «Lo que decidís»).
+**Quién lo abre.** La IA (Q-460 A, D-327): cuando algo cumple el criterio, crea su carpeta con la propuesta y su ruta, y lo cuenta en una línea en «En qué estamos» (y en su respuesta). Cerrar uno que no convence es fácil: vuelve a ser parte del hito.
 
 ### B) La ruta de un hito
 **El formato.** El documento del hito en curso (`04-ux.md`, `03-investigacion.md`…) lleva `## Ruta` con el mismo formato que la de un frente (`SKILL.md` › La ruta de un frente): un paso por línea, sus casillas, ramas, códigos, tamaño, `sola` y `depende`. Va arriba del documento, después del encabezado, y el `## Portón` sigue al final como está. Ejemplo, en el hito 4:
@@ -163,7 +163,7 @@ Lo que es una pantalla más dentro de un flujo sigue siendo parte del hito, no u
 - Los proyectos en operación: no tienen hito en curso con ruta; todo sigue igual.
 
 ### Lo que decidís
-Una sola cosa, en Q-460: **quién abre un frente antes de operación.**
+Decidido en Q-460 (A, D-327; la Parte 6 queda aprobada): **quién abre un frente antes de operación.**
 - **A) La IA lo abre y te lo cuenta (recomendada).** Cuando algo cumple el criterio, crea su carpeta con la propuesta y su ruta, y lo dice en una línea en «En qué estamos» (y en el chat si estás). *Ventaja:* el avance solo tiene qué tomar enseguida; cerrar uno que no te convence es fácil (vuelve a ser parte del hito). *Desventaja:* podés encontrarte con un frente que no esperabas.
 - **B) La IA lo propone con una `Q-n` y espera tu sí.** *Ventaja:* cada frente lo aprobás vos. *Desventaja:* hasta que contestás, eso no avanza, y en la UX pueden ser varias preguntas seguidas.
 - **C) Como A, pero el primer frente de cada proyecto lo aprobás vos.** *Ventaja:* te enterás de que el proyecto empieza a partirse. *Desventaja:* una regla más que recordar.

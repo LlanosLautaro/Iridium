@@ -2,9 +2,9 @@
 // Skills están en la carpeta Iridium, aparte (D-083). A la derecha, el chat general (D-060): la conversación de la
 // carpeta Ideas, para ideas sueltas, proyectos nuevos y lo que toca a varios. Arriba, Nuevo proyecto; en cada tarjeta, el
 // menú del clic derecho (R-7).
-import { type CSSProperties, type ReactNode, useCallback, useState } from 'react'
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { avanceDe, copiasTrabajandoDe } from '../../../compartido/avanzando'
-import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
+import type { CandidatoEnjambre, ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { CartelDemo } from '../../marco/demo/CartelDemo'
 import { usarDemo } from '../../marco/demo/estadoDemo'
@@ -18,6 +18,39 @@ import { BotonEnjambre } from './Enjambre'
 import { type AvisoGrilla, MenuTarjeta } from './MenuTarjeta'
 import { NuevoProyecto } from './NuevoProyecto'
 import { Tarjeta } from './Tarjeta'
+
+/** Las rutas de Windows se comparan sin mayúsculas ni el tipo de barra. */
+const claveRuta = (r: string) => r.replace(/\//g, '\\').toLowerCase()
+
+/**
+ * Lo que el avance solo tiene para tomar en cada proyecto (R-196), para el robot de las tarjetas. Mirarlo lee todos los
+ * proyectos: se mira al abrir la grilla, cada dos minutos y cuando cambia algo (la lista o lo que trabaja), no más de una
+ * vez cada 20 segundos.
+ */
+function useAvanceDisponible(cambio: unknown): ReadonlyMap<string, CandidatoEnjambre[]> {
+  const [mapa, setMapa] = useState<ReadonlyMap<string, CandidatoEnjambre[]>>(new Map())
+  const ultimo = useRef(0)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `cambio` solo dispara otra mirada
+  useEffect(() => {
+    let vigente = true
+    const mirar = () => {
+      ultimo.current = Date.now()
+      window.iridium.avanceDisponible().then(
+        (ds) => vigente && setMapa(new Map(ds.map((d) => [claveRuta(d.ruta), d.candidatos]))),
+        () => {},
+      )
+    }
+    const falta = ultimo.current === 0 ? 0 : Math.max(2_000, 20_000 - (Date.now() - ultimo.current))
+    const t = setTimeout(mirar, falta)
+    const cada = setInterval(mirar, 120_000)
+    return () => {
+      vigente = false
+      clearTimeout(t)
+      clearInterval(cada)
+    }
+  }, [cambio])
+  return mapa
+}
 
 /**
  * La mudanza (D-083, D-087): Ideas y Skills siguen donde estaban antes (en otra carpeta de Iridium). Mover las lleva a `.iridium`, después de confirmarlo.
@@ -139,6 +172,14 @@ export function Proyectos() {
   const conGrilla = lista?.tipo === 'lista' && proyectos.length > 0
   // «2 avanzando solas» (PA-3): los pasos del avance solo que trabajan ahora.
   const avanzando = fichas.filter((f) => avanceDe(f) !== null).length
+  // Lo que cambia lo que el avance tiene para tomar: la lista y lo que trabaja (R-196).
+  const disponible = useAvanceDisponible(
+    `${lista?.tipo === 'lista' ? lista.proyectos.length : 0}|${fichas
+      .map((f) => `${f.ruta}:${f.estado}`)
+      .join(
+        ',',
+      )}|${lista === null ? '' : JSON.stringify(proyectos.map((p) => [p.preguntas, p.hito?.frente?.paso]))}`,
+  )
 
   let contenido: ReactNode
   if (lista === null) contenido = <Siluetas />
@@ -201,6 +242,7 @@ export function Proyectos() {
             p={p}
             ficha={fichaDe(fichas, p.ruta)}
             copias={copiasTrabajandoDe(fichas, p.ruta)}
+            avance={disponible.get(claveRuta(p.ruta))}
             abrir={() => abrirProyecto(p.ruta)}
             abrirAtras={() => abrirEnPestana(p.ruta)}
             verAvisos={() => verFramework(p.ruta)}

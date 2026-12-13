@@ -73,9 +73,25 @@ export interface SituacionArmado {
   prendida: boolean
   /** El commit con que falló el último armado; null si el último no falló. */
   fallo: string | null
+  /**
+   * Se arma el último commit en una copia aparte (T-238): lo que está a medio cambiar y la IA trabajando no lo tocan,
+   * así que no se espera a que terminen.
+   */
+  enCopia?: boolean
 }
 
 export type PorQueNoArma = 'sin-git' | 'al-dia' | 'apagada' | 'ya-fallo' | 'a-medias' | 'ia' | 'abierta'
+
+/** Qué espera un armado, para el registro (T-238): lo que no deja armar solo, dicho para quien lo lea. */
+export const QUE_ESPERA: Record<PorQueNoArma, string> = {
+  'sin-git': 'no tiene git',
+  'al-dia': 'está al día',
+  apagada: 'la actualización está apagada',
+  'ya-fallo': 'falló con este commit; espera uno nuevo',
+  'a-medias': 'espera que no haya archivos a medio cambiar',
+  ia: 'espera que la IA termine',
+  abierta: 'espera que cierren la app',
+}
 
 /** Por qué no se arma solo ahora (la decisión 5 de D-156), o null si toca armar. */
 export function porQueNoArma(s: SituacionArmado): PorQueNoArma | null {
@@ -83,8 +99,8 @@ export function porQueNoArma(s: SituacionArmado): PorQueNoArma | null {
   if (s.armado === s.commit) return 'al-dia'
   if (!s.prendida) return 'apagada'
   if (s.fallo === s.commit) return 'ya-fallo'
-  if (!s.limpio) return 'a-medias'
-  if (s.iaTrabajando) return 'ia'
+  if (!s.limpio && !s.enCopia) return 'a-medias'
+  if (s.iaTrabajando && !s.enCopia) return 'ia'
   if (s.abierta && !s.armaAbierta) return 'abierta'
   return null
 }

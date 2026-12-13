@@ -46,6 +46,11 @@
   --bien: #4cc38a; /* lo que tiene margen en un medidor (el uso de la suscripción, el contexto; se pone ámbar y rojo al llenarse, R-56), la ruedita y la señal de Trabajando (R-63, R-71) y el tilde de lo que funciona (R-69) */
   --recomendada: #f2c94c; /* la estrella de la opción recomendada en una pregunta (R-85); no es el naranja de lo que espera */
   --enlace: #6cb6ff; /* un enlace dentro de un texto: los documentos, el Próximo paso, la Bandeja, la conversación (Q-171) */
+  --tipo-decision: #b48cff; /* la señal «decisión» de una pregunta en la Bandeja (R-201): violeta, lejos del naranja de lo que frena */
+  --tipo-prueba: #4fd1c5; /* la señal «prueba» de una pregunta en la Bandeja (R-201): turquesa, distinto del verde de lo que anda */
+  --tipo-tarea: #f0a6ca; /* la señal «tarea» de una pregunta en la Bandeja (R-201): rosa */
+  --tipo-consulta: #9db8ff; /* la señal «consulta» de una pregunta en la Bandeja (R-201): celeste, más pálido que un enlace */
+  --tipo-formulario: #d6bf94; /* la señal «formulario» de una pregunta en la Bandeja (R-201): arena */
 
   /* Código */
   --cod-clave: #569cd6; /* las palabras clave en un bloque de código */
@@ -140,6 +145,7 @@
   --ancho-vista-imagen: 120px; /* la imagen del sitio en la vista previa de un enlace (PZ-17) */
   --alto-captura: 200px; /* lo alto de una captura en la tira de la ficha de una app de la Tienda (PZ-19) */
   --alto-captura-chica: 64px; /* una captura en la tira chica: la vista previa de Publicar (PZ-19) */
+  --ancho-galeria: 360px; /* el mosaico de capturas de lo comprobado en una prueba, como un álbum en un chat (R-202) */
   --ancho-miniatura: 64px; /* la imagen del sitio en el renglón de un enlace para revisar (T-215) */
 
   /* Sombras: solo lo que flota */

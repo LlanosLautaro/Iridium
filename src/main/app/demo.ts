@@ -51,7 +51,15 @@ export class Demo {
 
   private async leer(): Promise<DatosDemo> {
     if (this.datos) return this.datos
-    const leidos = await this.d.archivo.leer()
+    let leidos = await this.d.archivo.leer()
+    // Su proyecto se borró por fuera de Iridium (el Explorador): no hay qué retomar, la demo termina (DE-I3).
+    const r = leidos.enCurso?.ruta
+    if (r && !(await this.d.existe(join(r, '.proyecto.json')))) {
+      this.d.registrar('Demo: su proyecto ya no está; termina')
+      leidos = { ofrecida: true, enCurso: null }
+      await this.d.archivo.guardar(leidos)
+    }
+    if (this.datos) return this.datos
     // Al abrir Iridium con la IA a medio trabajar en el paso 4, ese turno ya no sigue: vuelve al 3 (se cita de nuevo la
     // ficha) y se miran las preguntas, por si llegaron antes de cerrar. En el 6, el globo ya pide Continuar.
     const e = leidos.enCurso
@@ -125,7 +133,11 @@ export class Demo {
           ? { id: MODELO_GRABADA, esfuerzo: null }
           : (modelos.find((m) => m.id === modelo) ?? recomendado)
       if (!elegido) throw new Error('No hay una IA con sesión para la demo.')
-      this.d.registrar(`Demo: empieza con ${elegido.id}`)
+      // Empezar de nuevo (DE-I3): el proyecto de la demo anterior queda como uno más, como con Quedármelo.
+      const antes = (await this.leer()).enCurso
+      if (antes?.ruta && antes.modo === 'grabada')
+        await this.d.ajustar(antes.ruta, { modelo: null, esfuerzo: null })
+      this.d.registrar(`Demo: ${antes ? 'empieza de nuevo' : 'empieza'} con ${elegido.id}`)
       this.corte = null
       await this.guardar({
         ofrecida: true,
@@ -162,6 +174,19 @@ export class Demo {
       const e = d.enCurso
       if (e) this.d.registrar(`Demo: termina en el paso ${e.paso}`)
       if (e?.ruta && e.modo === 'grabada') await this.d.ajustar(e.ruta, { modelo: null, esfuerzo: null })
+      await this.guardar({ ofrecida: true, enCurso: null })
+    })
+  }
+
+  /**
+   * Se borró un proyecto (Eliminar en el menú de su tarjeta, o Borrar en el cuadro final): si era el de la demo en
+   * curso, la demo termina; no hay con qué seguir (DE-I3).
+   */
+  eliminado(ruta: string): Promise<void> {
+    return this.enCola(async () => {
+      const d = await this.leer()
+      if (!d.enCurso?.ruta || d.enCurso.ruta !== ruta) return
+      this.d.registrar(`Demo: se borró su proyecto en el paso ${d.enCurso.paso}`)
       await this.guardar({ ofrecida: true, enCurso: null })
     })
   }

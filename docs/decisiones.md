@@ -233,7 +233,7 @@
 | D-307 | 2026-12-07 | Android | 7. Construcción | La app encuentra la PC sola en la Wi-Fi: pregunta por UDP y la reconoce por una prueba con su clave | vigente |
 | D-308 | 2026-12-07 | Android | 10 | La app del celular habla con la PC por HTTPS con un certificado propio de la PC, fijado por su huella | vigente |
 | D-309 | 2026-12-07 | Novedades | NV-I3 | Novedades de cada proyecto sale del cartel «Mientras no estabas», no de los commits | vigente |
-| D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | vigente |
+| D-310 | 2026-12-07 | Frentes | 10; frente Frentes, T-212 | Cómo sale de lo medido lo que pide libre cada tamaño: con 3 pasos, de 10 a 90 %, sin bajar de un tamaño menor, y Codex con los números fijos | reemplazada en parte por D-319 |
 | D-311 | 2026-12-07 | Frentes | 10; frente Frentes, T-213 | Lo medido de cada tamaño se guarda por plan de Claude: el plan lo dice Claude Code y se recuerdan los últimos 10 pasos de cada tamaño, sin vencer | vigente |
 | D-312 | 2026-12-07 | Tienda | Tienda, 4. UX | La Tienda va como su UX, con la marca de internet en el instalador | vigente |
 | D-313 | 2026-12-07 | Núcleo, el arranque (T-187) | 10 | Al abrir, nada espera a Claude Code ni a la lista de proyectos | vigente |
@@ -241,6 +241,30 @@
 | D-315 | 2026-12-07 | Android | AN-I4 | La firma de la app del celular no se respalda | vigente |
 | D-316 | 2026-12-07 | Orden | 10 | Actualizar arma en segundo plano y el botón aparece solo cuando falta reiniciar | vigente |
 | D-317 | 2026-12-07 | OpenAI | 10 | Codex no depende de Claude Code: sin Claude, Iridium trabaja con Codex | vigente |
+| D-318 | 2026-12-08 | En paralelo | 10 | Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente | vigente |
+| D-319 | 2026-12-08 | Frentes | 10; frente Frentes, T-227 | Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex | vigente |
+| D-320 | 2026-12-08 | Revisión | 10, a pedido del usuario | F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura | vigente |
+| D-321 | 2026-12-08 | Mascotas | 10 | Abrir el frente Mascotas | vigente |
+| D-322 | 2026-12-09 | general | 10, a pedido del usuario | Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron | vigente |
+| D-323 | 2026-12-09 | Preguntas | 10 | Abrir el frente Preguntas | vigente |
+| D-324 | 2026-12-09 | Abrir | 10 | La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias | vigente |
+| D-325 | 2026-12-09 | Preguntas | Preguntas (paso 1, Propuesta) | Una decisión dice arriba qué se decide y cada opción, lo que cambia | vigente |
+| D-326 | 2026-12-09 | frente OpenAI | 10 (T-229) | La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación | vigente |
+| D-327 | 2026-12-09 | En paralelo | 10 | La IA abre un frente antes de operación y lo cuenta en una línea | vigente |
+| D-328 | 2026-12-09 | En paralelo | 10 | El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez | vigente |
+| D-329 | 2026-12-09 | En paralelo | PA-I11 | El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium | vigente |
+| D-331 | 2026-12-10 | Pantallas por hito | 10 | Se descarta el frente Pantallas por hito | vigente |
+| D-332 | 2026-12-10 | Preguntas | 10 | La pregunta muestra lo que ya cita, sin formato nuevo | vigente |
+| D-333 | 2026-12-10 | Android | 10 | Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/ | vigente |
+| D-334 | 2026-12-10 | Tienda | 10 | Las apps de Android de tus proyectos se ven en la Tienda de la PC, archivadas | vigente |
+| D-335 | 2026-12-11 | Tienda | 10 | Los instaladores de las apps públicas viven en un repo público solo de instaladores | vigente |
+| D-336 | 2026-12-11 | Mascotas | MA-1 | La mascota: unas pocas de Iridium y la tuya dibujada por la IA | vigente |
+| D-337 | 2026-12-11 | Mascotas | MA-1 | La mascota se ve en el turno del chat, junto al «Trabajando» | vigente |
+| D-338 | 2026-12-11 | Tienda | Tienda — 5. Diseño técnico (T-237) | Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular | vigente |
+| D-339 | 2026-12-11 | Tienda | 10 | Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso | vigente |
+| D-340 | 2026-12-13 | general | 10 | Las maquetas vivas empiezan en el hito de UX, con color | vigente |
+| D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
+| D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
 
 ---
 
@@ -4396,7 +4420,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Contexto:** D-244 puso «Trabaja con: Claude · la IA de cada proyecto». En Q-369 el usuario pidió otra cosa: elegir su modelo favorito en las opciones y listo, sin que dependa del modelo de cada proyecto.
 **Decisión:** en Ajustes › Capacidades › Avance solo, «Trabaja con» es un menú con los modelos que hay (los de Claude y, con Codex en la PC, los de Codex); el avance solo usa ese en todos los proyectos. Al principio, el de Claude de siempre. Si el elegido deja de estar (Codex sin sesión o un modelo retirado), trabaja con el de Claude de siempre, como D-246. El esfuerzo es el que tiene el proyecto con ese modelo; con Codex, el de Codex por defecto (Bajo en GPT-6-Luna).
 **Motivo:** una sola elección, a la vista, y nada se gasta de Codex sin que lo elijas.
-**Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre.
+**Consecuencias:** reemplaza la elección de D-244 («la IA de cada proyecto» deja de existir); lo de cada IA esperando por su uso queda, pero con un solo modelo hay una sola IA a la vez. El ajuste guardado `ia: "proyecto"` se lee como el de Claude de siempre. Precisada por D-326: sin modelo elegido, el avance trabaja con el preferido de Ajustes › IA, no con el del proyecto.
 
 ## D-253 — Novedades: de quién es cada commit sale de esta PC, y las versiones son las que abriste
 - **Fecha:** 2026-12-03
@@ -5240,7 +5264,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-07
 - **Ámbito:** Frentes
 - **Hito o paso:** 10; frente Frentes, T-212
-- **Estado:** vigente
+- **Estado:** reemplazada en parte por D-319 (› 4, Codex)
 
 **Contexto:** T-212 aplica D-299 (el doble del máximo medido, nunca menos de 10 %; sin medidas, los números de hoy). Faltaban los detalles que la decisión no decía.
 
@@ -5382,3 +5406,484 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Iridium trae su propio Codex: quien solo tiene ChatGPT tiene que poder usarlo sin instalar ni iniciar sesión en Claude.
 
 **Consecuencias:** La señal «Claude sin sesión» de la barra de abajo sigue apareciendo aunque se trabaje con Codex. Los comandos con «/», los estilos, el uso de 5 horas y los conectores de Claude siguen dependiendo de Claude. Una conversación de Claude ya empezada sigue pidiendo su sesión. Si un día Iridium deja de traer Codex, hay que volver a decir cómo instalarlo.
+
+## D-318 — Lo pendiente del usuario lo procesa solo la carpeta: las copias trabajan su frente
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-465: la copia de Paridad (T-166, del avance) recibió en «Lo que te espera» los comentarios R-187 a R-190 abiertos y los resolvió a la vez que el chat de la carpeta; el mismo arreglo hecho dos veces con código distinto dejó la copia en «no se pudo juntar».
+
+**Opciones consideradas:**
+1. A) Las copias no los reciben y el control marca uno tocado desde una copia: simple, sin choques; lo pendiente espera a que trabaje la carpeta.
+2. B) Reservas por comentario o respuesta: reparte el trabajo, pero suma piezas y uno tomado por una copia trabada queda frenado.
+3. C) Gana la carpeta al juntar: ordena el resultado pero no evita el trabajo doble ni los choques en el código.
+
+**Decisión:** Los comentarios de la Revisión y las respuestas del usuario tienen un solo dueño, la conversación de la carpeta del proyecto. Una copia en paralelo no los recibe en «Lo que te espera», su instrucción dice que no son suyos, el framework lo dice en «En una copia en paralelo», y el control marca un R-n, una respuesta o el `estado.md` general cambiados desde la copia (lo que cambió desde que salió de la base, sin lo que trajo del proyecto). En la copia, el control tampoco pide cerrar un comentario anotado con su T-n hecho.
+
+**Motivo:** Lo más simple que hace imposible el trabajo doble: siempre hay un solo dueño de lo pendiente, y la carpeta es donde está el usuario.
+
+**Consecuencias:** Con el usuario fuera y solo copias trabajando, los comentarios esperan a un paso en la carpeta (el avance solo ya los toma ahí). Si se quisieran repartir entre copias, habría que pasar a reservas (opción B). Archivos: `src/main/app/lo-que-espera.ts`, `src/main/app/paralelo.ts`, `src/main/core/control/copia.ts`, `src/main/infra/copias.ts` › cambiadosEnLaCopia.
+
+## D-319 — Lo medido del avance solo con Codex se guarda aparte, por plan de Codex, y decide lo que pide libre con Codex
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Frentes
+- **Hito o paso:** 10; frente Frentes, T-227
+- **Estado:** vigente
+
+**Contexto:** T-227 (de Q-450, «añadir compatibilidad con codex»): lo medido de cada tamaño y lo que pide libre (D-299, D-310, D-311) era solo de Claude; con Codex, el avance pedía siempre 10, 40 y 70 % libre de su ventana (D-310 › 4).
+
+**Opciones consideradas:**
+1. Medir Codex aparte, por su plan, con la misma regla (elegida): Codex deja de frenar medianos que entran; la regla es la misma para las dos IA
+2. Seguir con los números fijos para Codex: simple, pero frena pasos que entran, como pasaba con Claude antes de D-299
+
+**Decisión:** (1) Los pasos del avance con Codex se miden en su ventana principal (D-244), con las mismas reglas de D-294 y D-310; reemplaza D-310 › 4. (2) Cada paso con Codex anota el plan de su cuenta con prefijo («codex:plus», «codex:free»): lo recordado de Codex (`medidas`) nunca se mezcla con un plan de Claude; sin el plan de la cuenta, el del último paso de Codex. (3) Un paso de Codex a la vez que uno de Claude no lo pisa (gastan de períodos distintos); dos de la misma IA, sí. (4) Lo que pide libre un paso con Codex sale de lo medido con Codex; sin 3 pasos medidos, 10, 40 y 70 %. (5) Ajustes › Capacidades › Avance solo muestra lo de Codex en un texto propio («Con Codex, lo que gasta un paso solo, con tu plan Plus de Codex… del período de Codex»), solo con algún paso de Codex medido.
+
+**Motivo:** Que Codex no herede la escala de Claude (D-310 › 4 lo evitaba) pero tampoco quede con los números fijos que frenan pasos que entran; y que cambiar de plan de Codex se recuerde como con Claude.
+
+**Consecuencias:** Los pasos de Codex de antes, sin plan, no cuentan para un plan de Codex conocido: con Codex se mide desde cero (hasta 3 pasos, 10/40/70 %). Si la cuenta gratis de Codex tiene una ventana larga (de días), un paso gasta poco de ella y pide poco libre: se mide en su propia escala. `core/tamanos.ts` › `planDeCodex`, `iaDelPlan`, `planParaMedir` y `gastoDeLosTamanos` con `ia`; `app/avance.ts` › `planCodex` y `reservasCodex`; `EstadoArranque.tamanosCodex`; pruebas en `t122-tamanos.test.ts`, `oa2-codex-solo.test.ts` y `fs1-avance.spec.ts`.
+
+## D-320 — F8 en las apps Tauri: un archivo de Rust que la app suma con dos líneas mete el modo comentar y le pasa los comentarios a Iridium, que saca la captura
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Revisión
+- **Hito o paso:** 10, a pedido del usuario
+- **Estado:** vigente (amplía D-047, D-051 y D-073)
+
+**Contexto:** el usuario pidió F8 en las apps Tauri, «probablemente como un archivo de JS crudo que se pueda añadir tal cual al frontend y una adaptación del backend». En Windows, Tauri muestra la app con WebView2: no carga extensiones de Chrome ni Edge, no tiene la línea de Electron, y una página no puede hablarle al receptor de Iridium, que solo acepta el origen de la extensión (diseño técnico › Seguridad).
+
+**Opciones consideradas:**
+1. Un archivo de Rust que la app copia y suma con dos líneas (elegida): mete el selector en cada página con un script de arranque, atiende sus pedidos con un protocolo propio y se los pasa al receptor con el origen de la extensión, como el proceso principal de Electron (D-073); la captura la saca Iridium de la pantalla
+2. El JS en el frontend que habla directo con el receptor: obliga a aceptar el origen de la página (`http://localhost:1420`, `http://tauri.localhost`), que cualquier servidor de la PC puede tener, y no hay cómo capturar
+3. El JS en el frontend y comandos de Tauri en el backend: los comandos de un plugin piden permisos en `capabilities` y en `build.rs`; más líneas que tocar en cada app
+
+**Decisión:** (1) `extension/tauri/iridium_revision.rs` (va con la extensión a `%APPDATA%\Centro de Desarrollo\extension\tauri\`): la app lo copia a `src-tauri/src/` y suma `mod iridium_revision;` y `.plugin(iridium_revision::init())`. Sin dependencias, sin permisos, sin tocar el frontend. (2) Al abrir la app lee `tauri/revision.js` de esa carpeta (la página, el puente y el selector en uno, `extension/src/tauri.ts`) y lo mete en la ventana principal: el modo comentar se pone al día con Iridium sin recompilar la app. (3) El protocolo `iridium-revision` contesta solo a la página de la app (su origen) y pasa `/estado`, `/comentarios` y `/direcciones` al receptor con el origen de la extensión. (4) Captura: la página da el rectángulo, el archivo de Rust le suma la posición de la ventana y la escala de la pantalla y lo pide a Iridium con `POST /captura`; Iridium lo saca de la pantalla (`desktopCapturer`) y lo recorta. (5) El proyecto: en desarrollo, la carpeta `src-tauri` (de cuando se compiló); armada, la del programa, y Iridium pregunta una vez, como con una app Electron instalada. (6) La cola de lo que no llegó vive en el almacenamiento de la página; los borradores, mientras la ventana está abierta. (7) El selector pone sus estilos con una hoja construida y el CSSOM, para que una política de contenido estricta no lo deje sin estilos (también en la extensión, sin cambio a la vista). (8) La guía del framework (`07-construccion.md` › Revisión de Iridium) lo pide en las apps Tauri.
+
+**Motivo:** Es lo más cerca de «un archivo que se suma tal cual»: el JS no hace falta agregarlo al frontend, y sin el lado de Rust no hay forma segura de llegar a Iridium. El receptor no abre la puerta a ningún origen nuevo. Iridium ya sabe capturar la pantalla, y la app no suma bibliotecas.
+
+**Consecuencias:** Si la app tiene `app.security.csp`, necesita `http://iridium-revision.localhost` en `connect-src`. Con varias ventanas en una misma pantalla, la captura es lo que se ve en ese rectángulo (si otra ventana tapa la app, sale tapada). `POST /captura` es nuevo en el receptor (`compartido/revision.ts` › `PedidoCaptura`; `core/revision/pantalla.ts`; `infra/revision/pantalla.ts`). Pruebas: `tests/d320-tauri.test.ts` y `tests/e2e/d320-tauri.spec.ts`, con la app de prueba `tests/tauri-prueba` (corre solo con `IRIDIUM_TAURI_EXE`, porque compilarla tarda).
+
+## D-321 — Abrir el frente Mascotas
+
+- **Fecha:** 2026-12-08
+- **Ámbito:** Mascotas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-193 el usuario propuso replicar las mascotas de Codex (se mueven según lo que hace el agente; la personalizada gasta uso solo al crearla) y pidió abrirlo como frente.
+
+**Decisión:** Se abre el frente Mascotas (sección) con T-239; empieza por la propuesta, que puede ir sola.
+
+**Motivo:** Lo pidió el usuario; hace la app más amigable con un costo de uso único.
+
+**Consecuencias:** La propuesta elige cómo se crea la mascota, dónde se ve y cómo se apaga; toca el turno de la IA en la conversación.
+
+## D-322 — Una app abierta por una prueba se cierra sola si quien la abrió ya no está, y cada tanda de pruebas empieza cerrando las que quedaron
+- **Fecha:** 2026-12-09
+- **Ámbito:** general
+- **Hito o paso:** 10, a pedido del usuario
+- **Estado:** vigente
+
+**Contexto:** El 2026-12-09 otro proyecto avisó de cinco pruebas de Iridium colgadas desde la mañana anterior usando el procesador. Eran cinco corridas de `tests/e2e/ab1-ejecutar.spec.ts` (11:01 a 11:17 del 8, mientras se hacía R-190) cortadas a la mitad: al morir la tanda de pruebas a la fuerza (una terminal que venció su tiempo), su cierre nunca corre y el Iridium de prueba queda abierto, escondido (D-072) y sin nadie que lo cierre; cada uno llevaba unas 12 horas de procesador. Había además 650 carpetas temporales de pruebas desde octubre.
+
+**Opciones consideradas:**
+- Que cada prueba y cada herramienta cierre mejor su app: son 117 lugares que abren la app y no sirve cuando el que muere es justamente el que tenía que cerrarla.
+- Que la app de prueba se cierre sola al desaparecer quien la abrió, sin que nadie tenga que acordarse de pedirlo (elegida).
+- Solo una limpieza al empezar la próxima tanda: las colgadas quedan gastando hasta entonces (queda como red).
+
+**Decisión:** La app, cuando la lanza Playwright (las pruebas y las herramientas de `tools/`; se reconoce por el puerto de depuración con que la abre), mira cada 2 s si sigue vivo quien la lanzó y el proceso de `IRIDIUM_PADRE` (lo pone `playwright.config.ts` con el de la tanda); si falta alguno, lo anota en el registro y se cierra, a la fuerza y con todo lo que cuelga de ella si el cierre normal se traba (`core/padre.ts`). Como red, cada tanda de `pnpm e2e` empieza cerrando los Iridium de prueba de este repo que quedaron sin quien los abrió y borrando las carpetas temporales de pruebas de más de un día (`tests/e2e/limpiar-huerfanas.ts`). La app de uso diario no vigila a nadie.
+
+**Motivo:** Va en la app y no en quien la abre: vale para las pruebas y herramientas que existen y para las que vengan, y funciona justo cuando el que la abrió ya no puede hacer nada.
+
+**Consecuencias:** Una prueba que necesite que la app sobreviva a quien la abrió pone `IRIDIUM_PADRE=no`. Si se cambia cómo se abre la app en las pruebas (sin Playwright), hay que pasarle `IRIDIUM_PADRE`. Por qué gastaban procesador una vez huérfanas no se llegó a medir (se cerraron antes); corrían una versión a medio hacer de R-190.
+
+## D-323 — Abrir el frente Preguntas
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** En R-188 el usuario mostró una Q-n de decisión que no se entendía sin abrir otra cosa (el título no decía qué se elegía, la D-n citada ocupaba la tarjeta, las opciones no decían qué cambia) y pidió abrirlo como frente (T-235).
+
+**Decisión:** Se abre el frente Preguntas (sección): la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA. Empieza por la propuesta (`modulos/preguntas/propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`); T-161 (aprobar mostrando lo que se aprueba) pasa a este frente, y T-222 (lo citado a la vista) se junta con él.
+
+**Motivo:** Lo pidió el usuario; la Bandeja es lo que más usa y cada decisión que no se entiende la contesta a ciegas o tiene que salir a leer.
+
+**Consecuencias:** Construirlo cambia el formato de la Q-n en el framework, el lector, el control, anotar_pregunta, la Bandeja y el celular en un mismo cambio (D-086). Cómo lo escribe la IA lo elige el usuario en la Q-n de la propuesta.
+
+## D-324 — La app instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Abrir
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-238: el armado solo esperaba a que no hubiera cambios a medias, a que la IA no trabajara y a que la app estuviera cerrada (D-156 › 5). Con el avance solo y otra IA en paralelo casi nunca se daba, y la versión nueva llegaba recién al tocar Ejecutar.
+
+**Opciones consideradas:**
+1. A) Armar el último commit en una copia aparte (un clon que comparte los objetos de git, con node_modules enlazado) para las apps que se usan instaladas (`armar · abierta`); si ahí falla, ese commit se intenta en el proyecto como antes (elegida)
+2. B) Armar en la carpeta del proyecto aunque haya cambios a medias o la IA trabaje: arma código a medio escribir
+3. C) Seguir esperando y solo anotar en el registro qué espera lo frena: no resuelve que la versión llegue tarde
+
+**Decisión:** A. La copia vive en la carpeta del armado de Iridium (`armados/<proyecto>/copia`), no toca el repo del proyecto (ni su rama ni sus worktrees) y guarda lo armado para el próximo. Lo pedido a mano (Ejecutar, Actualizar ahora) sigue armando en el proyecto. La app que se arma en su propia carpeta (`armar` sin `abierta`) espera como antes. El registro de Iridium dice, cuando cambia, qué espera frena un armado.
+
+**Motivo:** El instalador de la receta deja la app fuera del repo, así que da igual dónde se arme; la copia ve solo lo commiteado, que es lo que corresponde armar.
+
+**Consecuencias:** Cada app instalada ocupa en disco una copia de sus archivos (sin la historia de git) y lo que arma. Si un commit cambia dependencias, la copia usa el node_modules del proyecto como estaba, igual que antes. Un archivo ignorado que el armado necesite (un .env) hace fallar la copia y ese commit va al proyecto. Código: `src/main/app/abrir.ts` (VigiaArmados), `src/main/infra/armados.ts` › prepararCopia; prueba `tests/t238-armar-en-copia.test.ts`.
+
+## D-325 — Una decisión dice arriba qué se decide y cada opción, lo que cambia
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** Preguntas
+- **Hito o paso:** Preguntas (paso 1, Propuesta)
+- **Estado:** vigente
+
+**Contexto:** Q-471, por R-188: una Q-n de decisión no se entendía sola (el título no decía qué se elegía, la D-n citada tapaba la tarjeta y las opciones no decían qué cambia). Las tres formas, en `modulos/preguntas/propuesta.md` › Cómo lo escribe la IA.
+
+**Opciones consideradas:**
+1. A) Una línea «Qué se decide» (Decide:) arriba y cada opción con lo que cambia debajo, cuidado por el control: dos o tres líneas más por decisión; las viejas siguen como están
+2. B) Solo reglas, sin formato nuevo: nada que aprender, pero depende de que la IA se acuerde y el control no ayuda
+3. C) Un resumen libre arriba: se lee natural, pero crece y las opciones siguen sin decir qué cambia
+
+**Decisión:** A: cada Q-n de decisión lleva una línea «Qué se decide» arriba y, en cada opción, lo que cambia con ella; el formato va en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular en un mismo cambio (D-086). Las preguntas viejas siguen válidas sin esas líneas.
+
+**Motivo:** Es lo único que el control puede vigilar y deja escrito lo que faltaba para decidir sin abrir nada.
+
+**Consecuencias:** Habilita construir T-235 (grande, va sola). Cambia cómo escribe la IA las decisiones en todos los proyectos: lleva su novedad del framework. Si se cambia, se revisan el control de preguntas y `anotar_pregunta`.
+
+## D-326 — La IA y el modelo preferidos en Ajustes › IA; lo elegido en el chat vale para esa conversación
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** frente OpenAI
+- **Hito o paso:** 10 (T-229)
+- **Estado:** vigente
+
+**Contexto:** R-184: el usuario eligió Fable en el chat de un proyecto para una tarea y el avance solo siguiente siguió con Fable, porque «Trabaja con: el modelo de Claude de cada proyecto» (D-252) usaba lo elegido en el chat, que quedaba como el modelo del proyecto. Pidió un proveedor preferido y un modelo preferido por proveedor en Ajustes (T-229, aprobado).
+
+**Decisión:** En Ajustes › IA, «Con qué empieza»: Claude o Codex, y el modelo y el esfuerzo preferidos de cada uno. Cada conversación nueva arranca con el de la IA preferida (Nueva y un pedido citado en una nueva vuelven a él); lo que se elige en el selector del chat vale para esa conversación. En el avance solo, «Trabaja con» empieza en «el preferido (Ajustes › IA)» en lugar de «el modelo de Claude de cada proyecto»; un modelo elegido ahí sigue mandando, con el esfuerzo preferido de ese modelo. El avance nunca usa lo elegido en el chat. Elegir en el chat un modelo de la otra IA abre una conversación nueva con ese modelo (no vuelve al preferido). Con Codex preferido y Codex no disponible, se empieza con el preferido de Claude.
+
+**Motivo:** Una elección a la vista que no cambia sola por una tarea puntual; el avance solo gasta con lo que el usuario eligió para trabajar sin él.
+
+**Consecuencias:** Reemplaza en D-252 «el de Claude de cada proyecto» por «el preferido» y el esfuerzo «del proyecto» por el preferido. Al principio el preferido es Claude con el modelo de Claude Code, así que nada cambia hasta elegir. Lo que ya estaba elegido en el chat de un proyecto queda hasta la próxima Nueva. La versión grabada de la demo no se toca.
+
+## D-327 — La IA abre un frente antes de operación y lo cuenta en una línea
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-460: con T-165 (D-278) los frentes se abren en cualquier hito; faltaba quién decide abrir uno antes de operación. Elegir era también aprobar `modulos/paralelo/definicion.md` › Parte 6.
+
+**Opciones consideradas:**
+1. A) La IA lo abre y lo cuenta en una línea (elegida)
+2. B) La IA lo propone con una pregunta y espera el sí: más control, frena el avance solo
+3. C) Como A, pero el primer frente de cada proyecto lo aprueba el usuario
+
+**Decisión:** Opción A: la IA abre el frente cuando hace falta y se lo cuenta al usuario en una línea (en «En qué estamos ahora» y en su respuesta). La Parte 6 de la definición queda aprobada.
+
+**Motivo:** El avance solo tiene qué tomar enseguida, y cerrar un frente que no convence es fácil.
+
+**Consecuencias:** Construir T-165 (el framework, lo que lee Iridium, su control y el avance solo) ya no espera nada: va solo. El framework dice que la IA abre frentes antes de operación sin pedir permiso, con la línea que lo cuenta.
+
+## D-328 — El avance solo usa lo medido desde 2 pasos y mide también los que corren a la vez
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-462: el enjambre no tomaba pasos medianos o grandes de Iridium porque sin 3 medidas por tamaño pide 40 % y 70 % libre, y los pasos que corren a la vez no se miden nunca (D-299, `core/tamanos.ts`).
+
+**Opciones consideradas:**
+1. A) Lo medido desde 2 pasos, medir los simultáneos y decir cuánto pide (elegida)
+2. B) Bajar los números sin medidas a 10/20/35 % para el plan Pro
+3. C) Dejarlo así y solo cambiar el texto
+
+**Decisión:** Opción A: lo medido se usa desde 2 pasos (no 3); los pasos que corren a la vez también se miden, repartiendo lo gastado en el período entre ellos; y el enjambre dice cuánto pide y cuánto queda («Iridium: pide 40 % libre, quedan 13 %») en vez de «no entra en el uso que queda».
+
+**Motivo:** Con los números de ese día habría entrado un mediano de Iridium junto a otros dos proyectos, y las medidas se siguen juntando con el enjambre.
+
+**Consecuencias:** Cambia `core/tamanos.ts` (mínimo de medidas y el reparto entre simultáneos), donde se anota lo gastado por paso y el texto del enjambre. Es T-n del frente En paralelo; va solo. Construido en T-246 (2026-12-10): el reparto es según cuánto duró cada paso, y si uno del grupo no sirve para medir (estaba el usuario, no terminó) no cuenta ninguno.
+
+## D-329 — El enjambre muestra qué tomaría antes de lanzarse y no espera la actualización de Iridium
+
+- **Fecha:** 2026-12-09
+- **Ámbito:** En paralelo
+- **Hito o paso:** PA-I11
+- **Estado:** vigente
+
+**Contexto:** El usuario (chat, 2026-12-09) vio que el enjambre no arrancaba en proyectos con frentes que llevan el robot del avance solo, sin saber por qué, y pidió un cartel que muestre qué califica antes de empezar. En el registro: el enjambre lanzado a las 22:00 quedó frenado en silencio porque Iridium tenía una versión nueva lista y esperaba para actualizarse (T-178), y la actualización no podía entrar porque el usuario tenía chats trabajando; a las 20:49 ya había pasado lo mismo media hora. Además, si una IA terminaba mientras el enjambre miraba, no se enteraba hasta un minuto después.
+
+**Opciones consideradas:**
+1. A) Vista previa en el cartel (qué tomaría y qué no, cosa por cosa, con su porqué) y el enjambre no espera la actualización (elegida)
+2. B) Solo decir «Iridium espera para actualizarse» y seguir frenado: se entiende, pero el enjambre sigue sin arrancar mientras haya un chat trabajando y una versión lista
+3. C) Solo la vista previa, sin tocar el freno: muestra candidatos que después no toma
+
+**Decisión:** El cartel de Enjambre, antes de lanzar y mientras corre, muestra «Qué tomaría ahora»: por proyecto, cada cosa que toma (el paso, su frente, su tamaño y si va en una copia) y cada una que no, con su porqué (apagado, lo usás, ya trabaja una IA ahí, su frente no dice qué toca, choca, no puede abrir su copia y por qué, es del Núcleo y la carpeta está ocupada, ya se tomó en 12 horas, el tamaño, o cuánto uso pide y cuánto hay), lo que frena a todos y los proyectos que no se miran. La arma el mismo motor que después toma, sin tomar ni gastar nada. El enjambre ya no espera la actualización de Iridium (el avance solo de siempre, sí): se lanzó a mano para trabajar ya, como con «Cuándo» (D-284). Cerrar o Apagar al terminar sí lo frena, y ahora lo dice. Al terminar una conversación, si justo estaba mirando, mira otra vez.
+
+**Motivo:** Sin la lista no se podía saber si el enjambre no tomaba por algo del proyecto o por algo de Iridium; y un freno que depende de que no trabaje ningún chat deja al enjambre quieto justo cuando el usuario está trabajando.
+
+**Consecuencias:** Con un enjambre largo, la versión nueva de Iridium entra recién cuando termina (o con Actualizar a mano). La vista previa usa el uso ya conocido, no lo vuelve a leer: puede diferir un poco de lo que toma. Cambia `app/avance.ts` (`vista`, `esperaActualizar` aparte de `quieto`, `alTerminarUna`), el puente (`vistaEnjambre`), `Enjambre.tsx` y sus textos. Parte de T-246 (decir cuánto pide y cuánto queda) ya se ve en la vista previa; falta en el aviso del final.
+
+## D-330 — Cómo se construyó la ruta de los hitos y los frentes antes de operación
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** general (el framework, el Mapa, el avance solo y el control; frente En paralelo)
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-165, la Parte 6 de `modulos/paralelo/definicion.md` aprobada en Q-460 (D-278, D-327). Al construirla quedaban detalles que la definición no fijaba.
+
+**Decisión:**
+1. **El visto bueno del portón** es el último paso de la ruta del hito, nunca `sola`, y lleva su `Q-n` recién cuando llega su turno (todo lo demás hecho): una pregunta de aprobación dejada al escribir la ruta estaría días en la Bandeja sin poder contestarse. El control reconoce el paso porque nombra «portón» o «visto bueno».
+2. **Un paso del hito** va en la carpeta del proyecto, como el Núcleo (toca los documentos de todos), cuenta como el frente en curso y se ve «Las historias de usuario (hito 4)»; el mensaje al avance solo nombra el hito y su documento con la línea.
+3. **Un frente se adelanta** si un paso de su `## Progreso` del 5 al 9 está empezado o hecho con el proyecto en un hito anterior, o si un paso `sola` de su ruta empieza con «Construir…» o «La construcción…» antes del hito 7: el control lo marca y el avance solo no lo toma.
+4. **La revisión del avance solo** pide la ruta del hito en curso que no la tiene, el tamaño de sus pasos (menos los que esperan una pregunta) y sacarles el `depende` a los pasos de un frente que esperaban un hito que ya llegó (los que nombran «hito N» con el proyecto en N o más).
+5. **El control pide la ruta** del hito en curso solo en los proyectos al día con la novedad «Los hitos tienen ruta y los frentes se abren en cualquier hito»; también marca un hito `hecho` cuyo visto bueno no tiene respuesta.
+6. **En el Mapa**, las ramas de un paso de la ruta del hito van en línea, después de él: el camino de los hitos dibuja un solo nivel debajo del actual.
+
+**Motivo:** Que el avance solo tenga qué tomar desde el hito 1 sin pasar nunca un portón, y que lo de antes de esta regla siga valiendo hasta que el proyecto se ponga al día.
+
+**Consecuencias:** Los proyectos con framework reciben la novedad; los que están en operación no tienen nada que hacer. Cambian `core/ruta-hito.ts` (nuevo), `app/mapa.ts` (`pasosSolos`, `revisionDe` y el camino del hito), `core/avance.ts` (el paso del hito y su mensaje, la revisión), el control (`control/ruta-hito.ts`, nuevo, con lo común de la ruta en `control/ruta.ts`) y el framework (`SKILL.md`, `modulos.md`, las referencias del 2 al 6 y del 10, `novedades.md`). Pruebas: `tests/t165-ruta-hito.test.ts` y la del Mapa con la app abierta (`ma2-mapa.spec.ts`).
+
+## D-331 — Se descarta el frente Pantallas por hito
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Pantallas por hito
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-410: con qué pantalla arrancaba el frente (T-94, el tablero MoSCoW primero). El usuario respondió en Otro: cancelado. Le veía sentido porque los diagramas de UX se perdían con facilidad, pero ahora la pregunta los muestra en la Bandeja (lo citado a la vista, Q-468, D-332; y la pregunta que se entiende sola, D-325).
+
+**Opciones consideradas:**
+1. A) El tablero MoSCoW con escritura directa al documento: lo que más se corrige, pero suma un formato que Iridium escribe y una sección grande
+2. B) El tablero solo como respuesta de una pregunta
+3. C) El perfil como formulario primero
+4. D) Dejar el frente en pausa
+5. Otro (elegida): cancelarlo
+
+**Decisión:** El frente Pantallas por hito se cierra como descartado y T-94 pasa a descartado. Lo que se corrige de un hito (la clasificación MoSCoW, el perfil) se sigue corrigiendo con preguntas que se entienden solas y muestran lo que citan.
+
+**Motivo:** El problema de fondo era que lo que hay que revisar de un hito no se veía al decidir; con lo citado a la vista en la pregunta (Q-468) y «Qué se decide» (D-325) eso queda cubierto sin una sección nueva ni un formato que escriban Iridium y la IA a la vez.
+
+**Consecuencias:** No se construye nada del frente; su carpeta queda como registro. Si con el uso la clasificación MoSCoW sigue costando de corregir con preguntas, se vuelve a abrir como idea nueva, partiendo de `modulos/pantallas-hito/propuesta.md`. Depende de que se construya T-222.
+
+## D-332 — La pregunta muestra lo que ya cita, sin formato nuevo
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-468: cómo escribe la IA lo que una pregunta quiere mostrar a la vista (maquetas, diagramas, dibujos y sitios citados). T-222, idea del usuario en R-170; propuesta en `modulos/orden/propuesta-lo-que-cita.md` y la maqueta Diseño › Preguntas › «Una pregunta con lo que cita a la vista».
+
+**Opciones consideradas:**
+1. A) Sin formato nuevo: Iridium reconoce lo que la IA ya cita y lo muestra a la vista, con topes (elegida)
+2. B) Una línea «Muestra:» con lo que va a la vista: la IA elige, pero suma un formato y las preguntas de hoy no cambian
+3. C) Como A, pero todo plegado en «Mostrar detalles»
+
+**Decisión:** Iridium reconoce en la pregunta lo que la IA ya cita (la ruta de una maqueta de Diseño, la sección de un documento con un diagrama o un dibujo en texto, un enlace) y lo muestra a la vista en la tarjeta, cada cosa en su cuadro: la maqueta viva en chico que se agranda sobre la Bandeja, el diagrama en su cuadro y el sitio con su vista previa. Con tope de 4 cosas a la vista; el resto queda en «Mostrar detalles». Se aprueba también la maqueta.
+
+**Motivo:** No gasta nada más a la IA ni suma un formato al framework, y las preguntas que ya están abiertas se ven así desde el primer día.
+
+**Consecuencias:** Se construye en el frente Preguntas (T-222, grande): el lector de citas, la Bandeja y el celular, con sus pruebas. Sin formato nuevo no hace falta novedad del framework; sí una línea en `SKILL.md` › Las preguntas que diga que lo citado se ve. Desbloquea T-161 (aprobar mostrando lo que se aprueba). Si la IA cita muchas cosas de paso, se ven solo las primeras 4.
+
+## D-333 — Las apps de Android de los proyectos llegan al celular por Apps, con su APK en .iridium/apk/
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Android
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-236: el usuario tiene proyectos que arman APK y quiere instalarlos y tenerlos al día desde el celular, como una tienda privada por la Wi-Fi de la casa (pedido del 2026-12-10). Iridium no sabía qué proyectos arman un APK.
+
+**Opciones consideradas:**
+1. Un campo en la ficha (.proyecto.json) con la ruta del APK: Iridium tendría que leer el id y la versión de adentro del APK (formato binario de Android), frágil.
+2. El script de armar deja el APK y un apk.json (paquete, versión, código, archivo) en .iridium/apk/ del proyecto (elegida): un formato propio, simple, que el control revisa en palabras; el tamaño y la huella los saca la PC.
+3. Que cada proyecto escriba en la carpeta de datos de Iridium, como la app del celular misma: ata los proyectos a una ruta de Iridium.
+
+**Decisión:** Cada proyecto con app de Android deja su último APK y apk.json en .iridium/apk/ (fuera de git), con el script de la receta recetas/apk-al-celular.md. La PC lo ofrece en GET /api/apps y /api/apps/<id>/apk (solo al celular emparejado, sin archivados ni la app del celular misma) y la app del celular suma la pestaña Apps con Instalar, Actualizar (con la cuenta en la pestaña) o Abrir. Ve las apps instaladas con <queries> de las que se abren desde el inicio, sin pedir ver todas.
+
+**Motivo:** Reusa lo probado de AN-I4 (bajar cifrado, comprobar la huella, el instalador de Android) y deja a cada proyecto un contrato mínimo y revisable. Nada sale a internet: es lo privado de T-237.
+
+**Consecuencias:** Formato nuevo del framework: va con su lector (infra/apk-proyectos.ts), el control (regla apk), sus pruebas, la receta y su novedad. La app del celular cambia su parte nativa (0.10.0): hay que actualizarla. Cada proyecto firma siempre con la misma firma; si la pierde, hay que desinstalar. Iridium todavía no arma el APK solo con cada commit: lo corre la IA al cerrar cada iteración.
+
+## D-334 — Las apps de Android de tus proyectos se ven en la Tienda de la PC, archivadas
+
+- **Fecha:** 2026-12-10
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió el 2026-12-10 que la app de Android que publicó un proyecto (su APK en .iridium/apk/, D-333) aparezca en la Tienda de Iridium de escritorio, «archivada», en una sección Android. Hasta ahora la Tienda de la PC solo mostraba el catálogo público y los APK solo los veía el celular, en Apps.
+
+**Decisión:** La Tienda suma, debajo de las apps del catálogo, un bloque «Android» con las apps de Android de los proyectos sin archivar (las mismas que ofrece Apps del celular, sin la app de Iridium del celular): nombre, versión, tamaño, «se instala desde el celular, en Apps» y la señal «Archivada». Un clic abre el proyecto que la arma. Se ve también sin internet y aunque el catálogo falle, porque todo es de esta PC.
+
+**Motivo:** Es lo que pidió el usuario y no toca lo público: no sale nada a internet ni pasa por el catálogo, así que no depende de Q-484 (dónde viven los instaladores públicos).
+
+**Consecuencias:** La cuenta de la Tienda suma las de Android. Si en Q-484 la Tienda pública acepta apps de celular, una app publicada se vería en el catálogo y además archivada en Android en la PC que la arma: habría que decidir si se juntan (como «La armas en esta PC»).
+
+## D-335 — Los instaladores de las apps públicas viven en un repo público solo de instaladores
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-484: una Iridium de otra PC solo ve la Tienda pública y tiene que poder bajar el instalador de una app pública cuyo código es privado (un repo privado no se baja sin sesión). Parte pública de T-237.
+
+**Opciones consideradas:**
+1. A) Un repo público solo de instaladores: el código queda privado y hay un solo lugar que cuidar (elegida)
+2. B) Cada app con su repo público de versiones: sin cambios en la Tienda, pero un repo por app
+3. C) Los instaladores dentro del repo de la Tienda: un solo repo, pero mezcla fichas con archivos grandes
+
+**Decisión:** Publicar sube a un repo público aparte (por ejemplo iridium-tienda-apps) solo el instalador de la última versión, de escritorio o Android, y borra el anterior; el repaso de privacidad corre igual. Otras PC instalan y se ponen al día desde ahí.
+
+**Motivo:** El código de cada app queda privado y hay un solo repo más que cuidar en GitHub.
+
+**Consecuencias:** T-237 pasa a pendiente: la ficha del catálogo apunta al repo de instaladores, Publicar sube y borra ahí, y la Tienda acepta apps de Android. Crear el repo es del usuario (sale a internet), en su primera publicación, como iridium-tienda (Q-466). Cambia D-303 en lo que pedía un repo público de versiones por app.
+
+## D-336 — La mascota: unas pocas de Iridium y la tuya dibujada por la IA
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Mascotas
+- **Hito o paso:** MA-1
+- **Estado:** vigente
+
+**Contexto:** Q-486: cómo se consigue la mascota que acompaña el turno de la IA (`modulos/mascotas/propuesta.md` › Cómo se crea: opciones).
+
+**Opciones consideradas:**
+1. A) Las de Iridium y la tuya dibujada por la IA (elegida)
+2. B) Solo las de Iridium: cero uso, sin una propia
+3. C) La tuya desde una imagen: resultado irregular y más uso
+
+**Decisión:** Iridium trae 3 o 4 mascotas listas; con «Crear la mía» el usuario cuenta cómo la quiere, la IA la dibuja con sus animaciones (un paso chico de uso) y se ve cada estado antes de guardarla. Estilo simple, de dibujo plano.
+
+**Motivo:** Es la mascota del usuario y gasta uso una sola vez; moverla nunca gasta.
+
+**Consecuencias:** La definición del frente incluye las mascotas de fábrica y el flujo «Crear la mía» con su vista previa por estado.
+
+## D-337 — La mascota se ve en el turno del chat, junto al «Trabajando»
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Mascotas
+- **Hito o paso:** MA-1
+- **Estado:** vigente
+
+**Contexto:** Q-487: dónde se ve la mascota mientras trabaja la IA (`modulos/mascotas/propuesta.md` › Dónde se ve y cómo se apaga).
+
+**Opciones consideradas:**
+1. A) En el turno del chat (elegida)
+2. B) En el chat y en la tarjeta del proyecto: mucho movimiento con varios trabajando
+3. C) Flotando en una esquina: tapa contenido y distrae
+
+**Decisión:** Chica, al lado de la línea que dice qué hace la IA en el turno del chat; se duerme al terminar. Se elige y se apaga en Ajustes › Apariencia › Mascota y viene apagada.
+
+**Motivo:** Está donde el usuario ya mira lo que hace la IA, sin tapar nada.
+
+**Consecuencias:** Solo se ve con el chat abierto; la tarjeta y el celular no la muestran en la primera versión.
+
+## D-338 — Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda — 5. Diseño técnico (T-237)
+- **Estado:** vigente
+
+**Contexto:** D-335 eligió un repo público solo de instaladores; faltaba cómo se guardan ahí, cómo llegan las apps de Android al catálogo y cómo se elige privado o público al publicar (`modulos/tienda/diseno-tecnico.md` › Lo público).
+
+**Opciones consideradas:**
+1. Una versión de GitHub por app (etiqueta = id) con el último instalador, el último APK y sus archivos de datos (elegida): hasta 2 GB por archivo, no engorda el repo y la dirección de bajada no cambia
+2. Los instaladores en git (con Git LFS): límite de 100 MB por archivo y cuota de LFS
+3. Una versión de GitHub por versión de la app: más historia, pero hay que limpiar y buscar la última con la API
+
+**Decisión:** El repo `<catálogo>-apps` tiene una versión de GitHub por app con el último instalador (y `latest.yml`) y el último APK (y `android.json`); Iridium los sube desde la carpeta de versiones de esta PC y `.iridium/apk/`, después del repaso (que ahora abre también APK), con la sesión de git en memoria y la API de subida. La ficha pasa a la versión 2 (`instaladores`, `escritorio`, `android`, `ultima`). Privada es lo de hoy; el bloque En la tienda ofrece Hacer pública y Volver a privada (Sacar, que también borra su versión de GitHub). En otra PC, la Tienda actualiza la app de escritorio comparando la versión del .exe instalado y manda la de Android al celular por Apps (`/api/apps`, id `tienda:`), bajándole sola las versiones nuevas. En la PC que la arma, una app pública se ve una sola vez, en el catálogo con «La armas en esta PC».
+
+**Motivo:** Reusa Instalar, el repaso, el catálogo y Apps del celular; el código de cada app sigue privado y ya no hace falta que publique sus versiones en GitHub, alcanza con armarla en esta PC.
+
+**Consecuencias:** Una Iridium que solo entiende la ficha 1 ve las apps nuevas sin Instalar. El actualizador propio de una app con repo privado falla callado en otra PC: la pone al día la Tienda. Si las versiones nuevas suben solas lo decide Q-489. Cambia `05-arquitectura.md` (Integraciones y Seguridad) y el puente del celular.
+
+## D-339 — Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso
+
+- **Fecha:** 2026-12-11
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-489: cuando esta PC arma una versión nueva de una app que ya es pública, ¿Iridium la sube sola o espera a Poner al día? La definición había dejado afuera publicar sin el botón (D-338 dejaba la versión nueva esperando a Poner al día).
+
+**Opciones consideradas:**
+1. A) Suben solas con el repaso (elegida): las otras PC siempre tienen la última; si el repaso frena, no sube
+2. B) Solo con Poner al día: control de cada versión, pero las otras PC quedan atrás hasta tocar el botón
+
+**Decisión:** Suben solas después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, siempre con el repaso de privacidad: si frena, no sube y avisa. Publicar la ficha y hacerla pública siguen siendo botones del usuario.
+
+**Motivo:** Es lo que pidió el usuario para lo público: que otra PC vea siempre la última versión sin hacer nada.
+
+**Consecuencias:** Amplía la definición de la Tienda (publicar sin el botón, solo para versiones nuevas de una app ya pública). Cambia `modulos/tienda/diseno-tecnico.md` › Lo público y suma el paso a la construcción de lo público (T-237). Si el repaso fallara en dejar pasar algo privado, saldría sin que nadie lo mire: el repaso tiene que frenar ante la duda.
+
+## D-340 — Las maquetas vivas empiezan en el hito de UX, con color
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-490: según la investigación (`research/desarrollo-con-agentes-2026.md`), el hito 4 pide dibujos en texto que se miran poco, y las maquetas vivas llegan recién en el 6, ya pulidas. Proponía maquetas en gris desde el 4.
+
+**Opciones consideradas:**
+1. En gris desde el 4: se juzga la estructura sin distraerse, pero se ve menos real y el 6 la rehace en parte
+2. Con color desde el 4 (elegida): se ve como va a quedar; pide elegir antes una dirección provisional
+3. Un hito de diseño y construcción juntos: rehace el Mapa y el control
+4. Como estaba: dibujos en texto
+
+**Decisión:** Desde el hito 4 la UX se ve en maquetas vivas en Diseño, las mismas del hito 6 y con color (Otro en Q-490): al empezar la UX se elige una dirección visual provisional (como el planificador de Anthropic, que fija una dirección sin bajar a detalle) y las maquetas la usan; el hito 6 la afina y pule esas mismas maquetas, no las rehace. Las decisiones de UX siguen escritas en `04-ux.md`. Lo que ya pasó por esos hitos no cambia.
+
+**Motivo:** Escribir un poco más de HTML cuesta poco frente al código que se hace, y una maqueta con color se entiende mejor que una gris. El riesgo (discutir colores antes que estructura) se baja con una dirección provisional y eligiendo entre estructuras lado a lado.
+
+**Consecuencias:** Cambian el framework (referencias 04 y 06, la ruta del hito 4), su novedad y el control (T-n en Biblioteca). Si las correcciones de estructura empiezan a llegar tarde por pulir antes de tiempo, revisar esta decisión.
+
+## D-341 — Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-491: de 108 pruebas (Q-300 a Q-489), 92 pasaron enteras; las que fallaron fueron por entender o gustar, o por cosas reales del usuario (celular, GitHub, la PC). Hoy repasa el trabajo la misma IA que lo hizo.
+
+**Opciones consideradas:**
+1. A) Evaluador aparte (elegida)
+2. B) Lo mismo y una prueba por versión: Bandeja más corta, pero una falla frena varios frentes
+3. C) Como hoy
+
+**Decisión:** Opción A: antes de dejar una prueba, un evaluador aparte (otra IA que no hizo el trabajo) recorre la app con los criterios de aceptación escritos antes de construir y saca capturas; lo que comprueba no se le pide al usuario y queda como evidencia. Las casillas del usuario quedan en lo que necesita su ojo (¿se entiende?, ¿te gusta?) o su mundo real.
+
+**Motivo:** Menos pruebas, y las que quedan son las que encuentran algo; un evaluador separado juzga mejor que el que hizo el trabajo (Anthropic).
+
+**Consecuencias:** Cada iteración gasta algo más del plan. Cambian el framework (cómo se cierra una iteración y cómo se escribe una prueba) y quizá Iridium (mostrar las capturas del evaluador junto a la prueba).
+
+## D-342 — Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Charla en el chat del 2026-12-13, después de PR-I4 (el evaluador aparte, D-341): si conviene sumar agentes de crítica (UI/UX, DX, pruebas), cuántos y cada cuánto, sin gastar cuota de más. Trabaja siempre una IA por vez; los agentes no reparten el trabajo, lo critican.
+
+**Opciones consideradas:**
+1. A) Un crítico con lentes según lo que se tocó: funcional siempre, UI/UX si hay pantalla, el código al cerrar un frente; calibrado con las pruebas del usuario (elegida, junto con C)
+2. B) Críticos separados (UI/UX, DX, pruebas), cada uno con su disparador: más claro de nombrar, pero más caro y se pisan
+3. C) Medir primero el evaluador de hoy en 5 a 10 iteraciones (cuántas pruebas tuyas fallan, cuánto gasta) y decidir con números (elegida, junto con A)
+
+**Decisión:** A y C: un solo crítico que suma listas (lentes) según lo que tocó la iteración, empezando por la de UI/UX, disparado por lo que pasa (una iteración con algo para ver, el cierre de un frente, la ronda de UX) y nunca por reloj; antes se mide el evaluador actual. Las críticas se ven como el avance solo: quedan en una conversación propia y en el registro del avance solo, con un chip de color que identifica al agente de revisiones, pruebas y críticas. Es un frente propio, Agentes, que crecerá junto con Diseño y su repositorio de referencias.
+
+**Motivo:** Los agentes son el mismo modelo: lo que suma es mirar sin el contexto de quien hizo el trabajo y con una lista escrita; tres agentes o uno con tres listas dan casi lo mismo, y los disparadores por evento evitan gastar cuota de más. Las pruebas que fallaron (Q-491) fueron por entender o gustar: la lista de UI/UX es la primera. Medir antes evita agrandar algo que no rinde.
+
+**Consecuencias:** Se abre el frente Agentes (`modulos/agentes/`). El crítico de DX no va aparte: es una pasada del código al cerrar un frente (paso 8, Calidad); el de pruebas es una línea más en la lista del evaluador. Cuando una prueba del usuario falle en algo que el crítico dio por bueno, vuelve a su lista (calibración). Revisar si los números de la medición dicen que no rinde.

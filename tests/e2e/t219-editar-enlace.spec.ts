@@ -1,7 +1,7 @@
 // T-219 (frente Ideas), con la app abierta, el motor falso y el sitio de prueba (`IRIDIUM_VISTA_PREVIA=falsa`): un
 // enlace para revisar se edita desde su menú (clic derecho › Editar): se despliega con su título y lo que escribiste;
 // Enter guarda y cierra, y la vista previa guardada en su nota no cambia.
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron as electron, expect, test } from '@playwright/test'

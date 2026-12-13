@@ -5,9 +5,14 @@ package ar.iridium.movil;
 // con lo que dijo la PC y abre el instalador de Android, el mismo de cualquier APK: «¿Quieres actualizar esta app?».
 // Android solo lo acepta si está firmado con la misma firma que la instalada. La primera vez Android pide permitir que
 // Iridium instale apps: se abre esa pantalla de Ajustes y, al volver, se toca Instalar de nuevo.
+//
+// Lo mismo sirve para las apps de tus proyectos (Apps, T-236): cada una se baja con su propio nombre de archivo
+// (`archivo`), `instalada` dice qué versión hay en el celular (por su id de Android) y `abrir` la abre. Android deja ver
+// las apps que se abren desde el inicio (`<queries>` del manifiesto), sin pedir ver todas.
 
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -29,6 +34,15 @@ import java.security.MessageDigest;
 public class ActualizarPlugin extends Plugin {
 
     private static final String NOMBRE = "Iridium-nueva.apk";
+    /** El nombre con que se guarda una app bajada: el de la app misma o uno corto de letras, números y guiones. */
+    private static final java.util.regex.Pattern NOMBRE_VALIDO = java.util.regex.Pattern.compile("^[a-z0-9-]{1,40}\\.apk$");
+
+    /** El archivo de `call` (`archivo`), o el de la app misma; null si el nombre no vale. */
+    private String nombreDe(PluginCall call) {
+        String n = call.getString("archivo");
+        if (n == null) return NOMBRE;
+        return NOMBRE_VALIDO.matcher(n).matches() ? n : null;
+    }
 
     private File carpeta() {
         File c = new File(getContext().getCacheDir(), "actualizacion");
@@ -74,9 +88,14 @@ public class ActualizarPlugin extends Plugin {
             call.reject("Faltan datos para bajarla", "datos");
             return;
         }
+        String nombre = nombreDe(call);
+        if (nombre == null) {
+            call.reject("Faltan datos para bajarla", "datos");
+            return;
+        }
         new Thread(() -> {
-            File destino = new File(carpeta(), NOMBRE);
-            File parcial = new File(carpeta(), NOMBRE + ".parcial");
+            File destino = new File(carpeta(), nombre);
+            File parcial = new File(carpeta(), nombre + ".parcial");
             HttpURLConnection con = null;
             try {
                 con = (HttpURLConnection) new URL(url).openConnection();
@@ -146,8 +165,9 @@ public class ActualizarPlugin extends Plugin {
     @PluginMethod
     public void instalar(PluginCall call) {
         JSObject r = new JSObject();
-        File apk = new File(carpeta(), NOMBRE);
-        if (!apk.exists()) {
+        String nombre = nombreDe(call);
+        File apk = nombre == null ? null : new File(carpeta(), nombre);
+        if (apk == null || !apk.exists()) {
             r.put("tipo", "sin-archivo");
             call.resolve(r);
             return;
@@ -170,11 +190,52 @@ public class ActualizarPlugin extends Plugin {
         call.resolve(r);
     }
 
-    /** Borra lo bajado (al abrir la app ya actualizada, o si se descarta). */
+    /** Borra lo bajado (al abrir la app ya actualizada, o si se descarta); con `archivo`, el de esa app. */
     @PluginMethod
     public void limpiar(PluginCall call) {
-        new File(carpeta(), NOMBRE).delete();
-        new File(carpeta(), NOMBRE + ".parcial").delete();
+        String nombre = nombreDe(call);
+        if (nombre != null) {
+            new File(carpeta(), nombre).delete();
+            new File(carpeta(), nombre + ".parcial").delete();
+        }
         call.resolve();
+    }
+
+    /** La versión instalada de otra app por su id de Android (`paquete`); `version` y `codigo` null si no está. */
+    @PluginMethod
+    public void instalada(PluginCall call) {
+        String paquete = call.getString("paquete");
+        JSObject r = new JSObject();
+        if (paquete == null || paquete.isEmpty()) {
+            call.reject("Falta el paquete", "datos");
+            return;
+        }
+        try {
+            PackageInfo info = getContext().getPackageManager().getPackageInfo(paquete, 0);
+            long codigo = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+            r.put("codigo", codigo);
+            r.put("version", info.versionName);
+        } catch (PackageManager.NameNotFoundException e) {
+            r.put("codigo", JSObject.NULL);
+            r.put("version", JSObject.NULL);
+        }
+        call.resolve(r);
+    }
+
+    /** Abre otra app instalada por su id de Android; `abierta` false si no está o no se abre desde el inicio. */
+    @PluginMethod
+    public void abrir(PluginCall call) {
+        String paquete = call.getString("paquete");
+        JSObject r = new JSObject();
+        Intent abrir = paquete == null ? null : getContext().getPackageManager().getLaunchIntentForPackage(paquete);
+        if (abrir == null) {
+            r.put("abierta", false);
+            call.resolve(r);
+            return;
+        }
+        abrir.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(abrir);
+        r.put("abierta", true);
+        call.resolve(r);
     }
 }

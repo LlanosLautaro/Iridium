@@ -1,14 +1,15 @@
 // T-182 con la app abierta y la Tienda de muestra (`IRIDIUM_TIENDA_MUESTRA`, `modulos/tienda/ux.md` › TI-H1): el
 // ícono Tienda y Ctrl+5 (sin catálogo no aparecen), la lista con la última publicada primero y «Instalada», la ficha
 // con su versión, la tira de capturas y la ampliada con ← → y Esc, una app sin versiones, sin internet lo recordado, e
-// Instalar (D-312) hasta «Instalada» con Abrir, en la ficha y con el aviso si te fuiste.
+// Instalar (D-312) hasta «Instalada» con Abrir, en la ficha y con el aviso si te fuiste; «La armas en esta PC», y
+// Publicar y Sacar desde Ajustes › Este proyecto con la vista previa y el repaso (el catálogo, un repo de git local).
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
-import { armarTiendaMuestra } from '../muestras/tienda'
+import { armarGamma, armarTiendaMuestra, catalogoConGit, disenoDeGamma } from '../muestras/tienda'
 
 let base: string
 let raiz: string
@@ -38,7 +39,9 @@ async function abrir(conTienda = true): Promise<{ app: ElectronApplication; win:
     ...(conTienda ? { IRIDIUM_TIENDA_MUESTRA: muestra } : {}),
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
-  delete env.IRIDIUM_TIENDA
+  // Sin la muestra, tampoco el catálogo de `package.json`.
+  if (conTienda) delete env.IRIDIUM_TIENDA
+  else env.IRIDIUM_TIENDA = 'no'
   const app = await electron.launch({ args: ['.'], env })
   abierta = app
   const win = await app.firstWindow()
@@ -168,6 +171,49 @@ test('sin internet y sin nada visto, el aviso con Reintentar', async () => {
   await expect(tienda.locator('.fila[data-app]')).toHaveCount(2)
 })
 
+/** Lo que deja el script de armar de una app de Android en `.iridium/apk/` (`recetas/apk-al-celular.md`). */
+async function dejarApk(proyecto: string, version: string) {
+  const carpeta = join(raiz, proyecto, '.iridium', 'apk')
+  await mkdir(carpeta, { recursive: true })
+  const archivo = `${proyecto}-${version}.apk`
+  await writeFile(join(carpeta, archivo), Buffer.alloc(3 * 1024 * 1024, 7))
+  await writeFile(
+    join(carpeta, 'apk.json'),
+    JSON.stringify({ paquete: `ar.${proyecto.toLowerCase()}.app`, version, codigo: 102, archivo }),
+  )
+}
+
+test('Android: las apps de Android de tus proyectos, archivadas, también sin internet (T-252)', async () => {
+  await mkdir(join(raiz, 'Gamma'), { recursive: true })
+  await writeFile(join(raiz, 'Gamma', '.proyecto.json'), ficha)
+  await dejarApk('Gamma', '0.1.2')
+  await writeFile(join(muestra, 'sin-internet'), '')
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  // Sin internet el catálogo no se ve, pero lo de Android está en esta PC.
+  await expect(tienda.getByRole('alert')).toContainText('sin internet')
+  const android = tienda.getByRole('region', { name: 'Android' })
+  await expect(android.getByRole('heading', { name: /Android/ })).toContainText('1')
+  const fila = android.locator('.fila[data-android]')
+  await expect(fila).toHaveCount(1)
+  await expect(fila).toContainText('Gamma')
+  await expect(fila).toContainText('Versión 0.1.2 · 3 MB · se instala desde el celular, en Apps')
+  await expect(fila).toContainText('Archivada')
+
+  // Con el catálogo de vuelta, Android va debajo de las apps de la Tienda.
+  await rm(join(muestra, 'sin-internet'))
+  await tienda.getByRole('button', { name: 'Reintentar' }).click()
+  await expect(tienda.locator('.fila[data-app]')).toHaveCount(2)
+  await expect(tienda.getByRole('heading', { name: /^Tienda/ })).toContainText('3')
+  await expect(android.locator('.fila[data-android]')).toHaveCount(1)
+  await win.screenshot({ path: 'test-results/tienda-android.png' })
+
+  // Un clic abre el proyecto que la arma.
+  await android.locator('.fila[data-android]').click()
+  await expect(win.getByRole('region', { name: 'Tienda' })).toHaveCount(0)
+})
+
 test('Instalar: en qué va, Instalada y Abrir', async () => {
   const exe = join(local, 'Programs', 'Alfa', 'Alfa.exe')
   await rm(exe)
@@ -215,4 +261,173 @@ test('Instalar sigue si te vas de la ficha, y avisa al terminar', async () => {
   await expect
     .poll(() => readFile(join(muestra, 'abierta.txt'), 'utf8').catch(() => ''))
     .toBe(join(local, 'Programs', 'Alfa', 'Alfa.exe'))
+})
+
+test('«La armas en esta PC»: en la lista y en la ficha, sin Instalar', async () => {
+  await mkdir(join(local, 'Alfa-versiones'), { recursive: true })
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await expect(tienda.locator('.fila[data-app="alfa"]')).toContainText('La armas en esta PC')
+  await tienda.locator('.fila[data-app="alfa"]').click()
+  const alfa = win.getByRole('region', { name: 'Alfa en la Tienda' })
+  await expect(alfa.locator('.version')).toContainText('Versión 1.3.0')
+  await expect(alfa.getByText('La armas en esta PC')).toBeVisible()
+  await expect(alfa.getByRole('button', { name: 'Instalar' })).toHaveCount(0)
+  await expect(alfa.getByRole('button', { name: 'Abrir' })).toHaveCount(0)
+})
+
+/** Ajustes › Este proyecto en Gamma. */
+async function ajustesDeGamma(win: Page) {
+  await win.locator('.tarjeta', { hasText: 'Gamma' }).click()
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Ajustes' })
+    .click()
+  return win.getByRole('dialog', { name: 'Este proyecto' })
+}
+
+test('Publicar en la tienda: la vista previa, el repaso limpio, Publicar y después Sacar', async () => {
+  await catalogoConGit(muestra)
+  await armarGamma(raiz, muestra, 'terceros')
+  const { win } = await abrir()
+  const ajustes = await ajustesDeGamma(win)
+  await expect(ajustes.getByText('Que otras personas con Iridium vean Gamma y la instalen')).toBeVisible()
+  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await expect(ventana.getByLabel('Nombre')).toHaveValue('Gamma')
+  await expect(ventana.getByLabel('Nombre')).toBeFocused()
+  const vista = ventana.locator('.asi-se-ve')
+  await expect(vista.locator('.version')).toHaveText(
+    /^Versión 2\.0\.0 · 7 de diciembre( de 2026)? · 1 KB · la publica muestra$/,
+  )
+  // El repaso: la ficha y el instalador limpios, lo de terceros solo avisa (plegado), las capturas sin nada.
+  const repaso = ventana.getByRole('region', { name: 'Repaso de privacidad' })
+  await expect(repaso.locator('[data-linea="instalador"]')).toContainText('sin nada')
+  await expect(repaso.locator('[data-linea="terceros"]')).toContainText('avisa · la carpeta de otro usuario')
+  await expect(repaso.locator('[data-linea="ficha"]')).toContainText('sin nada')
+  await expect(repaso.locator('[data-linea="capturas"]')).toContainText('sin capturas')
+  // Lo escrito se ve en la ficha de la derecha mientras se escribe.
+  await ventana.getByLabel('Qué cambió').fill('Primera versión en la tienda.')
+  await expect(vista.getByText('Primera versión en la tienda.')).toBeVisible()
+  const publicar = ventana.getByRole('button', { name: 'Publicar', exact: true })
+  await expect(publicar).toBeEnabled()
+  await win.screenshot({ path: 'test-results/tienda-publicar.png' })
+  await publicar.click()
+  await expect(ventana).toHaveCount(0)
+  await expect(win.getByRole('region', { name: 'Avisos de las sesiones' })).toContainText(
+    'Gamma está en la tienda',
+  )
+  await expect(ajustes.getByText(/^Publicada el \d+ de \p{L}+.* · la ven todas las Iridium$/u)).toBeVisible()
+  const ficha = JSON.parse(await readFile(join(muestra, 'catalogo', 'apps', 'gamma', 'ficha.json'), 'utf8'))
+  expect(ficha).toMatchObject({
+    id: 'gamma',
+    nombre: 'Gamma',
+    cambios: 'Primera versión en la tienda.',
+    publica: 'muestra',
+  })
+  await win.screenshot({ path: 'test-results/tienda-publicada.png' })
+
+  // Sacar, con su confirmación.
+  await ajustes.getByRole('button', { name: 'Sacar de la tienda' }).click()
+  const cuadro = win.getByRole('alertdialog', { name: '¿Sacar Gamma de la tienda?' })
+  await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await win.screenshot({ path: 'test-results/tienda-sacar.png' })
+  await cuadro.getByRole('button', { name: 'Sacar', exact: true }).click()
+  await expect(cuadro).toHaveCount(0)
+  await expect(ajustes.getByRole('button', { name: 'Publicar en la tienda' })).toBeVisible()
+  expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma'))).toBe(false)
+})
+
+test('Publicar con un repaso que frena: sin Publicar, con Pedir a la IA que lo saque', async () => {
+  await catalogoConGit(muestra)
+  await armarGamma(raiz, muestra, 'frena')
+  const { win } = await abrir()
+  const ajustes = await ajustesDeGamma(win)
+  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  const repaso = ventana.getByRole('region', { name: 'Repaso de privacidad' })
+  await expect(repaso.locator('[data-linea="instalador"]')).toContainText(
+    'frena · la carpeta de tu usuario · 3 veces · resources/app.asar/out/main/index.js',
+  )
+  await expect(ventana.getByRole('button', { name: 'Publicar', exact: true })).toBeDisabled()
+  await expect(
+    ventana.getByText('Algo frena: hace falta sacarlo y publicar una versión nueva de la app'),
+  ).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-publicar-frena.png' })
+  await ventana.getByRole('button', { name: 'Pedir a la IA que lo saque' }).click()
+  await expect(ventana.getByText('Quedó citado en la conversación del proyecto.')).toBeVisible()
+  // Esc cierra la ventana y deja Ajustes.
+  await win.keyboard.press('Escape')
+  await expect(ventana).toHaveCount(0)
+  await expect(ajustes).toBeVisible()
+  expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma'))).toBe(false)
+})
+
+test('la Tienda vacía: al dueño le dice dónde se publica la primera', async () => {
+  // Un catálogo que todavía no existe se ve como la Tienda vacía; la cuenta de la muestra es la dueña.
+  await rm(join(muestra, 'catalogo'), { recursive: true, force: true })
+  await mkdir(join(muestra, 'catalogo'), { recursive: true })
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await expect(tienda.getByText('Acá van las apps hechas con Iridium. Todavía no hay ninguna.')).toBeVisible()
+  await expect(
+    tienda.getByText('Publica una desde un proyecto: Ajustes › Este proyecto › En la tienda.'),
+  ).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-vacia-dueno.png' })
+})
+
+test('una captura desde una maqueta de Diseño, y Poner al día desde el … de la ficha', async () => {
+  await catalogoConGit(muestra)
+  const gamma = await armarGamma(raiz, muestra, 'limpio')
+  await disenoDeGamma(gamma)
+  const { win } = await abrir()
+  const ajustes = await ajustesDeGamma(win)
+  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await expect(ventana.locator('[data-linea="instalador"]')).toContainText('sin nada')
+  // + Agregar: desde un archivo o desde una de las maquetas del índice (la que no tiene archivo no está).
+  await ventana.getByRole('button', { name: 'Agregar' }).click()
+  const menu = ventana.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: 'Desde un archivo…' })).toBeVisible()
+  await expect(menu.getByText('Desde una maqueta de Diseño')).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /La lista/ })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: /El ajuste/ })).toHaveCount(0)
+  await win.waitForTimeout(300) // que termine de aparecer, para la captura
+  await win.screenshot({ path: 'test-results/tienda-captura-de-maqueta-menu.png' })
+  await menu.getByRole('menuitem', { name: /La lista/ }).click()
+  // La captura llega a la tira chica, al tamaño de la maqueta, y el repaso de las capturas vuelve a correr.
+  const captura = ventana.locator('.tira-capturas.chica img')
+  await expect(captura).toHaveCount(1, { timeout: 20_000 })
+  expect(await captura.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([
+    1440, 900,
+  ])
+  await expect(ventana.locator('.asi-se-ve .tira-capturas img')).toHaveCount(1)
+  await expect(ventana.locator('[data-linea="capturas"]')).not.toContainText('sin capturas', {
+    timeout: 30_000,
+  })
+  await win.screenshot({ path: 'test-results/tienda-captura-de-maqueta.png' })
+  const publicar = ventana.getByRole('button', { name: 'Publicar', exact: true })
+  await expect(publicar).toBeEnabled({ timeout: 30_000 })
+  await publicar.click()
+  await expect(ventana).toHaveCount(0)
+  expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma', 'captura-1.png'))).toBe(true)
+
+  // Desde la Tienda: el … de la ficha de Gamma lleva a la vista previa en su proyecto.
+  await ajustes.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ajustes).toHaveCount(0)
+  await win.getByRole('button', { name: 'Inicio' }).first().click()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="gamma"]').click()
+  const ficha = win.getByRole('region', { name: 'Gamma en la Tienda' })
+  await ficha.getByRole('button', { name: 'Más' }).click()
+  await win.waitForTimeout(300)
+  await win.screenshot({ path: 'test-results/tienda-poner-al-dia-menu.png' })
+  await ficha.getByRole('button', { name: 'Poner al día' }).click()
+  const otraVez = win.getByRole('dialog', { name: 'Poner al día Gamma en la tienda' })
+  await expect(otraVez).toBeVisible()
+  await expect(otraVez.locator('.tira-capturas.chica img')).toHaveCount(1)
+  await expect(win.getByRole('dialog', { name: 'Este proyecto' })).toBeVisible()
 })

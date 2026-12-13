@@ -104,11 +104,18 @@ test('Ejecutar Alfa en el menú de la tarjeta, con su detalle, y el aviso de una
   await expect(aviso).toBeVisible()
   await win.screenshot({ path: 'test-results/ab1-sin-armar.png' })
   await aviso.getByRole('button', { name: 'Armar ahora' }).click()
-  const armando = win.locator('.aviso-flotante', { hasText: 'Alfa se está armando: abre en cuanto termine' })
-  await expect(armando).toBeVisible()
-  // Mientras se arma escondida, su consola se puede mirar (R-190). No se toca: abriría el Bloc de notas.
-  await expect(armando.getByRole('button', { name: 'Ver la consola' })).toBeVisible()
-  await win.screenshot({ path: 'test-results/ab1-armando.png' })
+  await expect(
+    win.locator('.aviso-flotante', { hasText: 'Alfa se está armando: abre en cuanto termine' }),
+  ).toBeVisible()
+  // R-190: el armado se ve en la consola de abajo mientras tanto.
+  await expect(win.getByRole('tab', { name: /Armado de Alfa/ })).toBeVisible({ timeout: 15_000 })
+  // Muestra lo que imprimió el armado y, al terminar, el resultado; la consola termina sola (la consola separa con
+  // espacios duros: \s).
+  const consola = win.locator('.xterm-rows')
+  await expect(consola).toContainText('armada', { timeout: 20_000 })
+  await expect(consola).toContainText(/Listo:\sterminó\sde\sarmarse\./, { timeout: 20_000 })
+  await expect(win.getByRole('tab', { name: /Armado de Alfa/ }).locator('.corre')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/r190-consola-armado.png' })
   await app.close()
 })
 

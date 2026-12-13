@@ -183,7 +183,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* ───────── PZ-7 · Cuenta y señal ─────────
    Grupo: Avisos
    Para qué: un número o una marca chica que dice que hay algo, sin píldora. El naranja es lo que frena (con su brillo, D-197), el acento lo que espera sin frenar, el rojo lo que falla y el verde lo que está andando (Trabajando, R-71); si nada falla, no se muestra (D-108).
-   Estados: cuenta, cuenta que frena, punto, punto en el acento, punto naranja, punto rojo, punto del color de su texto (el estado de una tarjeta), señal de texto (con o sin ícono), señal verde, señal blanca (lo que está listo: la bandeja toda respondida, R-81). */
+   Estados: cuenta, cuenta que frena, punto, punto en el acento, punto naranja, punto rojo, punto del color de su texto (el estado de una tarjeta), señal de texto (con o sin ícono), señal verde, señal blanca (lo que está listo: la bandeja toda respondida, R-81), señal del tipo de una pregunta (decisión, prueba, tarea, consulta o formulario, cada uno con su color, R-201). */
 .cuenta { font: var(--estilo-codigo); color: var(--texto-3); }
 .cuenta.frena { color: var(--espera); }
 .punto { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--texto-3); flex: none; }
@@ -198,6 +198,11 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .senal.rojo { color: var(--error); }
 .senal.verde { color: var(--bien); }
 .senal.blanco { color: var(--texto); }
+.senal.tipo-decision { color: var(--tipo-decision); }
+.senal.tipo-prueba { color: var(--tipo-prueba); }
+.senal.tipo-tarea { color: var(--tipo-tarea); }
+.senal.tipo-consulta { color: var(--tipo-consulta); }
+.senal.tipo-formulario { color: var(--tipo-formulario); }
 
 /* ───────── PZ-8 · Menú, cuadro y ventana ─────────
    Grupo: Acciones
@@ -605,3 +610,61 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .perfil img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .perfil.con-imagen { background: none; box-shadow: 0 0 0 1px var(--color-perfil, var(--ia-claude)); }
 .perfil.grande { width: var(--alto-perfil-grande); height: var(--alto-perfil-grande); font-size: var(--tam-titulo); box-shadow: 0 0 0 2px var(--color-perfil, var(--ia-claude)); }
+
+/* ───────── Qué se decide ─────────
+   Grupo: Del dominio
+   Para qué: lo que hace que una pregunta de decisión se entienda sin abrir nada (D-325). Arriba, debajo del título,
+   «Qué se decide» (.decide): la línea `Decide:` con su rótulo chico, en el blanco del texto. En cada opción, lo que
+   cambia si se elige (.cambia), debajo de su texto y en gris. No para el contexto, que sigue plegado en «Mostrar detalles».
+   Estados: con lo que se decide, opción con lo que cambia, opción sin él (las preguntas de antes). */
+.decide { display: flex; flex-direction: column; gap: var(--esp-1); max-width: var(--ancho-lectura); }
+.decide .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); }
+.decide p { margin: 0; font: var(--estilo-lectura); color: var(--texto); }
+.cambia { display: block; margin-top: var(--esp-1); font: var(--estilo-meta); color: var(--texto-2); }
+
+/* ───────── Lo citado a la vista ─────────
+   Grupo: Del dominio
+   Para qué: lo que cita una pregunta y se mira, en su tarjeta entre «Mostrar detalles» y las opciones (T-222, D-332),
+   cada cosa en su cuadro: las maquetas de Diseño vivas y en chico en la Tira de capturas (PZ-19), con su nombre debajo y
+   un clic que las agranda vivas sobre la Bandeja; un diagrama o un dibujo en texto de una sección citada, solo el dibujo
+   (.cuadro-dibujo), con la cita arriba y «Ver entero»; y los sitios con la Vista previa de un enlace (PZ-17), sin la ✕.
+   No para el texto de las citas, que sigue plegado en «Mostrar detalles».
+   Estados: maqueta, maqueta que falta, maqueta ampliada (viva), diagrama, dibujo, sitio con vista previa, sitio sin ella. */
+.citado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
+.cab-citado { display: flex; align-items: baseline; gap: var(--esp-2); min-width: 0; font: var(--estilo-meta); color: var(--texto-3); }
+.cab-citado .que { flex: none; color: var(--texto-2); }
+.cab-citado code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); color: var(--texto-2); }
+.cab-citado .boton { flex: none; margin-left: auto; }
+.maqueta-citada { flex: none; display: flex; flex-direction: column; gap: var(--esp-1); }
+.maqueta-citada .nombre-maqueta { font: var(--estilo-meta); color: var(--texto-2); }
+.tira-capturas .captura.falta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-1); padding: var(--esp-3); border-style: dashed; background: none; cursor: default; font: var(--estilo-meta); color: var(--texto-3); text-align: center; }
+.marco-maqueta { width: 100%; height: 100%; overflow: hidden; }
+.marco-maqueta iframe { display: block; border: 0; transform-origin: 0 0; }
+.cuadro-dibujo { margin: 0; padding: var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: var(--tarjeta); overflow-x: auto; }
+.cuadro-dibujo pre { margin: 0; padding: 0; border: 0; background: none; font: var(--estilo-codigo); line-height: 1.35; color: var(--texto-2); }
+.citado-q .nota-vista { margin: 0; text-decoration: none; }
+.citado-q .nota-vista .sin-imagen { width: var(--ancho-vista-imagen); flex: none; display: grid; place-items: center; border-radius: var(--radio-control); background: var(--tarjeta); color: var(--texto-3); font: var(--estilo-titulo); }
+/* ───────── Lo comprobado ─────────
+   Grupo: Del dominio
+   Para qué: lo que ya comprobó el evaluador aparte (otra IA que no hizo el trabajo, D-341) antes de dejar una prueba, en
+   su tarjeta debajo de lo citado: arriba quién lo comprobó, cuántos criterios andan y «Ver el informe»; cada criterio
+   en un renglón con su marca (✓ anda, ✕ falla, con su porqué en gris; con captura, el ícono que la abre) y sus capturas
+   en un mosaico chico, como un álbum en un chat (R-202): hasta cuatro, la última con «+N», que un clic agranda. No para las casillas del usuario, que siguen en el formulario.
+   Estados: comprobado por otra IA, por la misma IA, criterio que anda, que falla, informe que falta; lo que no pudo
+   comprobar no se lista: va en las casillas del usuario, debajo del rótulo «Lo que te toca a ti» (.te-toca). */
+.comprobado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
+.criterios-comprobados { display: flex; flex-direction: column; gap: var(--esp-1); margin: 0; padding: 0; list-style: none; }
+.criterio-comprobado { display: flex; gap: var(--esp-2); font: var(--estilo-cuerpo); color: var(--texto); }
+.criterio-comprobado .marca { flex: none; width: 1em; text-align: center; color: var(--bien); }
+.criterio-comprobado.falla .marca { color: var(--error); }
+.criterio-comprobado .nota-criterio { display: block; font: var(--estilo-meta); color: var(--texto-2); }
+.galeria-comprobado { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: var(--ancho-galeria); max-width: 100%; overflow: hidden; border-radius: var(--radio-bloque); }
+.galeria-comprobado.de-1 { grid-template-columns: 1fr; }
+.galeria-comprobado.de-3 .foto:first-child { grid-column: 1 / -1; }
+.galeria-comprobado .foto { position: relative; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 0; background: var(--tarjeta); cursor: zoom-in; }
+.galeria-comprobado .foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: opacity var(--dur-hover) var(--sale); }
+.galeria-comprobado .foto:hover img { opacity: .85; }
+.galeria-comprobado .mas-fotos { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--fondo) 60%, transparent); font: var(--estilo-titulo); color: var(--texto); }
+.criterio-comprobado .solo-icono { flex: none; margin-left: auto; }
+.comprobado-q .cab-citado .que, .te-toca .que { color: var(--texto); }
+

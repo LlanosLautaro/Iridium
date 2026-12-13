@@ -46,6 +46,25 @@ export interface AppEnLaPc {
   app: AppCelular | null
 }
 
+/**
+ * La app de Android de un proyecto, para Apps en el celular (T-236, `diseno-tecnico.md` › Los APK de tus proyectos):
+ * el último APK que dejó su script de armar en `.iridium/apk/`. `paquete` es su id en Android: con él, el celular sabe
+ * si está instalada y qué versión tiene. `codigo`, `bytes` y `sha256`, como en `AppCelular`.
+ */
+export interface AppDeProyecto extends AppCelular {
+  /** El proyecto (`ProyectoCelular.id`): `GET /api/apps/<id>/apk` baja su APK. */
+  id: string
+  nombre: string
+  inicial: string
+  icono: string | null
+  paquete: string
+}
+
+/** Lo que contesta `GET /api/apps`: las apps de tus proyectos, por nombre. Una PC de antes contesta 404. */
+export interface AppsCelular {
+  apps: AppDeProyecto[]
+}
+
 /** Una fila de Proyectos en el celular (`movil-inicio`): lo mismo que la tarjeta de la grilla, sin la ruta. */
 export interface ProyectoCelular {
   id: string
@@ -59,6 +78,16 @@ export interface ProyectoCelular {
   archivado: boolean
   /** El paso que el avance solo trabaja ahora en el proyecto («la migración de los paquetes»); null si ninguno. */
   avanza: string | null
+  /**
+   * El ícono de la ficha, achicado para el celular (`data:`); null sin ícono, y se muestra la inicial (T-241). Una PC
+   * de antes no lo manda.
+   */
+  icono?: string | null
+  /**
+   * Cuántas IA tuyas trabajan ahora en el proyecto: su chat y sus copias en paralelo, sin el avance solo (T-240). Una
+   * PC de antes no lo manda.
+   */
+  trabajando?: number
 }
 
 /**
@@ -103,6 +132,8 @@ export interface OpcionCelular {
   letra: string
   texto: string
   recomendada: boolean
+  /** Lo que cambia si se elige (D-325); falta si la opción no lo dice. */
+  cambia?: string
 }
 
 /** Lo que se contestó (o va contestado a medias) en una pregunta: lo mismo que el borrador de la PC, sin imágenes. */
@@ -127,8 +158,10 @@ export type BorradorCelular = z.infer<typeof BorradorCelular>
  */
 export interface PreguntaEntera extends PreguntaCelular {
   proyecto: { id: string; nombre: string }
-  /** El contexto sin el `Tipo:`, las opciones ni las casillas, en texto. */
+  /** El contexto sin el `Tipo:`, `Decide:`, las opciones ni las casillas, en texto. */
   contexto: string
+  /** Qué se decide (la línea `Decide:`, D-325), en texto; falta si la pregunta no la tiene. Va arriba, a la vista. */
+  decide?: string
   opciones: OpcionCelular[]
   /** Las casillas de una prueba o una tarea, en texto. */
   puntos: string[]
@@ -138,6 +171,27 @@ export interface PreguntaEntera extends PreguntaCelular {
   huella: string
   /** La respuesta guardada es «Aprobada provisionalmente». */
   provisional: boolean
+  /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
+  citado?: CitadoCelular
+}
+
+/**
+ * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre, sin la miniatura (la maqueta
+ * viva queda para la PC), y los sitios con la vista previa que la PC ya bajó y guardó. Los diagramas no van.
+ */
+export interface CitadoCelular {
+  /** `falta`: la ruta citada ya no está en `docs/diseno/`. */
+  maquetas: { nombre: string; falta: boolean }[]
+  sitios: SitioCelular[]
+}
+
+/** Un sitio citado: la dirección y su sitio; con la vista previa, el título, la descripción y la imagen (`data:`). */
+export interface SitioCelular {
+  url: string
+  sitio: string
+  titulo?: string
+  descripcion?: string
+  imagen?: string
 }
 
 /** `GET /api/bandeja`: las preguntas de todos los proyectos, en el orden de la Bandeja de la PC, sin las en pausa. */

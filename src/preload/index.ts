@@ -21,7 +21,7 @@ import {
   type UsoSuscripcion,
   type VersionNueva,
 } from '../compartido/puente'
-import type { InstalandoTienda } from '../compartido/tienda'
+import type { InstalandoTienda, RepasandoTienda } from '../compartido/tienda'
 import type { EstadoTurnoPc } from '../compartido/turno-pc'
 
 // El tamaño de la ventana (Ctrl+= / Ctrl+-, Defecto 17) en `--zoom`: el ancho mínimo de la app se mide en píxeles de la
@@ -85,6 +85,8 @@ const api: ApiIridium = {
   alCambiarCerrarAlTerminar: (f) => escuchar<EstadoApagar>(CANALES.cerrarAlTerminarCambio, f),
   enjambre: () => ipcRenderer.invoke(CANALES.enjambre),
   ponerEnjambre: (activo, cortar) => ipcRenderer.invoke(CANALES.enjambrePoner, activo, cortar === true),
+  vistaEnjambre: () => ipcRenderer.invoke(CANALES.enjambreVista),
+  avanceDisponible: () => ipcRenderer.invoke(CANALES.avanceDisponible),
   alCambiarEnjambre: (f) => escuchar<EstadoEnjambre>(CANALES.enjambreCambio, f),
   arranqueVisto: (hasta) => ipcRenderer.invoke(CANALES.arranqueVisto, hasta),
   novedades: () => ipcRenderer.invoke(CANALES.novedades),
@@ -181,7 +183,7 @@ const api: ApiIridium = {
   alCambiarActualizaciones: (f) =>
     escuchar<Record<string, ActualizacionProyecto>>(CANALES.actualizacionCambio, f),
   actualizarAhora: (ruta) => ipcRenderer.invoke(CANALES.actualizarAhora, ruta),
-  consolaArmado: (ruta) => ipcRenderer.invoke(CANALES.consolaArmado, ruta),
+  consolaArmado: (ruta, alArmar) => ipcRenderer.invoke(CANALES.consolaArmado, ruta, alArmar === true),
   consolas: () => ipcRenderer.invoke(CANALES.consolas),
   alCambiarConsolas: (f) => escuchar<ConsolaVista[]>(CANALES.consolasCambio, f),
   alAbrirConsola: (f) => escuchar<ConsolaVista>(CANALES.consolaAbierta, f),
@@ -237,6 +239,21 @@ const api: ApiIridium = {
   cancelarInstalarTienda: (id) => ipcRenderer.invoke(CANALES.cancelarInstalarTienda, id),
   alInstalarTienda: (f) => escuchar<InstalandoTienda>(CANALES.tiendaInstalando, f),
   abrirAppTienda: (id) => ipcRenderer.invoke(CANALES.abrirAppTienda, id),
+  enLaTienda: (ruta) => ipcRenderer.invoke(CANALES.enLaTienda, ruta),
+  prepararPublicacion: (ruta) => ipcRenderer.invoke(CANALES.prepararPublicacion, ruta),
+  guardarFichaTienda: (ruta, datos) => ipcRenderer.invoke(CANALES.guardarFichaTienda, ruta, datos),
+  agregarCapturaTienda: (ruta) => ipcRenderer.invoke(CANALES.agregarCapturaTienda, ruta),
+  ordenarCapturasTienda: (ruta, claves) => ipcRenderer.invoke(CANALES.ordenarCapturasTienda, ruta, claves),
+  repasarTienda: (ruta, parte, datos, deNuevo) =>
+    ipcRenderer.invoke(CANALES.repasarTienda, ruta, parte, datos, deNuevo),
+  alRepasarTienda: (f) => escuchar<RepasandoTienda>(CANALES.tiendaRepasando, f),
+  publicarTienda: (ruta, datos) => ipcRenderer.invoke(CANALES.publicarTienda, ruta, datos),
+  sacarTienda: (id) => ipcRenderer.invoke(CANALES.sacarTienda, id),
+  maquetasParaTienda: (ruta) => ipcRenderer.invoke(CANALES.maquetasParaTienda, ruta),
+  agregarCapturaDeMaqueta: (ruta, archivo) =>
+    ipcRenderer.invoke(CANALES.agregarCapturaDeMaqueta, ruta, archivo),
+  proyectoDeAppTienda: (id) => ipcRenderer.invoke(CANALES.proyectoDeAppTienda, id),
+  appsAndroidTienda: () => ipcRenderer.invoke(CANALES.appsAndroidTienda),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),
   tipoProyecto: (ruta, tipo) => ipcRenderer.invoke(CANALES.tipoProyecto, ruta, tipo),
@@ -258,6 +275,8 @@ const api: ApiIridium = {
   pegarImagenIdea: (ruta, codigo, mime, base64) =>
     ipcRenderer.invoke(CANALES.pegarImagenIdea, ruta, codigo, mime, base64),
   vistaDeEnlaceIdea: (ruta, codigo, url) => ipcRenderer.invoke(CANALES.vistaDeEnlaceIdea, ruta, codigo, url),
+  vistaDeSitio: (url) => ipcRenderer.invoke(CANALES.vistaDeSitio, url),
+  baseMaquetas: (ruta) => ipcRenderer.invoke(CANALES.baseMaquetas, ruta),
   vistaDeEnlaceAnotado: (ruta, codigo) => ipcRenderer.invoke(CANALES.vistaDeEnlaceAnotado, ruta, codigo),
   imagenDelPortapapeles: () => ipcRenderer.invoke(CANALES.imagenDelPortapapeles),
   borrarIdea: (ruta, codigo) => ipcRenderer.invoke(CANALES.borrarIdea, ruta, codigo),

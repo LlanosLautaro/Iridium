@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src/renderer/**/*", "src/compartido/**/*"]
+  "include": ["src/renderer/**/*", "src/compartido/**/*", "tests/interfaz/**/*"]
 }

@@ -178,6 +178,35 @@ describe('el avance solo con dos IA (D-244, D-252)', () => {
     expect(arrancados).toEqual([])
   })
 
+  // T-227: lo que pide libre cada tamaño con Codex sale de lo medido con Codex, en su ventana y con su plan.
+  it('con Codex, lo que pide libre sale de lo medido con Codex; lo de Claude no cuenta', async () => {
+    const mediano = { pasos: async () => [paso('Beta', { tamano: 'mediano' as const })] }
+    const medidas = (plan: string) =>
+      [3, 5, 4].map((gasto, i) => ({
+        plan,
+        tamano: 'mediano' as const,
+        cuando: AHORA - (i + 1) * HORA,
+        gasto,
+      }))
+    // Sin medidas de Codex (solo de Claude Max), un mediano pide 40 %: con 60 % usado no arranca.
+    const soloClaude = armar(
+      { ...mediano, plan: () => 'max', planCodex: () => 'codex:plus' },
+      { codex: ventana(60) },
+    )
+    await soloClaude.archivo.guardar({ medidas: medidas('max') })
+    await soloClaude.a.mirar()
+    expect(soloClaude.arrancados).toEqual([])
+    // Con medianos de Codex Plus de hasta 5 %, pide 10 %: arranca y anota el plan de Codex.
+    const conCodex = armar(
+      { ...mediano, plan: () => 'max', planCodex: () => 'codex:plus' },
+      { codex: ventana(60) },
+    )
+    await conCodex.archivo.guardar({ medidas: medidas('codex:plus') })
+    await conCodex.a.mirar()
+    expect(conCodex.arrancados).toEqual([{ ruta: 'C:\\P\\Beta', ia: 'codex' }])
+    expect((await conCodex.archivo.leer()).momentos[0]).toMatchObject({ ia: 'codex', plan: 'codex:plus' })
+  })
+
   it('una sesión de Codex sin uso hace esperar solo a Codex', async () => {
     const { a, archivo, arrancados, trabajando, pasar } = armar({
       pasos: async () => [paso('Beta'), paso('Alfa')],

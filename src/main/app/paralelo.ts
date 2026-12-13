@@ -18,6 +18,7 @@ import {
 } from '../core/paralelo'
 import {
   borrarCopia,
+  cambiadosEnLaCopia,
   crearCopia,
   deQuien,
   faltaParaTerminar,
@@ -71,6 +72,11 @@ export interface FueraDelAvance {
   trabajando: string[]
   /** Por proyecto, las carpetas de los frentes que no toma: con copia abierta o que chocan con una. */
   frentes: { ruta: string; carpetas: string[] }[]
+  /**
+   * Las copias abiertas sin su IA trabajando (T-258): el enjambre sigue el paso de su frente dentro de esa misma copia,
+   * en vez de esperar a que se cierre.
+   */
+  quietas: { ruta: string; frente: string; carpeta: string }[]
 }
 
 /** Lo que la ventana muestra de una copia (el selector, Git). */
@@ -81,7 +87,8 @@ export function instruccionDeCopia(c: Copia): string {
   return (
     `Trabajas en una copia del proyecto para el frente ${c.frente} (\`docs/modulos/${c.frente}/\`), en paralelo con ` +
     'otras IA: sigue «En una copia en paralelo» del framework (no toques el `estado.md` general, las Q-n van al ' +
-    '`estado.md` del frente y cada turno cierra con un commit). ' +
+    '`estado.md` del frente y cada turno cierra con un commit). Los comentarios de la Revisión y las respuestas del ' +
+    'usuario no son tuyos: los procesa la conversación de la carpeta del proyecto (no los toques aunque los veas). ' +
     INSTRUCCION_OTRA_IA
   )
 }
@@ -133,6 +140,14 @@ export class Paralelo {
   /** De qué copia es una carpeta; null si no es una (o todavía no se cargó). */
   deQuien(ruta: string): Copia | null {
     return this.datos ? deQuien(this.datos, ruta) : null
+  }
+
+  /** Si la carpeta es una copia, su frente y lo que cambió desde que salió (para el control, Q-465); si no, null. */
+  async loDeLaCopia(ruta: string): Promise<{ frente: string; base: string; cambiados: string[] } | null> {
+    const c = this.deQuien(ruta)
+    return c
+      ? { frente: c.frente, base: c.base, cambiados: await cambiadosEnLaCopia(c).catch(() => []) }
+      : null
   }
 
   /** Las copias abiertas de un proyecto. */
@@ -312,7 +327,10 @@ export class Paralelo {
         carpetas: frentesFueraDelAvance(await frentesDe(p.ruta).catch(() => []), p.enParalelo),
       })),
     )
-    return { trabajando: [...new Set(trabajando)], frentes }
+    const quietas = copias
+      .filter((c) => !this.d.trabajando(c.carpeta))
+      .map((c) => ({ ruta: c.proyecto, frente: c.frente, carpeta: c.carpeta }))
+    return { trabajando: [...new Set(trabajando)], frentes, quietas }
   }
 
   /** Antes de cada turno de la IA de una copia: trae lo del proyecto (las respuestas, lo del chat del proyecto). */

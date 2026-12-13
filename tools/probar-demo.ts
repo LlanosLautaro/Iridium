@@ -15,10 +15,10 @@ import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promi
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mensajeConCitas } from '../src/compartido/citas'
+import { CITA_DEMO } from '../src/compartido/demo-pedidos'
 import { controlarProyecto } from '../src/main/app/control'
 import { crearProyecto } from '../src/main/app/creacion'
 import { mensajeDelControl } from '../src/main/core/control'
-import { CITA_DEMO } from '../src/compartido/demo-pedidos'
 import { armarRespuestaDe, partesDelContexto } from '../src/main/core/responder'
 import {
   INSTRUCCION_CENTRO,

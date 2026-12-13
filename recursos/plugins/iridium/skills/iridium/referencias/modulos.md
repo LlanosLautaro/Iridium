@@ -15,12 +15,14 @@ Cuando una parte del proyecto tiene vida propia (su dominio, sus flujos, su ritm
 Es un módulo si cumple al menos una de estas condiciones:
 - Tiene un dominio propio que requiere investigación (formatos, APIs o reglas que el resto de la app no usa).
 - Tiene flujos de UX propios, no solo una pantalla más dentro de un flujo existente.
-- Avanza a otro ritmo que el resto del proyecto, o en paralelo con otro trabajo.
+- Avanza a otro ritmo que el resto del proyecto, o en paralelo con otro trabajo: lo que se puede trabajar en paralelo con el resto ya es otro ritmo.
 - Se puede activar, desactivar, instalar o distribuir por separado.
 
 Si no cumple ninguna, es una funcionalidad: se gestiona con la tabla de rutas del hito 10 (actualizar definición y UX, construir, probar).
 
-Ante la duda, pregunta al usuario. Convertir algo en módulo después no es grave: se crea su carpeta y se mueven ahí las partes de los documentos generales que le pertenecen.
+**Se abre en el hito en que aparece**, no recién en operación (D-278): en la definición, los «Módulos previstos» con vida propia clara; en la investigación, la de una función con su propio dominio; en la UX, una superficie grande con sus propios flujos; en la arquitectura, un plugin o una parte que se construye contra un contrato. Lo abre la IA y lo cuenta en una línea (D-327; `SKILL.md` › Frentes). Abrir uno por cada pantalla llena el Mapa de frentes chicos y no ahorra nada.
+
+Ante la duda, abrilo y contalo: convertir algo en módulo después no es grave: se crea su carpeta y se mueven ahí las partes de los documentos generales que le pertenecen.
 
 ## Qué se hereda y qué es propio
 
@@ -50,6 +52,8 @@ Cada paso usa la referencia del hito equivalente como guía, con las preguntas y
 | 5. Diseño técnico | Hito 5 | `diseno-tecnico.md` | Estructura interna y contrato con el núcleo: qué usa, qué expone, qué datos comparte |
 | 6. UI | Hito 6 | en `ux.md` o `diseno-tecnico.md` | Solo si hace falta algo nuevo; los componentes nuevos se agregan a `06-ui.md` general |
 | 7–9. Construcción, calidad, lanzamiento | Hitos 7, 8, 9 | `estado.md` del módulo | Mismas reglas. Las pruebas incluyen que el módulo no rompa el resto de la app |
+
+**Un paso no se adelanta a su hito.** Cada paso espera a que el proyecto llegue al hito equivalente (que esté en curso o hecho): en el hito 4, un frente puede hacer su propuesta, su definición, su investigación y su UX, pero su diseño técnico espera el hito 5 (hereda la arquitectura, que todavía no existe) y su construcción, el 7. En la ruta, esos pasos van `depende` con el hito que esperan (`cuando el proyecto llegue al hito 5`); el control marca un frente adelantado.
 
 El portón de salida de cada paso es el mismo que el del hito equivalente, más un control: **¿este paso requirió cambios en los documentos generales? ¿Se aplicaron y registraron?**
 

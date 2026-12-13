@@ -229,7 +229,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
         <Icono nombre="abrir" />
         <Icono nombre="x" />
       </span>
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/useSemanticElements: una nota con enlaces e imágenes no entra en un textarea; el clic solo abre los enlaces de adentro. */}
+      {/* biome-ignore lint/a11y/useSemanticElements: una nota con enlaces e imágenes no entra en un textarea; el clic solo abre los enlaces de adentro. */}
       <div
         ref={editor}
         className="texto-doc idp-nota"

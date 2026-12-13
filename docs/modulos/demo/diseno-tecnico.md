@@ -91,6 +91,15 @@ Lo que quedó distinto de lo de abajo, y manda:
 | `src/renderer/marco/ajustes/Capacidades.tsx` | La fila Demo, después de Usar la PC |
 | Marcas en las secciones | `data-demo` en la tarjeta, Enviar, la pregunta y la prueba de la Bandeja, la idea del Mapa y la fila de Capacidades (`ux.md` › Lo que el globo necesita encontrar) |
 
+## Al construir DE-I3 (2026-12-09)
+Lo que quedó distinto de lo de abajo, y manda:
+1. **Ver la demo desde Capacidades no pasa por el cartel:** la fila tiene su propio **Cambiar** (`MenuModeloDemo`, el mismo del cartel) y empieza en Proyectos con el modelo elegido. Con una demo a medio hacer, la fila arranca con su modelo, dice en qué paso va y ofrece **Seguir con la demo** y **Empezar de nuevo** (`demo.empezar` sobre la que hay: aquel proyecto queda como con Quedármelo).
+2. **Borrar desde la tarjeta es Eliminar con otro nombre:** en un proyecto con `"demo": true`, el menú dice «Borrar el proyecto de la demo…» y la confirmación de siempre suma una línea (y, si es la demo en curso, que termina). No hay un `demoTerminar('borrar')`: el cuadro final y la tarjeta usan el plan de Eliminar, y el puente le avisa a la demo (`demo.eliminado`) después de borrar cualquier proyecto.
+3. **Al borrar un proyecto** el puente olvida su sesión abierta y su ajuste de `ajustesIa`. Sus conversaciones siguen en `sesiones.json` y `escritos.json` (no se ven: son de una carpeta que no está), como pasaba con Eliminar.
+4. **El globo se esconde con un cuadro abierto** (`.velo`) que no tenga la marca de su paso, revisado unas veces por segundo como la marca.
+5. **Al abrir Iridium**, una demo en curso cuya carpeta ya no tiene `.proyecto.json` termina sola.
+6. **La línea en las novedades** es el mensaje del commit (las novedades de Acerca de salen de los commits, D-251).
+
 ## Datos
 - **`demo.json`** (datos de Iridium, de esta PC, `escribirAtomico`; roto, como si no hubiera demo en curso y sin volver a ofrecerla sola):
   `{ version: 1, ofrecida: boolean, enCurso: { ruta, paso: 1–6, modo: 'vivo' | 'grabada', modelo, esfuerzo, conversacion, desde, respuesta: 'A' | 'B' | null, pregunta, prueba } | null }`.

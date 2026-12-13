@@ -92,7 +92,7 @@ test('el uso en la barra de estado, con su detalle; se actualiza con cada respue
   await app.close()
 })
 
-test('el contexto de la conversación y el modelo y el esfuerzo del proyecto, que se recuerdan (C-58)', async () => {
+test('el contexto de la conversación y el modelo y el esfuerzo de la conversación, que se recuerdan hasta Nueva (C-58, D-326)', async () => {
   let { app, win } = await abrir({ IRIDIUM_FALSO_PASO_MS: '30' })
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await mandar(win, 'Hacé la grilla')
@@ -141,9 +141,18 @@ test('el contexto de la conversación y el modelo y el esfuerzo del proyecto, qu
   await win.keyboard.press('Escape')
   await expect(win.locator('.contexto-alto')).toContainText('85 % del contexto')
   await win.screenshot({ path: 'test-results/i6-conversacion.png' })
+  // Lo elegido en el chat queda guardado para esa conversación (C-58).
+  const elegido = async () =>
+    JSON.parse(await readFile(join(datos, 'config.json'), 'utf8')).ajustesIa[join(raiz, 'Alfa')]
+  await expect.poll(elegido).toEqual({ modelo: 'opus', esfuerzo: 'high' })
   await win.locator('.contexto-alto').getByRole('button', { name: 'Nueva' }).click()
   await expect(win.locator('.cab-conv')).toContainText('Conversación nueva')
   await expect(ctx).toHaveCount(0)
+  // Nueva vuelve al preferido (D-326): sin elegir en Ajustes › IA, el de Claude Code.
+  await expect(win.locator('.compositor .ajustes-ia')).toContainText('Medio')
+  await expect.poll(elegido).toBeUndefined()
+  await win.locator('.compositor').getByRole('button', { name: 'Medio' }).click()
+  await win.getByRole('menuitemradio', { name: /^Alto/ }).click()
 
   // Beta no eligió nada: usa los de Claude Code.
   await win.keyboard.press('Control+1')
@@ -153,8 +162,8 @@ test('el contexto de la conversación y el modelo y el esfuerzo del proyecto, qu
   await win.keyboard.press('Control+1')
   await app.close()
 
-  const config = JSON.parse(await readFile(join(datos, 'config.json'), 'utf8'))
-  expect(config.ajustesIa[join(raiz, 'Alfa')]).toEqual({ modelo: 'opus', esfuerzo: 'high' })
+  // La conversación de Alfa sigue con lo elegido al volver a abrir Iridium: solo el esfuerzo, el modelo es el de siempre.
+  expect(await elegido()).toEqual({ modelo: null, esfuerzo: 'high' })
   ;({ app, win } = await abrir())
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await expect(win.locator('.compositor .ajustes-ia')).toContainText('Opus')

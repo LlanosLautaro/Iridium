@@ -202,6 +202,13 @@ Iridium prueba en este orden y se queda con el primero que da un solo proyecto:
 evision-cola-electron.json`. `detener()` la apaga sin cerrar la app. `capacidades.json` dice qué soporta, para que la app lo lea sin ejecutar nada.
 - **Riesgo resuelto (Electron 44):** el *preload* del service worker habla con el proceso principal. No tiene `location`: no puede saber de qué worker es, por eso el filtro está del lado principal (a los service workers de la app, `invoke` les falla).
 
+### Ayudante de Tauri (D-320)
+1. **El archivo** `extension/tauri/iridium_revision.rs` va con la extensión a `%APPDATA%\Centro de Desarrollo\extension\tauri\`. La app lo copia a `src-tauri/src/` y suma `mod iridium_revision;` y `.plugin(iridium_revision::init())`. Sin dependencias ni permisos; con `IRIDIUM_REVISION=no` no hace nada (`IRIDIUM_EXTENSION` cambia la carpeta, para las pruebas).
+2. Al abrir la app lee `tauri/revision.js` (`extension/src/tauri.ts`: `pagina.ts`, `puente-tauri.ts` y el selector, en el mundo de la página) y lo mete en la ventana principal con un script de arranque, junto con la carpeta de la app.
+3. `puente-tauri.ts` hace lo del service worker y le suma `runtime` y `storage` al `chrome` de WebView2 (no lo reemplaza: Tauri lo usa). Habla con el archivo de Rust por el protocolo `iridium-revision` (`http://iridium-revision.localhost/` en Windows): `/iridium/estado`, `/iridium/comentarios` y `/iridium/direcciones` pasan al receptor con el origen de la extensión; `/capturar?x&y&w&h` suma la posición de la ventana y la escala y pide `POST /captura`; `/fuente?f=` da las letras. El protocolo contesta solo al origen de la página de la app.
+4. **La captura** la saca Iridium (`infra/revision/pantalla.ts`, `desktopCapturer`): el rectángulo llega en píxeles reales de Windows, se pasa a los de Electron, se elige la pantalla por el centro (`core/revision/pantalla.ts`) y se recorta, a lo sumo 1600 px de ancho.
+5. **El proyecto:** en desarrollo, la carpeta `src-tauri` que se compiló; armada, la del programa (Iridium pregunta una vez, `revision.json` › `carpetas`). La cola, en el `localStorage` de la página; los borradores, en su `sessionStorage`.
+
 ### ¿Esta app es Electron y ya la carga? (H-R7)
 - Electron: su `package.json` tiene `electron` entre las dependencias.
 - Ya la carga: algún archivo de su código (fuera de `node_modules` y `out`) contiene `ayudante.mjs`.

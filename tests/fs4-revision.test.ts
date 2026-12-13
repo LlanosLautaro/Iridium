@@ -229,6 +229,9 @@ describe('lo que se lee de un proyecto', () => {
         { frente: 'Orden', codigos: ['T-6'] },
         { frente: 'Notas', codigos: ['T-7'] },
       ],
+      // En operación no hay hito en curso con ruta (T-165).
+      hitoSinRuta: null,
+      llegaron: [],
     })
   })
 

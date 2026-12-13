@@ -4,20 +4,32 @@
 import { existsSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AppTienda, FichaTiendaVista, InstalandoTienda, LecturaTienda } from '../../compartido/tienda'
+import type { TarjetaProyecto } from '../../compartido/puente'
+import type {
+  AppAndroidTienda,
+  AppTienda,
+  FichaTiendaVista,
+  InstalandoTienda,
+  LecturaTienda,
+} from '../../compartido/tienda'
+import { idDeProyecto, PAQUETE_IRIDIUM } from '../core/celular'
 import {
   type AppDelCatalogo,
   direccionInstalador,
   type FichaTienda,
   partesDeLaInstalada,
+  partesDeLasVersionesLocales,
   porcentajeBajado,
   type VersionPublicada,
 } from '../core/tienda'
+import type { LectorApks } from '../infra/apk-proyectos'
 import { type CatalogoVisto, type LectorTienda, motivoDe } from '../infra/tienda'
 
 export type AppEnLaTienda = AppDelCatalogo & {
   /** Si su `.exe` está en `%LOCALAPPDATA%\Programs\<carpeta>\`. */
   instalada: boolean
+  /** Si la armas en esta PC: tiene su carpeta de versiones de la receta (`%LOCALAPPDATA%\<carpeta>-versiones`). */
+  enEstaPC: boolean
 }
 
 export interface TiendaVista extends Omit<CatalogoVisto, 'apps'> {
@@ -36,6 +48,7 @@ export async function verTienda(
     apps: visto.apps.map((a) => ({
       ...a,
       instalada: a.tipo === 'app' && existe(join(localAppData, ...partesDeLaInstalada(a.app))),
+      enEstaPC: a.tipo === 'app' && existe(join(localAppData, ...partesDeLasVersionesLocales(a.app))),
     })),
   }
 }
@@ -68,7 +81,7 @@ export async function leerTiendaVista(lector: LectorTienda, localAppData: string
               nombre: a.app.nombre,
               descripcion: a.app.descripcion,
               icono: a.app.icono ?? null,
-              estado: a.instalada ? 'instalada' : null,
+              estado: a.enEstaPC ? 'en-esta-pc' : a.instalada ? 'instalada' : null,
               publicadaEl: a.app.publicadaEl,
             }
           : {
@@ -114,6 +127,7 @@ export async function leerFichaVista(
       cambios: ficha.cambios,
       capturas: ficha.capturas,
       instalada: existe(join(localAppData, ...partesDeLaInstalada(ficha))),
+      enEstaPC: existe(join(localAppData, ...partesDeLasVersionesLocales(ficha))),
       version: version
         ? {
             numero: version.version,
@@ -220,4 +234,35 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
   } finally {
     await rm(carpeta, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined)
   }
+}
+
+/**
+ * Las apps de Android de tus proyectos para la Tienda de la PC (T-252), por nombre: las de los proyectos sin archivar
+ * que dejaron su APK en `.iridium/apk/`, menos la app de Iridium del celular (se pone al día por su lado). Son las mismas
+ * que el celular ve en Apps; un APK roto o que falta no aparece.
+ */
+export async function appsAndroid(
+  tarjetas: readonly TarjetaProyecto[],
+  leer: LectorApks,
+): Promise<AppAndroidTienda[]> {
+  const leidas = await Promise.all(
+    tarjetas.filter((t) => !t.archivado).map(async (t) => ({ t, apk: await leer(t.ruta).catch(() => null) })),
+  )
+  return leidas
+    .flatMap(({ t, apk }) =>
+      apk && apk.ficha.paquete !== PAQUETE_IRIDIUM
+        ? [
+            {
+              id: idDeProyecto(t.ruta),
+              ruta: t.ruta,
+              nombre: t.nombre,
+              inicial: t.inicial,
+              icono: t.icono,
+              version: apk.ficha.version,
+              bytes: apk.bytes,
+            },
+          ]
+        : [],
+    )
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
 }

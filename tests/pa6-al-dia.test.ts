@@ -305,14 +305,17 @@ describe('el avance solo con las copias (D-254 › 10)', () => {
       aLaVez: async () => 2,
       alCambio: () => {},
     })
-    expect(await p.fueraDelAvance(async () => frentes)).toEqual({ trabajando: [], frentes: [] })
+    expect(await p.fueraDelAvance(async () => frentes)).toEqual({ trabajando: [], frentes: [], quietas: [] })
     const c = await p.empezar(alfa, 'avisos', frentes)
+    // Con su IA quieta, la copia va en `quietas`: el enjambre sigue en ella (T-258).
     expect(await p.fueraDelAvance(async () => frentes)).toEqual({
       trabajando: [],
       frentes: [{ ruta: alfa, carpetas: ['avisos', 'galeria'] }],
+      quietas: [{ ruta: alfa, frente: 'avisos', carpeta: c.carpeta }],
     })
     trabajando.add(c.carpeta)
     expect((await p.fueraDelAvance(async () => frentes)).trabajando).toEqual([alfa])
+    expect((await p.fueraDelAvance(async () => frentes)).quietas).toEqual([])
     // Si el mapa no se puede leer, quedan afuera al menos los frentes con copia.
     const sinMapa = await p.fueraDelAvance(async () => {
       throw new Error('sin docs')

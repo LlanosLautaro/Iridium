@@ -1,0 +1,6 @@
+# Finales de línea fijos (T-244): LF en la copia de trabajo, como los quiere el formateador (biome),
+# sin importar core.autocrlf de la PC. Los scripts de Windows van con CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

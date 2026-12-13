@@ -22,7 +22,7 @@
 - **Funcionalidad nueva acotada:** actualizar 02 (alcance) → 04 (UX de esa parte) → 06 si hay pantallas nuevas → 7 → 8 → 9.
 - **Funcionalidad que toca otro dominio o cambia la arquitectura:** 02 → 03 → 04 → 05 → 06 → 7 → 8 → 9.
 - **Cambio de rumbo del producto:** volver al hito 1.
-- **Algo con vida propia** (sección grande, plugin, producto hermano): se abre como frente con su ciclo reducido. Ver `referencias/modulos.md`.
+- **Algo con vida propia** (sección grande, plugin, producto hermano): se abre como frente con su ciclo reducido, como en cualquier hito. Ver `referencias/modulos.md`.
 
 **Cambios como propuestas.** Un cambio que no es una corrección menor se escribe primero como propuesta, en la sección "Próxima versión" (o en `docs/cambios/<nombre>.md` si es grande): por qué se hace, qué cambia en cada documento (alcance, historias, arquitectura, pantallas) y sus tareas. El usuario la aprueba como `Q-n` de tipo decisión. Al terminarla, cada documento afectado queda al día con lo que se construyó y la propuesta se marca `hecho` con la fecha. Así los documentos no quedan viejos después del lanzamiento.
 

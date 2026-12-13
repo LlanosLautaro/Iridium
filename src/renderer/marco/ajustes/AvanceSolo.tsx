@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import {
   type AjusteAvance,
+  ajustePreferido,
   esDeCodex,
   type GastoTamanos,
   PREFIJO_CODEX,
@@ -48,19 +49,24 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
   const pide = gasto.porTamano.map(
     (p) => `${nombre(p.tamano)} ${p.reserva} %${p.medida ? '' : ' (sin medidas)'}`,
   )
-  // Lo medido es del plan de Claude de hoy (T-213): lo del otro plan queda guardado para cuando vuelvas a él.
-  const cuando = gasto.plan
-    ? `con tu plan ${gasto.plan.charAt(0).toUpperCase()}${gasto.plan.slice(1)} (los últimos 10 de cada tamaño; lo de otro plan queda guardado)`
+  // Lo medido es del plan de hoy (T-213): lo del otro plan queda guardado para cuando vuelvas a él. Lo de Codex va
+  // aparte, en su ventana y con su plan (T-227): el plan llega como «codex:plus».
+  const deCodex = gasto.ia === 'codex'
+  const plan = gasto.plan?.replace(/^codex:/, '') ?? null
+  const cuando = plan
+    ? `con tu plan ${plan.charAt(0).toUpperCase()}${plan.slice(1)}${deCodex ? ' de Codex' : ''} (los últimos 10 de cada tamaño; lo de otro plan queda guardado)`
     : 'en los últimos 7 días'
+  const periodo = deCodex ? 'del período de Codex' : 'del período'
   return (
-    <div className="gasto-tamanos">
+    <div className="gasto-tamanos" data-ia={deCodex ? 'codex' : 'claude'}>
       <span className="expl">
-        Lo que gasta un paso solo, {cuando}: {partes.join(' · ')} del período. Cuenta solo los que trabajaron
-        sin otro a la vez y sin ti.
+        {deCodex ? 'Con Codex, lo' : 'Lo'} que gasta un paso solo, {cuando}: {partes.join(' · ')} {periodo}.
+        Cuenta los que trabajaron sin ti; los que van a la vez se reparten lo gastado según cuánto duró cada
+        uno.
       </span>
       <span className="expl">
-        Para empezar uno, pide que quede libre del período: {pide.join(' · ')}. Con 3 pasos medidos, el doble
-        de lo que más gastó.
+        Para empezar uno, pide que quede libre {periodo}: {pide.join(' · ')}. Con 2 pasos medidos, el doble de
+        lo que más gastó.
       </span>
       {gasto.aviso && (
         <div className="recuadro aviso" role="note">
@@ -122,11 +128,16 @@ function Numero({
 export function AvanceSolo({ cambiar }: PropsSeccion) {
   const a = usarEstado((s) => s.preferencias.avanceSolo)
   const gasto = usarEstado((s) => s.arranque?.tamanos)
+  // Lo de Codex, aparte (T-227): se ve solo con algún paso de Codex medido.
+  const gastoCodex = usarEstado((s) => s.arranque?.tamanosCodex)
   // Con qué modelo (D-252): los que ofrece hoy la verificación, los de Claude y, con Codex en la PC, los de Codex.
   const modelos = usarEstado((s) => (s.motor.tipo === 'listo' ? s.motor.modelos : s.motor.modelosCodex)) ?? []
   const deClaude = modelos.filter((m) => m.motor !== 'codex' && m.id !== 'default')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
   const noEsta = a.modelo !== null && modelos.length > 0 && !modelos.some((m) => m.id === a.modelo)
+  // Sin uno elegido acá, el preferido de Ajustes › IA (T-229).
+  const preferida = usarEstado((s) => s.preferencias.iaPreferida)
+  const modeloQueUsa = a.modelo ?? ajustePreferido(preferida, modelos.length > 0 ? modelos : null).modelo
   const poner = (cambio: Partial<AjusteAvance>) => cambiar({ avanceSolo: { ...a, ...cambio } })
   const apagado = !a.prendido
   const horario = a.horario ?? { desde: '23:00', hasta: '07:00' }
@@ -174,7 +185,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                   value={a.modelo ?? ''}
                   onChange={(e) => void poner({ modelo: e.target.value || null })}
                 >
-                  <option value="">el modelo de Claude de cada proyecto</option>
+                  <option value="">el preferido (Ajustes › IA)</option>
                   {deClaude.length > 0 && (
                     <optgroup label="Claude">
                       {deClaude.map((m) => (
@@ -386,6 +397,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                 </fieldset>
               </div>
               <GastoDeTamanos gasto={gasto} />
+              <GastoDeTamanos gasto={gastoCodex} />
             </section>
           </fieldset>
           <section className="grupo-avance" aria-labelledby="avance-como">
@@ -407,7 +419,7 @@ export function AvanceSolo({ cambiar }: PropsSeccion) {
                 Cada proyecto se prende o se apaga en Ajustes › Este proyecto; los que ya existen no cambian
                 al elegir cómo empiezan los nuevos.
               </li>
-              {esDeCodex(a.modelo) && (
+              {esDeCodex(modeloQueUsa) && (
                 <li>
                   Con un modelo de Codex, todos los proyectos trabajan con Codex y miran su uso, no el de
                   Claude: el % del período y el de la semana valen para su único período.

@@ -21,6 +21,7 @@
   --alto-campo: 48px;
   --alto-campo-chico: 40px;
   --alto-fila: 56px;
+  --ancho-vista-imagen: 88px; /* la imagen de un sitio citado (T-250): más chica que en la PC */
   /* En Android no están las letras de Windows: las del sistema. */
   --ui: system-ui, "Roboto", sans-serif;
   --mono: "Roboto Mono", "Droid Sans Mono", monospace;
@@ -234,6 +235,13 @@ ul {
   color: var(--texto-2);
   flex: none;
   font: var(--estilo-rotulo);
+  overflow: hidden;
+}
+/* El ícono de la ficha (T-241), como en la tarjeta de la PC. */
+.proy .logo img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 .proy .cuerpo-p {
   flex: 1;
@@ -255,8 +263,16 @@ ul {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Apps (T-236): la fila no se toca entera, lleva su botón a la derecha; el motivo de un fallo puede ocupar dos renglones. */
+.app-fila .senal {
+  white-space: normal;
+}
+.app-fila > .boton {
+  flex: none;
+}
 /* Lo que avanza solo (`movil-inicio`): la marca de la fila se corta con «…» y Avanzó solo, un paso por renglón. */
-.proy .avanza {
+.proy .avanza,
+.proy .trabaja {
   max-width: 100%;
   margin-top: 2px;
 }
@@ -329,7 +345,7 @@ ul {
 .abajo-cel {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   height: 64px;
   border-top: 1px solid var(--borde-suave);
   padding-bottom: env(safe-area-inset-bottom);
@@ -467,6 +483,53 @@ ul {
   color: var(--texto-2);
   white-space: pre-wrap;
   user-select: text;
+}
+/* Lo citado a la vista (T-250): las maquetas por su nombre, una por fila, y los sitios con su vista previa (PZ-17), de
+   punta a punta y más angostos de imagen que en la PC. */
+.citado-cel {
+  max-width: none;
+}
+.maquetas-cel {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  background: var(--tarjeta);
+}
+.maquetas-cel li {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alto-fila);
+  padding: var(--esp-2) var(--esp-3);
+}
+.maquetas-cel li + li {
+  border-top: 1px solid var(--borde-suave);
+}
+.maqueta-cel {
+  flex: none;
+  display: grid;
+  color: var(--texto-3);
+}
+.nombre-maqueta-cel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.maquetas-cel strong {
+  font-weight: 500;
+}
+.maquetas-cel .donde,
+.maquetas-cel li.falta {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.citado-cel .nota-vista {
+  max-width: none;
+  min-height: var(--alto-fila);
 }
 .opciones-cel {
   display: flex;

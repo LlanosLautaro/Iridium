@@ -53,12 +53,13 @@ describe('la biblioteca de Iridium', () => {
     expect(indiceReal).toContain('antes de armar las pruebas')
   })
 
-  it('trae las tres recetas, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
+  it('trae las cuatro recetas, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
     expect(entradasReales.map((e) => e.ruta).sort()).toEqual([
       'diseno/repaso-de-maquetas.md',
       'fuentes/donde-buscar.md',
       'recetas/actualizacion-en-esta-pc.md',
       'recetas/actualizacion-sola.md',
+      'recetas/apk-al-celular.md',
       'recetas/pruebas-sin-ventanas.md',
     ])
     expect(revisarBiblioteca(indiceReal, entradasReales)).toEqual([])

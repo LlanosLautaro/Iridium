@@ -1,7 +1,9 @@
 // Lo que ve el celular (frente Android, D-255 › 3): las respuestas en su formato, armadas con lo mismo que usa la
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 import type {
+  AppDeProyecto,
   BorradorCelular,
+  CitadoCelular,
   IdeaCelular,
   IdeasCelular,
   PasoAvanzado,
@@ -17,7 +19,9 @@ import type {
   PendienteVista,
   RenglonArranqueVista,
   TarjetaProyecto,
+  VistaDeSitio,
 } from '../../compartido/puente'
+import type { FichaApk } from '../core/apk-proyecto'
 import { idDeProyecto } from '../core/celular'
 
 /** Lo que el celular muestra de las preguntas: sin las que están en pausa ni las aprobadas a probar con el uso. */
@@ -40,6 +44,11 @@ export interface AvanceParaCelular {
   vivos: { proyecto: string; paso: string }[]
   renglones: RenglonArranqueVista[]
   ahora: number
+  /**
+   * Las IA tuyas que trabajan ahora (`Conversaciones.trabajandoTuyas`), una entrada por cada una con su proyecto: el
+   * de la carpeta o, en una copia en paralelo, el de la copia (T-240). Sin el avance solo, que va en `vivos`.
+   */
+  tuyas?: string[]
 }
 
 /** Sin el avance solo (las pruebas viejas, o si no se pudo leer): nada avanza. */
@@ -88,7 +97,42 @@ export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
   return [...enCurso, ...hechos]
 }
 
-export function proyectoCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_AVANCE): ProyectoCelular {
+/**
+ * El ícono de la ficha para el celular (T-241): lo achica quien arma la respuesta (la PC lo tiene hasta en 512 KB);
+ * sin quien lo achique, ninguno.
+ */
+export type IconoParaCelular = (ruta: string, icono: string) => string | null
+
+/** El lado del ícono en el celular: el logo de la fila mide 40 px; el doble se ve nítido en una pantalla densa. */
+export const LADO_ICONO_CELULAR = 96
+
+/** Un ícono que no se puede achicar (SVG, o uno que Electron no lee) viaja tal cual solo hasta este tamaño. */
+export const MAX_ICONO_CELULAR = 48 * 1024
+
+/**
+ * El ícono de la ficha (`data:`) listo para el celular: una imagen se achica a PNG de `LADO_ICONO_CELULAR`; un SVG, o
+ * una que no se pudo achicar, va tal cual si es chica; si no, null (la fila muestra la inicial).
+ */
+export function iconoAchicado(
+  icono: string,
+  achicar: (bytes: Buffer, lado: number) => Buffer | null,
+): string | null {
+  const m = /^data:([^;,]+);base64,(.*)$/s.exec(icono)
+  if (!m) return null
+  const [, tipo = '', datos = ''] = m
+  const bytes = Buffer.from(datos, 'base64')
+  if (tipo !== 'image/svg+xml') {
+    const chico = achicar(bytes, LADO_ICONO_CELULAR)
+    if (chico && chico.length > 0) return `data:image/png;base64,${chico.toString('base64')}`
+  }
+  return bytes.length <= MAX_ICONO_CELULAR ? icono : null
+}
+
+export function proyectoCelular(
+  t: TarjetaProyecto,
+  a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
+): ProyectoCelular {
   return {
     id: idDeProyecto(t.ruta),
     nombre: t.nombre,
@@ -98,6 +142,27 @@ export function proyectoCelular(t: TarjetaProyecto, a: AvanceParaCelular = SIN_A
     preguntas: { sinResponder: t.preguntas.sinResponder, frenan: t.preguntas.frenan },
     archivado: t.archivado,
     avanza: avanzaEn(t.ruta, a),
+    icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
+    trabajando: (a.tuyas ?? []).filter((r) => r === t.ruta).length,
+  }
+}
+
+/** La app de Android de un proyecto para Apps en el celular (T-236): su fila y su último APK. */
+export function appDeProyecto(
+  t: TarjetaProyecto,
+  apk: { ficha: FichaApk; bytes: number; sha256: string },
+  icono?: IconoParaCelular,
+): AppDeProyecto {
+  return {
+    id: idDeProyecto(t.ruta),
+    nombre: t.nombre,
+    inicial: t.inicial,
+    icono: t.icono && icono ? icono(t.ruta, t.icono) : null,
+    paquete: apk.ficha.paquete,
+    version: apk.ficha.version,
+    codigo: apk.ficha.codigo,
+    bytes: apk.bytes,
+    sha256: apk.sha256,
   }
 }
 
@@ -109,10 +174,11 @@ export function proyectoAbierto(
   t: TarjetaProyecto,
   p: PendientesProyecto,
   a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
 ): ProyectoAbierto {
   const pendientes = p.tipo === 'ok' ? p.pendientes : []
   return {
-    proyecto: proyectoCelular(t, a),
+    proyecto: proyectoCelular(t, a, icono),
     proximoPaso: t.hito?.proximoPaso ?? null,
     preguntas: pendientes.filter(seMuestra).map((q) => ({
       codigo: q.codigo,
@@ -127,8 +193,12 @@ export function proyectoAbierto(
 }
 
 /** La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. */
-export function proyectosCelular(lista: ListaProyectos, a: AvanceParaCelular = SIN_AVANCE): ProyectosCelular {
-  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a)) : [] }
+export function proyectosCelular(
+  lista: ListaProyectos,
+  a: AvanceParaCelular = SIN_AVANCE,
+  icono?: IconoParaCelular,
+): ProyectosCelular {
+  return { proyectos: lista.tipo === 'lista' ? lista.proyectos.map((t) => proyectoCelular(t, a, icono)) : [] }
 }
 
 const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' }
@@ -159,8 +229,48 @@ function borradorCelular(q: PendienteVista): BorradorCelular {
   return { opcion: b.opcion, otro: b.otro, nota: b.nota, marcas: b.marcas, notas: b.notas }
 }
 
+/** Las vistas previas de los sitios citados que la PC ya tiene, por su dirección (T-250). */
+export type VistasParaCelular = ReadonlyMap<string, VistaDeSitio>
+
+/**
+ * Lo citado a la vista de una pregunta, para el celular (T-250): las maquetas por su nombre y los sitios con la vista
+ * previa que haya; nada si no cita nada que se mire. Los diagramas y dibujos quedan para la PC.
+ */
+export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): CitadoCelular | null {
+  const c = q.citado
+  if (!c || c.maquetas.length + c.sitios.length === 0) return null
+  return {
+    maquetas: c.maquetas.map((m) => ({ nombre: m.nombre, falta: m.falta })),
+    sitios: c.sitios.map((s) => {
+      const v = vistas.get(s.url)
+      if (v?.tipo !== 'ok') return { url: s.url, sitio: s.sitio }
+      return {
+        url: s.url,
+        sitio: v.sitio || s.sitio,
+        titulo: v.titulo,
+        ...(v.descripcion ? { descripcion: v.descripcion } : {}),
+        ...(v.imagen ? { imagen: v.imagen } : {}),
+      }
+    }),
+  }
+}
+
+/** Las direcciones de los sitios que citan las preguntas que ve el celular, sin repetir (T-250). */
+export function sitiosDePreguntas(ps: PendientesProyecto[]): string[] {
+  const urls = new Set<string>()
+  for (const p of ps)
+    if (p.tipo === 'ok')
+      for (const q of p.pendientes.filter(seMuestra)) for (const s of q.citado?.sitios ?? []) urls.add(s.url)
+  return [...urls]
+}
+
 /** Una pregunta entera para contestarla en el celular. */
-export function preguntaEntera(t: TarjetaProyecto, q: PendienteVista): PreguntaEntera {
+export function preguntaEntera(
+  t: TarjetaProyecto,
+  q: PendienteVista,
+  vistas: VistasParaCelular = new Map(),
+): PreguntaEntera {
+  const citado = citadoCelular(q, vistas)
   return {
     codigo: q.codigo,
     pregunta: q.pregunta,
@@ -170,17 +280,28 @@ export function preguntaEntera(t: TarjetaProyecto, q: PendienteVista): PreguntaE
     frente: q.frente,
     proyecto: { id: idDeProyecto(t.ruta), nombre: t.nombre },
     contexto: textoPlano(q.contextoHtml),
-    opciones: q.opciones.map((o) => ({ letra: o.letra, texto: o.texto, recomendada: o.recomendada })),
+    ...(q.decideHtml ? { decide: textoPlano(q.decideHtml) } : {}),
+    opciones: q.opciones.map((o) => ({
+      letra: o.letra,
+      texto: o.texto,
+      recomendada: o.recomendada,
+      ...(o.cambia ? { cambia: o.cambia } : {}),
+    })),
     puntos: q.puntos.map(sinMarcas),
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,
+    ...(citado ? { citado } : {}),
   }
 }
 
 /** Las preguntas de un proyecto que muestra el celular, enteras; ninguna si no se pudieron leer. */
-export function preguntasEnteras(t: TarjetaProyecto, p: PendientesProyecto): PreguntaEntera[] {
-  return p.tipo === 'ok' ? p.pendientes.filter(seMuestra).map((q) => preguntaEntera(t, q)) : []
+export function preguntasEnteras(
+  t: TarjetaProyecto,
+  p: PendientesProyecto,
+  vistas: VistasParaCelular = new Map(),
+): PreguntaEntera[] {
+  return p.tipo === 'ok' ? p.pendientes.filter(seMuestra).map((q) => preguntaEntera(t, q, vistas)) : []
 }
 
 /**

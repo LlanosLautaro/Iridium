@@ -2,6 +2,7 @@
 // barra de proyectos, a la izquierda la de secciones (cambia entre el inicio y el proyecto abierto) y abajo la de estado.
 import { type PointerEvent as EventoPuntero, type ReactNode, useEffect, useRef, useState } from 'react'
 import { estadoActualizar, queHacerSolo, tiempoArmando } from '../../compartido/actualizar'
+import { copiasTrabajandoDe, trabajoEn } from '../../compartido/avanzando'
 import { textoDeCuenta } from '../../compartido/cuentas'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
 import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
@@ -368,15 +369,28 @@ function BotonInicio() {
 /**
  * El estado de un proyecto en su pestaña (D-043, W-4): trabajando, esperando lo de fondo o con error; si no, su cuenta de la bandeja (la
  * misma regla de color que el inicio) o, sin nada, terminada si todavía no se vio. Si no hay nada de eso, solo el
- * nombre.
+ * nombre. Las IA de sus copias en paralelo también cuentan (R-195), como en la tarjeta: «2 trabajando», con cuál es
+ * cuál al pasar el mouse.
  */
-function EstadoPestana({
+export function EstadoPestana({
   ficha,
+  copias = [],
   preguntas,
 }: {
   ficha: FichaSesion | null
+  copias?: readonly FichaSesion[]
   preguntas: { sinResponder: number; frenan: number }
 }) {
+  if (copias.length > 0) {
+    const t = trabajoEn(ficha, copias)
+    const n = t.lineas.length
+    return (
+      <span className="senal verde" title={t.lineas.join('\n')}>
+        <Icono nombre="sync" gira />
+        {n === 1 ? 'Trabajando' : `${n} trabajando`}
+      </span>
+    )
+  }
   if (ficha?.estado === 'trabajando' || ficha?.estado === 'error' || ficha?.fondo?.length)
     return <SenalSesion ficha={ficha} />
   if (preguntas.sinResponder > 0) return <Cuenta n={preguntas.sinResponder} frenan={preguntas.frenan} />
@@ -408,7 +422,10 @@ function BarraTitulo() {
   // Las guardadas que siguen en la carpeta, más las sesiones que arrancaron sin abrir el proyecto y el abierto.
   const rutas = guardadas.filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   // La sesión de la copia de un frente en paralelo (PA-7) no es un proyecto: se ve en el selector de su conversación.
-  const sesiones = fichas.map((f) => f.ruta).filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
+  // La de la copia cuenta en la pestaña de su proyecto (R-195), que se abre aunque solo trabaje la copia.
+  const sesiones = fichas
+    .map((f) => (f.deProyecto && f.estado === 'trabajando' ? f.deProyecto : f.ruta))
+    .filter((r) => lista?.tipo !== 'lista' || tarjetaDe(lista, r))
   for (const r of [...sesiones, ...(abierto ? [abierto] : [])]) if (!rutas.includes(r)) rutas.push(r)
   /**
    * El arrastre propio de las pestañas (Pulido, D-197), como la maqueta (`pulido.js`): la pestaña sigue al mouse y las
@@ -536,7 +553,11 @@ function BarraTitulo() {
                   {tarjeta?.icono ? <img src={tarjeta.icono} alt="" /> : (tarjeta?.inicial ?? nombre[0])}
                 </span>
                 <span className="nom">{nombre}</span>
-                <EstadoPestana ficha={ficha} preguntas={tarjeta?.preguntas ?? SIN_PREGUNTAS} />
+                <EstadoPestana
+                  ficha={ficha}
+                  copias={copiasTrabajandoDe(fichas, ruta)}
+                  preguntas={tarjeta?.preguntas ?? SIN_PREGUNTAS}
+                />
               </button>
               {ficha?.estado !== 'trabajando' && (
                 <button

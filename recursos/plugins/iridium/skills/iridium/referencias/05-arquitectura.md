@@ -51,6 +51,7 @@ Esta separación permite probar la lógica sin la interfaz y cambiar una parte s
 - **Sistema de plugins:** qué puede hacer un plugin, ciclo de vida (carga, activación, fallo sin tumbar la app, desinstalación), permisos, cómo acceden al design system, y versionado del contrato con política de compatibilidad. Si habrá plugins de terceros, aislamiento y procedencia según el nivel de protección.
 - **Productos hermanos:** qué piezas se comparten (tokens, componentes, lógica de dominio) y cómo (mismo repo o paquetes publicados).
 Ver `referencias/modulos.md`.
+- **Frentes en este hito.** Un plugin o una parte que se construye contra un contrato puede abrirse como frente; los frentes abiertos antes hacen ahora su diseño técnico (`SKILL.md` › Frentes).
 
 ## Checklist de salida
 - [ ] Requisitos no funcionales listados.
@@ -64,6 +65,7 @@ Ver `referencias/modulos.md`.
 - [ ] Estrategia de pruebas decidida.
 - [ ] Riesgos técnicos validados con spikes o aceptados explícitamente.
 - [ ] Puntos de extensión diseñados, si hay módulos o plugins previstos.
+- [ ] Los frentes abiertos tienen al día su fila en Módulos y sus cambios en los documentos generales aplicados.
 
 ## Cómo escala según el perfil
 La arquitectura siempre se documenta completa. Lo que escala es la sección de seguridad, la infraestructura de despliegue y la observabilidad (ver niveles). Evita sobreingeniería en P1–P2: microservicios, colas y Kubernetes rara vez se justifican.

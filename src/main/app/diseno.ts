@@ -346,3 +346,23 @@ export async function descartarDireccion(
   await direccionQueEsta(proyecto, archivo)
   await papelera(join(carpetaDiseno(proyecto), ...archivo.split('/')))
 }
+
+/**
+ * Las maquetas del índice que existen, para elegir una como captura de la Tienda (T-182, `modulos/tienda/ux.md` › La
+ * vista previa de Publicar): su sección, su nombre y su archivo (relativo a `docs/diseno/`). Solo lee: no marca nada
+ * como visto. Vacío si el proyecto no tiene diseño.
+ */
+export async function maquetasDelProyecto(
+  proyecto: string,
+): Promise<{ seccion: string; nombre: string; archivo: string }[]> {
+  const lista = await listarDiseno(proyecto)
+  if (!lista) return []
+  const existentes = new Set(lista)
+  const readme = existentes.has('README.md')
+    ? await readFile(join(carpetaDiseno(proyecto), 'README.md'), 'utf8').catch(() => null)
+    : null
+  const indice = readme === null ? null : leerIndice(readme)
+  return (indice?.pantallas ?? [])
+    .filter((p) => p.archivo && existentes.has(p.archivo) && /\.html?$/i.test(p.archivo))
+    .map((p) => ({ seccion: p.seccion || 'Pantallas', nombre: p.nombre || p.archivo, archivo: p.archivo }))
+}

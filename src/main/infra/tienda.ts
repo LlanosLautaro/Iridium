@@ -170,6 +170,14 @@ export class LectorTienda {
       return { ...indice, origen: 'internet', vistoEl }
     } catch (e) {
       const motivo = motivoDe(e)
+      // Sin `catalogo.json`, el catálogo todavía no existe (se crea al publicar la primera app): la Tienda está vacía.
+      if (motivo === 'GitHub respondió 404') {
+        const vistoEl = this.ahora().toISOString()
+        const texto = JSON.stringify({ version: 1, actualizado: '', apps: [] })
+        await this.recordar({ version: 1, etag: null, vistoEl, texto })
+        await this.limpiarImagenes([])
+        return { ...interpretarIndice(texto), origen: 'internet', vistoEl }
+      }
       if (!recordado) throw new Error(`No se pudo ver la Tienda: ${motivo}`)
       return {
         ...interpretarIndice(recordado.texto),
@@ -178,6 +186,23 @@ export class LectorTienda {
         motivo,
       }
     }
+  }
+
+  /** Si el catálogo existe (tiene `catalogo.json`): false si GitHub dice que no; null si no se pudo saber. */
+  async existeCatalogo(): Promise<boolean | null> {
+    try {
+      const r = await pedir(direccionEnCatalogo(this.repo, 'catalogo.json'), 'catalogo', this.pedirCon)
+      await r.body?.cancel().catch(() => undefined)
+      return true
+    } catch (e) {
+      return motivoDe(e) === 'GitHub respondió 404' ? false : null
+    }
+  }
+
+  /** Borra las imágenes bajadas de una app (después de ponerla al día, para que se vean las nuevas). */
+  async olvidarImagenes(id: string): Promise<void> {
+    if (!/^[a-z0-9-]{1,40}$/.test(id)) return
+    await rm(join(this.carpetaImagenes, id), { recursive: true, force: true }).catch(() => undefined)
   }
 
   private async recordar(r: Recordado): Promise<void> {

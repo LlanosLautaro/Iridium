@@ -65,7 +65,7 @@ function Ventana({ titulo, v }: { titulo: string; v: VentanaUso | null }) {
  * El ritmo de la semana en palabras (R-1): lo que se usa por día y si alcanza hasta el reinicio. Dice primero lo usado y
  * en qué día de la semana va (R-134): el promedio es por los días ya empezados, el de hoy entero.
  */
-function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
+export function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
   const queda = Math.max(0, 100 - semana.usado)
   if (semana.agotada || queda === 0)
     return (
@@ -78,6 +78,9 @@ function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
       </p>
     )
   const alcanza = r.agotaria === null
+  // Con menos de un día para el reinicio, «por día» se dispara (17 % en 5 h serían «82 % por día», R-192): se dice lo
+  // que queda para las horas que faltan.
+  const ultimoDia = r.diasQuedan < 1
   return (
     <p className="ritmo" data-alcanza={alcanza ? 'si' : 'no'}>
       <Icono nombre={alcanza ? 'check' : 'espera'} />
@@ -86,13 +89,22 @@ function Ritmo({ r, semana }: { r: RitmoSemana; semana: VentanaUso }) {
         ritmo parejo es {pc(r.parejo)}).{' '}
         {alcanza ? (
           <>
-            A este ritmo llegas al reinicio: quedan {pc(queda)} para {duracionDias(r.diasQuedan)}, hasta{' '}
-            {pc(r.alcanzaPorDia)} por día.
+            A este ritmo llegas al reinicio: quedan {pc(queda)} para {duracionDias(r.diasQuedan)}
+            {ultimoDia ? '.' : <>, hasta {pc(r.alcanzaPorDia)} por día.</>}
           </>
         ) : (
           <>
             A este ritmo se agota {r.agotaria !== null && cuandoSera(r.agotaria)}, antes del reinicio. Para
-            llegar, hasta <b>{pc(r.alcanzaPorDia)} por día</b> en los {duracionDias(r.diasQuedan)} que faltan.
+            llegar,{' '}
+            {ultimoDia ? (
+              <>
+                hasta <b>{pc(queda)}</b> en las {duracionDias(r.diasQuedan)} que faltan.
+              </>
+            ) : (
+              <>
+                hasta <b>{pc(r.alcanzaPorDia)} por día</b> en los {duracionDias(r.diasQuedan)} que faltan.
+              </>
+            )}
           </>
         )}
       </span>

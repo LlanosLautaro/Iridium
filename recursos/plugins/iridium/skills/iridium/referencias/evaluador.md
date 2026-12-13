@@ -1,0 +1,51 @@
+# El evaluador aparte
+
+Antes de dejarle una prueba al usuario, **otra IA que no hizo el trabajo** recorre la app con los criterios de aceptación y saca capturas (D-341). Lo que ella comprueba no se le pide al usuario: queda como evidencia al lado de la prueba, y las casillas del usuario son solo lo que necesita su ojo (¿se entiende?, ¿te gusta?) o su mundo real (su celular, su cuenta, otra PC). Un agente que juzga lo suyo tiende a darlo por bueno; uno con ojos limpios encuentra lo que el que lo hizo ya no ve.
+
+## Cuándo
+
+- Al cerrar una iteración (o un paso de la ruta, o un `T-n`) que deja algo para ver o usar en la app, **antes** de escribir su `Q-n` de prueba.
+- No hace falta cuando no hay nada que mirar (un documento, una investigación) ni cuando todo lo que queda es del mundo del usuario: ahí la prueba va como siempre, sin `Comprobado:`.
+
+## Los criterios, antes de construir
+
+Al empezar la iteración, escribí sus criterios de aceptación en su log (o en el `estado.md` del frente), uno por renglón, con lo que tiene que pasar en la app: «Al tocar Publicar, la ficha dice "Publicada el …"». Son los que va a comprobar el evaluador: se escriben antes de construir para que no se ajusten a lo que salió. Marcá con *(tu ojo)* o *(tu mundo)* los que solo puede comprobar el usuario.
+
+## Cómo se abre
+
+- **Con Claude:** la herramienta de subagentes (`Agent`), con un agente nuevo, nunca una copia de la conversación (`fork`): tiene que empezar sin lo que vos sabés. Pasale el pedido de abajo.
+- **Con Codex:** si tiene cómo abrir otro agente, lo mismo. Si no, hacé vos la recorrida con el pedido de abajo, como si no conocieras el código, y el informe lo dice: `**Quién:** la misma IA (no se pudo abrir otra)`. La Bandeja lo muestra así, para que el usuario sepa cuánto confiar.
+- Una sola vez por iteración, y si encontró algo, una vuelta más después de arreglarlo: no más de dos.
+
+## El pedido
+
+Pasale esto, completado (los criterios, tal cual; cómo se abre la app, del `AGENTS.md` o de `scripts.md`):
+
+> Sos el evaluador de una iteración que hizo otra IA: no la hiciste vos y no la defiendas. Comprobá con la app de verdad, no leyendo el código, cada uno de estos criterios: <los criterios>. Abrí la app como la abren sus pruebas automáticas (<cómo: `pnpm e2e`, Playwright, la consola…>), sin ocupar la pantalla del usuario ni robarle el foco. Por cada criterio que se ve en la app, sacá una captura de la parte que lo muestra en `docs/evidencia/<ID>/` (PNG, de la ventana o la zona, no de toda la pantalla) con un nombre corto. Escribí `docs/evidencia/<ID>.md` con el formato de abajo: `[x]` lo que anda, `[ ]` lo que falla con qué pasó, `[-]` lo que no podés comprobar con por qué (necesita el ojo del usuario, su celular, su cuenta). No arregles nada ni cambies otro archivo: solo comprobá y contá. Si un criterio es ambiguo, comprobá la lectura más exigente y decilo en su nota.
+
+## El informe: `docs/evidencia/<ID>.md`
+
+`<ID>` es la iteración (`PR-I4`, `I-7`) o el `T-n`. Las capturas, en `docs/evidencia/<ID>/`.
+
+```markdown
+# Comprobado — PR-I4 · Lo comprobado en la Bandeja
+**Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
+**Fecha:** 2026-12-13
+**Cómo:** `pnpm e2e tests/e2e/t262-comprobado.spec.ts`, con el motor falso
+
+- [x] La tarjeta muestra lo comprobado — `evidencia/PR-I4/tarjeta.png`
+- [x] Una captura se agranda al tocarla — `evidencia/PR-I4/grande.png`
+- [ ] El informe se abre en Docs — falla: abre Docs vacío
+- [-] Se entiende sin explicación — necesita tu ojo: va en la prueba
+```
+
+- `**Quién:**` es obligatorio: otra IA (cuál) o `la misma IA` y por qué. `**Fecha:**` y `**Cómo:**` (con qué abrió la app), también.
+- Un criterio por renglón: `[x]` anda, `[ ]` falla, `[-]` no se pudo comprobar. Después de la raya, sus capturas entre comillas invertidas, relativas a `docs/` (`evidencia/PR-I4/tarjeta.png`, varias separadas por comas); un `[ ]` o un `[-]` dice además qué pasó o por qué.
+- La Bandeja muestra hasta seis capturas. El control marca un informe sin `**Quién:**` o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
+
+## Después
+
+1. **Lo que falla, lo arreglás vos** y volvés a pedir la comprobación (una vuelta más). Si después sigue fallando, queda `[ ]` en el informe y decilo en la prueba: el usuario no tiene que encontrarlo.
+2. **La prueba** (`Q-n` de tipo prueba) lleva debajo del `Contexto:` la línea ``Comprobado: `evidencia/<ID>.md` `` (con el conector, el campo `comprobado` de `anotar_pregunta`). Sus casillas son solo lo `[-]` y lo que marcaste *(tu ojo)* o *(tu mundo)*: nada de lo que ya está `[x]`. Si no queda nada para el usuario, no hay prueba: la iteración cierra con el informe.
+3. **El log** de la iteración nombra el informe.
+4. El informe y sus capturas se commitean con la iteración: son la evidencia de lo que se entregó.

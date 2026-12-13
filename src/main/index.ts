@@ -22,12 +22,16 @@ import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
+import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
 import { TurnoPc } from './app/turno-pc'
+import { VistasDeSitios } from './app/vista-de-sitio'
+import { paraLaVista } from './app/vista-previa'
 import { PUERTO_CELULAR } from './core/celular'
 import { elegirComplementos } from './core/complementos'
 import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
+import { padresQueVigilar, procesoVive, vigilarPadres } from './core/padre'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
 import { repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
@@ -42,6 +46,7 @@ import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
 import { ArchivoBorradores } from './infra/borradores'
 import { buscarPc } from './infra/capacidades'
+import { ClonCatalogo, cuentasDeGithub, type RemotoCatalogo, remotoDeGithub } from './infra/catalogo-tienda'
 import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
@@ -52,6 +57,7 @@ import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
 import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
+import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
@@ -59,14 +65,18 @@ import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
 import { fijarCarpetaFramework } from './infra/novedades-framework'
 import { darNumero, instalarComando, instalarRepaso, ponerEnPath } from './infra/numeros'
+import { repasarCapturas, rutaDelOcr } from './infra/ocr'
 import { grabarPerfilDelArranque } from './infra/perfil'
+import { datosDeLaPC, nombresDeProyectos, raizDelRepo } from './infra/privado-de-la-pc'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
 import { redDeLaPc, redFalsa } from './infra/red-local'
 import { nombreDelDia, Registro } from './infra/registro'
+import { repasarInstalador, rutaDelSieteZip } from './infra/repaso-instalador'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
+import { capturarPantalla } from './infra/revision/pantalla'
 import { lineasDeComandosDelPuerto } from './infra/revision/puerto'
 import { arrancarReceptor, type Receptor } from './infra/revision/receptor'
 import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
@@ -74,7 +84,13 @@ import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
 import { correrInstalador, LectorTienda, marcarDeInternet } from './infra/tienda'
-import { abrirDeMuestra, correrDeMuestra, pedirDeMuestra, REPO_MUESTRA } from './infra/tienda-muestra'
+import {
+  abrirDeMuestra,
+  correrDeMuestra,
+  pedirDeMuestra,
+  REPO_MUESTRA,
+  repasarDeMuestra,
+} from './infra/tienda-muestra'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
 import { exeInstalado, leerCodigoLocal, servirVersiones, vigilarArchivo } from './infra/versiones-locales'
@@ -125,6 +141,8 @@ const maquetas = new MaquetasAbiertas()
 /** Las miniaturas como capturas (T-170): la ventana escondida que las dibuja y las imágenes guardadas en los datos. */
 const fotografo = new FotografoElectron()
 const capturas = new CapturasMaquetas(join(carpetaDatos, 'miniaturas'), fotografo)
+/** Las capturas de la Tienda desde una maqueta (T-182): otra ventana escondida, a tamaño de ficha. */
+const fotografoTienda = new FotografoElectron('ficha')
 // Las miniaturas de Diseño piden `maqueta://<id>/…` (S-4): se registra antes de que la app esté lista.
 protocol.registerSchemesAsPrivileged([
   { scheme: ESQUEMA_MAQUETA, privileges: { standard: true, supportFetchAPI: false } },
@@ -151,6 +169,33 @@ const registro = new Registro(join(carpetaDatos, 'registros'))
 const marca = new MarcaDeSesion(join(carpetaDatos, 'registros'), app.getVersion())
 registro.escribir(`Arranca Iridium ${app.getVersion()}${app.isPackaged ? '' : ' (desarrollo)'}`)
 void registro.limpiar()
+// Abierta por una prueba o una herramienta (Playwright la lanza con su puerto de depuración), se cierra sola si quien
+// la abrió ya no está (D-322): una prueba cortada a la mitad no deja un Iridium escondido gastando procesador.
+vigilarPadres(
+  padresQueVigilar(
+    process.env.IRIDIUM_PADRE,
+    app.commandLine.hasSwitch('remote-debugging-port'),
+    process.ppid,
+  ),
+  procesoVive,
+  (padre) => {
+    registro.escribir(`Quien abrió esta prueba ya no está (proceso ${padre}): Iridium se cierra solo`)
+    app.quit()
+    // Si el cierre normal se traba, a la fuerza y con todo lo que cuelga de ella (consolas, la IA falsa).
+    setTimeout(() => {
+      try {
+        spawn('taskkill', ['/PID', String(process.pid), '/T', '/F'], {
+          detached: true,
+          stdio: 'ignore',
+          windowsHide: true,
+        }).unref()
+      } catch {
+        // Sin taskkill, al menos ella.
+      }
+      setTimeout(() => app.exit(0), 2000)
+    }, 5000)
+  },
+)
 process.on('uncaughtException', (e) => {
   registro.escribir(`Error sin atrapar: ${e.stack ?? e.message}`)
   console.error(e)
@@ -204,14 +249,52 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
   const localAppData =
     process.env.IRIDIUM_LOCALAPPDATA ?? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
   const instalar = { localAppData, temporal: join(tmpdir(), 'iridium-tienda'), marcar: marcarDeInternet }
+  // Publicar y Sacar (D-295): el clon del catálogo en los datos, el repaso de privacidad con el 7-Zip y el OCR de Iridium.
+  const recursos = { armada: app.isPackaged, recursos: process.resourcesPath, app: app.getAppPath() }
+  const paraPublicar = (
+    lector: LectorTienda,
+    catalogo: string,
+    remoto: RemotoCatalogo,
+    cuentas: () => Promise<string[]>,
+    repasar: ParaPublicar['repasarInstalador'],
+  ): ParaPublicar => ({
+    lector,
+    catalogo,
+    remoto,
+    clon: new ClonCatalogo(join(carpeta, 'clon'), remoto),
+    cuentas,
+    carpeta,
+    temporal: join(tmpdir(), 'iridium-tienda'),
+    privado: (proyecto) => {
+      const raiz = raizDelRepo(proyecto)
+      return { privado: datosDeLaPC(raiz), nombres: nombresDeProyectos(raiz) }
+    },
+    repasarInstalador: repasar,
+    repasarCapturas: (imagenes, reglas, nombre) =>
+      repasarCapturas({ imagenes, script: rutaDelOcr(recursos), reglas, nombre }),
+    imagenes: imagenesElectron,
+    ahora: () => new Date(),
+  })
   const muestra = process.env.IRIDIUM_TIENDA_MUESTRA
-  if (muestra)
+  if (muestra) {
+    const lector = new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra))
     return {
       ...instalar,
-      lector: new LectorTienda(carpeta, REPO_MUESTRA, pedirDeMuestra(muestra)),
+      lector,
       correr: correrDeMuestra(localAppData),
       abrir: abrirDeMuestra(muestra),
+      // El catálogo de muestra es un repo de git en la carpeta; la cuenta dueña es «muestra».
+      publicar: paraPublicar(
+        lector,
+        REPO_MUESTRA,
+        { url: join(muestra, 'catalogo'), crear: async () => undefined },
+        async () => ['muestra'],
+        repasarDeMuestra,
+      ),
     }
+  }
+  // `IRIDIUM_TIENDA=no`: sin Tienda aunque `package.json` tenga catálogo (la prueba de la sección que no aparece).
+  if (process.env.IRIDIUM_TIENDA === 'no') return null
   let repo = repoDelCatalogo(process.env.IRIDIUM_TIENDA)
   if (!repo)
     try {
@@ -222,10 +305,31 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
     } catch {
       repo = null
     }
+  if (!repo) return null
+  const lector = new LectorTienda(carpeta, repo)
+  const github = process.env.IRIDIUM_GITHUB === 'falso' ? githubFalso() : githubReal()
+  const sieteZip = rutaDelSieteZip(recursos)
   return repo
     ? {
         ...instalar,
-        lector: new LectorTienda(carpeta, repo),
+        lector,
+        publicar: paraPublicar(
+          lector,
+          repo,
+          remotoDeGithub(repo, async (nombre) => {
+            await github.crear({ nombre, privado: false })
+          }),
+          cuentasDeGithub,
+          (instalador, proyecto) => {
+            const raiz = raizDelRepo(proyecto)
+            return repasarInstalador({
+              instalador,
+              sieteZip,
+              privado: datosDeLaPC(raiz),
+              proyectos: nombresDeProyectos(raiz),
+            })
+          },
+        ),
         correr: correrInstalador,
         abrir: async (exe) => {
           const error = await shell.openPath(exe)
@@ -580,6 +684,7 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
       estado: (d, v, c) => revision.estado(d, v, c),
       comentario: (p) => revision.comentario(p),
       direccion: (p) => revision.direccion(p),
+      captura: (r) => capturarPantalla(r),
     },
     {
       puerto: Number(process.env.IRIDIUM_REVISION_PUERTO) || PUERTO_REVISION,
@@ -726,12 +831,16 @@ function guardarVentana(v: BrowserWindow): void {
 const ESCRIBIENDO = `(() => { const a = document.activeElement; return !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT|IRIDIUM-REVISION)$/.test(a.tagName)) })()`
 /** Si el modo comentar de la extensión está prendido en la página: su capa está puesta solo mientras tanto. */
 const COMENTANDO = `!!document.querySelector('iridium-revision')`
-/** Lo que la maqueta escribe en su consola cuando se toca el botón «atrás» del mouse adentro de ella (R-189). */
-const MARCA_ATRAS = 'iridium:atras-del-mouse'
-/** El botón «atrás» del mouse es el 3: adentro de la maqueta no llega a Iridium, así que la página lo avisa. */
-const ATRAS_DEL_MOUSE = `(() => { if (window.__iridiumAtras) return; window.__iridiumAtras = true; const f = (e) => { if (e.button !== 3) return; e.preventDefault(); if (e.type === 'mouseup') console.debug('${MARCA_ATRAS}') }; addEventListener('mousedown', f, true); addEventListener('mouseup', f, true) })()`
 /** Prende el modo comentar de la extensión si ya entró en la página (su capa aparece al prenderse). */
 const PRENDER_COMENTAR = `(() => { if (document.querySelector('iridium-revision')) return true; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8' })); return !!document.querySelector('iridium-revision') })()`
+
+/** Lo que escribe en su consola una maqueta grande cuando se toca el botón «atrás» del mouse (R-189). */
+const MARCA_ATRAS = 'iridium:volver-al-lienzo'
+/** El botón «atrás» del mouse es el 3; se escucha antes que la página y no hace nada más. */
+const ESCUCHAR_ATRAS = `(() => { if (window.__iridiumAtras) return; window.__iridiumAtras = true
+  const frenar = (e) => { if (e.button !== 3) return; e.preventDefault(); e.stopPropagation(); return true }
+  addEventListener('mousedown', frenar, true)
+  addEventListener('mouseup', (e) => { if (frenar(e)) console.info(${JSON.stringify(MARCA_ATRAS)}) }, true) })()`
 
 /**
  * El `webview` de la maqueta grande (S-4, `modulos/diseno/diseno-tecnico.md` › La grande): sin preload, sin Node,
@@ -804,9 +913,10 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
         )
       }
     })
-    // El botón «atrás» del mouse adentro de la maqueta también vuelve al lienzo (R-189), como Esc.
+    // El botón «atrás» del mouse también vuelve (R-189): adentro de la maqueta el clic no llega a Iridium, así que la
+    // página lo avisa por su consola. Comentando no, como Esc.
     wc.on('dom-ready', () => {
-      wc.executeJavaScript(ATRAS_DEL_MOUSE, true).catch(() => {})
+      wc.executeJavaScript(ESCUCHAR_ATRAS, true).catch(() => {})
     })
     wc.on('console-message', (e) => {
       if (e.message === MARCA_ATRAS && !comentando) avisar(CANALES.disenoEscape, null)
@@ -843,7 +953,7 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
 function filtrarPedidosDeMaquetas(): void {
   session.defaultSession.webRequest.onBeforeRequest((d, responder) => {
     // La ventana escondida de las capturas (T-170): solo su maqueta.
-    if (fotografo.esSuya(d.webContents))
+    if (fotografo.esSuya(d.webContents) || fotografoTienda.esSuya(d.webContents))
       return responder({ cancel: !(d.url.startsWith(`${ESQUEMA_MAQUETA}:`) || d.url.startsWith('data:')) })
     if (d.webContents?.getType() !== 'webview') return responder({})
     const deja =
@@ -977,9 +1087,12 @@ if (pasarALaInstalada) {
         ? vigilarArchivo(join(locales, 'latest.yml'), () => void actualizador.mirar(true))
         : null
     // Las novedades del framework (T-64): las lee del `novedades.md` del framework que trae esta versión; las pruebas
-    // usan una carpeta de muestra (IRIDIUM_NOVEDADES).
+    // usan una carpeta de muestra (IRIDIUM_NOVEDADES); `si` no es una carpeta: prende las novedades de Iridium (Q-290).
+    const muestraFramework = process.env.IRIDIUM_NOVEDADES
     fijarCarpetaFramework(
-      process.env.IRIDIUM_NOVEDADES ?? join(carpetaPlugins(), 'iridium', 'skills', 'iridium'),
+      muestraFramework && muestraFramework !== 'si'
+        ? muestraFramework
+        : join(carpetaPlugins(), 'iridium', 'skills', 'iridium'),
     )
     const escritos = new ArchivoEscritos(join(carpetaDatos, 'escritos.json'))
     // Las fotos pegadas sin mandar viven en los datos hasta mandarlas; al abrir se borran las que ningún escrito nombra.
@@ -1032,6 +1145,8 @@ if (pasarALaInstalada) {
       sinArmar: vigiaSinArmar,
       maquetas,
       capturas,
+      sitios: new VistasDeSitios(join(carpetaDatos, 'sitios'), () => paraLaVista(fotos.imagenes)),
+      fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       reiniciarAhora: () => {
         reiniciar = true
@@ -1048,7 +1163,7 @@ if (pasarALaInstalada) {
       },
       segundosSinUso: () => uso.segundosSinUsar(),
       proyectoAbierto: (ruta) => uso.abrir(ruta),
-      usadoEnIridium: (ruta) => uso.usadoEnIridium(ruta),
+      usadoEnIridium: (ruta, desde) => uso.usadoEnIridium(ruta, Date.now(), desde ?? null),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
       archivoDemo: join(carpetaDatos, 'demo.json'),

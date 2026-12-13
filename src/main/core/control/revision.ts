@@ -7,6 +7,8 @@ import type { Aviso, Regla } from './tipos'
 const RUTA = /^docs\/revision\/(R-\d+\.md)$/i
 
 export const reglaRevision: Regla = (a) => {
+  // En una copia en paralelo los comentarios no se tocan (Q-465): los cierra la conversación de la carpeta.
+  if (a.copia) return []
   const items = a.trabajo === null ? [] : leerTrabajo(a.trabajo).items
   const porCodigo = new Map(items.map((i) => [i.codigo, i]))
   const avisos: Aviso[] = []

@@ -8,6 +8,7 @@
 import { randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
 import type {
+  AppDeProyecto,
   BorradorCelular,
   CelularEmparejado,
   EstadoCelular,
@@ -28,9 +29,11 @@ import type {
   PendientesProyecto,
   ResultadoResponder,
   TarjetaProyecto,
+  VistaDeSitio,
 } from '../../compartido/puente'
 import {
   type AvanceParaCelular,
+  appDeProyecto,
   ideasCelular,
   ordenBandeja,
   preguntaEntera,
@@ -38,6 +41,8 @@ import {
   proyectoAbierto,
   proyectosCelular,
   SIN_AVANCE,
+  sitiosDePreguntas,
+  type VistasParaCelular,
 } from '../app/celular'
 import type { ImagenAlAnotar } from '../app/ideas'
 import {
@@ -50,10 +55,12 @@ import {
   idDeProyecto,
   lineaDeErrorCelular,
   nuevoCodigo,
+  PAQUETE_IRIDIUM,
   PUERTO_CELULAR,
   probarCodigo,
   pruebaDeHuella,
 } from '../core/celular'
+import type { ApkDeProyecto, LectorApks } from '../infra/apk-proyectos'
 import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { CertificadoPc } from '../infra/certificado-celular'
@@ -65,6 +72,35 @@ import { type AtiendeCelular, type ServidorCelular, servirCelular } from './serv
 const RED_VALE_MS = 30_000
 /** Lo visto se escribe en el disco como mucho una vez por minuto. */
 const VISTO_CADA_MS = 60_000
+/**
+ * Cuánto espera la respuesta al celular la vista previa de un sitio que la PC todavía no bajó (T-250): la que tarda
+ * más va con la dirección sola y llega en la próxima lectura, porque la bajada sigue y queda guardada.
+ */
+export const ESPERA_SITIO_MS = 2500
+/**
+ * Las vistas previas de estos sitios (T-250): las guardadas enseguida; las que hay que bajar, hasta `espera` ms. La que
+ * tarda más o falla no va (el celular muestra la dirección); la bajada sigue y queda guardada para la próxima lectura.
+ */
+export async function vistasConEspera(
+  urls: string[],
+  sitio: (url: string) => Promise<VistaDeSitio>,
+  espera = ESPERA_SITIO_MS,
+): Promise<Map<string, VistaDeSitio>> {
+  const r = new Map<string, VistaDeSitio>()
+  await Promise.all(
+    urls.map(async (url) => {
+      let reloj: ReturnType<typeof setTimeout> | undefined
+      const tarde = new Promise<null>((listo) => {
+        reloj = setTimeout(() => listo(null), espera)
+      })
+      const v = await Promise.race([sitio(url).catch(() => null), tarde])
+      clearTimeout(reloj)
+      if (v) r.set(url, v)
+    }),
+  )
+  return r
+}
+
 /** Los envíos que la PC recuerda para no hacerlos dos veces si la app reintenta (`diseno-tecnico.md` › Qué expone). */
 const PEDIDOS_RECORDADOS = 500
 
@@ -88,6 +124,10 @@ export interface DependenciasCelular {
   archivo: ArchivoCelular
   /** El APK que la PC tiene para darle al celular (AN-I4); sin él, la app no se pone al día. */
   app?: ArchivoAppCelular
+  /**
+   * El último APK de un proyecto, por su carpeta (T-236): lo que Apps ofrece en el celular. Sin esto, Apps está vacía.
+   */
+  apks?: LectorApks
   red: RedLocal
   /**
    * El certificado propio de la PC (T-208): con él, el servidor habla cifrado y el QR lleva su huella. Sin él (algunas
@@ -109,6 +149,15 @@ export interface DependenciasCelular {
   anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoIdea>
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
+  /**
+   * Achica el ícono de un proyecto para el celular (T-241); null si no se puede. Sin esto, la fila muestra la inicial.
+   */
+  achicarIcono?: (icono: string) => string | null
+  /**
+   * La vista previa de un sitio citado en una pregunta, la misma de la Bandeja (T-222, T-250): bajada una vez y
+   * guardada. Sin esto, el celular muestra la dirección.
+   */
+  sitio?: (url: string) => Promise<VistaDeSitio>
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
@@ -172,6 +221,8 @@ export class Celular {
   private quitado = false
   /** Los últimos envíos (respuestas e ideas) por su identificador, con lo que se contestó. */
   private readonly hechos = new Map<string, Promise<unknown>>()
+  /** Los íconos ya achicados, por proyecto: se rehacen solo si cambia el de la ficha. */
+  private readonly iconos = new Map<string, { de: string; chico: string | null }>()
   private readonly reloj: () => number
   private readonly azar: (n: number) => Uint8Array
 
@@ -431,6 +482,50 @@ export class Celular {
     return (lista.tipo === 'lista' && lista.proyectos.find((x) => idDeProyecto(x.ruta) === id)) || null
   }
 
+  /**
+   * Las apps de Android de tus proyectos (T-236), por nombre: las de los proyectos sin archivar que dejaron un APK en
+   * `.iridium/apk/`, menos la del celular mismo (se pone al día por su lado, AN-I4). Con `id`, solo ese proyecto.
+   */
+  private async apps(id?: string): Promise<{ app: AppDeProyecto; ruta: string }[]> {
+    const leer = this.d.apks
+    if (!leer) return []
+    const lista = await this.d.proyectos()
+    if (lista.tipo !== 'lista') return []
+    const tarjetas = lista.proyectos.filter(
+      (t) => !t.archivado && (id === undefined || idDeProyecto(t.ruta) === id),
+    )
+    const leidas = await Promise.all(
+      tarjetas.map(async (t) => ({ t, apk: await leer(t.ruta).catch(() => null) })),
+    )
+    return leidas
+      .filter((x): x is { t: TarjetaProyecto; apk: ApkDeProyecto } => x.apk !== null)
+      .filter((x) => x.apk.ficha.paquete !== PAQUETE_IRIDIUM)
+      .map(({ t, apk }) => ({ app: appDeProyecto(t, apk, this.icono), ruta: apk.ruta }))
+      .sort((a, b) => a.app.nombre.localeCompare(b.app.nombre, 'es'))
+  }
+
+  /** Las vistas previas de los sitios que citan estas preguntas (T-250), con la espera de `vistasConEspera`. */
+  private async vistas(ps: PendientesProyecto[]): Promise<VistasParaCelular> {
+    const sitio = this.d.sitio
+    return sitio ? vistasConEspera(sitiosDePreguntas(ps), sitio) : new Map()
+  }
+
+  /** El ícono achicado de un proyecto, guardado mientras el de la ficha no cambie (T-241). */
+  private readonly icono = (ruta: string, icono: string): string | null => {
+    const achicar = this.d.achicarIcono
+    if (!achicar) return null
+    const visto = this.iconos.get(ruta)
+    if (visto?.de === icono) return visto.chico
+    let chico: string | null = null
+    try {
+      chico = achicar(icono)
+    } catch (e) {
+      this.d.registrar(`Celular: no se pudo achicar un ícono: ${e instanceof Error ? e.message : String(e)}`)
+    }
+    this.iconos.set(ruta, { de: icono, chico })
+    return chico
+  }
+
   /** Lo que avanza solo; si no se pudo leer, nada (la grilla se muestra igual). */
   private async avance(): Promise<AvanceParaCelular> {
     if (!this.d.avance) return SIN_AVANCE
@@ -461,7 +556,14 @@ export class Celular {
     switch (r.tipo) {
       case 'guardado':
         this.d.registrar(`Celular: respondida ${codigo} de ${t.nombre}`)
-        return { tipo: 'guardada', pregunta: preguntaEntera(t, r.pendiente) }
+        return {
+          tipo: 'guardada',
+          pregunta: preguntaEntera(
+            t,
+            r.pendiente,
+            await this.vistas([{ tipo: 'ok', ruta: t.ruta, pendientes: [r.pendiente] }]),
+          ),
+        }
       case 'cambio': {
         // Si lo guardado es lo mismo que manda, es este envío que ya había llegado (la PC se cerró en el medio).
         const q = preguntaEntera(t, r.pendiente)
@@ -559,15 +661,17 @@ export class Celular {
         }
       },
       app: async () => (await this.d.app?.leer()) ?? null,
+      apps: async () => ({ apps: (await this.apps()).map((x) => x.app) }),
+      apkDeProyecto: async (id) => (await this.apps(id)).find((x) => x.app.id === id) ?? null,
       proyectos: async () => {
         const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])
-        return proyectosCelular(lista, a)
+        return proyectosCelular(lista, a, this.icono)
       },
       proyecto: async (id) => {
         const t = await this.tarjeta(id)
         if (!t) return null
         const [p, a] = await Promise.all([this.d.preguntas(t.ruta), this.avance()])
-        return proyectoAbierto(t, p, a)
+        return proyectoAbierto(t, p, a, this.icono)
       },
       bandeja: async () => {
         const lista = await this.d.proyectos()
@@ -577,15 +681,15 @@ export class Celular {
                 (t) => !t.archivado && t.preguntas.sinResponder + t.preguntas.respondidas > 0,
               )
             : []
-        const todas = await Promise.all(
-          con.map(async (t) => preguntasEnteras(t, await this.d.preguntas(t.ruta))),
-        )
-        return { preguntas: ordenBandeja(todas.flat()) }
+        const leidas = await Promise.all(con.map(async (t) => ({ t, p: await this.d.preguntas(t.ruta) })))
+        const vistas = await this.vistas(leidas.map((x) => x.p))
+        return { preguntas: ordenBandeja(leidas.flatMap(({ t, p }) => preguntasEnteras(t, p, vistas))) }
       },
       pregunta: async (id, codigo) => {
         const t = await this.tarjeta(id)
         if (!t) return null
-        return preguntasEnteras(t, await this.d.preguntas(t.ruta)).find((q) => q.codigo === codigo) ?? null
+        const p = await this.d.preguntas(t.ruta)
+        return preguntasEnteras(t, p, await this.vistas([p])).find((q) => q.codigo === codigo) ?? null
       },
       responder: (id, codigo, p) => this.unaVez(p.pedido, () => this.responder(id, codigo, p)),
       ideas: async (id) => {

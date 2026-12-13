@@ -161,7 +161,9 @@ describe('lo que ve Ajustes', () => {
     expect(t.css).toContain('--fondo: #0d1117;')
     expect(t.css).not.toContain('--texto-3')
     expect(resumenTema(t)).toBe('cambia 4 colores y la letra')
-    expect(listaProblemas(t)).toMatch(/^El texto de apoyo sobre el fondo \(\d,\d a 1\) y el texto de apoyo de los menús/)
+    expect(listaProblemas(t)).toMatch(
+      /^El texto de apoyo sobre el fondo \(\d,\d a 1\) y el texto de apoyo de los menús/,
+    )
     const cita = citaContraste(t)
     expect(cita.texto).toContain('--texto-3 sobre --fondo')
     expect(cita.texto).toMatch(/4,5 a 1/)
@@ -171,7 +173,6 @@ describe('lo que ve Ajustes', () => {
     expect(estadoDelTema(null, null, TOKENS)).toMatchObject({ carpeta: null, tokens: 0, css: '' })
     expect(estadoDelTema('C:/Tema', null, TOKENS)).toMatchObject({ carpeta: 'C:/Tema', tokens: 0 })
   })
-
 })
 
 describe('la guía para la IA', () => {

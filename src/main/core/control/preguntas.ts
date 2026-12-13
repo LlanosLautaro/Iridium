@@ -1,15 +1,46 @@
 // Reglas de las preguntas (OR-2, A-13 a A-15): lo que está en «Preguntas abiertas» es una `Q-n` bien escrita, y las
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
 import { queFallaEnPregunta } from '../cabezas'
+import { maquetasCitadas } from '../citado'
+import { avisosDeInforme, informeCitado } from '../comprobado'
 import { TIPOS_PREGUNTA } from '../pendientes'
+import { partesDelContexto } from '../responder'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
-import { leerOpciones } from '../visor/preguntas'
-import { type ArchivoLeido, type Aviso, type Regla, sinAcentos } from './tipos'
+import { leerOpciones, leerPreguntas } from '../visor/preguntas'
+import { type ArchivoLeido, type ArchivosDiseno, type Aviso, type Regla, sinAcentos } from './tipos'
 
 const SECCION = /^preguntas abiertas\b/i
 const ITEM = /^ ?[-*+][ \t]+(.*)$/
 const CABEZA = /^\*\*Q-\d{1,4} — .+\*\*\s*$/
 const Q_SUELTA = /^(?:\*\*|__)?\s*Q-?\d/
+/** La novedad del framework que trae «Qué se decide» (D-325): los proyectos al día con ella la cumplen en toda decisión. */
+export const NOVEDAD_DECIDE = {
+  fecha: '2026-12-09',
+  titulo: 'Las decisiones dicen qué se decide y qué cambia',
+}
+
+/**
+ * Si el proyecto ya está al día con la novedad de «Qué se decide» (su `**Framework:**` es de después, o de ese día con
+ * ese título): ahí toda decisión la lleva. Antes, las preguntas de siempre siguen valiendo sin ella (D-325).
+ */
+export function alDiaConDecide(readme: string | null): boolean {
+  return alDiaConNovedad(readme, NOVEDAD_DECIDE)
+}
+
+/**
+ * Si el proyecto ya está al día con una novedad del framework: su `**Framework:**` es de después, o de ese día con ese
+ * título (o el de una novedad posterior del mismo día no se distingue: se cuenta como al día solo con el mismo título).
+ */
+export function alDiaConNovedad(readme: string | null, novedad: { fecha: string; titulo: string }): boolean {
+  const m = /^\s*(?:[-*]\s*)?\*\*Framework:\*\*\s*(\d{4}-\d{2}-\d{2})(.*)$/m.exec(readme ?? '')
+  if (!m?.[1]) return false
+  if (m[1] > novedad.fecha) return true
+  const titulo = (m[2] ?? '')
+    .replace(/^[\s·—–-]+/, '')
+    .replace(/[`«»"]/g, '')
+    .trim()
+  return m[1] === novedad.fecha && sinAcentos(titulo) === sinAcentos(novedad.titulo)
+}
 
 /** Las palabras que puede llevar `Tipo:` después del tipo. */
 function palabraValida(p: string, frentes: Set<string>): string | null {
@@ -25,7 +56,12 @@ function palabraValida(p: string, frentes: Set<string>): string | null {
  * @param vistas las `Q-n` ya leídas en este u otro `estado.md` (D-254): un número en dos lugares se marca, porque la
  * Bandeja muestra solo el primero.
  */
-function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<string, string>): Aviso[] {
+function avisosDeEstado(
+  a: ArchivoLeido,
+  frentes: Set<string>,
+  vistas: Map<string, string>,
+  alDia: boolean,
+): Aviso[] {
   const avisos: Aviso[] = []
   const av = (linea: number, texto: string) =>
     avisos.push({ regla: 'preguntas', archivo: a.ruta, linea: linea + 1, texto })
@@ -76,7 +112,7 @@ function avisosDeEstado(a: ArchivoLeido, frentes: Set<string>, vistas: Map<strin
           )
         else vistas.set(q, `${a.ruta}:${l.n + 1}`)
       }
-      avisos.push(...avisosDePregunta(a.ruta, l.n, cabeza, cuerpo, frentes))
+      avisos.push(...avisosDePregunta(a.ruta, l.n, cabeza, cuerpo, frentes, alDia))
     }
   }
   return avisos
@@ -88,6 +124,7 @@ function avisosDePregunta(
   cabeza: string,
   cuerpo: { n: number; texto: string }[],
   frentes: Set<string>,
+  alDia: boolean,
 ): Aviso[] {
   const avisos: Aviso[] = []
   const codigo = /Q-\d+/.exec(cabeza)?.[0] ?? 'La pregunta'
@@ -112,6 +149,23 @@ function avisosDePregunta(
   if (frentePropio?.[1] && !frentes.has(sinAcentos(frentePropio[1].replace(/[*_`.]/g, ''))))
     av(cuerpo[1]?.n ?? n, `el frente «${frentePropio[1]}» no existe`)
   const opciones = cuerpo.find((s) => /(^|[\s.;,])Opciones:/.test(s.texto))
+  // Una opción por renglón (D-325): las líneas `B) …` que siguen a `Opciones:` son parte del tramo.
+  const enRenglones = opciones
+    ? cuerpo.filter((s) => s.n > opciones.n).findIndex((s) => !/^\s*[A-Z]\)\s/.test(s.texto))
+    : -1
+  const tramoOpciones = opciones
+    ? [
+        opciones.texto,
+        ...cuerpo
+          .filter((s) => s.n > opciones.n)
+          .slice(0, enRenglones < 0 ? undefined : enRenglones)
+          .map((s) => s.texto),
+      ].join('\n')
+    : ''
+  const lineaDecide = cuerpo.find((s) => /^\s*Decide:/i.test(s.texto))
+  const decide = lineaDecide
+    ? { n: lineaDecide.n, texto: lineaDecide.texto.replace(/^\s*Decide:\s*/i, '') }
+    : null
   const casillas = cuerpo.some((s) => /^\s*[-*+]\s+\[[ xX]\]/.test(s.texto))
   if (t === 'prueba' || t === 'tarea') {
     if (opciones) av(opciones.n, `una ${t} va solo con casillas, sin «Opciones:»`)
@@ -121,12 +175,48 @@ function avisosDePregunta(
     if (!opciones) av(n, 'una decisión lleva la línea «Opciones: A) … · B) …»')
     else if (!/^\s*Opciones:/.test(opciones.texto)) av(opciones.n, '«Opciones:» va en una línea propia')
     else {
-      const leidas = leerOpciones(opciones.texto.replace(/^\s*Opciones:\s*/, ''))
+      const leidas = leerOpciones(tramoOpciones.replace(/^\s*Opciones:\s*/, ''))
       if (leidas.length < 2) av(opciones.n, 'las opciones no se entienden: `A) … · B) …`')
       else if (!leidas.some((o) => o.recomendada)) av(opciones.n, 'falta marcar la opción (recomendada)')
+      const repetida = leidas.find((o) => o.texto.startsWith(`${o.letra})`))
+      if (repetida)
+        av(
+          opciones.n,
+          `la opción ${repetida.letra} lleva su letra dos veces: «${repetida.letra}) ${repetida.letra}) …»`,
+        )
+      if (decide || alDia) avisosDeDecide(cabeza, leidas, opciones.n, n, av)
     }
+    // «Qué se decide» (D-325): en un proyecto al día con su novedad, toda decisión la lleva.
+    if (alDia && !decide)
+      av(
+        n,
+        'una decisión lleva debajo de «Tipo:» la línea «Decide:»: qué se elige, por qué ahora y qué frena (una aprobación: lo nuevo respecto de lo que el usuario ya eligió)',
+      )
   }
+  if (decide && decide.texto.trim() === '')
+    av(decide.n, '«Decide:» está vacía: qué se elige, por qué ahora y qué frena')
   return avisos
+}
+
+/** Lo que pide una decisión con «Qué se decide» (D-325): el título nombra lo que se elige y cada opción, lo que cambia. */
+function avisosDeDecide(
+  cabeza: string,
+  opciones: readonly { letra: string; texto: string; cambia?: string }[],
+  lineaOpciones: number,
+  n: number,
+  av: (linea: number, texto: string) => void,
+): void {
+  const titulo = cabeza.replace(/^\*\*Q-\d+ — /, '').replace(/\*\*\s*$/, '')
+  if (/^¿?\s*van? así(?!\p{L})/iu.test(titulo))
+    av(n, 'el título nombra lo que se elige («¿La primera versión trae X o espera?»), no solo «¿Va así…?»')
+  const sinCambia = opciones.filter((o) => !o.cambia).map((o) => o.letra)
+  if (sinCambia.length)
+    av(
+      lineaOpciones,
+      `${sinCambia.length === 1 ? 'la opción' : 'las opciones'} ${sinCambia.join(', ')} no ${sinCambia.length === 1 ? 'dice' : 'dicen'} qué cambia: cada una en su renglón, \`A) Texto — lo que hace la IA después y lo que se gana o se pierde\``,
+    )
+  const otro = opciones.find((o) => /\b(?:(?:con|cuen|cuén)talo|decilo|dilo)\s+en\s+otro\b/i.test(o.texto))
+  if (otro) av(lineaOpciones, `la opción ${otro.letra} repite «Otro», que Iridium ya suma: sacala`)
 }
 
 /** Las preguntas de cada `estado.md`. */
@@ -136,5 +226,72 @@ export const reglaPreguntas: Regla = (a) => {
     ...a.frentes.flatMap((f) => [sinAcentos(f.carpeta), sinAcentos(f.nombre)]),
   ])
   const vistas = new Map<string, string>()
-  return a.estados.flatMap((e) => avisosDeEstado(e, frentes, vistas))
+  const readme = (a.documentos ?? []).find((d) => d.ruta === 'docs/README.md')?.texto ?? null
+  const alDia = alDiaConDecide(readme)
+  return a.estados.flatMap((e) => [
+    ...avisosDeEstado(e, frentes, vistas, alDia),
+    ...maquetasQueFaltan(e, a.diseno ?? null),
+    ...comprobadosQueFaltan(e, a.documentos ?? []),
+  ])
+}
+
+/**
+ * La línea `Comprobado:` de una pregunta (D-341) cita el informe del evaluador aparte (`evidencia/PR-I4.md`): tiene
+ * que decir cuál y estar en `docs/`. Lo de adentro del informe lo mira `reglaEvidencia`.
+ */
+function comprobadosQueFaltan(a: ArchivoLeido, documentos: readonly ArchivoLeido[]): Aviso[] {
+  const hay = new Set(documentos.map((d) => d.ruta.toLowerCase()))
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(a.texto)) {
+    const { comprobado } = partesDelContexto(q.contexto)
+    const tiene = /^\s*Comprobado:/im.test(q.contexto)
+    if (!tiene) continue
+    const informe = informeCitado(comprobado)
+    const texto = !informe
+      ? '«Comprobado:» cita el informe del evaluador entre comillas invertidas: `evidencia/<iteración>.md`'
+      : !hay.has(`docs/${informe}`.toLowerCase())
+        ? `«Comprobado:» cita \`${informe}\`, que no está en \`docs/\`: corrige la ruta o escribe el informe`
+        : null
+    if (texto)
+      avisos.push({ regla: 'preguntas', archivo: a.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+  }
+  return avisos
+}
+
+/** Los informes del evaluador aparte (`docs/evidencia/*.md`, D-341): quién, sus criterios y sus capturas. */
+export const reglaEvidencia: Regla = (a) => {
+  const existe = (r: string) => [...(a.evidencia ?? [])].some((x) => x.toLowerCase() === r.toLowerCase())
+  return (a.documentos ?? [])
+    .filter((d) => /^docs\/evidencia\/[^/]+\.md$/i.test(d.ruta))
+    .flatMap((d) =>
+      avisosDeInforme(d.texto, existe).map((x) => ({
+        regla: 'evidencia',
+        archivo: d.ruta,
+        linea: x.linea,
+        texto: x.texto,
+      })),
+    )
+}
+
+/**
+ * Las maquetas que cita una pregunta por su ruta (`diseno/pantallas/tienda.html`) y no están en `docs/diseno/`: la
+ * tarjeta las muestra a la vista (T-222, D-332) y una que falta sale como «No se encontró la maqueta».
+ */
+function maquetasQueFaltan(a: ArchivoLeido, diseno: ArchivosDiseno | null): Aviso[] {
+  const hay = new Set([...(diseno?.existentes ?? [])].map((x) => x.toLowerCase()))
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(a.texto))
+    for (const archivo of maquetasCitadas([
+      q.pregunta,
+      q.contexto,
+      ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`),
+    ]))
+      if (!hay.has(archivo.toLowerCase()))
+        avisos.push({
+          regla: 'preguntas',
+          archivo: a.ruta,
+          linea: q.linea + 1,
+          texto: `${q.codigo}: cita la maqueta \`diseno/${archivo}\`, que no está en \`docs/diseno/\`: corrige la ruta o sácala`,
+        })
+  return avisos
 }
