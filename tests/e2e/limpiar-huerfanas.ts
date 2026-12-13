@@ -57,7 +57,9 @@ async function procesos(): Promise<Proceso[]> {
  * de los textos solo hay espacios y saltos, que valen lo mismo).
  */
 export function leerProcesos(stdout: string): Proceso[] {
-  const limpio = stdout.replace(/[\u0000-\u001f]/g, ' ').trim()
+  const limpio = Array.from(stdout, (c) => (c.charCodeAt(0) < 32 ? ' ' : c))
+    .join('')
+    .trim()
   const leido: unknown = limpio ? JSON.parse(limpio) : []
   return (Array.isArray(leido) ? leido : [leido]) as Proceso[]
 }
