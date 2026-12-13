@@ -30,10 +30,6 @@
   .opcion-mascota .nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .opcion-mascota .anim { font-size: var(--tam-chico); color: var(--texto-3); min-height: 1.5em; }
   .opcion-mascota.crear { border-style: dashed; }
-  /* Las de muestra se distinguen solo por el tono: las de Iridium se dibujan en el paso que sigue. */
-  .tono-2 { filter: hue-rotate(120deg); }
-  .tono-3 { filter: hue-rotate(220deg); }
-  .tono-4 { filter: hue-rotate(300deg) saturate(.7); }
   .confirmar { display: none; align-items: center; gap: var(--esp-2); flex-wrap: wrap; font-size: var(--tam-chico); color: var(--texto-2); }
   .confirmar[data-abierto] { display: flex; }
 </style>
@@ -66,10 +62,11 @@
             <div class="control">
               <div class="mascotas" role="radiogroup" aria-label="Mascota">
                 <button class="opcion-mascota" role="radio" aria-checked="false"><span class="hueco"><i data-ic="cerrar"></i></span><span class="nombre">Ninguna</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-muestra.svg" alt=""><span class="nombre">Brote</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="tono-2" src="mascota-muestra.svg" alt=""><span class="nombre">Chispa</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="tono-3" src="mascota-muestra.svg" alt=""><span class="nombre">Nube</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="true" data-mueve data-propia><img class="tono-4" src="mascota-muestra.svg" alt=""><span class="nombre">Pancho</span><span class="anim">tuya</span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-brote.svg" alt=""><span class="nombre">Brote</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-chispa.svg" alt=""><span class="nombre">Chispa</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-nube.svg" alt=""><span class="nombre">Nube</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-tecla.svg" alt=""><span class="nombre">Tecla</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="true" data-mueve data-propia><img src="mascota-muestra.svg" alt=""><span class="nombre">Pancho</span><span class="anim">tuya</span></button>
                 <button class="opcion-mascota crear"><span class="hueco"><i data-ic="mas"></i></span><span class="nombre">Crear la mía</span><span class="anim"></span></button>
               </div>
               <div class="juntos" data-acciones>
@@ -96,11 +93,12 @@
     let reloj = null
     const empezar = () => {
       let i = 0
-      const uno = () => { img.src = 'mascota-muestra.svg#' + ANIM[i][0]; anim.textContent = ANIM[i][1]; i = (i + 1) % ANIM.length }
+      const archivo = img.getAttribute('src').split('#')[0]
+      const uno = () => { img.src = archivo + '#' + ANIM[i][0]; anim.textContent = ANIM[i][1]; i = (i + 1) % ANIM.length }
       uno()
       reloj = setInterval(uno, 1500)
     }
-    const parar = () => { clearInterval(reloj); img.src = 'mascota-muestra.svg'; anim.textContent = quieto }
+    const parar = () => { clearInterval(reloj); img.src = img.getAttribute('src').split('#')[0]; anim.textContent = quieto }
     b.addEventListener('mouseenter', empezar); b.addEventListener('focus', empezar)
     b.addEventListener('mouseleave', parar); b.addEventListener('blur', parar)
   }

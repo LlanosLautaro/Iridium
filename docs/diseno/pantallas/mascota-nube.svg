@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Nube, una de las mascotas de Iridium (modulos/mascotas/ux.md): Una nube con cachetes que flota de lado a lado; cuando duerme se achata.
+     Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con el final de la
+     dirección (mascota-nube.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15). Los colores del personaje son
+     del dibujo; lo que dice algo (el tilde, el aviso, los ojos sobre el fondo) usa las variables del tema con su reserva. -->
+<style>
+  .estado { display: none; }
+  .estado:target { display: inline; }
+  svg:not(:has(.estado:target)) #dormida { display: inline; }
+  .ojo { fill: var(--fondo, #000000); }
+  .trazo { fill: none; stroke: var(--texto-2, #a3a3a3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .trazo.cierra { stroke: var(--fondo, #000000); }
+  .bien { stroke: var(--bien, #4cc38a); }
+  .espera { fill: var(--espera, #ff9f1c); }
+  .mueve { transform-box: fill-box; transform-origin: 50% 100%; }
+
+  @keyframes flota { 50% { transform: translateY(-2px); } }
+  @keyframes respira { 50% { transform: scale(1.04, .96); } }
+  @keyframes salta { 0%, 100% { transform: translateY(0) scale(1.05, .95); } 40% { transform: translateY(-9px) scale(.96, 1.04); } 60% { transform: translateY(-9px); } }
+  @keyframes mira { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  @keyframes punto { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes dibuja { from { stroke-dashoffset: 24; } 70%, to { stroke-dashoffset: 0; } }
+  @keyframes titila { 50% { opacity: 0; } }
+  @keyframes inclina { 50% { transform: rotate(6deg) translateX(2px); } }
+  @keyframes sale { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(8px, -4px); opacity: 0; } }
+  @keyframes zeta { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5px, -8px); opacity: 0; } }
+  @keyframes brilla { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes late { 50% { transform: translateY(-3px); } }
+
+  #pensando > .mueve, #leyendo > .mueve, #escribiendo > .mueve, #consola > .mueve, #probando > .mueve, #delegando > .mueve { animation: flota 2.4s ease-in-out infinite; }
+  #pensando .p1 { animation: punto 1.2s infinite; }
+  #pensando .p2 { animation: punto 1.2s .2s infinite; }
+  #pensando .p3 { animation: punto 1.2s .4s infinite; }
+  #leyendo .ojos { animation: mira 1.6s ease-in-out infinite; }
+  #escribiendo .linea { stroke-dasharray: 24; animation: dibuja 1.4s ease-out infinite; }
+  #consola .cursor { animation: titila 1s steps(1) infinite; }
+  #probando .tilde { stroke-dasharray: 24; animation: dibuja 1.6s ease-out infinite; }
+  #afuera > .mueve { animation: inclina 2s ease-in-out infinite; }
+  #delegando .chico { transform-box: fill-box; animation: sale 2s ease-in infinite; }
+  #festeja > .mueve { animation: salta .9s ease-in-out infinite; }
+  #festeja .chispa { transform-box: fill-box; transform-origin: center; animation: brilla .9s infinite; }
+  #festeja .chispa.b { animation-delay: .45s; }
+  #espera > .mueve { animation: late 1.4s ease-in-out infinite; }
+  #dormida > .mueve { animation: respira 3.2s ease-in-out infinite; }
+  #dormida .z { transform-box: fill-box; animation: zeta 3.2s ease-out infinite; }
+  #dormida .z.b { animation-delay: 1.6s; }
+
+  .nube { fill: #d6e6ff; }
+  .acento, .cachete { fill: #8fb0ff; }
+  .cachete { opacity: .75; }
+  @keyframes deriva { 0%, 100% { transform: translate(-1.5px, 0); } 50% { transform: translate(1.5px, -2px); } }
+  #pensando > .mueve, #leyendo > .mueve, #escribiendo > .mueve, #consola > .mueve, #probando > .mueve, #delegando > .mueve { animation: deriva 3s ease-in-out infinite; }
+  #dormida > .mueve { animation-duration: 4s; }
+</style>
+
+<g class="estado" id="pensando">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="28" cy="41" r="2.6"/><circle class="ojo" cx="39" cy="41" r="2.6"/></g>
+  <circle class="acento p1" cx="48" cy="15" r="1.8"/><circle class="acento p2" cx="53" cy="10" r="2.2"/><circle class="acento p3" cx="59" cy="4.5" r="2.6"/>
+</g>
+
+<g class="estado" id="leyendo">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><g class="ojos"><circle class="ojo" cx="27" cy="43" r="2.6"/><circle class="ojo" cx="38" cy="43" r="2.6"/></g></g>
+  <path class="trazo" d="M48 5h10M48 10h12M48 15h7"/>
+</g>
+
+<g class="estado" id="escribiendo">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="27" cy="44" r="2.6"/><circle class="ojo" cx="38" cy="44" r="2.6"/></g>
+  <path class="trazo linea" d="M47 13c3-3 4 3 7 0s4 3 7 0"/>
+</g>
+
+<g class="estado" id="consola">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="27" cy="42" r="2.6"/><circle class="ojo" cx="38" cy="42" r="2.6"/></g>
+  <path class="trazo" d="M48 5l4 3-4 3"/><path class="trazo cursor" d="M55 13h6"/>
+</g>
+
+<g class="estado" id="probando">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="27" cy="42" r="2.6"/><circle class="ojo" cx="38" cy="42" r="2.6"/></g>
+  <path class="trazo bien tilde" d="M48 9l4 4 8-9"/>
+</g>
+
+<g class="estado" id="afuera">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="30" cy="42" r="2.6"/><circle class="ojo" cx="41" cy="42" r="2.6"/></g>
+  <path class="trazo" d="M49 11h10M56 8l3 3-3 3"/>
+</g>
+
+<g class="estado" id="delegando">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="30" cy="42" r="2.6"/><circle class="ojo" cx="41" cy="42" r="2.6"/></g>
+  <g class="chico"><g transform="translate(43 1) scale(.32)"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="27" cy="42" r="2.6"/><circle class="ojo" cx="38" cy="42" r="2.6"/></g></g>
+</g>
+
+<g class="estado" id="festeja">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><path class="trazo cierra" d="M24 43l3-3 3 3M35 43l3-3 3 3"/></g>
+  <path class="trazo chispa" d="M8 14v6M5 17h6"/><path class="trazo chispa b" d="M56 6v6M53 9h6"/>
+</g>
+
+<g class="estado" id="espera">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><circle class="ojo" cx="27" cy="42" r="3.25"/><circle class="ojo" cx="38" cy="42" r="3.25"/></g>
+  <circle class="espera" cx="54" cy="10" r="6"/><path class="trazo cierra" d="M54 7v3.5M54 13.2v.1"/>
+</g>
+
+<g class="estado" id="dormida">
+  <g class="mueve"><path class="nube" d="M18 54c-6 0-10-4-10-10 0-5 4-9 9-10 1-8 7-13 15-13 7 0 12 4 14 10 6 0 10 5 10 11 0 7-4 12-10 12z"/><circle class="cachete" cx="21" cy="47" r="2.4"/><circle class="cachete" cx="44" cy="47" r="2.4"/><path class="trazo cierra" d="M24 42q3 2 6 0M35 42q3 2 6 0"/></g>
+  <path class="trazo z" d="M46 13h5l-5 5h5"/><path class="trazo z b" d="M51 5h4l-4 4h4"/>
+</g>
+</svg>

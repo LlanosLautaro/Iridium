@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Tecla, una de las mascotas de Iridium (modulos/mascotas/ux.md): Una tecla con cara que se aprieta sola cuando escribe o usa la consola.
+     Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con el final de la
+     dirección (mascota-tecla.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15). Los colores del personaje son
+     del dibujo; lo que dice algo (el tilde, el aviso, los ojos sobre el fondo) usa las variables del tema con su reserva. -->
+<style>
+  .estado { display: none; }
+  .estado:target { display: inline; }
+  svg:not(:has(.estado:target)) #dormida { display: inline; }
+  .ojo { fill: var(--fondo, #000000); }
+  .trazo { fill: none; stroke: var(--texto-2, #a3a3a3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .trazo.cierra { stroke: var(--fondo, #000000); }
+  .bien { stroke: var(--bien, #4cc38a); }
+  .espera { fill: var(--espera, #ff9f1c); }
+  .mueve { transform-box: fill-box; transform-origin: 50% 100%; }
+
+  @keyframes flota { 50% { transform: translateY(-2px); } }
+  @keyframes respira { 50% { transform: scale(1.04, .96); } }
+  @keyframes salta { 0%, 100% { transform: translateY(0) scale(1.05, .95); } 40% { transform: translateY(-9px) scale(.96, 1.04); } 60% { transform: translateY(-9px); } }
+  @keyframes mira { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  @keyframes punto { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes dibuja { from { stroke-dashoffset: 24; } 70%, to { stroke-dashoffset: 0; } }
+  @keyframes titila { 50% { opacity: 0; } }
+  @keyframes inclina { 50% { transform: rotate(6deg) translateX(2px); } }
+  @keyframes sale { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(8px, -4px); opacity: 0; } }
+  @keyframes zeta { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5px, -8px); opacity: 0; } }
+  @keyframes brilla { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes late { 50% { transform: translateY(-3px); } }
+
+  #pensando > .mueve, #leyendo > .mueve, #escribiendo > .mueve, #consola > .mueve, #probando > .mueve, #delegando > .mueve { animation: flota 2.4s ease-in-out infinite; }
+  #pensando .p1 { animation: punto 1.2s infinite; }
+  #pensando .p2 { animation: punto 1.2s .2s infinite; }
+  #pensando .p3 { animation: punto 1.2s .4s infinite; }
+  #leyendo .ojos { animation: mira 1.6s ease-in-out infinite; }
+  #escribiendo .linea { stroke-dasharray: 24; animation: dibuja 1.4s ease-out infinite; }
+  #consola .cursor { animation: titila 1s steps(1) infinite; }
+  #probando .tilde { stroke-dasharray: 24; animation: dibuja 1.6s ease-out infinite; }
+  #afuera > .mueve { animation: inclina 2s ease-in-out infinite; }
+  #delegando .chico { transform-box: fill-box; animation: sale 2s ease-in infinite; }
+  #festeja > .mueve { animation: salta .9s ease-in-out infinite; }
+  #festeja .chispa { transform-box: fill-box; transform-origin: center; animation: brilla .9s infinite; }
+  #festeja .chispa.b { animation-delay: .45s; }
+  #espera > .mueve { animation: late 1.4s ease-in-out infinite; }
+  #dormida > .mueve { animation: respira 3.2s ease-in-out infinite; }
+  #dormida .z { transform-box: fill-box; animation: zeta 3.2s ease-out infinite; }
+  #dormida .z.b { animation-delay: 1.6s; }
+
+  .base { fill: #7d62d9; }
+  .tapa, .acento { fill: #c3afff; }
+  .pulsa { transform-box: view-box; }
+  @keyframes pulsa { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  #escribiendo .pulsa { animation: pulsa .5s ease-in-out infinite; }
+  #consola .pulsa { animation: pulsa .8s ease-in-out infinite; }
+  #festeja .pulsa { animation: pulsa .45s ease-in-out infinite; }
+</style>
+
+<g class="estado" id="pensando">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="28" cy="36" r="2.6"/><circle class="ojo" cx="38" cy="36" r="2.6"/></g></g>
+  <circle class="acento p1" cx="49" cy="15" r="1.8"/><circle class="acento p2" cx="54" cy="10" r="2.2"/><circle class="acento p3" cx="60" cy="4.5" r="2.6"/>
+</g>
+
+<g class="estado" id="leyendo">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><g class="ojos"><circle class="ojo" cx="27" cy="38" r="2.6"/><circle class="ojo" cx="37" cy="38" r="2.6"/></g></g></g>
+  <path class="trazo" d="M49 5h10M49 10h12M49 15h7"/>
+</g>
+
+<g class="estado" id="escribiendo">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="27" cy="39" r="2.6"/><circle class="ojo" cx="37" cy="39" r="2.6"/></g></g>
+  <path class="trazo linea" d="M48 13c3-3 4 3 7 0s4 3 7 0"/>
+</g>
+
+<g class="estado" id="consola">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="27" cy="37" r="2.6"/><circle class="ojo" cx="37" cy="37" r="2.6"/></g></g>
+  <path class="trazo" d="M49 5l4 3-4 3"/><path class="trazo cursor" d="M56 13h6"/>
+</g>
+
+<g class="estado" id="probando">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="27" cy="37" r="2.6"/><circle class="ojo" cx="37" cy="37" r="2.6"/></g></g>
+  <path class="trazo bien tilde" d="M49 9l4 4 8-9"/>
+</g>
+
+<g class="estado" id="afuera">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="30" cy="37" r="2.6"/><circle class="ojo" cx="40" cy="37" r="2.6"/></g></g>
+  <path class="trazo" d="M50 11h10M57 8l3 3-3 3"/>
+</g>
+
+<g class="estado" id="delegando">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="30" cy="37" r="2.6"/><circle class="ojo" cx="40" cy="37" r="2.6"/></g></g>
+  <g class="chico"><g transform="translate(44 1) scale(.32)"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="27" cy="37" r="2.6"/><circle class="ojo" cx="37" cy="37" r="2.6"/></g></g></g>
+</g>
+
+<g class="estado" id="festeja">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><path class="trazo cierra" d="M24 38l3-3 3 3M34 38l3-3 3 3"/></g></g>
+  <path class="trazo chispa" d="M8 14v6M5 17h6"/><path class="trazo chispa b" d="M57 6v6M54 9h6"/>
+</g>
+
+<g class="estado" id="espera">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><circle class="ojo" cx="27" cy="37" r="3.25"/><circle class="ojo" cx="37" cy="37" r="3.25"/></g></g>
+  <circle class="espera" cx="55" cy="10" r="6"/><path class="trazo cierra" d="M55 7v3.5M55 13.2v.1"/>
+</g>
+
+<g class="estado" id="dormida">
+  <g class="mueve"><rect class="base" x="12" y="24" width="40" height="34" rx="7"/><g class="pulsa"><rect class="tapa" x="16" y="26" width="32" height="25" rx="5"/><path class="trazo cierra" d="M24 37q3 2 6 0M34 37q3 2 6 0"/></g></g>
+  <path class="trazo z" d="M47 13h5l-5 5h5"/><path class="trazo z b" d="M52 5h4l-4 4h4"/>
+</g>
+</svg>

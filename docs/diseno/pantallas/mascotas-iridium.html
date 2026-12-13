@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Las mascotas de Iridium</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* Una hoja para elegir: las cuatro de Iridium a su tamaño real en el chat (32 px) y, de la que se toca, las diez animaciones
+     a 72 px como en la vista previa de Crear la mía (MS-W3). No es una pantalla de la app. */
+  .hoja { max-width: 980px; margin: 0 auto; padding: var(--esp-6) var(--esp-5); }
+  .hoja h1 { font: var(--estilo-titulo); margin: 0; }
+  .hoja .bajada { font: var(--estilo-cuerpo); color: var(--texto-2); margin: var(--esp-2) 0 var(--esp-5); }
+  .hoja h2 { font: var(--estilo-rotulo); color: var(--texto-3); margin: var(--esp-6) 0 var(--esp-3); }
+
+  .chat-cuatro { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-3); }
+  .en-chat { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: none; color: var(--texto); font: var(--estilo-cuerpo); cursor: pointer; text-align: left; }
+  .en-chat:hover { background: var(--hover); }
+  .en-chat:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .en-chat[aria-pressed="true"] { border-color: var(--borde-control); }
+  .en-chat img { width: 32px; height: 32px; flex: none; }
+  .en-chat .nombre { display: block; }
+  .en-chat .paso { display: block; font-size: var(--tam-chico); color: var(--texto-2); }
+  .tamanos { display: flex; align-items: flex-end; gap: var(--esp-5); margin-top: var(--esp-4); color: var(--texto-3); font: var(--estilo-meta); }
+  .tamanos figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); }
+
+  .elegida { display: flex; align-items: baseline; gap: var(--esp-3); }
+  .elegida .frase { color: var(--texto-2); font: var(--estilo-cuerpo); }
+  .animaciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--esp-3); margin-top: var(--esp-3); }
+  .animacion { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-3) var(--esp-2); border: 1px solid var(--borde-suave); border-radius: var(--radio-bloque); text-align: center; }
+  .animacion img { width: 72px; height: 72px; }
+  .animacion .cuando { font: var(--estilo-meta); color: var(--texto-3); }
+  .pie { margin-top: var(--esp-4); font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="sin-marco">
+<main class="hoja">
+  <h1>Las mascotas de Iridium</h1>
+  <p class="bajada">Cuatro para elegir; las que no quieras no entran. Arriba, a su tamaño real en el chat, recorriendo las diez animaciones; abajo, todas las animaciones de la que toques.</p>
+
+  <h2>En el chat, a 32 px</h2>
+  <div class="chat-cuatro" data-chat></div>
+  <div class="tamanos" data-tamanos></div>
+
+  <h2>Sus diez animaciones, a 72 px</h2>
+  <div class="elegida"><strong data-nombre></strong><span class="frase" data-frase></span></div>
+  <div class="animaciones" data-animaciones></div>
+  <p class="pie">Cada dibujo es un solo archivo con sus diez animaciones, como el de Crear la mía; Iridium agrega los colores del tema y el «menos movimiento» al mostrarlo.</p>
+</main>
+<script src="../piezas.js"></script>
+<script>
+  const MASCOTAS = [
+    ['brote', 'Brote', 'Una semilla con dos hojas que se mecen mientras trabaja y se caen cuando duerme.'],
+    ['chispa', 'Chispa', 'Una llamita que se aviva mientras trabaja y queda en brasa cuando duerme.'],
+    ['nube', 'Nube', 'Una nube con cachetes que flota de lado a lado; cuando duerme se achata.'],
+    ['tecla', 'Tecla', 'Una tecla con cara que se aprieta sola cuando escribe o usa la consola.'],
+  ]
+  // Las diez, con los pasos que las disparan (propuesta.md › Lo que hace la mascota).
+  const ANIM = [
+    ['pensando', 'Pensando', 'razona o responde'],
+    ['leyendo', 'Leyendo', 'lee, busca, mira Git'],
+    ['escribiendo', 'Escribiendo', 'edita, anota'],
+    ['consola', 'En la consola', 'comandos, instala, arma'],
+    ['probando', 'Probando', 'pruebas, revisa'],
+    ['afuera', 'Afuera', 'navegador, PC, skills'],
+    ['delegando', 'Delegando', 'lanza un agente'],
+    ['festeja', 'Festeja', 'guarda en Git, termina'],
+    ['espera', 'Te espera', 'te deja una pregunta'],
+    ['dormida', 'Dormida', 'nadie trabaja'],
+  ]
+  const archivo = (id) => 'mascota-' + id + '.svg'
+  // Las imágenes llevan qué mascota y qué animación; la dirección se arma acá.
+  const dibujar = (caja) => {
+    for (const img of caja.querySelectorAll('img[data-mascota]')) img.src = archivo(img.dataset.mascota) + (img.dataset.anim ? '#' + img.dataset.anim : '')
+  }
+  const chat = document.querySelector('[data-chat]')
+  chat.innerHTML = MASCOTAS.map(([id, nombre], i) =>
+    `<button class="en-chat" aria-pressed="${i === 0}" data-id="${id}"><img alt="" data-mascota="${id}" data-anim="pensando"><span><span class="nombre">${nombre}</span><span class="paso">Pensando</span></span></button>`).join('')
+  dibujar(chat)
+
+  // Las cuatro recorren juntas las diez animaciones, como cambiaría la línea de lo que hace la IA.
+  let paso = 0
+  setInterval(() => {
+    paso = (paso + 1) % ANIM.length
+    for (const b of chat.querySelectorAll('.en-chat')) {
+      b.querySelector('img').dataset.anim = ANIM[paso][0]
+      b.querySelector('.paso').textContent = ANIM[paso][1]
+    }
+    dibujar(chat)
+  }, 2500)
+
+  const elegir = (id) => {
+    const [, nombre, frase] = MASCOTAS.find((m) => m[0] === id)
+    document.querySelector('[data-nombre]').textContent = nombre
+    document.querySelector('[data-frase]').textContent = frase
+    document.querySelector('[data-animaciones]').innerHTML = ANIM.map(([a, n, cuando]) =>
+      `<div class="animacion"><img alt="" data-mascota="${id}" data-anim="${a}"><span>${n}</span><span class="cuando">${cuando}</span></div>`).join('')
+    document.querySelector('[data-tamanos]').innerHTML = [32, 48, 72].map((t) =>
+      `<figure><img alt="" data-mascota="${id}" width="${t}" height="${t}"><figcaption>${nombre} a ${t} px</figcaption></figure>`).join('')
+    dibujar(document)
+    for (const b of chat.querySelectorAll('.en-chat')) b.setAttribute('aria-pressed', String(b.dataset.id === id))
+  }
+  for (const b of chat.querySelectorAll('.en-chat')) b.addEventListener('click', () => elegir(b.dataset.id))
+  elegir('brote')
+</script>
+</body>
+</html>

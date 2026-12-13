@@ -2,7 +2,7 @@
 
 **Fecha:** 2026-12-13
 > Usa los principios de interacción y el design system generales (`04-ux.md`, `06-ui.md`). Alcance: `definicion.md` (D-336, D-337); cómo se muestra y se anima: `investigacion.md` (S-15).
-> Las maquetas usan una mascota de muestra (`diseno/pantallas/mascota-muestra.svg`), no una de las de Iridium: esas se dibujan en el paso que sigue.
+> Las de Iridium están dibujadas en `diseno/pantallas/mascota-brote.svg`, `mascota-chispa.svg`, `mascota-nube.svg` y `mascota-tecla.svg`, y se ven juntas en `diseno/pantallas/mascotas-iridium.html`; Ajustes ya las usa. La mascota de muestra (`mascota-muestra.svg`) queda como la tuya de ejemplo (Pancho).
 
 ## Puntos de entrada y salida
 - **La mascota se ve sola:** desde que se elige una, aparece en toda conversación de Iridium (la de cada proyecto, la general, la de Skills y las de las carpetas Tema y de mascotas), en el lugar de la ruedita de «Trabajando». No hay que abrir nada.
@@ -228,6 +228,9 @@ Lo decidido acá sin preguntar, para el repaso de la UX con las mascotas de Irid
 - **Ninguna** es una opción más en lugar de un interruptor aparte: una sola elección.
 - **Usar esta mascota** es explícito en la vista previa: crear una no cambia la del chat hasta que la elijas.
 - Lo que no es dibujo **no se muestra en ningún lado** (ni en la vista previa) hasta que la IA lo saque.
+- **Cuatro de Iridium** (Brote, Chispa, Nube y Tecla), con caracteres bien distintos; con las cuatro, en Ajustes las tuyas bajan a un segundo renglón.
+- En las de Iridium, **los colores del personaje son del dibujo** (no cambian con el acento); lo que dice algo usa los del tema: el tilde de Probando en el verde de lo que funciona, el aviso de Te espera en el naranja de lo que espera.
+- Lo que acompaña a cada animación (los puntos de Pensando, las líneas de Leyendo, el «>_» de la consola, el tilde, la flecha, la copia chica que sale al delegar, las chispas, el «!» y las «z») es **el mismo en las cuatro**, para que una animación se reconozca igual con cualquier mascota.
 
 ## Para el diseño técnico
 - Qué animación va sale del nombre del paso que Iridium ya muestra (T-141) con la tabla de `propuesta.md`; «Te espera» necesita saber que el turno dejó una pregunta nueva, y salir de ahí al responderla.
