@@ -51,3 +51,19 @@ Pasale esto, completado solo con los criterios (copiados tal cual de donde los e
 2. **La prueba** (`Q-n` de tipo prueba) lleva debajo del `Contexto:` la línea ``Comprobado: `evidencia/<ID>.md` `` (con el conector, el campo `comprobado` de `anotar_pregunta`). Sus casillas son solo lo `[-]` y lo que marcaste *(tu ojo)* o *(tu mundo)*: nada de lo que ya está `[x]`. Si no queda nada para el usuario, no hay prueba: la iteración cierra con el informe.
 3. **El log** de la iteración nombra el informe.
 4. El informe y sus capturas se commitean con la iteración: son la evidencia de lo que se entregó.
+
+## Las pruebas que ya esperaban
+
+Las pruebas escritas antes del evaluador, o sin él, se le pasan juntas una vez, cuando lo pide la novedad del framework o el usuario (D-347). Así al usuario le queda solo lo que es suyo.
+
+1. **Qué entra:** cada `Q-n` de tipo prueba de «Preguntas abiertas», en `estado.md` y en los `estado.md` de los frentes, también las `provisional`. Una que ya tiene `Comprobado:` entra solo con sus casillas.
+2. **Lo que se separa antes:** no van al evaluador, y quedan como están, las casillas que piden el ojo o el gusto del usuario (¿se entiende?, ¿te gusta?), su mundo (su celular, su cuenta, otra PC, publicar o pagar a su nombre) o algo que las reglas del proyecto (`AGENTS.md`, `perfil-proyecto.md`) no dejan hacer a la IA. Una prueba que es toda del usuario no se toca.
+3. **Una sola recorrida:** un evaluador nuevo para todas las pruebas del proyecto, con el pedido de arriba. Sus criterios son las casillas que quedan, copiadas tal cual y agrupadas por su `Q-n`; el `<ID>` de cada informe es su `Q-n` (`docs/evidencia/Q-466.md`, sus capturas en `docs/evidencia/Q-466/`): decíselo en el pedido junto con los criterios. Comprueba con el código de hoy, como lo abren las pruebas automáticas, no con la versión instalada. El `**Gasto:**` de la recorrida va en cada informe, igual, con las pruebas que cubrió: `90 mil tokens en 14 min (una recorrida para Q-466, Q-474 y Q-478)`.
+4. **Después, por cada prueba:**
+   - `[x]`: la casilla sale de la prueba, que suma ``Comprobado: `evidencia/Q-n.md` ``.
+   - `[ ]`: en esta pasada no se arregla. Va a un `T-n` `pendiente` de su frente, con la `Q-n` en su `Origen:` y lo que pasó, y la casilla sale de la prueba: el usuario no tiene que encontrar lo que ya se sabe roto; cuando el `T-n` se haga, lleva su propia prueba.
+   - `[-]`: queda en la prueba.
+   - **Sin casillas, se cierra:** sale de «Preguntas abiertas» y lo que esperaba (el paso de la ruta, la iteración, el frente, el `T-n`) se cierra como si el usuario la hubiera aprobado, con una línea en su log: `Q-466 cerrada por el evaluador el AAAA-MM-DD (evidencia/Q-466.md)`.
+5. **Lo que se cuenta:** una línea en «En qué estamos ahora» con cuántas se cerraron, cuántas quedan (y por qué son del usuario) y qué falló, con sus `T-n`; y lo mismo en el Próximo paso, donde se nombran las pruebas que esperan.
+
+Sin forma de abrir la app sin ocupar la pantalla del usuario (no tiene pruebas automáticas que la abran), no hay recorrida: decilo y las pruebas quedan como están.

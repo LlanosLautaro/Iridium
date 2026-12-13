@@ -269,6 +269,7 @@
 | D-344 | 2026-12-13 | Agentes | 10 | El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA | vigente |
 | D-345 | 2026-12-13 | Tienda | Tienda — 7. Construcción (T-237, T-257) | En un APK, un nombre de proyecto en el código solo avisa | vigente |
 | D-346 | 2026-12-13 | OpenAI | 10 (T-264) | La consola de la PC de Codex, al día con su app de escritorio y con su propio ayudante | vigente |
+| D-347 | 2026-12-13 | Biblioteca | 10 | Las pruebas que esperan pasan una vez por el evaluador, en todos los proyectos | vigente |
 
 ---
 
@@ -5970,3 +5971,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Anda sola después de cada actualización de la app de Codex, sin que el usuario haga nada ni tenga esa app abierta, y no escribe en la configuración de otro programa. Probado con el Codex real: vio las apps abiertas y esperó su turno de la PC.
 
 **Consecuencias:** Depende de dónde guarda la app de escritorio de Codex su consola (`app\resources\cua_node\bin`), de su registro en Windows y de las variables de la librería de la PC (`SKY_CUA_NATIVE_PIPE`): si OpenAI las cambia, la consola vuelve a no arrancar, y lo marca `spikes/S-15-pc-codex/cadena.test.ts`. Código: `infra/codex-escritorio.ts` y `motor/codex.ts` › `consolasDeSesion`.
+
+## D-347 — Las pruebas que esperan pasan una vez por el evaluador, en todos los proyectos
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Pedido del usuario del 2026-12-13: las pruebas se acumulan en todos los proyectos (en Iridium, trece) y casi todas se escribieron antes del evaluador aparte (D-341). Quiere una pasada que las limpie de una vez; las que son solo suyas (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA) pueden quedar.
+
+**Opciones consideradas:**
+1. Novedad del framework (elegida): llega sola a todos los proyectos, el enjambre ya la sabe tomar y no hace falta código nuevo
+2. Un botón nuevo en Iridium («Limpiar pruebas»): más visible, pero es código nuevo con su UX, y hace lo mismo
+3. Hacerlo yo desde un chat, proyecto por proyecto: toca otros proyectos desde Iridium, que no se hace (AGENTS.md)
+
+**Decisión:** Una novedad del framework (2026-12-13, «Las pruebas que esperan pasan por el evaluador») y una sección nueva en `referencias/evaluador.md` › Las pruebas que ya esperaban. Cada proyecto, al ponerse al día (a mano o con el avance solo y el enjambre, que ya lo toman), separa las casillas que son del usuario y pasa las demás por un solo evaluador nuevo, con un informe por prueba (`docs/evidencia/Q-n.md`). Lo comprobado sale de la prueba; una prueba sin casillas se cierra como aprobada y cierra lo que esperaba; lo que falla no se arregla en la pasada: pasa a un T-n pendiente de su frente y sale de la prueba (vuelve como prueba nueva cuando se arregle).
+
+**Motivo:** El mecanismo de novedades ya recorre todos los proyectos, cada uno en su propio chat y con sus propias reglas, y el avance solo lo toma mientras el usuario no está. Una sola recorrida por proyecto (no una por prueba) mantiene el gasto acotado. Que lo que falla salga de la prueba evita pedirle al usuario que encuentre algo que ya se sabe roto.
+
+**Consecuencias:** Llega a los otros proyectos con la próxima versión de Iridium (también a este, que la verá como novedad). La pasada puede ser grande en un proyecto con muchas pruebas: el avance solo la cuenta como «Ponerse al día» chico. Si el evaluador cierra algo que al usuario no le anda, lo reabre con una respuesta o un comentario como siempre.

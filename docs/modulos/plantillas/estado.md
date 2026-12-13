@@ -79,6 +79,7 @@
 - [x] Que lo que sabe Iridium llegue igual a cualquier IA, Claude o Codex: repasar qué le falta todavía a Codex (T-176, PL-I8, D-306)
   - [x] Probar que Codex sabe lo mismo que Claude (Q-441)
 - [x] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, PL-I9)
+- [x] Una pasada del evaluador por las pruebas que esperan, en todos los proyectos: la sección en `evaluador.md` y su novedad (D-347)
 - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; va con el diseño de Iridium, T-218, cuando lo arranques)
 - [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
@@ -244,6 +245,9 @@
 
 **Pruebas:** `tests/t259-ux-maquetas.test.ts` (las pantallas y sus maquetas, sin contar un bloque de código; la dirección con o sin tilde; bien escrita sin avisos; sin maqueta, la que no está y la dirección que falta; sin pantallas no pide la dirección; sin la novedad o con el hito 4 hecho, nada; lo que dicen las referencias; la novedad) y `or-novedades` con la nueva. Vitest entero: 2328 en verde; las dos de tiempo (GitHub y la ventanita de actualizar) fallaron con la suite cargada y pasan solas. Typecheck sin errores, Biome sin avisos en lo tocado, `iridium-control` sin nada mal escrito.
 
+### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
+Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
+
 ## Próximo paso
-La UX en maquetas vivas desde el hito 4 está en el framework (PL-I9, D-340). Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
+La pasada del evaluador por las pruebas que esperan está en el framework (D-347), como novedad. Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
 **Leer antes:** `decisiones.md` › D-305 y D-340.
