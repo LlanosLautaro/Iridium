@@ -291,6 +291,7 @@ const api: ApiIridium = {
     ipcRenderer.invoke(CANALES.quedarmeConVersion, ruta, maqueta, version),
   elegirDireccion: (ruta, archivo) => ipcRenderer.invoke(CANALES.elegirDireccion, ruta, archivo),
   descartarDireccion: (ruta, archivo) => ipcRenderer.invoke(CANALES.descartarDireccion, ruta, archivo),
+  recuperarDePapelera: (ruta, id) => ipcRenderer.invoke(CANALES.recuperarDePapelera, ruta, id),
   alCambiarDiseno: (f) => escuchar<CambioDiseno>(CANALES.disenoCambio, f),
   alEscapeDiseno: (f) => escuchar<null>(CANALES.disenoEscape, () => f()),
   alFlechaDiseno: (f) => escuchar<1 | -1>(CANALES.disenoFlecha, f),

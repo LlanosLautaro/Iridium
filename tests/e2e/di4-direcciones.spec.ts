@@ -29,6 +29,14 @@ const estado =
 const AZUL = 'rgb(5, 7, 13)'
 const NEGRO = 'rgb(0, 0, 0)'
 
+/** Lo que hay en la papelera de Diseño (T-260), en los datos de Iridium: de dónde salió cada cosa. */
+async function enPapelera(): Promise<string[]> {
+  const t = await readFile(join(datos, 'papelera-diseno', 'indice.json'), 'utf8').catch(
+    () => '{"entradas":[]}',
+  )
+  return (JSON.parse(t) as { entradas: { archivo: string }[] }).entradas.map((e) => e.archivo).sort()
+}
+
 async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
@@ -182,7 +190,7 @@ test('una guardada sobre todo el lienzo y la grande, Hoy · Dirección · Lado a
   expect(await readFile(alfa('tokens.css'), 'utf8')).toBe(azul)
   const anterior = await readFile(alfa('direcciones', `anterior-${hoy()}.css`), 'utf8')
   expect(anterior).toContain(tokensHoy)
-  expect((await readdir(papelera)).map((n) => n.replace(/^\d+-/, ''))).toEqual(['azul-apagado.css'])
+  expect(await enPapelera()).toEqual(['direcciones/azul-apagado.css'])
   // Ya sin dirección puesta, el lienzo es azul: son sus tokens.
   await expect.poll(() => fondoMini(win, false), { timeout: 10_000 }).toBe(AZUL)
   // Y la de antes se ofrece para volver.
@@ -193,7 +201,7 @@ test('una guardada sobre todo el lienzo y la grande, Hoy · Dirección · Lado a
   await app.close()
 })
 
-test('Descartar: su archivo va a la papelera y el lienzo queda como está', async () => {
+test('Descartar: va a la papelera de Diseño, el lienzo queda como está y se recupera', async () => {
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win)
   await diseno.getByRole('button', { name: 'Probar una dirección' }).click()
@@ -202,9 +210,18 @@ test('Descartar: su archivo va a la papelera y el lienzo queda como está', asyn
   await linea.getByRole('button', { name: 'Descartar' }).click()
   await expect(diseno.getByText('Descartada «azul apagado»')).toBeVisible()
   await expect(linea).toHaveCount(0)
-  expect((await readdir(papelera)).map((n) => n.replace(/^\d+-/, ''))).toEqual(['azul-apagado.css'])
+  expect(await enPapelera()).toEqual(['direcciones/azul-apagado.css'])
   expect(await readdir(alfa('direcciones'))).toEqual([])
   await expect.poll(() => fondoMini(win, false), { timeout: 10_000 }).toBe(NEGRO)
+  // Recuperarla (T-260): vuelve a las guardadas.
+  await diseno.getByRole('button', { name: 'Papelera · 1' }).click()
+  const fila = win.getByRole('menuitem', { name: /azul apagado/ })
+  await expect(fila).toContainText('se borra en 30 días')
+  await fila.click()
+  await expect(diseno.getByText('Recuperada «azul apagado»')).toBeVisible()
+  await expect(diseno.getByText('Descartada «azul apagado»')).toHaveCount(0)
+  expect(await readdir(alfa('direcciones'))).toEqual(['azul-apagado.css'])
+  await expect(diseno.getByRole('button', { name: /^Papelera/ })).toHaveCount(0)
   await app.close()
 })
 

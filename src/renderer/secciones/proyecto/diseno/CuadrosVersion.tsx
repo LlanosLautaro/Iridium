@@ -37,8 +37,8 @@ export function ConfirmarQuedarme({
         <h2 id="di-quedarme-t">{letra ? `Quedarme con la versión ${letra}` : 'Quedarme con la de hoy'}</h2>
         <p id="di-quedarme-d">
           {letra
-            ? `La versión ${letra} pasa a ser la maqueta «${nombre}». La de antes${otras === 0 ? '' : otras === 1 ? ' y la otra versión' : ` y las otras ${otras} versiones`} van a la papelera de Windows, de donde se pueden recuperar.`
-            : `La maqueta «${nombre}» queda como está y ${cuantas === 1 ? 'su versión va' : `sus ${cuantas} versiones van`} a la papelera de Windows, de donde se pueden recuperar.`}
+            ? `La versión ${letra} pasa a ser la maqueta «${nombre}». La de antes${otras === 0 ? '' : otras === 1 ? ' y la otra versión' : ` y las otras ${otras} versiones`} van a la papelera de Diseño, de donde se recuperan durante un mes.`
+            : `La maqueta «${nombre}» queda como está y ${cuantas === 1 ? 'su versión va' : `sus ${cuantas} versiones van`} a la papelera de Diseño, de donde se recuperan durante un mes.`}
         </p>
         <div className="pie">
           <button ref={primero} type="button" className="boton sin-fondo" onClick={cerrar}>

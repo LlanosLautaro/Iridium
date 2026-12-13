@@ -153,7 +153,10 @@ export function Probando({
           type="button"
           className="boton sin-fondo chico"
           disabled={trabajando}
-          title={ocupado ?? 'Su archivo va a la papelera y las maquetas quedan como están'}
+          title={
+            ocupado ??
+            'Va a la papelera de Diseño (se recupera durante un mes) y las maquetas quedan como están'
+          }
           onClick={descartar}
         >
           Descartar

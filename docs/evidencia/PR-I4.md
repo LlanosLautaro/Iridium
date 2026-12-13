@@ -2,6 +2,7 @@
 **Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
 **Fecha:** 2026-12-13
 **Cómo:** la app armada en `out/` abierta con Playwright y el motor falso (ventana oculta), con una spec temporal propia y un proyecto de muestra con tres pruebas: informe de otra IA (5 criterios, 3 capturas), informe de la misma IA, y un `Comprobado:` a un informe que no existe
+**Gasto:** sin medir (de antes de que el informe lo anotara)
 
 - [x] Una prueba con `Comprobado:` muestra en su tarjeta, sin abrir «Mostrar detalles», «Lo comprobó otra IA» y «3 de 5» — `evidencia/PR-I4/tarjeta.png`
 - [x] Cada criterio aparece con su marca (✓, ✕, ·) y el que falla y el que no se pudo dicen su porqué — `evidencia/PR-I4/tarjeta.png`

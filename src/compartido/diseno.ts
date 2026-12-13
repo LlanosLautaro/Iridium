@@ -44,6 +44,24 @@ export interface DireccionVista {
   problema: string | null
 }
 
+/** Algo en la papelera de Diseño (T-260): sale de `docs/diseno/`, se recupera durante un mes y después se borra solo. */
+export interface EnPapelera {
+  id: string
+  /** Una maqueta de antes, una versión que no se eligió o una dirección. */
+  tipo: 'maqueta' | 'version' | 'direccion'
+  /** De dónde salió, relativo a `docs/diseno/`. */
+  archivo: string
+  nombre: string
+  /** La frase con que se pidió (una versión, una dirección), o null. */
+  frase: string | null
+  /** Cuándo entró (ISO). */
+  fecha: string
+  /** Cuándo se borra sola (ISO). */
+  seBorraEl: string
+  /** Los días que le quedan. */
+  dias: number
+}
+
 export interface GrupoMaquetas {
   seccion: string
   maquetas: MaquetaVista[]
@@ -108,6 +126,8 @@ export type VistaDiseno =
       problemaIndice: string | null
       /** Las direcciones guardadas en `direcciones/`, en orden. */
       direcciones: DireccionVista[]
+      /** Lo que está en la papelera de Diseño (T-260), lo más nuevo primero. */
+      papelera: EnPapelera[]
     }
 
 /**

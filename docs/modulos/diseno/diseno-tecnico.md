@@ -139,12 +139,18 @@ Todos quedan citados en la conversación del proyecto, sin mandar (D-196): `cita
 «Con código» es que el proyecto tenga archivos fuera de `docs/` además de la ficha, su ícono, el `CLAUDE.md` y los de Git.
 
 ## Lo que Iridium escribe en `docs/diseno/` (DI-I4)
-Sin la IA, con escritura atómica; lo que se borra va a la papelera de Windows (como Eliminar, D-090). Git deshace todo lo demás.
-- **Quedarme con esta:** la versión elegida reemplaza a la maqueta, con sus enlaces reescritos para `pantallas/` y sin su `<meta name="descripcion">`; la maqueta de antes y la carpeta `versiones/<maqueta>/` van a la papelera, así nada se pierde en un proyecto sin Git (si la elegida es la de hoy, solo va la carpeta).
+Sin la IA, con escritura atómica; lo que se saca va a la papelera de Diseño (› La papelera, T-260, D-343). Git deshace todo lo demás.
+- **Quedarme con esta:** la versión elegida reemplaza a la maqueta, con sus enlaces reescritos para `pantallas/` y sin su `<meta name="descripcion">`; la maqueta de antes y cada versión no elegida van a la papelera, de a una, y la carpeta `versiones/<maqueta>/` vacía se quita, así nada se pierde en un proyecto sin Git (si la elegida es la de hoy, solo van las versiones).
 - **Guardar para después:** nada; las versiones quedan.
 - **Elegir una dirección:** `tokens.css` pasa a `direcciones/anterior-AAAA-MM-DD.css` (con `-2`, `-3` si ya hay una ese día), con la frase «La de antes de elegir «…» (fecha)», y la dirección pasa a ser `tokens.css` (sin esa frase, si la tenía); su archivo va a la papelera. Se puede volver eligiendo la anterior. Una dirección con otras variables que `tokens.css` no se puede elegir (la línea dice qué le falta).
 - **Descartar una dirección:** su archivo va a la papelera, sin cuadro (no cambia ninguna maqueta).
 - Elegir y Descartar no se pueden con la IA del proyecto trabajando.
+
+### La papelera (T-260, D-343)
+- **Dónde:** en los datos de Iridium, `papelera-diseno/`: cada archivo como `<id>.html` o `<id>.css` y `indice.json` con su proyecto, de dónde salió (relativo a `docs/diseno/`), qué es (maqueta de antes, versión, dirección), su nombre, su frase y cuándo entró. Fuera del proyecto: no entra a Git ni la lee el control. `infra/diseno/papelera.ts`; lo puro (qué es, cuándo vence, adónde vuelve), en `core/diseno/papelera.ts`.
+- **Un mes:** lo que cumple 30 días se borra para siempre al arrancar Iridium y cada vez que se abre Diseño.
+- **Verla y recuperar:** «Papelera · N» en la cabecera de Pantallas (solo si hay algo) abre el Menú con cada cosa, qué es, su frase y cuántos días le quedan; un clic la recupera (no con la IA del proyecto trabajando). Vuelve a su lugar; si está ocupado, una dirección con otro nombre (`-2`), una versión con la primera letra libre y la maqueta de antes como una versión de la de hoy, con sus enlaces reescritos y la frase «La de antes, recuperada de la papelera (fecha)», para mirarlas lado a lado. Una versión cuya maqueta ya no está no vuelve.
+- **Lo que entra solo** (lo que no se usa), lo decide Q-495; hoy entra solo lo que sacan los botones.
 
 ## Sistema (DS-13)
 `core/diseno/tokens.ts` lee las variables del primer bloque `:root` de `tokens.css` (`--nombre: valor;`) con su **uso**, el comentario que sigue al `;` en la misma línea (D-114), y las agrupa:

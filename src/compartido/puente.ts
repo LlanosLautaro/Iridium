@@ -1826,6 +1826,7 @@ export const CANALES = {
   quedarmeConVersion: 'diseno:quedarme-version',
   elegirDireccion: 'diseno:elegir-direccion',
   descartarDireccion: 'diseno:descartar-direccion',
+  recuperarDePapelera: 'diseno:recuperar-papelera',
   disenoCambio: 'diseno:cambio',
   disenoEscape: 'diseno:escape',
   disenoFlecha: 'diseno:flecha',
@@ -2351,6 +2352,8 @@ export interface ApiIridium {
   elegirDireccion(ruta: string, archivo: string): Promise<string>
   /** Descartar una dirección: su archivo va a la papelera. */
   descartarDireccion(ruta: string, archivo: string): Promise<void>
+  /** Vuelve a poner en `docs/diseno/` algo de la papelera de Diseño (T-260); devuelve dónde quedó. */
+  recuperarDePapelera(ruta: string, id: string): Promise<string>
   /** Avisa qué archivos de `docs/diseno/` cambiaron en un proyecto. */
   alCambiarDiseno(escuchar: (cambio: CambioDiseno) => void): () => void
   /** Esc dentro de la maqueta grande, fuera del modo comentar: la sección vuelve al lienzo (DS-4). */

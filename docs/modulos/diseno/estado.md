@@ -1,9 +1,9 @@
 # Estado del módulo: Diseño
 
 **Tipo:** sección (un «Claude Design» local dentro de Iridium; T-5, D-102)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2.
-**Toca:** `src/renderer/secciones/proyecto/diseno/`
+**Toca:** `src/renderer/secciones/proyecto/diseno/` · `src/main/app/diseno.ts` · `src/main/core/diseno/` · `src/main/infra/diseno/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.4.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de Orden. La dirección es **negro sin acento**, único tema (D-103, D-104). Las pantallas son **maquetas HTML** que escribe la IA en `docs/diseno/`, se miran vivas en Iridium, se comentan con `F8` y lo aprobado se pasa al código (D-105). Pasos 1 a 5 hechos: el orden es la sección (DI-I1), el rediseño de Iridium en maquetas (DI-I2), pasarlo al código (DI-I3) y Otra versión y Probar una dirección (DI-I4) (D-106). **DI-I1 está hecha**: el usuario la probó en Q-152 sobre las maquetas de Iridium (D-107). **DI-I2 sigue**: la dirección de la tanda 1 está aprobada y sus comentarios (R-15 a R-24) están corregidos, con la regla «sin ruido» (D-108); la tanda 2 está aprobada (Q-157) y **DI-I2 queda hecha**. Con Q-159 (D-114) el sistema suma ideas de claude.ai: cada token ya lleva su uso, los estilos de texto tienen nombre (T-61, D-116), cada pieza tiene su ficha (T-62, D-117) y las medidas fijas son tokens (T-63, D-119). El sistema está completo y **DI-I3** (pasarlo al código) empezó: con la tanda 1 la app ya es negra, con un solo tema y un solo `tokens.css` para la app y las maquetas (D-121); con la tanda 2 `piezas.css` entra a la app y todos los botones son la pieza Botón (probada en Q-163); con la tanda 3 la barra de abajo queda sin ruido, los estados son la Señal (PZ-7) y se ve cuando la IA espera algo de fondo (T-65); con la tanda 4 se van la Bandeja de todos y Trabajo (D-111, D-112) y el marco es el de la maqueta (las tandas 3 y 4, probadas en Q-164 y Q-165); con la tanda 5 la conversación es la de la maqueta, en español neutro y con «Continuar» (probada en Q-166); con la tanda 6 la Bandeja es la de la maqueta, con las preguntas plegables y sin «Guardar a medias» (probada en Q-170); con la tanda 7 el Mapa es el de la maqueta (probada en Q-171; el Mapa se rehará como frente propio, T-71); con D-124 vuelve el color donde informa (medidores, enlaces, código, probado en Q-172) y lo prendido es verde (R-60); con la tanda 8 Ideas es un bloc de notas (D-112, D-126), sin probar: lo reemplaza el frente Ideas (D-128, Q-174); las secciones pasan a las piezas en las tandas que siguen. **Reactivado el 2026-11-18 (D-151):** Diseño termina completo y después Orden mide la calidad; con la tanda 9 Skills es la de la maqueta (probada en Q-212), con la 10 Revisión (probada en Q-213) y con la 11 Docs, con el árbol de los documentos (probada en Q-214). **En pausa del 2026-11-19 al 2026-11-20 (D-153):** pasó adelante el frente Abrir. **Vuelve el 2026-11-20 (D-162)**, a pedido del usuario, antes del paso 8 de Abrir: con la tanda 12 Archivos es la de la maqueta, con el Árbol y las letras de Git (probada en Q-228), y con la 13 Git, como el panel de VS Code (probada en Q-229 y su visor en Q-231), con la 14 Scripts, una Fila por script (probada en Q-232), con la 15 Ajustes, con las piezas de la ventana (probada en Q-233), con la 16 la Cabecera de todas las secciones y los cuadros (probada en Q-234), con la 17 la grilla de Proyectos, con la tarjeta y el menú del clic derecho de la maqueta (probada en Q-235), y con la 18 los menús de la barra y del uso son el Menú (PZ-8): ya no queda ninguna clase de antes ni tokens de antes (probada en Q-236; el detalle del uso, sin el arranque ni la nota de abajo, R-99 y R-100). **Frente cerrado el 2026-11-27 (1.4.0):** DI-I4 hecha (Otra versión y Probar una dirección), la calidad medida y arreglada, T-105 probada en Q-314 y el borde de los controles queda como hueco aceptado (Q-313 B, D-205).
+Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de Orden. La dirección es **negro sin acento**, único tema (D-103, D-104). Las pantallas son **maquetas HTML** que escribe la IA en `docs/diseno/`, se miran vivas en Iridium, se comentan con `F8` y lo aprobado se pasa al código (D-105). Pasos 1 a 5 hechos: el orden es la sección (DI-I1), el rediseño de Iridium en maquetas (DI-I2), pasarlo al código (DI-I3) y Otra versión y Probar una dirección (DI-I4) (D-106). **DI-I1 está hecha**: el usuario la probó en Q-152 sobre las maquetas de Iridium (D-107). **DI-I2 sigue**: la dirección de la tanda 1 está aprobada y sus comentarios (R-15 a R-24) están corregidos, con la regla «sin ruido» (D-108); la tanda 2 está aprobada (Q-157) y **DI-I2 queda hecha**. Con Q-159 (D-114) el sistema suma ideas de claude.ai: cada token ya lleva su uso, los estilos de texto tienen nombre (T-61, D-116), cada pieza tiene su ficha (T-62, D-117) y las medidas fijas son tokens (T-63, D-119). El sistema está completo y **DI-I3** (pasarlo al código) empezó: con la tanda 1 la app ya es negra, con un solo tema y un solo `tokens.css` para la app y las maquetas (D-121); con la tanda 2 `piezas.css` entra a la app y todos los botones son la pieza Botón (probada en Q-163); con la tanda 3 la barra de abajo queda sin ruido, los estados son la Señal (PZ-7) y se ve cuando la IA espera algo de fondo (T-65); con la tanda 4 se van la Bandeja de todos y Trabajo (D-111, D-112) y el marco es el de la maqueta (las tandas 3 y 4, probadas en Q-164 y Q-165); con la tanda 5 la conversación es la de la maqueta, en español neutro y con «Continuar» (probada en Q-166); con la tanda 6 la Bandeja es la de la maqueta, con las preguntas plegables y sin «Guardar a medias» (probada en Q-170); con la tanda 7 el Mapa es el de la maqueta (probada en Q-171; el Mapa se rehará como frente propio, T-71); con D-124 vuelve el color donde informa (medidores, enlaces, código, probado en Q-172) y lo prendido es verde (R-60); con la tanda 8 Ideas es un bloc de notas (D-112, D-126), sin probar: lo reemplaza el frente Ideas (D-128, Q-174); las secciones pasan a las piezas en las tandas que siguen. **Reactivado el 2026-11-18 (D-151):** Diseño termina completo y después Orden mide la calidad; con la tanda 9 Skills es la de la maqueta (probada en Q-212), con la 10 Revisión (probada en Q-213) y con la 11 Docs, con el árbol de los documentos (probada en Q-214). **En pausa del 2026-11-19 al 2026-11-20 (D-153):** pasó adelante el frente Abrir. **Vuelve el 2026-11-20 (D-162)**, a pedido del usuario, antes del paso 8 de Abrir: con la tanda 12 Archivos es la de la maqueta, con el Árbol y las letras de Git (probada en Q-228), y con la 13 Git, como el panel de VS Code (probada en Q-229 y su visor en Q-231), con la 14 Scripts, una Fila por script (probada en Q-232), con la 15 Ajustes, con las piezas de la ventana (probada en Q-233), con la 16 la Cabecera de todas las secciones y los cuadros (probada en Q-234), con la 17 la grilla de Proyectos, con la tarjeta y el menú del clic derecho de la maqueta (probada en Q-235), y con la 18 los menús de la barra y del uso son el Menú (PZ-8): ya no queda ninguna clase de antes ni tokens de antes (probada en Q-236; el detalle del uso, sin el arranque ni la nota de abajo, R-99 y R-100). **Frente cerrado el 2026-11-27 (1.4.0):** DI-I4 hecha (Otra versión y Probar una dirección), la calidad medida y arreglada, T-105 probada en Q-314 y el borde de los controles queda como hueco aceptado (Q-313 B, D-205). **2026-12-13 (avance solo):** la papelera de Diseño (T-260, D-343): lo que la sección saca queda un mes, se recupera desde «Papelera · N» y después se borra sola; qué entra solo, en Q-495.
 
 ## Ruta
 - [x] Ver y comentar las maquetas dentro de Iridium (DI-I1)
@@ -47,7 +47,8 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Docs: los archivos de la raíz en un grupo aparte y todas las carpetas con nombre (T-105, Q-314)
 - [x] Decidir si se aclara el borde de los controles, a 1,9:1 (queda así, Q-313 B, D-205)
 - [x] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, D-275, Q-407)
-- [ ] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, mediano, sola)
+- [x] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, D-343)
+  - [ ] Lo que va solo a la papelera, sin descartarlo (T-260, Q-495, chico)
 - [ ] Elegir entre opciones creativas lado a lado, como impeccable (T-261, grande, depende; después de las maquetas desde la UX, T-259)
 
 ## Cambios requeridos en documentos generales
@@ -64,6 +65,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 | `05-arquitectura.md` › Modelo de datos | `diseno.json` en los datos del Centro; las maquetas y el campo Maqueta del comentario (DI-I1) | D-105, D-106 | sí |
 | `05-arquitectura.md` › Seguridad | Iridium escribe en `docs/diseno/` (DI-I4) | D-105 | sí (Quedarme con esta, 2026-11-25; elegir o descartar una dirección, 2026-11-26) |
 | `CLAUDE.md` | La variable `IRIDIUM_AYUDANTE` (con DI-I1) | D-106 | sí |
+| `05-arquitectura.md` › Datos del Centro | `papelera-diseno/` (T-260) | D-343 | sí |
 | `02-definicion.md` › Glosario | «Pantallas» son maquetas; suma «Maqueta» | D-105 | sí |
 
 ## Iteraciones
@@ -77,6 +79,12 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` › Iteraciones.
 
 ## Log de iteraciones
+### La papelera de Diseño — 2026-12-13 (avance solo, T-260, D-343)
+- **Criterios** (antes de construir): Quedarme con esta dice que lo de antes va a la papelera de Diseño; aparece «Papelera · N» con lo que entró; el menú dice qué es cada cosa, su frase y cuándo se borra; recuperar la maqueta de antes la vuelve como versión; una dirección descartada se recupera y, vacía, el botón se va; a los 30 días se borra sola.
+- **Hecho:** lo que Diseño saca de `docs/diseno/` (la maqueta de antes, cada versión no elegida, la dirección elegida o descartada) ya no va a la papelera de Windows sino a la de Diseño, en los datos de Iridium: «Papelera · N» en la cabecera la muestra y un clic recupera. Lo que ocupa su lugar no se pisa: la maqueta de antes vuelve como una versión, una versión con otra letra, una dirección con otro nombre. A los 30 días se borra sola (al arrancar y al abrir Diseño).
+- **El evaluador aparte** (`docs/evidencia/T-260.md`) encontró que la versión elegida también entraba a la papelera, aunque ya era la maqueta; arreglado (se quita, no se guarda), con dos detalles: la dirección recuperada se nombra como en Probar una dirección y el aviso de Descartada se va al recuperar.
+- **Pruebas:** `tests/t260-papelera-diseno.test.ts` (10: qué es, el mes, adónde vuelve, Quedarme con esta, recuperar, vencer, el índice roto) y, con la app abierta, `di4-versiones.spec.ts` (recuperar la maqueta de antes) y `di4-direcciones.spec.ts` (recuperar una dirección). Captura: `test-results/t260-papelera.png`.
+- **Lo que no se pudo cerrar solo:** qué va solo a la papelera sin descartarlo (Q-495).
 ### Las miniaturas como capturas — 2026-12-05 (avance solo, T-170, D-275)
 - **Medido antes** (`tools/medir-miniaturas.ts`, las 72 maquetas de Iridium): vivas, la primera vista tardaba 0,93 s, recorrer el lienzo 3,1 s, y con todas cargadas sumaban unos 550 MB y 16 % de procesador. Un prototipo de capturas: 0,24 s y 27 KB por maqueta; todas como imagen, 0,06 s, unos 70 MB y sin procesador.
 - **Hecho:** cada miniatura es la captura de su maqueta, sacada de fondo en una ventana escondida y guardada en los datos de Iridium (`miniaturas/`); se vuelve a sacar cuando cambia la maqueta, sus tokens o piezas, o la dirección puesta. Mientras no la hay, viva; al cambiar, la de antes hasta que llega la nueva. La grande, las versiones lado a lado y lo agrandado siguen vivos. `infra/diseno/capturas.ts` y `fotografo.ts`; el canal `capturaMaqueta`.
@@ -474,5 +482,22 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Pruebas:** `tests/di1-diseno.test.ts` y `tests/di1-revision-maqueta.test.ts` (Vitest); `tests/e2e/di1-diseno.spec.ts` y `tests/e2e/di1-f8-maqueta.spec.ts` (la app abierta). Capturas en `test-results/di1-*.png`.
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
+## Preguntas abiertas
+- **Q-495 — ¿Qué va solo a la papelera de Diseño, sin que lo descartes?**
+  Tipo: decisión · Frente: Diseño
+  Decide: La papelera ya está (D-343): guarda un mes lo que sacás con Quedarme con esta, Elegir o Descartar, y se recupera desde Diseño. Falta decidir si además Diseño junta solo lo que no usás, y qué cuenta como «no usado».
+  Contexto: T-260 (tu idea en Q-490). Lo hecho, en `modulos/diseno/estado.md` › Log de iteraciones.
+  Opciones:
+  A) Las versiones y direcciones viejas sin mirar (recomendada: limpia lo que quedó olvidado sin tocar las pantallas) — las versiones guardadas y las direcciones (también las «anterior-…») que no abriste en 30 días van solas a la papelera, y tienen otro mes para recuperarse; las maquetas del índice nunca se mueven solas
+  B) Nada solo: solo lo que descarto — queda como está hoy; lo viejo se acumula hasta que elijas o descartes
+  C) También un botón para mandar a la papelera una versión o una maqueta — sumo «A la papelera» en cada versión lado a lado y en la grande (una maqueta del índice sale también de la tabla); nada se mueve solo
+- **Q-497 — Mirá la papelera de Diseño**
+  Tipo: prueba · Frente: Diseño
+  Contexto: T-260: lo que Diseño saca queda un mes en «Papelera · N» y se recupera con un clic. La otra IA ya comprobó que entra, se recupera y se borra sola; falta tu ojo.
+  Comprobado: `evidencia/T-260.md`
+  - [ ] En la captura del menú (o en Diseño, después de Quedarme con esta o Descartar), se entiende qué es cada cosa y cuándo se borra
+  - [ ] Que la maqueta de antes vuelva como una versión, para mirarla al lado de la de hoy, te parece bien
+
 ## Próximo paso
-Frente en operación (cerrado el 2026-11-27, 1.4.0; las capturas de T-170, bien en Q-407). Lo que salga del uso va a `trabajo.md` con `Frente: Diseño`.
+Con la respuesta de Q-495 (qué va solo a la papelera), hacer esa parte de T-260; Q-497 (mirar la papelera) espera tu ojo. El frente sigue en operación.
+**Leer antes:** `modulos/diseno/diseno-tecnico.md` › La papelera (T-260, D-343).

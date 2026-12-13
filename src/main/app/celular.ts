@@ -4,6 +4,7 @@ import type {
   AppDeProyecto,
   BorradorCelular,
   CitadoCelular,
+  ComprobadoCelular,
   IdeaCelular,
   IdeasCelular,
   PasoAvanzado,
@@ -255,6 +256,24 @@ export function citadoCelular(q: PendienteVista, vistas: VistasParaCelular): Cit
   }
 }
 
+/**
+ * Lo comprobado por el evaluador aparte, para el celular (T-262): quién, cuántos andan y cada criterio comprobado con su
+ * marca; las capturas, solo cuántas (se ven en la PC). Nada si la pregunta no cita un informe.
+ */
+export function comprobadoCelular(q: PendienteVista): ComprobadoCelular | null {
+  const c = q.comprobado
+  if (!c) return null
+  const comprobados = c.criterios.filter((x) => x.estado !== 'no')
+  return {
+    falta: c.falta,
+    otraIa: c.otraIa,
+    fecha: c.fecha,
+    criterios: comprobados.map((x) => ({ anda: x.estado === 'anda', texto: x.texto, nota: x.nota })),
+    paraVos: c.criterios.length - comprobados.length,
+    capturas: c.criterios.reduce((n, x) => n + x.capturas.length, 0),
+  }
+}
+
 /** Las direcciones de los sitios que citan las preguntas que ve el celular, sin repetir (T-250). */
 export function sitiosDePreguntas(ps: PendientesProyecto[]): string[] {
   const urls = new Set<string>()
@@ -271,6 +290,7 @@ export function preguntaEntera(
   vistas: VistasParaCelular = new Map(),
 ): PreguntaEntera {
   const citado = citadoCelular(q, vistas)
+  const comprobado = comprobadoCelular(q)
   return {
     codigo: q.codigo,
     pregunta: q.pregunta,
@@ -292,6 +312,7 @@ export function preguntaEntera(
     huella: q.huella,
     provisional: q.provisional,
     ...(citado ? { citado } : {}),
+    ...(comprobado ? { comprobado } : {}),
   }
 }
 

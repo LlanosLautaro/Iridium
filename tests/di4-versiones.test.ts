@@ -1,6 +1,6 @@
 // DI-I4: las versiones de una maqueta (frente Diseño, DS-5): leerlas, la próxima letra, el pedido a la IA, quedarse con
 // una (sus enlaces siguen andando desde `pantallas/` y lo de antes va a la papelera) y el control de su frase.
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -160,7 +160,9 @@ describe('las versiones en la sección y Quedarme con esta', () => {
     expect(ahora).toContain('href="../tokens.css"')
     expect(ahora).toContain('href="nota.html#arriba"')
     expect(ahora).not.toContain('descripcion')
-    expect(papelera).toEqual([diseno('pantallas', 'lista.html'), diseno('versiones', 'lista')])
+    // La elegida ya es la maqueta: no va a la papelera (T-260); la carpeta vacía se quita.
+    expect(papelera).toEqual([diseno('pantallas', 'lista.html')])
+    await expect(stat(diseno('versiones', 'lista'))).rejects.toThrow()
     // Y el control no dice nada: sus enlaces resuelven desde `pantallas/`.
     expect(control(await leerArchivosDiseno(proyecto)).filter((a) => a.includes('lista'))).toEqual([])
   })
@@ -168,7 +170,7 @@ describe('las versiones en la sección y Quedarme con esta', () => {
     const antes = await readFile(diseno('pantallas', 'lista.html'), 'utf8')
     await quedarmeConVersion(proyecto, 'pantallas/lista.html', null, aLaPapelera)
     expect(await readFile(diseno('pantallas', 'lista.html'), 'utf8')).toBe(antes)
-    expect(papelera).toEqual([diseno('versiones', 'lista')])
+    expect(papelera).toEqual([diseno('versiones', 'lista', 'b.html')])
   })
   it('una versión o una maqueta que no está no toca nada', async () => {
     await expect(
