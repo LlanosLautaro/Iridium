@@ -28,10 +28,14 @@ export class UsoDeIridium {
     if (ruta) this.usados.set(ruta, ahora)
   }
 
-  /** Si el usuario tocó Iridium con ese proyecto abierto en los últimos 10 minutos: el avance solo no lo toma. */
-  usadoEnIridium(ruta: string, ahora = Date.now()): boolean {
+  /**
+   * Si el usuario tocó Iridium con ese proyecto abierto en los últimos 10 minutos: el avance solo no lo toma. Con `desde`
+   * (el enjambre, T-258), solo cuenta si lo tocó desde entonces: lanzarlo es decir «tomá todo», y contestar sus
+   * preguntas antes de lanzar ya no frena justo lo recién preparado.
+   */
+  usadoEnIridium(ruta: string, ahora = Date.now(), desde: number | null = null): boolean {
     const cuando = this.usados.get(ruta)
-    return cuando !== undefined && ahora - cuando < USADO_EN_IRIDIUM_MS
+    return cuando !== undefined && ahora - cuando < USADO_EN_IRIDIUM_MS && (desde === null || cuando >= desde)
   }
 
   segundosSinUsar(ahora = Date.now()): number {

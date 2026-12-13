@@ -340,7 +340,7 @@ export interface Servicios {
   /** Cambió el proyecto abierto en pantalla (las preferencias): para «el proyecto que usás» (D-229 › 4). */
   proyectoAbierto?: (ruta: string | null) => void
   /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos: el avance solo no lo toma. */
-  usadoEnIridium?: (ruta: string) => boolean
+  usadoEnIridium?: (ruta: string, desde?: number | null) => boolean
   /** Se canceló la confirmación de F-6: si era para reiniciar, ya no. */
   cancelarCierre: () => void
   /** Ctrl+= / Ctrl+- / Ctrl+0 (Defecto 17): la ventana agranda, achica o vuelve al tamaño normal. */

@@ -51,7 +51,7 @@ export function porQueNoVa(c: CandidatoEnjambre): string {
     case 'trabajando':
       return 'ya trabaja una IA ahí: espera a que termine'
     case 'copia-abierta':
-      return 'su frente ya tiene una copia en paralelo abierta, o choca con una'
+      return 'su frente ya tiene una copia en paralelo con una IA trabajando, o choca con una'
     case 'nucleo':
       return 'no es de un frente: va en la carpeta del proyecto, que está ocupada'
     case 'sin-toca':

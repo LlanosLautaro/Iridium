@@ -1308,3 +1308,27 @@ Hecho el 2026-12-11: la revisión del avance solo ya no le pide pasos a un frent
 ## T-256 — Leer otra conversación mientras la IA trabaja
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
 Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las otras en gris. Que se puedan abrir para leer, sin cortar ni cambiar la que trabaja: una vista de solo lectura con «Volver a la que trabaja», y escribir ahí espera a que termine (o empieza una nueva al terminar). Hoy `elegir` cambia la sesión del proyecto, por eso se frena.
+
+## T-257 — publicar iridium android en la tienda de iridium, en publico
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-13
+
+## T-258 — Lanzar el enjambre se salta los frenos redundantes
+Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-13
+Una lanzada del 2026-12-13 no tomó nada: 7 cosas y el 100 % del período libre. Lanzar el enjambre es decir «tomá todo», así que los frenos que solo cuidan que no te pises con la IA no deberían frenarlo; los que evitan que dos IA se pisen, sí. (1) «Lo usaste en los últimos 10 minutos» (`usadoEnIridium`, dos proyectos): al lanzar no cuenta, y contestar Q-n ya marcaba el proyecto como usado y bloqueaba justo lo recién preparado. Solo frena un chat tuyo trabajando ahí (`enMarcha`); si volvés a tocar el proyecto después de lanzar, desde ahí lo suelta. (2) «Su frente ya tiene una copia en paralelo abierta» (`copia-abierta`: Paridad, En paralelo, Mascotas): si esa copia está quieta, sin IA trabajando, el paso sigue dentro de esa misma copia en vez de esperar; frena solo si una IA trabaja ahí o si choca. Ver si eran copias viejas sin cerrar. (3) «El avance solo está apagado ahí» (MI PC): se respeta; a lo sumo, una casilla en el cartel «incluir los apagados esta vez». Se mantienen: chocar con otro frente, cambios sin guardar, una IA ya trabajando y el uso que queda.
+Hecho el 2026-12-13: al lanzar, «lo usaste hace poco» cuenta solo si tocaste el proyecto después; tu chat trabajando ahí sigue frenando. El frente con su copia abierta y quieta sigue su paso en esa copia; con su IA trabajando, o el que choca con ella, espera. El apagado se respeta (sin la casilla: no hizo falta). Las tres copias del freno eran una sola: la de Paridad del 2026-12-08, que no se puede juntar porque choca con `dev`. Se prueba en Q-493.
+
+## T-259 — Maquetas vivas con color desde el hito de UX
+Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-13 · Origen: D-340
+El framework: referencias 04 y 06, la dirección provisional al empezar la UX, las estructuras para elegir lado a lado, su novedad y el control, en el mismo cambio (D-086).
+
+## T-260 — Una papelera para las maquetas viejas
+Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papelera de Diseño y se borran al mes; se pueden recuperar mientras tanto.
+
+## T-261 — Elegir entre opciones creativas en Diseño
+Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
+
+## T-262 — El evaluador aparte antes de tu Bandeja
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
+Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas.

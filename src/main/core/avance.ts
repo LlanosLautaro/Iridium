@@ -219,6 +219,11 @@ export interface PasoSolo {
   /** Va en una copia nueva del proyecto (D-274 › 1): lo pone la fila, no el que lee la ruta. */
   enCopia?: boolean
   /**
+   * Va en la copia ya abierta de su frente, que está quieta (T-258, con el enjambre): la carpeta de esa copia. Lo pone
+   * la fila; con él, `enCopia` también va.
+   */
+  copiaAbierta?: string
+  /**
    * Un paso de la ruta del hito en curso (T-165, D-278): la carpeta va vacía (toca los documentos de todos, como el
    * Núcleo) y `texto` lleva «(hito 4)» para la tarjeta; `paso` es el texto de la ruta, sin eso.
    */

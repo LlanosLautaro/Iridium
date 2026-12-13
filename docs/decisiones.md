@@ -262,6 +262,8 @@
 | D-337 | 2026-12-11 | Mascotas | MA-1 | La mascota se ve en el turno del chat, junto al «Trabajando» | vigente |
 | D-338 | 2026-12-11 | Tienda | Tienda — 5. Diseño técnico (T-237) | Lo público de la Tienda: una versión de GitHub por app en el repo de instaladores, ficha 2 y Android al celular | vigente |
 | D-339 | 2026-12-11 | Tienda | 10 | Las versiones nuevas de una app pública suben solas al repo de instaladores, con el repaso | vigente |
+| D-340 | 2026-12-13 | general | 10 | Las maquetas vivas empiezan en el hito de UX, con color | vigente |
+| D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
 
 ---
 
@@ -5823,3 +5825,44 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que pidió el usuario para lo público: que otra PC vea siempre la última versión sin hacer nada.
 
 **Consecuencias:** Amplía la definición de la Tienda (publicar sin el botón, solo para versiones nuevas de una app ya pública). Cambia `modulos/tienda/diseno-tecnico.md` › Lo público y suma el paso a la construcción de lo público (T-237). Si el repaso fallara en dejar pasar algo privado, saldría sin que nadie lo mire: el repaso tiene que frenar ante la duda.
+
+## D-340 — Las maquetas vivas empiezan en el hito de UX, con color
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-490: según la investigación (`research/desarrollo-con-agentes-2026.md`), el hito 4 pide dibujos en texto que se miran poco, y las maquetas vivas llegan recién en el 6, ya pulidas. Proponía maquetas en gris desde el 4.
+
+**Opciones consideradas:**
+1. En gris desde el 4: se juzga la estructura sin distraerse, pero se ve menos real y el 6 la rehace en parte
+2. Con color desde el 4 (elegida): se ve como va a quedar; pide elegir antes una dirección provisional
+3. Un hito de diseño y construcción juntos: rehace el Mapa y el control
+4. Como estaba: dibujos en texto
+
+**Decisión:** Desde el hito 4 la UX se ve en maquetas vivas en Diseño, las mismas del hito 6 y con color (Otro en Q-490): al empezar la UX se elige una dirección visual provisional (como el planificador de Anthropic, que fija una dirección sin bajar a detalle) y las maquetas la usan; el hito 6 la afina y pule esas mismas maquetas, no las rehace. Las decisiones de UX siguen escritas en `04-ux.md`. Lo que ya pasó por esos hitos no cambia.
+
+**Motivo:** Escribir un poco más de HTML cuesta poco frente al código que se hace, y una maqueta con color se entiende mejor que una gris. El riesgo (discutir colores antes que estructura) se baja con una dirección provisional y eligiendo entre estructuras lado a lado.
+
+**Consecuencias:** Cambian el framework (referencias 04 y 06, la ruta del hito 4), su novedad y el control (T-n en Biblioteca). Si las correcciones de estructura empiezan a llegar tarde por pulir antes de tiempo, revisar esta decisión.
+
+## D-341 — Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-491: de 108 pruebas (Q-300 a Q-489), 92 pasaron enteras; las que fallaron fueron por entender o gustar, o por cosas reales del usuario (celular, GitHub, la PC). Hoy repasa el trabajo la misma IA que lo hizo.
+
+**Opciones consideradas:**
+1. A) Evaluador aparte (elegida)
+2. B) Lo mismo y una prueba por versión: Bandeja más corta, pero una falla frena varios frentes
+3. C) Como hoy
+
+**Decisión:** Opción A: antes de dejar una prueba, un evaluador aparte (otra IA que no hizo el trabajo) recorre la app con los criterios de aceptación escritos antes de construir y saca capturas; lo que comprueba no se le pide al usuario y queda como evidencia. Las casillas del usuario quedan en lo que necesita su ojo (¿se entiende?, ¿te gusta?) o su mundo real.
+
+**Motivo:** Menos pruebas, y las que quedan son las que encuentran algo; un evaluador separado juzga mejor que el que hizo el trabajo (Anthropic).
+
+**Consecuencias:** Cada iteración gasta algo más del plan. Cambian el framework (cómo se cierra una iteración y cómo se escribe una prueba) y quizá Iridium (mostrar las capturas del evaluador junto a la prueba).

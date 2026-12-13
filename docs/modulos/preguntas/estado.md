@@ -33,6 +33,7 @@
   - [ ] Probar lo citado a la vista en la Bandeja (Q-481, chico)
 - [x] Lo citado a la vista en el celular: los sitios con su vista previa y las maquetas por su nombre (T-222, T-250, PR-I3)
   - [ ] Probar lo citado en el celular (Q-482, chico)
+- [ ] El evaluador aparte: otra IA comprueba con la app y capturas antes de dejarte una prueba (T-262, D-341, grande, sola)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; espera que pruebes lo citado a la vista, Q-481 y Q-482)
 
 ## Cambios requeridos en documentos generales

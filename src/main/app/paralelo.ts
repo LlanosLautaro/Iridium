@@ -72,6 +72,11 @@ export interface FueraDelAvance {
   trabajando: string[]
   /** Por proyecto, las carpetas de los frentes que no toma: con copia abierta o que chocan con una. */
   frentes: { ruta: string; carpetas: string[] }[]
+  /**
+   * Las copias abiertas sin su IA trabajando (T-258): el enjambre sigue el paso de su frente dentro de esa misma copia,
+   * en vez de esperar a que se cierre.
+   */
+  quietas: { ruta: string; frente: string; carpeta: string }[]
 }
 
 /** Lo que la ventana muestra de una copia (el selector, Git). */
@@ -322,7 +327,10 @@ export class Paralelo {
         carpetas: frentesFueraDelAvance(await frentesDe(p.ruta).catch(() => []), p.enParalelo),
       })),
     )
-    return { trabajando: [...new Set(trabajando)], frentes }
+    const quietas = copias
+      .filter((c) => !this.d.trabajando(c.carpeta))
+      .map((c) => ({ ruta: c.proyecto, frente: c.frente, carpeta: c.carpeta }))
+    return { trabajando: [...new Set(trabajando)], frentes, quietas }
   }
 
   /** Antes de cada turno de la IA de una copia: trae lo del proyecto (las respuestas, lo del chat del proyecto). */

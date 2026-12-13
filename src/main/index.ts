@@ -1153,7 +1153,7 @@ if (pasarALaInstalada) {
       },
       segundosSinUso: () => uso.segundosSinUsar(),
       proyectoAbierto: (ruta) => uso.abrir(ruta),
-      usadoEnIridium: (ruta) => uso.usadoEnIridium(ruta),
+      usadoEnIridium: (ruta, desde) => uso.usadoEnIridium(ruta, Date.now(), desde ?? null),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
       archivoDemo: join(carpetaDatos, 'demo.json'),

@@ -98,14 +98,22 @@ export interface DependenciasAvance {
    * En paralelo (D-254 › 10): los proyectos donde trabaja la IA de una copia (cuentan como con una sesión en marcha) y,
    * por proyecto, las carpetas de los frentes que no se toman (con copia abierta o que chocan con una).
    */
-  paralelo?: () => Promise<{ trabajando: string[]; frentes: { ruta: string; carpetas: string[] }[] }>
+  paralelo?: () => Promise<{
+    trabajando: string[]
+    frentes: { ruta: string; carpetas: string[] }[]
+    /** Las copias sin su IA trabajando (T-258): con el enjambre, el paso de su frente sigue en ella. */
+    quietas?: { ruta: string; frente: string; carpeta: string }[]
+  }>
   /**
    * Frentes en paralelo (D-274): lo que el avance necesita para abrir copias. Sin esto, un paso por proyecto y, con la
    * IA de una copia trabajando, nada de ese proyecto.
    */
   copias?: CopiasDelAvance
-  /** Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. */
-  usadoEnIridium?: (ruta: string) => boolean
+  /**
+   * Si el usuario tocó ese proyecto en Iridium en los últimos 10 minutos (D-229 › 4): no se toma. Con `desde` (el
+   * enjambre, T-258), solo si lo tocó desde entonces.
+   */
+  usadoEnIridium?: (ruta: string, desde?: number | null) => boolean
   /** Hay sesión de Claude para abrir una conversación. */
   sesionLista: () => Promise<boolean>
   /**
@@ -830,6 +838,19 @@ export class AvanceSolo {
     const fuera = new Map<string, Set<string>>()
     for (const f of paralelo?.frentes ?? []) fuera.set(normal(f.ruta), new Set(f.carpetas))
     const sinFuera = new Set<string>()
+    // Con el enjambre, el frente con su copia abierta y quieta sigue en ella (T-258): «tomá todo» no espera a que se
+    // cierre. No cuenta la que el avance acaba de abrir aunque su IA todavía no figure trabajando.
+    const delAvance = new Set([...this.enCurso.keys()].map(normal))
+    const quietas = new Map<string, Map<string, string>>()
+    if (enjambre !== null)
+      for (const q of paralelo?.quietas ?? []) {
+        if (delAvance.has(normal(q.carpeta))) continue
+        const k = normal(q.ruta)
+        if (!quietas.has(k)) quietas.set(k, new Map())
+        quietas.get(k)?.set(q.frente, q.carpeta)
+      }
+    const quietaDe = (p: PasoSolo): string | undefined =>
+      p.carpeta ? quietas.get(normal(p.ruta))?.get(p.carpeta) : undefined
     // El lugar de cada proyecto, y sus frentes y los que pueden abrir copia solo si hacen falta: una vez por proyecto.
     const lugares = new Map<string, LugarLibre>()
     const lugar = (ruta: string): LugarLibre => {
@@ -839,7 +860,7 @@ export class AvanceSolo {
         lugares.set(
           k,
           lugarDe({
-            usado: this.d.usadoEnIridium?.(ruta) ?? false,
+            usado: this.d.usadoEnIridium?.(ruta, enjambre) ?? false,
             carpeta: delAvance ? { avance: delAvance.frente || null } : enMarcha.has(k) ? 'tuya' : 'libre',
             copiaTrabajando: copiaTrabajando.has(k),
             frentesEnParalelo: ajuste.frentesEnParalelo,
@@ -866,6 +887,7 @@ export class AvanceSolo {
       }
     }
     const vaEnSuLugar = (p: PasoSolo) => {
+      if (quietaDe(p)) return true
       const k = normal(p.ruta)
       return vaEnLugar(
         lugar(p.ruta),
@@ -884,7 +906,11 @@ export class AvanceSolo {
       bandeja: bandeja.filter((c) => enCarpetaLibre(c.ruta) && !apagado(apagados, c.ruta)),
       pasos: pasos
         .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
-        .map((p) => (lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p)),
+        .map((p) => {
+          const copiaAbierta = quietaDe(p)
+          if (copiaAbierta) return { ...p, enCopia: true, copiaAbierta }
+          return lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p
+        }),
       // Lo que ya se revisó no se vuelve a mandar (Q-419): Iridium decide qué proyecto tiene algo nuevo para revisar.
       revisiones: revisiones
         .filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta))
@@ -920,7 +946,7 @@ export class AvanceSolo {
         ? 'apagado'
         : trabajaElAvance.has(k) || copiaTrabajando.has(k)
           ? 'trabajando'
-          : (this.d.usadoEnIridium?.(ruta) ?? false) || enMarcha.has(k)
+          : (this.d.usadoEnIridium?.(ruta, enjambre) ?? false) || enMarcha.has(k)
             ? 'usando'
             : // Con sus frentes apagados uno por uno, también apagado.
               pasos.filter((x) => normal(x.ruta) === k).every((x) => apagado(apagados, x.ruta, x.carpeta)) &&
@@ -945,6 +971,7 @@ export class AvanceSolo {
         // El avance ya trabaja ese frente (o el Núcleo) de ese proyecto.
         if ([...this.enCurso.values()].some((t) => normal(t.proyecto) === k && t.frente === p.carpeta))
           return { motivo: 'trabajando' }
+        if (quietaDe(p)) return { motivo: null }
         if (!l) return { motivo: ocupado(p.ruta) }
         if (p.carpeta && (fuera.get(k) ?? sinFuera).has(p.carpeta)) return { motivo: 'copia-abierta' }
         if (l.donde === 'carpeta' && !l.soloFrentes) return { motivo: null }
@@ -987,7 +1014,7 @@ export class AvanceSolo {
           nombre: p.proyecto,
           e: { tipo: 'paso', paso: p },
           ...delPaso(p),
-          enCopia: lugar(p.ruta)?.donde === 'copia',
+          enCopia: lugar(p.ruta)?.donde === 'copia' || quietaDe(p) !== undefined,
         })
     }
     return {
@@ -1042,9 +1069,16 @@ export class AvanceSolo {
             : null
     // Un paso de un frente junto a otro del avance va en una copia nueva (D-274 › 4).
     let lugar = ruta
-    const enCopia = e.tipo === 'paso' && e.paso.enCopia === true && paso !== null && !!this.d.copias
+    const enCopia =
+      e.tipo === 'paso' &&
+      e.paso.enCopia === true &&
+      paso !== null &&
+      (!!this.d.copias || e.paso.copiaAbierta !== undefined)
     let fallo: string | null = null
-    if (enCopia && paso && this.d.copias) {
+    const copiaAbierta = e.tipo === 'paso' ? e.paso.copiaAbierta : undefined
+    // La copia abierta y quieta de su frente (T-258): sigue ahí, sin abrir otra.
+    if (enCopia && copiaAbierta) lugar = copiaAbierta
+    else if (enCopia && paso && this.d.copias) {
       try {
         // Con un tope (T-230): si preparar la copia se cuelga, la mirada no queda esperando y el enjambre sigue con otro.
         lugar = await aTiempo(this.d.copias.abrir(ruta, paso.carpeta), ESPERA_COPIA_MS, () =>
@@ -1109,7 +1143,7 @@ export class AvanceSolo {
     // El botón del enjambre cuenta cuántas trabajan: al tomar cada una, no al final de la vuelta.
     if (this.enjambreDesde !== null) this.avisarEnjambre()
     this.d.registrar?.(
-      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? ' en una copia' : ''}${ia === 'codex' ? ' con Codex' : ''}`,
+      `Avance solo: ${renglon.proyecto?.nombre}${paso ? ` — «${paso.texto}» (${paso.frente}, ${paso.tamano})` : ' — sus respuestas'}${enCopia ? (copiaAbierta ? ' en la copia abierta de su frente' : ' en una copia') : ''}${ia === 'codex' ? ' con Codex' : ''}`,
     )
     const enTarjeta = paso?.texto ?? 'tus respuestas'
     const texto = e.tipo === 'bandeja' ? null : enCopia ? `${textoDe(e)} ${LINEA_DEPENDENCIAS}` : textoDe(e)

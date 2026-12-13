@@ -1,7 +1,7 @@
 # Estado del módulo: En paralelo
 
 **Tipo:** sección (el avance solo y las sesiones), con su parte en el framework
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/secciones/proyectos/Enjambre.tsx` · `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/uso-iridium.ts` · `src/main/core/toca.ts` · `src/main/core/control/toca.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/paralelo.ts` · `src/main/infra/copias.ts` · `src/main/infra/numeros.ts` · `src/main/app/paralelo.ts` · `src/main/app/conversacion.ts` · `src/main/app/ideas.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/control/decisiones.ts` · `recursos/herramientas/` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Git.tsx` · `src/renderer/secciones/proyecto/Paralelo.tsx` · `src/renderer/secciones/proyecto/VistaProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/renderer/secciones/proyectos/Tarjeta.tsx` · `src/renderer/marco/Avisos.tsx` · `src/compartido/avanzando.ts` · `src/renderer/secciones/proyectos/MenuTarjeta.tsx` · `src/main/core/ruta-hito.ts` · `src/main/core/control/ruta-hito.ts` · `src/renderer/secciones/proyectos/enjambre-textos.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
 **2026-12-11, T-254 hecho (tu R-198): el enjambre toma de una vez.** En tu registro, a las 13:58 el enjambre ni llegó a lanzarse: lo lento era armar el cartel, que releía la lista entera de proyectos (ese día tardó de 5 a 20 s) y después cada proyecto de a uno. Lanzado, por cada paso que tomaba repetía eso dos veces, leía el uso (abre Claude Code) y esperaba a que la conversación arrancara (ponerse al día con el remoto y abrir la IA) antes de buscar el siguiente. Ahora usa la lista que Iridium ya tiene al día, lee todos los proyectos a la vez, lee el uso una vez por vuelta y no espera cada arranque. El registro dice «el enjambre tomó 3 en 4.2 s (leer los proyectos: 1.1 s)» y, si el cartel pasa de 3 s, cuánto tardó. Pruebas: `t254-enjambre-de-una-vez.test.ts` y, con la app abierta, el enjambre, el avance y En paralelo (8 de 8). Se prueba en Q-492. De paso: el registro mostraba un aviso de git («LF will be replaced by CRLF») en lugar del error real al subir respuestas; ahora muestra la causa.
 **2026-12-11, tu prueba de la ruta de los hitos (Q-480): todo bien.** La novedad, la ruta en Frentes, el avance solo tomando un paso del hito y el visto bueno sin pasar el portón. PA-I12 probada y T-165 hecho. Falta medir la calidad de PA-I12 y cerrar el frente.
 **2026-12-10, T-246 hecho (D-328): el avance solo mide también los pasos que van a la vez.** Antes, un paso que trabajó junto con otro no contaba, y con el enjambre casi todos van juntos: de lo anotado salían 17 medidas; ahora salen 28 (11 de pasos a la vez, que se reparten lo que subió el período según cuánto duró cada uno). Lo medido vale desde 2 pasos por tamaño. Con tus números de hoy (plan Pro) pide libre: chico 10 %, mediano 26 %, grande 36 % (antes, el grande pedía 26 % con solo 3 medidas; ahora hay 8 y una de 17,7 %). El aviso del final dice cuánto pide y cuánto queda: «Iridium: pide 26 % libre y quedan 13 %».
@@ -91,6 +92,8 @@
 - [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
 - [x] Que el enjambre tome de una vez todo lo que entra: medir qué lo frena entre uno y otro (T-254, R-198)
   - [ ] Probar el enjambre que toma de una vez (Q-492)
+- [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
+  - [ ] Probar el enjambre sin frenos de más (Q-493)
 - [ ] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla (mediano, sola)
 - [ ] Cerrar el frente: el lanzamiento y la versión (chico, sola)
 

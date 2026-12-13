@@ -22,6 +22,10 @@ import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
 
+/** La señal del tipo de una pregunta, cada uno con su color (R-201): «decisión» → `tipo-decision`. */
+export const claseDelTipo = (tipo: string): string =>
+  `tipo-${tipo.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()}`
+
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
   valor,
@@ -495,7 +499,7 @@ export function Pendiente({
     >
       <div className="cab-q">
         <span className="cuenta">{p.codigo}</span>
-        <span className="senal">{p.tipo}</span>
+        <span className={`senal ${claseDelTipo(p.tipo)}`}>{p.tipo}</span>
         {frena && (
           <span className="senal ambar">
             <Icono nombre="espera" />

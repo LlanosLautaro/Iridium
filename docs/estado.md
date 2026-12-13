@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-13
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -55,11 +55,10 @@
 | Preguntas (`modulos/preguntas/estado.md`) | sección | 7. Construcción: la pregunta que se entiende sola (PR-I1, Q-476) y lo citado a la vista en la Bandeja (PR-I2, Q-481) y en el celular (PR-I3, Q-482), hechas; después, T-161 | en curso |
 
 ## En qué estamos ahora
-**2026-12-11, cómo se dirige un proyecto con agentes** (tu pedido): investigué lo último de Anthropic, OpenAI y Google, y NN/g, en `research/desarrollo-con-agentes-2026.md`. Tu impresión es en parte cierta: se cae el dibujo estático de la UX, no sus decisiones; y de tus pruebas, la mayoría confirma lo que las automáticas ya vieron. Dos decisiones: maquetas vivas en gris desde el hito de UX (Q-490) y otra IA que compruebe antes de tu Bandeja (Q-491). Tus respuestas: anduvieron el «Trabajando» del celular (Q-472) y Android en la Tienda (Q-485, T-252 hecho); las versiones nuevas de una app pública suben solas con el repaso (Q-489, D-339).
-**2026-12-11, tu R-200:** leer otra conversación mientras la IA trabaja quedó anotado (T-256, Paridad), va solo después de T-166.
-**2026-12-11, el diseño de lo público de la Tienda** (avance solo, T-237, D-338): cada app pública guarda su último instalador y su último APK en el repo público de instaladores, subidos desde lo que arma esta PC con el repaso; al publicar elegís privada o pública, y en otra PC la Tienda la actualiza y manda la de Android al celular.
+**2026-12-13, tu idea T-258: el enjambre se salta los frenos de más.** Al lanzar ya no frena lo que tocaste antes (contestar preguntas frenaba justo lo recién preparado), y el frente con su copia en paralelo quieta sigue en ella; tu chat trabajando, los choques y el apagado siguen frenando. Las tres copias que frenaban eran una sola, la vieja de Paridad (T-166, del 2026-12-08), que choca con `dev` y no se junta. Se prueba en Q-493. Y tu R-201: cada tipo de pregunta en la Bandeja tiene su color.
+**2026-12-13, tus respuestas sobre cómo se trabaja:** las maquetas vivas empiezan en la UX y con color, como las de UI (Q-490, D-340; el cambio del framework es T-259, y tus ideas de Diseño, la papelera y elegir entre opciones creativas, T-260 y T-261); y otra IA comprueba el trabajo antes de tu Bandeja (Q-491, D-341, T-262).
 **2026-12-11, el enjambre toma de una vez (T-254, tu R-198):** lo lento era leer: el cartel releía la lista entera de proyectos (de 5 a 20 s ese día) y, lanzado, cada paso la releía, leía el uso y esperaba que arrancara la conversación antes de buscar el siguiente. Ahora usa la lista que Iridium ya tiene al día, lee los proyectos a la vez y toma todo lo que entra junto; el registro dice cuánto tardó. Va con la próxima versión y se prueba en Q-492 (enjambre que toma de una vez).
-**Antes:** los dibujos con el marco parejo (T-253, R-199), la revisión que no pide pasos a un frente descartado (T-255), el reloj de las conversaciones al instante (R-197), tus respuestas del 2026-12-11 (Q-480, Q-483, Q-488, Q-376, Q-474, Q-484: D-335 a D-337), la propuesta de Mascotas (T-239, `modulos/mascotas/propuesta.md`), lo medido desde los pasos a la vez (T-246, D-328), tus tres respuestas del 2026-12-10 (Q-479, Q-468, Q-410), la ruta de los hitos antes de operación (T-165, D-330, se prueba en Q-480), el robot en la tarjeta del proyecto (R-196), el enjambre que no arrancaba y su cartel con lo que tomaría (D-329, probado en Q-479; la copia de Paridad que no se junta se resuelve desde su conversación con **Juntar con la IA**), la pestaña y el reloj con frentes en paralelo (R-194, R-195, Q-478), la pregunta que se entiende sola (PR-I1, Q-476), la demo en Ajustes (DE-I3, Q-475), tus respuestas del 2026-12-09 (Q-456, Q-460 a Q-462 y Q-464: D-327, D-328), el modelo preferido en Ajustes › IA (Q-474), el «Trabajando» del celular al día (Q-472) y lo demás, en `10-operacion.md` › Lo hecho, resumido.
+**Antes:** la investigación de cómo se dirige un proyecto con agentes (`research/desarrollo-con-agentes-2026.md`), tu R-200 (T-256, Paridad), el diseño de lo público de la Tienda (T-237, D-338), los dibujos con el marco parejo (T-253, R-199), la revisión que no pide pasos a un frente descartado (T-255), el reloj de las conversaciones al instante (R-197), tus respuestas del 2026-12-11 (Q-480, Q-483, Q-488, Q-376, Q-474, Q-484: D-335 a D-337), la propuesta de Mascotas (T-239, `modulos/mascotas/propuesta.md`), lo medido desde los pasos a la vez (T-246, D-328), tus tres respuestas del 2026-12-10 (Q-479, Q-468, Q-410), la ruta de los hitos antes de operación (T-165, D-330, se prueba en Q-480), el robot en la tarjeta del proyecto (R-196), el enjambre que no arrancaba y su cartel con lo que tomaría (D-329, probado en Q-479; la copia de Paridad que no se junta se resuelve desde su conversación con **Juntar con la IA**), la pestaña y el reloj con frentes en paralelo (R-194, R-195, Q-478), la pregunta que se entiende sola (PR-I1, Q-476), la demo en Ajustes (DE-I3, Q-475), tus respuestas del 2026-12-09 (Q-456, Q-460 a Q-462 y Q-464: D-327, D-328), el modelo preferido en Ajustes › IA (Q-474), el «Trabajando» del celular al día (Q-472) y lo demás, en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
 - **Q-466 — Probar Publicar en la tienda con tu primera app de verdad**
@@ -95,28 +94,20 @@
   - [ ] Una pregunta que cita una maqueta la nombra debajo de «Mostrar detalles», con «se ve viva en Diseño, en la PC»
   - [ ] Un sitio citado se ve con su imagen, título y descripción, y al tocarlo se abre en el navegador del celular
   - [ ] Una decisión nueva muestra «Qué se decide» y lo que cambia en cada opción (lo de Q-476, que con esta versión ya llega al celular)
-- **Q-490 — ¿La estructura de las pantallas se ve viva en gris desde el hito de UX?**
-  Tipo: decisión
-  Decide: Cómo trabaja la UX en los proyectos que empiezan, según lo investigado: hoy el hito 4 pide dibujos estáticos en texto (los mirás poco) y recién el 6 los vuelve maquetas vivas, ya pulidas, cuando un arreglo de estructura llega tarde. Lo que ya pasó por esos hitos no cambia.
-  Contexto: Tu pedido del 2026-12-11 sobre la charla con ChatGPT. Lo que dicen Anthropic, OpenAI, Google y NN/g, con los enlaces: `research/desarrollo-con-agentes-2026.md` › Qué es Iridium frente a esto.
-  Opciones:
-  A) Maquetas en gris desde el hito 4 (recomendada: lo que coinciden todas las fuentes, sin romper el mapa) — en la UX ves pantallas en las que hacés clic, en gris, con contenido real y sus estados, y elegís entre dos o tres estructuras lado a lado en Diseño; las decisiones siguen escritas. El hito 6 viste esas mismas maquetas. Cambio el framework, su novedad y el control; los 11 hitos y el Mapa quedan igual
-  B) Un solo hito de diseño y construcción, una funcionalidad a la vez — cada funcionalidad se diseña, se construye y se evalúa junta, como hacen Anthropic y Google; más rápido para ver algo andando, pero se rehacen el Mapa, las rutas y el control de todos los proyectos, y aumenta el riesgo de pulir antes de decidir la estructura
-  C) Dejarlo como está — seguís con los dibujos en texto en el hito 4; no cuesta nada, pero las correcciones de estructura siguen llegando con la pantalla ya pulida
-- **Q-491 — ¿Otra IA comprueba las pruebas antes de que lleguen a tu Bandeja?**
-  Tipo: decisión
-  Decide: Qué te llega a Pendientes como prueba. De tus 108 pruebas de Q-300 a Q-489, 92 pasaron enteras; las que fallaron fueron por entender o gustar, o por tu celular, tu GitHub o tu PC real. Hoy además repasa el trabajo la misma IA que lo hizo, que según Anthropic es la que más se perdona.
-  Contexto: Lo que hacen Anthropic (un evaluador aparte) y OpenAI (la persona solo donde hace falta juicio), y el detalle de tus pruebas: `research/desarrollo-con-agentes-2026.md` › A Pendientes llegan pruebas que no necesitan los ojos del usuario.
-  Opciones:
-  A) Un evaluador aparte, y vos solo lo que necesita tu ojo o tu mundo real (recomendada: menos pruebas y las que quedan son las que encuentran algo) — antes de dejarte una prueba, otra IA que no hizo el trabajo recorre la app con los criterios escritos antes de construir y saca capturas; lo que comprueba no te lo pide y lo ves como evidencia. Tus casillas quedan en «¿se entiende?, ¿te gusta?» y lo que pasa en tus cosas reales. Cada iteración gasta algo más de tu plan
-  B) Lo mismo, y además una sola prueba por versión — lo de arriba, y en vez de una prueba por cambio recibís una por versión («con la 1.12, mirá estas tres cosas»); la Bandeja queda más corta, pero una prueba con algo que falla frena a la vez varios frentes
-  C) Como hoy — seguís recibiendo una prueba por cambio con todas sus casillas; no gasta más, pero la mayoría confirma lo que las pruebas automáticas ya vieron
 - **Q-492 — Probá el enjambre que toma de una vez**
   Tipo: prueba · Frente: En paralelo
   Contexto: Tu R-198 (T-254). Va con la próxima versión (abajo a la izquierda, Actualizar). Lo que se encontró y se cambió, en `modulos/paralelo/estado.md` › En qué estamos ahora.
   - [ ] Con varios proyectos con el robot del avance solo, tocá Enjambre: el cartel dice qué tomaría en unos segundos, no en medio minuto
   - [ ] Tocá Lanzar: toma todos los que entran (hasta el tope) casi juntos, sin esperar uno tras otro
   - [ ] No hace falta ir proyecto por proyecto tocando Continuar: es más rápido dejar que lo haga el enjambre
+- **Q-493 — Probá que el enjambre no se frene por lo que acabás de usar**
+  Tipo: prueba · Frente: En paralelo
+  Contexto: Tu idea T-258, hecha: lo detallado en `modulos/paralelo/estado.md` › En qué estamos ahora. Va con la próxima versión (abajo a la izquierda, Actualizar).
+  - [ ] Contestá una pregunta de un proyecto que tenga un paso que va solo, volvé a Proyectos y abrí Enjambre: ese proyecto ya no dice «lo usaste en los últimos 10 minutos» y su paso va
+  - [ ] Lanzalo: toma ese paso
+  - [ ] Con el enjambre lanzado, abrí otro proyecto y tocá algo: desde ahí su carpeta no se toca (sus frentes pueden ir en una copia aparte)
+  - [ ] Un frente con su copia en paralelo abierta y sin IA trabajando dice que va «en una copia» y, lanzado, sigue en esa misma copia
+  - [ ] Un proyecto con el avance solo apagado sigue sin tomarse
 ## Próximo paso
 La definición de Mascotas (T-239, D-336, D-337), que va sola; después, en Paridad, una IA por vez en la PC (T-166), la calidad de PA-I12 en En paralelo y la construcción de lo público de la Tienda (T-237, D-338), también solos.
-**Leer antes:** `modulos/mascotas/propuesta.md` y `modulos/mascotas/estado.md`. Te esperan dos decisiones sobre cómo se trabaja, según la investigación de `research/desarrollo-con-agentes-2026.md`: maquetas en gris desde el hito de UX (Q-490) y otra IA que compruebe las pruebas antes de tu Bandeja (Q-491). Y siete pruebas: el enjambre que toma de una vez (Q-492), lo citado a la vista en el celular (Q-482) y en la Bandeja (Q-481, en `modulos/preguntas/estado.md`), la pestaña y el reloj con frentes en paralelo (Q-478), la pregunta que se entiende sola (Q-476, en `modulos/preguntas/estado.md`), la demo en Ajustes (Q-475, en `modulos/demo/estado.md`) y Publicar en la tienda con tu primera app (Q-466).
+**Leer antes:** `modulos/mascotas/propuesta.md` y `modulos/mascotas/estado.md`. Te esperan ocho pruebas: el enjambre sin frenos de más (Q-493), el enjambre que toma de una vez (Q-492), lo citado a la vista en el celular (Q-482) y en la Bandeja (Q-481, en `modulos/preguntas/estado.md`), la pestaña y el reloj con frentes en paralelo (Q-478), la pregunta que se entiende sola (Q-476, en `modulos/preguntas/estado.md`), la demo en Ajustes (Q-475, en `modulos/demo/estado.md`) y Publicar en la tienda con tu primera app (Q-466).
