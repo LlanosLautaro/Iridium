@@ -152,6 +152,12 @@ export const HERRAMIENTAS = [
           description:
             'Una o dos frases: cómo se llegó y dónde está el detalle (`archivo.md` › Título), sin copiarlo.',
         },
+        comprobado: {
+          type: 'string',
+          description:
+            'En una prueba: el informe del evaluador aparte (otra IA que recorrió la app con los criterios), relativo ' +
+            'a `docs/`: `evidencia/PR-I4.md`. Lo que comprobó no va en las casillas (D-341).',
+        },
         opciones: {
           type: 'array',
           description: 'Solo en una decisión (y si quieres, en una consulta): al menos dos, una recomendada.',

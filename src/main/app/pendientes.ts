@@ -1,11 +1,12 @@
 // Casos de uso de Pendientes (I-3, H-9, H-10, H-11, F-3): los pendientes de un proyecto con lo que citan, responder
 // en `docs/respuestas/Q-n.md` y guardar a medias. Los documentos de cada proyecto quedan en memoria (lectores del
 // Gestor, D-026): en cada pedido solo se releen los que cambiaron en el disco.
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import type { ImagenPegada } from '../../compartido/notas'
 import type {
   CitadoAVista,
   CitaVista,
+  ComprobadoVista,
   PedidoResponder,
   PendientesProyecto,
   PendienteVista,
@@ -23,6 +24,7 @@ import {
   TOPE_MAQUETAS,
   TOPE_SITIOS,
 } from '../core/citado'
+import { informeCitado, leerInforme, TOPE_CAPTURAS } from '../core/comprobado'
 import { leerIndice } from '../core/diseno/indice'
 import { frenteDeEstado, nombreDeModulo } from '../core/mapa'
 import { leerTipo } from '../core/pendientes'
@@ -117,7 +119,7 @@ export class Pendientes {
     // La aprobada provisionalmente que la IA ya procesó sigue abierta para probar con el uso (D-230).
     const paraProbar = estadoDisco === 'procesada' && leida?.opcion === PROVISIONAL
     if (estadoDisco === 'procesada' && !paraProbar) return null
-    const { texto, puntos, decide } = partesDelContexto(q.contexto)
+    const { texto, puntos, decide, comprobado } = partesDelContexto(q.contexto)
     const datos = { codigo: q.codigo, pregunta: q.pregunta, opciones: q.opciones, puntos }
     let estado: PendienteVista['estado'] = estadoDisco === 'respondida' ? 'respondida' : 'sin-responder'
     let borrador: Borrador = borradorVacio(puntos.length)
@@ -155,6 +157,7 @@ export class Pendientes {
         q.codigo,
         diseno,
       ),
+      comprobado: await comprobadoDe(ruta, d, comprobado),
       borrador,
       imagenes,
       huella: huellaDe(respuesta, q.pregunta),
@@ -340,6 +343,54 @@ function citadoDe(
     .slice(0, TOPE_SITIOS)
     .map((url) => ({ url, sitio: sitioDe(url) }))
   return { maquetas, dibujos, sitios }
+}
+
+/**
+ * Lo que ya comprobó otra IA (T-262, D-341): el informe que cita la línea `Comprobado:`, con sus capturas (hasta el
+ * tope) como `data:`. null si la pregunta no lo cita.
+ */
+async function comprobadoDe(
+  ruta: string,
+  d: DocumentosProyecto,
+  linea: string,
+): Promise<ComprobadoVista | null> {
+  if (!linea) return null
+  const informe = informeCitado(linea)
+  if (!informe) return null
+  const texto = d.texto(`docs/${informe}`)
+  if (texto === null)
+    return {
+      ruta: informe,
+      falta: true,
+      quien: '',
+      otraIa: false,
+      fecha: '',
+      como: '',
+      criterios: [],
+      imagenes: {},
+    }
+  const leido = leerInforme(texto)
+  const capturas = leido.criterios.flatMap((c) => c.capturas).slice(0, TOPE_CAPTURAS)
+  const imagenes = await imagenesComoUrl(
+    join(ruta, 'docs'),
+    capturas,
+    (r) => !r.split('/').includes('..') && !isAbsolute(r),
+  )
+  return {
+    ruta: informe,
+    falta: false,
+    quien: leido.quien,
+    otraIa: leido.otraIa,
+    fecha: leido.fecha,
+    como: leido.como,
+    criterios: leido.criterios.map(({ estado, texto: t, nota, capturas: c }) => ({
+      estado,
+      texto: t,
+      nota,
+      capturas: c,
+    })),
+    imagenes,
+  }
 }
 
 function citaVista(d: DocumentosProyecto, c: ReturnType<DocumentosProyecto['citas']>[number]): CitaVista {

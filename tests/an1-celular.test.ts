@@ -173,6 +173,7 @@ const pendiente = (codigo: string, pregunta: string, o: Partial<PendienteVista> 
   puntosHtml: [],
   scripts: [],
   citado: { maquetas: [], dibujos: [], sitios: [] },
+  comprobado: null,
   borrador: { opcion: null, texto: '', puntos: [] } as unknown as PendienteVista['borrador'],
   imagenes: {},
   huella: '',

@@ -21,10 +21,8 @@ import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
-
-/** La señal del tipo de una pregunta, cada uno con su color (R-201): «decisión» → `tipo-decision`. */
-export const claseDelTipo = (tipo: string): string =>
-  `tipo-${tipo.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()}`
+import { LoComprobado } from './Comprobado'
+import { claseDelTipo } from './filtros'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
@@ -594,6 +592,12 @@ export function Pendiente({
             </div>
           )}
           <LoCitado ruta={ruta} citado={p.citado} abrirDoc={abrirDoc} />
+          <LoComprobado comprobado={p.comprobado} abrirDoc={abrirDoc} />
+          {p.comprobado && !p.comprobado.falta && p.puntos.length > 0 && (
+            <div className="cab-citado te-toca">
+              <span className="que">Lo que te toca a ti</span>
+            </div>
+          )}
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
           {mostrarFormulario ? (

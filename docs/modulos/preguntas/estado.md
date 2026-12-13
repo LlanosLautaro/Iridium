@@ -1,9 +1,9 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
-**Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/`
+**Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts` · `docs/evidencia/` · `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,7 +14,7 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 a PR-I3 hechas; esperan Q-476, Q-481 y Q-482, las pruebas) | este archivo |
+| 7. Construcción | en curso (PR-I1 a PR-I4 hechas; esperan Q-476, Q-481, Q-482 y Q-494, las pruebas) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -25,6 +25,8 @@
 
 **2026-12-10, lo citado en el celular (T-250; PR-I3, hecha):** la pregunta en el celular muestra, debajo de «Mostrar detalles», las maquetas citadas por su nombre (la maqueta viva queda en la PC) y los sitios con la misma vista previa que guardó la PC; tocar un sitio lo abre en el navegador. Con esto T-222 quedó hecho y se cerró R-170. Va en la app 0.9.0, que trae también lo de PR-I1 (antes no había llegado al celular). Falta que lo pruebes (Q-482).
 
+**2026-12-13, el evaluador aparte (Q-491, D-341, T-262; PR-I4, hecha):** antes de dejarte una prueba, otra IA que no hizo el trabajo recorre la app con los criterios y deja su informe con capturas en `docs/evidencia/`; la prueba lo cita en `Comprobado:` y la Bandeja lo muestra, con tus casillas solo en lo que necesita tu ojo o tu mundo. Esta misma iteración pasó por el evaluador (`evidencia/PR-I4.md`). Falta que lo pruebes (Q-494) y llevarlo al celular.
+
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
 - [x] Construir la pregunta que se entiende sola: el formato en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular, en un mismo cambio (T-235, PR-I1)
@@ -33,7 +35,9 @@
   - [ ] Probar lo citado a la vista en la Bandeja (Q-481, chico)
 - [x] Lo citado a la vista en el celular: los sitios con su vista previa y las maquetas por su nombre (T-222, T-250, PR-I3)
   - [ ] Probar lo citado en el celular (Q-482, chico)
-- [ ] El evaluador aparte: otra IA comprueba con la app y capturas antes de dejarte una prueba (T-262, D-341, grande, sola)
+- [x] El evaluador aparte: otra IA comprueba con la app y capturas antes de dejarte una prueba (T-262, D-341, PR-I4)
+  - [ ] Probar lo comprobado en la Bandeja (Q-494, chico)
+- [ ] Lo comprobado en el celular: quién lo comprobó y cuántos criterios andan (T-262, chico, depende; cuando pruebes Q-494)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; espera que pruebes lo citado a la vista, Q-481 y Q-482)
 
 ## Cambios requeridos en documentos generales
@@ -46,6 +50,7 @@
 | PR-I1 | La pregunta que se entiende sola: «Qué se decide», lo que cambia en cada opción y lo citado en una línea (T-235, D-325) | en curso (hecha; espera Q-476) |
 | PR-I2 | Lo citado a la vista: maquetas, diagramas, dibujos y sitios en la tarjeta, sin formato nuevo (T-222, D-332) | en curso (hecha; espera Q-481) |
 | PR-I3 | Lo citado en el celular: las maquetas por su nombre y los sitios con su vista previa (T-250) | en curso (hecha; espera Q-482) |
+| PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | en curso (hecha; espera Q-494) |
 
 ## Log de iteraciones
 
@@ -73,8 +78,18 @@
 - **App 0.9.0**, armada y publicada en la PC: trae también «Qué se decide» de PR-I1, que no había salido en un APK.
 - **Pruebas:** `t250-citado-celular.test.ts` (lo que arma la PC y la espera de la vista previa) y de punta a punta en `an2-movil.spec.ts`, con la captura `test-results/t250-movil-citado.png`.
 
+### PR-I4 — El evaluador aparte (2026-12-13)
+- **Framework** (`referencias/evaluador.md`, nuevo; `SKILL.md` › Las preguntas y › Reglas para la IA; `referencias/07-construccion.md` › Ciclo de cada iteración): los criterios se escriben antes de construir; al cerrar, un subagente nuevo (con Claude, `Agent` sin `fork`; con Codex, otro agente o, si no puede, la misma IA y el informe lo dice) recorre la app como sus pruebas automáticas, sin ocupar la pantalla, y deja `docs/evidencia/<ID>.md` con sus capturas en `docs/evidencia/<ID>/`. Lo que falla lo arregla quien hizo el trabajo (hasta una vuelta más). La prueba lleva ``Comprobado: `evidencia/<ID>.md` `` y casillas solo para lo que necesita el ojo o el mundo del usuario. Sin novedad: no pide nada a los proyectos que ya existen.
+- **Lector** (`core/comprobado.ts`): el informe (`**Quién:**`, `**Fecha:**`, `**Cómo:**`, criterios `[x]` anda, `[ ]` falla, `[-]` no se pudo, con sus capturas entre comillas invertidas). `partesDelContexto` saca la línea `Comprobado:` del contexto.
+- **Bandeja** (`Comprobado.tsx`, pieza «Lo comprobado» en `piezas.css`): debajo de lo citado, «Lo comprobó otra IA» (o «la misma IA que lo hizo»), cuántos andan y cuántos quedan para el usuario, «Ver el informe», los criterios comprobados con ✓ o ✕ y hasta seis capturas en la Tira de capturas, que se agrandan con ← →. Lo que no pudo comprobar no se repite: va en las casillas, con el rótulo «Lo que te toca a ti». Un informe que no está: «No se encontró el informe».
+- **Control:** un `Comprobado:` sin ruta o con un informe que no está; en `docs/evidencia/*.md`, sin `**Quién:**`, sin criterios, un `[ ]` o `[-]` sin su porqué o una captura que no está. **`anotar_pregunta`:** campo `comprobado`. **Docs:** `- [-]` se dibuja como casilla punteada (también en las rutas).
+- **Lo comprobó otra IA** (`evidencia/PR-I4.md`): 6 de 7 andan con la app y el motor falso; el 7 (si se entiende) queda para Q-494. Encontró dos cosas, arregladas después: lo que no podía comprobar salía dos veces (arriba y en las casillas) y faltaba un rótulo para lo del usuario; y `[-]` se veía escrito en Docs. Por eso su informe dice «3 de 5» y la marca «·», como era antes del arreglo.
+- **De paso:** `claseDelTipo` (R-201) pasó a `filtros.ts`: su prueba importaba la tarjeta entera y rompía `pnpm typecheck`.
+- **Pruebas:** `t262-comprobado.test.ts` (lector, control, conector, tarjeta) y de punta a punta `t262-comprobado.spec.ts`, con las capturas `test-results/t262-comprobado.png` y `t262-captura-grande.png`.
+- La versión no sube: el frente no cierra (sigue T-161). Falta el celular (en la ruta).
+
 ## Próximo paso
-Con las pruebas Q-476, Q-481 y Q-482, pasar T-235 a `hecho` y cerrar PR-I1 a PR-I3; después, T-161 (que una pregunta para aprobar muestre lo que se aprueba).
+Con las pruebas Q-476, Q-481, Q-482 y Q-494, pasar T-235 y T-262 a `hecho` y cerrar PR-I1 a PR-I4; después, lo comprobado en el celular y T-161 (que una pregunta para aprobar muestre lo que se aprueba).
 **Leer antes:** este archivo › Log de iteraciones y `trabajo.md` › T-161.
 
 ## Preguntas abiertas

@@ -2,7 +2,9 @@
 // pruebas no viven en otra sección. Se lee con los mismos lectores que la pantalla.
 import { queFallaEnPregunta } from '../cabezas'
 import { maquetasCitadas } from '../citado'
+import { avisosDeInforme, informeCitado } from '../comprobado'
 import { TIPOS_PREGUNTA } from '../pendientes'
+import { partesDelContexto } from '../responder'
 import { lineasFueraDeCodigo, partirLineas, titulos } from '../visor/lineas'
 import { leerOpciones, leerPreguntas } from '../visor/preguntas'
 import { type ArchivoLeido, type ArchivosDiseno, type Aviso, type Regla, sinAcentos } from './tipos'
@@ -229,7 +231,46 @@ export const reglaPreguntas: Regla = (a) => {
   return a.estados.flatMap((e) => [
     ...avisosDeEstado(e, frentes, vistas, alDia),
     ...maquetasQueFaltan(e, a.diseno ?? null),
+    ...comprobadosQueFaltan(e, a.documentos ?? []),
   ])
+}
+
+/**
+ * La línea `Comprobado:` de una pregunta (D-341) cita el informe del evaluador aparte (`evidencia/PR-I4.md`): tiene
+ * que decir cuál y estar en `docs/`. Lo de adentro del informe lo mira `reglaEvidencia`.
+ */
+function comprobadosQueFaltan(a: ArchivoLeido, documentos: readonly ArchivoLeido[]): Aviso[] {
+  const hay = new Set(documentos.map((d) => d.ruta.toLowerCase()))
+  const avisos: Aviso[] = []
+  for (const q of leerPreguntas(a.texto)) {
+    const { comprobado } = partesDelContexto(q.contexto)
+    const tiene = /^\s*Comprobado:/im.test(q.contexto)
+    if (!tiene) continue
+    const informe = informeCitado(comprobado)
+    const texto = !informe
+      ? '«Comprobado:» cita el informe del evaluador entre comillas invertidas: `evidencia/<iteración>.md`'
+      : !hay.has(`docs/${informe}`.toLowerCase())
+        ? `«Comprobado:» cita \`${informe}\`, que no está en \`docs/\`: corrige la ruta o escribe el informe`
+        : null
+    if (texto)
+      avisos.push({ regla: 'preguntas', archivo: a.ruta, linea: q.linea + 1, texto: `${q.codigo}: ${texto}` })
+  }
+  return avisos
+}
+
+/** Los informes del evaluador aparte (`docs/evidencia/*.md`, D-341): quién, sus criterios y sus capturas. */
+export const reglaEvidencia: Regla = (a) => {
+  const existe = (r: string) => [...(a.evidencia ?? [])].some((x) => x.toLowerCase() === r.toLowerCase())
+  return (a.documentos ?? [])
+    .filter((d) => /^docs\/evidencia\/[^/]+\.md$/i.test(d.ruta))
+    .flatMap((d) =>
+      avisosDeInforme(d.texto, existe).map((x) => ({
+        regla: 'evidencia',
+        archivo: d.ruta,
+        linea: x.linea,
+        texto: x.texto,
+      })),
+    )
 }
 
 /**

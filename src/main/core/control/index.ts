@@ -10,7 +10,7 @@ import { reglaEstados } from './estado'
 import { reglaFicha } from './ficha'
 import { reglaNovedades } from './novedades-framework'
 import { reglaPlugins } from './plugins'
-import { reglaPreguntas } from './preguntas'
+import { reglaEvidencia, reglaPreguntas } from './preguntas'
 import { reglaRespuestas } from './respuestas'
 import { reglaRevision } from './revision'
 import { reglaRuta } from './ruta'
@@ -24,6 +24,7 @@ export type { ArchivosControl, Aviso } from './tipos'
 
 export const REGLAS: readonly Regla[] = [
   reglaPreguntas,
+  reglaEvidencia,
   reglaRespuestas,
   reglaTrabajo,
   reglaDecisiones,

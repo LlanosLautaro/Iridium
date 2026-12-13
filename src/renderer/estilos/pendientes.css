@@ -1,7 +1,7 @@
 /* Los pendientes de un proyecto, en su Bandeja de entrada (04-ux.md › W-5 y W-6), con las piezas desde DI-I3, tanda 6
    (docs/diseno/pantallas/bandeja.html). */
 
-/* Una casilla de un documento (`- [ ]`): se dibuja, no se marca. En Docs, la Bandeja y Scripts */
+/* Una casilla de un documento (`- [ ]`, `- [x]`, `- [-]`): se dibuja, no se marca. En Docs, la Bandeja y Scripts */
 .casilla-doc {
   list-style: none;
   margin-left: calc(-1 * var(--esp-5));
@@ -19,6 +19,10 @@
 .casilla-doc.hecha .casilla-doc-caja {
   background: var(--marcado);
   border-color: var(--marcado);
+}
+/* `- [-]`: lo descartado de una ruta, o lo que el evaluador no pudo comprobar (D-341): la caja punteada */
+.casilla-doc.fuera .casilla-doc-caja {
+  border-style: dashed;
 }
 
 /* El ícono de un proyecto (la barra de proyectos) y la línea de las siluetas */

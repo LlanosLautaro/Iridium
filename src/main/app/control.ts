@@ -78,7 +78,19 @@ export async function leerArchivosControl(ruta: string): Promise<ArchivosControl
     biblioteca: await leerBiblioteca(ruta),
     plugins: (await leerFichas(ruta)).map((f) => ({ carpeta: f.carpeta, texto: f.texto })),
     apk: await leerCarpetaApk(ruta),
+    evidencia: await archivosDe(join(docs, 'evidencia'), 'evidencia'),
   }
+}
+
+/** Todos los archivos de una carpeta, relativos con `/` y con `prefijo` adelante (`evidencia/PR-I4/a.png`). */
+async function archivosDe(carpeta: string, prefijo: string): Promise<Set<string>> {
+  const r = new Set<string>()
+  for (const e of await entradas(carpeta)) {
+    if (e.isDirectory())
+      for (const x of await archivosDe(join(carpeta, e.name), `${prefijo}/${e.name}`)) r.add(x)
+    else if (e.isFile()) r.add(`${prefijo}/${e.name}`)
+  }
+  return r
 }
 
 /** `.iridium/apk/` del proyecto (T-236): `apk.json` y lo que hay al lado; null si no tiene la carpeta. */

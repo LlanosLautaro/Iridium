@@ -213,6 +213,7 @@ Todo lo que esperás del usuario es una `Q-n`: una decisión, una prueba, un mat
   - Una prueba o una tarea puede llevar `Decide:` cuando cierra algo («Si anda, el frente cierra»).
   - Las decisiones escritas antes de esta regla siguen valiendo sin `Decide:` (`Opciones: A) … · B) …` en una línea también se lee); el control la pide en toda decisión desde que el proyecto se pone al día con su novedad.
 - **Pruebas y tareas:** solo casillas, un `- [ ]` corto por cosa (la acción y lo que tiene que pasar), **sin** `Opciones:`: la casilla sin marcar y su nota ya dicen qué falló.
+- **Lo que ya comprobó otra IA** (D-341): una prueba que pasó por el evaluador aparte lleva, debajo del `Contexto:`, ``Comprobado: `evidencia/PR-I4.md` `` (relativo a `docs/`). La Bandeja muestra el informe a la vista, con sus criterios y sus capturas, y las casillas son solo lo que el evaluador no pudo comprobar: lo que necesita el ojo del usuario o su mundo real. El informe y cómo se hace, en `referencias/evaluador.md`; el control marca un `Comprobado:` cuyo informe no está.
 - **Se acorta el contexto, nunca el formato:** el `Contexto:` cita el detalle (`ux/…` › Q-n) en vez de copiarlo.
 - **Lo que se mira, citalo para que se vea** (D-332): si la pregunta es sobre una pantalla, citá su maqueta por la ruta (`diseno/pantallas/tienda.html`); si pide bajar algo, el enlace entero (`https://…`); un recorrido o un wireframe, por su sección (`04-ux.md` › F-12). Iridium los muestra a la vista en la tarjeta, cada cosa en su cuadro (hasta 4 maquetas, 2 dibujos y 3 sitios), sin formato nuevo. Una maqueta citada que no está, el control la marca.
 - El número lo da Iridium (› Códigos y citas › Los números); sin él, es el más alto del proyecto + 1 (mirá los `estado.md` y `respuestas/`). Nunca se reutiliza. Si la pregunta cambia (no una errata), lleva otro número: el viejo puede tener respuesta.
@@ -394,7 +395,7 @@ Al terminar cada turno en el chat de un proyecto con framework, Iridium revisa l
 - **Errores y ajustes que reporta el usuario: los clasificás vos**, sin preguntarle. Se resuelven ahora si son del hito o la iteración en curso, o si rompen el uso (bloquea, pierde datos, contradice un criterio ya cumplido), con la pista corta: qué pasa y qué tendría que pasar, la causa, el arreglo más acotado y una prueba que falla sin él. Si no, un `T-n` `pendiente` donde corresponda. Avisá en una línea qué hiciste.
 - **Si una decisión contradice un documento**, no la apliques en silencio: decilo, corregí el documento y registrala.
 - **Lo que vale para cualquier IA va al `AGENTS.md`, no a la memoria de Claude.** Una preferencia del usuario o una regla del proyecto que aprendiste (cómo quiere las pruebas, qué priorizar al proponer) va a las reglas del `AGENTS.md`, que leen Claude y Codex; la memoria de Claude, solo para lo que es de Claude (sus herramientas, su terminal). Si no, con Codex se pierde.
-- **Antes de mostrar una iteración**, verificá uno por uno sus criterios de aceptación con la app abierta; mostrala funcionando (capturas, demo, pruebas explicadas), nunca el código, y su prueba va como `Q-n` de tipo prueba.
+- **Antes de mostrar una iteración, la comprueba otra IA** (D-341, `referencias/evaluador.md`): sus criterios de aceptación se escriben antes de construir, y al cerrarla un evaluador aparte (un subagente nuevo, que no hizo el trabajo) recorre la app con ellos y deja su informe con capturas en `docs/evidencia/`. Lo que falla lo arreglás vos; lo que comprobó no se le pide al usuario. Mostrala funcionando, nunca el código, y su prueba va como `Q-n` de tipo prueba con la línea `Comprobado:` y solo lo que necesita su ojo o su mundo real.
 - **No copies documentación de terceros sin mirar su licencia**: notas propias con enlaces, o copias con fecha y atribución (`referencias/03-investigacion.md`).
 - **Nunca le pidas al usuario que escriba, edite o revise código.**
 - **Un error de formato que se repite** se arregla en este framework y en el control, nunca con un parche suelto en un proyecto.
@@ -420,6 +421,7 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - `referencias/ficha.md`: cómo se llena la ficha y el repaso de todos los proyectos.
 - `referencias/iconos.md`: el estilo de los íconos de proyecto.
 - `referencias/ronda-ux.md`: la ronda de UX de la operación.
+- `referencias/evaluador.md`: el evaluador aparte, la otra IA que comprueba una iteración antes de la prueba del usuario, y su informe en `docs/evidencia/`.
 - `referencias/plugins.md`: los plugins de un proyecto: la ficha, sus botones, cómo se prenden y su código (`$` y las piezas).
 - La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.

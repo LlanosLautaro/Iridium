@@ -32,6 +32,8 @@ export interface ArchivosControl {
    * o ausente si el proyecto no la tiene.
    */
   apk?: { texto: string | null; archivos: readonly string[] } | null
+  /** Los archivos de `docs/evidencia/` (los informes del evaluador aparte y sus capturas, D-341), relativos a `docs/`. */
+  evidencia?: ReadonlySet<string>
   /**
    * Solo en una copia en paralelo (Q-465): su frente, la rama del proyecto de la que salió y lo que cambió desde que salió del proyecto (rutas relativas,
    * con `/`). Ahí no se tocan los comentarios de la Revisión, las respuestas ni el `estado.md` general.

@@ -42,3 +42,10 @@ export function filtrosPorFrente(
     ...claves.map((c) => ({ clave: c, nombre: c === NUCLEO ? 'Núcleo' : c, n: cuentas.get(c) ?? 0 })),
   ]
 }
+
+/** La señal del tipo de una pregunta, cada uno con su color (R-201): «decisión» → `tipo-decision`. */
+export const claseDelTipo = (tipo: string): string =>
+  `tipo-${tipo
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()}`

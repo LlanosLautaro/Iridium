@@ -2,6 +2,7 @@
 // decisión por sus partes y Iridium la escribe con su número y su formato. Este módulo, sin disco: lee lo que mandó la
 // IA (y dice qué falta o qué está mal, en palabras que la IA corrige sola) y arma el texto nuevo de cada documento.
 // Lo que toca el disco (el número, escribir sin pisar a otra IA y pasar por el control) está en `app/anotar.ts`.
+import { rutaEnDocs } from './comprobado'
 import { TIPOS_PREGUNTA, type TipoPregunta } from './pendientes'
 import { partirLineas, titulos } from './visor/lineas'
 
@@ -27,6 +28,8 @@ export interface PreguntaNueva {
   /** Qué se decide (D-325): obligatorio en una decisión; null si no va. */
   decide: string | null
   contexto: string
+  /** El informe del evaluador aparte (D-341), relativo a `docs/` (`evidencia/PR-I4.md`); null si no va. */
+  comprobado: string | null
   opciones: OpcionNueva[]
   casillas: string[]
 }
@@ -152,6 +155,11 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
   }
   if (opciones.length > 26) return { error: 'Demasiadas opciones: de la A a la Z.' }
   const frente = dato(texto(args.frente))
+  const comprobado = dato(texto(args.comprobado)).replace(/`/g, '')
+  if (comprobado && !/\.md$/i.test(comprobado))
+    return {
+      error: '«comprobado» es la ruta del informe del evaluador, relativa a `docs/`: `evidencia/PR-I4.md`.',
+    }
   return {
     ok: {
       titulo: t,
@@ -160,6 +168,7 @@ export function leerPregunta(args: Record<string, unknown>): Leido<PreguntaNueva
       frente: frente || null,
       decide: decide || null,
       contexto,
+      comprobado: comprobado ? rutaEnDocs(comprobado) : null,
       opciones,
       casillas,
     },
@@ -238,6 +247,7 @@ export function lineasDePregunta(codigo: string, p: PreguntaNueva, frente: strin
     `  Tipo: ${tipo}`,
     ...(p.decide ? [`  Decide: ${p.decide}`] : []),
     `  Contexto: ${p.contexto}`,
+    ...(p.comprobado ? [`  Comprobado: \`${p.comprobado}\``] : []),
   ]
   const opcion = (o: OpcionNueva, i: number) =>
     `${String.fromCharCode(65 + i)}) ${o.texto}${o.recomendada !== null ? ` (recomendada: ${o.recomendada})` : ''}${o.cambia ? ` — ${o.cambia}` : ''}`

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { TIPOS_PREGUNTA } from '../src/main/core/pendientes'
-import { claseDelTipo } from '../src/renderer/secciones/pendientes/Pendiente'
+import { claseDelTipo } from '../src/renderer/secciones/pendientes/filtros'
 
 describe('el color del tipo de una pregunta (R-201)', () => {
   const tokens = readFileSync('docs/diseno/tokens.css', 'utf8')

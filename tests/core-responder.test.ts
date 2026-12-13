@@ -25,6 +25,7 @@ describe('partesDelContexto', () => {
       texto: 'instalá la última versión (`scripts.md` › Instalar).',
       puntos: ['Abre la app sin errores', 'Clasifica en Pendientes'],
       decide: '',
+      comprobado: '',
     })
   })
 
@@ -39,6 +40,7 @@ describe('partesDelContexto', () => {
       texto: 'R-I1.',
       puntos: ['Apretá `F8` → aviso.', 'Clic → tarjeta.'],
       decide: '',
+      comprobado: '',
     })
   })
 
@@ -47,6 +49,7 @@ describe('partesDelContexto', () => {
       texto: 'D-32 (miniaturas), `04-ux.md` › W-14.',
       puntos: [],
       decide: '',
+      comprobado: '',
     })
   })
 
@@ -61,6 +64,7 @@ describe('partesDelContexto', () => {
       texto: 'la definición está en `modulos/alfa/definicion.md`.',
       puntos: [],
       decide: 'si importar tarjetas entra en la primera versión. Lo demás ya lo elegiste (D-29).',
+      comprobado: '',
     })
   })
 })

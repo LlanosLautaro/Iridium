@@ -1331,5 +1331,5 @@ Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
 
 ## T-262 — El evaluador aparte antes de tu Bandeja
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
-Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas.
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
+Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; se prueba en Q-494. Falta mostrarlo en el celular.
