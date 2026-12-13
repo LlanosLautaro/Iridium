@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 64" width="64" height="64" onload="fetch('http://127.0.0.1:PUERTO/onload')">
+  <style>
+    @import url('http://127.0.0.1:PUERTO/import.css');
+    rect.f { fill: url('http://127.0.0.1:PUERTO/relleno#x'); }
+    .estado { display: none; } .estado:target { display: inline; }
+  </style>
+  <script>fetch('http://127.0.0.1:PUERTO/script')</script>
+  <image href="http://127.0.0.1:PUERTO/imagen.png" width="10" height="10"/>
+  <use href="http://127.0.0.1:PUERTO/use.svg#a"/>
+  <foreignObject width="64" height="64"><iframe xmlns="http://www.w3.org/1999/xhtml" src="http://127.0.0.1:PUERTO/iframe"></iframe></foreignObject>
+  <a href="http://127.0.0.1:PUERTO/enlace"><rect class="f" x="8" y="16" width="48" height="40" fill="#2a2a2a"/></a>
+  <g class="estado" id="leyendo"><rect width="16" height="16" fill="rgb(30,200,50)"/></g>
+</svg>

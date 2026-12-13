@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .estado { display: none; }
+    .estado:target { display: inline; }
+    /* sin fragmento, Dormida */
+    svg:not(:has(.estado:target)) #dormida { display: inline; }
+    .ojo { animation: mirar 0.8s ease-in-out infinite alternate; }
+    @keyframes mirar { from { transform: translateX(0); } to { transform: translateX(20px); } }
+    @media (prefers-reduced-motion: reduce) { .ojo { animation: none; } }
+  </style>
+  <rect x="8" y="16" width="48" height="40" rx="12" fill="#2a2a2a"/>
+  <g class="estado" id="pensando"><rect width="16" height="16" fill="rgb(10,200,50)"/></g>
+  <g class="estado" id="leyendo"><rect width="16" height="16" fill="rgb(30,200,50)"/></g>
+  <g class="estado" id="escribiendo"><rect width="16" height="16" fill="rgb(50,200,50)"/></g>
+  <g class="estado" id="consola"><rect width="16" height="16" fill="rgb(70,200,50)"/></g>
+  <g class="estado" id="probando"><rect width="16" height="16" fill="rgb(90,200,50)"/></g>
+  <g class="estado" id="afuera"><rect width="16" height="16" fill="rgb(110,200,50)"/></g>
+  <g class="estado" id="delegando"><rect width="16" height="16" fill="rgb(130,200,50)"/></g>
+  <g class="estado" id="festeja"><rect width="16" height="16" fill="rgb(150,200,50)"/></g>
+  <g class="estado" id="espera"><rect width="16" height="16" fill="rgb(170,200,50)"/></g>
+  <g class="estado" id="dormida"><rect width="16" height="16" fill="rgb(190,200,50)"/></g>
+  <rect class="ojo" x="20" y="30" width="6" height="6" fill="#f0f0f0"/>
+</svg>
