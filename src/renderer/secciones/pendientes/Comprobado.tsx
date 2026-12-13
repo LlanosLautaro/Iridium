@@ -2,7 +2,7 @@
 // de dejar la prueba, y su informe (`docs/evidencia/<iteración>.md`, citado en la línea `Comprobado:`) se muestra a la
 // vista entre lo citado y las casillas del usuario: quién lo comprobó, cada criterio con ✓ (o ✕ si falló; lo que no pudo
 // comprobar es del usuario y va en sus casillas, «Lo que te toca a ti») y
-// sus capturas en la Tira de capturas (PZ-19), que un clic agranda sobre la Bandeja con ← →. Así el usuario prueba solo
+// sus capturas en un mosaico chico, como un álbum en un chat (R-202), que un clic agranda sobre la Bandeja con ← →. Así el usuario prueba solo
 // lo que necesita su ojo o su mundo real, con la evidencia al lado.
 import { useEffect, useRef, useState } from 'react'
 import type { ComprobadoVista, Destino } from '../../../compartido/puente'
@@ -86,6 +86,37 @@ function CapturaGrande({
   )
 }
 
+/** Cuántas miniaturas entran en el mosaico; las demás se cuentan en la última («+2»). */
+const EN_MOSAICO = 4
+
+/**
+ * Las capturas en un mosaico chico, como un álbum de fotos en un chat (R-202): una sola, entera; dos, lado a lado; tres,
+ * la primera arriba a lo ancho; cuatro o más, de a dos por fila y la última con «+N». Sin texto debajo: el criterio se
+ * lee al agrandarla.
+ */
+function Galeria({ capturas, abrir }: { capturas: Captura[]; abrir: (i: number) => void }) {
+  const vistas = capturas.slice(0, EN_MOSAICO)
+  const resto = capturas.length - vistas.length
+  return (
+    <div className={`galeria-comprobado de-${vistas.length}`}>
+      {vistas.map((x, i) => (
+        <button
+          key={x.ruta}
+          type="button"
+          className="foto"
+          data-captura={x.ruta}
+          aria-label={`Agrandar la captura: ${x.criterio}`}
+          title={x.criterio}
+          onClick={() => abrir(i)}
+        >
+          <img src={x.url} alt="" />
+          {resto > 0 && i === vistas.length - 1 && <span className="mas-fotos">+{resto}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /** Lo comprobado de una pregunta; nada si no cita un informe. */
 export function LoComprobado({
   comprobado: c,
@@ -147,28 +178,21 @@ export function LoComprobado({
               {x.texto}
               {x.nota && <span className="nota-criterio">{x.nota}</span>}
             </span>
+            {capturas.some((k) => k.criterio === x.texto) && (
+              <button
+                type="button"
+                className="boton sin-fondo chico solo-icono"
+                aria-label={`Ver la captura: ${x.texto}`}
+                title="Ver la captura"
+                onClick={() => setGrande(capturas.findIndex((k) => k.criterio === x.texto))}
+              >
+                <Icono nombre="imagen" />
+              </button>
+            )}
           </li>
         ))}
       </ul>
-      {capturas.length > 0 && (
-        <div className="tira-capturas">
-          {capturas.map((x, i) => (
-            <div key={x.ruta} className="maqueta-citada">
-              <button
-                type="button"
-                className="captura"
-                data-captura={x.ruta}
-                aria-label={`Agrandar la captura: ${x.criterio}`}
-                title={x.criterio}
-                onClick={() => setGrande(i)}
-              >
-                <img src={x.url} alt="" />
-              </button>
-              <span className="nombre-maqueta">{x.criterio}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {capturas.length > 0 && <Galeria capturas={capturas} abrir={setGrande} />}
       {grande !== null && (
         <CapturaGrande capturas={capturas} inicial={grande} cerrar={() => setGrande(null)} />
       )}

@@ -529,8 +529,8 @@ a.fila, .fila.se-abre { cursor: pointer; }
    Grupo: Del dominio
    Para qué: lo que ya comprobó el evaluador aparte (otra IA que no hizo el trabajo, D-341) antes de dejar una prueba, en
    su tarjeta debajo de lo citado: arriba quién lo comprobó, cuántos criterios andan y «Ver el informe»; cada criterio
-   en un renglón con su marca (✓ anda, ✕ falla, con su porqué en gris) y sus capturas en la Tira de
-   capturas (PZ-19), que un clic agranda. No para las casillas del usuario, que siguen en el formulario.
+   en un renglón con su marca (✓ anda, ✕ falla, con su porqué en gris; con captura, el ícono que la abre) y sus capturas
+   en un mosaico chico, como un álbum en un chat (R-202): hasta cuatro, la última con «+N», que un clic agranda. No para las casillas del usuario, que siguen en el formulario.
    Estados: comprobado por otra IA, por la misma IA, criterio que anda, que falla, informe que falta; lo que no pudo
    comprobar no se lista: va en las casillas del usuario, debajo del rótulo «Lo que te toca a ti» (.te-toca). */
 .comprobado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
@@ -539,6 +539,13 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .criterio-comprobado .marca { flex: none; width: 1em; text-align: center; color: var(--bien); }
 .criterio-comprobado.falla .marca { color: var(--error); }
 .criterio-comprobado .nota-criterio { display: block; font: var(--estilo-meta); color: var(--texto-2); }
-.comprobado-q .tira-capturas .captura img { object-position: top left; }
+.galeria-comprobado { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: var(--ancho-galeria); max-width: 100%; overflow: hidden; border-radius: var(--radio-bloque); }
+.galeria-comprobado.de-1 { grid-template-columns: 1fr; }
+.galeria-comprobado.de-3 .foto:first-child { grid-column: 1 / -1; }
+.galeria-comprobado .foto { position: relative; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 0; background: var(--tarjeta); cursor: zoom-in; }
+.galeria-comprobado .foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: opacity var(--dur-hover) var(--sale); }
+.galeria-comprobado .foto:hover img { opacity: .85; }
+.galeria-comprobado .mas-fotos { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--fondo) 60%, transparent); font: var(--estilo-titulo); color: var(--texto); }
+.criterio-comprobado .solo-icono { flex: none; margin-left: auto; }
 .comprobado-q .cab-citado .que, .te-toca .que { color: var(--texto); }
 

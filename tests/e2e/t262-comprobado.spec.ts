@@ -49,7 +49,8 @@ const INFORME = `# Comprobado — I-3 · El editor de notas
 
 - [x] Crear una nota la deja en la lista — \`evidencia/I-3/lista.png\`
 - [x] La nota sigue ahí al cerrar y abrir — \`evidencia/I-3/reabierta.png\`
-- [x] Borrar pide confirmación
+- [x] Borrar pide confirmación — \`evidencia/I-3/borrar.png\`
+- [x] Buscar encuentra la nota — \`evidencia/I-3/buscar.png\`, \`evidencia/I-3/buscar-2.png\`
 - [-] Escribir se siente cómodo — necesita tu ojo: va en la prueba
 - [-] La nota llega al celular — necesita tu celular
 `
@@ -95,10 +96,8 @@ test('la prueba muestra lo que ya comprobó otra IA, con sus capturas (T-262)', 
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   const evidencia = join(raiz, 'Alfa', 'docs', 'evidencia', 'I-3')
   await writeFile(join(evidencia, 'lista.png'), await win.screenshot())
-  await writeFile(
-    join(evidencia, 'reabierta.png'),
-    await win.locator('.tarjeta', { hasText: 'Alfa' }).screenshot(),
-  )
+  const tarjeta = await win.locator('.tarjeta', { hasText: 'Alfa' }).screenshot()
+  for (const n of ['reabierta', 'borrar', 'buscar', 'buscar-2']) await writeFile(join(evidencia, `${n}.png`), tarjeta)
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win
     .getByRole('navigation', { name: 'Secciones del proyecto' })
@@ -109,15 +108,14 @@ test('la prueba muestra lo que ya comprobó otra IA, con sus capturas (T-262)', 
   // Quién lo comprobó y cuánto anda, a la vista; cada criterio con su marca y su porqué.
   const comprobado = q7.locator('.comprobado-q')
   await expect(comprobado.locator('.cab-citado')).toContainText('Lo comprobó otra IA')
-  await expect(comprobado.locator('.cab-citado')).toContainText('3 de 3 andan · 2 quedan para ti')
+  await expect(comprobado.locator('.cab-citado')).toContainText('4 de 4 andan · 2 quedan para ti')
   // Lo que no pudo comprobar no se repite arriba: es lo que te toca, en tus casillas (lo vio el evaluador de PR-I4).
-  await expect(comprobado.locator('.criterio-comprobado')).toHaveCount(3)
+  await expect(comprobado.locator('.criterio-comprobado')).toHaveCount(4)
   await expect(q7.locator('.te-toca')).toHaveText('Lo que te toca a ti')
-  // Las capturas, con su criterio debajo; las casillas del usuario, solo las suyas.
-  await expect(comprobado.locator('.nombre-maqueta')).toHaveText([
-    'Crear una nota la deja en la lista',
-    'La nota sigue ahí al cerrar y abrir',
-  ])
+  // Las capturas en un mosaico de cuatro, como un álbum en un chat (R-202): la última cuenta las que no entran.
+  const galeria = comprobado.locator('.galeria-comprobado')
+  await expect(galeria.locator('.foto')).toHaveCount(4)
+  await expect(galeria.locator('.mas-fotos')).toHaveText('+1')
   await expect(comprobado.locator('[data-captura="evidencia/I-3/lista.png"] img')).toBeVisible()
   await expect(q7.locator('.punto-q')).toHaveCount(2)
   await comprobado.scrollIntoViewIfNeeded()
@@ -126,13 +124,17 @@ test('la prueba muestra lo que ya comprobó otra IA, con sus capturas (T-262)', 
   // Un clic agranda la captura; → pasa a la otra; Esc cierra.
   await q7.getByRole('button', { name: 'Agrandar la captura: Crear una nota la deja en la lista' }).click()
   const grande = win.getByRole('dialog', { name: 'Crear una nota la deja en la lista' })
-  await expect(grande).toContainText('1 de 2')
+  await expect(grande).toContainText('1 de 5')
   await win.waitForTimeout(500)
   await win.screenshot({ path: 'test-results/t262-captura-grande.png' })
   await grande.getByRole('button', { name: 'Siguiente' }).click()
   await expect(win.getByRole('dialog', { name: 'La nota sigue ahí al cerrar y abrir' })).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(win.getByRole('dialog')).toHaveCount(0)
+  // Cada criterio con captura la abre desde su renglón.
+  await comprobado.getByRole('button', { name: 'Ver la captura: Buscar encuentra la nota' }).click()
+  await expect(win.getByRole('dialog', { name: 'Buscar encuentra la nota' })).toContainText('4 de 5')
+  await win.keyboard.press('Escape')
 
   // «Ver el informe» lo abre en Docs.
   await comprobado.getByRole('button', { name: 'Ver el informe' }).click()
