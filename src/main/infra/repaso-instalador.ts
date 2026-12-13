@@ -4,7 +4,7 @@
 // palabras comunes y no se buscan (S-12). Nunca guarda ni devuelve lo encontrado; la temporal se borra al terminar.
 // El instalador es el de electron-builder (NSIS con la app en un 7z adentro); también sirve un 7z suelto.
 import { execFile } from 'node:child_process'
-import { mkdtemp, open, readdir } from 'node:fs/promises'
+import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import asar from '@electron/asar'
@@ -21,7 +21,7 @@ import {
   textoDeBytes,
   tramos,
 } from '../core/repaso'
-import { borrarTodo } from './fs-sin-asar'
+import { abrirArchivo, borrarTodo, leerCarpeta } from './fs-sin-asar'
 
 /** Lo más que se saca de un instalador (desarmado): el de Iridium pesa 1,25 GB. Más es raro o es una trampa. */
 export const TOPE_DESARMADO = 4 * 1024 ** 3
@@ -137,7 +137,7 @@ const respirar = () => new Promise<void>((r) => setImmediate(r))
 
 /** Lee un archivo en tramos (uno grande no entra entero en memoria) y da el texto de cada tramo, UTF-8 y UTF-16. */
 async function* textosDelArchivo(ruta: string): AsyncGenerator<string> {
-  const archivo = await open(ruta, 'r')
+  const archivo = await abrirArchivo(ruta)
   try {
     const { size } = await archivo.stat()
     for (const { desde, hasta } of tramos(size)) {
@@ -152,7 +152,7 @@ async function* textosDelArchivo(ruta: string): AsyncGenerator<string> {
 
 async function archivosDe(carpeta: string, rel = ''): Promise<string[]> {
   const r: string[] = []
-  for (const d of await readdir(join(carpeta, rel), { withFileTypes: true })) {
+  for (const d of await leerCarpeta(join(carpeta, rel))) {
     const sub = rel ? `${rel}/${d.name}` : d.name
     if (d.isDirectory()) r.push(...(await archivosDe(carpeta, sub)))
     else if (d.isFile()) r.push(sub)

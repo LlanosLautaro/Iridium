@@ -1,6 +1,8 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { buildSync } from 'esbuild'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   ErrorDeInstalador,
@@ -154,6 +156,48 @@ describe.runIf(enWindows)('el repaso de un instalador', () => {
     expect(r.hallazgos).toEqual([])
     expect(r.archivos).toBe(1)
   }, 60_000)
+
+  it('dentro de Electron, el `default_app.asar` que trae todo instalador de Electron se lee como un archivo', () => {
+    // Un instalador de verdad trae `resources/default_app.asar` suelto; dentro de Electron, `node:fs` lo abría como una
+    // carpeta y el repaso terminaba en ENOENT (lo encontró el evaluador con el instalador real de Iridium, Q-466).
+    const fuente = join(base, 'electron-fuente')
+    escribir(join(fuente, 'out', 'main', 'index.js'), 'console.log("hola")')
+    const app = join(base, 'electron-app')
+    armarAsar(fuente, join(app, 'resources', 'app.asar'))
+    const otra = join(base, 'electron-default')
+    escribir(join(otra, 'main.js'), 'console.log("app por defecto")')
+    armarAsar(otra, join(app, 'resources', 'default_app.asar'))
+    const conDefault = join(base, 'ConDefault-Setup.exe')
+    armarInstalador(z, app, conDefault)
+    const raiz = resolve(__dirname, '..', '..')
+    // El script, armado en un solo .mjs con esbuild (como lo arma la app), para que lo corra el Electron del repo.
+    const script = join(base, 'repaso-en-electron.mjs')
+    buildSync({
+      entryPoints: [join(__dirname, 'repaso-en-electron.ts')],
+      outfile: script,
+      bundle: true,
+      platform: 'node',
+      format: 'esm',
+      external: ['original-fs', 'electron'],
+      banner: {
+        js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
+      },
+      logLevel: 'silent',
+    })
+    const electron = join(raiz, 'node_modules', 'electron', 'dist', 'electron.exe')
+    const r = spawnSync(electron, [script, conDefault, z], {
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+      encoding: 'utf8',
+      timeout: 60_000,
+    })
+    const linea = r.stdout.trim().split(/\r?\n/).pop() ?? ''
+    const salida = JSON.parse(linea) as { ok: boolean; electron?: string; error?: string; archivos?: number }
+    expect(salida.error).toBeUndefined()
+    expect(salida.ok).toBe(true)
+    expect(salida.electron).toBeTruthy()
+    // app.asar/out/main/index.js y default_app.asar, que es de terceros (lo trae Electron).
+    expect(salida.archivos).toBe(2)
+  }, 90_000)
 
   it('dice qué pasó con lo que no es un instalador, con uno sin app y sin el 7-Zip', async () => {
     const cualquiera = join(base, 'cualquiera.exe')

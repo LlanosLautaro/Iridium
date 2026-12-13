@@ -6,14 +6,14 @@
  * borrar nunca: la promesa queda colgada (se vio con la copia de un frente, T-230). `original-fs` es el `fs` de Node
  * sin ese cambio; fuera de Electron (las pruebas), es el de siempre.
  */
-import { cp as cpNode, rm as rmNode } from 'node:fs/promises'
+import { cp as cpNode, open as openNode, readdir as readdirNode, rm as rmNode } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 
-type Promesas = { rm: typeof rmNode; cp: typeof cpNode }
+type Promesas = { rm: typeof rmNode; cp: typeof cpNode; open: typeof openNode; readdir: typeof readdirNode }
 
 const promesas: Promesas = process.versions.electron
   ? (createRequire(import.meta.url)('original-fs') as { promises: Promesas }).promises
-  : { rm: rmNode, cp: cpNode }
+  : { rm: rmNode, cp: cpNode, open: openNode, readdir: readdirNode }
 
 /** Borra una carpeta con todo lo que tiene (o un archivo), aunque adentro haya un `.asar`. */
 export function borrarTodo(
@@ -30,4 +30,14 @@ export function copiarTodo(
   opciones: Parameters<typeof cpNode>[2] = {},
 ): Promise<void> {
   return promesas.cp(origen, destino, { recursive: true, ...opciones })
+}
+
+/** Abre un archivo para leerlo, aunque sea un `.asar` (el `default_app.asar` de un instalador de Electron, Q-466). */
+export function abrirArchivo(ruta: string): ReturnType<typeof openNode> {
+  return promesas.open(ruta, 'r')
+}
+
+/** Lo que hay en una carpeta, con los `.asar` como archivos y no como carpetas. */
+export function leerCarpeta(ruta: string) {
+  return promesas.readdir(ruta, { withFileTypes: true })
 }

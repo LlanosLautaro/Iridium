@@ -48,7 +48,17 @@ async function procesos(): Promise<Proceso[]> {
     maxBuffer: 16 * 1024 * 1024,
     timeout: 30_000,
   })
-  const leido: unknown = stdout.trim() ? JSON.parse(stdout) : []
+  return leerProcesos(stdout)
+}
+
+/**
+ * La lista que da PowerShell. Windows PowerShell 5.1 deja sin escapar algunos caracteres de control que puede traer la
+ * línea de comando de un proceso, y `JSON.parse` frenaba con «Bad control character»: se cambian por un espacio (fuera
+ * de los textos solo hay espacios y saltos, que valen lo mismo).
+ */
+export function leerProcesos(stdout: string): Proceso[] {
+  const limpio = stdout.replace(/[\u0000-\u001f]/g, ' ').trim()
+  const leido: unknown = limpio ? JSON.parse(limpio) : []
   return (Array.isArray(leido) ? leido : [leido]) as Proceso[]
 }
 

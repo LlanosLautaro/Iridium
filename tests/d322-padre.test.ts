@@ -1,7 +1,7 @@
 // D-322: una app abierta por una prueba se cierra sola si quien la abrió ya no está.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { padresQueVigilar, procesoVive, vigilarPadres } from '../src/main/core/padre'
-import { huerfanas, type Proceso } from './e2e/limpiar-huerfanas'
+import { huerfanas, leerProcesos, type Proceso } from './e2e/limpiar-huerfanas'
 
 describe('a quién vigila la app (D-322)', () => {
   it('la app de uso diario, a nadie', () => {
@@ -97,5 +97,15 @@ describe('las apps de prueba huérfanas (D-322)', () => {
       app(13, 20, 1000, '"D:/Repo/Alfa/node_modules/electron/dist/electron.exe" --type=renderer'),
     ]
     expect(huerfanas(lista, repo)).toEqual([])
+  })
+
+  it('lee la lista de PowerShell aunque un comando traiga un carácter de control sin escapar', () => {
+    const tab = String.fromCharCode(9)
+    const uno = `{"pid":7,"padre":1,"nombre":"node.exe","comando":"node a${tab}b","desde":5}`
+    expect(leerProcesos(`[${uno}]`)).toEqual([
+      { pid: 7, padre: 1, nombre: 'node.exe', comando: 'node a b', desde: 5 },
+    ])
+    expect(leerProcesos(uno)).toHaveLength(1)
+    expect(leerProcesos('  ')).toEqual([])
   })
 })

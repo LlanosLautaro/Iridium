@@ -106,6 +106,7 @@
 |---|---|---|
 
 ## Log de iteraciones
+- 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
 Lo público de escritorio (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, esperan tus pruebas con tu cuenta: hacer pública la app del celular de Iridium (Q-503) y Publicar con tu primera app de escritorio (Q-466).
