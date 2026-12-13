@@ -64,7 +64,9 @@ test('la segunda espera su turno, se ve quién la tiene y sigue sola', async () 
   await win.keyboard.press('Control+1')
   await mandar(win, 'Beta', 'usar la pc')
   // Beta la pide y espera: su línea en vivo dice quién la tiene.
-  await expect(win.locator('[data-espera-pc]')).toHaveText('Esperando la PC: la tiene Alfa', { timeout: 15_000 })
+  await expect(win.locator('[data-espera-pc]')).toHaveText('Esperando la PC: la tiene Alfa', {
+    timeout: 15_000,
+  })
   await win.screenshot({ path: 'test-results/t166-esperando.png' })
 
   // En Ajustes › Capacidades, la fila de la PC dice quién la usa y quién espera.

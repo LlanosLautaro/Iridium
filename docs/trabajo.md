@@ -1338,3 +1338,7 @@ Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, di
 ## T-262 — El evaluador aparte antes de tu Bandeja
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
 Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). Falta mostrarlo en el celular.
+
+## T-263 — El control lee mal el T-n de un anotado
+Estado: pendiente · Fecha: 2026-12-13 · Origen: R-200 · Tamaño: chico, sola
+El control pide cerrar R-200 porque T-166 está hecho, pero R-200 está anotado con T-256 («anotado por la IA: T-256 (… va sola en Paridad, después de T-166)»): toma cualquier T-n de la línea en vez del primero, el que va después de «anotado por la IA:». Arreglarlo en el lector del control y su prueba, con este caso.

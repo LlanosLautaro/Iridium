@@ -11,9 +11,9 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { query } from '@anthropic-ai/claude-agent-sdk'
+import { TurnoPc } from '../src/main/app/turno-pc.ts'
 import { INSTRUCCION_CENTRO } from '../src/main/core/sesiones.ts'
 import type { EventoMotor } from '../src/main/motor/motor.ts'
-import { TurnoPc } from '../src/main/app/turno-pc.ts'
 import { crearMotorSdk, navegadorDeSesion, pcDeSesion, turnoPcDeSesion } from '../src/main/motor/sdk.ts'
 
 const t0 = Date.now()
