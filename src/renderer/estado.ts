@@ -759,6 +759,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
             origen: 'iridium',
             arrancada: cambio.arrancada ?? null,
             avance: cambio.avance ?? false,
+            ajusteAvance: cambio.ajusteAvance ?? null,
             titulo: null,
             modificada: null,
             usadaAfuera: null,
@@ -770,6 +771,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
             ...base,
             id: cambio.id,
             usadaAfuera: null,
+            ...(cambio.ajusteAvance !== undefined ? { ajusteAvance: cambio.ajusteAvance } : {}),
             entradas: juntarEntradas(base.entradas, cambio.entradas),
             contexto: cambio.contexto,
           }

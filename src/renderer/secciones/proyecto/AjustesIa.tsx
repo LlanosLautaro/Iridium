@@ -87,14 +87,18 @@ export function detalleCodex(plan: string | null, usado: number | null): string 
 export function ModeloYEsfuerzo({
   ruta,
   conversacion = null,
+  trabajaCon = null,
   alCambiarDeIa,
 }: {
   ruta: string
   conversacion?: string | null
+  /** Con qué trabaja de verdad la conversación del avance solo (T-268): se muestra en vez del elegido en el chat. */
+  trabajaCon?: AjusteIa | null
   alCambiarDeIa?: () => void
 }) {
   const motor = usarEstado((s) => s.motor)
-  const [ajuste, cambiar] = useAjuste(ruta)
+  const [delProyecto, cambiar] = useAjuste(ruta)
+  const ajuste = (conversacion !== null && trabajaCon) || delProyecto
   // Sin Claude Code listo quedan los de Codex, si tiene sesión (T-228).
   const modelos = modelosDelMotor(motor)
   // El proyecto de la demo con la versión grabada (DE-I2): no hay modelo que elegir; lo pone y lo saca la demo.

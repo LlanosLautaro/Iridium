@@ -151,5 +151,19 @@ describe('el avance solo no hereda el modelo elegido en el chat (R-184)', () => 
     await c.seguir(alfa, { nueva: true, texto: 'Hola' })
     await hasta(() => abiertas.length > 0)
     expect(abiertas[0]).toEqual({ modelo: 'claude-fable-5-2', esfuerzo: 'max' })
+    expect((await c.abrir(alfa)).ajusteAvance).toBeNull()
+  })
+
+  it('la conversación del avance dice con qué trabaja, para el selector; elegir otro lo deja en el del chat (T-268)', async () => {
+    const { c, abiertas } = armar({ modelo: 'claude-haiku-5-5', esfuerzo: null })
+    await c.seguir(
+      alfa,
+      { nueva: true, texto: 'Avance solo: sigue…' },
+      { arranque: Date.now(), motivo: 'avance', paso: 'Ver', ia: 'claude', modelo: 'claude-opus-5-5' },
+    )
+    await hasta(() => abiertas.length > 0)
+    expect((await c.abrir(alfa)).ajusteAvance).toEqual({ modelo: 'claude-opus-5-5', esfuerzo: 'high' })
+    c.ajustar(alfa, { modelo: 'claude-sonnet-5-5', esfuerzo: null })
+    expect((await c.abrir(alfa)).ajusteAvance).toBeNull()
   })
 })

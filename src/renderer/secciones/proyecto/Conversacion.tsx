@@ -2229,6 +2229,7 @@ export function Conversacion({
           <ModeloYEsfuerzo
             ruta={ruta}
             conversacion={enBlanco ? null : (c?.id ?? null)}
+            trabajaCon={enBlanco ? null : (c?.ajusteAvance ?? null)}
             alCambiarDeIa={abrirEnBlanco}
           />
           {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} />}

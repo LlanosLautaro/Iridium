@@ -401,8 +401,9 @@ Hecho el 2026-11-27: la receta «Las pruebas no ocupan la pantalla del usuario»
 Evaluada el 2026-11-18; aprobada en Q-209 (D-150): frente Plantillas, piezas modulares por tipo de app; la primera, las pruebas sin ventanas. Detrás de Arranque, antes de Abrir. La app de la que habla también es de Electron, como Iridium, y abre la ventana de cada prueba a la vista. Electron no tiene un modo «sin ventana»: lo que hace Iridium (D-072) es una receta en su propio código, que se prende solo durante las pruebas (`IRIDIUM_OCULTA`): la ventana fuera de la pantalla, sin botón en la barra de tareas y sin foco, y las consolas escondidas. Se puede llevar a cualquier proyecto, pero cambia según el tipo de app: una página que se prueba con Playwright ya corre sin ventana con solo pedirlo; una app de escritorio de Electron necesita la receta; una herramienta de consola no abre ventanas; otras apps de escritorio, lo que su motor permita. Propuesta: una regla en el framework («las pruebas no ocupan la pantalla del usuario») con la receta por tipo en `referencias/08-calidad.md` y `07-construccion.md`, que la IA aplica al armar las pruebas de cualquier proyecto y al retomar uno que ya las tiene. El tipo de app es el mismo dato que va a declarar el frente Abrir (D-148); unas plantillas por tipo de app son una idea más grande, aparte.
 
 ## T-82 — Una demo en vivo al instalar Iridium
-Estado: en curso · Frente: Demo · Idea: usuario · Fecha: 2026-11-18
+Estado: hecho · Frente: Demo · Idea: usuario · Fecha: 2026-11-18
 Sin `sola`: necesita que decidas qué muestra la demo, con qué proyecto de prueba y qué motores (cuesta uso de tu cuenta). Propuesta (Q-374 A, D-250), definición (Q-384, D-261) e investigación (D-258) hechas; las maquetas, el 2026-12-03, esperan Q-388.
+Hecho el 2026-12-13: la demo anda en vivo y grabada, se retoma, se cambia el modelo y se borra desde Ajustes o la tarjeta; el frente Demo quedó cerrado en la 1.13.0. Las guías de cada sección siguen en T-216.
 
 ## T-83 — Enter guarda la nota de una idea y cierra el cuadro; Ctrl+Enter, salto de línea
 Estado: hecho · Frente: Ideas · Fecha: 2026-11-18 · Origen: R-90
@@ -1366,19 +1367,23 @@ Ronda de UX 4: con la ventana angosta (1024) y nueve frentes con preguntas, los 
 Hecho el 2026-12-13: con muchos frentes, los filtros de la Bandeja quedan en un renglón; la rueda del mouse los corre de costado, el lado con más filtros escondidos se desvanece y el elegido queda a la vista también al volver al proyecto. Es una variante de la pieza Filtros (PZ-6, «en una línea»), con su prueba en `tests/e2e/or2-bandeja.spec.ts`.
 
 ## T-267 — Avanzar en Agentes y después en Android
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-13
+Estado: en curso · Tamaño: grande · Idea: usuario · Fecha: 2026-12-13
+En curso desde el 2026-12-13: Agentes y Android van primero en el Próximo paso. En Agentes, medir el evaluador ya va solo (hay 6 iteraciones con informe); en Android, el chat de un proyecto desde el celular (ver y escribirle) va solo, primero su maqueta.
 
 ## T-268 — El selector del avance solo muestra el preferido
-Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: Q-474
+Estado: hecho · Frente: OpenAI · Fecha: 2026-12-13 · Origen: Q-474
 El evaluador (evidencia/Q-474.md): «Trabaja con» dice «el preferido (Ajustes › IA)», pero en la conversación que abre el avance solo el selector de abajo muestra el modelo elegido antes en el chat (Haiku) y no el preferido (Opus). Que el selector muestre con qué trabaja de verdad esa conversación.
+Hecho el 2026-12-13: en la conversación del avance solo, el selector muestra el modelo con que trabaja de verdad (el preferido); si eliges otro ahí, vale desde el próximo mensaje y el selector lo sigue.
 
 ## T-269 — La pastilla «demo» se corta en la tarjeta
-Estado: pendiente · Frente: Demo · Fecha: 2026-12-13 · Origen: Q-475
+Estado: hecho · Frente: Demo · Fecha: 2026-12-13 · Origen: Q-475
 El evaluador (evidencia/Q-475.md): en la tarjeta de «Proyecto de demo», con la ventana a 1440 × 900, la pastilla dice «de…». Tiene que leerse entera.
+Hecho el 2026-12-13: el nombre se corta con «…» y la pastilla «demo» queda entera al lado.
 
 ## T-270 — La cuenta de tokens mientras la IA trabaja
 Estado: pendiente · Frente: Paridad · Fecha: 2026-12-13 · Origen: R-205
 Tu R-205: la cuenta de tokens del turno se ve recién al final. Mostrarla lo antes posible y que suba mientras la IA trabaja, en el pie del cuadro de escribir (al lado del modelo y Detener).
 
 ## T-271 — El evaluador saca los pendientes que pueda
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-13
+Estado: hecho · Frente: Agentes · Idea: usuario · Fecha: 2026-12-13
+Hecho el 2026-12-13 (D-348): la pasada del evaluador entra también a las tareas, te deja solo tu ojo, tu mundo fuera de esta PC y lo que se hace a tu nombre hacia afuera («en tu Iridium instalado» o «con la IA de verdad» ya no son motivo), y lo que falla y es chico se arregla en la misma pasada. Llega a todos los proyectos como novedad del framework. Aquí: T-268 y T-269 arreglados y Q-504 cerrada.

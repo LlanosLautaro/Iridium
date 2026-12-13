@@ -285,7 +285,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
         <span className="logo">{p.icono ? <img src={p.icono} alt="" /> : p.inicial}</span>
         <span className="nombre-t">
           <span className="nombre">
-            {p.nombre}
+            <span className="nombre-texto">{p.nombre}</span>
             {/* El proyecto que creó la demo (D-264): se borra desde el menú de la tarjeta (DE-I3). */}
             {p.demo && <span className="marca-demo">demo</span>}
           </span>

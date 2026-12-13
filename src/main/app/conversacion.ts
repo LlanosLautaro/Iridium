@@ -200,6 +200,11 @@ interface Proyecto {
   /** El modelo elegido para el avance solo (D-252); null, el de Claude del proyecto. */
   modeloAvance: string | null
   /**
+   * Con qué modelo y esfuerzo trabaja de verdad la conversación del avance solo (T-268): el selector lo muestra en vez
+   * del elegido en el chat. null si no es del avance, o desde que el usuario elige otro en esa conversación.
+   */
+  ajusteAvance: AjusteIa | null
+  /**
    * La conversación a la vista es de una copia en paralelo ya terminada (PA-9): el nombre del frente y la carpeta
    * donde Claude Code la guardó. Se lee, no se sigue: lo que se mande empieza una nueva en el proyecto.
    */
@@ -256,6 +261,7 @@ export class Conversaciones {
         pasoAvance: null,
         iaAvance: null,
         modeloAvance: null,
+        ajusteAvance: null,
         deCopia: null,
         frente: null,
       }
@@ -343,6 +349,7 @@ export class Conversaciones {
       id: p.id,
       reiniciar,
       ...(reiniciar ? { arrancada: p.arrancada, avance: p.avance } : {}),
+      ajusteAvance: p.ajusteAvance,
       entradas,
       ficha: this.ficha(p),
       contexto: p.contexto,
@@ -462,6 +469,7 @@ export class Conversaciones {
     p.origen = resumen?.empezadaEn === 'iridium' ? 'iridium' : 'vscode'
     p.arrancada = resumen?.arranque ?? null
     p.avance = p.arrancada !== null && resumen?.motivo === 'avance'
+    p.ajusteAvance = null
     p.usoCentro = usoDelCentro(resumen, ultima.modificada)
     // Un turno que quedó a medias porque Iridium se cerró (T-184): desde ahora, lo que se escriba después sí es de afuera.
     if (resumen?.enCurso && !this.trabajando(p))
@@ -497,6 +505,7 @@ export class Conversaciones {
       origen: p.origen,
       arrancada: p.arrancada,
       avance: p.avance,
+      ajusteAvance: p.ajusteAvance,
       titulo: p.titulo,
       modificada: p.modificada,
       usadaAfuera: afuera,
@@ -667,6 +676,7 @@ export class Conversaciones {
           p.avance && opciones.modelo && esDeCodex(opciones.modelo) === (p.iaAvance === 'codex')
             ? opciones.modelo
             : null
+        p.ajusteAvance = null
         p.sesion?.cerrar()
         Object.assign(p, {
           cargado: true,
@@ -835,6 +845,7 @@ export class Conversaciones {
               p.iaAvance === 'claude' && esDeCodex(elegido.modelo)
               ? SIN_AJUSTE
               : elegido
+      p.ajusteAvance = p.avance ? ajuste : null
       const tono = (await this.d.tono?.().catch(() => null)) ?? null
       const apagados = (await this.d.apagados?.().catch(() => null)) ?? []
       const navegador = (await this.d.navegador?.().catch(() => null)) ?? false
@@ -866,7 +877,13 @@ export class Conversaciones {
 
   /** El proyecto cambió su modelo o su esfuerzo: si tiene una sesión abierta, vale desde su próximo mensaje. */
   ajustar(ruta: string, ajuste: AjusteIa): void {
-    this.proyectos.get(ruta)?.sesion?.ajustar(ajuste)
+    const p = this.proyectos.get(ruta)
+    p?.sesion?.ajustar(ajuste)
+    // En la conversación del avance solo, lo que elige el usuario pasa a valer también en el selector (T-268).
+    if (p?.ajusteAvance) {
+      p.ajusteAvance = null
+      this.emitir(p, [])
+    }
   }
 
   /** Cambió el tono (AJ-3): las sesiones abiertas lo toman desde su próximo mensaje; las nuevas lo leen al abrir. */

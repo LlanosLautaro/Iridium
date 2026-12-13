@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.8.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-13, Codex usa la PC desde Iridium (T-264, D-346; lo tomó el avance solo):** su consola de la PC venía en la app de escritorio de Codex, que se actualizó sin abrirse, y la configuración seguía nombrando la carpeta de la versión vieja. Ahora Iridium la pone al día en cada conversación y, con «Usar la PC», usa su propio ayudante: anda con la app de Codex cerrada y espera su turno de la PC. Sin «Usar la PC», no llega a la PC ni con esa app abierta. Lo comprobó otra IA con el Codex real (`evidencia/T-264.md`); lo probás en Q-504.
+**2026-12-13, Codex usa la PC desde Iridium (T-264, D-346; lo tomó el avance solo):** su consola de la PC venía en la app de escritorio de Codex, que se actualizó sin abrirse, y la configuración seguía nombrando la carpeta de la versión vieja. Ahora Iridium la pone al día en cada conversación y, con «Usar la PC», usa su propio ayudante: anda con la app de Codex cerrada y espera su turno de la PC. Sin «Usar la PC», no llega a la PC ni con esa app abierta. Lo comprobó otra IA con el Codex real (`evidencia/T-264.md`); tu prueba (Q-504) la cerró el evaluador el 2026-12-13 con la regla nueva (D-348): ya lo había comprobado con el Codex real, y «en tu Iridium instalado» no es motivo para pedírtelo.
 2026-12-09, el modelo preferido (T-229, R-184, D-326): en Ajustes › IA, «Con qué empieza» elige Claude o Codex y el modelo y el esfuerzo preferidos de cada uno. Cada conversación nueva (Nueva, o un pedido citado en una nueva) arranca con el preferido; lo elegido en el selector del chat vale para esa conversación (elegir un modelo de la otra IA abre una nueva con él). En el avance solo, «Trabaja con» empieza en «el preferido» y nunca usa lo del chat. Pruebas: `tests/t229-modelo-preferido.test.ts` y `tests/e2e/t229-modelo-preferido.spec.ts`. Lo pruebas en Q-474.
 **R-185 y R-186 hechos (2026-12-08):** la barra de abajo muestra el uso de Codex al lado del de Claude («Claude 5 h · Semana | Codex 5 h · Semana», sus ventanas como las dice Codex) y el detalle trae las dos; si Claude no tiene sesión o no arranca y Codex sí, la señal de Claude va en gris («se trabaja con Codex»), no en rojo. Pruebas: `tests/r185-uso-codex.test.ts` y `tests/e2e/r185-uso-codex.spec.ts`. Sigue T-229 (R-184), el modelo preferido por proveedor.
 **Q-459 aprobada (2026-12-08):** en la PC sin Claude se inicia sesión en Codex desde Ajustes, el selector trae su modelo y una conversación nueva va con Codex.
@@ -53,9 +53,9 @@
 - [x] El uso de Codex en la barra de abajo, al lado del de Claude, y Claude sin sesión en gris si Codex trabaja (R-185, R-186)
 - [x] Un proveedor y un modelo preferido de cada uno en Ajustes, para el avance solo y los chats nuevos (T-229, R-184, D-326)
 - [x] Probar el modelo preferido (Q-474; la comprobó el evaluador; el selector del avance solo va en T-268)
-  - [ ] Que el selector de la conversación del avance solo muestre el modelo preferido (T-268, chico, sola)
+  - [x] Que el selector de la conversación del avance solo muestre con qué modelo trabaja de verdad (T-268)
 - [x] Que Codex pueda usar la PC desde Iridium: hoy su consola de la PC no arranca (T-264)
-- [ ] Probar que Codex usa la PC desde tu Iridium (Q-504)
+- [x] Probar que Codex usa la PC desde Iridium (la comprobó el evaluador con el Codex real, `evidencia/T-264.md`; D-348)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -74,6 +74,8 @@
 ## Log de iteraciones
 
 - Q-474 cerrada por el evaluador el 2026-12-13 (evidencia/Q-474.md): tres de cuatro andan; en la conversación del avance solo el selector muestra el modelo del chat, no el preferido (T-268).
+- **T-268 (2026-12-13):** la conversación del avance solo le dice a la pantalla con qué modelo y esfuerzo trabaja (`ajusteAvance`, `app/conversacion.ts`), y el selector muestra ese; si eliges otro en esa conversación, vale desde su próximo mensaje y el selector lo sigue. Prueba en `tests/t229-modelo-preferido.test.ts`.
+- Q-504 cerrada por el evaluador el 2026-12-13 (evidencia/T-264.md, D-348): sus dos casillas ya estaban comprobadas con el Codex real.
 
 ### OA-I1 — Chatear con Codex en un proyecto
 **Leer antes:** `diseno-tecnico.md`; `../../research/codex-app-server.md`.
@@ -136,4 +138,4 @@
 **Pruebas:** `tests/t264-pc-codex.test.ts` (11); `pnpm test` entero con 2 fallas de tiempos (`pa10-enjambre`, `t128-ventana-actualizando`) que pasan solas; `pnpm typecheck` y biome sin errores.
 
 ## Próximo paso
-Q-504: probar que Codex usa la PC desde tu Iridium. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.
+Nada pendiente: el selector del avance solo (T-268) y la PC de Codex (Q-504, cerrada por el evaluador, D-348), hechos. Frente cerrado; la cuenta de Codex en Ajustes › IA, probada en Q-414; Codex sin Claude (T-228), probado en Q-459: todo bien. El proveedor y el modelo preferido en Ajustes (T-229, D-326), hechos; aprobado provisionalmente en Q-474 (2026-12-11): se mira con el uso. Lo que salga del uso va a `trabajo.md` con `Frente: OpenAI`.

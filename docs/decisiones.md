@@ -270,6 +270,7 @@
 | D-345 | 2026-12-13 | Tienda | Tienda — 7. Construcción (T-237, T-257) | En un APK, un nombre de proyecto en el código solo avisa | vigente |
 | D-346 | 2026-12-13 | OpenAI | 10 (T-264) | La consola de la PC de Codex, al día con su app de escritorio y con su propio ayudante | vigente |
 | D-347 | 2026-12-13 | Biblioteca | 10 | Las pruebas que esperan pasan una vez por el evaluador, en todos los proyectos | vigente |
+| D-348 | 2026-12-13 | Agentes | 10 | El evaluador saca todo lo que una IA puede sacar de lo que espera al usuario, no solo casillas | vigente |
 
 ---
 
@@ -5977,7 +5978,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-13
 - **Ámbito:** Biblioteca
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** vigente (lo que falla y es chico se arregla en la pasada: D-348)
 
 **Contexto:** Pedido del usuario del 2026-12-13: las pruebas se acumulan en todos los proyectos (en Iridium, trece) y casi todas se escribieron antes del evaluador aparte (D-341). Quiere una pasada que las limpie de una vez; las que son solo suyas (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA) pueden quedar.
 
@@ -5991,3 +5992,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El mecanismo de novedades ya recorre todos los proyectos, cada uno en su propio chat y con sus propias reglas, y el avance solo lo toma mientras el usuario no está. Una sola recorrida por proyecto (no una por prueba) mantiene el gasto acotado. Que lo que falla salga de la prueba evita pedirle al usuario que encuentre algo que ya se sabe roto.
 
 **Consecuencias:** Llega a los otros proyectos con la próxima versión de Iridium (también a este, que la verá como novedad). La pasada puede ser grande en un proyecto con muchas pruebas: el avance solo la cuenta como «Ponerse al día» chico. Si el evaluador cierra algo que al usuario no le anda, lo reabre con una respuesta o un comentario como siempre.
+
+## D-348 — El evaluador saca todo lo que una IA puede sacar de lo que espera al usuario, no solo casillas
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Agentes
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Tu idea T-271, después de la pasada de D-347: «no es que saque solo casillas, es que saque los pendientes que pueda sacar». La pasada dejaba al usuario pruebas enteras por razones que una IA sí alcanza («en tu Iridium instalado», «con el Claude de verdad») y pasaba a trabajos pendientes fallas chicas que se podían arreglar en el momento (T-268, T-269), así que el pendiente seguía.
+
+**Opciones consideradas:**
+1. Ampliar la pasada del evaluador (elegida): entran pruebas y tareas; al usuario le queda solo su ojo, su mundo fuera de esta PC y lo que se hace a su nombre hacia afuera; lo chico que falla se arregla en la misma pasada y se vuelve a mirar
+2. Dejar la pasada como estaba y sumar solo las tareas: más corto, pero lo que falla sigue siendo un pendiente más
+
+**Decisión:** En `referencias/evaluador.md` › Las pruebas que ya esperaban: entran las Q-n de tipo prueba y tarea (las decisiones, consultas y formularios no). Se le deja al usuario solo su ojo o su gusto, su mundo que la IA no alcanza desde esta PC (su celular, otra PC, su cuenta en un servicio de afuera), lo que se hace a su nombre hacia afuera (publicar, crear algo público, pagar) y lo que las reglas del proyecto no dejan a la IA. «En tu Iridium instalado», «con la versión nueva» o «con la IA de verdad» no son motivo: se comprueba con el código de hoy y, si hace falta la IA real, con su modelo más barato. Una tarea que la IA puede hacer, la hace. Lo que falla y es chico se arregla en la misma pasada, con su prueba automática, y se vuelve a mirar (una vuelta más, como siempre); solo lo grande o lo que necesita al usuario va a un T-n. Llega a todos los proyectos como novedad del framework.
+
+**Motivo:** Lo que importa es cuánto le queda al usuario en la Bandeja, no cuántas casillas salen. Un arreglo chico hecho en el momento cuesta menos que un pendiente nuevo y una prueba más.
+
+**Consecuencias:** La pasada gasta algo más (arreglos y una segunda vuelta, y a veces un turno real barato). Si una IA cierra algo que al usuario no le anda, lo reabre con una respuesta o un comentario, como con D-347. Reemplaza «lo que falla no se arregla en la pasada» de D-347.

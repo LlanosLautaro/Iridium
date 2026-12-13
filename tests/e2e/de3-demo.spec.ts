@@ -108,6 +108,17 @@ test('borrar el proyecto de la demo desde el menú de su tarjeta termina la demo
     await win.getByRole('button', { name: 'Inicio' }).click()
     const tarjeta = win.locator('.tarjeta', { hasText: 'Proyecto de demo' })
     await expect(tarjeta).toBeVisible()
+    // La pastilla «demo» se lee entera aunque el nombre no entre (T-269, Q-475).
+    const pastilla = tarjeta.locator('.marca-demo')
+    await expect(pastilla).toHaveText('demo')
+    const entra = await pastilla.evaluate((el) => {
+      const caja = el.getBoundingClientRect()
+      const nombre = el.closest('.nombre')?.getBoundingClientRect()
+      if (!nombre) return false
+      return el.scrollWidth <= el.clientWidth + 1 && caja.right <= nombre.right + 1 && caja.width > 20
+    })
+    expect(entra).toBe(true)
+    await tarjeta.screenshot({ path: 'test-results/t269-pastilla-demo.png' })
     await tarjeta.click({ button: 'right' })
     await win.getByRole('menuitem', { name: 'Borrar el proyecto de la demo…' }).click()
     const cuadro = win.getByRole('alertdialog', { name: '¿Borrar «Proyecto de demo»?' })

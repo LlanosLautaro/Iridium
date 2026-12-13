@@ -956,6 +956,8 @@ export interface ConversacionProyecto {
   arrancada: number | null
   /** La empezó el avance solo (frente Frentes, FS-4): la línea dice «para avanzar sola». */
   avance?: boolean
+  /** Con qué trabaja de verdad la conversación del avance solo (T-268); null o sin el campo, la del proyecto. */
+  ajusteAvance?: AjusteIa | null
   /** El título que le da Claude Code (el resumen o el primer mensaje); null si todavía no tiene. */
   titulo: string | null
   /** Última vez que se escribió, en milisegundos. */
@@ -999,6 +1001,8 @@ export interface CambioConversacion {
   arrancada?: number | null
   /** Con `reiniciar`: la empezó el avance solo (FS-4). */
   avance?: boolean
+  /** Con qué trabaja de verdad la conversación del avance solo (T-268); null, la del proyecto. */
+  ajusteAvance?: AjusteIa | null
   entradas: Entrada[]
   ficha: FichaSesion | null
   contexto: ContextoConversacion | null

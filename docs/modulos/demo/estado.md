@@ -1,7 +1,7 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/marco/demo/` · `src/main/app/demo.ts` · `src/main/core/demo.ts` · `src/main/infra/demo.ts` · `src/main/motor/grabado.ts` · `src/main/motor/demo-falsa.ts` · `src/compartido/demo.ts` · `src/compartido/demo-pedidos.ts` · `tests/demo.test.ts` · `tests/e2e/de1-demo.spec.ts` · `tests/e2e/de2-demo.spec.ts` · `tests/e2e/de3-demo.spec.ts`
 
@@ -14,11 +14,12 @@
 | 4. UX | hecho (rehecha como guía con Q-388, D-269; aprobada en Q-424; con los ajustes de la Revisión, T-217) | `ux.md` |
 | 5. Diseño técnico | hecho (D-264, ajustado por D-269) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (el Globo de guía, PZ-18, con DE-I1) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (las tres iteraciones hechas; DE-I2 probada en Q-461, DE-I3 comprobada por el evaluador en Q-475; falta T-269) | este archivo |
+| 7. Construcción | hecho (las tres iteraciones; DE-I2 probada en Q-461, DE-I3 comprobada por el evaluador en Q-475; la pastilla, T-269, el 2026-12-13) | este archivo |
 | 8. Calidad | hecho (2026-12-09, › Calidad) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 9. Lanzamiento | hecho (2026-12-13, 1.13.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, cerrado (1.13.0):** la pastilla «demo» de la tarjeta se lee entera aunque el nombre no entre: el nombre se corta con «…» y la pastilla queda al lado (T-269; la prueba de `de3-demo.spec.ts` lo mira con la ventana de 1440 × 900 y deja `test-results/t269-pastilla-demo.png`). Con eso el frente queda en operación y T-82 hecho; las guías de cada sección (T-216) esperan su diseño.
 **2026-12-09, DE-I3: Capacidades, Borrar desde la tarjeta y la calidad** (avance solo, T-82): Ajustes › Capacidades › Demo tiene **Cambiar** (los modelos de la PC con lo que gasta cada uno, como en el cartel) y, con una demo a medio hacer, dice en qué paso vas con **Seguir con la demo** y **Empezar de nuevo** (aquel proyecto queda en Proyectos con su marca y la guía vuelve al primer globo). El proyecto de la demo se borra desde el menú de su tarjeta: **Borrar el proyecto de la demo…**, con la misma confirmación de Eliminar, que avisa si la demo termina; borrarlo (de ahí o del cuadro final) termina la demo en curso. De paso, al borrar cualquier proyecto Iridium olvida su sesión abierta y su modelo. La calidad encontró y arregló tres cosas: el globo quedaba encima de Ajustes y de los cuadros de confirmación (ahora se esconde mientras haya uno abierto que no sea el de su paso); la pastilla «demo» de la tarjeta se cortaba en «de…» con un nombre largo; y si la carpeta de la demo se borraba desde el Explorador, al abrir Iridium ofrecía retomarla (ahora la demo termina). La línea en las novedades de la versión es el mensaje del commit («Demo: …»). Pruebas: `tests/demo.test.ts` (31, tres nuevas) y `tests/e2e/de3-demo.spec.ts` (2). Lo probás en Q-475.
 **2026-12-08, DE-I2: la versión grabada, los cortes y retomar** (avance solo, T-82): la demo anda sin IA. **Ver la versión grabada** (en el cartel, principal si no hay sesión, y en Ajustes › Capacidades › Demo) hace la misma guía con una idea de ejemplo, la página de una panadería: el paso 3 la trae escrita, un motor sin IA deja las dos preguntas (qué va primero y si se arma un pedido por WhatsApp) y, con Continuar, la página según lo elegido (cuatro combinaciones) y la prueba. Si la demo en vivo se corta mientras la IA trabaja (pasos 4 y 6), el globo se pone rojo: «Se cortó la conexión con Claude» con Reintentar, o «Se acabó tu uso…» con la hora en que vuelve; a los 4 minutos sin lo esperado, ámbar, «Está tardando más de lo normal» con Esperar. En los tres, **Seguir con la versión grabada** frena la IA y sigue con la panadería desde ese paso (en el 6, la página con lo que contestaste sobre tu idea). Al abrir Iridium con la demo a medio hacer, un cuadro dice en qué paso quedó, con Seguir o Salir. Lo que quedó distinto del diseño (el retomar es un cuadro, los cortes no se guardan), en `diseno-tecnico.md` › Al construir DE-I2. Pruebas: `tests/demo.test.ts` (28, doce nuevas) y `tests/e2e/de2-demo.spec.ts` (4: el corte en el paso 4 hasta la prueba, la grabada sin sesión, «tardando» con Esperar y retomar). Lo probás en Q-461.
 **2026-12-07, probaste la demo en vivo (Q-448): todo bien,** y dejaste tres comentarios en la Revisión, resueltos. **R-177:** durante la demo, Nuevo proyecto es el cuadro de la demo: el tipo Demo solo y el nombre «Proyecto de demo» ya puesto y seleccionado (se puede cambiar; si ya hay uno, «Proyecto de demo 2»). **R-180:** el cuadro final tiene **Borrar**, que manda el proyecto a la papelera de Windows (como Eliminar en Proyectos), termina la demo y vuelve a Proyectos; Quedármelo sigue siendo el principal. **R-178:** a Haiku no le faltó nada: la respuesta estaba en el disco, pero contestó de memoria con lo que había visto al empezar. Ahora Continuar, en una conversación ya abierta, le nombra a la IA las respuestas sin procesar (Q-1) para que las lea del disco; vale para todos los proyectos. Pruebas: `de1-demo.spec.ts` (4, una nueva para Borrar) y `app-conversacion.test.ts`.
@@ -66,8 +67,8 @@
 - [x] Probar la versión grabada, los cortes y retomar (T-82, Q-461: todo bien)
 - [x] DE-I3: Ajustes › Capacidades › Demo, Borrar desde la tarjeta y la calidad (T-82)
 - [x] Probar Capacidades › Demo y Borrar desde la tarjeta (T-82; la comprobó el evaluador; la pastilla cortada va en T-269)
-- [ ] Que la pastilla «demo» de la tarjeta se lea entera (T-269, chico, sola)
-- [ ] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, chico, sola)
+- [x] Que la pastilla «demo» de la tarjeta se lea entera (T-269)
+- [x] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, 1.13.0)
 - [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
 
 ## Cambios requeridos en documentos generales
@@ -109,5 +110,5 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-Que la pastilla «demo» de la tarjeta se lea entera (T-269, va sola; Q-475 la cerró el evaluador); con eso, el lanzamiento: cerrar el frente con la versión nueva (D-182) y pasar T-82 a hecho.
-**Leer antes:** `evidencia/Q-475.md` y `trabajo.md` › T-269.
+En operación: las guías de cada sección desde Ajustes (T-216) esperan su diseño. Lo que salga del uso va a `trabajo.md` con `Frente: Demo`.
+**Leer antes:** `ux.md` › Puntos de entrada y salida, si se retoma T-216.
