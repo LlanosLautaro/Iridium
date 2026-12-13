@@ -33,7 +33,7 @@ import { ENCABEZADO_CONTROL } from './core/control'
 import { ID_DE_WINDOWS } from './core/identidad'
 import { padresQueVigilar, procesoVive, vigilarPadres } from './core/padre'
 import { resumirUso, textoUso, VigiaUsoAlto } from './core/salud'
-import { repoDelCatalogo } from './core/tienda'
+import { repoDeInstaladores, repoDelCatalogo } from './core/tienda'
 import { abrirDeFondo, UsoDeIridium } from './core/uso-iridium'
 import { comoAbrir, type VentanaGuardada } from './core/ventana'
 import { zoomSiguiente } from './core/zoom'
@@ -41,6 +41,7 @@ import { Actualizador } from './infra/actualizador'
 import { actualizableElectron } from './infra/actualizador-electron'
 import { arreglarAnclados, carpetaAnclados } from './infra/anclados'
 import { apagadorDePc } from './infra/apagar-pc'
+import { lectorApks } from './infra/apk-proyectos'
 import { CARPETA_APP_CELULAR } from './infra/app-celular'
 import { ArchivoArmados } from './infra/armados'
 import { ArchivoArranques } from './infra/arranques'
@@ -60,6 +61,7 @@ import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
+import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
@@ -74,7 +76,7 @@ import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
 import { leerCarpetas } from './infra/raiz'
 import { redDeLaPc, redFalsa } from './infra/red-local'
 import { nombreDelDia, Registro } from './infra/registro'
-import { repasarInstalador, rutaDelSieteZip } from './infra/repaso-instalador'
+import { repasarApk, repasarInstalador, rutaDelSieteZip } from './infra/repaso-instalador'
 import { ArchivoRevision } from './infra/revision/datos'
 import { despuesDeCopiar, instalarExtension } from './infra/revision/extension'
 import { capturarPantalla } from './infra/revision/pantalla'
@@ -260,10 +262,15 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
     remoto: RemotoCatalogo,
     cuentas: () => Promise<string[]>,
     repasar: ParaPublicar['repasarInstalador'],
+    instaladores: ApiDeInstaladores,
+    repasarElApk: ParaPublicar['repasarApk'],
   ): ParaPublicar => ({
     lector,
     catalogo,
     remoto,
+    apks: lectorApks(),
+    instaladores,
+    repasarApk: repasarElApk,
     clon: new ClonCatalogo(join(carpeta, 'clon'), remoto),
     cuentas,
     carpeta,
@@ -293,6 +300,9 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
         { url: join(muestra, 'catalogo'), crear: async () => undefined },
         async () => ['muestra'],
         repasarDeMuestra,
+        // El repo de instaladores de muestra, en la carpeta que lee la Tienda de muestra (D-338).
+        apiEnCarpeta(join(muestra, 'versiones'), repoDeInstaladores(REPO_MUESTRA)),
+        async () => ({ hallazgos: [], archivos: 1, propios: 1 }),
       ),
     }
   }
@@ -327,6 +337,19 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
             const raiz = raizDelRepo(proyecto)
             return repasarInstalador({
               instalador,
+              sieteZip,
+              privado: datosDeLaPC(raiz),
+              proyectos: nombresDeProyectos(raiz),
+            })
+          },
+          // Lo público (D-338): el repo de instaladores, al lado del catálogo; `IRIDIUM_GITHUB=falso`, en una carpeta.
+          process.env.IRIDIUM_GITHUB === 'falso'
+            ? apiEnCarpeta(join(tmpdir(), 'iridium-github-falso', 'instaladores'), repoDeInstaladores(repo))
+            : apiDeGithub(repoDeInstaladores(repo)),
+          (apk, proyecto) => {
+            const raiz = raizDelRepo(proyecto)
+            return repasarApk({
+              apk,
               sieteZip,
               privado: datosDeLaPC(raiz),
               proyectos: nombresDeProyectos(raiz),

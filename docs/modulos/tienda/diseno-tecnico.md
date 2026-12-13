@@ -171,6 +171,8 @@ Nivel **P2** (hereda), con las condiciones de `definicion.md` › Impacto en el 
 ## Lo público: el repo de instaladores, Android y privado o público (2026-12-11, T-237, D-335)
 > Cambia lo de arriba en lo que pedía que cada app publique sus versiones en un repo público propio (D-303): ahora Iridium sube el instalador a un repo público solo de instaladores, y el código de cada app sigue privado. Lo demás (el catálogo, el repaso, la vista previa, Instalar con su huella y su marca de internet) queda como está y se reusa.
 
+> **Construido en dos partes** (2026-12-13, T-257): primero lo de Android (la ficha 2, el repo de instaladores con su API, el repaso de un APK, Hacer pública, Poner al día y Volver a privada desde el bloque, y la app «para el celular» en la Tienda de otra PC, con «Ver dónde se publica» hacia la página de su versión de GitHub). Las apps de escritorio siguen publicándose con la ficha 1 hasta la segunda parte, que suma el instalador de escritorio a la misma ficha, Instalar y Actualizar desde el repo de instaladores y Mandar al celular. Un proyecto con APK usa el bloque nuevo aunque también tenga app de escritorio; la segunda parte junta las dos en la misma ficha. En el código de un APK, un nombre de proyecto solo avisa (D-345).
+
 ### En una frase
 Cada app pública tiene en el repo `iridium-tienda-apps` una versión de GitHub (un *release*) con su nombre, que guarda solo el último instalador de escritorio y el último APK, cada uno con su archivo de datos; Iridium los sube desde lo que ya arma esta PC, después del repaso, y la Iridium de otra PC instala, pone al día y manda al celular desde ahí, sin sesión.
 

@@ -110,7 +110,14 @@ import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
 import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../app/skills'
 import { SubidaDeRespuestas } from '../app/subida'
-import { appsAndroid, instalar, leerFichaVista, leerTiendaVista, type ParaInstalar } from '../app/tienda'
+import {
+  appsAndroid,
+  instalar,
+  leerFichaVista,
+  leerTiendaVista,
+  type ParaInstalar,
+  paquetesPublicos,
+} from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import type { TurnoPc } from '../app/turno-pc'
 import { UsoDeLaSuscripcion } from '../app/uso'
@@ -137,7 +144,7 @@ import {
 import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA } from '../core/tema'
-import { partesDeLaInstalada, REPO_GITHUB } from '../core/tienda'
+import { instaladaDeLaFicha, paqueteDe, partesDeLaInstalada } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { lectorApks } from '../infra/apk-proyectos'
 import { archivoAppCelular } from '../infra/app-celular'
@@ -2294,7 +2301,7 @@ export function registrarPuente(s: Servicios): Puente {
   )
   // La Tienda (T-182): solo lee. La ficha, las imágenes y «Ver dónde se publica» aceptan solo apps de la última lista.
   let appsTienda = new Map<string, string | null>()
-  const fichasTienda = new Map<string, string>()
+  const fichasTienda = new Map<string, { versiones: string | null; pagina: string }>()
   const appDeLaTienda = (id: unknown) => {
     const r = z.string().max(40).parse(id)
     if (!appsTienda.has(r)) throw new Error('Esa app no es de la Tienda')
@@ -2315,7 +2322,7 @@ export function registrarPuente(s: Servicios): Puente {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
     const r = await leerFichaVista(s.tienda.lector, appDeLaTienda(id), s.tienda.localAppData)
     if (r.tipo === 'ok') {
-      fichasTienda.set(r.id, r.versiones)
+      fichasTienda.set(r.id, { versiones: r.versiones, pagina: r.pagina })
       if (await cuentaDuena(s.tienda.publicar)) return { ...r, puedeSacar: true }
     }
     return r
@@ -2364,8 +2371,9 @@ export function registrarPuente(s: Servicios): Puente {
   })
   ipcMain.handle(CANALES.abrirAppTienda, async (_, id: unknown) => {
     if (!s.tienda) throw new Error('esta Iridium no tiene Tienda')
-    const ficha = await s.tienda.lector.ficha(appDeLaTienda(id))
-    await s.tienda.abrir(join(s.tienda.localAppData, ...partesDeLaInstalada(ficha)))
+    const instalada = instaladaDeLaFicha(await s.tienda.lector.ficha(appDeLaTienda(id)))
+    if (!instalada) throw new Error('esa app no se instala en la PC')
+    await s.tienda.abrir(join(s.tienda.localAppData, ...partesDeLaInstalada(instalada)))
   })
   // Publicar y Sacar (D-295, D-312): solo para el dueño del catálogo; lo comprueba cada caso de uso.
   const datosFicha = z.object({
@@ -2464,20 +2472,27 @@ export function registrarPuente(s: Servicios): Puente {
   // a internet: son los APK que cada proyecto dejó en `.iridium/apk/`, los mismos que el celular ve en Apps.
   ipcMain.handle(CANALES.appsAndroidTienda, async () => {
     const lista = ultimaLista ?? (await listar())
-    return lista.tipo === 'lista' ? appsAndroid(lista.proyectos, apks) : []
+    if (lista.tipo !== 'lista') return []
+    return appsAndroid(lista.proyectos, apks, s.tienda ? await paquetesPublicos(s.tienda.lector) : new Set())
   })
   // Poner al día desde el `…` de la ficha: el proyecto de esta PC que publica esa app (solo para el dueño).
   ipcMain.handle(CANALES.proyectoDeAppTienda, async (_, id: unknown) => {
-    const versiones = fichasTienda.get(appDeLaTienda(id))
-    if (!versiones || !(await cuentaDuena(conTienda()))) return null
+    const idApp = appDeLaTienda(id)
+    const vista = fichasTienda.get(idApp)
+    if (!vista || !s.tienda || !(await cuentaDuena(conTienda()))) return null
+    const paquete = vista.versiones ? null : paqueteDe(await s.tienda.lector.ficha(idApp))
     const lista = ultimaLista ?? (await listar())
     const rutas = lista.tipo === 'lista' ? lista.proyectos.filter((x) => !x.archivado).map((x) => x.ruta) : []
-    return proyectoDeLaApp(rutas, versiones)
+    return proyectoDeLaApp(rutas, { versiones: vista.versiones, paquete }, apks)
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
-    const versiones = fichasTienda.get(appDeLaTienda(id))
-    if (!versiones || !REPO_GITHUB.test(versiones)) throw new Error('Esa app no tiene versiones')
-    await shell.openExternal(`https://github.com/${versiones}/releases`)
+    const pagina = fichasTienda.get(appDeLaTienda(id))?.pagina
+    if (
+      !pagina ||
+      !/^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/releases(?:\/tag\/[a-z0-9-]+)?$/.test(pagina)
+    )
+      throw new Error('Esa app no tiene versiones')
+    await shell.openExternal(pagina)
   })
   ipcMain.handle(CANALES.abrirCarpetaBiblioteca, async (_, ruta: unknown) => {
     const carpeta =

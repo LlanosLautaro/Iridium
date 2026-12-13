@@ -1,9 +1,9 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
-**Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
+**Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/instaladores-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -58,6 +58,8 @@
 
 **2026-12-11, subir solas las versiones nuevas** (avance solo, D-339): no se pudo hacer. Necesita lo que trae «Construir lo público» (subir al repo de instaladores, el repaso del APK y saber qué app es pública), que todavía no está construido; armarlo acá sería hacer ese paso grande de costado. Queda esperando esa construcción (`depende` en la ruta); después es chico: engancharlo al final de cada armado que termina bien.
 
+**2026-12-13, lo público de Android** (tu pedido, T-257; la parte de T-237 que hacía falta): en **Ajustes › Este proyecto**, un proyecto que deja su APK en `.iridium/apk/` dice «Privada: Alfa 1.0.3 está solo en esta PC y tu celular» con **Hacer pública**. La vista previa es la de siempre, con «Se instala desde el celular» en vez de Instalar y sin el aviso de Windows; el repaso mira el APK que se va a subir, sin bajar nada. Hacer pública crea la primera vez el repo público `iridium-tienda-apps` (con un LEEME, sin código), sube el APK con su `android.json` a una versión de GitHub con el nombre de la app y escribe la ficha 2 en el catálogo. El bloque pasa a «Pública desde el 13 de diciembre · versión 1.0.3», avisa si armaste una más nueva, y tiene **Poner al día** y **Volver a privada** (borra la ficha y la versión del repo de instaladores). En la Tienda de cualquier Iridium aparece «Para el celular», con su versión y su tamaño, y «Ver dónde se publica» abre la página de GitHub donde se baja el APK; ya no se repite en la sección Android de la PC que la arma. Si la subida se corta a la mitad, lo de arriba queda coherente y se retoma la próxima vez. Con el APK real de la app del celular, el repaso frenaba por una palabra común (la clave de un ícono que se llama como un proyecto): ahora, en el código de un APK, un nombre de proyecto solo avisa (D-345); repasado de nuevo, nada frena. Y el armado de la app del celular (`movil/armar-apk.mjs`) deja también su APK en `.iridium/apk/` del proyecto (fuera de git); ya está el de la 0.11.0. Queda para el paso siguiente lo de escritorio (subir el instalador, Instalar y Actualizar desde el repo de instaladores) y Mandar al celular. Pruebas: `tests/tienda/publica-android.test.ts`, `repaso-apk.test.ts` y el recorrido en `tests/e2e/tienda.spec.ts`; comprobado por otra IA en `evidencia/T-257.md`. Tu prueba con tu cuenta, en Q-503.
+
 ## Ruta
 - [x] Escribir la propuesta: qué se publica (la app armada, el proyecto o también plugins), dónde vive, quién sube y cómo se cuida que no salga nada privado (D-082), con opciones (T-182)
 - [x] Elegir el alcance de la tienda: el mínimo (T-182, Q-409, D-281)
@@ -80,10 +82,13 @@
 - [x] La sección Android: las apps de Android de tus proyectos, archivadas en esta PC (T-252, D-334)
 - [x] Probar la sección Android con tu app de verdad (T-252, Q-485)
 - [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
-- [ ] Construir lo público: la ficha 2, subir al repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, Actualizar y Mandar al celular, con sus pruebas y sin crear el repo (lo crea tu primera publicación); al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
-- [ ] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee, para hacerla pública (T-257, chico, depende; cuando esté construido lo público)
-- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público: la subida al repo de instaladores y el estado «pública»)
+- [x] Lo público de Android: la ficha 2, el repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, y la app en la Tienda de otra PC «para el celular» (T-237, T-257, D-338, D-345)
+- [x] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (T-257)
+- [ ] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503, chico)
+- [ ] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, Instalar y Actualizar en otra PC desde el repo de instaladores, y Mandar al celular una app de Android de la Tienda; al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
+- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público de escritorio)
 - [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
+
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -93,7 +98,8 @@
 | `package.json`, `electron-builder.yml` | `@electron/asar` a dependencias y `7za.exe` en el armado (`tools/armar-tienda.mjs` › `out/tienda/`) | D-295 | sí (2026-12-07) |
 | `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | sí (2026-12-08) |
 | `05-arquitectura.md` › Integraciones y Seguridad | El repo de instaladores, la API de subida y el APK de la Tienda al celular | D-338 | sí (2026-12-11) |
-| `puente/servidor.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular | D-338 | no (con la construcción) |
+| `puente/servidor.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular | D-338 | no (con lo público de escritorio) |
+| `.gitignore`, `movil/armar-apk.mjs` | `.iridium/apk/` fuera de git; el armado de la app del celular deja ahí su APK | T-257 | sí (2026-12-13) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -102,5 +108,5 @@
 ## Log de iteraciones
 
 ## Próximo paso
-Construir lo público (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, espera tu prueba con la primera app de verdad (Q-466): Publicar (ahora también con una captura desde una maqueta), verla en la Tienda y Poner al día desde su `…`. Con ella, la prueba de verdad de Instalar con el cartel de Windows (`tools/probar-tienda.ts`, `diseno-tecnico.md` › Pruebas) y el cierre del frente (paso 8).
-**Leer antes:** `diseno-tecnico.md` › Lo público: el repo de instaladores, Android y privado o público; para Q-466, su respuesta y `diseno-tecnico.md` › Pruebas.
+Lo público de escritorio (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, esperan tus pruebas con tu cuenta: hacer pública la app del celular de Iridium (Q-503) y Publicar con tu primera app de escritorio (Q-466).
+**Leer antes:** `diseno-tecnico.md` › Lo público y su nota «Construido en dos partes».

@@ -49,17 +49,17 @@ export interface Github {
   crear(pedido: PedidoPublicar): Promise<{ web: string; clon: string; reescribir: string | null }>
 }
 
-class ErrorGithub extends Error {}
+export class ErrorGithub extends Error {}
 
 const PEDIDO = 'protocol=https\nhost=github.com\n\n'
 
-interface Credencial {
+export interface Credencial {
   usuario: string
   clave: string
 }
 
 /** La sesión de GitHub que tiene git; si no hay, el Administrador de credenciales abre su ventana. */
-async function credencial(): Promise<Credencial> {
+export async function credencial(): Promise<Credencial> {
   let salida: string
   try {
     salida = await git(tmpdir(), ['credential', 'fill'], PEDIDO)
@@ -79,7 +79,7 @@ const linea = (c: Credencial) =>
   `protocol=https\nhost=github.com\nusername=${c.usuario}\npassword=${c.clave}\n\n`
 
 /** Guarda la sesión que funcionó (para los `push`) u olvida la que GitHub rechazó (la próxima vez se vuelve a pedir). */
-async function recordar(c: Credencial, sirve: boolean): Promise<void> {
+export async function recordar(c: Credencial, sirve: boolean): Promise<void> {
   try {
     await git(tmpdir(), ['credential', sirve ? 'approve' : 'reject'], linea(c))
   } catch {

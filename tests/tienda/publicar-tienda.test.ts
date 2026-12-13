@@ -24,8 +24,10 @@ import {
   repasarParte,
   sacar,
 } from '../../src/main/app/publicar-tienda'
-import { esDuenoDelCatalogo, instaladaDe, versionesDelBuilder } from '../../src/main/core/tienda'
+import { esDuenoDelCatalogo, instaladaDelBuilder, versionesDelBuilder } from '../../src/main/core/tienda'
+import { lectorApks } from '../../src/main/infra/apk-proyectos'
 import { ChoqueEnElCatalogo, ClonCatalogo } from '../../src/main/infra/catalogo-tienda'
+import { apiEnCarpeta } from '../../src/main/infra/instaladores-tienda'
 import { LectorTienda } from '../../src/main/infra/tienda'
 import { pedirDeMuestra, REPO_MUESTRA, repasarDeMuestra } from '../../src/main/infra/tienda-muestra'
 import {
@@ -78,9 +80,9 @@ describe('de dónde publica sus versiones una app', () => {
     expect(versionesDelBuilder(pkg('github'), 'json')).toBeNull()
   })
   it('dónde queda instalada: Programs\\<name>\\<productName>.exe', () => {
-    expect(instaladaDe('gamma', 'Gamma')).toEqual({ carpeta: 'gamma', exe: 'Gamma.exe' })
-    expect(instaladaDe('gamma', null)).toEqual({ carpeta: 'gamma', exe: 'gamma.exe' })
-    expect(instaladaDe('../x', 'X')).toBeNull()
+    expect(instaladaDelBuilder('gamma', 'Gamma')).toEqual({ carpeta: 'gamma', exe: 'Gamma.exe' })
+    expect(instaladaDelBuilder('gamma', null)).toEqual({ carpeta: 'gamma', exe: 'gamma.exe' })
+    expect(instaladaDelBuilder('../x', 'X')).toBeNull()
   })
   it('el dueño del catálogo, sin distinguir mayúsculas', () => {
     expect(esDuenoDelCatalogo('Muestra/iridium-tienda', ['otra', 'muestra'])).toBe('muestra')
@@ -117,6 +119,9 @@ function servicios(o: { crear?: () => Promise<void> } = {}): ParaPublicar {
       nombres: ['Delta Secreto', 'Alfa'],
     }),
     repasarInstalador: repasarDeMuestra,
+    apks: lectorApks(),
+    instaladores: apiEnCarpeta(join(muestra, 'versiones'), `${REPO_MUESTRA}-apps`),
+    repasarApk: async () => ({ hallazgos: [], archivos: 1, propios: 1 }),
     repasarCapturas: async (imagenes, _reglas, nombre) => ({
       ocr: true,
       hallazgos:
@@ -187,9 +192,18 @@ describe('desde la Tienda y desde Diseño', { timeout: 40_000 }, () => {
     const gamma = await armarGamma(raiz, join(raiz, 'muestra'))
     const otro = join(raiz, 'Delta')
     await mkdir(otro)
-    expect(await proyectoDeLaApp([otro, gamma], 'Muestra/Gamma-Versiones')).toBe(gamma)
-    expect(await proyectoDeLaApp([otro, gamma], 'muestra/otra-versiones')).toBeNull()
-    expect(await proyectoDeLaApp([join(raiz, 'no-existe')], 'muestra/gamma-versiones')).toBeNull()
+    expect(
+      await proyectoDeLaApp([otro, gamma], { versiones: 'Muestra/Gamma-Versiones', paquete: null }),
+    ).toBe(gamma)
+    expect(
+      await proyectoDeLaApp([otro, gamma], { versiones: 'muestra/otra-versiones', paquete: null }),
+    ).toBeNull()
+    expect(
+      await proyectoDeLaApp([join(raiz, 'no-existe')], {
+        versiones: 'muestra/gamma-versiones',
+        paquete: null,
+      }),
+    ).toBeNull()
   })
   it('las maquetas para una captura: las del índice que existen, con su sección', async () => {
     const raiz = await mkdtemp(join(tmpdir(), 'iridium-tienda-maquetas-'))

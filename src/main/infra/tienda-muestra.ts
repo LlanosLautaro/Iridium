@@ -23,7 +23,15 @@ export function pedirDeMuestra(carpeta: string): Pedir {
     if (u.hostname === 'raw.githubusercontent.com' && `${partes[0]}/${partes[1]}` === REPO_MUESTRA)
       archivo = join(carpeta, 'catalogo', ...partes.slice(3))
     else if (u.hostname === 'github.com' && partes[2] === 'releases')
-      archivo = join(carpeta, 'versiones', partes[0] ?? '', partes[1] ?? '', ...partes.slice(5))
+      // `releases/latest/download/<archivo>` (las versiones de una app) o `releases/download/<id>/<archivo>` (el repo
+      // de instaladores, con una carpeta por app).
+      archivo = join(
+        carpeta,
+        'versiones',
+        partes[0] ?? '',
+        partes[1] ?? '',
+        ...partes.slice(partes[3] === 'download' ? 4 : 5),
+      )
     if (!archivo || partes.some((p) => p === '..')) return new Response('', { status: 404 })
     try {
       return new Response(new Uint8Array(await readFile(archivo)), { status: 200 })

@@ -13,6 +13,8 @@ export interface AppTienda {
    * versiones de la receta); `mas-nueva`: es de una Iridium más nueva (se ve, sin Instalar).
    */
   estado: 'instalada' | 'en-esta-pc' | 'mas-nueva' | null
+  /** Trae una app de Android (D-338): se instala desde el celular. */
+  android?: boolean
 }
 
 export type LecturaTienda =
@@ -46,8 +48,12 @@ export type FichaTiendaVista =
       icono: string | null
       /** La cuenta de GitHub que la publica. */
       publica: string
-      /** `dueño/repo` de sus versiones, para «Ver dónde se publica». */
-      versiones: string
+      /** `dueño/repo` de sus versiones (las de la versión 1 de la ficha); null en una app del repo de instaladores. */
+      versiones: string | null
+      /** La página de GitHub donde están sus versiones, para «Ver dónde se publica». */
+      pagina: string
+      /** Trae una app de Android (D-338): no se instala en la PC, sino desde el celular. */
+      android?: boolean
       cambios: string
       /** Los archivos de sus capturas (`captura-1.png`…), en orden. */
       capturas: string[]
@@ -172,6 +178,19 @@ export type EnLaTienda =
   | { tipo: 'sin-versiones'; nombre: string }
   | { tipo: 'sin-publicar'; nombre: string }
   | { tipo: 'publicada'; nombre: string; id: string; publicadaEl: string }
+  /**
+   * La app de Android del proyecto (D-338): privada (solo en esta PC y tu celular) o pública, con la versión publicada
+   * y, si esta PC armó una más nueva, cuál.
+   */
+  | { tipo: 'android-privada'; nombre: string; version: string }
+  | {
+      tipo: 'android-publica'
+      nombre: string
+      id: string
+      publicadaEl: string
+      version: string
+      armaste: string | null
+    }
 
 /** Una captura elegida para publicar: su clave (el archivo guardado en esta PC) y la imagen como `data:`. */
 export interface CapturaElegida {
@@ -207,6 +226,11 @@ export type VistaPublicar =
       catalogoNuevo: string | null
       /** Ya está en la tienda: Publicar es Poner al día. */
       yaPublicada: boolean
+      /**
+       * Es la app de Android del proyecto (D-338): lo que se repasa es su APK y se sube al repo de instaladores; si ese
+       * repo todavía no existe, su nombre (se crea al publicar).
+       */
+      android?: { instaladoresNuevo: string | null }
     }
   /** La app no publica sus versiones en un repo público (o no se pudo leer su `latest.yml`). */
   | { tipo: 'sin-versiones'; nombre: string; motivo: string }
@@ -218,7 +242,7 @@ export type ParteDelRepaso = 'ficha' | 'instalador' | 'capturas'
 /** Una línea del repaso: qué repasó, cómo le fue y lo que encontró (sin el texto encontrado, nunca). */
 export interface LineaDelRepaso {
   clave: 'ficha' | 'instalador' | 'terceros' | 'capturas'
-  /** «La ficha y qué cambió», «El instalador 1.3.0», «Lo de terceros (2)», «Las capturas (texto leído)». */
+  /** «La ficha y qué cambió», «El instalador 1.3.0» (o «El APK 0.11.0»), «Lo de terceros (2)», «Las capturas (texto leído)». */
   titulo: string
   estado: 'limpio' | 'frena' | 'avisa' | 'no-pudo'
   /** Lo que se ve al lado: «sin nada», «la carpeta de tu usuario · 3 veces · out/main/index.js». */
@@ -240,7 +264,12 @@ export type ResultadoTienda = { tipo: 'ok' } | { tipo: 'error'; motivo: string; 
 export const frenaElRepaso = (lineas: readonly LineaDelRepaso[]) => lineas.some((l) => l.estado === 'frena')
 
 /** El pedido a la IA del proyecto cuando el repaso frena (D-196): qué y dónde, nunca el texto encontrado. */
-export function pedidoParaSacar(nombre: string, version: string, lineas: readonly LineaDelRepaso[]): string {
+export function pedidoParaSacar(
+  nombre: string,
+  version: string,
+  lineas: readonly LineaDelRepaso[],
+  android = false,
+): string {
   const frenan = lineas
     .filter((l) => l.estado === 'frena')
     .flatMap((l) => l.detalle.map((d) => `- ${l.titulo}: ${d}`))
@@ -248,7 +277,9 @@ export function pedidoParaSacar(nombre: string, version: string, lineas: readonl
     `El repaso de privacidad de la Tienda frena la publicación de ${nombre} ${version}: lleva algo privado.`,
     ...frenan,
     '',
-    'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y publica una versión nueva con el script de publicar. Después vuelvo a abrir Publicar en la tienda y repaso de nuevo.',
+    android
+      ? 'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y arma el APK de nuevo con el script de armar la app del celular. Después vuelvo a abrir Hacer pública y repaso de nuevo.'
+      : 'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y publica una versión nueva con el script de publicar. Después vuelvo a abrir Publicar en la tienda y repaso de nuevo.',
   ].join('\n')
 }
 

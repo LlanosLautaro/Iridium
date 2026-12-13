@@ -10,6 +10,7 @@ import { join } from 'node:path'
 import asar from '@electron/asar'
 import {
   type Hallazgo,
+  origenEnElApk,
   origenEnLaApp,
   type Privado,
   proyectosDistintivos,
@@ -235,6 +236,69 @@ export async function repasarInstalador(o: {
     }
     for (const t of todos) if (t.origen === 'terceros') await repasarUno(t, false)
     for (const t of todos) if (t.origen === 'propio') await repasarUno(t, true)
+  } finally {
+    await borrarTodo(tmp).catch(() => undefined)
+  }
+  return { hallazgos: juntar(hallazgos), archivos, propios }
+}
+
+/**
+ * Repasa un APK por dentro (D-338 › Lo que se sube): es un zip que 7-Zip abre. Lo propio (`res/`, el manifiesto, lo
+ * que no es código de `assets/`) frena; en el código (`classes*.dex` y el `.js` de `assets/`), las rutas, el correo y
+ * las claves frenan y los nombres de proyectos solo avisan (va empaquetado con sus bibliotecas); lo demás es de terceros
+ * y avisa. Un APK sin
+ * `AndroidManifest.xml` o que no abre no se repasa.
+ */
+export async function repasarApk(o: {
+  apk: string
+  sieteZip: string
+  privado: Omit<Privado, 'proyectos'>
+  proyectos: string[]
+  temporal?: string
+}): Promise<RepasoDeInstalador> {
+  const { tipo, entradas } = leerLista(await sieteZip(o.sieteZip, ['l', '-slt', o.apk]))
+  if (tipo !== 'zip') throw new ErrorDeInstalador('no-se-abre', 'El APK no se pudo abrir')
+  if (!entradas.some((e) => !e.carpeta && e.ruta === 'AndroidManifest.xml'))
+    throw new ErrorDeInstalador('sin-app', 'El APK no trae AndroidManifest.xml')
+  if (entradas.length > TOPE_ARCHIVOS || entradas.reduce((t, e) => t + e.tamano, 0) > TOPE_DESARMADO)
+    throw new ErrorDeInstalador('muy-grande', 'El APK es demasiado grande para repasarlo')
+  if (!entradas.every((e) => rutaSegura(e.ruta)))
+    throw new ErrorDeInstalador('ruta-rara', 'El APK trae un archivo con una ruta que sale de su carpeta')
+
+  const busqueda = new Busqueda(o.privado, o.proyectos)
+  const hallazgos: Hallazgo[] = []
+  let archivos = 0
+  let propios = 0
+  const tmp = await mkdtemp(join(o.temporal ?? tmpdir(), 'iridium-repaso-apk-'))
+  try {
+    await sieteZip(o.sieteZip, ['x', o.apk, `-o${tmp}`, '-y'])
+    const todos = (await archivosDe(tmp)).map((ruta) => ({ ruta, origen: origenEnElApk(ruta) }))
+    hallazgos.push(...repasarNombres(todos.map((t) => ({ archivo: t.ruta, frena: t.origen === 'propio' }))))
+    const repasarUno = async (t: (typeof todos)[number]) => {
+      archivos++
+      if (t.origen === 'propio') propios++
+      for await (const texto of textosDelArchivo(join(tmp, ...t.ruta.split('/')))) {
+        if (t.origen === 'terceros') {
+          busqueda.comunes(texto)
+          hallazgos.push(...repasar([{ archivo: t.ruta, texto, frena: false }], busqueda.reglasDeTerceros))
+        } else if (t.origen === 'propio') {
+          hallazgos.push(...repasar([{ archivo: t.ruta, texto, frena: true }], busqueda.reglas))
+        } else {
+          // El código (con sus bibliotecas adentro): lo de la PC frena; un nombre de proyecto avisa.
+          hallazgos.push(
+            ...repasar([{ archivo: t.ruta, texto, frena: true }], busqueda.reglasDeTerceros),
+            ...repasar(
+              [{ archivo: t.ruta, texto, frena: false }],
+              busqueda.reglas.filter((r) => r.tipo === 'proyecto'),
+            ),
+          )
+        }
+      }
+      if (archivos % 50 === 0) await respirar()
+    }
+    // Primero lo de terceros: dice qué nombres de proyectos son palabras comunes.
+    for (const t of todos) if (t.origen === 'terceros') await repasarUno(t)
+    for (const t of todos) if (t.origen !== 'terceros') await repasarUno(t)
   } finally {
     await borrarTodo(tmp).catch(() => undefined)
   }

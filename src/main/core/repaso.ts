@@ -205,6 +205,21 @@ export function origenEnLaApp(ruta: string): 'propio' | 'terceros' {
   return 'propio'
 }
 
+/**
+ * De quién es un archivo de adentro de un APK (D-338 › Lo que se sube): `res/`, el manifiesto y lo que no es código de
+ * `assets/` (las páginas, los datos) son propios; el código (`classes*.dex`, y el `.js` de `assets/` en las apps hechas
+ * con web) lleva lo propio empaquetado junto con sus bibliotecas (`codigo`: las rutas, el correo y las claves frenan;
+ * los nombres de proyectos, que ahí también son palabras comunes como «Scripts», solo avisan, D-345); lo demás
+ * (`lib/`, `kotlin/`, `META-INF/`…) es de terceros.
+ */
+export function origenEnElApk(ruta: string): 'propio' | 'codigo' | 'terceros' {
+  const r = ruta.replace(/\\/g, '/').replace(/^\/+/, '')
+  if (/^classes\d*\.dex$/i.test(r)) return 'codigo'
+  if (/^assets\/.*\.(?:m?js|cjs)$/i.test(r)) return 'codigo'
+  if (/^(?:assets|res)\//i.test(r) || /^AndroidManifest\.xml$/i.test(r)) return 'propio'
+  return 'terceros'
+}
+
 /** Lo que va al registro: cuántos hallazgos de cada tipo y cuántos frenan; nunca los archivos ni lo encontrado. */
 export function resumenDelRepaso(hallazgos: Hallazgo[]): {
   frenan: number

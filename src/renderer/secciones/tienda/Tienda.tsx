@@ -67,11 +67,20 @@ function IconoApp({
   )
 }
 
-function SenalApp({ id, estado }: { id: string; estado: AppTienda['estado'] }) {
+function SenalApp({
+  id,
+  estado,
+  android,
+}: {
+  id: string
+  estado: AppTienda['estado']
+  android?: boolean | undefined
+}) {
   const recien = usarInstalar((s) => s.porApp[id]?.estado === 'instalada')
   if (estado === 'en-esta-pc') return <span className="senal">La armas en esta PC</span>
   if (estado === 'instalada' || recien) return <span className="senal">Instalada</span>
   if (estado === 'mas-nueva') return <span className="senal ambar">Necesita una Iridium más nueva</span>
+  if (android) return <span className="senal">Para el celular</span>
   return null
 }
 
@@ -209,7 +218,7 @@ function Lista({
                     <span className="titulo-fila">{a.nombre}</span>
                     <span className="detalle">{a.descripcion}</span>
                   </span>
-                  <SenalApp id={a.id} estado={a.estado} />
+                  <SenalApp id={a.id} estado={a.estado} android={a.android} />
                 </button>
               ))}
             </div>
@@ -486,6 +495,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
                 )}
                 {enEstaPC && <span className="senal">La armas en esta PC</span>}
+                {f?.android && !enEstaPC && <span className="senal">Se instala desde el celular</span>}
                 {paso && trabajando && (
                   <span className="progreso">
                     <span role="status">{textoDeInstalando(paso)}</span>
@@ -518,12 +528,22 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                     </button>
                   </>
                 )}
-                {f?.version && !trabajando && !instalada && !enEstaPC && app.estado !== 'mas-nueva' && (
-                  <button type="button" className="boton principal" data-foco-instalar onClick={instalarEsta}>
-                    <Icono nombre="bajar" />
-                    Instalar
-                  </button>
-                )}
+                {f?.version &&
+                  !f.android &&
+                  !trabajando &&
+                  !instalada &&
+                  !enEstaPC &&
+                  app.estado !== 'mas-nueva' && (
+                    <button
+                      type="button"
+                      className="boton principal"
+                      data-foco-instalar
+                      onClick={instalarEsta}
+                    >
+                      <Icono nombre="bajar" />
+                      Instalar
+                    </button>
+                  )}
                 {f && (
                   <Menu
                     boton={<Icono nombre="puntos" />}
@@ -651,7 +671,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
               )
             }
             cambios={f?.cambios ?? ''}
-            avisoFirma={!!f}
+            avisoFirma={!!f && !f.android}
           />
         </div>
       </div>

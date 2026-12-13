@@ -71,11 +71,14 @@ export function CuadroSacar({
   nombre,
   cerrar,
   listo,
+  aPrivada = false,
 }: {
   id: string
   nombre: string
   cerrar: () => void
   listo: () => void
+  /** Volver a privada (D-338): la misma acción, con sus palabras. */
+  aPrivada?: boolean
 }) {
   const [haciendo, setHaciendo] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -88,7 +91,7 @@ export function CuadroSacar({
     try {
       const r = await window.iridium.sacarTienda(id)
       if (r.tipo === 'ok') {
-        avisar(id, nombre, `${nombre} ya no está en la tienda`)
+        avisar(id, nombre, aPrivada ? `${nombre} volvió a ser privada` : `${nombre} ya no está en la tienda`)
         listo()
       } else setError(r.motivo)
     } catch (e) {
@@ -106,10 +109,13 @@ export function CuadroSacar({
         aria-labelledby="sacar-tienda-t"
         aria-describedby="sacar-tienda-d"
       >
-        <h2 id="sacar-tienda-t">¿Sacar {nombre} de la tienda?</h2>
+        <h2 id="sacar-tienda-t">
+          {aPrivada ? `¿Volver ${nombre} a privada?` : `¿Sacar ${nombre} de la tienda?`}
+        </h2>
         <p id="sacar-tienda-d">
-          Deja de verse en todas las Iridium en unos minutos. Quien ya la instaló la conserva; sus versiones
-          siguen en su repo.
+          {aPrivada
+            ? 'Deja de verse en todas las Iridium en unos minutos y su APK se borra del repo de instaladores. Quien ya la instaló la conserva, pero deja de ponerse al día. En esta PC y tu celular sigue como antes.'
+            : 'Deja de verse en todas las Iridium en unos minutos. Quien ya la instaló la conserva; sus versiones siguen en su repo.'}
         </p>
         {error && (
           <div className="recuadro error" role="alert">
@@ -133,7 +139,7 @@ export function CuadroSacar({
             disabled={haciendo}
             onClick={() => void sacar()}
           >
-            {haciendo ? 'Sacando…' : 'Sacar'}
+            {haciendo ? (aPrivada ? 'Volviendo…' : 'Sacando…') : aPrivada ? 'Volver a privada' : 'Sacar'}
           </button>
         </div>
       </div>
@@ -163,7 +169,7 @@ export function EnLaTiendaAjuste() {
   useEffect(() => {
     if (!pedido || pedido !== ruta || !estado) return
     usarPedidoPublicar.setState({ ruta: null })
-    if (estado.tipo === 'publicada' || estado.tipo === 'sin-publicar') setPublicando(true)
+    if (estado.tipo !== 'no' && estado.tipo !== 'sin-versiones') setPublicando(true)
   }, [pedido, ruta, estado])
   if (!ruta || !estado || estado.tipo === 'no') return null
   if (estado.tipo === 'sin-versiones')
@@ -193,7 +199,32 @@ export function EnLaTiendaAjuste() {
   const nombre = estado.nombre
   return (
     <>
-      {estado.tipo === 'sin-publicar' ? (
+      {estado.tipo === 'android-privada' ? (
+        <Ajuste
+          titulo="En la tienda"
+          detalle={`Privada: ${nombre} ${estado.version} está solo en esta PC y tu celular`}
+          clase="en-la-tienda"
+        >
+          <button type="button" className="boton secundario" onClick={() => setPublicando(true)}>
+            Hacer pública
+          </button>
+        </Ajuste>
+      ) : estado.tipo === 'android-publica' ? (
+        <Ajuste
+          titulo="En la tienda"
+          detalle={`Pública desde el ${diaEnPalabras(estado.publicadaEl, new Date())} · versión ${estado.version}${estado.armaste ? ` · armaste la ${estado.armaste}` : ''}`}
+          clase="en-la-tienda"
+        >
+          <span className="acciones-en-tienda">
+            <button type="button" className="boton secundario" onClick={() => setPublicando(true)}>
+              Poner al día
+            </button>
+            <button type="button" className="boton sin-fondo" onClick={() => setSacando(true)}>
+              Volver a privada
+            </button>
+          </span>
+        </Ajuste>
+      ) : estado.tipo === 'sin-publicar' ? (
         <Ajuste
           titulo="En la tienda"
           detalle={`Que otras personas con Iridium vean ${nombre} y la instalen`}
@@ -229,10 +260,11 @@ export function EnLaTiendaAjuste() {
           }}
         />
       )}
-      {sacando && estado.tipo === 'publicada' && (
+      {sacando && (estado.tipo === 'publicada' || estado.tipo === 'android-publica') && (
         <CuadroSacar
           id={estado.id}
           nombre={nombre}
+          aPrivada={estado.tipo === 'android-publica'}
           cerrar={() => setSacando(false)}
           listo={() => {
             setSacando(false)
@@ -242,6 +274,13 @@ export function EnLaTiendaAjuste() {
       )}
     </>
   )
+}
+
+/** «Se crea el repo público iridium-tienda en tu GitHub», o los dos (el catálogo y el de instaladores, D-338). */
+function reposNuevos(catalogo: string | null, instaladores: string | null): string {
+  if (catalogo && instaladores)
+    return `Se crean los repos públicos ${catalogo} y ${instaladores} en tu GitHub`
+  return `Se crea el repo público ${catalogo ?? instaladores} en tu GitHub`
 }
 
 /** La línea de la versión en la vista previa, como la de la ficha. */
@@ -439,6 +478,8 @@ function VentanaPublicar({
     void ordenar(claves)
   }
 
+  const android = vista?.tipo === 'ok' ? vista.android : undefined
+  const queSeRepasa = android ? 'el APK' : 'el instalador'
   const todas = [...(lineas.ficha ?? []), ...(lineas.instalador ?? []), ...(lineas.capturas ?? [])]
   const repasando = lineas.ficha === null || lineas.instalador === null || lineas.capturas === null
   const instaladorNoPudo = (lineas.instalador ?? []).some((l) => l.estado === 'no-pudo')
@@ -449,7 +490,7 @@ function VentanaPublicar({
     : frena
       ? 'Algo frena: hace falta sacarlo y publicar una versión nueva de la app'
       : instaladorNoPudo
-        ? 'No se pudo repasar el instalador'
+        ? `No se pudo repasar ${queSeRepasa}`
         : vacio
           ? 'Falta el nombre'
           : null
@@ -462,7 +503,11 @@ function VentanaPublicar({
       await window.iridium.guardarFichaTienda(ruta, datos).catch(() => undefined)
       const r = await window.iridium.publicarTienda(ruta, datos)
       if (r.tipo === 'ok') {
-        avisar(vista.id, datos.nombre, `${datos.nombre} está en la tienda`)
+        avisar(
+          vista.id,
+          datos.nombre,
+          vista.android ? `${datos.nombre} es pública` : `${datos.nombre} está en la tienda`,
+        )
         publicada()
       } else setError(r.motivo)
     } catch (e) {
@@ -474,7 +519,9 @@ function VentanaPublicar({
 
   const titulo =
     vista?.tipo === 'ok'
-      ? `${vista.yaPublicada ? 'Poner al día' : 'Publicar'} ${datos.nombre || 'la app'} en la tienda`
+      ? vista.android && !vista.yaPublicada
+        ? `Hacer pública ${datos.nombre || 'la app'}`
+        : `${vista.yaPublicada ? 'Poner al día' : 'Publicar'} ${datos.nombre || 'la app'} en la tienda`
       : 'Publicar en la tienda'
 
   let cuerpo: ReactNode
@@ -682,16 +729,21 @@ function VentanaPublicar({
             <h3>Así se ve en la Tienda</h3>
             <div className="asi-se-ve">
               <FichaApp
+                avisoFirma={!vista.android}
                 icono={<IconoDeDatos url={vista.icono} nombre={datos.nombre || '?'} />}
                 nombre={datos.nombre}
                 descripcion={datos.descripcion}
                 version={lineaDeLaVista(vista)}
                 acciones={
                   <div className="acciones-app">
-                    <button type="button" className="boton principal" tabIndex={-1} aria-hidden="true">
-                      <Icono nombre="bajar" />
-                      Instalar
-                    </button>
+                    {vista.android ? (
+                      <span className="senal">Se instala desde el celular</span>
+                    ) : (
+                      <button type="button" className="boton principal" tabIndex={-1} aria-hidden="true">
+                        <Icono nombre="bajar" />
+                        Instalar
+                      </button>
+                    )}
                   </div>
                 }
                 tira={
@@ -719,7 +771,9 @@ function VentanaPublicar({
                   <Icono nombre="sync" gira />
                 </span>
                 <span>
-                  {parte === 'instalador' ? `El instalador ${vista.version.numero}` : TITULOS[parte]}
+                  {parte === 'instalador'
+                    ? `${vista.android ? 'El APK' : 'El instalador'} ${vista.version.numero}`
+                    : TITULOS[parte]}
                 </span>
                 <span className="que-encontro">{(parte === 'instalador' && enQueVa) || '…'}</span>
                 <span />
@@ -773,7 +827,7 @@ function VentanaPublicar({
                     clave: 'tienda:sacar-privado',
                     tipo: 'Arreglar',
                     nombre: 'Lo privado de la app',
-                    texto: pedidoParaSacar(datos.nombre, vista.version.numero, todas),
+                    texto: pedidoParaSacar(datos.nombre, vista.version.numero, todas, !!vista.android),
                   })
                   setCitado(true)
                 }}
@@ -795,8 +849,10 @@ function VentanaPublicar({
             </button>
             {citado && <span className="razon">Quedó citado en la conversación del proyecto.</span>}
             <span className="derecha">
-              {vista.catalogoNuevo && !razon && (
-                <span className="razon">Se crea el repo público {vista.catalogoNuevo} en tu GitHub</span>
+              {!razon && (vista.catalogoNuevo || vista.android?.instaladoresNuevo) && (
+                <span className="razon">
+                  {reposNuevos(vista.catalogoNuevo, vista.android?.instaladoresNuevo ?? null)}
+                </span>
               )}
               {razon && !publicando && <span className="razon">{razon}</span>}
               {publicando && (
@@ -814,7 +870,7 @@ function VentanaPublicar({
                 title={razon ?? undefined}
                 onClick={() => void publicar()}
               >
-                {vista.yaPublicada ? 'Poner al día' : 'Publicar'}
+                {vista.yaPublicada ? 'Poner al día' : vista.android ? 'Hacer pública' : 'Publicar'}
               </button>
             </span>
           </footer>

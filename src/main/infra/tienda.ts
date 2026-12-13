@@ -8,18 +8,22 @@ import { createHash } from 'node:crypto'
 import { mkdir, open, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
+  type AndroidPublicado,
   type AppDelCatalogo,
   direccionEnCatalogo,
+  direccionEnInstaladores,
   direccionInstalador,
   direccionLatest,
   type FichaTienda,
   interpretarFicha,
   interpretarIndice,
+  LARGO_ANDROID_JSON,
   LARGO_CAPTURA,
   LARGO_ICONO,
   LARGO_INDICE,
   LARGO_INSTALADOR,
   LARGO_LATEST,
+  leerAndroidJson,
   leerLatestYml,
   marcaDeInternet,
   seAceptaParaBajar,
@@ -228,6 +232,18 @@ export class LectorTienda {
     const v = leerLatestYml((await leerEntero(respuesta, LARGO_LATEST)).toString('utf8'))
     if (!v) throw new Error('la app no dice bien cuál es su última versión')
     return v
+  }
+
+  /** El último APK que ofrece una app pública, de su `android.json` en el repo de instaladores (D-338). */
+  async android(instaladores: string, id: string): Promise<AndroidPublicado> {
+    const respuesta = await pedir(
+      direccionEnInstaladores(instaladores, id, 'android.json'),
+      'versiones',
+      this.pedirCon,
+    )
+    const a = leerAndroidJson((await leerEntero(respuesta, LARGO_ANDROID_JSON)).toString('utf8'))
+    if (!a) throw new Error('la app no dice bien cuál es su último APK')
+    return a
   }
 
   /**

@@ -30,3 +30,7 @@ movil/android/app/src/main/assets/public/
 movil/apk/
 tests/tauri-prueba/Cargo.lock
 tests/tauri-prueba/gen/
+
+# La app del celular para la Tienda (T-257): el último APK que deja `movil/armar-apk.mjs`; los APK no van a git
+# (biblioteca › recetas/apk-al-celular.md).
+.iridium/apk/

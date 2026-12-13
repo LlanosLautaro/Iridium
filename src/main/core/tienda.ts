@@ -5,8 +5,11 @@
 // (`modulos/tienda/diseno-tecnico.md` › Datos y Seguridad).
 import { z } from 'zod'
 
-/** La versión del esquema que entiende esta Iridium. Una ficha más nueva se ve sin Instalar. */
-export const VERSION_FICHA = 1
+/**
+ * La versión del esquema que entiende esta Iridium. Una ficha más nueva se ve sin Instalar. La 1 (las versiones en el
+ * repo público de cada app) se sigue leyendo; la 2 (D-338) baja del repo de instaladores y puede traer una app de Android.
+ */
+export const VERSION_FICHA = 2
 
 /** Como mucho, el índice (lo único que baja la Tienda al abrir). */
 export const LARGO_INDICE = 1024 * 1024
@@ -17,6 +20,10 @@ export const LARGO_CAPTURA = 2 * 1024 * 1024
 export const LARGO_ICONO = 512 * 1024
 /** Como mucho, un instalador sin `size` en su `latest.yml`. */
 export const LARGO_INSTALADOR = 1024 * 1024 * 1024
+/** Como mucho, el `android.json` de una app. */
+export const LARGO_ANDROID_JSON = 4 * 1024
+/** Como mucho, un APK (el de la app de Iridium del celular pesa unos 40 MB). */
+export const LARGO_APK = 512 * 1024 * 1024
 
 /** `dueño/repo` de GitHub: el del catálogo y el de las versiones de cada app. */
 export const REPO_GITHUB = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/
@@ -29,38 +36,74 @@ const DIA = /^\d{4}-\d{2}-\d{2}$/
 export const ARCHIVO_ICONO = z.enum(['icono.png', 'icono.svg'])
 const ARCHIVO_CAPTURA = z.string().regex(/^captura-[1-6]\.png$/)
 
-const Base = {
-  version: z.number().int().min(1),
+const Comun = {
   id: z.string().max(40).regex(ID),
   nombre: z.string().trim().min(1).max(60),
   descripcion: z.string().max(300),
   icono: ARCHIVO_ICONO.optional(),
-  versiones: z.string().max(140).regex(REPO_GITHUB),
-  instalada: z.object({
-    carpeta: z.string().regex(NOMBRE_SIMPLE),
-    exe: z
-      .string()
-      .regex(NOMBRE_SIMPLE)
-      .regex(/\.exe$/i),
-  }),
   publica: z.string().regex(CUENTA),
   cambios: z.string().max(2000).default(''),
   publicadaEl: z.string().regex(DIA),
 }
+const Instalada = z.object({
+  carpeta: z.string().regex(NOMBRE_SIMPLE),
+  exe: z
+    .string()
+    .regex(NOMBRE_SIMPLE)
+    .regex(/\.exe$/i),
+})
+/** El id de una app de Android (`applicationId`). */
+const PAQUETE = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/
+const VERSION_APP = z.string().trim().min(1).max(40)
+
+/** La versión 1: el instalador de escritorio sale del repo público de versiones de la app. */
+const BaseV1 = {
+  ...Comun,
+  version: z.literal(1),
+  versiones: z.string().max(140).regex(REPO_GITHUB),
+  instalada: Instalada,
+}
+/**
+ * La versión 2 (D-338): el último instalador y el último APK están en el repo de instaladores, en una versión de GitHub
+ * con la etiqueta igual al `id`. Tiene escritorio, Android o los dos.
+ */
+const BaseV2 = {
+  ...Comun,
+  version: z.literal(2),
+  instaladores: z.string().max(140).regex(REPO_GITHUB),
+  escritorio: z.object({ instalada: Instalada }).optional(),
+  android: z.object({ paquete: z.string().max(200).regex(PAQUETE) }).optional(),
+  ultima: z.object({ escritorio: VERSION_APP.optional(), android: VERSION_APP.optional() }),
+}
+const conAlgunaApp = (f: { escritorio?: unknown; android?: unknown }) => !!f.escritorio || !!f.android
+const CAPTURAS = z.array(ARCHIVO_CAPTURA).max(6)
+const CUANTAS = z.number().int().min(0).max(6)
 
 /** La ficha (`apps/<id>/ficha.json`). Los campos que no conoce se ignoran. */
-export const FichaTienda = z.object({
-  ...Base,
-  capturas: z.array(ARCHIVO_CAPTURA).max(6),
-})
+export const FichaTienda = z.union([
+  z.object({ ...BaseV1, capturas: CAPTURAS }),
+  z.object({ ...BaseV2, capturas: CAPTURAS }).refine(conAlgunaApp),
+])
 export type FichaTienda = z.infer<typeof FichaTienda>
+export type FichaV2 = Extract<FichaTienda, { version: 2 }>
 
 /** Una app en el índice: la ficha sin las capturas, con cuántas tiene. */
-export const AppDelIndice = z.object({ ...Base, capturas: z.number().int().min(0).max(6) })
+export const AppDelIndice = z.union([
+  z.object({ ...BaseV1, capturas: CUANTAS }),
+  z.object({ ...BaseV2, capturas: CUANTAS }).refine(conAlgunaApp),
+])
 export type AppDelIndice = z.infer<typeof AppDelIndice>
 
+/** Dónde queda instalada la app de escritorio de una ficha; null si no trae escritorio. */
+export const instaladaDeLaFicha = (f: FichaTienda | AppDelIndice): Instalada | null =>
+  f.version === 1 ? f.instalada : (f.escritorio?.instalada ?? null)
+
+/** El id de Android de una ficha; null si no trae app de Android. */
+export const paqueteDe = (f: FichaTienda | AppDelIndice): string | null =>
+  f.version === 2 ? (f.android?.paquete ?? null) : null
+
 export interface IndiceTienda {
-  version: 1
+  version: 1 | 2
   /** `AAAA-MM-DDTHH:MM`. */
   actualizado: string
   apps: AppDelIndice[]
@@ -76,8 +119,8 @@ function masNueva(o: unknown): AppDelCatalogo | null {
   const r = z
     .object({
       version: z.number().int().gt(VERSION_FICHA),
-      id: Base.id,
-      nombre: Base.nombre,
+      id: Comun.id,
+      nombre: Comun.nombre,
       descripcion: z.string().max(300).catch(''),
     })
     .safeParse(o)
@@ -91,7 +134,7 @@ export function interpretarApp(o: unknown): AppDelCatalogo | null {
   const nueva = masNueva(o)
   if (nueva) return nueva
   const r = AppDelIndice.safeParse(o)
-  return r.success && r.data.version === VERSION_FICHA ? { tipo: 'app', app: r.data } : null
+  return r.success ? { tipo: 'app', app: r.data } : null
 }
 
 /**
@@ -131,7 +174,7 @@ export function interpretarIndice(texto: string): {
 export function interpretarFicha(texto: string): FichaTienda | null {
   try {
     const r = FichaTienda.safeParse(JSON.parse(texto))
-    return r.success && r.data.version === VERSION_FICHA ? r.data : null
+    return r.success ? r.data : null
   } catch {
     return null
   }
@@ -158,10 +201,10 @@ export function armarIndice(
       continue
     }
     const { capturas, ...resto } = f
-    apps.push({ ...resto, capturas: capturas.length })
+    apps.push({ ...resto, capturas: capturas.length } as AppDelIndice)
   }
   apps.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
-  return { indice: { version: 1, actualizado: marcaDeTiempo(ahora), apps }, saltadas }
+  return { indice: { version: 2, actualizado: marcaDeTiempo(ahora), apps }, saltadas }
 }
 
 /** El `LEEME.md` del catálogo: qué es y una línea por app. */
@@ -291,8 +334,8 @@ export function idDeNombre(nombre: string): string {
 }
 
 /** La ruta donde queda instalada una app por usuario (`%LOCALAPPDATA%\Programs\<carpeta>\<exe>`), en partes. */
-export function partesDeLaInstalada(app: Pick<AppDelIndice, 'instalada'>): [string, string, string] {
-  return ['Programs', app.instalada.carpeta, app.instalada.exe]
+export function partesDeLaInstalada(instalada: { carpeta: string; exe: string }): [string, string, string] {
+  return ['Programs', instalada.carpeta, instalada.exe]
 }
 
 /**
@@ -375,24 +418,25 @@ export function productNameDelBuilder(texto: string): string | null {
  * Dónde queda instalada una app por usuario, como lo hace el instalador de electron-builder de la receta:
  * `%LOCALAPPDATA%\Programs\<name>\<productName>.exe`. Null si los nombres no sirven para una carpeta.
  */
-export function instaladaDe(name: string, productName: string | null): FichaTienda['instalada'] | null {
-  const r = FichaTienda.shape.instalada.safeParse({ carpeta: name, exe: `${productName ?? name}.exe` })
+export function instaladaDelBuilder(name: string, productName: string | null): Instalada | null {
+  const r = Instalada.safeParse({ carpeta: name, exe: `${productName ?? name}.exe` })
   return r.success ? r.data : null
 }
+export type Instalada = z.infer<typeof Instalada>
 
 /**
  * Si una app de la tienda se arma en esta PC: la receta «se pone al día en esta PC» deja sus versiones en
  * `%LOCALAPPDATA%\<name>-versiones` (`recetas/actualizacion-en-esta-pc.md`), y `instalada.carpeta` es ese `name`.
  */
-export function partesDeLasVersionesLocales(app: Pick<AppDelIndice, 'instalada'>): [string] {
-  return [`${app.instalada.carpeta}-versiones`]
+export function partesDeLasVersionesLocales(instalada: { carpeta: string }): [string] {
+  return [`${instalada.carpeta}-versiones`]
 }
 
 /** Lo que se edita en la vista previa (y queda guardado para la próxima vez en esta PC). */
 export const DatosDePublicar = z.object({
-  nombre: Base.nombre,
-  descripcion: Base.descripcion,
-  cambios: Base.cambios,
+  nombre: Comun.nombre,
+  descripcion: Comun.descripcion,
+  cambios: Comun.cambios,
 })
 export type DatosDePublicar = z.infer<typeof DatosDePublicar>
 
@@ -403,12 +447,12 @@ export function armarFichaParaPublicar(o: {
   icono: 'icono.png' | 'icono.svg' | null
   capturas: number
   versiones: string
-  instalada: FichaTienda['instalada']
+  instalada: Instalada
   publica: string
   hoy: Date
 }): FichaTienda {
   return FichaTienda.parse({
-    version: VERSION_FICHA,
+    version: 1,
     id: o.id,
     nombre: o.datos.nombre.trim(),
     descripcion: o.datos.descripcion.trim(),
@@ -429,4 +473,114 @@ export const duenoDe = (repo: string) => repo.split('/')[0] ?? ''
 export function esDuenoDelCatalogo(catalogo: string, cuentas: readonly string[]): string | null {
   const dueno = duenoDe(catalogo).toLowerCase()
   return cuentas.find((c) => c.toLowerCase() === dueno) ?? null
+}
+
+// ---------- Lo público: el repo de instaladores (D-338) ----------
+
+/** El repo de instaladores: el del catálogo con `-apps` (`dueño/iridium-tienda-apps`). */
+export const repoDeInstaladores = (catalogo: string) => `${catalogo}-apps`
+
+/** El `LEEME.md` del repo de instaladores, su único archivo en git. */
+export const LEEME_INSTALADORES = [
+  '# Instaladores de la Tienda de Iridium',
+  '',
+  'Los instaladores de las apps que sus autores hicieron públicas en la Tienda de Iridium, una versión por app. El código de cada app no está acá.',
+  '',
+].join('\n')
+
+/** Un archivo de la versión `<id>` del repo de instaladores, que se baja sin sesión. */
+export function direccionEnInstaladores(repo: string, id: string, archivo: string): string {
+  if (!REPO_GITHUB.test(repo)) throw new Error('los instaladores no son de un repo de GitHub')
+  if (!ID.test(id) || !NOMBRE_SIMPLE.test(archivo)) throw new Error('ese archivo no es de los instaladores')
+  return `https://github.com/${repo}/releases/download/${id}/${encodeURIComponent(archivo)}`
+}
+
+/** La página de la versión `<id>` del repo de instaladores (Ver dónde se publica). */
+export function paginaEnInstaladores(repo: string, id: string): string {
+  if (!REPO_GITHUB.test(repo) || !ID.test(id)) throw new Error('esa app no es de los instaladores')
+  return `https://github.com/${repo}/releases/tag/${id}`
+}
+
+/** El `android.json` de una app pública: lo de su `apk.json` más el tamaño y la huella, que calcula Iridium. */
+export const AndroidPublicado = z.object({
+  paquete: z.string().max(200).regex(PAQUETE),
+  version: VERSION_APP,
+  codigo: z.number().int().positive().max(2_100_000_000),
+  archivo: z
+    .string()
+    .regex(NOMBRE_SIMPLE)
+    .regex(/\.apk$/i),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  bytes: z.number().int().positive().max(LARGO_APK),
+})
+export type AndroidPublicado = z.infer<typeof AndroidPublicado>
+
+/** Lee un `android.json`; null si no tiene la forma (el archivo nunca nombra una carpeta). */
+export function leerAndroidJson(texto: string): AndroidPublicado | null {
+  if (texto.length > LARGO_ANDROID_JSON) return null
+  try {
+    const r = AndroidPublicado.safeParse(JSON.parse(texto))
+    return r.success ? r.data : null
+  } catch {
+    return null
+  }
+}
+
+export const escribirAndroidJson = (a: AndroidPublicado) =>
+  `${JSON.stringify(AndroidPublicado.parse(a), null, 2)}\n`
+
+/**
+ * Lo que hay que hacer en la versión de una app para dejar `nuevo` como el único APK y su `android.json`
+ * (`diseno-tecnico.md` › Subir una versión): subirlo si falta (o si está con otro tamaño), cambiar el archivo de datos
+ * y borrar los APK viejos. `assets`: lo que ya está arriba, por nombre y tamaño.
+ */
+export function planDeSubida(
+  assets: readonly { nombre: string; bytes: number }[],
+  nuevo: { nombre: string; bytes: number },
+  datos: string,
+): {
+  subir: boolean
+  reemplazarAntes: boolean
+  borrarDespues: string[]
+  datosViejo: boolean
+  datosNuevoColgado: boolean
+} {
+  const ya = assets.find((a) => a.nombre === nuevo.nombre)
+  return {
+    subir: !ya || ya.bytes !== nuevo.bytes,
+    reemplazarAntes: !!ya && ya.bytes !== nuevo.bytes,
+    borrarDespues: assets
+      .filter((a) => /\.apk$/i.test(a.nombre) && a.nombre !== nuevo.nombre)
+      .map((a) => a.nombre),
+    datosViejo: assets.some((a) => a.nombre === datos),
+    datosNuevoColgado: assets.some((a) => a.nombre === `${datos}.nuevo`),
+  }
+}
+
+/** La ficha versión 2 de una app de Android pública, con lo editado y lo que sale del proyecto. */
+export function armarFichaAndroid(o: {
+  id: string
+  datos: DatosDePublicar
+  icono: 'icono.png' | 'icono.svg' | null
+  capturas: number
+  instaladores: string
+  paquete: string
+  version: string
+  publica: string
+  hoy: Date
+}): FichaV2 {
+  return FichaTienda.parse({
+    version: 2,
+    id: o.id,
+    nombre: o.datos.nombre.trim(),
+    descripcion: o.datos.descripcion.trim(),
+    ...(o.icono ? { icono: o.icono } : {}),
+    instaladores: o.instaladores,
+    android: { paquete: o.paquete },
+    ultima: { android: o.version },
+    publica: o.publica,
+    cambios: o.datos.cambios.trim(),
+    publicadaEl: marcaDeTiempo(o.hoy).slice(0, 10),
+    capturas: Array.from({ length: o.capturas }, (_, i) => `captura-${i + 1}.png`),
+  }) as FichaV2
 }

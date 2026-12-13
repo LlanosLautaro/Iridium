@@ -1230,6 +1230,7 @@ Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma 
 Lo privado quedó resuelto con T-236 (D-333). El 2026-12-10 pediste que otra PC vea solo lo público y siempre la última versión de instaladores, sin código: dónde viven esos instaladores es Q-484.
 Elegido el 2026-12-11 en Q-484 (A, D-335): un repo público solo de instaladores, con la última versión de escritorio o Android. En la ruta de Tienda.
 Diseñado el 2026-12-11 (D-338): `modulos/tienda/diseno-tecnico.md` › Lo público; la construcción va sola, y las versiones nuevas suben solas con el repaso (Q-489, D-339).
+Construida el 2026-12-13 la parte de Android (con T-257): `modulos/tienda/estado.md` › En qué estamos ahora. Falta la de escritorio, que va sola.
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
 
 ## T-238 — Armar las versiones nuevas solas, sin esperar a Ejecutar
@@ -1318,8 +1319,9 @@ Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las ot
 Hecho el 2026-12-13: con la IA trabajando, el reloj abre otra conversación para leer, sin cortar la que trabaja; «Volver a la que trabaja» vuelve, y si la IA termina mientras lees, «Seguir esta» la continúa. Se prueba en Q-501.
 
 ## T-257 — publicar iridium android en la tienda de iridium, en publico
-Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
+Estado: en curso (espera tu prueba, Q-503) · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
 Evaluada el 2026-12-13: es de la Tienda y va después de construir lo público (T-237, D-338), que ya sube APK, los repasa y los manda al celular de otra PC. Falta que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (hoy se publica solo en los datos de Iridium, no en `.iridium/apk/`): chico y solo; publicarla pública (Hacer pública, que crea el repo la primera vez) la hacés vos.
+Hecho el 2026-12-13 (lo de Iridium): lo público de Android está construido (Ajustes › Este proyecto › En la tienda: Hacer pública, Poner al día y Volver a privada; en la Tienda, «Para el celular»), el armado de la app del celular deja su APK en `.iridium/apk/` y el de la 0.11.0 ya está ahí; su repaso no frena (D-345). Falta que la hagas pública con tu cuenta (Q-503), que crea los repos públicos en tu GitHub.
 
 ## T-258 — Lanzar el enjambre se salta los frenos redundantes
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-13

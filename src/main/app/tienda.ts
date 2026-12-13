@@ -15,8 +15,12 @@ import type {
 import { idDeProyecto, PAQUETE_IRIDIUM } from '../core/celular'
 import {
   type AppDelCatalogo,
+  type AppDelIndice,
   direccionInstalador,
   type FichaTienda,
+  instaladaDeLaFicha,
+  paginaEnInstaladores,
+  paqueteDe,
   partesDeLaInstalada,
   partesDeLasVersionesLocales,
   porcentajeBajado,
@@ -30,6 +34,26 @@ export type AppEnLaTienda = AppDelCatalogo & {
   instalada: boolean
   /** Si la armas en esta PC: tiene su carpeta de versiones de la receta (`%LOCALAPPDATA%\<carpeta>-versiones`). */
   enEstaPC: boolean
+}
+
+/** Si la app de escritorio de una ficha está instalada y si la armas en esta PC (sin escritorio, ninguna). */
+function enEstaPCDe(f: FichaTienda | AppDelIndice, localAppData: string, existe: (ruta: string) => boolean) {
+  const instalada = instaladaDeLaFicha(f)
+  return {
+    instalada: !!instalada && existe(join(localAppData, ...partesDeLaInstalada(instalada))),
+    enEstaPC: !!instalada && existe(join(localAppData, ...partesDeLasVersionesLocales(instalada))),
+  }
+}
+
+/** Los ids de Android de las apps públicas del catálogo (lo recordado si no hay internet; ninguno si no se pudo ver). */
+export async function paquetesPublicos(lector: LectorTienda): Promise<Set<string>> {
+  const c = await lector.catalogo().catch(() => null)
+  return new Set(
+    (c?.apps ?? []).flatMap((a) => {
+      const p = a.tipo === 'app' ? paqueteDe(a.app) : null
+      return p ? [p] : []
+    }),
+  )
 }
 
 export interface TiendaVista extends Omit<CatalogoVisto, 'apps'> {
@@ -47,15 +71,15 @@ export async function verTienda(
     ...visto,
     apps: visto.apps.map((a) => ({
       ...a,
-      instalada: a.tipo === 'app' && existe(join(localAppData, ...partesDeLaInstalada(a.app))),
-      enEstaPC: a.tipo === 'app' && existe(join(localAppData, ...partesDeLasVersionesLocales(a.app))),
+      ...(a.tipo === 'app' ? enEstaPCDe(a.app, localAppData, existe) : { instalada: false, enEstaPC: false }),
     })),
   }
 }
 
 /**
  * La ficha abierta: la ficha entera y su última versión. Sin la versión (la app no tiene versiones públicas, sin
- * internet), la ficha igual se ve, con el motivo; Instalar no está.
+ * internet), la ficha igual se ve, con el motivo; Instalar no está. Una app de Android pública (versión 2) dice su
+ * último APK, de su `android.json`; el escritorio de la versión 2 todavía no se publica (T-237).
  */
 export async function verFicha(
   lector: LectorTienda,
@@ -63,7 +87,11 @@ export async function verFicha(
 ): Promise<{ ficha: FichaTienda; version: VersionPublicada | null; motivo?: string }> {
   const ficha = await lector.ficha(id)
   try {
-    return { ficha, version: await lector.version(ficha.versiones) }
+    if (ficha.version === 1) return { ficha, version: await lector.version(ficha.versiones) }
+    if (!ficha.android)
+      return { ficha, version: null, motivo: 'esta Iridium todavía no instala su versión de escritorio' }
+    const a = await lector.android(ficha.instaladores, ficha.id)
+    return { ficha, version: { version: a.version, archivo: a.archivo, sha512: '', tamano: a.bytes } }
   } catch (e) {
     return { ficha, version: null, motivo: e instanceof Error ? e.message : String(e) }
   }
@@ -82,6 +110,7 @@ export async function leerTiendaVista(lector: LectorTienda, localAppData: string
               descripcion: a.app.descripcion,
               icono: a.app.icono ?? null,
               estado: a.enEstaPC ? 'en-esta-pc' : a.instalada ? 'instalada' : null,
+              ...(paqueteDe(a.app) ? { android: true } : {}),
               publicadaEl: a.app.publicadaEl,
             }
           : {
@@ -123,11 +152,15 @@ export async function leerFichaVista(
       descripcion: ficha.descripcion,
       icono: ficha.icono ?? null,
       publica: ficha.publica,
-      versiones: ficha.versiones,
+      versiones: ficha.version === 1 ? ficha.versiones : null,
+      pagina:
+        ficha.version === 1
+          ? `https://github.com/${ficha.versiones}/releases`
+          : paginaEnInstaladores(ficha.instaladores, ficha.id),
+      ...(paqueteDe(ficha) ? { android: true } : {}),
       cambios: ficha.cambios,
       capturas: ficha.capturas,
-      instalada: existe(join(localAppData, ...partesDeLaInstalada(ficha))),
-      enEstaPC: existe(join(localAppData, ...partesDeLasVersionesLocales(ficha))),
+      ...enEstaPCDe(ficha, localAppData, existe),
       version: version
         ? {
             numero: version.version,
@@ -192,6 +225,9 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
     p.avisar({ id, estado: 'bajando', porcentaje: null })
     const ficha = await p.lector.ficha(id)
     publica = ficha.publica
+    // La versión 2 baja del repo de instaladores: su escritorio llega con lo que sigue de T-237; Android no se instala
+    // en la PC.
+    if (ficha.version !== 1) throw new Error('esta app no se instala en la PC')
     for (let intento = 0; ; intento++) {
       const v = await p.lector.version(ficha.versiones)
       await rm(carpeta, { recursive: true, force: true })
@@ -225,7 +261,8 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
       await p.correr(destino).catch((e: unknown) => {
         fallo = e
       })
-      if (!existe(join(p.localAppData, ...partesDeLaInstalada(ficha)))) throw new NoQuedo(String(fallo ?? ''))
+      if (!existe(join(p.localAppData, ...partesDeLaInstalada(ficha.instalada))))
+        throw new NoQuedo(String(fallo ?? ''))
       return fin({ id, estado: 'instalada' })
     }
   } catch (e) {
@@ -244,13 +281,15 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
 export async function appsAndroid(
   tarjetas: readonly TarjetaProyecto[],
   leer: LectorApks,
+  /** Los ids de Android de las apps públicas: esas se ven en el catálogo, no acá (D-338). */
+  publicas: ReadonlySet<string> = new Set(),
 ): Promise<AppAndroidTienda[]> {
   const leidas = await Promise.all(
     tarjetas.filter((t) => !t.archivado).map(async (t) => ({ t, apk: await leer(t.ruta).catch(() => null) })),
   )
   return leidas
     .flatMap(({ t, apk }) =>
-      apk && apk.ficha.paquete !== PAQUETE_IRIDIUM
+      apk && apk.ficha.paquete !== PAQUETE_IRIDIUM && !publicas.has(apk.ficha.paquete)
         ? [
             {
               id: idDeProyecto(t.ruta),

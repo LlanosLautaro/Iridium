@@ -3,6 +3,7 @@
 // `movil/.herramientas/` (fuera del repo) y la firma de `movil/.herramientas/firma/`, que crea la primera vez. Deja el
 // APK en `movil/apk/Iridium.apk` y lo publica para el celular (AN-I4): una copia con su versión y su huella en
 // `celular-app/` de los datos de Iridium, de donde la PC se la da a la app instalada cuando pregunta si hay una nueva.
+// Y otra en `.iridium/apk/` del proyecto, para hacerla pública desde la Tienda (T-257).
 import { execFileSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import {
@@ -125,3 +126,17 @@ for (const viejo of readdirSync(publicada))
   if (/^Iridium-.*\.apk(\.tmp)?$/.test(viejo) && viejo !== archivo)
     rmSync(join(publicada, viejo), { force: true })
 console.log(`Publicada para el celular: la app ${version} se ofrece sola la próxima vez que la abras.`)
+
+// Para la Tienda (T-257, D-338; biblioteca › recetas/apk-al-celular.md): el mismo APK en `.iridium/apk/` del proyecto,
+// con su `apk.json`, que es donde la Tienda lee la app de Android de un proyecto para Hacerla pública. El APK primero y
+// `apk.json` al final, cada uno renombrado; los viejos se borran. Fuera de git (`.gitignore`).
+const paraTienda = join(aca, '..', '.iridium', 'apk')
+mkdirSync(paraTienda, { recursive: true })
+writeFileSync(join(paraTienda, `${archivo}.parcial`), contenido)
+renameSync(join(paraTienda, `${archivo}.parcial`), join(paraTienda, archivo))
+const fichaApk = { paquete: 'ar.iridium.movil', version, codigo, archivo }
+writeFileSync(join(paraTienda, 'apk.json.parcial'), `${JSON.stringify(fichaApk, null, 2)}\n`)
+renameSync(join(paraTienda, 'apk.json.parcial'), join(paraTienda, 'apk.json'))
+for (const viejo of readdirSync(paraTienda))
+  if (/\.apk(\.parcial)?$/.test(viejo) && viejo !== archivo) rmSync(join(paraTienda, viejo), { force: true })
+console.log(`Lista para la Tienda: .iridium/apk/${archivo}`)

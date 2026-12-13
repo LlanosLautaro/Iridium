@@ -58,6 +58,8 @@ describe('la ficha', () => {
   })
 
   it('una de un esquema más nuevo no se toma como ficha', () => {
+    expect(interpretarFicha(JSON.stringify({ ...FICHA, version: 3 }))).toBeNull()
+    // Una versión 1 con el número de la 2 no tiene lo de la 2: tampoco.
     expect(interpretarFicha(JSON.stringify({ ...FICHA, version: 2 }))).toBeNull()
   })
 })
@@ -90,7 +92,7 @@ describe('el índice', () => {
         ...indice.apps,
         { ...indice.apps[0] },
         { id: 'rota' },
-        { version: 2, id: 'delta', nombre: 'Delta', descripcion: 'De otra época', algo: 1 },
+        { version: 3, id: 'delta', nombre: 'Delta', descripcion: 'De otra época', algo: 1 },
       ],
     })
     const r = interpretarIndice(texto)

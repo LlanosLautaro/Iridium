@@ -431,3 +431,82 @@ test('una captura desde una maqueta de Diseño, y Poner al día desde el … de 
   await expect(otraVez.locator('.tira-capturas.chica img')).toHaveCount(1)
   await expect(win.getByRole('dialog', { name: 'Este proyecto' })).toBeVisible()
 })
+
+test('Hacer pública una app de Android, verla en la Tienda para el celular y volverla a privada (T-237, T-257)', async () => {
+  await catalogoConGit(muestra)
+  await mkdir(join(raiz, 'Epsilon'), { recursive: true })
+  await writeFile(join(raiz, 'Epsilon', '.proyecto.json'), ficha)
+  await dejarApk('Epsilon', '0.1.2')
+  const { win } = await abrir()
+  await win.locator('.tarjeta', { hasText: 'Epsilon' }).click()
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Ajustes' })
+    .click()
+  const ajustes = win.getByRole('dialog', { name: 'Este proyecto' })
+  await expect(ajustes.getByText('Privada: Epsilon 0.1.2 está solo en esta PC y tu celular')).toBeVisible()
+  await ajustes.getByRole('button', { name: 'Hacer pública' }).click()
+
+  const ventana = win.getByRole('dialog', { name: 'Hacer pública Epsilon' })
+  const vista = ventana.locator('.asi-se-ve')
+  await expect(vista.locator('.version')).toHaveText('Versión 0.1.2 · 3 MB · la publica muestra')
+  await expect(vista.getByText('Se instala desde el celular')).toBeVisible()
+  await expect(vista.getByText('No está firmada')).toHaveCount(0)
+  const repaso = ventana.getByRole('region', { name: 'Repaso de privacidad' })
+  await expect(repaso.locator('[data-linea="instalador"]')).toContainText('El APK 0.1.2')
+  await expect(repaso.locator('[data-linea="instalador"]')).toContainText('sin nada')
+  await expect(ventana.getByText('Se crea el repo público iridium-tienda-apps en tu GitHub')).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-hacer-publica.png' })
+  await ventana.getByRole('button', { name: 'Hacer pública', exact: true }).click()
+  await expect(ventana).toHaveCount(0)
+  await expect(win.getByRole('region', { name: 'Avisos de las sesiones' })).toContainText(
+    'Epsilon es pública',
+  )
+  await expect(ajustes.getByText(/^Pública desde el \d+ de \p{L}+.* · versión 0\.1\.2$/u)).toBeVisible()
+  // Arriba: el APK y su android.json en la versión de la app; la ficha 2 en el catálogo.
+  const subidos = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'epsilon')
+  expect(existsSync(join(subidos, 'Epsilon-0.1.2.apk'))).toBe(true)
+  expect(existsSync(join(subidos, 'android.json'))).toBe(true)
+  const fichaArriba = JSON.parse(
+    await readFile(join(muestra, 'catalogo', 'apps', 'epsilon', 'ficha.json'), 'utf8'),
+  )
+  expect(fichaArriba).toMatchObject({
+    version: 2,
+    android: { paquete: 'ar.epsilon.app' },
+    ultima: { android: '0.1.2' },
+  })
+  await win.screenshot({ path: 'test-results/tienda-publica-android.png' })
+
+  // En la Tienda: para el celular, sin Instalar.
+  await ajustes.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ajustes).toHaveCount(0)
+  await win.keyboard.press('Control+5')
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  const fila = tienda.locator('.fila[data-app]', { hasText: 'Epsilon' })
+  await expect(fila).toContainText('Para el celular')
+  await fila.click()
+  const enFicha = win.getByRole('region', { name: 'Epsilon en la Tienda' })
+  await expect(enFicha.getByText('Se instala desde el celular')).toBeVisible()
+  await expect(enFicha.getByText(/^Versión 0\.1\.2 · 3 MB · la publica muestra$/)).toBeVisible()
+  await expect(enFicha.getByRole('button', { name: 'Instalar' })).toHaveCount(0)
+  // El aviso de Windows es del instalador de escritorio: una app del celular no lo lleva.
+  await expect(enFicha.getByText('No está firmada')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/tienda-ficha-android.png' })
+
+  // Poner al día desde el … de la ficha encuentra el proyecto por su id de Android y abre su vista previa.
+  await enFicha.getByRole('button', { name: 'Más' }).click()
+  await win.getByRole('button', { name: 'Poner al día' }).click()
+  const alDia = win.getByRole('dialog', { name: 'Poner al día Epsilon en la tienda' })
+  await expect(alDia).toBeVisible()
+  await alDia.getByRole('button', { name: 'Cancelar' }).click()
+
+  // Volver a privada, con su confirmación.
+  await ajustes.getByRole('button', { name: 'Volver a privada' }).click()
+  const cuadro = win.getByRole('alertdialog', { name: '¿Volver Epsilon a privada?' })
+  await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await cuadro.getByRole('button', { name: 'Volver a privada', exact: true }).click()
+  await expect(cuadro).toHaveCount(0)
+  await expect(ajustes.getByRole('button', { name: 'Hacer pública' })).toBeVisible()
+  expect(existsSync(subidos)).toBe(false)
+  expect(existsSync(join(muestra, 'catalogo', 'apps', 'epsilon'))).toBe(false)
+})

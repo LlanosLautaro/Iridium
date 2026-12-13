@@ -267,6 +267,7 @@
 | D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
 | D-343 | 2026-12-13 | Diseño | T-260 | La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión | vigente |
 | D-344 | 2026-12-13 | Agentes | 10 | El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA | vigente |
+| D-345 | 2026-12-13 | Tienda | Tienda — 7. Construcción (T-237, T-257) | En un APK, un nombre de proyecto en el código solo avisa | vigente |
 
 ---
 
@@ -5928,3 +5929,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Da el cerebro limpio que el usuario buscaba en Q-498 sin pagar otro arranque, y lo que falla se arregla en el mismo turno.
 
 **Consecuencias:** El pedido de `referencias/evaluador.md` dice qué se completa y qué no se agrega (cambiado el 2026-12-13). «Sus críticas a la vista» se ve como un bloque con chip en la conversación que trabajó y una línea en el registro; Iridium no lanza al crítico solo (sigue en el Won't de la definición). Revisar si la medición muestra que los pedidos completados igual sesgan al crítico.
+
+## D-345 — En un APK, un nombre de proyecto en el código solo avisa
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Tienda
+- **Hito o paso:** Tienda — 7. Construcción (T-237, T-257)
+- **Estado:** vigente
+
+**Contexto:** D-338 decía que lo de `assets/` de un APK es propio y frena por todo. Repasado el APK real de la app del celular de Iridium (0.11.0), frenaba por un nombre de proyecto que aparece una vez en el código de las pantallas: era la clave de un ícono, una palabra común que coincide con el nombre de un proyecto. En una app de escritorio esas palabras se descartan porque aparecen en el código de terceros (`node_modules/`); en un APK hecho con web, el código propio va empaquetado junto con sus bibliotecas en un solo `.js`, y no hay de dónde sacarlas.
+
+**Opciones consideradas:**
+1. El código del APK (`classes*.dex` y el `.js` de `assets/`) avisa por los nombres de proyectos y frena por las rutas, el correo y las claves; lo demás propio (`res/`, las páginas, los datos) sigue frenando por todo (elegida): es la misma regla que D-338 ya daba a los `.dex`, por la misma razón
+2. Todo `assets/` frena por todo, como decía D-338: el repaso frena por palabras comunes y la app del celular de Iridium no se puede publicar
+3. Cambiarle el nombre a la clave del ícono: un parche que sirve solo en esta PC y vuelve con el próximo nombre
+
+**Decisión:** En un APK, el código (`classes*.dex` y los `.js` de `assets/`) frena por las rutas de la PC, el correo y las claves, y solo avisa por los nombres de proyectos; `res/`, el manifiesto y lo que no es código de `assets/` frenan por todo; `lib/`, `kotlin/` y `META-INF/`, de terceros, avisan.
+
+**Motivo:** Un nombre que aparece en código empaquetado con sus bibliotecas no dice que la app lleve tus proyectos; una ruta, un correo o una clave sí. El aviso queda a la vista en el repaso.
+
+**Consecuencias:** Con esto, el APK real de la app del celular de Iridium pasa el repaso (nada frena, 4 avisos). Se ve en `core/repaso.ts` › origenEnElApk. Si algún día una app muestra un nombre de proyecto como texto propio en su código, el repaso solo avisa: hay que leer los avisos.
