@@ -1,7 +1,7 @@
 # Estado del módulo: Mascotas
 
 **Tipo:** sección (una mascota animada que acompaña el turno de la IA y se mueve según lo que hace; R-193)
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/` · `src/main/`
 
@@ -9,7 +9,7 @@
 | Paso | Estado | Documento |
 |---|---|---|
 | 1. Propuesta | hecho (Q-486 A, D-336; Q-487 A, D-337) | `propuesta.md` |
-| 2. Definición | pendiente | `definicion.md` |
+| 2. Definición | hecho (2026-12-13, con D-336 y D-337) | `definicion.md` |
 | 3. Investigación | pendiente | `investigacion.md` |
 | 4. UX | pendiente | `ux.md` |
 | 5. Diseño técnico | pendiente | `diseno-tecnico.md` |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, la definición** (`definicion.md`): lo que trae la primera versión es la mascota en el turno del chat con sus diez animaciones, tres o cuatro de Iridium, Ajustes › Apariencia › Mascota (apagada hasta elegirla) y «Crear la mía» como el tema propio: su conversación y la vista previa de las diez animaciones. Lo que escribe la IA se muestra como dibujo, sin poder ejecutar nada. Sigue la investigación de cómo animar el SVG liviano y mostrarlo seguro, que va sola.
 **2026-12-11, elegiste:** unas pocas mascotas de Iridium y la tuya dibujada por la IA, con cada estado a la vista antes de guardarla (Q-486 A, D-336); se ve en el turno del chat, junto al «Trabajando» (Q-487 A, D-337). Sigue la definición, que va sola.
 **2026-12-10, la propuesta escrita** (`propuesta.md`): diez animaciones que salen de los nombres de paso que Iridium ya tiene (pensando, leyendo, escribiendo, en la consola, probando, afuera, delegando, festeja, te espera, dormida); moverla no gasta uso, solo crear una propia. Esperan dos elecciones: cómo se crea (Q-486) y dónde se ve (Q-487). Se prende en Ajustes › Apariencia › Mascota, apagada hasta que la elijas.
 Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
@@ -26,10 +27,16 @@ Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
 ## Ruta
 - [x] Escribir la propuesta: los estados de la mascota según lo que hace la IA, cómo se crea la personalizada y cuánto uso gasta, dónde se ve y cómo se apaga, con opciones (T-239)
 - [x] Elegir con la propuesta cómo se crea y dónde se ve (T-239, D-336, D-337)
-- [ ] La definición: qué trae la primera versión, con lo que elegiste (T-239, D-336, D-337, mediano, sola)
+- [x] La definición: qué trae la primera versión, con lo que elegiste (T-239, D-336, D-337)
+- [ ] Investigar cómo animar un SVG liviano, cambiar de animación al instante y mostrar seguro el que dibuja la IA, con un spike (T-239, mediano, sola)
+- [ ] La UX: dónde va en el turno, Ajustes › Apariencia › Mascota y Crear la mía, con su maqueta (T-239, mediano, sola)
+- [ ] Dibujar las mascotas de Iridium en una maqueta con sus diez animaciones (T-239, mediano, sola)
+- [ ] Elegir las mascotas de Iridium y repasar la UX con su maqueta (T-239, depende; cuando estén la UX y la maqueta, va como pregunta)
+- [ ] El diseño técnico y la construcción (T-239, depende; después de tu elección)
 
 ## Próximo paso
-La definición (`definicion.md`): las mascotas de fábrica y «Crear la mía» (D-336), en el turno del chat junto al «Trabajando» (D-337).
+La investigación (`investigacion.md`): cómo animar un SVG liviano con CSS, cambiar de animación al instante y mostrar seguro el que dibuja la IA, con un spike fuera del código; va sola.
+**Leer antes:** `definicion.md` › Preguntas abiertas para investigar.
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
