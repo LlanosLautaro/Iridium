@@ -6,7 +6,7 @@
 // o descartarla. Los pedidos quedan citados en la conversación, sin mandar (D-196): el usuario agrega lo suyo y elige
 // si van en esa conversación o en una nueva.
 import { type FocusEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
-import type { MaquetaVista, VistaDiseno } from '../../../../compartido/diseno'
+import type { EnPapelera, MaquetaVista, VistaDiseno } from '../../../../compartido/diseno'
 import { fichaDe, tarjetaDe, usarEstado, vistaDe } from '../../../estado'
 import { Cabecera, Filtros } from '../../../ui/Cabecera'
 import { Icono } from '../../../ui/Icono'
@@ -16,6 +16,7 @@ import { ConfirmarElegir, MenuDirecciones, type ModoDireccion, nombreDe, Proband
 import { useEsperaPedido } from './esperaPedido'
 import { Grande } from './Grande'
 import { MaquetasVivas, Miniatura } from './Miniatura'
+import { MenuPapelera, nombreEnLista } from './Papelera'
 import { Sistema } from './Sistema'
 import { Versiones } from './Versiones'
 
@@ -319,11 +320,43 @@ export function Diseno({ ruta }: { ruta: string }) {
     window.iridium.descartarDireccion(ruta, dir.archivo).then(
       () => {
         setProbando(null)
-        setAvisoDir({ texto: `Descartada «${nombreDe(dir)}»: su archivo fue a la papelera.`, error: false })
+        setAvisoDir({
+          texto: `Descartada «${nombreDe(dir)}»: está en la papelera de Diseño, de donde se recupera durante un mes.`,
+          error: false,
+        })
         leer()
       },
       (e: unknown) =>
         setAvisoDir({ texto: `No se pudo: ${e instanceof Error ? e.message : String(e)}`, error: true }),
+    )
+  }
+
+  /** Recuperar algo de la papelera de Diseño (T-260): dice adónde volvió; una dirección, además, se pone a probar. */
+  const [avisoPapelera, setAvisoPapelera] = useState<{ texto: string; error: boolean } | null>(null)
+  const recuperar = (e: EnPapelera) => {
+    setAvisoPapelera(null)
+    setAvisoDir(null)
+    const nombre = nombreEnLista(e)
+    window.iridium.recuperarDePapelera(ruta, e.id).then(
+      (destino) => {
+        const comoVersion = e.tipo === 'maqueta' && destino !== e.archivo
+        setAvisoPapelera({
+          texto: comoVersion
+            ? `Recuperada «${nombre}» como la versión ${letraDe(destino)}: mírala lado a lado con la de hoy.`
+            : e.tipo === 'direccion'
+              ? `Recuperada «${nombre}»: está entre las direcciones guardadas${destino !== e.archivo ? ` como «${nombreArchivo(destino)}»` : ''}.`
+              : e.tipo === 'version'
+                ? `Recuperada «${nombre}»${destino !== e.archivo ? ` como la versión ${letraDe(destino)}` : ''}: está con las versiones de su maqueta.`
+                : `Recuperada «${nombre}»: volvió a su lugar.`,
+          error: false,
+        })
+        leer()
+      },
+      (err: unknown) =>
+        setAvisoPapelera({
+          texto: `No se pudo recuperar: ${err instanceof Error ? err.message : String(err)}`,
+          error: true,
+        }),
     )
   }
 
@@ -451,6 +484,9 @@ export function Diseno({ ruta }: { ruta: string }) {
                 pedirNueva={pedirDireccion}
               />
             )}
+            {vista?.tipo === 'diseno' && vista.papelera.length > 0 && (
+              <MenuPapelera papelera={vista.papelera} trabajando={trabajando} recuperar={recuperar} />
+            )}
             {comentarios > 0 && (
               <button
                 type="button"
@@ -504,6 +540,15 @@ export function Diseno({ ruta }: { ruta: string }) {
         <p className="di-aviso" role="note">
           <Icono nombre="espera" />
           La maqueta {noEsta} ya no está.
+        </p>
+      )}
+      {avisoPapelera && (
+        <p
+          className={avisoPapelera.error ? 'script-msg error' : 'di-pedido'}
+          role={avisoPapelera.error ? 'alert' : 'status'}
+        >
+          {avisoPapelera.error && <Icono nombre="error" />}
+          {avisoPapelera.texto}
         </p>
       )}
       {pedido && (

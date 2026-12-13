@@ -53,6 +53,7 @@ import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-c
 import { deQuien, leerArchivoCopias } from './infra/copias'
 import { CapturasMaquetas } from './infra/diseno/capturas'
 import { FotografoElectron } from './infra/diseno/fotografo'
+import { PapeleraDiseno } from './infra/diseno/papelera'
 import { ESQUEMA_MAQUETA, MaquetasAbiertas } from './infra/diseno/protocolo'
 import { ArchivoVistos } from './infra/diseno/vistos'
 import { ArchivoEscritos } from './infra/escritos'
@@ -141,6 +142,8 @@ const maquetas = new MaquetasAbiertas()
 /** Las miniaturas como capturas (T-170): la ventana escondida que las dibuja y las imágenes guardadas en los datos. */
 const fotografo = new FotografoElectron()
 const capturas = new CapturasMaquetas(join(carpetaDatos, 'miniaturas'), fotografo)
+/** La papelera de Diseño (T-260): un mes para recuperar lo que la sección saca; al arrancar se borra lo vencido. */
+const papeleraDiseno = new PapeleraDiseno(join(carpetaDatos, 'papelera-diseno'))
 /** Las capturas de la Tienda desde una maqueta (T-182): otra ventana escondida, a tamaño de ficha. */
 const fotografoTienda = new FotografoElectron('ficha')
 // Las miniaturas de Diseño piden `maqueta://<id>/…` (S-4): se registra antes de que la app esté lista.
@@ -1012,6 +1015,8 @@ if (pasarALaInstalada) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null)
+    // La papelera de Diseño (T-260): lo que cumplió su mes se borra al arrancar (y al abrir Diseño).
+    void papeleraDiseno.vaciarVencidas().catch(() => {})
     // El ícono anclado de antes (T-163) se junta con la ventana: misma identidad y la instalada como destino.
     if (instalada && !oculta && !process.env.IRIDIUM_DATOS)
       void arreglarAnclados(carpetaAnclados(app.getPath('appData')), process.execPath).then((cambiados) => {
@@ -1148,6 +1153,7 @@ if (pasarALaInstalada) {
       sitios: new VistasDeSitios(join(carpetaDatos, 'sitios'), () => paraLaVista(fotos.imagenes)),
       fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
+      papeleraDiseno,
       reiniciarAhora: () => {
         reiniciar = true
         // Sin Iridium al frente (Actualizar solo, T-67), la versión nueva abre minimizada.
