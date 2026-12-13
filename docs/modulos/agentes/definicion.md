@@ -31,7 +31,7 @@ Por lo que pasa, nunca por reloj (D-342).
 
 - Una sola pasada por evento, con todas sus lentes juntas; si encontró algo para arreglar ya, una vuelta más después de arreglarlo. No más de dos, como hoy.
 - Sin nada para ver (un documento, una investigación) no hay pasada, como hoy.
-- **Quién lo abre:** la IA que hizo el trabajo, al cerrarlo, igual que hoy el evaluador. Iridium no lo dispara solo: así trabaja siempre una IA por vez y lo que falla se arregla en el mismo turno. Cómo se ve aparte, en Q-498 (dónde corre el crítico).
+- **Quién lo abre:** la IA que hizo el trabajo, al cerrarlo, igual que hoy el evaluador. Iridium no lo dispara solo: así trabaja siempre una IA por vez y lo que falla se arregla en el mismo turno. Dónde corre: en Q-498 elegiste el cerebro limpio, que tiene también el subagente (no hereda la conversación); quién le escribe el pedido, en Q-499.
 
 ## Qué se ve de sus críticas
 - **En el informe** (`docs/evidencia/<ID>.md`), lo de hoy más `**Lentes:**` (cuáles miró) y una sección de hallazgos por lente. La Bandeja lo sigue mostrando junto a la prueba.
@@ -72,7 +72,7 @@ Cuando una prueba tuya falla en algo que el crítico dio por bueno (o no miró y
 - Críticos separados, uno por lente — D-342 › B: más caros y se pisan.
 - Dispararlo por reloj o en cada turno — gasta cuota sin un evento que lo justifique.
 - Que el crítico arregle — mira y cuenta; arregla la IA que hizo el trabajo.
-- Que Iridium lo lance solo, sin la IA que trabajó — dos IA a la vez sobre lo mismo; se revisa si Q-498 elige la conversación aparte.
+- Que Iridium lo lance solo, sin la IA que trabajó — dos IA a la vez sobre lo mismo; se revisa si Q-499 elige la conversación aparte.
 
 ## Fuera de alcance
 - Repartir el trabajo entre agentes (el crítico no orquesta: trabaja una IA por vez).
@@ -91,7 +91,7 @@ No maneja datos nuevos ni se expone a internet: el crítico corre con la misma c
 | Calibración | Sumar a la lista de una lente lo que el crítico dejó pasar y tu prueba encontró. |
 
 ## Preguntas abiertas para investigar
-- Q-498: dónde corre el crítico (un subagente de la conversación o una conversación aparte, como el avance solo).
+- Q-499: quién le escribe el pedido al crítico (la IA que trabajó, con una plantilla fija, o Iridium en una conversación aparte).
 - Cómo reconoce Iridium que un subagente es el crítico (su tipo, un agente propio del plugin `iridium`, el pedido) — diseño técnico.
 - Cómo detecta la IA que la iteración «tocó una pantalla» en un proyecto cualquiera (archivos de la interfaz, maquetas) — diseño técnico.
 - El color del chip frente a D-103 — paso de UI, con Diseño.
