@@ -266,6 +266,7 @@
 | D-341 | 2026-12-13 | general | 10 | Otra IA comprueba el trabajo antes de que llegue una prueba a tu Bandeja | vigente |
 | D-342 | 2026-12-13 | general | 10 | Un crítico con lentes, medido primero, y sus críticas a la vista como el avance solo | vigente |
 | D-343 | 2026-12-13 | Diseño | T-260 | La papelera de Diseño: en los datos de Iridium, un mes, y la maqueta de antes vuelve como versión | vigente |
+| D-344 | 2026-12-13 | Agentes | 10 | El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA | vigente |
 
 ---
 
@@ -5908,3 +5909,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En los datos de Iridium no ensucia Git ni el control del proyecto; volver como versión evita pisar la maqueta de hoy y reusa Quedarme con esta para elegir.
 
 **Consecuencias:** Lo que se mueve solo a la papelera (lo que «no se usa») queda para decidir en una pregunta; hoy entra solo lo que Diseño saca con un botón. Una versión cuya maqueta ya no está no se puede recuperar.
+
+## D-344 — El crítico va dentro de la conversación que trabajó, con un pedido fijo que no escribe esa IA
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Agentes
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-499 (y antes Q-498): quién le escribe el pedido al crítico. Dentro de la conversación el crítico es un agente nuevo que arranca vacío; lo único que recibe es el pedido, y ahí la IA que trabajó podía colarle su relato.
+
+**Opciones consideradas:**
+1. A) Dentro, con un pedido fijo del framework (los criterios escritos antes de construir y las lentes, sin el relato de la IA que trabajó): cerebro limpio y los arreglos en el mismo turno (elegida)
+2. B) En una conversación aparte que abre Iridium: ni el pedido lo toca la IA que trabajó, pero los arreglos van en otro turno y cada pasada paga un arranque (8 a 10 pasos más de cuota)
+
+**Decisión:** A: la IA que trabajó abre al crítico como subagente nuevo (nunca una copia de la conversación) y le pasa el pedido de `referencias/evaluador.md` tal cual, completado solo con los criterios (copiados de donde se escribieron antes de construir), las lentes que tocan y cómo se abre la app. No le agrega qué hizo, dónde está el código, qué le preocupa ni qué mirar primero.
+
+**Motivo:** Da el cerebro limpio que el usuario buscaba en Q-498 sin pagar otro arranque, y lo que falla se arregla en el mismo turno.
+
+**Consecuencias:** El pedido de `referencias/evaluador.md` dice qué se completa y qué no se agrega (cambiado el 2026-12-13). «Sus críticas a la vista» se ve como un bloque con chip en la conversación que trabajó y una línea en el registro; Iridium no lanza al crítico solo (sigue en el Won't de la definición). Revisar si la medición muestra que los pedidos completados igual sesgan al crítico.

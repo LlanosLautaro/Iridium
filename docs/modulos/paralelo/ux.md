@@ -86,7 +86,7 @@ El `▶` va en el color de lo activo, donde va el punto de «● Trabajando»: n
 
 ### PA-5 — Saber qué frentes pueden avanzar juntos
 Como usuario quiero ver, en cada frente, con cuáles otros puede trabajar una IA al mismo tiempo sin pisarse.
-- [ ] Debajo del nombre del frente, en letra chica: **«Puede ir a la vez con Búsqueda y Notas»** (los frentes con algo por hacer que no comparten nada de lo que tocan).
+- [ ] Debajo del nombre del frente, en letra chica: **«Puede ir a la vez con Búsqueda y Notas»** (los frentes con algo por hacer que no comparten nada de lo que tocan). Con más de cuatro, la cuenta: «Puede ir a la vez con 10 frentes», y la lista al pasar el mouse (T-265, ronda de UX 4).
 - [ ] Por cada uno con el que choca: **«No va a la vez con Avisos: los dos tocan `src/core/fotos.ts`»** (lo primero que comparten y «y N más»; la lista entera al pasar el mouse).
 - [ ] Los que todavía no dicen qué tocan: **«Sin saber qué toca: Notas»**, en gris.
 - [ ] Si el frente elegido no dice qué toca, una sola línea gris: «Todavía no se sabe con qué frentes puede ir a la vez: la IA escribe lo que toca la próxima vez que trabaje en él.»

@@ -140,9 +140,7 @@ function FilaArranque({ r }: { r: RenglonArranqueVista }) {
         {r.enCopia && <>en paralelo · </>}
         {r.sinJuntar && <span className="sin-juntar">no se pudo juntar · </span>}
         <span
-          className={
-            sinUso ? 'sin-uso' : p.frenan > 0 ? 'cuenta frena' : p.estado === 'error' ? 'fallo' : undefined
-          }
+          className={sinUso ? 'sin-uso' : p.frenan > 0 ? 'frena' : p.estado === 'error' ? 'fallo' : undefined}
         >
           {sinUso ? 'se quedó sin uso, sigue cuando se libere' : queDejo(p)}
         </span>

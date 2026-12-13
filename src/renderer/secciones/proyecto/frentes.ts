@@ -144,3 +144,16 @@ export function frentesTrabajando(
   }
   return claves
 }
+
+/**
+ * En uso, sin nada que venga en la ruta ni trabajo aprobado sin lugar: no tiene nada por hacer (R-91, D-152). Un frente
+ * descartado (su fila dice «descartado») también va con los archivados: no es «Todo hecho» (T-265, la ronda de UX 4).
+ */
+export function archivado(f: FrenteMapa): boolean {
+  return (
+    (f.estado === 'en uso' || /^descartado/i.test(f.estadoTexto)) &&
+    !f.error &&
+    f.sinLugar.length === 0 &&
+    !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
+  )
+}

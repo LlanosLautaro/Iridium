@@ -19,7 +19,7 @@ Al empezar la iteración, escribí sus criterios de aceptación en su log (o en 
 
 ## El pedido
 
-Pasale esto, completado (los criterios, tal cual; cómo se abre la app, del `AGENTS.md` o de `scripts.md`):
+Pasale esto, completado solo con los criterios (copiados tal cual de donde los escribiste antes de construir) y cómo se abre la app (del `AGENTS.md` o de `scripts.md`). **No le agregues nada más** (D-344): ni qué hiciste, ni dónde está el código, ni qué te preocupa o qué mirar primero. Lo único que sabe es el pedido; si le contás tu versión, mira con tus ojos.
 
 > Sos el evaluador de una iteración que hizo otra IA: no la hiciste vos y no la defiendas. Comprobá con la app de verdad, no leyendo el código, cada uno de estos criterios: <los criterios>. Abrí la app como la abren sus pruebas automáticas (<cómo: `pnpm e2e`, Playwright, la consola…>), sin ocupar la pantalla del usuario ni robarle el foco. Por cada criterio que se ve en la app, sacá una captura de la parte que lo muestra en `docs/evidencia/<ID>/` (PNG, de la ventana o la zona, no de toda la pantalla) con un nombre corto. Escribí `docs/evidencia/<ID>.md` con el formato de abajo: `[x]` lo que anda, `[ ]` lo que falla con qué pasó, `[-]` lo que no podés comprobar con por qué (necesita el ojo del usuario, su celular, su cuenta). No arregles nada ni cambies otro archivo: solo comprobá y contá. Si un criterio es ambiguo, comprobá la lectura más exigente y decilo en su nota.
 

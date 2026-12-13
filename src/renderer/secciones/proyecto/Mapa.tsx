@@ -29,6 +29,7 @@ import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
 import {
+  archivado,
   avanceDelFrente,
   frentesConAvance,
   frentesSiPrendiera,
@@ -56,15 +57,7 @@ const ESTADO_FRENTE: Record<FrenteMapa['estado'], string> = {
   otro: '',
 }
 
-/** En uso, sin nada que venga en la ruta ni trabajo aprobado sin lugar: no tiene nada por hacer (R-91, D-152). */
-export function archivado(f: FrenteMapa): boolean {
-  return (
-    f.estado === 'en uso' &&
-    !f.error &&
-    f.sinLugar.length === 0 &&
-    !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
-  )
-}
+export { archivado } from './frentes'
 
 /**
  * El último mapa leído de cada proyecto (R-128): al volver a Frentes se ve enseguida el de la vez anterior mientras se
@@ -708,7 +701,16 @@ function ALaVez({ f, otros }: { f: FrenteMapa; otros: FrenteMapa[] }) {
   const sinToca = otros.filter((o) => o.toca === null)
   return (
     <div className="a-la-vez">
-      {puede.length > 0 && <p>Puede ir a la vez con {enLista(puede.map((o) => o.nombre))}</p>}
+      {/* Con muchos, la cuenta y no la lista (T-265): lo que importa leer es con cuál no va. */}
+      {puede.length > 0 && puede.length <= 4 && (
+        <p>Puede ir a la vez con {enLista(puede.map((o) => o.nombre))}</p>
+      )}
+      {puede.length > 4 && (
+        <p title={puede.map((o) => o.nombre).join('\n')}>
+          Puede ir a la vez con {puede.length} frentes
+          <span className="solo-lector">: {enLista(puede.map((o) => o.nombre))}</span>
+        </p>
+      )}
       {choca.map((c) => (
         <p key={c.nombre} title={c.en.join('\n')}>
           No va a la vez con {c.nombre}: los dos tocan <code>{c.en[0]}</code>

@@ -104,6 +104,18 @@ await paso('grilla', async () => {
   // Las siluetas se van cuando llega la lista de verdad.
   await win.waitForSelector('.tarjeta:not(.silueta)', { timeout: 60_000 })
 })
+// T-265: con el registro real copiado, «Mientras no estabas» tapa el pie de todas las pantallas: se cierra después de
+// esta captura. Y el cartel del enjambre (lo que tomaría), que se abre sin lanzar nada.
+await win
+  .locator('.aviso-flotante')
+  .getByRole('button', { name: 'Listo' })
+  .click({ timeout: 3000 })
+  .catch(() => {})
+await paso('enjambre', async () => {
+  await win.getByRole('button', { name: 'Enjambre' }).click()
+  await win.waitForTimeout(3000)
+})
+await win.keyboard.press('Escape')
 const archivados = win.getByRole('switch', { name: /Archivados/ })
 await paso('grilla-archivados', () => archivados.click())
 await archivados.click().catch(() => {})
