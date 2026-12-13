@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Crear la mía: la vista previa</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* La carpeta de una mascota abre solo su vista previa y sus archivos (MA-W3), como la carpeta Tema. */
+  .actividad .act:not([aria-label="Mascota"]):not([aria-label="Archivos"]):not(.abajo), .actividad .sep { display: none; }
+
+  .en-chat { display: flex; align-items: center; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); max-width: 520px; }
+  .en-chat .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); flex: none; }
+  .en-chat .linea { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--texto); }
+  .en-chat img { width: 32px; height: 32px; }
+
+  .animaciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--esp-3); margin-top: var(--esp-5); }
+  .animacion { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-3) var(--esp-2); border: 1px solid var(--borde-suave); border-radius: var(--radio-bloque); background: none; color: var(--texto); font: var(--estilo-cuerpo); cursor: pointer; text-align: center; }
+  .animacion:hover { background: var(--hover); }
+  .animacion:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .animacion[aria-pressed="true"] { border-color: var(--borde-control); }
+  .animacion img, .animacion .falta-dibujo { width: 72px; height: 72px; }
+  .animacion .falta-dibujo { display: grid; place-items: center; border: 1px dashed var(--borde-control); border-radius: var(--radio-bloque); color: var(--texto-3); font-size: var(--tam-chico); }
+  .animacion .cuando { font: var(--estilo-meta); color: var(--texto-3); }
+  .animacion.falta .cuando { color: var(--espera); }
+  .pie-vista { margin-top: var(--esp-4); font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="mascota" data-nombre-seccion="Mascota" data-proyecto="Pancho">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Pancho <span class="ruta">tu mascota</span></h1>
+      <span class="acciones-cab"><button class="boton principal" data-usar><i data-ic="ok"></i>Usar esta mascota</button></span></div>
+  </header>
+  <div class="contenido">
+    <div class="en-chat"><span class="rotulo">En el chat</span><span class="linea"><img src="mascota-muestra.svg#leyendo" alt="" data-chat><span data-chat-texto>Leyendo</span></span></div>
+    <div class="animaciones" data-animaciones></div>
+    <p class="pie-vista">Cada vez que la IA guarda el dibujo, se ve acá. Toca una animación para verla en el chat.</p>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Pancho" data-detalle="Hoy, 21:05" data-seguir="no">
+<div class="mensaje-ia"><div class="quien">IA</div><div class="texto-doc conversacion"><p>Cuéntame cómo quieres tu mascota: qué es, cómo se mueve y cómo se llama.</p></div></div>
+<div class="mensaje-yo">Un bichito redondo y celeste, tranquilo. Se llama Pancho. Cuando festeja, que salte.</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="paso"><i data-ic="ok"></i> Escribí mascota.svg</div>
+  <div class="texto-doc conversacion" style="margin-top:8px"><p>Ahí está Pancho con nueve de sus diez animaciones; Delegando la dibujo ahora. Míralas a la izquierda y dime qué cambio.</p></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script>
+  // Las diez, con los pasos que las disparan (propuesta.md › Lo que hace la mascota). A esta le falta Delegando.
+  const ANIM = [
+    ['pensando', 'Pensando', 'razona o responde'],
+    ['leyendo', 'Leyendo', 'lee, busca, mira Git'],
+    ['escribiendo', 'Escribiendo', 'edita, anota'],
+    ['consola', 'En la consola', 'comandos, instala, arma'],
+    ['probando', 'Probando', 'pruebas, revisa'],
+    ['afuera', 'Afuera', 'navegador, PC, skills'],
+    ['delegando', 'Delegando', 'lanza un agente', true],
+    ['festeja', 'Festeja', 'guarda en Git, termina'],
+    ['espera', 'Te espera', 'te deja una pregunta'],
+    ['dormida', 'Dormida', 'nadie trabaja'],
+  ]
+  const caja = document.querySelector('[data-animaciones]')
+  const chat = document.querySelector('[data-chat]')
+  const chatTexto = document.querySelector('[data-chat-texto]')
+  caja.innerHTML = ANIM.map(([id, nombre, cuando, falta]) =>
+    `<button class="animacion${falta ? ' falta' : ''}" aria-pressed="${id === 'leyendo'}" data-id="${id}" data-nombre="${nombre}">` +
+    (falta ? '<span class="falta-dibujo">Falta</span>' : `<img src="mascota-muestra.svg#${id}" alt="">`) +
+    `<span>${nombre}</span><span class="cuando">${falta ? 'Falta: se ve Pensando' : cuando}</span></button>`).join('')
+  for (const b of caja.querySelectorAll('.animacion')) {
+    b.addEventListener('click', () => {
+      for (const o of caja.querySelectorAll('.animacion')) o.setAttribute('aria-pressed', String(o === b))
+      const id = b.classList.contains('falta') ? 'pensando' : b.dataset.id
+      chat.src = 'mascota-muestra.svg#' + id
+      chatTexto.textContent = b.dataset.nombre === 'Dormida' ? '' : b.dataset.nombre
+    })
+  }
+  // Usar esta mascota: pasa a ser la del chat; el botón queda como la señal «En uso».
+  const usar = document.querySelector('[data-usar]')
+  usar.addEventListener('click', () => { usar.outerHTML = '<span class="senal">' + icono('ok') + 'En uso en el chat</span>' })
+</script>
+</body>
+</html>

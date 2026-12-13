@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<!-- Una mascota de muestra para las maquetas de Mascotas (modulos/mascotas/ux.md): no es una de las de Iridium, que se
+     dibujan aparte. Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con
+     el final de la dirección (mascota-muestra.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15).
+     Los colores van con variables del tema y su reserva: dentro de una imagen no llegan los del tema, Iridium los agrega al servirla. -->
+<style>
+  .estado { display: none; }
+  .estado:target { display: inline; }
+  svg:not(:has(.estado:target)) #dormida { display: inline; }
+  .cuerpo { fill: var(--mascota-cuerpo, #9db8ff); }
+  .panza { fill: var(--mascota-panza, #c9d8ff); }
+  .ojo { fill: var(--fondo, #000000); }
+  .trazo { fill: none; stroke: var(--texto-2, #a3a3a3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .bien { stroke: var(--bien, #4cc38a); }
+  .espera { fill: var(--espera, #ff9f1c); }
+  .mueve { transform-box: fill-box; transform-origin: 50% 100%; }
+
+  @keyframes flota { 50% { transform: translateY(-2px); } }
+  @keyframes respira { 50% { transform: scale(1.04, .96); } }
+  @keyframes salta { 0%, 100% { transform: translateY(0) scale(1.05, .95); } 40% { transform: translateY(-9px) scale(.96, 1.04); } 60% { transform: translateY(-9px); } }
+  @keyframes mira { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+  @keyframes punto { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+  @keyframes dibuja { from { stroke-dashoffset: 24; } 70%, to { stroke-dashoffset: 0; } }
+  @keyframes titila { 50% { opacity: 0; } }
+  @keyframes inclina { 50% { transform: rotate(6deg) translateX(2px); } }
+  @keyframes sale { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(14px, -6px); opacity: 0; } }
+  @keyframes zeta { 0% { transform: translate(0, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(5px, -8px); opacity: 0; } }
+  @keyframes brilla { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+  @keyframes late { 50% { transform: translateY(-3px); } }
+
+  #pensando .mueve, #leyendo .mueve, #escribiendo .mueve, #consola .mueve, #probando .mueve, #delegando .mueve { animation: flota 2.4s ease-in-out infinite; }
+  #pensando .p1 { animation: punto 1.2s infinite; }
+  #pensando .p2 { animation: punto 1.2s .2s infinite; }
+  #pensando .p3 { animation: punto 1.2s .4s infinite; }
+  #leyendo .ojos { animation: mira 1.6s ease-in-out infinite; }
+  #escribiendo .linea { stroke-dasharray: 24; animation: dibuja 1.4s ease-out infinite; }
+  #consola .cursor { animation: titila 1s steps(1) infinite; }
+  #probando .tilde { stroke-dasharray: 24; animation: dibuja 1.6s ease-out infinite; }
+  #afuera .mueve { animation: inclina 2s ease-in-out infinite; }
+  #delegando .chico { transform-box: fill-box; animation: sale 2s ease-in infinite; }
+  #festeja .mueve { animation: salta .9s ease-in-out infinite; }
+  #festeja .chispa { transform-box: fill-box; transform-origin: center; animation: brilla .9s infinite; }
+  #festeja .chispa.b { animation-delay: .45s; }
+  #espera .mueve { animation: late 1.4s ease-in-out infinite; }
+  #dormida .mueve { animation: respira 3.2s ease-in-out infinite; }
+  #dormida .z { transform-box: fill-box; animation: zeta 3.2s ease-out infinite; }
+  #dormida .z.b { animation-delay: 1.6s; }
+</style>
+<defs>
+  <g id="cuerpo">
+    <path class="cuerpo" d="M14 46c0-11 8-20 18-20s18 9 18 20c0 4-3 6-7 6H21c-4 0-7-2-7-6z"/>
+    <ellipse class="panza" cx="32" cy="45" rx="9" ry="5"/>
+  </g>
+</defs>
+
+<g class="estado" id="pensando">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="28" cy="36" r="2.4"/><circle class="ojo" cx="38" cy="35" r="2.4"/></g>
+  <circle class="cuerpo p1" cx="44" cy="20" r="1.8"/><circle class="cuerpo p2" cx="49" cy="15" r="2.2"/><circle class="cuerpo p3" cx="55" cy="9" r="2.6"/>
+</g>
+
+<g class="estado" id="leyendo">
+  <g class="mueve"><use href="#cuerpo"/><g class="ojos"><circle class="ojo" cx="27" cy="38" r="2.4"/><circle class="ojo" cx="37" cy="38" r="2.4"/></g></g>
+  <path class="trazo" d="M20 54h24M22 58h20"/>
+</g>
+
+<g class="estado" id="escribiendo">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="27" cy="39" r="2.4"/><circle class="ojo" cx="37" cy="39" r="2.4"/></g>
+  <path class="trazo linea" d="M18 57c4-3 6 3 10 0s6 3 10 0"/>
+</g>
+
+<g class="estado" id="consola">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="27" cy="37" r="2.4"/><circle class="ojo" cx="37" cy="37" r="2.4"/></g>
+  <path class="trazo" d="M44 10l4 3-4 3"/><path class="trazo cursor" d="M51 17h6"/>
+</g>
+
+<g class="estado" id="probando">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="27" cy="37" r="2.4"/><circle class="ojo" cx="37" cy="37" r="2.4"/></g>
+  <path class="trazo bien tilde" d="M44 14l4 4 8-9"/>
+</g>
+
+<g class="estado" id="afuera">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="31" cy="37" r="2.4"/><circle class="ojo" cx="41" cy="37" r="2.4"/></g>
+  <path class="trazo" d="M50 16h8M55 13l3 3-3 3"/>
+</g>
+
+<g class="estado" id="delegando">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="30" cy="37" r="2.4"/><circle class="ojo" cx="40" cy="37" r="2.4"/></g>
+  <g class="chico"><path class="cuerpo" d="M44 26c0-4 3-7 6-7s6 3 6 7c0 1-1 2-2 2h-8c-1 0-2-1-2-2z"/><circle class="ojo" cx="48.5" cy="24" r="1"/><circle class="ojo" cx="52" cy="24" r="1"/></g>
+</g>
+
+<g class="estado" id="festeja">
+  <g class="mueve"><use href="#cuerpo"/><path class="trazo" style="stroke: var(--fondo, #000000)" d="M25 36l2-2 2 2M35 36l2-2 2 2"/></g>
+  <path class="trazo chispa" d="M10 18v6M7 21h6"/><path class="trazo chispa b" d="M54 14v6M51 17h6"/>
+</g>
+
+<g class="estado" id="espera">
+  <g class="mueve"><use href="#cuerpo"/><circle class="ojo" cx="27" cy="36" r="3"/><circle class="ojo" cx="37" cy="36" r="3"/></g>
+  <circle class="espera" cx="50" cy="15" r="6"/><path class="trazo" style="stroke: var(--fondo, #000000)" d="M50 12v3.5M50 18.2v.1"/>
+</g>
+
+<g class="estado" id="dormida">
+  <g class="mueve"><use href="#cuerpo"/><path class="trazo" style="stroke: var(--fondo, #000000)" d="M24 38q3 2 6 0M34 38q3 2 6 0"/></g>
+  <path class="trazo z" d="M46 18h5l-5 5h5"/><path class="trazo z b" d="M50 10h4l-4 4h4"/>
+</g>
+</svg>

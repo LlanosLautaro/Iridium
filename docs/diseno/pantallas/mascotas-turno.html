@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La mascota en el turno</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  .ejecutar { flex: none; color: var(--bien); }
+  .nota-ia { margin: 4px 0; }
+  .nota-ia p { margin: 0; }
+  /* La mascota en la línea de lo que hace la IA (modulos/mascotas/ux.md › MA-W1): ocupa el lugar de la ruedita,
+     del alto de dos renglones, y el texto queda donde estaba. Al terminar, sola debajo de la respuesta. */
+  .linea-mascota { display: flex; align-items: center; gap: var(--esp-2); min-height: 32px; margin-top: var(--esp-1); font-size: var(--tam-chico); color: var(--texto-2); }
+  .linea-mascota img { width: 32px; height: 32px; flex: none; }
+  .linea-mascota .que { color: var(--texto); }
+  .linea-mascota.sola { color: var(--texto-3); }
+  .pregunta-fin { margin-top: var(--esp-2); display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--espera); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="scripts">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Scripts</h1></div>
+  </header>
+  <div class="contenido centrado">
+    <div class="filas con-lineas">
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Abrir en modo desarrollo</span><span class="detalle">pnpm dev · arma y abre la app con los cambios en vivo</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Correr las pruebas</span><span class="detalle">pnpm test · reglas, casos de uso y disco; tarda un minuto</span></span></div>
+    </div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="El armado tarda mucho" data-detalle="Hoy, 18:40" data-seguir="no">
+<div class="mensaje-yo">Baja la compresión a normal y pruébalo.</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="nota-ia texto-doc conversacion"><p>Bajo la compresión y corro las pruebas antes de armar.</p></div>
+  <div data-final></div>
+  <div class="linea-mascota" role="status" data-linea>
+    <img src="mascota-muestra.svg#pensando" alt="" data-mascota>
+    <span class="que" data-que>Trabajando</span>
+  </div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+<script>
+  // El turno de muestra: cada paso que da Iridium cae en una animación (propuesta.md › Lo que hace la mascota).
+  // Una vuelta termina bien (Festeja y se duerme); la otra deja una pregunta (Te espera, hasta que la contestes).
+  const pasos = [
+    ['Trabajando', 'pensando'],
+    ['Leyendo', 'leyendo'],
+    ['Editando código', 'escribiendo'],
+    ['Corriendo las pruebas', 'probando'],
+    ['Armando la app', 'consola'],
+    ['En el navegador', 'afuera'],
+    ['Delegando en un agente', 'delegando'],
+    ['Guardando en Git', 'festeja'],
+  ]
+  const linea = document.querySelector('[data-linea]')
+  const img = document.querySelector('[data-mascota]')
+  const que = document.querySelector('[data-que]')
+  const final = document.querySelector('[data-final]')
+  let i = 0
+  let vuelta = 0
+  function paso() {
+    if (i < pasos.length) {
+      const [texto, estado] = pasos[i++]
+      linea.classList.remove('sola')
+      que.textContent = texto
+      img.src = 'mascota-muestra.svg#' + estado
+      final.innerHTML = ''
+      return setTimeout(paso, 2200)
+    }
+    // Fin del turno: la línea deja de decir qué hace y la mascota queda sola debajo de la respuesta.
+    const conPregunta = vuelta % 2 === 1
+    final.innerHTML = conPregunta
+      ? '<div class="texto-doc conversacion"><p>Las pruebas pasan. Antes de armar: ¿publico la versión o la dejo solo en esta PC?</p></div><div class="pregunta-fin"><b>Q-12</b> te espera en la Bandeja</div>'
+      : '<div class="texto-doc conversacion"><p>Listo: el armado tarda un minuto y el instalador pesa 6 MB más.</p></div>'
+    linea.classList.add('sola')
+    que.textContent = ''
+    if (conPregunta) {
+      img.src = 'mascota-muestra.svg#espera'
+    } else {
+      img.src = 'mascota-muestra.svg#festeja'
+      setTimeout(() => { img.src = 'mascota-muestra.svg' }, 3000)
+    }
+    vuelta++
+    i = 0
+    setTimeout(paso, 7000)
+  }
+  paso()
+</script>
+</body>
+</html>

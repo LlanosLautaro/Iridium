@@ -52,6 +52,7 @@ const ICONOS = {
   celular: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
   novedades: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5V9h4.5"/><path d="M12 8v4.5l3 2"/>',
   ojo: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.5"/>',
+  mascota: '<path d="M5 17c0-4.5 3-8 7-8s7 3.5 7 8c0 1.5-1 2.5-2.5 2.5h-9C6 19.5 5 18.5 5 17z"/><path d="M10 14h.01M14 14h.01"/>',
   tienda: '<path d="M5.5 8h13l-1 11a1.5 1.5 0 0 1-1.5 1.4H8a1.5 1.5 0 0 1-1.5-1.4z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
 }
 

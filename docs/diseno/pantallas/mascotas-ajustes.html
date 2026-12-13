@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes › Apariencia › Mascota</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  .fondo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-3); }
+  .fondo-grilla span { height: 168px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); }
+  .cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font: var(--estilo-titulo); }
+  .ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+  .ajuste + .ajuste { border-top: 1px solid var(--borde-suave); }
+  .ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .ajuste .que span { font-size: var(--tam-chico); color: var(--texto-3); }
+  .ajuste .control { display: flex; flex-direction: column; gap: var(--esp-3); align-items: flex-start; min-width: 0; }
+  .control > .expl { display: block; font-size: var(--tam-chico); color: var(--texto-3); }
+  .control .juntos { display: flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; }
+  .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
+
+  /* Las mascotas para elegir (MA-W2): una opción por mascota, la elegida con el borde marcado; «Crear la mía» al final. */
+  .mascotas { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: var(--esp-2); align-self: stretch; }
+  .opcion-mascota { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-2) var(--esp-1); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: none; color: var(--texto-2); font: var(--estilo-meta); cursor: pointer; }
+  .opcion-mascota:hover { background: var(--hover); border-color: var(--borde-control); }
+  .opcion-mascota:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+  .opcion-mascota[aria-checked="true"] { border-color: var(--marcado); color: var(--texto); }
+  .opcion-mascota img, .opcion-mascota .hueco { width: 48px; height: 48px; }
+  .opcion-mascota .hueco { display: grid; place-items: center; color: var(--texto-3); }
+  .opcion-mascota .hueco .ic { width: 22px; height: 22px; }
+  .opcion-mascota .nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opcion-mascota .anim { font-size: var(--tam-chico); color: var(--texto-3); min-height: 1.5em; }
+  .opcion-mascota.crear { border-style: dashed; }
+  /* Las de muestra se distinguen solo por el tono: las de Iridium se dibujan en el paso que sigue. */
+  .tono-2 { filter: hue-rotate(120deg); }
+  .tono-3 { filter: hue-rotate(220deg); }
+  .tono-4 { filter: hue-rotate(300deg) saturate(.7); }
+  .confirmar { display: none; align-items: center; gap: var(--esp-2); flex-wrap: wrap; font-size: var(--tam-chico); color: var(--texto-2); }
+  .confirmar[data-abierto] { display: flex; }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="ajustes">
+<main class="seccion">
+  <div class="contenido"><div class="fondo-grilla"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical">
+          <a class="pestana" href="ajustes.html">Perfil</a>
+          <a class="pestana" href="ajustes.html">IA</a>
+          <a class="pestana" href="ajustes.html">Capacidades</a>
+          <a class="pestana elegida" href="mascotas-ajustes.html">Apariencia</a>
+          <a class="pestana" href="ajustes.html">Notificaciones</a>
+          <a class="pestana" href="ajustes.html">Proyectos</a>
+          <a class="pestana" href="ajustes.html">Git</a>
+          <a class="pestana" href="ajustes.html">Acerca de</a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="grilla.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <section>
+          <h3>Apariencia</h3>
+          <div class="ajuste"><div class="que">Acento<span>El color de lo activo: la sección elegida, lo que espera, lo que corre</span></div><div class="control"><div class="filtros"><button class="filtro elegido"><span class="muestra-color" style="background:var(--acento-cian)"></span>Cian</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-verde)"></span>Verde</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-azul)"></span>Azul</button><button class="filtro"><span class="muestra-color" style="background:var(--acento-violeta)"></span>Violeta</button></div></div></div>
+          <div class="ajuste"><div class="que">Tu tema<span>Tus colores y tu letra sobre el negro. Las versiones nuevas no lo tocan.</span></div><div class="control"><button class="boton secundario">Hacer mi tema con la IA</button></div></div>
+          <div class="ajuste" id="ajuste-mascota"><div class="que">Mascota<span>Te acompaña en el chat mientras la IA trabaja y cambia según lo que hace. Moverla no gasta uso.</span></div>
+            <div class="control">
+              <div class="mascotas" role="radiogroup" aria-label="Mascota">
+                <button class="opcion-mascota" role="radio" aria-checked="false"><span class="hueco"><i data-ic="cerrar"></i></span><span class="nombre">Ninguna</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-muestra.svg" alt=""><span class="nombre">Brote</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="tono-2" src="mascota-muestra.svg" alt=""><span class="nombre">Chispa</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="tono-3" src="mascota-muestra.svg" alt=""><span class="nombre">Nube</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="true" data-mueve data-propia><img class="tono-4" src="mascota-muestra.svg" alt=""><span class="nombre">Pancho</span><span class="anim">tuya</span></button>
+                <button class="opcion-mascota crear"><span class="hueco"><i data-ic="mas"></i></span><span class="nombre">Crear la mía</span><span class="anim"></span></button>
+              </div>
+              <div class="juntos" data-acciones>
+                <button class="boton secundario chico"><i data-ic="editar"></i>Editar con la IA</button>
+                <button class="boton sin-fondo chico" data-borrar>Borrar</button>
+              </div>
+              <div class="confirmar" data-confirmar>¿Borrar a Pancho? Se borran su dibujo y su conversación.
+                <button class="boton principal peligroso chico">Borrar a Pancho</button><button class="boton sin-fondo chico" data-cancelar>Cancelar</button></div>
+              <span class="expl">Al pasar el mouse por una, recorre sus animaciones. Con «menos movimiento» de Windows prendido, cambia de pose sin moverse.</span>
+            </div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+<script>
+  // Al pasar el mouse (o con el foco del teclado), cada mascota recorre sus diez animaciones, una cada segundo y medio.
+  const ANIM = [['pensando', 'Pensando'], ['leyendo', 'Leyendo'], ['escribiendo', 'Escribiendo'], ['consola', 'En la consola'], ['probando', 'Probando'], ['afuera', 'Afuera'], ['delegando', 'Delegando'], ['festeja', 'Festeja'], ['espera', 'Te espera'], ['dormida', 'Dormida']]
+  for (const b of document.querySelectorAll('[data-mueve]')) {
+    const img = b.querySelector('img')
+    const anim = b.querySelector('.anim')
+    const quieto = anim.textContent
+    let reloj = null
+    const empezar = () => {
+      let i = 0
+      const uno = () => { img.src = 'mascota-muestra.svg#' + ANIM[i][0]; anim.textContent = ANIM[i][1]; i = (i + 1) % ANIM.length }
+      uno()
+      reloj = setInterval(uno, 1500)
+    }
+    const parar = () => { clearInterval(reloj); img.src = 'mascota-muestra.svg'; anim.textContent = quieto }
+    b.addEventListener('mouseenter', empezar); b.addEventListener('focus', empezar)
+    b.addEventListener('mouseleave', parar); b.addEventListener('blur', parar)
+  }
+  // Elegir: la elegida queda marcada; Editar y Borrar, solo con una propia.
+  const acciones = document.querySelector('[data-acciones]')
+  const confirmar = document.querySelector('[data-confirmar]')
+  for (const b of document.querySelectorAll('.opcion-mascota[role="radio"]')) {
+    b.addEventListener('click', () => {
+      for (const o of document.querySelectorAll('.opcion-mascota[role="radio"]')) o.setAttribute('aria-checked', String(o === b))
+      acciones.hidden = !b.hasAttribute('data-propia')
+      confirmar.removeAttribute('data-abierto')
+    })
+  }
+  document.querySelector('[data-borrar]').addEventListener('click', () => confirmar.setAttribute('data-abierto', ''))
+  document.querySelector('[data-cancelar]').addEventListener('click', () => confirmar.removeAttribute('data-abierto'))
+</script>
+</body>
+</html>

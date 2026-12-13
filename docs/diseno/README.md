@@ -16,6 +16,10 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Ajustes › Tu tema, sin tema | Apariencia (propuesta) | pantallas/ajustes-tema-sin.html | — |
 | Ajustes › Tu tema, activo | Apariencia (propuesta) | pantallas/ajustes-tema.html | — |
 | Ajustes › Tu tema, con un aviso de contraste | Apariencia (propuesta) | pantallas/ajustes-tema-aviso.html | — |
+| La mascota en el turno | Mascotas (propuesta) | pantallas/mascotas-turno.html | — |
+| Ajustes › Apariencia › Mascota | Mascotas (propuesta) | pantallas/mascotas-ajustes.html | — |
+| Crear la mía: la vista previa | Mascotas (propuesta) | pantallas/mascotas-crear.html | — |
+| Crear la mía: trae algo que no es dibujo | Mascotas (propuesta) | pantallas/mascotas-crear-aviso.html | — |
 | A · Notas | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-a.html | — |
 | B · Tarjetas | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-b.html | — |
 | C · Ideas y enlaces para revisar | Ideas de un proyecto (propuesta) | pantallas/ideas-proyecto-c.html | — |
