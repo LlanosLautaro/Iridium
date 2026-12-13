@@ -224,6 +224,11 @@ export interface OpcionesFalso {
   /** El turno de la PC (T-166): con la PC y «usar la pc» en el mensaje, la IA falsa la pide como la de verdad. */
   turnoPc?: TurnoPcMotor
   /**
+   * Usa la PC como Codex (T-234): pide el turno antes de anunciar la herramienta (su hook corre antes de que la
+   * herramienta empiece) y le alcanza con «Usar la PC» prendido (no usa Windows-MCP).
+   */
+  pcComoCodex?: boolean
+  /**
    * Lo que «dice» la IA en cada turno, en lugar de las frases de prueba (la versión grabada de la demo, DE-I2): la
    * primera, antes de `alTurno`, y la del final.
    */
@@ -488,13 +493,17 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
 
     estilos: async () => ((estadoFijo ?? { tipo: 'listo' }).tipo === 'listo' ? ESTILOS_FALSOS : null),
 
-    abrir({ carpeta, conversacion, ajuste, tono: tonoInicial, apagados, navegador, pc }, alEvento) {
+    abrir(
+      { carpeta, conversacion, ajuste, tono: tonoInicial, apagados, navegador, pc, pcPrendida },
+      alEvento,
+    ) {
       let tono = tonoInicial
       o.alApagados?.(carpeta, apagados ?? [])
       o.alNavegador?.(carpeta, navegador ?? false)
       o.alPc?.(carpeta, pc ?? null)
       const id = conversacion ?? `falsa-${siguiente++}`
-      const sesionPc = `pc-${id}-${siguiente++}`
+      // Con la carpeta: el Claude falso y el Codex falso cuentan desde 1 y no tienen que chocar en el turno.
+      const sesionPc = `pc-${carpeta}-${id}-${siguiente++}`
       const guardada = guardadas.get(id) ?? {
         carpeta,
         modificada: Date.now(),
@@ -667,16 +676,17 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
           )
         // «usar la pc» (T-166): con la PC prendida, saca una captura y hace clic. Antes de cada una pide el turno: si
         // la tiene otra conversación, espera ahí hasta que la suelte, como el hook de la de verdad.
-        if (!comando && pc && o.turnoPc && /usar la pc/i.test(texto)) {
+        if (!comando && (pc || (o.pcComoCodex && pcPrendida)) && o.turnoPc && /usar la pc/i.test(texto)) {
           const turnoPc = o.turnoPc
           const enLaPc = (accion: string) => async () => {
+            if (o.pcComoCodex) await turnoPc.pedir(sesionPc, carpeta)
             emitir({
               tipo: 'herramienta',
               accion: `En la PC: ${accion}`,
               objeto: null,
               ahora: 'Usando la PC',
             })
-            await turnoPc.pedir(sesionPc, carpeta)
+            if (!o.pcComoCodex) await turnoPc.pedir(sesionPc, carpeta)
           }
           pasos.splice(pasos.length - 1, 0, enLaPc('sacó una captura'), enLaPc('hizo clic'), () => {})
         }

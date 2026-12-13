@@ -3,7 +3,7 @@
 **Tipo:** sección
 **Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts`
+**Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts` · `src/main/app/turno-pc.ts` · `src/compartido/turno-pc.ts` · `src/renderer/turno-pc.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -38,6 +38,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 **Una IA por vez usa la PC** (2026-12-08, T-166, D-279; lo tomó el avance solo): cada conversación de Claude con «Usar la PC» pide su turno antes de cada herramienta de la PC. Si la tiene otra, la herramienta espera y corre sola cuando la otra termina su turno, se detiene o pasa 90 s sin usarla; a los 20 min de esperar, la IA lee que está ocupada y sigue con otra cosa. La que espera dice «Esperando la PC: la tiene Alfa» y Ajustes › Capacidades, «La está usando Alfa · espera Beta». Probado con el Claude Code real (la captura de Haiku esperó a que la otra soltara la PC). Con Codex no todavía (T-234). Se prueba en Q-463.
 
+**El turno de la PC, también con Codex** (2026-12-13, T-234; lo tomó el avance solo): una conversación de Codex con «Usar la PC» también espera su turno y hace esperar. Antes de cada uso de la PC, Codex le pregunta a Iridium y la herramienta espera hasta tenerla; mientras, su conversación dice «Esperando la PC: la tiene Alfa». Si Iridium no contesta, Codex no la usa. El navegador de Codex no pide el turno. Probado con el Codex real usando otra herramienta como si fuera la PC: esperó a que la otra la soltara. La PC de Codex no arranca hoy desde Iridium en esta PC (T-264, en el frente OpenAI), así que no hay prueba tuya con Codex todavía.
+
 **«Poner en cola», una opción** (2026-12-05, T-198, D-288; lo tomó el avance solo): con la IA trabajando, al escribir aparece arriba del cuadro la casilla **Poner en cola**. Sin tocarla, lo que mandás sale en el momento y se suma a lo que está haciendo; marcada, queda en cola. Lo que pasa sin tocarla se elige en Ajustes › IA › Mensajes con la IA trabajando. Probado con Claude y con Codex falsos. Se prueba en Q-422.
 **Mensajes en cola, en el código** (2026-12-05, T-138; lo tomó el avance solo): lo que escribís mientras la IA trabaja ya no se mete en su turno: queda arriba del cuadro («En cola: sale cuando la IA termine») y sale solo cuando termina, en orden. Cada renglón tiene la flecha (**Mandar ahora**, que lo suma a lo que está haciendo, como antes), **Editar** (vuelve al cuadro) y la ✕. Si la detenés o falla, queda «Sin mandar» hasta que lo mandes o lo quites. Se prueba en Q-408 (`ux.md` › Cuarta parte).
 ## Ruta
@@ -62,7 +64,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] «Poner en cola» como opción al escribir, con lo que pasa sin tocarla en Ajustes, con Claude y con Codex (T-198, D-288)
 - [x] Una IA por vez usa la PC: la otra espera su turno y se ve quién la tiene (T-166, D-279, mediano, sola)
 - [ ] Probar que dos IA no usan la PC a la vez (Q-463)
-- [ ] El turno de la PC también con Codex (T-234, mediano, sola)
+- [x] El turno de la PC también con Codex (T-234)
 - [ ] Leer otra conversación mientras la IA trabaja (T-256, R-200, mediano, sola)
 - [ ] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280, chico, sola)
 - [ ] Construir /consulta (T-120, T-133, D-280, mediano)
@@ -123,6 +125,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 - 2026-12-08 — Una IA por vez en la PC (T-166, D-279; lo tomó el avance solo). `main/app/turno-pc.ts` › `TurnoPc` (la fila, soltar por turno, por rato y al detenerse, esperar de más) y `compartido/turno-pc.ts` (los textos); en la frontera, `turnoPcDeSesion`: un hook `PreToolUse` para `^mcp__pc__` con `onFailure: 'block'`; la sesión suelta al terminar el turno, al detenerse y al cerrarse. El puente avisa los cambios (`pc:turno-cambio`) con las copias por `Paralelo.deQuien`; la ventana, en el grupo en marcha y en la fila de la PC. El motor falso pide el turno con «usar la pc». `tools/probar-pc.ts --turno`: con el real, la sesión abre con el hook y, con `--gastar`, la captura esperó 16 s a que la otra la soltara. Vitest (14, `t166-turno-pc.test.ts`) y Playwright (`t166-turno-pc.spec.ts`), en verde; la suite entera, con fallas solo por tiempo en pruebas de git y actualizaciones con la PC cargada (las de q290 y t132 siguen así solas), ninguna de lo tocado. Diseño en `diseno-tecnico.md` › Una IA por vez usa la PC. Codex, en T-234.
 - 2026-12-13 — La copia no se juntaba con `dev` desde el 2026-12-08 (90 commits después; el avance solo volvía a pedir T-166, ya hecho): se juntó `dev` en la copia. R-187 a R-190 quedan como los procesó el chat del proyecto (la copia los había procesado también: no le tocaba); T-232 y T-233 no van (R-187 cerrado, R-188 es T-235). `pnpm test` (2256, las 5 que fallaron por tiempo pasan solas), typecheck, lint de lo propio y los e2e del turno, la cola, la PC, Diseño y Ejecutar, en verde.
+- 2026-12-13 — El turno de la PC con Codex (T-234; lo tomó el avance solo). Spike S-14 (`spikes/S-14-turno-pc-codex/README.md`): Codex acepta un hook `PreToolUse` en la configuración de la conversación si lleva su huella de confianza en `hooks.state`, corre sus comandos con PowerShell y respeta `onFailure: 'block'`; su PC es la consola `node_repl`/`cua_repl` con `sky`. `codex.ts` › `hooksTurnoPc` (el `curl.exe` de Windows a `/turno-pc` con la llave del proyecto) y `conConfianza` (la huella, aprendida en una conversación efímera sin gastar, una vez por conexión); la conversación suelta la PC al terminar el turno y al detenerla. `infra/mcp-iridium.ts` atiende `/turno-pc`; `app/turno-pc.ts` › `atenderHookCodex` pide el turno solo con `sky`. La negativa, compartida con Claude (`decisionTurnoPc`). En la ventana, estar en la fila ya es esperar: la línea «Trabajando» también dice «Esperando la PC: la tiene …». La línea en vivo de Codex dice «Usando la PC» con `sky`. El Codex falso pide el turno antes de anunciar la herramienta, como el real, y las sesiones de los dos falsos ya no chocan. Con el Codex real (`cadena.test.ts`): la herramienta esperó 9 s a que otra soltara la PC, y con Iridium sin contestar no corrió. Vitest (`t234-turno-pc-codex.test.ts`, 13, con el curl de verdad en PowerShell) y Playwright (`t166-turno-pc.spec.ts`, 2, captura `test-results/t234-codex-esperando.png`) en verde; `pnpm test` entero con 2 fallas de actualizaciones por tiempo que pasan solas; el lint entero marca CSS que no se tocó. Diseño en `diseno-tecnico.md` › Con Codex. La consola de la PC de Codex no arranca desde Iridium en esta PC: T-264 (frente OpenAI).
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
 **Historias.** Cada criterio de la definición tiene su prueba: «/» y la lista (`pa1-comandos`), adjuntar con el +, `Ctrl+U`, arrastrar y pegar una captura (`pa2-adjuntos`), el texto largo pegado (`pa3-pegado`), lo mandado al reabrir, y un motor sin comandos ni fotos que no los ofrece. **Funciona igual en la General y en la de Skills:** `tests/e2e/pa-calidad.spec.ts` pega, abre, saca y manda en esas dos, como en la de un proyecto (la de Ideas es la General). Con el Claude Code real, lo probó el usuario en Q-250, Q-251 y Q-258, y `tools/probar-fotos.ts`. Sin probar con el real: un comando de una skill con una foto (D-169 › 7).
@@ -151,6 +154,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 **Verificado:** `pnpm test` (1109: 1108 pasan y 1 se salta, como siempre), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (255 pasan, en dos tandas porque la primera se cortó por tiempo; cinco de versión nueva y Actualizar caían por T-137 y quedaron arregladas con las muestras completas; `h8-teclado` › los menús y `or2-ancho`, que fallan a veces con la tanda cargada, pasan solas). El control del framework, sin avisos (marcó Q-291 y Q-292 sin su línea «Procesada»: agregada).
 
+
 ## Preguntas abiertas
 - **Q-463 — Probar que dos IA no usan la PC a la vez**
   Tipo: prueba · Frente: Paridad
@@ -161,5 +165,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   - [ ] Cuando la primera termina, la segunda saca su captura sola, sin que toques nada
 
 ## Próximo paso
-Puede ir solo, en orden: el turno de la PC con Codex (T-234), leer otra conversación mientras la IA trabaja (T-256, R-200) y definir /consulta (T-120, T-133, D-280). Q-463 espera tu prueba de la PC de a una. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** T-234 y `diseno-tecnico.md` › Una IA por vez usa la PC.
+Puede ir solo, en orden: leer otra conversación mientras la IA trabaja (T-256, R-200) y definir /consulta (T-120, T-133, D-280). Q-463 espera tu prueba de la PC de a una. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** T-256 y R-200.

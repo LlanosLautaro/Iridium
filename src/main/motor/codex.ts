@@ -19,9 +19,15 @@ import {
   PREFIJO_CODEX,
   type VentanaCodex,
 } from '../../compartido/puente'
+import {
+  codexUsaLaPc,
+  ESPERA_PC_MAX_MS,
+  HERRAMIENTAS_PC_CODEX,
+  sesionPcCodex,
+} from '../../compartido/turno-pc'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { calentar } from '../infra/lanzar-aparte'
-import type { ConexionIridium } from '../infra/mcp-iridium'
+import { type ConexionIridium, RUTA_MCP, RUTA_TURNO_PC } from '../infra/mcp-iridium'
 import type {
   ConversacionGuardada,
   EventoMotor,
@@ -30,6 +36,7 @@ import type {
   MensajeMotor,
   OpcionesSesion,
   SesionMotor,
+  TurnoPcMotor,
 } from './motor'
 
 /** Por dónde viajan las líneas: el proceso de verdad o un servidor simulado (las pruebas). */
@@ -116,6 +123,79 @@ export function configDeSesion(
   return Object.keys(config).length ? config : null
 }
 
+/** El curl que trae Windows (desde Windows 10): el hook del turno de la PC lo usa para hablar con Iridium. */
+export function rutaCurl(): string {
+  return join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'curl.exe')
+}
+
+/**
+ * El hook del turno de la PC para Codex (T-234, D-279): antes de su consola de JavaScript, con la que usa la PC, manda
+ * lo que recibe al servidor de Iridium con la llave del proyecto y espera la respuesta. La PC se pide solo si el código
+ * usa `sky` (el navegador usa la misma consola); si la tiene otra conversación, la herramienta espera y, si esperó de
+ * más, la IA lee por qué. Va en la configuración de esta conversación, sin tocar la de Codex.
+ */
+export function hooksTurnoPc(iridium: ConexionIridium, curl = rutaCurl()): Json {
+  const url = iridium.url.endsWith(RUTA_MCP)
+    ? `${iridium.url.slice(0, -RUTA_MCP.length)}${RUTA_TURNO_PC}`
+    : `${iridium.url}${RUTA_TURNO_PC}`
+  const espera = Math.ceil(ESPERA_PC_MAX_MS / 1000) + 60
+  // Codex corre el hook con PowerShell (S-14): un comando que empieza con comillas es un texto, no un programa, y
+  // `@-` suelto es otra cosa. Así se lee igual en PowerShell y en cmd. Una ruta con espacios va con `&` (PowerShell).
+  const programa = /\s/.test(curl) ? `& "${curl}"` : curl
+  const comando =
+    `${programa} -s --fail --max-time ${espera} -X POST -H "Content-Type: application/json" ` +
+    `-H "Authorization: Bearer ${iridium.llave}" --data-binary "@-" ${url}`
+  return {
+    PreToolUse: [
+      {
+        matcher: HERRAMIENTAS_PC_CODEX.source,
+        // Si Iridium no contesta, la herramienta no corre: mejor eso que dos IA con el mouse a la vez (como Claude).
+        hooks: [{ type: 'command', command: comando, timeout: espera + 30, onFailure: 'block' }],
+      },
+    ],
+  }
+}
+
+/**
+ * Codex corre un hook puesto por la conversación solo si es «de confianza»: su huella tiene que estar en
+ * `hooks.state` (S-14). La huella la calcula Codex; se aprende abriendo una conversación efímera, sin turno ni gasto,
+ * y se recuerda mientras dure la conexión. Si no se puede, la conversación va sin el hook (como antes de T-234).
+ */
+export async function conConfianza(
+  c: Pick<Conexion, 'pedir'>,
+  cwd: string,
+  config: Json | null,
+  recordadas: Map<string, Json>,
+): Promise<Json | null> {
+  if (!config?.hooks) return config
+  const clave = `${cwd}|${JSON.stringify(config.hooks)}`
+  let estado = recordadas.get(clave)
+  if (!estado) {
+    try {
+      const t = await c.pedir('thread/start', {
+        cwd,
+        ephemeral: true,
+        approvalPolicy: 'never',
+        sandbox: 'read-only',
+        config: { hooks: config.hooks },
+      })
+      const hilo = String(t.thread.id)
+      const lista = await c.pedir('hooks/list', { threadId: hilo })
+      void c.pedir('thread/unsubscribe', { threadId: hilo }).catch(() => null)
+      const propios = ((lista?.data ?? []) as Json[])
+        .flatMap((d) => (d.hooks ?? []) as Json[])
+        .filter((h) => h.source === 'sessionFlags' && typeof h.key === 'string' && h.currentHash)
+      if (!propios.length) throw new Error('Codex no mostró el hook')
+      estado = Object.fromEntries(propios.map((h) => [h.key, { trusted_hash: h.currentHash }]))
+      recordadas.set(clave, estado)
+    } catch {
+      const { hooks: _sinHooks, ...resto } = config
+      return Object.keys(resto).length ? resto : null
+    }
+  }
+  return { ...config, hooks: { ...config.hooks, state: estado } }
+}
+
 /** Un conector de `mcpServerStatus/list` en palabras de Iridium; null si es de la PC, del navegador o de Codex mismo. */
 export function conectorDeCodex(s: Json): ConectorSesion | null {
   if (typeof s?.name !== 'string') return null
@@ -159,6 +239,13 @@ export interface OpcionesCodex {
   skillsDelProyecto?: (carpeta: string) => Promise<string | null>
   /** El conector de Iridium (T-118) para las conversaciones de una carpeta; sin él, o null, van sin el conector. */
   iridium?: (carpeta: string) => ConexionIridium | null
+  /**
+   * Una IA por vez usa la PC (T-234, D-279): con «Usar la PC» prendido y el conector de Iridium, la conversación lleva
+   * el hook que pide el turno; al terminar cada turno (o al detenerla) lo suelta. Sin esto, como antes.
+   */
+  turnoPc?: Pick<TurnoPcMotor, 'soltar'>
+  /** El curl del hook (las pruebas); si no, el de Windows. */
+  curl?: string
 }
 
 /** El `codex.exe` que trae el paquete `@openai/codex` (versión fija). En la app armada, fuera del `app.asar`. */
@@ -419,7 +506,7 @@ export function herramientasDe(item: Json, carpeta: string): MensajeMotor[] {
           accion: 'Usó',
           objeto: `${item.server} · ${item.tool}`,
           ahora:
-            item.server === CONECTOR_PC
+            item.server === CONECTOR_PC || codexUsaLaPc(`mcp__${item.server}__${item.tool}`, item.arguments)
               ? 'Usando la PC'
               : item.server === CONECTOR_IRIDIUM
                 ? ahoraDeIridium(String(item.tool))
@@ -529,6 +616,15 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
    * conexión, así que cada uno va en la suya y sus skills no aparecen en otro proyecto (T-176).
    */
   const deProyectos = new Map<string, Conexion>()
+  /** Las huellas de confianza del hook del turno de la PC que ya aprendió cada conexión (T-234). */
+  const confianzas = new WeakMap<Conexion, Map<string, Json>>()
+  const confianzasDe = (c: Conexion): Map<string, Json> => {
+    const ya = confianzas.get(c)
+    if (ya) return ya
+    const m = new Map<string, Json>()
+    confianzas.set(c, m)
+    return m
+  }
   /** El modelo de Codex que se usa si no se eligió uno: el predeterminado de la cuenta (D-242). */
   let predeterminado: string | null = null
   /** Los modelos que ofrece la cuenta (sin el prefijo), si ya se leyeron: uno que ya no está no se pide (OA-I4). */
@@ -691,7 +787,17 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       let contexto: ContextoConversacion | null = null
       const enCola: { texto: string; fotos: FotoMotor[] }[] = []
       let soltar: (() => void)[] = []
-      const config = configDeSesion(o, opciones.iridium?.(o.carpeta) ?? null)
+      const iridium = opciones.iridium?.(o.carpeta) ?? null
+      const base0 = configDeSesion(o, iridium)
+      // El turno de la PC (T-234): solo con la PC prendida y el conector de Iridium, que es quien lo da.
+      const config: Json | null =
+        o.pcPrendida && iridium && opciones.turnoPc
+          ? { ...(base0 ?? {}), hooks: hooksTurnoPc(iridium, opciones.curl) }
+          : base0
+      /** Suelta la PC si esta conversación la tenía o la esperaba (la que sigue en la fila, sigue sola). */
+      const soltarPc = () => {
+        if (hilo && opciones.turnoPc) opciones.turnoPc.soltar(sesionPcCodex(hilo))
+      }
 
       const cerrar = () => {
         if (cerrada) return
@@ -707,6 +813,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
       ) => {
         turno = null
         ocupada = false
+        soltarPc()
         if (contexto) alEvento({ tipo: 'contexto', contexto })
         alEvento({ tipo: 'turno', resultado, motivo, sigue: false, ...(falla ? { falla } : {}) })
         cerrar()
@@ -768,6 +875,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           const globales = await (opciones.instruccionesUsuario?.() ?? Promise.resolve(null)).catch(
             () => null,
           )
+          const conf = await conConfianza(c, o.carpeta, config, confianzasDe(c))
           if (cerrada) return
           const base = {
             cwd: o.carpeta,
@@ -775,7 +883,7 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             sandbox: 'danger-full-access',
             developerInstructions: instruccionDeCodex(o.instruccion, globales, o.pcPrendida === true),
             ...(modelo ? { model: modelo } : {}),
-            ...(config ? { config } : {}),
+            ...(conf ? { config: conf } : {}),
           }
           const r = hilo
             ? await c.pedir('thread/resume', { threadId: hilo, ...base })
@@ -828,6 +936,8 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
           // Codex no tiene estilos de respuesta (research/codex-app-server.md).
         },
         async detener() {
+          // Si esperaba la PC, deja la fila; si la tenía, la suelta.
+          soltarPc()
           if (turno && hilo && mia) {
             await mia.pedir('turn/interrupt', { threadId: hilo, turnId: turno }).catch(() => null)
           } else if (ocupada) frenar = true

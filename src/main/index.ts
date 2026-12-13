@@ -24,7 +24,7 @@ import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
 import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
-import { TurnoPc } from './app/turno-pc'
+import { atenderHookCodex, TurnoPc } from './app/turno-pc'
 import { VistasDeSitios } from './app/vista-de-sitio'
 import { paraLaVista } from './app/vista-previa'
 import { PUERTO_CELULAR } from './core/celular'
@@ -347,16 +347,26 @@ servirControl(tuboControl, controlarProyecto).catch((e) =>
   registro.escribir(`No se pudo abrir el control a pedido: ${e instanceof Error ? e.message : e}`),
 )
 
+/**
+ * Una IA por vez usa la PC (T-166, D-279): el turno es uno solo para todas las conversaciones de Iridium. El puente le
+ * dice después de quién es cada copia y a quién avisar. Codex lo pide por el servidor del conector (T-234).
+ */
+const turnoPc = new TurnoPc()
+
 // El conector de Iridium (T-118): la biblioteca y el control como herramientas de la IA, en cada conversación de
 // Claude y de Codex. Un servidor local con una llave por proyecto; si no abre, las conversaciones van sin él.
 let servidorMcp: ServidorMcp | null = null
-servirMcp((carpeta) =>
-  contextoMcp(carpeta, {
-    version: app.getVersion(),
-    biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
-    numerar: (carpeta, tipo) => darNumero(join(carpetaDatos, 'numeros'), carpeta, tipo),
-    frenteDeCopia: async (carpeta) => deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
-  }),
+servirMcp(
+  (carpeta) =>
+    contextoMcp(carpeta, {
+      version: app.getVersion(),
+      biblioteca: process.env.IRIDIUM_BIBLIOTECA ?? join(carpetaPlugins(), 'iridium', 'skills', 'biblioteca'),
+      numerar: (carpeta, tipo) => darNumero(join(carpetaDatos, 'numeros'), carpeta, tipo),
+      frenteDeCopia: async (carpeta) =>
+        deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
+    }),
+  0,
+  (carpeta, cuerpo, senal) => atenderHookCodex(turnoPc, carpeta, cuerpo, senal),
 )
   .then((s) => {
     servidorMcp = s
@@ -518,7 +528,14 @@ function crearMotor(): Motor {
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
     codex = codexDesdeMotor(
       // Codex no tiene comandos con «/» (OA-I3): lo que empieza con «/» le llega como texto.
-      crearMotorFalso({ pasoMs, comandos: false, alTurno: (carpeta) => dejarPreguntaFalsa(carpeta) }),
+      // Usa la PC como Codex (T-234): pide el turno antes de anunciar la herramienta.
+      crearMotorFalso({
+        pasoMs,
+        comandos: false,
+        turnoPc,
+        pcComoCodex: true,
+        alTurno: (carpeta) => dejarPreguntaFalsa(carpeta),
+      }),
       MODELOS_CODEX_FALSOS,
       { sinSesion: falsoCodex === 'sin-sesion' },
     )
@@ -530,6 +547,7 @@ function crearMotor(): Motor {
       plugins: elegirComplementos(carpetaPlugins(), existsSync),
       abrirEnNavegador,
       iridium: conexionIridium,
+      turnoPc,
       // Las instrucciones globales del usuario, las mismas que carga Claude (D-263).
       instruccionesUsuario: () =>
         readFile(join(process.env.IRIDIUM_CLAUDE ?? join(homedir(), '.claude'), 'CLAUDE.md'), 'utf8').catch(
@@ -541,12 +559,6 @@ function crearMotor(): Motor {
     })
   return crearMotorRepartidor(claude, codex)
 }
-
-/**
- * Una IA por vez usa la PC (T-166, D-279): el turno es uno solo para todas las conversaciones de Iridium. El puente le
- * dice después de quién es cada copia y a quién avisar.
- */
-const turnoPc = new TurnoPc()
 
 function crearMotorClaude(): Motor {
   if (process.env.IRIDIUM_MOTOR === 'falso') {

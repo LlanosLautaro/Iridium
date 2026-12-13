@@ -79,6 +79,57 @@ export function motivoPcOcupada(tiene: QuienPc | null, minutos: number): string 
   )
 }
 
+/**
+ * Lo que contesta el hook de una herramienta de la PC (el mismo formato en Claude y en Codex): null si la tiene (la
+ * herramienta corre) y, si no, la negativa con lo que lee la IA.
+ */
+export function decisionTurnoPc(
+  r: 'tuya' | 'cancelado' | 'ocupada',
+  tiene: QuienPc | null,
+): {
+  hookSpecificOutput: {
+    hookEventName: 'PreToolUse'
+    permissionDecision: 'deny'
+    permissionDecisionReason: string
+  }
+} | null {
+  if (r === 'tuya') return null
+  return {
+    hookSpecificOutput: {
+      hookEventName: 'PreToolUse',
+      permissionDecision: 'deny',
+      permissionDecisionReason:
+        r === 'ocupada'
+          ? motivoPcOcupada(tiene, Math.round(ESPERA_PC_MAX_MS / 60_000))
+          : 'La conversación se detuvo mientras esperaba la PC.',
+    },
+  }
+}
+
+/**
+ * Codex usa la PC desde su consola de JavaScript (`node_repl`, o `cua_repl` en el complemento nuevo), con la librería
+ * `sky` de su complemento de la PC (T-234). La misma consola sirve para el navegador, que no usa `sky`: eso no pide
+ * el turno. Los nombres llegan como en sus hooks: `mcp__node_repl__js`.
+ */
+export const HERRAMIENTAS_PC_CODEX = /^mcp__(node_repl|cua_repl)__js$/
+
+/** Si esa herramienta de Codex usa la PC: la consola de JavaScript con código que nombra `sky`. */
+export function codexUsaLaPc(herramienta: unknown, entrada: unknown): boolean {
+  if (typeof herramienta !== 'string' || !HERRAMIENTAS_PC_CODEX.test(herramienta)) return false
+  let texto: string
+  try {
+    texto = typeof entrada === 'string' ? entrada : JSON.stringify(entrada ?? '')
+  } catch {
+    return false
+  }
+  return /\bsky\b/.test(texto)
+}
+
+/** Con qué nombre pide el turno una conversación de Codex: su hilo, el `session_id` que trae su hook. */
+export function sesionPcCodex(hilo: string): string {
+  return `codex:${hilo}`
+}
+
 /** Las carpetas de Windows no distinguen mayúsculas ni el tipo de barra. */
 export function mismaCarpeta(a: string, b: string): boolean {
   const n = (s: string) =>

@@ -48,7 +48,7 @@ import type {
   ReintentoSesion,
   VentanaUso,
 } from '../../compartido/puente'
-import { ESPERA_PC_MAX_MS, motivoPcOcupada } from '../../compartido/turno-pc'
+import { decisionTurnoPc, ESPERA_PC_MAX_MS } from '../../compartido/turno-pc'
 import { carpetaDeConversaciones } from '../core/carpeta-iridium'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { moverConversaciones } from '../infra/carpeta-iridium'
@@ -108,17 +108,7 @@ export function turnoPcDeSesion(
     hooks: [
       async (_entrada, _id, { signal }) => {
         const r = await turno.pedir(sesion, carpeta, signal)
-        if (r === 'tuya') return { continue: true }
-        return {
-          hookSpecificOutput: {
-            hookEventName: 'PreToolUse',
-            permissionDecision: 'deny',
-            permissionDecisionReason:
-              r === 'ocupada'
-                ? motivoPcOcupada(turno.estado().tiene, Math.round(ESPERA_PC_MAX_MS / 60_000))
-                : 'La conversación se detuvo mientras esperaba la PC.',
-          },
-        }
+        return decisionTurnoPc(r, turno.estado().tiene) ?? { continue: true }
       },
     ],
   }

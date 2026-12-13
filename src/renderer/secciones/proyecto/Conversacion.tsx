@@ -173,8 +173,9 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
   const ruta = useContext(RutaConversacion)
   const turnoPc = useTurnoPc()
   if (!ahora) return null
-  // Una IA por vez usa la PC (T-166): si la tiene otra conversación, esta dice que espera y quién la tiene.
-  const espera = ruta !== null && ahora.accion.startsWith('En la PC') && esperaLaPc(turnoPc, ruta)
+  // Una IA por vez usa la PC (T-166): si la tiene otra conversación, esta dice que espera y quién la tiene. Estar en
+  // la fila ya es estar esperando la PC: Codex anuncia la herramienta recién cuando la tiene (T-234).
+  const espera = ruta !== null && esperaLaPc(turnoPc, ruta)
   return (
     <div
       className="herramientas en-vivo"
@@ -873,6 +874,9 @@ function Hilo({
   const trabajando = ficha?.estado === 'trabajando'
   const turnos = useMemo(() => enTurnos(c.entradas), [c.entradas])
   const ultimaHerramienta = c.entradas.at(-1)?.tipo === 'herramienta' ? c.entradas.at(-1) : null
+  // Esperando la PC sin herramienta en marcha (Codex la anuncia recién cuando la tiene, T-234).
+  const turnoPc = useTurnoPc()
+  const esperaPc = trabajando && esperaLaPc(turnoPc, ruta)
 
   // Al volver al proyecto, la conversación está donde quedó (H-6); lo nuevo se sigue si estaba al final.
   useLayoutEffect(() => {
@@ -923,11 +927,17 @@ function Hilo({
       {turnos.length === 0 && !trabajando && vacio}
       <Turnos turnos={turnos} ruta={ruta} trabajando={trabajando} />
       {trabajando && !ficha?.reintento && !enMarcha(c.entradas) && (
-        <div className="ahora" role="status" data-demo="trabajando">
-          <Icono nombre="sync" gira />
-          Trabajando
-          {ultimaHerramienta?.tipo === 'herramienta' &&
-            ` · ${ultimaHerramienta.accion}${ultimaHerramienta.objeto ? ` ${ultimaHerramienta.objeto}` : ''}`}
+        <div className="ahora" role="status" data-demo="trabajando" data-espera-pc={esperaPc || undefined}>
+          <Icono nombre={esperaPc ? 'reloj' : 'sync'} gira={!esperaPc} />
+          {esperaPc ? (
+            textoEsperandoPc(turnoPc.tiene ? nombreQuienPc(turnoPc.tiene) : null)
+          ) : (
+            <>
+              Trabajando
+              {ultimaHerramienta?.tipo === 'herramienta' &&
+                ` · ${ultimaHerramienta.accion}${ultimaHerramienta.objeto ? ` ${ultimaHerramienta.objeto}` : ''}`}
+            </>
+          )}
         </div>
       )}
       {trabajando && ficha?.reintento && (

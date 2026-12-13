@@ -3,10 +3,13 @@
 // al terminar el turno o tras un rato sin usarla (SUELTA_PC_MS). Vive en el proceso de Iridium: todas las
 // conversaciones de Iridium, también las de las copias en paralelo y el avance solo, pasan por acá.
 import {
+  codexUsaLaPc,
+  decisionTurnoPc,
   ESPERA_PC_MAX_MS,
   type EstadoTurnoPc,
   type QuienPc,
   SUELTA_PC_MS,
+  sesionPcCodex,
   TURNO_PC_LIBRE,
 } from '../../compartido/turno-pc'
 
@@ -114,4 +117,27 @@ export class TurnoPc {
   private avisar(): void {
     this.d.alCambiar?.(this.estado())
   }
+}
+
+/**
+ * El hook de Codex antes de su consola de JavaScript (T-234): manda lo que recibe Codex (`session_id`, `tool_name`,
+ * `tool_input`) y espera la respuesta. Si no es la PC (el navegador usa la misma consola), sigue en el acto; si es,
+ * pide el turno con el hilo como sesión. null: que siga; si no, la negativa que Codex le muestra a la IA.
+ */
+export async function atenderHookCodex(
+  turno: Pick<TurnoPc, 'pedir' | 'estado'>,
+  carpeta: string,
+  cuerpo: string,
+  senal?: AbortSignal,
+): Promise<ReturnType<typeof decisionTurnoPc>> {
+  let entrada: { session_id?: unknown; tool_name?: unknown; tool_input?: unknown }
+  try {
+    entrada = JSON.parse(cuerpo)
+  } catch {
+    return null
+  }
+  if (!codexUsaLaPc(entrada?.tool_name, entrada?.tool_input)) return null
+  const hilo = typeof entrada.session_id === 'string' && entrada.session_id ? entrada.session_id : carpeta
+  const r = await turno.pedir(sesionPcCodex(hilo), carpeta, senal)
+  return decisionTurnoPc(r, turno.estado().tiene)
 }

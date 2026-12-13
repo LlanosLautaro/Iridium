@@ -1207,8 +1207,9 @@ Estado: hecho · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
 
 ## T-234 — El turno de la PC también con Codex
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-08 · Origen: T-166
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-08 · Origen: T-166
 T-166 hace que las conversaciones de Claude esperen su turno antes de usar la PC (un hook antes de cada herramienta de Windows-MCP). Codex usa la PC con sus propios complementos (computer-use) y corre sin aprobaciones, así que Iridium no lo puede frenar: una conversación de Codex con la PC no espera ni hace esperar. Hay que ver si el app-server de Codex deja frenar una herramienta (una aprobación solo para las de la PC) o, si no, al menos marcar que la tiene para que Claude espere.
+Hecho el 2026-12-13: una conversación de Codex con «Usar la PC» también espera su turno y hace esperar: antes de cada uso de la PC le pregunta a Iridium y, mientras espera, dice «Esperando la PC: la tiene …». Probado con el Codex real usando otra herramienta en lugar de la PC, que hoy no arranca desde Iridium (T-264).
 
 ## T-235 — Frente nuevo: preguntas que se entienden solas
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
@@ -1342,3 +1343,7 @@ Al cerrar una iteración, otra IA recorre la app con los criterios de aceptació
 ## T-263 — El control lee mal el T-n de un anotado
 Estado: pendiente · Fecha: 2026-12-13 · Origen: R-200 · Tamaño: chico, sola
 El control pide cerrar R-200 porque T-166 está hecho, pero R-200 está anotado con T-256 («anotado por la IA: T-256 (… va sola en Paridad, después de T-166)»): toma cualquier T-n de la línea en vez del primero, el que va después de «anotado por la IA:». Arreglarlo en el lector del control y su prueba, con este caso.
+
+## T-264 — La PC de Codex no arranca desde Iridium
+Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: T-234
+Visto al hacer T-234 (2026-12-13, spike S-14): con el Codex que trae Iridium, la consola de JavaScript con la que Codex usa la PC (`node_repl`, y `cua_repl` del complemento nuevo) no arranca en esta PC: «MCP startup failed: El sistema no puede encontrar la ruta especificada». Así, con «Usar la PC» prendido, Codex no puede usar la PC desde Iridium. Averiguar qué ruta busca (probablemente el Node que trae la app de escritorio de Codex) y si se le puede dar. Cuando ande, probar con el real que el turno de la PC (T-234) frena su uso.
