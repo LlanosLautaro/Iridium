@@ -81,6 +81,7 @@
 - [x] Probar la sección Android con tu app de verdad (T-252, Q-485)
 - [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
 - [ ] Construir lo público: la ficha 2, subir al repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, Actualizar y Mandar al celular, con sus pruebas y sin crear el repo (lo crea tu primera publicación); al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
+- [ ] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee, para hacerla pública (T-257, chico, depende; cuando esté construido lo público)
 - [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público: la subida al repo de instaladores y el estado «pública»)
 - [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
 

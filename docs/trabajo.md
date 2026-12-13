@@ -1310,7 +1310,8 @@ Estado: pendiente · Frente: Paridad · Fecha: 2026-12-11 · Origen: R-200
 Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las otras en gris. Que se puedan abrir para leer, sin cortar ni cambiar la que trabaja: una vista de solo lectura con «Volver a la que trabaja», y escribir ahí espera a que termine (o empieza una nueva al terminar). Hoy `elegir` cambia la sesión del proyecto, por eso se frena.
 
 ## T-257 — publicar iridium android en la tienda de iridium, en publico
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-13
+Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
+Evaluada el 2026-12-13: es de la Tienda y va después de construir lo público (T-237, D-338), que ya sube APK, los repasa y los manda al celular de otra PC. Falta que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (hoy se publica solo en los datos de Iridium, no en `.iridium/apk/`): chico y solo; publicarla pública (Hacer pública, que crea el repo la primera vez) la hacés vos.
 
 ## T-258 — Lanzar el enjambre se salta los frenos redundantes
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-13

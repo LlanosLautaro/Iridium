@@ -91,9 +91,9 @@
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
 - [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
 - [x] Que el enjambre tome de una vez todo lo que entra: medir qué lo frena entre uno y otro (T-254, R-198)
-  - [ ] Probar el enjambre que toma de una vez (Q-492)
+  - [ ] Probar el enjambre que toma de una vez (Q-492, chico)
 - [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
-  - [ ] Probar el enjambre sin frenos de más (Q-493)
+  - [ ] Probar el enjambre sin frenos de más (Q-493, chico)
 - [ ] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla (mediano, sola)
 - [ ] Cerrar el frente: el lanzamiento y la versión (chico, sola)
 
