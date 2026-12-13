@@ -3,7 +3,13 @@
 // vista previa que tarda no frena la respuesta: va la dirección sola.
 import { describe, expect, it } from 'vitest'
 import type { PendienteVista, TarjetaProyecto, VistaDeSitio } from '../src/compartido/puente'
-import { citadoCelular, preguntaEntera, preguntasEnteras, sitiosDePreguntas } from '../src/main/app/celular'
+import {
+  citadoCelular,
+  comprobadoCelular,
+  preguntaEntera,
+  preguntasEnteras,
+  sitiosDePreguntas,
+} from '../src/main/app/celular'
 import { vistasConEspera } from '../src/main/puente/celular'
 
 const tarjeta: TarjetaProyecto = {
@@ -145,5 +151,64 @@ describe('lo citado en el celular (T-250)', () => {
     )
     expect(Date.now() - antes).toBeLessThan(1000)
     expect([...r.keys()]).toEqual(['https://a.com/rapido'])
+  })
+})
+
+// T-262 (frente Preguntas): lo comprobado por otra IA llega al celular, sin las capturas (quedan en la PC).
+describe('lo comprobado en el celular (T-262)', () => {
+  const informe = (o: Partial<NonNullable<PendienteVista['comprobado']>> = {}) =>
+    ({
+      ruta: 'evidencia/PR-I4.md',
+      falta: false,
+      quien: 'otra IA (un subagente)',
+      otraIa: true,
+      fecha: '2026-12-13',
+      como: 'pnpm e2e',
+      criterios: [
+        { estado: 'anda', texto: 'La tarjeta lo muestra', nota: '', capturas: ['evidencia/PR-I4/a.png'] },
+        {
+          estado: 'falla',
+          texto: 'La captura se agranda',
+          nota: 'falla: no pasa nada',
+          capturas: ['evidencia/PR-I4/b.png', 'evidencia/PR-I4/c.png'],
+        },
+        { estado: 'no', texto: 'Se entiende', nota: 'necesita tu ojo', capturas: [] },
+      ],
+      imagenes: { 'evidencia/PR-I4/a.png': 'data:image/png;base64,AAAA' },
+      ...o,
+    }) as NonNullable<PendienteVista['comprobado']>
+
+  it('sin informe citado, la pregunta no lleva comprobado', () => {
+    const q = pendiente('Q-1', {}, { tipo: 'prueba' })
+    expect(comprobadoCelular(q)).toBeNull()
+    expect(preguntaEntera(tarjeta, q)).not.toHaveProperty('comprobado')
+  })
+
+  it('quién, los comprobados con su marca, cuántos quedan para el usuario y cuántas capturas, sin las imágenes', () => {
+    const q = pendiente('Q-2', {}, { tipo: 'prueba', comprobado: informe() })
+    const c = preguntaEntera(tarjeta, q).comprobado
+    expect(c).toEqual({
+      falta: false,
+      otraIa: true,
+      fecha: '2026-12-13',
+      criterios: [
+        { anda: true, texto: 'La tarjeta lo muestra', nota: '' },
+        { anda: false, texto: 'La captura se agranda', nota: 'falla: no pasa nada' },
+      ],
+      paraVos: 1,
+      capturas: 3,
+    })
+    expect(JSON.stringify(c)).not.toContain('data:')
+  })
+
+  it('la misma IA y el informe que falta se dicen', () => {
+    const misma = comprobadoCelular(
+      pendiente('Q-3', {}, { comprobado: informe({ otraIa: false, quien: 'la misma IA' }) }),
+    )
+    expect(misma?.otraIa).toBe(false)
+    const falta = comprobadoCelular(
+      pendiente('Q-4', {}, { comprobado: informe({ falta: true, criterios: [] }) }),
+    )
+    expect(falta).toMatchObject({ falta: true, criterios: [], paraVos: 0, capturas: 0 })
   })
 })

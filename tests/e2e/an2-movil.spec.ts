@@ -252,6 +252,58 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
   await pagina.screenshot({ path: 'test-results/t250-movil-citado.png', fullPage: true })
 })
 
+test('lo comprobado por otra IA: quién, cuántos andan y lo que te toca a ti (T-262)', async () => {
+  const alfa = ruta('Alfa')
+  await mkdir(join(alfa, 'docs', 'evidencia', 'PR-I1'), { recursive: true })
+  await writeFile(
+    join(alfa, 'docs', 'evidencia', 'PR-I1', 'lista.png'),
+    Buffer.from(PIXEL.split(',')[1] ?? '', 'base64'),
+  )
+  await writeFile(
+    join(alfa, 'docs', 'evidencia', 'PR-I1.md'),
+    `# Comprobado — PR-I1 · La galería
+**Quién:** otra IA (un subagente que no hizo el trabajo)
+**Fecha:** 2026-12-13
+**Cómo:** las pruebas de punta a punta, con el motor falso
+
+- [x] La galería muestra las fotos — \`evidencia/PR-I1/lista.png\`
+- [ ] Las fotos se ordenan por fecha — falla: salen por nombre
+- [-] Las fotos se ven bien — necesita tu ojo
+`,
+  )
+  const estado = await readFile(join(alfa, 'docs', 'estado.md'), 'utf8')
+  await writeFile(
+    join(alfa, 'docs', 'estado.md'),
+    estado.replace(
+      '\n\n## Próximo paso',
+      `\n- **Q-11 — Probá la galería**
+  Tipo: prueba
+  Contexto: la galería nueva.
+  Comprobado: \`evidencia/PR-I1.md\`
+  - [ ] Las fotos se ven bien
+
+## Próximo paso`,
+    ),
+  )
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.q', { hasText: 'Probá la galería' }).first().click()
+  await expect(pagina.getByRole('heading', { name: 'Probá la galería' })).toBeVisible()
+  const comprobado = pagina.locator('.comprobado-cel')
+  await expect(comprobado.getByText('Lo comprobó otra IA')).toBeVisible()
+  await expect(comprobado.getByText(/1 de 2 andan · 1 queda para ti/)).toBeVisible()
+  const criterios = comprobado.getByRole('list', { name: 'Lo comprobado' }).getByRole('listitem')
+  await expect(criterios).toHaveCount(2)
+  await expect(criterios.nth(1)).toContainText('falla: salen por nombre')
+  await expect(comprobado.getByText(/1 captura, en la Bandeja de la PC/)).toBeVisible()
+  // Lo que no pudo comprobar no se repite: va solo en las casillas, con su rótulo.
+  await expect(pagina.getByText('Lo que te toca a ti')).toBeVisible()
+  await expect(pagina.getByRole('checkbox')).toHaveCount(1)
+  await pagina.screenshot({ path: 'test-results/t262-movil-comprobado.png', fullPage: true })
+})
+
 test('contestar una decisión y una prueba desde la Bandeja', async () => {
   const abajo = pagina.getByRole('navigation', { name: 'Secciones' })
   // La cuenta de lo que frena, en la pestaña: Q-8 de Alfa y de Beta.

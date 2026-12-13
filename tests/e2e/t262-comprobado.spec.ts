@@ -97,7 +97,8 @@ test('la prueba muestra lo que ya comprobó otra IA, con sus capturas (T-262)', 
   const evidencia = join(raiz, 'Alfa', 'docs', 'evidencia', 'I-3')
   await writeFile(join(evidencia, 'lista.png'), await win.screenshot())
   const tarjeta = await win.locator('.tarjeta', { hasText: 'Alfa' }).screenshot()
-  for (const n of ['reabierta', 'borrar', 'buscar', 'buscar-2']) await writeFile(join(evidencia, `${n}.png`), tarjeta)
+  for (const n of ['reabierta', 'borrar', 'buscar', 'buscar-2'])
+    await writeFile(join(evidencia, `${n}.png`), tarjeta)
   await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
   await win
     .getByRole('navigation', { name: 'Secciones del proyecto' })
