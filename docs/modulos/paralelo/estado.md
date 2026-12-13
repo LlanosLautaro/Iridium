@@ -14,11 +14,12 @@
 | 4. UX | hecho para las partes 1 (D-227), 2 (D-233), 3 (D-254) y 4 (D-274) | `ux.md` |
 | 5. Diseño técnico | hecho para las partes 1 (D-229), 2 (D-233), 3 (D-254) y 4 (D-274) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado para las cuatro partes (usan piezas que ya existen) | — |
-| 7. Construcción | en curso (las partes 1 a 4, el enjambre y la parte 6 hechos; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
+| 7. Construcción | hecho (las partes 1 a 4, el enjambre y la parte 6; el cartel con lo que tomaría, PA-I11, probado en Q-479; la parte 6, PA-I12, probada en Q-480; T-246 hecho) | este archivo |
 | 8. Calidad | hecho para las partes 1 y 2 (2026-12-02), la 3 (2026-12-03) y la 6 (2026-12-13) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.12.0, D-182, 2026-12-13) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, el frente cerrado** (lo tomó el avance solo): En paralelo pasa a operación con la versión 1.12.0 (D-182); llega con el próximo Armar. Las pruebas del enjambre que toma de una vez (Q-492) y sin frenos de más (Q-493) siguen abiertas y se miran con el uso. Toca la ronda de UX de cerrar un frente: T-265.
 **2026-12-13, la calidad de la ruta de los hitos (PA-I12), medida (avance solo).** Ocho casos raros probados; cuatro andaban mal y quedaron arreglados: con los hitos 5 y 6 a la vez el avance tomaba de los dos pero el Mapa mostraba solo la ruta del 5; un visto bueno del portón marcado `sola` por error lo habría tomado el avance (ahora nunca); un hito recién empezado sin su documento no le pedía a la revisión que lo escriba; y la revisión pedía el tamaño del visto bueno, que no sirve. En el Mapa, el lector de pantalla ya oye si cada paso está hecho, descartado o es el que sigue (antes era solo el color). Ver «Calidad de la parte 6». Sigue cerrar el frente.
 **2026-12-13, T-258 hecho (tu idea): el enjambre se salta los frenos de más.** Tu lanzada de esa mañana no tomó nada por tres frenos. (1) «Lo usaste en los últimos 10 minutos»: al lanzar ya no cuenta lo que tocaste antes (contestar sus preguntas marcaba el proyecto como usado y frenaba justo lo recién preparado); si lo tocás después de lanzar, su carpeta vuelve a no tocarse. Tu chat trabajando ahí sigue frenando. (2) «Su frente ya tiene una copia abierta»: si esa copia está quieta, el paso sigue dentro de ella, sin abrir otra; con su IA trabajando, o un frente que choca con ella, espera. El avance de siempre (sin enjambre) no cambia. (3) El apagado se respeta. Lo que frenaba a Paridad, En paralelo y Mascotas era una sola copia vieja: la de Paridad del 2026-12-08 (T-166), con 1 commit que choca con `dev` y no se junta; con este cambio el enjambre sigue Paridad en esa copia y los otros dos siguen esperando porque chocan con ella. Pruebas: `t258-enjambre-sin-frenos-de-mas.test.ts` (10). Se prueba en Q-493.
 **2026-12-11, T-254 hecho (tu R-198): el enjambre toma de una vez.** En tu registro, a las 13:58 el enjambre ni llegó a lanzarse: lo lento era armar el cartel, que releía la lista entera de proyectos (ese día tardó de 5 a 20 s) y después cada proyecto de a uno. Lanzado, por cada paso que tomaba repetía eso dos veces, leía el uso (abre Claude Code) y esperaba a que la conversación arrancara (ponerse al día con el remoto y abrir la IA) antes de buscar el siguiente. Ahora usa la lista que Iridium ya tiene al día, lee todos los proyectos a la vez, lee el uso una vez por vuelta y no espera cada arranque. El registro dice «el enjambre tomó 3 en 4.2 s (leer los proyectos: 1.1 s)» y, si el cartel pasa de 3 s, cuánto tardó. Pruebas: `t254-enjambre-de-una-vez.test.ts` y, con la app abierta, el enjambre, el avance y En paralelo (8 de 8). Se prueba en Q-492. De paso: el registro mostraba un aviso de git («LF will be replaced by CRLF») en lugar del error real al subir respuestas; ahora muestra la causa.
@@ -96,7 +97,7 @@
 - [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
   - [ ] Probar el enjambre sin frenos de más (Q-493, chico)
 - [x] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla
-- [ ] Cerrar el frente: el lanzamiento y la versión (chico, sola)
+- [x] Cerrar el frente: el lanzamiento y la versión (1.12.0)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -261,5 +262,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Cerrar el frente: el lanzamiento (paso 9) y la versión del medio del `package.json`, en el mismo commit (D-182); Q-492 y Q-493 (probar el enjambre) pueden quedar abiertas como pruebas con el uso.
-**Leer antes:** este archivo › Progreso y Calidad de la parte 6.
+Frente cerrado (2026-12-13, 1.12.0). Quedan tus pruebas del enjambre (Q-492, Q-493); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
+**Leer antes:** nada.

@@ -1349,3 +1349,7 @@ Hecho el 2026-12-13: el control toma solo los T-n de antes del paréntesis del �
 ## T-264 — La PC de Codex no arranca desde Iridium
 Estado: pendiente · Frente: OpenAI · Fecha: 2026-12-13 · Origen: T-234
 Visto al hacer T-234 (2026-12-13, spike S-14): con el Codex que trae Iridium, la consola de JavaScript con la que Codex usa la PC (`node_repl`, y `cua_repl` del complemento nuevo) no arranca en esta PC: «MCP startup failed: El sistema no puede encontrar la ruta especificada». Así, con «Usar la PC» prendido, Codex no puede usar la PC desde Iridium. Averiguar qué ruta busca (probablemente el Node que trae la app de escritorio de Codex) y si se le puede dar. Cuando ande, probar con el real que el turno de la PC (T-234) frena su uso.
+
+## T-265 — Ronda de UX al cerrar En paralelo
+Estado: pendiente · Fecha: 2026-12-13 · Origen: En paralelo pasó a hecho · Tamaño: mediano, sola
+Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 3 (2026-12-09) cambió sobre todo lo de En paralelo: el cartel del enjambre con lo que tomaría, la ruta del hito en el Mapa y lo que oye el lector de pantalla en el camino. Va antes de la próxima función nueva.
