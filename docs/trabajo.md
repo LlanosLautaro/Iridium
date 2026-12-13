@@ -868,10 +868,11 @@ Construido el 2026-12-10 (D-330): la ruta del hito en curso en el framework, el 
 Hecho el 2026-12-11: probado en un proyecto antes de operación (Q-480): la ruta del hito en Frentes, el avance solo tomando de ella y el visto bueno sin pasar el portón.
 
 ## T-166 — Varias IA usando la PC a la vez
-Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
+Estado: hecho · Idea: usuario · Frente: Paridad · Fecha: 2026-12-02
 Evaluada el 2026-12-03: es real: cada conversación con «Usar la PC» arranca su propio Windows-MCP y nada impide que dos (el avance solo, una copia en paralelo y tu chat) muevan el mouse y escriban a la vez. Haría falta que Iridium dé la PC a una sola por vez (la otra espera o se le avisa que está ocupada) y que se vea quién la tiene; mediano, del frente Paridad (Usar la PC), y cruza con En paralelo. Necesita que elijas qué pasa con la segunda: esperar, avisar o no prestarle la PC.
 Se elige en Q-401: con el avance solo abriendo frentes en paralelo (D-271) va a pasar más seguido.
 Aprobada el 2026-12-05 en Q-401 (A, D-279): la segunda IA espera su turno y sigue sola. En la ruta de Paridad.
+Hecho el 2026-12-08: cada conversación de Claude con «Usar la PC» pide su turno antes de cada herramienta de la PC; si la tiene otra, espera y sigue sola cuando la otra termina su turno o deja de usarla 90 s. La que espera dice «Esperando la PC: la tiene Alfa» y Ajustes › Capacidades dice quién la usa y quién espera. Probado con el Claude Code real. Con Codex no todavía (T-234). Se prueba en Q-463.
 
 ## T-167 — Iridium para Linux
 Estado: pendiente · Idea: IA · Fecha: 2026-12-02 · Origen: T-9, D-234 · Tamaño: mediano
@@ -1205,6 +1206,10 @@ Hecho el 2026-12-08: las carpetas enteras se borran y se copian sin la lectura d
 Estado: hecho · Fecha: 2026-12-08 · Origen: Novedades pasó a hecho · Tamaño: mediano, sola · Hecho: 2026-12-09 (ronda 3, `10-operacion.md` › Rondas de UX)
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 2 (2026-11-23) se cerraron Diseño, Tipos de proyecto, Apariencia y ajustes y Novedades sin ronda: entran todos. Va antes de la próxima función nueva.
 
+## T-234 — El turno de la PC también con Codex
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-08 · Origen: T-166
+T-166 hace que las conversaciones de Claude esperen su turno antes de usar la PC (un hook antes de cada herramienta de Windows-MCP). Codex usa la PC con sus propios complementos (computer-use) y corre sin aprobaciones, así que Iridium no lo puede frenar: una conversación de Codex con la PC no espera ni hace esperar. Hay que ver si el app-server de Codex deja frenar una herramienta (una aprobación solo para las de la PC) o, si no, al menos marcar que la tiene para que Claude espere.
+
 ## T-235 — Frente nuevo: preguntas que se entienden solas
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
 Pedido del usuario en R-188: una Q-n de decisión en la Bandeja («¿Va así la definición de la Taberna?», Q-149 de otro proyecto) no se termina de entender: el Contexto remite a un documento, la decisión citada (D-n) ocupa la tarjeta con su Contexto y sus Opciones consideradas, y no queda claro qué se decide ni qué cambia con cada opción. Lo que la IA contesta al final del turno suele explicarlo mejor. Abrirlo como frente: la propuesta (qué tiene que mostrar la tarjeta de una pregunta para decidir sin abrir nada: qué se decide en una línea, qué cambia con cada opción, lo citado plegado; y cómo la IA escribe la Q-n para eso), con maquetas de la tarjeta y su Q-n para aprobarla. Construirlo toca el formato del framework, el lector, el control y la Bandeja en un mismo cambio (D-086). Se junta con T-222 (mostrar lo que cita la pregunta).
@@ -1332,4 +1337,9 @@ Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, di
 
 ## T-262 — El evaluador aparte antes de tu Bandeja
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
+Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). En el celular, PR-I5 (2026-12-13, app 0.11.0); falta probarlo ahí (Q-496).
 Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). Falta mostrarlo en el celular.
+
+## T-263 — El control lee mal el T-n de un anotado
+Estado: pendiente · Fecha: 2026-12-13 · Origen: R-200 · Tamaño: chico, sola
+El control pide cerrar R-200 porque T-166 está hecho, pero R-200 está anotado con T-256 («anotado por la IA: T-256 (… va sola en Paridad, después de T-166)»): toma cualquier T-n de la línea en vez del primero, el que va después de «anotado por la IA:». Arreglarlo en el lector del control y su prueba, con este caso.

@@ -22,6 +22,7 @@ import {
   type VersionNueva,
 } from '../compartido/puente'
 import type { InstalandoTienda, RepasandoTienda } from '../compartido/tienda'
+import type { EstadoTurnoPc } from '../compartido/turno-pc'
 
 // El tamaño de la ventana (Ctrl+= / Ctrl+-, Defecto 17) en `--zoom`: el ancho mínimo de la app se mide en píxeles de la
 // pantalla, así que al agrandar se achican los paneles en vez de cortarse. Cambiar el zoom cambia el ancho: `resize`.
@@ -101,6 +102,8 @@ const api: ApiIridium = {
   zoom: (paso) => ipcRenderer.invoke(CANALES.zoom, paso),
   sinArmar: () => ipcRenderer.invoke(CANALES.sinArmar),
   alCambiarSinArmar: (f) => escuchar<SinArmar>(CANALES.sinArmarCambio, f),
+  turnoPc: () => ipcRenderer.invoke(CANALES.turnoPc),
+  alCambiarTurnoPc: (f) => escuchar<EstadoTurnoPc>(CANALES.turnoPcCambio, f),
   armar: () => ipcRenderer.invoke(CANALES.armar),
   cancelarArmado: () => ipcRenderer.invoke(CANALES.cancelarArmado),
   actualizarSolo: () => ipcRenderer.invoke(CANALES.actualizarSolo),

@@ -14,7 +14,7 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 a PR-I4 hechas; PR-I4 probada en Q-494; esperan Q-476, Q-481 y Q-482) | este archivo |
+| 7. Construcción | en curso (PR-I1 a PR-I5 hechas; PR-I4 probada en Q-494; esperan Q-476, Q-481, Q-482 y Q-496) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -25,7 +25,9 @@
 
 **2026-12-10, lo citado en el celular (T-250; PR-I3, hecha):** la pregunta en el celular muestra, debajo de «Mostrar detalles», las maquetas citadas por su nombre (la maqueta viva queda en la PC) y los sitios con la misma vista previa que guardó la PC; tocar un sitio lo abre en el navegador. Con esto T-222 quedó hecho y se cerró R-170. Va en la app 0.9.0, que trae también lo de PR-I1 (antes no había llegado al celular). Falta que lo pruebes (Q-482).
 
-**2026-12-13, el evaluador aparte (Q-491, D-341, T-262; PR-I4, hecha):** antes de dejarte una prueba, otra IA que no hizo el trabajo recorre la app con los criterios y deja su informe con capturas en `docs/evidencia/`; la prueba lo cita en `Comprobado:` y la Bandeja lo muestra, con tus casillas solo en lo que necesita tu ojo o tu mundo. Esta misma iteración pasó por el evaluador (`evidencia/PR-I4.md`). Lo probaste en Q-494 (2026-12-13): se entiende qué está hecho y qué te toca, y las capturas alcanzan para confiar. Falta llevarlo al celular, que va solo.
+**2026-12-13, el evaluador aparte (Q-491, D-341, T-262; PR-I4, hecha):** antes de dejarte una prueba, otra IA que no hizo el trabajo recorre la app con los criterios y deja su informe con capturas en `docs/evidencia/`; la prueba lo cita en `Comprobado:` y la Bandeja lo muestra, con tus casillas solo en lo que necesita tu ojo o tu mundo. Esta misma iteración pasó por el evaluador (`evidencia/PR-I4.md`). Lo probaste en Q-494 (2026-12-13): se entiende qué está hecho y qué te toca, y las capturas alcanzan para confiar.
+
+**2026-12-13, lo comprobado en el celular (T-262; PR-I5, hecha):** la pregunta en el celular dice quién lo comprobó, cuántos criterios andan y cuántos te quedan, cada criterio con ✓ o ✕, y tus casillas con «Lo que te toca a ti»; las capturas siguen en la PC. Lo comprobó otra IA (`evidencia/PR-I5.md`, 6 de 6). Va en la app del celular 0.11.0, armada y publicada. Falta que lo mires en tu celular (Q-496).
 
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
@@ -37,7 +39,8 @@
   - [ ] Probar lo citado en el celular (Q-482, chico)
 - [x] El evaluador aparte: otra IA comprueba con la app y capturas antes de dejarte una prueba (T-262, D-341, PR-I4)
   - [x] Probar lo comprobado en la Bandeja (Q-494)
-- [ ] Lo comprobado en el celular: quién lo comprobó y cuántos criterios andan (T-262, chico, sola)
+- [x] Lo comprobado en el celular: quién lo comprobó y cuántos criterios andan (PR-I5)
+  - [ ] Probar lo comprobado en el celular (T-262, Q-496, chico)
 - [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, depende; espera que pruebes lo citado a la vista, Q-481 y Q-482)
 
 ## Cambios requeridos en documentos generales
@@ -51,6 +54,7 @@
 | PR-I2 | Lo citado a la vista: maquetas, diagramas, dibujos y sitios en la tarjeta, sin formato nuevo (T-222, D-332) | en curso (hecha; espera Q-481) |
 | PR-I3 | Lo citado en el celular: las maquetas por su nombre y los sitios con su vista previa (T-250) | en curso (hecha; espera Q-482) |
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
+| PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | en curso (hecha; espera Q-496) |
 
 ## Log de iteraciones
 
@@ -89,8 +93,16 @@
 - **Pruebas:** `t262-comprobado.test.ts` (lector, control, conector, tarjeta) y de punta a punta `t262-comprobado.spec.ts`, con las capturas `test-results/t262-comprobado.png` y `t262-captura-grande.png`.
 - La versión no sube: el frente no cierra (sigue T-161). Falta el celular (en la ruta).
 
+### PR-I5 — Lo comprobado en el celular (2026-12-13)
+- **Criterios** (escritos al empezar, antes de construir): 1) arriba, quién lo comprobó («otra IA» o «la misma IA que lo hizo»), cuántos andan y cuántos quedan para el usuario; 2) cada criterio comprobado con ✓ o ✕ y el porqué del que falla en gris; 3) lo que no pudo comprobar va solo en las casillas, bajo «Lo que te toca a ti»; 4) la fecha y cuántas capturas, que se ven en la PC, sin mandar las imágenes; 5) un informe que falta se dice sin romper la pregunta; 6) una prueba sin `Comprobado:` se ve como antes; 7) se entiende en el celular de verdad *(tu mundo)*.
+- **La PC** (`app/celular.ts`, `comprobadoCelular`): cada pregunta que cita un informe lleva `comprobado` (quién, la fecha, los criterios comprobados con su marca y su porqué, cuántos quedan para el usuario y cuántas capturas). Las imágenes no van: pesan, y el celular no las necesita para confiar.
+- **El celular** (`Pregunta.tsx`, `celular.css`): debajo de lo citado, la pieza «Lo comprobado» del sistema (la misma de la PC), y el rótulo «Lo que te toca a ti» sobre las casillas.
+- **App del celular 0.11.0**, armada y publicada en la PC (se ofrece sola al abrirla).
+- **Lo comprobó otra IA** (`evidencia/PR-I5.md`): del 1 al 6 andan (con dos capturas de 400 KB en el proyecto, el celular recibió menos de 4 KB); el 7 queda para Q-496.
+- **Pruebas:** `t250-citado-celular.test.ts` (lo que arma la PC) y de punta a punta en `an2-movil.spec.ts`, con la captura `test-results/t262-movil-comprobado.png`. De paso, el formato de `t262-comprobado.spec.ts`, que rompía `pnpm lint`.
+
 ## Próximo paso
-Lo comprobado en el celular (T-262), que va solo; con las pruebas Q-476, Q-481 y Q-482, pasar T-235 a `hecho` y cerrar PR-I1 a PR-I3; después, T-161 (que una pregunta para aprobar muestre lo que se aprueba).
+Esperar las pruebas (Q-476, Q-481, Q-482 y Q-496, lo comprobado en el celular): con ellas, pasar T-235 y T-262 a `hecho` y cerrar PR-I1 a PR-I3 y PR-I5; después, T-161 (que una pregunta para aprobar muestre lo que se aprueba).
 **Leer antes:** este archivo › Log de iteraciones y `trabajo.md` › T-161.
 
 ## Preguntas abiertas
@@ -108,3 +120,8 @@ Lo comprobado en el celular (T-262), que va solo; con las pruebas Q-476, Q-481 y
   - [ ] Al tocarla se agranda sobre la Bandeja, se puede usar, y «Abrir en Diseño» la abre en Diseño
   - [ ] Un diagrama citado se ve dibujado, y «Ver entero» abre su sección
   - [ ] Un sitio citado se ve con su imagen, título y descripción, y al tocarlo se abre en el navegador
+- **Q-496 — Probá lo comprobado en el celular**
+  Tipo: prueba · Frente: Preguntas
+  Contexto: Va en la app del celular 0.11.0, que ya está armada en la PC: el celular la ofrece solo la próxima vez que lo abras. Se ve en una prueba que cite lo que comprobó otra IA (por ejemplo, esta misma). Lo que se hizo, en `modulos/preguntas/estado.md` › PR-I5.
+  Comprobado: `evidencia/PR-I5.md`
+  - [ ] En el celular, se entiende de un vistazo quién lo comprobó, qué anda y qué te toca a ti

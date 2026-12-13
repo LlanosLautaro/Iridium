@@ -2,6 +2,7 @@
 // Funciones exclusivas de Claude que usa (D-007): el modo *bypass*, la instrucción agregada al sistema y
 // desactivar la herramienta de preguntas con opciones.
 import { spawn } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
@@ -10,6 +11,7 @@ import {
   type AccountInfo,
   getSessionMessages,
   getSubagentMessages,
+  type HookCallbackMatcher,
   listSessions,
   type McpServerStatus,
   type ModelInfo,
@@ -46,13 +48,14 @@ import type {
   ReintentoSesion,
   VentanaUso,
 } from '../../compartido/puente'
+import { ESPERA_PC_MAX_MS, motivoPcOcupada } from '../../compartido/turno-pc'
 import { carpetaDeConversaciones } from '../core/carpeta-iridium'
 import { CONECTOR_IRIDIUM } from '../core/mcp-iridium'
 import { moverConversaciones } from '../infra/carpeta-iridium'
 import { ejecutarAparte } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
 import { type ComplementoEnDisco, leerComplementos } from '../infra/skills'
-import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, UsoMotor } from './motor'
+import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, TurnoPcMotor, UsoMotor } from './motor'
 
 const ESPERA_VERIFICAR_MS = 30_000
 /** Lo que se espera a que Claude Code termine solo después de una consulta sin mensajes. */
@@ -82,6 +85,44 @@ export interface OpcionesSdk {
   consola?: (nombre: string, comando: string) => Promise<void>
   /** El conector de Iridium (T-118) para las conversaciones de una carpeta; sin él, o null, van sin el conector. */
   iridium?: (carpeta: string) => ConexionIridium | null
+  /** Una IA por vez usa la PC (T-166, D-279): sin esto, cada conversación la usa cuando quiere, como antes. */
+  turnoPc?: TurnoPcMotor
+}
+
+/**
+ * Antes de cada herramienta de la PC, la conversación pide su turno (T-166, D-279): si la tiene otra, la herramienta
+ * espera y corre cuando la suelta. Si esperó de más, no corre y la IA lee por qué. El hook espera hasta un poco más que
+ * eso; si igual se le acaba el tiempo, Claude Code frena la herramienta (`block`), no la corre a la vez que la otra.
+ */
+export function turnoPcDeSesion(
+  turno: TurnoPcMotor | undefined,
+  pc: { ejecutable: string } | null,
+  sesion: string,
+  carpeta: string,
+): Pick<Options, 'hooks'> {
+  if (!turno || !pc) return {}
+  const matcher: HookCallbackMatcher = {
+    matcher: `^mcp__${CONECTOR_PC}__`,
+    timeout: Math.ceil(ESPERA_PC_MAX_MS / 1000) + 60,
+    onFailure: 'block',
+    hooks: [
+      async (_entrada, _id, { signal }) => {
+        const r = await turno.pedir(sesion, carpeta, signal)
+        if (r === 'tuya') return { continue: true }
+        return {
+          hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            permissionDecision: 'deny',
+            permissionDecisionReason:
+              r === 'ocupada'
+                ? motivoPcOcupada(turno.estado().tiene, Math.round(ESPERA_PC_MAX_MS / 60_000))
+                : 'La conversación se detuvo mientras esperaba la PC.',
+          },
+        }
+      },
+    ],
+  }
+  return { hooks: { PreToolUse: [matcher] } }
 }
 
 /**
@@ -1335,6 +1376,9 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
       let terminada = false
       let deteniendo = false
       let turnoAbierto = false
+      /** Con qué nombre pide esta sesión el turno de la PC (T-166). */
+      const sesionPc = randomUUID()
+      const soltarPc = () => opciones.turnoPc?.soltar(sesionPc)
       /** Lo último que dijo Claude Code de por qué falló un mensaje, y si el plan rechazó el pedido (F-5). */
       let errorDeMensaje: string | null = null
       let rechazo: { libera: number | null } | null = null
@@ -1398,6 +1442,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         ...apagadosDeSesion(apagados),
         ...navegadorDeSesion(navegador),
         ...conectoresDeSesion(pc, opciones.iridium?.(carpeta) ?? null),
+        ...turnoPcDeSesion(opciones.turnoPc, pc ?? null, sesionPc, carpeta),
         ...(opciones.modelo ? { model: opciones.modelo } : {}),
         ...ejecutable,
       }
@@ -1512,6 +1557,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               const motivo = resultado === 'error' ? motivoDe(m) : null
               // Detenida o con error, el subagente que no siguió de fondo ya no trabaja.
               if (resultado !== 'ok') avisarAgentes(agentes.detener(new Set(fondo.keys())))
+              // Al terminar el turno suelta la PC: la que espera sigue sola.
+              soltarPc()
               alEvento({
                 tipo: 'turno',
                 resultado,
@@ -1548,6 +1595,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           }
         } finally {
           clearInterval(usoEnMarcha)
+          soltarPc()
           avisarAgentes(agentes.detener())
           terminarEntrada()
           sesion.close()
@@ -1584,6 +1632,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           }
           deteniendo = true
           cola.length = 0
+          // Si esperaba la PC, deja la fila; si la tenía, la suelta.
+          soltarPc()
           await sesion.interrupt().catch(() => {})
           terminarEntrada()
         },

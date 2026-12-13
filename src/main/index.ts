@@ -24,6 +24,7 @@ import { controlarProyecto } from './app/control'
 import { contextoMcp } from './app/mcp-iridium'
 import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
+import { TurnoPc } from './app/turno-pc'
 import { VistasDeSitios } from './app/vista-de-sitio'
 import { paraLaVista } from './app/vista-previa'
 import { PUERTO_CELULAR } from './core/celular'
@@ -544,6 +545,12 @@ function crearMotor(): Motor {
   return crearMotorRepartidor(claude, codex)
 }
 
+/**
+ * Una IA por vez usa la PC (T-166, D-279): el turno es uno solo para todas las conversaciones de Iridium. El puente le
+ * dice después de quién es cada copia y a quién avisar.
+ */
+const turnoPc = new TurnoPc()
+
 function crearMotorClaude(): Motor {
   if (process.env.IRIDIUM_MOTOR === 'falso') {
     const pasoMs = Number(process.env.IRIDIUM_FALSO_PASO_MS) || 400
@@ -554,6 +561,7 @@ function crearMotorClaude(): Motor {
     const periodoCerrado = process.env.IRIDIUM_FALSO_PERIODO === 'cerrado'
     return crearMotorFalso({
       pasoMs,
+      turnoPc,
       // IRIDIUM_FALSO_COMANDOS=no: un motor sin comandos con «/» (PA-6).
       ...(process.env.IRIDIUM_FALSO_COMANDOS === 'no' ? { comandos: false } : {}),
       // IRIDIUM_FALSO_FOTOS=no: un motor que no recibe fotos (PA-6).
@@ -586,6 +594,7 @@ function crearMotorClaude(): Motor {
       ...(rutaClaude ? { rutaClaude } : {}),
       plugins,
       iridium: conexionIridium,
+      turnoPc,
       ...(consolas.disponible() ? { consola: consolaDeIridium } : {}),
     })
   } catch (e) {
@@ -1104,6 +1113,7 @@ if (pasarALaInstalada) {
       escritos,
       listaRecordada: new ArchivoListaRecordada(join(carpetaDatos, 'lista-recordada.json')),
       fotos,
+      turnoPc,
       // La versión grabada de la demo va con cualquier motor (DE-I2): sin IA, con los números de Iridium.
       motor: conGrabada(
         crearMotor(),

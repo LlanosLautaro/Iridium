@@ -263,6 +263,8 @@ Además de lo que está en *Won't*:
 | Formato de la guía | La forma de los documentos que pide `hitos-desarrollo-app` (D-064); con el framework pasa a ser la fecha del framework (D-092) |
 | Tema | El juego de colores, letra y esquinas de toda la app, los tokens de `docs/ui/tokens.css` (módulo Apariencia, D-065) |
 | Tono | El estilo de respuesta de Claude Code (*output style*) que usan las sesiones de Iridium (D-065) |
+| Mascota | El dibujo animado que acompaña el turno de la IA en el chat y cambia según lo que hace; las de Iridium o la propia, creada con la IA (módulo Mascotas, D-336, D-337) |
+| Animación de la mascota | Cada uno de sus diez estados (Pensando, Leyendo… Dormida), que junta varios pasos del turno (módulo Mascotas) |
 | Pendiente | Lo que espera del usuario; se escribe como `Q-n` en `estado.md` (D-010) |
 | Frena | Un pendiente que no deja seguir el **Próximo paso** del proyecto |
 | Pendientes (sección) | Donde se responden las `Q-n` de todos los proyectos, agrupadas por proyecto, con su contexto (D-022); antes se llamaba Bandeja |

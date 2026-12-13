@@ -35,6 +35,7 @@ import type {
 import type { Estado, PlanEliminacion } from './tipos'
 import type { TipoProyecto } from './tipos-proyecto'
 import type { TrabajoProyecto } from './trabajo'
+import type { EstadoTurnoPc } from './turno-pc'
 import type { ContenidoDocumento, OpcionPregunta, ScriptVista } from './visor'
 
 /** Lo que la tarjeta de un proyecto necesita para dibujarse (04-ux.md › W-2). La ventana no decide nada. */
@@ -1708,6 +1709,8 @@ export const CANALES = {
   zoom: 'ventana:zoom',
   sinArmar: 'app:sin-armar',
   sinArmarCambio: 'app:sin-armar-cambio',
+  turnoPc: 'pc:turno',
+  turnoPcCambio: 'pc:turno-cambio',
   armar: 'app:armar',
   actualizarSolo: 'app:actualizar-solo',
   segundosSinUso: 'app:segundos-sin-uso',
@@ -1963,6 +1966,9 @@ export interface ApiIridium {
   /** Los cambios sin armar (CO-I6); null en desarrollo, donde no hay app de uso diario. */
   sinArmar(): Promise<SinArmar | null>
   alCambiarSinArmar(escuchar: (s: SinArmar) => void): () => void
+  /** Quién usa la PC y quiénes la esperan (T-166, D-279): una IA por vez. */
+  turnoPc(): Promise<EstadoTurnoPc>
+  alCambiarTurnoPc(escuchar: (e: EstadoTurnoPc) => void): () => void
   /** Actualizar sin versión lista (R-12): arma la última versión sin consola a la vista; Iridium sigue abierto. */
   armar(): Promise<{ tipo: 'ok'; mensaje: string } | { tipo: 'error'; mensaje: string }>
   /** Cancelar el armado (W-1): lo corta; la app que se usa sigue igual. */
