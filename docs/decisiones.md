@@ -274,6 +274,7 @@
 | D-349 | 2026-12-13 | Android | AN-I6 | La conversación en el celular: la app la pide seguido y la cola vive en la PC | vigente |
 | D-350 | 2026-12-14 | Preguntas | PR-I6 | Lo que se aprueba se cita en «Decide:» y la tarjeta lo muestra entero | vigente |
 | D-351 | 2026-12-14 | Mascotas | Mascotas, paso 4 (UX) | Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada | vigente |
+| D-352 | 2026-12-14 | Mascotas | Mascotas, paso 5 (diseño técnico) | Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido | vigente |
 
 ---
 
@@ -6075,3 +6076,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario quiere avanzar con el frente sin frenar en los dibujos; el cuidado del arte merece su propio trabajo.
 
 **Consecuencias:** Sigue el diseño técnico de Mascotas. Lo que se construya tiene que permitir cambiar los dibujos de Iridium sin tocar el resto (un dibujo nuevo reemplaza al provisorio). El diseño prolijo queda como T-n aparte; si va con otra técnica (Live2D u otra), puede cambiar S-15 y el diseño técnico.
+
+## D-352 — Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido
+
+- **Fecha:** 2026-12-14
+- **Ámbito:** Mascotas
+- **Hito o paso:** Mascotas, paso 5 (diseño técnico)
+- **Estado:** vigente
+
+**Contexto:** El diseño técnico de Mascotas (`modulos/mascotas/diseno-tecnico.md`) tenía que dejar los dibujos de Iridium fáciles de cambiar (D-351, con T-273 más adelante) y elegir cómo se hace el repaso de lo que sobra (`investigacion.md` › Lo que se recomienda, punto 5).
+
+**Opciones consideradas:**
+1. Los dibujos de Iridium en una copia dentro del código, con su lista — dos lugares que se separan con el tiempo
+2. Los dibujos de Iridium solo en `docs/diseno/pantallas/mascota-<id>.svg`, traídos al armar como `tokens.css` — elegida: un solo archivo por mascota, lo mismo en las maquetas y en la app
+3. Repaso por lista de lo prohibido con una lectura propia — se escapa lo que no se pensó
+4. Repaso por lista de lo permitido con @xmldom/xmldom — elegida
+
+**Decisión:** La mascota se muestra siempre como imagen desde el protocolo `mascota://`, que le agrega los colores del tema y la regla quieta. Las de Iridium viven solo en `docs/diseno/pantallas/mascota-<id>.svg` (sin lista: cada archivo es una; el nombre en su `<title>`), y la app las trae al armarse. El repaso del dibujo usa `@xmldom/xmldom`, declarada como dependencia, con una lista de elementos, atributos y estilos permitidos.
+
+**Motivo:** Cambiar o sumar un dibujo de Iridium es cambiar un archivo, sin tocar el código, y la maqueta y la app nunca difieren. La lista de lo permitido marca también lo que no se previó.
+
+**Consecuencias:** Una prueba (`tests/mascotas.test.ts`) frena un dibujo de Iridium que no pasa el repaso. Si T-273 cambia el formato (algo tipo Live2D), cambian el interior de `<Mascota>` y lo que sirve el protocolo; la elección, los estados y las pantallas siguen.

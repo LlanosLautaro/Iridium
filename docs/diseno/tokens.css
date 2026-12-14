@@ -148,6 +148,10 @@
   --alto-captura-chica: 64px; /* una captura en la tira chica: la vista previa de Publicar (PZ-19) */
   --ancho-galeria: 360px; /* el mosaico de capturas de lo comprobado en una prueba, como un álbum en un chat (R-202) */
   --ancho-miniatura: 64px; /* la imagen del sitio en el renglón de un enlace para revisar (T-215) */
+  --alto-mascota: 32px; /* la mascota en la línea de lo que hace la IA, en el chat (PZ-20) */
+  --alto-mascota-opcion: 48px; /* la mascota en su opción de Ajustes › Apariencia › Mascota (PZ-21) */
+  --ancho-opcion-mascota: 92px; /* una opción de mascota en Ajustes, con su nombre debajo (PZ-21) */
+  --alto-mascota-vista: 72px; /* cada animación en la vista previa de una mascota (PZ-22) */
 
   /* Sombras: solo lo que flota */
   --sombra-menu: 0 0 0 1px #2a2a2d, 0 10px 28px #00000099; /* menús y listas que se abren */

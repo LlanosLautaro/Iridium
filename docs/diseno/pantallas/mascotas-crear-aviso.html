@@ -9,20 +9,11 @@
   /* La carpeta de una mascota abre solo su vista previa y sus archivos (MA-W3), como la carpeta Tema. */
   .actividad .act:not([aria-label="Mascota"]):not([aria-label="Archivos"]):not(.abajo), .actividad .sep { display: none; }
 
+  /* La línea de «En el chat» es la Mascota en la línea (PZ-20); cada animación, el Cuadro de animación (PZ-22). */
   .en-chat { display: flex; align-items: center; gap: var(--esp-4); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--borde); border-radius: var(--radio-bloque); max-width: 520px; }
   .en-chat .rotulo { font: var(--estilo-rotulo); color: var(--texto-3); flex: none; }
-  .en-chat .linea { display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--texto); }
-  .en-chat img { width: 32px; height: 32px; }
-
-  .animaciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--esp-3); margin-top: var(--esp-5); }
-  .animacion { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-3) var(--esp-2); border: 1px solid var(--borde-suave); border-radius: var(--radio-bloque); background: none; color: var(--texto); font: var(--estilo-cuerpo); cursor: pointer; text-align: center; }
-  .animacion:hover { background: var(--hover); }
-  .animacion:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-  .animacion[aria-pressed="true"] { border-color: var(--borde-control); }
-  .animacion img, .animacion .falta-dibujo { width: 72px; height: 72px; }
-  .animacion .falta-dibujo { display: grid; place-items: center; border: 1px dashed var(--borde-control); border-radius: var(--radio-bloque); color: var(--texto-3); font-size: var(--tam-chico); }
-  .animacion .cuando { font: var(--estilo-meta); color: var(--texto-3); }
-  .animacion.falta .cuando { color: var(--espera); }
+  .en-chat .linea-mascota { color: var(--texto); }
+  .animaciones-mascota { margin-top: var(--esp-5); }
   .pie-vista { margin-top: var(--esp-4); font: var(--estilo-meta); color: var(--texto-3); }
 </style>
 </head>

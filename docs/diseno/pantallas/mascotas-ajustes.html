@@ -18,18 +18,6 @@
   .control .juntos { display: flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; }
   .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
 
-  /* Las mascotas para elegir (MA-W2): una opción por mascota, la elegida con el borde marcado; «Crear la mía» al final. */
-  .mascotas { display: grid; grid-template-columns: repeat(auto-fill, 92px); gap: var(--esp-2); align-self: stretch; }
-  .opcion-mascota { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-2) var(--esp-1); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: none; color: var(--texto-2); font: var(--estilo-meta); cursor: pointer; }
-  .opcion-mascota:hover { background: var(--hover); border-color: var(--borde-control); }
-  .opcion-mascota:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
-  .opcion-mascota[aria-checked="true"] { border-color: var(--marcado); color: var(--texto); }
-  .opcion-mascota img, .opcion-mascota .hueco { width: 48px; height: 48px; }
-  .opcion-mascota .hueco { display: grid; place-items: center; color: var(--texto-3); }
-  .opcion-mascota .hueco .ic { width: 22px; height: 22px; }
-  .opcion-mascota .nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .opcion-mascota .anim { font-size: var(--tam-chico); color: var(--texto-3); min-height: 1.5em; }
-  .opcion-mascota.crear { border-style: dashed; }
   .confirmar { display: none; align-items: center; gap: var(--esp-2); flex-wrap: wrap; font-size: var(--tam-chico); color: var(--texto-2); }
   .confirmar[data-abierto] { display: flex; }
 </style>
@@ -62,11 +50,11 @@
             <div class="control">
               <div class="mascotas" role="radiogroup" aria-label="Mascota">
                 <button class="opcion-mascota" role="radio" aria-checked="false"><span class="hueco"><i data-ic="cerrar"></i></span><span class="nombre">Ninguna</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-brote.svg" alt=""><span class="nombre">Brote</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-chispa.svg" alt=""><span class="nombre">Chispa</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-nube.svg" alt=""><span class="nombre">Nube</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img src="mascota-tecla.svg" alt=""><span class="nombre">Tecla</span><span class="anim"></span></button>
-                <button class="opcion-mascota" role="radio" aria-checked="true" data-mueve data-propia><img src="mascota-muestra.svg" alt=""><span class="nombre">Pancho</span><span class="anim">tuya</span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="mascota" src="mascota-brote.svg" alt=""><span class="nombre">Brote</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="mascota" src="mascota-chispa.svg" alt=""><span class="nombre">Chispa</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="mascota" src="mascota-nube.svg" alt=""><span class="nombre">Nube</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="false" data-mueve><img class="mascota" src="mascota-tecla.svg" alt=""><span class="nombre">Tecla</span><span class="anim"></span></button>
+                <button class="opcion-mascota" role="radio" aria-checked="true" data-mueve data-propia><img class="mascota" src="mascota-muestra.svg" alt=""><span class="nombre">Pancho</span><span class="anim">tuya</span></button>
                 <button class="opcion-mascota crear"><span class="hueco"><i data-ic="mas"></i></span><span class="nombre">Crear la mía</span><span class="anim"></span></button>
               </div>
               <div class="juntos" data-acciones>

@@ -9,12 +9,8 @@
   .ejecutar { flex: none; color: var(--bien); }
   .nota-ia { margin: 4px 0; }
   .nota-ia p { margin: 0; }
-  /* La mascota en la línea de lo que hace la IA (modulos/mascotas/ux.md › MA-W1): ocupa el lugar de la ruedita,
-     del alto de dos renglones, y el texto queda donde estaba. Al terminar, sola debajo de la respuesta. */
-  .linea-mascota { display: flex; align-items: center; gap: var(--esp-2); min-height: 32px; margin-top: var(--esp-1); font-size: var(--tam-chico); color: var(--texto-2); }
-  .linea-mascota img { width: 32px; height: 32px; flex: none; }
-  .linea-mascota .que { color: var(--texto); }
-  .linea-mascota.sola { color: var(--texto-3); }
+  /* La mascota en la línea es la pieza PZ-20 (piezas.css). */
+  .mensaje-ia .linea-mascota { margin-top: var(--esp-1); }
   .pregunta-fin { margin-top: var(--esp-2); display: flex; align-items: center; gap: var(--esp-2); font-size: var(--tam-chico); color: var(--espera); }
 </style>
 </head>
@@ -36,7 +32,7 @@
   <div class="nota-ia texto-doc conversacion"><p>Bajo la compresión y corro las pruebas antes de armar.</p></div>
   <div data-final></div>
   <div class="linea-mascota" role="status" data-linea>
-    <img src="mascota-muestra.svg#pensando" alt="" data-mascota>
+    <img class="mascota" src="mascota-muestra.svg#pensando" alt="" data-mascota>
     <span class="que" data-que>Trabajando</span>
   </div>
 </div>

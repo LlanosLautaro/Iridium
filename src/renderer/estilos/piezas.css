@@ -482,6 +482,56 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .captura-grande .pie-captura { display: flex; align-items: center; gap: var(--esp-3); color: var(--texto-2); font-size: var(--tam-chico); }
 .captura-grande .cerrar-captura { position: absolute; top: calc(-1 * var(--alto-control) - var(--esp-2)); right: 0; }
 
+/* ───────── PZ-20 · Mascota en la línea ─────────
+   Grupo: Del dominio
+   Para qué: la mascota elegida en la línea de lo que hace la IA (frente Mascotas, MS-W1): ocupa el lugar de la ruedita
+   de «Trabajando», a su tamaño del chat, con el texto donde estaba; al terminar el turno queda sola (.sola) debajo de la
+   respuesta. El dibujo es una imagen (img.mascota) que elige su animación con el final de la dirección (#leyendo) y es
+   decorativa: lo que hace la IA lo dice el texto. Sin mascota elegida no va: queda la ruedita de siempre.
+   Estados: trabajando, esperando la PC, sola (festeja, te espera, dormida), menos movimiento (la misma, quieta). */
+.linea-mascota { display: flex; align-items: center; gap: var(--esp-2); min-height: var(--alto-mascota); font-size: var(--tam-chico); color: var(--texto-2); }
+.linea-mascota .mascota { width: var(--alto-mascota); height: var(--alto-mascota); flex: none; }
+.linea-mascota .que { color: var(--texto); }
+.linea-mascota.sola { color: var(--texto-3); }
+
+/* ───────── PZ-21 · Opción de mascota ─────────
+   Grupo: Del dominio
+   Para qué: elegir una mascota viéndola (Ajustes › Apariencia › Mascota, MS-W2): el dibujo quieto, su nombre y, si es
+   del usuario, «tuya» debajo (.anim, que al pasar el mouse o con el foco dice qué animación muestra). Es una sola
+   elección: el grupo (.mascotas) es un radiogroup y cada opción un radio; la elegida lleva el verde de lo prendido.
+   Ninguna y Crear la mía van con su ícono en el hueco (.hueco); Crear la mía, punteada. No para elegir un tema.
+   Estados: quieta, al pasar (recorre sus animaciones), elegida, con el foco, Ninguna, Crear la mía (punteada), rota
+   (el hueco con el aviso y «no se muestra»), nombre largo (se corta con «…»). */
+.mascotas { display: grid; grid-template-columns: repeat(auto-fill, var(--ancho-opcion-mascota)); gap: var(--esp-2); align-self: stretch; }
+.opcion-mascota { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-2) var(--esp-1); border: 1px solid var(--borde); border-radius: var(--radio-bloque); background: none; color: var(--texto-2); font: var(--estilo-meta); cursor: pointer; transition: background var(--dur-hover) var(--sale), border-color var(--dur-hover) var(--sale); }
+.opcion-mascota:hover { background: var(--hover); border-color: var(--borde-control); }
+.opcion-mascota:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.opcion-mascota[aria-checked="true"] { border-color: var(--marcado); color: var(--texto); }
+.opcion-mascota .mascota, .opcion-mascota .hueco { width: var(--alto-mascota-opcion); height: var(--alto-mascota-opcion); }
+.opcion-mascota .hueco { display: grid; place-items: center; color: var(--texto-3); }
+.opcion-mascota .hueco .ic { width: 22px; height: 22px; }
+.opcion-mascota.rota .hueco { color: var(--espera); }
+.opcion-mascota .nombre { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.opcion-mascota .anim { font-size: var(--tam-chico); color: var(--texto-3); min-height: 1.5em; }
+.opcion-mascota.crear { border-style: dashed; }
+
+/* ───────── PZ-22 · Cuadro de animación ─────────
+   Grupo: Del dominio
+   Para qué: ver las diez animaciones de una mascota a la vez (la vista previa de su carpeta, MS-W3): cada una en su
+   cuadro, a su tamaño de vista previa, con su nombre y cuándo se ve (.cuando, los pasos que la disparan, en corto).
+   Tocar uno la elige (aria-pressed) para verla a su tamaño del chat. La que falta lleva el hueco punteado
+   (.falta-dibujo) y su .cuando en naranja («Falta: se ve Pensando»). El grupo es .animaciones-mascota, de cinco por fila.
+   Estados: con dibujo, elegido, al pasar, con el foco, falta, menos movimiento (la pose quieta). */
+.animaciones-mascota { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--esp-3); }
+.animacion-mascota { display: flex; flex-direction: column; align-items: center; gap: var(--esp-1); padding: var(--esp-3) var(--esp-2); border: 1px solid var(--borde-suave); border-radius: var(--radio-bloque); background: none; color: var(--texto); font: var(--estilo-cuerpo); cursor: pointer; text-align: center; transition: background var(--dur-hover) var(--sale), border-color var(--dur-hover) var(--sale); }
+.animacion-mascota:hover { background: var(--hover); }
+.animacion-mascota:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.animacion-mascota[aria-pressed="true"] { border-color: var(--borde-control); }
+.animacion-mascota .mascota, .animacion-mascota .falta-dibujo { width: var(--alto-mascota-vista); height: var(--alto-mascota-vista); }
+.animacion-mascota .falta-dibujo { display: grid; place-items: center; border: 1px dashed var(--borde-control); border-radius: var(--radio-bloque); color: var(--texto-3); font-size: var(--tam-chico); }
+.animacion-mascota .cuando { font: var(--estilo-meta); color: var(--texto-3); }
+.animacion-mascota.falta .cuando { color: var(--espera); }
+
 /* ───────── Información a pedido ─────────
    Grupo: Avisos
    Para qué: una «i» que muestra su texto al pasar el mouse o con el foco, en vez de un renglón de ayuda fijo (R-41).

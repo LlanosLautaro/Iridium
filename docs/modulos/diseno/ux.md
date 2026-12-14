@@ -42,6 +42,9 @@ El juego del rediseño, con lo que reemplaza de hoy. La regla general: **se sepa
 | PZ-16 — Ficha | archivo, foto, no va, en un mensaje mandado | `.sobre-skill` y `.citado` del compositor, al construir Paridad (nueva, frente Paridad, paso 6; sale de las maquetas `paridad-*.html`) | la conversación |
 | PZ-17 — Vista previa de un enlace | con imagen, sin imagen, al pasar | — (nueva, frente Ideas, T-76) | Ideas (la nota de una idea) |
 | PZ-19 — Tira de capturas | con capturas, cargando, al pasar, ampliada (con ← →, la cuenta y Esc), chica para editar (con la ✕ y la que se arrastra) | — (nueva, frente Tienda, T-182; sale de las maquetas `tienda-*.html`) | la Tienda (la ficha de una app) y la vista previa de Publicar |
+| PZ-20 — Mascota en la línea | trabajando, esperando la PC, sola (festeja, te espera, dormida), menos movimiento | — (nueva, frente Mascotas, T-239; sale de la maqueta `mascotas-turno.html`) | la conversación (la línea de lo que hace la IA) |
+| PZ-21 — Opción de mascota | quieta, al pasar, elegida, Ninguna, Crear la mía (punteada), rota, nombre largo | — (nueva, frente Mascotas; sale de `mascotas-ajustes.html`) | Ajustes › Apariencia › Mascota |
+| PZ-22 — Cuadro de animación | con dibujo, elegido, falta, menos movimiento | — (nueva, frente Mascotas; sale de `mascotas-crear.html`) | la vista previa de la carpeta de una mascota |
 
 PZ-11 y PZ-12 no estaban en la tabla de `definicion.md`: aparecieron al mirar las pantallas (el árbol se arma tres veces y el markdown, dos) y se suman ahí.
 
