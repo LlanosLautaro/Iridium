@@ -575,11 +575,14 @@ export class Conversaciones {
     )
   }
 
-  /** Muestra otra conversación guardada; el próximo mensaje la continúa. Mientras trabaja, no se cambia. */
+  /**
+   * Muestra otra conversación guardada; el próximo mensaje la continúa. Mientras trabaja o espera lo que dejó de fondo
+   * no se cambia: cerrar la sesión cortaría lo de fondo (T-272); la otra se lee con `leer`.
+   */
   elegir(ruta: string, id: string): Promise<ConversacionProyecto> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
-      if (!this.trabajando(p) && p.id !== id) {
+      if (!this.trabajando(p) && p.fondo.length === 0 && p.id !== id) {
         p.sesion?.cerrar()
         Object.assign(p, { sesion: null, elegida: id, cargado: false, detenida: false })
       }

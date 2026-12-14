@@ -1422,6 +1422,8 @@ export function Conversacion({
   const listaAbierta = consulta !== null
   const trabajando = ficha?.estado === 'trabajando'
   const esperandoFondo = !trabajando && (ficha?.fondo?.length ?? 0) > 0
+  // Esperando lo de fondo la sesión sigue abierta: elegir otra la cortaría, así que se lee como con la IA trabajando (T-272).
+  const ocupada = trabajando || esperandoFondo
   const enBlanco = pidioEnBlanco && !trabajando
   // Otra conversación abierta para leer mientras la IA trabaja (T-256, R-200): no cambia la que trabaja ni el cuadro.
   const [leyendo, setLeyendo] = useState<ConversacionLeida | null>(null)
@@ -1442,7 +1444,7 @@ export function Conversacion({
   }, [])
   /** Con la IA ya terminada, la que se lee pasa a ser la del proyecto y lo que se escriba la sigue (H-17). */
   const seguirLeida = async () => {
-    if (!leyendo || trabajando) return
+    if (!leyendo || ocupada) return
     const r = await window.iridium.elegirConversacion(ruta, leyendo.id)
     posiciones.delete(ruta)
     cambiarVista(ruta, { enBlanco: false })
@@ -1911,7 +1913,7 @@ export function Conversacion({
           ruta={ruta}
           proyecto={p.ruta}
           actual={enBlanco ? null : (c?.id ?? null)}
-          trabajando={trabajando}
+          trabajando={ocupada}
           leyendo={leyendo?.id ?? null}
           alLeer={(id) => void leer(id)}
           alVolver={volverDeLeer}
@@ -2026,18 +2028,24 @@ export function Conversacion({
       {/* Leyendo otra (T-256): en lugar del cuadro, de qué se trata y cómo volver; lo escrito queda guardado. */}
       {leyendo && (
         <div className="recuadro retomar leyendo-otra" role="note">
-          <Icono nombre={trabajando ? 'sync' : 'info'} gira={trabajando} />
+          <Icono nombre={ocupada ? 'sync' : 'info'} gira={ocupada} />
           <div className="cuerpo-recuadro">
             <span>
               {trabajando
                 ? 'Solo para leer: la IA sigue trabajando en la otra. Para escribirle, vuelve a esa; cuando termine, puedes seguir esta.'
-                : 'Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.'}
+                : esperandoFondo
+                  ? 'Solo para leer: la IA espera lo que dejó de fondo en la otra y sigue sola cuando termina. Después puedes seguir esta.'
+                  : 'Solo para leer. La IA ya terminó: puedes seguir esta conversación o volver a la que trabajaba.'}
             </span>
             <div className="acciones-recuadro">
               <button type="button" className="boton principal chico" onClick={volverDeLeer}>
-                {trabajando ? 'Volver a la que trabaja' : 'Volver a la otra'}
+                {trabajando
+                  ? 'Volver a la que trabaja'
+                  : esperandoFondo
+                    ? 'Volver a la que espera'
+                    : 'Volver a la otra'}
               </button>
-              {!trabajando && (
+              {!ocupada && (
                 <button type="button" className="boton secundario chico" onClick={() => void seguirLeida()}>
                   Seguir esta
                 </button>

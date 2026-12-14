@@ -1389,5 +1389,6 @@ Estado: hecho · Frente: Agentes · Idea: usuario · Fecha: 2026-12-13
 Hecho el 2026-12-13 (D-348): la pasada del evaluador entra también a las tareas, te deja solo tu ojo, tu mundo fuera de esta PC y lo que se hace a tu nombre hacia afuera («en tu Iridium instalado» o «con la IA de verdad» ya no son motivo), y lo que falla y es chico se arregla en la misma pasada. Llega a todos los proyectos como novedad del framework. Aquí: T-268 y T-269 arreglados y Q-504 cerrada.
 
 ## T-272 — Leer otra conversación con algo de fondo
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-13 · Origen: Q-501
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-13 · Origen: Q-501
+Hecho el 2026-12-13: era de la app. Mientras la IA esperaba lo de fondo, tocar otra conversación en el reloj la elegía y cortaba lo de fondo; ahora se abre para leer, como con la IA trabajando, y la IA retoma sola en la suya.
 En la pasada del evaluador con el Claude de verdad (evidencia/Q-501.md), la IA dejó una espera corriendo de fondo («Esperando lo que dejó de fondo») y, en ese estado, abrir otra conversación desde el reloj trabó su recorrido. No se sabe si es de la app o del recorrido: reproducirlo con el motor falso («de fondo») y, si la app no lo cubre, que leer otra ande igual mientras la IA espera lo de fondo, con su prueba.

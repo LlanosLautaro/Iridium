@@ -267,6 +267,27 @@ describe('Conversaciones', () => {
     expect(fichaDe(alfa)).toBeNull()
   })
 
+  it('mientras espera lo de fondo, elegir otra no la cambia ni corta lo de fondo; leerla sí se puede (T-272)', async () => {
+    const { c } = armar(crearMotorFalso({ pasoMs: 50 }))
+    await c.seguir(alfa, { texto: 'Primera charla' })
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    const primera = (await c.abrir(alfa)).id
+    await c.seguir(alfa, { texto: 'Corré las pruebas de fondo', nueva: true })
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada' && (fichaDe(alfa)?.fondo?.length ?? 0) > 0)
+    const laDeFondo = (await c.abrir(alfa)).id
+    expect(laDeFondo).not.toBe(primera)
+    // Elegir la otra no la cambia: lo de fondo sigue y la IA retoma sola en la suya.
+    expect((await c.elegir(alfa, primera ?? '')).id).toBe(laDeFondo)
+    expect(fichaDe(alfa)?.fondo).toHaveLength(1)
+    // Leerla, sí: sin tocar la del proyecto.
+    const leida = await c.leer(alfa, primera ?? '')
+    expect(leida?.entradas.some((e) => e.tipo === 'usuario' && e.texto.includes('Primera charla'))).toBe(true)
+    const antes = cambios.length
+    await hasta(() => cambios.slice(antes).some((x) => x.ficha?.estado === 'trabajando'))
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada' && !fichaDe(alfa)?.fondo)
+    expect((await c.abrir(alfa)).id).toBe(laDeFondo)
+  })
+
   it('si la IA retoma sola mientras corre el control, la pestaña sigue «trabajando» (T-84)', async () => {
     let emitir: (e: EventoMotor) => void = () => {}
     const motor: Motor = {

@@ -21,12 +21,12 @@ const ficha = JSON.stringify({
 const estado =
   '# Estado\n\n## Hito actual\n7 — Construcción\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nHacer la grilla.\n'
 
-async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(pasoMs = 150): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
     IRIDIUM_MOTOR: 'falso',
-    IRIDIUM_FALSO_PASO_MS: '150',
+    IRIDIUM_FALSO_PASO_MS: String(pasoMs),
     IRIDIUM_VSCODE: 'falso',
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
@@ -120,5 +120,38 @@ test('con la IA trabajando, otra se lee y se vuelve a la que trabaja; al termina
   await cuadro.press('Enter')
   await expect(win.locator('.hilo')).toContainText('Sigo en la primera')
   await expect(win.locator('.hilo')).toContainText('Primera charla')
+  await cerrar(app, win)
+})
+
+test('mientras la IA espera lo que dejó de fondo, otra se lee sin cortarlo y la IA retoma sola (T-272)', async () => {
+  // Pasos lentos: lo de fondo dura tres, unos 6 s, para leer la otra mientras espera.
+  const { app, win } = await abrir(2000)
+  const cuadro = win.getByLabel('Mensaje para la IA')
+  await cuadro.fill('Primera charla')
+  await cuadro.press('Enter')
+  await expect(win.locator('.compositor').getByRole('button', { name: 'Detener' })).toHaveCount(0, {
+    timeout: 30_000,
+  })
+  await win.getByRole('button', { name: 'Nueva', exact: true }).click()
+  await cuadro.fill('Corré las pruebas de fondo')
+  await cuadro.press('Enter')
+  await expect(win.locator('.hilo')).toContainText('Esperando lo que dejó de fondo', { timeout: 30_000 })
+
+  // El reloj la abre para leer, como con la IA trabajando: no la elige ni corta lo de fondo.
+  await win.getByRole('button', { name: 'Conversaciones anteriores', exact: true }).click()
+  const lista = win.locator('.anteriores [role="menu"]')
+  await lista.getByRole('menuitem', { name: /Primera charla/ }).click()
+  await expect(titulo(win)).toHaveText('Primera charla')
+  await expect(win.locator('.cab-conv .nombre-conv span')).toContainText('Solo lectura')
+  const aviso = win.locator('.leyendo-otra')
+  await expect(aviso).toContainText('espera lo que dejó de fondo')
+  await expect(aviso.getByRole('button', { name: 'Seguir esta' })).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/t272-leyendo-con-fondo.png' })
+
+  // Termina lo de fondo y la IA retoma sola en la suya; recién ahí se puede seguir la que se lee.
+  await expect(aviso).toContainText('La IA ya terminó', { timeout: 30_000 })
+  await aviso.getByRole('button', { name: 'Volver a la otra' }).click()
+  await expect(titulo(win)).toContainText('Corré las pruebas de fondo')
+  await expect(win.locator('.hilo')).toContainText('Terminaron las pruebas de fondo')
   await cerrar(app, win)
 })
