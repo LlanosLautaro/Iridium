@@ -392,3 +392,68 @@ export type PcEncontrada = z.infer<typeof PcEncontrada>
 
 /** El grupo de multicast donde la PC escucha (de la red local: los routers no lo pasan afuera). */
 export const GRUPO_BUSCAR = '224.0.0.167'
+
+/**
+ * La conversación de un proyecto en el celular (T-267, `movil-chat`; `diseno-tecnico.md` › La conversación de un
+ * proyecto): la misma de la ventana de la PC, en texto, con sus pasos en una línea. Las fotos de un mensaje no viajan:
+ * se cuentan.
+ */
+export type EntradaCelular =
+  | { tipo: 'yo'; id: string; texto: string; cuando: number | null; fotos: number; archivos: number }
+  | { tipo: 'ia'; id: string; texto: string; cuando: number | null }
+  /** Un paso de la IA («Leyó docs/estado.md»); `vivo`, el que hace ahora. */
+  | { tipo: 'paso'; id: string; accion: string; objeto: string | null; vivo: boolean }
+  /** Lo que la PC dice en la conversación: la detuviste, un error, sin sesión, sin uso. */
+  | { tipo: 'aviso'; id: string; texto: string; error: boolean }
+  /** Las preguntas que dejó al terminar el turno. */
+  | { tipo: 'preguntas'; id: string; preguntas: { codigo: string; pregunta: string }[] }
+
+/** Un mensaje escrito desde el celular mientras la IA trabajaba: sale solo cuando termina (como «Poner en cola», T-198). */
+export interface EnColaCelular {
+  id: string
+  texto: string
+  fotos: number
+}
+
+/** `GET /api/conversaciones/:id`: cómo está la conversación del proyecto y sus últimas entradas. */
+export interface ConversacionCelular {
+  proyecto: ProyectoCelular
+  /** `nada`: el proyecto todavía no tiene conversaciones. */
+  estado: 'trabajando' | 'terminada' | 'error' | 'nada'
+  /** Trabajando: desde cuándo (el último mensaje tuyo); null si no se sabe. */
+  desde: number | null
+  /** La última vez que se escribió. */
+  modificada: number | null
+  /** Cuánto contexto lleva, en tokens; null si no se sabe. */
+  tokens: number | null
+  /** Con qué IA va: «Claude» o «Codex». */
+  quien: string
+  entradas: EntradaCelular[]
+  /** Hay entradas más viejas que no vinieron (se leen en la PC). */
+  hayAnteriores: boolean
+  cola: EnColaCelular[]
+  /** Lo de la cola no salió porque el turno se cortó (Detener o un error): espera que lo mandes o lo saques. */
+  colaFrenada: boolean
+}
+
+/** Cuántas entradas lleva la conversación al celular: las últimas. */
+export const ENTRADAS_CELULAR = 80
+
+/**
+ * `POST /api/conversaciones/:id`. `enviar`: con texto o fotos, un mensaje; vacío, Continuar; con la IA trabajando,
+ * va a la cola. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en la cola.
+ */
+export const PedidoConversacion = z
+  .object({
+    pedido: IdPedido,
+    accion: z.enum(['enviar', 'detener', 'sacar', 'mandar-cola']),
+    texto: z.string().max(20_000).optional(),
+    fotos: z.array(FotoCelular).max(MAXIMO_FOTOS).optional(),
+    cola: z.string().max(64).optional(),
+  })
+  .strict()
+export type PedidoConversacion = z.infer<typeof PedidoConversacion>
+
+export type ResultadoConversacion =
+  | { tipo: 'hecho'; conversacion: ConversacionCelular }
+  | { tipo: 'no'; motivo: 'no-esta' | 'error'; mensaje: string }

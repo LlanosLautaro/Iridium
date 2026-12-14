@@ -72,7 +72,7 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 ### La conversación de un proyecto (`movil-chat`, T-267)
 - Propósito: seguir desde el celular lo que hace la IA en un proyecto y escribirle, como en la conversación de la PC (definicion.md › El chat de un proyecto). Es la misma conversación: lo que mandás desde el celular aparece en la PC y al revés.
 - Se abre desde un proyecto: en **Ahora**, el botón **Conversación**, con «Trabajando» en verde si la IA está en un turno (`movil-inicio`, un proyecto).
-- Arriba, el nombre del proyecto y debajo cómo está: «Trabajando · 3 min» con el punto que late, o «Terminó a las 14:31 · 42 mil tokens». El reloj abre las conversaciones anteriores para leer.
+- Arriba, el nombre del proyecto y debajo cómo está: «Trabajando · 3 min» con el punto que late, o «Terminó a las 14:31 · 42 mil tokens». El reloj abre las conversaciones anteriores para leer (queda para después, T-267: la primera versión trae las últimas 80 entradas y dice «Lo anterior se lee en la PC»).
 - El hilo: tus mensajes a la derecha, con sus fotos; lo de la IA con quién es (Claude · Opus), su texto y sus pasos en una línea cada uno («Leyó docs/estado.md», «Usando la consola: pnpm test» en vivo).
 - Abajo, el cuadro, con **Sacar una foto** (la cámara) y **Elegir una imagen** (la galería):
   - **Trabajando:** el botón es **Detener**; lo que escribas queda **En cola** arriba del cuadro (con Sacar) y sale solo cuando termina, como «Poner en cola» de la PC (T-198).

@@ -68,6 +68,7 @@ Lo que sigue está escrito para **A**; con B o C cambia solo la sección La app 
 | `app/pendientes.ts` › `Pendientes` y `responder` (D-230) | La Bandeja y contestar: escribe `respuestas/Q-n.md` como la pantalla de la PC, también Aprobar provisionalmente |
 | `app/ideas.ts` › `anotarIdea` (con imágenes) | Anotar una idea con foto, en un proyecto o suelta |
 | Vigilancia (`infra/vigilancia.ts`) | Avisar en vivo a la app abierta que algo cambió, y a los avisos que apareció una pregunta que frena |
+| `app/conversacion.ts` › `Conversaciones` (`abrir`, `seguir`, `detener`) y las fotos pegadas (`infra/fotos.ts`) | La conversación de un proyecto (T-267, D-349): la misma de la ventana |
 | Datos de Iridium | `celular.json`: el celular emparejado y el último visto |
 | Escritura atómica (`infra/escritura.ts`) | `celular.json` sin archivos a medias |
 
@@ -82,6 +83,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
 | `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
+| `GET /conversaciones/:id` · `POST /conversaciones/:id` (enviar con texto y fotos o vacío para Continuar, detener, sacar de la cola, mandar la cola) | La conversación de un proyecto (T-267, D-349) |
 | `POST /errores` (dónde, versión, motivo y detalle; T-226) | Lo que falló en la app, al registro del día de la PC: hasta 16 KB cada uno y 30 por hora |
 | `GET /yo` | Saber si la PC responde y si la clave sigue valiendo (si no, vuelve a Emparejar) |
 | Puente de la ventana: `celular()`, `emparejarCelular()`, `cancelarEmparejar()`, `quitarCelular()` y el evento `celular` | Ajustes › Celular |
@@ -146,6 +148,12 @@ No usa plugins.
 - **La PC** (`puente/busqueda.ts`) escucha en el mismo puerto mientras el servidor del celular está abierto, sumada al grupo en cada dirección de la casa (mira cada 30 s si hay una nueva). Contesta solo a direcciones de la casa, a una pregunta bien formada (Zod, 512 bytes) y a 20 por segundo como mucho: `{ iridium: 'pc', v: 1, puerto, emparejando, nombre, prueba }`. El nombre, solo si muestra un código; `prueba` = HMAC-SHA256 del reto con la huella de la clave del celular emparejado (null sin celular). Sin celular y sin código no contesta.
 - **La app** (`movil/src/buscar.ts`, `cliente.ts`): cuando ninguna dirección conocida contesta, busca (una vez cada 15 s como mucho; los pedidos que fallan juntos comparten la búsqueda) y prueba solo las PC cuya prueba coincide con la que calcula con su clave; recién ahí manda la clave. La que anduvo queda adelante en el vínculo (hasta cuatro direcciones) y la escucha de cambios la sigue. Para emparejar, prueba el código con las que muestran uno.
 - **Si no aparece:** un router con aislamiento de clientes o que filtre la difusión no deja encontrarla; queda escribir la dirección.
+
+### La conversación de un proyecto (T-267, D-349)
+1. La app abre la conversación desde un proyecto y la pide (`GET /api/conversaciones/:id`) cada 2 s mientras se ve y la IA trabaja, cada 6 s quieta y cada 15 s sin la PC. La PC la arma con `Conversaciones.abrir` (`app/celular.ts` › `conversacionCelular`): el estado (trabajando desde tu último mensaje, terminada, con error o sin conversación), las últimas 80 entradas en texto (los pasos en una línea, el último en vivo; las fotos de un mensaje se cuentan), el contexto en tokens, con qué IA va y la cola del celular. El control y el aviso de lo que llegó no viajan.
+2. `POST` con `enviar`: las fotos se guardan como pegadas (`Fotos.guardarPegada`) y el mensaje va por `Conversaciones.seguir`, como desde la ventana; vacío es Continuar. Con la IA trabajando no entra en su turno: queda en la cola del celular en la PC (`puente/celular.ts`, en memoria, por proyecto).
+3. Cada cambio de la conversación pasa por `Celular.alCambioConversacion`: al terminar bien un turno, sale lo de la cola, todo junto en un mensaje; si se cortó (Detener o un error), la cola queda frenada hasta `mandar-cola` o lo próximo que se mande. `detener` llama a `Conversaciones.detener`.
+4. Una Iridium sin la conversación contesta 404 y la app dice que hay que actualizarla. Sin la PC no se escribe (`ux.md` › La conversación de un proyecto).
 
 ### Cifrado (T-208, D-308)
 - **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.

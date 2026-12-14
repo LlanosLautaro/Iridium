@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-13
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-13, la conversación de un proyecto en el celular, hecha (AN-I6, T-267, D-349):** en un proyecto, Ahora tiene **Conversación** (con «Trabajando» en verde si la IA está en un turno). Ves la misma conversación de la PC: la IA trabajando con sus pasos en vivo, **Detener**, y lo que escribís queda en cola y sale solo cuando termina (la cola la guarda la PC, así que sale aunque guardes el celular); terminada, **Continuar** o un mensaje con fotos de la cámara o la galería; sin la PC, no se escribe. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6.md`); lo arreglado en la pasada, en el log. App 0.12.0, publicada en la PC; lo probás en Q-505. Las conversaciones anteriores (el reloj de la maqueta) quedan para después.
 **2026-12-13, la maqueta de la conversación en el celular (T-267):** `diseno/pantallas/movil-chat.html`, en Diseño › Celular, con tres estados: la IA trabajando (la seguís en vivo, Detener, y lo que escribís queda en cola), terminada (Continuar, o un mensaje con fotos de la cámara o la galería) y sin la PC (lo último, sin escribir). Se entra desde un proyecto, con el botón Conversación en Ahora. Lo que elegí sin preguntarte está en `ux.md` › La conversación de un proyecto; sigue construirla, sola.
 **2026-12-13, lo que sigue (tu T-267):** escribirle a la IA desde el celular va primero: la maqueta del chat de un proyecto en pantalla chica y después construirlo, los dos solos; los avisos, después.
 **2026-12-11, tus pruebas:** Apps en el celular anduvo entera con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima; AN-I5 probada y T-236 hecho. Y el celular volvió a hablar con la PC después de la actualización de Android: con el permiso de red local, la Wi-Fi de la casa y emparejado de nuevo, Actualizar bajó la versión sin «Tu PC no responde» (Q-488).
@@ -69,7 +70,9 @@
 - [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
-- [ ] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, grande, sola)
+- [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
+- [ ] Probar en tu celular la conversación con la IA de verdad (AN-I6, Q-505)
+  - [ ] Leer las conversaciones anteriores desde el reloj de la conversación (T-267, chico, sola)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
@@ -92,8 +95,27 @@
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
+| AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener y la cola (T-267) | en curso (hecha y comprobada por otra IA; espera tu prueba, Q-505) |
 
 ## Log de iteraciones
+### AN-I6, la conversación de un proyecto en el celular — 2026-12-13 (T-267)
+- **Criterios de aceptación** (de `ux.md` › La conversación de un proyecto, escrita antes de construir):
+  1. En un proyecto, Ahora tiene el botón Conversación, con «Trabajando» en verde si la IA está en un turno.
+  2. La conversación muestra arriba el nombre del proyecto y «Trabajando · N min» con el punto que late; tus mensajes a la derecha; lo de la IA con quién es, su texto y sus pasos en una línea, el que hace ahora en vivo.
+  3. Trabajando, el botón es Detener y frena a la IA.
+  4. Trabajando, lo que escribís queda «En cola» arriba del cuadro, con Sacar, y sale solo cuando termina el turno.
+  5. Terminada, dice «Terminó a las HH:MM · N mil tokens»; con el cuadro vacío el botón es Continuar y con texto o una foto, Enviar; la foto de la cámara o la galería se ve en el cuadro antes de mandarla y el mensaje mandado dice cuántas fotos llevó.
+  6. Lo que se manda desde el celular va a la misma conversación del proyecto en la PC.
+  7. Sin la PC, «Tu PC no responde» con la hora de lo que ves y el cuadro apagado: no se escribe.
+  8. Con una Iridium de antes en la PC (sin la conversación), la pantalla dice que hay que actualizarla.
+  9. *(tu mundo)* En tu celular, con tu PC: escribirle a la IA de verdad y verla trabajar en vivo.
+  10. *(tu ojo)* Se entiende y se lee cómodo en el celular.
+- **Hecho (D-349):** la PC suma `GET` y `POST /api/conversaciones/:id` (`puente/servidor.ts`), que arma `puente/celular.ts` con la conversación de la ventana (`Conversaciones.abrir`, `seguir`, `detener`) y `app/celular.ts` › `conversacionCelular` (las últimas 80 entradas en texto, los pasos en una línea, las fotos contadas, el estado, los tokens). Lo escrito con la IA trabajando queda en la cola del celular en la PC y sale solo al terminar bien el turno (`alCambioConversacion`, desde `ipc/puente.ts`); cortado, queda frenado hasta Mandar ahora. Las fotos van como pegadas. En la app, `pantallas/Conversacion.tsx` con el botón Conversación en Ahora (`Proyecto.tsx`); la pide cada 2 s mientras la IA trabaja (6 s quieta, 15 s sin la PC) y enseguida después de mandar algo. App 0.12.0, publicada en la PC.
+- **Pruebas:** `tests/conversacion-celular.test.ts` (12: lo que ve el celular, mandar con fotos, Continuar, una vez aunque llegue dos veces, la cola que sale al terminar, Sacar, Detener con la cola frenada, una Iridium sin la conversación) y `tests/e2e/conversacion-movil.spec.ts` (2, con capturas `t267-movil-*.png`). `pnpm test` entero: las tres que fallaron (t128, co6, pa10) cambiaban de una corrida a otra y pasan solas.
+- **Comprobado:** `evidencia/AN-I6.md`, por otra IA, también con la Iridium de verdad y el motor falso: 7 de 8 en la primera vuelta (el «Trabajando» del botón en celeste; y dos detalles: el cuadro con una Iridium vieja y la espera de hasta 6 s tras mandar), todo arreglado y bien en la segunda.
+- **Queda:** tu prueba en el celular con la IA de verdad (Q-505); las conversaciones anteriores desde el reloj; que la cola del celular se vea en la ventana de la PC.
+
+
 ### AN-I5, Apps — 2026-12-10 (T-236, D-333)
 - **Hecho:** el formato `.iridium/apk/apk.json` (`core/apk-proyecto.ts`) con su regla del control (`core/control/apk.ts`) y su lector (`infra/apk-proyectos.ts`: el tamaño y la huella los saca la PC, guardada mientras el APK no cambie). El servidor suma `GET /api/apps` (sin archivados ni `ar.iridium.movil`) y `GET /api/apps/<id>/apk`. En la app, la pestaña Apps (`pantallas/Apps.tsx`, `apps.ts`), y el complemento nativo `Actualizar` baja cada app con su propio nombre, dice qué versión hay instalada (`instalada`) y la abre (`abrir`); el manifiesto ve solo las apps que se abren desde el inicio (`<queries>`). La receta de la biblioteca y su novedad. App 0.10.0.
 - **Pruebas:** `tests/apps-celular.test.ts` (12: `apk.json`, el control, el lector, el servidor con y sin clave, y qué botón lleva cada app) y `tests/e2e/apps-movil.spec.ts` (2, con capturas `t236-movil-apps*.png`). `pnpm test` entero pasó (t128 falló por tiempo con otra IA en la PC; sola, pasa).
@@ -162,5 +184,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Construir la conversación de un proyecto en el celular (T-267, va sola) como en `ux.md` › La conversación de un proyecto y su maqueta `diseno/pantallas/movil-chat.html`: el servidor del celular le pasa la conversación en vivo y recibe mensajes, fotos, Continuar y Detener por los mismos caminos de la ventana de la PC; la app, la pantalla con sus tres estados. Los avisos (T-14) y Tailscale (T-207), más adelante.
-**Leer antes:** `ux.md` › La conversación de un proyecto, `diseno-tecnico.md` › la API de la PC y `05-arquitectura.md` › la conversación de un proyecto.
+Leer las conversaciones anteriores desde el reloj de la conversación del celular (T-267, chico, va solo); tu prueba de la conversación, en Q-505. Los avisos (T-14) y Tailscale (T-207), más adelante.
+**Leer antes:** `ux.md` › La conversación de un proyecto y `diseno-tecnico.md` › La conversación de un proyecto.

@@ -791,6 +791,13 @@ export function registrarPuente(s: Servicios): Puente {
         ...(s.sitios
           ? { sitio: (url: string) => s.sitios?.de(url) ?? Promise.resolve({ tipo: 'nada' as const }) }
           : {}),
+        // La conversación de cada proyecto, la misma de la ventana (T-267): las fotos van como pegadas.
+        conversacion: {
+          abrir: (ruta) => conversaciones.abrir(ruta),
+          seguir: (ruta, p) => conversaciones.seguir(ruta, p),
+          detener: (ruta) => conversaciones.detener(ruta),
+          foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
+        },
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),
       })
@@ -1071,6 +1078,8 @@ export function registrarPuente(s: Servicios): Puente {
     preguntas: leerPreguntasAbiertas,
     alCambio: (c) => {
       enviar(CANALES.conversacionCambio, c)
+      // Lo que el celular dejó en cola sale cuando termina el turno (T-267).
+      celular?.alCambioConversacion(c)
       if (c.ficha?.estado === 'trabajando') void demo.turno(c.ruta).catch(() => {})
       // La conversación de un arranque terminó o dejó preguntas: cambia lo que dicen el detalle del uso y el aviso.
       if (c.ficha && c.ficha.estado !== 'trabajando') {

@@ -710,3 +710,237 @@ ul {
   color: var(--texto-2);
   overflow-wrap: anywhere;
 }
+
+/* La conversación de un proyecto (`movil-chat`, T-267): las piezas de la conversación de la PC, con el cuadro abajo a
+   mano del pulgar. */
+.abrir-conv {
+  align-self: flex-start;
+}
+.trabaja-conv {
+  color: var(--bien);
+  font: var(--estilo-meta);
+}
+.cab-cel .nombre-conv {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cab-cel .nombre-conv b {
+  font: var(--estilo-titulo);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cab-cel .nombre-conv span {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aviso-cel {
+  flex: none;
+  margin: var(--esp-2) var(--esp-4) 0;
+}
+.hilo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--esp-2) var(--esp-4) var(--esp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  user-select: text;
+}
+.hilo::-webkit-scrollbar {
+  width: 0;
+}
+.hilo > :first-child {
+  margin-top: auto;
+}
+.hilo p {
+  margin: 0;
+}
+.hilo .anteriores {
+  align-self: center;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.vacio-conv {
+  text-align: center;
+}
+.mensaje-yo {
+  align-self: flex-end;
+  max-width: 88%;
+  background: var(--elevado);
+  padding: var(--esp-2) var(--esp-3);
+  border-radius: var(--radio-bloque);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mensaje-yo .adjuntos-yo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.mensaje-yo .adjuntos-yo .ic {
+  width: 16px;
+  height: 16px;
+}
+.mensaje-ia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+.mensaje-ia .quien {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.mensaje-ia .texto-ia {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mensaje-ia .paso {
+  display: flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  min-width: 0;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.mensaje-ia .paso .que-paso {
+  flex: none;
+}
+.mensaje-ia .paso code {
+  font: var(--estilo-codigo);
+  color: var(--texto-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.mensaje-ia .aviso-conv {
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.mensaje-ia .aviso-conv.error {
+  color: var(--error);
+}
+.mensaje-ia .dejo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+/* «Trabajando» con el punto que late, como la pestaña de la PC. */
+.vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--acento);
+}
+.cab-cel .nombre-conv .vivo,
+.mensaje-ia .paso.vivo {
+  color: var(--acento);
+}
+.vivo::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radio-pildora);
+  background: var(--acento);
+  box-shadow: var(--brillo-acento);
+  animation: late-cel var(--dur-pulso) ease-in-out infinite;
+}
+@keyframes late-cel {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+
+.cola-cel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0 var(--esp-3) var(--esp-2);
+}
+.cola {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+}
+.cola .ic {
+  width: 14px;
+  height: 14px;
+  color: var(--texto-3);
+  flex: none;
+}
+.cola span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cola .gris {
+  white-space: normal;
+}
+.nota-conv {
+  flex: none;
+  margin: 0 var(--esp-4) var(--esp-2);
+  font: var(--estilo-meta);
+  color: var(--error);
+}
+.compositor {
+  flex: none;
+  margin: 0 var(--esp-3) var(--esp-3);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio-bloque);
+  padding: var(--esp-2) var(--esp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.compositor:focus-within {
+  border-color: var(--borde-control);
+}
+.compositor textarea {
+  background: none;
+  border: 0;
+  resize: none;
+  color: var(--texto);
+  font: var(--estilo-cuerpo);
+  min-height: 44px;
+  max-height: 160px;
+  outline: none;
+  user-select: text;
+}
+.compositor textarea::placeholder {
+  color: var(--texto-3);
+}
+.compositor.apagado {
+  border-color: var(--borde-suave);
+}
+.compositor.apagado textarea::placeholder {
+  color: var(--texto-apagado);
+}
+.compositor .pie-comp {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.compositor .pie-comp .enviar {
+  margin-left: auto;
+}

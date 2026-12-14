@@ -1,0 +1,314 @@
+// La conversación de un proyecto en el celular (frente Android, T-267, maqueta `movil-chat`): la app en un navegador
+// sin ventana, en tamaño de teléfono, contra el servidor del celular de verdad y una conversación falsa en lugar de la
+// IA. Se entra desde el proyecto; trabajando, se ven los pasos en vivo, lo escrito queda en cola y sale solo al
+// terminar, y Detener la frena; terminada, Continuar o un mensaje con una foto; sin la PC, no se escribe.
+// Como `an1-movil.spec.ts`: el Edge de Windows y la app armada (`movil/dist`).
+import { execFileSync } from 'node:child_process'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { extname, join, normalize, resolve } from 'node:path'
+import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
+import type {
+  CambioConversacion,
+  ConversacionProyecto,
+  Entrada,
+  FichaSesion,
+  PedidoSeguir,
+  TarjetaProyecto,
+} from '../../src/compartido/puente'
+import { archivoCelular } from '../../src/main/infra/celular'
+import { redFalsa } from '../../src/main/infra/red-local'
+import { Celular } from '../../src/main/puente/celular'
+import { CONTEXTO_CIFRADO, certificadoDeLaPrueba, verCertificado } from './certificado-movil'
+
+const RUTA = 'C:\\Proyectos\\Alfa'
+const tarjeta = (nombre: string, o: Partial<TarjetaProyecto> = {}): TarjetaProyecto => ({
+  nombre,
+  ruta: `C:\\Proyectos\\${nombre}`,
+  inicial: nombre.slice(0, 2),
+  estado: 'en-desarrollo',
+  descripcion: '',
+  archivado: false,
+  reemplazadoPor: null,
+  icono: null,
+  problema: null,
+  hito: { numero: 7, nombre: 'Construcción', proximoPaso: 'Migrar los paquetes guardados al formato nuevo' },
+  preguntas: { sinResponder: 0, frenan: 0, respondidas: 0 },
+  revision: 0,
+  skills: 0,
+  framework: null,
+  ultimoCambio: null,
+  ...o,
+})
+
+/** Un PNG de 2×2 para elegir de la galería. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR42mNk+M9QzwAEjDAGACCDAv8cI7IoAAAAAElFTkSuQmCC',
+  'base64',
+)
+
+const ficha = (estado: FichaSesion['estado']): FichaSesion => ({
+  ruta: RUTA,
+  estado,
+  preguntas: [],
+  motivo: null,
+})
+
+/** La conversación de la ventana, sin IA: empieza trabajando desde hace tres minutos, con sus pasos. */
+class ConversacionFalsa {
+  ficha: FichaSesion | null = ficha('trabajando')
+  enviados: PedidoSeguir[] = []
+  detenidas = 0
+  private n = 0
+  entradas: Entrada[] = [
+    { tipo: 'usuario', id: 'u0', texto: 'Continuar', cuando: Date.now() - 3 * 60_000 },
+    {
+      tipo: 'ia',
+      id: 'i0',
+      html: '<p>Leo tu respuesta a Q-41: los paquetes viejos se migran solos. Sigo con la migración.</p>',
+      cuando: Date.now() - 2 * 60_000,
+    },
+    { tipo: 'herramienta', id: 'h1', accion: 'Leyó', objeto: 'docs/estado.md' },
+    { tipo: 'herramienta', id: 'h2', accion: 'Editó', objeto: 'src/paquetes/migrar.ts' },
+    {
+      tipo: 'herramienta',
+      id: 'h3',
+      accion: 'Usó la consola',
+      objeto: 'pnpm test',
+      ahora: 'Usando la consola',
+    },
+  ]
+
+  readonly para = {
+    abrir: async (): Promise<ConversacionProyecto> => ({
+      ruta: RUTA,
+      id: 'conv-1',
+      origen: 'iridium',
+      arrancada: null,
+      titulo: null,
+      modificada: Date.now(),
+      usadaAfuera: null,
+      entradas: this.entradas,
+      anteriores: 0,
+      ficha: this.ficha,
+      contexto: {
+        porcentaje: 21,
+        usados: 42_000,
+        maximo: 200_000,
+        categorias: null,
+        cacheMs: null,
+        ultimoPedido: null,
+      },
+    }),
+    seguir: async (_ruta: string, p: PedidoSeguir) => {
+      this.enviados.push(p)
+      this.entradas = [
+        ...this.entradas,
+        {
+          tipo: 'usuario',
+          id: `u${++this.n}`,
+          texto: p.texto ?? 'Seguí con el proyecto',
+          cuando: Date.now(),
+          adjuntos: (p.adjuntos ?? []).map(() => ({ tipo: 'foto' as const, src: 'data:', nombre: null })),
+        },
+      ]
+      this.ficha = ficha('trabajando')
+    },
+    detener: async () => {
+      this.detenidas += 1
+    },
+    foto: async () => `C:\\datos\\pegadas\\pegada-${this.n}.jpg`,
+  }
+
+  terminar(texto: string, detenida = false): CambioConversacion {
+    const nuevas: Entrada[] = detenida
+      ? [{ tipo: 'aviso', id: `a${++this.n}`, clase: 'detenida', texto: 'Detuviste a la IA.' }]
+      : [
+          { tipo: 'herramienta', id: `h${++this.n}`, accion: 'Usó la consola', objeto: 'pnpm test' },
+          { tipo: 'ia', id: `i${++this.n}`, html: `<p>${texto}</p>`, cuando: Date.now() },
+        ]
+    this.entradas = [...this.entradas, ...nuevas]
+    this.ficha = ficha('terminada')
+    return { ruta: RUTA, id: 'conv-1', reiniciar: false, entradas: nuevas, ficha: this.ficha, contexto: null }
+  }
+}
+
+let dir: string
+let dist: string
+let navegador: Browser
+let celular: Celular
+let conv: ConversacionFalsa
+let pagina: Page
+
+test.beforeAll(async () => {
+  const movil = resolve('movil')
+  execFileSync('npx vite build --logLevel error', {
+    cwd: movil,
+    stdio: 'inherit',
+    shell: true,
+    windowsHide: true,
+  })
+  dist = join(movil, 'dist')
+  navegador = await chromium.launch({
+    channel: 'msedge',
+    headless: true,
+    args: ['--disable-features=LocalNetworkAccessChecks'],
+  })
+})
+
+test.afterAll(async () => {
+  await navegador?.close()
+})
+
+test.beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'iridium-movil-chat-'))
+  conv = new ConversacionFalsa()
+  celular = new Celular({
+    certificado: certificadoDeLaPrueba,
+    archivo: archivoCelular(join(dir, 'celular.json')),
+    red: redFalsa('falso'),
+    puerto: 0,
+    version: '9.9.9',
+    proyectos: async () => ({
+      tipo: 'lista',
+      raiz: 'C:\\Proyectos',
+      proyectos: [tarjeta('Alfa'), tarjeta('Beta')],
+      iridium: { carpeta: '', ideas: null, skills: null, mudanza: null },
+    }),
+    preguntas: async (ruta) => ({ tipo: 'ok', ruta, pendientes: [] }),
+    responder: async () => ({ tipo: 'no-esta' }),
+    ideas: async () => ({ tipo: 'ok', ideas: [] }),
+    anotar: async () => ({ tipo: 'error', mensaje: 'sin ideas' }),
+    avance: async () => ({ vivos: [], renglones: [], ahora: Date.now(), tuyas: [RUTA] }),
+    conversacion: conv.para,
+    alCambio: () => {},
+    registrar: () => {},
+  })
+  const contexto = await navegador.newContext({
+    ...CONTEXTO_CIFRADO,
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  })
+  await verCertificado(contexto)
+  const tipos: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
+  await contexto.route('http://localhost/**', async (ruta) => {
+    const camino = new URL(ruta.request().url()).pathname
+    const archivo = normalize(join(dist, camino === '/' ? 'index.html' : camino))
+    if (!archivo.startsWith(dist)) return ruta.fulfill({ status: 404 })
+    try {
+      const body = await readFile(archivo)
+      await ruta.fulfill({ body, contentType: tipos[extname(archivo)] ?? 'application/octet-stream' })
+    } catch {
+      await ruta.fulfill({ status: 404 })
+    }
+  })
+  pagina = await contexto.newPage()
+})
+
+test.afterEach(async () => {
+  await celular?.cerrar()
+  await pagina?.context().close()
+  await rm(dir, { recursive: true, force: true })
+})
+
+async function emparejarYEntrar() {
+  await pagina.goto('http://localhost/')
+  const e = await celular.emparejar()
+  if (e.tipo !== 'emparejando') throw new Error(`no quedó emparejando: ${e.tipo}`)
+  await pagina.getByRole('button', { name: 'Escribir el código' }).click()
+  await pagina.getByLabel('Código', { exact: true }).fill(e.codigo)
+  await pagina.getByPlaceholder('192.168.1.34').fill(e.direccion)
+  await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
+  await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+  await pagina.getByRole('button', { name: /Alfa/ }).click()
+  const abrir = pagina.getByRole('button', { name: /Conversación/ })
+  await expect(abrir).toContainText('Trabajando')
+  // En verde, como «Trabajando» en la fila de Proyectos (no en el acento).
+  const color = (sel: string) =>
+    pagina
+      .locator(sel)
+      .first()
+      .evaluate((el) => getComputedStyle(el).color)
+  const verde = await pagina.evaluate(() => {
+    const s = document.createElement('span')
+    s.className = 'senal verde'
+    document.body.append(s)
+    const c = getComputedStyle(s).color
+    s.remove()
+    return c
+  })
+  expect(await color('.trabaja-conv')).toBe(verde)
+  await pagina.screenshot({ path: 'test-results/t267-movil-proyecto.png' })
+  await abrir.click()
+}
+
+test('trabajando: los pasos en vivo, lo escrito en cola sale solo al terminar; terminada, una foto y Continuar', async () => {
+  await emparejarYEntrar()
+  // Trabajando: el nombre, «Trabajando · 3 min», el texto y los pasos, el último en vivo, y Detener.
+  await expect(pagina.locator('.nombre-conv b')).toHaveText('Alfa')
+  await expect(pagina.locator('.nombre-conv .vivo')).toHaveText('Trabajando · 3 min')
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  await expect(pagina.locator('.mensaje-ia .quien').first()).toHaveText('Claude')
+  await expect(pagina.locator('.paso')).toHaveCount(3)
+  await expect(pagina.locator('.paso.vivo')).toContainText('Usando la consola')
+  await expect(pagina.getByRole('button', { name: 'Detener' })).toBeVisible()
+
+  // Lo que escribís mientras trabaja queda en cola.
+  await pagina.getByLabel('Mensaje para la IA').fill('Cuando termines, mirá también los paquetes de prueba')
+  await pagina.getByRole('button', { name: 'Poner en cola' }).click()
+  await expect(pagina.locator('.cola')).toContainText('En cola: «Cuando termines, mirá también los paquetes')
+  await expect(pagina.getByLabel('Mensaje para la IA')).toHaveValue('')
+  expect(conv.enviados).toHaveLength(0)
+  await pagina.screenshot({ path: 'test-results/t267-movil-trabajando.png' })
+
+  // Termina el turno: lo de la cola sale solo y la IA vuelve a trabajar.
+  celular.alCambioConversacion(conv.terminar('Listo: los 214 paquetes viejos pasaron al formato nuevo.'))
+  await expect.poll(() => conv.enviados.length).toBe(1)
+  expect(conv.enviados[0]).toEqual({ texto: 'Cuando termines, mirá también los paquetes de prueba' })
+  await expect(pagina.locator('.cola')).toHaveCount(0)
+
+  // Termina de nuevo: «Terminó a las …», con lo que lleva; con el cuadro vacío, Continuar.
+  celular.alCambioConversacion(conv.terminar('Los de prueba también pasaron. Te dejé Q-42 en tu Bandeja.'))
+  await expect(pagina.locator('.nombre-conv span')).toContainText('Terminó a las')
+  await expect(pagina.locator('.nombre-conv span')).toContainText('42 mil tokens')
+  await expect(pagina.getByRole('button', { name: 'Continuar' })).toBeVisible()
+
+  // Un mensaje con una foto de la galería: la miniatura en el cuadro y Enviar.
+  await pagina
+    .getByLabel('Elegir fotos')
+    .setInputFiles({ name: 'lista.png', mimeType: 'image/png', buffer: PNG })
+  await expect(pagina.locator('.compositor .foto img')).toHaveCount(1)
+  await pagina.getByLabel('Mensaje para la IA').fill('En el celular la lista se corta así, mirá la foto')
+  await expect(pagina.getByRole('button', { name: 'Enviar' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/t267-movil-terminada.png' })
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect.poll(() => conv.enviados.length).toBe(2)
+  expect(conv.enviados[1]?.texto).toBe('En el celular la lista se corta así, mirá la foto')
+  expect(conv.enviados[1]?.adjuntos).toHaveLength(1)
+  await expect(pagina.locator('.mensaje-yo').last()).toContainText('1 foto')
+
+  // Trabajando otra vez: Detener la frena.
+  await pagina.getByRole('button', { name: 'Detener' }).click()
+  await expect.poll(() => conv.detenidas).toBe(1)
+})
+
+test('sin la PC: lo último que se vio, sin escribir', async () => {
+  await emparejarYEntrar()
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  await celular.cerrar()
+  await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 60_000 })
+  await expect(pagina.getByLabel('Mensaje para la IA')).toBeDisabled()
+  await expect(pagina.getByLabel('Mensaje para la IA')).toHaveAttribute(
+    'placeholder',
+    'Sin la PC no se le puede escribir',
+  )
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  // Lo que se ve es de antes: nada late y no hay Detener, solo Continuar apagado.
+  await expect(pagina.locator('.vivo')).toHaveCount(0)
+  await expect(pagina.locator('.nombre-conv span')).toHaveText('Trabajaba la última vez que la viste')
+  await expect(pagina.getByRole('button', { name: 'Continuar' })).toBeDisabled()
+  await expect(pagina.getByRole('button', { name: 'Detener' })).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t267-movil-sin-pc.png' })
+})

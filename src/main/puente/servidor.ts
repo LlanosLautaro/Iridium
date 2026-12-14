@@ -15,11 +15,13 @@ import {
   type AppDeProyecto,
   type AppsCelular,
   type BandejaCelular,
+  type ConversacionCelular,
   type EventoCelular,
   type IdeasCelular,
   MAXIMO_FOTO_BYTES,
   MAXIMO_FOTOS,
   type MotivoEmparejar,
+  PedidoConversacion,
   PedidoEmparejar,
   PedidoError,
   PedidoIdea,
@@ -28,6 +30,7 @@ import {
   type ProyectoAbierto,
   type ProyectosCelular,
   type RespuestaEmparejar,
+  type ResultadoConversacion,
   type ResultadoErrorCelular,
   type ResultadoIdeaCelular,
   type ResultadoRespuesta,
@@ -76,6 +79,10 @@ export interface AtiendeCelular {
   apps(): Promise<AppsCelular>
   /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
   apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
+  /** La conversación de un proyecto (T-267); null si el proyecto no está o la PC no la ofrece. */
+  conversacion(id: string): Promise<ConversacionCelular | null>
+  /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
+  conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
   errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
@@ -286,6 +293,13 @@ export async function servirCelular(
       // Que alguien la haya contestado antes no es un rechazo: la app lo dice y no suma al freno.
       return contestar(r, hecho.tipo === 'guardada' ? 200 : 409, hecho, origen)
     }
+    // La conversación de un proyecto (T-267): mandar, Continuar, Detener y la cola.
+    const conversa = /^\/api\/conversaciones\/([0-9a-f]{16})$/.exec(ruta)?.[1]
+    if (conversa && metodo === 'POST') {
+      const hecho = await atiende.conversar(conversa, await leerJson(pedido, PedidoConversacion, MAXIMO_IDEA))
+      if (!hecho) throw new Rechazo(404, 'no existe')
+      return contestar(r, hecho.tipo === 'hecho' ? 200 : 409, hecho, origen)
+    }
     if (ruta === '/api/ideas' && metodo === 'POST') {
       const hecho = await atiende.anotar(await leerJson(pedido, PedidoIdea, MAXIMO_IDEA))
       return contestar(r, hecho.tipo === 'anotada' ? 200 : 409, hecho, origen)
@@ -332,6 +346,11 @@ export async function servirCelular(
       const i = await atiende.ideas(ideas)
       if (!i) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, i, origen)
+    }
+    if (conversa) {
+      const c = await atiende.conversacion(conversa)
+      if (!c) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, c, origen)
     }
     if (ruta === '/api/proyectos') return contestar(r, 200, await atiende.proyectos(), origen)
     const id = /^\/api\/proyectos\/([0-9a-f]{16})$/.exec(ruta)?.[1]

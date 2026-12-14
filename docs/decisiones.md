@@ -271,6 +271,7 @@
 | D-346 | 2026-12-13 | OpenAI | 10 (T-264) | La consola de la PC de Codex, al día con su app de escritorio y con su propio ayudante | vigente |
 | D-347 | 2026-12-13 | Biblioteca | 10 | Las pruebas que esperan pasan una vez por el evaluador, en todos los proyectos | vigente |
 | D-348 | 2026-12-13 | Agentes | 10 | El evaluador saca todo lo que una IA puede sacar de lo que espera al usuario, no solo casillas | vigente |
+| D-349 | 2026-12-13 | Android | AN-I6 | La conversación en el celular: la app la pide seguido y la cola vive en la PC | vigente |
 
 ---
 
@@ -6011,3 +6012,24 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo que importa es cuánto le queda al usuario en la Bandeja, no cuántas casillas salen. Un arreglo chico hecho en el momento cuesta menos que un pendiente nuevo y una prueba más.
 
 **Consecuencias:** La pasada gasta algo más (arreglos y una segunda vuelta, y a veces un turno real barato). Si una IA cierra algo que al usuario no le anda, lo reabre con una respuesta o un comentario, como con D-347. Reemplaza «lo que falla no se arregla en la pasada» de D-347.
+
+## D-349 — La conversación en el celular: la app la pide seguido y la cola vive en la PC
+
+- **Fecha:** 2026-12-13
+- **Ámbito:** Android
+- **Hito o paso:** AN-I6
+- **Estado:** vigente
+
+**Contexto:** T-267: seguir y escribirle a la IA de un proyecto desde el celular (`ux.md` › La conversación de un proyecto). Había que elegir cómo llegan los pasos en vivo y dónde espera lo escrito mientras la IA trabaja.
+
+**Opciones consideradas:**
+1. Avisos en vivo por /api/eventos: lo más rápido, pero las apps de antes vuelven a pedir todo con cada aviso, varias veces por segundo mientras la IA trabaja
+2. La app pide la conversación cada 2 s mientras la ve y la IA trabaja (6 s quieta, 15 s sin la PC): simple, por la Wi-Fi de la casa cuesta poco y no toca a las apps de antes
+3. La cola en el celular: no sale si el celular se bloquea o cierra la app
+4. La cola en la PC: sale aunque el celular esté en el bolsillo; se pierde si se cierra Iridium, como la de la ventana
+
+**Decisión:** La app pide `GET /api/conversaciones/:id` cada 2 s mientras la pantalla está a la vista y la IA trabaja (6 s quieta, 15 s sin la PC) y manda con `POST` (enviar, detener, sacar, mandar-cola), por los mismos caminos de la ventana (`Conversaciones.seguir` y `detener`). Lo escrito con la IA trabajando queda en una cola de la PC, por proyecto, y sale solo al terminar bien el turno, todo junto en un mensaje; si el turno se corta (Detener o un error), queda frenado hasta Mandar ahora o lo próximo que se mande. Las fotos se guardan como las pegadas de la ventana; los mensajes van en texto, sin las fotos (se cuentan), las últimas 80 entradas.
+
+**Motivo:** Que los pasos se vean en vivo sin cambiar lo que reciben las apps de antes, y que lo puesto en cola salga aunque el celular se guarde en el bolsillo.
+
+**Consecuencias:** La cola del celular no se ve en la ventana de la PC (cada una tiene la suya) y se pierde al cerrar Iridium. Las conversaciones anteriores (el reloj de la maqueta) quedan para después: la pantalla dice «Lo anterior se lee en la PC». Si los avisos al celular (T-14) suman un canal propio, la conversación puede pasar a recibir avisos en vez de pedir.

@@ -5,6 +5,9 @@ import type {
   BorradorCelular,
   CitadoCelular,
   ComprobadoCelular,
+  ConversacionCelular,
+  EnColaCelular,
+  EntradaCelular,
   IdeaCelular,
   IdeasCelular,
   PasoAvanzado,
@@ -13,14 +16,18 @@ import type {
   ProyectoCelular,
   ProyectosCelular,
 } from '../../compartido/celular'
+import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import { type IdeasDeProyecto, nombreDeEnlace } from '../../compartido/ideas'
-import type {
-  ListaProyectos,
-  PendientesProyecto,
-  PendienteVista,
-  RenglonArranqueVista,
-  TarjetaProyecto,
-  VistaDeSitio,
+import {
+  type ConversacionProyecto,
+  type Entrada,
+  esDeCodex,
+  type ListaProyectos,
+  type PendientesProyecto,
+  type PendienteVista,
+  type RenglonArranqueVista,
+  type TarjetaProyecto,
+  type VistaDeSitio,
 } from '../../compartido/puente'
 import type { FichaApk } from '../core/apk-proyecto'
 import { idDeProyecto } from '../core/celular'
@@ -350,4 +357,107 @@ export function ideasCelular(r: IdeasDeProyecto): IdeasCelular {
     sitio: i.enlace ? nombreDeEnlace(i.enlace).sitio : null,
   }))
   return { ideas, sinFramework: false }
+}
+
+/**
+ * Una entrada de la conversación como la ve el celular (T-267); null, las que no se muestran ahí (el control de
+ * Iridium y el aviso de lo que llegó, que son de la PC). `ultima`: es la última y la IA trabaja (su paso, en vivo).
+ */
+export function entradaCelular(e: Entrada, ultima: boolean): EntradaCelular | null {
+  switch (e.tipo) {
+    case 'usuario': {
+      const adj = e.adjuntos ?? []
+      return {
+        tipo: 'yo',
+        id: e.id,
+        texto: e.texto,
+        cuando: e.cuando,
+        fotos: adj.filter((a) => a.tipo === 'foto').length,
+        archivos: adj.filter((a) => a.tipo !== 'foto').length,
+      }
+    }
+    case 'ia':
+      return { tipo: 'ia', id: e.id, texto: textoPlano(e.html), cuando: e.cuando }
+    case 'herramienta':
+      // Lo que dice mientras lo hace («Usando la consola») solo en el paso en vivo; terminado, lo que hizo.
+      return {
+        tipo: 'paso',
+        id: e.id,
+        accion: (ultima && e.ahora) || e.accion,
+        objeto: e.objeto,
+        vivo: ultima,
+      }
+    case 'aviso':
+      return { tipo: 'aviso', id: e.id, texto: e.texto, error: e.clase === 'error' }
+    case 'sin-sesion':
+      return {
+        tipo: 'aviso',
+        id: e.id,
+        texto: 'La IA no tiene la sesión iniciada en la PC: iníciala en Iridium y vuelve a mandarlo.',
+        error: true,
+      }
+    case 'uso-agotado':
+      return {
+        tipo: 'aviso',
+        id: e.id,
+        texto: e.libera
+          ? `Se terminó el uso${e.codex ? ' de Codex' : ''}: vuelve a las ${horaCorta(e.libera)}.`
+          : `Se terminó el uso${e.codex ? ' de Codex' : ''}.`,
+        error: true,
+      }
+    case 'preguntas':
+      return {
+        tipo: 'preguntas',
+        id: e.id,
+        preguntas: e.preguntas.map((q) => ({ codigo: q.codigo, pregunta: q.pregunta })),
+      }
+    default:
+      return null
+  }
+}
+
+/** «14:31», en la hora de la PC. */
+function horaCorta(ms: number): string {
+  const d = new Date(ms)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/**
+ * La conversación de un proyecto para el celular (T-267): cómo está (trabajando desde tu último mensaje, terminada o
+ * con error), las últimas entradas y lo que el celular dejó en cola.
+ */
+export function conversacionCelular(
+  proyecto: ProyectoCelular,
+  c: ConversacionProyecto,
+  cola: readonly EnColaCelular[],
+  colaFrenada: boolean,
+): ConversacionCelular {
+  const trabaja = c.ficha?.estado === 'trabajando'
+  const estado: ConversacionCelular['estado'] = trabaja
+    ? 'trabajando'
+    : c.ficha?.estado === 'error'
+      ? 'error'
+      : c.id === null && c.entradas.length === 0
+        ? 'nada'
+        : 'terminada'
+  const todas = c.entradas
+  const desde = Math.max(0, todas.length - ENTRADAS_CELULAR)
+  const entradas = todas
+    .slice(desde)
+    .map((e, i, xs) => entradaCelular(e, trabaja && i === xs.length - 1))
+    .filter((e): e is EntradaCelular => e !== null)
+  let ultimoTuyo: number | null = null
+  for (const e of todas) if (e.tipo === 'usuario' && e.cuando !== null) ultimoTuyo = e.cuando
+  return {
+    proyecto,
+    estado,
+    desde: trabaja ? ultimoTuyo : null,
+    modificada: c.modificada,
+    tokens: c.contexto?.usados ?? null,
+    quien: esDeCodex(c.id) ? 'Codex' : 'Claude',
+    entradas,
+    hayAnteriores: c.anteriores > 0 || desde > 0,
+    cola: [...cola],
+    colaFrenada: colaFrenada && cola.length > 0,
+  }
 }

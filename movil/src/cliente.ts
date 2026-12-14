@@ -7,9 +7,11 @@ import type {
   AppEnLaPc,
   AppsCelular,
   BandejaCelular,
+  ConversacionCelular,
   EventoCelular,
   IdeasCelular,
   MotivoEmparejar,
+  PedidoConversacion,
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
@@ -17,6 +19,7 @@ import type {
   ProyectoAbierto,
   ProyectosCelular,
   RespuestaEmparejar,
+  ResultadoConversacion,
   ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
@@ -281,6 +284,8 @@ async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: 
       return undefined
     }
     if (r.status === 401) throw new NoEmparejado()
+    // Lo que la PC no tiene (una Iridium de antes que no conoce el pedido, o un proyecto que ya no está).
+    if (r.status === 404) throw new Rechazado(404)
     if (!r.ok) throw new Error(`La PC contestó ${r.status}`)
     return (await r.json()) as T
   })
@@ -361,6 +366,25 @@ export async function pedirApps(v: Vinculo): Promise<AppsCelular | null> {
     return null
   }
 }
+/**
+ * La conversación de un proyecto (T-267); null si la Iridium de la PC todavía no la ofrece (o el proyecto ya no está).
+ */
+export async function pedirConversacion(v: Vinculo, id: string): Promise<ConversacionCelular | null> {
+  try {
+    return (await pedir<ConversacionCelular>(v, `/api/conversaciones/${encodeURIComponent(id)}`)).datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
+/** Escribirle a la IA, Continuar, Detener o la cola (T-267). Con fotos espera más, como una idea. */
+export const enviarConversacion = (v: Vinculo, id: string, p: PedidoConversacion) =>
+  enviar<ResultadoConversacion>(
+    v,
+    `/api/conversaciones/${encodeURIComponent(id)}`,
+    p,
+    p.fotos?.length ? ESPERA_FOTOS_MS : ESPERA_MS,
+  )
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
 

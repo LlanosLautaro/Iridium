@@ -1,6 +1,6 @@
 // Un proyecto (maqueta `movil-inicio` › un proyecto): Ahora (su hito o frente y el Próximo paso), Te esperan (sus
 // preguntas, que se abren para contestarlas, AN-I2) y Avanzó solo (lo que trabaja ahora y los pasos de hoy con su
-// hora). Arriba a la derecha, anotar una idea en este proyecto.
+// hora). Arriba a la derecha, anotar una idea en este proyecto; en Ahora, la Conversación con la IA (T-267).
 import type {
   PasoAvanzado,
   PreguntaCelular,
@@ -42,6 +42,7 @@ export function Proyecto({
   alReintentar,
   alAbrirPregunta,
   alAnotar,
+  alConversacion,
   esperando,
 }: {
   fila: ProyectoCelular
@@ -52,6 +53,8 @@ export function Proyecto({
   alReintentar: () => void
   alAbrirPregunta: (q: PreguntaCelular) => void
   alAnotar: () => void
+  /** Abre la conversación del proyecto (T-267). */
+  alConversacion: () => void
   /** Si una pregunta ya tiene su respuesta en espera, en el celular. */
   esperando: (codigo: string) => boolean
 }) {
@@ -77,6 +80,11 @@ export function Proyecto({
           {fila.detalle && <p>{fila.detalle}</p>}
           {abierto?.proximoPaso && <p className="gris">{abierto.proximoPaso}</p>}
           {!abierto && cargando && <p className="gris">Cargando…</p>}
+          <button type="button" className="boton secundario abrir-conv" onClick={alConversacion}>
+            <Icono nombre="comentar" />
+            Conversación
+            {(fila.trabajando ?? 0) > 0 && <span className="trabaja-conv">Trabajando</span>}
+          </button>
         </section>
         {abierto && (
           <section className="bloque">

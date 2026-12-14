@@ -1,0 +1,383 @@
+// La conversación de un proyecto (maqueta `movil-chat`, T-267): la misma de la PC, en vivo. Arriba, el proyecto y cómo
+// está (trabajando desde hace cuánto, o cuándo terminó y cuánto lleva); el hilo con tus mensajes a la derecha y lo de
+// la IA con sus pasos en una línea; abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
+// queda en cola hasta que termine. Terminó: Continuar con el cuadro vacío, Enviar con algo. Sin la PC no se escribe.
+import {
+  type ConversacionCelular,
+  type EntradaCelular,
+  MAXIMO_FOTOS,
+  type ProyectoCelular,
+} from '@iridium/src/compartido/celular'
+import { Icono } from '@iridium/src/renderer/ui/Icono'
+import { useEffect, useRef, useState } from 'react'
+import { horaDe } from '../celular'
+import { achicarFoto, type FotoLista } from '../fotos'
+import { SinPc } from './SinPc'
+
+/** «42 mil tokens», «900 tokens». */
+export function textoTokens(n: number): string {
+  return n >= 1000 ? `${Math.round(n / 1000)} mil tokens` : `${n} tokens`
+}
+
+/** La línea de debajo del nombre: trabajando desde cuándo, o cuándo terminó. */
+export function lineaDeEstado(c: ConversacionCelular, ahora = Date.now()): string {
+  if (c.estado === 'trabajando') {
+    if (c.desde === null) return 'Trabajando'
+    const min = Math.max(0, Math.floor((ahora - c.desde) / 60_000))
+    return min < 1 ? 'Trabajando · recién' : `Trabajando · ${min} min`
+  }
+  if (c.estado === 'nada') return 'Todavía sin conversación'
+  const cuando = c.modificada !== null ? ` a las ${horaDe(c.modificada, ahora)}` : ''
+  const base = c.estado === 'error' ? `Se cortó${cuando}` : `Terminó${cuando}`
+  return c.tokens ? `${base} · ${textoTokens(c.tokens)}` : base
+}
+
+/** Las entradas en bloques: cada mensaje tuyo solo y lo de la IA (texto y pasos) junto, como en la PC. */
+export function enBloques(entradas: EntradaCelular[]): EntradaCelular[][] {
+  const bloques: EntradaCelular[][] = []
+  for (const e of entradas) {
+    const ultimo = bloques.at(-1)
+    const deLaIa = e.tipo !== 'yo'
+    if (deLaIa && ultimo && ultimo[0]?.tipo !== 'yo') ultimo.push(e)
+    else bloques.push([e])
+  }
+  return bloques
+}
+
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+
+function DeLaIa({ e, enVivo }: { e: EntradaCelular; enVivo: boolean }) {
+  switch (e.tipo) {
+    case 'ia':
+      return <p className="texto-ia">{e.texto}</p>
+    case 'paso':
+      return (
+        <span className={e.vivo && enVivo ? 'paso vivo' : 'paso'}>
+          <span className="que-paso">{e.accion}</span>
+          {e.objeto && <code>{e.objeto}</code>}
+        </span>
+      )
+    case 'aviso':
+      return <p className={e.error ? 'aviso-conv error' : 'aviso-conv'}>{e.texto}</p>
+    case 'preguntas':
+      return (
+        <ul className="dejo">
+          {e.preguntas.map((q) => (
+            <li key={q.codigo}>
+              Te dejó <b>{q.codigo}</b> — {q.pregunta}
+            </li>
+          ))}
+        </ul>
+      )
+    default:
+      return null
+  }
+}
+
+export function Conversacion({
+  fila,
+  datos,
+  sinPc,
+  cargando,
+  enviando,
+  error,
+  alVolver,
+  alReintentar,
+  alEnviar,
+  alDetener,
+  alSacar,
+  alMandarCola,
+}: {
+  fila: ProyectoCelular
+  /** null mientras llega la primera vez; `vieja`, la Iridium de la PC todavía no ofrece la conversación. */
+  datos: ConversacionCelular | null | 'vieja'
+  sinPc: number | null
+  cargando: boolean
+  /** Algo se está mandando a la PC: los botones esperan. */
+  enviando: boolean
+  /** Lo que no salió la última vez, para decirlo arriba del cuadro. */
+  error: string | null
+  alVolver: () => void
+  alReintentar: () => void
+  /** Devuelve si salió: entonces se vacía el cuadro. */
+  alEnviar: (texto: string, fotos: FotoLista[]) => Promise<boolean>
+  alDetener: () => void
+  alSacar: (id: string) => void
+  alMandarCola: () => void
+}) {
+  const [texto, setTexto] = useState('')
+  const [fotos, setFotos] = useState<FotoLista[]>([])
+  const [achicando, setAchicando] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [, setTic] = useState(0)
+  const camara = useRef<HTMLInputElement>(null)
+  const galeria = useRef<HTMLInputElement>(null)
+  const hilo = useRef<HTMLDivElement>(null)
+  const c = datos === 'vieja' ? null : datos
+  const ultima = c?.entradas.at(-1)?.id ?? null
+
+  // Al llegar algo nuevo, el hilo baja hasta lo último.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: baja con cada entrada nueva.
+  useEffect(() => {
+    const h = hilo.current
+    if (h) h.scrollTop = h.scrollHeight
+  }, [ultima, c?.entradas.length])
+
+  // «Trabajando · 3 min» se pone al día solo.
+  useEffect(() => {
+    if (c?.estado !== 'trabajando') return
+    const reloj = setInterval(() => setTic((n) => n + 1), 30_000)
+    return () => clearInterval(reloj)
+  }, [c?.estado])
+
+  const sumar = async (lista: FileList | null) => {
+    if (!lista?.length) return
+    setAchicando(true)
+    setAviso(null)
+    const nuevas: FotoLista[] = []
+    let malas = 0
+    for (const a of Array.from(lista)) {
+      const f = await achicarFoto(a)
+      if (f) nuevas.push(f)
+      else malas++
+    }
+    setFotos((ya) => {
+      const todas = [...ya, ...nuevas]
+      if (todas.length > MAXIMO_FOTOS) setAviso(`Van hasta ${MAXIMO_FOTOS} fotos por mensaje.`)
+      return todas.slice(0, MAXIMO_FOTOS)
+    })
+    if (malas)
+      setAviso(malas === 1 ? 'Una de las fotos no se pudo abrir.' : `${malas} fotos no se pudieron abrir.`)
+    setAchicando(false)
+  }
+
+  const apagado = sinPc !== null || !c
+  const trabaja = c?.estado === 'trabajando'
+  // Sin la PC, lo que se ve es de antes: nada late.
+  const enVivo = trabaja && sinPc === null
+  const hayAlgo = texto.trim() !== '' || fotos.length > 0
+  const mandar = async () => {
+    if (await alEnviar(texto, fotos)) {
+      setTexto('')
+      setFotos([])
+      setAviso(null)
+    }
+  }
+  const linea = !c
+    ? datos === 'vieja'
+      ? ''
+      : 'Cargando…'
+    : trabaja && sinPc !== null
+      ? 'Trabajaba la última vez que la viste'
+      : lineaDeEstado(c)
+
+  return (
+    <div className="pantalla">
+      <header className="cab-cel">
+        <button type="button" className="boton solo-icono volver" aria-label="Volver" onClick={alVolver}>
+          <Icono nombre="izquierda" />
+        </button>
+        <span className="nombre-conv">
+          <b>{fila.nombre}</b>
+          {linea && <span className={enVivo ? 'vivo' : undefined}>{linea}</span>}
+        </span>
+      </header>
+      {sinPc !== null && (
+        <div className="aviso-cel">
+          <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />
+        </div>
+      )}
+      <div className="hilo" ref={hilo}>
+        {datos === 'vieja' && (
+          <p className="gris vacio-conv">
+            La Iridium de tu PC todavía no muestra la conversación en el celular. Actualízala en la PC (abajo
+            a la izquierda, Actualizar) y vuelve a abrir esta pantalla.
+          </p>
+        )}
+        {c?.estado === 'nada' && (
+          <p className="gris vacio-conv">
+            Este proyecto todavía no tiene conversación. Continuar la empieza.
+          </p>
+        )}
+        {c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
+        {c &&
+          enBloques(c.entradas).map((b) => {
+            const primera = b[0]
+            if (!primera) return null
+            if (primera.tipo === 'yo')
+              return (
+                <div key={primera.id} className="mensaje-yo">
+                  {primera.fotos + primera.archivos > 0 && (
+                    <span className="adjuntos-yo">
+                      <Icono nombre={primera.fotos ? 'imagen' : 'clip'} />
+                      {[
+                        primera.fotos ? plural(primera.fotos, 'foto', 'fotos') : '',
+                        primera.archivos ? plural(primera.archivos, 'archivo', 'archivos') : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  )}
+                  {primera.texto && <p>{primera.texto}</p>}
+                </div>
+              )
+            return (
+              <div key={primera.id} className="mensaje-ia">
+                <div className="quien">{c.quien}</div>
+                {b.map((e) => (
+                  <DeLaIa key={e.id} e={e} enVivo={enVivo} />
+                ))}
+              </div>
+            )
+          })}
+      </div>
+      {c && c.cola.length > 0 && (
+        <div className="cola-cel">
+          {c.cola.map((m) => (
+            <div key={m.id} className="cola">
+              <Icono nombre="reloj" />
+              <span>
+                {c.colaFrenada ? 'No salió' : 'En cola'}: «{m.texto || plural(m.fotos, 'foto', 'fotos')}»
+              </span>
+              <button
+                type="button"
+                className="boton sin-fondo chico"
+                disabled={enviando || apagado}
+                onClick={() => alSacar(m.id)}
+              >
+                Sacar
+              </button>
+            </div>
+          ))}
+          {c.colaFrenada && !trabaja && (
+            <div className="cola">
+              <span className="gris">
+                El turno se cortó antes de que saliera: sale también con lo próximo que mandes.
+              </span>
+              <button
+                type="button"
+                className="boton secundario chico"
+                disabled={enviando || apagado}
+                onClick={alMandarCola}
+              >
+                Mandar ahora
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {(error || aviso) && <p className="nota-conv">{error ?? aviso}</p>}
+      <div className={apagado ? 'compositor apagado' : 'compositor'}>
+        {fotos.length > 0 && (
+          <div className="fotos">
+            {fotos.map((f, i) => (
+              <span key={f.vista.slice(-40) + String(i)} className="foto">
+                <img src={f.vista} alt={`Foto ${i + 1}`} />
+                <button
+                  type="button"
+                  className="quitar"
+                  aria-label="Sacar la foto"
+                  onClick={() => setFotos((ya) => ya.filter((_, j) => j !== i))}
+                >
+                  <Icono nombre="x" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        <textarea
+          rows={1}
+          aria-label="Mensaje para la IA"
+          placeholder={
+            sinPc !== null
+              ? 'Sin la PC no se le puede escribir'
+              : datos === 'vieja'
+                ? 'Actualiza Iridium en la PC para escribirle'
+                : trabaja
+                  ? 'Para cuando termine…'
+                  : 'Escríbele a la IA, o Continuar'
+          }
+          disabled={apagado}
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+        <div className="pie-comp">
+          {!apagado && (
+            <>
+              <button
+                type="button"
+                className="boton solo-icono"
+                aria-label="Sacar una foto"
+                disabled={achicando || fotos.length >= MAXIMO_FOTOS}
+                onClick={() => camara.current?.click()}
+              >
+                <Icono nombre="camara" />
+              </button>
+              <button
+                type="button"
+                className="boton solo-icono"
+                aria-label="Elegir una imagen"
+                disabled={achicando || fotos.length >= MAXIMO_FOTOS}
+                onClick={() => galeria.current?.click()}
+              >
+                <Icono nombre="imagen" />
+              </button>
+            </>
+          )}
+          {trabaja && !hayAlgo && !apagado ? (
+            <button type="button" className="boton enviar" disabled={enviando || apagado} onClick={alDetener}>
+              Detener
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="boton principal enviar"
+              disabled={enviando || achicando || apagado}
+              onClick={() => void mandar()}
+            >
+              {apagado ? (
+                'Continuar'
+              ) : trabaja ? (
+                <>
+                  <Icono nombre="reloj" />
+                  Poner en cola
+                </>
+              ) : hayAlgo ? (
+                <>
+                  <Icono nombre="enviar" />
+                  Enviar
+                </>
+              ) : (
+                'Continuar'
+              )}
+            </button>
+          )}
+        </div>
+        <input
+          ref={camara}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          aria-label="Sacar una foto"
+          onChange={(e) => {
+            void sumar(e.target.files)
+            e.target.value = ''
+          }}
+        />
+        <input
+          ref={galeria}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-label="Elegir fotos"
+          onChange={(e) => {
+            void sumar(e.target.files)
+            e.target.value = ''
+          }}
+        />
+      </div>
+    </div>
+  )
+}

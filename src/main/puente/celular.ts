@@ -7,16 +7,22 @@
 // recibe «no emparejado» y vuelve a Emparejar, en vez de creer que la PC está apagada.
 import { randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
+import { type AdjuntoPedido, MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type {
   AppDeProyecto,
   BorradorCelular,
   CelularEmparejado,
+  ConversacionCelular,
+  EnColaCelular,
   EstadoCelular,
   EventoCelular,
+  FotoCelular,
   PcEncontrada,
+  PedidoConversacion,
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
+  ResultadoConversacion,
   ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
@@ -24,8 +30,11 @@ import type {
 } from '../../compartido/celular'
 import type { IdeasDeProyecto, ResultadoIdea } from '../../compartido/ideas'
 import type {
+  CambioConversacion,
+  ConversacionProyecto,
   ListaProyectos,
   PedidoResponder,
+  PedidoSeguir,
   PendientesProyecto,
   ResultadoResponder,
   TarjetaProyecto,
@@ -34,11 +43,13 @@ import type {
 import {
   type AvanceParaCelular,
   appDeProyecto,
+  conversacionCelular,
   ideasCelular,
   ordenBandeja,
   preguntaEntera,
   preguntasEnteras,
   proyectoAbierto,
+  proyectoCelular,
   proyectosCelular,
   SIN_AVANCE,
   sitiosDePreguntas,
@@ -158,11 +169,62 @@ export interface DependenciasCelular {
    * guardada. Sin esto, el celular muestra la dirección.
    */
   sitio?: (url: string) => Promise<VistaDeSitio>
+  /**
+   * La conversación de cada proyecto, la misma de la ventana (T-267). Sin esto, el celular no la ve ni le escribe.
+   */
+  conversacion?: ConversacionParaCelular
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
   reloj?: () => number
   azar?: (n: number) => Uint8Array
+}
+
+/** Lo que el celular usa de las conversaciones de la PC (`app/conversacion.ts`) y de sus fotos pegadas. */
+export interface ConversacionParaCelular {
+  abrir: (ruta: string) => Promise<ConversacionProyecto>
+  seguir: (ruta: string, p: PedidoSeguir) => Promise<void>
+  detener: (ruta: string) => Promise<void>
+  /** Guarda una foto del celular como una pegada en la ventana: su ruta, o null si no es una imagen. */
+  foto: (f: FotoCelular) => Promise<string | null>
+}
+
+/** Un mensaje del celular en cola, con sus fotos ya guardadas en la PC. */
+interface MensajeEnCola {
+  id: string
+  texto: string
+  fotos: string[]
+}
+
+/** La cola del celular en un proyecto (T-267): lo escrito con la IA trabajando, que sale solo cuando termina. */
+interface ColaDeProyecto {
+  mensajes: MensajeEnCola[]
+  /** El turno se cortó (Detener o un error): lo de la cola espera que lo mandes o lo saques. */
+  frenada: boolean
+}
+
+/** Cómo terminó un turno, por lo que avisó la conversación; null si el cambio no lo termina. */
+export function finDelTurno(
+  trabajaba: boolean,
+  c: Pick<CambioConversacion, 'ficha' | 'entradas'>,
+): 'ok' | 'cortado' | null {
+  if (!trabajaba || c.ficha?.estado === 'trabajando') return null
+  if (c.ficha?.estado === 'error') return 'cortado'
+  if (c.entradas.some((e) => e.tipo === 'aviso' && e.clase === 'detenida')) return 'cortado'
+  return 'ok'
+}
+
+/** Varios mensajes de la cola en uno: los textos separados por una línea en blanco y todas las fotos (hasta el tope). */
+export function juntarCola(mensajes: readonly MensajeEnCola[]): PedidoSeguir {
+  const texto = mensajes
+    .map((m) => m.texto.trim())
+    .filter(Boolean)
+    .join('\n\n')
+  const adjuntos: AdjuntoPedido[] = mensajes
+    .flatMap((m) => m.fotos)
+    .slice(0, MAX_ADJUNTOS)
+    .map((ruta) => ({ tipo: 'foto', ruta }))
+  return { ...(texto ? { texto } : {}), ...(adjuntos.length ? { adjuntos } : {}) }
 }
 
 /** Los módulos del QR, fila por fila (true, oscuro). */
@@ -221,6 +283,10 @@ export class Celular {
   private quitado = false
   /** Los últimos envíos (respuestas e ideas) por su identificador, con lo que se contestó. */
   private readonly hechos = new Map<string, Promise<unknown>>()
+  /** Lo que el celular dejó en cola en cada proyecto (T-267), por su ruta; se pierde al cerrar Iridium. */
+  private readonly colas = new Map<string, ColaDeProyecto>()
+  /** Los proyectos cuya IA trabajaba en el último cambio de su conversación: así se sabe cuándo termina el turno. */
+  private readonly trabajan = new Set<string>()
   /** Los íconos ya achicados, por proyecto: se rehacen solo si cambia el de la ficha. */
   private readonly iconos = new Map<string, { de: string; chico: string | null }>()
   private readonly reloj: () => number
@@ -590,6 +656,142 @@ export class Celular {
     return { tipo: 'anotada', codigo: r.codigo }
   }
 
+  /** La conversación de un proyecto para el celular (T-267); null si el proyecto no está o la PC no la ofrece. */
+  private async conversacion(id: string): Promise<ConversacionCelular | null> {
+    const conv = this.d.conversacion
+    const t = conv ? await this.tarjeta(id) : null
+    if (!conv || !t) return null
+    return this.armarConversacion(t, await conv.abrir(t.ruta))
+  }
+
+  private async armarConversacion(t: TarjetaProyecto, c: ConversacionProyecto): Promise<ConversacionCelular> {
+    const cola = this.colas.get(t.ruta)
+    const vista: EnColaCelular[] = (cola?.mensajes ?? []).map((m) => ({
+      id: m.id,
+      texto: m.texto,
+      fotos: m.fotos.length,
+    }))
+    return conversacionCelular(
+      proyectoCelular(t, await this.avance(), this.icono),
+      c,
+      vista,
+      cola?.frenada ?? false,
+    )
+  }
+
+  /** Mandar, Continuar, Detener o la cola, desde el celular (T-267). */
+  private async conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null> {
+    const conv = this.d.conversacion
+    const t = conv ? await this.tarjeta(id) : null
+    if (!conv) return { tipo: 'no', motivo: 'error', mensaje: 'esta Iridium no ofrece la conversación' }
+    if (!t) return null
+    try {
+      const ruta = t.ruta
+      const antes = await conv.abrir(ruta)
+      const trabaja = antes.ficha?.estado === 'trabajando'
+      switch (p.accion) {
+        case 'detener':
+          if (trabaja) {
+            await conv.detener(ruta)
+            this.d.registrar(`Celular: detuvo a la IA en ${t.nombre}`)
+          }
+          break
+        case 'sacar': {
+          const cola = this.colas.get(ruta)
+          if (cola) {
+            cola.mensajes = cola.mensajes.filter((m) => m.id !== p.cola)
+            if (cola.mensajes.length === 0) this.colas.delete(ruta)
+          }
+          break
+        }
+        case 'mandar-cola':
+          if (!trabaja) await this.mandarCola(ruta, t.nombre)
+          break
+        case 'enviar': {
+          const fotos: string[] = []
+          for (const f of p.fotos ?? []) {
+            const guardada = await conv.foto(f)
+            if (!guardada)
+              return { tipo: 'no', motivo: 'error', mensaje: 'una de las fotos no es una imagen' }
+            fotos.push(guardada)
+          }
+          const mensaje: MensajeEnCola = { id: p.pedido, texto: p.texto?.trim() ?? '', fotos }
+          if (trabaja) {
+            // Con la IA trabajando, no se mete en su turno: espera a que termine, como «Poner en cola» de la PC.
+            if (!mensaje.texto && fotos.length === 0) break
+            const cola = this.colas.get(ruta) ?? { mensajes: [], frenada: false }
+            cola.mensajes.push(mensaje)
+            this.colas.set(ruta, cola)
+            this.trabajan.add(ruta)
+            this.d.registrar(`Celular: un mensaje en cola para ${t.nombre}`)
+            break
+          }
+          // Lo que quedó en cola de un turno cortado sale junto con lo nuevo, antes.
+          const previos = this.colas.get(ruta)?.mensajes ?? []
+          this.colas.delete(ruta)
+          await conv.seguir(ruta, juntarCola([...previos, mensaje]))
+          this.trabajan.add(ruta)
+          this.d.registrar(
+            `Celular: ${mensaje.texto || fotos.length || previos.length ? 'le escribió' : 'Continuar'} a la IA en ${t.nombre}`,
+          )
+          break
+        }
+      }
+      return { tipo: 'hecho', conversacion: await this.armarConversacion(t, await conv.abrir(ruta)) }
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : String(e)
+      this.d.registrar(`Celular: no se pudo ${p.accion} en la conversación de ${t.nombre}: ${mensaje}`)
+      return { tipo: 'no', motivo: 'error', mensaje }
+    }
+  }
+
+  /** Manda lo que quedó en la cola del celular en un proyecto, todo junto en un mensaje. */
+  private async mandarCola(ruta: string, nombre: string): Promise<void> {
+    const conv = this.d.conversacion
+    const cola = this.colas.get(ruta)
+    if (!conv || !cola || cola.mensajes.length === 0) return
+    this.colas.delete(ruta)
+    try {
+      await conv.seguir(ruta, juntarCola(cola.mensajes))
+      this.trabajan.add(ruta)
+      this.d.registrar(`Celular: salió lo de la cola en ${nombre}`)
+    } catch (e) {
+      // No salió: vuelve a la cola, frenada, para mandarlo o sacarlo desde el celular.
+      this.colas.set(ruta, { mensajes: cola.mensajes, frenada: true })
+      this.d.registrar(
+        `Celular: no salió lo de la cola en ${nombre}: ${e instanceof Error ? e.message : String(e)}`,
+      )
+    }
+  }
+
+  /**
+   * Cambió la conversación de un proyecto (lo llama quien arma Iridium con cada cambio de la ventana): si terminó el
+   * turno bien, sale lo que el celular dejó en cola; si se cortó (Detener o un error), queda frenado.
+   */
+  alCambioConversacion(c: CambioConversacion): void {
+    const trabajaba = this.trabajan.has(c.ruta)
+    if (c.ficha?.estado === 'trabajando') {
+      this.trabajan.add(c.ruta)
+      return
+    }
+    const fin = finDelTurno(trabajaba, c)
+    if (fin === null) return
+    this.trabajan.delete(c.ruta)
+    const cola = this.colas.get(c.ruta)
+    if (!cola || cola.mensajes.length === 0) return
+    if (fin === 'cortado') {
+      cola.frenada = true
+      return
+    }
+    if (cola.frenada) return
+    void this.tarjetaDeRuta(c.ruta).then((t) => this.mandarCola(c.ruta, t?.nombre ?? 'un proyecto'))
+  }
+
+  private async tarjetaDeRuta(ruta: string): Promise<TarjetaProyecto | null> {
+    const lista = await this.d.proyectos().catch(() => null)
+    return (lista?.tipo === 'lista' && lista.proyectos.find((x) => x.ruta === ruta)) || null
+  }
+
   /** Cuándo llegó cada error de la app en la última hora (T-226). */
   private errores: number[] = []
 
@@ -698,6 +900,8 @@ export class Celular {
         return t ? ideasCelular(await this.d.ideas(t.ruta)) : null
       },
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
+      conversacion: (id) => this.conversacion(id),
+      conversar: (id, p) => this.unaVez(p.pedido, () => this.conversar(id, p)),
       errorDeLaApp: (p) => this.unaVez(p.pedido, () => this.errorDeLaApp(p)),
       registrar: (t) => this.d.registrar(t),
     }

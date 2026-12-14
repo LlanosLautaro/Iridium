@@ -11,7 +11,9 @@ import type {
   AppsCelular,
   BandejaCelular,
   BorradorCelular,
+  ConversacionCelular,
   IdeasCelular,
+  PedidoConversacion,
   PreguntaCelular,
   PreguntaEntera,
   ProyectoAbierto,
@@ -22,16 +24,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
 import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
 import {
+  enviarConversacion,
   escucharCambios,
   NoEmparejado,
   nuevoIdPedido,
   pedirApp,
   pedirApps,
   pedirBandeja,
+  pedirConversacion,
   pedirIdeas,
   pedirPregunta,
   pedirProyecto,
   pedirProyectos,
+  Rechazado,
   SinPc,
   type Vinculo,
 } from './cliente'
@@ -54,6 +59,7 @@ import { Anotar } from './pantallas/Anotar'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { Bandeja } from './pantallas/Bandeja'
+import { Conversacion } from './pantallas/Conversacion'
 import { Emparejar } from './pantallas/Emparejar'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
 import { Pregunta } from './pantallas/Pregunta'
@@ -67,6 +73,13 @@ type Capa =
   | { tipo: 'proyecto'; fila: ProyectoCelular; datos: ProyectoAbierto | null }
   | { tipo: 'pregunta'; q: PreguntaEntera }
   | { tipo: 'anotar'; lugar: string }
+  /** La conversación de un proyecto (T-267); `vieja`, la Iridium de la PC todavía no la ofrece. */
+  | { tipo: 'conversacion'; fila: ProyectoCelular; datos: ConversacionCelular | null | 'vieja' }
+
+/** Cada cuánto se pide la conversación abierta: seguido mientras la IA trabaja, menos sin la PC. */
+const RITMO_TRABAJANDO_MS = 2000
+const RITMO_QUIETA_MS = 6000
+const RITMO_SIN_PC_MS = 15_000
 
 /** El título de una idea, como lo arma la PC: la primera línea escrita. */
 const tituloDe = (texto: string) => texto.trim().split('\n')[0]?.trim() || 'Imagen pegada'
@@ -87,6 +100,11 @@ export function App() {
   const [sinPc, setSinPc] = useState<number | null>(null)
   const [cargando, setCargando] = useState(false)
   const [act, setAct] = useState<EstadoActualizacion>({ tipo: 'nada' })
+  /** La conversación abierta (T-267): algo se está mandando y lo que no salió. */
+  const [enviandoConv, setEnviandoConv] = useState(false)
+  const [errorConv, setErrorConv] = useState<string | null>(null)
+  /** Sube con cada envío a la conversación: vuelve a pedirla enseguida, con el ritmo de lo que quedó. */
+  const [vueltaConv, setVueltaConv] = useState(0)
   const actAhora = useRef(act)
   actAhora.current = act
   /** Apps (T-236): las de tus proyectos (`vieja` si la PC no las ofrece), qué hay instalado y lo que se baja. */
@@ -336,6 +354,96 @@ export function App() {
     }
   }
 
+  /** Pone lo que llegó de la conversación de un proyecto en su capa (y su fila, por si cambió el nombre). */
+  const ponerConversacion = useCallback((id: string, datos: ConversacionCelular | 'vieja') => {
+    setCapas((cs) =>
+      cs.map((x) =>
+        x.tipo === 'conversacion' && x.fila.id === id
+          ? { ...x, datos, fila: datos === 'vieja' ? x.fila : datos.proyecto }
+          : x,
+      ),
+    )
+  }, [])
+
+  /** Pide la conversación y la pone; devuelve cuándo volver a pedirla. */
+  const traerConversacion = useCallback(
+    async (v: Vinculo, id: string): Promise<number> => {
+      try {
+        const c = await pedirConversacion(v, id)
+        ponerConversacion(id, c ?? 'vieja')
+        setSinPc(null)
+        if (c) void guardarVisto(`conversacion:${id}`, c)
+        return c?.estado === 'trabajando' ? RITMO_TRABAJANDO_MS : RITMO_QUIETA_MS
+      } catch (e) {
+        if (e instanceof NoEmparejado) await quitado()
+        else {
+          if (!(e instanceof SinPc)) void contarError('traer la conversación', e)
+          const visto = await leerVisto<ConversacionCelular>(`conversacion:${id}`)
+          setSinPc(visto?.hora ?? 0)
+        }
+        return RITMO_SIN_PC_MS
+      }
+    },
+    [ponerConversacion, quitado],
+  )
+
+  const abrirConversacion = async (fila: ProyectoCelular) => {
+    const visto = await leerVisto<ConversacionCelular>(`conversacion:${fila.id}`)
+    setErrorConv(null)
+    abrirCapa({ tipo: 'conversacion', fila, datos: visto?.datos ?? null })
+  }
+
+  // La conversación abierta se pide seguido mientras se ve: cada 2 s si la IA trabaja (sus pasos, en vivo).
+  const convAbierta = arriba?.tipo === 'conversacion' ? arriba.fila.id : null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a empezar al emparejar de nuevo.
+  useEffect(() => {
+    const v = ultimoVinculo.current
+    if (!convAbierta || !v) return
+    let vivo = true
+    let reloj: ReturnType<typeof setTimeout> | undefined
+    let ritmo = RITMO_QUIETA_MS
+    const una = async () => {
+      if (document.visibilityState === 'visible') ritmo = await traerConversacion(v, convAbierta)
+      if (vivo) reloj = setTimeout(() => void una(), ritmo)
+    }
+    void una()
+    return () => {
+      vivo = false
+      clearTimeout(reloj)
+    }
+  }, [convAbierta, clave, traerConversacion, vueltaConv])
+
+  /** Manda algo a la conversación; devuelve si salió. */
+  const conversar = async (id: string, p: Omit<PedidoConversacion, 'pedido'>): Promise<boolean> => {
+    if (!vinculo) return false
+    setEnviandoConv(true)
+    setErrorConv(null)
+    try {
+      const r = await enviarConversacion(vinculo, id, { pedido: nuevoIdPedido(), ...p })
+      if (r.tipo === 'no') {
+        setErrorConv(`No salió: ${r.mensaje}.`)
+        return false
+      }
+      ponerConversacion(id, r.conversacion)
+      setSinPc(null)
+      setVueltaConv((n) => n + 1)
+      return true
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else if (e instanceof SinPc) {
+        setErrorConv('Tu PC no responde: no salió. Prueba de nuevo cuando vuelva.')
+        setSinPc((s) => s ?? 0)
+      } else if (e instanceof Rechazado && e.estado === 404) ponerConversacion(id, 'vieja')
+      else {
+        void contarError('escribirle a la IA', e)
+        setErrorConv('No salió: algo falló. Prueba de nuevo.')
+      }
+      return false
+    } finally {
+      setEnviandoConv(false)
+    }
+  }
+
   const abrirPregunta = async (proyectoId: string, q: PreguntaCelular) => {
     const entera = bandeja?.find((x) => x.proyecto.id === proyectoId && x.codigo === q.codigo)
     if (entera) return abrirCapa({ tipo: 'pregunta', q: entera })
@@ -543,6 +651,31 @@ export function App() {
         alGuardar={(l, t, f) => void anotar(l, t, f)}
       />
     )
+  if (arriba?.tipo === 'conversacion') {
+    const id = arriba.fila.id
+    return (
+      <Conversacion
+        fila={arriba.fila}
+        datos={arriba.datos}
+        sinPc={sinPc}
+        cargando={cargando}
+        enviando={enviandoConv}
+        error={errorConv}
+        alVolver={volver}
+        alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
+        alEnviar={(texto, fotos) =>
+          conversar(id, {
+            accion: 'enviar',
+            texto,
+            ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
+          })
+        }
+        alDetener={() => void conversar(id, { accion: 'detener' })}
+        alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
+        alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
+      />
+    )
+  }
   if (arriba?.tipo === 'proyecto')
     return (
       <Proyecto
@@ -554,6 +687,7 @@ export function App() {
         alReintentar={reintentar}
         alAbrirPregunta={(q) => void abrirPregunta(arriba.fila.id, q)}
         alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: arriba.fila.id })}
+        alConversacion={() => void abrirConversacion(arriba.fila)}
         esperando={(codigo) => enCola(arriba.fila.id, codigo)}
       />
     )

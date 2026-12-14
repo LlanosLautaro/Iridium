@@ -22,6 +22,7 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 | Q-475 | 6 | 1 | la pastilla «demo» cortada (T-269) | — (cerrada) |
 | Q-463 | 3 | 0 | — | — (cerrada) |
 | Q-476, Q-478, Q-481, Q-492, Q-493, Q-501, Q-503 | 26 | 0 | — | Q-476: tu celular; Q-492 y Q-501: tu juicio; Q-503: tu cuenta; las otras, cerradas |
+| AN-I6 | 7 de 8 (los 8, en la segunda vuelta) | 1 (y dos detalles) | «Trabajando» del botón Conversación en celeste, no en verde; el cuadro con una Iridium vieja invitaba a escribir; tras mandar algo, hasta 6 s para ver lo siguiente | tu celular y si se lee cómodo |
 
 - **9 fallas encontradas antes de que te llegaran**, todas arregladas en el mismo turno y vueltas a mirar. Dos eran serias: la de privacidad del APK y la de Publicar que no terminaba nunca con un instalador de verdad; ninguna la habían visto las pruebas automáticas.
 - **De qué tipo:** 4 de funcionamiento (el APK sin repaso, el instalador, la cuenta de la papelera, la consola de Codex) y 5 de lo que se ve o se entiende (la pastilla cortada, el selector, el rótulo, el `[-]` escrito, el nombre de la dirección). El evaluador de hoy, con una sola lente, ya ve cosas de UI/UX porque mira capturas: la lente de UI/UX tiene con qué empezar.
@@ -47,6 +48,7 @@ Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas
 | Cuatro pruebas con la regla nueva (D-348), con el Claude de verdad | 188 mil tokens en 23 min | unos 47 mil y 6 min |
 | T-264, con el Codex de verdad | 88 mil tokens en 6 min | 88 mil |
 | Segunda vuelta de Q-466 | 13 mil tokens en 3 min | — |
+| AN-I6 (la conversación en el celular, con la Iridium de verdad y el motor falso) | 121 mil tokens en 8 min · 75 mil en 3 min (segunda vuelta) | 196 mil |
 | PR-I4, PR-I5, T-256, T-257, T-260 | sin medir (anteriores al `**Gasto:**`) | — |
 
 - En total, **540 mil tokens en 61 minutos** para 13 pruebas o iteraciones: **unos 40 mil tokens por pasada**. Las que usan la IA de verdad (Claude o Codex) cuestan más, y la segunda vuelta de lo que falló es barata.
