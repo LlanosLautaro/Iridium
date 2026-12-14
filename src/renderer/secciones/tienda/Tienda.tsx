@@ -20,7 +20,7 @@ import { usarEstado } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
-import { PasarCaptura } from '../../ui/PasarCaptura'
+import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
 import { CuadroSacar, ponerAlDia } from './Publicar'
 
@@ -298,7 +298,7 @@ function CapturaGrande({
   }, [capturas.length, cerrar])
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
-    <div className="velo" onClick={(e) => e.target === e.currentTarget && cerrar(i)}>
+    <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar(i)}>
       <figure
         className="captura-grande"
         role="dialog"

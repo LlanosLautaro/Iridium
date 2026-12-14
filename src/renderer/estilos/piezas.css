@@ -473,7 +473,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .tira-capturas .captura:hover .quitar, .tira-capturas .captura .quitar:focus-visible { opacity: 1; }
 .tira-capturas .captura .quitar .ic { width: 14px; height: 14px; }
 .captura-grande { position: relative; margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--esp-3); max-width: 90vw; animation: entra-cuadro var(--dur-entrada) var(--sale); }
-.captura-grande .imagen { max-width: 90vw; max-height: 80vh; aspect-ratio: 16 / 10; width: min(90vw, 1100px); overflow: hidden; border-radius: var(--radio-tarjeta); background: var(--tarjeta); box-shadow: var(--sombra-ventana); }
+.captura-grande .imagen { max-width: 90vw; max-height: 80vh; aspect-ratio: 16 / 10; width: min(90vw, 1100px); overflow: hidden; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-tarjeta); background: var(--tarjeta); box-shadow: var(--sombra-ventana); }
 .captura-grande .imagen img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .captura-grande .pasar-captura { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: var(--alto-control); height: var(--alto-control); border: 0; border-radius: 50%; background: var(--elevado); box-shadow: var(--sombra-menu); color: var(--texto); cursor: pointer; transition: opacity var(--dur-hover) var(--sale); }
 .captura-grande .pasar-captura.anterior { left: var(--esp-3); }
@@ -555,7 +555,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
    Para qué: lo que ya comprobó el evaluador aparte (otra IA que no hizo el trabajo, D-341) antes de dejar una prueba, en
    su tarjeta debajo de lo citado: arriba quién lo comprobó, cuántos criterios andan y «Ver el informe»; cada criterio
    en un renglón con su marca (✓ anda, ✕ falla, con su porqué en gris; con captura, el ícono que la abre) y sus capturas
-   en un mosaico chico, como un álbum en un chat (R-202): hasta cuatro, la última con «+N», que un clic agranda. No para las casillas del usuario, que siguen en el formulario.
+   en un mosaico chico, como un álbum en un chat (R-202): hasta cuatro, cada una con su borde para que no se mezcle con el negro (R-208), la última con «+N», que un clic agranda (un clic fuera de la imagen la cierra, R-209). No para las casillas del usuario, que siguen en el formulario.
    Estados: comprobado por otra IA, por la misma IA, criterio que anda, que falla, informe que falta; lo que no pudo
    comprobar no se lista: va en las casillas del usuario, debajo del rótulo «Lo que te toca a ti» (.te-toca). */
 .comprobado-q { display: flex; flex-direction: column; gap: var(--esp-2); max-width: var(--ancho-lectura); }
@@ -564,10 +564,11 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .criterio-comprobado .marca { flex: none; width: 1em; text-align: center; color: var(--bien); }
 .criterio-comprobado.falla .marca { color: var(--error); }
 .criterio-comprobado .nota-criterio { display: block; font: var(--estilo-meta); color: var(--texto-2); }
-.galeria-comprobado { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: var(--ancho-galeria); max-width: 100%; overflow: hidden; border-radius: var(--radio-bloque); }
+.galeria-comprobado { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-1); width: var(--ancho-galeria); max-width: 100%; }
 .galeria-comprobado.de-1 { grid-template-columns: 1fr; }
 .galeria-comprobado.de-3 .foto:first-child { grid-column: 1 / -1; }
-.galeria-comprobado .foto { position: relative; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 0; background: var(--tarjeta); cursor: zoom-in; }
+.galeria-comprobado .foto { position: relative; aspect-ratio: 16 / 10; padding: 0; overflow: hidden; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); background: var(--tarjeta); cursor: zoom-in; transition: border-color var(--dur-hover) var(--sale); }
+.galeria-comprobado .foto:hover { border-color: var(--borde-control); }
 .galeria-comprobado .foto img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: opacity var(--dur-hover) var(--sale); }
 .galeria-comprobado .foto:hover img { opacity: .85; }
 .galeria-comprobado .mas-fotos { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--fondo) 60%, transparent); font: var(--estilo-titulo); color: var(--texto); }

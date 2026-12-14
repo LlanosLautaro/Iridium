@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ComprobadoVista, Destino } from '../../../compartido/puente'
 import { Icono } from '../../ui/Icono'
-import { PasarCaptura } from '../../ui/PasarCaptura'
+import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
 
 interface Captura {
   ruta: string
@@ -18,7 +18,7 @@ interface Captura {
 
 const MARCA = { anda: '✓', falla: '✕' } as const
 
-/** La captura ampliada sobre la Bandeja oscurecida, con su criterio: ← y → pasan, Esc o un clic afuera cierran. */
+/** La captura ampliada sobre la Bandeja oscurecida, con su criterio: ← y → pasan, Esc o un clic fuera de la imagen cierran (R-209). */
 function CapturaGrande({
   capturas,
   inicial,
@@ -46,7 +46,7 @@ function CapturaGrande({
   if (!c) return null
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
-    <div className="velo" onClick={(e) => e.target === e.currentTarget && cerrar()}>
+    <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar()}>
       <figure className="captura-grande" role="dialog" aria-modal="true" aria-label={c.criterio}>
         <div className="imagen">
           <img src={c.url} alt="" />

@@ -841,8 +841,9 @@ El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: 
 Hecho el 2026-12-06: las novedades de Iridium en Acerca de y las de cada proyecto en su barra, probadas en Q-421 y Q-428. Lo que muestran las de cada proyecto cambia en T-214 (lo mismo que «Mientras no estabas»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: en curso (hecho en PR-I6; espera Q-507) · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
+Estado: hecho · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
+Hecho el 2026-12-14: una pregunta para aprobar muestra entero lo que se aprueba, en su forma (el texto, sus tablas y su diagrama), en la Bandeja y en el celular; lo miraste en Q-507 y se entiende sin abrir nada.
 
 ## T-162 — «Continuar» tarda en arrancar la IA
 Estado: pendiente · Fecha: 2026-12-02 · Origen: R-132 · Tamaño: chico
@@ -1321,9 +1322,10 @@ Tu R-200: con la IA trabajando, el reloj (Conversaciones anteriores) deja las ot
 Hecho el 2026-12-13: con la IA trabajando, el reloj abre otra conversación para leer, sin cortar la que trabaja; «Volver a la que trabaja» vuelve, y si la IA termina mientras lees, «Seguir esta» la continúa. Se prueba en Q-501.
 
 ## T-257 — publicar iridium android en la tienda de iridium, en publico
-Estado: en curso (espera tu prueba, Q-503) · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
+Estado: hecho · Idea: usuario · Frente: Tienda · Fecha: 2026-12-13
 Evaluada el 2026-12-13: es de la Tienda y va después de construir lo público (T-237, D-338), que ya sube APK, los repasa y los manda al celular de otra PC. Falta que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (hoy se publica solo en los datos de Iridium, no en `.iridium/apk/`): chico y solo; publicarla pública (Hacer pública, que crea el repo la primera vez) la hacés vos.
 Hecho el 2026-12-13 (lo de Iridium): lo público de Android está construido (Ajustes › Este proyecto › En la tienda: Hacer pública, Poner al día y Volver a privada; en la Tienda, «Para el celular»), el armado de la app del celular deja su APK en `.iridium/apk/` y el de la 0.11.0 ya está ahí; su repaso no frena (D-345). Falta que la hagas pública con tu cuenta (Q-503), que crea los repos públicos en tu GitHub.
+Hecho el 2026-12-14: la hiciste pública con tu cuenta (Q-503); aparece en la Tienda «Para el celular» y el APK se baja sin iniciar sesión.
 
 ## T-258 — Lanzar el enjambre se salta los frenos redundantes
 Estado: hecho · Idea: usuario · Frente: En paralelo · Fecha: 2026-12-13
@@ -1344,8 +1346,9 @@ Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
 
 ## T-262 — El evaluador aparte antes de tu Bandeja
-Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
 Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). En el celular, PR-I5 (2026-12-13, app 0.11.0); falta probarlo ahí (Q-496).
+Hecho el 2026-12-14: probado en tu celular en Q-496 (se entiende quién lo comprobó, qué anda y qué te toca; un sitio citado abre el navegador). El evaluador aparte queda en la Bandeja y en el celular.
 
 ## T-263 — El control lee mal el T-n de un anotado
 Estado: hecho · Fecha: 2026-12-13 · Origen: control · Tamaño: chico, sola
@@ -1393,3 +1396,7 @@ Hecho el 2026-12-13 (D-348): la pasada del evaluador entra también a las tareas
 Estado: hecho · Frente: Paridad · Fecha: 2026-12-13 · Origen: Q-501
 Hecho el 2026-12-13: era de la app. Mientras la IA esperaba lo de fondo, tocar otra conversación en el reloj la elegía y cortaba lo de fondo; ahora se abre para leer, como con la IA trabajando, y la IA retoma sola en la suya.
 En la pasada del evaluador con el Claude de verdad (evidencia/Q-501.md), la IA dejó una espera corriendo de fondo («Esperando lo que dejó de fondo») y, en ese estado, abrir otra conversación desde el reloj trabó su recorrido. No se sabe si es de la app o del recorrido: reproducirlo con el motor falso («de fondo») y, si la app no lo cubre, que leer otra ande igual mientras la IA espera lo de fondo, con su prueba.
+
+## T-273 — El diseño prolijo de las mascotas de Iridium
+Estado: pendiente · Frente: Mascotas · Fecha: 2026-12-14 · Origen: Q-500
+Pediste en Q-500 que, después de la primera versión con las cuatro provisorias, el diseño cuidado de las mascotas vaya como un frente aparte, quizás con algo tipo Live2D (todavía no lo sabes). Al llegar: investigar las técnicas (Live2D, Rive, Lottie, SVG cuidado) que corran en la PC y proponerlas con opciones.

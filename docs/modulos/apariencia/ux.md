@@ -90,6 +90,7 @@ Esc · ✕ · clic afuera  →  vuelve a donde estaba
   - **Con datos:** lo de arriba.
   - **Primera vez:** nombre vacío con la sugerencia «Cómo querés que te llame»; la conversación sigue diciendo «Vos».
   - **Cargando estilos:** la lista de tono con una línea en gris hasta que llegan (no tapa lo demás).
+- **Apariencia › Mascota** (frente Mascotas, D-336, D-351): debajo de Tu tema, Ninguna, las cuatro de Iridium (Brote, Chispa, Nube y Tecla) y las tuyas en un segundo renglón, con «Crear la mía». Detalle y wireframe en `modulos/mascotas/ux.md` › MS-W2.
   - **Error:** ver Flujos.
   - **Extremos:** nombre largo, se corta con «…» en la conversación (entero al pasar el mouse); muchos estilos propios, la lista se desplaza dentro de la sección; ventana chica de Iridium, la ventana de Ajustes ocupa casi todo con márgenes de 24 px.
 

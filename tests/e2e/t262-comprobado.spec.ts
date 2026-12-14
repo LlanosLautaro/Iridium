@@ -132,6 +132,32 @@ test('la prueba muestra lo que ya comprobó otra IA, con sus capturas (T-262)', 
   await expect(win.getByRole('dialog', { name: 'La nota sigue ahí al cerrar y abrir' })).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(win.getByRole('dialog')).toHaveCount(0)
+  // R-209: un clic en la imagen no la cierra; uno fuera de lo que se ve de ella (el vacío a los costados de una captura
+  // angosta, o la Bandeja oscurecida) sí.
+  await q7.getByRole('button', { name: 'Agrandar la captura: La nota sigue ahí al cerrar y abrir' }).click()
+  const caja = await win.locator('.captura-grande .imagen').boundingBox()
+  if (!caja) throw new Error('sin caja')
+  await win.mouse.click(caja.x + caja.width / 2, caja.y + caja.height / 2)
+  await expect(win.getByRole('dialog')).toHaveCount(1)
+  // La captura de la tarjeta es más ancha que alta en otra proporción: queda vacío arriba o a un costado.
+  const vacio = await win.evaluate(() => {
+    const img = document.querySelector<HTMLImageElement>('.captura-grande .imagen img')
+    if (!img) return null
+    const r = img.getBoundingClientRect()
+    const esc = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight)
+    const h = img.naturalHeight * esc
+    const w = img.naturalWidth * esc
+    if (r.height - h > 8) return { x: r.left + r.width / 2, y: r.top + 3 }
+    if (r.width - w > 8) return { x: r.left + 3, y: r.top + r.height / 2 }
+    return null
+  })
+  if (vacio) {
+    await win.mouse.click(vacio.x, vacio.y)
+    await expect(win.getByRole('dialog')).toHaveCount(0)
+    await q7.getByRole('button', { name: 'Agrandar la captura: La nota sigue ahí al cerrar y abrir' }).click()
+  }
+  await win.mouse.click(8, 450)
+  await expect(win.getByRole('dialog')).toHaveCount(0)
   // Cada criterio con captura la abre desde su renglón.
   await comprobado.getByRole('button', { name: 'Ver la captura: Buscar encuentra la nota' }).click()
   await expect(win.getByRole('dialog', { name: 'Buscar encuentra la nota' })).toContainText('4 de 5')

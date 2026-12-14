@@ -26,3 +26,24 @@ export function PasarCaptura({ i, total, ir }: { i: number; total: number; ir: (
     </>
   )
 }
+
+/**
+ * Si un clic sobre la captura ampliada cae afuera de lo que se ve de la imagen (R-209): el velo, el recuadro alrededor
+ * (una captura de celular deja mucho vacío a los costados) o el pie, menos sus botones. Así cualquier clic que no sea en
+ * la imagen ni en un botón la cierra, como en un visor de fotos.
+ */
+export function clicAfueraDeLaCaptura(e: { target: EventTarget; clientX: number; clientY: number }): boolean {
+  const t = e.target as Element
+  if (t.closest('button, a, iframe, input')) return false
+  if (!(t instanceof HTMLImageElement) || !t.naturalWidth || !t.naturalHeight) return true
+  // La imagen va con object-fit: contain y centrada: lo que se ve es el rectángulo de su proporción dentro de la caja.
+  const caja = t.getBoundingClientRect()
+  const escala = Math.min(caja.width / t.naturalWidth, caja.height / t.naturalHeight)
+  const ancho = t.naturalWidth * escala
+  const alto = t.naturalHeight * escala
+  const izq = caja.left + (caja.width - ancho) / 2
+  const arriba = caja.top + (caja.height - alto) / 2
+  const adentro =
+    e.clientX >= izq && e.clientX <= izq + ancho && e.clientY >= arriba && e.clientY <= arriba + alto
+  return !adentro
+}

@@ -273,6 +273,7 @@
 | D-348 | 2026-12-13 | Agentes | 10 | El evaluador saca todo lo que una IA puede sacar de lo que espera al usuario, no solo casillas | vigente |
 | D-349 | 2026-12-13 | Android | AN-I6 | La conversación en el celular: la app la pide seguido y la cola vive en la PC | vigente |
 | D-350 | 2026-12-14 | Preguntas | PR-I6 | Lo que se aprueba se cita en «Decide:» y la tarjeta lo muestra entero | vigente |
+| D-351 | 2026-12-14 | Mascotas | Mascotas, paso 4 (UX) | Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada | vigente |
 
 ---
 
@@ -6054,3 +6055,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que la IA ya escribe en una aprobación y lo que el usuario lee primero; no suma formato (D-332) ni despliega lo ya elegido (D-325).
 
 **Consecuencias:** Una decisión que cite un documento en «Decide:» por otra razón lo muestra entero: la regla del framework pide no hacerlo. Si se cambia, tocar `core/citado.ts` (loQueSeDecide), `app/pendientes.ts`, `SeDecide.tsx`, el celular y `SKILL.md` › Las preguntas. Una app del celular anterior a la 0.14.0 no lo muestra.
+
+## D-351 — Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada
+
+- **Fecha:** 2026-12-14
+- **Ámbito:** Mascotas
+- **Hito o paso:** Mascotas, paso 4 (UX)
+- **Estado:** vigente
+
+**Contexto:** Q-500: qué mascotas de Iridium trae la primera versión (Brote, Chispa, Nube y Tecla, dibujadas con sus diez animaciones) y el visto bueno de la UX con lo elegido sin preguntar (`modulos/mascotas/ux.md` › Lo que elegí y se repasa con la maqueta).
+
+**Opciones consideradas:**
+1. A) Las cuatro y la UX como está — elegida
+2. B) Sin Tecla — las opciones entran en un renglón
+3. C) Cambios en los dibujos antes de seguir
+
+**Decisión:** Entran las cuatro, de forma provisoria, y la UX va como está (la mascota en lugar de la ruedita, «Te espera» hasta que respondas, Ninguna como una opción más). Más adelante, un frente aparte para un diseño prolijo y cuidado de las mascotas (quizás algo tipo Live2D; el usuario todavía no lo sabe).
+
+**Motivo:** El usuario quiere avanzar con el frente sin frenar en los dibujos; el cuidado del arte merece su propio trabajo.
+
+**Consecuencias:** Sigue el diseño técnico de Mascotas. Lo que se construya tiene que permitir cambiar los dibujos de Iridium sin tocar el resto (un dibujo nuevo reemplaza al provisorio). El diseño prolijo queda como T-n aparte; si va con otra técnica (Live2D u otra), puede cambiar S-15 y el diseño técnico.

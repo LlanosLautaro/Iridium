@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-14, la app del celular de Iridium, pública** (Q-503): la hiciste pública con tu cuenta, aparece en la Tienda «Para el celular» y su página de GitHub deja bajar el APK sin iniciar sesión. T-257 quedó hecho. Sigue lo público de escritorio (T-237), solo.
 **Abierto el 2026-12-04 (D-272)** con T-182: un lugar público donde cada proyecto hecho con Iridium publica su app (su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Empieza por la propuesta.
 
 **2026-12-05, la propuesta** (avance solo): escrita en `propuesta.md`, con cuatro cosas para elegir: qué se publica (la app armada, también el proyecto o también plugins), dónde vive (un repo público que es solo el catálogo, todo en ese repo o adentro del de Iridium), quién sube (solo el usuario, otros con su visto bueno o cualquiera) y cómo se cuida lo privado (nada sale solo, vista previa y un repaso automático que frena si encuentra rutas, nombres de otros proyectos o claves). Recomendado: la app armada, un repo-catálogo y solo el usuario. Espera Q-409.
@@ -84,7 +85,7 @@
 - [x] El diseño técnico de lo público: el repo de instaladores, las apps de Android en el catálogo y elegir privado o público al publicar (T-237, D-335, D-338)
 - [x] Lo público de Android: la ficha 2, el repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, y la app en la Tienda de otra PC «para el celular» (T-237, T-257, D-338, D-345)
 - [x] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (T-257)
-- [ ] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503, chico)
+- [x] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503)
 - [ ] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, Instalar y Actualizar en otra PC desde el repo de instaladores, y Mandar al celular una app de Android de la Tienda; al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
 - [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público de escritorio)
 - [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
@@ -109,5 +110,5 @@
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-Lo público de escritorio (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, esperan tus pruebas con tu cuenta: hacer pública la app del celular de Iridium (Q-503) y Publicar con tu primera app de escritorio (Q-466).
+Lo público de escritorio (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, espera tu prueba con tu cuenta: Publicar con tu primera app de escritorio (Q-466).
 **Leer antes:** `diseno-tecnico.md` › Lo público y su nota «Construido en dos partes».

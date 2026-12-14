@@ -14,11 +14,13 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 a PR-I6 hechas; PR-I4 probada en Q-494; PR-I2, PR-I1 y PR-I3 comprobadas por el evaluador en Q-481, Q-476 y Q-482; esperan Q-496 en el celular y Q-507, lo que se aprueba) | este archivo |
-| 8. Calidad | pendiente | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 7. Construcción | hecho (PR-I1 a PR-I6; PR-I4 probada en Q-494, PR-I5 en Q-496, PR-I6 en Q-507; PR-I1 a PR-I3 comprobadas por el evaluador en Q-481, Q-476 y Q-482) | este archivo |
+| 8. Calidad | hecho (2026-12-14, › Calidad) | este archivo |
+| 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-14, el frente cerrado** (1.14.0): lo probaste en tu celular (Q-496: se entiende quién lo comprobó y qué te toca, y un sitio citado abre el navegador) y miraste lo que se aprueba (Q-507: se entiende sin abrir nada). T-262 y T-161 quedaron hechos y se cerraron R-119 y R-207. De paso, tus R-208 y R-209 sobre la galería de lo comprobado: cada captura con su borde y un clic fuera de la imagen la cierra. Queda en operación: lo nuevo de una pregunta entra como trabajo del frente.
+
 **Abierto el 2026-12-09 con R-188 (D-323, T-235).** Una pregunta de decisión tiene que entenderse sin abrir nada. La propuesta (`propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`) pone arriba «Qué se decide» (una línea `Decide:`), cada opción con lo que cambia debajo, y lo citado plegado en una línea por cita (la `D-n` ya no se despliega con sus campos). De paso se arregló la letra repetida de R-188 («A) A)»): `anotar_pregunta` la quita si la IA ya la escribió y el control la marca. Elegiste en Q-471 la forma A (D-325). **Construida el 2026-12-09 (PR-I1):** la Bandeja y el celular muestran «Qué se decide» arriba y lo que cambia en cada opción; lo citado va en una línea por cita con «Ver». El framework, `anotar_pregunta` y el control lo piden en las decisiones nuevas; las de antes siguen valiendo hasta que cada proyecto se pone al día con su novedad. En la Bandeja y en el celular la comprobó el evaluador (Q-476, cerrada el 2026-12-13).
 
 **2026-12-10, lo citado a la vista (Q-468 A, D-332; PR-I2, hecha):** sin formato nuevo, la pregunta muestra a la vista lo que ya cita: las maquetas de Diseño vivas y en chico (un clic las agranda, viva, con ← → y «Abrir en Diseño»), el diagrama o el dibujo en texto de una sección citada, y los sitios con su vista previa (bajada una vez, guardada en los datos de Iridium). El control marca una maqueta citada que no está. Falta que lo pruebes (Q-481) y el celular (T-250).
@@ -42,9 +44,9 @@
 - [x] El evaluador aparte: otra IA comprueba con la app y capturas antes de dejarte una prueba (T-262, D-341, PR-I4)
   - [x] Probar lo comprobado en la Bandeja (Q-494)
 - [x] Lo comprobado en el celular: quién lo comprobó y cuántos criterios andan (PR-I5)
-  - [ ] Probar lo comprobado en el celular (T-262, Q-496, chico)
+  - [x] Probar lo comprobado en el celular (T-262, Q-496)
 - [x] Que una pregunta para aprobar muestre lo que se aprueba (T-161, D-350, PR-I6)
-  - [ ] Mirar si se entiende lo que se aprueba (T-161, Q-507, chico)
+  - [x] Mirar si se entiende lo que se aprueba (T-161, Q-507)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -57,8 +59,8 @@
 | PR-I2 | Lo citado a la vista: maquetas, diagramas, dibujos y sitios en la tarjeta, sin formato nuevo (T-222, D-332) | hecho (comprobada por el evaluador en Q-481, 2026-12-13) |
 | PR-I3 | Lo citado en el celular: las maquetas por su nombre y los sitios con su vista previa (T-250) | hecho (comprobada por el evaluador en Q-482, 2026-12-13) |
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
-| PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | en curso (hecha; espera Q-496) |
-| PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | en curso (hecha; espera Q-507) |
+| PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | hecho (probada en Q-496, 2026-12-14) |
+| PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | hecho (mirada en Q-507, 2026-12-14) |
 
 ## Log de iteraciones
 
@@ -119,14 +121,11 @@
 - **Pruebas:** `t161-se-decide.test.ts` (lector, tarjeta y celular) y de punta a punta `t161-se-decide.spec.ts` y `an2-movil.spec.ts`, con las capturas `test-results/t161-se-decide.png`, `t161-se-decide-entero.png` y `t161-movil-se-decide.png`.
 - La versión no sube: el frente cierra con Q-496 y Q-507.
 
-## Próximo paso
-Con Q-496 y Q-507 contestadas, pasar T-262 y T-161 a `hecho` (cerrar R-119), cerrar PR-I5 y PR-I6 y el frente, con su versión (1.14.0). Nada va solo hasta entonces.
-**Leer antes:** este archivo › Log de iteraciones.
+## Calidad (paso 8, 2026-12-14)
+- **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
+- **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
+- **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
-## Preguntas abiertas
-- **Q-496 — Probá lo comprobado en el celular**
-  Tipo: prueba · Frente: Preguntas
-  Contexto: Va en la app del celular 0.11.0, que ya está armada en la PC: el celular la ofrece solo la próxima vez que lo abras. Se ve en una prueba que cite lo que comprobó otra IA (por ejemplo, esta misma). Lo que se hizo, en `modulos/preguntas/estado.md` › PR-I5.
-  Comprobado: `evidencia/PR-I5.md`
-  - [ ] En el celular, se entiende de un vistazo quién lo comprobó, qué anda y qué te toca a ti
-  - [ ] En una pregunta que cita un sitio, tocarlo lo abre en el navegador del celular (lo demás de lo citado lo comprobó el evaluador: `evidencia/Q-482.md`)
+## Próximo paso
+En operación: nada pendiente. Lo nuevo de cómo se ve o se escribe una pregunta entra como trabajo del frente.
+**Leer antes:** este archivo › En qué estamos ahora.

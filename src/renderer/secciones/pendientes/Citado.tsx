@@ -8,6 +8,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
+import { clicAfueraDeLaCaptura } from '../../ui/PasarCaptura'
 
 /** Para qué tamaño se dibujan las maquetas (como en Diseño, `Miniatura.tsx`). */
 const ANCHO_MAQUETA = 1440
@@ -107,7 +108,7 @@ function MaquetaGrande({
   if (!m) return null
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
-    <div className="velo" onClick={(e) => e.target === e.currentTarget && cerrar()}>
+    <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar()}>
       <figure className="captura-grande maqueta-grande" role="dialog" aria-modal="true" aria-label={m.nombre}>
         <div className="imagen">
           <MaquetaViva key={m.archivo} url={urlDe(base, m.archivo)} nombre={m.nombre} tocable />
