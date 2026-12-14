@@ -21,7 +21,8 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 | Q-474 | 3 | 1 | el selector del avance solo mostraba el modelo del chat (T-268) | — (cerrada) |
 | Q-475 | 6 | 1 | la pastilla «demo» cortada (T-269) | — (cerrada) |
 | Q-463 | 3 | 0 | — | — (cerrada) |
-| Q-476, Q-478, Q-481, Q-492, Q-493, Q-501, Q-503 | 26 | 0 | — | Q-476: tu celular; Q-492 y Q-501: tu juicio; Q-503: tu cuenta; las otras, cerradas |
+| Q-476, Q-478, Q-481, Q-492, Q-493, Q-501, Q-503 | 26 | 0 | — | Q-492 y Q-501: tu juicio; Q-503: tu cuenta; las otras, cerradas (Q-476, después, con la app del celular) |
+| Q-476 y Q-482, con la app del celular en un navegador de teléfono | 4 | 0 | — | — (cerradas; que un sitio abra el navegador de Android, a Q-496) |
 | AN-I6 | 7 de 8 (los 8, en la segunda vuelta) | 1 (y dos detalles) | «Trabajando» del botón Conversación en celeste, no en verde; el cuadro con una Iridium vieja invitaba a escribir; tras mandar algo, hasta 6 s para ver lo siguiente | tu celular y si se lee cómodo |
 
 - **9 fallas encontradas antes de que te llegaran**, todas arregladas en el mismo turno y vueltas a mirar. Dos eran serias: la de privacidad del APK y la de Publicar que no terminaba nunca con un instalador de verdad; ninguna la habían visto las pruebas automáticas.
@@ -29,9 +30,10 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 - **Lo que no pudo comprobar** (`[-]`), 6 renglones, son todos de los que D-348 te deja: tu ojo (si se entiende), tu celular y tu cuenta de GitHub. Ninguno quedó por falta de herramientas.
 
 ## Lo que te ahorró
-- **7 pruebas cerradas sin que las toques:** Q-463, Q-474, Q-475, Q-478, Q-481, Q-493 y Q-504.
+- **9 pruebas cerradas sin que las toques:** Q-463, Q-474, Q-475, Q-476, Q-478, Q-481, Q-482, Q-493 y Q-504.
 - **En las que quedan**, solo lo tuyo: Q-466 y Q-503 pasaron de recorrer la app a lo que se hace con tu cuenta; Q-492 y Q-501, a una casilla de juicio.
-- **78 casillas** comprobadas por otra IA (39 de las iteraciones y 39 de las pruebas que esperaban).
+- **82 casillas** comprobadas por otra IA (39 de las iteraciones y 43 de las pruebas que esperaban).
+- **Lo del celular que se ve se puede comprobar** (2026-12-13): la app del celular abierta en un navegador del tamaño de un teléfono, como en AN-I6, alcanza para lo que muestra una pantalla; al usuario le queda su celular de verdad (instalar, abrir otra app) y su ojo.
 
 ## Tus pruebas después del evaluador
 | Prueba | Casillas | Fallaron |
@@ -39,7 +41,7 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 | Q-494 (lo comprobado en la Bandeja) | 2 | 0 |
 | Q-497 (la papelera de Diseño) | 2 | 0 |
 
-Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas no se puede decir si bajó: con ese 15 % lo esperable en dos es ninguna falla. Hacen falta al menos cinco: esperan Q-466, Q-476, Q-492, Q-496, Q-501 y Q-503.
+Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas no se puede decir si bajó: con ese 15 % lo esperable en dos es ninguna falla. Hacen falta al menos cinco: esperan Q-466, Q-492, Q-496, Q-501, Q-503 y Q-505.
 
 ## Cuánto gasta
 | Pasada | Gasto | Por prueba o iteración |
@@ -49,6 +51,7 @@ Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas
 | T-264, con el Codex de verdad | 88 mil tokens en 6 min | 88 mil |
 | Segunda vuelta de Q-466 | 13 mil tokens en 3 min | — |
 | AN-I6 (la conversación en el celular, con la Iridium de verdad y el motor falso) | 121 mil tokens en 8 min · 75 mil en 3 min (segunda vuelta) | 196 mil |
+| Q-476 y Q-482 (con la app del celular) | 63 mil tokens en 2 min | unos 32 mil y 1 min |
 | PR-I4, PR-I5, T-256, T-257, T-260 | sin medir (anteriores al `**Gasto:**`) | — |
 
 - En total, **540 mil tokens en 61 minutos** para 13 pruebas o iteraciones: **unos 40 mil tokens por pasada**. Las que usan la IA de verdad (Claude o Codex) cuestan más, y la segunda vuelta de lo que falló es barata.

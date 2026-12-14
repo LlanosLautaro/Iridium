@@ -1214,10 +1214,11 @@ T-166 hace que las conversaciones de Claude esperen su turno antes de usar la PC
 Hecho el 2026-12-13: una conversación de Codex con «Usar la PC» también espera su turno y hace esperar: antes de cada uso de la PC le pregunta a Iridium y, mientras espera, dice «Esperando la PC: la tiene …». Probado con el Codex real usando otra herramienta en lugar de la PC, que hoy no arranca desde Iridium (T-264).
 
 ## T-235 — Frente nuevo: preguntas que se entienden solas
-Estado: en curso · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-08 · Origen: R-188
 Pedido del usuario en R-188: una Q-n de decisión en la Bandeja («¿Va así la definición de la Taberna?», Q-149 de otro proyecto) no se termina de entender: el Contexto remite a un documento, la decisión citada (D-n) ocupa la tarjeta con su Contexto y sus Opciones consideradas, y no queda claro qué se decide ni qué cambia con cada opción. Lo que la IA contesta al final del turno suele explicarlo mejor. Abrirlo como frente: la propuesta (qué tiene que mostrar la tarjeta de una pregunta para decidir sin abrir nada: qué se decide en una línea, qué cambia con cada opción, lo citado plegado; y cómo la IA escribe la Q-n para eso), con maquetas de la tarjeta y su Q-n para aprobarla. Construirlo toca el formato del framework, el lector, el control y la Bandeja en un mismo cambio (D-086). Se junta con T-222 (mostrar lo que cita la pregunta).
 Propuesta hecha el 2026-12-09, con el frente Preguntas abierto (D-323): `modulos/preguntas/propuesta.md` y la maqueta `diseno/pantallas/pregunta-clara.html`. De paso, la letra repetida de las opciones («A) A)») venía de `anotar_pregunta`; arreglada, con el control. Lo que sigue es construirlo (grande), cuando contestes Q-471.
 Construida el 2026-12-09 (PR-I1, D-325): «Qué se decide» arriba y lo que cambia en cada opción, en la Bandeja y en el celular, con el framework, el control y `anotar_pregunta`. Espera tu prueba (Q-476).
+Hecho el 2026-12-13: el evaluador lo comprobó en la Bandeja y en el celular (Q-476, `evidencia/Q-476.md`).
 
 ## T-236 — Bajar al celular los APK de los proyectos
 Estado: hecho · Frente: Android · Idea: usuario · Fecha: 2026-12-08
@@ -1345,7 +1346,6 @@ Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, di
 ## T-262 — El evaluador aparte antes de tu Bandeja
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
 Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). En el celular, PR-I5 (2026-12-13, app 0.11.0); falta probarlo ahí (Q-496).
-Al cerrar una iteración, otra IA recorre la app con los criterios de aceptación y saca capturas; la prueba del usuario queda en lo que necesita su ojo o su mundo real, con la evidencia al lado. Framework (cerrar una iteración, escribir una prueba), su control y cómo Iridium muestra las capturas. Hecho en PR-I4 (2026-12-13): el framework, el control, la Bandeja con el informe y sus capturas; probado en Q-494 (2026-12-13). Falta mostrarlo en el celular.
 
 ## T-263 — El control lee mal el T-n de un anotado
 Estado: hecho · Fecha: 2026-12-13 · Origen: control · Tamaño: chico, sola

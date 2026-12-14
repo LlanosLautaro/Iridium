@@ -30,7 +30,7 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] La definición: el crítico con lentes, cuándo se dispara cada una y qué se ve de sus críticas (D-342)
 - [x] Que la pasada del evaluador saque todo lo que una IA puede sacar, no solo casillas (T-271, D-348)
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
-- [ ] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (chico, depende; cuando contestes al menos cinco de Q-466, Q-476, Q-492, Q-496, Q-501 y Q-503)
+- [ ] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (chico, depende; cuando contestes al menos cinco de Q-466, Q-492, Q-496, Q-501, Q-503 y Q-505)
 - [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (grande, depende; después de medir)
 - [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (mediano, depende; cuando Diseño tenga su repositorio de referencias)
 - [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (mediano, depende; después de medir)
@@ -50,5 +50,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Cerrar la medición cuando contestes al menos cinco de las pruebas con `Comprobado:` (Q-466, Q-476, Q-492, Q-496, Q-501, Q-503): contar tus casillas que fallaron y en qué, comparar el gasto con el de una iteración y dejarte la decisión de seguir con las lentes.
+Cerrar la medición cuando contestes al menos cinco de las pruebas con `Comprobado:` (Q-466, Q-492, Q-496, Q-501, Q-503, Q-505): contar tus casillas que fallaron y en qué, comparar el gasto con el de una iteración y dejarte la decisión de seguir con las lentes.
 **Leer antes:** `medicion.md` › Para cerrar la medición, las respuestas nuevas en `docs/respuestas/`.
