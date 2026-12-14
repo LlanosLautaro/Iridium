@@ -9,6 +9,7 @@ import { randomBytes } from 'node:crypto'
 import qrcode from 'qrcode-generator'
 import { type AdjuntoPedido, MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type {
+  AnterioresCelular,
   AppDeProyecto,
   BorradorCelular,
   CelularEmparejado,
@@ -17,6 +18,7 @@ import type {
   EstadoCelular,
   EventoCelular,
   FotoCelular,
+  LeidaCelular,
   PcEncontrada,
   PedidoConversacion,
   PedidoError,
@@ -31,6 +33,8 @@ import type {
 import type { IdeasDeProyecto, ResultadoIdea } from '../../compartido/ideas'
 import type {
   CambioConversacion,
+  ConversacionAnterior,
+  ConversacionLeida,
   ConversacionProyecto,
   ListaProyectos,
   PedidoResponder,
@@ -42,9 +46,11 @@ import type {
 } from '../../compartido/puente'
 import {
   type AvanceParaCelular,
+  anterioresCelular,
   appDeProyecto,
   conversacionCelular,
   ideasCelular,
+  leidaCelular,
   ordenBandeja,
   preguntaEntera,
   preguntasEnteras,
@@ -187,6 +193,10 @@ export interface ConversacionParaCelular {
   detener: (ruta: string) => Promise<void>
   /** Guarda una foto del celular como una pegada en la ventana: su ruta, o null si no es una imagen. */
   foto: (f: FotoCelular) => Promise<string | null>
+  /** Las conversaciones guardadas del proyecto, la más nueva primero (el reloj, H-17). Sin esto, el reloj no se ofrece. */
+  lista?: (ruta: string) => Promise<ConversacionAnterior[]>
+  /** Otra conversación guardada, para leerla sin tocar la del proyecto (T-256); null si no está. */
+  leer?: (ruta: string, id: string) => Promise<ConversacionLeida | null>
 }
 
 /** Un mensaje del celular en cola, con sus fotos ya guardadas en la PC. */
@@ -679,6 +689,24 @@ export class Celular {
     )
   }
 
+  /** Las conversaciones guardadas del proyecto para el reloj (T-267); null si el proyecto no está o la PC no las da. */
+  private async anteriores(id: string): Promise<AnterioresCelular | null> {
+    const conv = this.d.conversacion
+    const t = conv?.lista ? await this.tarjeta(id) : null
+    if (!conv?.lista || !t) return null
+    const [lista, actual] = await Promise.all([conv.lista(t.ruta), conv.abrir(t.ruta)])
+    return { conversaciones: anterioresCelular(lista, actual.id) }
+  }
+
+  /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
+  private async leida(id: string, conversacion: string): Promise<LeidaCelular | null> {
+    const conv = this.d.conversacion
+    const t = conv?.leer ? await this.tarjeta(id) : null
+    if (!conv?.leer || !t) return null
+    const l = await conv.leer(t.ruta, conversacion)
+    return l ? leidaCelular(l) : null
+  }
+
   /** Mandar, Continuar, Detener o la cola, desde el celular (T-267). */
   private async conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null> {
     const conv = this.d.conversacion
@@ -901,6 +929,8 @@ export class Celular {
       },
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
       conversacion: (id) => this.conversacion(id),
+      anteriores: (id) => this.anteriores(id),
+      leida: (id, conversacion) => this.leida(id, conversacion),
       conversar: (id, p) => this.unaVez(p.pedido, () => this.conversar(id, p)),
       errorDeLaApp: (p) => this.unaVez(p.pedido, () => this.errorDeLaApp(p)),
       registrar: (t) => this.d.registrar(t),

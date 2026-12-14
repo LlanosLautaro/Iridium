@@ -897,6 +897,26 @@ ul {
 .cola .gris {
   white-space: normal;
 }
+/* El reloj (T-267): las conversaciones anteriores, con las filas de Proyectos; la de ahora, marcada. */
+.anteriores-conv .proy .nombre {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.actual-conv {
+  font: var(--estilo-meta);
+  color: var(--acento);
+}
+/* La leída: abajo, en vez del cuadro, por qué no se le escribe. */
+.pie-leida {
+  flex: none;
+  margin: 0;
+  padding: var(--esp-3) var(--esp-4) var(--esp-4);
+  border-top: 1px solid var(--borde-suave);
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
 .nota-conv {
   flex: none;
   margin: 0 var(--esp-4) var(--esp-2);

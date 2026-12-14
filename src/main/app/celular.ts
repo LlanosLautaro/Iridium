@@ -1,6 +1,7 @@
 // Lo que ve el celular (frente Android, D-255 › 3): las respuestas en su formato, armadas con lo mismo que usa la
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 import type {
+  AnteriorCelular,
   AppDeProyecto,
   BorradorCelular,
   CitadoCelular,
@@ -10,6 +11,7 @@ import type {
   EntradaCelular,
   IdeaCelular,
   IdeasCelular,
+  LeidaCelular,
   PasoAvanzado,
   PreguntaEntera,
   ProyectoAbierto,
@@ -19,6 +21,8 @@ import type {
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import { type IdeasDeProyecto, nombreDeEnlace } from '../../compartido/ideas'
 import {
+  type ConversacionAnterior,
+  type ConversacionLeida,
   type ConversacionProyecto,
   type Entrada,
   esDeCodex,
@@ -459,5 +463,41 @@ export function conversacionCelular(
     hayAnteriores: c.anteriores > 0 || desde > 0,
     cola: [...cola],
     colaFrenada: colaFrenada && cola.length > 0,
+  }
+}
+
+/**
+ * Las conversaciones guardadas del proyecto para el reloj del celular (T-267), la más nueva primero; `actual`, la que
+ * el celular ve ahora (la de la ventana), que al tocarla vuelve a ella.
+ */
+export function anterioresCelular(
+  lista: readonly ConversacionAnterior[],
+  actual: string | null,
+): AnteriorCelular[] {
+  return lista.map((c) => ({
+    id: c.id,
+    titulo: c.titulo,
+    modificada: c.modificada,
+    sola: c.sola === true,
+    paralelo: c.paralelo ?? null,
+    trabajando: c.trabajando === true,
+    actual: c.id === actual,
+  }))
+}
+
+/** Otra conversación del proyecto para leerla en el celular (T-267): sus últimas entradas, nada en vivo. */
+export function leidaCelular(l: ConversacionLeida): LeidaCelular {
+  const desde = Math.max(0, l.entradas.length - ENTRADAS_CELULAR)
+  return {
+    id: l.id,
+    titulo: l.titulo ?? 'Conversación sin título',
+    modificada: l.modificada,
+    quien: esDeCodex(l.id) ? 'Codex' : 'Claude',
+    entradas: l.entradas
+      .slice(desde)
+      .map((e) => entradaCelular(e, false))
+      .filter((e): e is EntradaCelular => e !== null),
+    hayAnteriores: desde > 0,
+    paralelo: l.deCopia ?? null,
   }
 }

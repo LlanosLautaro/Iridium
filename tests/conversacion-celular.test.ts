@@ -6,16 +6,29 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ConversacionCelular, ResultadoConversacion } from '../src/compartido/celular'
+import type {
+  AnterioresCelular,
+  ConversacionCelular,
+  LeidaCelular,
+  ResultadoConversacion,
+} from '../src/compartido/celular'
 import type {
   CambioConversacion,
+  ConversacionAnterior,
+  ConversacionLeida,
   ConversacionProyecto,
   Entrada,
   FichaSesion,
   PedidoSeguir,
   TarjetaProyecto,
 } from '../src/compartido/puente'
-import { conversacionCelular, entradaCelular, proyectoCelular } from '../src/main/app/celular'
+import {
+  anterioresCelular,
+  conversacionCelular,
+  entradaCelular,
+  leidaCelular,
+  proyectoCelular,
+} from '../src/main/app/celular'
 import { idDeProyecto } from '../src/main/core/celular'
 import { archivoCelular } from '../src/main/infra/celular'
 import { redFalsa } from '../src/main/infra/red-local'
@@ -103,7 +116,41 @@ class ConversacionFalsa {
       this.fotos.push(r)
       return r
     },
+    // El reloj (T-267): la de ahora y dos viejas, una de Codex que empezó Iridium solo y otra de una copia en paralelo.
+    lista: async (): Promise<ConversacionAnterior[]> => [
+      { id: 'conv-1', titulo: 'Migrar los paquetes', modificada: 1_700_000_200_000, origen: 'iridium' },
+      {
+        id: 'codex:vieja-2',
+        titulo: 'Seguir con el proyecto',
+        modificada: 1_700_000_100_000,
+        origen: 'iridium',
+        sola: true,
+        trabajando: true,
+      },
+      {
+        id: 'vieja-3',
+        titulo: 'El tablero',
+        modificada: 1_600_000_000_000,
+        origen: 'iridium',
+        paralelo: 'Tablero',
+      },
+    ],
+    leer: async (_ruta: string, id: string): Promise<ConversacionLeida | null> => {
+      this.leidas.push(id)
+      if (id !== 'codex:vieja-2') return null
+      return {
+        id,
+        titulo: null,
+        modificada: 1_700_000_100_000,
+        entradas: [
+          { tipo: 'usuario', id: 'u', texto: 'Seguí con el proyecto', cuando: 1_700_000_000_000 },
+          { tipo: 'herramienta', id: 'h', accion: 'Leyó', objeto: 'docs/estado.md', ahora: 'Leyendo' },
+          { tipo: 'ia', id: 'i', html: '<p>Listo el tablero.</p>', cuando: 1_700_000_100_000 },
+        ],
+      }
+    },
   }
+  leidas: string[] = []
 
   /** Termina el turno como lo avisa la conversación de verdad; `detenida`, con el aviso de Detener. */
   terminar(detenida = false): CambioConversacion {
@@ -295,6 +342,56 @@ describe('la conversación en el celular', () => {
     celular = viejo
     puerto = (viejo as unknown as { servidor: { puerto: number } }).servidor.puerto
     expect((await pedir(`/api/conversaciones/${idDeProyecto(join(base, 'Alfa'))}`)).status).toBe(404)
+    expect((await pedir(`/api/conversaciones/${idDeProyecto(join(base, 'Alfa'))}/anteriores`)).status).toBe(
+      404,
+    )
+  })
+})
+
+describe('el reloj: las conversaciones anteriores en el celular (T-267)', () => {
+  const alfa = () => `/api/conversaciones/${idDeProyecto(join(base, 'Alfa'))}`
+
+  it('la lista: la más nueva primero, la de ahora marcada, la que trabaja, la que empezó Iridium solo y la de un frente', async () => {
+    await accion({ accion: 'enviar', texto: 'Hola' }) // así la de ahora es conv-1
+    const r = await pedir(`${alfa()}/anteriores`)
+    expect(r.status).toBe(200)
+    const { conversaciones } = (await r.json()) as AnterioresCelular
+    expect(conversaciones.map((c) => c.id)).toEqual(['conv-1', 'codex:vieja-2', 'vieja-3'])
+    expect(conversaciones[0]).toMatchObject({ actual: true, sola: false, trabajando: false, paralelo: null })
+    expect(conversaciones[1]).toMatchObject({ actual: false, sola: true, trabajando: true })
+    expect(conversaciones[2]).toMatchObject({ paralelo: 'Tablero' })
+    expect((await pedir('/api/conversaciones/0123456789abcdef/anteriores')).status).toBe(404)
+  })
+
+  it('leer una: en texto, sus pasos sin nada en vivo y con quién fue; una que no está, 404; un id raro, 400', async () => {
+    const r = await pedir(`${alfa()}/anteriores/${encodeURIComponent('codex:vieja-2')}`)
+    expect(r.status).toBe(200)
+    const l = (await r.json()) as LeidaCelular
+    expect(l).toMatchObject({ id: 'codex:vieja-2', titulo: 'Conversación sin título', quien: 'Codex' })
+    expect(l.entradas.map((e) => e.tipo)).toEqual(['yo', 'paso', 'ia'])
+    expect(l.entradas[1]).toMatchObject({ accion: 'Leyó', vivo: false })
+    expect(l.hayAnteriores).toBe(false)
+    expect((await pedir(`${alfa()}/anteriores/otra`)).status).toBe(404)
+    expect((await pedir(`${alfa()}/anteriores/a%20b`)).status).toBe(400)
+    expect((await pedir(`${alfa()}/anteriores/%E0%A4%A`)).status).toBe(400)
+    // Leer no toca la conversación del proyecto: no se mandó nada ni se detuvo.
+    expect(conv.leidas).toEqual(['codex:vieja-2', 'otra'])
+    expect(conv.enviados).toEqual([])
+    expect(conv.detenidas).toBe(0)
+  })
+
+  it('una larga trae las últimas 80 y avisa que lo anterior se lee en la PC', () => {
+    const entradas: Entrada[] = Array.from({ length: 100 }, (_, i) => ({
+      tipo: 'ia' as const,
+      id: `i${i}`,
+      html: `<p>${i}</p>`,
+      cuando: i,
+    }))
+    const l = leidaCelular({ id: 'x', titulo: 'Larga', modificada: 1, entradas, deCopia: 'Tablero' })
+    expect(l.entradas).toHaveLength(80)
+    expect(l.entradas[0]).toMatchObject({ id: 'i20' })
+    expect(l).toMatchObject({ hayAnteriores: true, paralelo: 'Tablero', quien: 'Claude' })
+    expect(anterioresCelular([], null)).toEqual([])
   })
 })
 

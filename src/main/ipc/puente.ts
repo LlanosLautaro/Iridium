@@ -796,6 +796,9 @@ export function registrarPuente(s: Servicios): Puente {
           abrir: (ruta) => conversaciones.abrir(ruta),
           seguir: (ruta, p) => conversaciones.seguir(ruta, p),
           detener: (ruta) => conversaciones.detener(ruta),
+          // El reloj (T-267): la lista de anteriores y leer una sin tocar la del proyecto, como en la ventana.
+          lista: (ruta) => conversaciones.lista(ruta),
+          leer: (ruta, id) => conversaciones.leer(ruta, id),
           foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
         },
         alCambio: (e) => enviar(CANALES.celularCambio, e),

@@ -10,6 +10,8 @@ import { extname, join, normalize, resolve } from 'node:path'
 import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
 import type {
   CambioConversacion,
+  ConversacionAnterior,
+  ConversacionLeida,
   ConversacionProyecto,
   Entrada,
   FichaSesion,
@@ -118,6 +120,42 @@ class ConversacionFalsa {
       this.detenidas += 1
     },
     foto: async () => `C:\\datos\\pegadas\\pegada-${this.n}.jpg`,
+    // El reloj (T-267): la de ahora y dos anteriores.
+    lista: async (): Promise<ConversacionAnterior[]> => [
+      { id: 'conv-1', titulo: 'Migrar los paquetes guardados', modificada: Date.now(), origen: 'iridium' },
+      {
+        id: 'conv-0',
+        titulo: 'Seguir con el proyecto: el formato nuevo de los paquetes',
+        modificada: Date.now() - 86_400_000,
+        origen: 'iridium',
+        sola: true,
+      },
+      {
+        id: 'conv-viejo',
+        titulo: 'El tablero de los paquetes',
+        modificada: Date.now() - 5 * 86_400_000,
+        origen: 'iridium',
+        paralelo: 'Tablero',
+      },
+    ],
+    leer: async (_ruta: string, id: string): Promise<ConversacionLeida | null> =>
+      id === 'conv-0'
+        ? {
+            id,
+            titulo: 'Seguir con el proyecto: el formato nuevo de los paquetes',
+            modificada: Date.now() - 86_400_000,
+            entradas: [
+              { tipo: 'usuario', id: 'v0', texto: 'Seguí con el proyecto', cuando: Date.now() - 86_400_000 },
+              { tipo: 'herramienta', id: 'v1', accion: 'Leyó', objeto: 'docs/estado.md' },
+              {
+                tipo: 'ia',
+                id: 'v2',
+                html: '<p>Definí el formato nuevo de los paquetes y te dejé Q-41: si los viejos se migran solos.</p>',
+                cuando: Date.now() - 86_400_000,
+              },
+            ],
+          }
+        : null,
   }
 
   terminar(texto: string, detenida = false): CambioConversacion {
@@ -311,4 +349,43 @@ test('sin la PC: lo último que se vio, sin escribir', async () => {
   await expect(pagina.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   await expect(pagina.getByRole('button', { name: 'Detener' })).toHaveCount(0)
   await pagina.screenshot({ path: 'test-results/t267-movil-sin-pc.png' })
+})
+
+test('el reloj: las conversaciones anteriores, una abierta para leer y la de ahora vuelve a escribirle', async () => {
+  await emparejarYEntrar()
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+
+  // La lista: la más nueva primero, la de ahora marcada, la que empezó Iridium solo y la de un frente.
+  await expect(pagina.locator('.nombre-conv b')).toHaveText('Conversaciones')
+  const filas = pagina.locator('.anteriores-conv .proy')
+  await expect(filas).toHaveCount(3)
+  await expect(filas.nth(0)).toContainText('La de ahora')
+  await expect(filas.nth(1)).toContainText('la empezó Iridium solo')
+  await expect(filas.nth(1)).toContainText('ayer')
+  await expect(filas.nth(2)).toContainText('en paralelo: Tablero')
+  await pagina.screenshot({ path: 'test-results/t267-movil-anteriores.png' })
+
+  // Una anterior se lee: su texto y sus pasos, sin cuadro para escribir.
+  await filas.nth(1).click()
+  await expect(pagina.getByText('Definí el formato nuevo de los paquetes')).toBeVisible()
+  await expect(pagina.locator('.paso')).toHaveCount(1)
+  await expect(pagina.locator('.vivo')).toHaveCount(0)
+  await expect(pagina.getByLabel('Mensaje para la IA')).toHaveCount(0)
+  await expect(pagina.locator('.pie-leida')).toContainText('Para seguirla, elígela en la PC')
+  await pagina.screenshot({ path: 'test-results/t267-movil-leida.png' })
+  expect(conv.enviados).toHaveLength(0)
+
+  // Una que la PC ya no tiene lo dice.
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await filas.nth(2).click()
+  await expect(pagina.getByText('Esta conversación ya no está en la PC.')).toBeVisible()
+  // Y no invita a seguirla en la PC.
+  await expect(pagina.locator('.pie-leida')).toHaveCount(0)
+
+  // Atrás vuelve a la lista; la de ahora vuelve a la conversación, que se sigue escribiendo.
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await filas.nth(0).click()
+  await expect(pagina.getByLabel('Mensaje para la IA')).toBeVisible()
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
 })

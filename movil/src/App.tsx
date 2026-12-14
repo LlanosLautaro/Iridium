@@ -7,12 +7,14 @@
 // se le cuenta a la PC (T-226, `errores.ts`). Apps (T-236) lista las apps de Android de tus proyectos con Instalar,
 // Actualizar o Abrir; se baja e instala como la app misma, y al volver del instalador se mira qué quedó instalado.
 import type {
+  AnteriorCelular,
   AppDeProyecto,
   AppsCelular,
   BandejaCelular,
   BorradorCelular,
   ConversacionCelular,
   IdeasCelular,
+  LeidaCelular,
   PedidoConversacion,
   PreguntaCelular,
   PreguntaEntera,
@@ -28,11 +30,13 @@ import {
   escucharCambios,
   NoEmparejado,
   nuevoIdPedido,
+  pedirAnteriores,
   pedirApp,
   pedirApps,
   pedirBandeja,
   pedirConversacion,
   pedirIdeas,
+  pedirLeida,
   pedirPregunta,
   pedirProyecto,
   pedirProyectos,
@@ -56,6 +60,7 @@ import {
 } from './guardado'
 import { Abajo, type Pestana } from './pantallas/Abajo'
 import { Anotar } from './pantallas/Anotar'
+import { Anteriores, Leida } from './pantallas/Anteriores'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { Bandeja } from './pantallas/Bandeja'
@@ -75,6 +80,15 @@ type Capa =
   | { tipo: 'anotar'; lugar: string }
   /** La conversación de un proyecto (T-267); `vieja`, la Iridium de la PC todavía no la ofrece. */
   | { tipo: 'conversacion'; fila: ProyectoCelular; datos: ConversacionCelular | null | 'vieja' }
+  /** El reloj de la conversación (T-267): las anteriores del proyecto; `vieja`, la PC todavía no las da. */
+  | { tipo: 'anteriores'; fila: ProyectoCelular; lista: AnteriorCelular[] | null | 'vieja' }
+  /** Una de las anteriores, para leerla; `no-esta`, la PC ya no la tiene. */
+  | {
+      tipo: 'leida'
+      fila: ProyectoCelular
+      anterior: AnteriorCelular
+      datos: LeidaCelular | null | 'no-esta'
+    }
 
 /** Cada cuánto se pide la conversación abierta: seguido mientras la IA trabaja, menos sin la PC. */
 const RITMO_TRABAJANDO_MS = 2000
@@ -413,6 +427,68 @@ export function App() {
     }
   }, [convAbierta, clave, traerConversacion, vueltaConv])
 
+  /** El reloj (T-267): abre la lista de anteriores con lo último visto y la pide a la PC. */
+  const abrirAnteriores = async (fila: ProyectoCelular) => {
+    const visto = await leerVisto<AnteriorCelular[]>(`anteriores:${fila.id}`)
+    abrirCapa({ tipo: 'anteriores', fila, lista: visto?.datos ?? null })
+    await traerAnteriores(fila, visto?.hora ?? 0)
+  }
+  /** Pide la lista de anteriores y la pone en su capa; `hora`, la de lo último visto (para «Tu PC no responde»). */
+  const traerAnteriores = async (fila: ProyectoCelular, hora: number) => {
+    if (!vinculo) return
+    const clave = `anteriores:${fila.id}`
+    setCargando(true)
+    try {
+      const a = await pedirAnteriores(vinculo, fila.id)
+      const lista = a?.conversaciones ?? 'vieja'
+      setCapas((cs) =>
+        cs.map((x) => (x.tipo === 'anteriores' && x.fila.id === fila.id ? { ...x, lista } : x)),
+      )
+      setSinPc(null)
+      if (a) void guardarVisto(clave, a.conversaciones)
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else {
+        if (!(e instanceof SinPc)) void contarError('traer las conversaciones anteriores', e)
+        setSinPc((s) => s ?? hora)
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  /** Abre una de las anteriores para leerla; la de ahora vuelve a la conversación. */
+  const abrirLeida = async (fila: ProyectoCelular, anterior: AnteriorCelular) => {
+    if (anterior.actual) return volver()
+    const visto = await leerVisto<LeidaCelular>(`leida:${fila.id}:${anterior.id}`)
+    abrirCapa({ tipo: 'leida', fila, anterior, datos: visto?.datos ?? null })
+    await traerLeida(fila, anterior, visto?.hora ?? 0)
+  }
+  const traerLeida = async (fila: ProyectoCelular, anterior: AnteriorCelular, hora: number) => {
+    if (!vinculo) return
+    const clave = `leida:${fila.id}:${anterior.id}`
+    setCargando(true)
+    try {
+      const l = await pedirLeida(vinculo, fila.id, anterior.id)
+      const datos = l ?? 'no-esta'
+      setCapas((cs) =>
+        cs.map((x) =>
+          x.tipo === 'leida' && x.fila.id === fila.id && x.anterior.id === anterior.id ? { ...x, datos } : x,
+        ),
+      )
+      setSinPc(null)
+      if (l) void guardarVisto(clave, l)
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else {
+        if (!(e instanceof SinPc)) void contarError('leer una conversación anterior', e)
+        setSinPc((s) => s ?? hora)
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
   /** Manda algo a la conversación; devuelve si salió. */
   const conversar = async (id: string, p: Omit<PedidoConversacion, 'pedido'>): Promise<boolean> => {
     if (!vinculo) return false
@@ -673,9 +749,34 @@ export function App() {
         alDetener={() => void conversar(id, { accion: 'detener' })}
         alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
         alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
+        alAnteriores={() => void abrirAnteriores(arriba.fila)}
       />
     )
   }
+  if (arriba?.tipo === 'anteriores')
+    return (
+      <Anteriores
+        fila={arriba.fila}
+        lista={arriba.lista}
+        sinPc={sinPc}
+        cargando={cargando}
+        alVolver={volver}
+        alReintentar={() => void traerAnteriores(arriba.fila, sinPc ?? 0)}
+        alAbrir={(a) => void abrirLeida(arriba.fila, a)}
+      />
+    )
+  if (arriba?.tipo === 'leida')
+    return (
+      <Leida
+        fila={arriba.fila}
+        anterior={arriba.anterior}
+        datos={arriba.datos}
+        sinPc={sinPc}
+        cargando={cargando}
+        alVolver={volver}
+        alReintentar={() => void traerLeida(arriba.fila, arriba.anterior, sinPc ?? 0)}
+      />
+    )
   if (arriba?.tipo === 'proyecto')
     return (
       <Proyecto

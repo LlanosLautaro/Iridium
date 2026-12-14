@@ -440,6 +440,44 @@ export interface ConversacionCelular {
 export const ENTRADAS_CELULAR = 80
 
 /**
+ * Una conversación guardada del proyecto, para la lista del reloj (T-267; como la lista de anteriores de la PC, H-17).
+ */
+export interface AnteriorCelular {
+  id: string
+  titulo: string
+  modificada: number
+  /** La empezó Iridium solo (el avance solo o el arranque del período). */
+  sola: boolean
+  /** Es de una copia en paralelo ya terminada: el nombre de su frente; null si es del proyecto. */
+  paralelo: string | null
+  /** La IA trabaja ahora en ella. */
+  trabajando: boolean
+  /** Es la que el celular ve y a la que le escribe: abrirla vuelve a la conversación. */
+  actual: boolean
+}
+
+/** `GET /api/conversaciones/:id/anteriores`: las conversaciones guardadas del proyecto, la más nueva primero. */
+export interface AnterioresCelular {
+  conversaciones: AnteriorCelular[]
+}
+
+/** `GET /api/conversaciones/:id/anteriores/:conversacion`: otra conversación, para leerla (no se le escribe). */
+export interface LeidaCelular {
+  id: string
+  titulo: string
+  modificada: number | null
+  quien: string
+  /** Las últimas `ENTRADAS_CELULAR`. */
+  entradas: EntradaCelular[]
+  hayAnteriores: boolean
+  /** Fue de una copia en paralelo ya terminada: el nombre de su frente. */
+  paralelo: string | null
+}
+
+/** Cómo puede ser el id de una conversación guardada (el de Claude, o con `codex:` delante). */
+export const ID_CONVERSACION = /^[A-Za-z0-9:_.-]{1,120}$/
+
+/**
  * `POST /api/conversaciones/:id`. `enviar`: con texto o fotos, un mensaje; vacío, Continuar; con la IA trabajando,
  * va a la cola. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en la cola.
  */

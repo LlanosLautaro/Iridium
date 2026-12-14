@@ -19,7 +19,8 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-**2026-12-13, la conversación de un proyecto en el celular, hecha (AN-I6, T-267, D-349):** en un proyecto, Ahora tiene **Conversación** (con «Trabajando» en verde si la IA está en un turno). Ves la misma conversación de la PC: la IA trabajando con sus pasos en vivo, **Detener**, y lo que escribís queda en cola y sale solo cuando termina (la cola la guarda la PC, así que sale aunque guardes el celular); terminada, **Continuar** o un mensaje con fotos de la cámara o la galería; sin la PC, no se escribe. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6.md`); lo arreglado en la pasada, en el log. App 0.12.0, publicada en la PC; lo probás en Q-505. Las conversaciones anteriores (el reloj de la maqueta) quedan para después.
+**2026-12-13, el reloj de la conversación en el celular (avance solo, T-267):** arriba a la derecha de la conversación, el reloj abre las conversaciones del proyecto, la más nueva primero, con cuándo, «Trabajando», si la empezó Iridium solo o un frente en paralelo, y la de ahora marcada. Tocar una la abre para leer (sus últimas 80 entradas, sin cuadro); la de ahora vuelve a la conversación. Desde el celular solo se leen: seguir una vieja cambiaría la que tiene abierta la PC. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6-reloj.md`). App 0.13.0, publicada en la PC; lo mirás en Q-505.
+**2026-12-13, la conversación de un proyecto en el celular, hecha (AN-I6, T-267, D-349):** en un proyecto, Ahora tiene **Conversación** (con «Trabajando» en verde si la IA está en un turno). Ves la misma conversación de la PC: la IA trabajando con sus pasos en vivo, **Detener**, y lo que escribís queda en cola y sale solo cuando termina (la cola la guarda la PC, así que sale aunque guardes el celular); terminada, **Continuar** o un mensaje con fotos de la cámara o la galería; sin la PC, no se escribe. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6.md`); lo arreglado en la pasada, en el log. App 0.12.0, publicada en la PC; lo probás en Q-505.
 **2026-12-13, la maqueta de la conversación en el celular (T-267):** `diseno/pantallas/movil-chat.html`, en Diseño › Celular, con tres estados: la IA trabajando (la seguís en vivo, Detener, y lo que escribís queda en cola), terminada (Continuar, o un mensaje con fotos de la cámara o la galería) y sin la PC (lo último, sin escribir). Se entra desde un proyecto, con el botón Conversación en Ahora. Lo que elegí sin preguntarte está en `ux.md` › La conversación de un proyecto; sigue construirla, sola.
 **2026-12-13, lo que sigue (tu T-267):** escribirle a la IA desde el celular va primero: la maqueta del chat de un proyecto en pantalla chica y después construirlo, los dos solos; los avisos, después.
 **2026-12-11, tus pruebas:** Apps en el celular anduvo entera con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima; AN-I5 probada y T-236 hecho. Y el celular volvió a hablar con la PC después de la actualización de Android: con el permiso de red local, la Wi-Fi de la casa y emparejado de nuevo, Actualizar bajó la versión sin «Tu PC no responde» (Q-488).
@@ -71,8 +72,8 @@
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
-- [ ] Probar en tu celular la conversación con la IA de verdad (AN-I6, Q-505)
-  - [ ] Leer las conversaciones anteriores desde el reloj de la conversación (T-267, chico, sola)
+- [ ] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
+  - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
@@ -95,9 +96,25 @@
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
-| AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener y la cola (T-267) | en curso (hecha y comprobada por otra IA; espera tu prueba, Q-505) |
+| AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | en curso (hecha y comprobada por otra IA, también el reloj; espera tu prueba, Q-505) |
 
 ## Log de iteraciones
+### AN-I6, el reloj de la conversación: las anteriores — 2026-12-13 (avance solo, T-267)
+- **Criterios de aceptación** (de `ux.md` › La conversación de un proyecto, escritos antes de mostrarlo al evaluador):
+  1. En la conversación de un proyecto, arriba a la derecha, el reloj («Conversaciones anteriores») abre la lista de las conversaciones del proyecto, la más nueva primero, con su título y cuándo.
+  2. En la lista, la de ahora dice «La de ahora: aquí le escribes»; la que la IA trabaja ahora dice «Trabajando» en verde; la que empezó Iridium solo y la de un frente en paralelo lo dicen.
+  3. Tocar una anterior la abre para leer: su título y cuándo arriba, tus mensajes y lo de la IA con sus pasos como en la conversación, nada en vivo y sin cuadro para escribir; abajo dice que para seguirla se elige en la PC.
+  4. Leer una anterior no cambia la conversación de la PC ni le manda nada a la IA.
+  5. Tocar la de ahora vuelve a la conversación, que se sigue escribiendo; Volver lleva de la leída a la lista y de la lista a la conversación.
+  6. Una conversación que la PC ya no tiene dice «Esta conversación ya no está en la PC».
+  7. Una muy larga trae las últimas 80 entradas y arriba dice «Lo anterior se lee en la PC».
+  8. Con una Iridium de antes en la PC (sin el reloj), la lista dice que hay que actualizarla.
+  9. *(tu ojo)* Se entiende y se lee cómodo en el celular.
+- **Hecho:** el servidor suma `GET /api/conversaciones/:id/anteriores` y `…/anteriores/:conversacion` (`puente/servidor.ts`), con `Conversaciones.lista` y `Conversaciones.leer` de la ventana (`ipc/puente.ts`), que leen sin tocar la del proyecto; `app/celular.ts` › `anterioresCelular` y `leidaCelular` (las últimas 80 entradas, nada en vivo). En la app, el reloj arriba a la derecha de la conversación y `pantallas/Anteriores.tsx` (la lista y la leída, que guardan lo último visto para verlo sin la PC); el hilo se comparte con la conversación (`Entradas`). Desde el celular solo se leen (`ux.md` › Lo que elegí sin preguntarte). App 0.13.0, publicada en la PC.
+- **Pruebas:** `tests/conversacion-celular.test.ts` (3 más: la lista con sus marcas, leer una con su id, una que no está y un id raro, y una larga) y `tests/e2e/conversacion-movil.spec.ts` (1 más, con capturas `t267-movil-anteriores.png` y `t267-movil-leida.png`). `pnpm test` entero: fallaron co6, t128 y t174 con el APK armándose a la vez; solas pasan.
+- **Comprobado:** `evidencia/AN-I6-reloj.md`, por otra IA, también con la Iridium de verdad: 8 de 8 bien a la primera. De lo que anotó para mirar, arreglado: una conversación que ya no está mostraba igual «Para seguirla, elígela en la PC».
+- **Queda:** tu ojo, en tu celular (Q-505).
+
 ### AN-I6, la conversación de un proyecto en el celular — 2026-12-13 (T-267)
 - **Criterios de aceptación** (de `ux.md` › La conversación de un proyecto, escrita antes de construir):
   1. En un proyecto, Ahora tiene el botón Conversación, con «Trabajando» en verde si la IA está en un turno.
@@ -184,5 +201,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Leer las conversaciones anteriores desde el reloj de la conversación del celular (T-267, chico, va solo); tu prueba de la conversación, en Q-505. Los avisos (T-14) y Tailscale (T-207), más adelante.
-**Leer antes:** `ux.md` › La conversación de un proyecto y `diseno-tecnico.md` › La conversación de un proyecto.
+Tu prueba de la conversación y del reloj en tu celular (Q-505); con ella, AN-I6 queda hecha. Después, los avisos (T-14) y Tailscale (T-207).
+**Leer antes:** `ux.md` › La conversación de un proyecto y `estado.md` › AN-I6.

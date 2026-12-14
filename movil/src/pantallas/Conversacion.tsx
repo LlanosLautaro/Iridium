@@ -74,6 +74,51 @@ function DeLaIa({ e, enVivo }: { e: EntradaCelular; enVivo: boolean }) {
   }
 }
 
+/** El hilo: tus mensajes a la derecha y lo de la IA, con quién es, su texto y sus pasos. Lo usa también la leída. */
+export function Entradas({
+  entradas,
+  quien,
+  enVivo,
+}: {
+  entradas: EntradaCelular[]
+  quien: string
+  enVivo: boolean
+}) {
+  return (
+    <>
+      {enBloques(entradas).map((b) => {
+        const primera = b[0]
+        if (!primera) return null
+        if (primera.tipo === 'yo')
+          return (
+            <div key={primera.id} className="mensaje-yo">
+              {primera.fotos + primera.archivos > 0 && (
+                <span className="adjuntos-yo">
+                  <Icono nombre={primera.fotos ? 'imagen' : 'clip'} />
+                  {[
+                    primera.fotos ? plural(primera.fotos, 'foto', 'fotos') : '',
+                    primera.archivos ? plural(primera.archivos, 'archivo', 'archivos') : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              )}
+              {primera.texto && <p>{primera.texto}</p>}
+            </div>
+          )
+        return (
+          <div key={primera.id} className="mensaje-ia">
+            <div className="quien">{quien}</div>
+            {b.map((e) => (
+              <DeLaIa key={e.id} e={e} enVivo={enVivo} />
+            ))}
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 export function Conversacion({
   fila,
   datos,
@@ -87,6 +132,7 @@ export function Conversacion({
   alDetener,
   alSacar,
   alMandarCola,
+  alAnteriores,
 }: {
   fila: ProyectoCelular
   /** null mientras llega la primera vez; `vieja`, la Iridium de la PC todavía no ofrece la conversación. */
@@ -104,6 +150,8 @@ export function Conversacion({
   alDetener: () => void
   alSacar: (id: string) => void
   alMandarCola: () => void
+  /** El reloj: las conversaciones anteriores del proyecto, para leerlas. */
+  alAnteriores: () => void
 }) {
   const [texto, setTexto] = useState('')
   const [fotos, setFotos] = useState<FotoLista[]>([])
@@ -181,6 +229,16 @@ export function Conversacion({
           <b>{fila.nombre}</b>
           {linea && <span className={enVivo ? 'vivo' : undefined}>{linea}</span>}
         </span>
+        {datos !== 'vieja' && (
+          <button
+            type="button"
+            className="boton solo-icono"
+            aria-label="Conversaciones anteriores"
+            onClick={alAnteriores}
+          >
+            <Icono nombre="reloj" />
+          </button>
+        )}
       </header>
       {sinPc !== null && (
         <div className="aviso-cel">
@@ -200,36 +258,7 @@ export function Conversacion({
           </p>
         )}
         {c?.hayAnteriores && <span className="anteriores">Lo anterior se lee en la PC</span>}
-        {c &&
-          enBloques(c.entradas).map((b) => {
-            const primera = b[0]
-            if (!primera) return null
-            if (primera.tipo === 'yo')
-              return (
-                <div key={primera.id} className="mensaje-yo">
-                  {primera.fotos + primera.archivos > 0 && (
-                    <span className="adjuntos-yo">
-                      <Icono nombre={primera.fotos ? 'imagen' : 'clip'} />
-                      {[
-                        primera.fotos ? plural(primera.fotos, 'foto', 'fotos') : '',
-                        primera.archivos ? plural(primera.archivos, 'archivo', 'archivos') : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  )}
-                  {primera.texto && <p>{primera.texto}</p>}
-                </div>
-              )
-            return (
-              <div key={primera.id} className="mensaje-ia">
-                <div className="quien">{c.quien}</div>
-                {b.map((e) => (
-                  <DeLaIa key={e.id} e={e} enVivo={enVivo} />
-                ))}
-              </div>
-            )
-          })}
+        {c && <Entradas entradas={c.entradas} quien={c.quien} enVivo={enVivo} />}
       </div>
       {c && c.cola.length > 0 && (
         <div className="cola-cel">

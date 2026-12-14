@@ -4,12 +4,14 @@
 // rinde a los cinco segundos; si ninguna contesta, la busca en la red (T-209, `buscar.ts`) por si cambió de dirección.
 // Si tampoco aparece, la PC «no responde»: también si alguien en la red se hace pasar por ella con otro certificado.
 import type {
+  AnterioresCelular,
   AppEnLaPc,
   AppsCelular,
   BandejaCelular,
   ConversacionCelular,
   EventoCelular,
   IdeasCelular,
+  LeidaCelular,
   MotivoEmparejar,
   PedidoConversacion,
   PedidoError,
@@ -372,6 +374,33 @@ export async function pedirApps(v: Vinculo): Promise<AppsCelular | null> {
 export async function pedirConversacion(v: Vinculo, id: string): Promise<ConversacionCelular | null> {
   try {
     return (await pedir<ConversacionCelular>(v, `/api/conversaciones/${encodeURIComponent(id)}`)).datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
+/**
+ * Las conversaciones guardadas de un proyecto, para el reloj (T-267); null si la Iridium de la PC todavía no las da (o
+ * el proyecto ya no está).
+ */
+export async function pedirAnteriores(v: Vinculo, id: string): Promise<AnterioresCelular | null> {
+  try {
+    return (await pedir<AnterioresCelular>(v, `/api/conversaciones/${encodeURIComponent(id)}/anteriores`))
+      .datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
+/** Otra conversación del proyecto, para leerla (T-267); null si ya no está (o la PC no la da). */
+export async function pedirLeida(v: Vinculo, id: string, conversacion: string): Promise<LeidaCelular | null> {
+  try {
+    return (
+      await pedir<LeidaCelular>(
+        v,
+        `/api/conversaciones/${encodeURIComponent(id)}/anteriores/${encodeURIComponent(conversacion)}`,
+      )
+    ).datos
   } catch (e) {
     if (e instanceof Rechazado && e.estado === 404) return null
     throw e

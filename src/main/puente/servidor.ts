@@ -12,12 +12,15 @@ import { createServer as createServerTls } from 'node:https'
 import { type AddressInfo, createServer as createServerNet, type Socket } from 'node:net'
 import type { TLSSocket } from 'node:tls'
 import {
+  type AnterioresCelular,
   type AppDeProyecto,
   type AppsCelular,
   type BandejaCelular,
   type ConversacionCelular,
   type EventoCelular,
+  ID_CONVERSACION,
   type IdeasCelular,
+  type LeidaCelular,
   MAXIMO_FOTO_BYTES,
   MAXIMO_FOTOS,
   type MotivoEmparejar,
@@ -81,6 +84,10 @@ export interface AtiendeCelular {
   apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** La conversación de un proyecto (T-267); null si el proyecto no está o la PC no la ofrece. */
   conversacion(id: string): Promise<ConversacionCelular | null>
+  /** Las conversaciones guardadas del proyecto, para el reloj (T-267); null si no está o la PC no las da. */
+  anteriores(id: string): Promise<AnterioresCelular | null>
+  /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
+  leida(id: string, conversacion: string): Promise<LeidaCelular | null>
   /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
   conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
@@ -346,6 +353,25 @@ export async function servirCelular(
       const i = await atiende.ideas(ideas)
       if (!i) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, i, origen)
+    }
+    // El reloj de la conversación (T-267): las anteriores del proyecto y una de ellas para leer.
+    const anteriores = /^\/api\/conversaciones\/([0-9a-f]{16})\/anteriores(?:\/([^/]{1,400}))?$/.exec(ruta)
+    if (anteriores?.[1]) {
+      if (anteriores[2] === undefined) {
+        const a = await atiende.anteriores(anteriores[1])
+        if (!a) throw new Rechazo(404, 'no existe')
+        return contestar(r, 200, a, origen)
+      }
+      let cual = ''
+      try {
+        cual = decodeURIComponent(anteriores[2])
+      } catch {
+        throw new Rechazo(400, 'conversación')
+      }
+      if (!ID_CONVERSACION.test(cual)) throw new Rechazo(400, 'conversación')
+      const l = await atiende.leida(anteriores[1], cual)
+      if (!l) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, l, origen)
     }
     if (conversa) {
       const c = await atiende.conversacion(conversa)
