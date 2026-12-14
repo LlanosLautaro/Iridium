@@ -144,7 +144,9 @@ export const HERRAMIENTAS = [
           type: 'string',
           description:
             'Obligatorio en una decisión: qué se decide, en una o dos frases que se entiendan sin abrir nada: qué se ' +
-            'elige, por qué ahora y qué frena. En una aprobación, lo nuevo respecto de lo que el usuario ya eligió. ' +
+            'elige, por qué ahora y qué frena. En una aprobación, lo nuevo respecto de lo que el usuario ya eligió, y ' +
+            'lo que se aprueba citado por su sección o su documento (`modulos/alfa/definicion.md` › Alcance): la ' +
+            'tarjeta lo muestra entero, en su forma. Citá aquí solo eso; lo demás va en el contexto. ' +
             'Una prueba lo lleva solo si cierra algo («si anda, el frente cierra»).',
         },
         contexto: {

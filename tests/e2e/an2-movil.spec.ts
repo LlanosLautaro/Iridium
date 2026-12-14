@@ -252,6 +252,63 @@ test('lo citado a la vista: las maquetas por su nombre y los sitios con su vista
   await pagina.screenshot({ path: 'test-results/t250-movil-citado.png', fullPage: true })
 })
 
+test('lo que se aprueba, en texto, debajo de «Qué se decide» (T-161)', async () => {
+  const alfa = ruta('Alfa')
+  await writeFile(
+    join(alfa, 'docs', '02-definicion.md'),
+    `# Definición
+
+## Alcance
+La galería guarda fotos y las ordena por fecha.
+
+| Función | Prioridad |
+|---|---|
+| Importar fotos | Must |
+| Compartir | Should |
+
+\`\`\`mermaid
+flowchart LR
+  A --> B
+\`\`\`
+
+## Riesgos
+Ninguno.
+`,
+  )
+  const estado = await readFile(join(alfa, 'docs', 'estado.md'), 'utf8')
+  await writeFile(
+    join(alfa, 'docs', 'estado.md'),
+    estado.replace(
+      '\n\n## Próximo paso',
+      `\n- **Q-11 — ¿La galería entra con importar fotos?**
+  Tipo: decisión
+  Decide: si va el alcance de \`02-definicion.md\` › Alcance; lo nuevo es importar fotos.
+  Opciones:
+  A) Va así (recomendada: está completo) — sigo con la investigación
+  B) Sin importar — lo saco
+
+## Próximo paso`,
+    ),
+  )
+  await pagina
+    .getByRole('navigation', { name: 'Secciones' })
+    .getByRole('button', { name: /Bandeja/ })
+    .click()
+  await pagina.locator('.q', { hasText: '¿La galería entra con importar fotos?' }).first().click()
+  const se = pagina.locator('.se-decide')
+  await expect(se.locator('.cab-citado .que')).toHaveText('Alcance')
+  await expect(se.locator('.cab-citado code')).toHaveText('02-definicion.md')
+  const cuadro = se.locator('.cuadro-se-decide')
+  await expect(cuadro).toContainText('La galería guarda fotos')
+  await expect(cuadro).toContainText('Importar fotos · Must')
+  await expect(cuadro).toContainText('(Un diagrama: se ve en la PC.)')
+  await expect(cuadro).not.toContainText('Ninguno.')
+  // Es corto: entra entero, sin «Mostrar todo».
+  await expect(cuadro).toHaveClass(/abierto/)
+  await expect(se.getByRole('button', { name: 'Mostrar todo' })).toHaveCount(0)
+  await pagina.screenshot({ path: 'test-results/t161-movil-se-decide.png', fullPage: true })
+})
+
 test('lo comprobado por otra IA: quién, cuántos andan y lo que te toca a ti (T-262)', async () => {
   const alfa = ruta('Alfa')
   await mkdir(join(alfa, 'docs', 'evidencia', 'PR-I1'), { recursive: true })

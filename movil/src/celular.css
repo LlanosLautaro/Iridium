@@ -484,6 +484,17 @@ ul {
   white-space: pre-wrap;
   user-select: text;
 }
+/* Lo que se aprueba (T-161): la pieza «Lo que se decide» de la PC, de punta a punta y en texto. */
+.se-decide-cel {
+  max-width: none;
+}
+.se-decide-cel .cuadro-se-decide {
+  margin: 0;
+  white-space: pre-wrap;
+  user-select: text;
+  font: var(--estilo-cuerpo);
+  color: var(--texto-2);
+}
 /* Lo citado a la vista (T-250): las maquetas por su nombre, una por fila, y los sitios con su vista previa (PZ-17), de
    punta a punta y más angostos de imagen que en la PC. */
 .citado-cel {

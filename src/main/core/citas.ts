@@ -6,7 +6,7 @@ import { documentoCitado, seccionCitada } from './visor/markdown'
 
 export type Cita =
   /** Una sección (de un título, de una fila de tabla o de otra pregunta) que se puede mostrar. */
-  | { tipo: 'seccion'; etiqueta: string; ruta: string; ancla: string }
+  | { tipo: 'seccion'; etiqueta: string; ruta: string; ancla: string; codigo?: string }
   /** Un documento entero, citado sin sección. */
   | { tipo: 'documento'; etiqueta: string; ruta: string }
   /** Una cita a un documento o a una sección que no existe. */
@@ -111,7 +111,11 @@ export function citasDe(contexto: string, env: EntornoCitas): Cita[] {
     if (codigo === env.propio) continue
     const e = resolverCodigo(env.indice, codigo, env.desde)
     if (!e) continue
-    anotar(m.index, { tipo: 'seccion', etiqueta: m[0], ruta: e.ruta, ancla: e.ancla }, `${e.ruta}#${e.ancla}`)
+    anotar(
+      m.index,
+      { tipo: 'seccion', etiqueta: m[0], ruta: e.ruta, ancla: e.ancla, codigo },
+      `${e.ruta}#${e.ancla}`,
+    )
   }
 
   return citas.sort((a, b) => a.pos - b.pos).map((c) => c.cita)

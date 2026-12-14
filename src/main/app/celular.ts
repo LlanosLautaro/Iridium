@@ -17,6 +17,7 @@ import type {
   ProyectoAbierto,
   ProyectoCelular,
   ProyectosCelular,
+  SeDecideCelular,
 } from '../../compartido/celular'
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import { type IdeasDeProyecto, nombreDeEnlace } from '../../compartido/ideas'
@@ -228,6 +229,32 @@ export function textoPlano(html: string): string {
     .trim()
 }
 
+/** Hasta cuántas letras de lo que se aprueba van al celular (T-161): lo demás se lee en la PC. */
+export const TOPE_SE_DECIDE_CELULAR = 6000
+
+/**
+ * Lo que se aprueba, para el celular (T-161): el texto de la sección o el documento que cita `Decide:`, con las filas
+ * de una tabla en renglones y un diagrama como «se ve en la PC». Nada si la pregunta no cita ninguno.
+ */
+export function seDecideCelular(q: PendienteVista): SeDecideCelular | null {
+  const s = q.seDecide
+  if (!s) return null
+  const html = s.html
+    .replace(
+      /<pre[^>]*>\s*<code[^>]*language-mermaid[^>]*>[\s\S]*?<\/code>\s*<\/pre>/gi,
+      '<p>(Un diagrama: se ve en la PC.)</p>',
+    )
+    .replace(/<\/t[hd]>\s*<t[hd][^>]*>/gi, ' · ')
+    .replace(/<\/tr>/gi, '\n')
+  let texto = textoPlano(html)
+  let cortado = s.cortado
+  if (texto.length > TOPE_SE_DECIDE_CELULAR) {
+    texto = `${texto.slice(0, TOPE_SE_DECIDE_CELULAR).replace(/\s+\S*$/, '')}…`
+    cortado = true
+  }
+  return { titulo: s.titulo, etiqueta: s.etiqueta, texto, cortado }
+}
+
 /** Una casilla en texto: sin las marcas de Markdown que se verían como símbolos. */
 export function sinMarcas(texto: string): string {
   return texto
@@ -302,6 +329,7 @@ export function preguntaEntera(
 ): PreguntaEntera {
   const citado = citadoCelular(q, vistas)
   const comprobado = comprobadoCelular(q)
+  const seDecide = seDecideCelular(q)
   return {
     codigo: q.codigo,
     pregunta: q.pregunta,
@@ -322,6 +350,7 @@ export function preguntaEntera(
     borrador: borradorCelular(q),
     huella: q.huella,
     provisional: q.provisional,
+    ...(seDecide ? { seDecide } : {}),
     ...(citado ? { citado } : {}),
     ...(comprobado ? { comprobado } : {}),
   }

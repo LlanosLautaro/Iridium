@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-14
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -14,7 +14,7 @@
 | 4. UX | descartado (la maqueta `pregunta-clara.html` es la UX) | — |
 | 5. Diseño técnico | descartado (lo que toca está en `propuesta.md` › Qué toca construirlo) | — |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-09: la pieza «Qué se decide» en `piezas.css`) | `diseno/piezas.css` |
-| 7. Construcción | en curso (PR-I1 a PR-I5 hechas; PR-I4 probada en Q-494; PR-I2, PR-I1 y PR-I3 comprobadas por el evaluador en Q-481, Q-476 y Q-482; espera Q-496 en el celular) | este archivo |
+| 7. Construcción | en curso (PR-I1 a PR-I6 hechas; PR-I4 probada en Q-494; PR-I2, PR-I1 y PR-I3 comprobadas por el evaluador en Q-481, Q-476 y Q-482; esperan Q-496 en el celular y Q-507, lo que se aprueba) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
@@ -29,6 +29,8 @@
 
 **2026-12-13, lo comprobado en el celular (T-262; PR-I5, hecha):** la pregunta en el celular dice quién lo comprobó, cuántos criterios andan y cuántos te quedan, cada criterio con ✓ o ✕, y tus casillas con «Lo que te toca a ti»; las capturas siguen en la PC. Lo comprobó otra IA (`evidencia/PR-I5.md`, 6 de 6). Va en la app del celular 0.11.0, armada y publicada. Falta que lo mires en tu celular (Q-496).
 
+**2026-12-14, lo que se aprueba a la vista (T-161, R-119, D-350; PR-I6, hecha en un avance solo):** una aprobación cita en «Qué se decide» la sección o el documento que se aprueba, y la tarjeta lo muestra entero debajo, en su forma: el texto, sus tablas y su diagrama dibujado, hasta una altura con «Mostrar todo» y «Abrir en Docs». Lo que ya elegiste (la `D-n`) sigue en una línea. En el celular va en texto, desde la app 0.14.0. Lo comprobó otra IA (`evidencia/PR-I6.md`, 7 de 8); si se entiende, en Q-507.
+
 ## Ruta
 - [x] Escribir la propuesta: qué muestra la tarjeta para decidir sin abrir nada y cómo escribe la IA la pregunta, con maquetas (T-235)
 - [x] Construir la pregunta que se entiende sola: el formato en el framework, el lector, el control, `anotar_pregunta`, la Bandeja y el celular, en un mismo cambio (T-235, PR-I1)
@@ -41,7 +43,8 @@
   - [x] Probar lo comprobado en la Bandeja (Q-494)
 - [x] Lo comprobado en el celular: quién lo comprobó y cuántos criterios andan (PR-I5)
   - [ ] Probar lo comprobado en el celular (T-262, Q-496, chico)
-- [ ] Que una pregunta para aprobar muestre lo que se aprueba (T-161, grande, sola)
+- [x] Que una pregunta para aprobar muestre lo que se aprueba (T-161, D-350, PR-I6)
+  - [ ] Mirar si se entiende lo que se aprueba (T-161, Q-507, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -55,6 +58,7 @@
 | PR-I3 | Lo citado en el celular: las maquetas por su nombre y los sitios con su vista previa (T-250) | hecho (comprobada por el evaluador en Q-482, 2026-12-13) |
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
 | PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | en curso (hecha; espera Q-496) |
+| PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | en curso (hecha; espera Q-507) |
 
 ## Log de iteraciones
 
@@ -105,9 +109,19 @@
 - **Lo comprobó otra IA** (`evidencia/PR-I5.md`): del 1 al 6 andan (con dos capturas de 400 KB en el proyecto, el celular recibió menos de 4 KB); el 7 queda para Q-496.
 - **Pruebas:** `t250-citado-celular.test.ts` (lo que arma la PC) y de punta a punta en `an2-movil.spec.ts`, con la captura `test-results/t262-movil-comprobado.png`. De paso, el formato de `t262-comprobado.spec.ts`, que rompía `pnpm lint`.
 
+### PR-I6 — Lo que se aprueba, a la vista (2026-12-14)
+- **Criterios** (escritos al terminar de construir y antes de la comprobación; al empezar no los escribí): 1) con una sección citada en `Decide:`, la tarjeta muestra debajo de «Qué se decide», sin abrir nada, su título, el documento y el texto en su forma (párrafos, tablas, el diagrama dibujado); 2) con un documento entero, sin repetir su título adentro; 3) lo largo hasta una altura con «Mostrar todo» y «Mostrar menos», lo corto entero sin el botón; 4) «Abrir en Docs» lleva a la sección; 5) una `D-n` en `Decide:` no se despliega y una decisión sin documento se ve como antes; 6) el diagrama no se repite en lo citado; 7) en el celular, en texto, con las tablas en renglones y el diagrama «se ve en la PC»; 8) se entiende de un vistazo *(tu ojo)*.
+- **Sin formato nuevo** (D-350, como D-332): la primera cita de un documento o de una sección en `Decide:` es lo que se decide (`core/citado.ts` › `loQueSeDecide`); las `D-n`, `Q-n`, `T-n` y `R-n` no cuentan. `core/citas.ts` marca el código de las citas por código. Hasta 400 líneas (`recortarParaVer`, que cierra un bloque de código cortado); lo demás, en Docs.
+- **Bandeja** (`SeDecide.tsx`, pieza «Lo que se decide» en `piezas.css`, token `--alto-se-decide`): el título y el documento arriba, con «Abrir en Docs»; el cuadro hasta la altura, con «Mostrar todo» solo si no entra. Lo citado a la vista no repite su diagrama.
+- **Celular** (`app/celular.ts` › `seDecideCelular`, `Pregunta.tsx`): en texto, las filas de las tablas en renglones, el diagrama como «(Un diagrama: se ve en la PC.)», hasta 6000 letras. App del celular 0.14.0, armada y publicada en la PC.
+- **Framework** (`SKILL.md` › Las preguntas y la descripción de `decide` en el conector): lo que se aprueba va citado en `Decide:`, y solo eso. Sin novedad: no pide nada a los proyectos que ya existen.
+- **Lo comprobó otra IA** (`evidencia/PR-I6.md`): del 1 al 7 andan; el 8 queda para Q-507. Anotó que en el celular la fila de los títulos de una tabla se ve igual que las demás (no lo hace fallar).
+- **Pruebas:** `t161-se-decide.test.ts` (lector, tarjeta y celular) y de punta a punta `t161-se-decide.spec.ts` y `an2-movil.spec.ts`, con las capturas `test-results/t161-se-decide.png`, `t161-se-decide-entero.png` y `t161-movil-se-decide.png`.
+- La versión no sube: el frente cierra con Q-496 y Q-507.
+
 ## Próximo paso
-T-161 (que una pregunta para aprobar muestre lo que se aprueba), solo. Q-476 y Q-482 las cerró el evaluador; con Q-496, pasar T-262 a `hecho` y cerrar PR-I5.
-**Leer antes:** este archivo › Log de iteraciones y `trabajo.md` › T-161.
+Con Q-496 y Q-507 contestadas, pasar T-262 y T-161 a `hecho` (cerrar R-119), cerrar PR-I5 y PR-I6 y el frente, con su versión (1.14.0). Nada va solo hasta entonces.
+**Leer antes:** este archivo › Log de iteraciones.
 
 ## Preguntas abiertas
 - **Q-496 — Probá lo comprobado en el celular**
