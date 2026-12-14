@@ -1029,8 +1029,9 @@ export class Conversaciones {
         if (!e.sigue) this.terminarTurno(p, e.resultado, e.motivo, e.falla)
         return
       case 'contexto':
-        if (p.id) {
-          this.contextos.set(p.id, e.contexto)
+        if (p.id) this.contextos.set(p.id, e.contexto)
+        // El en vivo (T-270) no se guarda: escribiría el registro con cada respuesta; el del final lo reemplaza.
+        if (p.id && !e.enVivo) {
           void this.d.registro
             .guardar(p.id, this.resumenInicial(p, 'iridium'), { contexto: e.contexto })
             .catch(() => {})

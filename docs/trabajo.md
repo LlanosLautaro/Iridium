@@ -1381,8 +1381,9 @@ El evaluador (evidencia/Q-475.md): en la tarjeta de «Proyecto de demo», con la
 Hecho el 2026-12-13: el nombre se corta con «…» y la pastilla «demo» queda entera al lado.
 
 ## T-270 — La cuenta de tokens mientras la IA trabaja
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-13 · Origen: R-205
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-13 · Origen: R-205
 Tu R-205: la cuenta de tokens del turno se ve recién al final. Mostrarla lo antes posible y que suba mientras la IA trabaja, en el pie del cuadro de escribir (al lado del modelo y Detener).
+Hecho el 2026-12-14: la cuenta de tokens del pie aparece con la primera respuesta de la IA y sube con cada una mientras trabaja, con Claude y con Codex; al terminar queda la del final con su detalle. Se mira en Q-506.
 
 ## T-271 — El evaluador saca los pendientes que pueda
 Estado: hecho · Frente: Agentes · Idea: usuario · Fecha: 2026-12-13

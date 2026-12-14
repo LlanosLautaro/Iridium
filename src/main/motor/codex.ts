@@ -929,7 +929,11 @@ export function crearMotorCodex(opciones: OpcionesCodex = {}): MotorCodex {
             })
           } else for (const m of herramientasDe(item, o.carpeta)) alEvento({ tipo: 'mensaje', mensaje: m })
         } else if (metodo === 'thread/tokenUsage/updated') {
-          contexto = contextoDe(p.tokenUsage) ?? contexto
+          const nuevo = contextoDe(p.tokenUsage)
+          // En vivo (T-270): Codex lo avisa con cada pedido al modelo; el último se manda otra vez al terminar.
+          if (nuevo && nuevo.usados !== contexto?.usados)
+            alEvento({ tipo: 'contexto', contexto: nuevo, enVivo: true })
+          contexto = nuevo ?? contexto
         } else if (metodo === 'turn/completed') {
           const t = p.turn ?? {}
           if (t.status === 'interrupted') terminar('detenida', null)

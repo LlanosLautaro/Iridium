@@ -252,6 +252,29 @@ export function contextoDe(
   }
 }
 
+/**
+ * Lo que entró al modelo en una respuesta, con lo que estaba en caché (lo mismo que calcula Claude Code, sin la
+ * respuesta); 0 si no lo dice (las que arma Claude Code sin el modelo).
+ */
+export function usadosDeRespuesta(uso: unknown): number {
+  if (!uso || typeof uso !== 'object') return 0
+  const u = uso as Record<string, unknown>
+  const n = (k: string) => (typeof u[k] === 'number' ? (u[k] as number) : 0)
+  return n('input_tokens') + n('cache_creation_input_tokens') + n('cache_read_input_tokens')
+}
+
+/** El contexto mientras la IA trabaja (T-270): lo usado en la última respuesta, sin desglose (llega al final). */
+export function contextoEnVivo(usados: number, maximo: number, cache: CacheSesion): ContextoConversacion {
+  return {
+    usados,
+    maximo,
+    porcentaje: Math.round((usados / maximo) * 100),
+    categorias: null,
+    cacheMs: cache.cacheMs,
+    ultimoPedido: cache.ultimoPedido,
+  }
+}
+
 /** Una promesa que se corta a los `ms` (con null), para no dejar una sesión colgada esperando un dato. */
 function aTiempo<T>(p: Promise<T>, ms: number): Promise<T | null> {
   let t: NodeJS.Timeout | undefined
@@ -323,8 +346,7 @@ export function tokensDeHistorial(
       if (cache) return { ...encontrado, cacheMs: cache }
       continue
     }
-    const n = (k: string) => (typeof uso[k] === 'number' ? (uso[k] as number) : 0)
-    const usados = n('input_tokens') + n('cache_creation_input_tokens') + n('cache_read_input_tokens')
+    const usados = usadosDeRespuesta(uso)
     // Las respuestas que arma Claude Code sin el modelo (al detener, por ejemplo) no traen tokens.
     if (usados === 0) continue
     encontrado = { usados, modelo: typeof mensaje.model === 'string' ? mensaje.model : null }
@@ -1448,8 +1470,24 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           return { tipo: 'sin-conexion' }
         return { tipo: 'falla' }
       }
+      /**
+       * El contexto en vivo (T-270): con cada respuesta del modelo, lo usado, sin esperar al final del turno. `vivo`
+       * cuenta los avisos: uno que llega tarde (la ventana del modelo se preguntó) no pisa al del final.
+       */
+      let vivo = 0
+      let ultimoEnVivo = 0
+      const contextoAlResponder = (usados: number) => {
+        if (usados <= 0 || usados === ultimoEnVivo) return
+        ultimoEnVivo = usados
+        const este = ++vivo
+        void ventanaDe(modelo).then((maximo) => {
+          if (maximo && este === vivo && !terminada)
+            alEvento({ tipo: 'contexto', contexto: contextoEnVivo(usados, maximo, cache), enVivo: true })
+        })
+      }
       /** Al terminar un turno: el contexto de la conversación y el uso, antes de cerrar la sesión. */
       const datosDelTurno = async () => {
+        vivo++
         const [contexto, uso] = await Promise.all([
           aTiempo(sesion.getContextUsage({ detail: 'summary' }), ESPERA_DATOS_MS),
           aTiempo(
@@ -1523,6 +1561,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                 modelo = m.message.model
                 cache.ultimoPedido = Date.now()
                 cache.cacheMs = cacheDe(m.message.usage) ?? cache.cacheMs
+                contextoAlResponder(usadosDeRespuesta(m.message.usage))
               }
               for (const mensaje of mensajesDeIa(
                 m.message.content,

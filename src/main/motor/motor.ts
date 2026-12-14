@@ -83,8 +83,11 @@ export type EventoMotor =
    * `causa`: sin conexión (no hubo respuesta) o el servidor de Claude que respondió con un error.
    */
   | { tipo: 'reintento'; reintento: ReintentoSesion }
-  /** Cuánto contexto lleva la conversación, al terminar cada turno. */
-  | { tipo: 'contexto'; contexto: ContextoConversacion }
+  /**
+   * Cuánto contexto lleva la conversación: al terminar cada turno, con su desglose, y `enVivo` con cada respuesta del
+   * modelo mientras trabaja (T-270), sin desglose; la app no guarda los en vivo, el del final los reemplaza.
+   */
+  | { tipo: 'contexto'; contexto: ContextoConversacion; enVivo?: boolean }
   /** El uso de la suscripción cambió (llega con las respuestas). */
   | { tipo: 'uso'; uso: UsoMotor }
   /**
@@ -567,13 +570,23 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
             ]
           : [
               // «frente <carpeta>» (T-181): lee el estado de ese frente, como la IA de verdad cuando trabaja en él.
-              () =>
+              // Con la primera respuesta, el contexto en vivo (T-270): la mitad de lo que suma el turno.
+              () => {
+                alEvento({
+                  tipo: 'contexto',
+                  contexto: {
+                    ...contextoDe(guardada.tokens + CONTEXTO_FALSO.porTurno / 2),
+                    categorias: null,
+                  },
+                  enVivo: true,
+                })
                 emitir({
                   tipo: 'herramienta',
                   accion: 'Leyó',
                   objeto: frenteFalso ? `docs/modulos/${frenteFalso}/estado.md` : 'docs/estado.md',
                   ahora: 'Leyendo',
-                }),
+                })
+              },
               async () => {
                 dichas = (await o.frases?.(carpeta)) ?? null
                 emitir({

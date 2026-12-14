@@ -231,6 +231,20 @@ describe('Codex: una conversación', () => {
     ])
   })
 
+  it('la cuenta de tokens llega en vivo con cada pedido, antes de terminar el turno, y otra vez al final (T-270)', async () => {
+    const s = servidor()
+    const eventos = await unTurno(crearMotorCodex({ transporte: () => s.transporte }))
+    const enVivo = eventos.findIndex((e) => e.tipo === 'contexto' && e.enVivo)
+    const listo = eventos.findIndex((e) => e.tipo === 'mensaje' && e.mensaje.tipo === 'ia' && e.mensaje.final)
+    expect(enVivo).toBeGreaterThan(-1)
+    expect(enVivo).toBeLessThan(listo)
+    expect(eventos[enVivo]).toMatchObject({ contexto: { usados: 10_000, maximo: 100_000 } })
+    // El del final no es en vivo: la app lo guarda con la conversación.
+    const final = eventos.findLast((e) => e.tipo === 'contexto')
+    expect(final).toMatchObject({ contexto: { usados: 10_000 } })
+    expect(final).not.toHaveProperty('enVivo')
+  })
+
   it('suma las instrucciones globales del usuario a la de Iridium, al empezar y al retomar (D-263)', async () => {
     const s = servidor()
     const motor = crearMotorCodex({
