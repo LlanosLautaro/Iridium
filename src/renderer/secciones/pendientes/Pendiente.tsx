@@ -23,6 +23,7 @@ import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
 import { LoComprobado } from './Comprobado'
 import { claseDelTipo } from './filtros'
+import { LoQueSeDecide } from './SeDecide'
 
 /** Un Campo (PZ-5) de una línea que crece hacia abajo con lo que se escribe, para leerlo entero. */
 function CampoCrece({
@@ -562,6 +563,7 @@ export function Pendiente({
               />
             </div>
           )}
+          {p.seDecide && <LoQueSeDecide s={p.seDecide} abrirDoc={abrirDoc} />}
           {hayDetalles && (
             <button
               type="button"

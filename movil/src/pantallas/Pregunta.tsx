@@ -9,6 +9,7 @@ import type {
   CitadoCelular,
   ComprobadoCelular,
   PreguntaEntera,
+  SeDecideCelular,
 } from '@iridium/src/compartido/celular'
 import { OTRO, puedeEnviar } from '@iridium/src/compartido/respuestas'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
@@ -88,6 +89,39 @@ function inicial(q: PreguntaEntera, local: BorradorCelular | null): BorradorCelu
  * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre (vivas, solo en la PC) y los
  * sitios con la Vista previa de un enlace (PZ-17); tocar un sitio lo abre en el navegador del celular.
  */
+/**
+ * Lo que se aprueba (T-161, pieza «Lo que se decide» de la PC): el documento o la sección que cita `Decide:`, en texto,
+ * hasta una altura; «Mostrar todo» lo abre ahí mismo. Lo que pasó del tope se lee en la PC.
+ */
+function LoQueSeDecide({ s }: { s: SeDecideCelular }) {
+  const [abierto, setAbierto] = useState(false)
+  // Lo corto entra entero: «Mostrar todo» solo si pasa de la altura del cuadro (unos doce renglones).
+  const largo = s.cortado || s.texto.length > 600 || s.texto.split('\n').length > 12
+  return (
+    <div className="se-decide se-decide-cel">
+      <div className="cab-citado">
+        <span className="que">{s.titulo || 'Lo que se aprueba'}</span>
+        <code title={s.etiqueta}>{s.etiqueta.split(' › ')[0]}</code>
+      </div>
+      <p className={abierto || !largo ? 'cuadro-se-decide abierto' : 'cuadro-se-decide cerrado'}>{s.texto}</p>
+      {largo && (
+        <div className="pie-se-decide">
+          <button
+            type="button"
+            className="boton sin-fondo chico"
+            aria-expanded={abierto}
+            onClick={() => setAbierto((a) => !a)}
+          >
+            <Icono nombre="chev" style={abierto ? { transform: 'rotate(90deg)' } : undefined} />
+            {abierto ? 'Mostrar menos' : 'Mostrar todo'}
+          </button>
+          {s.cortado && abierto && <span>Es largo: lo que sigue, en la PC.</span>}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function LoCitado({ c }: { c: CitadoCelular }) {
   return (
     <div className="citado-q citado-cel">
@@ -208,6 +242,7 @@ export function Pregunta({
               <p>{q.decide}</p>
             </div>
           )}
+          {q.seDecide && <LoQueSeDecide s={q.seDecide} />}
           {q.contexto && (
             <button
               type="button"

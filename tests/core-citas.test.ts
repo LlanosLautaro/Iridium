@@ -55,7 +55,7 @@ describe('citasDe', () => {
   it('encuentra los códigos y las secciones citadas, en orden y sin repetir', () => {
     const citas = citasDe('D-032 (miniaturas), `04-ux.md` › W-14 y otra vez D-32.', env)
     expect(citas).toEqual([
-      { tipo: 'seccion', etiqueta: 'D-032', ruta: 'docs/decisiones.md', ancla: 'd-32' },
+      { tipo: 'seccion', etiqueta: 'D-032', ruta: 'docs/decisiones.md', ancla: 'd-32', codigo: 'D-32' },
       { tipo: 'seccion', etiqueta: '04-ux.md › W-14', ruta: 'docs/04-ux.md', ancla: 'w-14' },
     ])
   })
@@ -88,7 +88,7 @@ describe('citasDe', () => {
 
   it('no se cita a sí misma; los códigos que no nacen en el proyecto no cuentan; otra pregunta sí', () => {
     expect(citasDe('Como Q-7, B-11 y Q-8.', env)).toEqual([
-      { tipo: 'seccion', etiqueta: 'Q-8', ruta: 'docs/estado.md', ancla: 'q-8' },
+      { tipo: 'seccion', etiqueta: 'Q-8', ruta: 'docs/estado.md', ancla: 'q-8', codigo: 'Q-8' },
     ])
   })
 

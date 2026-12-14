@@ -841,7 +841,7 @@ El aviso flotante «Iridium se actualizó a…» se reemplaza por un changelog: 
 Hecho el 2026-12-06: las novedades de Iridium en Acerca de y las de cada proyecto en su barra, probadas en Q-421 y Q-428. Lo que muestran las de cada proyecto cambia en T-214 (lo mismo que «Mientras no estabas»).
 
 ## T-161 — Aprobar una definición mostrando lo que se aprueba
-Estado: pendiente · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
+Estado: en curso (hecho en PR-I6; espera Q-507) · Frente: Preguntas · Idea: usuario · Fecha: 2026-12-02 · Origen: R-119
 «¿Aprobás la definición de…?» cita muchos documentos y confunde. La pregunta debería mostrar lo que se aprueba en su forma: el diagrama si es un diagrama, la maqueta (o su enlace) si es una maqueta, la definición entera si es texto. Pedido para resolverlo bien más adelante, no ahora. Toca el framework (cómo escribe la IA esas preguntas) y la Bandeja (cómo las muestra); va junto, como pide D-086.
 
 ## T-162 — «Continuar» tarda en arrancar la IA

@@ -272,6 +272,7 @@
 | D-347 | 2026-12-13 | Biblioteca | 10 | Las pruebas que esperan pasan una vez por el evaluador, en todos los proyectos | vigente |
 | D-348 | 2026-12-13 | Agentes | 10 | El evaluador saca todo lo que una IA puede sacar de lo que espera al usuario, no solo casillas | vigente |
 | D-349 | 2026-12-13 | Android | AN-I6 | La conversación en el celular: la app la pide seguido y la cola vive en la PC | vigente |
+| D-350 | 2026-12-14 | Preguntas | PR-I6 | Lo que se aprueba se cita en «Decide:» y la tarjeta lo muestra entero | vigente |
 
 ---
 
@@ -6033,3 +6034,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que los pasos se vean en vivo sin cambiar lo que reciben las apps de antes, y que lo puesto en cola salga aunque el celular se guarde en el bolsillo.
 
 **Consecuencias:** La cola del celular no se ve en la ventana de la PC (cada una tiene la suya) y se pierde al cerrar Iridium. Las conversaciones anteriores (el reloj de la maqueta) quedan para después: la pantalla dice «Lo anterior se lee en la PC». Si los avisos al celular (T-14) suman un canal propio, la conversación puede pasar a recibir avisos en vez de pedir.
+
+## D-350 — Lo que se aprueba se cita en «Decide:» y la tarjeta lo muestra entero
+
+- **Fecha:** 2026-12-14
+- **Ámbito:** Preguntas
+- **Hito o paso:** PR-I6
+- **Estado:** vigente
+
+**Contexto:** T-161 (R-119): «¿Aprobás la definición de…?» citaba muchos documentos y para aprobar había que abrirlos. El usuario pidió ver lo que se aprueba en su forma: el diagrama, la maqueta o el texto entero.
+
+**Opciones consideradas:**
+1. Sin formato nuevo: el documento o la sección que cita «Decide:» se muestra entero, debajo de «Qué se decide» (elegida: sigue D-332 y D-325, nada nuevo que escribir)
+2. Una línea «Aprueba:» con lo que se aprueba: más explícita, pero suma un formato, como la «Muestra:» que D-332 descartó
+3. Detectar la aprobación por el título («¿Aprobás…?»): frágil, depende de cómo se escriba
+
+**Decisión:** En una decisión, la primera cita de un documento o de una sección en «Decide:» es lo que se decide: la Bandeja lo muestra entero y en su forma (texto, tablas, diagrama dibujado), hasta una altura con «Mostrar todo» y «Abrir en Docs», y el celular en texto (las tablas en renglones, el diagrama «se ve en la PC»). Una D-n, Q-n, T-n o R-n en «Decide:» no cuenta: sigue en una línea (D-325). Más de 400 líneas, lo demás en Docs. El framework pide citar en «Decide:» solo lo que se aprueba.
+
+**Motivo:** Es lo que la IA ya escribe en una aprobación y lo que el usuario lee primero; no suma formato (D-332) ni despliega lo ya elegido (D-325).
+
+**Consecuencias:** Una decisión que cite un documento en «Decide:» por otra razón lo muestra entero: la regla del framework pide no hacerlo. Si se cambia, tocar `core/citado.ts` (loQueSeDecide), `app/pendientes.ts`, `SeDecide.tsx`, el celular y `SKILL.md` › Las preguntas. Una app del celular anterior a la 0.14.0 no lo muestra.

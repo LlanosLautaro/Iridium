@@ -1086,6 +1086,24 @@ export interface CitadoAVista {
   sitios: { url: string; sitio: string }[]
 }
 
+/**
+ * Lo que se decide, a la vista (T-161, R-119): el documento o la sección que cita `Decide:` (lo que se aprueba), entero
+ * y en su forma, para decidir sin abrir nada. Un diagrama o un dibujo de adentro se dibujan como en Docs.
+ */
+export interface SeDecideVista {
+  /** La cita como se muestra: `modulos/alfa/definicion.md › Alcance`. */
+  etiqueta: string
+  /** El título de la sección (o el primero del documento), si tiene. */
+  titulo: string
+  /** Para «Abrir en Docs»: el documento y, si es una sección, su ancla. */
+  ruta: string
+  ancla: string | null
+  /** El texto en HTML seguro (D-027), hasta el tope de líneas. */
+  html: string
+  /** Pasó del tope: lo demás se lee en Docs. */
+  cortado: boolean
+}
+
 /** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
 export type VistaDeSitio =
   | { tipo: 'ok'; titulo: string; descripcion: string | null; sitio: string; imagen: string | null }
@@ -1142,6 +1160,8 @@ export interface PendienteVista {
    * que aparecen: se corren desde la pregunta (T-169).
    */
   scripts: ScriptVista[]
+  /** Lo que se decide (el documento o la sección que cita `Decide:`), entero y a la vista (T-161); null si no cita. */
+  seDecide: SeDecideVista | null
   /** Lo que cita y se mira, a la vista entre los detalles y las opciones (T-222, D-332). */
   citado: CitadoAVista
   /** Lo que ya comprobó otra IA (la línea `Comprobado:`, D-341), o null si la pregunta no lo cita. */

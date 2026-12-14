@@ -171,6 +171,8 @@ export interface PreguntaEntera extends PreguntaCelular {
   huella: string
   /** La respuesta guardada es «Aprobada provisionalmente». */
   provisional: boolean
+  /** Lo que se aprueba (T-161): el documento o la sección que cita `Decide:`, en texto; falta si no cita ninguno. */
+  seDecide?: SeDecideCelular
   /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
   citado?: CitadoCelular
   /** Lo que ya comprobó el evaluador aparte (T-262, D-341): quién y cuántos criterios andan; falta si no cita un informe. */
@@ -200,6 +202,20 @@ export interface ComprobadoCelular {
  * Lo citado a la vista en el celular (T-222, T-250): las maquetas de Diseño por su nombre, sin la miniatura (la maqueta
  * viva queda para la PC), y los sitios con la vista previa que la PC ya bajó y guardó. Los diagramas no van.
  */
+/**
+ * Lo que se aprueba en una pregunta (T-161, R-119), para el celular: el documento o la sección que cita `Decide:`, en
+ * texto y hasta un tope; un diagrama dice que se ve en la PC.
+ */
+export interface SeDecideCelular {
+  /** El título de la sección o del documento; vacío si no tiene. */
+  titulo: string
+  /** La cita: `modulos/alfa/definicion.md › Alcance`. */
+  etiqueta: string
+  texto: string
+  /** Pasó del tope (en la PC o acá): lo demás se lee en la PC. */
+  cortado: boolean
+}
+
 export interface CitadoCelular {
   /** `falta`: la ruta citada ya no está en `docs/diseno/`. */
   maquetas: { nombre: string; falta: boolean }[]

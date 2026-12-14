@@ -100,3 +100,49 @@ export function nombreDeMaqueta(archivo: string, nombres: ReadonlyMap<string, st
   }
   return (archivo.split('/').pop() ?? archivo).replace(/\.html?$/i, '')
 }
+
+// ---------- Lo que se decide, a la vista (T-161, R-119) ----------
+// Una aprobación («¿Aprobás la definición de…?») cita en `Decide:` lo que se aprueba: un documento o una sección. La
+// tarjeta lo muestra entero y en su forma (el texto, sus tablas, su diagrama o su dibujo), sin abrir nada. Lo que el
+// usuario ya eligió (una `D-n`), lo que pregunta o anota (`Q-n`, `T-n`) y un comentario (`R-n`) no se despliegan
+// (D-325): van en lo citado, en una línea.
+
+/** Hasta cuántas líneas del documento o la sección se muestran; lo demás, en Docs. */
+export const TOPE_LINEAS_DECIDE = 400
+
+/** Los códigos que nunca son «lo que se decide»: lo ya elegido, lo preguntado, lo anotado y los comentarios. */
+const NO_SE_DECIDE = /^(D|Q|T|R)-/
+
+/** Una cita como la arma `core/citas.ts`: lo que hace falta para elegir. */
+interface CitaElegible {
+  tipo: 'seccion' | 'documento' | 'falta'
+  codigo?: string
+}
+
+/** La primera cita de `Decide:` que es lo que se decide (un documento o una sección), o null si no cita ninguna. */
+export function loQueSeDecide<C extends CitaElegible>(citasDelDecide: readonly C[]): C | null {
+  return (
+    citasDelDecide.find(
+      (c) => c.tipo === 'documento' || (c.tipo === 'seccion' && !(c.codigo && NO_SE_DECIDE.test(c.codigo))),
+    ) ?? null
+  )
+}
+
+/** El Markdown hasta el tope de líneas; si corta un bloque de código, lo cierra para que no se rompa lo que sigue. */
+export function recortarParaVer(
+  markdown: string,
+  tope = TOPE_LINEAS_DECIDE,
+): { markdown: string; cortado: boolean } {
+  const lineas = markdown.replace(/\s+$/, '').split(/\r?\n/)
+  if (lineas.length <= tope) return { markdown: lineas.join('\n'), cortado: false }
+  const dentro = lineas.slice(0, tope)
+  let abierta: string | null = null
+  for (const l of dentro) {
+    const cerca = /^ {0,3}(`{3,}|~{3,})/.exec(l)?.[1]
+    if (!cerca) continue
+    if (abierta === null) abierta = cerca
+    else if (cerca[0] === abierta[0] && cerca.length >= abierta.length) abierta = null
+  }
+  if (abierta !== null) dentro.push(abierta)
+  return { markdown: dentro.join('\n'), cortado: true }
+}

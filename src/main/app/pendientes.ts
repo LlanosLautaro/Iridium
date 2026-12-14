@@ -11,13 +11,16 @@ import type {
   PendientesProyecto,
   PendienteVista,
   ResultadoResponder,
+  SeDecideVista,
 } from '../../compartido/puente'
 import { type Borrador, borradorVacio, PROVISIONAL, tieneAlgo } from '../../compartido/respuestas'
 import type { ContenidoDocumento, ScriptVista } from '../../compartido/visor'
 import {
   dibujoDe,
+  loQueSeDecide,
   maquetasCitadas,
   nombreDeMaqueta,
+  recortarParaVer,
   sitioDe,
   sitiosCitados,
   TOPE_DIBUJOS,
@@ -132,6 +135,7 @@ export class Pendientes {
       }
     }
     const tipo = leerTipo(q.contexto)
+    const seDecide = decide ? seDecideDe(d, decide, documento, q.codigo) : null
     const imagenes = await imagenesComoUrl(
       join(ruta, ...CARPETA_RESPUESTAS.split('/')),
       borrador.imagenes ?? [],
@@ -150,12 +154,16 @@ export class Pendientes {
       puntos,
       puntosHtml: puntos.map((punto) => d.enLinea(punto, documento)),
       scripts: scriptsCitados(d, [texto, ...puntos], documento, q.codigo),
+      seDecide,
       citado: citadoDe(
         d,
         [decide, texto, ...puntos, ...q.opciones.map((o) => `${o.texto} ${o.cambia ?? ''}`)],
         documento,
         q.codigo,
         diseno,
+        // Lo que ya se ve entero arriba no se repite como dibujo.
+        (r, a) =>
+          seDecide !== null && r === seDecide.ruta && (seDecide.ancla === null || seDecide.ancla === a),
       ),
       comprobado: await comprobadoDe(ruta, d, comprobado),
       borrador,
@@ -313,6 +321,7 @@ function citadoDe(
   documento: string,
   propio: string,
   diseno: DisenoDelProyecto,
+  yaSeVe: (ruta: string, ancla: string) => boolean = () => false,
 ): CitadoAVista {
   const maquetas = maquetasCitadas(textos)
     .slice(0, TOPE_MAQUETAS)
@@ -326,7 +335,7 @@ function citadoDe(
   for (const texto of textos)
     for (const c of d.citas(texto, documento, propio)) {
       if (dibujos.length >= TOPE_DIBUJOS) break
-      if (c.tipo !== 'seccion' || vistas.has(`${c.ruta}#${c.ancla}`)) continue
+      if (c.tipo !== 'seccion' || vistas.has(`${c.ruta}#${c.ancla}`) || yaSeVe(c.ruta, c.ancla)) continue
       vistas.add(`${c.ruta}#${c.ancla}`)
       const markdown = d.seccionEntera(c.ruta, c.ancla)
       const bloque = markdown === null ? null : dibujoDe(markdown)
@@ -343,6 +352,44 @@ function citadoDe(
     .slice(0, TOPE_SITIOS)
     .map((url) => ({ url, sitio: sitioDe(url) }))
   return { maquetas, dibujos, sitios }
+}
+
+/**
+ * Lo que se decide, a la vista (T-161, R-119): el primer documento o sección que cita `Decide:`, entero (hasta el tope
+ * de líneas) y en su forma. Una `D-n`, una `Q-n`, un `T-n` o un `R-n` no cuentan (D-325). null si no cita nada.
+ */
+function seDecideDe(
+  d: DocumentosProyecto,
+  decide: string,
+  documento: string,
+  propio: string,
+): SeDecideVista | null {
+  const c = loQueSeDecide(d.citas(decide, documento, propio))
+  if (!c || c.tipo === 'falta') return null
+  let titulo = ''
+  let markdown: string | null
+  if (c.tipo === 'seccion') {
+    markdown = d.seccionEntera(c.ruta, c.ancla)
+    titulo = d.vistaPrevia(c.ruta, c.ancla)?.titulo ?? ''
+  } else {
+    markdown = d.texto(c.ruta)
+    // El título del documento va arriba, no dentro del cuadro.
+    const primero = markdown === null ? null : /^\s*#\s+(.+)\r?\n?/.exec(markdown)
+    if (markdown !== null && primero?.[1]) {
+      titulo = primero[1].trim()
+      markdown = markdown.slice(primero[0].length)
+    }
+  }
+  if (markdown === null || markdown.trim() === '') return null
+  const visto = recortarParaVer(markdown)
+  return {
+    etiqueta: c.etiqueta,
+    titulo,
+    ruta: c.ruta,
+    ancla: c.tipo === 'seccion' ? c.ancla : null,
+    html: d.html(visto.markdown, c.ruta),
+    cortado: visto.cortado,
+  }
 }
 
 /**
