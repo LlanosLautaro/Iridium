@@ -23,6 +23,18 @@ import { AJUSTE_AVANCE_INICIAL, LIMITES_AVANCE, NINGUNO_APAGADO } from '../core/
 import { AJUSTE_SONIDO_INICIAL, SONIDOS } from '../core/sonido'
 import { escribirAtomico, leerDatos } from './escritura'
 
+/** La mascota elegida: una de Iridium por su id o una propia por su carpeta (`Mascota 1`). */
+export const MascotaGuardada = z
+  .object({
+    de: z.enum(['iridium', 'propia']),
+    id: z
+      .string()
+      .min(1)
+      .max(100)
+      .regex(/^[\p{L}\p{N} _-]+$/u),
+  })
+  .strict()
+
 /** El modelo y el esfuerzo de un proyecto; null = el de Claude Code. */
 export const AjusteIa = z.object({
   modelo: z.string().min(1).max(200).nullable(),
@@ -150,6 +162,8 @@ const Config = z.object({
   acento: z.enum(['cian', 'verde', 'azul', 'violeta']).catch('cian'),
   /** El tema propio prendido (T-75, D-298): apagado si falta o está roto. */
   temaPropio: z.boolean().catch(false),
+  /** La mascota del turno (frente Mascotas, D-352): Ninguna si falta o está rota. */
+  mascota: MascotaGuardada.nullable().catch(null),
   pestanas: z.array(z.string()).max(50).catch([]),
   /** El modelo y el esfuerzo de cada proyecto (C-58), por ruta; uno roto se descarta solo. */
   ajustesIa: z.record(z.string(), AjusteIa.optional().catch(undefined)).catch({}),
@@ -229,6 +243,7 @@ const PREDETERMINADA: Config = {
   anchoHoja: 'normal',
   acento: 'cian',
   temaPropio: false,
+  mascota: null,
   pestanas: [],
   ajustesIa: {},
   iaPreferida: IA_PREFERIDA_INICIAL,
@@ -266,6 +281,7 @@ export function preferenciasDe(c: Config): Preferencias {
     anchoHoja: c.anchoHoja,
     acento: c.acento,
     temaPropio: c.temaPropio,
+    mascota: c.mascota,
     pestanas: c.pestanas,
     ajustesIa: Object.fromEntries(
       Object.entries(c.ajustesIa).filter((e): e is [string, z.infer<typeof AjusteIa>] => e[1] !== undefined),

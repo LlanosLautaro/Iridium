@@ -57,6 +57,10 @@ function useConexion() {
     void api.versionNueva().then(ponerVersionNueva)
     void api.sinArmar().then(ponerSinArmar)
     void api.tema().then(ponerTema)
+    void api
+      .mascotas()
+      .then((m) => usarEstado.getState().ponerMascotas(m))
+      .catch(() => {})
     void api.consolas().then(ponerConsolas)
     const quitar = [
       api.alCambiarConsolas(ponerConsolas),

@@ -1,10 +1,12 @@
 // Estado de la ventana (Zustand). Cada proyecto abierto guarda su vista en memoria: cambiar de sección o de
 // proyecto no recarga nada (D-020, H-6).
+
 import { create } from 'zustand'
 import type { AdjuntoPedido } from '../compartido/adjuntos'
 import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import { type Cita, sumarCita } from '../compartido/citas'
 import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
+import type { ListaMascotas } from '../compartido/mascotas'
 import {
   type ActualizacionProyecto,
   ALTO_CONSOLAS,
@@ -294,6 +296,9 @@ interface EstadoApp {
   /** El tema propio (T-75): lo que dice `tema.css`; null hasta que llega. */
   tema: EstadoTema | null
   ponerTema(t: EstadoTema): void
+  /** Las mascotas que se pueden elegir (frente Mascotas); null hasta que llegan. */
+  mascotas: ListaMascotas | null
+  ponerMascotas(m: ListaMascotas): void
   /** Las consolas adentro (T-116, D-184): todas, de todos los proyectos. */
   consolas: ConsolaVista[]
   ponerConsolas(lista: ConsolaVista[]): void
@@ -410,6 +415,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
     anchoHoja: 'normal',
     acento: 'cian',
     temaPropio: false,
+    mascota: null,
     pestanas: [],
     ajustesIa: {},
     iaPreferida: IA_PREFERIDA_INICIAL,
@@ -563,6 +569,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   ponerSinArmar: (sinArmar) => set({ sinArmar }),
   tema: null,
   ponerTema: (tema) => set({ tema }),
+  mascotas: null,
+  ponerMascotas: (mascotas) => set({ mascotas }),
   consolas: [],
   ponerConsolas: (consolas) => set({ consolas }),
   panelConsolas: false,

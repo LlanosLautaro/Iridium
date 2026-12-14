@@ -1,7 +1,7 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
-import { app, type BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, type BrowserWindow, dialog, ipcMain, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
@@ -129,7 +129,9 @@ import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
+import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
+import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
 import { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
@@ -143,7 +145,7 @@ import {
 } from '../core/sesiones'
 import { sonidoAlTerminar } from '../core/sonido'
 import { planDeClaude, planDeCodex } from '../core/tamanos'
-import { ARCHIVO_TEMA } from '../core/tema'
+import { ARCHIVO_TEMA, cssDelTema } from '../core/tema'
 import { instaladaDeLaFicha, paqueteDe, partesDeLaInstalada } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import { lectorApks } from '../infra/apk-proyectos'
@@ -194,6 +196,8 @@ import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import type { ArchivoListaRecordada } from '../infra/lista-recordada'
+import { ESQUEMA_MASCOTA, responderMascota } from '../infra/mascota-protocolo'
+import { listaMascotas } from '../infra/mascotas'
 import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
@@ -2277,6 +2281,17 @@ export function registrarPuente(s: Servicios): Puente {
     void avisarTema()
     return carpeta
   })
+  // Las mascotas (frente Mascotas, D-352): la lista para Ajustes y el protocolo que las sirve como imagen, con los
+  // colores del tema actual (los tokens de Iridium, el acento y, si está prendido, el tema propio).
+  ipcMain.handle(CANALES.mascotas, () => listaMascotas())
+  const tokensDeIridium = cssDelTema(leerTokens(tokensCss).tokens, [])
+  protocol.handle(ESQUEMA_MASCOTA, (pedido) =>
+    responderMascota(pedido.url, async () => {
+      const c = await s.config.leer()
+      const tema = c.temaPropio ? await leerEstadoTema(await rutaTema(), tokensCss) : null
+      return temaParaMascota(tokensDeIridium, c.acento, tema)
+    }),
+  )
   ipcMain.handle(CANALES.framework, () => conFramework())
   const carpetaDeSkill = (id: unknown): string => {
     const carpeta = Ruta.parse(id)

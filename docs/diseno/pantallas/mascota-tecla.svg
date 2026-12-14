@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Tecla</title>
 <!-- Tecla, una de las mascotas de Iridium (modulos/mascotas/ux.md): Una tecla con cara que se aprieta sola cuando escribe o usa la consola.
      Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con el final de la
      dirección (mascota-tecla.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15). Los colores del personaje son

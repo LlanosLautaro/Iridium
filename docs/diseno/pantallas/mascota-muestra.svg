@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Pancho</title>
 <!-- Una mascota de muestra para las maquetas de Mascotas (modulos/mascotas/ux.md): no es una de las de Iridium, que se
      dibujan aparte. Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con
      el final de la dirección (mascota-muestra.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15).

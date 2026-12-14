@@ -4,3 +4,8 @@ declare module '*.css?raw' {
   const texto: string
   export default texto
 }
+
+// Los dibujos de las mascotas de Iridium (D-352): `import.meta.glob` de Vite, que los trae al armar.
+interface ImportMeta {
+  glob<T>(patron: string, opciones: { query: '?raw'; import: 'default'; eager: true }): Record<string, T>
+}

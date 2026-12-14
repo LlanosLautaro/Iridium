@@ -64,6 +64,7 @@ import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
 import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
+import { ESQUEMA_MASCOTAS } from './infra/mascota-protocolo'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
 import { archivoNovedades } from './infra/novedades'
@@ -154,6 +155,8 @@ protocol.registerSchemesAsPrivileged([
   { scheme: ESQUEMA_MAQUETA, privileges: { standard: true, supportFetchAPI: false } },
   // Las páginas de los plugins con código (frente Plugins, PG-I2): `iridium-plugin://<carpeta>/`.
   ESQUEMA_PLUGINS,
+  // Las mascotas (D-352): `mascota://iridium/<id>.svg`, siempre como imagen.
+  ESQUEMA_MASCOTAS,
 ])
 
 if (process.env.IRIDIUM_DATOS) app.setPath('userData', join(carpetaDatos, 'electron'))

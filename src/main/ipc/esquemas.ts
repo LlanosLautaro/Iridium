@@ -25,6 +25,7 @@ import {
   AjusteSonido,
   AnchosConversacion,
   AvanceApagado,
+  MascotaGuardada,
 } from '../infra/config'
 
 export const CambioPreferencias = z
@@ -38,6 +39,7 @@ export const CambioPreferencias = z
     anchoHoja: z.enum(['angosto', 'normal', 'ancho']),
     acento: z.enum(['cian', 'verde', 'azul', 'violeta']),
     temaPropio: z.boolean(),
+    mascota: MascotaGuardada.nullable(),
     pestanas: z.array(z.string().min(1).max(1024)).max(50),
     ajustesIa: z.record(z.string().min(1).max(1024), AjusteIa.strict()),
     iaPreferida: z

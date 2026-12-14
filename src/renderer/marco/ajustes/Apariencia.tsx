@@ -12,6 +12,7 @@ import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
 import { Ajuste } from './Ajuste'
+import { AjusteMascota } from './AjusteMascota'
 
 export const ACENTOS: { id: Acento; nombre: string }[] = [
   { id: 'cian', nombre: 'Cian' },
@@ -183,6 +184,7 @@ export function Apariencia({ cambiar }: PropsSeccion) {
         {apagado && <span className="expl">Lo elige tu tema. Al apagarlo, vuelve el que elijas acá.</span>}
       </Ajuste>
       <TuTema cambiar={cambiar} />
+      <AjusteMascota cambiar={cambiar} />
     </>
   )
 }

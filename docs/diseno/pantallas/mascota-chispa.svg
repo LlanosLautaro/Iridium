@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>Chispa</title>
 <!-- Chispa, una de las mascotas de Iridium (modulos/mascotas/ux.md): Una llamita que se aviva mientras trabaja y queda en brasa cuando duerme.
      Un solo archivo con las diez animaciones, cada una en un grupo con su id; la que se ve se elige con el final de la
      dirección (mascota-chispa.svg#leyendo) y sin nada se ve Dormida (investigacion.md, S-15). Los colores del personaje son

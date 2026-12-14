@@ -40,6 +40,7 @@ import {
   filtrarComandos,
 } from '../../../compartido/comandos'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
+import { type Animacion, animacionDelTurno, FESTEJA_MS } from '../../../compartido/mascotas'
 import { leerMensaje, type MensajeComentario } from '../../../compartido/mensaje-revision'
 import {
   ajusteParaAbrir,
@@ -60,6 +61,7 @@ import {
   type ConversacionVista,
   fichaDe,
   rutaTema,
+  tarjetaDe,
   usarEstado,
   vistaDe,
   volverAlPreferido,
@@ -67,6 +69,7 @@ import {
 import { nombreQuienPc, useTurnoPc } from '../../turno-pc'
 import { useAltoDelTexto } from '../../ui/altoDelTexto'
 import { Icono } from '../../ui/Icono'
+import { Mascota, useMascotaElegida } from '../../ui/Mascota'
 import { Menu } from '../../ui/Menu'
 import { Perfil } from '../../ui/Perfil'
 import { cuandoFue, cuandoSera, hora, pc } from '../../ui/tiempo'
@@ -173,10 +176,21 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
   const ahora = lista.at(-1)
   const ruta = useContext(RutaConversacion)
   const turnoPc = useTurnoPc()
+  const mascota = useMascotaElegida()
   if (!ahora) return null
   // Una IA por vez usa la PC (T-166): si la tiene otra conversación, esta dice que espera y quién la tiene. Estar en
   // la fila ya es estar esperando la PC: Codex anuncia la herramienta recién cuando la tiene (T-234).
   const espera = ruta !== null && esperaLaPc(turnoPc, ruta)
+  // Con una mascota elegida, ella va en lugar de la ruedita (MS-W1); esperando la PC, Pensando y el reloj al lado.
+  const animacion = animacionDelTurno({
+    trabajando: true,
+    paso: ahora.ahora ?? null,
+    delegando: lista.some((h) => h.agente?.estado === 'trabajando'),
+    esperando: espera,
+    fin: 'bien',
+    recien: false,
+    preguntaSinResponder: false,
+  })
   return (
     <div
       className="herramientas en-vivo"
@@ -184,8 +198,9 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
       data-demo="trabajando"
       data-espera-pc={espera || undefined}
     >
-      <p>
-        <Icono nombre={espera ? 'reloj' : 'sync'} gira={!espera} />
+      <p className={mascota ? 'linea-mascota' : undefined}>
+        {mascota && <Mascota mascota={mascota} animacion={animacion} />}
+        {(!mascota || espera) && <Icono nombre={espera ? 'reloj' : 'sync'} gira={!espera} />}
         <span className="que">
           {espera
             ? textoEsperandoPc(turnoPc.tiene ? nombreQuienPc(turnoPc.tiene) : null)
@@ -859,6 +874,55 @@ const Turnos = memo(function Turnos({
   )
 })
 
+/**
+ * Qué animación va al terminar el turno (MS-7): Festeja unos segundos si terminó bien a la vista, Te espera mientras la
+ * pregunta que dejó siga sin responder, y si no, Dormida (también si falló o se detuvo).
+ */
+function useFinDeTurno(
+  c: ConversacionVista,
+  ficha: FichaSesion | null,
+  ruta: string,
+  trabajando: boolean,
+): Animacion {
+  const pendientes = usarEstado((s) => s.pendientes[ruta])
+  const sinResponder = usarEstado((s) => tarjetaDe(s.lista, ruta)?.preguntas.sinResponder ?? 0)
+  // Lo que pasó en el último turno: desde el último mensaje del usuario.
+  let desde = c.entradas.length - 1
+  while (desde >= 0 && c.entradas[desde]?.tipo !== 'usuario') desde--
+  const ultimo = c.entradas.slice(desde + 1)
+  const detenida = ultimo.some((e) => e.tipo === 'aviso')
+  const fin = ficha?.estado === 'error' ? 'error' : detenida ? 'detenida' : 'bien'
+  const nuevas = ultimo.flatMap((e) => (e.tipo === 'preguntas' ? e.preguntas.map((q) => q.codigo) : []))
+  const preguntaSinResponder =
+    nuevas.length > 0 &&
+    (pendientes?.tipo === 'ok'
+      ? pendientes.pendientes.some((p) => nuevas.includes(p.codigo) && p.estado !== 'respondida')
+      : sinResponder > 0)
+  // Festeja solo si se vio terminar (no al abrir una conversación ya terminada).
+  const [recien, setRecien] = useState(false)
+  const antes = useRef(trabajando)
+  useEffect(() => {
+    const termino = antes.current && !trabajando
+    antes.current = trabajando
+    if (!termino) {
+      if (trabajando) setRecien(false)
+      return
+    }
+    setRecien(true)
+    const t = window.setTimeout(() => setRecien(false), FESTEJA_MS)
+    return () => window.clearTimeout(t)
+  }, [trabajando])
+  return animacionDelTurno({
+    trabajando: false,
+    paso: null,
+    delegando: false,
+    esperando: false,
+    fin,
+    recien,
+    preguntaSinResponder,
+  })
+}
+
 function Hilo({
   c,
   ficha,
@@ -878,6 +942,8 @@ function Hilo({
   // Esperando la PC sin herramienta en marcha (Codex la anuncia recién cuando la tiene, T-234).
   const turnoPc = useTurnoPc()
   const esperaPc = trabajando && esperaLaPc(turnoPc, ruta)
+  const mascota = useMascotaElegida()
+  const finMascota = useFinDeTurno(c, ficha, ruta, trabajando)
 
   // Al volver al proyecto, la conversación está donde quedó (H-6); lo nuevo se sigue si estaba al final.
   useLayoutEffect(() => {
@@ -928,8 +994,14 @@ function Hilo({
       {turnos.length === 0 && !trabajando && vacio}
       <Turnos turnos={turnos} ruta={ruta} trabajando={trabajando} />
       {trabajando && !ficha?.reintento && !enMarcha(c.entradas) && (
-        <div className="ahora" role="status" data-demo="trabajando" data-espera-pc={esperaPc || undefined}>
-          <Icono nombre={esperaPc ? 'reloj' : 'sync'} gira={!esperaPc} />
+        <div
+          className={mascota ? 'ahora linea-mascota' : 'ahora'}
+          role="status"
+          data-demo="trabajando"
+          data-espera-pc={esperaPc || undefined}
+        >
+          {mascota && <Mascota mascota={mascota} animacion="pensando" />}
+          {(!mascota || esperaPc) && <Icono nombre={esperaPc ? 'reloj' : 'sync'} gira={!esperaPc} />}
           {esperaPc ? (
             textoEsperandoPc(turnoPc.tiene ? nombreQuienPc(turnoPc.tiene) : null)
           ) : (
@@ -943,7 +1015,8 @@ function Hilo({
       )}
       {trabajando && ficha?.reintento && (
         // Claude Code no llega a Claude y reintenta solo (Defecto 10): que no parezca que trabaja.
-        <div className="ahora reintentando" role="status">
+        <div className={mascota ? 'ahora reintentando linea-mascota' : 'ahora reintentando'} role="status">
+          {mascota && <Mascota mascota={mascota} animacion="pensando" />}
           <Icono nombre="espera" />
           {ficha.reintento.causa === 'conexion' ? 'Sin conexión con Claude' : 'Claude no responde'}: reintento{' '}
           {ficha.reintento.intento} de {ficha.reintento.maximo}. Puedes esperar o detenerla.
@@ -954,6 +1027,13 @@ function Hilo({
         <div className="ahora esperando" role="status">
           <Icono nombre="sync" gira />
           Esperando lo que dejó de fondo · {ficha.fondo.join(' · ')}
+        </div>
+      )}
+      {mascota && !trabajando && !(ficha?.fondo && ficha.fondo.length > 0) && (
+        // Terminado el turno, la mascota queda sola debajo de la respuesta, en el mismo lugar (MS-W1): festeja unos
+        // segundos y se duerme, o espera la pregunta que dejó. Decorativa: el final del turno ya lo dice el texto.
+        <div className="ahora linea-mascota sola" data-mascota-sola={finMascota}>
+          <Mascota mascota={mascota} animacion={finMascota} />
         </div>
       )}
     </section>

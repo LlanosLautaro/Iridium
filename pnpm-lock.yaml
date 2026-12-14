@@ -20,6 +20,9 @@ importers:
       '@openai/codex':
         specifier: 0.173.0
         version: 0.173.0
+      '@xmldom/xmldom':
+        specifier: 0.8.15
+        version: 0.8.15
       electron-updater:
         specifier: 6.8.12
         version: 6.8.12

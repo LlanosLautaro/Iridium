@@ -12,6 +12,7 @@ import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from 
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
+import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog } from './novedades'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista, PluginVista } from './plugins'
@@ -143,6 +144,8 @@ export interface Preferencias {
   acento: Acento
   /** El tema propio prendido (T-75, D-298): apagado, Iridium se ve en el negro y el tema queda guardado. */
   temaPropio: boolean
+  /** La mascota del turno (frente Mascotas, D-352): null es Ninguna, como viene. */
+  mascota: MascotaElegida
   /** Los proyectos abiertos como pestañas, en orden (D-043): quedan aunque no trabajen. */
   pestanas: string[]
   /**
@@ -1806,6 +1809,7 @@ export const CANALES = {
   skillsCambiaron: 'skills:cambiaron',
   tema: 'tema:leer',
   hacerTema: 'tema:hacer',
+  mascotas: 'mascotas:lista',
   temaCambio: 'tema:cambio',
   biblioteca: 'biblioteca:lista',
   entradaBiblioteca: 'biblioteca:entrada',
@@ -2239,6 +2243,8 @@ export interface ApiIridium {
   tema(): Promise<EstadoTema>
   /** Crea la carpeta Tema si falta, con su guía al día; devuelve la carpeta para abrir su conversación. */
   hacerTema(): Promise<string | null>
+  /** Las mascotas que se pueden elegir (frente Mascotas): las de Iridium y las propias, con su repaso. */
+  mascotas(): Promise<ListaMascotas>
   /** Se guardó `tema.css` (o cambió la carpeta): el estado nuevo. */
   alCambiarTema(escuchar: (t: EstadoTema) => void): () => void
   /** La biblioteca de Iridium (PL-I4, BI-1): sus entradas con sus datos y lo que el control marca en cada una. */
