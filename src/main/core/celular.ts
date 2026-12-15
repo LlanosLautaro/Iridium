@@ -104,6 +104,15 @@ export function origenPermitido(origen: string | undefined): boolean {
 }
 
 /** El identificador de un proyecto para el celular: la huella de su ruta, nunca la ruta (D-255 › 3). */
+/**
+ * El id en Apps del celular de una app de Android mandada desde la Tienda (D-338): 16 letras como el de un proyecto,
+ * para que el celular le dé al APK bajado un nombre que acepta (`app-<id>.apk`) y nunca choque con uno de ellos (las
+ * rutas de los proyectos no empiezan con «tienda:»).
+ */
+export function idDeMandada(id: string): string {
+  return createHash('sha256').update(`tienda:${id}`, 'utf8').digest('hex').slice(0, 16)
+}
+
 export function idDeProyecto(ruta: string): string {
   const clave = resolve(ruta)
     .replace(/[\\/]+$/, '')

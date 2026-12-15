@@ -1828,6 +1828,8 @@ export const CANALES = {
   verDondeSePublica: 'tienda:donde-se-publica',
   instalarTienda: 'tienda:instalar',
   cancelarInstalarTienda: 'tienda:cancelar-instalar',
+  mandarAlCelularTienda: 'tienda:mandar-al-celular',
+  dejarDeMandarTienda: 'tienda:dejar-de-mandar',
   tiendaInstalando: 'tienda:instalando',
   abrirAppTienda: 'tienda:abrir-app',
   enLaTienda: 'tienda:en-la-tienda',
@@ -2280,6 +2282,15 @@ export interface ApiIridium {
   instalarTienda(id: string): Promise<void>
   /** Cancela Instalar mientras baja: borra lo bajado. */
   cancelarInstalarTienda(id: string): Promise<void>
+  /**
+   * Manda al celular una app de Android de la última lista (D-338): la baja, comprueba su huella y el celular la ve
+   * en Apps. Termina al terminar, con la versión mandada o el motivo.
+   */
+  mandarAlCelularTienda(
+    id: string,
+  ): Promise<{ tipo: 'ok'; version: string } | { tipo: 'error'; motivo: string }>
+  /** Deja de mandarla: sale de Apps del celular y se borra su APK de la PC. */
+  dejarDeMandarTienda(id: string): Promise<void>
   /** En qué va Instalar: Bajando N %, Comprobando, Instalando, Instalada, cancelada o el error. */
   alInstalarTienda(f: (e: InstalandoTienda) => void): () => void
   /** Abre una app instalada desde la Tienda. */

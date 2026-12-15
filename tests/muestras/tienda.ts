@@ -237,6 +237,53 @@ export async function deltaPublica(muestra: string, version: string): Promise<vo
 }
 
 /**
+ * Zeta, una app solo de Android que publicó otra cuenta (D-338): su ficha 2 en el catálogo, junto a Alfa y Beta, y su
+ * APK con `android.json` en su versión del repo de instaladores. Para Mandar al celular desde otra PC.
+ */
+export async function zetaParaElCelular(muestra: string, version: string): Promise<Buffer> {
+  const ficha = {
+    version: 2,
+    id: 'zeta',
+    nombre: 'Zeta',
+    descripcion: 'Una lista de compras para el celular',
+    capturas: [],
+    instaladores: 'muestra/iridium-tienda-apps',
+    android: { paquete: 'ar.zeta.app' },
+    ultima: { android: version },
+    publica: 'otra',
+    cambios: '',
+    publicadaEl: '2026-12-15',
+  }
+  const catalogo = join(muestra, 'catalogo')
+  await mkdir(join(catalogo, 'apps', 'zeta'), { recursive: true })
+  await writeFile(join(catalogo, 'apps', 'zeta', 'ficha.json'), JSON.stringify(ficha))
+  const { indice } = armarIndice(
+    [FICHA_ALFA, FICHA_BETA, ficha].map((f) => ({ carpeta: f.id, texto: JSON.stringify(f) })),
+    new Date(2026, 11, 15),
+  )
+  await writeFile(join(catalogo, 'catalogo.json'), JSON.stringify(indice))
+  const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'zeta')
+  await rm(release, { recursive: true, force: true })
+  await mkdir(release, { recursive: true })
+  const apk = Buffer.alloc(80 * 1024, version.length)
+  apk.write(`PK zeta ${version}`, 0)
+  const archivo = `Zeta-${version}.apk`
+  await writeFile(join(release, archivo), apk)
+  await writeFile(
+    join(release, 'android.json'),
+    JSON.stringify({
+      paquete: 'ar.zeta.app',
+      version,
+      codigo: Number(version.replaceAll('.', '')),
+      archivo,
+      sha256: createHash('sha256').update(apk).digest('hex'),
+      bytes: apk.length,
+    }),
+  )
+  return apk
+}
+
+/**
  * El diseño de Gamma: el índice con dos pantallas (una de ellas, sin su archivo) y la maqueta de la lista, que se dibuja
  * de un color parejo para reconocerla en la captura.
  */

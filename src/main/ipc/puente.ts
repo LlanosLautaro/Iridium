@@ -114,11 +114,15 @@ import { leerSeccionSkills, proyectosConFramework, skillsDelProyecto } from '../
 import { SubidaDeRespuestas } from '../app/subida'
 import {
   appsAndroid,
+  dejarDeMandar,
   instalar,
   leerFichaVista,
   leerTiendaVista,
+  mandarAlCelular,
   type ParaInstalar,
+  type ParaMandar,
   paquetesPublicos,
+  ponerAlDiaMandadas,
 } from '../app/tienda'
 import { trabajoDelProyecto } from '../app/trabajo'
 import type { TurnoPc } from '../app/turno-pc'
@@ -129,6 +133,7 @@ import { paraLaVista, vistaDeEnlaceAnotado, vistaDeEnlaceIdea } from '../app/vis
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
+import { PAQUETE_IRIDIUM } from '../core/celular'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
 import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
 import { leerTokens } from '../core/diseno/tokens'
@@ -200,6 +205,7 @@ import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import type { ArchivoListaRecordada } from '../infra/lista-recordada'
+import type { MandadasTienda } from '../infra/mandadas-tienda'
 import { ESQUEMA_MASCOTA, responderMascota } from '../infra/mascota-protocolo'
 import { carpetasDeMascotas, crearMascota, listaMascotas, ponerGuiaMascota } from '../infra/mascotas'
 import { abrirEnNavegador } from '../infra/navegador'
@@ -336,6 +342,8 @@ export interface Servicios {
         lector: LectorTienda
         localAppData: string
         abrir: (exe: string) => Promise<void>
+        /** Las apps de Android mandadas al celular (D-338), en `tienda/apk/`. */
+        mandadas: MandadasTienda
         /** Publicar y Sacar (solo el dueño del catálogo los ve). */
         publicar: ParaPublicar
       })
@@ -796,6 +804,13 @@ export function registrarPuente(s: Servicios): Puente {
         app: archivoAppCelular(s.celular.app),
         // El último APK de cada proyecto, para Apps en el celular (T-236); el mismo que lee la Tienda (T-252).
         apks,
+        // Las apps de Android que mandaste desde la Tienda (D-338): Apps las muestra con las de tus proyectos.
+        ...(s.tienda
+          ? {
+              mandadas: async () =>
+                ((await s.tienda?.mandadas.lista()) ?? []).map((x) => ({ ...x.mandada, ruta: x.ruta })),
+            }
+          : {}),
         certificado: () => certificadoDeLaPc(certificadoCelular, (t) => s.registro.escribir(t)),
         red: s.celular.red,
         puerto: s.celular.puerto,
@@ -2399,9 +2414,44 @@ export function registrarPuente(s: Servicios): Puente {
     return r
   }
   ipcMain.handle(CANALES.hayTienda, () => s.tienda !== null)
+  // Mandar al celular (D-338 › Android): el ícono sale de las imágenes de la Tienda; una por app a la vez.
+  const paraMandar = (t: NonNullable<typeof s.tienda>): ParaMandar => ({
+    lector: t.lector,
+    mandadas: t.mandadas,
+    icono: async (id, archivo) => {
+      const ruta = await t.lector.imagen(id, archivo)
+      const tipo = ruta.endsWith('.svg') ? 'image/svg+xml' : 'image/png'
+      return `data:${tipo};base64,${(await readFile(ruta)).toString('base64')}`
+    },
+  })
+  const mandando = new Map<string, Promise<unknown>>()
+  // Las mandadas se ponen al día solas cuando la Tienda ve una versión nueva (es una app que ya elegiste).
+  let poniendoAlDia: Promise<void> | null = null
+  const ponerAlDiaLasMandadas = () => {
+    const t = s.tienda
+    if (!t || poniendoAlDia) return
+    poniendoAlDia = ponerAlDiaMandadas(paraMandar(t))
+      .then((hechas) => {
+        for (const h of hechas)
+          s.registro.escribir(
+            h.resultado.tipo === 'ok'
+              ? `Tienda: ${h.id} ${h.resultado.version} lista para el celular`
+              : `Tienda: no se puso al día ${h.id} para el celular: ${h.resultado.motivo}`,
+          )
+      })
+      .catch((e) =>
+        s.registro.escribir(`Tienda: las mandadas al celular: ${e instanceof Error ? e.message : e}`),
+      )
+      .finally(() => {
+        poniendoAlDia = null
+      })
+  }
+  // Al abrir Iridium, un rato después (sin apurar el arranque), por si salió una versión mientras estaba cerrada.
+  if (s.tienda) setTimeout(ponerAlDiaLasMandadas, 60_000).unref?.()
   ipcMain.handle(CANALES.tienda, async () => {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
     const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData, s.tienda.versionesDe)
+    if (r.tipo === 'ok' && r.origen === 'internet') ponerAlDiaLasMandadas()
     if (r.tipo === 'ok') appsTienda = new Map(r.apps.map((a) => [a.id, a.icono]))
     else s.registro.escribir(`No se pudo ver la Tienda: ${r.motivo}`)
     // Vacía: al dueño se le dice dónde se publica la primera.
@@ -2420,9 +2470,57 @@ export function registrarPuente(s: Servicios): Puente {
     )
     if (r.tipo === 'ok') {
       fichasTienda.set(r.id, { versiones: r.versiones, pagina: r.pagina })
-      if (await cuentaDuena(s.tienda.publicar)) return { ...r, puedeSacar: true }
+      const extra: {
+        puedeSacar?: true
+        mandada?: { version: string }
+        celular?: boolean
+        deUnProyecto?: true
+      } = {}
+      if (await cuentaDuena(s.tienda.publicar)) extra.puedeSacar = true
+      if (r.android) {
+        // La de un proyecto tuyo llega al celular por él (Apps muestra la del proyecto): no se ofrece mandarla.
+        const paquete = r.paquete
+        const lista = ultimaLista ?? (await listar())
+        const tarjetas = lista.tipo === 'lista' ? lista.proyectos.filter((t) => !t.archivado) : []
+        const locales = await Promise.all(tarjetas.map((t) => apks(t.ruta).catch(() => null)))
+        // La app de Iridium del celular se pone al día por su lado (AN-I4): tampoco se manda.
+        if (paquete === PAQUETE_IRIDIUM || (paquete && locales.some((a) => a?.ficha.paquete === paquete)))
+          extra.deUnProyecto = true
+        const m = await s.tienda.mandadas.una(r.id)
+        if (m) extra.mandada = { version: m.mandada.version }
+        extra.celular = (await celular?.estado().catch(() => null))?.tipo === 'emparejado'
+      }
+      return { ...r, ...extra }
     }
     return r
+  })
+  ipcMain.handle(CANALES.mandarAlCelularTienda, async (_, id: unknown) => {
+    const t = s.tienda
+    if (!t) throw new Error('esta Iridium no tiene Tienda')
+    const idApp = appDeLaTienda(id)
+    const ya = mandando.get(idApp)
+    if (ya) return ya
+    const hacer = mandarAlCelular(paraMandar(t), idApp).then((r) => {
+      s.registro.escribir(
+        r.tipo === 'ok'
+          ? `Tienda: ${idApp} ${r.version} mandada al celular`
+          : `Tienda: no se mandó ${idApp} al celular: ${r.motivo}`,
+      )
+      return r
+    })
+    mandando.set(idApp, hacer)
+    try {
+      return await hacer
+    } finally {
+      mandando.delete(idApp)
+    }
+  })
+  ipcMain.handle(CANALES.dejarDeMandarTienda, async (_, id: unknown) => {
+    const t = s.tienda
+    if (!t) throw new Error('esta Iridium no tiene Tienda')
+    const idApp = z.string().max(40).parse(id)
+    await dejarDeMandar(t, idApp)
+    s.registro.escribir(`Tienda: ${idApp} ya no se manda al celular`)
   })
   ipcMain.handle(CANALES.imagenTienda, async (_, id: unknown, archivo: unknown) => {
     if (!s.tienda) return null

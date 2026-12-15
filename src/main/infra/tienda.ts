@@ -269,6 +269,8 @@ export class LectorTienda {
     destino: string,
     alAvanzar: (bajado: number) => void,
     senal: AbortSignal,
+    /** La huella que se calcula: SHA-512 en base64 (`latest.yml`) o SHA-256 en hex (`android.json`, un APK). */
+    huellaComo: 'sha512' | 'sha256' = 'sha512',
   ): Promise<string> {
     const tope = v.tamano ?? LARGO_INSTALADOR
     const quieto = new AbortController()
@@ -296,7 +298,7 @@ export class LectorTienda {
       const cortar = () => void lector.cancel().catch(() => undefined)
       corte.addEventListener('abort', cortar, { once: true })
       soltar = () => corte.removeEventListener('abort', cortar)
-      const huella = createHash('sha512')
+      const huella = createHash(huellaComo)
       let bajado = 0
       for (;;) {
         const { done, value } = await lector.read()
@@ -313,7 +315,7 @@ export class LectorTienda {
         alAvanzar(bajado)
       }
       bien = true
-      return huella.digest('base64')
+      return huella.digest(huellaComo === 'sha512' ? 'base64' : 'hex')
     } finally {
       soltar()
       clearTimeout(reloj)

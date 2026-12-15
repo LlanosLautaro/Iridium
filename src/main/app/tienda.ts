@@ -29,6 +29,7 @@ import {
   type VersionPublicada,
 } from '../core/tienda'
 import type { LectorApks } from '../infra/apk-proyectos'
+import type { MandadasTienda } from '../infra/mandadas-tienda'
 import { type CatalogoVisto, type LectorTienda, motivoDe } from '../infra/tienda'
 
 export type AppEnLaTienda = AppDelCatalogo & {
@@ -215,7 +216,7 @@ export async function leerFichaVista(
         ficha.version === 1
           ? `https://github.com/${ficha.versiones}/releases`
           : paginaEnInstaladores(ficha.instaladores, ficha.id),
-      ...(paqueteDe(ficha) ? { android: true } : {}),
+      ...(paqueteDe(ficha) ? { android: true, paquete: paqueteDe(ficha) ?? '' } : {}),
       ...(ficha.version === 2 && ficha.escritorio ? { escritorio: true } : {}),
       cambios: ficha.cambios,
       capturas: ficha.capturas,
@@ -386,4 +387,101 @@ export async function appsAndroid(
         : [],
     )
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+}
+
+/** Lo que usan Mandar al celular, Dejar de mandar y poner al día las mandadas (D-338 › Android). */
+export interface ParaMandar {
+  lector: LectorTienda
+  mandadas: MandadasTienda
+  /** El ícono de la app como `data:` (de las imágenes de la Tienda); null sin ícono o si no se pudo. */
+  icono: (id: string, archivo: string) => Promise<string | null>
+  senal?: AbortSignal
+  ahora?: () => Date
+}
+
+export type ResultadoMandar = { tipo: 'ok'; version: string } | { tipo: 'error'; motivo: string }
+
+/** El texto del error de Mandar al celular, como lo dice la ficha. */
+function motivoDeMandar(e: unknown, publica: string): string {
+  if (e instanceof HuellaDistinta) return `El APK no es el que publicó ${publica}: no se mandó`
+  const motivo = motivoDe(e)
+  if (motivo === 'sin internet') return 'Sin internet: para mandarla hace falta conexión'
+  return `No se mandó: ${motivo}`
+}
+
+/**
+ * Manda al celular una app de Android de la Tienda (D-338 › En la Iridium de otra PC › Android): lee su último APK de
+ * `android.json` en el repo de instaladores, lo baja a los datos de Iridium calculando su SHA-256 y lo compara con el
+ * publicado (si no coincide, lo borra; si se publicó otro justo en el medio, reintenta una vez). Comprobado, queda en
+ * las mandadas, que el celular ve en Apps. Si ya estaba mandada con esa versión, no baja nada.
+ */
+export async function mandarAlCelular(p: ParaMandar, id: string): Promise<ResultadoMandar> {
+  let publica = 'su autor'
+  try {
+    const ficha = await p.lector.ficha(id)
+    publica = ficha.publica
+    if (ficha.version !== 2 || !ficha.android) throw new Error('esta app no es para el celular')
+    const instaladores = ficha.instaladores
+    const icono = ficha.icono ? await p.icono(id, ficha.icono).catch(() => null) : null
+    for (let intento = 0; ; intento++) {
+      const a = await p.lector.android(instaladores, id)
+      if (a.paquete !== ficha.android.paquete) throw new Error('el APK publicado es de otra app')
+      const antes = await p.mandadas.una(id)
+      if (antes && antes.mandada.sha256 === a.sha256) return { tipo: 'ok', version: antes.mandada.version }
+      const destino = await p.mandadas.lugarParaBajar(id)
+      const huella = await p.lector.bajarInstalador(
+        direccionEnInstaladores(instaladores, id, a.archivo),
+        { version: a.version, archivo: a.archivo, sha512: '', tamano: a.bytes },
+        destino,
+        () => undefined,
+        p.senal ?? new AbortController().signal,
+        'sha256',
+      )
+      if (huella !== a.sha256) {
+        await rm(destino, { force: true })
+        if (intento === 0) continue
+        throw new HuellaDistinta()
+      }
+      await p.mandadas.guardar(
+        {
+          ...a,
+          id,
+          nombre: ficha.nombre,
+          icono,
+          bajadaEl: (p.ahora ?? (() => new Date()))().toISOString(),
+        },
+        destino,
+      )
+      return { tipo: 'ok', version: a.version }
+    }
+  } catch (e) {
+    return { tipo: 'error', motivo: motivoDeMandar(e, publica) }
+  }
+}
+
+/** Deja de mandarla: sale de Apps del celular y se borra el APK de la PC (lo instalado en el celular queda). */
+export async function dejarDeMandar(p: Pick<ParaMandar, 'mandadas'>, id: string): Promise<void> {
+  await p.mandadas.borrar(id)
+}
+
+/**
+ * Pone al día las mandadas (D-338: es de una app que ya elegiste): por cada una que el catálogo ofrece con una versión
+ * de Android mayor, baja la nueva. Una que salió del catálogo queda como está. Devuelve qué pasó con cada una que
+ * cambió, para el registro.
+ */
+export async function ponerAlDiaMandadas(
+  p: ParaMandar,
+): Promise<{ id: string; resultado: ResultadoMandar }[]> {
+  const mandadas = await p.mandadas.lista()
+  if (mandadas.length === 0) return []
+  const c = await p.lector.catalogo().catch(() => null)
+  if (!c || c.origen === 'recordado') return []
+  const hechas: { id: string; resultado: ResultadoMandar }[] = []
+  for (const { mandada } of mandadas) {
+    const a = c.apps.find((x) => x.tipo === 'app' && x.app.id === mandada.id)
+    const publicada = a?.tipo === 'app' && a.app.version === 2 ? a.app.ultima.android : undefined
+    if (!publicada || !esMayor(publicada, mandada.version)) continue
+    hechas.push({ id: mandada.id, resultado: await mandarAlCelular(p, mandada.id) })
+  }
+  return hechas
 }

@@ -15,6 +15,7 @@ import {
   catalogoConGit,
   deltaPublica,
   disenoDeGamma,
+  zetaParaElCelular,
 } from '../muestras/tienda'
 
 let base: string
@@ -34,7 +35,10 @@ const ficha = JSON.stringify({
   reemplazadoPor: null,
 })
 
-async function abrir(conTienda = true): Promise<{ app: ElectronApplication; win: Page }> {
+async function abrir(
+  conTienda = true,
+  mas: Record<string, string> = {},
+): Promise<{ app: ElectronApplication; win: Page }> {
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -43,6 +47,7 @@ async function abrir(conTienda = true): Promise<{ app: ElectronApplication; win:
     IRIDIUM_REVISION: 'no',
     IRIDIUM_LOCALAPPDATA: local,
     ...(conTienda ? { IRIDIUM_TIENDA_MUESTRA: muestra } : {}),
+    ...mas,
   } as Record<string, string>
   delete env.ELECTRON_RUN_AS_NODE
   // Sin la muestra, tampoco el catálogo de `package.json`.
@@ -552,4 +557,66 @@ test('en otra PC: Instalar una app pública de escritorio y Actualizarla cuando 
   await expect(ficha.getByText('Instalada', { exact: true })).toBeVisible({ timeout: 20_000 })
   await expect(ficha.getByRole('button', { name: 'Actualizar' })).toHaveCount(0)
   expect(await readFile(join(local, 'Programs', 'delta', 'Delta.exe'), 'utf8')).toBe('1.1.0')
+})
+
+test('en otra PC: Mandar al celular una app de Android, verla en Apps y Dejar de mandar (T-237)', async () => {
+  const PUERTO = 47393
+  const apk = await zetaParaElCelular(muestra, '0.3.0')
+  const { win } = await abrir(true, { IRIDIUM_RED: 'falso', IRIDIUM_CELULAR_PUERTO: String(PUERTO) })
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="zeta"]').click()
+  const ficha = win.getByRole('region', { name: 'Zeta en la Tienda' })
+  // Sin celular emparejado, dice dónde se empareja.
+  await expect(
+    ficha.getByText('Se instala desde el celular: empareja el tuyo en Ajustes › Celular'),
+  ).toBeVisible()
+  await expect(ficha.getByRole('button', { name: 'Mandar al celular' })).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/tienda-mandar-sin-celular.png' })
+
+  // Un celular de mentira se empareja con el código de Ajustes › Celular.
+  await win.keyboard.press('Control+,')
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await win.getByRole('dialog').getByRole('button', { name: 'Celular' }).click()
+  await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
+  const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
+  const delCelular = (ruta: string, o: RequestInit = {}) => fetch(`http://127.0.0.1:${PUERTO}${ruta}`, o)
+  const emparejado = await delCelular('/api/emparejar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ codigo, nombre: 'Pixel de prueba' }),
+  })
+  expect(emparejado.status).toBe(200)
+  const { clave } = (await emparejado.json()) as { clave: string }
+  const conClave = { headers: { Authorization: `Bearer ${clave}` } }
+  await expect(ajustes.getByText('Tu celular')).toBeVisible()
+  await ajustes.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ajustes).toHaveCount(0)
+
+  // De vuelta en la ficha: Mandar al celular.
+  await ficha.getByRole('button', { name: 'Tienda' }).click()
+  await tienda.locator('.fila[data-app="zeta"]').click()
+  await ficha.getByRole('button', { name: 'Mandar al celular' }).click()
+  await expect(ficha.getByText('En Apps del celular · 0.3.0')).toBeVisible({ timeout: 20_000 })
+  await expect(ficha.getByText('Se instala desde el celular')).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/tienda-mandada.png' })
+
+  // El celular la ve en Apps y baja el APK entero, el mismo que se publicó.
+  const { apps } = (await (await delCelular('/api/apps', conClave)).json()) as {
+    apps: { id: string; nombre: string; version: string; sha256: string }[]
+  }
+  const zeta = apps.find((a) => a.nombre === 'Zeta')
+  expect(zeta?.version).toBe('0.3.0')
+  const bajado = await delCelular(`/api/apps/${zeta?.id}/apk`, conClave)
+  expect(bajado.status).toBe(200)
+  expect(Buffer.from(await bajado.arrayBuffer()).equals(apk)).toBe(true)
+
+  // Al volver a abrir la ficha sigue mandada; Dejar de mandar la saca de Apps.
+  await ficha.getByRole('button', { name: 'Tienda' }).click()
+  await tienda.locator('.fila[data-app="zeta"]').click()
+  await expect(ficha.getByText('En Apps del celular · 0.3.0')).toBeVisible()
+  await ficha.getByRole('button', { name: 'Dejar de mandar' }).click()
+  await expect(ficha.getByRole('button', { name: 'Mandar al celular' })).toBeVisible()
+  const despues = (await (await delCelular('/api/apps', conClave)).json()) as { apps: { nombre: string }[] }
+  expect(despues.apps.some((a) => a.nombre === 'Zeta')).toBe(false)
 })

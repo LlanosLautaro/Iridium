@@ -399,14 +399,98 @@ export function IconoDeDatos({ url, nombre }: { url: string | null; nombre: stri
   )
 }
 
+/**
+ * Mandar al celular una app de Android de la Tienda (D-338 › Android): la PC la baja, comprueba su huella y el celular
+ * la ve en Apps, con Instalar. Mandada, dice qué versión tiene la PC para el celular y Dejar de mandar; sin celular
+ * emparejado, dónde se empareja.
+ */
+function MandarAlCelular({
+  id,
+  mandada,
+  celular,
+  principal,
+  alCambiar,
+  alError,
+}: {
+  id: string
+  mandada: { version: string } | null
+  celular: boolean
+  principal: boolean
+  alCambiar: (m: { version: string } | null) => void
+  alError: (motivo: string | null) => void
+}) {
+  const ahora = mandada
+  const setAhora = alCambiar
+  const [trabajando, setTrabajando] = useState<'mandando' | 'dejando' | null>(null)
+  if (trabajando === 'mandando')
+    return (
+      <span className="progreso">
+        <span role="status">Mandando al celular…</span>
+      </span>
+    )
+  if (ahora)
+    return (
+      <>
+        <span className="senal">En Apps del celular · {ahora.version}</span>
+        <button
+          type="button"
+          className="boton sin-fondo chico"
+          disabled={trabajando !== null}
+          onClick={() => {
+            alError(null)
+            setTrabajando('dejando')
+            window.iridium
+              .dejarDeMandarTienda(id)
+              .then(() => setAhora(null))
+              .catch(() => alError('No se pudo dejar de mandar.'))
+              .finally(() => setTrabajando(null))
+          }}
+        >
+          Dejar de mandar
+        </button>
+      </>
+    )
+  if (!celular)
+    return (
+      <span className="senal">
+        {principal ? 'Se instala desde el celular: ' : 'Para el celular: '}empareja el tuyo en Ajustes ›
+        Celular
+      </span>
+    )
+  return (
+    <button
+      type="button"
+      className={`boton ${principal ? 'principal' : 'secundario'}`}
+      onClick={() => {
+        alError(null)
+        setTrabajando('mandando')
+        window.iridium
+          .mandarAlCelularTienda(id)
+          .then((r) => {
+            if (r.tipo === 'ok') setAhora({ version: r.version })
+            else alError(r.motivo)
+          })
+          .catch(() => alError('No se mandó al celular.'))
+          .finally(() => setTrabajando(null))
+      }}
+    >
+      <Icono nombre="celular" />
+      Mandar al celular
+    </button>
+  )
+}
+
 function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sacada: () => void }) {
   const [ficha, setFicha] = useState<FichaTiendaVista | null>(null)
   const [ampliada, setAmpliada] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [sacando, setSacando] = useState(false)
+  // Mandada al celular después de abrir la ficha (undefined: lo que dice la ficha).
+  const [mandadaAhora, setMandadaAhora] = useState<{ version: string } | null | undefined>(undefined)
   const atras = useRef<HTMLButtonElement>(null)
   const leer = useCallback(() => {
     setFicha(null)
+    setMandadaAhora(undefined)
     window.iridium
       .fichaTienda(app.id)
       .then(setFicha)
@@ -423,6 +507,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
     requestAnimationFrame(() => tira.current?.querySelectorAll<HTMLElement>('.captura')[ultima]?.focus())
   }, [])
   const f = ficha?.tipo === 'ok' ? ficha : null
+  const mandada = mandadaAhora === undefined ? (f?.mandada ?? null) : mandadaAhora
   const nombre = f?.nombre ?? app.nombre
   // Instalar: en qué va (sigue aunque cambies de sección) y, mientras la ficha está a la vista, sin aviso aparte.
   const paso = usarInstalar((s) => s.porApp[app.id])
@@ -490,7 +575,19 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
                 )}
                 {enEstaPC && <span className="senal">La armas en esta PC</span>}
-                {soloAndroid && !enEstaPC && <span className="senal">Se instala desde el celular</span>}
+                {soloAndroid && !enEstaPC && !mandada && (f.celular || f.deUnProyecto) && (
+                  <span className="senal">Se instala desde el celular</span>
+                )}
+                {f?.android && !enEstaPC && !f.deUnProyecto && app.estado !== 'mas-nueva' && (
+                  <MandarAlCelular
+                    id={f.id}
+                    mandada={mandada}
+                    celular={f.celular ?? false}
+                    principal={soloAndroid}
+                    alCambiar={setMandadaAhora}
+                    alError={setError}
+                  />
+                )}
                 {paso && trabajando && (
                   <span className="progreso">
                     <span role="status">{textoDeInstalando(paso)}</span>

@@ -55,6 +55,8 @@ export type FichaTiendaVista =
       pagina: string
       /** Trae una app de Android (D-338): no se instala en la PC, sino desde el celular. */
       android?: boolean
+      /** El id de Android de esa app (`ar.alfa.app`), con `android`. */
+      paquete?: string
       /** Trae también su app de escritorio (D-338): con `android`, Instalar es la de escritorio. */
       escritorio?: boolean
       /** Instalada con una versión más vieja que la publicada: Actualizar en vez de Abrir (D-338). */
@@ -67,6 +69,15 @@ export type FichaTiendaVista =
       enEstaPC?: boolean
       /** Quien mira es el dueño del catálogo: el `…` tiene Sacar de la tienda. */
       puedeSacar?: boolean
+      /**
+       * La app de Android de esta ficha, mandada al celular (D-338): la versión que tiene la PC para Apps. Sin el campo,
+       * no está mandada.
+       */
+      mandada?: { version: string }
+      /** Si hay un celular emparejado: sin él, Mandar al celular dice cómo emparejarlo. */
+      celular?: boolean
+      /** Su app de Android la arma un proyecto de esta PC: ya llega al celular por él, sin Mandar al celular. */
+      deUnProyecto?: boolean
       /** La última versión que ofrece; null si no se pudo leer (con `motivoVersion`). */
       version: { numero: string; fecha?: string; tamano?: number } | null
       motivoVersion?: string

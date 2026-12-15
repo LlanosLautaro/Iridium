@@ -65,6 +65,7 @@ import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
 import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
+import { MandadasTienda } from './infra/mandadas-tienda'
 import { ESQUEMA_MASCOTAS } from './infra/mascota-protocolo'
 import { type ServidorMcp, servirMcp } from './infra/mcp-iridium'
 import { abrirEnNavegador } from './infra/navegador'
@@ -272,6 +273,8 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
     // Actualizar (D-338): la versión de cada app instalada y si está abierta.
     versionesDe: versionesDeLosExe,
     abierta: estaAbierta,
+    // Las apps de Android mandadas al celular (D-338 › Android).
+    mandadas: new MandadasTienda(join(carpeta, 'apk')),
   }
   // Publicar y Sacar (D-295): el clon del catálogo en los datos, el repaso de privacidad con el 7-Zip y el OCR de Iridium.
   const recursos = { armada: app.isPackaged, recursos: process.resourcesPath, app: app.getAppPath() }

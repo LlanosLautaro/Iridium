@@ -69,6 +69,7 @@ import {
   codigoVigente,
   ERRORES_POR_HORA,
   huellaDeClave,
+  idDeMandada,
   idDeProyecto,
   lineaDeErrorCelular,
   nuevoCodigo,
@@ -81,6 +82,7 @@ import type { ApkDeProyecto, LectorApks } from '../infra/apk-proyectos'
 import type { ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { CertificadoPc } from '../infra/certificado-celular'
+import type { MandadaTienda } from '../infra/mandadas-tienda'
 import type { EstadoRed, RedLocal } from '../infra/red-local'
 import { type Busqueda, escucharBusquedas } from './busqueda'
 import { type AtiendeCelular, type ServidorCelular, servirCelular } from './servidor'
@@ -145,6 +147,11 @@ export interface DependenciasCelular {
    * El último APK de un proyecto, por su carpeta (T-236): lo que Apps ofrece en el celular. Sin esto, Apps está vacía.
    */
   apks?: LectorApks
+  /**
+   * Las apps de Android que mandaste desde la Tienda (D-338 › Android), con la ruta de su APK ya comprobado: Apps las
+   * muestra junto a las de tus proyectos. Sin esto, solo las de tus proyectos.
+   */
+  mandadas?: () => Promise<(MandadaTienda & { ruta: string })[]>
   red: RedLocal
   /**
    * El certificado propio de la PC (T-208): con él, el servidor habla cifrado y el QR lleva su huella. Sin él (algunas
@@ -563,6 +570,40 @@ export class Celular {
    * `.iridium/apk/`, menos la del celular mismo (se pone al día por su lado, AN-I4). Con `id`, solo ese proyecto.
    */
   private async apps(id?: string): Promise<{ app: AppDeProyecto; ruta: string }[]> {
+    const deProyectos = await this.appsDeProyectos(id)
+    const mandadas = await this.appsMandadas(id)
+    // Una app que es de un proyecto tuyo y además la mandaste desde la Tienda se ve una vez: la de tu proyecto.
+    const paquetes = new Set(deProyectos.map((x) => x.app.paquete))
+    return [...deProyectos, ...mandadas.filter((x) => !paquetes.has(x.app.paquete))].sort((a, b) =>
+      a.app.nombre.localeCompare(b.app.nombre, 'es'),
+    )
+  }
+
+  /** Las apps de Android que mandaste desde la Tienda (D-338), con su id de `idDeMandada`. Con `id`, solo esa. */
+  private async appsMandadas(id?: string): Promise<{ app: AppDeProyecto; ruta: string }[]> {
+    const leer = this.d.mandadas
+    if (!leer) return []
+    const todas = await leer().catch(() => [])
+    return todas
+      .filter((m) => m.paquete !== PAQUETE_IRIDIUM)
+      .map((m) => ({
+        app: {
+          id: idDeMandada(m.id),
+          nombre: m.nombre,
+          inicial: (m.nombre.trim()[0] ?? '?').toLocaleUpperCase('es'),
+          icono: m.icono ? this.icono(`tienda:${m.id}`, m.icono) : null,
+          paquete: m.paquete,
+          version: m.version,
+          codigo: m.codigo,
+          bytes: m.bytes,
+          sha256: m.sha256,
+        },
+        ruta: m.ruta,
+      }))
+      .filter((x) => id === undefined || x.app.id === id)
+  }
+
+  private async appsDeProyectos(id?: string): Promise<{ app: AppDeProyecto; ruta: string }[]> {
     const leer = this.d.apks
     if (!leer) return []
     const lista = await this.d.proyectos()
@@ -577,7 +618,6 @@ export class Celular {
       .filter((x): x is { t: TarjetaProyecto; apk: ApkDeProyecto } => x.apk !== null)
       .filter((x) => x.apk.ficha.paquete !== PAQUETE_IRIDIUM)
       .map(({ t, apk }) => ({ app: appDeProyecto(t, apk, this.icono), ruta: apk.ruta }))
-      .sort((a, b) => a.app.nombre.localeCompare(b.app.nombre, 'es'))
   }
 
   /** Las vistas previas de los sitios que citan estas preguntas (T-250), con la espera de `vistasConEspera`. */

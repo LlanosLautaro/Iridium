@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (lo público de escritorio hecho el 2026-12-15; falta Mandar al celular, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
+| 7. Construcción | en curso (lo público de escritorio y Mandar al celular hechos el 2026-12-15; falta que las versiones nuevas suban solas, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
 | 8. Calidad | en curso (espera tu prueba con la primera app pública, Q-512) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, Mandar al celular** (avance solo, T-237): en otra PC, la ficha de una app pública de Android tiene **Mandar al celular** (con un celular emparejado; sin él, dice que lo emparejes en Ajustes › Celular). La PC baja el APK, comprueba que sea el publicado y el celular la ve en Apps, con Instalar; la ficha dice «En Apps del celular · 0.3.0» con **Dejar de mandar**. Cuando sale una versión nueva y la Tienda la ve, la PC la baja sola. En la PC que arma la app no se ofrece (ya llega por su proyecto). Pruebas: `tests/tienda/mandar-al-celular.test.ts` (9) y `tests/e2e/tienda.spec.ts` › Mandar al celular.
 **2026-12-15, lo público de escritorio** (avance solo, T-237): una app de escritorio que se arma en esta PC ya no necesita publicar sus versiones en GitHub. En Ajustes › Este proyecto dice «Privada…» con **Hacer pública**: la vista previa repasa el instalador que ya armó esta PC (sin bajar nada) y, si el proyecto también tiene app de Android, su APK; Hacer pública sube los dos al repo de instaladores con la ficha 2. Si armás una versión nueva, el bloque dice «armaste la …» y **Poner al día** la sube. En otra PC, la Tienda la instala desde ahí y, cuando sale una nueva, dice «Versión nueva» y ofrece **Actualizar** (si la app está abierta, pide cerrarla). Otra IA lo comprobó todo (`evidencia/T-237.md`, 10 de 10); tu prueba con tu cuenta, en Q-512, que reemplaza a Q-466. Sigue Mandar al celular, sola.
 **2026-12-14, la app del celular de Iridium, pública** (Q-503): la hiciste pública con tu cuenta, aparece en la Tienda «Para el celular» y su página de GitHub deja bajar el APK sin iniciar sesión. T-257 quedó hecho. Sigue lo público de escritorio (T-237), solo.
 **Abierto el 2026-12-04 (D-272)** con T-182: un lugar público donde cada proyecto hecho con Iridium publica su app (su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Empieza por la propuesta.
@@ -88,7 +89,8 @@
 - [x] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (T-257)
 - [x] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503)
 - [x] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, e Instalar y Actualizar en otra PC desde el repo de instaladores (T-237, D-338)
-- [ ] Mandar al celular una app de Android de la Tienda: la PC la baja, comprueba su huella y la ofrece en Apps, con sus versiones nuevas; Dejar de mandar (T-237, D-338, mediano, sola)
+- [x] Mandar al celular una app de Android de la Tienda: la PC la baja, comprueba su huella y la ofrece en Apps, con sus versiones nuevas; Dejar de mandar (T-237, D-338)
+- [ ] Probar Mandar al celular con tu celular de verdad (T-237, chico, depende; cuando haya una app de Android pública que no sea la de Iridium: la del celular de Iridium se pone al día sola y no se manda)
 - [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, sola)
 - [ ] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512, chico)
 
@@ -101,7 +103,7 @@
 | `package.json`, `electron-builder.yml` | `@electron/asar` a dependencias y `7za.exe` en el armado (`tools/armar-tienda.mjs` › `out/tienda/`) | D-295 | sí (2026-12-07) |
 | `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | sí (2026-12-08) |
 | `05-arquitectura.md` › Integraciones y Seguridad | El repo de instaladores, la API de subida y el APK de la Tienda al celular | D-338 | sí (2026-12-11) |
-| `puente/servidor.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular | D-338 | no (con lo público de escritorio) |
+| `puente/celular.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular, con un id de 16 como el de un proyecto (`idDeMandada`) | D-338 | sí (2026-12-15) |
 | `.gitignore`, `movil/armar-apk.mjs` | `.iridium/apk/` fuera de git; el armado de la app del celular deja ahí su APK | T-257 | sí (2026-12-13) |
 
 ## Iteraciones
@@ -109,6 +111,18 @@
 |---|---|---|
 
 ## Log de iteraciones
+- 2026-12-15 — **Mandar al celular** (T-237, D-338, avance solo). Criterios de aceptación (escritos al terminar de construir, antes de la comprobación: tampoco esta vez antes de construir):
+  1. En otra PC, la ficha de una app pública solo de Android, sin celular emparejado, dice «Se instala desde el celular: empareja el tuyo en Ajustes › Celular» y no ofrece Mandar al celular.
+  2. Con un celular emparejado, la ficha tiene **Mandar al celular**; al tocarlo dice «Mandando al celular…» y después «En Apps del celular · <versión>» con **Dejar de mandar**.
+  3. El celular emparejado ve la app en Apps (`/api/apps`) con su nombre y su versión, y baja su APK entero, igual al publicado.
+  4. Si el APK publicado no coincide con la huella de su `android.json`, no se manda y la ficha dice «El APK no es el que publicó <cuenta>: no se mandó».
+  5. Al salir y volver a abrir la ficha, sigue «En Apps del celular · <versión>».
+  6. Cuando sale una versión nueva de una app mandada y se abre la Tienda, la PC baja la nueva sola: la ficha dice la versión nueva y el celular ve la nueva.
+  7. **Dejar de mandar**: la ficha vuelve a ofrecer Mandar al celular y el celular ya no la ve en Apps.
+  8. En la PC que arma la app (un proyecto con el mismo id de Android), la ficha no ofrece Mandar al celular.
+  9. *(tu mundo)* Con tu celular de verdad: instalar desde Apps una app mandada desde la Tienda.
+
+  Lo hecho: en la ficha de una app de Android de otra PC, **Mandar al celular** baja el APK de su versión en el repo de instaladores a `tienda/apk/<id>/`, comprueba el SHA-256 de su `android.json` (con un reintento si se publicó otro en el medio) y el celular la ve en Apps con un id de 16 como el de un proyecto (la app del celular instalada no cambia); **Dejar de mandar** la borra. Las versiones nuevas se bajan solas al ver el catálogo. No se ofrece si la arma un proyecto de esta PC ni para la app de Iridium del celular. Otra IA lo comprobó: 8 de 9, ninguno falla (`evidencia/T-237-celular.md`); el 9 espera una app de Android pública que no sea la de Iridium (paso `depende` de la ruta). Pruebas: `tests/tienda/mandar-al-celular.test.ts` (9) y `tests/e2e/tienda.spec.ts` › Mandar al celular (las 15 de la Tienda pasan).
 - 2026-12-15 — **Lo público de escritorio, sin Mandar al celular** (T-237, D-338, avance solo). Criterios de aceptación (escritos al terminar de construir y antes de la comprobación: esta vez no se escribieron antes, como pide la regla):
   1. En Ajustes › Este proyecto de una app de escritorio que se arma en esta PC (su carpeta de versiones con `lista.json`), «En la tienda» dice «Privada: <App> <versión> está solo en esta PC y tu celular» con **Hacer pública**.
   2. Si la app de escritorio no se arma en esta PC (sin `lista.json`), el bloque dice que tiene que armarse en esta PC y ofrece **Pedir a la IA que lo prepare**.
@@ -127,5 +141,5 @@
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-Mandar al celular una app de Android de la Tienda (T-237, D-338), que va sola: `diseno-tecnico.md` › En la Iridium de otra PC › Android. Aparte, espera tu prueba con tu cuenta: hacer pública tu primera app de escritorio (Q-512).
-**Leer antes:** `diseno-tecnico.md` › En la Iridium de otra PC y su nota «La segunda parte, de escritorio».
+Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339), que va sola: `diseno-tecnico.md` › Las versiones nuevas. Aparte, espera tu prueba con tu cuenta: hacer pública tu primera app de escritorio (Q-512).
+**Leer antes:** `diseno-tecnico.md` › Las versiones nuevas y Subir una versión.
