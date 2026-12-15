@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, tu Q-509 (D-354):** el evaluador sigue como está; las lentes esperan. Cuando haya diez respuestas más a pruebas con `Comprobado:`, vuelvo a medir y te traigo los números.
 **2026-12-15, la medición cerrada (`medicion.md` › El resultado):** de tus siete pruebas que pasaron por el evaluador falló 1 casilla de 14 (la barra de abajo en el celular, T-274), ninguna que él hubiera dado por buena; por prueba fallan casi igual que antes (14 % contra 15 %). El evaluador cuesta cerca de un quinto de la iteración. Seguir con él, sí; sumar las lentes, lo decidís en Q-509.
 **Abierto el 2026-12-13 (D-342)**, después del evaluador aparte (PR-I4 en Preguntas). Un solo crítico con lentes según lo que se tocó, disparado por lo que pasa y no por reloj; primero se mide el evaluador de hoy. Sus críticas se verán como el avance solo: en su conversación y en el registro, con un chip de color propio.
 Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y minutos de cada pasada); Iridium lo lee y el control lo pide (novedad del framework del mismo día).
@@ -32,9 +33,10 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] Que la pasada del evaluador saque todo lo que una IA puede sacar, no solo casillas (T-271, D-348)
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
 - [x] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (Q-509)
-- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (Q-509, grande)
+- [ ] Volver a medir con diez pruebas más y traerte los números (D-354, mediano, depende; cuando haya diez respuestas más a pruebas con «Comprobado:»)
+- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (grande, depende; si la segunda medición lo pide, D-354)
 - [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (mediano, depende; cuando Diseño tenga su repositorio de referencias)
-- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (Q-509, mediano)
+- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (mediano, depende; con la segunda medición, D-354)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -52,5 +54,5 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Con tu respuesta a Q-509: si sigue como está, volver a medir con diez pruebas más; si van las lentes, armar la lista de UI/UX y sus críticas a la vista.
-**Leer antes:** `medicion.md` › El resultado (2026-12-15), `definicion.md` › El crítico y sus lentes.
+Nada por ahora (D-354): volver a medir cuando haya diez respuestas más a pruebas con `Comprobado:` (van siete; se cuentan desde Q-509).
+**Leer antes:** `medicion.md` › El resultado (2026-12-15).
