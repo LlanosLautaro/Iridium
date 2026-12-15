@@ -46,6 +46,8 @@ describe('prepararCarpetaIridium', () => {
       mudanza: null,
       // La carpeta Tema (T-75) no se crea sola: recién al hacer el tema.
       tema: null,
+      // Tampoco la de las mascotas propias (MS-I2): recién con Crear la mía.
+      mascotas: [],
     })
     expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual(['AGENTS.md', 'sueltas.md'])
     expect((await readdir(join(iridium, 'Skills'))).sort()).toEqual(['AGENTS.md', 'skills'])

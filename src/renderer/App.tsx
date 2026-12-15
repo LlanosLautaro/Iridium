@@ -67,6 +67,7 @@ function useConexion() {
       api.alAbrirConsola(consolaAbierta),
       api.alCambiarProyectos(ponerLista),
       api.alCambiarTema(ponerTema),
+      api.alCambiarMascotas((m) => usarEstado.getState().ponerMascotas(m)),
       api.alCambiarMotor(ponerMotor),
       api.alCambiarConversacion(aplicarCambio),
       api.alCambiarUso(ponerUso),

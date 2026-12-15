@@ -7,7 +7,16 @@
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { buscarArchivos } from '../../../compartido/buscar-archivos'
 import type { CarpetaArchivos, ContenidoArchivo, ListaArchivos } from '../../../compartido/puente'
-import { fichaDe, rutaGeneral, rutaSkills, rutaTema, tarjetaDe, usarEstado, vistaDe } from '../../estado'
+import {
+  esDeMascota,
+  fichaDe,
+  rutaGeneral,
+  rutaSkills,
+  rutaTema,
+  tarjetaDe,
+  usarEstado,
+  vistaDe,
+} from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { useDocsCambian } from './enlaces'
@@ -432,7 +441,8 @@ function Cuerpo({ ruta, arbol, children }: { ruta: string; arbol: ReactNode; chi
       tarjetaDe(s.lista, ruta)?.framework === null &&
       ruta !== rutaGeneral(s.lista) &&
       ruta !== rutaSkills(s.lista) &&
-      ruta !== rutaTema(s.lista),
+      ruta !== rutaTema(s.lista) &&
+      !esDeMascota(s.lista, ruta),
   )
   const nombre = usarEstado((s) => tarjetaDe(s.lista, ruta)?.nombre ?? '')
   return (

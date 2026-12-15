@@ -465,3 +465,10 @@
   flex: 1 1 0;
   min-width: 0;
 }
+/* Borrar una mascota propia (MS-W2): la confirmación en la misma fila. */
+.ajuste .confirmar-mascota {
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}

@@ -120,6 +120,10 @@ export interface MascotaVista {
   carpeta: string | null
   /** Cuándo se creó (las propias van de la más vieja a la más nueva). */
   creada: number
+  /** Cambia cada vez que cambia lo que se muestra (la versión limpia de una propia): la imagen se pide de nuevo. */
+  version: number
+  /** Cambia cada vez que la IA guarda el dibujo: la vista previa lo pide de nuevo. */
+  versionActual: number
 }
 
 export interface ListaMascotas {
@@ -129,12 +133,23 @@ export interface ListaMascotas {
 
 export const ESQUEMA_MASCOTA = 'mascota'
 
+/** La carpeta de las propias, en la de Iridium (al lado de `Tema`; no se crea sola). */
+export const CARPETA_MASCOTAS = 'Mascotas'
+
+/** Lo que escribe la IA en la carpeta de una propia, y la última versión que pasó el repaso (la escribe Iridium). */
+export const ARCHIVO_MASCOTA = 'mascota.svg'
+export const ARCHIVO_LIMPIA = 'limpia.svg'
+
+/** El nombre de la pestaña de una propia que todavía no tiene dibujo (MS-9). */
+export const NOMBRE_MASCOTA_NUEVA = 'Mascota nueva'
+
 /** La dirección de la imagen: `mascota://iridium/brote.svg?t=…&quieta=1#leyendo`. */
 export function direccionMascota(
   m: { de: 'iridium' | 'propia'; id: string },
-  opciones: { animacion: Animacion; huella: string; quieta: boolean; actual?: boolean },
+  opciones: { animacion: Animacion; huella: string; quieta: boolean; actual?: boolean; version?: number },
 ): string {
   const q = new URLSearchParams({ t: opciones.huella })
+  if (opciones.version) q.set('v', String(opciones.version))
   if (opciones.quieta) q.set('quieta', '1')
   if (opciones.actual) q.set('actual', '1')
   return `${ESQUEMA_MASCOTA}://${m.de}/${encodeURIComponent(m.id)}.svg?${q.toString()}#${opciones.animacion}`

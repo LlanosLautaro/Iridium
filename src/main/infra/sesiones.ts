@@ -113,6 +113,20 @@ export class ArchivoSesiones {
     const todas = await this.todas()
     const nuevo = { ...(todas.get(id) ?? inicial), ...cambio }
     todas.set(id, nuevo)
+    await this.escribir(todas)
+    return nuevo
+  }
+
+  /** Olvida las conversaciones de una carpeta que se borró (una mascota propia, MS-5). */
+  async olvidarRuta(ruta: string): Promise<void> {
+    const todas = await this.todas()
+    const ids = [...todas].filter(([, r]) => r.ruta === ruta).map(([id]) => id)
+    if (ids.length === 0) return
+    for (const id of ids) todas.delete(id)
+    await this.escribir(todas)
+  }
+
+  private async escribir(todas: Map<string, ResumenSesion>): Promise<void> {
     const texto = `${JSON.stringify({ version: 1, conversaciones: Object.fromEntries(todas) }, null, 2)}\n`
     // Una escritura detrás de la otra: dos sesiones que terminan juntas no se pisan.
     this.escribiendo = this.escribiendo
@@ -122,6 +136,5 @@ export class ArchivoSesiones {
         await escribirAtomico(this.archivo, texto)
       })
     await this.escribiendo
-    return nuevo
   }
 }

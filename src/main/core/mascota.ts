@@ -3,7 +3,7 @@
 // «menos movimiento», la regla quieta). Puro, sin disco. El repaso es para avisar, no la defensa: la mascota se muestra
 // siempre como imagen, que no corre nada ni pide nada afuera (S-15).
 import { DOMParser } from '@xmldom/xmldom'
-import { ANIMACIONES, type Animacion } from '../../compartido/mascotas'
+import { ANIMACIONES, type Animacion, DATOS_ANIMACION } from '../../compartido/mascotas'
 
 /** Más que esto es «demasiado grande». */
 export const TAMANO_MAXIMO = 256 * 1024
@@ -183,3 +183,69 @@ export function temaParaMascota(
 
 /** La política de lo que sirve el protocolo: sin red, solo sus estilos. */
 export const POLITICA_MASCOTA = "default-src 'none'; style-src 'unsafe-inline'"
+
+/** Las reglas de la IA en la carpeta de una mascota propia (MS-9), como las de `Tema`: las escribe Iridium. */
+export const AGENTS_MASCOTA = `# Tu mascota de Iridium
+
+Esta carpeta guarda una mascota del usuario: el dibujo que lo acompaña en el chat de Iridium mientras la IA trabaja. No es una app ni sigue el framework de Iridium. Este archivo y \`GUIA.md\` los escribe Iridium en cada versión: no los edites.
+
+## Qué se puede tocar
+- Solo \`mascota.svg\`: un único SVG con las diez animaciones, como dice \`GUIA.md\`. Iridium lo muestra en cuanto lo guardas.
+- No toques \`limpia.svg\`: es la última versión que pasó el repaso, la escribe Iridium.
+- Nada de programas, enlaces, imágenes ni letras de afuera: el dibujo se muestra como imagen y lo que no es dibujo no se ve (Iridium dice qué sobra).
+
+## Cómo trabajar
+- Pregúntale al usuario qué es, cómo se mueve y cómo se llama, y propón una idea corta antes de dibujar.
+- Dibuja las diez animaciones en la primera versión, aunque sean simples, y después mejora las que pida.
+- El nombre va en \`<title>\`. El usuario la elige con **Usar esta mascota**, arriba de la vista previa.
+- Responde en el chat y, si necesitas algo de él, pregúntalo ahí, al final y en pocas palabras; no dejes preguntas en un estado.md.
+`
+
+/** La guía de cómo se dibuja (MS-9), al día con la versión; trae de ejemplo una de las de Iridium. */
+export function guiaDeMascota(ejemplo: string, version: string): string {
+  return [
+    '# Guía de la mascota',
+    '',
+    `> La escribe Iridium ${version}: es lo que tiene que cumplir \`mascota.svg\` para verse en esta versión. No la edites; se rehace sola.`,
+    '',
+    '## El archivo',
+    '- Uno solo, `mascota.svg`, de hasta 256 KB. El nombre de la mascota va en `<title>` (hasta 40 letras).',
+    '- `viewBox` cuadrado (por ejemplo `0 0 64 64`) y el cuerpo llenando al menos la mitad del alto: en el chat se ve a 32 px y un dibujo chico no se distingue. Tiene que leerse sobre el negro.',
+    '',
+    '## Las diez animaciones',
+    'Cada una es un grupo `<g class="estado" id="…">` con estos ids, en este orden:',
+    '',
+    '| id | Se ve cuando |',
+    '|---|---|',
+    ...ANIMACIONES.map((a) => `| \`${a}\` | ${DATOS_ANIMACION[a].nombre}: ${DATOS_ANIMACION[a].cuando} |`),
+    '',
+    'Iridium elige cuál se ve con el final de la dirección (`mascota.svg#leyendo`). Por eso el dibujo lleva estas tres reglas, tal cual:',
+    '',
+    '```css',
+    '.estado { display: none; }',
+    '.estado:target { display: inline; }',
+    'svg:not(:has(.estado:target)) #dormida { display: inline; }',
+    '```',
+    '',
+    'Si falta una, Iridium muestra Pensando en su lugar (y Dormida si falta Pensando).',
+    '',
+    '## Cómo se mueve',
+    '- Solo animaciones CSS (`@keyframes` en el `<style>` del dibujo). Nada de `<animate>`, `<script>` ni eventos (`onload`…).',
+    '- Cada animación quieta tiene que leerse igual: con «menos movimiento» de Windows, Iridium la muestra sin animar.',
+    '',
+    '## Los colores',
+    '- Los del personaje son del dibujo.',
+    '- Lo que dice algo usa los del tema, con su color de reserva: el tilde de Probando `var(--bien, #4cc38a)`, el aviso de Te espera `var(--espera, #ff9f1c)`, lo que va sobre el fondo `var(--fondo, #000000)`, las líneas `var(--texto-2, #a3a3a3)`.',
+    '',
+    '## Lo que no se puede',
+    'Iridium repasa el dibujo cada vez que se guarda y no lo muestra si trae algo de esto: `<script>`, `<foreignObject>`, `<iframe>`, `<image>`, `<a>`, `<animate>`, atributos `on…`, `href` que no empiece con `#`, `@import` o `url(…)` que no empiece con `#`. Solo valen `svg`, `g`, `defs`, `symbol`, `use`, `title`, `desc`, `style`, `path`, `circle`, `ellipse`, `rect`, `line`, `polyline`, `polygon`, `text`, `tspan`, los degradados (`linearGradient`, `radialGradient`, `stop`), `clipPath` y `mask`.',
+    '',
+    '## Un ejemplo',
+    'Una de las de Iridium, entera:',
+    '',
+    '```svg',
+    ejemplo.trim(),
+    '```',
+    '',
+  ].join('\n')
+}

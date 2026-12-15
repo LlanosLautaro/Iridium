@@ -24,6 +24,7 @@ import { Resumen } from './Resumen'
 import { Revision } from './Revision'
 import { Scripts } from './Scripts'
 import { SkillsProyecto } from './SkillsProyecto'
+import { VistaMascota } from './VistaMascota'
 
 /** Las secciones que ya se abrieron en cada proyecto: quedan montadas (ocultas) para no recargar al volver. */
 const abiertas = new Map<string, Set<SeccionProyecto>>()
@@ -54,6 +55,8 @@ function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
       return <Diseno ruta={ruta} />
     case 'novedades':
       return <Novedades ruta={ruta} />
+    case 'mascota':
+      return <VistaMascota ruta={ruta} />
   }
 }
 
