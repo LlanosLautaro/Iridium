@@ -31,6 +31,8 @@ const Guardada = z.object({
   frase: z.string().nullable(),
   /** Cuándo entró, en ms. */
   fecha: z.number(),
+  /** Si entró sola por no abrirse en 30 días (D-353), no por un botón. */
+  sola: z.boolean().optional(),
 })
 type Guardada = z.infer<typeof Guardada>
 
@@ -97,7 +99,7 @@ export class PapeleraDiseno {
    * Saca un archivo de `docs/diseno/` (relativo a esa carpeta) y lo guarda en la papelera. Lo que no es una maqueta,
    * una versión ni una dirección no se acepta.
    */
-  mandar(proyecto: string, archivo: string): Promise<void> {
+  mandar(proyecto: string, archivo: string, opciones: { sola?: boolean } = {}): Promise<void> {
     return this.enCola(async () => {
       const tipo = queEs(archivo)
       if (!tipo) throw new Error(`${archivo} no es algo que vaya a la papelera de Diseño`)
@@ -111,6 +113,7 @@ export class PapeleraDiseno {
         nombre: nombreEnPapelera(tipo, archivo, tipo === 'direccion' ? null : tituloDe(texto)),
         frase: tipo === 'direccion' ? descripcionDireccion(texto) : descripcionDe(texto),
         fecha: this.ahora(),
+        ...(opciones.sola ? { sola: true } : {}),
       }
       await mover(origen, this.guardado(g))
       const todas = await this.todas()
@@ -135,6 +138,7 @@ export class PapeleraDiseno {
         fecha: new Date(g.fecha).toISOString(),
         seBorraEl: new Date(venceEl(g.fecha)).toISOString(),
         dias: diasQueQuedan(g.fecha, ahora),
+        ...(g.sola ? { sola: true } : {}),
       }))
   }
 

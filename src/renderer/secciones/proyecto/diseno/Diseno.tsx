@@ -186,6 +186,12 @@ export function Diseno({ ruta }: { ruta: string }) {
   useEffect(() => {
     if (comparar && !grande && claveSinMirar) marcar(claveSinMirar.split('|'))
   }, [comparar, grande, claveSinMirar, marcar])
+  // Mirarlas lado a lado cuenta como abrirlas: no van solas a la papelera por 30 días (D-353).
+  const claveVersiones = hoy?.versiones.map((v) => v.archivo).join('|') ?? ''
+  useEffect(() => {
+    if (!comparar || !claveVersiones) return
+    for (const v of claveVersiones.split('|')) void window.iridium.marcarVista(ruta, v).catch(() => {})
+  }, [comparar, claveVersiones, ruta])
 
   // La versión pedida: citada, espera a que el usuario la mande; mandada, llegó (se deja de esperar) o la IA terminó su
   // turno sin escribirla (se dice). Si la cita se sacó sin mandarla, se deja de esperar.
@@ -295,6 +301,8 @@ export function Diseno({ ruta }: { ruta: string }) {
     )
   }
   const probar = (archivo: string) => {
+    // Probarla cuenta como abrirla: no va sola a la papelera por 30 días (D-353).
+    void window.iridium.marcarVista(ruta, archivo).catch(() => {})
     setAvisoDir(null)
     setProbando(archivo)
     setModo('direccion')

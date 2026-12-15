@@ -56,7 +56,10 @@ export function MenuPapelera({
       {(cerrar) => (
         <>
           <h4 className="titulo-menu">Papelera de Diseño</h4>
-          <p className="di-menu-vacio">Cada cosa se borra sola a los 30 días. Un clic la recupera.</p>
+          <p className="di-menu-vacio">
+            Las versiones y direcciones sin abrir en 30 días llegan solas. Cada cosa se borra a los 30 días;
+            un clic la recupera.
+          </p>
           {papelera.map((e) => (
             <button
               key={e.id}
@@ -73,7 +76,8 @@ export function MenuPapelera({
                 <span className="titulo-fila">{nombreEnLista(e)}</span>
                 <span className="detalle">
                   {QUE_ES[e.tipo]}
-                  {e.frase ? ` · ${e.frase}` : ''} · {cuandoSeBorra(e.dias)}
+                  {e.frase ? ` · ${e.frase}` : ''}
+                  {e.sola ? ' · sin abrir en 30 días' : ''} · {cuandoSeBorra(e.dias)}
                 </span>
               </span>
             </button>

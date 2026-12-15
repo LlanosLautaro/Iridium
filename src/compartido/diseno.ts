@@ -60,6 +60,8 @@ export interface EnPapelera {
   seBorraEl: string
   /** Los días que le quedan. */
   dias: number
+  /** Entró sola: nadie la abrió en 30 días (D-353). */
+  sola?: boolean
 }
 
 export interface GrupoMaquetas {

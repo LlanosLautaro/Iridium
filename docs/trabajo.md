@@ -1338,8 +1338,9 @@ El framework: referencias 04 y 06, la dirección provisional al empezar la UX, l
 Hecho el 2026-12-13: desde el hito 4 la UX se dibuja en maquetas con color en Diseño, con una dirección provisional elegida al empezar y la estructura de la pantalla principal elegida entre dos o tres; el hito 6 pule las mismas. Su novedad y el control, mientras dura el hito 4 (PL-I9).
 
 ## T-260 — Una papelera para las maquetas viejas
-Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Estado: hecho · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papelera de Diseño y se borran al mes; se pueden recuperar mientras tanto.
+Hecho el 2026-12-15: lo que Diseño saca queda un mes en «Papelera · N», de donde se recupera (D-343), y las versiones y direcciones sin abrir en 30 días llegan solas (D-353).
 
 ## T-261 — Elegir entre opciones creativas en Diseño
 Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490

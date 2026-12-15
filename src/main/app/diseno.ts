@@ -33,10 +33,12 @@ import {
   resolverReferencia,
   tituloDe,
 } from '../core/diseno/maquetas'
+import { olvidadas } from '../core/diseno/papelera'
 import { tieneCodigo } from '../core/diseno/pedidos'
 import { leerFichas, variablesPropias } from '../core/diseno/piezas'
 import { leerTokens } from '../core/diseno/tokens'
 import { carpetaVersiones, letraDe, reubicar, sinDescripcion, versionesDe } from '../core/diseno/versiones'
+import type { ArchivoAbiertos } from '../infra/diseno/abiertos'
 import { carpetaDiseno, listarDiseno } from '../infra/diseno/archivos'
 import type { PapeleraDiseno } from '../infra/diseno/papelera'
 import type { ArchivoVistos } from '../infra/diseno/vistos'
@@ -273,10 +275,20 @@ export async function vistaDiseno(
   }
 }
 
-/** Agrandar una maqueta la marca vista con la huella que tiene ahora. */
-export async function marcarVista(proyecto: string, archivo: string, vistos: ArchivoVistos): Promise<void> {
+/**
+ * Agrandar una maqueta la marca vista con la huella que tiene ahora. Una versión o una dirección, además, cuenta como
+ * abierta hoy (D-353): no va sola a la papelera hasta dentro de 30 días.
+ */
+export async function marcarVista(
+  proyecto: string,
+  archivo: string,
+  vistos: ArchivoVistos,
+  abiertos?: ArchivoAbiertos,
+): Promise<void> {
   const lista = await listarDiseno(proyecto)
   if (!lista?.includes(archivo)) return
+  await abiertos?.abrir(proyecto, archivo)
+  if (!/\.html?$/i.test(archivo)) return
   const c = await abrirCarpeta(proyecto, lista)
   const m = await maqueta(c, archivo, '', null, null)
   await vistos.marcar(proyecto, { [archivo]: m.huella })
@@ -373,4 +385,39 @@ export async function maquetasDelProyecto(
   return (indice?.pantallas ?? [])
     .filter((p) => p.archivo && existentes.has(p.archivo) && /\.html?$/i.test(p.archivo))
     .map((p) => ({ seccion: p.seccion || 'Pantallas', nombre: p.nombre || p.archivo, archivo: p.archivo }))
+}
+
+/**
+ * Lo que va solo a la papelera (D-353): las versiones y direcciones que nadie abrió en 30 días. Se corre al abrir
+ * Diseño, nunca con la IA del proyecto trabajando (lo decide quien llama). Las maquetas del índice no se tocan. Una
+ * carpeta de versiones que queda vacía se quita. Devuelve cuántas fueron.
+ */
+export async function juntarOlvidadas(
+  proyecto: string,
+  abiertos: ArchivoAbiertos,
+  papelera: PapeleraDiseno,
+  ahora: number = Date.now(),
+): Promise<number> {
+  const lista = await listarDiseno(proyecto)
+  if (!lista) return 0
+  const base = carpetaDiseno(proyecto)
+  const fechas = await abiertos.alDia(proyecto, lista)
+  if (fechas.size === 0) return 0
+  const conFecha: { archivo: string; ms: number }[] = []
+  for (const archivo of fechas.keys()) {
+    const s = await stat(join(base, ...archivo.split('/'))).catch(() => null)
+    if (s) conFecha.push({ archivo, ms: s.mtimeMs })
+  }
+  let movidas = 0
+  for (const archivo of olvidadas(conFecha, fechas, ahora)) {
+    try {
+      await papelera.mandar(proyecto, archivo, { sola: true })
+      movidas++
+    } catch {
+      // Se borró o cambió mientras tanto: queda para la próxima.
+    }
+    const carpeta = /^(versiones\/[^/]+)\//.exec(archivo)?.[1]
+    if (carpeta) await rmdir(join(base, ...carpeta.split('/'))).catch(() => {})
+  }
+  return movidas
 }

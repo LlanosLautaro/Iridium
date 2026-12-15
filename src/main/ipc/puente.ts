@@ -60,6 +60,7 @@ import { Demo } from '../app/demo'
 import {
   descartarDireccion,
   elegirDireccion,
+  juntarOlvidadas,
   maquetasDelProyecto,
   marcarVista,
   quedarmeConVersion,
@@ -184,6 +185,7 @@ import type { Consolas } from '../infra/consolas'
 import { instruccionControl } from '../infra/control-comando'
 import { mismaRuta } from '../infra/copias'
 import { ArchivoDemo } from '../infra/demo'
+import type { ArchivoAbiertos } from '../infra/diseno/abiertos'
 import { carpetaDiseno, listarDiseno } from '../infra/diseno/archivos'
 import type { CapturasMaquetas, Fotografo } from '../infra/diseno/capturas'
 import type { PapeleraDiseno } from '../infra/diseno/papelera'
@@ -373,6 +375,8 @@ export interface Servicios {
   vistos: ArchivoVistos
   /** La papelera de Diseño (T-260): lo que la sección saca de `docs/diseno/`, un mes antes de borrarse. */
   papeleraDiseno: PapeleraDiseno
+  /** Cuándo se abrió cada versión y dirección (D-353); sin él, nada va solo a la papelera. */
+  abiertosDiseno?: ArchivoAbiertos
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
   arranques: ArchivoArranques
   /** La última lista de Ajustes › Capacidades (`capacidades.json`, Q-287); sin ella, no se recuerda entre aperturas. */
@@ -2611,6 +2615,9 @@ export function registrarPuente(s: Servicios): Puente {
   // Diseño (frente Diseño, DS-11 a DS-13): abrirlo da de alta el proyecto para el protocolo `maqueta:` y la grande.
   ipcMain.handle(CANALES.abrirDiseno, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
+    // Lo que nadie abrió en 30 días va solo a la papelera (D-353), salvo con la IA del proyecto trabajando.
+    if (s.abiertosDiseno && !conversaciones.enMarcha().includes(r))
+      await juntarOlvidadas(r, s.abiertosDiseno, s.papeleraDiseno).catch(() => 0)
     return vistaDiseno(r, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(r)}/`, s.vistos, s.papeleraDiseno)
   })
   // La captura de una miniatura (T-170): solo de una maqueta de un proyecto abierto en Diseño.
@@ -2621,7 +2628,7 @@ export function registrarPuente(s: Servicios): Puente {
     return s.capturas.pedir(url, huella, soloGuardada === true)
   })
   ipcMain.handle(CANALES.marcarVista, async (_, ruta: unknown, archivo: unknown) =>
-    marcarVista(await proyecto(ruta), ArchivoMaqueta.parse(archivo), s.vistos),
+    marcarVista(await proyecto(ruta), ArchivoMaqueta.parse(archivo), s.vistos, s.abiertosDiseno),
   )
   // Los pedidos a la IA (DS-1, DS-5): el texto lo arma este lado y cita el framework; la ventana lo deja citado en la
   // conversación, sin mandarlo (D-196): el usuario elige si va en esa conversación o en una nueva, y qué agrega.
@@ -2681,13 +2688,16 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.recuperarDePapelera, async (_, ruta: unknown, id: unknown) => {
     const r = await proyecto(ruta)
     if (conversaciones.enMarcha().includes(r)) throw new Error('La IA de ese proyecto está trabajando')
-    return s.papeleraDiseno.recuperar(
+    const destino = await s.papeleraDiseno.recuperar(
       r,
       z
         .string()
         .regex(/^[a-z0-9]{1,40}$/)
         .parse(id),
     )
+    // Lo recuperado vuelve a contar desde hoy: no se va solo de nuevo al abrir Diseño (D-353).
+    await s.abiertosDiseno?.abrir(r, destino).catch(() => {})
+    return destino
   })
 
   // El menú de la tarjeta y Nuevo proyecto (R-7, D-089). Solo sobre carpetas de la carpeta de proyectos (no Ideas ni

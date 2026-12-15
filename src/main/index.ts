@@ -53,6 +53,7 @@ import { ArchivoConfig } from './infra/config'
 import { Consolas } from './infra/consolas'
 import { nombreDeTubo, servirControl, VARIABLE_CONTROL } from './infra/control-comando'
 import { deQuien, leerArchivoCopias } from './infra/copias'
+import { ArchivoAbiertos } from './infra/diseno/abiertos'
 import { CapturasMaquetas } from './infra/diseno/capturas'
 import { FotografoElectron } from './infra/diseno/fotografo'
 import { PapeleraDiseno } from './infra/diseno/papelera'
@@ -1198,6 +1199,7 @@ if (pasarALaInstalada) {
       fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),
       papeleraDiseno,
+      abiertosDiseno: new ArchivoAbiertos(join(carpetaDatos, 'diseno-abiertos.json')),
       reiniciarAhora: () => {
         reiniciar = true
         // Sin Iridium al frente (Actualizar solo, T-67), la versión nueva abre minimizada.

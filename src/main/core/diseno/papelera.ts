@@ -123,3 +123,32 @@ export function conDescripcion(html: string, frase: string): string {
   }
   return `${meta}\n${html}`
 }
+
+/** Cuántos días sin abrirse aguanta una versión o una dirección antes de ir sola a la papelera (D-353). */
+export const DIAS_SIN_ABRIR = 30
+
+/** Lo que va solo a la papelera si nadie lo abre: las versiones y las direcciones (también las «anterior-…»), nunca
+ * las maquetas del índice ni `tokens.css` (D-353). */
+export function seJuntaSola(archivo: string): boolean {
+  const tipo = queEs(archivo)
+  return tipo === 'version' || tipo === 'direccion'
+}
+
+/**
+ * Las versiones y direcciones olvidadas: las que pasaron 30 días desde lo último que les pasó (se abrieron, Iridium las
+ * vio por primera vez o cambió su archivo). Sin fecha de apertura no se mueve nada: primero hay que empezar a contar.
+ */
+export function olvidadas(
+  archivos: readonly { archivo: string; ms: number }[],
+  abiertos: ReadonlyMap<string, number>,
+  ahora: number,
+): string[] {
+  return archivos
+    .filter((a) => {
+      if (!seJuntaSola(a.archivo)) return false
+      const abierto = abiertos.get(a.archivo)
+      if (abierto === undefined) return false
+      return ahora - Math.max(abierto, a.ms) >= DIAS_SIN_ABRIR * DIA_MS
+    })
+    .map((a) => a.archivo)
+}
