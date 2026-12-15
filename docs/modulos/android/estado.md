@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-14
+**Última actualización:** 2026-12-15
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
 **Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, la maqueta de la barra de abajo de un proyecto (avance solo, T-274):** `diseno/pantallas/movil-proyecto.html`, en Diseño › Celular. Al entrar en un proyecto, la barra cambia a Pendientes (lo que te espera y lo que avanzó; abre acá), Chat (la conversación, con el punto verde si la IA trabaja), Ideas (las del proyecto, con Anotar) y Diseño (sus maquetas, para mirarlas); la flecha vuelve a la lista. Lo que elegí sin preguntarte, en `ux.md` › Un proyecto, con su barra de abajo. Se aprueba en Q-510; después la construyo.
 **2026-12-13, el reloj de la conversación en el celular (avance solo, T-267):** arriba a la derecha de la conversación, el reloj abre las conversaciones del proyecto, la más nueva primero, con cuándo, «Trabajando», si la empezó Iridium solo o un frente en paralelo, y la de ahora marcada. Tocar una la abre para leer (sus últimas 80 entradas, sin cuadro); la de ahora vuelve a la conversación. Desde el celular solo se leen: seguir una vieja cambiaría la que tiene abierta la PC. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6-reloj.md`). App 0.13.0, publicada en la PC; lo mirás en Q-505.
 **2026-12-13, la conversación de un proyecto en el celular, hecha (AN-I6, T-267, D-349):** en un proyecto, Ahora tiene **Conversación** (con «Trabajando» en verde si la IA está en un turno). Ves la misma conversación de la PC: la IA trabajando con sus pasos en vivo, **Detener**, y lo que escribís queda en cola y sale solo cuando termina (la cola la guarda la PC, así que sale aunque guardes el celular); terminada, **Continuar** o un mensaje con fotos de la cámara o la galería; sin la PC, no se escribe. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6.md`); lo arreglado en la pasada, en el log. App 0.12.0, publicada en la PC; lo probás en Q-505.
 **2026-12-13, la maqueta de la conversación en el celular (T-267):** `diseno/pantallas/movil-chat.html`, en Diseño › Celular, con tres estados: la IA trabajando (la seguís en vivo, Detener, y lo que escribís queda en cola), terminada (Continuar, o un mensaje con fotos de la cámara o la galería) y sin la PC (lo último, sin escribir). Se entra desde un proyecto, con el botón Conversación en Ahora. Lo que elegí sin preguntarte está en `ux.md` › La conversación de un proyecto; sigue construirla, sola.
@@ -73,8 +74,8 @@
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
 - [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
-- [ ] La maqueta de una barra abajo dentro de un proyecto: Pendientes, Chat, Ideas y Diseño (T-274, chico, sola)
-- [ ] Construir la barra de abajo de un proyecto (T-274, mediano, depende; cuando apruebes la maqueta)
+- [x] La maqueta de una barra abajo dentro de un proyecto: Pendientes, Chat, Ideas y Diseño (T-274, `diseno/pantallas/movil-proyecto.html`)
+- [ ] Construir la barra de abajo de un proyecto (T-274, Q-510, mediano, sola)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
@@ -202,6 +203,15 @@
 - **Pruebas:** `tests/an1-celular.test.ts` (25, con pedidos reales: sin clave, quitada, sin Tailscale o con otra cuenta, código vencido, gastado o adivinado, otra página, de más, el freno) y `tests/e2e/an1-celular.spec.ts` (2, con la app abierta: sin Tailscale, y emparejar con un pedido real, ver el celular y quitarlo). El QR se leyó con otro lector. Capturas en `test-results/an1-celular-*.png`.
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
+## Preguntas abiertas
+- **Q-510 — ¿Al entrar en un proyecto, el celular abre en Pendientes o en Chat?**
+  Tipo: decisión · frena · Frente: Android
+  Decide: La maqueta de la barra que pediste en Q-505: dentro de un proyecto, la barra de abajo cambia a Pendientes, Chat, Ideas y Diseño, y la flecha vuelve a la lista. Se aprueba la maqueta (`diseno/pantallas/movil-proyecto.html`) y en qué sección abre; con eso la construyo. Lo que elegí sin preguntarte, en `modulos/android/ux.md` › Un proyecto, con su barra de abajo.
+  Contexto: Viene de tu nota en Q-505 (T-274). Diseño solo muestra las maquetas para mirarlas; comentarlas y elegir versiones sigue en la PC.
+  Opciones:
+  A) Va así, abre en Pendientes (recomendada: lo primero es lo que te espera) — Construyo la barra tal cual; el Chat queda a un toque, con su punto verde si la IA trabaja
+  B) Va así, pero abre en Chat — Lo mismo, pero al entrar ves la conversación; las preguntas que frenan se ven por la cuenta de Pendientes
+
 ## Próximo paso
-AN-I6 quedó probada (Q-505). Sigue la maqueta de la barra de abajo dentro de un proyecto (T-274: Pendientes, Chat, Ideas y Diseño), sola; después, los avisos (T-14) y Tailscale (T-207).
-**Leer antes:** `ux.md` › La conversación de un proyecto y `estado.md` › AN-I6.
+Con Q-510 (la barra de abajo de un proyecto) respondida, construir la barra en la app del celular (T-274): Pendientes, Chat, Ideas y Diseño, con la sección de entrada que elijas; Diseño pide a la PC la lista de maquetas y cada una. Después, los avisos (T-14) y Tailscale (T-207).
+**Leer antes:** `ux.md` › Un proyecto, con su barra de abajo, `diseno/pantallas/movil-proyecto.html` y `movil/src/pantallas/Proyecto.tsx`.

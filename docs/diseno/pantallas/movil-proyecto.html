@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Un proyecto, con su barra de abajo</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Un proyecto en el celular, con su propia barra de abajo (frente Android, T-274, tu nota en Q-505): al entrar en
+     un proyecto, la barra de Proyectos, Bandeja, Ideas y Apps cambia por la del proyecto, con Pendientes, Chat, Ideas
+     y Diseño. La flecha de arriba vuelve a la lista y trae la barra de siempre. Cada sección muestra lo de este
+     proyecto solo: lo que te espera y lo que avanzó, la conversación con la IA, sus ideas y sus maquetas. */
+  body.celulares { flex-wrap: wrap; align-content: flex-start; gap: var(--esp-6) var(--esp-5); padding: var(--esp-6) 0; }
+
+  /* La barra de abajo del proyecto: cuatro secciones. */
+  .abajo-cel.de-proyecto { grid-template-columns: repeat(4, 1fr); }
+  .abajo-cel .punto-vivo { position: absolute; top: 9px; left: calc(50% + 12px); width: 8px; height: 8px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+  .cab-cel .gris-3 { font: var(--estilo-meta); color: var(--texto-3); }
+  .cab-cel .titulo-proy { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cab-cel .titulo-proy b { font: var(--estilo-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab-cel .titulo-proy span { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Pendientes: Ahora, Te esperan y Avanzó solo (lo que antes era el proyecto entero). */
+  .dato { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .dato p { margin: 0; }
+  .pasos { display: flex; flex-direction: column; }
+  .paso-hecho { display: flex; gap: var(--esp-3); align-items: baseline; padding: var(--esp-2) 0; }
+  .paso-hecho + .paso-hecho { border-top: 1px solid var(--borde-suave); }
+  .paso-hecho .que { flex: 1; min-width: 0; }
+  .paso-hecho .meta { font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+  .preg { display: flex; flex-direction: column; gap: 2px; padding: var(--esp-2) 0; text-decoration: none; color: inherit; }
+  .preg + .preg { border-top: 1px solid var(--borde-suave); }
+  .preg .linea { display: flex; gap: var(--esp-2); align-items: baseline; }
+
+  /* Chat: la conversación de movil-chat, con el cuadro arriba de la barra. */
+  .vivo { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--acento); }
+  .vivo::before { content: ""; width: 6px; height: 6px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+  .hilo { flex: 1; min-height: 0; overflow-y: auto; padding: var(--esp-2) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--esp-4); }
+  .hilo::-webkit-scrollbar { width: 0; }
+  .hilo p { margin: 0; }
+  .hilo .mensaje-ia { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .hilo .mensaje-ia .paso .ic { width: 16px; height: 16px; }
+  .hilo .mensaje-ia .paso code { font: var(--estilo-codigo); color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hilo .mensaje-yo { max-width: 88%; }
+  .celular .compositor { margin: 0 var(--esp-3) var(--esp-2); padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
+  .celular .compositor textarea { min-height: 44px; font: var(--estilo-cuerpo); }
+  .celular .compositor .pie-comp { gap: var(--esp-2); }
+  .celular .compositor .enviar { margin-left: auto; }
+
+  /* Ideas: las del proyecto, como la pestaña Ideas con el filtro ya puesto. */
+  .ideas-lista { display: flex; flex-direction: column; }
+  .idea { display: flex; gap: var(--esp-3); padding: var(--esp-3) 0; align-items: flex-start; }
+  .idea + .idea { border-top: 1px solid var(--borde-suave); }
+  .idea .ic-idea { color: var(--texto-3); margin-top: 3px; }
+  .idea.aprobada .ic-idea { color: var(--bien); }
+  .idea .cuerpo-i { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .idea .linea { font: var(--estilo-meta); color: var(--texto-3); display: flex; gap: var(--esp-2); align-items: center; }
+  .idea .mini { width: 44px; height: 44px; flex: none; border-radius: var(--radio-control); border: 1px solid var(--borde); background: var(--elevado); position: relative; overflow: hidden; }
+  .idea .mini::before { content: ""; position: absolute; inset: auto 0 0 0; height: 45%; background: var(--borde-fuerte); clip-path: polygon(0 100%, 0 45%, 30% 0, 55% 55%, 75% 25%, 100% 70%, 100% 100%); }
+
+  /* Diseño: las maquetas del proyecto por sección, cada una con su miniatura; tocar una la abre. */
+  .grupo { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .maquetas { display: flex; flex-direction: column; }
+  .maq { display: flex; gap: var(--esp-3); align-items: center; padding: var(--esp-2) 0; text-decoration: none; color: inherit; }
+  .maq + .maq { border-top: 1px solid var(--borde-suave); }
+  .maq .cuerpo-m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .maq .linea { font: var(--estilo-meta); color: var(--texto-3); }
+  .maq .linea.verde { color: var(--bien); }
+  .mini-pantalla { width: 72px; height: 45px; flex: none; border-radius: var(--radio-control); border: 1px solid var(--borde); background: var(--elevado); display: grid; grid-template-columns: 22% 1fr; gap: 3px; padding: 4px; }
+  .mini-pantalla.alta { width: 30px; height: 56px; margin: 0 21px; grid-template-columns: 1fr; grid-template-rows: 6px 1fr 8px; border-radius: 6px; }
+  .mini-pantalla i, .mini-pantalla b { display: block; border-radius: 2px; background: var(--borde-fuerte); }
+  .mini-pantalla b { background: var(--borde); }
+
+  /* Una maqueta abierta: entera a lo ancho, se acerca con dos dedos. */
+  .visor { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--esp-3); padding: 0 var(--esp-3); }
+  .lienzo { aspect-ratio: 1440 / 900; width: 100%; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-control); background: var(--elevado); display: grid; grid-template-columns: 24% 1fr; overflow: hidden; }
+  .lienzo .lado { border-right: 1px solid var(--borde-suave); padding: 8px 6px; display: flex; flex-direction: column; gap: 5px; }
+  .lienzo .lado i { display: block; height: 6px; border-radius: 2px; background: var(--borde); }
+  .lienzo .lado i.eleg { background: var(--acento); width: 70%; }
+  .lienzo .centro { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .lienzo .centro i { display: block; height: 7px; border-radius: 2px; background: var(--borde); }
+  .lienzo .centro i.tit { height: 10px; width: 45%; background: var(--borde-fuerte); }
+  .lienzo .centro .tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 4px; }
+  .lienzo .centro .tarjetas b { display: block; height: 34px; border-radius: 3px; border: 1px solid var(--borde); }
+  .visor .ayuda { align-self: center; font: var(--estilo-meta); color: var(--texto-3); }
+  .estados-maq { overflow-x: auto; flex: none; padding: var(--esp-2) var(--esp-4) var(--esp-3); }
+  .estados-maq::-webkit-scrollbar { height: 0; }
+  .estados-maq .filtro { white-space: nowrap; }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="pendientes">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Paquetes</b> · 7. Construcción · I-16</p>
+        <p class="gris">Migrar los paquetes guardados al formato nuevo sin perder las piezas elegidas.</p>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan <span class="cuenta frena">2</span></h2>
+        <div>
+          <a class="preg" href="movil-bandeja.html">
+            <span class="linea"><span class="cuenta">Q-41</span><span class="senal ambar">Frena</span></span>
+            <span>¿Los paquetes viejos se migran solos o te pregunto uno por uno?</span>
+          </a>
+          <a class="preg" href="movil-bandeja.html">
+            <span class="linea"><span class="cuenta">Q-40</span><span class="senal">prueba</span></span>
+            <span>Prueba comparar dos paquetes lado a lado</span>
+          </a>
+        </div>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Avanzó solo</h2>
+        <div class="pasos">
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="robot"></i></span><span class="que">Ahora: la migración de los paquetes</span><span class="meta">en curso</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Leer los paquetes guardados y contar los que cambian</span><span class="meta">08:12</span></div>
+          <div class="paso-hecho"><span class="senal verde"><i data-ic="ok"></i></span><span class="que">Las pruebas de la migración</span><span class="meta">07:40</span></div>
+        </div>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a class="elegida" href="#pendientes"><i data-ic="trabajo"></i>Pendientes<span class="cuenta frena">2</span></a>
+      <a href="#chat"><i data-ic="comentar"></i>Chat<span class="punto-vivo" aria-label="Trabajando"></span></a>
+      <a href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Al entrar: Pendientes, lo que te espera y lo que avanzó</figcaption>
+</figure>
+
+<figure class="estado-cel" id="chat">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <span class="titulo-proy"><b>Alfa</b><span class="vivo">Trabajando · 3 min</span></span>
+      <button class="boton solo-icono" aria-label="Conversaciones anteriores"><i data-ic="reloj"></i></button>
+    </header>
+    <div class="hilo">
+      <div class="mensaje-yo"><p>Continuar</p></div>
+      <div class="mensaje-ia">
+        <div class="quien">Claude · Opus</div>
+        <p>Leo tu respuesta a Q-41: los paquetes viejos se migran solos. Sigo con la migración.</p>
+        <span class="paso"><i data-ic="docs"></i>Leyó <code>docs/estado.md</code></span>
+        <span class="paso"><i data-ic="editar"></i>Cambió <code>src/paquetes/migrar.ts</code></span>
+        <span class="paso vivo"><i data-ic="scripts"></i>Usando la consola: <code>pnpm test</code></span>
+      </div>
+    </div>
+    <div class="compositor">
+      <textarea rows="1" placeholder="Para cuando termine…"></textarea>
+      <div class="pie-comp">
+        <button class="boton solo-icono" aria-label="Sacar una foto"><i data-ic="camara"></i></button>
+        <button class="boton solo-icono" aria-label="Elegir una imagen"><i data-ic="imagen"></i></button>
+        <button class="boton enviar">Detener</button>
+      </div>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a href="#pendientes"><i data-ic="trabajo"></i>Pendientes<span class="cuenta frena">2</span></a>
+      <a class="elegida" href="#chat"><i data-ic="comentar"></i>Chat<span class="punto-vivo" aria-label="Trabajando"></span></a>
+      <a href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Chat: la conversación, con el cuadro sobre la barra</figcaption>
+</figure>
+
+<figure class="estado-cel" id="ideas">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+      <a class="boton secundario chico" href="movil-ideas.html#anotar"><i data-ic="mas"></i>Anotar</a>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="ideas-lista">
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes</span><span class="linea">hoy, 09:40</span></span><span class="mini" role="img" aria-label="Foto"></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="abrir"></i></span><span class="cuerpo-i"><span>texture-packer/texture-packer</span><span class="linea">github.com · para revisar · ayer</span></span></div>
+        <div class="idea aprobada"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Exportar un paquete armado como .zip para compartirlo</span><span class="linea">aprobada · T-31 · 28 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="robot"></i></span><span class="cuerpo-i"><span>Guardar qué paquetes se compararon la última vez</span><span class="linea">de la IA · T-29 · 26 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Una vista previa de cada paquete con un bloque de cada tipo, sin abrir el juego</span><span class="linea">24 nov</span></span></div>
+      </div>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a href="#pendientes"><i data-ic="trabajo"></i>Pendientes<span class="cuenta frena">2</span></a>
+      <a href="#chat"><i data-ic="comentar"></i>Chat<span class="punto-vivo" aria-label="Trabajando"></span></a>
+      <a class="elegida" href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Ideas: las de este proyecto, con Anotar</figcaption>
+</figure>
+
+<figure class="estado-cel" id="diseno">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="grupo">
+        <h2 class="bloque-titulo">Paquetes</h2>
+        <div class="maquetas">
+          <a class="maq" href="#maqueta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m"><span>Comparar dos paquetes</span><span class="linea">Sin pasar a la app</span></span></a>
+          <a class="maq" href="#maqueta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m"><span>La lista de paquetes</span><span class="linea verde">En la app desde el 2 dic</span></span></a>
+          <a class="maq" href="#maqueta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m"><span>Un paquete por dentro</span><span class="linea verde">En la app desde el 28 nov</span></span></a>
+        </div>
+      </section>
+      <section class="grupo">
+        <h2 class="bloque-titulo">Inicio</h2>
+        <div class="maquetas">
+          <a class="maq" href="#maqueta"><span class="mini-pantalla"><i></i><b></b></span><span class="cuerpo-m"><span>Inicio</span><span class="linea verde">En la app desde el 20 nov</span></span></a>
+          <a class="maq" href="#maqueta"><span class="mini-pantalla alta"><i></i><b></b><i></i></span><span class="cuerpo-m"><span>Inicio en el celular</span><span class="linea">Sin pasar a la app</span></span></a>
+        </div>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a href="#pendientes"><i data-ic="trabajo"></i>Pendientes<span class="cuenta frena">2</span></a>
+      <a href="#chat"><i data-ic="comentar"></i>Chat<span class="punto-vivo" aria-label="Trabajando"></span></a>
+      <a href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a class="elegida" href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Diseño: las maquetas del proyecto, por sección</figcaption>
+</figure>
+
+<figure class="estado-cel" id="maqueta">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#diseno" aria-label="Volver a Diseño"><i data-ic="izquierda"></i></a>
+      <span class="titulo-proy"><b>Comparar dos paquetes</b><span>Paquetes · sin pasar a la app</span></span>
+    </header>
+    <div class="visor">
+      <div class="lienzo" role="img" aria-label="La maqueta, entera a lo ancho">
+        <div class="lado"><i class="eleg"></i><i></i><i></i><i></i></div>
+        <div class="centro"><i class="tit"></i><i></i><div class="tarjetas"><b></b><b></b><b></b></div></div>
+      </div>
+      <span class="ayuda">Acerca con dos dedos</span>
+    </div>
+    <div class="estados-maq filtros">
+      <button class="filtro elegido">La de ahora</button>
+      <button class="filtro">Versión A</button>
+      <button class="filtro">Versión B</button>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a href="#pendientes"><i data-ic="trabajo"></i>Pendientes<span class="cuenta frena">2</span></a>
+      <a href="#chat"><i data-ic="comentar"></i>Chat<span class="punto-vivo" aria-label="Trabajando"></span></a>
+      <a href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a class="elegida" href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Una maqueta abierta, para mirarla</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular sin-pc">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Beta</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="recuadro">
+        <i data-ic="info"></i>
+        <div class="cuerpo-recuadro">
+          <strong>Tu PC no responde</strong>
+          <span>Lo que ves es de hoy a las 07:58. Lo que contestes o anotes se manda cuando vuelva.</span>
+          <div class="acciones-recuadro"><button class="boton secundario chico"><i data-ic="sync"></i>Reintentar</button></div>
+        </div>
+      </div>
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Etiquetas</b> · 4. UX</p>
+        <p class="gris">Las maquetas de la vista de etiquetas con mil imágenes.</p>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan</h2>
+        <div>
+          <a class="preg" href="movil-bandeja.html">
+            <span class="linea"><span class="cuenta">Q-88</span><span class="senal">decisión</span></span>
+            <span>¿Las etiquetas van arriba o al costado?</span>
+          </a>
+        </div>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Beta">
+      <a class="elegida" href="#pendientes"><i data-ic="trabajo"></i>Pendientes</a>
+      <a href="#chat"><i data-ic="comentar"></i>Chat</a>
+      <a href="#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>Sin la PC: lo último visto, en cada sección</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>
