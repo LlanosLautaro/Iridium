@@ -79,7 +79,17 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
   - **Terminó:** vacío, el botón es **Continuar**; con texto o una foto, **Enviar**.
   - **Sin la PC:** el aviso «Tu PC no responde» con la hora de lo que ves, y el cuadro apagado: no se escribe.
 - Estados: trabajando · terminó, escribiendo con una foto · sin la PC.
-- **Lo que elegí sin preguntarte** (se mira en la prueba): sin la PC no se le escribe a la IA, en vez de dejarlo «En espera» como una respuesta, porque un mensaje que llega horas después puede arrancar un turno que ya no querés; lo escrito con la IA trabajando va a la cola, como en la PC, en vez de cortar el turno; se entra desde el proyecto y no hay una pestaña Conversaciones abajo, para no sumar una cuarta. Las anteriores, desde el celular, solo se leen: seguir una vieja cambiaría la conversación que tiene abierta la PC, y eso se elige en la PC, donde la ves.
+- **Lo que elegí sin preguntarte** (se mira en la prueba): sin la PC no se le escribe a la IA, en vez de dejarlo «En espera» como una respuesta, porque un mensaje que llega horas después puede arrancar un turno que ya no querés; lo escrito con la IA trabajando va a la cola, como en la PC, en vez de cortar el turno; se entra desde el proyecto y no hay una pestaña Conversaciones abajo, para no sumar una cuarta (con T-274, es la sección Chat de la barra del proyecto). Las anteriores, desde el celular, solo se leen: seguir una vieja cambiaría la conversación que tiene abierta la PC, y eso se elige en la PC, donde la ves.
+
+### Un proyecto, con su barra de abajo (`movil-proyecto`, T-274)
+- Propósito: lo que pediste en Q-505: al entrar en un proyecto, una barra abajo como la de la lista, con sus secciones. Reemplaza al proyecto de una sola pantalla (`movil-inicio` › Un proyecto) y al botón Conversación de Ahora.
+- Al entrar, la barra de Proyectos, Bandeja, Ideas y Apps cambia por la del proyecto: **Pendientes**, **Chat**, **Ideas** y **Diseño**. Arriba, la flecha vuelve a la lista y trae la barra de siempre; el nombre del proyecto queda arriba en las cuatro.
+- **Pendientes** (abre acá): Ahora (el frente, su paso y su Próximo paso), Te esperan (sus preguntas, que se abren para contestarlas) y Avanzó solo. En la barra, la cuenta de lo que frena, en naranja.
+- **Chat:** la conversación de `movil-chat`, igual, con el cuadro arriba de la barra y el reloj de las anteriores arriba a la derecha. En la barra, el punto verde que late mientras la IA trabaja, aunque estés en otra sección.
+- **Ideas:** las de este proyecto, como la pestaña Ideas con el filtro ya puesto, y **Anotar** arriba a la derecha (reemplaza al «+ Idea» de la cabecera del proyecto).
+- **Diseño:** las maquetas del proyecto por sección, como `docs/diseno/README.md` › Pantallas, cada una con su miniatura y si ya está en la app («En la app desde el 2 dic») o no. Tocar una la abre entera a lo ancho, para acercar con dos dedos, con sus versiones abajo si tiene. Sin maquetas: «Este proyecto todavía no tiene maquetas».
+- Estados: Pendientes · Chat trabajando · Ideas · Diseño · una maqueta abierta · sin la PC (lo último visto, en cada sección; el Chat, como en `movil-chat`).
+- **Lo que elegí sin preguntarte** (se mira en Q-510): la barra del proyecto reemplaza a la de siempre en vez de sumarse (dos barras no entran a mano del pulgar); se abre en Pendientes, porque es lo que te espera (la alternativa, abrir en Chat, va como opción); Diseño solo muestra las maquetas para mirarlas: el Sistema, comentar una maqueta y elegir versiones siguen en la PC.
 
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |

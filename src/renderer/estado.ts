@@ -70,6 +70,8 @@ export type SeccionProyecto =
   | 'diseno'
   /** Lo que pasó en el proyecto mientras no estabas (frente Novedades, NV-I3, D-309). */
   | 'novedades'
+  /** La vista previa de una mascota propia, en su carpeta (frente Mascotas, MS-W3). */
+  | 'mascota'
   /** El panel de un plugin prendido (frente Plugins): `plugin:<carpeta>`. */
   | `plugin:${string}`
 
@@ -969,6 +971,11 @@ export function rutaTema(lista: ListaProyectos | null): string | null {
   return lista?.iridium.tema?.ruta ?? null
 }
 
+/** ¿Es la carpeta de una mascota propia (frente Mascotas, MS-9)? */
+export function esDeMascota(lista: ListaProyectos | null, ruta: string): boolean {
+  return lista?.iridium.mascotas?.some((m) => m.ruta === ruta) ?? false
+}
+
 export function claveBorrador(ruta: string, codigo: string): string {
   return `${ruta}|${codigo}`
 }
@@ -984,10 +991,12 @@ export function vistaDe(vistas: Record<string, VistaProyecto>, ruta: string): Vi
 /** La tarjeta de un proyecto de la grilla o de una carpeta de la carpeta Iridium (D-083). */
 export function tarjetaDe(lista: ListaProyectos | null, ruta: string | null): TarjetaProyecto | null {
   if (lista === null || ruta === null) return null
-  const { ideas, skills, tema } = lista.iridium
+  const { ideas, skills, tema, mascotas } = lista.iridium
   if (ideas?.ruta === ruta) return ideas
   if (skills?.ruta === ruta) return skills
   if (tema?.ruta === ruta) return tema
+  const mascota = mascotas?.find((m) => m.ruta === ruta)
+  if (mascota) return mascota
   if (lista.tipo !== 'lista') return null
   return lista.proyectos.find((p) => p.ruta === ruta) ?? null
 }

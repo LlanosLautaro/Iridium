@@ -11,6 +11,7 @@ import {
   rutasIridium,
 } from '../core/carpeta-iridium'
 import { borrarTodo, copiarTodo } from './fs-sin-asar'
+import { carpetasDeMascotas } from './mascotas'
 import { existeCarpeta } from './raiz'
 
 export interface CarpetasEnDisco {
@@ -20,6 +21,8 @@ export interface CarpetasEnDisco {
   mudanza: Record<Cual, string | null> | null
   /** La carpeta del tema propio (T-75), si ya se hizo: no se crea sola ni se muda. */
   tema?: string | null
+  /** Las carpetas de las mascotas propias (frente Mascotas, MS-9): no se crean solas ni se mudan. */
+  mascotas?: string[]
 }
 
 /** Crea una de las dos con lo que lleva al empezar. Si ya existe, no toca nada. */
@@ -79,6 +82,7 @@ export async function prepararCarpetaIridium(
     rutas,
     mudanza: mudanza.ideas || mudanza.skills ? mudanza : null,
     tema: (await existeCarpeta(tema)) ? tema : null,
+    mascotas: await carpetasDeMascotas(carpeta),
   }
 }
 

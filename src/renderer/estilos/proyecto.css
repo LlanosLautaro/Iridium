@@ -794,3 +794,49 @@
   border-radius: 50%;
   background: var(--acento);
 }
+
+/* La vista previa de una mascota propia (frente Mascotas, MS-W3; maqueta mascotas-crear.html): «En el chat» con la
+   Mascota en la línea (PZ-20) y las diez en el Cuadro de animación (PZ-22). */
+.vista-mascota {
+  display: contents;
+}
+.contenido-mascota {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--esp-5) var(--esp-6) var(--esp-7);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-5);
+}
+.avisos-mascota {
+  align-self: stretch;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+.diez-mascota {
+  align-self: stretch;
+  max-width: 900px;
+}
+.en-chat {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+  min-width: 320px;
+  max-width: 520px;
+}
+.en-chat .rotulo {
+  font: var(--estilo-rotulo);
+  color: var(--texto-3);
+  flex: none;
+}
+.pie-vista {
+  margin: 0;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}

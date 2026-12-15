@@ -68,7 +68,7 @@ Mascotas\
 │   └── AGENTS.md       las reglas de la IA en esa carpeta (como Tema)
 └── Mascota 2\
 ```
-- El nombre de la carpeta es fijo (`Mascota N`, el primer número libre) y no cambia con el nombre de la mascota: así la elegida no se pierde si la IA la renombra. Sin `<title>`, se llama «Mi mascota».
+- El nombre de la carpeta es fijo (`Mascota N`, el primer número que no se usó nunca, anotado en `Mascotas\.ultima`: las conversaciones se guardan por carpeta y una nueva con el número de una borrada abriría con su conversación; lo encontró el evaluador en MS-I2) y no cambia con el nombre de la mascota: así la elegida no se pierde si la IA la renombra. Sin `<title>`, se llama «Mi mascota».
 - **Su conversación** es la de esa carpeta, como la de `Tema`: Borrar borra la carpeta (a la papelera de Windows) y sus conversaciones se olvidan de `sesiones.json`.
 
 ## Procesos centrales

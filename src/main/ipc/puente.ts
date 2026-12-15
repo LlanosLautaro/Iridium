@@ -9,6 +9,7 @@ import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
+import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import type { TarjetaProyecto } from '../../compartido/puente'
@@ -140,6 +141,7 @@ import { sinApilar } from '../core/salud'
 import {
   INSTRUCCION_CARPETA_SIMPLE,
   INSTRUCCION_CENTRO,
+  INSTRUCCION_MASCOTA,
   INSTRUCCION_SKILLS,
   INSTRUCCION_TEMA,
   instruccionGeneral,
@@ -199,7 +201,7 @@ import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
 import type { ArchivoListaRecordada } from '../infra/lista-recordada'
 import { ESQUEMA_MASCOTA, responderMascota } from '../infra/mascota-protocolo'
-import { listaMascotas } from '../infra/mascotas'
+import { carpetasDeMascotas, crearMascota, listaMascotas, ponerGuiaMascota } from '../infra/mascotas'
 import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
@@ -472,6 +474,11 @@ export function registrarPuente(s: Servicios): Puente {
   let iridiumVigilada: string | null = null
   /** Las carpetas de Ideas y de Skills de la última lectura (D-083). */
   let enDisco: CarpetasEnDisco = { rutas: { ideas: null, skills: null }, mudanza: null }
+  /** La carpeta de una mascota propia (frente Mascotas, MS-9): una conversación como la del tema. */
+  const deMascota = (ruta: string): boolean => (enDisco.mascotas ?? []).includes(ruta)
+  /** Las carpetas de Iridium que no son proyectos: Ideas, Skills, Tema y las mascotas propias. */
+  const deIridiumAparte = (ruta: string): boolean =>
+    ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema || deMascota(ruta)
   let raizActual = ''
   /** Mientras se muda, listar no crea carpetas: la mudanza las encontraría ocupadas. */
   let mudando = false
@@ -549,6 +556,24 @@ export function registrarPuente(s: Servicios): Puente {
     } catch (e) {
       s.registro.escribir(`Tema: no se pudo leer — ${motivo(e)}`)
     }
+  }
+  /**
+   * Cambió algo en `Mascotas` (MS-9): se repasa el dibujo (y se guarda la versión limpia), la ventana recibe la lista
+   * nueva y, si cambió una carpeta o un nombre, se releen sus pestañas. Lo que Iridium escribe (`limpia.svg`, la guía)
+   * vuelve a despertar a la vigilancia, pero la segunda vez no cambia nada.
+   */
+  const avisarMascotas = (iridium: string, archivos: ReadonlySet<string>) => {
+    const queCambia = [...archivos].some((a) => !a.endsWith(`/${ARCHIVO_LIMPIA}`))
+    if (!queCambia) return
+    void (async () => {
+      try {
+        enviar(CANALES.mascotaCambio, await listaMascotas(iridium))
+      } catch (e) {
+        s.registro.escribir(`Mascotas: no se pudo leer — ${motivo(e)}`)
+      }
+      const carpetas = new Set([...archivos].map((a) => a.split('/')[0] ?? '').filter(Boolean))
+      olvidarYListar(join(iridium, CARPETA_MASCOTAS), carpetas)
+    })()
   }
   /**
    * Donde pudieron quedar Ideas y Skills antes: la carpeta Iridium aparte de D-083 (la elegida o la de Documentos) o
@@ -725,6 +750,9 @@ export function registrarPuente(s: Servicios): Puente {
         // Se guardó el tema (T-75): se aplica en el momento, sin reiniciar.
         (cambios) => {
           if (cambios.get(CARPETA_TEMA)?.has(ARCHIVO_TEMA)) void avisarTema()
+          // Cambió una mascota propia (MS-9): la IA guardó su dibujo, o se creó o se borró una.
+          const deMascotas = cambios.get(CARPETA_MASCOTAS)
+          if (deMascotas) avisarMascotas(iridium, deMascotas)
         },
       )
     }
@@ -828,8 +856,7 @@ export function registrarPuente(s: Servicios): Puente {
    */
   const proyecto = async (dato: unknown): Promise<string> => {
     const ruta = normalize(Ruta.parse(dato))
-    const deIridium = () =>
-      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
+    const deIridium = () => deIridiumAparte(ruta)
     if (!deIridium() && dirname(ruta) !== (await raiz())) {
       // Puede ser Ideas, Skills o Tema antes de la primera lectura: se la espera (como mucho, 10 s).
       if (!listando) void listar().catch(() => {})
@@ -1126,9 +1153,7 @@ export function registrarPuente(s: Servicios): Puente {
     instruccion: async (ruta) => {
       const deCopia = paralelo ? await paralelo.instruccion(ruta) : null
       const simple =
-        ruta !== enDisco.rutas.ideas &&
-        ruta !== enDisco.rutas.skills &&
-        ruta !== enDisco.tema &&
+        !deIridiumAparte(ruta) &&
         !(await stat(join(ruta, 'docs', 'estado.md')).then(
           () => true,
           () => false,
@@ -1144,16 +1169,15 @@ export function registrarPuente(s: Servicios): Puente {
           ? INSTRUCCION_SKILLS
           : ruta === enDisco.tema
             ? INSTRUCCION_TEMA
-            : s.numeros
-              ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
-              : INSTRUCCION_CENTRO,
+            : deMascota(ruta)
+              ? INSTRUCCION_MASCOTA
+              : s.numeros
+                ? `${INSTRUCCION_CENTRO} ${instruccionNumeros(s.numeros.herramientas)} ${instruccionControl()}`
+                : INSTRUCCION_CENTRO,
     // Lo que espera a la IA (T-148, D-215): solo en los chats de proyecto, con los lectores de la Bandeja y la Revisión.
     loQueEspera: async (ruta) =>
       // El proyecto de la demo empieza sin «lo que te espera» (D-258 › 1): la ficha Demo dice todo lo que tiene que hacer.
-      ruta === enDisco.rutas.ideas ||
-      ruta === enDisco.rutas.skills ||
-      ruta === enDisco.tema ||
-      (await demo.ruta()) === ruta
+      deIridiumAparte(ruta) || (await demo.ruta()) === ruta
         ? null
         : leerLoQueEspera(ruta, {
             // En una copia en paralelo, las respuestas y los comentarios son de la carpeta (Q-465).
@@ -1201,7 +1225,7 @@ export function registrarPuente(s: Servicios): Puente {
     alUso: (u) => uso.poner(u),
     // El control corre en las sesiones de proyecto con framework (OR-2), no en el chat general ni en el de Skills.
     control: (ruta) =>
-      ruta === enDisco.rutas.ideas || ruta === enDisco.rutas.skills || ruta === enDisco.tema
+      deIridiumAparte(ruta)
         ? Promise.resolve(null)
         : (async () => controlarProyecto(ruta, (await paralelo?.loDeLaCopia(ruta)) ?? null))(),
     registrar: (texto) => s.registro.escribir(texto),
@@ -2287,14 +2311,50 @@ export function registrarPuente(s: Servicios): Puente {
   })
   // Las mascotas (frente Mascotas, D-352): la lista para Ajustes y el protocolo que las sirve como imagen, con los
   // colores del tema actual (los tokens de Iridium, el acento y, si está prendido, el tema propio).
-  ipcMain.handle(CANALES.mascotas, () => listaMascotas())
+  // Al leerlas, la guía de cada propia se pone al día con esta versión (como la del tema).
+  ipcMain.handle(CANALES.mascotas, async () => {
+    const iridium = await carpetaIridium()
+    for (const c of await carpetasDeMascotas(iridium))
+      await ponerGuiaMascota(c, app.getVersion()).catch((e) =>
+        s.registro.escribir(`Mascotas: no se pudo poner la guía al día — ${motivo(e)}`),
+      )
+    return listaMascotas(iridium)
+  })
+  // Crear la mía (MS-9): la carpeta con su guía; la ventana abre su conversación.
+  ipcMain.handle(CANALES.crearMascota, async () => {
+    const carpeta = await crearMascota(await carpetaIridium(), app.getVersion())
+    await listar()
+    return carpeta
+  })
+  // Borrar (MS-5): la carpeta a la papelera y sus conversaciones olvidadas; si era la elegida, vuelve a Ninguna.
+  ipcMain.handle(CANALES.borrarMascota, async (_, dato: unknown) => {
+    const id = z
+      .string()
+      .regex(/^Mascota \d{1,4}$/)
+      .parse(dato)
+    const iridium = await carpetaIridium()
+    const carpeta = join(iridium, CARPETA_MASCOTAS, id)
+    if (!(await existeCarpeta(carpeta))) throw new Error('Esa mascota ya no está')
+    // Su sesión se cierra (si la IA está trabajando ahí, no se borra).
+    if (!conversaciones.olvidar(carpeta)) throw new Error('La IA está trabajando en esa mascota')
+    await aLaPapelera(carpeta)
+    await s.sesiones.olvidarRuta(carpeta)
+    const c = await s.config.leer()
+    if (c.mascota?.de === 'propia' && c.mascota.id === id) await s.config.guardar({ mascota: null })
+    await listarYAvisar()
+    return listaMascotas(iridium)
+  })
   const tokensDeIridium = cssDelTema(leerTokens(tokensCss).tokens, [])
   protocol.handle(ESQUEMA_MASCOTA, (pedido) =>
-    responderMascota(pedido.url, async () => {
-      const c = await s.config.leer()
-      const tema = c.temaPropio ? await leerEstadoTema(await rutaTema(), tokensCss) : null
-      return temaParaMascota(tokensDeIridium, c.acento, tema)
-    }),
+    responderMascota(
+      pedido.url,
+      async () => {
+        const c = await s.config.leer()
+        const tema = c.temaPropio ? await leerEstadoTema(await rutaTema(), tokensCss) : null
+        return temaParaMascota(tokensDeIridium, c.acento, tema)
+      },
+      carpetaIridium,
+    ),
   )
   ipcMain.handle(CANALES.framework, () => conFramework())
   const carpetaDeSkill = (id: unknown): string => {
@@ -2606,8 +2666,7 @@ export function registrarPuente(s: Servicios): Puente {
   // Mover solo va a un proyecto de la carpeta de proyectos (no a Ideas ni a Skills).
   ipcMain.handle(CANALES.moverIdea, async (_, desde: unknown, codigo: unknown, hacia: unknown) => {
     const a = await proyecto(hacia)
-    if (a === enDisco.rutas.ideas || a === enDisco.rutas.skills || a === enDisco.tema)
-      throw new Error('Una idea solo se mueve a un proyecto')
+    if (deIridiumAparte(a)) throw new Error('Una idea solo se mueve a un proyecto')
     return moverIdea(await lugar(desde), CodigoIdea.parse(codigo), await lugar(a))
   })
   ipcMain.handle(CANALES.skillsProyecto, async (_, ruta: unknown) => skillsDelProyecto(await proyecto(ruta)))

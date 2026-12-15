@@ -13,9 +13,16 @@ export const ESQUEMA_MASCOTAS = {
   privileges: { standard: true, supportFetchAPI: false },
 }
 
-/** La respuesta para `protocol.handle`: el dibujo listo, o un 404. `temaCss`, los colores del tema actual. */
-export async function responderMascota(url: string, temaCss: () => Promise<string>): Promise<Response> {
-  const svg = dibujoPedido(url)
+/**
+ * La respuesta para `protocol.handle`: el dibujo listo, o un 404. `temaCss`, los colores del tema actual;
+ * `carpetaIridium`, donde están las propias (null: solo las de Iridium).
+ */
+export async function responderMascota(
+  url: string,
+  temaCss: () => Promise<string>,
+  carpetaIridium: () => Promise<string | null> = async () => null,
+): Promise<Response> {
+  const svg = await dibujoPedido(url, await carpetaIridium().catch(() => null))
   if (svg === null) return new Response('No es una mascota', { status: 404 })
   let quieta = false
   try {

@@ -77,12 +77,15 @@ export interface SeccionDeProyecto {
 
 /** Una carpeta simple (D-095, W-3) no tiene `docs/estado.md`: no hay nada que seguir, ni Mapa ni preguntas. */
 const sigue = (p: TarjetaProyecto) => p.framework !== null
+/** La carpeta de una mascota propia (MS-W3) tiene solo su vista previa y sus archivos, como la carpeta Tema. */
+const noEsMascota = (p: TarjetaProyecto) => !p.mascota
 
 /**
  * Dentro de un proyecto (W-3, D-041; Ideas, D-128; Revisión, D-046; Skills, R-8; Diseño, DS-8; sin Trabajo, D-112), en dos grupos. Lo que se sigue y
  * Docs, solo si no es una carpeta simple; Skills, solo si el proyecto tiene alguna propia.
  */
 export const SECCIONES_PROYECTO: readonly SeccionDeProyecto[] = [
+  { id: 'mascota', nombre: 'Mascota', icono: 'mascota', grupo: 'dentro', soloSi: (p) => p.mascota === true },
   { id: 'pendientes', nombre: 'Bandeja de entrada', icono: 'pendientes', grupo: 'sigue', soloSi: sigue },
   { id: 'mapa', nombre: 'Frentes', icono: 'mapa', grupo: 'sigue', soloSi: sigue },
   // Las ideas y los enlaces para revisar (frente Ideas, D-128 a D-130): `T-n` de `trabajo.md` con `Idea:`.
@@ -92,11 +95,11 @@ export const SECCIONES_PROYECTO: readonly SeccionDeProyecto[] = [
   { id: 'diseno', nombre: 'Diseño', icono: 'diseno', grupo: 'sigue', soloSi: sigue },
   // Lo que pasó en el proyecto mientras no estabas (frente Novedades, NV-I3, D-309), debajo de Diseño (R-141). Está en
   // todos los proyectos, con o sin git.
-  { id: 'novedades', nombre: 'Novedades', icono: 'novedades', grupo: 'sigue' },
+  { id: 'novedades', nombre: 'Novedades', icono: 'novedades', grupo: 'sigue', soloSi: noEsMascota },
   { id: 'docs', nombre: 'Docs', icono: 'docs', grupo: 'dentro', soloSi: sigue },
   { id: 'archivos', nombre: 'Archivos', icono: 'archivos', grupo: 'dentro' },
-  { id: 'git', nombre: 'Git', icono: 'git', grupo: 'dentro' },
-  { id: 'scripts', nombre: 'Scripts', icono: 'scripts', grupo: 'dentro' },
+  { id: 'git', nombre: 'Git', icono: 'git', grupo: 'dentro', soloSi: noEsMascota },
+  { id: 'scripts', nombre: 'Scripts', icono: 'scripts', grupo: 'dentro', soloSi: noEsMascota },
   {
     id: 'skills',
     nombre: 'Skills del proyecto',

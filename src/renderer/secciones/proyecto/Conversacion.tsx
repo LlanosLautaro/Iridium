@@ -1383,6 +1383,8 @@ export function Conversacion({
   const simple = !general && p.framework === null
   // La del tema propio (T-75) es una carpeta simple con su propio saludo.
   const deTema = usarEstado((s) => p.ruta === rutaTema(s.lista))
+  // La de una mascota propia (MS-9), también, con el suyo.
+  const deMascota = p.mascota === true
   // La conversación de un frente en paralelo es como cualquier otra, con la carpeta de su copia (PA-7).
   const ruta = en ?? p.ruta
   const copias = useCopias(p.ruta)
@@ -1904,6 +1906,10 @@ export function Conversacion({
         <p className="texto-doc conversacion">
           Cuéntame cómo quieres tu tema: unos colores, un clima, una letra. Lo que guarde en{' '}
           <code>tema.css</code> se ve en el momento, sin reiniciar.
+        </p>
+      ) : deMascota ? (
+        <p className="texto-doc conversacion">
+          Cuéntame cómo quieres tu mascota: qué es, cómo se mueve y cómo se llama.
         </p>
       ) : simple ? (
         <p className="texto-doc conversacion">

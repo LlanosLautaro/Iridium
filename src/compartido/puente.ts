@@ -42,6 +42,8 @@ import type { ContenidoDocumento, OpcionPregunta, ScriptVista } from './visor'
 /** Lo que la tarjeta de un proyecto necesita para dibujarse (04-ux.md › W-2). La ventana no decide nada. */
 export interface TarjetaProyecto {
   nombre: string
+  /** La carpeta de una mascota propia (frente Mascotas, MS-W3): solo su vista previa y sus archivos. */
+  mascota?: true
   ruta: string
   /** Letra que se muestra cuando el proyecto no tiene ícono. */
   inicial: string
@@ -108,6 +110,8 @@ export interface CarpetasIridium {
   skills: TarjetaProyecto | null
   /** La carpeta del tema propio (T-75), para hablar con la IA; null hasta que se hace. */
   tema?: TarjetaProyecto | null
+  /** Las carpetas de las mascotas propias (frente Mascotas, MS-9), para hablar con la IA. */
+  mascotas?: TarjetaProyecto[]
   /**
    * Las de antes que faltan en `.iridium` (sueltas en la carpeta de proyectos, o en otra carpeta de Iridium): se ofrece
    * mudarlas y, mientras tanto, se usan ellas. null si no hay nada para mudar.
@@ -1810,6 +1814,9 @@ export const CANALES = {
   tema: 'tema:leer',
   hacerTema: 'tema:hacer',
   mascotas: 'mascotas:lista',
+  crearMascota: 'mascotas:crear',
+  borrarMascota: 'mascotas:borrar',
+  mascotaCambio: 'mascotas:cambio',
   temaCambio: 'tema:cambio',
   biblioteca: 'biblioteca:lista',
   entradaBiblioteca: 'biblioteca:entrada',
@@ -2245,6 +2252,12 @@ export interface ApiIridium {
   hacerTema(): Promise<string | null>
   /** Las mascotas que se pueden elegir (frente Mascotas): las de Iridium y las propias, con su repaso. */
   mascotas(): Promise<ListaMascotas>
+  /** Crea la carpeta de una mascota propia con su guía (MS-9); devuelve la carpeta para abrir su conversación. */
+  crearMascota(): Promise<string>
+  /** Manda a la papelera la carpeta de una propia y olvida sus conversaciones (MS-5). */
+  borrarMascota(id: string): Promise<ListaMascotas>
+  /** Cambió una mascota propia (la IA guardó su dibujo, se creó o se borró una): la lista nueva. */
+  alCambiarMascotas(escuchar: (m: ListaMascotas) => void): () => void
   /** Se guardó `tema.css` (o cambió la carpeta): el estado nuevo. */
   alCambiarTema(escuchar: (t: EstadoTema) => void): () => void
   /** La biblioteca de Iridium (PL-I4, BI-1): sus entradas con sus datos y lo que el control marca en cada una. */

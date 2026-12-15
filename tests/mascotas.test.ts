@@ -178,13 +178,13 @@ describe('servir una mascota', () => {
     expect(d).toBe('mascota://iridium/brote.svg?t=cian&quieta=1#leyendo')
   })
 
-  it('el protocolo sirve solo las de Iridium, por id exacto', () => {
+  it('el protocolo sirve solo las de Iridium, por id exacto', async () => {
     const dibujos = new Map([['brote', LIMPIO]])
-    expect(dibujoPedido('mascota://iridium/brote.svg?t=x#leyendo', dibujos)).toBe(LIMPIO)
-    expect(dibujoPedido('mascota://iridium/otra.svg', dibujos)).toBeNull()
-    expect(dibujoPedido('mascota://iridium/..%2F..%2Fsecreto.svg', dibujos)).toBeNull()
-    expect(dibujoPedido('mascota://propia/brote.svg', dibujos)).toBeNull()
-    expect(dibujoPedido('no es una dirección', dibujos)).toBeNull()
+    expect(await dibujoPedido('mascota://iridium/brote.svg?t=x#leyendo', null, dibujos)).toBe(LIMPIO)
+    expect(await dibujoPedido('mascota://iridium/otra.svg', null, dibujos)).toBeNull()
+    expect(await dibujoPedido('mascota://iridium/..%2F..%2Fsecreto.svg', null, dibujos)).toBeNull()
+    expect(await dibujoPedido('mascota://propia/brote.svg', null, dibujos)).toBeNull()
+    expect(await dibujoPedido('no es una dirección', null, dibujos)).toBeNull()
   })
 })
 
@@ -204,14 +204,14 @@ describe('los dibujos de Iridium (docs/diseno/pantallas/mascota-*.svg)', () => {
       expect(r.nombre, `${id} no tiene <title>`).not.toBeNull()
     })
 
-  it('Ajustes las ofrece por nombre; un dibujo que no pasa el repaso no entra', () => {
-    expect(listaMascotas().iridium.map((m) => m.nombre)).toEqual(['Brote', 'Chispa', 'Nube', 'Tecla'])
+  it('Ajustes las ofrece por nombre; un dibujo que no pasa el repaso no entra', async () => {
+    expect((await listaMascotas()).iridium.map((m) => m.nombre)).toEqual(['Brote', 'Chispa', 'Nube', 'Tecla'])
     const conUnoMalo = new Map([...dibujos, ['mala', LIMPIO.replace('</svg>', '<script>x</script></svg>')]])
     expect(mascotasDeIridium(conUnoMalo).map((m) => m.id)).not.toContain('mala')
   })
 
-  it('la elegida se muestra solo si está en la lista', () => {
-    const lista = listaMascotas()
+  it('la elegida se muestra solo si está en la lista', async () => {
+    const lista = await listaMascotas()
     expect(mascotaParaMostrar({ de: 'iridium', id: 'nube' }, lista)?.nombre).toBe('Nube')
     expect(mascotaParaMostrar({ de: 'iridium', id: 'borrada' }, lista)).toBeNull()
     expect(mascotaParaMostrar({ de: 'propia', id: 'Mascota 1' }, lista)).toBeNull()

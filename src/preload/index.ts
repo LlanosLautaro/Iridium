@@ -4,6 +4,7 @@ import type { EstadoCelular } from '../compartido/celular'
 import type { ConsolaVista, PedidoCierre, SalidaConsola } from '../compartido/consolas'
 import type { EstadoDemo } from '../compartido/demo'
 import type { CambioDiseno } from '../compartido/diseno'
+import type { ListaMascotas } from '../compartido/mascotas'
 import type { AvisoPlugin, ConfirmarPlugin, PanelPluginVista } from '../compartido/plugins'
 import {
   type ActualizacionProyecto,
@@ -229,6 +230,9 @@ const api: ApiIridium = {
   tema: () => ipcRenderer.invoke(CANALES.tema),
   hacerTema: () => ipcRenderer.invoke(CANALES.hacerTema),
   mascotas: () => ipcRenderer.invoke(CANALES.mascotas),
+  crearMascota: () => ipcRenderer.invoke(CANALES.crearMascota),
+  borrarMascota: (id) => ipcRenderer.invoke(CANALES.borrarMascota, id),
+  alCambiarMascotas: (f) => escuchar<ListaMascotas>(CANALES.mascotaCambio, f),
   alCambiarTema: (f) => escuchar<EstadoTema>(CANALES.temaCambio, f),
   biblioteca: () => ipcRenderer.invoke(CANALES.biblioteca),
   entradaBiblioteca: (ruta) => ipcRenderer.invoke(CANALES.entradaBiblioteca, ruta),

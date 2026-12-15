@@ -51,7 +51,7 @@ export function Mascota({ mascota, animacion }: { mascota: MascotaVista; animaci
   return (
     <img
       className="mascota"
-      src={direccionMascota(mascota, { animacion: anim, huella, quieta })}
+      src={direccionMascota(mascota, { animacion: anim, huella, quieta, version: mascota.version })}
       alt=""
       aria-hidden="true"
       draggable={false}

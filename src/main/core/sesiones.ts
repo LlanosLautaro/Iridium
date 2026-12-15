@@ -55,6 +55,13 @@ export const INSTRUCCION_TEMA =
   'en GUIA.md: solo se edita tema.css, y Iridium lo aplica al guardarlo. Responde en el chat y, si necesitas algo de ' +
   'él, pregúntalo ahí, al final y en pocas palabras; no dejes preguntas en un estado.md.'
 
+/** El chat de una mascota propia (frente Mascotas, MS-9): la IA solo toca `mascota.svg`, con la guía de esta versión. */
+export const INSTRUCCION_MASCOTA =
+  'Trabajas desde Iridium, la app del usuario para dirigir sus proyectos, en el chat de una de sus mascotas: el dibujo ' +
+  'que lo acompaña en el chat mientras la IA trabaja. Las reglas están en el AGENTS.md de esta carpeta y cómo se dibuja, ' +
+  'en GUIA.md: solo se edita mascota.svg, y Iridium lo muestra al guardarlo. Responde en el chat y, si necesitas algo ' +
+  'de él, pregúntalo ahí, al final y en pocas palabras; no dejes preguntas en un estado.md.'
+
 /**
  * Lo que espera a la IA en un proyecto (T-148, D-215), con los mismos lectores que la Bandeja y la tarjeta: las
  * respuestas sin procesar (sin las «Más tarde»), los comentarios de la Revisión abiertos, las ideas `nueva` sin evaluar

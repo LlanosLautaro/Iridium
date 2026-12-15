@@ -234,6 +234,13 @@ const TRAZOS = {
     </>
   ),
   mas: <path d="M12 5v14M5 12h14" />,
+  // La sección de la carpeta de una mascota propia (frente Mascotas, MS-W3), como en las maquetas.
+  mascota: (
+    <>
+      <path d="M5 17c0-4.5 3-8 7-8s7 3.5 7 8c0 1.5-1 2.5-2.5 2.5h-9C6 19.5 5 18.5 5 17z" />
+      <path d="M10 14h.01M14 14h.01" />
+    </>
+  ),
   ajustes: (
     <>
       <circle cx="12" cy="12" r="3" />

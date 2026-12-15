@@ -16,6 +16,7 @@ import { CARPETA_REVISION, leerComentario } from '../core/revision/comentario'
 import { fechaDelFramework, ultimaDelFramework } from '../core/skills'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { CarpetasEnDisco } from '../infra/carpeta-iridium'
+import { nombreDePropia } from '../infra/mascotas'
 import { novedadesDelFramework } from '../infra/novedades-framework'
 import { leerArchivoGuia, leerArchivoMetadatos, leerCarpetas, RaizNoEncontrada } from '../infra/raiz'
 import { skillsEnProyecto } from '../infra/skills'
@@ -195,12 +196,26 @@ export async function listarProyectos(
   enDisco: CarpetasEnDisco = SIN_CARPETAS,
   recuerdo?: RecuerdoTarjetas<TarjetaProyecto>,
 ): Promise<ListaProyectos> {
-  const [ideas, skills, tema] = await Promise.all([
+  const [ideas, skills, tema, mascotas] = await Promise.all([
     tarjetaDeCarpeta(enDisco.rutas.ideas, recuerdo),
     tarjetaDeCarpeta(enDisco.rutas.skills, recuerdo),
     tarjetaDeCarpeta(enDisco.tema ?? null, recuerdo),
+    // Las mascotas propias (MS-W3): la pestaña lleva el nombre de la mascota, no el de su carpeta.
+    Promise.all(
+      (enDisco.mascotas ?? []).map(async (ruta) => {
+        const t = await tarjetaDeCarpeta(ruta, recuerdo)
+        return t ? { ...t, nombre: await nombreDePropia(ruta), mascota: true as const } : null
+      }),
+    ),
   ])
-  const iridium: CarpetasIridium = { carpeta: carpetaIridium, ideas, skills, tema, mudanza: enDisco.mudanza }
+  const iridium: CarpetasIridium = {
+    carpeta: carpetaIridium,
+    ideas,
+    skills,
+    tema,
+    mascotas: mascotas.filter((m) => m !== null),
+    mudanza: enDisco.mudanza,
+  }
   let carpetas: CarpetaProyecto[]
   try {
     carpetas = await leerCarpetas(raiz)
@@ -216,6 +231,7 @@ export async function listarProyectos(
   recuerdo?.quedarseCon([
     ...deGrilla.map((c) => c.ruta),
     ...[enDisco.rutas.ideas, enDisco.rutas.skills, enDisco.tema ?? null].filter((r) => r !== null),
+    ...(enDisco.mascotas ?? []),
   ])
   return { tipo: 'lista', raiz, proyectos: ordenarTarjetas(tarjetas), iridium }
 }
