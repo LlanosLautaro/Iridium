@@ -122,7 +122,7 @@ Ajustes › Mascota › Crear la mía
 │ ◉                                    │
 └──────────────────────────────────────┘
 ```
-- La mascota (◉) mide **32 px**, en el lugar de la ruedita: la línea pasa de un renglón a dos de alto, el texto queda donde estaba. Es decorativa para el lector de pantalla: lo que hace la IA lo dice el texto, como hoy.
+- La mascota (◉) mide **64 px** (era 32; el doble desde R-211), en el lugar de la ruedita: la línea pasa de un renglón a unos cuatro de alto, el texto queda donde estaba. Es decorativa para el lector de pantalla: lo que hace la IA lo dice el texto, como hoy.
 - Estados:
   - **Sin mascota (Ninguna):** como hoy, con la ruedita.
   - **Trabajando:** la animación del paso, a la izquierda del texto.
@@ -192,7 +192,7 @@ Ajustes › Mascota › Crear la mía
 └──────────────────────────────────────────────────────────────────┘
 ```
 - La pestaña de arriba lleva el nombre de la mascota; la barra de secciones, solo **Mascota** (esta vista) y **Archivos**: no es un proyecto, como la carpeta Tema.
-- Cada animación a **72 px**, sobre el negro del chat, con su nombre y cuándo se ve (los pasos que la disparan, en corto). Tocar una la pone en «En el chat», a 32 px junto a su texto, para ver cómo se lee a su tamaño real.
+- Cada animación a **72 px**, sobre el negro del chat, con su nombre y cuándo se ve (los pasos que la disparan, en corto). Tocar una la pone en «En el chat», a 64 px junto a su texto, para ver cómo se lee a su tamaño real.
 - Estados:
   - **Vacía** (la IA todavía no guardó nada): en lugar de la grilla, el recuadro punteado «Todavía no hay dibujo. Cuéntale a la IA cómo la quieres; cada vez que lo guarde, se ve acá.»; **Usar esta mascota** apagado.
   - **Con dibujo:** lo de arriba; se pone al día solo cada vez que la IA guarda.
@@ -212,7 +212,7 @@ Ajustes › Mascota › Crear la mía
 - «Te espera» no depende solo del dibujo: la pregunta sigue en la Bandeja y en el final del turno, como hoy.
 - En Ajustes, las opciones son una sola elección con nombre (Ninguna, Brote, Pancho, tuya…), se recorren con las flechas y animan también con el foco del teclado.
 - Menos movimiento de Windows: poses quietas en todos lados (lo asegura Iridium al servir el dibujo, S-15).
-- La guía para la IA pide que el dibujo llene su cuadro (el cuerpo, al menos la mitad del alto) y se lea sobre el negro: a 32 px un dibujo chico no se distingue.
+- La guía para la IA pide que el dibujo llene su cuadro (el cuerpo, al menos la mitad del alto) y se lea sobre el negro: en el chat un dibujo chico no se distingue.
 
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |
@@ -223,7 +223,7 @@ Ajustes › Mascota › Crear la mía
 
 ## Lo que elegí y se repasa con la maqueta
 Lo decidido acá sin preguntar, para el repaso de la UX con las mascotas de Iridium dibujadas (el paso «Elegir las mascotas de Iridium y repasar la UX»):
-- La mascota **en lugar de la ruedita**, a 32 px (no al lado de ella): una sola cosa que se mueve por línea.
+- La mascota **en lugar de la ruedita**, a 64 px (no al lado de ella): una sola cosa que se mueve por línea.
 - **Te espera se queda** hasta que respondas o empiece otro turno; Festeja dura unos 3 s.
 - **Ninguna** es una opción más en lugar de un interruptor aparte: una sola elección.
 - **Usar esta mascota** es explícito en la vista previa: crear una no cambia la del chat hasta que la elijas.
@@ -236,4 +236,4 @@ Lo decidido acá sin preguntar, para el repaso de la UX con las mascotas de Irid
 - Qué animación va sale del nombre del paso que Iridium ya muestra (T-141) con la tabla de `propuesta.md`; «Te espera» necesita saber que el turno dejó una pregunta nueva, y salir de ahí al responderla.
 - La mascota elegida se guarda en las preferencias; las propias, en carpetas dentro de la de Iridium (como `.iridium\Tema`), con su dibujo, su nombre, la guía y las reglas para la IA. De la elegida se guarda la última versión limpia, para seguir mostrándola si la IA la deja con algo que no es dibujo.
 - La carpeta de una mascota abre una vista propia (Mascota y Archivos), que se pone al día al guardar el dibujo.
-- Los tamaños: 32 px en el chat, 48 en Ajustes y 72 en la vista previa; el mismo dibujo en todos, servido como imagen (S-15).
+- Los tamaños: 64 px en el chat (R-211), 48 en Ajustes y 72 en la vista previa; el mismo dibujo en todos, servido como imagen (S-15).
