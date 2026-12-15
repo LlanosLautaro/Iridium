@@ -277,6 +277,7 @@
 | D-352 | 2026-12-14 | Mascotas | Mascotas, paso 5 (diseño técnico) | Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido | vigente |
 | D-353 | 2026-12-15 | Diseño | 10 | La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días | vigente |
 | D-354 | 2026-12-15 | Agentes | 10 | El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más | vigente |
+| D-355 | 2026-12-15 | Android | AN-I6 (T-274) | En el celular, un proyecto abre en Pendientes, con la barra de abajo propia | vigente |
 
 ---
 
@@ -6139,3 +6140,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Rinde y es barato; los números de siete pruebas no alcanzan para justificar un paso grande.
 
 **Consecuencias:** La ruta de Agentes suma «Volver a medir con diez pruebas más» (depende de las respuestas); las críticas a la vista y la calibración esperan esa medición. Si la segunda medición muestra fallas de UI/UX que se repiten, se reabre la lente de UI/UX.
+
+## D-355 — En el celular, un proyecto abre en Pendientes, con la barra de abajo propia
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Android
+- **Hito o paso:** AN-I6 (T-274)
+- **Estado:** vigente
+
+**Contexto:** Q-510: la maqueta de la barra de abajo de un proyecto (`diseno/pantallas/movil-proyecto.html`), pedida en Q-505.
+
+**Opciones consideradas:**
+1. A) Va así, abre en Pendientes — elegida
+2. B) Va así, pero abre en Chat — se ve la conversación al entrar; lo que frena, por la cuenta de Pendientes
+
+**Decisión:** Opción A: la maqueta va tal cual. Dentro de un proyecto la barra de abajo cambia a Pendientes, Chat, Ideas y Diseño (la flecha vuelve a la lista) y abre en Pendientes. Diseño solo muestra las maquetas para mirarlas.
+
+**Motivo:** Lo primero al entrar es lo que espera al usuario; el Chat queda a un toque, con su punto verde si la IA trabaja.
+
+**Consecuencias:** Se construye la barra (T-274) en `movil/src/pantallas/Proyecto.tsx`; Diseño le pide a la PC la lista de maquetas y cada una.

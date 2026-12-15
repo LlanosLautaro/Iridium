@@ -47,7 +47,8 @@
   - [x] Probar lo comprobado en el celular (T-262, Q-496)
 - [x] Que una pregunta para aprobar muestre lo que se aprueba (T-161, D-350, PR-I6)
   - [x] Mirar si se entiende lo que se aprueba (T-161, Q-507)
-- [ ] Lo comprobado por el evaluador sale de la Bandeja y su trabajo se ve en el chat (T-277, grande, sola)
+- [ ] Lo que dice el evaluador y su respuesta final se ven en el chat, en su bloque (T-277, mediano, sola)
+- [ ] Lo comprobado sale de la Bandeja y del celular: quedan tus casillas (T-277, Q-513, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
