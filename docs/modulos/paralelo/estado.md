@@ -93,7 +93,7 @@
 - [x] Que el cartel del enjambre muestre qué tomaría y por qué no, y que no lo frene la actualización de Iridium (PA-I11, D-329)
 - [x] Probar el cartel del enjambre con lo que tomaría (Q-479: todo bien)
 - [x] Que el enjambre tome de una vez todo lo que entra: medir qué lo frena entre uno y otro (T-254, R-198)
-  - [ ] Probar el enjambre que toma de una vez: si es más rápido que ir proyecto por proyecto (Q-492, chico)
+  - [x] Probar el enjambre que toma de una vez: es más rápido que ir proyecto por proyecto (Q-492)
 - [x] Que lanzar el enjambre se salte los frenos que solo cuidan que no te pises con la IA (T-258)
   - [x] Probar el enjambre sin frenos de más (la comprobó el evaluador)
 - [x] Medir la calidad de PA-I12: casos raros de la ruta de un hito, teclado y lector de pantalla
@@ -263,5 +263,5 @@
 **Verificado:** `pnpm test` (1295 pasan; la de la ventanita de actualizar, T-128, falla con todo junto y pasa sola, como antes; la de D-194 de este frente esperaba poco con la suite cargada y ahora espera más), `pnpm typecheck`, `pnpm lint` y las e2e del avance, Frentes, el Mapa y Capacidades (`en-paralelo`, `fs1` a `fs3`, `ma2`, `or4-mapa`, `pa3-toca` y `pa4-capacidades`: 26/26; la nueva de teclado deja solo dos proyectos con pasos «sola», porque con tres el tercero seguía trabajando al cerrar).
 
 ## Próximo paso
-Frente cerrado (2026-12-13, 1.12.0). Queda tu prueba del enjambre (Q-492, si es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
+Frente cerrado (2026-12-13, 1.12.0). Tu prueba del enjambre pasó (Q-492: es más rápido; Q-493 la cerró el evaluador); lo que falle, y lo que salga del uso, va a `trabajo.md` con `Frente: En paralelo` y a esta ruta. La ronda de UX de cerrar el frente es T-265.
 **Leer antes:** nada.

@@ -48,7 +48,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Decidir si se aclara el borde de los controles, a 1,9:1 (queda así, Q-313 B, D-205)
 - [x] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, D-275, Q-407)
 - [x] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, D-343)
-  - [ ] Lo que va solo a la papelera, sin descartarlo (T-260, Q-495, chico)
+  - [ ] Lo que va solo a la papelera: versiones y direcciones sin abrir en 30 días (T-260, D-353, chico, sola)
 - [ ] Elegir entre opciones creativas lado a lado, como impeccable (T-261, grande, depende; después de las maquetas desde la UX, T-259)
 
 ## Cambios requeridos en documentos generales
@@ -482,16 +482,6 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Pruebas:** `tests/di1-diseno.test.ts` y `tests/di1-revision-maqueta.test.ts` (Vitest); `tests/e2e/di1-diseno.spec.ts` y `tests/e2e/di1-f8-maqueta.spec.ts` (la app abierta). Capturas en `test-results/di1-*.png`.
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
-## Preguntas abiertas
-- **Q-495 — ¿Qué va solo a la papelera de Diseño, sin que lo descartes?**
-  Tipo: decisión · Frente: Diseño
-  Decide: La papelera ya está (D-343): guarda un mes lo que sacás con Quedarme con esta, Elegir o Descartar, y se recupera desde Diseño. Falta decidir si además Diseño junta solo lo que no usás, y qué cuenta como «no usado».
-  Contexto: T-260 (tu idea en Q-490). Lo hecho, en `modulos/diseno/estado.md` › Log de iteraciones.
-  Opciones:
-  A) Las versiones y direcciones viejas sin mirar (recomendada: limpia lo que quedó olvidado sin tocar las pantallas) — las versiones guardadas y las direcciones (también las «anterior-…») que no abriste en 30 días van solas a la papelera, y tienen otro mes para recuperarse; las maquetas del índice nunca se mueven solas
-  B) Nada solo: solo lo que descarto — queda como está hoy; lo viejo se acumula hasta que elijas o descartes
-  C) También un botón para mandar a la papelera una versión o una maqueta — sumo «A la papelera» en cada versión lado a lado y en la grande (una maqueta del índice sale también de la tabla); nada se mueve solo
-
 ## Próximo paso
-Con la respuesta de Q-495 (qué va solo a la papelera), hacer esa parte de T-260 (la papelera, vista y aprobada en Q-497). El frente sigue en operación.
+Hacer la parte de T-260 que va sola a la papelera: las versiones y direcciones sin abrir en 30 días (D-353, Q-495). El frente sigue en operación.
 **Leer antes:** `modulos/diseno/diseno-tecnico.md` › La papelera (T-260, D-343).

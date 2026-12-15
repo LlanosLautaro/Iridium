@@ -52,6 +52,30 @@ using System; using System.Runtime.InteropServices;
 public static class DwmIridium {
   [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int s);
 }
+// Las ventanas de un proceso con sus textos: un instalador «silencioso» que se traba puede estar esperando un cartel
+// (2026-12-09 y 2026-12-14: quince minutos sin terminar y sin nada corriendo colgado de él).
+public static class VentanasIridium {
+  delegate bool Cada(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Cada f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, Cada f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+  static string Texto(IntPtr h) { var s = new System.Text.StringBuilder(512); GetWindowText(h, s, 512); return s.ToString().Replace("\r", " ").Replace("\n", " ").Trim(); }
+  public static string De(int[] pids) {
+    var dichos = new System.Collections.Generic.List<string>();
+    EnumWindows((h, l) => {
+      uint pid; GetWindowThreadProcessId(h, out pid);
+      if (Array.IndexOf(pids, (int)pid) < 0 || !IsWindowVisible(h)) return true;
+      var partes = new System.Collections.Generic.List<string>();
+      var t = Texto(h); if (t.Length > 0) partes.Add(t);
+      EnumChildWindows(h, (c, l2) => { var x = Texto(c); if (x.Length > 0 && IsWindowVisible(c)) partes.Add(x); return true; }, IntPtr.Zero);
+      dichos.Add("«" + String.Join(" / ", partes) + "»");
+      return true;
+    }, IntPtr.Zero);
+    return String.Join(" · ", dichos);
+  }
+}
 '@
 [Windows.Forms.Application]::EnableVisualStyles()
 
@@ -150,7 +174,11 @@ function Mostrar([string]$paso, [string]$motivo = '') {
       $detalle.Height = 50
       $barra.Top = 110
       $f.ClientSize = New-Object Drawing.Size(380, 140)
-      if (-not $Afuera) { $f.CenterToScreen() }
+      # Centrada de nuevo con la altura nueva. `CenterToScreen` no se puede llamar desde PowerShell (es protegido):
+      # se calcula a mano, también en las pruebas (fuera de la pantalla), así una falla acá la ven ellas (2026-12-14).
+      $area = [Windows.Forms.Screen]::FromControl($f).WorkingArea
+      $centro = New-Object Drawing.Point(($area.Left + [int](($area.Width - $f.Width) / 2)), ($area.Top + [int](($area.Height - $f.Height) / 2)))
+      if (-not $Afuera) { $f.Location = $centro }
       $lleno.BackColor = $rojo
       $script:cerrarEn = (Get-Date).AddSeconds(7)
     }
@@ -202,7 +230,8 @@ function AnotarDemora([int]$segundos) {
   $vivos = @($todos | Where-Object {
       $_.ExecutablePath -and $_.ExecutablePath.StartsWith("$Carpeta\", [StringComparison]::OrdinalIgnoreCase)
     } | ForEach-Object { "$($_.Name) ($($_.ProcessId))" })
-  Anotar "tarda: el instalador sigue a los $segundos s; corre: $(if ($arbol) { $arbol -join ' · ' } else { 'nada' }); desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' })"
+  $carteles = try { [VentanasIridium]::De([int[]]@($ids)) } catch { "no se pudo mirar ($($_.Exception.Message))" }
+  Anotar "tarda: el instalador sigue a los $segundos s; corre: $(if ($arbol) { $arbol -join ' · ' } else { 'nada' }); desde la carpeta: $(if ($vivos) { $vivos -join ', ' } else { 'nada' }); ventanas: $(if ($carteles) { $carteles } else { 'ninguna' })"
 }
 
 # Una vuelta de la copia instalada: no hay quien escriba los pasos, se miran.

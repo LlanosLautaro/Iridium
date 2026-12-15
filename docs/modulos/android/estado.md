@@ -72,7 +72,9 @@
 - [ ] Usar el celular fuera de casa, con Tailscale (T-207, mediano, depende; cuando quieras usarlo fuera de casa: pide instalar Tailscale en la PC y el celular)
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
-- [ ] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267, chico)
+- [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
+- [ ] La maqueta de una barra abajo dentro de un proyecto: Pendientes, Chat, Ideas y Diseño (T-274, chico, sola)
+- [ ] Construir la barra de abajo de un proyecto (T-274, mediano, depende; cuando apruebes la maqueta)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
@@ -96,7 +98,7 @@
 | AN-I3 | Los avisos (T-14) | pendiente |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
-| AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | en curso (hecha y comprobada por otra IA, también el reloj; espera tu prueba, Q-505) |
+| AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
 
 ## Log de iteraciones
 ### AN-I6, el reloj de la conversación: las anteriores — 2026-12-13 (avance solo, T-267)
@@ -201,5 +203,5 @@
 - **Queda para el paso siguiente:** un proyecto por dentro (`GET /proyectos/:id`: Ahora, Te esperan, Avanzó solo) y la marca de lo que avanza solo en cada fila, junto con la app que los muestra.
 
 ## Próximo paso
-Tu prueba de la conversación y del reloj en tu celular (Q-505); con ella, AN-I6 queda hecha. Después, los avisos (T-14) y Tailscale (T-207).
+AN-I6 quedó probada (Q-505). Sigue la maqueta de la barra de abajo dentro de un proyecto (T-274: Pendientes, Chat, Ideas y Diseño), sola; después, los avisos (T-14) y Tailscale (T-207).
 **Leer antes:** `ux.md` › La conversación de un proyecto y `estado.md` › AN-I6.

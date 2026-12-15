@@ -275,6 +275,7 @@
 | D-350 | 2026-12-14 | Preguntas | PR-I6 | Lo que se aprueba se cita en «Decide:» y la tarjeta lo muestra entero | vigente |
 | D-351 | 2026-12-14 | Mascotas | Mascotas, paso 4 (UX) | Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada | vigente |
 | D-352 | 2026-12-14 | Mascotas | Mascotas, paso 5 (diseño técnico) | Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido | vigente |
+| D-353 | 2026-12-15 | Diseño | 10 | La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días | vigente |
 
 ---
 
@@ -6097,3 +6098,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Cambiar o sumar un dibujo de Iridium es cambiar un archivo, sin tocar el código, y la maqueta y la app nunca difieren. La lista de lo permitido marca también lo que no se previó.
 
 **Consecuencias:** Una prueba (`tests/mascotas.test.ts`) frena un dibujo de Iridium que no pasa el repaso. Si T-273 cambia el formato (algo tipo Live2D), cambian el interior de `<Mascota>` y lo que sirve el protocolo; la elección, los estados y las pantallas siguen.
+
+## D-353 — La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Diseño
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-495: además de lo que sacás con Quedarme con esta, Elegir o Descartar (D-343), ¿Diseño junta solo lo que no usás?
+
+**Opciones consideradas:**
+1. A) Versiones y direcciones viejas sin mirar (elegida)
+2. B) Nada solo
+3. C) Un botón «A la papelera» y nada solo
+
+**Decisión:** Opción A: las versiones guardadas y las direcciones (también las «anterior-…») que no se abrieron en 30 días van solas a la papelera, con otro mes para recuperarlas; las maquetas del índice nunca se mueven solas.
+
+**Motivo:** Limpia lo que quedó olvidado sin tocar las pantallas en uso.
+
+**Consecuencias:** Diseño tiene que recordar cuándo se abrió cada versión y dirección. Lo hace T-260 en su paso «Lo que va solo a la papelera».

@@ -1370,8 +1370,9 @@ Ronda de UX 4: con la ventana angosta (1024) y nueve frentes con preguntas, los 
 Hecho el 2026-12-13: con muchos frentes, los filtros de la Bandeja quedan en un renglón; la rueda del mouse los corre de costado, el lado con más filtros escondidos se desvanece y el elegido queda a la vista también al volver al proyecto. Es una variante de la pieza Filtros (PZ-6, «en una línea»), con su prueba en `tests/e2e/or2-bandeja.spec.ts`.
 
 ## T-267 — Avanzar en Agentes y después en Android
-Estado: en curso · Tamaño: grande · Idea: usuario · Fecha: 2026-12-13
+Estado: hecho · Tamaño: grande · Idea: usuario · Fecha: 2026-12-13
 En curso desde el 2026-12-13: Agentes y Android van primero en el Próximo paso. En Agentes, medir el evaluador ya va solo (hay 6 iteraciones con informe); en Android, el chat de un proyecto desde el celular (ver y escribirle) va solo, primero su maqueta.
+Hecho el 2026-12-15: el chat de un proyecto en el celular, con las conversaciones anteriores, anda y lo probaste (Q-505); la barra de abajo que pediste va como T-274. En Agentes, la medición del evaluador sigue en su ruta.
 
 ## T-268 — El selector del avance solo muestra el preferido
 Estado: hecho · Frente: OpenAI · Fecha: 2026-12-13 · Origen: Q-474
@@ -1400,3 +1401,11 @@ En la pasada del evaluador con el Claude de verdad (evidencia/Q-501.md), la IA d
 ## T-273 — El diseño prolijo de las mascotas de Iridium
 Estado: pendiente · Frente: Mascotas · Fecha: 2026-12-14 · Origen: Q-500
 Pediste en Q-500 que, después de la primera versión con las cuatro provisorias, el diseño cuidado de las mascotas vaya como un frente aparte, quizás con algo tipo Live2D (todavía no lo sabes). Al llegar: investigar las técnicas (Live2D, Rive, Lottie, SVG cuidado) que corran en la PC y proponerlas con opciones.
+
+## T-274 — Una barra de abajo dentro de un proyecto
+Estado: pendiente · Frente: Android · Fecha: 2026-12-15 · Origen: Q-505
+Tu nota en Q-505: la disposición de la conversación no convence. Al entrar en un proyecto, una barra abajo como la de la lista de proyectos (Ideas, Bandeja…), con sus secciones: Pendientes, Chat, Ideas y Diseño. Primero la maqueta, después construirla.
+
+## T-275 — El instalador se traba al cerrar Iridium
+Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1 no entró · Tamaño: chico
+El 2026-12-09 y el 2026-12-14, las dos veces después de «Cerrar cuando termine», el instalador silencioso siguió 15 minutos sin terminar, sin nada colgado de él ni corriendo desde la carpeta de Iridium; la versión entró después con Actualizar. Desde 1.14.3 el registro de la ventanita anota las ventanas del instalador («ventanas: …») cuando tarda: con la próxima vez que pase se ve si espera un cartel (electron-builder tiene dos sin respuesta automática: «uninstallFailed» y «decompressionFailed») y se arregla la causa.
