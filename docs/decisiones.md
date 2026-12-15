@@ -276,6 +276,7 @@
 | D-351 | 2026-12-14 | Mascotas | Mascotas, paso 4 (UX) | Las cuatro mascotas de Iridium entran como provisorias y la UX de Mascotas queda aprobada | vigente |
 | D-352 | 2026-12-14 | Mascotas | Mascotas, paso 5 (diseño técnico) | Mascotas: se muestran como imagen desde mascota://, las de Iridium salen de sus archivos de docs/diseno y el repaso va por lista de lo permitido | vigente |
 | D-353 | 2026-12-15 | Diseño | 10 | La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días | vigente |
+| D-354 | 2026-12-15 | Agentes | 10 | El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más | vigente |
 
 ---
 
@@ -6118,3 +6119,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Limpia lo que quedó olvidado sin tocar las pantallas en uso.
 
 **Consecuencias:** Diseño tiene que recordar cuándo se abrió cada versión y dirección. Lo hace T-260 en su paso «Lo que va solo a la papelera».
+
+## D-354 — El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Agentes
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-509: con siete pruebas medidas, el evaluador encontró 9 fallas antes que el usuario, no se le escapó ninguna y cuesta un quinto de la iteración, pero las pruebas del usuario fallan casi igual que antes (14 % contra 15 %) y solo una falla era de UI/UX (`modulos/agentes/medicion.md` › El resultado).
+
+**Opciones consideradas:**
+1. A) Seguir como está y volver a medir con diez pruebas más — elegida
+2. B) Sumar ya la lente de UI/UX y sus críticas a la vista — paso grande con pocos números
+3. C) Frenar el evaluador — ahorra un quinto, pero las fallas llegan al usuario
+
+**Decisión:** El evaluador aparte sigue como está (D-341, D-344, D-348). No se construyen las lentes ni sus críticas a la vista por ahora. Cuando haya diez respuestas más a pruebas con `Comprobado:`, se vuelve a medir (qué falló, de qué tipo, cuánto costó) y se le traen los números al usuario.
+
+**Motivo:** Rinde y es barato; los números de siete pruebas no alcanzan para justificar un paso grande.
+
+**Consecuencias:** La ruta de Agentes suma «Volver a medir con diez pruebas más» (depende de las respuestas); las críticas a la vista y la calibración esperan esa medición. Si la segunda medición muestra fallas de UI/UX que se repiten, se reabre la lente de UI/UX.
