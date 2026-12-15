@@ -12,7 +12,6 @@ import {
   type AppDelCatalogo,
   direccionEnCatalogo,
   direccionEnInstaladores,
-  direccionInstalador,
   direccionLatest,
   type FichaTienda,
   interpretarFicha,
@@ -234,6 +233,18 @@ export class LectorTienda {
     return v
   }
 
+  /** El último instalador de escritorio de una app pública, de su `latest.yml` en el repo de instaladores (D-338). */
+  async versionEnInstaladores(instaladores: string, id: string): Promise<VersionPublicada> {
+    const respuesta = await pedir(
+      direccionEnInstaladores(instaladores, id, 'latest.yml'),
+      'versiones',
+      this.pedirCon,
+    )
+    const v = leerLatestYml((await leerEntero(respuesta, LARGO_LATEST)).toString('utf8'))
+    if (!v) throw new Error('la app no dice bien cuál es su última versión')
+    return v
+  }
+
   /** El último APK que ofrece una app pública, de su `android.json` en el repo de instaladores (D-338). */
   async android(instaladores: string, id: string): Promise<AndroidPublicado> {
     const respuesta = await pedir(
@@ -252,7 +263,8 @@ export class LectorTienda {
    * nada o si se cancela con `senal`; en esos casos borra lo bajado. `alAvanzar` recibe los bytes bajados.
    */
   async bajarInstalador(
-    versiones: string,
+    /** De dónde: `direccionInstalador` (versión 1 de la ficha) o `direccionEnInstaladores` (versión 2). */
+    url: string,
     v: VersionPublicada,
     destino: string,
     alAvanzar: (bajado: number) => void,
@@ -274,13 +286,7 @@ export class LectorTienda {
     let bien = false
     let soltar = () => {}
     try {
-      const respuesta = await pedir(
-        direccionInstalador(versiones, v.archivo),
-        'versiones',
-        this.pedirCon,
-        {},
-        corte,
-      )
+      const respuesta = await pedir(url, 'versiones', this.pedirCon, {}, corte)
       const dice = Number(respuesta.headers.get('content-length') ?? '')
       if (Number.isFinite(dice) && dice > tope)
         throw new Error('el instalador pesa más de lo que dice su versión')
@@ -400,4 +406,55 @@ export function correrInstalador(ruta: string): Promise<void> {
       (e) => (e ? fallar(new Error('Windows no dejó correr el instalador')) : resolver()),
     )
   })
+}
+
+/**
+ * La versión de cada app instalada, de su `.exe` (el `ProductVersion` que escribe electron-builder con la versión de la
+ * app): una sola llamada a PowerShell para todas, sin ventana. La que no está o no la dice, no va en el resultado.
+ */
+export function versionesDeLosExe(exes: readonly string[]): Promise<Map<string, string>> {
+  if (!exes.length) return Promise.resolve(new Map())
+  const powershell = join(
+    process.env.SystemRoot ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  )
+  return new Promise((resolver) => {
+    execFile(
+      powershell,
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-ExecutionPolicy',
+        'Bypass',
+        '-Command',
+        '[Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:IRIDIUM_EXES -split "`n" | ForEach-Object { if ($_ -and (Test-Path -LiteralPath $_)) { $v = (Get-Item -LiteralPath $_).VersionInfo.ProductVersion; if ($v) { "$_`t$v" } } }',
+      ],
+      { env: { ...process.env, IRIDIUM_EXES: exes.join('\n') }, windowsHide: true, timeout: 20_000 },
+      (e, salida) => {
+        const r = new Map<string, string>()
+        if (!e)
+          for (const linea of String(salida).split(/\r?\n/)) {
+            const [exe, v] = linea.split('\t')
+            if (exe && v && exes.includes(exe)) r.set(exe, v.trim())
+          }
+        resolver(r)
+      },
+    )
+  })
+}
+
+/**
+ * Si la app de ese `.exe` está abierta: Windows tiene su `.exe` trabado y no deja abrirlo para escribir (como lo mira la
+ * receta `actualizacion-en-esta-pc.md`). Si no está, no está abierta.
+ */
+export async function estaAbierta(exe: string): Promise<boolean> {
+  try {
+    await (await open(exe, 'r+')).close()
+    return false
+  } catch (e) {
+    return (e as { code?: string }).code === 'EBUSY'
+  }
 }

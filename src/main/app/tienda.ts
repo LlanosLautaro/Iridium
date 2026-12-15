@@ -16,7 +16,9 @@ import { idDeProyecto, PAQUETE_IRIDIUM } from '../core/celular'
 import {
   type AppDelCatalogo,
   type AppDelIndice,
+  direccionEnInstaladores,
   direccionInstalador,
+  esMayor,
   type FichaTienda,
   instaladaDeLaFicha,
   paginaEnInstaladores,
@@ -34,6 +36,26 @@ export type AppEnLaTienda = AppDelCatalogo & {
   instalada: boolean
   /** Si la armas en esta PC: tiene su carpeta de versiones de la receta (`%LOCALAPPDATA%\<carpeta>-versiones`). */
   enEstaPC: boolean
+  /** Instalada con una versión más vieja que la publicada (solo las públicas de la versión 2): Actualizar. */
+  versionNueva: boolean
+}
+
+/** La versión de cada `.exe` instalado (`versionesDeLosExe`; las pruebas pasan otra). */
+export type VersionesDeLosExe = (exes: readonly string[]) => Promise<Map<string, string>>
+
+/** El `.exe` instalado de una app, si está. */
+const exeInstalado = (f: FichaTienda | AppDelIndice, localAppData: string) => {
+  const instalada = instaladaDeLaFicha(f)
+  return instalada ? join(localAppData, ...partesDeLaInstalada(instalada)) : null
+}
+
+/**
+ * Si la versión publicada de escritorio es mayor que la instalada (D-338 › Ponerse al día): la de la ficha versión 2
+ * (`ultima.escritorio`) contra la del `.exe`. Sin saber la instalada, no.
+ */
+function hayVersionNueva(f: FichaTienda | AppDelIndice, instalada: string | undefined): boolean {
+  if (f.version !== 2 || !f.ultima.escritorio || !instalada) return false
+  return esMayor(f.ultima.escritorio, instalada)
 }
 
 /** Si la app de escritorio de una ficha está instalada y si la armas en esta PC (sin escritorio, ninguna). */
@@ -65,21 +87,31 @@ export async function verTienda(
   lector: LectorTienda,
   localAppData: string,
   existe: (ruta: string) => boolean = existsSync,
+  versionesDe: VersionesDeLosExe = async () => new Map(),
 ): Promise<TiendaVista> {
   const visto = await lector.catalogo()
-  return {
-    ...visto,
-    apps: visto.apps.map((a) => ({
-      ...a,
-      ...(a.tipo === 'app' ? enEstaPCDe(a.app, localAppData, existe) : { instalada: false, enEstaPC: false }),
-    })),
-  }
+  const apps = visto.apps.map((a) =>
+    a.tipo === 'app'
+      ? { ...a, ...enEstaPCDe(a.app, localAppData, existe), versionNueva: false }
+      : { ...a, instalada: false, enEstaPC: false, versionNueva: false },
+  )
+  // La versión de las instaladas que son públicas con escritorio (no las que armas acá: esas se ponen al día solas).
+  const aMirar = apps.flatMap((a) =>
+    a.tipo === 'app' && a.instalada && !a.enEstaPC && a.app.version === 2 && a.app.ultima.escritorio
+      ? [{ a, exe: exeInstalado(a.app, localAppData) ?? '' }]
+      : [],
+  )
+  const versiones = aMirar.length ? await versionesDe(aMirar.map((x) => x.exe)).catch(() => new Map()) : null
+  for (const { a, exe } of aMirar)
+    if (a.tipo === 'app') a.versionNueva = hayVersionNueva(a.app, versiones?.get(exe))
+  return { ...visto, apps }
 }
 
 /**
  * La ficha abierta: la ficha entera y su última versión. Sin la versión (la app no tiene versiones públicas, sin
- * internet), la ficha igual se ve, con el motivo; Instalar no está. Una app de Android pública (versión 2) dice su
- * último APK, de su `android.json`; el escritorio de la versión 2 todavía no se publica (T-237).
+ * internet), la ficha igual se ve, con el motivo; Instalar no está. Una app pública (versión 2) dice su último
+ * instalador de escritorio, del `latest.yml` de su versión en el repo de instaladores; si es solo de Android, su último
+ * APK, de su `android.json`.
  */
 export async function verFicha(
   lector: LectorTienda,
@@ -88,8 +120,8 @@ export async function verFicha(
   const ficha = await lector.ficha(id)
   try {
     if (ficha.version === 1) return { ficha, version: await lector.version(ficha.versiones) }
-    if (!ficha.android)
-      return { ficha, version: null, motivo: 'esta Iridium todavía no instala su versión de escritorio' }
+    if (ficha.escritorio)
+      return { ficha, version: await lector.versionEnInstaladores(ficha.instaladores, ficha.id) }
     const a = await lector.android(ficha.instaladores, ficha.id)
     return { ficha, version: { version: a.version, archivo: a.archivo, sha512: '', tamano: a.bytes } }
   } catch (e) {
@@ -98,9 +130,14 @@ export async function verFicha(
 }
 
 /** La lista para la ventana (`compartido/tienda.ts`): la última publicada primero; las de una Iridium más nueva, al final. */
-export async function leerTiendaVista(lector: LectorTienda, localAppData: string): Promise<LecturaTienda> {
+export async function leerTiendaVista(
+  lector: LectorTienda,
+  localAppData: string,
+  versionesDe?: VersionesDeLosExe,
+  existe: (ruta: string) => boolean = existsSync,
+): Promise<LecturaTienda> {
   try {
-    const t = await verTienda(lector, localAppData)
+    const t = await verTienda(lector, localAppData, existe, versionesDe)
     const apps: AppTienda[] = t.apps
       .map((a): AppTienda & { publicadaEl: string } =>
         a.tipo === 'app'
@@ -109,7 +146,13 @@ export async function leerTiendaVista(lector: LectorTienda, localAppData: string
               nombre: a.app.nombre,
               descripcion: a.app.descripcion,
               icono: a.app.icono ?? null,
-              estado: a.enEstaPC ? 'en-esta-pc' : a.instalada ? 'instalada' : null,
+              estado: a.enEstaPC
+                ? 'en-esta-pc'
+                : a.versionNueva
+                  ? 'version-nueva'
+                  : a.instalada
+                    ? 'instalada'
+                    : null,
               ...(paqueteDe(a.app) ? { android: true } : {}),
               publicadaEl: a.app.publicadaEl,
             }
@@ -142,9 +185,24 @@ export async function leerFichaVista(
   id: string,
   localAppData: string,
   existe: (ruta: string) => boolean = existsSync,
+  versionesDe: VersionesDeLosExe = async () => new Map(),
 ): Promise<FichaTiendaVista> {
   try {
     const { ficha, version, motivo } = await verFicha(lector, id)
+    const aca = enEstaPCDe(ficha, localAppData, existe)
+    const exe = exeInstalado(ficha, localAppData)
+    // La instalada, si es pública con escritorio y no la armas acá: con una versión más vieja, Actualizar.
+    const instaladaVersion =
+      aca.instalada && !aca.enEstaPC && ficha.version === 2 && exe
+        ? (await versionesDe([exe]).catch(() => new Map<string, string>())).get(exe)
+        : undefined
+    const publicada = version?.version ?? (ficha.version === 2 ? ficha.ultima.escritorio : undefined)
+    const actualizar =
+      !!instaladaVersion &&
+      !!publicada &&
+      ficha.version === 2 &&
+      !!ficha.escritorio &&
+      esMayor(publicada, instaladaVersion)
     return {
       tipo: 'ok',
       id: ficha.id,
@@ -158,9 +216,11 @@ export async function leerFichaVista(
           ? `https://github.com/${ficha.versiones}/releases`
           : paginaEnInstaladores(ficha.instaladores, ficha.id),
       ...(paqueteDe(ficha) ? { android: true } : {}),
+      ...(ficha.version === 2 && ficha.escritorio ? { escritorio: true } : {}),
       cambios: ficha.cambios,
       capturas: ficha.capturas,
-      ...enEstaPCDe(ficha, localAppData, existe),
+      ...aca,
+      ...(actualizar && instaladaVersion ? { actualizar: { instalada: instaladaVersion } } : {}),
       version: version
         ? {
             numero: version.version,
@@ -187,6 +247,10 @@ export interface ParaInstalar {
   /** Corre el instalador y espera a que termine. */
   correr: (ruta: string) => Promise<void>
   existe?: (ruta: string) => boolean
+  /** Si la app de ese `.exe` está abierta (`estaAbierta`); sin él, nunca. */
+  abierta?: (exe: string) => Promise<boolean>
+  /** La versión de los `.exe` instalados (`versionesDeLosExe`): Actualizar y la lista con «Versión nueva». */
+  versionesDe?: VersionesDeLosExe
   /** En qué va (el evento `tienda:instalando`). */
   avisar: (e: InstalandoTienda) => void
   /** Cancelar mientras baja (o cerrar Iridium). */
@@ -195,9 +259,11 @@ export interface ParaInstalar {
 
 class HuellaDistinta extends Error {}
 class NoQuedo extends Error {}
+class Abierta extends Error {}
 
 /** El texto del error de Instalar, como lo dice la ficha (`modulos/tienda/ux.md` › La ficha de una app › Error). */
 function motivoDeInstalar(e: unknown, publica: string): string {
+  if (e instanceof Abierta) return `Cierra ${e.message} para actualizarla`
   if (e instanceof HuellaDistinta) return `El instalador no es el que publicó ${publica}: no se instaló`
   if (e instanceof NoQuedo)
     return 'No se instaló: Windows o un antivirus la frenó. Si tienes Smart App Control prendido, Windows no deja instalar apps sin firma'
@@ -225,18 +291,30 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
     p.avisar({ id, estado: 'bajando', porcentaje: null })
     const ficha = await p.lector.ficha(id)
     publica = ficha.publica
-    // La versión 2 baja del repo de instaladores: su escritorio llega con lo que sigue de T-237; Android no se instala
-    // en la PC.
-    if (ficha.version !== 1) throw new Error('esta app no se instala en la PC')
+    // La versión 1 baja del repo de versiones de la app; la 2, del repo de instaladores (D-338). Una app solo de
+    // Android no se instala en la PC.
+    const instalada = instaladaDeLaFicha(ficha)
+    if (!instalada) throw new Error('esta app no se instala en la PC')
+    const exe = join(p.localAppData, ...partesDeLaInstalada(instalada))
+    // Actualizar instala encima: con la app abierta, Windows tiene su `.exe` trabado (D-338 › Ponerse al día).
+    if (existe(exe) && (await (p.abierta ?? (async () => false))(exe))) throw new Abierta(ficha.nombre)
+    const ultimaVersion = () =>
+      ficha.version === 1
+        ? p.lector.version(ficha.versiones)
+        : p.lector.versionEnInstaladores(ficha.instaladores, ficha.id)
+    const direccion = (archivo: string) =>
+      ficha.version === 1
+        ? direccionInstalador(ficha.versiones, archivo)
+        : direccionEnInstaladores(ficha.instaladores, ficha.id, archivo)
     for (let intento = 0; ; intento++) {
-      const v = await p.lector.version(ficha.versiones)
+      const v = await ultimaVersion()
       await rm(carpeta, { recursive: true, force: true })
       await mkdir(carpeta, { recursive: true })
       const destino = join(carpeta, v.archivo)
       let ultimo: number | null = null
       p.avisar({ id, estado: 'bajando', porcentaje: porcentajeBajado(0, v.tamano) })
       const huella = await p.lector.bajarInstalador(
-        ficha.versiones,
+        direccion(v.archivo),
         v,
         destino,
         (bajado) => {
@@ -255,14 +333,18 @@ export async function instalar(p: ParaInstalar, id: string): Promise<InstalandoT
         throw new HuellaDistinta()
       }
       if (p.senal.aborted) return fin({ id, estado: 'cancelada' })
-      await p.marcar(destino, direccionInstalador(ficha.versiones, v.archivo))
+      await p.marcar(destino, direccion(v.archivo))
       p.avisar({ id, estado: 'instalando' })
       let fallo: unknown = null
       await p.correr(destino).catch((e: unknown) => {
         fallo = e
       })
-      if (!existe(join(p.localAppData, ...partesDeLaInstalada(ficha.instalada))))
-        throw new NoQuedo(String(fallo ?? ''))
+      if (!existe(exe)) throw new NoQuedo(String(fallo ?? ''))
+      // Al actualizar, el `.exe` ya estaba: tiene que haber quedado la versión nueva.
+      if (ficha.version === 2 && p.versionesDe) {
+        const ahora = (await p.versionesDe([exe]).catch(() => new Map<string, string>())).get(exe)
+        if (ahora && esMayor(v.version, ahora)) throw new NoQuedo(String(fallo ?? ''))
+      }
       return fin({ id, estado: 'instalada' })
     }
   } catch (e) {

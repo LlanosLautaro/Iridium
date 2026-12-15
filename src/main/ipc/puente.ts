@@ -2401,7 +2401,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.hayTienda, () => s.tienda !== null)
   ipcMain.handle(CANALES.tienda, async () => {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
-    const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData)
+    const r = await leerTiendaVista(s.tienda.lector, s.tienda.localAppData, s.tienda.versionesDe)
     if (r.tipo === 'ok') appsTienda = new Map(r.apps.map((a) => [a.id, a.icono]))
     else s.registro.escribir(`No se pudo ver la Tienda: ${r.motivo}`)
     // Vacía: al dueño se le dice dónde se publica la primera.
@@ -2411,7 +2411,13 @@ export function registrarPuente(s: Servicios): Puente {
   })
   ipcMain.handle(CANALES.fichaTienda, async (_, id: unknown) => {
     if (!s.tienda) return { tipo: 'error', motivo: 'esta Iridium no tiene Tienda' }
-    const r = await leerFichaVista(s.tienda.lector, appDeLaTienda(id), s.tienda.localAppData)
+    const r = await leerFichaVista(
+      s.tienda.lector,
+      appDeLaTienda(id),
+      s.tienda.localAppData,
+      undefined,
+      s.tienda.versionesDe,
+    )
     if (r.tipo === 'ok') {
       fichasTienda.set(r.id, { versiones: r.versiones, pagina: r.pagina })
       if (await cuentaDuena(s.tienda.publicar)) return { ...r, puedeSacar: true }
@@ -2571,10 +2577,12 @@ export function registrarPuente(s: Servicios): Puente {
     const idApp = appDeLaTienda(id)
     const vista = fichasTienda.get(idApp)
     if (!vista || !s.tienda || !(await cuentaDuena(conTienda()))) return null
-    const paquete = vista.versiones ? null : paqueteDe(await s.tienda.lector.ficha(idApp))
+    const ficha = vista.versiones ? null : await s.tienda.lector.ficha(idApp)
+    const paquete = ficha ? paqueteDe(ficha) : null
+    const carpeta = ficha ? (instaladaDeLaFicha(ficha)?.carpeta ?? null) : null
     const lista = ultimaLista ?? (await listar())
     const rutas = lista.tipo === 'lista' ? lista.proyectos.filter((x) => !x.archivado).map((x) => x.ruta) : []
-    return proyectoDeLaApp(rutas, { versiones: vista.versiones, paquete }, apks)
+    return proyectoDeLaApp(rutas, { versiones: vista.versiones, paquete, carpeta }, apks)
   })
   ipcMain.handle(CANALES.verDondeSePublica, async (_, id: unknown) => {
     const pagina = fichasTienda.get(appDeLaTienda(id))?.pagina

@@ -1,7 +1,7 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-15
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
 **Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/instaladores-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (lo público, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
-| 8. Calidad | en curso (espera tu prueba con la primera app, Q-466) | este archivo |
+| 7. Construcción | en curso (lo público de escritorio hecho el 2026-12-15; falta Mandar al celular, T-237; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
+| 8. Calidad | en curso (espera tu prueba con la primera app pública, Q-512) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, lo público de escritorio** (avance solo, T-237): una app de escritorio que se arma en esta PC ya no necesita publicar sus versiones en GitHub. En Ajustes › Este proyecto dice «Privada…» con **Hacer pública**: la vista previa repasa el instalador que ya armó esta PC (sin bajar nada) y, si el proyecto también tiene app de Android, su APK; Hacer pública sube los dos al repo de instaladores con la ficha 2. Si armás una versión nueva, el bloque dice «armaste la …» y **Poner al día** la sube. En otra PC, la Tienda la instala desde ahí y, cuando sale una nueva, dice «Versión nueva» y ofrece **Actualizar** (si la app está abierta, pide cerrarla). Otra IA lo comprobó todo (`evidencia/T-237.md`, 10 de 10); tu prueba con tu cuenta, en Q-512, que reemplaza a Q-466. Sigue Mandar al celular, sola.
 **2026-12-14, la app del celular de Iridium, pública** (Q-503): la hiciste pública con tu cuenta, aparece en la Tienda «Para el celular» y su página de GitHub deja bajar el APK sin iniciar sesión. T-257 quedó hecho. Sigue lo público de escritorio (T-237), solo.
 **Abierto el 2026-12-04 (D-272)** con T-182: un lugar público donde cada proyecto hecho con Iridium publica su app (su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Empieza por la propuesta.
 
@@ -77,7 +78,7 @@
 - [x] La sección Tienda para ver: la lista, la ficha y las capturas, sin internet con lo recordado, con sus pruebas (T-182, D-312)
 - [x] Instalar desde la ficha: bajar, comprobar la huella, la marca de internet, correrlo y Abrir, con sus pruebas (T-182, D-312, mediano, sola)
 - [x] Publicar y Sacar en Ajustes › Este proyecto, con la vista previa y el repaso, y «La armas en esta PC» en la lista (T-182, D-312, grande, sola)
-- [ ] Probar Publicar con tu primera app de verdad (T-182, Q-466, chico)
+- [-] Probar Publicar con tu primera app de verdad (la reemplaza Q-512: ya no se publica desde el repo de versiones de cada app)
 - [x] Las capturas desde una maqueta de Diseño, Poner al día desde el `…` de la ficha y la línea para el dueño en la Tienda vacía (T-182, D-312, mediano, sola)
 - [x] El repaso también en el script de publicar de cada app: la receta de la biblioteca y su novedad (T-182, D-304, mediano, sola)
 - [x] La sección Android: las apps de Android de tus proyectos, archivadas en esta PC (T-252, D-334)
@@ -86,9 +87,10 @@
 - [x] Lo público de Android: la ficha 2, el repo de instaladores, el repaso de un APK, Hacer pública y Volver a privada, y la app en la Tienda de otra PC «para el celular» (T-237, T-257, D-338, D-345)
 - [x] Que el proyecto de Iridium deje el APK de su app del celular donde la Tienda lo lee (T-257)
 - [x] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503)
-- [ ] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, Instalar y Actualizar en otra PC desde el repo de instaladores, y Mandar al celular una app de Android de la Tienda; al terminar, poner al día las casillas de Q-466 (T-237, D-338, grande, sola)
-- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, depende; cuando esté construido lo público de escritorio)
-- [ ] Probar publicar una app pública y bajarla desde otra PC (T-237, chico, depende; después de tu primera publicación, Q-466)
+- [x] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, e Instalar y Actualizar en otra PC desde el repo de instaladores (T-237, D-338)
+- [ ] Mandar al celular una app de Android de la Tienda: la PC la baja, comprueba su huella y la ofrece en Apps, con sus versiones nuevas; Dejar de mandar (T-237, D-338, mediano, sola)
+- [ ] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339, chico, sola)
+- [ ] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512, chico)
 
 
 ## Cambios requeridos en documentos generales
@@ -107,8 +109,23 @@
 |---|---|---|
 
 ## Log de iteraciones
+- 2026-12-15 — **Lo público de escritorio, sin Mandar al celular** (T-237, D-338, avance solo). Criterios de aceptación (escritos al terminar de construir y antes de la comprobación: esta vez no se escribieron antes, como pide la regla):
+  1. En Ajustes › Este proyecto de una app de escritorio que se arma en esta PC (su carpeta de versiones con `lista.json`), «En la tienda» dice «Privada: <App> <versión> está solo en esta PC y tu celular» con **Hacer pública**.
+  2. Si la app de escritorio no se arma en esta PC (sin `lista.json`), el bloque dice que tiene que armarse en esta PC y ofrece **Pedir a la IA que lo prepare**.
+  3. **Hacer pública** abre la vista previa con la versión que armó esta PC, sin bajar nada; el repaso mira ese instalador («El instalador <versión>» y lo que encontró) y, si el repo de instaladores no existe, dice que se crea.
+  4. Al tocar **Hacer pública**: el aviso «<App> es pública»; el bloque dice «Pública desde el … · versión <versión>»; en el repo de instaladores quedan el instalador y su `latest.yml`; la ficha del catálogo es la versión 2, con su app de escritorio.
+  5. Si esta PC arma una versión más nueva, el bloque dice «armaste la <versión>»; **Poner al día** la sube y en el repo de instaladores queda solo el instalador nuevo.
+  6. Un proyecto con app de escritorio y de Android: la vista previa dice «También para el celular (<versión>)», el repaso tiene una línea para el instalador y otra para el APK, y Hacer pública sube los dos a la misma ficha.
+  7. **Volver a privada**, con su confirmación, saca la app del catálogo y borra lo subido.
+  8. En otra PC, la ficha de una app pública de escritorio tiene **Instalar**; instala y queda «Instalada» con **Abrir**.
+  9. En otra PC, cuando sale una versión nueva: la lista dice «Versión nueva» y la ficha «Tienes la <versión>» con **Actualizar**; Actualizar instala la nueva y queda «Instalada».
+  10. Con la app abierta, Actualizar no corre el instalador y dice «Cierra <App> para actualizarla».
+  11. *(tu ojo)* Se entiende qué es privada y qué es pública, y Actualizar.
+  12. *(tu mundo)* Con tu cuenta de GitHub: hacer pública tu primera app de escritorio de verdad y bajarla desde otra PC.
+
+  Lo hecho: Hacer pública sube el instalador de la carpeta de versiones de esta PC (y el APK, si lo hay) con su `latest.yml` al repo de instaladores y escribe la ficha 2; Publicar con la ficha 1 ya no se ofrece (no había ninguna publicada). En otra PC, Instalar y Actualizar bajan de ahí; la versión instalada se lee del `.exe` y la app abierta, por su `.exe` trabado. De paso: el foco de la vista previa a veces no llegaba al nombre, y los botones de los avisos de la Tienda se estiraban a lo ancho. Pruebas: `tests/tienda/publicar-tienda.test.ts` (20, con escritorio y Android en una ficha y otra PC que instala y actualiza) y `tests/e2e/tienda.spec.ts` (14). Comprobado por otra IA: `evidencia/T-237.md` (10 de 10; los dos tuyos, en Q-512, que reemplaza a Q-466). `pnpm test` pasa salvo las lentas de siempre, que solas pasan, y `t128`.
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-Lo público de escritorio (T-237, D-338), que va solo: `diseno-tecnico.md` › Lo público. Aparte, espera tu prueba con tu cuenta: Publicar con tu primera app de escritorio (Q-466).
-**Leer antes:** `diseno-tecnico.md` › Lo público y su nota «Construido en dos partes».
+Mandar al celular una app de Android de la Tienda (T-237, D-338), que va sola: `diseno-tecnico.md` › En la Iridium de otra PC › Android. Aparte, espera tu prueba con tu cuenta: hacer pública tu primera app de escritorio (Q-512).
+**Leer antes:** `diseno-tecnico.md` › En la Iridium de otra PC y su nota «La segunda parte, de escritorio».

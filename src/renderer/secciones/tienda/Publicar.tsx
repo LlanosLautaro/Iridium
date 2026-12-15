@@ -114,7 +114,7 @@ export function CuadroSacar({
         </h2>
         <p id="sacar-tienda-d">
           {aPrivada
-            ? 'Deja de verse en todas las Iridium en unos minutos y su APK se borra del repo de instaladores. Quien ya la instaló la conserva, pero deja de ponerse al día. En esta PC y tu celular sigue como antes.'
+            ? 'Deja de verse en todas las Iridium en unos minutos y lo que subiste se borra del repo de instaladores. Quien ya la instaló la conserva, pero deja de ponerse al día. En esta PC y tu celular sigue como antes.'
             : 'Deja de verse en todas las Iridium en unos minutos. Quien ya la instaló la conserva; sus versiones siguen en su repo.'}
         </p>
         {error && (
@@ -176,7 +176,7 @@ export function EnLaTiendaAjuste() {
     return (
       <Ajuste
         titulo="En la tienda"
-        detalle={`Para estar en la tienda, ${estado.nombre} tiene que publicar sus versiones en un repo público (como Iridium). Su IA lo puede preparar.`}
+        detalle={`Para hacerla pública, ${estado.nombre} tiene que armarse en esta PC con su instalador. Su IA lo puede preparar.`}
         clase="en-la-tienda"
       >
         <button
@@ -186,7 +186,7 @@ export function EnLaTiendaAjuste() {
             citar(ruta, {
               clave: 'tienda:preparar',
               tipo: 'Preparar',
-              nombre: 'Publicar sus versiones',
+              nombre: 'Armarse en esta PC',
               texto: pedidoParaPreparar(estado.nombre),
             })
             cerrarAjustes()
@@ -199,7 +199,7 @@ export function EnLaTiendaAjuste() {
   const nombre = estado.nombre
   return (
     <>
-      {estado.tipo === 'android-privada' ? (
+      {estado.tipo === 'privada' ? (
         <Ajuste
           titulo="En la tienda"
           detalle={`Privada: ${nombre} ${estado.version} está solo en esta PC y tu celular`}
@@ -209,7 +209,7 @@ export function EnLaTiendaAjuste() {
             Hacer pública
           </button>
         </Ajuste>
-      ) : estado.tipo === 'android-publica' ? (
+      ) : (
         <Ajuste
           titulo="En la tienda"
           detalle={`Pública desde el ${diaEnPalabras(estado.publicadaEl, new Date())} · versión ${estado.version}${estado.armaste ? ` · armaste la ${estado.armaste}` : ''}`}
@@ -224,31 +224,6 @@ export function EnLaTiendaAjuste() {
             </button>
           </span>
         </Ajuste>
-      ) : estado.tipo === 'sin-publicar' ? (
-        <Ajuste
-          titulo="En la tienda"
-          detalle={`Que otras personas con Iridium vean ${nombre} y la instalen`}
-          clase="en-la-tienda"
-        >
-          <button type="button" className="boton secundario" onClick={() => setPublicando(true)}>
-            Publicar en la tienda
-          </button>
-        </Ajuste>
-      ) : (
-        <Ajuste
-          titulo="En la tienda"
-          detalle={`Publicada el ${diaEnPalabras(estado.publicadaEl, new Date())} · la ven todas las Iridium`}
-          clase="en-la-tienda"
-        >
-          <span className="acciones-en-tienda">
-            <button type="button" className="boton secundario" onClick={() => setPublicando(true)}>
-              Poner al día
-            </button>
-            <button type="button" className="boton sin-fondo" onClick={() => setSacando(true)}>
-              Sacar de la tienda
-            </button>
-          </span>
-        </Ajuste>
       )}
       {publicando && (
         <VentanaPublicar
@@ -260,11 +235,11 @@ export function EnLaTiendaAjuste() {
           }}
         />
       )}
-      {sacando && (estado.tipo === 'publicada' || estado.tipo === 'android-publica') && (
+      {sacando && estado.tipo === 'publica' && (
         <CuadroSacar
           id={estado.id}
           nombre={nombre}
-          aPrivada={estado.tipo === 'android-publica'}
+          aPrivada
           cerrar={() => setSacando(false)}
           listo={() => {
             setSacando(false)
@@ -412,11 +387,15 @@ function VentanaPublicar({
         repasar('ficha')
         repasar('instalador')
         repasar('capturas')
-        requestAnimationFrame(() => primerCampo.current?.focus())
       })
       .catch((e: unknown) => setVista({ tipo: 'error', motivo: motivoDe(e) }))
   }, [ruta, repasar])
   useEffect(abrir, [abrir])
+  // El foco va al nombre cuando la vista previa ya está en pantalla (con un temporizador, a veces llegaba antes).
+  const vistaLista = vista?.tipo === 'ok'
+  useEffect(() => {
+    if (vistaLista) primerCampo.current?.focus()
+  }, [vistaLista])
   useEffect(
     () =>
       window.iridium.alRepasarTienda((e) => {
@@ -488,7 +467,7 @@ function VentanaPublicar({
   const razon = repasando
     ? 'Esperando el repaso…'
     : frena
-      ? 'Algo frena: hace falta sacarlo y publicar una versión nueva de la app'
+      ? 'Algo frena: hace falta sacarlo y armar una versión nueva de la app'
       : instaladorNoPudo
         ? `No se pudo repasar ${queSeRepasa}`
         : vacio
@@ -503,11 +482,7 @@ function VentanaPublicar({
       await window.iridium.guardarFichaTienda(ruta, datos).catch(() => undefined)
       const r = await window.iridium.publicarTienda(ruta, datos)
       if (r.tipo === 'ok') {
-        avisar(
-          vista.id,
-          datos.nombre,
-          vista.android ? `${datos.nombre} es pública` : `${datos.nombre} está en la tienda`,
-        )
+        avisar(vista.id, datos.nombre, `${datos.nombre} es pública`)
         publicada()
       } else setError(r.motivo)
     } catch (e) {
@@ -519,9 +494,9 @@ function VentanaPublicar({
 
   const titulo =
     vista?.tipo === 'ok'
-      ? vista.android && !vista.yaPublicada
-        ? `Hacer pública ${datos.nombre || 'la app'}`
-        : `${vista.yaPublicada ? 'Poner al día' : 'Publicar'} ${datos.nombre || 'la app'} en la tienda`
+      ? vista.yaPublicada
+        ? `Poner al día ${datos.nombre || 'la app'} en la tienda`
+        : `Hacer pública ${datos.nombre || 'la app'}`
       : 'Publicar en la tienda'
 
   let cuerpo: ReactNode
@@ -552,9 +527,9 @@ function VentanaPublicar({
         <div className="recuadro aviso" role="note">
           <Icono nombre="info" />
           <div className="cuerpo-recuadro">
-            <strong>Para estar en la tienda, {vista.nombre} tiene que publicar sus versiones</strong>
+            <strong>Para hacerla pública, {vista.nombre} tiene que armarse en esta PC</strong>
             <span>
-              En un repo público de GitHub, como Iridium ({vista.motivo.toLowerCase()}). Su IA lo puede
+              Con su instalador, como se pone al día sola ({vista.motivo.toLowerCase()}). Su IA lo puede
               preparar.
             </span>
             <button
@@ -564,7 +539,7 @@ function VentanaPublicar({
                 citar(ruta, {
                   clave: 'tienda:preparar',
                   tipo: 'Preparar',
-                  nombre: 'Publicar sus versiones',
+                  nombre: 'Armarse en esta PC',
                   texto: pedidoParaPreparar(vista.nombre),
                 })
                 cerrar()
@@ -744,6 +719,9 @@ function VentanaPublicar({
                         Instalar
                       </button>
                     )}
+                    {vista.conAndroid && (
+                      <span className="senal">También para el celular ({vista.conAndroid})</span>
+                    )}
                   </div>
                 }
                 tira={
@@ -779,7 +757,7 @@ function VentanaPublicar({
                 <span />
               </div>
             ) : (
-              lineas[parte]?.map((l) => <LineaRepaso key={l.clave} l={l} />)
+              lineas[parte]?.map((l) => <LineaRepaso key={`${l.clave}:${l.titulo}`} l={l} />)
             ),
           )}
           <p className="no-ve">
@@ -849,10 +827,8 @@ function VentanaPublicar({
             </button>
             {citado && <span className="razon">Quedó citado en la conversación del proyecto.</span>}
             <span className="derecha">
-              {!razon && (vista.catalogoNuevo || vista.android?.instaladoresNuevo) && (
-                <span className="razon">
-                  {reposNuevos(vista.catalogoNuevo, vista.android?.instaladoresNuevo ?? null)}
-                </span>
+              {!razon && (vista.catalogoNuevo || vista.instaladoresNuevo) && (
+                <span className="razon">{reposNuevos(vista.catalogoNuevo, vista.instaladoresNuevo)}</span>
               )}
               {razon && !publicando && <span className="razon">{razon}</span>}
               {publicando && (
@@ -870,7 +846,7 @@ function VentanaPublicar({
                 title={razon ?? undefined}
                 onClick={() => void publicar()}
               >
-                {vista.yaPublicada ? 'Poner al día' : vista.android ? 'Hacer pública' : 'Publicar'}
+                {vista.yaPublicada ? 'Poner al día' : 'Hacer pública'}
               </button>
             </span>
           </footer>

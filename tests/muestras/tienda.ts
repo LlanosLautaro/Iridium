@@ -3,7 +3,7 @@
 // instalador de muestra de Alfa (un JSON que dice qué `.exe` deja, `src/main/infra/tienda-muestra.ts`). La usan las
 // pruebas de la lectura y las de la app abierta.
 import { createHash } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { armarIndice } from '../../src/main/core/tienda'
@@ -148,12 +148,13 @@ export async function catalogoConGit(carpeta: string): Promise<void> {
 }
 
 /**
- * Gamma, un proyecto con una app de escritorio que publica sus versiones en `muestra/gamma-versiones`, y su versión
- * 2.0.0. `repaso`: lo que encuentra el repaso de muestra en su instalador (`limpio`, `frena` o `terceros`).
+ * Gamma, un proyecto con una app de escritorio que se arma en esta PC con la receta (D-338): su versión 2.0.0 lista en
+ * `<local>\gamma-versiones`. `local` hace de `%LOCALAPPDATA%`. `repaso`: lo que encuentra el repaso de muestra en su
+ * instalador (`limpio`, `frena` o `terceros`).
  */
 export async function armarGamma(
   raiz: string,
-  muestra: string,
+  local: string,
   repaso: 'limpio' | 'frena' | 'terceros' = 'limpio',
 ): Promise<string> {
   const ruta = join(raiz, 'Gamma')
@@ -172,28 +173,66 @@ export async function armarGamma(
   )
   await writeFile(join(ruta, 'docs', 'scripts.md'), SCRIPTS_ESCRITORIO)
   await writeFile(join(ruta, 'package.json'), JSON.stringify({ name: 'gamma', version: '2.0.0' }))
-  await writeFile(
-    join(ruta, 'electron-builder.yml'),
-    'appId: com.muestra.gamma\nproductName: Gamma\npublish:\n  provider: github\n  owner: muestra\n  repo: gamma-versiones\n',
-  )
-  await versionDeGamma(muestra, '2.0.0', repaso)
+  await writeFile(join(ruta, 'electron-builder.yml'), 'appId: com.muestra.gamma\nproductName: Gamma\n')
+  await versionDeGamma(local, '2.0.0', repaso)
   return ruta
 }
 
-/** Publica (en la muestra) otra versión de Gamma, con lo que encuentra su repaso. */
+/**
+ * Arma (en esta PC de muestra) otra versión de Gamma, como la receta: su instalador y `lista.json` en
+ * `<local>\gamma-versiones`, con lo que encuentra su repaso.
+ */
 export async function versionDeGamma(
-  muestra: string,
+  local: string,
   version: string,
   repaso: 'limpio' | 'frena' | 'terceros',
 ): Promise<void> {
-  const versiones = join(muestra, 'versiones', 'muestra', 'gamma-versiones')
+  const versiones = join(local, 'gamma-versiones')
   await mkdir(versiones, { recursive: true })
   const instalador = JSON.stringify({ crea: 'gamma/Gamma.exe', repaso, version })
-  const sha = createHash('sha512').update(instalador).digest('base64')
-  await writeFile(join(versiones, `Gamma-${version}.exe`), instalador)
+  await writeFile(join(versiones, `Gamma-Setup-${version}.exe`), instalador)
   await writeFile(
-    join(versiones, 'latest.yml'),
-    `version: ${version}\npath: Gamma-${version}.exe\nsha512: ${sha}\nsize: ${instalador.length}\nreleaseDate: '2026-12-07T10:00:00.000Z'\n`,
+    join(versiones, 'lista.json'),
+    JSON.stringify({ version, instalador: `Gamma-Setup-${version}.exe` }),
+  )
+}
+
+/**
+ * Delta, una app pública de escritorio de otra cuenta (la ficha versión 2, D-338) con su versión en el repo de
+ * instaladores de muestra: su instalador y su `latest.yml`. Llamarla otra vez con otra versión la pone al día.
+ */
+export async function deltaPublica(muestra: string, version: string): Promise<void> {
+  const ficha = {
+    version: 2,
+    id: 'delta',
+    nombre: 'Delta',
+    descripcion: 'Un cuaderno de notas sin internet',
+    capturas: [],
+    instaladores: 'muestra/iridium-tienda-apps',
+    escritorio: { instalada: { carpeta: 'delta', exe: 'Delta.exe' } },
+    ultima: { escritorio: version },
+    publica: 'otra',
+    cambios: '',
+    publicadaEl: '2026-12-14',
+  }
+  const catalogo = join(muestra, 'catalogo')
+  await mkdir(join(catalogo, 'apps', 'delta'), { recursive: true })
+  await writeFile(join(catalogo, 'apps', 'delta', 'ficha.json'), JSON.stringify(ficha))
+  const fichas = [FICHA_ALFA, FICHA_BETA, ficha]
+  const { indice } = armarIndice(
+    fichas.map((f) => ({ carpeta: f.id, texto: JSON.stringify(f) })),
+    new Date(2026, 11, 14),
+  )
+  await writeFile(join(catalogo, 'catalogo.json'), JSON.stringify(indice))
+  const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'delta')
+  await rm(release, { recursive: true, force: true })
+  await mkdir(release, { recursive: true })
+  const instalador = JSON.stringify({ crea: 'delta/Delta.exe', version })
+  const sha = createHash('sha512').update(instalador).digest('base64')
+  await writeFile(join(release, `Delta-Setup-${version}.exe`), instalador)
+  await writeFile(
+    join(release, 'latest.yml'),
+    `version: ${version}\npath: Delta-Setup-${version}.exe\nsha512: ${sha}\nsize: ${instalador.length}\nreleaseDate: '2026-12-14T10:00:00.000Z'\n`,
   )
 }
 

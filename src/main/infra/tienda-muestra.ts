@@ -44,13 +44,28 @@ export function pedirDeMuestra(carpeta: string): Pedir {
 /** Corre el instalador de muestra: deja el `.exe` que dice en `<localAppData>\Programs\`, o nada si «lo frena Windows». */
 export function correrDeMuestra(localAppData: string): (ruta: string) => Promise<void> {
   return async (ruta) => {
-    const dice = JSON.parse(await readFile(ruta, 'utf8')) as { crea?: string; bloquea?: boolean }
+    const dice = JSON.parse(await readFile(ruta, 'utf8')) as {
+      crea?: string
+      bloquea?: boolean
+      version?: string
+    }
     await new Promise((r) => setTimeout(r, 400))
     if (dice.bloquea || !dice.crea || dice.crea.split('/').includes('..')) throw new Error('Windows lo frenó')
     const exe = join(localAppData, 'Programs', ...dice.crea.split('/'))
     await mkdir(dirname(exe), { recursive: true })
-    await writeFile(exe, '')
+    // La versión que dice el instalador queda en el .exe de muestra (la lee `versionesDeMuestra`, D-338).
+    await writeFile(exe, typeof dice.version === 'string' ? dice.version : '')
   }
+}
+
+/** La versión de cada app de muestra instalada: lo que dejó escrito su instalador en el .exe (vacío, ninguna). */
+export async function versionesDeMuestra(exes: readonly string[]): Promise<Map<string, string>> {
+  const r = new Map<string, string>()
+  for (const exe of exes) {
+    const v = await readFile(exe, 'utf8').catch(() => '')
+    if (/^\d+\.\d+\.\d+/.test(v.trim())) r.set(exe, v.trim())
+  }
+  return r
 }
 
 /** Abrir la app instalada, en la Tienda de muestra: anota cuál en `abierta.txt`. */

@@ -530,9 +530,10 @@ export const escribirAndroidJson = (a: AndroidPublicado) =>
   `${JSON.stringify(AndroidPublicado.parse(a), null, 2)}\n`
 
 /**
- * Lo que hay que hacer en la versión de una app para dejar `nuevo` como el único APK y su `android.json`
- * (`diseno-tecnico.md` › Subir una versión): subirlo si falta (o si está con otro tamaño), cambiar el archivo de datos
- * y borrar los APK viejos. `assets`: lo que ya está arriba, por nombre y tamaño.
+ * Lo que hay que hacer en la versión de una app para dejar `nuevo` como el único de su tipo (APK o instalador `.exe`)
+ * con su archivo de datos (`android.json` o `latest.yml`; `diseno-tecnico.md` › Subir una versión): subirlo si falta
+ * (o si está con otro tamaño), cambiar el archivo de datos y borrar los viejos del mismo tipo (los del otro tipo, de la
+ * misma app, quedan). `assets`: lo que ya está arriba, por nombre y tamaño.
  */
 export function planDeSubida(
   assets: readonly { nombre: string; bytes: number }[],
@@ -550,22 +551,27 @@ export function planDeSubida(
     subir: !ya || ya.bytes !== nuevo.bytes,
     reemplazarAntes: !!ya && ya.bytes !== nuevo.bytes,
     borrarDespues: assets
-      .filter((a) => /\.apk$/i.test(a.nombre) && a.nombre !== nuevo.nombre)
+      .filter((a) => extension(a.nombre) === extension(nuevo.nombre) && a.nombre !== nuevo.nombre)
       .map((a) => a.nombre),
     datosViejo: assets.some((a) => a.nombre === datos),
     datosNuevoColgado: assets.some((a) => a.nombre === `${datos}.nuevo`),
   }
 }
 
-/** La ficha versión 2 de una app de Android pública, con lo editado y lo que sale del proyecto. */
-export function armarFichaAndroid(o: {
+const extension = (nombre: string) => /\.[^.]*$/.exec(nombre.toLowerCase())?.[0] ?? ''
+
+/**
+ * La ficha versión 2 de una app pública (D-338), con lo editado y lo que sale del proyecto: su app de escritorio (dónde
+ * queda instalada y la versión que se sube), su app de Android (el id y la versión) o las dos.
+ */
+export function armarFichaV2(o: {
   id: string
   datos: DatosDePublicar
   icono: 'icono.png' | 'icono.svg' | null
   capturas: number
   instaladores: string
-  paquete: string
-  version: string
+  escritorio?: { instalada: Instalada; version: string }
+  android?: { paquete: string; version: string }
   publica: string
   hoy: Date
 }): FichaV2 {
@@ -576,11 +582,86 @@ export function armarFichaAndroid(o: {
     descripcion: o.datos.descripcion.trim(),
     ...(o.icono ? { icono: o.icono } : {}),
     instaladores: o.instaladores,
-    android: { paquete: o.paquete },
-    ultima: { android: o.version },
+    ...(o.escritorio ? { escritorio: { instalada: o.escritorio.instalada } } : {}),
+    ...(o.android ? { android: { paquete: o.android.paquete } } : {}),
+    ultima: {
+      ...(o.escritorio ? { escritorio: o.escritorio.version } : {}),
+      ...(o.android ? { android: o.android.version } : {}),
+    },
     publica: o.publica,
     cambios: o.datos.cambios.trim(),
     publicadaEl: marcaDeTiempo(o.hoy).slice(0, 10),
     capturas: Array.from({ length: o.capturas }, (_, i) => `captura-${i + 1}.png`),
   }) as FichaV2
+}
+
+/** La ficha versión 2 de una app de Android sola. */
+export const armarFichaAndroid = (o: {
+  id: string
+  datos: DatosDePublicar
+  icono: 'icono.png' | 'icono.svg' | null
+  capturas: number
+  instaladores: string
+  paquete: string
+  version: string
+  publica: string
+  hoy: Date
+}): FichaV2 => armarFichaV2({ ...o, android: { paquete: o.paquete, version: o.version } })
+
+/**
+ * El `latest.yml` de una app de escritorio pública, en el formato de electron-builder (el que lee `leerLatestYml`):
+ * lo escribe Iridium con la huella y el tamaño del instalador que sube.
+ */
+export function escribirLatestYml(v: Required<Omit<VersionPublicada, 'fecha'>> & { fecha: string }): string {
+  const texto = [
+    `version: ${v.version}`,
+    'files:',
+    `  - url: ${v.archivo}`,
+    `    sha512: ${v.sha512}`,
+    `    size: ${v.tamano}`,
+    `path: ${v.archivo}`,
+    `sha512: ${v.sha512}`,
+    `size: ${v.tamano}`,
+    `releaseDate: '${v.fecha}'`,
+    '',
+  ].join('\n')
+  if (!leerLatestYml(texto)) throw new Error('la versión del instalador no se puede publicar')
+  return texto
+}
+
+/**
+ * La versión lista en la carpeta de versiones de esta PC (`%LOCALAPPDATA%\<name>-versiones\lista.json`, la receta
+ * `actualizacion-en-esta-pc.md`): la versión y el nombre del instalador, sin carpetas. Null si no tiene esa forma.
+ */
+export function leerListaDeVersiones(texto: string): { version: string; instalador: string } | null {
+  try {
+    const o = JSON.parse(texto) as { version?: unknown; instalador?: unknown }
+    if (typeof o.version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(o.version))
+      return null
+    if (
+      typeof o.instalador !== 'string' ||
+      !NOMBRE_SIMPLE.test(o.instalador) ||
+      !/\.exe$/i.test(o.instalador)
+    )
+      return null
+    return { version: o.version, instalador: o.instalador }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Si la versión `a` es mayor que `b` (los números de `1.4.27`; lo que sigue a un `-` cuenta como anterior a la misma
+ * sin él). Lo que no se entiende no es mayor.
+ */
+export function esMayor(a: string, b: string): boolean {
+  const partes = (v: string) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(-.+)?/.exec(v.trim())
+    return m ? { n: [m[1], m[2], m[3], m[4] ?? '0'].map(Number), previa: !!m[5] } : null
+  }
+  const x = partes(a)
+  const y = partes(b)
+  if (!x || !y) return false
+  for (let i = 0; i < 4; i++) if ((x.n[i] ?? 0) !== (y.n[i] ?? 0)) return (x.n[i] ?? 0) > (y.n[i] ?? 0)
+  return !x.previa && y.previa
 }

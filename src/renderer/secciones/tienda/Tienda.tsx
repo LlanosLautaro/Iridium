@@ -79,7 +79,9 @@ function SenalApp({
 }) {
   const recien = usarInstalar((s) => s.porApp[id]?.estado === 'instalada')
   if (estado === 'en-esta-pc') return <span className="senal">La armas en esta PC</span>
-  if (estado === 'instalada' || recien) return <span className="senal">Instalada</span>
+  if (recien) return <span className="senal">Instalada</span>
+  if (estado === 'version-nueva') return <span className="senal ambar">Versión nueva</span>
+  if (estado === 'instalada') return <span className="senal">Instalada</span>
   if (estado === 'mas-nueva') return <span className="senal ambar">Necesita una Iridium más nueva</span>
   if (android) return <span className="senal">Para el celular</span>
   return null
@@ -170,10 +172,12 @@ function Lista({
                     ? lectura.motivo
                     : `No se pudo ver la Tienda: ${lectura.motivo}`}
                 </strong>
-                <button type="button" className="boton secundario chico" onClick={reintentar}>
-                  <Icono nombre="reintentar" />
-                  Reintentar
-                </button>
+                <div className="acciones-recuadro">
+                  <button type="button" className="boton secundario chico" onClick={reintentar}>
+                    <Icono nombre="reintentar" />
+                    Reintentar
+                  </button>
+                </div>
               </div>
             </div>
             <Android apps={android} />
@@ -376,7 +380,8 @@ export function FichaApp({
             <strong>No está firmada</strong>
             <span>
               Al instalarla, Windows muestra «Windows protegió su PC»: toca «Más información» y «Ejecutar de
-              todas formas». Se instala solo para tu usuario y se pone al día sola.
+              todas formas». Se instala solo para tu usuario; cuando sale una versión nueva, la Tienda te
+              ofrece Actualizar.
             </span>
           </div>
         </div>
@@ -430,6 +435,10 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
   const trabajando = estaInstalando(paso)
   const enEstaPC = f?.enEstaPC ?? app.estado === 'en-esta-pc'
   const instalada = !trabajando && !enEstaPC && (paso?.estado === 'instalada' || (f?.instalada ?? false))
+  // Solo de Android: no se instala en la PC. Con escritorio, Instalar es la de escritorio (D-338).
+  const soloAndroid = !!f?.android && !f.escritorio
+  // Instalada con una versión más vieja que la publicada: Actualizar, hasta que termine bien.
+  const actualizar = instalada && paso?.estado !== 'instalada' ? (f?.actualizar ?? null) : null
   const [errorAbrir, setErrorAbrir] = useState<string | null>(null)
   // Al terminar, el foco va a lo que queda (Abrir o Instalar de nuevo) para que el teclado no se pierda.
   const acciones = useRef<HTMLDivElement>(null)
@@ -481,7 +490,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
                 )}
                 {enEstaPC && <span className="senal">La armas en esta PC</span>}
-                {f?.android && !enEstaPC && <span className="senal">Se instala desde el celular</span>}
+                {soloAndroid && !enEstaPC && <span className="senal">Se instala desde el celular</span>}
                 {paso && trabajando && (
                   <span className="progreso">
                     <span role="status">{textoDeInstalando(paso)}</span>
@@ -496,13 +505,27 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                     )}
                   </span>
                 )}
+                {f && actualizar && (
+                  <>
+                    <span className="senal ambar">Tienes la {actualizar.instalada}</span>
+                    <button
+                      type="button"
+                      className="boton principal"
+                      data-foco-instalar
+                      onClick={instalarEsta}
+                    >
+                      <Icono nombre="bajar" />
+                      Actualizar
+                    </button>
+                  </>
+                )}
                 {f && instalada && (
                   <>
-                    <span className="senal">Instalada</span>
+                    {!actualizar && <span className="senal">Instalada</span>}
                     <button
                       type="button"
                       className="boton secundario"
-                      data-foco-instalar
+                      {...(actualizar ? {} : { 'data-foco-instalar': true })}
                       onClick={() => {
                         setErrorAbrir(null)
                         window.iridium
@@ -515,7 +538,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   </>
                 )}
                 {f?.version &&
-                  !f.android &&
+                  !soloAndroid &&
                   !trabajando &&
                   !instalada &&
                   !enEstaPC &&
@@ -603,10 +626,14 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                     <Icono nombre="error" />
                     <div className="cuerpo-recuadro">
                       <strong>{paso.motivo}</strong>
-                      <button type="button" className="boton secundario chico" onClick={instalarEsta}>
-                        <Icono nombre="reintentar" />
-                        Reintentar
-                      </button>
+                      {!actualizar && (
+                        <div className="acciones-recuadro">
+                          <button type="button" className="boton secundario chico" onClick={instalarEsta}>
+                            <Icono nombre="reintentar" />
+                            Reintentar
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -616,10 +643,12 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                     <div className="cuerpo-recuadro">
                       <strong>No se pudo abrir la ficha de {app.nombre}</strong>
                       <span>{ficha.motivo}</span>
-                      <button type="button" className="boton secundario chico" onClick={leer}>
-                        <Icono nombre="reintentar" />
-                        Reintentar
-                      </button>
+                      <div className="acciones-recuadro">
+                        <button type="button" className="boton secundario chico" onClick={leer}>
+                          <Icono nombre="reintentar" />
+                          Reintentar
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -629,10 +658,12 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                     <div className="cuerpo-recuadro">
                       <strong>No se encontró la última versión de {f.nombre}</strong>
                       {f.motivoVersion && <span>{f.motivoVersion}</span>}
-                      <button type="button" className="boton secundario chico" onClick={leer}>
-                        <Icono nombre="reintentar" />
-                        Reintentar
-                      </button>
+                      <div className="acciones-recuadro">
+                        <button type="button" className="boton secundario chico" onClick={leer}>
+                          <Icono nombre="reintentar" />
+                          Reintentar
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}
@@ -657,7 +688,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
               )
             }
             cambios={f?.cambios ?? ''}
-            avisoFirma={!!f && !f.android}
+            avisoFirma={!!f && !soloAndroid}
           />
         </div>
       </div>
@@ -699,7 +730,11 @@ export function Tienda() {
       .catch(() => setAndroid([]))
     window.iridium
       .tienda()
-      .then(setLectura)
+      .then((l) => {
+        // La lista recién leída ya sabe cuáles están instaladas y cuáles tienen una versión nueva.
+        if (l.tipo === 'ok') usarInstalar.getState().olvidarTerminadas()
+        setLectura(l)
+      })
       .catch((e: unknown) =>
         setLectura({ tipo: 'error', motivo: e instanceof Error ? e.message : String(e) }),
       )

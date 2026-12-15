@@ -1,10 +1,11 @@
 // Publicar y Sacar de la Tienda (T-182, D-295 › Publicar en la tienda y Sacar de la tienda, D-312; `modulos/tienda/ux.md`
 // › En la tienda y La vista previa de Publicar): los casos de uso detrás de Ajustes › Este proyecto › En la tienda.
 // Qué muestra el bloque, la vista previa (lo editado queda guardado en esta PC para la próxima vez), el repaso de
-// privacidad por partes (la ficha, el instalador de la última versión y las capturas), Publicar (solo si nada frena,
-// comprobado de nuevo acá: la ventana no decide) y Sacar. Nada sale sin el botón del usuario (Won't de la definición).
+// privacidad por partes (la ficha, lo que se sube y las capturas), Hacer pública (solo si nada frena, comprobado de
+// nuevo acá: la ventana no decide) y Volver a privada. Desde D-338 lo que se sube es lo que ya armó esta PC: el
+// instalador de su carpeta de versiones y el APK de `.iridium/apk/`, al repo de instaladores. Nada sale sin el botón del usuario (Won't de la definición).
 import { createHash, randomBytes } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { z } from 'zod'
@@ -34,18 +35,19 @@ import {
 } from '../core/repaso'
 import {
   type AppDelIndice,
-  armarFichaAndroid,
-  armarFichaParaPublicar,
+  armarFichaV2,
   DatosDePublicar,
   escribirAndroidJson,
+  escribirLatestYml,
   esDuenoDelCatalogo,
   type Instalada,
   idDeNombre,
   instaladaDelBuilder,
   LARGO_CAPTURA,
+  leerListaDeVersiones,
   paqueteDe,
+  partesDeLasVersionesLocales,
   productNameDelBuilder,
-  type VersionPublicada,
   versionesDelBuilder,
 } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
@@ -58,6 +60,7 @@ import {
   borrarDeInstaladores,
   prepararRepo,
   subirApk,
+  subirInstalador,
 } from '../infra/instaladores-tienda'
 import type { RepasoDeInstalador } from '../infra/repaso-instalador'
 import { type LectorTienda, motivoDe } from '../infra/tienda'
@@ -78,9 +81,11 @@ export interface ParaPublicar {
   /** Lo privado de esta PC para un proyecto: lo que se busca (sin los proyectos) y los nombres de los otros. */
   privado: (proyecto: string) => { privado: Omit<Privado, 'proyectos'>; nombres: string[] }
   repasarInstalador: (instalador: string, proyecto: string) => Promise<RepasoDeInstalador>
+  /** `%LOCALAPPDATA%`: ahí está la carpeta de versiones de cada app de escritorio que se arma en esta PC (D-338). */
+  localAppData: string
   /** El último APK de cada proyecto (`.iridium/apk/`, D-333). */
   apks: LectorApks
-  /** El repo de instaladores (D-338), donde van las apps de Android públicas. */
+  /** El repo de instaladores (D-338), donde van los instaladores y los APK de las apps públicas. */
   instaladores: ApiDeInstaladores
   repasarApk: (apk: string, proyecto: string) => Promise<RepasoDeInstalador>
   /** El texto de las capturas, repasado (solo avisa); sin OCR, `ocr: false` con el motivo. */
@@ -200,13 +205,87 @@ export async function leerAndroidDelProyecto(
   return apk ? { ...(await datosDeLaFicha(ruta)), apk } : null
 }
 
+/** La app de escritorio del proyecto que se arma en esta PC (la receta `actualizacion-en-esta-pc.md`, D-338). */
+export interface EscritorioDelProyecto {
+  instalada: Instalada
+  version: string
+  /** El instalador de esa versión, en la carpeta de versiones de esta PC. */
+  ruta: string
+  archivo: string
+  bytes: number
+  /** Para reconocer el mismo instalador repasado sin calcular su huella: el archivo, su tamaño y cuándo cambió. */
+  marca: string
+}
+
+/** Lo que el proyecto puede hacer pública (D-338): su app de escritorio, la de Android o las dos, en una ficha. */
+export interface AppsDelProyecto {
+  nombre: string
+  descripcion: string
+  icono: string | null
+  escritorio: EscritorioDelProyecto | null
+  android: ApkDeProyecto | null
+  /** Abre una app de escritorio que no se arma en esta PC con la receta (y no tiene app de Android). */
+  sinVersiones: boolean
+  /** Cómo se llama su programa, si se sabe (para el motivo de `sinVersiones`). */
+  conPrograma: boolean
+}
+
+/** La versión lista en la carpeta de versiones de esta PC, con su instalador; null si no está. */
+export async function versionEnEstaPC(
+  localAppData: string,
+  instalada: Instalada,
+): Promise<EscritorioDelProyecto | null> {
+  const carpeta = join(localAppData, ...partesDeLasVersionesLocales(instalada))
+  const lista = await texto(join(carpeta, 'lista.json'))
+  const l = lista === null ? null : leerListaDeVersiones(lista)
+  if (!l) return null
+  const ruta = join(carpeta, l.instalador)
+  try {
+    const s = await stat(ruta)
+    if (!s.isFile()) return null
+    return {
+      instalada,
+      version: l.version,
+      ruta,
+      archivo: l.instalador,
+      bytes: s.size,
+      marca: `${l.instalador}:${s.size}:${s.mtimeMs}`,
+    }
+  } catch {
+    return null
+  }
+}
+
+/** La app de escritorio (si se arma en esta PC) y la de Android del proyecto; null si no tiene ninguna. */
+export async function leerAppsDelProyecto(
+  p: Pick<ParaPublicar, 'apks' | 'localAppData'>,
+  ruta: string,
+): Promise<AppsDelProyecto | null> {
+  const android = await leerAndroidDelProyecto(p, ruta)
+  const app = await leerAppDelProyecto(ruta)
+  if (!app && !android) return null
+  const escritorio = app?.instalada ? await versionEnEstaPC(p.localAppData, app.instalada) : null
+  const base = escritorio && app ? app : (android ?? app)
+  if (!base) return null
+  return {
+    nombre: base.nombre,
+    descripcion: base.descripcion,
+    icono: base.icono ?? app?.icono ?? android?.icono ?? null,
+    escritorio,
+    android: android?.apk ?? null,
+    sinVersiones: !escritorio && !android,
+    conPrograma: !!app?.instalada,
+  }
+}
+
 /**
- * El proyecto de esta PC que publica sus versiones en ese repo: el de una app de la Tienda, para **Poner al día** desde
- * su ficha (`ux.md` › Puntos de entrada). Null si ninguno.
+ * El proyecto de esta PC de una app de la Tienda, para **Poner al día** desde su ficha (`ux.md` › Puntos de entrada):
+ * el que arma su app de escritorio (por la carpeta donde se instala), el que deja su APK (por su id de Android) o, en
+ * una ficha versión 1, el que publica sus versiones en ese repo. Null si ninguno.
  */
 export async function proyectoDeLaApp(
   rutas: string[],
-  de: { versiones: string | null; paquete: string | null },
+  de: { versiones: string | null; paquete: string | null; carpeta?: string | null },
   apks?: LectorApks,
 ): Promise<string | null> {
   for (const ruta of rutas) {
@@ -214,9 +293,10 @@ export async function proyectoDeLaApp(
       const apk = await apks(ruta).catch(() => null)
       if (apk?.ficha.paquete === de.paquete) return ruta
     }
-    if (de.versiones) {
+    if (de.versiones || de.carpeta) {
       const app = await leerAppDelProyecto(ruta).catch(() => null)
-      if (app?.versiones && mismoRepo(app.versiones, de.versiones)) return ruta
+      if (de.versiones && app?.versiones && mismoRepo(app.versiones, de.versiones)) return ruta
+      if (de.carpeta && app?.instalada && mismoRepo(app.instalada.carpeta, de.carpeta)) return ruta
     }
   }
   return null
@@ -237,59 +317,70 @@ function mismoRepo(a: string, b: string): boolean {
 
 /**
  * Lo recién publicado o sacado desde esta Iridium: `raw.githubusercontent.com` tarda hasta 5 minutos en mostrar el
- * catálogo nuevo, y mientras tanto el bloque diría lo de antes. Por repo de versiones; null, sacada.
+ * catálogo nuevo, y mientras tanto el bloque diría lo de antes. Por la carpeta de la app de escritorio y por el id de
+ * Android; null, sacada.
  */
 const recientes = new Map<string, { app: AppDelIndice | null; hasta: number }>()
 const RECIENTE_MS = 10 * 60_000
 
-/** La app del catálogo que publica desde ese repo de versiones, si está. */
-async function publicadaDesde(lector: LectorTienda, versiones: string): Promise<AppDelIndice | null> {
-  const reciente = recientes.get(versiones.toLowerCase())
-  if (reciente && reciente.hasta > Date.now()) return reciente.app
-  const c = await lector.catalogo().catch(() => null)
-  for (const a of c?.apps ?? [])
-    if (a.tipo === 'app' && a.app.version === 1 && mismoRepo(a.app.versiones, versiones)) return a.app
-  return null
-}
-
 const claveAndroid = (paquete: string) => `android:${paquete}`
+const claveEscritorio = (carpeta: string) => `escritorio:${carpeta.toLowerCase()}`
 
-/** La app del catálogo que trae ese id de Android, si está (D-338: así se junta con el proyecto de esta PC). */
-async function publicadaComoAndroid(lector: LectorTienda, paquete: string): Promise<AppDelIndice | null> {
-  const reciente = recientes.get(claveAndroid(paquete))
-  if (reciente && reciente.hasta > Date.now()) return reciente.app
+/** Las claves de lo reciente de una app del proyecto. */
+const clavesDe = (apps: Pick<AppsDelProyecto, 'escritorio' | 'android'>) => [
+  ...(apps.escritorio ? [claveEscritorio(apps.escritorio.instalada.carpeta)] : []),
+  ...(apps.android ? [claveAndroid(apps.android.ficha.paquete)] : []),
+]
+
+/**
+ * La app pública del catálogo que es la de este proyecto (D-338): la que se instala en la misma carpeta que su app de
+ * escritorio o la que trae su id de Android. Solo las de la versión 2: lo de la 1 no se publica más desde acá.
+ */
+async function publicadaDe(
+  lector: LectorTienda,
+  apps: Pick<AppsDelProyecto, 'escritorio' | 'android'>,
+): Promise<AppDelIndice | null> {
+  for (const clave of clavesDe(apps)) {
+    const reciente = recientes.get(clave)
+    if (reciente && reciente.hasta > Date.now()) return reciente.app
+  }
   const c = await lector.catalogo().catch(() => null)
-  for (const a of c?.apps ?? []) if (a.tipo === 'app' && paqueteDe(a.app) === paquete) return a.app
+  for (const a of c?.apps ?? []) {
+    if (a.tipo !== 'app' || a.app.version !== 2) continue
+    const carpeta = a.app.escritorio?.instalada.carpeta
+    if (apps.escritorio && carpeta && mismoRepo(carpeta, apps.escritorio.instalada.carpeta)) return a.app
+    if (apps.android && paqueteDe(a.app) === apps.android.ficha.paquete) return a.app
+  }
   return null
 }
 
-/** El bloque «En la tienda» de Ajustes › Este proyecto. */
+/** La versión que se muestra: la de escritorio si la hay; si no, la de Android. */
+const versionDe = (apps: Pick<AppsDelProyecto, 'escritorio' | 'android'>) =>
+  apps.escritorio?.version ?? apps.android?.ficha.version ?? ''
+
+/** El bloque «En la tienda» de Ajustes › Este proyecto: privada o pública (D-338). */
 export async function enLaTienda(p: ParaPublicar, ruta: string): Promise<EnLaTienda> {
-  // Con una app de Android, el bloque es el de lo privado o lo público (D-338); el escritorio se junta en la misma
-  // ficha con lo que sigue de T-237.
-  const android = await leerAndroidDelProyecto(p, ruta)
-  if (android) {
-    if (!(await cuentaDuena(p))) return { tipo: 'no' }
-    const ya = await publicadaComoAndroid(p.lector, android.apk.ficha.paquete)
-    const version = android.apk.ficha.version
-    if (ya?.version !== 2) return { tipo: 'android-privada', nombre: android.nombre, version }
-    const publicada = ya.ultima.android ?? version
-    return {
-      tipo: 'android-publica',
-      nombre: ya.nombre,
-      id: ya.id,
-      publicadaEl: ya.publicadaEl,
-      version: publicada,
-      armaste: publicada === version ? null : version,
-    }
+  const apps = await leerAppsDelProyecto(p, ruta)
+  if (!apps || !(await cuentaDuena(p))) return { tipo: 'no' }
+  if (apps.sinVersiones) return { tipo: 'sin-versiones', nombre: apps.nombre }
+  const version = versionDe(apps)
+  const ya = await publicadaDe(p.lector, apps)
+  if (ya?.version !== 2) return { tipo: 'privada', nombre: apps.nombre, version }
+  const publicada = (apps.escritorio ? ya.ultima.escritorio : ya.ultima.android) ?? version
+  const nueva =
+    apps.escritorio && ya.ultima.escritorio !== apps.escritorio.version
+      ? apps.escritorio.version
+      : apps.android && ya.ultima.android !== apps.android.ficha.version
+        ? apps.android.ficha.version
+        : null
+  return {
+    tipo: 'publica',
+    nombre: ya.nombre,
+    id: ya.id,
+    publicadaEl: ya.publicadaEl,
+    version: publicada,
+    armaste: nueva,
   }
-  const app = await leerAppDelProyecto(ruta)
-  if (!app || !(await cuentaDuena(p))) return { tipo: 'no' }
-  if (!app.versiones || !app.instalada) return { tipo: 'sin-versiones', nombre: app.nombre }
-  const ya = await publicadaDesde(p.lector, app.versiones)
-  return ya
-    ? { tipo: 'publicada', nombre: ya.nombre, id: ya.id, publicadaEl: ya.publicadaEl }
-    : { tipo: 'sin-publicar', nombre: app.nombre }
 }
 
 // ---------- Lo editado, guardado en esta PC (`tienda/borradores/<proyecto>/`) ----------
@@ -410,12 +501,6 @@ async function iconoParaLaFicha(
   }
 }
 
-const versionVista = (v: VersionPublicada) => ({
-  numero: v.version,
-  ...(v.fecha ? { fecha: v.fecha } : {}),
-  ...(v.tamano ? { tamano: v.tamano } : {}),
-})
-
 /** Un `id` para la app nueva que no choque con otro del catálogo. */
 async function idLibre(lector: LectorTienda, nombre: string): Promise<string> {
   const c = await lector.catalogo().catch(() => null)
@@ -431,82 +516,6 @@ async function idLibre(lector: LectorTienda, nombre: string): Promise<string> {
 /** Si el catálogo todavía no existe (no hay `catalogo.json`): la primera app lo crea. */
 async function catalogoNuevo(lector: LectorTienda): Promise<boolean> {
   return (await lector.existeCatalogo()) === false
-}
-
-/**
- * Abre la vista previa: lo editado (lo guardado en esta PC; si no hay, lo publicado; si no, lo del proyecto), las
- * capturas elegidas, el ícono y la versión que se ofrece. Si la app no publica sus versiones en un repo público, lo dice.
- */
-export async function prepararPublicacion(p: ParaPublicar, ruta: string): Promise<VistaPublicar> {
-  try {
-    const android = await leerAndroidDelProyecto(p, ruta)
-    if (android) return await prepararAndroid(p, ruta, android)
-    const app = await leerAppDelProyecto(ruta)
-    if (!app) return { tipo: 'error', motivo: 'Este proyecto no abre una app de escritorio' }
-    const publica = await cuentaDuena(p)
-    if (!publica) return { tipo: 'error', motivo: 'Solo la cuenta dueña de la Tienda publica en ella' }
-    if (!app.versiones || !app.instalada)
-      return {
-        tipo: 'sin-versiones',
-        nombre: app.nombre,
-        motivo: app.versiones ? 'No se sabe cómo se llama su programa' : 'No publica sus versiones en GitHub',
-      }
-    let version: VersionPublicada
-    try {
-      version = await p.lector.version(app.versiones)
-    } catch (e) {
-      const motivo = motivoDe(e)
-      if (motivo === 'sin internet' || motivo === 'GitHub no respondió a tiempo')
-        return { tipo: 'error', motivo: `No se pudo bajar el instalador: ${motivo}` }
-      return {
-        tipo: 'sin-versiones',
-        nombre: app.nombre,
-        motivo: `No se encontró su última versión (${motivo})`,
-      }
-    }
-    const ya = await publicadaDesde(p.lector, app.versiones)
-    const b = await leerBorrador(p, ruta)
-    let datos: DatosFichaTienda = b.datos ?? {
-      nombre: ya?.nombre ?? app.nombre,
-      descripcion: ya?.descripcion ?? app.descripcion,
-      cambios: ya?.cambios ?? '',
-    }
-    datos = { nombre: datos.nombre, descripcion: datos.descripcion, cambios: datos.cambios }
-    // Poner al día sin nada guardado: empieza con las capturas publicadas.
-    if (ya && !b.datos && !b.capturas.length && ya.capturas > 0) {
-      const claves: string[] = []
-      const carpeta = carpetaDelBorrador(p, ruta)
-      await mkdir(carpeta, { recursive: true })
-      for (let i = 1; i <= ya.capturas; i++)
-        try {
-          const bajada = await p.lector.imagen(ya.id, `captura-${i}.png`)
-          const clave = nuevaClave()
-          await escribirAtomico(join(carpeta, clave), await readFile(bajada))
-          claves.push(clave)
-        } catch {
-          // La que no baja no se suma.
-        }
-      b.capturas = claves
-      await guardarBorrador(p, ruta, b)
-    }
-    const icono = await iconoParaLaFicha(p.imagenes, app.icono)
-    const nuevo = await catalogoNuevo(p.lector)
-    return {
-      tipo: 'ok',
-      id: ya?.id ?? (await idLibre(p.lector, datos.nombre)),
-      datos,
-      capturas: await capturasElegidas(p, ruta, b.capturas),
-      icono: icono
-        ? `data:${icono.archivo.endsWith('.svg') ? 'image/svg+xml' : 'image/png'};base64,${icono.bytes.toString('base64')}`
-        : null,
-      version: versionVista(version),
-      publica,
-      catalogoNuevo: nuevo ? (p.catalogo.split('/')[1] ?? p.catalogo) : null,
-      yaPublicada: !!ya,
-    }
-  } catch (e) {
-    return { tipo: 'error', motivo: motivoDe(e) }
-  }
 }
 
 /** Lo editado al abrir: lo guardado en esta PC; si no hay, lo publicado; si no, lo del proyecto. */
@@ -542,34 +551,52 @@ async function datosAlAbrir(
   return { datos: { nombre: d.nombre, descripcion: d.descripcion, cambios: d.cambios }, b }
 }
 
-/** La vista previa de Hacer pública la app de Android (D-338): su APK de `.iridium/apk/`, que se sube al repo de instaladores. */
-async function prepararAndroid(
-  p: ParaPublicar,
-  ruta: string,
-  android: AndroidDelProyecto,
-): Promise<VistaPublicar> {
-  const publica = await cuentaDuena(p)
-  if (!publica) return { tipo: 'error', motivo: 'Solo la cuenta dueña de la Tienda publica en ella' }
-  const ya = await publicadaComoAndroid(p.lector, android.apk.ficha.paquete)
-  const { datos, b } = await datosAlAbrir(p, ruta, ya, android)
-  const icono = await iconoParaLaFicha(p.imagenes, android.icono)
-  const nuevo = await catalogoNuevo(p.lector)
-  const instaladoresNuevo = (await p.instaladores.existeRepo().catch(() => true))
-    ? null
-    : (p.instaladores.repo.split('/')[1] ?? p.instaladores.repo)
-  return {
-    tipo: 'ok',
-    id: ya?.id ?? (await idLibre(p.lector, datos.nombre)),
-    datos,
-    capturas: await capturasElegidas(p, ruta, b.capturas),
-    icono: icono
-      ? `data:${icono.archivo.endsWith('.svg') ? 'image/svg+xml' : 'image/png'};base64,${icono.bytes.toString('base64')}`
-      : null,
-    version: { numero: android.apk.ficha.version, tamano: android.apk.bytes },
-    publica,
-    catalogoNuevo: nuevo ? (p.catalogo.split('/')[1] ?? p.catalogo) : null,
-    yaPublicada: !!ya,
-    android: { instaladoresNuevo },
+/**
+ * Abre la vista previa de Hacer pública (D-338): lo editado (lo guardado en esta PC; si no hay, lo publicado; si no, lo
+ * del proyecto), las capturas elegidas, el ícono y la versión que se sube, que es la que ya armó esta PC: el instalador
+ * de su carpeta de versiones y, si la tiene, el APK de `.iridium/apk/`. Si la app de escritorio no se arma en esta PC
+ * con la receta, lo dice.
+ */
+export async function prepararPublicacion(p: ParaPublicar, ruta: string): Promise<VistaPublicar> {
+  try {
+    const apps = await leerAppsDelProyecto(p, ruta)
+    if (!apps) return { tipo: 'error', motivo: 'Este proyecto no abre una app de escritorio' }
+    const publica = await cuentaDuena(p)
+    if (!publica) return { tipo: 'error', motivo: 'Solo la cuenta dueña de la Tienda publica en ella' }
+    if (apps.sinVersiones)
+      return {
+        tipo: 'sin-versiones',
+        nombre: apps.nombre,
+        motivo: apps.conPrograma ? 'No se arma en esta PC' : 'No se sabe cómo se llama su programa',
+      }
+    const ya = await publicadaDe(p.lector, apps)
+    const { datos, b } = await datosAlAbrir(p, ruta, ya, apps)
+    const icono = await iconoParaLaFicha(p.imagenes, apps.icono)
+    const nuevo = await catalogoNuevo(p.lector)
+    const instaladoresNuevo = (await p.instaladores.existeRepo().catch(() => true))
+      ? null
+      : (p.instaladores.repo.split('/')[1] ?? p.instaladores.repo)
+    const { escritorio, android } = apps
+    return {
+      tipo: 'ok',
+      id: ya?.id ?? (await idLibre(p.lector, datos.nombre)),
+      datos,
+      capturas: await capturasElegidas(p, ruta, b.capturas),
+      icono: icono
+        ? `data:${icono.archivo.endsWith('.svg') ? 'image/svg+xml' : 'image/png'};base64,${icono.bytes.toString('base64')}`
+        : null,
+      version: escritorio
+        ? { numero: escritorio.version, tamano: escritorio.bytes }
+        : { numero: android?.ficha.version ?? '', tamano: android?.bytes ?? 0 },
+      publica,
+      catalogoNuevo: nuevo ? (p.catalogo.split('/')[1] ?? p.catalogo) : null,
+      yaPublicada: !!ya,
+      instaladoresNuevo,
+      ...(!escritorio ? { android: true } : {}),
+      ...(escritorio && android ? { conAndroid: android.ficha.version } : {}),
+    }
+  } catch (e) {
+    return { tipo: 'error', motivo: motivoDe(e) }
   }
 }
 
@@ -617,70 +644,24 @@ export function repasarFicha(p: ParaPublicar, ruta: string, datos: DatosFichaTie
   )
 }
 
-/** El último repaso del instalador de cada proyecto: la huella repasada y si frenó (Publicar lo comprueba). */
-const repasados = new Map<string, { sha512: string; lineas: LineaDelRepaso[] }>()
+/**
+ * El último repaso de lo que se sube de cada proyecto: qué se repasó (el instalador y el APK, por su marca) y cómo le
+ * fue. Publicar lo comprueba: si cambió algo de lo que se sube, hay que repasar de nuevo.
+ */
+const repasados = new Map<string, { marca: string; lineas: LineaDelRepaso[] }>()
 
 /**
- * El repaso del instalador de la última versión publicada, bajado y comprobado como en Instalar: lo propio frena y lo
- * de terceros avisa. Recuerda el resultado por su huella (repasar de nuevo la misma versión no la baja otra vez, salvo
- * con `deNuevo`). `avisar` dice en qué va.
+ * Lo que identifica lo que se sube: el instalador (su archivo, tamaño y fecha) y el APK (su huella y su archivo con su
+ * versión). Con la misma huella y otra versión, el repaso se repite para que su línea diga la versión que se sube (lo
+ * encontró el evaluador de T-257).
  */
-export async function repasarElInstalador(
-  p: ParaPublicar,
-  ruta: string,
-  avisar: (e: RepasandoTienda) => void,
-  deNuevo = false,
-): Promise<LineaDelRepaso[]> {
-  const android = await leerAndroidDelProyecto(p, ruta)
-  if (android) return repasarElApk(p, ruta, android, avisar, deNuevo)
-  const titulo = (v?: string) => (v ? `El instalador ${v}` : 'El instalador')
-  const noPudo = (resumen: string, v?: string): LineaDelRepaso[] => [
-    { clave: 'instalador', titulo: titulo(v), estado: 'no-pudo', resumen, detalle: [] },
-  ]
-  const app = await leerAppDelProyecto(ruta)
-  if (!app?.versiones) return noPudo('no publica sus versiones')
-  let v: VersionPublicada
-  try {
-    v = await p.lector.version(app.versiones)
-  } catch (e) {
-    return noPudo(`No se pudo bajar el instalador: ${motivoDe(e)}`)
-  }
-  const ya = repasados.get(ruta)
-  if (ya && ya.sha512 === v.sha512 && !deNuevo) return ya.lineas
-  const carpeta = join(p.temporal, `repaso-${createHash('sha1').update(ruta).digest('hex').slice(0, 8)}`)
-  try {
-    await rm(carpeta, { recursive: true, force: true })
-    await mkdir(carpeta, { recursive: true })
-    const destino = join(carpeta, v.archivo)
-    avisar({ ruta, texto: `Bajando el instalador ${v.version}…` })
-    let ultimo = -1
-    const huella = await p.lector.bajarInstalador(
-      app.versiones,
-      v,
-      destino,
-      (bajado) => {
-        const n = v.tamano ? Math.min(99, Math.floor((bajado / v.tamano) * 100)) : -1
-        if (n !== ultimo && n >= 0) {
-          ultimo = n
-          avisar({ ruta, texto: `Bajando el instalador ${v.version}… ${n} %` })
-        }
-      },
-      AbortSignal.timeout(30 * 60_000),
-    )
-    if (huella !== v.sha512)
-      return noPudo('el instalador bajado no es el publicado (la huella no coincide)', v.version)
-    avisar({ ruta, texto: 'Mirando adentro del instalador…' })
-    const r = await p.repasarInstalador(destino, ruta)
-    const lineas = lineasDelRepaso(r, titulo(v.version), (a) => origenEnLaApp(a) === 'terceros')
-    repasados.set(ruta, { sha512: v.sha512, lineas })
-    return lineas
-  } catch (e) {
-    return noPudo(`no se pudo repasar: ${e instanceof Error ? e.message : String(e)}`, v.version)
-  } finally {
-    avisar({ ruta, texto: '' })
-    await rm(carpeta, { recursive: true, force: true, maxRetries: 3 }).catch(() => undefined)
-  }
-}
+const marcaDeLoQueSeSube = (apps: Pick<AppsDelProyecto, 'escritorio' | 'android'>) =>
+  [
+    apps.escritorio ? `exe:${apps.escritorio.marca}` : '',
+    apps.android
+      ? `apk:${apps.android.sha256}:${apps.android.ficha.archivo}:${apps.android.ficha.version}`
+      : '',
+  ].join('|')
 
 /** Las líneas de un repaso: lo propio (frena) y lo de terceros (avisa). */
 function lineasDelRepaso(r: RepasoDeInstalador, titulo: string, terceros: (archivo: string) => boolean) {
@@ -691,42 +672,65 @@ function lineasDelRepaso(r: RepasoDeInstalador, titulo: string, terceros: (archi
   return lineas
 }
 
-/**
- * Lo que identifica el APK repasado: su huella y su archivo con su versión. Con la misma huella y otra versión, el
- * repaso se repite para que su línea diga la versión que se sube (lo encontró el evaluador de T-257).
- */
-const huellaDelApk = (apk: ApkDeProyecto) => `${apk.sha256}:${apk.ficha.archivo}:${apk.ficha.version}`
+/** Si no se pudo repasar: una línea con el motivo. */
+const noPudo = (titulo: string, e: unknown): LineaDelRepaso => ({
+  clave: 'instalador',
+  titulo,
+  estado: 'no-pudo',
+  resumen: `no se pudo repasar: ${e instanceof Error ? e.message : String(e)}`,
+  detalle: [],
+})
 
 /**
- * El repaso del APK de la app de Android (D-338), el mismo archivo que se va a subir: no se baja nada. Se recuerda por
- * su huella, como el del instalador.
+ * El repaso de lo que se sube (D-338), los mismos archivos que armó esta PC, sin bajar nada: el instalador de su
+ * carpeta de versiones (lo propio frena y lo de terceros avisa) y el APK de `.iridium/apk/`, cada uno con sus líneas.
+ * Se recuerda por lo que se sube (repasar de nuevo lo mismo no vuelve a mirar, salvo con `deNuevo`). `avisar` dice en
+ * qué va.
  */
-async function repasarElApk(
+export async function repasarElInstalador(
   p: ParaPublicar,
   ruta: string,
-  android: AndroidDelProyecto,
   avisar: (e: RepasandoTienda) => void,
-  deNuevo: boolean,
+  deNuevo = false,
 ): Promise<LineaDelRepaso[]> {
-  const titulo = `El APK ${android.apk.ficha.version}`
-  const ya = repasados.get(ruta)
-  if (ya && ya.sha512 === huellaDelApk(android.apk) && !deNuevo) return ya.lineas
-  try {
-    avisar({ ruta, texto: 'Mirando adentro del APK…' })
-    const r = await p.repasarApk(android.apk.ruta, ruta)
-    const lineas = lineasDelRepaso(r, titulo, (a) => origenEnElApk(a) === 'terceros')
-    repasados.set(ruta, { sha512: huellaDelApk(android.apk), lineas })
-    return lineas
-  } catch (e) {
+  const apps = await leerAppsDelProyecto(p, ruta)
+  if (!apps || apps.sinVersiones)
     return [
       {
         clave: 'instalador',
-        titulo,
+        titulo: 'El instalador',
         estado: 'no-pudo',
-        resumen: `no se pudo repasar: ${e instanceof Error ? e.message : String(e)}`,
+        resumen: 'no se arma en esta PC',
         detalle: [],
       },
     ]
+  const marca = marcaDeLoQueSeSube(apps)
+  const ya = repasados.get(ruta)
+  if (ya && ya.marca === marca && !deNuevo) return ya.lineas
+  const lineas: LineaDelRepaso[] = []
+  try {
+    if (apps.escritorio) {
+      const titulo = `El instalador ${apps.escritorio.version}`
+      avisar({ ruta, texto: 'Mirando adentro del instalador…' })
+      try {
+        const r = await p.repasarInstalador(apps.escritorio.ruta, ruta)
+        lineas.push(...lineasDelRepaso(r, titulo, (a) => origenEnLaApp(a) === 'terceros'))
+      } catch (e) {
+        lineas.push(noPudo(titulo, e))
+      }
+    }
+    if (apps.android) {
+      const titulo = `El APK ${apps.android.ficha.version}`
+      avisar({ ruta, texto: 'Mirando adentro del APK…' })
+      try {
+        const r = await p.repasarApk(apps.android.ruta, ruta)
+        lineas.push(...lineasDelRepaso(r, titulo, (a) => origenEnElApk(a) === 'terceros'))
+      } catch (e) {
+        lineas.push(noPudo(titulo, e))
+      }
+    }
+    repasados.set(ruta, { marca, lineas })
+    return lineas
   } finally {
     avisar({ ruta, texto: '' })
   }
@@ -775,10 +779,19 @@ export async function repasarParte(
 
 // ---------- Publicar y Sacar ----------
 
+/** La huella SHA-512 de un archivo, en base64 como la escribe electron-builder, sin cargarlo entero. */
+async function sha512De(ruta: string): Promise<string> {
+  const h = createHash('sha512')
+  for await (const trozo of createReadStream(ruta)) h.update(trozo as Buffer)
+  return h.digest('base64')
+}
+
 /**
- * Publica (o pone al día) la app del proyecto con lo editado, siempre por el botón del usuario. Antes comprueba de
- * nuevo que nada frene: la ficha se repasa otra vez y el instalador tiene que ser el repasado (si salió una versión
- * nueva en el medio, hay que repasar de nuevo). La primera vez crea el repo público del catálogo.
+ * Hace pública (o pone al día) la app del proyecto (D-338), siempre por el botón del usuario: comprueba de nuevo que
+ * nada frene (la ficha, y que lo que se sube sea lo repasado), crea la primera vez el repo de instaladores (y el
+ * catálogo), sube el instalador de esta PC con su `latest.yml` y el APK con su `android.json` a la versión de la app, y
+ * después escribe la ficha versión 2 en el catálogo. Si algo falla antes de la ficha, la app sigue privada y lo subido
+ * se retoma la próxima vez.
  */
 export async function publicar(
   p: ParaPublicar,
@@ -789,35 +802,58 @@ export async function publicar(
     const datos = DatosDePublicar.parse(datosSinRevisar)
     const cuenta = await cuentaDuena(p)
     if (!cuenta) return { tipo: 'error', motivo: 'Solo la cuenta dueña de la Tienda publica en ella' }
-    const android = await leerAndroidDelProyecto(p, ruta)
-    if (android) return await publicarAndroid(p, ruta, datos, cuenta, android)
-    const app = await leerAppDelProyecto(ruta)
-    if (!app?.versiones || !app.instalada)
-      return { tipo: 'error', motivo: 'La app no publica sus versiones en GitHub' }
+    const apps = await leerAppsDelProyecto(p, ruta)
+    if (!apps || apps.sinVersiones) return { tipo: 'error', motivo: 'La app no se arma en esta PC' }
     if (repasarFicha(p, ruta, datos).estado === 'frena')
       return { tipo: 'error', motivo: 'La ficha lleva algo privado: el repaso frena' }
-    const v = await p.lector.version(app.versiones)
+    const { escritorio, android } = apps
+    const que = escritorio ? `el instalador ${escritorio.version}` : `el APK ${android?.ficha.version ?? ''}`
     const repaso = repasados.get(ruta)
-    if (!repaso || repaso.sha512 !== v.sha512)
-      return { tipo: 'error', motivo: `Hay que repasar el instalador ${v.version} antes de publicarlo` }
+    if (!repaso || repaso.marca !== marcaDeLoQueSeSube(apps))
+      return { tipo: 'error', motivo: `Hay que repasar ${que} antes de publicarlo` }
     if (repaso.lineas.some((l) => l.estado === 'frena' || l.estado === 'no-pudo'))
-      return { tipo: 'error', motivo: 'El instalador lleva algo privado: el repaso frena' }
+      return {
+        tipo: 'error',
+        motivo: `${escritorio ? 'El instalador' : 'El APK'} lleva algo privado: el repaso frena`,
+      }
     const b = await leerBorrador(p, ruta)
     const capturas: Buffer[] = []
     for (const c of b.capturas) capturas.push(await readFile(join(carpetaDelBorrador(p, ruta), c)))
-    const icono = await iconoParaLaFicha(p.imagenes, app.icono)
-    const ya = await publicadaDesde(p.lector, app.versiones)
+    const icono = await iconoParaLaFicha(p.imagenes, apps.icono)
+    const ya = await publicadaDe(p.lector, apps)
     const id = ya?.id ?? (await idLibre(p.lector, datos.nombre))
-    const ficha = armarFichaParaPublicar({
+    const ficha = armarFichaV2({
       id,
       datos,
       icono: icono?.archivo ?? null,
       capturas: capturas.length,
-      versiones: app.versiones,
-      instalada: app.instalada,
+      instaladores: p.instaladores.repo,
+      ...(escritorio ? { escritorio: { instalada: escritorio.instalada, version: escritorio.version } } : {}),
+      ...(android ? { android: { paquete: android.ficha.paquete, version: android.ficha.version } } : {}),
       publica: cuenta,
       hoy: p.ahora(),
     })
+    await prepararRepo(p.instaladores)
+    if (escritorio)
+      await subirInstalador(p.instaladores, id, ficha.nombre, {
+        ruta: escritorio.ruta,
+        archivo: escritorio.archivo,
+        bytes: escritorio.bytes,
+        datos: escribirLatestYml({
+          version: escritorio.version,
+          archivo: escritorio.archivo,
+          sha512: await sha512De(escritorio.ruta),
+          tamano: escritorio.bytes,
+          fecha: p.ahora().toISOString(),
+        }),
+      })
+    if (android)
+      await subirApk(p.instaladores, id, ficha.nombre, {
+        ruta: android.ruta,
+        archivo: android.ficha.archivo,
+        bytes: android.bytes,
+        datos: escribirAndroidJson({ ...android.ficha, sha256: android.sha256, bytes: android.bytes }),
+      })
     if (await catalogoNuevo(p.lector)) await p.remoto.crear()
     await p.clon.publicar(
       {
@@ -828,91 +864,23 @@ export async function publicar(
           ...capturas.map((bytes, i) => ({ nombre: `captura-${i + 1}.png`, bytes })),
         ],
       },
-      `${ya ? 'Poner al día' : 'Publicar'} ${ficha.nombre} en la tienda`,
+      `${ya ? 'Poner al día' : 'Hacer pública'} ${ficha.nombre} en la tienda`,
       cuenta,
       p.ahora,
     )
     await guardarBorrador(p, ruta, { ...b, datos })
     await p.lector.olvidarImagenes(id)
     const { capturas: _, ...enIndice } = ficha
-    recientes.set(app.versiones.toLowerCase(), {
-      app: { ...enIndice, capturas: capturas.length },
-      hasta: Date.now() + RECIENTE_MS,
-    })
+    for (const clave of clavesDe(apps))
+      recientes.set(clave, {
+        app: { ...enIndice, capturas: capturas.length },
+        hasta: Date.now() + RECIENTE_MS,
+      })
     return { tipo: 'ok' }
   } catch (e) {
     if (e instanceof ChoqueEnElCatalogo) return { tipo: 'error', motivo: e.message, choque: true }
     return { tipo: 'error', motivo: `No se pudo publicar: ${motivoDe(e)}` }
   }
-}
-
-/**
- * Hace pública (o pone al día) la app de Android del proyecto (D-338): comprueba de nuevo que nada frene (la ficha y
- * que el APK sea el repasado), crea la primera vez el repo de instaladores (y el catálogo), sube el APK con su
- * `android.json` a la versión de la app y después escribe la ficha versión 2 en el catálogo. Si algo falla antes de la
- * ficha, la app sigue privada y lo subido se retoma la próxima vez.
- */
-async function publicarAndroid(
-  p: ParaPublicar,
-  ruta: string,
-  datos: DatosDePublicar,
-  cuenta: string,
-  android: AndroidDelProyecto,
-): Promise<ResultadoTienda> {
-  if (repasarFicha(p, ruta, datos).estado === 'frena')
-    return { tipo: 'error', motivo: 'La ficha lleva algo privado: el repaso frena' }
-  const { apk } = android
-  const repaso = repasados.get(ruta)
-  if (!repaso || repaso.sha512 !== huellaDelApk(apk))
-    return { tipo: 'error', motivo: `Hay que repasar el APK ${apk.ficha.version} antes de publicarlo` }
-  if (repaso.lineas.some((l) => l.estado === 'frena' || l.estado === 'no-pudo'))
-    return { tipo: 'error', motivo: 'El APK lleva algo privado: el repaso frena' }
-  const b = await leerBorrador(p, ruta)
-  const capturas: Buffer[] = []
-  for (const c of b.capturas) capturas.push(await readFile(join(carpetaDelBorrador(p, ruta), c)))
-  const icono = await iconoParaLaFicha(p.imagenes, android.icono)
-  const ya = await publicadaComoAndroid(p.lector, apk.ficha.paquete)
-  const id = ya?.id ?? (await idLibre(p.lector, datos.nombre))
-  const ficha = armarFichaAndroid({
-    id,
-    datos,
-    icono: icono?.archivo ?? null,
-    capturas: capturas.length,
-    instaladores: p.instaladores.repo,
-    paquete: apk.ficha.paquete,
-    version: apk.ficha.version,
-    publica: cuenta,
-    hoy: p.ahora(),
-  })
-  await prepararRepo(p.instaladores)
-  await subirApk(p.instaladores, id, ficha.nombre, {
-    ruta: apk.ruta,
-    archivo: apk.ficha.archivo,
-    bytes: apk.bytes,
-    datos: escribirAndroidJson({ ...apk.ficha, sha256: apk.sha256, bytes: apk.bytes }),
-  })
-  if (await catalogoNuevo(p.lector)) await p.remoto.crear()
-  await p.clon.publicar(
-    {
-      id,
-      archivos: [
-        { nombre: 'ficha.json', bytes: `${JSON.stringify(ficha, null, 2)}\n` },
-        ...(icono ? [{ nombre: icono.archivo, bytes: icono.bytes }] : []),
-        ...capturas.map((bytes, i) => ({ nombre: `captura-${i + 1}.png`, bytes })),
-      ],
-    },
-    `${ya ? 'Poner al día' : 'Hacer pública'} ${ficha.nombre} en la tienda`,
-    cuenta,
-    p.ahora,
-  )
-  await guardarBorrador(p, ruta, { ...b, datos })
-  await p.lector.olvidarImagenes(id)
-  const { capturas: _, ...enIndice } = ficha
-  recientes.set(claveAndroid(apk.ficha.paquete), {
-    app: { ...enIndice, capturas: capturas.length },
-    hasta: Date.now() + RECIENTE_MS,
-  })
-  return { tipo: 'ok' }
 }
 
 /** Saca una app de la tienda (con la confirmación ya dada). Lo instalado en otras PC y sus versiones no se tocan. */
@@ -925,12 +893,13 @@ export async function sacar(p: ParaPublicar, id: string): Promise<ResultadoTiend
     if (!app) return { tipo: 'error', motivo: 'Esa app ya no está en la tienda' }
     const nombre = app.tipo === 'app' ? app.app.nombre : app.nombre
     await p.clon.sacar(id, `Sacar ${nombre} de la tienda`, cuenta, p.ahora)
-    if (app.tipo === 'app' && app.app.version === 1)
-      recientes.set(app.app.versiones.toLowerCase(), { app: null, hasta: Date.now() + RECIENTE_MS })
     if (app.tipo === 'app' && app.app.version === 2) {
       // Volver a privada (D-338): sin la ficha, la versión del repo de instaladores se borra con su etiqueta.
       const paquete = paqueteDe(app.app)
-      if (paquete) recientes.set(claveAndroid(paquete), { app: null, hasta: Date.now() + RECIENTE_MS })
+      const carpeta = app.app.escritorio?.instalada.carpeta
+      const hasta = Date.now() + RECIENTE_MS
+      if (paquete) recientes.set(claveAndroid(paquete), { app: null, hasta })
+      if (carpeta) recientes.set(claveEscritorio(carpeta), { app: null, hasta })
       await borrarDeInstaladores(p.instaladores, id)
     }
     return { tipo: 'ok' }

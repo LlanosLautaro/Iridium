@@ -288,6 +288,7 @@ describe('Hacer pública una app de Android, con la Tienda de muestra', { timeou
       cuentas: async () => ['muestra'],
       carpeta: join(base, 'datos', 'tienda'),
       temporal: join(base, 'tmp'),
+      localAppData: join(base, 'local'),
       privado: () => ({
         privado: {
           carpetaProyectos: join(base, 'PROYECTOS'),
@@ -332,7 +333,7 @@ describe('Hacer pública una app de Android, con la Tienda de muestra', { timeou
   it('privada, Hacer pública con el repaso del APK, pública en el catálogo y Volver a privada', async () => {
     const p = servicios()
     expect(await enLaTienda(p, proyecto)).toEqual({
-      tipo: 'android-privada',
+      tipo: 'privada',
       nombre: 'Epsilon',
       version: '1.0.3',
     })
@@ -344,7 +345,8 @@ describe('Hacer pública una app de Android, con la Tienda de muestra', { timeou
       datos: { nombre: 'Epsilon', descripcion: 'Una app del celular de muestra.' },
       version: { numero: '1.0.3' },
       yaPublicada: false,
-      android: { instaladoresNuevo: 'iridium-tienda-apps' },
+      instaladoresNuevo: 'iridium-tienda-apps',
+      android: true,
     })
     const datos = { nombre: 'Epsilon', descripcion: 'Una app del celular de muestra.', cambios: '' }
 
@@ -373,14 +375,14 @@ describe('Hacer pública una app de Android, con la Tienda de muestra', { timeou
 
     // En esta PC el bloque dice pública; un armado nuevo se nota.
     expect(await enLaTienda(p, proyecto)).toMatchObject({
-      tipo: 'android-publica',
+      tipo: 'publica',
       id: 'epsilon',
       version: '1.0.3',
       armaste: null,
     })
     await armarProyecto('1.0.4', 4)
     expect(await enLaTienda(p, proyecto)).toMatchObject({
-      tipo: 'android-publica',
+      tipo: 'publica',
       version: '1.0.3',
       armaste: '1.0.4',
     })
@@ -417,7 +419,7 @@ describe('Hacer pública una app de Android, con la Tienda de muestra', { timeou
     // Volver a privada: sale del catálogo y del repo de instaladores.
     expect(await sacar(p, 'epsilon')).toEqual({ tipo: 'ok' })
     expect(existsSync(join(subidos, 'epsilon'))).toBe(false)
-    expect(await enLaTienda(p, proyecto)).toMatchObject({ tipo: 'android-privada', version: '1.0.4' })
+    expect(await enLaTienda(p, proyecto)).toMatchObject({ tipo: 'privada', version: '1.0.4' })
   })
 
   it('si el repaso del APK frena, no sale nada', async () => {

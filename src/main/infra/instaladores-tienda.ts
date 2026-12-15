@@ -33,13 +33,15 @@ export interface ApiDeInstaladores {
   borrarVersion(id: string): Promise<void>
 }
 
-/** El APK que se sube: dónde está, con qué nombre y su `android.json` ya escrito. */
+/** El APK (o el instalador) que se sube: dónde está, con qué nombre y su archivo de datos ya escrito. */
 export interface ApkParaSubir {
   ruta: string
   archivo: string
   bytes: number
   datos: string
 }
+/** El instalador de escritorio que se sube, con su `latest.yml` ya escrito. */
+export type InstaladorParaSubir = ApkParaSubir
 
 /** Crea el repo de instaladores si no está. Devuelve si lo creó. */
 export async function prepararRepo(api: ApiDeInstaladores): Promise<boolean> {
@@ -53,13 +55,24 @@ export async function prepararRepo(api: ApiDeInstaladores): Promise<boolean> {
  * está (o está con otro tamaño), cambia `android.json` por el nuevo con el hueco más corto posible y borra los APK
  * viejos. Retoma lo que quedó a medias de una vez anterior (un `android.json.nuevo` colgado se borra primero).
  */
-export async function subirApk(
+export const subirApk = (api: ApiDeInstaladores, id: string, nombre: string, apk: ApkParaSubir) =>
+  subirConDatos(api, id, nombre, apk, 'android.json')
+
+/** Sube el último instalador de escritorio de una app con su `latest.yml`, igual que un APK; el APK, si está, queda. */
+export const subirInstalador = (
+  api: ApiDeInstaladores,
+  id: string,
+  nombre: string,
+  instalador: InstaladorParaSubir,
+) => subirConDatos(api, id, nombre, instalador, 'latest.yml')
+
+async function subirConDatos(
   api: ApiDeInstaladores,
   id: string,
   nombre: string,
   apk: ApkParaSubir,
+  DATOS: 'android.json' | 'latest.yml',
 ): Promise<void> {
-  const DATOS = 'android.json'
   const v = (await api.version(id)) ?? (await api.crearVersion(id, nombre))
   const plan = planDeSubida(
     v.archivos.map((a) => ({ nombre: a.nombre, bytes: a.bytes })),

@@ -10,9 +10,10 @@ export interface AppTienda {
   icono: string | null
   /**
    * `instalada`: su `.exe` está en esta PC; `en-esta-pc`: es una app que armas en esta PC (tiene su carpeta de
-   * versiones de la receta); `mas-nueva`: es de una Iridium más nueva (se ve, sin Instalar).
+   * versiones de la receta); `version-nueva`: instalada, con una versión publicada más nueva (Actualizar, D-338);
+   * `mas-nueva`: es de una Iridium más nueva (se ve, sin Instalar).
    */
-  estado: 'instalada' | 'en-esta-pc' | 'mas-nueva' | null
+  estado: 'instalada' | 'en-esta-pc' | 'version-nueva' | 'mas-nueva' | null
   /** Trae una app de Android (D-338): se instala desde el celular. */
   android?: boolean
 }
@@ -54,6 +55,10 @@ export type FichaTiendaVista =
       pagina: string
       /** Trae una app de Android (D-338): no se instala en la PC, sino desde el celular. */
       android?: boolean
+      /** Trae también su app de escritorio (D-338): con `android`, Instalar es la de escritorio. */
+      escritorio?: boolean
+      /** Instalada con una versión más vieja que la publicada: Actualizar en vez de Abrir (D-338). */
+      actualizar?: { instalada: string }
       cambios: string
       /** Los archivos de sus capturas (`captura-1.png`…), en orden. */
       capturas: string[]
@@ -172,19 +177,20 @@ export const estaInstalando = (e: InstalandoTienda | undefined): boolean =>
 
 // ---------- Publicar y Sacar (Ajustes › Este proyecto › En la tienda; `modulos/tienda/ux.md`) ----------
 
-/** El bloque «En la tienda» de Ajustes › Este proyecto. `no`: el bloque no está (sin Tienda, sin ser el dueño o sin app de escritorio). */
+/**
+ * El bloque «En la tienda» de Ajustes › Este proyecto. `no`: el bloque no está (sin Tienda, sin ser el dueño o sin app
+ * de escritorio ni de Android). `sin-versiones`: abre una app de escritorio que no se arma en esta PC con la receta.
+ */
 export type EnLaTienda =
   | { tipo: 'no' }
   | { tipo: 'sin-versiones'; nombre: string }
-  | { tipo: 'sin-publicar'; nombre: string }
-  | { tipo: 'publicada'; nombre: string; id: string; publicadaEl: string }
   /**
-   * La app de Android del proyecto (D-338): privada (solo en esta PC y tu celular) o pública, con la versión publicada
-   * y, si esta PC armó una más nueva, cuál.
+   * La app del proyecto (D-338), de escritorio, de Android o las dos: privada (solo en esta PC y tu celular) o
+   * pública, con la versión publicada y, si esta PC armó una más nueva, cuál. La versión es la de escritorio si la hay.
    */
-  | { tipo: 'android-privada'; nombre: string; version: string }
+  | { tipo: 'privada'; nombre: string; version: string }
   | {
-      tipo: 'android-publica'
+      tipo: 'publica'
       nombre: string
       id: string
       publicadaEl: string
@@ -226,13 +232,14 @@ export type VistaPublicar =
       catalogoNuevo: string | null
       /** Ya está en la tienda: Publicar es Poner al día. */
       yaPublicada: boolean
-      /**
-       * Es la app de Android del proyecto (D-338): lo que se repasa es su APK y se sube al repo de instaladores; si ese
-       * repo todavía no existe, su nombre (se crea al publicar).
-       */
-      android?: { instaladoresNuevo: string | null }
+      /** Si el repo de instaladores todavía no existe, su nombre: se crea al hacerla pública (D-338). */
+      instaladoresNuevo: string | null
+      /** Es solo una app de Android (D-338): lo que se repasa es su APK y se instala desde el celular. */
+      android?: boolean
+      /** Trae también su app de Android, con esa versión: va en la misma ficha y se repasa su APK. */
+      conAndroid?: string
     }
-  /** La app no publica sus versiones en un repo público (o no se pudo leer su `latest.yml`). */
+  /** La app de escritorio no se arma en esta PC con la receta (no tiene su carpeta de versiones). */
   | { tipo: 'sin-versiones'; nombre: string; motivo: string }
   | { tipo: 'error'; motivo: string }
 
@@ -279,11 +286,11 @@ export function pedidoParaSacar(
     '',
     android
       ? 'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y arma el APK de nuevo con el script de armar la app del celular. Después vuelvo a abrir Hacer pública y repaso de nuevo.'
-      : 'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y publica una versión nueva con el script de publicar. Después vuelvo a abrir Publicar en la tienda y repaso de nuevo.',
+      : 'Sácalo del código o de lo que se arma (sin escribir lo encontrado en ningún lado), commitéalo y arma la versión nueva con el script de armar la app. Después vuelvo a abrir Hacer pública y repaso de nuevo.',
   ].join('\n')
 }
 
-/** El pedido a la IA del proyecto cuando la app no publica sus versiones (D-196). */
+/** El pedido a la IA del proyecto cuando la app no se arma en esta PC con la receta (D-196, D-338). */
 export function pedidoParaPreparar(nombre: string): string {
-  return `Quiero publicar ${nombre} en la Tienda de Iridium. Para eso tiene que publicar sus versiones en un repo público de GitHub: aplica la receta de la biblioteca \`recetas/actualizacion-sola.md\`, con un repo \`…-versiones\` si el del código es privado, y publica la primera versión.`
+  return `Quiero hacer pública ${nombre} en la Tienda de Iridium. Para eso tiene que armarse en esta PC con su instalador: aplica la receta de la biblioteca \`recetas/actualizacion-en-esta-pc.md\` y arma la primera versión.`
 }

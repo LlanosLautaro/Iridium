@@ -24,6 +24,8 @@ interface EstadoInstalar {
   aviso: AvisoTienda | null
   ponerMirando(id: string | null): void
   quitarAviso(): void
+  /** La lista se leyó de nuevo: lo terminado ya lo dice ella (así «Versión nueva» no queda tapada por «Instalada»). */
+  olvidarTerminadas(): void
   recibir(e: InstalandoTienda): void
 }
 
@@ -34,6 +36,10 @@ export const usarInstalar = create<EstadoInstalar>((set, get) => ({
   aviso: null,
   ponerMirando: (mirando) => set({ mirando }),
   quitarAviso: () => set({ aviso: null }),
+  olvidarTerminadas: () =>
+    set(({ porApp }) => ({
+      porApp: Object.fromEntries(Object.entries(porApp).filter(([, e]) => e.estado !== 'instalada')),
+    })),
   recibir: (e) => {
     const { porApp, nombres, mirando } = get()
     const fin = e.estado === 'instalada' || e.estado === 'error'

@@ -9,7 +9,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
 import { armarCarpetaClaude } from '../muestras/carpeta-claude'
-import { armarGamma, armarTiendaMuestra, catalogoConGit, disenoDeGamma } from '../muestras/tienda'
+import {
+  armarGamma,
+  armarTiendaMuestra,
+  catalogoConGit,
+  deltaPublica,
+  disenoDeGamma,
+} from '../muestras/tienda'
 
 let base: string
 let raiz: string
@@ -287,20 +293,18 @@ async function ajustesDeGamma(win: Page) {
   return win.getByRole('dialog', { name: 'Este proyecto' })
 }
 
-test('Publicar en la tienda: la vista previa, el repaso limpio, Publicar y después Sacar', async () => {
+test('Hacer pública una app de escritorio: la vista previa, el repaso limpio, Hacer pública y Volver a privada (T-237)', async () => {
   await catalogoConGit(muestra)
-  await armarGamma(raiz, muestra, 'terceros')
+  await armarGamma(raiz, local, 'terceros')
   const { win } = await abrir()
   const ajustes = await ajustesDeGamma(win)
-  await expect(ajustes.getByText('Que otras personas con Iridium vean Gamma y la instalen')).toBeVisible()
-  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
-  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await expect(ajustes.getByText('Privada: Gamma 2.0.0 está solo en esta PC y tu celular')).toBeVisible()
+  await ajustes.getByRole('button', { name: 'Hacer pública' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Hacer pública Gamma' })
   await expect(ventana.getByLabel('Nombre')).toHaveValue('Gamma')
   await expect(ventana.getByLabel('Nombre')).toBeFocused()
   const vista = ventana.locator('.asi-se-ve')
-  await expect(vista.locator('.version')).toHaveText(
-    /^Versión 2\.0\.0 · 7 de diciembre( de 2026)? · 1 KB · la publica muestra$/,
-  )
+  await expect(vista.locator('.version')).toHaveText('Versión 2.0.0 · 1 KB · la publica muestra')
   // El repaso: la ficha y el instalador limpios, lo de terceros solo avisa (plegado), las capturas sin nada.
   const repaso = ventana.getByRole('region', { name: 'Repaso de privacidad' })
   await expect(repaso.locator('[data-linea="instalador"]')).toContainText('sin nada')
@@ -310,49 +314,56 @@ test('Publicar en la tienda: la vista previa, el repaso limpio, Publicar y despu
   // Lo escrito se ve en la ficha de la derecha mientras se escribe.
   await ventana.getByLabel('Qué cambió').fill('Primera versión en la tienda.')
   await expect(vista.getByText('Primera versión en la tienda.')).toBeVisible()
-  const publicar = ventana.getByRole('button', { name: 'Publicar', exact: true })
+  await expect(ventana.getByText('Se crea el repo público iridium-tienda-apps en tu GitHub')).toBeVisible()
+  const publicar = ventana.getByRole('button', { name: 'Hacer pública', exact: true })
   await expect(publicar).toBeEnabled()
   await win.screenshot({ path: 'test-results/tienda-publicar.png' })
   await publicar.click()
   await expect(ventana).toHaveCount(0)
-  await expect(win.getByRole('region', { name: 'Avisos de las sesiones' })).toContainText(
-    'Gamma está en la tienda',
-  )
-  await expect(ajustes.getByText(/^Publicada el \d+ de \p{L}+.* · la ven todas las Iridium$/u)).toBeVisible()
+  await expect(win.getByRole('region', { name: 'Avisos de las sesiones' })).toContainText('Gamma es pública')
+  await expect(ajustes.getByText(/^Pública desde el \d+ de \p{L}+.* · versión 2\.0\.0$/u)).toBeVisible()
+  // Arriba: el instalador que armó esta PC y su latest.yml, en la versión de la app.
+  const subidos = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'gamma')
+  expect(existsSync(join(subidos, 'Gamma-Setup-2.0.0.exe'))).toBe(true)
+  expect(existsSync(join(subidos, 'latest.yml'))).toBe(true)
   const ficha = JSON.parse(await readFile(join(muestra, 'catalogo', 'apps', 'gamma', 'ficha.json'), 'utf8'))
   expect(ficha).toMatchObject({
+    version: 2,
     id: 'gamma',
     nombre: 'Gamma',
+    escritorio: { instalada: { carpeta: 'gamma', exe: 'Gamma.exe' } },
+    ultima: { escritorio: '2.0.0' },
     cambios: 'Primera versión en la tienda.',
     publica: 'muestra',
   })
   await win.screenshot({ path: 'test-results/tienda-publicada.png' })
 
-  // Sacar, con su confirmación.
-  await ajustes.getByRole('button', { name: 'Sacar de la tienda' }).click()
-  const cuadro = win.getByRole('alertdialog', { name: '¿Sacar Gamma de la tienda?' })
+  // Volver a privada, con su confirmación.
+  await ajustes.getByRole('button', { name: 'Volver a privada' }).click()
+  const cuadro = win.getByRole('alertdialog', { name: '¿Volver Gamma a privada?' })
   await expect(cuadro.getByRole('button', { name: 'Cancelar' })).toBeFocused()
   await win.screenshot({ path: 'test-results/tienda-sacar.png' })
-  await cuadro.getByRole('button', { name: 'Sacar', exact: true }).click()
+  await cuadro.getByRole('button', { name: 'Volver a privada', exact: true }).click()
   await expect(cuadro).toHaveCount(0)
-  await expect(ajustes.getByRole('button', { name: 'Publicar en la tienda' })).toBeVisible()
+  await expect(ajustes.getByRole('button', { name: 'Hacer pública' })).toBeVisible()
   expect(existsSync(join(muestra, 'catalogo', 'apps', 'gamma'))).toBe(false)
+  expect(existsSync(subidos)).toBe(false)
 })
 
-test('Publicar con un repaso que frena: sin Publicar, con Pedir a la IA que lo saque', async () => {
+test('Hacer pública con un repaso que frena: sin Hacer pública, con Pedir a la IA que lo saque', async () => {
   await catalogoConGit(muestra)
-  await armarGamma(raiz, muestra, 'frena')
+  await armarGamma(raiz, local, 'frena')
   const { win } = await abrir()
   const ajustes = await ajustesDeGamma(win)
-  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
-  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await ajustes.getByRole('button', { name: 'Hacer pública' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Hacer pública Gamma' })
   const repaso = ventana.getByRole('region', { name: 'Repaso de privacidad' })
   await expect(repaso.locator('[data-linea="instalador"]')).toContainText(
     'frena · la carpeta de tu usuario · 3 veces · resources/app.asar/out/main/index.js',
   )
-  await expect(ventana.getByRole('button', { name: 'Publicar', exact: true })).toBeDisabled()
+  await expect(ventana.getByRole('button', { name: 'Hacer pública', exact: true })).toBeDisabled()
   await expect(
-    ventana.getByText('Algo frena: hace falta sacarlo y publicar una versión nueva de la app'),
+    ventana.getByText('Algo frena: hace falta sacarlo y armar una versión nueva de la app'),
   ).toBeVisible()
   await win.screenshot({ path: 'test-results/tienda-publicar-frena.png' })
   await ventana.getByRole('button', { name: 'Pedir a la IA que lo saque' }).click()
@@ -380,12 +391,12 @@ test('la Tienda vacía: al dueño le dice dónde se publica la primera', async (
 
 test('una captura desde una maqueta de Diseño, y Poner al día desde el … de la ficha', async () => {
   await catalogoConGit(muestra)
-  const gamma = await armarGamma(raiz, muestra, 'limpio')
+  const gamma = await armarGamma(raiz, local, 'limpio')
   await disenoDeGamma(gamma)
   const { win } = await abrir()
   const ajustes = await ajustesDeGamma(win)
-  await ajustes.getByRole('button', { name: 'Publicar en la tienda' }).click()
-  const ventana = win.getByRole('dialog', { name: 'Publicar Gamma en la tienda' })
+  await ajustes.getByRole('button', { name: 'Hacer pública' }).click()
+  const ventana = win.getByRole('dialog', { name: 'Hacer pública Gamma' })
   await expect(ventana.locator('[data-linea="instalador"]')).toContainText('sin nada')
   // + Agregar: desde un archivo o desde una de las maquetas del índice (la que no tiene archivo no está).
   await ventana.getByRole('button', { name: 'Agregar' }).click()
@@ -408,7 +419,7 @@ test('una captura desde una maqueta de Diseño, y Poner al día desde el … de 
     timeout: 30_000,
   })
   await win.screenshot({ path: 'test-results/tienda-captura-de-maqueta.png' })
-  const publicar = ventana.getByRole('button', { name: 'Publicar', exact: true })
+  const publicar = ventana.getByRole('button', { name: 'Hacer pública', exact: true })
   await expect(publicar).toBeEnabled({ timeout: 30_000 })
   await publicar.click()
   await expect(ventana).toHaveCount(0)
@@ -509,4 +520,36 @@ test('Hacer pública una app de Android, verla en la Tienda para el celular y vo
   await expect(ajustes.getByRole('button', { name: 'Hacer pública' })).toBeVisible()
   expect(existsSync(subidos)).toBe(false)
   expect(existsSync(join(muestra, 'catalogo', 'apps', 'epsilon'))).toBe(false)
+})
+
+test('en otra PC: Instalar una app pública de escritorio y Actualizarla cuando sale una nueva (T-237)', async () => {
+  await deltaPublica(muestra, '1.0.0')
+  const { win } = await abrir()
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="delta"]').click()
+  const ficha = win.getByRole('region', { name: 'Delta en la Tienda' })
+  await expect(
+    ficha.getByText(/^Versión 1\.0\.0 · 14 de diciembre( de 2026)? · \d+ KB · la publica otra$/),
+  ).toBeVisible()
+  await ficha.getByRole('button', { name: 'Instalar' }).click()
+  await expect(ficha.getByRole('button', { name: 'Abrir' })).toBeVisible({ timeout: 20_000 })
+  await expect(ficha.getByText('Instalada', { exact: true })).toBeVisible()
+  expect(await readFile(join(local, 'Programs', 'delta', 'Delta.exe'), 'utf8')).toBe('1.0.0')
+
+  // Sale la 1.1.0: la lista dice Versión nueva y la ficha, Actualizar.
+  await deltaPublica(muestra, '1.1.0')
+  await ficha.getByRole('button', { name: 'Tienda' }).click()
+  await win.getByRole('button', { name: 'Inicio' }).first().click()
+  await irATienda(win)
+  const fila = tienda.locator('.fila[data-app="delta"]')
+  await expect(fila).toContainText('Versión nueva')
+  await win.screenshot({ path: 'test-results/tienda-version-nueva.png' })
+  await fila.click()
+  await expect(ficha.getByText('Tienes la 1.0.0')).toBeVisible()
+  await win.screenshot({ path: 'test-results/tienda-actualizar.png' })
+  await ficha.getByRole('button', { name: 'Actualizar' }).click()
+  await expect(ficha.getByText('Instalada', { exact: true })).toBeVisible({ timeout: 20_000 })
+  await expect(ficha.getByRole('button', { name: 'Actualizar' })).toHaveCount(0)
+  expect(await readFile(join(local, 'Programs', 'delta', 'Delta.exe'), 'utf8')).toBe('1.1.0')
 })

@@ -89,13 +89,20 @@ import { MarcaDeSesion, procesosHijos, volcadosDesde } from './infra/salud'
 import { ArchivoSesiones } from './infra/sesiones'
 import { VigiaSinArmar } from './infra/sin-armar'
 import { skillsDelProyectoParaCodex, skillsPropiasParaCodex } from './infra/skills'
-import { correrInstalador, LectorTienda, marcarDeInternet } from './infra/tienda'
+import {
+  correrInstalador,
+  estaAbierta,
+  LectorTienda,
+  marcarDeInternet,
+  versionesDeLosExe,
+} from './infra/tienda'
 import {
   abrirDeMuestra,
   correrDeMuestra,
   pedirDeMuestra,
   REPO_MUESTRA,
   repasarDeMuestra,
+  versionesDeMuestra,
 } from './infra/tienda-muestra'
 import { carpetaDelActualizador, type VentanaActualizando } from './infra/ventana-actualizando'
 import { VigiaVersionNueva } from './infra/version-nueva'
@@ -258,7 +265,14 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
   const carpeta = join(carpetaDatos, 'tienda')
   const localAppData =
     process.env.IRIDIUM_LOCALAPPDATA ?? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
-  const instalar = { localAppData, temporal: join(tmpdir(), 'iridium-tienda'), marcar: marcarDeInternet }
+  const instalar = {
+    localAppData,
+    temporal: join(tmpdir(), 'iridium-tienda'),
+    marcar: marcarDeInternet,
+    // Actualizar (D-338): la versión de cada app instalada y si está abierta.
+    versionesDe: versionesDeLosExe,
+    abierta: estaAbierta,
+  }
   // Publicar y Sacar (D-295): el clon del catálogo en los datos, el repaso de privacidad con el 7-Zip y el OCR de Iridium.
   const recursos = { armada: app.isPackaged, recursos: process.resourcesPath, app: app.getAppPath() }
   const paraPublicar = (
@@ -273,6 +287,7 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
     lector,
     catalogo,
     remoto,
+    localAppData,
     apks: lectorApks(),
     instaladores,
     repasarApk: repasarElApk,
@@ -297,6 +312,7 @@ function armarTienda(): NonNullable<Parameters<typeof registrarPuente>[0]['tiend
       ...instalar,
       lector,
       correr: correrDeMuestra(localAppData),
+      versionesDe: versionesDeMuestra,
       abrir: abrirDeMuestra(muestra),
       // El catálogo de muestra es un repo de git en la carpeta; la cuenta dueña es «muestra».
       publicar: paraPublicar(
