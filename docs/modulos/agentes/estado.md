@@ -1,7 +1,7 @@
 # Estado del módulo: Agentes
 
 **Tipo:** sección (el agente que revisa, prueba y critica lo que hizo la IA, y cómo se ven sus críticas; D-342)
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-15
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/referencias/evaluador.md` · `docs/evidencia/`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, la medición cerrada (`medicion.md` › El resultado):** de tus siete pruebas que pasaron por el evaluador falló 1 casilla de 14 (la barra de abajo en el celular, T-274), ninguna que él hubiera dado por buena; por prueba fallan casi igual que antes (14 % contra 15 %). El evaluador cuesta cerca de un quinto de la iteración. Seguir con él, sí; sumar las lentes, lo decidís en Q-509.
 **Abierto el 2026-12-13 (D-342)**, después del evaluador aparte (PR-I4 en Preguntas). Un solo crítico con lentes según lo que se tocó, disparado por lo que pasa y no por reloj; primero se mide el evaluador de hoy. Sus críticas se verán como el avance solo: en su conversación y en el registro, con un chip de color propio.
 Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y minutos de cada pasada); Iridium lo lee y el control lo pide (novedad del framework del mismo día).
 **2026-12-13, el evaluador saca todo lo que puede (tu T-271, D-348):** la pasada por lo que te espera entra también a las tareas y te deja solo tu ojo, tu mundo fuera de esta PC y lo que se hace a tu nombre hacia afuera; lo que falla y es chico se arregla en la misma pasada. En `referencias/evaluador.md` y como novedad del framework. Ya hay seis iteraciones con informe (PR-I4, PR-I5, T-256, T-257, T-260, T-264): medir va solo.
@@ -30,10 +31,10 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 - [x] La definición: el crítico con lentes, cuándo se dispara cada una y qué se ve de sus críticas (D-342)
 - [x] Que la pasada del evaluador saque todo lo que una IA puede sacar, no solo casillas (T-271, D-348)
 - [x] Medir el evaluador con sus informes: qué encontró antes que vos y cuánto gasta (`medicion.md`)
-- [ ] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (chico, depende; cuando contestes al menos cinco de Q-466, Q-492, Q-496, Q-501, Q-503 y Q-505)
-- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (grande, depende; después de medir)
+- [x] Cerrar la medición con tus respuestas y mostrarte los números para decidir si sigue (Q-509)
+- [ ] Sus críticas a la vista: una conversación propia y el registro del avance solo, con su chip de color (Q-509, grande)
 - [ ] La lista de UI/UX, apoyada en el design system y en las referencias de Diseño (mediano, depende; cuando Diseño tenga su repositorio de referencias)
-- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (mediano, depende; después de medir)
+- [ ] Calibrarlo con tus pruebas: lo que dejó pasar vuelve a su lista (Q-509, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -45,10 +46,11 @@ Desde el 2026-12-13 cada informe del evaluador anota su `**Gasto:**` (tokens y m
 |---|---|---|
 
 ## Log de iteraciones
+- **2026-12-15 — La medición, cerrada.** Las siete respuestas con `Comprobado:` (Q-492, Q-494, Q-496, Q-497, Q-503, Q-505, Q-507): 1 casilla de 14 falló, de juicio (Q-505), ninguna escapada. El gasto de la iteración misma, sacado de los registros de Claude de MS-I1, PR-I6 y AN-I6 (el reloj) con cada tipo de token ponderado por lo que cuesta: el evaluador, entre el 14 % y el 26 % de la iteración. Resultado y decisión en Q-509.
 - **2026-12-13 — La primera medición.** `medicion.md`: los 17 informes de `docs/evidencia/` (6 iteraciones y 11 pruebas que esperaban), qué fallas encontró y de qué tipo (4 de funcionamiento, 5 de lo que se ve), lo que no pudo comprobar (todo de lo que D-348 deja al usuario), las pruebas cerradas sin el usuario, sus respuestas (2, sin fallas) y el gasto medido (540 mil tokens en 61 min, unos 40 mil por pasada). El paso se partió: cerrarla espera las respuestas del usuario.
 - **2026-12-13 — T-271 (D-348).** `referencias/evaluador.md` › Las pruebas que ya esperaban: entran pruebas y tareas; lo que se le deja al usuario, con lo que no es motivo; lo chico que falla se arregla en la pasada y se vuelve a mirar. Novedad «El evaluador saca todo lo que una IA puede sacar». Aplicado aquí: T-268 y T-269 arreglados, Q-504 cerrada con `evidencia/T-264.md`.
 - **2026-12-13 — El gasto del evaluador.** El informe (`docs/evidencia/<ID>.md`) lleva `**Gasto:** 52 mil tokens en 9 min`, una pasada por « · », o `sin medir` y por qué; lo escribe la IA que abrió al evaluador con lo que dice el resultado del subagente (`referencias/evaluador.md`). Iridium lo lee (`core/comprobado.ts`, `leerGasto`: las pasadas y la suma) y el control marca uno que no se entiende y, en un proyecto al día con la novedad «El informe del evaluador anota cuánto gastó», uno que falta. PR-I4 y PR-I5 quedaron `sin medir`. Sin nada para ver en la app: no pasó por el evaluador. Pruebas en `tests/t262-comprobado.test.ts`.
 
 ## Próximo paso
-Cerrar la medición cuando contestes al menos cinco de las pruebas con `Comprobado:` (Q-466, Q-492, Q-496, Q-501, Q-503, Q-505): contar tus casillas que fallaron y en qué, comparar el gasto con el de una iteración y dejarte la decisión de seguir con las lentes.
-**Leer antes:** `medicion.md` › Para cerrar la medición, las respuestas nuevas en `docs/respuestas/`.
+Con tu respuesta a Q-509: si sigue como está, volver a medir con diez pruebas más; si van las lentes, armar la lista de UI/UX y sus críticas a la vista.
+**Leer antes:** `medicion.md` › El resultado (2026-12-15), `definicion.md` › El crítico y sus lentes.

@@ -1,12 +1,12 @@
 # La medición del evaluador
 
-> Paso «Medir el evaluador» de la ruta de Agentes (`definicion.md` › La medición, D-342 › C). Primera medición: 2026-12-13, con los informes de `docs/evidencia/`. Se cierra cuando contestes las pruebas que esperan.
+> Paso «Medir el evaluador» de la ruta de Agentes (`definicion.md` › La medición, D-342 › C). Primera medición: 2026-12-13, con los informes de `docs/evidencia/`. Cerrada el 2026-12-15 con tus siete respuestas a pruebas que pasaron por él.
 
 ## Qué se midió
 Los 17 informes de `docs/evidencia/` del 2026-12-13:
 - **Seis iteraciones** que pasaron por el evaluador antes de dejarte su prueba: PR-I4, PR-I5, T-256, T-257, T-260 y T-264.
 - **Once pruebas que ya te esperaban** y pasaron por él después (D-347 y D-348): Q-463, Q-466, Q-474, Q-475, Q-476, Q-478, Q-481, Q-492, Q-493, Q-501 y Q-503.
-- **Tus respuestas** a pruebas con `Comprobado:`: Q-494 y Q-497.
+- **Tus respuestas** a pruebas con `Comprobado:`: Q-492, Q-494, Q-496, Q-497, Q-503, Q-505 y Q-507 (2026-12-15).
 
 ## Lo que encontró antes que vos
 | Informe | Criterios bien | Fallas que encontró | Qué eran | Lo que te dejó |
@@ -36,12 +36,20 @@ Los 17 informes de `docs/evidencia/` del 2026-12-13:
 - **Lo del celular que se ve se puede comprobar** (2026-12-13): la app del celular abierta en un navegador del tamaño de un teléfono, como en AN-I6, alcanza para lo que muestra una pantalla; al usuario le queda su celular de verdad (instalar, abrir otra app) y su ojo.
 
 ## Tus pruebas después del evaluador
-| Prueba | Casillas | Fallaron |
-|---|---|---|
-| Q-494 (lo comprobado en la Bandeja) | 2 | 0 |
-| Q-497 (la papelera de Diseño) | 2 | 0 |
+| Prueba | Comprobada en | Casillas | Fallaron |
+|---|---|---|---|
+| Q-492 (el enjambre que toma de una vez) | `evidencia/Q-492.md` | 1 | 0 |
+| Q-494 (lo comprobado en la Bandeja) | `evidencia/PR-I4.md` | 2 | 0 |
+| Q-496 (lo comprobado en el celular) | `evidencia/PR-I5.md` | 2 | 0 |
+| Q-497 (la papelera de Diseño) | `evidencia/T-260.md` | 2 | 0 |
+| Q-503 (la app del celular, pública) | `evidencia/T-257.md` | 3 | 0 |
+| Q-505 (la conversación en el celular) | `evidencia/AN-I6.md` | 3 | 1 |
+| Q-507 (lo que se aprueba a la vista) | `evidencia/PR-I6.md` | 1 | 0 |
 
-Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas no se puede decir si bajó: con ese 15 % lo esperable en dos es ninguna falla. Hacen falta al menos cinco: esperan Q-466, Q-492, Q-496, Q-501, Q-503 y Q-505.
+- **1 casilla de 14 falló, en 1 prueba de 7** (14 %). Antes del evaluador fallaban 16 de 108 (15 %): **por prueba, casi igual**. La muestra es chica, pero no hay señal de que baje.
+- **En qué falló:** Q-505, «se lee cómodo en el celular»: querés una barra abajo dentro de un proyecto, como la de la lista (T-274). Es de las que el evaluador **no podía ver** (la dejó a tu juicio, `[-]` en su informe) y es **de las que una lente de UI/UX quizás habría visto**: la lista de proyectos tiene esa barra y la pantalla de un proyecto no, una falta de coherencia que una lista de UI/UX puede marcar. Una sola, no «un par».
+- **Se le escapó (marcó bien y estaba mal): ninguna.** Ninguna casilla tuya falló en algo que el evaluador había dado por bueno.
+- **Lo que cambió es qué te llega:** las 16 de antes fallaban casi todas por entender o gustar, o por tu mundo real (`research/desarrollo-con-agentes-2026.md`); ahora te llega solo eso, porque lo demás ya lo miró él. Las 9 fallas que encontró (dos serias) habrían sido casillas tuyas.
 
 ## Cuánto gasta
 | Pasada | Gasto | Por prueba o iteración |
@@ -55,14 +63,17 @@ Antes del evaluador fallaban 16 de 108 pruebas (Q-491, 15 %). Con dos respuestas
 | PR-I4, PR-I5, T-256, T-257, T-260 | sin medir (anteriores al `**Gasto:**`) | — |
 
 - En total, **540 mil tokens en 61 minutos** para 13 pruebas o iteraciones: **unos 40 mil tokens por pasada**. Las que usan la IA de verdad (Claude o Codex) cuestan más, y la segunda vuelta de lo que falló es barata.
-- **Lo que falta para la regla de frenar** (que el gasto no pase lo que cuesta la iteración): Iridium no guarda cuánto gastó el turno que hizo la iteración, así que no hay con qué comparar. Al cerrar la medición se compara con lo que marque el pie de la conversación (y con T-270, que lo muestra mientras trabaja).
+- **Frente a la iteración misma** (2026-12-15, de los registros de Claude de cada turno, ponderando cada tipo de token por lo que cuesta de la cuota: leer de la caché vale un décimo, escribir un cuarto más, la respuesta cinco veces):
 
-## Por ahora
-- **Encuentra cosas de verdad, y antes que vos:** 9 fallas en 17 pasadas, dos serias. Es la parte de «para seguir» que ya se ve.
-- **Cuesta poco frente a una iteración:** unos 40 mil tokens y 5 minutos por pasada.
-- **Falta lo principal:** si tus pruebas fallan menos. Se cierra con tus respuestas y te muestro los números en una pregunta para decidir si se sigue con las lentes.
+| Iteración | La iteración | El evaluador | Proporción |
+|---|---|---|---|
+| MS-I1 (la mascota en el turno) | 45 min, unos 2,5 millones | 16 min, unos 520 mil | 21 % |
+| PR-I6 (lo que se aprueba a la vista) | 26 min, unos 2 millones | 3 min, unos 290 mil | 14 % |
+| AN-I6, el reloj (Android) | 20 min, unos 1,5 millones | 7 min, unos 390 mil | 26 % |
 
-## Para cerrar la medición
-1. Con al menos cinco respuestas de las pruebas con `Comprobado:`, contar cuántas casillas tuyas fallaron y en qué: lo que el evaluador marcó bien y estaba mal (se le escapó), lo que no podía ver y lo que una lente de UI/UX hubiera visto.
-2. El gasto de la iteración misma, para la regla de frenar.
-3. Una `Q-n` de decisión con los números: seguir con las lentes (`definicion.md` › Funcionalidades) o frenar.
+  **El evaluador cuesta cerca de un quinto de la iteración**, muy lejos de la regla de frenar (que pase lo que cuesta la iteración). El `**Gasto:**` de los informes (unos 40 mil por pasada) es más chico porque cuenta los tokens del final de la pasada, no todo lo que leyó.
+
+## El resultado (2026-12-15)
+- **Para seguir con el evaluador, sí:** encontró 9 fallas reales antes que vos (dos serias), no se le escapó ninguna, te cerró 9 pruebas y 82 casillas, y cuesta un quinto de la iteración.
+- **Para sumar las lentes, todavía no:** tus pruebas fallan casi igual que antes (14 % contra 15 %) y solo una de las fallas es de las que una lente de UI/UX hubiera visto; la regla pedía un par. Lo que queda fallando es gusto y coherencia de la interfaz, justo lo que apuntaría a la lente de UI/UX.
+- **La decisión es tuya:** Q-509.
