@@ -278,6 +278,8 @@
 | D-353 | 2026-12-15 | Diseño | 10 | La papelera de Diseño junta sola las versiones y direcciones sin abrir en 30 días | vigente |
 | D-354 | 2026-12-15 | Agentes | 10 | El evaluador sigue como está; las lentes esperan una segunda medición con diez pruebas más | vigente |
 | D-355 | 2026-12-15 | Android | AN-I6 (T-274) | En el celular, un proyecto abre en Pendientes, con la barra de abajo propia | vigente |
+| D-356 | 2026-12-15 | Preguntas | 10 | Lo que comprobó otra IA no se muestra en la Bandeja: quedan solo las casillas del usuario | vigente |
+| D-358 | 2026-12-15 | Preguntas | 10 | El evaluador habla en el chat con su propia burbuja, como un tercer participante | vigente |
 
 ---
 
@@ -6159,3 +6161,41 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo primero al entrar es lo que espera al usuario; el Chat queda a un toque, con su punto verde si la IA trabaja.
 
 **Consecuencias:** Se construye la barra (T-274) en `movil/src/pantallas/Proyecto.tsx`; Diseño le pide a la PC la lista de maquetas y cada una.
+
+## D-356 — Lo que comprobó otra IA no se muestra en la Bandeja: quedan solo las casillas del usuario
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-513, de R-210 (T-277): la Bandeja y el celular mostraban el informe del evaluador a la vista (D-341, PR-I4, PR-I6).
+
+**Opciones consideradas:**
+1. A) Una línea «Lo comprobó otra IA» con el informe a un toque
+2. B) Nada: solo las casillas del usuario — elegida
+
+**Decisión:** Opción B: una prueba con `Comprobado:` muestra en la Bandeja y en el celular solo las casillas del usuario, sin el informe, sus criterios, sus capturas ni una línea que lo nombre. El informe se sigue escribiendo en `docs/evidencia/` y la línea `Comprobado:` sigue en la pregunta (la lee Iridium y el control), pero no se ve.
+
+**Motivo:** Del usuario: un director de producto no se entera de los errores chicos que el equipo ya resolvió, solo de las cosas grandes.
+
+**Consecuencias:** Reemplaza lo que se ve de D-341 (el evaluador sigue igual). Se cambian la Bandeja, el celular, `referencias/evaluador.md` y el SKILL del framework en el mismo cambio. Ya no se ve cuándo lo comprobó la misma IA (Codex sin otro agente): queda en el informe. La segunda medición (D-354) sigue leyendo los informes. Lo que el evaluador hace se ve en el chat (D-358).
+
+## D-358 — El evaluador habla en el chat con su propia burbuja, como un tercer participante
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Preguntas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** R-210 y lo que pidió el usuario al evaluarlo (T-277): ver lo que hace el evaluador en el chat, sin cambiar cómo trabaja ni lo que gasta. Hoy se ve como el bloque «Le pidió a un agente», con pasos, tiempo y tokens (T-156).
+
+**Opciones consideradas:**
+1. A) Su propia burbuja, como un tercer participante — elegida (la pidió el usuario)
+2. B) El bloque de subagente de hoy, con su texto y su respuesta adentro
+
+**Decisión:** El evaluador (y el crítico cuando exista) aparece en la conversación con su propia burbuja, distinta de la de la IA y la del usuario, con el nombre «Evaluador de Claude» o «Evaluador de Codex» según la IA del proyecto. La burbuja muestra lo que dice y su respuesta final; sus pasos van plegados debajo, como hoy. Los demás subagentes siguen como el bloque de T-156.
+
+**Motivo:** Se lee como una conversación: quién habla en cada momento queda claro, y la recorrida del evaluador se sigue sin abrir nada.
+
+**Consecuencias:** Iridium tiene que reconocer al evaluador entre los subagentes: el pedido fijo de `referencias/evaluador.md` empieza con una marca que lo identifica. Con Codex sin otro agente la recorrida la hace la misma IA y se ve en su propia burbuja. Primero la maqueta (`diseno/pantallas/conversaciones.html`), después el código; no cambia lo que gasta.
