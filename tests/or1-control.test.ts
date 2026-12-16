@@ -419,6 +419,33 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
     expect(r.filter((x) => x.regla === 'campos')).toHaveLength(2)
   })
 
+  it('«En qué estamos ahora» largo: más de cinco renglones o de 2500 caracteres (T-279)', () => {
+    const con = (seccion: string) =>
+      ESTADO_BIEN.replace(
+        '## Preguntas abiertas',
+        `## En qué estamos ahora\n${seccion}\n\n## Preguntas abiertas`,
+      )
+    const presente = (estado: string) =>
+      correrControl(archivos({}, estado)).filter((x) => x.regla === 'presente')
+    const renglon = (i: number) => `**2026-12-1${i}, algo** que se hizo.`
+    const antes = '**Antes:** en `10-operacion.md`.'
+    expect(presente(con([...[1, 2, 3, 4].map(renglon), antes].join('\n')))).toEqual([])
+    const seis = presente(con([...[1, 2, 3, 4, 5].map(renglon), antes].join('\n')))
+    expect(seis).toEqual([expect.objectContaining({ archivo: 'docs/estado.md', linea: 14 })])
+    expect(seis[0]?.texto).toMatch(/^«En qué estamos ahora» tiene 6 renglones: va hasta 5 renglones/)
+    const largo = presente(con(['x'.repeat(1300), 'y'.repeat(1300)].join('\n')))
+    expect(largo[0]?.texto).toMatch(/tiene 2600 caracteres/)
+    // Solo el general: el `estado.md` de un frente lleva lo suyo.
+    const frente = {
+      ruta: 'docs/modulos/orden/estado.md',
+      texto: con([1, 2, 3, 4, 5, 6].map(renglon).join('\n')),
+    }
+    const a = archivos()
+    expect(
+      correrControl({ ...a, estados: [...a.estados, frente] }).filter((x) => x.regla === 'presente'),
+    ).toEqual([])
+  })
+
   it('un dibujo con un símbolo que no está en la letra (R-13)', () => {
     const documentos = [
       {

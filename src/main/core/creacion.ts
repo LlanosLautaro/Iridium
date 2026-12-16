@@ -83,7 +83,7 @@ export function plantillaProyectoNuevo(
     .replace('[N] — [Nombre] — en curso', '0 — Idea cruda — en curso')
     .replace('| 0 | Idea cruda | pendiente |', '| 0 | Idea cruda | en curso |')
     .replace(
-      /^\[Hasta cinco líneas.*$/m,
+      /^\[Hasta cinco renglones.*$/m,
       'Proyecto recién creado con la plantilla básica: todavía no tiene la idea escrita.',
     )
     .replace(/^\[Una acción concreta.*$/m, 'Hito 0: escribir la idea cruda con lo que cuente el usuario.')

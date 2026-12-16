@@ -29,7 +29,7 @@
 |---|---|---|---|
 
 ## En qué estamos ahora
-[Hasta cinco líneas sobre el presente. Cada código con su nombre corto la primera vez: «D-12 (formato de las fichas)».]
+[Hasta cinco renglones sobre el presente, no más de unos 2500 caracteres; lo anterior, al documento del hito, con un último renglón «**Antes:** en `…`». Cada código con su nombre corto la primera vez: «D-12 (formato de las fichas)».]
 
 ## Preguntas abiertas
 (ninguna)

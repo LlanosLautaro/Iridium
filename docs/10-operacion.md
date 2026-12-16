@@ -94,6 +94,10 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-16, los avisos al celular** (movido de `estado.md` el 2026-12-16; Android, AN-I3, T-14, D-360, avance solo): la app de Iridium escucha a tu PC con la app cerrada, con un aviso fijo chiquito de Android, y te avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo; tocar el aviso abre esa pregunta, ese proyecto o Apps. Se activan arriba de Proyectos en el celular. Otra IA lo comprobó (`evidencia/AN-I3.md`, 8 de 8); el celular de verdad, la batería y los textos, en Q-518. App 0.16.0.
+
+**2026-12-15, un proyecto con su barra de abajo en el celular** (movido de `estado.md` el 2026-12-16; Android, AN-I7, T-274, D-359, avance solo): al tocar un proyecto en el celular, abajo aparecen Pendientes, Chat, Ideas y Diseño, y abre en Pendientes; Diseño muestra las maquetas del proyecto dibujadas por la PC, para acercarlas con dos dedos. Otra IA lo comprobó (`evidencia/AN-I7.md`): encontró que, sin la PC y quieto en una pantalla, el celular no avisaba; quedó arreglado y probado. Te queda mirarlo en tu celular, en Q-516.
+
 **2026-12-15, el evaluador habla en el chat** (Preguntas, T-277, D-358, avance solo; movido de `estado.md` el 2026-12-16): cuando la IA le pasa los criterios al evaluador, la conversación lo muestra como «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo que dice, su respuesta por criterio, sus pasos plegados y cuánto tardó y gastó. Otra IA lo comprobó (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
 
 **2026-12-15, las versiones nuevas suben solas** (Tienda, T-237, D-339, avance solo; movido de `estado.md` el 2026-12-16): cuando esta PC arma una versión nueva de una app pública, Iridium la repasa y la sube sola; si el repaso encuentra algo privado, no sube y avisa. Se mira en Q-512.

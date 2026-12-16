@@ -1431,5 +1431,6 @@ El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro;
 Estado: nueva · Idea: usuario · Fecha: 2026-12-15
 
 ## T-279 — El control marca «En qué estamos ahora» largo
-Estado: pendiente · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
 La segunda medición (`research/costo-de-contexto.md` › Segunda medición) mostró que el arranque de cada chat volvió a crecer un 18 % porque `estado.md` se alarga: «En qué estamos ahora» con un renglón «Antes:» de decenas de cosas. El control avisa cuando esa sección pasa de cinco renglones o de unos 2500 caracteres, y el framework lo dice; en el mismo cambio, su lector, su prueba y la novedad del framework (D-086).
+Hecho el 2026-12-16: el control avisa en el `estado.md` general (regla `presente`, con su prueba en `tests/or1-control.test.ts`); `SKILL.md`, la plantilla y la novedad «En qué estamos ahora» corto se marca lo dicen. El de este proyecto quedó en cinco renglones y unos 1600 caracteres; lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.

@@ -97,3 +97,7 @@ La pasada del evaluador por lo que espera al usuario ya no saca solo casillas (D
 ## 2026-12-16 — Un depende que espera algo ya hecho se marca
 Solo si: docs/modulos
 El control marca un paso `depende` de la ruta de un frente o de un hito cuyo motivo nombra solo trabajos (`T-n`) cerrados o iteraciones ya hechas: el frente se ve quieto, «depende de otra cosa», aunque podría seguir (D-361). Repasá los pasos `[ ]` con `depende` de tus rutas: si lo que esperan ya pasó, sacales el `depende` y ponelos `sola` si van sin el usuario (si una parte necesita su visto bueno, partí el paso: primero lo que va solo, después lo que espera la `Q-n`). Si esperan a que el usuario quiera arrancarlos («cuando lo arranques»), eso no es `depende`: dejá una `Q-n` que se lo pregunte y nombrala en el paso. Si no hay ninguno así, no cambies nada.
+
+## 2026-12-16 — «En qué estamos ahora» corto se marca
+Solo si: docs/estado.md
+El control marca «En qué estamos ahora» del `estado.md` general cuando pasa de cinco renglones o de unos 2500 caracteres (T-279): se lee al empezar cada chat y un apartado largo encarece cada arranque. Si el tuyo es más largo, dejá solo lo de hoy: lo anterior pasa al documento del hito (`10-operacion.md` › Lo hecho, o el log del hito en curso) y queda un último renglón `**Antes:** en …` con el enlace, sin la lista de lo que hubo. Si ya es corto, no cambies nada.

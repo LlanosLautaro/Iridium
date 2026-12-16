@@ -46,7 +46,30 @@ function avisosDeCampos(a: ArchivoLeido): Aviso[] {
   return avisos
 }
 
+/** Lo más largo que puede ser «En qué estamos ahora» del `estado.md` general (T-279): se lee al empezar cada chat. */
+export const PRESENTE_MAX_RENGLONES = 5
+export const PRESENTE_MAX_CARACTERES = 2500
+
+/** «En qué estamos ahora» es el presente, no un diario: más de cinco renglones o de unos 2500 caracteres se marca. */
+function avisosDelPresente(a: ArchivoLeido): Aviso[] {
+  const renglones = seccionDeTitulo(a.texto, 'En qué estamos ahora').filter((l) => l.trim() !== '')
+  const caracteres = renglones.reduce((n, l) => n + l.trim().length, 0)
+  if (renglones.length <= PRESENTE_MAX_RENGLONES && caracteres <= PRESENTE_MAX_CARACTERES) return []
+  const titulo = partirLineas(a.texto).findIndex((l) => /^ {0,3}##\s+En qu[eé] estamos ahora\s*$/i.test(l))
+  const medida =
+    renglones.length > PRESENTE_MAX_RENGLONES ? `${renglones.length} renglones` : `${caracteres} caracteres`
+  return [
+    {
+      regla: 'presente',
+      archivo: a.ruta,
+      linea: titulo >= 0 ? titulo + 1 : null,
+      texto: `«En qué estamos ahora» tiene ${medida}: va hasta ${PRESENTE_MAX_RENGLONES} renglones y unos ${PRESENTE_MAX_CARACTERES} caracteres, lo de hoy; lo anterior pasa al documento del hito y queda «Antes:» con un enlace, sin la lista`,
+    },
+  ]
+}
+
 export const reglaEstados: Regla = (a) => [
   ...a.estados.flatMap(avisosDeTablas),
   ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap(avisosDeCampos),
+  ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap(avisosDelPresente),
 ]
