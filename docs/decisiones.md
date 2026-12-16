@@ -281,6 +281,7 @@
 | D-356 | 2026-12-15 | Preguntas | 10 | Lo que comprobó otra IA no se muestra en la Bandeja: quedan solo las casillas del usuario | vigente |
 | D-358 | 2026-12-15 | Preguntas | 10 | El evaluador habla en el chat con su propia burbuja, como un tercer participante | vigente |
 | D-359 | 2026-12-15 | Android | AN-I7 (T-274) | En el celular, una maqueta se mira como imagen que dibuja la PC | vigente |
+| D-360 | 2026-12-16 | Android | AN-I3 (T-14) | Los avisos al celular llegan por la app de Iridium, sin ntfy | vigente |
 
 ---
 
@@ -6219,3 +6220,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que pide la UX (mirar, no usar), se acerca con dos dedos como una foto, el celular no corre nada del proyecto ni pide otros archivos, y la PC reutiliza las capturas que ya saca Diseño.
 
 **Consecuencias:** En el celular una maqueta no se toca ni se mueve (sin estados ni animaciones). La primera vez que se abre, la PC tarda un poco en dibujarla; después queda guardada hasta que cambia. Una maqueta de más de seis pantallas de alto se corta abajo. Si algún día se quiere comentar o recorrer una maqueta desde el celular, hay que volver a mirar esto.
+
+## D-360 — Los avisos al celular llegan por la app de Iridium, sin ntfy
+
+- **Fecha:** 2026-12-16
+- **Ámbito:** Android
+- **Hito o paso:** AN-I3 (T-14)
+- **Estado:** vigente
+
+**Contexto:** Q-517: por dónde le llegan al celular los avisos de una pregunta que frena, un paso terminado o un APK listo. El diseño técnico (D-255) proponía ntfy en la PC con UnifiedPush; los APK ya llegan por Apps (D-333).
+
+**Opciones consideradas:**
+1. A) La app de Iridium del celular escucha a la PC en segundo plano, con un aviso fijo chiquito de Android; en la Wi-Fi de casa, y fuera cuando haya Tailscale (T-207). Todo local; gasta algo más de batería — elegida
+2. B) ntfy, un servicio de avisos en la nube: llegan en cualquier lado sin batería de más, pero el texto pasa por un servidor de afuera y suma otra app
+3. C) Solo al abrir la app: lo más simple, pero no te enterás si no la abrís
+
+**Decisión:** La app de Iridium del celular queda escuchando a la PC en segundo plano (un servicio de Android con su aviso fijo) y muestra ella misma los avisos: una pregunta que frena, un paso del avance solo terminado y un APK listo; tocarlo abre esa pregunta o ese proyecto. Sin ntfy ni UnifiedPush.
+
+**Motivo:** El usuario prefiere todo local; la app ya tiene la escucha de eventos de la PC (cifrada, D-308) y solo le falta seguir viva con la pantalla apagada.
+
+**Consecuencias:** Reemplaza la parte de avisos de D-255 (Iridium no trae ntfy; `diseno-tecnico.md` › Los avisos se reescribe al construir AN-I3). Los avisos llegan solo con el celular en la Wi-Fi de casa hasta que esté Tailscale (T-207). Android muestra un aviso fijo mientras la app escucha y puede pedir sacarla del ahorro de batería; el gasto se mide con el uso.

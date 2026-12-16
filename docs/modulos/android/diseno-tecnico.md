@@ -120,6 +120,8 @@ No usa plugins.
 2. Lo que se envía queda **En espera** en la cola del celular, con su identificador. Al volver la PC (al abrir la app, al reintentar o cuando el sistema la despierta), la cola sale en orden; lo que ya se hizo en la PC no se repite.
 
 ### Los avisos (su iteración, T-14)
+> **Reemplazado por D-360 (Q-517):** sin ntfy ni UnifiedPush. La app de Iridium escucha a la PC en segundo plano con un servicio de Android (con su aviso fijo) y muestra los avisos ella misma. Esta sección se reescribe al construir AN-I3.
+
 1. Iridium trae el ejecutable de ntfy (corre en Windows, también como servicio) y lo arranca solo en la PC; `tailscale serve` lo publica en otra ruta (`/avisos`) de la misma dirección.
 2. En el celular, la app ntfy (de F-Droid o de Play, sin los servidores de Google) se suscribe a tu PC y hace de distribuidor UnifiedPush: la app de Iridium se registra ahí y le pasa a la PC su dirección de avisos.
 3. Cuando aparece una pregunta que frena o termina un paso del avance solo, Iridium publica un aviso con el proyecto y el código; tocarlo abre esa pregunta o ese proyecto.

@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-16, por dónde llegan los avisos (Q-517, D-360):** elegiste la app de Iridium del celular, sin ntfy: queda escuchando a la PC en segundo plano, con un aviso fijo chiquito de Android, y avisa en la Wi-Fi de casa (fuera, cuando sumes Tailscale). La iteración de avisos (AN-I3, T-14) va sola.
 **2026-12-15, la maqueta de la barra de abajo de un proyecto (avance solo, T-274):** `diseno/pantallas/movil-proyecto.html`, en Diseño › Celular. Al entrar en un proyecto, la barra cambia a Pendientes (lo que te espera y lo que avanzó; abre acá), Chat (la conversación, con el punto verde si la IA trabaja), Ideas (las del proyecto, con Anotar) y Diseño (sus maquetas, para mirarlas); la flecha vuelve a la lista. Lo que elegí sin preguntarte, en `ux.md` › Un proyecto, con su barra de abajo. Aprobada en Q-510 (D-355), abre en Pendientes; sigue construirla, sola.
 **2026-12-13, el reloj de la conversación en el celular (avance solo, T-267):** arriba a la derecha de la conversación, el reloj abre las conversaciones del proyecto, la más nueva primero, con cuándo, «Trabajando», si la empezó Iridium solo o un frente en paralelo, y la de ahora marcada. Tocar una la abre para leer (sus últimas 80 entradas, sin cuadro); la de ahora vuelve a la conversación. Desde el celular solo se leen: seguir una vieja cambiaría la que tiene abierta la PC. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6-reloj.md`). App 0.13.0, publicada en la PC; lo mirás en Q-505.
 **2026-12-13, la conversación de un proyecto en el celular, hecha (AN-I6, T-267, D-349):** en un proyecto, Ahora tiene **Conversación** (con «Trabajando» en verde si la IA está en un turno). Ves la misma conversación de la PC: la IA trabajando con sus pasos en vivo, **Detener**, y lo que escribís queda en cola y sale solo cuando termina (la cola la guarda la PC, así que sale aunque guardes el celular); terminada, **Continuar** o un mensaje con fotos de la cámara o la galería; sin la PC, no se escribe. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6.md`); lo arreglado en la pasada, en el log. App 0.12.0, publicada en la PC; lo probás en Q-505.
@@ -78,7 +79,7 @@
 - [x] Construir la barra de abajo de un proyecto (T-274, AN-I7)
 - [ ] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
-- [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, Q-517, mediano, sola)
+- [ ] Avisos al celular por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (T-14, D-360, mediano, sola)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
@@ -226,5 +227,5 @@
 (ninguna)
 
 ## Próximo paso
-Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14), que van solos cuando elijas por dónde llegan (Q-517), y Tailscale (T-207).
+Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14), por la app de Iridium sin ntfy (Q-517, D-360), que van solos, y Tailscale (T-207).
 **Leer antes:** `docs/respuestas/Q-516.md` cuando llegue y este archivo › AN-I7.
