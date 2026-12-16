@@ -78,7 +78,7 @@
 - [x] Construir la barra de abajo de un proyecto (T-274, AN-I7)
 - [ ] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
-- [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
+- [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, Q-517, mediano, sola)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
@@ -226,5 +226,5 @@
 (ninguna)
 
 ## Próximo paso
-Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14) y Tailscale (T-207).
+Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14), que van solos cuando elijas por dónde llegan (Q-517), y Tailscale (T-207).
 **Leer antes:** `docs/respuestas/Q-516.md` cuando llegue y este archivo › AN-I7.

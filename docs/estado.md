@@ -97,6 +97,14 @@
   Comprobado: `evidencia/AN-I7.md`
   - [ ] En Diseño de un proyecto tuyo con maquetas, abrí una y acercala con dos dedos: se acerca y se mueve cómodo
   - [ ] Recorré Pendientes, Chat, Ideas y Diseño: se entiende y se lee cómodo en el celular (una maqueta más baja que la pantalla deja vacío abajo: decime si molesta)
+- **Q-517 — ¿Los avisos al celular llegan por la app de Iridium o por ntfy?**
+  Tipo: decisión · Frente: Android
+  Decide: Por dónde le llegan al celular los avisos de una pregunta que te frena, un paso terminado o un APK listo (T-14). Hoy la app del celular no avisa nada con la pantalla apagada; esto define cómo se arman los avisos, que siguen después de tu Q-516.
+  Contexto: T-14 se evaluó cuando la app del celular no existía (proponía ntfy y Obtainium); hoy los APK ya llegan por Apps (D-333), así que lo que queda son los avisos. Ruta en `modulos/android/estado.md` › Ruta.
+  Opciones:
+  A) Por la app de Iridium del celular, sin nada de afuera (recomendada: todo local, como preferís) — La app queda escuchando a la PC en segundo plano (con un aviso fijo chiquito de Android) y avisa en la Wi-Fi de casa; fuera de casa, cuando sumes Tailscale (T-207). Gasta algo más de batería.
+  B) Por ntfy, un servicio de avisos en la nube — Llegan en cualquier lado sin Tailscale y sin gastar batería de más, pero el texto del aviso pasa por un servidor de afuera e instalás la app de ntfy.
+  C) Solo cuando abrís la app — Sin nada en segundo plano: al abrirla te muestra lo nuevo desde la última vez. Es lo más simple, pero no te enterás si no la abrís.
 ## Próximo paso
 Mirar al evaluador hablando en el chat con su recuadro (Q-515, Preguntas, T-277); lo que sigue en los frentes lo toma el avance solo.
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: el evaluador en el chat (Q-515), la barra de abajo de un proyecto en tu celular (Q-516), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); tu decisión de cuánto dura /consulta (Q-502).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: el evaluador en el chat (Q-515), la barra de abajo de un proyecto en tu celular (Q-516), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); tus decisiones de cuánto dura /consulta (Q-502) y por dónde llegan los avisos al celular (Q-517).
