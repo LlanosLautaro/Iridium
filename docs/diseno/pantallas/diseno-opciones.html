@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Diseño › tres opciones de una pantalla</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<style>
+  /* Propuesta T-261 (modulos/diseno/opciones.md): la IA trae tres opciones de una pantalla a la vez, cada una apostando por
+     algo distinto, y se eligen mirándolas del mismo tamaño. Arriba, lo que se pidió y lo que vale para las tres; en cada
+     columna, su apuesta, la maqueta viva, sus perillas y Quedarme con esta. */
+  .cab-op { display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) var(--esp-4); border-bottom: 1px solid var(--borde); flex: none; }
+  .cab-op .nombre-g { font-weight: 600; }
+  .cab-op .pedido { color: var(--texto-3); font: var(--estilo-meta); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab-op .acciones-cab { margin-left: auto; display: flex; gap: var(--esp-2); align-items: center; flex: none; }
+  .tres { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-5); padding: var(--esp-5) var(--esp-5) var(--esp-4); overflow-y: auto; }
+  .opcion { display: flex; flex-direction: column; gap: var(--esp-2); min-width: 0; }
+  .opcion .titulo-op { display: flex; align-items: baseline; gap: var(--esp-2); }
+  .opcion .letra { font: var(--estilo-codigo); color: var(--texto-3); }
+  .opcion .nombre-op { font-weight: 600; }
+  .opcion .apuesta { font: var(--estilo-meta); color: var(--texto-2); margin: 0; min-height: 4.5em; }
+  .opcion .apuesta b { font-weight: 500; color: var(--texto); }
+  .lamina { border-radius: var(--radio-bloque); overflow: hidden; border: 1px solid var(--borde-fuerte); position: relative; aspect-ratio: 1440 / 900; flex: none; width: 100%; margin-top: var(--esp-1); }
+  .lamina iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .perillas { display: flex; flex-direction: column; gap: var(--esp-1); margin-top: var(--esp-1); }
+  .perilla { display: flex; align-items: center; gap: var(--esp-3); font: var(--estilo-meta); color: var(--texto-3); }
+  .perilla > span:first-child { width: 64px; flex: none; }
+  .perilla .pestanas { flex-wrap: nowrap; }
+  .perilla .pestana { height: var(--alto-control-chico); padding: 0 var(--esp-2); font-size: var(--tam-chico); }
+  .acciones-op { display: flex; gap: var(--esp-2); align-items: center; margin-top: auto; padding-top: var(--esp-2); }
+  .tres { align-content: start; }
+  .acciones-op .der { margin-left: auto; display: flex; gap: var(--esp-1); }
+  .pie-op { flex: none; display: flex; align-items: center; gap: var(--esp-3); padding: var(--esp-2) var(--esp-5) var(--esp-4); color: var(--texto-3); font: var(--estilo-meta); }
+  .pie-op .der { margin-left: auto; display: flex; gap: var(--esp-2); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="diseno">
+<main class="seccion">
+  <div class="cab-op">
+    <a class="boton sin-fondo chico" href="diseno-grande.html" title="Volver a la maqueta (Esc)"><i data-ic="izquierda"></i>Volver</a>
+    <span class="nombre-g">Frentes</span>
+    <span class="cuenta">3 opciones</span>
+    <span class="pedido" title="Lo que pediste">«que se vea de un vistazo qué toca hoy y qué espera de mí»</span>
+    <span class="acciones-cab">
+      <label class="interruptor" title="Suma la maqueta de hoy a la izquierda, para comparar"><input type="checkbox">La de hoy</label>
+      <button class="boton secundario chico" title="La IA trae tres nuevas, distintas de estas; estas quedan guardadas"><i data-ic="sync"></i>Otras tres</button>
+      <button class="boton sin-fondo chico" title="Vuelve sin elegir; las tres quedan guardadas">Guardar para después</button>
+    </span>
+  </div>
+
+  <div class="tres">
+    <section class="opcion" aria-labelledby="op-a">
+      <div class="titulo-op"><span class="letra">A</span><span class="nombre-op" id="op-a">Columnas: Hecho, Ahora, Después</span></div>
+      <p class="apuesta"><b>Apuesta por la disposición:</b> cada frente es una tarjeta que se mueve de columna; lo de hoy queda en el medio.</p>
+      <div class="lamina"><iframe src="frentes-a.html" title="Opción A" tabindex="-1"></iframe></div>
+      <div class="perillas">
+        <div class="perilla"><span>Densidad</span><span class="pestanas"><button class="pestana elegida">Cómoda</button><button class="pestana">Compacta</button></span></div>
+      </div>
+      <div class="acciones-op">
+        <button class="boton secundario chico">Quedarme con esta</button>
+        <span class="der">
+          <button class="boton sin-fondo chico" title="Deja citado en la conversación «otras tres a partir de la A», para que escribas qué te gustó"><i data-ic="comentar"></i>Más como esta</button>
+          <button class="boton solo-icono chico" aria-label="Agrandar" title="Agrandar: verla grande y usarla; F8 la comenta"><i data-ic="abrir"></i></button>
+        </span>
+      </div>
+    </section>
+
+    <section class="opcion" aria-labelledby="op-b">
+      <div class="titulo-op"><span class="letra">B</span><span class="nombre-op" id="op-b">Una fila por frente</span></div>
+      <p class="apuesta"><b>Apuesta por la densidad:</b> todos los frentes entran sin bajar, con su paso de hoy y lo que espera en la misma línea.</p>
+      <div class="lamina"><iframe src="frentes-c.html" title="Opción B" tabindex="-1"></iframe></div>
+      <div class="perillas">
+        <div class="perilla"><span>Lo hecho</span><span class="pestanas"><button class="pestana elegida">Plegado</button><button class="pestana">A la vista</button></span></div>
+        <div class="perilla"><span>Color</span><span class="pestanas"><button class="pestana">Lo que frena</button><button class="pestana elegida">Cada estado</button></span></div>
+      </div>
+      <div class="acciones-op">
+        <button class="boton secundario chico">Quedarme con esta</button>
+        <span class="der">
+          <button class="boton sin-fondo chico" title="Deja citado en la conversación «otras tres a partir de la B», para que escribas qué te gustó"><i data-ic="comentar"></i>Más como esta</button>
+          <button class="boton solo-icono chico" aria-label="Agrandar" title="Agrandar: verla grande y usarla; F8 la comenta"><i data-ic="abrir"></i></button>
+        </span>
+      </div>
+    </section>
+
+    <section class="opcion" aria-labelledby="op-c">
+      <div class="titulo-op"><span class="letra">C</span><span class="nombre-op" id="op-c">Grilla de frentes</span></div>
+      <p class="apuesta"><b>Apuesta por la jerarquía:</b> el frente que te espera es el más grande; los quietos quedan chicos abajo.</p>
+      <div class="lamina"><iframe src="frentes-e.html" title="Opción C" tabindex="-1"></iframe></div>
+      <div class="perillas">
+        <div class="perilla"><span>Tarjetas</span><span class="pestanas"><button class="pestana">Iguales</button><button class="pestana elegida">Por importancia</button></span></div>
+      </div>
+      <div class="acciones-op">
+        <button class="boton secundario chico">Quedarme con esta</button>
+        <span class="der">
+          <button class="boton sin-fondo chico" title="Deja citado en la conversación «otras tres a partir de la C», para que escribas qué te gustó"><i data-ic="comentar"></i>Más como esta</button>
+          <button class="boton solo-icono chico" aria-label="Agrandar" title="Agrandar: verla grande y usarla; F8 la comenta"><i data-ic="abrir"></i></button>
+        </span>
+      </div>
+    </section>
+  </div>
+
+  <div class="pie-op">
+    <span>Las tres usan tus colores y tus piezas; cambian en cómo ordenan la pantalla.</span>
+    <span class="der"><button class="boton sin-fondo chico" title="Deja citado en la conversación un pedido para juntar lo que elijas de cada una">Mezclar dos…</button></span>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Diseño, opciones de Frentes" data-detalle="Hoy, 18:40"></template>
+<script src="../piezas.js"></script>
+<script>
+  // Cada maqueta se dibuja a 1440×900 y se achica al ancho de su columna, sin deformarse.
+  document.querySelectorAll('.lamina').forEach((l) => {
+    const f = l.firstElementChild
+    new ResizeObserver(() => { f.style.transform = `scale(${l.clientWidth / 1440})` }).observe(l)
+  })
+  // Las perillas cambian solo la opción elegida de su grupo (en la app, sin pedirle nada a la IA).
+  document.querySelectorAll('.perilla .pestanas').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const b = e.target.closest('.pestana')
+      if (!b) return
+      g.querySelectorAll('.pestana').forEach((x) => x.classList.toggle('elegida', x === b))
+    })
+  })
+</script>
+</body>
+</html>

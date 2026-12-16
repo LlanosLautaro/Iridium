@@ -32,7 +32,7 @@
 | Compartir (`modulos/compartir/estado.md`) | sección | en operación (con el hito 10; CO-I11, tu Iridium instalado, probada en Q-306) | hecho |
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
-| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, D-343, y lo que va solo a ella, D-353; T-260 hecha el 2026-12-15) | hecho |
+| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, D-343, y lo que va solo a ella, D-353; T-260 hecha el 2026-12-15; elegir entre tres opciones, T-261, propuesto y en Q-520) | hecho |
 | Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
@@ -56,11 +56,11 @@
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
+**2026-12-16, elegir entre tres opciones en Diseño** (T-261, avance solo): la propuesta, como hace impeccable: en lugar de una versión por pedido, la IA trae tres opciones de una pantalla a la vez, cada una apostando por algo distinto, y elegís mirándolas del mismo tamaño, con Otras tres y Más como esta. Mirala en `diseno/pantallas/diseno-opciones.html`; cuánto se construye, en Q-520.
 **2026-12-16, los frentes quietos sin motivo** (D-361): Diseño y Demo esperaban algo que ya estaba hecho (las maquetas desde la UX, la demo en vivo); ahora su propuesta la toma el avance solo y termina en una pregunta para vos. Biblioteca esperaba «cuando lo arranques»: te lo pregunto en Q-519. La medición de chat nuevo (T-68), hecha: la regla anduvo; lo que creció es el arranque por este archivo largo, que se acortó y el control va a marcar (T-279, va solo). El control de Iridium marca desde ahora un «depende» que espera algo ya hecho, y el framework lo dice. Tu Q-502: /consulta no va (D-362).
 **2026-12-16, los avisos al celular** (Android, AN-I3, T-14, D-360, avance solo): la app de Iridium escucha a tu PC con la app cerrada, con un aviso fijo chiquito de Android, y te avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo; tocar el aviso abre esa pregunta, ese proyecto o Apps. Se activan arriba de Proyectos en el celular. Otra IA lo comprobó (`evidencia/AN-I3.md`, 8 de 8); el celular de verdad, la batería y los textos, en Q-518. App 0.16.0.
 **2026-12-15, un proyecto con su barra de abajo en el celular** (Android, AN-I7, T-274, D-359, avance solo): al tocar un proyecto en el celular, abajo aparecen Pendientes, Chat, Ideas y Diseño, y abre en Pendientes; Diseño muestra las maquetas del proyecto dibujadas por la PC, para acercarlas con dos dedos. Otra IA lo comprobó (`evidencia/AN-I7.md`): encontró que, sin la PC y quieto en una pantalla, el celular no avisaba; quedó arreglado y probado. Te queda mirarlo en tu celular, en Q-516.
 **2026-12-15, el evaluador habla en el chat** (Preguntas, T-277, D-358, avance solo): cuando la IA le pasa los criterios al evaluador, la conversación lo muestra como «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo que dice, su respuesta por criterio, sus pasos plegados y cuánto tardó y gastó. Otra IA lo comprobó (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
-**2026-12-15, las versiones nuevas suben solas** (Tienda, T-237, D-339, avance solo): cuando esta PC arma una versión nueva de una app que ya es pública, Iridium la repasa y la sube sola; en la Tienda cambia solo el número de versión (el nombre, la descripción y las capturas quedan). Si el repaso encuentra algo privado, no sube: te avisa Windows y Ajustes › Este proyecto lo dice. Lo ves con tu cuenta en Q-512, que ahora pide eso en vez de Poner al día.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -112,7 +112,15 @@
   - [ ] El aviso fijo «Avisos de Iridium» se ve y dice si tu PC responde
   - [ ] En un día con los avisos activados, la batería no baja de más
   - [ ] Los textos del recuadro y de los avisos se entienden
+- **Q-520 — ¿Hasta dónde llega elegir entre tres opciones en Diseño?**
+  Tipo: decisión · Frente: Diseño
+  Decide: Cuánto se construye de la propuesta de T-261: en lugar de una versión por pedido, la IA trae tres opciones de una pantalla a la vez, cada una apostando por algo distinto, para elegir mirándolas del mismo tamaño (`diseno/pantallas/diseno-opciones.html`). Frena su construcción. Lo que se aprueba: `modulos/diseno/opciones.md` › Qué hace impeccable y qué tomamos.
+  Contexto: Viene de tu idea en Q-490. Fuera quedan el sorteo, las imágenes generadas en la nube y el navegador en vivo de impeccable; los motivos, en `modulos/diseno/opciones.md`.
+  Opciones:
+  A) Tres opciones de una pantalla, con Otras tres, Más como esta y Mezclar dos (recomendada: es lo central de impeccable y usa lo que ya hay) — una iteración grande; las direcciones siguen de a una y sin perillas
+  B) Lo de A, y además las direcciones de a tres — también Probar una dirección trae tres aspectos de una vez; un poco más grande
+  C) Lo de B, y además las perillas de cada opción — ajustás cada opción sin pedirle nada a la IA; dos iteraciones, y la IA arma cada maqueta para moverla
 
 ## Próximo paso
 Mirar al evaluador hablando en el chat con su recuadro (Q-515, Preguntas, T-277); lo que sigue en los frentes lo toma el avance solo (ahora también las propuestas de Diseño, T-261, y de Demo, T-216).
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: el evaluador en el chat (Q-515), la barra de abajo de un proyecto en tu celular (Q-516), los avisos en tu celular (Q-518), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: el evaluador en el chat (Q-515), la barra de abajo de un proyecto en tu celular (Q-516), los avisos en tu celular (Q-518), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519); hasta dónde llega elegir entre tres opciones en Diseño (Q-520).

@@ -1347,7 +1347,7 @@ Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papele
 Hecho el 2026-12-15: lo que Diseño saca queda un mes en «Papelera · N», de donde se recupera (D-343), y las versiones y direcciones sin abrir en 30 días llegan solas (D-353).
 
 ## T-261 — Elegir entre opciones creativas en Diseño
-Estado: pendiente · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
 
 ## T-262 — El evaluador aparte antes de tu Bandeja

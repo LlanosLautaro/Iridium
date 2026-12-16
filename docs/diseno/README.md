@@ -39,6 +39,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Diseño | Un proyecto | pantallas/diseno.html | — |
 | Diseño › una maqueta grande | Un proyecto | pantallas/diseno-grande.html | — |
 | Diseño › Sistema | Un proyecto | pantallas/diseno-sistema.html | — |
+| Diseño › tres opciones de una pantalla | Diseño (propuesta) | pantallas/diseno-opciones.html | — |
 | Docs | Un proyecto | pantallas/docs.html | 2026-11-18 20:15 |
 | Archivos | Un proyecto | pantallas/archivos.html | 2026-11-20 15:18 |
 | Git | Un proyecto | pantallas/git.html | 2026-11-30 08:00 |
