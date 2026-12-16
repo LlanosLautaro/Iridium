@@ -1,5 +1,5 @@
 // Lo comprobado por el evaluador aparte (T-262, D-341): una prueba cita en `Comprobado:` el informe de otra IA que
-// recorrió la app con los criterios; Iridium lo lee, la tarjeta lo muestra con sus capturas y el control marca el
+// recorrió la app con los criterios; Iridium lo lee (la tarjeta ya no lo muestra, D-356) y el control marca el
 // informe o las capturas que faltan y un criterio que no anda sin su porqué.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -260,25 +260,16 @@ afterEach(async () => {
   await rm(datos, { recursive: true, force: true })
 })
 
-describe('lo comprobado en la tarjeta (Pendientes)', () => {
-  it('el informe con sus criterios y las capturas que hay como data:; el que falta, dicho; sin línea, nada', async () => {
+// D-356 (T-277): la tarjeta no muestra el informe; la pregunta queda con las casillas del usuario.
+describe('lo comprobado no va a la tarjeta (D-356)', () => {
+  it('la prueba con Comprobado: trae solo sus casillas, sin el informe ni sus capturas', async () => {
     const p = new Pendientes(new ArchivoBorradores(join(datos, 'borradores.json')), () => 1000)
     const r = await p.proyecto(carpeta)
     if (r.tipo !== 'ok') throw new Error(r.mensaje)
     const q1 = r.pendientes.find((x) => x.codigo === 'Q-1')
     expect(q1?.puntos).toEqual(['Se entiende sin explicación'])
-    expect(q1?.comprobado?.falta).toBe(false)
-    expect(q1?.comprobado?.otraIa).toBe(true)
-    expect(q1?.comprobado?.criterios.map((c) => c.estado)).toEqual(['anda', 'anda', 'falla', 'no'])
-    expect(Object.keys(q1?.comprobado?.imagenes ?? {}).sort()).toEqual([
-      'evidencia/PR-I4/grande.png',
-      'evidencia/PR-I4/tarjeta.png',
-    ])
-    expect(q1?.comprobado?.imagenes['evidencia/PR-I4/tarjeta.png']).toMatch(/^data:image\/png;base64,/)
-    expect(r.pendientes.find((x) => x.codigo === 'Q-2')?.comprobado).toMatchObject({
-      ruta: 'evidencia/borrado.md',
-      falta: true,
-    })
-    expect(r.pendientes.find((x) => x.codigo === 'Q-3')?.comprobado).toBeNull()
+    expect(q1).not.toHaveProperty('comprobado')
+    expect(q1?.contextoHtml).not.toContain('Comprobado')
+    expect(JSON.stringify(q1)).not.toContain('data:image')
   })
 })

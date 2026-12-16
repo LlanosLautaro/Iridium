@@ -21,7 +21,6 @@ import { imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { Meta, useCorrida } from '../proyecto/Scripts'
 import { LoCitado } from './Citado'
-import { LoComprobado } from './Comprobado'
 import { claseDelTipo } from './filtros'
 import { LoQueSeDecide } from './SeDecide'
 
@@ -594,12 +593,6 @@ export function Pendiente({
             </div>
           )}
           <LoCitado ruta={ruta} citado={p.citado} abrirDoc={abrirDoc} />
-          <LoComprobado comprobado={p.comprobado} abrirDoc={abrirDoc} />
-          {p.comprobado && !p.comprobado.falta && p.puntos.length > 0 && (
-            <div className="cab-citado te-toca">
-              <span className="que">Lo que te toca a ti</span>
-            </div>
-          )}
           {p.scripts.length > 0 && <ScriptsCitados ruta={ruta} scripts={p.scripts} />}
 
           {mostrarFormulario ? (

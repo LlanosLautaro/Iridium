@@ -538,16 +538,6 @@ ul {
   font: var(--estilo-meta);
   color: var(--texto-3);
 }
-.comprobado-cel {
-  max-width: none;
-}
-.comprobado-cel .cab-citado {
-  flex-wrap: wrap;
-}
-.donde-comprobado {
-  font: var(--estilo-meta);
-  color: var(--texto-3);
-}
 .citado-cel .nota-vista {
   max-width: none;
   min-height: var(--alto-fila);

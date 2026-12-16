@@ -309,7 +309,7 @@ Ninguno.
   await pagina.screenshot({ path: 'test-results/t161-movil-se-decide.png', fullPage: true })
 })
 
-test('lo comprobado por otra IA: quién, cuántos andan y lo que te toca a ti (T-262)', async () => {
+test('la prueba que pasó por el evaluador trae solo tus casillas (D-356)', async () => {
   const alfa = ruta('Alfa')
   await mkdir(join(alfa, 'docs', 'evidencia', 'PR-I1'), { recursive: true })
   await writeFile(
@@ -348,17 +348,13 @@ test('lo comprobado por otra IA: quién, cuántos andan y lo que te toca a ti (T
     .click()
   await pagina.locator('.q', { hasText: 'Probá la galería' }).first().click()
   await expect(pagina.getByRole('heading', { name: 'Probá la galería' })).toBeVisible()
-  const comprobado = pagina.locator('.comprobado-cel')
-  await expect(comprobado.getByText('Lo comprobó otra IA')).toBeVisible()
-  await expect(comprobado.getByText(/1 de 2 andan · 1 queda para ti/)).toBeVisible()
-  const criterios = comprobado.getByRole('list', { name: 'Lo comprobado' }).getByRole('listitem')
-  await expect(criterios).toHaveCount(2)
-  await expect(criterios.nth(1)).toContainText('falla: salen por nombre')
-  await expect(comprobado.getByText(/1 captura, en la Bandeja de la PC/)).toBeVisible()
-  // Lo que no pudo comprobar no se repite: va solo en las casillas, con su rótulo.
-  await expect(pagina.getByText('Lo que te toca a ti')).toBeVisible()
+  // Nada del informe: ni quién lo comprobó, ni sus criterios, ni el rótulo de lo que te toca.
+  await expect(pagina.locator('.comprobado-q')).toHaveCount(0)
+  await expect(pagina.getByText('Lo comprobó otra IA')).toHaveCount(0)
+  await expect(pagina.getByText('La galería muestra las fotos')).toHaveCount(0)
+  await expect(pagina.getByText('Lo que te toca a ti')).toHaveCount(0)
   await expect(pagina.getByRole('checkbox')).toHaveCount(1)
-  await pagina.screenshot({ path: 'test-results/t262-movil-comprobado.png', fullPage: true })
+  await pagina.screenshot({ path: 'test-results/t277-movil-solo-casillas.png', fullPage: true })
 })
 
 test('contestar una decisión y una prueba desde la Bandeja', async () => {

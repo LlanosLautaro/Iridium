@@ -175,27 +175,6 @@ export interface PreguntaEntera extends PreguntaCelular {
   seDecide?: SeDecideCelular
   /** Lo que cita y se mira (T-250): las maquetas por su nombre y los sitios con su vista previa; falta si nada. */
   citado?: CitadoCelular
-  /** Lo que ya comprobó el evaluador aparte (T-262, D-341): quién y cuántos criterios andan; falta si no cita un informe. */
-  comprobado?: ComprobadoCelular
-}
-
-/**
- * Lo comprobado por el evaluador aparte, para el celular (T-262): quién lo comprobó, cuántos criterios andan y cada uno
- * con su marca. Las capturas quedan en la PC (pesan): va cuántas hay. Lo que no pudo comprobar no se lista: es de las
- * casillas del usuario.
- */
-export interface ComprobadoCelular {
-  /** El informe citado no está. */
-  falta: boolean
-  /** Lo comprobó otra IA, no la que hizo el trabajo. */
-  otraIa: boolean
-  fecha: string
-  /** Los comprobados (anda o falla), con su porqué en `nota`. */
-  criterios: { anda: boolean; texto: string; nota: string }[]
-  /** Los que no pudo comprobar y quedan para el usuario. */
-  paraVos: number
-  /** Cuántas capturas tiene el informe (se ven en la PC). */
-  capturas: number
 }
 
 /**

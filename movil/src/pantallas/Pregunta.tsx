@@ -2,12 +2,11 @@
 // decide» (D-325); «Mostrar detalles» con el contexto; y la respuesta, con lo mismo que en la PC: las opciones con la recomendada, Otro
 // y una nota (cada opción con lo que cambia); las casillas de una prueba con su nota, y Aprobar provisionalmente. El botón de abajo queda fijo. Lo
 // escrito y no mandado se guarda en el celular al volver. Lo que cita y se mira (T-250), entre los detalles y la
-// respuesta: las maquetas por su nombre y los sitios con su vista previa. Debajo, lo que ya comprobó otra IA (T-262):
-// quién, cuántos criterios andan y cada uno con su marca; las casillas del usuario, con «Lo que te toca a ti».
+// respuesta: las maquetas por su nombre y los sitios con su vista previa. Lo que ya comprobó otra IA no se muestra
+// (D-356): una prueba con `Comprobado:` trae solo las casillas del usuario.
 import type {
   BorradorCelular,
   CitadoCelular,
-  ComprobadoCelular,
   PreguntaEntera,
   SeDecideCelular,
 } from '@iridium/src/compartido/celular'
@@ -16,55 +15,6 @@ import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef, useState } from 'react'
 import { guardarBorrador, leerBorrador } from '../guardado'
 import { SinPc } from './SinPc'
-
-/**
- * Lo comprobado por el evaluador aparte (T-262, D-341), con la pieza «Lo comprobado» de la PC: quién lo comprobó,
- * cuántos andan y cuántos quedan para el usuario, y cada criterio con ✓ o ✕ y su porqué. Las capturas se ven en la PC.
- */
-function LoComprobado({ c }: { c: ComprobadoCelular }) {
-  if (c.falta)
-    return (
-      <div className="comprobado-q comprobado-cel">
-        <div className="cab-citado">
-          <span className="que">Lo comprobado</span>
-          <span>No se encontró el informe</span>
-        </div>
-      </div>
-    )
-  const anda = c.criterios.filter((x) => x.anda).length
-  const fotos = c.capturas === 1 ? '1 captura' : `${c.capturas} capturas`
-  return (
-    <div className="comprobado-q comprobado-cel">
-      <div className="cab-citado">
-        <span className="que">
-          {c.otraIa ? 'Lo comprobó otra IA' : 'Lo comprobó la misma IA que lo hizo'}
-        </span>
-        <span>
-          {anda} de {c.criterios.length} andan
-          {c.paraVos > 0 && ` · ${c.paraVos} ${c.paraVos === 1 ? 'queda' : 'quedan'} para ti`}
-        </span>
-      </div>
-      <ul className="criterios-comprobados" aria-label="Lo comprobado">
-        {c.criterios.map((x) => (
-          <li key={`${x.texto}·${x.nota}`} className={`criterio-comprobado ${x.anda ? 'anda' : 'falla'}`}>
-            <span className="marca" aria-hidden="true">
-              {x.anda ? '✓' : '✕'}
-            </span>
-            <span className="texto-criterio">
-              {x.texto}
-              {x.nota && <span className="nota-criterio">{x.nota}</span>}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {(c.capturas > 0 || c.fecha) && (
-        <span className="donde-comprobado">
-          {[c.fecha, c.capturas > 0 && `${fotos}, en la Bandeja de la PC`].filter(Boolean).join(' · ')}
-        </span>
-      )}
-    </div>
-  )
-}
 
 /** El borrador vacío con tantas casillas como la pregunta. */
 export function borradorVacio(puntos: number): BorradorCelular {
@@ -257,7 +207,6 @@ export function Pregunta({
           {detalles && <p className="contexto">{q.contexto}</p>}
         </div>
         {q.citado && <LoCitado c={q.citado} />}
-        {q.comprobado && <LoComprobado c={q.comprobado} />}
         {(enEspera || q.estado === 'respondida') && (
           <div className="recuadro" role="status">
             <Icono nombre={enEspera ? 'reloj' : 'info'} />
@@ -313,11 +262,6 @@ export function Pregunta({
                 onChange={(e) => cambiar({ otro: e.target.value })}
               />
             )}
-          </div>
-        )}
-        {b && esPrueba && q.comprobado && !q.comprobado.falta && (
-          <div className="cab-citado te-toca">
-            <span className="que">Lo que te toca a ti</span>
           </div>
         )}
         {b && esPrueba && (

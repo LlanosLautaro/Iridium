@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-14
+**Última actualización:** 2026-12-15
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, lo comprobado sale de la Bandeja y del celular** (T-277, D-356; PR-I7, hecha en un avance solo): una prueba que pasó por el evaluador muestra solo tus casillas, sin quién lo comprobó, sus criterios, sus capturas ni «Lo que te toca a ti». La línea `Comprobado:` y el informe en `docs/evidencia/` siguen (los lee el control y la segunda medición, D-354). Lo comprobó otra IA (`evidencia/PR-I7.md`, 4 de 4). En el celular entra con la próxima versión de su app. Sigue la otra mitad de T-277: el evaluador en el chat con su burbuja (D-358).
+
 **2026-12-14, el frente cerrado** (1.14.0): lo probaste en tu celular (Q-496: se entiende quién lo comprobó y qué te toca, y un sitio citado abre el navegador) y miraste lo que se aprueba (Q-507: se entiende sin abrir nada). T-262 y T-161 quedaron hechos y se cerraron R-119 y R-207. De paso, tus R-208 y R-209 sobre la galería de lo comprobado: cada captura con su borde y un clic fuera de la imagen la cierra. Queda en operación: lo nuevo de una pregunta entra como trabajo del frente.
 
 **Abierto el 2026-12-09 con R-188 (D-323, T-235).** Una pregunta de decisión tiene que entenderse sin abrir nada. La propuesta (`propuesta.md`, maqueta `diseno/pantallas/pregunta-clara.html`) pone arriba «Qué se decide» (una línea `Decide:`), cada opción con lo que cambia debajo, y lo citado plegado en una línea por cita (la `D-n` ya no se despliega con sus campos). De paso se arregló la letra repetida de R-188 («A) A)»): `anotar_pregunta` la quita si la IA ya la escribió y el control la marca. Elegiste en Q-471 la forma A (D-325). **Construida el 2026-12-09 (PR-I1):** la Bandeja y el celular muestran «Qué se decide» arriba y lo que cambia en cada opción; lo citado va en una línea por cita con «Ver». El framework, `anotar_pregunta` y el control lo piden en las decisiones nuevas; las de antes siguen valiendo hasta que cada proyecto se pone al día con su novedad. En la Bandeja y en el celular la comprobó el evaluador (Q-476, cerrada el 2026-12-13).
@@ -47,7 +49,7 @@
   - [x] Probar lo comprobado en el celular (T-262, Q-496)
 - [x] Que una pregunta para aprobar muestre lo que se aprueba (T-161, D-350, PR-I6)
   - [x] Mirar si se entiende lo que se aprueba (T-161, Q-507)
-- [ ] Lo comprobado sale de la Bandeja y del celular: quedan solo tus casillas (T-277, D-356, mediano, sola)
+- [x] Lo comprobado sale de la Bandeja y del celular: quedan solo tus casillas (T-277, D-356, PR-I7)
 - [ ] La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358, chico, sola)
 - [ ] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, mediano, sola)
 
@@ -64,6 +66,7 @@
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
 | PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | hecho (probada en Q-496, 2026-12-14) |
 | PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | hecho (mirada en Q-507, 2026-12-14) |
+| PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
 
 ## Log de iteraciones
 
@@ -124,11 +127,20 @@
 - **Pruebas:** `t161-se-decide.test.ts` (lector, tarjeta y celular) y de punta a punta `t161-se-decide.spec.ts` y `an2-movil.spec.ts`, con las capturas `test-results/t161-se-decide.png`, `t161-se-decide-entero.png` y `t161-movil-se-decide.png`.
 - La versión no sube: el frente cierra con Q-496 y Q-507.
 
+### PR-I7 — Lo comprobado sale de la Bandeja y del celular (2026-12-15)
+- **Criterios** (escritos antes de la comprobación): 1) en la Bandeja, una prueba con `Comprobado:` muestra su título, los detalles y sus casillas, y nada del informe (ni quién, ni criterios, ni capturas, ni «Lo que te toca a ti»); 2) lo mismo en el celular; 3) una prueba sin `Comprobado:` y una decisión se ven como antes; 4) el control sigue marcando un `Comprobado:` cuyo informe no está.
+- **Se quitó lo que lo mostraba:** en la PC, la tarjeta «Lo comprobado» (`Comprobado.tsx`, borrado), su lectura en `app/pendientes.ts` y el campo `comprobado` de la pregunta (`ComprobadoVista`); en el celular, lo que armaba la PC (`comprobadoCelular`, `ComprobadoCelular`) y la pieza en `Pregunta.tsx` y `celular.css`. La pieza «Lo comprobado» y su token `--ancho-galeria` salen del sistema (`piezas.css`, `tokens.css`). Siguen el lector del informe (`core/comprobado.ts`), la línea `Comprobado:` en la pregunta, `anotar_pregunta` y el control.
+- **Framework:** `SKILL.md` › Las preguntas y `referencias/evaluador.md` dicen que la Bandeja y el celular no muestran el informe. Sin novedad: no les pide nada a los proyectos.
+- **Lo comprobó otra IA** (`evidencia/PR-I7.md`): 4 de 4 andan.
+- **Pruebas:** `t262-comprobado.test.ts` y `t250-citado-celular.test.ts` (la pregunta no lleva el informe), y de punta a punta `t262-comprobado.spec.ts` y `an2-movil.spec.ts`, con las capturas `test-results/t277-solo-casillas.png` y `t277-movil-solo-casillas.png`. La prueba de punta a punta de la captura ampliada (R-209: un clic fuera la cierra) era de la galería quitada: el mismo visor sigue en la Tienda y en las maquetas citadas, sin una prueba propia de ese clic.
+- **El celular:** no se armó un APK aparte (el frente Android tiene cambios sin commitear en la app del celular); entra con su próxima versión.
+- La versión no sube: no cierra un frente.
+
 ## Calidad (paso 8, 2026-12-14)
 - **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-En operación: nada pendiente. Lo nuevo de cómo se ve o se escribe una pregunta entra como trabajo del frente.
-**Leer antes:** este archivo › En qué estamos ahora.
+La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358), solo.
+**Leer antes:** `decisiones.md` › D-358; `trabajo.md` › T-277.

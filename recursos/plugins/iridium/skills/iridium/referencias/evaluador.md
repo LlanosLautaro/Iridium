@@ -1,6 +1,6 @@
 # El evaluador aparte
 
-Antes de dejarle una prueba al usuario, **otra IA que no hizo el trabajo** recorre la app con los criterios de aceptación y saca capturas (D-341). Lo que ella comprueba no se le pide al usuario: queda como evidencia al lado de la prueba, y las casillas del usuario son solo lo que necesita su ojo (¿se entiende?, ¿te gusta?) o su mundo real (su celular, su cuenta, otra PC). Un agente que juzga lo suyo tiende a darlo por bueno; uno con ojos limpios encuentra lo que el que lo hizo ya no ve.
+Antes de dejarle una prueba al usuario, **otra IA que no hizo el trabajo** recorre la app con los criterios de aceptación y saca capturas (D-341). Lo que ella comprueba no se le pide al usuario: queda como evidencia en `docs/evidencia/`, que la Bandeja no muestra (D-356), y las casillas del usuario son solo lo que necesita su ojo (¿se entiende?, ¿te gusta?) o su mundo real (su celular, su cuenta, otra PC). Un agente que juzga lo suyo tiende a darlo por bueno; uno con ojos limpios encuentra lo que el que lo hizo ya no ve.
 
 ## Cuándo
 
@@ -14,7 +14,7 @@ Al empezar la iteración, escribí sus criterios de aceptación en su log (o en 
 ## Cómo se abre
 
 - **Con Claude:** la herramienta de subagentes (`Agent`), con un agente nuevo, nunca una copia de la conversación (`fork`): tiene que empezar sin lo que vos sabés. Pasale el pedido de abajo.
-- **Con Codex:** si tiene cómo abrir otro agente, lo mismo. Si no, hacé vos la recorrida con el pedido de abajo, como si no conocieras el código, y el informe lo dice: `**Quién:** la misma IA (no se pudo abrir otra)`. La Bandeja lo muestra así, para que el usuario sepa cuánto confiar.
+- **Con Codex:** si tiene cómo abrir otro agente, lo mismo. Si no, hacé vos la recorrida con el pedido de abajo, como si no conocieras el código, y el informe lo dice: `**Quién:** la misma IA (no se pudo abrir otra)`, para que se sepa cuánto confiar al medir el evaluador.
 - Una sola vez por iteración, y si encontró algo, una vuelta más después de arreglarlo: no más de dos.
 
 ## El pedido
@@ -43,7 +43,7 @@ Pasale esto, completado solo con los criterios (copiados tal cual de donde los e
 - `**Quién:**` es obligatorio: otra IA (cuál) o `la misma IA` y por qué. `**Fecha:**` y `**Cómo:**` (con qué abrió la app), también.
 - `**Gasto:**` es obligatorio (frente Agentes, D-342): lo que costó cada pasada, para medir si el evaluador rinde. Lo escribís vos, no el evaluador, cuando termina: con Claude, el resultado del subagente dice sus tokens (`total_tokens`) y cuánto tardó (`duration_ms`); va redondeado, `52 mil tokens en 9 min`. Si hubo una segunda vuelta, se suma a la misma línea después de « · ». Si no se puede saber (Codex sin otro agente, que no los dice), `sin medir` y por qué.
 - Un criterio por renglón: `[x]` anda, `[ ]` falla, `[-]` no se pudo comprobar. Después de la raya, sus capturas entre comillas invertidas, relativas a `docs/` (`evidencia/PR-I4/tarjeta.png`, varias separadas por comas); un `[ ]` o un `[-]` dice además qué pasó o por qué.
-- La Bandeja muestra hasta seis capturas. El control marca un informe sin `**Quién:**`, sin `**Gasto:**` (o con uno que no se entiende) o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
+- El control marca un informe sin `**Quién:**`, sin `**Gasto:**` (o con uno que no se entiende) o sin criterios, un `[ ]` o `[-]` sin su porqué y una captura que no está.
 
 ## Después
 

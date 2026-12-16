@@ -1116,32 +1116,6 @@ export type VistaDeSitio =
   | { tipo: 'ok'; titulo: string; descripcion: string | null; sitio: string; imagen: string | null }
   | { tipo: 'nada' }
 
-/**
- * Lo que ya comprobó el evaluador aparte (T-262, D-341): el informe que cita la línea `Comprobado:` de la pregunta
- * (`core/comprobado.ts`), con sus capturas como `data:`.
- */
-export interface ComprobadoVista {
-  /** Relativa a `docs/` (`evidencia/PR-I4.md`), para «Ver el informe». */
-  ruta: string
-  /** El informe no está: la tarjeta lo dice y no muestra nada más. */
-  falta: boolean
-  /** Lo que dice `**Quién:**`. */
-  quien: string
-  /** Lo comprobó otra IA, no la que hizo el trabajo. */
-  otraIa: boolean
-  fecha: string
-  como: string
-  criterios: {
-    estado: 'anda' | 'falla' | 'no'
-    texto: string
-    nota: string
-    /** Relativas a `docs/`; su imagen, en `imagenes` (la que falta o pasa del tope, no está). */
-    capturas: string[]
-  }[]
-  /** Las capturas como `data:`, por su ruta. */
-  imagenes: Record<string, string>
-}
-
 /** En qué está un pendiente. «A medias»: guardado sin enviar, la IA no lo ve (D-039). */
 export type EstadoPendiente = 'sin-responder' | 'a-medias' | 'respondida'
 
@@ -1171,8 +1145,6 @@ export interface PendienteVista {
   seDecide: SeDecideVista | null
   /** Lo que cita y se mira, a la vista entre los detalles y las opciones (T-222, D-332). */
   citado: CitadoAVista
-  /** Lo que ya comprobó otra IA (la línea `Comprobado:`, D-341), o null si la pregunta no lo cita. */
-  comprobado: ComprobadoVista | null
   /** Lo que muestra el formulario: la respuesta guardada, lo guardado a medias o vacío. */
   borrador: Borrador
   /** Las imágenes del borrador (R-158) como `data:`, por su ruta (`Q-n/archivo`); la que falta no está. */
