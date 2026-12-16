@@ -91,7 +91,7 @@
 - [x] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503)
 - [x] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, e Instalar y Actualizar en otra PC desde el repo de instaladores (T-237, D-338)
 - [x] Mandar al celular una app de Android de la Tienda: la PC la baja, comprueba su huella y la ofrece en Apps, con sus versiones nuevas; Dejar de mandar (T-237, D-338)
-- [ ] Probar Mandar al celular con tu celular de verdad (T-237, chico, depende; cuando haya una app de Android pública que no sea la de Iridium: la del celular de Iridium se pone al día sola y no se manda)
+- [ ] Probar Mandar al celular con tu celular de verdad (T-237, Q-514, chico, depende; cuando hagas pública una app de Android que no sea la de Iridium: la del celular de Iridium se pone al día sola y no se manda)
 - [x] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339)
 - [ ] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512, chico)
 
