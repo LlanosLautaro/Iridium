@@ -22,6 +22,40 @@ export interface AgenteTrabajo {
   usos: number | null
   tokens: number | null
   duracionMs: number | null
+  /** Si es el evaluador aparte (D-358): va en la conversación con su propia burbuja. */
+  evaluador?: DichoEvaluador
+}
+
+/**
+ * Lo que dijo el evaluador aparte (D-358): lo primero que escribió (qué va a hacer) y su respuesta final. En el motor,
+ * en Markdown; en una entrada de la conversación, ya en HTML seguro. null mientras no lo dijo.
+ */
+export interface DichoEvaluador {
+  /** De qué IA es: «Evaluador de Claude». */
+  de: 'Claude' | 'Codex'
+  dice: string | null
+  respuesta: string | null
+}
+
+/**
+ * Si el pedido de un subagente es el del evaluador (D-358): el pedido fijo de `referencias/evaluador.md` empieza con
+ * «Sos el evaluador» (o «Eres el evaluador»), que es su marca.
+ */
+export function esPedidoDeEvaluador(pedido: unknown): boolean {
+  return typeof pedido === 'string' && /^\s*(?:>\s*)?(?:sos|eres)\s+el\s+evaluador\b/i.test(pedido)
+}
+
+/** El nombre del evaluador arriba de su burbuja. */
+export const nombreDelEvaluador = (d: Pick<DichoEvaluador, 'de'>) => `Evaluador de ${d.de}`
+
+/** Cuánto tardó y gastó, para arriba de su burbuja: «3 min · 41 mil tokens»; vacío si no se sabe. */
+export function cuantoDeAgente(a: AgenteTrabajo): string {
+  return [
+    a.duracionMs === null ? null : duracionCorta(a.duracionMs),
+    a.tokens === null || a.tokens === 0 ? null : tokensCortos(a.tokens),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 /** Cuántos pasos de un subagente se guardan para mostrar: uno que trabaja horas no agranda sin fin la conversación. */

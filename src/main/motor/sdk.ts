@@ -25,7 +25,12 @@ import {
   type SessionMessage,
   type SlashCommand,
 } from '@anthropic-ai/claude-agent-sdk'
-import { type AgenteTrabajo, type PasoAgente, sumarPasos } from '../../compartido/agentes'
+import {
+  type AgenteTrabajo,
+  esPedidoDeEvaluador,
+  type PasoAgente,
+  sumarPasos,
+} from '../../compartido/agentes'
 import {
   type CapacidadesSesion,
   CONECTOR_PC,
@@ -714,8 +719,13 @@ function agenteLanzado(
   entrada: unknown,
   agentes: ReadonlyMap<string, AgenteTrabajo> | undefined,
 ): AgenteTrabajo {
+  const pedido = (entrada as { prompt?: unknown } | null)?.prompt
+  // El evaluador aparte (D-358) se reconoce por su pedido: va con su burbuja.
+  const evaluador = esPedidoDeEvaluador(pedido)
+    ? { de: 'Claude' as const, dice: null, respuesta: null }
+    : undefined
   const guardado = agentes?.get(id)
-  if (guardado) return guardado
+  if (guardado) return evaluador && !guardado.evaluador ? { ...guardado, evaluador } : guardado
   const tipo = (entrada as { subagent_type?: unknown } | null)?.subagent_type
   return {
     id,
@@ -725,7 +735,17 @@ function agenteLanzado(
     usos: null,
     tokens: null,
     duracionMs: null,
+    ...(evaluador ? { evaluador } : {}),
   }
+}
+
+/** El texto de un contenido: sus bloques `text` juntos; null si no tiene. */
+export function textoDeBloques(contenido: unknown): string | null {
+  const t = bloques(contenido)
+    .flatMap((b) => (b.type === 'text' && typeof b.text === 'string' ? [b.text] : []))
+    .join('\n\n')
+    .trim()
+  return t === '' ? null : t
 }
 
 /** Lo que hizo un subagente en un mensaje suyo: sus herramientas, en palabras. */
@@ -744,10 +764,13 @@ const numero = (v: unknown): number | null => (typeof v === 'number' && Number.i
  * el `.jsonl` `toolUseResult`): su estado, sus pasos, sus tokens y cuánto tardó. null si no es de un subagente o
  * todavía trabaja de fondo (`async_launched`).
  */
-export function resultadoDeAgente(
-  r: unknown,
-):
-  | (Pick<AgenteTrabajo, 'estado' | 'usos' | 'tokens' | 'duracionMs' | 'tipo'> & { agentId: string | null })
+export function resultadoDeAgente(r: unknown):
+  | (Pick<AgenteTrabajo, 'estado' | 'usos' | 'tokens' | 'duracionMs' | 'tipo'> & {
+      agentId: string | null
+      /** El pedido que recibió y su respuesta final, sin el marco que le agrega Claude Code al pasársela a la IA. */
+      pedido: string | null
+      respuesta: string | null
+    })
   | null {
   if (!r || typeof r !== 'object') return null
   const o = r as Record<string, unknown>
@@ -767,7 +790,21 @@ export function resultadoDeAgente(
     duracionMs: numero(o.totalDurationMs),
     tipo: typeof o.agentType === 'string' && o.agentType !== '' ? o.agentType : null,
     agentId: typeof o.agentId === 'string' && o.agentId !== '' ? o.agentId : null,
+    pedido: typeof o.prompt === 'string' ? o.prompt : null,
+    respuesta: textoDeBloques(o.content),
   }
+}
+
+/** El evaluador con lo que dijo al terminar (D-358); los demás agentes, igual. */
+function conRespuesta(a: AgenteTrabajo, respuesta: string | null): AgenteTrabajo {
+  return a.evaluador && respuesta ? { ...a, evaluador: { ...a.evaluador, respuesta } } : a
+}
+
+/** El evaluador con lo primero que dijo (qué va a hacer), si todavía no lo tenía (D-358). */
+export function conLoQueDice(a: AgenteTrabajo, contenido: unknown): AgenteTrabajo {
+  if (!a.evaluador || a.evaluador.dice !== null) return a
+  const dice = textoDeBloques(contenido)
+  return dice ? { ...a, evaluador: { ...a.evaluador, dice } } : a
 }
 
 /**
@@ -806,7 +843,7 @@ export class AgentesEnVivo {
   mensaje(m: SDKMessage): AgenteTrabajo[] {
     if (m.type === 'assistant' && m.parent_tool_use_id !== null) {
       const pasos = pasosDeMensaje(m.message.content, this.carpeta)
-      return pasos.length ? this.cambiar(m.parent_tool_use_id, (a) => sumarPasos(a, pasos)) : []
+      return this.cambiar(m.parent_tool_use_id, (a) => sumarPasos(conLoQueDice(a, m.message.content), pasos))
     }
     if (m.type === 'user' && m.parent_tool_use_id === null) {
       // El resultado de la herramienta: el subagente terminó (uno de fondo dice solo que arrancó y sigue).
@@ -817,7 +854,7 @@ export class AgentesEnVivo {
       )
       if (!b?.tool_use_id) return []
       return this.cambiar(b.tool_use_id, (a) => ({
-        ...a,
+        ...conRespuesta(a, r.respuesta),
         estado: b.is_error ? 'fallo' : r.estado,
         usos: r.usos ?? a.usos,
         tokens: r.tokens ?? a.tokens,
@@ -951,13 +988,16 @@ export function agentesDeJsonl(jsonl: string): Map<string, AgenteTrabajo & { age
       const r = resultadoDeAgente(l.toolUseResult)
       const b = bloques(l.message?.content).find((x) => x.type === 'tool_result')
       if (!r || !b?.tool_use_id) continue
-      const { agentId, ...resto } = r
+      const { agentId, pedido, respuesta, ...resto } = r
       agentes.set(b.tool_use_id, {
         id: b.tool_use_id,
         ...resto,
         estado: b.is_error ? 'fallo' : resto.estado,
         pasos: [],
         agentId,
+        ...(esPedidoDeEvaluador(pedido)
+          ? { evaluador: { de: 'Claude' as const, dice: null, respuesta } }
+          : {}),
       })
     } catch {
       // Una línea a medio escribir: se saltea.
@@ -1696,12 +1736,14 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           const suyos = agentId
             ? await getSubagentMessages(id, agentId, { dir: carpeta }).catch(() => [])
             : []
-          const pasos = suyos.flatMap((m) =>
-            m.type === 'assistant'
-              ? pasosDeMensaje((m.message as { content?: unknown } | null)?.content, carpeta)
-              : [],
-          )
-          agentes.set(idHerramienta, sumarPasos(a, pasos))
+          let conDicho: AgenteTrabajo = a
+          const pasos = suyos.flatMap((m) => {
+            if (m.type !== 'assistant') return []
+            const contenido = (m.message as { content?: unknown } | null)?.content
+            conDicho = conLoQueDice(conDicho, contenido)
+            return pasosDeMensaje(contenido, carpeta)
+          })
+          agentes.set(idHerramienta, sumarPasos(conDicho, pasos))
         }),
       )
       return mensajesDeHistorial(historial, carpeta, salidasDeComandos(jsonl), agentes)

@@ -28,7 +28,16 @@ import {
   PEGADO_MAXIMO,
   sumarAdjuntos,
 } from '../../../compartido/adjuntos'
-import { type AgenteTrabajo, duracionCorta, lineaDeAgente, nombreDeAgente } from '../../../compartido/agentes'
+import {
+  type AgenteTrabajo,
+  cuantoDeAgente,
+  type DichoEvaluador,
+  duracionCorta,
+  lineaDeAgente,
+  nombreDeAgente,
+  nombreDelEvaluador,
+  pasosDeAgente,
+} from '../../../compartido/agentes'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
   type ComandoMotor,
@@ -115,6 +124,8 @@ const mayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 type Turno =
   | { quien: 'usuario'; clave: string; entrada: Extract<Entrada, { tipo: 'usuario' }> }
   | { quien: 'ia'; clave: string; entradas: Exclude<Entrada, { tipo: 'usuario' }>[] }
+  /** El evaluador aparte (D-358): habla con su propia burbuja, entre lo que la IA dice antes y después. */
+  | { quien: 'evaluador'; clave: string; entrada: ConEvaluador }
 
 /**
  * Junta las entradas en turnos: lo que escribió el usuario y, después, todo lo que hizo la IA. La entrada del control
@@ -126,6 +137,11 @@ function enTurnos(entradas: readonly Entrada[]): Turno[] {
   for (const e of entradas) {
     if (e.tipo === 'usuario') {
       turnos.push({ quien: 'usuario', clave: e.id, entrada: e })
+      continue
+    }
+    if (esEvaluador(e)) {
+      turnos.push({ quien: 'evaluador', clave: e.id, entrada: e })
+      cortar = true
       continue
     }
     const ultimo = turnos.at(-1)
@@ -215,6 +231,98 @@ function EnMarcha({ lista }: { lista: Extract<Entrada, { tipo: 'herramienta' }>[
 const RutaConversacion = createContext<string | null>(null)
 
 type ConAgente = Extract<Entrada, { tipo: 'herramienta' }> & { agente: AgenteTrabajo }
+type ConEvaluador = Extract<Entrada, { tipo: 'herramienta' }> & {
+  agente: AgenteTrabajo & { evaluador: DichoEvaluador }
+}
+
+const esEvaluador = (e: Entrada): e is ConEvaluador => e.tipo === 'herramienta' && !!e.agente?.evaluador
+
+/**
+ * El evaluador aparte en la conversación (D-358): un tercer participante, a la izquierda con su línea alrededor y su
+ * nombre arriba, con cuánto tardó y gastó. Lo que dice y su respuesta, en la letra de la conversación; sus pasos,
+ * plegados como los de la IA; mientras trabaja, la ruedita con su último paso.
+ */
+function Evaluador({ h }: { h: ConEvaluador }) {
+  const [abierta, setAbierta] = useState(false)
+  const a = h.agente
+  const ev = a.evaluador
+  const nombre = nombreDelEvaluador(ev)
+  const cuanto = cuantoDeAgente(a)
+  const n = pasosDeAgente(a)
+  const trabajando = a.estado === 'trabajando'
+  const ultimo = trabajando ? a.pasos.at(-1) : undefined
+  return (
+    <section className="turno mensaje-evaluador" aria-label={nombre} data-estado={a.estado ?? undefined}>
+      <div className="quien-ev">
+        <Icono nombre="robot" />
+        <span className="nombre">{nombre}</span>
+        {cuanto && <span className="cuanto">{cuanto}</span>}
+      </div>
+      {ev.dice && (
+        <div
+          className="texto-doc conversacion nota-ia"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
+          dangerouslySetInnerHTML={{ __html: ev.dice }}
+        />
+      )}
+      {trabajando ? (
+        <div className="herramientas en-vivo" role="status">
+          <p>
+            <Icono nombre="sync" gira />
+            {ultimo ? (
+              <>
+                <span className="que">{ultimo.accion}</span>
+                {ultimo.objeto && <span className="cod">{ultimo.objeto}</span>}
+              </>
+            ) : (
+              'Trabajando'
+            )}
+          </p>
+        </div>
+      ) : (
+        n > 0 && (
+          <div className="herramientas" data-abierta={abierta || undefined}>
+            <button
+              type="button"
+              aria-expanded={a.pasos.length > 0 ? abierta : undefined}
+              disabled={a.pasos.length === 0}
+              onClick={() => setAbierta(!abierta)}
+            >
+              <Icono nombre="chev" />
+              Usó {plural(n, 'herramienta', 'herramientas')}
+            </button>
+            {abierta && (
+              <ul>
+                {a.pasosOcultos ? <li className="ocultos">{a.pasosOcultos} pasos antes</li> : null}
+                {a.pasos.map((p, i) => (
+                  // Los pasos no cambian de lugar: solo se suman al final (los más viejos se descartan de a uno).
+                  // biome-ignore lint/suspicious/noArrayIndexKey: ver arriba.
+                  <li key={(a.pasosOcultos ?? 0) + i}>
+                    <span className="accion">{p.accion}</span>
+                    {p.objeto && <span className="cod">{p.objeto}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )
+      )}
+      {ev.respuesta && (
+        <div
+          className="texto-doc conversacion respuesta-ev"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
+          dangerouslySetInnerHTML={{ __html: ev.respuesta }}
+        />
+      )}
+      {(a.estado === 'fallo' || a.estado === 'detenido') && (
+        <p className="estado-ev">
+          <Icono nombre={a.estado === 'fallo' ? 'error' : 'pausa'} />
+          {a.estado === 'fallo' ? 'Falló' : 'Se detuvo'}
+        </p>
+      )}
+    </section>
+  )
+}
 
 const ICONO_AGENTE = { trabajando: 'sync', listo: 'check', fallo: 'error', detenido: 'pausa' } as const
 
@@ -848,7 +956,9 @@ const Turnos = memo(function Turnos({
   return (
     <>
       {turnos.map((t, i) =>
-        t.quien === 'usuario' ? (
+        t.quien === 'evaluador' ? (
+          <Evaluador key={t.clave} h={t.entrada} />
+        ) : t.quien === 'usuario' ? (
           <div key={t.clave} className="turno usuario">
             <MensajePropio
               ruta={ruta}

@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, el evaluador habla en el chat** (T-277, D-358; PR-I8, hecha en un avance solo): cuando la IA le pasa los criterios al evaluador, en la conversación aparece «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo primero que dijo, su respuesta (✓ y ✕ por criterio), sus pasos plegados y cuánto tardó y gastó; mientras trabaja, la ruedita con su último paso. Iridium lo reconoce porque su pedido empieza con «Sos el evaluador» (lo dice `referencias/evaluador.md`). Los demás subagentes siguen como antes. Lo comprobó otra IA (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
+
 **2026-12-15, la maqueta del evaluador en el chat** (T-277, D-358, avance solo): `diseno/pantallas/conversacion-evaluador.html`. El evaluador es un tercer participante: ni a la derecha con fondo (tú) ni suelto (la IA), sino a la izquierda, con su línea alrededor y «Evaluador de Claude» arriba, con lo que tardó y gastó. Dice qué va a hacer, sus pasos van plegados («Usó 14 herramientas») y su respuesta trae los criterios con ✓ y ✕; si falla uno, la IA lo arregla y el evaluador vuelve, con la ruedita mientras trabaja. Al lado, la Bandeja con la prueba que queda: solo tus casillas. Sigue pasarlo a la app.
 
 **2026-12-15, lo comprobado sale de la Bandeja y del celular** (T-277, D-356; PR-I7, hecha en un avance solo): una prueba que pasó por el evaluador muestra solo tus casillas, sin quién lo comprobó, sus criterios, sus capturas ni «Lo que te toca a ti». La línea `Comprobado:` y el informe en `docs/evidencia/` siguen (los lee el control y la segunda medición, D-354). Lo comprobó otra IA (`evidencia/PR-I7.md`, 4 de 4). En el celular entra con la próxima versión de su app. Sigue la otra mitad de T-277: el evaluador en el chat con su burbuja (D-358).
@@ -53,7 +55,8 @@
   - [x] Mirar si se entiende lo que se aprueba (T-161, Q-507)
 - [x] Lo comprobado sale de la Bandeja y del celular: quedan solo tus casillas (T-277, D-356, PR-I7)
 - [x] La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358)
-- [ ] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, mediano, sola)
+- [x] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, PR-I8)
+  - [ ] Mirar si se lee como una conversación (T-277, Q-515)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -68,6 +71,7 @@
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
 | PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | hecho (probada en Q-496, 2026-12-14) |
 | PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | hecho (mirada en Q-507, 2026-12-14) |
+| PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | en curso (comprobada por el evaluador, `evidencia/PR-I8.md`; espera Q-515) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
 
 ## Log de iteraciones
@@ -138,11 +142,22 @@
 - **El celular:** no se armó un APK aparte (el frente Android tiene cambios sin commitear en la app del celular); entra con su próxima versión.
 - La versión no sube: no cierra un frente.
 
+### PR-I8 — El evaluador habla en el chat con su burbuja (2026-12-15)
+- **Criterios** (escritos antes de construir): 1) en la conversación, el subagente cuyo pedido empieza con «Sos el evaluador» sale en su propia burbuja, aparte de la IA (lo que la IA dice antes y después queda en burbujas suyas), con «Evaluador de Claude» arriba; 2) la burbuja muestra lo primero que dijo el evaluador y su respuesta final, en la letra de la conversación (listas, negritas, código); 3) sus pasos van plegados en «Usó N herramientas» y un clic los despliega; 4) arriba a la derecha, cuánto tardó y cuánto gastó; mientras trabaja, la ruedita con su último paso; 5) al reabrir la conversación guardada se ve igual, con la respuesta; 6) los demás subagentes siguen como el bloque «Le pidió a un agente»; 7) se lee como una conversación *(tu ojo)*.
+- **Reconocerlo** (`compartido/agentes.ts` › `esPedidoDeEvaluador`): el pedido del subagente empieza con «Sos el evaluador» o «Eres el evaluador»; el framework (`referencias/evaluador.md` › El pedido) dice que se empieza así, tal cual, y pide que responda con un renglón por criterio con ✓, ✕ o –.
+- **El motor** (`motor/sdk.ts`): en vivo, guarda lo primero que escribe el evaluador y su respuesta final (la que Claude Code guarda limpia en el resultado, sin el marco que le agrega para la IA); al reabrir, lo mismo desde lo guardado (`toolUseResult` y la subconversación). Los demás subagentes no guardan su texto. En la conversación pasan a HTML como el texto de la IA (`app/conversacion.ts` › `agenteParaVer`).
+- **El chat** (`Conversacion.tsx` › `Evaluador`): el turno de la IA se corta donde habla el evaluador, que va con su recuadro; pieza nueva «El evaluador en la conversación» en `piezas.css` (las dos copias); la maqueta usa la pieza.
+- **Motor falso:** un mensaje con «evaluador» lanza uno que dice, da dos pasos y responde.
+- **Lo comprobó otra IA** (`evidencia/PR-I8.md`): 6 de 7; el 7 queda para Q-515. Anotó que, con el motor falso, el evaluador llega ya reconocido: reconocerlo por el pedido de Claude de verdad lo cubre la prueba automática (esta misma conversación tiene un evaluador real para verlo).
+- **Pruebas:** `t277-evaluador-chat.test.ts` (reconocerlo, en vivo, al reabrir y en la app) y de punta a punta `pa-subagentes.spec.ts`, con las capturas `test-results/t277-evaluador-trabajando.png`, `t277-evaluador-burbuja.png` y `t277-evaluador-conversacion.png`. `pnpm test` (2452) y `pnpm typecheck` limpios; `pnpm lint` solo marca el formato de `tests/e2e/proyecto-movil.spec.ts`, del frente Android, sin commitear.
+- Codex no muestra subagentes todavía: «Evaluador de Codex» queda listo para cuando los muestre.
+- La versión no sube: no cierra un frente.
+
 ## Calidad (paso 8, 2026-12-14)
 - **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-El evaluador habla en el chat con su burbuja, como en la maqueta (T-277, D-358), solo: reconocerlo entre los subagentes por la marca del pedido de `referencias/evaluador.md`, mostrar lo que dice, sus pasos plegados y su respuesta, con «Evaluador de Claude» o «de Codex»; la pieza nueva va a `piezas.css` con su ficha.
-**Leer antes:** `decisiones.md` › D-358; `diseno/pantallas/conversacion-evaluador.html`; `src/renderer/secciones/proyecto/Conversacion.tsx` › Agente.
+Esperar Q-515 (si el evaluador se lee como una conversación): si anda, T-277 pasa a `hecho`, PR-I8 a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
+**Leer antes:** `respuestas/Q-515.md`.

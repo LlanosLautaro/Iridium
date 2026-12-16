@@ -653,6 +653,73 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
             () => avisar({ estado: 'listo', tokens: 12_500, duracionMs: 5_000 }),
           )
         }
+        // «evaluador» (D-358): le pasa los criterios al evaluador aparte, que dice qué va a hacer, da dos pasos y
+        // responde con los criterios; en la conversación va con su propia burbuja.
+        if (!comando && /evaluador/i.test(texto)) {
+          const id = `evaluador-falso-${guardada.mensajes.length}`
+          let agente: AgenteTrabajo = {
+            id,
+            tipo: 'general-purpose',
+            estado: 'trabajando',
+            pasos: [],
+            usos: 0,
+            tokens: null,
+            duracionMs: null,
+            evaluador: { de: 'Claude', dice: null, respuesta: null },
+          }
+          const lanzado: MensajeMotor = {
+            tipo: 'herramienta',
+            accion: 'Le pidió a un agente',
+            objeto: 'Comprobar la iteración',
+            agente,
+          }
+          const avisar = (cambio: Partial<AgenteTrabajo>, paso?: PasoAgente) => {
+            agente = { ...(paso ? sumarPasos(agente, [paso]) : agente), ...cambio }
+            lanzado.agente = agente
+            alEvento({ tipo: 'agente', agente })
+          }
+          const dicho = (d: Partial<NonNullable<AgenteTrabajo['evaluador']>>) => ({
+            evaluador: { de: 'Claude' as const, dice: null, respuesta: null, ...agente.evaluador, ...d },
+          })
+          pasos.splice(
+            pasos.length - 1,
+            0,
+            () =>
+              emitir({
+                tipo: 'ia',
+                texto: 'Listo el arrastre. Le paso los criterios al evaluador.',
+                cuando: Date.now(),
+              }),
+            () => emitir(lanzado),
+            () =>
+              avisar(
+                {
+                  usos: 1,
+                  tokens: 9_000,
+                  duracionMs: 20_000,
+                  ...dicho({
+                    dice: 'Abro la app con el motor falso y recorro la galería con los criterios.',
+                  }),
+                },
+                { accion: 'Ejecutó', objeto: 'pnpm e2e galeria.spec.ts' },
+              ),
+            () =>
+              avisar(
+                { usos: 2, tokens: 30_000, duracionMs: 120_000 },
+                { accion: 'Escribió', objeto: 'docs/evidencia/GA-I3.md' },
+              ),
+            () =>
+              avisar({
+                estado: 'listo',
+                tokens: 41_000,
+                duracionMs: 180_000,
+                ...dicho({
+                  respuesta:
+                    'Andan **2 de 3**. El informe, en `evidencia/GA-I3.md`.\n\n- ✓ Arrastrar una foto la cambia de lugar\n- ✕ Con el teclado no se puede mover\n- ✓ El orden queda al cerrar y abrir',
+                }),
+              }),
+          )
+        }
         // «en vivo» (T-141): corre las pruebas y guarda en Git, dos herramientas seguidas, antes de responder.
         if (!comando && /en vivo/i.test(texto))
           pasos.splice(

@@ -56,7 +56,7 @@
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
-**2026-12-15, la maqueta del evaluador en el chat** (Preguntas, T-277, D-358, avance solo): `diseno/pantallas/conversacion-evaluador.html`. El evaluador aparece como un tercer participante, a la izquierda con su línea alrededor y «Evaluador de Claude» arriba; dice qué va a hacer, sus pasos van plegados y su respuesta trae cada criterio con ✓ o ✕. Sigue pasarlo a la app, solo.
+**2026-12-15, el evaluador habla en el chat** (Preguntas, T-277, D-358, avance solo): cuando la IA le pasa los criterios al evaluador, la conversación lo muestra como «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo que dice, su respuesta por criterio, sus pasos plegados y cuánto tardó y gastó. Otra IA lo comprobó (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
 **2026-12-15, lo comprobado sale de la Bandeja** (Preguntas, PR-I7, D-356, avance solo): una prueba que pasó por el evaluador muestra, en la Bandeja y en el celular, solo tus casillas: sin quién lo comprobó, sus criterios ni sus capturas. El informe sigue en `docs/evidencia/` para medir el evaluador. Otra IA lo comprobó (`evidencia/PR-I7.md`, 4 de 4). En el celular llega con su próxima versión.
 **2026-12-15, las versiones nuevas suben solas** (Tienda, T-237, D-339, avance solo): cuando esta PC arma una versión nueva de una app que ya es pública, Iridium la repasa y la sube sola; en la Tienda cambia solo el número de versión (el nombre, la descripción y las capturas quedan). Si el repaso encuentra algo privado, no sube: te avisa Windows y Ajustes › Este proyecto lo dice. Lo ves con tu cuenta en Q-512, que ahora pide eso en vez de Poner al día.
 **2026-12-15, Mandar al celular** (Tienda, T-237, avance solo): en otra PC, la ficha de una app pública de Android tiene **Mandar al celular**: la PC la baja, comprueba que sea la publicada y tu celular la ve en Apps para instalarla; las versiones nuevas llegan solas y **Dejar de mandar** la saca. Otra IA lo comprobó (`evidencia/T-237-celular.md`, 8 de 9 sin fallas); lo que falta, probarlo con tu celular, queda en Q-514, para cuando hagas pública una app de Android tuya que no sea la de Iridium (hoy tu Tienda solo tiene la de Iridium).
@@ -87,6 +87,12 @@
   Comprobado: `evidencia/T-237-celular.md`
   - [ ] En otra PC, la ficha de tu app de Android tiene Mandar al celular: tocalo y la ficha dice «En Apps del celular» con su versión
   - [ ] En tu celular, Apps la muestra: instalala desde ahí y abre bien
+- **Q-515 — Mirá al evaluador hablando en el chat con su burbuja**
+  Tipo: prueba · Frente: Preguntas
+  Decide: Si se lee bien, T-277 queda hecha y se cierra tu R-210.
+  Contexto: PR-I8 en `modulos/preguntas/estado.md` › PR-I8. Llega con la próxima versión de Iridium; la conversación del avance solo que hizo esta iteración ya tiene un evaluador de verdad (Claude), así que al abrirla lo ves.
+  Comprobado: `evidencia/PR-I8.md`
+  - [ ] En una conversación con el evaluador, se lee como una conversación: la IA, después «Evaluador de Claude» en su recuadro y otra vez la IA
 ## Próximo paso
-Que el evaluador hable en el chat con su propia burbuja, como en su maqueta (Preguntas, T-277, D-358; `diseno/pantallas/conversacion-evaluador.html`), solo.
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); tu decisión de cuánto dura /consulta (Q-502).
+Mirar al evaluador hablando en el chat con su recuadro (Q-515, Preguntas, T-277); lo que sigue en los frentes lo toma el avance solo.
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan pruebas, solo con lo tuyo: el evaluador en el chat (Q-515), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), la cuenta de tokens en vivo (Q-506, en `modulos/paridad/estado.md`), crear tu mascota (Q-511); tu decisión de cuánto dura /consulta (Q-502).

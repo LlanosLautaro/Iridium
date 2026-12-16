@@ -80,3 +80,47 @@ test('un subagente es un bloque propio: cómo va mientras trabaja, cuánto gast�
 
   await app.close()
 })
+
+test('el evaluador habla con su propia burbuja, entre lo que la IA dice antes y después (D-358)', async () => {
+  const { app, win } = await abrir()
+  const cuadro = win.getByLabel('Mensaje para la IA')
+  await cuadro.fill('Pasale los criterios al evaluador')
+  await cuadro.press('Enter')
+
+  const ev = win.locator('.mensaje-evaluador')
+  await expect(ev).toHaveAttribute('aria-label', 'Evaluador de Claude')
+  await expect(ev.locator('.quien-ev')).toContainText('Evaluador de Claude')
+  // Mientras trabaja: lo que dijo, la ruedita con su último paso y cuánto lleva.
+  await expect(ev.locator('.nota-ia')).toHaveText(
+    'Abro la app con el motor falso y recorro la galería con los criterios.',
+  )
+  await expect(ev.getByRole('status')).toContainText('Ejecutó')
+  await expect(ev.locator('.cuanto')).toHaveText('20 s · 9 mil tokens')
+  await win.locator('.panel-conversacion, .conversacion-panel, main').first().screenshot({
+    path: 'test-results/t277-evaluador-trabajando.png',
+  })
+
+  // Termina: su respuesta en la letra de la conversación, sus pasos plegados y cuánto tardó y gastó.
+  await expect(ev.locator('.respuesta-ev strong')).toHaveText('2 de 3', { timeout: 10_000 })
+  await expect(ev.locator('.respuesta-ev li')).toHaveCount(3)
+  await expect(ev.locator('.cuanto')).toHaveText('3 min · 41 mil tokens')
+  await expect(ev.getByRole('status')).toHaveCount(0)
+  const pasos = ev.getByRole('button', { name: 'Usó 2 herramientas' })
+  await expect(ev.locator('.herramientas li')).toHaveCount(0)
+  await pasos.click()
+  await expect(ev.locator('.herramientas li')).toHaveText([
+    'Ejecutópnpm e2e galeria.spec.ts',
+    'Escribiódocs/evidencia/GA-I3.md',
+  ])
+
+  // La IA habla antes y después, cada vez en su burbuja; el evaluador no queda como un bloque de subagente.
+  await expect(win.getByText('Listo: dejé el estado al día.')).toBeVisible({ timeout: 10_000 })
+  const antes = win.locator('.mensaje-ia', { hasText: 'Le paso los criterios al evaluador.' })
+  await expect(antes).toHaveCount(1)
+  await expect(antes.locator('.mensaje-evaluador')).toHaveCount(0)
+  await expect(win.locator('.mensaje-ia', { hasText: 'Listo: dejé el estado al día.' })).toHaveCount(1)
+  await expect(win.locator('.agente-ia')).toHaveCount(0)
+  await ev.screenshot({ path: 'test-results/t277-evaluador-burbuja.png' })
+  await win.screenshot({ path: 'test-results/t277-evaluador-conversacion.png' })
+  await app.close()
+})

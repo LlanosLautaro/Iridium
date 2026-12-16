@@ -10,6 +10,7 @@ import {
   leerAdjuntosDeComando,
   lineasDe,
 } from '../../compartido/adjuntos'
+import type { AgenteTrabajo } from '../../compartido/agentes'
 import { type CapacidadesMotor, type ComandoMotor, comandoDe, escondidoDe } from '../../compartido/comandos'
 import {
   type AjusteIa,
@@ -335,7 +336,7 @@ export class Conversaciones {
           accion: m.accion,
           objeto: m.objeto,
           ...(m.ahora ? { ahora: m.ahora } : {}),
-          ...(m.agente ? { agente: m.agente } : {}),
+          ...(m.agente ? { agente: agenteParaVer(m.agente, p.html) } : {}),
         }
       case 'detenida':
         return { tipo: 'aviso', id: this.id(), clase: 'detenida', texto: 'Detuviste a la IA.' }
@@ -1048,7 +1049,8 @@ export class Conversaciones {
       case 'agente': {
         // Un subagente dio un paso, gastó o terminó: su línea en la conversación cambia (T-156).
         const antes = p.entradas.findLast((x) => x.tipo === 'herramienta' && x.agente?.id === e.agente.id)
-        if (antes?.tipo === 'herramienta') this.reemplazar(p, { ...antes, agente: e.agente })
+        if (antes?.tipo === 'herramienta')
+          this.reemplazar(p, { ...antes, agente: agenteParaVer(e.agente, p.html) })
         return
       }
       case 'fondo':
@@ -1319,4 +1321,18 @@ function motivoDeFicha(falla: FallaMotor | undefined, motivo: string | null, cod
   if (falla?.tipo === 'perdida') return 'Codex ya no tiene esta conversación'
   if (falla?.tipo === 'sin-codex') return 'Codex no está en esta versión de Iridium'
   return motivo
+}
+
+/** Un subagente para mostrar: lo que dijo el evaluador (D-358), de Markdown a HTML seguro, como el texto de la IA. */
+export function agenteParaVer(a: AgenteTrabajo, html: (texto: string) => string): AgenteTrabajo {
+  if (!a.evaluador) return a
+  const { dice, respuesta } = a.evaluador
+  return {
+    ...a,
+    evaluador: {
+      ...a.evaluador,
+      dice: dice === null ? null : html(dice),
+      respuesta: respuesta === null ? null : html(respuesta),
+    },
+  }
 }

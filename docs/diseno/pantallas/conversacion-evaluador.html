@@ -35,19 +35,7 @@
   @keyframes gira { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .herramientas.en-vivo .ic.gira { animation: none; } }
 
-  /* D-358: el evaluador, un tercer participante. Ni a la derecha con fondo (tú) ni suelto (la IA):
-     a la izquierda, con su línea alrededor y su nombre arriba. Lo que dice y su respuesta se leen
-     en la letra de la conversación; sus pasos, plegados, como los de la IA. */
-  .mensaje-evaluador { align-self: flex-start; width: 92%; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); padding: var(--esp-2) var(--esp-3) var(--esp-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-1); min-width: 0; }
-  .mensaje-evaluador .quien-ev { display: flex; align-items: center; gap: 6px; font-size: var(--tam-chico); color: var(--texto-2); white-space: nowrap; min-width: 0; }
-  .mensaje-evaluador .quien-ev .ic { width: 14px; height: 14px; flex: none; }
-  .mensaje-evaluador .quien-ev .cuanto { margin-left: auto; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; }
-  .mensaje-evaluador .respuesta-ev { margin-top: var(--esp-1); }
-  .mensaje-evaluador .criterios { list-style: none; margin: var(--esp-1) 0 0; padding: 0; display: grid; gap: 2px; }
-  .mensaje-evaluador .criterios li { display: flex; gap: var(--esp-2); }
-  .mensaje-evaluador .criterios .ic { width: 14px; height: 14px; flex: none; margin-top: 3px; }
-  .mensaje-evaluador .criterios .anda .ic { color: var(--bien); }
-  .mensaje-evaluador .criterios .falla .ic { color: var(--error); }
+  /* D-358: el evaluador, un tercer participante: la pieza «El evaluador en la conversación» de piezas.css. */
 </style>
 </head>
 <body data-marco="proyecto" data-seccion="bandeja">
@@ -84,12 +72,12 @@
   <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 14 herramientas</button>
     <ul><li><span>Ejecutó</span><span class="cod">pnpm e2e galeria.spec.ts</span></li><li><span>Leyó</span><span class="cod">test-results/arrastre.png</span></li><li><span>Leyó</span><span class="cod">test-results/arrastre-cerrada.png</span></li><li><span>Escribió</span><span class="cod">docs/evidencia/GA-I3.md</span></li></ul></div>
   <div class="texto-doc conversacion respuesta-ev">
-    <p>Andan 3 de 4. El informe, en <code>evidencia/GA-I3.md</code>.</p>
-    <ul class="criterios">
-      <li class="anda"><i data-ic="ok"></i><span>Arrastrar una foto la cambia de lugar</span></li>
-      <li class="falla"><i data-ic="cerrar"></i><span>Con el teclado no se puede: <kbd>Alt</kbd> + flecha no la mueve</span></li>
-      <li class="anda"><i data-ic="ok"></i><span>El orden queda al cerrar y abrir</span></li>
-      <li class="anda"><i data-ic="ok"></i><span>Una foto sola no se puede arrastrar</span></li>
+    <p>Andan <strong>3 de 4</strong>. El informe, en <code>evidencia/GA-I3.md</code>.</p>
+    <ul>
+      <li>✓ Arrastrar una foto la cambia de lugar</li>
+      <li>✕ Con el teclado no se puede: <kbd>Alt</kbd> + flecha no la mueve</li>
+      <li>✓ El orden queda al cerrar y abrir</li>
+      <li>✓ Una foto sola no se puede arrastrar</li>
     </ul>
   </div>
 </div>
