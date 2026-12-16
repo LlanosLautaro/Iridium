@@ -47,3 +47,20 @@ Qué mirar, de más confiable a menos:
 4. **Uso por día con uso**: depende sobre todo de cuánto trabajaste ese día.
 
 El git de este repo empieza el 2026-11-04 (D-084): un período «antes» que empiece antes no cuenta todos los commits.
+
+## Segunda medición (2026-12-16)
+Con `tools/medir-uso.ts`: las dos semanas antes y después de la regla por tamaño y tiempo y el arranque liviano (D-123), y las dos últimas semanas contra las dos de antes.
+
+| Qué | 2026-11-02 a 11-16 (antes) | 2026-11-16 a 11-30 (después) | 2026-11-18 a 12-02 | 2026-12-02 a 12-16 |
+|---|---|---|---|---|
+| Uso por paso | 23 mil | 21 mil | 21 mil | 23 mil |
+| Contexto al terminar, mediana | 158 mil | 147 mil | 147 mil | 149 mil |
+| Uso por conversación | 1,6 M | 1,2 M | 1,1 M | 1,2 M |
+| Arranque (10 primeros pasos), mediana | 181 mil | 189 mil | 191 mil | 214 mil |
+| Conversaciones que pasaron 200 mil | 22 de 62 (35 %) | 29 de 155 (19 %) | 26 de 146 (18 %) | 55 de 255 (22 %) |
+| Uso por commit | 1,2 M | 0,7 M | 0,7 M | 0,7 M |
+
+**Qué quiere decir:**
+- **La regla anduvo y se sostiene.** Cada paso cuesta un 9 % menos, las conversaciones terminan más cortas y la proporción que pasa los 200 mil bajó de un tercio a una de cada cinco. Cada commit cuesta cerca de la mitad (con la salvedad de que los commits también se hicieron más chicos). En las dos últimas semanas se trabajó casi el doble (el avance solo y los frentes en paralelo) y por paso, por conversación y por commit sigue igual.
+- **El arranque volvió a crecer** (de 181 a 214 mil, +18 %), que es justo la palanca que la regla quería cuidar. La causa más clara es `estado.md`: volvió a pasar de los 20 mil caracteres, con «En qué estamos ahora» de un renglón «Antes:» con decenas de cosas y siete preguntas abiertas. Es lo que T-68 dejó para el control si se repetía: se repitió.
+- **No hace falta otro ajuste a la regla de chat nuevo.** Lo que queda es que el control marque un «En qué estamos ahora» largo (T-68 › su texto; el trabajo nuevo, en `trabajo.md`).

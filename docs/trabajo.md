@@ -312,10 +312,11 @@ Q-167 (2026-11-15): la ventana y el reinicio con la PC quieta andan, pero tras u
 Corregido el 2026-11-15: el armado solo sí andaba (los registros muestran que cada commit posterior se armó solo entre 1 y 2 minutos después: 13:03→13:05, 13:22→13:24, 13:29→13:30); armar tarda unos 20 segundos y lo que no pasaba era el reinicio, que esperaba a la PC quieta. Ahora espera a Iridium sin usar 3 minutos y, si no estaba al frente, la versión nueva abre minimizada sin quitar el foco (D-122 al día). Pruebas: `or2-actualizar.test.ts` › Iridium sin usar y `co6-sin-armar.spec.ts` › solo. Q-169 (2026-11-15): probado por el usuario; arma solo tras el commit, no se reinicia mientras la usa, con 3 minutos sin usarla se reinicia y vuelve minimizada, en el mismo proyecto y maximizada si lo estaba.
 
 ## T-68 — Medir si conviene un chat nuevo o seguir en el mismo
-Estado: en curso · Fecha: 2026-11-15 · Origen: pregunta del usuario, Q-168 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-11-15 · Origen: pregunta del usuario, Q-168 · Tamaño: chico, sola
 Tamaño sin «sola» hasta el 2026-11-29: antes no hay dos semanas para comparar. Desde el 2026-12-16, `sola`: ya pasaron.
 Con los registros de Claude Code se midió cuánto cuesta arrancar un chat y cuánto cuesta cada paso según el contexto (`research/costo-de-contexto.md`). Chat nuevo conviene cuando el viejo pasó ~200 mil o la caché venció (más de una hora); no para tareas chicas. Volver a medir hacia el 2026-11-29 con el ajuste que elija el usuario en Q-168 y comparar el costo por iteración cerrada.
 Q-168 (A, D-123): aplicada el 2026-11-15 la regla por tamaño y tiempo (framework e instrucciones globales) y el arranque liviano (`estado.md` corto, `CLAUDE.md` sin la lista de herramientas, que pasa a `herramientas-ia.md`). Para medir: `tools/medir-uso.ts`, que guarda el resumen en `research/uso/sesiones.json` (hecho el 2026-11-15, con la línea de base de las 115 conversaciones). Pendiente: correrlo hacia el 2026-11-29 (`--dias 14`); si el `estado.md` largo se repite, que el control marque «En qué estamos ahora» de más de cinco líneas o muy largo.
+Hecho el 2026-12-16: la regla de chat nuevo anduvo y se sostiene (cada paso cuesta un 9 % menos, las conversaciones terminan más cortas y cada commit cuesta cerca de la mitad); lo que volvió a crecer es el arranque, por `estado.md` largo: se acortó y el control lo va a marcar (T-279). Detalle en `research/costo-de-contexto.md` › Segunda medición.
 
 ## T-69 — Un lugar donde anotar las ideas del proyecto sin salir de la tab del proyecto, ahora debo irme al panel general
 Estado: hecho · Frente: Ideas · Fecha: 2026-11-15
@@ -1428,3 +1429,7 @@ El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro;
 
 ## T-278 — este informe elaboró una IA de otro proyecto, el de "MI PC"
 Estado: nueva · Idea: usuario · Fecha: 2026-12-15
+
+## T-279 — El control marca «En qué estamos ahora» largo
+Estado: pendiente · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
+La segunda medición (`research/costo-de-contexto.md` › Segunda medición) mostró que el arranque de cada chat volvió a crecer un 18 % porque `estado.md` se alarga: «En qué estamos ahora» con un renglón «Antes:» de decenas de cosas. El control avisa cuando esa sección pasa de cinco renglones o de unos 2500 caracteres, y el framework lo dice; en el mismo cambio, su lector, su prueba y la novedad del framework (D-086).
