@@ -16,6 +16,11 @@ export interface OpcionesEscucha<E> {
   /** Se volvió a conectar después de un corte (no la primera vez): hay que pedir todo de nuevo. */
   alConectado: () => void
   alQuitado: () => void
+  /**
+   * Se cortó una conexión que estaba abierta (la PC se fue, se cerró o quedó muda): la app se fija si la PC sigue
+   * ahí, para decir «Tu PC no responde» aunque estés quieto en una pantalla que no le pide nada (AN-I7).
+   */
+  alCaido?: () => void
   esperaMs?: number
   reintentoMs?: number
 }
@@ -30,6 +35,7 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
   let dormir: (() => void) | null = null
 
   const una = async () => {
+    let abierta = false
     const c = new AbortController()
     corte = c
     let reloj: ReturnType<typeof setTimeout> | undefined
@@ -50,6 +56,7 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
       if (!r.ok || !lector) return
       c.signal.addEventListener('abort', () => void lector.cancel().catch(() => {}))
       vigilar()
+      abierta = true
       conexiones += 1
       if (conexiones > 1) o.alConectado()
       const texto = new TextDecoder()
@@ -74,6 +81,7 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
       }
     } finally {
       clearTimeout(reloj)
+      if (abierta && vivo) o.alCaido?.()
     }
   }
 

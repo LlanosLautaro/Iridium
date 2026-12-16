@@ -1,6 +1,7 @@
 // Ideas (maqueta `movil-ideas` › la lista): las ideas de un proyecto (o las sueltas), como en la PC: las de la IA con
 // el robot, las aprobadas en verde y los enlaces para revisar. Arriba, los lugares (el último elegido primero) y Anotar.
-// Revisar, aprobar o hablar de una idea sigue en la PC. Lo anotado sin la PC va arriba, con «En espera».
+// Revisar, aprobar o hablar de una idea sigue en la PC. Lo anotado sin la PC va arriba, con «En espera». Dentro de un
+// proyecto (`movil-proyecto` › Ideas, T-274) es la misma lista con el lugar ya puesto: sin los lugares y con la flecha.
 import type { IdeaCelular, IdeasCelular, ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { horaDe } from '../celular'
@@ -56,6 +57,7 @@ export function Ideas({
   alAnotar,
   alReintentar,
   alDescartar,
+  proyecto,
 }: {
   opciones: { id: string; nombre: string }[]
   lugar: string | null
@@ -68,6 +70,8 @@ export function Ideas({
   alAnotar: () => void
   alReintentar: () => void
   alDescartar: (id: string) => void
+  /** Dentro de un proyecto: su nombre arriba, la flecha que vuelve a la lista y sin elegir el lugar. */
+  proyecto?: { nombre: string; alVolver: () => void }
 }) {
   const enCola = cola.filter(
     (e): e is Extract<EnEspera, { tipo: 'idea' }> =>
@@ -76,7 +80,21 @@ export function Ideas({
   return (
     <div className="pantalla con-abajo">
       <header className="cab-cel">
-        <h1>Ideas</h1>
+        {proyecto ? (
+          <>
+            <button
+              type="button"
+              className="boton solo-icono volver"
+              aria-label="Volver"
+              onClick={proyecto.alVolver}
+            >
+              <Icono nombre="izquierda" />
+            </button>
+            <h1 className="chico">{proyecto.nombre}</h1>
+          </>
+        ) : (
+          <h1>Ideas</h1>
+        )}
         <button type="button" className="boton secundario chico" onClick={alAnotar}>
           <Icono nombre="mas" />
           Anotar
@@ -84,18 +102,20 @@ export function Ideas({
       </header>
       <div className="cuerpo-cel">
         {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} enEspera />}
-        <div className="filtros filtros-cel">
-          {opciones.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              className={l.id === lugar ? 'filtro elegido' : 'filtro'}
-              onClick={() => alElegir(l.id)}
-            >
-              {l.nombre}
-            </button>
-          ))}
-        </div>
+        {!proyecto && (
+          <div className="filtros filtros-cel">
+            {opciones.map((l) => (
+              <button
+                key={l.id}
+                type="button"
+                className={l.id === lugar ? 'filtro elegido' : 'filtro'}
+                onClick={() => alElegir(l.id)}
+              >
+                {l.nombre}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="ideas-lista">
           {enCola.map((e) => (
             <div key={e.id} className="idea">

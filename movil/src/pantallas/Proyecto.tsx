@@ -1,6 +1,6 @@
-// Un proyecto (maqueta `movil-inicio` › un proyecto): Ahora (su hito o frente y el Próximo paso), Te esperan (sus
-// preguntas, que se abren para contestarlas, AN-I2) y Avanzó solo (lo que trabaja ahora y los pasos de hoy con su
-// hora). Arriba a la derecha, anotar una idea en este proyecto; en Ahora, la Conversación con la IA (T-267).
+// Pendientes, la sección con que abre un proyecto (maqueta `movil-proyecto` › Pendientes, T-274, D-355): Ahora (su hito
+// o frente y el Próximo paso), Te esperan (sus preguntas, que se abren para contestarlas, AN-I2) y Avanzó solo (lo que
+// trabaja ahora y los pasos de hoy con su hora). Anotar y la conversación están en su barra de abajo (Ideas y Chat).
 import type {
   PasoAvanzado,
   PreguntaCelular,
@@ -33,6 +33,14 @@ function Paso({ paso }: { paso: PasoAvanzado }) {
   )
 }
 
+/** Las preguntas que frenan y todavía no tienen respuesta (ni una en espera en el celular): la cuenta de Pendientes. */
+export function preguntasQueFrenan(
+  preguntas: PreguntaCelular[],
+  esperando: (codigo: string) => boolean,
+): number {
+  return preguntas.filter((q) => q.frena && q.estado !== 'respondida' && !esperando(q.codigo)).length
+}
+
 export function Proyecto({
   fila,
   abierto,
@@ -41,8 +49,6 @@ export function Proyecto({
   alVolver,
   alReintentar,
   alAbrirPregunta,
-  alAnotar,
-  alConversacion,
   esperando,
 }: {
   fila: ProyectoCelular
@@ -52,26 +58,20 @@ export function Proyecto({
   alVolver: () => void
   alReintentar: () => void
   alAbrirPregunta: (q: PreguntaCelular) => void
-  alAnotar: () => void
-  /** Abre la conversación del proyecto (T-267). */
-  alConversacion: () => void
   /** Si una pregunta ya tiene su respuesta en espera, en el celular. */
   esperando: (codigo: string) => boolean
 }) {
   const preguntas = abierto?.preguntas ?? []
+  const frenan = preguntasQueFrenan(preguntas, esperando)
   // Lo último visto por una versión anterior de la app no trae Avanzó solo.
   const avanzo = abierto?.avanzo ?? []
   return (
-    <div className="pantalla">
+    <div className="pantalla con-abajo">
       <header className="cab-cel">
         <button type="button" className="boton solo-icono volver" aria-label="Volver" onClick={alVolver}>
           <Icono nombre="izquierda" />
         </button>
         <h1 className="chico">{fila.nombre}</h1>
-        <button type="button" className="boton secundario chico" onClick={alAnotar}>
-          <Icono nombre="mas" />
-          Idea
-        </button>
       </header>
       <div className="cuerpo-cel">
         {sinPc !== null && <SinPc hora={sinPc} ocupado={cargando} alReintentar={alReintentar} />}
@@ -80,15 +80,13 @@ export function Proyecto({
           {fila.detalle && <p>{fila.detalle}</p>}
           {abierto?.proximoPaso && <p className="gris">{abierto.proximoPaso}</p>}
           {!abierto && cargando && <p className="gris">Cargando…</p>}
-          <button type="button" className="boton secundario abrir-conv" onClick={alConversacion}>
-            <Icono nombre="comentar" />
-            Conversación
-            {(fila.trabajando ?? 0) > 0 && <span className="trabaja-conv">Trabajando</span>}
-          </button>
         </section>
         {abierto && (
           <section className="bloque">
-            <h2 className="bloque-titulo">Te esperan</h2>
+            <h2 className="bloque-titulo">
+              Te esperan
+              {frenan > 0 && <span className="cuenta frena">{frenan}</span>}
+            </h2>
             {preguntas.length === 0 ? (
               <p className="gris">Nada te espera en este proyecto.</p>
             ) : (

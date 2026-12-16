@@ -1,7 +1,8 @@
 // La conversación de un proyecto en el celular (frente Android, T-267, maqueta `movil-chat`): la app en un navegador
 // sin ventana, en tamaño de teléfono, contra el servidor del celular de verdad y una conversación falsa en lugar de la
-// IA. Se entra desde el proyecto; trabajando, se ven los pasos en vivo, lo escrito queda en cola y sale solo al
-// terminar, y Detener la frena; terminada, Continuar o un mensaje con una foto; sin la PC, no se escribe.
+// IA. Se entra desde el proyecto, por Chat en su barra de abajo (T-274); trabajando, se ven los pasos en vivo, lo
+// escrito queda en cola y sale solo al terminar, y Detener la frena; terminada, Continuar o un mensaje con una foto;
+// sin la PC, no se escribe.
 // Como `an1-movil.spec.ts`: el Edge de Windows y la app armada (`movil/dist`).
 import { execFileSync } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -261,25 +262,14 @@ async function emparejarYEntrar() {
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
   await pagina.getByRole('button', { name: /Alfa/ }).click()
-  const abrir = pagina.getByRole('button', { name: /Conversación/ })
-  await expect(abrir).toContainText('Trabajando')
-  // En verde, como «Trabajando» en la fila de Proyectos (no en el acento).
-  const color = (sel: string) =>
-    pagina
-      .locator(sel)
-      .first()
-      .evaluate((el) => getComputedStyle(el).color)
-  const verde = await pagina.evaluate(() => {
-    const s = document.createElement('span')
-    s.className = 'senal verde'
-    document.body.append(s)
-    const c = getComputedStyle(s).color
-    s.remove()
-    return c
-  })
-  expect(await color('.trabaja-conv')).toBe(verde)
+  // El proyecto abre en Pendientes, con su barra (T-274); en Chat, el punto que late mientras la IA trabaja.
+  const barra = pagina.getByRole('navigation', { name: 'Secciones de Alfa' })
+  await expect(barra.getByRole('button', { name: /Pendientes/ })).toHaveAttribute('aria-current', 'page')
+  const abrir = barra.getByRole('button', { name: /Chat/ })
+  await expect(abrir.getByRole('img', { name: 'Trabajando' })).toBeVisible()
   await pagina.screenshot({ path: 'test-results/t267-movil-proyecto.png' })
   await abrir.click()
+  await expect(abrir).toHaveAttribute('aria-current', 'page')
 }
 
 test('trabajando: los pasos en vivo, lo escrito en cola sale solo al terminar; terminada, una foto y Continuar', async () => {
@@ -346,6 +336,7 @@ test('sin la PC: lo último que se vio, sin escribir', async () => {
   // Lo que se ve es de antes: nada late y no hay Detener, solo Continuar apagado.
   await expect(pagina.locator('.vivo')).toHaveCount(0)
   await expect(pagina.locator('.nombre-conv span')).toHaveText('Trabajaba la última vez que la viste')
+  await expect(pagina.locator('.abajo-cel .punto-vivo')).toHaveCount(0)
   await expect(pagina.getByRole('button', { name: 'Continuar' })).toBeDisabled()
   await expect(pagina.getByRole('button', { name: 'Detener' })).toHaveCount(0)
   await pagina.screenshot({ path: 'test-results/t267-movil-sin-pc.png' })

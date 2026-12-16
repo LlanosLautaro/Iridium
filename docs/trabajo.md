@@ -1404,7 +1404,7 @@ Estado: pendiente · Frente: Mascotas · Fecha: 2026-12-14 · Origen: Q-500
 Pediste en Q-500 que, después de la primera versión con las cuatro provisorias, el diseño cuidado de las mascotas vaya como un frente aparte, quizás con algo tipo Live2D (todavía no lo sabes). Al llegar: investigar las técnicas (Live2D, Rive, Lottie, SVG cuidado) que corran en la PC y proponerlas con opciones.
 
 ## T-274 — Una barra de abajo dentro de un proyecto
-Estado: pendiente · Frente: Android · Fecha: 2026-12-15 · Origen: Q-505
+Estado: en curso · Frente: Android · Fecha: 2026-12-15 · Origen: Q-505
 Tu nota en Q-505: la disposición de la conversación no convence. Al entrar en un proyecto, una barra abajo como la de la lista de proyectos (Ideas, Bandeja…), con sus secciones: Pendientes, Chat, Ideas y Diseño. Primero la maqueta, después construirla.
 
 ## T-275 — El instalador se traba al cerrar Iridium
@@ -1422,3 +1422,6 @@ Evaluada el 2026-12-15: son dos partes. (1) El chat: ya muestra al evaluador com
 Decidido el 2026-12-15: en la Bandeja, nada (Q-513, D-356); en el chat, el evaluador con su propia burbuja, «Evaluador de Claude» o «de Codex» (D-358).
 La Bandeja y el celular, hechos el 2026-12-15 (PR-I7): la prueba muestra solo tus casillas. Falta el chat: su maqueta, hecha el 2026-12-15 (`diseno/pantallas/conversacion-evaluador.html`).
 El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro; falta que lo mires (Q-515).
+
+## T-278 — este informe elaboró una IA de otro proyecto, el de "MI PC"
+Estado: nueva · Idea: usuario · Fecha: 2026-12-15

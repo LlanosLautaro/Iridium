@@ -298,6 +298,14 @@ const TRAZOS = {
   ),
   enchufe: <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5" />,
   comentar: <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z" />,
+  // Pendientes de un proyecto en el celular (T-274): la lista con tildes de las maquetas (`docs/diseno/piezas.js`).
+  trabajo: (
+    <>
+      <path d="M10 6.5h10M10 12h10M10 17.5h10" />
+      <path d="M4 6.5l1.2 1.2L7.5 5.5M4 12l1.2 1.2L7.5 11" />
+      <circle cx="5.5" cy="17.5" r="1" />
+    </>
+  ),
   enviar: <path d="M5 12h13M13 6l6 6-6 6" />,
   compartir: (
     <>

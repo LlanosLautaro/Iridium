@@ -280,6 +280,7 @@
 | D-355 | 2026-12-15 | Android | AN-I6 (T-274) | En el celular, un proyecto abre en Pendientes, con la barra de abajo propia | vigente |
 | D-356 | 2026-12-15 | Preguntas | 10 | Lo que comprobó otra IA no se muestra en la Bandeja: quedan solo las casillas del usuario | vigente |
 | D-358 | 2026-12-15 | Preguntas | 10 | El evaluador habla en el chat con su propia burbuja, como un tercer participante | vigente |
+| D-359 | 2026-12-15 | Android | AN-I7 (T-274) | En el celular, una maqueta se mira como imagen que dibuja la PC | vigente |
 
 ---
 
@@ -6199,3 +6200,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se lee como una conversación: quién habla en cada momento queda claro, y la recorrida del evaluador se sigue sin abrir nada.
 
 **Consecuencias:** Iridium tiene que reconocer al evaluador entre los subagentes: el pedido fijo de `referencias/evaluador.md` empieza con una marca que lo identifica. Con Codex sin otro agente la recorrida la hace la misma IA y se ve en su propia burbuja. Primero la maqueta (`diseno/pantallas/conversaciones.html`), después el código; no cambia lo que gasta.
+
+## D-359 — En el celular, una maqueta se mira como imagen que dibuja la PC
+
+- **Fecha:** 2026-12-15
+- **Ámbito:** Android
+- **Hito o paso:** AN-I7 (T-274)
+- **Estado:** vigente
+
+**Contexto:** Diseño en el celular (`ux.md` › Un proyecto, con su barra de abajo, aprobada en Q-510) muestra las maquetas del proyecto para mirarlas, con su miniatura, y una abierta entera a lo ancho para acercarla.
+
+**Opciones consideradas:**
+1. Imágenes dibujadas en la PC: la miniatura, con las mismas capturas de Diseño de la PC (T-170), achicada; la abierta, con otra ventana escondida que la dibuja con todo su alto (hasta seis pantallas) — elegida
+2. La maqueta viva en el celular (su HTML con sus hojas) — se ve igual que en la PC y se puede recorrer, pero el celular tendría que cargar archivos del proyecto y correr sus scripts, y acercar dentro de una página es torpe
+
+**Decisión:** Las maquetas llegan al celular como imágenes que dibuja la PC, solo las de la tabla de Pantallas del proyecto y sus versiones.
+
+**Motivo:** Es lo que pide la UX (mirar, no usar), se acerca con dos dedos como una foto, el celular no corre nada del proyecto ni pide otros archivos, y la PC reutiliza las capturas que ya saca Diseño.
+
+**Consecuencias:** En el celular una maqueta no se toca ni se mueve (sin estados ni animaciones). La primera vez que se abre, la PC tarda un poco en dibujarla; después queda guardada hasta que cambia. Una maqueta de más de seis pantallas de alto se corta abajo. Si algún día se quiere comentar o recorrer una maqueta desde el celular, hay que volver a mirar esto.

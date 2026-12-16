@@ -44,3 +44,47 @@ export function Abajo({
     </nav>
   )
 }
+
+/** Las secciones de un proyecto (T-274, `movil-proyecto`): abre en Pendientes (D-355). */
+export type SeccionProyecto = 'pendientes' | 'chat' | 'ideas' | 'diseno'
+
+/**
+ * La barra de abajo dentro de un proyecto (T-274, maqueta `movil-proyecto`): reemplaza a la de siempre mientras el
+ * proyecto está abierto. Pendientes lleva la cuenta de lo que frena, en naranja; Chat, el punto verde que late mientras
+ * la IA trabaja, aunque estés en otra sección. La flecha de arriba vuelve a la lista y a la barra de siempre.
+ */
+export function AbajoProyecto({
+  nombre,
+  elegida,
+  frenan,
+  trabajando,
+  alElegir,
+}: {
+  nombre: string
+  elegida: SeccionProyecto
+  frenan: number
+  trabajando: boolean
+  alElegir: (s: SeccionProyecto) => void
+}) {
+  const boton = (s: SeccionProyecto, texto: string, icono: 'trabajo' | 'comentar' | 'ideas' | 'diseno') => (
+    <button
+      type="button"
+      className={elegida === s ? 'elegida' : undefined}
+      aria-current={elegida === s ? 'page' : undefined}
+      onClick={() => alElegir(s)}
+    >
+      <Icono nombre={icono} />
+      {texto}
+      {s === 'pendientes' && frenan > 0 && <span className="cuenta frena">{frenan}</span>}
+      {s === 'chat' && trabajando && <span className="punto-vivo" role="img" aria-label="Trabajando" />}
+    </button>
+  )
+  return (
+    <nav className="abajo-cel de-proyecto" aria-label={`Secciones de ${nombre}`}>
+      {boton('pendientes', 'Pendientes', 'trabajo')}
+      {boton('chat', 'Chat', 'comentar')}
+      {boton('ideas', 'Ideas', 'ideas')}
+      {boton('diseno', 'Diseño', 'diseno')}
+    </nav>
+  )
+}

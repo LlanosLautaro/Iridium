@@ -6,6 +6,7 @@ import type {
   BorradorCelular,
   CitadoCelular,
   ConversacionCelular,
+  DisenoCelular,
   EnColaCelular,
   EntradaCelular,
   IdeaCelular,
@@ -19,6 +20,7 @@ import type {
   SeDecideCelular,
 } from '../../compartido/celular'
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
+import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { type IdeasDeProyecto, nombreDeEnlace } from '../../compartido/ideas'
 import {
   type ConversacionAnterior,
@@ -508,4 +510,44 @@ export function leidaCelular(l: ConversacionLeida): LeidaCelular {
     hayAnteriores: desde > 0,
     paralelo: l.deCopia ?? null,
   }
+}
+
+/** Si una maqueta es de celular (dibuja teléfonos): por su archivo o su nombre. Solo cambia la forma de su miniatura. */
+export function esDeCelular(m: { archivo: string; nombre: string }): boolean {
+  return /m[oó]vil|celular|tel[eé]fono|android|iphone/i.test(`${m.archivo} ${m.nombre}`)
+}
+
+/**
+ * Las maquetas de un proyecto para el celular (T-274, `movil-proyecto` › Diseño): por sección, como Diseño de la PC,
+ * cada una con si ya está en la app y sus versiones. Sin el Sistema, las direcciones ni la papelera: eso sigue en la PC.
+ */
+export function disenoCelular(v: VistaDiseno): DisenoCelular {
+  if (v.tipo !== 'diseno') return { tipo: 'sin-diseno' }
+  const maqueta = (m: MaquetaVista) => ({
+    archivo: m.archivo,
+    nombre: m.nombre,
+    enLaApp: m.enLaApp,
+    rota: m.rota,
+    alta: esDeCelular(m),
+    versiones: m.versiones.map((x) => ({ archivo: x.archivo, letra: x.letra, descripcion: x.descripcion })),
+  })
+  return {
+    tipo: 'diseno',
+    grupos: v.grupos
+      .map((g) => ({ seccion: g.seccion, maquetas: g.maquetas.map(maqueta) }))
+      .filter((g) => g.maquetas.length > 0),
+  }
+}
+
+/** La maqueta (o una de sus versiones) de ese archivo con su huella, para dibujarla; null si no está o está rota. */
+export function maquetaDeArchivo(
+  v: VistaDiseno,
+  archivo: string,
+): { archivo: string; huella: string } | null {
+  if (v.tipo !== 'diseno') return null
+  for (const g of v.grupos)
+    for (const m of g.maquetas)
+      for (const x of [m, ...m.versiones])
+        if (x.archivo === archivo) return x.rota ? null : { archivo: x.archivo, huella: x.huella }
+  return null
 }

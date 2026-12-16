@@ -15,11 +15,14 @@ import {
   type AnterioresCelular,
   type AppDeProyecto,
   type AppsCelular,
+  ARCHIVO_MAQUETA,
   type BandejaCelular,
   type ConversacionCelular,
+  type DisenoCelular,
   type EventoCelular,
   ID_CONVERSACION,
   type IdeasCelular,
+  type ImagenMaquetaCelular,
   type LeidaCelular,
   MAXIMO_FOTO_BYTES,
   MAXIMO_FOTOS,
@@ -88,6 +91,10 @@ export interface AtiendeCelular {
   anteriores(id: string): Promise<AnterioresCelular | null>
   /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
   leida(id: string, conversacion: string): Promise<LeidaCelular | null>
+  /** Las maquetas de un proyecto (T-274); null si el proyecto no está o la PC no las ofrece. */
+  diseno(id: string): Promise<DisenoCelular | null>
+  /** Una maqueta dibujada, chica o entera (T-274); null si el proyecto o la maqueta no están. */
+  imagenMaqueta(id: string, archivo: string, tam: 'mini' | 'entera'): Promise<ImagenMaquetaCelular | null>
   /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
   conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
@@ -372,6 +379,25 @@ export async function servirCelular(
       const l = await atiende.leida(anteriores[1], cual)
       if (!l) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, l, origen)
+    }
+    // Diseño de un proyecto (T-274): sus maquetas y cada una dibujada, solo las de su tabla de Pantallas.
+    const diseno = /^\/api\/diseno\/([0-9a-f]{16})(?:\/(mini|entera)\/([^/]{1,600}))?$/.exec(ruta)
+    if (diseno?.[1]) {
+      if (diseno[2] === undefined) {
+        const d = await atiende.diseno(diseno[1])
+        if (!d) throw new Rechazo(404, 'no existe')
+        return contestar(r, 200, d, origen)
+      }
+      let archivo = ''
+      try {
+        archivo = decodeURIComponent(diseno[3] ?? '')
+      } catch {
+        throw new Rechazo(400, 'maqueta')
+      }
+      if (!ARCHIVO_MAQUETA.test(archivo)) throw new Rechazo(400, 'maqueta')
+      const i = await atiende.imagenMaqueta(diseno[1], archivo, diseno[2] === 'mini' ? 'mini' : 'entera')
+      if (!i) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, i, origen)
     }
     if (conversa) {
       const c = await atiende.conversacion(conversa)

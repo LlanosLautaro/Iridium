@@ -155,6 +155,9 @@ const maquetas = new MaquetasAbiertas()
 /** Las miniaturas como capturas (T-170): la ventana escondida que las dibuja y las imágenes guardadas en los datos. */
 const fotografo = new FotografoElectron()
 const capturas = new CapturasMaquetas(join(carpetaDatos, 'miniaturas'), fotografo)
+/** Las maquetas enteras para Diseño en el celular (T-274): otra ventana escondida, que las dibuja con todo su alto. */
+const fotografoEntero = new FotografoElectron('entera')
+const capturasEnteras = new CapturasMaquetas(join(carpetaDatos, 'maquetas-enteras'), fotografoEntero)
 /** La papelera de Diseño (T-260): un mes para recuperar lo que la sección saca; al arrancar se borra lo vencido. */
 const papeleraDiseno = new PapeleraDiseno(join(carpetaDatos, 'papelera-diseno'))
 /** Las capturas de la Tienda desde una maqueta (T-182): otra ventana escondida, a tamaño de ficha. */
@@ -1020,7 +1023,11 @@ function reglasDelWebview(v: BrowserWindow, puente: Puente): void {
 function filtrarPedidosDeMaquetas(): void {
   session.defaultSession.webRequest.onBeforeRequest((d, responder) => {
     // La ventana escondida de las capturas (T-170): solo su maqueta.
-    if (fotografo.esSuya(d.webContents) || fotografoTienda.esSuya(d.webContents))
+    if (
+      fotografo.esSuya(d.webContents) ||
+      fotografoTienda.esSuya(d.webContents) ||
+      fotografoEntero.esSuya(d.webContents)
+    )
       return responder({ cancel: !(d.url.startsWith(`${ESQUEMA_MAQUETA}:`) || d.url.startsWith('data:')) })
     if (d.webContents?.getType() !== 'webview') return responder({})
     const deja =
@@ -1214,6 +1221,7 @@ if (pasarALaInstalada) {
       sinArmar: vigiaSinArmar,
       maquetas,
       capturas,
+      capturasEnteras,
       sitios: new VistasDeSitios(join(carpetaDatos, 'sitios'), () => paraLaVista(fotos.imagenes)),
       fotografoTienda,
       vistos: new ArchivoVistos(join(carpetaDatos, 'diseno.json')),

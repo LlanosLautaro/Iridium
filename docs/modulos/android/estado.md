@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-15
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -75,7 +75,8 @@
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
 - [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
 - [x] La maqueta de una barra abajo dentro de un proyecto: Pendientes, Chat, Ideas y Diseño (T-274, `diseno/pantallas/movil-proyecto.html`)
-- [ ] Construir la barra de abajo de un proyecto (T-274, mediano, sola)
+- [x] Construir la barra de abajo de un proyecto (T-274, AN-I7)
+- [ ] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
 - [ ] Avisos al celular: una pregunta que frena, un paso terminado, un APK listo (T-14, mediano)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
@@ -100,8 +101,26 @@
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
+| AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | en curso (comprobada por otra IA; espera tu prueba en el celular, Q-516) |
 
 ## Log de iteraciones
+### AN-I7, un proyecto con su barra de abajo — 2026-12-15 (avance solo, T-274, D-355)
+- **Criterios de aceptación** (de `ux.md` › Un proyecto, con su barra de abajo, aprobada en Q-510):
+  1. Al entrar en un proyecto, la barra de abajo cambia a Pendientes, Chat, Ideas y Diseño, y abre en Pendientes.
+  2. Pendientes muestra Ahora (el frente o hito y el Próximo paso), Te esperan (sus preguntas, que se abren para contestarlas) y Avanzó solo; en la barra, la cuenta de lo que frena, en naranja.
+  3. Chat es la conversación del proyecto, con el cuadro arriba de la barra y el reloj de las anteriores arriba a la derecha; en la barra, el punto verde que late mientras la IA trabaja, también desde otra sección.
+  4. Ideas trae las de este proyecto, sin elegir el lugar, con Anotar arriba a la derecha, que anota en este proyecto.
+  5. Diseño trae las maquetas del proyecto por sección, cada una con su miniatura y si ya está en la app («En la app desde el 2 dic») o no; sin maquetas, «Este proyecto todavía no tiene maquetas».
+  6. Tocar una maqueta la abre entera a lo ancho, para acercarla, con sus versiones abajo si tiene; la barra sigue en Diseño.
+  7. La flecha de arriba vuelve a la lista y trae la barra de siempre (Proyectos, Bandeja, Ideas y Apps).
+  8. Sin la PC, cada sección muestra lo último visto con «Tu PC no responde»; en el Chat no se escribe, y nada late.
+  9. Con una Iridium de antes en la PC (sin Diseño para el celular), Diseño dice que hay que actualizarla.
+  10. *(tu mundo)* En tu celular, acercar una maqueta con dos dedos.
+  11. *(tu ojo)* Se entiende y se lee cómodo en el celular.
+- **Hecho:** en el celular, un proyecto abre en Pendientes con su barra de abajo (Pendientes con la cuenta naranja de lo que frena, Chat con el punto que late, Ideas del proyecto con Anotar, Diseño); la flecha vuelve a la barra de siempre. Diseño pide a la PC la lista de maquetas de su tabla de Pantallas y cada una dibujada (`infra/diseno/fotografo.ts`, D-359), con sus versiones; una Iridium de antes dice que hay que actualizarla. App del celular 0.15.0.
+- **Comprobado:** `evidencia/AN-I7.md` (7 de 9; las dos de tu celular, en Q-516). Lo que falló, que quieto en Pendientes o Ideas sin la PC no avisaba, quedó arreglado: al cortarse la escucha de avisos el celular le pregunta a la PC y dice «Tu PC no responde» enseguida. El punto «verde» del criterio era una palabra mal puesta: es el color de acento, como en la maqueta (corregido en `ux.md`).
+- **Pruebas:** `tests/diseno-celular.test.ts`, `tests/celular-escucha.test.ts` (el corte), `tests/e2e/proyecto-movil.spec.ts` (3, con el sin PC quieto) y `tests/e2e/conversacion-movil.spec.ts`.
+
 ### AN-I6, el reloj de la conversación: las anteriores — 2026-12-13 (avance solo, T-267)
 - **Criterios de aceptación** (de `ux.md` › La conversación de un proyecto, escritos antes de mostrarlo al evaluador):
   1. En la conversación de un proyecto, arriba a la derecha, el reloj («Conversaciones anteriores») abre la lista de las conversaciones del proyecto, la más nueva primero, con su título y cuándo.
@@ -207,5 +226,5 @@
 (ninguna)
 
 ## Próximo paso
-Construir la barra de abajo de un proyecto en la app del celular (T-274, D-355): Pendientes, Chat, Ideas y Diseño, y abre en Pendientes; Diseño pide a la PC la lista de maquetas y cada una. Después, los avisos (T-14) y Tailscale (T-207).
-**Leer antes:** `ux.md` › Un proyecto, con su barra de abajo, `diseno/pantallas/movil-proyecto.html` y `movil/src/pantallas/Proyecto.tsx`.
+Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14) y Tailscale (T-207).
+**Leer antes:** `docs/respuestas/Q-516.md` cuando llegue y este archivo › AN-I7.

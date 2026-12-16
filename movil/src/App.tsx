@@ -6,6 +6,7 @@
 // una versión más nueva de la app (AN-I4): entonces Proyectos la ofrece. Lo que falla (que no sea que la PC no está)
 // se le cuenta a la PC (T-226, `errores.ts`). Apps (T-236) lista las apps de Android de tus proyectos con Instalar,
 // Actualizar o Abrir; se baja e instala como la app misma, y al volver del instalador se mira qué quedó instalado.
+// Un proyecto abierto cambia la barra de abajo por la suya (T-274, D-355): Pendientes, Chat, Ideas y Diseño.
 import type {
   AnteriorCelular,
   AppDeProyecto,
@@ -13,8 +14,10 @@ import type {
   BandejaCelular,
   BorradorCelular,
   ConversacionCelular,
+  DisenoCelular,
   IdeasCelular,
   LeidaCelular,
+  MaquetaCelular,
   PedidoConversacion,
   PreguntaCelular,
   PreguntaEntera,
@@ -22,7 +25,7 @@ import type {
   ProyectoCelular,
   ProyectosCelular,
 } from '@iridium/src/compartido/celular'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
 import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
 import {
@@ -35,7 +38,9 @@ import {
   pedirApps,
   pedirBandeja,
   pedirConversacion,
+  pedirDiseno,
   pedirIdeas,
+  pedirImagenMaqueta,
   pedirLeida,
   pedirPregunta,
   pedirProyecto,
@@ -58,28 +63,46 @@ import {
   leerVisto,
   olvidarVinculo,
 } from './guardado'
-import { Abajo, type Pestana } from './pantallas/Abajo'
+import { Abajo, AbajoProyecto, type Pestana, type SeccionProyecto } from './pantallas/Abajo'
 import { Anotar } from './pantallas/Anotar'
 import { Anteriores, Leida } from './pantallas/Anteriores'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { Bandeja } from './pantallas/Bandeja'
 import { Conversacion } from './pantallas/Conversacion'
+import { Diseno, type ImagenMaqueta, Maqueta } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
 import { Pregunta } from './pantallas/Pregunta'
-import { Proyecto } from './pantallas/Proyecto'
+import { Proyecto, preguntasQueFrenan } from './pantallas/Proyecto'
 import { Proyectos } from './pantallas/Proyectos'
 
 type Estado = { tipo: 'arrancando' } | { tipo: 'emparejar' } | { tipo: 'emparejado'; vinculo: Vinculo }
 
 /** Lo que se abre encima de las pestañas; Atrás cierra la de arriba. */
 type Capa =
-  | { tipo: 'proyecto'; fila: ProyectoCelular; datos: ProyectoAbierto | null }
+  /**
+   * Un proyecto, con su barra de abajo (T-274): la sección que se ve, su conversación (T-267) y sus maquetas; `vieja`,
+   * la Iridium de la PC todavía no las ofrece.
+   */
+  | {
+      tipo: 'proyecto'
+      fila: ProyectoCelular
+      datos: ProyectoAbierto | null
+      seccion: SeccionProyecto
+      conv: ConversacionCelular | null | 'vieja'
+      diseno: DisenoCelular | null | 'vieja'
+    }
   | { tipo: 'pregunta'; q: PreguntaEntera }
   | { tipo: 'anotar'; lugar: string }
-  /** La conversación de un proyecto (T-267); `vieja`, la Iridium de la PC todavía no la ofrece. */
-  | { tipo: 'conversacion'; fila: ProyectoCelular; datos: ConversacionCelular | null | 'vieja' }
+  /** Una maqueta del proyecto abierta para mirarla (T-274), la de ahora o una versión; la barra sigue en Diseño. */
+  | {
+      tipo: 'maqueta'
+      fila: ProyectoCelular
+      maqueta: MaquetaCelular
+      seccion: string
+      version: string | null
+    }
   /** El reloj de la conversación (T-267): las anteriores del proyecto; `vieja`, la PC todavía no las da. */
   | { tipo: 'anteriores'; fila: ProyectoCelular; lista: AnteriorCelular[] | null | 'vieja' }
   /** Una de las anteriores, para leerla; `no-esta`, la PC ya no la tiene. */
@@ -119,6 +142,9 @@ export function App() {
   const [errorConv, setErrorConv] = useState<string | null>(null)
   /** Sube con cada envío a la conversación: vuelve a pedirla enseguida, con el ritmo de lo que quedó. */
   const [vueltaConv, setVueltaConv] = useState(0)
+  /** Las maquetas dibujadas por la PC (T-274), por `proyecto:tamaño:archivo`; se piden una vez por apertura. */
+  const [imagenesMaq, setImagenesMaq] = useState<Record<string, ImagenMaqueta>>({})
+  const pedidasMaq = useRef(new Set<string>())
   const actAhora = useRef(act)
   actAhora.current = act
   /** Apps (T-236): las de tus proyectos (`vieja` si la PC no las ofrece), qué hay instalado y lo que se baja. */
@@ -257,6 +283,8 @@ export function App() {
             void guardarVisto(`proyecto:${id}`, p.datos)
           }
         if (pestana === 'ideas' && lugarIdeas) await traerIdeas(r.vinculo, lugarIdeas)
+        const top = capas.at(-1)
+        if (top?.tipo === 'proyecto' && top.seccion === 'ideas') await traerIdeas(r.vinculo, top.fila.id)
       } catch (e) {
         if (e instanceof NoEmparejado) await quitado()
         else {
@@ -301,6 +329,8 @@ export function App() {
       () => void quitado(),
       // Volvió a conectar después de un corte: lo que cambió en el medio se perdió.
       () => void actualizar(vinculo),
+      // Se cortó: pedir lo nuevo dice enseguida si la PC no responde, aunque la pantalla no le pida nada (AN-I7).
+      () => void actualizar(vinculo),
     )
     // Al volver a la app (el celular la tenía en segundo plano), se manda lo que espera y se pide lo nuevo.
     const alVolver = () => document.visibilityState === 'visible' && void actualizar(vinculo)
@@ -329,6 +359,21 @@ export function App() {
     })
   }, [pestana, lugar, clave, traerIdeas, quitado])
 
+  // Las ideas del proyecto abierto, al entrar en su sección Ideas (T-274).
+  const ideasDeProyecto = arriba?.tipo === 'proyecto' && arriba.seccion === 'ideas' ? arriba.fila.id : null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a pedirlas al emparejar de nuevo.
+  useEffect(() => {
+    const v = ultimoVinculo.current
+    if (!ideasDeProyecto || !v) return
+    traerIdeas(v, ideasDeProyecto).catch((e: unknown) => {
+      if (e instanceof NoEmparejado) void quitado()
+      else {
+        if (!(e instanceof SinPc)) void contarError('traer las ideas', e)
+        setSinPc((s) => s ?? 0)
+      }
+    })
+  }, [ideasDeProyecto, clave, traerIdeas, quitado])
+
   // El botón Atrás de Android: cada capa suma un paso a la historia, y Atrás cierra la de arriba.
   useEffect(() => {
     const atras = () => setCapas((cs) => cs.slice(0, -1))
@@ -344,7 +389,15 @@ export function App() {
   const abrirProyecto = async (fila: ProyectoCelular) => {
     if (!vinculo) return
     const visto = await leerVisto<ProyectoAbierto>(`proyecto:${fila.id}`)
-    abrirCapa({ tipo: 'proyecto', fila, datos: visto?.datos ?? null })
+    // Abre en Pendientes (D-355): lo que te espera y lo que avanzó.
+    abrirCapa({
+      tipo: 'proyecto',
+      fila,
+      datos: visto?.datos ?? null,
+      seccion: 'pendientes',
+      conv: null,
+      diseno: null,
+    })
     setCargando(true)
     try {
       const p = await pedirProyecto(vinculo, fila.id)
@@ -369,11 +422,11 @@ export function App() {
   }
 
   /** Pone lo que llegó de la conversación de un proyecto en su capa (y su fila, por si cambió el nombre). */
-  const ponerConversacion = useCallback((id: string, datos: ConversacionCelular | 'vieja') => {
+  const ponerConversacion = useCallback((id: string, conv: ConversacionCelular | 'vieja') => {
     setCapas((cs) =>
       cs.map((x) =>
-        x.tipo === 'conversacion' && x.fila.id === id
-          ? { ...x, datos, fila: datos === 'vieja' ? x.fila : datos.proyecto }
+        x.tipo === 'proyecto' && x.fila.id === id
+          ? { ...x, conv, fila: conv === 'vieja' ? x.fila : conv.proyecto }
           : x,
       ),
     )
@@ -401,14 +454,92 @@ export function App() {
     [ponerConversacion, quitado],
   )
 
-  const abrirConversacion = async (fila: ProyectoCelular) => {
-    const visto = await leerVisto<ConversacionCelular>(`conversacion:${fila.id}`)
+  /** Las maquetas del proyecto (T-274): lo último visto enseguida y lo de la PC. */
+  const traerDiseno = useCallback(
+    async (v: Vinculo, id: string) => {
+      const poner = (diseno: DisenoCelular | 'vieja') =>
+        setCapas((cs) => cs.map((x) => (x.tipo === 'proyecto' && x.fila.id === id ? { ...x, diseno } : x)))
+      const visto = await leerVisto<DisenoCelular>(`diseno:${id}`)
+      if (visto)
+        setCapas((cs) =>
+          cs.map((x) =>
+            x.tipo === 'proyecto' && x.fila.id === id && x.diseno === null
+              ? { ...x, diseno: visto.datos }
+              : x,
+          ),
+        )
+      setCargando(true)
+      try {
+        const d = await pedirDiseno(v, id)
+        poner(d ?? 'vieja')
+        setSinPc(null)
+        if (d) void guardarVisto(`diseno:${id}`, d)
+      } catch (e) {
+        if (e instanceof NoEmparejado) await quitado()
+        else {
+          if (!(e instanceof SinPc)) void contarError('traer las maquetas', e)
+          setSinPc((s) => s ?? visto?.hora ?? 0)
+        }
+      } finally {
+        setCargando(false)
+      }
+    },
+    [quitado],
+  )
+
+  /** Pide una maqueta dibujada a la PC, una vez (T-274). Sin la PC queda sin imagen y se vuelve a pedir al reintentar. */
+  const traerImagen = async (id: string, archivo: string, tam: 'mini' | 'entera') => {
+    const clave = `${id}:${tam}:${archivo}`
+    if (!vinculo || pedidasMaq.current.has(clave)) return
+    pedidasMaq.current.add(clave)
+    try {
+      const imagen = await pedirImagenMaqueta(vinculo, id, archivo, tam)
+      setImagenesMaq((x) => ({ ...x, [clave]: imagen }))
+    } catch (e) {
+      pedidasMaq.current.delete(clave)
+      if (e instanceof NoEmparejado) await quitado()
+      else if (tam === 'entera') {
+        if (!(e instanceof SinPc)) void contarError('ver una maqueta', e)
+        setSinPc((s) => s ?? 0)
+      }
+    }
+  }
+
+  /** Cambia de sección dentro del proyecto de arriba (o del que está debajo de una maqueta abierta). */
+  const elegirSeccion = async (seccion: SeccionProyecto) => {
+    const top = ahora.current.capas.at(-1)
+    if (top?.tipo === 'maqueta') volver()
+    const proyecto = [...ahora.current.capas].reverse().find((c) => c.tipo === 'proyecto')
+    if (proyecto?.tipo !== 'proyecto') return
+    const id = proyecto.fila.id
     setErrorConv(null)
-    abrirCapa({ tipo: 'conversacion', fila, datos: visto?.datos ?? null })
+    const conVisto =
+      seccion === 'chat' && proyecto.conv === null
+        ? ((await leerVisto<ConversacionCelular>(`conversacion:${id}`))?.datos ?? null)
+        : null
+    setCapas((cs) =>
+      cs.map((x) =>
+        x.tipo === 'proyecto' && x.fila.id === id
+          ? { ...x, seccion, ...(conVisto && x.conv === null ? { conv: conVisto } : {}) }
+          : x,
+      ),
+    )
+    if (seccion === 'diseno' && vinculo) {
+      // Las miniaturas se vuelven a pedir: pudieron cambiar.
+      for (const k of pedidasMaq.current) if (k.startsWith(`${id}:mini:`)) pedidasMaq.current.delete(k)
+      await traerDiseno(vinculo, id)
+    }
+  }
+
+  /** Abre una maqueta para mirarla (T-274), la de ahora. */
+  const abrirMaqueta = (fila: ProyectoCelular, maqueta: MaquetaCelular, seccion: string) => {
+    pedidasMaq.current.delete(`${fila.id}:entera:${maqueta.archivo}`)
+    abrirCapa({ tipo: 'maqueta', fila, maqueta, seccion, version: null })
+    void traerImagen(fila.id, maqueta.archivo, 'entera')
   }
 
   // La conversación abierta se pide seguido mientras se ve: cada 2 s si la IA trabaja (sus pasos, en vivo).
-  const convAbierta = arriba?.tipo === 'conversacion' ? arriba.fila.id : null
+  const convAbierta = arriba?.tipo === 'proyecto' && arriba.seccion === 'chat' ? arriba.fila.id : null
   // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a empezar al emparejar de nuevo.
   useEffect(() => {
     const v = ultimoVinculo.current
@@ -727,32 +858,6 @@ export function App() {
         alGuardar={(l, t, f) => void anotar(l, t, f)}
       />
     )
-  if (arriba?.tipo === 'conversacion') {
-    const id = arriba.fila.id
-    return (
-      <Conversacion
-        fila={arriba.fila}
-        datos={arriba.datos}
-        sinPc={sinPc}
-        cargando={cargando}
-        enviando={enviandoConv}
-        error={errorConv}
-        alVolver={volver}
-        alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
-        alEnviar={(texto, fotos) =>
-          conversar(id, {
-            accion: 'enviar',
-            texto,
-            ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
-          })
-        }
-        alDetener={() => void conversar(id, { accion: 'detener' })}
-        alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
-        alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
-        alAnteriores={() => void abrirAnteriores(arriba.fila)}
-      />
-    )
-  }
   if (arriba?.tipo === 'anteriores')
     return (
       <Anteriores
@@ -777,21 +882,122 @@ export function App() {
         alReintentar={() => void traerLeida(arriba.fila, arriba.anterior, sinPc ?? 0)}
       />
     )
-  if (arriba?.tipo === 'proyecto')
-    return (
-      <Proyecto
-        fila={arriba.fila}
-        abierto={arriba.datos}
-        sinPc={sinPc}
-        cargando={cargando}
-        alVolver={volver}
-        alReintentar={reintentar}
-        alAbrirPregunta={(q) => void abrirPregunta(arriba.fila.id, q)}
-        alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: arriba.fila.id })}
-        alConversacion={() => void abrirConversacion(arriba.fila)}
-        esperando={(codigo) => enCola(arriba.fila.id, codigo)}
-      />
-    )
+  if (arriba?.tipo === 'proyecto' || arriba?.tipo === 'maqueta') {
+    const proyecto = [...capas].reverse().find((c) => c.tipo === 'proyecto')
+    if (proyecto?.tipo === 'proyecto') {
+      const { fila } = proyecto
+      const id = fila.id
+      const conv = proyecto.conv === 'vieja' ? null : proyecto.conv
+      const seccion: SeccionProyecto = arriba.tipo === 'maqueta' ? 'diseno' : proyecto.seccion
+      const esperando = (codigo: string) => enCola(id, codigo)
+      let pantalla: ReactNode = null
+      if (arriba.tipo === 'maqueta') {
+        const archivo = arriba.version ?? arriba.maqueta.archivo
+        pantalla = (
+          <Maqueta
+            m={arriba.maqueta}
+            seccion={arriba.seccion}
+            version={arriba.version}
+            imagen={imagenesMaq[`${id}:entera:${archivo}`]}
+            sinPc={sinPc}
+            cargando={cargando}
+            alVolver={volver}
+            alReintentar={() => {
+              pedidasMaq.current.delete(`${id}:entera:${archivo}`)
+              void traerImagen(id, archivo, 'entera')
+            }}
+            alVersion={(version) => {
+              setCapas((cs) => cs.map((x) => (x === arriba ? { ...arriba, version } : x)))
+              void traerImagen(id, version ?? arriba.maqueta.archivo, 'entera')
+            }}
+          />
+        )
+      } else if (seccion === 'chat')
+        pantalla = (
+          <Conversacion
+            fila={fila}
+            datos={proyecto.conv}
+            sinPc={sinPc}
+            cargando={cargando}
+            enviando={enviandoConv}
+            error={errorConv}
+            alVolver={volver}
+            alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
+            alEnviar={(texto, fotos) =>
+              conversar(id, {
+                accion: 'enviar',
+                texto,
+                ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
+              })
+            }
+            alDetener={() => void conversar(id, { accion: 'detener' })}
+            alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
+            alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
+            alAnteriores={() => void abrirAnteriores(fila)}
+          />
+        )
+      else if (seccion === 'ideas')
+        pantalla = (
+          <Ideas
+            opciones={[]}
+            lugar={id}
+            ideas={ideas[id] ?? null}
+            cola={cola}
+            sinPc={sinPc}
+            cargando={cargando}
+            alElegir={() => {}}
+            alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: id })}
+            alReintentar={reintentar}
+            alDescartar={(x) => void sacar(x)}
+            proyecto={{ nombre: fila.nombre, alVolver: volver }}
+          />
+        )
+      else if (seccion === 'diseno')
+        pantalla = (
+          <Diseno
+            fila={fila}
+            diseno={proyecto.diseno}
+            imagenes={Object.fromEntries(
+              Object.entries(imagenesMaq)
+                .filter(([k]) => k.startsWith(`${id}:mini:`))
+                .map(([k, v]) => [k.slice(`${id}:mini:`.length), v]),
+            )}
+            sinPc={sinPc}
+            cargando={cargando}
+            alVolver={volver}
+            alReintentar={() => vinculo && void traerDiseno(vinculo, id)}
+            alVer={(m) => void traerImagen(id, m.archivo, 'mini')}
+            alAbrir={(m, g) => abrirMaqueta(fila, m, g)}
+          />
+        )
+      else
+        pantalla = (
+          <Proyecto
+            fila={fila}
+            abierto={proyecto.datos}
+            sinPc={sinPc}
+            cargando={cargando}
+            alVolver={volver}
+            alReintentar={reintentar}
+            alAbrirPregunta={(q) => void abrirPregunta(id, q)}
+            esperando={esperando}
+          />
+        )
+      return (
+        <div className="con-pestanas">
+          {pantalla}
+          <AbajoProyecto
+            nombre={fila.nombre}
+            elegida={seccion}
+            frenan={preguntasQueFrenan(proyecto.datos?.preguntas ?? [], esperando)}
+            // Sin la PC, lo que se ve es de antes: nada late.
+            trabajando={sinPc === null && ((fila.trabajando ?? 0) > 0 || conv?.estado === 'trabajando')}
+            alElegir={(x) => void elegirSeccion(x)}
+          />
+        </div>
+      )
+    }
+  }
 
   const frenan = (bandeja ?? []).filter(
     (q) => q.frena && q.estado !== 'respondida' && !enCola(q.proyecto.id, q.codigo),

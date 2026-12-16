@@ -8,6 +8,10 @@ import { ANCHO_CAPTURA, type Fotografo } from './capturas'
 const ANCHO_MAQUETA = 1440
 const ALTO_MAQUETA = 900
 
+/** Entera (T-274, Diseño en el celular): como mucho seis pantallas de alto, y a este ancho, para acercarla. */
+const ALTO_MAXIMO_ENTERA = ALTO_MAQUETA * 6
+export const ANCHO_ENTERA = 1080
+
 /** Lo más que se espera a que una maqueta cargue y se dibuje. */
 const TOPE_MS = 10_000
 
@@ -16,9 +20,10 @@ export class FotografoElectron implements Fotografo {
 
   /**
    * `miniatura`: JPEG a `ANCHO_CAPTURA` (las de Diseño); `ficha`: PNG al tamaño de la maqueta (1440 × 900), para una
-   * captura de la Tienda (T-182). Cada uso tiene su ventana: no se pisan.
+   * captura de la Tienda (T-182); `entera`: JPEG a `ANCHO_ENTERA` con todo su alto, para mirarla en el celular (T-274).
+   * Cada uso tiene su ventana: no se pisan.
    */
-  constructor(private readonly como: 'miniatura' | 'ficha' = 'miniatura') {}
+  constructor(private readonly como: 'miniatura' | 'ficha' | 'entera' = 'miniatura') {}
 
   /** Si esa página es la de la ventana escondida (para filtrar sus pedidos). */
   esSuya(wc: WebContents | undefined | null): boolean {
@@ -55,18 +60,33 @@ export class FotografoElectron implements Fotografo {
   async sacar(url: string): Promise<Buffer | null> {
     const v = this.abrir()
     const tope = new Promise<null>((ok) => setTimeout(() => ok(null), TOPE_MS).unref?.())
+    const listo =
+      'document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))'
     const dibujar = async () => {
+      v.setContentSize(ANCHO_MAQUETA, ALTO_MAQUETA)
       await v.loadURL(url)
       // Que termine de dibujar: las letras cargadas y dos cuadros.
-      await v.webContents.executeJavaScript(
-        'document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))',
-      )
+      await v.webContents.executeJavaScript(listo)
+      if (this.como === 'entera') {
+        // Con todo su alto: la ventana se estira hasta lo que mide la página y se vuelve a esperar el dibujo.
+        const alto = Number(
+          await v.webContents.executeJavaScript(
+            'Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0)',
+          ),
+        )
+        const h = Math.min(ALTO_MAXIMO_ENTERA, Number.isFinite(alto) ? Math.round(alto) : ALTO_MAQUETA)
+        if (h > ALTO_MAQUETA) {
+          v.setContentSize(ANCHO_MAQUETA, h)
+          await v.webContents.executeJavaScript(listo)
+        }
+      }
       const img = await v.webContents.capturePage()
       if (img.isEmpty()) return null
       if (this.como === 'ficha') {
         const { width } = img.getSize()
         return (width > ANCHO_MAQUETA ? img.resize({ width: ANCHO_MAQUETA, quality: 'best' }) : img).toPNG()
       }
+      if (this.como === 'entera') return img.resize({ width: ANCHO_ENTERA, quality: 'good' }).toJPEG(80)
       return img.resize({ width: ANCHO_CAPTURA, quality: 'good' }).toJPEG(82)
     }
     const r = await Promise.race([dibujar().catch(() => null), tope])

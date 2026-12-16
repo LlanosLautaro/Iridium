@@ -100,6 +100,47 @@ describe('escucharFlujo', () => {
     expect(abiertas).toBe(1)
   })
 
+  it('si se corta una conexión abierta, avisa una vez aunque los reintentos fallen (AN-I7: «Tu PC no responde» quieto)', async () => {
+    const f = flujo()
+    let abiertas = 0
+    const caido = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => {
+        abiertas++
+        if (abiertas === 1) return f.respuesta
+        throw new Error('la PC no está')
+      },
+      alCambio: () => {},
+      alConectado: () => {},
+      alQuitado: () => {},
+      alCaido: caido,
+      reintentoMs: 10,
+    })
+    await esperar(20)
+    expect(caido).not.toHaveBeenCalled()
+    f.cerrar()
+    await esperar(80)
+    expect(abiertas).toBeGreaterThanOrEqual(3)
+    expect(caido).toHaveBeenCalledTimes(1)
+  })
+
+  it('al dejar de escuchar no avisa de un corte', async () => {
+    const f = flujo()
+    const caido = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => f.respuesta,
+      alCambio: () => {},
+      alConectado: () => {},
+      alQuitado: () => {},
+      alCaido: caido,
+    })
+    await esperar(20)
+    dejar()
+    dejar = null
+    await esperar(20)
+    expect(caido).not.toHaveBeenCalled()
+  })
+
   it('un 401 deja de escuchar: el celular fue quitado', async () => {
     let abiertas = 0
     const quitado = vi.fn()

@@ -284,6 +284,8 @@ import {
 
 /** Lo que se ejecuta al abrirlo: un clic en una ficha lo muestra en su carpeta, nunca lo ejecuta. */
 const SE_EJECUTA = /\.(exe|bat|cmd|ps1|msi|lnk|vbs|js|com|scr)$/i
+/** El lado más largo de la miniatura de una maqueta en el celular (T-274): se ve a 72 px, nítida en pantallas densas. */
+const LADO_MINI_CELULAR = 240
 /** Lo más que pesa una foto pegada (`diseno-tecnico.md` › Seguridad). */
 const MAX_PEGADA = 20 * 2 ** 20
 
@@ -378,6 +380,8 @@ export interface Servicios {
   maquetas: MaquetasAbiertas
   /** Las miniaturas de Diseño como capturas (T-170). */
   capturas: CapturasMaquetas
+  /** Las maquetas enteras, para mirarlas en el celular (T-274); sin él, el celular no las abre. */
+  capturasEnteras?: CapturasMaquetas
   /** Las vistas previas de los sitios citados en las preguntas (T-222); sin él, la tarjeta muestra la dirección. */
   sitios?: VistasDeSitios
   /** Dibuja una maqueta a tamaño de ficha, para una captura de la Tienda (T-182); sin él, no se ofrece. */
@@ -852,6 +856,23 @@ export function registrarPuente(s: Servicios): Puente {
           lista: (ruta) => conversaciones.lista(ruta),
           leer: (ruta, id) => conversaciones.leer(ruta, id),
           foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
+        },
+        // Diseño en el celular (T-274): las maquetas de la tabla de Pantallas, dibujadas por las ventanas escondidas de
+        // las miniaturas (la chica, achicada para la lista) y de las enteras.
+        diseno: {
+          vista: (ruta) => vistaDiseno(ruta, `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(ruta)}/`, s.vistos),
+          imagen: async (ruta, archivo, huella, tam) => {
+            const url = `${ESQUEMA_MAQUETA}://${s.maquetas.abrir(ruta)}/${archivo}`
+            if (tam === 'entera') return (await s.capturasEnteras?.pedir(url, huella)) ?? null
+            const datos = await s.capturas.pedir(url, huella)
+            if (!datos) return null
+            const chica = s.fotos.imagenes.achicar(
+              Buffer.from(datos.slice(datos.indexOf(',') + 1), 'base64'),
+              LADO_MINI_CELULAR,
+              'jpeg',
+            )
+            return chica ? `data:image/jpeg;base64,${chica.toString('base64')}` : datos
+          },
         },
         alCambio: (e) => enviar(CANALES.celularCambio, e),
         registrar: (t) => s.registro.escribir(t),

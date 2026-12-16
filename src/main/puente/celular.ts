@@ -14,10 +14,12 @@ import type {
   BorradorCelular,
   CelularEmparejado,
   ConversacionCelular,
+  DisenoCelular,
   EnColaCelular,
   EstadoCelular,
   EventoCelular,
   FotoCelular,
+  ImagenMaquetaCelular,
   LeidaCelular,
   PcEncontrada,
   PedidoConversacion,
@@ -30,6 +32,7 @@ import type {
   ResultadoRespuesta,
   Yo,
 } from '../../compartido/celular'
+import type { VistaDiseno } from '../../compartido/diseno'
 import type { IdeasDeProyecto, ResultadoIdea } from '../../compartido/ideas'
 import type {
   CambioConversacion,
@@ -49,8 +52,10 @@ import {
   anterioresCelular,
   appDeProyecto,
   conversacionCelular,
+  disenoCelular,
   ideasCelular,
   leidaCelular,
+  maquetaDeArchivo,
   ordenBandeja,
   preguntaEntera,
   preguntasEnteras,
@@ -186,6 +191,8 @@ export interface DependenciasCelular {
    * La conversación de cada proyecto, la misma de la ventana (T-267). Sin esto, el celular no la ve ni le escribe.
    */
   conversacion?: ConversacionParaCelular
+  /** Las maquetas de cada proyecto, las de Diseño de la PC (T-274). Sin esto, Diseño del celular dice que actualices. */
+  diseno?: DisenoParaCelular
   /** Cambió lo que muestra Ajustes › Celular. */
   alCambio: (e: EstadoCelular) => void
   registrar: (texto: string) => void
@@ -205,6 +212,19 @@ export interface ConversacionParaCelular {
   /** Otra conversación guardada, para leerla sin tocar la del proyecto (T-256); null si no está. */
   leer?: (ruta: string, id: string) => Promise<ConversacionLeida | null>
 }
+
+/** Lo que el celular usa de Diseño de la PC (T-274): la vista de un proyecto y la imagen de una maqueta. */
+export interface DisenoParaCelular {
+  vista: (ruta: string) => Promise<VistaDiseno>
+  /**
+   * La maqueta dibujada como `data:` (JPEG): `mini`, chica para la lista; `entera`, a lo ancho y con todo su alto, para
+   * acercarla. Null si no se pudo dibujar.
+   */
+  imagen: (ruta: string, archivo: string, huella: string, tam: 'mini' | 'entera') => Promise<string | null>
+}
+
+/** Cuánto se cree la vista de Diseño de un proyecto: la lista y sus miniaturas la piden seguido. */
+const DISENO_VALE_MS = 15_000
 
 /** Un mensaje del celular en cola, con sus fotos ya guardadas en la PC. */
 interface MensajeEnCola {
@@ -306,6 +326,8 @@ export class Celular {
   private readonly trabajan = new Set<string>()
   /** Los íconos ya achicados, por proyecto: se rehacen solo si cambia el de la ficha. */
   private readonly iconos = new Map<string, { de: string; chico: string | null }>()
+  /** La vista de Diseño de cada proyecto, por un rato (`DISENO_VALE_MS`). */
+  private readonly disenos = new Map<string, { hora: number; vista: Promise<VistaDiseno> }>()
   private readonly reloj: () => number
   private readonly azar: (n: number) => Uint8Array
 
@@ -729,6 +751,38 @@ export class Celular {
     )
   }
 
+  /** La vista de Diseño de un proyecto, la misma de hace un rato si la hay. */
+  private vistaDiseno(d: DisenoParaCelular, ruta: string, nueva = false): Promise<VistaDiseno> {
+    const ya = this.disenos.get(ruta)
+    if (!nueva && ya && this.reloj() - ya.hora < DISENO_VALE_MS) return ya.vista
+    const vista = d.vista(ruta)
+    this.disenos.set(ruta, { hora: this.reloj(), vista })
+    vista.catch(() => this.disenos.delete(ruta))
+    return vista
+  }
+
+  /** Las maquetas de un proyecto para el celular (T-274); null si el proyecto no está o la PC no las ofrece. */
+  private async diseno(id: string): Promise<DisenoCelular | null> {
+    const d = this.d.diseno
+    const t = d ? await this.tarjeta(id) : null
+    if (!d || !t) return null
+    return disenoCelular(await this.vistaDiseno(d, t.ruta, true))
+  }
+
+  /** Una maqueta dibujada (T-274): solo una de la tabla de Pantallas del proyecto o una de sus versiones. */
+  private async imagenMaqueta(
+    id: string,
+    archivo: string,
+    tam: 'mini' | 'entera',
+  ): Promise<ImagenMaquetaCelular | null> {
+    const d = this.d.diseno
+    const t = d ? await this.tarjeta(id) : null
+    if (!d || !t) return null
+    const m = maquetaDeArchivo(await this.vistaDiseno(d, t.ruta), archivo)
+    if (!m) return null
+    return { imagen: await d.imagen(t.ruta, m.archivo, m.huella, tam).catch(() => null) }
+  }
+
   /** Las conversaciones guardadas del proyecto para el reloj (T-267); null si el proyecto no está o la PC no las da. */
   private async anteriores(id: string): Promise<AnterioresCelular | null> {
     const conv = this.d.conversacion
@@ -971,6 +1025,8 @@ export class Celular {
       conversacion: (id) => this.conversacion(id),
       anteriores: (id) => this.anteriores(id),
       leida: (id, conversacion) => this.leida(id, conversacion),
+      diseno: (id) => this.diseno(id),
+      imagenMaqueta: (id, archivo, tam) => this.imagenMaqueta(id, archivo, tam),
       conversar: (id, p) => this.unaVez(p.pedido, () => this.conversar(id, p)),
       errorDeLaApp: (p) => this.unaVez(p.pedido, () => this.errorDeLaApp(p)),
       registrar: (t) => this.d.registrar(t),

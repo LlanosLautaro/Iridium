@@ -9,8 +9,10 @@ import type {
   AppsCelular,
   BandejaCelular,
   ConversacionCelular,
+  DisenoCelular,
   EventoCelular,
   IdeasCelular,
+  ImagenMaquetaCelular,
   LeidaCelular,
   MotivoEmparejar,
   PedidoConversacion,
@@ -40,6 +42,8 @@ const MAXIMO_DIRECCIONES = 4
 const ESPERA_MS = 5000
 /** Una idea con fotos tarda más en subir por la Wi-Fi. */
 const ESPERA_FOTOS_MS = 30_000
+/** Una maqueta que la PC dibuja por primera vez (T-274): puede esperar en la fila de las otras. */
+const ESPERA_DIBUJO_MS = 40_000
 
 /** Con quién está emparejado el celular: lo guarda `guardado.ts`. */
 export interface Vinculo {
@@ -277,11 +281,15 @@ export async function emparejarBuscando(
  * Un pedido con la clave. Devuelve lo que contestó la PC y, si anduvo con otra dirección que la primera, el vínculo
  * con esa adelante (para guardarlo).
  */
-async function pedir<T>(v: Vinculo, ruta: string): Promise<{ datos: T; vinculo: Vinculo }> {
+async function pedir<T>(
+  v: Vinculo,
+  ruta: string,
+  espera = ESPERA_MS,
+): Promise<{ datos: T; vinculo: Vinculo }> {
   const r = await porLaRed(v, async (d) => {
     let r: Response
     try {
-      r = await conEspera(`https://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } })
+      r = await conEspera(`https://${d}${ruta}`, { headers: { Authorization: `Bearer ${v.clave}` } }, espera)
     } catch {
       return undefined
     }
@@ -414,6 +422,37 @@ export const enviarConversacion = (v: Vinculo, id: string, p: PedidoConversacion
     p,
     p.fotos?.length ? ESPERA_FOTOS_MS : ESPERA_MS,
   )
+/** Las maquetas de un proyecto (T-274); null si la Iridium de la PC todavía no las da (o el proyecto ya no está). */
+export async function pedirDiseno(v: Vinculo, id: string): Promise<DisenoCelular | null> {
+  try {
+    return (await pedir<DisenoCelular>(v, `/api/diseno/${encodeURIComponent(id)}`)).datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
+/**
+ * Una maqueta dibujada en la PC (T-274), chica para la lista o entera para mirarla; null si no se pudo dibujar o ya no
+ * está. La PC puede tardar en dibujarla la primera vez: se la espera más.
+ */
+export async function pedirImagenMaqueta(
+  v: Vinculo,
+  id: string,
+  archivo: string,
+  tam: 'mini' | 'entera',
+): Promise<string | null> {
+  try {
+    const r = await pedir<ImagenMaquetaCelular>(
+      v,
+      `/api/diseno/${encodeURIComponent(id)}/${tam}/${encodeURIComponent(archivo)}`,
+      ESPERA_DIBUJO_MS,
+    )
+    return r.datos.imagen
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
 export const pedirProyecto = (v: Vinculo, id: string) =>
   pedir<ProyectoAbierto>(v, `/api/proyectos/${encodeURIComponent(id)}`)
 
@@ -427,11 +466,13 @@ export function escucharCambios(
   alCambio: (e: EventoCelular) => void,
   alQuitado: () => void,
   alConectado: () => void = () => {},
+  alCaido: () => void = () => {},
 ): () => void {
   return escucharFlujo<EventoCelular>({
     alCambio,
     alQuitado,
     alConectado,
+    alCaido,
     abrir: async (corte) => {
       // Todavía sin la huella (un vínculo de antes de 0.6): la aprende el primer pedido; se reintenta después.
       const huella = certificadoDe(v)

@@ -490,3 +490,34 @@ export type PedidoConversacion = z.infer<typeof PedidoConversacion>
 export type ResultadoConversacion =
   | { tipo: 'hecho'; conversacion: ConversacionCelular }
   | { tipo: 'no'; motivo: 'no-esta' | 'error'; mensaje: string }
+
+/** Una maqueta de un proyecto en el celular (T-274, `movil-proyecto` › Diseño): para mirarla, nada más. */
+export interface MaquetaCelular {
+  /** Relativo a `docs/diseno/`: `pantallas/inicio.html`. */
+  archivo: string
+  nombre: string
+  /** `AAAA-MM-DD HH:MM` cuando se pasó al código, o null. */
+  enLaApp: string | null
+  /** Por qué no se puede mostrar («Falta ../piezas.css»), o null. */
+  rota: string | null
+  /** Si es de celular (dibuja teléfonos): su miniatura va alta. */
+  alta: boolean
+  /** Sus otras versiones, en orden: se eligen abajo al abrirla. */
+  versiones: { archivo: string; letra: string; descripcion: string | null }[]
+}
+
+/** `GET /api/diseno/:id`: las maquetas del proyecto por sección, como `docs/diseno/README.md` › Pantallas. */
+export type DisenoCelular =
+  | { tipo: 'diseno'; grupos: { seccion: string; maquetas: MaquetaCelular[] }[] }
+  | { tipo: 'sin-diseno' }
+
+/**
+ * `GET /api/diseno/:id/mini/:archivo` y `…/entera/:archivo`: la imagen de una maqueta, dibujada en la PC (una miniatura
+ * chica, o entera a lo ancho para acercarla). `imagen` es null si no se pudo dibujar.
+ */
+export interface ImagenMaquetaCelular {
+  imagen: string | null
+}
+
+/** Cómo puede ser el archivo de una maqueta que pide el celular: relativo a `docs/diseno/`, sin salir de ahí. */
+export const ARCHIVO_MAQUETA = /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))[\w\-. /áéíóúñÁÉÍÓÚÑ]{1,200}\.html?$/
