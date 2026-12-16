@@ -735,6 +735,11 @@ export interface ContextoConversacion {
   cacheMs: number | null
   /** El último pedido al modelo (ms): desde ahí corre la caché; null si no se sabe. */
   ultimoPedido: number | null
+  /**
+   * Llegó mientras la IA trabaja (T-270): el desglose, si hay, sale del turno anterior con lo nuevo en la conversación
+   * (T-280); el exacto llega al terminar. No se guarda.
+   */
+  enVivo?: true
 }
 
 /** Pasado este porcentaje de contexto se marca y se sugiere Nueva (H-12). */

@@ -757,6 +757,7 @@ export class Conversaciones {
       if (!this.trabajando(p)) {
         p.antes = new Set((await this.d.preguntas(ruta)).map((q) => q.codigo))
         p.ficha = { ruta, estado: 'trabajando', preguntas: [], motivo: null }
+        this.contextoEnVivo(p, true)
         // Si Iridium se cierra a la mitad del turno, al volver se sabe que la conversación era suya (R-151). Después de
         // lo que guarda el turno anterior al terminar: si no, su «ya no está en curso» llegaba tarde y lo pisaba.
         if (p.id) this.marcarEnCurso(p.id, p)
@@ -1029,17 +1030,20 @@ export class Conversaciones {
       case 'turno':
         if (!e.sigue) this.terminarTurno(p, e.resultado, e.motivo, e.falla)
         return
-      case 'contexto':
-        if (p.id) this.contextos.set(p.id, e.contexto)
+      case 'contexto': {
+        // En vivo, con el desglose del anterior y lo nuevo en la conversación (T-280).
+        const contexto = e.enVivo ? contextoEnVivoCon(p.contexto, e.contexto) : e.contexto
+        if (p.id) this.contextos.set(p.id, contexto)
         // El en vivo (T-270) no se guarda: escribiría el registro con cada respuesta; el del final lo reemplaza.
         if (p.id && !e.enVivo) {
           void this.d.registro
             .guardar(p.id, this.resumenInicial(p, 'iridium'), { contexto: e.contexto })
             .catch(() => {})
         }
-        p.contexto = e.contexto
+        p.contexto = contexto
         this.emitir(p, [])
         return
+      }
       case 'uso':
         this.d.alUso?.(e.uso)
         return
@@ -1067,6 +1071,7 @@ export class Conversaciones {
         if (this.trabajando(p)) return
         p.antes = new Set([...p.antes, ...(p.ficha?.preguntas.map((q) => q.codigo) ?? [])])
         p.ficha = { ruta: p.ruta, estado: 'trabajando', preguntas: [], motivo: null }
+        this.contextoEnVivo(p, true)
         this.emitir(p, [])
         return
       case 'cerrada': {
@@ -1109,12 +1114,24 @@ export class Conversaciones {
     void guardar.then(() => this.guardando.delete(guardar))
   }
 
+  /**
+   * Con la IA trabajando, el contexto que se ve es aproximado aunque todavía no haya llegado uno del turno (T-280): el
+   * del anterior se marca en vivo; al terminar, si no llegó el del final (se detuvo, falló), deja de estarlo.
+   */
+  private contextoEnVivo(p: Proyecto, enVivo: boolean): void {
+    if (!p.contexto || Boolean(p.contexto.enVivo) === enVivo) return
+    const { enVivo: _, ...resto } = p.contexto
+    p.contexto = enVivo ? { ...resto, enVivo: true } : resto
+    if (p.id) this.contextos.set(p.id, p.contexto)
+  }
+
   private terminarTurno(
     p: Proyecto,
     resultado: 'ok' | 'detenida' | 'error',
     motivo: string | null,
     falla?: FallaMotor,
   ): void {
+    this.contextoEnVivo(p, false)
     const control = this.d.control
     if (control && p.controlando) {
       p.revisando = true
@@ -1321,6 +1338,31 @@ function motivoDeFicha(falla: FallaMotor | undefined, motivo: string | null, cod
   if (falla?.tipo === 'perdida') return 'Codex ya no tiene esta conversación'
   if (falla?.tipo === 'sin-codex') return 'Codex no está en esta versión de Iridium'
   return motivo
+}
+
+/**
+ * El contexto en vivo con su desglose (T-280): el motor lo da solo al terminar el turno, así que se toma el último
+ * conocido (lo fijo, como las instrucciones y las herramientas, casi no cambia en un turno) y lo nuevo se suma a la
+ * conversación; lo libre es lo que queda. Sin desglose anterior, o sin la conversación en él, va sin desglose.
+ */
+export function contextoEnVivoCon(
+  anterior: ContextoConversacion | null,
+  vivo: ContextoConversacion,
+): ContextoConversacion {
+  const base = anterior?.categorias
+  const conversacion = base?.find((c) => c.id === 'messages')
+  if (vivo.categorias || !base || !conversacion || anterior.maximo !== vivo.maximo)
+    return { ...vivo, enVivo: true }
+  const fijo = base.filter((c) => c.clase === 'usado' && c !== conversacion).reduce((s, c) => s + c.tokens, 0)
+  const reserva = base.filter((c) => c.clase === 'reserva').reduce((s, c) => s + c.tokens, 0)
+  const categorias = base.map((c) =>
+    c === conversacion
+      ? { ...c, tokens: Math.max(0, vivo.usados - fijo) }
+      : c.clase === 'libre'
+        ? { ...c, tokens: Math.max(0, vivo.maximo - vivo.usados - reserva) }
+        : c,
+  )
+  return { ...vivo, categorias, enVivo: true }
 }
 
 /** Un subagente para mostrar: lo que dijo el evaluador (D-358), de Markdown a HTML seguro, como el texto de la IA. */

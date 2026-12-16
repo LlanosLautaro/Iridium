@@ -443,9 +443,14 @@ export function MedidorContexto({ contexto }: { contexto: ContextoConversacion }
               </span>
             )}
           </div>
-          {contexto.categorias ? (
-            <Desglose categorias={contexto.categorias} maximo={contexto.maximo} />
-          ) : (
+          {contexto.categorias && <Desglose categorias={contexto.categorias} maximo={contexto.maximo} />}
+          {contexto.enVivo ? (
+            <p className="nota">
+              {contexto.categorias
+                ? 'Mientras la IA trabaja es aproximado: lo nuevo se suma a la conversación y el desglose exacto llega al terminar el turno.'
+                : 'Mientras la IA trabaja se ve el total; el desglose, si la IA lo da, llega al terminar el turno.'}
+            </p>
+          ) : contexto.categorias ? null : (
             <p className="nota">
               El desglose lo da la IA al terminar un turno en Iridium: esta conversación siguió afuera (VS
               Code) o es anterior. Llega con el próximo turno.

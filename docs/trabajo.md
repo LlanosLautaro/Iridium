@@ -1441,8 +1441,16 @@ La segunda medición (`research/costo-de-contexto.md` › Segunda medición) mos
 Hecho el 2026-12-16: el control avisa en el `estado.md` general (regla `presente`, con su prueba en `tests/or1-control.test.ts`); `SKILL.md`, la plantilla y la novedad «En qué estamos ahora» corto se marca lo dicen. El de este proyecto quedó en cinco renglones y unos 1600 caracteres; lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
 
 ## T-280 — El desglose de tokens mientras la IA trabaja
-Estado: pendiente · Frente: Paridad · Fecha: 2026-12-16 · Origen: Q-506
+Estado: hecho · Frente: Paridad · Fecha: 2026-12-16 · Origen: Q-506
 Tu nota en Q-506: la cuenta del pie sube en vivo y anda; «estaría cool sumar el desglose, si es posible». Hoy el detalle (entrada, salida, caché) se ve recién al final del turno: mostrarlo también mientras sube, si el motor lo da con cada respuesta (Claude y Codex).
+Criterios (para el evaluador):
+- En el primer mensaje de una conversación nueva, mientras la IA trabaja (Detener a la vista), tocar la cuenta del pie abre el detalle con el total y una nota que dice que el desglose llega al terminar el turno.
+- En un segundo mensaje de la misma conversación, mientras la IA trabaja, el detalle muestra el desglose por partes (instrucciones del sistema, herramientas, instrucciones y memoria, la conversación, libre), y la conversación es más grande que al terminar el primero.
+- Ese desglose suma el total que dice arriba (lo usado más lo libre llega al máximo) y lleva una nota que dice que el exacto llega al terminar el turno.
+- Al terminar el turno, el detalle muestra el desglose del final y ya no la nota de «mientras la IA trabaja».
+- Con Codex, mientras la IA trabaja, el detalle no inventa un desglose ni dice que la conversación siguió afuera.
+- *(tu ojo)* Se entiende que lo que se ve mientras la IA trabaja es aproximado.
+Hecho el 2026-12-16: mientras la IA trabaja, el detalle de la cuenta del pie trae el desglose del turno anterior con lo nuevo sumado a la conversación y una nota que dice que es aproximado; el exacto llega al terminar. Sin desglose anterior (el primer mensaje, Codex) se ve el total. Comprobado por otra IA (`evidencia/T-280.md`); se mira en Q-523.
 
 ## T-281 — El evaluador con su burbuja como la IA
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515

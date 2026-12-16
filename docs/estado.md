@@ -96,7 +96,12 @@
   Comprobado: `evidencia/PR-I9.md`
   - [ ] En una conversación con el evaluador, su burbuja se lee como la de la IA: su nombre arriba y debajo lo que va diciendo y los comandos que usa
   - [ ] Mientras trabaja, tu mascota con el comando en marcha se entiende y no molesta
+- **Q-523 — Mirá el desglose de tokens mientras la IA trabaja**
+  Tipo: prueba · Frente: Paridad
+  Contexto: Tu nota en Q-506 (T-280): tocando la cuenta del pie mientras la IA trabaja, el detalle ya trae el desglose por partes, aproximado (el del turno anterior con lo nuevo sumado a la conversación); el exacto llega al terminar. En el primer mensaje de una conversación, y con Codex, se ve solo el total. Llega con la próxima versión de Iridium (abajo a la izquierda, Actualizar). Lo hecho, en `modulos/paridad/estado.md` › Log de iteraciones.
+  Comprobado: `evidencia/T-280.md`
+  - [ ] En el segundo mensaje de una conversación, con la IA trabajando, tocá la cuenta del pie: se entiende que el desglose que ves es aproximado y que el exacto llega al terminar
 
 ## Próximo paso
-Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo: elegir entre tres opciones en Diseño (T-261, D-363), las guías de cada sección (T-216, D-364) y el desglose de tokens (T-280).
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).
+Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281) y el desglose de tokens mientras la IA trabaja (Q-523, Paridad, T-280); lo que sigue en los frentes lo toma el avance solo: elegir entre tres opciones en Diseño (T-261, D-363) y las guías de cada sección (T-216, D-364).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), el desglose de tokens mientras la IA trabaja (Q-523), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).

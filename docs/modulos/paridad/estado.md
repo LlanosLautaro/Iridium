@@ -1,7 +1,7 @@
 # Estado del módulo: Paridad
 
 **Tipo:** sección
-**Última actualización:** 2026-12-14
+**Última actualización:** 2026-12-16
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/` · `src/main/app/conversacion.ts` · `src/renderer/secciones/proyecto/Conversacion.tsx` · `src/renderer/secciones/proyecto/Cola.tsx` · `src/renderer/cola.ts` · `src/main/app/turno-pc.ts` · `src/compartido/turno-pc.ts` · `src/renderer/turno-pc.ts`
 
@@ -45,6 +45,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Leer otra conversación mientras la IA trabaja** (2026-12-13, T-256, R-200; lo tomó el avance solo): con la IA trabajando, el reloj ya no deja las otras en gris: tocar una la abre para leer, con «Solo lectura» bajo su título, sin cortar ni cambiar la que trabaja. En lugar del cuadro, un recuadro con «Volver a la que trabaja»; si la IA termina mientras lees, ofrece «Seguir esta». Lo comprobó otra IA con la app (`evidencia/T-256.md`, los ocho criterios bien). Probado en Q-501 (2026-12-15). Desde T-272 (2026-12-13), lo mismo mientras la IA espera lo que dejó de fondo: antes, tocar otra la elegía y cortaba lo de fondo.
 **/consulta, definida** (2026-12-13, T-120, T-133, D-280; lo tomó el avance solo): `/consulta ¿…?` pregunta algo suelto y `/consulta` solo es una sesión de dudas: la IA recorre las preguntas, las ideas y los frentes, te pregunta en el chat y deja escrito lo resuelto (decisiones, trabajo, pasos con tamaño y `sola`), sin tocar el código; Iridium frena lo que edite fuera de `docs/` y avisa si algo cambió igual. Al terminar, un resumen con cuánto quedó listo para el avance solo. En `definicion.md` › Tercera parte; cuánto dura y el visto bueno, en Q-502.
 **La cuenta de tokens, en vivo** (2026-12-14, T-270, R-205; lo tomó el avance solo): la cuenta de tokens del pie ya no espera al final del turno: aparece con la primera respuesta de la IA y sube con cada una, con Claude y con Codex; al terminar queda la del final con su detalle. Con el Claude de verdad (Haiku) sube en cada paso; en el primer mensaje con un modelo que Iridium todavía no midió tarda unos segundos más. Lo comprobó otra IA con la app (`evidencia/T-270.md`, cinco criterios bien). Se mira en Q-506.
+**El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Se mira en Q-523.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -74,7 +75,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Leer otra conversación mientras la IA espera algo de fondo (T-272)
 - [x] La cuenta de tokens del turno a la vista mientras la IA trabaja (T-270, R-205)
 - [x] Mirar la cuenta de tokens mientras la IA trabaja (Q-506: anda)
-  - [ ] El desglose de tokens también mientras la IA trabaja (T-280, chico, sola)
+  - [x] El desglose de tokens también mientras la IA trabaja (T-280, chico, sola)
+  - [ ] Mirar el desglose mientras la IA trabaja (Q-523)
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
@@ -159,6 +161,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   5. Con Codex (el Codex falso), la cuenta también aparece mientras la IA trabaja.
   6. *(tu ojo)* Se nota que la cuenta sube mientras la IA trabaja.
   Hecho: el motor avisa el contexto `enVivo` con cada respuesta del modelo (Claude: lo que entró al modelo, `usadosDeRespuesta`, con la ventana del modelo, que se pregunta una vez; un aviso que llega tarde no pisa al del final. Codex: con cada `thread/tokenUsage/updated`). La app lo muestra y lo recuerda en memoria, pero no lo escribe en el registro: lo guarda solo el del final, con su desglose. El motor falso avisa uno a mitad del turno. Con el Claude real y Haiku: en el segundo turno, tres avisos antes de terminar; en el primero, uno, a los 3 s, mientras se preguntaba la ventana. Pruebas: `t270-contexto-en-vivo.test.ts` (3), `motor-codex.test.ts` (1 nueva) y `e2e/t270-contexto-en-vivo.spec.ts`. Comprobado por otra IA: `evidencia/T-270.md`. `pnpm test` entero: las 4 que fallaron por tiempo en dos corridas pasan solas; typecheck y lint de lo propio en verde.
+- 2026-12-16 — El desglose de tokens mientras la IA trabaja (T-280, Q-506; lo tomó el avance solo). Los criterios, en `trabajo.md` › T-280 (escritos al terminar de construir, antes de la comprobación).
+  Hecho: el motor da el desglose solo al terminar el turno (Claude Code lo calcula aparte; Codex nunca), así que la app arma el en vivo con el último conocido: lo fijo queda, lo nuevo va a la conversación y lo libre es lo que queda (`contextoEnVivoCon`); el contexto lleva `enVivo` y el detalle una nota que dice que es aproximado. Desde que empieza el turno, el del anterior ya va marcado; si termina sin el del final (detenido), deja de estarlo. Lo encontró el evaluador en la primera vuelta: antes de la primera respuesta, el desglose anterior se veía como exacto; arreglado y comprobado en la segunda. Pruebas: `t280-desglose-en-vivo.test.ts` (4) y `e2e/t280-desglose-en-vivo.spec.ts`. Comprobado por otra IA: `evidencia/T-280.md`. `pnpm test` entero: las 4 que fallaron por tiempo pasan solas; typecheck y lint en verde. De paso, Q-502 y Q-506 (ya procesadas) salen de las preguntas del frente.
 
 ## Calidad (paso 8, primera parte, 2026-11-22)
 **Historias.** Cada criterio de la definición tiene su prueba: «/» y la lista (`pa1-comandos`), adjuntar con el +, `Ctrl+U`, arrastrar y pegar una captura (`pa2-adjuntos`), el texto largo pegado (`pa3-pegado`), lo mandado al reabrir, y un motor sin comandos ni fotos que no los ofrece. **Funciona igual en la General y en la de Skills:** `tests/e2e/pa-calidad.spec.ts` pega, abre, saca y manda en esas dos, como en la de un proyecto (la de Ideas es la General). Con el Claude Code real, lo probó el usuario en Q-250, Q-251 y Q-258, y `tools/probar-fotos.ts`. Sin probar con el real: un comando de una skill con una foto (D-169 › 7).
@@ -189,19 +193,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 
 
 ## Preguntas abiertas
-- **Q-502 — ¿/consulta dura toda la conversación o solo el mensaje que la empieza?**
-  Tipo: decisión · Frente: Paridad
-  Decide: Cómo se usa /consulta, que sirve para preguntar algo suelto y para una sesión de dudas que deja trabajo listo para el avance solo. Lo nuevo: la IA te pregunta en el chat, escribe solo en los documentos (Iridium frena lo demás y avisa si algo cambió igual) y al terminar dice cuánto quedó listo. Falta elegir cuánto dura; frena construirla.
-  Contexto: Es el visto bueno de la definición de /consulta (T-120, T-133, D-280): `modulos/paridad/definicion.md` › Tercera parte: /consulta.
-  Opciones:
-  A) Toda la conversación, hasta «Terminar la consulta» o una conversación nueva (recomendada: una sesión de dudas son muchos mensajes) — La pestaña dice «Consulta» mientras dura; al terminarla la IA deja el resumen y la conversación vuelve a trabajar normal. Apruebo la definición así y sigo con la UX y la construcción.
-  B) Solo el mensaje que empieza con /consulta — Más simple: no hay botón para terminar, pero en una sesión de dudas tenés que escribir /consulta en cada mensaje, y el resumen sale después de cada uno.
-- **Q-506 — Mirá la cuenta de tokens mientras la IA trabaja**
-  Tipo: prueba · Frente: Paridad
-  Contexto: Tu R-205 (T-270): la cuenta de tokens del pie ya no espera al final del turno; aparece con la primera respuesta de la IA y sube con cada una. Otra IA comprobó lo demás con la app; con el Claude de verdad también sube en cada paso (en el primer mensaje con un modelo nuevo tarda unos segundos más).
-  Comprobado: `evidencia/T-270.md`
-  - [ ] Mandá un mensaje en una conversación: con la IA trabajando, se nota que la cuenta del pie aparece y sube sin esperar a que termine
+(ninguna)
 
 ## Próximo paso
-La cuenta de tokens en vivo anda (Q-506); sigue su desglose mientras la IA trabaja (T-280, va solo). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `trabajo.md` › T-280 y T-270.
+La cuenta de tokens en vivo anda (Q-506) y ya trae su desglose aproximado: falta que lo mires (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `trabajo.md` › T-280.
