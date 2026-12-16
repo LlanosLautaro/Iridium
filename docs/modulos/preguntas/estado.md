@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-15, la maqueta del evaluador en el chat** (T-277, D-358, avance solo): `diseno/pantallas/conversacion-evaluador.html`. El evaluador es un tercer participante: ni a la derecha con fondo (tú) ni suelto (la IA), sino a la izquierda, con su línea alrededor y «Evaluador de Claude» arriba, con lo que tardó y gastó. Dice qué va a hacer, sus pasos van plegados («Usó 14 herramientas») y su respuesta trae los criterios con ✓ y ✕; si falla uno, la IA lo arregla y el evaluador vuelve, con la ruedita mientras trabaja. Al lado, la Bandeja con la prueba que queda: solo tus casillas. Sigue pasarlo a la app.
+
 **2026-12-15, lo comprobado sale de la Bandeja y del celular** (T-277, D-356; PR-I7, hecha en un avance solo): una prueba que pasó por el evaluador muestra solo tus casillas, sin quién lo comprobó, sus criterios, sus capturas ni «Lo que te toca a ti». La línea `Comprobado:` y el informe en `docs/evidencia/` siguen (los lee el control y la segunda medición, D-354). Lo comprobó otra IA (`evidencia/PR-I7.md`, 4 de 4). En el celular entra con la próxima versión de su app. Sigue la otra mitad de T-277: el evaluador en el chat con su burbuja (D-358).
 
 **2026-12-14, el frente cerrado** (1.14.0): lo probaste en tu celular (Q-496: se entiende quién lo comprobó y qué te toca, y un sitio citado abre el navegador) y miraste lo que se aprueba (Q-507: se entiende sin abrir nada). T-262 y T-161 quedaron hechos y se cerraron R-119 y R-207. De paso, tus R-208 y R-209 sobre la galería de lo comprobado: cada captura con su borde y un clic fuera de la imagen la cierra. Queda en operación: lo nuevo de una pregunta entra como trabajo del frente.
@@ -50,7 +52,7 @@
 - [x] Que una pregunta para aprobar muestre lo que se aprueba (T-161, D-350, PR-I6)
   - [x] Mirar si se entiende lo que se aprueba (T-161, Q-507)
 - [x] Lo comprobado sale de la Bandeja y del celular: quedan solo tus casillas (T-277, D-356, PR-I7)
-- [ ] La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358, chico, sola)
+- [x] La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358)
 - [ ] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -142,5 +144,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358), solo.
-**Leer antes:** `decisiones.md` › D-358; `trabajo.md` › T-277.
+El evaluador habla en el chat con su burbuja, como en la maqueta (T-277, D-358), solo: reconocerlo entre los subagentes por la marca del pedido de `referencias/evaluador.md`, mostrar lo que dice, sus pasos plegados y su respuesta, con «Evaluador de Claude» o «de Codex»; la pieza nueva va a `piezas.css` con su ficha.
+**Leer antes:** `decisiones.md` › D-358; `diseno/pantallas/conversacion-evaluador.html`; `src/renderer/secciones/proyecto/Conversacion.tsx` › Agente.
