@@ -101,3 +101,7 @@ El control marca un paso `depende` de la ruta de un frente o de un hito cuyo mot
 ## 2026-12-16 — «En qué estamos ahora» corto se marca
 Solo si: docs/estado.md
 El control marca «En qué estamos ahora» del `estado.md` general cuando pasa de cinco renglones o de unos 2500 caracteres (T-279): se lee al empezar cada chat y un apartado largo encarece cada arranque. Si el tuyo es más largo, dejá solo lo de hoy: lo anterior pasa al documento del hito (`10-operacion.md` › Lo hecho, o el log del hito en curso) y queda un último renglón `**Antes:** en …` con el enlace, sin la lista de lo que hubo. Si ya es corto, no cambies nada.
+
+## 2026-12-16 — La barra de una ventana la comprueba el evaluador
+Solo si: docs/estado.md
+«Necesita una ventana de verdad en tu pantalla» no es motivo para dejarle una prueba al usuario: minimizar, maximizar, cerrar, arrastrar, el doble clic, agrandar desde los bordes y acomodarla a media pantalla se comprueban sin ocupar su pantalla (`referencias/evaluador.md` › Las pruebas que ya esperaban, punto 2). Si una prueba abierta tiene casillas así, pasalas por el evaluador como dice esa sección; al usuario le queda solo lo de su ojo. Si no hay ninguna, no cambies nada.
