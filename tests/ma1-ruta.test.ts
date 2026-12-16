@@ -1,7 +1,7 @@
 // MA-I1: la ruta de un frente (D-145) y su regla del control.
 import { describe, expect, it } from 'vitest'
 import { type ArchivosControl, correrControl } from '../src/main/core/control'
-import { leerRuta, textoSinCodigos, trabajoDeRuta } from '../src/main/core/ruta'
+import { esperaDeDepende, leerRuta, textoSinCodigos, trabajoDeRuta } from '../src/main/core/ruta'
 
 const FRENTE = `# Estado del módulo: Alfa
 
@@ -289,5 +289,45 @@ describe('lo que sigue en un frente dice qué espera', () => {
     expect(r?.pasos.map((p) => [p.texto, p.depende, p.sola])).toEqual([
       ['La variante del juego (cuando haya un juego)', true, false],
     ])
+  })
+})
+
+// D-361: un `depende` que espera algo ya hecho dejaba el frente quieto, «depende de otra cosa», sin nada que esperar.
+describe('un depende que espera algo ya hecho', () => {
+  const T53 =
+    '# Trabajo\n\n## T-52 — Sonar\nEstado: pendiente · Fecha: 2026-11-07\n\n' +
+    '## T-53 — Las maquetas\nEstado: hecho · Fecha: 2026-11-07\n'
+
+  it('lee los códigos del motivo, no los del paso', () => {
+    expect(esperaDeDepende('- [ ] Elegir (T-52, grande, depende; después de las maquetas, T-53)')).toEqual([
+      'T-53',
+    ])
+    expect(esperaDeDepende('- [ ] Guías (T-52, grande, depende; después de AL-I1, con su diseño)')).toEqual([
+      'AL-I1',
+    ])
+    expect(esperaDeDepende('- [ ] Algo (T-52, grande, depende; cuando haya un juego)')).toEqual([])
+    expect(esperaDeDepende('- [ ] Algo (T-52, grande, sola)')).toEqual([])
+  })
+
+  it('avisa si el T-n que espera está hecho o la iteración ya se hizo en la ruta', () => {
+    const conT = deRuta(
+      archivos('## Ruta\n- [x] Uno\n- [ ] Elegir (T-52, grande, depende; después de T-53)\n', undefined, T53),
+    )
+    expect(conT.map((a) => [a.linea, a.texto.slice(0, 50)])).toEqual([
+      [3, '«Elegir (después de)» es `depende`, pero lo que es'],
+    ])
+    const conI = deRuta(
+      archivos('## Ruta\n- [x] La demo (AL-I1)\n- [ ] Guías (T-52, grande, depende; después de AL-I1)\n'),
+    )
+    expect(conI).toHaveLength(1)
+    expect(conI[0]?.texto).toContain('(AL-I1) ya está hecho')
+  })
+
+  it('no avisa si lo que espera sigue abierto, o si no nombra códigos', () => {
+    expect(
+      deRuta(archivos('## Ruta\n- [ ] Elegir (T-53, grande, depende; con T-52)\n', undefined, T53)),
+    ).toEqual([])
+    expect(deRuta(archivos('## Ruta\n- [ ] Guías (grande, depende; después de AL-I1)\n'))).toEqual([])
+    expect(deRuta(archivos('## Ruta\n- [ ] Algo (grande, depende; cuando haya un juego)\n'))).toEqual([])
   })
 })

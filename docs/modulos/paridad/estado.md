@@ -75,8 +75,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] La cuenta de tokens del turno a la vista mientras la IA trabaja (T-270, R-205)
 - [ ] Mirar la cuenta de tokens mientras la IA trabaja (Q-506, chico)
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
-- [ ] La UX y el diseño técnico de /consulta: la marca en la conversación, Terminar la consulta y el freno fuera de `docs/` (T-120, T-133, Q-502, mediano)
-- [ ] Construir /consulta, con Claude y con Codex (T-120, T-133, Q-502, grande)
+- [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
+- [-] Construir /consulta, con Claude y con Codex (D-362)
 - [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, grande, depende; lo que mida el frente Agentes con el evaluador aparte, D-341, cambia qué falta de esto)
 
 ## Cambios requeridos en documentos generales
@@ -202,5 +202,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   - [ ] Mandá un mensaje en una conversación: con la IA trabajando, se nota que la cuenta del pie aparece y sube sin esperar a que termine
 
 ## Próximo paso
-Con tu respuesta a Q-502 (cuánto dura /consulta y el visto bueno de su definición), la UX y el diseño técnico de /consulta. Espera tu ojo: la cuenta de tokens mientras la IA trabaja (Q-506). Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `definicion.md` › Tercera parte: /consulta y `diseno-tecnico.md` › Una IA por vez usa la PC (el freno con un hook, que /consulta reusa).
+Espera tu ojo: la cuenta de tokens mientras la IA trabaja (Q-506). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `respuestas/Q-506.md` cuando llegue.

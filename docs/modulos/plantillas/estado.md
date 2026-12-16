@@ -80,10 +80,10 @@
   - [x] Probar que Codex sabe lo mismo que Claude (Q-441)
 - [x] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, PL-I9)
 - [x] Una pasada del evaluador por las pruebas que esperan, en todos los proyectos: la sección en `evaluador.md` y su novedad (D-347)
-- [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; va con el diseño de Iridium, T-218, cuando lo arranques)
-- [ ] Mejorar la skill y las guías de diseño de Iridium, juntos (T-218, grande, depende; cuando lo arranques, D-305)
+- [ ] Mejorar la skill y las guías de diseño de Iridium, con el catálogo de estilos y de movimiento: cuándo arrancar (T-218, T-143, Q-519, grande)
+  - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande; va con el diseño de Iridium, Q-519)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
-- [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande)
+- [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

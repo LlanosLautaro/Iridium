@@ -312,8 +312,8 @@ Q-167 (2026-11-15): la ventana y el reinicio con la PC quieta andan, pero tras u
 Corregido el 2026-11-15: el armado solo sí andaba (los registros muestran que cada commit posterior se armó solo entre 1 y 2 minutos después: 13:03→13:05, 13:22→13:24, 13:29→13:30); armar tarda unos 20 segundos y lo que no pasaba era el reinicio, que esperaba a la PC quieta. Ahora espera a Iridium sin usar 3 minutos y, si no estaba al frente, la versión nueva abre minimizada sin quitar el foco (D-122 al día). Pruebas: `or2-actualizar.test.ts` › Iridium sin usar y `co6-sin-armar.spec.ts` › solo. Q-169 (2026-11-15): probado por el usuario; arma solo tras el commit, no se reinicia mientras la usa, con 3 minutos sin usarla se reinicia y vuelve minimizada, en el mismo proyecto y maximizada si lo estaba.
 
 ## T-68 — Medir si conviene un chat nuevo o seguir en el mismo
-Estado: en curso · Fecha: 2026-11-15 · Origen: pregunta del usuario, Q-168 · Tamaño: chico
-Tamaño sin «sola» hasta el 2026-11-29: antes no hay dos semanas para comparar.
+Estado: en curso · Fecha: 2026-11-15 · Origen: pregunta del usuario, Q-168 · Tamaño: chico, sola
+Tamaño sin «sola» hasta el 2026-11-29: antes no hay dos semanas para comparar. Desde el 2026-12-16, `sola`: ya pasaron.
 Con los registros de Claude Code se midió cuánto cuesta arrancar un chat y cuánto cuesta cada paso según el contexto (`research/costo-de-contexto.md`). Chat nuevo conviene cuando el viejo pasó ~200 mil o la caché venció (más de una hora); no para tareas chicas. Volver a medir hacia el 2026-11-29 con el ajuste que elija el usuario en Q-168 y comparar el costo por iteración cerrada.
 Q-168 (A, D-123): aplicada el 2026-11-15 la regla por tamaño y tiempo (framework e instrucciones globales) y el arranque liviano (`estado.md` corto, `CLAUDE.md` sin la lista de herramientas, que pasa a `herramientas-ia.md`). Para medir: `tools/medir-uso.ts`, que guarda el resumen en `research/uso/sesiones.json` (hecho el 2026-11-15, con la línea de base de las 115 conversaciones). Pendiente: correrlo hacia el 2026-11-29 (`--dias 14`); si el `estado.md` largo se repite, que el control marque «En qué estamos ahora» de más de cinco líneas o muy largo.
 
@@ -619,10 +619,11 @@ Estado: hecho · Idea: usuario · Fecha: 2026-11-22
 Hecho el 2026-11-23: la extensión de VS Code estaba desinstalada, pero dejó cinco hooks en la configuración de usuario de Claude Code (al terminar, al pedir permiso, al preguntar, al mandar un mensaje y al terminar un subagente) que seguían sonando en cada sesión, también en las de Iridium. Se sacaron, y sus archivos y lo que quedaba de la extensión se borraron del todo, sin respaldo, a pedido del usuario. El sonido propio de Iridium es T-52 (D-183).
 
 ## T-120 — Comandos de Iridium, como /consulta
-Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-11-22
+Estado: descartado · Idea: usuario · Frente: Paridad · Fecha: 2026-11-22
 Evaluada el 2026-11-26: se puede con los comandos del plugin de Iridium (los muestra la lista de «/» de PA-I1) y el modo de solo planificar del SDK: /consulta lee todo y escribe solo en trabajo.md y estado.md. Chico a mediano, de Paridad, junto con T-115 y T-133. No va directo: elegí qué comandos van primero.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
 Aprobada el 2026-12-05 en Q-402 (A, D-280): va primero y también sirve de sesión de dudas (T-133). En la ruta de Paridad.
+Descartada el 2026-12-16 (Q-502, D-362): alcanza con pedirle a la IA que no edite nada.
 
 ## T-121 — cambiar como se nueran las versiones de iridium, usar 1.0.x etc en lugar de codigos alfanumericos
 Estado: hecho · Idea: usuario · Fecha: 2026-11-23 · Frente: Compartir · Origen: D-171
@@ -690,10 +691,11 @@ Pruebas nuevas en `t132-actualizaciones.test.ts` (las dos del ayudante fallan co
 2026-11-24, probada en Q-289. Con Q-290 (D-192): en GitHub quedan las últimas 10 versiones y cada versión nueva dice qué trae en el aviso de la esquina. Y la publicación sola no había corrido nunca: los archivos de `docs/` sin commitear (tus respuestas) hacían que la versión se viera «con cambios sin commitear»; ya no cuentan. Se ve en Q-291.
 
 ## T-133 — Sesiones para resolver dudas, no para avanzar
-Estado: pendiente · Idea: usuario · Frente: Paridad · Fecha: 2026-11-24
+Estado: descartado · Idea: usuario · Frente: Paridad · Fecha: 2026-11-24
 Evaluada el 2026-11-26: un comando o modo de sesión que recorre los frentes y lo que viene, junta todas las dudas en una conversación y deja los pasos con tamaño y «sola» para que el avance solo siga horas. Mediano, de Frentes, junto con T-120 (/consulta). No va directo: hay que definir con vos cómo termina la sesión y qué deja escrito.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
 Aprobada el 2026-12-05 en Q-402 (A, D-280): se hace con /consulta (T-120), que también sirve de sesión de dudas. En la ruta de Paridad.
+Descartada el 2026-12-16 con /consulta (Q-502, D-362): para resolver dudas alcanza con pedirle a la IA que no edite nada.
 
 ## T-134 — un modo de "apagar al finalizar". En configuraciones podríamos determinar una opcion que habilite el display o no de un botón en un chat, al tocar ese botón se configura que la computadora se apagará al terminar la tarea, esto sería independiente de la IA y podría reutilizar el mismo sistema de deteccion de tarea finalizada que usamos para las actualizaciones automáticas, de este modo podemos dejar a claude trabajando e irnos de la casa. Esto trae una ventaja, yo antes le pedía textualmente a claude que apague la pc al acabar cuando debía irme, pero si quería hacer que la apague y estaba a mitad de trabajo ya no tenía forma de hacerlo(ahora recuero que podemos añadir la funcionalidad de "en cola" para los mensajes, promts que van luego de que termine de hacer lo que est´ahora, es parte de paridad creo) e interrumpirla o pasarle otro prompt en cola pues cagaría contexto innecesario, esta funcionalidad evita todo eso, no gasta uso en lo más minimo tampoco
 Estado: hecho · Idea: usuario · Fecha: 2026-11-24 · Origen: D-195

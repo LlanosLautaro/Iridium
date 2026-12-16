@@ -49,7 +49,8 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Las miniaturas como capturas que se ponen al día solas, midiendo antes cuánto se gana (T-170, D-275, Q-407)
 - [x] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, D-343)
   - [x] Lo que va solo a la papelera: versiones y direcciones sin abrir en 30 días (T-260, D-353)
-- [ ] Elegir entre opciones creativas lado a lado, como impeccable (T-261, grande, depende; después de las maquetas desde la UX, T-259)
+- [ ] Proponer cómo elegir entre opciones creativas lado a lado, como impeccable, con su maqueta (T-261, mediano, sola)
+- [ ] Construir elegir entre opciones lado a lado, con lo que apruebes de la propuesta (T-261, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -490,5 +491,5 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
 ## Próximo paso
-Nada solo por ahora: el frente sigue en operación y su paso siguiente, elegir entre opciones creativas lado a lado (T-261), espera las maquetas desde la UX (T-259).
-**Leer antes:** `modulos/diseno/estado.md` › Ruta.
+Lo toma el avance solo: proponer cómo elegir entre opciones creativas lado a lado (T-261), con su maqueta; las maquetas desde la UX (T-259), que esperaba, ya están (2026-12-16, D-361). La propuesta termina en una `Q-n` para que la apruebes antes de construir.
+**Leer antes:** `trabajo.md` › T-261, `respuestas/Q-490.md` y `referencias/04-ux.md` › Maquetas del framework.

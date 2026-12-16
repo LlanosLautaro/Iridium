@@ -12,6 +12,7 @@ import {
   OPERACION,
   pasoAdelantado,
 } from '../ruta-hito'
+import { leerTrabajo } from '../trabajo'
 import { alDiaConNovedad } from './preguntas'
 import { avisosDePasos, codigosQueExisten } from './ruta'
 import type { Aviso, Regla } from './tipos'
@@ -41,6 +42,11 @@ export const reglaRutaHito: Regla = (a) => {
     a.respuestas,
     a.evidencia,
   )
+  const cerrados = new Set(
+    leerTrabajo(a.trabajo ?? '')
+      .items.filter((i) => i.estado === 'hecho' || i.estado === 'descartado')
+      .map((i) => i.codigo),
+  )
   // Las preguntas sin responder: las que están en algún `estado.md` y no tienen respuesta.
   const abiertas = new Set(
     a.estados
@@ -64,7 +70,7 @@ export const reglaRutaHito: Regla = (a) => {
       continue
     }
     for (const p of ruta.problemas) avisos.push({ regla: 'ruta', archivo, linea: p.linea, texto: p.texto })
-    avisos.push(...avisosDePasos(archivo, texto, ruta, existen, false))
+    avisos.push(...avisosDePasos(archivo, texto, ruta, existen, false, undefined, cerrados))
     const ultimo = ruta.pasos.at(-1)
     if (!ultimo || !esVistoBueno(ultimo.texto))
       avisos.push({

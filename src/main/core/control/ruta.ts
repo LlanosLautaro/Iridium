@@ -6,6 +6,7 @@
 import type { Estado } from '../estados'
 import { frenteDeEstado, leerFrentes, nombreDeModulo } from '../mapa'
 import {
+  esperaDeDepende,
   leerRuta,
   marcasDe,
   marcasDudosas,
@@ -69,6 +70,8 @@ export function avisosDePasos(
   existen: ReturnType<typeof codigosQueExisten>,
   enPausa: boolean,
   alTrabajo?: (codigo: string, p: PasoRuta) => void,
+  /** Los `T-n` `hecho` o `descartado` de `trabajo.md`: un `depende` que solo espera eso ya no espera nada (D-361). */
+  cerrados: ReadonlySet<string> = new Set(),
 ): Aviso[] {
   const avisos: Aviso[] = []
   const lineas = texto.split(/\r?\n/)
@@ -101,6 +104,25 @@ export function avisosDePasos(
       linea: sigue.linea,
       texto: `«${sigue.texto}» es lo que sigue, no va \`sola\` y no nombra qué espera del usuario: deja la \`Q-n\` con lo que le pides y nómbrala en el paso, o márcalo \`sola\` si no hace falta (pártelo si una parte puede ir sola); si espera otro frente o algo que tiene que pasar, \`depende\` y de qué en el paso`,
     })
+  // Un `depende` que espera algo que ya se hizo (D-361): el frente se ve quieto, «depende de otra cosa», aunque ya
+  // podría seguir. Cuenta lo que nombra el motivo: los `T-n` cerrados y las iteraciones de un paso hecho de esta ruta.
+  const iteracionesHechas = new Set(
+    enOrden(ruta.pasos)
+      .filter((p) => p.marca === 'hecho')
+      .flatMap((p) => (lineas[p.linea - 1] ?? '').match(/\b(?:[A-Z]{1,3}-I\d+|I-\d+)\b/g) ?? []),
+  )
+  if (!enPausa)
+    for (const p of enOrden(ruta.pasos).filter((x) => x.marca === 'viene' && x.depende)) {
+      const espera = esperaDeDepende(lineas[p.linea - 1] ?? '')
+      const listo = (c: string) => (c.startsWith('T-') ? cerrados.has(c) : iteracionesHechas.has(c))
+      if (espera.length > 0 && espera.every(listo))
+        avisos.push({
+          regla: 'ruta',
+          archivo,
+          linea: p.linea,
+          texto: `«${p.texto}» es \`depende\`, pero lo que espera (${espera.join(', ')}) ya está hecho: sácale el \`depende\` y ponle \`sola\` si va sin el usuario, o nombra la \`Q-n\` con lo que le pides (pártelo si una parte puede ir sola)`,
+        })
+    }
   return avisos
 }
 
@@ -116,6 +138,11 @@ export const reglaRuta: Regla = (a) => {
     a.evidencia,
   )
   const estadoDe = new Map(leerTrabajo(a.trabajo ?? '').items.map((i) => [i.codigo, i]))
+  const cerrados = new Set(
+    [...estadoDe.values()]
+      .filter((i) => i.estado === 'hecho' || i.estado === 'descartado')
+      .map((i) => i.codigo),
+  )
   const filas = leerFrentes(general?.texto ?? '', true).map((f) => ({
     ...f,
     carpeta:
@@ -174,11 +201,18 @@ export const reglaRuta: Regla = (a) => {
           texto: `${item.codigo} está \`${item.estado}\` en el frente ${fila?.nombre ?? nombreDeModulo(e.texto, carpeta)} y su ruta no lo nombra: súmalo a \`${e.ruta}\` › Ruta como un paso \`[ ]\` donde le toca, con su tamaño (y \`sola\` si va sin el usuario)`,
         })
     avisos.push(
-      ...avisosDePasos(e.ruta, e.texto, ruta, existen, fila?.estado === 'en pausa', (c, p) =>
-        pasosDe.set(c, [
-          ...(pasosDe.get(c) ?? []),
-          { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
-        ]),
+      ...avisosDePasos(
+        e.ruta,
+        e.texto,
+        ruta,
+        existen,
+        fila?.estado === 'en pausa',
+        (c, p) =>
+          pasosDe.set(c, [
+            ...(pasosDe.get(c) ?? []),
+            { archivo: e.ruta, linea: p.linea, hecho: p.marca === 'hecho' },
+          ]),
+        cerrados,
       ),
     )
   }

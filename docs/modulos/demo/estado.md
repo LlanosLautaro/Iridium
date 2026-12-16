@@ -69,7 +69,8 @@
 - [x] Probar Capacidades › Demo y Borrar desde la tarjeta (T-82; la comprobó el evaluador; la pastilla cortada va en T-269)
 - [x] Que la pastilla «demo» de la tarjeta se lea entera (T-269)
 - [x] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, 1.13.0)
-- [ ] Guías de cada sección desde Ajustes: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, grande, depende; después de DE-I1, con su diseño)
+- [ ] La UX de las guías de cada sección desde Ajustes, con sus maquetas: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216, mediano, sola)
+- [ ] Construir las guías de cada sección, con lo que apruebes de su UX (T-216, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -110,5 +111,5 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-En operación: las guías de cada sección desde Ajustes (T-216) esperan su diseño. Lo que salga del uso va a `trabajo.md` con `Frente: Demo`.
-**Leer antes:** `ux.md` › Puntos de entrada y salida, si se retoma T-216.
+Lo toma el avance solo: la UX de las guías de cada sección desde Ajustes (T-216), con sus maquetas; la demo en vivo (DE-I1), que esperaba, ya está (2026-12-16, D-361). Termina en una `Q-n` para que la mires antes de construirlas.
+**Leer antes:** `ux.md` › Puntos de entrada y salida y `trabajo.md` › T-216.

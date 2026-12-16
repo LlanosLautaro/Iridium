@@ -97,7 +97,7 @@ describe('el lector de novedades.md', () => {
     expect(novedadesDelProyecto(solo, null, () => false)).toEqual([])
   })
 
-  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325, D-278, D-333, T-253, el gasto del evaluador (D-342), la UX en maquetas (D-340), la pasada del evaluador por las pruebas (D-347) y lo que saca el evaluador (D-348)', async () => {
+  it('el novedades.md del framework se lee sin problemas y trae las de D-117, D-119, D-200, D-203, D-209, la calidad de Plantillas, D-219, D-214, D-233, D-254, D-263, D-283, D-282, D-304, D-325, D-278, D-333, T-253, el gasto del evaluador (D-342), la UX en maquetas (D-340), la pasada del evaluador por las pruebas (D-347) lo que saca el evaluador (D-348) y el depende que espera algo ya hecho (D-361)', async () => {
     const texto = await readFile(RUTA_NOVEDADES_EN_REPO, 'utf8')
     const { novedades, problemas } = leerNovedades(texto)
     expect(problemas).toEqual([])
@@ -124,6 +124,7 @@ describe('el lector de novedades.md', () => {
       'La UX se ve en maquetas vivas desde el hito 4',
       'Las pruebas que esperan pasan por el evaluador',
       'El evaluador saca todo lo que una IA puede sacar',
+      'Un depende que espera algo ya hecho se marca',
     ])
   })
 })

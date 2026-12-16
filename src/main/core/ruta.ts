@@ -65,6 +65,19 @@ export function marcasDe(texto: string): {
   }
 }
 
+/**
+ * Los trabajos y las iteraciones que nombra el motivo de un `depende` (lo que va después de la marca, en el paréntesis
+ * final): `(T-261, grande, depende; después de las maquetas desde la UX, T-259)` da `T-259`. Con ellos el control ve
+ * un `depende` que espera algo que ya se hizo (D-361).
+ */
+export function esperaDeDepende(texto: string): string[] {
+  const dentro = finalDe(textoPlano(texto))?.dentro ?? ''
+  const m = /(?:^|[\s,;·])depende(?=$|[\s,;·])/.exec(dentro)
+  if (!m) return []
+  const motivo = dentro.slice(m.index + m[0].length)
+  return (motivo.match(CODIGO) ?? []).filter((c) => /^(?:T-\d+|[A-Z]{1,3}-I\d+|I-\d+)$/.test(c))
+}
+
 /** Las palabras del paréntesis final que parecen una marca mal escrita (`chica`, `solo`, `Mediano`…). */
 export function marcasDudosas(texto: string): string[] {
   const palabras = finalDe(textoPlano(texto))?.palabras ?? []

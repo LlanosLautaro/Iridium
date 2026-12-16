@@ -4823,7 +4823,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-05
 - **Ámbito:** frente Paridad
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** vigente (lo de /consulta, sin efecto desde D-362)
 
 **Contexto:** Q-402: tres ideas juntas, /consulta (T-120), las sesiones para resolver dudas (T-133) y el selector de modos (T-115).
 **Decisión:** primero /consulta: una sesión que lee todo y solo anota dudas y pasos, sin tocar código, y que también sirve para recorrer los frentes y dejar todo listo para el avance solo. El selector de modos (T-115) queda en Ideas.
@@ -6240,3 +6240,33 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario prefiere todo local; la app ya tiene la escucha de eventos de la PC (cifrada, D-308) y solo le falta seguir viva con la pantalla apagada.
 
 **Consecuencias:** Reemplaza la parte de avisos de D-255 (Iridium no trae ntfy; `diseno-tecnico.md` › Los avisos se reescribe al construir AN-I3). Los avisos llegan solo con el celular en la Wi-Fi de casa hasta que esté Tailscale (T-207). Android muestra un aviso fijo mientras la app escucha y puede pedir sacarla del ahorro de batería; el gasto se mide con el uso.
+
+## D-361 — Un `depende` que espera algo ya hecho se le saca, y el control lo marca
+
+- **Fecha:** 2026-12-16
+- **Ámbito:** Frentes, framework y control
+- **Hito o paso:** operación
+- **Estado:** vigente
+
+**Contexto:** El usuario vio en Frentes varios frentes sin nada en la Bandeja y que tampoco avanzaban solos. Se repasaron uno por uno: Diseño esperaba las maquetas desde la UX (T-259) y Demo la demo en vivo (DE-I1), las dos hechas hace días; Biblioteca esperaba «cuando lo arranques», que es una decisión del usuario sin pregunta; el Núcleo tenía T-68 sin `sola` por una fecha que ya pasó. Agentes y Tipos de proyecto esperan algo real (diez pruebas más, un juego de verdad).
+
+**Decisión:** Cuando lo que espera un `depende` se cumple, se le saca en el mismo cambio. El control marca un paso `depende` cuyo motivo nombra solo `T-n` cerrados o iteraciones hechas en esa ruta. Esperar a que el usuario quiera arrancar algo no es `depende`: es una `Q-n`. Va al framework (› La ruta de un frente y la revisión del avance solo) con su novedad.
+
+**Motivo:** Un `depende` viejo deja el frente quieto sin que nadie sepa por qué, que es justo lo que D-283 quería evitar con los pasos sin marca.
+
+**Consecuencias:** Diseño (T-261) y Demo (T-216) siguen con una propuesta que va sola y termina en una pregunta; Biblioteca pregunta cuándo arrancar (Q-519); T-68 va sola. `core/ruta.ts` › `esperaDeDepende` y `core/control/ruta.ts`; pruebas en `tests/ma1-ruta.test.ts`.
+
+## D-362 — /consulta no se hace
+
+- **Fecha:** 2026-12-16
+- **Ámbito:** Paridad
+- **Hito o paso:** Paridad — operación
+- **Estado:** vigente
+
+**Contexto:** Q-502 preguntaba si /consulta (D-280, T-120, T-133) duraba toda la conversación o solo el mensaje que la empieza.
+
+**Decisión:** El usuario la descartó: alcanza con pedirle a la IA que no edite nada.
+
+**Motivo:** No hace falta un comando para algo que se pide con palabras.
+
+**Consecuencias:** T-120 y T-133 pasan a `descartado`; los dos pasos de /consulta de la ruta de Paridad, a `[-]`. D-280 queda sin efecto en lo de /consulta.
