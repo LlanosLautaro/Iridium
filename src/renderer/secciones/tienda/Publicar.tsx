@@ -212,7 +212,7 @@ export function EnLaTiendaAjuste() {
       ) : (
         <Ajuste
           titulo="En la tienda"
-          detalle={`Pública desde el ${diaEnPalabras(estado.publicadaEl, new Date())} · versión ${estado.version}${estado.armaste ? ` · armaste la ${estado.armaste}` : ''}`}
+          detalle={`Pública desde el ${diaEnPalabras(estado.publicadaEl, new Date())} · versión ${estado.version}${estado.armaste ? (estado.noSubio ? ` · la ${estado.armaste} no subió sola: el repaso frena (Poner al día te muestra qué)` : ` · armaste la ${estado.armaste}`) : ''}`}
           clase="en-la-tienda"
         >
           <span className="acciones-en-tienda">

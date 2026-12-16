@@ -40,6 +40,7 @@ import {
   escribirAndroidJson,
   escribirLatestYml,
   esDuenoDelCatalogo,
+  esMayor,
   type Instalada,
   idDeNombre,
   instaladaDelBuilder,
@@ -373,6 +374,7 @@ export async function enLaTienda(p: ParaPublicar, ruta: string): Promise<EnLaTie
       : apps.android && ya.ultima.android !== apps.android.ficha.version
         ? apps.android.ficha.version
         : null
+  const frenada = noSubio.get(ruta)
   return {
     tipo: 'publica',
     nombre: ya.nombre,
@@ -380,6 +382,7 @@ export async function enLaTienda(p: ParaPublicar, ruta: string): Promise<EnLaTie
     publicadaEl: ya.publicadaEl,
     version: publicada,
     armaste: nueva,
+    ...(nueva && frenada?.version === nueva ? { noSubio: frenada.motivo } : {}),
   }
 }
 
@@ -883,6 +886,97 @@ export async function publicar(
   }
 }
 
+// ---------- Las versiones nuevas, solas (D-339) ----------
+
+/** Cómo terminó una subida sola: no tocaba, subió, el repaso frenó o falló en el medio (se retoma la próxima vez). */
+export type SubidaSola =
+  | { tipo: 'nada' }
+  | { tipo: 'subida'; nombre: string; version: string }
+  | { tipo: 'frena'; nombre: string; version: string; motivo: string }
+  | { tipo: 'error'; nombre: string; version: string; motivo: string }
+
+/** La versión que esta PC armó y no subió sola porque el repaso frenó, por proyecto: el bloque de Ajustes lo dice. */
+const noSubio = new Map<string, { version: string; motivo: string }>()
+/** Los proyectos que están subiendo ahora: una sola subida a la vez por proyecto. */
+const subiendo = new Set<string>()
+
+/**
+ * Sube sola la versión nueva que armó esta PC de una app que ya es pública (D-339): después de cada armado que termina
+ * bien y de cada turno de la IA (el APK lo arma su script). Solo si quien usa Iridium es el dueño del catálogo y la
+ * versión de esta PC es mayor que la publicada; una app que la ficha no trae (Android sin publicar) no se suma sola.
+ * Siempre con el repaso: si frena o no se pudo repasar, no sube. Sube el instalador o el APK al repo de instaladores y
+ * en la ficha cambia solo la versión publicada.
+ */
+export async function subirVersionNueva(p: ParaPublicar, ruta: string): Promise<SubidaSola> {
+  if (subiendo.has(ruta)) return { tipo: 'nada' }
+  subiendo.add(ruta)
+  try {
+    const apps = await leerAppsDelProyecto(p, ruta).catch(() => null)
+    if (!apps || apps.sinVersiones) return { tipo: 'nada' }
+    const ya = await publicadaDe(p.lector, apps)
+    if (ya?.version !== 2) return { tipo: 'nada' }
+    const { escritorio, android } = apps
+    const esc =
+      escritorio && ya.ultima.escritorio && esMayor(escritorio.version, ya.ultima.escritorio)
+        ? escritorio
+        : null
+    const apk =
+      android && ya.ultima.android && esMayor(android.ficha.version, ya.ultima.android) ? android : null
+    if (!esc && !apk) return { tipo: 'nada' }
+    const version = esc?.version ?? apk?.ficha.version ?? ''
+    const cuenta = await cuentaDuena(p)
+    if (!cuenta) return { tipo: 'nada' }
+    const nombre = ya.nombre
+    const lineas = await repasarElInstalador(p, ruta, () => undefined)
+    const malas = lineas.filter((l) => l.estado === 'frena' || l.estado === 'no-pudo')
+    if (malas.length) {
+      const motivo = malas.map((l) => `${l.titulo}: ${l.resumen}`).join(' · ')
+      noSubio.set(ruta, { version, motivo })
+      return { tipo: 'frena', nombre, version, motivo }
+    }
+    noSubio.delete(ruta)
+    try {
+      await prepararRepo(p.instaladores)
+      if (esc)
+        await subirInstalador(p.instaladores, ya.id, nombre, {
+          ruta: esc.ruta,
+          archivo: esc.archivo,
+          bytes: esc.bytes,
+          datos: escribirLatestYml({
+            version: esc.version,
+            archivo: esc.archivo,
+            sha512: await sha512De(esc.ruta),
+            tamano: esc.bytes,
+            fecha: p.ahora().toISOString(),
+          }),
+        })
+      if (apk)
+        await subirApk(p.instaladores, ya.id, nombre, {
+          ruta: apk.ruta,
+          archivo: apk.ficha.archivo,
+          bytes: apk.bytes,
+          datos: escribirAndroidJson({ ...apk.ficha, sha256: apk.sha256, bytes: apk.bytes }),
+        })
+      const ultima = {
+        ...(esc ? { escritorio: esc.version } : {}),
+        ...(apk ? { android: apk.ficha.version } : {}),
+      }
+      const cuales = [esc ? esc.version : '', apk ? `${apk.ficha.version} para el celular` : '']
+        .filter(Boolean)
+        .join(' y ')
+      await p.clon.ponerUltima(ya.id, ultima, `Versión ${cuales} de ${nombre} en la tienda`, cuenta, p.ahora)
+      const reciente: AppDelIndice = { ...ya, ultima: { ...ya.ultima, ...ultima }, cambios: '' }
+      for (const clave of clavesDe(apps))
+        recientes.set(clave, { app: reciente, hasta: Date.now() + RECIENTE_MS })
+      return { tipo: 'subida', nombre, version }
+    } catch (e) {
+      return { tipo: 'error', nombre, version, motivo: motivoDe(e) }
+    }
+  } finally {
+    subiendo.delete(ruta)
+  }
+}
+
 /** Saca una app de la tienda (con la confirmación ya dada). Lo instalado en otras PC y sus versiones no se tocan. */
 export async function sacar(p: ParaPublicar, id: string): Promise<ResultadoTienda> {
   try {
@@ -913,4 +1007,5 @@ export async function sacar(p: ParaPublicar, id: string): Promise<ResultadoTiend
 /** Para las pruebas: olvida lo recién publicado o sacado. */
 export function olvidarRecientes(): void {
   recientes.clear()
+  noSubio.clear()
 }

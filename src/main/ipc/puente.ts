@@ -1,7 +1,7 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
-import { app, type BrowserWindow, dialog, ipcMain, protocol, shell } from 'electron'
+import { app, type BrowserWindow, dialog, ipcMain, Notification, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
@@ -107,6 +107,7 @@ import {
   publicar as publicarEnTienda,
   repasarParte,
   sacar as sacarDeTienda,
+  subirVersionNueva,
 } from '../app/publicar-tienda'
 import { Comentarios } from '../app/revision/comentarios'
 import { VigiaSincronia } from '../app/sincronia'
@@ -920,6 +921,28 @@ export function registrarPuente(s: Servicios): Puente {
     const scripts = await scriptsDe(ruta)
     return scripts ? planDeArmado(ruta, scripts) : null
   }
+  // Las versiones nuevas de una app pública suben solas (D-339), después de un armado que terminó bien y de cada turno
+  // de la IA (el APK lo arma su script). Si el repaso frena, no sube: lo dice un aviso de Windows y Ajustes › Este
+  // proyecto.
+  const subirSola = (ruta: string) => {
+    const tienda = s.tienda
+    if (!tienda) return
+    void subirVersionNueva(tienda.publicar, ruta)
+      .then((r) => {
+        if (r.tipo === 'nada') return
+        if (r.tipo === 'subida') {
+          s.registro.escribir(`Tienda: subió sola la ${r.version} de ${r.nombre}`)
+          return
+        }
+        s.registro.escribir(`Tienda: la ${r.version} de ${r.nombre} no subió sola: ${r.motivo}`)
+        if (r.tipo === 'frena' && Notification.isSupported())
+          new Notification({
+            title: `${r.nombre} ${r.version} no subió a la Tienda`,
+            body: 'El repaso encontró algo privado. En Ajustes › Este proyecto, Poner al día te muestra qué.',
+          }).show()
+      })
+      .catch((e: unknown) => s.registro.escribir(`Tienda: no se pudo mirar la versión nueva: ${motivo(e)}`))
+  }
   // La actualización automática (frente Abrir, AB-I2): arma solas, sin IA, las apps de escritorio de los proyectos.
   const datosArmados = s.armados
   const armados = datosArmados
@@ -955,6 +978,7 @@ export function registrarPuente(s: Servicios): Puente {
         alCambio: (e) => enviar(CANALES.actualizacionCambio, e),
         // Lo que se armó con Iridium sin usar va al aviso al volver (T-86).
         alTerminar: (ruta, u) => {
+          if (u.resultado === 'ok' || u.resultado === 'lista') subirSola(ruta)
           if (
             u.resultado === 'ocupada' ||
             u.reintentar ||
@@ -1141,6 +1165,7 @@ export function registrarPuente(s: Servicios): Puente {
         void avance.alTerminarUna()
         armados?.alTerminarTurno(c.ruta)
         subidas.reintentar(c.ruta)
+        subirSola(c.ruta)
         // Los commits que hizo la IA suben solos (D-222): se mira ya, sin esperar la vuelta de cinco minutos.
         void s.config.leer().then((cf) => {
           if (!cf.sincroniaApagada.includes(c.ruta)) void sincronia.mirarYa(c.ruta)

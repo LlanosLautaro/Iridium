@@ -188,6 +188,34 @@ export class ClonCatalogo {
     })
   }
 
+  /**
+   * Una versión nueva que subió sola (D-339): en la ficha 2 de esa app cambia solo `ultima` (lo que trae `ultima`) y
+   * vacía «qué cambió», que hablaba de la versión de antes; lo demás (el nombre, el ícono, las capturas) queda como está.
+   * Si la app ya no está en el catálogo, falla.
+   */
+  async ponerUltima(
+    id: string,
+    ultima: { escritorio?: string; android?: string },
+    mensaje: string,
+    cuenta: string,
+    ahora: () => Date,
+  ): Promise<void> {
+    await this.cambiar({
+      mensaje,
+      cuenta,
+      ahora,
+      cambio: async (clon) => {
+        const archivo = join(clon, 'apps', id, 'ficha.json')
+        const ficha = JSON.parse(await readFile(archivo, 'utf8')) as Record<string, unknown>
+        if (ficha.version !== 2) throw new Error('esa app no tiene la ficha 2')
+        const antes = (ficha.ultima ?? {}) as Record<string, unknown>
+        ficha.ultima = { ...antes, ...ultima }
+        ficha.cambios = ''
+        await writeFile(archivo, `${JSON.stringify(ficha, null, 2)}\n`)
+      },
+    })
+  }
+
   /** Saca una app: borra su carpeta (las versiones siguen en su repo). */
   async sacar(id: string, mensaje: string, cuenta: string, ahora: () => Date): Promise<void> {
     await this.cambiar({

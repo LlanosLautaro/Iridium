@@ -207,6 +207,8 @@ export type EnLaTienda =
       publicadaEl: string
       version: string
       armaste: string | null
+      /** La versión que armó esta PC no subió sola (D-339): por qué frenó el repaso. */
+      noSubio?: string
     }
 
 /** Una captura elegida para publicar: su clave (el archivo guardado en esta PC) y la imagen como `data:`. */

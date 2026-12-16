@@ -27,6 +27,7 @@ import {
   publicar,
   repasarParte,
   sacar,
+  subirVersionNueva,
 } from '../../src/main/app/publicar-tienda'
 import { instalar, leerFichaVista, leerTiendaVista } from '../../src/main/app/tienda'
 import {
@@ -541,6 +542,98 @@ describe('escritorio y Android en una ficha (D-338)', { timeout: 40_000 }, () =>
       android: { paquete: 'ar.gamma.app' },
       ultima: { escritorio: '2.0.0', android: '0.5.0' },
     })
+  })
+})
+
+describe('las versiones nuevas suben solas (D-339)', { timeout: 60_000 }, () => {
+  const fichaDeGamma = async () =>
+    JSON.parse(await readFile(join(muestra, 'catalogo', 'apps', 'gamma', 'ficha.json'), 'utf8')) as Record<
+      string,
+      unknown
+    >
+  it('sube la que armó esta PC con el repaso y cambia solo la versión de la ficha; si frena, no sube y lo dice', async () => {
+    const gamma = await armarGamma(raiz, local)
+    const p = servicios()
+    // Privada: no sube nada sola (hacerla pública es tu botón).
+    expect(await subirVersionNueva(p, gamma)).toEqual({ tipo: 'nada' })
+    await guardarDatos(p, gamma, { ...DATOS, cambios: 'Primera versión.' })
+    await agregarCaptura(p, gamma, png(40, 30, 100, 50))
+    await repasarParte(p, gamma, 'instalador', DATOS, sinAvisar)
+    expect(await publicar(p, gamma, { ...DATOS, cambios: 'Primera versión.' })).toEqual({ tipo: 'ok' })
+    // Al día: nada.
+    expect(await subirVersionNueva(p, gamma)).toEqual({ tipo: 'nada' })
+    // Esta PC arma la 2.0.1: sube sola.
+    await versionDeGamma(local, '2.0.1', 'limpio')
+    expect(await subirVersionNueva(p, gamma)).toEqual({ tipo: 'subida', nombre: 'Gamma', version: '2.0.1' })
+    const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'gamma')
+    expect((await readdir(release)).sort()).toEqual(['Gamma-Setup-2.0.1.exe', 'latest.yml'])
+    expect(leerLatestYml(await readFile(join(release, 'latest.yml'), 'utf8'))).toMatchObject({
+      version: '2.0.1',
+    })
+    const catalogo = join(muestra, 'catalogo')
+    expect(gitEn(catalogo, 'log', '-1', '--format=%s|%an')).toBe(
+      'Versión 2.0.1 de Gamma en la tienda|muestra\n',
+    )
+    // La ficha cambia solo la versión (y «qué cambió», que hablaba de la de antes); las capturas siguen.
+    expect(await fichaDeGamma()).toMatchObject({
+      nombre: 'Gamma',
+      ultima: { escritorio: '2.0.1' },
+      cambios: '',
+      capturas: ['captura-1.png'],
+      publicadaEl: '2026-12-08',
+    })
+    expect(existsSync(join(catalogo, 'apps', 'gamma', 'captura-1.png'))).toBe(true)
+    expect(await enLaTienda(p, gamma)).toMatchObject({ tipo: 'publica', version: '2.0.1', armaste: null })
+    // La 2.0.2 lleva algo privado: no sube, y el bloque de Ajustes lo dice.
+    await versionDeGamma(local, '2.0.2', 'frena')
+    expect(await subirVersionNueva(p, gamma)).toMatchObject({
+      tipo: 'frena',
+      version: '2.0.2',
+      motivo: expect.stringContaining('El instalador 2.0.2'),
+    })
+    expect((await readdir(release)).sort()).toEqual(['Gamma-Setup-2.0.1.exe', 'latest.yml'])
+    expect(gitEn(catalogo, 'log', '-1', '--format=%s')).toBe('Versión 2.0.1 de Gamma en la tienda\n')
+    expect(await enLaTienda(p, gamma)).toMatchObject({
+      version: '2.0.1',
+      armaste: '2.0.2',
+      noSubio: expect.stringContaining('la carpeta de tu usuario'),
+    })
+    // Sin ser el dueño del catálogo, tampoco.
+    await versionDeGamma(local, '2.0.3', 'limpio')
+    cuentas = ['otra']
+    expect(await subirVersionNueva(p, gamma)).toEqual({ tipo: 'nada' })
+    cuentas = ['muestra']
+    expect(await subirVersionNueva(p, gamma)).toMatchObject({ tipo: 'subida', version: '2.0.3' })
+  })
+  it('el APK nuevo sube solo y la de escritorio queda como estaba', async () => {
+    const gamma = await armarGamma(raiz, local)
+    const apk = join(gamma, '.iridium', 'apk')
+    const armarApk = async (version: string) => {
+      await rm(apk, { recursive: true, force: true })
+      await mkdir(apk, { recursive: true })
+      await writeFile(join(apk, `Gamma-${version}.apk`), `un apk de muestra ${version}`)
+      await writeFile(
+        join(apk, 'apk.json'),
+        JSON.stringify({ paquete: 'ar.gamma.app', version, codigo: 5, archivo: `Gamma-${version}.apk` }),
+      )
+    }
+    await armarApk('0.5.0')
+    const p = servicios()
+    await repasarParte(p, gamma, 'instalador', DATOS, sinAvisar)
+    expect(await publicar(p, gamma, DATOS)).toEqual({ tipo: 'ok' })
+    await armarApk('0.6.0')
+    expect(await subirVersionNueva(p, gamma)).toEqual({ tipo: 'subida', nombre: 'Gamma', version: '0.6.0' })
+    const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'gamma')
+    expect((await readdir(release)).sort()).toEqual([
+      'Gamma-0.6.0.apk',
+      'Gamma-Setup-2.0.0.exe',
+      'android.json',
+      'latest.yml',
+    ])
+    expect(await fichaDeGamma()).toMatchObject({ ultima: { escritorio: '2.0.0', android: '0.6.0' } })
+    expect(gitEn(join(muestra, 'catalogo'), 'log', '-1', '--format=%s')).toBe(
+      'Versión 0.6.0 para el celular de Gamma en la tienda\n',
+    )
   })
 })
 

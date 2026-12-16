@@ -234,7 +234,11 @@ Tiene que tener `escritorio`, `android` o los dos: un proyecto con las dos apps 
 - **En la PC que la arma**, una app pública aparece una sola vez: en el catálogo, con «La armas en esta PC» (la de escritorio por su carpeta de versiones, la de Android por su `paquete` igual al de un proyecto). El bloque Android (D-334) sigue mostrando solo las privadas.
 
 ### Las versiones nuevas
-Cada versión nueva que arma esta PC de una app pública **sale sola** (Q-489, D-339): Iridium la sube después de cada armado que termina bien (`armar · abierta` o el script de la receta de Android), en segundo plano, y avisa solo si el repaso frena.
+Cada versión nueva que arma esta PC de una app pública **sale sola** (Q-489, D-339): Iridium la sube después de cada armado que termina bien (`armar · abierta`) y al terminar cada turno de la IA (el APK lo arma el script de la receta de Android, que corre la IA), en segundo plano, y avisa solo si el repaso frena.
+- **Cuándo sube:** la ficha del catálogo es la 2, la versión de esta PC es mayor que su `ultima` (la de escritorio o la de Android, cada una por su lado) y la cuenta de git es la dueña del catálogo. Una app que la ficha no trae no se suma sola: sumarla es Poner al día.
+- **Qué sube:** el instalador o el APK nuevo, como en Subir una versión; en la ficha cambia solo `ultima` y vacía `cambios` (hablaba de la versión de antes). El nombre, la descripción, el ícono y las capturas no se tocan, ni lo editado sin publicar en esta PC. El commit: «Versión 2.0.1 de Gamma en la tienda».
+- **Si frena** (o no se pudo repasar): no sube nada, lo anota en el registro (qué y dónde, nunca lo encontrado), muestra un aviso de Windows y el bloque de Ajustes dice «la 2.0.2 no subió sola: el repaso frena»; Poner al día muestra el repaso. Si falla en el medio, lo de arriba queda coherente y se retoma en el próximo intento.
+- Una sola subida a la vez por proyecto.
 
 ### Estructura
 | Pieza | Capa | Qué suma |
