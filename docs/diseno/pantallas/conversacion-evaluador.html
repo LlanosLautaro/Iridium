@@ -35,7 +35,7 @@
   @keyframes gira { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .herramientas.en-vivo .ic.gira { animation: none; } }
 
-  /* D-358: el evaluador, un tercer participante: la pieza «El evaluador en la conversación» de piezas.css. */
+  /* D-358, T-281: el evaluador habla con su burbuja como la de la IA: la pieza «El evaluador en la conversación» de piezas.css. */
 </style>
 </head>
 <body data-marco="proyecto" data-seccion="bandeja">
@@ -66,12 +66,14 @@
   <div class="texto-doc conversacion respuesta-ia"><p>Listo el arrastre y sus pruebas. Le paso los cuatro criterios al evaluador para que lo compruebe con la app.</p></div>
 </div>
 
-<div class="mensaje-evaluador" aria-label="Evaluador de Claude">
-  <div class="quien-ev"><i data-ic="robot"></i>Evaluador de Claude<span class="cuanto">3 min · 41 mil tokens</span></div>
+<div class="mensaje-ia mensaje-evaluador" aria-label="Evaluador de Claude">
+  <div class="quien"><span class="perfil perfil-ev"><i data-ic="robot"></i></span>Evaluador de Claude<span class="cuanto">3 min · 41 mil tokens</span></div>
   <div class="nota-ia texto-doc conversacion"><p>Abro la app con el motor falso y recorro la galería con los cuatro criterios.</p></div>
-  <div class="herramientas"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 14 herramientas</button>
-    <ul><li><span>Ejecutó</span><span class="cod">pnpm e2e galeria.spec.ts</span></li><li><span>Leyó</span><span class="cod">test-results/arrastre.png</span></li><li><span>Leyó</span><span class="cod">test-results/arrastre-cerrada.png</span></li><li><span>Escribió</span><span class="cod">docs/evidencia/GA-I3.md</span></li></ul></div>
-  <div class="texto-doc conversacion respuesta-ev">
+  <div class="herramientas pasos-ev"><p class="uno"><span>Ejecutó</span><span class="cod">pnpm e2e galeria.spec.ts</span></p></div>
+  <div class="nota-ia texto-doc conversacion"><p>Arrastrar anda y el orden queda. Ahora el teclado y las capturas.</p></div>
+  <div class="herramientas pasos-ev"><button aria-expanded="false" data-plegar><i data-ic="derecha"></i>Usó 3 herramientas</button>
+    <ul><li><span>Leyó</span><span class="cod">test-results/arrastre.png</span></li><li><span>Leyó</span><span class="cod">test-results/arrastre-cerrada.png</span></li><li><span>Escribió</span><span class="cod">docs/evidencia/GA-I3.md</span></li></ul></div>
+  <div class="texto-doc conversacion respuesta-ia respuesta-ev">
     <p>Andan <strong>3 de 4</strong>. El informe, en <code>evidencia/GA-I3.md</code>.</p>
     <ul>
       <li>✓ Arrastrar una foto la cambia de lugar</li>
@@ -88,11 +90,11 @@
     <ul><li><span>Editó</span><span class="cod">src/galeria/Grilla.tsx</span></li><li><span>Ejecutó</span><span class="cod">pnpm test</span></li></ul></div>
 </div>
 
-<div class="mensaje-evaluador" aria-label="Evaluador de Claude">
-  <div class="quien-ev"><i data-ic="robot"></i>Evaluador de Claude<span class="cuanto">40 s · 9 mil tokens</span></div>
+<div class="mensaje-ia mensaje-evaluador" aria-label="Evaluador de Claude">
+  <div class="quien"><span class="perfil perfil-ev"><i data-ic="robot"></i></span>Evaluador de Claude<span class="cuanto">40 s · 9 mil tokens</span></div>
   <div class="nota-ia texto-doc conversacion"><p>Vuelvo a mirar el criterio 2, con el teclado.</p></div>
-  <div class="herramientas en-vivo" role="status"><button aria-expanded="false" data-plegar><i data-ic="sync" class="gira"></i><span class="que">Corriendo la prueba</span><span class="cod">pnpm e2e galeria.spec.ts</span></button>
-    <ul><li><span>Leyó</span><span class="cod">docs/evidencia/GA-I3.md</span></li></ul></div>
+  <div class="herramientas pasos-ev"><p class="uno"><span>Leyó</span><span class="cod">docs/evidencia/GA-I3.md</span></p></div>
+  <div class="herramientas en-vivo" role="status"><p><i data-ic="sync" class="gira"></i><span class="que">Ejecutó</span><span class="cod">pnpm e2e galeria.spec.ts</span></p></div>
 </div>
 </template>
 <script src="../piezas.js"></script>

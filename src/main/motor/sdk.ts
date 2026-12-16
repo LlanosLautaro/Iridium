@@ -748,13 +748,18 @@ export function textoDeBloques(contenido: unknown): string | null {
   return t === '' ? null : t
 }
 
-/** Lo que hizo un subagente en un mensaje suyo: sus herramientas, en palabras. */
-export function pasosDeMensaje(contenido: unknown, carpeta: string): PasoAgente[] {
-  return bloques(contenido).flatMap((b) =>
-    b.type === 'tool_use' && typeof b.name === 'string'
-      ? [hechoCon(b.name, (b.input ?? {}) as Record<string, unknown>, carpeta)]
-      : [],
-  )
+/**
+ * Lo que hizo un subagente en un mensaje suyo: sus herramientas, en palabras. Con `conTexto` (el evaluador, T-281),
+ * también lo que dijo entre ellas, en su orden.
+ */
+export function pasosDeMensaje(contenido: unknown, carpeta: string, conTexto = false): PasoAgente[] {
+  return bloques(contenido).flatMap((b): PasoAgente[] => {
+    if (b.type === 'tool_use' && typeof b.name === 'string')
+      return [hechoCon(b.name, (b.input ?? {}) as Record<string, unknown>, carpeta)]
+    if (conTexto && b.type === 'text' && typeof b.text === 'string' && b.text.trim() !== '')
+      return [{ accion: '', objeto: null, dice: b.text.trim() }]
+    return []
+  })
 }
 
 const numero = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null)
@@ -842,8 +847,10 @@ export class AgentesEnVivo {
   /** Un mensaje de la sesión: los subagentes que cambiaron con él (casi siempre ninguno o uno). */
   mensaje(m: SDKMessage): AgenteTrabajo[] {
     if (m.type === 'assistant' && m.parent_tool_use_id !== null) {
-      const pasos = pasosDeMensaje(m.message.content, this.carpeta)
-      return this.cambiar(m.parent_tool_use_id, (a) => sumarPasos(conLoQueDice(a, m.message.content), pasos))
+      const contenido = m.message.content
+      return this.cambiar(m.parent_tool_use_id, (a) =>
+        sumarPasos(conLoQueDice(a, contenido), pasosDeMensaje(contenido, this.carpeta, !!a.evaluador)),
+      )
     }
     if (m.type === 'user' && m.parent_tool_use_id === null) {
       // El resultado de la herramienta: el subagente terminó (uno de fondo dice solo que arrancó y sigue).
@@ -1741,7 +1748,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
             if (m.type !== 'assistant') return []
             const contenido = (m.message as { content?: unknown } | null)?.content
             conDicho = conLoQueDice(conDicho, contenido)
-            return pasosDeMensaje(contenido, carpeta)
+            return pasosDeMensaje(contenido, carpeta, !!conDicho.evaluador)
           })
           agentes.set(idHerramienta, sumarPasos(conDicho, pasos))
         }),

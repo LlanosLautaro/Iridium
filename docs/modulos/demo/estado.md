@@ -71,8 +71,8 @@
 - [x] Que la pastilla «demo» de la tarjeta se lea entera (T-269)
 - [x] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, 1.13.0)
 - [x] La UX de las guías de cada sección desde Ajustes, con sus maquetas: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216)
-- [ ] Mirar las guías y elegir dónde van: una pestaña Guías o dentro de Capacidades (T-216, Q-521)
-- [ ] Construir las guías de cada sección, con lo que apruebes de su UX (T-216, Q-521, grande)
+- [x] Mirar las guías y elegir dónde van: una pestaña Guías en Ajustes (T-216, Q-521 A, D-364)
+- [ ] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -113,5 +113,5 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-Espera Q-521 (las guías y dónde van); con la respuesta, el diseño técnico corto y la construcción de las guías (T-216).
-**Leer antes:** `ux.md` › Las guías de cada sección (T-216, propuesta del 2026-12-16) y la respuesta de Q-521.
+Construir las ocho guías y la pestaña Ajustes › Guías (T-216, D-364): el diseño técnico corto, los criterios de aceptación, la construcción y el evaluador aparte.
+**Leer antes:** `ux.md` › Las guías de cada sección (T-216, propuesta del 2026-12-16) y `decisiones.md` › D-364.

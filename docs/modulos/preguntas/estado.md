@@ -56,7 +56,9 @@
 - [x] Lo comprobado sale de la Bandeja y del celular: quedan solo tus casillas (T-277, D-356, PR-I7)
 - [x] La maqueta del evaluador como tercer participante del chat, con su burbuja (T-277, D-358)
 - [x] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, PR-I8)
-  - [ ] Mirar si se lee como una conversación (T-277, Q-515)
+  - [x] Mirar si se lee como una conversación (T-277, Q-515: se lee; falta su burbuja como la de la IA)
+- [x] El evaluador con su burbuja como la IA: su nombre arriba, lo que dice y sus comandos debajo, con la mascota (T-281, PR-I9)
+  - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -71,7 +73,8 @@
 | PR-I4 | El evaluador aparte: otra IA comprueba antes de la prueba y la Bandeja muestra su informe (T-262, D-341) | hecho (probada en Q-494, 2026-12-13) |
 | PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | hecho (probada en Q-496, 2026-12-14) |
 | PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | hecho (mirada en Q-507, 2026-12-14) |
-| PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | en curso (comprobada por el evaluador, `evidencia/PR-I8.md`; espera Q-515) |
+| PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | hecho (comprobada por el evaluador, `evidencia/PR-I8.md`; mirada en Q-515, sigue en T-281) |
+| PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | en curso (comprobada por el evaluador, `evidencia/PR-I9.md`; espera Q-522) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
 
 ## Log de iteraciones
@@ -153,11 +156,20 @@
 - Codex no muestra subagentes todavía: «Evaluador de Codex» queda listo para cuando los muestre.
 - La versión no sube: no cierra un frente.
 
+### PR-I9 — El evaluador con su burbuja como la de la IA (2026-12-16)
+- **De dónde:** tu nota en Q-515: el recuadro único no era lo que querías; la burbuja como la de la IA, con su nombre y debajo lo que va diciendo y los comandos que usa, con la mascota por ahora (T-281).
+- **Criterios:** 1) burbuja como la de la IA, sin recuadro: perfil con el robot, «Evaluador de Claude» y lo que tardó y gastó; 2) debajo, en orden, lo que dice y sus comandos con el comando a la vista, varios seguidos plegados en «Usó N herramientas»; 3) mientras trabaja, la mascota (o la ruedita) con el comando en marcha; 4) la respuesta al pie, sin repetir su último texto; 5) igual al reabrir; 6) los demás subagentes, igual que antes; 7) se lee como lo pediste *(tu ojo)*.
+- **El motor** (`motor/sdk.ts` › `pasosDeMensaje`): del evaluador guarda también lo que dice entre sus herramientas, como un paso con `dice`, en vivo y al reabrir; no cuenta como herramienta (`pasosDeAgente`). Los demás subagentes no lo guardan. En la conversación pasa a HTML (`agenteParaVer`).
+- **El chat** (`Conversacion.tsx` › `Evaluador`): la burbuja usa las clases de la IA (`mensaje-ia`), con su perfil gris con el robot; la pieza «El evaluador en la conversación» cambió en las dos copias de `piezas.css`, y la maqueta con ella. Una conversación guardada antes queda con lo primero que dijo.
+- **Lo comprobó otra IA** (`evidencia/PR-I9.md`): 6 de 6 y el 7 para tu ojo (Q-522). No se gastó uso en ver al Claude Code de verdad: lo cubre la prueba automática.
+- **Pruebas:** `t277-evaluador-chat.test.ts` (lo que dice entre pasos, en vivo y en HTML; otro subagente no lo guarda) y `pa-subagentes.spec.ts`. `pnpm test` (2466; dos de Git fallaron por tiempo con todo a la vez y pasan solas), `pnpm typecheck` y `pnpm lint` limpios.
+- La versión no sube: no cierra un frente.
+
 ## Calidad (paso 8, 2026-12-14)
 - **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Esperar Q-515 (si el evaluador se lee como una conversación): si anda, T-277 pasa a `hecho`, PR-I8 a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
-**Leer antes:** `respuestas/Q-515.md`.
+Esperar Q-522 (el evaluador con su burbuja como la de la IA): si anda, T-281 y PR-I9 pasan a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
+**Leer antes:** `respuestas/Q-522.md` y este archivo › PR-I9.

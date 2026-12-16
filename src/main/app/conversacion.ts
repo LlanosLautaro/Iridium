@@ -1329,6 +1329,8 @@ export function agenteParaVer(a: AgenteTrabajo, html: (texto: string) => string)
   const { dice, respuesta } = a.evaluador
   return {
     ...a,
+    // Lo que dijo entre sus herramientas (T-281), en HTML como lo demás.
+    pasos: a.pasos.map((p) => (p.dice === undefined ? p : { ...p, dice: html(p.dice) })),
     evaluador: {
       ...a.evaluador,
       dice: dice === null ? null : html(dice),

@@ -722,19 +722,23 @@ a.fila, .fila.se-abre { cursor: pointer; }
 
 /* ───────── El evaluador en la conversación ─────────
    Grupo: Del dominio
-   Para qué: el evaluador aparte cuando habla en la conversación (D-358), como un tercer participante: ni a la derecha
-   con fondo (lo tuyo) ni suelto (la IA), sino a la izquierda con su línea alrededor y «Evaluador de Claude» arriba, con
-   lo que tardó y gastó a la derecha (.cuanto). Lo que dice y su respuesta (.respuesta-ev) van en la letra de la
-   conversación; sus pasos, plegados como los de la IA. No para los demás subagentes, que siguen como un bloque en el
-   proceso de la IA.
-   Estados: trabajando (la ruedita con su último paso), terminado, con lo que dice, sin él, falló o se detuvo (.estado-ev). */
-.mensaje-evaluador { align-self: flex-start; width: 92%; border: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque); padding: var(--esp-2) var(--esp-3) var(--esp-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-1); min-width: 0; overflow-wrap: anywhere; }
-.mensaje-evaluador .quien-ev { display: flex; align-items: center; gap: 6px; font-size: var(--tam-chico); color: var(--texto-2); white-space: nowrap; min-width: 0; }
-.mensaje-evaluador .quien-ev svg, .mensaje-evaluador .quien-ev .ic { width: 14px; height: 14px; flex: none; }
-.mensaje-evaluador .quien-ev .cuanto { margin-left: auto; color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; }
+   Para qué: el evaluador aparte cuando habla en la conversación (D-358, T-281), con su burbuja como la de la IA: su
+   perfil con el robot (.perfil-ev) y «Evaluador de Claude» arriba, con lo que tardó y gastó a la derecha (.cuanto), y
+   debajo, en orden, lo que va diciendo (en la letra de la conversación) y los comandos que usa, plegados como los de la
+   IA (.pasos-ev). Mientras trabaja, la mascota (o la ruedita) con el comando en marcha; al final, su respuesta
+   (.respuesta-ev). No para los demás subagentes, que siguen como un bloque en el proceso de la IA.
+   Estados: trabajando (la mascota con su comando), terminado, con lo que dice, sin él, falló o se detuvo (.estado-ev). */
+.mensaje-evaluador { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-1); min-width: 0; overflow-wrap: anywhere; }
+.mensaje-evaluador > .quien { margin-bottom: 0; white-space: nowrap; min-width: 0; }
+.mensaje-evaluador .perfil-ev { background: var(--texto-2); color: var(--fondo); }
+.mensaje-evaluador .perfil-ev svg { width: 12px; height: 12px; }
+.mensaje-evaluador > .quien .cuanto { margin-left: auto; overflow: hidden; text-overflow: ellipsis; }
+.mensaje-evaluador .pasos-ev .uno { display: flex; align-items: baseline; gap: 6px; margin: 0; min-width: 0; font-size: var(--tam-chico); color: var(--texto-3); }
+.mensaje-evaluador .ocultos { margin: 0; font-size: var(--tam-chico); color: var(--texto-3); }
 .mensaje-evaluador .respuesta-ev { margin-top: var(--esp-1); }
 .mensaje-evaluador :is(p, ul, ol, pre, table, blockquote):last-child { margin-bottom: 0; }
 .mensaje-evaluador .estado-ev { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--tam-chico); color: var(--texto-3); }
 .mensaje-evaluador[data-estado="fallo"] .estado-ev { color: var(--error); }
 .mensaje-evaluador .estado-ev svg { width: 12px; height: 12px; flex: none; }
 .mensaje-evaluador .herramientas.en-vivo > p { justify-content: flex-start; padding-left: 0; }
+.mensaje-evaluador .herramientas.en-vivo .cod { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

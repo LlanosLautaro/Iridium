@@ -11,6 +11,7 @@ import {
   cuantoDeAgente,
   esPedidoDeEvaluador,
   nombreDelEvaluador,
+  pasosDeAgente,
 } from '../src/compartido/agentes'
 import type { CambioConversacion, Entrada } from '../src/compartido/puente'
 import { agenteParaVer, Conversaciones } from '../src/main/app/conversacion'
@@ -76,12 +77,18 @@ describe('en vivo', () => {
       },
     })
     expect(primero?.evaluador?.dice).toBe('Abro la app y recorro los criterios.')
-    expect(primero?.pasos).toEqual([{ accion: 'Ejecutó', objeto: 'Correr las pruebas' }])
-    m({
+    // Lo que dice entre sus herramientas va en orden, como un paso más (T-281); no cuenta como herramienta.
+    expect(primero?.pasos).toEqual([
+      { accion: '', objeto: null, dice: 'Abro la app y recorro los criterios.' },
+      { accion: 'Ejecutó', objeto: 'Correr las pruebas' },
+    ])
+    if (primero) expect(pasosDeAgente(primero)).toBe(1)
+    const [segundo] = m({
       type: 'assistant',
       parent_tool_use_id: 'toolu_1',
       message: { content: [{ type: 'text', text: 'Ahora el criterio 2.' }] },
     })
+    expect(segundo?.pasos.at(-1)).toEqual({ accion: '', objeto: null, dice: 'Ahora el criterio 2.' })
     const [fin] = m({
       type: 'user',
       parent_tool_use_id: null,
@@ -117,6 +124,24 @@ describe('en vivo', () => {
       tool_use_result: { status: 'completed', content: [{ type: 'text', text: 'Todo' }], totalTokens: 10 },
     } as unknown as SDKMessage)
     expect(fin).not.toHaveProperty('evaluador')
+  })
+
+  it('otro subagente no guarda lo que dice entre sus herramientas', () => {
+    const v = new AgentesEnVivo(carpeta)
+    const [lanzado] = mensajesDeIa([lanzar('Mirá docs/')], carpeta, 1)
+    if (lanzado?.tipo !== 'herramienta' || !lanzado.agente) throw new Error('sin agente')
+    v.lanzado(lanzado.agente)
+    const [a] = v.mensaje({
+      type: 'assistant',
+      parent_tool_use_id: 'toolu_1',
+      message: {
+        content: [
+          { type: 'text', text: 'Busco.' },
+          { type: 'tool_use', id: 'a', name: 'Bash', input: { description: 'Buscar' } },
+        ],
+      },
+    } as unknown as SDKMessage)
+    expect(a?.pasos).toEqual([{ accion: 'Ejecutó', objeto: 'Buscar' }])
   })
 })
 
@@ -155,12 +180,24 @@ describe('al reabrir una conversación', () => {
 
   it('lo que dijo va en HTML, como el texto de la IA; otro subagente queda igual', () => {
     const html = (t: string) => `<p>${t}</p>`
-    const a = { id: 'x', evaluador: { de: 'Claude', dice: 'Abro', respuesta: 'Andan' } } as AgenteTrabajo
-    expect(agenteParaVer(a, html).evaluador).toEqual({
+    const a = {
+      id: 'x',
+      pasos: [
+        { accion: '', objeto: null, dice: 'Abro' },
+        { accion: 'Leyó', objeto: 'a.md' },
+      ],
+      evaluador: { de: 'Claude', dice: 'Abro', respuesta: 'Andan' },
+    } as AgenteTrabajo
+    const visto = agenteParaVer(a, html)
+    expect(visto.evaluador).toEqual({
       de: 'Claude',
       dice: '<p>Abro</p>',
       respuesta: '<p>Andan</p>',
     })
+    expect(visto.pasos).toEqual([
+      { accion: '', objeto: null, dice: '<p>Abro</p>' },
+      { accion: 'Leyó', objeto: 'a.md' },
+    ])
     const otro = { id: 'y' } as AgenteTrabajo
     expect(agenteParaVer(otro, html)).toBe(otro)
   })

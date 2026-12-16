@@ -73,7 +73,8 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Probar leer otra conversación mientras la IA trabaja (Q-501; anduvo el 2026-12-15)
 - [x] Leer otra conversación mientras la IA espera algo de fondo (T-272)
 - [x] La cuenta de tokens del turno a la vista mientras la IA trabaja (T-270, R-205)
-- [ ] Mirar la cuenta de tokens mientras la IA trabaja (Q-506, chico)
+- [x] Mirar la cuenta de tokens mientras la IA trabaja (Q-506: anda)
+  - [ ] El desglose de tokens también mientras la IA trabaja (T-280, chico, sola)
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
@@ -202,5 +203,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
   - [ ] Mandá un mensaje en una conversación: con la IA trabajando, se nota que la cuenta del pie aparece y sube sin esperar a que termine
 
 ## Próximo paso
-Espera tu ojo: la cuenta de tokens mientras la IA trabaja (Q-506). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `respuestas/Q-506.md` cuando llegue.
+La cuenta de tokens en vivo anda (Q-506); sigue su desglose mientras la IA trabaja (T-280, va solo). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `trabajo.md` › T-280 y T-270.

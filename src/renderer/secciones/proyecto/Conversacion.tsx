@@ -36,7 +36,7 @@ import {
   lineaDeAgente,
   nombreDeAgente,
   nombreDelEvaluador,
-  pasosDeAgente,
+  type PasoAgente,
 } from '../../../compartido/agentes'
 import { type Cita, type EtiquetaCita, leerCitas, mensajeConCitas } from '../../../compartido/citas'
 import {
@@ -237,79 +237,141 @@ type ConEvaluador = Extract<Entrada, { tipo: 'herramienta' }> & {
 
 const esEvaluador = (e: Entrada): e is ConEvaluador => e.tipo === 'herramienta' && !!e.agente?.evaluador
 
+/** Lo que hizo el evaluador, en orden (T-281): lo que dijo y, entre medio, sus herramientas seguidas juntas. */
+type ParteEvaluador = { tipo: 'dice'; html: string } | { tipo: 'pasos'; lista: PasoAgente[] }
+
+function partesDelEvaluador(pasos: readonly PasoAgente[]): ParteEvaluador[] {
+  const partes: ParteEvaluador[] = []
+  for (const p of pasos) {
+    if (p.dice !== undefined) {
+      partes.push({ tipo: 'dice', html: p.dice })
+      continue
+    }
+    const ultima = partes.at(-1)
+    if (ultima?.tipo === 'pasos') ultima.lista.push(p)
+    else partes.push({ tipo: 'pasos', lista: [p] })
+  }
+  return partes
+}
+
+/** Sus herramientas ya hechas, plegadas como las de la IA: una sola se lee entera, varias en «Usó N herramientas». */
+function PasosEvaluador({ lista }: { lista: PasoAgente[] }) {
+  const [abierta, setAbierta] = useState(false)
+  const [uno] = lista
+  if (lista.length === 1 && uno)
+    return (
+      <div className="herramientas pasos-ev">
+        <p className="uno">
+          <span className="accion">{uno.accion}</span>
+          {uno.objeto && <span className="cod">{uno.objeto}</span>}
+        </p>
+      </div>
+    )
+  return (
+    <div className="herramientas pasos-ev" data-abierta={abierta || undefined}>
+      <button type="button" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
+        <Icono nombre="chev" />
+        Usó {plural(lista.length, 'herramienta', 'herramientas')}
+      </button>
+      {abierta && (
+        <ul>
+          {lista.map((p, i) => (
+            // Los pasos no cambian de lugar: solo se suman al final.
+            // biome-ignore lint/suspicious/noArrayIndexKey: ver arriba.
+            <li key={i}>
+              <span className="accion">{p.accion}</span>
+              {p.objeto && <span className="cod">{p.objeto}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
 /**
- * El evaluador aparte en la conversación (D-358): un tercer participante, a la izquierda con su línea alrededor y su
- * nombre arriba, con cuánto tardó y gastó. Lo que dice y su respuesta, en la letra de la conversación; sus pasos,
- * plegados como los de la IA; mientras trabaja, la ruedita con su último paso.
+ * El evaluador aparte en la conversación (D-358, T-281): habla con su burbuja como la de la IA. Arriba su perfil y su
+ * nombre, con cuánto tardó y gastó; debajo, en orden, lo que va diciendo y los comandos que usa. Mientras trabaja, la
+ * mascota elegida (o la ruedita) con el comando en marcha; al terminar, su respuesta.
  */
 function Evaluador({ h }: { h: ConEvaluador }) {
-  const [abierta, setAbierta] = useState(false)
+  const mascota = useMascotaElegida()
   const a = h.agente
   const ev = a.evaluador
   const nombre = nombreDelEvaluador(ev)
   const cuanto = cuantoDeAgente(a)
-  const n = pasosDeAgente(a)
   const trabajando = a.estado === 'trabajando'
-  const ultimo = trabajando ? a.pasos.at(-1) : undefined
+  // Una conversación guardada antes de T-281 no tiene lo que dijo entre pasos: queda lo primero que dijo.
+  const conTexto = a.pasos.some((p) => p.dice !== undefined)
+  let pasos = a.pasos
+  if (!trabajando && ev.respuesta) {
+    // Lo que dijo después de su última herramienta es su respuesta, que va abajo entera: no se repite.
+    const ultima = pasos.findLastIndex((p) => p.dice === undefined)
+    pasos = pasos.slice(0, ultima + 1)
+  }
+  const partes = partesDelEvaluador(pasos)
+  const ultima = partes.at(-1)
+  const enMarcha = trabajando && ultima?.tipo === 'pasos' ? ultima.lista.at(-1) : undefined
+  const animacion: Animacion = enMarcha ? 'probando' : 'pensando'
   return (
-    <section className="turno mensaje-evaluador" aria-label={nombre} data-estado={a.estado ?? undefined}>
-      <div className="quien-ev">
-        <Icono nombre="robot" />
-        <span className="nombre">{nombre}</span>
+    <section
+      className="turno ia mensaje-ia mensaje-evaluador"
+      aria-label={nombre}
+      data-estado={a.estado ?? undefined}
+    >
+      <div className="quien">
+        <span className="perfil perfil-ev" aria-hidden="true">
+          <Icono nombre="robot" />
+        </span>
+        <span className="nombre" title={nombre}>
+          {nombre}
+        </span>
         {cuanto && <span className="cuanto">{cuanto}</span>}
       </div>
-      {ev.dice && (
+      {!conTexto && ev.dice && (
         <div
           className="texto-doc conversacion nota-ia"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
           dangerouslySetInnerHTML={{ __html: ev.dice }}
         />
       )}
-      {trabajando ? (
+      {a.pasosOcultos ? (
+        <p className="ocultos">{plural(a.pasosOcultos, 'paso antes', 'pasos antes')}</p>
+      ) : null}
+      {partes.map((p, i) => {
+        if (p.tipo === 'dice')
+          return (
+            <div
+              // biome-ignore lint/suspicious/noArrayIndexKey: las partes solo se suman al final.
+              key={i}
+              className="texto-doc conversacion nota-ia"
+              // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
+              dangerouslySetInnerHTML={{ __html: p.html }}
+            />
+          )
+        // El grupo en marcha deja afuera su último comando: va en la línea en vivo de abajo.
+        const lista = enMarcha && i === partes.length - 1 ? p.lista.slice(0, -1) : p.lista
+        // biome-ignore lint/suspicious/noArrayIndexKey: las partes solo se suman al final.
+        return lista.length > 0 ? <PasosEvaluador key={i} lista={lista} /> : null
+      })}
+      {trabajando && (
         <div className="herramientas en-vivo" role="status">
-          <p>
-            <Icono nombre="sync" gira />
-            {ultimo ? (
+          <p className={mascota ? 'linea-mascota' : undefined}>
+            {mascota ? <Mascota mascota={mascota} animacion={animacion} /> : <Icono nombre="sync" gira />}
+            {enMarcha ? (
               <>
-                <span className="que">{ultimo.accion}</span>
-                {ultimo.objeto && <span className="cod">{ultimo.objeto}</span>}
+                <span className="que">{enMarcha.accion}</span>
+                {enMarcha.objeto && <span className="cod">{enMarcha.objeto}</span>}
               </>
             ) : (
-              'Trabajando'
+              <span className="que">Pensando</span>
             )}
           </p>
         </div>
-      ) : (
-        n > 0 && (
-          <div className="herramientas" data-abierta={abierta || undefined}>
-            <button
-              type="button"
-              aria-expanded={a.pasos.length > 0 ? abierta : undefined}
-              disabled={a.pasos.length === 0}
-              onClick={() => setAbierta(!abierta)}
-            >
-              <Icono nombre="chev" />
-              Usó {plural(n, 'herramienta', 'herramientas')}
-            </button>
-            {abierta && (
-              <ul>
-                {a.pasosOcultos ? <li className="ocultos">{a.pasosOcultos} pasos antes</li> : null}
-                {a.pasos.map((p, i) => (
-                  // Los pasos no cambian de lugar: solo se suman al final (los más viejos se descartan de a uno).
-                  // biome-ignore lint/suspicious/noArrayIndexKey: ver arriba.
-                  <li key={(a.pasosOcultos ?? 0) + i}>
-                    <span className="accion">{p.accion}</span>
-                    {p.objeto && <span className="cod">{p.objeto}</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )
       )}
       {ev.respuesta && (
         <div
-          className="texto-doc conversacion respuesta-ev"
+          className="texto-doc conversacion respuesta-ia respuesta-ev"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: lo arma markdown-it en el proceso principal, sin HTML crudo.
           dangerouslySetInnerHTML={{ __html: ev.respuesta }}
         />

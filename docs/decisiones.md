@@ -282,6 +282,8 @@
 | D-358 | 2026-12-15 | Preguntas | 10 | El evaluador habla en el chat con su propia burbuja, como un tercer participante | vigente |
 | D-359 | 2026-12-15 | Android | AN-I7 (T-274) | En el celular, una maqueta se mira como imagen que dibuja la PC | vigente |
 | D-360 | 2026-12-16 | Android | AN-I3 (T-14) | Los avisos al celular llegan por la app de Iridium, sin ntfy | vigente |
+| D-363 | 2026-12-16 | Diseño | 10 | Elegir entre tres opciones de una pantalla en Diseño, sin direcciones de a tres ni perillas | vigente |
+| D-364 | 2026-12-16 | Demo | 10 | Las guías de cada sección van en una pestaña Guías de Ajustes, con la demo arriba | vigente |
 
 ---
 
@@ -6270,3 +6272,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** No hace falta un comando para algo que se pide con palabras.
 
 **Consecuencias:** T-120 y T-133 pasan a `descartado`; los dos pasos de /consulta de la ruta de Paridad, a `[-]`. D-280 queda sin efecto en lo de /consulta.
+
+## D-363 — Elegir entre tres opciones de una pantalla en Diseño, sin direcciones de a tres ni perillas
+
+- **Fecha:** 2026-12-16
+- **Ámbito:** Diseño
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-520: hasta dónde llega la propuesta de T-261 (`modulos/diseno/opciones.md`), que toma de impeccable traer varias opciones distintas a la vez para elegir mirándolas.
+
+**Opciones consideradas:**
+1. A) Tres opciones de una pantalla, con Otras tres, Más como esta y Mezclar dos: lo central de impeccable, una iteración grande
+2. B) Lo de A y además las direcciones de a tres: un poco más grande
+3. C) Lo de B y además perillas por opción: dos iteraciones y maquetas armadas para moverse
+
+**Decisión:** A: en lugar de una versión por pedido, la IA trae tres opciones de una pantalla a la vez, cada una apostando por algo distinto, que se miran del mismo tamaño, con Otras tres, Más como esta y Mezclar dos. Las direcciones siguen de a una y sin perillas.
+
+**Motivo:** Es lo central de impeccable y usa lo que ya hay (las versiones de una maqueta y el pedido citado en la conversación, D-196).
+
+**Consecuencias:** Una iteración grande del frente Diseño (T-261). Si después hace falta, las direcciones de a tres y las perillas se suman encima sin rehacer esto.
+
+## D-364 — Las guías de cada sección van en una pestaña Guías de Ajustes, con la demo arriba
+
+- **Fecha:** 2026-12-16
+- **Ámbito:** Demo
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-521: cómo son las ocho guías cortas (T-216, `modulos/demo/ux.md` › Las guías de cada sección) y dónde se lanzan.
+
+**Opciones consideradas:**
+1. A) Pestaña Guías en Ajustes: Capacidades queda para lo que la IA puede hacer y todo lo que enseña está junto
+2. B) Dentro de Capacidades, debajo de la demo: sin pestaña nueva, Capacidades se alarga
+
+**Decisión:** A: las ocho guías como están en la propuesta (sin IA ni gasto, sobre un proyecto del usuario, de uno a cuatro globos), en una pestaña nueva Ajustes › Guías; la fila Demo sale de Capacidades y pasa arriba de esa lista; una sección vacía tiene una guía de un globo; sin botón de ayuda en cada sección.
+
+**Motivo:** Capacidades queda para lo que la IA puede hacer y todo lo que enseña está en un solo lugar.
+
+**Consecuencias:** Se construyen las guías y la pestaña (grande, frente Demo). La prueba de la demo que mira Capacidades › Demo se mueve a Guías.

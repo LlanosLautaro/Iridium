@@ -50,7 +50,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Una papelera para las maquetas que no se usan, que se vacía al mes (T-260, D-343)
   - [x] Lo que va solo a la papelera: versiones y direcciones sin abrir en 30 días (T-260, D-353)
 - [x] Proponer cómo elegir entre opciones creativas lado a lado, como impeccable, con su maqueta (T-261)
-- [ ] Construir elegir entre tres opciones lado a lado, con lo que apruebes de la propuesta (T-261, Q-520, grande)
+- [ ] Construir elegir entre tres opciones lado a lado: Otras tres, Más como esta y Mezclar dos (T-261, D-363, grande, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -495,5 +495,5 @@ El orden es el de Q-151 (D-106). El detalle de cada una, en `diseno-tecnico.md` 
 - **Queda para después:** medir con las 30 maquetas de Iridium que la primera fila aparezca en menos de un segundo (`diseno-tecnico.md` › Riesgos) va con DI-I2, cuando existan.
 
 ## Próximo paso
-Construir elegir entre tres opciones lado a lado con lo que apruebes en Q-520 (A, B o C): antes, los criterios de aceptación; al cerrar, el evaluador aparte.
-**Leer antes:** `respuestas/Q-520.md`, `modulos/diseno/opciones.md` y `diseno-tecnico.md` › Los pedidos a la IA y › Lo que Iridium escribe en `docs/diseno/` (DI-I4).
+Construir elegir entre tres opciones lado a lado, como elegiste en Q-520 (A, D-363): antes, los criterios de aceptación; al cerrar, el evaluador aparte.
+**Leer antes:** `decisiones.md` › D-363, `modulos/diseno/opciones.md` y `diseno-tecnico.md` › Los pedidos a la IA y › Lo que Iridium escribe en `docs/diseno/` (DI-I4).

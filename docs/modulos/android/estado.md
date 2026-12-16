@@ -78,10 +78,10 @@
 - [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
 - [x] La maqueta de una barra abajo dentro de un proyecto: Pendientes, Chat, Ideas y Diseño (T-274, `diseno/pantallas/movil-proyecto.html`)
 - [x] Construir la barra de abajo de un proyecto (T-274, AN-I7)
-- [ ] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516)
+- [x] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516: todo bien)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
 - [x] Avisos al celular por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (AN-I3, D-360)
-- [ ] Probar en tu celular los avisos con la app cerrada (T-14, Q-518)
+- [x] Probar en tu celular los avisos con la app cerrada (T-14, Q-518: todo bien)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
@@ -100,11 +100,11 @@
 |---|---|---|
 | AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | hecha (por la Wi-Fi de la casa, D-297; probada en Q-437) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | hecha (D-301; probada en Q-439) |
-| AN-I3 | Los avisos por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (T-14, D-360) | en curso (comprobada por otra IA; espera tu prueba en el celular, Q-518) |
+| AN-I3 | Los avisos por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (T-14, D-360) | hecho (comprobada por otra IA; probada en Q-518, todo bien) |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
-| AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | en curso (comprobada por otra IA; espera tu prueba en el celular, Q-516) |
+| AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | hecho (comprobada por otra IA; probada en Q-516, todo bien) |
 
 ## Log de iteraciones
 ### AN-I3, los avisos al celular — 2026-12-16 (avance solo, T-14, D-360)
@@ -247,5 +247,5 @@
 (ninguna)
 
 ## Próximo paso
-Tus pruebas en el celular: los avisos (Q-518, AN-I3) y la barra de abajo de un proyecto (Q-516, T-274). Después, Tailscale (T-207) cuando quieras usarlo fuera de casa.
-**Leer antes:** `docs/respuestas/Q-518.md` y `docs/respuestas/Q-516.md` cuando lleguen, y este archivo › AN-I3.
+Los avisos (AN-I3) y la barra de abajo (AN-I7) andan en tu celular (Q-518, Q-516). Sigue compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
+**Leer antes:** `trabajo.md` › T-9 y T-8.

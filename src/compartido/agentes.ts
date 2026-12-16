@@ -4,6 +4,11 @@
 export interface PasoAgente {
   accion: string
   objeto: string | null
+  /**
+   * Lo que dijo entre sus herramientas, en lugar de una herramienta (T-281): solo el evaluador, que habla en la
+   * conversación como la IA. En el motor, en Markdown; en una entrada de la conversación, ya en HTML seguro.
+   */
+  dice?: string
 }
 
 /**
@@ -98,7 +103,7 @@ export function tokensCortos(n: number): string {
 
 /** Cuántos pasos dio: lo que dice Claude Code o, si no lo dijo, los que vio Iridium. */
 export function pasosDeAgente(a: AgenteTrabajo): number {
-  return a.usos ?? a.pasos.length + (a.pasosOcultos ?? 0)
+  return a.usos ?? a.pasos.filter((p) => p.dice === undefined).length + (a.pasosOcultos ?? 0)
 }
 
 /**

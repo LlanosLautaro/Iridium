@@ -67,9 +67,10 @@ Evaluada el 2026-11-25: usar Dispatch (mandarle tareas a Claude desde el celular
 Usar Dispatch en vez de construir algo propio para eso.
 
 ## T-14 — Puente: avisos y descargas de APK
-Estado: en curso · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
+Estado: hecho · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: avisar con ntfy cuando se arma un APK y publicarlo en un lugar fijo para que Obtainium lo actualice en el celular. Mediano, del Puente (T-8), y se apoya en Abrir, que ya arma las apps solas. No va directo: necesita una app Android tuya que se arme y tu celular para probarlo.
 Evaluada de nuevo el 2026-12-15: los APK ya llegan por Apps de la app del celular (D-333); queda avisar de una pregunta que frena, un paso terminado o un APK listo. Mediano; por dónde llegan los avisos se decide en Q-517 y después va sola.
+Hecho el 2026-12-16: los avisos llegan por la app de Iridium con la app cerrada y la pantalla apagada, con el aviso fijo y sin gastar batería de más (AN-I3, probado en Q-518).
 Decidido en Q-517 (D-360): los avisos los da la app de Iridium del celular, que escucha a la PC en segundo plano con un aviso fijo de Android; sin ntfy. Avisa una pregunta que frena, un paso terminado y un APK listo.
 
 ## T-15 — Puente: «Recibir por enlace» de LocalSend
@@ -1134,6 +1135,7 @@ Hecho el 2026-12-06: al anotar un enlace en el campo de arriba, Iridium trae la 
 ## T-216 — Guías de cada sección desde Ajustes
 Estado: en curso · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
 El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
+Decidido el 2026-12-16 (Q-521, D-364): las ocho guías como en `modulos/demo/ux.md` › Las guías de cada sección, en una pestaña Ajustes › Guías con la demo arriba.
 
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
 Estado: hecho · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
@@ -1349,6 +1351,7 @@ Hecho el 2026-12-15: lo que Diseño saca queda un mes en «Papelera · N», de d
 ## T-261 — Elegir entre opciones creativas en Diseño
 Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
+Decidido el 2026-12-16 (Q-520, D-363): tres opciones de una pantalla, con Otras tres, Más como esta y Mezclar dos; las direcciones siguen de a una y sin perillas.
 
 ## T-262 — El evaluador aparte antes de tu Bandeja
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
@@ -1408,8 +1411,9 @@ Estado: pendiente · Frente: Mascotas · Fecha: 2026-12-14 · Origen: Q-500
 Pediste en Q-500 que, después de la primera versión con las cuatro provisorias, el diseño cuidado de las mascotas vaya como un frente aparte, quizás con algo tipo Live2D (todavía no lo sabes). Al llegar: investigar las técnicas (Live2D, Rive, Lottie, SVG cuidado) que corran en la PC y proponerlas con opciones.
 
 ## T-274 — Una barra de abajo dentro de un proyecto
-Estado: en curso · Frente: Android · Fecha: 2026-12-15 · Origen: Q-505
+Estado: hecho · Frente: Android · Fecha: 2026-12-15 · Origen: Q-505
 Tu nota en Q-505: la disposición de la conversación no convence. Al entrar en un proyecto, una barra abajo como la de la lista de proyectos (Ideas, Bandeja…), con sus secciones: Pendientes, Chat, Ideas y Diseño. Primero la maqueta, después construirla.
+Hecho el 2026-12-16: al entrar en un proyecto, la barra de abajo con Pendientes, Chat, Ideas y Diseño, y las maquetas se acercan con dos dedos (AN-I7, probado en Q-516).
 
 ## T-275 — El instalador se traba al cerrar Iridium
 Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1 no entró · Tamaño: chico
@@ -1420,12 +1424,13 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
 Evaluada el 2026-12-15: es una lectura, no un cambio: mirar la noticia de OpenAI y dejar una nota en `research/` con qué es (uso de la PC continuo, sin captura → acción), qué modelos lo traen, cuánto costaría hacerlo con Claude o Codex en Iridium y qué cambiaría en Iridium si se vuelve lo normal; sin tocar la app. Chica, del Núcleo, va sola; lo que proponga para Iridium, como idea nueva para que la apruebes.
 
 ## T-277 — Lo comprobado por el evaluador, fuera de la Bandeja
-Estado: en curso · Frente: Preguntas · Fecha: 2026-12-15 · Origen: R-210
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-15 · Origen: R-210
 Tu R-210: lo que el evaluador comprobó pasa a ser trabajo interno y no se muestra en la pregunta de la Bandeja (queda solo lo tuyo); en cambio, lo que el evaluador hace se ve en el chat del proyecto mientras trabaja, como la otra IA, sin cambiar cómo trabaja ni lo que gasta. Cambia lo que se ve de D-341 (PR-I4); toca también el frente Agentes.
 Evaluada el 2026-12-15: son dos partes. (1) El chat: ya muestra al evaluador como «Le pidió a un agente» con sus pasos, tiempo y tokens (T-156); falta lo que dice (su texto entre pasos) y su respuesta final, y nombrarlo «El evaluador». No cambia cómo trabaja ni lo que gasta: Iridium solo lee los mensajes que Claude Code ya manda; con Codex sin otro agente la recorrida ya se ve, porque la hace la misma IA. Mediano, sola. (2) La Bandeja y el celular dejan de mostrar el informe (criterios y capturas) y quedan tus casillas; el informe sigue en `docs/evidencia/` para la segunda medición (D-354). Chico a mediano, con el framework (`referencias/evaluador.md` y lo que dice el SKILL) en el mismo cambio; espera Q-513 (si queda una línea o nada).
 Decidido el 2026-12-15: en la Bandeja, nada (Q-513, D-356); en el chat, el evaluador con su propia burbuja, «Evaluador de Claude» o «de Codex» (D-358).
 La Bandeja y el celular, hechos el 2026-12-15 (PR-I7): la prueba muestra solo tus casillas. Falta el chat: su maqueta, hecha el 2026-12-15 (`diseno/pantallas/conversacion-evaluador.html`).
 El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro; falta que lo mires (Q-515).
+Hecho el 2026-12-16: la Bandeja muestra solo tus casillas y el evaluador habla en el chat (Q-515). Lo que querías del chat, su burbuja como la de la IA con su nombre, lo que dice y sus comandos, sigue en T-281.
 
 ## T-278 — este informe elaboró una IA de otro proyecto, el de "MI PC"
 Estado: nueva · Idea: usuario · Fecha: 2026-12-15
@@ -1434,3 +1439,12 @@ Estado: nueva · Idea: usuario · Fecha: 2026-12-15
 Estado: hecho · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
 La segunda medición (`research/costo-de-contexto.md` › Segunda medición) mostró que el arranque de cada chat volvió a crecer un 18 % porque `estado.md` se alarga: «En qué estamos ahora» con un renglón «Antes:» de decenas de cosas. El control avisa cuando esa sección pasa de cinco renglones o de unos 2500 caracteres, y el framework lo dice; en el mismo cambio, su lector, su prueba y la novedad del framework (D-086).
 Hecho el 2026-12-16: el control avisa en el `estado.md` general (regla `presente`, con su prueba en `tests/or1-control.test.ts`); `SKILL.md`, la plantilla y la novedad «En qué estamos ahora» corto se marca lo dicen. El de este proyecto quedó en cinco renglones y unos 1600 caracteres; lo anterior pasó a `10-operacion.md` › Lo hecho, resumido.
+
+## T-280 — El desglose de tokens mientras la IA trabaja
+Estado: pendiente · Frente: Paridad · Fecha: 2026-12-16 · Origen: Q-506
+Tu nota en Q-506: la cuenta del pie sube en vivo y anda; «estaría cool sumar el desglose, si es posible». Hoy el detalle (entrada, salida, caché) se ve recién al final del turno: mostrarlo también mientras sube, si el motor lo da con cada respuesta (Claude y Codex).
+
+## T-281 — El evaluador con su burbuja como la IA
+Estado: en curso · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515
+Tu nota en Q-515: hoy el evaluador aparece en un recuadro único. Lo que querías: que tenga su burbuja como la IA principal, con su nombre arriba y debajo, en vivo, lo que va diciendo y los comandos que usa (sus pasos, como los de la IA). Por ahora reutiliza la mascota. Sigue a R-210 y D-358.
+Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q-522).

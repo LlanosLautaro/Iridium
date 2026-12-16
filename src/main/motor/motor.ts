@@ -691,6 +691,16 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                 cuando: Date.now(),
               }),
             () => emitir(lanzado),
+            // Lo que dice entre sus herramientas va como un paso más (T-281), como lo guarda el motor de verdad.
+            () =>
+              avisar(
+                {},
+                {
+                  accion: '',
+                  objeto: null,
+                  dice: 'Abro la app con el motor falso y recorro la galería con los criterios.',
+                },
+              ),
             () =>
               avisar(
                 {
@@ -702,6 +712,15 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
                   }),
                 },
                 { accion: 'Ejecutó', objeto: 'pnpm e2e galeria.spec.ts' },
+              ),
+            () =>
+              avisar(
+                {},
+                {
+                  accion: '',
+                  objeto: null,
+                  dice: 'Arrastrar anda. Con el teclado no se mueve: lo anoto y escribo el informe.',
+                },
               ),
             () =>
               avisar(
