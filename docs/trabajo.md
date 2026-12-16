@@ -1411,8 +1411,9 @@ Tu nota en Q-505: la disposición de la conversación no convence. Al entrar en 
 Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1 no entró · Tamaño: chico
 El 2026-12-09 y el 2026-12-14, las dos veces después de «Cerrar cuando termine», el instalador silencioso siguió 15 minutos sin terminar, sin nada colgado de él ni corriendo desde la carpeta de Iridium; la versión entró después con Actualizar. Desde 1.14.3 el registro de la ventanita anota las ventanas del instalador («ventanas: …») cuando tarda: con la próxima vez que pase se ve si espera un cartel (electron-builder tiene dos sin respuesta automática: «uninstallFailed» y «decompressionFailed») y se arregla la causa.
 
-## T-276 — OpenAi acaba de alñnzar skye dive que creo que es una herramienta que se complementa mucho con su nuevo modelo, para uso de la computadora en tiempo real, sin necesidad de pasos captura -> accion, sino de continuo como haría un ser humano, no digo que hagamos eso, porque creo que va de la mano con que esa IA parece ser nativamente compatible con ese tipo de trabaaos mientras que para modelos como opus 5.5 eso sería un deborador de tokens masivo seguramente, así que creería que está bueno tener eso anotado commo idea, porque de cara a aun futuro seguramente más modelos sean así, como lo fue el razonamiento en su momento o la vision nativa también, en algun momento tendremos que o replantearnos el sentido de iridium o cambiar el rumbo de lo que ya es, pero no por ahora, solo deja anotado todo esto y echale un ojo a esa noticia de openAi
-Estado: nueva · Idea: usuario · Fecha: 2026-12-15
+## T-276 — Skye Dive de OpenAI: la IA que usa la PC en continuo
+Estado: nueva · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
+Evaluada el 2026-12-15: es una lectura, no un cambio: mirar la noticia de OpenAI y dejar una nota en `research/` con qué es (uso de la PC continuo, sin captura → acción), qué modelos lo traen, cuánto costaría hacerlo con Claude o Codex en Iridium y qué cambiaría en Iridium si se vuelve lo normal; sin tocar la app. Chica, del Núcleo, va sola; lo que proponga para Iridium, como idea nueva para que la apruebes.
 
 ## T-277 — Lo comprobado por el evaluador, fuera de la Bandeja
 Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-15 · Origen: R-210

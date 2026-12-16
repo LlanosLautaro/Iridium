@@ -43,7 +43,7 @@ Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
 - [x] La mascota en el turno y elegirla en Ajustes › Apariencia › Mascota, con las cuatro de Iridium (MS-I1, T-239)
 - [x] Crear la mía: su carpeta y su conversación, la vista previa de las diez, Usar esta mascota, Editar con la IA y Borrar (MS-I2, T-239)
 - [x] Mirar la mascota en el chat (Q-508; anduvo el 2026-12-15, y al doble de tamaño desde R-211)
-- [ ] Crear la tuya con la IA (Q-511)
+- [ ] Crear la tuya con la IA (Q-511, chico)
 - [ ] La calidad del frente y cerrarlo (T-239, mediano, depende; con tu Q-511)
 - [ ] El diseño prolijo de las mascotas de Iridium, quizás tipo Live2D (T-273, grande, depende; después de la primera versión)
 
