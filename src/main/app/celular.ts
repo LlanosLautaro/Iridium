@@ -2,7 +2,9 @@
 // pantalla de la PC. Sin rutas: cada proyecto va con su identificador (`idDeProyecto`).
 import type {
   AnteriorCelular,
+  AppCelular,
   AppDeProyecto,
+  AvisoCelular,
   BorradorCelular,
   CitadoCelular,
   ConversacionCelular,
@@ -109,6 +111,85 @@ export function avanzoEn(ruta: string, a: AvanceParaCelular): PasoAvanzado[] {
       }
     })
   return [...enCurso, ...hechos]
+}
+
+/** Cuánto tiempo atrás se mira lo que terminó el avance solo, para avisarlo (AN-I3). */
+export const AVISOS_PASOS_MS = 24 * 60 * 60 * 1000
+
+/** Lo que le hace falta a `avisosCelular`: lo mismo que ya usa la pantalla. */
+export interface ParaAvisos {
+  lista: ListaProyectos
+  /** Las preguntas de los proyectos que tienen alguna que frena, por su ruta. */
+  preguntas: ReadonlyMap<string, PendientesProyecto>
+  avance: AvanceParaCelular
+  /** Las apps de Android de tus proyectos, con su último APK. */
+  apps: readonly AppDeProyecto[]
+  /** La versión de la app del celular que tiene la PC (AN-I4) y la que tiene instalada el celular, si la dijo. */
+  appIridium: AppCelular | null
+  instalada: number | null
+}
+
+/**
+ * Los avisos para el celular (AN-I3, D-360): una pregunta que frena y nadie contestó, un paso del avance solo que
+ * terminó o se cortó en el último día, y un APK listo (el de un proyecto, o una versión de la app más nueva que la
+ * instalada). El celular avisa una vez cada `id`: la primera vez que los ve todos juntos no avisa ninguno.
+ */
+export function avisosCelular(d: ParaAvisos): AvisoCelular[] {
+  const tarjetas = d.lista.tipo === 'lista' ? d.lista.proyectos.filter((t) => !t.archivado) : []
+  const avisos: AvisoCelular[] = []
+  for (const t of tarjetas) {
+    const p = d.preguntas.get(t.ruta)
+    if (p?.tipo !== 'ok') continue
+    const id = idDeProyecto(t.ruta)
+    for (const q of p.pendientes.filter(seMuestra))
+      if (q.frena && q.estado !== 'respondida')
+        avisos.push({
+          id: `pregunta:${id}:${q.codigo}`,
+          tipo: 'pregunta',
+          titulo: `${t.nombre} te espera`,
+          texto: `${q.codigo} — ${q.pregunta}`,
+          abre: { tipo: 'pregunta', proyecto: id, codigo: q.codigo },
+        })
+  }
+  const deLaLista = new Set(tarjetas.map((t) => t.ruta))
+  const desde = d.avance.ahora - AVISOS_PASOS_MS
+  for (const r of d.avance.renglones) {
+    const pr = r.proyecto
+    if (r.resultado !== 'arranco' || !pr || r.agotado || r.cuando < desde || !deLaLista.has(pr.ruta)) continue
+    if (pr.estado === 'trabajando') continue
+    const id = idDeProyecto(pr.ruta)
+    const paso = r.avance?.texto.trim() || TEXTO_RESPUESTAS
+    const termino = pr.estado === 'terminada'
+    const dejo =
+      termino && pr.preguntas > 0
+        ? ` · te dejó ${pr.preguntas} ${pr.preguntas === 1 ? 'pregunta' : 'preguntas'}`
+        : ''
+    avisos.push({
+      id: `paso:${id}:${r.cuando}`,
+      tipo: 'paso',
+      titulo: `${pr.nombre} avanzó solo`,
+      texto: `${termino ? 'Terminó' : 'Se cortó'}: ${paso}${dejo}`,
+      abre: { tipo: 'proyecto', proyecto: id },
+    })
+  }
+  for (const a of d.apps)
+    avisos.push({
+      id: `apk:${a.id}:${a.codigo}`,
+      tipo: 'apk',
+      titulo: `${a.nombre} ${a.version}, lista`,
+      texto: 'Tócalo para instalarla desde Apps.',
+      abre: { tipo: 'apps' },
+    })
+  const app = d.appIridium
+  if (app && d.instalada !== null && app.codigo > d.instalada)
+    avisos.push({
+      id: `app:${app.codigo}`,
+      tipo: 'apk',
+      titulo: `Iridium ${app.version}, lista`,
+      texto: 'Tócalo para actualizar la app.',
+      abre: { tipo: 'proyectos' },
+    })
+  return avisos
 }
 
 /**

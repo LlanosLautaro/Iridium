@@ -68,3 +68,7 @@ export async function guardarBorrador(pregunta: string, b: BorradorCelular | nul
 /** El último lugar donde se anotó una idea (un proyecto o `sueltas`): va primero en Dónde y en la lista. */
 export const leerUltimoLugar = () => leer<string>('ultimo-lugar')
 export const guardarUltimoLugar = (lugar: string) => escribir('ultimo-lugar', lugar)
+
+/** Se dijo «Ahora no» a los avisos (AN-I3): Proyectos deja de ofrecerlos arriba y los ofrece abajo. */
+export const leerAvisosNo = async () => (await leer<boolean>('avisos-ahora-no')) === true
+export const guardarAvisosNo = (no: boolean) => escribir('avisos-ahora-no', no)

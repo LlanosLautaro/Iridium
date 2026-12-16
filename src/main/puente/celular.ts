@@ -11,6 +11,7 @@ import { type AdjuntoPedido, MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type {
   AnterioresCelular,
   AppDeProyecto,
+  AvisosCelular,
   BorradorCelular,
   CelularEmparejado,
   ConversacionCelular,
@@ -51,6 +52,7 @@ import {
   type AvanceParaCelular,
   anterioresCelular,
   appDeProyecto,
+  avisosCelular,
   conversacionCelular,
   disenoCelular,
   ideasCelular,
@@ -642,6 +644,32 @@ export class Celular {
       .map(({ t, apk }) => ({ app: appDeProyecto(t, apk, this.icono), ruta: apk.ruta }))
   }
 
+  /**
+   * Los avisos para el celular (AN-I3, D-360): las preguntas que frenan, lo que terminó el avance solo y los APK listos.
+   * `instalada`: el número de versión de la app que tiene el celular, para avisar una más nueva; null si no lo dijo.
+   */
+  private async avisos(instalada: number | null): Promise<AvisosCelular> {
+    const lista = await this.d.proyectos()
+    if (lista.tipo !== 'lista') throw new Error('sin la lista de proyectos')
+    const conFreno = lista.proyectos.filter((t) => !t.archivado && t.preguntas.frenan > 0)
+    const [leidas, avance, apps, appIridium] = await Promise.all([
+      Promise.all(conFreno.map(async (t) => [t.ruta, await this.d.preguntas(t.ruta)] as const)),
+      this.avance(),
+      this.appsDeProyectos().catch(() => []),
+      this.d.app?.leer().catch(() => null) ?? Promise.resolve(null),
+    ])
+    return {
+      avisos: avisosCelular({
+        lista,
+        preguntas: new Map(leidas),
+        avance,
+        apps: apps.map((x) => x.app),
+        appIridium: appIridium?.app ?? null,
+        instalada,
+      }),
+    }
+  }
+
   /** Las vistas previas de los sitios que citan estas preguntas (T-250), con la espera de `vistasConEspera`. */
   private async vistas(ps: PendientesProyecto[]): Promise<VistasParaCelular> {
     const sitio = this.d.sitio
@@ -986,6 +1014,7 @@ export class Celular {
       },
       app: async () => (await this.d.app?.leer()) ?? null,
       apps: async () => ({ apps: (await this.apps()).map((x) => x.app) }),
+      avisos: (instalada) => this.avisos(instalada),
       apkDeProyecto: async (id) => (await this.apps(id)).find((x) => x.app.id === id) ?? null,
       proyectos: async () => {
         const [lista, a] = await Promise.all([this.d.proyectos(), this.avance()])

@@ -1099,3 +1099,13 @@ ul {
   margin: var(--esp-2) 0 0;
   padding: 0 var(--esp-4) var(--esp-3);
 }
+
+/* Los avisos (AN-I3): la línea del final de Proyectos con cómo están y el botón para cambiarlo. */
+.pie-avisos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  padding-top: var(--esp-2);
+  font: var(--estilo-meta);
+}

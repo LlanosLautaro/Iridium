@@ -91,6 +91,13 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - Estados: Pendientes · Chat trabajando · Ideas · Diseño · una maqueta abierta · sin la PC (lo último visto, en cada sección; el Chat, como en `movil-chat`).
 - **Lo que elegí sin preguntarte** (se mira en Q-510): la barra del proyecto reemplaza a la de siempre en vez de sumarse (dos barras no entran a mano del pulgar); se abre en Pendientes, porque es lo que te espera (la alternativa, abrir en Chat, va como opción); Diseño solo muestra las maquetas para mirarlas: el Sistema, comentar una maqueta y elegir versiones siguen en la PC.
 
+### Los avisos (AN-I3, T-14, D-360)
+- Propósito: enterarte sin abrir la app de lo que te espera. La app de Iridium escucha a tu PC con la app cerrada y avisa, una vez cada cosa: **una pregunta que frena** («Alfa te espera» · «Q-12 — ¿…?»), **un paso del avance solo que terminó o se cortó** («Alfa avanzó solo» · «Terminó: Pegar imágenes en una idea · te dejó 2 preguntas» o «Se cortó: …») y **un APK listo** («Beta 1.3.0, lista» · «Tócalo para instalarla desde Apps», y lo mismo con una versión nueva de Iridium). Tocar uno abre esa pregunta para contestarla, ese proyecto en Pendientes, Apps o Proyectos.
+- **Activarlos:** arriba de Proyectos, mientras no estén activados, un recuadro «Avisos en este celular» (qué avisa, aunque la app esté cerrada, y que Android muestra un aviso fijo mientras escucha) con **Activar** y **Ahora no**. Activar pide el permiso de avisos de Android y que no la frene el ahorro de batería. Si Android no deja mostrarlos: «Android no deja mostrar los avisos», con **Abrir Ajustes** y **Activar**.
+- **Cómo están:** al final de la lista de Proyectos, una línea chica: «Avisos activados. Llegan en la Wi-Fi de tu casa.» con **Apagar**; apagados (o después de «Ahora no»), «Avisos apagados en este celular.» con **Activar**.
+- **El aviso fijo** de Android, «Avisos de Iridium»: «Escuchando a PC-CASA. Te aviso cuando algo te espere.» o, sin la PC, «Tu PC no responde: vuelvo a probar sola. Los avisos llegan en la Wi-Fi de tu casa.». Se puede ocultar desde Android (su canal, «Escuchando a tu PC») y los avisos siguen llegando.
+- **Lo que elegí sin preguntarte** (se mira en la prueba): el recuadro va en Proyectos y no en una pantalla de ajustes (la app no tiene una, y es lo primero que ves); lo que ya estaba al activarlos no avisa (si no, llegarían de golpe todas las preguntas abiertas); lo que se cortó también avisa (te puede estar esperando); más de cinco avisos de una vez se juntan en uno; sin maqueta: son piezas que ya están (el recuadro y los botones de siempre) y los avisos los dibuja Android.
+
 ## Piezas de UI nuevas
 | Pieza | Por qué hace falta | Agregada al sistema |
 |---|---|---|

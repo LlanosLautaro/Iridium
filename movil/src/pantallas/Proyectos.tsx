@@ -1,7 +1,7 @@
 // Proyectos (maqueta `movil-inicio`): la grilla de la PC, una fila por proyecto con su hito o frente, cuántas
 // preguntas te esperan (en naranja si alguna frena), en verde «Trabajando» si una IA tuya trabaja ahí (T-240) y, con
 // el robot, lo que avanza solo ahora. El logo es el ícono de la ficha (T-241) o la inicial. Sin la PC, lo último visto
-// con su hora y Reintentar.
+// con su hora y Reintentar. Arriba, lo que se ofrece (la versión nueva, los avisos); abajo, cómo están los avisos.
 import type { ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import type { ReactNode } from 'react'
@@ -14,6 +14,7 @@ export function Proyectos({
   alAbrir,
   alReintentar,
   arriba,
+  abajo,
 }: {
   proyectos: ProyectoCelular[] | null
   /** La hora de lo que se ve si la PC no responde; null si respondió. */
@@ -23,6 +24,8 @@ export function Proyectos({
   alReintentar: () => void
   /** Lo que va antes de la lista: el aviso de la versión nueva de la app (AN-I4). */
   arriba?: ReactNode
+  /** Lo que va después de la lista: cómo están los avisos (AN-I3). */
+  abajo?: ReactNode
 }) {
   const visibles = proyectos?.filter((p) => !p.archivado) ?? null
   return (
@@ -80,6 +83,7 @@ export function Proyectos({
             })}
           </ul>
         )}
+        {abajo}
       </div>
     </div>
   )

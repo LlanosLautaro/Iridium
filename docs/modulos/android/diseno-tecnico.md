@@ -119,13 +119,14 @@ No usa plugins.
 1. Un pedido que no llega en 5 s marca «Tu PC no responde» con la hora de lo que se ve.
 2. Lo que se envía queda **En espera** en la cola del celular, con su identificador. Al volver la PC (al abrir la app, al reintentar o cuando el sistema la despierta), la cola sale en orden; lo que ya se hizo en la PC no se repite.
 
-### Los avisos (su iteración, T-14)
-> **Reemplazado por D-360 (Q-517):** sin ntfy ni UnifiedPush. La app de Iridium escucha a la PC en segundo plano con un servicio de Android (con su aviso fijo) y muestra los avisos ella misma. Esta sección se reescribe al construir AN-I3.
-
-1. Iridium trae el ejecutable de ntfy (corre en Windows, también como servicio) y lo arranca solo en la PC; `tailscale serve` lo publica en otra ruta (`/avisos`) de la misma dirección.
-2. En el celular, la app ntfy (de F-Droid o de Play, sin los servidores de Google) se suscribe a tu PC y hace de distribuidor UnifiedPush: la app de Iridium se registra ahí y le pasa a la PC su dirección de avisos.
-3. Cuando aparece una pregunta que frena o termina un paso del avance solo, Iridium publica un aviso con el proyecto y el código; tocarlo abre esa pregunta o ese proyecto.
-4. Nada pasa por terceros: el aviso viaja dentro de tu red. Pide Tailscale conectado en el celular para recibirlos; el gasto de batería se mide con el uso (`investigacion.md` › 3). Qué complemento de Capacitor recibe UnifiedPush se elige al construir: si ninguno sirve, se escribe uno chico.
+### Los avisos (AN-I3, T-14, D-360)
+Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de Iridium del celular escucha a la PC con la app cerrada y muestra ella misma los avisos.
+1. **La PC** (`GET /api/avisos?app=<versionCode>`, solo el celular emparejado) da lo que hoy merece un aviso, armado con lo mismo que usa la pantalla (`app/celular.ts` › `avisosCelular`): cada pregunta que frena y nadie contestó (lee solo los proyectos sin archivar con alguna que frena), cada paso del avance solo que terminó o se cortó en el último día (los renglones del arranque; los que se quedaron sin uso, no) y cada APK listo (el de un proyecto, y la app del celular si la versión de la PC es más nueva que la que dice tener). Cada uno con un `id` que no cambia mientras sea el mismo (`pregunta:<proyecto>:Q-n`, `paso:<proyecto>:<cuándo>`, `apk:<proyecto>:<código>`, `app:<código>`), su título, su texto y qué abre. Una PC de antes contesta 404 y el servicio no avisa nada.
+2. **El servicio de Android** (`AvisosService.java`, en primer plano, tipo `specialUse`) abre la misma escucha de eventos que la app abierta (`EscuchaPc.java`: cifrado y fijado a la huella de la PC, cada dirección conocida; sin la PC espera 15 s, 30 s, 1, 2 y hasta 5 min, y prueba enseguida cuando vuelve la red). Con cada cambio (juntados 3 s) y cada 5 min, pide los avisos; `Avisador.java` decide cuáles son nuevos: la primera lista después de activarlos se anota sin avisar, y un aviso que la PC deja de dar se recuerda 3 días. Más de cinco nuevos de una vez van cuatro y uno que dice cuántos más.
+3. **Los avisos de Android**, en cuatro canales que el usuario puede apagar por separado: «Te espera» (importancia alta), «Avanzó solo», «Apps listas» y «Escuchando a tu PC» (el aviso fijo, mínima, que dice si la PC responde). Tocar uno abre la app (`MainActivity`) y `AvisosPlugin` le pasa a la página qué abrir (evento `abrir`, guardado si la página todavía no escucha).
+4. **La app** (`movil/src/avisos.ts`): Activar pide el permiso de avisos (Android 13 en adelante) y que Android no la frene por batería (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`: si no, con la pantalla apagada Doze corta la red); le pasa al servicio las direcciones, la clave, la huella y el nombre de la PC, y se los vuelve a pasar cada vez que el vínculo cambia (la PC en otra dirección). Apagar, o que la PC quite el celular, para el servicio; si la PC dice que la clave no vale, el servicio se apaga solo.
+5. **Vuelve solo** al prender el celular y después de actualizar la app (`ArranqueAvisos.java`), si estaban activados.
+6. **Lo que no cubre:** fuera de la Wi-Fi de casa no llegan hasta Tailscale (T-207); si la PC cambia de dirección con la app cerrada, el servicio no la busca (la busca la app al abrirse y se la pasa). El gasto de batería se mide con el uso.
 
 ### Armar el APK
 - `pnpm movil:apk` arma la app con Vite, la copia a Android (`cap sync`) y arma el APK firmado con Gradle. Pide **Java 21 y el SDK de Android** de línea de comandos en la PC (hoy no están: un paso tuyo, o de la IA con tu permiso, antes de la primera iteración).
@@ -209,11 +210,11 @@ El perfil sigue en **P2** (definición › Impacto en el perfil): no se abre nad
 | `05-arquitectura.md`: el servidor del celular como componente, Tailscale como integración, sus filas de seguridad y `movil/` en la estructura | La PC ofrece sus funciones por la red (D-237) | D-255 (aplicado) |
 | `app/celular.ts` reusa los casos de uso tal cual; si alguno depende de la ventana, se separa | La lógica de dominio va separada de la interfaz | D-255 |
 | El control de estilos (`tests/estilos.test.ts`) mira también `movil/` | Los estilos salen del design system | D-255 |
-| Iridium trae el ejecutable de ntfy (iteración de avisos) | Los avisos sin terceros | D-255 |
+| ~~Iridium trae el ejecutable de ntfy~~: no hace falta, los avisos los da la app del celular | Los avisos sin terceros | D-360 (reemplaza D-255 en esto) |
 
 ## Iteraciones
 | ID | Objetivo | Pide antes |
 |---|---|---|
 | AN-I1 | Emparejar y ver tus proyectos: el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, y el primer APK | La PC y el celular en la misma Wi-Fi (D-297) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | AN-I1 |
-| AN-I3 | Los avisos (T-14) | AN-I1; la app ntfy en el celular |
+| AN-I3 | Los avisos (T-14, D-360) | AN-I1 |

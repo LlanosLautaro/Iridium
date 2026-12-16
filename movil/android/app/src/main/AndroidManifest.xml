@@ -24,6 +24,26 @@
 
         </activity>
 
+        <!-- Los avisos al celular (AN-I3, D-360): escucha a la PC con la app cerrada, con su aviso fijo de Android. -->
+        <service
+            android:name=".AvisosService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Escucha a la PC del usuario en su red local para avisarle cuando un proyecto lo espera" />
+        </service>
+        <!-- Vuelve a escuchar al prender el celular y después de actualizar la app, si los avisos estaban activados. -->
+        <!-- Exportado para que le lleguen los del sistema; esos dos solo los manda Android. -->
+        <receiver
+            android:name=".ArranqueAvisos"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -42,6 +62,14 @@
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <!-- La app se pone al día desde la PC (AN-I4): abre el instalador de Android con la versión nueva. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Los avisos al celular (AN-I3): mostrarlos, escuchar a la PC en segundo plano, volver al prender el celular y
+         pedir que Android no la frene para ahorrar batería (si no, con la pantalla apagada deja de escuchar). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Apps de tus proyectos (T-236): saber si una está instalada y abrirla. Solo las que se abren desde el inicio. -->
     <queries>

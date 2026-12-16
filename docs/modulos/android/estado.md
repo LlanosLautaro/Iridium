@@ -1,9 +1,9 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-15
+**Última actualización:** 2026-12-16
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-16, los avisos al celular (avance solo, AN-I3, T-14, D-360):** la app de Iridium escucha a tu PC con la app cerrada (un servicio de Android con su aviso fijo, que dice si la PC responde) y avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo (de un proyecto o una versión nueva de Iridium); tocar uno abre esa pregunta, ese proyecto, Apps o Proyectos. Se activan arriba de Proyectos; abajo de la lista, Apagar. Lo comprobó otra IA (`evidencia/AN-I3.md`, 8 de 8). App 0.16.0, publicada en la PC; lo probás en Q-518.
 **2026-12-16, por dónde llegan los avisos (Q-517, D-360):** elegiste la app de Iridium del celular, sin ntfy: queda escuchando a la PC en segundo plano, con un aviso fijo chiquito de Android, y avisa en la Wi-Fi de casa (fuera, cuando sumes Tailscale). La iteración de avisos (AN-I3, T-14) va sola.
 **2026-12-15, la maqueta de la barra de abajo de un proyecto (avance solo, T-274):** `diseno/pantallas/movil-proyecto.html`, en Diseño › Celular. Al entrar en un proyecto, la barra cambia a Pendientes (lo que te espera y lo que avanzó; abre acá), Chat (la conversación, con el punto verde si la IA trabaja), Ideas (las del proyecto, con Anotar) y Diseño (sus maquetas, para mirarlas); la flecha vuelve a la lista. Lo que elegí sin preguntarte, en `ux.md` › Un proyecto, con su barra de abajo. Aprobada en Q-510 (D-355), abre en Pendientes; sigue construirla, sola.
 **2026-12-13, el reloj de la conversación en el celular (avance solo, T-267):** arriba a la derecha de la conversación, el reloj abre las conversaciones del proyecto, la más nueva primero, con cuándo, «Trabajando», si la empezó Iridium solo o un frente en paralelo, y la de ahora marcada. Tocar una la abre para leer (sus últimas 80 entradas, sin cuadro); la de ahora vuelve a la conversación. Desde el celular solo se leen: seguir una vieja cambiaría la que tiene abierta la PC. Lo comprobó otra IA, también con la Iridium de verdad (`evidencia/AN-I6-reloj.md`). App 0.13.0, publicada en la PC; lo mirás en Q-505.
@@ -79,7 +80,8 @@
 - [x] Construir la barra de abajo de un proyecto (T-274, AN-I7)
 - [ ] Probar en tu celular un proyecto con su barra de abajo (T-274, Q-516)
   - [x] Leer las conversaciones anteriores desde el reloj de la conversación (T-267)
-- [ ] Avisos al celular por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (T-14, D-360, mediano, sola)
+- [x] Avisos al celular por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (AN-I3, D-360)
+- [ ] Probar en tu celular los avisos con la app cerrada (T-14, Q-518)
 - [x] La app se actualiza sola desde la PC, por la Wi-Fi (AN-I4, D-302)
 - [x] Probar en tu celular que la app se actualiza sola (AN-I4, Q-454)
 - [x] El celular le cuenta sus errores a la PC (T-226)
@@ -98,13 +100,31 @@
 |---|---|---|
 | AN-I1 | Emparejar y ver tus proyectos (el servidor, Ajustes › Celular, la app con Emparejar y Proyectos, el primer APK) | hecha (por la Wi-Fi de la casa, D-297; probada en Q-437) |
 | AN-I2 | La Bandeja, contestar y anotar ideas con foto, con En espera | hecha (D-301; probada en Q-439) |
-| AN-I3 | Los avisos (T-14) | pendiente |
+| AN-I3 | Los avisos por la app de Iridium: una pregunta que frena, un paso terminado, un APK listo (T-14, D-360) | en curso (comprobada por otra IA; espera tu prueba en el celular, Q-518) |
 | AN-I4 | La app se pone al día sola desde la PC | hecha (D-302; arreglada tras Q-440, probada en Q-454) |
 | AN-I5 | Apps: las apps de Android de tus proyectos, con Instalar, Actualizar o Abrir (T-236) | hecha (D-333; probada en Q-483, todo bien) |
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
 | AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | en curso (comprobada por otra IA; espera tu prueba en el celular, Q-516) |
 
 ## Log de iteraciones
+### AN-I3, los avisos al celular — 2026-12-16 (avance solo, T-14, D-360)
+- **Criterios de aceptación** (de D-360 y `ux.md` › Los avisos):
+  1. En Proyectos, mientras los avisos no estén activados, arriba un recuadro «Avisos en este celular» que dice qué avisa (una pregunta que frena, un paso que termina solo, un APK listo, aunque la app esté cerrada) y que Android muestra un aviso fijo, con Activar y Ahora no.
+  2. Activar los deja activados: abajo de la lista dice «Avisos activados. Llegan en la Wi-Fi de tu casa.» con Apagar, y la app le pasa al servicio de Android la dirección, la clave y la huella de la PC.
+  3. «Ahora no» saca el recuadro y deja abajo «Avisos apagados en este celular.» con Activar, también al volver a abrir la app.
+  4. Si Android no dejó mostrar avisos, el recuadro dice «Android no deja mostrar los avisos», con Abrir Ajustes y Activar.
+  5. Tocar un aviso abre la app en lo suyo: una pregunta, para contestarla; un paso del avance solo, su proyecto en Pendientes; un APK, Apps; la versión nueva de Iridium, Proyectos.
+  6. La PC da los avisos de hoy (`GET /api/avisos`, solo al celular emparejado): pregunta que frena sin contestar, paso del avance solo terminado o cortado en el último día, APK listo.
+  7. El servicio, con la app cerrada, escucha a la PC, pide los avisos con cada cambio y avisa cada uno una sola vez; lo que ya estaba al activarlos no avisa.
+  8. Quitado el celular en Ajustes › Celular, el servicio deja de escuchar y los avisos quedan apagados.
+  9. *(tu mundo)* En tu celular, con la app cerrada y la pantalla apagada, llega el aviso y tocarlo la abre; el aviso fijo dice si la PC responde.
+  10. *(tu mundo)* La batería no baja de más en un día.
+  11. *(tu ojo)* Los textos se entienden.
+- **Hecho:** en la PC, `GET /api/avisos` (`puente/servidor.ts`, `puente/celular.ts` › `avisos`, `app/celular.ts` › `avisosCelular`), con un id fijo por aviso. En Android, `AvisosService` (en primer plano, `specialUse`, cuatro canales), `EscuchaPc` (la escucha cifrada y fijada, con esperas crecientes y despertar al volver la red), `Avisador` (qué es nuevo; la primera lista no avisa; lo que se va se recuerda 3 días), `AvisosPlugin` (activar con el permiso y sin ahorro de batería, configurar, apagar, el aviso tocado) y `ArranqueAvisos` (al prender el celular y tras actualizar). En la app, `avisos.ts` y `pantallas/Avisos.tsx` (el recuadro arriba de Proyectos y la línea de abajo); el vínculo nuevo se le pasa al servicio. App 0.16.0. Sin ntfy: `diseno-tecnico.md` › Los avisos, reescrito.
+- **Pruebas:** `tests/avisos-celular.test.ts` (6: qué avisa y qué no, el servidor con y sin clave, y el Java del servicio compilado contra el servidor real: conecta, avisa lo nuevo una vez y se apaga si lo quitan) y `tests/e2e/avisos-movil.spec.ts` (4, con capturas `an3-movil-*.png`). `pnpm test` entero: fallaron co6, pa10, t128 y app-conversacion, que cambian de una corrida a otra; solas pasan.
+- **Comprobado:** `evidencia/AN-I3.md`, por otra IA: 8 de 8 bien a la primera; lo nativo de Android (el permiso, el toque real, el aviso fijo) necesita el celular.
+- **Queda:** tu prueba en el celular (Q-518). Si la PC cambia de dirección con la app cerrada, el servicio no la busca: la busca la app al abrirse.
+
 ### AN-I7, un proyecto con su barra de abajo — 2026-12-15 (avance solo, T-274, D-355)
 - **Criterios de aceptación** (de `ux.md` › Un proyecto, con su barra de abajo, aprobada en Q-510):
   1. Al entrar en un proyecto, la barra de abajo cambia a Pendientes, Chat, Ideas y Diseño, y abre en Pendientes.
@@ -227,5 +247,5 @@
 (ninguna)
 
 ## Próximo paso
-Tu prueba en el celular de la barra de abajo de un proyecto (Q-516, T-274). Después, los avisos al celular (T-14), por la app de Iridium sin ntfy (Q-517, D-360), que van solos, y Tailscale (T-207).
-**Leer antes:** `docs/respuestas/Q-516.md` cuando llegue y este archivo › AN-I7.
+Tus pruebas en el celular: los avisos (Q-518, AN-I3) y la barra de abajo de un proyecto (Q-516, T-274). Después, Tailscale (T-207) cuando quieras usarlo fuera de casa.
+**Leer antes:** `docs/respuestas/Q-518.md` y `docs/respuestas/Q-516.md` cuando lleguen, y este archivo › AN-I3.

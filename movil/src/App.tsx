@@ -7,6 +7,9 @@
 // se le cuenta a la PC (T-226, `errores.ts`). Apps (T-236) lista las apps de Android de tus proyectos con Instalar,
 // Actualizar o Abrir; se baja e instala como la app misma, y al volver del instalador se mira qué quedó instalado.
 // Un proyecto abierto cambia la barra de abajo por la suya (T-274, D-355): Pendientes, Chat, Ideas y Diseño.
+// Los avisos (AN-I3, D-360): Proyectos los ofrece hasta activarlos o decir «Ahora no»; activados, la app le dice al
+// servicio de Android con quién hablar cada vez que cambia el vínculo, y un aviso tocado abre su pregunta, su proyecto
+// o Apps.
 import type {
   AnteriorCelular,
   AppDeProyecto,
@@ -28,6 +31,7 @@ import type {
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
 import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
+import { type AbreAviso, Avisos, conQuien, type EstadoAvisos } from './avisos'
 import {
   enviarConversacion,
   escucharCambios,
@@ -54,10 +58,12 @@ import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
 import { unaALaVez } from './escucha'
 import type { FotoLista } from './fotos'
 import {
+  guardarAvisosNo,
   guardarBorrador,
   guardarUltimoLugar,
   guardarVinculo,
   guardarVisto,
+  leerAvisosNo,
   leerUltimoLugar,
   leerVinculo,
   leerVisto,
@@ -68,6 +74,7 @@ import { Anotar } from './pantallas/Anotar'
 import { Anteriores, Leida } from './pantallas/Anteriores'
 import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
+import { OfrecerAvisos, PieAvisos } from './pantallas/Avisos'
 import { Bandeja } from './pantallas/Bandeja'
 import { Conversacion } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta } from './pantallas/Diseno'
@@ -151,6 +158,12 @@ export function App() {
   const [apps, setApps] = useState<AppDeProyecto[] | null | 'vieja'>(null)
   const [instaladas, setInstaladas] = useState<Record<string, Instalada>>({})
   const [progresoApps, setProgresoApps] = useState<Record<string, ProgresoApp>>({})
+  /** Los avisos (AN-I3): cómo están en Android, si se dijo «Ahora no», si Android negó el permiso, y uno tocado. */
+  const [avisos, setAvisos] = useState<EstadoAvisos | null>(null)
+  const [avisosNo, setAvisosNo] = useState(false)
+  const [avisosNegado, setAvisosNegado] = useState(false)
+  const [avisosOcupado, setAvisosOcupado] = useState(false)
+  const [tocado, setTocado] = useState<AbreAviso | null>(null)
   const appsAhora = useRef({ apps, progresoApps })
   appsAhora.current = { apps, progresoApps }
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
@@ -169,9 +182,28 @@ export function App() {
       setPrimero(l)
       if (l) setLugarIdeas((x) => x ?? l)
     })
+    void leerAvisosNo().then(setAvisosNo)
+    const mirarAvisos = () =>
+      void Avisos.estado()
+        .then(setAvisos)
+        .catch(() => setAvisos(null))
+    mirarAvisos()
+    // Al volver (de Ajustes, o de otra app), el permiso o el servicio pueden haber cambiado.
+    const alVolver = () => document.visibilityState === 'visible' && mirarAvisos()
+    document.addEventListener('visibilitychange', alVolver)
+    // Un aviso tocado: lo que abre se atiende cuando haya con quién hablar.
+    const escucha = Avisos.addListener('abrir', (a) => setTocado(a))
+    return () => {
+      document.removeEventListener('visibilitychange', alVolver)
+      void escucha.then((h) => h.remove())
+    }
   }, [])
 
   const quitado = useCallback(async () => {
+    // Sin la PC emparejada, los avisos no tienen a quién escuchar.
+    void Avisos.desactivar()
+      .then(setAvisos)
+      .catch(() => {})
     await olvidarVinculo()
     setProyectos(null)
     setBandeja(null)
@@ -821,6 +853,72 @@ export function App() {
     setCola(await leerCola())
   }
 
+  // Los avisos activados siguen al vínculo: si la PC cambió de dirección, el servicio de Android la busca ahí.
+  const conQuienAhora = vinculo ? conQuien(vinculo) : null
+  const conQuienTexto = conQuienAhora ? JSON.stringify(conQuienAhora) : null
+  const activos = avisos?.activos === true
+  useEffect(() => {
+    if (!activos || !conQuienTexto) return
+    void Avisos.configurar(JSON.parse(conQuienTexto)).catch(
+      (e: unknown) => void contarError('configurar los avisos', e),
+    )
+  }, [activos, conQuienTexto])
+
+  const activarAvisos = async () => {
+    if (!conQuienAhora) return
+    setAvisosOcupado(true)
+    try {
+      const e = await Avisos.activar(conQuienAhora)
+      setAvisos(e)
+      setAvisosNegado(!e.activos && !e.permiso)
+    } catch (e) {
+      void contarError('activar los avisos', e)
+    } finally {
+      setAvisosOcupado(false)
+    }
+  }
+  const apagarAvisos = async () => {
+    setAvisosOcupado(true)
+    try {
+      setAvisos(await Avisos.desactivar())
+      setAvisosNo(true)
+      void guardarAvisosNo(true)
+    } catch (e) {
+      void contarError('apagar los avisos', e)
+    } finally {
+      setAvisosOcupado(false)
+    }
+  }
+  const ahoraNoAvisos = () => {
+    setAvisosNo(true)
+    setAvisosNegado(false)
+    void guardarAvisosNo(true)
+  }
+
+  // Un aviso tocado (AN-I3): su pregunta, su proyecto, Apps o Proyectos, cuando ya hay con quién hablar.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: abre con lo que se ve en el momento del toque.
+  useEffect(() => {
+    if (!tocado || !vinculo) return
+    const a = tocado
+    setTocado(null)
+    if (a.tipo === 'pregunta') {
+      void abrirPregunta(a.proyecto, { codigo: a.codigo } as PreguntaCelular)
+      return
+    }
+    if (a.tipo === 'proyecto') {
+      void (async () => {
+        const fila =
+          proyectos?.find((p) => p.id === a.proyecto) ??
+          (await leerVisto<ProyectosCelular>('proyectos'))?.datos.proyectos.find((p) => p.id === a.proyecto)
+        if (fila) return abrirProyecto(fila)
+        setPestana('proyectos')
+      })()
+      return
+    }
+    setCapas([])
+    setPestana(a.tipo === 'apps' ? 'apps' : 'proyectos')
+  }, [tocado, vinculo])
+
   if (estado.tipo === 'arrancando') return null
   if (estado.tipo === 'emparejar')
     return (
@@ -1012,11 +1110,35 @@ export function App() {
           alAbrir={(p) => void abrirProyecto(p)}
           alReintentar={reintentar}
           arriba={
-            <AppNueva
-              estado={act}
-              alActualizar={() => void actualizarApp()}
-              alInstalar={() => void instalarApp()}
-            />
+            <>
+              <AppNueva
+                estado={act}
+                alActualizar={() => void actualizarApp()}
+                alInstalar={() => void instalarApp()}
+              />
+              {conQuienAhora && (
+                <OfrecerAvisos
+                  estado={avisos}
+                  descartado={avisosNo}
+                  negado={avisosNegado}
+                  ocupado={avisosOcupado}
+                  alActivar={() => void activarAvisos()}
+                  alAhoraNo={ahoraNoAvisos}
+                  alAjustes={() => void Avisos.abrirAjustes().catch(() => {})}
+                />
+              )}
+            </>
+          }
+          abajo={
+            conQuienAhora && (
+              <PieAvisos
+                estado={avisos}
+                descartado={avisosNo}
+                ocupado={avisosOcupado}
+                alActivar={() => void activarAvisos()}
+                alApagar={() => void apagarAvisos()}
+              />
+            )
           }
         />
       )}

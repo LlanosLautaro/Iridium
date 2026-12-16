@@ -16,6 +16,7 @@ import {
   type AppDeProyecto,
   type AppsCelular,
   ARCHIVO_MAQUETA,
+  type AvisosCelular,
   type BandejaCelular,
   type ConversacionCelular,
   type DisenoCelular,
@@ -83,6 +84,11 @@ export interface AtiendeCelular {
   app(): Promise<ApkEnLaPc | null>
   /** Las apps de Android de tus proyectos (T-236): el último APK que dejó cada uno en `.iridium/apk/`. */
   apps(): Promise<AppsCelular>
+  /**
+   * Los avisos para el celular (AN-I3, D-360): lo que hoy merece uno. `instalada`, el número de versión de la app del
+   * celular (para avisar una más nueva); null si no lo dijo.
+   */
+  avisos(instalada: number | null): Promise<AvisosCelular>
   /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
   apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** La conversación de un proyecto (T-267); null si el proyecto no está o la PC no la ofrece. */
@@ -349,6 +355,11 @@ export async function servirCelular(
       return
     }
     if (ruta === '/api/bandeja') return contestar(r, 200, await atiende.bandeja(), origen)
+    // Los avisos (AN-I3): los pide la app del celular en segundo plano cuando algo cambia.
+    if (ruta === '/api/avisos') {
+      const app = /(?:^|&)app=(\d{1,10})(?:&|$)/.exec((pedido.url ?? '').split('?')[1] ?? '')?.[1]
+      return contestar(r, 200, await atiende.avisos(app === undefined ? null : Number(app)), origen)
+    }
     const pregunta = /^\/api\/preguntas\/([0-9a-f]{16})\/(Q-[1-9]\d{0,5})$/.exec(ruta)
     if (pregunta?.[1] && pregunta[2]) {
       const q = await atiende.pregunta(pregunta[1], pregunta[2])

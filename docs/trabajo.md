@@ -67,7 +67,7 @@ Evaluada el 2026-11-25: usar Dispatch (mandarle tareas a Claude desde el celular
 Usar Dispatch en vez de construir algo propio para eso.
 
 ## T-14 — Puente: avisos y descargas de APK
-Estado: pendiente · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
+Estado: en curso · Frente: Android · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: avisar con ntfy cuando se arma un APK y publicarlo en un lugar fijo para que Obtainium lo actualice en el celular. Mediano, del Puente (T-8), y se apoya en Abrir, que ya arma las apps solas. No va directo: necesita una app Android tuya que se arme y tu celular para probarlo.
 Evaluada de nuevo el 2026-12-15: los APK ya llegan por Apps de la app del celular (D-333); queda avisar de una pregunta que frena, un paso terminado o un APK listo. Mediano; por dónde llegan los avisos se decide en Q-517 y después va sola.
 Decidido en Q-517 (D-360): los avisos los da la app de Iridium del celular, que escucha a la PC en segundo plano con un aviso fijo de Android; sin ntfy. Avisa una pregunta que frena, un paso terminado y un APK listo.

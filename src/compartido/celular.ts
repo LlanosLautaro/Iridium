@@ -314,6 +314,28 @@ export interface IdeasCelular {
   sinFramework: boolean
 }
 
+/**
+ * Un aviso para el celular (AN-I3, T-14, D-360): lo muestra la app de Iridium del celular, que escucha a la PC en
+ * segundo plano. `id` no cambia mientras el aviso siga siendo el mismo: el celular avisa una sola vez cada uno.
+ * `abre`: qué se abre al tocarlo.
+ */
+export interface AvisoCelular {
+  id: string
+  tipo: 'pregunta' | 'paso' | 'apk'
+  titulo: string
+  texto: string
+  abre:
+    | { tipo: 'pregunta'; proyecto: string; codigo: string }
+    | { tipo: 'proyecto'; proyecto: string }
+    | { tipo: 'apps' }
+    | { tipo: 'proyectos' }
+}
+
+/** `GET /api/avisos`: lo que hoy merece un aviso. Una PC de antes contesta 404. */
+export interface AvisosCelular {
+  avisos: AvisoCelular[]
+}
+
 /** Un evento de `GET /api/eventos`: qué cambió, para que la app vuelva a pedir solo eso. */
 export interface EventoCelular {
   que: 'proyectos'

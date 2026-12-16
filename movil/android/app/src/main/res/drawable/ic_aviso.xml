@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La brújula de Iridium en un color, para la barra de avisos de Android (AN-I3): el sistema la tiñe. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <path
+        android:pathData="M36,10a26,26 0,1 1,0 52a26,26 0,1 1,0 -52z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5" />
+    <group
+        android:pivotX="36"
+        android:pivotY="36"
+        android:rotation="35">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M36,15l8,21H28z" />
+        <path
+            android:fillAlpha="0.55"
+            android:fillColor="#FFFFFF"
+            android:pathData="M28,36h16l-8,21z" />
+    </group>
+</vector>
