@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía · Ajustes</title>
+<meta name="descripcion" content="T-216: la guía de Ajustes: Capacidades, IA, Apariencia y Celular">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  .fondo-grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--esp-3); }
+  .fondo-grilla span { height: 168px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); }
+  .cuerpo-ventana { overflow-y: auto; }
+  .cuerpo-ventana h3 { margin: 0 0 var(--esp-4); font: var(--estilo-titulo); }
+  .cuerpo-ventana h4 { margin: var(--esp-6) 0 var(--esp-1); font: var(--estilo-cuerpo); font-weight: 600; }
+  .ajuste { display: grid; grid-template-columns: 220px 1fr; gap: var(--esp-5); padding: var(--esp-4) 0; }
+  .ajuste .que { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .ajuste .que span { font-size: var(--tam-chico); color: var(--texto-3); }
+  .ajuste .control { display: flex; flex-direction: column; gap: var(--esp-2); align-items: flex-start; }
+  .control .fila-botones { display: flex; gap: var(--esp-2); align-items: center; }
+  .sobre { margin: 0 0 var(--esp-2); color: var(--texto-2); font-size: var(--tam-chico); }
+  .guias .fila { padding-block: var(--esp-2); }
+  .guias .acciones { display: flex; gap: var(--esp-3); align-items: center; margin-left: auto; }
+  .cerrar-ventana { position: absolute; top: var(--esp-3); right: var(--esp-3); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="mapa">
+<main class="seccion">
+  <div class="contenido"><div class="fondo-grilla"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+  <div class="velo">
+    <div class="ventana" role="dialog" aria-label="Ajustes">
+      <nav>
+        <h2>Ajustes</h2>
+        <div class="pestanas vertical">
+          <a class="pestana">Este proyecto</a>
+          <a class="pestana">Perfil</a>
+          <a class="pestana">IA</a>
+          <a class="pestana">Capacidades</a>
+          <a class="pestana">Apariencia</a>
+          <a class="pestana">Notificaciones</a>
+          <a class="pestana">Celular</a>
+          <a class="pestana">Proyectos</a>
+          <a class="pestana">Git</a>
+          <a class="pestana elegida">Guías</a>
+          <a class="pestana">Acerca de</a>
+        </div>
+      </nav>
+      <div class="cuerpo-ventana">
+        <a class="boton solo-icono cerrar-ventana" href="frentes-b.html" aria-label="Cerrar"><i data-ic="cerrar"></i></a>
+        <h3>Guías</h3>
+
+        <div class="ajuste" data-demo="capacidad-demo"><div class="que">Tu primer proyecto<span>La demo: un proyecto chico con la IA, paso a paso</span></div>
+          <div class="control">
+            <span>Con <b>Claude Haiku 5.5</b>: casi nada de tu plan <button class="boton sin-fondo chico">Cambiar</button></span>
+            <div class="fila-botones"><a class="boton secundario chico" href="demo-inicio.html">Ver la demo</a><button class="boton sin-fondo chico">Ver la versión grabada</button></div>
+          </div></div>
+
+        <h4>Cada sección</h4>
+        <p class="sobre">Un minuto cada una, sin IA. Se miran sobre <b>Iridium</b> <button class="boton sin-fondo chico">Cambiar</button></p>
+        <div class="filas con-lineas guias">
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Cómo se trabaja con la IA</span><span class="detalle">Las preguntas, los frentes, el avance solo y las decisiones · 4 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-framework.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Revisión</span><span class="detalle">Comentar tu app sobre la pantalla, con F8 · 3 pasos · vista</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-revision.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Diseño</span><span class="detalle">Las pantallas antes del código, y el sistema · 3 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-diseno.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Novedades</span><span class="detalle">Lo que la IA hizo sola mientras no estabas · 2 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-novedades.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Scripts</span><span class="detalle">Lo que corres a mano, con un botón · 2 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-scripts.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Ejecutar</span><span class="detalle">Abrir tu app, siempre al día · 2 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-ejecutar.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Biblioteca</span><span class="detalle">Lo que Iridium sabe de diseño y desarrollo · 2 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-biblioteca.html">Ver</a></span></div>
+          <div class="fila con-detalle"><span class="principal-fila"><span class="titulo-fila">Ajustes</span><span class="detalle">Lo que se cambia aquí · 4 pasos</span></span><span class="acciones"><a class="boton sin-fondo chico" href="guia-ajustes-recorrido.html">Ver</a></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+<script type="application/json" id="guia">{"nombre": "Ajustes", "pasos": [{"apunta": ".ventana .pestana:nth-child(4)", "punta": "izquierda", "marca": "suave", "texto": ["**Capacidades**: lo que la IA puede hacer además de escribir.", "Avanzar sola, usar tu navegador o la PC; apagado hasta que lo prendas."]}, {"apunta": ".ventana .pestana:nth-child(3)", "punta": "izquierda", "marca": "suave", "texto": ["**IA**: con qué cuenta trabaja y qué modelo usa.", "También su nombre, su color y cómo te explica las cosas."]}, {"apunta": ".ventana .pestana:nth-child(5)", "punta": "izquierda", "marca": "suave", "texto": ["**Apariencia**: el tema, el acento y el tamaño de la letra.", "Y tu mascota, si quieres una."]}, {"apunta": ".ventana .pestana:nth-child(7)", "punta": "izquierda", "marca": "suave", "texto": ["**Celular**: contesta las preguntas desde el teléfono.", "Te avisa cuando algo frena o el avance solo termina."]}]}</script>
+<script src="guias.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

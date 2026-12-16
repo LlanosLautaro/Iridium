@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía · Scripts</title>
+<meta name="descripcion" content="T-216: la guía de Scripts: un botón por lo que se corre a mano">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  /* Ejecutar va donde estaba el ícono, que era igual en todos (R-45), en verde: es lo que se viene a hacer (R-58). */
+  .ejecutar { flex: none; color: var(--bien); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="scripts">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Scripts</h1></div>
+  </header>
+  <div class="contenido centrado">
+    <div class="filas con-lineas">
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Abrir en modo desarrollo</span><span class="detalle">pnpm dev · arma y abre la app con los cambios en vivo</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Actualizar la app de uso diario</span><span class="detalle">pnpm actualizar · arma la versión nueva; se pone al cerrar Iridium</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Correr las pruebas</span><span class="detalle">pnpm test · reglas, casos de uso y disco; tarda un minuto</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Pruebas con la app abierta</span><span class="detalle">pnpm e2e · abre la app escondida con el motor falso</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Publicar una versión para compartir</span><span class="detalle">pnpm publicar · sube la app de uso diario a GitHub</span></span></div>
+      <div class="fila con-detalle"><button class="boton solo-icono ejecutar" aria-label="Ejecutar" title="Ejecutar"><i data-ic="seguir"></i></button><span class="principal-fila"><span class="titulo-fila">Capturas de la auditoría</span><span class="detalle">node tools/auditoria-ux.ts · una captura de cada pantalla</span></span></div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+<script type="application/json" id="guia">{"nombre": "Scripts", "pasos": [{"apunta": ".actividad a[aria-label='Scripts']", "punta": "izquierda", "marca": "suave", "texto": ["**Scripts**: lo que corres a mano, un botón cada uno.", "La IA los escribe y los tiene al día; no hace falta saber comandos."]}, {"apunta": ".fila .ejecutar", "punta": "izquierda", "texto": ["El triángulo lo **ejecuta**, en una consola aquí adentro.", "Si una pregunta necesita uno, lo trae con su botón."]}]}</script>
+<script src="guias.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

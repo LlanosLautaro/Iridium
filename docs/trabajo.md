@@ -1132,7 +1132,7 @@ El usuario (Q-429): al pegar un enlace, la idea pasa a «para revisar» (Idea: e
 Hecho el 2026-12-06: al anotar un enlace en el campo de arriba, Iridium trae la vista previa del sitio y su renglón muestra la imagen, el título y la descripción; un clic sigue abriendo el enlace. Se prueba en Q-438, con las casillas que faltaban de Q-429.
 
 ## T-216 — Guías de cada sección desde Ajustes
-Estado: pendiente · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
+Estado: en curso · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
 El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
 
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
