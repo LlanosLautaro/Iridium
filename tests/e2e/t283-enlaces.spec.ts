@@ -137,6 +137,8 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
   await expect
     .poll(() => enLaVista(app, `document.getElementById('aviso').textContent`), { timeout: 10_000 })
     .toBe('Ese enlace ya estaba en la lista')
+  // Suena una vez por cada copia que anota algo nuevo (dos: la de uno y la de dos juntos); lo repetido no suena.
+  expect(await enLaVista(app, `globalThis.sonidosEnlaces ?? 0`)).toBe(2)
   expect(await enLaVista(app, FILAS)).toEqual([
     { sitio: 'docs.ejemplo.org', resto: '/api?v=2', visto: false, destino: '' },
     { sitio: 'ejemplo.org', resto: '/guia', visto: false, destino: '' },

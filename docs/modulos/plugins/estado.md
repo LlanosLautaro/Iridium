@@ -84,5 +84,8 @@
 
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
 
+### Enlaces suena al anotar (2026-12-17, T-283)
+- Pedido en el chat: que avise al copiar un enlace con éxito. Elegí el sonido (un «tic» corto de dos notas) en vez del aviso de Iridium: se copia desde el navegador, el sonido no tapa nada y el aviso de Iridium tiene un tope de 3 por minuto. Lo repetido no suena. Prueba: `t283-enlaces.spec.ts` cuenta dos sonidos por dos copias nuevas y ninguno por la repetida.
+
 ## Próximo paso
 Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.

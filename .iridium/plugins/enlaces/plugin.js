@@ -50,6 +50,41 @@ function avisar(texto) {
   }, 4000)
 }
 
+// ───────── El sonido al anotar ─────────
+
+let audio = null
+
+/**
+ * Un «tic» corto y suave cuando anota un enlace nuevo: así se sabe que entró sin mirar Iridium (se copia desde el
+ * navegador). Lo repetido no suena. Sin salida de audio no pasa nada: el sonido es un extra.
+ */
+function sonar() {
+  // Las pruebas con la app abierta cuentan lo que sonó.
+  globalThis.sonidosEnlaces = (globalThis.sonidosEnlaces ?? 0) + 1
+  try {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') void audio.resume()
+    const ahora = audio.currentTime + 0.02
+    for (const [hz, desde] of [
+      [880, 0],
+      [1320, 0.07],
+    ]) {
+      const osc = audio.createOscillator()
+      const vol = audio.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(hz, ahora + desde)
+      vol.gain.setValueAtTime(0.0001, ahora + desde)
+      vol.gain.exponentialRampToValueAtTime(0.15, ahora + desde + 0.01)
+      vol.gain.exponentialRampToValueAtTime(0.0001, ahora + desde + 0.18)
+      osc.connect(vol).connect(audio.destination)
+      osc.start(ahora + desde)
+      osc.stop(ahora + desde + 0.22)
+    }
+  } catch {
+    // Sin audio.
+  }
+}
+
 // ───────── El portapapeles ─────────
 
 async function mirar() {
@@ -69,6 +104,7 @@ async function mirar() {
     if (r.nuevas.length > 0) {
       estado.lista = r.lista
       await guardar()
+      sonar()
       // Lo recién anotado se ve aunque el filtro de destino lo escondiera.
       if (estado.filtroDestino !== '*' && estado.filtroDestino !== '') estado.filtroDestino = '*'
       if (estado.filtroEstado === 'vistos') estado.filtroEstado = 'por-ver'
