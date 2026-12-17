@@ -1466,3 +1466,8 @@ Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide
 ## T-283 — Capturador de enlaces como plugin de Iridium
 Estado: en curso · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
 Un plugin «Enlaces» del proyecto: mientras su sección está a la vista, cada enlace que copiás al portapapeles se anota en una lista, sin miniatura, para revisarlos de a uno, marcarlos vistos y clasificarlos por proyecto. Para eso los plugins suman dos permisos en su ficha: "portapapeles" (leer lo copiado solo mientras se ve su sección) y "navegador" (abrir una dirección web con $.abrir).
+
+## T-284 — El avance solo reconoce el plan real de Claude
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-17 · Origen: D-366
+Claude Code seguía diciendo «pro» con la cuenta en Max 5x: todo lo medido quedaba como Pro. El plan sale de la cuenta y lo anotado con el plan viejo pasa al de hoy, una vez.
+Hecho el 2026-12-17: el avance solo mide con el plan que dice tu cuenta (Max 5x hoy, Pro cuando vuelvas); lo medido hasta hoy pasó a Max 5x y queda guardado para cuando vuelvas a ese plan.

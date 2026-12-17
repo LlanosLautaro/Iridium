@@ -74,6 +74,7 @@ import { fijarCarpetaFramework } from './infra/novedades-framework'
 import { darNumero, instalarComando, instalarRepaso, ponerEnPath } from './infra/numeros'
 import { repasarCapturas, rutaDelOcr } from './infra/ocr'
 import { grabarPerfilDelArranque } from './infra/perfil'
+import { leerPlanDeLaCuenta } from './infra/plan-cuenta'
 import { datosDeLaPC, nombresDeProyectos, raizDelRepo } from './infra/privado-de-la-pc'
 import { publicarSola } from './infra/publicar-sola'
 import { cerrarPuentesDelNavegador } from './infra/puente-navegador'
@@ -1244,6 +1245,8 @@ if (pasarALaInstalada) {
       proyectoAbierto: (ruta) => uso.abrir(ruta),
       usadoEnIridium: (ruta, desde) => uso.usadoEnIridium(ruta, Date.now(), desde ?? null),
       arranques: new ArchivoArranques(join(carpetaDatos, 'arranques.json')),
+      // El plan de la cuenta (D-366); con el motor falso no se le pregunta a nadie.
+      ...(process.env.IRIDIUM_MOTOR === 'falso' ? {} : { planDeLaCuenta: leerPlanDeLaCuenta }),
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
       archivoDemo: join(carpetaDatos, 'demo.json'),
       archivoPlugins: join(carpetaDatos, 'plugins.json'),

@@ -30,6 +30,8 @@ export const MEDIDAS_POR_TAMANO = 10
 /**
  * El plan de Claude, de lo que dice Claude Code de la cuenta (`subscriptionType`: «pro», «max», a veces «Claude Max»):
  * en minúsculas y sin «Claude». Null si no lo dice. Max de 100 y de 200 USD se llaman igual: cuentan como uno.
+ * Ojo (D-366): Claude Code lo guarda al iniciar sesión y no lo cambia si después cambia el plan; manda el de la cuenta
+ * (`planDeLaCuenta`) cuando se puede leer.
  */
 export function planDeClaude(suscripcion: string | null | undefined): string | null {
   const p = (suscripcion ?? '')
@@ -40,7 +42,45 @@ export function planDeClaude(suscripcion: string | null | undefined): string | n
   return p === '' ? null : p
 }
 
-/** Con qué IA trabajó un paso: los de Codex lo anotan (`ia: "codex"`); sin la marca, Claude. */
+/**
+ * El plan de Claude según la cuenta misma (D-366), de lo que contesta su perfil (`organization_type`, `rate_limit_tier`):
+ * «pro», «max-5x» (100 USD) o «max-20x» (200 USD); «max» si es Max sin decir cuál. Null si no se entiende. A diferencia
+ * de lo que guarda Claude Code, está al día aunque el plan haya cambiado después de iniciar sesión.
+ */
+export function planDeLaCuenta(
+  perfil: { tipo?: string | null; nivel?: string | null } | null | undefined,
+): string | null {
+  const nivel = (perfil?.nivel ?? '').toLowerCase()
+  const tipo = (perfil?.tipo ?? '').toLowerCase()
+  if (/max_?20x/.test(nivel)) return 'max-20x'
+  if (/max_?5x/.test(nivel)) return 'max-5x'
+  if (tipo.includes('max') || nivel.includes('max')) return 'max'
+  if (tipo.includes('pro')) return 'pro'
+  return null
+}
+
+/**
+ * Lo anotado con el plan viejo que guardaba Claude Code, pasado al de la cuenta (D-366), una sola vez: la primera vez
+ * que se conoce el plan de la cuenta (`yaCorregido` falso) y solo si Claude Code dice otro (el suyo quedó viejo, y lo
+ * anotado con él desde que se empezó a anotar es del plan de la cuenta). Devuelve las listas cambiadas o null si no
+ * hay nada que cambiar.
+ */
+export function corregirPlanes<M extends { plan?: string | undefined }, D extends { plan: string }>(
+  datos: { momentos: readonly M[]; medidas: readonly D[]; yaCorregido: boolean },
+  deLaCuenta: string,
+  deClaudeCode: string | null,
+): { momentos: M[]; medidas: D[] } | null {
+  if (datos.yaCorregido || !deClaudeCode || deClaudeCode === deLaCuenta) return null
+  const hay =
+    datos.momentos.some((m) => m.plan === deClaudeCode) || datos.medidas.some((m) => m.plan === deClaudeCode)
+  if (!hay) return null
+  return {
+    momentos: datos.momentos.map((m) => (m.plan === deClaudeCode ? { ...m, plan: deLaCuenta } : m)),
+    medidas: datos.medidas.map((m) => (m.plan === deClaudeCode ? { ...m, plan: deLaCuenta } : m)),
+  }
+}
+
+/** Con qué IA trabajó un paso:los de Codex lo anotan (`ia: "codex"`); sin la marca, Claude. */
 export type IaMedida = 'claude' | 'codex'
 
 /** Lo que antecede al plan de Codex en lo anotado (T-227): así un plan de Codex nunca se toma por uno de Claude. */
@@ -58,10 +98,13 @@ export function planDeCodex(planType: string | null | undefined): string | null 
 /** De qué IA es un plan anotado. */
 export const iaDelPlan = (plan: string): IaMedida => (plan.startsWith(PREFIJO_CODEX) ? 'codex' : 'claude')
 
-/** Cómo se muestra un plan: «Pro», «Max»; el de Codex, sin el prefijo («Plus»). */
+/** Cómo se muestra un plan: «Pro», «Max 5x»; el de Codex, sin el prefijo («Plus»). */
 export function nombreDelPlan(plan: string): string {
   const p = plan.startsWith(PREFIJO_CODEX) ? plan.slice(PREFIJO_CODEX.length) : plan
-  return p.charAt(0).toUpperCase() + p.slice(1)
+  return p
+    .split('-')
+    .map((x) => x.charAt(0).toUpperCase() + x.slice(1))
+    .join(' ')
 }
 
 const iaDe = (r: { ia?: 'codex' | undefined }): IaMedida => r.ia ?? 'claude'

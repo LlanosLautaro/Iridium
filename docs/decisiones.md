@@ -285,6 +285,7 @@
 | D-363 | 2026-12-16 | Diseño | 10 | Elegir entre tres opciones de una pantalla en Diseño, sin direcciones de a tres ni perillas | vigente |
 | D-364 | 2026-12-16 | Demo | 10 | Las guías de cada sección van en una pestaña Guías de Ajustes, con la demo arriba | vigente |
 | D-365 | 2026-12-17 | Plugins | 10 | Los plugins pueden pedir el portapapeles y el navegador | vigente |
+| D-366 | 2026-12-17 | Frentes | 10 | El plan de Claude sale de la cuenta, no de lo que guardó Claude Code, y distingue Max 5x de Max 20x | vigente |
 
 ---
 
@@ -5299,7 +5300,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-07
 - **Ámbito:** Frentes
 - **Hito o paso:** 10; frente Frentes, T-213
-- **Estado:** vigente
+- **Estado:** vigente; su punto (1), el plan de Claude Code, reemplazado por D-366
 
 **Contexto:** T-213 (de Q-432): el usuario pasa del plan de 20 USD al de 100 USD y puede volver; lo medido de cada tamaño (D-294) y lo que pide libre (D-299, D-310) cambia de escala con el plan. Hasta ahora salía de los últimos 7 días de `arranques.json`, sin saber el plan.
 
@@ -6331,3 +6332,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo mínimo que hace falta para el capturador, sin darle acceso completo, y sirve a cualquier plugin. Limitar el portapapeles a la sección en pantalla hace que un plugin no lea lo que copias mientras estás en otra cosa.
 
 **Consecuencias:** El framework (referencias/plugins.md) explica los dos campos. Si un plugin de otra PC los pide, espera tu «Prender» como siempre. Abrir un enlace es una salida a internet que el plugin elige: por eso va con su permiso y queda en el registro.
+
+## D-366 — El plan de Claude sale de la cuenta, no de lo que guardó Claude Code, y distingue Max 5x de Max 20x
+
+- **Fecha:** 2026-12-17
+- **Ámbito:** Frentes
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario (chat, 2026-12-17): el avance solo no se ajusta al plan de 100 USD y al volver al de 20 no se deben perder las medidas de ese plan. Causa: Claude Code guarda el plan («pro») al iniciar sesión y no lo cambia al pasar a Max; desde T-213 (D-311) todo lo medido quedó anotado como Pro aunque era Max 5x (30 medidas y 149 pasos de la semana). Al volver al de 20 USD, el avance habría usado lo medido con Max como si fuera de Pro y pedido muy poco libre.
+
+**Opciones consideradas:**
+1. Preguntarle el plan a la cuenta, como hace Claude Code al iniciar sesión (elegida): exacto y al día, distingue 100 de 200 USD; es una dirección de Anthropic que no está documentada para terceros, así que si falla vuelve a lo de Claude Code
+2. Pedirle al usuario que cierre y vuelva a iniciar sesión en Claude Code cada vez que cambia de plan: sin código, pero se olvida y lo medido se mezcla en silencio
+3. Deducir el plan de cuánto rinde el período: no depende de nadie, pero necesita semanas de medidas y se confunde con pasos raros (ya descartado en D-311)
+
+**Decisión:** (1) El plan con que mide el avance solo sale del perfil de la cuenta (con la sesión de Claude Code, solo a Anthropic, cada media hora como mucho): «pro», «max-5x» o «max-20x»; si no se puede leer, lo que dice Claude Code, como antes. (2) La primera vez que se conoce, lo anotado con el plan viejo de Claude Code pasa al de la cuenta, una sola vez (`arranques.json` › planCuenta). (3) Ajustes muestra «con tu plan Max 5x».
+
+**Motivo:** Es el único dato exacto y al día del plan; el de Claude Code queda viejo hasta volver a iniciar sesión.
+
+**Consecuencias:** Reemplaza el punto (1) de D-311 (Max 100 y 200 ya no cuentan como uno). Lo medido hasta hoy pasa a Max 5x; de Pro no queda nada medido (lo de antes de T-213 no decía su plan y ya venció), así que al volver al de 20 USD los primeros pasos piden 10, 40 y 70 % libre hasta tener 2 medidos de cada tamaño, y desde ahí se recuerda. La corrección supone que todo lo anotado con el plan viejo es del plan de hoy: vale si se cambió de plan antes de empezar a medir (este caso). `src/main/infra/plan-cuenta.ts`, `core/tamanos.ts`, `infra/arranques.ts`, `ipc/puente.ts`; pruebas en `tests/d366-plan-cuenta.test.ts`. Si Anthropic cambia esa dirección, vuelve solo a lo de Claude Code.

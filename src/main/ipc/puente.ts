@@ -404,6 +404,11 @@ export interface Servicios {
   abiertosDiseno?: ArchivoAbiertos
   /** Lo que pasó en cada momento del arranque (`arranques.json`, frente Arranque). */
   arranques: ArchivoArranques
+  /**
+   * El plan de Claude según la cuenta (D-366: `infra/plan-cuenta`), que no queda viejo como el que guarda Claude Code;
+   * null si no se pudo saber. Sin esto (las pruebas), el de Claude Code.
+   */
+  planDeLaCuenta?: () => Promise<string | null>
   /** La última lista de Ajustes › Capacidades (`capacidades.json`, Q-287); sin ella, no se recuerda entre aperturas. */
   archivoCapacidades?: string
   /** La demo de la primera vez (`demo.json`, frente Demo). */
@@ -507,8 +512,40 @@ export function registrarPuente(s: Servicios): Puente {
   let mudando = false
   let estadoMotor: EstadoMotor = { tipo: 'verificando' }
 
-  /** El plan de Claude de la cuenta, de lo que dice Claude Code (T-213); null mientras no lo dice. */
-  const planDelMotor = () => (estadoMotor.tipo === 'listo' ? planDeClaude(estadoMotor.suscripcion) : null)
+  /** El plan que guarda Claude Code (T-213); null mientras no lo dice. Puede haber quedado viejo (D-366). */
+  const planDeClaudeCode = () => (estadoMotor.tipo === 'listo' ? planDeClaude(estadoMotor.suscripcion) : null)
+  /** El plan de la cuenta (D-366), la última vez que se leyó; cuándo se leyó, y la lectura en marcha. */
+  let planCuenta: string | null = null
+  let planCuentaLeido = 0
+  let leyendoPlan: Promise<void> | null = null
+  /**
+   * Lee el plan de la cuenta, como mucho cada media hora: al cambiar de plan, el avance mide con el nuevo en esa media
+   * hora. La primera vez que se conoce, lo anotado con el plan viejo de Claude Code pasa al de la cuenta.
+   */
+  const leerPlanCuenta = (): void => {
+    if (!s.planDeLaCuenta || leyendoPlan || Date.now() - planCuentaLeido < 30 * 60_000) return
+    const leer = s.planDeLaCuenta
+    leyendoPlan = (async () => {
+      const p = await leer().catch(() => null)
+      planCuentaLeido = Date.now()
+      if (!p) return
+      if (p !== planCuenta)
+        s.registro.escribir(
+          `Plan de Claude de la cuenta: ${p} (Claude Code dice ${planDeClaudeCode() ?? 'nada'})`,
+        )
+      planCuenta = p
+      const cambiados = await s.arranques.alPlanDeLaCuenta(p, planDeClaudeCode()).catch(() => 0)
+      if (cambiados > 0)
+        s.registro.escribir(`Avance solo: ${cambiados} pasos medidos pasan al plan ${p} (D-366)`)
+    })().finally(() => {
+      leyendoPlan = null
+    })
+  }
+  /** El plan de Claude con que mide el avance solo (T-213): el de la cuenta (D-366) y, sin él, el de Claude Code. */
+  const planDelMotor = () => {
+    leerPlanCuenta()
+    return planCuenta ?? planDeClaudeCode()
+  }
 
   const enviar = (canal: string, dato: unknown) => {
     const v = s.ventana()
@@ -635,6 +672,7 @@ export function registrarPuente(s: Servicios): Puente {
         )
       estadoMotor = v.estado
       enviar(CANALES.motorCambio, v.estado)
+      if (v.estado.tipo === 'listo') leerPlanCuenta()
       if (v.uso) uso.poner(v.uso)
       else if (v.estado.tipo === 'listo') void uso.leer()
       return v.estado

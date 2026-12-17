@@ -94,6 +94,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-16, elegir entre tres opciones en Diseño** (movido de `estado.md` el 2026-12-17) (T-261, D-363, avance solo): en una maqueta agrandada, Tres opciones trae tres a la vez, cada una con su apuesta, del mismo tamaño y con la de hoy a pedido; Otras tres, Más como esta y Mezclar dos quedan citados en la conversación. Otra IA comprobó los 8 criterios (DI-I5); lo pruebas en Q-525.
+
 **2026-12-16, revisión del avance solo** (movido de `estado.md` el 2026-12-17): evalué tu idea T-278 (un tipo de proyecto sin hitos): es del frente Tipos de proyecto, grande y espera que la hablemos, como pediste.
 
 **2026-12-16, «En qué estamos ahora» corto** (movido de `estado.md` el 2026-12-16; T-279, avance solo): la medición de chat nuevo (T-68) mostró que el arranque crecía por este apartado largo. El control de Iridium avisa ahora cuando pasa de cinco renglones o de unos 2500 caracteres, y el framework lo dice; lo anterior va a `10-operacion.md`. Los avisos al celular (AN-I3, Q-518) y la barra de abajo de un proyecto (AN-I7, Q-516) pasaron ahí.

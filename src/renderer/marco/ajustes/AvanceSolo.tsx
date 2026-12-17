@@ -17,6 +17,13 @@ import { Ajuste } from './Ajuste'
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
 
+/** Cómo se ve un plan: «Pro», «Max 5x» (D-366; como `core/tamanos` › `nombreDelPlan`). */
+const nombrePlan = (plan: string) =>
+  plan
+    .split('-')
+    .map((x) => x.charAt(0).toUpperCase() + x.slice(1))
+    .join(' ')
+
 /** Los límites de `core/avance.ts` (LIMITES_AVANCE): la ventana no importa del proceso principal. */
 const LIMITES = {
   minutosSinUsar: { minimo: 1, maximo: 240 },
@@ -54,7 +61,7 @@ export function GastoDeTamanos({ gasto }: { gasto: GastoTamanos | undefined }) {
   const deCodex = gasto.ia === 'codex'
   const plan = gasto.plan?.replace(/^codex:/, '') ?? null
   const cuando = plan
-    ? `con tu plan ${plan.charAt(0).toUpperCase()}${plan.slice(1)}${deCodex ? ' de Codex' : ''} (los últimos 10 de cada tamaño; lo de otro plan queda guardado)`
+    ? `con tu plan ${nombrePlan(plan)}${deCodex ? ' de Codex' : ''} (los últimos 10 de cada tamaño; lo de otro plan queda guardado)`
     : 'en los últimos 7 días'
   const periodo = deCodex ? 'del período de Codex' : 'del período'
   return (

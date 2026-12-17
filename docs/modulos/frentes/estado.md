@@ -46,6 +46,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo espere a que Iridium se actualice (T-178, chico)
 - [x] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico)
 - [x] Que la revisión no le pida pasos a un frente descartado (T-255)
+- [x] Que el avance solo reconozca el plan real de Claude, también Max 5x y 20x (T-284, D-366)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -179,6 +180,12 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 
 **Verificado:** `pnpm test` (1010 pasan), `pnpm typecheck`, `pnpm lint`, el control (0 avisos) y Playwright de lo tocado (`fs3-tablero`, con la prueba nueva y su captura `fs3-muchos.png`; `ma2-mapa`, `fs1-avance`, `i8-frentes`, `or4-mapa`: 17 pasan).
 
+### El plan real de Claude (2026-12-17, T-284, D-366)
+- Pedido en el chat: el avance solo no se ajustaba al plan de 100 USD. Claude Code guardó «pro» al iniciar sesión y no lo cambió al pasar a Max: las 30 medidas y los 149 pasos de la semana estaban anotados como Pro, aunque eran de Max 5x.
+- Ahora el plan sale de la cuenta (`infra/plan-cuenta.ts`, cada media hora como mucho; si no se puede, lo de Claude Code): «pro», «max-5x», «max-20x». La primera vez, lo anotado con el plan viejo pasa al de la cuenta (`arranques.json` › planCuenta). Ajustes dice «con tu plan Max 5x».
+- De Pro no queda nada medido (lo de antes de T-213 no decía su plan): al volver al de 20 USD, los primeros pasos piden 10, 40 y 70 % libre hasta tener 2 de cada tamaño.
+- Pruebas: Vitest `d366-plan-cuenta.test.ts` (5) y la lectura real de la cuenta devolvió «max-5x». `pnpm test`: las 4 que fallaron por tiempo pasan solas.
+
 ## Próximo paso
-T-255 hecha (2026-12-11, avance solo): la revisión ya no le pide pasos a un frente descartado. No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-**Leer antes:** `modulos/frentes/estado.md` › Lo medido con Codex; D-319.
+T-284 hecha (2026-12-17): el avance solo mide con el plan real de la cuenta. No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › El plan real de Claude; D-366.

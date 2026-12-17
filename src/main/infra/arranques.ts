@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { z } from 'zod'
 import { DIAS_GUARDADOS } from '../core/arranque'
+import { corregirPlanes } from '../core/tamanos'
 import { escribirAtomico, leerDatos } from './escritura'
 
 const DIA = 24 * 3_600_000
@@ -105,6 +106,11 @@ const Archivo = z.object({
   revisados: z.array(Revisado.catch(() => null as unknown as Revisado)).catch([]),
   /** Lo medido de cada tamaño por plan (T-213); no se recorta a 7 días. Falta en los archivos de antes. */
   medidas: z.array(MedidaTamano.catch(() => null as unknown as MedidaTamano)).catch([]),
+  /**
+   * El plan de Claude que dijo la cuenta la última vez (D-366); falta hasta la primera vez. Con él, lo anotado con el
+   * plan viejo de Claude Code ya se corrigió y no se vuelve a corregir.
+   */
+  planCuenta: z.string().optional().catch(undefined),
 })
 export type DatosArranques = z.infer<typeof Archivo>
 
@@ -166,6 +172,28 @@ export class ArchivoArranques {
     const d = await this.leer()
     if (!d.revisados.some((r) => r.cuando === cuando)) return
     await this.guardar({ revisados: d.revisados.filter((r) => r.cuando !== cuando) })
+  }
+
+  /**
+   * El plan de la cuenta, recién leído (D-366): la primera vez, lo anotado con el plan viejo que guardaba Claude Code
+   * pasa al de la cuenta (`core/tamanos` › `corregirPlanes`). Sin el de Claude Code no hace nada: lo hace la próxima.
+   * Devuelve cuántos renglones y medidas cambió.
+   */
+  async alPlanDeLaCuenta(deLaCuenta: string, deClaudeCode: string | null): Promise<number> {
+    const d = await this.leer()
+    if (d.planCuenta === deLaCuenta) return 0
+    if (d.planCuenta === undefined && !deClaudeCode) return 0
+    const c = corregirPlanes(
+      { momentos: d.momentos, medidas: d.medidas, yaCorregido: d.planCuenta !== undefined },
+      deLaCuenta,
+      deClaudeCode,
+    )
+    const cuantos = c
+      ? c.momentos.filter((m, i) => m !== d.momentos[i]).length +
+        c.medidas.filter((m, i) => m !== d.medidas[i]).length
+      : 0
+    await this.guardar({ ...(c ?? {}), planCuenta: deLaCuenta })
+    return cuantos
   }
 
   /** Cambia el renglón de `cuando` (lo gastado, al terminar la sesión del avance solo). */
