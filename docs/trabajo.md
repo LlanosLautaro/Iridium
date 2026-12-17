@@ -1457,3 +1457,7 @@ Hecho el 2026-12-16: mientras la IA trabaja, el detalle de la cuenta del pie tra
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515
 Tu nota en Q-515: hoy el evaluador aparece en un recuadro único. Lo que querías: que tenga su burbuja como la IA principal, con su nombre arriba y debajo, en vivo, lo que va diciendo y los comandos que usa (sus pasos, como los de la IA). Por ahora reutiliza la mascota. Sigue a R-210 y D-358.
 Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q-522).
+
+## T-282 — Bajar el APK de Iridium sin celular emparejado
+Estado: pendiente · Frente: Tienda · Fecha: 2026-12-16
+Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.

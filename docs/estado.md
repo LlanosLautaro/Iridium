@@ -97,6 +97,14 @@
   Comprobado: `evidencia/PR-I9.md`
   - [ ] En una conversación con el evaluador, su burbuja se lee como la de la IA: su nombre arriba y debajo lo que va diciendo y los comandos que usa
   - [ ] Mientras trabaja, tu mascota con el comando en marcha se entiende y no molesta
+- **Q-524 — ¿Cómo se baja el APK de Iridium si el celular todavía no tiene la app?**
+  Tipo: decisión · Frente: Tienda
+  Decide: Cómo consigue la app de Iridium un celular que todavía no la tiene. Sin esto, alguien nuevo no tiene forma de instalarla desde Iridium.
+  Contexto: Revisaste que la Tienda ofrezca bajar el APK de Iridium: solo está «Mandar al celular», que pide un celular emparejado, y para emparejar hace falta la app. El APK público está en el repo de instaladores, pero Iridium no lleva a él (T-282).
+  Opciones:
+  A) Un código QR en la ficha de Iridium y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa (recomendada: Es local, como preferís, y sirve justo antes de emparejar) — Lo escaneás con la cámara del celular y se baja de tu PC, sin pasar por internet. Funciona aunque el repo de instaladores cambie. Hay que sumarle a la PC una dirección que entregue el APK a un celular no emparejado, solo dentro de tu red.
+  B) Un QR o un enlace al APK público de GitHub — Es lo más rápido de hacer, pero depende de internet y de GitHub, y el enlace cambia con cada versión (o apunta a la última).
+  C) Un botón «Guardar el APK» que lo deja en una carpeta de la PC — Lo pasás vos al celular (cable, Drive, etc.). Es simple, pero tiene más pasos a mano.
 
 ## Próximo paso
 Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo: elegir entre tres opciones en Diseño (T-261, D-363) y las guías de cada sección (T-216, D-364).

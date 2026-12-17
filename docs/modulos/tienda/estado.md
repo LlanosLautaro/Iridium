@@ -94,6 +94,7 @@
 - [ ] Probar Mandar al celular con tu celular de verdad (T-237, Q-514, chico, depende; cuando hagas pública una app de Android que no sea la de Iridium: la del celular de Iridium se pone al día sola y no se manda)
 - [x] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339)
 - [ ] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512, chico)
+- [ ] Bajar el APK de Iridium a un celular que todavía no tiene la app: hoy solo está Mandar al celular, que pide emparejar (T-282, Q-524, chico, depende)
 
 
 ## Cambios requeridos en documentos generales
