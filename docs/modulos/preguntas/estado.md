@@ -58,7 +58,7 @@
 - [x] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, PR-I8)
   - [x] Mirar si se lee como una conversación (T-277, Q-515: se lee; falta su burbuja como la de la IA)
 - [x] El evaluador con su burbuja como la IA: su nombre arriba, lo que dice y sus comandos debajo, con la mascota (T-281, PR-I9)
-  - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522)
+  - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -59,6 +59,7 @@
 **2026-12-16, tus respuestas y el evaluador con su burbuja** (T-281): procesé Q-506, Q-515, Q-516, Q-518, Q-520 y Q-521. Los avisos y la barra de abajo en el celular andan (T-14, T-274 hechas); elegir entre tres opciones en Diseño va como A (D-363) y las guías, en Ajustes › Guías (D-364): las dos se construyen solas. El desglose de tokens en vivo (T-280) anda: lo miraste en Q-523. Y lo de tu Q-515: el evaluador ahora habla con su burbuja como la de la IA, con lo que dice y sus comandos en orden y tu mascota mientras trabaja (PR-I9, comprobado por otra IA); míralo en Q-522.
 **2026-12-16, las guías de cada sección** (Demo, T-216): ocho guías cortas, sin IA ni gasto, sobre un proyecto tuyo, en una pestaña nueva Ajustes › Guías con la demo arriba (Q-521 A, D-364); se construyen solas.
 **2026-12-16, elegir entre tres opciones en Diseño** (T-261): la IA trae tres opciones de una pantalla a la vez para elegir mirándolas del mismo tamaño, con Otras tres, Más como esta y Mezclar dos (Q-520 A, D-363); se construye solo.
+**2026-12-16, revisión del avance solo:** evalué tu idea T-278 (un tipo de proyecto sin hitos): es del frente Tipos de proyecto, grande y espera que la hablemos, como pediste.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

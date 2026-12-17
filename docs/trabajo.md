@@ -1432,8 +1432,9 @@ La Bandeja y el celular, hechos el 2026-12-15 (PR-I7): la prueba muestra solo tu
 El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro; falta que lo mires (Q-515).
 Hecho el 2026-12-16: la Bandeja muestra solo tus casillas y el evaluador habla en el chat (Q-515). Lo que querías del chat, su burbuja como la de la IA con su nombre, lo que dice y sus comandos, sigue en T-281.
 
-## T-278 — este informe elaboró una IA de otro proyecto, el de "MI PC"
-Estado: nueva · Idea: usuario · Fecha: 2026-12-15
+## T-278 — Un tipo de proyecto sin hitos
+Estado: nueva · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
+Evaluada el 2026-12-16: un tipo nuevo (mantenimiento o espacio) sin hitos, perfil ni evaluador, con su estado.md, su README y su Mapa propios, el control que saltea esas reglas y las novedades que digan a qué tipos les tocan; grande (el framework, lo que Iridium lee, el control y sus pruebas en un mismo cambio, D-086), del frente Tipos de proyecto. Necesita al usuario antes: vos pediste hablarla, y el nombre del tipo y qué se muestra en la tarjeta y el Mapa son decisiones tuyas.
 
 ## T-279 — El control marca «En qué estamos ahora» largo
 Estado: hecho · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
