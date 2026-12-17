@@ -179,15 +179,18 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
     { sitio: 'ejemplo.org', resto: '/guia', visto: false, destino: '' },
     { sitio: 'github.com', resto: '/alfa/beta', visto: false, destino: '' },
   ])
-  // El resumen de la IA, debajo del enlace que lo tiene; las etiquetas, en la línea de abajo.
+  // El resumen de la IA, debajo del enlace que lo tiene; las etiquetas, en chips de color en la línea de abajo.
   expect(await enLaVista(app, RESUMENES)).toEqual([
     ['docs.ejemplo.org', null],
     ['ejemplo.org', null],
     ['github.com', 'Un repo de prueba.'],
   ])
-  expect(await enLaVista(app, `document.querySelectorAll('#lista .detalle')[2].textContent`)).toContain(
-    'prueba',
-  )
+  expect(
+    await enLaVista(
+      app,
+      `[...document.querySelectorAll('#lista .fila')[2].querySelectorAll('.etiqueta-enlace')].map((c) => [c.textContent, /tono-\\d/.test(c.className), getComputedStyle(c).color !== getComputedStyle(document.body).color])`,
+    ),
+  ).toEqual([['prueba', true, true]])
 
   // Clasificar: el proyecto donde vive el plugin ya está para elegir; otro se escribe con «Otro proyecto…».
   await enLaVista(

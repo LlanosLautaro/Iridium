@@ -138,3 +138,16 @@ export function resumenesDe(texto) {
   }
   return r
 }
+
+/** Cuántos colores tienen los chips de etiqueta (`.etiqueta-enlace.tono-0` … `tono-7` en `estilo.css`). */
+export const TONOS = 8
+
+/**
+ * El color de una etiqueta: un número de 0 a TONOS-1 que sale de su texto, así la misma etiqueta tiene siempre el mismo
+ * color en todas las filas (sin importar mayúsculas ni espacios de más).
+ */
+export function tonoDe(etiqueta) {
+  let h = 0
+  for (const c of etiqueta.trim().toLowerCase()) h = (h * 31 + c.codePointAt(0)) >>> 0
+  return h % TONOS
+}

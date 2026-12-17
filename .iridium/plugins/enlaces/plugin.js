@@ -13,6 +13,7 @@ import {
   partes,
   resumenesDe,
   sumar,
+  tonoDe,
 } from './logica.js'
 
 /** Cada cuánto mira lo copiado: leerlo es barato y así se anota casi al copiar. */
@@ -412,7 +413,15 @@ function fila(e) {
     const res = el(`<span class="resumen-enlace"></span>`)
     res.textContent = r.resumen
     det.before(res)
-    if (r.etiquetas.length > 0) det.textContent += ` · ${r.etiquetas.join(', ')}`
+    if (r.etiquetas.length > 0) {
+      const chips = el(`<span class="etiquetas-enlace"></span>`)
+      for (const t of r.etiquetas) {
+        const chip = el(`<span class="etiqueta-enlace tono-${tonoDe(t)}"></span>`)
+        chip.textContent = t.trim()
+        chips.append(chip)
+      }
+      det.after(chips)
+    }
   }
 
   const dest = f.querySelector('.destino')

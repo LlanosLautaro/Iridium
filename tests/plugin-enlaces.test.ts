@@ -24,6 +24,8 @@ interface Logica {
   destinosConCuenta(l: Enlace[], d: string[]): [string, number][]
   hace(c: number, ahora?: number): string
   resumenesDe(t: string): Map<string, { resumen: string; etiquetas: string[] }>
+  tonoDe(e: string): number
+  TONOS: number
 }
 
 // Por su ruta en el disco: es el archivo que carga Iridium, sin tipos.
@@ -131,5 +133,13 @@ describe('«Enlaces», el plugin que anota lo que copiás (T-283)', () => {
     expect(m.get(clave('http://a.org/x'))).toEqual({ resumen: 'Una app de notas.', etiquetas: ['notas'] })
     expect(resumenesDe('{roto').size).toBe(0)
     expect(resumenesDe('null').size).toBe(0)
+  })
+
+  it('cada etiqueta tiene siempre el mismo color, y las distintas se reparten los colores', async () => {
+    const { tonoDe, TONOS } = await logica()
+    expect(tonoDe('notas')).toBe(tonoDe(' Notas '))
+    const tonos = ['notas', 'ia', 'diseño', 'video', 'github', 'curso', 'local', 'gratis'].map(tonoDe)
+    for (const t of tonos) expect(t >= 0 && t < TONOS && Number.isInteger(t)).toBe(true)
+    expect(new Set(tonos).size).toBeGreaterThan(3)
   })
 })
