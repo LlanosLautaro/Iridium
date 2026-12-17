@@ -22,15 +22,75 @@ export function pedidoEmpezar(conCodigo: boolean): string {
   ].join('\n\n')
 }
 
+/** Una opción que ya se vio, para que la IA no la repita: su letra, su nombre y por qué apostaba. */
+export interface OpcionVista {
+  letra: string
+  frase: string | null
+  apuesta: string | null
+}
+
+/** Cómo se escribe cada opción: lo mismo para los cuatro pedidos de opciones. */
+function comoSeEscribe(maqueta: string, archivos: readonly string[]): string {
+  const donde = archivos.map((a) => `\`docs/diseno/${a}\``).join(', ')
+  const cada = archivos.length === 1 ? 'Es una maqueta más' : 'Cada una es una maqueta más'
+  const escribe = archivos.length === 1 ? 'Escríbela' : 'Escríbelas'
+  return `${escribe} en ${donde}, como dice el framework (\`referencias/06-ui.md\` › Maquetas › Tres opciones). ${cada}, con las hojas a dos carpetas (\`../../tokens.css\`, \`../../piezas.css\`), en \`<meta name="descripcion" content="…">\` su nombre en pocas palabras y en \`<meta name="apuesta" content="…">\` por qué apuesta, en una línea («Apuesta por la densidad: todos los frentes entran sin bajar»). Usan los tokens y las piezas de hoy. No cambies \`docs/diseno/${maqueta}\`, el índice ni \`tokens.css\`: Iridium las muestra lado a lado y el usuario elige con cuál quedarse.`
+}
+
+/** Las opciones que ya se vieron, en una lista, o nada. */
+function yaVistas(vistas: readonly OpcionVista[]): string | null {
+  if (vistas.length === 0) return null
+  const lineas = vistas.map(
+    (v) => `- ${v.letra}: ${v.frase ?? 'sin nombre'}${v.apuesta ? ` (${v.apuesta})` : ''}`,
+  )
+  return `Ya se vieron estas; no repitas sus apuestas:\n${lineas.join('\n')}`
+}
+
 /**
- * DS-5: otra versión de una maqueta (`pantallas/bandeja.html`) en `version` (`versiones/bandeja/b.html`). Va citado en
- * la conversación (D-196): lo que se prueba lo escribe el usuario después de la cita. La de hoy y el índice no se
- * tocan: Iridium las pone lado a lado y el usuario elige.
+ * Tres opciones de una maqueta (DI-I5, D-363), y Otras tres cuando ya hay: la IA piensa más de las que muestra, descarta
+ * las parecidas y trae tres que apuestan por algo distinto. Va citado en la conversación (D-196): lo que el usuario
+ * quiere ver lo escribe después de la cita.
  */
-export function pedidoOtraVersion(maqueta: string, version: string): string {
+export function pedidoTresOpciones(
+  maqueta: string,
+  archivos: readonly string[],
+  vistas: readonly OpcionVista[],
+): string {
   return [
-    `Escribe otra versión de la maqueta \`docs/diseno/${maqueta}\` en \`docs/diseno/${version}\`, como dice el framework (\`referencias/06-ui.md\` › Maquetas), con lo que te pido después de esta cita; si no pido nada, prueba una dirección distinta de la de hoy.`,
-    `Es una maqueta más, con las hojas a dos carpetas (\`../../tokens.css\`, \`../../piezas.css\`) y en \`<meta name="descripcion" content="…">\` una frase corta con lo que prueba. No cambies la maqueta de hoy ni el índice: Iridium las muestra lado a lado y el usuario elige con cuál quedarse.`,
+    `Trae ${archivos.length === 3 ? 'tres opciones' : `${archivos.length} opciones`} de la maqueta \`docs/diseno/${maqueta}\` para elegir mirándolas, con lo que te pido después de esta cita; si no pido nada, elige tú qué probar. Piensa antes cinco a siete y quédate con las más distintas entre sí: cada una apuesta por algo distinto (qué se ve primero, cómo se acomoda, cuánto entra, dónde va el color, cómo se parte la pantalla), no son la misma con retoques.`,
+    yaVistas(vistas),
+    comoSeEscribe(maqueta, archivos),
+  ]
+    .filter((p): p is string => p !== null)
+    .join('\n\n')
+}
+
+/** Más como esta (DI-I5): otras tres a partir de una opción, que conservan lo suyo y prueban variantes. */
+export function pedidoMasComoEsta(
+  maqueta: string,
+  base: { archivo: string; letra: string },
+  archivos: readonly string[],
+  vistas: readonly OpcionVista[],
+): string {
+  return [
+    `Trae otras tres opciones de la maqueta \`docs/diseno/${maqueta}\` a partir de la ${base.letra} (\`docs/diseno/${base.archivo}\`): conservan lo que la hace distinta y cada una prueba una variante propia. Lo que me gustó de ella te lo digo después de esta cita.`,
+    yaVistas(vistas),
+    comoSeEscribe(maqueta, archivos),
+  ]
+    .filter((p): p is string => p !== null)
+    .join('\n\n')
+}
+
+/** Mezclar dos (DI-I5): una opción nueva que junta lo que el usuario elija de cada una. */
+export function pedidoMezclar(
+  maqueta: string,
+  dos: readonly [{ archivo: string; nombre: string }, { archivo: string; nombre: string }],
+  archivo: string,
+): string {
+  const [a, b] = dos
+  return [
+    `Junta en una opción nueva de la maqueta \`docs/diseno/${maqueta}\` la ${a.nombre} (\`docs/diseno/${a.archivo}\`) y la ${b.nombre} (\`docs/diseno/${b.archivo}\`). Qué tomar de cada una te lo digo después de esta cita; si no digo nada, toma lo más fuerte de cada una y dilo en la apuesta.`,
+    comoSeEscribe(maqueta, [archivo]),
   ].join('\n\n')
 }
 

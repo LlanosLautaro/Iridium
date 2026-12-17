@@ -4,6 +4,7 @@
 import { diferenciaVariables } from '../diseno/direcciones'
 import { COLUMNAS_INDICE, esSinPasar, FECHA_EN_LA_APP, leerIndice } from '../diseno/indice'
 import {
+  apuestaVacia,
   coloresEscritos,
   descripcionDe,
   esDeLaRed,
@@ -211,6 +212,14 @@ export const reglaDiseno: Regla = (a) => {
         t.ruta,
         null,
         'a la versión le falta la frase con que se pidió: `<meta name="descripcion" content="…">` en su `<head>`',
+      )
+  // La apuesta de una opción (DI-I5, D-363) es opcional, pero vacía no dice nada: Iridium no tendría qué mostrar.
+  for (const t of d.textos)
+    if (/^versiones\/[^/]+\/[^/]+\.html?$/i.test(t.ruta) && apuestaVacia(t.texto))
+      av(
+        t.ruta,
+        null,
+        'la apuesta de la opción está vacía: escribe en `<meta name="apuesta" content="…">` por qué apuesta, en una línea, o sácala',
       )
   return avisos
 }

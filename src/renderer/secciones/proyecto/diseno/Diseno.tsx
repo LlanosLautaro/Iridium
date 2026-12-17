@@ -6,7 +6,7 @@
 // o descartarla. Los pedidos quedan citados en la conversación, sin mandar (D-196): el usuario agrega lo suyo y elige
 // si van en esa conversación o en una nueva.
 import { type FocusEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
-import type { EnPapelera, MaquetaVista, VistaDiseno } from '../../../../compartido/diseno'
+import type { EnPapelera, MaquetaVista, PedidoDiseno, VistaDiseno } from '../../../../compartido/diseno'
 import { fichaDe, tarjetaDe, usarEstado, vistaDe } from '../../../estado'
 import { Cabecera, Filtros } from '../../../ui/Cabecera'
 import { Icono } from '../../../ui/Icono'
@@ -38,7 +38,7 @@ function sinPunto(v: VistaDiseno | null, archivos: ReadonlySet<string>): VistaDi
   }
 }
 
-/** La clave de la cita de otra versión: una por maqueta; pedir otra vez la reemplaza. */
+/** La clave de la cita de las opciones de una maqueta: una por maqueta; pedir otra vez la reemplaza. */
 const claveVersion = (maqueta: string) => `diseno:version:${maqueta}`
 /** La clave de la cita de una dirección nueva: una sola; pedir otra vez la reemplaza. */
 const CLAVE_DIRECCION = 'diseno:direccion'
@@ -96,8 +96,8 @@ export function Diseno({ ruta }: { ruta: string }) {
   const [activa, setActiva] = useState<string | null>(null)
   // Las versiones (DI-I4): la maqueta que se mira lado a lado, la versión que está escribiendo la IA y los cuadros.
   const [comparar, setComparar] = useState<string | null>(null)
-  const [pidiendo, setPidiendo] = useState<{ archivo: string; maqueta: string } | null>(null)
-  const [noLlego, setNoLlego] = useState<string | null>(null)
+  const [pidiendo, setPidiendo] = useState<{ archivos: string[]; maqueta: string } | null>(null)
+  const [noLlego, setNoLlego] = useState<string[]>([])
   const [errorVersion, setErrorVersion] = useState<string | null>(null)
   const [quedarme, setQuedarme] = useState<{ maqueta: string; version: string | null } | null>(null)
   // Probar una dirección (DI-I4): la puesta, cómo se ve, la grande sin ella, la pedida a la IA y su cuadro.
@@ -193,10 +193,11 @@ export function Diseno({ ruta }: { ruta: string }) {
     for (const v of claveVersiones.split('|')) void window.iridium.marcarVista(ruta, v).catch(() => {})
   }, [comparar, claveVersiones, ruta])
 
-  // La versión pedida: citada, espera a que el usuario la mande; mandada, llegó (se deja de esperar) o la IA terminó su
-  // turno sin escribirla (se dice). Si la cita se sacó sin mandarla, se deja de esperar.
-  const llego =
-    pidiendo !== null && enLienzo.some((m) => m.versiones.some((v) => v.archivo === pidiendo.archivo))
+  // Las opciones pedidas (DI-I5): citadas, esperan a que el usuario las mande; mandadas, llegaron todas (se deja de
+  // esperar) o la IA terminó su turno sin escribir alguna (se dice cuál). Si la cita se sacó sin mandarla, se deja de
+  // esperar.
+  const yaEstan = new Set(enLienzo.flatMap((m) => m.versiones.map((v) => v.archivo)))
+  const llego = pidiendo?.archivos.every((a) => yaEstan.has(a)) ?? false
   const citada = pidiendo !== null && (citas ?? []).some((c) => c.clave === claveVersion(pidiendo.maqueta))
   useEsperaPedido({
     esperando: pidiendo !== null,
@@ -204,7 +205,7 @@ export function Diseno({ ruta }: { ruta: string }) {
     citada,
     trabajando,
     terminar: (fin) => {
-      if (fin === 'no-llego' && pidiendo) setNoLlego(pidiendo.archivo)
+      if (fin === 'no-llego' && pidiendo) setNoLlego(pidiendo.archivos.filter((a) => !yaEstan.has(a)))
       setPidiendo(null)
     },
   })
@@ -242,23 +243,27 @@ export function Diseno({ ruta }: { ruta: string }) {
   const dejarVersiones = useCallback(() => {
     const a = comparar
     setComparar(null)
-    setNoLlego(null)
+    setNoLlego([])
     setErrorVersion(null)
     if (a) agrandar(a)
   }, [comparar, agrandar])
-  /** Otra versión (D-196): el pedido queda citado en la conversación y se pasa a las versiones, con su lugar. */
-  const pedirOtra = (maqueta: string) => {
+  /**
+   * Las opciones (DI-I5, D-363): Tres opciones (u Otras tres), Más como esta o Mezclar dos. El pedido queda citado en la
+   * conversación (D-196) y se pasa a las opciones, con el lugar de las que va a escribir la IA.
+   */
+  const pedirOpciones = (pedido: Exclude<PedidoDiseno, 'empezar' | { tipo: 'direccion' }>, tipo: string) => {
+    const maqueta = pedido.maqueta
     setErrorVersion(null)
-    window.iridium.citaDiseno(ruta, { tipo: 'version', maqueta }).then(
-      ({ texto, archivo }) => {
+    window.iridium.citaDiseno(ruta, pedido).then(
+      ({ texto, archivos }) => {
         citar(ruta, {
           clave: claveVersion(maqueta),
-          tipo: 'Otra versión',
+          tipo,
           nombre: deLienzo(maqueta)?.nombre ?? maqueta,
           texto,
         })
-        setNoLlego(null)
-        if (archivo) setPidiendo({ archivo, maqueta })
+        setNoLlego([])
+        if (archivos.length > 0) setPidiendo({ archivos, maqueta })
         verVersiones(maqueta)
       },
       (e: unknown) => setErrorVersion(`No se pudo: ${e instanceof Error ? e.message : String(e)}`),
@@ -269,7 +274,7 @@ export function Diseno({ ruta }: { ruta: string }) {
     window.iridium.quedarmeConVersion(ruta, maqueta, version).then(
       () => {
         setComparar(null)
-        setNoLlego(null)
+        setNoLlego([])
         agrandar(maqueta)
         leer()
       },
@@ -446,7 +451,15 @@ export function Diseno({ ruta }: { ruta: string }) {
           quieto={quieto}
           versiones={suya?.versiones.length ?? 0}
           verVersiones={suya ? () => verVersiones(suya.archivo) : null}
-          otraVersion={suya?.archivo.startsWith('pantallas/') ? () => pedirOtra(suya.archivo) : null}
+          tresOpciones={
+            suya?.archivo.startsWith('pantallas/')
+              ? () =>
+                  pedirOpciones(
+                    { tipo: 'opciones', maqueta: suya.archivo },
+                    suya.versiones.length > 0 ? 'Otras tres' : 'Tres opciones',
+                  )
+              : null
+          }
           trabajando={trabajando}
           direccion={conDireccion && dir && !grandeHoy ? { nombre: nombreDe(dir), css: dir.css } : null}
         />
@@ -460,14 +473,25 @@ export function Diseno({ ruta }: { ruta: string }) {
         <Versiones
           base={conDireccion && baseDir ? baseDir : vista.base}
           hoy={conDireccion ? { ...conDir(hoy), versiones: hoy.versiones.map(conDir) } : hoy}
-          pidiendo={pidiendo && { archivo: pidiendo.archivo, citada }}
-          noLlego={noLlego && !hoy.versiones.some((v) => v.archivo === noLlego) ? letraDe(noLlego) : null}
+          pidiendo={pidiendo?.maqueta === hoy.archivo ? { archivos: pidiendo.archivos, citada } : null}
+          faltan={noLlego.filter((a) => !hoy.versiones.some((v) => v.archivo === a)).map(letraDe)}
           error={errorVersion}
           trabajando={trabajando}
           quieto={quieto}
           agrandar={agrandar}
           quedarme={(version) => setQuedarme({ maqueta: hoy.archivo, version })}
-          otraVersion={() => pedirOtra(hoy.archivo)}
+          otrasTres={() =>
+            pedirOpciones(
+              { tipo: 'opciones', maqueta: hoy.archivo },
+              hoy.versiones.length > 0 ? 'Otras tres' : 'Tres opciones',
+            )
+          }
+          masComoEsta={(version) =>
+            pedirOpciones({ tipo: 'mas-como', maqueta: hoy.archivo, version }, 'Más como esta')
+          }
+          mezclar={(a, b) =>
+            pedirOpciones({ tipo: 'mezclar', maqueta: hoy.archivo, dos: [a, b] }, 'Mezclar dos')
+          }
           volver={dejarVersiones}
         />
         {cuadrosVersion}

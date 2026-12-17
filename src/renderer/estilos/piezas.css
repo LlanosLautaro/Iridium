@@ -191,7 +191,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* ───────── PZ-8 · Menú, cuadro y ventana ─────────
    Grupo: Acciones
    Para qué: lo que flota sobre la pantalla: el menú (también con clic derecho), el cuadro que confirma o pide un dato y la ventana de Ajustes. Es lo único con sombra.
-   Estados: menú, menú en lista, arriba del compositor, con atajo, opción peligrosa, opción marcada, opción apagada, cuadro, ventana. Entran en un cuarto de segundo en vez de aparecer de golpe (D-197). */
+   Estados: menú, menú en lista, arriba del compositor, arriba a la derecha, con atajo, opción peligrosa, opción marcada, opción apagada, cuadro, ventana. Entran en un cuarto de segundo en vez de aparecer de golpe (D-197). */
 .menu {
   position: absolute; z-index: 20; min-width: var(--ancho-menu); padding: var(--esp-1);
   background: var(--elevado); border-radius: var(--radio-bloque); box-shadow: var(--sombra-menu);
@@ -221,6 +221,8 @@ a.fila, .fila.se-abre { cursor: pointer; }
 /* Arriba del compositor (frente Paridad): el menú del + y la lista de «/» se abren hacia arriba, pegados a él; `.ancho`, de su mismo ancho. */
 .menu.arriba { left: 0; bottom: calc(100% + var(--esp-2)); transform-origin: bottom left; }
 .menu.arriba.ancho { right: 0; width: auto; max-height: 372px; overflow: auto; }
+/* `.derecha`: pegado al borde derecho de su botón, cuando a la derecha no hay lugar (Mezclar dos, en Diseño). */
+.menu.arriba.derecha { left: auto; right: 0; transform-origin: bottom right; }
 .velo { position: fixed; inset: 0; z-index: 30; background: var(--velo); display: grid; place-items: center; animation: entra-velo var(--dur-entrada) var(--sale); }
 .velo > .cuadro, .velo > .ventana { animation: entra-cuadro var(--dur-entrada) var(--sale); }
 @keyframes entra-menu { from { opacity: 0; transform: translateY(-4px) scale(.98); } }

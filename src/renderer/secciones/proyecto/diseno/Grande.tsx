@@ -1,7 +1,7 @@
 // Una maqueta grande (DS-12, S-4): a todo el lienzo, viva, en un `<webview>` con `file://` donde entra la extensión de
 // la Revisión (F8). Arriba, Volver, el nombre, el número y Comentar; a los costados (y con ← →, también comentando), la
 // anterior y la siguiente; Esc vuelve. Si un enlace de la maqueta lleva a otra, la cabecera la sigue. Una pantalla del
-// índice ofrece Otra versión y, si tiene, Versiones · N, que las pone lado a lado (DI-I4). Con una dirección puesta, sus
+// índice ofrece Tres opciones y, si tiene, Opciones · N, que las pone lado a lado (DI-I4, DI-I5). Con una dirección puesta, sus
 // tokens van encima de los de la maqueta (`insertCSS`) y la cabecera lo dice.
 import { useEffect, useRef, useState } from 'react'
 import type { MaquetaVista } from '../../../../compartido/diseno'
@@ -42,7 +42,7 @@ export function Grande({
   quieto = false,
   versiones = 0,
   verVersiones = null,
-  otraVersion = null,
+  tresOpciones = null,
   trabajando = false,
   direccion = null,
 }: {
@@ -58,9 +58,9 @@ export function Grande({
   /** Cuántas versiones tiene la pantalla que se ve. */
   versiones?: number
   verVersiones?: (() => void) | null
-  /** Pedir otra versión; null si no se puede (no es una pantalla del índice). */
-  otraVersion?: (() => void) | null
-  /** La IA del proyecto está trabajando: Otra versión espera. */
+  /** Pedir tres opciones (DI-I5, D-363); null si no se puede (no es una pantalla del índice). */
+  tresOpciones?: (() => void) | null
+  /** La IA del proyecto está trabajando: Tres opciones espera. */
   trabajando?: boolean
   /** La dirección puesta: su nombre y sus tokens, que van encima de los de la maqueta; o null. */
   direccion?: { nombre: string; css: string } | null
@@ -214,14 +214,14 @@ export function Grande({
           <button
             type="button"
             className="boton sin-fondo chico"
-            title="La de hoy y sus versiones, lado a lado"
+            title="La de hoy y sus opciones, lado a lado"
             onClick={verVersiones}
           >
             <Icono nombre="cuadro" />
-            Versiones · {versiones}
+            Opciones · {versiones}
           </button>
         )}
-        {otraVersion && (
+        {tresOpciones && (
           <button
             type="button"
             className="boton sin-fondo chico"
@@ -229,12 +229,12 @@ export function Grande({
             title={
               trabajando
                 ? 'Su IA está trabajando'
-                : 'Deja el pedido citado en la conversación: lo mandas con lo que quieras probar'
+                : 'La IA trae tres opciones distintas para elegir mirándolas. Deja el pedido citado en la conversación: lo mandas con lo que quieras ver'
             }
-            onClick={otraVersion}
+            onClick={tresOpciones}
           >
             <Icono nombre="mas" />
-            Otra versión
+            Tres opciones
           </button>
         )}
         <button

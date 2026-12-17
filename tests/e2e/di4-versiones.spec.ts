@@ -1,7 +1,8 @@
 // DI-I4 con la app abierta y el motor falso: las versiones de una maqueta (DS-5, DS-9, DS-12) sobre la muestra
 // `tests/muestras/diseno` — el lienzo dice cuántas tiene, la grande las pone lado a lado, una versión se agranda (en el
 // `webview`, para comentarla) y vuelve, Quedarme con esta la vuelve la maqueta con lo de antes en la papelera, y Otra
-// versión queda citada en la conversación (D-196) y muestra su lugar mientras la IA la escribe.
+// Tres opciones quedan citadas en la conversación (D-196) y muestran su lugar mientras la IA las escribe; las tres se ven
+// del mismo tamaño, con la de hoy a pedido, Mezclar dos, Más como esta y las anteriores (DI-I5, D-363).
 import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,6 +37,10 @@ const version = (titulo: string, frase: string) => `<!doctype html>
 <div class="tarjeta" style="padding: 48px">Llamar a Beta <div class="segundo">ayer</div></div>
 </body></html>
 `
+
+/** Una opción de una tanda (DI-I5): su nombre y por qué apuesta. */
+const opcion = (nombre: string, apuesta: string) =>
+  version(nombre, nombre).replace('<link', `<meta name="apuesta" content="${apuesta}">\n<link`)
 
 /** Lo que hay en la papelera de Diseño (T-260), en los datos de Iridium: de dónde salió cada cosa. */
 async function enPapelera(): Promise<string[]> {
@@ -113,17 +118,17 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win)
   const mini = diseno.locator('.di-mini[data-archivo="pantallas/lista.html"]')
-  await expect(mini.locator('.di-nversiones')).toHaveText('1 versión')
+  await expect(mini.locator('.di-nversiones')).toHaveText('1 opción')
   await mini.click()
   const titulo = diseno.locator('.di-grande-t')
   await expect(titulo).toHaveText('Lista · 1 de 3')
-  await diseno.getByRole('button', { name: 'Versiones · 1' }).click()
+  await diseno.getByRole('button', { name: 'Opciones · 1' }).click()
 
   // La de hoy y la versión B, vivas y con su frase.
-  await expect(titulo).toHaveText('Lista · 1 versión')
+  await expect(titulo).toHaveText('Lista · 1 opción')
   const hoy = diseno.getByRole('region', { name: 'Hoy' })
-  const b = diseno.getByRole('region', { name: 'Versión B' })
-  await expect(hoy.locator('.di-version-frase')).toHaveText('La maqueta como está')
+  const b = diseno.getByRole('region', { name: 'Opción B' })
+  await expect(hoy.locator('.di-apuesta')).toHaveText('La maqueta como está')
   await expect(b.locator('.di-version-frase')).toHaveText('la lista como tarjetas grandes')
   const marco = (archivo: string) => win.frames().find((f) => f.url().includes(archivo))
   await expect.poll(() => marco('versiones/lista/b.html')?.title()).toBe('Lista en tarjetas')
@@ -143,7 +148,7 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   await expect(titulo).toHaveText('Lista · 1 de 2')
   // Esc vuelve a las versiones, no al lienzo.
   await win.keyboard.press('Escape')
-  await expect(diseno.getByRole('region', { name: 'Versión B' })).toBeVisible()
+  await expect(diseno.getByRole('region', { name: 'Opción B' })).toBeVisible()
 
   // Quedarme con esta: el cuadro dice qué pasa; la versión pasa a ser la maqueta y anda desde su carpeta.
   await b.getByRole('button', { name: 'Quedarme con esta' }).click()
@@ -153,7 +158,7 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   await win.screenshot({ path: 'test-results/di4-quedarme.png' })
   await cuadro.getByRole('button', { name: 'Quedarme con esta' }).click()
   await expect(titulo).toHaveText('Lista · 1 de 3')
-  await expect(diseno.getByRole('button', { name: /^Versiones/ })).toHaveCount(0)
+  await expect(diseno.getByRole('button', { name: /^Opciones/ })).toHaveCount(0)
   await expect.poll(() => enLaGrande<string>(app, 'document.title').catch(() => '')).toBe('Lista en tarjetas')
   // Sus hojas cargan: el fondo negro de los tokens.
   expect(await enLaGrande<string>(app, 'getComputedStyle(document.body).backgroundColor')).toBe(
@@ -182,61 +187,128 @@ test('lado a lado: el lienzo las cuenta, se agranda una versión y Quedarme con 
   await app.close()
 })
 
-test('Otra versión: queda citada en la conversación, su lugar mientras la IA escribe y la versión cuando llega', async () => {
+test('Tres opciones: quedan citadas en la conversación, su lugar mientras la IA escribe y cada una cuando llega', async () => {
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win)
   await diseno.locator('.di-mini[data-archivo="pantallas/nota.html"]').click()
   await expect(diseno.locator('.di-grande-t')).toHaveText('Nota abierta · 2 de 3')
-  await expect(diseno.getByRole('button', { name: /^Versiones/ })).toHaveCount(0)
+  await expect(diseno.getByRole('button', { name: /^Opciones/ })).toHaveCount(0)
+  await expect(diseno.getByRole('button', { name: 'Otra versión' })).toHaveCount(0)
   // D-196 (Q-295): sin cuadro propio; el pedido queda citado arriba del campo de la conversación, sin mandar.
-  await diseno.getByRole('button', { name: 'Otra versión' }).click()
+  await diseno.getByRole('button', { name: 'Tres opciones' }).click()
   await expect(win.getByRole('dialog')).toHaveCount(0)
   const cita = win.locator('.compositor .citado')
   await expect(cita).toHaveCount(1)
-  await expect(cita).toContainText('Otra versión Nota abierta')
-  const nueva = diseno.getByRole('region', { name: 'Versión nueva' })
-  await expect(nueva).toContainText('Versión A')
-  await expect(nueva).toContainText('Citada en la conversación')
+  await expect(cita).toContainText('Tres opciones Nota abierta')
+  const lugares = ['A', 'B', 'C'].map((l) => diseno.getByRole('region', { name: `Opción ${l}` }))
+  for (const l of lugares) {
+    await expect(l).toContainText('Opción nueva')
+    await expect(l).toContainText('Citada en la conversación')
+  }
+  // Con menos de tres opciones para mirar (las que se escriben no cuentan), la de hoy se ve a la izquierda.
+  await expect(diseno.getByRole('region', { name: 'Hoy' })).toBeVisible()
   await expect(win.locator('.hilo .turno')).toHaveCount(0)
-  await win.screenshot({ path: 'test-results/di4-otra-version.png' })
-  // Lo que se prueba lo escribe el usuario en la conversación, con la cita.
+  await win.screenshot({ path: 'test-results/di5-tres-citadas.png' })
+  // Lo que se quiere ver lo escribe el usuario en la conversación, con la cita.
   const campo = win.getByRole('textbox', { name: 'Mensaje para la IA' })
-  await campo.fill('la nota con el texto más grande')
+  await campo.fill('que se vea qué toca hoy')
   await campo.press('Enter')
   await expect(cita).toHaveCount(0)
 
-  // Mandada: el lugar de la versión A mientras la IA trabaja; el pedido llegó a la conversación.
-  await expect(nueva).toContainText('La IA está escribiendo la versión…')
-  // La de hoy, viva al lado.
-  await expect
-    .poll(() =>
-      win
-        .frames()
-        .find((f) => f.url().includes('pantallas/nota.html'))
-        ?.evaluate(() => document.body.innerText.length),
-    )
-    .toBeGreaterThan(0)
-  // Q-310: lo citado va en el hilo como una ficha corta; la IA recibe el pedido entero.
+  // Mandada: el lugar de cada opción mientras la IA trabaja; el pedido llegó a la conversación.
+  await expect(lugares[0] as ReturnType<typeof diseno.getByRole>).toContainText(
+    'La IA está escribiendo la opción…',
+  )
   await expect(win.locator('.hilo .turno.usuario .ficha.citado')).toHaveCount(1, { timeout: 10_000 })
-  await win.screenshot({ path: 'test-results/di4-escribiendo.png' })
-  // El motor falso no la escribe: al terminar su turno, se dice.
+  // El motor falso no las escribe: al terminar su turno, se dice cuáles faltan.
   await expect(win.getByRole('button', { name: 'Detener' })).toHaveCount(0, { timeout: 20_000 })
-  await expect(diseno.getByText('La IA terminó sin escribir la versión A')).toBeVisible()
-  // Cuando aparece (la escribe la IA en otro turno), se suma con su frase y el aviso se va.
+  await expect(diseno.getByText('La IA terminó sin escribir las opciones A, B, C')).toBeVisible()
+  // Cuando aparecen (las escribe la IA en otro turno), cada una se suma con su nombre y su apuesta.
   await mkdir(alfa('versiones', 'nota'), { recursive: true })
   await writeFile(
     alfa('versiones', 'nota', 'a.html'),
-    version('Nota grande', 'la nota con el texto más grande'),
+    opcion('Nota grande', 'Apuesta por la lectura: el texto manda'),
   )
-  const a = diseno.getByRole('region', { name: 'Versión A' })
-  await expect(a.locator('.di-version-frase')).toHaveText('la nota con el texto más grande', {
-    timeout: 10_000,
-  })
+  const a = diseno.getByRole('region', { name: 'Opción A' })
+  await expect(a.locator('.di-version-frase')).toHaveText('Nota grande', { timeout: 10_000 })
+  await expect(a.locator('.di-apuesta')).toHaveText('Apuesta por la lectura: el texto manda')
+  await expect(diseno.getByText('La IA terminó sin escribir las opciones B, C')).toBeVisible()
+  await writeFile(
+    alfa('versiones', 'nota', 'b.html'),
+    opcion('Nota en dos columnas', 'Apuesta por la disposición'),
+  )
+  await writeFile(alfa('versiones', 'nota', 'c.html'), opcion('Nota compacta', 'Apuesta por la densidad'))
+  await expect(diseno.getByRole('region', { name: 'Opción C' }).locator('.di-apuesta')).toHaveText(
+    'Apuesta por la densidad',
+    { timeout: 10_000 },
+  )
   await expect(diseno.getByText('La IA terminó sin escribir')).toHaveCount(0)
-  // Guardar para después: vuelve a la grande y las versiones quedan.
+  // Guardar para después: vuelve a la grande y las opciones quedan.
   await diseno.getByRole('button', { name: 'Guardar para después' }).click()
   await expect(diseno.locator('.di-grande-t')).toHaveText('Nota abierta · 2 de 3')
-  await expect(diseno.getByRole('button', { name: 'Versiones · 1' })).toBeVisible()
-  expect(await readdir(alfa('versiones', 'nota'))).toEqual(['a.html'])
+  await expect(diseno.getByRole('button', { name: 'Opciones · 3' })).toBeVisible()
+  expect(await readdir(alfa('versiones', 'nota'))).toEqual(['a.html', 'b.html', 'c.html'])
+  await app.close()
+})
+
+test('tres del mismo tamaño: la de hoy a pedido, Mezclar dos, Más como esta y las anteriores', async () => {
+  await mkdir(alfa('versiones', 'nota'), { recursive: true })
+  await writeFile(alfa('versiones', 'nota', 'a.html'), opcion('Nota grande', 'Apuesta por la lectura'))
+  await writeFile(alfa('versiones', 'nota', 'b.html'), opcion('Dos columnas', 'Apuesta por la disposición'))
+  await writeFile(alfa('versiones', 'nota', 'c.html'), opcion('Compacta', 'Apuesta por la densidad'))
+  const { app, win } = await abrir()
+  const diseno = await entrarADiseno(win)
+  await diseno.locator('.di-mini[data-archivo="pantallas/nota.html"]').click()
+  await diseno.getByRole('button', { name: 'Opciones · 3' }).click()
+  const titulo = diseno.locator('.di-grande-t')
+  await expect(titulo).toHaveText('Nota abierta · 3 opciones')
+  // Las tres, vivas, lado a lado y del mismo ancho; sin la de hoy (hay tres para mirar).
+  const [oa, ob, oc] = ['A', 'B', 'C'].map((l) => diseno.getByRole('region', { name: `Opción ${l}` }))
+  await expect(diseno.getByRole('region', { name: 'Hoy' })).toHaveCount(0)
+  const marco = (archivo: string) => win.frames().find((f) => f.url().includes(archivo))
+  await expect.poll(() => marco('versiones/nota/c.html')?.title()).toBe('Compacta')
+  const cajas = await Promise.all(
+    [oa, ob, oc].map((x) => (x as ReturnType<typeof diseno.getByRole>).boundingBox()),
+  )
+  const anchos = cajas.map((c) => c?.width ?? 0)
+  expect(Math.max(...anchos) - Math.min(...anchos)).toBeLessThan(2)
+  expect((cajas[1]?.x ?? 0) > (cajas[0]?.x ?? 0) && (cajas[2]?.x ?? 0) > (cajas[1]?.x ?? 0)).toBe(true)
+  await win.screenshot({ path: 'test-results/di5-tres-opciones.png' })
+  // La de hoy se suma a la izquierda.
+  await diseno.getByRole('switch', { name: 'La de hoy' }).check()
+  const hoy = diseno.getByRole('region', { name: 'Hoy' })
+  await expect(hoy).toBeVisible()
+  const [ch, ca] = await Promise.all([
+    hoy.boundingBox(),
+    (oa as ReturnType<typeof diseno.getByRole>).boundingBox(),
+  ])
+  expect((ch?.x ?? 0) < (ca?.x ?? 0)).toBe(true)
+  await win.screenshot({ path: 'test-results/di5-con-hoy.png' })
+
+  // Mezclar dos: cada par de las que se ven, también la de hoy; queda citado y espera una sola, la D.
+  await diseno.getByRole('button', { name: 'Mezclar dos…' }).click()
+  await expect(win.getByRole('menuitem')).toHaveCount(6)
+  await win.screenshot({ path: 'test-results/di5-mezclar.png' })
+  await win.getByRole('menuitem', { name: 'Mezclar la A y la C' }).click()
+  const cita = win.locator('.compositor .citado')
+  await expect(cita).toContainText('Mezclar dos Nota abierta')
+  await expect(diseno.getByRole('region', { name: 'Opción D' })).toContainText('Opción nueva')
+  // La tanda nueva se ve primero (B, C y el lugar de la D); Anteriores lleva a la A.
+  await expect(titulo).toContainText('se ven B–D')
+  await diseno.getByRole('button', { name: 'Anteriores' }).click()
+  await expect(titulo).toContainText('se ven A')
+  await diseno.getByRole('button', { name: 'Más nuevas' }).click()
+
+  // Más como esta reemplaza la cita: otras tres a partir de la B, en D, E y F.
+  await diseno
+    .getByRole('region', { name: 'Opción B' })
+    .getByRole('button', { name: 'Más como esta' })
+    .click()
+  await expect(cita).toHaveCount(1)
+  await expect(cita).toContainText('Más como esta Nota abierta')
+  for (const l of ['D', 'E', 'F'])
+    await expect(diseno.getByRole('region', { name: `Opción ${l}` })).toBeVisible()
+  await expect(titulo).toContainText('se ven D–F')
+  await win.screenshot({ path: 'test-results/di5-mas-como-esta.png' })
   await app.close()
 })

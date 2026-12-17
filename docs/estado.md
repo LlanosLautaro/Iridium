@@ -32,7 +32,7 @@
 | Compartir (`modulos/compartir/estado.md`) | sección | en operación (con el hito 10; CO-I11, tu Iridium instalado, probada en Q-306) | hecho |
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
-| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261: elegiste A en Q-520, D-363, y la construcción va sola) | hecho |
+| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261, D-363: construida y comprobada por otra IA, tu prueba en Q-525) | hecho |
 | Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
@@ -58,7 +58,7 @@
 ## En qué estamos ahora
 **2026-12-16, tus respuestas y el evaluador con su burbuja** (T-281): procesé Q-506, Q-515, Q-516, Q-518, Q-520 y Q-521. Los avisos y la barra de abajo en el celular andan (T-14, T-274 hechas); elegir entre tres opciones en Diseño va como A (D-363) y las guías, en Ajustes › Guías (D-364): las dos se construyen solas. El desglose de tokens en vivo (T-280) anda: lo miraste en Q-523. Y lo de tu Q-515: el evaluador ahora habla con su burbuja como la de la IA, con lo que dice y sus comandos en orden y tu mascota mientras trabaja (PR-I9, comprobado por otra IA); míralo en Q-522.
 **2026-12-16, las guías de cada sección** (Demo, T-216): ocho guías cortas, sin IA ni gasto, sobre un proyecto tuyo, en una pestaña nueva Ajustes › Guías con la demo arriba (Q-521 A, D-364); se construyen solas.
-**2026-12-16, elegir entre tres opciones en Diseño** (T-261): la IA trae tres opciones de una pantalla a la vez para elegir mirándolas del mismo tamaño, con Otras tres, Más como esta y Mezclar dos (Q-520 A, D-363); se construye solo.
+**2026-12-16, elegir entre tres opciones en Diseño** (T-261, D-363, avance solo): en una maqueta agrandada, Tres opciones trae tres a la vez, cada una con su apuesta, del mismo tamaño y con la de hoy a pedido; Otras tres, Más como esta y Mezclar dos quedan citados en la conversación. Otra IA comprobó los 8 criterios (DI-I5); lo pruebas en Q-525.
 **2026-12-16, revisión del avance solo:** evalué tu idea T-278 (un tipo de proyecto sin hitos): es del frente Tipos de proyecto, grande y espera que la hablemos, como pediste.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -105,7 +105,14 @@
   A) Un código QR en la ficha de Iridium y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa (recomendada: Es local, como preferís, y sirve justo antes de emparejar) — Lo escaneás con la cámara del celular y se baja de tu PC, sin pasar por internet. Funciona aunque el repo de instaladores cambie. Hay que sumarle a la PC una dirección que entregue el APK a un celular no emparejado, solo dentro de tu red.
   B) Un QR o un enlace al APK público de GitHub — Es lo más rápido de hacer, pero depende de internet y de GitHub, y el enlace cambia con cada versión (o apunta a la última).
   C) Un botón «Guardar el APK» que lo deja en una carpeta de la PC — Lo pasás vos al celular (cable, Drive, etc.). Es simple, pero tiene más pasos a mano.
+- **Q-525 — Elegí entre tres opciones de una pantalla en Diseño**
+  Tipo: prueba · Frente: Diseño
+  Decide: Si te sirve para elegir, T-261 queda hecha.
+  Contexto: DI-I5 en `modulos/diseno/estado.md` › Log de iteraciones; la maqueta, `diseno/pantallas/diseno-opciones.html`. Llega con la próxima versión de Iridium (abajo a la izquierda, Actualizar): en Diseño, agrandá una maqueta y tocá Tres opciones; el pedido queda citado en la conversación y lo mandás con lo que quieras ver.
+  Comprobado: `evidencia/DI-I5.md`
+  - [ ] Pedí Tres opciones de una pantalla tuya: las tres que trae la IA son de verdad distintas y la apuesta de cada una dice en qué
+  - [ ] Mirarlas lado a lado (con o sin la de hoy) te ayuda a elegir, y Más como esta o Mezclar dos te lleva a una mejor
 
 ## Próximo paso
-Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo: elegir entre tres opciones en Diseño (T-261, D-363) y las guías de cada sección (T-216, D-364).
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).
+Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo: las guías de cada sección (T-216, D-364).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).

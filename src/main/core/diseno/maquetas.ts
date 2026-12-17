@@ -96,12 +96,31 @@ export function tituloDe(html: string): string | null {
   return /<title[^>]*>([^<]*)<\/title>/i.exec(html)?.[1]?.trim() || null
 }
 
+/** El `content` de un `<meta name="…">`, como está (sin recortar), o null si no lo tiene. */
+function metaDe(html: string, nombre: string): string | null {
+  const m =
+    new RegExp(`<meta\\s+name\\s*=\\s*["']${nombre}["']\\s+content\\s*=\\s*"([^"]*)"`, 'i').exec(html) ??
+    new RegExp(`<meta\\s+content\\s*=\\s*"([^"]*)"\\s+name\\s*=\\s*["']${nombre}["']`, 'i').exec(html)
+  return m?.[1] ?? null
+}
+
 /** La frase con que se pidió una versión: `<meta name="descripcion" content="…">`. */
 export function descripcionDe(html: string): string | null {
-  const m =
-    /<meta\s+name\s*=\s*["']descripcion["']\s+content\s*=\s*"([^"]*)"/i.exec(html) ??
-    /<meta\s+content\s*=\s*"([^"]*)"\s+name\s*=\s*["']descripcion["']/i.exec(html)
-  return m?.[1]?.trim() || null
+  return metaDe(html, 'descripcion')?.trim() || null
+}
+
+/**
+ * Por qué apuesta una opción de una tanda de tres (DI-I5, D-363): `<meta name="apuesta" content="…">`, una línea («Apuesta
+ * por la densidad: …»). Null si no la tiene (una versión de antes) o si está vacía.
+ */
+export function apuestaDe(html: string): string | null {
+  return metaDe(html, 'apuesta')?.trim() || null
+}
+
+/** Si la maqueta tiene `<meta name="apuesta">` sin texto: el control lo marca. */
+export function apuestaVacia(html: string): boolean {
+  const a = metaDe(html, 'apuesta')
+  return a !== null && a.trim() === ''
 }
 
 /** Las propiedades que fijan el tamaño de algo: donde una medida escrita a mano debería ser un token (T-63). */

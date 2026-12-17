@@ -26,6 +26,8 @@ export interface VersionVista extends MaquetaVista {
   letra: string
   /** La frase con que se pidió (`<meta name="descripcion">`), o null. */
   descripcion: string | null
+  /** Por qué apuesta, si es una de una tanda de opciones (`<meta name="apuesta">`, DI-I5), o null. */
+  apuesta: string | null
 }
 
 /** Otra dirección (DS-5, DI-I4): un `tokens.css` entero con otros valores, que se prueba sobre todas las maquetas. */
@@ -133,10 +135,16 @@ export type VistaDiseno =
     }
 
 /**
- * Los pedidos a la IA de la sección, que quedan citados en la conversación (D-196): empezar el diseño, otra versión de
- * una maqueta o una dirección nueva.
+ * Los pedidos a la IA de la sección, que quedan citados en la conversación (D-196): empezar el diseño, tres opciones de
+ * una maqueta (y Otras tres), Más como esta (a partir de una versión), Mezclar dos (la de hoy o versiones) o una
+ * dirección nueva (DI-I5, D-363).
  */
-export type PedidoDiseno = 'empezar' | { tipo: 'version'; maqueta: string } | { tipo: 'direccion' }
+export type PedidoDiseno =
+  | 'empezar'
+  | { tipo: 'opciones'; maqueta: string }
+  | { tipo: 'mas-como'; maqueta: string; version: string }
+  | { tipo: 'mezclar'; maqueta: string; dos: [string, string] }
+  | { tipo: 'direccion' }
 
 /** El evento del puente: cambió algo de `docs/diseno/` de un proyecto. */
 export interface CambioDiseno {

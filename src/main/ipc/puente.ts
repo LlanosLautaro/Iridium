@@ -136,9 +136,18 @@ import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
 import { PAQUETE_IRIDIUM } from '../core/celular'
 import { direccionesDe, nombreDireccion } from '../core/diseno/direcciones'
-import { pedidoDireccion, pedidoEmpezar, pedidoOtraVersion, tieneCodigo } from '../core/diseno/pedidos'
+import { apuestaDe, descripcionDe } from '../core/diseno/maquetas'
+import {
+  type OpcionVista,
+  pedidoDireccion,
+  pedidoEmpezar,
+  pedidoMasComoEsta,
+  pedidoMezclar,
+  pedidoTresOpciones,
+  tieneCodigo,
+} from '../core/diseno/pedidos'
 import { leerTokens } from '../core/diseno/tokens'
-import { carpetaVersiones, proximaLetra, versionesDe } from '../core/diseno/versiones'
+import { carpetaVersiones, letraDe, proximasLetras, versionesDe } from '../core/diseno/versiones'
 import { temaParaMascota } from '../core/mascota'
 import { leerMetadatos } from '../core/metadatos'
 import { frenteHecho, lugarDeCopia } from '../core/paralelo'
@@ -2848,21 +2857,54 @@ export function registrarPuente(s: Servicios): Puente {
     const pedido = PedidoDisenoEsquema.parse(dato)
     if (pedido === 'empezar') {
       const raiz = await readdir(r).catch(() => [] as string[])
-      return { texto: pedidoEmpezar(tieneCodigo(raiz)), archivo: null }
+      return { texto: pedidoEmpezar(tieneCodigo(raiz)), archivos: [] }
     }
     // Una dirección nueva: el nombre lo pone la IA, distinto de los que hay.
     if (pedido.tipo === 'direccion') {
       const lista = (await listarDiseno(r)) ?? []
-      return { texto: pedidoDireccion(direccionesDe(lista).map(nombreDireccion)), archivo: null }
+      return { texto: pedidoDireccion(direccionesDe(lista).map(nombreDireccion)), archivos: [] }
     }
-    // Otra versión: la próxima letra libre de la carpeta de sus versiones.
+    // Las opciones (DI-I5, D-363): las próximas letras libres de la carpeta de sus versiones.
     const carpeta = carpetaVersiones(pedido.maqueta)
     const lista = await listarDiseno(r)
     if (!carpeta || !lista?.includes(pedido.maqueta)) throw new Error('Esa maqueta ya no está')
-    const letra = proximaLetra(versionesDe(pedido.maqueta, lista))
-    if (!letra) throw new Error('Esa maqueta ya tiene 26 versiones: quédate con una antes de pedir otra')
-    const version = `${carpeta}${letra}.html`
-    return { texto: pedidoOtraVersion(pedido.maqueta, version), archivo: version }
+    const existentes = versionesDe(pedido.maqueta, lista)
+    const cuantas = pedido.tipo === 'mezclar' ? 1 : 3
+    const letras = proximasLetras(existentes, cuantas)
+    if (letras.length < cuantas)
+      throw new Error('Esa maqueta ya tiene casi todas las letras usadas: quédate con una antes de pedir más')
+    const archivos = letras.map((l) => `${carpeta}${l}.html`)
+    const base = carpetaDiseno(r)
+    /** La frase y la apuesta de una versión, leídas de su archivo. */
+    const vista = async (v: string): Promise<OpcionVista> => {
+      const html = await readFile(join(base, ...v.split('/')), 'utf8').catch(() => '')
+      return { letra: letraDe(v), frase: descripcionDe(html), apuesta: apuestaDe(html) }
+    }
+    const vistas = await Promise.all(existentes.map(vista))
+    if (pedido.tipo === 'opciones')
+      return { texto: pedidoTresOpciones(pedido.maqueta, archivos, vistas), archivos }
+    if (pedido.tipo === 'mas-como') {
+      if (!existentes.includes(pedido.version)) throw new Error('Esa opción ya no está')
+      return {
+        texto: pedidoMasComoEsta(
+          pedido.maqueta,
+          { archivo: pedido.version, letra: letraDe(pedido.version) },
+          archivos,
+          vistas,
+        ),
+        archivos,
+      }
+    }
+    // Mezclar dos: la de hoy o versiones suyas.
+    const nombrar = (a: string) => {
+      if (a === pedido.maqueta) return { archivo: a, nombre: 'de hoy' }
+      if (!existentes.includes(a)) throw new Error('Esa opción ya no está')
+      return { archivo: a, nombre: letraDe(a) }
+    }
+    const [a, b] = pedido.dos
+    if (a === b) throw new Error('Elige dos distintas')
+    const archivo = archivos[0] as string
+    return { texto: pedidoMezclar(pedido.maqueta, [nombrar(a), nombrar(b)], archivo), archivos }
   })
   /** Lo que Diseño saca de `docs/diseno/` va a su papelera (T-260), no a la de Windows: se recupera desde la sección. */
   const papeleraDe =

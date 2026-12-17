@@ -84,7 +84,7 @@ export function Miniatura({
   }, [])
 
   const n = maqueta.versiones.length
-  const versiones = n === 0 ? null : n === 1 ? '1 versión' : `${n} versiones`
+  const versiones = n === 0 ? null : n === 1 ? '1 opción' : `${n} opciones`
   const cambio = maqueta.cambiada || maqueta.versiones.some((v) => v.cambiada)
   const etiqueta = `${maqueta.nombre}${versiones ? `, ${versiones}` : ''}${cambio ? ' (cambió)' : ''}${maqueta.rota ? `: ${maqueta.rota}` : ''}`
   return (

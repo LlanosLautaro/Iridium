@@ -26,6 +26,7 @@ import {
 } from '../core/diseno/direcciones'
 import { leerIndice } from '../core/diseno/indice'
 import {
+  apuestaDe,
   descripcionDe,
   esDeLaRed,
   noEsArchivo,
@@ -158,7 +159,13 @@ async function versiones(
       const letra = letraDe(v)
       const html = await c.leer(v)
       const m = await maqueta(c, v, `${nombre} · versión ${letra}`, null, vistos)
-      return { ...m, pendiente: false, letra, descripcion: html ? descripcionDe(html) : null }
+      return {
+        ...m,
+        pendiente: false,
+        letra,
+        descripcion: html ? descripcionDe(html) : null,
+        apuesta: html ? apuestaDe(html) : null,
+      }
     }),
   )
 }

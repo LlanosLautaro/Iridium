@@ -78,7 +78,7 @@ Las maquetas de la interfaz (D-105). Se miran en Iridium › Diseño.
 - **Los colores salen de los tokens:** en `piezas.css` y en los `<style>` de las maquetas no van colores escritos (`#…`, `rgb()`, `hsl()`): así cambiar un token cambia todas.
 - Tienen los clics que la IA les ponga (abrir un menú, pasar a otra pantalla); no guardan datos ni hablan con la app (Won't de `definicion.md`).
 - **Las clases de `piezas.css` son las del código** cuando la app las tiene (en Iridium, desde DI-I3, las de `src/renderer/ui/`): así pasar al código es copiar, no traducir.
-- Una versión (`versiones/<maqueta>/<letra>.html`) es una maqueta más, con `<meta name="descripcion" content="la bandeja como una sola lista">`: la frase con que se pidió. Está dos carpetas abajo: sus hojas son `../../tokens.css` y `../../piezas.css`, y un enlace a otra pantalla, `../../pantallas/mapa.html`.
+- Una versión (`versiones/<maqueta>/<letra>.html`) es una maqueta más, con `<meta name="descripcion" content="la bandeja como una sola lista">`: la frase con que se pidió (en una tanda de opciones, su nombre). Si es de una tanda de tres opciones (DI-I5, D-363), también `<meta name="apuesta" content="Apuesta por la densidad: …">`, por qué apuesta, que Iridium muestra debajo del nombre (`core/diseno/maquetas.ts` › `apuestaDe`); vacía, el control la marca. Una versión de antes, sin apuesta, se ve igual. Está dos carpetas abajo: sus hojas son `../../tokens.css` y `../../piezas.css`, y un enlace a otra pantalla, `../../pantallas/mapa.html`.
 - Una dirección (`direcciones/<nombre>.css`) es un `tokens.css` entero con otros valores: las mismas variables. Empieza con un comentario con su frase (`/* Negro con un azul apagado. */`), que Iridium muestra al lado del nombre (`core/diseno/direcciones.ts`).
 
 ## Mostrarlas vivas (S-4)
@@ -133,14 +133,23 @@ Todos quedan citados en la conversación del proyecto, sin mandar (D-196): `cita
 |---|---|---|
 | **Empezar el diseño** (DS-1) | «Armá `docs/diseno/` como dice el framework (`referencias/06-ui.md` › Maquetas)». Con código: «dibujá las pantallas como están hoy, desde el código y `06-ui.md`»; sin código: «desde `04-ux.md`» | DI-I1 |
 | **Pasar al código** (DS-6) | Las maquetas pendientes de pasar, con su archivo; «construilas en la app y, al terminar cada una, poné la fecha y la hora en «En la app» del índice» | DI-I3 |
-| **Otra versión** (DS-5) | «Escribí `versiones/<maqueta>/<letra>.html`: «<frase>»», con la próxima letra libre | DI-I4 |
+| **Tres opciones** y **Otras tres** (DS-5, D-363) | «Trae tres opciones de `<maqueta>` en `versiones/<maqueta>/<a,b,c>.html`»: pensar cinco a siete y quedarse con las más distintas, cada una con su nombre (`descripcion`) y su apuesta (`apuesta`); con versiones ya hechas, las nombra para no repetirlas. Las tres próximas letras libres | DI-I5 |
+| **Más como esta** | «Otras tres a partir de la B», con las que ya se vieron | DI-I5 |
+| **Mezclar dos** | «Junta la A y la C (o la de hoy) en una opción nueva», en la próxima letra libre | DI-I5 |
 | **Una dirección nueva** (DS-5) | «Escribí `direcciones/<nombre>.css` copiando `tokens.css`, con: «<frase>»» | DI-I4 |
 
 «Con código» es que el proyecto tenga archivos fuera de `docs/` además de la ficha, su ícono, el `CLAUDE.md` y los de Git.
 
+## Las opciones lado a lado (DI-I5, D-363)
+- **Se ven de a tres**, del mismo tamaño, las más nuevas primero (`renderer/…/diseno/tandas.ts`); con más, **Anteriores** y **Más nuevas** pasan de tanda y la cabecera dice cuáles se ven («se ven D–F»). Cada una con su letra, su nombre, su apuesta, la maqueta viva (`iframe`, como antes), **Quedarme con esta**, **Más como esta** y **Agrandar**.
+- **La de hoy** se suma a la izquierda con el interruptor; prendido solo si hay menos de tres opciones para mirar (las que la IA todavía escribe no cuentan), hasta que el usuario lo cambia.
+- **Las pedidas** tienen su lugar («Citada en la conversación», «La IA está escribiendo la opción…»); el pedido termina cuando llegan todas, y si la IA termina su turno sin alguna, se dice cuáles faltan. Pedir otra vez reemplaza la cita (una por maqueta).
+- **Mezclar dos…** es un Menú (PZ-8, arriba a la derecha) con cada par de las que se ven, también la de hoy.
+- **Memoria:** hasta cuatro maquetas vivas a la vez (tres y la de hoy), una más que las versiones de DI-I4; en las pruebas no se notó. Si pesa, las que no se miran quedan como captura (D-275).
+
 ## Lo que Iridium escribe en `docs/diseno/` (DI-I4)
 Sin la IA, con escritura atómica; lo que se saca va a la papelera de Diseño (› La papelera, T-260, D-343). Git deshace todo lo demás.
-- **Quedarme con esta:** la versión elegida reemplaza a la maqueta, con sus enlaces reescritos para `pantallas/` y sin su `<meta name="descripcion">`; la maqueta de antes y cada versión no elegida van a la papelera, de a una, y la carpeta `versiones/<maqueta>/` vacía se quita, así nada se pierde en un proyecto sin Git (si la elegida es la de hoy, solo van las versiones).
+- **Quedarme con esta:** la versión elegida reemplaza a la maqueta, con sus enlaces reescritos para `pantallas/` y sin su `<meta name="descripcion">` ni su `<meta name="apuesta">`; la maqueta de antes y cada versión no elegida van a la papelera, de a una, y la carpeta `versiones/<maqueta>/` vacía se quita, así nada se pierde en un proyecto sin Git (si la elegida es la de hoy, solo van las versiones).
 - **Guardar para después:** nada; las versiones quedan.
 - **Elegir una dirección:** `tokens.css` pasa a `direcciones/anterior-AAAA-MM-DD.css` (con `-2`, `-3` si ya hay una ese día), con la frase «La de antes de elegir «…» (fecha)», y la dirección pasa a ser `tokens.css` (sin esa frase, si la tenía); su archivo va a la papelera. Se puede volver eligiendo la anterior. Una dirección con otras variables que `tokens.css` no se puede elegir (la línea dice qué le falta).
 - **Descartar una dirección:** su archivo va a la papelera, sin cuadro (no cambia ninguna maqueta).
@@ -257,6 +266,7 @@ En el orden de Q-151 (D-106). Cada una cierra con sus pruebas, capturas y una `Q
 | DI-I2 | El rediseño de Iridium en maquetas: `docs/diseno/` de este repo con `negro.css` como tokens, `piezas.css` y `piezas.html` con las 12 piezas, y las pantallas del inventario (`ux.md` › Cómo queda cada pantalla), incluida la sección Diseño. Sin código de la app | El usuario recorre las maquetas de Iridium en su sección Diseño y las comenta con `F8` |
 | DI-I3 | Pasar al código: el botón con sus pendientes y, con él, el rediseño de Iridium (› Pasar al código en Iridium); **La app hoy** (DS-7) | La app real en negro, igual a las maquetas; las de antes y ahora lado a lado; las pruebas y la tanda 5 en verde |
 | DI-I4 | Otra versión y Probar una dirección: lado a lado, quedarse con una, elegir o descartar | Dos versiones de la Bandeja lado a lado y una dirección sobre todo el lienzo |
+| DI-I5 | Tres opciones de una pantalla (T-261, D-363): la apuesta de cada una en el formato, Tres opciones, Otras tres, Más como esta y Mezclar dos, y la vista de a tres | Tres opciones de una pantalla del mismo tamaño, con su apuesta, y la de hoy a pedido |
 
 ## Riesgos
 - **Muchas maquetas vivas a la vez** pesan: se cargan solo las que se ven. Se mide en DI-I1 con las 30 de Iridium (que la primera fila aparezca en menos de un segundo). Con las capturas (D-275) deja de pesar: medido con las 72 de Iridium, vivas, la primera vista tardaba 0,93 s, con todas cargadas sumaban unos 550 MB y 16 % de procesador; como imagen, la primera vista tarda 0,09 s al volver y 0,34 s con Iridium abierto de nuevo, con unos 60 MB más que antes de entrar y sin procesador. La primera vez de todas, mientras se sacan, la primera vista tarda 2,9 s y todas quedan sacadas a los 18 s.

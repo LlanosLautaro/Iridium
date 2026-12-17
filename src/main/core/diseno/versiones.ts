@@ -98,10 +98,24 @@ export function reubicar(html: string, desde: string, hacia: string): string {
     )
 }
 
-/** Sin el `<meta name="descripcion">`: al quedarse con una versión, ya es la maqueta, no una versión pedida. */
+/**
+ * Sin el `<meta name="descripcion">` ni el `<meta name="apuesta">` (DI-I5): al quedarse con una versión, ya es la
+ * maqueta, no una versión pedida.
+ */
 export function sinDescripcion(html: string): string {
   return html.replace(
-    /[ \t]*<meta\s+(?:name\s*=\s*["']descripcion["']\s+content\s*=\s*"[^"]*"|content\s*=\s*"[^"]*"\s+name\s*=\s*["']descripcion["'])\s*\/?>[ \t]*\r?\n?/i,
+    /[ \t]*<meta\s+(?:name\s*=\s*["'](?:descripcion|apuesta)["']\s+content\s*=\s*"[^"]*"|content\s*=\s*"[^"]*"\s+name\s*=\s*["'](?:descripcion|apuesta)["'])\s*\/?>[ \t]*\r?\n?/gi,
     '',
   )
+}
+
+/** Las primeras `n` letras libres (a…z) para una tanda de versiones nuevas; menos si no alcanzan. */
+export function proximasLetras(versiones: readonly string[], n: number): string[] {
+  const usadas = new Set(versiones.map((v) => letraDe(v).toLowerCase()))
+  const libres: string[] = []
+  for (let c = 97; c <= 122 && libres.length < n; c++) {
+    const l = String.fromCharCode(c)
+    if (!usadas.has(l)) libres.push(l)
+  }
+  return libres
 }

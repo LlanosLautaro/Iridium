@@ -200,15 +200,8 @@
   gap: 8px;
   min-width: 0;
 }
-.di-version-cab {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: var(--alto-control);
-}
 .di-version-t {
   display: grid;
-  flex: 1;
   min-width: 0;
   gap: 2px;
 }
@@ -216,8 +209,54 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--tam-chico);
+  font-weight: 600;
+  color: var(--texto);
+}
+/* Las opciones (DI-I5, D-363): tres del mismo tamaño, cada una con su letra, su nombre, su apuesta y sus acciones */
+.di-opciones .di-versiones {
+  grid-auto-flow: row;
+  gap: var(--esp-5);
+  padding: var(--esp-5) var(--esp-5) var(--esp-4);
+}
+.di-letra {
+  font: var(--estilo-codigo);
+  color: var(--texto-3);
+  margin-right: var(--esp-2);
+}
+.di-apuesta {
+  margin: 0;
+  font: var(--estilo-meta);
   color: var(--texto-2);
+  min-height: 3em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.di-opciones .di-version {
+  grid-template-columns: minmax(0, 1fr);
+}
+.di-version-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: center;
+  min-width: 0;
+}
+.di-version-acc .der {
+  margin-left: auto;
+  display: flex;
+  gap: var(--esp-1);
+}
+.di-tandas {
+  display: flex;
+  gap: var(--esp-1);
+}
+.di-opciones-pie {
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--esp-5) var(--esp-4);
 }
 .di-version-marco {
   width: 100%;
@@ -466,4 +505,8 @@
   padding: 4px 8px 8px;
   font-size: var(--tam-chico);
   color: var(--texto-3);
+}
+/* La de hoy guarda el lugar de la letra: así su maqueta queda a la misma altura que las opciones */
+.di-letra.di-hueco {
+  visibility: hidden;
 }

@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { quedarmeConVersion, vistaDiseno } from '../src/main/app/diseno'
 import { correrControl } from '../src/main/core/control'
 import type { ArchivosDiseno } from '../src/main/core/control/tipos'
-import { pedidoOtraVersion } from '../src/main/core/diseno/pedidos'
 import {
   carpetaVersiones,
   fraseLimpia,
@@ -59,16 +58,8 @@ describe('las versiones de una maqueta', () => {
     const todas = Array.from({ length: 26 }, (_, i) => `versiones/x/${String.fromCharCode(97 + i)}.html`)
     expect(proximaLetra(todas)).toBeNull()
   })
-  it('el pedido dice dónde escribirla, que lo que se prueba va después de la cita, y sin tocar la de hoy', () => {
-    const p = pedidoOtraVersion('pantallas/bandeja.html', 'versiones/bandeja/b.html')
-    expect(p).toContain('`docs/diseno/pantallas/bandeja.html`')
-    expect(p).toContain('`docs/diseno/versiones/bandeja/b.html`')
-    expect(p).toContain('lo que te pido después de esta cita')
+  it('la frase de un pedido, en una línea', () => {
     expect(fraseLimpia('  la bandeja\n como   una sola lista ')).toBe('la bandeja como una sola lista')
-    expect(p).toContain('`../../tokens.css`')
-    expect(p).toContain('<meta name="descripcion"')
-    expect(p).toContain('No cambies la maqueta de hoy ni el índice')
-    expect(p).toContain('`referencias/06-ui.md` › Maquetas')
   })
   it('al pasar a `pantallas/`, sus enlaces siguen apuntando a los mismos archivos', () => {
     const r = reubicar(VERSION_B, 'versiones/lista/b.html', 'pantallas/lista.html')

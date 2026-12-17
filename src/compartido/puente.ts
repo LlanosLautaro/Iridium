@@ -2383,10 +2383,10 @@ export interface ApiIridium {
    */
   capturaMaqueta(url: string, huella: string, soloGuardada?: boolean): Promise<string | null>
   /**
-   * El texto de un pedido de Diseño, para citarlo en la conversación sin mandarlo (D-196). De otra versión, también el
-   * archivo que va a escribir la IA (`versiones/bandeja/b.html`), para mostrar su lugar mientras tanto.
+   * El texto de un pedido de Diseño, para citarlo en la conversación sin mandarlo (D-196). De las opciones, también los
+   * archivos que va a escribir la IA (`versiones/bandeja/b.html`…), para mostrar su lugar mientras tanto (DI-I5).
    */
-  citaDiseno(ruta: string, pedido: PedidoDiseno): Promise<{ texto: string; archivo: string | null }>
+  citaDiseno(ruta: string, pedido: PedidoDiseno): Promise<{ texto: string; archivos: string[] }>
   /**
    * Quedarme con esta (DS-5): la versión (o null, la de hoy) queda como la maqueta y la carpeta de sus versiones va a
    * la papelera.

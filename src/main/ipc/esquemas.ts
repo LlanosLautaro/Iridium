@@ -245,9 +245,15 @@ export const ArchivoMaqueta = z
 
 export const PedidoDisenoEsquema = z.union([
   z.literal('empezar'),
+  // Tres opciones (DI-I5, D-363): también Otras tres, cuando la maqueta ya tiene versiones.
+  z.object({ tipo: z.literal('opciones'), maqueta: ArchivoMaqueta }),
+  // Más como esta: otras tres a partir de una versión.
+  z.object({ tipo: z.literal('mas-como'), maqueta: ArchivoMaqueta, version: ArchivoMaqueta }),
+  // Mezclar dos: la maqueta de hoy o versiones suyas.
   z.object({
-    tipo: z.literal('version'),
+    tipo: z.literal('mezclar'),
     maqueta: ArchivoMaqueta,
+    dos: z.tuple([ArchivoMaqueta, ArchivoMaqueta]),
   }),
   z.object({ tipo: z.literal('direccion') }),
 ])
