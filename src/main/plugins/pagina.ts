@@ -352,6 +352,9 @@ export function vistasDePlugins(
       prefs.webSecurity = true
       prefs.devTools = false
       prefs.spellcheck = false
+      // Con Iridium tapado por otra ventana (se copia desde el navegador), Chromium espaciaría sus relojes hasta uno por
+      // minuto y un plugin que mira algo seguido (Enlaces) tardaría en enterarse (T-283).
+      prefs.backgroundThrottling = false
       return true
     },
     adjuntado(wc) {

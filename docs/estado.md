@@ -124,7 +124,7 @@
   Tipo: prueba · Frente: Plugins
   Contexto: T-283, D-365: en la barra de Iridium hay una sección nueva, Enlaces (el ícono de compartir, abajo de todo). Va con la próxima versión de Iridium (abajo a la izquierda, Actualizar). La prueba automática ya comprobó con la app abierta que anota, no repite, clasifica, abre de a uno y no anota escondida ni en pausa (`tests/e2e/t283-enlaces.spec.ts`); falta tu uso real con tu navegador.
   - [ ] Abre Enlaces en Iridium y copia tres o cuatro enlaces en el navegador (Ctrl+C en la barra o «Copiar enlace»): se anotan solos, sin repetir
-  - [ ] Cada enlace nuevo suena con un «tic» corto; uno repetido no suena
+  - [ ] Cada enlace nuevo suena con un «tic» que sube; uno repetido, con un «toc» grave, y se anotan casi al copiar aunque Iridium quede tapado por el navegador
   - [ ] Clasifica uno en Iridium y otro en otro proyecto con «Otro proyecto…»: los filtros de arriba los separan
   - [ ] «Abrir el siguiente» abre el más viejo en tu navegador y lo marca visto
   - [ ] Cambia a otra sección, copia algo y vuelve: eso no se anotó

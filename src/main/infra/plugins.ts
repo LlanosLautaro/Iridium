@@ -3,7 +3,7 @@
 // prendido de esta PC en los datos de Iridium.
 import { execFile, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   ARCHIVO_FICHA,
@@ -190,12 +190,55 @@ interface DatosDeUno {
 
 const SIN_DATOS: DatosDeUno = { version: 1, guardado: {}, panel: null }
 
-/** `plugins-datos/<huella de la ruta>/<carpeta>.json` (diseño técnico › Datos): no viaja; quitar el plugin lo borra. */
+/** Cuántos respaldos diarios de lo guardado se quedan por plugin (los más nuevos). */
+export const RESPALDOS_POR_PLUGIN = 14
+
+/** El día de hoy en esta PC, `AAAA-MM-DD`. */
+function diaDe(ms: number): string {
+  const d = new Date(ms)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+/**
+ * `plugins-datos/<huella de la ruta>/<carpeta>.json` (diseño técnico › Datos): no viaja; quitar el plugin lo borra.
+ * Con `respaldos` (T-283), antes del primer cambio de cada día se copia lo que había a
+ * `respaldos/<huella>/<carpeta>/AAAA-MM-DD.json`, con los últimos `RESPALDOS_POR_PLUGIN` días: quitar el plugin, un
+ * arreglo que salga mal o un borrado no se llevan lo guardado.
+ */
 export class DatosDePlugins {
   private cache = new Map<string, DatosDeUno>()
   private colas = new Map<string, Promise<unknown>>()
+  /** El día del último respaldo de cada archivo, para no mirar el disco en cada cambio. */
+  private respaldado = new Map<string, string>()
 
-  constructor(private readonly carpeta: string) {}
+  constructor(
+    private readonly carpeta: string,
+    private readonly respaldos?: string,
+    private readonly ahora: () => number = Date.now,
+  ) {}
+
+  /** Copia lo que había hoy antes de cambiarlo, una vez por día, y deja los últimos días. Si falla, sigue: es un extra. */
+  private async respaldar(a: string): Promise<void> {
+    if (!this.respaldos) return
+    const dia = diaDe(this.ahora())
+    if (this.respaldado.get(a) === dia) return
+    this.respaldado.set(a, dia)
+    try {
+      const rel = a
+        .slice(this.carpeta.length)
+        .replace(/^[\\/]+/, '')
+        .replace(/\.json$/, '')
+      const destino = join(this.respaldos, rel)
+      await stat(a)
+      await mkdir(destino, { recursive: true })
+      await copyFile(a, join(destino, `${dia}.json`))
+      const viejos = (await readdir(destino)).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort()
+      for (const n of viejos.slice(0, Math.max(0, viejos.length - RESPALDOS_POR_PLUGIN)))
+        await rm(join(destino, n), { force: true })
+    } catch {
+      // Sin archivo todavía (nada que respaldar) o sin poder escribir: lo guardado sigue igual.
+    }
+  }
 
   private archivo(ruta: string, plugin: string): string {
     const h = createHash('sha256').update(ruta.toLowerCase()).digest('hex').slice(0, 16)
@@ -221,6 +264,7 @@ export class DatosDePlugins {
     const a = this.archivo(ruta, plugin)
     const hecho = (this.colas.get(a) ?? Promise.resolve()).then(async () => {
       const nuevo = f(await this.leer(ruta, plugin))
+      await this.respaldar(a)
       this.cache.set(a, nuevo)
       await mkdir(dirname(a), { recursive: true })
       await escribirAtomico(a, JSON.stringify(nuevo))

@@ -4,8 +4,8 @@
 // Lee el portapapeles solo con su sección a la vista (Iridium no se lo da escondido): fuera de esta pantalla no anota.
 import { clave, destinosConCuenta, direccionesDe, filtrar, hace, partes, sumar } from './logica.js'
 
-/** Cada cuánto mira lo copiado. */
-const CADA_MS = 700
+/** Cada cuánto mira lo copiado: leerlo es barato y así se anota casi al copiar. */
+const CADA_MS = 300
 
 const estado = {
   lista: [],
@@ -55,23 +55,32 @@ function avisar(texto) {
 let audio = null
 
 /**
- * Un «tic» corto y suave cuando anota un enlace nuevo: así se sabe que entró sin mirar Iridium (se copia desde el
- * navegador). Lo repetido no suena. Sin salida de audio no pasa nada: el sonido es un extra.
+ * Lo que suena al copiar, para saber sin mirar Iridium (se copia desde el navegador): un «tic» que sube si anotó algo
+ * nuevo, un «toc» grave de dos golpes si ya estaba en la lista. Sin salida de audio no pasa nada: el sonido es un extra.
  */
-function sonar() {
+const NOTAS = {
+  nuevo: [
+    [880, 0],
+    [1320, 0.07],
+  ],
+  repetido: [
+    [440, 0],
+    [330, 0.09],
+  ],
+}
+
+function sonar(cual) {
   // Las pruebas con la app abierta cuentan lo que sonó.
-  globalThis.sonidosEnlaces = (globalThis.sonidosEnlaces ?? 0) + 1
+  globalThis.sonidosEnlaces ??= []
+  globalThis.sonidosEnlaces.push(cual)
   try {
     audio ??= new AudioContext()
     if (audio.state === 'suspended') void audio.resume()
     const ahora = audio.currentTime + 0.02
-    for (const [hz, desde] of [
-      [880, 0],
-      [1320, 0.07],
-    ]) {
+    for (const [hz, desde] of NOTAS[cual]) {
       const osc = audio.createOscillator()
       const vol = audio.createGain()
-      osc.type = 'sine'
+      osc.type = cual === 'nuevo' ? 'sine' : 'triangle'
       osc.frequency.setValueAtTime(hz, ahora + desde)
       vol.gain.setValueAtTime(0.0001, ahora + desde)
       vol.gain.exponentialRampToValueAtTime(0.15, ahora + desde + 0.01)
@@ -103,8 +112,8 @@ async function mirar() {
     const r = sumar(estado.lista, urls)
     if (r.nuevas.length > 0) {
       estado.lista = r.lista
-      await guardar()
-      sonar()
+      // Primero se oye y se ve; guardar (al disco) va después, sin hacer esperar.
+      sonar('nuevo')
       // Lo recién anotado se ve aunque el filtro de destino lo escondiera.
       if (estado.filtroDestino !== '*' && estado.filtroDestino !== '') estado.filtroDestino = '*'
       if (estado.filtroEstado === 'vistos') estado.filtroEstado = 'por-ver'
@@ -114,7 +123,9 @@ async function mirar() {
           : `Anotados ${r.nuevas.length} enlaces`,
       )
       dibujarTodo()
+      await guardar()
     } else {
+      sonar('repetido')
       const ya = estado.lista.find((e) => clave(e.url) === clave(r.repetidas[0]))
       if (ya) estado.resaltado = ya.id
       avisar('Ese enlace ya estaba en la lista')

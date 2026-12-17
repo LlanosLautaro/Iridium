@@ -592,7 +592,11 @@ export function registrarPuente(s: Servicios): Puente {
         alAviso: (a) => enviar(CANALES.avisoPlugin, a),
         registrar: (t) => s.registro.escribir(t),
         ...(anfitrion ? { anfitrion } : {}),
-        datos: new DatosDePlugins(join(dirname(s.archivoPlugins), 'plugins-datos')),
+        // Lo guardado de cada plugin, con un respaldo por día en una carpeta aparte (T-283).
+        datos: new DatosDePlugins(
+          join(dirname(s.archivoPlugins), 'plugins-datos'),
+          join(dirname(s.archivoPlugins), 'respaldos-plugins'),
+        ),
         correr: correrEscondido,
         alPanel: (ruta, carpeta, panel) => enviar(CANALES.panelPluginCambio, { ruta, carpeta, panel }),
       })

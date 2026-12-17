@@ -129,16 +129,30 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
   expect(await enLaVista(app, FILAS)).toEqual([])
 
   // Uno, después dos juntos dentro de un texto, después uno repetido.
+  const copiado = Date.now()
   await copiar(app, 'https://github.com/alfa/beta')
-  await expect.poll(() => enLaVista(app, FILAS), { timeout: 10_000 }).toHaveLength(1)
+  await expect.poll(() => enLaVista(app, FILAS), { timeout: 10_000, intervals: [50] }).toHaveLength(1)
+  // Se anota casi al copiar (mira cada 300 ms y guarda después de mostrarlo).
+  const tardo = Date.now() - copiado
+  console.log(`Enlaces: anotado ${tardo} ms después de copiar`)
+  expect(tardo).toBeLessThan(1500)
   await copiar(app, 'Mirá esto: https://www.ejemplo.org/guia/, y también (https://docs.ejemplo.org/api?v=2).')
   await expect.poll(() => enLaVista(app, FILAS), { timeout: 10_000 }).toHaveLength(3)
   await copiar(app, 'https://GITHUB.com/alfa/beta/')
   await expect
     .poll(() => enLaVista(app, `document.getElementById('aviso').textContent`), { timeout: 10_000 })
     .toBe('Ese enlace ya estaba en la lista')
-  // Suena una vez por cada copia que anota algo nuevo (dos: la de uno y la de dos juntos); lo repetido no suena.
-  expect(await enLaVista(app, `globalThis.sonidosEnlaces ?? 0`)).toBe(2)
+  // Suena una vez por cada copia: «nuevo» las dos que anotaron algo, «repetido» la que ya estaba.
+  expect(await enLaVista(app, `globalThis.sonidosEnlaces ?? []`)).toEqual(['nuevo', 'nuevo', 'repetido'])
+  // Con Iridium tapado por el navegador, sus relojes no se frenan: sigue mirando lo copiado al mismo ritmo.
+  expect(
+    await app.evaluate(({ webContents }) =>
+      webContents
+        .getAllWebContents()
+        .filter((w) => w.getType() === 'webview')
+        .map((w) => w.getBackgroundThrottling()),
+    ),
+  ).toContain(false)
   expect(await enLaVista(app, FILAS)).toEqual([
     { sitio: 'docs.ejemplo.org', resto: '/api?v=2', visto: false, destino: '' },
     { sitio: 'ejemplo.org', resto: '/guia', visto: false, destino: '' },
@@ -202,4 +216,23 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
   await expect
     .poll(async () => JSON.stringify(await enLaVista(app, FILAS)), { timeout: 10_000 })
     .toContain('despues.org')
+
+  // Con Iridium minimizado (copiando desde el navegador), sigue anotando enseguida.
+  await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .find((w) => w.isVisible())
+      ?.minimize(),
+  )
+  await win.waitForTimeout(1500)
+  const minimizado = Date.now()
+  await copiar(app, 'https://minimizado.org/si')
+  await expect
+    .poll(async () => JSON.stringify(await enLaVista(app, FILAS)), { timeout: 10_000, intervals: [50] })
+    .toContain('minimizado.org')
+  console.log(`Enlaces: con Iridium minimizado, anotado ${Date.now() - minimizado} ms después de copiar`)
+  await app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .find((w) => w.isMinimized())
+      ?.restore(),
+  )
 })

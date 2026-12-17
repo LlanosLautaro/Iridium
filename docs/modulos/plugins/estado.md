@@ -87,5 +87,12 @@
 ### Enlaces suena al anotar (2026-12-17, T-283)
 - Pedido en el chat: que avise al copiar un enlace con éxito. Elegí el sonido (un «tic» corto de dos notas) en vez del aviso de Iridium: se copia desde el navegador, el sonido no tapa nada y el aviso de Iridium tiene un tope de 3 por minuto. Lo repetido no suena. Prueba: `t283-enlaces.spec.ts` cuenta dos sonidos por dos copias nuevas y ninguno por la repetida.
 
+### Enlaces: más rápido, sonido al repetir y respaldos (2026-12-17, T-283)
+- Pedido en el chat: un sonido también cuando el enlace ya estaba, que anote más rápido y respaldar lo guardado antes de un cambio riesgoso, automatizado.
+- Lento por dos cosas: miraba cada 700 ms y guardaba al disco antes de mostrarlo; y con Iridium tapado por el navegador, Chromium espacia los relojes de una página escondida (hasta uno por minuto pasados 5 minutos). Ahora mira cada 300 ms, suena y muestra antes de guardar, y la vista propia de un plugin no frena sus relojes (`plugins/pagina.ts`). Medido con la app abierta: se anota a unos 250 ms de copiar, también con Iridium minimizado.
+- Sonidos: «tic» que sube si es nuevo, «toc» grave de dos golpes si ya estaba.
+- Respaldos (`infra/plugins.ts` › DatosDePlugins): antes del primer cambio de cada día, lo guardado por cada plugin se copia a `respaldos-plugins/` en la carpeta de datos de Iridium, con los últimos 14 días; quitar el plugin no lo toca. Antes de este cambio, los 50 enlaces se copiaron a mano a `Documentos\Respaldos de Iridium`.
+- Pruebas: `t283-enlaces.spec.ts` (los tres sonidos, el tiempo hasta anotar, minimizado y los relojes sin frenar) y `t283-respaldos-plugins.test.ts`.
+
 ## Próximo paso
 Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.
