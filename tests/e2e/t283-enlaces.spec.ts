@@ -46,7 +46,14 @@ test.beforeEach(async () => {
   const desde = join('.iridium', 'plugins', 'enlaces')
   const hacia = join(alfa, '.iridium', 'plugins', 'enlaces')
   await mkdir(hacia, { recursive: true })
-  for (const a of await readdir(desde)) await copyFile(join(desde, a), join(hacia, a))
+  // Sin los resúmenes de esta PC (gitignorados): la prueba pone los suyos.
+  for (const a of await readdir(desde))
+    if (!a.startsWith('resumenes')) await copyFile(join(desde, a), join(hacia, a))
+  // Lo que dejó la IA para uno de los enlaces, con la dirección escrita un poco distinta.
+  await writeFile(
+    join(hacia, 'resumenes.json'),
+    resumenes({ 'http://github.com/alfa/beta/': 'Un repo de prueba.' }),
+  )
   await mkdir(datos, { recursive: true })
   await writeFile(join(datos, 'config.json'), JSON.stringify({ version: 1, raiz }))
 })
@@ -82,6 +89,20 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
   await win.setViewportSize({ width: 1440, height: 900 })
   return { app, win }
 }
+
+/** El `resumenes.json` que escribe `tools/enlaces.mjs`. */
+const resumenes = (r: Record<string, string>) =>
+  JSON.stringify({
+    version: 1,
+    enlaces: Object.fromEntries(
+      Object.entries(r).map(([u, t]) => [u, { resumen: t, etiquetas: ['prueba'], fecha: '2026-12-17' }]),
+    ),
+  })
+
+const RESUMENES = `[...document.querySelectorAll('#lista .fila')].map((f) => [
+  f.querySelector('.sitio').textContent,
+  f.querySelector('.resumen-enlace')?.textContent ?? null,
+])`
 
 const copiar = (app: ElectronApplication, texto: string) =>
   app.evaluate((_e, t) => {
@@ -158,6 +179,15 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
     { sitio: 'ejemplo.org', resto: '/guia', visto: false, destino: '' },
     { sitio: 'github.com', resto: '/alfa/beta', visto: false, destino: '' },
   ])
+  // El resumen de la IA, debajo del enlace que lo tiene; las etiquetas, en la línea de abajo.
+  expect(await enLaVista(app, RESUMENES)).toEqual([
+    ['docs.ejemplo.org', null],
+    ['ejemplo.org', null],
+    ['github.com', 'Un repo de prueba.'],
+  ])
+  expect(await enLaVista(app, `document.querySelectorAll('#lista .detalle')[2].textContent`)).toContain(
+    'prueba',
+  )
 
   // Clasificar: el proyecto donde vive el plugin ya está para elegir; otro se escribe con «Otro proyecto…».
   await enLaVista(
@@ -198,12 +228,27 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
   await irA(win, 'Scripts')
   await win.waitForTimeout(500)
   await copiar(app, 'https://escondido.org/no')
+  // Mientras, la IA resume otro: al volver a la sección se ve.
+  await writeFile(
+    join(raiz, 'Alfa', '.iridium', 'plugins', 'enlaces', 'resumenes.json'),
+    resumenes({
+      'https://github.com/alfa/beta': 'Un repo de prueba.',
+      'https://www.ejemplo.org/guia': 'Una guía.',
+    }),
+  )
   await win.waitForTimeout(2000)
   await irA(win, 'Enlaces')
   // La sección quedó montada: vuelve como estaba, con «Todos» elegido.
   await expect.poll(() => enLaVista(app, FILAS), { timeout: 20_000 }).toHaveLength(3)
   await win.waitForTimeout(2000)
   expect(JSON.stringify(await enLaVista(app, FILAS))).not.toContain('escondido.org')
+  await expect
+    .poll(() => enLaVista(app, RESUMENES))
+    .toEqual([
+      ['docs.ejemplo.org', null],
+      ['ejemplo.org', 'Una guía.'],
+      ['github.com', 'Un repo de prueba.'],
+    ])
 
   // En pausa tampoco; al seguir, lo que se copie después sí.
   await enLaVista(app, `document.getElementById('capturando').click(), true`)

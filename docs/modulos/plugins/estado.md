@@ -94,5 +94,13 @@
 - Respaldos (`infra/plugins.ts` › DatosDePlugins): antes del primer cambio de cada día, lo guardado por cada plugin se copia a `respaldos-plugins/` en la carpeta de datos de Iridium, con los últimos 14 días; quitar el plugin no lo toca. Antes de este cambio, los 50 enlaces se copiaron a mano a `Documentos\Respaldos de Iridium`.
 - Pruebas: `t283-enlaces.spec.ts` (los tres sonidos, el tiempo hasta anotar, minimizado y los relojes sin frenar) y `t283-respaldos-plugins.test.ts`.
 
+### Enlaces: el resumen de la IA debajo de cada enlace (2026-12-17, T-283)
+- Pedido en el chat: que la IA revise los enlaces anotados y deje qué es y qué ofrece cada uno, con notas y etiquetas que son para la IA (el usuario no las edita).
+- Dónde: `.iridium/plugins/enlaces/resumenes.json`, gitignorado (son datos de quien usa Iridium, D-082), lo escribe `tools/enlaces.mjs poner`. No va en lo guardado por el plugin (`plugins-datos/`): el proceso principal lo tiene en memoria y lo reescribe entero en cada cambio, así que lo que escribiera otro programa se perdía. La ficha suma ese archivo a `lee`; como el plugin es de esta PC, se prende solo con la ficha nueva.
+- Se ve: el resumen en dos líneas como mucho debajo del enlace y las etiquetas en la línea de la fecha. Se vuelve a leer al volver a la sección (la primera lectura del portapapeles después de estar escondida) y cada minuto.
+- Etiquetas: el tipo (`app-windows`, `skill-ia`, `mcp`, `autohospedado`…), el tema (`diseño-ui`, `ia-local`, `personalizar-windows`…), `duplicado` para lo repetido con otra dirección e `idea-iridium` para lo que puede servir a Iridium.
+- Los 184 enlaces de hoy quedaron resumidos (de la página de cada uno: su descripción y el README en GitHub).
+- Pruebas: `plugin-enlaces.test.ts` (leer los resúmenes, con la dirección escrita distinto y con el archivo roto) y `t283-enlaces.spec.ts` (el resumen debajo de su enlace y el que se suma con la sección escondida aparece al volver).
+
 ## Próximo paso
 Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.

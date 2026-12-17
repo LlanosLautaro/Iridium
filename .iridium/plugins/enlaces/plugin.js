@@ -2,13 +2,29 @@
 // arriba, sin miniatura. Después se recorren de a uno («Abrir el siguiente» o el de cada fila, que los marca vistos), se
 // clasifican por proyecto y se les deja una nota. Todo queda guardado en esta PC (`$.guardar`), no en el proyecto.
 // Lee el portapapeles solo con su sección a la vista (Iridium no se lo da escondido): fuera de esta pantalla no anota.
-import { clave, destinosConCuenta, direccionesDe, filtrar, hace, partes, sumar } from './logica.js'
+// Los resúmenes y etiquetas de cada enlace los escribe la IA en `resumenes.json` (gitignorado, `tools/enlaces.mjs`);
+// acá solo se muestran debajo de cada fila.
+import {
+  clave,
+  destinosConCuenta,
+  direccionesDe,
+  filtrar,
+  hace,
+  partes,
+  resumenesDe,
+  sumar,
+} from './logica.js'
 
 /** Cada cuánto mira lo copiado: leerlo es barato y así se anota casi al copiar. */
 const CADA_MS = 300
 
+/** Lo que escribe la IA, relativo al proyecto (en `lee` de la ficha). */
+const RESUMENES = '.iridium/plugins/enlaces/resumenes.json'
+
 const estado = {
   lista: [],
+  /** clave(url) → { resumen, etiquetas }, de `resumenes.json`. */
+  resumenes: new Map(),
   destinos: [],
   pausado: false,
   filtroEstado: 'por-ver',
@@ -103,6 +119,9 @@ async function mirar() {
     const texto = await $.portapapeles()
     if (estado.ultimo === undefined) {
       estado.ultimo = texto
+      // Recién abierta o de vuelta a la vista (la sección queda montada y Iridium no manda «mostrar»): con los
+      // resúmenes que la IA haya sumado mientras tanto.
+      if (await cargarResumenes()) dibujarLista()
       return
     }
     if (texto === estado.ultimo) return
@@ -388,6 +407,13 @@ function fila(e) {
   const det = f.querySelector('.detalle')
   det.textContent = [hace(e.cuando), e.nota].filter(Boolean).join(' · ')
   det.title = e.url
+  const r = estado.resumenes.get(clave(e.url))
+  if (r) {
+    const res = el(`<span class="resumen-enlace"></span>`)
+    res.textContent = r.resumen
+    det.before(res)
+    if (r.etiquetas.length > 0) det.textContent += ` · ${r.etiquetas.join(', ')}`
+  }
 
   const dest = f.querySelector('.destino')
   if (estado.eligiendoDestino === e.id)
@@ -527,7 +553,24 @@ function dibujarTodo() {
 
 // ───────── Al cargar ─────────
 
+let textoResumenes = null
+
+/** Lee `resumenes.json`; true si cambió desde la última vez. */
+async function cargarResumenes() {
+  let texto = ''
+  try {
+    texto = await $.leer(RESUMENES)
+  } catch {
+    // Sin resúmenes todavía.
+  }
+  if (texto === textoResumenes) return false
+  textoResumenes = texto
+  estado.resumenes = resumenesDe(texto)
+  return true
+}
+
 async function cargar() {
+  await cargarResumenes()
   estado.lista = (await $.recuperar('enlaces')) ?? []
   estado.pausado = (await $.recuperar('pausado')) ?? false
   const destinos = await $.recuperar('destinos')
@@ -552,9 +595,15 @@ export default async function (iridium) {
   document.head.append(link)
   await cargar()
   dibujarTodo()
-  $.al('mostrar', () => dibujarTodo())
+  $.al('mostrar', async () => {
+    await cargarResumenes()
+    dibujarTodo()
+  })
   clearInterval(reloj)
   reloj = setInterval(mirar, CADA_MS)
-  // Para que «hace 5 min» siga al día.
-  setInterval(() => dibujarLista(), 60_000)
+  // Para que «hace 5 min» y los resúmenes sigan al día.
+  setInterval(async () => {
+    await cargarResumenes()
+    dibujarLista()
+  }, 60_000)
 }

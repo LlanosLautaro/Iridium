@@ -114,3 +114,27 @@ export function hace(cuando, ahora = Date.now()) {
   if (d < 7) return `hace ${d} días`
   return new Date(cuando).toLocaleDateString('es', { day: 'numeric', month: 'short' })
 }
+
+/**
+ * Los resúmenes que deja la IA (`resumenes.json` al lado del plugin, `tools/enlaces.mjs`): qué es y qué ofrece cada
+ * enlace, con etiquetas para encontrarlo después. El plugin solo los muestra; el usuario no los edita.
+ * Devuelve un Map de `clave(url)` → `{ resumen, etiquetas }`; con un texto roto o de otra forma, vacío.
+ */
+export function resumenesDe(texto) {
+  const r = new Map()
+  let j
+  try {
+    j = JSON.parse(texto)
+  } catch {
+    return r
+  }
+  const enlaces = j && typeof j === 'object' && j.enlaces && typeof j.enlaces === 'object' ? j.enlaces : {}
+  for (const [url, v] of Object.entries(enlaces)) {
+    if (!v || typeof v !== 'object' || typeof v.resumen !== 'string' || !v.resumen.trim()) continue
+    const etiquetas = Array.isArray(v.etiquetas)
+      ? v.etiquetas.filter((e) => typeof e === 'string' && e.trim())
+      : []
+    r.set(clave(url), { resumen: v.resumen.trim(), etiquetas })
+  }
+  return r
+}

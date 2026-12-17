@@ -23,6 +23,7 @@ interface Logica {
   filtrar(l: Enlace[], estado: string, destino: string): Enlace[]
   destinosConCuenta(l: Enlace[], d: string[]): [string, number][]
   hace(c: number, ahora?: number): string
+  resumenesDe(t: string): Map<string, { resumen: string; etiquetas: string[] }>
 }
 
 // Por su ruta en el disco: es el archivo que carga Iridium, sin tipos.
@@ -32,7 +33,7 @@ const logica = async () =>
   )) as Logica
 
 describe('«Enlaces», el plugin que anota lo que copiás (T-283)', () => {
-  it('la ficha carga y pide el portapapeles, el navegador y solo leer su ficha', async () => {
+  it('la ficha carga y pide el portapapeles, el navegador y solo leer su ficha y los resúmenes de la IA', async () => {
     const f = leerFicha(await readFile(join('.iridium', 'plugins', 'enlaces', 'plugin.json'), 'utf8'))
     expect(f.tipo).toBe('ok')
     if (f.tipo !== 'ok') return
@@ -41,7 +42,7 @@ describe('«Enlaces», el plugin que anota lo que copiás (T-283)', () => {
       portapapeles: true,
       navegador: true,
       acceso: 'proyecto',
-      lee: ['.proyecto.json'],
+      lee: ['.proyecto.json', '.iridium/plugins/enlaces/resumenes.json'],
       red: [],
     })
   })
@@ -112,5 +113,23 @@ describe('«Enlaces», el plugin que anota lo que copiás (T-283)', () => {
     expect(hace(ahora - 3 * 3600_000, ahora)).toBe('hace 3 h')
     expect(hace(ahora - 24 * 3600_000, ahora)).toBe('ayer')
     expect(hace(ahora - 3 * 24 * 3600_000, ahora)).toBe('hace 3 días')
+  })
+
+  it('los resúmenes de la IA se encuentran por la dirección aunque cambie la barra o http; lo roto no rompe', async () => {
+    const { resumenesDe, clave } = await logica()
+    const m = resumenesDe(
+      JSON.stringify({
+        version: 1,
+        enlaces: {
+          'https://a.org/x/': { resumen: ' Una app de notas. ', etiquetas: ['notas', 3, ''] },
+          'https://b.org/y': { resumen: '' },
+          'https://c.org/z': 'no',
+        },
+      }),
+    )
+    expect([...m.keys()]).toEqual([clave('http://a.org/x')])
+    expect(m.get(clave('http://a.org/x'))).toEqual({ resumen: 'Una app de notas.', etiquetas: ['notas'] })
+    expect(resumenesDe('{roto').size).toBe(0)
+    expect(resumenesDe('null').size).toBe(0)
   })
 })

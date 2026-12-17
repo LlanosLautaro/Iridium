@@ -30,6 +30,19 @@
 .fila.visto .titulo-fila .sitio {
   color: var(--texto-3);
 }
+/* El resumen que dejó la IA: dos líneas como mucho, debajo del enlace. */
+.fila .resumen-enlace {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.fila.visto .resumen-enlace {
+  color: var(--texto-3);
+}
 .fila .destino {
   flex: none;
   width: 170px;

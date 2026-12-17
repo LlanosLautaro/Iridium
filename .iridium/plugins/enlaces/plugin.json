@@ -6,5 +6,5 @@
   "vista": "propia",
   "portapapeles": true,
   "navegador": true,
-  "lee": [".proyecto.json"]
+  "lee": [".proyecto.json", ".iridium/plugins/enlaces/resumenes.json"]
 }

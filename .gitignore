@@ -34,3 +34,6 @@ tests/tauri-prueba/gen/
 # La app del celular para la Tienda (T-257): el último APK que deja `movil/armar-apk.mjs`; los APK no van a git
 # (biblioteca › recetas/apk-al-celular.md).
 .iridium/apk/
+# Los resúmenes que la IA deja de los enlaces anotados con el plugin «Enlaces» (T-283): son datos de quien lo usa (D-082).
+.iridium/plugins/enlaces/resumenes.json
+.iridium/plugins/enlaces/resumenes.json.tmp
