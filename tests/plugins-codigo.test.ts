@@ -16,9 +16,11 @@ import {
   conFalla,
   decidir,
   type EntradaPlugin,
+  huellaDe,
   leerFicha,
   type PanelPluginVista,
   pideDe,
+  pideMas,
   puedeLeer,
   puedeListar,
   sinFallas,
@@ -618,6 +620,71 @@ describe('`$` con la ficha aprobada', { timeout: 60_000 }, () => {
     })
     expect(adoptados).toEqual(['apps'])
     expect(eventos).toEqual([{ evento: 'mostrar' }])
+  })
+
+  it('el portapapeles y el navegador: solo si su ficha los pide, y lo copiado solo con su sección a la vista (T-283)', async () => {
+    await escribir({
+      '.iridium/plugins/enlaces/plugin.json': JSON.stringify({
+        contrato: 1,
+        nombre: 'Enlaces',
+        vista: 'propia',
+        portapapeles: true,
+        navegador: true,
+      }),
+      '.iridium/plugins/enlaces/plugin.js': 'export default function ($) {}',
+    })
+    let copiado = 'https://ejemplo.org/a'
+    const enlaces: string[] = []
+    const p = new Plugins({
+      archivo: new ArchivoDePlugins(join(base, 'datos', 'plugins.json')),
+      leerFichas,
+      gitDe: gitDePlugin,
+      alCambiar: () => {},
+      alAviso: () => {},
+      registrar: (t) => registro.push(t),
+      abrirEnlace: (u) => enlaces.push(u),
+      portapapeles: async () => copiado,
+    })
+    await p.lista(proyecto)
+    // Con la sección escondida no lee lo copiado; a la vista, sí.
+    await expect(p.atender(proyecto, 'enlaces', { que: 'portapapeles' })).rejects.toThrow('se ve su sección')
+    // Montada y escondida (otra sección a la vista) tampoco.
+    p.panelVisible(proyecto, 'enlaces', true)
+    await expect(p.atender(proyecto, 'enlaces', { que: 'portapapeles' })).rejects.toThrow('se ve su sección')
+    p.aLaVista(proyecto, 'enlaces', true)
+    expect(await p.atender(proyecto, 'enlaces', { que: 'portapapeles' })).toBe('https://ejemplo.org/a')
+    copiado = 'x'.repeat(30_000)
+    expect(((await p.atender(proyecto, 'enlaces', { que: 'portapapeles' })) as string).length).toBe(20_000)
+    p.aLaVista(proyecto, 'enlaces', false)
+    await expect(p.atender(proyecto, 'enlaces', { que: 'portapapeles' })).rejects.toThrow('se ve su sección')
+    // Abrir una dirección web: al navegador, y queda en el registro.
+    await p.atender(proyecto, 'enlaces', { que: 'abrir', ruta: ' https://ejemplo.org/b ' })
+    expect(enlaces).toEqual(['https://ejemplo.org/b'])
+    expect(registro.some((t) => t.includes('abre https://ejemplo.org/b'))).toBe(true)
+    // Uno que no los pide no puede ninguna de las dos.
+    p.aLaVista(proyecto, 'pruebas', true)
+    await expect(p.atender(proyecto, 'pruebas', { que: 'portapapeles' })).rejects.toThrow(
+      '"portapapeles": true',
+    )
+    await expect(
+      p.atender(proyecto, 'pruebas', { que: 'abrir', ruta: 'https://ejemplo.org' }),
+    ).rejects.toThrow('"navegador": true')
+    expect(enlaces).toHaveLength(1)
+  })
+
+  it('pedir el portapapeles o el navegador es pedir más; la huella de los que no los piden no cambia (T-283)', () => {
+    const sin = pideDe({ contrato: 1, nombre: 'A' })
+    const con = pideDe({ contrato: 1, nombre: 'A', portapapeles: true, navegador: true })
+    expect(sin).not.toHaveProperty('portapapeles')
+    expect(pideMas(sin, con)).toEqual([
+      'leer lo que copias mientras ves su sección',
+      'abrir direcciones web en tu navegador',
+    ])
+    expect(pideMas(con, sin)).toEqual([])
+    expect(huellaDe(con)).not.toBe(huellaDe(sin))
+    // La huella de antes de T-283 (sin los campos nuevos), la misma: los plugins prendidos siguen prendidos.
+    expect(huellaDe(sin)).toBe(huellaDe({ ...sin, portapapeles: false, navegador: false }))
+    expect(leerFicha(JSON.stringify({ contrato: 1, nombre: 'A', portapapeles: 'si' })).tipo).toBe('no-carga')
   })
 
   it('una acción: solo la que está en su último panel', async () => {

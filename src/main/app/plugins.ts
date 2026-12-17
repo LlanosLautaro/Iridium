@@ -24,6 +24,7 @@ import {
   ICONOS_PLUGIN,
   leerFicha,
   MAX_LEER,
+  MAX_PORTAPAPELES,
   origenPlugin,
   PANEL_VACIO,
   type PluginVista,
@@ -74,6 +75,10 @@ export interface DependenciasPlugins {
   confirmar?(c: Omit<ConfirmarPlugin, 'id'>): Promise<boolean>
   /** `$.abrir` (D-268): un archivo del proyecto (relativo, con «/») en Archivos. */
   abrirArchivo?(ruta: string, archivo: string): void
+  /** `$.abrir('https://…')` con "navegador": true (T-283): la dirección, en el navegador del usuario. */
+  abrirEnlace?(url: string): void
+  /** `$.portapapeles()` con "portapapeles": true (T-283): el texto copiado ahora. */
+  portapapeles?(): Promise<string> | string
 }
 
 export type ResultadoPrender = { tipo: 'ok' } | { tipo: 'cambio' } | { tipo: 'no-esta' }
@@ -116,6 +121,8 @@ export class Plugins {
   private leidos = new Map<string, Leido>()
   private paneles = new Map<string, PanelPluginVista>()
   private visibles = new Set<string>()
+  /** Los que tienen su sección en pantalla, no solo montada y escondida (T-283): solo esos leen el portapapeles. */
+  private enPantalla = new Set<string>()
   private corriendo = new Map<string, AbortController>()
   private tope = new TopeAvisos()
 
@@ -333,6 +340,13 @@ export class Plugins {
     // La vista propia se despierta sola: la página de su `webview` es la suya (`adoptar`).
     if (visible && this.leidos.get(k)?.ficha?.vista !== 'propia')
       void this.despertarCon(ruta, carpeta, { evento: 'mostrar' })
+  }
+
+  /** Su sección quedó en pantalla o dejó de estarlo (cambió de sección, de proyecto o se cerró) (T-283). */
+  aLaVista(ruta: string, carpeta: string, si: boolean): void {
+    const k = clave(ruta, carpeta)
+    if (si) this.enPantalla.add(k)
+    else this.enPantalla.delete(k)
   }
 
   /** El plugin de una vista propia (D-268), si está prendido, con código y con `"vista": "propia"`. */
@@ -601,12 +615,29 @@ export class Plugins {
         })
       }
       case 'abrir': {
+        if (esDireccionWeb(pedido.ruta)) {
+          if (!aprobado.navegador || !this.d.abrirEnlace)
+            throw this.rechazo(
+              carpeta,
+              `abrir ${pedido.ruta}: una dirección web, solo con "navegador": true en su ficha`,
+            )
+          this.d.registrar?.(`Plugins: ${carpeta} de ${basename(ruta)} abre ${pedido.ruta.trim()}`)
+          this.d.abrirEnlace(pedido.ruta.trim())
+          return null
+        }
         const rel = pedido.ruta.replaceAll('\\', '/').replace(/^\.\//, '')
         if (esRutaQueSale(rel))
           throw this.rechazo(carpeta, `abrir ${pedido.ruta}: abre algo del proyecto (relativo, sin «..»)`)
         if (!(await dentroDelProyecto(ruta, rel))) throw new Error(`no existe ${pedido.ruta} en el proyecto`)
         this.d.abrirArchivo?.(ruta, rel)
         return null
+      }
+      case 'portapapeles': {
+        if (!aprobado.portapapeles || !this.d.portapapeles)
+          throw this.rechazo(carpeta, 'portapapeles: solo con "portapapeles": true en su ficha')
+        // Solo mientras el usuario ve su sección: escondido no lee lo que copia.
+        if (!this.enPantalla.has(k)) throw new Error('portapapeles: solo mientras se ve su sección')
+        return String((await this.d.portapapeles()) ?? '').slice(0, MAX_PORTAPAPELES)
       }
       case 'escribir': {
         if (!completo) throw this.rechazo(carpeta, 'escribir: solo con "acceso": "completo" en su ficha')

@@ -1,0 +1,10 @@
+{
+  "contrato": 1,
+  "nombre": "Enlaces",
+  "descripcion": "Con esta sección abierta, cada enlace que copias se anota; después los abres de a uno y los clasificas por proyecto",
+  "icono": "compartir",
+  "vista": "propia",
+  "portapapeles": true,
+  "navegador": true,
+  "lee": [".proyecto.json"]
+}

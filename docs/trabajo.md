@@ -1462,3 +1462,7 @@ Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q
 ## T-282 — Bajar el APK de Iridium sin celular emparejado
 Estado: pendiente · Frente: Tienda · Fecha: 2026-12-16
 Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.
+
+## T-283 — Capturador de enlaces como plugin de Iridium
+Estado: en curso · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
+Un plugin «Enlaces» del proyecto: mientras su sección está a la vista, cada enlace que copiás al portapapeles se anota en una lista, sin miniatura, para revisarlos de a uno, marcarlos vistos y clasificarlos por proyecto. Para eso los plugins suman dos permisos en su ficha: "portapapeles" (leer lo copiado solo mientras se ve su sección) y "navegador" (abrir una dirección web con $.abrir).

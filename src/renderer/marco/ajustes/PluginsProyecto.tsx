@@ -42,6 +42,18 @@ function LoQuePide({ p, pide }: { p: PluginVista; pide: Pide }) {
       <dd>{lee(pide)}</dd>
       <dt>Red</dt>
       <dd>{pide.red.length === 0 ? 'nada' : pide.red.join(', ')}</dd>
+      {pide.portapapeles ? (
+        <>
+          <dt>Portapapeles</dt>
+          <dd>lee lo que copias mientras ves su sección</dd>
+        </>
+      ) : null}
+      {pide.navegador ? (
+        <>
+          <dt>Navegador</dt>
+          <dd>abre direcciones web en tu navegador</dd>
+        </>
+      ) : null}
       <dt>Acceso</dt>
       <dd>
         {pide.acceso === 'completo' ? (

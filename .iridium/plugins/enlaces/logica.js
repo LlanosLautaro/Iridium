@@ -1,0 +1,116 @@
+// «Enlaces», lo que no dibuja (T-283): sacar las direcciones de lo que se copió, sumarlas a la lista sin repetir,
+// contarlas y filtrarlas. Sin `$` ni la página, para poder probarlo solo (tests/plugin-enlaces.test.ts).
+
+/** Una dirección web dentro de un texto: hasta un espacio, comillas o «<>». */
+const DIRECCION = /https?:\/\/[^\s<>"'`]+/gi
+
+/** Lo que suele quedar pegado al final de una dirección dentro de una frase. */
+function limpiar(url) {
+  let u = url.replace(/[.,;:!?»”’]+$/u, '')
+  // Un paréntesis de cierre que no abrió la dirección es de la frase: «(ver https://a.org/x)».
+  while (u.endsWith(')') && (u.match(/\(/g) ?? []).length < (u.match(/\)/g) ?? []).length) u = u.slice(0, -1)
+  return u
+}
+
+/** Las direcciones de un texto copiado, sin repetir y en el orden en que aparecen. */
+export function direccionesDe(texto) {
+  if (typeof texto !== 'string' || !texto) return []
+  const vistas = new Set()
+  const r = []
+  for (const m of texto.matchAll(DIRECCION)) {
+    const u = limpiar(m[0])
+    try {
+      new URL(u)
+    } catch {
+      continue
+    }
+    const k = clave(u)
+    if (vistas.has(k)) continue
+    vistas.add(k)
+    r.push(u)
+  }
+  return r
+}
+
+/** Dos direcciones son la misma si solo cambia http/https, la barra del final o la mayúscula del dominio. */
+export function clave(url) {
+  try {
+    const u = new URL(url)
+    u.hash = u.hash === '#' ? '' : u.hash
+    return `${u.host.toLowerCase()}${u.pathname.replace(/\/+$/, '')}${u.search}${u.hash}`
+  } catch {
+    return url.trim().replace(/\/+$/, '')
+  }
+}
+
+/**
+ * Suma las direcciones nuevas al principio de la lista (la más nueva arriba). Devuelve la lista nueva, las que entraron
+ * y las que ya estaban.
+ */
+export function sumar(lista, urls, ahora = Date.now()) {
+  const claves = new Set(lista.map((e) => clave(e.url)))
+  const nuevas = []
+  const repetidas = []
+  for (const url of urls) {
+    const k = clave(url)
+    if (claves.has(k)) {
+      repetidas.push(url)
+      continue
+    }
+    claves.add(k)
+    nuevas.push({
+      id: `${ahora.toString(36)}-${nuevas.length}-${Math.random().toString(36).slice(2, 7)}`,
+      url,
+      cuando: ahora,
+      visto: false,
+      destino: '',
+      nota: '',
+    })
+  }
+  return { lista: [...nuevas.reverse(), ...lista], nuevas, repetidas }
+}
+
+/** Cómo se lee una dirección: el sitio sin «www.» y lo que sigue, sin la «/» del final. */
+export function partes(url) {
+  try {
+    const u = new URL(url)
+    const sitio = u.hostname.replace(/^www\./, '')
+    let resto = decodeURIComponent(u.pathname).replace(/\/+$/, '')
+    if (u.search) resto += u.search
+    return { sitio, resto: resto === '' ? '' : resto }
+  } catch {
+    return { sitio: url, resto: '' }
+  }
+}
+
+/** El filtro de estado (`todos`, `por-ver`, `vistos`) y el de destino (`*` todos, `''` sin clasificar, o un nombre). */
+export function filtrar(lista, estado, destino) {
+  return lista.filter(
+    (e) =>
+      (estado === 'todos' || (estado === 'por-ver' ? !e.visto : e.visto)) &&
+      (destino === '*' || e.destino === destino),
+  )
+}
+
+/** Cuántos hay de cada destino, con «sin clasificar» primero y los demás por nombre. */
+export function destinosConCuenta(lista, destinos) {
+  const cuenta = new Map([['', 0]])
+  for (const d of destinos) cuenta.set(d, 0)
+  for (const e of lista) cuenta.set(e.destino, (cuenta.get(e.destino) ?? 0) + 1)
+  const nombres = [...cuenta.keys()].filter((d) => d !== '').sort((a, b) => a.localeCompare(b, 'es'))
+  return [['', cuenta.get('')], ...nombres.map((d) => [d, cuenta.get(d)])]
+}
+
+/** «hace 5 min», «hace 2 h», «ayer», o la fecha. */
+export function hace(cuando, ahora = Date.now()) {
+  const s = Math.max(0, Math.round((ahora - cuando) / 1000))
+  if (s < 60) return 'recién'
+  const m = Math.round(s / 60)
+  if (m < 60) return `hace ${m} min`
+  const h = Math.round(m / 60)
+  if (h < 24) return `hace ${h} h`
+  const d = Math.round(h / 24)
+  if (d === 1) return 'ayer'
+  if (d < 7) return `hace ${d} días`
+  return new Date(cuando).toLocaleDateString('es', { day: 'numeric', month: 'short' })
+}

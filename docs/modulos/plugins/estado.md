@@ -1,9 +1,9 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-17
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
-**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts`
+**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `.iridium/plugins/enlaces/` · `tests/plugin-enlaces.test.ts` · `tests/e2e/t283-enlaces.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-17, «Enlaces», el capturador de enlaces (T-283, D-365):** lo pediste en el chat. Es un plugin del propio Iridium con su vista propia: con su sección en pantalla, cada enlace que copias se anota arriba, sin repetir; se abren de a uno («Abrir el siguiente» o el de cada fila), se marcan vistos, se clasifican por proyecto y llevan una nota. Lo guardado queda en esta PC. Para eso los plugins suman dos permisos en su ficha: `portapapeles` (solo con su sección en pantalla, no montada y escondida) y `navegador` (abrir una dirección web). La prueba con la app abierta lo recorre entero y encontró dos cosas, ya arregladas: Enter no cerraba el campo del proyecto nuevo, y con la sección escondida (Iridium la deja montada) se seguía anotando. Tu prueba, Q-527.
 **Frente cerrado (2026-12-05, 1.9.0):** los plugins quedan en operación: botones, panel con las piezas de Iridium, la vista propia, avisos, acceso completo y carpetas simples, con el encierro probado. Llegan a tu Iridium con la próxima versión armada, y la lista de lo nuevo de esa versión lo cuenta. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins`.
 **2026-12-04, la vista propia probada (Q-392):** las cuatro cosas bien: la lista con sus íconos y el diseño de Iridium, los botones arriba, la confirmación con el cuadro de Iridium y los avisos por encima. Sigue el lanzamiento, que puede ir solo.
 **PG-I3 hecha (2026-12-04, D-268), la vista propia; espera tu prueba, Q-392:** un plugin con `"vista": "propia"` dibuja su propia pantalla en su sección (imágenes, íconos, tablas), debajo de la cabecera con sus botones. Arranca con el diseño de Iridium cargado: con sus clases se ve igual que el resto. Los avisos, menús y cuadros de Iridium quedan encima; para lo que no tiene vuelta atrás pide confirmación con el cuadro de Iridium (`$.confirmar`). El encierro es el mismo: probado con la app abierta, no llega a internet ni a Node. Si la IA cambia su código, la pantalla se recarga sola con lo nuevo. La guía de plugins del framework ya lo explica, con un ejemplo.
@@ -48,6 +49,8 @@
 - [x] PG-I3: la vista propia, el plugin dibuja su pantalla en su sección con el diseño de Iridium cargado (T-95, D-268)
 - [x] Probar la vista propia con un plugin de verdad (T-95, Q-392)
 - [x] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95; 1.9.0)
+- [x] «Enlaces»: anotar los enlaces que copias y revisarlos de a uno, con los permisos de portapapeles y navegador (T-283, D-365)
+- [ ] Probar «Enlaces» con tu navegador (T-283, Q-527)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

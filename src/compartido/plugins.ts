@@ -99,6 +99,10 @@ export const esquemaFicha = z
     lee: z.array(Patron).max(50).optional(),
     red: z.array(Origen).max(20).optional(),
     acceso: z.enum(['proyecto', 'completo']).optional(),
+    /** `$.portapapeles()`: lee el texto copiado, solo mientras se ve su sección (T-283). */
+    portapapeles: z.boolean().optional(),
+    /** `$.abrir('https://…')`: abre una dirección web en el navegador (T-283). */
+    navegador: z.boolean().optional(),
     /** Cómo se ve su panel (D-268): con las piezas de Iridium o con su propia página. No da acceso: no va en la huella. */
     vista: z.enum(['piezas', 'propia']).optional(),
   })
@@ -215,6 +219,10 @@ export interface Pide {
   lee: string[]
   red: string[]
   acceso: 'proyecto' | 'completo'
+  /** Lee el portapapeles mientras se ve su sección (T-283); sin el campo, no. */
+  portapapeles?: boolean | undefined
+  /** Abre direcciones web en el navegador (T-283); sin el campo, no. */
+  navegador?: boolean | undefined
 }
 
 export function pideDe(f: Ficha): Pide {
@@ -225,6 +233,8 @@ export function pideDe(f: Ficha): Pide {
     lee: f.lee && f.lee.length > 0 ? [...f.lee] : ['**'],
     red: [...(f.red ?? [])],
     acceso: f.acceso ?? 'proyecto',
+    ...(f.portapapeles ? { portapapeles: true } : {}),
+    ...(f.navegador ? { navegador: true } : {}),
   }
 }
 
@@ -257,6 +267,9 @@ export function huellaDe(p: Pide): string {
       [...p.lee].sort(),
       [...p.red].sort(),
       p.acceso,
+      // Solo si los pide: la huella de los plugins que ya estaban prendidos no cambia (T-283).
+      ...(p.portapapeles ? ['portapapeles'] : []),
+      ...(p.navegador ? ['navegador'] : []),
     ]),
   )
 }
@@ -282,6 +295,8 @@ export function pideMas(antes: Pide, ahora: Pide): string[] {
   if (red.length > 0) r.push(`salir a ${red.join(', ')}`)
   if (ahora.acceso === 'completo' && antes.acceso !== 'completo')
     r.push('acceso completo a la PC: correr comandos y leer y escribir fuera del proyecto')
+  if (ahora.portapapeles && !antes.portapapeles) r.push('leer lo que copias mientras ves su sección')
+  if (ahora.navegador && !antes.navegador) r.push('abrir direcciones web en tu navegador')
   if (ahora.contrato !== antes.contrato) r.push(`la versión ${ahora.contrato} del contrato`)
   return r
 }
@@ -343,6 +358,8 @@ export const esquemaPide = z.object({
   lee: z.array(z.string()),
   red: z.array(z.string()),
   acceso: z.enum(['proyecto', 'completo']),
+  portapapeles: z.boolean().optional(),
+  navegador: z.boolean().optional(),
 })
 
 export const esquemaEntrada = z.object({
@@ -596,7 +613,12 @@ export const esquemaPedido = z.discriminatedUnion('que', [
     })
     .strict(),
   z.object({ que: z.literal('abrir'), ruta: z.string().min(1).max(1000) }).strict(),
+  // T-283: el texto copiado, solo con "portapapeles": true y mientras se ve su sección.
+  z.object({ que: z.literal('portapapeles') }).strict(),
 ])
+
+/** Hasta cuánto texto copiado le llega a un plugin (`$.portapapeles`). */
+export const MAX_PORTAPAPELES = 20_000
 
 /** Lo que pide `$.confirmar` (D-268), como lo dibuja la ventana. */
 export interface ConfirmarPlugin {

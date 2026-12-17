@@ -1672,6 +1672,7 @@ export const CANALES = {
   avisoPlugin: 'plugins:aviso',
   panelPlugin: 'plugins:panel',
   panelPluginVisible: 'plugins:panel-visible',
+  pluginALaVista: 'plugins:a-la-vista',
   accionPlugin: 'plugins:accion',
   reintentarPlugin: 'plugins:reintentar',
   panelPluginCambio: 'plugins:panel-cambio',
@@ -2116,6 +2117,8 @@ export interface ApiIridium {
   panelPlugin(ruta: string, carpeta: string): Promise<PanelPluginVista>
   /** Su panel se ve (lo despierta para ponerse al día) o dejó de verse (se duerme al minuto). */
   panelPluginVisible(ruta: string, carpeta: string, visible: boolean): void
+  /** Su sección está en pantalla (no solo montada y escondida): solo así lee el portapapeles (T-283). */
+  pluginALaVista(ruta: string, carpeta: string, aLaVista: boolean): void
   /** La acción de una fila de su panel (solo una que el plugin mostró; las peligrosas, después de confirmar). */
   accionPlugin(ruta: string, carpeta: string, accion: string, fila: string): Promise<ResultadoScript>
   reintentarPlugin(ruta: string, carpeta: string): Promise<void>

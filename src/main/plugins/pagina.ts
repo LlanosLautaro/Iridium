@@ -42,6 +42,7 @@ const $ = {
   avisar: (texto, estado) => pedir(estado ? { que: 'avisar', texto, estado } : { que: 'avisar', texto }),
   guardar: (clave, valor) => pedir({ que: 'guardar', clave, valor: valor === undefined ? null : valor }),
   recuperar: (clave) => pedir({ que: 'recuperar', clave }),
+  portapapeles: () => pedir({ que: 'portapapeles' }),
   al: (evento, fn) => { manejadores[evento] = fn },
   proyecto: null,
 }

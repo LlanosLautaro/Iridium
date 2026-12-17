@@ -284,6 +284,7 @@
 | D-360 | 2026-12-16 | Android | AN-I3 (T-14) | Los avisos al celular llegan por la app de Iridium, sin ntfy | vigente |
 | D-363 | 2026-12-16 | Diseño | 10 | Elegir entre tres opciones de una pantalla en Diseño, sin direcciones de a tres ni perillas | vigente |
 | D-364 | 2026-12-16 | Demo | 10 | Las guías de cada sección van en una pestaña Guías de Ajustes, con la demo arriba | vigente |
+| D-365 | 2026-12-17 | Plugins | 10 | Los plugins pueden pedir el portapapeles y el navegador | vigente |
 
 ---
 
@@ -6311,3 +6312,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Capacidades queda para lo que la IA puede hacer y todo lo que enseña está en un solo lugar.
 
 **Consecuencias:** Se construyen las guías y la pestaña (grande, frente Demo). La prueba de la demo que mira Capacidades › Demo se mueve a Guías.
+
+## D-365 — Los plugins pueden pedir el portapapeles y el navegador
+
+- **Fecha:** 2026-12-17
+- **Ámbito:** Plugins
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Pediste un plugin que anote los enlaces que copias mientras miras su sección (T-283). La página de un plugin no tiene ningún permiso del navegador, así que no podía leer el portapapeles ni abrir un enlace en el navegador.
+
+**Opciones consideradas:**
+1. Con acceso completo, que lea el portapapeles con PowerShell cada segundo y abra con «start»: sin tocar Iridium, pero lanza un programa por segundo, llena el registro y le da al plugin toda la PC
+2. Dos permisos nuevos en la ficha, «portapapeles» y «navegador», que Iridium atiende: el plugin no necesita nada más y al prenderlo se ve qué pide (elegida)
+
+**Decisión:** La ficha suma dos campos. Con "portapapeles": true, $.portapapeles() da el texto copiado, pero solo con su sección en pantalla (no alcanza con estar montada y escondida). Con "navegador": true, $.abrir acepta una dirección web y la abre en el navegador, y queda anotado en el registro. Los dos se ven en Ajustes › Plugins al prenderlo, y pedirlos después cuenta como «pide más». La huella de los plugins que no los piden no cambia: siguen prendidos.
+
+**Motivo:** Es lo mínimo que hace falta para el capturador, sin darle acceso completo, y sirve a cualquier plugin. Limitar el portapapeles a la sección en pantalla hace que un plugin no lea lo que copias mientras estás en otra cosa.
+
+**Consecuencias:** El framework (referencias/plugins.md) explica los dos campos. Si un plugin de otra PC los pide, espera tu «Prender» como siempre. Abrir un enlace es una salida a internet que el plugin elige: por eso va con su permiso y queda en el registro.

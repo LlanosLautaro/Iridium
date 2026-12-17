@@ -169,6 +169,8 @@ const api: ApiIridium = {
   panelPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.panelPlugin, ruta, carpeta),
   panelPluginVisible: (ruta, carpeta, visible) =>
     ipcRenderer.send(CANALES.panelPluginVisible, ruta, carpeta, visible),
+  pluginALaVista: (ruta, carpeta, aLaVista) =>
+    ipcRenderer.send(CANALES.pluginALaVista, ruta, carpeta, aLaVista),
   accionPlugin: (ruta, carpeta, accion, fila) =>
     ipcRenderer.invoke(CANALES.accionPlugin, ruta, carpeta, accion, fila),
   reintentarPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.reintentarPlugin, ruta, carpeta),

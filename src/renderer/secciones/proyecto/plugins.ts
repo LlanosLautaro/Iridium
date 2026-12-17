@@ -11,7 +11,7 @@ import {
   type PluginVista,
 } from '../../../compartido/plugins'
 import type { SeccionProyecto } from '../../estado'
-import { usarEstado } from '../../estado'
+import { usarEstado, vistaDe } from '../../estado'
 
 interface AvisoConId extends AvisoPlugin {
   id: number
@@ -146,6 +146,18 @@ export function usePanelPlugin(ruta: string, carpeta: string, conCodigo: boolean
       window.iridium.panelPluginVisible(ruta, carpeta, false)
     }
   }, [ruta, carpeta, conCodigo])
+  // Montada no es a la vista: las secciones quedan montadas y escondidas al cambiar de una a otra (T-283).
+  const aLaVista = usarEstado(
+    (s) =>
+      s.seccion === 'proyecto' &&
+      s.proyectoAbierto === ruta &&
+      vistaDe(s.vistas, ruta).seccion === `plugin:${carpeta}`,
+  )
+  useEffect(() => {
+    if (!conCodigo || !aLaVista) return
+    window.iridium.pluginALaVista(ruta, carpeta, true)
+    return () => window.iridium.pluginALaVista(ruta, carpeta, false)
+  }, [ruta, carpeta, conCodigo, aLaVista])
   return panel
 }
 

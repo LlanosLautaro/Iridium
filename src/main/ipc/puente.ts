@@ -1,7 +1,7 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
-import { app, type BrowserWindow, dialog, ipcMain, Notification, protocol, shell } from 'electron'
+import { app, type BrowserWindow, clipboard, dialog, ipcMain, Notification, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
@@ -542,6 +542,12 @@ export function registrarPuente(s: Servicios): Puente {
             v.webContents.send(CANALES.confirmarPlugin, { ...c, id })
           }),
         abrirArchivo: (ruta, archivo) => enviar(CANALES.abrirArchivoPlugin, { ruta, archivo }),
+        abrirEnlace: (url) => void abrirEnNavegador(url).catch(() => {}),
+        // Con IRIDIUM_PORTAPAPELES=falso (las pruebas), lo «copiado» es `globalThis.portapapeles`: no toca el de la PC.
+        portapapeles: () =>
+          process.env.IRIDIUM_PORTAPAPELES === 'falso'
+            ? String((globalThis as { portapapeles?: string }).portapapeles ?? '')
+            : clipboard.readText(),
         archivo: new ArchivoDePlugins(s.archivoPlugins),
         leerFichas,
         gitDe: gitDePlugin,
@@ -2092,6 +2098,12 @@ export function registrarPuente(s: Servicios): Puente {
     if (!plugins || typeof visible !== 'boolean') return
     void proyecto(ruta)
       .then((r) => plugins.panelVisible(r, CarpetaPlugin.parse(carpeta), visible))
+      .catch(() => {})
+  })
+  ipcMain.on(CANALES.pluginALaVista, (_, ruta: unknown, carpeta: unknown, aLaVista: unknown) => {
+    if (!plugins || typeof aLaVista !== 'boolean') return
+    void proyecto(ruta)
+      .then((r) => plugins.aLaVista(r, CarpetaPlugin.parse(carpeta), aLaVista))
       .catch(() => {})
   })
   ipcMain.handle(

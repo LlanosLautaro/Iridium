@@ -1,0 +1,64 @@
+/* «Enlaces» (T-283): solo el acomodo; los colores, la letra y las piezas son los de Iridium. */
+.enlaces {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  max-width: var(--ancho-lectura);
+}
+.cab-enlaces {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
+  min-height: var(--alto-campo);
+}
+.cab-enlaces .derecha {
+  margin-left: auto;
+}
+#filtros-estado {
+  border-bottom: 1px solid var(--borde-suave);
+}
+.fila .titulo-fila .sitio {
+  color: var(--texto);
+  text-decoration: none;
+}
+.fila .titulo-fila .sitio:hover {
+  text-decoration: underline;
+}
+.fila .titulo-fila .resto {
+  color: var(--texto-3);
+}
+.fila.visto .titulo-fila .sitio {
+  color: var(--texto-3);
+}
+.fila .destino {
+  flex: none;
+  width: 170px;
+}
+.fila .destino .selector {
+  height: var(--alto-control-chico);
+  font-size: var(--tam-chico);
+}
+.fila .casilla input {
+  margin: 0;
+}
+.nota-enlace {
+  padding: 0 var(--esp-2) var(--esp-2) calc(var(--esp-2) + 16px + var(--esp-3));
+}
+.pie-enlaces {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  flex-wrap: wrap;
+  padding-top: var(--esp-3);
+  border-top: 1px solid var(--borde-suave);
+}
+.agregar-destino {
+  display: flex;
+  gap: var(--esp-2);
+  flex: 1;
+  min-width: 240px;
+  max-width: 360px;
+}
+.pie-enlaces .peligroso {
+  margin-left: auto;
+}
