@@ -45,7 +45,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 **Leer otra conversación mientras la IA trabaja** (2026-12-13, T-256, R-200; lo tomó el avance solo): con la IA trabajando, el reloj ya no deja las otras en gris: tocar una la abre para leer, con «Solo lectura» bajo su título, sin cortar ni cambiar la que trabaja. En lugar del cuadro, un recuadro con «Volver a la que trabaja»; si la IA termina mientras lees, ofrece «Seguir esta». Lo comprobó otra IA con la app (`evidencia/T-256.md`, los ocho criterios bien). Probado en Q-501 (2026-12-15). Desde T-272 (2026-12-13), lo mismo mientras la IA espera lo que dejó de fondo: antes, tocar otra la elegía y cortaba lo de fondo.
 **/consulta, definida** (2026-12-13, T-120, T-133, D-280; lo tomó el avance solo): `/consulta ¿…?` pregunta algo suelto y `/consulta` solo es una sesión de dudas: la IA recorre las preguntas, las ideas y los frentes, te pregunta en el chat y deja escrito lo resuelto (decisiones, trabajo, pasos con tamaño y `sola`), sin tocar el código; Iridium frena lo que edite fuera de `docs/` y avisa si algo cambió igual. Al terminar, un resumen con cuánto quedó listo para el avance solo. En `definicion.md` › Tercera parte; cuánto dura y el visto bueno, en Q-502.
 **La cuenta de tokens, en vivo** (2026-12-14, T-270, R-205; lo tomó el avance solo): la cuenta de tokens del pie ya no espera al final del turno: aparece con la primera respuesta de la IA y sube con cada una, con Claude y con Codex; al terminar queda la del final con su detalle. Con el Claude de verdad (Haiku) sube en cada paso; en el primer mensaje con un modelo que Iridium todavía no midió tarda unos segundos más. Lo comprobó otra IA con la app (`evidencia/T-270.md`, cinco criterios bien). Se mira en Q-506.
-**El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Se mira en Q-523.
+**El desglose, también en vivo** (2026-12-16, T-280, Q-506; lo tomó el avance solo): tocando la cuenta del pie mientras la IA trabaja, el detalle trae el desglose por partes, aproximado: el del turno anterior, con lo nuevo sumado a «La conversación» y lo libre recalculado, y una nota que lo dice; el exacto llega al terminar. Sin desglose anterior (el primer mensaje de una conversación, Codex) se ve solo el total. Lo comprobó otra IA con la app (`evidencia/T-280.md`, cinco de seis bien en la segunda vuelta). Probado en Q-523 (2026-12-16): anda.
 
 ## Ruta
 - [x] Elegir qué del chat de Claude entra y cuándo (D-166)
@@ -76,7 +76,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] La cuenta de tokens del turno a la vista mientras la IA trabaja (T-270, R-205)
 - [x] Mirar la cuenta de tokens mientras la IA trabaja (Q-506: anda)
   - [x] El desglose de tokens también mientras la IA trabaja (T-280, chico, sola)
-  - [ ] Mirar el desglose mientras la IA trabaja (Q-523)
+  - [x] Mirar el desglose mientras la IA trabaja (Q-523: anda)
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
@@ -196,5 +196,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 (ninguna)
 
 ## Próximo paso
-La cuenta de tokens en vivo anda (Q-506) y ya trae su desglose aproximado: falta que lo mires (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `trabajo.md` › T-280.
+La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Sin fecha: ver en vivo lo que la IA produce (T-56) y un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** `trabajo.md` › T-56.

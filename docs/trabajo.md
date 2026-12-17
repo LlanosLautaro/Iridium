@@ -1450,7 +1450,7 @@ Criterios (para el evaluador):
 - Al terminar el turno, el detalle muestra el desglose del final y ya no la nota de «mientras la IA trabaja».
 - Con Codex, mientras la IA trabaja, el detalle no inventa un desglose ni dice que la conversación siguió afuera.
 - *(tu ojo)* Se entiende que lo que se ve mientras la IA trabaja es aproximado.
-Hecho el 2026-12-16: mientras la IA trabaja, el detalle de la cuenta del pie trae el desglose del turno anterior con lo nuevo sumado a la conversación y una nota que dice que es aproximado; el exacto llega al terminar. Sin desglose anterior (el primer mensaje, Codex) se ve el total. Comprobado por otra IA (`evidencia/T-280.md`); se mira en Q-523.
+Hecho el 2026-12-16: mientras la IA trabaja, el detalle de la cuenta del pie trae el desglose del turno anterior con lo nuevo sumado a la conversación y una nota que dice que es aproximado; el exacto llega al terminar. Sin desglose anterior (el primer mensaje, Codex) se ve el total. Comprobado por otra IA (`evidencia/T-280.md`); probado en Q-523 (2026-12-16): anda.
 
 ## T-281 — El evaluador con su burbuja como la IA
 Estado: en curso · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515
