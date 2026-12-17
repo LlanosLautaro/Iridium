@@ -538,7 +538,7 @@ export function Diseno({ ruta }: { ruta: string }) {
               <Filtros
                 filtros={[
                   { clave: 'pantallas', nombre: 'Pantallas' },
-                  { clave: 'sistema', nombre: 'Sistema' },
+                  { clave: 'sistema', nombre: 'Sistema', demo: 'pestana-sistema' },
                 ]}
                 elegido={pestana}
                 elegir={(c) => setPestana(c as typeof pestana)}

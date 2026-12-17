@@ -47,6 +47,15 @@ Lo que quedó distinto de lo de abajo, y manda:
 7. **El cartel y Capacidades** suman **Ver la versión grabada** (principal en el cartel si no hay sesión). Con ella, el paso 3 deja escrita la idea de ejemplo en el compositor. El globo de la grabada dice «Versión grabada · no gasta · con una idea de ejemplo» en lugar del reloj, y el selector de modelo del proyecto dice «Versión grabada».
 8. **El globo cortado** es un estado de la pieza PZ-18 (`.corte` en el rojo de error, `.tarda` en el ámbar de espera, 400 px de ancho por los dos botones).
 
+## Las guías de cada sección (DE-I4, T-216, D-364)
+1. **Son datos** (`src/compartido/guias.ts`): ocho guías con sus pasos; cada paso dice dónde se mira (una sección del proyecto, una del inicio o una pestaña de Ajustes), a qué marcas `data-demo` apunta (la primera a la vista; las de después, por si falta la primera) y qué dice. Una guía con `vacia` tiene su globo solo, para la sección vacía.
+2. **La ventana las recorre** con el mismo globo (PZ-18) y las mismas piezas de la demo (`GuiaSeccion.tsx` usa la ubicación, la medida, el resalte y la negrita de `GuiaDemo.tsx`). El estado de la guía en curso vive solo en la ventana (`usarDemo` › `guia`): dura un minuto y no se guarda. Mientras hay una guía, el globo de la demo espera.
+3. **Al entrar a cada paso** abre donde se mira; dos pasos seguidos en el mismo lugar no lo vuelven a abrir (se redibujaría y el globo perdería lo que señala). Lo que se nombra lleva `.senalado-suave`; Continuar, la bolita; lo que aparece al pasar el mouse (Mandar a la IA) queda a la vista con `.acciones.siempre`. Sobre una ventana (Ajustes), el globo va con `.sobre-ventana`, encima del velo.
+4. **La sección vacía** se decide en el primer paso: con la sección abierta, si en 2 segundos no aparece la marca del segundo, la guía es la de un globo. Así no hace falta preguntar al proceso principal cuántos scripts, maquetas o novedades hay.
+5. **«Vista»** se guarda en `demo.json` (`guias`, de cada PC) al tocar Terminar (`demoGuiaVista`); Salir no la marca.
+6. **Las marcas nuevas:** el primer frente (`frente`), «sola» (`sola`) y el interruptor del frente (`avance-frente`) en Frentes; los filtros de Revisión (`filtros-revision`) y Mandar a la IA (`mandar-revision`); una maqueta (`maqueta`) y el filtro Sistema (`pestana-sistema`) en Diseño; cada novedad (`novedad`); el triángulo de un script (`ejecutar-script`); Ejecutar en la barra (`ejecutar`); la tarjeta (`tarjeta`, con su `data-ruta`); una entrada de la Biblioteca (`catalogo` o `entrada-biblioteca`); los íconos de la barra del inicio (`seccion-…`, como los del proyecto) y las pestañas de Ajustes (`pestana-…`). Los Filtros de la cabecera aceptan una marca para el grupo y para cada filtro.
+7. **La prueba** (`tests/e2e/de4-guias.spec.ts`) recorre las ocho desde su fila, globo por globo, y falla con el nombre de la marca que falte; Novedades va vacía. `tests/demo.test.ts` mira los datos y «vista».
+
 ## Contrato con el núcleo
 ### Qué usa del núcleo
 | Función / dato / servicio | Para qué |

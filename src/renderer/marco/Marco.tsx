@@ -23,6 +23,7 @@ import { PanelConsolas, SenalConsolas } from './Consolas'
 import { useEscucharDemo } from './demo/estadoDemo'
 import { FinDemo } from './demo/FinDemo'
 import { GuiaDemo } from './demo/GuiaDemo'
+import { GuiaSeccion } from './demo/GuiaSeccion'
 import { RetomarDemo } from './demo/RetomarDemo'
 import { UsoEnLaBarra } from './Uso'
 
@@ -268,6 +269,7 @@ function BarraActividad() {
           <button
             type="button"
             className="act boton-ejecutar"
+            data-demo="ejecutar"
             title={`${nombreEjecutar(tarjeta)} · ${tarjeta.ejecutar.detalle}`}
             aria-label={nombreEjecutar(tarjeta)}
             onClick={() => void ejecutarProyecto(tarjeta)}
@@ -289,6 +291,7 @@ function BarraActividad() {
           detalle={` (Ctrl+${s.atajo})`}
           icono={s.icono}
           n={0}
+          demo={`seccion-${s.id}`}
           alTocar={() => irA(s.id)}
         />
       ))}
@@ -921,6 +924,8 @@ export function Marco({ children }: { children: ReactNode }) {
       <ConfirmarCierre />
       {/* La demo de la primera vez (frente Demo): el globo encima de todo, su cuadro final y el de retomar. */}
       <GuiaDemo />
+      {/* Las guías de cada sección (T-216): el mismo globo, desde Ajustes › Guías. */}
+      <GuiaSeccion />
       <FinDemo />
       <RetomarDemo />
     </div>

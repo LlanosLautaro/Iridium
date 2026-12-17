@@ -144,7 +144,12 @@ test('la demo en vivo, de punta a punta con el motor falso (DE-I1)', async () =>
   await fin.getByRole('button', { name: 'Quedármelo' }).click()
   await expect(fin).toHaveCount(0)
   await expect(win.locator('.globo-guia')).toHaveCount(0)
-  expect(await leerJson(join(datos, 'demo.json'))).toEqual({ version: 1, ofrecida: true, enCurso: null })
+  expect(await leerJson(join(datos, 'demo.json'))).toEqual({
+    version: 1,
+    ofrecida: true,
+    enCurso: null,
+    guias: [],
+  })
 
   // El proyecto queda como uno más, con la pastilla «demo».
   await win.keyboard.press('Control+1')
@@ -166,18 +171,18 @@ test('«Ahora no»: el cartel no vuelve, y con proyectos no aparece', async () =
   await otra.app.close()
 })
 
-test('con proyectos, la demo se ve desde Ajustes › Capacidades y empieza en Proyectos', async () => {
+test('con proyectos, la demo se ve desde Ajustes › Guías y empieza en Proyectos', async () => {
   await mkdir(join(raiz, 'Alfa'), { recursive: true })
   await writeFile(join(raiz, 'Alfa', '.proyecto.json'), JSON.stringify({ version: 1, estado: 'idea' }))
   const { app, win } = await abrir()
   await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible()
   await expect(win.getByRole('region', { name: 'La demo' })).toHaveCount(0)
   await win.keyboard.press('Control+,')
-  await win.getByRole('dialog').getByRole('button', { name: 'Capacidades' }).click()
+  await win.getByRole('dialog').getByRole('button', { name: 'Guías' }).click()
   const fila = win.locator('[data-demo="capacidad-demo"]')
   await expect(fila).toContainText('casi nada de tu plan')
   await fila.getByRole('button', { name: 'Ver la demo' }).click()
-  await expect(win.getByRole('dialog', { name: 'Capacidades' })).toHaveCount(0)
+  await expect(win.getByRole('dialog', { name: 'Guías' })).toHaveCount(0)
   await globo(win, 1)
   // Saltar la demo antes de crear el proyecto la termina sin preguntar: no hay nada que borrar ni guardar.
   await win.locator('[data-demo-globo="1"]').getByRole('button', { name: 'Saltar la demo' }).click()
@@ -207,7 +212,12 @@ test('Saltar la demo con el proyecto creado: Borrar lo manda a la papelera y vue
     await expect(fin).toHaveCount(0)
     await expect(win.locator('.globo-guia')).toHaveCount(0)
     await expect.poll(() => readFile(join(carpeta, '.proyecto.json'), 'utf8').catch(() => null)).toBeNull()
-    expect(await leerJson(join(datos, 'demo.json'))).toEqual({ version: 1, ofrecida: true, enCurso: null })
+    expect(await leerJson(join(datos, 'demo.json'))).toEqual({
+      version: 1,
+      ofrecida: true,
+      enCurso: null,
+      guias: [],
+    })
     await expect(win.locator('.tarjeta', { hasText: 'Proyecto de demo' })).toHaveCount(0)
     await app.close()
   } finally {

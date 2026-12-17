@@ -53,6 +53,8 @@ export type SeccionAjustes =
   | 'celular'
   | 'proyectos'
   | 'git'
+  /** Las guías de cada sección y la demo (frente Demo, D-364). */
+  | 'guias'
   | 'acerca'
 
 /** Las secciones de la barra de íconos dentro de un proyecto (D-041). */

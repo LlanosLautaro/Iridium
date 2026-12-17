@@ -273,6 +273,8 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
       title={etiqueta}
       aria-label={etiqueta}
       aria-haspopup="menu"
+      data-demo="tarjeta"
+      data-ruta={p.ruta}
       // Los avisos del pie llevan a su lista (T-48); el resto de la tarjeta abre el proyecto. Con el teclado, la
       // lista está en el menú de la tarjeta.
       onClick={(e) =>

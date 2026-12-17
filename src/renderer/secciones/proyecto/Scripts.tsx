@@ -59,6 +59,7 @@ function Ejecutar({ s, corriendo, correr }: { s: ScriptVista; corriendo: boolean
     <button
       type="button"
       className="boton solo-icono ejecutar"
+      data-demo="ejecutar-script"
       disabled={s.falta !== null || corriendo}
       title={s.falta ?? que}
       aria-label={`${accion} «${s.nombre}»`}

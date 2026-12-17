@@ -88,17 +88,17 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | 11 · Git | Demo (propuesta) | pantallas/demo-paso-11.html | — |
 | Al terminar: Borrar o Quedármelo | Demo (propuesta) | pantallas/demo-fin.html | — |
 | La demo en Ajustes › Capacidades | Demo (propuesta) | pantallas/demo-capacidades.html | — |
-| Ajustes › Guías: la demo y una guía por sección | Guías (propuesta) | pantallas/guia-ajustes.html | — |
-| Guía de Cómo se trabaja: las preguntas | Guías (propuesta) | pantallas/guia-framework.html | — |
-| Guía de Cómo se trabaja: frentes, «sola» y Docs | Guías (propuesta) | pantallas/guia-framework-frentes.html | — |
-| Guía de Revisión | Guías (propuesta) | pantallas/guia-revision.html | — |
-| Guía de Diseño | Guías (propuesta) | pantallas/guia-diseno.html | — |
-| Guía de Novedades | Guías (propuesta) | pantallas/guia-novedades.html | — |
-| Guía de Scripts | Guías (propuesta) | pantallas/guia-scripts.html | — |
-| Guía de Scripts, sin scripts todavía | Guías (propuesta) | pantallas/guia-scripts-vacia.html | — |
-| Guía de Ejecutar | Guías (propuesta) | pantallas/guia-ejecutar.html | — |
-| Guía de la Biblioteca | Guías (propuesta) | pantallas/guia-biblioteca.html | — |
-| Guía de Ajustes | Guías (propuesta) | pantallas/guia-ajustes-recorrido.html | — |
+| Ajustes › Guías: la demo y una guía por sección | Guías (propuesta) | pantallas/guia-ajustes.html | 2026-12-17 00:25 |
+| Guía de Cómo se trabaja: las preguntas | Guías (propuesta) | pantallas/guia-framework.html | 2026-12-17 00:25 |
+| Guía de Cómo se trabaja: frentes, «sola» y Docs | Guías (propuesta) | pantallas/guia-framework-frentes.html | 2026-12-17 00:25 |
+| Guía de Revisión | Guías (propuesta) | pantallas/guia-revision.html | 2026-12-17 00:25 |
+| Guía de Diseño | Guías (propuesta) | pantallas/guia-diseno.html | 2026-12-17 00:25 |
+| Guía de Novedades | Guías (propuesta) | pantallas/guia-novedades.html | 2026-12-17 00:25 |
+| Guía de Scripts | Guías (propuesta) | pantallas/guia-scripts.html | 2026-12-17 00:25 |
+| Guía de Scripts, sin scripts todavía | Guías (propuesta) | pantallas/guia-scripts-vacia.html | 2026-12-17 00:25 |
+| Guía de Ejecutar | Guías (propuesta) | pantallas/guia-ejecutar.html | 2026-12-17 00:25 |
+| Guía de la Biblioteca | Guías (propuesta) | pantallas/guia-biblioteca.html | 2026-12-17 00:25 |
+| Guía de Ajustes | Guías (propuesta) | pantallas/guia-ajustes-recorrido.html | 2026-12-17 00:25 |
 | La Tienda | Tienda (propuesta) | pantallas/tienda.html | — |
 | La Tienda vacía | Tienda (propuesta) | pantallas/tienda-vacia.html | — |
 | Una app de la Tienda: la tira de capturas, Instalar y Sacar | Tienda (propuesta) | pantallas/tienda-app.html | — |

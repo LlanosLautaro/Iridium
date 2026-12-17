@@ -132,6 +132,7 @@ function Mandar({ ruta, c }: { ruta: string; c: VistaComentario }) {
       type="button"
       className="boton sin-fondo chico"
       title="Queda citado en la conversación, sin enviar"
+      data-demo="mandar-revision"
       onClick={() => citar(ruta, citaComentario(c))}
     >
       Mandar a la IA
@@ -738,6 +739,7 @@ export function Revision({ ruta }: { ruta: string }) {
         acciones={<Ayuda extension={l.extension} />}
         filtros={
           <Filtros
+            demo="filtros-revision"
             etiqueta="Grupo"
             elegido={grupo}
             elegir={setGrupo}

@@ -36,7 +36,7 @@ function FilaAvance({ ruta, r, sinVer }: { ruta: string; r: RenglonArranqueVista
       : queDejo(p)
   const texto = r.avance ? r.avance.texto : 'Procesó tus respuestas de la Bandeja'
   return (
-    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
+    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')} data-demo="novedad">
       <span className="cuando">
         {sinVer && <SinVer />}
         {hora(r.cuando)}
@@ -82,7 +82,7 @@ function FilaArmado({ a, sinVer }: { a: ArmadoSinUsarVista; sinVer: boolean }) {
   const fallo = a.resultado === 'falla'
   const lista = a.resultado === 'lista'
   return (
-    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')}>
+    <li className={['novedad', sinVer && 'sin-ver'].filter(Boolean).join(' ')} data-demo="novedad">
       <span className="cuando">
         {sinVer && <SinVer />}
         {hora(a.cuando)}

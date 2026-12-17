@@ -92,6 +92,7 @@ export function Miniatura({
       ref={boton}
       type="button"
       className="di-mini"
+      data-demo="maqueta"
       data-archivo={maqueta.archivo}
       data-clave={clave}
       tabIndex={enTab ? 0 : -1}

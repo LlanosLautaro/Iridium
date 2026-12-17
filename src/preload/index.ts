@@ -74,6 +74,7 @@ const api: ApiIridium = {
   demoSiguiente: () => ipcRenderer.invoke(CANALES.demoSiguiente),
   demoTerminar: () => ipcRenderer.invoke(CANALES.demoTerminar),
   demoAbrirPagina: () => ipcRenderer.invoke(CANALES.demoAbrirPagina),
+  demoGuiaVista: (id) => ipcRenderer.invoke(CANALES.demoGuiaVista, id),
   alCambiarDemo: (f) => escuchar<EstadoDemo>(CANALES.demoCambio, f),
   celular: () => ipcRenderer.invoke(CANALES.celular),
   emparejarCelular: () => ipcRenderer.invoke(CANALES.celularEmparejar),

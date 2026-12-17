@@ -11,6 +11,7 @@ import { Capacidades } from './ajustes/Capacidades'
 import { Celular } from './ajustes/Celular'
 import { EsteProyecto } from './ajustes/EsteProyecto'
 import { Git } from './ajustes/Git'
+import { Guias } from './ajustes/Guias'
 import { Ia } from './ajustes/Ia'
 import { Notificaciones } from './ajustes/Notificaciones'
 import { useHayNovedades } from './ajustes/novedades'
@@ -41,6 +42,7 @@ const SECCIONES_AJUSTES: {
   { id: 'celular', nombre: 'Celular', Vista: Celular },
   { id: 'proyectos', nombre: 'Proyectos', Vista: Proyectos },
   { id: 'git', nombre: 'Git', Vista: Git },
+  { id: 'guias', nombre: 'Guías', Vista: Guias },
   { id: 'acerca', nombre: 'Acerca de', Vista: AcercaDe },
 ]
 
@@ -125,6 +127,7 @@ export function Ajustes() {
                 type="button"
                 className={s.id === actual.id ? 'pestana elegida' : 'pestana'}
                 aria-current={s.id === actual.id ? 'page' : undefined}
+                data-demo={`pestana-${s.id}`}
                 onClick={() => abrirAjustes(s.id)}
               >
                 {s.nombre}

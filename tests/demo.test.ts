@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { DemoEnCurso, EstadoDemo } from '../src/compartido/demo'
+import { detalleGuia, esIdGuia, GUIAS, type Guia, guiaDe, pasosDe, porQueNo } from '../src/compartido/guias'
 import type { EstadoMotor, ModeloIa, PendientesProyecto } from '../src/compartido/puente'
 import { Demo } from '../src/main/app/demo'
 import { reglaFicha } from '../src/main/core/control/ficha'
@@ -177,9 +178,9 @@ describe('con carpetas de verdad', () => {
 
   it('demo.json roto: sin demo en curso y sin volver a ofrecerla sola; sin archivo, se ofrece', async () => {
     const archivo = new ArchivoDemo(join(dir, 'demo.json'))
-    expect(await archivo.leer()).toEqual({ ofrecida: false, enCurso: null })
+    expect(await archivo.leer()).toEqual({ ofrecida: false, enCurso: null, guias: [] })
     await writeFile(join(dir, 'demo.json'), '{ roto')
-    expect(await archivo.leer()).toEqual({ ofrecida: true, enCurso: null })
+    expect(await archivo.leer()).toEqual({ ofrecida: true, enCurso: null, guias: [] })
     await archivo.guardar({ ofrecida: true, enCurso: { ...EN_CURSO, paso: 4, ruta: 'R/Pan' } })
     expect((await new ArchivoDemo(join(dir, 'demo.json')).leer()).enCurso?.paso).toBe(4)
   })
@@ -222,6 +223,22 @@ describe('con carpetas de verdad', () => {
       },
     }
   }
+
+  it('las guías vistas (T-216) quedan en demo.json y sobreviven a empezar y terminar la demo', async () => {
+    const { d, avisos } = await demo()
+    expect((await d.estado()).guias).toEqual([])
+    await d.guiaVista('revision')
+    await d.guiaVista('revision')
+    expect(avisos.at(-1)?.guias).toEqual(['revision'])
+    await d.empezar(null)
+    await d.terminar()
+    await d.guiaVista('ajustes')
+    const guardado = JSON.parse(await readFile(join(dir, 'datos', 'demo.json'), 'utf8'))
+    expect(guardado).toMatchObject({ ofrecida: true, enCurso: null, guias: ['revision', 'ajustes'] })
+    // Un demo.json de antes, sin el campo, se lee sin guías vistas.
+    await writeFile(join(dir, 'viejo.json'), JSON.stringify({ version: 1, ofrecida: true, enCurso: null }))
+    expect((await new ArchivoDemo(join(dir, 'viejo.json')).leer()).guias).toEqual([])
+  })
 
   it('adopta el proyecto que se crea: la marca en la ficha (conservando lo demás) y el modelo solo para él', async () => {
     const { d, ajustes } = await demo()
@@ -681,5 +698,53 @@ describe('DE-I2: la versión grabada, los cortes y retomar', () => {
     expect(e.enCurso).toBeNull()
     expect(e.ofrecida).toBe(true)
     expect(e.corte).toBeNull()
+  })
+})
+
+describe('las guías de cada sección (T-216, D-364)', () => {
+  it('ocho guías de uno a cuatro pasos, cada paso con su marca y un texto corto', () => {
+    expect(GUIAS.map((g) => g.id)).toEqual([
+      'trabajo',
+      'revision',
+      'diseno',
+      'novedades',
+      'scripts',
+      'ejecutar',
+      'biblioteca',
+      'ajustes',
+    ])
+    for (const g of GUIAS)
+      for (const p of [...g.pasos, ...(g.vacia ? [g.vacia] : [])]) {
+        expect(p.marcas.length, g.id).toBeGreaterThan(0)
+        // Una acción de hasta unas 10 palabras y una línea más (`research/textos-de-guias.md`).
+        expect(p.accion.split(' ').length, p.accion).toBeLessThanOrEqual(12)
+        expect(p.detalle.split(' ').length, p.detalle).toBeLessThanOrEqual(18)
+      }
+    expect(GUIAS.every((g) => g.pasos.length >= 1 && g.pasos.length <= 4)).toBe(true)
+    // Sin IA y sin proyecto: Biblioteca y Ajustes.
+    expect(GUIAS.filter((g) => !g.deProyecto).map((g) => g.id)).toEqual(['biblioteca', 'ajustes'])
+  })
+
+  it('la fila dice cuántos pasos y si se vio; una sección vacía se mira en un globo', () => {
+    const diseno = guiaDe('diseno')
+    if (!diseno) throw new Error('falta Diseño')
+    expect(detalleGuia(diseno, false)).toBe('Las pantallas antes del código, y el sistema · 3 pasos')
+    expect(detalleGuia(diseno, true)).toMatch(/· vista$/)
+    expect(pasosDe(diseno, true)).toHaveLength(1)
+    expect(pasosDe(diseno, false)).toHaveLength(3)
+    expect(esIdGuia('ajustes')).toBe(true)
+    expect(esIdGuia('otra')).toBe(false)
+  })
+
+  it('sin proyecto las de un proyecto no se abren; Ejecutar espera algo para abrir', () => {
+    const [revision, ejecutar, biblioteca] = ['revision', 'ejecutar', 'biblioteca'].map((id) => {
+      const g = guiaDe(id)
+      if (!g) throw new Error(id)
+      return g
+    }) as [Guia, Guia, Guia]
+    expect(porQueNo(revision, null)).toBe('Necesita un proyecto: haz la demo o crea uno')
+    expect(porQueNo(biblioteca, null)).toBeNull()
+    expect(porQueNo(ejecutar, { ejecutar: null })).toBe('Cuando tu proyecto tenga algo para abrir')
+    expect(porQueNo(ejecutar, { ejecutar: { como: 'escritorio' } })).toBeNull()
   })
 })

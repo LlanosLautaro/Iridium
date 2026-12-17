@@ -23,11 +23,15 @@ const Archivo = z.object({
   version: z.literal(1),
   ofrecida: z.boolean().catch(true),
   enCurso: EnCurso.nullable().catch(null),
+  // Las guías de cada sección que ya se vieron (T-216); las de antes no lo tenían.
+  guias: z.array(z.string()).catch([]),
 })
 
 export interface DatosDemo {
   ofrecida: boolean
   enCurso: DemoEnCurso | null
+  /** Las guías de cada sección que ya se vieron (T-216). Sin el campo, las que había. */
+  guias?: string[]
 }
 
 export class ArchivoDemo {
@@ -47,8 +51,8 @@ export class ArchivoDemo {
       roto = true
       return null
     })
-    if (!leido) return { ofrecida: roto, enCurso: null }
-    return { ofrecida: leido.ofrecida, enCurso: leido.enCurso }
+    if (!leido) return { ofrecida: roto, enCurso: null, guias: [] }
+    return { ofrecida: leido.ofrecida, enCurso: leido.enCurso, guias: leido.guias }
   }
 
   guardar(d: DatosDemo): Promise<void> {

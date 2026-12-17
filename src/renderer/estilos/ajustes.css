@@ -472,3 +472,22 @@
   font-size: var(--tam-chico);
   color: var(--texto-2);
 }
+
+/* Ajustes › Guías (frente Demo, T-216, D-364): la demo arriba y, debajo, Cada sección con sobre qué proyecto se miran */
+.guias-ajustes h4 {
+  margin: var(--esp-5) 0 var(--esp-1);
+  font-size: var(--tam-chico);
+  font-weight: 600;
+  color: var(--texto-3);
+}
+.guias-ajustes .sobre-guias {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0 0 var(--esp-2);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.guias-ajustes .sobre-guias b {
+  color: var(--texto);
+}

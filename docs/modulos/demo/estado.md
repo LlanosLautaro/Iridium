@@ -1,9 +1,9 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-16
+**Última actualización:** 2026-12-17
 **Nivel de protección:** hereda P2
-**Toca:** `src/renderer/marco/demo/` · `src/main/app/demo.ts` · `src/main/core/demo.ts` · `src/main/infra/demo.ts` · `src/main/motor/grabado.ts` · `src/main/motor/demo-falsa.ts` · `src/compartido/demo.ts` · `src/compartido/demo-pedidos.ts` · `tests/demo.test.ts` · `tests/e2e/de1-demo.spec.ts` · `tests/e2e/de2-demo.spec.ts` · `tests/e2e/de3-demo.spec.ts`
+**Toca:** `src/renderer/marco/demo/` · `src/main/app/demo.ts` · `src/main/core/demo.ts` · `src/main/infra/demo.ts` · `src/main/motor/grabado.ts` · `src/main/motor/demo-falsa.ts` · `src/compartido/demo.ts` · `src/compartido/demo-pedidos.ts` · `src/compartido/guias.ts` · `src/renderer/marco/ajustes/Guias.tsx` · `tests/demo.test.ts` · `tests/e2e/de1-demo.spec.ts` · `tests/e2e/de2-demo.spec.ts` · `tests/e2e/de3-demo.spec.ts` · `tests/e2e/de4-guias.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-13, 1.13.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-17, DE-I4: las guías de cada sección** (avance solo, T-216, D-364): Ajustes tiene una pestaña nueva, **Guías**. Arriba, **Tu primer proyecto** (la demo, que salió de Capacidades); debajo, ocho guías cortas sin IA: Cómo se trabaja con la IA, Revisión, Diseño, Novedades, Scripts, Ejecutar, Biblioteca y Ajustes, cada una con para qué sirve, cuántos pasos tiene y «vista» si ya la terminaste. Se miran sobre el proyecto abierto o el último que abriste (Cambiar elige otro); **Ver** abre la sección con el mismo globo de la demo, que señala cada cosa, y Continuar sigue. Una sección vacía tiene una guía de un globo que dice qué va a haber; sin proyectos, las de un proyecto dicen «Necesita un proyecto…». Al terminar o salir te quedas donde estás. Cuatro textos cambiaron al construirlas, para decir lo que la app hace de verdad (`ux.md` › Lo que cambió al construirlas). Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); de sus detalles, «Necesitan» pasó a singular y en Revisión y Scripts el globo va debajo. Pruebas: `tests/e2e/de4-guias.spec.ts` (3: recorre las ocho globo por globo y falla con el nombre de la marca que falte) y `tests/demo.test.ts` (35, cuatro nuevas). Lo miras en Q-526.
 **2026-12-16, la UX de las guías de cada sección** (avance solo, T-216): ocho guías cortas para lo que la demo no muestra (cómo se trabaja con la IA, Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca y Ajustes), de uno a cuatro globos, sin IA ni gasto, sobre un proyecto tuyo. Se lanzan desde una pestaña nueva, Ajustes › Guías, con la demo arriba. Una sección vacía tiene una guía de un globo que dice qué va a haber. Las maquetas, en Diseño › Guías (propuesta), con un guion común (`pantallas/guias.js`); el detalle, en `ux.md` › Las guías de cada sección. Repasadas en Edge a 1440 × 900. Dónde van y si te sirven, en Q-521.
 **2026-12-13, cerrado (1.13.0):** la pastilla «demo» de la tarjeta se lee entera aunque el nombre no entre: el nombre se corta con «…» y la pastilla queda al lado (T-269; la prueba de `de3-demo.spec.ts` lo mira con la ventana de 1440 × 900 y deja `test-results/t269-pastilla-demo.png`). Con eso el frente queda en operación y T-82 hecho; las guías de cada sección (T-216) esperan su diseño.
 **2026-12-09, DE-I3: Capacidades, Borrar desde la tarjeta y la calidad** (avance solo, T-82): Ajustes › Capacidades › Demo tiene **Cambiar** (los modelos de la PC con lo que gasta cada uno, como en el cartel) y, con una demo a medio hacer, dice en qué paso vas con **Seguir con la demo** y **Empezar de nuevo** (aquel proyecto queda en Proyectos con su marca y la guía vuelve al primer globo). El proyecto de la demo se borra desde el menú de su tarjeta: **Borrar el proyecto de la demo…**, con la misma confirmación de Eliminar, que avisa si la demo termina; borrarlo (de ahí o del cuadro final) termina la demo en curso. De paso, al borrar cualquier proyecto Iridium olvida su sesión abierta y su modelo. La calidad encontró y arregló tres cosas: el globo quedaba encima de Ajustes y de los cuadros de confirmación (ahora se esconde mientras haya uno abierto que no sea el de su paso); la pastilla «demo» de la tarjeta se cortaba en «de…» con un nombre largo; y si la carpeta de la demo se borraba desde el Explorador, al abrir Iridium ofrecía retomarla (ahora la demo termina). La línea en las novedades de la versión es el mensaje del commit («Demo: …»). Pruebas: `tests/demo.test.ts` (31, tres nuevas) y `tests/e2e/de3-demo.spec.ts` (2). Lo probás en Q-475.
@@ -72,7 +73,8 @@
 - [x] Lanzamiento: cerrar el frente con la versión nueva (D-182) (T-82, 1.13.0)
 - [x] La UX de las guías de cada sección desde Ajustes, con sus maquetas: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216)
 - [x] Mirar las guías y elegir dónde van: una pestaña Guías en Ajustes (T-216, Q-521 A, D-364)
-- [ ] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, grande, sola)
+- [x] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, DE-I4)
+- [ ] Mirar las guías: los textos, dónde queda el globo y las secciones vacías (T-216, Q-526, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -88,11 +90,27 @@
 | DE-I1 | La demo en vivo: el modelo, el cartel en una PC vacía, adoptar el proyecto que crea la persona, los once pasos con el globo y sus marcas, la ficha Demo y Abrir la página; e2e en vivo con el motor falso | hecha (2026-12-07), probada en Q-448 |
 | DE-I2 | La versión grabada con la idea de ejemplo (el motor grabado), los cortes y «tardando», retomar después de cerrar, Terminar con Borrar o Quedármelo; e2e del corte | hecha (2026-12-08), probada en Q-461 |
 | DE-I3 | Ajustes › Capacidades › Demo, Borrar desde la tarjeta, la línea en las novedades; la calidad del frente | hecha (2026-12-09), comprobada por el evaluador (Q-475, `evidencia/Q-475.md`) |
+| DE-I4 | Las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364) | hecha (2026-12-17), comprobada por el evaluador (`evidencia/DE-I4.md`); tu mirada en Q-526 |
+
+## Criterios de DE-I4 (T-216, D-364)
+1. Ajustes tiene una pestaña **Guías**, antes de Acerca de. Arriba, **Tu primer proyecto**, con el modelo de la demo, Cambiar, Ver la demo y Ver la versión grabada; Capacidades ya no tiene la demo.
+2. Debajo, **Cada sección**: ocho filas (Cómo se trabaja con la IA, Revisión, Diseño, Novedades, Scripts, Ejecutar, Biblioteca, Ajustes), cada una con para qué sirve y cuántos pasos tiene; **Ver** aparece al pasar el mouse.
+3. Las guías de un proyecto se miran sobre el proyecto abierto o, desde el inicio, el último que se abrió: la línea dice «Se miran sobre <nombre>» y, con más de un proyecto, **Cambiar** elige otro.
+4. **Ver** cierra Ajustes (salvo la guía de Ajustes) y abre la sección de la guía, con el globo junto a lo que señala: arriba «Guía · <nombre> · n de N» con un punto por paso, dos líneas de texto, y abajo **Salir de la guía** y **Continuar** (en el último, **Terminar**).
+5. Lo que se nombra en la barra (el ícono de la sección, Ejecutar, una pestaña de Ajustes) lleva el borde punteado; **Continuar** lleva la bolita que recorre su borde.
+6. Cada guía se recorre entera con Continuar y cada globo apunta a lo que nombra: la pregunta, un frente, «sola» y Docs; los filtros y Mandar a la IA de Revisión (a la vista mientras se señala); una maqueta y la pestaña Sistema; una novedad; el triángulo de un script; Ejecutar en la barra y la tarjeta del proyecto en Proyectos; una entrada de la Biblioteca; las pestañas de Ajustes, con el globo encima de la ventana.
+7. Una sección vacía (Diseño sin maquetas, Novedades sin novedades, Scripts sin scripts, Revisión sin comentarios) no se esconde: su guía es de un solo globo que dice qué va a haber.
+8. Al terminar o salir, la persona queda donde está, sin cuadro final, y Ajustes no se vuelve a abrir sola (la guía de Ajustes termina con Ajustes abierto, donde estaba).
+9. Una guía terminada dice «vista» en su fila, también después de cerrar y abrir Iridium; una de la que se salió, no.
+10. Sin proyectos, las filas de un proyecto dicen «Necesita un proyecto: haz la demo o crea uno» (al construir, en singular) y no se abren; Biblioteca y Ajustes sí. Ejecutar, en un proyecto sin nada que abrir, dice «Cuando tu proyecto tenga algo para abrir».
+11. Las guías no gastan IA: ninguna abre una conversación ni manda o cita nada en el chat.
+12. *(tu ojo)* Los textos se entienden y cada guía sirve para saber para qué es su sección.
 
 ## Log de iteraciones
 - **DE-I1 (2026-12-07):** `core/demo.ts` (el modelo y la máquina de pasos), `infra/demo.ts` (`demo.json`), `app/demo.ts` (adoptar, mirar, avanzar, Abrir la página), la marca `demo` en la ficha (lector, `referencias/ficha.md`, `SKILL.md` y el control), el cartel, el globo (PZ-18), el cuadro final, la fila de Capacidades y las marcas `data-demo`; la IA falsa de la demo (`motor/demo-falsa.ts`). Pruebas: `tests/demo.test.ts` (16) y `tests/e2e/de1-demo.spec.ts` (3).
 - **DE-I2 (2026-12-08):** `motor/grabado.ts` (el guion de la panadería, `paginaPanaderia`, el motor grabado y `conGrabada`), `frases` y `sinDisparadores` en el motor falso, la grabada sin esperar la sesión de Claude (`app/conversacion.ts`), los cortes, el reloj, `demoGrabada`, `demoReintentar` y `demoEsperar` (`app/demo.ts`, `core/demo.ts`), `modo` en `demo.json`, el globo cortado (PZ-18), `RetomarDemo.tsx`, Ver la versión grabada en el cartel y en Capacidades, y «Versión grabada» en el selector de modelo. Pruebas: `tests/demo.test.ts` (28) y `tests/e2e/de2-demo.spec.ts` (4).
 - **DE-I3 (2026-12-09):** `MenuModeloDemo.tsx` (Cambiar, compartido por el cartel y Capacidades), la fila Demo con el modelo elegido, Seguir y Empezar de nuevo; `demo.empezar` deja el proyecto grabado anterior con el modelo de siempre; `demo.eliminado` (Eliminar en el puente: la demo termina, y se olvidan la sesión y el modelo del proyecto borrado); Borrar el proyecto de la demo en el menú de la tarjeta y su confirmación; el globo escondido con un cuadro abierto (`useTapado`); la pastilla «demo» sin cortarse; al abrir, una demo sin su carpeta termina. Pruebas: `tests/demo.test.ts` (31) y `tests/e2e/de3-demo.spec.ts` (2).
+- **DE-I4 (2026-12-17):** `compartido/guias.ts` (las ocho guías como datos), `GuiaSeccion.tsx` (el globo, con las piezas de `GuiaDemo.tsx`), `ajustes/Guias.tsx` (la pestaña, con la fila de la demo que salió de Capacidades), `guias` en `demo.json` y `demoGuiaVista`, las marcas `data-demo` nuevas (`diseno-tecnico.md` › Las guías de cada sección) y `.sobre-ventana` en PZ-18. Pruebas: `tests/e2e/de4-guias.spec.ts` (3), `tests/demo.test.ts` (35); las de la demo y de Capacidades pasan a Guías. Evaluador: `evidencia/DE-I4.md`.
 - Q-475 cerrada por el evaluador el 2026-12-13 (evidencia/Q-475.md): seis de siete andan; la pastilla «demo» se corta en la tarjeta, va en T-269.
 
 ## Calidad (paso 8, 2026-12-09, el avance solo)
@@ -113,5 +131,5 @@
 **Verificado:** Vitest de la demo 31; Vitest entero 2150 (cinco de actualizaciones y de otro frente fallaron con la PC cargada por otra IA: las de actualizaciones solas pasan, y `t229-modelo-preferido` falla igual sin este cambio); Playwright entero 328 bien (las del celular no corren en esta copia sin `movil/dist`; `i1-esqueleto` e `i6-uso` están desactualizadas por cambios de otros frentes, anotadas en T-245 (dos pruebas desactualizadas)), las 11 de la demo bien con lo último armado; typecheck y lint en verde.
 
 ## Próximo paso
-Construir las ocho guías y la pestaña Ajustes › Guías (T-216, D-364): el diseño técnico corto, los criterios de aceptación, la construcción y el evaluador aparte.
-**Leer antes:** `ux.md` › Las guías de cada sección (T-216, propuesta del 2026-12-16) y `decisiones.md` › D-364.
+Esperar tu mirada a las guías (Q-526); si te sirven, T-216 queda hecha y el frente vuelve a operación.
+**Leer antes:** `respuestas/Q-526.md` y `ux.md` › Las guías de cada sección.

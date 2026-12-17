@@ -3,7 +3,14 @@
 // cuenta. Vacía, debajo, una línea de para qué es la sección con su acción principal.
 import { type ReactNode, useCallback, useEffect, useRef, useState, type WheelEvent } from 'react'
 
-export type Filtro = { clave: string; nombre: string; n?: number; titulo?: string }
+export type Filtro = {
+  clave: string
+  nombre: string
+  n?: number
+  titulo?: string
+  /** La marca de la guía de la sección (`data-demo`, T-216). */
+  demo?: string
+}
 
 /** Los filtros de una sección (PZ-6): el elegido, subrayado (W-9). */
 export function Filtros({
@@ -12,6 +19,7 @@ export function Filtros({
   elegir,
   etiqueta,
   enLinea = false,
+  demo,
 }: {
   filtros: readonly Filtro[]
   elegido: string
@@ -20,6 +28,8 @@ export function Filtros({
   etiqueta: string
   /** Muchos filtros (la Bandeja con varios frentes, T-266): en un renglón que se desplaza de costado, con el elegido a la vista. */
   enLinea?: boolean
+  /** La marca de la guía de la sección (`data-demo`, T-216). */
+  demo?: string
 }) {
   const grupo = useRef<HTMLFieldSetElement>(null)
   // El lado con más filtros escondidos se desvanece: un filtro cortado no parece un error.
@@ -59,6 +69,7 @@ export function Filtros({
           : 'grupo-filtros'
       }
       aria-label={etiqueta}
+      data-demo={demo}
       onWheel={enLinea ? rueda : undefined}
       onScroll={enLinea ? medir : undefined}
     >
@@ -69,6 +80,7 @@ export function Filtros({
           className={f.clave === elegido ? 'filtro elegido' : 'filtro'}
           aria-pressed={f.clave === elegido}
           title={f.titulo}
+          data-demo={f.demo}
           onClick={() => elegir(f.clave)}
         >
           {f.nombre}

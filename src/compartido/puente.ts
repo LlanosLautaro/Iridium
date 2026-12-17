@@ -1753,6 +1753,7 @@ export const CANALES = {
   demoReintentar: 'demo:reintentar',
   demoEsperar: 'demo:esperar',
   demoCambio: 'demo:cambio',
+  demoGuiaVista: 'demo:guia-vista',
   celular: 'celular:leer',
   celularEmparejar: 'celular:emparejar',
   celularCancelar: 'celular:cancelar',
@@ -1938,6 +1939,8 @@ export interface ApiIridium {
   demoTerminar(): Promise<void>
   /** Abrir la página (paso 7): el index.html del proyecto de la demo; el motivo si no se pudo. */
   demoAbrirPagina(): Promise<string | null>
+  /** Una guía de cada sección se vio hasta el final (T-216): su fila en Ajustes › Guías dice «vista». */
+  demoGuiaVista(id: string): Promise<void>
   alCambiarDemo(escuchar: (e: EstadoDemo) => void): () => void
   /** Ajustes › Celular (frente Android, D-255): la red de la casa, el código a la vista o el celular emparejado. */
   celular(): Promise<EstadoCelular>

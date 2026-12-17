@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-16
+**Última actualización:** 2026-12-17
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -47,7 +47,7 @@
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho) | hecho |
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0) | hecho |
-| Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, elegidas en Q-521, D-364, se construyen solas) | hecho |
+| Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, construidas en DE-I4 y comprobadas por el evaluador; tu mirada en Q-526) | hecho |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: lo público de escritorio hecho (Hacer pública desde lo que arma esta PC, Instalar y Actualizar en otra PC; comprobado por otra IA, tu prueba con tu cuenta en Q-512); Mandar al celular hecho y comprobado por otra IA; las versiones nuevas suben solas (D-339); la sección Android, probada en Q-485; tu app del celular, pública (T-257, Q-503) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | cerrado en la propuesta: lo cancelaste en Q-410 (D-331) | descartado |
@@ -57,7 +57,7 @@
 
 ## En qué estamos ahora
 **2026-12-16, tus respuestas y el evaluador con su burbuja** (T-281): procesé Q-506, Q-515, Q-516, Q-518, Q-520 y Q-521. Los avisos y la barra de abajo en el celular andan (T-14, T-274 hechas); elegir entre tres opciones en Diseño va como A (D-363) y las guías, en Ajustes › Guías (D-364): las dos se construyen solas. El desglose de tokens en vivo (T-280) anda: lo miraste en Q-523. Y lo de tu Q-515: el evaluador ahora habla con su burbuja como la de la IA, con lo que dice y sus comandos en orden y tu mascota mientras trabaja (PR-I9, comprobado por otra IA); míralo en Q-522.
-**2026-12-16, las guías de cada sección** (Demo, T-216): ocho guías cortas, sin IA ni gasto, sobre un proyecto tuyo, en una pestaña nueva Ajustes › Guías con la demo arriba (Q-521 A, D-364); se construyen solas.
+**2026-12-17, las guías de cada sección** (Demo, DE-I4, T-216, D-364, avance solo): Ajustes tiene una pestaña nueva, **Guías**, con la demo arriba (salió de Capacidades) y ocho guías cortas sin IA, sobre un proyecto tuyo; cada una abre su sección y el globo de la demo señala cada cosa. Una sección vacía tiene una guía de un globo. Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); las miras en Q-526.
 **2026-12-16, elegir entre tres opciones en Diseño** (T-261, D-363, avance solo): en una maqueta agrandada, Tres opciones trae tres a la vez, cada una con su apuesta, del mismo tamaño y con la de hoy a pedido; Otras tres, Más como esta y Mezclar dos quedan citados en la conversación. Otra IA comprobó los 8 criterios (DI-I5); lo pruebas en Q-525.
 **2026-12-16, revisión del avance solo:** evalué tu idea T-278 (un tipo de proyecto sin hitos): es del frente Tipos de proyecto, grande y espera que la hablemos, como pediste.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -112,7 +112,15 @@
   Comprobado: `evidencia/DI-I5.md`
   - [ ] Pedí Tres opciones de una pantalla tuya: las tres que trae la IA son de verdad distintas y la apuesta de cada una dice en qué
   - [ ] Mirarlas lado a lado (con o sin la de hoy) te ayuda a elegir, y Más como esta o Mezclar dos te lleva a una mejor
+- **Q-526 — Mira las guías de cada sección en Ajustes › Guías**
+  Tipo: prueba · Frente: Demo
+  Decide: Si te sirven, las guías quedan hechas y el frente Demo vuelve a operación.
+  Contexto: Ajustes tiene una pestaña nueva, Guías: arriba la demo y debajo ocho guías cortas, sin IA, sobre un proyecto tuyo (DE-I4, D-364). Otra IA las recorrió todas y comprobó que andan; a ti te queda lo que necesita tu ojo. Ábrelas en tu Iridium cuando se actualice (`modulos/demo/ux.md` › Las guías de cada sección).
+  Comprobado: `evidencia/DE-I4.md`
+  - [ ] Mira dos o tres guías: los textos se entienden y te dicen para qué es cada sección
+  - [ ] El globo no te tapa lo que explica (en Diseño, con muchas maquetas, puede quedar encima de una)
+  - [ ] En una sección vacía la fila dice los pasos de la guía completa, pero se ve un solo globo: te parece bien así
 
 ## Próximo paso
-Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo: las guías de cada sección (T-216, D-364).
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).
+Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo.
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).

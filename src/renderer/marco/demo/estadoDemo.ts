@@ -4,7 +4,19 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import type { EstadoDemo } from '../../../compartido/demo'
+import type { IdGuia } from '../../../compartido/guias'
 import { usarEstado } from '../../estado'
+
+/** La guía de una sección que se está mirando (T-216): cuál, en qué paso y sobre qué proyecto. */
+export interface GuiaEnCurso {
+  id: IdGuia
+  /** 1 a n. */
+  paso: number
+  /** El proyecto sobre el que se mira; null en Biblioteca y Ajustes. */
+  ruta: string | null
+  /** Con la sección vacía, la guía es de un solo globo; null hasta que se sabe. */
+  vacia: boolean | null
+}
 
 interface EstadoDemoVentana {
   demo: EstadoDemo | null
@@ -18,6 +30,12 @@ interface EstadoDemoVentana {
   abrirFin(): void
   cerrarFin(): void
   seguir(): void
+  /** La guía de una sección que se mira ahora; no se guarda: dura un minuto. */
+  guia: GuiaEnCurso | null
+  verGuia(id: IdGuia, ruta: string | null): void
+  pasoGuia(paso: number): void
+  guiaVacia(vacia: boolean): void
+  salirGuia(): void
 }
 
 export const usarDemo = create<EstadoDemoVentana>((set) => ({
@@ -29,6 +47,11 @@ export const usarDemo = create<EstadoDemoVentana>((set) => ({
   abrirFin: () => set({ fin: true }),
   cerrarFin: () => set({ fin: false }),
   seguir: () => set({ retomar: false }),
+  guia: null,
+  verGuia: (id, ruta) => set({ guia: { id, paso: 1, ruta, vacia: null } }),
+  pasoGuia: (paso) => set((s) => (s.guia ? { guia: { ...s.guia, paso } } : {})),
+  guiaVacia: (vacia) => set((s) => (s.guia ? { guia: { ...s.guia, vacia } } : {})),
+  salirGuia: () => set({ guia: null }),
 }))
 
 /**

@@ -1,4 +1,4 @@
-// DE-I3 (frente Demo, D-264, `ux.md` › Puntos de entrada y salida): Ajustes › Capacidades › Demo con Cambiar el modelo
+// DE-I3 (frente Demo, D-264, `ux.md` › Puntos de entrada y salida): Ajustes › Guías › Demo con Cambiar el modelo
 // y Empezar de nuevo, y borrar el proyecto de la demo desde el menú de su tarjeta (que termina la demo en curso). Con el
 // motor falso.
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
@@ -35,7 +35,7 @@ const leerJson = async (ruta: string) => JSON.parse(await readFile(ruta, 'utf8')
 
 async function capacidades(win: Page) {
   await win.keyboard.press('Control+,')
-  await win.getByRole('dialog').getByRole('button', { name: 'Capacidades' }).click()
+  await win.getByRole('dialog').getByRole('button', { name: 'Guías' }).click()
   return win.locator('[data-demo="capacidad-demo"]')
 }
 

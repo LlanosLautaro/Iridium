@@ -56,7 +56,7 @@ export class Demo {
     const r = leidos.enCurso?.ruta
     if (r && !(await this.d.existe(join(r, '.proyecto.json')))) {
       this.d.registrar('Demo: su proyecto ya no está; termina')
-      leidos = { ofrecida: true, enCurso: null }
+      leidos = { ofrecida: true, enCurso: null, guias: leidos.guias ?? [] }
       await this.d.archivo.guardar(leidos)
     }
     if (this.datos) return this.datos
@@ -81,10 +81,29 @@ export class Demo {
   async estado(): Promise<EstadoDemo> {
     const d = await this.leer()
     const { modelo, modelos } = elegirModeloDemo(this.d.motor())
-    return { ofrecida: d.ofrecida, enCurso: d.enCurso, corte: this.corte, modelo, modelos }
+    return {
+      ofrecida: d.ofrecida,
+      enCurso: d.enCurso,
+      corte: this.corte,
+      modelo,
+      modelos,
+      guias: d.guias ?? [],
+    }
   }
 
-  private async guardar(d: DatosDemo): Promise<void> {
+  /** Una guía de cada sección se vio hasta el final (T-216): su fila en Ajustes › Guías dice «vista». */
+  guiaVista(id: string): Promise<void> {
+    return this.enCola(async () => {
+      const d = await this.leer()
+      const guias = d.guias ?? []
+      if (guias.includes(id)) return
+      await this.guardar({ ...d, guias: [...guias, id] })
+    })
+  }
+
+  private async guardar(nuevo: DatosDemo): Promise<void> {
+    // Lo que no dice qué guías se vieron (terminar, empezar…) las deja como estaban.
+    const d = { ...nuevo, guias: nuevo.guias ?? this.datos?.guias ?? [] }
     // Fuera de los pasos con IA, o en la grabada, no hay reloj ni corte.
     const paso = d.enCurso?.paso ?? 0
     if (!d.enCurso || d.enCurso.modo === 'grabada' || (paso !== 4 && paso !== 6)) {

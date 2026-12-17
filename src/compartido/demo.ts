@@ -59,6 +59,8 @@ export interface EstadoDemo {
   modelo: ModeloDemo | null
   /** Los que se pueden elegir con Cambiar, el recomendado primero dentro de su IA. */
   modelos: ModeloDemo[]
+  /** Las guías de cada sección que ya se vieron en esta PC (T-216, D-364): su fila dice «vista». */
+  guias: string[]
 }
 
 /**

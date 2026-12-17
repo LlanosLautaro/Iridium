@@ -9,6 +9,7 @@ import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
+import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
@@ -1367,6 +1368,9 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.demoSiguiente, () => demo.siguiente())
   ipcMain.handle(CANALES.demoTerminar, () => demo.terminar())
   ipcMain.handle(CANALES.demoAbrirPagina, () => demo.abrirPagina())
+  ipcMain.handle(CANALES.demoGuiaVista, (_, id: unknown) =>
+    demo.guiaVista(z.string().refine(esIdGuia).parse(id)),
+  )
 
   // Mientras dura un enjambre (T-197, D-284), las copias usan su tope en vez de «A la vez»; lo sabe el avance, más abajo.
   let enjambreActivo = (): boolean => false

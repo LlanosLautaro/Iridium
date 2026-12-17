@@ -30,8 +30,6 @@ import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { nombreDeRuta, useTurnoPc } from '../../turno-pc'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'
-import { usarDemo } from '../demo/estadoDemo'
-import { MenuModeloDemo, nombreIa } from '../demo/MenuModeloDemo'
 import { Ajuste } from './Ajuste'
 import { AvanceSolo } from './AvanceSolo'
 
@@ -57,7 +55,6 @@ export function Capacidades({ cambiar }: PropsSeccion) {
           <FilaPc prendido={ajuste.pc} poner={(pc) => poner({ pc })} />
         </>
       )}
-      <FilaDemo />
       {conConectores && (
         <>
           <FilaCodex />
@@ -224,103 +221,6 @@ function FilaPc({ prendido, poner }: { prendido: boolean; poner: (prendido: bool
         solas.
         {hayCodex && ' Con Codex, usa la PC con lo suyo, sin Windows-MCP.'}
       </span>
-    </Ajuste>
-  )
-}
-
-/**
- * La demo (frente Demo, D-261): verla cuando quieras, con el modelo que usaría y lo que gasta. Cambiar elige otro entre
- * los que hay (DE-I3). Ver la demo cierra Ajustes y la guía empieza en Proyectos; Ver la versión grabada la hace sin
- * IA, con una idea de ejemplo (DE-I2). Con una demo a medio hacer, Seguir o Empezar de nuevo, que deja aquel proyecto
- * como está y empieza con uno nuevo.
- */
-function FilaDemo() {
-  const demo = usarDemo((s) => s.demo)
-  const cerrarAjustes = usarEstado((s) => s.cerrarAjustes)
-  const irA = usarEstado((s) => s.irA)
-  const enCurso = demo?.enCurso ?? null
-  // Con una demo a medio hacer, el de esa demo; Cambiar elige con qué empieza la próxima.
-  const [elegido, setElegido] = useState<string | null>(enCurso?.modelo ?? null)
-  const [error, setError] = useState<string | null>(null)
-  const modelo = demo?.modelos.find((m) => m.id === elegido) ?? demo?.modelo ?? null
-  const ver = async (modo: 'vivo' | 'grabada', deNuevo = false) => {
-    setError(null)
-    try {
-      if (!enCurso || deNuevo)
-        await window.iridium.demoEmpezar(modo === 'vivo' ? (modelo?.id ?? null) : null, modo)
-      cerrarAjustes()
-      irA('proyectos')
-    } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
-          : String(e),
-      )
-    }
-  }
-  return (
-    <Ajuste
-      titulo="Demo"
-      detalle={
-        modelo
-          ? `Un tour por la app con un proyecto tuyo · con ${nombreIa(modelo)} ${modelo.nombre}: ${modelo.estimado}`
-          : 'Un tour por la app con un proyecto tuyo · sin sesión de una IA, solo la versión grabada'
-      }
-      id="ajuste-demo"
-      atributos={{ 'data-demo': 'capacidad-demo' }}
-    >
-      {modelo && demo && (
-        <MenuModeloDemo
-          modelos={demo.modelos}
-          actual={modelo}
-          elegir={setElegido}
-          claseBoton="boton secundario chico"
-        />
-      )}
-      {enCurso ? (
-        <>
-          <button type="button" className="boton secundario chico" onClick={() => void ver(enCurso.modo)}>
-            Seguir con la demo
-          </button>
-          <button
-            type="button"
-            className="boton secundario chico"
-            onClick={() => void ver(modelo ? 'vivo' : 'grabada', true)}
-          >
-            Empezar de nuevo
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            type="button"
-            className="boton secundario chico"
-            disabled={!modelo}
-            onClick={() => void ver('vivo')}
-          >
-            Ver la demo
-          </button>
-          <button type="button" className="boton secundario chico" onClick={() => void ver('grabada')}>
-            Ver la versión grabada
-          </button>
-        </>
-      )}
-      {error && (
-        <span className="senal rojo" role="alert">
-          {error}
-        </span>
-      )}
-      {enCurso ? (
-        <span className="expl">
-          Vas por el paso {enCurso.paso}
-          {enCurso.modo === 'grabada' ? ' de la versión grabada' : ''}. Empezar de nuevo deja ese proyecto
-          como está y empieza con uno nuevo.
-        </span>
-      ) : (
-        demo?.ofrecida && (
-          <span className="expl">Empieza con un proyecto nuevo; los que ya tienes quedan como están.</span>
-        )
-      )}
     </Ajuste>
   )
 }

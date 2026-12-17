@@ -1136,6 +1136,7 @@ Hecho el 2026-12-06: al anotar un enlace en el campo de arriba, Iridium trae la 
 Estado: en curso · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
 El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
 Decidido el 2026-12-16 (Q-521, D-364): las ocho guías como en `modulos/demo/ux.md` › Las guías de cada sección, en una pestaña Ajustes › Guías con la demo arriba.
+Construidas el 2026-12-17 (DE-I4, comprobadas por el evaluador en `evidencia/DE-I4.md`); espera tu mirada en Q-526.
 
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
 Estado: hecho · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163

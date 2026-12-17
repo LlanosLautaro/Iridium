@@ -17,13 +17,12 @@ import {
 import { createPortal } from 'react-dom'
 import { IDEA_GRABADA, MARCAS_DEMO, PASOS_DEMO, parteDe, SECCION_DEMO } from '../../../compartido/demo'
 import { CITA_DEMO } from '../../../compartido/demo-pedidos'
+import type { Lado } from '../../../compartido/guias'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
 import { cuandoSera } from '../../ui/tiempo'
 import { usarDemo } from './estadoDemo'
 import { partesConNegrita, TEXTOS_DEMO, TEXTOS_GRABADA, textoCorte } from './textos'
-
-type Lado = 'derecha' | 'izquierda' | 'abajo' | 'arriba'
 
 /** Dónde prefiere ir el globo en cada paso, respecto de lo que señala. El paso 5, arriba de las preguntas (R-166). */
 const LADOS: Record<number, Lado[]> = {
@@ -68,7 +67,7 @@ interface Lugar {
 export function ubicarGlobo(
   r: DOMRect,
   alto: number,
-  lados: Lado[],
+  lados: readonly Lado[],
   ancho = innerWidth,
   altoV = innerHeight,
   anchoGlobo = ANCHO,
@@ -110,7 +109,7 @@ function buscarMarca(paso: number): HTMLElement | null {
  * para el del paso 2 (Nuevo proyecto), pero no tiene que tapar Ajustes ni una confirmación. Se mira unas veces por
  * segundo, como la marca.
  */
-function useTapado(buscar: () => HTMLElement | null, activo: boolean): boolean {
+export function useTapado(buscar: () => HTMLElement | null, activo: boolean): boolean {
   const [tapado, setTapado] = useState(false)
   useEffect(() => {
     if (!activo) {
@@ -137,7 +136,7 @@ const igual = (a: DOMRect | null, b: DOMRect | null) =>
  * Mide un elemento cada poco mientras la demo está a la vista: sigue a la marca al desplazarse, al cambiar el tamaño
  * de la ventana o cuando aparece. Unas veces por segundo, sin mirar cada cuadro (Pulido).
  */
-function useMedida(
+export function useMedida(
   buscar: () => HTMLElement | null,
   activo: boolean,
 ): { el: HTMLElement | null; r: DOMRect | null } {
@@ -180,7 +179,7 @@ const ESTELA = [2.4, 2, 1.6, 1.25, 0.9]
  * sirve también para un campo. Se mueve con la animación del navegador sobre un SVG chico, no con una del CSS que
  * repinte la pantalla entera.
  */
-function Resalte({ el, r }: { el: HTMLElement; r: DOMRect }) {
+export function Resalte({ el, r }: { el: HTMLElement; r: DOMRect }) {
   const estilo = getComputedStyle(el)
   const borde = anchoBorde(estilo)
   const radio = Number.parseFloat(estilo.borderTopLeftRadius) || 0
@@ -235,7 +234,7 @@ function Resalte({ el, r }: { el: HTMLElement; r: DOMRect }) {
   )
 }
 
-function ConNegrita({ texto }: { texto: string }) {
+export function ConNegrita({ texto }: { texto: string }) {
   return (
     <>
       {partesConNegrita(texto).map((p, i) =>
@@ -253,6 +252,8 @@ export function GuiaDemo() {
   const demo = usarDemo((s) => s.demo)
   const fin = usarDemo((s) => s.fin)
   const retomar = usarDemo((s) => s.retomar)
+  // Mientras se mira la guía de una sección (T-216), la demo espera: un globo a la vez.
+  const enGuia = usarDemo((s) => s.guia !== null)
   const abrirFin = usarDemo((s) => s.abrirFin)
   const enCurso = demo?.enCurso ?? null
   const paso = enCurso?.paso ?? 0
@@ -285,8 +286,8 @@ export function GuiaDemo() {
 
   const buscar = useCallback(() => buscarMarca(paso), [paso])
   // Con un cuadro abierto que no es el del paso (Ajustes, Eliminar…), el globo se esconde: no va encima del cuadro.
-  const tapado = useTapado(buscar, enCurso !== null && !fin && !retomar)
-  const activo = enCurso !== null && !fin && !retomar && !tapado
+  const tapado = useTapado(buscar, enCurso !== null && !fin && !retomar && !enGuia)
+  const activo = enCurso !== null && !fin && !retomar && !tapado && !enGuia
   const { el, r } = useMedida(buscar, activo)
   const globo = useRef<HTMLElement>(null)
   const [alto, setAlto] = useState(160)

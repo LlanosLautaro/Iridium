@@ -58,7 +58,14 @@ function AbrirCarpeta({ ruta }: { ruta?: string }) {
 
 function FilaEntrada({ e, hoy, abrir }: { e: EntradaVista; hoy: Date; abrir: () => void }) {
   return (
-    <button type="button" className="fila con-detalle bi-fila" data-ruta={e.ruta} onClick={abrir}>
+    <button
+      type="button"
+      className="fila con-detalle bi-fila"
+      data-ruta={e.ruta}
+      // La guía de la Biblioteca (T-216) señala un catálogo; si no hay, una entrada.
+      data-demo={/^cat[aá]logo/i.test(e.clase ?? '') ? 'catalogo' : 'entrada-biblioteca'}
+      onClick={abrir}
+    >
       <span className="principal-fila">
         <span className="titulo-fila">{e.titulo}</span>
         <span className="detalle">{detalleDeEntrada(e, hoy)}</span>

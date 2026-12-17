@@ -477,6 +477,8 @@ function ColumnaFrentes({
           type="button"
           role="tab"
           data-clave={t.clave}
+          // El primero lo señala la guía de cómo se trabaja (T-216).
+          data-demo={n === 0 ? 'frente' : undefined}
           aria-label={t.nombre}
           aria-describedby={`${id}-${n}-d`}
           aria-selected={t.clave === elegida}
@@ -675,7 +677,11 @@ function InterruptorAvance({ ruta, carpeta }: { ruta: string; carpeta: string })
   const guardar = usarEstado((s) => s.guardarPreferencias)
   const prendido = !apagados.frentes.some((x) => x.ruta === ruta && x.carpeta === carpeta)
   return (
-    <label className="interruptor avance-frente" title="Si la IA puede seguir sola los pasos marcados «sola»">
+    <label
+      className="interruptor avance-frente"
+      data-demo="avance-frente"
+      title="Si la IA puede seguir sola los pasos marcados «sola»"
+    >
       <input
         type="checkbox"
         role="switch"
@@ -985,7 +991,7 @@ function Tramo({
             ) : (
               viene &&
               p.marcas?.sola && (
-                <span className="senal" title="La IA lo puede hacer sola">
+                <span className="senal" title="La IA lo puede hacer sola" data-demo="sola">
                   <Icono nombre="robot" />
                   sola
                 </span>
