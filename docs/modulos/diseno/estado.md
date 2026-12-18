@@ -51,7 +51,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
   - [x] Lo que va solo a la papelera: versiones y direcciones sin abrir en 30 días (T-260, D-353)
 - [x] Proponer cómo elegir entre opciones creativas lado a lado, como impeccable, con su maqueta (T-261)
 - [x] Construir elegir entre tres opciones lado a lado: Otras tres, Más como esta y Mezclar dos (DI-I5, D-363)
-- [ ] Probar elegir entre tres opciones con una pantalla tuya (T-261, Q-525)
+- [ ] Probar elegir entre tres opciones con una pantalla tuya (T-261, Q-525, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
