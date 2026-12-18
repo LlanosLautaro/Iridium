@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo de estilos y movimiento</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="catalogo-estilos.css">
+<style>
+  .hoja { overflow: auto; height: 100%; }
+  .hoja .lista { padding: var(--esp-4) var(--esp-6) var(--esp-7); }
+  .datos-entrada { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-4); font: var(--estilo-meta); color: var(--texto-2); }
+  .fila-grupo { display: flex; align-items: baseline; gap: var(--esp-3); margin-top: var(--esp-6); }
+  .fila-grupo h2 { font: var(--estilo-titulo); margin: 0; }
+  .fila-grupo .cuenta { font: var(--estilo-meta); color: var(--texto-3); }
+  .fila-grupo .boton { margin-left: auto; }
+  .grilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--esp-4); margin-top: var(--esp-3); }
+
+  .opcion-cat { display: flex; flex-direction: column; gap: var(--esp-2); padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+  .opcion-cat .lamina { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radio-bloque); border: 1px solid var(--borde); overflow: hidden; transition: border-color var(--dur-hover) var(--sale), box-shadow var(--dur-hover) var(--sale); }
+  .opcion-cat:hover .lamina { border-color: var(--borde-control); }
+  .opcion-cat:focus-visible { outline: none; }
+  .opcion-cat:focus-visible .lamina { border-color: var(--acento); }
+  .opcion-cat[aria-pressed="true"] .lamina { border-color: var(--acento); }
+  .opcion-cat .nombre-m { display: flex; flex-direction: column; gap: 2px; }
+  .opcion-cat .nombre-m > span:first-child { display: flex; align-items: center; gap: var(--esp-2); font: var(--estilo-cuerpo); }
+  .opcion-cat .nombre-m .detalle { font: var(--estilo-meta); color: var(--texto-3); }
+  .opcion-cat .tilde { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--borde-control); flex: none; position: relative; }
+  .opcion-cat[aria-pressed="true"] .tilde { background: var(--acento); border-color: var(--acento); }
+  .opcion-cat[aria-pressed="true"] .tilde::after { content: ""; position: absolute; left: 4px; top: 1px; width: 3px; height: 7px; border: solid var(--fondo); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .opcion-cat .ojo { margin-left: auto; font: var(--estilo-meta); color: var(--espera); }
+
+  /* La muestra de un estilo: la misma tarjeta chica. */
+  .m { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 8%; }
+  .m-panel { width: 100%; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .m-titulo { font-size: 13px; }
+  .m-fila { display: flex; align-items: center; gap: 6px; font-size: 11px; padding-top: 5px; }
+  .m-punto { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+  .m-fila .m-suave { margin-left: auto; }
+  .m-boton { align-self: flex-start; margin-top: 4px; font-size: 11px; padding: 3px 10px; }
+
+  /* La muestra de un movimiento: sobre el negro de Iridium, con su acento. */
+  .escena { position: absolute; inset: 0; background: var(--fondo); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .bola { width: 14px; height: 14px; border-radius: 50%; background: var(--acento); }
+  .p-pulso .bola { animation: c-pulso var(--dur-pulso) ease-in-out infinite; }
+  @keyframes c-pulso { 0%, 100% { box-shadow: 0 0 0 0 var(--acento-tenue); transform: scale(1); } 50% { box-shadow: 0 0 0 12px var(--acento-tenue); transform: scale(1.08); } }
+  .p-brillo .barra-m { width: 46%; height: 10px; border-radius: 5px; background: var(--acento-tenue); border: 1px solid var(--acento); animation: c-brillo 1800ms ease-in-out infinite; }
+  @keyframes c-brillo { 0%, 100% { box-shadow: none; } 50% { box-shadow: var(--brillo-acento); } }
+  .p-cruza .tira { position: relative; width: 60%; height: 22px; border-radius: var(--radio-control); background: var(--tarjeta); border: 1px solid var(--borde); overflow: hidden; }
+  .p-cruza .tira::after { content: ""; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--acento-tenue), transparent); animation: c-cruza 2200ms var(--sale) infinite; }
+  @keyframes c-cruza { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  .p-radar .disco { position: relative; width: 70px; height: 70px; border-radius: 50%; border: 1px solid var(--borde-fuerte); background: radial-gradient(circle, transparent 32%, var(--borde-suave) 33%, transparent 34%); overflow: hidden; }
+  .p-radar .disco::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--acento-tenue), transparent 25%); animation: c-gira 3000ms linear infinite; }
+  @keyframes c-gira { to { transform: rotate(360deg); } }
+  .p-anillos .anillo { position: absolute; border-radius: 50%; border: 1px solid var(--acento); border-right-color: transparent; border-bottom-color: transparent; }
+  .p-anillos .anillo.a1 { width: 64px; height: 64px; animation: c-gira 4000ms linear infinite; }
+  .p-anillos .anillo.a2 { width: 44px; height: 44px; border-color: var(--texto-3); border-left-color: transparent; border-top-color: transparent; animation: c-gira 2600ms linear infinite reverse; }
+  .p-entrada .filas-m { width: 60%; display: flex; flex-direction: column; gap: 6px; }
+  .p-entrada .filas-m span { height: 8px; border-radius: 4px; background: var(--borde-fuerte); animation: c-entra 2800ms var(--sale) infinite both; }
+  .p-entrada .filas-m span:nth-child(2) { animation-delay: 90ms; width: 80%; }
+  .p-entrada .filas-m span:nth-child(3) { animation-delay: 180ms; width: 60%; }
+  @keyframes c-entra { 0% { opacity: 0; transform: translateY(6px); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  .p-datos .col { font: var(--estilo-codigo); color: var(--texto-3); line-height: 1.5; height: 70%; overflow: hidden; mask-image: linear-gradient(transparent, var(--fondo) 30%, var(--fondo) 70%, transparent); }
+  .p-datos .col div { animation: c-sube 4000ms linear infinite; }
+  @keyframes c-sube { to { transform: translateY(-50%); } }
+  .p-lineas .escena::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, var(--velo) 2px 3px); pointer-events: none; }
+  .p-lineas .texto-m { font: var(--estilo-titulo); color: var(--acento); animation: c-titila 5000ms steps(1) infinite; }
+  @keyframes c-titila { 0%, 92%, 96%, 100% { opacity: 1; } 94% { opacity: .55; } }
+  .p-parpadeo .cursor-m { font: var(--estilo-codigo); color: var(--texto); }
+  .p-parpadeo .cursor-m b { display: inline-block; width: 8px; height: 14px; background: var(--acento); vertical-align: middle; animation: c-cursor 1000ms steps(1) infinite; }
+  @keyframes c-cursor { 50% { opacity: 0; } }
+  .p-glitch .texto-m { position: relative; font: var(--estilo-titulo); color: var(--texto); }
+  .p-glitch .texto-m::before, .p-glitch .texto-m::after { content: attr(data-t); position: absolute; inset: 0; opacity: 0; }
+  .p-glitch .texto-m::before { color: var(--acento); animation: c-glitch 3200ms steps(1) infinite; }
+  .p-glitch .texto-m::after { color: var(--error); animation: c-glitch 3200ms steps(1) infinite reverse; }
+  @keyframes c-glitch { 0%, 88%, 100% { opacity: 0; transform: none; } 90% { opacity: .8; transform: translate(-2px, 1px); } 93% { opacity: .8; transform: translate(2px, -1px); } }
+
+  /* Sin movimiento: lo que ve quien pidió menos movimiento en Windows. */
+  .quieto .escena *, .quieto .escena::after, .quieto .escena *::before, .quieto .escena *::after { animation: none !important; }
+  @media (prefers-reduced-motion: reduce) { .escena *, .escena::after, .escena *::before, .escena *::after { animation: none !important; } }
+</style>
+</head>
+<body data-marco="inicio" data-seccion="biblioteca">
+<main class="seccion">
+  <div class="contenido sin-margen">
+    <section class="hoja">
+      <header class="cabecera">
+        <div class="fila-cab"><a class="boton sin-fondo" href="biblioteca.html"><i data-ic="izquierda"></i>Biblioteca</a></div>
+      </header>
+      <div class="lista">
+        <div class="texto-doc"><h1>Estilos y movimiento</h1></div>
+        <div class="datos-entrada"><span>Catálogo</span><span>Para app, herramienta, juego · escritorio, página</span><span>Propia, con las fuentes de cada uno</span><span>Revisada el 18 dic 2026</span></div>
+
+        <div class="fila-grupo"><h2>Estilos</h2><span class="cuenta" id="cuenta-estilos"></span></div>
+        <div class="grilla" data-grupo="estilos">
+          <button class="opcion-cat" aria-pressed="true"><span class="lamina"><span class="m negro"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Negro de instrumento</span><span class="detalle">el de Iridium: negro, un acento, el contenido manda</span></span></button>
+          <button class="opcion-cat" aria-pressed="true"><span class="lamina"><span class="m vidrio"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Vidrio esmerilado</span><span class="detalle">capas translúcidas; solo sobre un fondo con algo detrás</span></span></button>
+          <button class="opcion-cat" aria-pressed="false"><span class="lamina"><span class="m vidrio-oscuro"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Vidrio oscuro</span><span class="detalle">el vidrio apagado, para trabajar muchas horas</span></span></button>
+          <button class="opcion-cat" aria-pressed="true"><span class="lamina"><span class="m papel"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Papel y tinta</span><span class="detalle">claro y cálido, con letra de lectura</span></span></button>
+          <button class="opcion-cat" aria-pressed="true"><span class="lamina"><span class="m consola"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Consola de película</span><span class="detalle">futurista: líneas finas, esquinas cortadas, grilla</span></span></button>
+          <button class="opcion-cat" aria-pressed="false"><span class="lamina"><span class="m fosforo"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Fósforo</span><span class="detalle">la terminal verde; para herramientas de consola</span></span></button>
+          <button class="opcion-cat" aria-pressed="false"><span class="lamina"><span class="m suizo"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Editorial suizo</span><span class="detalle">blanco, grilla firme, títulos grandes y un rojo</span></span></button>
+          <button class="opcion-cat" aria-pressed="false"><span class="lamina"><span class="m brutal"><span class="m-panel"><span class="m-titulo">Proyecto Alfa</span><span class="m-fila m-linea"><i class="m-punto"></i>Editor de notas<span class="m-suave">en curso</span></span><span class="m-fila m-linea"><i class="m-punto apagado"></i>Exportar a PDF<span class="m-suave">pendiente</span></span><span class="m-boton">Seguir</span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Brutalista</span><span class="detalle">bordes gruesos, colores planos, sombras duras</span></span></button>
+        </div>
+
+        <div class="fila-grupo"><h2>Movimiento</h2><span class="cuenta" id="cuenta-movimiento"></span><button class="boton sin-fondo" id="quieto" aria-pressed="false">Verlo sin movimiento</button></div>
+        <div class="grilla" data-grupo="movimiento" id="movimiento">
+          <button class="opcion-cat p-pulso" aria-pressed="true"><span class="lamina"><span class="escena"><span class="bola"></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Pulso</span><span class="detalle">algo vivo que espera: una tarea corriendo</span></span></button>
+          <button class="opcion-cat p-brillo" aria-pressed="true"><span class="lamina"><span class="escena"><span class="barra-m"></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Brillo</span><span class="detalle">lo activo se enciende; nunca en texto para leer</span></span></button>
+          <button class="opcion-cat p-cruza" aria-pressed="true"><span class="lamina"><span class="escena"><span class="tira"></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Luz que cruza</span><span class="detalle">cargando sin saber cuánto falta</span></span></button>
+          <button class="opcion-cat p-entrada" aria-pressed="true"><span class="lamina"><span class="escena"><span class="filas-m"><span></span><span></span><span></span></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Entrada escalonada</span><span class="detalle">una lista que llega fila por fila, una vez</span></span></button>
+          <button class="opcion-cat p-radar" aria-pressed="true"><span class="lamina"><span class="escena"><span class="disco"></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Barrido de radar</span><span class="detalle">buscando: la red, los archivos, la PC</span></span></button>
+          <button class="opcion-cat p-datos" aria-pressed="true"><span class="lamina"><span class="escena"><span class="col"><div>0x3F2A  ok<br>sync 12/40<br>leer  docs/<br>0x91C0  ok<br>armar  1.4<br>sync 13/40<br>0x3F2A  ok<br>sync 12/40<br>leer  docs/<br>0x91C0  ok<br>armar  1.4<br>sync 13/40</div></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Datos que corren</span><span class="detalle">un registro en vivo, de fondo y sin leerse</span></span></button>
+          <button class="opcion-cat p-anillos" aria-pressed="false"><span class="lamina"><span class="escena"><span class="anillo a1"></span><span class="anillo a2"></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Anillos que giran</span><span class="detalle">un proceso largo con varias partes</span></span></button>
+          <button class="opcion-cat p-lineas" aria-pressed="false"><span class="lamina"><span class="escena"><span class="texto-m">EN LÍNEA</span></span></span><span class="nombre-m"><span><i class="tilde"></i>Líneas de pantalla</span><span class="detalle">la textura de un monitor viejo, con un titileo</span></span></button>
+          <button class="opcion-cat p-parpadeo" aria-pressed="false"><span class="lamina"><span class="escena"><span class="cursor-m">listo <b></b></span></span></span><span class="nombre-m"><span><i class="tilde"></i>Parpadeo</span><span class="detalle">un cursor que espera; como mucho, una vez por segundo</span></span></button>
+          <button class="opcion-cat p-glitch" aria-pressed="false"><span class="lamina"><span class="escena"><span class="texto-m" data-t="SEÑAL">SEÑAL</span></span></span><span class="nombre-m"><span><i class="tilde"></i>Glitch<span class="ojo">con cuidado</span></span><span class="detalle">una falla de señal; solo como acento raro</span></span></button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Skills" data-detalle="Sobre «Estilos y movimiento»"></template>
+<script src="../piezas.js"></script>
+<script>
+  function contar() {
+    for (const [g, id, uno, varios] of [['estilos', 'cuenta-estilos', 'estilo', 'estilos'], ['movimiento', 'cuenta-movimiento', 'movimiento', 'movimientos']]) {
+      const n = document.querySelectorAll(`[data-grupo="${g}"] [aria-pressed="true"]`).length
+      document.getElementById(id).textContent = n ? `${n} ${n === 1 ? uno : varios} para la primera tanda` : 'ninguno elegido'
+    }
+  }
+  document.querySelectorAll('.opcion-cat').forEach((b) => b.addEventListener('click', () => {
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); contar()
+  }))
+  const q = document.getElementById('quieto')
+  q.addEventListener('click', () => {
+    const on = q.getAttribute('aria-pressed') !== 'true'
+    q.setAttribute('aria-pressed', String(on)); q.textContent = on ? 'Verlo con movimiento' : 'Verlo sin movimiento'
+    document.getElementById('movimiento').classList.toggle('quieto', on)
+  })
+  contar()
+</script>
+</body>
+</html>

@@ -63,6 +63,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Biblioteca | Biblioteca | pantallas/biblioteca.html | — |
 | Una entrada de la biblioteca | Biblioteca | pantallas/biblioteca-entrada.html | — |
 | Un catálogo (de muestra) | Biblioteca (propuesta) | pantallas/biblioteca-catalogo.html | — |
+| Estilos y movimiento (catálogo para elegir) | Biblioteca (propuesta) | pantallas/catalogo-estilos-movimiento.html | — |
 | Emparejar | Celular (propuesta) | pantallas/movil-emparejar.html | — |
 | Proyectos | Celular (propuesta) | pantallas/movil-inicio.html | — |
 | Bandeja | Celular (propuesta) | pantallas/movil-bandeja.html | — |

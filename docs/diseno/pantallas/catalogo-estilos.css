@@ -1,0 +1,83 @@
+/* Las paletas de muestra del catálogo de estilos (T-143, propuesta de T-218). No son tokens de Iridium: cada estilo es
+   otro design system, el de un proyecto que lo elija, y en la biblioteca iría como un `direcciones/<nombre>.css` listo
+   para probar sobre las maquetas de ese proyecto. Acá solo se dibuja la misma muestra con cada uno. */
+
+.m {
+  --m-fondo: #000; --m-sup: #0b0b0c; --m-texto: #ededed; --m-texto2: #8a8a8f; --m-borde: #1f1f22;
+  --m-acento: #38d6ff; --m-sobre: #001018; --m-radio: 8px; --m-letra: "Segoe UI", system-ui, sans-serif;
+  --m-titulo: var(--m-letra); --m-sombra: none; --m-fondo-img: none; --m-desenfoque: none; --m-peso-titulo: 600;
+  --m-borde-ancho: 1px; --m-mayus: none; --m-espaciado: 0;
+}
+
+/* Negro de instrumento: lo de Iridium hoy (D-104, D-197). */
+.m.negro { }
+
+/* Vidrio esmerilado: capas translúcidas sobre un fondo con contenido. */
+.m.vidrio {
+  --m-fondo: #0d1424; --m-sup: rgba(255, 255, 255, .08); --m-texto: #f4f6fb; --m-texto2: #b4bdd0; --m-borde: rgba(255, 255, 255, .18);
+  --m-acento: #9fd3ff; --m-sobre: #08121f; --m-radio: 14px; --m-desenfoque: blur(14px) saturate(140%);
+  --m-fondo-img: radial-gradient(circle at 20% 25%, #3b5bdb 0, transparent 45%), radial-gradient(circle at 80% 75%, #c2255c 0, transparent 45%), radial-gradient(circle at 70% 15%, #0ca678 0, transparent 35%);
+  --m-sombra: 0 8px 24px rgba(0, 0, 0, .35);
+}
+
+/* Vidrio oscuro con tinte: el vidrio apagado, para apps de trabajo. */
+.m.vidrio-oscuro {
+  --m-fondo: #050608; --m-sup: rgba(20, 24, 30, .55); --m-texto: #e8ecf1; --m-texto2: #8d97a5; --m-borde: rgba(140, 170, 200, .16);
+  --m-acento: #5eead4; --m-sobre: #02140f; --m-radio: 12px; --m-desenfoque: blur(18px);
+  --m-fondo-img: radial-gradient(circle at 75% 30%, rgba(94, 234, 212, .35) 0, transparent 40%), radial-gradient(circle at 15% 80%, rgba(99, 102, 241, .3) 0, transparent 40%);
+}
+
+/* Papel y tinta: claro y cálido, letra de lectura. */
+.m.papel {
+  --m-fondo: #f4efe4; --m-sup: #fbf8f1; --m-texto: #24211c; --m-texto2: #6d665a; --m-borde: #ddd4c2;
+  --m-acento: #a8442a; --m-sobre: #fbf8f1; --m-radio: 4px; --m-titulo: Georgia, "Times New Roman", serif; --m-peso-titulo: 700;
+}
+
+/* Consola de película: interfaz futurista (FUI), líneas finas, esquinas cortadas, mayúsculas espaciadas. */
+.m.consola {
+  --m-fondo: #02070b; --m-sup: rgba(56, 214, 255, .05); --m-texto: #cdf6ff; --m-texto2: #4fa3b8; --m-borde: rgba(56, 214, 255, .35);
+  --m-acento: #38d6ff; --m-sobre: #001018; --m-radio: 0; --m-letra: "Bahnschrift", "Segoe UI", sans-serif; --m-mayus: uppercase; --m-espaciado: .12em;
+  --m-fondo-img: linear-gradient(rgba(56, 214, 255, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(56, 214, 255, .06) 1px, transparent 1px);
+}
+
+/* Fósforo: la terminal monocroma de verde. */
+.m.fosforo {
+  --m-fondo: #020a04; --m-sup: #041207; --m-texto: #7dff9e; --m-texto2: #2f9e4f; --m-borde: #145a26;
+  --m-acento: #7dff9e; --m-sobre: #020a04; --m-radio: 0; --m-letra: Consolas, "Cascadia Mono", monospace; --m-titulo: var(--m-letra);
+}
+
+/* Editorial suizo: claro, grilla firme, títulos grandes y un solo color fuerte. */
+.m.suizo {
+  --m-fondo: #ffffff; --m-sup: #ffffff; --m-texto: #111111; --m-texto2: #666666; --m-borde: #111111;
+  --m-acento: #e63312; --m-sobre: #ffffff; --m-radio: 0; --m-peso-titulo: 800; --m-letra: "Arial", "Helvetica Neue", sans-serif;
+}
+
+/* Brutalista: bordes negros gruesos, colores planos, sombras duras. */
+.m.brutal {
+  --m-fondo: #fff4c2; --m-sup: #ffffff; --m-texto: #000000; --m-texto2: #333333; --m-borde: #000000;
+  --m-acento: #ff5ca8; --m-sobre: #000000; --m-radio: 0; --m-borde-ancho: 2px; --m-sombra: 4px 4px 0 #000000; --m-peso-titulo: 800;
+}
+
+/* La muestra: la misma tarjeta en cada estilo. */
+.m { background: var(--m-fondo); background-image: var(--m-fondo-img); background-size: auto; color: var(--m-texto); font-family: var(--m-letra); }
+.m.consola { background-size: 16px 16px; }
+.m .m-panel {
+  background: var(--m-sup); border: var(--m-borde-ancho) solid var(--m-borde); border-radius: var(--m-radio);
+  box-shadow: var(--m-sombra); backdrop-filter: var(--m-desenfoque); -webkit-backdrop-filter: var(--m-desenfoque);
+}
+.m.consola .m-panel { clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.m .m-titulo { font-family: var(--m-titulo); font-weight: var(--m-peso-titulo); color: var(--m-texto); text-transform: var(--m-mayus); letter-spacing: var(--m-espaciado); }
+.m.suizo .m-titulo { letter-spacing: -.02em; }
+.m .m-suave { color: var(--m-texto2); }
+.m .m-linea { border-top: 1px solid var(--m-borde); }
+.m.brutal .m-linea, .m.suizo .m-linea { border-top-width: 1px; }
+.m .m-punto { background: var(--m-acento); }
+.m .m-punto.apagado { background: var(--m-texto2); }
+.m .m-boton {
+  background: var(--m-acento); color: var(--m-sobre); border-radius: var(--m-radio); font-family: var(--m-letra);
+  text-transform: var(--m-mayus); letter-spacing: var(--m-espaciado); border: var(--m-borde-ancho) solid var(--m-acento);
+}
+.m.brutal .m-boton { border-color: var(--m-borde); box-shadow: 2px 2px 0 #000000; }
+.m.fosforo .m-titulo, .m.fosforo .m-punto { text-shadow: 0 0 6px rgba(125, 255, 158, .6); }
+.m.fosforo .m-punto { box-shadow: 0 0 6px rgba(125, 255, 158, .7); }
+.m.consola .m-punto { box-shadow: 0 0 6px rgba(56, 214, 255, .8); }

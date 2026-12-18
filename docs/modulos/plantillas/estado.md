@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**Propuesta del diseño hecha (2026-12-18, avance solo):** leí los 25 enlaces de diseño que juntaste y propongo qué mejorar de lo que Iridium sabe de diseño (`propuesta-diseno.md`): una guía para que las direcciones no sean las de siempre, el movimiento en el método, un repaso más firme, dónde buscar y el catálogo de estilos y movimiento, con su maqueta para marcar la primera tanda (`diseno/pantallas/catalogo-estilos-movimiento.html`). Eliges en Q-529.
 **Q-519 elegida (2026-12-18, D-367):** el diseño de Iridium arranca ya, por una propuesta que arma el avance solo; con tu nota, parte de los enlaces de diseño que juntaste en Enlaces (`tools/enlaces.mjs todos`, el grupo de diseño para Iridium). Después elegís con ella.
 **PL-I9 hecha (2026-12-13, avance solo):** la UX se ve en maquetas vivas con color desde el hito 4 (D-340). La referencia 04 empieza por una dirección provisional (dos o tres, como pregunta de decisión) con pocos tokens y piezas mínimas; cada pantalla `W-n` cita su maqueta, y la principal se elige entre dos o tres estructuras como versiones lado a lado. La 06 afina esa dirección y pule las mismas maquetas. La novedad «La UX se ve en maquetas vivas desde el hito 4» y una regla nueva del control, solo mientras el hito 4 está en curso. T-259 hecho.
 **Q-441 aprobada (2026-12-08):** con Codex, cada proyecto nombra sus skills y no las de otro. PL-I8 cerrada.
@@ -82,9 +83,9 @@
 - [x] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, PL-I9)
 - [x] Una pasada del evaluador por las pruebas que esperan, en todos los proyectos: la sección en `evaluador.md` y su novedad (D-347)
 - [x] Elegir cuándo arrancar el diseño de Iridium: ahora, por una propuesta (Q-519 A, D-367)
-- [ ] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367, grande, sola)
-- [ ] Mejorar la skill y las guías de diseño con lo que elijas de la propuesta (T-218, grande, depende; de la propuesta de arriba y tu elección)
-  - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; de la propuesta de arriba y tu elección)
+- [x] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367; `propuesta-diseno.md`)
+- [ ] Mejorar la skill y las guías de diseño con lo que elijas de la propuesta: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, mediano, Q-529)
+  - [ ] El catálogo de estilos y movimiento, con la primera tanda que marques en la maqueta (T-143, grande, Q-529)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
@@ -252,5 +253,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Escribir la propuesta del diseño de Iridium (T-218, T-143, D-367): leer los enlaces de diseño de Enlaces (`tools/enlaces.mjs todos`, los del grupo de diseño para Iridium), comparar con lo que hoy dicen la referencia 06, la 04 y las guías de diseño de la biblioteca, y proponer qué mejorar, con una maqueta del catálogo de estilos y movimiento; dejarla como pregunta.
-**Leer antes:** `decisiones.md` › D-305, D-340 y D-367; `trabajo.md` › T-218 y T-143.
+Esperar tu elección sobre la propuesta del diseño (Q-529); con ella, hacer la primera tanda que elijas.
+**Leer antes:** `propuesta-diseno.md` › Lo que propongo; `respuestas/Q-529.md`.
