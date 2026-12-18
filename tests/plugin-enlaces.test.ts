@@ -23,7 +23,11 @@ interface Logica {
   filtrar(l: Enlace[], estado: string, destino: string): Enlace[]
   destinosConCuenta(l: Enlace[], d: string[]): [string, number][]
   hace(c: number, ahora?: number): string
-  resumenesDe(t: string): Map<string, { resumen: string; etiquetas: string[] }>
+  resumenesDe(t: string): Map<string, { resumen: string; etiquetas: string[]; destino?: string }>
+  aplicarDestinos(
+    l: (Enlace & { sugerido?: string })[],
+    r: Map<string, { destino?: string }>,
+  ): { lista: (Enlace & { sugerido?: string })[]; cambiados: number }
   tonoDe(e: string): number
   TONOS: number
 }
@@ -133,6 +137,35 @@ describe('«Enlaces», el plugin que anota lo que copiás (T-283)', () => {
     expect(m.get(clave('http://a.org/x'))).toEqual({ resumen: 'Una app de notas.', etiquetas: ['notas'] })
     expect(resumenesDe('{roto').size).toBe(0)
     expect(resumenesDe('null').size).toBe(0)
+  })
+
+  it('el proyecto que propone la IA va solo a los enlaces sin clasificar, una vez: lo que elige el usuario manda', async () => {
+    const { resumenesDe, aplicarDestinos } = await logica()
+    const r = resumenesDe(
+      JSON.stringify({
+        enlaces: {
+          'https://a.org/1': { resumen: 'Uno.', destino: ' Alfa ' },
+          'https://a.org/2': { resumen: 'Dos.', destino: 'Alfa' },
+          'https://a.org/3': { resumen: 'Tres.', destino: '' },
+        },
+      }),
+    )
+    expect(r.get('a.org/1')?.destino).toBe('Alfa')
+    expect(r.get('a.org/3')).toEqual({ resumen: 'Tres.', etiquetas: [] })
+    const e = (url: string, destino = '') => ({ id: url, url, cuando: 0, visto: false, destino, nota: '' })
+    const { lista, cambiados } = aplicarDestinos(
+      [e('http://a.org/1/'), e('https://a.org/2', 'Beta'), e('https://a.org/3')],
+      r,
+    )
+    expect(cambiados).toBe(1)
+    expect(lista.map((x) => x.destino)).toEqual(['Alfa', 'Beta', ''])
+    // El usuario lo saca: no vuelve. Si la IA propone otro, sí.
+    const sacado = lista.slice(0, 1).map((x) => ({ ...x, destino: '' }))
+    expect(aplicarDestinos(sacado, r).cambiados).toBe(0)
+    const otro = resumenesDe(
+      JSON.stringify({ enlaces: { 'https://a.org/1': { resumen: 'Uno.', destino: 'Gamma' } } }),
+    )
+    expect(aplicarDestinos(sacado, otro).lista[0]?.destino).toBe('Gamma')
   })
 
   it('cada etiqueta tiene siempre el mismo color, y las distintas se reparten los colores', async () => {

@@ -3,8 +3,10 @@
 // clasifican por proyecto y se les deja una nota. Todo queda guardado en esta PC (`$.guardar`), no en el proyecto.
 // Lee el portapapeles solo con su sección a la vista (Iridium no se lo da escondido): fuera de esta pantalla no anota.
 // Los resúmenes y etiquetas de cada enlace los escribe la IA en `resumenes.json` (gitignorado, `tools/enlaces.mjs`);
-// acá solo se muestran debajo de cada fila.
+// acá se muestran debajo de cada fila. Ahí puede proponer también un proyecto (`destino`), que se pone solo en los
+// enlaces sin clasificar.
 import {
+  aplicarDestinos,
   clave,
   destinosConCuenta,
   direccionesDe,
@@ -37,6 +39,8 @@ const estado = {
   eligiendoDestino: null,
   aviso: '',
   listaPendiente: false,
+  /** Ya se leyó lo guardado: antes, lo propuesto por la IA espera (si no, se guardaría sobre una lista vacía). */
+  cargada: false,
 }
 
 let $ = null
@@ -575,12 +579,26 @@ async function cargarResumenes() {
   if (texto === textoResumenes) return false
   textoResumenes = texto
   estado.resumenes = resumenesDe(texto)
+  await ponerPropuestos()
   return true
+}
+
+/** Los proyectos que propone la IA en `resumenes.json`, en los enlaces que todavía no tienen uno (`aplicarDestinos`). */
+async function ponerPropuestos() {
+  if (!estado.cargada) return
+  const { lista, cambiados } = aplicarDestinos(estado.lista, estado.resumenes)
+  if (!cambiados) return
+  estado.lista = lista
+  for (const e of lista)
+    if (e.destino && !estado.destinos.includes(e.destino)) estado.destinos.push(e.destino)
+  await guardar()
+  if (document.getElementById('lista')) dibujarTodo()
 }
 
 async function cargar() {
   await cargarResumenes()
   estado.lista = (await $.recuperar('enlaces')) ?? []
+  estado.cargada = true
   estado.pausado = (await $.recuperar('pausado')) ?? false
   const destinos = await $.recuperar('destinos')
   if (Array.isArray(destinos)) estado.destinos = destinos
@@ -594,6 +612,7 @@ async function cargar() {
     }
     estado.destinos = nombre ? [nombre] : []
   }
+  await ponerPropuestos()
 }
 
 export default async function (iridium) {

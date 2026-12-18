@@ -102,5 +102,11 @@
 - Los 184 enlaces de hoy quedaron resumidos (de la página de cada uno: su descripción y el README en GitHub).
 - Pruebas: `plugin-enlaces.test.ts` (leer los resúmenes, con la dirección escrita distinto y con el archivo roto) y `t283-enlaces.spec.ts` (el resumen debajo de su enlace y el que se suma con la sección escondida aparece al volver).
 
+### Enlaces: la IA propone el proyecto de cada enlace (2026-12-18, T-283)
+- Pedido en el chat: separar los enlaces de diseño (para Iridium), los de arquitectura de casas y los de PKM, hábitos, lectura y aprendizaje, cada grupo hacia el proyecto donde se van a usar. Son muchos para clasificarlos a mano.
+- Cómo: `resumenes.json` suma `destino` en cada enlace (`tools/enlaces.mjs clasificar`); el plugin lo pone solo en los enlaces sin clasificar al cargar, al volver a la sección y cada minuto, y lo guarda. Lo que eligió el usuario manda; cada propuesta va una vez (queda en `sugerido`): si se saca, no vuelve. No se escribe en lo guardado por el plugin por lo mismo que los resúmenes.
+- Hoy: 64 de 184 propuestos en tres grupos (diseño para Iridium 25, el de casas 4, el del segundo cerebro 35); el resto queda sin clasificar.
+- Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
+
 ## Próximo paso
 Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.

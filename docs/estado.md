@@ -57,8 +57,8 @@
 
 ## En qué estamos ahora
 **2026-12-17, el avance solo con tu plan de verdad** (Frentes, T-284, D-366): Claude Code seguía diciendo que tu plan era el de 20 USD (lo guarda al iniciar sesión y no lo cambia), así que todo lo medido con el de 100 quedaba anotado como si fuera de 20. Ahora Iridium le pregunta el plan a tu cuenta (dice Max 5x), lo medido hasta hoy pasó a Max 5x y queda guardado para cuando vuelvas. De 20 USD no había nada medido de verdad: al volver, los primeros pasos van con cuidado hasta medir 2 de cada tamaño.
+**2026-12-18, tus enlaces en tres grupos** (Plugins, T-283): pediste separar los de diseño para Iridium, los de arquitectura de casas y los de PKM, hábitos, lectura y aprendizaje. La IA los propone en `resumenes.json` y Enlaces los pone solos en los que no clasificaste: 25, 4 y 35 de 184, cada grupo con el nombre del proyecto donde va. Lo que elijas en una fila manda. Lo miras en Q-527.
 **2026-12-17, «Enlaces», el capturador de enlaces** (Plugins, T-283, D-365): pediste un plugin que anote los enlaces que copias. En la barra de Iridium hay una sección nueva, **Enlaces**: con ella en pantalla, cada enlace copiado se anota arriba, sin miniatura ni repetidos; después los abres de a uno, los marcas vistos y los clasificas por proyecto. Los plugins ganaron dos permisos para esto (leer lo copiado solo con su sección en pantalla, y abrir un enlace en el navegador). Lo pruebas en Q-527.
-**2026-12-16, tus respuestas y el evaluador con su burbuja** (T-281): procesé Q-506, Q-515, Q-516, Q-518, Q-520 y Q-521. Los avisos y la barra de abajo en el celular andan (T-14, T-274 hechas); elegir entre tres opciones en Diseño va como A (D-363) y las guías, en Ajustes › Guías (D-364): las dos se construyen solas. El desglose de tokens en vivo (T-280) anda: lo miraste en Q-523. Y lo de tu Q-515: el evaluador ahora habla con su burbuja como la de la IA, con lo que dice y sus comandos en orden y tu mascota mientras trabaja (PR-I9, comprobado por otra IA); míralo en Q-522.
 **2026-12-17, las guías de cada sección** (Demo, DE-I4, T-216, D-364, avance solo): Ajustes tiene una pestaña nueva, **Guías**, con la demo arriba (salió de Capacidades) y ocho guías cortas sin IA, sobre un proyecto tuyo; cada una abre su sección y el globo de la demo señala cada cosa. Una sección vacía tiene una guía de un globo. Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); las miras en Q-526.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -129,6 +129,7 @@
   - [ ] «Abrir el siguiente» abre el más viejo en tu navegador y lo marca visto
   - [ ] Cambia a otra sección, copia algo y vuelve: eso no se anotó
   - [ ] Te sirve así para revisar enlaces de a uno (si falta algo, anótalo en la nota de esta casilla)
+  - [ ] En el filtro de proyectos de Enlaces hay tres grupos nuevos que propuso la IA (diseño para Iridium, arquitectura de casas y lo de tu segundo cerebro): los que no te cierren, cámbialos en su fila
 
 ## Próximo paso
 Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo.

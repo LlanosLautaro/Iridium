@@ -5,6 +5,8 @@
 //   node tools/enlaces.mjs pendientes        los enlaces sin resumen (JSON: url, nota, destino, visto)
 //   node tools/enlaces.mjs todos             todos, con su resumen si lo tienen
 //   node tools/enlaces.mjs poner <archivo>   suma o cambia resúmenes: { "<url>": { "resumen": "…", "etiquetas": ["…"] } }
+//   node tools/enlaces.mjs clasificar <archivo>   propone el proyecto de cada uno: { "<url>": "<proyecto>" } ("" lo saca);
+//                                             el plugin lo pone solo en los enlaces sin clasificar (lo del usuario manda)
 //
 // Los enlaces salen de lo guardado por el plugin en los datos de Iridium (`plugins-datos/<huella del proyecto>/enlaces.json`;
 // con IRIDIUM_DATOS, de esa carpeta). Solo se lee: lo guardado por el plugin no se toca.
@@ -52,7 +54,9 @@ if (cual === 'pendientes' || cual === 'todos') {
     nota: e.nota,
     destino: e.destino,
     visto: e.visto,
-    ...(porClave.get(clave(e.url)) ?? {}),
+    resumen: porClave.get(clave(e.url))?.resumen,
+    etiquetas: porClave.get(clave(e.url))?.etiquetas,
+    propuesto: porClave.get(clave(e.url))?.destino,
   }))
   const sale = cual === 'todos' ? lista : lista.filter((e) => !e.resumen)
   console.log(JSON.stringify(sale, null, 1))
@@ -65,18 +69,43 @@ if (cual === 'pendientes' || cual === 'todos') {
     if (typeof v?.resumen !== 'string' || !v.resumen.trim()) throw new Error(`Sin resumen: ${url}`)
     // Si ya estaba con otra forma de la dirección, se reemplaza esa.
     for (const u of Object.keys(resumenes.enlaces)) if (clave(u) === clave(url)) delete resumenes.enlaces[u]
+    const antes = porClave.get(clave(url))
+    const destino = typeof v.destino === 'string' ? v.destino : antes?.destino
     resumenes.enlaces[url] = {
       resumen: v.resumen.trim(),
       etiquetas: Array.isArray(v.etiquetas) ? v.etiquetas : [],
+      ...(destino ? { destino } : {}),
       fecha: hoy,
     }
     n++
   }
+  await escribir()
+  console.log(`${n} resúmenes puestos; ${Object.keys(resumenes.enlaces).length} en total`)
+} else if (cual === 'clasificar' && arg) {
+  const pedidos = JSON.parse(await readFile(resolve(arg), 'utf8'))
+  let n = 0
+  for (const [url, destino] of Object.entries(pedidos)) {
+    const u = Object.keys(resumenes.enlaces).find((x) => clave(x) === clave(url))
+    if (!u) throw new Error(`Sin resumen todavía (primero «poner»): ${url}`)
+    if (typeof destino !== 'string') throw new Error(`El proyecto va como texto: ${url}`)
+    if (destino.trim()) resumenes.enlaces[u].destino = destino.trim()
+    else delete resumenes.enlaces[u].destino
+    n++
+  }
+  await escribir()
+  const cuenta = {}
+  for (const v of Object.values(resumenes.enlaces))
+    if (v.destino) cuenta[v.destino] = (cuenta[v.destino] ?? 0) + 1
+  console.log(`${n} clasificados; con proyecto propuesto: ${JSON.stringify(cuenta)}`)
+} else {
+  console.error(
+    'Uso: node tools/enlaces.mjs pendientes | todos | poner <archivo.json> | clasificar <archivo.json>',
+  )
+  process.exit(1)
+}
+
+async function escribir() {
   const tmp = `${archivo}.tmp`
   await writeFile(tmp, `${JSON.stringify(resumenes, null, 1)}\n`, 'utf8')
   await rename(tmp, archivo)
-  console.log(`${n} resúmenes puestos; ${Object.keys(resumenes.enlaces).length} en total`)
-} else {
-  console.error('Uso: node tools/enlaces.mjs pendientes | todos | poner <archivo.json>')
-  process.exit(2)
 }

@@ -118,7 +118,8 @@ export function hace(cuando, ahora = Date.now()) {
 /**
  * Los resúmenes que deja la IA (`resumenes.json` al lado del plugin, `tools/enlaces.mjs`): qué es y qué ofrece cada
  * enlace, con etiquetas para encontrarlo después. El plugin solo los muestra; el usuario no los edita.
- * Devuelve un Map de `clave(url)` → `{ resumen, etiquetas }`; con un texto roto o de otra forma, vacío.
+ * Devuelve un Map de `clave(url)` → `{ resumen, etiquetas, destino? }` (`destino`: el proyecto que propone la IA);
+ * con un texto roto o de otra forma, vacío.
  */
 export function resumenesDe(texto) {
   const r = new Map()
@@ -134,9 +135,26 @@ export function resumenesDe(texto) {
     const etiquetas = Array.isArray(v.etiquetas)
       ? v.etiquetas.filter((e) => typeof e === 'string' && e.trim())
       : []
-    r.set(clave(url), { resumen: v.resumen.trim(), etiquetas })
+    const destino = typeof v.destino === 'string' ? v.destino.trim() : ''
+    r.set(clave(url), { resumen: v.resumen.trim(), etiquetas, ...(destino ? { destino } : {}) })
   }
   return r
+}
+
+/**
+ * El proyecto que la IA propone para cada enlace (`destino` en `resumenes.json`) se pone solo en los que no tienen
+ * ninguno: lo que eligió el usuario manda. Cada propuesta se pone una vez (queda en `sugerido`): si el usuario la saca,
+ * no vuelve; si la IA propone otro proyecto, sí. Devuelve la lista nueva y cuántos cambiaron.
+ */
+export function aplicarDestinos(lista, resumenes) {
+  let cambiados = 0
+  const nueva = lista.map((e) => {
+    const d = resumenes.get(clave(e.url))?.destino
+    if (!d || e.destino || e.sugerido === d) return e
+    cambiados++
+    return { ...e, destino: d, sugerido: d }
+  })
+  return { lista: nueva, cambiados }
 }
 
 /** Cuántos colores tienen los chips de etiqueta (`.etiqueta-enlace.tono-0` … `tono-7` en `estilo.css`). */

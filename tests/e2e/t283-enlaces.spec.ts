@@ -91,11 +91,19 @@ async function abrir(): Promise<{ app: ElectronApplication; win: Page }> {
 }
 
 /** El `resumenes.json` que escribe `tools/enlaces.mjs`. */
-const resumenes = (r: Record<string, string>) =>
+const resumenes = (r: Record<string, string>, destinos: Record<string, string> = {}) =>
   JSON.stringify({
     version: 1,
     enlaces: Object.fromEntries(
-      Object.entries(r).map(([u, t]) => [u, { resumen: t, etiquetas: ['prueba'], fecha: '2026-12-17' }]),
+      Object.entries(r).map(([u, t]) => [
+        u,
+        {
+          resumen: t,
+          etiquetas: ['prueba'],
+          ...(destinos[u] ? { destino: destinos[u] } : {}),
+          fecha: '2026-12-17',
+        },
+      ]),
     ),
   })
 
@@ -231,13 +239,17 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
   await irA(win, 'Scripts')
   await win.waitForTimeout(500)
   await copiar(app, 'https://escondido.org/no')
-  // Mientras, la IA resume otro: al volver a la sección se ve.
+  // Mientras, la IA resume otro y propone el proyecto de dos: al volver a la sección se ve, y el propuesto se pone
+  // solo en el que no tenía (el de github.com ya era de Alfa y sigue así).
   await writeFile(
     join(raiz, 'Alfa', '.iridium', 'plugins', 'enlaces', 'resumenes.json'),
-    resumenes({
-      'https://github.com/alfa/beta': 'Un repo de prueba.',
-      'https://www.ejemplo.org/guia': 'Una guía.',
-    }),
+    resumenes(
+      {
+        'https://github.com/alfa/beta': 'Un repo de prueba.',
+        'https://www.ejemplo.org/guia': 'Una guía.',
+      },
+      { 'https://github.com/alfa/beta': 'Delta', 'https://www.ejemplo.org/guia': 'Gamma' },
+    ),
   )
   await win.waitForTimeout(2000)
   await irA(win, 'Enlaces')
@@ -252,6 +264,15 @@ test('anota lo que copiás con su sección a la vista, sin repetir; clasifica y 
       ['ejemplo.org', 'Una guía.'],
       ['github.com', 'Un repo de prueba.'],
     ])
+  await expect
+    .poll(async () => ((await enLaVista(app, FILAS)) as { destino: string }[]).map((f) => f.destino))
+    .toEqual(['Beta', 'Gamma', 'Alfa'])
+  expect(
+    await enLaVista(
+      app,
+      `[...document.querySelectorAll('#filtros-destino .filtro')].map((b) => b.textContent)`,
+    ),
+  ).toEqual(expect.arrayContaining([expect.stringContaining('Gamma')]))
 
   // En pausa tampoco; al seguir, lo que se copie después sí.
   await enLaVista(app, `document.getElementById('capturando').click(), true`)

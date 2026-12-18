@@ -94,6 +94,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-16, tus respuestas y el evaluador con su burbuja** (movido de `estado.md` el 2026-12-18) (T-281): procesé Q-506, Q-515, Q-516, Q-518, Q-520 y Q-521. Los avisos y la barra de abajo en el celular andan (T-14, T-274 hechas); elegir entre tres opciones en Diseño va como A (D-363) y las guías, en Ajustes › Guías (D-364): las dos se construyen solas. El desglose de tokens en vivo (T-280) anda: lo miraste en Q-523. Y lo de tu Q-515: el evaluador ahora habla con su burbuja como la de la IA, con lo que dice y sus comandos en orden y tu mascota mientras trabaja (PR-I9, comprobado por otra IA); míralo en Q-522.
+
 **2026-12-16, elegir entre tres opciones en Diseño** (movido de `estado.md` el 2026-12-17) (T-261, D-363, avance solo): en una maqueta agrandada, Tres opciones trae tres a la vez, cada una con su apuesta, del mismo tamaño y con la de hoy a pedido; Otras tres, Más como esta y Mezclar dos quedan citados en la conversación. Otra IA comprobó los 8 criterios (DI-I5); lo pruebas en Q-525.
 
 **2026-12-16, revisión del avance solo** (movido de `estado.md` el 2026-12-17): evalué tu idea T-278 (un tipo de proyecto sin hitos): es del frente Tipos de proyecto, grande y espera que la hablemos, como pediste.
