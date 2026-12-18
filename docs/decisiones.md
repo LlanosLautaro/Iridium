@@ -286,6 +286,7 @@
 | D-364 | 2026-12-16 | Demo | 10 | Las guías de cada sección van en una pestaña Guías de Ajustes, con la demo arriba | vigente |
 | D-365 | 2026-12-17 | Plugins | 10 | Los plugins pueden pedir el portapapeles y el navegador | vigente |
 | D-366 | 2026-12-17 | Frentes | 10 | El plan de Claude sale de la cuenta, no de lo que guardó Claude Code, y distingue Max 5x de Max 20x | vigente |
+| D-367 | 2026-12-18 | Biblioteca | 10 | El diseño de Iridium arranca ya, con una propuesta de la IA que parte de los enlaces de diseño que juntó el usuario | vigente |
 
 ---
 
@@ -6352,3 +6353,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es el único dato exacto y al día del plan; el de Claude Code queda viejo hasta volver a iniciar sesión.
 
 **Consecuencias:** Reemplaza el punto (1) de D-311 (Max 100 y 200 ya no cuentan como uno). Lo medido hasta hoy pasa a Max 5x; de Pro no queda nada medido (lo de antes de T-213 no decía su plan y ya venció), así que al volver al de 20 USD los primeros pasos piden 10, 40 y 70 % libre hasta tener 2 medidos de cada tamaño, y desde ahí se recuerda. La corrección supone que todo lo anotado con el plan viejo es del plan de hoy: vale si se cambió de plan antes de empezar a medir (este caso). `src/main/infra/plan-cuenta.ts`, `core/tamanos.ts`, `infra/arranques.ts`, `ipc/puente.ts`; pruebas en `tests/d366-plan-cuenta.test.ts`. Si Anthropic cambia esa dirección, vuelve solo a lo de Claude Code.
+
+## D-367 — El diseño de Iridium arranca ya, con una propuesta de la IA que parte de los enlaces de diseño que juntó el usuario
+
+- **Fecha:** 2026-12-18
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-519: D-305 dejó para más adelante mejorar la skill y las guías de diseño de Iridium (T-218) con el catálogo de estilos y movimiento (T-143), y el frente Biblioteca se veía quieto.
+
+**Opciones consideradas:**
+1. A) Ahora, empezando por una propuesta que arma la IA sola (elegida)
+2. B) Más adelante, con el frente en pausa
+
+**Decisión:** A, con la nota del usuario: el avance solo escribe la propuesta (qué mejorar de la skill y las guías de diseño, con una maqueta del catálogo para elegir los primeros estilos y movimientos) y, para armarla, revisa los enlaces que el usuario juntó con el plugin Enlaces, sobre todo los del grupo de diseño para Iridium (galerías, design systems, skills de diseño para la IA, componentes).
+
+**Motivo:** El usuario ya juntó material útil en Enlaces; la propuesta no necesita nada suyo antes, y él elige después.
+
+**Consecuencias:** La ruta del frente Biblioteca tiene un paso sola para la propuesta; lo que sigue espera la elección del usuario sobre ella. Lo que se saque de un enlace se anota como idea propia, con notas y enlaces, sin copiar textos de terceros sin mirar su licencia.

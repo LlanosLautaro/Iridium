@@ -1145,7 +1145,7 @@ Hecho el 2026-12-07: las maquetas de la demo y `ux.md` en español neutro; el ca
 
 ## T-218 — Mejorar la skill y las guías de diseño
 Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
-D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño (la parte de diseño del framework y las guías de la biblioteca), donde las IA vienen menos entrenadas. Se arranca con el usuario.
+D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño (la parte de diseño del framework y las guías de la biblioteca), donde las IA vienen menos entrenadas. Arranca ya (Q-519, D-367): primero una propuesta del avance solo, que parte de los enlaces de diseño que el usuario juntó en Enlaces.
 
 ## T-219 — Editar un enlace para revisar
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168

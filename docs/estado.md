@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305): cuándo arrancar, en Q-519 | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305): arranca ya con una propuesta del avance solo que parte de tus enlaces de diseño (Q-519, D-367) | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
@@ -56,20 +56,13 @@
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
-**2026-12-17, el avance solo con tu plan de verdad** (Frentes, T-284, D-366): Claude Code seguía diciendo que tu plan era el de 20 USD (lo guarda al iniciar sesión y no lo cambia), así que todo lo medido con el de 100 quedaba anotado como si fuera de 20. Ahora Iridium le pregunta el plan a tu cuenta (dice Max 5x), lo medido hasta hoy pasó a Max 5x y queda guardado para cuando vuelvas. De 20 USD no había nada medido de verdad: al volver, los primeros pasos van con cuidado hasta medir 2 de cada tamaño.
+**2026-12-18, el diseño de Iridium arranca** (Biblioteca, Q-519, D-367): elegiste empezar ya. El avance solo arma la propuesta de qué mejorar de lo que Iridium sabe de diseño, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo de estilos y movimiento; después eliges. Y las tablas del chat ya no cortan las palabras letra por letra (R-212).
 **2026-12-18, tus enlaces en tres grupos** (Plugins, T-283): pediste separar los de diseño para Iridium, los de arquitectura de casas y los de PKM, hábitos, lectura y aprendizaje. La IA los propone en `resumenes.json` y Enlaces los pone solos en los que no clasificaste: 25, 4 y 35 de 184, cada grupo con el nombre del proyecto donde va. Lo que elijas en una fila manda. Lo miras en Q-527.
 **2026-12-17, «Enlaces», el capturador de enlaces** (Plugins, T-283, D-365): pediste un plugin que anote los enlaces que copias. En la barra de Iridium hay una sección nueva, **Enlaces**: con ella en pantalla, cada enlace copiado se anota arriba, sin miniatura ni repetidos; después los abres de a uno, los marcas vistos y los clasificas por proyecto. Los plugins ganaron dos permisos para esto (leer lo copiado solo con su sección en pantalla, y abrir un enlace en el navegador). Lo pruebas en Q-527.
 **2026-12-17, las guías de cada sección** (Demo, DE-I4, T-216, D-364, avance solo): Ajustes tiene una pestaña nueva, **Guías**, con la demo arriba (salió de Capacidades) y ocho guías cortas sin IA, sobre un proyecto tuyo; cada una abre su sección y el globo de la demo señala cada cosa. Una sección vacía tiene una guía de un globo. Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); las miras en Q-526.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-- **Q-519 — ¿Arrancamos ya a mejorar lo que Iridium sabe de diseño?**
-  Tipo: decisión · Frente: Biblioteca
-  Decide: En D-305 quedó para «más adelante» mejorar la skill y las guías de diseño de Iridium (T-218), junto con el catálogo de estilos y de movimiento (T-143); mientras no lo arranques, el frente Biblioteca se ve quieto sin nada en la Bandeja.
-  Contexto: `trabajo.md` › T-218 y T-143; `decisiones.md` › D-305.
-  Opciones:
-  A) Ahora, empezando por una propuesta (recomendada: la arma la IA sola y vos elegís después) — el avance solo escribe qué mejorar de la skill y las guías de diseño, con una maqueta del catálogo para elegir los primeros estilos y movimientos, y te la trae como pregunta
-  B) Más adelante — el frente queda en pausa hasta que lo pidas, y Frentes lo muestra así en vez de quieto
 - **Q-511 — Creá tu mascota con la IA**
   Tipo: prueba · Frente: Mascotas
   Contexto: MS-I2: en Ajustes › Apariencia › Mascota, «Crear la mía» abre la carpeta de tu mascota con su vista previa y su conversación; Editar con la IA y Borrar, con una tuya marcada. Otra IA ya comprobó todo con la app (12 de 13; lo que falló, Borrar, quedó arreglado y comprobado). Va con la próxima versión de Iridium (abajo a la izquierda, Actualizar). Lo que se hizo, en `modulos/mascotas/estado.md` › MS-I2; la maqueta, `diseno/pantallas/mascotas-crear.html`.
@@ -130,7 +123,15 @@
   - [ ] Cambia a otra sección, copia algo y vuelve: eso no se anotó
   - [ ] Te sirve así para revisar enlaces de a uno (si falta algo, anótalo en la nota de esta casilla)
   - [ ] En el filtro de proyectos de Enlaces hay tres grupos nuevos que propuso la IA (diseño para Iridium, arquitectura de casas y lo de tu segundo cerebro): los que no te cierren, cámbialos en su fila
+- **Q-528 — ¿Un plugin con acceso completo tiene todo lo de Iridium sin pedir cada permiso, o corre directo con Node?**
+  Tipo: decisión
+  Decide: Cuánta libertad tiene un plugin tuyo. Ahora, porque cada plugin nuevo que necesite algo de la PC obliga a sumar otro permiso a Iridium.
+  Contexto: Preguntaste en el chat (2026-12-17) por qué el capturador de enlaces necesitó permisos. Hoy todo plugin corre aislado, sin Node, y lo que hace fuera de su página lo pide a Iridium con `$` (D-262, D-365). Con «acceso completo» corre comandos y toca cualquier archivo, pero el portapapeles y el navegador igual se piden aparte.
+  Opciones:
+  A) Acceso completo incluye todo lo que ofrece `$` (portapapeles, navegador y lo que venga), sin campos aparte (recomendada: Saca la traba que notaste, por poco trabajo y sin riesgo de que un plugin trabe la app) — Cambio chico. Un plugin tuyo con acceso completo pide una sola cosa; sigue sin Node, y lo que `$` no ofrezca hay que sumarlo a Iridium
+  B) Acceso completo da Node directo: el código del plugin corre en un proceso aparte con require, fs y lo demás — Un frente mediano. El plugin puede hacer cualquier cosa sin esperar a Iridium; un error suyo puede colgar su proceso, y la parte que dibuja sigue separada
+  C) Dejarlo como está — Cada capacidad nueva es un permiso nuevo en la ficha; más ordenado, más lento para hacer plugins
 
 ## Próximo paso
 Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo.
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: probar Enlaces, el capturador de enlaces (Q-527), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuándo arrancar el diseño de Iridium (Q-519).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: probar Enlaces, el capturador de enlaces (Q-527), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuánta libertad tiene un plugin (Q-528).

@@ -327,12 +327,14 @@ a.fila, .fila.se-abre { cursor: pointer; }
 .texto-doc blockquote { margin: 0 0 var(--esp-3); padding-left: var(--esp-4); border-left: 2px solid var(--borde-fuerte); color: var(--texto-2); }
 .texto-doc pre { background: var(--tarjeta); padding: var(--esp-3) var(--esp-4); border-radius: var(--radio-bloque); overflow: auto; font-size: var(--tam-chico); }
 .texto-doc pre code { background: none; padding: 0; }
-.texto-doc table { border-collapse: collapse; width: 100%; font-size: var(--tam-base); margin: 0 0 var(--esp-4); }
+.texto-doc table { border-collapse: collapse; width: 100%; font-size: var(--tam-base); margin: 0 0 var(--esp-4); overflow-wrap: normal; } /* las palabras de una celda no se cortan letra por letra (R-212) */
 .texto-doc th { text-align: left; font-weight: 500; color: var(--texto-3); font-size: var(--tam-chico); padding: var(--esp-2) var(--esp-3) var(--esp-2) 0; border-bottom: 1px solid var(--borde); }
 .texto-doc td { padding: var(--esp-2) var(--esp-3) var(--esp-2) 0; border-bottom: 1px solid var(--borde-suave); vertical-align: top; }
+.texto-doc td:last-child { overflow-wrap: anywhere; } /* la última columna, la del texto largo, sí corta una dirección que no entra */
 .texto-doc strong { font-weight: 600; }
 .texto-doc.conversacion { font-size: var(--tam-base); line-height: 1.6; }
 .texto-doc.conversacion p { margin-bottom: var(--esp-2); }
+.texto-doc.conversacion table { display: block; overflow-x: auto; } /* en el chat, las columnas toman el ancho de sus palabras y una tabla que no entra se corre de lado (R-212) */
 
 /* ───────── PZ-13 · Fila que se abre ─────────
    Grupo: Contenido

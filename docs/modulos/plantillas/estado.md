@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-13
+**Última actualización:** 2026-12-18
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**Q-519 elegida (2026-12-18, D-367):** el diseño de Iridium arranca ya, por una propuesta que arma el avance solo; con tu nota, parte de los enlaces de diseño que juntaste en Enlaces (`tools/enlaces.mjs todos`, el grupo de diseño para Iridium). Después elegís con ella.
 **PL-I9 hecha (2026-12-13, avance solo):** la UX se ve en maquetas vivas con color desde el hito 4 (D-340). La referencia 04 empieza por una dirección provisional (dos o tres, como pregunta de decisión) con pocos tokens y piezas mínimas; cada pantalla `W-n` cita su maqueta, y la principal se elige entre dos o tres estructuras como versiones lado a lado. La 06 afina esa dirección y pule las mismas maquetas. La novedad «La UX se ve en maquetas vivas desde el hito 4» y una regla nueva del control, solo mientras el hito 4 está en curso. T-259 hecho.
 **Q-441 aprobada (2026-12-08):** con Codex, cada proyecto nombra sus skills y no las de otro. PL-I8 cerrada.
 **PL-I8 hecha (2026-12-06, avance solo):** repasé qué le faltaba todavía a Codex de lo que recibe Claude (D-306). Ahora Codex también tiene tus skills propias (las de la carpeta Skills), las skills de cada proyecto (las de su `.claude/skills`, sin que se mezclen entre proyectos) y el aviso de los atajos de Windows al usar la PC. Lo que sigue siendo solo de Claude, a propósito: el tono (Codex no tiene estilos; Ajustes lo dice), las skills de afuera y la memoria de Claude (lo que vale para cualquier IA va al `AGENTS.md`, regla nueva del framework). Lo probás en Q-441; T-176 hecho.
@@ -80,8 +81,10 @@
   - [x] Probar que Codex sabe lo mismo que Claude (Q-441)
 - [x] Maquetas vivas con color desde el hito de UX: referencias 04 y 06, la novedad y el control (T-259, D-340, PL-I9)
 - [x] Una pasada del evaluador por las pruebas que esperan, en todos los proyectos: la sección en `evaluador.md` y su novedad (D-347)
-- [ ] Mejorar la skill y las guías de diseño de Iridium, con el catálogo de estilos y de movimiento: cuándo arrancar (T-218, T-143, Q-519, grande)
-  - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande; va con el diseño de Iridium, Q-519)
+- [x] Elegir cuándo arrancar el diseño de Iridium: ahora, por una propuesta (Q-519 A, D-367)
+- [ ] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367, grande, sola)
+- [ ] Mejorar la skill y las guías de diseño con lo que elijas de la propuesta (T-218, grande, depende; de la propuesta de arriba y tu elección)
+  - [ ] Un catálogo de estilos y de movimiento, con su maqueta para elegir (T-143, grande, depende; de la propuesta de arriba y tu elección)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
@@ -249,5 +252,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-La pasada del evaluador por las pruebas que esperan está en el framework (D-347), como novedad. Lo que sigue en el frente espera al usuario: mejorar la parte de diseño de Iridium cuando lo arranques (T-218, D-305), y el catálogo de estilos y movimiento (T-143).
-**Leer antes:** `decisiones.md` › D-305 y D-340.
+Escribir la propuesta del diseño de Iridium (T-218, T-143, D-367): leer los enlaces de diseño de Enlaces (`tools/enlaces.mjs todos`, los del grupo de diseño para Iridium), comparar con lo que hoy dicen la referencia 06, la 04 y las guías de diseño de la biblioteca, y proponer qué mejorar, con una maqueta del catálogo de estilos y movimiento; dejarla como pregunta.
+**Leer antes:** `decisiones.md` › D-305, D-340 y D-367; `trabajo.md` › T-218 y T-143.
