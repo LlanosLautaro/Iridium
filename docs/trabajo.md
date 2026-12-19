@@ -1487,14 +1487,17 @@ Hecho el 2026-12-19: lo esperado va en el período de tu plan (D-368); con lo qu
 
 ## T-287 — Una mascota propia para el evaluador
 Estado: nueva · Idea: IA · Frente: Mascotas · Fecha: 2026-12-19 · Origen: R-213
+Evaluada el 2026-12-19: chica (elegir y aplicar cuál mascota lleva el cuadro del evaluador), del frente Mascotas. No va sola: al tomarla, primero una Q-n con las tres opciones; con tu respuesta, lo demás va solo.
 En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota principal y quizás necesiten algo propio; dijiste que lo debatimos luego. Al tomarla: una Q-n con opciones (la misma, otra elegida aparte, o una fija del evaluador).
 
 ## T-288 — Iridium con menos movimiento de Windows
 Estado: nueva · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
+Evaluada el 2026-12-19: mediana, del frente Pulido. Hoy solo la mascota mira «menos movimiento»; hay nueve hojas de estilo con animaciones que repasar con la regla del hito 6 (D-369), comprobado con capturas. Si la apruebas, va sola.
 Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
 
 ## T-289 — El catálogo vivo en la Biblioteca de Iridium
 Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
+Evaluada el 2026-12-19: mediana, del frente Biblioteca. La maqueta ya existe; falta armar en la vista de la Biblioteca las muestras desde los archivos de cada estilo y movimiento, con «Verlo sin movimiento». Si la apruebas, va sola.
 Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.
 
 ## T-290 — Ronda de UX al cerrar Mascotas
@@ -1510,4 +1513,5 @@ Hecho el 2026-12-19: con el chat angosto (la ventana a 1024), Nueva queda solo c
 
 ## T-292 — Juntar los avisos de varios plugins sumados
 Estado: nueva · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290
+Evaluada el 2026-12-19: chica, del frente Plugins (los avisos de plugins sumados). Juntar en un aviso los que llegan a la vez, con la lista y Ver. Aprobarla ya es decidir que vale; si la apruebas, va sola.
 Ronda de UX 5: cuando llegan varios plugins a la vez (abrir Iridium con datos nuevos, o un proyecto que trae varios), van tres avisos «sumó el plugin…» apilados que tapan media pantalla hasta que se van solos. Podrían ir en uno solo («3 plugins nuevos», con la lista y Ver). Es raro en el uso diario: se decide si vale.
