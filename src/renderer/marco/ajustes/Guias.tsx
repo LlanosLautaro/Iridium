@@ -159,23 +159,26 @@ export function FilaDemo() {
     <Ajuste
       titulo="Tu primer proyecto"
       detalle={
-        modelo
-          ? `La demo: un proyecto chico con la IA, paso a paso · con ${nombreIa(modelo)} ${modelo.nombre}: ${modelo.estimado}`
-          : 'La demo: un proyecto chico con la IA, paso a paso · sin sesión de una IA, solo la versión grabada'
+        modelo && demo ? (
+          <>
+            La demo: un proyecto chico con la IA, paso a paso · con {nombreIa(modelo)} {modelo.nombre}:{' '}
+            {modelo.estimado}{' '}
+            <MenuModeloDemo
+              modelos={demo.modelos}
+              actual={modelo}
+              elegir={setElegido}
+              claseBoton="boton sin-fondo chico"
+            />
+          </>
+        ) : (
+          'La demo: un proyecto chico con la IA, paso a paso · sin sesión de una IA, solo la versión grabada'
+        )
       }
       id="ajuste-demo"
       atributos={{ 'data-demo': 'capacidad-demo' }}
     >
-      {modelo && demo && (
-        <MenuModeloDemo
-          modelos={demo.modelos}
-          actual={modelo}
-          elegir={setElegido}
-          claseBoton="boton secundario chico"
-        />
-      )}
       {enCurso ? (
-        <>
+        <div className="juntos">
           <button type="button" className="boton secundario chico" onClick={() => void ver(enCurso.modo)}>
             Seguir con la demo
           </button>
@@ -186,9 +189,9 @@ export function FilaDemo() {
           >
             Empezar de nuevo
           </button>
-        </>
+        </div>
       ) : (
-        <>
+        <div className="juntos">
           <button
             type="button"
             className="boton secundario chico"
@@ -197,10 +200,10 @@ export function FilaDemo() {
           >
             Ver la demo
           </button>
-          <button type="button" className="boton secundario chico" onClick={() => void ver('grabada')}>
+          <button type="button" className="boton sin-fondo chico" onClick={() => void ver('grabada')}>
             Ver la versión grabada
           </button>
-        </>
+        </div>
       )}
       {error && (
         <span className="senal rojo" role="alert">

@@ -1498,5 +1498,14 @@ Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: 
 Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.
 
 ## T-290 — Ronda de UX al cerrar Mascotas
-Estado: pendiente · Fecha: 2026-12-19 · Origen: Mascotas pasó a hecho · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-19 · Origen: Mascotas pasó a hecho · Tamaño: mediano, sola
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 4 (2026-12-13) se cerraron Mascotas y lo nuevo de Demo, Preguntas y Plugins: entran todos.
+
+Hecho el 2026-12-19: la ronda 5, con 49 capturas a dos tamaños. Arreglado: «Proceso» ya no se parte en dos con el chat angosto, Tu primer proyecto en Guías queda como su maqueta (Cambiar al lado del modelo, los botones en una fila) y el plugin Pruebas habla de «tú»; `04-ux.md` suma Guías y lo que muestra Este proyecto, y ya no dice que la Bandeja muestra el informe del evaluador. Hallazgos: T-291 y T-292. Detalle en `10-operacion.md` › Rondas de UX.
+## T-291 — El título de la conversación con el chat angosto
+Estado: pendiente · Fecha: 2026-12-19 · Origen: T-290 · Tamaño: chico, sola
+Ronda de UX 5: con la ventana a 1024 (el chat en 300 px), el título de la conversación queda en «Mira…» porque el historial, «+ Nueva» y «Continuar» ocupan casi todo. Con el chat angosto, Nueva va solo con su ícono (con su nombre al pasar el mouse) y el título gana ese lugar.
+
+## T-292 — Juntar los avisos de varios plugins sumados
+Estado: nueva · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290
+Ronda de UX 5: cuando llegan varios plugins a la vez (abrir Iridium con datos nuevos, o un proyecto que trae varios), van tres avisos «sumó el plugin…» apilados que tapan media pantalla hasta que se van solos. Podrían ir en uno solo («3 plugins nuevos», con la lista y Ver). Es raro en el uso diario: se decide si vale.

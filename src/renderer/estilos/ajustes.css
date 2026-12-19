@@ -491,3 +491,8 @@
 .guias-ajustes .sobre-guias b {
   color: var(--texto);
 }
+/* Tu primer proyecto (T-290, como su maqueta): Cambiar va al lado del modelo, en el mismo renglón del texto. */
+[data-demo="capacidad-demo"] .que .con-menu {
+  display: inline-block;
+  vertical-align: baseline;
+}

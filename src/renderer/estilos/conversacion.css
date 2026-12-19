@@ -153,12 +153,18 @@
   padding: 0 6px 0 0;
   color: var(--texto-3);
   font-size: var(--tam-chico);
+  /* T-290: con el chat angosto, «Proceso» se partía en dos («Proces/o»); ahora queda entero y el resumen se corta. */
+  max-width: 100%;
+  white-space: nowrap;
 }
 .proceso-ia .proceso-cab:hover {
   color: var(--texto-2);
 }
 .proceso-ia .proceso-cab .proceso-n {
   font: var(--estilo-codigo);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .nota-ia {
   color: var(--texto);

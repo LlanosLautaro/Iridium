@@ -53,7 +53,7 @@ function bloque(titulo, r, cuando) {
 
 async function panel($) {
   return [
-    bloque('Pruebas', await $.recuperar('pruebas'), 'Todavía no corrieron: tocá «Correr las pruebas».'),
+    bloque('Pruebas', await $.recuperar('pruebas'), 'Todavía no corrieron: toca «Correr las pruebas».'),
     bloque('Tipos', await $.recuperar('tipos'), 'Todavía no se revisaron.'),
   ]
 }

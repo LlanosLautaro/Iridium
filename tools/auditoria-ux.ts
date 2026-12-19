@@ -64,7 +64,15 @@ env.IRIDIUM_VSCODE = 'falso'
 
 const app = await electron.launch(exe ? { executablePath: exe, env } : { args: ['.'], env })
 const win = await app.firstWindow()
-await win.setViewportSize({ width: ancho, height: alto })
+// T-290: la ventana de verdad y no solo la vista, como cuando se achica a mano.
+async function tamano(w: number, h: number) {
+  await app.evaluate(
+    ({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]?.setContentSize(w ?? 0, h ?? 0),
+    [w, h],
+  )
+  await win.setViewportSize({ width: w, height: h })
+}
+await tamano(ancho, alto)
 if (tokens) {
   const css = await readFile(tokens, 'utf8')
   await win.waitForLoadState('domcontentloaded')
@@ -81,6 +89,24 @@ async function paso(nombre: string, hacer: () => Promise<unknown>) {
     await hacer()
     await win.waitForTimeout(450)
     await win.screenshot({ path: `${SALIDA}/${id}.png` })
+    // T-290: la pantalla propia de un plugin (un <webview>) sale mal en la captura de la ventana escondida: se ve como
+    // la dibujó antes de achicarse, cortada a la derecha. Se captura aparte, desde adentro, como se ve de verdad.
+    // Solo la que está a la vista (las de otras secciones quedan montadas y escondidas, y capturarlas no termina), y
+    // con un tope de tiempo por si acaso.
+    const vista = win.locator('webview:visible').first()
+    if (await vista.count()) {
+      const idVista = await vista.evaluate((w) =>
+        (w as unknown as { getWebContentsId(): number }).getWebContentsId(),
+      )
+      const png = await app.evaluate(async ({ webContents }, idVista) => {
+        const w = webContents.fromId(idVista)
+        if (!w) return null
+        const tope = new Promise<null>((r) => setTimeout(() => r(null), 5000))
+        const img = await Promise.race([w.capturePage(), tope])
+        return img ? img.toPNG().toString('base64') : null
+      }, idVista)
+      if (png) await writeFile(`${SALIDA}/${id}-plugin.png`, Buffer.from(png, 'base64'))
+    }
     hechos.push(id)
     console.log('ok', id)
   } catch (e) {
@@ -111,6 +137,10 @@ await win
   .getByRole('button', { name: 'Listo' })
   .click({ timeout: 3000 })
   .catch(() => {})
+// T-290: los avisos de los plugins sumados (con los datos aparte, todos son nuevos) se van solos con la ventana en uso;
+// escondida no, y tapaban la Bandeja y Frentes.
+for (const x of await win.locator('.aviso-flotante[data-aviso-plugin] .x').all())
+  await x.click().catch(() => {})
 await paso('enjambre', async () => {
   await win.getByRole('button', { name: 'Enjambre' }).click()
   await win.waitForTimeout(3000)
@@ -124,9 +154,9 @@ await win.keyboard.press('Escape')
 await paso('nuevo-proyecto', () => win.getByRole('button', { name: 'Nuevo proyecto' }).click())
 await win.keyboard.press('Escape')
 await paso('ancho-chico-grilla', async () => {
-  await win.setViewportSize({ width: 1024, height: 700 })
+  await tamano(1024, 700)
 })
-await win.setViewportSize({ width: ancho, height: alto })
+await tamano(ancho, alto)
 
 // Las secciones de afuera de los proyectos.
 for (const [nombre, atajo] of [
@@ -144,6 +174,8 @@ await paso('skills-detalle', async () => {
   await win.keyboard.press('Control+2')
   // La primera skill de la lista; sin skills, el Framework (que va primero).
   const skill = win.locator('.sk-columna .fila:not(.sk-framework)')
+  // La lista puede tardar en llegar (lee la carpeta de skills); sin esperarla, a veces solo había siluetas.
+  await win.locator('.sk-columna .sk-framework').waitFor({ timeout: 60_000 })
   await ((await skill.count()) > 0 ? skill.first() : win.locator('.sk-columna .sk-framework')).click()
 })
 // La primera idea que se abre en el lugar (los enlaces no se abren: se revisan), T-53. Sin ideas sueltas no hay
@@ -173,6 +205,14 @@ for (const s of seccionesAjustes) {
       .click(),
   )
 }
+// La mascota (frente Mascotas, T-290): elegida, va en el chat del proyecto mientras la IA trabaja.
+await paso('ajustes-mascota-elegida', async () => {
+  await win
+    .getByRole('navigation', { name: 'Secciones de Ajustes' })
+    .getByRole('button', { name: /^Apariencia/ })
+    .click()
+  await win.getByRole('radio', { name: /^Brote/ }).click()
+})
 await win.keyboard.press('Escape')
 
 // Un proyecto, este, en cada una de sus secciones. Su tarjeta lleva el nombre de la ficha (OR-10) o el de la carpeta.
@@ -192,7 +232,8 @@ const secciones = await win
   )
   .catch(() => [] as string[])
 console.log('secciones del proyecto:', secciones)
-for (const s of secciones) {
+// «Ejecutar» abre la app del proyecto (la de uso diario, en este): no es una sección y no se toca.
+for (const s of secciones.filter((x) => !/^Ejecutar/.test(x))) {
   const corto = (s.split(',')[0] ?? s).trim()
   await paso(`proyecto-${corto.toLowerCase().replace(/\s+/g, '-')}`, async () => {
     // Por el nombre corto: la cuenta de al lado («Git, 1 cambio») puede cambiar mientras se recorre.
@@ -215,6 +256,17 @@ await paso('chat-comandos', async () => {
 await cuadro.fill('').catch(() => {})
 await paso('chat-mas', () => win.getByRole('button', { name: /^Agregar/ }).click())
 await win.keyboard.press('Escape')
+// La mascota en el turno: un mensaje al motor falso («lento» tarda más), que no escribe nada en el proyecto.
+await paso('chat-mascota-trabajando', async () => {
+  await cuadro.fill('Mirar sin tocar nada (lento)')
+  await cuadro.press('Enter')
+  await win.locator('.linea-mascota').first().waitFor({ timeout: 10_000 })
+  await win.waitForTimeout(1500)
+})
+await paso('chat-mascota-al-terminar', async () => {
+  await win.locator('.linea-mascota.sola').first().waitFor({ timeout: 90_000 })
+  await win.waitForTimeout(1500)
+})
 // Frentes con el segundo frente elegido (el primero es el que abre).
 await paso('proyecto-frentes-otro', async () => {
   await delProyecto('Frentes').click()
@@ -228,10 +280,10 @@ await paso('proyecto-ideas-detalle', async () => {
 await paso('proyecto-ancho-chico', async () => {
   await win.keyboard.press('Escape')
   await delProyecto(secciones[0] ?? 'Pendientes y scripts').click()
-  await win.setViewportSize({ width: 1024, height: 700 })
+  await tamano(1024, 700)
   await win.waitForTimeout(600)
 })
-await win.setViewportSize({ width: ancho, height: alto })
+await tamano(ancho, alto)
 
 // Otro proyecto cualquiera (el segundo de la grilla), para ver uno que no es Iridium.
 await paso('otro-proyecto', async () => {
