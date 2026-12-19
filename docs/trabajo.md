@@ -1503,8 +1503,10 @@ Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los 
 
 Hecho el 2026-12-19: la ronda 5, con 49 capturas a dos tamaños. Arreglado: «Proceso» ya no se parte en dos con el chat angosto, Tu primer proyecto en Guías queda como su maqueta (Cambiar al lado del modelo, los botones en una fila) y el plugin Pruebas habla de «tú»; `04-ux.md` suma Guías y lo que muestra Este proyecto, y ya no dice que la Bandeja muestra el informe del evaluador. Hallazgos: T-291 y T-292. Detalle en `10-operacion.md` › Rondas de UX.
 ## T-291 — El título de la conversación con el chat angosto
-Estado: pendiente · Fecha: 2026-12-19 · Origen: T-290 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-19 · Origen: T-290 · Tamaño: chico, sola
 Ronda de UX 5: con la ventana a 1024 (el chat en 300 px), el título de la conversación queda en «Mira…» porque el historial, «+ Nueva» y «Continuar» ocupan casi todo. Con el chat angosto, Nueva va solo con su ícono (con su nombre al pasar el mouse) y el título gana ese lugar.
+
+Hecho el 2026-12-19: con el chat angosto (la ventana a 1024), Nueva queda solo con su «+», dice «Nueva: abrir una conversación en blanco…» al pasar el mouse y el título pasa de «Mira…» a «Mirar sin toca…». Con el chat de siempre (a 1440) sigue «+ Nueva». Comprobado con capturas a los dos tamaños.
 
 ## T-292 — Juntar los avisos de varios plugins sumados
 Estado: nueva · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290

@@ -2195,12 +2195,15 @@ export function Conversacion({
         {!sinConversacion && (
           <button
             type="button"
-            className="boton sin-fondo chico"
+            className="boton sin-fondo chico nueva-conv"
             disabled={enviando || trabajando || enBlanco}
+            // Con el chat angosto va solo con su ícono (T-291): el nombre queda para el lector de pantalla y al pasar
+            // el mouse, y el título de la conversación gana ese lugar.
+            aria-label="Nueva"
             title={
               general
-                ? 'Abrir una conversación en blanco: empieza con lo que le escribas'
-                : 'Abrir una conversación en blanco: empieza con lo que le escribas, o con Continuar'
+                ? 'Nueva: abrir una conversación en blanco, que empieza con lo que le escribas'
+                : 'Nueva: abrir una conversación en blanco, que empieza con lo que le escribas o con Continuar'
             }
             onClick={() => {
               volverDeLeer()
@@ -2208,7 +2211,7 @@ export function Conversacion({
             }}
           >
             <Icono nombre="mas" />
-            Nueva
+            <span className="texto-nueva">Nueva</span>
           </button>
         )}
         {!general && !simple && !leyendo && (

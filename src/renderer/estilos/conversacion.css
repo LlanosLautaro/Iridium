@@ -11,6 +11,20 @@
   flex: none;
   min-height: var(--alto-cabecera-conversacion);
   padding: var(--esp-2) var(--esp-3) var(--esp-2) var(--esp-4);
+  container: cabecera-conversacion / inline-size;
+}
+/* Con el chat angosto (T-291), Nueva va solo con su ícono, como un botón de ícono, y el título gana ese lugar: a 300 px
+   el historial, Nueva y Continuar dejaban el título en «Mira…». Con el chat de siempre (unos 365 px) sigue con su
+   nombre. El corte mide el ancho de adentro, sin el relleno: unos 275 px a 1024 y 335 px a 1440 */
+@container cabecera-conversacion (max-width: 310px) {
+  .cab-conv .nueva-conv {
+    width: var(--alto-control-chico);
+    padding: 0;
+    justify-content: center;
+  }
+  .cab-conv .nueva-conv .texto-nueva {
+    display: none;
+  }
 }
 .cab-conv .nombre-conv {
   flex: 1;
