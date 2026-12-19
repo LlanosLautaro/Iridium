@@ -1,7 +1,7 @@
 # Estado del módulo: Mascotas
 
 **Tipo:** sección (una mascota animada que acompaña el turno de la IA y se mueve según lo que hace; R-193)
-**Última actualización:** 2026-12-15
+**Última actualización:** 2026-12-19
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/` · `src/main/` · `tests/ms2-mascota-propia.test.ts` · `tests/e2e/ms2-mascota-propia.spec.ts`
 
@@ -14,11 +14,12 @@
 | 4. UX | hecho (2026-12-14: aprobada en Q-500 con las cuatro de Iridium, provisorias; D-351) | `ux.md` |
 | 5. Diseño técnico | hecho (2026-12-14, D-352) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-14: PZ-20 Mascota en la línea, PZ-21 Opción de mascota y PZ-22 Cuadro de animación, en las maquetas `mascotas-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (MS-I1 probada en Q-508; MS-I2 hecha y comprobada por otra IA, espera tu ojo en Q-511) | este archivo |
-| 8. Calidad | pendiente | este archivo |
+| 7. Construcción | hecho (MS-I1 probada en Q-508; MS-I2 en Q-511, 2026-12-19) | este archivo |
+| 8. Calidad | en curso (la toma el avance solo) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-19, tu prueba de Crear la mía** (Q-511): anduvo. Pediste usarla desde su conversación: al pie del chat de una mascota tuya con el dibujo limpio y sin elegir aparece «Pancho ya se puede usar en el chat» con **Usar esta mascota**. Y la mascota también va en «Esperando lo que dejó de fondo», en la consola, en lugar de la ruedita (R-213). Una mascota propia del evaluador, para debatir (T-287). Sigue la calidad.
 **2026-12-15, Crear la mía** (MS-I2): en Ajustes › Apariencia › Mascota, «Crear la mía» abre la carpeta de tu mascota (solo Mascota y Archivos) con su conversación; cada vez que la IA guarda el dibujo, la vista previa muestra las diez y cómo se ve en el chat, y **Usar esta mascota** la elige. Lo que no es dibujo no se muestra: se dice qué sobra y se le pide a la IA que lo saque. Tus mascotas tienen **Editar con la IA** y **Borrar**. Otra IA lo comprobó (`evidencia/MS-I2.md`): Borrar fallaba (la nueva heredaba la conversación de la borrada), se arregló y lo volvió a mirar. Te queda crearla con la IA de verdad, en Q-511.
 **2026-12-14, la mascota en el turno** (MS-I1): en Ajustes › Apariencia › Mascota eliges Ninguna (como viene) o una de las cuatro de Iridium, que recorren sus animaciones al pasar el mouse. Elegida, va en lugar de la ruedita de «Trabajando» y cambia con lo que hace la IA; al terminar queda sola debajo de la respuesta: festeja y se duerme, o te espera si dejó una pregunta. Con «menos movimiento» de Windows queda quieta. Otra IA lo comprobó entero (`evidencia/MS-I1.md`); la miraste en Q-508 (bien) y, a tu pedido (R-211), en el chat va al doble de grande. Sigue Crear la mía (MS-I2), sola.
 **2026-12-14, el diseño técnico** (`diseno-tecnico.md`, D-352): la mascota se muestra siempre como imagen desde un protocolo propio que le pone los colores del tema y la deja quieta con «menos movimiento». **Los dibujos de Iridium quedan fáciles de cambiar:** cada uno es un archivo de Diseño (`mascota-brote.svg`…), el mismo que ven las maquetas; cambiarlo, sumar uno o sacarlo es cambiar ese archivo, sin tocar código, y una prueba frena el que no cumple. Las tres piezas nuevas ya están en el sistema (Diseño › Sistema: Mascota en la línea, Opción de mascota y Cuadro de animación) y las maquetas las usan. Sigue la construcción, sola.
@@ -43,13 +44,14 @@ Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
 - [x] La mascota en el turno y elegirla en Ajustes › Apariencia › Mascota, con las cuatro de Iridium (MS-I1, T-239)
 - [x] Crear la mía: su carpeta y su conversación, la vista previa de las diez, Usar esta mascota, Editar con la IA y Borrar (MS-I2, T-239)
 - [x] Mirar la mascota en el chat (Q-508; anduvo el 2026-12-15, y al doble de tamaño desde R-211)
-- [ ] Crear la tuya con la IA (Q-511, chico)
-- [ ] La calidad del frente y cerrarlo (T-239, mediano, depende; con tu Q-511)
+- [x] Crear la tuya con la IA (Q-511; anduvo el 2026-12-19, y se puede usar desde su conversación)
+  - [x] La mascota al esperar lo que dejó de fondo (R-213)
+- [ ] La calidad del frente y cerrarlo (T-239, mediano, sola)
 - [ ] El diseño prolijo de las mascotas de Iridium, quizás tipo Live2D (T-273, grande, depende; después de la primera versión)
 
 ## Próximo paso
-Con tu Q-511, la calidad del frente y cerrarlo. Nada va solo hasta entonces; el diseño prolijo (T-273), después.
-**Leer antes:** `evidencia/MS-I1.md` y `evidencia/MS-I2.md`; tus respuestas.
+La calidad del frente y cerrarlo (va sola); el diseño prolijo (T-273) y la mascota del evaluador (T-287, idea), después.
+**Leer antes:** `evidencia/MS-I1.md` y `evidencia/MS-I2.md`; `respuestas/Q-511.md`.
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -63,7 +65,7 @@ Con tu Q-511, la calidad del frente y cerrarlo. Nada va solo hasta entonces; el 
 | ID | Objetivo | Estado |
 |---|---|---|
 | MS-I1 | La mascota en el turno, con las cuatro de Iridium, y elegirla en Ajustes › Apariencia › Mascota | hecho (probada en Q-508, 2026-12-15) |
-| MS-I2 | Crear la mía: su carpeta y su conversación, la vista previa de las diez, Usar esta mascota, Editar con la IA y Borrar | en curso (hecha y comprobada por otra IA; espera tu ojo, Q-511) |
+| MS-I2 | Crear la mía: su carpeta y su conversación, la vista previa de las diez, Usar esta mascota, Editar con la IA y Borrar | hecho (probada en Q-511, 2026-12-19) |
 
 ## Log de iteraciones
 ### MS-I2, Crear la mía — 2026-12-15 (avance solo, T-239)
@@ -84,7 +86,7 @@ Con tu Q-511, la calidad del frente y cerrarlo. Nada va solo hasta entonces; el 
 - **Hecho:** la carpeta `Mascotas` en la de Iridium, una `Mascota N` por mascota con un número que no se usó nunca (`.ultima`), con `GUIA.md` (las diez, las reglas, lo que no se puede y de ejemplo una de las de Iridium) y `AGENTS.md` (`core/mascota.ts`, `infra/mascotas.ts`); `INSTRUCCION_MASCOTA`; el repaso al guardar guarda `limpia.svg` y el protocolo sirve las propias solo por el nombre de su carpeta (`?actual=1` para la vista previa). Cada carpeta es una conversación como la del tema (`deIridiumAparte` en `ipc/puente.ts`), con la pestaña con el nombre de la mascota, y la vigilancia avisa `mascotaCambio`. En la ventana, la sección Mascota (`secciones/proyecto/VistaMascota.tsx`, MS-W3 y MS-W4) y en Ajustes las tuyas, la rota, Crear la mía, Editar con la IA y Borrar con su confirmación (que cierra su pestaña y olvida sus conversaciones, `sesiones.olvidarRuta`).
 - **Pruebas:** `tests/ms2-mascota-propia.test.ts` (14) y `tests/e2e/ms2-mascota-propia.spec.ts` (2, con capturas `ms2-*.png`); las de MS-I1, el tema y Ajustes siguen pasando.
 - **Comprobado:** `evidencia/MS-I2.md`, por otra IA: 11 de 13 a la primera; Borrar falló (la mascota nueva reusaba la carpeta de la borrada y abría con su conversación, y la pestaña quedaba abierta), se arregló y en la segunda vuelta anduvo. Anotó dos detalles, también arreglados: el aviso al no poder borrar con la IA trabajando decía otro motivo, y Escape dejaba de cerrar Ajustes después de borrar.
-- **Queda:** tu ojo (Q-511).
+- **Queda:** nada. Tu ojo, bien en Q-511 (2026-12-19). Tu pedido ahí, hecho: al pie de la conversación de una mascota tuya con el dibujo limpio y sin elegir, «Usar esta mascota» (`UsarDesdeConversacion` en `VistaMascota.tsx`; `tests/e2e/ms2-mascota-propia.spec.ts`, captura `q511-usar-desde-chat.png`). Y R-213: la línea «Esperando lo que dejó de fondo» lleva la mascota en la consola (`tests/e2e/ms1-mascota.spec.ts`, captura `r213-esperando-fondo.png`).
 ### MS-I1, la mascota en el turno — 2026-12-14 (avance solo, T-239)
 - **Criterios de aceptación** (de `ux.md` › MS-W1 y MS-W2, escritos antes de mostrarlo al evaluador):
   1. En Ajustes › Apariencia, debajo de Tu tema, la fila Mascota ofrece Ninguna, Brote, Chispa, Nube y Tecla, cada una con su dibujo y su nombre; de entrada está marcada Ninguna.

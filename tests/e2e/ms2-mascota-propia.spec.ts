@@ -96,7 +96,9 @@ test('Crear la mía: la vista previa vacía, el dibujo al guardarlo, el aviso, U
   await expect(secciones.getByRole('button', { name: 'Mascota' })).toHaveAttribute('aria-current', 'page')
   await expect(secciones.getByRole('button', { name: 'Archivos' })).toBeVisible()
   await expect(win.getByText('Todavía no hay dibujo. Cuéntale a la IA cómo la quieres')).toBeVisible()
-  await expect(win.getByRole('button', { name: 'Usar esta mascota' })).toBeDisabled()
+  await expect(win.locator('.cabecera').getByRole('button', { name: 'Usar esta mascota' })).toBeDisabled()
+  // Sin dibujo, la conversación no ofrece usarla (Q-511).
+  await expect(win.locator('[data-usar-mascota]')).toHaveCount(0)
   await expect(
     win.getByText('Cuéntame cómo quieres tu mascota: qué es, cómo se mueve y cómo se llama.'),
   ).toBeVisible()
@@ -122,16 +124,22 @@ test('Crear la mía: la vista previa vacía, el dibujo al guardarlo, el aviso, U
   await writeFile(join(carpeta, 'mascota.svg'), await pancho('<script>fetch("https://ejemplo.com")</script>'))
   await expect(win.getByText('Pancho trae algo que no es dibujo')).toBeVisible({ timeout: 10_000 })
   await expect(cuadros).toHaveCount(0)
-  await expect(win.getByRole('button', { name: 'Usar esta mascota' })).toBeDisabled()
+  await expect(win.locator('.cabecera').getByRole('button', { name: 'Usar esta mascota' })).toBeDisabled()
+  await expect(win.locator('[data-usar-mascota]')).toHaveCount(0)
   await win.getByRole('button', { name: 'Pedirle a la IA que lo saque' }).click()
   await expect(win.locator('.citado', { hasText: 'Sacar lo que no es dibujo' })).toBeVisible()
   await win.locator('.trabajo.proyecto').screenshot({ path: 'test-results/ms2-aviso.png' })
 
-  // 4. Limpio otra vez: Usar esta mascota la elige y el botón pasa a ser la señal.
+  // 4. Limpio otra vez: al pie de su conversación se puede usar ahí mismo (Q-511); la elige y el botón de arriba pasa
+  // a ser la señal.
   await writeFile(join(carpeta, 'mascota.svg'), await pancho())
   await expect(cuadros).toHaveCount(10, { timeout: 10_000 })
-  await win.getByRole('button', { name: 'Usar esta mascota' }).click()
+  const enConversacion = win.locator('[data-usar-mascota]')
+  await expect(enConversacion).toContainText('Pancho ya se puede usar en el chat.')
+  await win.locator('.trabajo.proyecto').screenshot({ path: 'test-results/q511-usar-desde-chat.png' })
+  await enConversacion.getByRole('button', { name: 'Usar esta mascota' }).click()
   await expect(win.getByText('En uso en el chat')).toBeVisible()
+  await expect(enConversacion).toHaveCount(0)
   await expect.poll(async () => (await leerConfig()).mascota).toEqual({ de: 'propia', id: 'Mascota 1' })
 
   // 5. En Ajustes, Pancho «tuya» elegida, con Editar con la IA y Borrar.

@@ -288,6 +288,7 @@
 | D-366 | 2026-12-17 | Frentes | 10 | El plan de Claude sale de la cuenta, no de lo que guardó Claude Code, y distingue Max 5x de Max 20x | vigente |
 | D-367 | 2026-12-18 | Biblioteca | 10 | El diseño de Iridium arranca ya, con una propuesta de la IA que parte de los enlaces de diseño que juntó el usuario | vigente |
 | D-368 | 2026-12-19 | Frentes | 10 | Los tamaños se miden en el período de Pro y el aviso solo dice lo que gasta de más | vigente |
+| D-369 | 2026-12-19 | Biblioteca | 10 | El diseño de Iridium va en dos tandas: primero las guías, después el catálogo | vigente |
 
 ---
 
@@ -6393,3 +6394,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El tamaño dice cuánto trabajo es un paso, no cuánto del período de cada plan. Desde D-299 lo que pide libre cada tamaño sale de lo medido, así que un tamaño que gasta menos no frena nada; uno que gasta más sí puede quedarse sin período a la mitad.
 
 **Consecuencias:** `core/tamanos.ts` › `escalaDelPlan` y `esperadoDelPlan`. Si Anthropic cambia cuánto rinde cada plan, se cambia ahí. El framework sigue diciendo los tamaños en el período de 5 horas (el de Pro).
+
+## D-369 — El diseño de Iridium va en dos tandas: primero las guías, después el catálogo
+
+- **Fecha:** 2026-12-19
+- **Ámbito:** Biblioteca
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-529: con qué orden se mejora lo que Iridium sabe de diseño, a partir de la propuesta (`modulos/plantillas/propuesta-diseno.md`, D-367).
+
+**Opciones consideradas:**
+1. A) Dos tandas, primero las guías (elegida)
+2. B) Primero el catálogo: se ve antes, pero la IA elige estilos sin la regla de alejarse de lo de siempre
+3. C) Todo junto: tarda más en llegar cualquier parte
+
+**Decisión:** Primero la guía de dirección, el movimiento en el hito 6, el repaso más firme y dónde buscar (mediano, va solo); después el catálogo de estilos y movimiento con la primera tanda recomendada en la maqueta (4 estilos: Negro de instrumento, Vidrio esmerilado, Papel y tinta, Consola de película; 6 movimientos: pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren), porque el usuario no marcó otras.
+
+**Motivo:** Lo más barato y lo que más se nota va primero: mejora ya cada proyecto que pase por los hitos 4 y 6.
+
+**Consecuencias:** Los dos pasos de la ruta de Biblioteca quedan para el avance solo, en ese orden. Si el usuario quiere otros estilos o movimientos en la primera tanda, se cambian antes de construir el catálogo.

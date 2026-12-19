@@ -90,6 +90,7 @@ import { duracionDelTramo, ultimoCuando } from './duracion-tramo'
 import { tocarEnlace } from './enlaces'
 import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
 import { Captura } from './Revision'
+import { UsarDesdeConversacion } from './VistaMascota'
 
 /** Dónde quedó cada conversación: la posición y si estaba pegada al final (para seguir lo que llega). */
 const posiciones = new Map<string, { arriba: number; alFinal: boolean }>()
@@ -1196,8 +1197,13 @@ function Hilo({
       )}
       {!trabajando && ficha?.fondo && ficha.fondo.length > 0 && (
         // Terminó el turno pero dejó algo corriendo (T-65): cuando termine, sigue sola.
-        <div className="ahora esperando" role="status">
-          <Icono nombre="sync" gira />
+        // Con una mascota elegida, ella va en lugar de la ruedita, en la consola: lo de fondo es un comando (R-213).
+        <div
+          className={mascota ? 'ahora esperando linea-mascota' : 'ahora esperando'}
+          role="status"
+          data-espera-fondo
+        >
+          {mascota ? <Mascota mascota={mascota} animacion="consola" /> : <Icono nombre="sync" gira />}
           Esperando lo que dejó de fondo · {ficha.fondo.join(' · ')}
         </div>
       )}
@@ -1208,6 +1214,7 @@ function Hilo({
           <Mascota mascota={mascota} animacion={finMascota} />
         </div>
       )}
+      {!trabajando && <UsarDesdeConversacion ruta={ruta} />}
     </section>
   )
 }

@@ -46,27 +46,51 @@ export function citaRoto(): Cita {
 /** Lo que dice la línea «En el chat» de cada animación (Dormida va sin texto, como en el chat). */
 const textoEnChat = (a: Animacion) => (a === 'dormida' ? '' : DATOS_ANIMACION[a].nombre)
 
-export function VistaMascota({ ruta }: { ruta: string }) {
+/**
+ * Lo que hace falta para elegir una mascota propia desde su carpeta: la vista previa y, al pie de su conversación,
+ * «Usar esta mascota» (Q-511). Solo se puede usar con el dibujo limpio.
+ */
+export function useUsarMascota(ruta: string) {
   const m = usarEstado((s) => s.mascotas?.propias.find((x) => x.carpeta === ruta) ?? null)
-  const nombre = usarEstado((s) => m?.nombre ?? tarjetaDe(s.lista, ruta)?.nombre ?? '')
   const elegida = usarEstado((s) => s.preferencias.mascota)
   const cambiarAjustes = usarEstado((s) => s.cambiarAjustes)
-  const citar = usarEstado((s) => s.citar)
-  const huella = useHuellaTema()
-  const quieta = useMenosMovimiento()
-  const [enChat, setEnChat] = useState<Animacion>('leyendo')
   const [falla, setFalla] = useState(false)
-
   const vacia = !m || m.vacia
   const sobra = m !== null && !m.vacia && !m.roto && m.sobra.length > 0
   const roto = m !== null && m.roto
   const limpia = m !== null && !vacia && !sobra && !roto && m.sePuedeMostrar
   const enUso = m !== null && elegida?.de === 'propia' && elegida.id === m.id
-
   const usar = async () => {
     if (!m) return
     setFalla(!(await cambiarAjustes({ mascota: { de: 'propia', id: m.id } })))
   }
+  return { m, vacia, sobra, roto, limpia, enUso, usar, falla }
+}
+
+/** Al pie de la conversación de una mascota propia, con el dibujo limpio y sin elegir: usarla sin ir a la vista previa. */
+export function UsarDesdeConversacion({ ruta }: { ruta: string }) {
+  const { m, limpia, enUso, usar, falla } = useUsarMascota(ruta)
+  if (!m || !limpia || enUso) return null
+  return (
+    <div className="ahora usar-mascota" data-usar-mascota>
+      <span>
+        {falla ? 'No se pudo guardar; sigue como antes.' : `${m.nombre} ya se puede usar en el chat.`}
+      </span>
+      <button type="button" className="boton secundario chico" onClick={() => void usar()}>
+        <Icono nombre="tilde" />
+        Usar esta mascota
+      </button>
+    </div>
+  )
+}
+
+export function VistaMascota({ ruta }: { ruta: string }) {
+  const { m, vacia, sobra, roto, limpia, enUso, usar, falla } = useUsarMascota(ruta)
+  const nombre = usarEstado((s) => m?.nombre ?? tarjetaDe(s.lista, ruta)?.nombre ?? '')
+  const citar = usarEstado((s) => s.citar)
+  const huella = useHuellaTema()
+  const quieta = useMenosMovimiento()
+  const [enChat, setEnChat] = useState<Animacion>('leyendo')
 
   /** La imagen del dibujo que acaba de guardar la IA, con esa animación (o la de reemplazo si le falta). */
   const imagen = (a: Animacion) => {

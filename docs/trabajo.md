@@ -1481,3 +1481,7 @@ Hecho el 2026-12-19: el avance junta solo una copia suya que chocó, antes que c
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-19 · Origen: chat del 2026-12-19
 Pedido en el chat: con Max 5x seguía el aviso «los medianos gastan 4.6 % del período, como uno chico». Lo esperado de cada tamaño estaba en el período de Pro; con Max es unas 5 veces más grande (20 con Max 20x). Y el aviso solo dice lo que gasta de más.
 Hecho el 2026-12-19: lo esperado va en el período de tu plan (D-368); con lo que gastan hoy los pasos, sin aviso.
+
+## T-287 — Una mascota propia para el evaluador
+Estado: nueva · Idea: IA · Frente: Mascotas · Fecha: 2026-12-19 · Origen: R-213
+En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota principal y quizás necesiten algo propio; dijiste que lo debatimos luego. Al tomarla: una Q-n con opciones (la misma, otra elegida aparte, o una fija del evaluador).

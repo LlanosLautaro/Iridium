@@ -162,6 +162,24 @@ test('sin pregunta, festeja unos segundos y se duerme', async () => {
   await app.close()
 })
 
+test('esperando lo que dejó de fondo, la mascota va en la consola en lugar de la ruedita (R-213)', async () => {
+  const { app, win } = await abrir({ IRIDIUM_FALSO_PASO_MS: '300' })
+  await elegir(win, 'Brote')
+  await win.keyboard.press('Escape')
+  const cuadro = win.getByLabel('Mensaje para la IA')
+  await cuadro.fill('Corré las pruebas de fondo')
+  await cuadro.press('Enter')
+  const espera = win.locator('.ahora.esperando')
+  await expect(espera).toContainText('Esperando lo que dejó de fondo')
+  await expect(espera.locator('img.mascota')).toHaveAttribute('data-animacion', 'consola')
+  await expect(espera.locator('svg')).toHaveCount(0)
+  // No queda además la mascota sola debajo: una sola mascota a la vez.
+  await expect(win.locator('.hilo > .linea-mascota.sola')).toHaveCount(0)
+  await win.locator('.hilo').screenshot({ path: 'test-results/r213-esperando-fondo.png' })
+  await expect(win.locator('.hilo')).toContainText('Terminaron las pruebas de fondo', { timeout: 15_000 })
+  await app.close()
+})
+
 test('con menos movimiento, la dirección lleva quieta', async () => {
   const { app, win } = await abrir()
   await win.emulateMedia({ reducedMotion: 'reduce' })

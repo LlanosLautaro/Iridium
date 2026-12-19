@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-18
+**Última actualización:** 2026-12-19
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts`
 
@@ -84,8 +84,9 @@
 - [x] Una pasada del evaluador por las pruebas que esperan, en todos los proyectos: la sección en `evaluador.md` y su novedad (D-347)
 - [x] Elegir cuándo arrancar el diseño de Iridium: ahora, por una propuesta (Q-519 A, D-367)
 - [x] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367; `propuesta-diseno.md`)
-- [ ] Mejorar la skill y las guías de diseño con lo que elijas de la propuesta: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, mediano, Q-529)
-  - [ ] El catálogo de estilos y movimiento, con la primera tanda que marques en la maqueta (T-143, grande, Q-529)
+- [x] Elegir el orden: primero las guías, después el catálogo (Q-529 A, D-369)
+- [ ] Mejorar la skill y las guías de diseño: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, D-369, mediano, sola)
+- [ ] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, grande, sola)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
@@ -253,5 +254,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Esperar tu elección sobre la propuesta del diseño (Q-529); con ella, hacer la primera tanda que elijas.
-**Leer antes:** `propuesta-diseno.md` › Lo que propongo; `respuestas/Q-529.md`.
+Las guías de diseño: la de dirección, el movimiento en el hito 6, el repaso y dónde buscar (D-369, va sola); después el catálogo.
+**Leer antes:** `propuesta-diseno.md` › Lo que propongo; D-369.
