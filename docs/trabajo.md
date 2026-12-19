@@ -1251,8 +1251,9 @@ Evaluada el 2026-12-08: el armado solo espera a que no haya cambios a medias en 
 Hecho el 2026-12-09 (D-324): la app que se usa instalada se arma en una copia aparte del último commit, sin esperar a la IA ni a los cambios a medias; si ahí falla, ese commit va en el proyecto como antes. El registro dice qué espera frena un armado.
 
 ## T-239 — Mascotas que se mueven según lo que hace la IA
-Estado: en curso · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
+Estado: hecho · Frente: Mascotas · Fecha: 2026-12-08 · Origen: R-193
 Como las mascotas de Codex: una mascota animada junto al turno de la IA que cambia de animación según lo que está haciendo (leyendo, usando la consola, editando, pensando). Se gasta uso una sola vez para crear la mascota personalizada; después solo se reproducen sus animaciones según el paso del turno, sin IA. No aporta valor de fondo: hace la app más amigable. Pediste abrirlo como frente (R-193).
+Hecho el 2026-12-19: la mascota acompaña el turno con las cuatro de Iridium o una tuya creada con la IA (MS-I1, MS-I2), con la calidad repasada; el frente cerró en 1.15.0. El diseño prolijo sigue aparte (T-273).
 
 ## T-240 — Mostrar en el celular los proyectos que estén trabajando, esto es un indicador en sus cards
 Estado: hecho · Idea: usuario · Frente: Android · Fecha: 2026-12-09
@@ -1495,3 +1496,7 @@ Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire 
 ## T-289 — El catálogo vivo en la Biblioteca de Iridium
 Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
 Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.
+
+## T-290 — Ronda de UX al cerrar Mascotas
+Estado: pendiente · Fecha: 2026-12-19 · Origen: Mascotas pasó a hecho · Tamaño: mediano, sola
+Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 4 (2026-12-13) se cerraron Mascotas y lo nuevo de Demo, Preguntas y Plugins: entran todos.

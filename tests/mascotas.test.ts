@@ -142,6 +142,38 @@ describe('el repaso de lo que sobra', () => {
     const grande = LIMPIO.replace('</svg>', `<desc>${'x'.repeat(260 * 1024)}</desc></svg>`)
     expect(repasarMascota(grande).sobra).toEqual(['un dibujo demasiado grande'])
   })
+
+  // Calidad del frente: casos raros de cómo puede llegar el archivo de la IA.
+  it('miles de grupos uno dentro de otro no rompen el repaso: no se muestra y dice por qué', () => {
+    const hondo = LIMPIO.replace('</svg>', `${'<g>'.repeat(20_000)}${'</g>'.repeat(20_000)}</svg>`)
+    const r = repasarMascota(hondo)
+    expect(r.legible).toBe(true)
+    expect(r.sobra).toEqual(['un dibujo con demasiados niveles'])
+    expect(r.nombre).toBe('Pancho')
+    // Unos pocos niveles de más, como los de un dibujo de verdad, pasan.
+    expect(
+      repasarMascota(LIMPIO.replace('</svg>', `${'<g>'.repeat(20)}${'</g>'.repeat(20)}</svg>`)).sobra,
+    ).toEqual([])
+  })
+
+  it('con la marca de UTF-8, la declaración XML o renglones de Windows se lee igual', () => {
+    for (const v of [
+      `\uFEFF${LIMPIO}`,
+      `<?xml version="1.0" encoding="UTF-8"?>\n${LIMPIO}`,
+      LIMPIO.replace(/\n/g, '\r\n'),
+    ])
+      expect(repasarMascota(v)).toMatchObject({ legible: true, sobra: [], nombre: 'Pancho' })
+  })
+
+  it('un programa en otro espacio de nombres sobra igual; una entidad de un archivo de afuera no se lee', () => {
+    const otro = LIMPIO.replace(
+      '</svg>',
+      '<h:script xmlns:h="http://www.w3.org/1999/xhtml">x()</h:script></svg>',
+    )
+    expect(repasarMascota(otro).sobra).toEqual(['un programa'])
+    const ext = `<!DOCTYPE svg [<!ENTITY x SYSTEM "file:///C:/Windows/win.ini">]>${LIMPIO.replace('Pancho', '&x;')}`
+    expect(repasarMascota(ext).legible).toBe(false)
+  })
 })
 
 describe('servir una mascota', () => {

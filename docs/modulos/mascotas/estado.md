@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho (2026-12-14, D-352) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (2026-12-14: PZ-20 Mascota en la línea, PZ-21 Opción de mascota y PZ-22 Cuadro de animación, en las maquetas `mascotas-*.html`) | `docs/diseno/piezas.css` |
 | 7. Construcción | hecho (MS-I1 probada en Q-508; MS-I2 en Q-511, 2026-12-19) | este archivo |
-| 8. Calidad | en curso (la toma el avance solo) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 8. Calidad | hecho (2026-12-19, el avance solo) | este archivo › Calidad |
+| 9. Lanzamiento | hecho (2026-12-19: va con la versión 1.15.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-19, la calidad y el cierre** (el avance solo): el frente queda en operación con la versión 1.15.0. El repaso encontró un caso raro: un dibujo con miles de grupos uno dentro de otro (pesando menos del límite) rompía la lista de mascotas y los nombres de las pestañas; ahora ese dibujo no se muestra y dice «un dibujo con demasiados niveles». Ajustes con doce mascotas tuyas abre en medio segundo, se maneja con el teclado y todos los textos se leen bien sobre el negro. Detalle en › Calidad. Sigue la ronda de UX (T-290); el diseño prolijo, al final (T-273).
 **2026-12-19, tu prueba de Crear la mía** (Q-511): anduvo. Pediste usarla desde su conversación: al pie del chat de una mascota tuya con el dibujo limpio y sin elegir aparece «Pancho ya se puede usar en el chat» con **Usar esta mascota**. Y la mascota también va en «Esperando lo que dejó de fondo», en la consola, en lugar de la ruedita (R-213). Una mascota propia del evaluador, para debatir (T-287). Sigue la calidad.
 **2026-12-15, Crear la mía** (MS-I2): en Ajustes › Apariencia › Mascota, «Crear la mía» abre la carpeta de tu mascota (solo Mascota y Archivos) con su conversación; cada vez que la IA guarda el dibujo, la vista previa muestra las diez y cómo se ve en el chat, y **Usar esta mascota** la elige. Lo que no es dibujo no se muestra: se dice qué sobra y se le pide a la IA que lo saque. Tus mascotas tienen **Editar con la IA** y **Borrar**. Otra IA lo comprobó (`evidencia/MS-I2.md`): Borrar fallaba (la nueva heredaba la conversación de la borrada), se arregló y lo volvió a mirar. Te queda crearla con la IA de verdad, en Q-511.
 **2026-12-14, la mascota en el turno** (MS-I1): en Ajustes › Apariencia › Mascota eliges Ninguna (como viene) o una de las cuatro de Iridium, que recorren sus animaciones al pasar el mouse. Elegida, va en lugar de la ruedita de «Trabajando» y cambia con lo que hace la IA; al terminar queda sola debajo de la respuesta: festeja y se duerme, o te espera si dejó una pregunta. Con «menos movimiento» de Windows queda quieta. Otra IA lo comprobó entero (`evidencia/MS-I1.md`); la miraste en Q-508 (bien) y, a tu pedido (R-211), en el chat va al doble de grande. Sigue Crear la mía (MS-I2), sola.
@@ -46,12 +47,28 @@ Abierto el 2026-12-08 con R-193, a pedido tuyo (D-321, T-239).
 - [x] Mirar la mascota en el chat (Q-508; anduvo el 2026-12-15, y al doble de tamaño desde R-211)
 - [x] Crear la tuya con la IA (Q-511; anduvo el 2026-12-19, y se puede usar desde su conversación)
   - [x] La mascota al esperar lo que dejó de fondo (R-213)
-- [ ] La calidad del frente y cerrarlo (T-239, mediano, sola)
-- [ ] El diseño prolijo de las mascotas de Iridium, quizás tipo Live2D (T-273, grande, depende; después de la primera versión)
+- [x] La calidad del frente y cerrarlo (T-239; 2026-12-19, 1.15.0)
+- [ ] El diseño prolijo de las mascotas de Iridium, quizás tipo Live2D (T-273, grande, depende; al final de la ruta de Iridium, como pediste en Q-500)
 
 ## Próximo paso
-La calidad del frente y cerrarlo (va sola); el diseño prolijo (T-273) y la mascota del evaluador (T-287, idea), después.
-**Leer antes:** `evidencia/MS-I1.md` y `evidencia/MS-I2.md`; `respuestas/Q-511.md`.
+Frente cerrado (2026-12-19, 1.15.0). Lo que salga del uso va a `trabajo.md` con `Frente: Mascotas`; el diseño prolijo (T-273) espera el final de la ruta y la mascota del evaluador (T-287) es una idea sin evaluar.
+**Leer antes:** nada.
+
+## Calidad (paso 8, 2026-12-19, el avance solo)
+**Historias.** Cada criterio de MS-I1 y MS-I2 tiene su prueba con la app abierta (`tests/e2e/ms1-mascota.spec.ts`, 5; `tests/e2e/ms2-mascota-propia.spec.ts`, 2) y lo comprobó otra IA (`evidencia/MS-I1.md`, `evidencia/MS-I2.md`); tu ojo, en Q-508 y Q-511. Los pedidos de después (el doble de grande, R-211; Usar desde su conversación, Q-511; la mascota al esperar lo de fondo, R-213) también tienen la suya.
+
+**Casos raros.** Encontrado y arreglado:
+- **Un dibujo con miles de grupos uno dentro de otro** (unos 140 KB, dentro del límite de 256 KB) desbordaba el repaso: la lista de mascotas de Ajustes no llegaba y el nombre de las pestañas fallaba. Ahora el repaso no se desborda nunca y un dibujo con más de 64 niveles no se muestra, con «un dibujo con demasiados niveles»; la guía de la IA lo dice. Los de Iridium usan 5 o 6.
+- Probado y bien: con la marca de UTF-8 al principio (la que deja PowerShell), con la declaración XML o con renglones de Windows se lee igual; un programa escrito en otro espacio de nombres (`<h:script>`) sobra igual; una entidad que lee un archivo de la PC no se lee; 5.500 figuras se repasan en 37 ms; un nombre de 40 letras no desarma la fila; un archivo vacío o cortado es «no se puede leer».
+- Lo que quedó como está: `<filter>` (un brillo o un desenfoque) no se acepta. Es dibujo y sería seguro, pero animado gasta más que lo medido en S-15 y la guía ya le dice a la IA qué vale; si una tuya lo pide, se decide con el diseño prolijo (T-273).
+
+**Accesibilidad.** `tests/e2e/ms-calidad.spec.ts`: la fila Mascota es un grupo de opciones con su nombre; las flechas pasan de una a otra y la eligen, y el foco se ve; los dibujos son decorativos (el lector oye el nombre de la opción, no la imagen); en la vista previa, cada animación es un botón que dice si es la que está «En el chat» y se elige con Enter. Contraste: 0 textos por debajo de 4,5:1 (34 medidos en la fila con doce tuyas y más de 20 en la vista previa). Capturas: `test-results/msc-ajustes-doce.png` y `msc-vista-previa.png`.
+
+**Seguridad (P2).** Por lectura y con las pruebas: la mascota se muestra siempre como imagen (no corre nada ni pide nada afuera, S-15) desde `mascota://`, con su política sin red; el protocolo sirve solo las de Iridium por su nombre exacto y las tuyas por el nombre de su carpeta (`Mascota N`), sin poder salir de `Mascotas`; lo que no pasa el repaso no se sirve, y el chat sigue con la última versión limpia. Borrar va a la papelera de Windows.
+
+**Rendimiento.** Ajustes con las cuatro de Iridium y doce tuyas abre en medio segundo (471 y 645 ms en dos vueltas); cambiar de animación no vuelve a pedir la imagen (S-15: 7 a 15 ms, 0,6 % de CPU).
+
+**Verificado:** `pnpm typecheck`; Vitest de mascotas 44 (`mascotas.test.ts`, con tres casos raros nuevos, y `ms2-mascota-propia.test.ts`); Vitest entero 2.518 (fallaron por tiempo tres de actualizaciones con la PC cargada, `q290`, `t128` y `t132`, que solas pasan: 35/35); Playwright de mascotas 8/8 con lo último armado; biome sin errores en lo tocado.
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

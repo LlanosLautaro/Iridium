@@ -13,6 +13,9 @@ export const LARGO_NOMBRE = 40
 
 export const NOMBRE_SIN_TITULO = 'Mi mascota'
 
+/** Cuántos elementos uno dentro de otro se aceptan (las de Iridium usan 5 o 6). */
+export const PROFUNDIDAD_MAXIMA = 64
+
 const PERMITIDOS = new Set([
   'svg',
   'g',
@@ -112,11 +115,18 @@ export function repasarMascota(texto: string): RepasoMascota {
       if (!(m[2] ?? '').trim().startsWith('#')) sumar('una imagen de afuera', `url(${m[2]}) en ${donde}`)
     if (/expression\s*\(|javascript:/i.test(css)) sumar('un programa', `código en ${donde}`)
   }
-  const recorrer = (n: Nodo) => {
+  // Sin recursión: un dibujo con miles de grupos uno dentro de otro desbordaba la pila y tiraba abajo la lista entera
+  // de mascotas y las pestañas (calidad del frente). Más hondo que PROFUNDIDAD_MAXIMA no se muestra.
+  const pendientes: { n: Nodo; hondo: number }[] = [{ n: raiz, hondo: 1 }]
+  const recorrer = (n: Nodo, hondo: number) => {
     if (n.nodeType !== 1) return
     const nombreEl = (n.localName ?? n.nodeName).toLowerCase()
     if (!PERMITIDOS.has(nombreEl)) {
       sumar(PALABRAS[nombreEl] ?? 'algo que no es dibujo', `el elemento <${n.nodeName}>`)
+      return
+    }
+    if (hondo > PROFUNDIDAD_MAXIMA) {
+      sumar('un dibujo con demasiados niveles', `más de ${PROFUNDIDAD_MAXIMA} elementos uno dentro de otro`)
       return
     }
     for (const a of Array.from(n.attributes ?? [])) {
@@ -137,9 +147,11 @@ export function repasarMascota(texto: string): RepasoMascota {
       const clase = n.getAttribute?.('class') ?? ''
       if (id && /(^|\s)estado(\s|$)/.test(clase)) ids.add(id)
     }
-    for (const h of Array.from(n.childNodes ?? [])) recorrer(h)
+    // Al revés, para recorrerlos en el orden del archivo (el primer `<title>` es el nombre).
+    const hijos = Array.from(n.childNodes ?? [])
+    for (let i = hijos.length - 1; i >= 0; i--) pendientes.push({ n: hijos[i] as Nodo, hondo: hondo + 1 })
   }
-  recorrer(raiz)
+  for (let p = pendientes.pop(); p; p = pendientes.pop()) recorrer(p.n, p.hondo)
   return {
     legible: true,
     sobra: [...sobra],
@@ -209,7 +221,7 @@ export function guiaDeMascota(ejemplo: string, version: string): string {
     `> La escribe Iridium ${version}: es lo que tiene que cumplir \`mascota.svg\` para verse en esta versión. No la edites; se rehace sola.`,
     '',
     '## El archivo',
-    '- Uno solo, `mascota.svg`, de hasta 256 KB. El nombre de la mascota va en `<title>` (hasta 40 letras).',
+    `- Uno solo, \`mascota.svg\`, de hasta 256 KB y hasta ${PROFUNDIDAD_MAXIMA} elementos uno dentro de otro. El nombre de la mascota va en \`<title>\` (hasta 40 letras).`,
     '- `viewBox` cuadrado (por ejemplo `0 0 64 64`) y el cuerpo llenando al menos la mitad del alto: en el chat se ve a 32 px y un dibujo chico no se distingue. Tiene que leerse sobre el negro.',
     '',
     '## Las diez animaciones',
