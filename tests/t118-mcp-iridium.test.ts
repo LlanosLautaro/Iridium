@@ -171,6 +171,20 @@ describe('lo que responde el conector', () => {
     }
   })
 
+  it('biblioteca_leer da también los archivos que nombra un catálogo, y solo esos (D-370)', async () => {
+    const r = await llamar('biblioteca_leer', { entrada: 'diseno/estilos/papel-y-tinta.css' })
+    expect(r.result.isError).toBeUndefined()
+    expect(r.result.content[0]?.text).toMatch(/^\/\* Papel y tinta/)
+    for (const entrada of [
+      'diseno/estilos/../../SKILL.md',
+      'diseno/estilos/nada.css',
+      'estilos/papel-y-tinta.css',
+    ]) {
+      const mal = await llamar('biblioteca_leer', { entrada })
+      expect(mal.result.isError, entrada).toBe(true)
+    }
+  })
+
   it('sin la biblioteca, lo dice como error', async () => {
     const r = await llamar('biblioteca_buscar', {}, ctx({ biblioteca: async () => null }))
     expect(r.result.isError).toBe(true)

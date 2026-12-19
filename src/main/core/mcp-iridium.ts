@@ -29,6 +29,8 @@ export interface EntradaParaIa {
   resumen: string | null
   /** El archivo entero. */
   texto: string
+  /** Los archivos de su carpeta, al lado de ella (los `.css` de un catálogo), que la IA pide por su ruta. */
+  archivos?: { ruta: string; texto: string }[]
 }
 
 /** Lo que el conector necesita para responder en una conversación: su proyecto y cómo leer lo de Iridium. */
@@ -99,8 +101,9 @@ export const HERRAMIENTAS = [
     title: 'Leer una entrada de la biblioteca',
     description:
       'Devuelve el texto entero de una entrada de la biblioteca de Iridium, por su ruta tal como la da biblioteca_buscar ' +
-      '(«recetas/pruebas-sin-ventanas.md»). Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista ' +
-      'para repasar; un catálogo trae opciones para que elija el usuario.',
+      '(«recetas/pruebas-sin-ventanas.md»), o uno de los archivos que nombra una entrada («diseno/estilos/papel-y-tinta.css»). ' +
+      'Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista para repasar; un catálogo trae ' +
+      'opciones para que elija el usuario, con sus archivos listos para copiar.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -359,6 +362,8 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
       const e =
         entradas.find((x) => x.ruta === pedida) ??
         entradas.find((x) => x.ruta === `${pedida.replace(/\.md$/i, '')}.md`)
+      const archivo = entradas.flatMap((x) => x.archivos ?? []).find((a) => a.ruta === pedida)
+      if (!e && archivo) return texto(archivo.texto)
       if (!e)
         return texto(
           `«${pedida}» no es una entrada de la biblioteca. Las que hay: ${entradas.map((x) => x.ruta).join(', ')}.`,

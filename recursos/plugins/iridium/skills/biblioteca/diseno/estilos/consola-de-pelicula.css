@@ -1,0 +1,50 @@
+/* Consola de película: una interfaz futurista que funciona: líneas finas, esquinas cortadas, grilla de fondo, mayúsculas espaciadas. */
+:root {
+  /* Colores (contraste calculado: texto 17.6, texto-2 11.5, texto-3 7.0 sobre el fondo; sobre el principal 11.3) */
+  --fondo: #02070b; /* el fondo de toda la app, casi negro con un tinte frío */
+  --superficie: rgba(56, 214, 255, 0.05); /* paneles y tarjetas: apenas teñidos, se ven por su borde */
+  --hover: rgba(56, 214, 255, 0.1); /* el fondo de una fila o un botón al pasar el mouse */
+  --borde: rgba(56, 214, 255, 0.35); /* las líneas finas que dibujan todo */
+  --borde-control: rgba(56, 214, 255, 0.55); /* el borde de lo que se toca */
+  --texto: #cdf6ff; /* el texto que se lee */
+  --texto-2: #7fcfe2; /* lo secundario */
+  --texto-3: #4fa3b8; /* lo de apoyo; el más tenue que pasa AA */
+  --principal: #38d6ff; /* el botón principal, uno por pantalla */
+  --sobre-principal: #001018; /* la letra sobre el principal */
+  --acento: #38d6ff; /* lo activo y lo que se mueve: acá es el mismo cian que todo */
+  --acento-tenue: color-mix(in srgb, var(--acento) 14%, transparent); /* el fondo de lo activo */
+  --brillo-acento: 0 0 8px color-mix(in srgb, var(--acento) 80%, transparent); /* el brillo de lo activo; nunca en texto para leer */
+  --bien: #5cf2a8; /* lo que anduvo */
+  --espera: #ffb547; /* lo que espera al usuario: el único color cálido */
+  --error: #ff5c7a; /* un error y lo que borra */
+
+  /* Letra */
+  --ui: "Bahnschrift", "Segoe UI", sans-serif; /* toda la interfaz: una letra angosta, de tablero */
+  --titulos: var(--ui); /* los títulos, en mayúsculas espaciadas */
+  --mono: "Cascadia Mono", Consolas, monospace; /* códigos, lecturas y números en columna */
+  --estilo-titulo: 600 15px / 1.3 var(--titulos); /* el título de una sección o un cuadro */
+  --estilo-cuerpo: 400 13.5px / 1.5 var(--ui); /* el texto de la interfaz */
+  --estilo-meta: 400 12px / 1.5 var(--mono); /* lo que acompaña, como una lectura de instrumento */
+  --estilo-codigo: 400 12px / 1.5 var(--mono); /* códigos y números en columna */
+
+  /* Forma */
+  --radio-control: 0px; /* sin esquinas redondas */
+  --radio-bloque: 0px; /* paneles y tarjetas, con la esquina cortada en su lugar */
+  --ancho-borde: 1px; /* el grosor de toda línea */
+  --sombra: none; /* nada flota: todo se dibuja con líneas */
+
+  /* La firma del estilo */
+  --desenfoque: none; /* el vidrio detrás de una superficie */
+  --fondo-imagen: linear-gradient(rgba(56, 214, 255, 0.06) 1px, transparent 1px) 0 0 / 16px 16px, linear-gradient(90deg, rgba(56, 214, 255, 0.06) 1px, transparent 1px) 0 0 / 16px 16px; /* la grilla detrás de todo */
+  --mayusculas-titulo: uppercase; /* los títulos en mayúsculas */
+  --espaciado-titulo: 0.12em; /* el aire entre letras de un título */
+  --corte: 10px; /* la esquina cortada de un panel (clip-path) */
+
+  /* Movimiento: más rápido y más mecánico */
+  --dur-hover: 100ms; /* lo que cambia al pasar el mouse */
+  --dur-entrada: 200ms; /* lo que entra o se corre */
+  --dur-escalon: 40ms; /* entre una fila y la siguiente de una lista que entra */
+  --dur-pulso: 2000ms; /* una vuelta de lo que late porque espera */
+  --dur-vuelta: 2600ms; /* una vuelta de lo que busca o trabaja */
+  --sale: cubic-bezier(0.2, 0.9, 0.1, 1); /* la única curva, seca al final */
+}

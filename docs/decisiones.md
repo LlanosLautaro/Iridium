@@ -289,6 +289,7 @@
 | D-367 | 2026-12-18 | Biblioteca | 10 | El diseño de Iridium arranca ya, con una propuesta de la IA que parte de los enlaces de diseño que juntó el usuario | vigente |
 | D-368 | 2026-12-19 | Frentes | 10 | Los tamaños se miden en el período de Pro y el aviso solo dice lo que gasta de más | vigente |
 | D-369 | 2026-12-19 | Biblioteca | 10 | El diseño de Iridium va en dos tandas: primero las guías, después el catálogo | vigente |
+| D-370 | 2026-12-19 | Biblioteca | PL-I11 | Una entrada de la biblioteca lleva sus archivos al lado, en la carpeta con su nombre | vigente |
 
 ---
 
@@ -6414,3 +6415,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo más barato y lo que más se nota va primero: mejora ya cada proyecto que pase por los hitos 4 y 6.
 
 **Consecuencias:** Los dos pasos de la ruta de Biblioteca quedan para el avance solo, en ese orden. Si el usuario quiere otros estilos o movimientos en la primera tanda, se cambian antes de construir el catálogo.
+
+## D-370 — Una entrada de la biblioteca lleva sus archivos al lado, en la carpeta con su nombre
+
+- **Fecha:** 2026-12-19
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I11
+- **Estado:** vigente
+
+**Contexto:** El catálogo de estilos y movimiento (T-143, D-369) trae archivos listos para copiar (un `.css` por estilo y por movimiento). La biblioteca solo conocía entradas `.md`, y el conector solo devolvía su texto.
+
+**Opciones consideradas:**
+1. Los archivos al lado, en la carpeta con el nombre de la entrada, nombrados en ella y pedidos con biblioteca_leer (elegida): se copian tal cual y cualquier IA los recibe
+2. El CSS escrito dentro del .md en bloques de código: sin formato nuevo, pero la entrada crece hacia las 300 líneas y la IA tiene que recortar al copiar
+3. Una entrada por estilo y por movimiento: diez entradas casi iguales que llenan el índice
+
+**Decisión:** Los archivos de una entrada (`diseno/estilos/papel-y-tinta.css`) van en la carpeta con su nombre, al lado de ella (`diseno/estilos.md`), y la entrada nombra cada uno con su ruta. `biblioteca_leer` los devuelve por esa ruta. El control marca el archivo fuera de esa carpeta, el que la entrada no nombra y el nombrado que no existe.
+
+**Motivo:** Se copian tal cual, sin traducir; el índice sigue con una línea por tema; y llegan igual a Claude y a Codex por el conector.
+
+**Consecuencias:** El índice de la biblioteca (› Cómo se suma una entrada) lo explica; `core/biblioteca.ts` y su control, `app/biblioteca.ts` y el conector lo leen, con sus pruebas. Ningún proyecto tiene que hacer nada: sin novedad.

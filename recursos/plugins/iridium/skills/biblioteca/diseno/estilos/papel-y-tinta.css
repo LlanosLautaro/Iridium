@@ -1,0 +1,50 @@
+/* Papel y tinta: claro y cálido, letra de lectura en los títulos, la tinta roja solo para lo principal. */
+:root {
+  /* Colores (contraste calculado: texto 14.0, texto-2 7.2, texto-3 5.1 sobre el fondo; sobre el principal 6.5) */
+  --fondo: #f4efe4; /* el papel: el fondo de toda la app */
+  --superficie: #fbf8f1; /* la hoja más clara: paneles, tarjetas, menús */
+  --hover: #ebe4d6; /* el fondo de una fila o un botón al pasar el mouse */
+  --borde: #ddd4c2; /* la línea común, como un renglón de cuaderno */
+  --borde-control: #b9ad97; /* el borde de lo que se toca */
+  --texto: #24211c; /* la tinta: el texto que se lee */
+  --texto-2: #544e44; /* lo secundario */
+  --texto-3: #6b6457; /* lo de apoyo; el más tenue que pasa AA */
+  --principal: #9c3b22; /* la tinta roja: el botón principal, uno por pantalla */
+  --sobre-principal: #fbf8f1; /* la letra sobre el principal */
+  --acento: #1f5f8b; /* la tinta azul: lo activo y lo que se mueve; nunca un botón */
+  --acento-tenue: color-mix(in srgb, var(--acento) 12%, transparent); /* el fondo de lo activo */
+  --brillo-acento: 0 0 0 3px color-mix(in srgb, var(--acento) 25%, transparent); /* en lo claro, un halo en vez de un brillo */
+  --bien: #2f6b3a; /* lo que anduvo */
+  --espera: #8a5a00; /* lo que espera al usuario */
+  --error: #b42318; /* un error y lo que borra */
+
+  /* Letra */
+  --ui: "Segoe UI", system-ui, sans-serif; /* la interfaz: botones, filas, campos */
+  --titulos: Georgia, "Times New Roman", serif; /* los títulos, con letra de libro */
+  --mono: Consolas, "Cascadia Mono", monospace; /* códigos y números en columna */
+  --estilo-titulo: 700 19px / 1.3 var(--titulos); /* el título de una sección o un cuadro */
+  --estilo-cuerpo: 400 14px / 1.55 var(--ui); /* el texto de la interfaz */
+  --estilo-meta: 400 12.5px / 1.5 var(--ui); /* lo que acompaña */
+  --estilo-codigo: 400 12.5px / 1.5 var(--mono); /* códigos y números en columna */
+
+  /* Forma */
+  --radio-control: 3px; /* botones, campos, pestañas: casi rectos, como papel cortado */
+  --radio-bloque: 4px; /* paneles y tarjetas */
+  --ancho-borde: 1px; /* el grosor de toda línea */
+  --sombra: 0 1px 0 #ddd4c2, 0 6px 18px rgba(60, 45, 20, 0.12); /* una hoja apoyada sobre otra */
+
+  /* La firma del estilo */
+  --desenfoque: none; /* el vidrio detrás de una superficie */
+  --fondo-imagen: none; /* lo que hay detrás de todo */
+  --mayusculas-titulo: none; /* los títulos en mayúsculas o no */
+  --espaciado-titulo: normal; /* el aire entre letras de un título */
+  --corte: 0px; /* la esquina cortada de un panel */
+
+  /* Movimiento: poco y lento, como pasar una hoja */
+  --dur-hover: 120ms; /* lo que cambia al pasar el mouse */
+  --dur-entrada: 220ms; /* lo que entra o se corre */
+  --dur-escalon: 50ms; /* entre una fila y la siguiente de una lista que entra */
+  --dur-pulso: 3000ms; /* una vuelta de lo que late porque espera */
+  --dur-vuelta: 3600ms; /* una vuelta de lo que busca o trabaja */
+  --sale: cubic-bezier(0.25, 0.8, 0.25, 1); /* la única curva */
+}

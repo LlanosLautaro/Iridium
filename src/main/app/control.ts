@@ -111,7 +111,19 @@ async function leerBiblioteca(ruta: string): Promise<NonNullable<ArchivosControl
   const indice = await textoSiExiste(join(carpeta, 'SKILL.md'))
   const entradasLeidas = (await documentos(carpeta, carpeta)).filter((d) => d.ruta !== 'SKILL.md')
   if (indice === null && entradasLeidas.length === 0) return null
-  return { indice, entradas: entradasLeidas }
+  return { indice, entradas: entradasLeidas, archivos: await otrosArchivos(carpeta, carpeta) }
+}
+
+/** Los archivos que no son `.md` (los `.css` de un catálogo), con la ruta relativa a `raiz` y `/`. */
+async function otrosArchivos(raiz: string, carpeta: string): Promise<string[]> {
+  const r: string[] = []
+  for (const e of await entradas(carpeta)) {
+    const completa = join(carpeta, e.name)
+    if (e.isDirectory()) r.push(...(await otrosArchivos(raiz, completa)))
+    else if (e.isFile() && !e.name.toLowerCase().endsWith('.md'))
+      r.push(relative(raiz, completa).replaceAll('\\', '/'))
+  }
+  return r
 }
 
 /**

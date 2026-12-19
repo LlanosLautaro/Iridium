@@ -1,0 +1,35 @@
+/* MV-3 · Luz que cruza
+   Grupo: movimiento
+   Para qué: cargando sin saber cuánto falta, sobre el lugar donde va a aparecer lo que se carga (una fila, una tarjeta). Si se sabe cuánto falta, una barra con su número, no esto.
+   Estados: cargando, quieta */
+.luz-que-cruza {
+  position: relative;
+  overflow: hidden;
+  background: var(--superficie);
+  border-radius: var(--radio-control);
+}
+.luz-que-cruza::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--acento-tenue), transparent);
+  animation: mv-cruza var(--dur-vuelta) var(--sale) infinite;
+}
+@keyframes mv-cruza {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: el lugar queda teñido parejo; acompañalo con un «Cargando…» escrito. */
+  .luz-que-cruza::after {
+    animation: none;
+    transform: none;
+    width: 100%;
+    background: var(--acento-tenue);
+  }
+}

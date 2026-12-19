@@ -1,0 +1,50 @@
+/* Vidrio esmerilado: capas translúcidas que dejan ver, borroso, un fondo de color profundo detrás. */
+:root {
+  /* Colores (contraste calculado sobre la superficie encima de la mancha más clara: texto 8.8, texto-2 6.2, texto-3 4.8, error 4.7) */
+  --fondo: #0d1424; /* el fondo de toda la app, debajo de las manchas */
+  --superficie: rgba(255, 255, 255, 0.07); /* el vidrio: paneles, tarjetas y menús; siempre con el desenfoque */
+  --hover: rgba(255, 255, 255, 0.12); /* el vidrio al pasar el mouse */
+  --borde: rgba(255, 255, 255, 0.16); /* el filo del vidrio: el borde de toda superficie */
+  --borde-control: rgba(255, 255, 255, 0.28); /* el borde de lo que se toca */
+  --texto: #f4f6fb; /* el texto que se lee */
+  --texto-2: #c9d1e2; /* lo secundario */
+  --texto-3: #aeb8cc; /* lo de apoyo; pasa AA aun sobre la mancha más clara */
+  --principal: #9fd3ff; /* el botón principal, uno por pantalla */
+  --sobre-principal: #08121f; /* la letra sobre el principal */
+  --acento: #9fd3ff; /* lo activo y lo que se mueve */
+  --acento-tenue: color-mix(in srgb, var(--acento) 18%, transparent); /* el fondo de lo activo */
+  --brillo-acento: 0 0 14px color-mix(in srgb, var(--acento) 50%, transparent); /* el brillo de lo activo; nunca en texto */
+  --bien: #7ee0b0; /* lo que anduvo */
+  --espera: #ffc46b; /* lo que espera al usuario */
+  --error: #ff9a9e; /* un error y lo que borra */
+
+  /* Letra */
+  --ui: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; /* toda la interfaz */
+  --titulos: var(--ui); /* los títulos */
+  --mono: "Cascadia Mono", Consolas, monospace; /* códigos y números en columna */
+  --estilo-titulo: 600 18px / 1.3 var(--titulos); /* el título de una sección o un cuadro */
+  --estilo-cuerpo: 400 14px / 1.5 var(--ui); /* el texto de la interfaz */
+  --estilo-meta: 400 12.5px / 1.5 var(--ui); /* lo que acompaña */
+  --estilo-codigo: 400 12.5px / 1.5 var(--mono); /* códigos y números en columna */
+
+  /* Forma */
+  --radio-control: 10px; /* botones, campos, pestañas */
+  --radio-bloque: 16px; /* paneles y tarjetas: radio-control + el relleno de 6px, concéntricas */
+  --ancho-borde: 1px; /* el grosor de toda línea */
+  --sombra: 0 8px 24px rgba(0, 0, 0, 0.35); /* lo que flota sobre el vidrio */
+
+  /* La firma del estilo */
+  --desenfoque: blur(14px) saturate(140%); /* lo que hace vidrio a una superficie (backdrop-filter) */
+  --fondo-imagen: radial-gradient(circle at 20% 25%, #1f2c63 0, transparent 45%), radial-gradient(circle at 80% 75%, #4d1631 0, transparent 45%), radial-gradient(circle at 70% 15%, #08403a 0, transparent 35%); /* las manchas de color detrás de todo; sin ellas el vidrio no se ve */
+  --mayusculas-titulo: none; /* los títulos en mayúsculas o no */
+  --espaciado-titulo: -0.01em; /* el aire entre letras de un título */
+  --corte: 0px; /* la esquina cortada de un panel */
+
+  /* Movimiento */
+  --dur-hover: 180ms; /* lo que cambia al pasar el mouse */
+  --dur-entrada: 300ms; /* lo que entra o se corre */
+  --dur-escalon: 70ms; /* entre una fila y la siguiente de una lista que entra */
+  --dur-pulso: 2800ms; /* una vuelta de lo que late porque espera */
+  --dur-vuelta: 3200ms; /* una vuelta de lo que busca o trabaja */
+  --sale: cubic-bezier(0.22, 1, 0.36, 1); /* la única curva, más suave */
+}

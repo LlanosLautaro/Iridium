@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I11 hecha (2026-12-19, avance solo):** el catálogo de estilos y movimiento, segunda tanda de D-369. Dos entradas nuevas en la biblioteca: «Estilos para empezar una dirección» (Negro de instrumento, Vidrio esmerilado, Papel y tinta y Consola de película, cada uno un archivo de tokens con las mismas variables, su uso y su contraste calculado, y cuándo va y cuándo no) y «Movimientos que dicen algo» (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren, cada uno una pieza con su ficha y su versión quieta). Sus archivos van al lado de la entrada y la IA los pide con el conector (D-370). T-143 hecho; verlos vivos en Iridium es una idea nueva (T-289).
 **PL-I10 hecha (2026-12-19, avance solo):** las guías de diseño, primera tanda de D-369. Una guía nueva en la biblioteca, «Una dirección que no sea la de siempre» (`diseno/direccion.md`): antes de proponer, la IA nombra lo que haría cualquiera y se aleja con una idea del mundo de la app; las direcciones van a tres distancias (cómoda, en el borde, audaz) y pasan tres preguntas antes de mostrarse. Los hitos 4 y 6 la nombran. El hito 6 suma el movimiento al design system (pocas duraciones con su uso, una curva, se mueve solo lo que dice algo, la versión quieta para «menos movimiento», nada parpadea más de tres veces por segundo). El repaso pide el contraste al escribir los tokens, esquinas concéntricas, arreglar en el sistema y no en la pantalla, y revisa el movimiento. «Dónde buscar» suma las galerías de diseño, con las de la nube marcadas. T-218 hecho; sigue el catálogo (T-143).
 **Propuesta del diseño hecha (2026-12-18, avance solo):** leí los 25 enlaces de diseño que juntaste y propongo qué mejorar de lo que Iridium sabe de diseño (`propuesta-diseno.md`): una guía para que las direcciones no sean las de siempre, el movimiento en el método, un repaso más firme, dónde buscar y el catálogo de estilos y movimiento, con su maqueta para marcar la primera tanda (`diseno/pantallas/catalogo-estilos-movimiento.html`). Eliges en Q-529.
 **Q-519 elegida (2026-12-18, D-367):** el diseño de Iridium arranca ya, por una propuesta que arma el avance solo; con tu nota, parte de los enlaces de diseño que juntaste en Enlaces (`tools/enlaces.mjs todos`, el grupo de diseño para Iridium). Después elegís con ella.
@@ -87,7 +88,7 @@
 - [x] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367; `propuesta-diseno.md`)
 - [x] Elegir el orden: primero las guías, después el catálogo (Q-529 A, D-369)
 - [x] Mejorar la skill y las guías de diseño: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, D-369, PL-I10)
-- [ ] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, grande, sola)
+- [x] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, D-370, PL-I11)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
@@ -111,6 +112,7 @@
 | PL-I8 | Lo que le faltaba todavía a Codex: las skills propias, las del proyecto y el aviso de la PC (T-176, D-306) | hecha (Q-441) |
 | PL-I9 | La UX en maquetas vivas con color desde el hito 4: referencias 04 y 06, la novedad y el control (T-259, D-340) | hecho |
 | PL-I10 | Las guías de diseño: la dirección que no sea la de siempre, el movimiento en el hito 6, el repaso más firme y dónde buscar (T-218, D-369) | hecho |
+| PL-I11 | El catálogo de estilos y movimiento: 4 estilos y 6 movimientos, con sus archivos al lado de la entrada (T-143, D-369, D-370) | hecho |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -252,6 +254,19 @@
 
 **Pruebas:** `tests/t259-ux-maquetas.test.ts` (las pantallas y sus maquetas, sin contar un bloque de código; la dirección con o sin tilde; bien escrita sin avisos; sin maqueta, la que no está y la dirección que falta; sin pantallas no pide la dirección; sin la novedad o con el hito 4 hecho, nada; lo que dicen las referencias; la novedad) y `or-novedades` con la nueva. Vitest entero: 2328 en verde; las dos de tiempo (GitHub y la ventanita de actualizar) fallaron con la suite cargada y pasan solas. Typecheck sin errores, Biome sin avisos en lo tocado, `iridium-control` sin nada mal escrito.
 
+### PL-I11 — El catálogo de estilos y movimiento
+**Leer antes:** `propuesta-diseno.md` › Lo que propongo y › La maqueta; D-369.
+**Hecho (2026-12-19, avance solo):**
+- `biblioteca/diseno/estilos.md` (catálogo) y sus archivos `diseno/estilos/<estilo>.css`: Negro de instrumento (el de Iridium), Vidrio esmerilado, Papel y tinta y Consola de película. Cada uno con las mismas variables (los roles: fondo, superficie, texto en tres niveles, principal, acento, bien/espera/error, letras, forma, la firma del estilo y el movimiento), su uso en el comentario, la frase en la primera línea como una dirección y el contraste calculado (el vidrio, sobre la mancha más clara de su fondo: por eso sus manchas quedaron más oscuras que en la maqueta). La entrada dice cómo usarlo (el comienzo de `tokens.css` en el hito 4; una dirección con las variables del proyecto después), la firma en las piezas, cuándo va y cuándo no, y que un estilo se cruza con la idea de la app (la guía de dirección manda).
+- `biblioteca/diseno/movimiento.md` (catálogo) y sus archivos `diseno/movimiento/<movimiento>.css`: pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren. Cada uno una pieza con su ficha (`MV-n`, `Grupo:`, `Para qué:`, `Estados:` con `quieta`), sin colores ni duraciones escritos, y su `prefers-reduced-motion` que todavía avisa. Los ocho de la maqueta que no entraron, en «Para después» de cada entrada.
+- Los archivos al lado de una entrada (D-370): `core/biblioteca.ts` (`entradaDeArchivo`, `archivosNombrados` y la revisión: fuera de la carpeta de su entrada, sin nombrar o nombrado y faltante), el control y `app/control.ts` leen los demás archivos de la biblioteca; `app/biblioteca.ts` se los pasa al conector y `biblioteca_leer` los da por su ruta. El índice de la biblioteca lo explica en «Cómo se suma una entrada».
+- El framework: `04-ux.md` (la dirección provisional puede partir de un estilo), `06-ui.md` (las referencias visuales y el movimiento citan los catálogos) y la guía de dirección (un estilo, base de una de las tres, nunca las tres).
+- Comprobado a la vista: una página aparte con los cuatro estilos y los seis movimientos, en Edge sin ventana, con y sin «menos movimiento» (16 animaciones corriendo y ninguna con menos movimiento; lo quieto sigue avisando).
+
+**Sin novedad:** ningún proyecto tiene que hacer nada. **Sin evaluador aparte:** no cambia la pantalla de Iridium; la Biblioteca muestra las dos entradas como texto. **Idea nueva:** verlas vivas en la Biblioteca, como la maqueta (T-289).
+
+**Pruebas:** `tests/pl-biblioteca.test.ts` (los archivos al lado: bien, sin nombrar, nombrado y faltante, fuera de su carpeta; los cuatro estilos con las mismas variables, su uso y su frase; el contraste AA de cada uno calculado en la prueba; los seis movimientos con su ficha, su versión quieta y sin colores ni duraciones escritos; 04 y 06 citan los catálogos) y `tests/t118-mcp-iridium.test.ts` (`biblioteca_leer` da un archivo de un catálogo y nada que no sea de uno). Vitest entero: 2515 en verde; tres de git y de tiempo fallaron con la suite cargada y pasan solas. Typecheck sin errores; Biome sin avisos en lo tocado (los `.css` de la biblioteca quedan fuera de su formateador, como los `tokens.css` de `docs/`: partía las variables largas en varias líneas).
+
 ### PL-I10 — Las guías de diseño: la dirección, el movimiento, el repaso y dónde buscar
 **Leer antes:** `propuesta-diseno.md` › Lo que propongo; D-369.
 **Hecho (2026-12-19, avance solo):**
@@ -269,5 +284,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-El catálogo de estilos y movimiento con la tanda recomendada: 4 estilos y 6 movimientos (T-143, D-369, va solo). Lo primero, comprobar que una entrada de catálogo con sus `.css` al lado pasa el control de la biblioteca.
-**Leer antes:** `propuesta-diseno.md` › Lo que propongo y › La maqueta; D-369; la biblioteca, `diseno/direccion.md`.
+Lo que queda en la ruta espera a que haya un juego de verdad (la parte de juegos). Si apruebas ver el catálogo vivo en la Biblioteca (T-289, idea nueva), va como un paso más; si no, el frente puede cerrar.
+**Leer antes:** `trabajo.md` › T-289; la biblioteca, `diseno/estilos.md` y `diseno/movimiento.md`.

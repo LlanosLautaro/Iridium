@@ -1,0 +1,27 @@
+/* MV-1 · Pulso
+   Grupo: movimiento
+   Para qué: algo vivo que espera: una tarea corriendo, el paso en el que estás. Uno o dos por pantalla; si todo late, nada dice nada.
+   Estados: latiendo, quieta */
+.pulso {
+  border-radius: 50%;
+  background: var(--acento);
+  animation: mv-pulso var(--dur-pulso) ease-in-out infinite;
+}
+@keyframes mv-pulso {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--acento-tenue);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px var(--acento-tenue);
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: el anillo queda dibujado, así se sigue viendo que espera. */
+  .pulso {
+    animation: none;
+    box-shadow: 0 0 0 4px var(--acento-tenue);
+  }
+}

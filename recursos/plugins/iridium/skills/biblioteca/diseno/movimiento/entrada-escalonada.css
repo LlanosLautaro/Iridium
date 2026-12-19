@@ -1,0 +1,52 @@
+/* MV-4 · Entrada escalonada
+   Grupo: movimiento
+   Para qué: una lista que llega entera (al abrir una sección, al terminar una búsqueda) entra fila por fila, una sola vez. No en cada cambio de una fila ni en listas de más de unas doce: las demás entran juntas con la última.
+   Estados: entrando, quieta */
+.entrada-escalonada > * {
+  animation: mv-entra var(--dur-entrada) var(--sale) both;
+  animation-delay: calc(var(--i, 0) * var(--dur-escalon));
+}
+/* El orden de cada fila: style="--i: 3" desde el código, o estas, para las primeras. */
+.entrada-escalonada > :nth-child(2) {
+  --i: 1;
+}
+.entrada-escalonada > :nth-child(3) {
+  --i: 2;
+}
+.entrada-escalonada > :nth-child(4) {
+  --i: 3;
+}
+.entrada-escalonada > :nth-child(5) {
+  --i: 4;
+}
+.entrada-escalonada > :nth-child(6) {
+  --i: 5;
+}
+.entrada-escalonada > :nth-child(n + 7) {
+  --i: 6;
+}
+@keyframes mv-entra {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: la lista aparece entera, con un fundido corto y sin correrse. */
+  .entrada-escalonada > * {
+    animation: mv-aparece var(--dur-hover) linear both;
+    animation-delay: initial;
+  }
+  @keyframes mv-aparece {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/* Negro de instrumento: negro puro, un solo acento que se enciende en lo activo, el contenido manda. */
+:root {
+  /* Colores (contraste calculado: texto 16.8, texto-2 8.3, texto-3 6.1 sobre el fondo; sobre el principal 10.4) */
+  --fondo: #000000; /* el fondo de toda la app: las secciones se apoyan directo en el negro */
+  --superficie: #0c0c0d; /* lo que se separa del fondo: paneles, tarjetas, menús, cuadros */
+  --hover: #161618; /* el fondo de una fila o un botón al pasar el mouse */
+  --borde: #1c1c1e; /* la línea común: recuadros, cabeceras, separadores */
+  --borde-control: #3d3d42; /* el borde de lo que se toca: campos, casillas, el botón secundario */
+  --texto: #e6e6e6; /* el texto que se lee: títulos, nombres, el cuerpo */
+  --texto-2: #a3a3a3; /* lo secundario: la descripción de una fila, los botones sin fondo */
+  --texto-3: #8a8a8a; /* lo de apoyo: fechas, cuentas; el más tenue que pasa AA */
+  --principal: #3ccf7f; /* el botón principal, uno por pantalla, y nada más */
+  --sobre-principal: #000000; /* la letra y el ícono sobre el principal */
+  --acento: #38d6ff; /* lo activo y lo que se mueve: la sección elegida, lo que corre; nunca un botón */
+  --acento-tenue: color-mix(in srgb, var(--acento) 14%, transparent); /* el fondo de lo activo */
+  --brillo-acento: 0 0 10px color-mix(in srgb, var(--acento) 55%, transparent); /* el brillo alrededor de lo activo; nunca en texto para leer */
+  --bien: #4cc38a; /* lo que anduvo */
+  --espera: #ff9f1c; /* lo que espera al usuario */
+  --error: #e5484d; /* un error y lo que borra */
+
+  /* Letra */
+  --ui:"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; /* toda la interfaz y el texto que se lee */
+  --titulos: var(--ui); /* los títulos: la misma letra, más peso */
+  --mono: "Cascadia Mono", Consolas, monospace; /* códigos, rutas y números en columna */
+  --estilo-titulo: 600 17px / 1.35 var(--titulos); /* el título de una sección o un cuadro */
+  --estilo-cuerpo: 400 13.5px / 1.5 var(--ui); /* el texto de la interfaz: filas, mensajes, campos */
+  --estilo-meta: 400 12.5px / 1.5 var(--ui); /* lo que acompaña: el detalle de una fila, fechas */
+  --estilo-codigo: 400 12.5px / 1.5 var(--mono); /* códigos y números en columna */
+
+  /* Forma */
+  --radio-control: 8px; /* botones, campos, pestañas */
+  --radio-bloque: 12px; /* paneles y tarjetas; lo de adentro usa el de control (esquinas concéntricas) */
+  --ancho-borde: 1px; /* el grosor de toda línea */
+  --sombra: 0 0 0 1px #2a2a2d, 0 10px 28px #00000099; /* solo lo que flota: menús y cuadros */
+
+  /* La firma del estilo (las mismas variables en los cuatro; acá no se usan) */
+  --desenfoque: none; /* el vidrio detrás de una superficie */
+  --fondo-imagen: none; /* lo que hay detrás de todo */
+  --mayusculas-titulo: none; /* los títulos en mayúsculas o no */
+  --espaciado-titulo: normal; /* el aire entre letras de un título */
+  --corte: 0px; /* la esquina cortada de un panel */
+
+  /* Movimiento (el catálogo de movimiento usa estas) */
+  --dur-hover: 150ms; /* lo que cambia al pasar el mouse */
+  --dur-entrada: 250ms; /* lo que entra o se corre: menús, avisos, paneles */
+  --dur-escalon: 60ms; /* entre una fila y la siguiente de una lista que entra */
+  --dur-pulso: 2400ms; /* una vuelta de lo que late porque espera */
+  --dur-vuelta: 3000ms; /* una vuelta de lo que busca o trabaja: un barrido, una luz que cruza */
+  --sale: cubic-bezier(0.16, 1, 0.3, 1); /* la única curva: todo lo que aparece o se mueve */
+}

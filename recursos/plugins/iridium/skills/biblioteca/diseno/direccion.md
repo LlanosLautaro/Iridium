@@ -19,6 +19,7 @@ Una IA, sin pensarlo, propone lo mismo en todos los proyectos: oscuro con un ace
 - **Cada una decide algo distinto:** la letra, la densidad, dónde va el color, la forma de las cajas. Dos direcciones que solo cambian el acento son una.
 - **Cada una con su frase y su idea:** «Ficha de cocina: papel crema, letra de máquina para las cantidades, los pasos separados por una línea de puntos». La frase dice qué se ve; la idea, por qué.
 - **La recomendada se justifica con algo del proyecto** (quién la usa, cuándo, qué mira primero), nunca con «es moderna» o «es limpia».
+- **Un estilo del catálogo como base** (`diseno/estilos.md`): sirve para una de las tres, casi siempre la cómoda o la audaz, siempre cruzado con la idea de la app; nunca las tres del catálogo tal cual.
 - **Sobre las maquetas:** cuando ya hay maquetas, cada dirección va como `direcciones/<nombre>.css` y el usuario la ve puesta sobre sus pantallas (`referencias/06-ui.md` › Maquetas › Otra dirección).
 
 ## Las tres preguntas antes de mostrar

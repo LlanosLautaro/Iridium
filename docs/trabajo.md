@@ -758,8 +758,9 @@ Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272).
 Hecha el 2026-12-04: el control marca la línea **Ejecutar:**, **Abrir:** o **Carpeta:** que no se lee (con texto después del comando, o sin las comillas invertidas) y dice qué corregir; `SKILL.md` › Los scripts lo dice. Prueba en `tests/ab1-ejecutar.test.ts`. Lo del permiso de administrador desde un botón sigue siendo otra idea.
 
 ## T-143 — Un catálogo de estilos y de movimiento para los design systems
-Estado: pendiente · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-25 · Origen: Q-299, D-216
+Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-25 · Origen: Q-299, D-216
 Evaluada el 2026-11-27: grande, del framework (`referencias/06-ui.md` y sus plantillas), partiendo de los tokens de Pulido. Necesita algo tuyo antes: qué estilos y movimientos van primero, y mirar una maqueta del catálogo; después cada tanda puede ir sola.
+Hecho el 2026-12-19: la primera tanda está en la biblioteca, lista para cualquier proyecto: cuatro estilos para empezar una dirección (Negro de instrumento, Vidrio esmerilado, Papel y tinta, Consola de película), cada uno con sus colores, su letra, su forma y su contraste ya calculado, y seis movimientos que dicen algo (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar, datos que corren), cada uno con su versión quieta (PL-I11, D-369, D-370). Los otros ocho de la maqueta quedan para cuando un proyecto los pida.
 Una colección que crece con el tiempo y que cualquier proyecto puede usar: estilos visuales (vidrio esmerilado y sus variantes, entre otros) y un lenguaje de movimiento de interfaces futuristas (FUI): pulso, brillo, parpadeo, barrido de radar, luz que cruza, anillos que giran, líneas de pantalla, «glitch», datos que corren, entradas y salidas, como tokens y piezas reutilizables, no atados a un componente. Pulido (D-197) es el primer uso: sus tokens de acento, brillo y duraciones serían la base. Iría en el framework (`referencias/06-ui.md` y sus plantillas), para que la IA lo use en los otros proyectos.
 
 ## T-144 — La prueba de las tarjetas falla a veces al borrar sus datos
@@ -1490,3 +1491,7 @@ En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota princip
 ## T-288 — Iridium con menos movimiento de Windows
 Estado: nueva · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
 Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
+
+## T-289 — El catálogo vivo en la Biblioteca de Iridium
+Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
+Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.

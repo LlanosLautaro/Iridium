@@ -1,0 +1,25 @@
+/* MV-2 · Brillo
+   Grupo: movimiento
+   Para qué: lo activo se enciende un momento al prenderse (un interruptor, la sección elegida) y queda con un brillo quieto. Nunca en texto que haya que leer.
+   Estados: encendiéndose, encendida, quieta */
+.brillo {
+  box-shadow: var(--brillo-acento);
+  animation: mv-brillo var(--dur-entrada) var(--sale) 1 both;
+}
+@keyframes mv-brillo {
+  from {
+    box-shadow: none;
+  }
+  60% {
+    box-shadow: var(--brillo-acento), var(--brillo-acento);
+  }
+  to {
+    box-shadow: var(--brillo-acento);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: el brillo está desde el principio, sin encenderse. */
+  .brillo {
+    animation: none;
+  }
+}

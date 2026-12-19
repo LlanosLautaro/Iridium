@@ -28,6 +28,18 @@ const entradasReales = mds(BIBLIOTECA)
   .filter((e) => e.ruta !== 'SKILL.md')
 const indiceReal = readFileSync(join(BIBLIOTECA, 'SKILL.md'), 'utf8')
 
+function todos(dir: string): string[] {
+  return readdirSync(dir).flatMap((a) => {
+    const ruta = join(dir, a)
+    return statSync(ruta).isDirectory() ? todos(ruta) : [ruta]
+  })
+}
+/** Los archivos de las entradas (los `.css` de un catálogo), con la ruta relativa a la biblioteca. */
+const archivosReales = todos(BIBLIOTECA)
+  .filter((r) => !r.endsWith('.md'))
+  .map((r) => relative(BIBLIOTECA, r).replace(/\\/g, '/'))
+const leer = (ruta: string) => readFileSync(join(BIBLIOTECA, ruta), 'utf8')
+
 const buena = (clase = 'guía', extra = '') =>
   [
     '# Una entrada',
@@ -56,6 +68,8 @@ describe('la biblioteca de Iridium', () => {
   it('trae las cuatro recetas, la dirección, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
     expect(entradasReales.map((e) => e.ruta).sort()).toEqual([
       'diseno/direccion.md',
+      'diseno/estilos.md',
+      'diseno/movimiento.md',
       'diseno/repaso-de-maquetas.md',
       'fuentes/donde-buscar.md',
       'recetas/actualizacion-en-esta-pc.md',
@@ -63,7 +77,111 @@ describe('la biblioteca de Iridium', () => {
       'recetas/apk-al-celular.md',
       'recetas/pruebas-sin-ventanas.md',
     ])
-    expect(revisarBiblioteca(indiceReal, entradasReales)).toEqual([])
+    expect(revisarBiblioteca(indiceReal, entradasReales, archivosReales)).toEqual([])
+  })
+
+  it('un archivo de una entrada va en la carpeta con su nombre y la entrada lo nombra (D-370)', () => {
+    const catalogo = (extra: string) => ({ ruta: 'diseno/una.md', texto: buena('catálogo', extra) })
+    const con = (texto: string, archivos: string[]) =>
+      revisarBiblioteca(INDICE, [catalogo(texto)], archivos).map((p) => `${p.archivo} ${p.texto}`)
+    expect(con('El archivo: `diseno/una/azul.css`.\n', ['diseno/una/azul.css'])).toEqual([])
+    expect(con('', ['diseno/una/azul.css'])).toEqual([
+      'diseno/una.md no nombra `diseno/una/azul.css`, que está en su carpeta: cada archivo se nombra en su entrada, con su ruta',
+    ])
+    expect(con('El archivo: `diseno/una/rojo.css`.\n', [])).toEqual([
+      'diseno/una.md nombra `diseno/una/rojo.css`, que no existe',
+    ])
+    for (const suelto of ['diseno/azul.css', 'diseno/otra/azul.css', 'diseno/una/mas/azul.css', 'azul.css'])
+      expect(con('', [suelto]).join('\n'), suelto).toContain('va en la carpeta con el nombre de su entrada')
+  })
+
+  it('el catálogo de estilos trae los cuatro de la primera tanda, con las mismas variables y su uso (D-369)', () => {
+    const estilos = ['negro-de-instrumento', 'vidrio-esmerilado', 'papel-y-tinta', 'consola-de-pelicula']
+    expect(archivosReales.filter((a) => a.startsWith('diseno/estilos/')).sort()).toEqual(
+      estilos.map((e) => `diseno/estilos/${e}.css`).sort(),
+    )
+    const variables = (t: string) => [...t.matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1])
+    const negro = leer('diseno/estilos/negro-de-instrumento.css')
+    for (const e of estilos) {
+      const t = leer(`diseno/estilos/${e}.css`)
+      // Como una dirección: la frase en la primera línea y cada variable con su uso.
+      expect(t, e).toMatch(/^\/\* \S.*\*\/\r?\n:root \{/)
+      expect(variables(t), e).toEqual(variables(negro))
+      for (const l of t.split(/\r?\n/).filter((x) => /^\s*--/.test(x)))
+        expect(l, `${e}: ${l}`).toMatch(/;\s*\/\* \S.*\*\/$/)
+    }
+    expect(variables(negro)).toEqual(
+      expect.arrayContaining(['--acento', '--dur-pulso', '--dur-vuelta', '--sale']),
+    )
+  })
+
+  it('cada estilo pasa AA con su texto sobre su fondo y su superficie, y con la letra del principal', () => {
+    const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
+    const color = (t: string, v: string) => new RegExp(`${v}:\\s*([^;]+);`).exec(t)?.[1]?.trim() ?? ''
+    const rgba = (c: string, base: number[]) => {
+      const m = /rgba\(([^)]+)\)/.exec(c)
+      if (!m) return hex(c)
+      const [r = 0, g = 0, b = 0, a = 1] = (m[1] ?? '').split(',').map(Number)
+      return [r, g, b].map((x, i) => x * a + (base[i] ?? 0) * (1 - a))
+    }
+    const lum = (rgb: number[]) => {
+      const [r = 0, g = 0, b = 0] = rgb.map((v) => {
+        const x = v / 255
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const contraste = (a: number[], b: number[]) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p)
+      return ((x ?? 0) + 0.05) / ((y ?? 0) + 0.05)
+    }
+    for (const a of archivosReales.filter((x) => x.startsWith('diseno/estilos/'))) {
+      const t = leer(a)
+      const fondo = hex(color(t, '--fondo'))
+      // El vidrio, además, sobre la mancha más clara de su fondo.
+      const fondos = [
+        fondo,
+        ...[...color(t, '--fondo-imagen').matchAll(/#[0-9a-f]{6}/gi)].map((m) => hex(m[0])),
+      ]
+      for (const base of fondos) {
+        const superficie = rgba(color(t, '--superficie'), base)
+        for (const v of ['--texto', '--texto-2', '--texto-3', '--error']) {
+          expect(contraste(hex(color(t, v)), base), `${a} ${v} sobre el fondo`).toBeGreaterThanOrEqual(4.5)
+          expect(
+            contraste(hex(color(t, v)), superficie),
+            `${a} ${v} sobre la superficie`,
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+      expect(
+        contraste(hex(color(t, '--sobre-principal')), hex(color(t, '--principal'))),
+        a,
+      ).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+
+  it('el catálogo de movimiento trae los seis, cada uno con su ficha, sin colores escritos y con su versión quieta', () => {
+    const seis = [
+      'pulso',
+      'brillo',
+      'luz-que-cruza',
+      'entrada-escalonada',
+      'barrido-de-radar',
+      'datos-que-corren',
+    ]
+    expect(archivosReales.filter((a) => a.startsWith('diseno/movimiento/')).sort()).toEqual(
+      seis.map((m) => `diseno/movimiento/${m}.css`).sort(),
+    )
+    for (const m of seis) {
+      const t = leer(`diseno/movimiento/${m}.css`)
+      expect(t, m).toMatch(/^\/\* MV-\d+ · \S/)
+      for (const campo of ['Grupo:', 'Para qué:', 'Estados:']) expect(t, m).toContain(campo)
+      expect(t, m).toMatch(/Estados:.*quieta/)
+      expect(t, m).toContain('@media (prefers-reduced-motion: reduce)')
+      // Como en piezas.css: los colores y las duraciones salen de los tokens.
+      expect(t, m).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i)
+      expect(t, m).not.toMatch(/\b\d+m?s\b/)
+    }
   })
 
   it('las recetas siguen diciendo cuándo se aplican y cómo se prueban', () => {
@@ -247,6 +365,8 @@ describe('el framework apunta a la biblioteca', () => {
     const ux = readFileSync(join(MARCO, 'referencias', '04-ux.md'), 'utf8')
     const ui = readFileSync(join(MARCO, 'referencias', '06-ui.md'), 'utf8')
     expect(ux).toContain('`../biblioteca/diseno/direccion.md`')
+    expect(ux).toContain('`../biblioteca/diseno/estilos.md`')
+    expect(ui).toContain('`diseno/movimiento.md`')
     expect(ui).toContain('`../biblioteca/diseno/direccion.md`')
     expect(ui).toContain('**Movimiento.**')
     expect(ui).toMatch(/`--dur-<uso>`/)

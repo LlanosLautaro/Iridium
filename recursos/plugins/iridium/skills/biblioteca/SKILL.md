@@ -17,6 +17,8 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 
 ## Diseño
 - `diseno/direccion.md`: cómo proponer una dirección visual que no sea la de siempre: nombrar lo habitual y alejarse con una idea del mundo de la app, dos o tres direcciones a distancias distintas y tres preguntas antes de mostrarlas. Al proponer o afinar una dirección (hitos 4 y 6). Todos los que tienen interfaz.
+- `diseno/estilos.md`: cuatro estilos listos para empezar una dirección (Negro de instrumento, Vidrio esmerilado, Papel y tinta, Consola de película), cada uno un archivo de tokens con su uso, su contraste calculado, cuándo va y cuándo no; se cruzan con la idea de la app, no la reemplazan. Al proponer direcciones (hitos 4 y 6) o cuando el usuario pide ver estilos. Todos los que tienen interfaz.
+- `diseno/movimiento.md`: seis movimientos que dicen algo (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar, datos que corren), cada uno una pieza para copiar con su ficha y su versión quieta. Al sumar el movimiento al design system (hito 6) o cuando una pieza tiene que avisar que espera, carga o busca. Todos los que tienen interfaz.
 - `diseno/repaso-de-maquetas.md`: la lista para repasar una maqueta antes de mostrarla (lo que sobra, el ruido, los textos, la letra, los espacios, el piso, el movimiento y lo que no va). Todos los que tienen interfaz.
 
 ## Desarrollo
@@ -47,5 +49,6 @@ Un archivo `.md` en la carpeta de su área (`recetas/`, `diseno/`, `desarrollo/`
 - **Fuente:** `propia`, con la `D-n` o el spike que la probó; o lo de afuera con su enlace y su licencia, en nuestras palabras, nunca copiado.
 - **Revisada:** la fecha en que se comprobó que sigue valiendo. Una de afuera con más de un año se vuelve a revisar.
 - Al final, salvo en `fuentes`, `## Dónde buscar más` con uno a tres enlaces.
+- **Sus archivos** (los `.css` de un catálogo, listos para copiar) van en la carpeta con el nombre de la entrada, al lado de ella (`diseno/estilos.md` y `diseno/estilos/papel-y-tinta.css`), y la entrada nombra cada uno con su ruta entre comillas invertidas. La IA los pide con `biblioteca_leer` y esa ruta.
 
-Lo que se resuelve trabajando en Iridium y le sirve a otros proyectos entra como entrada nueva en el mismo cambio. El control de Iridium, en su propio repositorio, marca la entrada sin sus datos y el índice que nombra de más o de menos.
+Lo que se resuelve trabajando en Iridium y le sirve a otros proyectos entra como entrada nueva en el mismo cambio. El control de Iridium, en su propio repositorio, marca la entrada sin sus datos, el índice que nombra de más o de menos y el archivo fuera de la carpeta de su entrada o que ella no nombra.

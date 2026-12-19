@@ -5,10 +5,12 @@ import type { Regla } from './tipos'
 
 export const reglaBiblioteca: Regla = (a) => {
   if (!a.biblioteca) return []
-  return revisarBiblioteca(a.biblioteca.indice, a.biblioteca.entradas).map((p) => ({
-    regla: 'biblioteca',
-    archivo: `${RUTA_BIBLIOTECA_EN_REPO}/${p.archivo}`,
-    linea: p.linea,
-    texto: p.texto,
-  }))
+  return revisarBiblioteca(a.biblioteca.indice, a.biblioteca.entradas, a.biblioteca.archivos ?? []).map(
+    (p) => ({
+      regla: 'biblioteca',
+      archivo: `${RUTA_BIBLIOTECA_EN_REPO}/${p.archivo}`,
+      linea: p.linea,
+      texto: p.texto,
+    }),
+  )
 }

@@ -15,7 +15,8 @@
       "!.impeccable",
       "!.proyecto-icono.svg",
       "!.proyecto.json",
-      "!src/renderer/estilos/piezas.css"
+      "!src/renderer/estilos/piezas.css",
+      "!recursos/plugins/iridium/skills/biblioteca/**/*.css"
     ]
   },
   "formatter": {

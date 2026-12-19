@@ -7,6 +7,7 @@ import MarkdownIt from 'markdown-it'
 import type { EntradaAbierta, EntradaVista, LecturaBiblioteca } from '../../compartido/biblioteca'
 import {
   AREAS,
+  entradaDeArchivo,
   entradasDelIndice,
   fechaValida,
   leerEntrada,
@@ -23,14 +24,18 @@ async function textoSiExiste(ruta: string): Promise<string | null> {
   }
 }
 
-/** Los `.md` de la carpeta y sus subcarpetas, con la ruta relativa y `/`. */
-async function markdowns(raiz: string, carpeta: string): Promise<{ ruta: string; texto: string }[]> {
+/** Los `.md` de la carpeta y sus subcarpetas (o, con `otros`, los demás archivos), con la ruta relativa y `/`. */
+async function markdowns(
+  raiz: string,
+  carpeta: string,
+  otros = false,
+): Promise<{ ruta: string; texto: string }[]> {
   const r: { ruta: string; texto: string }[] = []
   const hijos = await readdir(carpeta, { withFileTypes: true }).catch(() => [])
   for (const e of hijos.sort((a, b) => a.name.localeCompare(b.name))) {
     const completa = join(carpeta, e.name)
-    if (e.isDirectory()) r.push(...(await markdowns(raiz, completa)))
-    else if (e.isFile() && e.name.toLowerCase().endsWith('.md')) {
+    if (e.isDirectory()) r.push(...(await markdowns(raiz, completa, otros)))
+    else if (e.isFile() && e.name.toLowerCase().endsWith('.md') !== otros) {
       const texto = await textoSiExiste(completa)
       if (texto !== null) r.push({ ruta: relative(raiz, completa).replaceAll('\\', '/'), texto })
     }
@@ -56,13 +61,21 @@ function vistaDe(ruta: string, texto: string, problemas: string[]): EntradaVista
 }
 
 /** Todo lo de la biblioteca, cada vez (son pocas entradas). Sin el índice ni entradas: `falta`. */
-async function leerTodo(
-  carpeta: string,
-): Promise<{ entradas: EntradaVista[]; textos: Map<string, string> } | null> {
+async function leerTodo(carpeta: string): Promise<{
+  entradas: EntradaVista[]
+  textos: Map<string, string>
+  archivos: { ruta: string; texto: string }[]
+} | null> {
   const indice = await textoSiExiste(join(carpeta, 'SKILL.md'))
   const leidas = (await markdowns(carpeta, carpeta)).filter((d) => d.ruta !== 'SKILL.md')
   if (indice === null) return null
-  const problemas = revisarBiblioteca(indice, leidas)
+  // Los archivos de una entrada (los `.css` de un catálogo), al lado de ella: la IA los pide por su ruta.
+  const archivos = await markdowns(carpeta, carpeta, true)
+  const problemas = revisarBiblioteca(
+    indice,
+    leidas,
+    archivos.map((a) => a.ruta),
+  )
   const de = (ruta: string) => problemas.filter((p) => p.archivo === ruta).map((p) => p.texto)
   // Lo que está fuera de un área no es una entrada: el control ya lo marca en el repo de Iridium.
   // En el orden del índice: las áreas como sus filtros y, en cada una, como las nombra; las que no nombra, al final.
@@ -76,7 +89,7 @@ async function leerTodo(
     .filter((d) => d.ruta.includes('/'))
     .sort((a, b) => lugar(a.ruta) - lugar(b.ruta))
     .map((d) => vistaDe(d.ruta, d.texto, de(d.ruta)))
-  return { entradas, textos: new Map(leidas.map((d) => [d.ruta, d.texto])) }
+  return { entradas, textos: new Map(leidas.map((d) => [d.ruta, d.texto])), archivos }
 }
 
 export async function leerBibliotecaVista(carpeta: string): Promise<LecturaBiblioteca> {
@@ -146,5 +159,6 @@ export async function leerBibliotecaParaIa(carpeta: string): Promise<EntradaPara
     seAplica: e.seAplica,
     resumen: resumenes.get(e.ruta) ?? null,
     texto: todo.textos.get(e.ruta) ?? '',
+    archivos: todo.archivos.filter((a) => entradaDeArchivo(a.ruta) === e.ruta),
   }))
 }

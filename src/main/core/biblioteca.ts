@@ -90,10 +90,12 @@ export function entradasDelIndice(indice: string): { archivo: string; linea: num
 /**
  * Revisa la biblioteca: cada entrada con sus datos y en un área, y el índice que nombra todas y ninguna de más.
  * @param entradas los `.md` de la biblioteca salvo el índice, con la ruta relativa a su carpeta.
+ * @param archivos los demás archivos (los `.css` de un catálogo), con la ruta relativa a su carpeta.
  */
 export function revisarBiblioteca(
   indice: string | null,
   entradas: readonly { ruta: string; texto: string }[],
+  archivos: readonly string[] = [],
 ): ProblemaBiblioteca[] {
   const problemas: ProblemaBiblioteca[] = []
   const mal = (archivo: string, linea: number | null, texto: string) =>
@@ -138,6 +140,7 @@ export function revisarBiblioteca(
       mal(ruta, null, `tiene ${lineas.length} líneas; con más de ${MAXIMO_LINEAS}, se parte en dos`)
   }
   const existen = new Set(entradas.map((e) => e.ruta))
+  for (const p of revisarArchivos(entradas, archivos)) problemas.push(p)
   const nombradas = entradasDelIndice(indice)
   for (const n of nombradas)
     if (!existen.has(n.archivo)) mal('SKILL.md', n.linea, `nombra \`${n.archivo}\`, que no existe`)
@@ -149,4 +152,58 @@ export function revisarBiblioteca(
 
 function campoDe(c: (typeof CAMPOS)[number]): keyof EntradaBiblioteca {
   return c === 'Se aplica' ? 'seAplica' : (c.toLowerCase() as keyof EntradaBiblioteca)
+}
+
+/**
+ * La entrada de la que es un archivo que no es `.md` (`diseno/estilos/papel.css` es de `diseno/estilos.md`), o null si
+ * no está en la carpeta con el nombre de una entrada, al lado de ella.
+ */
+export function entradaDeArchivo(ruta: string): string | null {
+  const partes = ruta.split('/')
+  if (partes.length !== 3 || !partes.every(Boolean)) return null
+  return `${partes[0]}/${partes[1]}.md`
+}
+
+/** Las rutas de archivos de su carpeta que nombra una entrada, entre comillas invertidas (`diseno/estilos/papel.css`). */
+export function archivosNombrados(ruta: string, texto: string): string[] {
+  const carpeta = ruta.replace(/\.md$/i, '/')
+  const r = new Set<string>()
+  for (const m of texto.matchAll(/`([\w-]+\/[\w-]+\/[\w.-]+)`/g)) if (m[1]?.startsWith(carpeta)) r.add(m[1])
+  return [...r]
+}
+
+/**
+ * Los archivos de una entrada (los `.css` de un catálogo): cada uno en la carpeta con el nombre de su entrada, al lado
+ * de ella, y nombrado en su texto con su ruta, para que la IA sepa que está y lo pida (D-370).
+ */
+function revisarArchivos(
+  entradas: readonly { ruta: string; texto: string }[],
+  archivos: readonly string[],
+): ProblemaBiblioteca[] {
+  const problemas: ProblemaBiblioteca[] = []
+  const textos = new Map(entradas.map((e) => [e.ruta, e.texto]))
+  const hay = new Set(archivos)
+  for (const a of archivos) {
+    const entrada = entradaDeArchivo(a)
+    const texto = entrada ? textos.get(entrada) : undefined
+    if (!entrada || texto === undefined)
+      problemas.push({
+        archivo: a,
+        linea: null,
+        texto:
+          'un archivo que no es una entrada va en la carpeta con el nombre de su entrada, al lado de ella ' +
+          '(`diseno/estilos.md` y `diseno/estilos/…`)',
+      })
+    else if (!archivosNombrados(entrada, texto).includes(a))
+      problemas.push({
+        archivo: entrada,
+        linea: null,
+        texto: `no nombra \`${a}\`, que está en su carpeta: cada archivo se nombra en su entrada, con su ruta`,
+      })
+  }
+  for (const e of entradas)
+    for (const n of archivosNombrados(e.ruta, e.texto))
+      if (!hay.has(n))
+        problemas.push({ archivo: e.ruta, linea: null, texto: `nombra \`${n}\`, que no existe` })
+  return problemas
 }

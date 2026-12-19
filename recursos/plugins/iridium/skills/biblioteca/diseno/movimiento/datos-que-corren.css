@@ -1,0 +1,30 @@
+/* MV-6 · Datos que corren
+   Grupo: movimiento
+   Para qué: un registro en vivo de fondo mientras algo trabaja (armar, sincronizar), para ver que hay actividad, no para leerlo: lo que importa se dice aparte. Va en el gris de apoyo, nunca en el texto principal.
+   Estados: corriendo, quieta */
+.datos-que-corren {
+  overflow: hidden;
+  font: var(--estilo-codigo);
+  color: var(--texto-3);
+  mask-image: linear-gradient(
+    transparent,
+    var(--texto) 30%,
+    var(--texto) 70%,
+    transparent
+  ); /* la máscara solo usa lo opaco: cualquier color sirve */
+}
+/* Adentro, un bloque con las líneas dos veces seguidas, para que la vuelta no se note. */
+.datos-que-corren > * {
+  animation: mv-sube calc(var(--dur-vuelta) * 1.5) linear infinite;
+}
+@keyframes mv-sube {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: se ven las últimas líneas, sin correr; el código las cambia al llegar otras. */
+  .datos-que-corren > * {
+    animation: none;
+  }
+}

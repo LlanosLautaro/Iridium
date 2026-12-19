@@ -1,0 +1,31 @@
+/* MV-5 · Barrido de radar
+   Grupo: movimiento
+   Para qué: buscando algo que todavía no apareció: equipos en la red, archivos en una carpeta, la PC. Se va cuando aparece lo primero o cuando termina la búsqueda.
+   Estados: buscando, quieta */
+.barrido-de-radar {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--ancho-borde) solid var(--borde-control);
+  background: radial-gradient(circle, transparent 32%, var(--borde) 33%, transparent 34%);
+  overflow: hidden;
+}
+.barrido-de-radar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--acento-tenue), transparent 25%);
+  animation: mv-gira var(--dur-vuelta) linear infinite;
+}
+@keyframes mv-gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Quieta: el haz queda fijo arriba; acompañalo con un «Buscando…» escrito. */
+  .barrido-de-radar::after {
+    animation: none;
+  }
+}
