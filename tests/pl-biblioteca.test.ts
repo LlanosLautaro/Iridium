@@ -53,8 +53,9 @@ describe('la biblioteca de Iridium', () => {
     expect(indiceReal).toContain('antes de armar las pruebas')
   })
 
-  it('trae las cuatro recetas, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
+  it('trae las cuatro recetas, la dirección, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
     expect(entradasReales.map((e) => e.ruta).sort()).toEqual([
+      'diseno/direccion.md',
       'diseno/repaso-de-maquetas.md',
       'fuentes/donde-buscar.md',
       'recetas/actualizacion-en-esta-pc.md',
@@ -81,10 +82,42 @@ describe('la biblioteca de Iridium', () => {
       'La letra',
       'Los espacios',
       'El piso',
+      'El movimiento',
       'Lo que no va',
     ])
       expect(repaso).toContain(`- **${parte}:**`)
     expect(leerEntrada(repaso).fuente).toMatch(/impeccable.*licencia Apache 2\.0/)
+  })
+
+  // D-369: las guías de diseño, primera tanda. Que no se pierda lo que se sumó al mejorarlas.
+  it('la guía de dirección pide alejarse de lo de siempre, a distancias distintas y con las tres preguntas', () => {
+    const dir = entradasReales.find((e) => e.ruta === 'diseno/direccion.md')?.texto ?? ''
+    expect(leerEntrada(dir).clase).toBe('guía')
+    for (const titulo of [
+      '## Antes de proponer',
+      '## Las dos o tres direcciones',
+      '## Las tres preguntas antes de mostrar',
+    ])
+      expect(dir).toContain(titulo)
+    expect(dir).toMatch(/Nombrá lo de siempre/)
+    expect(dir).toMatch(/cerca de lo habitual.*en el borde.*audaz/)
+    expect(leerEntrada(dir).fuente).toMatch(/licencia MIT.*licencia Apache 2\.0/)
+  })
+
+  it('el repaso mide el contraste en los tokens, arregla en el sistema y pide menos movimiento', () => {
+    const repaso = entradasReales.find((e) => e.ruta === 'diseno/repaso-de-maquetas.md')?.texto ?? ''
+    expect(repaso).toMatch(/al escribir `tokens\.css`/)
+    expect(repaso).toContain('concéntricas')
+    expect(repaso).toContain('Se arregla en el sistema, no en la pantalla')
+    expect(repaso).toContain('prefers-reduced-motion')
+    expect(repaso).toContain('tres veces por segundo')
+  })
+
+  it('dónde buscar tiene diseño, con lo de la nube marcado', () => {
+    const fuentes = entradasReales.find((e) => e.ruta === 'fuentes/donde-buscar.md')?.texto ?? ''
+    const diseno = fuentes.split('## Diseño')[1]?.split(/\r?\n## /)[0] ?? ''
+    expect(diseno).toContain('designsystemgallery.com')
+    expect(diseno).toContain('(nube)')
   })
 })
 
@@ -208,6 +241,17 @@ describe('el framework apunta a la biblioteca', () => {
       .map((m) => m[1] ?? '')
     expect(citas.length).toBeGreaterThan(0)
     for (const c of citas) expect(existsSync(join(BIBLIOTECA, c)), c).toBe(true)
+  })
+
+  it('los hitos 4 y 6 mandan a la guía de dirección, y el 6 trae el movimiento en el sistema', () => {
+    const ux = readFileSync(join(MARCO, 'referencias', '04-ux.md'), 'utf8')
+    const ui = readFileSync(join(MARCO, 'referencias', '06-ui.md'), 'utf8')
+    expect(ux).toContain('`../biblioteca/diseno/direccion.md`')
+    expect(ui).toContain('`../biblioteca/diseno/direccion.md`')
+    expect(ui).toContain('**Movimiento.**')
+    expect(ui).toMatch(/`--dur-<uso>`/)
+    expect(ui).toContain('prefers-reduced-motion: reduce')
+    expect(ui).toContain('- [ ] Movimiento con sus tokens')
   })
 
   it('06-ui.md deja el repaso en la biblioteca y conserva la sección que citan los demás', () => {

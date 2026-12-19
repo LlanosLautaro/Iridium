@@ -16,7 +16,8 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 - `recetas/actualizacion-sola.md`: sobre la anterior, la app se pone al día también en otras PC desde sus versiones publicadas; solo si el usuario la pide. App, herramienta · escritorio.
 
 ## Diseño
-- `diseno/repaso-de-maquetas.md`: la lista para repasar una maqueta antes de mostrarla (lo que sobra, el ruido, los textos, la letra, los espacios, el piso y lo que no va). Todos los que tienen interfaz.
+- `diseno/direccion.md`: cómo proponer una dirección visual que no sea la de siempre: nombrar lo habitual y alejarse con una idea del mundo de la app, dos o tres direcciones a distancias distintas y tres preguntas antes de mostrarlas. Al proponer o afinar una dirección (hitos 4 y 6). Todos los que tienen interfaz.
+- `diseno/repaso-de-maquetas.md`: la lista para repasar una maqueta antes de mostrarla (lo que sobra, el ruido, los textos, la letra, los espacios, el piso, el movimiento y lo que no va). Todos los que tienen interfaz.
 
 ## Desarrollo
 (Todavía no hay entradas.)
@@ -25,7 +26,7 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 (Todavía no hay entradas.)
 
 ## Dónde buscar
-- `fuentes/donde-buscar.md`: la documentación oficial de Electron, la interfaz, las pruebas y el código, para cuando falta algo o hay un error. Todos.
+- `fuentes/donde-buscar.md`: la documentación oficial de Electron, la interfaz, las pruebas y el código, para cuando falta algo o hay un error; y las galerías de diseño para mirar antes de proponer una dirección (las de la nube, marcadas). Todos.
 
 ## Cómo se suma una entrada
 Un archivo `.md` en la carpeta de su área (`recetas/`, `diseno/`, `desarrollo/`, `juegos/`, `fuentes/`), de una a unas trescientas líneas (si crece más, se parte en dos), con su línea en este índice. Arriba, el título y estos datos, en este orden:

@@ -3,7 +3,7 @@
 **Tipo:** plugin (el framework)
 **Última actualización:** 2026-12-19
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I10 hecha (2026-12-19, avance solo):** las guías de diseño, primera tanda de D-369. Una guía nueva en la biblioteca, «Una dirección que no sea la de siempre» (`diseno/direccion.md`): antes de proponer, la IA nombra lo que haría cualquiera y se aleja con una idea del mundo de la app; las direcciones van a tres distancias (cómoda, en el borde, audaz) y pasan tres preguntas antes de mostrarse. Los hitos 4 y 6 la nombran. El hito 6 suma el movimiento al design system (pocas duraciones con su uso, una curva, se mueve solo lo que dice algo, la versión quieta para «menos movimiento», nada parpadea más de tres veces por segundo). El repaso pide el contraste al escribir los tokens, esquinas concéntricas, arreglar en el sistema y no en la pantalla, y revisa el movimiento. «Dónde buscar» suma las galerías de diseño, con las de la nube marcadas. T-218 hecho; sigue el catálogo (T-143).
 **Propuesta del diseño hecha (2026-12-18, avance solo):** leí los 25 enlaces de diseño que juntaste y propongo qué mejorar de lo que Iridium sabe de diseño (`propuesta-diseno.md`): una guía para que las direcciones no sean las de siempre, el movimiento en el método, un repaso más firme, dónde buscar y el catálogo de estilos y movimiento, con su maqueta para marcar la primera tanda (`diseno/pantallas/catalogo-estilos-movimiento.html`). Eliges en Q-529.
 **Q-519 elegida (2026-12-18, D-367):** el diseño de Iridium arranca ya, por una propuesta que arma el avance solo; con tu nota, parte de los enlaces de diseño que juntaste en Enlaces (`tools/enlaces.mjs todos`, el grupo de diseño para Iridium). Después elegís con ella.
 **PL-I9 hecha (2026-12-13, avance solo):** la UX se ve en maquetas vivas con color desde el hito 4 (D-340). La referencia 04 empieza por una dirección provisional (dos o tres, como pregunta de decisión) con pocos tokens y piezas mínimas; cada pantalla `W-n` cita su maqueta, y la principal se elige entre dos o tres estructuras como versiones lado a lado. La 06 afina esa dirección y pule las mismas maquetas. La novedad «La UX se ve en maquetas vivas desde el hito 4» y una regla nueva del control, solo mientras el hito 4 está en curso. T-259 hecho.
@@ -85,7 +86,7 @@
 - [x] Elegir cuándo arrancar el diseño de Iridium: ahora, por una propuesta (Q-519 A, D-367)
 - [x] Proponer qué mejorar de la skill y las guías de diseño de Iridium, partiendo de los enlaces de diseño que juntaste en Enlaces, con una maqueta del catálogo para elegir los primeros estilos y movimientos (T-218, T-143, D-367; `propuesta-diseno.md`)
 - [x] Elegir el orden: primero las guías, después el catálogo (Q-529 A, D-369)
-- [ ] Mejorar la skill y las guías de diseño: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, D-369, mediano, sola)
+- [x] Mejorar la skill y las guías de diseño: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, D-369, PL-I10)
 - [ ] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, grande, sola)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
@@ -109,6 +110,7 @@
 | PL-I7 | Anotar preguntas, trabajos y decisiones con el conector, con su número y su formato (T-118, D-291) | hecho (visto en Q-426) |
 | PL-I8 | Lo que le faltaba todavía a Codex: las skills propias, las del proyecto y el aviso de la PC (T-176, D-306) | hecha (Q-441) |
 | PL-I9 | La UX en maquetas vivas con color desde el hito 4: referencias 04 y 06, la novedad y el control (T-259, D-340) | hecho |
+| PL-I10 | Las guías de diseño: la dirección que no sea la de siempre, el movimiento en el hito 6, el repaso más firme y dónde buscar (T-218, D-369) | hecho |
 
 ## Log de iteraciones
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
@@ -250,9 +252,22 @@
 
 **Pruebas:** `tests/t259-ux-maquetas.test.ts` (las pantallas y sus maquetas, sin contar un bloque de código; la dirección con o sin tilde; bien escrita sin avisos; sin maqueta, la que no está y la dirección que falta; sin pantallas no pide la dirección; sin la novedad o con el hito 4 hecho, nada; lo que dicen las referencias; la novedad) y `or-novedades` con la nueva. Vitest entero: 2328 en verde; las dos de tiempo (GitHub y la ventanita de actualizar) fallaron con la suite cargada y pasan solas. Typecheck sin errores, Biome sin avisos en lo tocado, `iridium-control` sin nada mal escrito.
 
+### PL-I10 — Las guías de diseño: la dirección, el movimiento, el repaso y dónde buscar
+**Leer antes:** `propuesta-diseno.md` › Lo que propongo; D-369.
+**Hecho (2026-12-19, avance solo):**
+- `biblioteca/diseno/direccion.md`, guía nueva «Una dirección que no sea la de siempre»: nombrar lo de siempre (y no tomar su opuesto), una idea del mundo de la app que decide algo en todas las pantallas, partir de sitios reales; las dos o tres direcciones a tres distancias (cerca de lo habitual, en el borde, audaz), cada una con su frase y su idea, la recomendada justificada con el proyecto; las tres preguntas antes de mostrar; tras dos vueltas con los mismos problemas, cambiar de rumbo; los pisos valen también en la audaz. Fuente: antialgorithm (MIT), unaverage (Apache 2.0) y DesignTaste (MIT), en nuestras palabras.
+- `referencias/04-ux.md`: la actividad 0 pide las direcciones a distancias distintas y con su idea, cita la guía, cambia el ejemplo (antes, justo los de siempre) y calcula el contraste al escribir los tokens; un error común nuevo, la dirección de siempre.
+- `referencias/06-ui.md`: la pregunta de referencias ofrece las galerías si no hay ninguna; la dirección visual cita la guía; los tokens suman el movimiento, con su apartado **Movimiento** (`--dur-<uso>` con su uso y una curva, como Pulido; se mueve solo lo que dice algo; la versión quieta con `prefers-reduced-motion` en `piezas.css` y como estado `quieta`; nada parpadea más de tres veces por segundo); el contraste se calcula al escribir los colores; el portón suma el movimiento; dos errores comunes nuevos.
+- `biblioteca/diseno/repaso-de-maquetas.md`: arreglar en el sistema y no en la pantalla, el orden cuando chocan (el piso primero), las esquinas concéntricas, el contraste calculado en los tokens y un punto nuevo, **El movimiento**. Fuente sumada: GUIdance (MIT) y unaverage.
+- `biblioteca/fuentes/donde-buscar.md` › Diseño: Design System Gallery, GradientDeck, DesignTaste, SCENESCAPES y otras galerías, con las de la nube marcadas. El índice de la biblioteca, al día.
+
+**Sin novedad:** nada le pide algo a un proyecto que ya existe; vale para los que pasen por los hitos 4 y 6 desde ahora. **Sin evaluador aparte:** no cambia la pantalla de Iridium (la Biblioteca muestra la entrada nueva sola); lo que se ve es la próxima dirección de un proyecto. **Encontrado de paso:** Iridium mismo casi no respeta «menos movimiento» de Windows (T-288, idea nueva de Pulido). Buscar «direccion visual» sin tilde en el conector no encuentra la guía (con tilde sí).
+
+**Pruebas:** `tests/pl-biblioteca.test.ts` (la entrada nueva en la lista y sin avisos del control; la guía con sus apartados, las tres distancias y sus licencias; el repaso con el contraste en los tokens, las esquinas, el arreglo en el sistema y el movimiento; dónde buscar con diseño y la nube marcada; los hitos 4 y 6 la citan y el 6 trae el movimiento y su casilla). Vitest entero: 2508 en verde; cinco de git y de tiempo fallaron con la suite cargada y pasan solas. Typecheck sin errores, Biome sin avisos en lo tocado.
+
 ### Las pruebas que esperan, por el evaluador — 2026-12-13 (D-347)
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Las guías de diseño: la de dirección, el movimiento en el hito 6, el repaso y dónde buscar (D-369, va sola); después el catálogo.
-**Leer antes:** `propuesta-diseno.md` › Lo que propongo; D-369.
+El catálogo de estilos y movimiento con la tanda recomendada: 4 estilos y 6 movimientos (T-143, D-369, va solo). Lo primero, comprobar que una entrada de catálogo con sus `.css` al lado pasa el control de la biblioteca.
+**Leer antes:** `propuesta-diseno.md` › Lo que propongo y › La maqueta; D-369; la biblioteca, `diseno/direccion.md`.

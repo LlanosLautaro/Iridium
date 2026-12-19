@@ -1144,8 +1144,9 @@ Comentarios del usuario sobre las maquetas de la demo (2026-12-06): los textos e
 Hecho el 2026-12-07: las maquetas de la demo y `ux.md` en español neutro; el cartel, «Un tour por la app» con una línea para elegir el modelo; el globo del paso 5, arriba de las preguntas; el del paso 6, «Toca Continuar: la IA lee lo que contestaste y sigue». R-163 a R-167 cerradas. El voseo que queda en el resto de la app, T-220.
 
 ## T-218 — Mejorar la skill y las guías de diseño
-Estado: pendiente · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
+Estado: hecho · Frente: Biblioteca · Fecha: 2026-12-06 · Origen: Q-420
 D-305: en vez de traer skills de afuera, mejorar lo que Iridium sabe de diseño (la parte de diseño del framework y las guías de la biblioteca), donde las IA vienen menos entrenadas. Arranca ya (Q-519, D-367): primero una propuesta del avance solo, que parte de los enlaces de diseño que el usuario juntó en Enlaces.
+Hecho el 2026-12-19: la guía nueva para proponer direcciones que no sean las de siempre, el movimiento como parte del design system en el hito 6, un repaso de maquetas más firme (contraste en los tokens, esquinas anidadas, arreglar en el sistema, menos movimiento) y las galerías de diseño en «dónde buscar» (PL-I10, D-369). Sigue el catálogo (T-143).
 
 ## T-219 — Editar un enlace para revisar
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-06 · Origen: R-168
@@ -1485,3 +1486,7 @@ Hecho el 2026-12-19: lo esperado va en el período de tu plan (D-368); con lo qu
 ## T-287 — Una mascota propia para el evaluador
 Estado: nueva · Idea: IA · Frente: Mascotas · Fecha: 2026-12-19 · Origen: R-213
 En R-213 notaste que los cuadros del evaluador (PR-I9) reusan la mascota principal y quizás necesiten algo propio; dijiste que lo debatimos luego. Al tomarla: una Q-n con opciones (la misma, otra elegida aparte, o una fija del evaluador).
+
+## T-288 — Iridium con menos movimiento de Windows
+Estado: nueva · Idea: IA · Frente: Pulido · Fecha: 2026-12-19 · Origen: D-369
+Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
