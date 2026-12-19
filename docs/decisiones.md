@@ -287,6 +287,7 @@
 | D-365 | 2026-12-17 | Plugins | 10 | Los plugins pueden pedir el portapapeles y el navegador | vigente |
 | D-366 | 2026-12-17 | Frentes | 10 | El plan de Claude sale de la cuenta, no de lo que guardó Claude Code, y distingue Max 5x de Max 20x | vigente |
 | D-367 | 2026-12-18 | Biblioteca | 10 | El diseño de Iridium arranca ya, con una propuesta de la IA que parte de los enlaces de diseño que juntó el usuario | vigente |
+| D-368 | 2026-12-19 | Frentes | 10 | Los tamaños se miden en el período de Pro y el aviso solo dice lo que gasta de más | vigente |
 
 ---
 
@@ -6372,3 +6373,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario ya juntó material útil en Enlaces; la propuesta no necesita nada suyo antes, y él elige después.
 
 **Consecuencias:** La ruta del frente Biblioteca tiene un paso sola para la propuesta; lo que sigue espera la elección del usuario sobre ella. Lo que se saque de un enlace se anota como idea propia, con notas y enlaces, sin copiar textos de terceros sin mirar su licencia.
+
+## D-368 — Los tamaños se miden en el período de Pro y el aviso solo dice lo que gasta de más
+
+- **Fecha:** 2026-12-19
+- **Ámbito:** Frentes
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Chat del 2026-12-19 (T-286): con Max 5x, Ajustes › Capacidades avisaba «los medianos gastan 4.6 % del período, como uno chico (se esperaba de 25 a 50 %)». Lo esperado (chico, menos de 25 %; mediano, hasta 50 %; grande, más) estaba fijo en el período de Pro, y el de Max es unas 5 veces más grande.
+
+**Opciones consideradas:**
+1. Solo dividir por el plan: con lo medido hoy (medianos 4.6 %, grandes 8 %) seguía avisando por poco, sin nada que hacer
+2. Dividir por el plan y avisar solo lo que gasta de más (elegida)
+3. Sacar el aviso: se pierde la alarma de un paso que se come el período
+
+**Decisión:** Lo esperado de cada tamaño se divide por el tamaño del período del plan: Pro ×1, Max 5x (y Max sin decir cuál) ÷5, Max 20x ÷20; Codex, como Pro. Y el aviso solo nombra el tamaño que gasta más de lo esperado y los pasos que se pasan de su tamaño, no el que gasta menos.
+
+**Motivo:** El tamaño dice cuánto trabajo es un paso, no cuánto del período de cada plan. Desde D-299 lo que pide libre cada tamaño sale de lo medido, así que un tamaño que gasta menos no frena nada; uno que gasta más sí puede quedarse sin período a la mitad.
+
+**Consecuencias:** `core/tamanos.ts` › `escalaDelPlan` y `esperadoDelPlan`. Si Anthropic cambia cuánto rinde cada plan, se cambia ahí. El framework sigue diciendo los tamaños en el período de 5 horas (el de Pro).

@@ -1,9 +1,9 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-11
+**Última actualización:** 2026-12-19
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts`
+**Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts` · `src/compartido/juntar.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -47,6 +47,8 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que Frentes diga por qué un frente no avanza solo: el aviso si está apagado y el motivo en cada tarjeta (T-179, chico)
 - [x] Que la revisión no le pida pasos a un frente descartado (T-255)
 - [x] Que el avance solo reconozca el plan real de Claude, también Max 5x y 20x (T-284, D-366)
+- [x] Que el avance solo junte una copia suya que chocó con el proyecto, en vez de dejar fuera a los frentes que chocan con ella (T-285)
+- [x] Que el aviso de los tamaños use el período del plan y avise solo lo que gasta de más (T-286, D-368)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -186,6 +188,12 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - De Pro no queda nada medido (lo de antes de T-213 no decía su plan): al volver al de 20 USD, los primeros pasos piden 10, 40 y 70 % libre hasta tener 2 de cada tamaño.
 - Pruebas: Vitest `d366-plan-cuenta.test.ts` (5) y la lectura real de la cuenta devolvió «max-5x». `pnpm test`: las 4 que fallaron por tiempo pasan solas.
 
+### La copia que no se juntaba y el aviso de los tamaños (2026-12-19, T-285, T-286, D-368)
+- Pedido en el chat: un proyecto con el avance prendido no avanzó en toda la noche, y con Max 5x seguía el aviso de los tamaños.
+- **La copia (T-285).** El 15/12 el avance abrió una copia para un frente; mientras trabajaba, el chat del proyecto hizo lo mismo en la carpeta del proyecto. La copia no se pudo juntar (las dos cambiaron los mismos archivos) y quedó abierta. Desde ahí, su frente y el que chocaba con él (el único con un paso `sola`) quedaron fuera del avance (D-254 › 10), sin nada en el registro: el avance de siempre no anota por qué no toma. Ahora `Paralelo.fueraDelAvance` da también las copias del avance que chocan (`chocan`) y el avance las retoma antes que todo lo chico: un paso «Juntar la copia de … con el proyecto» en esa misma copia, con el pedido de «Juntar con la IA» (`compartido/juntar.ts`, el mismo que el botón). Al cerrar su turno, Iridium la junta y la cierra como siempre; si vuelve a chocar, se reintenta a las 12 horas.
+- **Los tamaños (T-286, D-368).** Lo esperado de cada tamaño se divide por el período del plan (`escalaDelPlan`: Max 5x ÷5, Max 20x ÷20) y el aviso solo dice lo que gasta de más. Con lo medido (medianos 4.6 %, grandes 8 % con Max 5x), sin aviso.
+- Pruebas: Vitest `t285-juntar-copia-del-avance.test.ts` (4: sin el arreglo no toma nada; la retoma en su copia con el pedido; no dos veces; con el frente apagado, no), `t122-tamanos.test.ts` (3 nuevas con Max 5x y 20x; la de «gastan como uno chico» ya no avisa), `pa6-al-dia.test.ts` al día; Playwright `fs1-avance.spec.ts` (4 pasan). `pnpm test`: 2507 pasan; las 2 que fallan miran los cambios sin commit del repo y pasan solas. typecheck y lint, limpios.
+
 ## Próximo paso
-T-284 hecha (2026-12-17): el avance solo mide con el plan real de la cuenta. No queda nada en la ruta: lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
-**Leer antes:** `modulos/frentes/estado.md` › El plan real de Claude; D-366.
+T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
+**Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

@@ -305,13 +305,19 @@ describe('el avance solo con las copias (D-254 › 10)', () => {
       aLaVez: async () => 2,
       alCambio: () => {},
     })
-    expect(await p.fueraDelAvance(async () => frentes)).toEqual({ trabajando: [], frentes: [], quietas: [] })
+    expect(await p.fueraDelAvance(async () => frentes)).toEqual({
+      trabajando: [],
+      frentes: [],
+      quietas: [],
+      chocan: [],
+    })
     const c = await p.empezar(alfa, 'avisos', frentes)
     // Con su IA quieta, la copia va en `quietas`: el enjambre sigue en ella (T-258).
     expect(await p.fueraDelAvance(async () => frentes)).toEqual({
       trabajando: [],
       frentes: [{ ruta: alfa, carpetas: ['avisos', 'galeria'] }],
       quietas: [{ ruta: alfa, frente: 'avisos', carpeta: c.carpeta }],
+      chocan: [],
     })
     trabajando.add(c.carpeta)
     expect((await p.fueraDelAvance(async () => frentes)).trabajando).toEqual([alfa])

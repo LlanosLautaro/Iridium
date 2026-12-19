@@ -77,6 +77,11 @@ export interface FueraDelAvance {
    * en vez de esperar a que se cierre.
    */
   quietas: { ruta: string; frente: string; carpeta: string }[]
+  /**
+   * Las copias que abrió el avance solo y no se pudieron juntar (T-285), sin su IA trabajando: el avance las retoma con
+   * el pedido de juntar. Si no, su frente y los que chocan con él quedan fuera del avance para siempre.
+   */
+  chocan: { ruta: string; frente: string; carpeta: string; base: string; archivos: string[] }[]
 }
 
 /** Lo que la ventana muestra de una copia (el selector, Git). */
@@ -330,7 +335,16 @@ export class Paralelo {
     const quietas = copias
       .filter((c) => !this.d.trabajando(c.carpeta))
       .map((c) => ({ ruta: c.proyecto, frente: c.frente, carpeta: c.carpeta }))
-    return { trabajando: [...new Set(trabajando)], frentes, quietas }
+    const chocan = copias
+      .filter((c) => c.porAvance && c.choca && !this.d.trabajando(c.carpeta))
+      .map((c) => ({
+        ruta: c.proyecto,
+        frente: c.frente,
+        carpeta: c.carpeta,
+        base: c.base,
+        archivos: c.choca?.archivos ?? [],
+      }))
+    return { trabajando: [...new Set(trabajando)], frentes, quietas, chocan }
   }
 
   /** Antes de cada turno de la IA de una copia: trae lo del proyecto (las respuestas, lo del chat del proyecto). */

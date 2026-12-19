@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-18
+**Última actualización:** 2026-12-19
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -41,7 +41,7 @@
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
-| Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467) | hecho |
+| Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, se miran en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493) | hecho |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
@@ -56,10 +56,10 @@
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
+**2026-12-19, Moon no avanzaba de noche y el aviso de los tamaños** (Frentes, T-285, T-286, D-368): una copia que el avance abrió el 15/12 para Celular de Moon no se pudo juntar (tu chat hizo lo mismo a la vez) y dejaba afuera a Tauri, que choca con Celular; no era la cuota. Ahora el avance junta solo una copia suya que chocó. Y el aviso de los tamaños usa el período de tu plan y solo avisa lo que gasta de más. Lo miras en Q-531.
 **2026-12-18, la propuesta del diseño de Iridium** (Biblioteca, T-218, T-143, avance solo): leí los 25 enlaces de diseño que juntaste y propongo una guía para que las direcciones no sean las de siempre, el movimiento en el método, un repaso más firme y el catálogo de estilos y movimiento, con una maqueta para marcar la primera tanda (`modulos/plantillas/propuesta-diseno.md`). Eliges el orden en Q-529. Y las tablas del chat ya no cortan las palabras letra por letra (R-212).
 **2026-12-18, tus enlaces en tres grupos** (Plugins, T-283): pediste separar los de diseño para Iridium, los de arquitectura de casas y los de PKM, hábitos, lectura y aprendizaje. La IA los propone en `resumenes.json` y Enlaces los pone solos en los que no clasificaste: 25, 4 y 35 de 184, cada grupo con el nombre del proyecto donde va. Lo que elijas en una fila manda. Lo miras en Q-527.
 **2026-12-17, «Enlaces», el capturador de enlaces** (Plugins, T-283, D-365): pediste un plugin que anote los enlaces que copias. En la barra de Iridium hay una sección nueva, **Enlaces**: con ella en pantalla, cada enlace copiado se anota arriba, sin miniatura ni repetidos; después los abres de a uno, los marcas vistos y los clasificas por proyecto. Los plugins ganaron dos permisos para esto (leer lo copiado solo con su sección en pantalla, y abrir un enlace en el navegador). Lo pruebas en Q-527.
-**2026-12-17, las guías de cada sección** (Demo, DE-I4, T-216, D-364, avance solo): Ajustes tiene una pestaña nueva, **Guías**, con la demo arriba (salió de Capacidades) y ocho guías cortas sin IA, sobre un proyecto tuyo; cada una abre su sección y el globo de la demo señala cada cosa. Una sección vacía tiene una guía de un globo. Otra IA recorrió las ocho y comprobó los 12 criterios (`evidencia/DE-I4.md`); las miras en Q-526.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -139,7 +139,13 @@
   A) Dos tandas, primero las guías (recomendada: lo más barato y lo que más se nota va primero) — Sigo sola con la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (mediano); después el catálogo con lo que marcaste (grande)
   B) Primero el catálogo — Los estilos y movimientos que pediste en T-143 se ven antes; las guías esperan y la IA elige estilos sin la regla de alejarse de lo de siempre
   C) Todo junto — Una sola tanda grande: tarda más en llegar cualquier parte
+- **Q-531 — Mirá si Moon vuelve a avanzar solo de noche**
+  Tipo: prueba · Frente: Frentes
+  Contexto: T-285 y T-286: Moon no avanzó porque una copia del avance para Celular quedó sin juntar (el chat de Moon hizo lo mismo a la vez) y eso dejaba afuera a Tauri; ahora el avance junta solo esa copia. Y el aviso de los tamaños usa el período de tu plan (D-368). Va con la próxima versión de Iridium (abajo a la izquierda, Actualizar). Detalle en `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños.
+  - [ ] A la mañana siguiente, el aviso de lo que avanzó solo cuenta «Juntar la copia de Celular con el proyecto» en Moon, y en Moon › Git ya no queda la copia de Celular
+  - [ ] Esa misma noche o la siguiente, Moon toma «La ventana nueva» de Tauri
+  - [ ] Ajustes › Capacidades › Avance solo ya no muestra el aviso «Los tamaños no coinciden con lo gastado»
 
 ## Próximo paso
 Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo.
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: elegir qué va primero en el diseño de Iridium (Q-529), probar Enlaces, el capturador de enlaces (Q-527), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuánta libertad tiene un plugin (Q-528).
+**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: mirar si Moon vuelve a avanzar solo de noche (Q-531), elegir qué va primero en el diseño de Iridium (Q-529), probar Enlaces, el capturador de enlaces (Q-527), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), crear tu mascota (Q-511); cuánta libertad tiene un plugin (Q-528).

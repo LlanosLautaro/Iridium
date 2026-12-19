@@ -1471,3 +1471,13 @@ Un plugin «Enlaces» del proyecto: mientras su sección está a la vista, cada 
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-17 · Origen: D-366
 Claude Code seguía diciendo «pro» con la cuenta en Max 5x: todo lo medido quedaba como Pro. El plan sale de la cuenta y lo anotado con el plan viejo pasa al de hoy, una vez.
 Hecho el 2026-12-17: el avance solo mide con el plan que dice tu cuenta (Max 5x hoy, Pro cuando vuelvas); lo medido hasta hoy pasó a Max 5x y queda guardado para cuando vuelvas a ese plan.
+
+## T-285 — El avance retoma su copia que no se juntó
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-19 · Origen: chat del 2026-12-19
+Pedido en el chat: un proyecto con el avance prendido no avanzó en toda la noche. Una copia que abrió el avance para un frente terminó su paso, pero el proyecto había cambiado los mismos archivos y no se pudo juntar; mientras tanto, su frente y los que chocan con él quedaban fuera del avance, sin decirlo. Ahora el avance la retoma con un paso chico en esa misma copia: trae lo del proyecto, resuelve lo que choca y la cierra.
+Hecho el 2026-12-19: el avance junta solo una copia suya que chocó, antes que cualquier otro paso chico; mientras tanto, lo que chocaba con ella sigue esperando.
+
+## T-286 — El aviso de los tamaños, según el plan
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-19 · Origen: chat del 2026-12-19
+Pedido en el chat: con Max 5x seguía el aviso «los medianos gastan 4.6 % del período, como uno chico». Lo esperado de cada tamaño estaba en el período de Pro; con Max es unas 5 veces más grande (20 con Max 20x). Y el aviso solo dice lo que gasta de más.
+Hecho el 2026-12-19: lo esperado va en el período de tu plan (D-368); con lo que gastan hoy los pasos, sin aviso.

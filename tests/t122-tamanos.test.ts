@@ -144,7 +144,7 @@ describe('el aviso', () => {
     expect(g.aviso).toBeNull()
   })
 
-  it('un mediano y un grande que gastan como uno chico', () => {
+  it('un mediano y un grande que gastan como uno chico: no avisa (T-286; lo que piden libre ya sale de lo medido)', () => {
     const g = gastoDeLosTamanos([
       paso('mediano', 0, 3),
       paso('mediano', 0, 4),
@@ -155,9 +155,34 @@ describe('el aviso', () => {
     ])
     expect(del(g, 'mediano')).toMatchObject({ mediana: 3, veredicto: 'menos' })
     expect(del(g, 'grande')).toMatchObject({ mediana: 7, veredicto: 'menos' })
-    expect(g.aviso).toBe(
-      'Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico (se esperaba de 25 a 50 %); los grandes gastan 7 % del período, como uno chico (se esperaba más de 50 %).',
+    expect(g.aviso).toBeNull()
+  })
+
+  it('con Max 5x, lo esperado es la quinta parte: lo medido con el plan de 100 USD no avisa (T-286)', () => {
+    const max5 = (t: TamanoPaso, d: number) => paso(t, 0, d, { plan: 'max-5x' })
+    const g = gastoDeLosTamanos(
+      [max5('mediano', 4), max5('mediano', 5), max5('mediano', 4.6), max5('grande', 8), max5('grande', 7.5)],
+      { plan: 'max-5x', medidas: [] },
     )
+    expect(del(g, 'mediano')?.mediana).toBe(4.6)
+    expect(g.aviso).toBeNull()
+    expect(g.excedidos).toEqual([])
+  })
+
+  it('con Max 5x, un chico que gasta 8 % se pasa de su tamaño (con Pro no)', () => {
+    const max5 = (d: number) => paso('chico', 0, d, { plan: 'max-5x' })
+    const g = gastoDeLosTamanos([max5(8), max5(9), max5(7)], { plan: 'max-5x', medidas: [] })
+    expect(g.aviso).toBe(
+      'Los tamaños no coinciden con lo gastado: los chicos gastan 8 % del período, como uno mediano (se esperaba menos de 5 %).',
+    )
+    const pro = (d: number) => paso('chico', 0, d, { plan: 'pro' })
+    expect(gastoDeLosTamanos([pro(8), pro(9), pro(7)], { plan: 'pro', medidas: [] }).aviso).toBeNull()
+  })
+
+  it('con Max 20x, la vigésima parte', () => {
+    const max20 = (d: number) => paso('chico', 0, d, { plan: 'max-20x' })
+    const g = gastoDeLosTamanos([max20(2), max20(2), max20(2)], { plan: 'max-20x', medidas: [] })
+    expect(g.aviso).toContain('como uno mediano (se esperaba menos de 1.3 %)')
   })
 
   it('un chico que gasta como uno mediano, y los pasos que se pasan de su tamaño', () => {

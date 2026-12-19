@@ -4,6 +4,8 @@
 // carpeta de un proyecto o, con Frentes en paralelo (D-274), una copia nueva para otro frente que no choca con el que
 // trabaja en la carpeta, que se cierra sola al terminar. Lo que tomó va a `arranques.json` (momento `avance`) con el
 // uso al empezar; al terminar cada sesión, el de después.
+
+import { pedidoJuntarChoca } from '../../compartido/juntar'
 import {
   type AjusteAvance,
   type AvanceApagado,
@@ -103,6 +105,8 @@ export interface DependenciasAvance {
     frentes: { ruta: string; carpetas: string[] }[]
     /** Las copias sin su IA trabajando (T-258): con el enjambre, el paso de su frente sigue en ella. */
     quietas?: { ruta: string; frente: string; carpeta: string }[]
+    /** Las copias del avance que no se pudieron juntar (T-285): el avance las retoma para juntarlas. */
+    chocan?: { ruta: string; frente: string; carpeta: string; base: string; archivos: string[] }[]
   }>
   /**
    * Frentes en paralelo (D-274): lo que el avance necesita para abrir copias. Sin esto, un paso por proyecto y, con la
@@ -849,6 +853,34 @@ export class AvanceSolo {
         if (!quietas.has(k)) quietas.set(k, new Map())
         quietas.get(k)?.set(q.frente, q.carpeta)
       }
+    // Una copia que abrió el avance y chocó con el proyecto saca de la fila a su frente y a los que chocan con él hasta
+    // que se junta (T-285): el avance la retoma con un paso chico, en esa misma copia, que trae lo del proyecto y lo junta.
+    const enCopiaDelAvance = new Set(
+      [...this.enCurso.entries()].filter(([, t]) => t.copia).map(([lugar]) => normal(lugar)),
+    )
+    const juntar: PasoSolo[] = (paralelo?.chocan ?? [])
+      .filter((c) => !enCopiaDelAvance.has(normal(c.carpeta)))
+      .map((c) => {
+        const delFrente = pasos.find((p) => normal(p.ruta) === normal(c.ruta) && p.carpeta === c.frente)
+        const frente = delFrente?.frente ?? c.frente.charAt(0).toUpperCase() + c.frente.slice(1)
+        return {
+          ruta: c.ruta,
+          proyecto:
+            pasos.find((p) => normal(p.ruta) === normal(c.ruta))?.proyecto ??
+            c.ruta.split(/[\\/]/).filter(Boolean).at(-1) ??
+            c.ruta,
+          frente,
+          carpeta: c.frente,
+          texto: `Juntar la copia de ${frente} con el proyecto`,
+          tamano: 'chico',
+          linea: 0,
+          enCurso: false,
+          actualizado: null,
+          enCopia: true,
+          copiaAbierta: c.carpeta,
+          pedido: pedidoJuntarChoca(c.archivos, c.base),
+        }
+      })
     const quietaDe = (p: PasoSolo): string | undefined =>
       p.carpeta ? quietas.get(normal(p.ruta))?.get(p.carpeta) : undefined
     // El lugar de cada proyecto, y sus frentes y los que pueden abrir copia solo si hacen falta: una vez por proyecto.
@@ -904,13 +936,16 @@ export class AvanceSolo {
     }
     const fila = {
       bandeja: bandeja.filter((c) => enCarpetaLibre(c.ruta) && !apagado(apagados, c.ruta)),
-      pasos: pasos
-        .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
-        .map((p) => {
-          const copiaAbierta = quietaDe(p)
-          if (copiaAbierta) return { ...p, enCopia: true, copiaAbierta }
-          return lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p
-        }),
+      pasos: [
+        ...juntar.filter((p) => !apagado(apagados, p.ruta, p.carpeta)),
+        ...pasos
+          .filter((p) => vaEnSuLugar(p) && !apagado(apagados, p.ruta, p.carpeta))
+          .map((p) => {
+            const copiaAbierta = quietaDe(p)
+            if (copiaAbierta) return { ...p, enCopia: true, copiaAbierta }
+            return lugar(p.ruta)?.donde === 'copia' ? { ...p, enCopia: true } : p
+          }),
+      ],
       // Lo que ya se revisó no se vuelve a mandar (Q-419): Iridium decide qué proyecto tiene algo nuevo para revisar.
       revisiones: revisiones
         .filter((r) => enCarpetaLibre(r.ruta) && !apagado(apagados, r.ruta))
@@ -926,7 +961,7 @@ export class AvanceSolo {
     for (const c of bandeja) sumar(c.ruta, c.nombre)
     for (const a of alDia) if (a.novedades.length > 0) sumar(a.ruta, a.nombre)
     for (const r of revisiones) if (hayQueRevisar(sinRevisar(r, revisadosDe(r.ruta)))) sumar(r.ruta, r.nombre)
-    for (const p of pasos) sumar(p.ruta, p.proyecto)
+    for (const p of [...juntar, ...pasos]) sumar(p.ruta, p.proyecto)
     const elegibles: Eleccion[] = [
       ...fila.bandeja.map((candidato): Eleccion => ({ tipo: 'bandeja', candidato })),
       ...fila.alDia

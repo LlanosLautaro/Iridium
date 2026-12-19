@@ -16,6 +16,30 @@ export const ESPERADO: Record<TamanoPaso, { desde: number; hasta: number }> = {
   grande: { desde: 50, hasta: 100 },
 }
 
+/**
+ * Cuántas veces cabe el período de 5 horas de Pro en el del plan (T-286): los tamaños hablan de cuánto trabajo es un
+ * paso, con el período de Pro como medida; con Max 5x el período es unas 5 veces más grande y un paso mediano gasta la
+ * quinta parte. Max sin decir cuál, como Max 5x; Codex y lo que no se conoce, como Pro.
+ */
+export function escalaDelPlan(plan: string | null | undefined): number {
+  if (plan === 'max-20x') return 20
+  if (plan === 'max-5x' || plan === 'max') return 5
+  return 1
+}
+
+/** Lo esperado de cada tamaño con ese plan (T-286), en % de su período. */
+export function esperadoDelPlan(
+  plan: string | null | undefined,
+): Record<TamanoPaso, { desde: number; hasta: number }> {
+  const e = escalaDelPlan(plan)
+  const r = (n: number) => Math.round((n / e) * 10) / 10
+  return {
+    chico: { desde: 0, hasta: r(ESPERADO.chico.hasta) },
+    mediano: { desde: r(ESPERADO.mediano.desde), hasta: r(ESPERADO.mediano.hasta) },
+    grande: { desde: r(ESPERADO.grande.desde), hasta: 100 },
+  }
+}
+
 /** Con menos pasos limpios de un tamaño no se opina ni se usa lo medido: uno raro haría de regla (D-328: desde 2). */
 export const MINIMO_PASOS = 2
 
@@ -216,8 +240,8 @@ function mediana(xs: readonly number[]): number {
 
 const PLURAL: Record<TamanoPaso, string> = { chico: 'chicos', mediano: 'medianos', grande: 'grandes' }
 
-function rango(t: TamanoPaso): string {
-  const e = ESPERADO[t]
+function rango(t: TamanoPaso, esperado: typeof ESPERADO): string {
+  const e = esperado[t]
   return t === 'chico'
     ? `menos de ${e.hasta} %`
     : t === 'grande'
@@ -226,8 +250,8 @@ function rango(t: TamanoPaso): string {
 }
 
 /** Como qué tamaño gasta un paso que gastó `n` % del período. */
-function comoTamano(n: number): TamanoPaso {
-  return n < ESPERADO.chico.hasta ? 'chico' : n <= ESPERADO.mediano.hasta ? 'mediano' : 'grande'
+function comoTamano(n: number, esperado: typeof ESPERADO): TamanoPaso {
+  return n < esperado.chico.hasta ? 'chico' : n <= esperado.mediano.hasta ? 'mediano' : 'grande'
 }
 
 /**
@@ -306,6 +330,8 @@ export function gastoDeLosTamanos(
   const excedidos: GastoTamanos['excedidos'] = []
   const vistos = new Set<number>()
   const ia = porPlan?.ia ?? 'claude'
+  // Lo esperado de cada tamaño, en el período del plan (T-286): con Max, un período más grande.
+  const esperado = esperadoDelPlan(porPlan?.plan)
   for (const r of momentos) {
     if (iaDe(r) !== ia) continue
     if (porPlan && (r.plan ?? null) !== porPlan.plan) continue
@@ -313,7 +339,7 @@ export function gastoDeLosTamanos(
     if (g === null || !r.paso) continue
     lista.push({ tamano: r.paso.tamano, cuando: r.cuando, gasto: g })
     vistos.add(r.cuando)
-    if (r.paso.tamano !== 'grande' && g > ESPERADO[r.paso.tamano].hasta)
+    if (r.paso.tamano !== 'grande' && g > esperado[r.paso.tamano].hasta)
       excedidos.push({ cuando: r.cuando, texto: r.paso.texto, tamano: r.paso.tamano, gasto: g })
   }
   if (porPlan?.plan)
@@ -330,17 +356,19 @@ export function gastoDeLosTamanos(
     const xs = gastos[t]
     if (xs.length === 0) return { tamano: t, pasos: 0, mediana: null, maximo: null, veredicto: 'pocos' }
     const m = mediana(xs)
-    const e = ESPERADO[t]
+    const e = esperado[t]
     const veredicto: GastoDeUnTamano['veredicto'] =
       xs.length < MINIMO_PASOS ? 'pocos' : m < e.desde ? 'menos' : m > e.hasta ? 'mas' : 'acorde'
     return { tamano: t, pasos: xs.length, mediana: m, maximo: Math.max(...xs), veredicto }
   })
   const reservas = lasReservas(medidos)
   const porTamano: GastoDeUnTamano[] = medidos.map((p) => ({ ...p, ...reservas[p.tamano] }))
-  const fuera = porTamano.filter((p) => p.veredicto === 'menos' || p.veredicto === 'mas')
+  // Solo lo que gasta de más (T-286): lo que pide libre cada tamaño ya sale de lo medido (D-299), así que un tamaño que
+  // gasta menos no frena nada; uno que gasta más puede quedarse sin período a mitad de un paso.
+  const fuera = porTamano.filter((p) => p.veredicto === 'mas')
   const partes = fuera.map(
     (p) =>
-      `los ${PLURAL[p.tamano]} gastan ${p.mediana} % del período${ia === 'codex' ? ' de Codex' : ''}, como uno ${comoTamano(p.mediana ?? 0)} (se esperaba ${rango(p.tamano)})`,
+      `los ${PLURAL[p.tamano]} gastan ${p.mediana} % del período${ia === 'codex' ? ' de Codex' : ''}, como uno ${comoTamano(p.mediana ?? 0, esperado)} (se esperaba ${rango(p.tamano, esperado)})`,
   )
   const aviso =
     partes.length > 0

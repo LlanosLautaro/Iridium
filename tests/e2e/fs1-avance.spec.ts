@@ -301,9 +301,8 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   await expect(gasto).toContainText(
     'pide que quede libre del período: chicos 10 % · medianos 10 % · grandes 70 % (sin medidas)',
   )
-  await expect(gasto.getByRole('note')).toHaveText(
-    /Los tamaños no coinciden con lo gastado: los medianos gastan 3 % del período, como uno chico \(se esperaba de 25 a 50 %\)\./,
-  )
+  // Gastar menos que lo esperado no avisa (T-286): lo que pide libre ya sale de lo medido.
+  await expect(gasto.getByRole('note')).toHaveCount(0)
   // Lo de Codex, aparte (T-227): en su ventana y con su plan, sin los pasos de Claude.
   const codex = dialogo.locator('.gasto-tamanos[data-ia="codex"]')
   await expect(codex).toContainText(
@@ -312,7 +311,7 @@ test('Capacidades cuenta lo que gasta cada tamaño y avisa si no coincide con lo
   await expect(codex).toContainText(
     'pide que quede libre del período de Codex: chicos 10 % (sin medidas) · medianos 30 % · grandes 70 % (sin medidas)',
   )
-  await expect(codex.getByRole('note')).toContainText('los medianos gastan 12 % del período de Codex')
+  await expect(codex.getByRole('note')).toHaveCount(0)
   await codex.scrollIntoViewIfNeeded()
   await win.screenshot({ path: 'test-results/t122-tamanos.png' })
 })

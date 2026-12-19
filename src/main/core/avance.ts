@@ -228,6 +228,11 @@ export interface PasoSolo {
    * Núcleo) y `texto` lleva «(hito 4)» para la tarjeta; `paso` es el texto de la ruta, sin eso.
    */
   hito?: { numero: number; nombre: string; documento: string; paso: string }
+  /**
+   * Lo que se le pide a la IA en lugar de «sigue con…» (T-285): juntar una copia del avance que chocó con el proyecto.
+   * Va con `copiaAbierta`.
+   */
+  pedido?: string
 }
 
 // Dónde va cada paso (En paralelo, parte 4, D-274 › 1 y 2).
@@ -519,6 +524,7 @@ export function textoDe(e: Eleccion): string {
     return `Avance solo: revisión. Revisa, sin hacer el trabajo, ${partes.join('; ')}.`
   }
   const p = e.paso
+  if (p.pedido) return `Avance solo: ${p.pedido}`
   if (p.hito)
     return (
       `Avance solo: sigue con «${p.hito.paso}» del hito ${p.hito.numero} — ${p.hito.nombre} ` +

@@ -4,6 +4,7 @@
 // copia y Quitar una copia que ya no está; y en Git, lo que se juntó y lo que choca, con «Juntar con la IA».
 // Lo de git y cuándo se junta lo decide Iridium (`main/app/paralelo.ts`); esto solo muestra y pide.
 import { useEffect, useRef, useState } from 'react'
+import { pedidoJuntarChoca } from '../../../compartido/juntar'
 import type { CopiaParalelo, FichaSesion, FrenteMapa } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
@@ -86,11 +87,7 @@ const DICHO: Record<ReturnType<typeof estadoDeCopia>, string> = {
 
 /** El pedido de «Juntar con la IA» (PA-8, PA-9): lo resuelve la IA del frente en su copia; nunca toca el proyecto. */
 export function pedidoJuntar(c: CopiaParalelo, falta: string | null): string {
-  if (c.choca)
-    return (
-      `Iridium no pudo juntar esta copia con el proyecto: las dos cambiaron ${c.choca.archivos.map((a) => `\`${a}\``).join(', ')}. ` +
-      `Trae a la copia lo del proyecto con \`git merge ${c.base}\`, resuelve lo que choca conservando lo de las dos y cierra con un commit.`
-    )
+  if (c.choca) return pedidoJuntarChoca(c.choca.archivos, c.base)
   return `Para terminar en paralelo falta esto: ${falta ?? 'lo que quedó sin juntar'}. Cierra lo que estés haciendo con un commit en la copia, así Iridium lo junta con el proyecto.`
 }
 
