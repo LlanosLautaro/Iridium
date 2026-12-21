@@ -26,7 +26,13 @@ export interface ArchivosControl {
   /** `.proyecto.json`, la ficha (D-221: su `tipo`); null/ausente si no hay. */
   ficha?: string | null
   /** Las fichas de `.iridium/plugins/*\/plugin.json` (frente Plugins); texto null si la carpeta no la tiene. */
-  plugins?: readonly { carpeta: string; texto: string | null }[]
+  plugins?: readonly {
+    carpeta: string
+    texto: string | null
+    /** Si tiene `plugin.js` y cuál es su parte de fondo (D-373); sin el dato, no se revisa. */
+    conCodigo?: boolean
+    fondo?: 'fondo.js' | 'fondo.mjs' | null
+  }[]
   /**
    * `.iridium/apk/` (frente Android, T-236): `apk.json` (null si falta) y los nombres de lo que hay en la carpeta; null
    * o ausente si el proyecto no la tiene.

@@ -34,7 +34,7 @@ Un plugin le suma a Iridium algo propio de un proyecto: una sección en la barra
   - `comando`: una línea de `cmd`, como en `docs/scripts.md`, que corre en la carpeta del proyecto, en la consola de abajo de Iridium, con Detener.
   - `abrir`: un archivo o carpeta del proyecto (relativo, sin `..`), que se abre con su programa, o una dirección `http(s)://`, que se abre en el navegador.
   El primero es el principal: va también arriba, al lado del nombre.
-- Para el código: `avisa` (`true` si da avisos), `mira` (los archivos que lo despiertan al cambiar, patrones como `src/**`), `lee` (lo que puede leer; sin el campo, todo el proyecto menos `.git/`), `red` (orígenes a los que sale su página, como `http://localhost:5173`) y `acceso` (`proyecto`, o `completo`: corre comandos y lee y escribe en toda la PC; pedilo solo si el usuario lo pidió o el plugin no sirve sin eso, como uno que muestre las apps instaladas) `vista` (`piezas`, lo de siempre, o `propia`: dibuja su propia pantalla, abajo), `portapapeles` (`true`: lee lo que el usuario copia, solo mientras su sección está en pantalla) y `navegador` (`true`: abre direcciones web en el navegador del usuario). Pedí solo lo que el plugin usa: al prenderlo, el usuario ve cada cosa.
+- Para el código: `avisa` (`true` si da avisos), `mira` (los archivos que lo despiertan al cambiar, patrones como `src/**`), `lee` (lo que puede leer; sin el campo, todo el proyecto menos `.git/`), `red` (orígenes a los que sale su página, como `http://localhost:5173`) y `acceso` (`proyecto`, o `completo`: corre comandos y lee y escribe en toda la PC; pedilo solo si el usuario lo pidió o el plugin no sirve sin eso, como uno que muestre las apps instaladas) `vista` (`piezas`, lo de siempre, o `propia`: dibuja su propia pantalla, abajo), `portapapeles` (`true`: lee lo que el usuario copia, solo mientras su sección está en pantalla), `navegador` (`true`: abre direcciones web en el navegador del usuario) y `fondo` (`true`: una parte de fondo con Node, solo con `"acceso": "completo"`; abajo). Pedí solo lo que el plugin usa: al prenderlo, el usuario ve cada cosa.
 - Nada más: un campo que Iridium no conoce hace que la ficha no cargue.
 
 ## El código (`plugin.js`)
@@ -77,7 +77,8 @@ export default function ($) {
   - `confirmar({ texto, detalle?, boton?, peligro? })` → `true` o `false`: el cuadro de confirmación de Iridium («¿Desinstalar Gamma?», con el botón en rojo si `peligro`). Para lo que no tiene vuelta atrás, desde la vista propia; con piezas, mejor una acción con `peligro`.
   - `abrir(ruta)`: abre un archivo del proyecto (relativo) en Archivos de Iridium. Con `"navegador": true`, también una dirección `http(s)://`, que se abre en el navegador (queda en el registro de Iridium).
   - Solo con `"portapapeles": true`: `portapapeles()` → el texto copiado ahora (hasta 20 000 letras). Solo con su sección en pantalla: escondida (otra sección, otro proyecto, Inicio) da error, aunque su página siga viva. Para anotar lo que se copia, miralo cada medio segundo o un segundo con `setInterval` desde la vista propia, y tomá lo que ya estaba copiado al abrir (y al volver de un error) como punto de partida, no como algo nuevo. El ejemplo, «Enlaces», está en el propio Iridium (`.iridium/plugins/enlaces/`).
-  - `proyecto`: `{ nombre, carpeta, acceso }`.
+  - `proyecto`: `{ nombre, carpeta, acceso, fondo }`.
+  - Solo con `"fondo": true`: `fondo(dato)` → lo que contesta su parte de fondo (abajo); y `al('fondo', fn)` recibe lo que ella manda sola.
   - Solo con `"acceso": "completo"`: `correr(comando, { shell: 'cmd' | 'powershell', carpeta? })` → `{ ok, codigo, salida }` (escondido, hasta 10 minutos, las últimas 2000 líneas; por defecto `cmd` en la carpeta del proyecto) y `escribir(ruta, texto)`; y `leer` y `listar` aceptan cualquier ruta de la PC. Cada comando queda en el registro de Iridium.
 - **Las piezas** de `mostrar` (sin `vista` o con `"vista": "piezas"`): un arreglo de `{ tipo, … }`, que Iridium dibuja con su diseño (sin HTML ni colores propios):
   - `{ tipo: 'titulo', texto }`, `{ tipo: 'texto', texto }`.
@@ -130,8 +131,74 @@ export default function ($) {
 ```
 
 
+## La parte de fondo (`"fondo": true`)
+Un plugin con `"acceso": "completo"` puede tener, además de su pantalla (`plugin.js`, que sigue encerrada y sin Node), una **parte de fondo**: `fondo.js` (o `fondo.mjs`) en su carpeta, que corre con **Node entero** (`require` o `import`, `fs`, `child_process`, la red, los módulos de `node_modules` de su carpeta) en un proceso aparte. Usala cuando el plugin necesita algo que la pantalla no puede y que con `$.correr` sale lento o torpe: mirar algo seguido (la memoria, un puerto, una carpeta), hablar con un programa, leer un formato binario. Si alcanza con un comando de vez en cuando, `$.correr` es más simple.
+
+- **Vive con su pantalla:** arranca cuando el plugin se despierta y se corta cuando se duerme (un minuto sin verse), se recarga (un cambio en su carpeta reinicia las dos), se apaga o se cierra Iridium. Al cortarse recibe `apagar` y tiene 2 s; después se corta con todo lo que lanzó. No guardes nada solo en memoria: usá `$.guardar`.
+- **`fondo.js` exporta una función que recibe `$`**, como `plugin.js` (`export default function ($) { … }`, o `module.exports = function ($) { … }`), y tiene 10 s para terminarla. Su `$`:
+  - `al('pedido', fn)`: lo que pide la pantalla con `$.fondo(dato)`; lo que devuelve `fn` (o la promesa) es la respuesta. Tiene 30 s.
+  - `pantalla(dato)`: le manda algo a la pantalla sin que lo pida (le llega en `$.al('fondo', fn)`, donde la pantalla se pone al día con `mostrar`). No despierta al plugin ni lo mantiene despierto.
+  - `avisar`, `guardar` y `recuperar`, como la pantalla (los mismos datos); `proyecto`, `{ nombre, carpeta }`; `al('apagar', fn)`, para cerrar lo suyo (un reloj, un programa que lanzó) antes de cortarse.
+  - Lo demás lo hace con Node. Corre en la carpeta del proyecto; `process.env.IRIDIUM_PLUGIN` es su carpeta e `IRIDIUM_PROYECTO`, la ruta del proyecto.
+- **Los mensajes** entre las dos son valores que se pasan a JSON (sin funciones ni ciclos), hasta 1 MB. Mientras la pantalla espera un `$.fondo(...)`, sus 5 s no corren.
+- **Lo que imprime** (`console.log`, `console.error`) va al registro de Iridium; las últimas líneas salen en el error si se cae.
+- **Las fallas suman a la misma cuenta** que las de la pantalla: no cargar en 10 s o tirar al cargar (la pantalla recibe ese error en su primer `$.fondo`), quedarse sin dar señales 10 s (un bucle que no suelta: se corta), un pedido sin respuesta en 30 s o terminar solo (un error sin atrapar, `process.exit`). A las tres seguidas el plugin se apaga solo y **Pedir arreglo** dice que fue su parte de fondo. Después de una caída arranca de nuevo con el próximo `$.fondo` o con Reintentar.
+- En el «Prender» y en Ajustes se ve como «corre una parte con Node mientras está despierto»; sumarla a un plugin que llegó por git lo deja esperando, como cualquier cosa que pide más.
+
+El ejemplo, «Sistema»: la memoria y el procesador de la PC, al día cada 5 s.
+
+```json
+{ "contrato": 1, "nombre": "Sistema", "icono": "pc", "acceso": "completo", "fondo": true }
+```
+
+`fondo.js`:
+```js
+import os from 'node:os'
+
+let n = 0
+function medir() {
+  n++
+  return {
+    n,
+    memoria: Math.round((1 - os.freemem() / os.totalmem()) * 100),
+    nucleos: os.cpus().length,
+    fecha: Date.now(),
+  }
+}
+
+export default function ($) {
+  const reloj = setInterval(() => $.pantalla(medir()), 5000)
+  $.al('pedido', (que) => (que === 'leer' ? medir() : null))
+  $.al('apagar', () => clearInterval(reloj))
+}
+```
+
+`plugin.js`:
+```js
+let ultimo = null
+const panel = (d) => [
+  { tipo: 'titulo', texto: 'Esta PC' },
+  { tipo: 'numero', valor: d.memoria, texto: '% de la memoria en uso' },
+  { tipo: 'texto', texto: d.nucleos + ' núcleos' },
+  { tipo: 'hace', fecha: d.fecha },
+]
+
+export default function ($) {
+  $.al('mostrar', async () => {
+    if (!ultimo) ultimo = await $.fondo('leer')
+    await $.mostrar(panel(ultimo))
+  })
+  $.al('fondo', async (d) => {
+    ultimo = d
+    await $.mostrar(panel(ultimo))
+  })
+}
+```
+
+Lo que no hace todavía: seguir corriendo con la pantalla dormida o con Iridium cerrada (un vigía, un servidor). Si un plugin lo necesita, dejale el pedido a Iridium.
+
 ## Antes de terminar
-- Al terminar tu turno, el control revisa cada `plugin.json` como lo lee Iridium (el JSON, los campos, la carpeta, el ícono, los `id` repetidos, un `abrir` que sale del proyecto). Si te lo devuelve, corregí solo eso. El código no lo revisa: si falla, lo dice su panel y el usuario te pide el arreglo con el error.
+- Al terminar tu turno, el control revisa cada `plugin.json` como lo lee Iridium (el JSON, los campos, la carpeta, el ícono, los `id` repetidos, un `abrir` que sale del proyecto, `fondo` sin acceso completo, sin `plugin.js` o sin `fondo.js`). Si te lo devuelve, corregí solo eso. El código no lo revisa: si falla, lo dice su panel y el usuario te pide el arreglo con el error.
 - Un cambio en `plugin.json` o en el código lo recarga solo; no hace falta reiniciar Iridium.
 
 - Contale al usuario qué agregó en palabras: «En la barra de Alfa hay una sección Pruebas con un botón que corre las pruebas».

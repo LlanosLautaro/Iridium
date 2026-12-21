@@ -105,3 +105,7 @@ El control marca «En qué estamos ahora» del `estado.md` general cuando pasa d
 ## 2026-12-16 — La barra de una ventana la comprueba el evaluador
 Solo si: docs/estado.md
 «Necesita una ventana de verdad en tu pantalla» no es motivo para dejarle una prueba al usuario: minimizar, maximizar, cerrar, arrastrar, el doble clic, agrandar desde los bordes y acomodarla a media pantalla se comprueban sin ocupar su pantalla (`referencias/evaluador.md` › Las pruebas que ya esperaban, punto 2). Si una prueba abierta tiene casillas así, pasalas por el evaluador como dice esa sección; al usuario le queda solo lo de su ojo. Si no hay ninguna, no cambies nada.
+
+## 2026-12-21 — Un plugin con acceso completo puede tener una parte de fondo con Node
+Solo si: .iridium/plugins
+Un plugin con `"acceso": "completo"` puede sumar `"fondo": true` y un `fondo.js` que corre con Node entero en un proceso aparte, mientras el plugin está despierto (D-373, `referencias/plugins.md` › La parte de fondo). No hay nada que cambiar: si un plugin del proyecto usa `$.correr` seguido para algo que Node hace directo (mirar algo cada pocos segundos, hablar con un programa), contale al usuario que puede pasar a una parte de fondo y hacelo si lo pide. El control marca `fondo` sin acceso completo, sin `plugin.js` o sin `fondo.js`.

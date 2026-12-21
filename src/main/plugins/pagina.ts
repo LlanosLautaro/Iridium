@@ -63,6 +63,8 @@ try {
     $.correr = (comando, o = {}) => pedir({ que: 'correr', comando, ...o })
     $.escribir = (ruta, texto) => pedir({ que: 'escribir', ruta, texto })
   }
+  // D-373: lo que le pide a su parte de fondo con Node; lo que ella manda sola llega en $.al('fondo', fn).
+  if ($.proyecto.fondo) $.fondo = (dato) => pedir({ que: 'fondo', dato: dato === undefined ? null : dato })
   const m = await import('./plugin.js')
   if (typeof m.default !== 'function') throw new Error('plugin.js no exporta su función: export default function ($) { … }')
   await m.default($)

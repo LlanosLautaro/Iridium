@@ -8,6 +8,7 @@ import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/pro
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { EventoPlugin, Ficha, GitDePlugin, PanelPluginVista } from '../../compartido/plugins'
 import {
+  type ArchivoFondo,
   type AvisoPlugin,
   apagar,
   CARPETA_PLUGINS,
@@ -19,6 +20,7 @@ import {
   esDireccionWeb,
   esquemaPedido,
   esRutaQueSale,
+  faltaParaFondo,
   huellaDe,
   ICONO_PLUGIN,
   ICONOS_PLUGIN,
@@ -42,7 +44,7 @@ import type { PlanScript } from './visor'
 
 /** Lo que usa del anfitrión (`main/plugins/anfitrion.ts`). */
 export interface AnfitrionDePlugins {
-  evento(p: PluginADespertar, e: EventoPlugin): Promise<ResultadoEvento>
+  evento(p: PluginADespertar, e: EventoPlugin, o?: { sinUso?: boolean }): Promise<ResultadoEvento>
   visible(clave: string, visible: boolean): void
   dormir(clave: string): void
   recargar(clave: string): boolean
@@ -113,6 +115,8 @@ interface Leido {
   ficha: Ficha | null
   firma: string
   conCodigo: boolean
+  /** Su parte de fondo en el disco (D-373). */
+  fondo: ArchivoFondo | null
 }
 
 export class Plugins {
@@ -165,11 +169,17 @@ export class Plugins {
       const entrada = antes[f.carpeta]
       if (f.texto === null) {
         vistas.push(vistaQueNoCarga(f, 'no-carga', `falta \`plugin.json\``, null))
-        this.leidos.set(k, { ficha: null, firma: f.firma, conCodigo: f.conCodigo })
+        this.leidos.set(k, { ficha: null, firma: f.firma, conCodigo: f.conCodigo, fondo: f.fondo })
         if (entrada) despues[f.carpeta] = entrada
         continue
       }
-      const l = leerFicha(f.texto)
+      const leida = leerFicha(f.texto)
+      // `"fondo": true` sin `plugin.js` o sin `fondo.js` no carga (D-373 › 1).
+      const falta = leida.tipo === 'ok' ? faltaParaFondo(leida.ficha, f) : null
+      const l =
+        falta && leida.tipo === 'ok'
+          ? { tipo: 'no-carga' as const, motivo: falta, nombre: leida.ficha.nombre }
+          : leida
       if (l.tipo !== 'ok') {
         vistas.push(
           l.tipo === 'otra-version'
@@ -181,11 +191,11 @@ export class Plugins {
               )
             : vistaQueNoCarga(f, 'no-carga', l.motivo, l.nombre),
         )
-        this.leidos.set(k, { ficha: null, firma: f.firma, conCodigo: f.conCodigo })
+        this.leidos.set(k, { ficha: null, firma: f.firma, conCodigo: f.conCodigo, fondo: f.fondo })
         if (entrada) despues[f.carpeta] = entrada
         continue
       }
-      this.leidos.set(k, { ficha: l.ficha, firma: f.firma, conCodigo: f.conCodigo })
+      this.leidos.set(k, { ficha: l.ficha, firma: f.firma, conCodigo: f.conCodigo, fondo: f.fondo })
       const pide = pideDe(l.ficha)
       const huella = huellaDe(pide)
       // Git se pregunta solo si hace falta: un plugin nuevo o uno prendido que cambió lo que pide.
@@ -211,6 +221,7 @@ export class Plugins {
         nuevo: dec.nuevo,
         conCodigo: f.conCodigo,
         vista: l.ficha.vista ?? 'piezas',
+        ...(l.ficha.fondo ? { conFondo: true } : {}),
       }
       vistas.push(vista)
       if (dec.aviso) {
@@ -423,22 +434,32 @@ export class Plugins {
     if (v?.estado !== 'prendido' || !v.conCodigo) return null
     const e = (await this.d.archivo.de(ruta))[carpeta]
     if (!e?.aprobado || e.huella !== v.huella) return null
+    const dir = join(ruta, ...CARPETA_PLUGINS.split('/'), carpeta)
+    const fondo = this.leidos.get(clave(ruta, carpeta))?.fondo ?? null
     return {
       clave: clave(ruta, carpeta),
       ruta,
       carpeta,
-      dir: join(ruta, ...CARPETA_PLUGINS.split('/'), carpeta),
+      dir,
       red: e.aprobado.red,
+      nombre: v.nombre,
+      // Solo si lo aprobado lo dice y con acceso completo (D-373 › 1).
+      fondo: e.aprobado.fondo && e.aprobado.acceso === 'completo' && fondo ? join(dir, fondo) : null,
     }
   }
 
-  private async despertarCon(ruta: string, carpeta: string, e: EventoPlugin): Promise<ResultadoEvento> {
+  private async despertarCon(
+    ruta: string,
+    carpeta: string,
+    e: EventoPlugin,
+    o: { sinUso?: boolean } = {},
+  ): Promise<ResultadoEvento> {
     const p = await this.aDespertar(ruta, carpeta)
     if (!p || !this.d.anfitrion) return { ok: false, motivo: 'no está prendido', cuenta: false }
     const antes = await this.panel(ruta, carpeta)
     const espera = e.evento === 'mostrar' && !antes.piezas
     if (espera) this.ponerPanel(ruta, carpeta, { cargando: true })
-    const r = await this.d.anfitrion.evento(p, e)
+    const r = await this.d.anfitrion.evento(p, e, o)
     if (espera) this.ponerPanel(ruta, carpeta, { cargando: false })
     if (r.ok) {
       if (this.panelEnMemoria(ruta, carpeta).error) this.ponerPanel(ruta, carpeta, { error: null })
@@ -449,6 +470,14 @@ export class Plugins {
         )
     } else if (r.cuenta !== false) await this.fallo(ruta, carpeta, r.motivo)
     return r
+  }
+
+  /**
+   * Lo que su parte de fondo le manda a la pantalla (`$.pantalla`, D-373): le llega en `$.al('fondo', fn)`, sin
+   * despertarlo ni mantenerlo despierto (vive con su pantalla). Si la pantalla falla al recibirlo, cuenta.
+   */
+  async delFondo(ruta: string, carpeta: string, dato: unknown): Promise<void> {
+    await this.despertarCon(ruta, carpeta, { evento: 'fondo', dato }, { sinUso: true })
   }
 
   /** Una falla suelta (un error sin atrapar fuera de un evento): cuenta como las demás. */
@@ -512,7 +541,12 @@ export class Plugins {
     const completo = aprobado.acceso === 'completo'
     switch (pedido.que) {
       case 'proyecto':
-        return { nombre: basename(ruta), carpeta: ruta, acceso: aprobado.acceso }
+        return {
+          nombre: basename(ruta),
+          carpeta: ruta,
+          acceso: aprobado.acceso,
+          fondo: aprobado.fondo === true && completo,
+        }
       case 'leer': {
         const archivo = await this.rutaPedida(ruta, pedido.ruta, aprobado.lee, completo, 'leer', carpeta)
         const s = await stat(archivo).catch(() => null)
@@ -639,6 +673,12 @@ export class Plugins {
         if (!this.enPantalla.has(k)) throw new Error('portapapeles: solo mientras se ve su sección')
         return String((await this.d.portapapeles()) ?? '').slice(0, MAX_PORTAPAPELES)
       }
+      case 'fondo':
+        // El anfitrión lo atiende con su parte de fondo; si llega acá, el plugin no la tiene.
+        throw this.rechazo(
+          carpeta,
+          'fondo: solo con "fondo": true y "acceso": "completo" en su ficha, y su `fondo.js` al lado',
+        )
       case 'escribir': {
         if (!completo) throw this.rechazo(carpeta, 'escribir: solo con "acceso": "completo" en su ficha')
         const destino = resolve(ruta, pedido.ruta)

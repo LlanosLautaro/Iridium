@@ -7,6 +7,8 @@ import { copyFile, mkdir, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import {
   ARCHIVO_FICHA,
+  ARCHIVOS_FONDO,
+  type ArchivoFondo,
   type ArchivoPlugins,
   CARPETA_PLUGINS,
   type EntradaPlugin,
@@ -29,6 +31,8 @@ export interface FichaEnDisco {
   /** El texto de `plugin.json`; null si la carpeta no lo tiene o no se pudo leer. */
   texto: string | null
   conCodigo: boolean
+  /** Su parte de fondo con Node (D-373): `fondo.js` o `fondo.mjs`, o null si no tiene. */
+  fondo: ArchivoFondo | null
   /** La firma de su ficha y su código (PG-I2): si cambia, se recarga y uno apagado solo vuelve a probar. */
   firma: string
 }
@@ -61,10 +65,13 @@ export async function leerFichas(proyecto: string): Promise<FichaEnDisco[]> {
     } catch {
       texto = null
     }
-    // La firma lee la ficha y los `.js` de la carpeta (los que puede importar `plugin.js`).
+    // La firma lee la ficha y el código de la carpeta (lo que puede importar `plugin.js` o `fondo.js`).
     const codigo: string[] = []
+    let fondo: ArchivoFondo | null = null
     try {
-      for (const a of (await readdir(carpeta)).filter((x) => x.endsWith('.js')).sort())
+      const archivos = await readdir(carpeta)
+      fondo = ARCHIVOS_FONDO.find((a) => archivos.includes(a)) ?? null
+      for (const a of archivos.filter((x) => /\.(c|m)?js$/.test(x)).sort())
         codigo.push(a, await readFile(join(carpeta, a), 'utf8').catch(() => ''))
     } catch {
       // Sin permiso para listar: la firma es la de la ficha.
@@ -73,6 +80,7 @@ export async function leerFichas(proyecto: string): Promise<FichaEnDisco[]> {
       carpeta: e.name,
       texto,
       conCodigo: await existe(join(carpeta, 'plugin.js')),
+      fondo,
       firma: firmaDe([texto ?? '', ...codigo]),
     })
   }

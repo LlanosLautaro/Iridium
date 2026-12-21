@@ -11,7 +11,11 @@ export default defineConfig({
     define: { __ARMADO__: ARMADO },
     build: {
       rollupOptions: {
-        input: { index: resolve('src/main/index.ts') },
+        // El arranque de fondo de los plugins (D-373): lo que corre el proceso de Node aparte de cada uno.
+        input: {
+          index: resolve('src/main/index.ts'),
+          'fondo-arranque': resolve('src/main/plugins/fondo-arranque.ts'),
+        },
         // El SDK queda fuera del paquete: trae su propio Claude Code (05-arquitectura.md › Despliegue).
         // La consola nativa (T-116) también: su .node y OpenConsole.exe van fuera del archivo comprimido.
         external: ['@anthropic-ai/claude-agent-sdk', 'node-pty'],

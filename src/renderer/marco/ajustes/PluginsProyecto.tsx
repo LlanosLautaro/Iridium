@@ -54,6 +54,12 @@ function LoQuePide({ p, pide }: { p: PluginVista; pide: Pide }) {
           <dd>abre direcciones web en tu navegador</dd>
         </>
       ) : null}
+      {pide.fondo ? (
+        <>
+          <dt>De fondo</dt>
+          <dd>corre una parte con Node mientras está despierto</dd>
+        </>
+      ) : null}
       <dt>Acceso</dt>
       <dd>
         {pide.acceso === 'completo' ? (

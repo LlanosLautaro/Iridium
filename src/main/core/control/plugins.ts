@@ -10,7 +10,8 @@ export const reglaPlugins: Regla = (a) =>
       return [
         { regla: 'plugins', archivo, linea: null, texto: `falta la ficha del plugin (\`${ARCHIVO_FICHA}\`)` },
       ]
-    return problemasDeFicha(p.carpeta, p.texto).map((texto) => ({
+    const disco = p.conCodigo === undefined ? undefined : { conCodigo: p.conCodigo, fondo: p.fondo ?? null }
+    return problemasDeFicha(p.carpeta, p.texto, disco).map((texto) => ({
       regla: 'plugins',
       archivo,
       linea: null,

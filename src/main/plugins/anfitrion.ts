@@ -3,7 +3,26 @@
 // hace falta, le manda un evento y le da 5 s para terminarlo (el reloj se para mientras espera un `correr`), lo frena si
 // no contesta, lo duerme al minuto sin uso y nunca tiene más de cuatro despiertos. Cómo es la página (Electron, con el
 // sandbox de Chromium) lo pone `pagina.ts`; acá, solo los tiempos y el orden, para poder probarlos sin ventanas.
-import { type EventoPlugin, TIEMPO_EVENTO_MS } from '../../compartido/plugins'
+// La parte de fondo con Node (D-373, `diseno-tecnico.md` › La parte de fondo con Node): un plugin con `"fondo": true`
+// tiene además un proceso de Node que vive con su página: arranca cuando se despierta y se corta cuando se duerme. Los
+// mensajes entre las dos pasan por acá; un latido que falta, un pedido sin respuesta o una caída cuentan como falla.
+// Cómo es el proceso (Electron, `utilityProcess`) lo pone `fondo.ts`.
+import { basename } from 'node:path'
+import {
+  type EventoPlugin,
+  esquemaDesdeFondo,
+  GRACIA_FONDO_MS,
+  type HaciaFondo,
+  LATIDO_FONDO_MS,
+  MAX_MENSAJE_FONDO,
+  PEDIDOS_DEL_FONDO,
+  type PedidoPlugin,
+  SIN_LATIDO_FONDO_MS,
+  TIEMPO_CARGA_FONDO_MS,
+  TIEMPO_EVENTO_MS,
+  TIEMPO_PEDIDO_FONDO_MS,
+  tamanoJson,
+} from '../../compartido/plugins'
 
 /** Un plugin para despertar: de qué proyecto, su carpeta y lo que su página puede alcanzar. */
 export interface PluginADespertar {
@@ -15,6 +34,10 @@ export interface PluginADespertar {
   dir: string
   /** Los orígenes de `red` de la ficha aprobada. */
   red: readonly string[]
+  /** Su parte de fondo (D-373): la ruta de `fondo.js` si la ficha aprobada dice `"fondo": true`; si no, null. */
+  fondo?: string | null
+  /** Su nombre (el de la ficha): así se ve su proceso de fondo en el Administrador de tareas. */
+  nombre?: string
 }
 
 /** Lo que la página le dice al anfitrión. */
@@ -39,6 +62,34 @@ export interface Pagina {
 
 export type AbrirPagina = (p: PluginADespertar, desde: DesdeLaPagina) => Pagina
 
+/** Lo que le llega al anfitrión del proceso de fondo: sus mensajes (sin revisar) y que terminó. */
+export interface DesdeElFondo {
+  mensaje(m: unknown): void
+  /** El proceso terminó (solo, o porque se lo cortó), con su código y las últimas líneas que imprimió. */
+  salio(codigo: number | null, salida: string): void
+}
+
+/** La parte de fondo abierta (en Electron, un `utilityProcess`). */
+export interface Fondo {
+  enviar(m: HaciaFondo): void
+  /**
+   * Lo corta con lo que lanzó. Con `graciaMs`, antes le manda `apagar` y espera ese tiempo; sin ella (se colgó, o se
+   * cierra Iridium), ya.
+   */
+  cortar(graciaMs: number): void
+}
+
+export type AbrirFondo = (p: PluginADespertar, desde: DesdeElFondo) => Fondo
+
+/** Los tiempos de la parte de fondo (para las pruebas; los de siempre, en `compartido/plugins.ts`). */
+export interface TiemposFondo {
+  cargaMs: number
+  latidoMs: number
+  sinLatidoMs: number
+  pedidoMs: number
+  graciaMs: number
+}
+
 /** `cuenta: false`: no fue culpa del plugin (se durmió, se recargó, se cerró Iridium): no suma una falla. */
 export type ResultadoEvento = { ok: true } | { ok: false; motivo: string; cuenta?: boolean }
 
@@ -55,13 +106,38 @@ export interface OpcionesAnfitrion {
   tiempoMs?: number
   /** Cuánto sin uso antes de dormirse (un minuto). */
   dormirMs?: number
+  /** Abre la parte de fondo de un plugin (D-373); sin él, `fondo` no corre. */
+  abrirFondo?: AbrirFondo
+  /** Lo que la parte de fondo le manda a su pantalla sin que lo pida (`$.pantalla`). */
+  alFondo?(p: PluginADespertar, dato: unknown): void
+  tiemposFondo?: Partial<TiemposFondo>
 }
 
 interface Espera {
   resolver(r: ResultadoEvento): void
   restante: number
   desde: number
+  /** Cuándo empezó: si en el medio falló su parte de fondo, el error del evento ya está contado. */
+  inicio: number
   reloj: ReturnType<typeof setTimeout> | null
+}
+
+interface PedidoAlFondo {
+  resolver(v: unknown): void
+  rechazar(e: Error): void
+  reloj: ReturnType<typeof setTimeout>
+}
+
+/** La parte de fondo de un despierto. */
+interface ParteFondo {
+  proceso: Fondo | null
+  cargado: Promise<ResultadoEvento>
+  cargando: boolean
+  terminarCarga(r: ResultadoEvento): void
+  pendientes: Map<number, PedidoAlFondo>
+  vigia: ReturnType<typeof setTimeout> | null
+  relojCarga: ReturnType<typeof setTimeout> | null
+  cortado: boolean
 }
 
 interface Despierto {
@@ -74,6 +150,10 @@ interface Despierto {
   ultimoUso: number
   dormir: ReturnType<typeof setTimeout> | null
   cerrado: boolean
+  /** Su parte de fondo (D-373), si la tiene y está corriendo; null si no arrancó o se cortó. */
+  fondo: ParteFondo | null
+  /** Cuándo falló su parte de fondo por última vez (esa falla ya se contó). */
+  ultimaFallaFondo: number
 }
 
 export class Anfitrion {
@@ -83,11 +163,26 @@ export class Anfitrion {
   private readonly maximo: number
   private readonly tiempoMs: number
   private readonly dormirMs: number
+  private readonly tf: TiemposFondo
 
   constructor(private readonly o: OpcionesAnfitrion) {
     this.maximo = o.maximo ?? 4
     this.tiempoMs = o.tiempoMs ?? TIEMPO_EVENTO_MS
     this.dormirMs = o.dormirMs ?? 60_000
+    this.tf = {
+      cargaMs: TIEMPO_CARGA_FONDO_MS,
+      latidoMs: LATIDO_FONDO_MS,
+      sinLatidoMs: SIN_LATIDO_FONDO_MS,
+      pedidoMs: TIEMPO_PEDIDO_FONDO_MS,
+      graciaMs: GRACIA_FONDO_MS,
+      ...o.tiemposFondo,
+    }
+  }
+
+  /** Si su parte de fondo está corriendo ahora (para las pruebas). */
+  conFondo(clave: string): boolean {
+    const f = this.despiertos.get(clave)?.fondo
+    return !!f && !f.cortado
   }
 
   /** Los despiertos ahora (para las pruebas y el registro). */
@@ -111,22 +206,33 @@ export class Anfitrion {
    * Le manda un evento, despertándolo si hace falta. Termina bien, o con el motivo de la falla: no cargó, no respondió
    * en 5 s (y queda frenado) o tiró un error.
    */
-  async evento(p: PluginADespertar, e: EventoPlugin): Promise<ResultadoEvento> {
+  async evento(
+    p: PluginADespertar,
+    e: EventoPlugin,
+    /** `sinUso`: lo que manda su parte de fondo; no lo despierta ni lo mantiene despierto (vive con su pantalla). */
+    o: { sinUso?: boolean } = {},
+  ): Promise<ResultadoEvento> {
+    if (o.sinUso && !this.despiertos.has(p.clave)) return { ok: false, motivo: 'está dormido', cuenta: false }
     const d = this.despertar(p)
     const cargado = await d.cargado
     if (!cargado.ok) return cargado
     if (d.cerrado || !d.pagina) return { ok: false, motivo: 'se durmió antes de contestar', cuenta: false }
     const id = this.siguiente++
-    d.ultimoUso = Date.now()
-    if (d.dormir) clearTimeout(d.dormir)
+    if (!o.sinUso) {
+      d.ultimoUso = Date.now()
+      if (d.dormir) clearTimeout(d.dormir)
+    }
     const r = await new Promise<ResultadoEvento>((resolver) => {
-      const espera: Espera = { resolver, restante: this.tiempoMs, desde: Date.now(), reloj: null }
+      const ahora = Date.now()
+      const espera: Espera = { resolver, restante: this.tiempoMs, desde: ahora, inicio: ahora, reloj: null }
       d.esperas.set(id, espera)
       if (d.corriendo === 0) this.armarReloj(d, id, espera)
       d.pagina?.enviar(id, e)
     })
-    d.ultimoUso = Date.now()
-    if (!d.cerrado) this.programarDormir(d)
+    if (!o.sinUso) {
+      d.ultimoUso = Date.now()
+      if (!d.cerrado) this.programarDormir(d)
+    }
     return r
   }
 
@@ -156,18 +262,24 @@ export class Anfitrion {
 
   /** Al cerrar Iridium. */
   cerrarTodo(): void {
-    for (const d of [...this.despiertos.values()]) this.cerrar(d, 'Iridium se cerró', false)
+    // Las partes de fondo, sin gracia: Iridium se está cerrando y no espera (con lo que lanzaron, D-373).
+    for (const d of [...this.despiertos.values()]) this.cerrar(d, 'Iridium se cerró', false, 0)
   }
 
-  /** Lo que pide la página: si es un `correr`, el reloj de los eventos se para hasta que termine (D-262). */
+  /**
+   * Lo que pide la página: si es un `correr`, el reloj de los eventos se para hasta que termine (D-262); un `fondo`, lo
+   * mismo, y va a su parte de fondo (D-373).
+   */
   private async pedir(d: Despierto, pedido: unknown): Promise<unknown> {
     if (d.cerrado) throw new Error('el plugin se durmió')
     d.ultimoUso = Date.now()
-    // Mientras espera un comando o tu respuesta a `confirmar`, el tiempo no es del plugin.
+    // Mientras espera un comando, tu respuesta a `confirmar` o su parte de fondo, el tiempo no es del plugin.
     const que = typeof pedido === 'object' && pedido !== null ? (pedido as { que?: unknown }).que : null
-    const corre = que === 'correr' || que === 'confirmar'
+    const alFondo = que === 'fondo' && !!d.p.fondo && !!this.o.abrirFondo
+    const corre = que === 'correr' || que === 'confirmar' || alFondo
     if (corre && d.corriendo++ === 0) this.pararRelojes(d)
     try {
+      if (alFondo) return await this.pedirAlFondo(d, (pedido as { dato?: unknown }).dato)
       return await this.o.atender(d.p, pedido)
     } finally {
       d.ultimoUso = Date.now()
@@ -205,6 +317,8 @@ export class Anfitrion {
       ultimoUso: Date.now(),
       dormir: null,
       cerrado: false,
+      fondo: null,
+      ultimaFallaFondo: 0,
     }
     let cargando = true
     const relojCarga = setTimeout(() => {
@@ -238,7 +352,15 @@ export class Anfitrion {
         }
         this.o.alFallaSuelta(p, motivo)
       },
-      terminado: (id, error) => this.terminar(d, id, error ? { ok: false, motivo: error } : { ok: true }),
+      terminado: (id, error) => {
+        // Un error por su parte de fondo que ya falló (se cayó, se colgó) no cuenta dos veces.
+        const yaContado = error !== null && (d.esperas.get(id)?.inicio ?? Infinity) <= d.ultimaFallaFondo
+        this.terminar(
+          d,
+          id,
+          error ? { ok: false, motivo: error, ...(yaContado ? { cuenta: false } : {}) } : { ok: true },
+        )
+      },
       pedir: (pedido) => this.pedir(d, pedido),
       cerrada: () => {
         if (cargando) {
@@ -261,11 +383,191 @@ export class Anfitrion {
       this.despiertos.delete(p.clave)
       d.cerrado = true
     }
+    // Su parte de fondo arranca a la par de la página (D-373 › 5).
+    if (!d.cerrado && p.fondo && this.o.abrirFondo) d.fondo = this.arrancarFondo(d)
     return d
   }
 
   private ocupado(d: Despierto): boolean {
-    return d.esperas.size > 0 || d.corriendo > 0
+    return d.esperas.size > 0 || d.corriendo > 0 || (d.fondo?.pendientes.size ?? 0) > 0
+  }
+
+  // ——— La parte de fondo (D-373) ———
+
+  private arrancarFondo(d: Despierto): ParteFondo {
+    const p = d.p
+    let alCargar: (r: ResultadoEvento) => void = () => {}
+    const f: ParteFondo = {
+      proceso: null,
+      cargado: new Promise((r) => {
+        alCargar = r
+      }),
+      cargando: true,
+      terminarCarga: (r) => {
+        if (!f.cargando) return
+        f.cargando = false
+        if (f.relojCarga) clearTimeout(f.relojCarga)
+        f.relojCarga = null
+        alCargar(r)
+      },
+      pendientes: new Map(),
+      vigia: null,
+      relojCarga: null,
+      cortado: false,
+    }
+    this.o.registrar?.(`Plugins: ${p.carpeta} — arranca su parte de fondo`)
+    f.relojCarga = setTimeout(
+      () => this.fallaFondo(d, f, `no terminó de cargar en ${this.tf.cargaMs / 1000} s`),
+      this.tf.cargaMs,
+    )
+    const vigilar = () => {
+      if (f.vigia) clearTimeout(f.vigia)
+      f.vigia = setTimeout(
+        () => this.fallaFondo(d, f, `se colgó: no dio señales en ${this.tf.sinLatidoMs / 1000} s`),
+        this.tf.sinLatidoMs,
+      )
+    }
+    vigilar()
+    const desde: DesdeElFondo = {
+      mensaje: (crudo) => {
+        if (f.cortado) return
+        const r = esquemaDesdeFondo.safeParse(crudo)
+        if (!r.success) {
+          this.o.registrar?.(`Plugins: ${p.carpeta} — su parte de fondo mandó un mensaje mal formado`)
+          return
+        }
+        const m = r.data
+        switch (m.tipo) {
+          case 'latido':
+            vigilar()
+            return
+          case 'listo':
+            this.o.registrar?.(`Plugins: ${p.carpeta} — su parte de fondo cargó`)
+            f.terminarCarga({ ok: true })
+            return
+          case 'fallo':
+            this.fallaFondo(d, f, `no cargó: ${m.motivo}`)
+            return
+          case 'respuesta': {
+            const e = f.pendientes.get(m.id)
+            if (!e) return
+            f.pendientes.delete(m.id)
+            clearTimeout(e.reloj)
+            if (!m.ok) e.rechazar(new Error(m.error ?? 'su parte de fondo devolvió un error'))
+            else if ((tamanoJson(m.valor) ?? 0) > MAX_MENSAJE_FONDO)
+              e.rechazar(new Error('lo que contestó su parte de fondo pasa de 1 MB'))
+            else e.resolver(m.valor ?? null)
+            return
+          }
+          case 'pedir':
+            void this.pedidoDelFondo(d, f, m.id, m.pedido)
+            return
+          case 'pantalla': {
+            const t = tamanoJson(m.dato)
+            if (t === null || t > MAX_MENSAJE_FONDO) {
+              this.o.registrar?.(`Plugins: ${p.carpeta} — su parte de fondo mandó a la pantalla más de 1 MB`)
+              return
+            }
+            this.o.alFondo?.(p, m.dato ?? null)
+            return
+          }
+        }
+      },
+      salio: (codigo, salida) => {
+        if (f.cortado) return
+        const ultimas = salida.trim().split('\n').slice(-20).join('\n')
+        this.fallaFondo(d, f, `se cerró sola (código ${codigo ?? '?'})${ultimas ? `: ${ultimas}` : ''}`)
+      },
+    }
+    try {
+      f.proceso = (this.o.abrirFondo as AbrirFondo)(p, desde)
+      f.proceso.enviar({
+        tipo: 'iniciar',
+        archivo: p.fondo as string,
+        latidoMs: this.tf.latidoMs,
+        proyecto: { nombre: basename(p.ruta), carpeta: p.ruta },
+      })
+    } catch (e) {
+      this.fallaFondo(d, f, `no se pudo abrir: ${e instanceof Error ? e.message : String(e)}`)
+    }
+    return f
+  }
+
+  /** Falló su parte de fondo: se corta ya (con lo que lanzó) y cuenta una falla del plugin, que dice cuál de las dos partes. */
+  private fallaFondo(d: Despierto, f: ParteFondo, motivo: string): void {
+    if (f.cortado) return
+    const texto = `Su parte de fondo ${motivo}`
+    this.o.registrar?.(`Plugins: ${d.p.carpeta} — ${texto.slice(0, 2000)}`)
+    d.ultimaFallaFondo = Date.now()
+    this.cortarFondo(d, f, 0, texto, true)
+    this.o.alFallaSuelta(d.p, texto)
+  }
+
+  /** La corta: lo que pidió la pantalla y no volvió termina con el motivo; con `graciaMs`, antes recibe `apagar`. */
+  private cortarFondo(d: Despierto, f: ParteFondo, graciaMs: number, motivo: string, cuenta = false): void {
+    if (f.cortado) return
+    f.cortado = true
+    if (f.vigia) clearTimeout(f.vigia)
+    f.vigia = null
+    f.terminarCarga({ ok: false, motivo, ...(cuenta ? {} : { cuenta: false }) })
+    for (const e of f.pendientes.values()) {
+      clearTimeout(e.reloj)
+      e.rechazar(new Error(motivo))
+    }
+    f.pendientes.clear()
+    try {
+      f.proceso?.cortar(graciaMs)
+    } catch {
+      // Ya había terminado.
+    }
+    f.proceso = null
+    if (d.fondo === f) d.fondo = null
+    if (!cuenta) this.o.registrar?.(`Plugins: ${d.p.carpeta} — se corta su parte de fondo (${motivo})`)
+  }
+
+  /** `$.fondo(dato)` de la pantalla: si su parte de fondo no está (se cortó o se cayó), arranca de nuevo. */
+  private async pedirAlFondo(d: Despierto, dato: unknown): Promise<unknown> {
+    const t = tamanoJson(dato)
+    if (t === null) throw new Error('fondo: lo que se manda tiene que poder pasarse a JSON')
+    if (t > MAX_MENSAJE_FONDO) throw new Error('fondo: el mensaje pasa de 1 MB')
+    if (!d.fondo) d.fondo = this.arrancarFondo(d)
+    const f = d.fondo
+    const cargado = await f.cargado
+    if (!cargado.ok) throw new Error(cargado.motivo)
+    if (f.cortado || !f.proceso || d.cerrado) throw new Error('su parte de fondo se cortó')
+    const id = this.siguiente++
+    return new Promise((resolver, rechazar) => {
+      const reloj = setTimeout(() => {
+        if (!f.pendientes.delete(id)) return
+        const motivo = `Su parte de fondo no contestó en ${this.tf.pedidoMs / 1000} s`
+        this.o.registrar?.(`Plugins: ${d.p.carpeta} — ${motivo}`)
+        d.ultimaFallaFondo = Date.now()
+        this.o.alFallaSuelta(d.p, motivo)
+        rechazar(new Error(motivo))
+      }, this.tf.pedidoMs)
+      f.pendientes.set(id, { resolver, rechazar, reloj })
+      f.proceso?.enviar({ tipo: 'pedido', id, dato: dato === undefined ? null : dato })
+    })
+  }
+
+  /** Lo que pide la parte de fondo por su `$`: solo avisar, guardar, recuperar y proyecto, con la ficha aprobada. */
+  private async pedidoDelFondo(d: Despierto, f: ParteFondo, id: number, crudo: unknown): Promise<void> {
+    const que = typeof crudo === 'object' && crudo !== null ? (crudo as { que?: unknown }).que : null
+    let r: HaciaFondo
+    if (!PEDIDOS_DEL_FONDO.includes(que as PedidoPlugin['que']))
+      r = {
+        tipo: 'respuesta',
+        id,
+        ok: false,
+        error: `${String(que)}: la parte de fondo pide a Iridium solo avisar, guardar, recuperar y proyecto; lo demás lo hace con Node`,
+      }
+    else
+      try {
+        r = { tipo: 'respuesta', id, ok: true, valor: (await this.o.atender(d.p, crudo)) ?? null }
+      } catch (e) {
+        r = { tipo: 'respuesta', id, ok: false, error: e instanceof Error ? e.message : String(e) }
+      }
+    if (!f.cortado) f.proceso?.enviar(r)
   }
 
   private armarReloj(d: Despierto, id: number, e: Espera): void {
@@ -309,10 +611,12 @@ export class Anfitrion {
     }, this.dormirMs)
   }
 
-  private cerrar(d: Despierto, motivo: string, frenar: boolean): void {
+  private cerrar(d: Despierto, motivo: string, frenar: boolean, graciaFondo = this.tf.graciaMs): void {
     if (d.cerrado) return
     d.cerrado = true
     if (d.dormir) clearTimeout(d.dormir)
+    // Su parte de fondo vive con su página: se corta con ella, sin contar falla (D-373 › 5).
+    if (d.fondo) this.cortarFondo(d, d.fondo, graciaFondo, `su parte de fondo se cortó (${motivo})`)
     if (this.despiertos.get(d.p.clave) === d) this.despiertos.delete(d.p.clave)
     for (const id of [...d.esperas.keys()]) this.terminar(d, id, { ok: false, motivo, cuenta: false })
     try {

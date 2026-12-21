@@ -46,6 +46,8 @@ asarUnpack:
   - node_modules/@openai/**
   # La consola nativa de las consolas adentro (T-116, S-6): su .node, el worker y OpenConsole.exe.
   - node_modules/node-pty/**
+  # El arranque de fondo de los plugins (D-373): el proceso de Node aparte lo carga desde el disco, no del comprimido.
+  - out/main/fondo-arranque.js
 # node-pty trae su versión compilada (N-API, sirve para cualquier Electron): no se recompila (S-6).
 npmRebuild: false
 # Los «fusibles» de Electron (Defecto 6, D-076): el programa armado no corre como Node (ELECTRON_RUN_AS_NODE) ni

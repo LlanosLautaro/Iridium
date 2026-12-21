@@ -105,6 +105,11 @@ export const esquemaFicha = z
     navegador: z.boolean().optional(),
     /** Cómo se ve su panel (D-268): con las piezas de Iridium o con su propia página. No da acceso: no va en la huella. */
     vista: z.enum(['piezas', 'propia']).optional(),
+    /**
+     * Una parte de fondo con Node (`fondo.js`, D-373): solo con acceso completo y con `plugin.js` al lado. Queda
+     * corriendo mientras el plugin está despierto, sin un clic: entra en la huella.
+     */
+    fondo: z.boolean().optional(),
   })
   .strict()
 
@@ -172,6 +177,12 @@ export function leerFicha(texto: string): FichaLeida {
     return { tipo: 'otra-version', contrato, nombre: nombreSuelto(json) }
   const r = esquemaFicha.safeParse(json)
   if (!r.success) return { tipo: 'no-carga', motivo: motivoDe(r.error), nombre: nombreSuelto(json) }
+  if (r.data.fondo && r.data.acceso !== 'completo')
+    return {
+      tipo: 'no-carga',
+      motivo: '«fondo» va solo con "acceso": "completo": su parte de fondo corre con Node entero',
+      nombre: r.data.nombre,
+    }
   const ids = new Set<string>()
   for (const b of r.data.botones ?? []) {
     if (ids.has(b.id))
@@ -187,8 +198,31 @@ export function leerFicha(texto: string): FichaLeida {
   return { tipo: 'ok', ficha: r.data }
 }
 
+/** Los archivos de código de la parte de fondo, en el orden en que se buscan (D-373). */
+export const ARCHIVOS_FONDO = ['fondo.js', 'fondo.mjs'] as const
+export type ArchivoFondo = (typeof ARCHIVOS_FONDO)[number]
+
+/**
+ * Lo que le falta en el disco a una ficha que carga (D-373): `"fondo": true` sin `plugin.js` (la parte de fondo no tiene
+ * pantalla propia) o sin `fondo.js`. Null si no le falta nada.
+ */
+export function faltaParaFondo(
+  ficha: Ficha,
+  disco: { conCodigo: boolean; fondo: ArchivoFondo | null },
+): string | null {
+  if (!ficha.fondo) return null
+  if (!disco.conCodigo)
+    return '«fondo» necesita `plugin.js` al lado: la parte de fondo no tiene pantalla propia, la suya es `plugin.js`'
+  if (!disco.fondo) return '«fondo»: true sin `fondo.js` (o `fondo.mjs`) en su carpeta'
+  return null
+}
+
 /** Lo que el control marca de una ficha (D-092): lo que no carga y lo que carga con un detalle mal (un ícono que no existe). */
-export function problemasDeFicha(carpeta: string, texto: string): string[] {
+export function problemasDeFicha(
+  carpeta: string,
+  texto: string,
+  disco?: { conCodigo: boolean; fondo: ArchivoFondo | null },
+): string[] {
   const r: string[] = []
   if (!NOMBRE_CARPETA.test(carpeta))
     r.push(`la carpeta del plugin va en minúsculas y guiones (\`${carpeta}\`)`)
@@ -200,6 +234,10 @@ export function problemasDeFicha(carpeta: string, texto: string): string[] {
     )
   else if (l.ficha.icono !== undefined && !ICONOS_PLUGIN.includes(l.ficha.icono))
     r.push(`el ícono «${l.ficha.icono}» no existe (ver \`referencias/plugins.md\`); se usa «${ICONO_PLUGIN}»`)
+  if (l.tipo === 'ok' && disco) {
+    const falta = faltaParaFondo(l.ficha, disco)
+    if (falta) r.push(`no carga: ${falta}`)
+  }
   return r
 }
 
@@ -223,6 +261,8 @@ export interface Pide {
   portapapeles?: boolean | undefined
   /** Abre direcciones web en el navegador (T-283); sin el campo, no. */
   navegador?: boolean | undefined
+  /** Corre una parte de fondo con Node mientras está despierto (D-373); sin el campo, no. */
+  fondo?: boolean | undefined
 }
 
 export function pideDe(f: Ficha): Pide {
@@ -235,6 +275,7 @@ export function pideDe(f: Ficha): Pide {
     acceso: f.acceso ?? 'proyecto',
     ...(f.portapapeles ? { portapapeles: true } : {}),
     ...(f.navegador ? { navegador: true } : {}),
+    ...(f.fondo ? { fondo: true } : {}),
   }
 }
 
@@ -270,6 +311,7 @@ export function huellaDe(p: Pide): string {
       // Solo si los pide: la huella de los plugins que ya estaban prendidos no cambia (T-283).
       ...(p.portapapeles ? ['portapapeles'] : []),
       ...(p.navegador ? ['navegador'] : []),
+      ...(p.fondo ? ['fondo'] : []),
     ]),
   )
 }
@@ -297,6 +339,7 @@ export function pideMas(antes: Pide, ahora: Pide): string[] {
     r.push('acceso completo a la PC: correr comandos y leer y escribir fuera del proyecto')
   if (ahora.portapapeles && !antes.portapapeles) r.push('leer lo que copias mientras ves su sección')
   if (ahora.navegador && !antes.navegador) r.push('abrir direcciones web en tu navegador')
+  if (ahora.fondo && !antes.fondo) r.push('correr una parte de fondo con Node mientras está despierto')
   if (ahora.contrato !== antes.contrato) r.push(`la versión ${ahora.contrato} del contrato`)
   return r
 }
@@ -360,6 +403,7 @@ export const esquemaPide = z.object({
   acceso: z.enum(['proyecto', 'completo']),
   portapapeles: z.boolean().optional(),
   navegador: z.boolean().optional(),
+  fondo: z.boolean().optional(),
 })
 
 export const esquemaEntrada = z.object({
@@ -577,6 +621,8 @@ export type EventoPlugin =
   | { evento: 'boton'; dato: { id: string; ok: boolean; codigo: number; salida: string } }
   | { evento: 'accion'; dato: { accion: string; fila: string } }
   | { evento: 'archivos'; dato: { rutas: string[] } }
+  /** Lo que su parte de fondo le manda sin que lo pida (`$.pantalla` del fondo, D-373). */
+  | { evento: 'fondo'; dato: unknown }
 
 /** Lo que un plugin le pide a Iridium por `$` (contrato 1). El anfitrión lo revisa con este esquema antes de atenderlo. */
 export const esquemaPedido = z.discriminatedUnion('que', [
@@ -615,7 +661,67 @@ export const esquemaPedido = z.discriminatedUnion('que', [
   z.object({ que: z.literal('abrir'), ruta: z.string().min(1).max(1000) }).strict(),
   // T-283: el texto copiado, solo con "portapapeles": true y mientras se ve su sección.
   z.object({ que: z.literal('portapapeles') }).strict(),
+  // D-373: un pedido a su parte de fondo (lo atiende el anfitrión, nunca llega de proceso a proceso).
+  z.object({ que: z.literal('fondo'), dato: z.unknown() }).strict(),
 ])
+
+/** Lo que puede pedir la parte de fondo por su `$` (D-373): lo demás lo hace con Node. */
+export const PEDIDOS_DEL_FONDO: readonly PedidoPlugin['que'][] = [
+  'avisar',
+  'guardar',
+  'recuperar',
+  'proyecto',
+]
+
+/**
+ * Los mensajes del arranque de fondo al anfitrión (D-373, `diseno-tecnico.md` › La parte de fondo con Node › 7): el
+ * anfitrión revisa cada uno con este esquema antes de hacerle caso.
+ */
+export const esquemaDesdeFondo = z.discriminatedUnion('tipo', [
+  z.object({ tipo: z.literal('listo') }).strict(),
+  z.object({ tipo: z.literal('fallo'), motivo: z.string().max(8000) }).strict(),
+  z.object({ tipo: z.literal('latido') }).strict(),
+  z
+    .object({
+      tipo: z.literal('respuesta'),
+      id: z.number().int(),
+      ok: z.boolean(),
+      valor: z.unknown().optional(),
+      error: z.string().max(8000).optional(),
+    })
+    .strict(),
+  z.object({ tipo: z.literal('pedir'), id: z.number().int(), pedido: z.unknown() }).strict(),
+  z.object({ tipo: z.literal('pantalla'), dato: z.unknown() }).strict(),
+])
+export type DesdeFondo = z.infer<typeof esquemaDesdeFondo>
+
+/** Los mensajes del anfitrión al arranque de fondo. */
+export type HaciaFondo =
+  | { tipo: 'iniciar'; archivo: string; latidoMs: number; proyecto: { nombre: string; carpeta: string } }
+  | { tipo: 'pedido'; id: number; dato: unknown }
+  | { tipo: 'respuesta'; id: number; ok: boolean; valor?: unknown; error?: string }
+  | { tipo: 'apagar' }
+
+/** Los tiempos de la parte de fondo (D-373): 10 s para cargar, un latido cada 2 s (sin latido por 10 s se corta), 30 s por pedido, 2 s de gracia al cortar. */
+export const TIEMPO_CARGA_FONDO_MS = 10_000
+export const LATIDO_FONDO_MS = 2000
+export const SIN_LATIDO_FONDO_MS = 10_000
+export const TIEMPO_PEDIDO_FONDO_MS = 30_000
+export const GRACIA_FONDO_MS = 2000
+/** Cada mensaje entre la pantalla y su parte de fondo, hasta 1 MB pasado a JSON. */
+export const MAX_MENSAJE_FONDO = 1024 * 1024
+/** Lo que imprimió la parte de fondo que se guarda para el registro y Pedir arreglo. */
+export const LINEAS_FONDO = 200
+
+/** El tamaño de un mensaje pasado a JSON, o null si no se puede pasar (una función, un ciclo). */
+export function tamanoJson(dato: unknown): number | null {
+  try {
+    const t = JSON.stringify(dato === undefined ? null : dato)
+    return t === undefined ? null : t.length
+  } catch {
+    return null
+  }
+}
 
 /** Hasta cuánto texto copiado le llega a un plugin (`$.portapapeles`). */
 export const MAX_PORTAPAPELES = 20_000
@@ -682,6 +788,8 @@ export interface PluginVista {
   conCodigo: boolean
   /** Cómo se ve su panel (D-268): con las piezas o con su propia página, en un `webview` de la sección. */
   vista: 'piezas' | 'propia'
+  /** Con su parte de fondo con Node (D-373). */
+  conFondo?: boolean
 }
 
 export interface AvisoPlugin {
@@ -744,6 +852,6 @@ export function textoArreglo(p: Pick<PluginVista, 'carpeta' | 'nombre' | 'estado
   if (p.estado === 'otra-version')
     return `El plugin «${p.nombre}» (\`${carpeta}\`) ${p.motivo ?? 'pide otra versión del contrato'}. Ponlo al día con la versión ${CONTRATOS.at(-1)} del contrato, como dice \`referencias/plugins.md\` del framework.`
   if (p.estado === 'fallo' || p.estado === 'prendido')
-    return `El plugin «${p.nombre}» (\`${carpeta}\`) falla al correr: ${p.motivo ?? 'no respondió'}. El detalle está en el registro de Iridium de hoy. Arregla su \`plugin.js\` como dice \`referencias/plugins.md\` del framework; al guardarlo, Iridium lo vuelve a probar.`
+    return `El plugin «${p.nombre}» (\`${carpeta}\`) falla al correr: ${p.motivo ?? 'no respondió'}. El detalle está en el registro de Iridium de hoy. Arregla su \`${/parte de fondo/i.test(p.motivo ?? '') ? 'fondo.js' : 'plugin.js'}\` como dice \`referencias/plugins.md\` del framework; al guardarlo, Iridium lo vuelve a probar.`
   return `El plugin «${p.nombre}» (\`${carpeta}\`) no carga: ${p.motivo ?? 'la ficha está mal escrita'}. Arregla su \`plugin.json\` como dice \`referencias/plugins.md\` del framework.`
 }

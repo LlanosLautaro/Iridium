@@ -247,6 +247,7 @@ import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
 import { Anfitrion } from '../plugins/anfitrion'
+import { abrirFondoElectron } from '../plugins/fondo'
 import { abrirPaginaElectron, vistasDePlugins } from '../plugins/pagina'
 import { Celular } from '../puente/celular'
 import {
@@ -565,6 +566,13 @@ export function registrarPuente(s: Servicios): Puente {
         },
         alFallaSuelta: (p, motivo) => plugins?.falloSuelto(p.ruta, p.carpeta, motivo),
         registrar: (t) => s.registro.escribir(t),
+        // La parte de fondo con Node de los plugins con acceso completo (D-373).
+        // En la app armada va fuera del comprimido (`electron-builder.yml` › asarUnpack).
+        abrirFondo: abrirFondoElectron(
+          join(import.meta.dirname, 'fondo-arranque.js').replace(/app\.asar([\\/])/, 'app.asar.unpacked$1'),
+          (t) => s.registro.escribir(t),
+        ),
+        alFondo: (p, dato) => void plugins?.delFondo(p.ruta, p.carpeta, dato),
       })
     : null
   // `$.confirmar` (D-268): el cuadro va a la ventana y vuelve con la respuesta (sin ventana, no se confirma).

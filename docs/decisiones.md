@@ -294,6 +294,7 @@
 | D-372 | 2026-12-21 | Tienda | 10 | Un celular sin la app de Iridium la baja de la PC con un código QR, por la Wi-Fi de la casa | vigente |
 | D-373 | 2026-12-21 | Plugins | 10 | Un plugin con acceso completo corre su parte de Node aparte, y su pantalla sigue en Iridium | vigente |
 | D-374 | 2026-12-21 | Ideas | 10 | Los pedidos a Iridium llegan como ideas sueltas de tipo «pedido», fuera del repo | vigente |
+| D-375 | 2026-12-21 | Plugins | PG-I4 | PG-I4 construida: la parte de fondo con Node de los plugins, con «Sistema» de ejemplo | vigente |
 
 ---
 
@@ -6519,3 +6520,18 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo que el usuario pidió (verlo en Ideas) con lo mínimo nuevo, respeta D-082 porque el pedido vive en la carpeta de Iridium y no en el repo, y sirve igual a quien use Iridium sin tener su código.
 
 **Consecuencias:** Hay que sumar «pedido» al lector y al control de las ideas, la herramienta al conector, la marca y el filtro en Ideas (con su maqueta) y la novedad del framework. Si algún día los pedidos llegan de otra PC (el celular, otra cuenta), se revisa dónde se guardan.
+
+## D-375 — PG-I4 construida: la parte de fondo con Node de los plugins, con «Sistema» de ejemplo
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Plugins
+- **Hito o paso:** PG-I4
+- **Estado:** vigente
+
+**Contexto:** D-373 diseñó la parte de fondo con Node (T-294); PG-I4 la construye como dice `modulos/plugins/diseno-tecnico.md` › La parte de fondo con Node. Al construirla aparecieron detalles que el diseño no fijaba.
+
+**Decisión:** Se construye como el diseño, con estas precisiones: (1) el arranque de fondo (`out/main/fondo-arranque.js`) va fuera del comprimido de la app armada (asarUnpack), para que el proceso aparte lo cargue del disco; (2) al cortar con gracia, el arranque corre `apagar` y avisa «apagado», y recién ahí se corta el árbol: primero `taskkill /T /F` y, cuando termina, el proceso (al revés, Windows ya no encuentra a los nietos: lo encontró el evaluador con un `cmd /c ping`); (3) el error de un evento causado por una parte de fondo que ya falló no se cuenta dos veces; (4) lo que el fondo manda solo a la pantalla no despierta al plugin ni lo mantiene despierto; (5) `fondo` sin `plugin.js` o sin `fondo.js` no carga, además de lo que marca el control.
+
+**Motivo:** Que lo que lanza un plugin no quede suelto, que tres fallas sean tres fallas de verdad y que un plugin que mide algo seguido se duerma igual al minuto sin verse.
+
+**Consecuencias:** Medido: el proceso de fondo de «Sistema» ocupa unos 100 MB (lo que estimó S-11), aparte de los ~110 MB de su página; sigue ocupando un solo lugar de los cuatro despiertos. Si se suma una parte de fondo que siga corriendo con la pantalla dormida (D-373 › 8), revisar el corte y la cuenta de memoria.
