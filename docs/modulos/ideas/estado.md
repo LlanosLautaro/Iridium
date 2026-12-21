@@ -3,7 +3,7 @@
 **Tipo:** sección (las ideas y los enlaces para revisar de cada proyecto; D-127)
 **Última actualización:** 2026-12-07
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css` · `src/renderer/secciones/proyecto/NotaDeIdea.tsx` · `src/renderer/ui/hoja.ts` · `src/compartido/notas.ts` · `src/main/app/vista-previa.ts` · `src/main/core/vista-previa.ts` · `src/main/infra/vista-previa.ts`
+**Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css` · `src/renderer/secciones/proyecto/NotaDeIdea.tsx` · `src/renderer/ui/hoja.ts` · `src/compartido/notas.ts` · `src/main/app/vista-previa.ts` · `src/main/core/vista-previa.ts` · `src/main/infra/vista-previa.ts` · `src/main/core/mcp-iridium.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -36,6 +36,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] La vista previa también en las ideas de enlace, «para revisar» (T-215, Q-438)
 - [x] Los enlaces anotados antes también traen su miniatura, y el detalle es lo que escribiste (R-168)
 - [x] Editar un enlace para revisar desde su menú (T-219, Q-446)
+- [ ] Que la IA de otro proyecto le deje pedidos a Iridium, y verlos en Ideas (T-295, D-374, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -93,4 +94,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Puede ir solo: editar un enlace para revisar desde su menú (T-219, R-168). La vista previa en los enlaces, probada en Q-438: todo bien. Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.
+Va solo: los pedidos a Iridium desde otros proyectos (T-295, D-374): la herramienta pedir_a_iridium del conector, el tipo «pedido» en las ideas sueltas con su lector, su control y su filtro, la novedad del framework y el evaluador. Lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

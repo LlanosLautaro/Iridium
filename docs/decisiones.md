@@ -293,6 +293,7 @@
 | D-371 | 2026-12-21 | Diseño | Diseño, después de DI-I5 | Las pantallas de Diseño se ordenan por lugar de la app y Diseño suma una lista de secciones a la izquierda | vigente |
 | D-372 | 2026-12-21 | Tienda | 10 | Un celular sin la app de Iridium la baja de la PC con un código QR, por la Wi-Fi de la casa | vigente |
 | D-373 | 2026-12-21 | Plugins | 10 | Un plugin con acceso completo corre su parte de Node aparte, y su pantalla sigue en Iridium | vigente |
+| D-374 | 2026-12-21 | Ideas | 10 | Los pedidos a Iridium llegan como ideas sueltas de tipo «pedido», fuera del repo | vigente |
 
 ---
 
@@ -6498,3 +6499,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo eligió el usuario en Q-528, y confirmó la idea: el plugin separa su frente (lo que se ve en Iridium) de su parte de fondo, que corre aparte.
 
 **Consecuencias:** Un frente mediano en Plugins: el diseño técnico (cómo se arranca y se corta el proceso, cómo se hablan las dos partes, qué pasa si se cuelga) y después construirlo con un plugin de ejemplo. «Enlaces» puede pasar a usar Node en vez de los permisos de portapapeles y navegador. Cambia `05-arquitectura.md` › Puntos de extensión y Seguridad, y `referencias/plugins.md` del framework.
+
+## D-374 — Los pedidos a Iridium llegan como ideas sueltas de tipo «pedido», fuera del repo
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Ideas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-295 (idea del usuario): que la IA de otro proyecto pueda dejarle a Iridium un pedido de cambio (por ejemplo, algo que le falta a los plugins) y leerlo en Ideas, como un tipo nuevo «pedido» o en una sección aparte; el usuario dejó la elección a la IA. Hoy el único canal es la línea del framework «anotalo en ideas.md de la carpeta Ideas, sección Problemas de Iridium», que nadie lee desde la app.
+
+**Opciones consideradas:**
+1. A) Un tipo nuevo de idea, «pedido», guardado en las ideas sueltas de la carpeta Ideas (fuera de todo repo), con un filtro «Pedidos» y «Mover a un proyecto» para pasarlo al de Iridium. Reusa todo lo de Ideas y no mete nombres de otros proyectos en el repo de Iridium (D-082)
+2. B) Escribirlo directo en docs/trabajo.md del proyecto de Iridium: llega donde se trabaja, pero el repo pasaría a nombrar los otros proyectos (rompe D-082) y en la PC de otra persona no hay repo de Iridium adonde mandarlo
+3. C) Una sección aparte, «Pedidos», con su propia lista: más clara, pero duplica lo que ya hace Ideas (filtrar, abrir, aprobar, mover, hablar de ella)
+
+**Decisión:** A. El conector de Iridium suma una herramienta, pedir_a_iridium, en las conversaciones de todos los proyectos (Claude y Codex). Escribe en sueltas.md de la carpeta Ideas un T-n con `Idea: pedido` y `De: <proyecto>` (el nombre visible del que lo pide), con el título y el porqué en palabras de Iridium. En Ideas aparece con la marca «Pedido de <proyecto>» y un filtro «Pedidos»; se aprueba, rechaza, se habla o se mueve a un proyecto como cualquier idea suelta, y al moverla se va el `De:` (queda «de otro proyecto»). El framework cambia la línea de «Problemas de Iridium» por esta herramienta, con su lector, su control y sus pruebas en el mismo cambio (D-086).
+
+**Motivo:** Es lo que el usuario pidió (verlo en Ideas) con lo mínimo nuevo, respeta D-082 porque el pedido vive en la carpeta de Iridium y no en el repo, y sirve igual a quien use Iridium sin tener su código.
+
+**Consecuencias:** Hay que sumar «pedido» al lector y al control de las ideas, la herramienta al conector, la marca y el filtro en Ideas (con su maqueta) y la novedad del framework. Si algún día los pedidos llegan de otra PC (el celular, otra cuenta), se revisa dónde se guardan.
