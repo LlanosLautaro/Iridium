@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-16 · La barra de una ventana la comprueba el evaluador
+**Framework:** 2026-12-21 · Un plugin con acceso completo puede tener una parte de fondo con Node
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.
