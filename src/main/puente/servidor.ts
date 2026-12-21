@@ -89,6 +89,11 @@ export interface AtiendeCelular {
    * celular (para avisar una más nueva); null si no lo dijo.
    */
   avisos(instalada: number | null): Promise<AvisosCelular>
+  /**
+   * El APK de la app de Iridium para un celular que no la tiene (T-282, D-372): solo con el código del QR que está a la
+   * vista; null si no hay QR, venció o el código no es ese.
+   */
+  apkParaBajar(codigo: string): Promise<ApkEnLaPc | null>
   /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
   apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** La conversación de un proyecto (T-267); null si el proyecto no está o la PC no la ofrece. */
@@ -192,6 +197,8 @@ function mandarArchivo(
   ruta: string,
   bytes: number,
   origen: string | undefined,
+  /** Con nombre, el navegador lo guarda como un archivo con ese nombre (la bajada del QR, T-282). */
+  nombre?: string,
 ): Promise<void> {
   return new Promise((listo, fallo) => {
     const lector = createReadStream(ruta)
@@ -200,6 +207,7 @@ function mandarArchivo(
         'Content-Type': 'application/vnd.android.package-archive',
         'Content-Length': String(bytes),
         'Cache-Control': 'no-store',
+        ...(nombre ? { 'Content-Disposition': `attachment; filename="${nombre}"` } : {}),
         ...cabecerasDeOrigen(origen),
       })
       lector.pipe(r)
@@ -211,6 +219,14 @@ function mandarArchivo(
     })
   })
 }
+
+/** Lo que ve el navegador del celular cuando la bajada del QR no se puede (T-282): un texto, no JSON. */
+function contestarTexto(r: ServerResponse, codigo: number, texto: string): void {
+  r.writeHead(codigo, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(texto)
+}
+
+/** La dirección de la bajada del QR (T-282): `/app/<código>/<archivo>.apk`. */
+const RUTA_BAJAR_APP = /^\/app\/([0-9a-f]{16})\/[A-Za-z0-9._-]{1,100}\.apk$/
 
 /** El primer byte de una conexión TLS (un «handshake»): así se sabe si viene cifrada. */
 const HANDSHAKE_TLS = 0x16
@@ -279,6 +295,28 @@ export async function servirCelular(
     // La app desde su página pregunta antes si puede mandar la clave: se le dice que sí solo a sus orígenes.
     if (metodo === 'OPTIONS') {
       r.writeHead(204, cabecerasDeOrigen(origen)).end()
+      return
+    }
+    // La bajada del QR (T-282, D-372): la abre el navegador del celular, que no tiene la app ni confía en el certificado
+    // de la PC, así que va también sin cifrar; solo desde la red de la casa y solo con el código del QR a la vista.
+    if (ruta.startsWith('/app/')) {
+      if (freno.frenado()) return contestarTexto(r, 429, 'Demasiados intentos: espera un minuto.')
+      if (!vieneDeLaCasa(pedido.socket.remoteAddress))
+        throw new Rechazo(403, `no viene de la red de la casa (${pedido.socket.remoteAddress})`)
+      if (metodo !== 'GET') throw new Rechazo(405, 'método')
+      const codigo = RUTA_BAJAR_APP.exec(ruta)?.[1]
+      const apk = codigo ? await atiende.apkParaBajar(codigo) : null
+      if (!apk) {
+        rechazar('el código del QR no vale', '/app/…')
+        return contestarTexto(
+          r,
+          410,
+          'Este código ya no sirve. En Iridium, en la PC, muestra el código de nuevo y escanéalo otra vez.',
+        )
+      }
+      const nombre = `Iridium-${apk.app.version}.apk`
+      await mandarArchivo(r, apk.ruta, apk.app.bytes, undefined, nombre)
+      atiende.registrar(`Celular: un celular sin la app bajó Iridium ${apk.app.version} con el QR`)
       return
     }
     if (!ruta.startsWith('/api/')) throw new Rechazo(404, 'no existe')

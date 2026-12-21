@@ -146,6 +146,12 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 - **En el celular:** la pestaña Apps. `Actualizar.instalada` lee la versión de cada `paquete`, `descargar` e `instalar` usan un archivo por app (`app-<id>.apk`) y `abrir` la abre. El manifiesto declara `<queries>` de las apps que se abren desde el inicio, en vez de pedir ver todas.
 - **Seguridad:** lo mismo que AN-I4: solo el celular emparejado, cifrado, la huella que dio la PC y la misma firma que la instalada (Android lo exige). Nada sale de la casa.
 
+### Bajar la app sin tenerla (T-282, D-372)
+- **Dónde:** Ajustes › Celular, antes de emparejar, y la ficha de Iridium en la Tienda sin celular emparejado: **Bajar la app con un QR**.
+- **En la PC:** `Celular.ofrecerApp` abre el servidor (aunque no haya celular) y arma una dirección `http://<ip>:<puerto>/app/<código>/Iridium-<versión>.apk`, con un código de 16 letras al azar que sirve diez minutos (`OFERTA_APP_MS`); **Listo**, salir de la pantalla, otro QR o cerrar Iridium la apagan, y sin celular ni código el servidor se vuelve a cerrar. El APK es el de `celular-app/` si esta PC arma la app; si no, el de la Tienda, bajado y comprobado con su huella como al mandar una al celular (queda en las mandadas, que Apps no muestra para `ar.iridium.movil`).
+- **El servidor:** `GET /app/<código>/<archivo>.apk` → el APK con `Content-Disposition` (el navegador lo guarda con su nombre). Va antes que la API y también sin cifrar: el navegador del celular no conoce el certificado de la PC. Sigue pidiendo una dirección de la casa y suma al freno con un código que no vale; lo que no se puede, lo dice en texto («Este código ya no sirve…»).
+- **Seguridad:** solo entrega ese archivo, de solo lectura, a la red de la casa y mientras el QR está a la vista. Sin cifrar, alguien en tu misma Wi-Fi podría cambiarlo en el camino: es la misma app que se baja pública de GitHub, Android la instala solo con tu permiso y, una vez instalada, las versiones siguientes exigen la misma firma.
+
 ### Encontrar la PC sola (T-209, D-307)
 - **La pregunta:** la app manda `{ iridium: 'buscar', v: 1, reto }` por UDP al puerto 47322, al grupo `224.0.0.167`, a `255.255.255.255` y a la difusión de su red, dos veces, y escucha respuestas 1,5 s. Lo hace el complemento nativo `BuscarPc` (`BuscarPcPlugin.java`): una página no manda UDP. No pide permisos.
 - **La PC** (`puente/busqueda.ts`) escucha en el mismo puerto mientras el servidor del celular está abierto, sumada al grupo en cada dirección de la casa (mira cada 30 s si hay una nueva). Contesta solo a direcciones de la casa, a una pregunta bien formada (Zod, 512 bytes) y a 20 por segundo como mucho: `{ iridium: 'pc', v: 1, puerto, emparejando, nombre, prueba }`. El nombre, solo si muestra un código; `prueba` = HMAC-SHA256 del reto con la huella de la clave del celular emparejado (null sin celular). Sin celular y sin código no contesta.
@@ -192,6 +198,7 @@ movil/
 | Nada por terceros | Todo viaja por Tailscale, cifrado de punta a punta; los avisos también (ntfy en tu PC) |
 | Secretos fuera del código | La clave, en el Keystore del celular y como huella en la PC; la firma del APK, fuera del repo |
 | Lo que viaja por la Wi-Fi va cifrado | HTTPS con el certificado propio de la PC; la app solo le habla a la de su huella (la del QR o la de la primera vez) y la clave no sale hacia otra. Sin cifrar, solo hasta que la app se pone al día (D-308) |
+| Bajar la app con el QR no abre la API | La dirección del QR (`/app/<código>/…`) entrega solo el APK de Iridium, a la red de la casa, mientras el QR está a la vista (diez minutos); no lleva ni da ninguna clave, y todo lo demás sigue pidiendo la del celular (T-282, D-372) |
 | Buscar la PC no le da la clave a otro | La PC contesta solo una prueba (HMAC del reto con la huella); la app manda la clave solo a la que prueba tenerla. Sin celular, solo dice su nombre mientras muestra un código (D-307) |
 | Registros | Se anota emparejar, quitar, los rechazos y sus motivos, y lo que falló en la app (T-226: el motivo y el detalle técnico, con tope de tamaño y 30 por hora); nunca el texto de una respuesta o una idea |
 

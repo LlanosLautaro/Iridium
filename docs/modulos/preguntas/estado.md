@@ -59,6 +59,7 @@
   - [x] Mirar si se lee como una conversación (T-277, Q-515: se lee; falta su burbuja como la de la IA)
 - [x] El evaluador con su burbuja como la IA: su nombre arriba, lo que dice y sus comandos debajo, con la mascota (T-281, PR-I9)
   - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522, chico)
+- [ ] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

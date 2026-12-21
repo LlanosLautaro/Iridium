@@ -241,38 +241,58 @@ export async function deltaPublica(muestra: string, version: string): Promise<vo
  * APK con `android.json` en su versión del repo de instaladores. Para Mandar al celular desde otra PC.
  */
 export async function zetaParaElCelular(muestra: string, version: string): Promise<Buffer> {
+  return androidParaElCelular(muestra, version, { id: 'zeta', nombre: 'Zeta', paquete: 'ar.zeta.app' })
+}
+
+/**
+ * La app de Iridium del celular publicada en la Tienda (T-257): para bajarla con el QR en una PC que no la arma (T-282).
+ */
+export async function iridiumParaElCelular(muestra: string, version: string): Promise<Buffer> {
+  return androidParaElCelular(muestra, version, {
+    id: 'iridium',
+    nombre: 'Iridium',
+    paquete: 'ar.iridium.movil',
+  })
+}
+
+/** Una app solo de Android en el catálogo, junto a Alfa y Beta, con su APK y `android.json` en el repo de instaladores. */
+async function androidParaElCelular(
+  muestra: string,
+  version: string,
+  a: { id: string; nombre: string; paquete: string },
+): Promise<Buffer> {
   const ficha = {
     version: 2,
-    id: 'zeta',
-    nombre: 'Zeta',
+    id: a.id,
+    nombre: a.nombre,
     descripcion: 'Una lista de compras para el celular',
     capturas: [],
     instaladores: 'muestra/iridium-tienda-apps',
-    android: { paquete: 'ar.zeta.app' },
+    android: { paquete: a.paquete },
     ultima: { android: version },
     publica: 'otra',
     cambios: '',
     publicadaEl: '2026-12-15',
   }
   const catalogo = join(muestra, 'catalogo')
-  await mkdir(join(catalogo, 'apps', 'zeta'), { recursive: true })
-  await writeFile(join(catalogo, 'apps', 'zeta', 'ficha.json'), JSON.stringify(ficha))
+  await mkdir(join(catalogo, 'apps', a.id), { recursive: true })
+  await writeFile(join(catalogo, 'apps', a.id, 'ficha.json'), JSON.stringify(ficha))
   const { indice } = armarIndice(
     [FICHA_ALFA, FICHA_BETA, ficha].map((f) => ({ carpeta: f.id, texto: JSON.stringify(f) })),
     new Date(2026, 11, 15),
   )
   await writeFile(join(catalogo, 'catalogo.json'), JSON.stringify(indice))
-  const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', 'zeta')
+  const release = join(muestra, 'versiones', 'muestra', 'iridium-tienda-apps', a.id)
   await rm(release, { recursive: true, force: true })
   await mkdir(release, { recursive: true })
   const apk = Buffer.alloc(80 * 1024, version.length)
-  apk.write(`PK zeta ${version}`, 0)
-  const archivo = `Zeta-${version}.apk`
+  apk.write(`PK ${a.id} ${version}`, 0)
+  const archivo = `${a.nombre}-${version}.apk`
   await writeFile(join(release, archivo), apk)
   await writeFile(
     join(release, 'android.json'),
     JSON.stringify({
-      paquete: 'ar.zeta.app',
+      paquete: a.paquete,
       version,
       codigo: Number(version.replaceAll('.', '')),
       archivo,

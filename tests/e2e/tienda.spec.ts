@@ -15,6 +15,7 @@ import {
   catalogoConGit,
   deltaPublica,
   disenoDeGamma,
+  iridiumParaElCelular,
   zetaParaElCelular,
 } from '../muestras/tienda'
 
@@ -619,4 +620,58 @@ test('en otra PC: Mandar al celular una app de Android, verla en Apps y Dejar de
   await expect(ficha.getByRole('button', { name: 'Mandar al celular' })).toBeVisible()
   const despues = (await (await delCelular('/api/apps', conClave)).json()) as { apps: { nombre: string }[] }
   expect(despues.apps.some((a) => a.nombre === 'Zeta')).toBe(false)
+})
+
+test('en otra PC: bajar la app de Iridium a un celular sin la app, con el QR de su ficha (T-282)', async () => {
+  const PUERTO = 47394
+  const apk = await iridiumParaElCelular(muestra, '0.16.0')
+  const { win } = await abrir(true, { IRIDIUM_RED: 'falso', IRIDIUM_CELULAR_PUERTO: String(PUERTO) })
+  await irATienda(win)
+  const tienda = win.getByRole('region', { name: 'Tienda' })
+  await tienda.locator('.fila[data-app="iridium"]').click()
+  const ficha = win.getByRole('region', { name: 'Iridium en la Tienda' })
+  // La de Iridium no se manda (se pone al día por su lado): sin celular, se baja con un QR.
+  await expect(ficha.getByRole('button', { name: 'Mandar al celular' })).toHaveCount(0)
+  await ficha.getByRole('button', { name: 'Bajar la app con un QR' }).click()
+  // Esta PC no la arma: la baja de la Tienda, la comprueba y muestra el QR.
+  await expect(ficha.getByRole('img', { name: 'Código para bajar la app con el celular' })).toBeVisible({
+    timeout: 20_000,
+  })
+  await expect(ficha.getByText('Iridium 0.16.0 · 82 KB')).toBeVisible()
+  await expect(ficha.getByText(/^Vence en (9:5\d|10:00)$/)).toBeVisible()
+  const url = (await ficha.locator('.url-bajar').textContent()) ?? ''
+  expect(url).toMatch(
+    new RegExp(`^http://127\\.0\\.0\\.1:${PUERTO}/app/[0-9a-f]{16}/Iridium-0\\.16\\.0\\.apk$`),
+  )
+  await win.screenshot({ path: 'test-results/t282-tienda-qr.png' })
+  // El navegador del celular baja el APK publicado, entero.
+  const r = await fetch(url)
+  expect(r.status).toBe(200)
+  expect(Buffer.from(await r.arrayBuffer()).equals(apk)).toBe(true)
+  // Listo: el QR deja de servir.
+  await ficha.getByRole('button', { name: 'Listo' }).click()
+  await expect(ficha.getByRole('button', { name: 'Bajar la app con un QR' })).toBeVisible()
+  await expect(fetch(url)).rejects.toThrow()
+
+  // Con el QR a la vista, se empareja un celular: la ficha deja de ofrecerlo sin salir de ella.
+  await ficha.getByRole('button', { name: 'Bajar la app con un QR' }).click()
+  await expect(ficha.getByRole('img', { name: 'Código para bajar la app con el celular' })).toBeVisible()
+  const otra = (await ficha.locator('.url-bajar').textContent()) ?? ''
+  await win.keyboard.press('Control+,')
+  await win.getByRole('dialog').getByRole('button', { name: 'Celular' }).click()
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
+  const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
+  const emparejado = await fetch(`http://127.0.0.1:${PUERTO}/api/emparejar`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ codigo, nombre: 'Pixel de prueba' }),
+  })
+  expect(emparejado.status).toBe(200)
+  await expect(ajustes.getByText('Tu celular')).toBeVisible()
+  await expect(ajustes.getByRole('button', { name: 'Bajar la app con un QR' })).toHaveCount(0)
+  await ajustes.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ficha.getByRole('button', { name: 'Bajar la app con un QR' })).toHaveCount(0)
+  await expect(ficha.getByRole('img', { name: 'Código para bajar la app con el celular' })).toHaveCount(0)
+  expect((await fetch(otra)).status).toBe(410)
 })

@@ -342,6 +342,19 @@ export interface EventoCelular {
 }
 
 /** Lo que muestra Ajustes › Celular (`movil-emparejar-pc`, `movil-emparejado-pc`). */
+/**
+ * Bajar la app de Iridium a un celular que todavía no la tiene (T-282, D-372): un QR que abre en el navegador del
+ * celular una dirección de la PC que entrega solo ese APK, por la Wi-Fi de la casa, mientras está a la vista.
+ */
+export type OfertaAppCelular =
+  /**
+   * El QR a la vista hasta `vence`. `url`: la dirección que lleva (para escribirla si la cámara no lo lee); `version` y
+   * `bytes`: los del APK que baja.
+   */
+  | { tipo: 'ofreciendo'; url: string; version: string; bytes: number; vence: number; qr: boolean[][] }
+  /** No se pudo ofrecer: el motivo, para decirlo. */
+  | { tipo: 'no'; motivo: string }
+
 export type EstadoCelular =
   /** Mirando la red. */
   | { tipo: 'mirando' }

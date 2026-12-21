@@ -17,6 +17,7 @@ import {
   textoDeInstalando,
 } from '../../../compartido/tienda'
 import { usarEstado } from '../../estado'
+import { BajarLaApp } from '../../marco/ajustes/BajarLaApp'
 import { Cabecera } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -487,6 +488,9 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
   const [sacando, setSacando] = useState(false)
   // Mandada al celular después de abrir la ficha (undefined: lo que dice la ficha).
   const [mandadaAhora, setMandadaAhora] = useState<{ version: string } | null | undefined>(undefined)
+  // Si se empareja (o se quita) un celular con la ficha abierta, lo que se ofrece cambia sin salir de ella (T-282).
+  const [celularAhora, setCelularAhora] = useState<boolean | undefined>(undefined)
+  useEffect(() => window.iridium.alCambiarCelular((e) => setCelularAhora(e.tipo === 'emparejado')), [])
   const atras = useRef<HTMLButtonElement>(null)
   const leer = useCallback(() => {
     setFicha(null)
@@ -508,6 +512,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
   }, [])
   const f = ficha?.tipo === 'ok' ? ficha : null
   const mandada = mandadaAhora === undefined ? (f?.mandada ?? null) : mandadaAhora
+  const hayCelular = celularAhora ?? f?.celular ?? false
   const nombre = f?.nombre ?? app.nombre
   // Instalar: en qué va (sigue aunque cambies de sección) y, mientras la ficha está a la vista, sin aviso aparte.
   const paso = usarInstalar((s) => s.porApp[app.id])
@@ -582,7 +587,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   <MandarAlCelular
                     id={f.id}
                     mandada={mandada}
-                    celular={f.celular ?? false}
+                    celular={hayCelular}
                     principal={soloAndroid}
                     alCambiar={setMandadaAhora}
                     alError={setError}
@@ -713,6 +718,8 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
             }
             avisos={
               <>
+                {/* La app de Iridium del celular, sin un celular emparejado: se baja de esta PC con un QR (T-282). */}
+                {f?.deIridium && !hayCelular && <BajarLaApp />}
                 {(error ?? errorAbrir) && (
                   <p className="senal rojo" role="alert">
                     {error ?? errorAbrir}

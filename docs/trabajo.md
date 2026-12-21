@@ -1467,7 +1467,7 @@ Tu nota en Q-515: hoy el evaluador aparece en un recuadro único. Lo que quería
 Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q-522).
 
 ## T-282 — Bajar el APK de Iridium sin celular emparejado
-Estado: pendiente · Frente: Tienda · Fecha: 2026-12-16
+Estado: en curso (construido; espera tu prueba con un celular de verdad) · Frente: Tienda · Fecha: 2026-12-16
 Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.
 Elegido el 2026-12-21 en Q-524 (A, D-372): un código QR en la ficha de Iridium y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa.
 
@@ -1530,3 +1530,10 @@ Hecho el 2026-12-21 (D-371): las pantallas de Iridium se agrupan por lugar de la
 ## T-294 — Plugins con su parte de Node aparte
 Estado: pendiente · Frente: Plugins · Fecha: 2026-12-21 · Origen: Q-528
 D-373: un plugin con acceso completo corre su parte de fondo en un proceso aparte con Node, y su pantalla sigue dentro de Iridium; las dos se hablan por mensajes.
+
+## T-295 — Pedidos a Iridium desde otros proyectos
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
+
+## T-296 — Citar una pregunta en la conversación
+Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
+En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar», que la deja citada en la conversación del proyecto como los otros pedidos (D-196), para hablarla con la IA antes de avanzar.

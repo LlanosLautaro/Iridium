@@ -109,3 +109,47 @@ test('emparejar con el código, ver el celular en la PC y quitarlo', async () =>
   expect(despues.status).toBe(401)
   await app.close()
 })
+
+test('sin celular, bajar la app con un QR desde Ajustes › Celular (T-282)', async () => {
+  // Esta PC arma la app del celular: el APK está en los datos de Iridium, como lo deja `movil/armar-apk.mjs`.
+  const apk = Buffer.alloc(3 * 1024 * 1024, 9)
+  apk.write('PK', 0)
+  await mkdir(join(datos, 'celular-app'), { recursive: true })
+  await writeFile(join(datos, 'celular-app', 'Iridium-0.16.0.apk'), apk)
+  await writeFile(
+    join(datos, 'celular-app', 'version.json'),
+    JSON.stringify({
+      version: '0.16.0',
+      codigo: 1600,
+      bytes: apk.length,
+      sha256: 'b'.repeat(64),
+      archivo: 'Iridium-0.16.0.apk',
+    }),
+  )
+  const { app, win } = await abrir('falso')
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await expect(ajustes.getByText('Para un celular que todavía no tiene la app de Iridium.')).toBeVisible()
+  await ajustes.getByRole('button', { name: 'Bajar la app con un QR' }).click()
+  await expect(ajustes.getByRole('img', { name: 'Código para bajar la app con el celular' })).toBeVisible()
+  await expect(ajustes.getByText('Iridium 0.16.0 · 3 MB')).toBeVisible()
+  const url = (await ajustes.locator('.url-bajar').textContent()) ?? ''
+  await win.screenshot({ path: 'test-results/t282-ajustes-qr.png' })
+  const r = await fetch(url)
+  expect(r.status).toBe(200)
+  expect(r.headers.get('content-disposition')).toBe('attachment; filename="Iridium-0.16.0.apk"')
+  expect((await r.arrayBuffer()).byteLength).toBe(apk.length)
+  // Emparejar sigue a mano, en el mismo lugar.
+  await expect(ajustes.getByRole('button', { name: 'Emparejar un celular' })).toBeVisible()
+  // El foco no se perdió al desaparecer el botón: Escape cierra Ajustes, y el QR deja de servir.
+  await win.keyboard.press('Escape')
+  await expect(ajustes).toHaveCount(0)
+  await expect
+    .poll(() =>
+      fetch(url).then(
+        (x) => x.status,
+        () => 'cerrado',
+      ),
+    )
+    .not.toBe(200)
+  await app.close()
+})

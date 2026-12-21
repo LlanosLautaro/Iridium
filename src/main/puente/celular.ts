@@ -22,6 +22,7 @@ import type {
   FotoCelular,
   ImagenMaquetaCelular,
   LeidaCelular,
+  OfertaAppCelular,
   PcEncontrada,
   PedidoConversacion,
   PedidoError,
@@ -86,13 +87,21 @@ import {
   pruebaDeHuella,
 } from '../core/celular'
 import type { ApkDeProyecto, LectorApks } from '../infra/apk-proyectos'
-import type { ArchivoAppCelular } from '../infra/app-celular'
+import type { ApkEnLaPc, ArchivoAppCelular } from '../infra/app-celular'
 import type { ArchivoCelular, CelularGuardado } from '../infra/celular'
 import type { CertificadoPc } from '../infra/certificado-celular'
 import type { MandadaTienda } from '../infra/mandadas-tienda'
 import type { EstadoRed, RedLocal } from '../infra/red-local'
 import { type Busqueda, escucharBusquedas } from './busqueda'
 import { type AtiendeCelular, type ServidorCelular, servirCelular } from './servidor'
+
+/** Cuánto sirve el QR para bajar la app (T-282): lo que tarda en bajarla un celular que lo acaba de escanear, y más. */
+export const OFERTA_APP_MS = 10 * 60_000
+
+/** Lo que lleva el QR para bajar la app (T-282, D-372): una dirección del navegador, sin cifrar, con su código. */
+export function urlBajarApp(ip: string, puerto: number, codigo: string, version: string): string {
+  return `http://${ip}:${puerto}/app/${codigo}/Iridium-${version}.apk`
+}
 
 /** Cuánto se cree lo que se vio de la red antes de volver a mirarla. */
 const RED_VALE_MS = 30_000
@@ -150,6 +159,11 @@ export interface DependenciasCelular {
   archivo: ArchivoCelular
   /** El APK que la PC tiene para darle al celular (AN-I4); sin él, la app no se pone al día. */
   app?: ArchivoAppCelular
+  /**
+   * El APK de la app de Iridium para bajarlo con el QR a un celular que no la tiene (T-282, D-372): el de esta PC o, si
+   * no tiene, el de la Tienda ya bajado y comprobado; null si no hay. Sin esto, no se ofrece.
+   */
+  apkParaBajar?: () => Promise<ApkEnLaPc | null>
   /**
    * El último APK de un proyecto, por su carpeta (T-236): lo que Apps ofrece en el celular. Sin esto, Apps está vacía.
    */
@@ -312,6 +326,13 @@ export class Celular {
   /** La huella del certificado con el que escucha el servidor (T-208); null sin certificado. */
   private huellaCertificado: string | null = null
   private codigo: CodigoVigente | null = null
+  /** El QR para bajar la app a la vista (T-282): su código, hasta cuándo sirve y el APK que entrega. */
+  private oferta: {
+    codigo: string
+    vence: number
+    apk: ApkEnLaPc
+    reloj: ReturnType<typeof setTimeout>
+  } | null = null
   private vencimiento: ReturnType<typeof setTimeout> | null = null
   private guardado: CelularGuardado | null | undefined
   private red: { estado: EstadoRed; cuando: number } | null = null
@@ -494,7 +515,7 @@ export class Celular {
    * contestando «no emparejado» hasta cerrar Iridium.
    */
   private async cerrarSiNoHaceFalta(): Promise<void> {
-    if ((await this.leerGuardado()) || this.codigo || this.quitado) return
+    if ((await this.leerGuardado()) || this.codigo || this.quitado || this.oferta) return
     const servidor = this.servidor
     this.servidor = null
     await this.cerrarBusqueda()
@@ -526,6 +547,66 @@ export class Celular {
       },
       Math.max(0, this.codigo.vence - this.reloj()),
     )
+  }
+
+  /**
+   * Bajar la app con un QR (T-282, D-372): abre el servidor y muestra por diez minutos una dirección que entrega solo el
+   * APK de Iridium, a la red de la casa. Uno por vez: si ya había uno, lo reemplaza.
+   */
+  async ofrecerApp(): Promise<OfertaAppCelular> {
+    const red = await this.estadoRed(true)
+    const ip = red.tipo === 'conectada' ? red.direcciones[0] : undefined
+    if (!ip)
+      return {
+        tipo: 'no',
+        motivo:
+          'Esta PC no está en una red: conéctala a tu Wi-Fi o a tu router, y el celular a la misma Wi-Fi.',
+      }
+    let apk: ApkEnLaPc | null
+    try {
+      apk = (await this.d.apkParaBajar?.()) ?? null
+    } catch (e) {
+      return { tipo: 'no', motivo: `No se pudo traer la app: ${e instanceof Error ? e.message : String(e)}` }
+    }
+    if (!apk)
+      return {
+        tipo: 'no',
+        motivo: 'Esta PC no tiene la app del celular para dar, ni la encontró en la Tienda.',
+      }
+    this.borrarOferta()
+    if (!(await this.abrir())) {
+      await this.cerrarSiNoHaceFalta()
+      return { tipo: 'no', motivo: this.problema ?? 'No se pudo abrir el servidor del celular.' }
+    }
+    const codigo = Buffer.from(this.azar(8)).toString('hex')
+    const vence = this.reloj() + OFERTA_APP_MS
+    const reloj = setTimeout(() => {
+      this.oferta = null
+      void this.cerrarSiNoHaceFalta()
+    }, OFERTA_APP_MS)
+    reloj.unref?.()
+    this.oferta = { codigo, vence, apk, reloj }
+    this.d.registrar(`Celular: el QR para bajar Iridium ${apk.app.version}, por diez minutos`)
+    const url = urlBajarApp(ip, this.puerto(), codigo, apk.app.version)
+    return {
+      tipo: 'ofreciendo',
+      url,
+      version: apk.app.version,
+      bytes: apk.app.bytes,
+      vence,
+      qr: modulosQr(url),
+    }
+  }
+
+  /** Deja de ofrecer la app: el QR ya no sirve (y, si nada más lo usa, el servidor se cierra). */
+  async dejarDeOfrecer(): Promise<void> {
+    this.borrarOferta()
+    await this.cerrarSiNoHaceFalta()
+  }
+
+  private borrarOferta(): void {
+    if (this.oferta) clearTimeout(this.oferta.reloj)
+    this.oferta = null
   }
 
   /** Cancelar: borra el código. */
@@ -562,6 +643,7 @@ export class Celular {
   /** Al cerrar Iridium. */
   async cerrar(): Promise<void> {
     this.borrarCodigo()
+    this.borrarOferta()
     this.quitado = false
     await this.cerrarBusqueda()
     await this.servidor?.cerrar()
@@ -1013,6 +1095,10 @@ export class Celular {
         }
       },
       app: async () => (await this.d.app?.leer()) ?? null,
+      apkParaBajar: async (codigo) => {
+        const o = this.oferta
+        return o && o.codigo === codigo && this.reloj() < o.vence ? o.apk : null
+      },
       apps: async () => ({ apps: (await this.apps()).map((x) => x.app) }),
       avisos: (instalada) => this.avisos(instalada),
       apkDeProyecto: async (id) => (await this.apps(id)).find((x) => x.app.id === id) ?? null,

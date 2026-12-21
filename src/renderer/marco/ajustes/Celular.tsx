@@ -4,8 +4,10 @@
 import { useEffect, useState } from 'react'
 import type { EstadoCelular } from '../../../compartido/celular'
 import { Icono } from '../../ui/Icono'
+import { Qr } from '../../ui/Qr'
 import { cuandoFue } from '../../ui/tiempo'
 import { Ajuste } from './Ajuste'
+import { BajarLaApp } from './BajarLaApp'
 
 const api = () => window.iridium
 
@@ -13,24 +15,6 @@ const api = () => window.iridium
 function cuentaAtras(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-}
-
-function Qr({ modulos }: { modulos: boolean[][] }) {
-  const n = modulos.length
-  // Un camino por módulo oscuro, con el margen blanco de cuatro módulos que piden los lectores alrededor.
-  let d = ''
-  modulos.forEach((fila, y) => {
-    fila.forEach((oscuro, x) => {
-      if (oscuro) d += `M${x + 4} ${y + 4}h1v1h-1z`
-    })
-  })
-  return (
-    <span className="qr-celular" role="img" aria-label="Código para escanear con el celular">
-      <svg viewBox={`0 0 ${n + 8} ${n + 8}`} shapeRendering="crispEdges" aria-hidden="true">
-        <path d={d} fill="currentColor" />
-      </svg>
-    </span>
-  )
 }
 
 export function Celular() {
@@ -132,6 +116,7 @@ export function Celular() {
             <div className="cuerpo-recuadro">{estado.problema}</div>
           </div>
         )}
+        <BajarLaApp secundario />
       </Ajuste>
     )
 
@@ -139,7 +124,7 @@ export function Celular() {
     return (
       <Ajuste titulo="Emparejar un celular" detalle="Con la app de Iridium para Android">
         <div className="emparejando">
-          <Qr modulos={estado.qr} />
+          <Qr modulos={estado.qr} etiqueta="Código para escanear con el celular" />
           <div className="codigo-pc">
             <span className="letras" data-codigo={estado.codigo}>
               {`${estado.codigo.slice(0, 3)} ${estado.codigo.slice(3)}`}

@@ -6,7 +6,7 @@ import type { AgenteTrabajo } from './agentes'
 import type { AnchosConversacion } from './ancho-conversacion'
 import type { EntradaAbierta, LecturaBiblioteca } from './biblioteca'
 import type { Navegador, VistaCapacidades } from './capacidades'
-import type { EstadoCelular } from './celular'
+import type { EstadoCelular, OfertaAppCelular } from './celular'
 import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { EstadoDemo, ModoDemo } from './demo'
@@ -1759,6 +1759,8 @@ export const CANALES = {
   celularEmparejar: 'celular:emparejar',
   celularCancelar: 'celular:cancelar',
   celularQuitar: 'celular:quitar',
+  celularOfrecerApp: 'celular:ofrecer-app',
+  celularDejarDeOfrecer: 'celular:dejar-de-ofrecer',
   celularCambio: 'celular:cambio',
   cerrarAlTerminar: 'cerrar-al-terminar:leer',
   cerrarAlTerminarPoner: 'cerrar-al-terminar:poner',
@@ -1951,6 +1953,13 @@ export interface ApiIridium {
   cancelarEmparejar(): Promise<EstadoCelular>
   /** Quitar el celular: le corta el acceso al instante. */
   quitarCelular(): Promise<EstadoCelular>
+  /**
+   * Bajar la app de Iridium a un celular que no la tiene (T-282, D-372): muestra un QR por diez minutos que la baja de
+   * esta PC por la Wi-Fi de la casa. Si esta PC no la tiene, la baja antes de la Tienda (con su huella).
+   */
+  ofrecerAppCelular(): Promise<OfertaAppCelular>
+  /** Deja de ofrecerla: el QR ya no sirve. */
+  dejarDeOfrecerAppCelular(): Promise<void>
   alCambiarCelular(escuchar: (e: EstadoCelular) => void): () => void
   /** Cerrar cuando termine (T-186): si está armado, cuántas faltan y la cuenta antes de cerrar. */
   cerrarAlTerminar(): Promise<EstadoApagar>

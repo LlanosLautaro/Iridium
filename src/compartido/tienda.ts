@@ -78,6 +78,8 @@ export type FichaTiendaVista =
       celular?: boolean
       /** Su app de Android la arma un proyecto de esta PC: ya llega al celular por él, sin Mandar al celular. */
       deUnProyecto?: boolean
+      /** Es la app de Iridium del celular (T-282): sin celular emparejado, se baja con un QR. */
+      deIridium?: boolean
       /** La última versión que ofrece; null si no se pudo leer (con `motivoVersion`). */
       version: { numero: string; fecha?: string; tamano?: number } | null
       motivoVersion?: string

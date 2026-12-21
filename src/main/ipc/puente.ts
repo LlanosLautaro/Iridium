@@ -865,6 +865,23 @@ export function registrarPuente(s: Servicios): Puente {
     ? new Celular({
         archivo: archivoCelular(s.celular.archivo),
         app: archivoAppCelular(s.celular.app),
+        // Bajar la app con un QR (T-282, D-372): la que arma esta PC o, si no la arma, la de la Tienda, bajada y
+        // comprobada con su huella como al mandar una al celular (queda guardada para la próxima).
+        apkParaBajar: async () => {
+          const local = await archivoAppCelular(s.celular?.app ?? '').leer()
+          if (local) return local
+          const t = s.tienda
+          if (!t) return null
+          const c = await t.lector.catalogo()
+          const a = c.apps.find((x) => x.tipo === 'app' && paqueteDe(x.app) === PAQUETE_IRIDIUM)
+          if (a?.tipo !== 'app') return null
+          const r = await mandarAlCelular(paraMandar(t), a.app.id)
+          if (r.tipo !== 'ok') throw new Error(r.motivo)
+          const m = await t.mandadas.una(a.app.id)
+          if (!m) return null
+          const { version, codigo, bytes, sha256 } = m.mandada
+          return { app: { version, codigo, bytes, sha256 }, ruta: m.ruta }
+        },
         // El último APK de cada proyecto, para Apps en el celular (T-236); el mismo que lee la Tienda (T-252).
         apks,
         // Las apps de Android que mandaste desde la Tienda (D-338): Apps las muestra con las de tus proyectos.
@@ -944,6 +961,12 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.celularEmparejar, () => celular?.emparejar() ?? sinCelular())
   ipcMain.handle(CANALES.celularCancelar, () => celular?.cancelar() ?? sinCelular())
   ipcMain.handle(CANALES.celularQuitar, () => celular?.quitar() ?? sinCelular())
+  ipcMain.handle(
+    CANALES.celularOfrecerApp,
+    async () =>
+      (await celular?.ofrecerApp()) ?? { tipo: 'no', motivo: 'Esta Iridium no habla con el celular.' },
+  )
+  ipcMain.handle(CANALES.celularDejarDeOfrecer, () => celular?.dejarDeOfrecer())
 
   /**
    * La ventana solo puede nombrar un proyecto de la carpeta de proyectos (una carpeta hija que exista) o una de las
@@ -2588,6 +2611,7 @@ export function registrarPuente(s: Servicios): Puente {
         mandada?: { version: string }
         celular?: boolean
         deUnProyecto?: true
+        deIridium?: true
       } = {}
       if (await cuentaDuena(s.tienda.publicar)) extra.puedeSacar = true
       if (r.android) {
@@ -2597,6 +2621,7 @@ export function registrarPuente(s: Servicios): Puente {
         const tarjetas = lista.tipo === 'lista' ? lista.proyectos.filter((t) => !t.archivado) : []
         const locales = await Promise.all(tarjetas.map((t) => apks(t.ruta).catch(() => null)))
         // La app de Iridium del celular se pone al día por su lado (AN-I4): tampoco se manda.
+        if (paquete === PAQUETE_IRIDIUM) extra.deIridium = true
         if (paquete === PAQUETE_IRIDIUM || (paquete && locales.some((a) => a?.ficha.paquete === paquete)))
           extra.deUnProyecto = true
         const m = await s.tienda.mandadas.una(r.id)

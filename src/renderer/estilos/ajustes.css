@@ -398,12 +398,17 @@
 /* Ajustes › Celular (frente Android, maquetas movil-emparejar-pc y movil-emparejado-pc): el QR para escanear y, al
    lado, el código para escribir con su cuenta atrás y el nombre de la PC. El QR va oscuro sobre claro: así lo leen las
    cámaras. */
-.ajuste .emparejando {
+.ajuste .emparejando,
+.bajar-app:focus {
+  outline: none;
+}
+.bajar-app .emparejando {
   display: flex;
   gap: var(--esp-5);
   align-items: center;
 }
-.ajuste .qr-celular {
+.ajuste .qr-celular,
+.bajar-app .qr-celular {
   width: 152px;
   height: 152px;
   border-radius: var(--radio-bloque);
@@ -411,12 +416,14 @@
   color: var(--fondo);
   flex: none;
 }
-.ajuste .qr-celular svg {
+.ajuste .qr-celular svg,
+.bajar-app .qr-celular svg {
   width: 100%;
   height: 100%;
   display: block;
 }
-.ajuste .codigo-pc {
+.ajuste .codigo-pc,
+.bajar-app .codigo-pc {
   display: flex;
   flex-direction: column;
   gap: var(--esp-2);
@@ -427,12 +434,34 @@
   letter-spacing: 0.12em;
   color: var(--texto);
 }
-.ajuste .codigo-pc .nombre-pc {
+.ajuste .codigo-pc .nombre-pc,
+.bajar-app .codigo-pc .nombre-pc {
   display: block;
   white-space: nowrap;
   font-family: var(--mono);
   color: var(--texto-2);
   user-select: all;
+}
+/* Bajar la app con un QR (T-282): debajo de Emparejar y en la ficha de Iridium de la Tienda. La dirección es larga
+   y se corta donde haga falta. */
+.bajar-app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  align-items: flex-start;
+  align-self: stretch;
+  min-width: 0;
+}
+.bajar-app .emparejando {
+  align-items: flex-start;
+}
+.bajar-app .codigo-pc {
+  flex: 1;
+  min-width: 0;
+}
+.bajar-app .codigo-pc .url-bajar {
+  white-space: normal;
+  word-break: break-all;
 }
 .ajuste .fila-quitar {
   display: flex;
