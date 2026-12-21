@@ -1528,7 +1528,7 @@ Las secciones de Diseño › Pantallas mezclan lugar de la app con frente que la
 Hecho el 2026-12-21 (D-371): las pantallas de Iridium se agrupan por lugar de la app, con «Propuestas sin usar» aparte, y Diseño suma en todos tus proyectos la lista de secciones a la izquierda, plegar cada una y la marca «En la app» o «Propuesta» en cada miniatura.
 
 ## T-294 — Plugins con su parte de Node aparte
-Estado: pendiente · Frente: Plugins · Fecha: 2026-12-21 · Origen: Q-528
+Estado: en curso (diseñado; sigue PG-I4) · Frente: Plugins · Fecha: 2026-12-21 · Origen: Q-528
 D-373: un plugin con acceso completo corre su parte de fondo en un proceso aparte con Node, y su pantalla sigue dentro de Iridium; las dos se hablan por mensajes.
 
 ## T-295 — Pedidos a Iridium desde otros proyectos

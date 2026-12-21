@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-05; entra con Armar, como cada versión; 1.9.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-21, el diseño de la parte de fondo con Node (T-294, D-373; avance solo):** un plugin con acceso completo puede tener su `fondo.js`, que corre con Node entero en un proceso aparte y vive con su pantalla: arranca cuando el plugin se despierta y se corta cuando se duerme, se recarga, se apaga o se cierra Iridium, con los programas que lanzó. Se hablan por mensajes que pasan por Iridium. Si se cuelga (un latido que falta 10 s, un pedido sin respuesta en 30 s) o se cae, se corta y cuenta como falla del plugin: a las tres, se apaga solo con Pedir arreglo. Una parte de fondo que siga corriendo sin pantalla queda para cuando un plugin lo pida. Sigue PG-I4, la construcción, con «Sistema» de ejemplo (`diseno-tecnico.md` › La parte de fondo con Node).
 **2026-12-17, «Enlaces», el capturador de enlaces (T-283, D-365):** lo pediste en el chat. Es un plugin del propio Iridium con su vista propia: con su sección en pantalla, cada enlace que copias se anota arriba, sin repetir; se abren de a uno («Abrir el siguiente» o el de cada fila), se marcan vistos, se clasifican por proyecto y llevan una nota. Lo guardado queda en esta PC. Para eso los plugins suman dos permisos en su ficha: `portapapeles` (solo con su sección en pantalla, no montada y escondida) y `navegador` (abrir una dirección web). La prueba con la app abierta lo recorre entero y encontró dos cosas, ya arregladas: Enter no cerraba el campo del proyecto nuevo, y con la sección escondida (Iridium la deja montada) se seguía anotando. Tu prueba, Q-527.
 **Frente cerrado (2026-12-05, 1.9.0):** los plugins quedan en operación: botones, panel con las piezas de Iridium, la vista propia, avisos, acceso completo y carpetas simples, con el encierro probado. Llegan a tu Iridium con la próxima versión armada, y la lista de lo nuevo de esa versión lo cuenta. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins`.
 **2026-12-04, la vista propia probada (Q-392):** las cuatro cosas bien: la lista con sus íconos y el diseño de Iridium, los botones arriba, la confirmación con el cuadro de Iridium y los avisos por encima. Sigue el lanzamiento, que puede ir solo.
@@ -51,8 +52,8 @@
 - [x] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95; 1.9.0)
 - [x] «Enlaces»: anotar los enlaces que copias y revisarlos de a uno, con los permisos de portapapeles y navegador (T-283, D-365)
 - [x] Probar «Enlaces» con tu navegador (T-283, Q-527)
-- [ ] El diseño técnico de la parte de Node aparte: cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga (T-294, D-373, mediano, sola)
-- [ ] Construir la parte de Node aparte, con un plugin de ejemplo y sus pruebas (T-294, D-373, grande, sola)
+- [x] El diseño técnico de la parte de Node aparte: cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga (T-294, D-373, `diseno-tecnico.md` › La parte de fondo con Node)
+- [ ] PG-I4: construir la parte de Node aparte, con «Sistema» de ejemplo y sus pruebas (T-294, D-373, grande, sola)
 - [ ] Probar un plugin con su parte de Node (T-294, chico, depende; cuando la parte de Node esté construida)
 
 ## Cambios requeridos en documentos generales
@@ -61,6 +62,7 @@
 | `05-arquitectura.md` | Componentes, Puntos de extensión y Seguridad: el anfitrión de plugins y el sistema | D-257 | sí |
 | `05-arquitectura.md` | Seguridad y Puntos de extensión: el acceso completo, lo que se prende solo y las carpetas simples | D-262 | sí |
 | `02-definicion.md` | Glosario: plugin, prender y apagar, contrato, acceso completo | D-262 | sí |
+| `05-arquitectura.md` | Componentes, Seguridad y Puntos de extensión: la parte de fondo con Node | D-373 | sí |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
@@ -68,6 +70,7 @@
 | PG-I1 | Plugins de botones: la ficha y su control, el framework, de dónde vino cada plugin, Ajustes › Plugins con Prender, Apagar y la huella, los avisos de sumado, de nuevo y de pide más, la sección con los botones | hecha (D-265), aprobada (Q-389) |
 | PG-I2 | El código: el anfitrión con el sandbox, `$` con el acceso completo, las piezas con acciones por fila, las carpetas simples, despertar y dormir, las fallas y Pedir arreglo, la recarga, los avisos de un plugin y «Pruebas» | hecha (D-266), aprobada (Q-390) |
 | PG-I3 | La vista propia: `"vista": "propia"`, la página en un `webview` de la sección con `__iridium.css`, la adopción en el anfitrión, `$.confirmar` y `$.abrir`, la guía y el control | hecha (D-268), aprobada (Q-392) |
+| PG-I4 | La parte de fondo con Node: `fondo` en la ficha, el arranque de fondo, los mensajes con la pantalla, el latido, el corte con el árbol, las fallas, la guía y «Sistema» de ejemplo | pendiente (`diseno-tecnico.md` › La parte de fondo con Node) |
 
 ## Log de iteraciones
 - **PG-I1 (2026-12-04, avance solo):** `compartido/plugins.ts` (la ficha, contrato 1, con zod; la huella; `pideMas`; `origenPlugin`; `decidir`, `prender` y `apagar`), `infra/plugins.ts` (las fichas, lo que dice git de cada carpeta y `plugins.json`), `app/plugins.ts` (encontrar, prender, apagar y el plan de un botón con la ficha aprobada), la vigía de `.iridium/plugins/`, los canales del puente, la sección `plugin:<carpeta>` en la barra y la vista, `PanelPlugin.tsx`, `PluginsProyecto.tsx` en Ajustes › Este proyecto, los avisos en `Avisos.tsx`, la regla `plugins` del control y «Los plugins» con `referencias/plugins.md` en el framework. Pruebas: `tests/plugins.test.ts` (24, con repositorios de verdad) y `tests/e2e/pg1-plugins.spec.ts` (3). Criterios de UX verificados con la app abierta: PG-H1 (las cinco casillas), PG-H3 (el botón en la consola, la falla la dice la fila) y PG-H6 (Apagar saca la sección al instante; Prender la trae). Lo de PG-H2, H4, H5 y H7 es de PG-I2. Fuera de lo pedido: nada.
@@ -112,4 +115,5 @@
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Plugins` y a la Ruta de este archivo.
+PG-I4: construir la parte de fondo con Node como dice `diseno-tecnico.md` › La parte de fondo con Node, con «Sistema» de ejemplo y sus pruebas (T-294).
+**Leer antes:** `diseno-tecnico.md` › La parte de fondo con Node, › Despertar, pedir y dormir y › Fallas; `src/main/plugins/anfitrion.ts` y `pagina.ts`.
