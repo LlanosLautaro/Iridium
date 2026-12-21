@@ -1467,8 +1467,9 @@ Estado: pendiente · Frente: Tienda · Fecha: 2026-12-16
 Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.
 
 ## T-283 — Capturador de enlaces como plugin de Iridium
-Estado: en curso · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
+Estado: hecho · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
 Un plugin «Enlaces» del proyecto: mientras su sección está a la vista, cada enlace que copiás al portapapeles se anota en una lista, sin miniatura, para revisarlos de a uno, marcarlos vistos y clasificarlos por proyecto. Para eso los plugins suman dos permisos en su ficha: "portapapeles" (leer lo copiado solo mientras se ve su sección) y "navegador" (abrir una dirección web con $.abrir).
+Hecho el 2026-12-21: lo probaste con tu navegador (Q-527): anota sin repetir, suena, clasifica por proyecto y abre de a uno.
 
 ## T-284 — El avance solo reconoce el plan real de Claude
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-17 · Origen: D-366
@@ -1515,3 +1516,7 @@ Hecho el 2026-12-19: con el chat angosto (la ventana a 1024), Nueva queda solo c
 Estado: nueva · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290
 Evaluada el 2026-12-19: chica, del frente Plugins (los avisos de plugins sumados). Juntar en un aviso los que llegan a la vez, con la lista y Ver. Aprobarla ya es decidir que vale; si la apruebas, va sola.
 Ronda de UX 5: cuando llegan varios plugins a la vez (abrir Iridium con datos nuevos, o un proyecto que trae varios), van tres avisos «sumó el plugin…» apilados que tapan media pantalla hasta que se van solos. Podrían ir en uno solo («3 plugins nuevos», con la lista y Ver). Es raro en el uso diario: se decide si vale.
+
+## T-293 — Que las secciones de Diseño se entiendan
+Estado: pendiente · Frente: Diseño · Fecha: 2026-12-21 · Origen: R-214
+Las secciones de Diseño › Pantallas mezclan lugar de la app con frente que las propuso, y 118 maquetas en una tira larga no se recorren. Qué se arregla lo eliges en Q-532.

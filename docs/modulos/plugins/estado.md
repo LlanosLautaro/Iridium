@@ -50,7 +50,7 @@
 - [x] Probar la vista propia con un plugin de verdad (T-95, Q-392)
 - [x] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95; 1.9.0)
 - [x] «Enlaces»: anotar los enlaces que copias y revisarlos de a uno, con los permisos de portapapeles y navegador (T-283, D-365)
-- [ ] Probar «Enlaces» con tu navegador (T-283, Q-527, chico)
+- [x] Probar «Enlaces» con tu navegador (T-283, Q-527)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-19
+**Última actualización:** 2026-12-21
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -32,7 +32,7 @@
 | Compartir (`modulos/compartir/estado.md`) | sección | en operación (con el hito 10; CO-I11, tu Iridium instalado, probada en Q-306) | hecho |
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
-| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261, D-363: construida y comprobada por otra IA, tu prueba en Q-525) | hecho |
+| Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261, D-363: construida y comprobada por otra IA, tu prueba en Q-525; que las secciones de Pantallas se entiendan, T-293, R-214: eliges en Q-532) | hecho |
 | Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
@@ -41,12 +41,12 @@
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
-| Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, se miran en Q-531) | hecho |
+| Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
 | En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493) | hecho |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho) | hecho |
-| Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365: tu prueba en Q-527) | hecho |
+| Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, construidas en DE-I4 y comprobadas por el evaluador; tu mirada en Q-526) | hecho |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: lo público de escritorio hecho (Hacer pública desde lo que arma esta PC, Instalar y Actualizar en otra PC; comprobado por otra IA, tu prueba con tu cuenta en Q-512); Mandar al celular hecho y comprobado por otra IA; las versiones nuevas suben solas (D-339); la sección Android, probada en Q-485; tu app del celular, pública (T-257, Q-503) | en curso |
@@ -56,10 +56,10 @@
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
+**2026-12-21, tus dos pruebas y tu comentario sobre Diseño:** Enlaces anduvo entero (Q-527) y el avance de noche volvió a juntar su copia y a tomar lo que esperaba (Q-531): T-283, T-285 y T-286 quedan hechas. Tu R-214 (las secciones de Diseño no se entienden) tiene propuesta: ordenar el índice por lugar de la app, una lista de secciones a la izquierda en Diseño, o las dos; eliges en Q-532 (T-293).
 **2026-12-19, cuatro ideas evaluadas** (revisión del avance solo): la mascota del evaluador (T-287, espera que elijas), menos movimiento con el ajuste de Windows (T-288), el catálogo vivo en Biblioteca (T-289) y juntar los avisos de plugins (T-292). Las tres últimas van solas si las apruebas en Ideas.
 **2026-12-19, el título de la conversación con el chat angosto** (avance solo, T-291): con la ventana chica (el chat en 300 px), Nueva va solo con su «+» y el título gana ese lugar: de «Mira…» pasa a «Mirar sin toca…». Al pasar el mouse dice que es Nueva. Con el chat de siempre no cambia. Se ve con la próxima versión; nada para probar a mano.
 **2026-12-19, la ronda de UX al cerrar Mascotas** (avance solo, T-290): 49 capturas de toda la app a dos tamaños. Lo nuevo encaja (la mascota, las Guías, los plugins). Arreglé lo que no: con el chat angosto, «Proceso» se partía en dos renglones; en Ajustes › Guías, Tu primer proyecto queda como su maqueta, con Cambiar al lado del modelo y los dos botones en una fila; y el documento de UX suma Guías y ya no dice que la Bandeja muestra el informe del evaluador. Quedó una idea para ti: juntar los avisos de varios plugins (T-292). Se ve con la próxima versión; nada para probar a mano.
-**2026-12-19, Mascotas cerrado** (avance solo, 1.15.0): el repaso de calidad encontró que un dibujo de la IA con miles de grupos anidados rompía la lista de mascotas y las pestañas; ahora no se muestra y dice por qué. Lo demás anduvo: doce mascotas tuyas en Ajustes abren en medio segundo, con teclado y buen contraste. Sigue la ronda de UX (T-290), sola.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -107,16 +107,6 @@
   - [ ] Mira dos o tres guías: los textos se entienden y te dicen para qué es cada sección
   - [ ] El globo no te tapa lo que explica (en Diseño, con muchas maquetas, puede quedar encima de una)
   - [ ] En una sección vacía la fila dice los pasos de la guía completa, pero se ve un solo globo: te parece bien así
-- **Q-527 — Probá «Enlaces», el capturador de enlaces**
-  Tipo: prueba · Frente: Plugins
-  Contexto: T-283, D-365: en la barra de Iridium hay una sección nueva, Enlaces (el ícono de compartir, abajo de todo). Va con la próxima versión de Iridium (abajo a la izquierda, Actualizar). La prueba automática ya comprobó con la app abierta que anota, no repite, clasifica, abre de a uno y no anota escondida ni en pausa (`tests/e2e/t283-enlaces.spec.ts`); falta tu uso real con tu navegador.
-  - [ ] Abre Enlaces en Iridium y copia tres o cuatro enlaces en el navegador (Ctrl+C en la barra o «Copiar enlace»): se anotan solos, sin repetir
-  - [ ] Cada enlace nuevo suena con un «tic» que sube; uno repetido, con un «toc» grave, y se anotan casi al copiar aunque Iridium quede tapado por el navegador
-  - [ ] Clasifica uno en Iridium y otro en otro proyecto con «Otro proyecto…»: los filtros de arriba los separan
-  - [ ] «Abrir el siguiente» abre el más viejo en tu navegador y lo marca visto
-  - [ ] Cambia a otra sección, copia algo y vuelve: eso no se anotó
-  - [ ] Te sirve así para revisar enlaces de a uno (si falta algo, anótalo en la nota de esta casilla)
-  - [ ] En el filtro de proyectos de Enlaces hay tres grupos nuevos que propuso la IA (diseño para Iridium, arquitectura de casas y lo de tu segundo cerebro): los que no te cierren, cámbialos en su fila
 - **Q-528 — ¿Un plugin con acceso completo tiene todo lo de Iridium sin pedir cada permiso, o corre directo con Node?**
   Tipo: decisión
   Decide: Cuánta libertad tiene un plugin tuyo. Ahora, porque cada plugin nuevo que necesite algo de la PC obliga a sumar otro permiso a Iridium.
@@ -125,13 +115,15 @@
   A) Acceso completo incluye todo lo que ofrece `$` (portapapeles, navegador y lo que venga), sin campos aparte (recomendada: Saca la traba que notaste, por poco trabajo y sin riesgo de que un plugin trabe la app) — Cambio chico. Un plugin tuyo con acceso completo pide una sola cosa; sigue sin Node, y lo que `$` no ofrezca hay que sumarlo a Iridium
   B) Acceso completo da Node directo: el código del plugin corre en un proceso aparte con require, fs y lo demás — Un frente mediano. El plugin puede hacer cualquier cosa sin esperar a Iridium; un error suyo puede colgar su proceso, y la parte que dibuja sigue separada
   C) Dejarlo como está — Cada capacidad nueva es un permiso nuevo en la ficha; más ordenado, más lento para hacer plugins
-- **Q-531 — Mirá si Moon vuelve a avanzar solo de noche**
-  Tipo: prueba · Frente: Frentes
-  Contexto: T-285 y T-286: Moon no avanzó porque una copia del avance para Celular quedó sin juntar (el chat de Moon hizo lo mismo a la vez) y eso dejaba afuera a Tauri; ahora el avance junta solo esa copia. Y el aviso de los tamaños usa el período de tu plan (D-368). Va con la próxima versión de Iridium (abajo a la izquierda, Actualizar). Detalle en `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños.
-  - [ ] A la mañana siguiente, el aviso de lo que avanzó solo cuenta «Juntar la copia de Celular con el proyecto» en Moon, y en Moon › Git ya no queda la copia de Celular
-  - [ ] Esa misma noche o la siguiente, Moon toma «La ventana nueva» de Tauri
-  - [ ] Ajustes › Capacidades › Avance solo ya no muestra el aviso «Los tamaños no coinciden con lo gastado»
+- **Q-532 — ¿Cómo se ordenan las pantallas en Diseño para que las secciones se entiendan?**
+  Tipo: decisión · Frente: Diseño
+  Decide: Tu R-214: en Diseño › Pantallas hay 118 maquetas en 27 secciones en una sola tira larga, y las secciones mezclan dónde está la pantalla en la app («Inicio», «Un proyecto») con qué frente la propuso («Mascotas (propuesta)»); «Inicio» guarda Skills, Ideas y Ajustes, y «(propuesta)» sigue en pantallas que ya están en la app. Se elige qué arreglo, el índice de este proyecto, la sección Diseño o los dos.
+  Contexto: Las secciones salen de la columna Sección de `diseno/README.md` › Pantallas; la sección Diseño las muestra en orden, con un título chico y su número (`src/renderer/secciones/proyecto/diseno/Diseno.tsx`). La captura, en `revision/R-214.png`.
+  Opciones:
+  A) Las dos cosas: ordenar el índice por lugar de la app y sumar a Diseño una lista de secciones a la izquierda (recomendada: el índice ordenado ayuda poco si igual hay que bajar 118 miniaturas) — Reagrupo las maquetas por dónde están en la app (Inicio, Un proyecto, La conversación, Ajustes, Celular, Guías…), con las opciones que no se eligieron aparte en «Propuestas sin usar». Y Diseño suma a la izquierda la lista de secciones con su número: tocás una y salta ahí, se pliegan, y cada miniatura dice «En la app» o «Propuesta». Sirve en todos tus proyectos. Mediano.
+  B) Solo ordenar el índice de Iridium — Reagrupo las secciones por lugar de la app y saco «(propuesta)» de lo que ya está en la app. Chico, se ve enseguida, pero sigue siendo una tira larga y en los otros proyectos no cambia nada.
+  C) Solo la lista de secciones en Diseño — Diseño gana el índice a la izquierda, plegar y la marca «En la app», para todos los proyectos; las secciones de Iridium quedan mezcladas como hoy.
 
 ## Próximo paso
-Mirar al evaluador con su burbuja como la de la IA (Q-522, Preguntas, T-281); lo que sigue en los frentes lo toma el avance solo.
-**Leer antes:** `modulos/preguntas/estado.md` › Próximo paso. Te esperan, solo con lo tuyo: mirar si Moon vuelve a avanzar solo de noche (Q-531), probar Enlaces, el capturador de enlaces (Q-527), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una) y cuánta libertad tiene un plugin (Q-528).
+Elegir cómo se ordenan las pantallas de Diseño (Q-532, Diseño, T-293) y hacerlo; lo que sigue en los frentes lo toma el avance solo.
+**Leer antes:** `modulos/diseno/estado.md` › Ruta; `diseno/README.md` › Pantallas. Te esperan, solo con lo tuyo: cómo se ordenan las pantallas de Diseño (Q-532), el evaluador con su burbuja (Q-522), las guías de cada sección (Q-526), elegir entre tres opciones en Diseño (Q-525), hacer pública tu primera app de escritorio y bajarla desde otra PC (Q-512), mandar al celular una app de Android tuya (Q-514, cuando hagas pública una), cómo se baja el APK sin la app (Q-524) y cuánta libertad tiene un plugin (Q-528).

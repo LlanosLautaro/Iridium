@@ -52,6 +52,7 @@ Frente activado el 2026-11-07 (D-102), adelante de Capacidades y del paso 8 de O
 - [x] Proponer cómo elegir entre opciones creativas lado a lado, como impeccable, con su maqueta (T-261)
 - [x] Construir elegir entre tres opciones lado a lado: Otras tres, Más como esta y Mezclar dos (DI-I5, D-363)
 - [ ] Probar elegir entre tres opciones con una pantalla tuya (T-261, Q-525, chico)
+- [ ] Que las secciones de Pantallas se entiendan: ordenarlas, una lista a la izquierda o las dos (T-293, Q-532, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
