@@ -967,9 +967,10 @@ Pedido del usuario en la Revisión: en Frentes, mostrar en la fila de cada frent
 Hecho el 2026-12-03 (avance solo): la ruedita verde en la fila, con «Una IA trabaja en este frente» al pasar el mouse y para el lector de pantalla. El frente de cada IA: el de su copia en paralelo, el del paso del avance solo, o, en el chat del proyecto, el del último documento de un frente (`docs/modulos/<frente>/`) que abrió; se va al terminar.
 
 ## T-182 — Una tienda pública para las apps de Iridium
-Estado: pendiente · Idea: usuario · Frente: Tienda · Fecha: 2026-12-04
+Estado: hecho · Idea: usuario · Frente: Tienda · Fecha: 2026-12-04
 Evaluada el 2026-12-04: tiene sentido como un frente nuevo, cerca de Compartir: un repo público común donde cada proyecto publica su app (con su ficha, capturas y la versión para bajar) y una sección para verlas e instalarlas. Grande; antes necesita que elijas qué se publica (la app armada, el proyecto entero o también plugins), dónde vive el repo y quién puede subir, y cómo se cuida que no salga nada privado (D-082).
 Aprobada el 2026-12-04 en la pasada por las ideas que pediste (D-272). Abre el frente Tienda, que empieza por una propuesta con opciones para lo que tenés que elegir.
+Hecho el 2026-12-21: la Tienda está en tu Iridium y en la de otras PC; hiciste pública tu primera app, la instalaste y la pusiste al día desde otra PC (Q-512). Lo que queda del frente es bajar el APK de Iridium sin la app (T-282).
 
 ## T-183 — Que la IA de cada proyecto corra el control
 Estado: hecho · Idea: usuario · Fecha: 2026-12-04 · Tamaño: mediano, sola
@@ -1134,10 +1135,11 @@ El usuario (Q-429): al pegar un enlace, la idea pasa a «para revisar» (Idea: e
 Hecho el 2026-12-06: al anotar un enlace en el campo de arriba, Iridium trae la vista previa del sitio y su renglón muestra la imagen, el título y la descripción; un clic sigue abriendo el enlace. Se prueba en Q-438, con las casillas que faltaban de Q-429.
 
 ## T-216 — Guías de cada sección desde Ajustes
-Estado: en curso · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
+Estado: hecho · Frente: Demo · Fecha: 2026-12-06 · Origen: Q-424
 El usuario (Q-424) propuso una mini sección de guía en Ajustes que lance la demo de cada sección. Faltan guías de: Revisión (F8), Diseño, Novedades, Scripts, el botón Ejecutar, la Biblioteca, el framework (qué es una Q-n, un frente, el avance solo) y Ajustes. Opinión de la IA: va bien — un solo lugar, cada guía corta y por separado, la de primer uso sigue igual. Se diseña después de la demo en vivo (DE-I1).
 Decidido el 2026-12-16 (Q-521, D-364): las ocho guías como en `modulos/demo/ux.md` › Las guías de cada sección, en una pestaña Ajustes › Guías con la demo arriba.
 Construidas el 2026-12-17 (DE-I4, comprobadas por el evaluador en `evidencia/DE-I4.md`); espera tu mirada en Q-526.
+Hecho el 2026-12-21: las ocho guías de Ajustes › Guías se entienden, el globo no tapa lo que explica y una sola burbuja en las secciones vacías te pareció bien (Q-526).
 
 ## T-217 — Los ajustes de la Revisión a las maquetas de la demo
 Estado: hecho · Frente: Demo · Fecha: 2026-12-06 · Origen: R-163
@@ -1237,10 +1239,11 @@ Construido el 2026-12-10 (AN-I5, D-333): la pestaña Apps del celular, con el AP
 Hecho el 2026-12-11: probado con un proyecto tuyo (Q-483): instalar, abrir y actualizar encima desde Apps del celular.
 
 ## T-237 — Tienda: publicar en privado o en público
-Estado: en curso · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
+Estado: hecho · Idea: IA · Frente: Tienda · Fecha: 2026-12-08 · Origen: T-236
 Evaluada el 2026-12-08: elegir privado o público al publicar; lo público suma que la Tienda acepte apps de celular y un repo público solo con los instaladores. Mediano, del frente Tienda; no va directo: depende de Q-466 y de T-236, crear el repo público es tuyo (sale a internet) y pide tu prueba.
 Lo privado quedó resuelto con T-236 (D-333). El 2026-12-10 pediste que otra PC vea solo lo público y siempre la última versión de instaladores, sin código: dónde viven esos instaladores es Q-484.
 Elegido el 2026-12-11 en Q-484 (A, D-335): un repo público solo de instaladores, con la última versión de escritorio o Android. En la ruta de Tienda.
+Hecho el 2026-12-21: hiciste pública tu primera app de escritorio, la instalaste y la pusiste al día desde otra PC (Q-512), y mandaste una app de Android tuya al celular desde la Tienda de otra PC (Q-514).
 Diseñado el 2026-12-11 (D-338): `modulos/tienda/diseno-tecnico.md` › Lo público; la construcción va sola, y las versiones nuevas suben solas con el repaso (Q-489, D-339).
 Construida el 2026-12-13 la parte de Android (con T-257): `modulos/tienda/estado.md` › En qué estamos ahora. Falta la de escritorio, que va sola.
 Segunda parte de la idea T-236. Al publicar una app, elegir entre privado (solo tu PC y tu celular por la Wi-Fi de la casa, que es lo de T-236) y público (el catálogo de la Tienda de hoy). Para lo público suma dos cosas: que la Tienda acepte apps de celular (hoy son solo de escritorio) y un repo público que tenga solo los instaladores, para apps cuyo código es privado (las versiones de un repo privado no se pueden bajar sin sesión). Después de Q-466 y de T-236; mediano, pide tu prueba.
@@ -1353,9 +1356,10 @@ Tu idea en Q-490: las maquetas y versiones que no se usan van solas a una papele
 Hecho el 2026-12-15: lo que Diseño saca queda un mes en «Papelera · N», de donde se recupera (D-343), y las versiones y direcciones sin abrir en 30 días llegan solas (D-353).
 
 ## T-261 — Elegir entre opciones creativas en Diseño
-Estado: en curso · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
+Estado: hecho · Frente: Diseño · Fecha: 2026-12-13 · Origen: Q-490
 Tu idea en Q-490: mejorar las muestras de opciones (versiones de una maqueta, direcciones) para elegir entre varias propuestas distintas lado a lado, como hace impeccable.
 Decidido el 2026-12-16 (Q-520, D-363): tres opciones de una pantalla, con Otras tres, Más como esta y Mezclar dos; las direcciones siguen de a una y sin perillas.
+Hecho el 2026-12-21: en una maqueta agrandada, Tres opciones trae tres de verdad distintas con su apuesta, y mirarlas lado a lado con Más como esta o Mezclar dos te ayudó a elegir (Q-525).
 
 ## T-262 — El evaluador aparte antes de tu Bandeja
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-13 · Origen: D-341
@@ -1465,6 +1469,7 @@ Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q
 ## T-282 — Bajar el APK de Iridium sin celular emparejado
 Estado: pendiente · Frente: Tienda · Fecha: 2026-12-16
 Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.
+Elegido el 2026-12-21 en Q-524 (A, D-372): un código QR en la ficha de Iridium y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa.
 
 ## T-283 — Capturador de enlaces como plugin de Iridium
 Estado: hecho · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
@@ -1518,5 +1523,10 @@ Evaluada el 2026-12-19: chica, del frente Plugins (los avisos de plugins sumados
 Ronda de UX 5: cuando llegan varios plugins a la vez (abrir Iridium con datos nuevos, o un proyecto que trae varios), van tres avisos «sumó el plugin…» apilados que tapan media pantalla hasta que se van solos. Podrían ir en uno solo («3 plugins nuevos», con la lista y Ver). Es raro en el uso diario: se decide si vale.
 
 ## T-293 — Que las secciones de Diseño se entiendan
-Estado: pendiente · Frente: Diseño · Fecha: 2026-12-21 · Origen: R-214
+Estado: hecho · Frente: Diseño · Fecha: 2026-12-21 · Origen: R-214
 Las secciones de Diseño › Pantallas mezclan lugar de la app con frente que las propuso, y 118 maquetas en una tira larga no se recorren. Qué se arregla lo eliges en Q-532.
+Hecho el 2026-12-21 (D-371): las pantallas de Iridium se agrupan por lugar de la app, con «Propuestas sin usar» aparte, y Diseño suma en todos tus proyectos la lista de secciones a la izquierda, plegar cada una y la marca «En la app» o «Propuesta» en cada miniatura.
+
+## T-294 — Plugins con su parte de Node aparte
+Estado: pendiente · Frente: Plugins · Fecha: 2026-12-21 · Origen: Q-528
+D-373: un plugin con acceso completo corre su parte de fondo en un proceso aparte con Node, y su pantalla sigue dentro de Iridium; las dos se hablan por mensajes.

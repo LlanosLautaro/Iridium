@@ -1,7 +1,7 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-15
+**Última actualización:** 2026-12-21
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
 **Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/instaladores-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
@@ -91,10 +91,11 @@
 - [x] Hacer pública la app del celular de Iridium con tu cuenta y verla desde otra PC (T-257, Q-503)
 - [x] Lo público de escritorio: subir el instalador desde la carpeta de versiones de esta PC a la misma ficha 2, e Instalar y Actualizar en otra PC desde el repo de instaladores (T-237, D-338)
 - [x] Mandar al celular una app de Android de la Tienda: la PC la baja, comprueba su huella y la ofrece en Apps, con sus versiones nuevas; Dejar de mandar (T-237, D-338)
-- [ ] Probar Mandar al celular con tu celular de verdad (T-237, Q-514, chico, depende; cuando hagas pública una app de Android que no sea la de Iridium: la del celular de Iridium se pone al día sola y no se manda)
+- [x] Probar Mandar al celular con tu celular de verdad (T-237, Q-514)
 - [x] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339)
-- [ ] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512, chico)
-- [ ] Bajar el APK de Iridium a un celular que todavía no tiene la app: hoy solo está Mandar al celular, que pide emparejar (T-282, Q-524, chico, depende)
+- [x] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512)
+- [ ] Bajar el APK de Iridium a un celular que todavía no tiene la app: un QR en la ficha de Iridium y en Ajustes › Celular que lo baja de la PC por la Wi-Fi de la casa (T-282, D-372, mediano, sola)
+- [ ] Probar el QR con un celular sin la app de Iridium (T-282, chico, depende; cuando el QR esté construido)
 
 
 ## Cambios requeridos en documentos generales

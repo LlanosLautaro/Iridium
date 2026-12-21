@@ -196,6 +196,48 @@ function pixel(img: ReturnType<Page['locator']>) {
   })
 }
 
+test('las secciones (T-293): la lista a la izquierda salta y despliega, el título pliega y se recuerda, y cada miniatura dice si está en la app', async () => {
+  const { app, win } = await abrir()
+  const diseno = await entrarADiseno(win, 'Alfa')
+  const lista = diseno.getByRole('navigation', { name: 'Secciones de Pantallas' })
+  await expect(lista.getByRole('button')).toHaveText(['Notas2', 'Cuenta2'])
+  await expect(lista.locator('.pestana.elegida')).toHaveText('Notas2')
+  // La marca de cada miniatura: «En la app» la que tiene fecha, «Propuesta» las demás.
+  await expect(diseno.locator('.di-mini[data-archivo="pantallas/lista.html"] .di-que')).toHaveText(
+    'En la app',
+  )
+  await expect(diseno.locator('.di-mini[data-archivo="pantallas/nota.html"] .di-que')).toHaveText('Propuesta')
+  await win.screenshot({ path: 'test-results/t293-secciones.png' })
+
+  // El título pliega: sus miniaturas se van y el teclado salta a las que se ven.
+  const notas = diseno.locator('.di-grupo', { has: win.locator('.di-grupo-t', { hasText: 'Notas' }) })
+  await notas.getByRole('button', { name: /Notas/ }).click({ timeout: 5000 })
+  await expect(notas.getByRole('button', { name: /Notas/ })).toHaveAttribute('aria-expanded', 'false')
+  await expect(notas.locator('.di-mini')).toHaveCount(0)
+  await expect(diseno.locator('.di-mini').and(win.locator('[tabindex="0"]'))).toHaveAttribute(
+    'data-archivo',
+    'pantallas/ajustes.html',
+  )
+  await win.screenshot({ path: 'test-results/t293-plegada.png' })
+
+  // Se recuerda al volver a la sección.
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Revisión' })
+    .click({ timeout: 5000 })
+  await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button', { name: 'Diseño' })
+    .click({ timeout: 5000 })
+  await expect(notas.locator('.di-mini')).toHaveCount(0)
+
+  // Tocar una sección plegada en la lista la despliega.
+  await lista.getByRole('button', { name: /Notas/ }).click({ timeout: 5000 })
+  await expect(notas.locator('.di-mini')).toHaveCount(2)
+  await win.screenshot({ path: 'test-results/t293-desplegada.png' })
+  await app.close()
+})
+
 test('la grande: se usa, un enlace lleva a otra maqueta, las flechas y Esc; nada sale a la red (DS-4, DS-12)', async () => {
   const { app, win } = await abrir()
   const diseno = await entrarADiseno(win, 'Alfa')

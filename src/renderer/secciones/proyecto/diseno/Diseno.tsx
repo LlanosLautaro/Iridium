@@ -17,6 +17,7 @@ import { useEsperaPedido } from './esperaPedido'
 import { Grande } from './Grande'
 import { MaquetasVivas, Miniatura } from './Miniatura'
 import { MenuPapelera, nombreEnLista } from './Papelera'
+import { ListaSecciones, usePlegadas, useSeccionALaVista } from './Secciones'
 import { Sistema } from './Sistema'
 import { Versiones } from './Versiones'
 
@@ -107,6 +108,10 @@ export function Diseno({ ruta }: { ruta: string }) {
   const [pidiendoDir, setPidiendoDir] = useState<ReadonlySet<string> | null>(null)
   const [avisoDir, setAvisoDir] = useState<{ texto: string; error: boolean } | null>(null)
   const [eligiendo, setEligiendo] = useState(false)
+  // Las secciones (T-293): plegadas, la que se mira y saltar a una desde la lista.
+  const { plegadas, alternar, desplegar } = usePlegadas(ruta)
+  const [lienzo, setLienzo] = useState<HTMLDivElement | null>(null)
+  const grupoEl = useRef(new Map<string, HTMLElement>())
 
   const leer = useCallback(() => {
     void window.iridium.abrirDiseno(ruta).then(
@@ -390,7 +395,11 @@ export function Diseno({ ruta }: { ruta: string }) {
   // En el lienzo, las flechas pasan de una miniatura a otra (Enter agranda: es un botón); Inicio y Fin, a la primera y
   // la última. Tab entra a la última que tuvo el foco y sale del lienzo: no recorre las cuarenta (paso 8).
   const lado = Boolean(dir && baseDir && modo === 'lado')
-  const claves = enLienzo.flatMap((m) => (lado ? [m.archivo, `${m.archivo}${DE_DIRECCION}`] : [m.archivo]))
+  const desplegadas =
+    vista?.tipo === 'diseno'
+      ? vista.grupos.filter((g) => !plegadas.has(g.seccion)).flatMap((g) => g.maquetas)
+      : []
+  const claves = desplegadas.flatMap((m) => (lado ? [m.archivo, `${m.archivo}${DE_DIRECCION}`] : [m.archivo]))
   const conTab = activa && claves.includes(activa) ? activa : (claves[0] ?? null)
   const alTeclado = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
@@ -409,6 +418,17 @@ export function Diseno({ ruta }: { ruta: string }) {
   const alFoco = (e: FocusEvent<HTMLDivElement>) => {
     const clave = (e.target as HTMLElement).dataset.clave
     if (clave) setActiva(clave)
+  }
+
+  const grupos = vista?.tipo === 'diseno' ? vista.grupos : []
+  const aLaVista = useSeccionALaVista(
+    lienzo,
+    grupoEl.current,
+    `${grupos.map((g) => g.seccion).join('|')}#${[...plegadas].join('|')}`,
+  )
+  const irASeccion = (seccion: string) => {
+    desplegar(seccion)
+    requestAnimationFrame(() => grupoEl.current.get(seccion)?.scrollIntoView({ block: 'start' }))
   }
 
   const paraQuedarme = deLienzo(quedarme?.maqueta ?? null)
@@ -651,63 +671,93 @@ export function Diseno({ ruta }: { ruta: string }) {
         <ConfirmarElegir direccion={dir} elegir={elegirDir} cerrar={() => setEligiendo(false)} />
       )}
       {vista?.tipo === 'diseno' && pestana === 'pantallas' && (
-        // biome-ignore lint/a11y/noStaticElementInteractions: las flechas mueven el foco entre los botones de adentro.
-        <div className="di-lienzo" onKeyDown={alTeclado} onFocus={alFoco}>
-          {vista.grupos.length === 0 && !vista.problemaIndice && (
-            <p className="cab-vacia">
-              Todavía no hay pantallas en el índice. Aparecen acá cuando la IA las guarda.
-            </p>
+        <div className={grupos.length > 1 ? 'di-pantallas con-secciones' : 'di-pantallas'}>
+          {grupos.length > 1 && (
+            <ListaSecciones
+              grupos={grupos.map((g) => ({ seccion: g.seccion, cuenta: g.maquetas.length }))}
+              plegadas={plegadas}
+              aLaVista={aLaVista}
+              ir={irASeccion}
+            />
           )}
-          {vista.grupos.map((g) => (
-            <section key={g.seccion} className="di-grupo" aria-label={`${g.seccion}: ${g.maquetas.length}`}>
-              <h3 className="di-grupo-t">
-                {g.seccion} <span className="n">{g.maquetas.length}</span>
-              </h3>
-              <div className="di-fila">
-                {g.maquetas.map((m) => {
-                  const boton = (clave: string) => (b: HTMLButtonElement | null) => {
-                    if (b) botones.current.set(clave, b)
-                    else botones.current.delete(clave)
-                  }
-                  if (dir && baseDir && lado)
-                    return (
-                      <div key={m.archivo} className="di-par">
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: las flechas mueven el foco entre los botones de adentro. */}
+          <div ref={setLienzo} className="di-lienzo" onKeyDown={alTeclado} onFocus={alFoco}>
+            {vista.grupos.length === 0 && !vista.problemaIndice && (
+              <p className="cab-vacia">
+                Todavía no hay pantallas en el índice. Aparecen acá cuando la IA las guarda.
+              </p>
+            )}
+            {vista.grupos.map((g) => (
+              <section
+                key={g.seccion}
+                ref={(el) => {
+                  if (el) grupoEl.current.set(g.seccion, el)
+                  else grupoEl.current.delete(g.seccion)
+                }}
+                className="di-grupo"
+                aria-label={`${g.seccion}: ${g.maquetas.length}`}
+              >
+                <h3 className="di-grupo-t">
+                  <button
+                    type="button"
+                    className={plegadas.has(g.seccion) ? 'di-plegar plegada' : 'di-plegar'}
+                    aria-expanded={!plegadas.has(g.seccion)}
+                    title={plegadas.has(g.seccion) ? 'Desplegar' : 'Plegar'}
+                    onClick={() => alternar(g.seccion)}
+                  >
+                    <Icono nombre="chev" />
+                    {g.seccion} <span className="n">{g.maquetas.length}</span>
+                  </button>
+                </h3>
+                {!plegadas.has(g.seccion) && (
+                  <div className="di-fila">
+                    {g.maquetas.map((m) => {
+                      const boton = (clave: string) => (b: HTMLButtonElement | null) => {
+                        if (b) botones.current.set(clave, b)
+                        else botones.current.delete(clave)
+                      }
+                      if (dir && baseDir && lado)
+                        return (
+                          <div key={m.archivo} className="di-par">
+                            <Miniatura
+                              base={vista.base}
+                              maqueta={{ ...m, nombre: `${m.nombre} · hoy` }}
+                              ancho={ANCHOS[tamano]}
+                              agrandar={() => agrandar(m.archivo, true)}
+                              boton={boton(m.archivo)}
+                              clave={m.archivo}
+                              enTab={conTab === m.archivo}
+                            />
+                            <Miniatura
+                              base={baseDir}
+                              maqueta={{ ...conDir(m), nombre: `${m.nombre} · ${nombreDe(dir)}` }}
+                              ancho={ANCHOS[tamano]}
+                              agrandar={() => agrandar(m.archivo)}
+                              boton={boton(`${m.archivo}${DE_DIRECCION}`)}
+                              clave={`${m.archivo}${DE_DIRECCION}`}
+                              enTab={conTab === `${m.archivo}${DE_DIRECCION}`}
+                            />
+                          </div>
+                        )
+                      return (
                         <Miniatura
-                          base={vista.base}
-                          maqueta={{ ...m, nombre: `${m.nombre} · hoy` }}
+                          key={m.archivo}
+                          base={conDireccion && baseDir ? baseDir : vista.base}
+                          maqueta={conDireccion ? conDir(m) : m}
                           ancho={ANCHOS[tamano]}
-                          agrandar={() => agrandar(m.archivo, true)}
+                          agrandar={() => agrandar(m.archivo)}
                           boton={boton(m.archivo)}
                           clave={m.archivo}
                           enTab={conTab === m.archivo}
+                          marca
                         />
-                        <Miniatura
-                          base={baseDir}
-                          maqueta={{ ...conDir(m), nombre: `${m.nombre} · ${nombreDe(dir)}` }}
-                          ancho={ANCHOS[tamano]}
-                          agrandar={() => agrandar(m.archivo)}
-                          boton={boton(`${m.archivo}${DE_DIRECCION}`)}
-                          clave={`${m.archivo}${DE_DIRECCION}`}
-                          enTab={conTab === `${m.archivo}${DE_DIRECCION}`}
-                        />
-                      </div>
-                    )
-                  return (
-                    <Miniatura
-                      key={m.archivo}
-                      base={conDireccion && baseDir ? baseDir : vista.base}
-                      maqueta={conDireccion ? conDir(m) : m}
-                      ancho={ANCHOS[tamano]}
-                      agrandar={() => agrandar(m.archivo)}
-                      boton={boton(m.archivo)}
-                      clave={m.archivo}
-                      enTab={conTab === m.archivo}
-                    />
-                  )
-                })}
-              </div>
-            </section>
-          ))}
+                      )
+                    })}
+                  </div>
+                )}
+              </section>
+            ))}
+          </div>
         </div>
       )}
       {vista?.tipo === 'diseno' && pestana === 'sistema' && (

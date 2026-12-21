@@ -1,7 +1,7 @@
 # Estado del módulo: Demo
 
 **Tipo:** sección (la primera vez que se abre Iridium)
-**Última actualización:** 2026-12-17
+**Última actualización:** 2026-12-21
 **Nivel de protección:** hereda P2
 **Toca:** `src/renderer/marco/demo/` · `src/main/app/demo.ts` · `src/main/core/demo.ts` · `src/main/infra/demo.ts` · `src/main/motor/grabado.ts` · `src/main/motor/demo-falsa.ts` · `src/compartido/demo.ts` · `src/compartido/demo-pedidos.ts` · `src/compartido/guias.ts` · `src/renderer/marco/ajustes/Guias.tsx` · `tests/demo.test.ts` · `tests/e2e/de1-demo.spec.ts` · `tests/e2e/de2-demo.spec.ts` · `tests/e2e/de3-demo.spec.ts` · `tests/e2e/de4-guias.spec.ts`
 
@@ -74,7 +74,7 @@
 - [x] La UX de las guías de cada sección desde Ajustes, con sus maquetas: Revisión, Diseño, Novedades, Scripts, Ejecutar, la Biblioteca, el framework y Ajustes (T-216)
 - [x] Mirar las guías y elegir dónde van: una pestaña Guías en Ajustes (T-216, Q-521 A, D-364)
 - [x] Construir las guías de cada sección y la pestaña Ajustes › Guías, con la demo arriba (T-216, D-364, DE-I4)
-- [ ] Mirar las guías: los textos, dónde queda el globo y las secciones vacías (T-216, Q-526, chico)
+- [x] Mirar las guías: los textos, dónde queda el globo y las secciones vacías (T-216, Q-526)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

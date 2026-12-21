@@ -510,3 +510,66 @@
 .di-letra.di-hueco {
   visibility: hidden;
 }
+
+/* Las secciones de Pantallas (T-293, D-371): la lista a la izquierda (la pieza Pestañas, vertical), el título que
+   pliega y la marca de cada miniatura. */
+.di-pantallas {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.di-pantallas > .di-lienzo {
+  min-width: 0;
+}
+.di-secciones {
+  flex: none;
+  width: var(--ancho-arbol);
+  overflow-y: auto;
+  padding: var(--esp-3) var(--esp-2) var(--esp-3) var(--esp-4);
+  border-right: 1px solid var(--borde);
+}
+.di-seccion-n {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.di-secciones .n {
+  font: var(--estilo-codigo);
+  color: var(--texto-3);
+}
+.di-plegar {
+  display: inline-flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.di-plegar:hover {
+  color: var(--texto);
+}
+.di-plegar .ic {
+  align-self: center;
+  width: 12px;
+  height: 12px;
+  color: var(--texto-3);
+  transform: rotate(90deg);
+  transition: transform var(--dur-hover);
+}
+.di-plegar.plegada .ic {
+  transform: none;
+}
+.di-que {
+  margin-top: calc(-1 * var(--esp-1));
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.di-que.en-app {
+  color: var(--texto-2);
+}

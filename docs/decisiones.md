@@ -290,6 +290,9 @@
 | D-368 | 2026-12-19 | Frentes | 10 | Los tamaños se miden en el período de Pro y el aviso solo dice lo que gasta de más | vigente |
 | D-369 | 2026-12-19 | Biblioteca | 10 | El diseño de Iridium va en dos tandas: primero las guías, después el catálogo | vigente |
 | D-370 | 2026-12-19 | Biblioteca | PL-I11 | Una entrada de la biblioteca lleva sus archivos al lado, en la carpeta con su nombre | vigente |
+| D-371 | 2026-12-21 | Diseño | Diseño, después de DI-I5 | Las pantallas de Diseño se ordenan por lugar de la app y Diseño suma una lista de secciones a la izquierda | vigente |
+| D-372 | 2026-12-21 | Tienda | 10 | Un celular sin la app de Iridium la baja de la PC con un código QR, por la Wi-Fi de la casa | vigente |
+| D-373 | 2026-12-21 | Plugins | 10 | Un plugin con acceso completo corre su parte de Node aparte, y su pantalla sigue en Iridium | vigente |
 
 ---
 
@@ -6435,3 +6438,63 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Se copian tal cual, sin traducir; el índice sigue con una línea por tema; y llegan igual a Claude y a Codex por el conector.
 
 **Consecuencias:** El índice de la biblioteca (› Cómo se suma una entrada) lo explica; `core/biblioteca.ts` y su control, `app/biblioteca.ts` y el conector lo leen, con sus pruebas. Ningún proyecto tiene que hacer nada: sin novedad.
+
+## D-371 — Las pantallas de Diseño se ordenan por lugar de la app y Diseño suma una lista de secciones a la izquierda
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Diseño
+- **Hito o paso:** Diseño, después de DI-I5
+- **Estado:** vigente
+
+**Contexto:** R-214: en Diseño › Pantallas había 102 maquetas en 27 secciones en una sola tira, y las secciones mezclaban dónde está la pantalla en la app con qué frente la propuso («(propuesta)» seguía en pantallas ya construidas). Se preguntó en Q-532.
+
+**Opciones consideradas:**
+1. A) Las dos cosas: ordenar el índice de Iridium y sumar a Diseño la lista de secciones (elegida)
+2. B) Solo ordenar el índice de Iridium: chico, pero sigue siendo una tira larga y no ayuda a otros proyectos
+3. C) Solo la lista en Diseño: sirve a todos, pero las secciones de Iridium seguían mezcladas
+
+**Decisión:** El índice de Iridium (`docs/diseno/README.md`) agrupa las maquetas por lugar de la app (Proyectos, Ideas, Skills y Biblioteca, Tienda, Bandeja, Mapa y Frentes, Diseño, Revisión, Docs y Archivos, Git y Scripts, La conversación, Ajustes, Guías y la demo, Toda la app, El celular) y las opciones que no se eligieron van a «Propuestas sin usar». Las pantallas ya construidas que no tenían fecha en «En la app» llevan 2026-12-21 00:00 (el día en que se revisó, no el día en que se pasaron). En todos los proyectos, Diseño › Pantallas muestra a la izquierda la lista de secciones con su cuenta (tocar una salta ahí y la despliega; la elegida es la que se está mirando), cada título pliega su sección y cada miniatura dice «En la app» o «Propuesta». Con una sola sección no hay lista. Lo plegado se recuerda mientras Iridium está abierto, no en disco.
+
+**Motivo:** Lo eligió el usuario en Q-532: el índice ordenado ayuda poco si igual hay que bajar todas las miniaturas, y la lista sirve en todos sus proyectos.
+
+**Consecuencias:** La columna Sección de cada proyecto es lo que se ve en la lista: conviene nombrarla por lugar de la app, no por frente (lo dice el framework en `referencias/06-ui.md` › Maquetas si se repite el problema). Si se pide recordar lo plegado al cerrar Iridium, va a un archivo de los datos de Iridium (`05-arquitectura.md` › Datos del Centro).
+
+## D-372 — Un celular sin la app de Iridium la baja de la PC con un código QR, por la Wi-Fi de la casa
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Tienda
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-282: para emparejar el celular hace falta la app de Iridium, y la Tienda solo ofrece Mandar al celular, que pide un celular emparejado. Se preguntó en Q-524.
+
+**Opciones consideradas:**
+1. A) Un QR en la ficha de Iridium de la Tienda y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa (elegida): local, sirve justo antes de emparejar y no depende del repo de instaladores; hay que sumar una dirección de la PC que entregue el APK a un celular no emparejado, solo en la red de la casa
+2. B) Un QR o un enlace al APK público de GitHub: lo más rápido, pero depende de internet y el enlace cambia con cada versión
+3. C) Un botón «Guardar el APK» en una carpeta de la PC: simple, pero con más pasos a mano
+
+**Decisión:** La ficha de Iridium en la Tienda y Ajustes › Celular muestran un código QR. Escaneado con la cámara del celular, baja el último APK de la app del celular desde la PC, por la Wi-Fi de la casa, sin pasar por internet. La PC suma una dirección que entrega solo ese APK, sin emparejar, y solo a las direcciones de la red local.
+
+**Motivo:** Lo eligió el usuario en Q-524: es local, como prefiere, y sirve justo antes de emparejar.
+
+**Consecuencias:** La PC escucha una dirección más sin emparejar: entrega un solo archivo, de solo lectura, a la red local; va en `05-arquitectura.md` › Seguridad. Si el APK cambia de lugar, el QR sigue sirviendo porque apunta a la PC.
+
+## D-373 — Un plugin con acceso completo corre su parte de Node aparte, y su pantalla sigue en Iridium
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Plugins
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-528: cada plugin que necesita algo de la PC (el portapapeles y el navegador en «Enlaces», D-365) obliga a sumar otro permiso a Iridium. Hoy todo plugin corre aislado, sin Node, y lo pide con `$` (D-262).
+
+**Opciones consideradas:**
+1. A) Acceso completo incluye todo lo que ofrece `$`, sin campos aparte: chico, pero lo que `$` no ofrezca hay que sumarlo a Iridium
+2. B) Acceso completo da Node directo, en un proceso aparte (elegida): el plugin hace cualquier cosa sin esperar a Iridium; un error suyo cuelga su proceso, no la app
+3. C) Dejarlo como está: más ordenado, más lento para hacer plugins
+
+**Decisión:** Un plugin con acceso completo se parte en dos: su pantalla (el panel o la vista propia) sigue dentro de Iridium, aislada como hoy, y su parte de fondo corre en un proceso aparte con Node entero (require, fs, red, lo que necesite). Las dos se hablan por mensajes. Los plugins sin acceso completo siguen como están, solo con `$`.
+
+**Motivo:** Lo eligió el usuario en Q-528, y confirmó la idea: el plugin separa su frente (lo que se ve en Iridium) de su parte de fondo, que corre aparte.
+
+**Consecuencias:** Un frente mediano en Plugins: el diseño técnico (cómo se arranca y se corta el proceso, cómo se hablan las dos partes, qué pasa si se cuelga) y después construirlo con un plugin de ejemplo. «Enlaces» puede pasar a usar Node en vez de los permisos de portapapeles y navegador. Cambia `05-arquitectura.md` › Puntos de extensión y Seguridad, y `referencias/plugins.md` del framework.

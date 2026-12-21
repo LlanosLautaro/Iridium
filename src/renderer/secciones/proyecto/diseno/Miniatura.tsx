@@ -24,6 +24,7 @@ export function Miniatura({
   boton,
   clave,
   enTab = true,
+  marca = false,
 }: {
   base: string
   maqueta: MaquetaVista
@@ -34,6 +35,8 @@ export function Miniatura({
   /** En el lienzo: cómo la conoce el lienzo y si es la que recibe el Tab (las demás, con las flechas). */
   clave?: string
   enTab?: boolean
+  /** En el lienzo (T-293): si dice «En la app» o «Propuesta» debajo del nombre. */
+  marca?: boolean
 }) {
   const marco = useRef<HTMLDivElement>(null)
   const vivas = useContext(MaquetasVivas)
@@ -86,7 +89,9 @@ export function Miniatura({
   const n = maqueta.versiones.length
   const versiones = n === 0 ? null : n === 1 ? '1 opción' : `${n} opciones`
   const cambio = maqueta.cambiada || maqueta.versiones.some((v) => v.cambiada)
-  const etiqueta = `${maqueta.nombre}${versiones ? `, ${versiones}` : ''}${cambio ? ' (cambió)' : ''}${maqueta.rota ? `: ${maqueta.rota}` : ''}`
+  const enApp = maqueta.enLaApp !== null
+  const queEs = !marca ? null : enApp ? 'En la app' : 'Propuesta'
+  const etiqueta = `${maqueta.nombre}${queEs ? `, ${queEs.toLowerCase()}` : ''}${versiones ? `, ${versiones}` : ''}${cambio ? ' (cambió)' : ''}${maqueta.rota ? `: ${maqueta.rota}` : ''}`
   return (
     <button
       ref={boton}
@@ -130,6 +135,20 @@ export function Miniatura({
         {versiones && <span className="di-nversiones">{versiones}</span>}
         {cambio && <span className="di-punto" aria-hidden="true" />}
       </span>
+      {queEs && (
+        <span
+          className={enApp ? 'di-que en-app' : 'di-que'}
+          title={
+            enApp
+              ? maqueta.pendiente
+                ? `Pasada a la app el ${maqueta.enLaApp}; cambió después`
+                : `Pasada a la app el ${maqueta.enLaApp}`
+              : 'Todavía no está en la app'
+          }
+        >
+          {queEs}
+        </span>
+      )}
     </button>
   )
 }

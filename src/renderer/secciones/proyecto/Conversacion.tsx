@@ -88,6 +88,7 @@ import { ColaDeMensajes } from './Cola'
 import { idOpcion, LineaEscondido, ListaComandos, useCapacidades, useListaComandos } from './Comandos'
 import { duracionDelTramo, ultimoCuando } from './duracion-tramo'
 import { tocarEnlace } from './enlaces'
+import { fondoCorto } from './fondo'
 import { AvisoCopia, mismaCarpeta, SelectorParalelo, useCopias } from './Paralelo'
 import { Captura } from './Revision'
 import { UsarDesdeConversacion } from './VistaMascota'
@@ -1202,9 +1203,10 @@ function Hilo({
           className={mascota ? 'ahora esperando linea-mascota' : 'ahora esperando'}
           role="status"
           data-espera-fondo
+          title={ficha.fondo.join('\n\n')}
         >
           {mascota ? <Mascota mascota={mascota} animacion="consola" /> : <Icono nombre="sync" gira />}
-          Esperando lo que dejó de fondo · {ficha.fondo.join(' · ')}
+          Esperando lo que dejó de fondo · {fondoCorto(ficha.fondo)}
         </div>
       )}
       {mascota && !trabajando && !(ficha?.fondo && ficha.fondo.length > 0) && (

@@ -1,7 +1,7 @@
 # Estado del módulo: Plugins
 
 **Tipo:** sección (el sistema de plugins de cada proyecto)
-**Última actualización:** 2026-12-17
+**Última actualización:** 2026-12-21
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
 **Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `.iridium/plugins/enlaces/` · `tests/plugin-enlaces.test.ts` · `tests/e2e/t283-enlaces.spec.ts`
 
@@ -51,6 +51,9 @@
 - [x] Lanzar el frente: subir la versión, cerrarlo y anotarlo en Novedades (T-95; 1.9.0)
 - [x] «Enlaces»: anotar los enlaces que copias y revisarlos de a uno, con los permisos de portapapeles y navegador (T-283, D-365)
 - [x] Probar «Enlaces» con tu navegador (T-283, Q-527)
+- [ ] El diseño técnico de la parte de Node aparte: cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga (T-294, D-373, mediano, sola)
+- [ ] Construir la parte de Node aparte, con un plugin de ejemplo y sus pruebas (T-294, D-373, grande, sola)
+- [ ] Probar un plugin con su parte de Node (T-294, chico, depende; cuando la parte de Node esté construida)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
