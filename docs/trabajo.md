@@ -1540,3 +1540,7 @@ Hecho el 2026-12-21: la IA de cualquier proyecto le deja a Iridium un pedido con
 ## T-296 — Citar una pregunta en la conversación
 Estado: en curso (hecho; espera Q-534) · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
 En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar», que la deja citada en la conversación del proyecto como los otros pedidos (D-196), para hablarla con la IA antes de avanzar.
+
+## T-297 — Los enlaces, una sección propia de Iridium
+Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
+Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium para todos los proyectos: cada enlace con un resumen de mediana intensidad y etiquetas más precisas, asignado a uno o varios proyectos, que la IA de cualquier proyecto puede consultar con el conector. Los que se borran no se pierden: quedan en un historial (descartado o absorbido, con el porqué), y si un enlace vuelve a aparecer, se avisa. La propuesta, en `modulos/enlaces/propuesta.md`.
