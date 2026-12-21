@@ -1,7 +1,7 @@
 # Estado del módulo: Preguntas
 
 **Tipo:** sección (la tarjeta de una pregunta en la Bandeja y en el celular, y cómo la escribe la IA; R-188)
-**Última actualización:** 2026-12-15
+**Última actualización:** 2026-12-21
 **Nivel de protección:** hereda P2
 **Toca:** `recursos/plugins/iridium/skills/iridium/` · `movil/src/pantallas/Pregunta.tsx` · `src/main/app/celular.ts` · `src/main/core/visor/preguntas.ts` · `src/main/core/citas.ts` · `src/main/core/citado.ts` · `src/main/app/pendientes.ts` · `src/main/app/vista-de-sitio.ts` · `src/main/core/control/preguntas.ts` · `src/main/core/anotar.ts` · `src/renderer/secciones/pendientes/` · `src/main/core/comprobado.ts`
 
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-21, citar una pregunta** (T-296, R-216, avance solo): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`, 5 de 6); si se entiende, en Q-534.
+
 **2026-12-15, el evaluador habla en el chat** (T-277, D-358; PR-I8, hecha en un avance solo): cuando la IA le pasa los criterios al evaluador, en la conversación aparece «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo primero que dijo, su respuesta (✓ y ✕ por criterio), sus pasos plegados y cuánto tardó y gastó; mientras trabaja, la ruedita con su último paso. Iridium lo reconoce porque su pedido empieza con «Sos el evaluador» (lo dice `referencias/evaluador.md`). Los demás subagentes siguen como antes. Lo comprobó otra IA (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
 
 **2026-12-15, la maqueta del evaluador en el chat** (T-277, D-358, avance solo): `diseno/pantallas/conversacion-evaluador.html`. El evaluador es un tercer participante: ni a la derecha con fondo (tú) ni suelto (la IA), sino a la izquierda, con su línea alrededor y «Evaluador de Claude» arriba, con lo que tardó y gastó. Dice qué va a hacer, sus pasos van plegados («Usó 14 herramientas») y su respuesta trae los criterios con ✓ y ✕; si falla uno, la IA lo arregla y el evaluador vuelve, con la ruedita mientras trabaja. Al lado, la Bandeja con la prueba que queda: solo tus casillas. Sigue pasarlo a la app.
@@ -59,7 +61,8 @@
   - [x] Mirar si se lee como una conversación (T-277, Q-515: se lee; falta su burbuja como la de la IA)
 - [x] El evaluador con su burbuja como la IA: su nombre arriba, lo que dice y sus comandos debajo, con la mascota (T-281, PR-I9)
   - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522, chico)
-- [ ] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216, chico, sola)
+- [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
+  - [ ] Mirar si se entiende «Citar» (T-296, Q-534, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -166,11 +169,19 @@
 - **Pruebas:** `t277-evaluador-chat.test.ts` (lo que dice entre pasos, en vivo y en HTML; otro subagente no lo guarda) y `pa-subagentes.spec.ts`. `pnpm test` (2466; dos de Git fallaron por tiempo con todo a la vez y pasan solas), `pnpm typecheck` y `pnpm lint` limpios.
 - La versión no sube: no cierra un frente.
 
+### T-296 — Citar una pregunta de la Bandeja en la conversación (2026-12-21, avance solo)
+- **De dónde:** tu R-216: querías hablar de Q-53 con la IA antes de avanzar, y la Bandeja no tenía cómo.
+- **Criterios:** 1) en la Bandeja de un proyecto, cada pregunta tiene «Citar» en su cabecera; 2) al tocarlo, la pregunta queda citada arriba del campo de la conversación del proyecto («Pregunta» y su título), sin enviarse; 3) citarla otra vez no la repite y otra pregunta se suma; 4) al enviar, sale con lo escrito, se ve en el hilo como una ficha corta y el campo queda sin citas; 5) una respondida sin procesar también se cita; 6) se entiende qué hace el botón *(tu ojo)*.
+- **Hecho:** `compartido/citas.ts` › `citaPregunta` (clave `pregunta:Q-n`, tipo «Pregunta», el título; a una respondida le suma dónde está su respuesta) y el botón en la cabecera de `Pendiente.tsx`, a la derecha (al lado del frente si lo tiene).
+- **Lo comprobó otra IA** (`evidencia/T-296.md`): 5 de 6; el 6 en Q-534.
+- **Pruebas:** `core-citas.test.ts` y de punta a punta `i3-pendientes.spec.ts`, con `test-results/t296-citar-pregunta.png`. `pnpm typecheck` y `pnpm lint` limpios; `pnpm test` (2533) con fallas por tiempo con todo a la vez, que pasan solas.
+- La versión no sube: no cierra un frente.
+
 ## Calidad (paso 8, 2026-12-14)
 - **Pruebas:** `pnpm test` con 2376 pruebas, todas bien (siete que fallaron por tiempo con el armado corriendo a la vez pasaron solas); `pnpm typecheck` y `pnpm lint` limpios; de punta a punta, `t262-comprobado.spec.ts` con lo nuevo de R-208 y R-209.
 - **Lo probado por el usuario:** Q-494 (lo comprobado en la Bandeja), Q-496 (en el celular) y Q-507 (lo que se aprueba); lo demás, por el evaluador (Q-476, Q-481, Q-482).
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Esperar Q-522 (el evaluador con su burbuja como la de la IA): si anda, T-281 y PR-I9 pasan a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
-**Leer antes:** `respuestas/Q-522.md` y este archivo › PR-I9.
+Esperar Q-522 y Q-534 («Citar» en la Bandeja: si se entiende, T-296 pasa a `hecho` y se cierra R-216). De Q-522 (el evaluador con su burbuja como la de la IA): si anda, T-281 y PR-I9 pasan a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
+**Leer antes:** `respuestas/Q-522.md`, `respuestas/Q-534.md` y este archivo › PR-I9 y › T-296.

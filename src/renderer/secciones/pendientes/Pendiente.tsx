@@ -5,6 +5,7 @@
 // (maquetas, diagramas y sitios), a la vista debajo (T-222, `Citado.tsx`). Lo escrito se guarda solo (R-3), sin «Guardar a medias» (T-58). Las respondidas sin procesar muestran lo
 // elegido y se pueden corregir hasta que la IA las procesa.
 import { type ClipboardEvent, type MouseEvent, useId, useRef, useState } from 'react'
+import { citaPregunta } from '../../../compartido/citas'
 import {
   type CitaVista,
   type Destino,
@@ -390,6 +391,7 @@ export function Pendiente({
   const escribirBorrador = usarEstado((s) => s.escribirBorrador)
   const soltarBorrador = usarEstado((s) => s.soltarBorrador)
   const ponerPendiente = usarEstado((s) => s.ponerPendiente)
+  const citar = usarEstado((s) => s.citar)
   const [envio, setEnvio] = useState<Envio>({ tipo: 'quieto' })
   const [plegada, plegar] = usePlegada(ruta, p.codigo)
   const abierta = !plegada
@@ -521,6 +523,22 @@ export function Pendiente({
             {p.frente}
           </span>
         )}
+        {/* T-296 (R-216): queda citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes. */}
+        <button
+          type="button"
+          className="boton sin-fondo chico citar-q"
+          title="Queda citada en la conversación, sin enviar"
+          aria-label={`Citar ${p.codigo} en la conversación`}
+          onClick={() =>
+            citar(
+              ruta,
+              citaPregunta({ codigo: p.codigo, pregunta: p.pregunta, respondida: p.estado === 'respondida' }),
+            )
+          }
+        >
+          <Icono nombre="comentar" />
+          Citar
+        </button>
       </div>
       <h3>
         <button

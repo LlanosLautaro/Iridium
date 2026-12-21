@@ -94,6 +94,13 @@
 .cab-q .frente-pregunta {
   margin-left: auto;
 }
+/* «Citar» (T-296), a la derecha; con el frente, a su lado */
+.cab-q .citar-q {
+  margin-left: auto;
+}
+.cab-q .frente-pregunta + .citar-q {
+  margin-left: 0;
+}
 .pregunta h3 {
   margin: 0;
   font: var(--estilo-titulo);

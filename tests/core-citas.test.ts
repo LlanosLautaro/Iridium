@@ -1,5 +1,6 @@
 // Lo que cita una `Q-n` (D-022): códigos que nacen en el proyecto y citas `archivo.md` › Sección, sin repetir.
 import { describe, expect, it } from 'vitest'
+import { citaPregunta, mensajeConCitas } from '../src/compartido/citas'
 import { citasDe } from '../src/main/core/citas'
 import { construirIndice } from '../src/main/core/visor/codigos'
 
@@ -105,5 +106,20 @@ describe('citasDe', () => {
         ancla: expect.stringContaining('la-marca-de-internet'),
       },
     ])
+  })
+})
+
+describe('citaPregunta (T-296)', () => {
+  it('cita la pregunta por su código y su título, para hablarla antes de avanzar', () => {
+    const c = citaPregunta({ codigo: 'Q-7', pregunta: '¿Lista o grilla?', respondida: false })
+    expect(c).toMatchObject({ clave: 'pregunta:Q-7', tipo: 'Pregunta', nombre: '¿Lista o grilla?' })
+    expect(c.texto).toBe('Quiero hablar de la pregunta Q-7 «¿Lista o grilla?» antes de avanzar.')
+    expect(mensajeConCitas([c], 'hola')).toMatch(
+      /^> <!-- cita: Pregunta · ¿Lista o grilla\? -->\n> Quiero hablar/,
+    )
+  })
+  it('una respondida sin procesar le dice a la IA dónde está la respuesta', () => {
+    const c = citaPregunta({ codigo: 'Q-53', pregunta: '¿Qué falta?', respondida: true })
+    expect(c.texto).toContain('`docs/respuestas/Q-53.md`')
   })
 })

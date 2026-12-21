@@ -52,13 +52,13 @@
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: lo público de escritorio y Mandar al celular, probados con tu cuenta y otra PC (Q-512, Q-514; T-237 hecha); el QR para bajar el APK de Iridium sin la app, hecho y comprobado por el evaluador (T-282, D-372): espera tu prueba con un celular, Q-533; las versiones nuevas suben solas (D-339); la sección Android, probada en Q-485; tu app del celular, pública (T-257, Q-503) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | cerrado en la propuesta: lo cancelaste en Q-410 (D-331) | descartado |
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
-| Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281: espera Q-522) | hecho |
+| Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281: espera Q-522; citar una pregunta, T-296: espera Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
 
 ## En qué estamos ahora
+**2026-12-21, citar una pregunta (T-296, tu R-216):** cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha: la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`); si se entiende, en Q-534.
 **2026-12-21, bajar la app de Iridium con un QR (T-282, D-372):** en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara del celular, baja la app de esta PC por la Wi-Fi de la casa (si esta PC no la arma, la trae antes de la Tienda y la comprueba). Otra IA lo recorrió y encontró dos tropiezos que quedaron arreglados (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **2026-12-21, tus cinco respuestas:** la Tienda anduvo entera con tu cuenta y otra PC, de escritorio y al celular (Q-512, Q-514; T-237 hecha); las guías de Ajustes te sirvieron (Q-526, T-216 hecha). Elegiste el QR para bajar el APK de Iridium por la Wi-Fi de la casa (Q-524, D-372, T-282) y que un plugin con acceso completo corra su parte de Node aparte, con su pantalla en Iridium (Q-528, D-373, T-294): las dos van solas. Y la línea «Esperando lo que dejó de fondo» ya no muestra el comando entero (tu R-215): una línea corta y el resto al pasar el mouse.
-**2026-12-21, las secciones de Diseño (T-293, D-371, tu R-214):** elegiste las dos cosas (Q-532). Las 102 pantallas de Iridium van por lugar de la app (Proyectos, Ideas, Bandeja, Ajustes, El celular…), con las opciones que no se eligieron en «Propuestas sin usar»; y en Diseño de todos tus proyectos hay una lista de secciones a la izquierda (tocar una salta ahí), cada sección se pliega y cada miniatura dice «En la app» o «Propuesta». Elegir entre tres opciones anduvo (Q-525): T-261 hecha.
 **2026-12-21, los pedidos a Iridium (T-295, D-374):** elegí que lleguen a Ideas como ideas sueltas «Pedido de …», con su filtro, y no a este repo (así no nombra tus otros proyectos, D-082). Va solo, en el frente Ideas.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -78,8 +78,13 @@
   - [ ] Con la cámara del celular, el QR abre el navegador y baja Iridium
   - [ ] Al abrir lo bajado, Android deja instalarla (después de Permitir) y la app abre
   - [ ] Se entiende qué hacer sin explicación
+- **Q-534 — Mirá «Citar» en las preguntas de la Bandeja**
+  Tipo: prueba · Frente: Preguntas
+  Contexto: Tu R-216 (T-296): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo demás lo comprobó otra IA.
+  Comprobado: `evidencia/T-296.md`
+  - [ ] Al ver «Citar» en una pregunta se entiende que la lleva a la conversación, sin mandarla
 
 
 ## Próximo paso
 Escribir el diseño técnico de la parte de Node aparte de un plugin con acceso completo (T-294, D-373, Plugins): cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga.
-**Leer antes:** `modulos/plugins/estado.md` › Ruta; `modulos/plugins/diseno-tecnico.md`; `decisiones.md` › D-373. Te esperan el evaluador con su burbuja (Q-522) y el QR con un celular de verdad (Q-533).
+**Leer antes:** `modulos/plugins/estado.md` › Ruta; `modulos/plugins/diseno-tecnico.md`; `decisiones.md` › D-373. Te esperan el evaluador con su burbuja (Q-522), el QR con un celular de verdad (Q-533) y «Citar» en la Bandeja (Q-534).

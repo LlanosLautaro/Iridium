@@ -309,6 +309,45 @@ test('Responder en la conversación y la Bandeja de entrada llevan a las pregunt
   await app.close()
 })
 
+test('T-296: «Citar» deja la pregunta citada en la conversación, sin enviar; también una respondida', async () => {
+  const { app, win } = await abrir()
+  await bandeja(win, 'Alfa')
+  const citas = win.locator('.compositor .citado')
+  const q7 = win.locator('.pregunta[data-q="Q-7"]')
+  await q7.getByRole('button', { name: 'Citar Q-7 en la conversación' }).click()
+  await expect(citas).toHaveCount(1)
+  await expect(citas).toContainText('Pregunta')
+  await expect(citas).toContainText('¿La miniatura muestra el modelo 3D o la textura plana?')
+  // Citarla otra vez no la repite; otra pregunta se suma.
+  await q7.getByRole('button', { name: 'Citar Q-7 en la conversación' }).click()
+  await expect(citas).toHaveCount(1)
+  await win
+    .locator('.pregunta[data-q="Q-8"]')
+    .getByRole('button', { name: 'Citar Q-8 en la conversación' })
+    .click()
+  await expect(citas).toHaveCount(2)
+  await win.screenshot({ path: 'test-results/t296-citar-pregunta.png' })
+  // Sale con lo escrito y el cuadro queda limpio.
+  const mensaje = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+  await mensaje.fill('¿Qué conviene para la galería?')
+  await mensaje.press('Enter')
+  await expect(citas).toHaveCount(0)
+  await expect(win.locator('.hilo .ficha.citado').first()).toContainText('Pregunta')
+  await expect(win.locator('.hilo')).toContainText('¿Qué conviene para la galería?')
+  await win.screenshot({ path: 'test-results/t296-citada-enviada.png' })
+  await expect(win.locator('.barra-proyectos .proy', { hasText: 'Alfa' })).not.toContainText('Trabajando', {
+    timeout: 15_000,
+  })
+
+  // Una respondida sin procesar también se cita (R-216).
+  await bandeja(win, 'Gestor')
+  const q3 = win.locator('.pregunta[data-q="Q-3"]')
+  await expect(q3.locator('.cab-q')).toContainText('Respondida, sin procesar')
+  await q3.getByRole('button', { name: 'Citar Q-3 en la conversación' }).click()
+  await expect(win.locator('.compositor .citado')).toContainText('¿La 1.2.0 anda?')
+  await app.close()
+})
+
 test('sin nada que responder: «Nada en tu bandeja»', async () => {
   await rm(join(raiz, 'Alfa'), { recursive: true })
   await rm(join(raiz, 'Beta'), { recursive: true })

@@ -72,3 +72,19 @@ export function leerCitas(mensaje: string): {
     ? { citas, etiquetas, texto: parrafos.slice(i).join('\n\n') }
     : { citas, etiquetas, texto: mensaje }
 }
+
+/**
+ * Citar una pregunta de la Bandeja (T-296, R-216): queda citada en la conversación del proyecto, sin enviar (D-196),
+ * para hablarla con la IA antes de avanzar. Una respondida sin procesar le dice a la IA dónde está la respuesta.
+ */
+export function citaPregunta(q: { codigo: string; pregunta: string; respondida: boolean }): Cita {
+  const respuesta = q.respondida
+    ? `\nYa la respondí, pero todavía no la procesaste: la respuesta está en \`docs/respuestas/${q.codigo}.md\`.`
+    : ''
+  return {
+    clave: `pregunta:${q.codigo}`,
+    tipo: 'Pregunta',
+    nombre: q.pregunta,
+    texto: `Quiero hablar de la pregunta ${q.codigo} «${q.pregunta}» antes de avanzar.${respuesta}`,
+  }
+}

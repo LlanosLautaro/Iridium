@@ -1536,5 +1536,5 @@ Estado: pendiente · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Orig
 Evaluada el 2026-12-21: la IA de otro proyecto usa una herramienta nueva del conector (pedir_a_iridium) y el pedido llega a las ideas sueltas de Ideas como «Pedido de …», con su filtro, sin nombrar otros proyectos en el repo (D-374). Mediano, del frente Ideas; va sola.
 
 ## T-296 — Citar una pregunta en la conversación
-Estado: pendiente · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
+Estado: en curso (hecho; espera Q-534) · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
 En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar», que la deja citada en la conversación del proyecto como los otros pedidos (D-196), para hablarla con la IA antes de avanzar.
