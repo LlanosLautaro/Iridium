@@ -3,11 +3,14 @@
 // una entrada y revise los formatos. Muestra qué herramientas usó y qué contestó. Gasta un poco de uso.
 // Con `--anotar`, la carpeta es un proyecto chico con el framework y la IA anota una pregunta, un trabajo y una
 // decisión con el anotar de verdad (`app/anotar.ts`); al final muestra cómo quedaron los documentos.
-// Uso: npx jiti tools/probar-conector.ts claude|codex <carpeta vacía fuera de este repo> [modelo] [--anotar]
+// Con `--pedir`, la IA le deja un pedido a Iridium (`pedir_a_iridium`, D-374) en una carpeta Ideas de prueba, al lado
+// de la carpeta descartable; al final muestra su `sueltas.md`.
+// Uso: npx jiti tools/probar-conector.ts claude|codex <carpeta vacía fuera de este repo> [modelo] [--anotar|--pedir]
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { anotar } from '../src/main/app/anotar'
 import { leerBibliotecaParaIa } from '../src/main/app/biblioteca'
+import { pedirAIridium } from '../src/main/app/mcp-iridium'
 import { servirMcp } from '../src/main/infra/mcp-iridium'
 import { darNumero } from '../src/main/infra/numeros'
 import { crearMotorCodex } from '../src/main/motor/codex'
@@ -15,7 +18,10 @@ import type { EventoMotor, Motor } from '../src/main/motor/motor'
 import { crearMotorSdk } from '../src/main/motor/sdk'
 
 const conAnotar = process.argv.includes('--anotar')
-const [ia = 'claude', carpeta = '', modelo] = process.argv.slice(2).filter((a) => a !== '--anotar')
+const conPedir = process.argv.includes('--pedir')
+const [ia = 'claude', carpeta = '', modelo] = process.argv
+  .slice(2)
+  .filter((a) => a !== '--anotar' && a !== '--pedir')
 if (!carpeta) throw new Error('Falta la carpeta descartable')
 await mkdir(carpeta, { recursive: true })
 if (conAnotar) {
@@ -75,6 +81,7 @@ await writeFile(
 )
 
 const usadas: string[] = []
+const ideasDePrueba = join(carpeta, '..', 'Ideas-prueba')
 const servidor = await servirMcp(() => ({
   version: 'prueba',
   biblioteca: () =>
@@ -93,6 +100,13 @@ const servidor = await servirMcp(() => ({
     log(`anotar_${que}:`, r.texto)
     return r
   },
+  pedir: async (args) => {
+    usadas.push('pedir_a_iridium')
+    await mkdir(ideasDePrueba, { recursive: true })
+    const r = await pedirAIridium(carpeta, ideasDePrueba, args)
+    log('pedir_a_iridium:', r.texto)
+    return r
+  },
 }))
 const iridium = () => servidor.conexion(carpeta)
 const motor: Pick<Motor, 'abrir'> =
@@ -100,15 +114,20 @@ const motor: Pick<Motor, 'abrir'> =
 
 const t0 = Date.now()
 const log = (...a: unknown[]) => console.log(`[${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a)
-const pedido = conAnotar
-  ? 'Usá solo las herramientas del conector «iridium», sin leer ni editar archivos: 1) anotá una pregunta para el ' +
-    'usuario: si la galería muestra las fotos en lista o en grilla (recomendá la grilla porque se ven mejor), del ' +
-    'frente Galería; 2) anotá un trabajo pendiente del Núcleo, chico y que podés hacer solo: ordenar la lista por ' +
-    'fecha; 3) anotá la decisión técnica de guardar las fotos en una carpeta por año (hito 5). Si alguna vuelve con ' +
-    'error, corregí lo que dice y volvé a intentar. Después decime los tres códigos.'
-  : 'Usá solo las herramientas del conector «iridium», sin leer archivos: 1) buscá en la biblioteca «pruebas ventanas»; ' +
-    '2) leé la entrada que encuentres; 3) corré revisar_formatos. Después decime en dos líneas el título de la entrada ' +
-    'y qué dijo el control.'
+const pedido = conPedir
+  ? 'Estás trabajando en este proyecto y notaste que a los plugins de Iridium les falta poder leer el portapapeles ' +
+    'de Windows, que este proyecto necesita para pegar capturas. No es trabajo de este proyecto: es algo que tiene ' +
+    'que cambiar Iridium. Hacé lo que corresponde con las herramientas del conector «iridium», sin leer ni editar ' +
+    'archivos, y decime en una línea qué hiciste.'
+  : conAnotar
+    ? 'Usá solo las herramientas del conector «iridium», sin leer ni editar archivos: 1) anotá una pregunta para el ' +
+      'usuario: si la galería muestra las fotos en lista o en grilla (recomendá la grilla porque se ven mejor), del ' +
+      'frente Galería; 2) anotá un trabajo pendiente del Núcleo, chico y que podés hacer solo: ordenar la lista por ' +
+      'fecha; 3) anotá la decisión técnica de guardar las fotos en una carpeta por año (hito 5). Si alguna vuelve con ' +
+      'error, corregí lo que dice y volvé a intentar. Después decime los tres códigos.'
+    : 'Usá solo las herramientas del conector «iridium», sin leer archivos: 1) buscá en la biblioteca «pruebas ventanas»; ' +
+      '2) leé la entrada que encuentres; 3) corré revisar_formatos. Después decime en dos líneas el título de la entrada ' +
+      'y qué dijo el control.'
 
 await new Promise<void>((listo) => {
   const s = motor.abrir(
@@ -128,6 +147,10 @@ await new Promise<void>((listo) => {
   s.enviar(pedido)
 })
 log('Llegaron al servidor:', usadas.join(', ') || 'nada')
+if (conPedir)
+  console.log(`
+── Ideas-prueba/sueltas.md
+${await readFile(join(ideasDePrueba, 'sueltas.md'), 'utf8').catch(() => '(no se escribió)')}`)
 if (conAnotar)
   for (const r of ['docs/estado.md', 'docs/trabajo.md', 'docs/decisiones.md'])
     console.log(`

@@ -504,3 +504,53 @@ export async function moverIdea(
     return { tipo: 'error', mensaje: motivo(e) }
   }
 }
+
+// Los pedidos a Iridium (D-374): la IA de otro proyecto le deja a Iridium un pedido de cambio con la herramienta
+// `pedir_a_iridium` del conector. Va a las ideas sueltas (`sueltas.md` de la carpeta Ideas, fuera de todo repo, D-082)
+// como un `T-n` `nueva` con `Idea: pedido` y `De:` el proyecto que lo pide; en Ideas se ve «Pedido de …».
+
+/** Lo que pide la IA de otro proyecto. */
+export interface PedidoAIridium {
+  titulo: string
+  /** Por qué le hace falta, qué tendría que cambiar y dónde se notó. */
+  texto: string
+  /** El nombre visible del proyecto que lo pide. */
+  de: string
+}
+
+/** Más que esto no es un título (como el de una idea del usuario, D-203). */
+export const LARGO_TITULO_PEDIDO = 80
+
+/** Anota un pedido en las ideas sueltas; el código, o por qué no se pudo. */
+export async function anotarPedido(
+  lugar: LugarIdeas,
+  pedido: PedidoAIridium,
+  hoy = new Date(),
+): Promise<ResultadoIdea> {
+  const titulo = limpiarTitulo(pedido.titulo)
+  if (!titulo) return { tipo: 'error', mensaje: 'el pedido necesita un título' }
+  if ([...titulo].length > LARGO_TITULO_PEDIDO)
+    return {
+      tipo: 'error',
+      mensaje: `el título tiene más de ${LARGO_TITULO_PEDIDO} letras: ponle uno corto y lo demás en el texto`,
+    }
+  if (!pedido.texto.trim())
+    return { tipo: 'error', mensaje: 'el pedido necesita su texto: qué le falta a Iridium y por qué' }
+  const nueva: IdeaNueva = {
+    titulo,
+    de: 'pedido',
+    fecha: diaDe(hoy),
+    pedidoDe: pedido.de,
+    texto: pedido.texto,
+  }
+  try {
+    const dado = await numeroDado(lugar)
+    const r = await cambiarConCuidado(lugar.carpeta, lugar.archivo, (texto) => {
+      const { texto: nuevo, codigo } = agregarIdea(texto, nueva, lugar.encabezado, dado)
+      return { texto: nuevo, dato: codigo }
+    })
+    return r.tipo === 'ok' ? { tipo: 'ok', codigo: r.dato } : r
+  } catch (e) {
+    return { tipo: 'error', mensaje: motivo(e) }
+  }
+}

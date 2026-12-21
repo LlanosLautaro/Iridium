@@ -39,6 +39,7 @@ export function ideasDe(
       estado: i.estado ? ESTADO_IDEA[i.estado] : 'sin-evaluar',
       fecha: i.fecha,
       enlace: de === 'enlace' ? i.enlace : null,
+      ...(de === 'pedido' ? { pedidoDe: i.de } : {}),
       texto: i.texto.replace(/^(\s*)\\#/gm, '$1#'),
       conNota: de === 'usuario' && conNota.has(i.codigo),
     })
@@ -85,6 +86,14 @@ export function limpiarTitulo(texto: string): string {
     .trim()
 }
 
+/** Un valor de la línea de datos (`De: Alfa`): en una línea, sin el separador ` · ` ni las marcas de Markdown. */
+export function limpiarDato(texto: string): string {
+  return texto
+    .replace(/[·*_`]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 /** El código que sigue: el más alto + 1 (también los que no se pudieron leer bien). */
 export function siguienteCodigo(texto: string): string {
   let mayor = 0
@@ -100,6 +109,8 @@ export interface IdeaNueva {
   fecha: string
   /** Solo en un enlace. */
   enlace?: string
+  /** Solo en un pedido a Iridium (D-374): el proyecto que lo pide. */
+  pedidoDe?: string
   /** El texto debajo de la línea de datos (la descripción de un enlace); vacío en las del usuario. */
   texto?: string
 }
@@ -127,6 +138,7 @@ export function agregarIdea(
     `Idea: ${idea.de}`,
     `Fecha: ${idea.fecha}`,
     ...(idea.enlace ? [`Enlace: ${idea.enlace}`] : []),
+    ...(idea.de === 'pedido' && idea.pedidoDe?.trim() ? [`De: ${limpiarDato(idea.pedidoDe)}`] : []),
   ].join(' · ')
   // Una línea que empieza con # (un título copiado de una página) se escribe como \#: si no, sería un título de
   // `trabajo.md`, y con «## T-n —» un ítem más.

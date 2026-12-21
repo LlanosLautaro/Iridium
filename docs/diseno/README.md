@@ -11,7 +11,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Eliminar un proyecto | Proyectos | pantallas/eliminar.html | 2026-11-20 22:56 |
 | Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
 | Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-21 00:00 |
-| Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 00:00 |
+| Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 18:51 |
 | Skills › Framework | Skills y Biblioteca | pantallas/skills.html | 2026-11-18 15:21 |
 | Detalle de una skill | Skills y Biblioteca | pantallas/skill.html | 2026-11-18 15:21 |
 | Novedades en Skills › Framework | Skills y Biblioteca | pantallas/novedades-skills.html | 2026-11-26 19:20 |

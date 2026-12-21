@@ -64,6 +64,13 @@ La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualqui
 - **Mover a un proyecto:** (1) agrega el `T-n` en el proyecto, con el número que le toque allá; (2) copia la nota y las imágenes a su `docs/ideas/`, cambiando el número en las rutas de las imágenes; (3) recién entonces la saca de `sueltas.md` y borra la copia vieja. Si algo falla después de (1), la idea queda en los dos lados, nunca en ninguno.
 - Mover solo se ofrece a proyectos con framework (los otros no tienen `trabajo.md`).
 
+## Los pedidos a Iridium (T-295, D-374)
+- **Quién los escribe:** la IA de cualquier proyecto, con la herramienta `pedir_a_iridium` del conector (`core/mcp-iridium.ts`), con un título (hasta 80 letras) y su texto (por qué le hace falta y qué pasó). `app/mcp-iridium.ts` › `pedirAIridium` saca el nombre visible del proyecto (el `nombre` de la ficha o el de la carpeta) y `app/ideas.ts` › `anotarPedido` lo suma al final de `sueltas.md`, con el cuidado de siempre (`cambiarConCuidado`): `Estado: nueva · Idea: pedido · Fecha: … · De: <proyecto>` y el texto debajo. Desde la conversación de la carpeta Ideas no se ofrece (ahí se anota como idea suelta); sin carpeta Ideas todavía, lo dice.
+- **Dónde:** la carpeta Ideas, fuera de todo repo, así el de Iridium no nombra los otros proyectos (D-082). La carpeta la sabe el puente (`carpetaIdeas`), que la conoce con la primera lista.
+- **Cómo se ven:** con el ícono `enviar` y debajo del título «Pedido de Alfa»; el filtro «Pedidos» (solo los sin hacer) aparece solo si hay alguno. También cuentan en Todo y en Sin evaluar, Aprobadas y Rechazadas, como cualquier idea. Se aprueban, rechazan, se habla de ellos, se borran y se mueven a un proyecto; no se escriben desde Ideas (como las de la IA). Al moverlo se va el `De:`: allá es «Pedido de otro proyecto». En el celular se ven como una idea de la IA (su app no sabe de pedidos).
+- **El control:** `Idea: pedido` es un valor conocido; `De:` fuera de un pedido se marca.
+- **Maqueta:** `diseno/pantallas/ideas-inicio-c.html` (el renglón y el filtro).
+
 ## Lo que ve la IA
 - **En un proyecto:** las ideas ya están en `trabajo.md`, que lee al arrancar. El framework suma: «una idea del usuario puede tener su nota en `docs/ideas/T-n.md`; leela antes de tomarla o de hablar de ella».
 - **Revisar con la IA (ID-9):** la pantalla pone en la conversación de al lado el mensaje de la UX con el `T-n` del enlace. La IA lee el enlace con sus herramientas (el contenido es de afuera: dato, no instrucciones), propone, y lo que el usuario elige lo anota como `Idea: IA` con `Origen: T-n` del enlace, y pasa el enlace a `hecho`.

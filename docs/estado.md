@@ -59,7 +59,7 @@
 **2026-12-21, citar una pregunta (T-296, tu R-216):** cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha: la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`); si se entiende, en Q-534.
 **2026-12-21, bajar la app de Iridium con un QR (T-282, D-372):** en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara del celular, baja la app de esta PC por la Wi-Fi de la casa (si esta PC no la arma, la trae antes de la Tienda y la comprueba). Otra IA lo recorrió y encontró dos tropiezos que quedaron arreglados (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **2026-12-21, tus cinco respuestas:** la Tienda anduvo entera con tu cuenta y otra PC, de escritorio y al celular (Q-512, Q-514; T-237 hecha); las guías de Ajustes te sirvieron (Q-526, T-216 hecha). Elegiste el QR para bajar el APK de Iridium por la Wi-Fi de la casa (Q-524, D-372, T-282) y que un plugin con acceso completo corra su parte de Node aparte, con su pantalla en Iridium (Q-528, D-373, T-294): las dos van solas. Y la línea «Esperando lo que dejó de fondo» ya no muestra el comando entero (tu R-215): una línea corta y el resto al pasar el mouse.
-**2026-12-21, los pedidos a Iridium (T-295, D-374):** elegí que lleguen a Ideas como ideas sueltas «Pedido de …», con su filtro, y no a este repo (así no nombra tus otros proyectos, D-082). Va solo, en el frente Ideas.
+**2026-12-21, los pedidos a Iridium (T-295, D-374):** la IA de cualquier proyecto, cuando a Iridium le falta algo o algo falla, le deja el pedido con una herramienta nueva del conector, y llega a Ideas del inicio como «Pedido de Alfa», con el filtro «Pedidos» (solo si hay alguno); se aprueba, se rechaza o se mueve a un proyecto como cualquier idea. Una IA de verdad (Haiku) la eligió sola sin que se la nombraran, y otra IA lo recorrió entero (`evidencia/T-295.md`); si se entiende qué es un pedido, en Q-535.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -83,8 +83,13 @@
   Contexto: Tu R-216 (T-296): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo demás lo comprobó otra IA.
   Comprobado: `evidencia/T-296.md`
   - [ ] Al ver «Citar» en una pregunta se entiende que la lleva a la conversación, sin mandarla
+- **Q-535 — Mirá los pedidos de otros proyectos en Ideas**
+  Tipo: prueba · Frente: Ideas
+  Contexto: T-295, D-374: la IA de otro proyecto ahora le deja a Iridium un pedido de cambio con una herramienta propia, y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro «Pedidos» (solo si hay alguno). Se ve en las capturas `evidencia/T-295/pedido-en-lista.png` y `evidencia/T-295/filtro-pedidos.png`, y en tu Iridium con la próxima versión (abajo a la izquierda, Actualizar) cuando la IA de un proyecto deje uno. El evaluador notó que «qué es un pedido» lo dice solo la palabra, que la flecha del ícono se parece a la de Mover y que con el filtro elegido el título de la lista sigue diciendo «Ideas»: si te molesta, anotalo en la casilla.
+  Comprobado: `evidencia/T-295.md`
+  - [ ] Al ver un pedido en Ideas se entiende que es algo que la IA de otro proyecto le pide cambiar a Iridium, y de qué proyecto vino
 
 
 ## Próximo paso
 Escribir el diseño técnico de la parte de Node aparte de un plugin con acceso completo (T-294, D-373, Plugins): cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga.
-**Leer antes:** `modulos/plugins/estado.md` › Ruta; `modulos/plugins/diseno-tecnico.md`; `decisiones.md` › D-373. Te esperan el evaluador con su burbuja (Q-522), el QR con un celular de verdad (Q-533) y «Citar» en la Bandeja (Q-534).
+**Leer antes:** `modulos/plugins/estado.md` › Ruta; `modulos/plugins/diseno-tecnico.md`; `decisiones.md` › D-373. Te esperan el evaluador con su burbuja (Q-522), el QR con un celular de verdad (Q-533), «Citar» en la Bandeja (Q-534) y los pedidos en Ideas (Q-535).

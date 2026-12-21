@@ -24,11 +24,22 @@ import {
   TAMANO_MAXIMO,
 } from '../core/mascota'
 
-const ARCHIVOS = import.meta.glob<string>('../../../docs/diseno/pantallas/mascota-*.svg', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
+/**
+ * Los dibujos los trae Vite al armar. Fuera de Vite (las herramientas de `tools/` con `npx jiti`) no hay
+ * `import.meta.glob`: sin dibujos de Iridium, en vez de no poder cargar el motor.
+ */
+function archivosDeIridium(): Record<string, string> {
+  try {
+    return import.meta.glob<string>('../../../docs/diseno/pantallas/mascota-*.svg', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    })
+  } catch {
+    return {}
+  }
+}
+const ARCHIVOS = archivosDeIridium()
 
 /** Las que no son de Iridium aunque estén en esa carpeta. */
 const NO_SON_DE_IRIDIUM = new Set(['muestra'])

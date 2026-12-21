@@ -493,6 +493,8 @@ export interface Puente {
   cerrarPlugins(): void
   /** La vista propia de un plugin (D-268): qué `webview` se acepta y adoptarlo al adjuntarse. */
   vistasPlugins: ReturnType<typeof vistasDePlugins> | null
+  /** La carpeta Ideas, adonde el conector deja los pedidos a Iridium (D-374); null si no se conoce todavía. */
+  carpetaIdeas(): Promise<string | null>
 }
 
 export function registrarPuente(s: Servicios): Puente {
@@ -3274,6 +3276,11 @@ export function registrarPuente(s: Servicios): Puente {
       anfitrion?.cerrarTodo()
     },
     vistasPlugins,
+    async carpetaIdeas() {
+      // Se conoce con la primera lista; si tarda, no se espera más que un momento.
+      await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
+      return enDisco.rutas.ideas
+    },
     cerrar() {
       void celular?.cerrar()
       arranque.cerrar()

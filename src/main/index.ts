@@ -410,6 +410,8 @@ const turnoPc = new TurnoPc()
 // El conector de Iridium (T-118): la biblioteca y el control como herramientas de la IA, en cada conversación de
 // Claude y de Codex. Un servidor local con una llave por proyecto; si no abre, las conversaciones van sin él.
 let servidorMcp: ServidorMcp | null = null
+/** La carpeta Ideas, para los pedidos a Iridium (D-374): la sabe el puente, que se arma después. */
+let carpetaIdeasMcp: () => Promise<string | null> = async () => null
 servirMcp(
   (carpeta) =>
     contextoMcp(carpeta, {
@@ -418,6 +420,7 @@ servirMcp(
       numerar: (carpeta, tipo) => darNumero(join(carpetaDatos, 'numeros'), carpeta, tipo),
       frenteDeCopia: async (carpeta) =>
         deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
+      carpetaIdeas: () => carpetaIdeasMcp(),
     }),
   0,
   (carpeta, cuerpo, senal) => atenderHookCodex(turnoPc, carpeta, cuerpo, senal),
@@ -1308,6 +1311,7 @@ if (pasarALaInstalada) {
         ? { avanceSinUsarS: Number(process.env.IRIDIUM_AVANCE_SIN_USAR) }
         : {}),
     })
+    carpetaIdeasMcp = () => puente.carpetaIdeas()
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
     // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
     // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.

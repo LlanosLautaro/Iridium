@@ -26,6 +26,8 @@ export interface ItemTrabajo {
   ideaTexto: string | null
   /** La dirección de `Enlace:` (un enlace para revisar); null si no tiene. */
   enlace: string | null
+  /** `De:` de un pedido a Iridium (D-374): el proyecto que lo pidió; null si no tiene. */
+  de: string | null
   /** `Tamaño:` de un `T-n` del Núcleo (D-193): lo que cuesta y si la IA lo hace sola; null si no tiene o no se entiende. */
   tamano: TamanoPaso | null
   sola: boolean
@@ -42,12 +44,23 @@ export interface TrabajoLeido {
   problemas: { linea: number; texto: string }[]
 }
 
-/** `Idea:` (D-130): la anotó el usuario, la IA, o es un enlace para revisar. */
-export type TipoIdea = 'usuario' | 'IA' | 'enlace'
+/**
+ * `Idea:` (D-130): la anotó el usuario, la IA, es un enlace para revisar o un pedido a Iridium que dejó la IA de otro
+ * proyecto (D-374).
+ */
+export type TipoIdea = 'usuario' | 'IA' | 'enlace' | 'pedido'
 
 function leerIdea(texto: string): TipoIdea | null {
   const t = texto.trim().toLowerCase()
-  return t === 'usuario' ? 'usuario' : t === 'ia' ? 'IA' : t === 'enlace' ? 'enlace' : null
+  return t === 'usuario'
+    ? 'usuario'
+    : t === 'ia'
+      ? 'IA'
+      : t === 'enlace'
+        ? 'enlace'
+        : t === 'pedido'
+          ? 'pedido'
+          : null
 }
 
 /** `chico`, `mediano, sola`… (D-193): el tamaño, y `sola` después de una coma. */
@@ -90,6 +103,7 @@ export function leerTrabajo(texto: string): TrabajoLeido {
       idea: leerIdea(datos.get('idea') ?? ''),
       ideaTexto: datos.get('idea') || null,
       enlace: datos.get('enlace')?.replace(/^<(.*)>$/, '$1') || null,
+      de: datos.get('de') || null,
       tamano: tamano?.tamano ?? null,
       sola: tamano?.sola ?? false,
       tamanoTexto: datos.get('tamano') || null,

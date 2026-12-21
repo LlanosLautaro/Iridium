@@ -1,6 +1,6 @@
 // `docs/trabajo.md` (D-094): cada ítem con código, `Estado:` del vocabulario y `Frente:` válido; ningún código
 // repetido. Las ideas (D-130): `Idea:` con un valor conocido, un enlace con su dirección y cada nota de `docs/ideas/`
-// con su `T-n`. El `Tamaño:` de los del Núcleo (D-193). El título corto de una idea del usuario ya evaluada o
+// con su `T-n`; `De:` solo en un pedido (D-374). El `Tamaño:` de los del Núcleo (D-193). El título corto de una idea del usuario ya evaluada o
 // aprobada y abierta (D-203).
 import { ESTADOS } from '../estados'
 import { leerTrabajo } from '../trabajo'
@@ -41,7 +41,10 @@ export const reglaTrabajo: Regla = (a) => {
     vistos.add(i.codigo)
     if (i.estadoTexto && i.estado === null) av(`«${i.estadoTexto}» no es un estado (${ESTADOS.join(', ')})`)
     if (i.frente && !frentes.has(sinAcentos(i.frente))) av(`el frente «${i.frente}» no existe`)
-    if (i.ideaTexto && i.idea === null) av(`«Idea: ${i.ideaTexto}» no se entiende (usuario, IA o enlace)`)
+    if (i.ideaTexto && i.idea === null)
+      av(`«Idea: ${i.ideaTexto}» no se entiende (usuario, IA, enlace o pedido)`)
+    if (i.de && i.idea !== 'pedido')
+      av('«De:» es solo de un pedido a Iridium (`Idea: pedido`): dice qué proyecto lo pidió')
     if (i.idea === 'enlace' && !/^https?:\/\/\S+$/i.test(i.enlace ?? ''))
       av('un enlace para revisar lleva «Enlace: https://…» en su línea de datos')
     if (i.tamanoTexto && i.tamano === null)

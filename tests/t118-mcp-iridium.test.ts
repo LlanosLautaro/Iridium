@@ -30,6 +30,7 @@ function ctx(o: Partial<ContextoMcp> = {}): ContextoMcp {
     tipo: async () => 'app',
     revisar: async () => 'El control de Iridium no encontró nada mal escrito.',
     anotar: async () => ({ ok: true, texto: 'Anotado' }),
+    pedir: async () => ({ ok: true, texto: 'Pedido' }),
     ...o,
   }
 }
@@ -121,14 +122,16 @@ describe('lo que responde el conector', () => {
       'anotar_pregunta',
       'anotar_trabajo',
       'anotar_decision',
+      'pedir_a_iridium',
     ])
-    // Solo las de anotar escriben.
+    // Solo las de anotar y la del pedido a Iridium (D-374) escriben.
     expect(lista.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
       'anotar_pregunta',
       'anotar_trabajo',
       'anotar_decision',
+      'pedir_a_iridium',
     ])
-    expect(HERRAMIENTAS).toHaveLength(6)
+    expect(HERRAMIENTAS).toHaveLength(7)
   })
 
   it('las notificaciones no llevan respuesta; un método desconocido, su error', async () => {
@@ -263,7 +266,7 @@ describe('el servidor', () => {
     )
     expect(r.status).toBe(200)
     expect(r.headers.get('content-type')).toMatch(/application\/json/)
-    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(6)
+    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(7)
     expect(pedidas.at(-1)).toBe('C:\\Proyectos\\Gamma')
     const aviso = await post(
       url,

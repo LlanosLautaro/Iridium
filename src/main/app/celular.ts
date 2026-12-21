@@ -446,7 +446,8 @@ export function ideasCelular(r: IdeasDeProyecto): IdeasCelular {
   const ideas: IdeaCelular[] = r.ideas.map((i) => ({
     codigo: i.codigo,
     titulo: i.titulo,
-    de: i.de,
+    // Un pedido a Iridium (D-374) se ve en el celular como una idea de la IA: la app del celular no sabe de pedidos.
+    de: i.de === 'pedido' ? 'IA' : i.de,
     estado: i.estado,
     fecha: i.fecha,
     sitio: i.enlace ? nombreDeEnlace(i.enlace).sitio : null,

@@ -1532,8 +1532,9 @@ Estado: pendiente · Frente: Plugins · Fecha: 2026-12-21 · Origen: Q-528
 D-373: un plugin con acceso completo corre su parte de fondo en un proceso aparte con Node, y su pantalla sigue dentro de Iridium; las dos se hablan por mensajes.
 
 ## T-295 — Pedidos a Iridium desde otros proyectos
-Estado: pendiente · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
+Estado: en curso (hecho; espera Q-535) · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
 Evaluada el 2026-12-21: la IA de otro proyecto usa una herramienta nueva del conector (pedir_a_iridium) y el pedido llega a las ideas sueltas de Ideas como «Pedido de …», con su filtro, sin nombrar otros proyectos en el repo (D-374). Mediano, del frente Ideas; va sola.
+Hecho el 2026-12-21: la IA de cualquier proyecto le deja a Iridium un pedido con la herramienta pedir_a_iridium y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro Pedidos; se aprueba, se rechaza, se habla o se mueve a un proyecto como cualquier idea.
 
 ## T-296 — Citar una pregunta en la conversación
 Estado: en curso (hecho; espera Q-534) · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216

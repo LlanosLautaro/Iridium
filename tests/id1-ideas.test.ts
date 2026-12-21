@@ -68,6 +68,7 @@ describe('la lista de Ideas', () => {
     expect(contarPorFiltro(ideas())).toEqual({
       todo: 4,
       'para-revisar': 1,
+      pedidos: 0,
       'sin-evaluar': 1,
       aprobadas: 1,
       rechazadas: 1,

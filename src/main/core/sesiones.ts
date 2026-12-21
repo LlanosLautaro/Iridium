@@ -30,6 +30,7 @@ export const INSTRUCCION_GENERAL =
   'AGENTS.md de esta carpeta. Nadie mira la sesión en vivo: el usuario lee tu respuesta cuando vuelve. Responde en ' +
   'el chat y, si necesitas algo de él, pregúntalo ahí, al final y en pocas palabras. Las ideas sueltas están en ' +
   'sueltas.md, con el formato de trabajo.md (cada una un T-n con Idea:), y la nota de cada una en sueltas/T-n.md; ' +
+  'las de Idea: pedido son pedidos de cambio a Iridium que dejó la IA de otro proyecto (De: dice cuál). ' +
   'ideas.md y notas.md son de antes y ya no se escriben.'
 
 /** La del chat general con la carpeta de proyectos, que ya no es la de arriba de esta (D-083). */

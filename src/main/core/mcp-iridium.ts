@@ -6,7 +6,8 @@
 // - `biblioteca_leer`: el texto de una entrada (solo las de la biblioteca);
 // - `revisar_formatos`: el control de fin de turno, en el momento (como `iridium-control`);
 // y tres que anotan en los documentos del proyecto, con el número que da Iridium y su formato (`app/anotar.ts`):
-// `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`.
+// `anotar_pregunta`, `anotar_trabajo` y `anotar_decision`. Y una que escribe fuera del proyecto, en las ideas sueltas
+// de Iridium: `pedir_a_iridium`, un pedido de cambio a Iridium que el usuario ve en Ideas (D-374).
 
 /** El nombre del conector: sus herramientas son `mcp__iridium__…` en Claude y `iridium · …` en Codex. */
 export const CONECTOR_IRIDIUM = 'iridium'
@@ -48,6 +49,8 @@ export interface ContextoMcp {
     que: 'pregunta' | 'trabajo' | 'decision',
     args: Record<string, unknown>,
   ): Promise<{ ok: boolean; texto: string }>
+  /** Deja un pedido a Iridium en sus ideas sueltas (D-374); lo que vuelve es lo que se le dice a la IA. */
+  pedir(args: Record<string, unknown>): Promise<{ ok: boolean; texto: string }>
 }
 
 type Id = string | number | null
@@ -72,7 +75,9 @@ const INSTRUCCIONES =
   'resolver un problema común, y lee solo la entrada que sirve. revisar_formatos: el control de Iridium sobre los ' +
   'documentos del proyecto, el mismo que corre al terminar el turno. anotar_pregunta, anotar_trabajo y ' +
   'anotar_decision: anotan una Q-n, un T-n o una D-n con el número que da Iridium y su formato; úsalas en vez de ' +
-  'escribirlas a mano y de pedir el número con iridium-numero.'
+  'escribirlas a mano y de pedir el número con iridium-numero. pedir_a_iridium: si a Iridium le falta algo ' +
+  'para este proyecto (sus plugins, el framework, el conector) o algo de Iridium falla, déjale el pedido; el ' +
+  'usuario lo ve en Iridium › Ideas.'
 
 export const HERRAMIENTAS = [
   {
@@ -264,6 +269,35 @@ export const HERRAMIENTAS = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
+  {
+    name: 'pedir_a_iridium',
+    title: 'Dejarle un pedido a Iridium',
+    description:
+      'Le deja a Iridium (la app con la que el usuario dirige sus proyectos) un pedido de cambio: algo que le falta ' +
+      'para este proyecto (a sus plugins, al framework, al conector, a una sección) o algo de Iridium que falla. No ' +
+      'es para el trabajo de este proyecto (eso va con anotar_trabajo): va a las ideas de Iridium, fuera de este ' +
+      'proyecto, y el usuario lo ve en Iridium › Ideas como «Pedido de <este proyecto>», para aprobarlo o no. No ' +
+      'intentes cambiar Iridium tú. Devuelve el T-n del pedido.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        titulo: {
+          type: 'string',
+          description:
+            'Lo que se pide, de tres a ocho palabras, en palabras del usuario: «Los plugins pueden leer el portapapeles».',
+        },
+        texto: {
+          type: 'string',
+          description:
+            'Por qué le hace falta a este proyecto, qué tendría que cambiar en Iridium y, si es una falla, qué pasó y ' +
+            'cuándo. Corto: lo lee el usuario. Sin claves ni datos privados.',
+        },
+      },
+      required: ['titulo', 'texto'],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ] as const
 
 /** Sin tildes ni mayúsculas, para que «diseno» encuentre «Diseño». */
@@ -386,6 +420,10 @@ async function llamar(nombre: string, args: Record<string, unknown>, ctx: Contex
         nombre === 'anotar_pregunta' ? 'pregunta' : nombre === 'anotar_trabajo' ? 'trabajo' : 'decision',
         args,
       )
+      return texto(r.texto, !r.ok)
+    }
+    case 'pedir_a_iridium': {
+      const r = await ctx.pedir(args)
       return texto(r.texto, !r.ok)
     }
     default:

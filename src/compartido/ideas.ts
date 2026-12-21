@@ -21,8 +21,11 @@ export interface IdeasProyecto {
 // La sección Ideas (frente Ideas, D-128 a D-130; `modulos/ideas/diseno-tecnico.md`): cada idea es un `T-n` de
 // `trabajo.md` con `Idea:`; la ventana la ve con las palabras del usuario.
 
-/** De quién es: la anotó el usuario, la IA, o es un enlace para revisar. */
-export type DeQuienIdea = 'usuario' | 'IA' | 'enlace'
+/**
+ * De quién es: la anotó el usuario, la IA, es un enlace para revisar o un pedido a Iridium que dejó la IA de otro
+ * proyecto (D-374).
+ */
+export type DeQuienIdea = 'usuario' | 'IA' | 'enlace' | 'pedido'
 
 /** Los estados como los ve el usuario (D-129): `nueva`, `pendiente`/`en curso`/`en pausa`, `descartado`, `hecho`. */
 export type EstadoIdea = 'sin-evaluar' | 'aprobada' | 'rechazada' | 'hecha'
@@ -36,6 +39,11 @@ export interface IdeaVista {
   fecha: string | null
   /** La dirección de un enlace para revisar; null en las ideas. */
   enlace: string | null
+  /**
+   * En un pedido (D-374), el proyecto que lo pidió (`De:`); null si no lo dice (un pedido movido a un proyecto, que
+   * queda «de otro proyecto»). Falta en las demás.
+   */
+  pedidoDe?: string | null
   /** El texto de `trabajo.md`: la idea de la IA o la descripción de un enlace (Markdown). */
   texto: string
   /** Si tiene nota en `docs/ideas/T-n.md` (solo las del usuario). */
@@ -50,6 +58,7 @@ export interface IdeaVista {
 export const FILTROS_IDEAS = [
   'todo',
   'para-revisar',
+  'pedidos',
   'sin-evaluar',
   'aprobadas',
   'rechazadas',
@@ -86,6 +95,8 @@ export function entraEnFiltro(idea: IdeaVista, filtro: FiltroIdeas): boolean {
       return idea.estado !== 'hecha'
     case 'para-revisar':
       return enlace && idea.estado !== 'hecha'
+    case 'pedidos':
+      return idea.de === 'pedido' && idea.estado !== 'hecha'
     case 'sin-evaluar':
       return !enlace && idea.estado === 'sin-evaluar'
     case 'aprobadas':
@@ -98,7 +109,15 @@ export function entraEnFiltro(idea: IdeaVista, filtro: FiltroIdeas): boolean {
 }
 
 export function contarPorFiltro(ideas: readonly IdeaVista[]): Record<FiltroIdeas, number> {
-  const r = { todo: 0, 'para-revisar': 0, 'sin-evaluar': 0, aprobadas: 0, rechazadas: 0, hechas: 0 }
+  const r = {
+    todo: 0,
+    'para-revisar': 0,
+    pedidos: 0,
+    'sin-evaluar': 0,
+    aprobadas: 0,
+    rechazadas: 0,
+    hechas: 0,
+  }
   for (const i of ideas) for (const f of Object.keys(r) as FiltroIdeas[]) if (entraEnFiltro(i, f)) r[f]++
   return r
 }
@@ -205,6 +224,11 @@ export function citaRevisar(
     nombre: idea.titulo,
     texto: pedidoRevisar(idea, proyecto),
   }
+}
+
+/** La marca de un pedido (D-374): «Pedido de Alfa», o «Pedido de otro proyecto» si ya no dice de cuál. */
+export function marcaDePedido(idea: Pick<IdeaVista, 'pedidoDe'>): string {
+  return `Pedido de ${idea.pedidoDe?.trim() || 'otro proyecto'}`
 }
 
 /** Hablar de esta idea (ID-6, Q-182): la idea queda citada en el campo de la conversación, para escribir sobre ella. */

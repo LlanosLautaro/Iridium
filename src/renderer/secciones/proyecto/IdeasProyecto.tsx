@@ -34,6 +34,7 @@ import {
   type IdeasDeProyecto,
   type IdeaVista,
   LINEA_DE_LA_IA,
+  marcaDePedido,
   partesDeEnlace,
   tituloDeEnlace,
 } from '../../../compartido/ideas'
@@ -50,6 +51,7 @@ import { NotaDeIdea } from './NotaDeIdea'
 const NOMBRES: Record<FiltroIdeas, string> = {
   todo: 'Todo',
   'para-revisar': 'Para revisar',
+  pedidos: 'Pedidos',
   'sin-evaluar': 'Sin evaluar',
   aprobadas: 'Aprobadas',
   rechazadas: 'Rechazadas',
@@ -60,6 +62,7 @@ const NOMBRES: Record<FiltroIdeas, string> = {
 const SIN_NADA: Record<FiltroIdeas, string> = {
   todo: 'No hay nada por pensar: lo demás está en Hechas.',
   'para-revisar': 'No hay enlaces para revisar.',
+  pedidos: 'No hay pedidos de otros proyectos.',
   'sin-evaluar': 'No hay ideas sin evaluar.',
   aprobadas: 'No hay ideas aprobadas.',
   rechazadas: 'No hay ideas rechazadas.',
@@ -133,6 +136,12 @@ function IconoIdea({ idea }: { idea: IdeaVista }) {
     return (
       <span className="icono-fila">
         <Icono nombre="abrir" />
+      </span>
+    )
+  if (idea.de === 'pedido')
+    return (
+      <span className="icono-fila" role="img" aria-label={marcaDePedido(idea)} title={marcaDePedido(idea)}>
+        <Icono nombre="enviar" />
       </span>
     )
   if (idea.de === 'IA')
@@ -568,8 +577,15 @@ export function IdeasProyecto({
     )
 
   const cuentas = contarPorFiltro(ideas)
-  const filtros = FILTROS_IDEAS.map((f) => ({ clave: f, nombre: NOMBRES[f], n: cuentas[f] }))
-  const visibles = ideas.filter((i) => entraEnFiltro(i, filtro))
+  // «Pedidos» (D-374) aparece solo cuando hay alguno: en la mayoría de los proyectos no llega ninguno. Si se va el
+  // último (movido, hecho), se vuelve a Todo.
+  const elegido: FiltroIdeas = filtro === 'pedidos' && cuentas.pedidos === 0 ? 'todo' : filtro
+  const filtros = FILTROS_IDEAS.filter((f) => f !== 'pedidos' || cuentas.pedidos > 0).map((f) => ({
+    clave: f,
+    nombre: NOMBRES[f],
+    n: cuentas[f],
+  }))
+  const visibles = ideas.filter((i) => entraEnFiltro(i, elegido))
   const grupos = [
     { titulo: 'Enlaces', ideas: visibles.filter((i) => i.de === 'enlace') },
     { titulo: 'Ideas', ideas: visibles.filter((i) => i.de !== 'enlace') },
@@ -635,11 +651,13 @@ export function IdeasProyecto({
     const vista = enlace ? idea.vista : undefined
     const detalle = enlace
       ? [sitio ?? idea.enlace, primeraLinea(idea.texto) || vista?.descripcion].filter(Boolean).join(' · ')
-      : ''
+      : idea.de === 'pedido'
+        ? marcaDePedido(idea)
+        : ''
     const clases = [
       'fila',
       'idp-item',
-      enlace ? 'con-detalle' : '',
+      detalle ? 'con-detalle' : '',
       vista?.imagen ? 'con-miniatura' : '',
       idea.codigo === abierta ? 'abierta' : '',
       !enlace && idea.estado === 'aprobada' ? 'idp-aprobada' : '',
@@ -849,7 +867,7 @@ export function IdeasProyecto({
         filtros={
           <Filtros
             filtros={filtros}
-            elegido={filtro}
+            elegido={elegido}
             elegir={(c) => setFiltro(c as FiltroIdeas)}
             etiqueta="Filtrar ideas"
           />
@@ -952,7 +970,7 @@ export function IdeasProyecto({
               Todavía no hay ideas. Escribe una arriba o pega un enlace para revisar.
             </p>
           ) : grupos.length === 0 ? (
-            <p className="idp-vacio">{SIN_NADA[filtro]}</p>
+            <p className="idp-vacio">{SIN_NADA[elegido]}</p>
           ) : (
             grupos.map((g) => (
               <section key={g.titulo} className="bloque" aria-label={g.titulo}>

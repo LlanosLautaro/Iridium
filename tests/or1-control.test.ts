@@ -403,7 +403,7 @@ Estado: nueva · Idea: enlace · Enlace: https://github.com/x/y
       }),
     )
     expect(r).toEqual([
-      'trabajo: T-3: «Idea: alguien» no se entiende (usuario, IA o enlace)',
+      'trabajo: T-3: «Idea: alguien» no se entiende (usuario, IA, enlace o pedido)',
       'trabajo: T-4: un enlace para revisar lleva «Enlace: https://…» en su línea de datos',
       'trabajo: T-5: un enlace para revisar lleva «Enlace: https://…» en su línea de datos',
       'trabajo: la nota no tiene su T-9 en `docs/trabajo.md`: si lo renumeraste, renombra la nota y su carpeta de imágenes',
