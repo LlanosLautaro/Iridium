@@ -15,7 +15,7 @@
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
 | 7. Construcción | en curso (lo público de escritorio, Mandar al celular y las versiones nuevas que suben solas, D-339, hechos el 2026-12-15; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
-| 8. Calidad | en curso (espera tu prueba con la primera app pública, Q-512) | este archivo |
+| 8. Calidad | en curso (Q-512 y Q-514 probadas; espera tu prueba del QR con un celular, Q-533) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
@@ -96,7 +96,8 @@
 - [x] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339)
 - [x] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512)
 - [x] Bajar el APK de Iridium a un celular que todavía no tiene la app: un QR en la ficha de Iridium y en Ajustes › Celular que lo baja de la PC por la Wi-Fi de la casa (T-282, D-372)
-- [ ] Probar el QR con un celular sin la app de Iridium (T-282, Q-533)
+- [ ] Probar el QR con un celular sin la app de Iridium (T-282, Q-533, chico)
+- [ ] Cerrar la calidad del frente con lo probado: T-282 a hecho y el paso 8 al día (T-282, Q-533, chico, sola)
 
 
 ## Cambios requeridos en documentos generales
@@ -158,5 +159,5 @@
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-Espera tu prueba con tu cuenta: hacer pública tu primera app de escritorio, bajarla desde otra PC y ver que la versión nueva sube sola (Q-512). Con ella, la calidad del frente.
-**Leer antes:** `respuestas/Q-512.md` cuando llegue.
+Espera tu prueba del QR con un celular sin la app de Iridium (Q-533); con ella, cerrar la calidad del frente (va sola).
+**Leer antes:** `respuestas/Q-533.md` cuando llegue.
