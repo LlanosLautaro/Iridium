@@ -1544,3 +1544,6 @@ En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar
 ## T-297 — Los enlaces, una sección propia de Iridium
 Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
 Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium para todos los proyectos: cada enlace con un resumen de mediana intensidad y etiquetas más precisas, asignado a uno o varios proyectos, que la IA de cualquier proyecto puede consultar con el conector. Los que se borran no se pierden: quedan en un historial (descartado o absorbido, con el porqué), y si un enlace vuelve a aparecer, se avisa. La propuesta, en `modulos/enlaces/propuesta.md`.
+
+## T-298 — Grabar ideas habladas desde el celular
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-21

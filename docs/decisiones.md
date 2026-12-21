@@ -295,6 +295,7 @@
 | D-373 | 2026-12-21 | Plugins | 10 | Un plugin con acceso completo corre su parte de Node aparte, y su pantalla sigue en Iridium | vigente |
 | D-374 | 2026-12-21 | Ideas | 10 | Los pedidos a Iridium llegan como ideas sueltas de tipo «pedido», fuera del repo | vigente |
 | D-375 | 2026-12-21 | Plugins | PG-I4 | PG-I4 construida: la parte de fondo con Node de los plugins, con «Sistema» de ejemplo | vigente |
+| D-376 | 2026-12-21 | Enlaces | 10 | Los enlaces pasan a ser una sección de Iridium para todos los proyectos, con historial | vigente |
 
 ---
 
@@ -6535,3 +6536,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Que lo que lanza un plugin no quede suelto, que tres fallas sean tres fallas de verdad y que un plugin que mide algo seguido se duerma igual al minuto sin verse.
 
 **Consecuencias:** Medido: el proceso de fondo de «Sistema» ocupa unos 100 MB (lo que estimó S-11), aparte de los ~110 MB de su página; sigue ocupando un solo lugar de los cuatro despiertos. Si se suma una parte de fondo que siga corriendo con la pantalla dormida (D-373 › 8), revisar el corte y la cuenta de memoria.
+
+## D-376 — Los enlaces pasan a ser una sección de Iridium para todos los proyectos, con historial
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Enlaces
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El plugin «Enlaces» (T-283) junta los enlaces que copiás y los asigna a un proyecto, pero vive dentro del proyecto Iridium: la IA de los otros proyectos no los ve, el resumen es corto y lo que se borra se pierde. Propusiste una sección de base (T-297); en Q-536 elegiste el camino.
+
+**Opciones consideradas:**
+1. A) Sección propia de Iridium que reemplaza al plugin: un solo lugar con historial que leen todos los proyectos; unas tres iteraciones (elegida)
+2. B) Solo una herramienta del conector sobre el plugin: rápido, sin historial ni etiquetas comunes
+3. C) Dentro de Ideas, en «Para revisar» de cada proyecto: sin sección nueva, pero sin lugar para lo que no tiene proyecto ni búsqueda entre todos
+
+**Decisión:** Enlaces es una sección del inicio de Iridium: captura como el plugin, cada enlace tiene su ficha (resumen de mediana intensidad, etiquetas comunes, uno o varios proyectos, nota), un estado que incluye absorbido y descartado sin borrarse, aviso si un enlace vuelve, y una herramienta del conector para que la IA de cada proyecto lea los suyos. El plugin se retira con sus enlaces mudados.
+
+**Motivo:** Muchos enlaces son de otros proyectos y hoy su IA no los ve; con historial, un enlace descartado o ya usado no se vuelve a evaluar de cero.
+
+**Consecuencias:** El frente sigue con la definición, la UX, el diseño técnico y unas tres iteraciones. Los datos quedan fuera del repo (D-082). Hay que decidir en la definición qué pasa con «Para revisar» de Ideas y el permiso de portapapeles pasa de un plugin a una sección de Iridium.
