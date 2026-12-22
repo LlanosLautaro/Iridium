@@ -1,7 +1,7 @@
 # Estado del módulo: Ideas
 
 **Tipo:** sección (las ideas y los enlaces para revisar de cada proyecto; D-127)
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/ideas.ts` · `src/main/core/ideas-proyecto.ts` · `src/main/app/ideas.ts` · `src/compartido/ideas.ts` · `src/renderer/secciones/proyecto/IdeasProyecto.tsx` · `src/renderer/secciones/ideas/` · `src/renderer/estilos/ideas-proyecto.css` · `src/renderer/secciones/proyecto/NotaDeIdea.tsx` · `src/renderer/ui/hoja.ts` · `src/compartido/notas.ts` · `src/main/app/vista-previa.ts` · `src/main/core/vista-previa.ts` · `src/main/infra/vista-previa.ts` · `src/main/core/mcp-iridium.ts`
 
@@ -39,7 +39,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Que la IA de otro proyecto le deje pedidos a Iridium, y verlos en Ideas (T-295, D-374)
   - [x] Mirar si se entiende qué es un pedido (T-295, Q-535)
 - [x] Que los pedidos lleguen al proyecto Iridium, para verlos en su chat y que el avance solo los prepare (T-299, Q-540 A, D-378)
-  - [ ] Mirar los pedidos en las Ideas del proyecto Iridium (T-299, Q-541)
+  - [x] Mirar los pedidos en las Ideas del proyecto Iridium (T-299, Q-541)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -99,4 +99,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Los pedidos a Iridium (T-295) están hechos; en Q-535 no viste el pedido: estaba guardado y se leía bien, y lo buscabas en el proyecto Iridium, que es donde tendría que llegar: T-299 (Q-540 A, D-378) los manda ahí, sin el nombre en el repo; espera tu mirada en Q-541. Lo que salga de ahí o del uso va a `trabajo.md` con `Frente: Ideas`.
+Los pedidos llegan a las Ideas del proyecto Iridium y los viste (T-299, Q-541). Lo que sigue en Ideas es EN-I3 del frente Enlaces (lo pegado va a Enlaces); lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

@@ -301,6 +301,7 @@
 | D-379 | 2026-12-22 | Enlaces | 10 | Enlaces se guarda en la carpeta Ideas, con Iridium como único escritor | vigente |
 | D-380 | 2026-12-22 | Enlaces | 10 | Los enlaces de Ideas se mudan sin borrar su T-n | vigente |
 | D-381 | 2026-12-22 | Revisión de la app | 10 | Un comentario de la Revisión no guarda nombres de otros proyectos ni la carpeta de proyectos | vigente |
+| D-382 | 2026-12-22 | Enlaces | 4. UX del frente Enlaces | La UX de Enlaces, aprobada como está: al final de la barra del inicio con Ctrl+6 | vigente |
 
 ---
 
@@ -6659,3 +6660,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El elemento es solo una pista para que la IA encuentre lo comentado: «un proyecto» la conserva sin el nombre. Las palabras del usuario son suyas y cambiarlas cambiaría lo que pidió.
 
 **Consecuencias:** La captura (R-n.png) puede mostrar nombres en la imagen: no se toca. Si un proyecto nuevo se llama como una palabra que el proyecto no tiene en sus documentos, esa palabra se cambia en el elemento (la captura y el selector siguen ahí para ubicarlo). Código: core/revision/comentario.ts (sinOtrosProyectos, nombresQueNoUsa, sinCarpetaDeProyectos) y app/revision/recibir.ts (nombresAQuitar); pruebas en tests/t301-revision-sin-otros-proyectos.test.ts.
+
+## D-382 — La UX de Enlaces, aprobada como está: al final de la barra del inicio con Ctrl+6
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Enlaces
+- **Hito o paso:** 4. UX del frente Enlaces
+- **Estado:** vigente
+
+**Contexto:** Q-539: la UX de Enlaces (`modulos/enlaces/ux.md`) con sus cinco maquetas, sobre lo ya aprobado (D-376, D-377).
+
+**Opciones consideradas:**
+1. Aprobarla así (elegida): usa las piezas de siempre y se parece a Ideas; Enlaces al final de la barra con Ctrl+6, sin cambiar los atajos de siempre
+2. Enlaces al lado de Ideas (Ctrl+4): más cerca de Ideas, pero la Biblioteca y la Tienda corren un número y hay que reaprender dos atajos
+3. Volver a pensarla: corregir las maquetas antes de construir
+
+**Decisión:** La UX de Enlaces va como está escrita en `modulos/enlaces/ux.md` y sus maquetas: al final de la barra del inicio con Ctrl+6; un solo campo busca o, si se pega una dirección, la anota; el proyecto se filtra con un selector; cada enlace se abre en su lugar con su ficha; uno que ya estaba se resalta y uno del historial avisa con su fecha y su porqué; en Ideas de un proyecto, «Para revisar» muestra los por ver de Enlaces y los enlaces ya no van a «Hechas».
+
+**Motivo:** Usa las piezas de siempre, se parece a Ideas y no cambia ningún atajo que el usuario ya usa.
+
+**Consecuencias:** La construcción empieza (EN-I1 a EN-I3, sola). `04-ux.md` › Principios de interacción suma Ctrl+6 al construir. Si se cambia el lugar en la barra, cambian el atajo y las guías de Ajustes.

@@ -1468,9 +1468,10 @@ Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q
 Hecho el 2026-12-21: el evaluador habla en el chat con su burbuja como la de la IA, su nombre arriba y lo que dice y sus comandos debajo, con la mascota; lo miraste en Q-522.
 
 ## T-282 — Bajar el APK de Iridium sin celular emparejado
-Estado: en curso (construido; espera tu prueba con un celular de verdad) · Frente: Tienda · Fecha: 2026-12-16
+Estado: hecho · Frente: Tienda · Fecha: 2026-12-16
 Hoy la ficha de Iridium en la Tienda solo ofrece «Mandar al celular», que pide un celular emparejado, y emparejar pide tener ya la app: quien no la tiene no puede conseguirla desde Iridium. El APK público existe (iridium-tienda-apps, tag iridium, Iridium-0.16.0.apk), pero nada en Iridium lleva a él. Cómo ofrecerlo, en la Q del mismo día.
 Elegido el 2026-12-21 en Q-524 (A, D-372): un código QR en la ficha de Iridium y en Ajustes › Celular que baja el APK de la PC por la Wi-Fi de la casa.
+Hecho el 2026-12-22: con la cámara de un celular sin la app, el QR baja Iridium, Android deja instalarla y se entiende sin explicación (Q-533).
 
 ## T-283 — Capturador de enlaces como plugin de Iridium
 Estado: hecho · Frente: Plugins · Fecha: 2026-12-17 · Origen: pedido del usuario en el chat (2026-12-17)
@@ -1551,8 +1552,9 @@ Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
 
 ## T-299 — Los pedidos llegan al proyecto Iridium
-Estado: en curso (hecho; espera Q-541) · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
+Estado: hecho · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
 Pedido del usuario en el chat (2026-12-21): los pedidos de otros proyectos van a las ideas del proyecto Iridium (su trabajo.md), no a las sueltas, para verlos en su chat y que la revisión del avance solo los evalúe y prepare. Cómo se trata el nombre del proyecto que pide (D-082), en Q-540. En una PC sin el repo de Iridium siguen yendo a las sueltas. Incluye pasar el pedido que ya está en las sueltas.
+Hecho el 2026-12-22: los pedidos aparecen en las Ideas del proyecto Iridium con «Pedido de» y el nombre del que pidió, y el próximo llegó ahí (Q-541).
 
 ## T-300 — Comentar y mover nodos de una pizarra
 Estado: nueva · Idea: pedido · Fecha: 2026-12-21

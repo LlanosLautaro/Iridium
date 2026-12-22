@@ -1,7 +1,7 @@
 # Estado del módulo: Tienda
 
 **Tipo:** sección (una tienda pública para las apps hechas con Iridium; T-182)
-**Última actualización:** 2026-12-21
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2 (puede subir: publica hacia afuera; se ve en la propuesta)
 **Toca:** `src/main/core/tienda.ts` · `src/main/infra/apk-proyectos.ts` · `src/main/core/repaso.ts` · `src/main/herramientas/iridium-repaso.ts` · `src/main/infra/privado-de-la-pc.ts` · `recursos/herramientas/` · `tools/armar-repaso.mjs` · `src/main/app/tienda.ts` · `src/main/infra/tienda.ts` · `src/main/app/publicar-tienda.ts` · `src/main/infra/catalogo-tienda.ts` · `src/main/infra/instaladores-tienda.ts` · `src/main/infra/repaso-instalador.ts` · `src/main/infra/ocr.ts` · `src/renderer/secciones/tienda/` · `recursos/tienda/` · `tests/tienda/` · `tests/e2e/tienda.spec.ts`
 
@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
 | 7. Construcción | en curso (lo público de escritorio, Mandar al celular y las versiones nuevas que suben solas, D-339, hechos el 2026-12-15; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
-| 8. Calidad | en curso (Q-512 y Q-514 probadas; espera tu prueba del QR con un celular, Q-533) | este archivo |
+| 8. Calidad | en curso (lo construido, probado por vos: Q-512, Q-514 y Q-533; falta el repaso de calidad del frente) | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, el QR probado (Q-533):** con la cámara de un celular sin la app, el QR bajó Iridium, Android dejó instalarla y se entendió sin explicación. T-282 quedó hecha. Lo construido de la Tienda está todo probado por vos; sigue el repaso de calidad y el cierre del frente, solo.
 **2026-12-21, bajar la app de Iridium con un QR** (T-282, D-372): en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara, baja la app de esta PC por la Wi-Fi de la casa. Si esta PC no la arma, la trae antes de la Tienda y la comprueba. Otra IA lo comprobó (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **2026-12-15, las versiones nuevas suben solas** (avance solo, T-237, D-339): cuando esta PC termina de armar una versión nueva de una app que ya es pública (o la IA deja un APK nuevo al terminar su turno), Iridium la repasa y, si nada frena, la sube sola al repo de instaladores; en la ficha del catálogo cambia solo la versión (y vacía «Qué cambió», que hablaba de la de antes): el nombre, la descripción y las capturas quedan. Solo sube si sos el dueño del catálogo y la versión de esta PC es mayor que la publicada; una app que la ficha no trae (el APK de una app pública solo de escritorio) no se suma sola. Si el repaso frena, no sube: un aviso de Windows lo dice y Ajustes › Este proyecto muestra «la 2.0.2 no subió sola: el repaso frena», con **Poner al día** para ver qué. Pruebas: `tests/tienda/publicar-tienda.test.ts` (2 más). Lo probás con tu cuenta en Q-512.
 **2026-12-15, Mandar al celular** (avance solo, T-237): en otra PC, la ficha de una app pública de Android tiene **Mandar al celular** (con un celular emparejado; sin él, dice que lo emparejes en Ajustes › Celular). La PC baja el APK, comprueba que sea el publicado y el celular la ve en Apps, con Instalar; la ficha dice «En Apps del celular · 0.3.0» con **Dejar de mandar**. Cuando sale una versión nueva y la Tienda la ve, la PC la baja sola. En la PC que arma la app no se ofrece (ya llega por su proyecto). Pruebas: `tests/tienda/mandar-al-celular.test.ts` (9) y `tests/e2e/tienda.spec.ts` › Mandar al celular.
@@ -96,8 +97,9 @@
 - [x] Subir solas las versiones nuevas de una app pública, con el repaso (T-237, D-339)
 - [x] Probar hacer pública tu primera app de escritorio y bajarla desde otra PC (T-182, T-237, Q-512)
 - [x] Bajar el APK de Iridium a un celular que todavía no tiene la app: un QR en la ficha de Iridium y en Ajustes › Celular que lo baja de la PC por la Wi-Fi de la casa (T-282, D-372)
-- [ ] Probar el QR con un celular sin la app de Iridium (T-282, Q-533, chico)
-- [ ] Cerrar la calidad del frente con lo probado: T-282 a hecho y el paso 8 al día (T-282, Q-533, chico, sola)
+- [x] Probar el QR con un celular sin la app de Iridium (T-282, Q-533)
+- [x] Cerrar la calidad del frente con lo probado: T-282 a hecho y el paso 8 al día (T-282, Q-533)
+- [ ] La calidad y el cierre del frente: el repaso con la app (casos raros, teclado, contraste, tiempos) y el paso 9 (mediano, sola)
 
 
 ## Cambios requeridos en documentos generales
@@ -159,5 +161,5 @@
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-Espera tu prueba del QR con un celular sin la app de Iridium (Q-533); con ella, cerrar la calidad del frente (va sola).
-**Leer antes:** `respuestas/Q-533.md` cuando llegue.
+La calidad y el cierre del frente: el repaso con la app (casos raros, teclado, contraste, tiempos), el paso 9 y la versión nueva (va sola).
+**Leer antes:** `referencias/08-calidad.md` del framework; `modulos/mascotas/estado.md` › Calidad, como ejemplo de un cierre.
