@@ -57,8 +57,8 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Las decides en Ideas; se ve con la próxima versión.
 **2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
-**2026-12-22, tu prueba (Q-542):** la sección y la mudanza, todo bien: EN-I1 cerrada; el plugin viejo se apaga al final, después de EN-I3.
 **2026-12-22, tu comentario (R-217):** el botón del esfuerzo dice el que se usa de verdad («Medio» con Opus 5.6) aunque no lo hayas elegido. Quedó anotado que «Predeterminado» puede nombrar otro modelo que el que se usa (T-304, va sola).
 **2026-12-22, el «falló» de T-304 en el aviso:** no falló, no llegó a empezar: el avance solo tomó el proyecto justo cuando la otra conversación terminaba de esperar sus pruebas. Arreglado (T-306); T-304 sigue pendiente y va sola.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.

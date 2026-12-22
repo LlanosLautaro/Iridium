@@ -1,6 +1,8 @@
 // El Mapa de un proyecto (D-141, D-144, D-145; `modulos/mapa/`): en operación, el camino de pasos de cada frente (su
 // ruta o, sin ella, los pasos del método), con lo aprobado sin lugar en la ruta y «Por empezar», que salen de
 // `trabajo.md` al leer. Antes del hito 10 o sin frentes, los hitos como camino, con los pasos del actual (D-142).
+
+import { leerRecomendacion } from '../../compartido/ideas'
 import type {
   EstadoHito,
   EstadoPaso,
@@ -556,11 +558,19 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
     sinLugar: [],
   }
   const trabajo = d.texto(TRABAJO)
-  if (trabajo)
-    r.ideas = leerTrabajo(trabajo)
-      .items.filter((i) => i.estado === 'nueva' && !EVALUADA.test(i.texto))
+  if (trabajo) {
+    const nuevas = leerTrabajo(trabajo).items.filter((i) => i.estado === 'nueva')
+    r.ideas = nuevas
+      .filter((i) => !EVALUADA.test(i.texto))
       .map((i) => i.codigo)
       .slice(0, POR_REVISION)
+    // Las evaluadas antes de que la revisión recomendara (D-383).
+    const sin = nuevas
+      .filter((i) => EVALUADA.test(i.texto) && leerRecomendacion(i.texto) === null)
+      .map((i) => i.codigo)
+      .slice(0, POR_REVISION)
+    if (sin.length) r.sinRecomendacion = sin
+  }
   r.nucleo = nucleoAbierto(d)
     .filter((i) => !i.tamanoTexto)
     .map((i) => i.codigo)

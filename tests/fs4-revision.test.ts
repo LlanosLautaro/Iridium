@@ -216,6 +216,8 @@ describe('lo que se lee de un proyecto', () => {
       ruta: dir,
       nombre: 'Alfa',
       ideas: ['T-3'],
+      // Evaluada antes de que la revisión recomendara (D-383).
+      sinRecomendacion: ['T-4'],
       pasos: [
         { frente: 'Apariencia', cuantos: 1, textos: expect.any(Array) },
         { frente: 'Orden', cuantos: 2, textos: expect.any(Array) },

@@ -22,6 +22,10 @@
   .item.rechazada .icono-fila { color: var(--error); }
   .item.rechazada .titulo-fila { color: var(--texto-3); font-weight: 400; }
   .item .meta { display: inline-flex; gap: var(--esp-3); align-items: center; }
+  /* D-383: lo que recomienda la IA en una idea evaluada, en el renglón y con su porqué en la idea abierta. */
+  .recomendada > .ic { color: var(--recomendada); fill: currentColor; }
+  .dicho { max-width: var(--ancho-lectura); margin-top: var(--esp-3); }
+  .dicho .evaluacion { color: var(--texto-3); }
 </style>
 </head>
 <body data-marco="proyecto" data-seccion="ideas" data-nombre-seccion="Ideas">
@@ -49,12 +53,13 @@
       <div class="grupo">
         <h2 class="bloque-titulo">Ideas <span class="cuenta">9</span></h2>
         <div class="filas">
-          <div class="fila item abierta"><span class="icono-fila"><i data-ic="ideas"></i></span><span class="principal-fila"><span class="titulo-fila">Diagramas que dibuja la IA</span></span><span class="meta">hoy</span></div>
+          <div class="fila item abierta"><span class="icono-fila"><i data-ic="ideas"></i></span><span class="principal-fila"><span class="titulo-fila">Diagramas que dibuja la IA</span></span><span class="meta"><span class="senal recomendada"><i data-ic="estrella"></i>Conviene aprobar</span>hoy</span></div>
           <div class="cuerpo-fila">
             <div class="texto-doc" contenteditable="true" spellcheck="false">
               <p>Que la IA explique una parte de la app con un dibujo y lo recorra paso a paso. Salió de revisar <a class="nota-enlace" href="#"><i data-ic="abrir"></i>excalidraw/excalidraw<span class="sitio">github.com</span></a></p>
               <span class="pegada" role="img" aria-label="Captura pegada"></span>
             </div>
+            <div class="recuadro dicho"><span class="recomendada"><i data-ic="estrella"></i></span><div class="cuerpo-recuadro"><strong>Conviene aprobarla</strong><span>Explica una parte de la app sin tener que leerla.</span><span class="evaluacion">Mediana, del frente Paridad. Va sola.</span></div></div>
             <div class="pie-fila"><button class="boton sin-fondo chico"><i data-ic="comentar"></i>Hablar de esta idea</button><button class="boton sin-fondo chico"><i data-ic="ok"></i>Aprobar</button><button class="boton sin-fondo chico"><i data-ic="cerrar"></i>Rechazar</button><button class="boton sin-fondo chico"><i data-ic="papelera"></i>Borrar</button></div>
           </div>
         </div>

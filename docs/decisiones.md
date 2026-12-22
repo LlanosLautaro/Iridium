@@ -302,6 +302,7 @@
 | D-380 | 2026-12-22 | Enlaces | 10 | Los enlaces de Ideas se mudan sin borrar su T-n | vigente |
 | D-381 | 2026-12-22 | Revisión de la app | 10 | Un comentario de la Revisión no guarda nombres de otros proyectos ni la carpeta de proyectos | vigente |
 | D-382 | 2026-12-22 | Enlaces | 4. UX del frente Enlaces | La UX de Enlaces, aprobada como está: al final de la barra del inicio con Ctrl+6 | vigente |
+| D-383 | 2026-12-22 | Ideas | 10 | Una idea evaluada lleva la recomendación de la IA: aprobar o rechazar, con su porqué | vigente |
 
 ---
 
@@ -6680,3 +6681,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Usa las piezas de siempre, se parece a Ideas y no cambia ningún atajo que el usuario ya usa.
 
 **Consecuencias:** La construcción empieza (EN-I1 a EN-I3, sola). `04-ux.md` › Principios de interacción suma Ctrl+6 al construir. Si se cambia el lugar en la barra, cambian el atajo y las guías de Ajustes.
+
+## D-383 — Una idea evaluada lleva la recomendación de la IA: aprobar o rechazar, con su porqué
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Ideas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió en el chat (2026-12-22) que la IA recomiende aprobar o rechazar las ideas sin evaluar y que Iridium muestre la recomendación en las ya revisadas. La evaluación decía qué haría falta, pero no qué conviene, y en las ideas del usuario ni siquiera se veía al abrirlas.
+
+**Opciones consideradas:**
+1. Una línea propia debajo de la evaluación, «Recomendación: aprobar — por qué» (elegida): se lee en el archivo y Iridium la muestra
+2. Un campo más en la línea de datos: el porqué no entra y la línea ya es larga
+3. Una tercera salida, «esperar»: más matices, pero deja la idea otra vez sin respuesta
+
+**Decisión:** Toda idea `nueva` ya evaluada lleva una línea `Recomendación: aprobar — por qué` o `Recomendación: rechazar — por qué`. Ideas la muestra con la estrella en el renglón y, al abrirla, con el porqué y la evaluación, mientras la idea esté sin evaluar. Aprobar o rechazar sigue siendo solo del usuario. En un enlace, aprobar es revisarlo y rechazar es dejarlo.
+
+**Motivo:** Con dos salidas y un porqué, el usuario decide de un vistazo; si algo le falta antes, el porqué lo dice.
+
+**Consecuencias:** El framework la pide en la revisión del avance solo, que también se la suma a las ideas evaluadas de antes; el control marca una mal escrita. Sin novedad del framework: a un proyecto sin ideas evaluadas no le pide nada ni le gasta una sesión. La app del celular todavía no la muestra.

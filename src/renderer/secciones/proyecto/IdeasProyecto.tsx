@@ -29,6 +29,7 @@ import {
   edicionDeEnlace,
   entraEnFiltro,
   escritoDeIdea,
+  evaluacionDe,
   FILTROS_IDEAS,
   type FiltroIdeas,
   type IdeasDeProyecto,
@@ -36,6 +37,8 @@ import {
   LINEA_DE_LA_IA,
   marcaDePedido,
   partesDeEnlace,
+  recomendacionDe,
+  sinRecomendacion,
   tituloDeEnlace,
 } from '../../../compartido/ideas'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
@@ -119,6 +122,38 @@ function primeraLinea(texto: string): string {
 
 /** Los enlaces cuya vista previa ya se pidió en esta sesión (R-168): uno anotado antes de T-215 la trae una sola vez. */
 const vistasPedidas = new Set<string>()
+
+/** Lo que recomienda la IA en una idea evaluada (D-383), en el renglón: la estrella de una opción recomendada. */
+function SenalRecomendada({ idea }: { idea: IdeaVista }) {
+  const r = recomendacionDe(idea)
+  if (!r) return null
+  const si = r.que === 'aprobar'
+  return (
+    <span className="senal recomendada" title={`La IA recomienda ${r.que}: ${r.porque}`}>
+      <Icono nombre="estrella" />
+      {idea.de === 'enlace' ? (si ? 'Conviene revisarlo' : 'Conviene dejarlo') : `Conviene ${r.que}`}
+    </span>
+  )
+}
+
+/** En la idea abierta (D-383): la recomendación con su porqué y, en una del usuario, lo que dijo la IA al evaluarla. */
+function DichoDeLaIa({ idea }: { idea: IdeaVista }) {
+  const r = recomendacionDe(idea)
+  const evaluacion = idea.de === 'usuario' && idea.estado === 'sin-evaluar' ? evaluacionDe(idea.texto) : null
+  if (!r && !evaluacion) return null
+  return (
+    <div className="recuadro idp-dicho" role="note" aria-label="Lo que dice la IA de esta idea">
+      <span className="recomendada">
+        <Icono nombre={r ? 'estrella' : 'robot'} />
+      </span>
+      <div className="cuerpo-recuadro">
+        {r && <strong>{r.que === 'aprobar' ? 'Conviene aprobarla' : 'Conviene rechazarla'}</strong>}
+        {r && <span>{r.porque.charAt(0).toUpperCase() + r.porque.slice(1)}</span>}
+        {evaluacion && <span className="idp-evaluacion">{evaluacion}</span>}
+      </div>
+    </div>
+  )
+}
 
 function Senal({ idea }: { idea: IdeaVista }) {
   if (idea.de === 'enlace') return idea.estado === 'hecha' ? <span className="senal">Revisado</span> : null
@@ -667,6 +702,7 @@ export function IdeasProyecto({
       .join(' ')
     const meta = (
       <span className="meta idp-meta">
+        <SenalRecomendada idea={idea} />
         <Senal idea={idea} />
         {idea.fecha && diaCorto(idea.fecha, hoy)}
       </span>
@@ -796,8 +832,11 @@ export function IdeasProyecto({
           />
         )
       ) : (
-        <div className="texto-doc idp-texto-ia">{idea.texto.trim() || 'Sin más texto que el título.'}</div>
+        <div className="texto-doc idp-texto-ia">
+          {sinRecomendacion(idea.texto) || 'Sin más texto que el título.'}
+        </div>
       )}
+      <DichoDeLaIa idea={idea} />
       <div className="pie-fila">
         <button
           type="button"

@@ -199,3 +199,11 @@
   background: color-mix(in srgb, var(--error) 14%, transparent);
   animation: marcar var(--dur-entrada) var(--sale);
 }
+/* Lo que recomienda la IA (D-383), debajo del texto de la idea; la evaluación, en gris */
+.idp-dicho {
+  max-width: var(--ancho-lectura);
+  margin-top: var(--esp-3);
+}
+.idp-evaluacion {
+  color: var(--texto-3);
+}

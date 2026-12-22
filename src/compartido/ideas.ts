@@ -153,7 +153,49 @@ export function nombreDeEnlace(url: string): { nombre: string; sitio: string | n
 
 /** Las líneas que la IA suma a un enlace o una idea al evaluarla o cerrarla («Evaluada el 2026-11-26: …», R-168). */
 export const LINEA_DE_LA_IA =
-  /^(Evaluada|Aprobada|Hecho|Hecha|Construido|Construida|Definida|Revisado|Revisada) el \d{4}-\d{2}-\d{2}/
+  /^(?:(?:Evaluada|Aprobada|Hecho|Hecha|Construido|Construida|Definida|Revisado|Revisada) el \d{4}-\d{2}-\d{2}|Recomendaci[oó]n:)/
+
+/** Lo que la IA recomienda hacer con una idea evaluada (D-383): el usuario decide. */
+export interface Recomendacion {
+  que: 'aprobar' | 'rechazar'
+  porque: string
+}
+
+const RECOMENDACION = /^\s*Recomendaci[oó]n:\s*(.*?)\s*$/m
+
+/**
+ * `Recomendación: aprobar — por qué`, debajo de la evaluación (D-383). null si no está; `mal` si está y no se entiende
+ * (otra palabra, o sin el porqué): el control lo marca y la pantalla no la muestra.
+ */
+export function leerRecomendacion(texto: string): Recomendacion | 'mal' | null {
+  const linea = RECOMENDACION.exec(texto)
+  if (!linea) return null
+  const m = /^(aprobar|rechazar)\s*[—–-]\s*(\S.*)$/i.exec(linea[1] ?? '')
+  if (!m?.[1] || !m[2]) return 'mal'
+  return { que: m[1].toLowerCase() as Recomendacion['que'], porque: m[2] }
+}
+
+/** La recomendación que se muestra: la de una idea que el usuario todavía no aprobó ni rechazó. */
+export function recomendacionDe(idea: Pick<IdeaVista, 'estado' | 'texto'>): Recomendacion | null {
+  if (idea.estado !== 'sin-evaluar') return null
+  const r = leerRecomendacion(idea.texto)
+  return r === 'mal' ? null : r
+}
+
+/** El texto sin la línea de la recomendación, que se ve aparte. */
+export function sinRecomendacion(texto: string): string {
+  return texto
+    .split(/\r?\n/)
+    .filter((l) => !RECOMENDACION.test(l))
+    .join('\n')
+    .trim()
+}
+
+/** Lo que dijo la IA al evaluarla, sin la fecha: se muestra en una idea del usuario, donde el texto es su nota. */
+export function evaluacionDe(texto: string): string | null {
+  const m = /^\s*Evaluada el \d{4}-\d{2}-\d{2}:?\s*(\S.*)$/m.exec(texto)
+  return m?.[1] ? m[1].charAt(0).toUpperCase() + m[1].slice(1) : null
+}
 
 /**
  * El texto de un enlace partido en dos: lo que escribió quien lo anotó y las líneas que sumó la IA («Evaluada el …»,

@@ -10,7 +10,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Nuevo proyecto | Proyectos | pantallas/nuevo-proyecto.html | 2026-11-20 22:56 |
 | Eliminar un proyecto | Proyectos | pantallas/eliminar.html | 2026-11-20 22:56 |
 | Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
-| Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-21 00:00 |
+| Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-22 12:30 |
 | Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 18:51 |
 | Enlaces: la lista y la ficha de un enlace | Enlaces | pantallas/enlaces.html | — |
 | Enlaces: uno que vuelve | Enlaces | pantallas/enlaces-vuelve.html | — |

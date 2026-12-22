@@ -318,6 +318,8 @@ export interface RevisionSola {
   ruta: string
   nombre: string
   ideas: string[]
+  /** Las ideas `nueva` ya evaluadas que no dicen si conviene aprobarlas (D-383). */
+  sinRecomendacion?: string[]
   /** Los pasos sin tamaño de cada frente: cuántos y su texto (el texto, para recordar cuáles ya se revisaron). */
   pasos: { frente: string; cuantos: number; textos?: string[] }[]
   nucleo: string[]
@@ -363,6 +365,7 @@ export const REVISAR_CADA_MS = 24 * 3_600_000
 /** Si hay algo para revisar: los frentes sin pasos solos no la piden (si la IA no pudo sumarles, se repetiría cada día). */
 export const hayQueRevisar = (r: RevisionSola): boolean =>
   r.ideas.length > 0 ||
+  (r.sinRecomendacion?.length ?? 0) > 0 ||
   r.pasos.length > 0 ||
   r.nucleo.length > 0 ||
   r.sinLugar.length > 0 ||
@@ -376,6 +379,7 @@ export const hayQueRevisar = (r: RevisionSola): boolean =>
 export function clavesDeRevision(r: RevisionSola): string[] {
   return [
     ...r.ideas.map((c) => `idea|${c}`),
+    ...(r.sinRecomendacion ?? []).map((c) => `recomendar|${c}`),
     ...r.nucleo.map((c) => `nucleo|${c}`),
     ...r.pasos.flatMap((p) => (p.textos ?? []).map((t) => `paso|${p.frente}|${t}`)),
     ...r.sinLugar.flatMap((f) => f.codigos.map((c) => `lugar|${f.frente}|${c}`)),
@@ -395,6 +399,9 @@ export function sinRevisar(r: RevisionSola, revisados: ReadonlySet<string>): Rev
   return {
     ...r,
     ideas: r.ideas.filter((c) => nuevo(`idea|${c}`)),
+    ...(r.sinRecomendacion
+      ? { sinRecomendacion: r.sinRecomendacion.filter((c) => nuevo(`recomendar|${c}`)) }
+      : {}),
     nucleo: r.nucleo.filter((c) => nuevo(`nucleo|${c}`)),
     pasos: r.pasos.flatMap((p) => {
       if (!p.textos) return [p]
@@ -508,6 +515,9 @@ export function textoDe(e: Eleccion): string {
     const r = e.revision
     const partes = [
       r.ideas.length ? `ideas nuevas sin evaluar: ${r.ideas.join(', ')}` : null,
+      r.sinRecomendacion?.length
+        ? `ideas evaluadas sin su recomendación (aprobar o rechazar): ${r.sinRecomendacion.join(', ')}`
+        : null,
       r.pasos.length
         ? `pasos sin tamaño en ${r.pasos.map((p) => `${p.frente} (${p.cuantos})`).join(', ')}`
         : null,
