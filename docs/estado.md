@@ -58,9 +58,9 @@
 
 ## En qué estamos ahora
 **2026-12-22, comentar una idea (R-218, D-384):** cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
-**2026-12-22, Enlaces, terminado (T-297, 1.17.0):** el repaso arregló errores chicos (la fecha en el historial, un filtro que vaciaba la lista sin avisar, un repetido que no se veía) y sumó **Resumir de nuevo** y los enlaces dentro de un resumen. El plugin viejo ya no está; quedó una copia en `Documentos\Respaldos de Iridium`.
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
 **2026-12-22, ronda de UX por Enlaces (T-316):** corta, sobre lo nuevo. Con la ventana angosta, el menú «…» de un enlace se cortaba y corría la lista de costado: ahora se abre hacia donde hay lugar, en toda la app. También se lee entero el buscador de Enlaces, y los filtros de Skills quedan en un renglón. Llega con la próxima versión. Siguen esperando en Ideas las guías que faltan (T-311) y que los enlaces muestren su nombre (T-313).
+**2026-12-22, revisión del avance solo:** grabar ideas habladas (T-298) pasó al frente Android en dos pasos; el primero va solo: cómo se pasa a texto en la PC y la pantalla dibujada, para que la apruebes.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

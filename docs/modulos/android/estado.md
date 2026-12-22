@@ -87,9 +87,11 @@
 - [x] El celular le cuenta sus errores a la PC (T-226)
 - [x] Bajar al celular los APK de tus proyectos, con Instalar o Actualizar (AN-I5, T-236, D-333)
 - [x] Probar Apps en tu celular con un proyecto tuyo que arme un APK (T-236, Q-483)
+- [ ] Averiguar cómo grabar un rato largo y pasarlo a texto en la PC, sin nube, y dibujar la pantalla de grabar (T-298, mediano, sola)
+- [ ] Construir la grabación de ideas habladas (T-298, grande, depende; cuando apruebes la pantalla y cómo se pasa a texto)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
-- [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543)
+- [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
 - [ ] Hablar con Claude y manejar Iridium por voz, si la prueba anda y decides abrir la PC a internet (T-310, Q-543, grande)
 
 ## Cambios requeridos en documentos generales
@@ -249,5 +251,5 @@
 (ninguna)
 
 ## Próximo paso
-Los avisos (AN-I3) y la barra de abajo (AN-I7) andan en tu celular (Q-518, Q-516). Sigue compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
-**Leer antes:** `trabajo.md` › T-9 y T-8.
+Los avisos (AN-I3) y la barra de abajo (AN-I7) andan en tu celular (Q-518, Q-516). Sigue grabar ideas habladas (T-298): primero, sola, averiguar cómo se pasa a texto en la PC y dibujar la pantalla, que cierra con una pregunta para aprobarlas; con tu respuesta, construirla. Después, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
+**Leer antes:** `trabajo.md` › T-298 y su nota `ideas/T-298.md`; `ux.md`.

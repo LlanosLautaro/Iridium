@@ -1569,7 +1569,8 @@ Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium
 Hecho el 2026-12-22: Enlaces es una sección del inicio (Ctrl+6) para todos los proyectos, con sus fichas, su historial y tus 184 enlaces; la IA de cada proyecto ve los suyos.
 
 ## T-298 — Grabar ideas habladas desde el celular
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-21 · Frente: Android
+Evaluada el 2026-12-22: grande, del frente Android, en dos pasos. Primero, sola: averiguar cómo grabar un rato largo con el celular y pasarlo a texto en la PC, sin nube, y dibujar la pantalla. Después de tu visto bueno, construirla. No depende de la prueba de hablar con Claude (Q-543): es grabar y que la IA lo lea, no una charla.
 
 ## T-299 — Los pedidos llegan al proyecto Iridium
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295

@@ -42,7 +42,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
   - [x] Mirar los pedidos en las Ideas del proyecto Iridium (T-299, Q-541)
 - [x] Ver si la IA recomienda aprobar o rechazar cada idea evaluada, y por qué (T-307, D-383)
 - [x] Comentar una idea ahí mismo, sin abrir una conversación (R-218, D-384)
-  - [ ] Probar si comentar ahí te resulta cómodo (Q-545)
+  - [ ] Probar si comentar ahí te resulta cómodo (Q-545, chico)
 - [ ] Que la nota de una idea se lea con su formato y sin repetir el título (T-312, chico, sola)
 - [ ] Anotar por qué rechazas una idea, si quieres, y plegar al final las rechazadas de más de un mes (T-248, mediano, sola)
 
