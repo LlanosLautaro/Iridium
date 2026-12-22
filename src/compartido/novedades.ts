@@ -131,7 +131,9 @@ export function armarChangelog(o: {
     // Más nuevo que todas las abiertas (la de ahora se armó con un número viejo, como en modo desarrollo): lo trae la
     // más nueva.
     const abierta = abiertas.find((a) => compararVersiones(a.version, c.version) >= 0) ?? abiertas.at(-1)
-    const antes = !abierta || (abierta === primera && lineaDe(c.version) !== lineaDe(abierta.version))
+    // Lo que no se vio nunca va plegado con lo de antes, aunque sea de otra línea: el título lo cuenta (T-316).
+    const antes =
+      !abierta || (!vista.sinVer && abierta === primera && lineaDe(c.version) !== lineaDe(abierta.version))
     if (antes) {
       // Sin número, va con los anteriores.
       const linea = lineaDe(c.version) || '—'

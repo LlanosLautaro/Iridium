@@ -2,13 +2,31 @@
 // esfuerzo y el contexto; la barra de abajo: el uso). La lista es el Menú (PZ-8), o el menú en lista con `enLista`.
 // Se cierra al elegir, al tocar afuera, con Esc o cuando el foco sale con Tab. Con el teclado (Defecto 18): al abrir,
 // el foco va a la opción elegida (o a la primera); las flechas, Inicio y Fin recorren las opciones.
-import { type ReactNode, type KeyboardEvent as TeclaReact, useEffect, useRef, useState } from 'react'
+import {
+  type ReactNode,
+  type KeyboardEvent as TeclaReact,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 const OPCIONES = 'button:not(:disabled), a[href]'
 
 /** Las opciones del menú abierto, en orden. */
 function opcionesDe(lista: HTMLElement | null): HTMLElement[] {
   return lista ? [...lista.querySelectorAll<HTMLElement>(OPCIONES)] : []
+}
+
+/** ¿La lista, abierta hacia la derecha, se sale de lo que se ve? Lo que manda es la caja que se desplaza (o la ventana). */
+function seCorta(lista: HTMLElement): boolean {
+  // El ancho de verdad y no el del rectángulo: al aparecer, la animación la muestra un poco más chica.
+  const fin = lista.getBoundingClientRect().left + lista.offsetWidth
+  for (let caja = lista.parentElement; caja; caja = caja.parentElement) {
+    if (getComputedStyle(caja).overflowX === 'visible') continue
+    return fin > caja.getBoundingClientRect().left + caja.clientLeft + caja.clientWidth
+  }
+  return fin > document.documentElement.clientWidth
 }
 
 export function Menu({
@@ -40,6 +58,7 @@ export function Menu({
   children: (cerrar: () => void) => ReactNode
 }) {
   const [abierto, setAbierto] = useState(false)
+  const [aLaIzquierda, setALaIzquierda] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const refBoton = useRef<HTMLButtonElement>(null)
   const lista = useRef<HTMLDivElement>(null)
@@ -73,6 +92,13 @@ export function Menu({
   useEffect(() => {
     if (enfocar?.()) refBoton.current?.focus()
   }, [])
+
+  // Sin lugar a la derecha (la ficha de un enlace con la ventana angosta), se abre hacia la izquierda: cortada, además
+  // hacía correr de costado toda la lista (T-316). Las que se abren hacia arriba ya dicen de qué lado van.
+  useLayoutEffect(() => {
+    if (!abierto) setALaIzquierda(false)
+    else if (lista.current && !claseLista) setALaIzquierda(seCorta(lista.current))
+  }, [abierto, claseLista])
 
   // Al abrir, el foco en la opción elegida o en la primera. Las listas que llegan después (las anteriores) se
   // alcanzan con las flechas.
@@ -141,7 +167,9 @@ export function Menu({
       {abierto && (
         <div
           ref={lista}
-          className={['menu abierto', enLista && 'lista-menu', claseLista].filter(Boolean).join(' ')}
+          className={['menu abierto', enLista && 'lista-menu', claseLista, aLaIzquierda && 'a-la-izquierda']
+            .filter(Boolean)
+            .join(' ')}
           role="menu"
           onKeyDown={recorrer}
         >

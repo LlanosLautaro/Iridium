@@ -1645,6 +1645,7 @@ Recomendación: aprobar — son las secciones más nuevas y con más gestos que 
 ## T-312 — La nota de una idea, con su formato y sin repetir el título
 Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308
 Al abrir una idea, la nota muestra los asteriscos de la negrita («**1. Que Claude…**») y, si empieza con el título de la idea, el título sale dos veces seguidas. Que se lea con su formato mientras no se edita, y que el título no se repita. No cambia lo escrito en el archivo.
+También el texto de las ideas de la IA (ronda 7, T-316): se ven las comillas invertidas de un archivo («`research/…`»).
 
 ## T-313 — Que los enlaces muestren su nombre y no su dirección
 Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
@@ -1658,7 +1659,8 @@ Evaluada el 2026-12-22: chica, del Núcleo; es otra lectura corta, sin tocar la 
 Recomendación: aprobar — cuesta poco y evita enterarse tarde si la IA pasa a usar la PC en vivo.
 
 ## T-316 — Ronda de UX por el cierre de Enlaces
-Estado: pendiente · Fecha: 2026-12-22 · Origen: T-297 · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-22 · Origen: T-297 · Tamaño: mediano, sola
+Hecho el 2026-12-22: la ronda 7 (`10-operacion.md` › Rondas de UX); con la ventana angosta, el menú de un enlace ya no se corta, el buscador de Enlaces se lee entero y los filtros de Skills quedan en un renglón.
 Toca al cerrar un frente (`referencias/ronda-ux.md`). La ronda 6, del mismo día, ya miró toda la app con Enlaces casi terminado: esta mira lo nuevo desde entonces (la ficha con Resumir de nuevo y otro enlace en el resumen, y los comentarios en las ideas) y que lo demás no haya cambiado.
 
 ## T-317 — Los enlaces por ver en la tarjeta, y renombrar etiquetas

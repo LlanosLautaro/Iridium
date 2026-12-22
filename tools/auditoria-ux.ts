@@ -208,6 +208,10 @@ if (!parte || parte === 'afuera') {
     await win.keyboard.press('Control+6')
     await win.locator('.en-abrir').first().click({ timeout: 15_000 })
   })
+  await paso('enlaces-ficha-mas', () =>
+    win.getByRole('button', { name: 'Más', exact: true }).first().click({ timeout: 5000 }),
+  )
+  await win.keyboard.press('Escape')
   await paso('enlaces-historial', async () => {
     await win.locator('.en-abrir').first().click()
     await win
@@ -294,6 +298,12 @@ if (parte !== 'afuera') {
         .first()
         .click()
       await win.waitForTimeout(1000)
+      // Revisión lee todos los comentarios: con las siluetas a la vista no se mira nada (T-316). Dice cuánto tardó.
+      if (corto === 'Revisión') {
+        const desde = Date.now()
+        await win.locator('.rv-silueta').first().waitFor({ state: 'detached', timeout: 60_000 })
+        console.log('Revisión: siluetas', 1000 + Date.now() - desde, 'ms')
+      }
     })
   }
   if (parte !== 'proyecto') {
@@ -329,6 +339,13 @@ if (parte !== 'afuera') {
       await delProyecto('Ideas').click()
       await abrirIdea()
     })
+    // Lo de abajo de la idea abierta: el campo para comentarla y sus botones (R-218).
+    await paso('proyecto-ideas-comentar', () =>
+      win
+        .locator('.idp-comentar')
+        .first()
+        .evaluate((c) => c.scrollIntoView({ block: 'center' })),
+    )
     await paso('proyecto-ancho-chico', async () => {
       await win.keyboard.press('Escape')
       await delProyecto(secciones[0] ?? 'Pendientes y scripts').click()

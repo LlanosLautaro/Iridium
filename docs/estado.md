@@ -60,7 +60,7 @@
 **2026-12-22, comentar una idea (R-218, D-384):** cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
 **2026-12-22, Enlaces, terminado (T-297, 1.17.0):** el repaso arregló errores chicos (la fecha en el historial, un filtro que vaciaba la lista sin avisar, un repetido que no se veía) y sumó **Resumir de nuevo** y los enlaces dentro de un resumen. El plugin viejo ya no está; quedó una copia en `Documentos\Respaldos de Iridium`.
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
-**2026-12-22, ronda de UX (T-308):** miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).
+**2026-12-22, ronda de UX por Enlaces (T-316):** corta, sobre lo nuevo. Con la ventana angosta, el menú «…» de un enlace se cortaba y corría la lista de costado: ahora se abre hacia donde hay lugar, en toda la app. También se lee entero el buscador de Enlaces, y los filtros de Skills quedan en un renglón. Llega con la próxima versión. Siguen esperando en Ideas las guías que faltan (T-311) y que los enlaces muestren su nombre (T-313).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -87,5 +87,5 @@
   - [ ] Después de que la IA trabaje en el proyecto, su respuesta te sirve
 
 ## Próximo paso
-La ronda de UX por el cierre de Enlaces, corta: lo nuevo desde la ronda 6 (T-316, va sola).
-**Leer antes:** `10-operacion.md` › Rondas de UX (la ronda 6); `herramientas-ia.md` › lo de las capturas.
+La nota y el texto de una idea se leen con su formato y sin repetir el título (T-312, frente Ideas, va sola).
+**Leer antes:** `modulos/ideas/estado.md` › Próximo paso; `trabajo.md` › T-312; `modulos/ideas/diseno-tecnico.md` › La nota.

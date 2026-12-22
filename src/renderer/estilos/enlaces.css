@@ -30,7 +30,7 @@
 }
 .en-buscar {
   position: relative;
-  flex: 1;
+  flex: 1 0 220px; /* con la ventana angosta se achican los selectores: «Busca o pega un enlace» se lee entero */
 }
 .en-buscar .ic {
   position: absolute;
@@ -46,8 +46,8 @@
   padding-left: calc(var(--esp-3) + 15px + var(--esp-2));
 }
 .en-selector {
-  width: 190px;
-  flex: none;
+  flex: 0 1 190px;
+  min-width: 0;
 }
 .en-nada,
 .en-mas {

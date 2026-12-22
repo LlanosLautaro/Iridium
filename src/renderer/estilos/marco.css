@@ -340,6 +340,12 @@
   max-height: 60vh;
   overflow-y: auto;
 }
+/* Pegado al borde derecho de su botón: hacia la derecha se cortaría (lo decide Menu.tsx al abrir, T-316). */
+.con-menu > [role="menu"].a-la-izquierda {
+  right: 0;
+  left: auto;
+  transform-origin: top right;
+}
 .con-menu [role="menu"] .nota {
   margin: 0;
   padding: var(--esp-1) var(--esp-2) var(--esp-2);

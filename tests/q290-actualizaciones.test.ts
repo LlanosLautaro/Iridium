@@ -111,6 +111,19 @@ describe('el changelog de Acerca de', () => {
     ])
     expect(c.sinVer).toBe(0)
   })
+
+  it('lo que no se vio va a la vista aunque sea de una línea anterior, no plegado (T-316)', () => {
+    const c = armarChangelog({
+      cambios: CAMBIOS,
+      abiertas: [{ version: '1.9.4', commit: 'e500000', fecha: 3 }],
+      visto: { commit: 'b200000', fecha: 0 },
+    })
+    expect(c.sinVer).toBe(3)
+    expect(c.versiones.map((g) => [g.version, g.cambios.filter((x) => x.sinVer).length])).toEqual([
+      ['1.9.4', 3],
+    ])
+    expect(c.anteriores.map((g) => [g.version, g.cambios.length])).toEqual([['1.8', 2]])
+  })
 })
 
 describe('novedades.json', () => {

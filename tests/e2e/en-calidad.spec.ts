@@ -428,3 +428,45 @@ test('el resumen lleva a otro enlace guardado, Resumir de nuevo queda citado y l
   await s.getByRole('searchbox').focus()
   await expect(s.getByRole('alert')).toHaveCount(0)
 })
+
+test('con la ventana angosta, el menú … de la ficha entra entero y no corre la lista de costado; el buscador se lee', async () => {
+  // Veinte: con la barra de desplazamiento a la vista queda menos lugar, que es cuando se cortaba.
+  await sembrar(Array.from({ length: 20 }, (_, n) => enlace(n ? `n${n}` : 'a')))
+  const { win, s, abrirFila } = await entrar()
+  const menu = s.getByRole('menu')
+  const mas = s.getByRole('button', { name: 'Más', exact: true })
+  const izquierdas = async () => {
+    const [m, b] = [await menu.boundingBox(), await mas.boundingBox()]
+    return { menu: m?.x ?? 0, boton: b?.x ?? 0 }
+  }
+  await abrirFila('a').click()
+
+  // Con lugar, se abre hacia la derecha como siempre.
+  await mas.click()
+  await expect(menu).toBeVisible()
+  await win.waitForTimeout(300)
+  let x = await izquierdas()
+  expect(Math.abs(x.menu - x.boton)).toBeLessThan(3)
+  await win.keyboard.press('Escape')
+
+  await win.setViewportSize({ width: 1024, height: 700 })
+  await mas.click()
+  await expect(menu.getByRole('menuitem').first()).toBeVisible()
+  await win.waitForTimeout(300)
+  x = await izquierdas()
+  expect(x.menu).toBeLessThan(x.boton)
+  expect(await seSalen(s)).toEqual([])
+  expect(await s.locator('.en-cuerpo').evaluate((c) => c.scrollWidth - c.clientWidth)).toBeLessThanOrEqual(0)
+  await win.keyboard.press('Escape')
+
+  // «Busca o pega un enlace» entra en el campo: el ancho del texto contra el lugar que le queda.
+  const sobra = await s.getByLabel('Buscar o anotar un enlace').evaluate((c: HTMLInputElement) => {
+    const e = getComputedStyle(c)
+    const l = document.createElement('canvas').getContext('2d')
+    if (!l) return -1
+    l.font = e.font
+    const lugar = c.clientWidth - Number.parseFloat(e.paddingLeft) - Number.parseFloat(e.paddingRight)
+    return lugar - l.measureText(c.placeholder).width
+  })
+  expect(sobra).toBeGreaterThanOrEqual(0)
+})

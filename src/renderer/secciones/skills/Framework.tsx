@@ -229,6 +229,7 @@ export function Framework({ proyectos }: { proyectos: ProyectoFramework[] | null
               elegido={elegido}
               elegir={(c) => setFiltro(c as Filtro)}
               etiqueta="Filtrar los proyectos"
+              enLinea
             />
           )
         }
