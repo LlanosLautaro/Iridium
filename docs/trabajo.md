@@ -1564,8 +1564,9 @@ En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar
 Hecho el 2026-12-21: «Citar» en cada pregunta de la Bandeja la deja en la conversación sin mandarla; se entiende (Q-534).
 
 ## T-297 — Los enlaces, una sección propia de Iridium
-Estado: en curso · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
+Estado: hecho · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
 Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium para todos los proyectos: cada enlace con un resumen de mediana intensidad y etiquetas más precisas, asignado a uno o varios proyectos, que la IA de cualquier proyecto puede consultar con el conector. Los que se borran no se pierden: quedan en un historial (descartado o absorbido, con el porqué), y si un enlace vuelve a aparecer, se avisa. La propuesta, en `modulos/enlaces/propuesta.md`.
+Hecho el 2026-12-22: Enlaces es una sección del inicio (Ctrl+6) para todos los proyectos, con sus fichas, su historial y tus 184 enlaces; la IA de cada proyecto ve los suyos.
 
 ## T-298 — Grabar ideas habladas desde el celular
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
@@ -1655,3 +1656,11 @@ Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Origen: T-276
 Hacia marzo de 2027, repasar las tres señales de `research/uso-continuo-de-la-pc.md` › Cuándo volver a mirarlo: si OpenAI abrió Skydive a Codex o a la API, si Claude tiene algo parecido y si hay mediciones independientes. Si alguna se dio, proponer cómo probarlo en el evaluador, que es donde más serviría.
 Evaluada el 2026-12-22: chica, del Núcleo; es otra lectura corta, sin tocar la app, y puede ir sola cuando llegue la fecha.
 Recomendación: aprobar — cuesta poco y evita enterarse tarde si la IA pasa a usar la PC en vivo.
+
+## T-316 — Ronda de UX por el cierre de Enlaces
+Estado: pendiente · Fecha: 2026-12-22 · Origen: T-297 · Tamaño: mediano, sola
+Toca al cerrar un frente (`referencias/ronda-ux.md`). La ronda 6, del mismo día, ya miró toda la app con Enlaces casi terminado: esta mira lo nuevo desde entonces (la ficha con Resumir de nuevo y otro enlace en el resumen, y los comentarios en las ideas) y que lo demás no haya cambiado.
+
+## T-317 — Los enlaces por ver en la tarjeta, y renombrar etiquetas
+Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-22 · Origen: T-297
+Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicion.md` › Should): «3 enlaces por ver» en la tarjeta de un proyecto, que abre Enlaces filtrada por él, y renombrar una etiqueta o juntar dos en todos los enlaces.

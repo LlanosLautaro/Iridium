@@ -85,7 +85,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
 }
 .recuadro .ic { margin-top: 2px; }
 .recuadro strong { color: var(--texto); font-weight: 600; }
-.recuadro .cuerpo-recuadro { flex: 1; display: flex; flex-direction: column; gap: var(--esp-1); }
+.recuadro .cuerpo-recuadro { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: var(--esp-1); }
 .recuadro .acciones-recuadro { display: flex; gap: var(--esp-2); margin-top: var(--esp-2); }
 .recuadro.aviso { border-color: var(--espera-borde); background: var(--espera-fondo); }
 .recuadro.aviso > .ic { color: var(--espera); }
@@ -117,6 +117,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
   background-position: calc(100% - 15px) 14px, calc(100% - 10px) 14px; background-size: 5px 5px; background-repeat: no-repeat; }
 .selector option { background: var(--elevado); }
 .selector.sin-borde { border-color: transparent; color: var(--texto-2); }
+.selector.sin-borde:focus { border-color: var(--texto-2); }
 .etiqueta-campo { display: flex; flex-direction: column; gap: var(--esp-1); font-size: var(--tam-chico); color: var(--texto-2); }
 .casilla, .opcion { display: inline-flex; align-items: flex-start; gap: var(--esp-2); cursor: pointer; }
 .casilla input, .opcion input {
@@ -233,7 +234,7 @@ a.fila, .fila.se-abre { cursor: pointer; }
   background: var(--elevado); border-radius: var(--radio-tarjeta); box-shadow: var(--sombra-ventana);
 }
 .cuadro h2 { margin: 0; font: var(--estilo-titulo); }
-.cuadro p { margin: 0; color: var(--texto-2); }
+.cuadro p { margin: 0; color: var(--texto-2); overflow-wrap: anywhere; }
 .cuadro .pie { display: flex; justify-content: flex-end; gap: var(--esp-2); margin-top: var(--esp-2); }
 .ventana {
   width: var(--ancho-ventana); height: var(--alto-ventana); display: grid; grid-template-columns: var(--ancho-pestanas-ventana) 1fr; overflow: hidden;

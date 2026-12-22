@@ -54,10 +54,11 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 8. Calidad (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; el plugin viejo, borrado con respaldo; sigue la calidad, sola | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
-**2026-12-22, el plugin viejo de Enlaces, borrado (T-297):** tus 184 enlaces están en la sección Enlaces, con sus resúmenes: los comparé uno por uno antes de borrar. Por si acaso quedó una copia en `Documentos\Respaldos de Iridium`. Falta el repaso de calidad para cerrar el frente, que va solo.
+**2026-12-22, comentar una idea (R-218, D-384):** cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
+**2026-12-22, Enlaces, terminado (T-297, 1.17.0):** el repaso arregló errores chicos (la fecha en el historial, un filtro que vaciaba la lista sin avisar, un repetido que no se veía) y sumó **Resumir de nuevo** y los enlaces dentro de un resumen. El plugin viejo ya no está; quedó una copia en `Documentos\Respaldos de Iridium`.
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
 **2026-12-22, ronda de UX (T-308):** miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -78,7 +79,13 @@
   - [ ] En Ideas de Iridium, los cinco enlaces más nuevos y enseguida tus ideas: te sirve así, sin tener que bajar
   - [ ] «Ver los otros…» muestra todos los enlaces por ver
   - [ ] En Enlaces, las filas se entienden sin el sitio repetido debajo
+- **Q-545 — Prueba comentar una idea, en la versión nueva**
+  Tipo: prueba · Frente: Ideas
+  Contexto: Sale de tu comentario R-218 (D-384). Se ve al actualizar Iridium: abre una idea y escribe en «Deja un comentario para la IA…».
+  Comprobado: `evidencia/EN-calidad.md`
+  - [ ] Comentar ahí te resulta cómodo y se entiende que la IA responde después, en la misma idea
+  - [ ] Después de que la IA trabaje en el proyecto, su respuesta te sirve
 
 ## Próximo paso
-El repaso de calidad de la sección Enlaces y el cierre de su frente (T-297, va sola).
-**Leer antes:** `modulos/enlaces/estado.md` › Próximo paso.
+La ronda de UX por el cierre de Enlaces, corta: lo nuevo desde la ronda 6 (T-316, va sola).
+**Leer antes:** `10-operacion.md` › Rondas de UX (la ronda 6); `herramientas-ia.md` › lo de las capturas.

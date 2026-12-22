@@ -56,7 +56,10 @@ export function Menu({
       if (!ref.current?.contains(e.target as Node)) setAbierto(false)
     }
     const tecla = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') cerrar()
+      if (e.key !== 'Escape') return
+      // También con el foco afuera (un clic en el borde del menú): ese Esc es del menú, no de lo que está detrás.
+      e.preventDefault()
+      cerrar()
     }
     document.addEventListener('pointerdown', afuera)
     document.addEventListener('keydown', tecla)

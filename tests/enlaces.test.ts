@@ -430,6 +430,28 @@ describe('el guardado en la carpeta Ideas (app/enlaces.ts)', () => {
     expect(lista.enlaces).toHaveLength(1)
   })
 
+  it('si no se pudo guardar, lo vuelve a intentar solo y el aviso se va', async () => {
+    const e = crear({ carpeta: async () => join(dir, 'aparece'), reintento: 30 })
+    await e.anotar('https://a.org/uno')
+    await e.guardarYa()
+    expect((await e.lista()).error).toMatch(/No se pudo guardar/)
+    await mkdir(join(dir, 'aparece'))
+    await expect.poll(async () => (await e.lista()).error, { timeout: 4000 }).toBeNull()
+    expect(await readFile(join(dir, 'aparece', 'enlaces.json'), 'utf8')).toContain('https://a.org/uno')
+  })
+
+  it('un cambio que llega mientras se escribe el archivo también se guarda', async () => {
+    const e = crear({ espera: 100_000 })
+    await e.anotar('https://a.org/0')
+    for (let n = 1; n <= 8; n++) {
+      const guardando = e.guardarYa()
+      await e.anotar(`https://a.org/${n}`)
+      await guardando
+    }
+    await e.guardarYa()
+    expect(await readFile(join(dir, 'enlaces.json'), 'utf8')).toContain('https://a.org/8')
+  })
+
   it('la mudanza corre una vez, con el aviso hasta que se ve', async () => {
     const datos = {
       guardado: {

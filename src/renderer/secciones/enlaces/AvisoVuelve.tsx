@@ -1,5 +1,5 @@
 // «Ya lo tuviste» (EN-2): el aviso de un enlace del historial que se vuelve a copiar en Enlaces o a pegar en Ideas.
-import { type Enlace, fechaCorta, tituloDe } from '../../../compartido/enlaces'
+import { cuandoFue, type Enlace, fechaCorta, tituloDe } from '../../../compartido/enlaces'
 import { Icono } from '../../ui/Icono'
 
 /** «el 20 dic», «hoy» o «ayer» (sin «el»). */
@@ -25,7 +25,7 @@ export function AvisoVuelve({
       <div className="cuerpo-recuadro">
         <span>
           Ya lo tuviste: <strong>{tituloDe(e)}</strong>,{' '}
-          {e.estado === 'descartado' ? 'descartado' : 'absorbido'} {elDia(e.cambio, hoy)}
+          {e.estado === 'descartado' ? 'descartado' : 'absorbido'} {elDia(cuandoFue(e), hoy)}
           {e.estado === 'descartado' && e.porque ? `: «${e.porque}».` : ''}
           {e.estado === 'absorbido' && e.fue ? ` en ${e.fue}.` : ''}
         </span>

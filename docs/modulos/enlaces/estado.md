@@ -15,10 +15,11 @@
 | 5. Diseño técnico | hecho (D-379, D-380) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no suma piezas nuevas, solo el ícono de la cadena, que va con EN-I1) | — |
 | 7. Construcción | hecho (EN-I1 probada en Q-542; EN-I2 y EN-I3 comprobadas por el evaluador; el plugin viejo, borrado) | este archivo |
-| 8. Calidad | en curso | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 8. Calidad | hecho (2026-12-22, `evidencia/EN-calidad.md`) | este archivo |
+| 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.17.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, el frente cerrado** (T-297, 1.17.0): el repaso de calidad encontró y arregló varias cosas chicas: escribirle una nota a uno descartado lo pasaba a «hoy» en el historial, un filtro podía dejar la lista vacía sin que se viera por qué, y un repetido no aparecía si había algo buscado. También llegaron dos partes de la UX que faltaban: tocar otro enlace dentro de un resumen y **Resumir de nuevo**. Quedan para después los enlaces por ver en la tarjeta y renombrar etiquetas (T-317).
 **2026-12-22, el plugin viejo, borrado** (T-297): antes comparé los 184 enlaces del plugin con los de la sección: están todos, con sus resúmenes. Se fueron el plugin, sus datos y su herramienta; quedó una copia en `Documentos\Respaldos de Iridium`. La construcción está terminada; sigue la calidad, sola.
 **2026-12-22, EN-I3: Ideas y Enlaces, un solo lugar** (T-297): lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`).
 **2026-12-22, EN-I2: la IA ve los enlaces** (T-297): **Resumir los nuevos** deja citado el pedido en el chat de al lado y la IA escribe cada ficha, sin pisar lo tuyo; la IA de cada proyecto ve solo los suyos y marca los que usó, con a dónde fue. Comprobada por el evaluador, 9 de 10; lo que faltaba, arreglado después con su prueba automática (`evidencia/EN-I2.md`). Tu prueba de EN-I1 (Q-542), toda bien. Sigue EN-I3 (lo pegado en Ideas va a Enlaces), sola.
@@ -43,7 +44,8 @@
 - [x] Que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (EN-I2, T-297)
 - [x] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297)
 - [x] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542)
-- [ ] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297, mediano, sola)
+- [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
+- [ ] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (T-317, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -113,6 +115,24 @@
 
 - 2026-12-22 — **El plugin viejo, borrado** (T-297). Comparados por su dirección el archivo del plugin y `enlaces.json`: 184 de 184 están (dos eran el mismo enlace, por eso la mudanza contó 183) y ningún resumen se perdió. Respaldo de la lista y los resúmenes en `Documentos\Respaldos de Iridium\plugin-enlaces-2026-12-22-antes-de-borrarlo`. Borrados `.iridium/plugins/enlaces/`, lo guardado en `plugins-datos`, `tools/enlaces.mjs` y `tests/plugin-enlaces.test.ts`; los respaldos diarios de `respaldos-plugins` quedan. La mudanza sigue en el código, por si otra copia todavía tiene el plugin. Los permisos `portapapeles` y `navegador` siguen para cualquier plugin: su prueba con la app abierta usa ahora uno de muestra (`tests/e2e/t283-portapapeles.spec.ts`). Pasan esa, las de Enlaces y las de la vista propia (9 de 9), `pnpm typecheck` y `pnpm lint` (sin errores). En `pnpm test` con todo junto fallaron siete archivos la primera vez y seis la segunda, ninguno de Enlaces ni de plugins; esos seis pasan solos (`q290`, con más tiempo que sus 20 s).
 
+## Calidad (paso 8, 2026-12-22)
+**Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
+
+**Casos raros.** Encontrado y arreglado:
+- **La fecha del historial:** cambiar cualquier cosa de un descartado o absorbido lo movía a hoy. Ahora cuenta el día en que pasó al historial.
+- **Un filtro que no se ve:** al sacar el último enlace de la etiqueta o el proyecto elegidos, la lista quedaba vacía con el selector en «Todas».
+- **Un repetido con algo buscado** no se mostraba, ni uno pegado con un proyecto elegido.
+- **No se pudo guardar:** el aviso esperaba a que salieras de la nota, y solo se volvía a intentar con otro cambio; ahora prueba solo cada 5 segundos.
+- **Un cambio hecho mientras se escribía el archivo** podía no guardarse nunca. Encontrado leyendo; tiene su prueba.
+- **Más de 16 temas** no se guardaban y no decía nada: ahora + Tema se apaga con el motivo.
+- **Textos sin espacios y direcciones muy largas** ensanchaban la ficha, el aviso «Ya lo tuviste», «Nada con «…»» y el cuadro de borrar (los tres últimos, arreglados después de la segunda vuelta del evaluador, con su prueba).
+
+**Accesibilidad.** Esc cierra la ficha también desde la nota y desde el selector, y el menú + Tema desde su campo; Esc en la línea de Descartar… solo la cancela, y con un menú abierto cierra solo el menú (en toda la app); el foco se ve también en Tipo; al cerrar, sacar una etiqueta, descartar o borrar, el foco va a un lugar útil; Tab no sale del cuadro de Borrar. Contraste: ningún texto por debajo de 4,5:1.
+
+**Rendimiento.** Con mil enlaces de textos al máximo, la lista abre en alrededor de un segundo y medio, la ficha en un cuarto de segundo y buscar en una décima (con otras pruebas corriendo a la vez).
+
+**Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
+
 ## Próximo paso
-El repaso de calidad de la sección Enlaces y el cierre del frente (va sola): cada historia de `ux.md` con su prueba, los errores, el teclado y el lector de pantalla, y la lista con muchos enlaces. Al cerrar, T-297 a `hecho` y sube la versión (D-182).
-**Leer antes:** `ux.md` › las historias; `diseno-tecnico.md`; `../tienda/estado.md` › Calidad, como modelo.
+Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (T-317, va sola).
+**Leer antes:** `definicion.md` › Should; `diseno-tecnico.md`.

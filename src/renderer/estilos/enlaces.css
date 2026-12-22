@@ -20,7 +20,7 @@
   gap: var(--esp-4);
   padding: var(--esp-4) var(--esp-6) var(--esp-7);
 }
-.en-cuerpo > * {
+.en-cuerpo > :not(.solo-lector) {
   max-width: var(--ancho-lectura);
   width: 100%;
 }
@@ -51,6 +51,7 @@
 }
 .en-nada,
 .en-mas {
+  overflow-wrap: anywhere;
   margin: 0;
   color: var(--texto-3);
 }
@@ -99,16 +100,25 @@
   opacity: 1;
 }
 
-/* La ficha, dentro de la fila abierta: el resumen arriba y los datos en dos columnas. */
-.ficha-enlace .resumen {
+/* La ficha, dentro de la fila abierta: el resumen arriba y los datos en dos columnas. Nada sin espacios la ensancha. */
+.ficha-enlace {
+  overflow-wrap: anywhere;
+}
+.ficha-enlace .en-resumen {
   margin: 0 0 var(--esp-4);
   max-width: 68ch;
   color: var(--texto);
   line-height: 1.55;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.ficha-enlace .resumen.falta {
+.ficha-enlace .en-resumen.falta {
   color: var(--texto-3);
+}
+/* Otro enlace guardado, nombrado en el resumen (EN-3): la Etiqueta de enlace, como botón */
+.en-otro {
+  background: none;
+  font-family: inherit;
 }
 .en-titulo-entero {
   margin: 0 0 var(--esp-2);
@@ -116,7 +126,7 @@
 }
 .ficha-enlace .datos {
   display: grid;
-  grid-template-columns: 88px 1fr;
+  grid-template-columns: 88px minmax(0, 1fr);
   gap: var(--esp-2) var(--esp-4);
   align-items: center;
   margin: 0 0 var(--esp-3);
@@ -142,6 +152,7 @@
 }
 .en-tipo {
   width: auto;
+  max-width: 100%;
 }
 .ficha-enlace .en-url {
   font: var(--estilo-meta);
@@ -149,6 +160,10 @@
   overflow-wrap: anywhere;
 }
 .ficha-enlace .detalle-proy {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--texto-3);
 }
 .ya-no-esta b {

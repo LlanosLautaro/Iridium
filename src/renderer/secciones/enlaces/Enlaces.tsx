@@ -14,9 +14,12 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import {
+  cuandoFue,
   cuentasDe,
   detalleDeFila,
   type Enlace,
+  enHistorial,
+  entraEnBusqueda,
   esDireccion,
   etiquetasDe,
   FILTROS_ENLACES,
@@ -24,11 +27,14 @@ import {
   fechaCorta,
   filtrarEnlaces,
   type ListaEnlaces,
+  MAX_TEMAS,
   masEnHistorial,
   mesDe,
   NOMBRE_FILTRO,
   type ProyectoDeEnlace,
+  partesDeResumen,
   pedidoDeResumir,
+  pedidoDeResumirUno,
   proyectosDeFila,
   queFue,
   type ResultadoAnotar,
@@ -39,6 +45,7 @@ import {
 import { rutaGeneral, usarEstado } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
+import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -94,6 +101,18 @@ const CADA_MS = 1000
 /** Si el foco está en un campo donde se escribe: la lista no se redibuja debajo (D-126). */
 const escribiendo = () => !!document.activeElement?.closest('textarea, input:not([type="checkbox"]), select')
 
+/** El foco a la fila de un enlace: cerrar su ficha o cambiar su estado no lo deja en el aire. */
+const enfocarFila = (id: string) =>
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>(`.en-fila[data-id="${CSS.escape(id)}"] .en-abrir`)?.focus(),
+  )
+
+/** Después de sacar una ficha o escribir el detalle, el foco va al + de ese renglón. */
+const enfocarMas = (desde: Element) => {
+  const renglon = desde.closest('dd')
+  requestAnimationFrame(() => renglon?.querySelector<HTMLElement>('.con-menu > button')?.focus())
+}
+
 function useLista() {
   const [lista, setLista] = useState<ListaEnlaces | null>(null)
   const [falla, setFalla] = useState<string | null>(null)
@@ -118,6 +137,11 @@ function useLista() {
     const quitar = window.iridium.alCambiarEnlaces(() => {
       if (escribiendoAca()) {
         pendiente = true
+        // Si algo no se pudo guardar, se dice ya, aunque se siga escribiendo (EN-14).
+        window.iridium
+          .enlaces()
+          .then((l) => setLista((antes) => (antes ? { ...antes, error: l.error } : l)))
+          .catch(() => {})
         return
       }
       leer()
@@ -192,18 +216,33 @@ function ListaDeEnlaces() {
   // Los que cambiaron de estado mientras se miraba este filtro: siguen a la vista hasta cambiar de filtro (EN-5).
   const [quedan, setQuedan] = useState<Set<string>>(() => new Set())
   const filas = useRef<HTMLDivElement>(null)
+  const campoRef = useRef<HTMLInputElement>(null)
   const hoy = new Date()
 
   const enlaces = lista?.enlaces ?? []
-  const busqueda = { texto: vista.busqueda, proyecto: vista.proyecto, etiqueta: vista.etiqueta }
+  const etiquetas = useMemo(
+    // El selector muestra solo las etiquetas que tiene algún enlace; la ficha ofrece todo el vocabulario.
+    () => etiquetasDe(lista?.enlaces ?? [], { tipos: [], temas: [] }),
+    [lista],
+  )
+  const idos = yaNoEstan(enlaces, lista?.proyectos ?? [])
+  // Un proyecto o una etiqueta elegidos que ya no están en su selector no filtran: si no, la lista quedaría vacía por
+  // algo que no se ve.
+  const proyecto =
+    vista.proyecto === SIN_PROYECTO ||
+    [...(lista?.proyectos ?? []), ...idos].some((p) => p.carpeta === vista.proyecto)
+      ? vista.proyecto
+      : ''
+  const etiqueta = [
+    ...etiquetas.tipos.map((t) => `tipo:${t}`),
+    ...etiquetas.temas.map((t) => `tema:${t}`),
+  ].includes(vista.etiqueta)
+    ? vista.etiqueta
+    : ''
+  const busqueda = { texto: vista.busqueda, proyecto, etiqueta }
   const vistos = filtrarEnlaces(enlaces, vista.filtro, busqueda, quedan)
   const cuentas = cuentasDe(enlaces)
   const enElHistorial = masEnHistorial(enlaces, vista.filtro, busqueda)
-  const etiquetas = useMemo(
-    // El selector muestra solo las etiquetas que tiene algún enlace; la ficha ofrece todo el vocabulario.
-    () => etiquetasDe(enlaces, { tipos: [], temas: [] }),
-    [enlaces],
-  )
 
   const elegirFiltro = (f: FiltroEnlaces) => {
     setQuedan(new Set())
@@ -217,6 +256,22 @@ function ListaDeEnlaces() {
       filas.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }),
     )
   }, [])
+
+  // Lleva hasta un enlace: si lo que se buscaba lo esconde, se deja de buscar.
+  const buscando = useRef(busqueda)
+  buscando.current = busqueda
+  const mostrar = useCallback(
+    (e: Enlace) => {
+      if (!entraEnBusqueda(e, buscando.current)) {
+        setCampo('')
+        cambiarVista({ busqueda: '', proyecto: '', etiqueta: '' })
+      }
+      quedar(e.id)
+      setAbierta(e.id)
+      irA(e.id)
+    },
+    [cambiarVista, quedar, irA],
+  )
 
   // Desde «Para revisar» de Ideas (EN-8): llega con la ficha de ese enlace abierta.
   useEffect(() => {
@@ -239,13 +294,11 @@ function ListaDeEnlaces() {
       } else if (ultimo.tipo === 'ya-estaba') {
         sonar('repetido')
         setResaltada(ultimo.enlace.id)
-        setAbierta(ultimo.enlace.id)
-        quedar(ultimo.enlace.id)
-        irA(ultimo.enlace.id)
+        mostrar(ultimo.enlace)
       } else setVuelve(ultimo.enlace)
       leer()
     },
-    [leer, irA, quedar],
+    [leer, mostrar, quedar],
   )
   useCaptura(vista.pausa, alAnotar)
 
@@ -256,6 +309,7 @@ function ListaDeEnlaces() {
       if (e.key !== 'Escape' || e.defaultPrevented || escribiendo()) return
       if (document.querySelector('.velo, [role="menu"]')) return
       setAbierta(null)
+      enfocarFila(abierta)
     }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
@@ -265,6 +319,9 @@ function ListaDeEnlaces() {
     const r = await window.iridium.anotarEnlace(url)
     setCampo('')
     cambiarVista({ busqueda: '' })
+    // Uno nuevo no tiene proyecto ni etiquetas: con esos filtros puestos, lo recién pegado no se vería.
+    if (r.tipo === 'nuevo' && !entraEnBusqueda(r.enlace, { ...busqueda, texto: '' }))
+      cambiarVista({ proyecto: '', etiqueta: '' })
     alAnotar([r])
   }
 
@@ -363,6 +420,7 @@ function ListaDeEnlaces() {
           <label className="en-buscar">
             <Icono nombre="busca" />
             <input
+              ref={campoRef}
               className="campo en-buscar-campo"
               type="search"
               placeholder="Busca o pega un enlace"
@@ -395,7 +453,7 @@ function ListaDeEnlaces() {
               <select
                 className="selector en-selector"
                 aria-label="De qué proyecto"
-                value={vista.proyecto}
+                value={proyecto}
                 onChange={(e) => cambiarVista({ proyecto: e.target.value })}
               >
                 <option value="">Todos los proyectos</option>
@@ -405,7 +463,7 @@ function ListaDeEnlaces() {
                     {p.nombre}
                   </option>
                 ))}
-                {yaNoEstan(enlaces, lista?.proyectos ?? []).map((p) => (
+                {idos.map((p) => (
                   <option key={p.carpeta} value={p.carpeta}>
                     {p.nombre} (ya no está)
                   </option>
@@ -414,7 +472,7 @@ function ListaDeEnlaces() {
               <select
                 className="selector en-selector"
                 aria-label="Con qué etiqueta"
-                value={vista.etiqueta}
+                value={etiqueta}
                 onChange={(e) => cambiarVista({ etiqueta: e.target.value })}
               >
                 <option value="">Todas las etiquetas</option>
@@ -465,11 +523,9 @@ function ListaDeEnlaces() {
             hoy={hoy}
             volver={async () => {
               await window.iridium.estadoEnlace(vuelve.id, 'por-ver')
-              quedar(vuelve.id)
-              setAbierta(vuelve.id)
+              mostrar(vuelve)
               setVuelve(null)
               leer()
-              irA(vuelve.id)
             }}
             dejar={() => setVuelve(null)}
           />
@@ -491,7 +547,7 @@ function ListaDeEnlaces() {
               ? `Nada con «${vista.busqueda.trim()}» en ${NOMBRE_FILTRO[vista.filtro]}.`
               : vista.filtro === 'historial'
                 ? 'Todavía no descartaste ni absorbiste ningún enlace.'
-                : vista.proyecto || vista.etiqueta
+                : proyecto || etiqueta
                   ? `No hay enlaces así en ${NOMBRE_FILTRO[vista.filtro]}.`
                   : vacioDe(vista.filtro)}
           </p>
@@ -510,11 +566,12 @@ function ListaDeEnlaces() {
                       hoy={hoy}
                       lista={lista}
                       abierta={abierta === e.id}
-                      resaltada={false}
+                      resaltada={resaltada === e.id}
                       abrir={() => setAbierta(abierta === e.id ? null : e.id)}
                       alCambiar={leer}
                       quedar={quedar}
                       borrar={() => setBorrando(e)}
+                      mostrar={mostrar}
                     />
                   ))}
                 </div>
@@ -538,6 +595,7 @@ function ListaDeEnlaces() {
                 alCambiar={leer}
                 quedar={quedar}
                 borrar={() => setBorrando(e)}
+                mostrar={mostrar}
               />
             ))}
           </div>
@@ -560,6 +618,7 @@ function ListaDeEnlaces() {
             setBorrando(null)
             setAbierta(null)
             leer()
+            campoRef.current?.focus()
           }}
         />
       )}
@@ -597,7 +656,7 @@ function yaNoEstan(
 function porMes(enlaces: readonly Enlace[], hoy: Date): [string, Enlace[]][] {
   const r = new Map<string, Enlace[]>()
   for (const e of enlaces) {
-    const m = mesDe(e.cambio, hoy)
+    const m = mesDe(cuandoFue(e), hoy)
     r.set(m, [...(r.get(m) ?? []), e])
   }
   return [...r.entries()]
@@ -613,6 +672,7 @@ function FilaEnlace({
   alCambiar,
   quedar,
   borrar,
+  mostrar,
 }: {
   e: Enlace
   hoy: Date
@@ -623,12 +683,14 @@ function FilaEnlace({
   alCambiar: () => void
   quedar: (id: string) => void
   borrar: () => void
+  mostrar: (e: Enlace) => void
 }) {
-  const historial = e.estado === 'absorbido' || e.estado === 'descartado'
+  const historial = enHistorial(e)
   const volver = async () => {
     await window.iridium.estadoEnlace(e.id, 'por-ver')
     quedar(e.id)
     alCambiar()
+    enfocarFila(e.id)
   }
   const clases = [
     'fila con-detalle en-fila',
@@ -669,7 +731,7 @@ function FilaEnlace({
           {!historial && e.proyectos.length > 0 && (
             <span className="proyectos-fila">{proyectosDeFila(e)}</span>
           )}
-          {fechaCorta(historial ? e.cambio : e.anotado, hoy)}
+          {fechaCorta(historial ? cuandoFue(e) : e.anotado, hoy)}
         </span>
       </div>
       {abierta && (
@@ -681,6 +743,11 @@ function FilaEnlace({
           quedar={quedar}
           borrar={borrar}
           volver={volver}
+          mostrar={mostrar}
+          cerrar={() => {
+            abrir()
+            enfocarFila(e.id)
+          }}
         />
       )}
     </>
@@ -696,6 +763,8 @@ function FichaEnlace({
   quedar,
   borrar,
   volver,
+  mostrar,
+  cerrar,
 }: {
   e: Enlace
   hoy: Date
@@ -704,8 +773,13 @@ function FichaEnlace({
   quedar: (id: string) => void
   borrar: () => void
   volver: () => Promise<void>
+  /** Va hasta otro enlace y abre su ficha: el que nombra el resumen (EN-3). */
+  mostrar: (e: Enlace) => void
+  cerrar: () => void
 }) {
-  const historial = e.estado === 'absorbido' || e.estado === 'descartado'
+  const historial = enHistorial(e)
+  const general = usarEstado((s) => rutaGeneral(s.lista))
+  const citar = usarEstado((s) => s.citar)
   const [nota, setNota] = useState(e.nota)
   const [pide, setPide] = useState<'absorbido' | 'descartado' | null>(null)
   const [porque, setPorque] = useState('')
@@ -723,10 +797,29 @@ function FichaEnlace({
   const estado = async (hacia: Enlace['estado'], texto?: string) => {
     await window.iridium.estadoEnlace(e.id, hacia, texto ?? null)
     quedar(e.id)
+    if (pide) enfocarFila(e.id)
     setPide(null)
     setPorque('')
     alCambiar()
   }
+  /** Cancelar la línea de Absorbido… o Descartar…: el foco vuelve al botón que la abrió. */
+  const pidio = useRef<HTMLElement | null>(null)
+  const noPedir = () => {
+    setPide(null)
+    pidio.current?.focus()
+  }
+  // Con la línea de Absorbido… o Descartar… abierta, Esc la cancela esté donde esté el foco, y no cierra la ficha.
+  useEffect(() => {
+    if (!pide) return
+    const tecla = (x: globalThis.KeyboardEvent) => {
+      if (x.key !== 'Escape' || document.querySelector('.velo, [role="menu"]')) return
+      x.preventDefault()
+      setPide(null)
+      pidio.current?.focus()
+    }
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
+  }, [pide])
   const proyectosGrilla = lista?.proyectos ?? []
   const hay = new Set(proyectosGrilla.map((p) => p.carpeta))
   const temasLibres = (lista?.vocabulario.temas ?? []).filter((t) => !e.temas.includes(t))
@@ -742,12 +835,41 @@ function FichaEnlace({
   ].filter(Boolean)
 
   return (
-    <div className="cuerpo-fila ficha-enlace">
+    // biome-ignore lint/a11y/noStaticElementInteractions: solo mira Esc, para cerrar la ficha también desde sus campos.
+    <div
+      className="cuerpo-fila ficha-enlace"
+      onKeyDown={(x) => {
+        if (x.key !== 'Escape' || x.defaultPrevented) return
+        x.preventDefault()
+        cerrar()
+      }}
+    >
       {e.titulo && tituloDe(e).length > 60 && <p className="en-titulo-entero">{tituloDe(e)}</p>}
-      <p className={e.resumen ? 'resumen' : 'resumen falta'}>
+      <p className={e.resumen ? 'en-resumen' : 'en-resumen falta'}>
         {e.noLeido
           ? `No se pudo leer: ${e.noLeido}`
-          : (e.resumen ?? 'Todavía no tiene resumen: lo escribe la IA cuando se lo pidas.')}
+          : e.resumen
+            ? partesDeResumen(e.resumen, lista?.enlaces ?? [], e.id).map((p, n) =>
+                typeof p === 'string' ? (
+                  p
+                ) : (
+                  <button
+                    // biome-ignore lint/suspicious/noArrayIndexKey: las partes de un resumen no cambian de orden.
+                    key={n}
+                    type="button"
+                    className="nota-enlace en-otro"
+                    title={`Ver su ficha: ${p.url}`}
+                    onClick={() => {
+                      mostrar(p)
+                      enfocarFila(p.id)
+                    }}
+                  >
+                    <Icono nombre="enlace" />
+                    {tituloDe(p)}
+                  </button>
+                ),
+              )
+            : 'Todavía no tiene resumen: lo escribe la IA cuando se lo pidas.'}
       </p>
       <dl className="datos">
         <dt>Dirección</dt>
@@ -777,14 +899,22 @@ function FichaEnlace({
                 type="button"
                 className="quitar"
                 aria-label={`Sacar ${t}`}
-                onClick={() => void cambiar({ temas: e.temas.filter((x) => x !== t) })}
+                onClick={(x) => {
+                  enfocarMas(x.currentTarget)
+                  void cambiar({ temas: e.temas.filter((y) => y !== t) })
+                }}
               >
                 <Icono nombre="x" />
               </button>
             </span>
           ))}
           <Menu
-            titulo="Sumar un tema"
+            titulo={
+              e.temas.length < MAX_TEMAS * 2
+                ? 'Sumar un tema'
+                : `Un enlace lleva hasta ${MAX_TEMAS * 2} temas`
+            }
+            deshabilitado={e.temas.length >= MAX_TEMAS * 2}
             boton={
               <>
                 <Icono nombre="mas" />
@@ -855,9 +985,10 @@ function FichaEnlace({
                   type="button"
                   className="quitar"
                   aria-label={`Sacar ${p.nombre}`}
-                  onClick={() =>
-                    void cambiar({ proyectos: e.proyectos.filter((x) => x.carpeta !== p.carpeta) })
-                  }
+                  onClick={(x) => {
+                    enfocarMas(x.currentTarget)
+                    void cambiar({ proyectos: e.proyectos.filter((y) => y.carpeta !== p.carpeta) })
+                  }}
                 >
                   <Icono nombre="x" />
                 </button>
@@ -939,11 +1070,25 @@ function FichaEnlace({
               <Icono nombre="tilde" />
               En uso
             </button>
-            <button type="button" className="boton sin-fondo chico" onClick={() => setPide('absorbido')}>
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={(x) => {
+                pidio.current = x.currentTarget
+                setPide('absorbido')
+              }}
+            >
               <Icono nombre="flecha" />
               Absorbido…
             </button>
-            <button type="button" className="boton sin-fondo chico" onClick={() => setPide('descartado')}>
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              onClick={(x) => {
+                pidio.current = x.currentTarget
+                setPide('descartado')
+              }}
+            >
               <Icono nombre="x" />
               Descartar…
             </button>
@@ -952,6 +1097,24 @@ function FichaEnlace({
         <Menu titulo="Más" claseBoton="boton solo-icono chico" boton={<Icono nombre="puntos" />}>
           {(cerrar) => (
             <>
+              {general && !e.deUsuario.includes('resumen') && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    cerrar()
+                    citar(general, {
+                      clave: `enlace:resumir:${e.id}`,
+                      tipo: 'Enlaces',
+                      nombre: `Resumir ${tituloDe(e)}`,
+                      texto: pedidoDeResumirUno(e.url),
+                    })
+                  }}
+                >
+                  <Icono nombre="robot" />
+                  {e.resumen || e.noLeido ? 'Resumir de nuevo' : 'Resumir'}
+                </button>
+              )}
               {e.estado !== 'por-ver' && !historial && (
                 <button
                   type="button"
@@ -1000,16 +1163,13 @@ function FichaEnlace({
               if (x.key === 'Enter') {
                 x.preventDefault()
                 void estado(pide, porque)
-              } else if (x.key === 'Escape') {
-                x.preventDefault()
-                setPide(null)
               }
             }}
           />
           <button type="button" className="boton secundario chico" onClick={() => void estado(pide, porque)}>
             {pide === 'descartado' ? 'Descartar' : 'Pasar al historial'}
           </button>
-          <button type="button" className="boton sin-fondo chico" onClick={() => setPide(null)}>
+          <button type="button" className="boton sin-fondo chico" onClick={noPedir}>
             Cancelar
           </button>
         </div>
@@ -1029,7 +1189,8 @@ function TemaNuevo({ sumar }: { sumar: (t: string) => void }) {
       value={t}
       onChange={(x) => setT(x.target.value)}
       onKeyDown={(x) => {
-        x.stopPropagation()
+        // Lo que se escribe es del campo (Inicio y Fin); Esc y las flechas siguen siendo del menú.
+        if (!['Escape', 'ArrowDown', 'ArrowUp'].includes(x.key)) x.stopPropagation()
         if (x.key === 'Enter' && t.trim()) {
           x.preventDefault()
           sumar(t.trim().toLowerCase())
@@ -1058,9 +1219,11 @@ function DetalleProyecto({ p, listo }: { p: ProyectoDeEnlace; listo: (detalle: s
         onKeyDown={(x) => {
           if (x.key === 'Enter') {
             x.preventDefault()
-            ;(x.target as HTMLInputElement).blur()
+            enfocarMas(x.currentTarget)
+            x.currentTarget.blur()
           } else if (x.key === 'Escape') {
             x.preventDefault()
+            enfocarMas(x.currentTarget)
             listo(null)
           }
         }}
@@ -1125,6 +1288,8 @@ function AvisoMudanza({ m, listo }: { m: NonNullable<ListaEnlaces['mudanza']>; l
 /** «¿Borrar este enlace del todo?» en el cuadro del centro (EN-5). El foco empieza en No. */
 function CuadroBorrar({ e, cerrar, listo }: { e: Enlace; cerrar: () => void; listo: () => void }) {
   const no = useRef<HTMLButtonElement>(null)
+  const cuadro = useRef<HTMLDivElement>(null)
+  useFocoEnVentana(cuadro)
   useEffect(() => no.current?.focus(), [])
   useEffect(() => {
     const tecla = (x: globalThis.KeyboardEvent) => {
@@ -1138,7 +1303,13 @@ function CuadroBorrar({ e, cerrar, listo }: { e: Enlace; cerrar: () => void; lis
   }, [cerrar])
   return createPortal(
     <div className="velo capa-cuadro">
-      <div className="cuadro" role="alertdialog" aria-modal="true" aria-labelledby="borrar-enlace-t">
+      <div
+        ref={cuadro}
+        className="cuadro"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="borrar-enlace-t"
+      >
         <h2 id="borrar-enlace-t">¿Borrar este enlace del todo?</h2>
         <p>
           <strong>{tituloDe(e)}</strong> no va a reconocerse si vuelve.

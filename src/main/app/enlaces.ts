@@ -74,6 +74,8 @@ export interface DepsEnlaces {
   ahora?: () => number
   /** Cuánto se espera después del último cambio para guardar (ms). */
   espera?: number
+  /** Si no se pudo guardar, cuándo se vuelve a intentar (ms). */
+  reintento?: number
 }
 
 export class Enlaces {
@@ -221,18 +223,30 @@ export class Enlaces {
       const a = this.a
       try {
         await this.mirarDisco()
-        await escribirAtomico(this.ruta, reglas.escribirEnlaces(this.a ?? a))
+        const escrito = this.a ?? a
+        await escribirAtomico(this.ruta, reglas.escribirEnlaces(escrito))
         this.fechaDisco = (await stat(this.ruta)).mtimeMs
-        this.sinGuardar = false
-        this.borrados.clear()
+        // Lo que cambió mientras se escribía sigue sin guardar: lo toma el próximo guardado, ya programado.
+        if (this.a === escrito) {
+          this.sinGuardar = false
+          this.borrados.clear()
+        }
         if (this.error?.startsWith('No se pudo guardar')) {
           this.error = null
           this.d.alCambiar()
         }
       } catch (e) {
+        const antes = this.error
         this.error = `No se pudo guardar la lista de enlaces (${(e as NodeJS.ErrnoException).code ?? String(e)}): lo cambiado sigue acá y se guarda cuando se pueda.`
-        this.d.registrar(`Enlaces: ${this.error}`)
-        this.d.alCambiar()
+        if (this.error !== antes) {
+          this.d.registrar(`Enlaces: ${this.error}`)
+          this.d.alCambiar()
+        }
+        // Se vuelve a intentar solo, sin esperar otro cambio; no retiene a Iridium al cerrar.
+        if (!this.temporizador) {
+          this.temporizador = setTimeout(() => void this.guardarYa(), this.d.reintento ?? 5000)
+          this.temporizador.unref()
+        }
       }
     })
     return this.guardando
