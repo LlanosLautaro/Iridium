@@ -152,7 +152,7 @@ Sacar      En la tienda ─→ [Sacar de la tienda] ─→ «¿Sacar Alfa de la 
 
         [Pedir a la IA que lo saque]  [Repasar de nuevo]           [Cancelar] [Publicar]
 ```
-- **+ Agregar** captura: **Desde un archivo…** o **Desde una maqueta de Diseño** (Iridium la captura, como las de la Revisión). Hasta 6; se ordenan arrastrando y se sacan con su ×. Un recordatorio gris: «Mejor con datos de muestra, sin tus cosas».
+- **+ Agregar** captura: **Desde un archivo…** o **Desde una maqueta de Diseño** (Iridium la captura, como las de la Revisión). Hasta 6; se ordenan arrastrando (con el teclado, ← y → en su ×) y se sacan con su ×. Un recordatorio gris: «Mejor con datos de muestra, sin tus cosas».
 - La ficha de la derecha es la misma que muestra la Tienda (no una copia), y cambia mientras escribís.
 - **El repaso** arranca solo al abrir y dice en qué va («Bajando el instalador 1.3.0…», «Mirando adentro del instalador…», «Leyendo el texto de las capturas…»); al cambiar el texto o las capturas, repasa solo eso de nuevo. Lo que frena va primero, en rojo con ✕ y la palabra «frena»; lo que avisa, con ! y plegado.
 - **Publicar** está deshabilitado mientras repasa o si algo frena (con la razón al pasar el mouse); sin nada que frena, se habilita. La primera vez suma arriba del botón: «Se crea el repo público iridium-tienda en tu GitHub».

@@ -1615,3 +1615,7 @@ Hecho el 2026-12-22: mientras la IA está por retomar, el proyecto sigue ocupado
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-22 · Origen: pedido del usuario en el chat (2026-12-22)
 Que Ideas muestre, en las ya evaluadas, si la IA recomienda aprobar o rechazar y por qué.
 Hecho el 2026-12-22: cada idea evaluada dice con una estrella si conviene aprobarla o rechazarla y, al abrirla, por qué. Las de ahora ya la tienen; las que se evalúen desde hoy la traen solas.
+
+## T-308 — Ronda de UX al cerrar la Tienda
+Estado: pendiente · Fecha: 2026-12-22 · Origen: Tienda pasó a hecho · Tamaño: mediano, sola
+Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 5 (2026-12-19) se cerró la Tienda y entró la sección Enlaces: entran las dos.

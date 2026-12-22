@@ -49,7 +49,7 @@
 | Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, DE-I4, miradas en Q-526) | hecho |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
-| Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: lo público de escritorio y Mandar al celular, probados con tu cuenta y otra PC (Q-512, Q-514; T-237 hecha); el QR para bajar el APK de Iridium sin la app, probado con un celular (T-282, D-372, Q-533); sigue la calidad y el cierre, solo; las versiones nuevas suben solas (D-339); la sección Android, probada en Q-485; tu app del celular, pública (T-257, Q-503) | en curso |
+| Tienda (`modulos/tienda/estado.md`) | sección | en operación (con el hito 10; probada con tu cuenta, otra PC y tu celular en Q-512, Q-514 y Q-533; calidad y cierre el 2026-12-22, 1.16.0) | hecho |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | cerrado en la propuesta: lo cancelaste en Q-410 (D-331) | descartado |
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
@@ -57,15 +57,15 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, la Tienda cerrada** (avance solo, 1.16.0): el repaso encontró que quien ya había visto una app no veía nunca sus capturas nuevas, que en Publicar no se podía llevar una captura al último lugar y que el teclado se perdía en varios momentos. Arreglado y comprobado por otra IA (`evidencia/TI-calidad.md`). De paso, en toda la app, Esc en un menú cierra solo el menú. Llega con la próxima versión; queda la ronda de UX (T-308, va sola).
 **2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Las decides en Ideas; se ve con la próxima versión.
 **2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
 **2026-12-22, tu comentario (R-217):** el botón del esfuerzo dice el que se usa de verdad («Medio» con Opus 5.6) aunque no lo hayas elegido. Quedó anotado que «Predeterminado» puede nombrar otro modelo que el que se usa (T-304, va sola).
-**2026-12-22, el «falló» de T-304 en el aviso:** no falló, no llegó a empezar: el avance solo tomó el proyecto justo cuando la otra conversación terminaba de esperar sus pruebas. Arreglado (T-306); T-304 sigue pendiente y va sola.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
 (ninguna)
 
 ## Próximo paso
-Construir EN-I3 de Enlaces: lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (T-297, va sola); después, apagar el plugin viejo.
-**Leer antes:** `modulos/enlaces/estado.md` › Próximo paso.
+La ronda de UX de toda la interfaz por el cierre de la Tienda (T-308, va sola), antes de la próxima función nueva. Después, construir EN-I3 de Enlaces: lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (T-297, va sola); después, apagar el plugin viejo.
+**Leer antes:** `referencias/ronda-ux.md` del framework y `10-operacion.md` › Rondas de UX; para EN-I3, `modulos/enlaces/estado.md` › Próximo paso.

@@ -98,13 +98,20 @@ export function Menu({
   }
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: solo mira a dónde va el foco para cerrar el menú al salir con Tab.
+    // biome-ignore lint/a11y/noStaticElementInteractions: solo mira a dónde va el foco y Esc, para cerrar el menú.
     <div
       ref={ref}
       className={clase ? `con-menu ${clase}` : 'con-menu'}
       onBlur={(e) => {
         // Tab fuera del menú lo cierra; un clic adentro en algo que no toma el foco, no.
         if (abierto && e.relatedTarget && !ref.current?.contains(e.relatedTarget)) setAbierto(false)
+      }}
+      onKeyDown={(e) => {
+        // Esc cierra el menú y nada más: no la ficha o la ventana en la que está.
+        if (!abierto || e.key !== 'Escape') return
+        e.preventDefault()
+        e.stopPropagation()
+        cerrar()
       }}
     >
       <button

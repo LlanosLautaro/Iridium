@@ -19,13 +19,14 @@ import {
 import { usarEstado } from '../../estado'
 import { BajarLaApp } from '../../marco/ajustes/BajarLaApp'
 import { Cabecera } from '../../ui/Cabecera'
+import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
 import { escucharInstalar, instalarApp, usarInstalar } from './instalar'
 import { CuadroSacar, ponerAlDia } from './Publicar'
 
-/** Las imágenes ya bajadas en esta ventana, por `id/archivo` (null: no se pudo). */
+/** Las imágenes ya bajadas en esta ventana, por `id/archivo`. La que no se pudo no queda: se pide de nuevo. */
 const imagenes = new Map<string, Promise<string | null>>()
 
 function useImagen(id: string, archivo: string | null): string | null {
@@ -40,6 +41,7 @@ function useImagen(id: string, archivo: string | null): string | null {
       imagenes.set(clave, p)
     }
     void p.then((u) => {
+      if (u === null && imagenes.get(clave) === p) imagenes.delete(clave)
       if (vigente) setUrl(u)
     })
     return () => {
@@ -289,6 +291,8 @@ function CapturaGrande({
   actual.current = i
   const url = useImagen(id, capturas[i] ?? null)
   const botonCerrar = useRef<HTMLButtonElement>(null)
+  const cuadro = useRef<HTMLElement>(null)
+  useFocoEnVentana(cuadro)
   useEffect(() => {
     botonCerrar.current?.focus()
     const tecla = (e: KeyboardEvent) => {
@@ -305,6 +309,7 @@ function CapturaGrande({
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
     <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar(i)}>
       <figure
+        ref={cuadro}
         className="captura-grande"
         role="dialog"
         aria-modal="true"
@@ -481,6 +486,9 @@ function MandarAlCelular({
   )
 }
 
+/** Si el foco no está en ningún control (el que lo tenía se fue). */
+const enElAire = () => !document.activeElement || document.activeElement === document.body
+
 function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sacada: () => void }) {
   const [ficha, setFicha] = useState<FichaTiendaVista | null>(null)
   const [ampliada, setAmpliada] = useState<number | null>(null)
@@ -504,6 +512,11 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
     leer()
     atras.current?.focus()
   }, [leer])
+  /** Reintentar se va con el foco: pasa a ‹ Tienda. */
+  const releer = () => {
+    leer()
+    atras.current?.focus()
+  }
   const tira = useRef<HTMLDivElement>(null)
   // Al cerrar la ampliada, el foco vuelve a la captura que se miraba (así Esc sigue funcionando en la ficha).
   const cerrarAmpliada = useCallback((ultima: number) => {
@@ -533,11 +546,32 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
   // Al terminar, el foco va a lo que queda (Abrir o Instalar de nuevo) para que el teclado no se pierda.
   const acciones = useRef<HTMLDivElement>(null)
   const estabaTrabajando = useRef(false)
+  /** El foco está en ‹ Tienda porque se fue el botón que lo tenía, no porque lo pusiste ahí. */
+  const focoPrestado = useRef(false)
+  const estadoPaso = paso?.estado
+  // biome-ignore lint/correctness/useExhaustiveDependencies: también con cada paso (`estadoPaso`): cambia qué botones hay.
   useEffect(() => {
-    if (estabaTrabajando.current && !trabajando)
+    // Al empezar se va Instalar, y al terminar de bajar, Cancelar: si tenían el foco, pasa a ‹ Tienda.
+    if (trabajando && enElAire()) {
+      atras.current?.focus()
+      focoPrestado.current = true
+    }
+    // Solo si no lo moviste a otro lado mientras instalaba.
+    if (estabaTrabajando.current && !trabajando && (enElAire() || focoPrestado.current))
       acciones.current?.querySelector<HTMLElement>('[data-foco-instalar]')?.focus()
     estabaTrabajando.current = trabajando
-  }, [trabajando])
+  }, [trabajando, estadoPaso])
+  // Con el foco en ningún lado (un clic en el título), Esc también vuelve a la lista. En la captura del evento: después,
+  // el menú abierto que lo recibió ya se habría cerrado y Esc cerraría las dos cosas.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !enElAire() || document.querySelector('.velo, [role="menu"]')) return
+      e.preventDefault()
+      volver()
+    }
+    window.addEventListener('keydown', tecla, true)
+    return () => window.removeEventListener('keydown', tecla, true)
+  }, [volver])
   const instalarEsta = () => {
     if (!f) return
     setErrorAbrir(null)
@@ -556,7 +590,15 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
     >
       <header className="cabecera">
         <div className="fila-cab">
-          <button ref={atras} type="button" className="boton sin-fondo" onClick={volver}>
+          <button
+            ref={atras}
+            type="button"
+            className="boton sin-fondo"
+            onBlur={() => {
+              focoPrestado.current = false
+            }}
+            onClick={volver}
+          >
             <Icono nombre="izquierda" />
             Tienda
           </button>
@@ -580,7 +622,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                   <span className="senal ambar">Necesita una Iridium más nueva</span>
                 )}
                 {enEstaPC && <span className="senal">La armas en esta PC</span>}
-                {soloAndroid && !enEstaPC && !mandada && (f.celular || f.deUnProyecto) && (
+                {soloAndroid && !enEstaPC && !mandada && (hayCelular || f.deUnProyecto) && (
                   <span className="senal">Se instala desde el celular</span>
                 )}
                 {f?.android && !enEstaPC && !f.deUnProyecto && app.estado !== 'mas-nueva' && (
@@ -748,7 +790,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                       <strong>No se pudo abrir la ficha de {app.nombre}</strong>
                       <span>{ficha.motivo}</span>
                       <div className="acciones-recuadro">
-                        <button type="button" className="boton secundario chico" onClick={leer}>
+                        <button type="button" className="boton secundario chico" onClick={releer}>
                           <Icono nombre="reintentar" />
                           Reintentar
                         </button>
@@ -763,7 +805,7 @@ function Ficha({ app, volver, sacada }: { app: AppTienda; volver: () => void; sa
                       <strong>No se encontró la última versión de {f.nombre}</strong>
                       {f.motivoVersion && <span>{f.motivoVersion}</span>}
                       <div className="acciones-recuadro">
-                        <button type="button" className="boton secundario chico" onClick={leer}>
+                        <button type="button" className="boton secundario chico" onClick={releer}>
                           <Icono nombre="reintentar" />
                           Reintentar
                         </button>
@@ -837,6 +879,8 @@ export function Tienda() {
       .then((l) => {
         // La lista recién leída ya sabe cuáles están instaladas y cuáles tienen una versión nueva.
         if (l.tipo === 'ok') usarInstalar.getState().olvidarTerminadas()
+        // Y las imágenes se piden otra vez: el dueño pudo cambiarlas (el proceso principal sabe cuáles bajar).
+        imagenes.clear()
         setLectura(l)
       })
       .catch((e: unknown) =>

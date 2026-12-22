@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-451, D-312: como está, con la marca de internet) | `ux.md` |
 | 5. Diseño técnico | hecho (D-295; las versiones nuevas, D-304; lo público, D-338) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | hecho (la Tira de capturas, PZ-19; las maquetas `tienda-*.html`) | `docs/diseno/piezas.css` |
-| 7. Construcción | en curso (lo público de escritorio, Mandar al celular y las versiones nuevas que suben solas, D-339, hechos el 2026-12-15; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
-| 8. Calidad | en curso (lo construido, probado por vos: Q-512, Q-514 y Q-533; falta el repaso de calidad del frente) | este archivo |
-| 9. Lanzamiento | pendiente | este archivo |
+| 7. Construcción | hecho (lo público de escritorio, Mandar al celular y las versiones nuevas que suben solas, D-339, hechos el 2026-12-15; antes, hecho: el repaso, el catálogo, el repaso del instalador y el de cada app al publicar; la sección para ver, Instalar, Publicar y Sacar; las capturas desde una maqueta, Poner al día desde la ficha y la línea para el dueño) | este archivo |
+| 8. Calidad | hecho (2026-12-22, el avance solo; lo construido, probado por ti en Q-512, Q-514 y Q-533) | este archivo › Calidad |
+| 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.16.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, el frente cerrado** (avance solo, 1.16.0): el repaso de calidad encontró que quien ya había visto una app no veía nunca su ícono ni sus capturas nuevas, que las capturas de Publicar no se podían arrastrar al último lugar y que el teclado se perdía en varios momentos. Arreglado; el detalle, en › Calidad. La Tienda queda en operación.
 **2026-12-22, el QR probado (Q-533):** con la cámara de un celular sin la app, el QR bajó Iridium, Android dejó instalarla y se entendió sin explicación. T-282 quedó hecha. Lo construido de la Tienda está todo probado por vos; sigue el repaso de calidad y el cierre del frente, solo.
 **2026-12-21, bajar la app de Iridium con un QR** (T-282, D-372): en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara, baja la app de esta PC por la Wi-Fi de la casa. Si esta PC no la arma, la trae antes de la Tienda y la comprueba. Otra IA lo comprobó (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **2026-12-15, las versiones nuevas suben solas** (avance solo, T-237, D-339): cuando esta PC termina de armar una versión nueva de una app que ya es pública (o la IA deja un APK nuevo al terminar su turno), Iridium la repasa y, si nada frena, la sube sola al repo de instaladores; en la ficha del catálogo cambia solo la versión (y vacía «Qué cambió», que hablaba de la de antes): el nombre, la descripción y las capturas quedan. Solo sube si sos el dueño del catálogo y la versión de esta PC es mayor que la publicada; una app que la ficha no trae (el APK de una app pública solo de escritorio) no se suma sola. Si el repaso frena, no sube: un aviso de Windows lo dice y Ajustes › Este proyecto muestra «la 2.0.2 no subió sola: el repaso frena», con **Poner al día** para ver qué. Pruebas: `tests/tienda/publicar-tienda.test.ts` (2 más). Lo probás con tu cuenta en Q-512.
@@ -99,8 +100,25 @@
 - [x] Bajar el APK de Iridium a un celular que todavía no tiene la app: un QR en la ficha de Iridium y en Ajustes › Celular que lo baja de la PC por la Wi-Fi de la casa (T-282, D-372)
 - [x] Probar el QR con un celular sin la app de Iridium (T-282, Q-533)
 - [x] Cerrar la calidad del frente con lo probado: T-282 a hecho y el paso 8 al día (T-282, Q-533)
-- [ ] La calidad y el cierre del frente: el repaso con la app (casos raros, teclado, contraste, tiempos) y el paso 9 (mediano, sola)
+- [x] La calidad y el cierre del frente: el repaso con la app (casos raros, teclado, contraste, tiempos) y el paso 9
 
+
+## Calidad (paso 8, 2026-12-22, el avance solo)
+**Historias.** Lo construido ya tenía sus pruebas (`tests/tienda/` y `tests/e2e/tienda.spec.ts`, 16 con la app abierta), sus informes (`evidencia/T-237.md`, `T-237-celular.md`, `T-257.md`, `T-282.md`) y tu prueba con tu cuenta, otra PC y tu celular (Q-512, Q-514, Q-533). Este repaso suma `tests/e2e/ti-calidad.spec.ts` (9) y otra IA lo comprobó: `evidencia/TI-calidad.md`.
+
+**Casos raros.** Encontrado y arreglado:
+- **Las imágenes viejas:** quien ya había visto una app seguía viendo para siempre el ícono y las capturas de esa primera vez, aunque su dueño los cambiara. Ahora se piden de nuevo cuando el catálogo cambia; sin internet valen las de antes.
+- **Las imágenes que no llegaron** por un corte no se volvían a pedir hasta cerrar Iridium. Ahora, al volver a entrar a la Tienda.
+- **Ordenar las capturas en Publicar:** no se podía llevar una al último lugar, y con seis la tira no se desplazaba al arrastrar.
+- **Lo escrito en Publicar** en el último medio segundo antes de cerrar se perdía.
+- Por lectura, sin prueba propia: un repaso viejo que contestaba tarde podía pisar al nuevo en Publicar, y la línea «Se instala desde el celular» no se enteraba de un celular recién emparejado.
+- Probado y bien: 60 apps con nombres de 60 letras y descripciones de 300, también con la ventana angosta; entradas rotas en el catálogo, que no esconden a las demás.
+
+**Accesibilidad.** Arreglado: Esc en un menú cierra solo el menú (antes, también la ficha o la ventana; vale para toda la app); Tab no sale de la captura ampliada, Publicar ni Volver a privada, y al cerrarlas el foco vuelve; al instalar, el teclado no queda en el aire ni se mueve de donde lo pusiste; las capturas se ordenan también con ← y → desde su ✕; la opción de un menú que tiene el foco lleva su contorno, en toda la app. Contraste: ningún texto por debajo de 4,5:1 en la lista, la ficha, Publicar y Volver a privada.
+
+**Rendimiento.** Con 60 apps, la lista abrió entre 94 y 278 ms y la ficha entre 73 y 317 ms (con la Tienda de muestra, sin contar la red).
+
+**Verificado:** `pnpm typecheck`; Vitest entero: 2.629 pasan y 4 fallaron con la PC cargada (tres por tiempo, de `q290` y `t132`, y una de `enlaces`), que solas pasan (60 de 60); Playwright: las 25 de la Tienda y 55 más de lo que usa los menús, Ajustes y el teclado.
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -111,6 +129,7 @@
 | `package.json`, `herramientas-ia.md` | `iridium.tienda` (el catálogo) e `IRIDIUM_TIENDA` | D-295 | sí (2026-12-08) |
 | `05-arquitectura.md` › Integraciones y Seguridad | El repo de instaladores, la API de subida y el APK de la Tienda al celular | D-338 | sí (2026-12-11) |
 | `puente/celular.ts` | Las apps de Android mandadas desde la Tienda en Apps del celular, con un id de 16 como el de un proyecto (`idDeMandada`) | D-338 | sí (2026-12-15) |
+| `docs/diseno/piezas.css` (Menú y Tira de capturas) | El contorno del foco en las opciones y la tira chica sin encaje | la calidad del frente | sí (2026-12-22) |
 | `.gitignore`, `movil/armar-apk.mjs` | `.iridium/apk/` fuera de git; el armado de la app del celular deja ahí su APK | T-257 | sí (2026-12-13) |
 
 ## Iteraciones
@@ -118,6 +137,18 @@
 |---|---|---|
 
 ## Log de iteraciones
+- 2026-12-22 — **La calidad del frente** (paso 8, avance solo). Criterios de aceptación (escritos antes de arreglar y de comprobar):
+  1. Con 60 apps, nombres de 60 letras sin espacios y descripciones de 300, la lista y la ficha no se salen de su ancho, tampoco con la ventana angosta, y la Tienda se abre en menos de 2 segundos.
+  2. Una app rota en el catálogo no esconde a las demás.
+  3. Si las imágenes no llegaron por falta de internet, al volver la conexión y entrar de nuevo a la Tienda se ven, sin cerrar Iridium.
+  4. Cuando el dueño cambia el ícono o las capturas de una app, quien ya la había visto ve los nuevos al volver a entrar a la Tienda; sin internet, sigue viendo los de antes.
+  5. Con el teclado: Esc en el menú `…` de la ficha cierra solo el menú; con la captura ampliada, Publicar o Volver a privada abiertas, Tab no sale de la ventana; al cerrarlas, el foco vuelve a donde estaba y Esc sigue andando.
+  6. Al tocar Instalar, Esc sigue volviendo a la lista; si mientras instala pasas el foco a otra parte de la ventana, al terminar no se mueve de ahí.
+  7. En Publicar, Esc con el menú Agregar abierto cierra solo el menú, y lo escrito justo antes de cerrar queda guardado para la próxima.
+  8. Las capturas de Publicar se ordenan arrastrando a cualquier lugar, también al último, y con el teclado.
+  9. Ningún texto de la lista, la ficha, Publicar y Volver a privada tiene menos contraste que 4,5:1, y el foco se ve en todos los controles.
+
+  Lo hecho, en › Calidad. En la primera vuelta el evaluador encontró tres fallas (el foco que quedaba en el aire al pasar de Cancelar a «Instalando…», la tira de seis capturas que no se desplazaba al arrastrar y el foco casi invisible en los menús), arregladas antes de la segunda. En la segunda, una más, chica: Esc después de un clic en el borde del menú `…` cerraba también la ficha; arreglada con su prueba, sin otra vuelta (son dos como mucho). Informe: `evidencia/TI-calidad.md`.
 - 2026-12-21 — **Bajar la app de Iridium con un QR** (T-282, D-372). Criterios de aceptación (escritos al terminar de construir, antes de la comprobación; otra vez no antes de construir):
   1. En Ajustes › Celular, sin celular emparejado, debajo de Emparejar un celular está **Bajar la app con un QR**, con «Para un celular que todavía no tiene la app de Iridium.».
   2. Al tocarlo se ve un QR, «Iridium <versión> · <tamaño>», «Vence en 10:00» que cuenta hacia atrás, la dirección para escribir a mano y **Listo**; todo entra en el cuadro de Ajustes, sin cortarse.
@@ -161,5 +192,4 @@
 - 2026-12-13 — La pasada del evaluador con la regla de D-348 (Q-466, Q-503). Con el instalador real de Iridium 1.13.0, el repaso de Publicar terminaba en «no se pudo repasar: ENOENT … default_app.asar»: dentro de Iridium, `node:fs` lee cada `.asar` como una carpeta, y todo instalador de Electron trae uno suelto. Arreglado en la misma pasada: el repaso lee la carpeta y los archivos con `original-fs` (`fs-sin-asar.ts` › `abrirArchivo` y `leerCarpeta`), con una prueba que corre el repaso dentro de Electron y fallaba sin el arreglo (`tests/tienda/repaso-instalador.test.ts`). En la segunda vuelta terminó «sin nada» en 51 s (535 MB). De Q-466 sale la primera casilla y de Q-503 las dos primeras (`evidencia/Q-466.md`, `evidencia/Q-503.md`); queda en las dos solo lo que se hace con tu cuenta.
 
 ## Próximo paso
-La calidad y el cierre del frente: el repaso con la app (casos raros, teclado, contraste, tiempos), el paso 9 y la versión nueva (va sola).
-**Leer antes:** `referencias/08-calidad.md` del framework; `modulos/mascotas/estado.md` › Calidad, como ejemplo de un cierre.
+Nada por hacer: el frente está en operación y lo nuevo llega como trabajo a su ruta. La ronda de UX que toca al cerrarlo es T-308, del Núcleo.

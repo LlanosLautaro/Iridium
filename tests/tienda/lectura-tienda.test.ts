@@ -209,6 +209,36 @@ describe('las imágenes', () => {
     await expect(lector.imagen('alfa', '../../catalogo.json')).rejects.toThrow()
   })
 
+  it('se piden de nuevo cuando el catálogo cambió después de bajarlas; si no se puede, vale la de antes', async () => {
+    const carpeta = await temporal()
+    let indice = INDICE
+    let imagen = PNG
+    const g = github({
+      [`${RAW}/catalogo.json`]: () => new Response(indice),
+      [`${RAW}/apps/alfa/icono.png`]: () => new Response(new Uint8Array(imagen)),
+    })
+    let ahora = new Date(Date.now() - 60 * 60_000)
+    const lector = new LectorTienda(carpeta, 'cuenta/iridium-tienda', g.pedir, () => ahora)
+    const pedidas = () => g.pedidos.filter((p) => p.url.endsWith('icono.png')).length
+    await lector.catalogo()
+    const ruta = await lector.imagen('alfa', 'icono.png')
+    // El mismo catálogo, leído de nuevo: la imagen no se vuelve a bajar.
+    ahora = new Date()
+    await lector.catalogo()
+    await lector.imagen('alfa', 'icono.png')
+    expect(pedidas()).toBe(1)
+    // El dueño cambió el ícono (el mismo nombre) y rehízo el índice.
+    imagen = Buffer.concat([PNG, Buffer.from('nueva')])
+    indice = JSON.stringify({ ...JSON.parse(INDICE), actualizado: '2026-12-20T10:00' })
+    await lector.catalogo()
+    await lector.imagen('alfa', 'icono.png')
+    expect(await readFile(ruta)).toEqual(imagen)
+    // Sin internet, queda la que había.
+    g.cortar()
+    expect(await lector.imagen('alfa', 'icono.png')).toBe(ruta)
+    expect(await readFile(ruta)).toEqual(imagen)
+  })
+
   it('una captura de más de 2 MB no se guarda', async () => {
     const datos = await temporal()
     const grande = Buffer.concat([PNG, Buffer.alloc(2 * 1024 * 1024)])

@@ -131,6 +131,9 @@
   display: flex;
   flex-direction: column;
 }
+.publicar-tienda:focus {
+  outline: none; /* el foco inicial mientras se prepara; sus controles sí lo muestran */
+}
 .publicar-tienda > header {
   display: flex;
   align-items: center;

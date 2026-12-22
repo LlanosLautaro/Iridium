@@ -57,6 +57,8 @@ interface Recordado {
   etag: string | null
   vistoEl: string
   texto: string
+  /** Cuándo se vio cambiar el índice por última vez: las imágenes bajadas antes se piden de nuevo. */
+  cambioEl?: string
 }
 
 function interpretarRecordado(texto: string): Recordado {
@@ -64,7 +66,15 @@ function interpretarRecordado(texto: string): Recordado {
   if (o.version !== 1 || typeof o.texto !== 'string' || typeof o.vistoEl !== 'string')
     throw new Error('el catálogo recordado está roto')
   interpretarIndice(o.texto)
-  return { version: 1, etag: typeof o.etag === 'string' ? o.etag : null, vistoEl: o.vistoEl, texto: o.texto }
+  return {
+    version: 1,
+    etag: typeof o.etag === 'string' ? o.etag : null,
+    vistoEl: o.vistoEl,
+    texto: o.texto,
+    ...(typeof o.cambioEl === 'string' && !Number.isNaN(Date.parse(o.cambioEl))
+      ? { cambioEl: o.cambioEl }
+      : {}),
+  }
 }
 
 /** Pide la dirección siguiendo las redirecciones a mano, cada una revisada. Devuelve también los 304. */
@@ -131,6 +141,12 @@ export function motivoDe(e: unknown): string {
   return /fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ECONNRESET|network/i.test(m) ? 'sin internet' : m
 }
 
+/**
+ * GitHub sigue dando la copia vieja de un archivo unos 5 minutos después de cambiarlo: una imagen bajada en ese rato
+ * no se da por buena.
+ */
+const COPIA_VIEJA_MS = 10 * 60_000
+
 export class LectorTienda {
   private readonly archivoRecordado: string
   private readonly carpetaImagenes: string
@@ -162,13 +178,14 @@ export class LectorTienda {
       )
       const vistoEl = this.ahora().toISOString()
       if (respuesta.status === 304 && recordado) {
-        await this.recordar({ ...recordado, vistoEl })
+        await this.recordar({ ...recordado, vistoEl, cambioEl: recordado.cambioEl ?? vistoEl })
         return { ...interpretarIndice(recordado.texto), origen: 'internet', vistoEl }
       }
       if (respuesta.status === 304) throw new Error('GitHub respondió 304 sin nada recordado')
       const texto = (await leerEntero(respuesta, LARGO_INDICE)).toString('utf8')
       const indice = interpretarIndice(texto)
-      await this.recordar({ version: 1, etag: respuesta.headers.get('etag'), vistoEl, texto })
+      const cambioEl = recordado?.texto === texto ? (recordado.cambioEl ?? vistoEl) : vistoEl
+      await this.recordar({ version: 1, etag: respuesta.headers.get('etag'), vistoEl, texto, cambioEl })
       await this.limpiarImagenes(indice.apps.map((a) => (a.tipo === 'app' ? a.app.id : a.id)))
       return { ...indice, origen: 'internet', vistoEl }
     } catch (e) {
@@ -325,19 +342,31 @@ export class LectorTienda {
   }
 
   /**
-   * Un ícono o una captura de una app, bajado a `imagenes/<id>/` la primera vez; devuelve dónde quedó. El nombre del
-   * archivo lo valida el esquema de la ficha (`icono.png`, `captura-1.png`…); acá se vuelve a revisar.
+   * Un ícono o una captura de una app, bajado a `imagenes/<id>/`; devuelve dónde quedó. Se vuelve a pedir si el
+   * catálogo cambió después de bajarlo (su dueño pudo cambiar la imagen, que conserva el nombre); si no se puede, vale
+   * la de antes. El nombre del archivo lo valida el esquema de la ficha (`icono.png`, `captura-1.png`…); acá se vuelve a revisar.
    */
   async imagen(id: string, archivo: string): Promise<string> {
     if (!/^(?:icono\.(?:png|svg)|captura-[1-6]\.png)$/.test(archivo))
       throw new Error('esa imagen no es de la ficha')
     const url = direccionEnCatalogo(this.repo, 'apps', id, archivo)
     const destino = join(this.carpetaImagenes, id, archivo)
-    try {
-      if ((await stat(destino)).size > 0) return destino
-    } catch {
-      // No está: se baja.
+    const guardada = await stat(destino).catch(() => null)
+    const hay = !!guardada && guardada.size > 0
+    if (hay) {
+      const recordado = await leerDatos(this.archivoRecordado, interpretarRecordado)
+      const cambio = recordado?.cambioEl ? Date.parse(recordado.cambioEl) : 0
+      if (guardada.mtimeMs >= cambio + COPIA_VIEJA_MS) return destino
     }
+    try {
+      return await this.bajarImagen(url, id, archivo, destino)
+    } catch (e) {
+      if (hay) return destino
+      throw e
+    }
+  }
+
+  private async bajarImagen(url: string, id: string, archivo: string, destino: string): Promise<string> {
     const respuesta = await pedir(url, 'catalogo', this.pedirCon)
     const bytes = await leerEntero(respuesta, archivo.startsWith('icono') ? LARGO_ICONO : LARGO_CAPTURA)
     if (!esLaImagen(bytes, archivo)) throw new Error('esa imagen no es lo que dice ser')

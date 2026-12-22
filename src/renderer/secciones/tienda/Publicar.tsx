@@ -24,6 +24,7 @@ import {
 } from '../../../compartido/tienda'
 import { usarEstado } from '../../estado'
 import { Ajuste } from '../../marco/ajustes/Ajuste'
+import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { usarInstalar } from './instalar'
@@ -56,6 +57,8 @@ function useEscape(cerrar: () => void, activo: boolean): void {
     if (!activo) return
     const tecla = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
+      // Con un menú abierto (Agregar), Esc es del menú.
+      if ((e.target as Element | null)?.closest?.('.con-menu:has([role="menu"])')) return
       e.stopPropagation()
       e.preventDefault()
       cerrar()
@@ -83,6 +86,8 @@ export function CuadroSacar({
   const [haciendo, setHaciendo] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const cancelar = useRef<HTMLButtonElement>(null)
+  const cuadro = useRef<HTMLDivElement>(null)
+  useFocoEnVentana(cuadro)
   useEffect(() => cancelar.current?.focus(), [])
   useEscape(cerrar, !haciendo)
   const sacar = async () => {
@@ -103,6 +108,7 @@ export function CuadroSacar({
   return createPortal(
     <div className="velo capa-cuadro">
       <div
+        ref={cuadro}
         className="cuadro"
         role="alertdialog"
         aria-modal="true"
@@ -156,6 +162,7 @@ export function EnLaTiendaAjuste() {
   const [estado, setEstado] = useState<EnLaTienda | null>(null)
   const [publicando, setPublicando] = useState(false)
   const [sacando, setSacando] = useState(false)
+  const cambio = useRef(false)
   const leer = useCallback(() => {
     if (!ruta || !window.iridium?.enLaTienda) return
     window.iridium
@@ -164,6 +171,14 @@ export function EnLaTiendaAjuste() {
       .catch(() => setEstado({ tipo: 'no' }))
   }, [ruta])
   useEffect(leer, [leer])
+  // Publicada o vuelta a privada, el botón que tenía el foco se fue: pasa al que quedó en el bloque.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: corre cuando el bloque se vuelve a leer.
+  useEffect(() => {
+    if (!cambio.current) return
+    cambio.current = false
+    if (!document.activeElement || document.activeElement === document.body)
+      document.querySelector<HTMLElement>('.en-la-tienda button')?.focus()
+  }, [estado])
   // Pedida desde la Tienda: la vista previa se abre sola cuando el bloque ya sabe que se puede publicar.
   const pedido = usarPedidoPublicar((x) => x.ruta)
   useEffect(() => {
@@ -231,6 +246,7 @@ export function EnLaTiendaAjuste() {
           cerrar={() => setPublicando(false)}
           publicada={() => {
             setPublicando(false)
+            cambio.current = true
             leer()
           }}
         />
@@ -243,6 +259,7 @@ export function EnLaTiendaAjuste() {
           cerrar={() => setSacando(false)}
           listo={() => {
             setSacando(false)
+            cambio.current = true
             leer()
           }}
         />
@@ -353,21 +370,27 @@ function VentanaPublicar({
   const primerCampo = useRef<HTMLInputElement>(null)
   const datosActuales = useRef(datos)
   datosActuales.current = datos
+  const ventana = useRef<HTMLDivElement>(null)
+  useFocoEnVentana(ventana)
+  useEffect(() => ventana.current?.focus(), [])
   useEscape(cerrar, !publicando)
+  // El último pedido de cada parte: si uno viejo contesta después, no pisa al nuevo.
+  const pedidos = useRef<Record<ParteDelRepaso, number>>({ ficha: 0, instalador: 0, capturas: 0 })
 
   const repasar = useCallback(
     (parte: ParteDelRepaso, deNuevo = false) => {
+      const n = ++pedidos.current[parte]
+      const poner = (r: LineaDelRepaso[]) => {
+        if (pedidos.current[parte] === n) setLineas((l) => ({ ...l, [parte]: r }))
+      }
       setLineas((l) => ({ ...l, [parte]: null }))
       window.iridium
         .repasarTienda(ruta, parte, datosActuales.current, deNuevo)
-        .then((r) => setLineas((l) => ({ ...l, [parte]: r })))
+        .then(poner)
         .catch((e: unknown) =>
-          setLineas((l) => ({
-            ...l,
-            [parte]: [
-              { clave: parte, titulo: TITULOS[parte], estado: 'no-pudo', resumen: motivoDe(e), detalle: [] },
-            ],
-          })),
+          poner([
+            { clave: parte, titulo: TITULOS[parte], estado: 'no-pudo', resumen: motivoDe(e), detalle: [] },
+          ]),
         )
     },
     [ruta],
@@ -406,18 +429,30 @@ function VentanaPublicar({
 
   // Lo escrito se guarda y la ficha se repasa de nuevo un momento después de dejar de escribir.
   const primera = useRef(true)
+  const sinGuardar = useRef(false)
   useEffect(() => {
     if (vista?.tipo !== 'ok') return
     if (primera.current) {
       primera.current = false
       return
     }
+    sinGuardar.current = true
     const t = setTimeout(() => {
+      sinGuardar.current = false
       void window.iridium.guardarFichaTienda(ruta, datos).catch(() => undefined)
       repasar('ficha')
     }, 400)
     return () => clearTimeout(t)
   }, [datos, ruta, vista, repasar])
+
+  // Cerrar justo después de escribir no lo pierde.
+  useEffect(
+    () => () => {
+      if (sinGuardar.current)
+        void window.iridium.guardarFichaTienda(ruta, datosActuales.current).catch(() => undefined)
+    },
+    [ruta],
+  )
 
   const cambiarCapturas = (nuevas: CapturaElegida[]) => {
     setCapturas(nuevas)
@@ -452,9 +487,31 @@ function VentanaPublicar({
   }
   const soltarEn = (destino: string) => {
     if (!arrastrando || arrastrando === destino) return
-    const claves = capturas.map((c) => c.clave).filter((c) => c !== arrastrando)
-    claves.splice(claves.indexOf(destino), 0, arrastrando)
+    // Queda en el lugar de la captura donde se suelta: así también se llega al último.
+    const claves = capturas.map((c) => c.clave)
+    const lugar = claves.indexOf(destino)
+    claves.splice(claves.indexOf(arrastrando), 1)
+    claves.splice(lugar, 0, arrastrando)
     void ordenar(claves)
+  }
+  const tira = useRef<HTMLSpanElement>(null)
+  /** El foco a la ✕ de la captura `i` (sin capturas, al botón Agregar), cuando la tira ya cambió. */
+  const enfocarCaptura = (i: number) =>
+    requestAnimationFrame(() => {
+      const equis = tira.current?.querySelectorAll<HTMLElement>('.quitar')
+      const cual = equis?.length
+        ? equis[Math.min(i, equis.length - 1)]
+        : ventana.current?.querySelector<HTMLElement>('.capturas-desde > button')
+      cual?.focus()
+    })
+  /** Con el teclado, desde la ✕: ← y → la mueven un lugar. */
+  const mover = async (i: number, a: number) => {
+    const claves = capturas.map((c) => c.clave)
+    const [clave] = claves.splice(i, 1)
+    if (!clave || a < 0 || a > claves.length) return
+    claves.splice(a, 0, clave)
+    await ordenar(claves)
+    enfocarCaptura(a)
   }
 
   const android = vista?.tipo === 'ok' ? vista.android : undefined
@@ -588,9 +645,9 @@ function VentanaPublicar({
               <span>Capturas</span>
               <span className="con-agregar">
                 {capturas.length > 0 && (
-                  <span className="tira-capturas chica">
+                  <span className="tira-capturas chica" ref={tira}>
                     {capturas.map((c, i) => (
-                      // biome-ignore lint/a11y/noStaticElementInteractions: se ordenan arrastrando; con el teclado, sacar y volver a agregar.
+                      // biome-ignore lint/a11y/noStaticElementInteractions: se ordenan arrastrando; con el teclado, ← y → en su ✕.
                       <span
                         key={c.clave}
                         className={`captura${arrastrando === c.clave ? ' arrastrando' : ''}`}
@@ -610,8 +667,17 @@ function VentanaPublicar({
                           type="button"
                           className="quitar"
                           aria-label={`Sacar la captura ${i + 1}`}
+                          title="Sacar (← y → la mueven)"
+                          aria-keyshortcuts="ArrowLeft ArrowRight"
+                          onKeyDown={(e) => {
+                            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+                            e.preventDefault()
+                            void mover(i, e.key === 'ArrowLeft' ? i - 1 : i + 1)
+                          }}
                           onClick={() =>
-                            void ordenar(capturas.filter((x) => x.clave !== c.clave).map((x) => x.clave))
+                            void ordenar(
+                              capturas.filter((x) => x.clave !== c.clave).map((x) => x.clave),
+                            ).then(() => enfocarCaptura(i))
                           }
                         >
                           <Icono nombre="x" />
@@ -770,6 +836,8 @@ function VentanaPublicar({
   return createPortal(
     <div className="velo capa-cuadro">
       <div
+        ref={ventana}
+        tabIndex={-1}
         className="ventana publicar-tienda"
         role="dialog"
         aria-modal="true"
