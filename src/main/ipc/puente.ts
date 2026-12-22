@@ -95,6 +95,7 @@ import {
   leerNotaIdea,
   lugarDeProyecto,
   lugarDeSueltas,
+  motivoDeRechazo,
   moverIdea,
   type NombresDePedidos,
   pegarImagenIdea,
@@ -3006,6 +3007,9 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.comentarIdea, async (_, ruta: unknown, codigo: unknown, escrito: unknown) =>
     comentarIdea(await lugar(ruta), CodigoIdea.parse(codigo), Escrito.parse(escrito)),
+  )
+  ipcMain.handle(CANALES.motivoIdea, async (_, ruta: unknown, codigo: unknown, escrito: unknown) =>
+    motivoDeRechazo(await lugar(ruta), CodigoIdea.parse(codigo), Escrito.parse(escrito)),
   )
   ipcMain.handle(CANALES.notaIdea, async (_, ruta: unknown, codigo: unknown) =>
     leerNotaIdea(await lugar(ruta), CodigoIdea.parse(codigo)),

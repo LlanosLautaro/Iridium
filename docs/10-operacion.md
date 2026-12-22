@@ -103,6 +103,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-22, el avance solo espera tu respuesta procesada (T-249):** (movido de `estado.md` el 2026-12-22) un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
+
 **2026-12-22, revisión del avance solo:** (movido de `estado.md` el 2026-12-22) grabar ideas habladas (T-298) pasó al frente Android en dos pasos; el primero va solo: cómo se pasa a texto en la PC y la pantalla dibujada, para que la apruebes.
 
 **2026-12-22, ronda de UX (T-308):** (movido de `estado.md` el 2026-12-22) miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).

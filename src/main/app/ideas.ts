@@ -5,6 +5,7 @@ import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import {
   type EstadoDesdeIdeas,
+  esLineaDeRechazo,
   type IdeasDeProyecto,
   type IdeasProyecto,
   type IdeaVista,
@@ -19,6 +20,7 @@ import { tieneFramework } from '../core/control'
 import {
   agregarIdea,
   cambiarEstado,
+  cambiarMotivo,
   cambiarTitulo,
   type IdeaNueva,
   ideasDe,
@@ -254,6 +256,7 @@ export async function cambiarEstadoIdea(
   lugar: string | LugarIdeas,
   codigo: string,
   estado: EstadoDesdeIdeas,
+  hoy = new Date(),
 ): Promise<ResultadoIdea> {
   const l = lugarDe(lugar)
   try {
@@ -262,10 +265,32 @@ export async function cambiarEstadoIdea(
     const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
       const i = buscarIdea(l, texto, codigo)
       if (typeof i === 'string') return { error: i }
-      const nuevo = cambiarEstado(texto, codigo, estado)
+      const nuevo = cambiarEstado(texto, codigo, estado, diaDe(hoy))
       return nuevo === null
         ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
         : { texto: nuevo, dato: codigo }
+    })
+    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
+  } catch (e) {
+    return { tipo: 'error', mensaje: motivo(e) }
+  }
+}
+
+/** Por qué se rechazó una idea (T-248), opcional: vacío lo saca. */
+export async function motivoDeRechazo(
+  lugar: string | LugarIdeas,
+  codigo: string,
+  escrito: string,
+): Promise<ResultadoIdea> {
+  const l = lugarDe(lugar)
+  try {
+    const sin = await sinFramework(l)
+    if (sin) return { tipo: 'error', mensaje: sin }
+    const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
+      const i = buscarIdea(l, texto, codigo)
+      if (typeof i === 'string') return { error: i }
+      const nuevo = cambiarMotivo(texto, codigo, escrito)
+      return nuevo === null ? { error: `${codigo} ya no está rechazada` } : { texto: nuevo, dato: codigo }
     })
     return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
   } catch (e) {
@@ -418,7 +443,10 @@ export async function moverIdea(
       titulo: i.titulo,
       de: i.de,
       fecha: i.fecha ?? diaDe(new Date()),
-      texto: i.texto,
+      // Llega sin evaluar: su rechazo no va con ella (T-248).
+      texto: partirLineas(i.texto)
+        .filter((t) => !esLineaDeRechazo(t))
+        .join('\n'),
     }
     const dado = await numeroDado(a)
     const r = await cambiarConCuidado(a.carpeta, a.archivo, (texto) => {

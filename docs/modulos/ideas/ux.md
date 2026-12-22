@@ -44,6 +44,10 @@
   - [ ] En la idea abierta, el campo «Deja un comentario para la IA…» con **Comentar** (o Enter) deja el comentario en la idea, con quién y cuándo; vale en las del usuario, las de la IA y los pedidos.
   - [ ] El renglón dice «Comentada» hasta que la IA responde, y después «Con respuesta»; la respuesta se lee debajo del comentario.
   - [ ] Cerrar la idea sin mandar el comentario no lo pierde mientras Iridium sigue abierto; si no se pudo guardar, sigue en el campo.
+- **ID-13 —** Como usuario quiero anotar por qué rechazo una idea, si quiero, y no ver las rechazadas viejas (T-248, D-385).
+  - [ ] Rechazar (el botón o el clic derecho) sigue siendo un clic; la idea queda abierta con el campo «¿Por qué no? Si quieres, déjalo escrito…», aunque el filtro ya no la muestre.
+  - [ ] El porqué se guarda solo un momento después de escribir, con Enter, con **Guardar** o al cerrar la idea, y se lee en el renglón, debajo del título. Volver a sin evaluar o aprobarla se lo lleva. Las rechazadas de antes no lo piden.
+  - [ ] Las rechazadas hace más de un mes van al final, plegadas en «Rechazadas hace más de un mes», con su cuenta; en el filtro Rechazadas, si solo hay de esas, ya están desplegadas.
 - **ID-7 —** Como usuario quiero anotar en el inicio lo que todavía no tiene proyecto y pasarlo a uno después (Q-177).
   - [ ] En Ideas del inicio, al lado del campo, el selector de proyecto dice «Sin proyecto»; con otro elegido, la idea va directo a ese proyecto (y se avisa «Anotada en Alfa · Ver»).
   - [ ] En una idea suelta abierta, Mover a un proyecto abre la lista de proyectos con framework; al elegir uno, la idea pasa con su nota y sus imágenes, sin evaluar, y se avisa «Movida a Alfa · Ver».

@@ -291,6 +291,7 @@ const api: ApiIridium = {
   anotarIdea: (ruta, escrito, imagenes) => ipcRenderer.invoke(CANALES.anotarIdea, ruta, escrito, imagenes),
   estadoIdea: (ruta, codigo, estado) => ipcRenderer.invoke(CANALES.estadoIdea, ruta, codigo, estado),
   comentarIdea: (ruta, codigo, escrito) => ipcRenderer.invoke(CANALES.comentarIdea, ruta, codigo, escrito),
+  motivoIdea: (ruta, codigo, escrito) => ipcRenderer.invoke(CANALES.motivoIdea, ruta, codigo, escrito),
   notaIdea: (ruta, codigo) => ipcRenderer.invoke(CANALES.notaIdea, ruta, codigo),
   guardarIdea: (ruta, codigo, escrito) => ipcRenderer.invoke(CANALES.guardarIdea, ruta, codigo, escrito),
   pegarImagenIdea: (ruta, codigo, mime, base64) =>

@@ -177,16 +177,20 @@ describe('los cambios en trabajo.md', () => {
     expect(aprobada).toContain(
       '## T-2 — Una idea vieja de la IA\nEstado: pendiente · Idea: IA · Fecha: 2026-11-02\n',
     )
-    const rechazada = cambiarEstado(TRABAJO, 'T-2', 'descartado') ?? ''
-    expect(rechazada).toContain(`Estado: descartado · Idea: IA · Fecha: 2026-11-02\n${MOTIVO_RECHAZO}\n`)
-    expect(leerTrabajo(rechazada).items.find((i) => i.codigo === 'T-2')?.texto).toBe(MOTIVO_RECHAZO)
+    const rechazada = cambiarEstado(TRABAJO, 'T-2', 'descartado', '2026-12-22') ?? ''
+    expect(rechazada).toContain(
+      `Estado: descartado · Idea: IA · Fecha: 2026-11-02\nRechazada el 2026-12-22 por el usuario.\n`,
+    )
+    expect(leerTrabajo(rechazada).items.find((i) => i.codigo === 'T-2')?.texto).toBe(
+      'Rechazada el 2026-12-22 por el usuario.',
+    )
     // Se queda con `Idea: IA` (D-130): fuera de `nueva`, sin él dejaría de estar en Ideas.
     expect(cambiarEstado(rechazada, 'T-2', 'nueva')).toBe(
       TRABAJO.replace('Estado: nueva · Fecha: 2026-11-02', 'Estado: nueva · Idea: IA · Fecha: 2026-11-02'),
     )
   })
 
-  it('rechazar con un motivo escrito lo deja; un código que no está da null', () => {
+  it('rechazar con un texto escrito lo deja; un código que no está da null', () => {
     const r = cambiarEstado(TRABAJO, 'T-4', 'descartado') ?? ''
     expect(r).toContain('Enlace: https://github.com/anthropics/claude-code\nMirar los hooks.\n')
     expect(r).not.toContain(MOTIVO_RECHAZO)

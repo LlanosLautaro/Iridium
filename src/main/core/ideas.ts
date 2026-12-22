@@ -2,7 +2,16 @@
 // la lista, y los cambios que hace Iridium en el texto de `trabajo.md`. Reglas puras: reciben y devuelven texto.
 
 import { esDireccion } from '../../compartido/enlaces'
-import { type DeQuienIdea, type EstadoIdea, type IdeaVista, sinRecomendacion } from '../../compartido/ideas'
+import {
+  type DeQuienIdea,
+  type EstadoIdea,
+  esLineaDeRechazo,
+  type IdeaVista,
+  lineaDeRechazo,
+  rechazoDe,
+  sinRecomendacion,
+} from '../../compartido/ideas'
+import { diaDe } from '../../compartido/notas'
 import type { Estado } from './estados'
 import { type ItemTrabajo, leerTrabajo } from './trabajo'
 import { partirLineas } from './visor/lineas'
@@ -10,7 +19,7 @@ import { partirLineas } from './visor/lineas'
 // Lo que también usa la pantalla vive en `compartido/ideas.ts`.
 export { contarPorFiltro, entraEnFiltro, nombreDeEnlace } from '../../compartido/ideas'
 
-/** Lo que se escribe al rechazar sin motivo (D-129: el framework pide uno en `descartado`). */
+/** Lo que se escribía al rechazar antes de T-248, sin fecha: se sigue sacando al volver la idea a sin evaluar. */
 export const MOTIVO_RECHAZO = 'Rechazada por el usuario.'
 
 const ESTADO_IDEA: Record<Estado, EstadoIdea> = {
@@ -162,6 +171,13 @@ export function agregarIdea(
 
 const DATOS = /^\s*[*_]*\p{L}+[*_]*:/u
 
+/** Dónde termina el ítem que empieza en `desde`: la línea del título siguiente, o el final. */
+function finDeItem(lineas: readonly string[], desde: number): number {
+  let fin = desde + 1
+  while (fin < lineas.length && !/^#{1,2}\s/.test(lineas[fin] ?? '')) fin++
+  return fin
+}
+
 /** El ítem y dónde está su línea de datos (la primera no vacía después del título); null si no está. */
 function ubicar(
   lineas: readonly string[],
@@ -178,14 +194,21 @@ function ubicar(
 }
 
 /**
- * Cambia el estado de una idea (ID-3). Al pasarla a `descartado` sin texto, escribe `MOTIVO_RECHAZO`; al sacarla de
- * `descartado`, lo borra si es lo único que dice. A una idea sin `Idea:` le agrega `Idea: IA`, para que siga en Ideas
+ * Cambia el estado de una idea (ID-3). Al pasarla a `descartado` suma al final `Rechazada el <dia> por el usuario.`
+ * (T-248; el porqué lo pone `cambiarMotivo`); al sacarla, borra esa línea. A una idea sin `Idea:` le agrega `Idea: IA`, para que siga en Ideas
  * fuera de `nueva` (D-130). null si el código no está.
  */
-export function cambiarEstado(texto: string, codigo: string, estado: Estado): string | null {
+export function cambiarEstado(
+  texto: string,
+  codigo: string,
+  estado: Estado,
+  dia = diaDe(new Date()),
+): string | null {
   const lineas = partirLineas(texto)
   const u = ubicar(lineas, codigo)
   if (!u) return null
+  // Ya estaba rechazada (la descartó la IA mientras tanto): no se le pisa el motivo.
+  if (estado === 'descartado' && u.item.estado === 'descartado') return texto
   const nuevo = [`Estado: ${estado}`, ...(u.item.ideaTexto === null ? ['Idea: IA'] : [])]
   let n = u.datos
   if (n === null) {
@@ -198,12 +221,30 @@ export function cambiarEstado(texto: string, codigo: string, estado: Estado): st
     else partes.unshift(...nuevo)
     lineas[n] = partes.join(' · ')
   }
-  if (estado === 'descartado' && !u.item.texto) lineas.splice(n + 1, 0, MOTIVO_RECHAZO)
   // Un comentario (R-218) no cuenta como motivo escrito: el que puso Iridium se va igual.
   if (estado !== 'descartado' && sinRecomendacion(u.item.texto) === MOTIVO_RECHAZO) {
     const k = lineas.findIndex((l, j) => j > (n ?? 0) && l.trim() === MOTIVO_RECHAZO)
     if (k >= 0) lineas.splice(k, 1)
   }
+  for (let k = finDeItem(lineas, u.item.linea) - 1; k > n; k--)
+    if (esLineaDeRechazo(lineas[k] ?? '')) lineas.splice(k, 1)
+  const nuevoTexto = lineas.join(finDeLinea(texto))
+  return estado === 'descartado' ? sumarLinea(nuevoTexto, codigo, lineaDeRechazo(dia)) : nuevoTexto
+}
+
+/**
+ * Anota por qué se rechazó una idea (T-248), o lo saca si llega vacío; la fecha del rechazo no cambia. null si el
+ * código no está o la idea no tiene su rechazo escrito (volvió a sin evaluar, o es de antes).
+ */
+export function cambiarMotivo(texto: string, codigo: string, motivo: string): string | null {
+  const lineas = partirLineas(texto)
+  const u = ubicar(lineas, codigo)
+  const rechazo = u?.item.estado === 'descartado' ? rechazoDe(u.item.texto) : null
+  if (!u || !rechazo) return null
+  const fin = finDeItem(lineas, u.item.linea)
+  const k = lineas.findIndex((l, j) => j > u.item.linea && j < fin && esLineaDeRechazo(l))
+  if (k < 0) return null
+  lineas[k] = lineaDeRechazo(rechazo.fecha, motivo)
   return lineas.join(finDeLinea(texto))
 }
 
@@ -222,8 +263,7 @@ export function sumarLinea(texto: string, codigo: string, linea: string): string
   const lineas = partirLineas(texto)
   const u = ubicar(lineas, codigo)
   if (!u) return null
-  let fin = u.item.linea + 1
-  while (fin < lineas.length && !/^#{1,2}\s/.test(lineas[fin] ?? '')) fin++
+  let fin = finDeItem(lineas, u.item.linea)
   while (fin > u.item.linea + 1 && !lineas[fin - 1]?.trim()) fin--
   lineas.splice(fin, 0, linea)
   return lineas.join(finDeLinea(texto))
@@ -234,8 +274,7 @@ export function quitarIdea(texto: string, codigo: string): string | null {
   const lineas = partirLineas(texto)
   const u = ubicar(lineas, codigo)
   if (!u) return null
-  let fin = u.item.linea + 1
-  while (fin < lineas.length && !/^#{1,2}\s/.test(lineas[fin] ?? '')) fin++
+  const fin = finDeItem(lineas, u.item.linea)
   lineas.splice(u.item.linea, fin - u.item.linea)
   while (lineas.length > 1 && !lineas.at(-1)?.trim() && !lineas.at(-2)?.trim()) lineas.pop()
   return lineas.join(finDeLinea(texto))

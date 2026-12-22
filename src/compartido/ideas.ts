@@ -1,7 +1,7 @@
 // Las ideas de un proyecto con framework viejo (R-8), como las recibe la ventana.
 import type { Cita } from './citas'
 import { type Enlace, partesDe, type ResultadoAnotar, tituloDe } from './enlaces'
-import { type Bloque, escribirNotas, leerNotas, sinMarcas } from './notas'
+import { type Bloque, diaDe, escribirNotas, leerNotas, sinMarcas } from './notas'
 
 /** Una sección de ideas de un proyecto (R-8): `07-construccion.md` › Ideas nuevas o `00-idea.md` › Ideas para después. */
 export interface SeccionIdeasProyecto {
@@ -225,11 +225,56 @@ export function lineaDeComentario(escrito: string, dia: string): string | null {
   return t ? `Comentario el ${dia}: ${t}` : null
 }
 
-/** El texto sin lo que se ve aparte: la recomendación y los comentarios. */
+/** Cuándo rechazó el usuario una idea y, si lo dijo, por qué (T-248). */
+export interface RechazoDeIdea {
+  /** `AAAA-MM-DD` */
+  fecha: string
+  motivo: string | null
+}
+
+const RECHAZO = /^\s*Rechazada el (\d{4}-\d{2}-\d{2})(?::\s*(\S.*?)| por el usuario\.?|\.)?\s*$/
+
+/** `Rechazada el AAAA-MM-DD: por qué`, o `… por el usuario.` sin motivo; null si no está (las de antes de T-248). */
+export function rechazoDe(texto: string): RechazoDeIdea | null {
+  for (const l of texto.split(/\r?\n/)) {
+    const m = RECHAZO.exec(l)
+    if (m?.[1]) return { fecha: m[1], motivo: m[2] ?? null }
+  }
+  return null
+}
+
+/** Si el renglón es el del rechazo, el que escribe Iridium. */
+export const esLineaDeRechazo = (linea: string): boolean => RECHAZO.test(linea)
+
+/** La línea con que se guarda un rechazo: el motivo, en un solo renglón, para que no rompa `trabajo.md`. */
+export function lineaDeRechazo(dia: string, motivo = ''): string {
+  const t = motivo.replace(/\s+/g, ' ').trim()
+  return t ? `Rechazada el ${dia}: ${t}` : `Rechazada el ${dia} por el usuario.`
+}
+
+/** Pasados estos días, una rechazada se pliega al final de la lista (T-248). */
+export const DIAS_RECHAZADA_A_LA_VISTA = 30
+
+/**
+ * Si se rechazó hace más de un mes. Las que no dicen cuándo se rechazaron (las de antes de T-248) cuentan desde que se
+ * anotaron; sin ninguna fecha, siguen a la vista.
+ */
+export function rechazadaVieja(idea: Pick<IdeaVista, 'estado' | 'texto' | 'fecha'>, hoy: Date): boolean {
+  if (idea.estado !== 'rechazada') return false
+  const fecha =
+    rechazoDe(idea.texto)?.fecha ??
+    /^\s*Descartad[oa] el (\d{4}-\d{2}-\d{2})/m.exec(idea.texto)?.[1] ??
+    idea.fecha
+  if (!fecha) return false
+  const limite = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - DIAS_RECHAZADA_A_LA_VISTA)
+  return fecha < diaDe(limite)
+}
+
+/** El texto sin lo que se ve aparte: la recomendación, los comentarios y el rechazo. */
 export function sinRecomendacion(texto: string): string {
   return texto
     .split(/\r?\n/)
-    .filter((l) => !RECOMENDACION.test(l) && !COMENTARIO.test(l))
+    .filter((l) => !RECOMENDACION.test(l) && !COMENTARIO.test(l) && !RECHAZO.test(l))
     .join('\n')
     .trim()
 }

@@ -2,7 +2,8 @@
 // repetido. Las ideas (D-130): `Idea:` con un valor conocido, un enlace con su dirección y cada nota de `docs/ideas/`
 // con su `T-n`; `De:` solo en un pedido (D-374). El `Tamaño:` de los del Núcleo (D-193). El título corto de una idea del usuario ya evaluada o
 // aprobada y abierta (D-203). La `Recomendación:` de una idea evaluada (D-383). La `Respuesta el …` a un comentario del usuario (R-218).
-import { comentariosDe, leerRecomendacion } from '../../../compartido/ideas'
+// El `Rechazada el …` de una idea (T-248): que se entienda y que no quede en una que volvió.
+import { comentariosDe, esLineaDeRechazo, leerRecomendacion } from '../../../compartido/ideas'
 import { ESTADOS } from '../estados'
 import { leerTrabajo } from '../trabajo'
 import { type Aviso, type Regla, sinAcentos } from './tipos'
@@ -75,6 +76,14 @@ export const reglaTrabajo: Regla = (a) => {
         .some((l) => /^\s*[*_]*Respuesta\b[^:]{0,30}:/i.test(l) && comentariosDe(l).length === 0)
     )
       av('la respuesta al comentario no se entiende: `Respuesta el AAAA-MM-DD: …`, en un renglón')
+    // El rechazo (T-248): mal escrito, Ideas no muestra el porqué; fuera de `descartado`, no se vería en ningún lado.
+    const rechazo = i.texto
+      .split('\n')
+      .filter((l) => /^\s*Rechazada(?: el\b[^:]*)?:|^\s*Rechazada el\b/i.test(l))
+    if (i.estado === 'descartado' && rechazo.some((l) => !esLineaDeRechazo(l)))
+      av('el rechazo no se entiende: `Rechazada el AAAA-MM-DD: por qué`, en un renglón')
+    if (i.estado !== null && i.estado !== 'descartado' && rechazo.some(esLineaDeRechazo))
+      av('tiene «Rechazada el …» y ya no está descartada: saca esa línea')
     if (i.tamanoTexto && i.frente)
       av(
         'el tamaño de un trabajo de un frente va en la ruta de su frente, no en `trabajo.md` (solo el Núcleo lo lleva acá)',

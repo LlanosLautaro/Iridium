@@ -223,6 +223,11 @@
   color: var(--texto-3);
   font-size: var(--tam-chico);
 }
+/* Por qué se rechazó (T-248): el mismo campo, a lo ancho de la lectura */
+.idp-motivo {
+  max-width: var(--ancho-lectura);
+  margin-top: var(--esp-3);
+}
 .idp-comentar {
   display: flex;
   align-items: flex-start;

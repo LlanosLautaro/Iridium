@@ -172,10 +172,10 @@ describe('aprobar y rechazar', () => {
     expect(await leer('docs/trabajo.md')).toBe(TRABAJO.replace('nueva · Fecha', 'nueva · Idea: IA · Fecha'))
   })
 
-  it('rechazar sin motivo escribe «Rechazada por el usuario.»', async () => {
-    await cambiarEstadoIdea(carpeta, 'T-1', 'descartado')
+  it('rechazar sin motivo escribe el día (T-248)', async () => {
+    await cambiarEstadoIdea(carpeta, 'T-1', 'descartado', new Date(2026, 11, 22, 10))
     expect(await leer('docs/trabajo.md')).toContain(
-      '## T-1 — Un modo foco\nEstado: descartado · Idea: usuario · Fecha: 2026-11-14\nRechazada por el usuario.\n',
+      '## T-1 — Un modo foco\nEstado: descartado · Idea: usuario · Fecha: 2026-11-14\nRechazada el 2026-12-22 por el usuario.\n',
     )
   })
 

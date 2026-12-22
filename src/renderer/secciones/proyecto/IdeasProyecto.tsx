@@ -36,6 +36,8 @@ import {
   type IdeasDeProyecto,
   type IdeaVista,
   marcaDePedido,
+  rechazadaVieja,
+  rechazoDe,
   recomendacionDe,
   sinRecomendacion,
 } from '../../../compartido/ideas'
@@ -102,6 +104,8 @@ interface Pegada {
 
 /** Lo que espera para guardarse de una idea abierta (`guardarLuego`). */
 const claveGuardar = (ruta: string, codigo: string) => `idea|${ruta}|${codigo}`
+/** Lo mismo, del porqué de un rechazo (T-248). */
+const claveMotivo = (ruta: string, codigo: string) => `motivo|${ruta}|${codigo}`
 
 /** Lo que recomienda la IA en una idea evaluada (D-383), en el renglón: la estrella de una opción recomendada. */
 function SenalRecomendada({ idea }: { idea: IdeaVista }) {
@@ -217,6 +221,53 @@ function Comentarios({
   )
 }
 
+/** Por qué se rechazó (T-248), si el usuario quiere decirlo: justo después de rechazarla, con el foco puesto. */
+function MotivoDeRechazo({
+  escrito,
+  guardado,
+  enfocar,
+  escribir,
+  guardar,
+}: {
+  escrito: string
+  guardado: string
+  enfocar: boolean
+  escribir: (t: string) => void
+  guardar: () => void
+}) {
+  const campo = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    if (enfocar) campo.current?.focus()
+  }, [enfocar])
+  return (
+    <div className="idp-comentar idp-motivo">
+      <textarea
+        ref={campo}
+        className="campo idp-campo"
+        rows={1}
+        placeholder="¿Por qué no? Si quieres, déjalo escrito…"
+        aria-label="Por qué la rechazas"
+        value={escrito}
+        onChange={(e) => escribir(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+          e.preventDefault()
+          guardar()
+        }}
+      />
+      <button
+        type="button"
+        className="boton secundario"
+        title="Queda en la idea: la IA lo lee y no te propone lo mismo"
+        disabled={escrito.trim() === guardado}
+        onClick={guardar}
+      >
+        Guardar
+      </button>
+    </div>
+  )
+}
+
 function Senal({ idea }: { idea: IdeaVista }) {
   if (idea.estado === 'aprobada') return <span className="senal verde">Aprobada</span>
   if (idea.estado === 'rechazada') return <span className="senal rojo">Rechazada</span>
@@ -269,6 +320,10 @@ export function IdeasProyecto({
   /** Lo que se está comentando en cada idea (R-218): cerrarla no lo pierde. */
   const [comentando, setComentando] = useState<Record<string, string>>({})
   const mandandoComentario = useRef(false)
+  /** El porqué de un rechazo que se está escribiendo (T-248): se guarda solo, con Enter, con su botón o al cerrar la idea. */
+  const [motivando, setMotivando] = useState<Record<string, string>>({})
+  /** La que se acaba de rechazar: sigue a la vista aunque el filtro ya no la muestre, para poder decir por qué. */
+  const [recien, setRecien] = useState<string | null>(null)
   /** La idea o el enlace que pide confirmar Borrar (ID-8). */
   const [borrando, setBorrando] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ codigo: string; en: Punto } | null>(null)
@@ -361,8 +416,42 @@ export function IdeasProyecto({
     [ruta],
   )
 
+  /** Guarda el porqué de un rechazo, si cambió; si no se pudo, sigue en el campo. */
+  const guardarMotivo = useCallback(
+    async (codigo: string) => {
+      noGuardar(claveMotivo(ruta, codigo))
+      const t = motivando[codigo]
+      const idea = ideas.find((i) => i.codigo === codigo)
+      if (t === undefined || idea?.estado !== 'rechazada') return true
+      if (t.trim() !== (rechazoDe(idea.texto)?.motivo ?? '')) {
+        const r = await window.iridium.motivoIdea(ruta, codigo, t)
+        if (r.tipo === 'error') {
+          setFallo({ titulo: 'No se pudo guardar el motivo', mensaje: r.mensaje })
+          return false
+        }
+        setFallo(null)
+        await leer()
+      }
+      setMotivando(({ [codigo]: _, ...resto }) => resto)
+      return true
+    },
+    [ruta, motivando, ideas, leer],
+  )
+
+  /** Se guarda solo un momento después de escribir, como la nota: cerrar el proyecto sin Enter no lo pierde. */
+  const escribirMotivo = (codigo: string, t: string) => {
+    setMotivando((m) => ({ ...m, [codigo]: t }))
+    guardarLuego(claveMotivo(ruta, codigo), () => {
+      void window.iridium.motivoIdea(ruta, codigo, t).then((r) => {
+        if (r.tipo === 'error') setFallo({ titulo: 'No se pudo guardar el motivo', mensaje: r.mensaje })
+        else void leer()
+      })
+    })
+  }
+
   /** Cierra la idea abierta guardando ya lo que esperaba; con la primera línea vacía, no se cierra. */
   const cerrar = useCallback(async () => {
+    if (abierta && !(await guardarMotivo(abierta))) return false
     if (abierta && texto !== null && ideaAbierta?.de === 'usuario') {
       noGuardar(claveGuardar(ruta, abierta))
       if (!texto.split(/\r?\n/)[0]?.trim()) {
@@ -372,12 +461,13 @@ export function IdeasProyecto({
       if (!(await guardar(abierta, texto))) return false
     }
     setAbierta(null)
+    setRecien(null)
     setTexto(null)
     setLeida(null)
     setBorrando(null)
     guardado.current = null
     return true
-  }, [ruta, abierta, texto, ideaAbierta, guardar])
+  }, [ruta, abierta, texto, ideaAbierta, guardar, guardarMotivo])
 
   const abrir = async (idea: IdeaVista) => {
     if (abierta === idea.codigo) {
@@ -410,6 +500,7 @@ export function IdeasProyecto({
 
   // Borrar (ID-8): solo las del usuario y los pedidos, después de confirmar. Lo que esperaba guardarse ya no se guarda.
   const borrar = async (i: IdeaVista) => {
+    noGuardar(claveMotivo(ruta, i.codigo))
     setBorrando(null)
     if (abierta === i.codigo) {
       noGuardar(claveGuardar(ruta, i.codigo))
@@ -430,10 +521,27 @@ export function IdeasProyecto({
     if (r.tipo === 'error') setFallo({ titulo: 'No se pudo cambiar el estado', mensaje: r.mensaje })
     else setFallo(null)
     await leer()
+    return r.tipo === 'ok'
   }
   // El mismo botón otra vez la vuelve a sin evaluar (ID-3).
-  const aprobar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'aprobada' ? 'nueva' : 'pendiente')
-  const rechazar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'rechazada' ? 'nueva' : 'descartado')
+  const aprobar = (i: IdeaVista) => {
+    noGuardar(claveMotivo(ruta, i.codigo))
+    setMotivando(({ [i.codigo]: _, ...resto }) => resto)
+    return cambiarEstado(i, i.estado === 'aprobada' ? 'nueva' : 'pendiente')
+  }
+  // Rechazar es un clic, como siempre; la idea queda abierta con el campo para decir por qué, si quiere (T-248).
+  const rechazar = async (i: IdeaVista) => {
+    noGuardar(claveMotivo(ruta, i.codigo))
+    setMotivando(({ [i.codigo]: _, ...resto }) => resto)
+    if (i.estado === 'rechazada') {
+      setRecien(null)
+      await cambiarEstado(i, 'nueva')
+      return
+    }
+    if (abierta !== i.codigo) await abrir(i)
+    setRecien(i.codigo)
+    if (!(await cambiarEstado(i, 'descartado'))) setRecien(null)
+  }
 
   // Comentar (R-218): queda escrito en la idea; si no se pudo guardar, sigue en el campo.
   const comentar = async (i: IdeaVista) => {
@@ -641,10 +749,13 @@ export function IdeasProyecto({
     nombre: NOMBRES[f],
     n: cuentas[f],
   }))
-  const visibles = ideas.filter((i) => entraEnFiltro(i, elegido))
+  const visibles = ideas.filter((i) => entraEnFiltro(i, elegido) || i.codigo === recien)
   const enlacesVisibles =
     elegido === 'todo' || elegido === 'para-revisar' ? enlacesALaVista(enlaces, quedan) : []
   const hoy = new Date()
+  // Las rechazadas hace más de un mes, plegadas al final (T-248): siguen en `trabajo.md`.
+  const viejas = visibles.filter((i) => rechazadaVieja(i, hoy))
+  const alDia = visibles.filter((i) => !viejas.includes(i))
   const ideaDelMenu = menu ? ideas.find((i) => i.codigo === menu.codigo) : undefined
   const ideaBorrando = borrando ? ideas.find((i) => i.codigo === borrando) : undefined
   const ideaMoviendo = moviendo ? ideas.find((i) => i.codigo === moviendo.codigo) : undefined
@@ -698,7 +809,12 @@ export function IdeasProyecto({
   )
 
   const fila = (idea: IdeaVista) => {
-    const detalle = idea.de === 'pedido' ? marcaDePedido(idea) : ''
+    const detalle = [
+      idea.de === 'pedido' ? marcaDePedido(idea) : '',
+      idea.estado === 'rechazada' ? (rechazoDe(idea.texto)?.motivo ?? '') : '',
+    ]
+      .filter(Boolean)
+      .join(' · ')
     // Abierta, una idea del usuario tiene el título en su nota, donde se edita: en el renglón saldría dos veces (T-312).
     const tituloAbajo = idea.codigo === abierta && idea.de === 'usuario' && texto !== null
     const clases = [
@@ -737,7 +853,11 @@ export function IdeasProyecto({
             ) : (
               <span className="titulo-fila">{idea.titulo}</span>
             )}
-            {detalle && <span className="detalle">{detalle}</span>}
+            {detalle && (
+              <span className="detalle" title={detalle}>
+                {detalle}
+              </span>
+            )}
           </span>
           {meta}
         </button>
@@ -770,6 +890,15 @@ export function IdeasProyecto({
         </div>
       )}
       <DichoDeLaIa idea={idea} />
+      {idea.estado === 'rechazada' && rechazoDe(idea.texto) && (
+        <MotivoDeRechazo
+          escrito={motivando[idea.codigo] ?? rechazoDe(idea.texto)?.motivo ?? ''}
+          guardado={rechazoDe(idea.texto)?.motivo ?? ''}
+          enfocar={recien === idea.codigo}
+          escribir={(t) => escribirMotivo(idea.codigo, t)}
+          guardar={() => void guardarMotivo(idea.codigo)}
+        />
+      )}
       <Comentarios
         idea={idea}
         hoy={hoy}
@@ -839,6 +968,9 @@ export function IdeasProyecto({
     </div>
   )
 
+  const enFilas = (cuales: readonly IdeaVista[]) =>
+    cuales.flatMap((i) => (i.codigo === abierta ? [fila(i), cuerpo(i)] : [fila(i)]))
+
   return (
     <>
       <Cabecera
@@ -847,7 +979,10 @@ export function IdeasProyecto({
           <Filtros
             filtros={filtros}
             elegido={elegido}
-            elegir={(c) => setFiltro(c as FiltroIdeas)}
+            elegir={(c) => {
+              setRecien(null)
+              setFiltro(c as FiltroIdeas)
+            }}
             etiqueta="Filtrar ideas"
             enLinea
           />
@@ -981,15 +1116,22 @@ export function IdeasProyecto({
               alFallo={(titulo, mensaje) => setFallo({ titulo, mensaje })}
             />
           )}
-          {visibles.length > 0 && (
+          {alDia.length > 0 && (
             <section className="bloque" aria-label="Ideas">
               <h2 className="bloque-titulo">
-                Ideas <span className="cuenta">{visibles.length}</span>
+                Ideas <span className="cuenta">{alDia.length}</span>
               </h2>
-              <div className="filas con-lineas">
-                {visibles.flatMap((i) => (i.codigo === abierta ? [fila(i), cuerpo(i)] : [fila(i)]))}
-              </div>
+              <div className="filas con-lineas">{enFilas(alDia)}</div>
             </section>
+          )}
+          {viejas.length > 0 && (
+            <details className="bloque en-pausa" open={elegido === 'rechazadas' && alDia.length === 0}>
+              <summary className="bloque-titulo">
+                <Icono nombre="chev" />
+                Rechazadas hace más de un mes <span className="cuenta">{viejas.length}</span>
+              </summary>
+              <div className="filas con-lineas">{enFilas(viejas)}</div>
+            </details>
           )}
           {elegido === 'para-revisar' && enlacesVisibles.length === 0 && (
             <div className="idp-vacio idp-sin-ver">

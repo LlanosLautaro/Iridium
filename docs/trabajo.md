@@ -1305,9 +1305,10 @@ Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-
 Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.
 
 ## T-248 — El porqué de una idea rechazada
-Estado: pendiente · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
+Estado: hecho · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
 Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; haría falta que pida el motivo en una línea (en Ideas y desde el celular), lo guarde en la idea y lo muestre debajo de «Rechazada», solo para lo que se rechace desde ahora; y que las rechazadas de más de un mes pasen a un grupo «Archivadas» plegado al final. Mediano, del frente Ideas; antes necesita dos decisiones tuyas: si el motivo es obligatorio u opcional, y si archivar es solo plegarlas (siguen en el archivo) o sacarlas de la lista.
 Recomendación: aprobar — el porqué te sirve a ti y evita que la IA vuelva a proponer lo mismo. Lo haría con el motivo opcional y las viejas plegadas al final, sin borrar nada; si lo quieres distinto, dilo al aprobarla.
+Hecho el 2026-12-22: al rechazar una idea aparece un campo para decir por qué, sin obligar, y el porqué se lee en su renglón; las rechazadas hace más de un mes quedan plegadas al final de la lista (D-385). En el celular todavía no se ve el porqué.
 
 ## T-249 — El avance solo espera la respuesta procesada
 Estado: hecho · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410

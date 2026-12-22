@@ -303,6 +303,7 @@
 | D-381 | 2026-12-22 | Revisión de la app | 10 | Un comentario de la Revisión no guarda nombres de otros proyectos ni la carpeta de proyectos | vigente |
 | D-382 | 2026-12-22 | Enlaces | 4. UX del frente Enlaces | La UX de Enlaces, aprobada como está: al final de la barra del inicio con Ctrl+6 | vigente |
 | D-383 | 2026-12-22 | Ideas | 10 | Una idea evaluada lleva la recomendación de la IA: aprobar o rechazar, con su porqué | vigente |
+| D-385 | 2026-12-22 | Ideas | 10 | El porqué de un rechazo es opcional y las rechazadas viejas se pliegan, no se borran | vigente |
 
 ---
 
@@ -6721,3 +6722,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El usuario deja lo que piensa mientras lee y sigue; la IA lo resuelve cuando trabaja.
 
 **Consecuencias:** La respuesta no es inmediata: para eso sigue Hablar de esta idea. Los saltos de línea del comentario se pierden. En las ideas sueltas del inicio el comentario queda guardado y pasa con la idea al moverla, pero la IA del chat general no recibe aviso. El celular no los muestra. Sin novedad del framework: no les pide nada a los proyectos que ya lo siguen.
+
+## D-385 — El porqué de un rechazo es opcional y las rechazadas viejas se pliegan, no se borran
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Ideas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió (T-248) que las ideas que rechace de ahora en más digan por qué, y que pasado un mes se archiven. Quedaba elegir si el motivo es obligatorio y qué es archivar; aprobó la idea con la recomendación de abajo.
+
+**Opciones consideradas:**
+1. Motivo opcional y plegar al final (elegida): rechazar sigue siendo un clic y no se pierde nada
+2. Motivo obligatorio: siempre hay un porqué, pero frena rechazar varias seguidas
+3. Sacar las viejas de la lista: más limpia, pero cuesta encontrarlas y la IA podría volver a proponerlas
+
+**Decisión:** Rechazar es un clic y deja abierto un campo para decir por qué, sin obligar. Queda en `trabajo.md` como `Rechazada el AAAA-MM-DD: por qué`. Pasados 30 días del rechazo, la idea se pliega en «Rechazadas hace más de un mes», al final; las de antes, que no dicen cuándo se rechazaron, cuentan desde que se anotaron.
+
+**Motivo:** El porqué le sirve al usuario y evita que la IA vuelva a proponer lo mismo; obligarlo haría más lento descartar.
+
+**Consecuencias:** El framework le pide a la IA mirar las rechazadas antes de anotar una idea, y el control marca un rechazo mal escrito o que quedó en una idea que volvió. Las rechazadas de antes no piden motivo. El celular todavía no muestra el porqué ni las pliega.
