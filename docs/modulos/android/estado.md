@@ -89,6 +89,8 @@
 - [x] Probar Apps en tu celular con un proyecto tuyo que arme un APK (T-236, Q-483)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
+- [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543)
+- [ ] Hablar con Claude y manejar Iridium por voz, si la prueba anda y decides abrir la PC a internet (T-310, Q-543, grande)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
