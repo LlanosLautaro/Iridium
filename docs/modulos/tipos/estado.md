@@ -28,6 +28,8 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, TP-I1, Q-341)
 - [x] Escribir la variante en el framework, con la novedad para tus herramientas (T-1, TP-I2, Q-344)
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
+- [ ] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278, mediano, sola)
+- [ ] Construir el tipo sin hitos que elijas: el framework, lo que lee Iridium y su control (T-278, grande)
 - [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-154, grande, depende; de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
@@ -71,5 +73,5 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Frente cerrado. Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
-**Leer antes:** `propuesta.md` › Qué problema resuelve, cuando llegue (y T-1 en `trabajo.md`).
+Proponer el tipo de proyecto sin hitos, con opciones para elegir (T-278, va sola). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
+**Leer antes:** `trabajo.md` › T-278; `propuesta.md` › Qué problema resuelve, cuando llegue (y T-1 en `trabajo.md`).

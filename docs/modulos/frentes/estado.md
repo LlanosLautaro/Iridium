@@ -50,6 +50,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo junte una copia suya que chocó con el proyecto, en vez de dejar fuera a los frentes que chocan con ella (T-285)
 - [x] Que el aviso de los tamaños use el período del plan y avise solo lo que gasta de más (T-286, D-368)
 - [x] Que el avance solo no tome un proyecto cuya IA está por retomar, ni diga «falló» si no empezó (T-306)
+- [ ] Que un paso espere a que tu respuesta esté procesada, no solo contestada (T-249, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -196,5 +197,6 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - Pruebas: Vitest `t285-juntar-copia-del-avance.test.ts` (4: sin el arreglo no toma nada; la retoma en su copia con el pedido; no dos veces; con el frente apagado, no), `t122-tamanos.test.ts` (3 nuevas con Max 5x y 20x; la de «gastan como uno chico» ya no avisa), `pa6-al-dia.test.ts` al día; Playwright `fs1-avance.spec.ts` (4 pasan). `pnpm test`: 2507 pasan; las 2 que fallan miran los cambios sin commit del repo y pasan solas. typecheck y lint, limpios.
 
 ## Próximo paso
+Que un paso se libere recién con la respuesta procesada, con una prueba del caso Q-410 (T-249, va sola).
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

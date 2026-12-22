@@ -45,6 +45,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282)
 - [x] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430)
 - [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
+- [ ] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -121,5 +122,5 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Frente en operación, sin nada por hacer: la actualización sola anduvo con una app tuya, abierta y cerrada (Q-430).
-**Leer antes:** nada.
+Ver por qué una app instalada falla al armarse en la copia aparte, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, va sola).
+**Leer antes:** `trabajo.md` › T-302.

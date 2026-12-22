@@ -56,6 +56,9 @@
 - [x] El diseño técnico de la parte de Node aparte: cómo arranca y se corta su proceso, cómo habla con su pantalla y qué pasa si se cuelga (T-294, D-373, `diseno-tecnico.md` › La parte de fondo con Node)
 - [x] PG-I4: construir la parte de Node aparte, con «Sistema» de ejemplo y sus pruebas (T-294, D-373, D-375)
 - [x] Probar un plugin con su parte de Node (T-294; comprobado por el evaluador, `evidencia/PG-I4.md`: no queda nada para tu ojo)
+- [ ] Comentar un elemento de un plugin, como con F8, para que la IA lo resuelva (T-300, mediano, sola)
+- [ ] Proponer cómo un plugin escribe solo en una carpeta acotada del proyecto, y dejar la pregunta con tu visto bueno al permiso nuevo (T-300, chico, sola)
+- [ ] Que un plugin escriba en esa carpeta, con el permiso que apruebes (T-300, mediano)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -118,5 +121,5 @@
 - Pruebas: `plugin-enlaces.test.ts` (va solo a los sin clasificar, una vez) y `t283-enlaces.spec.ts` (con la sección escondida la IA propone dos: el sin proyecto lo toma y el filtro lo muestra, el que ya tenía no cambia).
 
 ## Próximo paso
-Nada pendiente en el frente: lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
-**Leer antes:** `diseno-tecnico.md` › La parte de fondo con Node, si un plugin pide algo nuevo.
+Comentar un elemento de un plugin con el circuito de la Revisión (T-300, va sola). Lo que salga del uso de los plugins (y de la parte de fondo) va a `trabajo.md` con `Frente: Plugins`.
+**Leer antes:** `trabajo.md` › T-300; `diseno-tecnico.md` › La parte de fondo con Node, si un plugin pide algo nuevo.
