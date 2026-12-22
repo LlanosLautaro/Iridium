@@ -1602,9 +1602,10 @@ Estado: pendiente · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
 Visto al resolver R-217: si no eliges modelo, Iridium muestra el que recomienda Claude Code (Opus 5.5), pero la conversación usa el que quedó guardado en los ajustes de Claude Code de la PC (`"model": "opus"`, que hoy es Opus 5.6). El selector y su «Predeterminado (…)» tienen que nombrar ese.
 
 ## T-305 — El contexto máximo de Opus 5.6
-Estado: nueva · Idea: usuario · Fecha: 2026-12-22 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-22 · Tamaño: chico, sola
 Evaluada el 2026-12-22: chica, del Núcleo. Iridium muestra el número que le da Claude Code. Preguntado hoy con la versión nueva (2.1.355), Opus 5.6 responde 1 millón, no 400 mil; falta ver de dónde salió el 400 mil en la app (una conversación abierta antes de actualizar, o un límite para resumir antes). Va sola.
 Recomendación: aprobar — el número tiene que ser cierto, porque con él decides cuándo abrir un chat nuevo. Es chica, y quizás ya quedó bien con la actualización de hoy.
+Hecho el 2026-12-22: lo encontró el usuario: Claude Code ahora resume solo a los 400 mil tokens aunque el modelo tenga más, y ese es el máximo que informa. El detalle del contexto lo explica (T-309).
 
 ## T-306 — El avance solo no pisa a la IA que retoma
 Estado: hecho · Frente: Frentes · Fecha: 2026-12-22 · Origen: T-304
@@ -1619,3 +1620,8 @@ Hecho el 2026-12-22: cada idea evaluada dice con una estrella si conviene aproba
 ## T-308 — Ronda de UX al cerrar la Tienda
 Estado: pendiente · Fecha: 2026-12-22 · Origen: Tienda pasó a hecho · Tamaño: mediano, sola
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 5 (2026-12-19) se cerró la Tienda y entró la sección Enlaces: entran las dos.
+
+## T-309 — Resumir la conversación con un botón
+Estado: hecho · Fecha: 2026-12-22 · Origen: T-305 · Tamaño: chico
+Pedido del usuario en el chat (2026-12-22): Claude Code ahora resume solo a los 400 mil tokens y no había cómo hacerlo antes desde Iridium.
+Hecho el 2026-12-22: «Resumir la conversación» en el detalle del contexto y «Resumir» en el aviso de contexto alto. Mientras resume lo dice, y al terminar queda una línea en el chat, también cuando Claude Code lo hace solo; el resumen interno en inglés ya no aparece como un mensaje del usuario. Con Codex no está.

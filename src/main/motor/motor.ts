@@ -37,6 +37,8 @@ export type MensajeMotor =
   | { tipo: 'herramienta'; accion: string; objeto: string | null; ahora?: string; agente?: AgenteTrabajo }
   /** El usuario la detuvo (así queda en el historial). */
   | { tipo: 'detenida' }
+  /** La conversación se resumió, a pedido o sola al llenarse: la IA sigue desde el resumen (T-309). */
+  | { tipo: 'resumida' }
 
 /**
  * Por qué falló un turno, en los motivos propios de la app (05-arquitectura.md › Errores y registros, F-5):
@@ -84,6 +86,8 @@ export type EventoMotor =
    * `causa`: sin conexión (no hubo respuesta) o el servidor de Claude que respondió con un error.
    */
   | { tipo: 'reintento'; reintento: ReintentoSesion }
+  /** Empezó (`si`) o terminó de resumir la conversación (T-309); `fallo`: por qué no pudo, en inglés. */
+  | { tipo: 'resumiendo'; si: boolean; fallo?: string }
   /**
    * Cuánto contexto lleva la conversación: al terminar cada turno, con su desglose, y `enVivo` con cada respuesta del
    * modelo mientras trabaja (T-270), sin desglose; la app no guarda los en vivo, el del final los reemplaza.
@@ -383,7 +387,7 @@ export function escondidosDe(lista: readonly ComandoMotor[]): Record<string, Pis
 const REINTENTOS_FALSOS = 3
 
 /** El contexto del motor falso, en tokens: con cuánto empieza una conversación y cuánto suma cada turno. */
-const CONTEXTO_FALSO = { inicial: 20_000, porTurno: 30_000, maximo: 200_000 }
+const CONTEXTO_FALSO = { inicial: 20_000, porTurno: 30_000, maximo: 200_000, resumen: 25_000 }
 
 /**
  * El motor de las pruebas: no abre Claude Code ni gasta uso. Imita los eventos del real: lee el estado, escribe,
@@ -567,63 +571,75 @@ export function crearMotorFalso(o: OpcionesFalso = {}): Motor {
         }
         // Un comando lo responde el motor de una (la IA falsa dice cuál recibió y con qué va); sin herramientas.
         const comando = conComandos ? comandoDe(texto) : null
-        const pasos: (() => void | Promise<void>)[] = comando
-          ? [
-              () =>
-                emitir({
-                  tipo: 'ia',
-                  texto: `Recibí el comando \`/${comando.nombre}\`${comando.resto ? ` con: ${comando.resto.split('\n')[0]}` : ''}.${vio(texto, fotos)}`,
-                  cuando: Date.now(),
-                  final: true,
-                }),
-            ]
-          : [
-              // «frente <carpeta>» (T-181): lee el estado de ese frente, como la IA de verdad cuando trabaja en él.
-              // Con la primera respuesta, el contexto en vivo (T-270): la mitad de lo que suma el turno.
-              () => {
-                alEvento({
-                  tipo: 'contexto',
-                  contexto: {
-                    ...contextoDe(guardada.tokens + CONTEXTO_FALSO.porTurno / 2),
-                    categorias: null,
+        const pasos: (() => void | Promise<void>)[] =
+          comando?.nombre === 'compact'
+            ? [
+                // Como el real (T-309): avisa que resume, tarda y deja la conversación en lo que ocupa el resumen.
+                () => alEvento({ tipo: 'resumiendo', si: true }),
+                () => {},
+                () => {
+                  alEvento({ tipo: 'resumiendo', si: false })
+                  guardada.tokens = CONTEXTO_FALSO.resumen - CONTEXTO_FALSO.porTurno
+                  emitir({ tipo: 'resumida' })
+                },
+              ]
+            : comando
+              ? [
+                  () =>
+                    emitir({
+                      tipo: 'ia',
+                      texto: `Recibí el comando \`/${comando.nombre}\`${comando.resto ? ` con: ${comando.resto.split('\n')[0]}` : ''}.${vio(texto, fotos)}`,
+                      cuando: Date.now(),
+                      final: true,
+                    }),
+                ]
+              : [
+                  // «frente <carpeta>» (T-181): lee el estado de ese frente, como la IA de verdad cuando trabaja en él.
+                  // Con la primera respuesta, el contexto en vivo (T-270): la mitad de lo que suma el turno.
+                  () => {
+                    alEvento({
+                      tipo: 'contexto',
+                      contexto: {
+                        ...contextoDe(guardada.tokens + CONTEXTO_FALSO.porTurno / 2),
+                        categorias: null,
+                      },
+                      enVivo: true,
+                    })
+                    emitir({
+                      tipo: 'herramienta',
+                      accion: 'Leyó',
+                      objeto: frenteFalso ? `docs/modulos/${frenteFalso}/estado.md` : 'docs/estado.md',
+                      ahora: 'Leyendo',
+                    })
                   },
-                  enVivo: true,
-                })
-                emitir({
-                  tipo: 'herramienta',
-                  accion: 'Leyó',
-                  objeto: frenteFalso ? `docs/modulos/${frenteFalso}/estado.md` : 'docs/estado.md',
-                  ahora: 'Leyendo',
-                })
-              },
-              async () => {
-                dichas = (await o.frases?.(carpeta)) ?? null
-                emitir({
-                  tipo: 'ia',
-                  // Con un tono elegido, la IA falsa lo dice: así las pruebas ven que llegó a la sesión (AJ-3).
-                  texto:
-                    dichas?.inicio ??
-                    `Leí \`docs/estado.md\`. Sigo con el **próximo paso**.${tono ? ` (Estilo: ${tono}.)` : ''}`,
-                  cuando: Date.now(),
-                })
-              },
-              async () => {
-                await o.alTurno?.(carpeta, texto)
-                emitir({
-                  tipo: 'herramienta',
-                  accion: 'Editó',
-                  objeto: 'docs/estado.md',
-                  ahora: 'Editando la documentación',
-                })
-              },
-              () =>
-                emitir({
-                  tipo: 'ia',
-                  texto: dichas?.final ?? `Listo: dejé el estado al día.${vio(texto, fotos)}`,
-                  cuando: Date.now(),
-                  final: true,
-                }),
-            ]
+                  async () => {
+                    dichas = (await o.frases?.(carpeta)) ?? null
+                    emitir({
+                      tipo: 'ia',
+                      // Con un tono elegido, la IA falsa lo dice: así las pruebas ven que llegó a la sesión (AJ-3).
+                      texto:
+                        dichas?.inicio ??
+                        `Leí \`docs/estado.md\`. Sigo con el **próximo paso**.${tono ? ` (Estilo: ${tono}.)` : ''}`,
+                      cuando: Date.now(),
+                    })
+                  },
+                  async () => {
+                    await o.alTurno?.(carpeta, texto)
+                    emitir({
+                      tipo: 'herramienta',
+                      accion: 'Editó',
+                      objeto: 'docs/estado.md',
+                      ahora: 'Editando la documentación',
+                    })
+                  },
+                  () =>
+                    emitir({
+                      tipo: 'ia',
+                      texto: dichas?.final ?? `Listo: dejé el estado al día.${vio(texto, fotos)}`,
+                      cuando: Date.now(),
+                      final: true,
+                    }),
+                ]
         // «subagente» (T-156): le pasa una tarea a un subagente, que da dos pasos, gasta y termina.
         if (!comando && /subagente/i.test(texto)) {
           const id = `agente-falso-${guardada.mensajes.length}`

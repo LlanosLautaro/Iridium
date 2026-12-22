@@ -874,6 +874,8 @@ export interface FichaSesion {
   motivo: string | null
   /** Mientras trabaja: Claude Code no llega a Claude y está reintentando (Defecto 10); se va con lo próximo que llega. */
   reintento?: ReintentoSesion | null
+  /** Mientras trabaja: está resumiendo la conversación (T-309). */
+  resumiendo?: boolean
   /**
    * Lo que la IA dejó corriendo de fondo (T-65), con su descripción. Con el turno terminado, la IA espera eso para
    * seguir sola: la sesión no terminó del todo.
@@ -924,7 +926,7 @@ export type Entrada =
       ahora?: string
       agente?: AgenteTrabajo
     }
-  | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error'; texto: string }
+  | { tipo: 'aviso'; id: string; clase: 'detenida' | 'error' | 'resumida'; texto: string }
   /**
    * Errores del motor con qué hacer (F-5): sin sesión iniciada (con Reintentar: `reintentar` es el texto que no se
    * envió, null = Seguí; `adjuntos`, los que iban con él) o el uso agotado (`libera`: cuándo, ms).

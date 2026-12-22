@@ -649,7 +649,7 @@ function Final({ e, ruta }: { e: Exclude<EntradaIa, Paso>; ruta: string }) {
   if (e.tipo === 'aviso')
     return (
       <p className={`linea-aviso ${e.clase}`} role={e.clase === 'error' ? 'alert' : undefined}>
-        <Icono nombre={e.clase === 'error' ? 'error' : 'cuadro'} />
+        <Icono nombre={e.clase === 'error' ? 'error' : e.clase === 'resumida' ? 'info' : 'cuadro'} />
         {e.texto}
       </p>
     )
@@ -1064,7 +1064,7 @@ function useFinDeTurno(
   let desde = c.entradas.length - 1
   while (desde >= 0 && c.entradas[desde]?.tipo !== 'usuario') desde--
   const ultimo = c.entradas.slice(desde + 1)
-  const detenida = ultimo.some((e) => e.tipo === 'aviso')
+  const detenida = ultimo.some((e) => e.tipo === 'aviso' && e.clase !== 'resumida')
   const fin = ficha?.estado === 'error' ? 'error' : detenida ? 'detenida' : 'bien'
   const nuevas = ultimo.flatMap((e) => (e.tipo === 'preguntas' ? e.preguntas.map((q) => q.codigo) : []))
   const preguntaSinResponder =
@@ -1180,8 +1180,9 @@ function Hilo({
             textoEsperandoPc(turnoPc.tiene ? nombreQuienPc(turnoPc.tiene) : null)
           ) : (
             <>
-              Trabajando
-              {ultimaHerramienta?.tipo === 'herramienta' &&
+              {ficha?.resumiendo ? 'Resumiendo la conversación' : 'Trabajando'}
+              {!ficha?.resumiendo &&
+                ultimaHerramienta?.tipo === 'herramienta' &&
                 ` · ${ultimaHerramienta.accion}${ultimaHerramienta.objeto ? ` ${ultimaHerramienta.objeto}` : ''}`}
             </>
           )}
@@ -1831,6 +1832,19 @@ export function Conversacion({
     }
     void seguir(pedido())
   }
+  /** Resumir la conversación (T-309): va sin tocar lo que haya escrito en el cuadro. Codex no lo tiene. */
+  const resumir = capacidades?.comandos
+    ? {
+        hacer: () => void window.iridium.seguir(ruta, { texto: '/compact' }),
+        frenado: trabajando
+          ? 'La IA está trabajando: se puede cuando termine'
+          : esperandoFondo
+            ? 'La IA espera lo que dejó de fondo: se puede cuando termine'
+            : enviando
+              ? 'Se está mandando un mensaje'
+              : null,
+      }
+    : null
   /** Mandar ahora: con la IA trabajando se suma a lo que está haciendo; si no, sale como un mensaje (T-138). */
   const mandarDeCola = (m: EnCola) => {
     if (!sacarDeCola(ruta, m.id)) return
@@ -2260,6 +2274,17 @@ export function Conversacion({
             olvidar detalles. Conviene seguir en una <b>Nueva</b>; el estado del proyecto queda en sus
             documentos.
           </span>
+          {resumir && (
+            <button
+              type="button"
+              className="boton sin-fondo chico"
+              disabled={resumir.frenado !== null}
+              title={resumir.frenado ?? 'La IA la resume y sigue desde ahí, en esta misma conversación'}
+              onClick={resumir.hacer}
+            >
+              Resumir
+            </button>
+          )}
           <button type="button" className="boton sin-fondo chico" onClick={nueva}>
             Nueva
           </button>
@@ -2519,7 +2544,7 @@ export function Conversacion({
             trabajaCon={enBlanco ? null : (c?.ajusteAvance ?? null)}
             alCambiarDeIa={abrirEnBlanco}
           />
-          {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} />}
+          {hayConversacion && c?.contexto && <MedidorContexto contexto={c.contexto} resumir={resumir} />}
           <div className="enviar">
             <BotonApagar />
             {(trabajando || esperandoFondo) && (

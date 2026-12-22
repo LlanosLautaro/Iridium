@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, resumir la conversación (T-309, T-305):** los 400k son el punto donde Claude Code ahora resume solo, no un error de Iridium. Al tocar el contexto está **Resumir la conversación**, para hacerlo cuando quieras. Llega con la próxima versión.
 **2026-12-22, la Tienda cerrada** (avance solo, 1.16.0): el repaso encontró que quien ya había visto una app no veía nunca sus capturas nuevas, que en Publicar no se podía llevar una captura al último lugar y que el teclado se perdía en varios momentos. Arreglado y comprobado por otra IA (`evidencia/TI-calidad.md`). De paso, en toda la app, Esc en un menú cierra solo el menú. Llega con la próxima versión; queda la ronda de UX (T-308, va sola).
 **2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Las decides en Ideas; se ve con la próxima versión.
 **2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
-**2026-12-22, tu comentario (R-217):** el botón del esfuerzo dice el que se usa de verdad («Medio» con Opus 5.6) aunque no lo hayas elegido. Quedó anotado que «Predeterminado» puede nombrar otro modelo que el que se usa (T-304, va sola).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

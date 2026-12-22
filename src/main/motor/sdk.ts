@@ -681,6 +681,10 @@ const ARGUMENTOS_GUARDADOS = /<command-args>([\s\S]*?)<\/command-args>/
 /** Lo que respondió un comando de Claude Code sin el modelo (`/context`, `/usage`). */
 const SALIDA_COMANDO = /<local-command-stdout>([\s\S]*?)<\/local-command-stdout>/
 
+const COMPACTADA = /^Compacted\b/
+/** El resumen con el que sigue una conversación resumida: lo escribe Claude Code como si fuera del usuario (T-309). */
+const RESUMEN = /^This session is being continued from a previous conversation\b/
+
 /** Un comando mandado vuelve a ser lo que se escribió, «/nombre lo que sigue» (PA-5); null si no es un comando. */
 export function comandoGuardado(texto: string): string | null {
   const nombre = COMANDO_GUARDADO.exec(texto)?.[1]
@@ -692,7 +696,8 @@ export function comandoGuardado(texto: string): string | null {
 /** Lo que respondió un comando, en Markdown; null si no hay o vino vacío. */
 export function salidaDeComando(texto: string): string | null {
   const salida = SALIDA_COMANDO.exec(texto)?.[1]?.trim()
-  return salida ? salida : null
+  // La de `/compact` no dice nada: la conversación ya muestra que se resumió (T-309).
+  return salida && !COMPACTADA.test(salida) ? salida : null
 }
 
 /** Lo que escribió el usuario, sin lo que agrega Claude Code; null si no queda nada (resultados de herramientas). */
@@ -702,6 +707,7 @@ export function textoDeUsuario(contenido: unknown): MensajeMotor | null {
   const crudo = partes
     .flatMap((b) => (b.type === 'text' && typeof b.text === 'string' ? [b.text] : []))
     .join('\n')
+  if (RESUMEN.test(crudo)) return { tipo: 'resumida' }
   // Un comando que se mandó y lo que respondió sin el modelo, antes de sacar lo que agrega Claude Code (PA-5).
   const fotos = fotosDe(contenido)
   const conFotos = fotos.length ? { fotos } : {}
@@ -1492,6 +1498,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
       let rechazo: { libera: number | null } | null = null
       /** El último reintento de Claude Code en este turno; se borra cuando vuelve a llegar algo de Claude. */
       let reintento: ReintentoSesion | null = null
+      /** Por qué no se pudo resumir (T-309): Claude Code lo repite como una respuesta, en inglés, que no se muestra. */
+      let falloResumen: string | null = null
       /** El modelo que responde: su ventana de contexto se recuerda para las conversaciones guardadas. */
       let modelo: string | null = null
       /** La caché de la conversación: cuánto dura y desde cuándo corre (el último pedido al modelo). */
@@ -1640,6 +1648,18 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
             } else if (m.type === 'system' && m.subtype === 'commands_changed') {
               // Descubrió skills mientras trabajaba: la lista entera, que reemplaza a la de antes (PA-1).
               alEvento({ tipo: 'comandos', comandos: comandosDe(m.commands) })
+            } else if (m.type === 'system' && m.subtype === 'status') {
+              // Resume la conversación, a pedido o sola (T-309): tarda, y sin esto parece colgada.
+              if (m.compact_result === 'failed') falloResumen = m.compact_error ?? null
+              if (m.status === 'compacting') alEvento({ tipo: 'resumiendo', si: true })
+              else if (m.compact_result)
+                alEvento({
+                  tipo: 'resumiendo',
+                  si: false,
+                  ...(m.compact_result === 'failed' ? { fallo: m.compact_error ?? 'sin motivo' } : {}),
+                })
+            } else if (m.type === 'system' && m.subtype === 'compact_boundary') {
+              alEvento({ tipo: 'mensaje', mensaje: { tipo: 'resumida' } })
             } else if (m.type === 'system' && m.subtype === 'api_retry') {
               // Claude Code no llega a Claude y reintenta solo: sin esto, la sesión parece colgada (Defecto 10).
               reintento = reintentoDe(m)
@@ -1665,6 +1685,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
                 Date.now(),
                 terminoDeResponder(m.message),
               )) {
+                if (mensaje.tipo === 'ia' && mensaje.texto === falloResumen) continue
                 if (mensaje.tipo === 'herramienta' && mensaje.agente) agentes.lanzado(mensaje.agente)
                 alEvento({ tipo: 'mensaje', mensaje })
               }

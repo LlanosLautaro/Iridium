@@ -21,6 +21,7 @@ Un comando se manda como un **mensaje de texto** que empieza con «/» (`/contex
 | `/model` | Sin nombre, dice el modelo actual y cómo cambiarlo; con nombre, **cambia el modelo de la sesión** por fuera del que eligió el usuario en Iridium | ninguno |
 | `/config` | Sin nada, la lista de ajustes `clave=valor`; cambia ajustes de Claude Code de la PC | ninguno |
 | `/clear` | **Empieza otra conversación** en la misma sesión (evento `conversation_reset` con el id nuevo) y no responde nada | ninguno |
+| `/compact` | Resume la conversación (visto el 2026-12-22, SDK 0.3.355): avisa `status: compacting`, después `compact_result` y `compact_boundary`. El historial que queda empieza con el resumen, en inglés, como un mensaje del usuario; con muy pocos mensajes falla («Not enough messages to compact.»). `maxTokens` y `rawMaxTokens` dan los dos el límite donde resume solo, no el del modelo; con Haiku varió entre 400 mil y 1 millón de una sesión a otra | el de un resumen |
 | una skill (`/iridium:iridium`, `/code-review`) | Carga la skill y trabaja como cualquier pedido | el de un turno |
 
 - **Ninguno abre una pantalla interactiva:** los que en la terminal son menús (`/model`, `/config`) responden con texto. Algunos no tienen sentido fuera de la terminal (`/color`, `/focus`, `/heapdump`, `/__remote-workflow`, `/workflow-launch-exec`) y otros están retirados o renombrados (`/agents`, `/extra-usage`).

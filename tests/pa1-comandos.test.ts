@@ -380,16 +380,16 @@ describe('mandar un comando desde la conversación (D-168, D-169 › 4 y 7)', ()
 
   it('un comando se manda tal cual, va a los usados y la IA falsa dice cuál recibió', async () => {
     const { c, usados } = armar()
-    await c.seguir(alfa, { texto: '/compact conserva lo del instalador\n\n> Revisar R-3' })
+    await c.seguir(alfa, { texto: '/code-review conserva lo del instalador\n\n> Revisar R-3' })
     await hasta(() => ficha()?.estado === 'terminada')
-    expect(usados).toEqual(['compact'])
+    expect(usados).toEqual(['code-review'])
     const entradas = cambios.flatMap((x) => x.entradas)
     expect(entradas[0]).toMatchObject({
       tipo: 'usuario',
-      texto: '/compact conserva lo del instalador\n\n> Revisar R-3',
+      texto: '/code-review conserva lo del instalador\n\n> Revisar R-3',
     })
     expect(entradas.find((e) => e.tipo === 'ia')).toMatchObject({
-      html: expect.stringContaining('<code>/compact</code>'),
+      html: expect.stringContaining('<code>/code-review</code>'),
     })
   })
 

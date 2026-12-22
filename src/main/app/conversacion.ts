@@ -356,6 +356,13 @@ export class Conversaciones {
         }
       case 'detenida':
         return { tipo: 'aviso', id: this.id(), clase: 'detenida', texto: 'Detuviste a la IA.' }
+      case 'resumida':
+        return {
+          tipo: 'aviso',
+          id: this.id(),
+          clase: 'resumida',
+          texto: 'Conversación resumida: la IA sigue desde el resumen y puede no recordar detalles de antes.',
+        }
     }
   }
 
@@ -1048,6 +1055,25 @@ export class Conversaciones {
         if (!this.trabajando(p) || !p.ficha) return
         p.ficha = { ...p.ficha, reintento: e.reintento }
         this.emitir(p, [])
+        return
+      case 'resumiendo':
+        if (e.fallo) this.d.registrar?.(`No se pudo resumir en ${basename(p.ruta)}: ${e.fallo}`)
+        if (this.trabajando(p) && p.ficha) p.ficha = { ...p.ficha, resumiendo: e.si }
+        this.emitir(
+          p,
+          e.fallo
+            ? [
+                {
+                  tipo: 'aviso',
+                  id: this.id(),
+                  clase: 'error',
+                  texto: /not enough messages/i.test(e.fallo)
+                    ? 'La conversación todavía es muy corta para resumirla: sigue como estaba.'
+                    : 'No se pudo resumir la conversación: sigue como estaba.',
+                },
+              ]
+            : [],
+        )
         return
       case 'turno':
         p.porRetomar = false

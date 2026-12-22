@@ -401,7 +401,14 @@ function Cache({ c, ahora }: { c: ContextoConversacion; ahora: number }) {
 }
 
 /** El contexto de la conversación (H-12, Q-77): el círculo, los tokens y la caché; tocándolo, el detalle. */
-export function MedidorContexto({ contexto }: { contexto: ContextoConversacion }) {
+export function MedidorContexto({
+  contexto,
+  resumir,
+}: {
+  contexto: ContextoConversacion
+  /** Resumir la conversación (T-309); null si la IA no sabe (Codex). `frenado`: por qué ahora no se puede. */
+  resumir: { hacer: () => void; frenado: string | null } | null
+}) {
   const ahora = useAhora()
   const nivel = nivelContexto(contexto.porcentaje)
   const vence = venceCache(contexto)
@@ -426,7 +433,7 @@ export function MedidorContexto({ contexto }: { contexto: ContextoConversacion }
         </span>
       }
     >
-      {() => (
+      {(cerrar) => (
         <div className="detalle-ctx">
           <h4 className="titulo-menu">Contexto de esta conversación</h4>
           <div className="ventana-uso" data-nivel={nivel}>
@@ -458,6 +465,29 @@ export function MedidorContexto({ contexto }: { contexto: ContextoConversacion }
           )}
           <h4 className="titulo-menu">Caché</h4>
           <Cache c={contexto} ahora={ahora} />
+          {resumir && (
+            <>
+              <h4 className="titulo-menu">Resumir</h4>
+              <p className="nota">
+                Al acercarse a {tokensCortos(contexto.maximo)}, Claude Code la resume solo; ese límite lo pone
+                él y puede ser menor que el del modelo. También puedes resumirla ahora: ocupa menos, pero la
+                IA puede olvidar detalles y hacerlo gasta uso. Si cambia el tema, conviene una <b>Nueva</b>.
+              </p>
+              <button
+                type="button"
+                role="menuitem"
+                disabled={resumir.frenado !== null}
+                title={resumir.frenado ?? 'La IA la resume y sigue desde ahí, en esta misma conversación'}
+                onClick={() => {
+                  cerrar()
+                  resumir.hacer()
+                }}
+              >
+                <Icono nombre="sync" />
+                Resumir la conversación
+              </button>
+            </>
+          )}
         </div>
       )}
     </Menu>
