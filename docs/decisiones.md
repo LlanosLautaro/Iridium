@@ -298,6 +298,8 @@
 | D-376 | 2026-12-21 | Enlaces | 10 | Los enlaces pasan a ser una sección de Iridium para todos los proyectos, con historial | vigente |
 | D-377 | 2026-12-21 | Enlaces | 2. Definición (Enlaces) | Enlaces: la definición aprobada, y lo pegado en Ideas va a Enlaces | vigente |
 | D-378 | 2026-12-21 | Ideas | 10 | Los pedidos llegan al proyecto Iridium, sin el nombre del que pide en el repo | vigente |
+| D-379 | 2026-12-22 | Enlaces | 10 | Enlaces se guarda en la carpeta Ideas, con Iridium como único escritor | vigente |
+| D-380 | 2026-12-22 | Enlaces | 10 | Los enlaces de Ideas se mudan sin borrar su T-n | vigente |
 
 ---
 
@@ -6597,3 +6599,42 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Elegido por el usuario (Q-540 A).
 
 **Consecuencias:** Cambian la herramienta pedir_a_iridium, la lectura de Ideas (el nombre sale de los datos de la PC), el framework (SKILL.md › Dónde estás y › El trabajo) y la revisión del avance solo (sacar el nombre). Si se cambia la carpeta del código de Iridium, los pedidos van a la nueva.
+
+## D-379 — Enlaces se guarda en la carpeta Ideas, con Iridium como único escritor
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Enlaces
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El diseño técnico de Enlaces (T-297): la definición (D-377) dejó para este paso dónde se guardan los enlaces, cómo escribe la IA y cómo se nombra un proyecto para que no quede huérfano.
+
+**Opciones consideradas:**
+1. En los datos de Iridium (%APPDATA%): lo más simple, pero ahí lo que se pierde no se respalda
+2. En la carpeta Ideas (elegida): viaja con el respaldo de la carpeta Iridium y queda fuera de todo repo (D-082)
+3. Un archivo por enlace: sin choques al escribir, pero miles de archivos para buscar
+
+**Decisión:** Un solo archivo, `enlaces.json`, en la carpeta Ideas. Lo escribe solo el proceso principal de Iridium: la pantalla por el puente y la IA por tres herramientas del conector (`enlaces_buscar`, `enlace_ficha`, `enlace_marcar`); nadie lo edita a mano. Lo que tocó el usuario queda marcado y la IA no lo pisa. Cada proyecto de un enlace se guarda por su carpeta y su nombre; si la carpeta ya no está y un solo proyecto tiene ese nombre, se vuelve a emparejar solo. La IA de un proyecto ve solo los enlaces de ese proyecto, sin los nombres de los otros; la del inicio ve todos.
+
+**Motivo:** Los enlaces con su nota y su historial son del usuario y vale la pena respaldarlos; un solo escritor hace que «la IA no pisa lo tuyo» sea una regla del código; con 5000 enlaces el archivo pesa unos 3 MB y se busca en memoria al instante. Lo que la IA de un proyecto escribe puede ir a su repo (D-082).
+
+**Consecuencias:** Sin el conector la IA no ve los enlaces. `05-arquitectura.md` suma la entidad Enlace y el conector pasa a escribir también fuera del proyecto (en Enlaces). Si pasa de unos 20 000 enlaces, se parte el archivo por año. Detalle: `modulos/enlaces/diseno-tecnico.md`.
+
+## D-380 — Los enlaces de Ideas se mudan sin borrar su T-n
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Enlaces
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** D-377: los `Idea: enlace` que ya hay en Ideas se mudan a Enlaces. Faltaba qué queda en cada `trabajo.md`.
+
+**Opciones consideradas:**
+1. Borrarlos del trabajo.md: queda limpio, pero otras ideas los citan en su Origen: y esas citas quedarían rotas
+2. Pasarlos a hecho con «pasó a Enlaces» (elegida): las citas siguen andando y nada se pierde
+
+**Decisión:** La mudanza copia cada `Idea: enlace` (de cada proyecto y de las sueltas) a Enlaces con su estado, su título y su nota, asignado a su proyecto, y pasa a `hecho` los que no estaban cerrados con «Hecho el AAAA-MM-DD: pasó a Enlaces.». Ideas deja de mostrar los `Idea: enlace` y pegar una dirección ya no crea un T-n. La mudanza es repetible sin duplicar y no toca los datos del plugin hasta que se borra, después de la prueba.
+
+**Motivo:** Un enlace en un solo lugar (D-377) sin romper las citas que ya existen.
+
+**Consecuencias:** `Idea: enlace` queda como un valor de antes: el control lo sigue aceptando y el framework dice que lo nuevo va a Enlaces. Se construye en EN-I3.

@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-21
+**Última actualización:** 2026-12-22
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -54,10 +54,10 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 4. UX (T-297): escrita con cinco maquetas, espera tu visto bueno (Q-539); el diseño técnico sigue solo | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | 4. UX (T-297): escrita con cinco maquetas, espera tu visto bueno (Q-539); el diseño técnico, hecho (D-379, D-380); la construcción, en tres iteraciones, espera Q-539 | en curso |
 
 ## En qué estamos ahora
-**2026-12-21, la UX de Enlaces (T-297):** escrita con cinco maquetas: la lista con la ficha de un enlace, uno que vuelve, el historial, la sección vacía y «Para revisar» de Ideas con los enlaces del proyecto (`modulos/enlaces/ux.md`). Va al final de la barra del inicio con Ctrl+6. La aprobás en Q-539; mientras, el diseño técnico sigue solo.
+**2026-12-22, Enlaces (T-297):** la UX, con cinco maquetas (`modulos/enlaces/ux.md`), espera tu visto bueno en Q-539. El diseño técnico está hecho (D-379, D-380): los enlaces van en un solo archivo de la carpeta Ideas, fuera de todo repo y con tu respaldo; los escribe solo Iridium, y la IA por el conector, sin pisar lo tuyo. La mudanza trae los 184 del plugin y los enlaces de Ideas, sin borrar sus ideas. Con tu respuesta, la construcción va sola en tres iteraciones.
 **2026-12-21, tus respuestas:** el evaluador con su burbuja (Q-522) y «Citar» en la Bandeja (Q-534) andan: T-281 y T-296 hechas, R-210 y R-216 cerrados. Aprobaste la definición de Enlaces y que lo pegado en Ideas vaya ahí (Q-537 A, D-377): sigue la UX con su maqueta, sola. En Q-535 no viste el pedido de otro proyecto; lo revisé y estaba guardado, se leía bien y tu versión ya trae los pedidos: se ve en Ideas del inicio (Ctrl+3), no en las del proyecto Iridium. Los pedidos de otros proyectos ahora llegan a las Ideas del proyecto Iridium (T-299, Q-540 A, D-378), con el nombre del que pidió guardado en tu PC y no en el repo; la revisión del avance solo los evalúa como cualquier idea. El de la pizarra ya está acá (T-300). Lo mirás en Q-541.
 **2026-12-21, la parte de fondo con Node de los plugins (T-294, D-373, D-375):** un plugin con acceso completo puede tener una parte que corre con Node entero en un proceso aparte, al lado de su pantalla en Iridium: arranca y se duerme con ella y se corta con los programas que lanzó; si se cuelga o se cae, cuenta como falla y a las tres se apaga solo. El ejemplo, «Sistema», muestra la memoria y el procesador de la PC al día cada 5 s. Lo comprobó otra IA (`evidencia/PG-I4.md`), que encontró un programa suelto al recargarse: ya está arreglado. No queda prueba para vos.
 **2026-12-21, bajar la app de Iridium con un QR (T-282, D-372):** en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara del celular, baja la app de esta PC por la Wi-Fi de la casa (si esta PC no la arma, la trae antes de la Tienda y la comprueba). Otra IA lo recorrió y encontró dos tropiezos que quedaron arreglados (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
@@ -88,5 +88,5 @@
   - [ ] El próximo pedido que deje la IA de otro proyecto llega ahí, no a las Ideas del inicio
 
 ## Próximo paso
-Responder lo que te espera en la Bandeja: la UX de Enlaces con sus maquetas (Q-539), el QR con un celular de verdad (Q-533) y los pedidos en las Ideas del proyecto Iridium (Q-541, con la próxima versión); mientras, el avance solo sigue con el diseño técnico de Enlaces (T-297).
+Responder lo que te espera en la Bandeja: la UX de Enlaces con sus maquetas (Q-539), el QR con un celular de verdad (Q-533) y los pedidos en las Ideas del proyecto Iridium (Q-541, con la próxima versión); con Q-539, el avance solo construye Enlaces (EN-I1, T-297).
 **Leer antes:** las respuestas nuevas de `respuestas/`; si no hay, `modulos/enlaces/estado.md` › Próximo paso.
