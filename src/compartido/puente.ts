@@ -1853,6 +1853,7 @@ export const CANALES = {
   ideasProyecto: 'proyecto:ideas',
   anotarIdea: 'proyecto:anotar-idea',
   estadoIdea: 'proyecto:estado-idea',
+  comentarIdea: 'proyecto:comentar-idea',
   notaIdea: 'proyecto:nota-idea',
   guardarIdea: 'proyecto:guardar-idea',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
@@ -2385,6 +2386,8 @@ export interface ApiIridium {
   ): Promise<ResultadoAnotarIdea>
   /** Aprobar (`pendiente`), rechazar (`descartado`) o volver a sin evaluar (`nueva`). */
   estadoIdea(ruta: string, codigo: string, estado: EstadoDesdeIdeas): Promise<ResultadoIdea>
+  /** Comenta una idea sin abrir una conversación (R-218): queda en la idea y la IA la responde ahí. */
+  comentarIdea(ruta: string, codigo: string, escrito: string): Promise<ResultadoIdea>
   /** La nota de una idea del usuario, sin el título (`docs/ideas/T-n.md`). */
   notaIdea(ruta: string, codigo: string): Promise<NotaIdea>
   /** Guarda una idea abierta: la primera línea es el título y el resto, la nota (ID-2). */

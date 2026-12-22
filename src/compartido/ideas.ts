@@ -193,11 +193,43 @@ export function recomendacionDe(idea: Pick<IdeaVista, 'estado' | 'texto'>): Reco
   return r === 'mal' ? null : r
 }
 
-/** El texto sin la línea de la recomendación, que se ve aparte. */
+/** Un comentario del usuario en una idea, o lo que le respondió la IA (R-218). */
+export interface ComentarioDeIdea {
+  de: 'usuario' | 'IA'
+  /** `AAAA-MM-DD` */
+  fecha: string
+  texto: string
+}
+
+const COMENTARIO = /^\s*(Comentario|Respuesta) el (\d{4}-\d{2}-\d{2}):\s*(\S.*?)\s*$/
+
+/** Lo conversado en una idea, en orden: `Comentario el …: …` es del usuario; `Respuesta el …: …`, de la IA. */
+export function comentariosDe(texto: string): ComentarioDeIdea[] {
+  return texto.split(/\r?\n/).flatMap((l) => {
+    const m = COMENTARIO.exec(l)
+    return m?.[2] && m[3]
+      ? [{ de: m[1] === 'Comentario' ? ('usuario' as const) : ('IA' as const), fecha: m[2], texto: m[3] }]
+      : []
+  })
+}
+
+/** Cuántos comentarios del usuario esperan a la IA: los que están después de su última respuesta. */
+export function comentariosSinResponder(texto: string): number {
+  const todos = comentariosDe(texto)
+  return todos.length - 1 - todos.findLastIndex((c) => c.de === 'IA')
+}
+
+/** La línea con que se guarda un comentario: en un solo renglón, para que no rompa `trabajo.md`. null si está vacío. */
+export function lineaDeComentario(escrito: string, dia: string): string | null {
+  const t = escrito.replace(/\s+/g, ' ').trim()
+  return t ? `Comentario el ${dia}: ${t}` : null
+}
+
+/** El texto sin lo que se ve aparte: la recomendación y los comentarios. */
 export function sinRecomendacion(texto: string): string {
   return texto
     .split(/\r?\n/)
-    .filter((l) => !RECOMENDACION.test(l))
+    .filter((l) => !RECOMENDACION.test(l) && !COMENTARIO.test(l))
     .join('\n')
     .trim()
 }

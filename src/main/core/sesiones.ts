@@ -73,6 +73,8 @@ export const INSTRUCCION_MASCOTA =
 export interface LoQueEspera {
   respuestas: string[]
   comentarios: string[]
+  /** Las ideas con un comentario del usuario sin responder (R-218), en cualquier estado. */
+  ideasComentadas?: string[]
   ideas: string[]
   novedades: string[]
 }
@@ -105,6 +107,13 @@ function frasesDe(e: LoQueEspera): string[] {
         'resuélvelos y ciérralos: Estado `cerrado` y una línea en Historia («- AAAA-MM-DD HH:MM — cerrado por la IA: qué ' +
         'hiciste»). Cerrado es solo lo que quedó hecho de verdad: si lo dejas para después, crea su T-n, Estado ' +
         '`anotado` y «- AAAA-MM-DD HH:MM — anotado por la IA: T-n (por qué después)»; cuando ese T-n quede hecho, ciérralo.',
+    )
+  const o = e.ideasComentadas ?? []
+  if (o.length > 0)
+    frases.push(
+      `El usuario comentó ${o.length === 1 ? 'una idea' : `${o.length} ideas`} en docs/trabajo.md ` +
+        `(${listaCorta(o)}): lee cada «Comentario el …» sin responder, aplica lo que pida sobre la idea y responde ` +
+        'debajo, en un renglón, «Respuesta el AAAA-MM-DD: …», como dice el framework.',
     )
   const i = e.ideas.length
   if (i > 0)

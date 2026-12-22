@@ -40,6 +40,10 @@
   - [ ] Se aprueban y rechazan igual; su texto se lee al abrirlas, y para cambiarlo está Hablar de esta idea (no se borran: se rechazan).
 - **ID-6 —** Como usuario quiero hablar de una idea con la IA.
   - [ ] Hablar de esta idea la cita arriba del campo de la conversación, con su título (sin el código, Q-183), para escribir sobre ella (D-131); la ✕ la saca.
+- **ID-12 —** Como usuario quiero comentar una idea sin abrir una conversación, para dejar lo que pienso y seguir (R-218, D-384).
+  - [ ] En la idea abierta, el campo «Deja un comentario para la IA…» con **Comentar** (o Enter) deja el comentario en la idea, con quién y cuándo; vale en las del usuario, las de la IA y los pedidos.
+  - [ ] El renglón dice «Comentada» hasta que la IA responde, y después «Con respuesta»; la respuesta se lee debajo del comentario.
+  - [ ] Cerrar la idea sin mandar el comentario no lo pierde mientras Iridium sigue abierto; si no se pudo guardar, sigue en el campo.
 - **ID-7 —** Como usuario quiero anotar en el inicio lo que todavía no tiene proyecto y pasarlo a uno después (Q-177).
   - [ ] En Ideas del inicio, al lado del campo, el selector de proyecto dice «Sin proyecto»; con otro elegido, la idea va directo a ese proyecto (y se avisa «Anotada en Alfa · Ver»).
   - [ ] En una idea suelta abierta, Mover a un proyecto abre la lista de proyectos con framework; al elegir uno, la idea pasa con su nota y sus imágenes, sin evaluar, y se avisa «Movida a Alfa · Ver».

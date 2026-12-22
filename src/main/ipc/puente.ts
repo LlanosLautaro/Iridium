@@ -87,6 +87,7 @@ import {
   anotarIdea,
   borrarIdea,
   cambiarEstadoIdea,
+  comentarIdea,
   guardarIdea,
   type ImagenAlAnotar,
   ideasDeProyecto,
@@ -2999,6 +3000,9 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.estadoIdea, async (_, ruta: unknown, codigo: unknown, estado: unknown) =>
     cambiarEstadoIdea(await lugar(ruta), CodigoIdea.parse(codigo), EstadoIdeaEsquema.parse(estado)),
+  )
+  ipcMain.handle(CANALES.comentarIdea, async (_, ruta: unknown, codigo: unknown, escrito: unknown) =>
+    comentarIdea(await lugar(ruta), CodigoIdea.parse(codigo), Escrito.parse(escrito)),
   )
   ipcMain.handle(CANALES.notaIdea, async (_, ruta: unknown, codigo: unknown) =>
     leerNotaIdea(await lugar(ruta), CodigoIdea.parse(codigo)),

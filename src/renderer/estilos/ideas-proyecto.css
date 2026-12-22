@@ -188,3 +188,34 @@
 .idp-evaluacion {
   color: var(--texto-3);
 }
+/* Los comentarios de una idea (R-218): lo conversado, con quién y cuándo en gris, y el campo para dejar otro */
+.idp-comentarios {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  max-width: var(--ancho-lectura);
+  margin-top: var(--esp-3);
+}
+.idp-comentarios ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.idp-comentarios li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  overflow-wrap: anywhere;
+}
+.idp-quien {
+  color: var(--texto-3);
+  font-size: var(--tam-chico);
+}
+.idp-comentar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+}

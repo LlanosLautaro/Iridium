@@ -24,6 +24,8 @@ import { diaCorto } from '../../../compartido/fechas'
 import {
   bloquesDeIdea,
   citaHablar,
+  comentariosDe,
+  comentariosSinResponder,
   contarPorFiltro,
   type EstadoDesdeIdeas,
   entraEnFiltro,
@@ -131,6 +133,79 @@ function DichoDeLaIa({ idea }: { idea: IdeaVista }) {
   )
 }
 
+/** En el renglón (R-218): si la IA todavía no respondió tu comentario, o ya lo hizo. */
+function SenalComentada({ idea }: { idea: IdeaVista }) {
+  if (idea.estado === 'hecha' || comentariosDe(idea.texto).length === 0) return null
+  return comentariosSinResponder(idea.texto) > 0 ? (
+    <span className="senal" title="La IA lee tu comentario la próxima vez que trabaje en el proyecto">
+      Comentada
+    </span>
+  ) : (
+    <span className="senal" title="La IA respondió tu comentario: ábrela para leerlo">
+      Con respuesta
+    </span>
+  )
+}
+
+/** Los comentarios de una idea y el campo para dejar otro, sin abrir una conversación (R-218). */
+function Comentarios({
+  idea,
+  hoy,
+  escrito,
+  escribir,
+  comentar,
+}: {
+  idea: IdeaVista
+  hoy: Date
+  escrito: string
+  escribir: (t: string) => void
+  /** Enter y el botón; quien llama no deja mandar dos veces lo mismo. */
+  comentar: () => void
+}) {
+  const todos = comentariosDe(idea.texto)
+  return (
+    <section className="idp-comentarios" aria-label="Comentarios">
+      {todos.length > 0 && (
+        <ul>
+          {todos.map((c, n) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: los comentarios solo se agregan al final.
+            <li key={n}>
+              <span className="idp-quien">
+                {c.de === 'IA' ? 'La IA' : 'Tú'} · {diaCorto(c.fecha, hoy)}
+              </span>
+              <span>{c.texto}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="idp-comentar">
+        <textarea
+          className="campo idp-campo"
+          rows={1}
+          placeholder="Deja un comentario para la IA…"
+          aria-label="Comentar esta idea"
+          value={escrito}
+          onChange={(e) => escribir(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+            e.preventDefault()
+            comentar()
+          }}
+        />
+        <button
+          type="button"
+          className="boton secundario"
+          title="Queda en la idea y la IA te responde ahí, sin abrir una conversación"
+          disabled={!escrito.trim()}
+          onClick={comentar}
+        >
+          Comentar
+        </button>
+      </div>
+    </section>
+  )
+}
+
 function Senal({ idea }: { idea: IdeaVista }) {
   if (idea.estado === 'aprobada') return <span className="senal verde">Aprobada</span>
   if (idea.estado === 'rechazada') return <span className="senal rojo">Rechazada</span>
@@ -180,6 +255,9 @@ export function IdeasProyecto({
   const [texto, setTexto] = useState<string | null>(null)
   /** La nota de la idea abierta como se leyó, para pintar su hoja al abrirla. */
   const [leida, setLeida] = useState<{ nota: string; imagenes: Record<string, string> } | null>(null)
+  /** Lo que se está comentando en cada idea (R-218): cerrarla no lo pierde. */
+  const [comentando, setComentando] = useState<Record<string, string>>({})
+  const mandandoComentario = useRef(false)
   /** La idea o el enlace que pide confirmar Borrar (ID-8). */
   const [borrando, setBorrando] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ codigo: string; en: Punto } | null>(null)
@@ -345,6 +423,25 @@ export function IdeasProyecto({
   // El mismo botón otra vez la vuelve a sin evaluar (ID-3).
   const aprobar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'aprobada' ? 'nueva' : 'pendiente')
   const rechazar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'rechazada' ? 'nueva' : 'descartado')
+
+  // Comentar (R-218): queda escrito en la idea; si no se pudo guardar, sigue en el campo.
+  const comentar = async (i: IdeaVista) => {
+    const t = comentando[i.codigo] ?? ''
+    if (!t.trim() || mandandoComentario.current) return
+    mandandoComentario.current = true
+    try {
+      const r = await window.iridium.comentarIdea(ruta, i.codigo, t)
+      if (r.tipo === 'error') {
+        setFallo({ titulo: 'No se pudo guardar el comentario', mensaje: r.mensaje })
+        return
+      }
+      setFallo(null)
+      setComentando((c) => ({ ...c, [i.codigo]: '' }))
+      await leer()
+    } finally {
+      mandandoComentario.current = false
+    }
+  }
 
   // Hablar de esta idea (ID-6, Q-182): queda citada en la conversación, sin enviar. Lo que esperaba guardarse se
   // guarda antes, para que la IA lea la nota como está.
@@ -603,6 +700,7 @@ export function IdeasProyecto({
       .join(' ')
     const meta = (
       <span className="meta idp-meta">
+        <SenalComentada idea={idea} />
         <SenalRecomendada idea={idea} />
         <Senal idea={idea} />
         {idea.fecha && diaCorto(idea.fecha, hoy)}
@@ -654,6 +752,13 @@ export function IdeasProyecto({
         </div>
       )}
       <DichoDeLaIa idea={idea} />
+      <Comentarios
+        idea={idea}
+        hoy={hoy}
+        escrito={comentando[idea.codigo] ?? ''}
+        escribir={(t) => setComentando((c) => ({ ...c, [idea.codigo]: t }))}
+        comentar={() => void comentar(idea)}
+      />
       <div className="pie-fila">
         <button
           type="button"

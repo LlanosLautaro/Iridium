@@ -3,14 +3,15 @@
 // Las sueltas del inicio (ID-I4) van igual en `sueltas.md` de la carpeta Ideas, con sus notas en `sueltas/`.
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import type {
-  EstadoDesdeIdeas,
-  IdeasDeProyecto,
-  IdeasProyecto,
-  IdeaVista,
-  NotaIdea,
-  ResultadoAnotarIdea,
-  ResultadoIdea,
+import {
+  type EstadoDesdeIdeas,
+  type IdeasDeProyecto,
+  type IdeasProyecto,
+  type IdeaVista,
+  lineaDeComentario,
+  type NotaIdea,
+  type ResultadoAnotarIdea,
+  type ResultadoIdea,
 } from '../../compartido/ideas'
 import { diaDe, escribirNotas, type ImagenPegada } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
@@ -25,6 +26,7 @@ import {
   limpiarTitulo,
   notaConOtroCodigo,
   quitarIdea,
+  sumarLinea,
 } from '../core/ideas'
 import { SECCIONES_IDEAS, seccionDeIdeas } from '../core/ideas-proyecto'
 import { leerTrabajo } from '../core/trabajo'
@@ -261,6 +263,33 @@ export async function cambiarEstadoIdea(
       const i = buscarIdea(l, texto, codigo)
       if (typeof i === 'string') return { error: i }
       const nuevo = cambiarEstado(texto, codigo, estado)
+      return nuevo === null
+        ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
+        : { texto: nuevo, dato: codigo }
+    })
+    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
+  } catch (e) {
+    return { tipo: 'error', mensaje: motivo(e) }
+  }
+}
+
+/** Comentar una idea, de quien sea (R-218): suma su línea al final de la idea; la IA la responde debajo. */
+export async function comentarIdea(
+  lugar: string | LugarIdeas,
+  codigo: string,
+  escrito: string,
+  hoy = new Date(),
+): Promise<ResultadoIdea> {
+  const l = lugarDe(lugar)
+  const linea = lineaDeComentario(escrito, diaDe(hoy))
+  if (!linea) return { tipo: 'error', mensaje: 'no hay nada escrito' }
+  try {
+    const sin = await sinFramework(l)
+    if (sin) return { tipo: 'error', mensaje: sin }
+    const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
+      const i = buscarIdea(l, texto, codigo)
+      if (typeof i === 'string') return { error: i }
+      const nuevo = sumarLinea(texto, codigo, linea)
       return nuevo === null
         ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
         : { texto: nuevo, dato: codigo }

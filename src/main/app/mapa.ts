@@ -2,7 +2,7 @@
 // ruta o, sin ella, los pasos del método), con lo aprobado sin lugar en la ruta y «Por empezar», que salen de
 // `trabajo.md` al leer. Antes del hito 10 o sin frentes, los hitos como camino, con los pasos del actual (D-142).
 
-import { leerRecomendacion } from '../../compartido/ideas'
+import { comentariosDe, comentariosSinResponder, leerRecomendacion } from '../../compartido/ideas'
 import type {
   EstadoHito,
   EstadoPaso,
@@ -583,7 +583,14 @@ export function revisionDe(d: DocumentosProyecto, proyecto: { ruta: string; nomb
   }
   const trabajo = d.texto(TRABAJO)
   if (trabajo) {
-    const nuevas = leerTrabajo(trabajo).items.filter((i) => i.estado === 'nueva')
+    const { items } = leerTrabajo(trabajo)
+    const nuevas = items.filter((i) => i.estado === 'nueva')
+    // Los comentarios del usuario sin responder (R-218), en ideas de cualquier estado.
+    const comentadas = items
+      .filter((i) => comentariosSinResponder(i.texto) > 0)
+      .map((i) => ({ codigo: i.codigo, cuantos: comentariosDe(i.texto).length }))
+      .slice(0, POR_REVISION)
+    if (comentadas.length) r.comentadas = comentadas
     r.ideas = nuevas
       .filter((i) => !EVALUADA.test(i.texto))
       .map((i) => i.codigo)

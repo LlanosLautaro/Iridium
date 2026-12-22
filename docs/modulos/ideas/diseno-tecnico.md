@@ -54,6 +54,7 @@ Todo lo que Iridium cambia en `trabajo.md` usa el cuidado de `modulos/orden/dise
 | Pegar una imagen | `docs/ideas/T-n/AAAA-MM-DD-n.<ext>`, sin pisar ninguna (como `pegarImagenEnHoja`) |
 | Aprobar / Rechazar (ID-3) | Cambia `Estado:` a `pendiente` / `descartado` (con «Rechazada por el usuario.» si el texto no dice un motivo, D-129); el mismo botón otra vez, a `nueva`. A una idea sin `Idea:` le agrega `Idea: IA`, como hace la IA: si no, fuera de `nueva` dejaría de estar en Ideas |
 | La mudanza de los `Idea: enlace` (EN-I3, D-380) | `Estado: hecho` y «Hecho el AAAA-MM-DD: pasó a Enlaces.», con el enlace ya guardado en Enlaces (`app/enlaces-de-ideas.ts` › `cerrarMudados`) |
+| Comentar (ID-12, D-384) | Suma `Comentario el AAAA-MM-DD: …` al final del texto del `T-n`, en un renglón. La IA responde con `Respuesta el …`; los que siguen a la última respuesta esperan (`comentariosSinResponder`) |
 | Borrar (ID-8) | Saca el `T-n` de `trabajo.md` y después su nota y su carpeta de imágenes. Solo `Idea: usuario` o `pedido` |
 
 La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualquier pendiente; Iridium solo lo muestra.

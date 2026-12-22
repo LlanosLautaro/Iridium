@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { comentariosSinResponder } from '../../compartido/ideas'
 import { tieneFramework } from '../core/control'
 import { novedadesDelProyecto } from '../core/novedades-framework'
 import type { LoQueEspera } from '../core/sesiones'
@@ -39,12 +40,12 @@ export async function leerLoQueEspera(ruta: string, d: DependenciasLoQueEspera):
     textoSiExiste(join(ruta, 'docs', 'README.md')),
     novedadesDelFramework().catch(() => []),
   ])
-  const ideas =
-    trabajo === null
-      ? []
-      : leerTrabajo(trabajo)
-          .items.filter((t) => t.estado === 'nueva')
-          .map((t) => t.codigo)
+  const items = trabajo === null ? [] : leerTrabajo(trabajo).items
+  const ideas = items.filter((t) => t.estado === 'nueva').map((t) => t.codigo)
+  // Los comentarios en las ideas (R-218), como los de la Revisión: en una copia los responde la carpeta del proyecto.
+  const ideasComentadas = d.enCopia
+    ? []
+    : items.filter((t) => comentariosSinResponder(t.texto) > 0).map((t) => t.codigo)
   // Las novedades solo cuentan en un proyecto con framework, como en la tarjeta (T-64).
   const novedades =
     readme === null || !tieneFramework(readme)
@@ -55,5 +56,11 @@ export async function leerLoQueEspera(ruta: string, d: DependenciasLoQueEspera):
           (r) => existsSync(join(ruta, ...r.split('/'))),
           ultimaDelFramework(readme),
         ).map((n) => n.titulo)
-  return { respuestas, comentarios, ideas, novedades }
+  return {
+    respuestas,
+    comentarios,
+    ...(ideasComentadas.length ? { ideasComentadas } : {}),
+    ideas,
+    novedades,
+  }
 }

@@ -6701,3 +6701,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Con dos salidas y un porqué, el usuario decide de un vistazo; si algo le falta antes, el porqué lo dice.
 
 **Consecuencias:** El framework la pide en la revisión del avance solo, que también se la suma a las ideas evaluadas de antes; el control marca una mal escrita. Sin novedad del framework: a un proyecto sin ideas evaluadas no le pide nada ni le gasta una sesión. La app del celular todavía no la muestra.
+
+## D-384 — Las ideas se comentan en su lugar, y la IA responde ahí
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Ideas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** El usuario pidió en la Revisión (R-218) poder comentar una idea y que el comentario quede allí, sin iniciar una conversación. Hasta ahora lo único era Hablar de esta idea, que la cita en el chat.
+
+**Opciones consideradas:**
+1. Una línea con fecha al final de la idea en `trabajo.md`, y la respuesta de la IA debajo (elegida): la IA la lee junto con la idea y viaja con ella si se mueve de proyecto
+2. Un archivo de comentarios por idea: admite textos largos con formato, pero la IA tiene que ir a buscarlo aparte
+3. Escribirlo en la nota de la idea: solo sirve en las del usuario y se mezcla con lo suyo
+
+**Decisión:** Comentar guarda `Comentario el AAAA-MM-DD: …` en la idea, en un renglón, en cualquier estado y de quien sea. La IA responde con `Respuesta el AAAA-MM-DD: …`. Lo sin responder se le cuenta al abrir un chat del proyecto y lo toma la revisión del avance solo. Un comentario no aprueba ni rechaza.
+
+**Motivo:** El usuario deja lo que piensa mientras lee y sigue; la IA lo resuelve cuando trabaja.
+
+**Consecuencias:** La respuesta no es inmediata: para eso sigue Hablar de esta idea. Los saltos de línea del comentario se pierden. En las ideas sueltas del inicio el comentario queda guardado y pasa con la idea al moverla, pero la IA del chat general no recibe aviso. El celular no los muestra. Sin novedad del framework: no les pide nada a los proyectos que ya lo siguen.

@@ -2,7 +2,7 @@
 // la lista, y los cambios que hace Iridium en el texto de `trabajo.md`. Reglas puras: reciben y devuelven texto.
 
 import { esDireccion } from '../../compartido/enlaces'
-import type { DeQuienIdea, EstadoIdea, IdeaVista } from '../../compartido/ideas'
+import { type DeQuienIdea, type EstadoIdea, type IdeaVista, sinRecomendacion } from '../../compartido/ideas'
 import type { Estado } from './estados'
 import { type ItemTrabajo, leerTrabajo } from './trabajo'
 import { partirLineas } from './visor/lineas'
@@ -199,7 +199,8 @@ export function cambiarEstado(texto: string, codigo: string, estado: Estado): st
     lineas[n] = partes.join(' · ')
   }
   if (estado === 'descartado' && !u.item.texto) lineas.splice(n + 1, 0, MOTIVO_RECHAZO)
-  if (estado !== 'descartado' && u.item.texto === MOTIVO_RECHAZO) {
+  // Un comentario (R-218) no cuenta como motivo escrito: el que puso Iridium se va igual.
+  if (estado !== 'descartado' && sinRecomendacion(u.item.texto) === MOTIVO_RECHAZO) {
     const k = lineas.findIndex((l, j) => j > (n ?? 0) && l.trim() === MOTIVO_RECHAZO)
     if (k >= 0) lineas.splice(k, 1)
   }
