@@ -742,7 +742,11 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
   const raiz = async () => normalize((await config.leer()).raiz ?? (await raizInicial()))
   const revision = new Revision({
     proyectos: async () =>
-      (await leerCarpetas(await raiz()).catch(() => [])).map((c) => ({ nombre: c.nombre, ruta: c.ruta })),
+      (await leerCarpetas(await raiz()).catch(() => [])).map((c) => {
+        const otros = c.metadatos?.tipo === 'ok' ? c.metadatos.metadatos.otros : {}
+        const visible = typeof otros.nombre === 'string' && otros.nombre.trim() ? otros.nombre.trim() : null
+        return { nombre: c.nombre, ruta: c.ruta, visible }
+      }),
     datos: datosRevision,
     lineasDelPuerto: lineasDeComandosDelPuerto,
     enviar: (ruta, codigo) => puente.comentarios.enviar(ruta, codigo),

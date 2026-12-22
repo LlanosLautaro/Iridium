@@ -99,6 +99,100 @@ export function paginaCorta(url: string, carpetaProyecto: string): string {
   return `…/${ruta.slice(ruta.lastIndexOf('/') + 1)}${resto}`
 }
 
+/** Lo que queda en lugar del nombre de otro proyecto (T-301). */
+export const OTRO_PROYECTO = 'un proyecto'
+
+const escaparRegex = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Cambia por «un proyecto» los nombres de los otros proyectos del usuario (T-301, D-082, D-381): el texto de la pantalla
+ * de Iridium los muestra (la barra de proyectos, la Bandeja) y un comentario no los guarda en el repo. Palabra entera y
+ * sin mayúsculas (con `exacto`, respetándolas: en un selector, `.scripts` es una clase y no un proyecto); los nombres
+ * de menos de tres letras no se tocan (cambiarían palabras sueltas), y el más largo va primero («Alfa Beta» antes que
+ * «Alfa»).
+ */
+export function sinOtrosProyectos(texto: string, nombres: readonly string[], exacto = false): string {
+  const lista = [...new Set(nombres.map((n) => n.trim()).filter((n) => n.length >= 3))].sort(
+    (a, b) => b.length - a.length,
+  )
+  if (!lista.length || !texto) return texto
+  const patron = new RegExp(
+    `(?<![\\p{L}\\p{N}_])(?:${lista.map(escaparRegex).join('|')})(?![\\p{L}\\p{N}_])`,
+    exacto ? 'gu' : 'giu',
+  )
+  return texto.replace(patron, OTRO_PROYECTO)
+}
+
+/**
+ * Los nombres que el proyecto que recibe no usa en sus propios documentos. Una carpeta de proyectos puede tener uno que
+ * es una palabra común de la app que se comenta (una carpeta «Notas» y una sección «Notas»): si el proyecto ya la
+ * escribe en sus documentos, es una palabra suya y no se cambia. En Iridium, sus documentos no nombran otros proyectos
+ * (D-082), así que lo que aparece en ellos es siempre una palabra de Iridium. Cuenta solo la prosa: lo citado como
+ * código (entre comillas invertidas, como el valor de un ajuste) no hace propia una palabra.
+ */
+export function nombresQueNoUsa(nombres: readonly string[], textoPropio: string): string[] {
+  const prosa = textoPropio.replace(/```[\s\S]*?```/g, ' ').replace(/`[^`\n]*`/g, ' ')
+  return nombres.filter((n) => sinOtrosProyectos(prosa, [n]) === prosa)
+}
+
+/**
+ * Sin la carpeta de proyectos (D-082): una ruta que empieza con ella queda desde la carpeta del proyecto
+ * (`D:/…/PROYECTOS/Alfa/src` → `…/Alfa/src`), con barras de cualquier lado y sin mayúsculas.
+ */
+export function sinCarpetaDeProyectos(texto: string, carpeta: string | null | undefined): string {
+  const base = (carpeta ?? '').replace(/[\\/]+$/, '')
+  if (base.length < 3 || !texto) return texto
+  const partes = base.split(/[\\/]+/).map(escaparRegex)
+  return texto.replace(new RegExp(`${partes.join('[\\\\/]+')}(?=[\\\\/])`, 'gi'), '…')
+}
+
+/** Lo que se quita de lo que un comentario copia de la pantalla (T-301). */
+export interface Privado {
+  nombres: readonly string[]
+  /** La carpeta de proyectos, o null. */
+  carpeta?: string | null
+}
+
+const limpiarTexto = (t: string, p: Privado) =>
+  sinCarpetaDeProyectos(sinOtrosProyectos(t, p.nombres), p.carpeta)
+const limpiarSelector = (t: string, p: Privado) =>
+  sinCarpetaDeProyectos(sinOtrosProyectos(t, p.nombres, true), p.carpeta)
+
+/** El comentario sin nombres de otros proyectos ni la carpeta de proyectos en el elemento y su selector. */
+export function datosSinOtrosProyectos(d: DatosComentario, p: Privado): DatosComentario {
+  return {
+    ...d,
+    elemento: {
+      ...d.elemento,
+      texto: limpiarTexto(d.elemento.texto, p),
+      selector: limpiarSelector(d.elemento.selector, p),
+    },
+  }
+}
+
+/** Lo mismo sobre un `R-n.md` ya escrito: solo su línea **Elemento** (para limpiar los de antes). */
+export function comentarioSinOtrosProyectos(texto: string, p: Privado): string {
+  return texto.replace(/^(\*\*Elemento:\*\*)(.*)$/m, (_, rotulo: string, resto: string) => {
+    // El selector va al final, entre comillas invertidas: con las mayúsculas exactas.
+    const i = resto.lastIndexOf(' · selector ')
+    if (i < 0) return `${rotulo}${limpiarTexto(resto, p)}`
+    return `${rotulo}${limpiarTexto(resto.slice(0, i), p)}${limpiarSelector(resto.slice(i), p)}`
+  })
+}
+
+/** Los nombres de los otros proyectos (carpeta y ficha), sin los del que recibe el comentario. */
+export function nombresDeOtros(
+  destino: { nombre: string; ruta: string; visible?: string | null },
+  todos: readonly { nombre: string; ruta: string; visible?: string | null }[],
+): string[] {
+  const clave = (r: string) => r.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+  const propios = new Set([destino.nombre, destino.visible ?? ''].map((n) => n.trim().toLowerCase()))
+  return todos
+    .filter((p) => clave(p.ruta) !== clave(destino.ruta))
+    .flatMap((p) => [p.nombre, p.visible ?? ''])
+    .filter((n) => n.trim() && !propios.has(n.trim().toLowerCase()))
+}
+
 export function armarComentario(d: DatosComentario): string {
   const r = `R-${d.numero}`
   const lineas = [`# ${r} — ${tituloDe(d.texto)}`, `<!-- id: ${d.id} -->`, '', '**Estado:** abierto']

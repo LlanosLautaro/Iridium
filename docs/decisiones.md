@@ -300,6 +300,7 @@
 | D-378 | 2026-12-21 | Ideas | 10 | Los pedidos llegan al proyecto Iridium, sin el nombre del que pide en el repo | vigente |
 | D-379 | 2026-12-22 | Enlaces | 10 | Enlaces se guarda en la carpeta Ideas, con Iridium como único escritor | vigente |
 | D-380 | 2026-12-22 | Enlaces | 10 | Los enlaces de Ideas se mudan sin borrar su T-n | vigente |
+| D-381 | 2026-12-22 | Revisión de la app | 10 | Un comentario de la Revisión no guarda nombres de otros proyectos ni la carpeta de proyectos | vigente |
 
 ---
 
@@ -6638,3 +6639,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Un enlace en un solo lugar (D-377) sin romper las citas que ya existen.
 
 **Consecuencias:** `Idea: enlace` queda como un valor de antes: el control lo sigue aceptando y el framework dice que lo nuevo va a Enlaces. Se construye en EN-I3.
+
+## D-381 — Un comentario de la Revisión no guarda nombres de otros proyectos ni la carpeta de proyectos
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Revisión de la app
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-301: la línea «Elemento» de un R-n copia el texto de la pantalla, y en Iridium ese texto trae los nombres de otros proyectos (la barra de proyectos, la Bandeja, el último arranque) y a veces la carpeta de proyectos (un comando que se ve en el chat). Quedaban en el repo y rompían D-082.
+
+**Opciones consideradas:**
+1. Solo en el repo de Iridium: deja la regla atada a D-082, pero los demás proyectos también se publican con el repaso de privacidad
+2. Sin mirar los documentos propios: más simple, pero cambiaba palabras de Iridium como el nombre de una sección (probado con las carpetas reales de la PC)
+3. También el texto del usuario: más completo, pero cambia lo que pidió
+
+**Decisión:** Al recibir un comentario, Iridium cambia en el texto del elemento y en su selector los nombres de los otros proyectos (carpeta y nombre de su ficha) por «un proyecto», y la carpeta de proyectos por «…». Palabra entera, sin mayúsculas en el texto y con las exactas en el selector (una clase no es un proyecto); los nombres de menos de tres letras no se tocan. Un nombre que el proyecto que recibe ya escribe en la prosa de sus documentos (AGENTS.md, estado, trabajo, decisiones, scripts, definición, UX, arquitectura) es una palabra suya y queda: hay carpetas que se llaman como una sección de Iridium. Vale para todo proyecto, no solo Iridium, como el repaso de privacidad (D-304). Lo que escribe el usuario en el comentario queda como lo escribió. Los 17 comentarios de este repo que los tenían, limpiados.
+
+**Motivo:** El elemento es solo una pista para que la IA encuentre lo comentado: «un proyecto» la conserva sin el nombre. Las palabras del usuario son suyas y cambiarlas cambiaría lo que pidió.
+
+**Consecuencias:** La captura (R-n.png) puede mostrar nombres en la imagen: no se toca. Si un proyecto nuevo se llama como una palabra que el proyecto no tiene en sus documentos, esa palabra se cambia en el elemento (la captura y el selector siguen ahí para ubicarlo). Código: core/revision/comentario.ts (sinOtrosProyectos, nombresQueNoUsa, sinCarpetaDeProyectos) y app/revision/recibir.ts (nombresAQuitar); pruebas en tests/t301-revision-sin-otros-proyectos.test.ts.

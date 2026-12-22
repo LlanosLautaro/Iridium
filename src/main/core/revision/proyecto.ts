@@ -3,6 +3,8 @@
 export interface ProyectoConocido {
   nombre: string
   ruta: string
+  /** El nombre de su ficha (`.proyecto.json` › nombre), si no es el de la carpeta: el que se ve en Iridium. */
+  visible?: string | null
 }
 
 const normal = (r: string) => r.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()

@@ -1,7 +1,7 @@
 // Casos de uso de la Revisión del lado de la extensión (diseno-tecnico.md › Procesos centrales): decir de qué proyecto es
 // una dirección, guardar un comentario como `docs/revision/R-n.md` con su captura, y recordar lo que elige el usuario.
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping'
 import type { ResultadoEnvio } from '../../../compartido/puente'
 import {
@@ -15,7 +15,10 @@ import {
   ARCHIVO_ULTIMO,
   armarComentario,
   CARPETA_REVISION,
+  datosSinOtrosProyectos,
   idDe,
+  nombresDeOtros,
+  nombresQueNoUsa,
   paginaCorta,
   proximoNumero,
 } from '../../core/revision/comentario'
@@ -117,6 +120,34 @@ async function buscarPorFinal(raiz: string, sufijo: string): Promise<string | nu
     }
   }
   return null
+}
+
+/**
+ * Los documentos de un proyecto en los que se ve su propio vocabulario (T-301): un nombre de otro proyecto que aparece
+ * en ellos es una palabra del proyecto (una sección que se llama igual) y no se cambia.
+ */
+export const DOCUMENTOS_PROPIOS = [
+  'AGENTS.md',
+  'docs/estado.md',
+  'docs/trabajo.md',
+  'docs/decisiones.md',
+  'docs/scripts.md',
+  'docs/02-definicion.md',
+  'docs/04-ux.md',
+  'docs/05-arquitectura.md',
+]
+
+/** Los nombres de los otros proyectos que se quitan de un comentario del proyecto `destino`. */
+export async function nombresAQuitar(
+  destino: ProyectoConocido,
+  todos: ProyectoConocido[],
+): Promise<string[]> {
+  const otros = nombresDeOtros(destino, todos)
+  if (!otros.length) return otros
+  const textos = await Promise.all(
+    DOCUMENTOS_PROPIOS.map((d) => readFile(join(destino.ruta, d), 'utf8').catch(() => '')),
+  )
+  return nombresQueNoUsa(otros, textos.join('\n'))
 }
 
 /** Las carpetas se comparan sin mayúsculas ni barras finales (Windows). */
@@ -352,20 +383,28 @@ export class Revision {
     const captura = pedido.captura ? Buffer.from(pedido.captura.split(',')[1] ?? '', 'base64') : null
     if (captura?.length) await escribirAtomico(join(carpeta, `${codigo}.png`), captura)
     const fecha = new Date(pedido.creado)
+    // Sin los nombres de los otros proyectos ni la carpeta de proyectos en lo que se copió de la pantalla (T-301, D-082).
+    const otros = await nombresAQuitar(proyecto, await this.s.proyectos().catch(() => []))
     await escribirAtomico(
       join(carpeta, `${codigo}.md`),
-      armarComentario({
-        numero,
-        id: pedido.id,
-        texto: pedido.texto,
-        archivo: fuente ? { ruta: fuente.ruta, linea: fuente.linea } : null,
-        maqueta,
-        componentes: pedido.componentes,
-        url: paginaCorta(pedido.url, proyecto.ruta),
-        elemento: pedido.elemento,
-        conCaptura: Boolean(captura?.length),
-        fecha: Number.isNaN(fecha.getTime()) ? this.ahora() : fecha,
-      }),
+      armarComentario(
+        datosSinOtrosProyectos(
+          {
+            numero,
+            id: pedido.id,
+            texto: pedido.texto,
+            archivo: fuente ? { ruta: fuente.ruta, linea: fuente.linea } : null,
+            maqueta,
+            componentes: pedido.componentes,
+            url: paginaCorta(pedido.url, proyecto.ruta),
+            elemento: pedido.elemento,
+            conCaptura: Boolean(captura?.length),
+            fecha: Number.isNaN(fecha.getTime()) ? this.ahora() : fecha,
+          },
+          // Los proyectos están en la carpeta de proyectos: la de arriba de cada uno.
+          { nombres: otros, carpeta: dirname(proyecto.ruta) },
+        ),
+      ),
     )
     return codigo
   }
