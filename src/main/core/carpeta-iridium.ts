@@ -24,7 +24,7 @@ Esta carpeta no es una app: es el lugar para hablar de los proyectos en general 
 
 ## Las ideas sueltas
 - Van en \`sueltas.md\`, con el formato del \`trabajo.md\` de un proyecto: cada una un \`## T-n — Título\` con la línea \`Estado: nueva · Idea: usuario · Fecha: AAAA-MM-DD\` (\`Idea: IA\` si la anotas tú; \`Idea: enlace\` y \`Enlace: <dirección>\` para un enlace a revisar). El usuario las ve y las anota en Iridium › Ideas.
-- Las que llevan \`Idea: pedido\` y \`De: <proyecto>\` son pedidos de cambio a Iridium que dejó la IA de otro proyecto con la herramienta \`pedir_a_iridium\` del conector; el usuario los ve en Ideas › Pedidos.
+- Las que llevan \`Idea: pedido\` y \`De: <proyecto>\` son pedidos de cambio a Iridium que dejó la IA de otro proyecto con la herramienta \`pedir_a_iridium\` del conector (cuando en esta PC no está el proyecto de Iridium; si está, van ahí); el usuario los ve en Ideas › Pedidos.
 - La nota de una idea del usuario está en \`sueltas/T-n.md\` y sus imágenes en \`sueltas/T-n/\`: léela antes de hablar de ella.
 - Anota la idea como la dice el usuario; si falta algo para entenderla después, pregunta una cosa, no un cuestionario.
 - \`ideas.md\` y \`notas.md\` son de antes: se leen, pero ya no se escriben.

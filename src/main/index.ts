@@ -21,6 +21,7 @@ import {
 import { CANALES } from '../compartido/puente'
 import { PUERTO_REVISION } from '../compartido/revision'
 import { controlarProyecto } from './app/control'
+import { nombresDePedidos } from './app/ideas'
 import { contextoMcp } from './app/mcp-iridium'
 import type { ParaPublicar } from './app/publicar-tienda'
 import { Revision } from './app/revision/recibir'
@@ -412,6 +413,10 @@ const turnoPc = new TurnoPc()
 let servidorMcp: ServidorMcp | null = null
 /** La carpeta Ideas, para los pedidos a Iridium (D-374): la sabe el puente, que se arma después. */
 let carpetaIdeasMcp: () => Promise<string | null> = async () => null
+/** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
+const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
+/** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
+const iridiumParaPedidos = () => (release ? { carpeta: dirname(release), nombres: nombresPedidos } : null)
 servirMcp(
   (carpeta) =>
     contextoMcp(carpeta, {
@@ -421,6 +426,7 @@ servirMcp(
       frenteDeCopia: async (carpeta) =>
         deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
       carpetaIdeas: () => carpetaIdeasMcp(),
+      iridium: iridiumParaPedidos(),
     }),
   0,
   (carpeta, cuerpo, senal) => atenderHookCodex(turnoPc, carpeta, cuerpo, senal),
@@ -1274,6 +1280,7 @@ if (pasarALaInstalada) {
       consolas,
       // Los números los da Iridium (D-254 › 4): a sus ideas y, con el comando, a las IA.
       numeros: { carpeta: join(carpetaDatos, 'numeros'), herramientas },
+      nombresPedidos,
       copias: carpetaDatos,
       archivoNovedadesProyectos: join(carpetaDatos, 'novedades-proyectos.json'),
       // Apagar al terminar (T-134): las pruebas nunca apagan; con IRIDIUM_APAGAR lo anotan en ese archivo.

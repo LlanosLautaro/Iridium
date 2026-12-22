@@ -2,7 +2,7 @@
 // (frente Ideas, D-130): cada idea es un `T-n` de `docs/trabajo.md` y la nota del usuario va en `docs/ideas/T-n.md`.
 // Las sueltas del inicio (ID-I4) van igual en `sueltas.md` de la carpeta Ideas, con sus notas en `sueltas/`.
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import {
   type DeQuienIdea,
   type EstadoDesdeIdeas,
@@ -33,7 +33,7 @@ import { SECCIONES_IDEAS, seccionDeIdeas } from '../core/ideas-proyecto'
 import { leerTrabajo } from '../core/trabajo'
 import { partirLineas } from '../core/visor/lineas'
 import { leerSiExiste } from '../infra/documentos'
-import { escribirAtomico } from '../infra/escritura'
+import { escribirAtomico, leerDatos } from '../infra/escritura'
 import { cambiarConCuidado } from '../infra/trabajo'
 import { esImagenEn, guardarImagenPegada, imagenesDe } from './notas'
 import { type DocumentosProyecto, motivo } from './visor'
@@ -135,7 +135,10 @@ async function sinFramework(l: LugarIdeas): Promise<string | null> {
     : 'este proyecto no sigue el framework: no tiene trabajo.md'
 }
 
-export async function ideasDeProyecto(lugar: string | LugarIdeas): Promise<IdeasDeProyecto> {
+export async function ideasDeProyecto(
+  lugar: string | LugarIdeas,
+  quienPidio?: NombresDePedidos,
+): Promise<IdeasDeProyecto> {
   const l = lugarDe(lugar)
   try {
     if (await sinFramework(l)) return { tipo: 'sin-framework' }
@@ -143,6 +146,13 @@ export async function ideasDeProyecto(lugar: string | LugarIdeas): Promise<Ideas
     const nombres = await readdir(notasEn(l)).catch(() => [] as string[])
     const conNota = new Set(nombres.flatMap((n) => /^(T-\d+)\.md$/.exec(n)?.[1] ?? []))
     const ideas = ideasDe(leerTrabajo(texto).items, conNota)
+    // Un pedido en el proyecto de Iridium (D-378) no lleva `De:`: el nombre del que pidió está en esta PC.
+    const sinNombre = ideas.filter((i) => i.de === 'pedido' && !i.pedidoDe)
+    const deEsta = quienPidio && sinNombre.length > 0 ? await quienPidio.de(l.carpeta) : {}
+    for (const i of sinNombre) {
+      const nombre = deEsta[i.codigo]
+      if (nombre) i.pedidoDe = nombre
+    }
     // Un enlace con su vista previa (T-215): la tarjeta va en su nota, con la imagen guardada con él.
     for (const i of ideas)
       if (i.de === 'enlace' && conNota.has(i.codigo)) {
@@ -505,9 +515,52 @@ export async function moverIdea(
   }
 }
 
-// Los pedidos a Iridium (D-374): la IA de otro proyecto le deja a Iridium un pedido de cambio con la herramienta
-// `pedir_a_iridium` del conector. Va a las ideas sueltas (`sueltas.md` de la carpeta Ideas, fuera de todo repo, D-082)
-// como un `T-n` `nueva` con `Idea: pedido` y `De:` el proyecto que lo pide; en Ideas se ve «Pedido de …».
+// Los pedidos a Iridium (D-374, D-378): la IA de otro proyecto le deja a Iridium un pedido de cambio con la
+// herramienta `pedir_a_iridium` del conector. Va como un `T-n` `nueva` con `Idea: pedido` al `trabajo.md` del proyecto
+// de Iridium, si está en esta PC, sin `De:` (el nombre va en `pedidos.json` de sus datos, D-082); si no, a las ideas
+// sueltas (`sueltas.md` de la carpeta Ideas) con `De:` el proyecto que lo pide. En Ideas se ve «Pedido de …».
+
+/**
+ * El nombre del proyecto que pidió cada pedido del proyecto de Iridium (D-378): va en los datos de Iridium de esta PC
+ * (`pedidos.json`), nunca en el repo (D-082). La clave es la carpeta del proyecto donde quedó el pedido y su código.
+ */
+export interface NombresDePedidos {
+  /** Los de esa carpeta: código → nombre. */
+  de(carpeta: string): Promise<Record<string, string>>
+  anotar(carpeta: string, codigo: string, nombre: string): Promise<void>
+}
+
+const claveCarpeta = (carpeta: string) =>
+  resolve(carpeta)
+    .replace(/[\\/]+$/, '')
+    .toLowerCase()
+
+export function nombresDePedidos(archivo: string): NombresDePedidos {
+  const leer = async () =>
+    (await leerDatos(archivo, (t) => {
+      const d = JSON.parse(t) as unknown
+      if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('no es un objeto')
+      return d as Record<string, Record<string, string>>
+    })) ?? {}
+  let cola: Promise<unknown> = Promise.resolve()
+  return {
+    async de(carpeta) {
+      const d = (await leer())[claveCarpeta(carpeta)]
+      return d && typeof d === 'object' ? d : {}
+    },
+    anotar(carpeta, codigo, nombre) {
+      const hecho = cola.then(async () => {
+        const d = await leer()
+        const clave = claveCarpeta(carpeta)
+        d[clave] = { ...(d[clave] ?? {}), [codigo]: nombre }
+        await mkdir(dirname(archivo), { recursive: true })
+        await escribirAtomico(archivo, `${JSON.stringify(d, null, 2)}\n`)
+      })
+      cola = hecho.catch(() => {})
+      return hecho
+    },
+  }
+}
 
 /** Lo que pide la IA de otro proyecto. */
 export interface PedidoAIridium {

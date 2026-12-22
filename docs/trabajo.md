@@ -1551,5 +1551,13 @@ Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
 
 ## T-299 — Los pedidos llegan al proyecto Iridium
-Estado: pendiente · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
+Estado: en curso (hecho; espera Q-541) · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
 Pedido del usuario en el chat (2026-12-21): los pedidos de otros proyectos van a las ideas del proyecto Iridium (su trabajo.md), no a las sueltas, para verlos en su chat y que la revisión del avance solo los evalúe y prepare. Cómo se trata el nombre del proyecto que pide (D-082), en Q-540. En una PC sin el repo de Iridium siguen yendo a las sueltas. Incluye pasar el pedido que ya está en las sueltas.
+
+## T-300 — Comentar y mover nodos de una pizarra
+Estado: nueva · Idea: pedido · Fecha: 2026-12-21
+Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo Miro desde `docs/pizarra/*.json`, que escribe la IA (nodos, flechas, grupos). El usuario quiere señalarle a la IA un nodo o un grupo para comentarlo, como hace con F8 sobre una maqueta. Le falta a Iridium:
+1. Comentar desde un plugin como con F8: una función `$.comentar({ titulo, texto, ref, captura? })` (o que F8 funcione sobre la vista de un plugin) que deje un `docs/revision/R-n.md` con `**Plugin:** <carpeta>` y `**Elemento:** <ref del nodo>` en vez de `**Maqueta:**`, para procesarlo con el circuito de la Revisión que ya existe.
+2. Que un plugin escriba solo en una carpeta acotada del proyecto (por ejemplo `"escribe": ["docs/pizarra/**"]` en la ficha, que habilite `$.escribir` ahí). Así el usuario mueve nodos, agrega una nota o une dos con una flecha y la IA lo lee del archivo (hoy `$.guardar` queda en la PC y la IA no lo ve).
+3. (Opcional, mejor) una sección Pizarra de Iridium para todos los proyectos, como Diseño, con el formato `docs/pizarra/<nombre>.json` en el framework y su control.
+Formato propuesto: `{ titulo, nodos: [{ id, texto, grupo?, x?, y?, nota? }], flechas: [{ de, a, texto? }], grupos: [{ id, texto }] }`; sin x/y la pizarra los ubica sola. Llegó a las ideas sueltas antes de D-378 y se pasó acá a mano.

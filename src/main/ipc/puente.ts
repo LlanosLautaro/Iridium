@@ -88,6 +88,7 @@ import {
   lugarDeProyecto,
   lugarDeSueltas,
   moverIdea,
+  type NombresDePedidos,
   pegarImagenIdea,
 } from '../app/ideas'
 import { leerLoQueEspera } from '../app/lo-que-espera'
@@ -445,6 +446,8 @@ export interface Servicios {
    * `iridium-numero`, ya en el PATH) de sus datos. Sin ellos, cada IA y las ideas toman el más alto + 1.
    */
   numeros?: { carpeta: string; herramientas: string }
+  /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378), para «Pedido de …» en sus Ideas. */
+  nombresPedidos?: NombresDePedidos
   /** En paralelo (D-254 › 1): la carpeta de datos donde van `copias.json` y `copias/`. Sin esto, no hay copias. */
   copias?: string
   /** Solo pruebas (`IRIDIUM_APAGAR_SEG`): la cuenta antes de apagar (y de cerrar, T-186), en vez de un minuto. */
@@ -2859,7 +2862,9 @@ export function registrarPuente(s: Servicios): Puente {
     const numeros = s.numeros?.carpeta
     return numeros ? { ...lugarDeProyecto(ruta), numerar: () => darNumero(numeros, ruta, 'T') } : ruta
   }
-  ipcMain.handle(CANALES.ideasProyecto, async (_, ruta: unknown) => ideasDeProyecto(await lugar(ruta)))
+  ipcMain.handle(CANALES.ideasProyecto, async (_, ruta: unknown) =>
+    ideasDeProyecto(await lugar(ruta), s.nombresPedidos),
+  )
   ipcMain.handle(CANALES.anotarIdea, async (_, ruta: unknown, escrito: unknown, imagenes: unknown) =>
     anotarIdea(await lugar(ruta), Escrito.parse(escrito), undefined, ImagenesAlAnotar.parse(imagenes ?? [])),
   )

@@ -33,7 +33,7 @@
 | Apariencia y ajustes (`modulos/apariencia/estado.md`) | sección | en operación (con el hito 10; el tema propio, AP-I2, probado en Q-449; cerrado el 2026-12-07, 1.10.0) | hecho |
 | Inicio (`modulos/inicio/estado.md`) | sección | en operación (con el hito 10) | hecho |
 | Diseño (`modulos/diseno/estado.md`) | sección | en operación (con el hito 10; lo nuevo probado en Q-314, el borde como hueco aceptado en Q-313; cerrado el 2026-11-27, 1.4.0; la papelera, T-260, hecha el 2026-12-15; elegir entre tres opciones, T-261, D-363, probada en Q-525; las secciones de Pantallas, con la lista a la izquierda y el índice por lugar de la app, T-293, D-371) | hecho |
-| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446) | hecho |
+| Ideas (`modulos/ideas/estado.md`) | sección | en operación (con el hito 10; la vista previa en los enlaces, probada en Q-438; editar un enlace, T-219, probado en Q-446; los pedidos de otros proyectos llegan al proyecto Iridium, T-299, D-378: espera Q-541) | hecho |
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
@@ -58,7 +58,7 @@
 
 ## En qué estamos ahora
 **2026-12-21, la UX de Enlaces (T-297):** escrita con cinco maquetas: la lista con la ficha de un enlace, uno que vuelve, el historial, la sección vacía y «Para revisar» de Ideas con los enlaces del proyecto (`modulos/enlaces/ux.md`). Va al final de la barra del inicio con Ctrl+6. La aprobás en Q-539; mientras, el diseño técnico sigue solo.
-**2026-12-21, tus respuestas:** el evaluador con su burbuja (Q-522) y «Citar» en la Bandeja (Q-534) andan: T-281 y T-296 hechas, R-210 y R-216 cerrados. Aprobaste la definición de Enlaces y que lo pegado en Ideas vaya ahí (Q-537 A, D-377): sigue la UX con su maqueta, sola. En Q-535 no viste el pedido de otro proyecto; lo revisé y estaba guardado, se leía bien y tu versión ya trae los pedidos: se ve en Ideas del inicio (Ctrl+3), no en las del proyecto Iridium. Me dijiste que los pedidos tendrían que llegar al proyecto Iridium, para verlos acá y que el avance solo los prepare (T-299): eso choca con D-082 y elegís cómo en Q-540.
+**2026-12-21, tus respuestas:** el evaluador con su burbuja (Q-522) y «Citar» en la Bandeja (Q-534) andan: T-281 y T-296 hechas, R-210 y R-216 cerrados. Aprobaste la definición de Enlaces y que lo pegado en Ideas vaya ahí (Q-537 A, D-377): sigue la UX con su maqueta, sola. En Q-535 no viste el pedido de otro proyecto; lo revisé y estaba guardado, se leía bien y tu versión ya trae los pedidos: se ve en Ideas del inicio (Ctrl+3), no en las del proyecto Iridium. Los pedidos de otros proyectos ahora llegan a las Ideas del proyecto Iridium (T-299, Q-540 A, D-378), con el nombre del que pidió guardado en tu PC y no en el repo; la revisión del avance solo los evalúa como cualquier idea. El de la pizarra ya está acá (T-300). Lo mirás en Q-541.
 **2026-12-21, la parte de fondo con Node de los plugins (T-294, D-373, D-375):** un plugin con acceso completo puede tener una parte que corre con Node entero en un proceso aparte, al lado de su pantalla en Iridium: arranca y se duerme con ella y se corta con los programas que lanzó; si se cuelga o se cae, cuenta como falla y a las tres se apaga solo. El ejemplo, «Sistema», muestra la memoria y el procesador de la PC al día cada 5 s. Lo comprobó otra IA (`evidencia/PG-I4.md`), que encontró un programa suelto al recargarse: ya está arreglado. No queda prueba para vos.
 **2026-12-21, bajar la app de Iridium con un QR (T-282, D-372):** en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara del celular, baja la app de esta PC por la Wi-Fi de la casa (si esta PC no la arma, la trae antes de la Tienda y la comprueba). Otra IA lo recorrió y encontró dos tropiezos que quedaron arreglados (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -80,15 +80,13 @@
   A) Aprobarla así (recomendada: usa las piezas de siempre y se parece a Ideas, que ya conocés) — Con el diseño técnico hecho, empiezo a construir la sección en unas tres iteraciones.
   B) Aprobarla, pero con Enlaces al lado de Ideas en la barra — Queda junto a Ideas (Ctrl+4) y la Biblioteca y la Tienda corren un número (Ctrl+5 y Ctrl+6): hay que reaprender dos atajos.
   C) Volver a pensarla — Decime en Otro qué no te cierra; corrijo las maquetas y te la vuelvo a mostrar antes de construir.
-- **Q-540 — ¿Los pedidos llegan al proyecto Iridium con o sin el nombre del proyecto que pide?**
-  Tipo: decisión · frena · Frente: Ideas
-  Decide: Pediste que los pedidos de otros proyectos lleguen a las ideas del proyecto Iridium y no a las sueltas, para verlos acá y que la revisión del avance solo los evalúe y prepare. Eso choca con D-082 (el repo no nombra tus otros proyectos): hay que elegir qué pasa con el nombre del proyecto que pide. Frena el cambio de D-374.
-  Contexto: D-374 los mandó a las sueltas justo por D-082. El pedido que llegó hoy nombra su proyecto en el título y en el texto. En una PC sin el repo de Iridium (quien recibe una versión compartida) seguirían yendo a las sueltas, como ahora.
-  Opciones:
-  A) Al proyecto Iridium, sin nombres en el repo (recomendada: llega donde trabajamos y D-082 sigue valiendo) — el pedido va al trabajo.md de Iridium y lo evalúa la revisión del avance solo; «Pedido de …» lo sigue mostrando Iridium, pero el nombre se guarda fuera del repo, en tu PC; la IA que pide escribe sin nombrar su proyecto, y si se le escapa, la revisión lo corrige al evaluarlo. Se pierde algo de contexto del otro proyecto
-  B) Al proyecto Iridium, con el nombre y el texto tal cual — más simple y con todo el contexto, pero el repo vuelve a nombrar tus proyectos: D-082 pasa a tener esta excepción
-  C) Siguen en las sueltas, pero se ven también en las Ideas del proyecto Iridium — el repo no cambia, pero la revisión del avance solo no los evalúa (no son del proyecto) y para prepararlos hay que moverlos a mano
+- **Q-541 — Mirá los pedidos en las Ideas del proyecto Iridium**
+  Tipo: prueba · Frente: Ideas
+  Decide: Si anda, T-299 queda hecha: los pedidos de otros proyectos llegan acá y la revisión del avance solo los evalúa como cualquier idea.
+  Contexto: T-299, D-378. Llega con la próxima versión de Iridium (abajo a la izquierda, Actualizar). El pedido de la pizarra ya lo pasé a mano (T-300); el nombre del proyecto que lo pidió queda en tu PC, no en el repo. Las pruebas automáticas cubren la llegada, el número y el nombre (`tests/t299-pedidos-a-iridium.test.ts`).
+  - [ ] En Ideas del proyecto Iridium, «Comentar y mover nodos de una pizarra» aparece con «Pedido de» y el nombre del proyecto que lo pidió, y el filtro «Pedidos» arriba
+  - [ ] El próximo pedido que deje la IA de otro proyecto llega ahí, no a las Ideas del inicio
 
 ## Próximo paso
-Responder lo que te espera en la Bandeja: la UX de Enlaces con sus maquetas (Q-539), el QR con un celular de verdad (Q-533) y cómo llegan los pedidos al proyecto Iridium (Q-540); mientras, el avance solo sigue con el diseño técnico de Enlaces (T-297).
+Responder lo que te espera en la Bandeja: la UX de Enlaces con sus maquetas (Q-539), el QR con un celular de verdad (Q-533) y los pedidos en las Ideas del proyecto Iridium (Q-541, con la próxima versión); mientras, el avance solo sigue con el diseño técnico de Enlaces (T-297).
 **Leer antes:** las respuestas nuevas de `respuestas/`; si no hay, `modulos/enlaces/estado.md` › Próximo paso.

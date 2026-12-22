@@ -276,8 +276,10 @@ export const HERRAMIENTAS = [
       'Le deja a Iridium (la app con la que el usuario dirige sus proyectos) un pedido de cambio: algo que le falta ' +
       'para este proyecto (a sus plugins, al framework, al conector, a una sección) o algo de Iridium que falla. No ' +
       'es para el trabajo de este proyecto (eso va con anotar_trabajo): va a las ideas de Iridium, fuera de este ' +
-      'proyecto, y el usuario lo ve en Iridium › Ideas como «Pedido de <este proyecto>», para aprobarlo o no. No ' +
-      'intentes cambiar Iridium tú. Devuelve el T-n del pedido.',
+      'proyecto, y el usuario lo ve en Iridium › Ideas como «Pedido de <este proyecto>», para aprobarlo o no. ' +
+      'Escríbelo en palabras de Iridium, sin nombrar este proyecto ni sus archivos: el nombre lo pone Iridium y el ' +
+      'pedido puede quedar en un repo que no nombra otros proyectos. No intentes cambiar Iridium tú. Devuelve el T-n ' +
+      'del pedido.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -289,8 +291,9 @@ export const HERRAMIENTAS = [
         texto: {
           type: 'string',
           description:
-            'Por qué le hace falta a este proyecto, qué tendría que cambiar en Iridium y, si es una falla, qué pasó y ' +
-            'cuándo. Corto: lo lee el usuario. Sin claves ni datos privados.',
+            'Por qué le hace falta, qué tendría que cambiar en Iridium y, si es una falla, qué pasó y cuándo. Corto: ' +
+            'lo lee el usuario. Sin el nombre de este proyecto, sus rutas ni claves o datos privados («un proyecto ' +
+            'con un plugin de pizarra», no su nombre).',
         },
       },
       required: ['titulo', 'texto'],

@@ -297,6 +297,7 @@
 | D-375 | 2026-12-21 | Plugins | PG-I4 | PG-I4 construida: la parte de fondo con Node de los plugins, con «Sistema» de ejemplo | vigente |
 | D-376 | 2026-12-21 | Enlaces | 10 | Los enlaces pasan a ser una sección de Iridium para todos los proyectos, con historial | vigente |
 | D-377 | 2026-12-21 | Enlaces | 2. Definición (Enlaces) | Enlaces: la definición aprobada, y lo pegado en Ideas va a Enlaces | vigente |
+| D-378 | 2026-12-21 | Ideas | 10 | Los pedidos llegan al proyecto Iridium, sin el nombre del que pide en el repo | vigente |
 
 ---
 
@@ -6508,7 +6509,7 @@ evision-cola-electron.json` y sale cuando Iridium está.
 - **Fecha:** 2026-12-21
 - **Ámbito:** Ideas
 - **Hito o paso:** 10
-- **Estado:** vigente
+- **Estado:** vigente (dónde llegan los pedidos: reemplazado por D-378)
 
 **Contexto:** T-295 (idea del usuario): que la IA de otro proyecto pueda dejarle a Iridium un pedido de cambio (por ejemplo, algo que le falta a los plugins) y leerlo en Ideas, como un tipo nuevo «pedido» o en una sección aparte; el usuario dejó la elección a la IA. Hoy el único canal es la línea del framework «anotalo en ideas.md de la carpeta Ideas, sección Problemas de Iridium», que nadie lee desde la app.
 
@@ -6576,3 +6577,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Elegido por el usuario (Q-537 A): un enlace en un solo lugar y una sola búsqueda.
 
 **Consecuencias:** La UX de Enlaces incluye cómo se ve «Para revisar» en Ideas; el diseño técnico, la mudanza de los `Idea: enlace` de cada proyecto (además de los del plugin) y qué queda en `trabajo.md`. Toca el frente Ideas: su UX › Para revisar cambia cuando se construya.
+
+## D-378 — Los pedidos llegan al proyecto Iridium, sin el nombre del que pide en el repo
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Ideas
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** Q-540 (T-299): el usuario buscó en las Ideas del proyecto Iridium el pedido que había dejado la IA de otro proyecto, porque es ahí donde lo quiere: para verlo en el chat de Iridium y que la revisión del avance solo lo evalúe y prepare. D-374 los mandaba a las ideas sueltas para que el repo no nombrara otros proyectos (D-082).
+
+**Opciones consideradas:**
+1. A) Al proyecto Iridium, sin nombres en el repo (elegida): llega donde se trabaja y D-082 sigue valiendo; se pierde algo de contexto del otro proyecto
+2. B) Al proyecto Iridium con el nombre y el texto tal cual: más simple, pero D-082 pasaría a tener una excepción
+3. C) En las sueltas, vistos también desde Iridium: el repo no cambia, pero la revisión no los evalúa
+
+**Decisión:** Reemplaza a D-374 en dónde llegan. Si en esta PC está el proyecto de Iridium (la carpeta de su código que Iridium ya conoce), pedir_a_iridium escribe el pedido en su docs/trabajo.md como `nueva` con `Idea: pedido`, sin `De:`; el nombre del proyecto que pidió se guarda en los datos de Iridium de esta PC, fuera del repo, y Ideas sigue mostrando «Pedido de …». La herramienta le pide a la IA que escriba sin nombrar su proyecto, y la revisión del avance solo, al evaluarlo, saca el nombre si se le escapó. Sin el proyecto de Iridium en la PC (quien recibe una versión compartida), siguen yendo a las ideas sueltas, como en D-374. El pedido que ya estaba en las sueltas se pasa a mano.
+
+**Motivo:** Elegido por el usuario (Q-540 A).
+
+**Consecuencias:** Cambian la herramienta pedir_a_iridium, la lectura de Ideas (el nombre sale de los datos de la PC), el framework (SKILL.md › Dónde estás y › El trabajo) y la revisión del avance solo (sacar el nombre). Si se cambia la carpeta del código de Iridium, los pedidos van a la nueva.
