@@ -37,7 +37,7 @@
 | Orden (`modulos/orden/estado.md`) | sección | en operación (con el hito 10; OR-I6 y OR-I7 probadas en Q-356, el aviso solo al empezar, D-235) | hecho |
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
-| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | reabierto como Biblioteca (D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); sigue verlo vivo (T-289, aprobada) y, cuando haya un juego de verdad, su parte | en curso |
+| Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); sigue verlo vivo (T-289, aprobada) y, cuando haya un juego de verdad, su parte | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; falta apagar el plugin viejo, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, ronda de UX (T-308):** miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).
 **2026-12-22, Enlaces EN-I3 (T-297):** lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
 **2026-12-22, manejar Iridium por voz (T-310):** averiguado y evaluado: el camino es un conector que use la app de Claude, y la voz la pone Claude. Falta saber si en Android usa un conector propio durante la charla (Q-543); si anda, decides si la PC se abre a internet. Nada construido.
-**2026-12-22, resumir la conversación (T-309, T-305):** los 400k son el punto donde Claude Code ahora resume solo, no un error de Iridium. Al tocar el contexto está **Resumir la conversación**, para hacerlo cuando quieras. Llega con la próxima versión.
 **2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Ya aprobaste 7 y rechazaste 4: las aprobadas están en la ruta de su frente, y T-276 (Skye Dive de OpenAI), en el Núcleo. El resto lo decides en Ideas.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -73,7 +73,13 @@
   - [ ] No te pide tocar la pantalla para dar permiso
   - [ ] Con la pantalla bloqueada, la charla sigue
   - [ ] Lo mismo en la app de Claude Duet, si la tienes: usa el conector y te contesta hablando
+- **Q-544 — Mira cómo quedó Ideas con tus enlaces, en la versión nueva**
+  Tipo: prueba · Frente: Ideas
+  Contexto: Sale de la ronda de UX (`10-operacion.md` › Rondas de UX). Se ve al actualizar Iridium; los enlaces que tenías en Ideas pasan solos a Enlaces la primera vez.
+  - [ ] En Ideas de Iridium, los cinco enlaces más nuevos y enseguida tus ideas: te sirve así, sin tener que bajar
+  - [ ] «Ver los otros…» muestra todos los enlaces por ver
+  - [ ] En Enlaces, las filas se entienden sin el sitio repetido debajo
 
 ## Próximo paso
-La ronda de UX de toda la interfaz por el cierre de la Tienda (T-308, va sola), antes de la próxima función nueva. Después, apagar y borrar el plugin viejo de Enlaces (T-297, va sola).
-**Leer antes:** `referencias/ronda-ux.md` del framework y `10-operacion.md` › Rondas de UX; para el plugin, `modulos/enlaces/estado.md` › Próximo paso.
+Apagar y borrar el plugin viejo de Enlaces con sus datos, ya mudados (T-297, va sola); con eso el frente Enlaces pasa a su calidad.
+**Leer antes:** `modulos/enlaces/estado.md` › Próximo paso.

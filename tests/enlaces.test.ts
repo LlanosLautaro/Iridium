@@ -170,13 +170,18 @@ describe('los filtros y la búsqueda (EN-6)', () => {
     expect(filtrarEnlaces(a.enlaces, 'por-ver', b).some((e) => e.id === id)).toBe(false)
     expect(filtrarEnlaces(a.enlaces, 'por-ver', b, new Set([id])).some((e) => e.id === id)).toBe(true)
   })
-  it('la fila dice el sitio, el tipo y los temas, o que falta el resumen; sin título, la dirección', () => {
+  it('la fila dice el tipo y los temas, o que falta el resumen; sin título, la dirección una sola vez', () => {
     const a = base()
     const e = a.enlaces.find((x) => x.url === 'https://b.org/notas')
-    expect(e && detalleDeFila(e)).toBe('b.org · notas')
+    expect(e && detalleDeFila(e)).toBe('notas')
     const sin = a.enlaces.find((x) => x.url === 'https://a.org/pizarra')
-    expect(sin && detalleDeFila(sin)).toBe('a.org · sin resumen todavía')
+    expect(sin && detalleDeFila(sin)).toBe('sin resumen todavía')
     expect(sin && tituloDe(sin)).toBe('a.org/pizarra')
+    // Con título, el sitio va debajo; y lo que solo dice de dónde se vino no se muestra (T-308).
+    expect(e && detalleDeFila({ ...e, titulo: 'Notas' })).toBe('b.org · notas')
+    expect(tituloDe({ titulo: '', url: 'https://www.c.org/x/?utm_source=a&id=7&utm_medium=b' })).toBe(
+      'c.org/x?id=7',
+    )
   })
 })
 

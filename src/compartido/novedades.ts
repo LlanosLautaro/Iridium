@@ -81,13 +81,13 @@ const conMayuscula = (t: string) => t.charAt(0).toLocaleUpperCase('es') + t.slic
 
 /**
  * El frente de un mensaje: lo de antes de «:» en la primera línea, si son una o dos palabras sin paréntesis ni un
- * código («T-202:» no es un frente: se saca, como «T-195 (R-155):»). Lo que sigue, con mayúscula.
+ * código (la iteración que lo sigue, «Enlaces EN-I3:», se saca; «T-202:» no es un frente: se saca, como «T-195 (R-155):»). Lo que sigue, con mayúscula.
  */
 export function frenteDe(mensaje: string): { frente: string | null; resto: string } {
   const texto = mensaje.trim()
   const codigo = CODIGO_DELANTE.exec(texto)
   if (codigo) return { frente: null, resto: conMayuscula(texto.slice(codigo[0].length)) }
-  const m = /^(\p{L}[\p{L}-]*(?: [\p{L}-]+)?):\s+/u.exec(texto.split('\n')[0] ?? '')
+  const m = /^(\p{L}[\p{L}-]*(?: [\p{L}-]+)??)(?: [A-Z]{1,3}-I\d+)?:\s+/u.exec(texto.split('\n')[0] ?? '')
   if (!m?.[1]) return { frente: null, resto: texto }
   return { frente: m[1], resto: conMayuscula(texto.slice(m[0].length)) }
 }

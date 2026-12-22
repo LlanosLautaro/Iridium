@@ -192,7 +192,7 @@ test('Enlaces: Resumir los nuevos queda citado y la IA completa las fichas por e
     proyecto: 'Alfa',
   })
   await expect(seccion.getByText('Una guía de prueba.')).toBeVisible({ timeout: 5000 })
-  await expect(seccion.locator('.en-fila .detalle').first()).toHaveText('ejemplo.org · Guía · flechas')
+  await expect(seccion.locator('.en-fila .detalle').first()).toHaveText('Guía · flechas')
   await expect(resumir).toHaveCount(0)
 
   // La IA de Beta ve solo el suyo y lo marca en uso; Alfa no ve el de Beta.

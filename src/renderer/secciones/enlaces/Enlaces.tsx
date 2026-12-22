@@ -365,7 +365,7 @@ function ListaDeEnlaces() {
             <input
               className="campo en-buscar-campo"
               type="search"
-              placeholder="Busca, o pega un enlace para anotarlo"
+              placeholder="Busca o pega un enlace"
               aria-label="Buscar o anotar un enlace"
               value={campo}
               onChange={(e) => {

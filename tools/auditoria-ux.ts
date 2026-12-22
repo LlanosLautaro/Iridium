@@ -1,7 +1,10 @@
 // Frente Orden, paso 3 (modulos/orden/auditoria.md): una captura de cada pantalla de Iridium con los proyectos reales,
-// el motor falso y una carpeta de datos aparte. Solo mira: no manda mensajes ni toca nada de los proyectos.
+// el motor falso y una carpeta de datos aparte. Solo mira, y sobre una copia liviana (copia-liviana.ts): la app escribe
+// sola en lo que abre (la mudanza de los enlaces, EN-I3), así que nunca abre los proyectos de verdad (T-308).
 // Cada paso que falla queda anotado y el recorrido sigue. Capturas en tools/salida/auditoria/ (no van al repo, D-082).
-// Uso: pnpm build && node --experimental-strip-types tools/auditoria-ux.ts [ruta del .exe] [ancho] [alto] [--app-hoy]
+// Uso: pnpm build && node --experimental-strip-types tools/auditoria-ux.ts [ruta del .exe] [ancho] [alto] [--app-hoy] [--parte=afuera|proyecto|chat]
+// Con --parte va solo esa parte (afuera: la grilla, las secciones del inicio y Ajustes; proyecto: este por
+// dentro; chat: su conversación, los detalles y otro proyecto), para correrlas a la vez; cada una deja sus capturas en su carpeta.
 // Con --app-hoy, las que tienen maqueta se copian también a docs/diseno/app-hoy/ con su nombre (DS-7, DI-I3): la app
 // de hoy al lado de su maqueta. Esa carpeta no va al repo (son los proyectos reales, D-082).
 // Con AUDITORIA_TOKENS=<archivo .css>, pone esos tokens encima de los de la app (el frente Diseño prueba así una
@@ -12,38 +15,48 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { _electron as electron } from '@playwright/test'
+import { conRutas, copiaLiviana } from './copia-liviana.ts'
 
 const appHoy = process.argv.includes('--app-hoy')
-const args = process.argv.slice(2).filter((a) => a !== '--app-hoy')
+const parte = process.argv.find((a) => a.startsWith('--parte='))?.slice(8)
+const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const exe = args[0] && args[0] !== '-' ? args[0] : undefined
 const ancho = Number(args[1] ?? 1440)
 const alto = Number(args[2] ?? 900)
 const tokens = process.env.AUDITORIA_TOKENS
-const SALIDA = `tools/salida/auditoria/${ancho}x${alto}${tokens ? `-${basename(tokens, '.css')}` : ''}`
+const SALIDA = `tools/salida/auditoria/${ancho}x${alto}${tokens ? `-${basename(tokens, '.css')}` : ''}${parte ? `-${parte}` : ''}`
 await rm(SALIDA, { recursive: true, force: true })
 await mkdir(SALIDA, { recursive: true })
 
 // La carpeta de proyectos y la carpeta Iridium del usuario, de su config.json.
 const real = JSON.parse(
   await readFile(join(process.env.APPDATA ?? '', 'Centro de Desarrollo', 'config.json'), 'utf8'),
-) as { raiz: string; carpetaIridium?: string }
-const datos = await mkdtemp(join(tmpdir(), 'iridium-auditoria-'))
+) as { raiz: string }
+const temporal = await mkdtemp(join(tmpdir(), 'iridium-auditoria-'))
+const datos = join(temporal, 'datos')
+const raiz = join(temporal, 'proyectos')
+await mkdir(datos)
+await copiaLiviana(real.raiz, raiz, process.cwd())
 // T-242: Novedades y Acerca de con datos. Se copian el registro del avance solo y del arranque, las veces que las apps
 // se armaron solas y las versiones de Iridium abiertas en esta PC (con las rutas reales: los proyectos son los mismos).
 const datosReales = join(process.env.APPDATA ?? '', 'Centro de Desarrollo')
 // Las conversaciones también: sin ellas, cada momento del avance solo se ve «falló» (no se sabe cómo terminó).
 for (const nombre of ['arranques.json', 'armados.json', 'novedades.json', 'sesiones.json'])
-  await copyFile(join(datosReales, nombre), join(datos, nombre)).catch(() => console.log('sin', nombre))
+  try {
+    await writeFile(join(datos, nombre), conRutas(join(datosReales, nombre), real.raiz, raiz))
+  } catch {
+    console.log('sin', nombre)
+  }
 // Nada se arma solo mientras mira: la actualización automática, apagada en todos los proyectos.
-const proyectos = readdirSync(real.raiz, { withFileTypes: true })
+const proyectos = readdirSync(raiz, { withFileTypes: true })
   .filter((e) => e.isDirectory() && !e.name.startsWith('.'))
-  .map((e) => join(real.raiz, e.name))
+  .map((e) => join(raiz, e.name))
 await writeFile(
   join(datos, 'config.json'),
   JSON.stringify({
     version: 1,
-    raiz: real.raiz,
-    carpetaIridium: real.carpetaIridium ?? join(real.raiz, '.iridium'),
+    raiz,
+    carpetaIridium: join(raiz, '.iridium'),
     nombreUsuario: 'Usuario',
     actualizacionApagada: proyectos,
   }),
@@ -59,6 +72,8 @@ Object.assign(env, {
   // Acerca de con las novedades de Iridium (escondida, la app no las lee sin esto) y Codex con sesión (motor falso).
   IRIDIUM_NOVEDADES: 'si',
   IRIDIUM_FALSO_CODEX: '1',
+  // Enlaces anota lo que se copia con la sección a la vista: acá, nada de lo que copie el usuario.
+  IRIDIUM_PORTAPAPELES: 'falso',
 })
 env.IRIDIUM_VSCODE = 'falso'
 
@@ -108,7 +123,7 @@ async function paso(nombre: string, hacer: () => Promise<unknown>) {
       if (png) await writeFile(`${SALIDA}/${id}-plugin.png`, Buffer.from(png, 'base64'))
     }
     hechos.push(id)
-    console.log('ok', id)
+    console.log('ok', id, `${Math.round(process.uptime())} s`)
   } catch (e) {
     fallas.push(`${id}: ${(e as Error).message.split('\n')[0]}`)
     console.log('FALLA', id)
@@ -139,45 +154,12 @@ await win
   .catch(() => {})
 // T-290: los avisos de los plugins sumados (con los datos aparte, todos son nuevos) se van solos con la ventana en uso;
 // escondida no, y tapaban la Bandeja y Frentes.
-for (const x of await win.locator('.aviso-flotante[data-aviso-plugin] .x').all())
-  await x.click().catch(() => {})
-await paso('enjambre', async () => {
-  await win.getByRole('button', { name: 'Enjambre' }).click()
-  await win.waitForTimeout(3000)
-})
-await win.keyboard.press('Escape')
-const archivados = win.getByRole('switch', { name: /Archivados/ })
-await paso('grilla-archivados', () => archivados.click())
-await archivados.click().catch(() => {})
-await paso('tarjeta-menu', () => win.locator('.tarjeta').first().click({ button: 'right' }))
-await win.keyboard.press('Escape')
-await paso('nuevo-proyecto', () => win.getByRole('button', { name: 'Nuevo proyecto' }).click())
-await win.keyboard.press('Escape')
-await paso('ancho-chico-grilla', async () => {
-  await tamano(1024, 700)
-})
-await tamano(ancho, alto)
-
-// Las secciones de afuera de los proyectos.
-for (const [nombre, atajo] of [
-  ['skills', '2'],
-  ['ideas', '3'],
-  ['biblioteca', '4'],
-  ['tienda', '5'],
-] as const) {
-  await paso(nombre, async () => {
-    await win.keyboard.press(`Control+${atajo}`)
-    await win.waitForTimeout(1200)
-  })
+// De a uno y con un tope corto: al cerrar uno los demás se corren, y esperar uno que ya no está costaba 30 s cada vez.
+const cerrarAvisos = async () => {
+  const x = win.locator('.aviso-flotante[data-aviso-plugin] .x').first()
+  for (let i = 0; i < 12 && (await x.count()); i++) await x.click({ timeout: 1000 }).catch(() => {})
 }
-await paso('skills-detalle', async () => {
-  await win.keyboard.press('Control+2')
-  // La primera skill de la lista; sin skills, el Framework (que va primero).
-  const skill = win.locator('.sk-columna .fila:not(.sk-framework)')
-  // La lista puede tardar en llegar (lee la carpeta de skills); sin esperarla, a veces solo había siluetas.
-  await win.locator('.sk-columna .sk-framework').waitFor({ timeout: 60_000 })
-  await ((await skill.count()) > 0 ? skill.first() : win.locator('.sk-columna .sk-framework')).click()
-})
+await cerrarAvisos()
 // La primera idea que se abre en el lugar (los enlaces no se abren: se revisan), T-53. Sin ideas sueltas no hay
 // detalle: el del proyecto sale después, en su sección Ideas.
 const abrirIdea = async () => {
@@ -185,118 +167,192 @@ const abrirIdea = async () => {
   await idea.first().waitFor({ timeout: 5000 })
   await idea.first().click()
 }
-await win.keyboard.press('Control+3')
-if ((await win.locator('.idp-abrir[aria-expanded]').count()) > 0) await paso('ideas-detalle', abrirIdea)
-else console.log('sin ideas sueltas: el detalle sale en el proyecto')
+if (!parte || parte === 'afuera') {
+  await paso('enjambre', async () => {
+    await win.getByRole('button', { name: 'Enjambre' }).click()
+    await win.waitForTimeout(3000)
+  })
+  await win.keyboard.press('Escape')
+  const archivados = win.getByRole('switch', { name: /Archivados/ })
+  await paso('grilla-archivados', () => archivados.click())
+  await archivados.click().catch(() => {})
+  await paso('tarjeta-menu', () => win.locator('.tarjeta').first().click({ button: 'right' }))
+  await win.keyboard.press('Escape')
+  await paso('nuevo-proyecto', () => win.getByRole('button', { name: 'Nuevo proyecto' }).click())
+  await win.keyboard.press('Escape')
+  await paso('ancho-chico-grilla', async () => {
+    await tamano(1024, 700)
+  })
+  await tamano(ancho, alto)
 
-// Ajustes, cada sección.
-await paso('ajustes', () => win.keyboard.press('Control+,'))
-const seccionesAjustes = await win
-  .getByRole('navigation', { name: 'Secciones de Ajustes' })
-  .getByRole('button')
-  .allTextContents()
-  .catch(() => [] as string[])
-for (const s of seccionesAjustes) {
-  await paso(`ajustes-${s.trim().toLowerCase().replace(/\s+/g, '-')}`, () =>
-    win
-      .getByRole('navigation', { name: 'Secciones de Ajustes' })
-      // Por el comienzo: Acerca de lleva el punto de lo sin ver en su nombre.
-      .getByRole('button', { name: new RegExp(`^${s.trim()}`) })
-      .click(),
-  )
-}
-// La mascota (frente Mascotas, T-290): elegida, va en el chat del proyecto mientras la IA trabaja.
-await paso('ajustes-mascota-elegida', async () => {
-  await win
+  // Las secciones de afuera de los proyectos.
+  for (const [nombre, atajo] of [
+    ['skills', '2'],
+    ['ideas', '3'],
+    ['biblioteca', '4'],
+    ['tienda', '5'],
+    ['enlaces', '6'],
+  ] as const) {
+    await paso(nombre, async () => {
+      await win.keyboard.press(`Control+${atajo}`)
+      await win.waitForTimeout(1200)
+    })
+  }
+  // Una app de la Tienda y un enlace, abiertos (T-308).
+  await paso('tienda-ficha', async () => {
+    await win.keyboard.press('Control+5')
+    await win.locator('.fila[data-app]').first().click({ timeout: 15_000 })
+    await win.waitForTimeout(1500)
+  })
+  await paso('enlaces-ficha', async () => {
+    await win.keyboard.press('Control+6')
+    await win.locator('.en-abrir').first().click({ timeout: 15_000 })
+  })
+  await paso('enlaces-historial', async () => {
+    await win.locator('.en-abrir').first().click()
+    await win
+      .getByRole('button', { name: /^Historial/ })
+      .first()
+      .click({ timeout: 5000 })
+  })
+  await paso('skills-detalle', async () => {
+    await win.keyboard.press('Control+2')
+    // La primera skill de la lista; sin skills, el Framework (que va primero).
+    const skill = win.locator('.sk-columna .fila:not(.sk-framework)')
+    // La lista puede tardar en llegar (lee la carpeta de skills); sin esperarla, a veces solo había siluetas.
+    await win.locator('.sk-columna .sk-framework').waitFor({ timeout: 60_000 })
+    await ((await skill.count()) > 0 ? skill.first() : win.locator('.sk-columna .sk-framework')).click()
+  })
+  await win.keyboard.press('Control+3')
+  if ((await win.locator('.idp-abrir[aria-expanded]').count()) > 0) await paso('ideas-detalle', abrirIdea)
+  else console.log('sin ideas sueltas: el detalle sale en el proyecto')
+
+  // Ajustes, cada sección.
+  await paso('ajustes', () => win.keyboard.press('Control+,'))
+  const seccionesAjustes = await win
     .getByRole('navigation', { name: 'Secciones de Ajustes' })
-    .getByRole('button', { name: /^Apariencia/ })
-    .click()
-  await win.getByRole('radio', { name: /^Brote/ }).click()
-})
-await win.keyboard.press('Escape')
+    .getByRole('button')
+    .allTextContents()
+    .catch(() => [] as string[])
+  for (const s of seccionesAjustes) {
+    await paso(`ajustes-${s.trim().toLowerCase().replace(/\s+/g, '-')}`, () =>
+      win
+        .getByRole('navigation', { name: 'Secciones de Ajustes' })
+        // Por el comienzo: Acerca de lleva el punto de lo sin ver en su nombre.
+        .getByRole('button', { name: new RegExp(`^${s.trim()}`) })
+        .click(),
+    )
+  }
+  // La mascota (frente Mascotas, T-290): elegida, va en el chat del proyecto mientras la IA trabaja.
+  await paso('ajustes-mascota-elegida', async () => {
+    await win
+      .getByRole('navigation', { name: 'Secciones de Ajustes' })
+      .getByRole('button', { name: /^Apariencia/ })
+      .click()
+    await win.getByRole('radio', { name: /^Brote/ }).click()
+  })
+  await win.keyboard.press('Escape')
+}
 
 // Un proyecto, este, en cada una de sus secciones. Su tarjeta lleva el nombre de la ficha (OR-10) o el de la carpeta.
-const ESTE = '.tarjeta[title^="Iridium ·"], .tarjeta[title^="Centro de Desarrollo"]'
-await win.keyboard.press('Control+1')
-await paso('proyecto-entrada', async () => {
-  await win.locator(ESTE).first().click()
-  // Abre en la última sección que se miró (Frentes, la Bandeja…).
-  await win.waitForSelector('[data-seccion]', { timeout: 30_000 })
-  await win.waitForTimeout(1000)
-})
-const secciones = await win
-  .getByRole('navigation', { name: 'Secciones del proyecto' })
-  .getByRole('button')
-  .evaluateAll((bs) =>
-    bs.map((b) => b.getAttribute('aria-label') ?? b.getAttribute('title') ?? b.textContent ?? ''),
-  )
-  .catch(() => [] as string[])
-console.log('secciones del proyecto:', secciones)
-// «Ejecutar» abre la app del proyecto (la de uso diario, en este): no es una sección y no se toca.
-for (const s of secciones.filter((x) => !/^Ejecutar/.test(x))) {
-  const corto = (s.split(',')[0] ?? s).trim()
-  await paso(`proyecto-${corto.toLowerCase().replace(/\s+/g, '-')}`, async () => {
-    // Por el nombre corto: la cuenta de al lado («Git, 1 cambio») puede cambiar mientras se recorre.
+if (parte !== 'afuera') {
+  // Con las partes sueltas, la mascota se elige acá: sin ella no hay nada que esperar en el chat.
+  if (parte === 'chat') {
+    await win.keyboard.press('Control+,')
     await win
-      .getByRole('navigation', { name: 'Secciones del proyecto' })
-      .getByRole('button', { name: corto })
-      .first()
+      .getByRole('navigation', { name: 'Secciones de Ajustes' })
+      .getByRole('button', { name: /^Apariencia/ })
       .click()
-    await win.waitForTimeout(1000)
-  })
-}
-// El chat del proyecto: la lista de «/» y el + (Paridad, PA-I1 y PA-I2).
-const cuadro = win.getByRole('textbox', { name: 'Mensaje para la IA' })
-await paso('chat-comandos', async () => {
-  await win.keyboard.press('Escape')
-  await cuadro.click()
-  await cuadro.fill('/')
-  await win.waitForTimeout(600)
-})
-await cuadro.fill('').catch(() => {})
-await paso('chat-mas', () => win.getByRole('button', { name: /^Agregar/ }).click())
-await win.keyboard.press('Escape')
-// La mascota en el turno: un mensaje al motor falso («lento» tarda más), que no escribe nada en el proyecto.
-await paso('chat-mascota-trabajando', async () => {
-  await cuadro.fill('Mirar sin tocar nada (lento)')
-  await cuadro.press('Enter')
-  await win.locator('.linea-mascota').first().waitFor({ timeout: 10_000 })
-  await win.waitForTimeout(1500)
-})
-await paso('chat-mascota-al-terminar', async () => {
-  await win.locator('.linea-mascota.sola').first().waitFor({ timeout: 90_000 })
-  await win.waitForTimeout(1500)
-})
-// Frentes con el segundo frente elegido (el primero es el que abre).
-await paso('proyecto-frentes-otro', async () => {
-  await delProyecto('Frentes').click()
-  await win.getByRole('tablist', { name: 'Frentes' }).getByRole('tab').nth(1).click()
-})
-await paso('proyecto-ideas-detalle', async () => {
-  await win.keyboard.press('Escape') // la última sección puede ser un cuadro (Ajustes)
-  await delProyecto('Ideas').click()
-  await abrirIdea()
-})
-await paso('proyecto-ancho-chico', async () => {
-  await win.keyboard.press('Escape')
-  await delProyecto(secciones[0] ?? 'Pendientes y scripts').click()
-  await tamano(1024, 700)
-  await win.waitForTimeout(600)
-})
-await tamano(ancho, alto)
-
-// Otro proyecto cualquiera (el segundo de la grilla), para ver uno que no es Iridium.
-await paso('otro-proyecto', async () => {
+    await win.getByRole('radio', { name: /^Brote/ }).click()
+    await win.keyboard.press('Escape')
+  }
+  const ESTE = '.tarjeta[title^="Iridium ·"], .tarjeta[title^="Centro de Desarrollo"]'
   await win.keyboard.press('Control+1')
-  await win
-    .locator(`.tarjeta:not(${ESTE.split(', ').join('):not(')})`)
-    .first()
-    .click()
-  await win.waitForTimeout(1500)
-})
-await paso('otro-proyecto-frentes', () => delProyecto('Frentes').click())
+  await paso('proyecto-entrada', async () => {
+    await win.locator(ESTE).first().click()
+    // Abre en la última sección que se miró (Frentes, la Bandeja…).
+    await win.waitForSelector('[data-seccion]', { timeout: 30_000 })
+    await win.waitForTimeout(1000)
+    await cerrarAvisos()
+  })
+  const secciones = await win
+    .getByRole('navigation', { name: 'Secciones del proyecto' })
+    .getByRole('button')
+    .evaluateAll((bs) =>
+      bs.map((b) => b.getAttribute('aria-label') ?? b.getAttribute('title') ?? b.textContent ?? ''),
+    )
+    .catch(() => [] as string[])
+  console.log('secciones del proyecto:', secciones)
+  // «Ejecutar» abre la app del proyecto (la de uso diario, en este): no es una sección y no se toca.
+  for (const s of parte === 'chat' ? [] : secciones.filter((x) => !/^Ejecutar/.test(x))) {
+    const corto = (s.split(',')[0] ?? s).trim()
+    await paso(`proyecto-${corto.toLowerCase().replace(/\s+/g, '-')}`, async () => {
+      // Por el nombre corto: la cuenta de al lado («Git, 1 cambio») puede cambiar mientras se recorre.
+      await win
+        .getByRole('navigation', { name: 'Secciones del proyecto' })
+        .getByRole('button', { name: corto })
+        .first()
+        .click()
+      await win.waitForTimeout(1000)
+    })
+  }
+  if (parte !== 'proyecto') {
+    // El chat del proyecto: la lista de «/» y el + (Paridad, PA-I1 y PA-I2).
+    const cuadro = win.getByRole('textbox', { name: 'Mensaje para la IA' })
+    await paso('chat-comandos', async () => {
+      await win.keyboard.press('Escape')
+      await cuadro.click()
+      await cuadro.fill('/')
+      await win.waitForTimeout(600)
+    })
+    await cuadro.fill('').catch(() => {})
+    await paso('chat-mas', () => win.getByRole('button', { name: /^Agregar/ }).click())
+    await win.keyboard.press('Escape')
+    // La mascota en el turno: un mensaje al motor falso («lento» tarda más), que no escribe nada en el proyecto.
+    await paso('chat-mascota-trabajando', async () => {
+      await cuadro.fill('Mirar sin tocar nada (lento)')
+      await cuadro.press('Enter')
+      await win.locator('.linea-mascota').first().waitFor({ timeout: 10_000 })
+      await win.waitForTimeout(1500)
+    })
+    await paso('chat-mascota-al-terminar', async () => {
+      await win.locator('.linea-mascota.sola').first().waitFor({ timeout: 25_000 })
+      await win.waitForTimeout(1500)
+    })
+    // Frentes con el segundo frente elegido (el primero es el que abre).
+    await paso('proyecto-frentes-otro', async () => {
+      await delProyecto('Frentes').click()
+      await win.getByRole('tablist', { name: 'Frentes' }).getByRole('tab').nth(1).click()
+    })
+    await paso('proyecto-ideas-detalle', async () => {
+      await win.keyboard.press('Escape') // la última sección puede ser un cuadro (Ajustes)
+      await delProyecto('Ideas').click()
+      await abrirIdea()
+    })
+    await paso('proyecto-ancho-chico', async () => {
+      await win.keyboard.press('Escape')
+      await delProyecto(secciones[0] ?? 'Pendientes y scripts').click()
+      await tamano(1024, 700)
+      await win.waitForTimeout(600)
+    })
+    await tamano(ancho, alto)
+
+    // Otro proyecto cualquiera (el segundo de la grilla), para ver uno que no es Iridium.
+    await paso('otro-proyecto', async () => {
+      await win.keyboard.press('Control+1')
+      await win
+        .locator(`.tarjeta:not(${ESTE.split(', ').join('):not(')})`)
+        .first()
+        .click()
+      await win.waitForTimeout(1500)
+    })
+    await paso('otro-proyecto-frentes', () => delProyecto('Frentes').click())
+  }
+}
 
 await app.close()
+// Es la copia que armó esta corrida.
+await rm(temporal, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }).catch(() => {})
 await writeFile(`${SALIDA}/fallas.txt`, fallas.join('\n'))
 console.log(fallas.length ? `Fallaron ${fallas.length}:\n${fallas.join('\n')}` : 'Sin fallas.')
 

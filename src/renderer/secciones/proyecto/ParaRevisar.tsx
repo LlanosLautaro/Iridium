@@ -16,6 +16,9 @@ export function enlacesALaVista(e: EnlacesDeIdeas | undefined, quedan: ReadonlyS
     .sort((a, b) => b.anotado.localeCompare(a.anotado))
 }
 
+/** Cuántos se ven en «Todo» (T-308): con muchos, la lista de enlaces dejaba las ideas del proyecto muy abajo. */
+export const ENLACES_EN_TODO = 5
+
 export const cuantosPorVer = (e: EnlacesDeIdeas | undefined): number =>
   (e?.lista ?? []).filter((x) => x.estado === 'por-ver').length
 
@@ -54,6 +57,7 @@ export function ParaRevisar({
   visibles,
   nombre,
   yaEstaba,
+  verTodos,
   quedar,
   alCambiar,
   alFallo,
@@ -65,6 +69,8 @@ export function ParaRevisar({
   nombre: string
   /** El que se acaba de pegar y ya estaba (EN-2). */
   yaEstaba: string | null
+  /** En «Todo» se ven los primeros y esto lleva a los demás; null si se ven todos. */
+  verTodos: (() => void) | null
   /** Sigue a la vista hasta salir de Ideas, aunque deje de estar por ver (EN-8). */
   quedar: (id: string) => void
   alCambiar: () => void
@@ -94,6 +100,9 @@ export function ParaRevisar({
     )
   // Revisar con la IA (ID-9, Q-182): el pedido queda citado en la conversación de al lado, sin enviar.
   const revisar = (e: Enlace) => citar(ruta, citaRevisar(e, nombre))
+  // El que se acaba de pegar y ya estaba se ve siempre, aunque por su fecha quede más abajo.
+  const alaVista = verTodos ? visibles.filter((e, i) => i < ENLACES_EN_TODO || e.id === yaEstaba) : visibles
+  const faltan = visibles.length - alaVista.length
   const nombreVisto = (e: Enlace) => (e.estado === 'por-ver' ? 'Ya lo vi' : 'Volver a por ver')
 
   return (
@@ -103,7 +112,7 @@ export function ParaRevisar({
         <VerEnEnlaces enlaces={enlaces} nombre={nombre} />
       </h2>
       <div className="filas con-lineas">
-        {visibles.map((e) => (
+        {alaVista.map((e) => (
           <div key={e.id} className="fila idp-item con-detalle" data-id={e.id}>
             <button
               type="button"
@@ -152,6 +161,11 @@ export function ParaRevisar({
           </div>
         ))}
       </div>
+      {verTodos && faltan > 0 && (
+        <button type="button" className="boton sin-fondo chico idp-mas" onClick={verTodos}>
+          {faltan === 1 ? 'Ver el otro' : `Ver los otros ${faltan}`}
+        </button>
+      )}
       {menu && delMenu && (
         <MenuContextual en={menu.en} etiqueta={`Enlace ${tituloDe(delMenu)}`} cerrar={() => setMenu(null)}>
           {(

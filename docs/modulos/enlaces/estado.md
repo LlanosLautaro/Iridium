@@ -41,7 +41,7 @@
   - [x] Probar la sección con tus enlaces de verdad (EN-I1, Q-542)
 - [x] Que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (EN-I2, T-297)
 - [x] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297)
-- [ ] Apagar y borrar el plugin y sus datos: probaste la mudanza en Q-542 (T-297, chico, sola)
+- [ ] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

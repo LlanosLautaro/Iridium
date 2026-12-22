@@ -256,3 +256,31 @@ test('Ideas del inicio: los que no tienen proyecto, y pegar en el elegido (EN-I3
   await win.getByRole('menuitem', { name: 'Ver su ficha en Enlaces' }).click()
   await expect(win.locator('section[aria-label="Enlaces"] .ficha-enlace')).toBeVisible()
 })
+
+test('con muchos enlaces por ver, Todo muestra los primeros y las ideas quedan cerca (T-308)', async () => {
+  const enlaces = Array.from(
+    { length: 8 },
+    (_, i) => `
+## T-${i + 10} — Enlace ${i}
+Estado: nueva · Idea: enlace · Fecha: 2026-12-0${i + 1} · Enlace: https://ejemplo.org/n${i}
+`,
+  ).join('')
+  await writeFile(
+    join(raiz, 'Alfa', 'docs', 'trabajo.md'),
+    `# Trabajo
+
+## T-1 — Un modo foco
+Estado: nueva · Idea: usuario · Fecha: 2026-12-10
+${enlaces}`,
+  )
+  const { win } = await abrir()
+  await expect(win.locator('.tarjeta', { hasText: 'Alfa' })).toBeVisible({ timeout: 30_000 })
+  const ideas = await abrirIdeas(win)
+  const grupo = ideas.locator('section[aria-label="Para revisar"]')
+  await expect(grupo.locator('.idp-item')).toHaveCount(5)
+  await expect(grupo.locator('.bloque-titulo .cuenta')).toHaveText('8')
+  await expect(ideas.locator('section[aria-label="Ideas"]')).toContainText('Un modo foco')
+  await grupo.getByRole('button', { name: 'Ver los otros 3' }).click()
+  await expect(grupo.locator('.idp-item')).toHaveCount(8)
+  await expect(grupo.getByRole('button', { name: /^Ver los otros/ })).toHaveCount(0)
+})

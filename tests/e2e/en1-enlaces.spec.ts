@@ -176,7 +176,7 @@ test('Enlaces: la mudanza, anotar lo copiado, uno que ya estaba, la ficha, el hi
   await expect(seccion.getByText('Llegaron 2 enlaces del plugin')).toHaveCount(0)
   // El de la pizarra trae su resumen, su tipo, su tema y su proyecto emparejado («Beta · El tablero»).
   const pizarra = seccion.locator('.en-fila', { hasText: 'github.com/alfa/pizarra' })
-  await expect(pizarra.locator('.detalle')).toHaveText('github.com · Librería · diseño')
+  await expect(pizarra.locator('.detalle')).toHaveText('Librería · diseño')
   await expect(pizarra.locator('.proyectos-fila')).toHaveText('Beta · El tablero')
 
   // Copiar uno nuevo lo anota primero en Por ver, con el sonido, y busca su título.

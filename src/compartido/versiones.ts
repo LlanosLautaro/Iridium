@@ -12,7 +12,9 @@ export function numeroDeVersion(base: string, cambios: number): string {
 /** La primera frase del mensaje de un commit, para mostrarla sola (T-104): hasta el primer punto seguido y, si es
  * muy larga, cortada en una palabra. El mensaje entero va al pasar el mouse. */
 export function primeraFrase(mensaje: string, largo = 140): string {
-  const texto = mensaje.replace(/\s+/g, ' ').trim()
+  // Solo el primer párrafo: un título sin punto final no se pega con el cuerpo del mensaje.
+  const parrafo = mensaje.trim().split(/\n\s*\n/)[0] ?? ''
+  const texto = parrafo.replace(/\s+/g, ' ')
   const fin = /[.!?](?=\s|$)/.exec(texto)
   const frase = fin ? texto.slice(0, fin.index + 1) : texto
   if (frase.length <= largo) return frase

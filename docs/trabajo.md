@@ -75,7 +75,7 @@ Hecho el 2026-12-16: los avisos llegan por la app de Iridium con la app cerrada 
 Decidido en Q-517 (D-360): los avisos los da la app de Iridium del celular, que escucha a la PC en segundo plano con un aviso fijo de Android; sin ntfy. Avisa una pregunta que frena, un paso terminado y un APK listo.
 
 ## T-15 — Puente: «Recibir por enlace» de LocalSend
-Estado: nueva · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
+Estado: descartado · Idea: IA · Fecha: 2026-10-22 · Origen: `01-exploracion.md`
 Evaluada el 2026-11-25: «Recibir por enlace» es una función de LocalSend, casi no hay que construir: a lo sumo un acceso desde Iridium y explicar cómo se usa. Chico, del Puente (T-8). Necesita que tengas LocalSend y lo pruebes con un celular ajeno.
 Recomendación: rechazar — LocalSend ya lo hace sin Iridium: no hay nada que construir. Mandar cosas entre tu celular y la PC sigue en la ruta de Android (T-8).
 Para mandar algo desde un celular ajeno sin instalar nada.
@@ -259,7 +259,7 @@ Fallan igual en el commit anterior a DI-I1 (79d8c59), así que no son de Diseño
 Hecho el 2026-11-15 con DI-I3 tanda 7: dos pruebas al día (sin framework no hay Docs ni Revisión, D-095) y un error de la app corregido (las palabras de una tabla se cortaban por letra y la tabla nunca se desplazaba, A-10). Detalle en `modulos/diseno/estado.md` › tanda 7.
 
 ## T-55 — Diagramas que dibuja la IA, con recorrido paso a paso
-Estado: nueva · Frente: Paridad · Fecha: 2026-11-09 · Origen: Q-153, `research/referentes-agentes.md` (Beluga)
+Estado: descartado · Idea: IA · Frente: Paridad · Fecha: 2026-11-09 · Origen: Q-153, `research/referentes-agentes.md` (Beluga)
 Evaluada el 2026-11-26: el bloque de datos (nodos, flechas, pasos) y el dibujo con el recorrido en el chat y en Docs. Grande, de Paridad (o un frente propio). No va directo: hace falta que elijas dónde se ve primero (el chat o los documentos) y si alcanza con un diagrama quieto antes del recorrido.
 Recomendación: rechazar — lo principal ya está: los diagramas que escribe la IA se ven dibujados en el chat y en Docs (R-191). Lo que falta, el recorrido paso a paso, es grande para lo que suma.
 La IA escribe un bloque de datos (nodos, flechas, pasos) y Iridium dibuja un diagrama: pasar el mouse resalta lo conectado, un clic muestra el detalle y un recorrido explica una cosa por vez. En el chat, en los documentos y en los resúmenes de hito. Solo datos, sin código.
@@ -595,7 +595,7 @@ Evaluada el 2026-11-22: hoy (D-159) la primera vuelta empieza a los 20 s de abri
 Hecha el 2026-11-22: la primera vuelta empieza a los 2 s de abrir y el proyecto al que se entra o al que se le manda algo pasa primero en la fila. Mandarle algo a la IA (también desde Revisión), Arranque y Commit esperan a que ese proyecto se haya mirado desde que abrió Iridium, hasta 15 s; lo ya mirado no espera. En el chat lo escrito queda en el cuadro con «Poniéndose al día con GitHub…» (en Git, el botón lo dice) y sale solo; sin conexión, sin sesión, con commits distintos de cada lado o pasados los 15 s, sale igual y una línea dice por qué. Pruebas: `tests/d172-al-dia.test.ts` y `tests/e2e/d172-al-dia.spec.ts`. Probada por el usuario en Q-260 (2026-11-23): todo bien, también sin internet.
 
 ## T-115 — Elegir el modo de permisos del SDK
-Estado: nueva · Idea: usuario · Fecha: 2026-11-22
+Estado: descartado · Idea: usuario · Fecha: 2026-11-22
 Evaluada el 2026-11-26: el SDK ya tiene el modo de permisos (hoy Iridium lo fija en «sin confirmaciones»); elegir entre ese y el de solo planificar es chico, pero los modos que piden permiso necesitan mostrar los pedidos en la conversación: mediano. De Paridad, junto con T-120. No va directo: elegí qué modos querés tener.
 Recomendación: rechazar — es el mismo caso que /consulta, que descartaste (D-362): alcanza con pedirle a la IA que no edite nada. Los modos que piden permiso te frenarían a cada paso.
 Se elige en Q-402, junto con las otras dos (T-115, T-120, T-133).
@@ -686,6 +686,7 @@ Hecho el 2026-11-25: ya resuelto, como confirmaste al revisar las ideas. Va con 
 ## T-131 — Pruebas que se pasan de tiempo con la suite entera
 Estado: pendiente · Frente: Núcleo · Idea: IA · Fecha: 2026-11-24
 Con `pnpm test` entero y la PC ocupada, a veces fallan por tiempo `d081-github.test.ts` (publicar), `gestor/calidad-casos-limite.test.ts` (300 proyectos), `t128-ventana-actualizando.test.ts` (Reiniciar ahora) y, el 2026-11-25 y otra vez el 2026-11-27, `ar1-arranque.test.ts` (el arranque después del vencimiento: no arrancó a tiempo); solas pasan. Como T-129: darles el tiempo que necesitan o medir sin competir con el resto. Tamaño: chico.
+El 2026-12-22, con la PC ocupada, también por tiempo `co6-sin-armar`, `q290-actualizaciones`, `t132-actualizaciones` y `t174-elegir-archivos` (solas tardan 15 s, con un tope de 20), y con la app abierta, una vez cada una de las dos de `pa10-enjambre.spec.ts` (después, 8 de 8 bien).
 
 ## T-132 — Las actualizaciones: el botón que seguía, «Actualizando…» antes de tiempo y la otra PC
 Estado: hecho · Frente: Núcleo · Idea: usuario · Fecha: 2026-11-24 · Origen: el usuario en el chat
@@ -1303,12 +1304,12 @@ Visto al cerrar T-245 (2026-12-10): `pnpm typecheck` falla en `tests/r196-robot-
 Hecho el 2026-12-10: el robot de la tarjeta se calcula en un archivo aparte (`proyectos/robot.ts`), la prueba lo importa de ahí y `pnpm typecheck` vuelve a pasar entero.
 
 ## T-248 — El porqué de una idea rechazada
-Estado: nueva · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
+Estado: pendiente · Idea: usuario · Frente: Ideas · Fecha: 2026-12-10
 Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; haría falta que pida el motivo en una línea (en Ideas y desde el celular), lo guarde en la idea y lo muestre debajo de «Rechazada», solo para lo que se rechace desde ahora; y que las rechazadas de más de un mes pasen a un grupo «Archivadas» plegado al final. Mediano, del frente Ideas; antes necesita dos decisiones tuyas: si el motivo es obligatorio u opcional, y si archivar es solo plegarlas (siguen en el archivo) o sacarlas de la lista.
 Recomendación: aprobar — el porqué te sirve a ti y evita que la IA vuelva a proponer lo mismo. Lo haría con el motivo opcional y las viejas plegadas al final, sin borrar nada; si lo quieres distinto, dilo al aprobarla.
 
 ## T-249 — El avance solo espera la respuesta procesada
-Estado: nueva · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
+Estado: pendiente · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
 Evaluada el 2026-12-11: chico, del frente Frentes. Lo que lee el avance solo ya distingue «sin responder» de «respondida sin procesar» (`estadoDe` en `core/pendientes.ts`); hace falta que un paso libere su Q-n recién con la respuesta procesada, con una prueba del caso Q-410. Puede ir directo a hacerse una vez aprobada.
 Recomendación: aprobar — es chica y evita que el avance solo gaste un turno en algo que acabas de cancelar. Hoy sigue pasando.
 Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
@@ -1437,7 +1438,7 @@ Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1
 El 2026-12-09 y el 2026-12-14, las dos veces después de «Cerrar cuando termine», el instalador silencioso siguió 15 minutos sin terminar, sin nada colgado de él ni corriendo desde la carpeta de Iridium; la versión entró después con Actualizar. Desde 1.14.3 el registro de la ventanita anota las ventanas del instalador («ventanas: …») cuando tarda: con la próxima vez que pase se ve si espera un cartel (electron-builder tiene dos sin respuesta automática: «uninstallFailed» y «decompressionFailed») y se arregla la causa.
 
 ## T-276 — Skye Dive de OpenAI: la IA que usa la PC en continuo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
 Evaluada el 2026-12-15: es una lectura, no un cambio: mirar la noticia de OpenAI y dejar una nota en `research/` con qué es (uso de la PC continuo, sin captura → acción), qué modelos lo traen, cuánto costaría hacerlo con Claude o Codex en Iridium y qué cambiaría en Iridium si se vuelve lo normal; sin tocar la app. Chica, del Núcleo, va sola; lo que proponga para Iridium, como idea nueva para que la apruebes.
 Recomendación: aprobar — es una lectura corta que deja una nota y no toca la app. Sirve para saber a tiempo si cambia el rumbo de Iridium.
 
@@ -1451,7 +1452,7 @@ El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro;
 Hecho el 2026-12-16: la Bandeja muestra solo tus casillas y el evaluador habla en el chat (Q-515). Lo que querías del chat, su burbuja como la de la IA con su nombre, lo que dice y sus comandos, sigue en T-281.
 
 ## T-278 — Un tipo de proyecto sin hitos
-Estado: nueva · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
+Estado: pendiente · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
 Evaluada el 2026-12-16: un tipo nuevo (mantenimiento o espacio) sin hitos, perfil ni evaluador, con su estado.md, su README y su Mapa propios, el control que saltea esas reglas y las novedades que digan a qué tipos les tocan; grande (el framework, lo que Iridium lee, el control y sus pruebas en un mismo cambio, D-086), del frente Tipos de proyecto. Necesita al usuario antes: vos pediste hablarla, y el nombre del tipo y qué se muestra en la tarjeta y el Mapa son decisiones tuyas.
 Recomendación: aprobar — hoy un proyecto que no es una app lleva hitos inventados y gasta sesiones en novedades que no le tocan. Es grande, y antes de construir necesita que elijas el nombre del tipo y qué muestra la tarjeta.
 
@@ -1517,7 +1518,7 @@ Recomendación: aprobar — le pedimos a tus proyectos algo que Iridium todavía
 Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
 
 ## T-289 — El catálogo vivo en la Biblioteca de Iridium
-Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
+Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
 Evaluada el 2026-12-19: mediana, del frente Biblioteca. La maqueta ya existe; falta armar en la vista de la Biblioteca las muestras desde los archivos de cada estilo y movimiento, con «Verlo sin movimiento». Si la apruebas, va sola.
 Recomendación: aprobar — un estilo o un movimiento se elige mirándolo, no leyéndolo. La maqueta ya existe y va sola.
 Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.
@@ -1534,7 +1535,7 @@ Ronda de UX 5: con la ventana a 1024 (el chat en 300 px), el título de la conve
 Hecho el 2026-12-19: con el chat angosto (la ventana a 1024), Nueva queda solo con su «+», dice «Nueva: abrir una conversación en blanco…» al pasar el mouse y el título pasa de «Mira…» a «Mirar sin toca…». Con el chat de siempre (a 1440) sigue «+ Nueva». Comprobado con capturas a los dos tamaños.
 
 ## T-292 — Juntar los avisos de varios plugins sumados
-Estado: nueva · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290
+Estado: descartado · Idea: IA · Frente: Plugins · Fecha: 2026-12-19 · Origen: T-290
 Evaluada el 2026-12-19: chica, del frente Plugins (los avisos de plugins sumados). Juntar en un aviso los que llegan a la vez, con la lista y Ver. Aprobarla ya es decidir que vale; si la apruebas, va sola.
 Recomendación: rechazar — pasa pocas veces y los avisos se van solos. No vale sumar una pieza por eso.
 Ronda de UX 5: cuando llegan varios plugins a la vez (abrir Iridium con datos nuevos, o un proyecto que trae varios), van tres avisos «sumó el plugin…» apilados que tapan media pantalla hasta que se van solos. Podrían ir en uno solo («3 plugins nuevos», con la lista y Ver). Es raro en el uso diario: se decide si vale.
@@ -1572,7 +1573,7 @@ Pedido del usuario en el chat (2026-12-21): los pedidos de otros proyectos van a
 Hecho el 2026-12-22: los pedidos aparecen en las Ideas del proyecto Iridium con «Pedido de» y el nombre del que pidió, y el próximo llegó ahí (Q-541).
 
 ## T-300 — Comentar y mover nodos de una pizarra
-Estado: nueva · Idea: pedido · Fecha: 2026-12-21 · Frente: Plugins
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-21 · Frente: Plugins
 Evaluada el 2026-12-22: grande, del frente Plugins, en dos pasos: comentar un elemento de un plugin con el circuito de la Revisión (mediano) y que un plugin escriba en una carpeta acotada del proyecto (mediano; es un permiso nuevo, así que pide tu visto bueno). La sección Pizarra para todos los proyectos es otra idea, más grande.
 Recomendación: aprobar — señalar algo en la pizarra es la forma natural de hablarle a la IA, y sirve para cualquier plugin. Haría los dos primeros puntos y dejaría la sección para todos hasta ver cuánto se usa.
 Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo Miro desde `docs/pizarra/*.json`, que escribe la IA (nodos, flechas, grupos). El usuario quiere señalarle a la IA un nodo o un grupo para comentarlo, como hace con F8 sobre una maqueta. Le falta a Iridium:
@@ -1587,7 +1588,7 @@ Visto el 2026-12-21: el `**Elemento:**` de un R-n copia el texto de la pantalla,
 Hecho el 2026-12-22: al recibir un comentario, los nombres de tus otros proyectos pasan a «un proyecto» y la carpeta de proyectos a «…» en lo que se copia de la pantalla; lo que escribes tú queda igual, y las palabras que Iridium ya usa (una sección que se llama como una carpeta) no se tocan (D-381). Los 17 comentarios del repo que los tenían, limpiados.
 
 ## T-302 — Que las apps instaladas se actualicen solas
-Estado: nueva · Idea: usuario · Fecha: 2026-12-22 · Frente: Abrir
+Estado: pendiente · Idea: usuario · Fecha: 2026-12-22 · Frente: Abrir
 Evaluada el 2026-12-22: mediana, del frente Abrir. Visto en el registro: de las cinco apps instaladas, cuatro se arman solas con cada commit. La otra falla al armarse en la copia aparte y pasa a esperar que su carpeta no tenga archivos a medio cambiar; mientras tanto la tarjeta no dice que falló. Hace falta ver por qué falla en la copia, arreglarlo para todas y mostrar qué espera. Va sola.
 Recomendación: aprobar — es una falla real: una app puede quedar vieja sin que Iridium te lo diga.
 
@@ -1618,8 +1619,9 @@ Que Ideas muestre, en las ya evaluadas, si la IA recomienda aprobar o rechazar y
 Hecho el 2026-12-22: cada idea evaluada dice con una estrella si conviene aprobarla o rechazarla y, al abrirla, por qué. Las de ahora ya la tienen; las que se evalúen desde hoy la traen solas.
 
 ## T-308 — Ronda de UX al cerrar la Tienda
-Estado: pendiente · Fecha: 2026-12-22 · Origen: Tienda pasó a hecho · Tamaño: mediano, sola
+Estado: hecho · Fecha: 2026-12-22 · Origen: Tienda pasó a hecho · Tamaño: mediano, sola
 Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los principios de `06-ui.md`, como dice `referencias/ronda-ux.md`. Desde la ronda 5 (2026-12-19) se cerró la Tienda y entró la sección Enlaces: entran las dos.
+Hecho el 2026-12-22: la ronda 6 (`10-operacion.md` › Rondas de UX). Arreglado: en Ideas, los enlaces ya no dejan tus ideas abajo de todo; los filtros de Ideas, en un renglón; las filas de Enlaces no repiten el sitio; y textos cortados en Ajustes, Novedades y Frentes. Quedaron T-311 a T-313.
 
 ## T-309 — Resumir la conversación con un botón
 Estado: hecho · Fecha: 2026-12-22 · Origen: T-305 · Tamaño: chico
@@ -1630,3 +1632,17 @@ Hecho el 2026-12-22: «Resumir la conversación» en el detalle del contexto y �
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-22 · Frente: Android
 Evaluada el 2026-12-22: grande, del frente Android, en dos pasos: el conector para la app de Claude (la voz la pone Claude) y, solo si no alcanza, una voz propia en la app de Iridium. Antes hacen falta tu prueba (Q-543) y tu visto bueno para que la PC reciba pedidos de internet, que hoy está descartado (D-255).
 Recomendación: aprobar — hablas con la voz de Claude y la IA de cada proyecto hace el trabajo en la PC, sin construir la voz. Se empieza a construir solo si la prueba anda en tu celular.
+
+## T-311 — Guías de Ideas, Enlaces y la Tienda
+Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Demo · Origen: T-308
+Evaluada el 2026-12-22: chica, del frente Demo. En Ajustes › Guías hay una por casi cada sección, pero no de Ideas, de Enlaces ni de la Tienda, que son de las que más hacen. Van con la forma de las que ya hay; si la apruebas, va sola.
+Recomendación: aprobar — son las secciones más nuevas y con más gestos que no se ven (copiar anota, el tilde, el historial).
+
+## T-312 — La nota de una idea, con su formato y sin repetir el título
+Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308
+Al abrir una idea, la nota muestra los asteriscos de la negrita («**1. Que Claude…**») y, si empieza con el título de la idea, el título sale dos veces seguidas. Que se lea con su formato mientras no se edita, y que el título no se repita. No cambia lo escrito en el archivo.
+
+## T-313 — Que los enlaces muestren su nombre y no su dirección
+Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
+Evaluada el 2026-12-22: chica, del frente Enlaces. Los 183 que llegaron del plugin no tienen título, porque Iridium solo lo busca al anotar uno nuevo: la lista son direcciones y hay que abrir cada una para saber qué es. Haría falta pedirle el título a cada sitio, de a pocos y una sola vez, al abrir Enlaces; el que no lo da queda como está. Va sola.
+Recomendación: aprobar — es lo que más cuesta al mirar la lista, y no gasta uso de la IA: solo entra una vez a cada sitio que ya guardaste.

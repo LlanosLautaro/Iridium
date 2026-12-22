@@ -89,6 +89,11 @@ describe('leerRuta', () => {
 })
 
 describe('textoSinCodigos', () => {
+  it('un paso que empieza con su iteración no queda con los dos puntos adelante (T-308)', () => {
+    expect(textoSinCodigos('PG-I4: construir la parte aparte (T-294, D-373)')).toBe(
+      'Construir la parte aparte',
+    )
+  })
   it('saca los códigos y el paréntesis que queda vacío', () => {
     expect(textoSinCodigos('Publicar una versión (Q-185)')).toBe('Publicar una versión')
     expect(textoSinCodigos('Medir Orden (OR-I4 y Q-146)')).toBe('Medir Orden')

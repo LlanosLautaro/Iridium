@@ -726,6 +726,7 @@ export function IdeasProyecto({
             elegido={elegido}
             elegir={(c) => setFiltro(c as FiltroIdeas)}
             etiqueta="Filtrar ideas"
+            enLinea
           />
         }
       />
@@ -851,6 +852,7 @@ export function IdeasProyecto({
               visibles={enlacesVisibles}
               nombre={nombre}
               yaEstaba={yaEstaba}
+              verTodos={elegido === 'todo' ? () => setFiltro('para-revisar') : null}
               quedar={quedar}
               alCambiar={() => void leer()}
               alFallo={(titulo, mensaje) => setFallo({ titulo, mensaje })}

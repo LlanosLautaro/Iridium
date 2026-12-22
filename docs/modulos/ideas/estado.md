@@ -41,6 +41,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Que los pedidos lleguen al proyecto Iridium, para verlos en su chat y que el avance solo los prepare (T-299, Q-540 A, D-378)
   - [x] Mirar los pedidos en las Ideas del proyecto Iridium (T-299, Q-541)
 - [x] Ver si la IA recomienda aprobar o rechazar cada idea evaluada, y por qué (T-307, D-383)
+- [ ] Que la nota de una idea se lea con su formato y sin repetir el título (T-312, chico, sola)
 - [ ] Anotar por qué rechazas una idea, si quieres, y plegar al final las rechazadas de más de un mes (T-248, mediano, sola)
 
 ## Cambios requeridos en documentos generales
@@ -102,5 +103,5 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-El porqué de una idea rechazada, opcional, y las viejas plegadas al final sin borrar nada (T-248, va sola).
+La nota de una idea con su formato (T-312, va sola). Después, el porqué de una idea rechazada, opcional, y las viejas plegadas al final sin borrar nada (T-248, va sola).
 Los pedidos llegan a las Ideas del proyecto Iridium y los viste (T-299, Q-541). Lo que sigue en Ideas es EN-I3 del frente Enlaces (lo pegado va a Enlaces); lo que salga del uso va a `trabajo.md` con `Frente: Ideas`.

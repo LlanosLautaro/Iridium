@@ -97,7 +97,7 @@ export function textoSinCodigos(texto: string): string {
     const quedan = sinMarcas.map((p) => p.replace(CODIGO, '').trim()).filter(Boolean)
     return ` (${quedan.join(', ')})`
   })
-  return sinParentesis
+  const limpio = sinParentesis
     .replace(CODIGO, '')
     .replace(/\(\s*\)/g, '')
     .replace(/\(\s*[,;·]\s*/g, '(')
@@ -105,6 +105,8 @@ export function textoSinCodigos(texto: string): string {
     .replace(/\s{2,}/g, ' ')
     .replace(/\s+([,.;:)])(?!\w)/g, '$1')
     .trim()
+  // «PG-I4: construir la parte…» sin su código no empieza con los dos puntos.
+  return limpio.replace(/^:\s*(\S)/, (_, letra: string) => letra.toLocaleUpperCase('es'))
 }
 
 function paso(linea: number, marca: MarcaRuta, crudo: string): PasoRuta {

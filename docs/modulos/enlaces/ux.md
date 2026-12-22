@@ -23,7 +23,7 @@
   - [ ] **Volver a mirarlo** lo pasa a «Por ver», con su ficha, su nota y su historia (la fecha del descarte queda en sus fechas). **Dejarlo así** cierra el aviso; también se va solo al copiar otro.
   - [ ] Dos direcciones que solo cambian en lo que no importa (`http`/`https`, `www.`, la barra del final, `?utm_…`) son el mismo enlace.
 - **EN-3 —** Como usuario quiero ver de un vistazo qué es cada enlace, para decidir sin abrirlo.
-  - [ ] Cada fila dice el título, y debajo el sitio, el tipo y los temas («github.com · Librería · diseño, pizarras»); a la derecha, los proyectos («Alfa · Iridium») y la fecha.
+  - [ ] Cada fila dice el título, y debajo el sitio (si el título no es ya la dirección, T-308), el tipo y los temas («github.com · Librería · diseño, pizarras»); a la derecha, los proyectos («Alfa · Iridium») y la fecha.
   - [ ] Un clic en la fila la abre en su lugar (una a la vez; otro clic o Esc la cierra) con su **ficha**: el resumen, el tipo, los temas, los proyectos, la nota y las fechas.
   - [ ] Sin resumen todavía, la fila dice «sin resumen todavía» y la ficha, «Todavía no tiene resumen: Resumir los nuevos se lo pide a la IA».
   - [ ] En el resumen, otro enlace guardado se ve como etiqueta de enlace (PZ-14); un clic abre su ficha.
@@ -51,6 +51,7 @@
   - [ ] Pegar una dirección en el campo de Ideas de un proyecto la anota en Enlaces, asignada a ese proyecto, y aparece en «Para revisar». Si ya existía, se le suma ese proyecto y aparece igual.
   - [ ] «Para revisar» muestra los enlaces por ver de ese proyecto: el detalle es el tipo y el comienzo del resumen (o tu nota, si no tiene).
   - [ ] **Revisar con la IA** sigue igual (ID-4); cuando la IA anota lo que elegiste, el enlace pasa a absorbido con esas ideas.
+  - [ ] Con más de cinco, el filtro Todo muestra los cinco más nuevos y **Ver los otros N** lleva a los demás: las ideas quedan cerca (T-308).
   - [ ] El tilde (**Ya lo vi**) lo marca visto y sale de «Para revisar» al salir de la sección. Un clic en la fila abre el enlace.
   - [ ] Los enlaces ya no van a «Hechas» de Ideas: lo visto y lo usado está en Enlaces. El título del grupo lleva **Los N de <proyecto> en Enlaces**.
 - **EN-9 —** Como usuario quiero que la IA de cada proyecto encuentre sola los enlaces de ese proyecto (sin pantalla: lo ves en la conversación).

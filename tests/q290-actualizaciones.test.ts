@@ -55,6 +55,11 @@ describe('el changelog de Acerca de', () => {
   it('el frente es lo de antes de «:», si son una o dos palabras', () => {
     expect(frenteDe('OpenAI: Codex avanza solo.')).toEqual({ frente: 'OpenAI', resto: 'Codex avanza solo.' })
     expect(frenteDe('En paralelo: copias.').frente).toBe('En paralelo')
+    // Con su iteración detrás (T-308), sigue siendo el frente.
+    expect(frenteDe('Enlaces EN-I3: lo pegado va a Enlaces')).toEqual({
+      frente: 'Enlaces',
+      resto: 'Lo pegado va a Enlaces',
+    })
     expect(frenteDe('El enjambre (PA-I10, T-197): lanza ya.').frente).toBeNull()
     expect(frenteDe('Respuestas a Q-414, Q-415 y Q-417').frente).toBeNull()
     // Un código delante no es un frente: se saca, y lo que sigue empieza con mayúscula.

@@ -91,6 +91,9 @@
   text-align: left;
   cursor: pointer;
 }
+.idp-mas {
+  align-self: flex-start;
+}
 .idp-item .titulo-fila {
   font-weight: 500;
 }

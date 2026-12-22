@@ -219,6 +219,9 @@ export function partesDe(url: string): { sitio: string; resto: string } {
     try {
       resto = decodeURIComponent(resto)
     } catch {}
+    // Lo que solo dice de dónde se vino (`utm_…`) no se muestra: no cambia a dónde lleva.
+    const params = [...u.searchParams.keys()].filter((k) => SEGUIMIENTO.test(k))
+    for (const k of params) u.searchParams.delete(k)
     return { sitio: u.hostname.replace(/^www\./, ''), resto: resto + u.search }
   } catch {
     return { sitio: url, resto: '' }
@@ -401,7 +404,8 @@ export function mesDe(cuando: string, hoy: Date): string {
 
 /** El detalle de la fila (EN-3): «github.com · Librería · diseño, pizarras» o «… · sin resumen todavía». */
 export function detalleDeFila(e: Enlace): string {
-  const partes = [partesDe(e.url).sitio]
+  // Sin título, la fila ya muestra la dirección: el sitio no se repite debajo.
+  const partes = e.titulo?.trim() ? [partesDe(e.url).sitio] : []
   if (e.tipo) partes.push(e.tipo)
   if (e.temas.length) partes.push(e.temas.join(', '))
   if (!e.tipo && !e.temas.length)
