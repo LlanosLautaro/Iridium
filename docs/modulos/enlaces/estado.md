@@ -3,7 +3,7 @@
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
 **Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
-**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `.iridium/plugins/enlaces/` · `tools/enlaces.mjs` · `tests/plugin-enlaces.test.ts`
+**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `.iridium/plugins/enlaces/` · `tools/enlaces.mjs` · `tests/plugin-enlaces.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-539 A, D-382) | `ux.md` |
 | 5. Diseño técnico | hecho (D-379, D-380) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no suma piezas nuevas, solo el ícono de la cadena, que va con EN-I1) | — |
-| 7. Construcción | en curso (EN-I1 probada en Q-542; EN-I2 hecha y comprobada por el evaluador; sigue EN-I3, sola) | este archivo |
+| 7. Construcción | en curso (EN-I1 probada en Q-542; EN-I2 y EN-I3 hechas y comprobadas por el evaluador; falta apagar el plugin) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, EN-I3: Ideas y Enlaces, un solo lugar** (T-297): lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
 **2026-12-22, EN-I2: la IA ve los enlaces** (T-297): **Resumir los nuevos** deja citado el pedido en el chat de al lado y la IA escribe cada ficha, sin pisar lo tuyo; la IA de cada proyecto ve solo los suyos y marca los que usó, con a dónde fue. Comprobada por el evaluador, 9 de 10; lo que faltaba, arreglado después con su prueba automática (`evidencia/EN-I2.md`). Tu prueba de EN-I1 (Q-542), toda bien. Sigue EN-I3 (lo pegado en Ideas va a Enlaces), sola.
 **2026-12-22, EN-I1: la sección** (T-297, D-382): Enlaces está en el inicio con Ctrl+6. Con la sección a la vista lo que copiás se anota (con su sonido y el título del sitio); uno que ya estaba se resalta con «Ya estaba»; uno del historial avisa con su porqué y Volver a mirarlo. Cada enlace se abre con su ficha (tipo, temas, proyectos, nota), sus estados y el historial por mes. La primera vez llegan los enlaces del plugin con su aviso y sus etiquetas ordenadas en tipos y temas. Todo en `enlaces.json` de la carpeta Ideas. Otra IA lo comprobó: 14 de 16 (`evidencia/EN-I1.md`); lo tuyo, en Q-542. Sigue EN-I2 (la IA ve los enlaces y Resumir los nuevos), sola.
 **2026-12-22, la UX aprobada (Q-539 A, D-382):** Enlaces va al final de la barra del inicio con Ctrl+6, como en las maquetas. Empieza la construcción, sola, en tres iteraciones: primero la sección con su guardado y la mudanza del plugin (EN-I1).
@@ -39,23 +40,23 @@
 - [x] La sección: guardar, anotar lo copiado, la ficha, los estados, el historial y la mudanza del plugin (EN-I1, T-297)
   - [x] Probar la sección con tus enlaces de verdad (EN-I1, Q-542)
 - [x] Que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (EN-I2, T-297)
-- [ ] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297, grande, sola)
+- [x] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297)
 - [ ] Apagar y borrar el plugin y sus datos: probaste la mudanza en Q-542 (T-297, chico, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
 |---|---|---|---|
-| `modulos/ideas/ux.md` › ID-4 y W-10 | «Para revisar» muestra los enlaces por ver de Enlaces y un enlace ya no pasa a Hechas (`ux.md` › EN-8, EN-W3) | D-377 | no (al construir) |
+| `modulos/ideas/ux.md` › ID-4 y W-10 | «Para revisar» muestra los enlaces por ver de Enlaces y un enlace ya no pasa a Hechas (`ux.md` › EN-8, EN-W3) | D-377 | sí (2026-12-22, EN-I3) |
 | `04-ux.md` › Principios de interacción | Ctrl+6 abre Enlaces | D-382 | sí (2026-12-22, EN-I1; también › Vista general) |
 | `05-arquitectura.md` › Modelo de datos, › La carpeta Iridium, › Integraciones y › Seguridad | La entidad Enlace en `Ideas\enlaces.json` y el conector que también escribe ahí (`diseno-tecnico.md` › Cambios requeridos en el núcleo) | D-379 | sí (2026-12-22, EN-I1 y EN-I2) |
-| `modulos/ideas/diseno-tecnico.md` › Cómo escribe Iridium | Pegar un enlace ya no crea un `T-n`; los `Idea: enlace` pasan a hecho con «pasó a Enlaces» | D-380 | no (en EN-I3) |
+| `modulos/ideas/diseno-tecnico.md` › Cómo escribe Iridium | Pegar un enlace ya no crea un `T-n`; los `Idea: enlace` pasan a hecho con «pasó a Enlaces» | D-380 | sí (2026-12-22, EN-I3) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
 | EN-I1 | La sección con su guardado, la captura, la ficha, los estados, el historial y la mudanza del plugin | hecho (probada en Q-542) |
 | EN-I2 | Las herramientas del conector, Resumir los nuevos y los cambios del framework | hecho (`evidencia/EN-I2.md`) |
-| EN-I3 | Ideas a Enlaces: pegar, «Para revisar», Revisar con la IA y la mudanza de los `Idea: enlace` | pendiente |
+| EN-I3 | Ideas a Enlaces: pegar, «Para revisar», Revisar con la IA y la mudanza de los `Idea: enlace` | hecho (`evidencia/EN-I3.md`) |
 
 ## Log de iteraciones
 - 2026-12-22 — **EN-I1: la sección** (T-297, D-379, D-382). Criterios de aceptación (escritos al terminar de construir y antes de la comprobación: otra vez no antes de construir):
@@ -92,6 +93,22 @@
 
   Lo hecho: las reglas de lo que pide la IA en `core/enlaces.ts` (buscar con el alcance de la conversación, la ficha sin pisar lo del usuario, dónde se usa uno), `Enlaces.paraIa` en `app/enlaces.ts`, las tres herramientas en `core/mcp-iridium.ts` y el alcance en `ipc/puente.ts` (Ideas ve todos; un proyecto o su copia, los suyos). «En uso» guarda su fecha en la historia. La instrucción del chat del inicio y el framework (SKILL.md › La biblioteca) dicen cuándo mirarlos. Que `Idea: enlace` es de antes se dice en EN-I3, cuando sea cierto. El evaluador encontró que la lista no se ponía al día con el cursor en el chat, que un proyecto sacado podía volver después de otra propuesta, que «Pasó … a en uso» se cortaba y que se perdía dónde se usa uno que ya estaba en uso: arreglados. En la segunda vuelta quedó uno: marcar sin dirección se leía como hecho; ahora dice «Intentó marcar» (con prueba automática, sin otra pasada). Pruebas: `tests/enlaces.test.ts`, `tests/e2e/en2-enlaces.spec.ts` y, con Haiku, `tools/probar-conector.ts --resumir`.
 
+- 2026-12-22 — **EN-I3: lo pegado en Ideas va a Enlaces** (T-297, D-377, D-380). Criterios de aceptación (escritos antes de construir):
+  1. En Ideas de un proyecto, pegar una dirección y Enter la anota en Enlaces con ese proyecto, aparece primera en «Para revisar» y no se crea ningún `T-n` en su `trabajo.md`; lo escrito además de la dirección queda como su nota.
+  2. «Para revisar» muestra los enlaces por ver de ese proyecto (no los de otros), lo más nuevo arriba, con el tipo y el comienzo del resumen, o la nota si no tiene resumen; el título del grupo lleva «Los N de <proyecto> en Enlaces», que abre Enlaces filtrada por ese proyecto.
+  3. Pegar uno que ya estaba en Enlaces no lo repite: le suma el proyecto y se ve en «Para revisar» con «Ya estaba»; uno ya visto vuelve a por ver; uno del historial avisa «Ya lo tuviste: …» con **Volver a mirarlo** y **Dejarlo así**.
+  4. El tilde (**Ya lo vi**) lo marca visto: la cuenta baja, la fila sigue a la vista hasta salir de Ideas y al volver ya no está; tocarlo otra vez lo deshace. No aparece en Hechas.
+  5. Un clic en la fila abre el enlace en el navegador y, como en Enlaces, lo marca visto.
+  6. **Revisar con la IA** (el botón de enviar de la fila o el clic derecho) cita el pedido en la conversación de al lado, sin mandarlo; cuando la IA lo marca absorbido con las ideas que anotó, sale solo de «Para revisar» y en el Historial de Enlaces dice en qué quedó.
+  7. Sin enlaces por ver, el grupo no se muestra; el filtro «Para revisar» dice «No hay enlaces por ver.» y, si el proyecto tiene otros, lleva a ellos.
+  8. En Ideas del inicio, «Para revisar» muestra los que no tienen proyecto; pegar uno lo anota sin proyecto, o en el elegido en el selector de al lado (con «Anotado en Alfa · Ver»).
+  9. Los `Idea: enlace` que ya había en un proyecto y en las ideas sueltas pasan solos a Enlaces: los nuevos y aprobados, por ver; los hechos, vistos; los rechazados, descartados con su motivo; con su título, su nota y su proyecto.
+  10. En `trabajo.md`, los que estaban abiertos quedan `hecho` con «Hecho el AAAA-MM-DD: pasó a Enlaces.»; no se borra ninguno y lo demás del archivo no cambia. Abrir Iridium otra vez no duplica nada.
+  11. La primera vez, Enlaces avisa cuántos llegaron de Ideas; **Entendido** lo cierra y no vuelve.
+  12. Desde el celular, un enlace anotado en un proyecto va a Enlaces y se ve en sus ideas como «para revisar».
+
+  Lo hecho: `app/enlaces.ts` lee y muda (`deIdeas`, `anotarDeIdeas`), `core/enlaces-mudanza.ts` › `mudarIdeas` tiene las reglas y `app/enlaces-de-ideas.ts` lee los `T-n` y los cierra, siempre después de guardar en Enlaces: si algo falla en el medio, se cierran la próxima vez sin repetirse. Corre al abrir Enlaces (todos los proyectos) y al abrir Ideas (el suyo). En la pantalla, `ParaRevisar.tsx`; el aviso «Ya lo tuviste» es el mismo de Enlaces (`AvisoVuelve.tsx`). Se van de Ideas la miniatura (T-215) y Editar un enlace (T-219): los reemplaza la ficha, en el clic derecho › **Ver su ficha en Enlaces**. El framework (SKILL.md › El trabajo) y la guía de la carpeta Ideas dicen que `Idea: enlace` es de antes. Las pruebas encontraron que uno visto seguía en la lista al volver a Ideas; el evaluador, que con texto en el mismo renglón de la dirección quedaba como idea: arreglados (empezar con la dirección es un enlace y lo que sigue, su nota; una frase que la nombra sigue siendo una idea). Uno rechazado antes de la mudanza dice «descartado» con el día de la mudanza: `trabajo.md` no guarda cuándo se rechazó. Pruebas: `tests/enlaces.test.ts`, `tests/id1-ideas.test.ts` y `tests/e2e/en3-ideas.spec.ts`.
+
 ## Próximo paso
-Construir EN-I3 (va sola): lo pegado en Ideas va a Enlaces, «Para revisar» con los enlaces por ver del proyecto, Revisar con la IA con `enlace_marcar` y la mudanza de los `Idea: enlace`; después, apagar y borrar el plugin. Primero, sus criterios de aceptación en el log.
-**Leer antes:** `diseno-tecnico.md` › La mudanza (paso 2) y › Contrato con el núcleo; `ux.md` › EN-8 y EN-W3; `src/main/app/ideas.ts`.
+Apagar y borrar el plugin «Enlaces» y sus datos (va sola): ya probaste la mudanza en Q-542. Antes de borrar, comprobar que sus enlaces están en `enlaces.json`. Después, la calidad y el cierre del frente.
+**Leer antes:** `diseno-tecnico.md` › La mudanza (paso 1); `.iridium/plugins/enlaces/`, `tools/enlaces.mjs` y `tests/plugin-enlaces.test.ts`, que se van.

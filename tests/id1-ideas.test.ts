@@ -49,33 +49,30 @@ Estado: hecho · Idea: usuario · Fecha: 2026-11-05
 const ideas = () => ideasDe(leerTrabajo(TRABAJO).items)
 
 describe('la lista de Ideas', () => {
-  it('toma los T-n con Idea: y los nueva sin él, lo más nuevo primero', () => {
+  it('toma los T-n con Idea: y los nueva sin él, lo más nuevo primero; los enlaces están en Enlaces (D-380)', () => {
     expect(ideas().map((i) => [i.codigo, i.de, i.estado])).toEqual([
-      ['T-4', 'enlace', 'sin-evaluar'],
       ['T-3', 'usuario', 'aprobada'],
       ['T-7', 'usuario', 'hecha'],
-      ['T-6', 'enlace', 'hecha'],
       ['T-5', 'IA', 'rechazada'],
       ['T-2', 'IA', 'sin-evaluar'],
     ])
-    expect(ideas()[0]).toMatchObject({
-      enlace: 'https://github.com/anthropics/claude-code',
-      texto: 'Mirar los hooks.',
-    })
+    // Uno sin una dirección que se entienda no se puede mudar: se ve como de la IA, no se pierde.
+    const raro = leerTrabajo('## T-1 — Raro\nEstado: nueva · Idea: enlace · Enlace: github.com/x\n').items
+    expect(ideasDe(raro)).toMatchObject([{ codigo: 'T-1', de: 'IA' }])
   })
 
-  it('los filtros: Todo sin las hechas; un enlace revisado está en Hechas', () => {
-    expect(contarPorFiltro(ideas())).toEqual({
-      todo: 4,
-      'para-revisar': 1,
+  it('los filtros: Todo sin las hechas; los enlaces por ver suman en Todo y en Para revisar', () => {
+    expect(contarPorFiltro(ideas(), 2)).toEqual({
+      todo: 5,
+      'para-revisar': 2,
       pedidos: 0,
       'sin-evaluar': 1,
       aprobadas: 1,
       rechazadas: 1,
-      hechas: 2,
+      hechas: 1,
     })
     const hechas = ideas().filter((i) => entraEnFiltro(i, 'hechas'))
-    expect(hechas.map((i) => i.codigo)).toEqual(['T-7', 'T-6'])
+    expect(hechas.map((i) => i.codigo)).toEqual(['T-7'])
   })
 })
 
@@ -101,10 +98,17 @@ describe('lo que se escribe en el campo de arriba', () => {
       url: 'https://github.com/a/b',
       descripcion: 'mirar los hooks',
     })
+    // Lo que sigue a la dirección en el mismo renglón también es su descripción (lo encontró el evaluador de EN-I3).
+    expect(leerAnotado('https://github.com/a/b para ver los hooks\ny el menú')).toEqual({
+      tipo: 'enlace',
+      url: 'https://github.com/a/b',
+      descripcion: 'para ver los hooks\ny el menú',
+    })
   })
 
   it('una dirección dentro de una frase, o dos direcciones, es una idea', () => {
     expect(leerAnotado('ver https://a.com para el menú')).toMatchObject({ tipo: 'idea' })
+    expect(leerAnotado('https://a.com es mejor que https://b.com')).toMatchObject({ tipo: 'idea' })
     expect(leerAnotado('https://a.com\nhttps://b.com')).toMatchObject({
       tipo: 'idea',
       titulo: 'https://a.com',
@@ -138,17 +142,14 @@ describe('los cambios en trabajo.md', () => {
     expect(leerTrabajo(texto).items.at(-1)).toMatchObject({ codigo: 'T-8', idea: 'usuario', estado: 'nueva' })
   })
 
-  it('un enlace con su dirección y su descripción; sin archivo, crea el título; respeta CRLF', () => {
+  it('con su texto debajo; sin archivo, crea el título; respeta CRLF', () => {
     const { texto } = agregarIdea('', {
       titulo: 'a/b',
-      de: 'enlace',
+      de: 'pedido',
       fecha: '2026-11-16',
-      enlace: 'https://github.com/a/b',
       texto: 'mirar',
     })
-    expect(texto).toBe(
-      '# Trabajo\n\n## T-1 — a/b\nEstado: nueva · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/a/b\nmirar\n',
-    )
+    expect(texto).toBe('# Trabajo\n\n## T-1 — a/b\nEstado: nueva · Idea: pedido · Fecha: 2026-11-16\nmirar\n')
     const crlf = agregarIdea('# Trabajo\r\n', { titulo: 'x', de: 'usuario', fecha: '2026-11-16' }).texto
     expect(crlf).toBe('# Trabajo\r\n\r\n## T-1 — x\r\nEstado: nueva · Idea: usuario · Fecha: 2026-11-16\r\n')
   })
@@ -156,9 +157,8 @@ describe('los cambios en trabajo.md', () => {
   it('una descripción con líneas que empiezan con # no crea títulos ni ítems (paso 8), y se lee como se escribió', () => {
     const { texto } = agregarIdea('# Trabajo\n', {
       titulo: 'a/b',
-      de: 'enlace',
+      de: 'pedido',
       fecha: '2026-11-17',
-      enlace: 'https://github.com/a/b',
       texto: '# a/b\n## T-99 — falso\nEstado: hecho\nTexto con # en el medio',
     })
     expect(texto).toContain('\n\\# a/b\n\\## T-99 — falso\nEstado: hecho\nTexto con # en el medio\n')
@@ -215,18 +215,15 @@ describe('los cambios en trabajo.md', () => {
 
 // ID-I2: lo que Revisar con la IA y Hablar de esta idea le dicen a la conversación.
 describe('lo que va a la conversación (ID-4, ID-6)', () => {
-  it('Revisar con la IA nombra el enlace, su código y el proyecto, con la descripción debajo', () => {
-    const enlace = ideas().find((i) => i.codigo === 'T-4')
-    expect(enlace && pedidoRevisar(enlace, 'Alfa')).toBe(
-      'Revisa https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n\nMirar los hooks.',
-    )
-  })
+  const ENLACE = { id: 'x1', titulo: null, url: 'https://github.com/a/b', nota: 'Mirar los hooks.' }
 
-  it('sin descripción, va solo el pedido', () => {
-    const revisado = ideas().find((i) => i.codigo === 'T-6')
-    expect(revisado && pedidoRevisar(revisado, 'Beta')).toBe(
-      'Revisa https://ejemplo.com/a (T-6): ¿qué podemos sacar de ahí para Beta?',
+  it('Revisar con la IA nombra el enlace y el proyecto, dice cómo cerrarlo y lleva la nota debajo (EN-8)', () => {
+    expect(pedidoRevisar(ENLACE, 'Alfa')).toBe(
+      'Revisa https://github.com/a/b (está en Enlaces): ¿qué podemos sacar de ahí para Alfa?\n' +
+        'Cuando anotes lo que yo elija, márcalo con `enlace_marcar` como absorbido, con los códigos de esas ideas.\n\n' +
+        'Mi nota: Mirar los hooks.',
     )
+    expect(pedidoRevisar({ ...ENLACE, nota: ' ' }, 'Alfa')).not.toContain('Mi nota')
   })
 
   it('Hablar de esta idea la cita con su título; el código va solo en el texto para la IA (Q-182, Q-183)', () => {
@@ -239,12 +236,14 @@ describe('lo que va a la conversación (ID-4, ID-6)', () => {
   })
 
   it('las citas salen al principio del mensaje, como cita, y después lo escrito (Q-182)', () => {
-    const enlace = ideas().find((i) => i.codigo === 'T-4')
-    if (!enlace) throw new Error('falta T-4')
-    const citas = [citaRevisar(enlace, 'Alfa'), citaHablar({ codigo: 'T-3', titulo: 'Una mía aprobada' })]
+    const citas = [
+      citaRevisar({ ...ENLACE, nota: '' }, 'Alfa'),
+      citaHablar({ codigo: 'T-3', titulo: 'Una mía aprobada' }),
+    ]
     expect(mensajeConCitas(citas, 'Me interesan los hooks')).toBe(
       `> <!-- cita: Revisar · ${citas[0]?.nombre} -->\n` +
-        '> Revisa https://github.com/anthropics/claude-code (T-4): ¿qué podemos sacar de ahí para Alfa?\n>\n> Mirar los hooks.\n\n' +
+        '> Revisa https://github.com/a/b (está en Enlaces): ¿qué podemos sacar de ahí para Alfa?\n' +
+        '> Cuando anotes lo que yo elija, márcalo con `enlace_marcar` como absorbido, con los códigos de esas ideas.\n\n' +
         '> <!-- cita: Idea · Una mía aprobada -->\n> Sobre la idea T-3 «Una mía aprobada»\n\nMe interesan los hooks',
     )
     // Sin nada escrito, salen solas.

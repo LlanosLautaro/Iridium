@@ -43,6 +43,7 @@ import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { ChatGeneral } from '../inicio/ChatGeneral'
+import { AvisoVuelve, elDia } from './AvisoVuelve'
 
 // ───────── El sonido al anotar (EN-1, EN-2) ─────────
 
@@ -216,6 +217,14 @@ function ListaDeEnlaces() {
       filas.current?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' }),
     )
   }, [])
+
+  // Desde «Para revisar» de Ideas (EN-8): llega con la ficha de ese enlace abierta.
+  useEffect(() => {
+    if (!lista || !vista.abrir) return
+    setAbierta(vista.abrir)
+    irA(vista.abrir)
+    cambiarVista({ abrir: null })
+  }, [lista, vista.abrir, irA, cambiarVista])
 
   const alAnotar = useCallback(
     (rs: ResultadoAnotar[]) => {
@@ -451,36 +460,19 @@ function ListaDeEnlaces() {
         {lista?.mudanza && <AvisoMudanza m={lista.mudanza} listo={leer} />}
 
         {vuelve && (
-          <div className="recuadro aviso" role="status">
-            <Icono nombre="reloj" />
-            <div className="cuerpo-recuadro">
-              <span>
-                Ya lo tuviste: <strong>{tituloDe(vuelve)}</strong>,{' '}
-                {vuelve.estado === 'descartado' ? 'descartado' : 'absorbido'} {elDia(vuelve.cambio, hoy)}
-                {vuelve.estado === 'descartado' && vuelve.porque ? `: «${vuelve.porque}».` : ''}
-                {vuelve.estado === 'absorbido' && vuelve.fue ? ` en ${vuelve.fue}.` : ''}
-              </span>
-              <div className="acciones-recuadro">
-                <button
-                  type="button"
-                  className="boton secundario chico"
-                  onClick={async () => {
-                    await window.iridium.estadoEnlace(vuelve.id, 'por-ver')
-                    quedar(vuelve.id)
-                    setAbierta(vuelve.id)
-                    setVuelve(null)
-                    leer()
-                    irA(vuelve.id)
-                  }}
-                >
-                  Volver a mirarlo
-                </button>
-                <button type="button" className="boton sin-fondo chico" onClick={() => setVuelve(null)}>
-                  Dejarlo así
-                </button>
-              </div>
-            </div>
-          </div>
+          <AvisoVuelve
+            e={vuelve}
+            hoy={hoy}
+            volver={async () => {
+              await window.iridium.estadoEnlace(vuelve.id, 'por-ver')
+              quedar(vuelve.id)
+              setAbierta(vuelve.id)
+              setVuelve(null)
+              leer()
+              irA(vuelve.id)
+            }}
+            dejar={() => setVuelve(null)}
+          />
         )}
 
         {/* El lector de pantalla oye cuántos quedan al buscar o filtrar; la vista ya lo muestra. */}
@@ -573,12 +565,6 @@ function ListaDeEnlaces() {
       )}
     </div>
   )
-}
-
-/** «el 20 dic», «hoy» o «ayer» (sin «el»). */
-function elDia(cuando: string, hoy: Date): string {
-  const f = fechaCorta(cuando, hoy)
-  return f === 'hoy' || f === 'ayer' ? f : `el ${f}`
 }
 
 const contar = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
@@ -1087,16 +1073,20 @@ function DetalleProyecto({ p, listo }: { p: ProyectoDeEnlace; listo: (detalle: s
 function AvisoMudanza({ m, listo }: { m: NonNullable<ListaEnlaces['mudanza']>; listo: () => void }) {
   const partes = [
     m.plugin ? `${contar(m.plugin, 'enlace', 'enlaces')} del plugin` : null,
-    m.ideas ? `${m.ideas} de Ideas` : null,
+    m.ideas ? `${m.plugin ? m.ideas : contar(m.ideas, 'enlace', 'enlaces')} de Ideas` : null,
   ].filter(Boolean)
-  const etiquetas = Object.entries(m.etiquetas)
+  // Las etiquetas son del plugin: sin enlaces de él, no hay nada que contar de ellas.
+  const etiquetas = m.plugin ? Object.entries(m.etiquetas) : []
   return (
     <div className="recuadro aviso" role="status">
       <Icono nombre="enlace" />
       <div className="cuerpo-recuadro">
         <span>
-          Llegaron {partes.join(' y ')}. Las etiquetas quedaron en {contar(m.tipos, 'tipo', 'tipos')} y{' '}
-          {contar(m.temas, 'tema', 'temas')}.
+          {m.plugin + m.ideas === 1 ? 'Llegó' : 'Llegaron'} {partes.join(' y ')}.
+          {m.plugin
+            ? ` Las etiquetas quedaron en ${contar(m.tipos, 'tipo', 'tipos')} y ${contar(m.temas, 'tema', 'temas')}.`
+            : ''}
+          {m.ideas ? ' Lo que pegues en Ideas también viene acá.' : ''}
         </span>
         <div className="acciones-recuadro">
           {etiquetas.length > 0 && (

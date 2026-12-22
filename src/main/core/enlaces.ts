@@ -9,6 +9,7 @@ import {
   Enlace,
   type EstadoEnlace,
   enHistorial,
+  LARGO_NOTA,
   LARGO_RESUMEN,
   MAX_TEMAS,
   type MudanzaEnlaces,
@@ -178,6 +179,33 @@ export function anotar(
   }
   const e = enlaceNuevo(url, ahora, proyecto ? [proyecto] : [])
   return { archivo: { ...a, enlaces: [e, ...a.enlaces] }, resultado: { tipo: 'nuevo', enlace: e } }
+}
+
+/**
+ * Pegar un enlace en Ideas (EN-8): como `anotar`, y además lo escrito con él va a su nota (debajo de la que tenga) y uno
+ * ya visto vuelve a por ver, que es lo que se pide al pegarlo ahí. Uno en uso o del historial no cambia de estado. null si
+ * la nota junta no entra: no se corta lo escrito.
+ */
+export function anotarDeIdeas(
+  a: ArchivoEnlaces,
+  url: string,
+  descripcion: string,
+  ahora: number,
+  proyecto?: ProyectoDeEnlace,
+): { archivo: ArchivoEnlaces; resultado: Exclude<ResultadoAnotar, { tipo: 'no-es' }> } | null {
+  const r = anotar(a, url, ahora, proyecto)
+  if (r.resultado.tipo === 'no-es') return null
+  const { id, nota: antes, estado } = r.resultado.enlace
+  let archivo = r.archivo
+  const suma = descripcion.trim()
+  if (suma && !antes.includes(suma)) {
+    const nota = [antes.trim(), suma].filter(Boolean).join('\n\n')
+    if (nota.length > LARGO_NOTA) return null
+    archivo = cambiar(archivo, id, { nota }, ahora)
+  }
+  if (estado === 'visto') archivo = cambiarEstado(archivo, id, 'por-ver', ahora)
+  const enlace = archivo.enlaces.find((e) => e.id === id) ?? r.resultado.enlace
+  return { archivo, resultado: { ...r.resultado, enlace } }
 }
 
 /** Lo que cambia el usuario en la ficha (EN-4): queda en `deUsuario` y la IA ya no lo pisa. */

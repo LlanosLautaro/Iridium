@@ -72,19 +72,19 @@ describe('en el disco', () => {
       tipo: 'ok',
       codigo: 'T-1',
     })
-    expect(await anotarIdea(sueltas(), 'https://github.com/alfa/beluga', HOY)).toEqual({
+    expect(await anotarIdea(sueltas(), 'Otra', HOY)).toEqual({
       tipo: 'ok',
       codigo: 'T-2',
     })
     expect(await readFile(join(ideas, 'sueltas.md'), 'utf8')).toBe(
       '# Ideas sueltas\n\n## T-1 — Dictado\nEstado: nueva · Idea: usuario · Fecha: 2026-11-17\n\n' +
-        '## T-2 — alfa/beluga\nEstado: nueva · Idea: enlace · Fecha: 2026-11-17 · Enlace: https://github.com/alfa/beluga\n',
+        '## T-2 — Otra\nEstado: nueva · Idea: usuario · Fecha: 2026-11-17\n',
     )
     expect(await readFile(join(ideas, 'sueltas', 'T-1.md'), 'utf8')).toBe('Para anotar sin teclado\n')
     const l = await ideasDeProyecto(sueltas())
     // La más nueva primero.
     expect(l.tipo === 'ok' && l.ideas.map((i) => [i.codigo, i.de, i.conNota])).toEqual([
-      ['T-2', 'enlace', false],
+      ['T-2', 'usuario', false],
       ['T-1', 'usuario', true],
     ])
     // Sin README del framework no se mira: la carpeta Ideas no lo sigue.

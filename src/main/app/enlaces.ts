@@ -1,7 +1,8 @@
 // Enlaces (frente Enlaces, D-379; `modulos/enlaces/diseno-tecnico.md` › Estructura interna): tiene la lista en memoria y
 // es lo único que escribe `enlaces.json` de la carpeta Ideas. Anota lo copiado (solo cuando la sección lo pide, D-365),
 // cambia la ficha y los estados, guarda un momento después del último cambio (y antes de cerrar), se entera si otro
-// cambió el archivo (otra PC que sincroniza la carpeta) y, la primera vez, muda los enlaces del plugin «Enlaces».
+// cambió el archivo (otra PC que sincroniza la carpeta) y muda los enlaces del plugin «Enlaces» y los `Idea: enlace` de
+// Ideas (EN-13). Ideas pega y muestra los suyos desde acá (EN-8).
 import { createHash } from 'node:crypto'
 import { readFile, rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -12,6 +13,7 @@ import {
   direccionesDe,
   type EstadoEnlace,
   enHistorial,
+  LARGO_NOTA,
   LARGO_RESUMEN,
   type ListaEnlaces,
   type ProyectoDeEnlace,
@@ -21,8 +23,9 @@ import {
   sinResumen,
   tituloDe,
 } from '../../compartido/enlaces'
+import type { EnlacesDeIdeas, ResultadoAnotarIdea } from '../../compartido/ideas'
 import * as reglas from '../core/enlaces'
-import { type FuentePlugin, mudarPlugin } from '../core/enlaces-mudanza'
+import { type FuenteIdeas, type FuentePlugin, mudarIdeas, mudarPlugin } from '../core/enlaces-mudanza'
 import { escribirAtomico } from '../infra/escritura'
 
 export const ARCHIVO_ENLACES = 'enlaces.json'
@@ -59,6 +62,10 @@ export interface DepsEnlaces {
   proyectos: () => Promise<ProyectoParaEnlaces[]>
   /** Lo guardado del plugin «Enlaces» en cada proyecto que lo tiene (para la mudanza). */
   fuentesPlugin: () => Promise<FuentePlugin[]>
+  /** Los `Idea: enlace` de todos los lugares de ideas o, con `solo`, de ese (la carpeta del proyecto; null, las sueltas). */
+  fuentesIdeas?: (solo?: string | null) => Promise<FuenteIdeas[]>
+  /** Pasa a `hecho` los que ya están guardados en Enlaces. */
+  cerrarIdeas?: (fuente: FuenteIdeas, codigos: string[]) => Promise<void>
   /** El título del sitio (la vista previa); null si no da o no hay red. */
   titulo?: (url: string) => Promise<string | null>
   /** La lista cambió: la sección (y «Para revisar» de Ideas) se redibuja. */
@@ -136,6 +143,7 @@ export class Enlaces {
       }
     }
     await this.mudar()
+    await this.mudarDeIdeas()
   }
 
   /** La mudanza del plugin (EN-13), una sola vez. */
@@ -154,6 +162,28 @@ export class Enlaces {
     if (r.llegaron === 0) this.a.mudanza.avisoVisto = true
     else this.d.registrar(`Enlaces: llegaron ${r.llegaron} enlaces del plugin`)
     this.programar()
+  }
+
+  /**
+   * La mudanza de los `Idea: enlace` (EN-13, D-380): se guardan en Enlaces y recién después se cierran en su
+   * `trabajo.md`; si algo falla en el medio, siguen abiertos y se cierran la próxima vez.
+   */
+  private async mudarDeIdeas(solo?: string | null): Promise<void> {
+    if (!this.a || !this.ruta || !this.d.fuentesIdeas) return
+    try {
+      const fuentes = await this.d.fuentesIdeas(solo)
+      const r = mudarIdeas(this.a, fuentes, this.ahora())
+      if (r.archivo !== this.a) {
+        this.cambio(r.archivo)
+        this.d.registrar(`Enlaces: llegaron ${r.llegaron} enlaces de Ideas`)
+      }
+      if (!r.cerrar.length) return
+      await this.guardarYa()
+      if (this.sinGuardar) return
+      for (const { fuente, codigos } of r.cerrar) await this.d.cerrarIdeas?.(fuente, codigos)
+    } catch (e) {
+      this.d.registrar(`Enlaces: no se pudo terminar la mudanza de Ideas: ${String(e)}`)
+    }
   }
 
   private async mirarDisco(): Promise<void> {
@@ -215,12 +245,56 @@ export class Enlaces {
     this.d.alCambiar()
   }
 
-  async lista(): Promise<ListaEnlaces> {
-    const a = await this.asegurar()
+  /** El archivo al día y los proyectos, con los que cambiaron de carpeta ya emparejados. */
+  private async alDia(): Promise<{ actual: ArchivoEnlaces; proyectos: ProyectoParaEnlaces[] }> {
+    await this.asegurar()
     const proyectos = await this.d.proyectos().catch(() => [] as ProyectoParaEnlaces[])
-    const e = reglas.emparejar(a, proyectos)
+    const e = reglas.emparejar(this.a ?? reglas.archivoVacio(), proyectos)
     if (e.cambio) this.cambio(e.archivo)
-    const actual = this.a ?? a
+    return { actual: this.a ?? e.archivo, proyectos }
+  }
+
+  /** Los enlaces que ve Ideas (EN-8): los de ese proyecto o, con null, los que no tienen proyecto. */
+  async deIdeas(carpeta: string | null): Promise<EnlacesDeIdeas> {
+    await this.asegurar()
+    // Uno que llegó después (una copia de otra PC, la IA) también se muda: Ideas ya no lo muestra.
+    await this.mudarDeIdeas(carpeta)
+    const { actual } = await this.alDia()
+    return {
+      carpeta,
+      lista: actual.enlaces.filter((e) =>
+        carpeta === null ? !e.proyectos.length : e.proyectos.some((p) => p.carpeta === carpeta),
+      ),
+      error: this.error,
+    }
+  }
+
+  /** Un enlace pegado en Ideas (EN-8), con lo escrito además de la dirección como su nota. */
+  async anotarDeIdeas(
+    url: string,
+    descripcion: string,
+    carpeta: string | null,
+  ): Promise<ResultadoAnotarIdea> {
+    const dir = direccionesDe(url)[0]
+    if (!dir) return { tipo: 'error', mensaje: 'esa dirección no se entiende' }
+    const { actual, proyectos } = await this.alDia()
+    if (!this.ruta) return { tipo: 'error', mensaje: this.error ?? 'no está la carpeta Ideas' }
+    const p = carpeta === null ? null : proyectos.find((x) => x.carpeta === carpeta)
+    if (carpeta !== null && !p) return { tipo: 'error', mensaje: 'ese proyecto ya no está' }
+    const proyecto = p ? { carpeta: p.carpeta, nombre: p.nombre } : undefined
+    const r = reglas.anotarDeIdeas(actual, dir, descripcion, this.ahora(), proyecto)
+    if (!r)
+      return {
+        tipo: 'error',
+        mensaje: `lo escrito no entra en la nota del enlace (hasta ${LARGO_NOTA} letras): anótalo como una idea`,
+      }
+    this.cambio(r.archivo)
+    if (r.resultado.tipo === 'nuevo') void this.buscarTitulo(r.resultado.enlace.id, dir)
+    return { tipo: 'enlace', resultado: r.resultado }
+  }
+
+  async lista(): Promise<ListaEnlaces> {
+    const { actual, proyectos } = await this.alDia()
     const m = actual.mudanza
     return {
       enlaces: actual.enlaces,

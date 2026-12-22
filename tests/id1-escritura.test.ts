@@ -93,13 +93,19 @@ describe('anotar', () => {
     expect(await existe('docs/ideas/T-4.md')).toBe(false)
   })
 
-  it('un enlace solo va con Idea: enlace, su dirección y lo demás como descripción', async () => {
-    const r = await anotarIdea(carpeta, 'https://github.com/alfa/beluga\nMirar cómo arma los diagramas.', HOY)
-    expect(r).toEqual({ tipo: 'ok', codigo: 'T-4' })
-    expect(await leer('docs/trabajo.md')).toContain(
-      '## T-4 — alfa/beluga\nEstado: nueva · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/alfa/beluga\nMirar cómo arma los diagramas.\n',
-    )
-    expect(await existe('docs/ideas/T-4.md')).toBe(false)
+  it('un enlace solo va a Enlaces, con lo demás como descripción, y no toca trabajo.md (EN-8)', async () => {
+    const pedidos: string[][] = []
+    const aEnlaces = async (url: string, descripcion: string) => {
+      pedidos.push([url, descripcion])
+      return { tipo: 'error' as const, mensaje: 'de prueba' }
+    }
+    const escrito = 'https://github.com/alfa/beluga\nMirar cómo arma los diagramas.'
+    expect(await anotarIdea(carpeta, escrito, HOY, [], aEnlaces)).toEqual({
+      tipo: 'error',
+      mensaje: 'de prueba',
+    })
+    expect(pedidos).toEqual([['https://github.com/alfa/beluga', 'Mirar cómo arma los diagramas.']])
+    expect(await leer('docs/trabajo.md')).toBe(TRABAJO)
   })
 
   it('sin trabajo.md lo crea con su título', async () => {
@@ -156,7 +162,7 @@ describe('escribir sin pisar a la IA', () => {
   })
 })
 
-describe('aprobar, rechazar y marcar revisado', () => {
+describe('aprobar y rechazar', () => {
   it('aprobar pasa a pendiente y volver, a nueva; una de la IA sin Idea: se queda con Idea: IA', async () => {
     expect(await cambiarEstadoIdea(carpeta, 'T-2', 'pendiente')).toEqual({ tipo: 'ok', codigo: 'T-2' })
     expect(await leer('docs/trabajo.md')).toContain(
@@ -173,17 +179,10 @@ describe('aprobar, rechazar y marcar revisado', () => {
     )
   })
 
-  it('no toca lo que no es una idea, ni marca revisada una idea que no es un enlace', async () => {
+  it('no toca lo que no es una idea', async () => {
     expect((await cambiarEstadoIdea(carpeta, 'T-3', 'pendiente')).tipo).toBe('error')
-    expect((await cambiarEstadoIdea(carpeta, 'T-1', 'hecho')).tipo).toBe('error')
     expect((await cambiarEstadoIdea(carpeta, 'T-40', 'pendiente')).tipo).toBe('error')
     expect(await leer('docs/trabajo.md')).toBe(TRABAJO)
-  })
-
-  it('un enlace revisado pasa a hecho', async () => {
-    await anotarIdea(carpeta, 'https://ejemplo.com/recetas', HOY)
-    await cambiarEstadoIdea(carpeta, 'T-4', 'hecho')
-    expect(await leer('docs/trabajo.md')).toContain('Estado: hecho · Idea: enlace')
   })
 })
 
@@ -265,14 +264,6 @@ describe('borrar (ID-8)', () => {
     expect(t).toContain('## T-2 — Exportar a PDF')
     expect(await existe('docs/ideas/T-1.md')).toBe(false)
     expect(await existe('docs/ideas/T-1')).toBe(false)
-  })
-
-  it('borra un enlace', async () => {
-    const r = await anotarIdea(carpeta, 'https://github.com/tldraw/tldraw', HOY)
-    expect(r.tipo).toBe('ok')
-    if (r.tipo !== 'ok') return
-    expect((await borrarIdea(carpeta, r.codigo)).tipo).toBe('ok')
-    expect(await leer('docs/trabajo.md')).not.toContain('tldraw')
   })
 
   it('no borra las de la IA ni lo que no es una idea', async () => {

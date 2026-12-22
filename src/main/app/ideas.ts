@@ -3,29 +3,26 @@
 // Las sueltas del inicio (ID-I4) van igual en `sueltas.md` de la carpeta Ideas, con sus notas en `sueltas/`.
 import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import {
-  type DeQuienIdea,
-  type EstadoDesdeIdeas,
-  type IdeasDeProyecto,
-  type IdeasProyecto,
-  type IdeaVista,
-  type NotaIdea,
-  partesDeEnlace,
-  type ResultadoIdea,
+import type {
+  EstadoDesdeIdeas,
+  IdeasDeProyecto,
+  IdeasProyecto,
+  IdeaVista,
+  NotaIdea,
+  ResultadoAnotarIdea,
+  ResultadoIdea,
 } from '../../compartido/ideas'
-import { diaDe, escribirNotas, type ImagenPegada, leerNotas, type Vista } from '../../compartido/notas'
+import { diaDe, escribirNotas, type ImagenPegada } from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 import { tieneFramework } from '../core/control'
 import {
   agregarIdea,
-  cambiarCuerpo,
   cambiarEstado,
   cambiarTitulo,
   type IdeaNueva,
   ideasDe,
   leerAnotado,
   limpiarTitulo,
-  nombreDeEnlace,
   notaConOtroCodigo,
   quitarIdea,
 } from '../core/ideas'
@@ -153,53 +150,7 @@ export async function ideasDeProyecto(
       const nombre = deEsta[i.codigo]
       if (nombre) i.pedidoDe = nombre
     }
-    // Un enlace con su vista previa (T-215): la tarjeta va en su nota, con la imagen guardada con él.
-    for (const i of ideas)
-      if (i.de === 'enlace' && conNota.has(i.codigo)) {
-        const v = await vistaGuardada(l, i.codigo)
-        if (v) i.vista = v
-      }
     return { tipo: 'ok', ideas }
-  } catch (e) {
-    return { tipo: 'error', mensaje: motivo(e) }
-  }
-}
-
-/** La vista previa guardada en la nota de un enlace (T-215), con la imagen como `data:`; null si no tiene. */
-async function vistaGuardada(l: LugarIdeas, codigo: string): Promise<IdeaVista['vista'] | null> {
-  const texto = (await leerSiExiste(l.carpeta, `${l.notas}/${codigo}.md`).catch(() => null))?.texto ?? ''
-  const v = leerNotas(texto).find((b): b is Vista => b.tipo === 'vista')
-  if (!v) return null
-  const imagenes = v.imagen ? await imagenesDe(notasEn(l), texto, (r) => esImagenEn(codigo, r)) : {}
-  return { titulo: v.titulo, descripcion: v.descripcion, imagen: (v.imagen && imagenes[v.imagen]) || null }
-}
-
-/**
- * La dirección de un enlace para revisar que todavía no tiene vista previa (T-215); null si es una idea, si no está o
- * si ya tiene nota (la vista previa se trae una vez, al anotarlo).
- */
-export async function enlaceSinVista(lugar: string | LugarIdeas, codigo: string): Promise<string | null> {
-  const l = lugarDe(lugar)
-  if (await sinFramework(l)) return null
-  const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
-  if (typeof i === 'string' || i.de !== 'enlace' || !i.enlace) return null
-  const nota = await readFile(rutaNota(l, codigo), 'utf8').catch(() => null)
-  return nota === null ? i.enlace : null
-}
-
-/** Guarda la vista previa de un enlace para revisar en su nota (T-215): `docs/ideas/T-n.md`, con el formato de T-76. */
-export async function guardarVistaDeEnlace(
-  lugar: string | LugarIdeas,
-  codigo: string,
-  vista: Vista,
-): Promise<ResultadoIdea> {
-  const l = lugarDe(lugar)
-  try {
-    const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
-    if (typeof i === 'string') return { tipo: 'error', mensaje: i }
-    if (i.de !== 'enlace') return { tipo: 'error', mensaje: `${codigo} no es un enlace para revisar` }
-    await escribirNota(l, codigo, escribirNotas([vista]))
-    return { tipo: 'ok', codigo }
   } catch (e) {
     return { tipo: 'error', mensaje: motivo(e) }
   }
@@ -235,7 +186,7 @@ export const TITULO_SOLO_IMAGEN = 'Imagen pegada'
 
 /**
  * Anotar (ID-1, ID-4) lo escrito en el campo de arriba. Una idea va al archivo con `Idea: usuario` y, si tiene más
- * líneas, su nota; un enlace solo, con `Idea: enlace`, su dirección y lo demás como descripción. Las imágenes pegadas
+ * líneas, su nota; un enlace solo va a Enlaces (`aEnlaces`, D-377), con lo demás como su nota. Las imágenes pegadas
  * en el campo (R-87) van al final de la nota; sin nada escrito, la idea se llama «Imagen pegada». Un enlace no lleva
  * imágenes: se dice antes de anotar nada.
  */
@@ -244,7 +195,8 @@ export async function anotarIdea(
   escrito: string,
   hoy = new Date(),
   imagenes: readonly ImagenAlAnotar[] = [],
-): Promise<ResultadoIdea> {
+  aEnlaces?: (url: string, descripcion: string) => Promise<ResultadoAnotarIdea>,
+): Promise<ResultadoAnotarIdea> {
   const l = lugarDe(lugar)
   const a = leerAnotado(escrito) ?? (imagenes.length ? leerAnotado(TITULO_SOLO_IMAGEN) : null)
   if (!a) return { tipo: 'error', mensaje: 'no hay nada escrito' }
@@ -261,20 +213,20 @@ export async function anotarIdea(
       mensaje: `por ahora solo se pueden pegar imágenes (llegó ${mala.mime || 'algo sin tipo'})`,
     }
   const fecha = diaDe(hoy)
-  const nueva: IdeaNueva =
-    a.tipo === 'enlace'
-      ? { titulo: nombreDeEnlace(a.url).nombre, de: 'enlace', fecha, enlace: a.url, texto: a.descripcion }
-      : { titulo: a.titulo, de: 'usuario', fecha }
   try {
     const sin = await sinFramework(l)
     if (sin) return { tipo: 'error', mensaje: sin }
+    if (a.tipo === 'enlace')
+      return aEnlaces
+        ? await aEnlaces(a.url, a.descripcion)
+        : { tipo: 'error', mensaje: 'los enlaces no están disponibles' }
+    const nueva: IdeaNueva = { titulo: a.titulo, de: 'usuario', fecha }
     const dado = await numeroDado(l)
     const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
       const { texto: nuevo, codigo } = agregarIdea(texto, nueva, l.encabezado, dado)
       return { texto: nuevo, dato: codigo }
     })
     if (r.tipo === 'error') return r
-    if (a.tipo !== 'idea') return { tipo: 'ok', codigo: r.dato }
     // Las imágenes, en su carpeta; las que no se pudieron guardar se dicen, con la idea ya anotada.
     const rutas: string[] = []
     const fallas: string[] = []
@@ -295,7 +247,7 @@ export async function anotarIdea(
   }
 }
 
-/** Aprobar, rechazar o volver a sin evaluar (ID-3), y marcar revisado un enlace. */
+/** Aprobar, rechazar o volver a sin evaluar (ID-3). */
 export async function cambiarEstadoIdea(
   lugar: string | LugarIdeas,
   codigo: string,
@@ -308,8 +260,6 @@ export async function cambiarEstadoIdea(
     const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
       const i = buscarIdea(l, texto, codigo)
       if (typeof i === 'string') return { error: i }
-      if (estado === 'hecho' && i.de !== 'enlace')
-        return { error: 'desde Ideas solo se marca revisado un enlace' }
       const nuevo = cambiarEstado(texto, codigo, estado)
       return nuevo === null
         ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
@@ -340,8 +290,6 @@ export async function pegarImagenIdea(
   mime: string,
   base64: string,
   hoy = new Date(),
-  /** De quién puede ser: desde la ventana, solo del usuario; la vista previa de un enlace (T-215) suma los enlaces. */
-  acepta: readonly DeQuienIdea[] = ['usuario'],
 ): Promise<ImagenPegada> {
   const l = lugarDe(lugar)
   try {
@@ -349,7 +297,7 @@ export async function pegarImagenIdea(
     if (sin) return { tipo: 'error', mensaje: sin }
     const i = buscarIdea(l, (await leerSiExiste(l.carpeta, l.archivo))?.texto ?? '', codigo)
     if (typeof i === 'string') return { tipo: 'error', mensaje: i }
-    if (!acepta.includes(i.de))
+    if (i.de !== 'usuario')
       return { tipo: 'error', mensaje: 'solo las ideas del usuario se escriben desde Ideas' }
     return await guardarImagenPegada(notasEn(l), codigo, mime, base64, hoy)
   } catch (e) {
@@ -358,7 +306,7 @@ export async function pegarImagenIdea(
 }
 
 /**
- * Borrar (ID-8) una idea del usuario o un enlace: primero sale del archivo, después su nota y sus imágenes. Las de la
+ * Borrar (ID-8) una idea del usuario o un pedido: primero sale del archivo, después su nota y sus imágenes. Las de la
  * IA no se borran desde Ideas (se rechazan).
  */
 export async function borrarIdea(lugar: string | LugarIdeas, codigo: string): Promise<ResultadoIdea> {
@@ -419,40 +367,6 @@ export async function guardarIdea(
 }
 
 /**
- * Editar un enlace para revisar (T-219): su título en el archivo y lo que se escribió sobre él, debajo de la línea de
- * datos. Lo que sumó la IA («Evaluada el …» y lo que sigue) queda como estaba, y la vista previa (su nota) no se toca.
- */
-export async function editarEnlace(
-  lugar: string | LugarIdeas,
-  codigo: string,
-  titulo: string,
-  descripcion: string,
-): Promise<ResultadoIdea> {
-  const l = lugarDe(lugar)
-  const limpio = limpiarTitulo(titulo)
-  if (!limpio) return { tipo: 'error', mensaje: 'el enlace necesita un título' }
-  try {
-    const sin = await sinFramework(l)
-    if (sin) return { tipo: 'error', mensaje: sin }
-    const r = await cambiarConCuidado(l.carpeta, l.archivo, (texto) => {
-      const i = buscarIdea(l, texto, codigo)
-      if (typeof i === 'string') return { error: i }
-      if (i.de !== 'enlace') return { error: `${codigo} no es un enlace para revisar` }
-      const { deLaIa } = partesDeEnlace(i.texto)
-      const cuerpo = [descripcion.trim(), deLaIa].filter(Boolean).join('\n\n')
-      const conTitulo = i.titulo === limpio ? texto : cambiarTitulo(texto, codigo, limpio)
-      const nuevo = conTitulo === null ? null : cambiarCuerpo(conTitulo, codigo, cuerpo)
-      return nuevo === null
-        ? { error: `${codigo} ya no está en ${nombreArchivo(l)}` }
-        : { texto: nuevo, dato: codigo }
-    })
-    return r.tipo === 'ok' ? { tipo: 'ok', codigo } : r
-  } catch (e) {
-    return { tipo: 'error', mensaje: motivo(e) }
-  }
-}
-
-/**
  * Mover a un proyecto (ID-7, `diseno-tecnico.md` › Ideas sueltas): (1) agrega la idea en el proyecto, sin evaluar y
  * con el número que le toque allá; (2) copia la nota y las imágenes a su carpeta de notas, con el número nuevo en las
  * rutas; (3) recién entonces la saca de donde estaba, con su nota y sus imágenes. Si algo falla después de (1), la idea
@@ -475,7 +389,6 @@ export async function moverIdea(
       titulo: i.titulo,
       de: i.de,
       fecha: i.fecha ?? diaDe(new Date()),
-      ...(i.enlace ? { enlace: i.enlace } : {}),
       texto: i.texto,
     }
     const dado = await numeroDado(a)

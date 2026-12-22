@@ -35,7 +35,7 @@ import type {
   Yo,
 } from '../../compartido/celular'
 import type { VistaDiseno } from '../../compartido/diseno'
-import type { IdeasDeProyecto, ResultadoIdea } from '../../compartido/ideas'
+import type { IdeasDeProyecto, ResultadoAnotarIdea } from '../../compartido/ideas'
 import type {
   CambioConversacion,
   ConversacionAnterior,
@@ -191,7 +191,7 @@ export interface DependenciasCelular {
   /** Las ideas de un proyecto; null, las sueltas del inicio. */
   ideas: (ruta: string | null) => Promise<IdeasDeProyecto>
   /** Anotar como Ideas de la PC (`anotarIdea`, con el número de Iridium); null, suelta. */
-  anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoIdea>
+  anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoAnotarIdea>
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
   /**
@@ -834,8 +834,9 @@ export class Celular {
       return { tipo: 'no', motivo: 'no-esta', mensaje: 'ese proyecto ya no está en tu PC' }
     const r = await this.d.anotar(t?.ruta ?? null, p.texto, p.fotos)
     if (r.tipo === 'error') return { tipo: 'no', motivo: 'error', mensaje: r.mensaje }
-    this.d.registrar(`Celular: anotada ${r.codigo} en ${t?.nombre ?? 'las ideas sueltas'}`)
-    return { tipo: 'anotada', codigo: r.codigo }
+    const codigo = r.tipo === 'enlace' ? r.resultado.enlace.id : r.codigo
+    this.d.registrar(`Celular: anotada ${codigo} en ${t?.nombre ?? 'las ideas sueltas'}`)
+    return { tipo: 'anotada', codigo }
   }
 
   /** La conversación de un proyecto para el celular (T-267); null si el proyecto no está o la PC no la ofrece. */

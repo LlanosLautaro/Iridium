@@ -299,6 +299,7 @@ export type ResultadoIdeaCelular =
 
 /** Una idea en la lista del celular (`movil-ideas`): como en la PC, sin la nota. */
 export interface IdeaCelular {
+  /** `T-12`; en un enlace, su id de Enlaces, que no se muestra. */
   codigo: string
   titulo: string
   de: 'usuario' | 'IA' | 'enlace'

@@ -1,5 +1,6 @@
 // Las ideas de un proyecto con framework viejo (R-8), como las recibe la ventana.
 import type { Cita } from './citas'
+import { type Enlace, partesDe, type ResultadoAnotar, tituloDe } from './enlaces'
 import { type Bloque, escribirNotas, leerNotas } from './notas'
 
 /** Una sección de ideas de un proyecto (R-8): `07-construccion.md` › Ideas nuevas o `00-idea.md` › Ideas para después. */
@@ -22,10 +23,10 @@ export interface IdeasProyecto {
 // `trabajo.md` con `Idea:`; la ventana la ve con las palabras del usuario.
 
 /**
- * De quién es: la anotó el usuario, la IA, es un enlace para revisar o un pedido a Iridium que dejó la IA de otro
- * proyecto (D-374).
+ * De quién es: la anotó el usuario, la IA, o es un pedido a Iridium que dejó la IA de otro proyecto (D-374). Los enlaces
+ * viven en Enlaces (D-377): Ideas muestra los que están por ver, aparte (`EnlacesDeIdeas`).
  */
-export type DeQuienIdea = 'usuario' | 'IA' | 'enlace' | 'pedido'
+export type DeQuienIdea = 'usuario' | 'IA' | 'pedido'
 
 /** Los estados como los ve el usuario (D-129): `nueva`, `pendiente`/`en curso`/`en pausa`, `descartado`, `hecho`. */
 export type EstadoIdea = 'sin-evaluar' | 'aprobada' | 'rechazada' | 'hecha'
@@ -37,22 +38,15 @@ export interface IdeaVista {
   de: DeQuienIdea
   estado: EstadoIdea
   fecha: string | null
-  /** La dirección de un enlace para revisar; null en las ideas. */
-  enlace: string | null
   /**
    * En un pedido (D-374), el proyecto que lo pidió (`De:`); null si no lo dice (un pedido movido a un proyecto, que
    * queda «de otro proyecto»). Falta en las demás.
    */
   pedidoDe?: string | null
-  /** El texto de `trabajo.md`: la idea de la IA o la descripción de un enlace (Markdown). */
+  /** El texto de `trabajo.md`: la idea de la IA (Markdown). */
   texto: string
   /** Si tiene nota en `docs/ideas/T-n.md` (solo las del usuario). */
   conNota: boolean
-  /**
-   * La vista previa de un enlace para revisar (T-215), guardada en su nota al anotarlo: el título y la descripción del
-   * sitio y su imagen como `data:`. Falta si no tiene.
-   */
-  vista?: { titulo: string; descripcion: string | null; imagen: string | null }
 }
 
 export const FILTROS_IDEAS = [
@@ -66,14 +60,33 @@ export const FILTROS_IDEAS = [
 ] as const
 export type FiltroIdeas = (typeof FILTROS_IDEAS)[number]
 
+/** Los enlaces que ve Ideas (EN-8, D-377): los del proyecto o, en el inicio, los que no tienen proyecto. */
+export interface EnlacesDeIdeas {
+  /** La carpeta del proyecto, como la nombra Enlaces; null en el inicio. */
+  carpeta: string | null
+  /** En todos sus estados: la pantalla muestra los que están por ver y cuenta los demás. */
+  lista: Enlace[]
+  /** Enlaces no se pudo leer o guardar (EN-14): qué pasó, en palabras. */
+  error: string | null
+}
+
 /** Las ideas de un proyecto: solo los que siguen el framework tienen `trabajo.md`. */
 export type IdeasDeProyecto =
-  | { tipo: 'ok'; ideas: IdeaVista[] }
+  | { tipo: 'ok'; ideas: IdeaVista[]; enlaces?: EnlacesDeIdeas }
   | { tipo: 'sin-framework' }
   | { tipo: 'error'; mensaje: string }
 
 /** Lo que devuelve un cambio: el código de la idea, o por qué no se pudo (la pantalla no pierde lo escrito, ID-11). */
 export type ResultadoIdea = { tipo: 'ok'; codigo: string } | { tipo: 'error'; mensaje: string }
+
+/** Lo que pasó con un enlace pegado en Ideas: quedó en Enlaces, nuevo o el que ya estaba (EN-8). */
+export interface EnlaceAnotado {
+  tipo: 'enlace'
+  resultado: Exclude<ResultadoAnotar, { tipo: 'no-es' }>
+}
+
+/** Anotar en el campo de arriba: una idea (su código) o un enlace. */
+export type ResultadoAnotarIdea = ResultadoIdea | EnlaceAnotado
 
 /**
  * La nota de una idea, sin el título; '' si no tiene. `imagenes`: por ruta (`T-n/archivo`, relativa a `docs/ideas/`),
@@ -83,35 +96,35 @@ export type NotaIdea =
   | { tipo: 'ok'; texto: string; imagenes: Record<string, string> }
   | { tipo: 'error'; mensaje: string }
 
-/** Los estados a los que la pasa Iridium (ID-3): aprobar, rechazar, volver a sin evaluar y marcar revisado. */
-export const ESTADOS_DESDE_IDEAS = ['nueva', 'pendiente', 'descartado', 'hecho'] as const
+/** Los estados a los que la pasa Iridium (ID-3): volver a sin evaluar, aprobar y rechazar. */
+export const ESTADOS_DESDE_IDEAS = ['nueva', 'pendiente', 'descartado'] as const
 export type EstadoDesdeIdeas = (typeof ESTADOS_DESDE_IDEAS)[number]
 
-/** Si la idea entra en el filtro (ID-3): «Todo» no muestra las hechas; un enlace revisado es una hecha. */
+/** Si la idea entra en el filtro (ID-3): «Todo» no muestra las hechas. «Para revisar» es solo de los enlaces. */
 export function entraEnFiltro(idea: IdeaVista, filtro: FiltroIdeas): boolean {
-  const enlace = idea.de === 'enlace'
   switch (filtro) {
     case 'todo':
       return idea.estado !== 'hecha'
     case 'para-revisar':
-      return enlace && idea.estado !== 'hecha'
+      return false
     case 'pedidos':
       return idea.de === 'pedido' && idea.estado !== 'hecha'
     case 'sin-evaluar':
-      return !enlace && idea.estado === 'sin-evaluar'
+      return idea.estado === 'sin-evaluar'
     case 'aprobadas':
-      return !enlace && idea.estado === 'aprobada'
+      return idea.estado === 'aprobada'
     case 'rechazadas':
-      return !enlace && idea.estado === 'rechazada'
+      return idea.estado === 'rechazada'
     case 'hechas':
       return idea.estado === 'hecha'
   }
 }
 
-export function contarPorFiltro(ideas: readonly IdeaVista[]): Record<FiltroIdeas, number> {
+/** Cuántas hay en cada filtro; `porVer` son los enlaces por ver, que están en «Todo» y en «Para revisar». */
+export function contarPorFiltro(ideas: readonly IdeaVista[], porVer = 0): Record<FiltroIdeas, number> {
   const r = {
-    todo: 0,
-    'para-revisar': 0,
+    todo: porVer,
+    'para-revisar': porVer,
     pedidos: 0,
     'sin-evaluar': 0,
     aprobadas: 0,
@@ -148,8 +161,6 @@ export function nombreDeEnlace(url: string): { nombre: string; sitio: string | n
     return { nombre: url, sitio: null }
   }
 }
-
-// Editar un enlace para revisar (T-219): su título y lo que escribió quien lo anotó, sin tocar su vista previa.
 
 /** Las líneas que la IA suma a un enlace o una idea al evaluarla o cerrarla («Evaluada el 2026-11-26: …», R-168). */
 export const LINEA_DE_LA_IA =
@@ -198,8 +209,8 @@ export function evaluacionDe(texto: string): string | null {
 }
 
 /**
- * El texto de un enlace partido en dos: lo que escribió quien lo anotó y las líneas que sumó la IA («Evaluada el …»,
- * antes o después), que al editar quedan como estaban, debajo.
+ * El texto de un `Idea: enlace` partido en dos: lo que escribió quien lo anotó, que pasa a Enlaces como su nota, y las
+ * líneas que sumó la IA («Evaluada el …»), que quedan en `trabajo.md`.
  */
 export function partesDeEnlace(texto: string): { escrito: string; deLaIa: string } {
   const lineas = texto.split(/\r?\n/)
@@ -214,58 +225,28 @@ export function partesDeEnlace(texto: string): { escrito: string; deLaIa: string
   }
 }
 
-/** Si el título de un enlace lo puso el usuario: el que sale de la dirección es el automático (D-130). */
-export function tituloPropioDeEnlace(idea: Pick<IdeaVista, 'titulo' | 'enlace'>): boolean {
-  return Boolean(idea.enlace) && idea.titulo !== nombreDeEnlace(idea.enlace ?? '').nombre
-}
-
-/** El título que muestra el renglón de un enlace: el que puso el usuario o, si no, el del sitio (T-215) o el automático. */
-export function tituloDeEnlace(idea: Pick<IdeaVista, 'titulo' | 'enlace' | 'vista'>): string {
-  return tituloPropioDeEnlace(idea) ? idea.titulo : (idea.vista?.titulo ?? idea.titulo)
+/** El detalle de un enlace en «Para revisar» (EN-8): el tipo (o el sitio) y el resumen o, sin él, la nota. */
+export function detalleParaRevisar(e: Enlace): string {
+  const texto = e.resumen?.trim() || e.nota.trim() || (e.noLeido ? 'no se pudo leer' : 'sin resumen todavía')
+  return `${e.tipo ?? partesDe(e.url).sitio} · ${texto.replace(/\s+/g, ' ')}`
 }
 
 /**
- * Lo escrito en un enlace abierto para editar (T-219): la primera línea es el título y el resto, lo que se escribió
- * sobre él. Un título vacío, o el mismo que el del sitio, vuelve al automático: el renglón sigue mostrando el del sitio.
+ * Revisar con la IA (ID-4, ID-9, EN-8): el pedido que queda citado en la conversación (Q-182), con la nota del usuario
+ * debajo. El enlace está en Enlaces: cuando la IA anota lo que el usuario elige, lo pasa a absorbido con esas ideas.
  */
-export function edicionDeEnlace(
-  idea: Pick<IdeaVista, 'titulo' | 'enlace' | 'vista'>,
-  escrito: string,
-): { titulo: string; descripcion: string } {
-  const [primera = '', ...resto] = escrito.split(/\r?\n/)
-  const titulo = primera.replace(/\s+/g, ' ').trim()
-  const automatico = idea.enlace ? nombreDeEnlace(idea.enlace).nombre : idea.titulo
-  const delSitio = !tituloPropioDeEnlace(idea) && titulo === (idea.vista?.titulo ?? idea.titulo)
-  return { titulo: !titulo || delSitio ? automatico : titulo, descripcion: resto.join('\n').trim() }
+export function pedidoRevisar(e: Pick<Enlace, 'url' | 'nota'>, proyecto: string): string {
+  const pedido = [
+    `Revisa ${e.url} (está en Enlaces): ¿qué podemos sacar de ahí para ${proyecto}?`,
+    'Cuando anotes lo que yo elija, márcalo con `enlace_marcar` como absorbido, con los códigos de esas ideas.',
+  ].join('\n')
+  const nota = e.nota.trim()
+  return nota ? `${pedido}\n\nMi nota: ${nota}` : pedido
 }
 
-/**
- * Revisar con la IA (ID-4, ID-9): el pedido que queda citado en la conversación del proyecto (Q-182), con el código del
- * enlace para que la IA anote lo que salga con ese `Origen:` y lo pase a `hecho`. La descripción, si hay, va debajo.
- */
-export function pedidoRevisar(
-  idea: Pick<IdeaVista, 'codigo' | 'enlace' | 'texto'>,
-  proyecto: string,
-): string {
-  const pedido = `Revisa ${idea.enlace} (${idea.codigo}): ¿qué podemos sacar de ahí para ${proyecto}?`
-  const descripcion = idea.texto.trim()
-  return descripcion ? `${pedido}\n\n${descripcion}` : pedido
-}
-
-/**
- * Revisar con la IA, como cita del campo de la conversación (Q-182): se envía junto con lo que escriba el usuario. La
- * etiqueta muestra solo el nombre (el código es ruido para el usuario, Q-183); el texto para la IA lo lleva.
- */
-export function citaRevisar(
-  idea: Pick<IdeaVista, 'codigo' | 'enlace' | 'texto' | 'titulo'>,
-  proyecto: string,
-): Cita {
-  return {
-    clave: idea.codigo,
-    tipo: 'Revisar',
-    nombre: idea.titulo,
-    texto: pedidoRevisar(idea, proyecto),
-  }
+/** Revisar con la IA, como cita del campo de la conversación (Q-182): se envía con lo que escriba el usuario. */
+export function citaRevisar(e: Pick<Enlace, 'id' | 'url' | 'nota' | 'titulo'>, proyecto: string): Cita {
+  return { clave: `enlace:${e.id}`, tipo: 'Revisar', nombre: tituloDe(e), texto: pedidoRevisar(e, proyecto) }
 }
 
 /** La marca de un pedido (D-374): «Pedido de Alfa», o «Pedido de otro proyecto» si ya no dice de cuál. */

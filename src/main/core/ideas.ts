@@ -1,8 +1,10 @@
 // La sección Ideas (frente Ideas, D-128 a D-130; `modulos/ideas/diseno-tecnico.md`): de los `T-n` de `trabajo.md` a
 // la lista, y los cambios que hace Iridium en el texto de `trabajo.md`. Reglas puras: reciben y devuelven texto.
-import type { EstadoIdea, IdeaVista } from '../../compartido/ideas'
+
+import { esDireccion } from '../../compartido/enlaces'
+import type { DeQuienIdea, EstadoIdea, IdeaVista } from '../../compartido/ideas'
 import type { Estado } from './estados'
-import { type ItemTrabajo, leerTrabajo, type TipoIdea } from './trabajo'
+import { type ItemTrabajo, leerTrabajo } from './trabajo'
 import { partirLineas } from './visor/lineas'
 
 // Lo que también usa la pantalla vive en `compartido/ideas.ts`.
@@ -20,9 +22,14 @@ const ESTADO_IDEA: Record<Estado, EstadoIdea> = {
   hecho: 'hecha',
 }
 
+/** Un `Idea: enlace` de antes de Enlaces (D-380): con su dirección, vive en Enlaces y no en la lista de Ideas. */
+export const esEnlaceDeAntes = (i: Pick<ItemTrabajo, 'idea' | 'enlace'>): boolean =>
+  i.idea === 'enlace' && esDireccion(i.enlace ?? '')
+
 /**
- * Los `T-n` que son ideas: los que tienen `Idea:` y los `nueva` sin él (se leen como de la IA, D-130). Lo más nuevo
- * primero: por fecha y, el mismo día, por código.
+ * Los `T-n` que son ideas: los que tienen `Idea:` y los `nueva` sin él (se leen como de la IA, D-130), sin los enlaces,
+ * que están en Enlaces (uno sin una dirección que se entienda se ve como de la IA: no se pierde). Lo más nuevo primero:
+ * por fecha y, el mismo día, por código.
  */
 export function ideasDe(
   items: readonly ItemTrabajo[],
@@ -30,7 +37,9 @@ export function ideasDe(
 ): IdeaVista[] {
   const ideas: IdeaVista[] = []
   for (const i of items) {
-    const de = i.idea ?? (i.ideaTexto === null && i.estado === 'nueva' ? 'IA' : null)
+    if (esEnlaceDeAntes(i)) continue
+    const de =
+      i.idea === 'enlace' ? 'IA' : (i.idea ?? (i.ideaTexto === null && i.estado === 'nueva' ? 'IA' : null))
     if (!de) continue
     ideas.push({
       codigo: i.codigo,
@@ -38,7 +47,6 @@ export function ideasDe(
       de,
       estado: i.estado ? ESTADO_IDEA[i.estado] : 'sin-evaluar',
       fecha: i.fecha,
-      enlace: de === 'enlace' ? i.enlace : null,
       ...(de === 'pedido' ? { pedidoDe: i.de } : {}),
       texto: i.texto.replace(/^(\s*)\\#/gm, '$1#'),
       conNota: de === 'usuario' && conNota.has(i.codigo),
@@ -56,10 +64,12 @@ export type Anotado =
   | { tipo: 'enlace'; url: string; descripcion: string }
 
 const DIRECCION = /^<?(https?:\/\/[^\s<>]+?)>?$/i
+/** La dirección al empezar y, en el mismo renglón, lo que se escribió después. */
+const DIRECCION_Y_NOTA = /^<?(https?:\/\/[^\s<>]+?)>?\s+(\S.*)$/i
 
 /**
- * Una línea que es solo una dirección, si es la única dirección de lo escrito, lo vuelve un enlace para revisar (lo
- * demás es su descripción). Si no, la primera línea es el título y el resto, la nota. null si no hay nada.
+ * Una línea que es solo una dirección, o empezar con ella, si es la única dirección de lo escrito, lo vuelve un enlace
+ * para revisar (lo demás es su descripción, que va a su nota en Enlaces). Una frase que la nombra es una idea. Si no, la primera línea es el título y el resto, la nota. null si no hay nada.
  */
 export function leerAnotado(texto: string): Anotado | null {
   const lineas = partirLineas(texto.trim()).map((l) => l.trimEnd())
@@ -75,6 +85,9 @@ export function leerAnotado(texto: string): Anotado | null {
     return { tipo: 'enlace', url, descripcion }
   }
   const [primera = '', ...resto] = lineas
+  const alEmpezar = direcciones === 1 ? DIRECCION_Y_NOTA.exec(primera) : null
+  if (alEmpezar?.[1])
+    return { tipo: 'enlace', url: alEmpezar[1], descripcion: [alEmpezar[2], ...resto].join('\n').trim() }
   return { tipo: 'idea', titulo: limpiarTitulo(primera), nota: resto.join('\n').trim() }
 }
 
@@ -105,13 +118,11 @@ const numeroDe = (codigo: string) => Number(/^T-(\d+)$/.exec(codigo)?.[1] ?? 0)
 
 export interface IdeaNueva {
   titulo: string
-  de: TipoIdea
+  de: DeQuienIdea
   fecha: string
-  /** Solo en un enlace. */
-  enlace?: string
   /** Solo en un pedido a Iridium (D-374): el proyecto que lo pide. */
   pedidoDe?: string
-  /** El texto debajo de la línea de datos (la descripción de un enlace); vacío en las del usuario. */
+  /** El texto debajo de la línea de datos (el porqué de un pedido); vacío en las del usuario. */
   texto?: string
 }
 
@@ -137,7 +148,6 @@ export function agregarIdea(
     'Estado: nueva',
     `Idea: ${idea.de}`,
     `Fecha: ${idea.fecha}`,
-    ...(idea.enlace ? [`Enlace: ${idea.enlace}`] : []),
     ...(idea.de === 'pedido' && idea.pedidoDe?.trim() ? [`De: ${limpiarDato(idea.pedidoDe)}`] : []),
   ].join(' · ')
   // Una línea que empieza con # (un título copiado de una página) se escribe como \#: si no, sería un título de
@@ -206,21 +216,15 @@ export function cambiarTitulo(texto: string, codigo: string, titulo: string): st
   return lineas.join(finDeLinea(texto))
 }
 
-/**
- * Cambia el texto de un ítem (lo que va debajo de su línea de datos, hasta el título siguiente; T-219). Las líneas que
- * empiezan con # se escriben como \#, como al anotar. null si el código no está.
- */
-export function cambiarCuerpo(texto: string, codigo: string, cuerpo: string): string | null {
+/** Suma una línea al final del texto de un ítem, sin tocar lo demás. null si el código no está. */
+export function sumarLinea(texto: string, codigo: string, linea: string): string | null {
   const lineas = partirLineas(texto)
   const u = ubicar(lineas, codigo)
   if (!u) return null
-  const desde = (u.datos ?? u.item.linea) + 1
-  let fin = desde
+  let fin = u.item.linea + 1
   while (fin < lineas.length && !/^#{1,2}\s/.test(lineas[fin] ?? '')) fin++
-  const nuevas = cuerpo.trim() ? partirLineas(cuerpo.trim()).map((l) => l.replace(/^(\s*)#/, '$1\\#')) : []
-  // Una línea en blanco antes del ítem siguiente o, al final, la que cerraba el archivo.
-  if (fin < lineas.length || lineas.at(-1) === '') nuevas.push('')
-  lineas.splice(desde, fin - desde, ...nuevas)
+  while (fin > u.item.linea + 1 && !lineas[fin - 1]?.trim()) fin--
+  lineas.splice(fin, 0, linea)
   return lineas.join(finDeLinea(texto))
 }
 

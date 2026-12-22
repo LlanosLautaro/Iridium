@@ -82,12 +82,13 @@ import {
 } from '../app/edicion'
 import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../app/eliminacion'
 import { Enlaces, fuentesDelPlugin, type HerramientaEnlaces } from '../app/enlaces'
+import { cerrarMudados, enlacesDeAntes } from '../app/enlaces-de-ideas'
 import {
   anotarIdea,
   borrarIdea,
   cambiarEstadoIdea,
-  editarEnlace,
   guardarIdea,
+  type ImagenAlAnotar,
   ideasDeProyecto,
   type LugarIdeas,
   leerNotaIdea,
@@ -138,7 +139,7 @@ import type { TurnoPc } from '../app/turno-pc'
 import { UsoDeLaSuscripcion } from '../app/uso'
 import { motivo } from '../app/visor'
 import type { VistasDeSitios } from '../app/vista-de-sitio'
-import { paraLaVista, vistaDeEnlaceAnotado, vistaDeEnlaceIdea } from '../app/vista-previa'
+import { paraLaVista, vistaDeEnlaceIdea } from '../app/vista-previa'
 import { armadoParaElAviso } from '../core/arranque'
 import { type AlDiaSolo, alCrearProyecto } from '../core/avance'
 import { type Cual, rutasIridium } from '../core/carpeta-iridium'
@@ -947,12 +948,12 @@ export function registrarPuente(s: Servicios): Puente {
         responder: (ruta, p) => pendientes.responder(ruta, p),
         ideas: async (ruta) => {
           const l = await lugarDelCelular(ruta)
-          return l ? ideasDeProyecto(l) : { tipo: 'ok', ideas: [] }
+          return l ? ideasConEnlaces(l) : { tipo: 'ok', ideas: [] }
         },
         anotar: async (ruta, escrito, imagenes) => {
           const l = await lugarDelCelular(ruta)
           if (!l) return { tipo: 'error', mensaje: 'no está la carpeta de las ideas sueltas' }
-          return anotarIdea(l, escrito, undefined, imagenes)
+          return anotarEnIdeas(l, escrito, imagenes)
         },
         // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
         avance: async () => ({
@@ -2872,6 +2873,23 @@ export function registrarPuente(s: Servicios): Puente {
       const rutas = lista.tipo === 'lista' ? lista.proyectos.map((p) => p.ruta) : []
       return fuentesDelPlugin(rutas, join(dirname(s.archivoPlugins), 'plugins-datos'))
     },
+    fuentesIdeas: async (solo) => {
+      const ideas = enDisco.rutas.ideas
+      const de = (await proyectosParaEnlaces()).filter((p) => solo === undefined || p.carpeta === solo)
+      const fuentes = await Promise.all([
+        ...(ideas && solo == null ? [enlacesDeAntes(lugarDeSueltas(ideas), null)] : []),
+        ...de.map(({ carpeta, nombre }) =>
+          enlacesDeAntes(lugarDeProyecto(join(raizActual, carpeta)), { carpeta, nombre }).catch(() => null),
+        ),
+      ])
+      return fuentes.filter((f) => f !== null)
+    },
+    cerrarIdeas: async (fuente, codigos) => {
+      const ideas = enDisco.rutas.ideas
+      if (fuente.proyecto)
+        await cerrarMudados(lugarDeProyecto(join(raizActual, fuente.proyecto.carpeta)), codigos)
+      else if (ideas) await cerrarMudados(lugarDeSueltas(ideas), codigos)
+    },
     titulo: async (url) => {
       const p = await paraLaVista(s.fotos.imagenes).pagina(url)
       return leerVistaPrevia(p.html, p.url).titulo ?? null
@@ -2879,6 +2897,25 @@ export function registrarPuente(s: Servicios): Puente {
     alCambiar: () => enviar(CANALES.enlacesCambio, null),
     registrar: (t) => s.registro.escribir(t),
   })
+  // Ideas y Enlaces (EN-I3, D-377): lo pegado en Ideas se guarda en Enlaces y «Para revisar» se lee de ahí.
+  /** La carpeta de un lugar de ideas como la nombra Enlaces; null, las sueltas; undefined si no es un proyecto. */
+  const carpetaEnEnlaces = async (l: string | LugarIdeas): Promise<string | null | undefined> => {
+    const ruta = typeof l === 'string' ? l : l.carpeta
+    if (ruta === enDisco.rutas.ideas) return null
+    const igual = (x: string) => normalize(x).toLowerCase() === normalize(ruta).toLowerCase()
+    return (await proyectosParaEnlaces()).find((p) => igual(join(raizActual, p.carpeta)))?.carpeta
+  }
+  const ideasConEnlaces = async (l: string | LugarIdeas, quienPidio?: typeof s.nombresPedidos) => {
+    const r = await ideasDeProyecto(l, quienPidio)
+    const carpeta = r.tipo === 'ok' ? await carpetaEnEnlaces(l) : undefined
+    return r.tipo === 'ok' && carpeta !== undefined ? { ...r, enlaces: await enlaces.deIdeas(carpeta) } : r
+  }
+  const anotarEnIdeas = (l: string | LugarIdeas, escrito: string, imagenes: ImagenAlAnotar[]) =>
+    anotarIdea(l, escrito, undefined, imagenes, async (url, descripcion) => {
+      const carpeta = await carpetaEnEnlaces(l)
+      if (carpeta === undefined) return { tipo: 'error', mensaje: 'esta carpeta no es un proyecto' }
+      return enlaces.anotarDeIdeas(url, descripcion, carpeta)
+    })
   const idEnlace = z.string().min(1).max(80)
   ipcMain.handle(CANALES.enlaces, () => enlaces.lista())
   ipcMain.handle(CANALES.anotarEnlace, (_, url: unknown, proyecto: unknown) =>
@@ -2955,10 +2992,10 @@ export function registrarPuente(s: Servicios): Puente {
     return numeros ? { ...lugarDeProyecto(ruta), numerar: () => darNumero(numeros, ruta, 'T') } : ruta
   }
   ipcMain.handle(CANALES.ideasProyecto, async (_, ruta: unknown) =>
-    ideasDeProyecto(await lugar(ruta), s.nombresPedidos),
+    ideasConEnlaces(await lugar(ruta), s.nombresPedidos),
   )
   ipcMain.handle(CANALES.anotarIdea, async (_, ruta: unknown, escrito: unknown, imagenes: unknown) =>
-    anotarIdea(await lugar(ruta), Escrito.parse(escrito), undefined, ImagenesAlAnotar.parse(imagenes ?? [])),
+    anotarEnIdeas(await lugar(ruta), Escrito.parse(escrito), ImagenesAlAnotar.parse(imagenes ?? [])),
   )
   ipcMain.handle(CANALES.estadoIdea, async (_, ruta: unknown, codigo: unknown, estado: unknown) =>
     cambiarEstadoIdea(await lugar(ruta), CodigoIdea.parse(codigo), EstadoIdeaEsquema.parse(estado)),
@@ -2968,16 +3005,6 @@ export function registrarPuente(s: Servicios): Puente {
   )
   ipcMain.handle(CANALES.guardarIdea, async (_, ruta: unknown, codigo: unknown, escrito: unknown) =>
     guardarIdea(await lugar(ruta), CodigoIdea.parse(codigo), TextoNotas.parse(escrito)),
-  )
-  ipcMain.handle(
-    CANALES.editarEnlace,
-    async (_, ruta: unknown, codigo: unknown, titulo: unknown, descripcion: unknown) =>
-      editarEnlace(
-        await lugar(ruta),
-        CodigoIdea.parse(codigo),
-        Escrito.parse(titulo),
-        Escrito.parse(descripcion),
-      ),
   )
   ipcMain.handle(
     CANALES.pegarImagenIdea,
@@ -2997,10 +3024,6 @@ export function registrarPuente(s: Servicios): Puente {
       DireccionWeb.parse(url),
       paraLaVista(s.fotos.imagenes),
     ),
-  )
-  // La de un enlace para revisar recién anotado (T-215): la dirección la lee de su `T-n`.
-  ipcMain.handle(CANALES.vistaDeEnlaceAnotado, async (_, ruta: unknown, codigo: unknown) =>
-    vistaDeEnlaceAnotado(await lugar(ruta), CodigoIdea.parse(codigo), paraLaVista(s.fotos.imagenes)),
   )
   // Lo citado a la vista en una pregunta (T-222): la vista previa de un sitio y la base de sus maquetas.
   ipcMain.handle(CANALES.vistaDeSitio, async (_, url: unknown) =>

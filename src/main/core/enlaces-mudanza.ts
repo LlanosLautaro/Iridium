@@ -13,7 +13,10 @@ import {
   type ProyectoDeEnlace,
   type ProyectoElegible,
 } from '../../compartido/enlaces'
-import { enlaceNuevo, fechaDe, proyectoPorNombre } from './enlaces'
+import { nombreDeEnlace, partesDeEnlace } from '../../compartido/ideas'
+import { buscarPorUrl, enlaceNuevo, fechaDe, proyectoPorNombre } from './enlaces'
+import { limpiarTitulo, MOTIVO_RECHAZO } from './ideas'
+import type { ItemTrabajo } from './trabajo'
 
 /** El tipo de cada etiqueta vieja (diseño técnico › Las etiquetas), en el orden en que gana el primero. */
 const TIPO_DE: readonly [string, string][] = [
@@ -359,5 +362,112 @@ export function mudarPlugin(
       enlaces,
     },
     llegaron,
+  }
+}
+
+/** Los `Idea: enlace` de un proyecto o, sin `proyecto`, los de las ideas sueltas. */
+export interface FuenteIdeas {
+  proyecto: ProyectoDeEnlace | null
+  items: readonly ItemTrabajo[]
+  /** El título de la vista previa de cada uno, si la tiene. */
+  titulos: Readonly<Record<string, string>>
+}
+
+/** Lo que queda anotado en `mudanza.ideas`: `<carpeta>:T-n`; las sueltas, sin carpeta. */
+const origenDe = (f: FuenteIdeas, codigo: string) => `${f.proyecto?.carpeta ?? ''}:${codigo}`
+
+const estaCerrado = (i: Pick<ItemTrabajo, 'estado'>) => i.estado === 'hecho' || i.estado === 'descartado'
+
+/** La línea con que se cierran al mudarse: uno que la tiene ya pasó, aunque sea en otra PC. */
+const YA_PASO = /^Hecho el \d{4}-\d{2}-\d{2}: pasó a Enlaces\.$/m
+
+/** Un `Idea: enlace` como enlace de Enlaces (EN-13, paso 2). */
+function enlaceDeIdea(i: ItemTrabajo, f: FuenteIdeas, ahora: number): Enlace {
+  const url = i.enlace ?? ''
+  const base = enlaceNuevo(url, ahora, f.proyecto ? [f.proyecto] : [])
+  const hoy = fechaDe(ahora)
+  const propio = i.titulo !== limpiarTitulo(nombreDeEnlace(url).nombre)
+  const escrito = partesDeEnlace(i.texto.replace(/^(\s*)\\#/gm, '$1#')).escrito
+  const rechazado = i.estado === 'descartado'
+  const motivo = escrito === MOTIVO_RECHAZO ? '' : escrito
+  const nota = rechazado ? '' : escrito.slice(0, LARGO_NOTA)
+  const porque = rechazado ? motivo.replace(/\s+/g, ' ').slice(0, 300) || null : null
+  const anotado = i.fecha ? `${i.fecha}T00:00:00` : hoy
+  return {
+    ...base,
+    titulo: (propio ? i.titulo : (f.titulos[i.codigo] ?? i.titulo)).slice(0, 300),
+    estado: rechazado ? 'descartado' : i.estado === 'hecho' ? 'visto' : 'por-ver',
+    anotado,
+    cambio: hoy,
+    visto: i.estado === 'hecho' ? anotado : null,
+    // Un motivo más largo de lo que entra en el porqué queda entero en la nota.
+    nota: rechazado && motivo.length > 300 ? motivo.slice(0, LARGO_NOTA) : nota,
+    porque,
+    historia: rechazado ? [{ cuando: anotado, estado: 'descartado', ...(porque ? { porque } : {}) }] : [],
+    deUsuario: [
+      ...base.deUsuario,
+      ...(nota ? (['nota'] as const) : []),
+      ...(propio ? (['titulo'] as const) : []),
+    ],
+  }
+}
+
+/**
+ * Muda los `Idea: enlace` (EN-13, paso 2; D-380): los abiertos quedan por ver; los hechos, vistos; los rechazados,
+ * descartados con su motivo. Repetible: cada origen queda anotado. `cerrar` son los que siguen abiertos en su
+ * `trabajo.md`, para pasarlos a `hecho` recién cuando `enlaces.json` está guardado. Sin nada nuevo, el mismo archivo.
+ */
+export function mudarIdeas(
+  a: ArchivoEnlaces,
+  fuentes: readonly FuenteIdeas[],
+  ahora: number,
+): { archivo: ArchivoEnlaces; llegaron: number; cerrar: { fuente: FuenteIdeas; codigos: string[] }[] } {
+  const ya = new Set(a.mudanza.ideas)
+  const origenes: string[] = []
+  const cerrar: { fuente: FuenteIdeas; codigos: string[] }[] = []
+  let enlaces = a.enlaces
+  let llegaron = 0
+  for (const f of fuentes) {
+    const codigos: string[] = []
+    for (const i of f.items) {
+      const cerrado = estaCerrado(i)
+      const origen = origenDe(f, i.codigo)
+      if (!cerrado) codigos.push(i.codigo)
+      const esta = buscarPorUrl({ ...a, enlaces }, i.enlace ?? '')
+      // Mudado antes: uno que se borró de Enlaces no vuelve, salvo que siga abierto (se cortó antes de cerrarlo).
+      if (ya.has(origen) && (cerrado || esta)) continue
+      if (cerrado && YA_PASO.test(i.texto)) continue
+      if (!ya.has(origen)) origenes.push(origen)
+      ya.add(origen)
+      const e = enlaceDeIdea(i, f, ahora)
+      if (esta) {
+        const junto = { ...juntarRepetido(esta, e), cambio: e.cambio }
+        enlaces = enlaces.map((x) => (x.id === esta.id ? junto : x))
+      } else {
+        enlaces = [e, ...enlaces]
+        llegaron++
+      }
+    }
+    if (codigos.length) cerrar.push({ fuente: f, codigos })
+  }
+  if (enlaces === a.enlaces && !origenes.length) return { archivo: a, llegaron: 0, cerrar }
+  // El aviso (EN-13) sale una vez por lo que llegó: si el del plugin ya se vio, este cuenta solo lo de Ideas.
+  const m = a.mudanza
+  const visto = m.avisoVisto && llegaron > 0
+  return {
+    archivo: {
+      ...a,
+      enlaces: [...enlaces].sort((x, y) => y.anotado.localeCompare(x.anotado)),
+      mudanza: {
+        ...m,
+        ideas: [...m.ideas, ...origenes],
+        avisoVisto: llegaron > 0 ? false : m.avisoVisto,
+        cuentas: visto
+          ? { plugin: 0, ideas: llegaron }
+          : { plugin: m.cuentas.plugin, ideas: m.cuentas.ideas + llegaron },
+      },
+    },
+    llegaron,
+    cerrar,
   }
 }

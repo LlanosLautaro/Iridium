@@ -216,6 +216,8 @@ export interface VistaEnlaces {
   etiqueta: string
   /** «Anotando lo que copiás» apagado (EN-1). */
   pausa: boolean
+  /** El que se abre al llegar (desde «Para revisar» de Ideas, EN-8); null después de abrirlo. */
+  abrir: string | null
 }
 
 interface EstadoApp {
@@ -475,7 +477,7 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   hayTienda: false,
   ponerHayTienda: (hayTienda) => set({ hayTienda }),
   cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),
-  enlaces: { filtro: 'por-ver', busqueda: '', proyecto: '', etiqueta: '', pausa: false },
+  enlaces: { filtro: 'por-ver', busqueda: '', proyecto: '', etiqueta: '', pausa: false, abrir: null },
   cambiarEnlaces: (cambio) => set((s) => ({ enlaces: { ...s.enlaces, ...cambio } })),
   verFramework: (ruta) => {
     get().cambiarSkills({ elegida: 'framework', avisosDe: ruta ?? null })

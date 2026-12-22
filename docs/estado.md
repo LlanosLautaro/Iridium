@@ -54,13 +54,13 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; falta apagar el plugin viejo, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, Enlaces EN-I3 (T-297):** lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
 **2026-12-22, manejar Iridium por voz (T-310):** averiguado y evaluado: el camino es un conector que use la app de Claude, y la voz la pone Claude. Falta saber si en Android usa un conector propio durante la charla (Q-543); si anda, decides si la PC se abre a internet. Nada construido.
 **2026-12-22, resumir la conversación (T-309, T-305):** los 400k son el punto donde Claude Code ahora resume solo, no un error de Iridium. Al tocar el contexto está **Resumir la conversación**, para hacerlo cuando quieras. Llega con la próxima versión.
 **2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Las decides en Ideas; se ve con la próxima versión.
-**2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -75,5 +75,5 @@
   - [ ] Lo mismo en la app de Claude Duet, si la tienes: usa el conector y te contesta hablando
 
 ## Próximo paso
-La ronda de UX de toda la interfaz por el cierre de la Tienda (T-308, va sola), antes de la próxima función nueva. Después, construir EN-I3 de Enlaces: lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (T-297, va sola); después, apagar el plugin viejo.
-**Leer antes:** `referencias/ronda-ux.md` del framework y `10-operacion.md` › Rondas de UX; para EN-I3, `modulos/enlaces/estado.md` › Próximo paso.
+La ronda de UX de toda la interfaz por el cierre de la Tienda (T-308, va sola), antes de la próxima función nueva. Después, apagar y borrar el plugin viejo de Enlaces (T-297, va sola).
+**Leer antes:** `referencias/ronda-ux.md` del framework y `10-operacion.md` › Rondas de UX; para el plugin, `modulos/enlaces/estado.md` › Próximo paso.

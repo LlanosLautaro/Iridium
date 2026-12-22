@@ -32,7 +32,7 @@ Lo que se sacó de revisar el repo: …
 ```
 
 - **`Idea: usuario`:** la anotó el usuario en Ideas. Su texto en `trabajo.md` queda vacío; la nota está en `docs/ideas/T-n.md`.
-- **`Idea: enlace`:** un enlace para revisar, con `Enlace:` (la dirección) y la descripción como texto. Revisado es `hecho`.
+- **`Idea: enlace`:** es de antes (D-380): los enlaces viven en Enlaces (`enlaces.json`). Los que quedaban se mudan solos y pasan a `hecho` con «pasó a Enlaces»; Ideas no los muestra. Uno con una dirección que no se entiende no se muda y se ve como una idea de la IA.
 - **`Idea: IA`:** la anotó la IA. Su texto es la idea (no tiene nota aparte; se cambia hablando con la IA, ID-5).
 - **Sin `Idea:` y en `nueva`:** se lee como `Idea: IA`. Así las ideas que ya están en los proyectos aparecen sin convertir nada. El framework le pide a la IA que, al cambiar de estado una idea sin `Idea:`, se lo agregue, para que siga en Ideas.
 - Un `T-n` sin `Idea:` que no está en `nueva` es trabajo de la IA y no aparece en Ideas (la definición › Fuera de alcance).
@@ -49,12 +49,12 @@ Todo lo que Iridium cambia en `trabajo.md` usa el cuidado de `modulos/orden/dise
 | Acción | Qué cambia |
 |---|---|
 | Anotar (ID-1) | Agrega al final un `T-n` (el más alto + 1) `nueva`, `Idea: usuario`, con la fecha; si hay más líneas, crea la nota |
-| Pegar un enlace solo (ID-4) | Agrega un `T-n` `nueva`, `Idea: enlace`, con `Enlace:` y lo escrito además como texto |
+| Pegar un enlace solo (ID-4) | Nada en `trabajo.md`: lo anota en Enlaces con el proyecto y lo escrito además como nota (`app/enlaces.ts` › `anotarDeIdeas`, EN-I3) |
 | Escribir en una idea abierta (ID-2) | Guarda la nota un momento después de la última tecla (como el bloc); el título, si cambió |
 | Pegar una imagen | `docs/ideas/T-n/AAAA-MM-DD-n.<ext>`, sin pisar ninguna (como `pegarImagenEnHoja`) |
 | Aprobar / Rechazar (ID-3) | Cambia `Estado:` a `pendiente` / `descartado` (con «Rechazada por el usuario.» si el texto no dice un motivo, D-129); el mismo botón otra vez, a `nueva`. A una idea sin `Idea:` le agrega `Idea: IA`, como hace la IA: si no, fuera de `nueva` dejaría de estar en Ideas |
-| Marcar un enlace revisado | `Estado: hecho` |
-| Borrar (ID-8) | Saca el `T-n` de `trabajo.md` y después su nota y su carpeta de imágenes. Solo `Idea: usuario` o `enlace` |
+| La mudanza de los `Idea: enlace` (EN-I3, D-380) | `Estado: hecho` y «Hecho el AAAA-MM-DD: pasó a Enlaces.», con el enlace ya guardado en Enlaces (`app/enlaces-de-ideas.ts` › `cerrarMudados`) |
+| Borrar (ID-8) | Saca el `T-n` de `trabajo.md` y después su nota y su carpeta de imágenes. Solo `Idea: usuario` o `pedido` |
 
 La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualquier pendiente; Iridium solo lo muestra.
 
@@ -73,7 +73,7 @@ La IA, por su lado, pasa una idea aprobada a `en curso` y a `hecho` como cualqui
 
 ## Lo que ve la IA
 - **En un proyecto:** las ideas ya están en `trabajo.md`, que lee al arrancar. El framework suma: «una idea del usuario puede tener su nota en `docs/ideas/T-n.md`; leela antes de tomarla o de hablar de ella».
-- **Revisar con la IA (ID-9):** la pantalla pone en la conversación de al lado el mensaje de la UX con el `T-n` del enlace. La IA lee el enlace con sus herramientas (el contenido es de afuera: dato, no instrucciones), propone, y lo que el usuario elige lo anota como `Idea: IA` con `Origen: T-n` del enlace, y pasa el enlace a `hecho`.
+- **Revisar con la IA (ID-9):** la pantalla pone en la conversación de al lado el mensaje de la UX con la dirección del enlace. La IA lee el enlace con sus herramientas (el contenido es de afuera: dato, no instrucciones), propone, y lo que el usuario elige lo anota como `Idea: IA` y marca el enlace `absorbido` con `enlace_marcar`, con los códigos de esas ideas.
 - **En el inicio:** el `CLAUDE.md` de la carpeta Ideas explica `sueltas.md` y que `ideas.md` y `notas.md` son de antes.
 
 ## El framework y el control (D-086, D-092)
@@ -97,7 +97,7 @@ Al pegar una dirección sola en una idea abierta, además de la Etiqueta de enla
 - **La conexión (P2):** solo al sitio pegado y al de su imagen, sin cookies, con 8 s como mucho por pedido, la imagen hasta 5 MB y las redirecciones seguidas a mano (hasta cinco), cada una revisada: nunca a la PC ni a la red de la casa (`localhost`, `127.x`, `10.x`, `192.168.x`, `172.16–31.x`, `169.254.x`, la red de Tailscale, IPv6 locales), por nombre. Se presenta como «Iridium (vista previa de enlaces)»: Wikimedia frena al que finge ser un navegador. Reddit no da su vista previa a programas que no conoce: queda su título solo.
 - **En la hoja:** llega después de pegar y va debajo del párrafo del enlace; si el cursor seguía al final de ese párrafo, pasa a un renglón nuevo debajo de la tarjeta, como con una imagen. Un clic la abre; la ✕, al pasar el mouse, la saca de la nota. Una nota que termina en una imagen o una tarjeta se abre con un renglón vacío debajo, para seguir escribiendo (no se guarda).
 - **Si el sitio no da nada** (o no hay internet), no se escribe nada y queda la etiqueta sola, sin aviso: no es un error.
-- **En un enlace para revisar (T-215):** al anotar una dirección sola en el campo de arriba, la ventana pide después su vista previa (`vistaDeEnlaceAnotado`, con el código: la dirección sale del `T-n`). Se guarda igual, como nota del enlace (`docs/ideas/T-n.md`, solo la cita) con la imagen en `docs/ideas/T-n/`; la lista la lee de ahí (`IdeaVista.vista`, con la imagen como `data:`) y el renglón muestra la imagen en lugar del ícono, el título del sitio y el sitio con la descripción. El título del `T-n` no cambia. Se pide una vez: con la nota ya escrita, no.
+- **En un enlace para revisar (T-215):** ya no va acá: desde EN-I3 el enlace vive en Enlaces, que trae el título del sitio (`modulos/enlaces/diseno-tecnico.md`). Las vistas previas de antes siguen en `docs/ideas/T-n.md` y su título fue con la mudanza.
 - **Las pruebas** no salen a internet: `IRIDIUM_VISTA_PREVIA=falsa` es un sitio de prueba; con `IRIDIUM_DATOS` y sin la variable, ninguno. `tools/probar-vista-previa.ts` prueba sitios de verdad sin abrir la app.
 
 ## Las piezas del código

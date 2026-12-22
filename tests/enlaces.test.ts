@@ -17,7 +17,12 @@ import {
   SIN_PROYECTO,
   tituloDe,
 } from '../src/compartido/enlaces'
+import type { EnlacesDeIdeas } from '../src/compartido/ideas'
+import { detalleParaRevisar } from '../src/compartido/ideas'
+import { ideasCelular } from '../src/main/app/celular'
 import { Enlaces, fuentesDelPlugin, huellaDeProyecto } from '../src/main/app/enlaces'
+import { cerrarMudados, enlacesDeAntes } from '../src/main/app/enlaces-de-ideas'
+import { lugarDeProyecto, lugarDeSueltas } from '../src/main/app/ideas'
 import * as r from '../src/main/core/enlaces'
 import {
   mudarPlugin,
@@ -603,5 +608,211 @@ describe('los enlaces para la IA (EN-I2)', () => {
     expect(pasoDeEnlaces('enlace_marcar', { estado: 'en-uso' })?.accion).toBe('Intentó marcar')
     expect(pasoDeEnlaces('enlace_ficha', {})?.accion).toBe('Intentó resumir')
     expect(pasoDeEnlaces('revisar_formatos', {})).toBeNull()
+  })
+})
+
+describe('Ideas y Enlaces (EN-I3)', () => {
+  const HOY = new Date(T0)
+  const TRABAJO = `# Trabajo
+
+## T-1 — tldraw/tldraw
+Estado: nueva · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/tldraw/tldraw
+Evaluada el 2026-11-26: leerlo es chico.
+Recomendación: aprobar — sirve
+una pizarra para copiar ideas
+
+## T-2 — Un modo foco
+Estado: nueva · Idea: usuario · Fecha: 2026-11-14
+
+## T-3 — La guía de foco
+Estado: hecho · Idea: enlace · Fecha: 2026-11-10 · Enlace: https://ejemplo.org/foco
+
+## T-4 — cara
+Estado: descartado · Idea: enlace · Fecha: 2026-11-09 · Enlace: https://ejemplo.org/cara
+Pide cuenta.
+
+## T-5 — otra
+Estado: descartado · Idea: enlace · Fecha: 2026-11-08 · Enlace: https://ejemplo.org/otra
+Rechazada por el usuario.
+
+## T-6 — repo
+Estado: pendiente · Idea: enlace · Fecha: 2026-11-07 · Enlace: https://ejemplo.org/repo
+`
+  let dir: string
+  let ideas: string
+  let alfa: string
+  let registro: string[]
+  const crear = (extra: Partial<ConstructorParameters<typeof Enlaces>[0]> = {}) =>
+    new Enlaces({
+      carpeta: async () => ideas,
+      proyectos: async () => PROYECTOS,
+      fuentesPlugin: async () => [],
+      fuentesIdeas: async (solo) =>
+        (
+          await Promise.all([
+            solo == null ? enlacesDeAntes(lugarDeSueltas(ideas), null) : null,
+            solo === undefined || solo === 'Alfa'
+              ? enlacesDeAntes(lugarDeProyecto(alfa), { carpeta: 'Alfa', nombre: 'Alfa' })
+              : null,
+          ])
+        ).filter((f) => f !== null),
+      cerrarIdeas: (f, codigos) =>
+        cerrarMudados(f.proyecto ? lugarDeProyecto(alfa) : lugarDeSueltas(ideas), codigos, HOY),
+      alCambiar: () => {},
+      registrar: (t) => registro.push(t),
+      ahora: () => T0,
+      espera: 5,
+      ...extra,
+    })
+  const trabajo = () => readFile(join(alfa, 'docs', 'trabajo.md'), 'utf8')
+  const de = (l: EnlacesDeIdeas, url: string) => l.lista.find((x) => x.url === url)
+  beforeEach(async () => {
+    registro = []
+    dir = await mkdtemp(join(tmpdir(), 'enlaces-ideas-'))
+    ideas = join(dir, 'Ideas')
+    alfa = join(dir, 'Alfa')
+    await mkdir(ideas)
+    await mkdir(join(alfa, 'docs', 'ideas'), { recursive: true })
+    await writeFile(join(alfa, 'docs', 'README.md'), '# Docs\n\n**Framework:** 2026-11-01\n')
+    await writeFile(join(alfa, 'docs', 'trabajo.md'), TRABAJO)
+    await writeFile(
+      join(alfa, 'docs', 'ideas', 'T-1.md'),
+      '> [tldraw: una pizarra](https://github.com/tldraw/tldraw)\n> Dibujar.\n',
+    )
+    await writeFile(
+      join(ideas, 'sueltas.md'),
+      '# Ideas sueltas\n\n## T-1 — suelto\nEstado: nueva · Idea: enlace · Fecha: 2026-11-05 · Enlace: https://ejemplo.org/suelto\n',
+    )
+  })
+  afterEach(() => rm(dir, { recursive: true, force: true }))
+
+  it('los Idea: enlace pasan con su estado, su título, su nota, su motivo y su proyecto', async () => {
+    const e = crear()
+    const l = await e.deIdeas('Alfa')
+    expect(l.lista).toHaveLength(5)
+    expect(de(l, 'https://github.com/tldraw/tldraw')).toMatchObject({
+      estado: 'por-ver',
+      titulo: 'tldraw: una pizarra',
+      nota: 'una pizarra para copiar ideas',
+      anotado: '2026-11-16T00:00:00',
+      proyectos: [{ carpeta: 'Alfa', nombre: 'Alfa' }],
+    })
+    expect(de(l, 'https://ejemplo.org/foco')).toMatchObject({ estado: 'visto', titulo: 'La guía de foco' })
+    expect(de(l, 'https://ejemplo.org/cara')).toMatchObject({
+      estado: 'descartado',
+      porque: 'Pide cuenta.',
+      nota: '',
+    })
+    expect(de(l, 'https://ejemplo.org/otra')).toMatchObject({ estado: 'descartado', porque: null })
+    expect(de(l, 'https://ejemplo.org/repo')?.estado).toBe('por-ver')
+    // Los sueltos, sin proyecto; el aviso los cuenta.
+    expect((await e.deIdeas(null)).lista.map((x) => x.url)).toEqual(['https://ejemplo.org/suelto'])
+    expect((await e.lista()).mudanza).toMatchObject({ plugin: 0, ideas: 6 })
+  })
+
+  it('en trabajo.md los abiertos quedan hecho con «pasó a Enlaces» y lo demás no cambia', async () => {
+    await crear().deIdeas('Alfa')
+    expect(await trabajo()).toBe(
+      TRABAJO.replace('Estado: nueva · Idea: enlace', 'Estado: hecho · Idea: enlace')
+        .replace('copiar ideas\n', 'copiar ideas\nHecho el 2026-12-20: pasó a Enlaces.\n')
+        .replace('Estado: pendiente · Idea: enlace', 'Estado: hecho · Idea: enlace')
+        .replace('ejemplo.org/repo\n', 'ejemplo.org/repo\nHecho el 2026-12-20: pasó a Enlaces.\n'),
+    )
+    expect(await readFile(join(ideas, 'sueltas.md'), 'utf8')).toContain('Estado: hecho · Idea: enlace')
+  })
+
+  it('otra vez no duplica, no trae uno borrado, y el aviso visto no vuelve', async () => {
+    const e = crear()
+    const { lista } = await e.deIdeas('Alfa')
+    await e.avisoVisto()
+    await e.borrar(lista.find((x) => x.url.endsWith('/foco'))?.id ?? '')
+    await e.guardarYa()
+    const otra = crear()
+    expect((await otra.deIdeas('Alfa')).lista).toHaveLength(4)
+    expect((await otra.lista()).mudanza).toBeNull()
+  })
+
+  it('si no se pudo guardar Enlaces, trabajo.md no se toca', async () => {
+    const e = crear({ carpeta: async () => join(dir, 'no-existe') })
+    await e.deIdeas('Alfa')
+    expect(await trabajo()).toBe(TRABAJO)
+  })
+
+  it('si no se pudieron cerrar, se cierran la próxima vez sin repetirlos', async () => {
+    const falla = async () => {
+      throw new Error('ocupado')
+    }
+    const e = crear({ cerrarIdeas: falla })
+    await e.deIdeas('Alfa')
+    await e.guardarYa()
+    expect(await trabajo()).toBe(TRABAJO)
+    expect(registro.join()).toContain('ocupado')
+    expect((await crear().deIdeas('Alfa')).lista).toHaveLength(5)
+    expect(await trabajo()).not.toContain('Estado: nueva · Idea: enlace')
+  })
+
+  it('uno que ya estaba en Enlaces se junta: suma el proyecto y la nota', async () => {
+    const e = crear({ fuentesIdeas: async () => [] })
+    await e.anotar('https://www.github.com/tldraw/tldraw/', { carpeta: 'Gamma', nombre: 'Gamma' })
+    await e.guardarYa()
+    const l = await crear().deIdeas('Alfa')
+    const uno = l.lista.filter((x) => x.url.includes('tldraw'))
+    expect(uno).toHaveLength(1)
+    expect(uno[0]?.proyectos.map((p) => p.carpeta)).toEqual(['Gamma', 'Alfa'])
+    expect(uno[0]?.nota).toBe('una pizarra para copiar ideas')
+  })
+
+  it('pegar en Ideas: nuevo con su nota; repetido suma el proyecto; visto vuelve a por ver; del historial avisa', async () => {
+    const e = crear({ fuentesIdeas: async () => [] })
+    const url = 'https://a.org/uno'
+    const nuevo = await e.anotarDeIdeas(url, 'mirar', 'Alfa')
+    expect(nuevo).toMatchObject({
+      tipo: 'enlace',
+      resultado: { tipo: 'nuevo', enlace: { nota: 'mirar', proyectos: [{ carpeta: 'Alfa' }] } },
+    })
+    if (nuevo.tipo !== 'enlace') return
+    const { id } = nuevo.resultado.enlace
+    await e.estado(id, 'visto')
+    expect(await e.anotarDeIdeas(`${url}/`, 'y más', 'Gamma')).toMatchObject({
+      resultado: {
+        tipo: 'ya-estaba',
+        enlace: {
+          estado: 'por-ver',
+          nota: 'mirar\n\ny más',
+          proyectos: [{ carpeta: 'Alfa' }, { carpeta: 'Gamma' }],
+        },
+      },
+    })
+    // Uno en uso no se saca de En uso; uno del historial no vuelve solo.
+    await e.estado(id, 'en-uso')
+    expect(await e.anotarDeIdeas(url, '', 'Alfa')).toMatchObject({
+      resultado: { enlace: { estado: 'en-uso' } },
+    })
+    await e.estado(id, 'descartado', 'pide cuenta')
+    expect(await e.anotarDeIdeas(url, '', 'Alfa')).toMatchObject({
+      resultado: { tipo: 'historial', enlace: { estado: 'descartado' } },
+    })
+    // Lo que no entra en la nota no se corta: se dice.
+    expect((await e.anotarDeIdeas(url, 'x'.repeat(4000), 'Alfa')).tipo).toBe('error')
+    // En el inicio, sin proyecto.
+    await e.anotarDeIdeas('https://a.org/dos', '', null)
+    expect((await e.deIdeas(null)).lista.map((x) => x.url)).toEqual(['https://a.org/dos'])
+    await e.guardarYa()
+  })
+
+  it('el detalle de la fila, y cómo la ve el celular', async () => {
+    const e = r.enlaceNuevo('https://a.org/uno', T0)
+    expect(detalleParaRevisar(e)).toBe('a.org · sin resumen todavía')
+    expect(detalleParaRevisar({ ...e, nota: 'mirar\nesto' })).toBe('a.org · mirar esto')
+    expect(detalleParaRevisar({ ...e, nota: 'x', tipo: 'Guía', resumen: 'Cómo se hace.' })).toBe(
+      'Guía · Cómo se hace.',
+    )
+    const visto = { ...e, id: 'v', estado: 'visto' as const }
+    const c = ideasCelular({
+      tipo: 'ok',
+      ideas: [],
+      enlaces: { carpeta: 'Alfa', lista: [e, visto], error: null },
+    })
+    expect(c.ideas).toMatchObject([{ codigo: e.id, de: 'enlace', sitio: 'a.org', titulo: 'a.org/uno' }])
   })
 })

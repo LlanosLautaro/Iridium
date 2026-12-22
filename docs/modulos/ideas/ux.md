@@ -15,7 +15,7 @@
 - **ID-1 —** Como usuario quiero anotar una idea sin salir del proyecto, para no perderla mientras hago otra cosa (T-69).
   - [ ] Escribir en el campo de arriba y Enter (o Anotar) la deja primera en «Ideas», sin evaluar, con la fecha de hoy; el campo queda vacío y con el foco.
   - [ ] Si lo escrito tiene varias líneas (Shift+Enter), la primera es el título y el resto, su nota.
-  - [ ] Si lo escrito es solo una dirección de internet, va a «Enlaces» (ID-4).
+  - [ ] Si lo escrito es una dirección de internet, sola o al empezar (lo que sigue es su nota), va a Enlaces y se ve en «Para revisar» (ID-4).
 - **ID-2 —** Como usuario quiero abrir una idea y escribir en ella, para pensarla con más detalle.
   - [ ] Un clic en su renglón la abre en su lugar; otro clic, Esc o abrir otra la cierra. Una abierta a la vez.
   - [ ] En la nota, Enter guarda lo escrito y cierra la idea, sin cambiar su estado; Ctrl+Enter (o Shift+Enter) baja de renglón (T-83, R-90).
@@ -28,12 +28,13 @@
   - [ ] Aprobada, la IA la ve en su trabajo como pendiente (D-129); al terminarla, la idea pasa a Hechas sola.
   - [ ] Los filtros de arriba (Todo, Para revisar, Sin evaluar, Aprobadas, Rechazadas, Hechas) muestran cuántas hay; «Todo» no muestra las hechas.
 - **ID-4 —** Como usuario quiero guardar un enlace para que la IA lo revise, para sacar ideas de un repo o un artículo sin hacerlo yo.
-  - [ ] Pegado en el campo de arriba queda en «Enlaces» con su nombre (el repo, o el título de la página) y su sitio; si escribí algo además del enlace, va como su descripción.
-  - [ ] Revisar con la IA (en el renglón, el botón de enviar, el mismo que el de las ideas: R-77) lo cita arriba del campo de la conversación de al lado, sin enviar (D-131): al enviar, va «Revisá <enlace>: ¿qué podemos sacar de ahí para <proyecto>?», con la descripción, y después lo que escriba el usuario. Si la IA está trabajando, queda en cola, como cualquier mensaje.
-  - [ ] La IA propone en el chat; lo que el usuario elige, la IA lo anota como idea (con el robot, sin evaluar) y marca el enlace como revisado.
-  - [ ] El tilde del renglón lo marca como revisado a mano. Un enlace revisado pasa a Hechas.
-  - [ ] Un clic en el renglón abre el enlace en el navegador.
-  - [ ] Editar, en su menú (clic derecho), lo abre en su lugar: el título en la primera línea y lo que escribí debajo; Enter guarda y cierra, Ctrl+Enter baja de renglón. Lo que sumó la IA y la vista previa no cambian; sin título, vuelve el del sitio (T-219).
+  - Desde EN-I3 (D-377, D-380) los enlaces viven en la sección Enlaces, no en `trabajo.md`: el detalle, en `modulos/enlaces/ux.md` › EN-8 y EN-W3.
+  - [ ] Pegado en el campo de arriba queda en Enlaces, asignado al proyecto, y se ve en «Para revisar» con su nombre (el repo, o el título de la página) y su sitio; si escribí algo además del enlace, va como su nota. Uno que ya estaba no se repite, y uno del historial avisa «Ya lo tuviste».
+  - [ ] Revisar con la IA (en el renglón, el botón de enviar, el mismo que el de las ideas: R-77) lo cita arriba del campo de la conversación de al lado, sin enviar (D-131): al enviar, va «Revisa <enlace> (está en Enlaces): ¿qué podemos sacar de ahí para <proyecto>?», con cómo cerrarlo y mi nota, y después lo que escriba el usuario. Si la IA está trabajando, queda en cola, como cualquier mensaje.
+  - [ ] La IA propone en el chat; lo que el usuario elige, la IA lo anota como idea (con el robot, sin evaluar) y marca el enlace como absorbido, con los códigos de esas ideas: sale solo de «Para revisar».
+  - [ ] El tilde del renglón (**Ya lo vi**) lo marca visto; sigue a la vista hasta salir de Ideas y no pasa a Hechas.
+  - [ ] Un clic en el renglón abre el enlace en el navegador y lo marca visto.
+  - [ ] Su título, su nota y lo demás se cambian en su ficha: **Ver su ficha en Enlaces**, en el clic derecho (reemplaza a Editar, T-219).
 - **ID-5 —** Como usuario quiero ver las ideas de la IA junto a las mías, para tener un solo lugar con lo que hay por pensar (Q-176).
   - [ ] Las ideas de la IA (los `T-n` que nacen como idea) llevan un robot en lugar de la lamparita (sin el código a la derecha: para el usuario es ruido, Q-183; la fecha sí).
   - [ ] Se aprueban y rechazan igual; su texto se lee al abrirlas, y para cambiarlo está Hablar de esta idea (no se borran: se rechazan).
@@ -48,10 +49,10 @@
 
 ## Flujos
 **ID-9 — Revisar un enlace con la IA**
-1. El usuario pega un enlace en el campo de arriba → queda en «Enlaces».
+1. El usuario pega un enlace en el campo de arriba → queda en Enlaces y se ve en «Para revisar».
 2. Revisar con la IA → queda citado en la conversación de al lado; el usuario suma lo que quiera y envía (o queda en cola) (D-131).
 3. La IA lo lee y propone qué sacar. Si no puede leerlo (pide iniciar sesión, no existe, no hay red), lo dice en el chat y el enlace sigue en «Para revisar».
-4. El usuario elige → la IA anota cada idea elegida (robot, sin evaluar, con el enlace en su origen) y marca el enlace como revisado. Si no elige nada, el usuario lo marca con el tilde.
+4. El usuario elige → la IA anota cada idea elegida (robot, sin evaluar, con la dirección en su texto) y marca el enlace como absorbido. Si no elige nada, el usuario lo marca con el tilde.
 
 **ID-10 — De idea a trabajo**
 1. Sin evaluar → Aprobar → aprobada (verde): en el trabajo de la IA, pendiente.

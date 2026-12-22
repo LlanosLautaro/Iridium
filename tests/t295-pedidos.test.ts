@@ -38,22 +38,20 @@ describe('el formato', () => {
       de: 'pedido',
       pedidoDe: 'Alfa',
       estado: 'sin-evaluar',
-      enlace: null,
     })
     expect(marcaDePedido(i as IdeaVista)).toBe('Pedido de Alfa')
     expect(marcaDePedido({ pedidoDe: null })).toBe('Pedido de otro proyecto')
   })
 
   it('el filtro Pedidos muestra solo los pedidos sin hacer; también cuentan como ideas sin evaluar', () => {
-    const base = { titulo: 't', fecha: null, enlace: null, texto: '', conNota: false }
+    const base = { titulo: 't', fecha: null, texto: '', conNota: false }
     const ideas: IdeaVista[] = [
       { ...base, codigo: 'T-1', de: 'pedido', pedidoDe: 'Alfa', estado: 'sin-evaluar' },
       { ...base, codigo: 'T-2', de: 'pedido', pedidoDe: 'Beta', estado: 'hecha' },
       { ...base, codigo: 'T-3', de: 'usuario', estado: 'sin-evaluar' },
-      { ...base, codigo: 'T-5', de: 'enlace', enlace: 'https://a.b', estado: 'sin-evaluar' },
     ]
     expect(ideas.filter((i) => entraEnFiltro(i, 'pedidos')).map((i) => i.codigo)).toEqual(['T-1'])
-    expect(contarPorFiltro(ideas)).toMatchObject({ pedidos: 1, 'sin-evaluar': 2, todo: 3, hechas: 1 })
+    expect(contarPorFiltro(ideas)).toMatchObject({ pedidos: 1, 'sin-evaluar': 2, todo: 2, hechas: 1 })
   })
 
   it('al anotarlo, `De:` va en la línea de datos, sin romperla', () => {

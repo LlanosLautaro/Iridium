@@ -128,12 +128,13 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     )
     await expect.poll(trabajo).toMatch(/## T-6 — Atajos para los filtros\nEstado: nueva · Idea: usuario/)
 
-    // Un enlace va a «Enlaces», con su nombre y su sitio; el tilde lo marca revisado y pasa a Hechas.
+    // Un enlace va a Enlaces y se ve en «Para revisar» (EN-8), sin un T-n; el tilde lo marca visto y no pasa a Hechas.
     await campo.fill('https://github.com/tldraw/tldraw\nCómo arma las flechas')
     await campo.press('Enter')
-    const revisar = ideas.locator('section[aria-label="Enlaces"]')
+    const revisar = ideas.locator('section[aria-label="Para revisar"]')
     await expect(revisar.locator('.idp-item')).toContainText('tldraw/tldraw')
     await expect(revisar.locator('.idp-item')).toContainText('github.com · Cómo arma las flechas')
+    expect(await trabajo()).not.toContain('tldraw')
     // Enviar a la conversación (ID-I2, Q-182, R-77): el pedido de revisarlo queda citado arriba del campo de la conversación, sin enviar; tocarlo otra vez
     // no lo repite. Al enviar, sale como cita con lo escrito, y la cita se va.
     const mensaje = win.getByRole('textbox', { name: 'Mensaje para la IA' })
@@ -142,7 +143,7 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     await revisar.getByRole('button', { name: 'Enviar a la conversación' }).click()
     await revisar.getByRole('button', { name: 'Enviar a la conversación' }).click()
     await expect(citas).toHaveCount(1)
-    await expect(citas).toContainText('Revisar tldraw/tldraw')
+    await expect(citas).toContainText('Revisar github.com/tldraw/tldraw')
     await expect(citas).not.toContainText('T-7')
     await expect(mensaje).toBeFocused()
     await expect(win.locator('.hilo')).not.toContainText('Revisa https://github.com/tldraw/tldraw')
@@ -150,13 +151,16 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     await mensaje.fill('Me interesan las flechas')
     await mensaje.press('Enter')
     // Q-309: en el hilo, la cita va como una ficha corta; el pedido entero le llega a la IA.
-    await expect(win.locator('.hilo .turno.usuario .ficha.citado')).toContainText('Revisar tldraw/tldraw')
+    await expect(win.locator('.hilo .turno.usuario .ficha.citado')).toContainText(
+      'Revisar github.com/tldraw/tldraw',
+    )
     await expect(win.locator('.hilo')).not.toContainText('Revisa https://github.com/tldraw/tldraw')
     await expect(win.locator('.hilo')).toContainText('Me interesan las flechas')
     await expect(citas).toHaveCount(0)
-    await revisar.getByRole('button', { name: 'Marcar como revisado' }).click()
-    await expect(revisar).toHaveCount(0)
-    await expect(filtros.getByRole('button', { name: 'Hechas 1' })).toBeVisible()
+    await revisar.getByRole('button', { name: 'Ya lo vi' }).click()
+    await expect(filtros.getByRole('button', { name: 'Para revisar 0' })).toBeVisible()
+    await expect(revisar.getByRole('button', { name: 'Volver a por ver' })).toHaveCount(1)
+    await expect(filtros.getByRole('button', { name: 'Hechas 0' })).toBeVisible()
 
     // Abrir una idea: la primera línea es el título; lo que va debajo es su nota, y se guarda solo.
     await fila('Un sonido cuando la IA termina').getByRole('button').first().click()
@@ -316,15 +320,6 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     await expect(fila('Un sonido cuando la IA termina')).toHaveCount(0)
     await expect.poll(trabajo).not.toContain('## T-1 —')
     await expect.poll(notaT1).toBe('')
-    // Un enlace se borra desde el clic derecho, con la confirmación en el mismo cuadro.
-    await filtros.getByRole('button', { name: /^Hechas/ }).click()
-    await fila('tldraw/tldraw').getByRole('button').first().click({ button: 'right' })
-    await win.getByRole('menu').getByRole('menuitem', { name: 'Borrar' }).click()
-    await expect(cuadro).toContainText('¿Borrar este enlace?')
-    await win.screenshot({ path: 'test-results/id3-borrar-enlace.png' })
-    await cuadro.getByRole('button', { name: 'Sí, borrar' }).click()
-    await expect(fila('tldraw/tldraw')).toHaveCount(0)
-    await expect.poll(trabajo).not.toContain('tldraw')
   } finally {
     await app.close()
   }

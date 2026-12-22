@@ -12,7 +12,7 @@ import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from 
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
 import type { CambioEnlace, EstadoEnlace, ListaEnlaces, ProyectoDeEnlace, ResultadoAnotar } from './enlaces'
-import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
+import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoAnotarIdea, ResultadoIdea } from './ideas'
 import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
 import type { Changelog } from './novedades'
@@ -1853,12 +1853,10 @@ export const CANALES = {
   estadoIdea: 'proyecto:estado-idea',
   notaIdea: 'proyecto:nota-idea',
   guardarIdea: 'proyecto:guardar-idea',
-  editarEnlace: 'proyecto:editar-enlace',
   pegarImagenIdea: 'proyecto:pegar-imagen-idea',
   vistaDeEnlaceIdea: 'proyecto:vista-enlace-idea',
   vistaDeSitio: 'pendientes:vista-de-sitio',
   baseMaquetas: 'pendientes:base-maquetas',
-  vistaDeEnlaceAnotado: 'proyecto:vista-enlace-anotado',
   imagenDelPortapapeles: 'portapapeles:imagen',
   borrarIdea: 'proyecto:borrar-idea',
   moverIdea: 'proyecto:mover-idea',
@@ -2376,21 +2374,19 @@ export interface ApiIridium {
    * Lo mismo vale para los canales de Ideas que siguen.
    */
   ideasProyecto(ruta: string): Promise<IdeasDeProyecto>
-  /** Anota lo escrito en el campo de arriba (ID-1, ID-4): una idea con su nota, o un enlace para revisar. */
+  /** Anota lo escrito en el campo de arriba (ID-1, ID-4): una idea con su nota, o un enlace, que va a Enlaces (EN-8). */
   /** Con las imágenes pegadas en el campo (R-87), que van al final de la nota. */
   anotarIdea(
     ruta: string,
     escrito: string,
     imagenes?: { mime: string; base64: string }[],
-  ): Promise<ResultadoIdea>
-  /** Aprobar (`pendiente`), rechazar (`descartado`), volver a sin evaluar (`nueva`) o marcar revisado (`hecho`). */
+  ): Promise<ResultadoAnotarIdea>
+  /** Aprobar (`pendiente`), rechazar (`descartado`) o volver a sin evaluar (`nueva`). */
   estadoIdea(ruta: string, codigo: string, estado: EstadoDesdeIdeas): Promise<ResultadoIdea>
   /** La nota de una idea del usuario, sin el título (`docs/ideas/T-n.md`). */
   notaIdea(ruta: string, codigo: string): Promise<NotaIdea>
   /** Guarda una idea abierta: la primera línea es el título y el resto, la nota (ID-2). */
   guardarIdea(ruta: string, codigo: string, escrito: string): Promise<ResultadoIdea>
-  /** Edita un enlace para revisar: su título y lo que se escribió sobre él; la vista previa queda (T-219). */
-  editarEnlace(ruta: string, codigo: string, titulo: string, descripcion: string): Promise<ResultadoIdea>
   /** Una imagen pegada en una idea abierta: `docs/ideas/T-n/AAAA-MM-DD-n.<ext>` (ID-2). */
   pegarImagenIdea(ruta: string, codigo: string, mime: string, base64: string): Promise<ImagenPegada>
   /**
@@ -2398,18 +2394,13 @@ export interface ApiIridium {
    * imagen, y guarda la imagen en `docs/ideas/T-n/`. Sin vista previa, `nada` (no escribe nada).
    */
   vistaDeEnlaceIdea(ruta: string, codigo: string, url: string): Promise<VistaDeEnlace>
-  /**
-   * La vista previa de un enlace para revisar recién anotado (T-215): la baja y la guarda en su nota, para su renglón.
-   * Una vez; sin vista previa, `nada`.
-   */
-  vistaDeEnlaceAnotado(ruta: string, codigo: string): Promise<VistaDeEnlace>
   /** La vista previa de un sitio citado en una pregunta (T-222): bajada una vez y guardada en los datos de Iridium. */
   vistaDeSitio(url: string): Promise<VistaDeSitio>
   /** La base `maqueta://<id>/` de las maquetas de un proyecto, para mostrar las que cita una pregunta (T-222). */
   baseMaquetas(ruta: string): Promise<string>
   /** La imagen del portapapeles de Windows, para cuando el pegado no la trae a la ventana (Q-189). Solo lee. */
   imagenDelPortapapeles(): Promise<ImagenDelPortapapeles>
-  /** Borra una idea del usuario o un enlace, con su nota y sus imágenes (ID-8). */
+  /** Borra una idea del usuario o un pedido, con su nota y sus imágenes (ID-8). */
   borrarIdea(ruta: string, codigo: string): Promise<ResultadoIdea>
   /**
    * Mover a un proyecto (ID-7): la idea pasa de `desde` (las sueltas) a `hacia`, un proyecto con framework, sin

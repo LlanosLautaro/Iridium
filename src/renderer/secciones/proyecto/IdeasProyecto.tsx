@@ -1,6 +1,6 @@
 // Ideas de un proyecto (frente Ideas, D-128 a D-130; `modulos/ideas/ux.md` › W-10; la maqueta
-// `docs/diseno/pantallas/ideas-proyecto-c.html`): las ideas y los enlaces para revisar, que son `T-n` de `trabajo.md`
-// con `Idea:`. Arriba se anota; cada idea se abre en su lugar (la Fila que se abre, PZ-13) y se aprueba o se rechaza.
+// `docs/diseno/pantallas/ideas-proyecto-c.html`): las ideas, que son `T-n` de `trabajo.md` con `Idea:`, y arriba los
+// enlaces para revisar, que viven en Enlaces (`ParaRevisar`, D-377). Arriba se anota; cada idea se abre en su lugar (la Fila que se abre, PZ-13) y se aprueba o se rechaza.
 // Lo que no se pudo guardar no se pierde: queda escrito y copiado, con el Recuadro de error arriba (ID-11).
 // Revisar con la IA y Hablar de esta idea quedan citados en la conversación de al lado, sin enviar (ID-4, ID-6, Q-182);
 // en cada renglón, con el botón de enviar (R-75, R-77). La nota de una idea abierta es una hoja como la del bloc, con
@@ -19,14 +19,13 @@ import {
   useRef,
   useState,
 } from 'react'
+import type { Enlace } from '../../../compartido/enlaces'
 import { diaCorto } from '../../../compartido/fechas'
 import {
   bloquesDeIdea,
   citaHablar,
-  citaRevisar,
   contarPorFiltro,
   type EstadoDesdeIdeas,
-  edicionDeEnlace,
   entraEnFiltro,
   escritoDeIdea,
   evaluacionDe,
@@ -34,22 +33,21 @@ import {
   type FiltroIdeas,
   type IdeasDeProyecto,
   type IdeaVista,
-  LINEA_DE_LA_IA,
   marcaDePedido,
-  partesDeEnlace,
   recomendacionDe,
   sinRecomendacion,
-  tituloDeEnlace,
 } from '../../../compartido/ideas'
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
-import { tarjetaDe, usarEstado } from '../../estado'
+import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { base64De, imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
 import { MenuContextual, type Punto, puntoDelMenu } from '../../ui/MenuContextual'
+import { AvisoVuelve } from '../enlaces/AvisoVuelve'
 import { useDocsCambian } from './enlaces'
 import { NotaDeIdea } from './NotaDeIdea'
+import { cuantosPorVer, enlacesALaVista, ParaRevisar, VerEnEnlaces } from './ParaRevisar'
 
 const NOMBRES: Record<FiltroIdeas, string> = {
   todo: 'Todo',
@@ -64,7 +62,7 @@ const NOMBRES: Record<FiltroIdeas, string> = {
 /** Lo que dice un filtro sin nada (W-10 › Un filtro sin nada). */
 const SIN_NADA: Record<FiltroIdeas, string> = {
   todo: 'No hay nada por pensar: lo demás está en Hechas.',
-  'para-revisar': 'No hay enlaces para revisar.',
+  'para-revisar': 'No hay enlaces por ver.',
   pedidos: 'No hay pedidos de otros proyectos.',
   'sin-evaluar': 'No hay ideas sin evaluar.',
   aprobadas: 'No hay ideas aprobadas.',
@@ -102,36 +100,14 @@ interface Pegada {
 /** Lo que espera para guardarse de una idea abierta (`guardarLuego`). */
 const claveGuardar = (ruta: string, codigo: string) => `idea|${ruta}|${codigo}`
 
-/** El sitio de una dirección, sin `www.`; null si no se entiende. */
-function sitioDe(url: string): string | null {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return null
-  }
-}
-
-/** La primera línea de un texto en Markdown, para el detalle de un enlace: la que escribió quien lo anotó (R-168). */
-function primeraLinea(texto: string): string {
-  const lineas = texto
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-  return lineas.find((l) => !LINEA_DE_LA_IA.test(l)) ?? lineas[0] ?? ''
-}
-
-/** Los enlaces cuya vista previa ya se pidió en esta sesión (R-168): uno anotado antes de T-215 la trae una sola vez. */
-const vistasPedidas = new Set<string>()
-
 /** Lo que recomienda la IA en una idea evaluada (D-383), en el renglón: la estrella de una opción recomendada. */
 function SenalRecomendada({ idea }: { idea: IdeaVista }) {
   const r = recomendacionDe(idea)
   if (!r) return null
-  const si = r.que === 'aprobar'
   return (
     <span className="senal recomendada" title={`La IA recomienda ${r.que}: ${r.porque}`}>
       <Icono nombre="estrella" />
-      {idea.de === 'enlace' ? (si ? 'Conviene revisarlo' : 'Conviene dejarlo') : `Conviene ${r.que}`}
+      {`Conviene ${r.que}`}
     </span>
   )
 }
@@ -156,7 +132,6 @@ function DichoDeLaIa({ idea }: { idea: IdeaVista }) {
 }
 
 function Senal({ idea }: { idea: IdeaVista }) {
-  if (idea.de === 'enlace') return idea.estado === 'hecha' ? <span className="senal">Revisado</span> : null
   if (idea.estado === 'aprobada') return <span className="senal verde">Aprobada</span>
   if (idea.estado === 'rechazada') return <span className="senal rojo">Rechazada</span>
   if (idea.estado === 'hecha') return <span className="senal">Hecha</span>
@@ -164,15 +139,6 @@ function Senal({ idea }: { idea: IdeaVista }) {
 }
 
 function IconoIdea({ idea }: { idea: IdeaVista }) {
-  // Un enlace con vista previa (T-215) lleva la imagen del sitio en lugar del ícono.
-  if (idea.de === 'enlace' && idea.vista?.imagen)
-    return <img className="idp-miniatura" src={idea.vista.imagen} alt="" draggable={false} />
-  if (idea.de === 'enlace')
-    return (
-      <span className="icono-fila">
-        <Icono nombre="abrir" />
-      </span>
-    )
   if (idea.de === 'pedido')
     return (
       <span className="icono-fila" role="img" aria-label={marcaDePedido(idea)} title={marcaDePedido(idea)}>
@@ -217,6 +183,24 @@ export function IdeasProyecto({
   /** La idea o el enlace que pide confirmar Borrar (ID-8). */
   const [borrando, setBorrando] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ codigo: string; en: Punto } | null>(null)
+  /** Los enlaces que dejaron de estar por ver mientras se miraba Ideas: siguen a la vista hasta salir (EN-8). */
+  const [quedan, setQuedan] = useState<ReadonlySet<string>>(() => new Set())
+  const quedar = useCallback((id: string) => setQuedan((q) => new Set(q).add(id)), [])
+  /** El enlace pegado que ya estaba, y el que está en el historial y avisa (EN-2). */
+  const [yaEstaba, setYaEstaba] = useState<string | null>(null)
+  const [vuelve, setVuelve] = useState<Enlace | null>(null)
+  // Salir de Ideas no la desmonta: en un proyecto las secciones quedan montadas y escondidas (T-283).
+  const aLaVista = usarEstado((s) =>
+    inicio
+      ? s.seccion === 'ideas'
+      : s.seccion === 'proyecto' && s.proyectoAbierto === ruta && vistaDe(s.vistas, ruta).seccion === 'ideas',
+  )
+  useEffect(() => {
+    if (aLaVista) return
+    setQuedan(new Set())
+    setYaEstaba(null)
+    setVuelve(null)
+  }, [aLaVista])
   const nombre = usarEstado((s) =>
     inicio ? 'mis proyectos' : (tarjetaDe(s.lista, ruta)?.nombre ?? 'este proyecto'),
   )
@@ -257,25 +241,12 @@ export function IdeasProyecto({
   }, [leer])
   // La IA cambia `trabajo.md` seguido: la lista se relee sola; lo que se está escribiendo es de la pantalla y no se toca.
   useDocsCambian(ruta, leer)
-
-  // Un enlace anotado antes de la vista previa (T-215) no la tenía: se pide la primera vez que se ve, en segundo plano,
-  // y queda guardada con el enlace (R-168). Si el sitio no la da, no se vuelve a pedir hasta reabrir Iridium.
-  useEffect(() => {
-    if (datos?.tipo !== 'ok') return
-    for (const i of datos.ideas) {
-      if (i.de !== 'enlace' || !i.enlace || i.vista) continue
-      const clave = `${ruta}|${i.codigo}`
-      if (vistasPedidas.has(clave)) continue
-      vistasPedidas.add(clave)
-      void window.iridium.vistaDeEnlaceAnotado(ruta, i.codigo).then(
-        (v) => v.tipo === 'ok' && void leer(),
-        () => undefined,
-      )
-    }
-  }, [datos, ruta, leer])
+  // Los enlaces por ver son de Enlaces (EN-8): cambian con su título, la IA o la sección Enlaces.
+  useEffect(() => window.iridium.alCambiarEnlaces(() => void leer()), [leer])
 
   const ideas = datos?.tipo === 'ok' ? datos.ideas : []
   const ideaAbierta = ideas.find((i) => i.codigo === abierta) ?? null
+  const enlaces = datos?.tipo === 'ok' ? datos.enlaces : undefined
 
   // Si la idea abierta ya no está (la IA la sacó), se cierra.
   useEffect(() => {
@@ -301,34 +272,8 @@ export function IdeasProyecto({
     [ruta],
   )
 
-  // Un enlace abierto para editar (T-219): la primera línea es el título y el resto, lo que se escribió sobre él.
-  const guardarEnlace = useCallback(
-    async (idea: IdeaVista, t: string) => {
-      if (t === guardado.current) return true
-      const { titulo, descripcion } = edicionDeEnlace(idea, t)
-      const r = await window.iridium.editarEnlace(ruta, idea.codigo, titulo, descripcion)
-      if (r.tipo === 'ok') {
-        guardado.current = t
-        setFallo(null)
-        return true
-      }
-      const copiado = await navigator.clipboard.writeText(t).then(
-        () => true,
-        () => false,
-      )
-      setFallo({ titulo: 'No se pudo guardar el enlace', mensaje: r.mensaje, copiado })
-      return false
-    },
-    [ruta],
-  )
-
   /** Cierra la idea abierta guardando ya lo que esperaba; con la primera línea vacía, no se cierra. */
   const cerrar = useCallback(async () => {
-    if (abierta && texto !== null && ideaAbierta?.de === 'enlace') {
-      noGuardar(claveGuardar(ruta, abierta))
-      if (!(await guardarEnlace(ideaAbierta, texto))) return false
-      void leer()
-    }
     if (abierta && texto !== null && ideaAbierta?.de === 'usuario') {
       noGuardar(claveGuardar(ruta, abierta))
       if (!texto.split(/\r?\n/)[0]?.trim()) {
@@ -343,31 +288,9 @@ export function IdeasProyecto({
     setBorrando(null)
     guardado.current = null
     return true
-  }, [ruta, abierta, texto, ideaAbierta, guardar, guardarEnlace, leer])
-
-  // Un clic fuera del enlace que se edita lo guarda y lo cierra (R-181), como Enter. Su renglón, su cuerpo y los menús
-  // o cuadros que se abren desde él no cuentan como fuera.
-  const cerrarRef = useRef(cerrar)
-  cerrarRef.current = cerrar
-  const enlaceAbierto = ideaAbierta?.de === 'enlace' ? ideaAbierta.codigo : null
-  useEffect(() => {
-    if (!enlaceAbierto) return
-    const alClic = (e: globalThis.MouseEvent) => {
-      const el = e.target instanceof Element ? e.target : null
-      if (!el?.isConnected) return
-      const propio = el.closest(`[data-codigo="${enlaceAbierto}"], [data-cuerpo="${enlaceAbierto}"]`)
-      if (propio || el.closest('.menu, .velo, [role="menu"], [role="dialog"]')) return
-      void cerrarRef.current()
-    }
-    document.addEventListener('mousedown', alClic)
-    return () => document.removeEventListener('mousedown', alClic)
-  }, [enlaceAbierto])
+  }, [ruta, abierta, texto, ideaAbierta, guardar])
 
   const abrir = async (idea: IdeaVista) => {
-    if (idea.de === 'enlace') {
-      if (idea.enlace) window.open(idea.enlace)
-      return
-    }
     if (abierta === idea.codigo) {
       await cerrar()
       return
@@ -389,30 +312,14 @@ export function IdeasProyecto({
     setTexto(t)
   }
 
-  // Editar un enlace (T-219): se despliega su renglón con el título y lo que se escribió; un clic sigue abriéndolo.
-  const editar = async (idea: IdeaVista) => {
-    if (abierta === idea.codigo) return
-    if (!(await cerrar())) return
-    const t = [tituloDeEnlace(idea), partesDeEnlace(idea.texto).escrito].filter(Boolean).join('\n')
-    guardado.current = t
-    setLeida(null)
-    setTexto(t)
-    setAbierta(idea.codigo)
-  }
-
   const escribir = (t: string) => {
     setTexto(t)
     const codigo = abierta
-    if (ideaAbierta?.de === 'enlace') {
-      const idea = ideaAbierta
-      guardarLuego(claveGuardar(ruta, idea.codigo), () => void guardarEnlace(idea, t))
-      return
-    }
     if (!codigo || !t.split(/\r?\n/)[0]?.trim()) return
     guardarLuego(claveGuardar(ruta, codigo), () => void guardar(codigo, t))
   }
 
-  // Borrar (ID-8): solo las del usuario y los enlaces, después de confirmar. Lo que esperaba guardarse ya no se guarda.
+  // Borrar (ID-8): solo las del usuario y los pedidos, después de confirmar. Lo que esperaba guardarse ya no se guarda.
   const borrar = async (i: IdeaVista) => {
     setBorrando(null)
     if (abierta === i.codigo) {
@@ -438,13 +345,6 @@ export function IdeasProyecto({
   // El mismo botón otra vez la vuelve a sin evaluar (ID-3).
   const aprobar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'aprobada' ? 'nueva' : 'pendiente')
   const rechazar = (i: IdeaVista) => cambiarEstado(i, i.estado === 'rechazada' ? 'nueva' : 'descartado')
-  const revisado = (i: IdeaVista) => cambiarEstado(i, i.estado === 'hecha' ? 'nueva' : 'hecho')
-
-  // Revisar con la IA (ID-9, Q-182): el pedido queda citado arriba del campo de la conversación de al lado; sale con
-  // lo que escriba el usuario, o solo.
-  const revisarConIa = (i: IdeaVista) => {
-    if (i.enlace) citar(ruta, citaRevisar(i, nombre))
-  }
 
   // Hablar de esta idea (ID-6, Q-182): queda citada en la conversación, sin enviar. Lo que esperaba guardarse se
   // guarda antes, para que la IA lea la nota como está.
@@ -503,12 +403,25 @@ export function IdeasProyecto({
     setFallo(null)
     setEscrito('')
     setPegadas([])
-    // Un enlace para revisar trae su vista previa (T-215) después de anotarlo: llega sola a su renglón, o no llega.
-    vistasPedidas.add(`${en}|${r.codigo}`)
-    void window.iridium.vistaDeEnlaceAnotado(en, r.codigo).then(
-      (v) => v.tipo === 'ok' && en === ruta && void leer(),
-      () => undefined,
-    )
+    setVuelve(null)
+    setYaEstaba(null)
+    // Un enlace va a Enlaces (EN-8): nuevo o ya anotado, queda a la vista; uno del historial avisa (EN-2).
+    if (r.tipo === 'enlace') {
+      const { tipo, enlace } = r.resultado
+      if (tipo === 'historial') setVuelve(enlace)
+      else {
+        quedar(enlace.id)
+        if (tipo === 'ya-estaba') setYaEstaba(enlace.id)
+      }
+      setHecho(
+        en !== ruta && tipo !== 'historial'
+          ? { texto: `Anotado en ${tarjetaDe(lista, en)?.nombre ?? 'el proyecto'}`, ruta: en }
+          : null,
+      )
+      if (filtro !== 'todo' && filtro !== 'para-revisar') setFiltro('todo')
+      await leer()
+      return
+    }
     // Anotada en otro proyecto (ID-7): no está en esta lista; se avisa con Ver.
     if (en !== ruta) {
       setHecho({ texto: `Anotada en ${tarjetaDe(lista, en)?.nombre ?? 'el proyecto'}`, ruta: en })
@@ -611,7 +524,7 @@ export function IdeasProyecto({
       </>
     )
 
-  const cuentas = contarPorFiltro(ideas)
+  const cuentas = contarPorFiltro(ideas, cuantosPorVer(enlaces))
   // «Pedidos» (D-374) aparece solo cuando hay alguno: en la mayoría de los proyectos no llega ninguno. Si se va el
   // último (movido, hecho), se vuelve a Todo.
   const elegido: FiltroIdeas = filtro === 'pedidos' && cuentas.pedidos === 0 ? 'todo' : filtro
@@ -621,10 +534,8 @@ export function IdeasProyecto({
     n: cuentas[f],
   }))
   const visibles = ideas.filter((i) => entraEnFiltro(i, elegido))
-  const grupos = [
-    { titulo: 'Enlaces', ideas: visibles.filter((i) => i.de === 'enlace') },
-    { titulo: 'Ideas', ideas: visibles.filter((i) => i.de !== 'enlace') },
-  ].filter((g) => g.ideas.length > 0)
+  const enlacesVisibles =
+    elegido === 'todo' || elegido === 'para-revisar' ? enlacesALaVista(enlaces, quedan) : []
   const hoy = new Date()
   const ideaDelMenu = menu ? ideas.find((i) => i.codigo === menu.codigo) : undefined
   const ideaBorrando = borrando ? ideas.find((i) => i.codigo === borrando) : undefined
@@ -665,38 +576,28 @@ export function IdeasProyecto({
   }
 
   // Enviar a la conversación (R-75, R-77; el ícono de compartir, Q-183): el mismo botón en cada renglón, a la vista al
-  // pasar el mouse. Una idea queda citada como Hablar de esta idea; un enlace, con el pedido de revisarlo. Sale con el
-  // próximo mensaje.
+  // pasar el mouse. Queda citada como Hablar de esta idea y sale con el próximo mensaje.
   const enviar = (idea: IdeaVista) => (
     <button
       type="button"
       className="boton solo-icono chico"
       aria-label="Enviar a la conversación"
       title="La cita en la conversación de al lado: va con tu próximo mensaje"
-      onClick={() => (idea.de === 'enlace' ? revisarConIa(idea) : void hablar(idea))}
+      onClick={() => void hablar(idea)}
     >
       <Icono nombre="compartir" />
     </button>
   )
 
   const fila = (idea: IdeaVista) => {
-    const enlace = idea.de === 'enlace'
-    const sitio = idea.enlace ? sitioDe(idea.enlace) : null
-    // Con vista previa (T-215), el título del sitio y su descripción, si no se escribió una.
-    const vista = enlace ? idea.vista : undefined
-    const detalle = enlace
-      ? [sitio ?? idea.enlace, primeraLinea(idea.texto) || vista?.descripcion].filter(Boolean).join(' · ')
-      : idea.de === 'pedido'
-        ? marcaDePedido(idea)
-        : ''
+    const detalle = idea.de === 'pedido' ? marcaDePedido(idea) : ''
     const clases = [
       'fila',
       'idp-item',
       detalle ? 'con-detalle' : '',
-      vista?.imagen ? 'con-miniatura' : '',
       idea.codigo === abierta ? 'abierta' : '',
-      !enlace && idea.estado === 'aprobada' ? 'idp-aprobada' : '',
-      !enlace && idea.estado === 'rechazada' ? 'idp-rechazada' : '',
+      idea.estado === 'aprobada' ? 'idp-aprobada' : '',
+      idea.estado === 'rechazada' ? 'idp-rechazada' : '',
     ]
       .filter(Boolean)
       .join(' ')
@@ -712,106 +613,22 @@ export function IdeasProyecto({
         <button
           type="button"
           className="idp-abrir"
-          aria-expanded={enlace ? undefined : idea.codigo === abierta}
-          title={enlace ? (idea.enlace ?? undefined) : idea.titulo}
+          aria-expanded={idea.codigo === abierta}
+          title={idea.titulo}
           onClick={() => void abrir(idea)}
           onContextMenu={(e) => alMenu(e, idea)}
         >
           <IconoIdea idea={idea} />
           <span className="principal-fila">
-            <span className="titulo-fila">{enlace ? tituloDeEnlace(idea) : idea.titulo}</span>
+            <span className="titulo-fila">{idea.titulo}</span>
             {detalle && <span className="detalle">{detalle}</span>}
           </span>
-          {!enlace && meta}
+          {meta}
         </button>
-        {!enlace && <span className="acciones">{enviar(idea)}</span>}
-        {enlace && (
-          <>
-            <span className="acciones">
-              {enviar(idea)}
-              <button
-                type="button"
-                className="boton solo-icono chico"
-                aria-label={idea.estado === 'hecha' ? 'Volver a para revisar' : 'Marcar como revisado'}
-                aria-pressed={idea.estado === 'hecha'}
-                title={idea.estado === 'hecha' ? 'Volver a para revisar' : 'Marcar como revisado'}
-                onClick={() => void revisado(idea)}
-              >
-                <Icono nombre="check" />
-              </button>
-            </span>
-            {meta}
-          </>
-        )}
+        <span className="acciones">{enviar(idea)}</span>
       </div>
     )
   }
-
-  // Enter guarda y cierra, como en la nota de una idea (T-83); Ctrl+Enter o Shift+Enter bajan de renglón.
-  const alTeclaEnlace = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return
-    if (e.shiftKey) return
-    e.preventDefault()
-    if (!e.ctrlKey) {
-      void cerrar()
-      return
-    }
-    const c = e.currentTarget
-    c.setRangeText('\n', c.selectionStart, c.selectionEnd, 'end')
-    escribir(c.value)
-  }
-
-  const cuerpoEnlace = (idea: IdeaVista) => (
-    <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`} data-cuerpo={idea.codigo}>
-      <textarea
-        className="texto-doc idp-nota idp-nota-enlace"
-        aria-label={`Enlace ${tituloDeEnlace(idea)}: la primera línea es el título`}
-        placeholder={'El título\nY lo que quieras anotar sobre el enlace'}
-        spellCheck={false}
-        // biome-ignore lint/a11y/noAutofocus: Editar abre el renglón para escribir en él.
-        autoFocus
-        value={texto ?? ''}
-        onChange={(e) => escribir(e.target.value)}
-        onKeyDown={alTeclaEnlace}
-      />
-      <div className="pie-fila">
-        <button
-          type="button"
-          className="boton sin-fondo chico"
-          onClick={() => idea.enlace && window.open(idea.enlace)}
-        >
-          <Icono nombre="abrir" />
-          Abrir en el navegador
-        </button>
-        {idea.estado !== 'hecha' && (
-          <button
-            type="button"
-            className="boton sin-fondo chico"
-            title="La cita en la conversación de al lado, para que escribas sobre ella"
-            onClick={() => revisarConIa(idea)}
-          >
-            <Icono nombre="comentar" />
-            Revisar con la IA
-          </button>
-        )}
-        {sePuedeMover(idea) && (
-          <button
-            type="button"
-            className="boton sin-fondo chico"
-            aria-haspopup="menu"
-            onClick={(e) => setMoviendo({ codigo: idea.codigo, en: puntoDelMenu(e) })}
-          >
-            <Icono nombre="chev" />
-            Mover a un proyecto
-          </button>
-        )}
-        <button type="button" className="boton sin-fondo chico" onClick={() => setBorrando(idea.codigo)}>
-          <Icono nombre="eliminar" />
-          Borrar
-        </button>
-      </div>
-    </div>
-  )
 
   const cuerpo = (idea: IdeaVista) => (
     <div className="cuerpo-fila" key={`${idea.codigo}-cuerpo`} data-cuerpo={idea.codigo}>
@@ -1004,129 +821,112 @@ export function IdeasProyecto({
             </div>
           )}
 
-          {ideas.length === 0 ? (
+          {enlaces?.error && (
+            <div className="recuadro error" role="alert">
+              <Icono nombre="error" />
+              <div className="cuerpo-recuadro">
+                <strong>Algo pasó con los enlaces</strong>
+                <span>{enlaces.error}</span>
+              </div>
+            </div>
+          )}
+
+          {vuelve && (
+            <AvisoVuelve
+              e={vuelve}
+              hoy={hoy}
+              volver={async () => {
+                await window.iridium.estadoEnlace(vuelve.id, 'por-ver')
+                setVuelve(null)
+                await leer()
+              }}
+              dejar={() => setVuelve(null)}
+            />
+          )}
+
+          {enlaces && enlacesVisibles.length > 0 && (
+            <ParaRevisar
+              ruta={ruta}
+              enlaces={enlaces}
+              visibles={enlacesVisibles}
+              nombre={nombre}
+              yaEstaba={yaEstaba}
+              quedar={quedar}
+              alCambiar={() => void leer()}
+              alFallo={(titulo, mensaje) => setFallo({ titulo, mensaje })}
+            />
+          )}
+          {visibles.length > 0 && (
+            <section className="bloque" aria-label="Ideas">
+              <h2 className="bloque-titulo">
+                Ideas <span className="cuenta">{visibles.length}</span>
+              </h2>
+              <div className="filas con-lineas">
+                {visibles.flatMap((i) => (i.codigo === abierta ? [fila(i), cuerpo(i)] : [fila(i)]))}
+              </div>
+            </section>
+          )}
+          {elegido === 'para-revisar' && enlacesVisibles.length === 0 && (
+            <div className="idp-vacio idp-sin-ver">
+              <span>{SIN_NADA['para-revisar']}</span>
+              {enlaces && <VerEnEnlaces enlaces={enlaces} nombre={nombre} />}
+            </div>
+          )}
+          {elegido !== 'para-revisar' && visibles.length === 0 && enlacesVisibles.length === 0 && (
             <p className="idp-vacio">
-              Todavía no hay ideas. Escribe una arriba o pega un enlace para revisar.
+              {ideas.length === 0
+                ? 'Todavía no hay ideas. Escribe una arriba o pega un enlace para revisar.'
+                : SIN_NADA[elegido]}
             </p>
-          ) : grupos.length === 0 ? (
-            <p className="idp-vacio">{SIN_NADA[elegido]}</p>
-          ) : (
-            grupos.map((g) => (
-              <section key={g.titulo} className="bloque" aria-label={g.titulo}>
-                <h2 className="bloque-titulo">
-                  {g.titulo} <span className="cuenta">{g.ideas.length}</span>
-                </h2>
-                <div className="filas con-lineas">
-                  {g.ideas.flatMap((i) =>
-                    i.codigo !== abierta
-                      ? [fila(i)]
-                      : [fila(i), i.de === 'enlace' ? cuerpoEnlace(i) : cuerpo(i)],
-                  )}
-                </div>
-              </section>
-            ))
           )}
         </div>
       </div>
 
       {menu && ideaDelMenu && (
         <MenuContextual en={menu.en} etiqueta={`Idea ${ideaDelMenu.titulo}`} cerrar={() => setMenu(null)}>
-          {ideaDelMenu.de === 'enlace' ? (
-            <>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(null)
-                  if (ideaDelMenu.enlace) window.open(ideaDelMenu.enlace)
-                }}
-              >
-                <Icono nombre="abrir" />
-                Abrir en el navegador
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(null)
-                  void editar(ideaDelMenu)
-                }}
-              >
-                <Icono nombre="ficha" />
-                Editar
-              </button>
-              {ideaDelMenu.estado !== 'hecha' && (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(null)
+                void hablar(ideaDelMenu)
+              }}
+            >
+              <Icono nombre="comentar" />
+              Hablar de esta idea
+            </button>
+            {ideaDelMenu.estado !== 'hecha' && (
+              <>
                 <button
                   type="button"
-                  role="menuitem"
+                  role="menuitemcheckbox"
+                  aria-checked={ideaDelMenu.estado === 'aprobada'}
                   onClick={() => {
                     setMenu(null)
-                    revisarConIa(ideaDelMenu)
+                    void aprobar(ideaDelMenu)
                   }}
                 >
-                  <Icono nombre="comentar" />
-                  Revisar con la IA
+                  <Icono nombre="check" />
+                  {ideaDelMenu.estado === 'aprobada' ? 'Quitar la aprobación' : 'Aprobar'}
                 </button>
-              )}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(null)
-                  void revisado(ideaDelMenu)
-                }}
-              >
-                <Icono nombre="check" />
-                {ideaDelMenu.estado === 'hecha' ? 'Volver a para revisar' : 'Marcar como revisado'}
-              </button>
-              {moverDelMenu}
-              {borrarDelMenu}
-            </>
-          ) : (
-            <>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenu(null)
-                  void hablar(ideaDelMenu)
-                }}
-              >
-                <Icono nombre="comentar" />
-                Hablar de esta idea
-              </button>
-              {ideaDelMenu.estado !== 'hecha' && (
-                <>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={ideaDelMenu.estado === 'aprobada'}
-                    onClick={() => {
-                      setMenu(null)
-                      void aprobar(ideaDelMenu)
-                    }}
-                  >
-                    <Icono nombre="check" />
-                    {ideaDelMenu.estado === 'aprobada' ? 'Quitar la aprobación' : 'Aprobar'}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitemcheckbox"
-                    aria-checked={ideaDelMenu.estado === 'rechazada'}
-                    onClick={() => {
-                      setMenu(null)
-                      void rechazar(ideaDelMenu)
-                    }}
-                  >
-                    <Icono nombre="x" />
-                    {ideaDelMenu.estado === 'rechazada' ? 'Quitar el rechazo' : 'Rechazar'}
-                  </button>
-                </>
-              )}
-              {moverDelMenu}
-              {sePuedeBorrar(ideaDelMenu) && borrarDelMenu}
-            </>
-          )}
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={ideaDelMenu.estado === 'rechazada'}
+                  onClick={() => {
+                    setMenu(null)
+                    void rechazar(ideaDelMenu)
+                  }}
+                >
+                  <Icono nombre="x" />
+                  {ideaDelMenu.estado === 'rechazada' ? 'Quitar el rechazo' : 'Rechazar'}
+                </button>
+              </>
+            )}
+            {moverDelMenu}
+            {sePuedeBorrar(ideaDelMenu) && borrarDelMenu}
+          </>
         </MenuContextual>
       )}
       {moviendo && ideaMoviendo && (
@@ -1170,7 +970,6 @@ function CuadroBorrar({
 }) {
   const no = useRef<HTMLButtonElement>(null)
   useEffect(() => no.current?.focus(), [])
-  const enlace = idea.de === 'enlace'
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: el velo solo cierra con un clic afuera del cuadro.
     // biome-ignore lint/a11y/useKeyWithClickEvents: Esc lo atiende el cuadro.
@@ -1186,10 +985,8 @@ function CuadroBorrar({
           cancelar()
         }}
       >
-        <h2 id="borrar-idea-t">{enlace ? '¿Borrar este enlace?' : '¿Borrar esta idea?'}</h2>
-        <p>
-          «{idea.titulo}»{enlace ? '' : ', con su nota y sus imágenes'}. No se puede deshacer.
-        </p>
+        <h2 id="borrar-idea-t">¿Borrar esta idea?</h2>
+        <p>«{idea.titulo}», con su nota y sus imágenes. No se puede deshacer.</p>
         <div className="pie">
           <button ref={no} type="button" className="boton sin-fondo" onClick={cancelar}>
             No

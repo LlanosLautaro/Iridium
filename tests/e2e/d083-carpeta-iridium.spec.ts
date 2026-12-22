@@ -128,6 +128,8 @@ test('las de antes se siguen usando; Mover las lleva a .iridium con su enlace y 
   expect((await readdir(join(iridium, 'Ideas'))).sort()).toEqual([
     '.git',
     'AGENTS.md',
+    // Se crea al abrir Ideas (EN-I3) y va con la carpeta.
+    'enlaces.json',
     'ideas.md',
     'sueltas.md',
   ])

@@ -6,7 +6,7 @@ const [instalador, sieteZip] = process.argv.slice(2)
 repasarInstalador({
   instalador: instalador!,
   sieteZip: sieteZip!,
-  privado: { carpetaProyectos: 'D:\Datos\Mis proyectos', usuario: 'ana', correo: 'ana@ejemplo.com' },
+  privado: { carpetaProyectos: 'D:DatosMis proyectos', usuario: 'ana', correo: 'ana@ejemplo.com' },
   proyectos: ['Alfa Studio'],
 }).then(
   (r) => console.log(JSON.stringify({ ok: true, electron: process.versions.electron, ...r })),

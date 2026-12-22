@@ -16,7 +16,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Enlaces: uno que vuelve | Enlaces | pantallas/enlaces-vuelve.html | — |
 | Enlaces: el historial | Enlaces | pantallas/enlaces-historial.html | — |
 | Enlaces: sin enlaces todavía | Enlaces | pantallas/enlaces-vacia.html | — |
-| Ideas de un proyecto: «Para revisar» con los enlaces de Enlaces | Enlaces | pantallas/ideas-proyecto-enlaces.html | — |
+| Ideas de un proyecto: «Para revisar» con los enlaces de Enlaces | Enlaces | pantallas/ideas-proyecto-enlaces.html | 2026-12-22 14:40 |
 | Skills › Framework | Skills y Biblioteca | pantallas/skills.html | 2026-11-18 15:21 |
 | Detalle de una skill | Skills y Biblioteca | pantallas/skill.html | 2026-11-18 15:21 |
 | Novedades en Skills › Framework | Skills y Biblioteca | pantallas/novedades-skills.html | 2026-11-26 19:20 |

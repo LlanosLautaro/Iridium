@@ -23,7 +23,8 @@ import type {
 } from '../../compartido/celular'
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
-import { type IdeasDeProyecto, nombreDeEnlace } from '../../compartido/ideas'
+import { partesDe, tituloDe } from '../../compartido/enlaces'
+import type { IdeasDeProyecto } from '../../compartido/ideas'
 import {
   type ConversacionAnterior,
   type ConversacionLeida,
@@ -450,8 +451,20 @@ export function ideasCelular(r: IdeasDeProyecto): IdeasCelular {
     de: i.de === 'pedido' ? 'IA' : i.de,
     estado: i.estado,
     fecha: i.fecha,
-    sitio: i.enlace ? nombreDeEnlace(i.enlace).sitio : null,
+    sitio: null,
   }))
+  // Los enlaces por ver viven en Enlaces (D-377): van con las ideas, por su fecha, como «para revisar».
+  for (const e of r.enlaces?.lista ?? [])
+    if (e.estado === 'por-ver')
+      ideas.push({
+        codigo: e.id,
+        titulo: tituloDe(e),
+        de: 'enlace',
+        estado: 'sin-evaluar',
+        fecha: e.anotado.slice(0, 10),
+        sitio: partesDe(e.url).sitio,
+      })
+  ideas.sort((a, b) => (b.fecha ?? '').localeCompare(a.fecha ?? ''))
   return { ideas, sinFramework: false }
 }
 

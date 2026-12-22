@@ -40,7 +40,7 @@ function lineaDe(i: IdeaCelular): string {
   if (i.estado === 'aprobada') partes.push('aprobada')
   if (i.estado === 'rechazada') partes.push('rechazada')
   if (i.estado === 'hecha') partes.push('hecha')
-  partes.push(i.codigo)
+  if (i.de !== 'enlace') partes.push(i.codigo)
   const d = dia(i.fecha)
   if (d) partes.push(d)
   return partes.join(' · ')
