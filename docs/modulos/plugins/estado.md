@@ -3,7 +3,7 @@
 **Tipo:** sección (el sistema de plugins de cada proyecto)
 **Última actualización:** 2026-12-21
 **Nivel de protección:** hereda P2 (con acceso completo como riesgo aceptado, D-262; código de terceros lo subiría)
-**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `.iridium/plugins/enlaces/` · `tests/plugin-enlaces.test.ts` · `tests/e2e/t283-enlaces.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts`
+**Toca:** `src/main/plugins/` · `src/main/app/plugins.ts` · `src/main/infra/plugins.ts` · `src/compartido/plugins.ts` · `src/compartido/plugins-piezas.ts` · `src/main/core/control/plugins.ts` · `src/renderer/secciones/proyecto/plugins.ts` · `src/preload/plugin.ts` · `src/renderer/marco/ajustes/PluginsProyecto.tsx` · `src/renderer/secciones/proyecto/PanelPlugin.tsx` · `.iridium/plugins/pruebas/` · `tests/plugins.test.ts` · `tests/plugins-codigo.test.ts` · `tests/e2e/pg-calidad.spec.ts` · `tests/e2e/t283-portapapeles.spec.ts` · `tests/plugins-fondo.test.ts` · `tests/e2e/pg4-fondo.spec.ts` · `tests/muestras/plugin-sistema.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -95,6 +95,9 @@
 **Rendimiento.** `pg-calidad.spec.ts` › cinco despiertos: cada plugin despierto ocupa unos 110 MB (lo que estimó S-11); con cuatro, Iridium pasa de unos 690 MB a 1.030 MB. Al abrir el quinto se duerme el más quieto (el que dejó de verse primero), y volver a uno dormido lo despierta con lo suyo. Se queda el tope de cuatro.
 
 **Verificado:** `pnpm typecheck`, `pnpm lint`, `pnpm test` (las de la ventanita de actualizar, T-128, y la de qué falta armar fallan con todo junto y pasan solas, como antes) y las e2e de los plugins (`pg1`, `pg2` y `pg-calidad`: 11/11).
+
+### Enlaces, borrado: ahora es una sección (2026-12-22, T-297)
+- El plugin «Enlaces» se fue con sus datos y sus pruebas (`modulos/enlaces/estado.md` › Log); lo que sigue es su historia. Sus permisos, `portapapeles` y `navegador`, siguen para cualquier plugin y los prueba `t283-portapapeles.spec.ts` con uno de muestra.
 
 ### Enlaces suena al anotar (2026-12-17, T-283)
 - Pedido en el chat: que avise al copiar un enlace con éxito. Elegí el sonido (un «tic» corto de dos notas) en vez del aviso de Iridium: se copia desde el navegador, el sonido no tapa nada y el aviso de Iridium tiene un tope de 3 por minuto. Lo repetido no suena. Prueba: `t283-enlaces.spec.ts` cuenta dos sonidos por dos copias nuevas y ninguno por la repetida.

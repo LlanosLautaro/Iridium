@@ -54,13 +54,12 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; falta apagar el plugin viejo, sola | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | 8. Calidad (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; el plugin viejo, borrado con respaldo; sigue la calidad, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, el plugin viejo de Enlaces, borrado (T-297):** tus 184 enlaces están en la sección Enlaces, con sus resúmenes: los comparé uno por uno antes de borrar. Por si acaso quedó una copia en `Documentos\Respaldos de Iridium`. Falta el repaso de calidad para cerrar el frente, que va solo.
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
-**2026-12-22, la IA que usa la PC en continuo (T-276):** es Skydive, de OpenAI, y solo anda dentro de la app de ChatGPT: Iridium hoy no lo puede usar, e imitarlo con Claude llenaría la conversación en minutos. No cambia el rumbo; donde más serviría es en las pruebas (`research/uso-continuo-de-la-pc.md`). Volver a mirarlo en marzo (T-315) espera en Ideas.
 **2026-12-22, ronda de UX (T-308):** miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).
-**2026-12-22, Enlaces EN-I3 (T-297):** lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -81,5 +80,5 @@
   - [ ] En Enlaces, las filas se entienden sin el sitio repetido debajo
 
 ## Próximo paso
-Apagar y borrar el plugin viejo de Enlaces con sus datos, ya mudados (T-297, va sola); con eso el frente Enlaces pasa a su calidad.
+El repaso de calidad de la sección Enlaces y el cierre de su frente (T-297, va sola).
 **Leer antes:** `modulos/enlaces/estado.md` › Próximo paso.

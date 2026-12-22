@@ -3,7 +3,7 @@
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
 **Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
-**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `.iridium/plugins/enlaces/` · `tools/enlaces.mjs` · `tests/plugin-enlaces.test.ts`
+**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,12 +14,13 @@
 | 4. UX | hecho (Q-539 A, D-382) | `ux.md` |
 | 5. Diseño técnico | hecho (D-379, D-380) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no suma piezas nuevas, solo el ícono de la cadena, que va con EN-I1) | — |
-| 7. Construcción | en curso (EN-I1 probada en Q-542; EN-I2 y EN-I3 hechas y comprobadas por el evaluador; falta apagar el plugin) | este archivo |
-| 8. Calidad | pendiente | este archivo |
+| 7. Construcción | hecho (EN-I1 probada en Q-542; EN-I2 y EN-I3 comprobadas por el evaluador; el plugin viejo, borrado) | este archivo |
+| 8. Calidad | en curso | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-**2026-12-22, EN-I3: Ideas y Enlaces, un solo lugar** (T-297): lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
+**2026-12-22, el plugin viejo, borrado** (T-297): antes comparé los 184 enlaces del plugin con los de la sección: están todos, con sus resúmenes. Se fueron el plugin, sus datos y su herramienta; quedó una copia en `Documentos\Respaldos de Iridium`. La construcción está terminada; sigue la calidad, sola.
+**2026-12-22, EN-I3: Ideas y Enlaces, un solo lugar** (T-297): lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`).
 **2026-12-22, EN-I2: la IA ve los enlaces** (T-297): **Resumir los nuevos** deja citado el pedido en el chat de al lado y la IA escribe cada ficha, sin pisar lo tuyo; la IA de cada proyecto ve solo los suyos y marca los que usó, con a dónde fue. Comprobada por el evaluador, 9 de 10; lo que faltaba, arreglado después con su prueba automática (`evidencia/EN-I2.md`). Tu prueba de EN-I1 (Q-542), toda bien. Sigue EN-I3 (lo pegado en Ideas va a Enlaces), sola.
 **2026-12-22, EN-I1: la sección** (T-297, D-382): Enlaces está en el inicio con Ctrl+6. Con la sección a la vista lo que copiás se anota (con su sonido y el título del sitio); uno que ya estaba se resalta con «Ya estaba»; uno del historial avisa con su porqué y Volver a mirarlo. Cada enlace se abre con su ficha (tipo, temas, proyectos, nota), sus estados y el historial por mes. La primera vez llegan los enlaces del plugin con su aviso y sus etiquetas ordenadas en tipos y temas. Todo en `enlaces.json` de la carpeta Ideas. Otra IA lo comprobó: 14 de 16 (`evidencia/EN-I1.md`); lo tuyo, en Q-542. Sigue EN-I2 (la IA ve los enlaces y Resumir los nuevos), sola.
 **2026-12-22, la UX aprobada (Q-539 A, D-382):** Enlaces va al final de la barra del inicio con Ctrl+6, como en las maquetas. Empieza la construcción, sola, en tres iteraciones: primero la sección con su guardado y la mudanza del plugin (EN-I1).
@@ -41,7 +42,8 @@
   - [x] Probar la sección con tus enlaces de verdad (EN-I1, Q-542)
 - [x] Que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (EN-I2, T-297)
 - [x] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297)
-- [ ] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542, chico, sola)
+- [x] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542)
+- [ ] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -109,6 +111,8 @@
 
   Lo hecho: `app/enlaces.ts` lee y muda (`deIdeas`, `anotarDeIdeas`), `core/enlaces-mudanza.ts` › `mudarIdeas` tiene las reglas y `app/enlaces-de-ideas.ts` lee los `T-n` y los cierra, siempre después de guardar en Enlaces: si algo falla en el medio, se cierran la próxima vez sin repetirse. Corre al abrir Enlaces (todos los proyectos) y al abrir Ideas (el suyo). En la pantalla, `ParaRevisar.tsx`; el aviso «Ya lo tuviste» es el mismo de Enlaces (`AvisoVuelve.tsx`). Se van de Ideas la miniatura (T-215) y Editar un enlace (T-219): los reemplaza la ficha, en el clic derecho › **Ver su ficha en Enlaces**. El framework (SKILL.md › El trabajo) y la guía de la carpeta Ideas dicen que `Idea: enlace` es de antes. Las pruebas encontraron que uno visto seguía en la lista al volver a Ideas; el evaluador, que con texto en el mismo renglón de la dirección quedaba como idea: arreglados (empezar con la dirección es un enlace y lo que sigue, su nota; una frase que la nombra sigue siendo una idea). Uno rechazado antes de la mudanza dice «descartado» con el día de la mudanza: `trabajo.md` no guarda cuándo se rechazó. Pruebas: `tests/enlaces.test.ts`, `tests/id1-ideas.test.ts` y `tests/e2e/en3-ideas.spec.ts`.
 
+- 2026-12-22 — **El plugin viejo, borrado** (T-297). Comparados por su dirección el archivo del plugin y `enlaces.json`: 184 de 184 están (dos eran el mismo enlace, por eso la mudanza contó 183) y ningún resumen se perdió. Respaldo de la lista y los resúmenes en `Documentos\Respaldos de Iridium\plugin-enlaces-2026-12-22-antes-de-borrarlo`. Borrados `.iridium/plugins/enlaces/`, lo guardado en `plugins-datos`, `tools/enlaces.mjs` y `tests/plugin-enlaces.test.ts`; los respaldos diarios de `respaldos-plugins` quedan. La mudanza sigue en el código, por si otra copia todavía tiene el plugin. Los permisos `portapapeles` y `navegador` siguen para cualquier plugin: su prueba con la app abierta usa ahora uno de muestra (`tests/e2e/t283-portapapeles.spec.ts`). Pasan esa, las de Enlaces y las de la vista propia (9 de 9), `pnpm typecheck` y `pnpm lint` (sin errores). En `pnpm test` con todo junto fallaron siete archivos la primera vez y seis la segunda, ninguno de Enlaces ni de plugins; esos seis pasan solos (`q290`, con más tiempo que sus 20 s).
+
 ## Próximo paso
-Apagar y borrar el plugin «Enlaces» y sus datos (va sola): ya probaste la mudanza en Q-542. Antes de borrar, comprobar que sus enlaces están en `enlaces.json`. Después, la calidad y el cierre del frente.
-**Leer antes:** `diseno-tecnico.md` › La mudanza (paso 1); `.iridium/plugins/enlaces/`, `tools/enlaces.mjs` y `tests/plugin-enlaces.test.ts`, que se van.
+El repaso de calidad de la sección Enlaces y el cierre del frente (va sola): cada historia de `ux.md` con su prueba, los errores, el teclado y el lector de pantalla, y la lista con muchos enlaces. Al cerrar, T-297 a `hecho` y sube la versión (D-182).
+**Leer antes:** `ux.md` › las historias; `diseno-tecnico.md`; `../tienda/estado.md` › Calidad, como modelo.

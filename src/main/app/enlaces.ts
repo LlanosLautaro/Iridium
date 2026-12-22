@@ -471,7 +471,7 @@ export function huellaDeProyecto(ruta: string): string {
 
 /**
  * Lo del plugin «Enlaces» en cada proyecto que lo tiene (diseño técnico › La mudanza, paso 1): su lista guardada en los
- * datos de Iridium y los resúmenes de su carpeta. No toca nada: los datos del plugin se borran con él, en EN-I3.
+ * datos de Iridium y los resúmenes de su carpeta. No toca nada. En el proyecto Iridium el plugin ya se borró (T-297): sirve para una copia que todavía lo tenga.
  */
 export async function fuentesDelPlugin(
   rutas: readonly string[],

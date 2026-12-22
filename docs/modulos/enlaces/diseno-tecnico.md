@@ -117,7 +117,7 @@ Corre sola al arrancar la versión con Enlaces, después de leer la lista de pro
    - Cada enlace pasa con su fecha, su visto (`visto` → `visto`; si no, `por-ver`), su nota y su resumen.
    - El proyecto («Alfa · Diseño»): lo de antes del «·» se empareja con la grilla por nombre o carpeta; lo de después es el `detalle`. Si no aparece, queda sin proyecto y la nota suma «Era: Alfa · Diseño». Uno que vino de la propuesta de la IA (`sugerido`) no entra en `deUsuario`; uno elegido por el usuario, sí.
    - Las etiquetas se ordenan con la tabla de abajo.
-   - Los datos del plugin no se tocan: se borran con el plugin, en EN-I3, después de tu prueba.
+   - La mudanza no toca los datos del plugin: se borraron con él el 2026-12-22, después de tu prueba y con respaldo (`estado.md` › Log).
 2. **Los `Idea: enlace` de Ideas:** en el `trabajo.md` de cada proyecto con framework y en `sueltas.md` de la carpeta Ideas.
    - `nueva` o `pendiente` → `por-ver`; `hecho` → `visto`; `descartado` → `descartado`, con su motivo. El título, el de su vista previa (`docs/ideas/T-n.md`) si la tiene; la nota, lo escrito en el `T-n` además del enlace. El proyecto, el de ese `trabajo.md` (los de `sueltas.md`, sin proyecto).
    - Después, con la escritura cuidada de siempre (`cambiarConCuidado`), los que no estaban cerrados pasan a `hecho` con «Hecho el AAAA-MM-DD: pasó a Enlaces.». No se borran: otras ideas los citan en su `Origen:`.
