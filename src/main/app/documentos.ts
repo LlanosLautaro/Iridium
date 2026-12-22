@@ -1,6 +1,6 @@
 // Los documentos de cada proyecto en memoria (lectores de la app anterior, D-026), compartidos por Pendientes, Docs, el Mapa
 // y la conversación: en cada pedido solo se releen los que cambiaron en el disco.
-import { DocumentosProyecto } from './visor'
+import { type DireccionDe, DocumentosProyecto } from './visor'
 
 /** Los documentos en el orden del menú de Docs (W-8): el estado, el perfil, los de los hitos, las decisiones, los
  * scripts y lo demás de `docs/`; después los módulos, la investigación y los de la raíz. Las respuestas no van: se
@@ -25,12 +25,14 @@ export function ordenDeDocumentos(rutas: readonly string[]): string[] {
 export class Documentos {
   private readonly proyectos = new Map<string, DocumentosProyecto>()
 
+  /** `imagenes` da, para un proyecto, cómo muestra la ventana sus imágenes (`infra/imagenes-docs.ts`, R-219). */
+  constructor(private readonly imagenes: (carpeta: string) => DireccionDe = () => () => null) {}
+
   /** Los documentos del proyecto, releídos si algo cambió. */
   async de(ruta: string): Promise<DocumentosProyecto> {
     let d = this.proyectos.get(ruta)
     if (!d) {
-      // Las imágenes de los documentos no se muestran: la ventana no lee el disco.
-      d = new DocumentosProyecto(ruta, () => null)
+      d = new DocumentosProyecto(ruta, this.imagenes(ruta))
       this.proyectos.set(ruta, d)
     }
     await d.cargar()

@@ -42,6 +42,7 @@ import {
 import type { ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
+import { ConFormato } from '../../ui/ConFormato'
 import { guardarLuego, noGuardar } from '../../ui/guardarLuego'
 import { base64De, imagenesDelPegado } from '../../ui/hoja'
 import { Icono } from '../../ui/Icono'
@@ -126,8 +127,16 @@ function DichoDeLaIa({ idea }: { idea: IdeaVista }) {
       </span>
       <div className="cuerpo-recuadro">
         {r && <strong>{r.que === 'aprobar' ? 'Conviene aprobarla' : 'Conviene rechazarla'}</strong>}
-        {r && <span>{r.porque.charAt(0).toUpperCase() + r.porque.slice(1)}</span>}
-        {evaluacion && <span className="idp-evaluacion">{evaluacion}</span>}
+        {r && (
+          <span>
+            <ConFormato texto={r.porque.charAt(0).toUpperCase() + r.porque.slice(1)} />
+          </span>
+        )}
+        {evaluacion && (
+          <span className="idp-evaluacion">
+            <ConFormato texto={evaluacion} />
+          </span>
+        )}
       </div>
     </div>
   )
@@ -173,7 +182,9 @@ function Comentarios({
               <span className="idp-quien">
                 {c.de === 'IA' ? 'La IA' : 'Tú'} · {diaCorto(c.fecha, hoy)}
               </span>
-              <span>{c.texto}</span>
+              <span>
+                <ConFormato texto={c.texto} />
+              </span>
             </li>
           ))}
         </ul>
@@ -688,6 +699,8 @@ export function IdeasProyecto({
 
   const fila = (idea: IdeaVista) => {
     const detalle = idea.de === 'pedido' ? marcaDePedido(idea) : ''
+    // Abierta, una idea del usuario tiene el título en su nota, donde se edita: en el renglón saldría dos veces (T-312).
+    const tituloAbajo = idea.codigo === abierta && idea.de === 'usuario' && texto !== null
     const clases = [
       'fila',
       'idp-item',
@@ -712,13 +725,18 @@ export function IdeasProyecto({
           type="button"
           className="idp-abrir"
           aria-expanded={idea.codigo === abierta}
-          title={idea.titulo}
+          aria-label={tituloAbajo ? `Cerrar la idea ${idea.titulo}` : undefined}
+          title={tituloAbajo ? 'Cerrar la idea' : idea.titulo}
           onClick={() => void abrir(idea)}
           onContextMenu={(e) => alMenu(e, idea)}
         >
           <IconoIdea idea={idea} />
           <span className="principal-fila">
-            <span className="titulo-fila">{idea.titulo}</span>
+            {tituloAbajo ? (
+              <span className="detalle">Tu idea</span>
+            ) : (
+              <span className="titulo-fila">{idea.titulo}</span>
+            )}
             {detalle && <span className="detalle">{detalle}</span>}
           </span>
           {meta}
@@ -748,7 +766,7 @@ export function IdeasProyecto({
         )
       ) : (
         <div className="texto-doc idp-texto-ia">
-          {sinRecomendacion(idea.texto) || 'Sin más texto que el título.'}
+          <ConFormato texto={sinRecomendacion(idea.texto) || 'Sin más texto que el título.'} />
         </div>
       )}
       <DichoDeLaIa idea={idea} />

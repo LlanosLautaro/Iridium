@@ -225,6 +225,7 @@ import { leerTextoMetadatos } from '../infra/escritura'
 import { type Fotos, leerFoto } from '../infra/fotos'
 import { leerCommit, leerDiferencia, leerGit } from '../infra/git'
 import { githubFalso, githubReal, inicializarRepo, publicarRepo } from '../infra/github'
+import { ESQUEMA_IMAGEN_DOC, ImagenesDeDocs } from '../infra/imagenes-docs'
 import type { ArchivoListaRecordada } from '../infra/lista-recordada'
 import type { MandadasTienda } from '../infra/mandadas-tienda'
 import { ESQUEMA_MASCOTA, responderMascota } from '../infra/mascota-protocolo'
@@ -1055,7 +1056,9 @@ export function registrarPuente(s: Servicios): Puente {
     await rename(p, join(prueba, `${Date.now()}-${basename(p)}`))
   }
 
-  const docs = new Documentos()
+  const imagenesDocs = new ImagenesDeDocs()
+  protocol.handle(ESQUEMA_IMAGEN_DOC, (pedido) => imagenesDocs.responder(pedido.url))
+  const docs = new Documentos((carpeta) => imagenesDocs.de(carpeta))
 
   // Hasta dónde se miró Novedades en cada proyecto (T-214); lo que muestra sale del arranque.
   const novedadesProyectos = s.archivoNovedadesProyectos

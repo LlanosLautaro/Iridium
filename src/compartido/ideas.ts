@@ -1,7 +1,7 @@
 // Las ideas de un proyecto con framework viejo (R-8), como las recibe la ventana.
 import type { Cita } from './citas'
 import { type Enlace, partesDe, type ResultadoAnotar, tituloDe } from './enlaces'
-import { type Bloque, escribirNotas, leerNotas } from './notas'
+import { type Bloque, escribirNotas, leerNotas, sinMarcas } from './notas'
 
 /** Una sección de ideas de un proyecto (R-8): `07-construccion.md` › Ideas nuevas o `00-idea.md` › Ideas para después. */
 export interface SeccionIdeasProyecto {
@@ -305,6 +305,26 @@ export function bloquesDeIdea(titulo: string, nota: string): Bloque[] {
     { tipo: 'parrafo', partes: [{ tipo: 'texto', texto: titulo }] },
     ...leerNotas(nota).filter((b) => b.tipo !== 'fecha'),
   ]
+}
+
+const comoTitulo = (t: string) => sinMarcas(t.trim()).replace(/\s+/g, ' ').replace(/[.:]$/, '').toLowerCase()
+
+/**
+ * Si la nota empieza repitiendo el título (T-312), ese renglón aparte, para no mostrarlo dos veces; si no, `repetido`
+ * es ''. No se borra del archivo: `conRepetido` lo vuelve a poner al guardar.
+ */
+export function separarRepetido(titulo: string, nota: string): { repetido: string; resto: string } {
+  const m = /^(?:[ \t]*\r?\n)*([^\r\n]+)((?:\r?\n[ \t]*)*)/.exec(nota)
+  if (!m?.[1] || comoTitulo(titulo) === '' || comoTitulo(m[1]) !== comoTitulo(titulo))
+    return { repetido: '', resto: nota }
+  return { repetido: `${m[1]}${m[2] || '\n\n'}`, resto: nota.slice(m[0].length) }
+}
+
+/** Lo escrito en la hoja con el renglón que no se mostró, en su lugar. */
+export function conRepetido(escrito: string, repetido: string): string {
+  if (!repetido) return escrito
+  const [titulo = '', ...cuerpo] = escrito.split('\n')
+  return escritoDeIdea(bloquesDeIdea(titulo, `${repetido}${cuerpo.join('\n')}`))
 }
 
 /**

@@ -90,7 +90,9 @@ test('Ideas en un proyecto: la lista, anotar, abrir y escribir, aprobar y rechaz
     const filtros = ideas.getByRole('group', { name: 'Filtrar ideas' })
     await expect(filtros.getByRole('button', { name: 'Todo 4' })).toBeVisible()
     await expect(filtros.getByRole('button', { name: 'Aprobadas 1' })).toBeVisible()
-    const fila = (titulo: string) => ideas.locator('.idp-item', { hasText: titulo })
+    // Abierta, una idea del usuario no repite su título en el renglón (T-312): se la encuentra por su nombre.
+    const fila = (titulo: string) =>
+      ideas.locator(`.idp-item:has-text("${titulo}"), .idp-item:has(.idp-abrir[aria-label*="${titulo}"])`)
     await expect(fila('Respaldo en GitHub')).toHaveCount(0)
     await expect(
       fila('El Mapa como una red de pasos').getByRole('img', { name: 'Anotada por la IA' }),
@@ -414,7 +416,9 @@ test('Calidad (paso 8): Shift+Enter, una idea abierta a la vez, pegar con format
       .getByRole('button', { name: 'Ideas' })
       .click()
     const ideas = win.locator('[data-seccion="ideas"]')
-    const fila = (titulo: string) => ideas.locator('.idp-item', { hasText: titulo })
+    // Abierta, una idea del usuario no repite su título en el renglón (T-312): se la encuentra por su nombre.
+    const fila = (titulo: string) =>
+      ideas.locator(`.idp-item:has-text("${titulo}"), .idp-item:has(.idp-abrir[aria-label*="${titulo}"])`)
     const campo = ideas.getByRole('textbox', { name: 'Anotar una idea o un enlace' })
 
     // ID-1: Shift+Enter baja de renglón sin anotar; con Enter, la primera línea es el título y el resto, su nota.
@@ -466,10 +470,12 @@ test('Calidad (paso 8): Shift+Enter, una idea abierta a la vez, pegar con format
     await hoja.locator('p').first().click()
     await win.keyboard.press('End')
     await win.keyboard.type(' al terminar')
-    await expect(fila('Un sonido cuando la IA termina al terminar').locator('.titulo-fila')).toBeVisible()
+    const cambiada = fila('Un sonido cuando la IA termina al terminar')
+    await expect(cambiada).toBeVisible()
     await expect.poll(trabajo).toContain('## T-1 — Un sonido cuando la IA termina al terminar')
     await win.screenshot({ path: 'test-results/id8-calidad-pegar.png' })
     await win.keyboard.press('Escape')
+    await expect(cambiada.locator('.titulo-fila')).toBeVisible()
 
     // ID-4: un clic en el renglón de un enlace lo abre en el navegador (en la prueba, se anota en vez de abrirse).
     await campo.fill('https://github.com/tldraw/tldraw')

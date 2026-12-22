@@ -64,6 +64,7 @@ import { ArchivoEscritos } from './infra/escritos'
 import { Fotos } from './infra/fotos'
 import { githubFalso, githubReal } from './infra/github'
 import { imagenesElectron } from './infra/imagenes'
+import { ESQUEMA_IMAGENES_DOCS } from './infra/imagenes-docs'
 import { type ApiDeInstaladores, apiDeGithub, apiEnCarpeta } from './infra/instaladores-tienda'
 import { ArchivoListaRecordada } from './infra/lista-recordada'
 import { MandadasTienda } from './infra/mandadas-tienda'
@@ -171,6 +172,8 @@ protocol.registerSchemesAsPrivileged([
   ESQUEMA_PLUGINS,
   // Las mascotas (D-352): `mascota://iridium/<id>.svg`, siempre como imagen.
   ESQUEMA_MASCOTAS,
+  // Las imágenes de los documentos de un proyecto en Docs y en el chat (R-219).
+  ESQUEMA_IMAGENES_DOCS,
 ])
 
 if (process.env.IRIDIUM_DATOS) app.setPath('userData', join(carpetaDatos, 'electron'))

@@ -40,6 +40,7 @@ Lo que se sacó de revisar el repo: …
 ### La nota (`docs/ideas/T-n.md`)
 - Solo el cuerpo: el título es el del `T-n`. En la pantalla se ven juntos (la primera línea es el título, ID-2); al guardar, si cambió la primera línea, se cambia el título en `trabajo.md`.
 - El mismo formato que el bloc: párrafos, enlaces `[texto](url)` o la dirección suelta, imágenes `![](T-n/AAAA-MM-DD-n.png)` en su propio párrafo. Se reusa el lector de `compartido/notas.ts`, sin las fechas.
+- Se lee con su formato (T-312): `tramosDe` parte cada renglón y guarda las marcas tal cual, así lo que se ve vuelve al archivo igual. Un primer renglón que repite el título no se muestra y se conserva.
 - Sin nota (nunca se escribió nada debajo del título), no hay archivo.
 - `docs/ideas/` no se lista en Docs (se ve en Ideas) y el control no le aplica la regla de los dibujos: es texto libre del usuario.
 

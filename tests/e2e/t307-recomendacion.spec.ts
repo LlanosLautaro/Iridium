@@ -50,7 +50,9 @@ test('la recomendación de la IA en el renglón y en la idea abierta (T-307)', a
       .getByRole('button', { name: 'Ideas' })
       .click()
     const ideas = win.locator('[data-seccion="ideas"]')
-    const fila = (t: string) => ideas.locator('.idp-item', { hasText: t })
+    // Abierta, una idea del usuario no repite su título en el renglón (T-312): se la encuentra por su nombre.
+    const fila = (t: string) =>
+      ideas.locator(`.idp-item:has-text("${t}"), .idp-item:has(.idp-abrir[aria-label*="${t}"])`)
     await expect(fila('Un sonido')).toContainText('Conviene aprobar')
     await expect(fila('El Mapa')).toContainText('Conviene rechazar')
     await expect(fila('Dictado').locator('.recomendada')).toHaveCount(0)

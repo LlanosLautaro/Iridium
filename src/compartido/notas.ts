@@ -39,7 +39,7 @@ const VISTA = /^>\s?\[([^\]\n]+)\]\(<?(https?:\/\/[^)\s>]+)>?\)\s*$/
 // Un enlace `[texto](url)` o una dirección suelta (sin el punto o la coma que la cierran).
 const ENLACE = /\[([^\]\n]+)\]\(<?(https?:\/\/[^)\s>]+)>?\)|<?(https?:\/\/[^\s<>]*[^\s<>.,;:!?)'"»])>?/g
 
-function partesDe(texto: string): Parte[] {
+export function partesDe(texto: string): Parte[] {
   const partes: Parte[] = []
   let desde = 0
   for (const m of texto.matchAll(ENLACE)) {
@@ -54,6 +54,48 @@ function partesDe(texto: string): Parte[] {
   }
   if (desde < texto.length) partes.push({ tipo: 'texto', texto: texto.slice(desde) })
   return partes
+}
+
+/** Un pedazo de un renglón con su formato (T-312). `abre` y `cierra` son las marcas, tal como están escritas. */
+export type Tramo =
+  | { tipo: 'texto'; texto: string }
+  | {
+      tipo: 'negrita' | 'cursiva' | 'codigo' | 'encabezado'
+      abre: string
+      cierra: string
+      adentro: Tramo[]
+    }
+
+const ENCABEZADO = /^(#{1,6}[ \t]+)(\S.*)$/
+const MARCAS =
+  /(`+)(?!`)([^\n]+?)(?<!`)\1(?!`)|\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*(?!\*)|(?<![\p{L}\p{N}*])\*(?=[^\s*])([^*\n]*[^\s*]|[^\s*])\*(?![\p{L}\p{N}*])/gu
+
+/**
+ * El formato de un renglón: la negrita, la cursiva, el código y los títulos con `#`. Juntando `abre`, lo de adentro y
+ * `cierra` sale el renglón tal cual, así mostrarlo no cambia lo escrito.
+ */
+export function tramosDe(renglon: string): Tramo[] {
+  const titulo = ENCABEZADO.exec(renglon)
+  if (titulo?.[1] && titulo[2])
+    return [{ tipo: 'encabezado', abre: titulo[1], cierra: '', adentro: tramosDe(titulo[2]) }]
+  const tramos: Tramo[] = []
+  let desde = 0
+  for (const m of renglon.matchAll(MARCAS)) {
+    if (m.index > desde) tramos.push({ tipo: 'texto', texto: renglon.slice(desde, m.index) })
+    if (m[1] && m[2])
+      tramos.push({ tipo: 'codigo', abre: m[1], cierra: m[1], adentro: [{ tipo: 'texto', texto: m[2] }] })
+    else if (m[3]) tramos.push({ tipo: 'negrita', abre: '**', cierra: '**', adentro: tramosDe(m[3]) })
+    else if (m[4]) tramos.push({ tipo: 'cursiva', abre: '*', cierra: '*', adentro: tramosDe(m[4]) })
+    desde = m.index + m[0].length
+  }
+  if (desde < renglon.length) tramos.push({ tipo: 'texto', texto: renglon.slice(desde) })
+  return tramos
+}
+
+/** El renglón sin sus marcas, como se lee. */
+export function sinMarcas(renglon: string): string {
+  const leer = (t: Tramo): string => (t.tipo === 'texto' ? t.texto : t.adentro.map(leer).join(''))
+  return tramosDe(renglon).map(leer).join('')
 }
 
 /** Lee `notas.md`: las fechas, los párrafos (las líneas seguidas, unidas con un salto) y las imágenes. */

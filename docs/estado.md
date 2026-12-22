@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
+**2026-12-22, las ideas se leen con su formato (T-312) y las capturas se ven (R-219):** al abrir una idea ya no salen los asteriscos ni el título dos veces; las marcas aparecen solo en el párrafo donde escribes. Y las capturas de un documento, que Iridium nunca mostraba, se ven en Docs y en el chat. Llega con la próxima versión.
 **2026-12-22, comentar una idea (R-218, D-384):** cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
 **2026-12-22, ronda de UX por Enlaces (T-316):** corta, sobre lo nuevo. Con la ventana angosta, el menú «…» de un enlace se cortaba y corría la lista de costado: ahora se abre hacia donde hay lugar, en toda la app. También se lee entero el buscador de Enlaces, y los filtros de Skills quedan en un renglón. Llega con la próxima versión. Siguen esperando en Ideas las guías que faltan (T-311) y que los enlaces muestren su nombre (T-313).
-**2026-12-22, revisión del avance solo:** grabar ideas habladas (T-298) pasó al frente Android en dos pasos; el primero va solo: cómo se pasa a texto en la PC y la pantalla dibujada, para que la apruebes.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -87,5 +87,5 @@
   - [ ] Después de que la IA trabaje en el proyecto, su respuesta te sirve
 
 ## Próximo paso
-La nota y el texto de una idea se leen con su formato y sin repetir el título (T-312, frente Ideas, va sola).
-**Leer antes:** `modulos/ideas/estado.md` › Próximo paso; `trabajo.md` › T-312; `modulos/ideas/diseno-tecnico.md` › La nota.
+Anotar por qué rechazas una idea, si quieres, y plegar al final las rechazadas de más de un mes (T-248, frente Ideas, va sola).
+**Leer antes:** `modulos/ideas/estado.md` › Próximo paso; `trabajo.md` › T-248; `ideas/T-248.md`.

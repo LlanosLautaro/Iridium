@@ -133,6 +133,15 @@
 .idp-nota > p:first-child {
   font-weight: 500;
 }
+/* Las marcas del formato (los asteriscos, las comillas invertidas): solo en el párrafo donde se escribe (T-312) */
+.idp-nota .marca {
+  display: none;
+}
+.idp-nota:focus > .activo .marca {
+  display: inline;
+  color: var(--texto-3);
+  font-weight: 400;
+}
 .idp-nota .nota-imagen {
   margin: var(--esp-2) 0 var(--esp-3);
   user-select: none;

@@ -3,7 +3,15 @@
 // Pegar una dirección la vuelve una Etiqueta de enlace (PZ-14), pegar una imagen la guarda quien la usa, y el texto con
 // formato se pega como texto.
 import type { ClipboardEvent } from 'react'
-import { type Bloque, esDireccion, type Parte, type Vista, verEnlace } from '../../compartido/notas'
+import {
+  type Bloque,
+  esDireccion,
+  type Parte,
+  type Tramo,
+  tramosDe,
+  type Vista,
+  verEnlace,
+} from '../../compartido/notas'
 import { TIPOS_IMAGEN } from '../../compartido/visor'
 
 export function nodoEnlace(p: { texto: string | null; url: string }, icono: Element | null): HTMLElement {
@@ -26,6 +34,23 @@ export function nodoEnlace(p: { texto: string | null; url: string }, icono: Elem
   return a
 }
 
+const ETIQUETA = { negrita: 'strong', cursiva: 'em', codigo: 'code', encabezado: 'strong' } as const
+
+/** Un tramo con su formato (T-312). Sus marcas quedan escritas en `.marca`: se ven solo en el párrafo del cursor. */
+function nodoTramo(t: Tramo): Node {
+  if (t.tipo === 'texto') return document.createTextNode(t.texto)
+  const e = document.createElement(ETIQUETA[t.tipo])
+  const marca = (texto: string) => {
+    const s = document.createElement('span')
+    s.className = 'marca'
+    s.textContent = texto
+    return s
+  }
+  e.append(marca(t.abre), ...t.adentro.map(nodoTramo))
+  if (t.cierra) e.append(marca(t.cierra))
+  return e
+}
+
 export function nodoParrafo(partes: readonly Parte[], icono: Element | null): HTMLElement {
   const p = document.createElement('p')
   for (const parte of partes) {
@@ -33,7 +58,7 @@ export function nodoParrafo(partes: readonly Parte[], icono: Element | null): HT
     else
       parte.texto.split('\n').forEach((linea, i) => {
         if (i > 0) p.append(document.createElement('br'))
-        if (linea) p.append(linea)
+        p.append(...tramosDe(linea).map(nodoTramo))
       })
   }
   // Un párrafo vacío necesita algo para que se pueda poner el cursor.
@@ -147,6 +172,72 @@ export function bloquesDe(hoja: HTMLElement): Bloque[] {
     }
   }
   return bloques
+}
+
+/** Dónde está el cursor adentro de un párrafo, en letras; null si no está ahí. */
+function letrasHastaElCursor(p: HTMLElement): number | null {
+  const sel = getSelection()
+  if (!sel?.rangeCount || !sel.isCollapsed || !p.contains(sel.anchorNode)) return null
+  const r = document.createRange()
+  r.selectNodeContents(p)
+  r.setEnd(sel.getRangeAt(0).startContainer, sel.getRangeAt(0).startOffset)
+  return r.toString().length
+}
+
+function cursorEnLetra(p: HTMLElement, letras: number): void {
+  const textos = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
+  let quedan = letras
+  for (let n = textos.nextNode(); n; n = textos.nextNode()) {
+    const largo = n.textContent?.length ?? 0
+    if (quedan <= largo) {
+      getSelection()?.collapse(n, quedan)
+      return
+    }
+    quedan -= largo
+  }
+}
+
+/**
+ * Vuelve a dar formato a un párrafo que se escribió (T-312): lo que se tecleó al lado de una marca quedó adentro de
+ * ella y se escondería al salir. Si el formato ya es el que corresponde, no lo toca (deshacer sigue andando).
+ */
+function reformar(p: HTMLElement, icono: Element | null): void {
+  if (p.tagName !== 'P' || p.contentEditable === 'false') return
+  const partes: Parte[] = []
+  partesDeNodo(p, partes)
+  // Las marcas y lo de adentro están en nodos distintos: se juntan para leer el renglón entero.
+  const juntas: Parte[] = []
+  for (const parte of partes) {
+    const ultima = juntas.at(-1)
+    if (parte.tipo === 'texto' && ultima?.tipo === 'texto')
+      juntas[juntas.length - 1] = { tipo: 'texto', texto: ultima.texto + parte.texto }
+    else juntas.push(parte)
+  }
+  const nuevo = nodoParrafo(juntas, icono)
+  if (!p.querySelector('.marca') && !nuevo.querySelector('.marca')) return
+  const forma = (e: HTMLElement) => e.innerHTML.replace(/&nbsp;/g, ' ')
+  if (forma(nuevo) === forma(p)) return
+  // Con el foco en otro lado no se toca la selección: ponerla en la hoja le devolvería el foco.
+  const cursor = p.parentElement === document.activeElement ? letrasHastaElCursor(p) : null
+  p.replaceChildren(...nuevo.childNodes)
+  if (cursor !== null) cursorEnLetra(p, cursor)
+}
+
+/**
+ * Marca los párrafos donde está el cursor (`.activo`: ahí se ven las marcas del formato, para poder cambiarlas) y pone
+ * al día el formato de los que se dejaron. Con `salir`, los deja a todos.
+ */
+export function marcarActivos(hoja: HTMLElement, icono: Element | null, salir = false): void {
+  const sel = getSelection()
+  const r = !salir && sel?.rangeCount ? sel.getRangeAt(0) : null
+  for (const p of [...hoja.children]) {
+    if (!(p instanceof HTMLElement)) continue
+    if (r?.intersectsNode(p)) p.classList.add('activo')
+    else if (p.classList.contains('activo')) {
+      p.classList.remove('activo')
+      reformar(p, icono)
+    }
+  }
 }
 
 /** El hijo directo de la hoja donde está el cursor (o el último, si el cursor no está adentro). */

@@ -13,7 +13,7 @@ export interface EntornoRender {
   indice: Indice
   /** ¿Existe este `.md` (relativo a la carpeta)? */
   existe: (ruta: string) => boolean
-  /** Dirección para mostrar una imagen del proyecto (relativa a la carpeta); null si no se puede. */
+  /** Dirección para mostrar una imagen del proyecto (relativa a la carpeta, o completa); null si no se puede. */
   imagen: (ruta: string) => string | null
   /** Marcar las preguntas de "Preguntas abiertas" para montar sus tarjetas (solo al mostrar un `estado.md`). */
   preguntas: boolean
@@ -352,7 +352,12 @@ function imagen(state: StateCore, t: Token, env: EntornoRender): Token {
     html.content = `<img src="${esc(src)}" alt="${esc(alt)}">`
     return html
   }
-  const ruta = /^[a-z][a-z0-9+.-]*:/i.test(src) ? null : unir(dirname(env.ruta), src.split('#')[0] ?? '')
+  // La IA a veces cita en el chat la ruta completa (`D:/…/captura.png`): quien da la dirección ve si es del proyecto.
+  const ruta = /^[a-z]:\//i.test(src.replace(/\\/g, '/'))
+    ? src
+    : /^[a-z][a-z0-9+.-]*:/i.test(src)
+      ? null
+      : unir(dirname(env.ruta), src.split('#')[0] ?? '')
   const uri = ruta === null ? null : env.imagen(ruta)
   html.content =
     uri === null

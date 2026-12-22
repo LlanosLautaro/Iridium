@@ -1644,9 +1644,10 @@ Evaluada el 2026-12-22: chica, del frente Demo. En Ajustes › Guías hay una po
 Recomendación: aprobar — son las secciones más nuevas y con más gestos que no se ven (copiar anota, el tilde, el historial).
 
 ## T-312 — La nota de una idea, con su formato y sin repetir el título
-Estado: pendiente · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308
+Estado: hecho · Idea: IA · Fecha: 2026-12-22 · Frente: Ideas · Origen: T-308
 Al abrir una idea, la nota muestra los asteriscos de la negrita («**1. Que Claude…**») y, si empieza con el título de la idea, el título sale dos veces seguidas. Que se lea con su formato mientras no se edita, y que el título no se repita. No cambia lo escrito en el archivo.
 También el texto de las ideas de la IA (ronda 7, T-316): se ven las comillas invertidas de un archivo («`research/…`»).
+Hecho el 2026-12-22: la nota, el texto de la IA, su recomendación y los comentarios se leen con su formato; las marcas aparecen solo en el párrafo donde escribes. Con la idea abierta, el título sale una sola vez, en la nota, donde se edita. Leer no cambia el archivo.
 
 ## T-313 — Que los enlaces muestren su nombre y no su dirección
 Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308

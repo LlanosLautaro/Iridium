@@ -6,16 +6,19 @@
 // Enter guarda y cierra la idea (`alListo`, sin cambiar su estado); Ctrl+Enter o Shift+Enter bajan de renglón (T-83, R-90).
 // Un enlace pegado solo trae debajo, cuando llega, la vista previa del sitio (PZ-17, T-76): Iridium baja la página y
 // guarda su imagen con la idea; si el sitio no da nada, queda la etiqueta sola, sin aviso.
+// Se lee con su formato (T-312): la negrita, la cursiva, el código y los títulos con `#`; las marcas se ven solo en el
+// párrafo donde está el cursor. Si la nota empieza repitiendo el título, ese renglón no se muestra y se guarda igual.
 import {
   type ClipboardEvent,
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from 'react'
-import { bloquesDeIdea, escritoDeIdea } from '../../../compartido/ideas'
+import { bloquesDeIdea, conRepetido, escritoDeIdea, separarRepetido } from '../../../compartido/ideas'
 import { esDireccion } from '../../../compartido/notas'
 import {
   abrirEnlace,
@@ -26,6 +29,7 @@ import {
   enlaceTocado,
   imagenesDe,
   imagenesDelPegado,
+  marcarActivos,
   nodoImagen,
   nodoParrafo,
   nodoVista,
@@ -53,6 +57,8 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
   const [enVisor, setEnVisor] = useState<EnVisor | null>(null)
   const molde = useRef<HTMLSpanElement>(null)
   const inicial = useRef({ titulo, nota, imagenes })
+  /** El renglón de la nota que repite el título: no se muestra, pero sigue en el archivo. */
+  const repetido = useRef('')
 
   // Se pinta al abrir, con el cursor al final del título; después la hoja es del usuario (React no la toca).
   useLayoutEffect(() => {
@@ -60,8 +66,10 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     if (!h) return
     const { titulo: t, nota: n, imagenes: im } = inicial.current
     const icono = molde.current?.firstElementChild ?? null
+    const partida = separarRepetido(t, n)
+    repetido.current = partida.repetido
     h.replaceChildren(
-      ...bloquesDeIdea(t, n).map((b) =>
+      ...bloquesDeIdea(t, partida.resto).map((b) =>
         b.tipo === 'imagen'
           ? nodoImagen(b.ruta, im[b.ruta])
           : b.tipo === 'vista'
@@ -77,8 +85,18 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
     if (h.firstChild) cursorAlFinal(h.firstChild)
   }, [])
 
+  useEffect(() => {
+    const alMover = () => {
+      const h = editor.current
+      if (h && document.activeElement === h) marcarActivos(h, molde.current?.firstElementChild ?? null)
+    }
+    alMover()
+    document.addEventListener('selectionchange', alMover)
+    return () => document.removeEventListener('selectionchange', alMover)
+  }, [])
+
   const avisar = () => {
-    if (editor.current) alCambiar(escritoDeIdea(bloquesDe(editor.current)))
+    if (editor.current) alCambiar(conRepetido(escritoDeIdea(bloquesDe(editor.current)), repetido.current))
   }
 
   const pegarImagenes = async (archivos: { mime: string; base64: () => Promise<string> }[]) => {
@@ -241,6 +259,7 @@ export function NotaDeIdea({ ruta, codigo, titulo, nota, imagenes, alCambiar, al
         aria-label={`Idea ${titulo}: la primera línea es el título`}
         tabIndex={0}
         onFocus={() => document.execCommand('defaultParagraphSeparator', false, 'p')}
+        onBlur={(e) => marcarActivos(e.currentTarget, molde.current?.firstElementChild ?? null, true)}
         onInput={avisar}
         onKeyDown={alTecla}
         onPaste={alPegar}
