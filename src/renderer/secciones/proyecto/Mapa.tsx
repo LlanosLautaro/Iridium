@@ -973,7 +973,7 @@ function Tramo({
             , {comoVa}
           </span>
         )}
-        {(p.codigo || (viene && (p.marcas || espera || enPausa))) && (
+        {(p.codigo || (viene && (p.marcas || espera || p.procesar || enPausa))) && (
           <span className="pie-paso">
             {p.codigo && <span className="codigo">{p.codigo}</span>}
             {viene && !espera && p.marcas?.tamano && <span title="Cuánto cuesta">{p.marcas.tamano}</span>}
@@ -988,6 +988,13 @@ function Tramo({
               </button>
             ) : enPausa ? (
               <span className="senal ambar">En pausa</span>
+            ) : viene && p.procesar ? (
+              <span
+                className="senal"
+                title={`Ya respondiste ${p.procesar}: el paso sigue cuando la IA procese tu respuesta`}
+              >
+                Respondida, sin procesar · {p.procesar}
+              </span>
             ) : (
               viene &&
               p.marcas?.sola && (

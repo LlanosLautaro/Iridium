@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, y EN-I3, lo pegado en Ideas, comprobadas por el evaluador; falta apagar el plugin viejo, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, el avance solo espera tu respuesta procesada (T-249):** un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.
 **2026-12-22, la IA que usa la PC en continuo (T-276):** es Skydive, de OpenAI, y solo anda dentro de la app de ChatGPT: Iridium hoy no lo puede usar, e imitarlo con Claude llenaría la conversación en minutos. No cambia el rumbo; donde más serviría es en las pruebas (`research/uso-continuo-de-la-pc.md`). Volver a mirarlo en marzo (T-315) espera en Ideas.
 **2026-12-22, ronda de UX (T-308):** miré toda la app con tus datos, en una copia. Lo más importante: los enlaces que se mudaron dejaban tus ideas abajo de todo; ahora Ideas muestra los cinco más nuevos y un botón para el resto. También arreglé textos cortados o repetidos en Enlaces, Ajustes, Novedades y Frentes. Llega con la próxima versión. Dos ideas nuevas esperan en Ideas: las guías que faltan (T-311) y que los enlaces muestren su nombre en vez de la dirección (T-313).
 **2026-12-22, Enlaces EN-I3 (T-297):** lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`). Falta apagar el plugin viejo, que va solo.
-**2026-12-22, manejar Iridium por voz (T-310):** averiguado y evaluado: el camino es un conector que use la app de Claude, y la voz la pone Claude. Falta saber si en Android usa un conector propio durante la charla (Q-543); si anda, decides si la PC se abre a internet. Nada construido.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

@@ -9,7 +9,7 @@ import type { AjusteAvance, UsoSuscripcion } from '../src/compartido/puente'
 import { Arranque } from '../src/main/app/arranque'
 import { AvanceSolo, type DependenciasAvance } from '../src/main/app/avance'
 import { Documentos } from '../src/main/app/documentos'
-import { pasosSolos } from '../src/main/app/mapa'
+import { mapaDe, pasosSolos } from '../src/main/app/mapa'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { paraElAviso } from '../src/main/core/arranque'
 import {
@@ -266,6 +266,45 @@ describe('los pasos de un proyecto', () => {
       // Un frente hecho con algo por hacer también entra (D-193).
       expect.objectContaining({ frente: 'Notas', texto: 'Una más', enCurso: false }),
     ])
+  })
+  it('un paso espera a que la respuesta esté procesada, no solo contestada (T-249, el caso de Q-410)', async () => {
+    await escribir('docs/README.md', '# Docs\n\n**Framework:** 2026-11-17\n')
+    const estado = (preguntas: string) =>
+      `# Estado\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n| Beta (\`modulos/beta/estado.md\`) | sección | 2 | en curso |\n\n## Preguntas abiertas\n${preguntas}\n\n## Próximo paso\nSeguir.\n`
+    const pregunta = '- **Q-4 — ¿Va así?**\n  Tipo: decisión\n  Opciones: A) Sí · B) No'
+    await escribir('docs/estado.md', estado(pregunta))
+    await escribir(
+      'docs/modulos/beta/estado.md',
+      '# Estado del módulo: Beta\n\n## Ruta\n- [ ] Escribir la definición (Q-4, chico, sola)\n',
+    )
+    await escribir(
+      'docs/trabajo.md',
+      '# Trabajo\n\n## T-1 — Lo del Núcleo\nEstado: pendiente · Tamaño: chico, sola\nSegún Q-4.\n',
+    )
+    const leer = async () => {
+      const d = await new Documentos().de(dir)
+      const preguntas = await leerPreguntasAbiertas(dir)
+      const m = mapaDe(d, preguntas)
+      const paso = m.tipo === 'mapa' ? m.frentes[0]?.pasos[0] : undefined
+      return {
+        toma: pasosSolos(d, preguntas, { ruta: dir, nombre: 'Alfa' }).map((p) => p.texto),
+        espera: paso?.espera,
+        procesar: paso?.procesar,
+      }
+    }
+    const todo = ['Escribir la definición', 'Lo del Núcleo']
+    expect(await leer()).toEqual({ toma: [], espera: 'Q-4', procesar: undefined })
+    // Contestada, también con «Otro»: espera a la IA, no al usuario.
+    const respuesta = '# Q-4 — ¿Va así?\n\n**Opción:** Otro: cancelado\n'
+    await escribir('docs/respuestas/Q-4.md', respuesta)
+    expect(await leer()).toEqual({ toma: [], espera: null, procesar: 'Q-4' })
+    // Procesada: sigue, aunque la pregunta todavía no haya salido de la lista.
+    await escribir('docs/respuestas/Q-4.md', `${respuesta}\n> Procesada el 2026-12-10 → D-1\n`)
+    expect(await leer()).toEqual({ toma: todo, espera: null, procesar: undefined })
+    // Fuera de Preguntas abiertas: sigue.
+    await escribir('docs/respuestas/Q-4.md', respuesta)
+    await escribir('docs/estado.md', estado('(ninguna)'))
+    expect(await leer()).toEqual({ toma: todo, espera: null, procesar: undefined })
   })
   it('del camino de un frente, solo el primer paso que se puede tomar (D-243)', async () => {
     await escribir('docs/README.md', '# Docs\n\n**Framework:** 2026-11-17\n')

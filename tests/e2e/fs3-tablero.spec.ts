@@ -355,3 +355,24 @@ test('Frentes dice por qué un frente no avanza solo: el motivo en la tarjeta y 
   await tarjeta('Búsqueda').hover()
   await win.screenshot({ path: 'test-results/fs3-motivo.png' })
 })
+
+test('un paso con su pregunta respondida espera a que la IA la procese, y después sigue sola (T-249)', async () => {
+  const galeria = join(raiz, 'Alfa', 'docs/modulos/galeria/estado.md')
+  await writeFile(
+    galeria,
+    GALERIA.replace('Elegir la forma de la grilla (Q-5)', 'Elegir la forma de la grilla (Q-5, chico, sola)'),
+  )
+  const { win } = await abrir()
+  const tablero = await alTablero(win)
+  await tablero.getByRole('tab', { name: /Galería/ }).click()
+  const paso = tablero.locator('.tramo', { hasText: 'Elegir la forma de la grilla' })
+  await expect(paso.locator('.senal')).toHaveText('Te espera · Q-5')
+  const respuestas = join(raiz, 'Alfa', 'docs/respuestas')
+  const respuesta = '# Q-5 — Elegí cómo se ve la grilla\n\n**Opción:** Otro: cancelado\n'
+  await mkdir(respuestas, { recursive: true })
+  await writeFile(join(respuestas, 'Q-5.md'), respuesta)
+  await expect(paso.locator('.senal')).toHaveText('Respondida, sin procesar · Q-5')
+  await tablero.screenshot({ path: 'test-results/t249-sin-procesar.png' })
+  await writeFile(join(respuestas, 'Q-5.md'), `${respuesta}\n> Procesada el 2026-12-10 → D-1\n`)
+  await expect(paso.locator('.senal')).toHaveText('sola')
+})

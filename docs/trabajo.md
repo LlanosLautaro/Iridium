@@ -1310,10 +1310,11 @@ Evaluada el 2026-12-10: hoy «Rechazar» es un clic y no guarda nada más; harí
 Recomendación: aprobar — el porqué te sirve a ti y evita que la IA vuelva a proponer lo mismo. Lo haría con el motivo opcional y las viejas plegadas al final, sin borrar nada; si lo quieres distinto, dilo al aprobarla.
 
 ## T-249 — El avance solo espera la respuesta procesada
-Estado: pendiente · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
+Estado: hecho · Idea: IA · Frente: Frentes · Fecha: 2026-12-10 · Origen: Q-410
 Evaluada el 2026-12-11: chico, del frente Frentes. Lo que lee el avance solo ya distingue «sin responder» de «respondida sin procesar» (`estadoDe` en `core/pendientes.ts`); hace falta que un paso libere su Q-n recién con la respuesta procesada, con una prueba del caso Q-410. Puede ir directo a hacerse una vez aprobada.
 Recomendación: aprobar — es chica y evita que el avance solo gaste un turno en algo que acabas de cancelar. Hoy sigue pasando.
 Un paso que nombra una Q-n se libera apenas hay respuesta (`preguntasSinResponder` en `core/pendientes.ts`), aunque nadie la procesó. El 2026-12-10 el avance solo lanzó «Escribir la definición de la primera pantalla» (Pantallas por hito) con Q-410 contestada «Otro: cancelado», que descartaba el frente: la copia gastó un turno en nada. Tendría que esperar la línea «> Procesada» (o que la Q-n salga de Preguntas abiertas), y una respuesta «Otro» siempre. Chico, sola una vez aprobada.
+Hecho el 2026-12-22: contestar una pregunta ya no libera el paso que la nombra; el avance solo lo toma cuando la IA procesó tu respuesta. Mientras tanto, Frentes dice «Respondida, sin procesar · Q-n» en el paso.
 
 ## T-250 — Lo citado a la vista en el celular
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-10 · Origen: T-222

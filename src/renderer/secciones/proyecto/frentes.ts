@@ -12,10 +12,13 @@ import type {
 /** Todos los pasos de un camino, con sus ramas, en el orden en que se leen. */
 export const enOrden = (pasos: PasoCamino[]): PasoCamino[] => pasos.flatMap((p) => [p, ...enOrden(p.ramas)])
 
+/** Sin una pregunta que lo frene: ni sin responder ni con la respuesta sin procesar (T-249). */
+const libre = (p: PasoCamino) => p.espera === null && !p.procesar
+
 /** Lo que sigue (FS-6): el primero sin hacer que la IA puede hacer; si no hay, el que te espera; si no queda nada, null. */
 export function queSigue(pasos: PasoCamino[]): PasoCamino | null {
   const vienen = enOrden(pasos).filter((p) => p.marca === 'viene')
-  return vienen.find((p) => p.espera === null) ?? vienen[0] ?? null
+  return vienen.find(libre) ?? vienen[0] ?? null
 }
 
 /**
@@ -23,8 +26,7 @@ export function queSigue(pasos: PasoCamino[]): PasoCamino | null {
  * permite Ajustes y sin una pregunta que lo frene; como el motor (`pasosSolos`), que sin tamaño no lo toma.
  */
 export function tieneParaSola(pasos: PasoCamino[], tamanos: readonly TamanoPaso[]): boolean {
-  const puede = (p: PasoCamino) =>
-    p.marca === 'viene' && p.espera === null && !!p.marcas?.sola && !!p.marcas.tamano
+  const puede = (p: PasoCamino) => p.marca === 'viene' && libre(p) && !!p.marcas?.sola && !!p.marcas.tamano
   const permitido = (p: PasoCamino) => puede(p) && tamanos.includes(p.marcas?.tamano as TamanoPaso)
   // Del camino, el motor solo ofrece el primero que se puede tomar, con sus ramas (D-243); las ramas de los de antes
   // también entran.
@@ -91,13 +93,15 @@ export function motivoSinAvance(
   if (apagados.proyectos.includes(ruta)) return 'No avanza sola: el avance solo está apagado en este proyecto'
   const vienen = enOrden(f.pasos).filter((p) => p.marca === 'viene')
   // Uno `sola` con tamaño que el motor tomaría, pero de un tamaño que Ajustes no deja.
-  const bloquea = vienen.find((p) => p.espera === null && p.marcas?.sola && p.marcas.tamano)
+  const bloquea = vienen.find((p) => libre(p) && p.marcas?.sola && p.marcas.tamano)
   if (bloquea?.marcas?.tamano)
     return `No avanza sola: «${corto(bloquea.texto)}» es ${bloquea.marcas.tamano} y Ajustes deja tomar ${LISTA_TAMANOS(ajuste.tamanos)}`
-  const sigue = vienen.find((p) => p.espera === null) ?? vienen[0]
+  const sigue = vienen.find(libre) ?? vienen[0]
   if (!sigue)
     return f.sinLugar.length > 0 ? 'No avanza sola: lo aprobado todavía no tiene lugar en la ruta' : null
   if (sigue.espera) return `No avanza sola: «${corto(sigue.texto)}» espera tu respuesta a ${sigue.espera}`
+  if (sigue.procesar)
+    return `No avanza sola: «${corto(sigue.texto)}» espera que la IA procese tu respuesta a ${sigue.procesar}`
   if (sigue.marcas?.depende) return `No avanza sola: «${corto(sigue.texto)}» depende de otra cosa`
   if (!sigue.marcas?.tamano)
     return `No avanza sola: «${corto(sigue.texto)}» está sin evaluar (no tiene tamaño)`

@@ -233,6 +233,15 @@ describe('El tablero Frentes (FS-I3)', () => {
     expect(motivo(con({ tamano: 'chico', sola: true }, 'Q-9'))).toMatch(
       /«Elegir la forma» espera tu respuesta a Q-5/,
     )
+    // T-249: respondida sin procesar, espera a la IA; ni el robot ni lo que sigue la cuentan como libre.
+    const procesar = {
+      ...galeria,
+      pasos: [{ ...(galeria.pasos.at(-1) as PasoCamino), procesar: 'Q-5', ramas: [] }],
+    }
+    expect(motivo(procesar)).toBe(
+      'No avanza sola: «Ordenar por fecha» espera que la IA procese tu respuesta a Q-5',
+    )
+    expect(tieneParaSola(procesar.pasos, ['chico'])).toBe(false)
     // Sin nada por hacer, nada que decir.
     expect(motivo({ ...galeria, estado: 'en uso', pasos: [] })).toBeNull()
   })

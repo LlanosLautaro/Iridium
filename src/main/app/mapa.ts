@@ -40,6 +40,7 @@ import {
 import { choquesDeFrentes, leerToca } from '../core/toca'
 import { leerTrabajo } from '../core/trabajo'
 import { textoPlano } from '../core/visor/lineas'
+import { estadoDe as estadoDeRespuesta, leerRespuestaDe } from '../core/visor/respuestas'
 import { ordenDeDocumentos } from './documentos'
 import { TRABAJO } from './trabajo'
 import type { DocumentosProyecto } from './visor'
@@ -54,6 +55,32 @@ const igual = (a: string, b: string) => a.localeCompare(b, 'es', { sensitivity: 
 function esperaDe(texto: string, abiertas: ReadonlySet<string>): string | null {
   return [...texto.matchAll(/\bQ-\d+\b/g)].map((m) => m[0]).find((q) => abiertas.has(q)) ?? null
 }
+
+/**
+ * Lo que frena un paso que nombra una pregunta (T-249): las sin responder, que esperan al usuario, y las respondidas que
+ * la IA todavía no procesó, que esperan a la IA (la respuesta puede cambiar el paso o cancelarlo).
+ */
+interface Esperas {
+  abiertas: ReadonlySet<string>
+  sinProcesar: ReadonlySet<string>
+}
+
+function esperasDe(d: DocumentosProyecto, preguntas: PreguntaNueva[]): Esperas {
+  const respondidas = d
+    .preguntasLeidas()
+    .filter(
+      ({ pregunta: q, respuesta }) =>
+        estadoDeRespuesta(leerRespuestaDe(respuesta, q.codigo, q.pregunta)) === 'respondida',
+    )
+  return {
+    abiertas: new Set(preguntas.map((q) => q.codigo)),
+    sinProcesar: new Set(respondidas.map((x) => x.pregunta.codigo)),
+  }
+}
+
+/** Si alguna de estas preguntas frena el paso: el avance solo no lo toma. */
+const frenado = (codigos: readonly string[], e: Esperas) =>
+  codigos.some((q) => e.abiertas.has(q) || e.sinProcesar.has(q))
 
 /** El documento de un hito tal como lo nombra la tabla, si existe: `04-ux.md` → `docs/04-ux.md`. */
 function documentoDe(d: DocumentosProyecto, nombre: string | null): string | null {
@@ -85,7 +112,7 @@ export function mapaDe(
   }
   // Con framework, solo el vocabulario único; con el viejo, las palabras de antes se traducen (core/estados.ts).
   const framework = tieneFramework(d.texto('docs/README.md'))
-  const abiertas = new Set(preguntas.map((q) => q.codigo))
+  const esperas = esperasDe(d, preguntas)
   const guia = leerGuia(estado)
   const leidos: HitoLeido[] = leerHitos(estado, framework)
   const actual = guia?.hito ?? null
@@ -103,7 +130,7 @@ export function mapaDe(
             nombre: nombreDelHito(actual, tipo, guia?.nombreHito ?? delActual?.nombre ?? ''),
           },
     documento,
-    hitos: conHitos ? caminoDeHitos(d, leidos, guia, abiertas, framework, tipo) : null,
+    hitos: conHitos ? caminoDeHitos(d, leidos, guia, esperas, framework, tipo) : null,
     frentes,
     porEmpezar,
     nucleo,
@@ -115,7 +142,7 @@ function caminoDeHitos(
   d: DocumentosProyecto,
   leidos: HitoLeido[],
   guia: ReturnType<typeof leerGuia>,
-  abiertas: ReadonlySet<string>,
+  esperas: Esperas,
   framework: boolean,
   tipo: TipoProyecto,
 ): PasoCamino[] {
@@ -142,25 +169,21 @@ function caminoDeHitos(
       // también toma de ella, así que el Mapa la muestra (paso 8 de PA-I12).
       ramas:
         h.numero === actual
-          ? pasosDelHito(d, documento, detalle, abiertas, framework)
+          ? pasosDelHito(d, documento, detalle, esperas, framework)
           : h.estado === 'en-curso' && h.numero >= 1 && h.numero < OPERACION
-            ? rutaDelHito(d, documento, abiertas)
+            ? rutaDelHito(d, documento, esperas)
             : [],
     }
   })
 }
 
 /** Los pasos de la ruta de un hito que no es el actual (el 6 junto al 5): solo la ruta, sin el portón. */
-function rutaDelHito(
-  d: DocumentosProyecto,
-  documento: string | null,
-  abiertas: ReadonlySet<string>,
-): PasoCamino[] {
+function rutaDelHito(d: DocumentosProyecto, documento: string | null, esperas: Esperas): PasoCamino[] {
   const texto = documento ? d.texto(documento) : null
   const ruta = texto ? leerRuta(texto) : null
   if (!documento || !ruta) return []
   return ruta.pasos.flatMap((p) =>
-    [p, ...p.ramas].map((x) => ({ ...pasoDeRuta(d, x, documento, abiertas), ramas: [] })),
+    [p, ...p.ramas].map((x) => ({ ...pasoDeRuta(d, x, documento, esperas), ramas: [] })),
   )
 }
 
@@ -168,7 +191,7 @@ function pasosDelHito(
   d: DocumentosProyecto,
   documento: string | null,
   detalle: string | null,
-  abiertas: ReadonlySet<string>,
+  esperas: Esperas,
   framework: boolean,
 ): PasoCamino[] {
   const texto = documento ? d.texto(documento) : null
@@ -178,7 +201,7 @@ function pasosDelHito(
   // El camino de los hitos dibuja un solo nivel debajo del actual: las ramas de un paso van en línea, después de él.
   if (ruta)
     return ruta.pasos.flatMap((p) =>
-      [p, ...p.ramas].map((x) => ({ ...pasoDeRuta(d, x, documento, abiertas), ramas: [] })),
+      [p, ...p.ramas].map((x) => ({ ...pasoDeRuta(d, x, documento, esperas), ramas: [] })),
     )
   const iteraciones = leerIteraciones(texto, detalle, framework)
   const leidos: PasoLeido[] = iteraciones.length > 0 ? iteraciones : leerPorton(texto)
@@ -190,7 +213,7 @@ function pasosDelHito(
     return {
       texto: textoSinCodigos(objetivo) || objetivo,
       marca: MARCA_PASO[p.estado] ?? 'viene',
-      espera: esperaDe(`${p.texto} ${p.estadoTexto}`, abiertas),
+      espera: esperaDe(`${p.texto} ${p.estadoTexto}`, esperas.abiertas),
       destino: nace ? { documento: nace.ruta, ancla: nace.ancla } : ancla ? { documento, ancla } : null,
       ramas: [],
     }
@@ -230,7 +253,7 @@ function frentesDe(
   preguntas: PreguntaNueva[],
   framework: boolean,
 ): Pick<Extract<MapaProyecto, { tipo: 'mapa' }>, 'frentes' | 'porEmpezar' | 'nucleo'> {
-  const abiertas = new Set(preguntas.map((q) => q.codigo))
+  const esperas = esperasDe(d, preguntas)
   const modulos = d
     .rutas()
     .filter((r) => frenteDeEstado(r) !== null)
@@ -270,7 +293,7 @@ function frentesDe(
   const frentes: FrenteMapa[] = conCarpeta.map((x, i) => {
     const ruta = rutas[i] ?? null
     const pasos = ruta
-      ? ruta.pasos.map((p) => pasoDeRuta(d, p, x.modulo.ruta, abiertas))
+      ? ruta.pasos.map((p) => pasoDeRuta(d, p, x.modulo.ruta, esperas))
       : pasosDelMetodo(d, x.modulo.texto, x.modulo.carpeta, framework)
     const sinCamino = pasos.length === 0
     const fecha = leerGuia(x.modulo.texto)?.actualizado ?? null
@@ -335,25 +358,23 @@ function frentesDe(
   return { frentes, porEmpezar, nucleo }
 }
 
-function pasoDeRuta(
-  d: DocumentosProyecto,
-  p: PasoRuta,
-  documento: string,
-  abiertas: ReadonlySet<string>,
-): PasoCamino {
+function pasoDeRuta(d: DocumentosProyecto, p: PasoRuta, documento: string, esperas: Esperas): PasoCamino {
   // Los códigos de iteración de un frente (`MA-I1`) no están en el índice: su sección es el título que empieza con él.
   const nace = p.iteracion ? d.dondeNace(p.iteracion, documento) : null
   const ancla = p.iteracion && !nace ? d.anclaDeCodigo(documento, p.iteracion) : null
+  const espera = p.preguntas.find((q) => esperas.abiertas.has(q)) ?? null
+  const procesar = espera ? undefined : p.preguntas.find((q) => esperas.sinProcesar.has(q))
   return {
     texto: p.texto,
     marca: p.marca,
-    espera: p.preguntas.find((q) => abiertas.has(q)) ?? null,
+    espera,
+    ...(procesar ? { procesar } : {}),
     destino: nace ? { documento: nace.ruta, ancla: nace.ancla } : ancla ? { documento, ancla } : null,
     ...(p.tamano || p.sola || p.depende
       ? { marcas: { tamano: p.tamano, sola: p.sola, ...(p.depende ? { depende: true } : {}) } }
       : {}),
     ...(p.iteracion || p.trabajo[0] ? { codigo: p.iteracion ?? p.trabajo[0] } : {}),
-    ramas: p.ramas.map((r) => pasoDeRuta(d, r, documento, abiertas)),
+    ramas: p.ramas.map((r) => pasoDeRuta(d, r, documento, esperas)),
   }
 }
 
@@ -382,7 +403,7 @@ function pasosDelMetodo(
 /**
  * Los pasos que el avance solo puede tomar de un proyecto (Frentes, D-178 › 4, D-193): los `[ ]` marcados `sola` con
  * su tamaño (del camino, solo el primero que se puede tomar, D-243; y sus ramas), que no nombran una pregunta sin
- * responder, de los frentes que no están en pausa
+ * responder ni una respondida que la IA todavía no procesó (T-249), de los frentes que no están en pausa
  * (también los hechos con algo por hacer), en el orden del Mapa (el frente en curso primero) y de la ruta; después, los `T-n` del Núcleo pendientes con
  * `Tamaño: …, sola`.
  */
@@ -393,11 +414,11 @@ export function pasosSolos(
 ): PasoSolo[] {
   const mapa = mapaDe(d, preguntas)
   if (mapa.tipo !== 'mapa') return []
-  const abiertas = new Set(preguntas.map((q) => q.codigo))
+  const esperas = esperasDe(d, preguntas)
   const r: PasoSolo[] = []
   const estado = d.texto(ESTADO) ?? ''
   // Antes de operación (T-165): primero los pasos de la ruta del hito en curso, que cuenta como el frente en curso.
-  r.push(...pasosDelHitoEnCurso(d, estado, abiertas, proyecto))
+  r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
   const hito = hitoDelProyecto(estado)
   for (const f of mapa.frentes) {
     if (f.estado === 'en pausa' || f.error) continue
@@ -417,7 +438,7 @@ export function pasosSolos(
           p.marca === 'viene' &&
           p.sola &&
           p.tamano &&
-          !p.preguntas.some((q) => abiertas.has(q)) &&
+          !frenado(p.preguntas, esperas) &&
           !construyeAntes(p, hito)
         if (camino && puede) {
           if (tomoDelCamino) continue
@@ -444,7 +465,10 @@ export function pasosSolos(
     if (
       i.sola &&
       i.tamano &&
-      ![...`${i.titulo} ${i.texto}`.matchAll(/\bQ-\d+\b/g)].some((m) => abiertas.has(m[0]))
+      !frenado(
+        [...`${i.titulo} ${i.texto}`.matchAll(/\bQ-\d+\b/g)].map((m) => m[0]),
+        esperas,
+      )
     )
       r.push({
         ruta: proyecto.ruta,
@@ -484,7 +508,7 @@ function rutasDeHitos(d: DocumentosProyecto, estado: string) {
 function pasosDelHitoEnCurso(
   d: DocumentosProyecto,
   estado: string,
-  abiertas: ReadonlySet<string>,
+  esperas: Esperas,
   proyecto: { ruta: string; nombre: string },
 ): PasoSolo[] {
   const r: PasoSolo[] = []
@@ -499,7 +523,7 @@ function pasosDelHitoEnCurso(
           p.sola &&
           p.tamano &&
           !esVistoBueno(p.texto) &&
-          !p.preguntas.some((q) => abiertas.has(q))
+          !frenado(p.preguntas, esperas)
         if (camino && puede) {
           if (tomoDelCamino) continue
           tomoDelCamino = true

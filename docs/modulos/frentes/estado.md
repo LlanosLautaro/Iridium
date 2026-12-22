@@ -1,7 +1,7 @@
 # Estado del módulo: Frentes
 
 **Tipo:** sección (el Mapa pasa a ser Frentes y el Arranque suma el avance solo; T-112, T-113)
-**Última actualización:** 2026-12-19
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2.
 **Toca:** `src/main/core/avance.ts` · `src/main/app/avance.ts` · `src/main/core/ruta.ts` · `src/renderer/secciones/proyecto/Mapa.tsx` · `src/renderer/secciones/proyecto/frentes.ts` · `src/renderer/marco/ajustes/AvanceSolo.tsx` · `src/main/core/tamanos.ts` · `src/compartido/juntar.ts`
 
@@ -50,7 +50,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo junte una copia suya que chocó con el proyecto, en vez de dejar fuera a los frentes que chocan con ella (T-285)
 - [x] Que el aviso de los tamaños use el período del plan y avise solo lo que gasta de más (T-286, D-368)
 - [x] Que el avance solo no tome un proyecto cuya IA está por retomar, ni diga «falló» si no empezó (T-306)
-- [ ] Que un paso espere a que tu respuesta esté procesada, no solo contestada (T-249, chico, sola)
+- [x] Que un paso espere a que tu respuesta esté procesada, no solo contestada (T-249)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -196,7 +196,13 @@ La tomó el avance solo. Cubre el tablero (FS-6 a FS-8).
 - **Los tamaños (T-286, D-368).** Lo esperado de cada tamaño se divide por el período del plan (`escalaDelPlan`: Max 5x ÷5, Max 20x ÷20) y el aviso solo dice lo que gasta de más. Con lo medido (medianos 4.6 %, grandes 8 % con Max 5x), sin aviso.
 - Pruebas: Vitest `t285-juntar-copia-del-avance.test.ts` (4: sin el arreglo no toma nada; la retoma en su copia con el pedido; no dos veces; con el frente apagado, no), `t122-tamanos.test.ts` (3 nuevas con Max 5x y 20x; la de «gastan como uno chico» ya no avisa), `pa6-al-dia.test.ts` al día; Playwright `fs1-avance.spec.ts` (4 pasan). `pnpm test`: 2507 pasan; las 2 que fallan miran los cambios sin commit del repo y pasan solas. typecheck y lint, limpios.
 
+### La respuesta sin procesar frena el paso (2026-12-22, T-249)
+- Un paso (de un frente, de la ruta del hito o del Núcleo) que nombra una `Q-n` espera hasta que su respuesta tenga la línea «> Procesada» o la pregunta salga de Preguntas abiertas. Antes se liberaba al contestar: con Q-410 («Otro: cancelado») el avance solo gastó un turno en algo cancelado.
+- No se traba: el avance solo toma primero las respuestas sin procesar y después los pasos.
+- Frentes lo muestra en gris, «Respondida, sin procesar · Q-n» (espera a la IA, no al usuario), sin el robot; la tarjeta dice el motivo al pasar el mouse. En el camino de un hito que sale de su tabla de iteraciones (sin `## Ruta`) no se muestra: esos pasos no los toma el avance solo.
+- Pruebas: Vitest con el caso de Q-410 (sin responder, contestada con «Otro», procesada, fuera de la lista) y Playwright `fs3-tablero.spec.ts` con la app abierta.
+
 ## Próximo paso
-Que un paso se libere recién con la respuesta procesada, con una prueba del caso Q-410 (T-249, va sola).
+Nada en la ruta: el frente sigue en operación y espera trabajo nuevo.
 T-285 y T-286 hechas (2026-12-19). Se ven con la próxima versión de Iridium: la primera noche, el avance junta la copia que quedó abierta y vuelve a tomar los frentes que chocaban con ella; lo mira el usuario en Q-531. Lo que falle del avance solo o del tablero se anota como `T-n` con `Frente: Frentes`.
 **Leer antes:** `modulos/frentes/estado.md` › La copia que no se juntaba y el aviso de los tamaños; D-368.

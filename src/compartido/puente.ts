@@ -1236,6 +1236,8 @@ export interface PasoCamino {
   marca: 'hecho' | 'viene' | 'descartado' | 'otro'
   /** La primera pregunta sin responder que nombra (`Q-202`): el paso lleva «Te espera»; null si ninguna. */
   espera: string | null
+  /** La primera pregunta respondida que la IA todavía no procesó (T-249): el paso espera a la IA; falta si ninguna. */
+  procesar?: string
   /** Su sección (la de su iteración, su documento); null si no tiene. */
   destino: Destino | null
   /**
