@@ -25,6 +25,7 @@ Construcción y calidad completas: R-I2 quedó validada con tu recorrido (Q-108)
 - [x] Comentar la app con F8 y recibirlo en Iridium
 - [x] Guardar la página del comentario con su ruta corta (T-34)
 - [x] F8 en las apps Tauri (D-320; probado en una app tuya, Q-469)
+- [ ] Que un comentario no guarde nombres de tus otros proyectos, y limpiar los que ya están (T-301, mediano, sola)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

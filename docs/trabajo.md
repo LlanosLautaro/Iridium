@@ -1561,3 +1561,7 @@ Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo
 2. Que un plugin escriba solo en una carpeta acotada del proyecto (por ejemplo `"escribe": ["docs/pizarra/**"]` en la ficha, que habilite `$.escribir` ahí). Así el usuario mueve nodos, agrega una nota o une dos con una flecha y la IA lo lee del archivo (hoy `$.guardar` queda en la PC y la IA no lo ve).
 3. (Opcional, mejor) una sección Pizarra de Iridium para todos los proyectos, como Diseño, con el formato `docs/pizarra/<nombre>.json` en el framework y su control.
 Formato propuesto: `{ titulo, nodos: [{ id, texto, grupo?, x?, y?, nota? }], flechas: [{ de, a, texto? }], grupos: [{ id, texto }] }`; sin x/y la pizarra los ubica sola. Llegó a las ideas sueltas antes de D-378 y se pasó acá a mano.
+
+## T-301 — Los comentarios de la Revisión no guardan nombres de proyectos
+Estado: pendiente · Frente: Revisión de la app · Fecha: 2026-12-21 · Origen: D-082
+Visto el 2026-12-21: el `**Elemento:**` de un R-n copia el texto de la pantalla, y en la app de uso diario ese texto trae nombres de otros proyectos del usuario (R-98, R-99, R-216), que quedan en el repo y rompen D-082. Habría que quitarlos al recibir el comentario (cambiar los nombres de la lista de proyectos por «un proyecto») y limpiar los que ya están.
