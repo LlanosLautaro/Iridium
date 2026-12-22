@@ -333,6 +333,36 @@ describe('Conversaciones', () => {
     expect(controles).toBe(2)
   })
 
+  it('entre que termina lo de fondo y la IA retoma, sigue en marcha y el avance solo no la corta', async () => {
+    let emitir: (e: EventoMotor) => void = () => {}
+    let cerradas = 0
+    const falso = crearMotorFalso()
+    const { c } = armar({
+      ...falso,
+      abrir: (o, f) => {
+        emitir = f
+        const s = falso.abrir(o, () => {})
+        return { ...s, cerrar: () => void cerradas++ }
+      },
+    })
+    await c.seguir(alfa, {})
+    emitir({ tipo: 'conversacion', id: 'x' })
+    emitir({ tipo: 'fondo', tareas: ['Pruebas'] })
+    emitir({ tipo: 'turno', resultado: 'ok', motivo: null, sigue: false })
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    emitir({ tipo: 'fondo', tareas: [] })
+    expect(c.enMarcha()).toEqual([alfa])
+    await expect(c.seguir(alfa, { nueva: true }, { arranque: 1, motivo: 'avance' })).rejects.toThrow(
+      'ya está trabajando',
+    )
+    expect(cerradas).toBe(0)
+    emitir({ tipo: 'retoma' })
+    expect(fichaDe(alfa)?.estado).toBe('trabajando')
+    emitir({ tipo: 'turno', resultado: 'ok', motivo: null, sigue: false })
+    await hasta(() => fichaDe(alfa)?.estado === 'terminada')
+    expect(c.enMarcha()).toEqual([])
+  })
+
   it('Detener mientras espera lo de fondo lo corta y cierra la sesión (T-65)', async () => {
     const { c } = armar(crearMotorFalso({ pasoMs: 50 }))
     await c.seguir(alfa, { texto: 'Corré las pruebas de fondo' })

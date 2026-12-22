@@ -49,6 +49,7 @@ Abierto el 2026-11-22 (D-175), antes de Capacidades, para usar la cuota que qued
 - [x] Que el avance solo reconozca el plan real de Claude, también Max 5x y 20x (T-284, D-366)
 - [x] Que el avance solo junte una copia suya que chocó con el proyecto, en vez de dejar fuera a los frentes que chocan con ella (T-285)
 - [x] Que el aviso de los tamaños use el período del plan y avise solo lo que gasta de más (T-286, D-368)
+- [x] Que el avance solo no tome un proyecto cuya IA está por retomar, ni diga «falló» si no empezó (T-306)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |

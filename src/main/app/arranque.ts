@@ -22,6 +22,7 @@ import {
 } from '../core/arranque'
 import { gastoDeLosTamanos, planParaMedir } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
+import { IaOcupada } from './conversacion'
 
 /**
  * Lo más que se espera de una vez: si el reloj de la PC cambia (la hora local, la suspensión que el aviso de Windows
@@ -271,6 +272,11 @@ export class Arranque {
     }
     if (renglon.resultado === 'arranco' && renglon.proyecto)
       await this.d.arrancar(renglon.proyecto.ruta, renglon.cuando).catch((e) => {
+        // Se ocupó mientras se elegía: no arrancó nada, no es un fallo.
+        if (e instanceof IaOcupada) {
+          const { proyecto: _, ...resto } = renglon
+          renglon = { ...resto, resultado: 'nada-listo' }
+        }
         this.d.registrar?.(
           `Arranque: no se pudo abrir la conversación: ${e instanceof Error ? e.message : e}`,
         )

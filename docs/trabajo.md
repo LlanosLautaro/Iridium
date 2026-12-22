@@ -1579,3 +1579,11 @@ El usuario siente «tremendamente lento» un plugin con vista propia (un tablero
 ## T-304 — «Predeterminado» dice el modelo que Claude Code usa de verdad
 Estado: pendiente · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
 Visto al resolver R-217: si no eliges modelo, Iridium muestra el que recomienda Claude Code (Opus 5.5), pero la conversación usa el que quedó guardado en los ajustes de Claude Code de la PC (`"model": "opus"`, que hoy es Opus 5.6). El selector y su «Predeterminado (…)» tienen que nombrar ese.
+
+## T-305 — en iridium sale que opues 5.6 tiene 400k de contexto maximo, mientras que en la informacion oficicial dice un millón, checa eso
+Estado: nueva · Idea: usuario · Fecha: 2026-12-22
+
+## T-306 — El avance solo no pisa a la IA que retoma
+Estado: hecho · Frente: Frentes · Fecha: 2026-12-22 · Origen: T-304
+El 2026-12-22 a las 11:21 el aviso dijo que T-304 «falló»: no llegó a empezar. La otra conversación del proyecto esperaba unas pruebas de fondo; al terminar, por unos 2 segundos figuró libre y el avance tomó el proyecto.
+Hecho el 2026-12-22: mientras la IA está por retomar, el proyecto sigue ocupado; el avance vuelve a mirar la carpeta justo antes de empezar, y si no pudo abrir la conversación, el paso no queda como tomado ni como fallado.

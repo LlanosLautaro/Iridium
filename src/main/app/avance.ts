@@ -57,6 +57,7 @@ import {
 import { LINEA_DEPENDENCIAS } from '../core/paralelo'
 import { gastoDeLosTamanos, planParaMedir, recordarMedidas, reservasDe } from '../core/tamanos'
 import type { ArchivoArranques, RenglonArranque } from '../infra/arranques'
+import { IaOcupada } from './conversacion'
 
 /** Cada cuánto mira (D-178 › 2): las condiciones cambian con el uso de la PC y con las sesiones, no con el reloj. */
 const CADA_MS = 60_000
@@ -612,6 +613,13 @@ export class AvanceSolo {
         ...this.sesiones(),
         uso: ia === 'claude' ? uso : null,
       })
+    )
+      return false
+    // La carpeta pudo ocuparse mientras se leía el uso: lo elegido queda para la próxima mirada.
+    const ruta = normal(rutaDe(elegido))
+    if (
+      !(elegido.tipo === 'paso' && elegido.paso.enCopia) &&
+      this.d.enMarcha().some((r) => normal(r) === ruta)
     )
       return false
     return this.empezar(elegido, ia === 'codex' ? null : uso, ajuste, ia, usoCodex)
@@ -1184,7 +1192,15 @@ export class AvanceSolo {
     const texto = e.tipo === 'bandeja' ? null : enCopia ? `${textoDe(e)} ${LINEA_DEPENDENCIAS}` : textoDe(e)
     const arranque = this.d
       .arrancar(lugar, cuando, texto, enTarjeta, ia, paso?.carpeta || null)
-      .catch((err) => {
+      .catch(async (err) => {
+        // La IA de ahí ya trabajaba: no empezó nada. Ni tomado (12 horas sin insistir) ni «falló» en el aviso.
+        if (err instanceof IaOcupada) {
+          this.enCurso.delete(lugar)
+          this.ultimos.delete(lugar)
+          if (this.enjambreDesde !== null && cuando >= this.enjambreDesde) this.enjambreTomados--
+          await this.d.archivo.quitar(cuando).catch(() => {})
+          await this.d.archivo.olvidarRevisados(cuando).catch(() => {})
+        }
         this.d.registrar?.(
           `Avance solo: no se pudo abrir la conversación: ${err instanceof Error ? err.message : err}`,
         )

@@ -182,6 +182,11 @@ interface Proyecto {
   envios: number
   /** Lo que la IA dejó corriendo de fondo (T-65); va en la ficha mientras haya algo. */
   fondo: string[]
+  /**
+   * Terminó lo de fondo y la IA todavía no retomó (unos segundos, hasta su primera respuesta): sigue ocupada, y una
+   * conversación nueva le cortaría la sesión. Se va al retomar o al cerrarse la sesión.
+   */
+  porRetomar: boolean
   /** La conversación nueva la abrió el arranque (D-149 › 7): la marca va a su resumen cuando Claude Code le da un id. */
   arranque: number | null
   /** La conversación que se muestra la empezó el arranque: cuándo (la línea de debajo del título, AR-2). */
@@ -215,6 +220,16 @@ interface Proyecto {
    * frente que tocó. Va en la ficha mientras trabaja; se olvida con otra conversación.
    */
   frente: string | null
+}
+
+/**
+ * El arranque o el avance solo quiso abrir una conversación nueva y la IA del proyecto ya trabaja (o está por retomar):
+ * no se abrió nada, y quien la pidió no la cuenta como empezada.
+ */
+export class IaOcupada extends Error {
+  constructor() {
+    super('la IA de ese proyecto ya está trabajando')
+  }
 }
 
 export class Conversaciones {
@@ -256,6 +271,7 @@ export class Conversaciones {
         revisando: false,
         envios: 0,
         fondo: [],
+        porRetomar: false,
         arranque: null,
         arrancada: null,
         avance: false,
@@ -396,6 +412,11 @@ export class Conversaciones {
 
   private trabajando(p: Proyecto): boolean {
     return p.ficha?.estado === 'trabajando'
+  }
+
+  /** Trabaja, espera lo que dejó de fondo o está por retomar. */
+  private ocupada(p: Proyecto): boolean {
+    return this.trabajando(p) || p.fondo.length > 0 || p.porRetomar
   }
 
   /** Los enlaces del proyecto para el texto de la IA, al día con sus documentos. */
@@ -583,7 +604,7 @@ export class Conversaciones {
   elegir(ruta: string, id: string): Promise<ConversacionProyecto> {
     const p = this.proyecto(ruta)
     return this.enFila(p, async () => {
-      if (!this.trabajando(p) && p.fondo.length === 0 && p.id !== id) {
+      if (!this.ocupada(p) && p.id !== id) {
         p.sesion?.cerrar()
         Object.assign(p, { sesion: null, elegida: id, cargado: false, detenida: false })
       }
@@ -668,7 +689,10 @@ export class Conversaciones {
       if (pedido.texto && escondidoDe(pedido.texto, capacidades.escondidos)) return
       let reiniciar = false
       if (pedido.nueva) {
+        // Lo que se abre solo no corta nada y avisa que no abrió; antes salía callado y quedaba como «falló».
+        if (opciones.arranque !== undefined && this.ocupada(p)) throw new IaOcupada()
         if (this.trabajando(p)) return
+        p.porRetomar = false
         p.arranque = opciones.arranque ?? null
         p.arrancada = p.arranque
         p.avance = p.arranque !== null && opciones.motivo === 'avance'
@@ -915,7 +939,7 @@ export class Conversaciones {
    */
   cerrarFicha(ruta: string): void {
     const p = this.proyectos.get(ruta)
-    if (!p?.ficha || this.trabajando(p) || p.fondo.length > 0) return
+    if (!p?.ficha || this.ocupada(p)) return
     p.ficha = null
     this.emitir(p, [])
   }
@@ -939,9 +963,7 @@ export class Conversaciones {
    * pruebas: esa quedaba sin estado en la pantalla (R-173, R-174).
    */
   enMarcha(): string[] {
-    return [...this.proyectos.values()]
-      .filter((p) => this.trabajando(p) || p.fondo.length > 0)
-      .map((p) => p.ruta)
+    return [...this.proyectos.values()].filter((p) => this.ocupada(p)).map((p) => p.ruta)
   }
 
   /**
@@ -966,7 +988,7 @@ export class Conversaciones {
 
   /** Cuántas trabajan o esperan lo que dejaron de fondo (apagar al terminar, T-134). */
   ocupadas(): number {
-    return [...this.proyectos.values()].filter((p) => this.trabajando(p) || p.fondo.length > 0).length
+    return [...this.proyectos.values()].filter((p) => this.ocupada(p)).length
   }
 
   /**
@@ -1028,6 +1050,7 @@ export class Conversaciones {
         this.emitir(p, [])
         return
       case 'turno':
+        p.porRetomar = false
         if (!e.sigue) this.terminarTurno(p, e.resultado, e.motivo, e.falla)
         return
       case 'contexto': {
@@ -1058,10 +1081,13 @@ export class Conversaciones {
         return
       }
       case 'fondo':
+        if (e.tareas.length > 0) p.porRetomar = false
+        else if (p.fondo.length > 0 && p.sesion && (!this.trabajando(p) || p.revisando)) p.porRetomar = true
         p.fondo = e.tareas
         this.emitir(p, [])
         return
       case 'retoma':
+        p.porRetomar = false
         // Terminó lo que había dejado de fondo y la IA sigue sola: vuelve a trabajar, como con un mensaje (T-65).
         // Si corre el control del turno anterior, la ficha todavía dice «trabajando»: que no la cierre al terminar (T-84).
         if (p.revisando) {
@@ -1076,8 +1102,9 @@ export class Conversaciones {
         return
       case 'cerrada': {
         p.sesion = null
-        const habiaFondo = p.fondo.length > 0
+        const habiaFondo = p.fondo.length > 0 || p.porRetomar
         p.fondo = []
+        p.porRetomar = false
         if (this.trabajando(p) && !p.revisando)
           this.terminarTurno(p, 'error', 'Claude Code se cerró sin terminar el turno.')
         else {

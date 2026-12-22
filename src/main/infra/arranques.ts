@@ -203,6 +203,13 @@ export class ArchivoArranques {
     await this.guardar({ momentos: d.momentos.map((m) => (m.cuando === cuando ? { ...m, ...cambio } : m)) })
   }
 
+  /** Saca el renglón de `cuando`: no llegó a empezar porque la IA del proyecto ya trabajaba. */
+  async quitar(cuando: number): Promise<void> {
+    const d = await this.leer()
+    if (!d.momentos.some((m) => m.cuando === cuando)) return
+    await this.guardar({ momentos: d.momentos.filter((m) => m.cuando !== cuando) })
+  }
+
   async guardar(cambio: Partial<Omit<DatosArranques, 'version'>>): Promise<void> {
     const nuevo = { ...(await this.leer()), ...cambio }
     this.actual = nuevo

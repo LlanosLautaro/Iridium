@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AjusteAvance, UsoSuscripcion } from '../src/compartido/puente'
 import { AvanceSolo, type DependenciasAvance } from '../src/main/app/avance'
+import { IaOcupada } from '../src/main/app/conversacion'
 import {
   AJUSTE_AVANCE_INICIAL,
   elegirPaso,
@@ -273,6 +274,43 @@ describe('AvanceSolo con varios a la vez (D-229 › 1)', () => {
     sinUsar.pasar(MIN)
     await sinUsar.a.mirar()
     expect(sinUsar.arrancados).toEqual(['Beta'])
+  })
+
+  it('si la carpeta se ocupa mientras lee el uso, no abre nada ahí y lo toma cuando se libera', async () => {
+    const h = armar({
+      pasos: async () => [paso('Beta')],
+      leerUso: async () => {
+        if (h.arrancados.length === 0 && !soltada) h.trabajando.add('C:\\P\\Beta')
+        return uso(10)
+      },
+    })
+    let soltada = false
+    await h.a.mirar()
+    expect(h.arrancados).toEqual([])
+    expect((await h.archivo.leer()).momentos).toEqual([])
+    soltada = true
+    h.trabajando.clear()
+    h.pasar(MIN)
+    await h.a.mirar()
+    expect(h.arrancados).toEqual(['Beta'])
+  })
+
+  it('si la conversación no se pudo abrir porque la IA ya trabajaba, no queda ni tomado ni fallado', async () => {
+    let ocupada = true
+    const abiertos: string[] = []
+    const { a, archivo, pasar } = armar({
+      pasos: async () => [paso('Beta')],
+      arrancar: async (ruta) => {
+        if (ocupada) throw new IaOcupada()
+        abiertos.push(ruta)
+      },
+    })
+    await a.mirar()
+    expect((await archivo.leer()).momentos).toEqual([])
+    ocupada = false
+    pasar(MIN)
+    await a.mirar()
+    expect(abiertos).toEqual(['C:\\P\\Beta'])
   })
 
   it('una sesión sin uso marca la suya aunque haya otra en marcha (D-194)', async () => {
