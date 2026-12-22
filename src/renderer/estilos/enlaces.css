@@ -1,0 +1,205 @@
+/* Enlaces (frente Enlaces, EN-I1; las maquetas enlaces*.html y su enlaces.css): la lista con su ficha y el historial, y
+   la conversación del inicio a la derecha. Todo sale de las piezas (Fila, Fila que se abre, Filtros, Campo, Ficha,
+   Recuadro, Señal, Menú); acá solo se acomodan. */
+.en-zona {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.en-vista {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.en-cuerpo {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  padding: var(--esp-4) var(--esp-6) var(--esp-7);
+}
+.en-cuerpo > * {
+  max-width: var(--ancho-lectura);
+  width: 100%;
+}
+.en-herramientas {
+  display: flex;
+  gap: var(--esp-2);
+}
+.en-buscar {
+  position: relative;
+  flex: 1;
+}
+.en-buscar .ic {
+  position: absolute;
+  left: var(--esp-3);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--texto-3);
+}
+.en-buscar-campo {
+  width: 100%;
+  padding-left: calc(var(--esp-3) + 15px + var(--esp-2));
+}
+.en-selector {
+  width: 190px;
+  flex: none;
+}
+.en-nada,
+.en-mas {
+  margin: 0;
+  color: var(--texto-3);
+}
+
+/* La fila: el botón que la abre ocupa todo menos las acciones y la meta (como la de Ideas). */
+.en-abrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.en-fila .icono-fila .ic {
+  width: 15px;
+  height: 15px;
+}
+.en-fila.por-ver .titulo-fila {
+  font-weight: 500;
+}
+.en-fila .meta {
+  display: inline-flex;
+  gap: var(--esp-3);
+  align-items: center;
+}
+.en-fila .proyectos-fila {
+  color: var(--texto-2);
+  font-size: var(--tam-chico);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+.en-fila.apagado .titulo-fila {
+  color: var(--texto-2);
+  font-weight: 400;
+}
+.en-fila:hover .acciones,
+.en-fila:focus-within .acciones {
+  opacity: 1;
+}
+
+/* La ficha, dentro de la fila abierta: el resumen arriba y los datos en dos columnas. */
+.ficha-enlace .resumen {
+  margin: 0 0 var(--esp-4);
+  max-width: 68ch;
+  color: var(--texto);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.ficha-enlace .resumen.falta {
+  color: var(--texto-3);
+}
+.en-titulo-entero {
+  margin: 0 0 var(--esp-2);
+  font-weight: 500;
+}
+.ficha-enlace .datos {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: var(--esp-2) var(--esp-4);
+  align-items: center;
+  margin: 0 0 var(--esp-3);
+}
+.ficha-enlace .datos dt {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+}
+.ficha-enlace .datos dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  align-items: center;
+}
+.ficha-enlace .datos dd.nota-dd {
+  align-items: stretch;
+}
+.en-nota {
+  min-height: 56px;
+  max-width: 68ch;
+  width: 100%;
+}
+.en-tipo {
+  width: auto;
+}
+.ficha-enlace .en-url {
+  font: var(--estilo-meta);
+  color: var(--texto-2);
+  overflow-wrap: anywhere;
+}
+.ficha-enlace .detalle-proy {
+  color: var(--texto-3);
+}
+.ya-no-esta b {
+  color: var(--texto-3);
+  text-decoration: line-through;
+}
+.en-ficha-texto {
+  display: inline-flex;
+  gap: var(--esp-1);
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.en-detalle-campo {
+  width: 180px;
+}
+.en-tema-nuevo {
+  margin: var(--esp-1) var(--esp-2);
+  width: calc(100% - 2 * var(--esp-2));
+}
+.ficha-enlace .fechas {
+  font-size: var(--tam-chico);
+  color: var(--texto-3);
+  margin: 0;
+}
+.ficha-enlace .pide {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+  margin-top: var(--esp-2);
+  max-width: 68ch;
+}
+.en-pide-campo {
+  flex: 1;
+}
+
+.en-grupo + .en-grupo {
+  margin-top: var(--esp-5);
+}
+.en-cambios-etiquetas {
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--esp-2) var(--esp-3);
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.en-cambios-etiquetas p {
+  margin: 0 0 var(--esp-1);
+}

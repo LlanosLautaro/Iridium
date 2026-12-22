@@ -1,4 +1,5 @@
-// Lee una imagen del portapapeles de Windows (Q-189), para cuando la ventana no la ve al pegar. Solo lee.
+// Lee del portapapeles de Windows. Una imagen (Q-189), para cuando la ventana no la ve al pegar; y el texto copiado, que
+// piden Enlaces y los plugins con "portapapeles": true solo mientras su sección está a la vista (D-365). Solo lee.
 import { readFile, stat } from 'node:fs/promises'
 import { clipboard } from 'electron'
 import type { ImagenDelPortapapeles } from '../../compartido/notas'
@@ -29,4 +30,16 @@ export async function leerImagenDelPortapapeles(): Promise<ImagenDelPortapapeles
     }
   }
   return { tipo: 'nada', formatos: [...new Set(formatos)] }
+}
+
+/** El texto copiado ahora. Con IRIDIUM_PORTAPAPELES=falso (las pruebas) es `globalThis.portapapeles`: no toca el de la PC. */
+export async function leerTextoCopiado(): Promise<string> {
+  if (process.env.IRIDIUM_PORTAPAPELES === 'falso')
+    return String((globalThis as { portapapeles?: string }).portapapeles ?? '')
+  try {
+    return await clipboard.readText()
+  } catch {
+    // Otra app lo tiene tomado (EN-14): no pasa nada.
+    return ''
+  }
 }

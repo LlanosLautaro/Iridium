@@ -18,6 +18,13 @@ const TRAZOS = {
     </>
   ),
   izquierda: <path d="M14 7l-5 5 5 5" />,
+  // Un enlace guardado (frente Enlaces): la cadena de `docs/diseno/piezas.js`.
+  enlace: (
+    <>
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" />
+    </>
+  ),
   // La Tienda (T-182): una bolsa, como en las maquetas.
   tienda: (
     <>

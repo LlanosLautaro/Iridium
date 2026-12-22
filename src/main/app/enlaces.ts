@@ -1,0 +1,310 @@
+// Enlaces (frente Enlaces, D-379; `modulos/enlaces/diseno-tecnico.md` › Estructura interna): tiene la lista en memoria y
+// es lo único que escribe `enlaces.json` de la carpeta Ideas. Anota lo copiado (solo cuando la sección lo pide, D-365),
+// cambia la ficha y los estados, guarda un momento después del último cambio (y antes de cerrar), se entera si otro
+// cambió el archivo (otra PC que sincroniza la carpeta) y, la primera vez, muda los enlaces del plugin «Enlaces».
+import { createHash } from 'node:crypto'
+import { readFile, rename, stat } from 'node:fs/promises'
+import { join } from 'node:path'
+import {
+  type ArchivoEnlaces,
+  type CambioEnlace,
+  direccionesDe,
+  type EstadoEnlace,
+  type ListaEnlaces,
+  type ProyectoDeEnlace,
+  type ProyectoElegible,
+  type ResultadoAnotar,
+} from '../../compartido/enlaces'
+import * as reglas from '../core/enlaces'
+import { type FuentePlugin, mudarPlugin } from '../core/enlaces-mudanza'
+import { escribirAtomico } from '../infra/escritura'
+
+export const ARCHIVO_ENLACES = 'enlaces.json'
+
+export type ProyectoParaEnlaces = ProyectoElegible & { otroNombre?: string }
+
+export interface DepsEnlaces {
+  /** La carpeta Ideas (D-083), o null si no se conoce o no está. */
+  carpeta: () => Promise<string | null>
+  /** Los proyectos de la grilla (sin las carpetas de Iridium). */
+  proyectos: () => Promise<ProyectoParaEnlaces[]>
+  /** Lo guardado del plugin «Enlaces» en cada proyecto que lo tiene (para la mudanza). */
+  fuentesPlugin: () => Promise<FuentePlugin[]>
+  /** El título del sitio (la vista previa); null si no da o no hay red. */
+  titulo?: (url: string) => Promise<string | null>
+  /** La lista cambió: la sección (y «Para revisar» de Ideas) se redibuja. */
+  alCambiar: () => void
+  registrar: (texto: string) => void
+  ahora?: () => number
+  /** Cuánto se espera después del último cambio para guardar (ms). */
+  espera?: number
+}
+
+export class Enlaces {
+  private a: ArchivoEnlaces | null = null
+  private ruta: string | null = null
+  private error: string | null = null
+  private sinGuardar = false
+  private temporizador: NodeJS.Timeout | null = null
+  private guardando: Promise<void> = Promise.resolve()
+  /** La fecha de modificación de lo último que se leyó o escribió: si cambia, lo cambió otro. */
+  private fechaDisco = 0
+  private borrados = new Set<string>()
+  private cargando: Promise<void> | null = null
+  /** Lo último copiado que se miró (D-365: solo mientras la sección lo pide). */
+  private ultimoCopiado: string | null = null
+
+  constructor(private readonly d: DepsEnlaces) {}
+
+  private ahora(): number {
+    return this.d.ahora?.() ?? Date.now()
+  }
+
+  /** Carga la primera vez y, después, vuelve a leer si otro cambió el archivo. */
+  private async asegurar(): Promise<ArchivoEnlaces> {
+    if (!this.a) {
+      this.cargando ??= this.cargar().finally(() => {
+        this.cargando = null
+      })
+      await this.cargando
+    } else await this.mirarDisco()
+    return this.a ?? reglas.archivoVacio()
+  }
+
+  private async cargar(): Promise<void> {
+    const carpeta = await this.d.carpeta()
+    if (!carpeta) {
+      this.a = reglas.archivoVacio()
+      this.error = 'No está la carpeta Ideas: los enlaces no se pueden guardar.'
+      return
+    }
+    this.ruta = join(carpeta, ARCHIVO_ENLACES)
+    let texto: string | null = null
+    try {
+      texto = await readFile(this.ruta, 'utf8')
+      this.fechaDisco = (await stat(this.ruta)).mtimeMs
+    } catch {
+      texto = null
+    }
+    if (texto === null) this.a = reglas.archivoVacio()
+    else {
+      const l = reglas.leerEnlaces(texto)
+      if (l.tipo === 'ok') {
+        this.a = l.archivo
+        if (l.saltados)
+          this.d.registrar(`Enlaces: ${l.saltados} enlaces rotos en ${ARCHIVO_ENLACES}, saltados`)
+      } else {
+        // No se pisa: se aparta con la fecha y se empieza vacío, sin volver a mudar (diseño técnico › Datos).
+        const dia = reglas.fechaDe(this.ahora()).slice(0, 10)
+        const apartado = join(carpeta, `enlaces.roto-${dia}.json`)
+        await rename(this.ruta, apartado).catch(() => {})
+        this.a = reglas.archivoVacio()
+        this.a.mudanza.plugin = dia
+        this.a.mudanza.avisoVisto = true
+        this.error = `${ARCHIVO_ENLACES} estaba dañado (${l.motivo}): quedó aparte como enlaces.roto-${dia}.json y la lista empezó vacía.`
+        this.d.registrar(`Enlaces: ${this.error}`)
+        this.programar()
+      }
+    }
+    await this.mudar()
+  }
+
+  /** La mudanza del plugin (EN-13), una sola vez. */
+  private async mudar(): Promise<void> {
+    if (!this.a || this.a.mudanza.plugin) return
+    let fuentes: FuentePlugin[] = []
+    try {
+      fuentes = await this.d.fuentesPlugin()
+    } catch (e) {
+      this.d.registrar(`Enlaces: no se pudo leer lo del plugin para la mudanza: ${String(e)}`)
+      return
+    }
+    const r = mudarPlugin(this.a, fuentes, await this.d.proyectos().catch(() => []), this.ahora())
+    this.a = r.archivo
+    // Sin nada que mudar no hay aviso que mostrar.
+    if (r.llegaron === 0) this.a.mudanza.avisoVisto = true
+    else this.d.registrar(`Enlaces: llegaron ${r.llegaron} enlaces del plugin`)
+    this.programar()
+  }
+
+  private async mirarDisco(): Promise<void> {
+    if (!this.ruta || !this.a) return
+    let fecha: number
+    try {
+      fecha = (await stat(this.ruta)).mtimeMs
+    } catch {
+      return
+    }
+    if (fecha === this.fechaDisco) return
+    try {
+      const l = reglas.leerEnlaces(await readFile(this.ruta, 'utf8'))
+      if (l.tipo !== 'ok') return
+      this.a = this.sinGuardar ? reglas.juntar(this.a, l.archivo, this.borrados) : l.archivo
+      this.fechaDisco = fecha
+    } catch {
+      // Se está escribiendo: se mira la próxima vez.
+    }
+  }
+
+  /** Guarda un momento después del último cambio. */
+  private programar(): void {
+    this.sinGuardar = true
+    if (this.temporizador) clearTimeout(this.temporizador)
+    this.temporizador = setTimeout(() => void this.guardarYa(), this.d.espera ?? 400)
+  }
+
+  /** Guarda ya lo que haya sin guardar (al cerrar Iridium, o antes de que otro lea). */
+  guardarYa(): Promise<void> {
+    if (this.temporizador) clearTimeout(this.temporizador)
+    this.temporizador = null
+    this.guardando = this.guardando.then(async () => {
+      if (!this.sinGuardar || !this.a || !this.ruta) return
+      const a = this.a
+      try {
+        await this.mirarDisco()
+        await escribirAtomico(this.ruta, reglas.escribirEnlaces(this.a ?? a))
+        this.fechaDisco = (await stat(this.ruta)).mtimeMs
+        this.sinGuardar = false
+        this.borrados.clear()
+        if (this.error?.startsWith('No se pudo guardar')) {
+          this.error = null
+          this.d.alCambiar()
+        }
+      } catch (e) {
+        this.error = `No se pudo guardar la lista de enlaces (${(e as NodeJS.ErrnoException).code ?? String(e)}): lo cambiado sigue acá y se guarda cuando se pueda.`
+        this.d.registrar(`Enlaces: ${this.error}`)
+        this.d.alCambiar()
+      }
+    })
+    return this.guardando
+  }
+
+  private cambio(nuevo: ArchivoEnlaces): void {
+    if (nuevo === this.a) return
+    this.a = nuevo
+    this.programar()
+    this.d.alCambiar()
+  }
+
+  async lista(): Promise<ListaEnlaces> {
+    const a = await this.asegurar()
+    const proyectos = await this.d.proyectos().catch(() => [] as ProyectoParaEnlaces[])
+    const e = reglas.emparejar(a, proyectos)
+    if (e.cambio) this.cambio(e.archivo)
+    const actual = this.a ?? a
+    const m = actual.mudanza
+    return {
+      enlaces: actual.enlaces,
+      vocabulario: actual.vocabulario,
+      proyectos: proyectos
+        .map(({ carpeta, nombre }) => ({ carpeta, nombre }))
+        .sort((x, y) => x.nombre.localeCompare(y.nombre, 'es')),
+      mudanza:
+        m.plugin && !m.avisoVisto && m.cuentas.plugin + m.cuentas.ideas > 0
+          ? {
+              plugin: m.cuentas.plugin,
+              ideas: m.cuentas.ideas,
+              tipos: new Set(actual.enlaces.map((x) => x.tipo).filter(Boolean)).size,
+              temas: new Set(actual.enlaces.flatMap((x) => x.temas)).size,
+              etiquetas: m.etiquetas,
+            }
+          : null,
+      error: this.error,
+    }
+  }
+
+  async anotar(url: string, proyecto?: ProyectoDeEnlace): Promise<ResultadoAnotar> {
+    const dir = direccionesDe(url)[0]
+    if (!dir) return { tipo: 'no-es' }
+    const a = await this.asegurar()
+    const r = reglas.anotar(a, dir, this.ahora(), proyecto)
+    this.cambio(r.archivo)
+    if (r.resultado.tipo === 'nuevo') void this.buscarTitulo(r.resultado.enlace.id, dir)
+    return r.resultado
+  }
+
+  /**
+   * Lo copiado (EN-1, EN-10), que la sección manda mientras está a la vista. La primera vez (al prender o al volver a la
+   * sección) solo se recuerda: lo que ya estaba copiado no se anota. Devuelve lo que pasó con cada dirección nueva.
+   */
+  async mirarCopiado(texto: string, primera: boolean): Promise<ResultadoAnotar[]> {
+    const t = texto.slice(0, 20_000)
+    if (primera || this.ultimoCopiado === null) {
+      this.ultimoCopiado = t
+      return []
+    }
+    if (t === this.ultimoCopiado) return []
+    this.ultimoCopiado = t
+    const r: ResultadoAnotar[] = []
+    for (const url of direccionesDe(t).slice(0, 20)) r.push(await this.anotar(url))
+    return r
+  }
+
+  private async buscarTitulo(id: string, url: string): Promise<void> {
+    if (!this.d.titulo) return
+    const t = await this.d.titulo(url).catch(() => null)
+    if (!t || !this.a) return
+    this.cambio(reglas.ponerTitulo(this.a, id, t))
+  }
+
+  async cambiar(id: string, c: CambioEnlace): Promise<void> {
+    this.cambio(reglas.cambiar(await this.asegurar(), id, c, this.ahora()))
+  }
+
+  async estado(id: string, hacia: EstadoEnlace, texto?: string | null): Promise<void> {
+    this.cambio(reglas.cambiarEstado(await this.asegurar(), id, hacia, this.ahora(), texto))
+  }
+
+  /** Abrir (o Abrir el siguiente): la dirección a abrir; uno por ver pasa a visto. */
+  async abrir(id: string): Promise<string | null> {
+    const a = await this.asegurar()
+    const e = a.enlaces.find((x) => x.id === id)
+    if (!e) return null
+    this.cambio(reglas.marcarAbierto(a, id, this.ahora()))
+    return e.url
+  }
+
+  async borrar(id: string): Promise<void> {
+    this.borrados.add(id)
+    this.cambio(reglas.borrar(await this.asegurar(), id))
+  }
+
+  async avisoVisto(): Promise<void> {
+    const a = await this.asegurar()
+    if (a.mudanza.avisoVisto) return
+    this.cambio({ ...a, mudanza: { ...a.mudanza, avisoVisto: true } })
+  }
+}
+
+/** La carpeta de los datos de un plugin, como la arma `DatosDePlugins` (`infra/plugins.ts`). */
+export function huellaDeProyecto(ruta: string): string {
+  return createHash('sha256').update(ruta.toLowerCase()).digest('hex').slice(0, 16)
+}
+
+/**
+ * Lo del plugin «Enlaces» en cada proyecto que lo tiene (diseño técnico › La mudanza, paso 1): su lista guardada en los
+ * datos de Iridium y los resúmenes de su carpeta. No toca nada: los datos del plugin se borran con él, en EN-I3.
+ */
+export async function fuentesDelPlugin(
+  rutas: readonly string[],
+  carpetaDatos: string,
+): Promise<FuentePlugin[]> {
+  const r: FuentePlugin[] = []
+  for (const ruta of rutas) {
+    const plugin = join(ruta, '.iridium', 'plugins', 'enlaces')
+    try {
+      await stat(join(plugin, 'plugin.json'))
+    } catch {
+      continue
+    }
+    let datos: unknown = null
+    try {
+      datos = JSON.parse(await readFile(join(carpetaDatos, huellaDeProyecto(ruta), 'enlaces.json'), 'utf8'))
+    } catch {
+      continue
+    }
+    const resumenes = await readFile(join(plugin, 'resumenes.json'), 'utf8').catch(() => null)
+    r.push({ datos, resumenes })
+  }
+  return r
+}

@@ -11,6 +11,7 @@ import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
+import type { CambioEnlace, EstadoEnlace, ListaEnlaces, ProyectoDeEnlace, ResultadoAnotar } from './enlaces'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoIdea } from './ideas'
 import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
@@ -1826,6 +1827,15 @@ export const CANALES = {
   agregarCapturaDeMaqueta: 'tienda:captura-de-maqueta',
   proyectoDeAppTienda: 'tienda:proyecto-de-app',
   appsAndroidTienda: 'tienda:android',
+  enlaces: 'enlaces:lista',
+  anotarEnlace: 'enlaces:anotar',
+  mirarCopiado: 'enlaces:copiado',
+  cambiarEnlace: 'enlaces:cambiar',
+  estadoEnlace: 'enlaces:estado',
+  abrirEnlaceGuardado: 'enlaces:abrir',
+  borrarEnlace: 'enlaces:borrar',
+  avisoMudanzaVisto: 'enlaces:aviso-visto',
+  enlacesCambio: 'enlaces:cambio',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
   archivarProyecto: 'proyectos:archivar',
@@ -2301,6 +2311,24 @@ export interface ApiIridium {
   agregarCapturaDeMaqueta(ruta: string, archivo: string): Promise<CapturaElegida[]>
   /** Las apps de Android de tus proyectos, archivadas en esta PC (T-252): la sección Android de la Tienda. */
   appsAndroidTienda(): Promise<AppAndroidTienda[]>
+  /** Enlaces (frente Enlaces, EN-I1): la lista entera de la carpeta Ideas, con los proyectos y el aviso de la mudanza. */
+  enlaces(): Promise<ListaEnlaces>
+  /** Anota una dirección (pegada en el campo, o en Ideas de un proyecto con `proyecto`). */
+  anotarEnlace(url: string, proyecto?: ProyectoDeEnlace): Promise<ResultadoAnotar>
+  /** Lo copiado, solo con la sección a la vista (D-365): `primera` al prender o al volver, que no anota lo que ya estaba. */
+  mirarCopiado(primera: boolean): Promise<ResultadoAnotar[]>
+  /** Lo que se cambia a mano en la ficha (EN-4): la IA ya no lo pisa. */
+  cambiarEnlace(id: string, cambio: CambioEnlace): Promise<void>
+  /** Pasa un enlace a otro estado (EN-5); absorbido y descartado llevan a dónde fue o por qué. */
+  estadoEnlace(id: string, estado: EstadoEnlace, texto?: string | null): Promise<void>
+  /** Lo abre en el navegador y, si estaba por ver, lo marca visto (EN-5). */
+  abrirEnlaceGuardado(id: string): Promise<void>
+  /** Borrar del todo (con confirmación en la ventana). */
+  borrarEnlace(id: string): Promise<void>
+  /** El aviso de la mudanza ya se vio (EN-13): no vuelve a salir. */
+  avisoMudanzaVisto(): Promise<void>
+  /** La lista de enlaces cambió (la captura, la IA, otra PC, el título del sitio). */
+  alCambiarEnlaces(escuchar: () => void): () => void
   /** El proyecto de esta PC que publica esa app de la Tienda (Poner al día desde su ficha); null si ninguno. */
   proyectoDeAppTienda(id: string): Promise<string | null>
   /** El orden nuevo de las capturas; las que no están se sacan. */

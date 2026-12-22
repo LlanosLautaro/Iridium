@@ -6,13 +6,14 @@ import type { TarjetaProyecto } from '../../compartido/puente'
 import type { SeccionProyecto } from '../estado'
 import type { NombreIcono } from '../ui/Icono'
 import { Biblioteca } from './biblioteca/Biblioteca'
+import { Enlaces } from './enlaces/Enlaces'
 import { Ideas } from './ideas/Ideas'
 import { Proyectos } from './proyectos/Proyectos'
 import { Skills } from './skills/Skills'
 import { Tienda } from './tienda/Tienda'
 
 export interface Seccion {
-  id: 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda'
+  id: 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda' | 'enlaces'
   nombre: string
   icono: NombreIcono
   /** Tecla con Ctrl (04-ux.md › Principios de interacción). */
@@ -62,6 +63,14 @@ export const SECCIONES: readonly Seccion[] = [
     atajo: '5',
     Vista: Tienda,
     soloConTienda: true,
+  },
+  // Los enlaces que juntás, para todos los proyectos (frente Enlaces, D-376, D-382): al final, con Ctrl+6.
+  {
+    id: 'enlaces',
+    nombre: 'Enlaces',
+    icono: 'enlace',
+    atajo: '6',
+    Vista: Enlaces,
   },
 ]
 

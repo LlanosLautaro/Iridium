@@ -3,7 +3,7 @@
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
 **Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
-**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `tests/enlaces.test.ts` · `.iridium/plugins/enlaces/` · `tools/enlaces.mjs` · `tests/plugin-enlaces.test.ts`
+**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `.iridium/plugins/enlaces/` · `tools/enlaces.mjs` · `tests/plugin-enlaces.test.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -14,11 +14,12 @@
 | 4. UX | hecho (Q-539 A, D-382) | `ux.md` |
 | 5. Diseño técnico | hecho (D-379, D-380) | `diseno-tecnico.md` |
 | 6. UI (solo si hay piezas nuevas) | descartado (no suma piezas nuevas, solo el ícono de la cadena, que va con EN-I1) | — |
-| 7. Construcción | en curso (EN-I1 primero, sola) | este archivo |
+| 7. Construcción | en curso (EN-I1 hecha, espera tu prueba en Q-542; sigue EN-I2, sola) | este archivo |
 | 8. Calidad | pendiente | este archivo |
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, EN-I1: la sección** (T-297, D-382): Enlaces está en el inicio con Ctrl+6. Con la sección a la vista lo que copiás se anota (con su sonido y el título del sitio); uno que ya estaba se resalta con «Ya estaba»; uno del historial avisa con su porqué y Volver a mirarlo. Cada enlace se abre con su ficha (tipo, temas, proyectos, nota), sus estados y el historial por mes. La primera vez llegan los enlaces del plugin con su aviso y sus etiquetas ordenadas en tipos y temas. Todo en `enlaces.json` de la carpeta Ideas. Otra IA lo comprobó: 14 de 16 (`evidencia/EN-I1.md`); lo tuyo, en Q-542. Sigue EN-I2 (la IA ve los enlaces y Resumir los nuevos), sola.
 **2026-12-22, la UX aprobada (Q-539 A, D-382):** Enlaces va al final de la barra del inicio con Ctrl+6, como en las maquetas. Empieza la construcción, sola, en tres iteraciones: primero la sección con su guardado y la mudanza del plugin (EN-I1).
 **2026-12-22, el diseño técnico (D-379, D-380):** los enlaces van en un solo archivo, `enlaces.json`, en la carpeta Ideas (fuera de todo repo y con tu respaldo de la carpeta Iridium); lo escribe solo Iridium, y la IA, por tres herramientas del conector, sin pisar lo que pusiste vos. La IA de un proyecto ve solo los suyos. La mudanza trae los 184 del plugin (64 con proyecto) y los `Idea: enlace` de Ideas, que no se borran: pasan a hecho con «pasó a Enlaces». Las 71 etiquetas quedan en 9 tipos y 31 temas. La construcción, en tres iteraciones, espera tu visto bueno a la UX (Q-539).
 **2026-12-21, la UX escrita (espera Q-539):** `ux.md` con nueve historias, los flujos (copiar, del por ver al historial, resumir, la mudanza, los errores) y cinco maquetas en `diseno/pantallas/` (`enlaces*.html` e `ideas-proyecto-enlaces.html`). Enlaces va al final de la barra del inicio con Ctrl+6; un campo busca o anota; cada enlace se abre en su lugar con su ficha. No suma piezas nuevas, solo el ícono de la cadena. Sigue el diseño técnico, que va solo; la construcción espera tu visto bueno en Q-539.
@@ -34,29 +35,48 @@
 - [x] La UX y la maqueta de la sección: la lista, la ficha, el historial y el aviso de uno que vuelve, y «Para revisar» de Ideas con los enlaces del proyecto (T-297, D-377)
 - [x] El diseño técnico: dónde se guarda, la herramienta del conector y la mudanza del plugin y de los enlaces de Ideas (T-297, D-379, D-380)
 - [x] Aprobar la UX y sus maquetas (T-297, Q-539 A, D-382)
-- [ ] La sección: guardar, anotar lo copiado, la ficha, los estados, el historial y la mudanza del plugin (EN-I1, T-297, grande, sola)
+- [x] La sección: guardar, anotar lo copiado, la ficha, los estados, el historial y la mudanza del plugin (EN-I1, T-297)
+  - [ ] Probar la sección con tus enlaces de verdad (EN-I1, Q-542)
 - [ ] Que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (EN-I2, T-297, grande, sola)
 - [ ] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297, grande, sola)
-- [ ] Apagar y borrar el plugin y sus datos (T-297, chico, depende; cuando pruebes la mudanza de EN-I1)
+- [ ] Apagar y borrar el plugin y sus datos, después de tu prueba de la mudanza (T-297, Q-542, chico)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
 |---|---|---|---|
 | `modulos/ideas/ux.md` › ID-4 y W-10 | «Para revisar» muestra los enlaces por ver de Enlaces y un enlace ya no pasa a Hechas (`ux.md` › EN-8, EN-W3) | D-377 | no (al construir) |
-| `04-ux.md` › Principios de interacción | Ctrl+6 abre Enlaces | D-382 | no (al construir) |
-| `05-arquitectura.md` › Modelo de datos, › La carpeta Iridium, › Integraciones y › Seguridad | La entidad Enlace en `Ideas\enlaces.json` y el conector que también escribe ahí (`diseno-tecnico.md` › Cambios requeridos en el núcleo) | D-379 | no (en EN-I1 y EN-I2) |
+| `04-ux.md` › Principios de interacción | Ctrl+6 abre Enlaces | D-382 | sí (2026-12-22, EN-I1; también › Vista general) |
+| `05-arquitectura.md` › Modelo de datos, › La carpeta Iridium, › Integraciones y › Seguridad | La entidad Enlace en `Ideas\enlaces.json` y el conector que también escribe ahí (`diseno-tecnico.md` › Cambios requeridos en el núcleo) | D-379 | en parte (2026-12-22: Modelo de datos y La carpeta Iridium; Integraciones y Seguridad, en EN-I2) |
 | `modulos/ideas/diseno-tecnico.md` › Cómo escribe Iridium | Pegar un enlace ya no crea un `T-n`; los `Idea: enlace` pasan a hecho con «pasó a Enlaces» | D-380 | no (en EN-I3) |
 
 ## Iteraciones
 | ID | Objetivo | Estado |
 |---|---|---|
-| EN-I1 | La sección con su guardado, la captura, la ficha, los estados, el historial y la mudanza del plugin | pendiente |
+| EN-I1 | La sección con su guardado, la captura, la ficha, los estados, el historial y la mudanza del plugin | hecho (espera tu prueba en Q-542) |
 | EN-I2 | Las herramientas del conector, Resumir los nuevos y los cambios del framework | pendiente |
 | EN-I3 | Ideas a Enlaces: pegar, «Para revisar», Revisar con la IA y la mudanza de los `Idea: enlace` | pendiente |
 
 ## Log de iteraciones
-(Todavía ninguna.)
+- 2026-12-22 — **EN-I1: la sección** (T-297, D-379, D-382). Criterios de aceptación (escritos al terminar de construir y antes de la comprobación: otra vez no antes de construir):
+  1. Con Ctrl+6 se abre Enlaces, al final de la barra del inicio, con el chat general a la derecha.
+  2. La primera vez, con el plugin «Enlaces» en un proyecto, arriba de la lista dice «Llegaron N enlaces del plugin…» con **Ver los cambios de etiquetas** (cada etiqueta vieja → la nueva) y **Entendido**; Entendido lo cierra y no vuelve a salir.
+  3. Los enlaces mudados conservan su resumen, su tipo y sus temas sacados de las etiquetas, y el proyecto emparejado («Beta · El tablero»); el que estaba visto queda en Vistos.
+  4. Con la sección a la vista y Anotando prendido, copiar un texto con una dirección la anota primera en Por ver, con su sonido, y en unos segundos muestra el título del sitio; lo que ya estaba copiado al abrir la sección no se anota.
+  5. Copiar una dirección que ya está (con `http`, `www.`, la barra o `?utm_` distintos) no anota otra: suena el «toc», su fila se resalta con «Ya estaba» y se abre su ficha.
+  6. La ficha muestra el resumen (o «Todavía no tiene resumen»), la dirección, el tipo, los temas, los proyectos, la nota y las fechas; cambiar el tipo, sumar y sacar temas y proyectos y escribir la nota se guarda solo y sigue igual al salir y volver a la sección.
+  7. **En uso** lo pasa a En uso (otra vez, lo vuelve a visto); **Absorbido…** y **Descartar…** abren una línea que pide a dónde fue o por qué; al confirmar pasa al Historial, que lo muestra por mes con «Descartado: <porqué>» o «Absorbido en …».
+  8. Copiar una dirección del historial muestra «Ya lo tuviste: …, descartado <fecha>: «<porqué>»» con **Volver a mirarlo** (lo pasa a Por ver) y **Dejarlo así**.
+  9. **Abrir el siguiente** abre en el navegador el más viejo de Por ver (con los filtros de ahora) y lo marca visto; sin ninguno por ver, está apagado.
+  10. Los filtros Por ver, Vistos, En uso, Todos e Historial muestran su cuenta; el campo busca en el título, el resumen, la nota y la dirección; los selectores de proyecto (con Sin proyecto) y de etiqueta filtran; con texto buscado y resultados en el historial, dice «Hay N más en el historial · Ver».
+  11. Con Anotando apagado dice «En pausa: lo que copies no se anota» y no anota; en otra sección tampoco se anota lo copiado.
+  12. Pegar una dirección en el campo de arriba la anota; **Borrar del todo…** pide confirmación en el cuadro del centro y lo saca.
+  13. Sin enlaces, la sección dice «Todavía no hay enlaces…», con el campo y sin filtros, y Abrir el siguiente apagado.
+  14. Todo queda en `enlaces.json` de la carpeta Ideas; un `enlaces.json` dañado no se pisa: queda aparte y la sección lo dice en un recuadro.
+  15. *(tu ojo)* Se entiende cómo se usa sin explicación.
+  16. *(tu mundo)* La mudanza con tus enlaces de verdad del plugin, en tu Iridium.
+
+  Lo hecho: `compartido/enlaces.ts` (el enlace, la clave de una dirección, los filtros, la búsqueda y cómo se dice cada cosa), `core/enlaces.ts` (leer con tolerancia, anotar sin repetir, los estados con su historia, lo que toca el usuario, emparejar proyectos renombrados y juntar dos copias), `core/enlaces-mudanza.ts` (el plugin a Enlaces con la tabla de etiquetas y juntando repetidos), `app/enlaces.ts` (el único que escribe `Ideas\enlaces.json`: guarda un momento después del último cambio y antes de cerrar, se entera si otro cambió el archivo, aparta uno dañado y muda el plugin la primera vez que se lee). Lo copiado lo lee `infra/portapapeles.ts` solo cuando la sección lo pide (cada segundo, a la vista y sin pausa); la misma lectura usan los plugins. La sección, `secciones/enlaces/`, al final de la barra del inicio con Ctrl+6 y el chat general al lado. «Resumir los nuevos» y el ícono de la tarjeta quedan para EN-I2. La mudanza corre al abrir la sección por primera vez (no al arrancar): da lo mismo para el usuario y no suma nada al arranque. El evaluador encontró «Anotado el hoy», un título de aviso que no decía lo que pasó con un archivo dañado, temas sin enlaces en el selector y una prueba vieja que contaba los botones de la barra: arreglados. Pruebas: `tests/enlaces.test.ts` (25), `tests/e2e/en1-enlaces.spec.ts`; `pnpm test`, `pnpm typecheck` y `pnpm lint` (sin errores nuevos). Informe: `evidencia/EN-I1.md`.
 
 ## Próximo paso
-Construir EN-I1 (va sola): la sección con su guardado, la captura, la ficha, los estados, el historial y la mudanza del plugin.
-**Leer antes:** `diseno-tecnico.md` (entero); `ux.md` › Historias de usuario y › Pantallas; `respuestas/Q-539.md`; `05-arquitectura.md` › Modelo de datos.
+Construir EN-I2 (va sola): las herramientas del conector (`enlaces_buscar`, `enlace_ficha`, `enlace_marcar`), Resumir los nuevos citado en el chat general y los cambios del framework. Mientras, tu prueba de EN-I1 en Q-542.
+**Leer antes:** `diseno-tecnico.md` › El conector y › Resumir los nuevos; `ux.md` › EN-7 y EN-9; `src/main/app/enlaces.ts`.

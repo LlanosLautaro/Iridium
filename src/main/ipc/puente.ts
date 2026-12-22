@@ -1,7 +1,7 @@
 // El lado principal del puente: atiende los pedidos de la ventana y le manda los eventos. Valida todo lo que llega.
 import { mkdir, readdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, normalize, relative } from 'node:path'
-import { app, type BrowserWindow, clipboard, dialog, ipcMain, Notification, protocol, shell } from 'electron'
+import { app, type BrowserWindow, dialog, ipcMain, Notification, protocol, shell } from 'electron'
 import { z } from 'zod'
 import tokensCss from '../../../docs/diseno/tokens.css?raw'
 import { actualizarSolo, avanceEsperaActualizar } from '../../compartido/actualizar'
@@ -9,6 +9,11 @@ import { MAX_ADJUNTOS } from '../../compartido/adjuntos'
 import type { EstadoCelular } from '../../compartido/celular'
 import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
+import {
+  CambioEnlace,
+  ESTADOS_ENLACE,
+  ProyectoDeEnlace as EsquemaProyectoDeEnlace,
+} from '../../compartido/enlaces'
 import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
@@ -76,6 +81,7 @@ import {
   cambiarTipoProyecto,
 } from '../app/edicion'
 import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../app/eliminacion'
+import { Enlaces, fuentesDelPlugin } from '../app/enlaces'
 import {
   anotarIdea,
   borrarIdea,
@@ -168,6 +174,7 @@ import { planDeClaude, planDeCodex } from '../core/tamanos'
 import { ARCHIVO_TEMA, cssDelTema } from '../core/tema'
 import { instaladaDeLaFicha, paqueteDe, partesDeLaInstalada } from '../core/tienda'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
+import { leerVistaPrevia } from '../core/vista-previa'
 import { lectorApks } from '../infra/apk-proyectos'
 import { archivoAppCelular } from '../infra/app-celular'
 import { enElProyecto, leerArchivo, leerCarpeta, listarArchivos } from '../infra/archivos'
@@ -224,7 +231,7 @@ import { abrirEnNavegador } from '../infra/navegador'
 import { archivoNovedadesProyectos } from '../infra/novedades-proyectos'
 import { darNumero, instruccionNumeros } from '../infra/numeros'
 import { ArchivoDePlugins, correrEscondido, DatosDePlugins, gitDePlugin, leerFichas } from '../infra/plugins'
-import { leerImagenDelPortapapeles } from '../infra/portapapeles'
+import { leerImagenDelPortapapeles, leerTextoCopiado } from '../infra/portapapeles'
 import { existeCarpeta } from '../infra/raiz'
 import type { RedLocal } from '../infra/red-local'
 import type { Registro } from '../infra/registro'
@@ -594,10 +601,7 @@ export function registrarPuente(s: Servicios): Puente {
         abrirArchivo: (ruta, archivo) => enviar(CANALES.abrirArchivoPlugin, { ruta, archivo }),
         abrirEnlace: (url) => void abrirEnNavegador(url).catch(() => {}),
         // Con IRIDIUM_PORTAPAPELES=falso (las pruebas), lo «copiado» es `globalThis.portapapeles`: no toca el de la PC.
-        portapapeles: () =>
-          process.env.IRIDIUM_PORTAPAPELES === 'falso'
-            ? String((globalThis as { portapapeles?: string }).portapapeles ?? '')
-            : clipboard.readText(),
+        portapapeles: leerTextoCopiado,
         archivo: new ArchivoDePlugins(s.archivoPlugins),
         leerFichas,
         gitDe: gitDePlugin,
@@ -2814,6 +2818,65 @@ export function registrarPuente(s: Servicios): Puente {
     )
     return r
   })
+  // Enlaces (frente Enlaces, EN-I1, D-379): la lista de la carpeta Ideas, que escribe solo `app/enlaces.ts`. Lo copiado se
+  // lee solo cuando la sección lo pide, mientras está a la vista (D-365).
+  const proyectosParaEnlaces = async () => {
+    const lista = ultimaLista ?? (await listar())
+    if (lista.tipo !== 'lista') return []
+    return lista.proyectos
+      .filter((p) => !p.mascota && !deIridiumAparte(p.ruta))
+      .map((p) => ({
+        carpeta: relative(raizActual, p.ruta).replaceAll('\\', '/'),
+        nombre: p.nombre,
+        otroNombre: basename(p.ruta),
+      }))
+  }
+  const enlaces = new Enlaces({
+    carpeta: async () => {
+      await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
+      return enDisco.rutas.ideas
+    },
+    proyectos: proyectosParaEnlaces,
+    fuentesPlugin: async () => {
+      if (!s.archivoPlugins) return []
+      const lista = ultimaLista ?? (await listar())
+      const rutas = lista.tipo === 'lista' ? lista.proyectos.map((p) => p.ruta) : []
+      return fuentesDelPlugin(rutas, join(dirname(s.archivoPlugins), 'plugins-datos'))
+    },
+    titulo: async (url) => {
+      const p = await paraLaVista(s.fotos.imagenes).pagina(url)
+      return leerVistaPrevia(p.html, p.url).titulo ?? null
+    },
+    alCambiar: () => enviar(CANALES.enlacesCambio, null),
+    registrar: (t) => s.registro.escribir(t),
+  })
+  const idEnlace = z.string().min(1).max(80)
+  ipcMain.handle(CANALES.enlaces, () => enlaces.lista())
+  ipcMain.handle(CANALES.anotarEnlace, (_, url: unknown, proyecto: unknown) =>
+    enlaces.anotar(
+      z.string().max(4000).parse(url),
+      EsquemaProyectoDeEnlace.optional().parse(proyecto ?? undefined),
+    ),
+  )
+  ipcMain.handle(CANALES.mirarCopiado, async (_, primera: unknown) =>
+    enlaces.mirarCopiado(await leerTextoCopiado(), z.boolean().parse(primera)),
+  )
+  ipcMain.handle(CANALES.cambiarEnlace, (_, id: unknown, cambio: unknown) =>
+    enlaces.cambiar(idEnlace.parse(id), CambioEnlace.parse(cambio)),
+  )
+  ipcMain.handle(CANALES.estadoEnlace, (_, id: unknown, estado: unknown, texto: unknown) =>
+    enlaces.estado(
+      idEnlace.parse(id),
+      z.enum(ESTADOS_ENLACE).parse(estado),
+      z.string().max(300).nullish().parse(texto),
+    ),
+  )
+  ipcMain.handle(CANALES.abrirEnlaceGuardado, async (_, id: unknown) => {
+    const url = await enlaces.abrir(idEnlace.parse(id))
+    if (url) await abrirEnNavegador(url).catch(() => {})
+  })
+  ipcMain.handle(CANALES.borrarEnlace, (_, id: unknown) => enlaces.borrar(idEnlace.parse(id)))
+  ipcMain.handle(CANALES.avisoMudanzaVisto, () => enlaces.avisoVisto())
   // La sección Android de la Tienda (T-252): las apps de Android de tus proyectos, archivadas en esta PC. No sale nada
   // a internet: son los APK que cada proyecto dejó en `.iridium/apk/`, los mismos que el celular ve en Apps.
   ipcMain.handle(CANALES.appsAndroidTienda, async () => {
@@ -3277,7 +3340,7 @@ export function registrarPuente(s: Servicios): Puente {
       // Lo último que manda la ventana al cerrarse llega un instante después: se le da ese momento.
       await new Promise((r) => setTimeout(r, 150))
       await Promise.race([
-        Promise.all([...enCurso, subidas.subirTodo()]),
+        Promise.all([...enCurso, subidas.subirTodo(), enlaces.guardarYa()]),
         new Promise((r) => setTimeout(r, 3000)),
       ])
     },

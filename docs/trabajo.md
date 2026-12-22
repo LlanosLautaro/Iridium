@@ -1568,3 +1568,6 @@ Formato propuesto: `{ titulo, nodos: [{ id, texto, grupo?, x?, y?, nota? }], fle
 Estado: hecho · Frente: Revisión de la app · Fecha: 2026-12-21 · Origen: D-082
 Visto el 2026-12-21: el `**Elemento:**` de un R-n copia el texto de la pantalla, y en la app de uso diario ese texto trae nombres de otros proyectos del usuario (R-98, R-99, R-216), que quedan en el repo y rompen D-082. Habría que quitarlos al recibir el comentario (cambiar los nombres de la lista de proyectos por «un proyecto») y limpiar los que ya están.
 Hecho el 2026-12-22: al recibir un comentario, los nombres de tus otros proyectos pasan a «un proyecto» y la carpeta de proyectos a «…» en lo que se copia de la pantalla; lo que escribes tú queda igual, y las palabras que Iridium ya usa (una sección que se llama como una carpeta) no se tocan (D-381). Los 17 comentarios del repo que los tenían, limpiados.
+
+## T-302 — las aps instaladas localmente no se están actualizando solas, esperan a que yo toque el botón del run para compilarse y actualizarse, deberíamos arreglar eso
+Estado: nueva · Idea: usuario · Fecha: 2026-12-22

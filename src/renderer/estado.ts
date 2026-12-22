@@ -6,6 +6,7 @@ import type { AdjuntoPedido } from '../compartido/adjuntos'
 import { SIN_ANCHOS } from '../compartido/ancho-conversacion'
 import { type Cita, sumarCita } from '../compartido/citas'
 import type { ConsolaVista, PedidoCierre } from '../compartido/consolas'
+import type { FiltroEnlaces } from '../compartido/enlaces'
 import type { ListaMascotas } from '../compartido/mascotas'
 import {
   type ActualizacionProyecto,
@@ -40,7 +41,7 @@ import { type ColaConversacion, type EnCola, type FinDeTurno, finDeTurno, pedido
 import { seccionDeEntrada } from './secciones/proyecto/entrada'
 import { guardarLuego } from './ui/guardarLuego'
 
-export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda' | 'proyecto'
+export type Seccion = 'proyectos' | 'skills' | 'ideas' | 'biblioteca' | 'tienda' | 'enlaces' | 'proyecto'
 
 /** Las secciones de la ventana de Ajustes (AJ-W1); el frente Compartir suma las suyas. */
 export type SeccionAjustes =
@@ -205,6 +206,18 @@ export interface VistaBiblioteca {
   sinSobre: string | null
 }
 
+/** Lo que recuerda la sección Enlaces mientras Iridium está abierto (EN-6: los filtros se recuerdan al volver). */
+export interface VistaEnlaces {
+  filtro: FiltroEnlaces
+  busqueda: string
+  /** '' todos, SIN_PROYECTO o la carpeta. */
+  proyecto: string
+  /** '' todas, `tipo:…` o `tema:…`. */
+  etiqueta: string
+  /** «Anotando lo que copiás» apagado (EN-1). */
+  pausa: boolean
+}
+
 interface EstadoApp {
   /** Si esta Iridium tiene Tienda (T-182): sin catálogo, la sección no aparece. */
   hayTienda: boolean
@@ -276,6 +289,8 @@ interface EstadoApp {
   cambiarSkills(cambio: Partial<VistaSkills>): void
   biblioteca: VistaBiblioteca
   cambiarBiblioteca(cambio: Partial<VistaBiblioteca>): void
+  enlaces: VistaEnlaces
+  cambiarEnlaces(cambio: Partial<VistaEnlaces>): void
   /** Lleva a Skills › Framework; con un proyecto, con su lista de avisos abierta (W-13, T-48, T-51). */
   verFramework(ruta?: string): void
   /** La ventana de Ajustes (AJ-W1): si está abierta y en qué sección (la última, mientras Iridium está abierto). */
@@ -460,6 +475,8 @@ export const usarEstado = create<EstadoApp>((set, get) => ({
   hayTienda: false,
   ponerHayTienda: (hayTienda) => set({ hayTienda }),
   cambiarBiblioteca: (cambio) => set((s) => ({ biblioteca: { ...s.biblioteca, ...cambio } })),
+  enlaces: { filtro: 'por-ver', busqueda: '', proyecto: '', etiqueta: '', pausa: false },
+  cambiarEnlaces: (cambio) => set((s) => ({ enlaces: { ...s.enlaces, ...cambio } })),
   verFramework: (ruta) => {
     get().cambiarSkills({ elegida: 'framework', avisosDe: ruta ?? null })
     get().irA('skills')
