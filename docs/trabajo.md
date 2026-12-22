@@ -1625,3 +1625,8 @@ Toda la interfaz con capturas (`tools/auditoria-ux.ts`) contra `04-ux.md` y los 
 Estado: hecho · Fecha: 2026-12-22 · Origen: T-305 · Tamaño: chico
 Pedido del usuario en el chat (2026-12-22): Claude Code ahora resume solo a los 400 mil tokens y no había cómo hacerlo antes desde Iridium.
 Hecho el 2026-12-22: «Resumir la conversación» en el detalle del contexto y «Resumir» en el aviso de contexto alto. Mientras resume lo dice, y al terminar queda una línea en el chat, también cuando Claude Code lo hace solo; el resumen interno en inglés ya no aparece como un mensaje del usuario. Con Codex no está.
+
+## T-310 — Hablar con Claude y manejar Iridium por voz
+Estado: nueva · Idea: usuario · Fecha: 2026-12-22 · Frente: Android
+Evaluada el 2026-12-22: grande, del frente Android, en dos pasos: el conector para la app de Claude (la voz la pone Claude) y, solo si no alcanza, una voz propia en la app de Iridium. Antes hacen falta tu prueba (Q-543) y tu visto bueno para que la PC reciba pedidos de internet, que hoy está descartado (D-255).
+Recomendación: aprobar — hablas con la voz de Claude y la IA de cada proyecto hace el trabajo en la PC, sin construir la voz. Se empieza a construir solo si la prueba anda en tu celular.

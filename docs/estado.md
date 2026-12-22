@@ -57,14 +57,22 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
 
 ## En qué estamos ahora
+**2026-12-22, manejar Iridium por voz (T-310):** averiguado y evaluado: el camino es un conector que use la app de Claude, y la voz la pone Claude. Falta saber si en Android usa un conector propio durante la charla (Q-543); si anda, decides si la PC se abre a internet. Nada construido.
 **2026-12-22, resumir la conversación (T-309, T-305):** los 400k son el punto donde Claude Code ahora resume solo, no un error de Iridium. Al tocar el contexto está **Resumir la conversación**, para hacerlo cuando quieras. Llega con la próxima versión.
-**2026-12-22, la Tienda cerrada** (avance solo, 1.16.0): el repaso encontró que quien ya había visto una app no veía nunca sus capturas nuevas, que en Publicar no se podía llevar una captura al último lugar y que el teclado se perdía en varios momentos. Arreglado y comprobado por otra IA (`evidencia/TI-calidad.md`). De paso, en toda la app, Esc en un menú cierra solo el menú. Llega con la próxima versión; queda la ronda de UX (T-308, va sola).
 **2026-12-22, tus ideas con recomendación (T-307, D-383):** las 19 que esperaban dicen con una estrella si conviene aprobarlas (13) o rechazarlas (6), y al abrirlas, por qué. Las decides en Ideas; se ve con la próxima versión.
 **2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-(ninguna)
+- **Q-543 — Prueba si Claude usa un conector propio mientras hablas con él en el celular**
+  Tipo: prueba · Frente: Android
+  Decide: Si anda, Iridium se maneja por voz desde la app de Claude y no hay que construir la voz (T-310). Si no anda, se busca otro camino antes de construir nada.
+  Contexto: Se prueba con DeepWiki, un conector público y gratis que no toca Iridium ni tu PC; después lo puedes quitar. En la PC, en claude.ai › Conectores › Agregar conector personalizado, pon la dirección https://mcp.deepwiki.com/mcp y elige sin inicio de sesión. El detalle, en `ideas/T-310.md` › Lo que se averiguó.
+  - [ ] El conector se agrega en claude.ai y sus herramientas quedan en «Permitir siempre»
+  - [ ] En la app de Claude del celular, por voz y en español: «Usa DeepWiki y dime qué temas tiene la documentación de facebook/react». Contesta con la lista de temas, sin inventar
+  - [ ] No te pide tocar la pantalla para dar permiso
+  - [ ] Con la pantalla bloqueada, la charla sigue
+  - [ ] Lo mismo en la app de Claude Duet, si la tienes: usa el conector y te contesta hablando
 
 ## Próximo paso
 La ronda de UX de toda la interfaz por el cierre de la Tienda (T-308, va sola), antes de la próxima función nueva. Después, construir EN-I3 de Enlaces: lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (T-297, va sola); después, apagar el plugin viejo.
