@@ -18,7 +18,7 @@ import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
-import type { TarjetaProyecto } from '../../compartido/puente'
+import type { ModeloIa, TarjetaProyecto } from '../../compartido/puente'
 import {
   type AjusteSonido,
   ajusteParaAbrir,
@@ -81,7 +81,7 @@ import {
   cambiarTipoProyecto,
 } from '../app/edicion'
 import { ejecutarEliminacion, medirRegenerables, prepararEliminacion } from '../app/eliminacion'
-import { Enlaces, fuentesDelPlugin } from '../app/enlaces'
+import { Enlaces, fuentesDelPlugin, type HerramientaEnlaces } from '../app/enlaces'
 import {
   anotarIdea,
   borrarIdea,
@@ -506,6 +506,12 @@ export interface Puente {
   vistasPlugins: ReturnType<typeof vistasDePlugins> | null
   /** La carpeta Ideas, adonde el conector deja los pedidos a Iridium (D-374); null si no se conoce todavía. */
   carpetaIdeas(): Promise<string | null>
+  /** Los enlaces para la IA de una conversación (EN-I2): la de Ideas ve todos; la de un proyecto, los suyos. */
+  enlacesParaIa(
+    carpeta: string,
+    herramienta: HerramientaEnlaces,
+    args: Record<string, unknown>,
+  ): Promise<{ ok: boolean; texto: string }>
 }
 
 export function registrarPuente(s: Servicios): Puente {
@@ -681,6 +687,28 @@ export function registrarPuente(s: Servicios): Puente {
     },
   })
 
+  /** El selector muestra el esfuerzo de verdad de cada modelo aunque nadie lo haya elegido (R-217). */
+  let completando = false
+  const completarEsfuerzos = (modelos: readonly ModeloIa[]) => {
+    if (completando || !s.motor.completarEsfuerzos) return
+    completando = true
+    s.motor
+      .completarEsfuerzos(modelos, (id, esfuerzo) => {
+        if (estadoMotor.tipo !== 'listo') return
+        estadoMotor = {
+          ...estadoMotor,
+          modelos: estadoMotor.modelos.map((m) =>
+            m.id === id && !m.esfuerzoPredeterminado ? { ...m, esfuerzoPredeterminado: esfuerzo } : m,
+          ),
+        }
+        enviar(CANALES.motorCambio, estadoMotor)
+      })
+      .catch((e) => s.registro.escribir(`Esfuerzos: no se pudieron leer — ${motivo(e)}`))
+      .finally(() => {
+        completando = false
+      })
+  }
+
   /** Verifica Claude Code sin mandar mensajes; de paso trae los modelos y el uso. */
   let verificando: Promise<EstadoMotor> | null = null
   const verificarMotor = (): Promise<EstadoMotor> => {
@@ -693,6 +721,7 @@ export function registrarPuente(s: Servicios): Puente {
         )
       estadoMotor = v.estado
       enviar(CANALES.motorCambio, v.estado)
+      if (v.estado.tipo === 'listo') completarEsfuerzos(v.estado.modelos)
       if (v.estado.tipo === 'listo') leerPlanCuenta()
       if (v.uso) uso.poner(v.uso)
       else if (v.estado.tipo === 'listo') void uso.leer()
@@ -3356,6 +3385,17 @@ export function registrarPuente(s: Servicios): Puente {
       // Se conoce con la primera lista; si tarda, no se espera más que un momento.
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
       return enDisco.rutas.ideas
+    },
+    async enlacesParaIa(carpeta, herramienta, args) {
+      await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])
+      const igual = (a: string, b: string) => normalize(a).toLowerCase() === normalize(b).toLowerCase()
+      const ideas = enDisco.rutas.ideas
+      if (ideas && igual(carpeta, ideas)) return enlaces.paraIa(herramienta, args, { tipo: 'inicio' })
+      // La copia de un frente en paralelo ve los de su proyecto.
+      const ruta = paralelo?.deQuien(carpeta)?.proyecto ?? carpeta
+      const p = (await proyectosParaEnlaces()).find((x) => igual(join(raizActual, x.carpeta), ruta))
+      if (!p) return { ok: false, texto: 'Esta carpeta no es un proyecto: no tiene enlaces.' }
+      return enlaces.paraIa(herramienta, args, { tipo: 'proyecto', carpeta: p.carpeta })
     },
     cerrar() {
       void celular?.cerrar()

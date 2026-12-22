@@ -95,6 +95,9 @@ export function crearMotorRepartidor(claude: Motor, codex: MotorCodex | null): M
     estilos: () => claude.estilos(),
     mudarConversaciones: (a, d) => claude.mudarConversaciones(a, d),
 
+    completarEsfuerzos: (modelos, alSaber) =>
+      claude.completarEsfuerzos?.(modelos, alSaber) ?? Promise.resolve(),
+
     async verificar() {
       const [v, cuenta] = await Promise.all([claude.verificar(), codex.cuenta().catch(() => undefined)])
       // Lo de Codex va con cualquier estado de Claude (T-228): sin Claude en la PC, se trabaja con Codex.

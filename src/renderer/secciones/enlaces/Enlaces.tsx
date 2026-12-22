@@ -28,13 +28,15 @@ import {
   mesDe,
   NOMBRE_FILTRO,
   type ProyectoDeEnlace,
+  pedidoDeResumir,
   proyectosDeFila,
   queFue,
   type ResultadoAnotar,
   SIN_PROYECTO,
+  sinResumen,
   tituloDe,
 } from '../../../compartido/enlaces'
-import { usarEstado } from '../../estado'
+import { rutaGeneral, usarEstado } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { guardarLuego } from '../../ui/guardarLuego'
@@ -82,6 +84,9 @@ function sonar(cual: 'nuevo' | 'repetido') {
   }
 }
 
+/** Si se escribe en la lista o en una ficha: el campo del chat de al lado no frena que se ponga al día (EN-7). */
+const escribiendoAca = () => escribiendo() && !!document.activeElement?.closest('.en-vista')
+
 /** Cada cuánto se mira lo copiado mientras la sección está a la vista. */
 const CADA_MS = 1000
 
@@ -110,7 +115,7 @@ function useLista() {
       leer()
     }
     const quitar = window.iridium.alCambiarEnlaces(() => {
-      if (escribiendo()) {
+      if (escribiendoAca()) {
         pendiente = true
         return
       }
@@ -269,6 +274,11 @@ function ListaDeEnlaces() {
     leer()
   }
 
+  // Resumir los nuevos (EN-7): el pedido queda citado en la conversación de al lado, sin mandarlo (D-196).
+  const general = usarEstado((s) => rutaGeneral(s.lista))
+  const citar = usarEstado((s) => s.citar)
+  const faltan = enlaces.filter(sinResumen).length
+
   const vacia = lista !== null && enlaces.length === 0
 
   const acciones = (
@@ -287,6 +297,24 @@ function ListaDeEnlaces() {
         />
         <span>{vista.pausa ? 'En pausa: lo que copies no se anota' : 'Anotando lo que copias'}</span>
       </label>
+      {faltan > 0 && general && (
+        <button
+          type="button"
+          className="boton secundario"
+          title="Deja citado el pedido en la conversación, sin enviarlo: la IA escribe el resumen y las etiquetas de los que no tienen"
+          onClick={() =>
+            citar(general, {
+              clave: 'enlaces:resumir',
+              tipo: 'Enlaces',
+              nombre: faltan === 1 ? 'Resumir el nuevo' : `Resumir los ${faltan} nuevos`,
+              texto: pedidoDeResumir(faltan),
+            })
+          }
+        >
+          <Icono nombre="robot" />
+          Resumir los nuevos <span className="cuenta">{faltan}</span>
+        </button>
+      )}
       <button
         type="button"
         className="boton principal"
@@ -723,7 +751,7 @@ function FichaEnlace({
     e.visto ? `visto ${fechaCorta(e.visto, hoy)}` : null,
     ...e.historia.map(
       (h) =>
-        `${h.estado === 'descartado' ? 'descartado' : h.estado === 'absorbido' ? 'absorbido' : 'vuelto a mirar'} ${fechaCorta(h.cuando, hoy)}`,
+        `${h.estado === 'por-ver' ? 'vuelto a mirar' : h.estado === 'en-uso' ? 'en uso' : h.estado} ${fechaCorta(h.cuando, hoy)}${h.estado === 'en-uso' && h.porque ? ` (${h.porque})` : ''}`,
     ),
   ].filter(Boolean)
 

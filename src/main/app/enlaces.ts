@@ -5,21 +5,50 @@
 import { createHash } from 'node:crypto'
 import { readFile, rename, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { z } from 'zod'
 import {
   type ArchivoEnlaces,
   type CambioEnlace,
   direccionesDe,
   type EstadoEnlace,
+  enHistorial,
+  LARGO_RESUMEN,
   type ListaEnlaces,
   type ProyectoDeEnlace,
   type ProyectoElegible,
+  queFue,
   type ResultadoAnotar,
+  sinResumen,
+  tituloDe,
 } from '../../compartido/enlaces'
 import * as reglas from '../core/enlaces'
 import { type FuentePlugin, mudarPlugin } from '../core/enlaces-mudanza'
 import { escribirAtomico } from '../infra/escritura'
 
 export const ARCHIVO_ENLACES = 'enlaces.json'
+
+/** Las herramientas del conector que leen y escriben Enlaces (EN-I2). */
+export type HerramientaEnlaces = 'enlaces_buscar' | 'enlace_ficha' | 'enlace_marcar'
+
+const Buscar = z.object({
+  texto: z.string().max(300).optional(),
+  etiqueta: z.string().max(60).optional(),
+  historial: z.boolean().optional(),
+  sinResumen: z.boolean().optional(),
+})
+const Ficha = z.object({
+  url: z.string().min(1).max(4000),
+  resumen: z.string().max(LARGO_RESUMEN).optional(),
+  tipo: z.string().max(60).optional(),
+  temas: z.array(z.string().max(60)).max(8).optional(),
+  proyecto: z.string().max(200).optional(),
+  noLeido: z.string().max(300).optional(),
+})
+const Marcar = z.object({
+  url: z.string().min(1).max(4000),
+  estado: z.enum(['visto', 'en-uso', 'absorbido']),
+  fue: z.string().max(300).optional(),
+})
 
 export type ProyectoParaEnlaces = ProyectoElegible & { otroNombre?: string }
 
@@ -267,6 +296,91 @@ export class Enlaces {
   async borrar(id: string): Promise<void> {
     this.borrados.add(id)
     this.cambio(reglas.borrar(await this.asegurar(), id))
+  }
+
+  /** Lo que pide la IA por el conector (EN-7, EN-9): lo que vuelve es lo que se le dice. */
+  async paraIa(
+    herramienta: HerramientaEnlaces,
+    args: Record<string, unknown>,
+    alcance: reglas.AlcanceIa,
+  ): Promise<{ ok: boolean; texto: string }> {
+    const mal = (e: z.ZodError) => ({
+      ok: false,
+      texto: `No se hizo nada: ${e.issues.map((i) => `${i.path.join('.') || 'los datos'}: ${i.message}`).join('; ')}.`,
+    })
+    const a = await this.asegurar()
+    const inicio = alcance.tipo === 'inicio'
+    if (herramienta === 'enlaces_buscar') {
+      const p = Buscar.safeParse(args)
+      if (!p.success) return mal(p.error)
+      if (p.data.sinResumen && !inicio)
+        return { ok: false, texto: 'sinResumen es solo para la conversación del inicio de Iridium.' }
+      const r = reglas.buscarParaIa(a, p.data, alcance)
+      const muestra = r.slice(0, reglas.MAXIMO_ENLACES_IA)
+      const de = inicio ? '' : ' de este proyecto'
+      const conFiltro = !!(p.data.texto?.trim() || p.data.etiqueta?.trim() || p.data.sinResumen)
+      const l = r.length
+        ? [
+            `${r.length === 1 ? '1 enlace' : `${r.length} enlaces`}${de}${r.length > muestra.length ? `; van los ${muestra.length} más nuevos` : ''}:`,
+            ...muestra.map((e) => reglas.fichaParaIa(e, alcance)),
+          ]
+        : [conFiltro ? `No hay enlaces${de} así.` : `No hay enlaces${de}.`]
+      if (p.data.sinResumen && r.length) {
+        const proyectos = await this.d.proyectos().catch(() => [] as ProyectoParaEnlaces[])
+        l.push(
+          '',
+          `Tipos que ya hay: ${a.vocabulario.tipos.join(', ')}.`,
+          `Temas que ya hay: ${a.vocabulario.temas.join(', ') || '(ninguno)'}. Uno nuevo, solo si ninguno sirve.`,
+          `Proyectos: ${proyectos.map((x) => x.nombre).join(', ') || '(ninguno)'}.`,
+        )
+      }
+      return { ok: true, texto: l.join('\n') }
+    }
+    const p = herramienta === 'enlace_ficha' ? Ficha.safeParse(args) : Marcar.safeParse(args)
+    if (!p.success) return mal(p.error)
+    const e = reglas.enlaceParaIa(a, p.data.url, alcance)
+    if (!e)
+      return {
+        ok: false,
+        texto: `No hay un enlace${inicio ? '' : ' de este proyecto'} con esa dirección: míralos con enlaces_buscar.`,
+      }
+    const nombre = `«${tituloDe(e)}»`
+    if ('estado' in p.data) {
+      const { estado, fue } = p.data
+      if (enHistorial(e))
+        return {
+          ok: false,
+          texto: `${nombre} está en el historial (${queFue(e)}): solo el usuario lo vuelve a mirar.`,
+        }
+      if (e.estado === estado) {
+        if (estado !== 'en-uso' || !fue?.trim()) return { ok: true, texto: `${nombre} ya estaba así.` }
+        this.cambio(reglas.anotarUso(a, e.id, fue, this.ahora()))
+        return { ok: true, texto: `${nombre} ya estaba en uso: quedó anotado dónde.` }
+      }
+      this.cambio(reglas.cambiarEstado(a, e.id, estado, this.ahora(), fue))
+      return { ok: true, texto: `${nombre} pasó a ${estado === 'en-uso' ? 'en uso' : estado}.` }
+    }
+    const { url: _, ...ficha } = p.data
+    if (!inicio && ficha.proyecto)
+      return {
+        ok: false,
+        texto: 'No se hizo nada: el proyecto se propone solo desde la conversación del inicio de Iridium.',
+      }
+    const proyectos = ficha.proyecto ? await this.d.proyectos().catch(() => []) : []
+    // Mientras se leían los proyectos pudo cambiar algo: se aplica sobre lo de ahora.
+    const r = reglas.aplicarFicha(this.a ?? a, e.id, ficha, proyectos, this.ahora())
+    this.cambio(r.archivo)
+    const quedan = (this.a ?? a).enlaces.filter(sinResumen).length
+    return {
+      ok: r.puesto.length > 0,
+      texto: [
+        r.puesto.length ? `${nombre}: se guardó ${r.puesto.join(', ')}.` : `${nombre}: no se guardó nada.`,
+        r.no.length ? `No se cambió ${r.no.join('; ')}.` : null,
+        inicio && r.puesto.length ? `Quedan ${quedan} sin resumen.` : null,
+      ]
+        .filter(Boolean)
+        .join(' '),
+    }
   }
 
   async avisoVisto(): Promise<void> {

@@ -10,6 +10,7 @@ import { leerSiExiste } from '../infra/documentos'
 import { anotar } from './anotar'
 import { leerBibliotecaParaIa } from './biblioteca'
 import { controlarProyecto } from './control'
+import type { HerramientaEnlaces } from './enlaces'
 import { anotarPedido, lugarDeProyecto, lugarDeSueltas, type NombresDePedidos } from './ideas'
 
 /** El tipo de la ficha (`tipo`); sin el campo, o sin ficha, una app. */
@@ -121,6 +122,12 @@ export function contextoMcp(
     carpetaIdeas?: () => Promise<string | null>
     /** El proyecto de Iridium en esta PC, adonde van los pedidos (D-378); sin él, a las sueltas. */
     iridium?: { carpeta: string; nombres: NombresDePedidos } | null
+    /** Los enlaces del usuario (EN-I2), con lo que puede ver la conversación de esa carpeta. */
+    enlaces?: (
+      carpeta: string,
+      herramienta: HerramientaEnlaces,
+      args: Record<string, unknown>,
+    ) => Promise<{ ok: boolean; texto: string }>
     hoy?: () => Date
   },
 ): ContextoMcp {
@@ -138,6 +145,11 @@ export function contextoMcp(
         frenteDeCopia: () => o.frenteDeCopia(carpeta),
         ...(o.hoy ? { hoy: o.hoy } : {}),
       }),
+    enlaces: async (herramienta, args) =>
+      o.enlaces?.(carpeta, herramienta, args) ?? {
+        ok: false,
+        texto: 'Iridium todavía está abriendo: prueba en un momento.',
+      },
     pedir: async (args) =>
       pedirAIridium(
         carpeta,

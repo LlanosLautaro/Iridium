@@ -29,6 +29,7 @@ import {
   esfuerzosGuardados,
   esSinConexion,
   modelosDe,
+  preguntarEsfuerzos,
   RELEER_USO_TURNO_MS,
   reintentoDe,
   tokensDeHistorial,
@@ -630,5 +631,44 @@ describe('la conversación con el uso, el contexto y los errores (I-6)', () => {
     expect(c.enMarcha()).toEqual([])
     const id = cambios.find((x) => x.id)?.id ?? ''
     expect((await registro.de(id))?.detenida).toBe(true)
+  })
+})
+
+describe('el esfuerzo de fábrica de cada modelo (R-217)', () => {
+  it('se pregunta de a uno; una respuesta de otro modelo o un nivel que no acepta queda sin saberse', async () => {
+    const m = (id: string, real: string) => ({
+      id,
+      nombre: id,
+      descripcion: '',
+      esfuerzos: ['low' as const, 'medium' as const, 'high' as const],
+      modeloReal: real,
+      esfuerzoPredeterminado: null,
+    })
+    let puesto: string | undefined
+    const responde: Record<string, { model: string; effort: unknown }> = {
+      opus: { model: 'opus-real', effort: 'medium' },
+      sonnet: { model: 'opus-real', effort: 'high' },
+      fable: { model: 'fable-real', effort: 'max' },
+    }
+    const sabidos = new Map()
+    const avisos: string[] = []
+    await preguntarEsfuerzos(
+      {
+        setModel: async (x) => {
+          puesto = x
+        },
+        getSettings: async () => ({
+          applied: responde[puesto ?? ''] ?? { model: 'fabrica', effort: 'high' },
+        }),
+      },
+      [m('default', 'fabrica'), m('opus', 'opus-real'), m('sonnet', 'sonnet-real'), m('fable', 'fable-real')],
+      sabidos,
+      (id, e) => avisos.push(`${id} ${e}`),
+    )
+    expect(avisos).toEqual(['default high', 'opus medium'])
+    expect([...sabidos]).toEqual([
+      ['fabrica', 'high'],
+      ['opus-real', 'medium'],
+    ])
   })
 })

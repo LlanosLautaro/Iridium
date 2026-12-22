@@ -7,6 +7,7 @@ import { type CapacidadesMotor, type ComandoMotor, comandoDe, type Pisa } from '
 import type {
   AjusteIa,
   ContextoConversacion,
+  Esfuerzo,
   EstadoMotor,
   EstiloRespuesta,
   ModeloIa,
@@ -176,6 +177,14 @@ export interface Motor {
   conectar(nombre: string): Promise<void>
   /** Que Claude Code tenga sesión iniciada y use la suscripción, sin mandar mensajes al modelo; y el uso. */
   verificar(): Promise<VerificacionMotor>
+  /**
+   * El esfuerzo que usa Claude Code con los modelos que no tienen uno guardado (R-217), sin gastar: avisa de a uno a
+   * medida que lo sabe. Tarda unos segundos: va después de `verificar`, sin esperarlo. Sin él, no se sabe.
+   */
+  completarEsfuerzos?(
+    modelos: readonly ModeloIa[],
+    alSaber: (id: string, esfuerzo: Esfuerzo) => void,
+  ): Promise<void>
   /**
    * Inicia sesión con la cuenta de Claude (CO-I1): abre el navegador y termina cuando el usuario terminó o cerró la
    * ventana. No dice si salió bien: eso lo dice `verificar`.

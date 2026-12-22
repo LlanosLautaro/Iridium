@@ -9,12 +9,17 @@ import {
   Enlace,
   type EstadoEnlace,
   enHistorial,
+  LARGO_RESUMEN,
+  MAX_TEMAS,
   type MudanzaEnlaces,
   type ProyectoDeEnlace,
   type ProyectoElegible,
   plano,
+  queFue,
   type ResultadoAnotar,
+  sinResumen,
   TIPOS_DE_PARTIDA,
+  tituloDe,
 } from '../../compartido/enlaces'
 
 export const mudanzaVacia = (): MudanzaEnlaces => ({
@@ -232,9 +237,27 @@ export function cambiarEstado(
   if (hacia === 'visto' && !e.visto) n.visto = f
   if (hacia === 'absorbido') n.fue = t
   if (hacia === 'descartado') n.porque = t
-  if (enHistorial({ estado: hacia }) || enHistorial(e))
+  // «En uso» también deja su fecha (EN-9); sacarlo de En uso a mano la quita: fue marcarlo de más.
+  if (e.estado === 'en-uso' && hacia === 'visto' && e.historia.at(-1)?.estado === 'en-uso')
+    n.historia = e.historia.slice(0, -1)
+  if (hacia === 'en-uso' || enHistorial({ estado: hacia }) || enHistorial(e))
     n.historia = [...e.historia, { cuando: f, estado: hacia, ...(t ? { porque: t } : {}) }].slice(-200)
   return reemplazar(a, n)
+}
+
+/** Dónde se usa uno que ya estaba en uso (EN-9): va en su último paso «en uso», o en uno nuevo si no tenía. */
+export function anotarUso(a: ArchivoEnlaces, id: string, fue: string, ahora: number): ArchivoEnlaces {
+  const e = a.enlaces.find((x) => x.id === id)
+  const t = fue.trim().slice(0, 300)
+  if (e?.estado !== 'en-uso' || !t) return a
+  const f = fechaDe(ahora)
+  const ultimo = e.historia.at(-1)
+  if (ultimo?.estado === 'en-uso' && ultimo.porque === t) return a
+  const historia =
+    ultimo?.estado === 'en-uso' && !ultimo.porque
+      ? [...e.historia.slice(0, -1), { ...ultimo, porque: t }]
+      : [...e.historia, { cuando: f, estado: 'en-uso' as const, porque: t }].slice(-200)
+  return reemplazar(a, { ...e, historia, cambio: f })
 }
 
 /** Abrir un enlace (Abrir o Abrir el siguiente, EN-5): uno por ver pasa a visto; los demás no cambian. */
@@ -317,4 +340,167 @@ export function juntar(
     },
     enlaces: [...porId.values()].sort((a, b) => b.anotado.localeCompare(a.anotado)),
   }
+}
+
+// ───────── Lo que pide la IA por el conector (EN-I2, diseño técnico › El conector) ─────────
+
+/** Desde dónde pide la IA: la conversación del inicio ve todos los enlaces; la de un proyecto, solo los suyos. */
+export type AlcanceIa = { tipo: 'inicio' } | { tipo: 'proyecto'; carpeta: string }
+
+export interface PedidoBuscar {
+  texto?: string | undefined
+  etiqueta?: string | undefined
+  historial?: boolean | undefined
+  sinResumen?: boolean | undefined
+}
+
+/** Cuántos enlaces devuelve `enlaces_buscar` como mucho. */
+export const MAXIMO_ENLACES_IA = 30
+
+const alcanza = (e: Enlace, alcance: AlcanceIa) =>
+  alcance.tipo === 'inicio' || e.proyectos.some((p) => p.carpeta === alcance.carpeta)
+
+/** Los enlaces que pide la IA, lo más nuevo arriba: cada palabra buscada tiene que estar en alguna parte. */
+export function buscarParaIa(a: ArchivoEnlaces, p: PedidoBuscar, alcance: AlcanceIa): Enlace[] {
+  const palabras = plano(p.texto ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+  const etiqueta = plano(p.etiqueta ?? '')
+  return a.enlaces
+    .filter((e) => {
+      if (!alcanza(e, alcance) || (enHistorial(e) && !p.historial)) return false
+      if (p.sinResumen && !sinResumen(e)) return false
+      if (etiqueta && ![e.tipo ?? '', ...e.temas].some((t) => plano(t) === etiqueta)) return false
+      const donde = plano(
+        [e.titulo, e.resumen, e.nota, e.url, e.tipo, ...e.temas, e.fue, e.porque].filter(Boolean).join(' '),
+      )
+      return palabras.every((x) => donde.includes(x))
+    })
+    .sort((x, y) => y.anotado.localeCompare(x.anotado))
+}
+
+const NOMBRE_ESTADO: Record<EstadoEnlace, string> = {
+  'por-ver': 'por ver',
+  visto: 'visto',
+  'en-uso': 'en uso',
+  absorbido: 'absorbido',
+  descartado: 'descartado',
+}
+
+const enUnaLinea = (t: string) => t.replace(/\s+/g, ' ').trim()
+
+/** La ficha corta de un enlace. Desde un proyecto no se nombran los otros a los que está asignado (D-082). */
+export function fichaParaIa(e: Enlace, alcance: AlcanceIa): string {
+  const datos = [enHistorial(e) ? queFue(e) : NOMBRE_ESTADO[e.estado], e.tipo, e.temas.join(', ')]
+  const l = [
+    `- ${enUnaLinea(tituloDe(e))} — ${e.url}`,
+    `  ${[...datos, `anotado ${e.anotado.slice(0, 10)}`]
+      .filter(Boolean)
+      .map((x) => enUnaLinea(x ?? ''))
+      .join(' · ')}`,
+  ]
+  if (alcance.tipo === 'inicio') {
+    if (e.proyectos.length)
+      l.push(
+        `  Proyectos: ${e.proyectos.map((p) => (p.detalle ? `${p.nombre} · ${p.detalle}` : p.nombre)).join(', ')}`,
+      )
+  } else {
+    const detalle = e.proyectos.find((p) => p.carpeta === alcance.carpeta)?.detalle
+    if (detalle) l.push(`  Para: ${enUnaLinea(detalle)}`)
+  }
+  if (e.resumen) l.push(`  Resumen: ${enUnaLinea(e.resumen)}`)
+  else if (e.noLeido) l.push(`  No se pudo leer: ${enUnaLinea(e.noLeido)}`)
+  if (e.nota.trim()) l.push(`  Nota del usuario: ${enUnaLinea(e.nota)}`)
+  return l.join('\n')
+}
+
+/** El enlace con esa dirección, si la conversación lo puede ver. */
+export function enlaceParaIa(a: ArchivoEnlaces, url: string, alcance: AlcanceIa): Enlace | null {
+  const e = buscarPorUrl(a, url)
+  return e && alcanza(e, alcance) ? e : null
+}
+
+export interface FichaIa {
+  resumen?: string | undefined
+  tipo?: string | undefined
+  temas?: string[] | undefined
+  proyecto?: string | undefined
+  noLeido?: string | undefined
+}
+
+/** La etiqueta que ya existe con ese nombre (sin mirar mayúsculas ni tildes), o la nueva tal cual. */
+const conocida = (t: string, hay: readonly string[]) => {
+  const n = enUnaLinea(t).slice(0, 60)
+  return hay.find((x) => plano(x) === plano(n)) ?? n
+}
+
+/**
+ * Lo que escribió la IA de un enlace (EN-7, EN-12): no pisa nada de `deUsuario`; el proyecto se pone solo si no tiene
+ * ninguno, y uno propuesto que el usuario sacó no vuelve (otro distinto, sí). Dice qué puso y qué no, y por qué.
+ */
+export function aplicarFicha(
+  a: ArchivoEnlaces,
+  id: string,
+  f: FichaIa,
+  proyectos: readonly (ProyectoElegible & { otroNombre?: string })[],
+  ahora: number,
+): { archivo: ArchivoEnlaces; puesto: string[]; no: string[] } {
+  const e = a.enlaces.find((x) => x.id === id)
+  if (!e) return { archivo: a, puesto: [], no: [] }
+  const puesto: string[] = []
+  const no: string[] = []
+  const n: Enlace = { ...e }
+  const libre = (campo: CampoDeUsuario, nombre: string) => {
+    if (!e.deUsuario.includes(campo)) return true
+    no.push(`${nombre}: lo puso el usuario`)
+    return false
+  }
+  const resumen = f.resumen?.trim()
+  if (resumen && libre('resumen', 'el resumen')) {
+    n.resumen = resumen.slice(0, LARGO_RESUMEN)
+    n.noLeido = null
+    puesto.push('el resumen')
+  }
+  const noLeido = f.noLeido?.trim()
+  if (noLeido) {
+    if (n.resumen) no.push('que no se pudo leer: ya tiene resumen')
+    else {
+      n.noLeido = enUnaLinea(noLeido).slice(0, 300)
+      puesto.push('que no se pudo leer')
+    }
+  }
+  if (f.tipo?.trim() && libre('tipo', 'el tipo')) {
+    n.tipo = conocida(f.tipo, a.vocabulario.tipos)
+    puesto.push('el tipo')
+  }
+  const temas = [
+    ...new Set((f.temas ?? []).filter((t) => t.trim()).map((t) => conocida(t, a.vocabulario.temas))),
+  ]
+  if (temas.length && libre('temas', 'los temas')) {
+    n.temas = temas.slice(0, MAX_TEMAS)
+    puesto.push('los temas')
+  }
+  if (f.proyecto?.trim()) {
+    const p = proyectoPorNombre(proyectos, f.proyecto)
+    // Lo propuesto por el plugin viejo puede traer el detalle: «Alfa · Diseño».
+    const antes = [...(e.propuestosAntes ?? []), ...(e.propuesto ? [e.propuesto] : [])]
+    const yaPropuesto = (x: ProyectoElegible) =>
+      antes.some((a) => [plano(x.nombre), plano(x.carpeta)].includes(plano(a.split('·')[0] ?? '')))
+    if (e.proyectos.length) no.push('el proyecto: ya tiene')
+    else if (!p) no.push(`el proyecto: no hay uno solo que se llame «${enUnaLinea(f.proyecto)}»`)
+    else if (yaPropuesto(p)) no.push('el proyecto: el usuario ya lo sacó')
+    else {
+      n.proyectos = [{ carpeta: p.carpeta, nombre: p.nombre }]
+      if (e.propuesto) n.propuestosAntes = antes.slice(-50)
+      n.propuesto = p.nombre
+      puesto.push('el proyecto')
+    }
+  }
+  if (!puesto.length) return { archivo: a, puesto, no }
+  n.cambio = fechaDe(ahora)
+  const voc = { ...a.vocabulario }
+  if (n.tipo && !voc.tipos.includes(n.tipo)) voc.tipos = [...voc.tipos, n.tipo]
+  const nuevos = n.temas.filter((t) => !voc.temas.includes(t))
+  if (nuevos.length) voc.temas = [...voc.temas, ...nuevos]
+  return { archivo: { ...reemplazar(a, n), vocabulario: voc }, puesto, no }
 }

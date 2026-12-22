@@ -413,6 +413,8 @@ const turnoPc = new TurnoPc()
 let servidorMcp: ServidorMcp | null = null
 /** La carpeta Ideas, para los pedidos a Iridium (D-374): la sabe el puente, que se arma después. */
 let carpetaIdeasMcp: () => Promise<string | null> = async () => null
+/** Los enlaces del usuario para la IA (EN-I2): los tiene el puente, el único que los escribe. */
+let enlacesMcp: Puente['enlacesParaIa'] | null = null
 /** Quién pidió cada pedido que llegó al proyecto de Iridium (D-378): en los datos de esta PC, nunca en el repo. */
 const nombresPedidos = nombresDePedidos(join(carpetaDatos, 'pedidos.json'))
 /** El proyecto de Iridium en esta PC (la carpeta de su código, D-198), adonde van los pedidos; null en otra PC. */
@@ -426,6 +428,11 @@ servirMcp(
       frenteDeCopia: async (carpeta) =>
         deQuien(await leerArchivoCopias(carpetaDatos), carpeta)?.frente ?? null,
       carpetaIdeas: () => carpetaIdeasMcp(),
+      enlaces: async (carpeta, herramienta, args) =>
+        enlacesMcp?.(carpeta, herramienta, args) ?? {
+          ok: false,
+          texto: 'Iridium todavía está abriendo: prueba en un momento.',
+        },
       iridium: iridiumParaPedidos(),
     }),
   0,
@@ -438,6 +445,9 @@ servirMcp(
     registro.escribir(`No se pudo abrir el conector de Iridium: ${e instanceof Error ? e.message : e}`),
   )
 const conexionIridium = (carpeta: string) => servidorMcp?.conexion(carpeta) ?? null
+// Solo pruebas: con el motor falso no hay una IA que use el conector; la prueba le habla por HTTP como ella.
+if (process.env.IRIDIUM_MOTOR === 'falso')
+  (globalThis as { conexionIridium?: typeof conexionIridium }).conexionIridium = conexionIridium
 
 // Revisión de Iridium, en modo desarrollo y en la versión armada (D-052): F8 comenta la app y el comentario llega a su
 // proyecto (docs/modulos/revision/diseno-tecnico.md › Ayudante de Electron). Las pruebas (con datos aparte) no la cargan,
@@ -1323,6 +1333,7 @@ if (pasarALaInstalada) {
         : {}),
     })
     carpetaIdeasMcp = () => puente.carpetaIdeas()
+    enlacesMcp = (carpeta, herramienta, args) => puente.enlacesParaIa(carpeta, herramienta, args)
     // La suspensión de la PC, para el arranque (D-149 › 2): un momento que cayó durmiendo se hace al despertar.
     // El latido (T-184): cada minuto, la marca dice que sigue vivo con su uso y qué IA trabaja; con el procesador alto
     // tres minutos seguidos, el registro lo anota con lo que corre colgado de Iridium.

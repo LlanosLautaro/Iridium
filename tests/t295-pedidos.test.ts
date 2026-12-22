@@ -100,6 +100,7 @@ describe('el conector', () => {
     revisar: async () => null,
     anotar: async () => ({ ok: true, texto: '' }),
     pedir,
+    enlaces: async () => ({ ok: true, texto: '' }),
   })
 
   it('ofrece pedir_a_iridium, con título y texto obligatorios', () => {

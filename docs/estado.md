@@ -54,25 +54,17 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, hecha y comprobada por el evaluador; espera tu prueba en Q-542; sigue EN-I2, sola | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | 7. Construcción (T-297): EN-I1, la sección, probada en Q-542; EN-I2, la IA ve los enlaces y Resumir los nuevos, comprobada por el evaluador; sigue EN-I3, sola | en curso |
 
 ## En qué estamos ahora
-**2026-12-22, Enlaces EN-I1 (T-297):** la sección está en el inicio con Ctrl+6: lo que copiás con ella a la vista se anota, uno que ya estaba se resalta, uno del historial avisa con su porqué, y cada enlace tiene su ficha, sus estados y el historial. La primera vez llegan los del plugin con sus etiquetas ordenadas. Otra IA lo comprobó (14 de 16, `evidencia/EN-I1.md`); lo tuyo, con tus enlaces de verdad, en Q-542. Sigue EN-I2, sola.
-**2026-12-22, tus tres respuestas:** aprobaste la UX de Enlaces como está, al final de la barra con Ctrl+6 (Q-539 A, D-382): la construcción empieza sola en tres iteraciones, primero la sección con su guardado y la mudanza del plugin (EN-I1). El QR bajó e instaló Iridium en un celular sin la app (Q-533): T-282 hecha y lo construido de la Tienda, todo probado; sigue su repaso de calidad y el cierre, solo. Los pedidos de otros proyectos llegan a las Ideas del proyecto Iridium (Q-541): T-299 hecha.
-**2026-12-22, Enlaces (T-297):** el diseño técnico está hecho (D-379, D-380): los enlaces van en un solo archivo de la carpeta Ideas, fuera de todo repo y con tu respaldo; los escribe solo Iridium, y la IA por el conector, sin pisar lo tuyo. La mudanza trae los 184 del plugin y los enlaces de Ideas, sin borrar sus ideas.
-**2026-12-22, Revisión (T-301, D-381):** un comentario hecho con F8 ya no guarda los nombres de tus otros proyectos ni la carpeta de proyectos: en lo que copia de la pantalla quedan «un proyecto» y «…»; lo que escribes tú queda igual. Los 17 comentarios del repo que los tenían, limpiados.
+**2026-12-22, Enlaces EN-I2 (T-297):** **Resumir los nuevos**, arriba en Enlaces, deja citado el pedido en el chat de al lado; al mandarlo, la IA escribe el resumen, el tipo, los temas y el proyecto que propone, y la lista se completa sola sin tocar lo que pusiste tú. La IA de cada proyecto ve los enlaces de ese proyecto y marca los que usó. Otra IA comprobó 9 de 10 cosas; la que faltaba, un texto del chat, quedó arreglada después (`evidencia/EN-I2.md`). Llega con la próxima versión.
+**2026-12-22, tu prueba (Q-542):** la sección y la mudanza, todo bien: EN-I1 cerrada; el plugin viejo se apaga al final, después de EN-I3.
+**2026-12-22, tu comentario (R-217):** el botón del esfuerzo dice el que se usa de verdad («Medio» con Opus 5.6) aunque no lo hayas elegido. Quedó anotado que «Predeterminado» puede nombrar otro modelo que el que se usa (T-304, va sola).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-- **Q-542 — Probá la sección Enlaces con tus enlaces de verdad**
-  Tipo: prueba · Frente: Enlaces
-  Decide: Si anda, EN-I1 queda hecha; tu prueba de la mudanza también deja listo apagar el plugin viejo cuando llegue EN-I3.
-  Contexto: EN-I1 (T-297, D-382): llega con la próxima versión de Iridium (abajo a la izquierda, Actualizar). La primera vez que abras Enlaces se copian los enlaces del plugin; los que anotes después en el plugin no se copian, así que desde ahí usá la sección (el plugin queda hasta EN-I3). El resumen de los nuevos con la IA llega en EN-I2. Detalle en `modulos/enlaces/estado.md` › Log de iteraciones.
-  Comprobado: `evidencia/EN-I1.md`
-  - [ ] Con Ctrl+6 se abre Enlaces y arriba dice cuántos llegaron del plugin; tus enlaces están con sus resúmenes y sus proyectos
-  - [ ] Los que tenían un proyecto escrito a mano que no existe quedaron en «Sin proyecto» con «Era: …» en la nota, y se entiende
-  - [ ] Copiar un enlace en el navegador con la sección abierta lo anota, y se entiende cómo se usa sin explicación
+(ninguna)
 
 ## Próximo paso
-Construir EN-I2 de Enlaces: que la IA de cada proyecto vea sus enlaces y Resumir los nuevos (T-297, va sola); mientras, tu prueba de la sección en Q-542.
+Construir EN-I3 de Enlaces: lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (T-297, va sola); después, apagar el plugin viejo.
 **Leer antes:** `modulos/enlaces/estado.md` › Próximo paso.

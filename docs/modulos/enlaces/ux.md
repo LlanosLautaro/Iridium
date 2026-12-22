@@ -54,7 +54,7 @@
   - [ ] El tilde (**Ya lo vi**) lo marca visto y sale de «Para revisar» al salir de la sección. Un clic en la fila abre el enlace.
   - [ ] Los enlaces ya no van a «Hechas» de Ideas: lo visto y lo usado está en Enlaces. El título del grupo lleva **Los N de <proyecto> en Enlaces**.
 - **EN-9 —** Como usuario quiero que la IA de cada proyecto encuentre sola los enlaces de ese proyecto (sin pantalla: lo ves en la conversación).
-  - [ ] Cuando la IA consulta Enlaces (`enlaces_buscar`), su línea de paso dice «Miré los enlaces de Alfa: 4» y nombra los que usó.
+  - [ ] Cuando la IA consulta Enlaces (`enlaces_buscar`), su línea de paso dice «Miró los enlaces» (con lo que buscó) y la respuesta nombra los que usó. (La cuenta no va en la línea: se escribe antes de tener la respuesta.)
   - [ ] Si marca uno (Should, `enlace_marcar`), la línea dice «Pasé tldraw/tldraw a en uso» y la ficha lo muestra con la fecha.
 
 ## Flujos

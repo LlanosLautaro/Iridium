@@ -31,6 +31,7 @@ function ctx(o: Partial<ContextoMcp> = {}): ContextoMcp {
     revisar: async () => 'El control de Iridium no encontró nada mal escrito.',
     anotar: async () => ({ ok: true, texto: 'Anotado' }),
     pedir: async () => ({ ok: true, texto: 'Pedido' }),
+    enlaces: async (h) => ({ ok: true, texto: h }),
     ...o,
   }
 }
@@ -123,15 +124,20 @@ describe('lo que responde el conector', () => {
       'anotar_trabajo',
       'anotar_decision',
       'pedir_a_iridium',
+      'enlaces_buscar',
+      'enlace_ficha',
+      'enlace_marcar',
     ])
-    // Solo las de anotar y la del pedido a Iridium (D-374) escriben.
+    // Solo las de anotar, la del pedido a Iridium (D-374) y las dos que cambian un enlace (EN-I2) escriben.
     expect(lista.result.tools.filter((t) => !t.annotations.readOnlyHint).map((t) => t.name)).toEqual([
       'anotar_pregunta',
       'anotar_trabajo',
       'anotar_decision',
       'pedir_a_iridium',
+      'enlace_ficha',
+      'enlace_marcar',
     ])
-    expect(HERRAMIENTAS).toHaveLength(7)
+    expect(HERRAMIENTAS).toHaveLength(10)
   })
 
   it('las notificaciones no llevan respuesta; un método desconocido, su error', async () => {
@@ -266,7 +272,7 @@ describe('el servidor', () => {
     )
     expect(r.status).toBe(200)
     expect(r.headers.get('content-type')).toMatch(/application\/json/)
-    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(7)
+    expect(((await r.json()) as { result: { tools: unknown[] } }).result.tools).toHaveLength(10)
     expect(pedidas.at(-1)).toBe('C:\\Proyectos\\Gamma')
     const aviso = await post(
       url,

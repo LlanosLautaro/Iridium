@@ -2,6 +2,7 @@
 // grupo de herramientas en marcha dice «Corriendo las pruebas» en vez de «Usó 3 herramientas». Sale de lo que Iridium
 // ya recibe de cada herramienta: no gasta uso. Reglas puras, para Claude (`motor/sdk.ts`) y Codex (`motor/codex.ts`).
 import { CONECTOR_PC } from './capacidades'
+import { partesDe } from './enlaces'
 
 /** Lo que no está en la lista: se suma cuando aparezca. */
 export const EN_LA_CONSOLA = 'Usando la consola'
@@ -96,5 +97,39 @@ export function ahoraDeIridium(herramienta: string): string {
   if (herramienta === 'anotar_pregunta') return 'Anotando una pregunta'
   if (herramienta === 'anotar_trabajo') return 'Anotando un trabajo'
   if (herramienta === 'anotar_decision') return 'Anotando una decisión'
+  if (herramienta === 'enlaces_buscar') return 'Mirando los enlaces'
+  if (herramienta === 'enlace_ficha') return 'Resumiendo un enlace'
+  if (herramienta === 'enlace_marcar') return 'Marcando un enlace'
   return 'Usando una herramienta'
+}
+
+/** Lo que ya hizo la IA con Enlaces (EN-9), en palabras; null si la herramienta no es de Enlaces. */
+export function pasoDeEnlaces(
+  herramienta: string,
+  entrada: Readonly<Record<string, unknown>>,
+): { accion: string; objeto: string | null } | null {
+  const t = (k: string) => {
+    const v = entrada[k]
+    return typeof v === 'string' && v.trim() ? v.trim() : null
+  }
+  const url = t('url')
+  const partes = url ? partesDe(url) : null
+  const cual = partes ? `${partes.sitio}${partes.resto}`.slice(0, 80) : 'un enlace'
+  switch (herramienta) {
+    case 'enlaces_buscar': {
+      const que = t('texto') ?? t('etiqueta')
+      return { accion: 'Miró los enlaces', objeto: que ? `«${que.slice(0, 80)}»` : null }
+    }
+    case 'enlace_ficha':
+      if (!url) return { accion: 'Intentó resumir', objeto: cual }
+      return { accion: t('noLeido') && !t('resumen') ? 'No pudo leer' : 'Resumió', objeto: cual }
+    // El estado va antes que la dirección: en el ancho del chat, lo largo se corta al final.
+    case 'enlace_marcar': {
+      if (!url) return { accion: 'Intentó marcar', objeto: cual }
+      const estado = t('estado')
+      return { accion: `Pasó a ${estado === 'en-uso' ? 'en uso' : (estado ?? 'otro estado')}`, objeto: cual }
+    }
+    default:
+      return null
+  }
 }

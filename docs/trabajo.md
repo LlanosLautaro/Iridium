@@ -1571,3 +1571,11 @@ Hecho el 2026-12-22: al recibir un comentario, los nombres de tus otros proyecto
 
 ## T-302 — las aps instaladas localmente no se están actualizando solas, esperan a que yo toque el botón del run para compilarse y actualizarse, deberíamos arreglar eso
 Estado: nueva · Idea: usuario · Fecha: 2026-12-22
+
+## T-303 — Los plugins fluidos con Iridium ocupada
+Estado: nueva · Idea: pedido · Fecha: 2026-12-22
+El usuario siente «tremendamente lento» un plugin con vista propia (un tablero con zoom y arrastre). Medido aparte, en Edge con la misma placa, va fluido. Sospecha, sin medir dentro de Iridium: los clics, la rueda y cada pedido de `$` pasan por el proceso principal, que el 2026-12-22 con el avance solo trabajando llegó por momentos al 70 % de un núcleo, y en el registro leer la lista de proyectos tardó 16,1 s (10:46) y 8,3 s (10:48). Pedido: medir cuánto se traba el proceso principal mientras se usa un plugin y sacar de ahí el trabajo pesado (leer la lista de proyectos, por ejemplo).
+
+## T-304 — «Predeterminado» dice el modelo que Claude Code usa de verdad
+Estado: pendiente · Fecha: 2026-12-22 · Origen: R-217 · Tamaño: chico, sola
+Visto al resolver R-217: si no eliges modelo, Iridium muestra el que recomienda Claude Code (Opus 5.5), pero la conversación usa el que quedó guardado en los ajustes de Claude Code de la PC (`"model": "opus"`, que hoy es Opus 5.6). El selector y su «Predeterminado (…)» tienen que nombrar ese.

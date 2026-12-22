@@ -8,7 +8,7 @@ import { createRequire } from 'node:module'
 import { dirname, isAbsolute, join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
 import { CONECTOR_PC, type ConectorSesion, type EstadoConector } from '../../compartido/capacidades'
-import { ahoraDeArchivo, ahoraDeComando, ahoraDeIridium } from '../../compartido/en-vivo'
+import { ahoraDeArchivo, ahoraDeComando, ahoraDeIridium, pasoDeEnlaces } from '../../compartido/en-vivo'
 import {
   type AjusteIa,
   type ContextoConversacion,
@@ -570,6 +570,9 @@ export function herramientasDe(item: Json, carpeta: string): MensajeMotor[] {
           tipo: 'herramienta',
           accion: 'Usó',
           objeto: `${item.server} · ${item.tool}`,
+          ...(item.server === CONECTOR_IRIDIUM
+            ? pasoDeEnlaces(String(item.tool), (item.arguments ?? {}) as Record<string, unknown>)
+            : null),
           ahora:
             item.server === CONECTOR_PC || codexUsaLaPc(`mcp__${item.server}__${item.tool}`, item.arguments)
               ? 'Usando la PC'

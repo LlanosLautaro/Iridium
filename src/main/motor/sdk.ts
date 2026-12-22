@@ -41,7 +41,7 @@ import {
   NOMBRE_CONECTOR,
 } from '../../compartido/capacidades'
 import type { CapacidadesMotor, ComandoMotor, Pisa } from '../../compartido/comandos'
-import { ahoraDeHerramienta } from '../../compartido/en-vivo'
+import { ahoraDeHerramienta, pasoDeEnlaces } from '../../compartido/en-vivo'
 // Solo tipos de la app: así las herramientas de `tools/` cargan este archivo sin compilar.
 import type {
   AjusteIa,
@@ -184,6 +184,35 @@ export function modelosDe(
       esfuerzoPredeterminado: guardado && esfuerzos.includes(guardado) ? guardado : null,
     }
   })
+}
+
+/** Lo que se le pide a una sesión sin mensajes para saber el esfuerzo que aplica (`get_settings`, fuera de los tipos). */
+export interface SesionConAjustes {
+  setModel(modelo?: string): Promise<void>
+  getSettings(): Promise<{ applied?: { model?: string; effort?: unknown } } | null | undefined>
+}
+
+/**
+ * El esfuerzo de fábrica de cada modelo que acepta esfuerzo y no tiene uno guardado (R-217): lo dice Claude Code, sin
+ * gastar. De a uno y en orden: con los pedidos encimados contesta con el modelo de otro. Cada modelo tarda medio
+ * segundo, así que se avisa a medida que se sabe (`alSaber`); lo ya sabido (`sabidos`) no se vuelve a preguntar.
+ */
+export async function preguntarEsfuerzos(
+  s: SesionConAjustes,
+  modelos: readonly ModeloIa[],
+  sabidos: Map<string, Esfuerzo>,
+  alSaber: (id: string, esfuerzo: Esfuerzo) => void,
+): Promise<void> {
+  for (const m of modelos) {
+    await s.setModel(m.id === 'default' ? undefined : m.id)
+    const aplicado = (await s.getSettings())?.applied
+    // Una respuesta de otro modelo no sirve: queda sin saberse.
+    if (m.modeloReal && aplicado?.model !== m.modeloReal) continue
+    const e = aplicado?.effort
+    if (!esEsfuerzo(e) || !m.esfuerzos.includes(e)) continue
+    sabidos.set(m.modeloReal ?? m.id, e)
+    alSaber(m.id, e)
+  }
 }
 
 async function leerEsfuerzosGuardados(): Promise<EsfuerzosGuardados> {
@@ -542,6 +571,10 @@ function hechoCon(
       if (navegador) return enElNavegador(navegador, e)
       const pc = new RegExp(`^mcp__${CONECTOR_PC}__(.+)$`).exec(nombre)?.[1]
       if (pc) return enLaPc(pc, e)
+      const enlaces = nombre.startsWith('mcp__iridium__')
+        ? pasoDeEnlaces(nombre.slice('mcp__iridium__'.length), e)
+        : null
+      if (enlaces) return enlaces
       return { accion: 'Usó', objeto: nombre.replace(/^mcp__/, '').replace(/__/g, ' · ') }
     }
   }
@@ -1253,6 +1286,8 @@ function loginEnConsola(claude: string): Promise<void> {
 export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
   const ejecutable = opciones.rutaClaude ? { pathToClaudeCodeExecutable: opciones.rutaClaude } : {}
   let iniciando: Promise<void> | null = null
+  /** El esfuerzo de fábrica de cada modelo, ya preguntado (R-217): no cambia mientras corre esta versión. */
+  const esfuerzosSabidos = new Map<string, Esfuerzo>()
   /** El tamaño de la ventana de contexto de cada modelo (por su id): lo dicen las sesiones o se pregunta una vez. */
   const ventanas = new Map<string, Promise<number | null>>()
   const ventanaDe = (modelo: string | null): Promise<number | null> => {
@@ -1363,6 +1398,20 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
         if ((await conSesion) === false) return { estado: { tipo: 'sin-sesion' }, uso: null }
         return { estado: { tipo: 'falla', motivo: e instanceof Error ? e.message : String(e) }, uso: null }
       }
+    },
+
+    async completarEsfuerzos(modelos, alSaber) {
+      const faltan: ModeloIa[] = []
+      for (const m of modelos) {
+        if (m.motor === 'codex' || m.esfuerzoPredeterminado || m.esfuerzos.length === 0) continue
+        const ya = esfuerzosSabidos.get(m.modeloReal ?? m.id)
+        if (ya) alSaber(m.id, ya)
+        else faltan.push(m)
+      }
+      if (!faltan.length) return
+      await sinMensajes({ cwd: homedir(), settingSources: [], ...ejecutable }, (s) =>
+        preguntarEsfuerzos(s as unknown as SesionConAjustes, faltan, esfuerzosSabidos, alSaber),
+      )
     },
 
     iniciarSesion() {

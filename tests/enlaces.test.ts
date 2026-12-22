@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { pasoDeEnlaces } from '../src/compartido/en-vivo'
 import {
   claveDe,
   cuentasDe,
@@ -96,8 +97,8 @@ describe('anotar y los estados (EN-1, EN-5, EN-11)', () => {
     a = r.cambiarEstado(a, id, 'por-ver', T0 + 4000)
     const e = a.enlaces[0]
     expect(e?.estado).toBe('por-ver')
-    expect(e?.historia.map((h) => h.estado)).toEqual(['descartado', 'por-ver'])
-    expect(e?.historia[0]?.porque).toBe('pide cuenta')
+    expect(e?.historia.map((h) => h.estado)).toEqual(['en-uso', 'descartado', 'por-ver'])
+    expect(e?.historia[1]?.porque).toBe('pide cuenta')
     expect(e?.visto).toBe(r.fechaDe(T0 + 1000))
     // Uno que vuelve a aparecer desde el historial lo dice (EN-2).
     a = r.cambiarEstado(a, id, 'absorbido', T0 + 5000, 'T-12')
@@ -457,5 +458,150 @@ describe('el guardado en la carpeta Ideas (app/enlaces.ts)', () => {
     await writeFile(join(datos, huellaDeProyecto(proyecto), 'enlaces.json'), '{"guardado":{"enlaces":[]}}')
     const f = await fuentesDelPlugin([proyecto, join(dir, 'Beta')], datos)
     expect(f).toEqual([{ datos: { guardado: { enlaces: [] } }, resumenes: '{"enlaces":{}}' }])
+  })
+})
+
+describe('los enlaces para la IA (EN-I2)', () => {
+  const ALFA = { tipo: 'proyecto', carpeta: 'Alfa' } as const
+  const INICIO = { tipo: 'inicio' } as const
+  let dir: string
+  let e: Enlaces
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'enlaces-ia-'))
+    e = new Enlaces({
+      carpeta: async () => dir,
+      proyectos: async () => PROYECTOS,
+      fuentesPlugin: async () => [],
+      alCambiar: () => {},
+      registrar: () => {},
+      espera: 5,
+    })
+    // Uno de Alfa y Gamma, uno solo de Gamma y uno sin proyecto.
+    await e.anotar('https://a.org/compartido', { carpeta: 'Alfa', nombre: 'Alfa', detalle: 'La portada' })
+    await e.anotar('https://a.org/compartido', { carpeta: 'Gamma', nombre: 'Gamma' })
+    await e.anotar('https://a.org/de-gamma', { carpeta: 'Gamma', nombre: 'Gamma' })
+    await e.anotar('https://a.org/suelto')
+  })
+  afterEach(async () => {
+    await e.guardarYa()
+    await rm(dir, { recursive: true, force: true })
+  })
+  const uno = async (url: string) => {
+    const x = (await e.lista()).enlaces.find((y) => y.url === url)
+    if (!x) throw new Error(url)
+    return x
+  }
+
+  it('un proyecto ve solo los suyos, sin los nombres de los otros; el inicio, todos', async () => {
+    const t = (await e.paraIa('enlaces_buscar', {}, ALFA)).texto
+    expect(t).toContain('1 enlace de este proyecto')
+    expect(t).toContain('a.org/compartido')
+    expect(t).toContain('Para: La portada')
+    expect(t).not.toMatch(/Gamma|suelto/)
+    const todos = (await e.paraIa('enlaces_buscar', {}, INICIO)).texto
+    expect(todos).toContain('3 enlaces')
+    expect(todos).toContain('Proyectos: Alfa · La portada, Gamma')
+    // Uno ajeno contesta igual que uno que no existe.
+    const ajeno = await e.paraIa('enlace_marcar', { url: 'https://a.org/de-gamma', estado: 'en-uso' }, ALFA)
+    const nada = await e.paraIa('enlace_marcar', { url: 'https://nada.org', estado: 'en-uso' }, ALFA)
+    expect(ajeno).toEqual(nada)
+    expect(ajeno.ok).toBe(false)
+    expect((await e.paraIa('enlaces_buscar', { sinResumen: true }, ALFA)).ok).toBe(false)
+  })
+
+  it('Resumir: escribe la ficha, reusa las etiquetas y el pedido de los que faltan baja', async () => {
+    const falta = (await e.paraIa('enlaces_buscar', { sinResumen: true }, INICIO)).texto
+    expect(falta).toContain('3 enlaces')
+    expect(falta).toContain('Proyectos: Alfa, Beta, Gamma, Iridium.')
+    const r = await e.paraIa(
+      'enlace_ficha',
+      {
+        url: 'http://www.a.org/suelto/',
+        resumen: 'Algo útil.',
+        tipo: 'libreria',
+        temas: ['Dibujo'],
+        proyecto: 'beta',
+      },
+      INICIO,
+    )
+    expect(r.texto).toContain('Quedan 2 sin resumen')
+    expect(await uno('https://a.org/suelto')).toMatchObject({
+      resumen: 'Algo útil.',
+      tipo: 'Librería',
+      temas: ['Dibujo'],
+      proyectos: [{ carpeta: 'beta-app', nombre: 'Beta' }],
+      propuesto: 'Beta',
+      deUsuario: [],
+    })
+    await e.paraIa('enlace_ficha', { url: 'https://a.org/de-gamma', noLeido: 'pide cuenta' }, INICIO)
+    expect((await uno('https://a.org/de-gamma')).noLeido).toBe('pide cuenta')
+    expect((await e.paraIa('enlaces_buscar', { sinResumen: true }, INICIO)).texto).toContain('1 enlace')
+  })
+
+  it('no pisa lo del usuario; un proyecto que sacó no vuelve y otro distinto sí', async () => {
+    const url = 'https://a.org/suelto'
+    const { id } = await uno(url)
+    await e.cambiar(id, { tipo: 'Guía', nota: 'mía' })
+    await e.paraIa('enlace_ficha', { url, tipo: 'App', proyecto: 'Alfa' }, INICIO)
+    expect(await uno(url)).toMatchObject({ tipo: 'Guía', nota: 'mía', proyectos: [{ carpeta: 'Alfa' }] })
+    await e.cambiar(id, { proyectos: [] })
+    const r = await e.paraIa('enlace_ficha', { url, proyecto: 'Alfa' }, INICIO)
+    expect(r).toMatchObject({ ok: false })
+    expect(r.texto).toContain('el usuario ya lo sacó')
+    await e.paraIa('enlace_ficha', { url, proyecto: 'Gamma' }, INICIO)
+    expect((await uno(url)).proyectos).toEqual([{ carpeta: 'Gamma', nombre: 'Gamma' }])
+    expect((await e.paraIa('enlace_ficha', { url, proyecto: 'Zeta' }, INICIO)).ok).toBe(false)
+    // El primero que sacó tampoco vuelve después de proponer otro.
+    await e.cambiar(id, { proyectos: [] })
+    expect((await e.paraIa('enlace_ficha', { url, proyecto: 'Alfa' }, INICIO)).ok).toBe(false)
+    expect((await e.paraIa('enlace_ficha', { url, proyecto: 'Gamma' }, INICIO)).ok).toBe(false)
+    expect((await uno(url)).proyectos).toEqual([])
+  })
+
+  it('marca en uso y absorbido con a dónde fue; no descarta ni saca del historial', async () => {
+    const url = 'https://a.org/compartido'
+    await e.paraIa('enlace_marcar', { url, estado: 'en-uso', fue: 'T-12' }, ALFA)
+    expect(await uno(url)).toMatchObject({
+      estado: 'en-uso',
+      historia: [{ estado: 'en-uso', porque: 'T-12' }],
+    })
+    expect((await e.paraIa('enlace_marcar', { url, estado: 'descartado' }, ALFA)).ok).toBe(false)
+    await e.paraIa('enlace_marcar', { url, estado: 'absorbido', fue: 'D-40' }, ALFA)
+    expect(await uno(url)).toMatchObject({ estado: 'absorbido', fue: 'D-40' })
+    const r = await e.paraIa('enlace_marcar', { url, estado: 'visto' }, ALFA)
+    expect(r.ok).toBe(false)
+    expect(r.texto).toContain('Absorbido en D-40')
+    expect((await e.paraIa('enlaces_buscar', {}, ALFA)).texto).toBe('No hay enlaces de este proyecto.')
+    expect((await e.paraIa('enlaces_buscar', { historial: true }, ALFA)).texto).toContain('Absorbido en D-40')
+  })
+
+  it('uno que ya estaba en uso anota dónde se usa', async () => {
+    const url = 'https://a.org/compartido'
+    await e.paraIa('enlace_marcar', { url, estado: 'en-uso' }, ALFA)
+    await e.paraIa('enlace_marcar', { url, estado: 'en-uso', fue: 'T-12' }, ALFA)
+    expect((await uno(url)).historia).toMatchObject([{ estado: 'en-uso', porque: 'T-12' }])
+  })
+
+  it('sacar de En uso a mano quita su fecha', async () => {
+    const { id } = await uno('https://a.org/suelto')
+    await e.estado(id, 'en-uso')
+    await e.estado(id, 'visto')
+    expect((await uno('https://a.org/suelto')).historia).toEqual([])
+  })
+
+  it('los pasos se dicen en palabras', () => {
+    expect(pasoDeEnlaces('enlaces_buscar', {})).toEqual({ accion: 'Miró los enlaces', objeto: null })
+    expect(pasoDeEnlaces('enlace_ficha', { url: 'https://www.a.org/x', resumen: 'r' })).toEqual({
+      accion: 'Resumió',
+      objeto: 'a.org/x',
+    })
+    expect(pasoDeEnlaces('enlace_marcar', { url: 'https://a.org/x', estado: 'en-uso' })).toEqual({
+      accion: 'Pasó a en uso',
+      objeto: 'a.org/x',
+    })
+    // Sin dirección no hizo nada: no se lee como hecho.
+    expect(pasoDeEnlaces('enlace_marcar', { estado: 'en-uso' })?.accion).toBe('Intentó marcar')
+    expect(pasoDeEnlaces('enlace_ficha', {})?.accion).toBe('Intentó resumir')
+    expect(pasoDeEnlaces('revisar_formatos', {})).toBeNull()
   })
 })
