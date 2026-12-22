@@ -1534,9 +1534,9 @@ D-373: un plugin con acceso completo corre su parte de fondo en un proceso apart
 Hecho el 2026-12-21: un plugin con acceso completo puede tener su `fondo.js` con Node entero, que vive con el plugin y se corta con lo que lanzó; «Sistema» de ejemplo y la guía del framework (PG-I4, D-375, `evidencia/PG-I4.md`).
 
 ## T-295 — Pedidos a Iridium desde otros proyectos
-Estado: en curso (hecho; espera Q-538) · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
+Estado: hecho · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
 Evaluada el 2026-12-21: la IA de otro proyecto usa una herramienta nueva del conector (pedir_a_iridium) y el pedido llega a las ideas sueltas de Ideas como «Pedido de …», con su filtro, sin nombrar otros proyectos en el repo (D-374). Mediano, del frente Ideas; va sola.
-Hecho el 2026-12-21: la IA de cualquier proyecto le deja a Iridium un pedido con la herramienta pedir_a_iridium y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro Pedidos; se aprueba, se rechaza, se habla o se mueve a un proyecto como cualquier idea.
+Hecho el 2026-12-21: la IA de cualquier proyecto le deja a Iridium un pedido con la herramienta pedir_a_iridium y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro Pedidos; se aprueba, se rechaza, se habla o se mueve a un proyecto como cualquier idea. Que lleguen al proyecto Iridium sigue en T-299.
 
 ## T-296 — Citar una pregunta en la conversación
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
@@ -1549,3 +1549,7 @@ Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium
 
 ## T-298 — Grabar ideas habladas desde el celular
 Estado: pendiente · Idea: usuario · Fecha: 2026-12-21
+
+## T-299 — Los pedidos llegan al proyecto Iridium
+Estado: pendiente · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
+Pedido del usuario en el chat (2026-12-21): los pedidos de otros proyectos van a las ideas del proyecto Iridium (su trabajo.md), no a las sueltas, para verlos en su chat y que la revisión del avance solo los evalúe y prepare. Cómo se trata el nombre del proyecto que pide (D-082), en Q-540. En una PC sin el repo de Iridium siguen yendo a las sueltas. Incluye pasar el pedido que ya está en las sueltas.
