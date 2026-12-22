@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Enlaces · uno que vuelve</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="enlaces.css">
+</head>
+<!-- EN-10 (EN-2): copiaste un enlace que ya tuviste y está en el historial (descartado o absorbido). No se anota de nuevo:
+     arriba de la lista sale el aviso con su fecha y su porqué, y Volver a mirarlo lo trae a «Por ver» con su ficha.
+     Si el que copiás ya está en la lista (por ver, visto o en uso), no hay aviso: suena el «toc» de dos golpes y su
+     fila se resalta y se abre (como «tldraw/tldraw» acá abajo, con «Ya estaba»). -->
+<body data-marco="inicio" data-seccion="enlace" data-nombre-seccion="Enlaces" data-inicio-seccion="enlaces.html" data-atajo="Ctrl+6">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Enlaces</h1>
+      <span class="acciones-cab">
+        <label class="interruptor" title="Mientras ves esta sección, lo que copiás se anota"><input type="checkbox" checked><span>Anotando lo que copiás</span></label>
+        <button class="boton secundario"><i data-ic="robot"></i>Resumir los nuevos <span class="cuenta">2</span></button>
+        <button class="boton principal"><i data-ic="abrir"></i>Abrir el siguiente</button>
+      </span>
+    </div>
+    <div class="filtros"><button class="filtro elegido">Por ver <span class="cuenta">9</span></button><button class="filtro">Vistos <span class="cuenta">131</span></button><button class="filtro">En uso <span class="cuenta">6</span></button><button class="filtro">Todos <span class="cuenta">146</span></button><button class="filtro">Historial <span class="cuenta">61</span></button></div>
+  </header>
+  <div class="contenido centrado">
+    <div>
+      <div class="herramientas">
+        <label class="buscar"><i data-ic="buscar"></i><input class="campo" placeholder="Buscá, o pegá un enlace para anotarlo" aria-label="Buscar o anotar un enlace"></label>
+        <select class="selector" aria-label="De qué proyecto"><option>Todos los proyectos</option><option>Sin proyecto</option><option>Alfa</option><option>Beta</option><option>Iridium</option></select>
+        <select class="selector" aria-label="Con qué etiqueta"><option>Todas las etiquetas</option></select>
+      </div>
+
+      <div class="recuadro aviso" role="status">
+        <i data-ic="reloj"></i>
+        <div class="cuerpo-recuadro">
+          <span>Ya lo tuviste: <strong>notion.so/templates/roadmap</strong>, descartado el 20 dic: «pide cuenta para verlo».</span>
+          <div class="acciones-recuadro"><button class="boton secundario chico">Volver a mirarlo</button><button class="boton sin-fondo chico">Dejarlo así</button></div>
+        </div>
+      </div>
+
+      <div class="filas con-lineas">
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">pbakaus/impeccable</span><span class="detalle">github.com · sin resumen todavía</span></span><span class="meta">hoy</span></div>
+        <div class="fila con-detalle enlace por-ver elegida"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">tldraw/tldraw</span><span class="detalle">github.com · Librería · diseño, pizarras</span></span><span class="meta"><span class="senal blanco">Ya estaba</span><span class="proyectos-fila">Alfa · Iridium</span>ayer</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Three.js Journey</span><span class="detalle">threejs-journey.com · Guía · 3D, animación</span></span><span class="meta"><span class="proyectos-fila">Gamma</span>18 dic</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Un servidor MCP para leer el portapapeles con permiso</span><span class="detalle">github.com · Herramienta · agentes</span></span><span class="meta"><span class="proyectos-fila">Iridium · Plugins</span>15 dic</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">logseq/logseq</span><span class="detalle">github.com · App · notas</span></span><span class="meta"><span class="proyectos-fila">Iridium · Ideas</span>5 nov</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+</body>
+</html>

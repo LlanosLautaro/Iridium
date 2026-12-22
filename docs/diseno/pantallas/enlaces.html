@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Enlaces · la lista y la ficha de un enlace</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="enlaces.css">
+</head>
+<!-- Enlaces (D-376, D-377, modulos/enlaces/ux.md › EN-W1): una sección del inicio, al final de la barra (Ctrl+6).
+     Arriba, lo de todos los días: si anota lo que copiás, Resumir los nuevos y Abrir el siguiente (la principal).
+     Un solo campo busca o, si lo que pegás es una dirección, la anota. Un enlace se abre en su lugar con su ficha. -->
+<body data-marco="inicio" data-seccion="enlace" data-nombre-seccion="Enlaces" data-inicio-seccion="enlaces.html" data-atajo="Ctrl+6">
+<main class="seccion">
+  <header class="cabecera">
+    <div class="fila-cab"><h1>Enlaces</h1>
+      <span class="acciones-cab">
+        <label class="interruptor" title="Mientras ves esta sección, lo que copiás se anota"><input type="checkbox" checked><span>Anotando lo que copiás</span></label>
+        <button class="boton secundario" title="Le pide a la IA el resumen y las etiquetas de los que no tienen"><i data-ic="robot"></i>Resumir los nuevos <span class="cuenta">2</span></button>
+        <button class="boton principal"><i data-ic="abrir"></i>Abrir el siguiente</button>
+      </span>
+    </div>
+    <div class="filtros"><button class="filtro elegido">Por ver <span class="cuenta">9</span></button><button class="filtro">Vistos <span class="cuenta">131</span></button><button class="filtro">En uso <span class="cuenta">6</span></button><button class="filtro">Todos <span class="cuenta">146</span></button><button class="filtro">Historial <span class="cuenta">61</span></button></div>
+  </header>
+  <div class="contenido centrado">
+    <div>
+      <div class="herramientas">
+        <label class="buscar"><i data-ic="buscar"></i><input class="campo" placeholder="Buscá, o pegá un enlace para anotarlo" aria-label="Buscar o anotar un enlace"></label>
+        <select class="selector" aria-label="De qué proyecto"><option>Todos los proyectos</option><option>Sin proyecto</option><option>Alfa</option><option>Beta</option><option>Iridium</option></select>
+        <select class="selector" aria-label="Con qué etiqueta"><option>Todas las etiquetas</option><optgroup label="Tipo"><option>Herramienta</option><option>Librería</option><option>Guía</option><option>Inspiración</option></optgroup><optgroup label="Tema"><option>diseño</option><option>agentes</option><option>3D</option></optgroup></select>
+      </div>
+
+      <div class="filas con-lineas">
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">pbakaus/impeccable</span><span class="detalle">github.com · sin resumen todavía</span></span><span class="meta">hoy</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Cómo hacer un modo foco que no moleste</span><span class="detalle">un blog · sin resumen todavía</span></span><span class="meta">hoy</span></div>
+
+        <!-- La ficha abierta (PZ-13): un clic en la fila la abre; otro clic o Esc la cierra. Lo que se cambia se guarda solo. -->
+        <div class="fila con-detalle enlace por-ver abierta"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">tldraw/tldraw</span><span class="detalle">github.com · Librería · diseño, pizarras</span></span><span class="meta"><span class="proyectos-fila">Alfa · Iridium</span>ayer</span></div>
+        <div class="cuerpo-fila ficha-enlace">
+          <p class="resumen">Una pizarra infinita para la web, de código abierto: dibujar, flechas que siguen a las tarjetas, notas y exportar a imagen. Lo útil: cómo engancha las flechas a las tarjetas y su forma de guardar la pizarra en un solo archivo. Se parece a <a class="nota-enlace" href="#"><i data-ic="enlace"></i>excalidraw/excalidraw<span class="sitio">github.com</span></a>, que ya tenés en uso.</p>
+          <dl class="datos">
+            <dt>Tipo</dt>
+            <dd><select class="selector sin-borde" aria-label="Tipo"><option>Librería</option><option>Herramienta</option><option>App</option><option>Guía</option><option>Inspiración</option><option>Referencia</option><option>Noticia</option></select></dd>
+            <dt>Temas</dt>
+            <dd><span class="ficha"><b>diseño</b><button class="quitar" aria-label="Sacar diseño"><i data-ic="cerrar"></i></button></span><span class="ficha"><b>pizarras</b><button class="quitar" aria-label="Sacar pizarras"><i data-ic="cerrar"></i></button></span><button class="boton sin-fondo chico"><i data-ic="mas"></i>Tema</button></dd>
+            <dt>Proyectos</dt>
+            <dd><span class="ficha"><b>Alfa</b><span class="detalle-proy">· El tablero</span><button class="quitar" aria-label="Sacar Alfa"><i data-ic="cerrar"></i></button></span><span class="ficha"><b>Iridium</b><span class="detalle-proy">· Diseño</span><button class="quitar" aria-label="Sacar Iridium"><i data-ic="cerrar"></i></button></span><button class="boton sin-fondo chico" data-abre="menu-proyecto"><i data-ic="mas"></i>Proyecto</button></dd>
+            <dt>Nota</dt>
+            <dd class="nota-dd"><textarea class="area" aria-label="Tu nota">Mirar cómo dibuja las flechas cuando movés una tarjeta</textarea></dd>
+          </dl>
+          <p class="fechas">Anotado el 20 dic · visto hoy · resumen de la IA del 20 dic</p>
+          <div class="pie-fila">
+            <button class="boton sin-fondo chico"><i data-ic="abrir"></i>Abrir</button>
+            <button class="boton sin-fondo chico"><i data-ic="ok"></i>En uso</button>
+            <button class="boton sin-fondo chico" data-pide="absorbido"><i data-ic="derecha"></i>Absorbido…</button>
+            <button class="boton sin-fondo chico" data-pide="descartar"><i data-ic="cerrar"></i>Descartar…</button>
+            <button class="boton solo-icono chico" aria-label="Más" data-abre="menu-mas"><i data-ic="puntos"></i></button>
+          </div>
+          <div class="pide" id="pide-descartar"><input class="campo chico" placeholder="Por qué no sirve (por ejemplo: pide cuenta)" aria-label="Por qué no sirve"><button class="boton secundario chico">Descartar</button><button class="boton sin-fondo chico" data-cierra>Cancelar</button></div>
+          <div class="pide" id="pide-absorbido"><input class="campo chico" placeholder="A dónde fue: una idea, una decisión, una entrada de la Biblioteca" aria-label="A dónde fue"><button class="boton secundario chico">Pasar al historial</button><button class="boton sin-fondo chico" data-cierra>Cancelar</button></div>
+          <div class="menu" id="menu-proyecto" role="menu">
+            <h4 class="titulo-menu">Sumar a un proyecto</h4>
+            <button role="menuitem">Beta</button><button role="menuitem">Gamma</button><button role="menuitem">Delta</button>
+          </div>
+          <div class="menu" id="menu-mas" role="menu">
+            <button role="menuitem"><i data-ic="robot"></i>Resumir de nuevo</button>
+            <button role="menuitem"><i data-ic="izquierda"></i>Volver a por ver</button>
+            <hr>
+            <button role="menuitem" class="peligroso"><i data-ic="papelera"></i>Borrar del todo…</button>
+          </div>
+        </div>
+
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Three.js Journey</span><span class="detalle">threejs-journey.com · Guía · 3D, animación</span></span><span class="meta"><span class="proyectos-fila">Gamma</span>18 dic</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Un servidor MCP para leer el portapapeles con permiso</span><span class="detalle">github.com · Herramienta · agentes</span></span><span class="meta"><span class="proyectos-fila">Iridium · Plugins</span>15 dic</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">Paletas para interfaces oscuras que no cansan la vista y se leen bien de noche</span><span class="detalle">un blog · Inspiración · diseño, color</span></span><span class="meta">12 dic</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">logseq/logseq</span><span class="detalle">github.com · App · notas</span></span><span class="meta"><span class="proyectos-fila">Iridium · Ideas</span>5 nov</span></div>
+        <div class="fila con-detalle enlace por-ver"><span class="icono-fila"><i data-ic="enlace"></i></span><span class="principal-fila"><span class="titulo-fila">rive.app</span><span class="detalle">rive.app · Herramienta · animación</span></span><span class="meta"><span class="proyectos-fila">Iridium · Mascotas</span>2 nov</span></div>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="../piezas.js"></script>
+<script>
+  // Solo en la maqueta: Descartar… y Absorbido… abren su línea debajo del pie; Cancelar la cierra.
+  for (const b of document.querySelectorAll('[data-pide]')) b.onclick = () => {
+    for (const p of document.querySelectorAll('.pide')) p.classList.remove('abierto')
+    const p = document.getElementById('pide-' + b.dataset.pide)
+    p.classList.add('abierto'); p.querySelector('input').focus()
+  }
+  for (const c of document.querySelectorAll('[data-cierra]')) c.onclick = () => c.closest('.pide').classList.remove('abierto')
+</script>
+</body>
+</html>
