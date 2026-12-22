@@ -20,6 +20,7 @@ Con el Claude Code que trae Iridium (SDK 0.3.309, Claude Code 2.1.309, Windows 1
 - **En Windows, Claude Code no lo tiene.** El `claude.exe` de Windows dice «Computer control is macOS-only» y la documentación de Claude Code, «Computer use in the CLI is not available on Linux or Windows. On Windows, use Desktop instead». En Windows lo tiene la app de escritorio de Claude (desde abril de 2026, en vista previa), que Iridium no puede usar desde sus sesiones. Hay pedidos abiertos para que llegue a Claude Code en Windows, sin fecha. Además, pide una sesión interactiva (no anda con `-p`), así que el Agent SDK no lo tendría ni en Mac (`modulos/paridad/investigacion.md` › La PC).
 - **Servidores de terceros:** Windows-MCP (CursorTouch, MIT, el más usado: Python 3.13 y uv), `windows-computer-use-mcp` (npm) y `mcp-windows` (.NET 8). Dan capturas, mouse, teclado y leer las ventanas. Son código de otros con control total del escritorio: en P2, se instalan solo con el ok explícito del usuario.
 - **Uno propio de Iridium:** Iridium ya saca capturas (Electron) y podría servir mouse y teclado con una pieza nativa, como un servidor MCP suyo (va con la idea de T-118, el MCP de Iridium). Es el trabajo más grande y lo que hace con la PC queda a cargo de Iridium.
+- **En continuo, con video en vivo** (Skydive de OpenAI): qué es, qué costaría y qué cambiaría, en `uso-continuo-de-la-pc.md`.
 
 ## Fuentes
 - `spikes/S-8-capacidades/` (las salidas de la sesión real).

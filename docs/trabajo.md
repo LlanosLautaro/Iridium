@@ -358,10 +358,11 @@ Hecho el 2026-11-30: en Ajustes › IA eliges la imagen y el color de la IA (lib
 El nombre de la IA en la conversación («Claudio») llevaría una imagen de perfil por fuente de IA (Claude, en este caso), elegida por el usuario, y un color también a elección. Va con Ajustes › Perfil (AJ-2, donde ya se elige el nombre) y con el color donde informa (D-124): hay que decidir si el color es libre o de una lista acotada para que no choque con el verde, el ámbar y el rojo, que ya dicen algo. Es una función nueva, no un arreglo: después de DI-I3.
 
 ## T-73 — ckryptickunal/OpenDesigner
-Estado: nueva · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/ckryptickunal/OpenDesigner
+Estado: hecho · Idea: enlace · Fecha: 2026-11-16 · Enlace: https://github.com/ckryptickunal/OpenDesigner
 Evaluada el 2026-11-26: leer el repositorio y proponer qué ideas de diseño copiar al frente Diseño o al framework (06-ui) es chico. No va directo: según el método, lo que se saca de un enlace lo elegís vos en el chat; se hace en una conversación con vos.
 Recomendación: aprobar — leerlo es chico y puede dar ideas para Diseño. Todavía no lo leí: lo que se saque lo eliges tú.
 una skill de diseño para ver si podemos copiar ideas
+Hecho el 2026-12-22: pasó a Enlaces.
 
 ## T-74 — Ver desde acá si la IA de la otra persona trabaja bien con Iridium
 Estado: descartado · Idea: usuario · Fecha: 2026-11-16 · Origen: pedido del usuario al hacer público el repo (D-132)
@@ -1438,9 +1439,10 @@ Estado: pendiente · Fecha: 2026-12-15 · Origen: 2026-12-14, la versión 1.14.1
 El 2026-12-09 y el 2026-12-14, las dos veces después de «Cerrar cuando termine», el instalador silencioso siguió 15 minutos sin terminar, sin nada colgado de él ni corriendo desde la carpeta de Iridium; la versión entró después con Actualizar. Desde 1.14.3 el registro de la ventanita anota las ventanas del instalador («ventanas: …») cuando tarda: con la próxima vez que pase se ve si espera un cartel (electron-builder tiene dos sin respuesta automática: «uninstallFailed» y «decompressionFailed») y se arregla la causa.
 
 ## T-276 — Skye Dive de OpenAI: la IA que usa la PC en continuo
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
+Estado: hecho · Idea: usuario · Fecha: 2026-12-15 · Tamaño: chico, sola
 Evaluada el 2026-12-15: es una lectura, no un cambio: mirar la noticia de OpenAI y dejar una nota en `research/` con qué es (uso de la PC continuo, sin captura → acción), qué modelos lo traen, cuánto costaría hacerlo con Claude o Codex en Iridium y qué cambiaría en Iridium si se vuelve lo normal; sin tocar la app. Chica, del Núcleo, va sola; lo que proponga para Iridium, como idea nueva para que la apruebes.
 Recomendación: aprobar — es una lectura corta que deja una nota y no toca la app. Sirve para saber a tiempo si cambia el rumbo de Iridium.
+Hecho el 2026-12-22: la nota está en `research/uso-continuo-de-la-pc.md`. Se llama Skydive, ya está en Windows y solo anda dentro de la app de ChatGPT, así que Iridium no lo puede usar; imitarlo con Claude no conviene. No cambia el rumbo. Quedó T-315 (volver a mirarlo en marzo) para que la apruebes.
 
 ## T-277 — Lo comprobado por el evaluador, fuera de la Bandeja
 Estado: hecho · Frente: Preguntas · Fecha: 2026-12-15 · Origen: R-210
@@ -1646,3 +1648,9 @@ Al abrir una idea, la nota muestra los asteriscos de la negrita («**1. Que Clau
 Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Frente: Enlaces · Origen: T-308
 Evaluada el 2026-12-22: chica, del frente Enlaces. Los 183 que llegaron del plugin no tienen título, porque Iridium solo lo busca al anotar uno nuevo: la lista son direcciones y hay que abrir cada una para saber qué es. Haría falta pedirle el título a cada sitio, de a pocos y una sola vez, al abrir Enlaces; el que no lo da queda como está. Va sola.
 Recomendación: aprobar — es lo que más cuesta al mirar la lista, y no gasta uso de la IA: solo entra una vez a cada sitio que ya guardaste.
+
+## T-315 — Volver a mirar el uso continuo de la PC
+Estado: nueva · Idea: IA · Fecha: 2026-12-22 · Origen: T-276
+Hacia marzo de 2027, repasar las tres señales de `research/uso-continuo-de-la-pc.md` › Cuándo volver a mirarlo: si OpenAI abrió Skydive a Codex o a la API, si Claude tiene algo parecido y si hay mediciones independientes. Si alguna se dio, proponer cómo probarlo en el evaluador, que es donde más serviría.
+Evaluada el 2026-12-22: chica, del Núcleo; es otra lectura corta, sin tocar la app, y puede ir sola cuando llegue la fecha.
+Recomendación: aprobar — cuesta poco y evita enterarse tarde si la IA pasa a usar la PC en vivo.
