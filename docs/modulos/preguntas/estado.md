@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-14, 1.14.0) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-21, citar una pregunta** (T-296, R-216, avance solo): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`, 5 de 6); si se entiende, en Q-534.
+**2026-12-21, citar una pregunta** (T-296, R-216, avance solo): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar (D-196), para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`, 5 de 6); se entiende (Q-534): T-296 hecha, R-216 cerrado.
 
 **2026-12-15, el evaluador habla en el chat** (T-277, D-358; PR-I8, hecha en un avance solo): cuando la IA le pasa los criterios al evaluador, en la conversación aparece «Evaluador de Claude» en su propio recuadro, entre lo que la IA dice antes y después, con lo primero que dijo, su respuesta (✓ y ✕ por criterio), sus pasos plegados y cuánto tardó y gastó; mientras trabaja, la ruedita con su último paso. Iridium lo reconoce porque su pedido empieza con «Sos el evaluador» (lo dice `referencias/evaluador.md`). Los demás subagentes siguen como antes. Lo comprobó otra IA (`evidencia/PR-I8.md`, 6 de 7); si se lee bien, en Q-515.
 
@@ -60,9 +60,9 @@
 - [x] El evaluador habla en el chat con su burbuja: lo que dice, su respuesta y sus pasos plegados (T-277, D-358, PR-I8)
   - [x] Mirar si se lee como una conversación (T-277, Q-515: se lee; falta su burbuja como la de la IA)
 - [x] El evaluador con su burbuja como la IA: su nombre arriba, lo que dice y sus comandos debajo, con la mascota (T-281, PR-I9)
-  - [ ] Mirar si se lee como la burbuja de la IA (T-281, Q-522, chico)
+  - [x] Mirar si se lee como la burbuja de la IA (T-281, Q-522)
 - [x] Citar una pregunta de la Bandeja en la conversación del proyecto, para hablarla antes de avanzar (T-296, R-216)
-  - [ ] Mirar si se entiende «Citar» (T-296, Q-534, chico)
+  - [x] Mirar si se entiende «Citar» (T-296, Q-534)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -78,7 +78,7 @@
 | PR-I5 | Lo comprobado en el celular: quién, cuántos andan y lo que te toca (T-262) | hecho (probada en Q-496, 2026-12-14) |
 | PR-I6 | Lo que se aprueba, a la vista: la sección o el documento que cita «Decide:», entero y en su forma (T-161, D-350) | hecho (mirada en Q-507, 2026-12-14) |
 | PR-I8 | El evaluador habla en el chat con su burbuja (T-277, D-358) | hecho (comprobada por el evaluador, `evidencia/PR-I8.md`; mirada en Q-515, sigue en T-281) |
-| PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | en curso (comprobada por el evaluador, `evidencia/PR-I9.md`; espera Q-522) |
+| PR-I9 | El evaluador con su burbuja como la de la IA: lo que dice y sus comandos en orden, con la mascota (T-281) | hecho (comprobada por el evaluador, `evidencia/PR-I9.md`; la miraste en Q-522) |
 | PR-I7 | Lo comprobado sale de la Bandeja y del celular: quedan solo las casillas del usuario (T-277, D-356) | hecho (comprobada por el evaluador, `evidencia/PR-I7.md`, 2026-12-15) |
 
 ## Log de iteraciones
@@ -183,5 +183,5 @@
 - **Encontrado en la calidad:** en la galería de lo comprobado las capturas oscuras se mezclaban con el fondo negro (R-208: ahora cada una tiene su borde) y la captura ampliada no se cerraba al tocar el vacío alrededor de una captura angosta (R-209: ahora cualquier clic fuera de la imagen la cierra, también en la Tienda y en las maquetas citadas).
 
 ## Próximo paso
-Esperar Q-522 y Q-534 («Citar» en la Bandeja: si se entiende, T-296 pasa a `hecho` y se cierra R-216). De Q-522 (el evaluador con su burbuja como la de la IA): si anda, T-281 y PR-I9 pasan a `hecho` y se cierra R-210; si no, lo que diga va como trabajo del frente.
-**Leer antes:** `respuestas/Q-522.md`, `respuestas/Q-534.md` y este archivo › PR-I9 y › T-296.
+Nada abierto: el evaluador con su burbuja (Q-522) y «Citar» (Q-534) andan, T-281 y T-296 hechas. Lo que salga del uso va a `trabajo.md` con `Frente: Preguntas`.
+**Leer antes:** este archivo.

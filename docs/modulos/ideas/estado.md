@@ -37,7 +37,7 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 - [x] Los enlaces anotados antes también traen su miniatura, y el detalle es lo que escribiste (R-168)
 - [x] Editar un enlace para revisar desde su menú (T-219, Q-446)
 - [x] Que la IA de otro proyecto le deje pedidos a Iridium, y verlos en Ideas (T-295, D-374)
-  - [ ] Mirar si se entiende qué es un pedido (T-295, Q-535, chico)
+  - [ ] Mirar si se entiende qué es un pedido (T-295, Q-538)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -96,4 +96,4 @@ La forma C (D-128), aprobar es pasar al trabajo (D-129), la UX aprobada (Q-180) 
 **Verificado:** `pnpm test` (797 pasan), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` (127 pasan).
 
 ## Próximo paso
-Los pedidos a Iridium (T-295) están hechos; espera tu mirada en Q-535 (si se entiende qué es un pedido). Lo que salga de ahí o del uso va a `trabajo.md` con `Frente: Ideas`.
+Los pedidos a Iridium (T-295) están hechos; en Q-535 no viste el pedido: estaba guardado y se leía bien, así que vuelve como Q-538 (dónde se ve, en Ideas del inicio, y si se entiende). Lo que salga de ahí o del uso va a `trabajo.md` con `Frente: Ideas`.

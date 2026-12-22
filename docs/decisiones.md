@@ -296,6 +296,7 @@
 | D-374 | 2026-12-21 | Ideas | 10 | Los pedidos a Iridium llegan como ideas sueltas de tipo «pedido», fuera del repo | vigente |
 | D-375 | 2026-12-21 | Plugins | PG-I4 | PG-I4 construida: la parte de fondo con Node de los plugins, con «Sistema» de ejemplo | vigente |
 | D-376 | 2026-12-21 | Enlaces | 10 | Los enlaces pasan a ser una sección de Iridium para todos los proyectos, con historial | vigente |
+| D-377 | 2026-12-21 | Enlaces | 2. Definición (Enlaces) | Enlaces: la definición aprobada, y lo pegado en Ideas va a Enlaces | vigente |
 
 ---
 
@@ -6556,3 +6557,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Muchos enlaces son de otros proyectos y hoy su IA no los ve; con historial, un enlace descartado o ya usado no se vuelve a evaluar de cero.
 
 **Consecuencias:** El frente sigue con la definición, la UX, el diseño técnico y unas tres iteraciones. Los datos quedan fuera del repo (D-082). Hay que decidir en la definición qué pasa con «Para revisar» de Ideas y el permiso de portapapeles pasa de un plugin a una sección de Iridium.
+
+## D-377 — Enlaces: la definición aprobada, y lo pegado en Ideas va a Enlaces
+
+- **Fecha:** 2026-12-21
+- **Ámbito:** Enlaces
+- **Hito o paso:** 2. Definición (Enlaces)
+- **Estado:** vigente
+
+**Contexto:** Q-537: aprobar `modulos/enlaces/definicion.md` (cinco estados, tipo + temas, varios proyectos por enlace, la IA puede marcar uno como usado; afuera el resumen automático y las copias de páginas) y elegir qué pasa con «Para revisar» de Ideas.
+
+**Opciones consideradas:**
+1. A) Un solo lugar (elegida): la búsqueda encuentra todos; más trabajo, porque Ideas cambia y hay mudanza
+2. B) Ideas aparte: menos trabajo, pero dos lugares para lo mismo y la búsqueda no ve lo pegado en Ideas
+
+**Decisión:** Definición aprobada tal como está. Un enlace vive en un solo lugar: pegar un enlace en Ideas de un proyecto lo anota en Enlaces, asignado a ese proyecto; «Para revisar» de Ideas muestra los enlaces por ver de ese proyecto; Revisar con la IA sigue igual y el enlace pasa a absorbido con la idea que salió. Los `Idea: enlace` que ya hay se mudan a Enlaces.
+
+**Motivo:** Elegido por el usuario (Q-537 A): un enlace en un solo lugar y una sola búsqueda.
+
+**Consecuencias:** La UX de Enlaces incluye cómo se ve «Para revisar» en Ideas; el diseño técnico, la mudanza de los `Idea: enlace` de cada proyecto (además de los del plugin) y qué queda en `trabajo.md`. Toca el frente Ideas: su UX › Para revisar cambia cuando se construya.

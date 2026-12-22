@@ -1462,9 +1462,10 @@ Criterios (para el evaluador):
 Hecho el 2026-12-16: mientras la IA trabaja, el detalle de la cuenta del pie trae el desglose del turno anterior con lo nuevo sumado a la conversación y una nota que dice que es aproximado; el exacto llega al terminar. Sin desglose anterior (el primer mensaje, Codex) se ve el total. Comprobado por otra IA (`evidencia/T-280.md`); probado en Q-523 (2026-12-16): anda.
 
 ## T-281 — El evaluador con su burbuja como la IA
-Estado: en curso · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-16 · Origen: Q-515
 Tu nota en Q-515: hoy el evaluador aparece en un recuadro único. Lo que querías: que tenga su burbuja como la IA principal, con su nombre arriba y debajo, en vivo, lo que va diciendo y los comandos que usa (sus pasos, como los de la IA). Por ahora reutiliza la mascota. Sigue a R-210 y D-358.
 Construido el 2026-12-16 en PR-I9, comprobado por otra IA: falta que lo mires (Q-522).
+Hecho el 2026-12-21: el evaluador habla en el chat con su burbuja como la de la IA, su nombre arriba y lo que dice y sus comandos debajo, con la mascota; lo miraste en Q-522.
 
 ## T-282 — Bajar el APK de Iridium sin celular emparejado
 Estado: en curso (construido; espera tu prueba con un celular de verdad) · Frente: Tienda · Fecha: 2026-12-16
@@ -1533,16 +1534,17 @@ D-373: un plugin con acceso completo corre su parte de fondo en un proceso apart
 Hecho el 2026-12-21: un plugin con acceso completo puede tener su `fondo.js` con Node entero, que vive con el plugin y se corta con lo que lanzó; «Sistema» de ejemplo y la guía del framework (PG-I4, D-375, `evidencia/PG-I4.md`).
 
 ## T-295 — Pedidos a Iridium desde otros proyectos
-Estado: en curso (hecho; espera Q-535) · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
+Estado: en curso (hecho; espera Q-538) · Idea: usuario · Frente: Ideas · Fecha: 2026-12-21 · Origen: D-374
 Evaluada el 2026-12-21: la IA de otro proyecto usa una herramienta nueva del conector (pedir_a_iridium) y el pedido llega a las ideas sueltas de Ideas como «Pedido de …», con su filtro, sin nombrar otros proyectos en el repo (D-374). Mediano, del frente Ideas; va sola.
 Hecho el 2026-12-21: la IA de cualquier proyecto le deja a Iridium un pedido con la herramienta pedir_a_iridium y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro Pedidos; se aprueba, se rechaza, se habla o se mueve a un proyecto como cualquier idea.
 
 ## T-296 — Citar una pregunta en la conversación
-Estado: en curso (hecho; espera Q-534) · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
+Estado: hecho · Frente: Preguntas · Fecha: 2026-12-21 · Origen: R-216
 En la Bandeja, cada pregunta (también una respondida sin procesar) suma «Citar», que la deja citada en la conversación del proyecto como los otros pedidos (D-196), para hablarla con la IA antes de avanzar.
+Hecho el 2026-12-21: «Citar» en cada pregunta de la Bandeja la deja en la conversación sin mandarla; se entiende (Q-534).
 
 ## T-297 — Los enlaces, una sección propia de Iridium
-Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
+Estado: en curso · Frente: Enlaces · Fecha: 2026-12-21 · Origen: pedido del usuario en el chat (2026-12-21)
 Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium para todos los proyectos: cada enlace con un resumen de mediana intensidad y etiquetas más precisas, asignado a uno o varios proyectos, que la IA de cualquier proyecto puede consultar con el conector. Los que se borran no se pierden: quedan en un historial (descartado o absorbido, con el porqué), y si un enlace vuelve a aparecer, se avisa. La propuesta, en `modulos/enlaces/propuesta.md`.
 
 ## T-298 — Grabar ideas habladas desde el celular

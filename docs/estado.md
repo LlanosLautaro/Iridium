@@ -52,25 +52,17 @@
 | Tienda (`modulos/tienda/estado.md`) | sección | 7. Construcción: lo público de escritorio y Mandar al celular, probados con tu cuenta y otra PC (Q-512, Q-514; T-237 hecha); el QR para bajar el APK de Iridium sin la app, hecho y comprobado por el evaluador (T-282, D-372): espera tu prueba con un celular, Q-533; las versiones nuevas suben solas (D-339); la sección Android, probada en Q-485; tu app del celular, pública (T-257, Q-503) | en curso |
 | Pantallas por hito (`modulos/pantallas-hito/estado.md`) | sección | cerrado en la propuesta: lo cancelaste en Q-410 (D-331) | descartado |
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
-| Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281: espera Q-522; citar una pregunta, T-296: espera Q-534) | hecho |
+| Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | 2. Definición (T-297): elegiste la sección propia (Q-536 A, D-376); la definición, escrita, espera Q-537 | en curso |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | 4. UX (T-297): la definición aprobada, con lo pegado en Ideas en Enlaces (Q-537 A, D-377); sigue la UX con su maqueta, que va sola | en curso |
 
 ## En qué estamos ahora
-**2026-12-21, tu idea de los enlaces, abierta como frente (Enlaces, T-297):** lo que hacía el plugin «Enlaces» pasaría a ser una sección de Iridium para todos los proyectos: ficha más precisa por enlace, un historial de lo descartado y lo absorbido, y la IA de cada proyecto leyendo los suyos con el conector. Elegiste la sección propia (Q-536 A, D-376); la definición está escrita (`modulos/enlaces/definicion.md`) y la aprobás en Q-537, donde también elegís si lo que pegás en Ideas va a Enlaces.
+**2026-12-21, tus respuestas:** el evaluador con su burbuja (Q-522) y «Citar» en la Bandeja (Q-534) andan: T-281 y T-296 hechas, R-210 y R-216 cerrados. Aprobaste la definición de Enlaces y que lo pegado en Ideas vaya ahí (Q-537 A, D-377): sigue la UX con su maqueta, sola. En Q-535 no viste el pedido de otro proyecto; lo revisé y estaba guardado, se leía bien y tu versión ya trae los pedidos: se ve en Ideas del inicio (Ctrl+3), no en las del proyecto Iridium. Vuelve a mirarlo en Q-538.
 **2026-12-21, la parte de fondo con Node de los plugins (T-294, D-373, D-375):** un plugin con acceso completo puede tener una parte que corre con Node entero en un proceso aparte, al lado de su pantalla en Iridium: arranca y se duerme con ella y se corta con los programas que lanzó; si se cuelga o se cae, cuenta como falla y a las tres se apaga solo. El ejemplo, «Sistema», muestra la memoria y el procesador de la PC al día cada 5 s. Lo comprobó otra IA (`evidencia/PG-I4.md`), que encontró un programa suelto al recargarse: ya está arreglado. No queda prueba para vos.
-**2026-12-21, citar una pregunta (T-296, tu R-216):** cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha: la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo comprobó otra IA (`evidencia/T-296.md`); si se entiende, en Q-534.
 **2026-12-21, bajar la app de Iridium con un QR (T-282, D-372):** en Ajustes › Celular, antes de emparejar, y en la ficha de Iridium de la Tienda, **Bajar la app con un QR** muestra por diez minutos un código que, escaneado con la cámara del celular, baja la app de esta PC por la Wi-Fi de la casa (si esta PC no la arma, la trae antes de la Tienda y la comprueba). Otra IA lo recorrió y encontró dos tropiezos que quedaron arreglados (`evidencia/T-282.md`); te queda probarlo con un celular de verdad (Q-533).
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
-- **Q-522 — Mirá al evaluador con su burbuja como la de la IA**
-  Tipo: prueba · Frente: Preguntas
-  Decide: Si se lee como querías, T-281 queda hecha y se cierra tu R-210.
-  Contexto: Tu nota en Q-515 (T-281): PR-I9 en `modulos/preguntas/estado.md` › PR-I9; la maqueta, `diseno/pantallas/conversacion-evaluador.html`. Llega con la próxima versión de Iridium (abajo a la izquierda, Actualizar); se ve en la próxima conversación donde la IA le pase una iteración al evaluador.
-  Comprobado: `evidencia/PR-I9.md`
-  - [ ] En una conversación con el evaluador, su burbuja se lee como la de la IA: su nombre arriba y debajo lo que va diciendo y los comandos que usa
-  - [ ] Mientras trabaja, tu mascota con el comando en marcha se entiende y no molesta
 - **Q-533 — Probá bajar la app de Iridium con el QR en un celular que no la tiene**
   Tipo: prueba · Frente: Tienda
   Decide: Si anda, T-282 queda hecha: quien no tiene la app la consigue desde Iridium.
@@ -79,25 +71,13 @@
   - [ ] Con la cámara del celular, el QR abre el navegador y baja Iridium
   - [ ] Al abrir lo bajado, Android deja instalarla (después de Permitir) y la app abre
   - [ ] Se entiende qué hacer sin explicación
-- **Q-534 — Mirá «Citar» en las preguntas de la Bandeja**
-  Tipo: prueba · Frente: Preguntas
-  Contexto: Tu R-216 (T-296): cada pregunta de la Bandeja, también una respondida sin procesar, tiene «Citar» arriba a la derecha; la deja citada en la conversación del proyecto, sin enviar, para hablarla antes de avanzar. Lo demás lo comprobó otra IA.
-  Comprobado: `evidencia/T-296.md`
-  - [ ] Al ver «Citar» en una pregunta se entiende que la lleva a la conversación, sin mandarla
-- **Q-535 — Mirá los pedidos de otros proyectos en Ideas**
+- **Q-538 — Volvé a buscar el pedido en Ideas del inicio**
   Tipo: prueba · Frente: Ideas
-  Contexto: T-295, D-374: la IA de otro proyecto ahora le deja a Iridium un pedido de cambio con una herramienta propia, y llega a Ideas del inicio como «Pedido de <proyecto>», con el filtro «Pedidos» (solo si hay alguno). Se ve en las capturas `evidencia/T-295/pedido-en-lista.png` y `evidencia/T-295/filtro-pedidos.png`, y en tu Iridium con la próxima versión (abajo a la izquierda, Actualizar) cuando la IA de un proyecto deje uno. El evaluador notó que «qué es un pedido» lo dice solo la palabra, que la flecha del ícono se parece a la de Mover y que con el filtro elegido el título de la lista sigue diciendo «Ideas»: si te molesta, anotalo en la casilla.
+  Contexto: En Q-535 no viste el pedido. Lo revisé: el pedido llegó a las 21:26 a tus ideas sueltas («Comentar y mover nodos de una pizarra», T-3 de las sueltas); Iridium lo lee bien y tu versión en uso (1.15.14, desde las 20:37) ya trae los pedidos. Se ve en las Ideas del inicio (Ctrl+3, la de la barra de la izquierda), no en las Ideas del proyecto Iridium; y si miraste antes de las 21:26, todavía no estaba. Si en el inicio tampoco está, es un error: marcalo sin tildar y lo arreglo.
   Comprobado: `evidencia/T-295.md`
-  - [ ] Al ver un pedido en Ideas se entiende que es algo que la IA de otro proyecto le pide cambiar a Iridium, y de qué proyecto vino
-- **Q-537 — ¿Aprobás la definición de Enlaces, y «Para revisar» de Ideas pasa a Enlaces?**
-  Tipo: decisión · frena · Frente: Enlaces
-  Decide: Lo que se aprueba: `modulos/enlaces/definicion.md`. Respecto de la propuesta (D-376), suma: cinco estados (por ver, visto, en uso, absorbido, descartado); etiquetas en tipo + temas; varios proyectos por enlace; y la IA de un proyecto puede marcar un enlace como usado (Should). Deja afuera el resumen automático al anotar y guardar copia de las páginas. Además elegís qué pasa con los enlaces que pegás en Ideas.
-  Contexto: T-297, D-376. Las dos formas para Ideas, en `modulos/enlaces/definicion.md` › Lo que decidís con la aprobación. Después siguen la UX con su maqueta y el diseño técnico, que pueden ir solos.
-  Opciones:
-  A) Aprobada, y lo de Ideas va a Enlaces (un solo lugar) (recomendada: un enlace vive en un solo lugar y la búsqueda los encuentra todos) — sigo con la UX y la maqueta de la sección; «Para revisar» de Ideas pasa a mostrar los enlaces por ver del proyecto y los que ya hay se mudan
-  B) Aprobada, con Ideas aparte — menos trabajo y Ideas no cambia, pero hay dos lugares para lo mismo y la búsqueda de Enlaces no ve lo pegado en Ideas
-
+  - [ ] En Ideas del inicio (Ctrl+3) aparece «Comentar y mover nodos de una pizarra» con «Pedido de …» debajo, y el filtro «Pedidos» arriba
+  - [ ] Al verlo se entiende que es algo que la IA de otro proyecto le pide cambiar a Iridium, y de qué proyecto vino
 
 ## Próximo paso
-Responder lo que te espera en la Bandeja: el evaluador con su burbuja (Q-522), el QR con un celular de verdad (Q-533), «Citar» en la Bandeja (Q-534), los pedidos en Ideas (Q-535) y la definición de Enlaces (Q-537); el avance solo sigue con lo que quede marcado `sola` en los frentes.
-**Leer antes:** las respuestas nuevas de `respuestas/`; si no hay, `trabajo.md` › los `T-n` pendientes con `sola`.
+Responder lo que te espera en la Bandeja: el QR con un celular de verdad (Q-533) y volver a mirar el pedido en Ideas del inicio (Q-538); mientras, el avance solo sigue con la UX y la maqueta de Enlaces (T-297).
+**Leer antes:** las respuestas nuevas de `respuestas/`; si no hay, `modulos/enlaces/estado.md` › Próximo paso.
