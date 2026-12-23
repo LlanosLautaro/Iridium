@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, el modelo enseguida y el aviso de más (avance solo, AN-I14, T-324):** al elegir otro modelo, el chat lo dice al momento, y vuelve al de antes si la PC no lo acepta. «Tu PC no responde» ya no sale por un pedido viejo ni por volver de otra app; con la PC cerrada sale igual que antes. Lo comprobó otra IA (`evidencia/AN-I14.md`, 5 de 5), sin prueba tuya. App 0.21.2, publicada en la PC.
 **2026-12-23, un Android emulado para las pruebas (AN-I13, D-393):** la app se prueba instalada en un teléfono sin ventana dentro de la PC (`tools/telefono.ts`, `tests/telefono/`). Mostró que Atrás cerraba la app desde cualquier pantalla: arreglado, app 0.21.1. El evaluador hizo ahí las cinco pruebas que te esperaban y anduvo todo; lo que es tu ojo quedó junto en Q-559.
 **2026-12-23, el avance solo desde el celular (avance solo, AN-I12, T-320, D-392):** Pendientes de un proyecto tiene el mismo interruptor de la PC, y **Frenar** al lado de lo que trabaja solo, también si va en una copia en paralelo. Apagarlo no corta lo de ahora. «Días anteriores» abre lo de los últimos 7 días, también sin la PC. App 0.21.0; la pruebas en Q-558.
 **2026-12-23, el Chat con sus controles (avance solo, AN-I11, T-320, D-391):** una línea arriba del cuadro dice el modelo y el uso, y cada uno abre su hoja. Desde el reloj se sigue una conversación anterior, que pasa a ser la de ahora también en la PC, y se abre la de un frente que trabaja en paralelo para escribirle. App 0.20.0; la pruebas en Q-557.
@@ -105,7 +106,7 @@
 - [x] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, AN-I11, D-391)
 - [x] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, AN-I12, D-392)
 - [x] Comprobar las pruebas del celular en un Android emulado, y que Atrás no cierre la app (AN-I13, D-393)
-- [ ] Mostrar enseguida el modelo elegido, y ver el aviso «Tu PC no responde» de más (T-324, chico, sola)
+- [x] Mostrar enseguida el modelo elegido, y ver el aviso «Tu PC no responde» de más (T-324, AN-I14)
 - [ ] Mirar en tu celular lo nuevo: el chat, una idea, una maqueta, el modelo y Frenar (Q-559, chico)
 - [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
 - [ ] El chat general en el celular (T-320, mediano, sola)
@@ -136,8 +137,16 @@
 | AN-I11 | El chat con sus controles: el modelo, el uso, seguir una conversación anterior y la de un frente (T-320, D-391) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
 | AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
 | AN-I13 | El teléfono emulado para las pruebas y el evaluador, y Atrás arreglado (D-393) | hecho (0.21.1) |
+| AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
 
 ## Log de iteraciones
+### AN-I14, el modelo enseguida y el aviso de más — 2026-12-23 (avance solo, T-324)
+- **Criterios:** (1) al elegir otro modelo en el chat, la línea dice el nuevo apenas se cierra la hoja, sin mostrar otra vez el de antes; (2) si la PC no lo acepta, vuelve al de antes y dice por qué; (3) al volver de la cámara o de otra app con la PC abierta, no aparece «Tu PC no responde»; (4) al cerrar y volver a abrir la Iridium de la PC, el aviso se va cuando la PC contesta y no vuelve a aparecer; (5) con la Iridium de la PC cerrada, el aviso sigue saliendo.
+- **Hecho:** `App.tsx` guarda el modelo elegido mientras la PC lo pone y descarta la conversación pedida antes o durante un envío, que traía el de antes. `presencia.ts` decide cuándo creer que la PC no responde: si contestó otro pedido mientras tanto, o si la app quedó atrás, se prueba de nuevo (hasta tres veces); si no, el aviso sale a la primera. Repetir un envío es seguro: la PC reconoce su identificador.
+- **Pruebas:** `tests/celular-presencia.test.ts` (5) y dos en `conversacion-movil.spec.ts`, que fallan sin el arreglo. Con todo a la vez, la PC se cargó y fallaron 11 de `pnpm test` y 3 de `an2-movil`; repetidos aparte, esos archivos pasan enteros. Las 4 del teléfono emulado, bien.
+- **Comprobado:** `evidencia/AN-I14.md`, por otra IA: 5 de 5. Al reabrir Iridium en la PC, el aviso tarda entre 1,5 y 10,4 segundos en irse: es lo que espera la app antes de volver a preguntar.
+- **Aprendido:** con Playwright conectado al teléfono, la app no se entera de que quedó atrás y el aviso salía de más; lo que se vio al volver de la cámara (Q-556) pudo ser eso.
+
 ### AN-I13, el teléfono emulado — 2026-12-23 (D-393)
 - **Qué quedó:** `tools/telefono.ts` prende un Android 16 sin ventana, instala el APK, toca, saca capturas y hace el gesto Atrás; `tests/telefono/android.spec.ts` empareja con la Iridium entera y prueba Atrás, un enlace y la cámara.
 - **El error que mostró:** nadie atendía Atrás del lado de Android, y la app se cerraba. `MainActivity.java` ahora vuelve a la pantalla de antes; en la primera, deja la app atrás sin cerrarla.

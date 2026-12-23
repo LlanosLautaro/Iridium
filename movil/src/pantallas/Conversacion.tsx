@@ -173,6 +173,7 @@ export function Conversacion({
   alAbrirHoja,
   alCerrarHoja,
   alAjustar,
+  ajustePuesto,
   datos,
   sinPc,
   cargando,
@@ -197,6 +198,8 @@ export function Conversacion({
   alCerrarHoja: () => void
   /** El modelo y el esfuerzo de esta conversación, desde el próximo mensaje. */
   alAjustar: (a: AjusteIa) => void
+  /** El recién elegido, mientras la PC lo pone (T-324). */
+  ajustePuesto: AjusteIa | null
   /** null mientras llega la primera vez; `vieja`, la Iridium de la PC todavía no ofrece la conversación. */
   datos: ConversacionCelular | null | 'vieja'
   sinPc: number | null
@@ -278,7 +281,7 @@ export function Conversacion({
   }
   // Con qué trabaja la que se ve: en blanco o sin empezar, con lo que va a empezar.
   const idConv = enBlanco ? null : (c?.ia?.conversacion ?? null)
-  const ajuste = enBlanco ? (ajusteNueva ?? c?.ia?.nueva) : c?.ia?.ajuste
+  const ajuste = enBlanco ? (ajusteNueva ?? c?.ia?.nueva) : (ajustePuesto ?? c?.ia?.ajuste)
   const elegirIa = (a: AjusteIa, otraIa: boolean) => {
     alCerrarHoja()
     if (enBlanco) return setAjusteNueva(a)

@@ -520,6 +520,96 @@ test('el reloj: las conversaciones anteriores, una abierta para leer y la de aho
   await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
 })
 
+test('el modelo elegido se ve enseguida, aunque la PC tarde, y vuelve al de antes si no lo acepta (T-324)', async () => {
+  let ajuste: AjusteIa = { modelo: null, esfuerzo: null }
+  let responder = () => {}
+  let falla = false
+  let pedidos = 0
+  const modelos: IaCelular['modelos'] = ['default', 'haiku'].map((id) => ({
+    id,
+    nombre: id === 'haiku' ? 'Haiku' : 'Default (recommended)',
+    descripcion: id === 'haiku' ? 'El que menos gasta' : 'Opus 5.5 · Lo mejor',
+    esfuerzos: [],
+    modeloReal: null,
+    esfuerzoPredeterminado: null,
+  }))
+  Object.assign(conv.para, {
+    ia: async (_: string, c: ConversacionProyecto): Promise<IaCelular> => ({
+      modelos,
+      conversacion: c.id,
+      ajuste,
+      nueva: { modelo: null, esfuerzo: null },
+    }),
+    ajustar: async (_: string, a: AjusteIa) => {
+      pedidos += 1
+      await new Promise<void>((listo) => {
+        responder = listo
+      })
+      if (falla) throw new Error('ese modelo ya no está')
+      ajuste = a
+    },
+  })
+  await emparejarYEntrar()
+  const modelo = pagina.locator('.linea-ia .boton').first()
+  const hoja = pagina.getByRole('dialog', { name: 'Con qué trabaja' })
+  await expect(modelo).toHaveText('Opus 5.5')
+
+  await modelo.click()
+  await hoja.getByRole('button', { name: /Haiku/ }).click()
+  await expect(modelo).toHaveText('Haiku', { timeout: 1000 })
+  await expect.poll(() => pedidos).toBe(1)
+  // La conversación se vuelve a pedir cada 2 s y la PC todavía dice el de antes: sigue el elegido.
+  await pagina.waitForTimeout(3000)
+  await expect(modelo).toHaveText('Haiku', { timeout: 100 })
+  await pagina.screenshot({ path: 'test-results/an14-modelo.png' })
+  responder()
+  await expect(modelo).toBeEnabled()
+  await expect(modelo).toHaveText('Haiku', { timeout: 100 })
+
+  falla = true
+  await modelo.click()
+  await hoja.getByRole('button', { name: /Opus 5.5/ }).click()
+  await expect(modelo).toHaveText('Opus 5.5', { timeout: 1000 })
+  await expect.poll(() => pedidos).toBe(2)
+  responder()
+  await expect(pagina.locator('.nota-conv')).toContainText('No se pudo: ese modelo ya no está')
+  await expect(modelo).toHaveText('Haiku')
+  await pagina.screenshot({ path: 'test-results/an14-no-acepta.png' })
+})
+
+test('un pedido viejo que falla no dice «Tu PC no responde» si la PC ya contestó otro (T-324)', async () => {
+  await emparejarYEntrar()
+  await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+  // Cada vez que el aviso aparece, aunque sea un instante, queda anotado.
+  await pagina.evaluate(() => {
+    const w = window as unknown as { avisos: number }
+    w.avisos = 0
+    new MutationObserver(() => {
+      if (document.querySelector('.sin-pc')) w.avisos += 1
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  let retenido: (() => Promise<void>) | null = null
+  let pedidas = 0
+  await pagina.context().route('**/api/proyectos', async (ruta) => {
+    pedidas += 1
+    if (pedidas > 1) return ruta.fallback()
+    await new Promise<void>((listo) => {
+      retenido = async () => {
+        await ruta.abort('connectionfailed')
+        listo()
+      }
+    })
+  })
+  // Al volver a la app se pide todo: ese pedido queda colgado mientras el chat sigue hablando con la PC.
+  await pagina.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await expect.poll(() => retenido !== null).toBe(true)
+  await pagina.waitForResponse((r) => r.url().includes('/api/conversaciones/'))
+  await (retenido as unknown as () => Promise<void>)()
+  await expect.poll(() => pedidas, { timeout: 10_000 }).toBeGreaterThan(1)
+  await pagina.waitForTimeout(500)
+  expect(await pagina.evaluate(() => (window as unknown as { avisos: number }).avisos)).toBe(0)
+})
+
 test('los controles del chat (T-320): el modelo, el uso, seguir una anterior y la de un frente en paralelo', async () => {
   // La PC que sabe hacerlo: con sus modelos, el uso y un frente trabajando en una copia.
   const COPIA = 'C:\\datos\\copias\\alfa-galeria'

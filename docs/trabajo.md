@@ -1706,8 +1706,9 @@ Evaluada el 2026-12-23: mediano, del Núcleo (el framework y la biblioteca), y p
 Recomendación: aprobar — en Iridium encontró en su primer uso un error que cinco revisiones en el navegador no vieron, y a ti te quedan menos pruebas a mano.
 
 ## T-324 — El celular tarda en mostrar el modelo elegido
-Estado: pendiente · Frente: Android · Fecha: 2026-12-23 · Origen: Q-557
+Estado: hecho · Frente: Android · Fecha: 2026-12-23 · Origen: Q-557
 Lo vio el evaluador en el Android emulado. Al elegir otro modelo, la hoja se cierra y la línea del chat sigue diciendo el de antes unos 3 segundos: tiene que decir el nuevo enseguida, y volver al de antes si la PC no lo acepta. Y «Tu PC no responde» apareció un momento con la PC abierta, al volver de la cámara y recién reabierta Iridium: ver si es la lentitud del emulador o un aviso que sale antes de tiempo. Las dos, en `evidencia/Q-557.md` y `evidencia/Q-556.md`.
+Hecho el 2026-12-23: el modelo elegido se ve al momento y vuelve al de antes si la PC no lo acepta; el aviso ya no sale por un pedido viejo ni por volver de otra app (AN-I14, app 0.21.2).
 
 ## T-325 — El tamaño del contexto cambia con el mismo modelo
 Estado: pendiente · Fecha: 2026-12-23 · Origen: Q-558 · Tamaño: chico, sola
@@ -1715,4 +1716,4 @@ Con Haiku 5.5, la PC muestra el contexto sobre 1M en una conversación del avanc
 
 ## T-326 — La prueba de la ventanita de actualización falla
 Estado: pendiente · Fecha: 2026-12-23 · Origen: D-393 · Tamaño: chico, sola
-Desde el 2026-12-23, `tests/t128-ventana-actualizando.test.ts` › «si el instalador termina sin cambiar Iridium.exe» falla cada vez, también sola: la ventanita anota `instalador visto=False` con un instalador falso que dura 3 segundos. El procesador marcaba 100 % en las corridas. Falta medir si es solo la prueba, con la PC cargada, o si la ventanita puede no ver un instalador de verdad.
+Desde el 2026-12-23, `tests/t128-ventana-actualizando.test.ts` › «si el instalador termina sin cambiar Iridium.exe» falla cada vez, también sola: la ventanita anota `instalador visto=False` con un instalador falso que dura 3 segundos. El procesador marcaba 100 % en las corridas. Falta medir si es solo la prueba, con la PC cargada, o si la ventanita puede no ver un instalador de verdad. Más tarde ese día falló con todas las pruebas a la vez y pasó con pocas (AN-I14): apunta a la carga.

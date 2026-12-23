@@ -37,6 +37,7 @@ import type {
 import { buscarMiPc, buscarParaEmparejar } from './buscar'
 import { confiarEn, esHuella, huellaQuePresenta } from './cifrado'
 import { escucharFlujo } from './escucha'
+import { contesto, insistir } from './presencia'
 
 /** El puerto de costumbre del servidor del celular (`PUERTO_CELULAR` en la PC). */
 export const PUERTO = 47322
@@ -169,19 +170,28 @@ async function prepararCifrado(v: Vinculo, d: string): Promise<string | null> {
   return h
 }
 
+/** Como `recorrerLaRed`, insistiendo si lo que falló no dice que la PC se fue (T-324, `presencia.ts`). */
+const porLaRed = <T>(v: Vinculo, intentar: (d: string) => Promise<T | undefined>) =>
+  insistir(() => recorrerLaRed(v, intentar))
+
 /**
  * Prueba `intentar` en cada dirección conocida; si ninguna contesta (`undefined`), busca la PC en la red y la prueba
  * en las que encontró. Devuelve lo que dio, dónde y con qué certificado, o null si la PC no aparece.
  */
-async function porLaRed<T>(
+async function recorrerLaRed<T>(
   v: Vinculo,
   intentar: (d: string) => Promise<T | undefined>,
 ): Promise<{ hecho: T; direccion: string; certificado: string } | null> {
   const una = async (d: string) => {
     const certificado = await prepararCifrado(v, d)
     if (!certificado) return null
-    const hecho = await intentar(d)
+    const hecho = await intentar(d).catch((e: unknown) => {
+      // Contestó, aunque sea que no.
+      contesto()
+      throw e
+    })
     if (hecho === undefined) return null
+    contesto()
     if (!v.certificado) aprendida = { clave: v.clave, huella: certificado }
     return { hecho, direccion: d, certificado }
   }

@@ -33,6 +33,7 @@ import type {
   ProyectoCelular,
   ProyectosCelular,
 } from '@iridium/src/compartido/celular'
+import type { AjusteIa } from '@iridium/src/compartido/puente'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
 import { archivoDeApp, caminoDeApp, type Instalada, queHacer } from './apps'
@@ -200,6 +201,10 @@ export function App() {
   /** La conversación abierta (T-267): algo se está mandando y lo que no salió. */
   const [enviandoConv, setEnviandoConv] = useState(false)
   const [errorConv, setErrorConv] = useState<string | null>(null)
+  /** El modelo recién elegido, a la vista mientras la PC lo pone (T-324); si no lo acepta, vuelve el de antes. */
+  const [ajustePuesto, setAjustePuesto] = useState<{ id: string; ajuste: AjusteIa } | null>(null)
+  /** Sube al empezar y al terminar cada envío: lo pedido antes o durante ya es viejo y no se pone encima. */
+  const enviosConv = useRef(0)
   /** Sube con cada envío a la conversación: vuelve a pedirla enseguida, con el ritmo de lo que quedó. */
   const [vueltaConv, setVueltaConv] = useState(0)
   /** Las maquetas dibujadas por la PC (T-274), por `proyecto:tamaño:archivo`; se piden una vez por apertura. */
@@ -583,10 +588,12 @@ export function App() {
   const traerConversacion = useCallback(
     async (v: Vinculo, id: string): Promise<number> => {
       const de = deClaveConv(id)
+      const envios = enviosConv.current
       try {
         const c = await pedirConversacion(v, de.id, de.frente)
-        ponerConversacion(id, c ?? 'vieja')
         setSinPc(null)
+        if (envios !== enviosConv.current) return RITMO_TRABAJANDO_MS
+        ponerConversacion(id, c ?? 'vieja')
         if (c) void guardarVisto(`conversacion:${id}`, c)
         return c?.estado === 'trabajando' ? RITMO_TRABAJANDO_MS : RITMO_QUIETA_MS
       } catch (e) {
@@ -830,6 +837,8 @@ export function App() {
     if (!vinculo) return false
     setEnviandoConv(true)
     setErrorConv(null)
+    enviosConv.current += 1
+    if (p.accion === 'ajustar' && p.ajuste) setAjustePuesto({ id, ajuste: p.ajuste })
     try {
       const de = deClaveConv(id)
       const r = await enviarConversacion(vinculo, de.id, de.frente, { pedido: nuevoIdPedido(), ...p })
@@ -854,6 +863,8 @@ export function App() {
       }
       return false
     } finally {
+      enviosConv.current += 1
+      setAjustePuesto(null)
       setEnviandoConv(false)
     }
   }
@@ -1303,6 +1314,7 @@ export function App() {
         fila={fila}
         frente={frente}
         datos={conv}
+        ajustePuesto={ajustePuesto?.id === id ? ajustePuesto.ajuste : null}
         sinPc={sinPc}
         cargando={cargando}
         enviando={enviandoConv}

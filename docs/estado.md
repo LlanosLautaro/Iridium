@@ -57,6 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, el modelo elegido en el celular se ve enseguida (avance solo, T-324):** y «Tu PC no responde» ya no sale de más. Comprobado por otra IA; app 0.21.2, sin prueba tuya.
 **2026-12-23, un celular emulado para el evaluador (D-393):** lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
 **2026-12-23, tus cinco pruebas del celular, en una:** funcionan las nueve cosas que se podían comprobar, con la IA de verdad. Lo que queda es tu ojo, junto en Q-559. De paso salieron T-324 (el modelo elegido tarda en verse) y T-325 (el tamaño del contexto).
 **2026-12-23, qué le falta al celular (T-320):** la lista en orden está en `modulos/android/paridad.md`. Los cuatro primeros, las ideas, las preguntas, el chat con sus controles y lo que avanza solo, ya están; los dos que siguen van solos. Hasta dónde igualar lo eliges en Q-554.
@@ -146,7 +147,7 @@
   C) Ninguna, quedan en la PC — la lista termina en el chat general, y el celular queda para decidir, conversar y mirar
 - **Q-559 — Mira en tu celular lo nuevo de la app, con la versión nueva**
   Tipo: prueba · Frente: Android
-  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.1, te la ofrece en Proyectos). En la Bandeja del celular, Q-551 tiene maquetas para mirar.
+  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). En la Bandeja del celular, Q-551 tiene maquetas para mirar.
   Comprobado: `evidencia/Q-553.md`
   - [ ] En Chat, encontraste el ＋ sin buscarlo y se entiende que abre una conversación nueva
   - [ ] Una idea tuya larga, con foto, se lee cómoda y te alcanza para aprobarla o rechazarla sin ir a la PC
