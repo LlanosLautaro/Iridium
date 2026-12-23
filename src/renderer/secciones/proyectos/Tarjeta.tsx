@@ -93,7 +93,7 @@ const PALABRA_SESION = {
 /**
  * La actualización automática en la tarjeta (frente Abrir, AB-3, AB-4): «Actualizando…» mientras se arma,
  * «No se pudo actualizar» si falló con el commit de ahora y «Versión nueva lista» si se armó con la app abierta y entra
- * al cerrarla (T-193); al día no se dice.
+ * al cerrarla (T-193); si el armado espera algo, qué (T-302); al día no se dice.
  */
 export function SenalActualizacion({ a }: { a: ActualizacionProyecto | undefined }) {
   if (a?.armando != null)
@@ -120,7 +120,33 @@ export function SenalActualizacion({ a }: { a: ActualizacionProyecto | undefined
         <span className="solo-lector">: entra cuando cierres la app</span>
       </span>
     )
+  if (a?.espera)
+    return (
+      <span
+        className="senal avanzando actualizacion"
+        title={`${TEXTO_ESPERA[a.espera]}: hay cambios que la app instalada todavía no tiene. Para ponerlos ya: Ajustes › Este proyecto › Actualizar ahora.`}
+      >
+        <Icono nombre="reloj" />
+        <span className="paso-t">{ESPERA_CORTA[a.espera]}</span>
+      </span>
+    )
   return null
+}
+
+type Espera = NonNullable<ActualizacionProyecto['espera']>
+
+/** Lo mismo que `TEXTO_ESPERA`, en lo que entra al pie de la tarjeta. */
+const ESPERA_CORTA: Record<Espera, string> = {
+  'a-medias': 'Se actualiza al guardar',
+  ia: 'Se actualiza tras la IA',
+  abierta: 'Se actualiza al cerrarla',
+}
+
+/** Qué espera la actualización de una app que tiene cambios sin armar (T-302). */
+export const TEXTO_ESPERA: Record<Espera, string> = {
+  'a-medias': 'Se actualiza cuando se guarden los cambios a medio hacer',
+  ia: 'Se actualiza cuando la IA termine',
+  abierta: 'Se actualiza cuando cierres la app',
 }
 
 /** «archivado el 12 oct» (como la maqueta archivados.html); «archivado» si se archivó a mano o antes de guardar el día. */
@@ -219,7 +245,10 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
   const actualiza =
-    actualizacion?.armando != null || actualizacion?.fallo === true || actualizacion?.lista === true
+    actualizacion?.armando != null ||
+    actualizacion?.fallo === true ||
+    actualizacion?.lista === true ||
+    (actualizacion?.espera ?? null) !== null
   const conSenales = p.framework === 'viejo' || ficha !== null || copias.length > 0 || actualiza
   // Lo que trabaja (PA-12): si todo es del avance solo, «▶ N avanzando solas»; si hay una IA tuya, «● N trabajando».
   const t = trabajoEn(ficha, copias)
@@ -261,6 +290,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
     conVarias && (varias === 1 ? 'trabajando' : `${varias} trabajando: ${t.lineas.join(', ')}`),
     actualizacion?.armando != null && 'actualizando',
     actualizacion?.fallo && 'no se pudo actualizar',
+    actualizacion?.espera && !actualizacion.lista && TEXTO_ESPERA[actualizacion.espera].replace(/^S/, 's'),
     p.archivado && archivadoDesde(p.archivadoEl),
   ]
     .filter(Boolean)

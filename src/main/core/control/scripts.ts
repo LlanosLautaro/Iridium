@@ -1,5 +1,7 @@
 // `docs/scripts.md` (frente Abrir, D-156): la marca `**Marca:**` de lo que abre el proyecto y de cómo se arma. Un solo
 // script de cada una, un tipo conocido, que vaya con su acción y `armar` solo con un `ejecutar · escritorio`.
+
+import { unir } from '../visor/markdown'
 import {
   esDireccionWeb,
   esRutaFija,
@@ -70,6 +72,20 @@ export const reglaScripts: Regla = (a) => {
   for (const s of scripts)
     if (s.accion === 'ejecutar' && esDireccionWeb(s.valor))
       av(s.linea, `«${s.nombre}»: una dirección web va con **Abrir:**, no con **Ejecutar:**`)
+  // T-302: lo que git ignora y hace falta para armar en la copia aparte.
+  for (const s of scripts) {
+    if (s.necesitaEn === null) continue
+    if (s.marca?.tipo !== 'armar' || !s.marca.abierta)
+      av(s.necesitaEn, `«${s.nombre}»: **Necesita:** va en el script marcado \`armar · abierta\``)
+    if (s.necesita.length === 0)
+      av(s.necesitaEn, `«${s.nombre}»: **Necesita:** no dice qué (\`app/recursos/ffmpeg\` · \`celular/apk\`)`)
+    for (const r of s.necesita)
+      if (esRutaFija(r) || !unir('', r))
+        av(
+          s.necesitaEn,
+          `«${s.nombre}»: **Necesita:** «${r}» no es una ruta de adentro del proyecto (relativa a la raíz)`,
+        )
+  }
   if (armar && !escritorio) {
     const s = scripts.find((x) => x.marca?.tipo === 'armar')
     av(

@@ -8,6 +8,7 @@
 // instalador); **Abrir:** abre un archivo o una carpeta con su programa, o una dirección `http(s)://` en el navegador
 // (D-156). **Carpeta:** cambia dónde corre el comando. **Marca:** (frente Abrir, D-156) dice que ese script es lo que
 // abre el proyecto (`ejecutar · escritorio`, `página` o `consola`) o el que lo arma (`armar`); va sin comillas.
+// **Necesita:** (T-302), en el que arma, los archivos que git ignora y sin los que no se arma: Iridium los lleva a la copia.
 import { lineasFueraDeCodigo, partirLineas, titulos } from './lineas'
 
 export const RUTA_SCRIPTS = 'docs/scripts.md'
@@ -31,6 +32,13 @@ export interface ScriptLeido {
   marca: MarcaScript | null
   /** La línea `**Marca:**` tal cual se escribió (desde 0) y su texto, para el control; null si no tiene. */
   marcaEscrita: MarcaEscrita | null
+  /**
+   * `**Necesita:**` (T-302): los archivos y carpetas que git ignora y hacen falta para armar (lo que se baja o se arma
+   * aparte), relativos a la raíz del proyecto; vacío si no tiene.
+   */
+  necesita: string[]
+  /** La línea `**Necesita:**` (desde 0), para el control; null si no tiene. */
+  necesitaEn: number | null
 }
 
 /** Cómo se abre lo que hace el proyecto (D-156): un programa, una página o una consola. */
@@ -73,6 +81,17 @@ const COMIENZO = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*(Ejecutar|Abrir|Carpeta)\s*:?\s
 
 /** `**Marca:** ejecutar · escritorio`: sin comillas (si las tiene, igual se lee). */
 const LINEA_MARCA = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*Marca\s*:?\s*(?:\*\*|__)\s*:?\s*(.*?)\s*\.?\s*$/i
+
+/** `**Necesita:** `app/recursos/ffmpeg` · `celular/apk``. */
+const LINEA_NECESITA = /^\s*(?:[-*+]\s+)?(?:\*\*|__)\s*Necesita\s*:?\s*(?:\*\*|__)\s*:?\s*(.*?)\s*$/i
+
+/** Las rutas de una línea **Necesita:**, separadas por `·`, con o sin comillas invertidas. */
+function leerNecesita(texto: string): string[] {
+  return texto
+    .split('·')
+    .map((p) => p.replace(/`/g, '').trim().replace(/\\/g, '/').replace(/\/+$/, ''))
+    .filter((p) => p !== '')
+}
 
 const COMO: Record<string, ComoEjecuta> = { escritorio: 'escritorio', pagina: 'pagina', consola: 'consola' }
 
@@ -117,12 +136,21 @@ export function leerScriptsYMarcas(texto: string): {
     let valor = ''
     let carpeta: string | null = null
     let marcaEscrita: MarcaEscrita | null = null
+    let necesita: string[] = []
+    let necesitaEn: number | null = null
     const marcadas = new Set<number>()
     for (const l of fuera) {
       if (l.n <= t.n || l.n >= fin) continue
       const mm = LINEA_MARCA.exec(l.texto)
       if (mm) {
         marcaEscrita ??= { linea: l.n, texto: mm[1] ?? '' }
+        marcadas.add(l.n)
+        continue
+      }
+      const mn = LINEA_NECESITA.exec(l.texto)
+      if (mn && necesitaEn === null) {
+        necesita = leerNecesita(mn[1] ?? '')
+        necesitaEn = l.n
         marcadas.add(l.n)
         continue
       }
@@ -170,6 +198,8 @@ export function leerScriptsYMarcas(texto: string): {
       carpeta,
       marca,
       marcaEscrita,
+      necesita,
+      necesitaEn,
     })
   }
   return { scripts, sueltas, ilegibles }

@@ -1573,6 +1573,8 @@ export interface ActualizacionProyecto {
   conLaAppAbierta: boolean
   /** La Señal «Versión nueva lista» (T-193): se armó con la app abierta y entra cuando la cierren. */
   lista: boolean
+  /** Tiene commits que la app no tiene y el armado espera algo (T-302): qué. null si está al día o se está armando. */
+  espera: 'a-medias' | 'ia' | 'abierta' | null
 }
 
 /** Un comentario de la Revisión para la sección Revisión (modulos/revision/ux.md › W-R3). */

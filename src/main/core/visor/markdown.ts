@@ -178,7 +178,7 @@ function enlazar(state: StateCore, hijos: Token[], env: EntornoRender, codigoPro
       dentroDeEnlace = Math.max(0, dentroDeEnlace - 1)
       salida.push(t)
     } else if (t.type === 'image') {
-      salida.push(imagen(state, t, env))
+      salida.push(imagen(state, t, env, dentroDeEnlace > 0))
     } else if (t.type === 'text' && dentroDeEnlace === 0) {
       salida.push(...citasDeCodigos(state, t.content, env, codigoPropio))
     } else salida.push(t)
@@ -339,8 +339,11 @@ function clasificarEnlace(t: Token, env: EntornoRender): void {
 
 const ICONO_IMAGEN = '<span class="gp-ico codicon codicon-file-media" aria-hidden="true"></span>'
 
+/** Una imagen se abre en grande con un clic o Enter (R-220); la de un enlace, no: lleva a donde dice el enlace. */
+const SE_AGRANDA = ' tabindex="0" role="button" title="Ver en grande"'
+
 /** Imágenes relativas → dirección de la pestaña; de internet → recuadro con el enlace (no se cargan). */
-function imagen(state: StateCore, t: Token, env: EntornoRender): Token {
+function imagen(state: StateCore, t: Token, env: EntornoRender, enEnlace: boolean): Token {
   const src = decodificar(String(t.attrGet('src') ?? ''))
   const alt = t.content
   const html = new state.Token('html_inline', '', 0)
@@ -362,7 +365,7 @@ function imagen(state: StateCore, t: Token, env: EntornoRender): Token {
   html.content =
     uri === null
       ? `<span class="gp-imagen-falta">${ICONO_IMAGEN}Imagen no encontrada: <span class="gp-meta">${esc(src)}</span></span>`
-      : `<img src="${esc(uri)}" alt="${esc(alt)}" data-ruta="${esc(src)}" loading="lazy">`
+      : `<img src="${esc(uri)}" alt="${esc(alt)}" data-ruta="${esc(src)}" loading="lazy"${enEnlace ? '' : SE_AGRANDA}>`
   return html
 }
 

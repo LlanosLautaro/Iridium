@@ -70,6 +70,7 @@ describe('cuándo toca armar (D-156 › 5)', () => {
       comando: 'npm run armar',
       cwd: join('C:/P/Alfa', 'app'),
       conLaAppAbierta: false,
+      necesita: [],
     })
     expect(planDeArmado('C:/P/Alfa', leerScripts(SCRIPTS.replace('**Marca:** armar', '')))).toBeNull()
     expect(

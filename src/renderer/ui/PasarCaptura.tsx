@@ -1,7 +1,7 @@
-// Las flechas a los costados de una captura ampliada (.captura-grande, PZ-19), en la Bandeja y en la Tienda (R-203).
+// Las franjas a los lados de una captura ampliada (.captura-grande, PZ-19), en la Bandeja y en la Tienda (R-203, R-221).
 import { Icono } from './Icono'
 
-/** Las flechas a los costados de la captura ampliada (R-203): la que no tiene a dónde ir no se ve. */
+/** Una franja a cada lado, de todo el alto de la imagen y por fuera de ella; la que no tiene a dónde ir se apaga. */
 export function PasarCaptura({ i, total, ir }: { i: number; total: number; ir: (n: number) => void }) {
   return (
     <>

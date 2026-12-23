@@ -103,6 +103,12 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-22, decir por qué rechazas una idea (T-248, D-385):** (movido de `estado.md` el 2026-12-22) Rechazar sigue siendo un clic; al hacerlo aparece un campo para anotar el porqué, si quieres. Se lee en el renglón y la IA lo mira para no proponerte lo mismo. Las rechazadas hace más de un mes quedan plegadas al final de Ideas; no se borra ninguna. Llega con la próxima versión.
+
+**2026-12-22, las ideas se leen con su formato (T-312) y las capturas se ven (R-219):** (movido de `estado.md` el 2026-12-22) al abrir una idea ya no salen los asteriscos ni el título dos veces; las marcas aparecen solo en el párrafo donde escribes. Y las capturas de un documento, que Iridium nunca mostraba, se ven en Docs y en el chat. Llega con la próxima versión.
+
+**2026-12-22, comentar una idea (R-218, D-384):** (movido de `estado.md` el 2026-12-22) cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
+
 **2026-12-22, ronda de UX por Enlaces (T-316):** (movido de `estado.md` el 2026-12-22) corta, sobre lo nuevo. Con la ventana angosta, el menú «…» de un enlace se cortaba y corría la lista de costado: ahora se abre hacia donde hay lugar, en toda la app. También se lee entero el buscador de Enlaces, y los filtros de Skills quedan en un renglón. Llega con la próxima versión. Siguen esperando en Ideas las guías que faltan (T-311) y que los enlaces muestren su nombre (T-313).
 
 **2026-12-22, el avance solo espera tu respuesta procesada (T-249):** (movido de `estado.md` el 2026-12-22) un paso que depende de una pregunta ya no arranca apenas contestas, sino cuando la IA procesó lo que dijiste; así no gasta un turno en algo que cancelaste. Frentes lo muestra: «Respondida, sin procesar». Llega con la próxima versión.

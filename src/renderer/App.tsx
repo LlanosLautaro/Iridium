@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { usarEstado } from './estado'
 import { esAtajoConsolas } from './marco/Consolas'
+import { ImagenEnGrande } from './marco/ImagenEnGrande'
 import { Marco } from './marco/Marco'
 import { tocarSonido } from './marco/sonido'
 import { SECCIONES } from './secciones'
@@ -226,5 +227,10 @@ export function App() {
   const Vista = SECCIONES.find((s) => s.id === seccion)?.Vista
   useFocoAlCambiar(seccion, ruta)
 
-  return <Marco>{seccion === 'proyecto' ? <VistaProyecto /> : Vista ? <Vista /> : null}</Marco>
+  return (
+    <>
+      <Marco>{seccion === 'proyecto' ? <VistaProyecto /> : Vista ? <Vista /> : null}</Marco>
+      <ImagenEnGrande />
+    </>
+  )
 }

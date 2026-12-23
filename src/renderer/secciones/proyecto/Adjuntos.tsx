@@ -12,6 +12,7 @@ import {
 } from '../../../compartido/adjuntos'
 import type { FotoGrande } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
+import { useFocoEnVentana } from '../../ui/focoEnVentana'
 import { Icono } from '../../ui/Icono'
 
 /** Lo que muestra el visor: una foto (por su ruta o ya leída) o un texto pegado. */
@@ -29,12 +30,12 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
     que.tipo === 'foto' ? 'cargando' : null,
   )
   const caja = useRef<HTMLDivElement>(null)
-  // Esc lo cierra aunque el foco haya salido del cuadro (como el menú del clic derecho), y al cerrar el foco vuelve a
-  // donde estaba (la ficha que lo abrió), como en Ajustes.
+  // Tab no sale del cuadro y, al cerrar, el foco vuelve a donde estaba (la ficha que lo abrió), como en Ajustes. Esc lo
+  // cierra aunque el foco no esté adentro (como el menú del clic derecho).
+  useFocoEnVentana(caja)
   const alCerrar = useRef(cerrar)
   alCerrar.current = cerrar
   useEffect(() => {
-    const antes = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const tecla = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.preventDefault()
@@ -42,10 +43,7 @@ export function Visor({ que, cerrar }: { que: EnVisor; cerrar: () => void }) {
       alCerrar.current()
     }
     document.addEventListener('keydown', tecla, true)
-    return () => {
-      document.removeEventListener('keydown', tecla, true)
-      antes?.focus()
-    }
+    return () => document.removeEventListener('keydown', tecla, true)
   }, [])
   useEffect(() => {
     caja.current?.focus()

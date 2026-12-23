@@ -8,7 +8,7 @@ import { type RefObject, useEffect, useRef, useState } from 'react'
 import type { CitadoAVista, Destino, VistaDeSitio } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
 import { Icono } from '../../ui/Icono'
-import { clicAfueraDeLaCaptura } from '../../ui/PasarCaptura'
+import { clicAfueraDeLaCaptura, PasarCaptura } from '../../ui/PasarCaptura'
 
 /** Para qué tamaño se dibujan las maquetas (como en Diseño, `Miniatura.tsx`). */
 const ANCHO_MAQUETA = 1440
@@ -110,36 +110,17 @@ function MaquetaGrande({
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: el velo cierra con un clic afuera; con el teclado, Esc (arriba).
     <div className="velo" onClick={(e) => clicAfueraDeLaCaptura(e) && cerrar()}>
       <figure className="captura-grande maqueta-grande" role="dialog" aria-modal="true" aria-label={m.nombre}>
-        <div className="imagen">
-          <MaquetaViva key={m.archivo} url={urlDe(base, m.archivo)} nombre={m.nombre} tocable />
+        <div className="marco-captura">
+          <div className="imagen">
+            <MaquetaViva key={m.archivo} url={urlDe(base, m.archivo)} nombre={m.nombre} tocable />
+          </div>
+          {maquetas.length > 1 && <PasarCaptura i={i} total={maquetas.length} ir={setI} />}
         </div>
         <figcaption className="pie-captura">
-          {maquetas.length > 1 && (
-            <button
-              type="button"
-              className="boton sin-fondo chico"
-              aria-label="Anterior"
-              disabled={i === 0}
-              onClick={() => setI(i - 1)}
-            >
-              <Icono nombre="izquierda" />
-            </button>
-          )}
           <span>
             {m.nombre}
             {maquetas.length > 1 && ` · ${i + 1} de ${maquetas.length}`}
           </span>
-          {maquetas.length > 1 && (
-            <button
-              type="button"
-              className="boton sin-fondo chico"
-              aria-label="Siguiente"
-              disabled={i === maquetas.length - 1}
-              onClick={() => setI(i + 1)}
-            >
-              <Icono nombre="chev" />
-            </button>
-          )}
           <button type="button" className="boton secundario chico" onClick={() => abrirEnDiseno(m.archivo)}>
             <Icono nombre="diseno" />
             Abrir en Diseño

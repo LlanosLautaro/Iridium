@@ -304,6 +304,7 @@
 | D-382 | 2026-12-22 | Enlaces | 4. UX del frente Enlaces | La UX de Enlaces, aprobada como está: al final de la barra del inicio con Ctrl+6 | vigente |
 | D-383 | 2026-12-22 | Ideas | 10 | Una idea evaluada lleva la recomendación de la IA: aprobar o rechazar, con su porqué | vigente |
 | D-385 | 2026-12-22 | Ideas | 10 | El porqué de un rechazo es opcional y las rechazadas viejas se pliegan, no se borran | vigente |
+| D-386 | 2026-12-22 | Abrir | 10 | El script de armar dice qué necesita de lo que git ignora, e Iridium lo lleva a la copia | vigente |
 
 ---
 
@@ -6742,3 +6743,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El porqué le sirve al usuario y evita que la IA vuelva a proponer lo mismo; obligarlo haría más lento descartar.
 
 **Consecuencias:** El framework le pide a la IA mirar las rechazadas antes de anotar una idea, y el control marca un rechazo mal escrito o que quedó en una idea que volvió. Las rechazadas de antes no piden motivo. El celular todavía no muestra el porqué ni las pliega.
+
+## D-386 — El script de armar dice qué necesita de lo que git ignora, e Iridium lo lleva a la copia
+
+- **Fecha:** 2026-12-22
+- **Ámbito:** Abrir
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-302: de las cinco apps instaladas, una fallaba siempre al armarse en la copia aparte (D-324) y esperaba a que la IA terminara. En la copia faltaban las dependencias de cada parte del proyecto y dos carpetas que git ignora (un programa que se baja y un APK armado aparte).
+
+**Opciones consideradas:**
+1. Las dependencias las pone Iridium solo; lo demás lo dice el proyecto con `**Necesita:**` en su script de armar (elegida): exacto, y cada proyecto lo escribe una vez
+2. Llevar a la copia todo lo que git ignora: sin nada que escribir, pero suma gigas de cosas armadas y puede colar una versión vieja
+3. Armar siempre esa app en la carpeta del proyecto: llega tarde cada vez que una IA trabaja
+
+**Decisión:** La 1. Lo que se lleva se copia, no se enlaza, para que un armado no cambie nada del proyecto. En la copia, un armado tiene hasta 30 minutos (en el proyecto, 10): el primero arranca de cero.
+
+**Motivo:** Es lo único que anda para cualquier app sin adivinar qué hace falta.
+
+**Consecuencias:** Un formato nuevo en `docs/scripts.md`, con su lector, su control y su novedad del framework. Los proyectos lo suman al ponerse al día. El log de un armado que falló queda en `armado-fallado.log`, y la tarjeta dice qué espera la actualización.

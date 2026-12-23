@@ -12,11 +12,13 @@ function abrirAmpliada(tira, i) {
   velo.innerHTML = `
     <figure class="captura-grande" role="dialog" aria-label="Capturas de ${nombre}">
       <button class="boton solo-icono cerrar-captura" aria-label="Cerrar">${icono('cerrar')}</button>
-      <div class="imagen"></div>
+      <div class="marco-captura">
+        <div class="imagen"></div>
+        <button class="pasar-captura anterior" aria-label="Anterior">${icono('izquierda')}</button>
+        <button class="pasar-captura siguiente" aria-label="Siguiente">${icono('derecha')}</button>
+      </div>
       <figcaption class="pie-captura">
-        <button class="boton solo-icono anterior" aria-label="Anterior">${icono('izquierda')}</button>
         <span class="cuenta-captura"></span>
-        <button class="boton solo-icono siguiente" aria-label="Siguiente">${icono('derecha')}</button>
       </figcaption>
     </figure>`
   const mostrar = () => {

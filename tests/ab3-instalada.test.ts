@@ -88,6 +88,7 @@ describe('la actualización de la app instalada', () => {
       comando: 'npm run instalador && instalador\\Alfa-instalador.exe /S',
       cwd: join('C:', 'P', 'Alfa'),
       conLaAppAbierta: false,
+      necesita: [],
     })
     expect(planDeArmado(join('C:', 'P', 'Alfa'), scripts, {})).toBeNull()
   })

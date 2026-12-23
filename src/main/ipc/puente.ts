@@ -1114,12 +1114,13 @@ export function registrarPuente(s: Servicios): Puente {
         carpeta: (ruta) => carpetaDeArmado(datosArmados.carpetaDatos, ruta),
         lanzar: lanzarArmado,
         // La copia aparte del último commit (T-238), en la carpeta del armado.
-        copia: (ruta, commit, cwd) =>
+        copia: (ruta, commit, cwd, necesita) =>
           prepararCopia(
             ruta,
             join(carpetaDeArmado(datosArmados.carpetaDatos, ruta), COPIA_ARMADO),
             commit,
             cwd,
+            necesita,
           ),
         fin: finDeArmado,
         vivo: procesoVivo,

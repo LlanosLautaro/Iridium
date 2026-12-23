@@ -1,9 +1,9 @@
 # Estado del módulo: Abrir
 
 **Tipo:** sección (T-80)
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2.
-**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
+**Toca:** `src/main/app/abrir.ts` · `src/main/core/abrir.ts` · `src/main/infra/armados.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/` · `tests/ab2-armados.test.ts` · `tests/ab3-instalada.test.ts` · `tests/t193-armar-abierta.test.ts` · `tests/t238-armar-en-copia.test.ts` · `tests/t302-instaladas-al-dia.test.ts` · `tools/probar-actualizacion-en-esta-pc.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,8 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Falta que ese proyecto se ponga al día con la novedad (Q-548).
+
 **2026-12-09, T-238 (D-324), el avance solo:** la app que se usa instalada se arma sola en una copia aparte con el último commit, sin esperar a que la IA termine ni a que no haya cambios a medias: la versión nueva llega sin tocar Ejecutar, también con el avance solo y otra IA trabajando. Si en la copia falla, ese commit se arma en el proyecto como antes. El registro de Iridium dice qué espera frena un armado.
 
 **2026-12-06, T-193 (D-282), el avance solo:** toda app de escritorio se pone al día sola como Iridium. La receta de la biblioteca «La app de escritorio se pone al día sola» (`recetas/actualizacion-en-esta-pc.md`), probada con una app de prueba instalada de verdad, con su novedad para tus proyectos; Iridium la arma aunque esté abierta y la tarjeta dice «Versión nueva lista». La probás en Q-430 (prueba de la actualización sola).
@@ -45,7 +47,8 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Todas las apps de escritorio se ponen al día solas: la receta de la biblioteca con su novedad, y Iridium arma aunque esté abierta y avisa «Versión nueva lista» (T-193, D-282)
 - [x] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430)
 - [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
-- [ ] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, mediano, sola)
+- [x] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, D-386)
+- [ ] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -104,6 +107,14 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - **Criterios verificados:** `tests/t238-armar-en-copia.test.ts` (10: la regla, el vigía en la copia, la falla en la copia y luego en el proyecto, la copia que no se prepara, lo pedido a mano, el registro, y la copia con git de verdad: sin lo a medias, con node_modules enlazado, sin tocar el proyecto, en una subcarpeta y con eñe). Una vez, con electron-builder de verdad: la app de prueba de la receta armada en la copia se instaló con lo commiteado (1.0.1), sin el cambio a medias y sin `dist/` en el proyecto. `pnpm test` (lo de Abrir al día), `pnpm typecheck`.
 - **Prueba:** ninguna a mano; se ve con la próxima versión: con una IA trabajando en un proyecto con app instalada, cada commit llega a la app solo.
 
+### T-302 — Que ninguna app instalada quede vieja sin avisar — 2026-12-22
+- **Leer antes:** D-324, D-386.
+- **La causa:** en la copia aparte solo se enlazaba el `node_modules` de la raíz. Un proyecto con partes (`workspaces`) tiene otros en cada una, y usaba además tres cosas que git ignora (un programa que se baja, un APK y una biblioteca que se compila una vez). Fallaba en segundos y el armado siguiente, en el proyecto, pisaba el log: por eso no se veía.
+- **Hecho:** `prepararCopia` enlaza el `node_modules` de cada carpeta con `package.json`; si adentro hay partes del mismo proyecto, enlaza cada dependencia por separado y esas partes apuntan a la copia (antes se armaban con lo que estaba a medio cambiar en el proyecto). `**Necesita:**` en el script `armar · abierta` (lector, control, framework, receta y novedad) dice qué más hace falta: se copia, solo lo que cambió. En la copia el límite es de 30 minutos. El log de un armado que falló queda en `armado-fallado.log`. La tarjeta y Ajustes › Este proyecto dicen qué espera la actualización.
+- **Criterios:** los nueve de `evidencia/T-302.md`, con R-220 (las imágenes en grande) y R-221 (las franjas para pasar de maqueta), que fueron en la misma tanda. El evaluador encontró la imagen de un enlace que se presentaba como botón, la de una casilla que no se abría, el foco que salía del visor y la consola tapada por Ajustes: arreglados.
+- **Verificado:** `tests/t302-instaladas-al-dia.test.ts` (7, con git y enlaces de verdad) y `tests/e2e/r220-imagen-en-grande.spec.ts` (2). La app que fallaba, armada entera en una copia temporal con sus tres `**Necesita:**`: su instalador salió completo, sin instalarlo. `pnpm test`: cuatro de otras partes se pasaron de tiempo con la PC cargada (T-131) y solas pasan. Typecheck y lint, sin errores.
+- **Prueba:** Q-548.
+
 ## Calidad (paso 8, 2026-11-26, el avance solo)
 **Historias.** Cada criterio de AB-1 a AB-4 tiene su prueba (`tests/ab1-ejecutar.test.ts`, `ab2-armados.test.ts`, `ab3-instalada.test.ts` y los Playwright `ab1-ejecutar` y `ab2-actualizacion`); lo que solo se ve con tus apps lo probaste en Q-221 y Q-222.
 
@@ -122,5 +133,4 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Ver por qué una app instalada falla al armarse en la copia aparte, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, va sola).
-**Leer antes:** `trabajo.md` › T-302.
+Nada por hacer hasta tu respuesta a Q-548 (la app que fallaba, al día sola).

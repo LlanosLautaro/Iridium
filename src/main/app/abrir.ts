@@ -8,6 +8,7 @@ import type { ActualizacionProyecto } from '../../compartido/puente'
 import {
   armaConLaAppAbierta,
   armadoSupuesto,
+  esEspera,
   type PorQueNoArma,
   porQueNoArma,
   puedeArmarse,
@@ -25,6 +26,8 @@ const CADA_MS = 60_000
 const ARMANDO_CADA_MS = 3_000
 /** Con Iridium abierta, un armado se corta a los 10 minutos (D-156 › 6). */
 export const LIMITE_ARMADO_MS = 10 * 60_000
+/** En la copia aparte, 30 (T-302): la primera vez arma todo de cero, y lo ya armado queda para la siguiente. */
+export const LIMITE_EN_COPIA_MS = 30 * 60_000
 /**
  * Entre dos miradas, lo más que cuenta para el límite: un salto más largo es la PC dormida (o Iridium cerrada), y el
  * armado no corrió en ese rato (paso 8).
@@ -43,6 +46,8 @@ export interface PlanArmado {
   cwd: string
   /** Sigue la receta de la actualización sola (`armar · abierta`, T-193): se arma aunque la app esté abierta. */
   conLaAppAbierta: boolean
+  /** Lo que git ignora y hace falta para armar (`**Necesita:**`, T-302), relativo a la raíz: va a la copia aparte. */
+  necesita: string[]
 }
 
 /** El `.exe` (del proyecto o instalado fuera, D-158) y el comando de armar de un proyecto, según las marcas de su `scripts.md`; null si no se arma solo. */
@@ -62,6 +67,7 @@ export function planDeArmado(
     comando: armar.valor.trim(),
     cwd: carpeta === '' ? ruta : join(ruta, ...carpeta.split('/')),
     conLaAppAbierta: armaConLaAppAbierta(scripts),
+    necesita: armar.necesita.map((r) => rutaDelProyecto(r)).filter((r): r is string => !!r),
   }
 }
 
@@ -81,9 +87,9 @@ export interface DependenciasArmados {
   lanzar(carpeta: string, comando: string, cwd: string): Promise<number>
   /**
    * Deja el `commit` del proyecto en una copia aparte y devuelve dónde corre ahí el armado (`cwd` es dónde corre en el
-   * proyecto). Sin esto, todo se arma en la carpeta del proyecto.
+   * proyecto; `necesita`, lo que git ignora y hay que llevar). Sin esto, todo se arma en la carpeta del proyecto.
    */
-  copia?(ruta: string, commit: string, cwd: string): Promise<string>
+  copia?(ruta: string, commit: string, cwd: string, necesita: readonly string[]): Promise<string>
   fin(carpeta: string): Promise<'ok' | 'falla' | null>
   vivo(pid: number): boolean
   /** Cuándo arrancó ese proceso (ms), o null si no se sabe: para no confundir el armado con otro programa. */
@@ -308,7 +314,7 @@ export class VigiaArmados {
     const carpeta = this.d.carpeta(ruta)
     const enLaCopia = enCopia && commit !== null && this.d.copia ? this.d.copia.bind(this.d) : null
     try {
-      const cwd = enLaCopia && commit ? await enLaCopia(ruta, commit, plan.cwd) : plan.cwd
+      const cwd = enLaCopia && commit ? await enLaCopia(ruta, commit, plan.cwd, plan.necesita) : plan.cwd
       const pid = await this.d.lanzar(carpeta, plan.comando, cwd)
       const desde = this.d.ahora()
       this.propios.add(pid)
@@ -367,13 +373,14 @@ export class VigiaArmados {
         ? this.terminar(ruta, en.commit, 'falla', SE_CORTO, undefined, en.enCopia)
         : this.terminar(ruta, en.commit, 'falla', `${SE_CORTO} Se vuelve a intentar.`, true, en.enCopia)
     }
-    if (this.corrio(en.pid) > (this.d.limiteMs ?? LIMITE_ARMADO_MS)) {
+    const limite = this.d.limiteMs ?? (en.enCopia ? LIMITE_EN_COPIA_MS : LIMITE_ARMADO_MS)
+    if (this.corrio(en.pid) > limite) {
       await this.d.cortar(en.pid)
       return this.terminar(
         ruta,
         en.commit,
         'falla',
-        'Tardó más de 10 minutos y se cortó.',
+        `Tardó más de ${en.enCopia ? 30 : 10} minutos y se cortó.`,
         undefined,
         en.enCopia,
       )
@@ -446,20 +453,26 @@ export class VigiaArmados {
     for (const [ruta, plan] of planes) {
       const a = await this.d.archivo.de(ruta)
       const commit = commits.get(ruta) ?? null
+      const fallo =
+        a.enCurso === null &&
+        a.ultimo?.resultado === 'falla' &&
+        !a.ultimo.reintentar &&
+        !a.ultimo.enCopia &&
+        a.ultimo.commit === commit
+      const espera = this.esperas.get(ruta)
       estados[ruta] = {
         prendida: !apagados.some((x) => igual(x, ruta)),
         armando: a.enCurso?.desde ?? null,
         ultimo: a.ultimo
           ? { cuando: a.ultimo.cuando, resultado: a.ultimo.resultado, motivo: a.ultimo.motivo ?? null }
           : null,
-        fallo:
-          a.enCurso === null &&
-          a.ultimo?.resultado === 'falla' &&
-          !a.ultimo.reintentar &&
-          !a.ultimo.enCopia &&
-          a.ultimo.commit === commit,
+        fallo,
         conLaAppAbierta: plan.conLaAppAbierta,
         lista: a.enCurso === null && a.ultimo?.resultado === 'lista',
+        espera:
+          a.enCurso === null && !fallo && commit !== null && a.commit !== commit && esEspera(espera)
+            ? espera
+            : null,
       }
     }
     // Lo pedido a un proyecto que ya no se arma solo (se borró la marca) no queda esperando.

@@ -1595,9 +1595,10 @@ Visto el 2026-12-21: el `**Elemento:**` de un R-n copia el texto de la pantalla,
 Hecho el 2026-12-22: al recibir un comentario, los nombres de tus otros proyectos pasan a «un proyecto» y la carpeta de proyectos a «…» en lo que se copia de la pantalla; lo que escribes tú queda igual, y las palabras que Iridium ya usa (una sección que se llama como una carpeta) no se tocan (D-381). Los 17 comentarios del repo que los tenían, limpiados.
 
 ## T-302 — Que las apps instaladas se actualicen solas
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-22 · Frente: Abrir
+Estado: hecho · Idea: usuario · Fecha: 2026-12-22 · Frente: Abrir
 Evaluada el 2026-12-22: mediana, del frente Abrir. Visto en el registro: de las cinco apps instaladas, cuatro se arman solas con cada commit. La otra falla al armarse en la copia aparte y pasa a esperar que su carpeta no tenga archivos a medio cambiar; mientras tanto la tarjeta no dice que falló. Hace falta ver por qué falla en la copia, arreglarlo para todas y mostrar qué espera. Va sola.
 Recomendación: aprobar — es una falla real: una app puede quedar vieja sin que Iridium te lo diga.
+Hecho el 2026-12-22: la app que fallaba ya se arma en la copia aparte, sin esperar a la IA, cuando su proyecto anota qué necesita (lo pide una novedad del framework, D-386). Si la actualización de una app espera algo, su tarjeta dice qué.
 
 ## T-303 — Los plugins fluidos con Iridium ocupada
 Estado: nueva · Idea: pedido · Fecha: 2026-12-22 · Frente: Plugins

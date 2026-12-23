@@ -315,8 +315,8 @@ function CapturaGrande({
         aria-modal="true"
         aria-label={`Captura ${i + 1} de ${capturas.length} de ${nombre}`}
       >
-        <div className="imagen">
-          {url && <img src={url} alt="" />}
+        <div className="marco-captura">
+          <div className="imagen">{url && <img src={url} alt="" />}</div>
           {capturas.length > 1 && <PasarCaptura i={i} total={capturas.length} ir={setI} />}
         </div>
         <figcaption className="pie-captura">

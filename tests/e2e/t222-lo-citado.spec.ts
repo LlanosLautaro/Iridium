@@ -161,9 +161,35 @@ test('la pregunta muestra a la vista las maquetas, el diagrama, el dibujo y el s
   // Que termine de entrar (la animación del velo) antes de la captura.
   await win.waitForTimeout(500)
   await win.screenshot({ path: 'test-results/t222-maqueta-grande.png' })
+  // R-221: una franja a cada lado, de todo el alto de la maqueta, sin taparla y dentro de la ventana (también angosta).
+  for (const width of [1440, 1024]) {
+    await win.setViewportSize({ width, height: 900 })
+    const caja = async (l: ReturnType<typeof grande.locator>) => {
+      const c = await l.boundingBox()
+      if (!c) throw new Error('no se ve')
+      return c
+    }
+    const imagen = await caja(grande.locator('.imagen'))
+    const antes = await caja(grande.locator('.pasar-captura.anterior'))
+    const despues = await caja(grande.locator('.pasar-captura.siguiente'))
+    for (const f of [antes, despues]) {
+      expect(Math.abs(f.height - imagen.height)).toBeLessThan(2)
+      expect(f.width).toBeLessThan(60)
+    }
+    expect(antes.x).toBeGreaterThanOrEqual(0)
+    expect(antes.x + antes.width).toBeLessThanOrEqual(imagen.x)
+    expect(despues.x).toBeGreaterThanOrEqual(imagen.x + imagen.width)
+    expect(despues.x + despues.width).toBeLessThanOrEqual(width)
+    await win.screenshot({ path: `test-results/r221-${width}.png` })
+  }
+  await win.setViewportSize({ width: 1440, height: 900 })
   await grande.getByRole('button', { name: 'Siguiente' }).click()
   const otra = win.getByRole('dialog', { name: 'La ficha de una app' })
   await expect(otra.frameLocator('iframe').locator('#titulo')).toHaveText('Maqueta de la ficha')
+  // En la última, un clic de más en la franja no la cierra.
+  const franja = await otra.locator('.pasar-captura.siguiente').boundingBox()
+  if (franja) await win.mouse.click(franja.x + 10, franja.y + 100)
+  await expect(otra).toBeVisible()
   await win.keyboard.press('Escape')
   await expect(otra).toHaveCount(0)
   await q4.getByRole('button', { name: 'Agrandar la maqueta La ficha de una app' }).click()

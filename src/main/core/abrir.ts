@@ -93,6 +93,13 @@ export const QUE_ESPERA: Record<PorQueNoArma, string> = {
   abierta: 'espera que cierren la app',
 }
 
+/** Lo que frena un armado y el usuario puede querer saber (T-302): la tarjeta lo dice. Lo demás tiene su Señal o no espera nada. */
+export type EsperaArmado = Extract<PorQueNoArma, 'a-medias' | 'ia' | 'abierta'>
+
+export function esEspera(p: PorQueNoArma | null | undefined): p is EsperaArmado {
+  return p === 'a-medias' || p === 'ia' || p === 'abierta'
+}
+
 /** Por qué no se arma solo ahora (la decisión 5 de D-156), o null si toca armar. */
 export function porQueNoArma(s: SituacionArmado): PorQueNoArma | null {
   if (s.commit === null) return 'sin-git'

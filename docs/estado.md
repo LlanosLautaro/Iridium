@@ -39,7 +39,7 @@
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; después, cuando haya un juego de verdad, su parte | en curso |
 | Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
-| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238) | hecho |
+| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, espera Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
@@ -57,10 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
+**2026-12-22, ninguna app instalada queda vieja sin avisar (T-302, D-386):** una de tus apps fallaba siempre al armarse aparte y su versión nueva esperaba a que la IA terminara. Encontré qué le faltaba y ya se arma; para que quede, su proyecto tiene que ponerse al día (Q-548). Si la actualización de una app espera algo, su tarjeta lo dice.
+**2026-12-22, las imágenes se abren en grande (R-220):** un clic en una imagen de un documento la agranda, en Docs, el chat y la Bandeja. Y para pasar entre las maquetas de una pregunta hay una franja alta a cada lado (R-221), igual que en la Tienda. Llega con la próxima versión.
 **2026-12-22, los estilos y los movimientos, vivos en la Biblioteca (T-289):** al abrir cada catálogo ves los cuatro estilos sobre la misma tarjeta y los seis movimientos moviéndose, con «Verlo sin movimiento». Los miras en Q-547. Llega con la próxima versión.
-**2026-12-22, decir por qué rechazas una idea (T-248, D-385):** Rechazar sigue siendo un clic; al hacerlo aparece un campo para anotar el porqué, si quieres. Se lee en el renglón y la IA lo mira para no proponerte lo mismo. Las rechazadas hace más de un mes quedan plegadas al final de Ideas; no se borra ninguna. Llega con la próxima versión.
-**2026-12-22, las ideas se leen con su formato (T-312) y las capturas se ven (R-219):** al abrir una idea ya no salen los asteriscos ni el título dos veces; las marcas aparecen solo en el párrafo donde escribes. Y las capturas de un documento, que Iridium nunca mostraba, se ven en Docs y en el chat. Llega con la próxima versión.
-**2026-12-22, comentar una idea (R-218, D-384):** cada idea abierta tiene un campo para dejarle un comentario a la IA, sin abrir una conversación. Queda en la idea; la IA lo lee cuando trabaja en el proyecto y te responde debajo. Llega con la próxima versión.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -98,7 +97,14 @@
   Comprobado: `evidencia/PL-I12.md`
   - [ ] Mirando las cuatro tarjetas puedes decir cuál estilo le quedaría a un proyecto tuyo
   - [ ] Cada movimiento se entiende sin leer; fíjate si Brillo pasa demasiado rápido, o si la luz que cruza y el radar se ven poco
+- **Q-548 — Prueba las imágenes en grande y que tu app se ponga al día sola, en la versión nueva**
+  Tipo: prueba · Frente: Abrir
+  Contexto: Sale de tus comentarios R-220 y R-221 y de tu idea T-302 (D-386). La app es la que se arma con varias partes, la única de las cinco que fallaba; su tarjeta va a decir que tiene una novedad del framework.
+  Comprobado: `evidencia/T-302.md`
+  - [ ] En Docs, toca una captura: el tamaño en que se abre te sirve
+  - [ ] En una pregunta con varias maquetas, abre una: las franjas de los lados están donde las querías (R-221)
+  - [ ] En el proyecto de esa app, toca Ponerse al día y espera a que la IA termine; con el cambio siguiente la versión nueva llega aunque la IA siga trabajando
 
 ## Próximo paso
-Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, frente Abrir, va sola).
-**Leer antes:** `modulos/abrir/estado.md` › Ruta y Próximo paso; `trabajo.md` › T-302.
+Mostrar en la tarjeta de cada proyecto cuántos enlaces por ver tiene, y poder renombrar o juntar etiquetas (T-317, frente Enlaces, va sola).
+**Leer antes:** `modulos/enlaces/estado.md` › Ruta y Próximo paso; `modulos/enlaces/definicion.md` › Should; `trabajo.md` › T-317.

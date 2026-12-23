@@ -3,8 +3,24 @@
 // trabado), el último commit de un proyecto y el armado escondido, con su log y su marca de fin en `armados/`.
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { lstat, mkdir, open, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
-import { basename, dirname, join, relative } from 'node:path'
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  readlink,
+  realpath,
+  rename,
+  rm,
+  stat,
+  symlink,
+  unlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises'
+import { basename, dirname, isAbsolute, join, normalize, relative, sep } from 'node:path'
 import { z } from 'zod'
 import { escribirAtomico, leerDatos } from './escritura'
 
@@ -87,6 +103,8 @@ export function carpetaDeArmado(datos: string, ruta: string): string {
 }
 
 export const LOG_ARMADO = 'armado.log'
+/** El log del último que falló (T-302): el armado siguiente, en la carpeta del proyecto, pisaba el de la copia. */
+export const LOG_FALLADO = 'armado-fallado.log'
 /** La marca de fin: `ok` o `falla`; se borra al empezar y se escribe al terminar. */
 export const FIN_ARMADO = 'fin'
 const FIN = FIN_ARMADO
@@ -143,13 +161,19 @@ export async function gitDeArmado(
 /** La copia aparte donde se arma el último commit (T-238), dentro de la carpeta del armado. */
 export const COPIA_ARMADO = 'copia'
 
-function git(args: string[], cwd?: string): Promise<void> {
+function git(args: string[], cwd?: string): Promise<string> {
   return new Promise((listo, fallo) =>
     execFile(
       'git',
       args,
-      { cwd, encoding: 'utf8', windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } },
-      (e, _salida, error) => (e ? fallo(new Error(String(error || e.message).trim())) : listo()),
+      {
+        cwd,
+        encoding: 'utf8',
+        windowsHide: true,
+        maxBuffer: 64 * 2 ** 20,
+        env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+      },
+      (e, salida, error) => (e ? fallo(new Error(String(error || e.message).trim())) : listo(salida)),
     ),
   )
 }
@@ -166,14 +190,16 @@ async function hay(ruta: string): Promise<boolean> {
  * Deja en `copia` el `commit` del repositorio de `ruta`, sin tocarlo (T-238): un clon que comparte sus objetos
  * (`--shared`, sin copiar la historia) y se pone en ese commit, sin lo que haya a medio cambiar en el proyecto. Lo
  * ignorado de una vez anterior (lo armado) queda, para que el armado siguiente sea más corto. Las dependencias no
- * están en git: cada `node_modules` del proyecto (el de la raíz y el de la carpeta donde se arma) se enlaza en la
- * copia, sin copiarlo. Devuelve la carpeta de la copia donde corre el armado.
+ * están en git: cada `node_modules` del proyecto (el de la raíz, el de la carpeta donde se arma y el de cada parte con su
+ * `package.json`, T-302) se enlaza en la copia, sin copiarlo. Lo demás que git ignora y hace falta para armar
+ * (`necesita`) se copia. Devuelve la carpeta de la copia donde corre el armado.
  */
 export async function prepararCopia(
   ruta: string,
   copia: string,
   commit: string,
   cwd: string,
+  necesita: readonly string[] = [],
 ): Promise<string> {
   if (!(await hay(join(copia, '.git')))) {
     // A medio hacer: se empieza de nuevo. `rm` no entra en un enlace a `node_modules`: lo borra a él solo.
@@ -185,15 +211,118 @@ export async function prepararCopia(
   await git(['clean', '-fdq'], copia)
   const dentro = relative(ruta, cwd)
   const enCopia = join(copia, dentro)
-  for (const d of new Set(['', dentro])) {
+  const partes = lista(await git(['ls-files', '-z', '--', 'package.json', '*/package.json'], copia))
+    .map((p) => normalize(dirname(p)))
+    .filter((d) => !d.split(sep).includes('node_modules'))
+  const real = await realpath(ruta)
+  for (const d of new Set(['', dentro, ...partes.map((p) => (p === '.' ? '' : p))])) {
     const origen = join(ruta, d, 'node_modules')
-    const destino = join(copia, d, 'node_modules')
-    if ((await hay(origen)) && !(await hay(destino))) {
-      await mkdir(dirname(destino), { recursive: true })
-      await symlink(origen, destino, 'junction')
-    }
+    if (await hay(origen)) await enlazarDependencias(origen, join(copia, d, 'node_modules'), real, copia)
   }
+  for (const r of necesita) await traerIgnorado(ruta, copia, r)
   return enCopia
+}
+
+const lista = (salida: string) => salida.split('\0').filter(Boolean)
+
+/** A dónde apunta un enlace, para compararlo; null si no es un enlace. */
+async function apunta(ruta: string): Promise<string | null> {
+  return readlink(ruta).then(
+    (d) =>
+      normalize(d)
+        .replace(/[\\/]+$/, '')
+        .toLowerCase(),
+    () => null,
+  )
+}
+
+async function enlazar(origen: string, destino: string): Promise<void> {
+  if (await hay(destino)) {
+    const va = await apunta(destino)
+    // Lo que no es un enlace lo dejó un armado: queda. `unlink` saca el enlace, nunca lo de adentro.
+    if (va === null || va === normalize(origen).toLowerCase()) return
+    await unlink(destino)
+  }
+  await mkdir(dirname(destino), { recursive: true })
+  await symlink(origen, destino, 'junction')
+}
+
+/** Lo que dejan las herramientas en `node_modules` mientras arman: cada carpeta tiene el suyo. */
+const DE_PASO = new Set(['.cache', '.vite', '.vite-temp'])
+
+/**
+ * Enlaza un `node_modules` en la copia. Con partes del mismo proyecto adentro (los `workspaces` de npm o pnpm: un
+ * enlace a `protocolo/`), enlazarlo entero armaría esas partes con lo que está a medio cambiar en el proyecto (T-302):
+ * ahí se enlaza cada dependencia por separado, y las del proyecto apuntan a las de la copia.
+ */
+async function enlazarDependencias(
+  origen: string,
+  destino: string,
+  proyecto: string,
+  copia: string,
+): Promise<void> {
+  const propias = new Map<string, string>()
+  const carpetas: string[] = []
+  for (const e of await readdir(origen, { withFileTypes: true })) {
+    const nombres =
+      e.name.startsWith('@') && !e.isSymbolicLink()
+        ? (await readdir(join(origen, e.name))).map((n) => join(e.name, n))
+        : [e.name]
+    for (const n of nombres) {
+      if ((await apunta(join(origen, n))) === null) continue
+      const dentro = relative(proyecto, await realpath(join(origen, n)).catch(() => proyecto))
+      if (
+        dentro &&
+        !dentro.startsWith('..') &&
+        !isAbsolute(dentro) &&
+        !dentro.split(sep).includes('node_modules')
+      )
+        propias.set(n, dentro)
+    }
+    if (nombres.some((n) => n !== e.name && propias.has(n))) carpetas.push(...nombres)
+    else if ((e.isDirectory() || e.isSymbolicLink()) && !DE_PASO.has(e.name)) carpetas.push(e.name)
+  }
+  const esEnlace = (await apunta(destino)) !== null
+  if (propias.size === 0 && (esEnlace || !(await hay(destino)))) return enlazar(origen, destino)
+  if (esEnlace) await unlink(destino)
+  await mkdir(destino, { recursive: true })
+  for (const n of carpetas) {
+    const propia = propias.get(n)
+    const enCopia = propia === undefined ? null : join(copia, propia)
+    // Un alcance (`@alfa`) que antes se enlazaba entero, ahora va por partes.
+    if (n.includes(sep) && (await apunta(join(destino, dirname(n)))) !== null)
+      await unlink(join(destino, dirname(n)))
+    await enlazar(enCopia && (await hay(enCopia)) ? enCopia : join(origen, n), join(destino, n))
+  }
+  // Las que el proyecto ya no tiene.
+  for (const n of await readdir(destino))
+    if ((await apunta(join(destino, n))) !== null && !carpetas.includes(n)) await unlink(join(destino, n))
+}
+
+/**
+ * Lleva a la copia lo que git no sigue dentro de `necesita` (T-302): se copia, no se enlaza, para que el armado no
+ * cambie nada del proyecto; solo lo que cambió desde la vez anterior, y saca lo que ya no está. Lo que git sigue queda
+ * como en el commit.
+ */
+async function traerIgnorado(ruta: string, copia: string, necesita: string): Promise<void> {
+  const deGit = (cwd: string) =>
+    git(['--literal-pathspecs', 'ls-files', '--others', '-z', '--', necesita], cwd).then(lista)
+  const archivos = await deGit(ruta)
+  if (archivos.length === 0 && !(await hay(join(copia, necesita))))
+    throw new Error(`falta «${necesita}», que el script de armar necesita`)
+  for (const a of archivos) {
+    const origen = join(ruta, a)
+    const destino = join(copia, a)
+    const de = await stat(origen)
+    if (!de.isFile()) continue
+    const ya = await stat(destino).catch(() => null)
+    if (ya?.size === de.size && Math.abs(ya.mtimeMs - de.mtimeMs) < 2000) continue
+    await mkdir(dirname(destino), { recursive: true })
+    await copyFile(origen, destino)
+    await utimes(destino, de.atime, de.mtime)
+  }
+  const estan = new Set(archivos)
+  for (const a of await deGit(copia)) if (!estan.has(a)) await rm(join(copia, a), { force: true })
 }
 
 /**
@@ -206,8 +335,9 @@ export async function prepararCopia(
  */
 export async function lanzarArmado(carpeta: string, comando: string, cwd: string): Promise<number> {
   await mkdir(carpeta, { recursive: true })
-  await rm(join(carpeta, FIN), { force: true })
   const log = join(carpeta, LOG_ARMADO)
+  if ((await finDeArmado(carpeta)) === 'falla') await rename(log, join(carpeta, LOG_FALLADO)).catch(() => {})
+  await rm(join(carpeta, FIN), { force: true })
   const fin = join(carpeta, FIN)
   const lanzador = join(carpeta, LANZADOR)
   const soloComando = join(carpeta, COMANDO)

@@ -4,7 +4,7 @@
 **Para:** app, herramienta, juego · escritorio (Electron)
 **Se aplica:** siempre, a toda app de escritorio: desde que tiene algo para usar (hito 7) y al retomar una que todavía se arma o se instala a mano.
 **Fuente:** propia, probada con una app de prueba armada e instalada de verdad (T-193, D-282; `tools/probar-actualizacion-en-esta-pc.ts` en el repo de Iridium)
-**Revisada:** 2026-12-06
+**Revisada:** 2026-12-22
 
 Toda app de escritorio de un proyecto se usa **instalada** y queda al día sola en la PC donde está su código, como Iridium: sin GitHub, sin internet y sin que el usuario corra nada. Se le cuenta por sus consecuencias:
 
@@ -55,6 +55,8 @@ El armado deja el instalador de la versión nueva y un `lista.json` (`{ "version
    **Ejecutar:** `npm run actualizar`
    **Marca:** armar · abierta
    ```
+   Iridium la arma en una copia aparte del último commit, para no esperar a la IA. Ahí no está lo que git ignora: las dependencias las pone Iridium, y si el armado usa algo más (un programa que se baja, un APK armado aparte), ese script lleva además `` **Necesita:** `app/recursos/ffmpeg` · `celular/apk` ``. Si falla en la copia, se arma en la carpeta del proyecto cuando la IA termina, y la versión nueva llega más tarde; por qué falló queda en `armado-fallado.log`, en `%APPDATA%\Centro de Desarrollo\armados\<carpeta del proyecto>-…`.
+
    La primera vez, el usuario corre **Actualizar Alfa** (o espera al próximo commit) y la app queda instalada. Los scripts que instalaban o armaban a mano ya no hacen falta: se sacan.
 
 ### `scripts/actualizar.mjs`

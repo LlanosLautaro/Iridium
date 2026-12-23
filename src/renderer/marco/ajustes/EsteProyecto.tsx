@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import type { ActualizacionProyecto } from '../../../compartido/puente'
 import { tarjetaDe, usarEstado } from '../../estado'
+import { TEXTO_ESPERA } from '../../secciones/proyectos/Tarjeta'
 import { EnLaTiendaAjuste } from '../../secciones/tienda/Publicar'
 import { Icono } from '../../ui/Icono'
 import { cuandoFue } from '../../ui/tiempo'
@@ -15,6 +16,7 @@ import { PluginsProyecto } from './PluginsProyecto'
 /** «Actualizada hoy a las 14:02», «Falló hoy a las 14:02», «Actualizándose…» (AB-4). */
 export function ultimaVez(a: ActualizacionProyecto): string {
   if (a.armando !== null) return 'Actualizándose…'
+  if (a.espera) return `Hay cambios sin poner. ${TEXTO_ESPERA[a.espera]}.`
   const u = a.ultimo
   if (!u) return 'Todavía no se armó desde Iridium.'
   const cuando = cuandoFue(u.cuando)
@@ -30,6 +32,7 @@ function Actualizacion({ cambiar }: PropsSeccion) {
   const nombre = usarEstado((s) => tarjetaDe(s.lista, s.proyectoAbierto)?.nombre)
   const a = usarEstado((s) => (s.proyectoAbierto ? s.actualizaciones[s.proyectoAbierto] : undefined))
   const apagadas = usarEstado((s) => s.preferencias.actualizacionApagada)
+  const cerrarAjustes = usarEstado((s) => s.cerrarAjustes)
   const [pidiendo, setPidiendo] = useState(false)
   if (!ruta) return null
   if (!a)
@@ -83,7 +86,15 @@ function Actualizacion({ cambiar }: PropsSeccion) {
         {a.ultimo && a.ultimo.resultado !== 'ok' && a.ultimo.resultado !== 'lista' && a.armando === null && (
           <>
             {' · '}
-            <button type="button" className="enlace" onClick={() => void window.iridium.consolaArmado(ruta)}>
+            <button
+              type="button"
+              className="enlace"
+              onClick={() => {
+                // La consola se abre abajo: con Ajustes encima no se veía.
+                cerrarAjustes()
+                void window.iridium.consolaArmado(ruta)
+              }}
+            >
               Ver la consola
             </button>
           </>
