@@ -316,6 +316,7 @@
 | D-396 | 2026-12-23 | Android | AN-I15 | Los frentes en el celular van dentro de Pendientes, solo para mirar, y salen de la misma lista que la PC | vigente |
 | D-397 | 2026-12-23 | Android | AN-I16 | El chat general se abre desde Proyectos en el celular y es la misma pantalla del chat de un proyecto, sin Continuar | vigente |
 | D-398 | 2026-12-23 | Frentes, framework y control | 10 | Ningún frente queda quieto sin que alguien vuelva a mirar por qué | vigente |
+| D-399 | 2026-12-23 | Biblioteca | PL-I13 | La parte de juegos son ocho entradas por tema, solo para juegos, con lo que ya se midió y diciendo lo que no se probó | vigente |
 
 ---
 
@@ -7001,3 +7002,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo que está escrito en palabras solo se comprueba leyéndolo: una regla del control no alcanza, hace falta que alguien vuelva a mirar.
 
 **Consecuencias:** Una revisión chica por semana en cada proyecto con un frente quieto, con el avance solo prendido. Una pregunta que espera un paso de otro frente cuenta en los dos en Frentes; en la Bandeja sigue una sola vez. Los demás proyectos reciben la novedad del framework. `compartido/frentes.ts` › `quieto`, `app/mapa.ts` › `revisionDe`, `core/control/ruta.ts`.
+
+## D-399 — La parte de juegos son ocho entradas por tema, con lo que ya se midió
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Biblioteca
+- **Hito o paso:** PL-I13
+- **Estado:** vigente
+
+**Contexto:** D-228 dejó la parte de juegos para cuando hubiera un juego de verdad. Ya hay uno en marcha, en la UX, con un borrador que se juega, dos motores comparados y varias pruebas medidas. Faltaba decidir cómo se guarda eso para el próximo juego.
+
+**Opciones consideradas:**
+1. Una sola guía larga de juegos: un lugar solo, pero se lee entera cada vez y pasa el tope de una entrada
+2. Una entrada por tema, cada una para el momento en que hace falta: elegida
+3. Esperar a que el juego termine: más completo, pero el próximo juego empezaría de cero
+
+**Decisión:** Ocho entradas en `juegos/`: el borrador jugable, el motor, el mundo, la historia y los personajes, el arte, el sonido y la tensión, la fluidez y el guardado, y las pruebas con un jugador automático (la única receta). Valen solo para proyectos de tipo juego. Dicen qué se probó, en qué motor y qué no; no nombran el juego del que salen (D-082). El framework manda a ellas cuando el proyecto es un juego, también desde las referencias de los hitos 2, 3, 5 y 7.
+
+**Motivo:** Cada tema se necesita en un hito distinto y así se paga solo el que se lee. Lo medido sirve aunque el juego no esté terminado, si se dice hasta dónde llega.
+
+**Consecuencias:** Salen de un solo juego, en primera persona, realista y para PC: un juego 2D, para el celular o entre varios tiene poco acá, y las entradas lo dicen o no lo tratan. Sin novedad del framework: ningún proyecto tiene que cambiar nada. Qué hitos recorre un juego sigue siendo de Tipos de proyecto (T-154), que ya puede empezar.

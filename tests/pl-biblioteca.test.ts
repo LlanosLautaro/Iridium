@@ -11,6 +11,7 @@ import {
   revisarBiblioteca,
 } from '../src/main/core/biblioteca'
 import { correrControl } from '../src/main/core/control'
+import { buscarEntradas, valePara } from '../src/main/core/mcp-iridium'
 
 const SKILLS = join('recursos', 'plugins', 'iridium', 'skills')
 const MARCO = join(SKILLS, 'iridium')
@@ -65,13 +66,21 @@ describe('la biblioteca de Iridium', () => {
     expect(indiceReal).toContain('antes de armar las pruebas')
   })
 
-  it('trae las cuatro recetas, la dirección, el repaso de las maquetas y dónde buscar, sin nada mal escrito', () => {
+  it('trae las recetas, las guías de diseño, la parte de juegos y dónde buscar, sin nada mal escrito', () => {
     expect(entradasReales.map((e) => e.ruta).sort()).toEqual([
       'diseno/direccion.md',
       'diseno/estilos.md',
       'diseno/movimiento.md',
       'diseno/repaso-de-maquetas.md',
       'fuentes/donde-buscar.md',
+      'juegos/arte.md',
+      'juegos/borrador-jugable.md',
+      'juegos/fluidez-y-guardado.md',
+      'juegos/historia-y-personajes.md',
+      'juegos/motor.md',
+      'juegos/mundo.md',
+      'juegos/pruebas-de-un-juego.md',
+      'juegos/sonido-y-tension.md',
       'recetas/actualizacion-en-esta-pc.md',
       'recetas/actualizacion-sola.md',
       'recetas/apk-al-celular.md',
@@ -231,6 +240,40 @@ describe('la biblioteca de Iridium', () => {
     expect(repaso).toContain('tres veces por segundo')
   })
 
+  // T-149, D-399: la parte de juegos.
+  it('las entradas de juegos son solo para juegos y se citan entre ellas sin rutas rotas', () => {
+    const juegos = entradasReales.filter((e) => e.ruta.startsWith('juegos/'))
+    expect(juegos).toHaveLength(8)
+    const rutas = new Set(entradasReales.map((e) => e.ruta))
+    for (const e of juegos) {
+      expect(leerEntrada(e.texto).para, e.ruta).toMatch(/^juego · /)
+      for (const m of e.texto.matchAll(/`((?:recetas|diseno|desarrollo|juegos|fuentes)\/[\w-]+\.md)`/g))
+        expect(rutas.has(m[1] ?? ''), `${e.ruta} cita ${m[1]}`).toBe(true)
+    }
+  })
+
+  it('en un proyecto de tipo juego, el conector encuentra cada tema en su entrada', () => {
+    const entradas = entradasReales.map((e) => {
+      const { titulo, clase, para, seAplica } = leerEntrada(e.texto)
+      const resumen = new RegExp(`^- \`${e.ruta}\`: (.*)$`, 'm').exec(indiceReal)?.[1] ?? null
+      return { ruta: e.ruta, titulo: titulo ?? '', clase, para, seAplica, resumen, texto: e.texto }
+    })
+    const primera = (texto: string) =>
+      buscarEntradas(
+        entradas.filter((e) => valePara(e.para, 'juego')),
+        texto,
+      ).map((e) => e.ruta)
+    expect(primera('motor')).toContain('juegos/motor.md')
+    expect(primera('historia')[0]).toBe('juegos/historia-y-personajes.md')
+    expect(primera('mundo')).toContain('juegos/mundo.md')
+    expect(primera('sonido')).toContain('juegos/sonido-y-tension.md')
+    expect(primera('árboles')[0]).toBe('juegos/arte.md')
+    expect(primera('guardar')).toContain('juegos/fluidez-y-guardado.md')
+    expect(primera('pruebas')).toContain('juegos/pruebas-de-un-juego.md')
+    for (const e of entradas.filter((x) => x.ruta.startsWith('juegos/')))
+      expect(valePara(e.para, 'app'), e.ruta).toBe(false)
+  })
+
   it('dónde buscar tiene diseño, con lo de la nube marcado', () => {
     const fuentes = entradasReales.find((e) => e.ruta === 'fuentes/donde-buscar.md')?.texto ?? ''
     const diseno = fuentes.split('## Diseño')[1]?.split(/\r?\n## /)[0] ?? ''
@@ -346,6 +389,19 @@ describe('el framework apunta a la biblioteca', () => {
     expect(skill).toContain('## La biblioteca')
     expect(skill).not.toContain('## Las recetas')
     expect(existsSync(join(MARCO, 'recetas'))).toBe(false)
+  })
+
+  it('un juego va a la parte Juegos de la biblioteca, también desde sus hitos (T-149)', () => {
+    for (const [hito, entrada] of [
+      ['02-definicion', 'borrador-jugable'],
+      ['03-investigacion', 'motor'],
+      ['05-arquitectura', 'fluidez-y-guardado'],
+      ['07-construccion', 'pruebas-de-un-juego'],
+    ])
+      expect(readFileSync(join(MARCO, 'referencias', `${hito}.md`), 'utf8'), hito).toMatch(
+        new RegExp(`\\*\\*En un juego\\*\\*.*\`\\.\\./biblioteca/juegos/${entrada}\\.md\``),
+      )
+    expect(skill).toMatch(/Un \*\*juego\*\*.*`juegos\/borrador-jugable\.md`/)
   })
 
   it('lo que el framework cita de la biblioteca existe', () => {

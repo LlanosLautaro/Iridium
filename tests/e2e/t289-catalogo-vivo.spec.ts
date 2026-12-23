@@ -143,3 +143,22 @@ test('con menos movimiento en Windows empiezan quietos, y el resto de las entrad
   await expect(win.locator('.bi-texto')).toBeVisible()
   await expect(win.locator('.bi-muestras')).toHaveCount(0)
 })
+
+test('la parte de juegos: su área con sus entradas, que se abren enteras y entran en el ancho mínimo (T-149)', async () => {
+  const areas = win.getByRole('group', { name: 'Filtrar por área' }).getByRole('button')
+  await areas.filter({ hasText: 'Juegos' }).click()
+  const filas = win.locator('.bi-fila')
+  await expect(filas).toHaveCount(8)
+  await expect(filas.filter({ hasText: 'mal escrita' })).toHaveCount(0)
+  await win.screenshot({ path: 'test-results/t149-juegos.png' })
+  await win.setViewportSize({ width: 1024, height: 700 })
+  for (let i = 0; i < 8; i++) {
+    await filas.nth(i).click()
+    await expect(win.locator('.bi-texto').getByRole('heading', { name: 'Dónde buscar más' })).toBeAttached()
+    // Las tablas anchas no empujan la vista de costado.
+    const sobra = await win.locator('.bi-cuerpo').evaluate((c) => c.scrollWidth - c.clientWidth)
+    expect(sobra, `la entrada ${i + 1} se sale de costado`).toBeLessThanOrEqual(0)
+    if (i === 0) await win.screenshot({ path: 'test-results/t149-entrada.png' })
+    await win.keyboard.press('Escape')
+  }
+})

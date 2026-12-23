@@ -6,6 +6,8 @@
 
 **Duración típica:** variable; de una sesión a varias semanas en dominios complejos. Puede reabrirse en cualquier hito posterior cuando aparezca una pregunta nueva.
 
+**En un juego** (`"tipo": "juego"`), partí de lo que ya se sabe en la parte Juegos de la biblioteca: `../biblioteca/juegos/motor.md` y, según lo que tenga, `../biblioteca/juegos/mundo.md`, `../biblioteca/juegos/historia-y-personajes.md`, `../biblioteca/juegos/arte.md` y `../biblioteca/juegos/sonido-y-tension.md`.
+
 ## Preguntas
 
 1. ¿Con qué datos, archivos o sistemas externos trabaja la app?

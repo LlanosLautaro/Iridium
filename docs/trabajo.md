@@ -795,7 +795,8 @@ Estado: hecho · Idea: usuario · Frente: Orden · Fecha: 2026-11-28 · Origen: 
 Evaluada el 2026-11-28: es cierto que hoy depende de la disciplina de la IA: el framework le dice que mire las respuestas y los comentarios de la Revisión «al empezar», pero en la práctica lee `estado.md` y lo que pide su Próximo paso, y las ideas nuevas, las novedades del framework o una respuesta que llegó con la sesión abierta pueden quedar sin ver. Iridium ya cuenta todo eso para la Bandeja y la tarjeta: alcanza con sumar a la instrucción de cada chat de proyecto una línea con lo que hay (respuestas sin procesar, comentarios abiertos, ideas sin evaluar, novedades del framework), solo si hay algo, y la misma línea al final del turno si llegó algo nuevo mientras trabajaba. Es informar, no pedir trabajo, así que no choca con D-196. Mediano, del frente Orden; lo puede hacer sola una vez aprobada.
 
 ## T-149 — Una biblioteca propia de diseño y desarrollo para la IA
-Estado: en curso · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-337
+Estado: hecho · Idea: usuario · Frente: Biblioteca · Fecha: 2026-11-28 · Origen: Q-337
+Hecho el 2026-12-23: la biblioteca está completa como la aprobaste: recetas, guías y catálogos de diseño, dónde buscar y, desde hoy, la parte de juegos (motor, mundo, historia, arte, sonido, guardado y pruebas).
 Evaluada el 2026-11-28: grande, del framework; no va directo. Junta lo que piden T-143 (catálogo de estilos y movimiento), T-146 (una sola fuente del design system), T-147 (las skills de diseño) y las recetas de Plantillas, y sigue el camino de D-113 (lo de afuera, en nuestras palabras, con su fuente). Propuesta de cómo ordenarlo como frente, en Q-337.
 Aprobada el 2026-11-28 (Q-337 A, D-216): Plantillas se reabre como Biblioteca, con esta idea como su eje; los tramos, en su ruta.
 El texto completo está en su nota. Estaba escrito en la nota de T-148 y se separó en su propia idea el 2026-11-28.
@@ -820,7 +821,7 @@ Hecho el 2026-12-02: probado en Q-345, todo anduvo: los commits suben y bajan so
 
 ## T-154 — La variante del framework para un juego
 Estado: pendiente · Frente: Tipos de proyecto · Fecha: 2026-12-02 · Origen: T-1
-Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. Depende de que exista un juego para probarla y de la parte de juegos de la Biblioteca.
+Lo que T-1 dejó para cuando haya un juego de verdad: el juego cambia desde la raíz (documento de diseño, una porción jugable antes que nada, motor y contenido como frentes en paralelo). Hoy un juego sigue los hitos de una app. El juego para probarla ya existe y la parte de juegos de la Biblioteca está desde el 2026-12-23 (D-399).
 
 ## T-155 — El avance solo en paralelo
 Estado: hecho · Idea: IA · Frente: En paralelo · Fecha: 2026-12-02 · Origen: `research/subagentes-y-paralelo.md`

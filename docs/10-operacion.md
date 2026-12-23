@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, los frentes de un proyecto, desde el celular (avance solo, T-320, D-396):** (movido de `estado.md` el 2026-12-23) «Ver los frentes», en Pendientes, muestra los mismos que la PC y el camino de cada uno: lo hecho, lo que sigue y qué te espera. Comprobado por otra IA en el Android emulado; app 0.22.1, la miras en Q-561.
+
 **2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** (movido de `estado.md` el 2026-12-23) las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los 8.615 restos viejos ya se borraron, como elegiste en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
 
 **2026-12-23, un celular emulado para el evaluador (D-393):** (movido de `estado.md` el 2026-12-23) lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.

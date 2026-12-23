@@ -1,6 +1,6 @@
 ---
 name: biblioteca
-description: La biblioteca de Iridium, lo que sabe de diseño y desarrollo para cualquier proyecto: recetas probadas, guías para hacer bien una pantalla, catálogos para elegir con el usuario y dónde buscar. Miralo antes de diseñar una pantalla o una maqueta, antes de armar las pruebas de un proyecto, y antes de resolver algo que suena a problema común (actualizar una app, guardar datos, empaquetar); leé solo la entrada que sirve.
+description: La biblioteca de Iridium, lo que sabe de diseño y desarrollo para cualquier proyecto: recetas probadas, guías para hacer bien una pantalla, catálogos para elegir con el usuario, lo propio de un juego (motor, mundo, historia, arte, sonido) y dónde buscar. Miralo antes de diseñar una pantalla o una maqueta, antes de armar las pruebas de un proyecto, y antes de resolver algo que suena a problema común (actualizar una app, guardar datos, empaquetar); leé solo la entrada que sirve.
 ---
 
 # La biblioteca de Iridium
@@ -25,7 +25,14 @@ Una receta se aplica tal cual y dice cómo se prueba; una guía es una lista par
 (Todavía no hay entradas.)
 
 ## Juegos
-(Todavía no hay entradas.)
+- `juegos/borrador-jugable.md`: cómo encarar un juego: la frase que lo sostiene, los frentes juntos y en chico, y un borrador feo que se juega entero antes de cerrar la UX, con el orden en que conviene armarlo. Al definir la primera versión (hito 2) y al armar los frentes. Juego · escritorio.
+- `juegos/motor.md`: elegir el motor: Godot, Unreal y Unity por lo que cambia para el usuario, lo medido con la misma escena y la prueba que decide. En los hitos 3 y 5. Juego · escritorio.
+- `juegos/mundo.md`: el mundo y sus lugares: un mapa que cambia en cada partida sin salir vacío ni repetido, casas por piezas, qué se encuentra en cada una, caminos para la gente y cómo lo comprueba la IA. Juego · escritorio.
+- `juegos/historia-y-personajes.md`: la historia y los personajes: cómo contarla en un mundo que cambia, gente con motivos y memoria sin IA conversacional, y charlas que no se rompen. Juego · escritorio.
+- `juegos/arte.md`: el arte con recursos gratis: de dónde salen modelos, texturas, personas y animaciones, con sus licencias, y qué mejora más el aspecto (la luz, el desgaste, los árboles). Juego · escritorio.
+- `juegos/sonido-y-tension.md`: el sonido del ambiente, el clima, el cuerpo del jugador y un combate justo: de dónde salen los sonidos, cómo se arman por capas y cómo se avisa el peligro. Juego · escritorio.
+- `juegos/fluidez-y-guardado.md`: que ande fluido y que guardar no rompa partidas: cómo medir, lo que más rindió, las reglas aparte del motor y las versiones del guardado. En la arquitectura (hito 5) y cuando el juego se traba. Juego · escritorio.
+- `juegos/pruebas-de-un-juego.md`: receta de un jugador automático que juega solo, sin ventana a la vista ni sonido, y no da por bueno lo que no corrió. Desde el primer borrador que se juega. Juego · escritorio.
 
 ## Dónde buscar
 - `fuentes/donde-buscar.md`: la documentación oficial de Electron, la interfaz, las pruebas y el código, para cuando falta algo o hay un error; y las galerías de diseño para mirar antes de proponer una dirección (las de la nube, marcadas). Todos.

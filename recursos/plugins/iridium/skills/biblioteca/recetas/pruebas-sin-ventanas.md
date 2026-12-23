@@ -52,6 +52,9 @@ Electron no tiene un modo sin ventana: la ventana tiene que existir para que la 
 
 Si las pruebas no son de Playwright, lo mismo: la variable la prende su herramienta.
 
+## Juego (Godot, Unreal)
+La ventana escondida, el sonido apagado y un jugador automático: `juegos/pruebas-de-un-juego.md`.
+
 ## Consola
 Una herramienta de consola no abre ventanas: no le toca. Si abre algo (un navegador, un archivo), va como el punto 7 de Escritorio.
 

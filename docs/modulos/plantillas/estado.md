@@ -1,7 +1,7 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2
 **Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I13 hecha (2026-12-23, avance solo):** la parte de juegos. Ocho entradas con lo que ya enseñó el juego en marcha: hacer primero un borrador que se juega, elegir el motor, armar un mundo que no se repite, historia y gente con memoria, arte gratis con sus licencias, sonido y combate justo, fluidez y guardado, y un jugador automático que prueba el juego solo. Un proyecto de tipo juego las encuentra; una app, no. T-149 hecho.
 **PL-I12 hecha (2026-12-22, avance solo):** los catálogos se ven vivos. Al abrir «Estilos para empezar una dirección», los cuatro estilos sobre la misma tarjeta; en «Movimientos que dicen algo», los seis moviéndose, con «Verlo sin movimiento». Salen de los mismos archivos que usa la IA. T-289 hecho; lo miras en Q-547. Verlos en grande y «Usar en un proyecto» quedó como idea (T-318).
 **PL-I11 hecha (2026-12-19, avance solo):** el catálogo de estilos y movimiento, segunda tanda de D-369. Dos entradas nuevas en la biblioteca: «Estilos para empezar una dirección» (Negro de instrumento, Vidrio esmerilado, Papel y tinta y Consola de película, cada uno un archivo de tokens con las mismas variables, su uso y su contraste calculado, y cuándo va y cuándo no) y «Movimientos que dicen algo» (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren, cada uno una pieza con su ficha y su versión quieta). Sus archivos van al lado de la entrada y la IA los pide con el conector (D-370). T-143 hecho; verlos vivos en Iridium es una idea nueva (T-289).
 **PL-I10 hecha (2026-12-19, avance solo):** las guías de diseño, primera tanda de D-369. Una guía nueva en la biblioteca, «Una dirección que no sea la de siempre» (`diseno/direccion.md`): antes de proponer, la IA nombra lo que haría cualquiera y se aleja con una idea del mundo de la app; las direcciones van a tres distancias (cómoda, en el borde, audaz) y pasan tres preguntas antes de mostrarse. Los hitos 4 y 6 la nombran. El hito 6 suma el movimiento al design system (pocas duraciones con su uso, una curva, se mueve solo lo que dice algo, la versión quieta para «menos movimiento», nada parpadea más de tres veces por segundo). El repaso pide el contraste al escribir los tokens, esquinas concéntricas, arreglar en el sistema y no en la pantalla, y revisa el movimiento. «Dónde buscar» suma las galerías de diseño, con las de la nube marcadas. T-218 hecho; sigue el catálogo (T-143).
@@ -93,7 +94,7 @@
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
 - [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
   - [ ] Mirar los estilos y los movimientos vivos (Q-547)
-- [ ] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, grande, sola)
+- [x] La parte de juegos: lo propio de un juego (historia, arte, mundo, motor), partiendo de lo que ya aprendió el juego en marcha (T-149, PL-I13, D-399)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -117,8 +118,28 @@
 | PL-I10 | Las guías de diseño: la dirección que no sea la de siempre, el movimiento en el hito 6, el repaso más firme y dónde buscar (T-218, D-369) | hecho |
 | PL-I11 | El catálogo de estilos y movimiento: 4 estilos y 6 movimientos, con sus archivos al lado de la entrada (T-143, D-369, D-370) | hecho |
 | PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (tu ojo, en Q-547) |
+| PL-I13 | La parte de juegos: ocho entradas por tema, solo para juegos (T-149, D-399) | hecho |
 
 ## Log de iteraciones
+### PL-I13 — La parte de juegos
+**Leer antes:** `definicion-biblioteca.md` › Las partes; `decisiones.md` › D-082.
+**Criterios (escritos antes de construir, 2026-12-23):**
+1. En Biblioteca, el filtro Juegos muestra sus entradas, y cada una se abre y se lee entera, sin avisos de mal escrita.
+2. Con el conector, en un proyecto de tipo juego, buscar «motor», «historia», «mundo», «sonido», «árboles», «guardar» y «pruebas» encuentra la entrada que lo trata, y dice que vale para el proyecto.
+3. Lo que dicen las entradas coincide con lo que anotó el juego en marcha: ningún número ni resultado cambiado, y lo que allá quedó sin probar acá se dice sin probar.
+4. Ninguna entrada nombra ese proyecto, su carpeta ni su historia (D-082).
+5. El framework manda a esta parte cuando el proyecto es un juego.
+
+**Hecho (2026-12-23, avance solo):**
+- `juegos/`: `borrador-jugable`, `motor`, `mundo`, `historia-y-personajes`, `arte`, `sonido-y-tension`, `fluidez-y-guardado` (guías) y `pruebas-de-un-juego` (receta), con su línea en el índice. Salen de la documentación del juego en marcha y de sus scripts, leídos sin tocarlos.
+- El framework (`SKILL.md` › El tipo del proyecto y las referencias de los hitos 2, 3, 5 y 7) manda a esta parte; `recetas/pruebas-sin-ventanas.md` manda a la receta de juegos.
+
+**No se hizo:** entradas para un juego 2D, para el celular o entre varios, porque nada de eso está probado. **Sin novedad:** ningún proyecto tiene que hacer nada.
+
+**Evaluador:** `evidencia/PL-I13.md`, dos vueltas. En la primera encontró que varias propuestas estaban escritas como probadas y algunos resultados cambiados: cada entrada dice ahora qué está probado y qué no. En la segunda andan 4 de 5; quedaban dos frases que decían que el usuario no había contado nada del borrador, y ya contó una parte. Se corrigieron después y no las volvió a mirar. También vio que Haiku, sin abrir el framework, no llega a esta parte; por eso ahora la nombran también los hitos (no se repitió con Haiku).
+
+**Pruebas:** `tests/pl-biblioteca.test.ts` (las ocho solo para juegos, sus citas existen, el conector encuentra cada tema, los hitos mandan a ellas) y `tests/e2e/t289-catalogo-vivo.spec.ts` (el área Juegos, cada entrada abierta a 1024 sin salirse de costado). Vitest entero: 2746 en verde. Typecheck y Biome sin errores.
+
 ### PL-I12 — El catálogo vivo en la Biblioteca
 **Leer antes:** `trabajo.md` › T-289; `ux-biblioteca.md` › BI-3; `diseno/pantallas/catalogo-estilos-movimiento.html`.
 **Criterios (escritos antes de construir, 2026-12-22):**
@@ -311,5 +332,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Procesar lo que digas de los estilos y los movimientos vivos (Q-547). La parte de juegos (T-149) ya puede ir sola: desde el 2026-12-23 está comprobado que hay un juego de verdad entre tus proyectos, en el hito de UX y con un primer jugable para probar. Se lee su documentación (motores, dominio, UX) sin tocar ese proyecto, y la biblioteca no lo nombra (D-082).
-**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12; para los juegos, `definicion-biblioteca.md`.
+Procesar lo que digas de los estilos y los movimientos vivos (Q-547): es lo único que queda en la ruta. Lo que enseñe el juego en marcha de acá en más (la arquitectura, el motor con el que sigue) se suma a la entrada de su tema. La biblioteca no lo nombra (D-082).
+**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12.

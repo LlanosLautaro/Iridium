@@ -4,6 +4,8 @@
 
 **Duración típica:** una a tres sesiones.
 
+**En un juego** (`"tipo": "juego"`), leé antes `../biblioteca/juegos/borrador-jugable.md`: la frase que lo sostiene, qué preguntar temprano y el borrador que se juega.
+
 ## Preguntas
 
 Primero, el cuestionario de perfil completo de `referencias/perfil-proyecto.md`. Después:

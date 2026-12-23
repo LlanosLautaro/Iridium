@@ -37,7 +37,7 @@ Separar la carpeta de la skill (la carpeta en otro lado de Iridium y una skill c
 | Recetas | soluciones probadas en Iridium que se aplican tal cual | las pruebas sin ventanas, la actualización sola |
 | Diseño | guías para hacer bien una pantalla y catálogos para elegir con el usuario | el repaso de las maquetas (D-113); los estilos (glassmorphism, One UI…) y el movimiento y las microinteracciones (T-143) |
 | Desarrollo | patrones de código y de arquitectura que ya sirvieron | cómo separar la lógica de la interfaz, cómo guardar datos locales |
-| Juegos | lo propio de un juego (historia, arte, mundo, motor) | cuando haya un juego de verdad |
+| Juegos | lo propio de un juego (historia, arte, mundo, motor) | el borrador jugable, elegir el motor, el jugador automático (PL-I13, D-399) |
 | Dónde buscar | las fuentes buenas de cada tema para cuando falta algo o hay un error | la documentación oficial de Electron, de Playwright, guías de accesibilidad |
 
 ## El índice (`SKILL.md` de la biblioteca)
@@ -94,7 +94,7 @@ Un archivo `.md` por tema, en la carpeta de su área (`recetas/`, `diseno/`, `de
 ### Won't (por ahora)
 - El catálogo de estilos y de movimiento — es su propio paso (T-143, grande).
 - Que la IA la consulte con herramientas propias de Iridium (un buscador) — es T-118, cuando la biblioteca sea grande.
-- La parte de juegos — cuando haya un juego de verdad.
+- La parte de juegos — cuando haya un juego de verdad (hecha el 2026-12-23, D-399).
 - Skills de diseño de afuera — no van (D-219).
 
 ## Fuera de alcance

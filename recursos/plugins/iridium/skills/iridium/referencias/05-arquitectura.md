@@ -6,6 +6,8 @@
 
 **Duración típica:** una a varias sesiones.
 
+**En un juego** (`"tipo": "juego"`), leé antes `../biblioteca/juegos/motor.md` y `../biblioteca/juegos/fluidez-y-guardado.md`.
+
 ## Preguntas
 
 1. ¿Tenés preferencia o rechazo por algún lenguaje o framework? (La IA escribe todo el código, así que la experiencia del usuario no es un requisito; sí importan sus preferencias y su criterio.)
