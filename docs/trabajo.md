@@ -1711,8 +1711,9 @@ Lo vio el evaluador en el Android emulado. Al elegir otro modelo, la hoja se cie
 Hecho el 2026-12-23: el modelo elegido se ve al momento y vuelve al de antes si la PC no lo acepta; el aviso ya no sale por un pedido viejo ni por volver de otra app (AN-I14, app 0.21.2).
 
 ## T-325 — El tamaño del contexto cambia con el mismo modelo
-Estado: pendiente · Fecha: 2026-12-23 · Origen: Q-558 · Tamaño: chico, sola
+Estado: hecho · Fecha: 2026-12-23 · Origen: Q-558 · Tamaño: chico, sola
 Con Haiku 5.5, la PC muestra el contexto sobre 1M en una conversación del avance solo («37k/1M») y sobre 400k en una del chat («34k/400k»). Ver cuál es el cierto y mostrar siempre ese: de ahí sale cuándo conviene un chat nuevo. Se ve en `evidencia/Q-558.md`.
+Hecho el 2026-12-23: el cierto con Haiku 5.5 es 400k, y es el que se muestra siempre; Opus y Sonnet siguen en 1M (D-394).
 
 ## T-326 — La prueba de la ventanita de actualización falla
 Estado: pendiente · Fecha: 2026-12-23 · Origen: D-393 · Tamaño: chico, sola

@@ -311,6 +311,7 @@
 | D-391 | 2026-12-23 | Android | AN-I11 | En el celular se elige el modelo, se ve el uso y se sigue una conversación anterior o la de un frente; la que se sigue pasa a ser la de ahora también en la PC | vigente |
 | D-392 | 2026-12-23 | Android | AN-I12 | Desde el celular se frena lo que avanza solo y se apaga el avance de un proyecto: es el mismo interruptor de la PC, y apagar no corta lo que ya trabaja | vigente |
 | D-393 | 2026-12-23 | Android | 10 | Lo del celular se comprueba en un Android emulado en la PC, y al usuario le queda solo lo que es su ojo o su teléfono | vigente |
+| D-394 | 2026-12-23 | general | 10 | El tamaño del contexto es la ventana con la que Claude Code resume, aprendida de cada modelo cuando contesta | vigente |
 
 ---
 
@@ -6897,3 +6898,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** En su primer uso mostró que Atrás cerraba la app desde cualquier pantalla, algo que cinco informes habían dado por bueno en el navegador.
 
 **Consecuencias:** Vive en `%LOCALAPPDATA%\IridiumEmulador`, fuera del repo; borrar esa carpeta lo saca entero y la herramienta lo vuelve a bajar. No reemplaza el teléfono del usuario para lo que depende de su marca (el ahorro de batería), su Wi-Fi o su gusto.
+
+## D-394 — El tamaño del contexto es la ventana con la que Claude Code resume, aprendida de cada modelo cuando contesta
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** general
+- **Hito o paso:** 10
+- **Estado:** vigente
+
+**Contexto:** T-325: con Haiku 5.5 la PC mostraba el contexto sobre 1M en una conversación y sobre 400k en otra. Medido el 2026-12-23 con Claude Code 2.1.355: hasta que el modelo termina su primera respuesta en una sesión, `getContextUsage` da el límite del modelo (1M); después, la ventana con la que trabaja (400k, resume cerca de los 367k). Una sesión sin mensajes o una retomada sin mandar nada dan siempre el límite. Con Opus 5.6 y Sonnet 5.6 las dos cosas son 1M.
+
+**Opciones consideradas:**
+1. Recordar la ventana que dice cada modelo después de contestar (elegida): es la cierta y no gasta uso; la primera vez con un modelo hay que esperar una respuesta
+2. Seguir preguntándole a una sesión vacía: da un número enseguida, pero con Haiku es el equivocado
+3. Escribir en Iridium la ventana de cada modelo: anda desde el principio, pero queda vieja cuando Claude Code la cambia
+
+**Decisión:** Iridium aprende la ventana de cada modelo cuando termina una respuesta y la recuerda en `ventanas-contexto.json`; se corrige sola en cada turno. La usan el contexto en vivo, el del final y el de una conversación guardada. Un turno detenido o que falla antes de una respuesta entera no enseña nada. Si un modelo todavía no contestó en Iridium, el contexto en vivo espera a su segunda respuesta y el de una conversación guardada no se muestra.
+
+**Motivo:** De ese número sale cuándo conviene un chat nuevo: con el límite, Haiku parecía tener más del doble del lugar que tiene.
+
+**Consecuencias:** La primera vez que se usa la versión nueva, una conversación hecha afuera de Iridium no muestra su contexto hasta que ese modelo conteste una vez. Un turno sin respuesta con un modelo que nunca contestó todavía muestra el límite. Si Claude Code cambia cómo lo informa, se revisa `src/main/motor/ventanas.ts`.

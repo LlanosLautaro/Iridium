@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, qué le falta al celular (T-320):** (movido de `estado.md` el 2026-12-23) la lista en orden está en `modulos/android/paridad.md`. Los cuatro primeros, las ideas, las preguntas, el chat con sus controles y lo que avanza solo, ya están; los dos que siguen van solos. Hasta dónde igualar lo eliges en Q-554.
+
 **2026-12-23, frenar o apagar lo que avanza solo, desde el celular (T-320, D-392):** (movido de `estado.md` el 2026-12-23) en Pendientes de un proyecto está el mismo interruptor de la PC, y Frenar al lado de lo que trabaja. También lees lo que avanzó en los 7 días anteriores. Llega con la próxima versión y la app 0.21.0; la pruebas en Q-558.
 
 **2026-12-23, el modelo, el uso y otras conversaciones, en el Chat del celular (T-320, D-391):** (movido de `estado.md` el 2026-12-23) arriba del cuadro ves con qué modelo trabaja y cuánto usaste, y se tocan. Desde el reloj sigues una conversación vieja (la PC pasa a mostrarla) o le escribes a un frente que trabaja en paralelo. Llega con la próxima versión y la app 0.20.0; la pruebas en Q-557. Una que sigues toma el último modelo del proyecto, no el que tenía: cambiarlo es la idea T-321.

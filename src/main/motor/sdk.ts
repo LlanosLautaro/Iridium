@@ -61,6 +61,7 @@ import { ejecutarAparte } from '../infra/lanzar-aparte'
 import type { ConexionIridium } from '../infra/mcp-iridium'
 import { type ComplementoEnDisco, leerComplementos } from '../infra/skills'
 import type { FallaMotor, FotoMotor, MensajeMotor, Motor, SesionMotor, TurnoPcMotor, UsoMotor } from './motor'
+import { claveDeModelo, conVentana, VentanasDeContexto } from './ventanas'
 
 const ESPERA_VERIFICAR_MS = 30_000
 /** Lo que se espera a que Claude Code termine solo después de una consulta sin mensajes. */
@@ -92,6 +93,8 @@ export interface OpcionesSdk {
   iridium?: (carpeta: string) => ConexionIridium | null
   /** Una IA por vez usa la PC (T-166, D-279): sin esto, cada conversación la usa cuando quiere, como antes. */
   turnoPc?: TurnoPcMotor
+  /** Dónde se recuerda la ventana de contexto de cada modelo (T-325); sin esto, solo mientras corre. */
+  archivoVentanas?: string
 }
 
 /**
@@ -1350,24 +1353,8 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
   let iniciando: Promise<void> | null = null
   /** El esfuerzo de fábrica de cada modelo, ya preguntado (R-217): no cambia mientras corre esta versión. */
   const esfuerzosSabidos = new Map<string, Esfuerzo>()
-  /** El tamaño de la ventana de contexto de cada modelo (por su id): lo dicen las sesiones o se pregunta una vez. */
-  const ventanas = new Map<string, Promise<number | null>>()
-  const ventanaDe = (modelo: string | null): Promise<number | null> => {
-    const clave = modelo ?? ''
-    let v = ventanas.get(clave)
-    if (!v) {
-      // Una sesión nueva sin mensajes con ese modelo: no escribe ninguna conversación ni gasta uso.
-      v = sinMensajes(
-        { cwd: homedir(), settingSources: [], ...(modelo ? { model: modelo } : {}), ...ejecutable },
-        async (s) => (await s.getContextUsage({ detail: 'summary' })).maxTokens,
-      ).catch(() => null)
-      ventanas.set(clave, v)
-      void v.then((n) => {
-        if (n === null) ventanas.delete(clave)
-      })
-    }
-    return v
-  }
+  /** La ventana de contexto de cada modelo, aprendida de las sesiones en las que contestó (T-325). */
+  const ventanas = new VentanasDeContexto(opciones.archivoVentanas)
   return {
     capacidades: () => ({ comandos: true, fotos: FOTOS, escondidos: { ...ESCONDIDOS }, conectores: true }),
 
@@ -1527,11 +1514,12 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
     async contexto(carpeta, id) {
       // Del historial, sin retomar la conversación: retomarla, aun sin mandar nada, le agrega líneas y le cambia la
       // fecha (parecería usada en VS Code, D-027). Lo usado es lo que entró al modelo en la última respuesta, como
-      // calcula Claude Code; el tamaño de la ventana se le pregunta una vez por modelo.
+      // calcula Claude Code; la ventana, la que se aprendió de ese modelo: sin mandar nada, Claude Code no dice la
+      // cierta, y sin saberla no se muestra (T-325).
       try {
         const t = tokensDeHistorial(await getSessionMessages(id, { dir: carpeta }))
         if (!t) return null
-        const maximo = await ventanaDe(t.modelo)
+        const maximo = await ventanas.de(t.modelo)
         if (!maximo) return null
         // Cuándo fue el último pedido no está en los mensajes: lo pone la app con la fecha de la conversación.
         return {
@@ -1568,6 +1556,10 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
       let falloResumen: string | null = null
       /** El modelo que responde: su ventana de contexto se recuerda para las conversaciones guardadas. */
       let modelo: string | null = null
+      /** Su primera respuesta en esta sesión: recién con la siguiente Claude Code dice la ventana cierta (T-325). */
+      let primeraRespuesta: string | null = null
+      /** Ya se aprendió de esta sesión la ventana del modelo que responde. */
+      let ventanaAprendida = false
       /** La caché de la conversación: cuánto dura y desde cuándo corre (el último pedido al modelo). */
       const cache: CacheSesion = { cacheMs: null, ultimoPedido: null }
       /** Lo que la IA dejó corriendo de fondo, sin lo que no es trabajo (los que solo miran), por id (T-65). */
@@ -1641,34 +1633,51 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
           return { tipo: 'sin-conexion' }
         return { tipo: 'falla' }
       }
+      /** El contexto de la sesión; si ese modelo ya terminó una respuesta en ella, se aprende su ventana (T-325). */
+      const preguntarContexto = async (respondio: boolean) => {
+        const r = await aTiempo(sesion.getContextUsage({ detail: 'summary' }), ESPERA_DATOS_MS)
+        if (!r) return null
+        const cierta = respondio && modelo !== null && claveDeModelo(r.model) === claveDeModelo(modelo)
+        if (cierta) {
+          ventanaAprendida = true
+          await ventanas.aprender(r.model, r.maxTokens)
+        }
+        return { r, cierta }
+      }
       /**
        * El contexto en vivo (T-270): con cada respuesta del modelo, lo usado, sin esperar al final del turno. `vivo`
-       * cuenta los avisos: uno que llega tarde (la ventana del modelo se preguntó) no pisa al del final.
+       * cuenta los avisos: uno que llega tarde (la ventana del modelo se preguntó) no pisa al del final. La primera
+       * vez que se usa un modelo, espera a su segunda respuesta: antes no se sabe la ventana.
        */
       let vivo = 0
       let ultimoEnVivo = 0
-      const contextoAlResponder = (usados: number) => {
+      const contextoAlResponder = (respuesta: string, usados: number) => {
         if (usados <= 0 || usados === ultimoEnVivo) return
         ultimoEnVivo = usados
         const este = ++vivo
-        void ventanaDe(modelo).then((maximo) => {
+        const de = modelo
+        void (async () => {
+          if (respuesta !== primeraRespuesta && !ventanaAprendida) await preguntarContexto(true)
+          const maximo = await ventanas.de(de)
           if (maximo && este === vivo && !terminada)
             alEvento({ tipo: 'contexto', contexto: contextoEnVivo(usados, maximo, cache), enVivo: true })
-        })
+        })()
       }
       /** Al terminar un turno: el contexto de la conversación y el uso, antes de cerrar la sesión. */
-      const datosDelTurno = async () => {
+      const datosDelTurno = async (termino: boolean) => {
         vivo++
         const [contexto, uso] = await Promise.all([
-          aTiempo(sesion.getContextUsage({ detail: 'summary' }), ESPERA_DATOS_MS),
+          preguntarContexto(termino || ventanaAprendida),
           aTiempo(
             sesion.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET({ skipBehaviors: true }),
             ESPERA_DATOS_MS,
           ),
         ])
         if (contexto) {
-          if (modelo) ventanas.set(modelo, Promise.resolve(contexto.maxTokens))
-          alEvento({ tipo: 'contexto', contexto: contextoDe(contexto, cache) })
+          const { r, cierta } = contexto
+          // Un turno sin una respuesta entera (sin uso, sin conexión, detenido) da el límite del modelo: vale lo aprendido.
+          const maximo = cierta ? r.maxTokens : ((await ventanas.de(r.model)) ?? r.maxTokens)
+          alEvento({ tipo: 'contexto', contexto: conVentana(contextoDe(r, cache), maximo) })
         }
         const u = uso ? usoDe(uso) : null
         if (u) alEvento({ tipo: 'uso', uso: u })
@@ -1741,10 +1750,14 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               if (m.error) errorDeMensaje = m.error
               else reintento = null
               if (typeof m.message.model === 'string' && m.message.model !== '<synthetic>') {
-                modelo = m.message.model
+                if (modelo !== m.message.model) {
+                  modelo = m.message.model
+                  primeraRespuesta = m.message.id
+                  ventanaAprendida = false
+                }
                 cache.ultimoPedido = Date.now()
                 cache.cacheMs = cacheDe(m.message.usage) ?? cache.cacheMs
-                contextoAlResponder(usadosDeRespuesta(m.message.usage))
+                contextoAlResponder(m.message.id, usadosDeRespuesta(m.message.usage))
               }
               for (const mensaje of mensajesDeIa(
                 m.message.content,
@@ -1785,7 +1798,7 @@ export function crearMotorSdk(opciones: OpcionesSdk = {}): Motor {
               rechazo = null
               reintento = null
               if (sigue) continue
-              await datosDelTurno()
+              await datosDelTurno(resultado === 'ok')
               // Con algo de fondo, la sesión queda abierta: cuando termine, Claude Code se lo avisa a la IA y ella
               // retoma (T-65); cerrarla lo cortaría a la mitad.
               if (!turnoAbierto && fondo.size > 0) esperandoFondo = true

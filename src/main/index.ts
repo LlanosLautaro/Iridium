@@ -685,6 +685,7 @@ function crearMotorClaude(): Motor {
       plugins,
       iridium: conexionIridium,
       turnoPc,
+      archivoVentanas: join(carpetaDatos, 'ventanas-contexto.json'),
       ...(consolas.disponible() ? { consola: consolaDeIridium } : {}),
     })
   } catch (e) {
