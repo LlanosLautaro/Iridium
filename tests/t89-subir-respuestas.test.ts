@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SubidaDeRespuestas } from '../src/main/app/subida'
 import { type SubidaRespuestas, subirRespuestas, traerDelRemoto } from '../src/main/infra/sincronia'
 
-describe('subir las respuestas, con repositorios de verdad', { timeout: 20_000 }, () => {
+describe('subir las respuestas, con repositorios de verdad', () => {
   let base: string
   let nube: string
   let estaPc: string

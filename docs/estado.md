@@ -38,8 +38,8 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; después, cuando haya un juego de verdad, su parte | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, propuesto, espera Q-550 y Q-551) | hecho |
-| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, espera Q-548) | hecho |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, falta construirlo) | hecho |
+| Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, probado en Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
 | Pulido (`modulos/pulido/estado.md`) | sección | en operación (con el hito 10; PU-I1 y PU-I2 probadas en Q-307, cerrado el 2026-11-26, 1.2.0) | hecho |
@@ -57,7 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
-**2026-12-23, la prueba que fallaba con la PC cargada (avance solo, T-326):** la ventanita «Actualizando Iridium…» anda bien; fallaba su prueba, que no la esperaba, y su registro perdía renglones. Las dos cosas, arregladas. Quedan otras pruebas que fallan solo con todas a la vez (T-327, va sola).
+**2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los restos viejos los decides en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
 **2026-12-23, el tamaño del contexto es siempre el cierto (avance solo, T-325 y D-394):** con Haiku 5.5 son 400k y no 1M, así que un chat nuevo le conviene mucho antes de lo que decía el círculo. Opus y Sonnet siguen en 1M. Medido con la IA de verdad; llega con la próxima versión, sin prueba tuya.
 **2026-12-23, el modelo elegido en el celular se ve enseguida (avance solo, T-324):** y «Tu PC no responde» ya no sale de más. Comprobado por otra IA; app 0.21.2, sin prueba tuya.
 **2026-12-23, un celular emulado para el evaluador (D-393):** lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
@@ -98,13 +98,6 @@
   Comprobado: `evidencia/PL-I12.md`
   - [ ] Mirando las cuatro tarjetas puedes decir cuál estilo le quedaría a un proyecto tuyo
   - [ ] Cada movimiento se entiende sin leer; fíjate si Brillo pasa demasiado rápido, o si la luz que cruza y el radar se ven poco
-- **Q-548 — Prueba las imágenes en grande y que tu app se ponga al día sola, en la versión nueva**
-  Tipo: prueba · Frente: Abrir
-  Contexto: Sale de tus comentarios R-220 y R-221 y de tu idea T-302 (D-386). La app es la que se arma con varias partes, la única de las cinco que fallaba; su tarjeta va a decir que tiene una novedad del framework.
-  Comprobado: `evidencia/T-302.md`
-  - [ ] En Docs, toca una captura: el tamaño en que se abre te sirve
-  - [ ] En una pregunta con varias maquetas, abre una: las franjas de los lados están donde las querías (R-221)
-  - [ ] En el proyecto de esa app, toca Ponerse al día y espera a que la IA termine; con el cambio siguiente la versión nueva llega aunque la IA siga trabajando
 - **Q-549 — ¿Construyo la grabación de ideas habladas así, o antes pruebas con tu voz cuánto entiende?**
   Tipo: decisión · Frente: Android
   Decide: Las dos pantallas (`diseno/pantallas/movil-grabar.html` y `diseno/pantallas/movil-grabada.html`) y cómo se pasa a texto: en tu PC, sin nube, con un programa gratis que Iridium baja una vez (unos 490 MB). Cada grabación queda como una idea con todo lo que dijiste. Frena construirla.
@@ -113,22 +106,6 @@
   A) Así, constrúyela (recomendada: la parte de la PC va primero y ahí mismo se prueba con tu voz) — sigo sola con la construcción, que es grande; si con tu voz entiende mal, cambio el programa que la lee y las pantallas quedan
   B) Primero la pruebo con mi voz en la PC — te dejo un botón en Scripts que pasa a texto un audio tuyo; decides viendo el resultado, y la grabación en el celular llega más tarde
   C) No la construyas por ahora — queda anotada con lo que se midió, y sigo con compartir desde otras apps
-- **Q-550 — ¿Cómo se llama el tipo de proyecto que no tiene hitos?**
-  Tipo: decisión · Frente: Tipos de proyecto
-  Decide: El nombre que vas a leer en Nuevo proyecto, en el menú de la tarjeta y en la tarjeta después del estado («en uso · espacio»). Es para proyectos que no terminan en una app, como el mantenimiento de una PC o un registro personal. Frena construirlo.
-  Contexto: Sale de tu idea T-278. Qué conserva y qué pierde este tipo, y lo que decidí proponerte sin preguntarlo aparte, en `modulos/tipos/sin-hitos.md` › Qué queda y qué se va.
-  Opciones:
-  A) Espacio (recomendada: sirve para cualquiera de estos proyectos) — la palabra sola dice poco; en Nuevo proyecto la aclara «Trabajos sueltos sobre algo tuyo, sin una app que terminar»
-  B) Mantenimiento — se entiende sin explicación, pero no le queda a un registro o a una carpeta personal
-  C) Tareas — dice cómo se trabaja, pero se confunde con las preguntas de tipo «tarea» de la Bandeja
-- **Q-551 — En un proyecto sin hitos, ¿ves primero lo que falta, lo que se hizo, o Frentes como hoy?**
-  Tipo: decisión · Frente: Tipos de proyecto
-  Decide: Qué ocupa el lugar de los hitos en la sección Frentes (`diseno/pantallas/sin-hitos-a.html`, `diseno/pantallas/sin-hitos-b.html`, `diseno/pantallas/sin-hitos-c.html`) y al pie de la tarjeta (`diseno/pantallas/sin-hitos-tarjeta.html`, las tres juntas). Las letras de las maquetas son las de las opciones. Frena construirlo.
-  Contexto: Sale de tu idea T-278. Las tres comparadas, en `modulos/tipos/sin-hitos.md` › Lo que se ve. El Próximo paso no va en la tarjeta en ninguna, como pediste en R-83 y R-84.
-  Opciones:
-  A) Lo que falta (recomendada: contesta qué sigue apenas la abres) — la sección pasa a llamarse Trabajo, con lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer»
-  B) Lo que se hizo — la sección pasa a llamarse Trabajo y es un registro por mes con el resultado de cada cosa; lo que falta queda detrás de un botón; la tarjeta dice lo último que se hizo y cuándo
-  C) Frentes como hoy, sin los hitos — es lo más corto de construir; lo ya hecho no se ve y la tarjeta no suma nada
 - **Q-552 — ¿Un plugin puede guardar cambios solo, en una carpeta de su proyecto que diga su ficha?**
   Tipo: decisión · Frente: Plugins
   Decide: Si los plugins suman un permiso nuevo: escribir en una carpeta del proyecto, sin preguntarte en cada cambio. Con él mueves un nodo de una pizarra y la IA lo lee; hoy eso solo se puede dándole acceso a toda la PC. Frena construirlo. Qué podría tocar y qué no: `modulos/plugins/definicion.md` › Escribir en una carpeta del proyecto.
@@ -147,7 +124,7 @@
   C) Ninguna, quedan en la PC — la lista termina en el chat general, y el celular queda para decidir, conversar y mirar
 - **Q-559 — Mira en tu celular lo nuevo de la app, con la versión nueva**
   Tipo: prueba · Frente: Android
-  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). En la Bandeja del celular, Q-551 tiene maquetas para mirar.
+  Contexto: Junta lo que quedaba de Q-553, Q-555, Q-556, Q-557 y Q-558: que funcione ya lo comprobó otra IA en un Android emulado con la IA de verdad (`evidencia/Q-557.md` y los de las otras cuatro), y aquí queda solo si te sirve. Actualiza Iridium en la PC y después la app del celular (0.21.2, te la ofrece en Proyectos). Para ver una maqueta, abre en la Bandeja del celular una pregunta que la tenga.
   Comprobado: `evidencia/Q-553.md`
   - [ ] En Chat, encontraste el ＋ sin buscarlo y se entiende que abre una conversación nueva
   - [ ] Una idea tuya larga, con foto, se lee cómoda y te alcanza para aprobarla o rechazarla sin ir a la PC
@@ -156,7 +133,14 @@
   - [ ] La línea del modelo y el uso se lee bien y se entiende que se toca
   - [ ] Se entiende la diferencia entre Frenar (corta lo de ahora) y el interruptor (no toma otro paso)
   - [ ] Lo que lees en «Días anteriores» te sirve para saber qué hizo sola
+- **Q-560 — ¿Borro los restos que dejaron las pruebas viejas en la carpeta temporal de tu PC?**
+  Tipo: decisión
+  Decide: Si la IA borra unas 8.600 carpetas `iridium-…` de la carpeta temporal de Windows, que dejaron las pruebas automáticas desde el 9 de diciembre. No frena nada: las pruebas nuevas ya limpian lo suyo.
+  Contexto: Sale de T-327: esos restos hacían lentas algunas pruebas hasta fallar. En las que se miraron hay solo archivos de prueba, como registros y configuraciones de muestra; te lo pregunto porque están fuera del proyecto.
+  Opciones:
+  A) Sí, bórralos (recomendada: no sirven para nada y la carpeta queda más liviana) — borro solo las carpetas que crearon las pruebas de Iridium, por su nombre, y te digo cuántas fueron; no se pueden recuperar
+  B) No, déjalos — no toco nada; ocupan lugar, pero ya no frenan las pruebas ni aumentan con cada corrida
 
 ## Próximo paso
-Ver desde el celular los frentes de un proyecto con su camino (T-320, frente Android, mediano, va sola). Después, los pasos que siguen en su ruta y T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-550, Q-551, Q-552 y Q-554 se construye lo que elijas; en Q-559 miras lo nuevo del celular. Con tu comentario R-222 sigue también T-322 (ver en el chat la imagen que nombra la IA).
+Ver desde el celular los frentes de un proyecto con su camino (T-320, frente Android, mediano, va sola). Después, los pasos que siguen en su ruta, el tipo Espacio (T-278, D-395, grande, va solo) y T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-552, Q-554 y Q-560 se construye lo que elijas; en Q-559 miras lo nuevo del celular. Con tu comentario R-222 sigue también T-322 (ver en el chat la imagen que nombra la IA).
 **Leer antes:** `modulos/android/estado.md` › Próximo paso; `modulos/android/paridad.md`; `modulos/android/diseno-tecnico.md`.

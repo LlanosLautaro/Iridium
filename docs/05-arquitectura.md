@@ -293,6 +293,7 @@ En un proyecto con framework, al terminar cada turno con resultado `ok`, el cont
 - **La app abierta:** Playwright con Electron recorre F-1 a F-6 con el motor falso y saca capturas, que son lo que ve el usuario para aprobar. La ventana se abre fuera de la pantalla, para que el usuario pueda usar la PC mientras corren (D-072). Si la tanda se corta a la mitad, la app se cierra sola al notar que quien la abrió ya no está (D-322).
 - **Componentes de la ventana:** las pruebas de Vitest que dibujan un componente (`.tsx`) van en `tests/interfaz/`: el typecheck las revisa con la configuración de la ventana, que entiende JSX, y no con la del proceso principal (T-243).
 - **Manual (el usuario):** cada iteración termina con una prueba como `Q-n` con casillas (D-019).
+- **Lo temporal de Vitest:** cada corrida usa su propia carpeta temporal, que se borra al terminar (`tests/preparar/temporal.ts`), y espera hasta 60 s por prueba. Lo que una prueba espera de otro proceso se espera con `vi.waitFor`, no con una pausa fija (T-327).
 - Detalle en el hito 8.
 
 ## Despliegue

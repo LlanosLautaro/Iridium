@@ -34,7 +34,7 @@ beforeEach(async () => {
   git('branch', 'main')
 })
 afterEach(async () => {
-  await rm(codigo, { recursive: true, force: true })
+  await rm(codigo, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
 })
 
 describe('qué falta armar', () => {

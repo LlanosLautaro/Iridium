@@ -33,7 +33,7 @@ describe('lo que dice', () => {
   })
 })
 
-describe('con repositorios de verdad', { timeout: 20_000 }, () => {
+describe('con repositorios de verdad', () => {
   let base: string
   let nube: string
   let estaPc: string

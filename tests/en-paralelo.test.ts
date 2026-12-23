@@ -149,7 +149,7 @@ describe('AvanceSolo con varios a la vez (D-229 › 1)', () => {
     dir = await mkdtemp(join(tmpdir(), 'iridium-paralelo-'))
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
   })
 
   function armar(cambio: Partial<DependenciasAvance> = {}) {
@@ -337,7 +337,7 @@ describe('los casos raros (paso 8)', () => {
     dir = await mkdtemp(join(tmpdir(), 'iridium-paralelo-raros-'))
   })
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true })
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 })
   })
 
   function armar(cambio: Partial<DependenciasAvance> = {}) {

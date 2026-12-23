@@ -221,7 +221,7 @@ describe('cambios sin commitear', () => {
     ])
     await writeFile(join(repo, 'a.ts'), 'export const x = 1\n')
     expect(armado(repo).sinGuardar).toBe(true)
-  }, 20_000)
+  })
 
   it('cada cambio lleva su número de versión, como tools/version.ts; los que solo tocan docs/ no entran', async () => {
     const repo = await temporal()
@@ -245,5 +245,5 @@ describe('cambios sin commitear', () => {
       ['Dos.', '1.4.1'],
       ['Uno.', '1.4.0'],
     ])
-  }, 20_000)
+  })
 })

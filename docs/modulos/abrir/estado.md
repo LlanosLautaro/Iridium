@@ -19,7 +19,7 @@
 | 9. Lanzamiento | hecho (entra con Armar, como cada versión; 1.5.0, D-182) | este archivo |
 
 ## En qué estamos ahora
-**2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Falta que ese proyecto se ponga al día con la novedad (Q-548).
+**2026-12-22, T-302 (D-386):** ninguna app instalada queda vieja sin avisar. Una fallaba siempre al armarse en la copia aparte porque ahí no estaban las dependencias de cada parte del proyecto ni lo que git ignora. Las dependencias las pone Iridium; lo demás lo dice el proyecto en `**Necesita:**`. La tarjeta dice qué espera la actualización. Ese proyecto ya se puso al día y su versión nueva llega sola (probado en Q-548).
 
 **2026-12-09, T-238 (D-324), el avance solo:** la app que se usa instalada se arma sola en una copia aparte con el último commit, sin esperar a que la IA termine ni a que no haya cambios a medias: la versión nueva llega sin tocar Ejecutar, también con el avance solo y otra IA trabajando. Si en la copia falla, ese commit se arma en el proyecto como antes. El registro de Iridium dice qué espera frena un armado.
 
@@ -48,7 +48,7 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 - [x] Probar con una app tuya que se pone al día sola, abierta o cerrada (Q-430)
 - [x] Armar las versiones nuevas solas, sin esperar a Ejecutar: en una copia aparte del último commit (T-238, D-324)
 - [x] Que ninguna app instalada quede vieja sin avisar: ver por qué una falla al armarse en la copia, arreglarlo para todas y mostrar en la tarjeta qué espera (T-302, D-386)
-- [ ] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
+- [x] Ver con tu app que la versión nueva llega aunque la IA trabaje (Q-548)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -133,4 +133,4 @@ Abierto el 2026-11-19, adelante de Diseño (D-153). Definición aprobada (D-154)
 **Verificado:** `tests/ab2-armados.test.ts` suma cinco pruebas (la PC dormida, el corte con su reintento, el número de otro programa, cuándo arrancó un proceso y un armado de verdad en una carpeta con eñe, que falla sin el arreglo) y el `.exe` de solo lectura en la del `.exe` trabado. Vitest 1125 (1 omitida; tres de otras secciones fallaron una vez con la PC cargada y solas pasan), Playwright de Abrir, Arranque y la actualización de Iridium (14), typecheck y lint en verde.
 
 ## Próximo paso
-Nada por hacer hasta tu respuesta a Q-548 (la app que fallaba, al día sola).
+Nada por hacer: la app que fallaba ya se pone al día sola (probado en Q-548). Lo que salga del uso va a `trabajo.md` con `Frente: Abrir`.

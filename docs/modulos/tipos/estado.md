@@ -21,7 +21,7 @@
 ## En qué estamos ahora
 Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154), para cuando haya un juego de verdad.
 
-**2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Espera el nombre (Q-550) y qué se ve en lugar de los hitos (Q-551).
+**2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Elegiste Espacio (Q-550) y ver primero lo que falta (Q-551): D-395.
 
 ## Ruta
 - [x] Aprobar la propuesta: qué cambia en una herramienta personal y dónde se dice el tipo (Q-329, Q-330, Q-331)
@@ -31,7 +31,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Escribir la variante en el framework, con la novedad para tus herramientas (T-1, TP-I2, Q-344)
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
 - [x] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278)
-- [ ] Construir el tipo sin hitos que elijas: el framework, lo que lee Iridium y su control (T-278, Q-550, Q-551, grande, sola)
+- [ ] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, D-395, grande, sola)
 - [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-154, grande, depende; de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
@@ -75,5 +75,5 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Con el nombre (Q-550) y lo que se ve (Q-551) elegidos, construir el tipo sin hitos en un solo cambio: el framework, lo que lee Iridium, el control y sus pruebas (T-278, D-086). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
-**Leer antes:** `sin-hitos.md`; `respuestas/Q-550.md` y `respuestas/Q-551.md`; `diseno-tecnico.md`.
+Construir el tipo Espacio, con la sección Trabajo que muestra primero lo que falta (D-395), en un solo cambio: el framework, lo que lee Iridium, el control y sus pruebas (T-278, D-086). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
+**Leer antes:** `sin-hitos.md`; `decisiones.md` › D-395; `diseno-tecnico.md`.

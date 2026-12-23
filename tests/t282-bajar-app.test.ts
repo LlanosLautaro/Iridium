@@ -109,7 +109,7 @@ describe('el QR para bajar la app', () => {
     // La bajada no abre la puerta a la API: lo demás sigue pidiendo la clave del celular.
     const api = await fetch(o.url.replace(/\/app\/.*$/, '/api/yo'))
     expect(api.status).toBe(401)
-  }, 20_000)
+  })
 
   it('un código que no es el del QR no entrega nada y lo dice en texto', async () => {
     const app = await armarApk()

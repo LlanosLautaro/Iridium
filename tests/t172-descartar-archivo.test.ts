@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { descartarArchivo } from '../src/main/infra/sincronia'
 
-describe('descartar un archivo', { timeout: 20_000 }, () => {
+describe('descartar un archivo', () => {
   let base: string
   const git = (...args: string[]) => execFileSync('git', args, { cwd: base, encoding: 'utf8' }).trim()
   const escribir = async (ruta: string, texto: string) => {

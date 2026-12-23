@@ -21,6 +21,8 @@ function flujo() {
 }
 
 const esperar = (ms: number) => new Promise((listo) => setTimeout(listo, ms))
+/** Hasta que se cumpla: con la PC cargada, una espera fija de pocos ms no alcanza (T-327). */
+const hasta = (f: () => void) => vi.waitFor(f, { timeout: 10_000, interval: 5 })
 
 describe('escucharFlujo', () => {
   let dejar: (() => void) | null = null
@@ -38,8 +40,7 @@ describe('escucharFlujo', () => {
     })
     await esperar(20)
     f.mandar(': hola\n\nevent: cambio\ndata: {"que":"proyectos"}\n\n')
-    await esperar(20)
-    expect(cambios).toEqual([{ que: 'proyectos' }])
+    await hasta(() => expect(cambios).toEqual([{ que: 'proyectos' }]))
     expect(conectado).not.toHaveBeenCalled()
   })
 
@@ -56,7 +57,8 @@ describe('escucharFlujo', () => {
     })
     await esperar(20)
     flujos[0]?.cerrar()
-    await esperar(60)
+    await hasta(() => expect(conectado).toHaveBeenCalled())
+    await esperar(40)
     expect(abiertas).toBe(2)
     expect(conectado).toHaveBeenCalledTimes(1)
   })
@@ -76,7 +78,8 @@ describe('escucharFlujo', () => {
       alQuitado: () => {},
       reintentoMs: 10,
     })
-    await esperar(100)
+    await hasta(() => expect(conectado).toHaveBeenCalled())
+    await esperar(40)
     expect(abiertas).toBe(3)
     expect(conectado).toHaveBeenCalledTimes(1)
   })
@@ -94,9 +97,8 @@ describe('escucharFlujo', () => {
       reintentoMs: 10,
     })
     // La primera nunca manda nada: ni latido ni fin.
-    await esperar(90)
+    await hasta(() => expect(conectado).toHaveBeenCalled())
     expect(abiertas).toBeGreaterThanOrEqual(2)
-    expect(conectado).toHaveBeenCalled()
   })
 
   it('los latidos la mantienen viva', async () => {
@@ -110,11 +112,12 @@ describe('escucharFlujo', () => {
       alCambio: () => {},
       alConectado: () => {},
       alQuitado: () => {},
-      esperaMs: 60,
+      esperaMs: 600,
       reintentoMs: 10,
     })
-    for (let i = 0; i < 5; i++) {
-      await esperar(30)
+    // En total, más que `esperaMs`; entre dos latidos, mucho menos.
+    for (let i = 0; i < 8; i++) {
+      await esperar(100)
       f.mandar(': latido\n\n')
     }
     expect(abiertas).toBe(1)
@@ -139,8 +142,7 @@ describe('escucharFlujo', () => {
     await esperar(20)
     expect(caido).not.toHaveBeenCalled()
     f.cerrar()
-    await esperar(80)
-    expect(abiertas).toBeGreaterThanOrEqual(3)
+    await hasta(() => expect(abiertas).toBeGreaterThanOrEqual(3))
     expect(caido).toHaveBeenCalledTimes(1)
   })
 
@@ -174,7 +176,8 @@ describe('escucharFlujo', () => {
       alQuitado: quitado,
       reintentoMs: 10,
     })
-    await esperar(60)
+    await hasta(() => expect(quitado).toHaveBeenCalled())
+    await esperar(40)
     expect(quitado).toHaveBeenCalledTimes(1)
     expect(abiertas).toBe(1)
   })
@@ -195,7 +198,8 @@ describe('unaALaVez', () => {
     void tarea(1)
     void tarea(2)
     void tarea(3)
-    await esperar(80)
+    await hasta(() => expect(corridas).toHaveLength(2))
+    await esperar(40)
     expect(maximo).toBe(1)
     expect(corridas).toEqual([1, 3])
   })

@@ -3,7 +3,7 @@
 // espera su turno. Contra el servidor del conector de verdad, el curl de Windows y un App Server simulado.
 import { exec } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { codexUsaLaPc, decisionTurnoPc, sesionPcCodex } from '../src/compartido/turno-pc'
 import { atenderHookCodex, TurnoPc } from '../src/main/app/turno-pc'
 import { RUTA_TURNO_PC, type ServidorMcp, servirMcp } from '../src/main/infra/mcp-iridium'
@@ -145,12 +145,10 @@ describe('el hook, de punta a punta por el servidor del conector', () => {
     const pedido = postear(url.replace(/\/mcp$/, RUTA_TURNO_PC), llave, hook('h2'), corte.signal).catch(
       () => null,
     )
-    await new Promise((r) => setTimeout(r, 50))
-    expect(t.estado().esperan).toHaveLength(1)
+    await vi.waitFor(() => expect(t.estado().esperan).toHaveLength(1), { timeout: 10_000 })
     corte.abort()
     await pedido
-    await new Promise((r) => setTimeout(r, 50))
-    expect(t.estado().esperan).toHaveLength(0)
+    await vi.waitFor(() => expect(t.estado().esperan).toHaveLength(0), { timeout: 10_000 })
     t.soltar('claude-1')
   })
 

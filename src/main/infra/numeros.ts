@@ -86,7 +86,10 @@ async function tomarCandado(candado: string): Promise<void> {
       await writeFile(candado, '', { flag: 'wx' })
       return
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EEXIST') throw e
+      const codigo = (e as NodeJS.ErrnoException).code
+      // Windows da EPERM si otro lo está soltando justo ahora (borrado a medias): se espera igual que uno tomado (T-327).
+      // Si sigue así hasta el límite, es un permiso de verdad y se dice ese error.
+      if (codigo !== 'EEXIST' && (codigo !== 'EPERM' || Date.now() > limite)) throw e
     }
     // El archivo queda vacío: su fecha de cambio es la de cuando se tomó (el script mira la misma).
     const desde = await stat(candado).then(

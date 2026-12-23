@@ -162,13 +162,13 @@ describe.skipIf(process.platform !== 'win32')('la consola de verdad', () => {
     // Lo guardado es lo mismo que se mandó, y dice hasta dónde llega.
     const g = consolas.guardado(c.id)
     expect(g?.hasta).toBe(salida.filter((s) => s.id === c.id).reduce((n, s) => n + s.datos.length, 0))
-  }, 20_000)
+  })
 
   it('un comando que falla queda como falló, con su código', async () => {
     const c = consolas.abrir({ nombre: 'Falla', proyecto: carpeta, cwd: carpeta, comando: 'exit /b 3' })
     expect(await consolas.esperar(c.id)).toBe(3)
     expect(consolas.lista()[0]).toMatchObject({ estado: 'fallo', codigo: 3 })
-  }, 20_000)
+  })
 
   it('se le escribe: lo que espera una respuesta la recibe', async () => {
     const c = consolas.abrir({
@@ -181,7 +181,7 @@ describe.skipIf(process.platform !== 'win32')('la consola de verdad', () => {
     consolas.escribir(c.id, 'Alfa\r')
     expect(await consolas.esperar(c.id)).toBe(0)
     await hasta(() => texto(c.id).includes('recibido-Alfa'))
-  }, 20_000)
+  })
 
   it('Detener corta lo que corre adentro y no deja nada vivo; la pestaña queda para leer', async () => {
     const antes = pings()
@@ -219,5 +219,5 @@ describe.skipIf(process.platform !== 'win32')('la consola de verdad', () => {
     expect(r).toEqual({ tipo: 'ok', mensaje: 'Corriendo en la consola de abajo.' })
     expect(abiertas).toEqual(['Saludo'])
     await consolas.esperar(consolas.lista()[0]?.id ?? '')
-  }, 20_000)
+  })
 })

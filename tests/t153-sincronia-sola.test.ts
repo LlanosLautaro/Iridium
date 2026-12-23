@@ -31,7 +31,7 @@ describe('cómo se dice', () => {
 })
 
 // Con toda la suite en paralelo, cada git tarda más (T-129).
-describe('con repositorios de verdad', { timeout: 20_000 }, () => {
+describe('con repositorios de verdad', () => {
   let base: string
   let nube: string
   let estaPc: string

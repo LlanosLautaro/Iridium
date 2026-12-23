@@ -312,6 +312,7 @@
 | D-392 | 2026-12-23 | Android | AN-I12 | Desde el celular se frena lo que avanza solo y se apaga el avance de un proyecto: es el mismo interruptor de la PC, y apagar no corta lo que ya trabaja | vigente |
 | D-393 | 2026-12-23 | Android | 10 | Lo del celular se comprueba en un Android emulado en la PC, y al usuario le queda solo lo que es su ojo o su teléfono | vigente |
 | D-394 | 2026-12-23 | general | 10 | El tamaño del contexto es la ventana con la que Claude Code resume, aprendida de cada modelo cuando contesta | vigente |
+| D-395 | 2026-12-23 | Tipos de proyecto | 7 | El tipo de proyecto sin hitos se llama Espacio y muestra primero lo que falta | vigente |
 
 ---
 
@@ -6918,3 +6919,22 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** De ese número sale cuándo conviene un chat nuevo: con el límite, Haiku parecía tener más del doble del lugar que tiene.
 
 **Consecuencias:** La primera vez que se usa la versión nueva, una conversación hecha afuera de Iridium no muestra su contexto hasta que ese modelo conteste una vez. Un turno sin respuesta con un modelo que nunca contestó todavía muestra el límite. Si Claude Code cambia cómo lo informa, se revisa `src/main/motor/ventanas.ts`.
+
+## D-395 — El tipo de proyecto sin hitos se llama Espacio y muestra primero lo que falta
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Tipos de proyecto
+- **Hito o paso:** 7
+- **Estado:** vigente
+
+**Contexto:** T-278: los proyectos que no terminan en una app llevaban hitos inventados. Faltaban el nombre (Q-550) y qué ocupa el lugar de los hitos (Q-551).
+
+**Opciones consideradas:**
+1. El nombre: Espacio (elegida), Mantenimiento o Tareas
+2. Lo que se ve: lo que falta (elegida), lo que se hizo por mes, o Frentes como hoy sin los hitos
+
+**Decisión:** El tipo se llama Espacio. La sección Frentes pasa a llamarse Trabajo y muestra lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Los frentes se pueden seguir usando, sin depender de los hitos.
+
+**Motivo:** Lo eligió el usuario en Q-550 y Q-551: Espacio sirve para cualquiera de estos proyectos y la sección contesta qué sigue apenas se abre.
+
+**Consecuencias:** Se construye como está en `modulos/tipos/sin-hitos.md`, en un solo cambio con el framework, los lectores y el control (D-086). La sección Trabajo tiene que mostrar también los frentes de un Espacio que los use.

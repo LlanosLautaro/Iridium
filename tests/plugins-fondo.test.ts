@@ -520,7 +520,7 @@ function puerto() {
   }
 }
 
-describe('el arranque de fondo, con un `fondo.js` de verdad', { timeout: 20_000 }, () => {
+describe('el arranque de fondo, con un `fondo.js` de verdad', () => {
   let base: string
   beforeEach(async () => {
     base = await mkdtemp(join(tmpdir(), 'iridium-pg4-'))
