@@ -265,8 +265,9 @@ Recomendación: rechazar — lo principal ya está: los diagramas que escribe la
 La IA escribe un bloque de datos (nodos, flechas, pasos) y Iridium dibuja un diagrama: pasar el mouse resalta lo conectado, un clic muestra el detalle y un recorrido explica una cosa por vez. En el chat, en los documentos y en los resúmenes de hito. Solo datos, sin código.
 
 ## T-56 — La prueba visible de lo hecho
-Estado: pendiente · Idea: IA · Frente: Paridad · Fecha: 2026-11-09 · Origen: Q-153, `research/referentes-agentes.md` (Beluga)
+Estado: descartado · Idea: IA · Frente: Paridad · Fecha: 2026-11-09 · Origen: Q-153, `research/referentes-agentes.md` (Beluga)
 Lo que la IA produce mientras trabaja (capturas, resultados de pruebas) aparece en vivo y lo mejor queda adjunto a la iteración o a la `Q-n` de prueba como evidencia.
+Descartada el 2026-12-23 (Q-564): alcanza con las capturas del evaluador en `docs/evidencia/` y con ver en el chat la imagen que nombra la IA (T-322).
 
 ## T-57 — Dictado
 Estado: descartado · Idea: IA · Frente: Paridad · Fecha: 2026-11-09 · Origen: Q-153, `research/referentes-agentes.md` (Orca)
@@ -1100,8 +1101,9 @@ Hecho el 2026-12-06: lo que se publica ya no nombra tus otros proyectos. Los men
 Hallado en S-12 (frente Tienda, 2026-12-06): el instalador de Iridium que se publica (D-085, D-132) trae adentro los últimos 300 mensajes de commit enteros (`tools/armado.ts` › cambios, para Novedades y Acerca de) y el `latest.yml` lleva el último en `releaseNotes`. Dos de esos mensajes nombran proyectos del usuario (uno en `src/main/motor/sdk.ts` como ejemplo de «pasó a …», también en `tests/pa6-pc.test.ts`; otro en un mensaje viejo), en contra de D-082. Hace falta: cambiar el ejemplo por un nombre neutro, que `pnpm publicar` corra el mismo repaso de privacidad que va a usar la Tienda sobre lo que embebe (o frene si un mensaje nombra una carpeta de la carpeta de proyectos), Lo ya publicado (las versiones y la historia del repo, público desde D-132) espera Q-434; el arreglo de acá en adelante va solo. Los nombres no se escriben acá (D-082): el repaso de `spikes/S-12-tienda/repaso.cjs` los encuentra.
 
 ## T-207 — Tailscale para usar el celular fuera de casa
-Estado: pendiente · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
+Estado: en pausa · Frente: Android · Fecha: 2026-12-06 · Origen: D-297
 La primera versión anda solo en la Wi-Fi de la casa. Sumar Tailscale como segundo camino (D-255): la PC se publica con `tailscale serve` y la app prueba primero la casa y después la red de Tailscale. El código viejo de `infra/tailscale.ts` está en git (commit anterior a D-297).
+En pausa desde el 2026-12-23, por elección del usuario (Q-563): primero cierra lo que ya espera del celular. No se le vuelve a preguntar; lo retoma si lo pide.
 
 ## T-208 — Cifrar lo que viaja por la Wi-Fi
 Estado: hecho · Frente: Android · Fecha: 2026-12-06 · Origen: D-297

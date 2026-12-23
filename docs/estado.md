@@ -58,7 +58,7 @@
 
 ## En qué estamos ahora
 **2026-12-23, la parte de juegos de la Biblioteca (avance solo, T-149, D-399):** ocho entradas con lo que ya enseñó el juego en marcha: el borrador que se juega primero, el motor, el mundo, la historia y la gente, el arte gratis, el sonido, el guardado y un jugador automático que lo prueba. El próximo juego no empieza de cero.
-**2026-12-23, los frentes quietos (D-398):** Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo que queda de Paridad, que te espera en Q-564.
+**2026-12-23, los frentes quietos (D-398):** Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo último de Paridad, que descartaste en Q-564: alcanza con lo que hay.
 **2026-12-23, la consola que aparecía al probar Android (T-328):** ya no se ve; el teléfono emulado se prende escondido del todo.
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
@@ -146,22 +146,7 @@
   Comprobado: `evidencia/AN-I16.md`
   - [ ] En Proyectos encontraste «Chat general» sin buscarlo y se entiende para qué es
   - [ ] Conversar ahí de una idea suelta o de varios proyectos te resulta cómodo
-- **Q-563 — ¿Sumo usar el celular fuera de casa ahora, o lo dejo para más adelante?**
-  Tipo: decisión · Frente: Android
-  Decide: Si la app del celular empieza a andar también fuera de tu Wi-Fi, con Tailscale (un programa que arma una red privada entre tus aparatos). Estaba anotado «cuando quieras», sin preguntártelo nunca. No frena lo demás del celular.
-  Contexto: T-207, de D-297: la primera versión anda solo en la Wi-Fi de la casa. Tailscale se conecta a través de su servicio en la nube, aunque tus datos viajan cifrados entre tus aparatos.
-  Opciones:
-  A) Más adelante (recomendada: primero cierra lo que ya está esperando del celular) — lo dejo en pausa y no te lo vuelvo a preguntar; el celular sigue solo en tu Wi-Fi
-  B) Ahora — lo construyo; después instalas Tailscale en la PC y en el celular, con una cuenta, y lo pruebas con los datos móviles
-  C) No lo quiero — lo descarto y sale de la lista
-- **Q-564 — ¿Construyo una vista en vivo de lo que la IA va produciendo, o alcanza con lo que ya hay?**
-  Tipo: decisión · Frente: Paridad
-  Decide: Si la idea de ver las capturas y las pruebas mientras la IA trabaja, y guardar las mejores con lo hecho, sigue en pie. Esperaba la medición del evaluador, que ya terminó, y es lo único que le queda al frente. No frena nada más.
-  Contexto: Es T-56, de noviembre. Desde entonces el evaluador ya guarda sus capturas en `docs/evidencia/`, elegiste no verlas en la Bandeja (D-356) y está aprobado ver en el chat las imágenes que nombra la IA (T-322).
-  Opciones:
-  A) Alcanza con lo que hay (recomendada: T-322 cubre lo que pediste al comentar el chat, y lo demás ya elegiste no verlo) — descarto T-56 y el frente queda sin nada pendiente; las imágenes que la IA nombre se ven en el chat cuando haga T-322
-  B) Constrúyela — hago primero T-322 y después la vista en vivo, que es grande: ves cada captura y cada prueba apenas sale, con más movimiento en el chat
 
 ## Próximo paso
-Hacer el tipo Espacio, para los proyectos sin hitos (T-278, D-395, grande, va solo). Después, T-319 (F8 sin captura en apps Tauri), que falta medir, y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549, Q-554 y Q-563 sigue el celular, con Q-552, los plugins que guardan cambios, y con Q-564 se cierra o sigue lo último de Paridad. En Q-559, Q-561 y Q-562 miras lo nuevo del celular.
+Hacer el tipo Espacio, para los proyectos sin hitos (T-278, D-395, grande, va solo). Después, T-319 (F8 sin captura en apps Tauri), que falta medir, y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular.
 **Leer antes:** `modulos/tipos/estado.md` › Próximo paso; `modulos/tipos/sin-hitos.md`.

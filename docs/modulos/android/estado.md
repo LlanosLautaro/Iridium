@@ -83,7 +83,6 @@
 - [x] Apps: las apps de Android de tus proyectos en el celular (T-236, AN-I5, Q-483: todo bien)
 - [x] Que el celular vuelva a hablar con la PC después de la actualización de Android (Q-488: todo bien)
 - [x] Probar en tu celular que el «Trabajando» sigue a la PC (Q-472)
-- [ ] Usar el celular fuera de casa, con Tailscale (T-207, Q-563, mediano)
 - [x] La maqueta del chat de un proyecto en el celular: ver lo que hace la IA, escribirle, Continuar y Detener (T-267, `ux.md` › La conversación de un proyecto)
 - [x] Seguir el chat de un proyecto y mandarle algo desde el celular (T-267, AN-I6, D-349)
 - [x] Probar en tu celular la conversación con la IA de verdad y el reloj (AN-I6, Q-505, T-267)
@@ -407,5 +406,5 @@
 (ninguna)
 
 ## Próximo paso
-Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Mientras tanto va solo compartir con Iridium desde otras apps (T-9), que ya está en la definición. En Q-563 decides si se suma usarlo fuera de casa. Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
+Con tu respuesta a Q-549 se construye la grabación de ideas habladas, y con Q-554, leer los documentos y comentar una maqueta desde el celular. Mientras tanto va solo compartir con Iridium desde otras apps (T-9), que ya está en la definición. Usarlo fuera de casa queda en pausa (T-207, Q-563). Te esperan también tu mirada a lo nuevo (Q-559, Q-561 y Q-562) y la prueba de la voz (Q-543).
 **Leer antes:** `paridad.md` › Qué falta, en orden; `diseno-tecnico.md`.

@@ -80,7 +80,7 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 - [x] Definir /consulta: qué lee, qué deja escrito y cómo termina, también como sesión de dudas (T-120, T-133, D-280)
 - [-] La UX y el diseño técnico de /consulta (Q-502: no va; alcanza con pedirle a la IA que no edite, D-362)
 - [-] Construir /consulta, con Claude y con Codex (D-362)
-- [ ] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564, grande)
+- [-] Ver en vivo lo que la IA produce (capturas, pruebas) y dejar lo mejor como prueba de lo hecho (T-56, Q-564)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -196,5 +196,5 @@ La UX está aprobada (`ux.md`, PA-1 a PA-6, D-168): un comando escondido escrito
 (ninguna)
 
 ## Próximo paso
-La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Ver en vivo lo que la IA produce (T-56) espera tu respuesta a Q-564: la medición del evaluador, que esperaba, terminó el 2026-12-15. Sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
-**Leer antes:** `trabajo.md` › T-56.
+La cuenta de tokens en vivo anda (Q-506) y su desglose aproximado también (Q-523). /consulta no va (Q-502, D-362): alcanza con pedirle a la IA que no edite nada. Ver en vivo lo que la IA produce (T-56) tampoco va (Q-564): alcanza con lo que hay y con T-322. Sin fecha: un comando de una skill con una foto con el real (D-169 › 7).
+**Leer antes:** nada más; el frente no tiene nada pendiente.
