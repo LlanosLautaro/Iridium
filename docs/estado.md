@@ -58,7 +58,7 @@
 
 ## En qué estamos ahora
 **2026-12-23, los frentes de un proyecto, desde el celular (avance solo, T-320, D-396):** «Ver los frentes», en Pendientes, muestra los mismos que la PC y el camino de cada uno: lo hecho, lo que sigue y qué te espera. Comprobado por otra IA en el Android emulado; app 0.22.1, la miras en Q-561.
-**2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los restos viejos los decides en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
+**2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los 8.615 restos viejos ya se borraron, como elegiste en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.
 **2026-12-23, un celular emulado para el evaluador (D-393):** lo del celular ahora lo comprueba otra IA en un Android de verdad dentro de tu PC, sin ventana. En su primer uso mostró que el gesto Atrás cerraba la app desde cualquier pantalla: arreglado en la 0.21.1.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -132,13 +132,6 @@
   - [ ] La línea del modelo y el uso se lee bien y se entiende que se toca
   - [ ] Se entiende la diferencia entre Frenar (corta lo de ahora) y el interruptor (no toma otro paso)
   - [ ] Lo que lees en «Días anteriores» te sirve para saber qué hizo sola
-- **Q-560 — ¿Borro los restos que dejaron las pruebas viejas en la carpeta temporal de tu PC?**
-  Tipo: decisión
-  Decide: Si la IA borra unas 8.600 carpetas `iridium-…` de la carpeta temporal de Windows, que dejaron las pruebas automáticas desde el 9 de diciembre. No frena nada: las pruebas nuevas ya limpian lo suyo.
-  Contexto: Sale de T-327: esos restos hacían lentas algunas pruebas hasta fallar. En las que se miraron hay solo archivos de prueba, como registros y configuraciones de muestra; te lo pregunto porque están fuera del proyecto.
-  Opciones:
-  A) Sí, bórralos (recomendada: no sirven para nada y la carpeta queda más liviana) — borro solo las carpetas que crearon las pruebas de Iridium, por su nombre, y te digo cuántas fueron; no se pueden recuperar
-  B) No, déjalos — no toco nada; ocupan lugar, pero ya no frenan las pruebas ni aumentan con cada corrida
 - **Q-561 — Mira en tu celular los frentes de un proyecto con su camino**
   Tipo: prueba · Frente: Android
   Contexto: Que funcione ya lo comprobó otra IA en un Android emulado. Actualiza Iridium en la PC y después la app del celular (0.22.1, te la ofrece en Proyectos). Entra en un proyecto y, en Pendientes, toca «Ver los frentes». Puedes hacerla junto con Q-559.
@@ -148,5 +141,5 @@
   - [ ] «Ver los frentes», debajo de Ahora, lo encontraste sin buscarlo
 
 ## Próximo paso
-Hacer el chat general en el celular (T-320, frente Android, mediano, va sola). Después, los pasos que siguen en su ruta, el tipo Espacio (T-278, D-395, grande, va solo) y T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-552, Q-554 y Q-560 se construye lo que elijas; en Q-559 y Q-561 miras lo nuevo del celular. Con tu comentario R-222 sigue también T-322 (ver en el chat la imagen que nombra la IA).
+Hacer el chat general en el celular (T-320, frente Android, mediano, va sola). Después, los pasos que siguen en su ruta, el tipo Espacio (T-278, D-395, grande, va solo) y T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-552 y Q-554 se construye lo que elijas; en Q-559 y Q-561 miras lo nuevo del celular. Con tu comentario R-222 sigue también T-322 (ver en el chat la imagen que nombra la IA).
 **Leer antes:** `modulos/android/estado.md` › Próximo paso; `modulos/android/paridad.md`; `modulos/android/diseno-tecnico.md`.
