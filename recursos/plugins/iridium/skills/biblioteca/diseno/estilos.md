@@ -8,6 +8,8 @@
 
 Cuatro estilos listos para probar sobre las maquetas de un proyecto, cada uno un archivo de tokens con su uso y su contraste ya calculado. Son un punto de partida, no la respuesta: la guía `diseno/direccion.md` sigue mandando. Un estilo del catálogo le serviría a cualquier proyecto (falla la primera de sus tres preguntas) hasta que lo cruzás con la idea del mundo de la app: el acento, la letra de los títulos o la forma de las cajas cambian por algo de ese mundo.
 
+El usuario los ve vivos en Iridium › Biblioteca, al abrir esta entrada: los cuatro sobre la misma tarjeta. Si duda entre dos, mandalo a mirarlos ahí.
+
 ## Cómo se usa
 1. **Elegí cuál, por la app y no por el gusto propio.** Cada estilo dice cuándo va y cuándo no. Si el usuario nombró uno, es ese.
 2. **Leé su archivo**: con el conector, `biblioteca_leer` y la ruta del archivo (`diseno/estilos/papel-y-tinta.css`); sin él, en la carpeta de esta biblioteca.

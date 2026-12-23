@@ -1,9 +1,9 @@
 # Estado del módulo: Biblioteca
 
 **Tipo:** plugin (el framework)
-**Última actualización:** 2026-12-19
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2
-**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts`
+**Toca:** `src/main/motor/codex.ts` · `src/main/infra/skills.ts` · `recursos/plugins/iridium/skills/biblioteca/` · `src/main/core/biblioteca.ts` · `src/main/core/control/biblioteca.ts` · `src/main/app/biblioteca.ts` · `src/compartido/biblioteca.ts` · `src/renderer/secciones/biblioteca/` · `src/renderer/secciones/skills/` · `tools/armar-plugins.mjs` · `src/main/core/mcp-iridium.ts` · `src/main/infra/mcp-iridium.ts` · `src/main/app/mcp-iridium.ts` · `tools/probar-conector.ts` · `recursos/plugins/iridium/skills/iridium/SKILL.md` · `src/main/core/anotar.ts` · `src/main/app/anotar.ts` · `recursos/plugins/iridium/skills/iridium/referencias/04-ux.md` · `recursos/plugins/iridium/skills/iridium/referencias/06-ui.md` · `src/main/core/control/ux-maquetas.ts` · `tests/t259-ux-maquetas.test.ts` · `tests/pl-biblioteca.test.ts` · `src/renderer/estilos/biblioteca.css`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (va con Iridium 1.6.0) | este archivo |
 
 ## En qué estamos ahora
+**PL-I12 hecha (2026-12-22, avance solo):** los catálogos se ven vivos. Al abrir «Estilos para empezar una dirección», los cuatro estilos sobre la misma tarjeta; en «Movimientos que dicen algo», los seis moviéndose, con «Verlo sin movimiento». Salen de los mismos archivos que usa la IA. T-289 hecho; lo miras en Q-547. Verlos en grande y «Usar en un proyecto» quedó como idea (T-318).
 **PL-I11 hecha (2026-12-19, avance solo):** el catálogo de estilos y movimiento, segunda tanda de D-369. Dos entradas nuevas en la biblioteca: «Estilos para empezar una dirección» (Negro de instrumento, Vidrio esmerilado, Papel y tinta y Consola de película, cada uno un archivo de tokens con las mismas variables, su uso y su contraste calculado, y cuándo va y cuándo no) y «Movimientos que dicen algo» (pulso, brillo, luz que cruza, entrada escalonada, barrido de radar y datos que corren, cada uno una pieza con su ficha y su versión quieta). Sus archivos van al lado de la entrada y la IA los pide con el conector (D-370). T-143 hecho; verlos vivos en Iridium es una idea nueva (T-289).
 **PL-I10 hecha (2026-12-19, avance solo):** las guías de diseño, primera tanda de D-369. Una guía nueva en la biblioteca, «Una dirección que no sea la de siempre» (`diseno/direccion.md`): antes de proponer, la IA nombra lo que haría cualquiera y se aleja con una idea del mundo de la app; las direcciones van a tres distancias (cómoda, en el borde, audaz) y pasan tres preguntas antes de mostrarse. Los hitos 4 y 6 la nombran. El hito 6 suma el movimiento al design system (pocas duraciones con su uso, una curva, se mueve solo lo que dice algo, la versión quieta para «menos movimiento», nada parpadea más de tres veces por segundo). El repaso pide el contraste al escribir los tokens, esquinas concéntricas, arreglar en el sistema y no en la pantalla, y revisa el movimiento. «Dónde buscar» suma las galerías de diseño, con las de la nube marcadas. T-218 hecho; sigue el catálogo (T-143).
 **Propuesta del diseño hecha (2026-12-18, avance solo):** leí los 25 enlaces de diseño que juntaste y propongo qué mejorar de lo que Iridium sabe de diseño (`propuesta-diseno.md`): una guía para que las direcciones no sean las de siempre, el movimiento en el método, un repaso más firme, dónde buscar y el catálogo de estilos y movimiento, con su maqueta para marcar la primera tanda (`diseno/pantallas/catalogo-estilos-movimiento.html`). Eliges en Q-529.
@@ -90,7 +91,8 @@
 - [x] Mejorar la skill y las guías de diseño: la guía de dirección, el movimiento en el hito 6, el repaso y dónde buscar (T-218, D-369, PL-I10)
 - [x] El catálogo de estilos y movimiento, con la tanda recomendada en la maqueta: 4 estilos y 6 movimientos (T-143, D-369, D-370, PL-I11)
 - [-] Las skills de diseño de afuera, como un extra (T-147, Q-333: no van, D-219)
-- [ ] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, mediano, sola)
+- [x] Ver vivos en la Biblioteca los estilos y los movimientos, con «Verlo sin movimiento» (T-289, PL-I12)
+  - [ ] Mirar los estilos y los movimientos vivos (Q-547)
 - [ ] La parte de juegos, cuando haya un juego de verdad (T-149, grande, depende; de que exista un juego)
 
 ## Cambios requeridos en documentos generales
@@ -114,8 +116,32 @@
 | PL-I9 | La UX en maquetas vivas con color desde el hito 4: referencias 04 y 06, la novedad y el control (T-259, D-340) | hecho |
 | PL-I10 | Las guías de diseño: la dirección que no sea la de siempre, el movimiento en el hito 6, el repaso más firme y dónde buscar (T-218, D-369) | hecho |
 | PL-I11 | El catálogo de estilos y movimiento: 4 estilos y 6 movimientos, con sus archivos al lado de la entrada (T-143, D-369, D-370) | hecho |
+| PL-I12 | El catálogo vivo en la Biblioteca: los estilos y los movimientos desde sus archivos, con «Verlo sin movimiento» (T-289) | hecho (tu ojo, en Q-547) |
 
 ## Log de iteraciones
+### PL-I12 — El catálogo vivo en la Biblioteca
+**Leer antes:** `trabajo.md` › T-289; `ux-biblioteca.md` › BI-3; `diseno/pantallas/catalogo-estilos-movimiento.html`.
+**Criterios (escritos antes de construir, 2026-12-22):**
+1. En Biblioteca, «Estilos para empezar una dirección» muestra arriba del texto sus cuatro estilos: la misma tarjeta de ejemplo, cada una con los colores, la letra y la forma de su estilo, con su nombre y su frase.
+2. «Movimientos que dicen algo» muestra sus seis movimientos moviéndose, cada uno con su nombre y lo que dice; los que pasan una sola vez (Brillo y Entrada escalonada) se repiten cada pocos segundos para poder verlos.
+3. **Verlo sin movimiento** deja los seis quietos, en su versión quieta, que todavía avisa (el anillo, el brillo, «Cargando…», «Buscando…»); **Verlo con movimiento** los vuelve a mover.
+4. Con «menos movimiento» prendido en Windows, los movimientos empiezan quietos.
+5. Con el teclado se llega al botón y se usa con Enter; el resto de la entrada (el texto, Escape para volver) sigue igual, y las entradas que no son estos catálogos no cambian.
+6. Con la ventana en su ancho mínimo (1024 px) las muestras se acomodan sin cortarse ni superponerse.
+7. *(tu ojo)* Mirándolas se puede elegir un estilo o un movimiento.
+
+**Hecho (2026-12-22, avance solo):**
+- `compartido/biblioteca.ts`: `muestraDeArchivo` lee un `.css` del catálogo (un estilo si tiene `:root`, un movimiento si su ficha dice `Grupo: movimiento`), con su nombre y su frase, y `separarQuieto` aparta su bloque de menos movimiento. `app/biblioteca.ts` las suma a la entrada abierta en el orden de su texto; los movimientos van con los tokens del primer estilo.
+- `secciones/biblioteca/Muestras.tsx`: cada muestra se dibuja aislada (shadow DOM), así ni el estilo toca a Iridium ni el tema de Iridium cambia la muestra. La versión quieta es la del archivo, con el botón o con el ajuste de Windows. Brillo y Entrada escalonada pasan una sola vez: se repiten cada 3 segundos.
+- `escenas.ts`: la tarjeta de ejemplo y a qué se le aplica cada movimiento. Un movimiento nuevo lleva su escena; una prueba lo pide, y la entrada lo dice.
+- De paso, un enlace largo del texto de una entrada ya no se sale de costado con la ventana angosta (lo vio el evaluador).
+
+**No se hizo:** ver una opción en grande y «Usar en un proyecto» (BI-3), que quedó como idea (T-318). **Sin novedad:** ningún proyecto tiene que hacer nada.
+
+**Evaluador:** `evidencia/PL-I12.md`, 6 de 7 andan y el otro es de tu ojo (Q-547). El arreglo del enlace largo es posterior y no lo volvió a mirar.
+
+**Pruebas:** `tests/pl4-biblioteca-vista.test.ts` (orden, nombres, versión quieta aparte, una escena por movimiento, los roles que usan las escenas definidos en cada estilo) y `tests/e2e/t289-catalogo-vivo.spec.ts` (los cuatro fondos distintos, sin cortes a 1440 y 1024, se mueven, quedan quietos y vuelven, menos movimiento). Vitest entero: 2649 en verde; cinco de git y de tiempo fallaron con la suite cargada y pasan solas. Typecheck y Biome sin errores.
+
 ### PL-I1 — Las dos primeras recetas y la novedad de las pruebas sin ventanas
 **Leer antes:** `definicion.md`, `investigacion.md`.
 **Hecho (2026-11-27):**
@@ -285,5 +311,5 @@
 Pedido del usuario: limpiar de una vez las pruebas acumuladas en todos los proyectos. `referencias/evaluador.md` › Las pruebas que ya esperaban: se separan las casillas del usuario (su ojo, su mundo, lo que las reglas del proyecto no dejan a la IA), un solo evaluador nuevo recorre las demás con un informe por prueba (`evidencia/Q-n.md`), lo comprobado sale de la prueba, la que queda sin casillas se cierra con lo que esperaba y lo que falla va a un `T-n` pendiente. La novedad «Las pruebas que esperan pasan por el evaluador» (`Solo si: docs/estado.md`) lo lleva a cada proyecto con Ponerse al día, que el avance solo y el enjambre ya toman. Sin código nuevo: el formato (`Comprobado:` y el informe) es el de D-341. `or-novedades` con la nueva.
 
 ## Próximo paso
-Mostrar vivos en la Biblioteca los estilos y los movimientos, desde sus mismos archivos (T-289, aprobada, va sola). Después queda la parte de juegos, que espera a que haya un juego de verdad.
-**Leer antes:** `trabajo.md` › T-289; la biblioteca, `diseno/estilos.md` y `diseno/movimiento.md`.
+Procesar lo que digas de los estilos y los movimientos vivos (Q-547). Después queda la parte de juegos, que espera a que haya un juego de verdad.
+**Leer antes:** `respuestas/Q-547.md`; este archivo › PL-I12.

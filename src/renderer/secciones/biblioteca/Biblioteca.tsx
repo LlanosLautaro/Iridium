@@ -21,6 +21,7 @@ import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Divisor, useAnchoConversacion } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
 import { ChatSkills } from '../skills/Skills'
+import { Muestras } from './Muestras'
 
 /** Los enlaces de una entrada abren el navegador; la ventana nunca navega. */
 function tocarEnlace(e: MouseEvent) {
@@ -281,6 +282,7 @@ function Entrada({ ruta, volver }: { ruta: string; volver: () => void }) {
                 <strong>Se aplica</strong> {abierta.entrada.seAplica}
               </p>
             )}
+            <Muestras muestras={abierta.muestras} />
             <div
               className="texto-doc bi-texto"
               onClick={tocarEnlace}

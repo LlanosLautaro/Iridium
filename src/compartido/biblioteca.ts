@@ -31,8 +31,64 @@ export interface EntradaVista {
 export type LecturaBiblioteca = { tipo: 'ok'; entradas: EntradaVista[] } | { tipo: 'falta' }
 
 export type EntradaAbierta =
-  | { tipo: 'ok'; entrada: EntradaVista; html: string }
+  | { tipo: 'ok'; entrada: EntradaVista; html: string; muestras: MuestraCatalogo[] }
   | { tipo: 'error'; texto: string }
+
+/** Una opción de un catálogo de diseño, viva (T-289, BI-3): sale de su mismo archivo `.css`, al lado de la entrada. */
+export interface MuestraCatalogo {
+  /** `estilo`: un archivo de tokens (`:root`). `movimiento`: una pieza con su ficha (`Grupo: movimiento`). */
+  que: 'estilo' | 'movimiento'
+  ruta: string
+  /** La clase de la pieza y la clave de su escena: el nombre del archivo (`luz-que-cruza`). */
+  clave: string
+  nombre: string
+  detalle: string
+  /** Sin comentarios y sin su bloque de menos movimiento. */
+  css: string
+  /** Las reglas de su `@media (prefers-reduced-motion: reduce)`: la versión quieta. */
+  quieto: string
+  /** Se mueve una sola vez (nada `infinite`): la muestra la repite para poder verla. */
+  unaVez: boolean
+}
+
+const mayusculaInicial = (t: string) => (t[0]?.toUpperCase() ?? '') + t.slice(1)
+
+/** Separa las reglas de menos movimiento del resto, contando llaves (adentro puede haber `@keyframes`). */
+export function separarQuieto(css: string): { css: string; quieto: string } {
+  let resto = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  let quieto = ''
+  for (;;) {
+    const m = /@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{/.exec(resto)
+    if (!m) return { css: resto.trim(), quieto: quieto.trim() }
+    const desde = m.index + m[0].length
+    let i = desde
+    for (let abiertas = 1; i < resto.length; i++) {
+      if (resto[i] === '{') abiertas++
+      else if (resto[i] === '}' && --abiertas === 0) break
+    }
+    quieto += `${resto.slice(desde, i)}\n`
+    resto = resto.slice(0, m.index) + resto.slice(i + 1)
+  }
+}
+
+/** La muestra de un archivo de un catálogo, o null si no es un estilo ni un movimiento. */
+export function muestraDeArchivo(ruta: string, texto: string): MuestraCatalogo | null {
+  if (!/\.css$/i.test(ruta)) return null
+  const clave = (ruta.split('/').pop() ?? ruta).replace(/\.css$/i, '')
+  const ficha = /\/\*([\s\S]*?)\*\//.exec(texto)?.[1] ?? ''
+  const partes = separarQuieto(texto)
+  const unaVez = !/\binfinite\b/.test(partes.css)
+  if (/^\s*Grupo:\s*movimiento\s*$/m.test(ficha)) {
+    const nombre = /^\s*MV-\d+ · (.+?)\s*$/m.exec(ficha)?.[1] ?? clave
+    // De la ficha, la primera frase de `Para qué:`; el resto (cuándo no) está en el texto de la entrada.
+    const paraQue = /^\s*Para qué:\s*(.+?)\s*$/m.exec(ficha)?.[1] ?? ''
+    const frase = paraQue.split(/\.(?:\s|$)/)[0] ?? ''
+    return { que: 'movimiento', ruta, clave, nombre, detalle: mayusculaInicial(frase), ...partes, unaVez }
+  }
+  if (!/:root\s*\{/.test(partes.css)) return null
+  const [, nombre = clave, frase = ''] = /^\s*([^:]+):\s*([\s\S]*?)\.?\s*$/.exec(ficha) ?? []
+  return { que: 'estilo', ruta, clave, nombre, detalle: mayusculaInicial(frase), ...partes, unaVez }
+}
 
 /** «Solo a pedido» si su **Se aplica:** lo dice. */
 export function soloAPedido(e: Pick<EntradaVista, 'seAplica'>): boolean {

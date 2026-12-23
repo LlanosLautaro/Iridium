@@ -229,7 +229,9 @@ describe('el control de estilos (DI-I3)', () => {
     for (const t of tokens)
       for (const m of t.matchAll(/(--[a-z][\w-]*)\s*['"]?\s*:/g)) if (m[1]) definidos.add(m[1])
     const usados = new Set<string>()
-    for (const a of archivosDelRenderer())
+    // Las escenas de los catálogos vivos usan los roles de cada estilo, no los tokens de Iridium: los mira
+    // `pl4-biblioteca-vista.test.ts` contra los archivos del catálogo (T-289).
+    for (const a of archivosDelRenderer().filter((r) => !r.endsWith('escenas.ts')))
       for (const m of texto(a).matchAll(/var\((--[a-z][\w-]*)\)/g)) if (m[1]) usados.add(m[1])
     expect([...usados].filter((u) => !definidos.has(u))).toEqual([])
   })

@@ -51,6 +51,54 @@
 .bi-se-aplica {
   margin: 0;
 }
+.bi-texto a,
 .bi-texto code {
   overflow-wrap: anywhere;
+}
+/* Las opciones de un catálogo, vivas (T-289, BI-3): cada muestra se dibuja aislada, con los tokens de su archivo. */
+.bi-muestras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+.bi-muestras-cab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: var(--alto-control);
+}
+.bi-muestras-cab h2 {
+  margin: 0;
+  font: var(--estilo-titulo);
+}
+.bi-grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--esp-4);
+}
+.bi-grilla.estilos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.bi-muestra {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+.bi-lamina {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-bloque);
+}
+.bi-muestra figcaption {
+  display: flex;
+  flex-direction: column;
+  font: var(--estilo-cuerpo);
+}
+.bi-muestra .detalle {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
 }

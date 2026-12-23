@@ -30,6 +30,7 @@ Como usuario quiero abrir una entrada y leerla como un documento.
 
 ### BI-3 — Ver vivo un catálogo (cuando exista, T-143)
 Como usuario quiero ver las opciones de un catálogo como pantallas vivas para elegir mirándolas.
+**En la app desde PL-I12 (2026-12-22):** las muestras van arriba del texto de la entrada, con su nombre y su frase, y los movimientos llevan **Verlo sin movimiento** (con «menos movimiento» en Windows empiezan quietos). Lo segundo, verla en grande y **Usar en un proyecto**, es la idea T-318.
 - [ ] Un catálogo muestra sus maquetas en miniatura, con su nombre y una línea, como Diseño.
 - [ ] Al tocar una, se abre grande y viva, como Diseño › una maqueta grande, con **Usar en un proyecto**: elegís el proyecto y el pedido queda citado en su conversación (D-196); lo mandás vos.
 

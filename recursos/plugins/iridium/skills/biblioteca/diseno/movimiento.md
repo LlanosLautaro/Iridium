@@ -8,6 +8,8 @@
 
 Seis movimientos listos para copiar a `piezas.css`, cada uno con su ficha, lo que dice y su versión quieta para quien pidió menos movimiento en Windows. Las reglas son las del hito 6: se mueve solo lo que dice algo (apareció, espera, carga, busca, trabaja, se encendió); lo que solo adorna, quieto; nada parpadea más de tres veces por segundo.
 
+El usuario los ve moverse en Iridium › Biblioteca, al abrir esta entrada, y quietos con **Verlo sin movimiento**. Un movimiento nuevo lleva además su escena en `escenas.ts` de la sección Biblioteca (en el repo de Iridium; una prueba lo pide).
+
 ## Cómo se usa
 1. **Elegí por lo que tiene que decir**, no por cómo se ve: la tabla de abajo. Si nada de la tabla lo dice, probablemente no se tiene que mover.
 2. **Leé su archivo**: con el conector, `biblioteca_leer` y la ruta (`diseno/movimiento/pulso.css`); sin él, en la carpeta de esta biblioteca.

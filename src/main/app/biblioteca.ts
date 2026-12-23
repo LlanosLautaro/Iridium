@@ -4,7 +4,13 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import MarkdownIt from 'markdown-it'
-import type { EntradaAbierta, EntradaVista, LecturaBiblioteca } from '../../compartido/biblioteca'
+import {
+  type EntradaAbierta,
+  type EntradaVista,
+  type LecturaBiblioteca,
+  type MuestraCatalogo,
+  muestraDeArchivo,
+} from '../../compartido/biblioteca'
 import {
   AREAS,
   entradaDeArchivo,
@@ -126,6 +132,28 @@ export function htmlDeEntrada(texto: string): string {
   return md.render(cuerpoDeEntrada(texto))
 }
 
+/**
+ * Las opciones vivas de un catálogo (T-289), en el orden en que su texto las presenta: la última vez que nombra cada
+ * archivo (antes puede salir uno como ejemplo, en «Cómo se usa»).
+ */
+export function muestrasDeEntrada(
+  ruta: string,
+  texto: string,
+  archivos: readonly { ruta: string; texto: string }[],
+): MuestraCatalogo[] {
+  const lugar = (r: string) => {
+    const i = texto.lastIndexOf(`\`${r}\``)
+    return i < 0 ? texto.length : i
+  }
+  return archivos
+    .filter((a) => entradaDeArchivo(a.ruta) === ruta)
+    .sort((a, b) => lugar(a.ruta) - lugar(b.ruta))
+    .flatMap((a) => muestraDeArchivo(a.ruta, a.texto) ?? [])
+}
+
+/** Los movimientos usan los tokens de los estilos: se muestran sobre el primero del catálogo (el de Iridium). */
+const RUTA_ESTILOS = 'diseno/estilos.md'
+
 /** Una entrada abierta; `ruta` tiene que ser una de las que se leyeron (no se lee nada fuera de la biblioteca). */
 export async function abrirEntradaBiblioteca(carpeta: string, ruta: string): Promise<EntradaAbierta> {
   const todo = await leerTodo(carpeta)
@@ -134,7 +162,16 @@ export async function abrirEntradaBiblioteca(carpeta: string, ruta: string): Pro
   const texto = todo.textos.get(ruta)
   if (!entrada || texto === undefined)
     return { tipo: 'error', texto: `La entrada ${ruta} ya no está en la biblioteca.` }
-  return { tipo: 'ok', entrada, html: htmlDeEntrada(texto) }
+  const estilos = muestrasDeEntrada(RUTA_ESTILOS, todo.textos.get(RUTA_ESTILOS) ?? '', todo.archivos)
+  const tokens = estilos.find((m) => m.que === 'estilo')?.css ?? ''
+  return {
+    tipo: 'ok',
+    entrada,
+    html: htmlDeEntrada(texto),
+    muestras: muestrasDeEntrada(ruta, texto, todo.archivos).map((m) =>
+      m.que === 'movimiento' ? { ...m, css: `${tokens}\n${m.css}` } : m,
+    ),
+  }
 }
 
 /**

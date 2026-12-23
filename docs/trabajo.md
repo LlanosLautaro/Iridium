@@ -1522,9 +1522,10 @@ Recomendación: aprobar — le pedimos a tus proyectos algo que Iridium todavía
 Las guías nuevas piden que con «menos movimiento» de Windows nada lata, gire ni se deslice. Iridium solo lo respeta en la mascota y algunas maquetas: el pulso del mapa, «corriendo», los menús y los paneles se siguen moviendo. Repasar sus piezas con la regla del hito 6.
 
 ## T-289 — El catálogo vivo en la Biblioteca de Iridium
-Estado: pendiente · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
+Estado: hecho · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-19 · Origen: PL-I11
 Evaluada el 2026-12-19: mediana, del frente Biblioteca. La maqueta ya existe; falta armar en la vista de la Biblioteca las muestras desde los archivos de cada estilo y movimiento, con «Verlo sin movimiento». Si la apruebas, va sola.
 Recomendación: aprobar — un estilo o un movimiento se elige mirándolo, no leyéndolo. La maqueta ya existe y va sola.
+Hecho el 2026-12-22: al abrir cada catálogo en la Biblioteca se ven los cuatro estilos sobre la misma tarjeta y los seis movimientos moviéndose, con «Verlo sin movimiento» (PL-I12).
 Hoy, en Biblioteca, «Estilos para empezar una dirección» y «Movimientos que dicen algo» se leen como texto. La maqueta de la propuesta (`diseno/pantallas/catalogo-estilos-movimiento.html`) los muestra vivos: la misma tarjeta en cada estilo y cada movimiento moviéndose, con «Verlo sin movimiento». Mostrarlos así en Iridium (con las muestras armadas desde sus mismos archivos) es mediano y puede ir solo.
 
 ## T-290 — Ronda de UX al cerrar Mascotas
@@ -1669,3 +1670,7 @@ Toca al cerrar un frente (`referencias/ronda-ux.md`). La ronda 6, del mismo día
 ## T-317 — Los enlaces por ver en la tarjeta, y renombrar etiquetas
 Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-22 · Origen: T-297
 Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicion.md` › Should): «3 enlaces por ver» en la tarjeta de un proyecto, que abre Enlaces filtrada por él, y renombrar una etiqueta o juntar dos en todos los enlaces.
+
+## T-318 — Usar un estilo del catálogo en un proyecto
+Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
+En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.

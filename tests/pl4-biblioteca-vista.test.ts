@@ -10,11 +10,14 @@ import {
   detalleDeEntrada,
   type EntradaVista,
   filtrarEntradas,
+  muestraDeArchivo,
   paraRevisar,
   revisadaEnPalabras,
+  separarQuieto,
   soloAPedido,
 } from '../src/compartido/biblioteca'
 import { abrirEntradaBiblioteca, cuerpoDeEntrada, leerBibliotecaVista } from '../src/main/app/biblioteca'
+import { CSS_ESCENA, CSS_TARJETA, ESCENAS } from '../src/renderer/secciones/biblioteca/escenas'
 
 const REAL = join('recursos', 'plugins', 'iridium', 'skills', 'biblioteca')
 const HOY = new Date(2026, 11, 2)
@@ -90,6 +93,65 @@ describe('la biblioteca que trae Iridium', () => {
     expect(r.html).not.toContain('**Clase:**')
     expect(r.html).not.toContain('<h1')
     expect(r.html).toMatch(/<a href="#" data-externo="https:\/\/www\.electronjs\.org\/docs\/latest"/)
+  })
+})
+
+describe('un catálogo vivo (T-289, BI-3)', () => {
+  const abrir = async (ruta: string) => {
+    const r = await abrirEntradaBiblioteca(REAL, ruta)
+    if (r.tipo !== 'ok') throw new Error(r.texto)
+    return r.muestras
+  }
+  it('los estilos, en el orden del texto, con su nombre y su frase, y con sus tokens', async () => {
+    const m = await abrir('diseno/estilos.md')
+    expect(m.map((x) => x.nombre)).toEqual([
+      'Negro de instrumento',
+      'Vidrio esmerilado',
+      'Papel y tinta',
+      'Consola de película',
+    ])
+    expect(m.every((x) => x.que === 'estilo' && x.css.includes(':root') && x.detalle.length > 20)).toBe(true)
+  })
+  it('todo lo que usan la tarjeta y las escenas lo define cada estilo', async () => {
+    const usadas = [...(CSS_TARJETA + CSS_ESCENA).matchAll(/var\((--[\w-]+)\)/g)].map((x) => x[1])
+    expect(usadas.length).toBeGreaterThan(10)
+    for (const x of await abrir('diseno/estilos.md'))
+      expect(
+        usadas.filter((v) => !x.css.includes(`${v}:`)),
+        x.nombre,
+      ).toEqual([])
+  })
+  it('los movimientos, con su versión quieta aparte, los tokens del primer estilo y una escena cada uno', async () => {
+    const m = await abrir('diseno/movimiento.md')
+    expect(m.map((x) => x.nombre)).toEqual([
+      'Pulso',
+      'Brillo',
+      'Luz que cruza',
+      'Entrada escalonada',
+      'Barrido de radar',
+      'Datos que corren',
+    ])
+    for (const x of m) {
+      expect(x.css).toContain('--fondo: #000000')
+      expect(x.css).toContain(`.${x.clave}`)
+      expect(x.css).not.toContain('prefers-reduced-motion')
+      expect(x.quieto).toContain('animation')
+      expect(ESCENAS[x.clave], `falta la escena de ${x.clave} en escenas.ts`).toContain(`class="${x.clave}"`)
+    }
+    expect(m.filter((x) => x.unaVez).map((x) => x.clave)).toEqual(['brillo', 'entrada-escalonada'])
+    expect(m[0]?.detalle).toBe('Algo vivo que espera: una tarea corriendo, el paso en el que estás')
+  })
+  it('una entrada que no es un catálogo de diseño no trae muestras', async () => {
+    expect(await abrir('recetas/pruebas-sin-ventanas.md')).toEqual([])
+    expect(muestraDeArchivo('diseno/x/a.css', '.a { color: red }')).toBeNull()
+    expect(muestraDeArchivo('diseno/x/a.json', ':root {')).toBeNull()
+  })
+  it('separa el bloque de menos movimiento aunque tenga keyframes adentro', () => {
+    const r = separarQuieto(
+      '.a{b:c}\n@media (prefers-reduced-motion: reduce) { .a{x:y} @keyframes k { from { o:0 } } }\n.z{q:w}',
+    )
+    expect(r.css.replace(/\s+/g, '')).toBe('.a{b:c}.z{q:w}')
+    expect(r.quieto).toBe('.a{x:y} @keyframes k { from { o:0 } }')
   })
 })
 

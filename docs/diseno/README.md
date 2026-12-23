@@ -23,7 +23,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Biblioteca | Skills y Biblioteca | pantallas/biblioteca.html | 2026-12-21 00:00 |
 | Una entrada de la biblioteca | Skills y Biblioteca | pantallas/biblioteca-entrada.html | 2026-12-21 00:00 |
 | Un catálogo (de muestra) | Skills y Biblioteca | pantallas/biblioteca-catalogo.html | — |
-| Estilos y movimiento (catálogo para elegir) | Skills y Biblioteca | pantallas/catalogo-estilos-movimiento.html | — |
+| Estilos y movimiento (catálogo para elegir) | Skills y Biblioteca | pantallas/catalogo-estilos-movimiento.html | 2026-12-22 21:29 |
 | La Tienda | Tienda | pantallas/tienda.html | 2026-12-21 00:00 |
 | La Tienda vacía | Tienda | pantallas/tienda-vacia.html | 2026-12-21 00:00 |
 | Una app de la Tienda: la tira de capturas, Instalar y Sacar | Tienda | pantallas/tienda-app.html | 2026-12-21 00:00 |
