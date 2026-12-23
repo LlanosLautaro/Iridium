@@ -57,6 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, la consola que aparecía al probar Android (T-328):** ya no se ve; el teléfono emulado se prende escondido del todo.
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 **2026-12-23, los frentes de un proyecto, desde el celular (avance solo, T-320, D-396):** «Ver los frentes», en Pendientes, muestra los mismos que la PC y el camino de cada uno: lo hecho, lo que sigue y qué te espera. Comprobado por otra IA en el Android emulado; app 0.22.1, la miras en Q-561.
 **2026-12-23, las pruebas que fallaban solo todas a la vez (avance solo, T-326 y T-327):** las viejas habían dejado miles de carpetas en la temporal de Windows y las nuevas tardaban en recorrerlas. Ahora cada corrida limpia lo suyo; los 8.615 restos viejos ya se borraron, como elegiste en Q-560. De paso salió un error de Iridium: dos IA que pedían un número a la vez podían recibir un error; ahora la segunda espera.

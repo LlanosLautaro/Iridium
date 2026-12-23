@@ -4,7 +4,7 @@
 **Para:** todos · escritorio (Electron), página, consola (no le toca)
 **Se aplica:** al armar las pruebas de un proyecto, al retomar uno que ya las tiene, y con la novedad del framework.
 **Fuente:** propia, probada en Iridium y en una app de muestra (D-072, S-9)
-**Revisada:** 2026-11-27
+**Revisada:** 2026-12-23
 
 Mientras corren las pruebas, el usuario sigue usando la PC: no aparece ninguna ventana ni consola, no pierde el foco ni oye nada. Las capturas de las pruebas salen igual que antes. Es la receta de Iridium (probada también en una app de muestra que no es Iridium) y se le cuenta al usuario por eso, no por su código.
 
@@ -47,6 +47,8 @@ Electron no tiene un modo sin ventana: la ventana tiene que existir para que la 
    ```
 6. **Lo que trae la ventana al frente** (`focus()`, `maximize()`, `flashFrame()`, `app.focus()`, un aviso de Windows con `Notification`, un sonido): con la variable no se llama. Tampoco lo que corre solo en la app instalada (actualizar, publicar), que en las pruebas no va.
 7. **Lo que no se puede esconder** (abrir el navegador, VS Code, el explorador) no se hace en las pruebas: una variable de las pruebas lo cambia por algo que la prueba puede mirar.
+
+8. **Un programa que tiene que seguir vivo al terminar el comando** (un emulador, un servidor): no con `detached: true`. En Windows eso lo deja sin consola y `windowsHide` no cuenta: si a su vez abre otro programa de consola, Windows le da una nueva, a la vista. Se lanza con PowerShell, que le da una escondida: `Start-Process -FilePath … -ArgumentList … -WindowStyle Hidden`, llamado con `windowsHide: true`.
 
 Si las pruebas no son de Playwright, lo mismo: la variable la prende su herramienta.
 

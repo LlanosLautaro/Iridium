@@ -3,7 +3,7 @@
 // lo que un navegador del tamaño de un teléfono no tiene. Todo vive en `%LOCALAPPDATA%\IridiumEmulador`, fuera del repo.
 // Desde el teléfono, esta PC es 10.0.2.2 y llega como 127.0.0.1: anda con la red falsa, sin abrir nada hacia la Wi-Fi.
 //   node --experimental-strip-types tools/telefono.ts preparar | prender | instalar [apk] | captura <png> | apagar
-import { execFile, execFileSync, spawn } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { cp, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
@@ -138,6 +138,24 @@ export async function preparar(): Promise<void> {
 }
 
 /**
+ * Lanza un programa de consola que sigue vivo al terminar este, sin que se vea. `spawn` con `detached` no sirve: en
+ * Windows lo deja sin consola (y `windowsHide` no cuenta), así que el Android que abre `emulator.exe` pedía una propia,
+ * a la vista y encima de lo que hacía el usuario (T-328). `Start-Process` le da una escondida, que comparten los dos.
+ */
+async function lanzarEscondido(exe: string, args: string[]): Promise<void> {
+  await correr(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      `Start-Process -FilePath $env:IRIDIUM_LANZAR -ArgumentList '${args.join(' ')}' -WindowStyle Hidden`,
+    ],
+    { env: { ...env, IRIDIUM_LANZAR: exe }, windowsHide: true, timeout: 60_000 },
+  )
+}
+
+/**
  * Prende el teléfono y espera a que esté listo; false si ya lo estaba. Arranca siempre de cero (cerca de un minuto; la
  * primera vez, dos): volver de una foto guardada tarda 10 segundos, pero a veces deja trabados los relojes de Android y
  * la app no se instala.
@@ -145,23 +163,19 @@ export async function preparar(): Promise<void> {
 export async function prender(): Promise<boolean> {
   if (await prendido()) return false
   await preparar()
-  spawn(
-    join(sdk, 'emulator', 'emulator.exe'),
-    [
-      ...[
-        '-avd',
-        'iridium',
-        '-port',
-        String(PUERTO),
-        '-no-window',
-        '-no-audio',
-        '-no-boot-anim',
-        '-no-metrics',
-      ],
-      ...['-gpu', 'swiftshader_indirect', '-no-snapshot'],
-    ],
-    { env, detached: true, stdio: 'ignore', windowsHide: true },
-  ).unref()
+  await lanzarEscondido(join(sdk, 'emulator', 'emulator.exe'), [
+    '-avd',
+    'iridium',
+    '-port',
+    String(PUERTO),
+    '-no-window',
+    '-no-audio',
+    '-no-boot-anim',
+    '-no-metrics',
+    '-gpu',
+    'swiftshader_indirect',
+    '-no-snapshot',
+  ])
   const fin = Date.now() + 240_000
   while (!(await prendido())) {
     if (Date.now() > fin) throw new Error('El teléfono no terminó de arrancar en 4 minutos')
