@@ -11,6 +11,7 @@ import { sumarReciente } from '../../compartido/comandos'
 import type { PedidoCierre } from '../../compartido/consolas'
 import {
   CambioEnlace,
+  CLASES_ETIQUETA,
   ESTADOS_ENLACE,
   ProyectoDeEnlace as EsquemaProyectoDeEnlace,
 } from '../../compartido/enlaces'
@@ -2979,6 +2980,16 @@ export function registrarPuente(s: Servicios): Puente {
   })
   ipcMain.handle(CANALES.borrarEnlace, (_, id: unknown) => enlaces.borrar(idEnlace.parse(id)))
   ipcMain.handle(CANALES.avisoMudanzaVisto, () => enlaces.avisoVisto())
+  ipcMain.handle(CANALES.enlacesPorVer, async () =>
+    (await enlaces.porVer()).map((p) => ({ ...p, ruta: join(raizActual, p.carpeta) })),
+  )
+  ipcMain.handle(CANALES.renombrarEtiqueta, (_, clase: unknown, vieja: unknown, escrito: unknown) =>
+    enlaces.renombrarEtiqueta(
+      z.enum(CLASES_ETIQUETA).parse(clase),
+      z.string().min(1).max(60).parse(vieja),
+      z.string().max(60).parse(escrito),
+    ),
+  )
   // La sección Android de la Tienda (T-252): las apps de Android de tus proyectos, archivadas en esta PC. No sale nada
   // a internet: son los APK que cada proyecto dejó en `.iridium/apk/`, los mismos que el celular ve en Apps.
   ipcMain.handle(CANALES.appsAndroidTienda, async () => {

@@ -3,6 +3,7 @@
 // confirmación (R-10). Si el proyecto marca lo que abre, Ejecutar Alfa (frente Abrir, AB-1). En rescate no está: pide decir qué proyecto lo reemplaza (eso, con la IA).
 
 import { rutasDelAvance } from '../../../compartido/avanzando'
+import { textoPorVer } from '../../../compartido/enlaces'
 import { ordenarTarjetas } from '../../../compartido/grilla'
 import { diaDe } from '../../../compartido/notas'
 import type { ListaProyectos, ResultadoFicha, TarjetaProyecto } from '../../../compartido/puente'
@@ -48,6 +49,7 @@ export function MenuTarjeta({
   ponerLista,
   avisar,
   eliminar,
+  porVer,
 }: {
   p: TarjetaProyecto
   en: Punto
@@ -57,6 +59,8 @@ export function MenuTarjeta({
   avisar: (a: AvisoGrilla | null) => void
   /** Abre la confirmación de Eliminar (R-10). */
   eliminar: () => void
+  /** Los enlaces por ver del proyecto (EN-16): lo mismo que el pie de la tarjeta, para el teclado. */
+  porVer?: { n: number; ver: () => void } | undefined
 }) {
   const verFramework = usarEstado((s) => s.verFramework)
   // Frenar el avance (PA-3): con un paso del avance solo trabajando; es el detener de la conversación. Con frentes en
@@ -198,6 +202,12 @@ export function MenuTarjeta({
         >
           <Icono nombre="play" />
           {nombreEjecutar(p)}
+        </button>
+      )}
+      {porVer && !p.archivado && (
+        <button type="button" role="menuitem" onClick={hacer(async () => porVer.ver())}>
+          <Icono nombre="enlace" />
+          {porVer.n === 1 ? 'Ver el enlace por ver' : `Ver los ${textoPorVer(porVer.n)}`}
         </button>
       )}
       {(pasable || conAvisos || novedades.length > 0) && <hr />}

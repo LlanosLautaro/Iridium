@@ -54,13 +54,13 @@
 | Mascotas (`modulos/mascotas/estado.md`) | sección | en operación (con el hito 10; MS-I1 y MS-I2 probadas en Q-508 y Q-511, calidad el 2026-12-19; cerrado el 2026-12-19, 1.15.0; el diseño prolijo, al final de la ruta, T-273) | hecho |
 | Preguntas (`modulos/preguntas/estado.md`) | sección | en operación (con el hito 10; PR-I1 a PR-I8; lo comprobado ya no se muestra, D-356; el evaluador habla en el chat con su burbuja como la de la IA, PR-I9, T-281, mirado en Q-522; citar una pregunta, T-296, mirado en Q-534) | hecho |
 | Agentes (`modulos/agentes/estado.md`) | sección | 2. Definición hecha (D-342): el crítico con lentes, cuándo va cada una y qué se ve; dentro, con un pedido fijo sin el relato de la IA que trabajó (Q-499, D-344); el evaluador saca todo lo que puede (T-271, D-348); la medición, cerrada (`modulos/agentes/medicion.md`): el evaluador rinde y cuesta un quinto de la iteración; sigue como está y las lentes esperan una segunda medición con diez pruebas más (D-354) | en curso |
-| Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
+| Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, los enlaces por ver en cada tarjeta y ordenar las etiquetas (T-317):** la tarjeta de un proyecto dice «3 enlaces por ver» y un clic los abre. En Enlaces, el lápiz al lado de las etiquetas deja renombrar una o juntar dos en todos los enlaces. Llega con la próxima versión.
 **2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión. Para que un plugin también guarde cambios en el proyecto, como mover un nodo de una pizarra, elige en Q-552.
 **2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
-**2026-12-22, grabar ideas habladas (T-298):** se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas
@@ -139,5 +139,5 @@
   C) No, los plugins siguen sin escribir — no lo construyo; en una pizarra comentas con F8 y la IA mueve los nodos por ti
 
 ## Próximo paso
-Mostrar en la tarjeta de cada proyecto cuántos enlaces por ver tiene, y poder renombrar o juntar etiquetas (T-317, frente Enlaces, va sola).
-**Leer antes:** `modulos/enlaces/estado.md` › Ruta y Próximo paso; `modulos/enlaces/definicion.md` › Should; `trabajo.md` › T-317.
+Ver por qué no se puede abrir un chat nuevo desde el celular y arreglarlo (T-320, frente Android, va sola). Después, T-319 (F8 sin captura en apps Tauri), que falta medir. Con tus respuestas a Q-549, Q-550, Q-551 y Q-552 se construye lo que elijas.
+**Leer antes:** `modulos/android/estado.md` › Ruta; `trabajo.md` › T-320 y su nota `ideas/T-320.md`.

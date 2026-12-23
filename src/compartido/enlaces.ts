@@ -77,9 +77,15 @@ export const Enlace = z.object({
 })
 export type Enlace = z.infer<typeof Enlace>
 
+/** Un tipo («App») o un tema («diseño»). */
+export const CLASES_ETIQUETA = ['tipo', 'tema'] as const
+export type ClaseEtiqueta = (typeof CLASES_ETIQUETA)[number]
+
 export interface Vocabulario {
   tipos: string[]
   temas: string[]
+  /** Las que el usuario renombró o juntó (EN-15): la de antes, sin mayúsculas ni tildes → la de ahora. */
+  antes?: Record<ClaseEtiqueta, Record<string, string>>
 }
 
 export interface MudanzaEnlaces {
@@ -106,6 +112,15 @@ export interface ArchivoEnlaces {
 export interface ProyectoElegible {
   carpeta: string
   nombre: string
+}
+
+/** Los enlaces por ver de un proyecto, para su tarjeta (EN-16). */
+export interface PorVerDeProyecto {
+  /** La ruta entera, como la de la tarjeta. */
+  ruta: string
+  /** Como la nombra Enlaces, para filtrar por él. */
+  carpeta: string
+  n: number
 }
 
 /** Lo que la sección recibe: todo junto, se filtra en la ventana (son pocos miles a lo sumo). */
@@ -352,6 +367,37 @@ export function etiquetasDe(enlaces: readonly Enlace[], v: Vocabulario): Vocabul
     temas: [...temas].sort(orden),
   }
 }
+
+/** Cuántos enlaces tiene cada etiqueta de una clase, también los del historial (EN-15). */
+export function usosDeEtiquetas(enlaces: readonly Enlace[], clase: ClaseEtiqueta): Map<string, number> {
+  const r = new Map<string, number>()
+  for (const e of enlaces)
+    for (const t of clase === 'tipo' ? (e.tipo ? [e.tipo] : []) : new Set(e.temas))
+      r.set(t, (r.get(t) ?? 0) + 1)
+  return r
+}
+
+/**
+ * Cómo queda una etiqueta con el nombre escrito (EN-15): si ya hay otra que se llama así (sin mirar mayúsculas ni
+ * tildes), se junta con ella; null si no cambia nada. Los temas van en minúscula, como al escribir uno nuevo.
+ */
+export function destinoDeEtiqueta(
+  escrito: string,
+  clase: ClaseEtiqueta,
+  vieja: string,
+  hay: readonly string[],
+): { nombre: string; junta: boolean } | null {
+  const t = escrito.replace(/\s+/g, ' ').trim().slice(0, 60).trim()
+  if (!t || t === vieja) return null
+  const otras = hay.filter((x) => x !== vieja)
+  const otra = otras.find((x) => x === t) ?? otras.find((x) => plano(x) === plano(t))
+  if (otra) return { nombre: otra, junta: true }
+  const nombre = clase === 'tema' ? t.toLowerCase() : t
+  return nombre === vieja ? null : { nombre, junta: false }
+}
+
+/** «3 enlaces por ver» (EN-16). */
+export const textoPorVer = (n: number) => `${n} ${n === 1 ? 'enlace' : 'enlaces'} por ver`
 
 /** Le falta el resumen (EN-7): sin contar los del historial ni los que la IA ya dijo que no pudo leer. */
 export const sinResumen = (e: Pick<Enlace, 'estado' | 'resumen' | 'noLeido'>): boolean =>

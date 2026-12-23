@@ -103,6 +103,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-22, grabar ideas habladas (T-298):** (movido de `estado.md` el 2026-12-23) se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
+
 **2026-12-22, ninguna app instalada queda vieja sin avisar (T-302, D-386):** (movido de `estado.md` el 2026-12-23) una de tus apps fallaba siempre al armarse aparte y su versión nueva esperaba a que la IA terminara. Encontré qué le faltaba y ya se arma; para que quede, su proyecto tiene que ponerse al día (Q-548). Si la actualización de una app espera algo, su tarjeta lo dice.
 
 **2026-12-22, las imágenes se abren en grande (R-220):** (movido de `estado.md` el 2026-12-22) un clic en una imagen de un documento la agranda, en Docs, el chat y la Bandeja. Y para pasar entre las maquetas de una pregunta hay una franja alta a cada lado (R-221), igual que en la Tienda. Llega con la próxima versión.

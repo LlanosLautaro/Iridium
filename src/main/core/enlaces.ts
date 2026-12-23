@@ -5,10 +5,13 @@ import {
   type ArchivoEnlaces,
   type CambioEnlace,
   type CampoDeUsuario,
+  type ClaseEtiqueta,
   claveDe,
+  destinoDeEtiqueta,
   Enlace,
   type EstadoEnlace,
   enHistorial,
+  etiquetasDe,
   LARGO_NOTA,
   LARGO_RESUMEN,
   MAX_TEMAS,
@@ -21,6 +24,8 @@ import {
   sinResumen,
   TIPOS_DE_PARTIDA,
   tituloDe,
+  usosDeEtiquetas,
+  type Vocabulario,
 } from '../../compartido/enlaces'
 
 export const mudanzaVacia = (): MudanzaEnlaces => ({
@@ -54,6 +59,19 @@ export type Lectura =
 const lista = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : []
 
+/** Las etiquetas de antes (EN-15) de un archivo; undefined si no hay. */
+function leerAntes(v: unknown): Vocabulario['antes'] {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>
+  const de = (x: unknown) =>
+    Object.fromEntries(
+      Object.entries(x && typeof x === 'object' ? x : {}).filter(
+        (p): p is [string, string] => typeof p[1] === 'string' && p[1].trim() !== '',
+      ),
+    )
+  const r = { tipo: de(o.tipo), tema: de(o.tema) }
+  return Object.keys(r.tipo).length + Object.keys(r.tema).length ? r : undefined
+}
+
 /**
  * Lee `enlaces.json` con tolerancia (diseño técnico › Datos): un enlace roto se salta (y se cuenta) sin perder los
  * demás; un archivo que no es JSON, o no tiene la forma, es `roto` y no se pisa.
@@ -72,6 +90,7 @@ export function leerEnlaces(texto: string): Lectura {
   const voc = (o.vocabulario ?? {}) as Record<string, unknown>
   const mud = (o.mudanza ?? {}) as Record<string, unknown>
   const cuentas = (mud.cuentas ?? {}) as Record<string, unknown>
+  const antes = leerAntes(voc.antes)
   const etiquetas: Record<string, string> = {}
   if (mud.etiquetas && typeof mud.etiquetas === 'object')
     for (const [k, v] of Object.entries(mud.etiquetas)) if (typeof v === 'string') etiquetas[k] = v
@@ -80,6 +99,7 @@ export function leerEnlaces(texto: string): Lectura {
     vocabulario: {
       tipos: lista(voc.tipos).length ? lista(voc.tipos) : base.vocabulario.tipos,
       temas: lista(voc.temas),
+      ...(antes ? { antes } : {}),
     },
     mudanza: {
       plugin: typeof mud.plugin === 'string' ? mud.plugin : null,
@@ -222,12 +242,83 @@ export function cambiar(a: ArchivoEnlaces, id: string, c: CambioEnlace, ahora: n
   if (temas) n.temas = temas
   if (c.proyectos) n.proyectos = c.proyectos
   if (c.nota !== undefined) n.nota = c.nota
-  // Un tema o un tipo nuevo se suma al vocabulario común.
-  const voc = { ...a.vocabulario }
-  if (n.tipo && !voc.tipos.includes(n.tipo)) voc.tipos = [...voc.tipos, n.tipo]
-  const nuevos = n.temas.filter((t) => !voc.temas.includes(t))
-  if (nuevos.length) voc.temas = [...voc.temas, ...nuevos]
-  return { ...reemplazar(a, n), vocabulario: voc }
+  // Una que se había renombrado o juntado y el usuario vuelve a escribir es suya otra vez (EN-15).
+  const suyas = {
+    tipo: n.tipo && n.tipo !== e.tipo ? [n.tipo] : [],
+    tema: n.temas.filter((t) => !e.temas.includes(t)),
+  }
+  return { ...reemplazar(a, n), vocabulario: conEtiquetasDe(sinAntes(a.vocabulario, suyas), n) }
+}
+
+/** Un tema o un tipo nuevo se suma al vocabulario común. */
+function conEtiquetasDe(v: Vocabulario, e: Pick<Enlace, 'tipo' | 'temas'>): Vocabulario {
+  const nuevos = e.temas.filter((t) => !v.temas.includes(t))
+  return {
+    ...v,
+    tipos: e.tipo && !v.tipos.includes(e.tipo) ? [...v.tipos, e.tipo] : v.tipos,
+    temas: nuevos.length ? [...v.temas, ...nuevos] : v.temas,
+  }
+}
+
+/** Olvida que esas etiquetas pasaron a llamarse de otra forma. */
+function sinAntes(v: Vocabulario, cuales: Record<ClaseEtiqueta, readonly string[]>): Vocabulario {
+  if (!v.antes) return v
+  const de = (c: ClaseEtiqueta) => {
+    const fuera = new Set(cuales[c].map(plano))
+    return Object.fromEntries(Object.entries(v.antes?.[c] ?? {}).filter(([k]) => !fuera.has(k)))
+  }
+  return { ...v, antes: { tipo: de('tipo'), tema: de('tema') } }
+}
+
+/** Los enlaces de una etiqueta con su nombre nuevo, sin repetirla. `cambio` avanza: así le gana a la otra PC. */
+const conOtroNombre = (e: Enlace, clase: ClaseEtiqueta, nombre: (t: string) => string): Enlace => {
+  if (clase === 'tipo') return e.tipo && nombre(e.tipo) !== e.tipo ? { ...e, tipo: nombre(e.tipo) } : e
+  if (e.temas.every((t) => nombre(t) === t)) return e
+  return { ...e, temas: [...new Set(e.temas.map(nombre))] }
+}
+
+/**
+ * Renombra una etiqueta en todos los enlaces, también los del historial, o la junta con otra si ya hay una que se llama
+ * así (EN-15). No marca nada como del usuario: la IA puede seguir proponiendo, pero la de antes ya no vuelve. null si no
+ * cambia nada o esa etiqueta ya no está.
+ */
+export function renombrarEtiqueta(
+  a: ArchivoEnlaces,
+  clase: ClaseEtiqueta,
+  vieja: string,
+  escrito: string,
+  ahora: number,
+): { archivo: ArchivoEnlaces; nombre: string; junta: boolean; enlaces: number } | null {
+  const lista = clase === 'tipo' ? 'tipos' : 'temas'
+  const hay = etiquetasDe(a.enlaces, a.vocabulario)[lista]
+  if (!hay.includes(vieja)) return null
+  const d = destinoDeEtiqueta(escrito, clase, vieja, hay)
+  if (!d) return null
+  const f = fechaDe(ahora)
+  const nombre = (t: string) => (t === vieja ? d.nombre : t)
+  const enlaces = a.enlaces.map((e) => {
+    const n = conOtroNombre(e, clase, nombre)
+    return n === e ? e : { ...n, cambio: f }
+  })
+  const antes = { tipo: { ...a.vocabulario.antes?.tipo }, tema: { ...a.vocabulario.antes?.tema } }
+  for (const [k, v] of Object.entries(antes[clase])) if (v === vieja) antes[clase][k] = d.nombre
+  antes[clase][plano(vieja)] = d.nombre
+  // La que queda no pasa a ninguna otra (volver a ponerle el nombre de antes, o solo una tilde).
+  delete antes[clase][plano(d.nombre)]
+  return {
+    archivo: {
+      ...a,
+      enlaces,
+      vocabulario: {
+        ...a.vocabulario,
+        [lista]: [...new Set(a.vocabulario[lista].map(nombre))],
+        antes,
+      },
+    },
+    nombre: d.nombre,
+    junta: d.junta,
+    enlaces: usosDeEtiquetas(a.enlaces, clase).get(vieja) ?? 0,
+  }
 }
 
 /** Solo el título del sitio, si nadie lo cambió a mano (EN-10, paso 3). */
@@ -353,11 +444,24 @@ export function juntar(
     const l = porId.get(d.id)
     if (!l || d.cambio > l.cambio) porId.set(d.id, d)
   }
+  // Una etiqueta que acá se renombró o se juntó no vuelve con lo de la otra PC, y al revés (EN-15).
+  const antesDe = (c: ClaseEtiqueta, l: 'tipos' | 'temas') => {
+    const propias = new Set(local.vocabulario[l].map(plano))
+    const deDisco = Object.entries(disco.vocabulario.antes?.[c] ?? {}).filter(([k]) => !propias.has(k))
+    return { ...Object.fromEntries(deDisco), ...local.vocabulario.antes?.[c] }
+  }
+  const antes = { tipo: antesDe('tipo', 'tipos'), tema: antesDe('tema', 'temas') }
+  const hayAntes = Object.keys(antes.tipo).length + Object.keys(antes.tema).length > 0
+  const deAhora = (c: ClaseEtiqueta) => (t: string) => antes[c][plano(t)] ?? t
+  const sumar = (c: ClaseEtiqueta, l: 'tipos' | 'temas') => [
+    ...new Set([...local.vocabulario[l], ...disco.vocabulario[l]].map(deAhora(c))),
+  ]
   return {
     version: 1,
     vocabulario: {
-      tipos: [...new Set([...local.vocabulario.tipos, ...disco.vocabulario.tipos])],
-      temas: [...new Set([...local.vocabulario.temas, ...disco.vocabulario.temas])],
+      tipos: sumar('tipo', 'tipos'),
+      temas: sumar('tema', 'temas'),
+      ...(hayAntes ? { antes } : {}),
     },
     mudanza: {
       plugin: local.mudanza.plugin ?? disco.mudanza.plugin,
@@ -366,7 +470,9 @@ export function juntar(
       etiquetas: { ...disco.mudanza.etiquetas, ...local.mudanza.etiquetas },
       cuentas: local.mudanza.plugin ? local.mudanza.cuentas : disco.mudanza.cuentas,
     },
-    enlaces: [...porId.values()].sort((a, b) => b.anotado.localeCompare(a.anotado)),
+    enlaces: [...porId.values()]
+      .map((e) => conOtroNombre(conOtroNombre(e, 'tipo', deAhora('tipo')), 'tema', deAhora('tema')))
+      .sort((a, b) => b.anotado.localeCompare(a.anotado)),
   }
 }
 
@@ -456,10 +562,14 @@ export interface FichaIa {
   noLeido?: string | undefined
 }
 
-/** La etiqueta que ya existe con ese nombre (sin mirar mayúsculas ni tildes), o la nueva tal cual. */
-const conocida = (t: string, hay: readonly string[]) => {
+/**
+ * La etiqueta que ya existe con ese nombre (sin mirar mayúsculas ni tildes), la de ahora si se renombró o se juntó
+ * (EN-15), o la nueva tal cual.
+ */
+const conocida = (t: string, v: Vocabulario, clase: ClaseEtiqueta) => {
   const n = enUnaLinea(t).slice(0, 60)
-  return hay.find((x) => plano(x) === plano(n)) ?? n
+  const hay = clase === 'tipo' ? v.tipos : v.temas
+  return hay.find((x) => plano(x) === plano(n)) ?? v.antes?.[clase][plano(n)] ?? n
 }
 
 /**
@@ -498,11 +608,11 @@ export function aplicarFicha(
     }
   }
   if (f.tipo?.trim() && libre('tipo', 'el tipo')) {
-    n.tipo = conocida(f.tipo, a.vocabulario.tipos)
+    n.tipo = conocida(f.tipo, a.vocabulario, 'tipo')
     puesto.push('el tipo')
   }
   const temas = [
-    ...new Set((f.temas ?? []).filter((t) => t.trim()).map((t) => conocida(t, a.vocabulario.temas))),
+    ...new Set((f.temas ?? []).filter((t) => t.trim()).map((t) => conocida(t, a.vocabulario, 'tema'))),
   ]
   if (temas.length && libre('temas', 'los temas')) {
     n.temas = temas.slice(0, MAX_TEMAS)
@@ -526,9 +636,5 @@ export function aplicarFicha(
   }
   if (!puesto.length) return { archivo: a, puesto, no }
   n.cambio = fechaDe(ahora)
-  const voc = { ...a.vocabulario }
-  if (n.tipo && !voc.tipos.includes(n.tipo)) voc.tipos = [...voc.tipos, n.tipo]
-  const nuevos = n.temas.filter((t) => !voc.temas.includes(t))
-  if (nuevos.length) voc.temas = [...voc.temas, ...nuevos]
-  return { archivo: { ...reemplazar(a, n), vocabulario: voc }, puesto, no }
+  return { archivo: { ...reemplazar(a, n), vocabulario: conEtiquetasDe(a.vocabulario, n) }, puesto, no }
 }

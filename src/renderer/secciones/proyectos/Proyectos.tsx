@@ -4,6 +4,7 @@
 // menú del clic derecho (R-7).
 import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { avanceDe, copiasTrabajandoDe } from '../../../compartido/avanzando'
+import type { PorVerDeProyecto } from '../../../compartido/enlaces'
 import type { CandidatoEnjambre, ListaProyectos, TarjetaProyecto } from '../../../compartido/puente'
 import { fichaDe, usarEstado } from '../../estado'
 import { CartelDemo } from '../../marco/demo/CartelDemo'
@@ -47,6 +48,30 @@ function useAvanceDisponible(cambio: unknown): ReadonlyMap<string, CandidatoEnja
       vigente = false
       clearTimeout(t)
       clearInterval(cada)
+    }
+  }, [cambio])
+  return mapa
+}
+
+/** Los enlaces por ver de cada proyecto (EN-16): al abrir la grilla, si cambia la lista y si cambian los enlaces. */
+function useEnlacesPorVer(cambio: unknown): ReadonlyMap<string, PorVerDeProyecto> {
+  const [mapa, setMapa] = useState<ReadonlyMap<string, PorVerDeProyecto>>(new Map())
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `cambio` solo dispara otra mirada
+  useEffect(() => {
+    let vigente = true
+    let pedido = 0
+    const mirar = () => {
+      const este = ++pedido
+      window.iridium.enlacesPorVer().then(
+        (ps) => vigente && este === pedido && setMapa(new Map(ps.map((p) => [claveRuta(p.ruta), p]))),
+        () => {},
+      )
+    }
+    mirar()
+    const quitar = window.iridium.alCambiarEnlaces(mirar)
+    return () => {
+      vigente = false
+      quitar()
     }
   }, [cambio])
   return mapa
@@ -181,6 +206,19 @@ export function Proyectos() {
       )}|${lista === null ? '' : JSON.stringify(proyectos.map((p) => [p.preguntas, p.hito?.frente?.paso]))}`,
   )
 
+  const enlacesPorVer = useEnlacesPorVer(proyectos.map((p) => p.ruta).join('|'))
+  const cambiarEnlaces = usarEstado((s) => s.cambiarEnlaces)
+  const irA = usarEstado((s) => s.irA)
+  const porVerDe = (ruta: string) => {
+    const e = enlacesPorVer.get(claveRuta(ruta))
+    if (!e) return undefined
+    const ver = () => {
+      cambiarEnlaces({ filtro: 'por-ver', busqueda: '', etiqueta: '', proyecto: e.carpeta, abrir: null })
+      irA('enlaces')
+    }
+    return { n: e.n, ver }
+  }
+
   let contenido: ReactNode
   if (lista === null) contenido = <Siluetas />
   else if (lista.tipo === 'error') {
@@ -243,6 +281,7 @@ export function Proyectos() {
             ficha={fichaDe(fichas, p.ruta)}
             copias={copiasTrabajandoDe(fichas, p.ruta)}
             avance={disponible.get(claveRuta(p.ruta))}
+            porVer={porVerDe(p.ruta)}
             abrir={() => abrirProyecto(p.ruta)}
             abrirAtras={() => abrirEnPestana(p.ruta)}
             verAvisos={() => verFramework(p.ruta)}
@@ -355,6 +394,7 @@ export function Proyectos() {
             ponerLista={ponerLista}
             avisar={setAviso}
             eliminar={() => setEliminando(menu.p)}
+            porVer={porVerDe(menu.p.ruta)}
           />
         )}
         {eliminando && (

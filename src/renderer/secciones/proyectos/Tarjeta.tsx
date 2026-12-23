@@ -10,6 +10,7 @@ import type { MouseEvent } from 'react'
 import { avanceDe, textoAvances, trabajoEn } from '../../../compartido/avanzando'
 import { marcaDeBandeja, TEXTO_MARCA, textoDeCuenta } from '../../../compartido/cuentas'
 import { textoFrente } from '../../../compartido/en-que'
+import { textoPorVer } from '../../../compartido/enlaces'
 import { diaCorto } from '../../../compartido/fechas'
 import type {
   ActualizacionProyecto,
@@ -82,6 +83,8 @@ interface Props {
   menu?: (e: MouseEvent<HTMLElement>) => void
   /** Lo que el avance solo tiene para tomar en el proyecto (R-196): con algo, el robot. */
   avance?: readonly CandidatoEnjambre[] | undefined
+  /** Los enlaces por ver del proyecto en Enlaces (EN-16), si tiene, y cómo verlos. */
+  porVer?: { n: number; ver: () => void } | undefined
 }
 
 const PALABRA_SESION = {
@@ -190,7 +193,17 @@ export function SenalVarias({ n, detalle }: { n: number; detalle?: readonly stri
   )
 }
 
-export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, menu, avance }: Props) {
+export function Tarjeta({
+  p,
+  ficha,
+  copias = [],
+  abrir,
+  abrirAtras,
+  verAvisos,
+  menu,
+  avance,
+  porVer,
+}: Props) {
   // La ruedita no hace el desplazamiento automático de Windows sobre la tarjeta: la abre atrás.
   const ruedita = {
     onMouseDown: (e: MouseEvent<HTMLElement>) => {
@@ -241,6 +254,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
   const novedades = p.archivado ? null : textoNovedades(p.framework)
   const listaNovedades = p.framework !== null && p.framework !== 'viejo' ? (p.framework.novedades ?? []) : []
   const enQue = textoFrente(p.hito)
+  const enlaces = porVer && !p.archivado ? textoPorVer(porVer.n) : null
   // Al pie, solo el frente en curso: el hito y el Próximo paso no van en la tarjeta (R-83, R-84); se leen en el
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
@@ -282,6 +296,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
     robot && (robot.ahora ? 'la IA puede avanzar sola' : 'la IA tiene para avanzar sola, cuando se pueda'),
     avisos,
     novedades,
+    enlaces,
     soloAvance
       ? t.avances.length === 1
         ? `avanzando sola: ${t.avances[0]}`
@@ -307,9 +322,12 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
       data-ruta={p.ruta}
       // Los avisos del pie llevan a su lista (T-48); el resto de la tarjeta abre el proyecto. Con el teclado, la
       // lista está en el menú de la tarjeta.
-      onClick={(e) =>
-        (e.target as Element).closest('.avisos-t, .novedades-t') && verAvisos ? verAvisos() : abrir()
-      }
+      onClick={(e) => {
+        const en = e.target as Element
+        if (verAvisos && en.closest('.avisos-t, .novedades-t')) verAvisos()
+        else if (porVer && en.closest('.enlaces-t')) porVer.ver()
+        else abrir()
+      }}
       onContextMenu={menu}
       {...ruedita}
     >
@@ -377,7 +395,7 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
         </span>
       </div>
       <p className="desc">{p.descripcion}</p>
-      {(frente || conSenales || conAvisos || novedades) && (
+      {(frente || conSenales || conAvisos || novedades || enlaces) && (
         <div className="pie-t">
           {frente && (
             <span className="linea en-que" title={frente}>
@@ -402,6 +420,11 @@ export function Tarjeta({ p, ficha, copias = [], abrir, abrirAtras, verAvisos, m
                 .join('\n')}\n\nToca para verlas en Skills › Framework`}
             >
               {novedades}
+            </span>
+          )}
+          {enlaces && (
+            <span className="linea enlaces-t" title="Toca para verlos en Enlaces">
+              {enlaces}
             </span>
           )}
           {conSenales && (

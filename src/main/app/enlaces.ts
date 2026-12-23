@@ -10,6 +10,7 @@ import { z } from 'zod'
 import {
   type ArchivoEnlaces,
   type CambioEnlace,
+  type ClaseEtiqueta,
   direccionesDe,
   type EstadoEnlace,
   enHistorial,
@@ -89,6 +90,7 @@ export class Enlaces {
   private fechaDisco = 0
   private borrados = new Set<string>()
   private cargando: Promise<void> | null = null
+  private mudando: Promise<void> | null = null
   /** Lo último copiado que se miró (D-365: solo mientras la sección lo pide). */
   private ultimoCopiado: string | null = null
 
@@ -98,14 +100,24 @@ export class Enlaces {
     return this.d.ahora?.() ?? Date.now()
   }
 
-  /** Carga la primera vez y, después, vuelve a leer si otro cambió el archivo. */
-  private async asegurar(): Promise<ArchivoEnlaces> {
-    if (!this.a) {
+  /** Carga la primera vez (o si antes no estaba la carpeta) y, después, vuelve a leer si otro cambió el archivo. */
+  private async leido(): Promise<ArchivoEnlaces> {
+    if (!this.a || (!this.ruta && !this.a.enlaces.length)) {
       this.cargando ??= this.cargar().finally(() => {
         this.cargando = null
       })
       await this.cargando
     } else await this.mirarDisco()
+    return this.a ?? reglas.archivoVacio()
+  }
+
+  /** Lo leído y con la mudanza hecha (EN-13), que corre una vez: al abrir Enlaces o Ideas, no al arrancar. */
+  private async asegurar(): Promise<ArchivoEnlaces> {
+    await this.leido()
+    if (this.ruta) {
+      this.mudando ??= this.mudar().then(() => this.mudarDeIdeas())
+      await this.mudando
+    }
     return this.a ?? reglas.archivoVacio()
   }
 
@@ -117,6 +129,7 @@ export class Enlaces {
       return
     }
     this.ruta = join(carpeta, ARCHIVO_ENLACES)
+    this.error = null
     let texto: string | null = null
     try {
       texto = await readFile(this.ruta, 'utf8')
@@ -144,8 +157,6 @@ export class Enlaces {
         this.programar()
       }
     }
-    await this.mudar()
-    await this.mudarDeIdeas()
   }
 
   /** La mudanza del plugin (EN-13), una sola vez. */
@@ -266,6 +277,37 @@ export class Enlaces {
     const e = reglas.emparejar(this.a ?? reglas.archivoVacio(), proyectos)
     if (e.cambio) this.cambio(e.archivo)
     return { actual: this.a ?? e.archivo, proyectos }
+  }
+
+  /**
+   * Cuántos por ver tiene cada proyecto, para su tarjeta (EN-16). Solo lee: ni muda ni guarda, porque se pide al abrir
+   * Iridium.
+   */
+  async porVer(): Promise<{ carpeta: string; n: number }[]> {
+    const proyectos = await this.d.proyectos().catch(() => [] as ProyectoParaEnlaces[])
+    const { archivo } = reglas.emparejar(await this.leido(), proyectos)
+    const cuentas = new Map(proyectos.map((p) => [p.carpeta, 0]))
+    for (const e of archivo.enlaces) {
+      if (e.estado !== 'por-ver') continue
+      for (const c of new Set(e.proyectos.map((p) => p.carpeta))) {
+        const n = cuentas.get(c)
+        if (n !== undefined) cuentas.set(c, n + 1)
+      }
+    }
+    return [...cuentas].filter(([, n]) => n > 0).map(([carpeta, n]) => ({ carpeta, n }))
+  }
+
+  /** Renombra una etiqueta en todos los enlaces, o la junta con otra (EN-15); null si no cambió nada. */
+  async renombrarEtiqueta(
+    clase: ClaseEtiqueta,
+    vieja: string,
+    escrito: string,
+  ): Promise<{ nombre: string; junta: boolean; enlaces: number } | null> {
+    const r = reglas.renombrarEtiqueta(await this.asegurar(), clase, vieja, escrito, this.ahora())
+    if (!r) return null
+    const { archivo, ...hecho } = r
+    this.cambio(archivo)
+    return hecho
   }
 
   /** Los enlaces que ve Ideas (EN-8): los de ese proyecto o, con null, los que no tienen proyecto. */

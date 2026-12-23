@@ -51,6 +51,7 @@ import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { ChatGeneral } from '../inicio/ChatGeneral'
 import { AvisoVuelve, elDia } from './AvisoVuelve'
+import { OrdenarEtiquetas } from './OrdenarEtiquetas'
 
 // ───────── El sonido al anotar (EN-1, EN-2) ─────────
 
@@ -212,6 +213,7 @@ function ListaDeEnlaces() {
   const [resaltada, setResaltada] = useState<string | null>(null)
   const [vuelve, setVuelve] = useState<Enlace | null>(null)
   const [borrando, setBorrando] = useState<Enlace | null>(null)
+  const [ordenando, setOrdenando] = useState(false)
   const [campo, setCampo] = useState(vista.busqueda)
   // Los que cambiaron de estado mientras se miraba este filtro: siguen a la vista hasta cambiar de filtro (EN-5).
   const [quedan, setQuedan] = useState<Set<string>>(() => new Set())
@@ -495,6 +497,15 @@ function ListaDeEnlaces() {
                   </optgroup>
                 )}
               </select>
+              <button
+                type="button"
+                className="boton solo-icono"
+                title="Ordenar las etiquetas: renombrar o juntar"
+                aria-label="Ordenar las etiquetas"
+                onClick={() => setOrdenando(true)}
+              >
+                <Icono nombre="editar" />
+              </button>
             </>
           )}
         </div>
@@ -610,6 +621,16 @@ function ListaDeEnlaces() {
           </p>
         )}
       </div>
+      {ordenando && lista && (
+        <OrdenarEtiquetas
+          lista={lista}
+          cerrar={() => setOrdenando(false)}
+          listo={(clase, vieja, nombre) => {
+            if (vista.etiqueta === `${clase}:${vieja}`) cambiarVista({ etiqueta: `${clase}:${nombre}` })
+            leer()
+          }}
+        />
+      )}
       {borrando && (
         <CuadroBorrar
           e={borrando}

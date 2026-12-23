@@ -278,6 +278,9 @@ const api: ApiIridium = {
   abrirEnlaceGuardado: (id) => ipcRenderer.invoke(CANALES.abrirEnlaceGuardado, id),
   borrarEnlace: (id) => ipcRenderer.invoke(CANALES.borrarEnlace, id),
   avisoMudanzaVisto: () => ipcRenderer.invoke(CANALES.avisoMudanzaVisto),
+  enlacesPorVer: () => ipcRenderer.invoke(CANALES.enlacesPorVer),
+  renombrarEtiqueta: (clase, vieja, escrito) =>
+    ipcRenderer.invoke(CANALES.renombrarEtiqueta, clase, vieja, escrito),
   alCambiarEnlaces: (f) => escuchar<null>(CANALES.enlacesCambio, () => f()),
   verDondeSePublica: (id) => ipcRenderer.invoke(CANALES.verDondeSePublica, id),
   estadoProyecto: (ruta, estado) => ipcRenderer.invoke(CANALES.estadoProyecto, ruta, estado),

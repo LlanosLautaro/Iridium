@@ -31,7 +31,8 @@
 | Evento `enlaces-cambio` (la lista o un enlace cambió, por la IA, por otra PC o por la captura) | La sección y «Para revisar» de Ideas, que se redibujan cuando no se está escribiendo (D-126) |
 | `porVerDe(proyecto)` y `anotar(url, proyecto)` | Ideas de un proyecto y del inicio (EN-8) |
 | `enlaces_buscar`, `enlace_ficha`, `enlace_marcar` del conector | La IA del inicio y la de cada proyecto |
-| `cuentaPorVer(proyecto)` | La tarjeta del proyecto (Should: «3 enlaces por ver») |
+| `enlacesPorVer()` | Las tarjetas de Proyectos (EN-16): los que tienen alguno por ver y cuántos. Solo lee: no muda ni guarda, porque se pide al abrir Iridium |
+| `renombrarEtiqueta(clase, vieja, escrito)` | Ordenar las etiquetas (EN-15) |
 
 ### Para plugins
 - No es un plugin: es una sección de Iridium. El plugin «Enlaces» se apaga y se borra del repo cuando la mudanza está hecha y probada (› La mudanza).
@@ -81,6 +82,7 @@
 - **La clave** no se guarda: sale de `url` al leer. Dos direcciones son el mismo enlace si solo cambian `http`/`https`, `www.`, la mayúscula del dominio, la barra del final, el `#` vacío o los parámetros de seguimiento (`utm_…`, `fbclid`, `gclid`, `ref`, `si`): es más que la clave del plugin, que no sacaba `www.` ni `utm_` (EN-2).
 - **`deUsuario`:** los campos que tocó el usuario (`resumen`, `tipo`, `temas`, `proyectos`, `nota`). La IA no los cambia nunca; si propone otro, se descarta en silencio (definición › Resumir).
 - **`propuesto`:** el proyecto que la IA propuso una vez, como el `sugerido` del plugin: se pone solo si el enlace no tiene ninguno; si el usuario lo saca, no vuelve; si la IA propone otro, sí.
+- **`vocabulario.antes`:** las etiquetas renombradas o juntadas (la de antes → la de ahora), por tipo y tema. Con eso la IA, u otra PC que guardó antes, no trae de vuelta la vieja; si el usuario la escribe otra vez, se olvida (EN-15).
 - **`noLeido`:** «No se pudo leer: <por qué>» cuando la IA no pudo (pide cuenta, no existe): se muestra en lugar del resumen (EN-12).
 - **Tamaño:** unos 600 bytes por enlace con su resumen: 5000 enlaces son 3 MB, que se leen en menos de 100 ms y se buscan en memoria en unos pocos ms. No hace falta base de datos ni índice aparte; si algún día pasa de 20 000, se parte por año.
 - **Leer con tolerancia:** un enlace roto se salta y se registra (no se pierden los demás); un archivo que no es JSON no se pisa: se renombra a `enlaces.roto-AAAA-MM-DD.json`, la sección lo dice en un Recuadro de error y empieza vacía, y la mudanza no corre otra vez.

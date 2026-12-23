@@ -1,9 +1,9 @@
 # Estado del módulo: Enlaces
 
 **Tipo:** sección (los enlaces que juntás, para todos los proyectos)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (lo copiado se lee solo con la sección en pantalla, D-365; lo de afuera es dato, no instrucciones)
-**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts`
+**Toca:** `src/main/core/enlaces.ts` · `src/main/core/enlaces-mudanza.ts` · `src/main/app/enlaces.ts` · `src/main/app/enlaces-de-ideas.ts` · `src/main/infra/portapapeles.ts` · `src/compartido/enlaces.ts` · `src/renderer/secciones/enlaces/` · `src/renderer/secciones/proyecto/ParaRevisar.tsx` · `src/renderer/estilos/enlaces.css` · `tests/enlaces.test.ts` · `tests/e2e/en1-enlaces.spec.ts` · `tests/e2e/en2-enlaces.spec.ts` · `tests/e2e/en3-ideas.spec.ts` · `tests/e2e/en4-etiquetas.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | hecho (2026-12-22: va con la versión 1.17.0 de Iridium, que se pone al día sola) | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, EN-I4: los por ver en la tarjeta y ordenar las etiquetas** (T-317): la tarjeta de cada proyecto dice «3 enlaces por ver» y un clic los abre en Enlaces. Al lado del selector de etiquetas, un lápiz abre **Ordenar las etiquetas**, para renombrar una o juntar dos en todos los enlaces; la IA no trae de vuelta la vieja. Comprobada por el evaluador (`evidencia/EN-I4.md`). No queda nada por hacer en el frente.
 **2026-12-22, el frente cerrado** (T-297, 1.17.0): el repaso de calidad encontró y arregló varias cosas chicas: escribirle una nota a uno descartado lo pasaba a «hoy» en el historial, un filtro podía dejar la lista vacía sin que se viera por qué, y un repetido no aparecía si había algo buscado. También llegaron dos partes de la UX que faltaban: tocar otro enlace dentro de un resumen y **Resumir de nuevo**. Quedan para después los enlaces por ver en la tarjeta y renombrar etiquetas (T-317).
 **2026-12-22, el plugin viejo, borrado** (T-297): antes comparé los 184 enlaces del plugin con los de la sección: están todos, con sus resúmenes. Se fueron el plugin, sus datos y su herramienta; quedó una copia en `Documentos\Respaldos de Iridium`. La construcción está terminada; sigue la calidad, sola.
 **2026-12-22, EN-I3: Ideas y Enlaces, un solo lugar** (T-297): lo que pegas en Ideas va a Enlaces con su proyecto, y «Para revisar» muestra los que tienes por ver: abrirlos o el tilde los marca vistos, y **Revisar con la IA** deja citado el pedido. Uno que ya estaba no se repite, y uno del historial avisa. Los que ya había en Ideas pasan solos al abrir la versión nueva; en cada proyecto quedan cerrados con «pasó a Enlaces», sin borrar nada. Otra IA comprobó las 12 cosas (`evidencia/EN-I3.md`).
@@ -45,7 +46,7 @@
 - [x] Lo pegado en Ideas va a Enlaces, con «Para revisar» y la mudanza de los enlaces de Ideas (EN-I3, T-297)
 - [x] Apagar y borrar el plugin viejo y sus datos, con la mudanza ya probada (T-297, Q-542)
 - [x] El repaso de calidad de la sección y el cierre del frente: las historias con su prueba, los errores, el teclado y con muchos enlaces (T-297)
-- [ ] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (T-317, mediano, sola)
+- [x] Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (EN-I4, T-317)
 
 ## Cambios requeridos en documentos generales
 | Documento general | Cambio | Decisión | Aplicado |
@@ -61,6 +62,7 @@
 | EN-I1 | La sección con su guardado, la captura, la ficha, los estados, el historial y la mudanza del plugin | hecho (probada en Q-542) |
 | EN-I2 | Las herramientas del conector, Resumir los nuevos y los cambios del framework | hecho (`evidencia/EN-I2.md`) |
 | EN-I3 | Ideas a Enlaces: pegar, «Para revisar», Revisar con la IA y la mudanza de los `Idea: enlace` | hecho (`evidencia/EN-I3.md`) |
+| EN-I4 | Los enlaces por ver en la tarjeta del proyecto, y renombrar o juntar etiquetas | hecho (`evidencia/EN-I4.md`) |
 
 ## Log de iteraciones
 - 2026-12-22 — **EN-I1: la sección** (T-297, D-379, D-382). Criterios de aceptación (escritos al terminar de construir y antes de la comprobación: otra vez no antes de construir):
@@ -115,6 +117,21 @@
 
 - 2026-12-22 — **El plugin viejo, borrado** (T-297). Comparados por su dirección el archivo del plugin y `enlaces.json`: 184 de 184 están (dos eran el mismo enlace, por eso la mudanza contó 183) y ningún resumen se perdió. Respaldo de la lista y los resúmenes en `Documentos\Respaldos de Iridium\plugin-enlaces-2026-12-22-antes-de-borrarlo`. Borrados `.iridium/plugins/enlaces/`, lo guardado en `plugins-datos`, `tools/enlaces.mjs` y `tests/plugin-enlaces.test.ts`; los respaldos diarios de `respaldos-plugins` quedan. La mudanza sigue en el código, por si otra copia todavía tiene el plugin. Los permisos `portapapeles` y `navegador` siguen para cualquier plugin: su prueba con la app abierta usa ahora uno de muestra (`tests/e2e/t283-portapapeles.spec.ts`). Pasan esa, las de Enlaces y las de la vista propia (9 de 9), `pnpm typecheck` y `pnpm lint` (sin errores). En `pnpm test` con todo junto fallaron siete archivos la primera vez y seis la segunda, ninguno de Enlaces ni de plugins; esos seis pasan solos (`q290`, con más tiempo que sus 20 s).
 
+- 2026-12-23 — **EN-I4: los por ver en la tarjeta y ordenar las etiquetas** (T-317). Criterios de aceptación (escritos antes de construir):
+  1. La tarjeta de un proyecto con enlaces por ver dice al pie «3 enlaces por ver» («1 enlace por ver» con uno). Los vistos, en uso y del historial no cuentan; sin ninguno por ver, o archivado, no dice nada.
+  2. Tocar esa línea abre Enlaces en Por ver, filtrada por ese proyecto y sin otra búsqueda; tocar el resto de la tarjeta abre el proyecto, como siempre.
+  3. Con el teclado se llega igual: el menú de la tarjeta tiene **Ver los 3 enlaces por ver**.
+  4. Al marcar uno visto en Enlaces y volver a Proyectos, la cuenta bajó.
+  5. En Enlaces, al lado del selector de etiquetas, un botón abre **Ordenar las etiquetas**: los tipos y los temas, cada uno con cuántos enlaces tiene (también los del historial).
+  6. **Renombrar** una etiqueta la cambia en todos sus enlaces y en el selector; si estaba elegida como filtro, el filtro sigue en ella con el nombre nuevo.
+  7. Escribir el nombre de otra que ya existe (sin mirar mayúsculas ni tildes) o elegirla en **Juntar con…** avisa antes cuántos enlaces pasan y que no se puede deshacer; al confirmar, la vieja desaparece y ningún enlace queda con la misma dos veces.
+  8. Vacío o con el mismo nombre, no se puede confirmar. Esc cancela lo que se escribe sin cerrar la ventana; otro Esc la cierra, y el foco vuelve al botón.
+  9. Lo cambiado sigue así al cerrar y volver a abrir Iridium.
+  10. Si después la IA propone una etiqueta que ya se renombró o se juntó, queda la nueva: la vieja no vuelve sola. Si la escribe el usuario, sí.
+  11. Con cuarenta etiquetas y nombres largos, la ventana entra también angosta y su lista se desplaza.
+
+  Lo hecho: `core/enlaces.ts` › `renombrarEtiqueta` cambia todos los enlaces y guarda la de antes en `vocabulario.antes`, que miran la ficha de la IA y `juntar` (otra PC). `app/enlaces.ts` › `porVer` solo lee: la mudanza se separó de la lectura, para que la grilla no la corra al arrancar; y si la carpeta Ideas todavía no estaba, se vuelve a buscar. En la pantalla, `OrdenarEtiquetas.tsx` y el pie y el menú de la tarjeta. El evaluador encontró que en la última fila de una lista larga el aviso de juntar quedaba tapado: ahora la lista se corre sola, con su prueba. Pruebas: `tests/enlaces.test.ts` y `tests/e2e/en4-etiquetas.spec.ts`; pasan también las de Enlaces, Ideas, las tarjetas y el framework con la app abierta. En `pnpm test` con todo junto fallaron por tiempo tres de las actualizaciones (`q290`, `t128`, `t132`); con la PC libre pasan.
+
 ## Calidad (paso 8, 2026-12-22)
 **Historias.** EN-1 a EN-9 ya tenían sus pruebas (`tests/enlaces.test.ts`, `tests/e2e/en1-enlaces.spec.ts`, `en2` y `en3`), sus informes (`evidencia/EN-I1.md` a `EN-I3.md`) y tu prueba (Q-542). Este repaso suma `tests/e2e/en-calidad.spec.ts` (6); otra IA lo comprobó: `evidencia/EN-calidad.md`. Faltaban dos cosas de `ux.md`, hechas ahora: el otro enlace guardado que nombra un resumen, como etiqueta que abre su ficha (EN-3), y **Resumir de nuevo** en «…» (EN-5).
 
@@ -134,5 +151,5 @@
 **Verificado (2026-12-22).** Las seis pruebas de la sección con la app abierta, los tipos y el estilo, bien. De las 2650 y pico pruebas de reglas y disco, una sola no pasó en la tanda grande, por tiempo (`d081-github`, publicar en GitHub); se la repitió sola.
 
 ## Próximo paso
-Cuántos enlaces por ver tiene cada proyecto en su tarjeta, y renombrar o juntar etiquetas (T-317, va sola).
-**Leer antes:** `definicion.md` › Should; `diseno-tecnico.md`.
+Nada por hacer: el frente está completo. Lo que surja con el uso entra como un trabajo nuevo.
+**Leer antes:** `definicion.md` › Could, si se quiere sumar algo.

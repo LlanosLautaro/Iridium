@@ -1673,16 +1673,17 @@ Hecho el 2026-12-22: la ronda 7 (`10-operacion.md` › Rondas de UX); con la ven
 Toca al cerrar un frente (`referencias/ronda-ux.md`). La ronda 6, del mismo día, ya miró toda la app con Enlaces casi terminado: esta mira lo nuevo desde entonces (la ficha con Resumir de nuevo y otro enlace en el resumen, y los comentarios en las ideas) y que lo demás no haya cambiado.
 
 ## T-317 — Los enlaces por ver en la tarjeta, y renombrar etiquetas
-Estado: pendiente · Frente: Enlaces · Fecha: 2026-12-22 · Origen: T-297
+Estado: hecho · Frente: Enlaces · Fecha: 2026-12-22 · Origen: T-297
 Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicion.md` › Should): «3 enlaces por ver» en la tarjeta de un proyecto, que abre Enlaces filtrada por él, y renombrar una etiqueta o juntar dos en todos los enlaces.
+Hecho el 2026-12-23: la tarjeta dice «3 enlaces por ver» y te lleva a ellos; en Enlaces, el lápiz al lado de las etiquetas abre Ordenar las etiquetas, para renombrar o juntar.
 
 ## T-318 — Usar un estilo del catálogo en un proyecto
 Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
 
 ## T-319 — F8 sin captura ni texto en apps Tauri
-Estado: nueva · Idea: pedido · Fecha: 2026-12-22
+Estado: pendiente · Idea: pedido · Fecha: 2026-12-22
 El ayudante de la Revisión para Electron permite comentar sin captura y sin el texto del elemento (extension/electron/capacidades.json: «sin-captura», «sin-texto», y «detener» para apagarlo). El de Tauri (iridium_revision.rs, versión 1) no: siempre captura y manda el texto. Una app instalada con contenido privado, que pasó de Electron a Tauri, se quedó por eso sin F8. Hace falta: esas mismas opciones y poder prenderlo y apagarlo desde la app, un capacidades.json en extension/tauri/, y que tampoco quede el texto del elemento ni la captura en la cola que el selector guarda en localStorage cuando Iridium está cerrado. Estaba anotado el 2026-12-16 en el ideas.md viejo de la carpeta Ideas y no pasó al trabajo de Iridium.
 
-## T-320 — No puedo abrir nuevos chats en el celu, aumentar la paridad con el celu en general, sigue con el avance solo
-Estado: nueva · Idea: usuario · Fecha: 2026-12-23
+## T-320 — Chats nuevos y más paridad en el celular
+Estado: pendiente · Idea: usuario · Frente: Android · Fecha: 2026-12-23

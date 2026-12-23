@@ -58,6 +58,15 @@
   - [ ] Cuando la IA consulta Enlaces (`enlaces_buscar`), su línea de paso dice «Miró los enlaces» (con lo que buscó) y la respuesta nombra los que usó. (La cuenta no va en la línea: se escribe antes de tener la respuesta.)
   - [ ] Si marca uno (Should, `enlace_marcar`), la línea dice «Pasé tldraw/tldraw a en uso» y la ficha lo muestra con la fecha.
 
+- **EN-15 —** Como usuario quiero renombrar una etiqueta o juntar dos, para que el vocabulario no se llene de casi iguales (EN-I4).
+  - [x] Al lado del selector de etiquetas, un lápiz abre **Ordenar las etiquetas**: los tipos y los temas, cada uno con sus enlaces (también los del historial).
+  - [x] **Renombrar** abre un campo en su lugar; Enter o el botón la cambia en todos sus enlaces. El filtro elegido sigue en ella.
+  - [x] Con el nombre de otra (sin mirar mayúsculas ni tildes), o con **Juntar con…**, dice antes cuántos enlaces pasan, que la vieja deja de existir y que no se puede deshacer; el botón pasa a decir **Juntar**.
+  - [x] Esc cancela lo que se escribe; otro Esc cierra. Si después la IA propone la de antes, queda la nueva.
+- **EN-16 —** Como usuario quiero ver desde Proyectos qué proyecto tiene enlaces por ver (EN-I4).
+  - [x] Al pie de la tarjeta, en gris (no frena nada): «3 enlaces por ver». Sin ninguno, o archivado, no dice nada.
+  - [x] Un clic ahí abre Enlaces en Por ver, filtrada por ese proyecto; con el teclado, el menú de la tarjeta.
+
 ## Flujos
 **EN-10 — Copiar un enlace**
 1. Con Enlaces a la vista y anotando, copiás una dirección.

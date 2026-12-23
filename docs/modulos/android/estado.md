@@ -91,6 +91,8 @@
 - [x] Averiguar cómo grabar un rato largo y pasarlo a texto en la PC, sin nube, y dibujar la pantalla de grabar (T-298)
 - [ ] Pasar a texto un audio en la PC y probarlo con tu voz (T-298, Q-549, mediano, sola)
 - [ ] Grabar desde el celular y que llegue como una idea con su texto (T-298, Q-549, grande, sola)
+- [ ] Poder abrir un chat nuevo desde el celular: ver por qué no se puede y arreglarlo (T-320, mediano, sola)
+- [ ] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, mediano, sola)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
@@ -253,5 +255,5 @@
 (ninguna)
 
 ## Próximo paso
-Contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
+Poder abrir un chat nuevo desde el celular (T-320, va sola). Además, contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
 **Leer antes:** `respuestas/Q-549.md`; `investigacion.md` › 6. Grabar ideas habladas y pasarlas a texto; `ux.md` › Grabar una idea hablada; `spikes/S-16-voz-a-texto/`.

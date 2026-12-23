@@ -9,6 +9,7 @@ import { pasoDeEnlaces } from '../src/compartido/en-vivo'
 import {
   claveDe,
   cuentasDe,
+  destinoDeEtiqueta,
   detalleDeFila,
   direccionesDe,
   esDireccion,
@@ -841,5 +842,141 @@ Estado: pendiente · Idea: enlace · Fecha: 2026-11-07 · Enlace: https://ejempl
       enlaces: { carpeta: 'Alfa', lista: [e, visto], error: null },
     })
     expect(c.ideas).toMatchObject([{ codigo: e.id, de: 'enlace', sitio: 'a.org', titulo: 'a.org/uno' }])
+  })
+})
+
+describe('renombrar y juntar etiquetas (EN-15) y los por ver de cada proyecto (EN-16)', () => {
+  const con = (temas: string[], tipo: string | null = null, cambio = '2026-12-01T10:00:00') => ({
+    ...r.enlaceNuevo(`https://x.org/${Math.random()}`, T0),
+    temas,
+    tipo,
+    cambio,
+  })
+  const archivo = (enlaces: ReturnType<typeof con>[], temas = ['diseño', 'ui', '3d']) => ({
+    ...r.archivoVacio(),
+    vocabulario: { tipos: ['App', 'Guía'], temas },
+    enlaces,
+  })
+
+  it('el nombre escrito: igual o vacío no cambia; el de otra, sin tildes ni mayúsculas, junta', () => {
+    const hay = ['diseño', 'ui']
+    expect(destinoDeEtiqueta('  ', 'tema', 'ui', hay)).toBeNull()
+    expect(destinoDeEtiqueta('ui ', 'tema', 'ui', hay)).toBeNull()
+    expect(destinoDeEtiqueta('UI', 'tema', 'ui', hay)).toBeNull()
+    expect(destinoDeEtiqueta('DISENO', 'tema', 'ui', hay)).toEqual({ nombre: 'diseño', junta: true })
+    expect(destinoDeEtiqueta('Interfaz', 'tema', 'ui', hay)).toEqual({ nombre: 'interfaz', junta: false })
+    expect(destinoDeEtiqueta('Programa', 'tipo', 'App', ['App'])).toEqual({
+      nombre: 'Programa',
+      junta: false,
+    })
+  })
+
+  it('juntar cambia todos, también el historial, sin repetir la etiqueta ni marcarla del usuario', () => {
+    const a = archivo([con(['ui', 'diseño']), { ...con(['ui']), estado: 'descartado' }, con(['3d'])])
+    const x = r.renombrarEtiqueta(a, 'tema', 'ui', 'diseno', T0)
+    expect(x).toMatchObject({ nombre: 'diseño', junta: true, enlaces: 2 })
+    expect(x?.archivo.enlaces.map((e) => e.temas)).toEqual([['diseño'], ['diseño'], ['3d']])
+    expect(x?.archivo.vocabulario.temas).toEqual(['diseño', '3d'])
+    expect(x?.archivo.enlaces[0]?.deUsuario).toEqual([])
+    // Solo los que cambiaron avanzan su fecha.
+    expect(x?.archivo.enlaces[2]?.cambio).toBe('2026-12-01T10:00:00')
+    expect(r.renombrarEtiqueta(a, 'tema', 'no está', 'algo', T0)).toBeNull()
+  })
+
+  it('la IA no trae de vuelta una que se renombró; el usuario sí; y se guarda en el archivo', () => {
+    const e = con(['ui'], 'App')
+    let a = r.renombrarEtiqueta(archivo([e]), 'tema', 'ui', 'interfaz', T0)?.archivo ?? archivo([])
+    a = r.renombrarEtiqueta(a, 'tema', 'interfaz', 'diseño', T0)?.archivo ?? a
+    a = r.renombrarEtiqueta(a, 'tipo', 'App', 'Programa', T0)?.archivo ?? a
+    const l = r.leerEnlaces(r.escribirEnlaces(a))
+    if (l.tipo !== 'ok') throw new Error('no se leyó')
+    const f = r.aplicarFicha(
+      l.archivo,
+      e.id,
+      { temas: ['UI', 'interfaz', '3D'], tipo: 'app' },
+      [],
+      T0,
+    ).archivo
+    expect(f.enlaces[0]).toMatchObject({ temas: ['diseño', '3d'], tipo: 'Programa' })
+    const suya = r.cambiar(f, e.id, { temas: ['ui'] }, T0)
+    expect(suya.vocabulario.temas).toContain('ui')
+    const otra = con([])
+    const ia = r.aplicarFicha(
+      { ...suya, enlaces: [...suya.enlaces, otra] },
+      otra.id,
+      { temas: ['ui'] },
+      [],
+      T0,
+    )
+    expect(ia.archivo.enlaces[1]?.temas).toEqual(['ui'])
+  })
+
+  it('renombrar y volver al nombre de antes, o solo ponerle la tilde, no deja vueltas', () => {
+    const e = con(['diseno'])
+    let a = r.renombrarEtiqueta(archivo([e], ['diseno']), 'tema', 'diseno', 'diseño', T0)?.archivo
+    expect(a?.enlaces[0]?.temas).toEqual(['diseño'])
+    a = a && r.renombrarEtiqueta(a, 'tema', 'diseño', 'ui', T0)?.archivo
+    a = a && r.renombrarEtiqueta(a, 'tema', 'ui', 'diseño', T0)?.archivo
+    expect(a?.vocabulario.temas).toEqual(['diseño'])
+    expect(a?.vocabulario.antes?.tema).toEqual({ ui: 'diseño' })
+  })
+
+  it('al juntar con lo de otra PC, la de antes no vuelve', () => {
+    const e = con(['ui'])
+    const disco = archivo([{ ...e, nota: 'de la otra', cambio: '2027-01-01T10:00:00' }, con(['ui'])])
+    const local = r.renombrarEtiqueta(archivo([e]), 'tema', 'ui', 'diseño', T0)?.archivo ?? disco
+    for (const j of [r.juntar(local, disco, new Set()), r.juntar(disco, local, new Set())])
+      expect(j.enlaces.length).toBe(2)
+    const j = r.juntar(local, disco, new Set())
+    expect(j.vocabulario.temas).toEqual(['diseño', '3d'])
+    expect(j.enlaces.flatMap((x) => x.temas)).toEqual(['diseño', 'diseño'])
+  })
+
+  it('cuenta los por ver de cada proyecto sin mudar ni escribir nada', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'enlaces-'))
+    try {
+      let mudanzas = 0
+      const nuevo = (carpeta: () => string | null) =>
+        new Enlaces({
+          carpeta: async () => carpeta(),
+          proyectos: async () => PROYECTOS,
+          fuentesPlugin: async () => {
+            mudanzas++
+            return []
+          },
+          alCambiar: () => {},
+          registrar: () => {},
+          espera: 5,
+        })
+      const de = (carpeta: string, nombre = carpeta) => [{ carpeta, nombre }]
+      const a = archivo([
+        { ...con([]), proyectos: de('Alfa') },
+        { ...con([]), proyectos: [...de('Alfa'), ...de('Gamma')] },
+        { ...con([]), proyectos: de('Alfa'), estado: 'visto' as const },
+        { ...con([]), proyectos: de('carpeta-vieja', 'Beta') },
+        { ...con([]), proyectos: de('Se fue') },
+        con([]),
+      ])
+      const texto = r.escribirEnlaces(a)
+      await writeFile(join(dir, 'enlaces.json'), texto)
+      // La carpeta todavía no estaba al arrancar: la próxima vez la encuentra.
+      let esta: string | null = null
+      const e = nuevo(() => esta)
+      expect(await e.porVer()).toEqual([])
+      esta = dir
+      expect(await e.porVer()).toEqual([
+        { carpeta: 'Alfa', n: 2 },
+        { carpeta: 'beta-app', n: 1 },
+        { carpeta: 'Gamma', n: 1 },
+      ])
+      await new Promise((x) => setTimeout(x, 40))
+      expect(mudanzas).toBe(0)
+      expect(await readFile(join(dir, 'enlaces.json'), 'utf8')).toBe(texto)
+      expect((await e.lista()).error).toBeNull()
+      expect(mudanzas).toBe(1)
+      await e.guardarYa()
+    } finally {
+      await rm(dir, { recursive: true, force: true })
+    }
   })
 })

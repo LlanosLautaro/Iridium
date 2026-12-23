@@ -11,7 +11,15 @@ import type { CapacidadesMotor, ComandoMotor, ListaComandos } from './comandos'
 import type { ConsolaVista, GuardadoConsola, PedidoCierre, SalidaConsola } from './consolas'
 import type { EstadoDemo, ModoDemo } from './demo'
 import type { CambioDiseno, PedidoDiseno, VistaDiseno } from './diseno'
-import type { CambioEnlace, EstadoEnlace, ListaEnlaces, ProyectoDeEnlace, ResultadoAnotar } from './enlaces'
+import type {
+  CambioEnlace,
+  ClaseEtiqueta,
+  EstadoEnlace,
+  ListaEnlaces,
+  PorVerDeProyecto,
+  ProyectoDeEnlace,
+  ResultadoAnotar,
+} from './enlaces'
 import type { EstadoDesdeIdeas, IdeasDeProyecto, NotaIdea, ResultadoAnotarIdea, ResultadoIdea } from './ideas'
 import type { ListaMascotas, MascotaElegida } from './mascotas'
 import type { ImagenDelPortapapeles, ImagenPegada, VistaDeEnlace } from './notas'
@@ -1845,6 +1853,8 @@ export const CANALES = {
   abrirEnlaceGuardado: 'enlaces:abrir',
   borrarEnlace: 'enlaces:borrar',
   avisoMudanzaVisto: 'enlaces:aviso-visto',
+  enlacesPorVer: 'enlaces:por-ver',
+  renombrarEtiqueta: 'enlaces:etiqueta',
   enlacesCambio: 'enlaces:cambio',
   estadoProyecto: 'proyectos:estado',
   tipoProyecto: 'proyectos:tipo',
@@ -2341,6 +2351,17 @@ export interface ApiIridium {
   borrarEnlace(id: string): Promise<void>
   /** El aviso de la mudanza ya se vio (EN-13): no vuelve a salir. */
   avisoMudanzaVisto(): Promise<void>
+  /** Los proyectos con enlaces por ver y cuántos, para sus tarjetas (EN-16). */
+  enlacesPorVer(): Promise<PorVerDeProyecto[]>
+  /**
+   * Renombra una etiqueta en todos los enlaces o, si ya hay otra con ese nombre, las junta (EN-15): cómo quedó y en
+   * cuántos enlaces; null si no cambió nada.
+   */
+  renombrarEtiqueta(
+    clase: ClaseEtiqueta,
+    vieja: string,
+    escrito: string,
+  ): Promise<{ nombre: string; junta: boolean; enlaces: number } | null>
   /** La lista de enlaces cambió (la captura, la IA, otra PC, el título del sitio). */
   alCambiarEnlaces(escuchar: () => void): () => void
   /** El proyecto de esta PC que publica esa app de la Tienda (Poner al día desde su ficha); null si ninguno. */
