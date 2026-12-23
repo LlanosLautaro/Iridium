@@ -24,9 +24,16 @@ export function armarMensaje(c: {
   captura: string | null
   /** Hecho sobre una maqueta de Diseño: se corrige ahí, no en el código. */
   maqueta?: string | null
+  /** Hecho sobre un plugin del proyecto (D-387): se corrige en el plugin o en el archivo que muestra. */
+  plugin?: string | null
+  elemento?: string | null
 }): string {
   const pistas: string[] = []
   if (c.maqueta) pistas.push(`Dónde: la maqueta ${c.maqueta} (corrígela ahí, no en el código)`)
+  else if (c.plugin)
+    pistas.push(
+      `Dónde: el plugin .iridium/plugins/${c.plugin}/${c.elemento ? `, elemento ${c.elemento}` : ''} (corrígelo ahí o, si es contenido, en el archivo del proyecto que el plugin muestra)`,
+    )
   else if (c.archivo) pistas.push(`Dónde: ${c.archivo.ruta}, línea ${c.archivo.linea}`)
   else if (c.pagina) pistas.push(`Página: ${c.pagina}`)
   if (c.captura) pistas.push(`Captura: docs/revision/${c.captura}`)
@@ -47,6 +54,8 @@ export function citaComentario(c: {
   pagina: string | null
   conCaptura: boolean
   maqueta: { ruta: string } | null
+  plugin?: { carpeta: string } | null
+  elemento?: string | null
 }): Cita {
   const linea = c.texto.trim().split(/\r?\n/)[0] ?? ''
   return {
@@ -60,6 +69,8 @@ export function citaComentario(c: {
       pagina: c.pagina,
       captura: c.conCaptura ? `${c.codigo}.png` : null,
       maqueta: c.maqueta?.ruta ?? null,
+      plugin: c.plugin?.carpeta ?? null,
+      elemento: c.elemento ?? null,
     }),
   }
 }

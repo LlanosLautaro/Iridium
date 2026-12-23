@@ -266,6 +266,11 @@ function Fila({
                 la maqueta <code>{maquetaCorta(c.maqueta.ruta)}</code>
                 {!c.maqueta.existe && ' · ya no está'}
               </>
+            ) : c.plugin ? (
+              <>
+                el plugin <code>{c.plugin.carpeta}</code>
+                {!c.plugin.existe && ' · ya no está'}
+              </>
             ) : c.archivo ? (
               <>
                 <code>{corto(c.archivo)}</code>
@@ -519,6 +524,7 @@ const ICONO_HISTORIA = (t: string) =>
 function Detalle({ ruta, c }: { ruta: string; c: VistaComentario }) {
   const abrirArchivo = usarEstado((s) => s.abrirArchivo)
   const abrirMaqueta = usarEstado((s) => s.abrirMaqueta)
+  const abrirSeccion = usarEstado((s) => s.abrirSeccion)
   const volver = usarEstado((s) => s.volver)
   const abrirComentario = usarEstado((s) => s.abrirComentario)
   const hayAtras = usarEstado((s) => vistaDe(s.vistas, ruta).atras.length > 0)
@@ -589,6 +595,21 @@ function Detalle({ ruta, c }: { ruta: string; c: VistaComentario }) {
             ) : (
               <>
                 <span className="ya-no">la maqueta {c.maqueta.ruta}</span> · ya no está
+              </>
+            )
+          ) : c.plugin ? (
+            c.plugin.existe ? (
+              <button
+                type="button"
+                className="enlace-archivo"
+                title="Abrir su sección"
+                onClick={() => c.plugin && abrirSeccion(ruta, `plugin:${c.plugin.carpeta}`)}
+              >
+                el plugin {c.plugin.carpeta}
+              </button>
+            ) : (
+              <>
+                <span className="ya-no">el plugin {c.plugin.carpeta}</span> · ya no está
               </>
             )
           ) : c.archivo ? (

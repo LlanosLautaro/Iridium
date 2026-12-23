@@ -193,6 +193,12 @@ export class Comentarios {
             existe: !c.maqueta.includes('..') && (await existe(join(ruta, c.maqueta))),
           }
         : null,
+      plugin: c.plugin
+        ? {
+            carpeta: c.plugin,
+            existe: await existe(join(ruta, '.iridium', 'plugins', c.plugin, 'plugin.json')),
+          }
+        : null,
       elemento: c.elemento,
       conCaptura: captura !== null && (await existe(join(this.carpeta(ruta), captura))),
       historia: c.historia,
@@ -242,6 +248,8 @@ export class Comentarios {
           pagina: c.pagina,
           captura: c.captura,
           maqueta: c.maqueta,
+          plugin: c.plugin,
+          elemento: c.elemento,
         }),
       )
       return 'enviado'

@@ -2,7 +2,7 @@
 
 Esta carpeta documenta el desarrollo de la app hito por hito. Es documentación viva: se actualiza cuando cambia algo.
 
-**Framework:** 2026-12-22 · El armado dice qué necesita de lo que git ignora
+**Framework:** 2026-12-22 · Un plugin se comenta con F8
 
 ## Por dónde empezar
 1. `estado.md` — en qué hito está el proyecto y qué sigue.

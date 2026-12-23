@@ -764,6 +764,7 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
     lineasDelPuerto: lineasDeComandosDelPuerto,
     enviar: (ruta, codigo) => puente.comentarios.enviar(ruta, codigo),
     // La Iridium instalada es del proyecto de su código (`codigo.json`), sin preguntar ni recordar otro elegido antes.
+    app: app.getAppPath(),
     propia: release ? { carpeta: app.getAppPath(), codigo: dirname(release) } : null,
     // F8 sobre una maqueta grande de Diseño: la página con el foco es ese webview. Si nada tiene el foco (la ventana
     // oculta de las pruebas), la única maqueta grande abierta: hay una sola a la vez.
@@ -776,6 +777,7 @@ async function arrancarRevision(puente: Puente): Promise<Receptor | null> {
       return grandes.length === 1 ? (grandes[0]?.getURL() ?? null) : null
     },
   })
+  puente.comentarPlugins?.usar(revision)
   const receptor = await arrancarReceptor(
     {
       estado: (d, v, c) => revision.estado(d, v, c),
@@ -1276,6 +1278,7 @@ if (pasarALaInstalada) {
       archivoCapacidades: join(carpetaDatos, 'capacidades.json'),
       archivoDemo: join(carpetaDatos, 'demo.json'),
       archivoPlugins: join(carpetaDatos, 'plugins.json'),
+      carpetaExtension: join(carpetaDatos, 'extension'),
       // Las novedades de Iridium (Q-290, NV-I1), en la app de uso diario y en las copias instaladas; las pruebas lo piden.
       ...((app.isPackaged && !oculta) || process.env.IRIDIUM_NOVEDADES === 'si'
         ? {

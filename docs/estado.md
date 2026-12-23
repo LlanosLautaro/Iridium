@@ -3,7 +3,7 @@
 > Este archivo es lo primero que lee la IA en cada sesión. Cabe en una pantalla: el historial va al documento del hito.
 
 **Proyecto:** Iridium (carpeta «Centro de Desarrollo», D-033)
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** P2 — personal conectado (ver `perfil-proyecto.md`)
 
 ## Hito actual
@@ -46,7 +46,7 @@
 | En paralelo (`modulos/paralelo/estado.md`) | sección | en operación (con el hito 10; la ruta de los hitos probada en Q-480, calidad el 2026-12-13; cerrado el 2026-12-13, 1.12.0; el enjambre probado en Q-492 y Q-493) | hecho |
 | Android (`modulos/android/estado.md`) | producto hermano | 7. Construcción (la conversación de un proyecto, AN-I6, probada en Q-505; la barra de abajo dentro de un proyecto, AN-I7, y los avisos por la app, AN-I3, probados en Q-516 y Q-518; Apps, las de tus proyectos en el celular: AN-I5, T-236, D-333, probada en Q-483; de vuelta con la PC tras la actualización de Android, Q-488; grabar ideas habladas, T-298, espera Q-549; AN-I1, AN-I2 y AN-I4 hechas y probadas por la Wi-Fi de la casa, con lo que avanzó solo, encontrar la PC sola, el cifrado y los errores del celular a la PC (T-226): Q-437, Q-439, Q-442, Q-443, Q-444, Q-454; la firma no se respalda, D-315) | en curso |
 | OpenAI (`modulos/openai/estado.md`) | sección | en operación (con el hito 10; OA-I2 con el modelo elegido probada en Q-377, OA-I1 en Q-366; cerrado el 2026-12-03, 1.8.0; Codex sin Claude, T-228, probado en Q-459; el modelo preferido, T-229, comprobado por el evaluador en Q-474 (el selector del avance solo, T-268); la PC de Codex desde Iridium, T-264, D-346, cerrada por el evaluador; el selector del avance solo, T-268, hecho) | hecho |
-| Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador) | hecho |
+| Plugins (`modulos/plugins/estado.md`) | sección | en operación (con el hito 10; PG-I1 a PG-I3 probadas en Q-389, Q-390 y Q-392, calidad el 2026-12-04; cerrado el 2026-12-05, 1.9.0; «Enlaces», el capturador de enlaces, T-283, D-365, probado en Q-527; la parte de fondo con Node de un plugin con acceso completo, T-294, D-373: PG-I4 hecha el 2026-12-21, D-375, comprobada por el evaluador; comentar un plugin con F8, T-300, D-387, el 2026-12-23) | hecho |
 | Demo (`modulos/demo/estado.md`) | sección | en operación (con el hito 10; DE-I1 a DE-I3 probadas o comprobadas por el evaluador, Q-448, Q-461, Q-475; la pastilla, T-269; cerrado el 2026-12-13, 1.13.0; las guías de cada sección en Ajustes › Guías, D-364, DE-I4, miradas en Q-526) | hecho |
 | Novedades (`modulos/novedades/estado.md`) | sección | en operación (con el hito 10; NV-I3 probada en Q-445, calidad el 2026-12-07; cerrado el 2026-12-08, 1.11.0) | hecho |
 | Tienda (`modulos/tienda/estado.md`) | sección | en operación (con el hito 10; probada con tu cuenta, otra PC y tu celular en Q-512, Q-514 y Q-533; calidad y cierre el 2026-12-22, 1.16.0) | hecho |
@@ -57,10 +57,10 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión.
 **2026-12-22, «Predeterminado» dice el modelo de verdad (T-304):** si no eliges modelo, Iridium nombra el que tienes guardado en Claude Code, no el que recomienda. Además, cambiar solo el esfuerzo en una conversación abierta podía pasarla al recomendado; ya no. Hoy los dos son Opus 5.6, así que no vas a ver diferencia. Llega con la próxima versión.
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 **2026-12-22, grabar ideas habladas (T-298):** se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
-**2026-12-22, ninguna app instalada queda vieja sin avisar (T-302, D-386):** una de tus apps fallaba siempre al armarse aparte y su versión nueva esperaba a que la IA terminara. Encontré qué le faltaba y ya se arma; para que quede, su proyecto tiene que ponerse al día (Q-548). Si la actualización de una app espera algo, su tarjeta lo dice.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
 ## Preguntas abiertas

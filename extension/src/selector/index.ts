@@ -156,6 +156,28 @@ let marcas = 0
 
 const direccion = () => location.host
 
+/**
+ * El plugin de un proyecto que muestra Iridium (D-387): lo que se señala en su sección es de ese proyecto, no de Iridium.
+ * En la vista propia de un plugin lo dice quien metió el selector; en el panel de piezas, la sección que lo contiene.
+ */
+const MARCA_PLUGIN = '[data-iridium-plugin][data-iridium-proyecto]'
+const opcionesPuestas = (globalThis as { iridiumOpciones?: { proyectoFijo?: string } }).iridiumOpciones
+function pluginDe(el: Element): { carpeta: string; proyecto: string } | null {
+  const s = el.closest(MARCA_PLUGIN)
+  return s
+    ? {
+        carpeta: s.getAttribute('data-iridium-plugin') ?? '',
+        proyecto: s.getAttribute('data-iridium-proyecto') ?? '',
+      }
+    : null
+}
+/** El proyecto que no se elige, porque ya se sabe de quién es el plugin; null en cualquier otra página. */
+const proyectoFijo = (el: Element): string | null =>
+  opcionesPuestas?.proyectoFijo ?? pluginDe(el)?.proyecto ?? null
+/** Cómo llama el plugin a lo señalado (`data-ref`): el nodo de una pizarra, la fila de una lista. */
+const refDe = (el: Element): string | null =>
+  proyectoFijo(el) ? (el.closest('[data-ref]')?.getAttribute('data-ref')?.trim().slice(0, 200) ?? null) : null
+
 function dentroDeLaCapa(e: Event): boolean {
   return e.composedPath().includes(anfitrion)
 }
@@ -237,7 +259,8 @@ function textoVisible(el: Element): string {
 
 function nombreHtml(el: Element, p?: PistaReact): string {
   const tag = `<b>${esc(el.tagName.toLowerCase())}</b>`
-  const comp = p?.componentes[0]
+  // En un plugin, el componente es de Iridium y no le dice nada a nadie: va cómo lo llama el plugin.
+  const comp = proyectoFijo(el) ? refDe(el) : p?.componentes[0]
   return comp ? `${esc(comp)} <span class="sep">›</span> ${tag}` : tag
 }
 
@@ -348,8 +371,10 @@ function cerrarTarjeta(): void {
 }
 
 function cabecera(el: Element): string {
-  const quien =
-    preguntando || !proyecto
+  const fijo = proyectoFijo(el)
+  const quien = fijo
+    ? `<span class="proy fijo" title="Va a ${esc(fijo)}, el proyecto de este plugin">${esc(fijo)}</span>`
+    : preguntando || !proyecto
       ? ''
       : `<button class="proy" data-accion="cambiar" title="Va a ${esc(proyecto)}. Toca para elegir otro proyecto">${esc(proyecto)}${ic('chev')}</button>`
   return `<div class="cab"><span class="que">${nombreHtml(el, pistas.get(el)).replace('<span class="sep">›</span>', '›')}</span>${quien}<button class="x" data-accion="cerrar" title="Cerrar (Esc); lo escrito queda">${ic('x')}</button></div>`
@@ -372,7 +397,7 @@ async function abrirTarjeta(el: Element, mensaje?: { texto: string; mal?: boolea
   const borrador = previo ?? (await leerBorrador(el))
   const cerrado = estado.tipo === 'cerrado'
   const lista = estado.tipo === 'abierto' ? estado.proyectos : []
-  preguntando = !cerrado && !proyecto
+  preguntando = !cerrado && !proyecto && !proyectoFijo(el)
   const t = document.createElement('div')
   t.className = 'tarjeta'
   t.setAttribute('role', 'dialog')
@@ -486,6 +511,9 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
     } finally {
       anfitrion.style.setProperty('visibility', 'visible', 'important')
     }
+    const fijo = proyectoFijo(el)
+    const plugin = pluginDe(el)
+    const ref = refDe(el)
     const pedido: PedidoComentario = {
       id: crypto.randomUUID(),
       url: location.href,
@@ -494,6 +522,7 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
         etiqueta: el.tagName.toLowerCase(),
         texto: textoVisible(el),
         selector: selectorDe(el),
+        ...(ref ? { ref } : {}),
         rect: {
           x: Math.round(r.left),
           y: Math.round(r.top),
@@ -505,7 +534,8 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
       pila: pista.pila,
       ventana: { ancho: window.innerWidth, alto: window.innerHeight },
       captura,
-      ...(proyecto ? { proyecto } : {}),
+      ...(plugin ? { plugin } : {}),
+      ...(proyecto && !fijo ? { proyecto } : {}),
       creado: new Date().toISOString(),
       enviar,
     }
@@ -519,7 +549,7 @@ async function dejar(el: Element, texto: string, enviar = false): Promise<void> 
       await conLimite(chrome.storage.local.remove(claveBorrador(el)), LIMITE_GUARDADO_MS).catch(() => {})
     }
     if (res.tipo === 'guardado') {
-      proyecto = res.proyecto
+      if (!fijo) proyecto = res.proyecto
       if (res.envio === 'enviado')
         mostrarHecho(
           el,
@@ -572,11 +602,21 @@ async function entrar(): Promise<void> {
   )
   if (!activo) return
   proyecto = estado.tipo === 'abierto' ? estado.proyecto : proyecto
+  // Con la sección de un plugin a la vista (Iridium), ya se sabe adónde va: no se pregunta por la app.
+  const seccion = [...document.querySelectorAll(MARCA_PLUGIN)].find((s) => s.getClientRects().length > 0)
+  const plugin = seccion ? pluginDe(seccion) : null
   if (estado.tipo === 'cerrado')
     avisar(
       'Comentando · Iridium está cerrado',
       'Los comentarios quedan acá y se mandan al abrirlo. F8 o Esc para salir.',
       true,
+      true,
+    )
+  else if (plugin)
+    avisar(
+      `Comentando en ${plugin.proyecto}`,
+      'Lo que señales de este plugin va a su proyecto. F8 o Esc para salir.',
+      false,
       true,
     )
   else if (!proyecto)

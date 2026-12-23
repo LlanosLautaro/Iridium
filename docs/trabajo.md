@@ -1581,7 +1581,7 @@ Pedido del usuario en el chat (2026-12-21): los pedidos de otros proyectos van a
 Hecho el 2026-12-22: los pedidos aparecen en las Ideas del proyecto Iridium con «Pedido de» y el nombre del que pidió, y el próximo llegó ahí (Q-541).
 
 ## T-300 — Comentar y mover nodos de una pizarra
-Estado: pendiente · Idea: pedido · Fecha: 2026-12-21 · Frente: Plugins
+Estado: en curso · Idea: pedido · Fecha: 2026-12-21 · Frente: Plugins
 Evaluada el 2026-12-22: grande, del frente Plugins, en dos pasos: comentar un elemento de un plugin con el circuito de la Revisión (mediano) y que un plugin escriba en una carpeta acotada del proyecto (mediano; es un permiso nuevo, así que pide tu visto bueno). La sección Pizarra para todos los proyectos es otra idea, más grande.
 Recomendación: aprobar — señalar algo en la pizarra es la forma natural de hablarle a la IA, y sirve para cualquier plugin. Haría los dos primeros puntos y dejaría la sección para todos hasta ver cuánto se usa.
 Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo Miro desde `docs/pizarra/*.json`, que escribe la IA (nodos, flechas, grupos). El usuario quiere señalarle a la IA un nodo o un grupo para comentarlo, como hace con F8 sobre una maqueta. Le falta a Iridium:
@@ -1589,6 +1589,7 @@ Un proyecto tiene un plugin «Pizarra» de solo lectura que dibuja tableros tipo
 2. Que un plugin escriba solo en una carpeta acotada del proyecto (por ejemplo `"escribe": ["docs/pizarra/**"]` en la ficha, que habilite `$.escribir` ahí). Así el usuario mueve nodos, agrega una nota o une dos con una flecha y la IA lo lee del archivo (hoy `$.guardar` queda en la PC y la IA no lo ve).
 3. (Opcional, mejor) una sección Pizarra de Iridium para todos los proyectos, como Diseño, con el formato `docs/pizarra/<nombre>.json` en el framework y su control.
 Formato propuesto: `{ titulo, nodos: [{ id, texto, grupo?, x?, y?, nota? }], flechas: [{ de, a, texto? }], grupos: [{ id, texto }] }`; sin x/y la pizarra los ubica sola. Llegó a las ideas sueltas antes de D-378 y se pasó acá a mano.
+El 2026-12-23 quedó hecho el punto 1: cualquier plugin con código se comenta con F8 o con su botón Comentar (D-387). Falta el 2.
 
 ## T-301 — Los comentarios de la Revisión no guardan nombres de proyectos
 Estado: hecho · Frente: Revisión de la app · Fecha: 2026-12-21 · Origen: D-082
@@ -1681,3 +1682,6 @@ En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro qu
 ## T-319 — F8 sin captura ni texto en apps Tauri
 Estado: nueva · Idea: pedido · Fecha: 2026-12-22
 El ayudante de la Revisión para Electron permite comentar sin captura y sin el texto del elemento (extension/electron/capacidades.json: «sin-captura», «sin-texto», y «detener» para apagarlo). El de Tauri (iridium_revision.rs, versión 1) no: siempre captura y manda el texto. Una app instalada con contenido privado, que pasó de Electron a Tauri, se quedó por eso sin F8. Hace falta: esas mismas opciones y poder prenderlo y apagarlo desde la app, un capacidades.json en extension/tauri/, y que tampoco quede el texto del elemento ni la captura en la cola que el selector guarda en localStorage cuando Iridium está cerrado. Estaba anotado el 2026-12-16 en el ideas.md viejo de la carpeta Ideas y no pasó al trabajo de Iridium.
+
+## T-320 — No puedo abrir nuevos chats en el celu, aumentar la paridad con el celu en general, sigue con el avance solo
+Estado: nueva · Idea: usuario · Fecha: 2026-12-23

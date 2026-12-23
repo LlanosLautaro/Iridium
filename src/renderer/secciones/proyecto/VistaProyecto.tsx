@@ -29,6 +29,12 @@ import { VistaMascota } from './VistaMascota'
 /** Las secciones que ya se abrieron en cada proyecto: quedan montadas (ocultas) para no recargar al volver. */
 const abiertas = new Map<string, Set<SeccionProyecto>>()
 
+function marcaDePlugin(ruta: string, id: SeccionProyecto): Record<string, string> {
+  const carpeta = carpetaDeSeccion(id)
+  if (carpeta === null) return {}
+  return { 'data-iridium-plugin': carpeta, 'data-iridium-proyecto': ruta.split(/[\\/]/).at(-1) ?? '' }
+}
+
 function Seccion({ ruta, id }: { ruta: string; id: SeccionProyecto }) {
   const plugin = carpetaDeSeccion(id)
   if (plugin !== null) return <PanelPlugin ruta={ruta} carpeta={plugin} />
@@ -171,6 +177,8 @@ export function VistaProyecto() {
                 key={`${ruta}|${s.id}`}
                 className="seccion-vista"
                 data-seccion={s.id}
+                // Lo que se señala con F8 en un plugin va a su proyecto, no a Iridium (D-387).
+                {...marcaDePlugin(ruta, s.id)}
                 hidden={s.id !== seccion}
               >
                 <Seccion ruta={ruta} id={s.id} />

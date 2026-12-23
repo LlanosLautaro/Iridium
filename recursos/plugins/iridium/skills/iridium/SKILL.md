@@ -327,7 +327,7 @@ Los wireframes en un bloque ``` se ven en Docs con una letra de ancho fijo que t
 En operación, un frente a la vez: su camino es su `## Ruta` (sin ruta, los pasos de su `## Progreso`); «Por empezar» son los frentes `pendiente` de la tabla `## Módulos` sin carpeta, con sus `T-n` abiertos, y los `T-n` abiertos sin frente. Antes del hito 10, el camino son los hitos de `estado.md` y, debajo del actual, su `## Ruta` (› La ruta de un hito) o, sin ella, su `## Portón` o, en la construcción, su tabla de iteraciones (columna ID con `I-n`). No cambies los títulos ni las columnas de las plantillas.
 
 ### Los comentarios de la Revisión: `docs/revision/R-n.md`
-El usuario comenta la interfaz de una app con F8 y llega `R-n.md` (con su captura `R-n.png`, el archivo y la línea). Si trae `**Maqueta:**`, se hizo sobre una maqueta de `docs/diseno/`: corregí la maqueta, no el código. Leelos al empezar, resolvelos y cerralos: `**Estado:** abierto` pasa a `**Estado:** cerrado` y se agrega al final de `## Historia`:
+El usuario comenta la interfaz de una app con F8 y llega `R-n.md` (con su captura `R-n.png`, el archivo y la línea). Si trae `**Maqueta:**`, se hizo sobre una maqueta de `docs/diseno/`: corregí la maqueta, no el código. Si trae `**Plugin:**` con una carpeta, se hizo sobre un plugin del proyecto (`.iridium/plugins/<carpeta>/`) y su `**Elemento:**` puede decir `ref` con el nombre que el plugin le da a lo señalado: corregí el plugin o, si lo señalado es contenido (el nodo de una pizarra), el archivo del proyecto que muestra. Leelos al empezar, resolvelos y cerralos: `**Estado:** abierto` pasa a `**Estado:** cerrado` y se agrega al final de `## Historia`:
 
 ```markdown
 - AAAA-MM-DD HH:MM — cerrado por la IA: qué hiciste

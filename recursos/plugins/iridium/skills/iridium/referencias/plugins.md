@@ -131,6 +131,12 @@ export default function ($) {
 ```
 
 
+## Comentar con F8
+El usuario puede señalar cualquier parte de un plugin con código, con **Comentar** (en su cabecera) o con F8, y decir qué cambiar: llega como un `R-n.md` de este proyecto con `**Plugin:**` y la captura (D-387). No hay que programar nada, ni en la vista propia ni en un panel de piezas.
+
+- **Ponele nombre a lo que se puede señalar:** en la vista propia, `data-ref="nodo-12"` en cada cosa que sale de un dato (el nodo de una pizarra, la fila de una tabla), con el mismo id que tiene en su archivo. El comentario lo trae en `**Elemento:**` (``ref `nodo-12` ``), también si se señala algo de adentro. En las piezas, es el `id` de la fila.
+- **Dibujá con elementos** (HTML o SVG): de un `canvas` solo se señala el cuadro entero.
+
 ## La parte de fondo (`"fondo": true`)
 Un plugin con `"acceso": "completo"` puede tener, además de su pantalla (`plugin.js`, que sigue encerrada y sin Node), una **parte de fondo**: `fondo.js` (o `fondo.mjs`) en su carpeta, que corre con **Node entero** (`require` o `import`, `fs`, `child_process`, la red, los módulos de `node_modules` de su carpeta) en un proceso aparte. Usala cuando el plugin necesita algo que la pantalla no puede y que con `$.correr` sale lento o torpe: mirar algo seguido (la memoria, un puerto, una carpeta), hablar con un programa, leer un formato binario. Si alcanza con un comando de vez en cuando, `$.correr` es más simple.
 

@@ -1590,6 +1590,8 @@ export interface VistaComentario {
   pagina: string | null
   /** Hecho sobre una maqueta de Diseño (relativa al proyecto); `existe` es false si ya no está. */
   maqueta: { ruta: string; existe: boolean } | null
+  /** Hecho sobre un plugin del proyecto (D-387); `existe` es false si su carpeta ya no está. */
+  plugin: { carpeta: string; existe: boolean } | null
   elemento: string | null
   /** ¿Tiene captura en el disco? Se pide aparte (`capturaComentario`). */
   conCaptura: boolean
@@ -1685,6 +1687,8 @@ export const CANALES = {
   panelPluginCambio: 'plugins:panel-cambio',
   vistaPlugin: 'plugins:vista',
   vistaPluginCerrada: 'plugins:vista-cerrada',
+  comentarPlugin: 'plugins:comentar',
+  pluginComentando: 'plugins:comentando',
   confirmarPlugin: 'plugins:confirmar',
   respuestaConfirmarPlugin: 'plugins:confirmar-respuesta',
   abrirArchivoPlugin: 'plugins:abrir-archivo',
@@ -2152,6 +2156,10 @@ export interface ApiIridium {
   vistaPlugin(ruta: string, carpeta: string): Promise<{ particion: string; src: string } | null>
   /** El anfitrión cerró la página de una vista propia con el `webview` montado: se vuelve a montar. */
   alCerrarVistaPlugin(f: (c: { ruta: string; carpeta: string }) => void): () => void
+  /** Prende o apaga el modo comentar (F8) sobre un plugin, en su vista propia o en su panel (D-387). */
+  comentarPlugin(ruta: string, carpeta: string): void
+  /** Si se está comentando en la vista propia de un plugin, para su botón. */
+  alComentarPlugin(f: (c: { ruta: string; carpeta: string; comentando: boolean }) => void): () => void
   /** `$.confirmar` de un plugin: el cuadro de Iridium; la respuesta, con `responderConfirmarPlugin`. */
   alConfirmarPlugin(f: (c: ConfirmarPlugin) => void): () => void
   responderConfirmarPlugin(id: number, si: boolean): void

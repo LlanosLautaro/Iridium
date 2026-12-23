@@ -26,6 +26,8 @@ export const PedidoComentario = z.object({
     etiqueta: z.string().max(40),
     texto: z.string().max(200).default(''),
     selector: z.string().max(1000),
+    /** Cómo llama un plugin a lo señalado (`data-ref`, D-387): el nodo de una pizarra, la fila de una lista. */
+    ref: z.string().max(200).optional(),
     rect: Rect,
   }),
   componentes: z.array(z.string().max(120)).max(30).default([]),
@@ -42,6 +44,13 @@ export const PedidoComentario = z.object({
   proyecto: z.string().max(200).optional(),
   /** En una app Electron, la carpeta de la app (la dice el ayudante): el proyecto es el que la contiene. */
   carpeta: z.string().max(1000).optional(),
+  /**
+   * Señalado en el panel de un plugin dentro de Iridium (D-387): la carpeta del plugin y su proyecto. Solo vale si lo
+   * manda la propia Iridium (`carpeta`); de cualquier otra página se ignora.
+   */
+  plugin: z
+    .object({ carpeta: z.string().regex(/^[\w-]{1,80}$/), proyecto: z.string().min(1).max(200) })
+    .optional(),
   /** Cuándo se dejó (ISO): con la cola puede llegar mucho después. */
   creado: z.string().datetime({ offset: true }),
   /** Enviar ahora (H-R2): además de guardarlo, mandarlo a la sesión del proyecto. La cola nunca lo pide. */

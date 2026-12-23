@@ -163,6 +163,14 @@ Un plugin con acceso completo se parte en dos: su **pantalla** (`plugin.js`, el 
 
 **Pruebas:** reglas (Vitest) con un fondo falso: la ficha (`fondo` sin acceso completo, sin `plugin.js`), la huella que pide más, el reloj de la pantalla parado mientras espera, el latido que falta, el pedido de 30 s, la caída con su salida, el corte con gracia, las fallas sumadas a la misma cuenta, la recarga que reinicia las dos. Con la app abierta (Playwright), un plugin de ejemplo, «Sistema» (la memoria y el procesador de la PC con `node:os`, al día cada 5 s con `pantalla`), en un proyecto de prueba: arranca y muestra; un fondo con un bucle infinito se corta y su panel lo dice; uno que se cae se apaga a la tercera; uno que lanza un programa lo deja sin sueltos al dormirse; al cerrar Iridium no queda ningún proceso «Iridium · …»; y la pantalla de ese plugin sigue sin Node ni red.
 
+### Comentar un elemento (D-387, T-300)
+F8 (o **Comentar**, en la cabecera de todo plugin con código) prende el modo comentar de la Revisión sobre el plugin. El comentario va al proyecto del plugin con `**Plugin:** <carpeta>` y, si el plugin nombra lo señalado con `data-ref`, su `ref` en `**Elemento:**`.
+
+1. **La vista propia:** la extensión no entra en su sesión, así que `main/plugins/comentar.ts` mete el mismo selector (`extension/js/inyectado.js`) en un mundo aislado de la página (`MUNDO_COMENTAR`), con un puente (`iridiumPuente`, `preload/plugin.ts`) que el código del plugin no ve. Lo atiende el proceso principal sin pasar por la red: la captura con `capturePage`, los borradores en memoria y guardar con `Revision.comentarioDePlugin`.
+2. **El panel de piezas** lo dibuja Iridium: vale la extensión de siempre. La sección lleva `data-iridium-plugin` y `data-iridium-proyecto`; el selector los manda en el pedido y `Revision.comentario` les cree solo si vienen de esta misma Iridium (`carpeta`).
+3. **La tecla:** en la vista propia, F8 la atiende el proceso principal antes que la página (`before-input-event`); una tecla inventada por el plugin no prende nada.
+4. **Lo que no lleva:** archivo, línea ni componentes, porque los de React son de Iridium.
+
 ## Seguridad
 Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas (D-249). Con la C de Q-383 y el acceso completo (D-262), el anfitrión ya no cierra el acceso de todos: cuida que un plugin roto no tumbe Iridium y que lo que llega de otra PC no corra sin verlo. Cada promesa, con lo que la cumple:
 
@@ -175,6 +183,7 @@ Sigue P2: los plugins los escribe la IA del usuario en sus proyectos y carpetas 
 | La red de su página, solo si su ficha lo dice | `webRequest` de su sesión deja pasar solo los orígenes de `red` (los comandos de uno con acceso completo no pasan por ahí); WebRTC, que no pasa por `webRequest`, va sin UDP y por un proxy que no existe, salvo `red` (D-267, `pg-calidad.spec.ts`) |
 | Una acción no se hace sin tu clic | `accionPlugin` sale solo de un clic sobre una fila que el plugin mostró; las peligrosas, con confirmación |
 | No tumba Iridium | Cada plugin en su página (también la del `webview` de la vista propia, que corre en su propio proceso, D-268); el tiempo por evento lo frena; las piezas se revisan y se dibujan como texto (React, sin HTML); sus comandos tienen tope de tiempo y de salida |
+| Un comentario va siempre al proyecto del plugin, y solo lo deja el usuario | El plugin y su proyecto salen del `webContents` que lo manda, no de lo que dice; el puente vive en un mundo aislado y el modo comentar no se prende desde la página (D-387) |
 | No inunda | Tope de avisos, de tamaño de lo que lee, guarda y muestra |
 | Su parte de fondo no tumba Iridium ni queda suelta | Corre en su propio proceso (`utilityProcess`), sin canales de la ventana; se corta con su pantalla, con el árbol de lo que lanzó; un latido que falta o una caída la cortan y cuentan falla (D-373, › La parte de fondo con Node) |
 

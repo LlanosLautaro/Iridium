@@ -259,6 +259,7 @@ import { type Vigilancia, vigilar } from '../infra/vigilancia'
 import { abrirEnVsCode } from '../infra/vscode'
 import type { Motor } from '../motor/motor'
 import { Anfitrion } from '../plugins/anfitrion'
+import { ComentarPlugins } from '../plugins/comentar'
 import { abrirFondoElectron } from '../plugins/fondo'
 import { abrirPaginaElectron, vistasDePlugins } from '../plugins/pagina'
 import { Celular } from '../puente/celular'
@@ -428,6 +429,8 @@ export interface Servicios {
   archivoDemo: string
   /** Lo prendido de cada plugin en esta PC (`plugins.json`, frente Plugins); sin él, en `plugins.json` de la carpeta de datos de la prueba. */
   archivoPlugins?: string
+  /** La carpeta de la extensión de la Revisión ya copiada: con ella, F8 comenta en un plugin (D-387). */
+  carpetaExtension?: string
   /** Las novedades de Iridium en Acerca de (NV-I1); sin él (en desarrollo y en las pruebas), no hay lista. */
   novedades?: { leer(): Promise<Changelog | null>; vistas(): Promise<void> }
   /** `novedades-proyectos.json` (NV-I3): hasta cuándo se vio Novedades en cada proyecto; sin él, no se guarda. */
@@ -508,6 +511,8 @@ export interface Puente {
   cerrarPlugins(): void
   /** La vista propia de un plugin (D-268): qué `webview` se acepta y adoptarlo al adjuntarse. */
   vistasPlugins: ReturnType<typeof vistasDePlugins> | null
+  /** F8 en la vista propia de un plugin (D-387): empieza a andar cuando la Revisión arranca (`usar`). */
+  comentarPlugins: ComentarPlugins | null
   /** La carpeta Ideas, adonde el conector deja los pedidos a Iridium (D-374); null si no se conoce todavía. */
   carpetaIdeas(): Promise<string | null>
   /** Los enlaces para la IA de una conversación (EN-I2): la de Ideas ve todos; la de un proyecto, los suyos. */
@@ -629,12 +634,23 @@ export function registrarPuente(s: Servicios): Puente {
       })
     : null
 
+  const comentarPlugins =
+    anfitrion && plugins && s.carpetaExtension
+      ? new ComentarPlugins({
+          extension: s.carpetaExtension,
+          alCambiar: (p, comentando) =>
+            enviar(CANALES.pluginComentando, { ruta: p.ruta, carpeta: p.carpeta, comentando }),
+          registrar: (t) => s.registro.escribir(t),
+        })
+      : null
+
   const vistasPlugins =
     anfitrion && plugins
       ? vistasDePlugins(
           join(import.meta.dirname, '../preload/plugin.cjs'),
           (p, abrir) => void plugins.adoptar(p.ruta, p.carpeta, abrir),
           (p) => enviar(CANALES.vistaPluginCerrada, { ruta: p.ruta, carpeta: p.carpeta }),
+          (wc, p) => comentarPlugins?.conectar(wc, p),
         )
       : null
 
@@ -2243,6 +2259,20 @@ export function registrarPuente(s: Servicios): Puente {
     const p = await plugins.paraVista(await proyecto(ruta), CarpetaPlugin.parse(carpeta))
     return p ? vistasPlugins.preparar(p) : null
   })
+  // Comentar (D-387): en su vista propia, el selector de esa página; en un panel de piezas, que dibuja Iridium, el F8 de
+  // siempre de la ventana.
+  ipcMain.on(CANALES.comentarPlugin, (_, ruta: unknown, carpeta: unknown) => {
+    void proyecto(ruta)
+      .then((r) => {
+        if (comentarPlugins?.alternar(r, CarpetaPlugin.parse(carpeta))) return
+        const wc = s.ventana()?.webContents
+        if (!wc || wc.isDestroyed()) return
+        wc.focus()
+        wc.sendInputEvent({ type: 'keyDown', keyCode: 'F8' })
+        wc.sendInputEvent({ type: 'keyUp', keyCode: 'F8' })
+      })
+      .catch(() => {})
+  })
   ipcMain.on(CANALES.respuestaConfirmarPlugin, (_, id: unknown, si: unknown) => {
     if (typeof id !== 'number') return
     confirmaciones.get(id)?.(si === true)
@@ -3416,6 +3446,7 @@ export function registrarPuente(s: Servicios): Puente {
       anfitrion?.cerrarTodo()
     },
     vistasPlugins,
+    comentarPlugins,
     async carpetaIdeas() {
       // Se conoce con la primera lista; si tarda, no se espera más que un momento.
       await Promise.race([discoPreparado, new Promise((r) => setTimeout(r, 5000))])

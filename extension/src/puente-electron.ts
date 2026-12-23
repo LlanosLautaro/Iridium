@@ -14,12 +14,30 @@ interface Puente {
 
 const g = globalThis as unknown as {
   iridiumPuente: Puente
-  iridiumOpciones?: { version?: string }
+  /**
+   * `teclaAparte`: F8 lo atiende el proceso principal (la vista de un plugin de Iridium, D-387) y la página no puede
+   * prender el modo comentar con una tecla inventada.
+   */
+  iridiumOpciones?: { version?: string; proyectoFijo?: string; teclaAparte?: boolean }
   iridiumFuente?: (archivo: string) => Promise<BufferSource>
   iridiumApagar?: () => void
   iridiumPrender?: () => void
+  iridiumAlternar?: () => void
+  /** En un plugin de Iridium: las listas de quien escucha antes que la página (`mundo-comentar.ts`). */
+  iridiumPrimero?: Record<string, ((e: Event) => void)[]>
 }
 const puente = g.iridiumPuente
+// Los oyentes del selector en la ventana van a las listas que ya escuchaban antes que la página. Este `window` es el del
+// mundo aislado: el de la página no cambia.
+const primero = g.iridiumPrimero
+if (primero) {
+  const sumar = window.addEventListener.bind(window) as (...a: unknown[]) => void
+  window.addEventListener = ((tipo: string, f: (e: Event) => void, o?: unknown) => {
+    const lista = Object.hasOwn(primero, tipo) ? primero[tipo] : undefined
+    if (lista) lista.push(f)
+    else sumar(tipo, f, o)
+  }) as typeof window.addEventListener
+}
 const oyentes: ((mensaje: unknown) => unknown)[] = []
 let apagada = false
 
@@ -50,7 +68,7 @@ g.iridiumFuente = async (archivo) => {
 window.addEventListener(
   'keydown',
   (e) => {
-    if (apagada && e.key === 'F8') e.stopImmediatePropagation()
+    if ((apagada || g.iridiumOpciones?.teclaAparte) && e.key === 'F8') e.stopImmediatePropagation()
   },
   true,
 )
@@ -60,4 +78,7 @@ g.iridiumApagar = () => {
 }
 g.iridiumPrender = () => {
   apagada = false
+}
+g.iridiumAlternar = () => {
+  for (const f of oyentes) f({ tipo: 'alternar' })
 }

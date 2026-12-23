@@ -123,7 +123,7 @@ function FilaDePlugin({ f, c }: { f: FilaPieza; c: Contexto }) {
   const abrirArchivo = usarEstado((s) => s.abrirArchivo)
   const haciendo = f.id !== undefined && c.haciendo?.fila === f.id ? c.haciendo : null
   return (
-    <div className="fila con-detalle" data-fila={f.id}>
+    <div className="fila con-detalle" data-fila={f.id} data-ref={f.id}>
       {f.estado && <Senal estado={f.estado} />}
       <span className="principal-fila">
         {f.abrir ? (
@@ -600,6 +600,34 @@ function ListaDeBotones({
   )
 }
 
+/**
+ * Comentar (D-387): prende el F8 de la Revisión sobre este plugin. En su vista propia dice si está prendido; en un panel
+ * de piezas lo prende en la ventana de Iridium, que muestra su propio aviso.
+ */
+function Comentar({ ruta, p }: { ruta: string; p: PluginVista }) {
+  const propia = p.vista === 'propia'
+  const [comentando, setComentando] = useState(false)
+  useEffect(
+    () =>
+      window.iridium.alComentarPlugin((c) => {
+        if (c.ruta === ruta && c.carpeta === p.carpeta) setComentando(c.comentando)
+      }),
+    [ruta, p.carpeta],
+  )
+  return (
+    <button
+      type="button"
+      className="boton sin-fondo chico"
+      aria-pressed={propia ? comentando : undefined}
+      title="Señala algo de este plugin y dile a la IA qué cambiar (F8)"
+      onClick={() => window.iridium.comentarPlugin(ruta, p.carpeta)}
+    >
+      <Icono nombre="revision" />
+      {comentando ? 'Comentando' : 'Comentar'}
+    </button>
+  )
+}
+
 export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }) {
   const p = usePlugins(ruta).find((x) => x.carpeta === carpeta)
   const { ultima, correr } = useCorridas(ruta, carpeta)
@@ -622,16 +650,20 @@ export function PanelPlugin({ ruta, carpeta }: { ruta: string; carpeta: string }
         icono={<Icono nombre={p.icono as NombreIcono} />}
         sub={p.descripcion ?? undefined}
         acciones={
-          botones.length > 0 &&
-          (p.conCodigo ? botones : botones.slice(0, 1)).map((b, i) => (
-            <BotonFicha
-              key={b.id}
-              b={b}
-              principal={i === 0}
-              corriendo={corriendo === b.id}
-              correr={(id) => void correr(id)}
-            />
-          ))
+          (p.conCodigo || botones.length > 0) && (
+            <>
+              {p.conCodigo && <Comentar ruta={ruta} p={p} />}
+              {(p.conCodigo ? botones : botones.slice(0, 1)).map((b, i) => (
+                <BotonFicha
+                  key={b.id}
+                  b={b}
+                  principal={i === 0}
+                  corriendo={corriendo === b.id}
+                  correr={(id) => void correr(id)}
+                />
+              ))}
+            </>
+          )
         }
         vacia={
           !p.conCodigo && botones.length === 0 ? (

@@ -50,7 +50,7 @@ svg.ic { width: 14px; height: 14px; flex: none; stroke: currentColor; fill: none
 .cab .que b { color: var(--texto-2); font-weight: 600; }
 .cab .proy { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 6px; margin-left: auto; border-radius: 5px;
   font: 600 12px/1 var(--ui); color: var(--texto-2); white-space: nowrap; }
-.cab .proy:hover { background: var(--hover); color: var(--texto); }
+.cab button.proy:hover { background: var(--hover); color: var(--texto); }
 .cab .proy svg { width: 11px; height: 11px; rotate: 90deg; color: var(--texto-3); }
 .cab .x { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; color: var(--texto-3); margin-left: auto; flex: none; }
 .cab .proy + .x { margin-left: 0; }

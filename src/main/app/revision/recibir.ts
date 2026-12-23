@@ -62,6 +62,8 @@ export interface ServiciosRevision {
    * proyectos y, sin esto, F8 sobre ella preguntaba de qué proyecto era y se podía elegir otro proyecto, que quedaba recordado.
    */
   propia?: { carpeta: string; codigo: string } | null
+  /** La carpeta de esta Iridium (`app.getAppPath()`): solo a ella se le cree de qué plugin es lo señalado (D-387). */
+  app?: string | null
 }
 
 /** Carpetas que no son código del proyecto: no se buscan archivos en ellas. */
@@ -321,6 +323,17 @@ export class Revision {
     // Es una maqueta (frente Diseño): va siempre a su proyecto, sin recordar nada de la app que la mostró.
     const maqueta = proyectoDeMaqueta(pedido.url, todos)
     if (maqueta) return this.guardarYEnviar(maqueta.proyecto, pedido, null, maqueta.maqueta)
+    // Es el panel de un plugin (D-387): va al proyecto del plugin, no a Iridium, que solo lo muestra.
+    if (
+      pedido.plugin &&
+      pedido.carpeta &&
+      this.s.app &&
+      claveCarpeta(pedido.carpeta) === claveCarpeta(this.s.app)
+    ) {
+      const { carpeta, proyecto: nombre } = pedido.plugin
+      const suyo = todos.find((p) => p.nombre === nombre)
+      if (suyo) return this.comentarioDePlugin(suyo.ruta, carpeta, pedido)
+    }
     const direccion = direccionDe(pedido.url)
     let proyecto = (await this.porNombre(pedido.proyecto)) ?? null
     const deLaApp = pedido.carpeta ? await this.proyectoDeCarpeta(pedido.carpeta, todos) : null
@@ -338,15 +351,31 @@ export class Revision {
     return this.guardarYEnviar(proyecto, pedido, fuente, null)
   }
 
+  /**
+   * Un comentario sobre un plugin (D-387), de su panel o de su vista propia: el plugin y su proyecto los dice Iridium,
+   * nunca la página. Sin archivo ni componentes: los de React son de Iridium, no del plugin.
+   */
+  async comentarioDePlugin(
+    ruta: string,
+    plugin: string,
+    pedido: PedidoComentario,
+  ): Promise<RespuestaComentario> {
+    const proyecto = (await this.s.proyectos()).find((p) => claveCarpeta(p.ruta) === claveCarpeta(ruta))
+    if (!proyecto) return { tipo: 'sin-proyecto', proyectos: [] }
+    const suyo = { ...pedido, url: `iridium-plugin://${plugin}/`, componentes: [], pila: null }
+    return this.guardarYEnviar(proyecto, suyo, null, null, plugin)
+  }
+
   /** Guarda el comentario en la cola de su proyecto y, si se pidió, lo manda a su sesión (H-R2). */
   private async guardarYEnviar(
     elegido: ProyectoConocido,
     pedido: PedidoComentario,
     fuente: { ruta: string; linea: number } | null,
     maqueta: string | null,
+    plugin: string | null = null,
   ): Promise<RespuestaComentario> {
     const anterior = this.colas.get(elegido.ruta) ?? Promise.resolve()
-    const guardar = anterior.then(() => this.guardar(elegido, pedido, fuente, maqueta))
+    const guardar = anterior.then(() => this.guardar(elegido, pedido, fuente, maqueta, plugin))
     this.colas.set(
       elegido.ruta,
       guardar.catch(() => {}),
@@ -365,6 +394,7 @@ export class Revision {
     pedido: PedidoComentario,
     fuente: { ruta: string; linea: number } | null,
     maqueta: string | null,
+    plugin: string | null,
   ): Promise<string> {
     const carpeta = join(proyecto.ruta, ...CARPETA_REVISION)
     await mkdir(carpeta, { recursive: true })
@@ -395,6 +425,7 @@ export class Revision {
             texto: pedido.texto,
             archivo: fuente ? { ruta: fuente.ruta, linea: fuente.linea } : null,
             maqueta,
+            plugin,
             componentes: pedido.componentes,
             url: paginaCorta(pedido.url, proyecto.ruta),
             elemento: pedido.elemento,

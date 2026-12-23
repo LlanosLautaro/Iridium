@@ -16,10 +16,12 @@ export interface DatosComentario {
   archivo: { ruta: string; linea: number } | null
   componentes: string[]
   url: string
-  elemento: { etiqueta: string; texto: string; selector: string }
+  elemento: { etiqueta: string; texto: string; selector: string; ref?: string | undefined }
   conCaptura: boolean
   /** Hecho sobre una maqueta de Diseño (D-105): relativa al proyecto, `docs/diseno/pantallas/bandeja.html`. */
   maqueta?: string | null
+  /** Hecho sobre un plugin del proyecto (D-387): su carpeta en `.iridium/plugins/`. */
+  plugin?: string | null
   /** Cuándo se dejó, en la hora local. */
   fecha: Date
 }
@@ -36,6 +38,8 @@ export interface Comentario {
   pagina: string | null
   /** La maqueta de Diseño sobre la que se hizo, o null (`**Maqueta:**`). */
   maqueta: string | null
+  /** La carpeta del plugin sobre el que se hizo, o null (`**Plugin:**`, D-387). */
+  plugin: string | null
   elemento: string | null
   captura: string | null
   historia: { fecha: string; texto: string }[]
@@ -166,6 +170,7 @@ export function datosSinOtrosProyectos(d: DatosComentario, p: Privado): DatosCom
       ...d.elemento,
       texto: limpiarTexto(d.elemento.texto, p),
       selector: limpiarSelector(d.elemento.selector, p),
+      ...(d.elemento.ref ? { ref: limpiarSelector(d.elemento.ref, p) } : {}),
     },
   }
 }
@@ -198,9 +203,11 @@ export function armarComentario(d: DatosComentario): string {
   const lineas = [`# ${r} — ${tituloDe(d.texto)}`, `<!-- id: ${d.id} -->`, '', '**Estado:** abierto']
   if (d.archivo) lineas.push(`**Dónde:** \`${d.archivo.ruta}\`, línea ${d.archivo.linea}`)
   if (d.maqueta) lineas.push(`**Maqueta:** \`${d.maqueta}\``)
+  if (d.plugin) lineas.push(`**Plugin:** \`${d.plugin}\``)
   if (d.componentes.length) lineas.push(`**Componentes:** ${d.componentes.join(' › ')}`)
   lineas.push(`**Página:** ${d.url}`)
   const elemento = [codigo(d.elemento.etiqueta)]
+  if (d.elemento.ref?.trim()) elemento.push(`ref ${codigo(d.elemento.ref)}`)
   if (d.elemento.texto.trim()) elemento.push(`texto «${enLinea(d.elemento.texto)}»`)
   if (d.elemento.selector) elemento.push(`selector ${codigo(d.elemento.selector)}`)
   lineas.push(`**Elemento:** ${elemento.join(' · ')}`)
@@ -287,6 +294,7 @@ export function leerComentario(nombreArchivo: string, texto: string): Comentario
       .filter(Boolean),
     pagina: campo(texto, 'Página'),
     maqueta: campo(texto, 'Maqueta')?.replace(/`/g, '').trim() || null,
+    plugin: /^`?([\w-]+)`?$/.exec(campo(texto, 'Plugin') ?? '')?.[1] ?? null,
     elemento: campo(texto, 'Elemento'),
     captura: captura ? (/\(([^)]+)\)/.exec(captura)?.[1] ?? null) : null,
     historia,

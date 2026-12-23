@@ -179,6 +179,9 @@ const api: ApiIridium = {
   alCambiarPanelPlugin: (f) =>
     escuchar<{ ruta: string; carpeta: string; panel: PanelPluginVista }>(CANALES.panelPluginCambio, f),
   vistaPlugin: (ruta, carpeta) => ipcRenderer.invoke(CANALES.vistaPlugin, ruta, carpeta),
+  comentarPlugin: (ruta, carpeta) => ipcRenderer.send(CANALES.comentarPlugin, ruta, carpeta),
+  alComentarPlugin: (f) =>
+    escuchar<{ ruta: string; carpeta: string; comentando: boolean }>(CANALES.pluginComentando, f),
   alCerrarVistaPlugin: (f) => escuchar<{ ruta: string; carpeta: string }>(CANALES.vistaPluginCerrada, f),
   alConfirmarPlugin: (f) => escuchar<ConfirmarPlugin>(CANALES.confirmarPlugin, f),
   responderConfirmarPlugin: (id, si) => ipcRenderer.send(CANALES.respuestaConfirmarPlugin, id, si),

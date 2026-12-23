@@ -321,6 +321,8 @@ export function vistasDePlugins(
   alAdoptar: (p: PluginADespertar, abrir: AbrirPagina) => void,
   /** El anfitrión la cerró con el `webview` todavía montado (se recargó, Reintentar): la sección lo vuelve a montar. */
   alCerrarVista: (p: PluginADespertar) => void,
+  /** Se adjuntó la página de una vista propia: F8 comenta en ella (`comentar.ts`, D-387). */
+  alAdjuntar: (wc: WebContents, p: PluginADespertar) => void = () => {},
 ): {
   preparar(p: PluginADespertar): Promise<VistaPlugin>
   esDePlugin(particion: string | undefined): boolean
@@ -368,6 +370,7 @@ export function vistasDePlugins(
       wc.on('did-finish-load', () => {
         if (!wc.isDestroyed()) wc.setZoomFactor(zoom)
       })
+      alAdjuntar(wc, e.p)
       alAdoptar(e.p, (_p, desde) => {
         vigilar(wc, desde)
         let cerrada = false

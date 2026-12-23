@@ -6763,3 +6763,16 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Es lo único que anda para cualquier app sin adivinar qué hace falta.
 
 **Consecuencias:** Un formato nuevo en `docs/scripts.md`, con su lector, su control y su novedad del framework. Los proyectos lo suman al ponerse al día. El log de un armado que falló queda en `armado-fallado.log`, y la tarjeta dice qué espera la actualización.
+
+## D-387 — Comentar en un plugin usa el F8 de siempre, y lo señalado va al proyecto del plugin
+**Fecha:** 2026-12-22 · **Frente:** Plugins · **Origen:** T-300 (la primera de sus partes)
+
+**Contexto:** El pedido daba dos caminos: una función `$.comentar` que cada plugin llama, o que F8 ande sobre un plugin. La vista propia de un plugin corre encerrada (su sesión, sin red), donde la extensión de la Revisión no entra; y un panel de piezas lo dibuja Iridium, así que F8 ahí mandaba el comentario a Iridium y no al proyecto.
+
+**Opciones:** 1. F8 en cualquier plugin, sin que el plugin haga nada. 2. `$.comentar`, con un botón que escribe cada plugin. 3. Las dos.
+
+**Decisión:** La 1, con un botón **Comentar** en la cabecera de todo plugin con código. El plugin puede ponerle nombre a lo suyo con `data-ref`, y el comentario lo dice. El comentario lleva `**Plugin:**`.
+
+**Motivo:** Anda en los plugins que ya existen, se usa igual que en las maquetas y las apps, y un plugin no gana ningún permiso nuevo.
+
+**Consecuencias:** De qué plugin y proyecto es lo dice Iridium, no la página: un plugin no puede mandar un comentario a otro proyecto ni prender el modo comentar solo. Lo que un plugin dibuja en un `canvas` se señala entero, sin sus partes; si uno lo necesita, se suma `$.comentar`.

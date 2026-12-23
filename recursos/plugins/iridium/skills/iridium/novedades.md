@@ -113,3 +113,7 @@ Un plugin con `"acceso": "completo"` puede sumar `"fondo": true` y un `fondo.js`
 ## 2026-12-22 — El armado dice qué necesita de lo que git ignora
 Solo si: docs/scripts.md
 Iridium arma la app instalada (`armar · abierta`) en una copia aparte del último commit, donde no está lo que git ignora. Las dependencias (`node_modules`, también las de cada parte de un proyecto con `workspaces`) las pone Iridium. Si el script de armar usa algo más que git ignora y que él mismo no genera (un programa que se baja, un modelo, un APK armado aparte), sumale a ese script de `docs/scripts.md` la línea `**Necesita:**` con sus rutas desde la raíz: `` **Necesita:** `app/recursos/ffmpeg` · `celular/apk` `` (D-386). Para saber si hace falta, mirá `git status --short --ignored` contra lo que lee el script, y el log del último armado que falló: `armado-fallado.log`, en `%APPDATA%\Centro de Desarrollo\armados\<carpeta del proyecto>-…`. Si no hay un script con `armar · abierta` o no usa nada así, no cambies nada.
+
+## 2026-12-22 — Un plugin se comenta con F8
+Solo si: .iridium/plugins
+El usuario puede señalar algo de un plugin con código y comentarlo, como en una maqueta: llega un `R-n.md` con `**Plugin:**` (D-387, `referencias/plugins.md` › Comentar con F8). Si el proyecto tiene un plugin con `"vista": "propia"` que muestra cosas de un archivo del proyecto (los nodos de una pizarra, las filas de una tabla), poné en cada una `data-ref` con su id, así el comentario dice cuál es. Si no tiene ninguno así, no cambies nada.
