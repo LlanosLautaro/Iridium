@@ -9,7 +9,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Proyectos archivados | Proyectos | pantallas/archivados.html | 2026-11-21 00:55 |
 | Nuevo proyecto | Proyectos | pantallas/nuevo-proyecto.html | 2026-11-20 22:56 |
 | Eliminar un proyecto | Proyectos | pantallas/eliminar.html | 2026-11-20 22:56 |
-| Un proyecto sin hitos: la tarjeta en A, B y C | Proyectos | pantallas/sin-hitos-tarjeta.html | — |
+| Un proyecto sin hitos: la tarjeta en A, B y C | Proyectos | pantallas/sin-hitos-tarjeta.html | 2026-12-23 16:45 |
 | Novedades en la tarjeta | Proyectos | pantallas/novedades-tarjeta.html | 2026-11-26 19:20 |
 | Ideas y enlaces para revisar | Ideas | pantallas/ideas-proyecto-c.html | 2026-12-22 12:30 |
 | Ideas del inicio (sin proyecto) | Ideas | pantallas/ideas-inicio-c.html | 2026-12-21 18:51 |
@@ -35,7 +35,7 @@ Las maquetas de la interfaz de Iridium (D-105): el rediseño en negro sin acento
 | Un camino por frente | Mapa y Frentes | pantallas/mapa-b.html | 2026-11-18 00:48 |
 | Antes del hito 10 (los hitos) | Mapa y Frentes | pantallas/mapa-hitos.html | 2026-11-18 00:48 |
 | El camino de hoy, con tamaño y «sola» | Mapa y Frentes | pantallas/frentes-b.html | 2026-11-22 20:35 |
-| Sin hitos · A, por hacer | Mapa y Frentes | pantallas/sin-hitos-a.html | — |
+| Sin hitos · A, por hacer | Mapa y Frentes | pantallas/sin-hitos-a.html | 2026-12-23 16:45 |
 | Sin hitos · B, el registro | Mapa y Frentes | pantallas/sin-hitos-b.html | — |
 | Sin hitos · C, Frentes sin los hitos | Mapa y Frentes | pantallas/sin-hitos-c.html | — |
 | Diseño | Diseño | pantallas/diseno.html | 2026-12-21 00:00 |

@@ -13,9 +13,10 @@ import type {
   PreguntaMapa,
   PreguntaNueva,
 } from '../../compartido/puente'
-import { nombreDelHito, type TipoProyecto } from '../../compartido/tipos-proyecto'
+import { conHitos, nombreDelHito, type TipoProyecto } from '../../compartido/tipos-proyecto'
 import { MIRAR_QUIETOS_CADA_MS, type PasoSolo, type RevisionSola } from '../core/avance'
 import { tieneFramework } from '../core/control'
+import { trabajoDelEspacio } from '../core/espacio'
 import { leerGuia } from '../core/guia'
 import {
   type FrenteLeido,
@@ -101,7 +102,10 @@ const MARCA_PASO: Partial<Record<EstadoPaso, PasoCamino['marca']>> = {
   otro: 'otro',
 }
 
-/** `tipo`: el de la ficha (D-221), que da el nombre del hito 9 (TP-H4). */
+/**
+ * `tipo`: el de la ficha (D-221), que da el nombre del hito 9 (TP-H4). Un espacio no tiene hitos, aunque su `estado.md`
+ * todavía los nombre: en su lugar va su trabajo (D-395).
+ */
 export function mapaDe(
   d: DocumentosProyecto,
   preguntas: PreguntaNueva[],
@@ -120,7 +124,18 @@ export function mapaDe(
   const delActual = leidos.find((h) => h.numero === actual)
   const documento = documentoDe(d, delActual?.documento ?? null)
   const { frentes, porEmpezar, nucleo } = frentesDe(d, estado, preguntas, framework)
-  const conHitos = actual === null || actual < OPERACION || frentes.length === 0
+  if (!conHitos(tipo))
+    return {
+      tipo: 'mapa',
+      hito: null,
+      documento: null,
+      hitos: null,
+      espacio: trabajoDelEspacio(leerTrabajo(d.texto(TRABAJO) ?? '').items),
+      frentes,
+      porEmpezar,
+      nucleo,
+    }
+  const caminoHitos = actual === null || actual < OPERACION || frentes.length === 0
   return {
     tipo: 'mapa',
     hito:
@@ -131,7 +146,7 @@ export function mapaDe(
             nombre: nombreDelHito(actual, tipo, guia?.nombreHito ?? delActual?.nombre ?? ''),
           },
     documento,
-    hitos: conHitos ? caminoDeHitos(d, leidos, guia, esperas, framework, tipo) : null,
+    hitos: caminoHitos ? caminoDeHitos(d, leidos, guia, esperas, framework, tipo) : null,
     frentes,
     porEmpezar,
     nucleo,
@@ -420,15 +435,16 @@ export function pasosSolos(
   d: DocumentosProyecto,
   preguntas: PreguntaNueva[],
   proyecto: { ruta: string; nombre: string },
+  tipo: TipoProyecto = 'app',
 ): PasoSolo[] {
-  const mapa = mapaDe(d, preguntas)
+  const mapa = mapaDe(d, preguntas, tipo)
   if (mapa.tipo !== 'mapa') return []
   const esperas = esperasDe(d, preguntas)
   const r: PasoSolo[] = []
   const estado = d.texto(ESTADO) ?? ''
   // Antes de operación (T-165): primero los pasos de la ruta del hito en curso, que cuenta como el frente en curso.
-  r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
-  const hito = hitoDelProyecto(estado)
+  if (conHitos(tipo)) r.push(...pasosDelHitoEnCurso(d, estado, esperas, proyecto))
+  const hito = conHitos(tipo) ? hitoDelProyecto(estado) : null
   for (const f of mapa.frentes) {
     if (f.estado === 'en pausa' || f.error) continue
     const texto = d.texto(f.documento)
@@ -585,6 +601,7 @@ export function revisionDe(
   proyecto: { ruta: string; nombre: string },
   preguntas: PreguntaNueva[] = [],
   ahora = Date.now(),
+  tipo: TipoProyecto = 'app',
 ): RevisionSola {
   const r: RevisionSola = {
     ruta: proyecto.ruta,
@@ -620,13 +637,13 @@ export function revisionDe(
     .filter((i) => !i.tamanoTexto)
     .map((i) => i.codigo)
     .slice(0, POR_REVISION)
-  const mapa = mapaDe(d, preguntas)
+  const mapa = mapaDe(d, preguntas, tipo)
   if (mapa.tipo !== 'mapa') return r
   // Antes de operación (T-165): el hito en curso sin ruta, y los pasos de su ruta sin tamaño (menos el visto bueno, que
   // no lo toma el avance solo).
   const estado = d.texto(ESTADO) ?? ''
-  const hito = hitoDelProyecto(estado)
-  const hitos = rutasDeHitos(d, estado)
+  const hito = conHitos(tipo) ? hitoDelProyecto(estado) : null
+  const hitos = conHitos(tipo) ? rutasDeHitos(d, estado) : []
   const sinRuta = hitos.find((h) => !h.ruta)
   r.hitoSinRuta = sinRuta ? `${sinRuta.numero} — ${sinRuta.nombre} (\`${sinRuta.documento}\`)` : null
   for (const h of hitos) {

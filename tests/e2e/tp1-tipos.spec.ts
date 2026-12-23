@@ -83,7 +83,7 @@ test('Nuevo proyecto ofrece el tipo; una herramienta lo dice en la tarjeta (TP-H
   await win.getByRole('button', { name: 'Nuevo proyecto' }).click()
   const cuadro = win.getByRole('dialog', { name: 'Nuevo proyecto' })
   const tipos = cuadro.getByRole('radiogroup', { name: 'Tipo' })
-  await expect(tipos.getByRole('radio')).toHaveCount(3)
+  await expect(tipos.getByRole('radio')).toHaveCount(4)
   await expect(tipos.getByRole('radio', { name: /^App/ })).toBeChecked()
   await expect(tipos).toContainText('La usas solo tú, para una tarea tuya.')
   await cuadro.getByRole('textbox', { name: 'Nombre' }).fill('Delta')

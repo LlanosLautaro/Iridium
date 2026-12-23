@@ -246,7 +246,13 @@ test('con el teclado y el lector de pantalla: la tarjeta dice el paso y Frenar e
   test.setTimeout(120_000)
   await writeFile(
     join(datos, 'config.json'),
-    JSON.stringify({ version: 1, raiz, avanceSolo: { ...avance, aLaVez: 1 } }),
+    JSON.stringify({
+      version: 1,
+      raiz,
+      avanceSolo: { ...avance, aLaVez: 1 },
+      // Sin nada que vaya solo, Gamma tendría su revisión de frentes quietos (D-398) y se tomaría primero.
+      avanceApagado: { proyectos: [join(raiz, 'Gamma')], frentes: [] },
+    }),
   )
   // Solo dos proyectos con un paso «sola»: el que se frena y el que toma su lugar (Gamma, sin «sola», no entra).
   await writeFile(

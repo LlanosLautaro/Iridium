@@ -1,6 +1,7 @@
 // Lo que la sección Skills (modulos/skills/) recibe del proceso principal: las skills de la PC por origen, las copias
 // dobles y cómo está cada proyecto con el framework (Skills › Framework, frente Orden, W-13).
 import type { Cita } from './citas'
+import type { TipoProyecto } from './tipos-proyecto'
 
 /** De dónde llega una skill (modulos/skills/diseno-tecnico.md › Dónde se leen las skills). */
 export const ORIGENES = ['propia', 'tercero', 'complemento', 'cuenta'] as const
@@ -84,6 +85,8 @@ export interface NovedadFramework {
    * configuración de Playwright tiene tres nombres); null, a todos.
    */
   soloSi: string[] | null
+  /** Solo les toca a los proyectos de estos tipos (D-395); sin decir, a todos. */
+  tipos?: TipoProyecto[]
 }
 
 /** Las novedades que tiene un proyecto (al día o con avisos); vacío si no tiene. */

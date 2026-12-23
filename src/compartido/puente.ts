@@ -70,6 +70,8 @@ export interface TarjetaProyecto {
   problema: string | null
   /** El tipo de la ficha (D-221); sin ficha o sin el campo, app. */
   tipo?: TipoProyecto
+  /** Solo en un espacio (D-395): cuántos `T-n` pendientes tiene; la tarjeta dice «3 por hacer». */
+  porHacer?: number
   /** Es el proyecto de la demo (`"demo": true` en su ficha, D-264): la tarjeta lleva la pastilla «demo». */
   demo?: true
   /** null = el proyecto no tiene `docs/estado.md` (o no se reconoce nada). */
@@ -1275,6 +1277,23 @@ export interface TrabajoMapa {
   titulo: string
 }
 
+/** Un trabajo en la sección Trabajo de un espacio (D-395). */
+export interface TrabajoEspacio extends TrabajoMapa {
+  /** Su frente, si el espacio los usa. */
+  frente: string | null
+  tamano: TamanoPaso | null
+  sola: boolean
+  /** Solo en lo hecho: el día de su «Hecho el AAAA-MM-DD»; null si no lo dice. */
+  hechoEl: string | null
+}
+
+/** Lo que un espacio muestra en lugar de los hitos (D-395); lo hecho, lo último primero. */
+export interface TrabajoDelEspacio {
+  ahora: TrabajoEspacio[]
+  porHacer: TrabajoEspacio[]
+  hecho: TrabajoEspacio[]
+}
+
 /** Un frente con carpeta (`docs/modulos/<carpeta>/`), con su camino (MA-1 a MA-4, MA-8, MA-9). */
 export interface FrenteMapa {
   /** Su carpeta. */
@@ -1341,6 +1360,8 @@ export type MapaProyecto =
       documento: string | null
       /** Antes del hito 10 o sin frentes (D-142): los hitos como camino, con los pasos del actual como ramas. */
       hitos: PasoCamino[] | null
+      /** Solo en un espacio, que no tiene hitos: su trabajo (D-395). */
+      espacio?: TrabajoDelEspacio
       /** Los frentes con carpeta: el activo primero, después en el orden de la tabla «Módulos». */
       frentes: FrenteMapa[]
       /** Lo aprobado que todavía no empezó (MA-6, D-143). */

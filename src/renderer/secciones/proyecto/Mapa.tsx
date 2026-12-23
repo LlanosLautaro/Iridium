@@ -8,12 +8,14 @@
 import {
   type CSSProperties,
   type KeyboardEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
 } from 'react'
+import { diaCorto } from '../../../compartido/fechas'
 import {
   archivado,
   avanceDelFrente,
@@ -28,6 +30,7 @@ import {
   NUCLEO,
   queSigue,
   type Tarjeta,
+  TRABAJO,
   tarjetasDeFrentes,
 } from '../../../compartido/frentes'
 import type {
@@ -35,9 +38,11 @@ import type {
   MapaProyecto,
   PasoCamino,
   PreguntaMapa,
+  TrabajoDelEspacio,
+  TrabajoEspacio,
   TrabajoMapa,
 } from '../../../compartido/puente'
-import { usarEstado, vistaDe } from '../../estado'
+import { tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera } from '../../ui/Cabecera'
 import { DivisorColumnaFrentes } from '../../ui/Divisor'
 import { Icono } from '../../ui/Icono'
@@ -91,13 +96,15 @@ export function Mapa({ ruta }: { ruta: string }) {
   // Las preguntas de cada frente se responden ahí mismo (R-105): las trae la Bandeja.
   useLeerPendientes(ruta)
   const abrirDoc = usarEstado((s) => s.abrirDoc)
+  // Un espacio no tiene hitos: la sección se llama Trabajo (D-395).
+  const espacio = usarEstado((s) => tarjetaDe(s.lista, ruta)?.tipo === 'espacio')
   const hito = m?.tipo === 'mapa' ? m.hito : null
   const documento = m?.tipo === 'mapa' ? m.documento : null
   const archivados = m?.tipo === 'mapa' ? m.frentes.filter(archivado).length : 0
   return (
     <>
       <Cabecera
-        titulo="Frentes"
+        titulo={espacio ? 'Trabajo' : 'Frentes'}
         sub={hito && `Hito ${hito.numero}${hito.nombre ? ` · ${hito.nombre}` : ''}`}
         acciones={
           <>
@@ -244,7 +251,7 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const frente = m.frentes.find((f) => f.clave === elegida && tarjetas.some((t) => t.clave === f.clave))
   const empezar = m.porEmpezar.frentes.find((f) => `${EMPEZAR}${f.nombre}` === elegida)
   const todosArchivados = !m.hitos && m.frentes.length > 0 && tarjetas.length === 0
-  const soloHitos = tarjetas.length <= 1 && !!m.hitos
+  const soloHitos = tarjetas.length <= 1 && (!!m.hitos || !!m.espacio)
   const id = useId()
   // El ancho de la columna de los frentes (R-162): se arrastra de su borde y se recuerda.
   const anchoColumna = usarEstado((s) => s.preferencias.anchoColumnaFrentes)
@@ -252,6 +259,8 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
     <p className="gris-mapa">
       Todos los frentes están archivados: ninguno tiene nada por hacer. Activa «Archivados» para verlos.
     </p>
+  ) : elegida === TRABAJO && m.espacio ? (
+    <VistaTrabajo ruta={ruta} t={m.espacio} preguntas={m.nucleo} />
   ) : elegida === NUCLEO ? (
     <VistaNucleo ruta={ruta} m={m} />
   ) : empezar ? (
@@ -644,6 +653,147 @@ function ListaTrabajo({
         </button>
       ))}
     </div>
+  )
+}
+
+/** De lo hecho en un espacio, cuántos se ven sin pedir los demás. */
+const HECHOS_A_LA_VISTA = 3
+
+/**
+ * El trabajo de un espacio (D-395, maqueta `sin-hitos-a`), en lugar de los hitos: lo que te espera, lo de ahora, lo que
+ * falta y lo último hecho. Un clic abre el trabajo en `trabajo.md`.
+ */
+function VistaTrabajo({
+  ruta,
+  t,
+  preguntas,
+}: {
+  ruta: string
+  t: TrabajoDelEspacio
+  preguntas: PreguntaMapa[]
+}) {
+  const [todos, setTodos] = useState(false)
+  const trabajando = usarEstado((s) =>
+    s.fichas.some((f) => f.estado === 'trabajando' && mismaCarpeta(f.ruta, ruta)),
+  )
+  const hoy = new Date()
+  const hechos = todos ? t.hecho : t.hecho.slice(0, HECHOS_A_LA_VISTA)
+  const otros = t.hecho.length - HECHOS_A_LA_VISTA
+  const vacio = t.ahora.length + t.porHacer.length + t.hecho.length === 0
+  return (
+    <section className="frente-mapa" aria-label="Trabajo">
+      <PreguntasFrente ruta={ruta} preguntas={preguntas} />
+      {t.ahora.length > 0 && (
+        <GrupoTrabajo
+          ruta={ruta}
+          titulo="Ahora"
+          items={t.ahora}
+          // Con varios en curso no se sabe en cuál anda la IA: no se dice de ninguno.
+          pie={() =>
+            trabajando &&
+            t.ahora.length === 1 && (
+              <span className="senal verde">
+                <Icono nombre="sync" gira />
+                Trabajando
+              </span>
+            )
+          }
+        />
+      )}
+      {t.porHacer.length > 0 && (
+        <GrupoTrabajo
+          ruta={ruta}
+          titulo="Por hacer"
+          cuenta={t.porHacer.length}
+          items={t.porHacer}
+          pie={(x) => (
+            <>
+              {x.tamano && <span title="Cuánto cuesta">{x.tamano}</span>}
+              {x.sola && (
+                <span className="senal" title="La IA lo puede hacer sin preguntarte nada">
+                  <Icono nombre="robot" />
+                  sola
+                </span>
+              )}
+            </>
+          )}
+        />
+      )}
+      {!vacio && t.ahora.length + t.porHacer.length === 0 && (
+        <p className="gris-mapa">Nada por hacer por ahora.</p>
+      )}
+      {t.hecho.length > 0 && (
+        <GrupoTrabajo
+          ruta={ruta}
+          titulo="Hecho"
+          cuenta={t.hecho.length}
+          items={hechos}
+          pie={(x) => x.hechoEl && <span>{diaCorto(x.hechoEl, hoy)}</span>}
+        >
+          {otros > 0 && (
+            <button
+              type="button"
+              className="boton sin-fondo mas-hechos"
+              aria-expanded={todos}
+              onClick={() => setTodos(!todos)}
+            >
+              {todos ? 'Ver solo los últimos' : otros === 1 ? 'Ver el otro' : `Ver los otros ${otros}`}
+            </button>
+          )}
+        </GrupoTrabajo>
+      )}
+      {vacio && (
+        <p className="gris-mapa">
+          Todavía no hay trabajos anotados. Cuéntale a la IA qué quieres hacer, o anótalo en Ideas.
+        </p>
+      )}
+    </section>
+  )
+}
+
+function GrupoTrabajo({
+  ruta,
+  titulo,
+  cuenta,
+  items,
+  pie,
+  children,
+}: {
+  ruta: string
+  titulo: string
+  cuenta?: number
+  items: TrabajoEspacio[]
+  pie: (t: TrabajoEspacio) => ReactNode
+  children?: ReactNode
+}) {
+  const abrirTrabajo = usarEstado((s) => s.abrirTrabajo)
+  return (
+    <section className="bloque" aria-label={titulo}>
+      <h2 className="bloque-titulo">
+        {titulo} {cuenta !== undefined && <span className="cuenta">{cuenta}</span>}
+      </h2>
+      <div className="filas lista-mapa">
+        {items.map((t) => (
+          <button
+            key={t.codigo}
+            type="button"
+            className="fila se-abre"
+            title="Abrir en trabajo.md"
+            onClick={() => abrirTrabajo(ruta, t.codigo)}
+          >
+            <span className="codigo">{t.codigo}</span>
+            <span className="principal-fila">
+              <span className="titulo-fila">{t.titulo}</span>
+            </span>
+            <span className="pie-paso">
+              {t.frente && <span>{t.frente}</span>}
+              {pie(t)}
+            </span>
+          </button>
+        ))}
+      </div>
+      {children}
+    </section>
   )
 }
 

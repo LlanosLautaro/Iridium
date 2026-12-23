@@ -60,6 +60,10 @@ export function textoNovedades(f: TarjetaProyecto['framework']): string | null {
   return `${n} ${n === 1 ? 'novedad' : 'novedades'} del framework`
 }
 
+/** «3 por hacer» (D-395): lo que falta en un espacio, que no tiene hitos; null sin nada o en otro tipo. */
+export const textoPorHacer = (p: Pick<TarjetaProyecto, 'porHacer'>): string | null =>
+  p.porHacer ? `${p.porHacer} por hacer` : null
+
 export function textoHito(h: NonNullable<TarjetaProyecto['hito']>): string {
   if (h.numero === null) return h.nombre ?? 'Sin hito'
   return `Hito ${h.numero}${h.nombre ? ` · ${h.nombre}` : ''}`
@@ -258,6 +262,7 @@ export function Tarjeta({
   // Al pie, solo el frente en curso: el hito y el Próximo paso no van en la tarjeta (R-83, R-84); se leen en el
   // proyecto y en el nombre de la tarjeta.
   const frente = p.hito?.frente ? enQue : null
+  const porHacer = p.archivado ? null : textoPorHacer(p)
   const actualiza =
     actualizacion?.armando != null ||
     actualizacion?.fallo === true ||
@@ -289,7 +294,7 @@ export function Tarjeta({
     tipo,
     p.demo && 'de la demo',
     p.reemplazadoPor && `pasa a ${p.reemplazadoPor}`,
-    p.hito ? textoHito(p.hito) : 'sin estado',
+    p.tipo === 'espacio' ? porHacer : p.hito ? textoHito(p.hito) : 'sin estado',
     p.framework === 'viejo' && 'framework viejo',
     enQue,
     preguntas ?? (marca !== 'cuenta' && TEXTO_MARCA[marca]),
@@ -395,7 +400,7 @@ export function Tarjeta({
         </span>
       </div>
       <p className="desc">{p.descripcion}</p>
-      {(frente || conSenales || conAvisos || novedades || enlaces) && (
+      {(frente || porHacer || conSenales || conAvisos || novedades || enlaces) && (
         <div className="pie-t">
           {frente && (
             <span className="linea en-que" title={frente}>
@@ -403,6 +408,7 @@ export function Tarjeta({
               {p.hito?.frente?.paso && ` · ${p.hito.frente.paso}`}
             </span>
           )}
+          {porHacer && <span className="linea">{porHacer}</span>}
           {conAvisos && p.framework !== null && p.framework !== 'viejo' && (
             <span
               className="linea senal rojo avisos-t"

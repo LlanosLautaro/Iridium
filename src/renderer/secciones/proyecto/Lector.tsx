@@ -5,7 +5,7 @@
 import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AnchoHoja } from '../../../compartido/puente'
 import type { ContenidoDocumento } from '../../../compartido/visor'
-import { type LugarDoc, usarEstado, vistaDe } from '../../estado'
+import { type LugarDoc, tarjetaDe, usarEstado, vistaDe } from '../../estado'
 import { Cabecera, Filtros } from '../../ui/Cabecera'
 import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
@@ -63,6 +63,7 @@ export function useDocumentos(ruta: string): string[] | null {
 export function BotonAtras({ ruta }: { ruta: string }) {
   const atras = usarEstado((s) => vistaDe(s.vistas, ruta).atras)
   const volver = usarEstado((s) => s.volver)
+  const espacio = usarEstado((s) => tarjetaDe(s.lista, ruta)?.tipo === 'espacio')
   const paso = atras.at(-1)
   const adonde = !paso
     ? ''
@@ -73,7 +74,7 @@ export function BotonAtras({ ruta }: { ruta: string }) {
         : (
             {
               pendientes: 'la Bandeja de entrada',
-              mapa: 'Frentes',
+              mapa: espacio ? 'Trabajo' : 'Frentes',
               ideas: 'Ideas',
               docs: 'Docs',
               archivos: 'Archivos',

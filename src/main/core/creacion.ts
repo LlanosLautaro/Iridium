@@ -1,6 +1,6 @@
 // Copiado de la app anterior de proyectos (D-026).
 // Reglas del nombre de un proyecto nuevo (D-020): sin disco ni VS Code.
-import type { TipoProyecto } from '../../compartido/tipos-proyecto'
+import { conHitos, type TipoProyecto } from '../../compartido/tipos-proyecto'
 
 /** Largo máximo del nombre: deja margen al límite de rutas de Windows dentro del proyecto. */
 /** Las instrucciones de la IA en la raíz de un proyecto: las leen Claude y Codex (D-263). */
@@ -39,6 +39,10 @@ export const PLANTILLAS_PROYECTO_NUEVO = [
   'decisiones.md',
   'perfil-proyecto.md',
   'scripts.md',
+  // Las de un espacio, que no tiene hitos (D-395).
+  'espacio/instrucciones-ia.md',
+  'espacio/README-docs.md',
+  'espacio/estado.md',
 ] as const
 
 export type PlantillasProyectoNuevo = Record<(typeof PLANTILLAS_PROYECTO_NUEVO)[number], string>
@@ -74,38 +78,57 @@ export function plantillaProyectoNuevo(
   tipo: TipoProyecto = 'app',
 ): ArchivoNuevo[] {
   const de = (archivo: keyof PlantillasProyectoNuevo) => p[archivo].replace(/\r\n/g, '\n')
-  const instrucciones = de('instrucciones-ia.md')
+  const espacio = !conHitos(tipo)
+  const instrucciones = de(espacio ? 'espacio/instrucciones-ia.md' : 'instrucciones-ia.md')
     .replace(/^> Guardar en la raíz.*\n\n/m, '')
     .replace('[una frase de `00-idea.md`]', '(todavía sin escribir: sale de `docs/00-idea.md`)')
-  const estado = de('estado.md')
+  const estado = de(espacio ? 'espacio/estado.md' : 'estado.md')
     .replace('[nombre]', nombre)
     .replaceAll('AAAA-MM-DD', fecha)
     .replace('[N] — [Nombre] — en curso', '0 — Idea cruda — en curso')
     .replace('| 0 | Idea cruda | pendiente |', '| 0 | Idea cruda | en curso |')
     .replace(
       /^\[Hasta cinco renglones.*$/m,
-      'Proyecto recién creado con la plantilla básica: todavía no tiene la idea escrita.',
+      espacio
+        ? 'Espacio recién creado: todavía no tiene trabajos anotados.'
+        : 'Proyecto recién creado con la plantilla básica: todavía no tiene la idea escrita.',
     )
-    .replace(/^\[Una acción concreta.*$/m, 'Hito 0: escribir la idea cruda con lo que cuente el usuario.')
+    .replace(
+      /^\[Una acción concreta.*$/m,
+      espacio
+        ? 'Anotar en `trabajo.md` lo primero que cuente el usuario y hacerlo.'
+        : 'Hito 0: escribir la idea cruda con lo que cuente el usuario.',
+    )
     .replace(/^\*\*Leer antes:\*\* \[.*$/m, '**Leer antes:** nada todavía.')
   const ficha = {
     version: 1,
     descripcion: '',
-    estado: 'idea',
+    // Un espacio se usa desde el primer día: no hay nada que construir antes.
+    estado: espacio ? 'en-uso' : 'idea',
     etiquetas: [],
     icono: null,
     archivado: false,
     reemplazadoPor: null,
-    // Sin tipo es una app (TP-H1): el campo va solo en una herramienta o un juego.
+    // Sin tipo es una app (TP-H1): el campo va solo en los otros tipos.
     ...(tipo === 'app' ? {} : { tipo }),
   }
   return [
     { ruta: ARCHIVO_INSTRUCCIONES, texto: instrucciones },
-    { ruta: 'docs/README.md', texto: de('README-docs.md').replaceAll('AAAA-MM-DD', fecha) },
+    {
+      ruta: 'docs/README.md',
+      texto: de(espacio ? 'espacio/README-docs.md' : 'README-docs.md').replaceAll('AAAA-MM-DD', fecha),
+    },
     { ruta: 'docs/estado.md', texto: estado },
     { ruta: 'docs/trabajo.md', texto: `${hasta(de('trabajo.md'), '## T-1')}\n(nada todavía)\n` },
     { ruta: 'docs/decisiones.md', texto: hasta(de('decisiones.md'), '| D-001') },
-    { ruta: 'docs/perfil-proyecto.md', texto: de('perfil-proyecto.md').replaceAll('AAAA-MM-DD', fecha) },
+    ...(espacio
+      ? []
+      : [
+          {
+            ruta: 'docs/perfil-proyecto.md',
+            texto: de('perfil-proyecto.md').replaceAll('AAAA-MM-DD', fecha),
+          },
+        ]),
     {
       ruta: 'docs/scripts.md',
       texto: `${hasta(de('scripts.md'), '## ')}\n(Todavía no hay scripts: el proyecto no tiene código.)\n`,

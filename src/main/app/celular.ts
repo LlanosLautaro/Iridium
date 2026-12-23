@@ -36,6 +36,7 @@ import {
   NUCLEO,
   queSigue,
   type Tarjeta,
+  TRABAJO,
   tarjetasDeFrentes,
 } from '../../compartido/frentes'
 import {
@@ -76,6 +77,7 @@ export function detalleDeTarjeta(t: TarjetaProyecto): string | null {
   const h = t.hito
   if (!h) return t.descripcion || null
   if (h.frente) return h.frente.paso ? `${h.frente.nombre} · ${h.frente.paso}` : h.frente.nombre
+  if (t.porHacer) return `${t.porHacer} por hacer`
   if (h.numero !== null && h.nombre) return `${h.numero} — ${h.nombre}`
   return h.proximoPaso
 }
@@ -359,6 +361,18 @@ export function frentesCelular(m: MapaLeido, o: Parameters<typeof tarjetasDeFren
       const estado = m.hito ? `Hito ${m.hito.numero}${m.hito.nombre ? ` · ${m.hito.nombre}` : ''}` : ''
       return { ...t, ...base, estado, pasos: sinDestino(m.hitos ?? []) }
     }
+    if (t.clave === TRABAJO && m.espacio)
+      return {
+        ...t,
+        ...base,
+        estado: 'Lo que falta hacer',
+        teEsperan: m.nucleo,
+        aprobado: [
+          ...m.espacio.ahora.map((x) => ({ codigo: x.codigo, titulo: x.titulo, enCurso: true })),
+          ...m.espacio.porHacer.map((x) => ({ codigo: x.codigo, titulo: x.titulo, enCurso: false })),
+        ],
+        nota: m.espacio.ahora.length + m.espacio.porHacer.length > 0 ? null : 'Nada por hacer por ahora.',
+      }
     if (t.clave === NUCLEO)
       return {
         ...t,

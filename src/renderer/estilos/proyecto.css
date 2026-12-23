@@ -252,6 +252,10 @@
 .aparte-mapa {
   margin-top: var(--esp-6);
 }
+/* «Ver los otros 9», debajo de lo hecho en un espacio (D-395) */
+.mas-hechos {
+  align-self: flex-start;
+}
 /* Los títulos de trabajo.md, tal cual: los largos bajan de renglón (D-143) */
 .lista-mapa .titulo-fila {
   white-space: normal;

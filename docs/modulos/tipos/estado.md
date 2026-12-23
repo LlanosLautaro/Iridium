@@ -1,9 +1,9 @@
 # Estado del módulo: Tipos de proyecto
 
 **Tipo:** plugin (el framework), con lo que Iridium lee de él
-**Última actualización:** 2026-12-22
+**Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2
-**Toca:** `src/compartido/tipos-proyecto.ts` · `src/main/core/control/ficha.ts` · `src/renderer/secciones/proyectos/NuevoProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/`
+**Toca:** `src/compartido/tipos-proyecto.ts` · `src/main/core/espacio.ts` · `src/main/core/control/ficha.ts` · `src/renderer/secciones/proyectos/NuevoProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -21,7 +21,7 @@
 ## En qué estamos ahora
 Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154): la parte de juegos de la Biblioteca ya está (D-399), así que su propuesta puede ir sola.
 
-**2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Elegiste Espacio (Q-550) y ver primero lo que falta (Q-551): D-395.
+**2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Elegiste Espacio (Q-550) y ver primero lo que falta (Q-551): D-395. Construido el 2026-12-23 (TP-I3); lo miras en Q-565.
 
 ## Ruta
 - [x] Aprobar la propuesta: qué cambia en una herramienta personal y dónde se dice el tipo (Q-329, Q-330, Q-331)
@@ -31,7 +31,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Escribir la variante en el framework, con la novedad para tus herramientas (T-1, TP-I2, Q-344)
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
 - [x] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278)
-- [ ] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, D-395, grande, sola)
+- [x] Construir el tipo Espacio, sin hitos: el framework, lo que lee Iridium y su control (T-278, TP-I3, Q-565)
 - [ ] Proponer la variante del juego: qué cambia en cada hito, partiendo de la parte Juegos de la Biblioteca y de cómo le fue al juego en marcha, y dejarte la pregunta para elegir (T-154, mediano, sola)
 - [ ] Escribir en el framework la variante del juego que elijas (T-154, grande, depende; de la propuesta de arriba)
 
@@ -47,6 +47,7 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 |---|---|---|
 | TP-I1 | Iridium: el tipo en la ficha, Nuevo proyecto, la tarjeta y su menú, el aviso, el hito 9 con su nombre y la regla del control | hecho (probada en Q-341, 2026-12-02) |
 | TP-I2 | El framework: el campo en la ficha, las secciones «En una herramienta personal» de los hitos 1, 2, 9 y 10, y la novedad | hecho (probada en Q-344, 2026-12-02) |
+| TP-I3 | El tipo Espacio, sin hitos: el framework, la tarjeta, la sección Trabajo, el control y las novedades por tipo (T-278, D-395) | hecho (comprobado en `evidencia/TP-I3.md`; tu ojo, en Q-565) |
 
 ## Log de iteraciones
 ### TP-I1 — 2026-11-29
@@ -64,6 +65,29 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - La novedad «Cada proyecto dice su tipo» (D-214): con la ficha sin `tipo`, si el perfil dice que lo usa solo el usuario, la IA deja una pregunta con el tipo; si lo usan otros o se publica, es una app y no pregunta. Iridium mismo es una app (publica versiones para compartir, D-085): no lleva el campo.
 - No hizo falta lector ni regla nuevos: los puso TP-I1. Pruebas: `tests/tp2-framework.test.ts` (4: el campo y la sección en `SKILL.md`, la sección de cada hito, el portón del 9, la ficha) y la lista de novedades en `tests/or-novedades.test.ts`; la suite completa pasa (1212). De paso, `pnpm lint` volvió a pasar: dos estilos de T-72 tenían finales de línea de Windows.
 
+### TP-I3 — 2026-12-23
+Criterios (para el evaluador), con un espacio que tiene una pregunta, un trabajo en curso, tres por hacer y doce hechos:
+- Nuevo proyecto ofrece Espacio con su explicación («Trabajos sueltos sobre algo tuyo, sin una app que terminar.»); al crearlo, la tarjeta dice «en uso · espacio» y el control no marca nada.
+- La tarjeta de un espacio dice «3 por hacer» al pie y no nombra ningún hito, tampoco al pasar el mouse.
+- En la barra del proyecto la sección se llama Trabajo, no Frentes, y su título también.
+- Trabajo muestra, en este orden, lo que te espera, Ahora, Por hacer con su cuenta (con el tamaño y «sola») y Hecho con su cuenta y el día; ningún hito.
+- De lo hecho se ven los tres últimos, el más nuevo arriba, y «Ver los otros 9» muestra el resto.
+- Al tocar un trabajo se abre en `trabajo.md`.
+- Si el espacio usa un frente, el frente se ve en Trabajo con su camino, y lo suelto también.
+- Un espacio sin nada anotado lo dice, sin huecos ni errores.
+- Cambiar una app con hitos a Espacio desde el menú de la tarjeta avisa y ofrece «Pedírselo a la IA», que deja el pedido citado sin mandarlo; al volver a App, los hitos reaparecen como estaban.
+- *(tu ojo)* Se entiende para qué es un espacio y la sección contesta qué sigue.
+
+Lo hecho:
+- `espacio` es un cuarto tipo (`compartido/tipos-proyecto.ts` › `conHitos`). Su trabajo sale de `trabajo.md` (`core/espacio.ts`); el Mapa lo da en lugar de los hitos, y el avance solo y su revisión tampoco miran los hitos que hayan quedado escritos.
+- La sección Trabajo muestra lo suelto y, si el espacio usa frentes, cada uno en su tarjeta con su camino. El celular recibe lo mismo sin actualizar su app, pero ahí la pantalla se sigue llamando Frentes.
+- «3 por hacer» cuenta lo aprobado sin empezar, también lo de sus frentes; lo que está en curso va en Ahora.
+- Un espacio nace en uso y sin perfil, con sus plantillas (`plantillas/espacio/`). El control no le pide hitos, rutas de hito ni maquetas.
+- Las novedades pueden decir `Tipos:`: las seis de hitos, maquetas y evaluador ya no le tocan a un espacio.
+- Sin novedad del framework: los proyectos que ya existen no cambian solos, el tipo se elige en la tarjeta.
+- Al volver a cambiar el tipo, el pedido anterior que quedó citado sin mandar se saca (lo encontró el evaluador, `evidencia/TP-I3.md`).
+- Pruebas: `tests/tp3-espacio.test.ts` (10) y `tests/e2e/tp3-espacio.spec.ts` (4, con la app abierta).
+
 ## Calidad (paso 8, 2026-12-02)
 **Historias.** TP-H1 a TP-H4 tienen su prueba (`tests/tp1-tipos.test.ts`, `tests/e2e/tp1-tipos.spec.ts`) y lo del framework, la suya (`tests/tp2-framework.test.ts`); lo que solo se ve en tus proyectos lo probaste en Q-341 y Q-344.
 
@@ -76,5 +100,5 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Construir el tipo Espacio, con la sección Trabajo que muestra primero lo que falta (D-395), en un solo cambio: el framework, lo que lee Iridium, el control y sus pruebas (T-278, D-086). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; después va la propuesta de la variante del juego (T-154), que ya no espera nada.
-**Leer antes:** `sin-hitos.md`; `decisiones.md` › D-395; `diseno-tecnico.md`.
+Proponer la variante del juego (T-154): qué cambia en cada hito, partiendo de la parte Juegos de la Biblioteca. Va solo. Con tu respuesta a Q-565 se cierra el tipo Espacio.
+**Leer antes:** `decisiones.md` › D-399; `propuesta.md`; la parte Juegos de la Biblioteca.

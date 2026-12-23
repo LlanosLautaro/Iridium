@@ -2,11 +2,13 @@
 // índice (`SKILL.md`) y una entrada por tema en la carpeta de su área. Este lector dice qué datos tiene cada entrada y
 // qué está mal; lo usan el control (en el repo de Iridium) y sus pruebas (D-086).
 
+import { TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
+
 export const RUTA_BIBLIOTECA_EN_REPO = 'recursos/plugins/iridium/skills/biblioteca'
 
 export const AREAS = ['recetas', 'diseno', 'desarrollo', 'juegos', 'fuentes'] as const
 export const CLASES = ['receta', 'guía', 'catálogo', 'fuentes'] as const
-const TIPOS = ['app', 'herramienta', 'juego']
+const TIPOS: readonly string[] = TIPOS_PROYECTO
 const CORRE = ['escritorio', 'página', 'consola', 'celular']
 const CAMPOS = ['Clase', 'Para', 'Se aplica', 'Fuente', 'Revisada'] as const
 /** Más líneas que esto y la entrada se parte en dos. */

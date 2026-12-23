@@ -183,6 +183,8 @@ export type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
 /** Las claves de los Hitos y el Núcleo llevan «:», que no puede tener una carpeta: un frente `nucleo` no se confunde. */
 export const HITOS = ':hitos'
 export const NUCLEO = ':nucleo'
+/** Lo suelto de un espacio, en lugar de los Hitos y el Núcleo (D-395). */
+export const TRABAJO = ':trabajo'
 /** La clave de un frente por empezar: no tiene carpeta, va por su nombre. */
 export const EMPEZAR = 'empezar:'
 
@@ -224,7 +226,8 @@ function detalleDe(f: FrenteMapa): string {
 const porFecha = (a: FrenteMapa, b: FrenteMapa) => (b.actualizado ?? '').localeCompare(a.actualizado ?? '')
 
 /**
- * Las tarjetas de Frentes en su orden, para la PC y el celular (T-320): los Hitos antes de la operación, el frente que
+ * Las tarjetas de Frentes en su orden, para la PC y el celular (T-320): los Hitos antes de la operación (o el trabajo
+ * suelto de un espacio), el frente que
  * cambió último, el Núcleo, los demás, los que están por empezar y los archivados.
  */
 export function tarjetasDeFrentes(
@@ -248,7 +251,7 @@ export function tarjetasDeFrentes(
   const suelta = { avance: null, motivo: null } as const
   // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
   const nucleo: Tarjeta[] =
-    m.frentes.length > 0 && (sinFrente.length > 0 || m.nucleo.length > 0)
+    !m.espacio && m.frentes.length > 0 && (sinFrente.length > 0 || m.nucleo.length > 0)
       ? [
           {
             clave: NUCLEO,
@@ -278,8 +281,23 @@ export function tarjetasDeFrentes(
         },
       ]
     : []
+  // Un espacio no tiene hitos: primero va su trabajo, con las preguntas que no son de un frente (D-395).
+  const trabajo: Tarjeta[] = m.espacio
+    ? [
+        {
+          clave: TRABAJO,
+          nombre: 'Trabajo',
+          detalle: (m.espacio.ahora[0] ?? m.espacio.porHacer[0])?.titulo ?? 'Nada por hacer',
+          preguntas: m.nucleo.length,
+          frenan: m.nucleo.filter((q) => q.frena).length,
+          ...suelta,
+          grupo: 'activos',
+        },
+      ]
+    : []
   return [
     ...hitos,
+    ...trabajo,
     // El Núcleo, debajo del frente que cambió último (D-181).
     ...activos.slice(0, 1),
     ...nucleo,

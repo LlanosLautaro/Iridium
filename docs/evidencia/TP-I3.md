@@ -1,0 +1,19 @@
+# Comprobado — TP-I3 · El tipo Espacio, sin hitos
+**Quién:** otra IA (un subagente de Claude que no hizo el trabajo)
+**Fecha:** 2026-12-23
+**Gasto:** 99 mil tokens en 6 min
+**Cómo:** la app armada en `out/` abierta con Playwright y Electron, escondida (`IRIDIUM_OCULTA=1`), con el motor falso (`IRIDIUM_MOTOR=falso`) y carpetas temporales, en 1440×900 (Trabajo, también en 1024×768); un spec propio y temporal (ya borrado) con un espacio de una pregunta, un trabajo en curso, tres por hacer y doce hechos
+
+- [x] Nuevo proyecto ofrece Espacio con su explicación; al crearlo, la tarjeta dice «en uso · espacio» y el control no marca nada — sin avisos en la tarjeta ni en la conversación, también después de un turno de la IA — `evidencia/TP-I3/nuevo.png`, `evidencia/TP-I3/tarjeta-nueva.png`
+- [x] La tarjeta de un espacio dice «3 por hacer» al pie y no nombra ningún hito, tampoco al pasar el mouse — lectura exigente: tampoco si `estado.md` conserva los hitos de cuando era una app. El texto del mouse se leyó de la tarjeta («Alfa · en uso · espacio · 3 por hacer · Próximo: Seguir. · 1 en la bandeja»): no sale en la captura — `evidencia/TP-I3/tarjeta.png`, `evidencia/TP-I3/tarjeta-con-hitos-viejos.png`
+- [x] En la barra del proyecto la sección se llama Trabajo, no Frentes, y su título también — la barra es de íconos: el nombre se leyó del texto al pasar el mouse y del que oye el lector de pantalla; en toda la ventana no aparece «Frentes» — `evidencia/TP-I3/barra.png`, `evidencia/TP-I3/trabajo.png`
+- [x] Trabajo muestra, en este orden, lo que te espera, Ahora, Por hacer con su cuenta (con el tamaño y «sola») y Hecho con su cuenta y el día; ningún hito — tampoco con hitos viejos en `estado.md`; en 1024 px nada se corta — `evidencia/TP-I3/trabajo.png`, `evidencia/TP-I3/trabajo-1024.png`
+- [x] De lo hecho se ven los tres últimos, el más nuevo arriba, y «Ver los otros 9» muestra el resto — quedan los doce a la vista y el botón pasa a «Ver solo los últimos»; con otra muestra de números y fechas cruzados, ordena por el día y no por el número — `evidencia/TP-I3/trabajo.png`, `evidencia/TP-I3/hechos-todos.png`
+- [x] Al tocar un trabajo se abre en `trabajo.md` — probado con uno en curso, uno por hacer y dos hechos: cada vez queda a la vista el que se tocó — `evidencia/TP-I3/trabajo-md.png`
+- [x] Si el espacio usa un frente, el frente se ve en Trabajo con su camino, y lo suelto también — a la izquierda, «Trabajo» y el frente; lo pendiente del frente figura además en Por hacer, con el nombre del frente — `evidencia/TP-I3/frente-lista.png`, `evidencia/TP-I3/frente-camino.png`
+- [x] Un espacio sin nada anotado lo dice, sin huecos ni errores — «Todavía no hay trabajos anotados. Cuéntale a la IA qué quieres hacer, o anótalo en Ideas.»; lo mismo si falta el archivo `trabajo.md` — `evidencia/TP-I3/vacio.png`
+- [x] Cambiar una app con hitos a Espacio desde el menú de la tarjeta avisa y ofrece «Pedírselo a la IA», que deja el pedido citado sin mandarlo; al volver a App, los hitos reaparecen como estaban — la sección Frentes dice lo mismo antes y después, y `estado.md` no cambió ni una letra — `evidencia/TP-I3/menu.png`, `evidencia/TP-I3/aviso.png`, `evidencia/TP-I3/citado.png`, `evidencia/TP-I3/app-antes.png`, `evidencia/TP-I3/app-despues.png`
+- [-] Se entiende para qué es un espacio y la sección contesta qué sigue — necesita tu ojo: va en la prueba — `evidencia/TP-I3/nuevo.png`, `evidencia/TP-I3/trabajo.png`
+
+## Visto de paso, fuera de los criterios
+- Si pides «Pedírselo a la IA» y, sin mandarlo, vuelves el proyecto a App, el pedido «Pasó a espacio» sigue citado en la conversación: si se manda, le pide a la IA pasar a espacio un proyecto que ya es una app. Arreglado el 2026-12-23 después de esta recorrida, con su prueba automática (`tests/e2e/tp3-espacio.spec.ts`) — `evidencia/TP-I3/app-despues.png` (abajo a la derecha)

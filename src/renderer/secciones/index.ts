@@ -82,7 +82,13 @@ export interface SeccionDeProyecto {
   grupo: 'sigue' | 'dentro'
   /** Si está solo en algunos proyectos: cuándo sale en la barra. */
   soloSi?: (p: TarjetaProyecto) => boolean
+  /** Cómo se llama en un espacio, que no tiene hitos (D-395). */
+  enEspacio?: string
 }
+
+/** El nombre de una sección en ese proyecto. */
+export const nombreDeSeccion = (s: SeccionDeProyecto, p: TarjetaProyecto | null | undefined): string =>
+  (p?.tipo === 'espacio' && s.enEspacio) || s.nombre
 
 /** Una carpeta simple (D-095, W-3) no tiene `docs/estado.md`: no hay nada que seguir, ni Mapa ni preguntas. */
 const sigue = (p: TarjetaProyecto) => p.framework !== null
@@ -96,7 +102,7 @@ const noEsMascota = (p: TarjetaProyecto) => !p.mascota
 export const SECCIONES_PROYECTO: readonly SeccionDeProyecto[] = [
   { id: 'mascota', nombre: 'Mascota', icono: 'mascota', grupo: 'dentro', soloSi: (p) => p.mascota === true },
   { id: 'pendientes', nombre: 'Bandeja de entrada', icono: 'pendientes', grupo: 'sigue', soloSi: sigue },
-  { id: 'mapa', nombre: 'Frentes', icono: 'mapa', grupo: 'sigue', soloSi: sigue },
+  { id: 'mapa', nombre: 'Frentes', enEspacio: 'Trabajo', icono: 'mapa', grupo: 'sigue', soloSi: sigue },
   // Las ideas y los enlaces para revisar (frente Ideas, D-128 a D-130): `T-n` de `trabajo.md` con `Idea:`.
   { id: 'ideas', nombre: 'Ideas', icono: 'ideas', grupo: 'sigue', soloSi: sigue },
   { id: 'revision', nombre: 'Revisión', icono: 'revision', grupo: 'sigue', soloSi: sigue },

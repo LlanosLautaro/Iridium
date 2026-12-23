@@ -4,8 +4,10 @@ import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import type { CarpetasIridium, ListaProyectos, PreguntaNueva, TarjetaProyecto } from '../../compartido/puente'
+import { conHitos, leerTipo } from '../../compartido/tipos-proyecto'
 import { queEjecuta } from '../core/abrir'
 import { dondeDe } from '../core/control'
+import { trabajoDelEspacio } from '../core/espacio'
 import { armarTarjeta, ordenarTarjetas } from '../core/grilla'
 import { rutaIconoSegura } from '../core/metadatos'
 import { novedadesDelProyecto } from '../core/novedades-framework'
@@ -14,6 +16,7 @@ import type { CarpetaProyecto } from '../core/proyectos'
 import type { RecuerdoTarjetas } from '../core/recuerdo-tarjetas'
 import { CARPETA_REVISION, leerComentario } from '../core/revision/comentario'
 import { fechaDelFramework, ultimaDelFramework } from '../core/skills'
+import { leerTrabajo } from '../core/trabajo'
 import { leerScripts, RUTA_SCRIPTS } from '../core/visor/scripts'
 import type { CarpetasEnDisco } from '../infra/carpeta-iridium'
 import { nombreDePropia } from '../infra/mascotas'
@@ -135,8 +138,20 @@ async function leerFramework(c: CarpetaProyecto): Promise<TarjetaProyecto['frame
     fecha,
     (r) => existsSync(join(c.ruta, ...r.split('/'))),
     ultima,
+    tipoDe(c),
   )
   return { avisos: avisos.map((a) => `${dondeDe(a)} — ${a.texto}`), novedades }
+}
+
+/** El tipo de la ficha ya leída; sin ficha o con una dañada, app. */
+const tipoDe = (c: CarpetaProyecto) =>
+  c.metadatos?.tipo === 'ok' ? leerTipo(c.metadatos.metadatos.otros.tipo) : 'app'
+
+/** Cuánto falta hacer en un espacio (D-395); en los demás no se lee. */
+async function leerPorHacer(c: CarpetaProyecto): Promise<number> {
+  if (conHitos(tipoDe(c))) return 0
+  const texto = await textoSiExiste(join(c.ruta, 'docs', 'trabajo.md'))
+  return texto === null ? 0 : trabajoDelEspacio(leerTrabajo(texto).items).porHacer.length
 }
 
 /** Lo que abre el proyecto (frente Abrir, AB-1): el script marcado `ejecutar` de `docs/scripts.md`, o null. */
@@ -146,15 +161,18 @@ async function leerEjecutar(ruta: string): Promise<TarjetaProyecto['ejecutar']> 
 }
 
 async function tarjetaDe(c: CarpetaProyecto): Promise<TarjetaProyecto> {
-  const [icono, preguntas, revision, skills, framework, ultimoCambio, ejecutar] = await Promise.all([
-    leerIcono(c),
-    leerPendientes(c.ruta),
-    contarRevisionAbiertos(c.ruta),
-    skillsEnProyecto(c.ruta),
-    leerFramework(c),
-    leerUltimoCambio(c.ruta),
-    leerEjecutar(c.ruta),
-  ])
+  const [icono, preguntas, revision, skills, framework, ultimoCambio, ejecutar, porHacer] = await Promise.all(
+    [
+      leerIcono(c),
+      leerPendientes(c.ruta),
+      contarRevisionAbiertos(c.ruta),
+      skillsEnProyecto(c.ruta),
+      leerFramework(c),
+      leerUltimoCambio(c.ruta),
+      leerEjecutar(c.ruta),
+      leerPorHacer(c),
+    ],
+  )
   return armarTarjeta({
     nombre: c.nombre,
     ruta: c.ruta,
@@ -167,6 +185,7 @@ async function tarjetaDe(c: CarpetaProyecto): Promise<TarjetaProyecto> {
     framework,
     ultimoCambio,
     ejecutar,
+    porHacer,
   })
 }
 

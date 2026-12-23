@@ -41,7 +41,7 @@ export const reglaFicha: Regla = (a) => {
     linea: lineaDe(a.ficha, 'tipo'),
     texto: casi
       ? `el tipo se escribe \`${casi}\`, en minúscula y sin espacios (dice «${malo}»)`
-      : `el tipo «${malo}» no existe: es \`herramienta\` o \`juego\`; una app no lleva el campo`,
+      : `el tipo «${malo}» no existe: es \`herramienta\`, \`juego\` o \`espacio\`; una app no lleva el campo`,
   })
   return avisos
 }

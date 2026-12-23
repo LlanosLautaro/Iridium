@@ -81,11 +81,24 @@ No se usan `completo`, `saltado`, `reabierto`, `bloqueado`, `aprobada`, `validad
 **Leé solo la referencia del hito en curso** (y la del anterior si hace falta contexto). Las demás referencias: `modulos.md` (frentes), `perfil-proyecto.md` (protección), `ronda-ux.md` (operación) y `pasar-al-framework.md`.
 
 ### El tipo del proyecto
-El campo `tipo` de la ficha dice para quién se hace. Una **app** (sin el campo) recorre los hitos como están. Una **herramienta personal** (`"tipo": "herramienta"`) cambia los hitos 1, 2, 9 y 10: en esos, leé además la sección «En una herramienta personal» de su referencia, que manda sobre lo que diga el resto. Su hito 9 se llama **Ponerla en uso**: escribilo así en la tabla de hitos de `estado.md` (la fila sigue siendo la 9). Un **juego**, por ahora, recorre los hitos de una app; antes de definirlo, investigarlo, elegir su motor o construirlo, mirá la parte Juegos de la biblioteca (› La biblioteca), que empieza por `juegos/borrador-jugable.md`. La herramienta se ahorra lanzamiento y operación, no definición, diseño ni pruebas: el principio 3 no cambia.
+El campo `tipo` de la ficha dice para quién se hace. Una **app** (sin el campo) recorre los hitos como están. Una **herramienta personal** (`"tipo": "herramienta"`) cambia los hitos 1, 2, 9 y 10: en esos, leé además la sección «En una herramienta personal» de su referencia, que manda sobre lo que diga el resto. Su hito 9 se llama **Ponerla en uso**: escribilo así en la tabla de hitos de `estado.md` (la fila sigue siendo la 9). Un **juego**, por ahora, recorre los hitos de una app; antes de definirlo, investigarlo, elegir su motor o construirlo, mirá la parte Juegos de la biblioteca (› La biblioteca), que empieza por `juegos/borrador-jugable.md`. La herramienta se ahorra lanzamiento y operación, no definición, diseño ni pruebas: el principio 3 no cambia. Un **espacio** (`"tipo": "espacio"`) no tiene hitos: › Un espacio.
 
 - Si el perfil (hito 2) termina con más de un usuario o publicado, no es una herramienta: proponé cambiar el tipo con una `Q-n`.
 - Una herramienta sin ventana (una consola, un bot) tiene UX igual: sus comandos, sus mensajes y sus errores; el hito 6 se descarta con ese motivo.
 - Si el usuario cambia el tipo de un proyecto que ya pasó alguno de esos hitos, revisalos con el tipo nuevo: el portón del 9 y los huecos aceptados que ya no hagan falta.
+
+### Un espacio
+Un proyecto que no termina en una app (el mantenimiento de una PC, una carpeta de configuración, un registro personal) es un **espacio**: `"tipo": "espacio"` en la ficha (D-395). Se trabaja por tareas sueltas y cada una se cierra sola. No es una carpeta simple: guarda sus preguntas, su trabajo y sus decisiones. Esta sección manda sobre lo que diga el resto.
+
+- **No tiene:** hitos, ruta de hito ni portón; `perfil-proyecto.md` (las reglas propias, como un disco que no se toca, van en su `AGENTS.md`); maquetas ni el orden «sin código antes del hito 7» (un script o un plugin es trabajo normal desde el primer día); documentos de los hitos (`00-` a `10-`). Los principios 1 y 3 no le tocan. El evaluador aparte, solo para algo con pantalla, como un plugin.
+- **Tiene:** `estado.md` con `**Última actualización:**`, `## En qué estamos ahora`, `## Preguntas abiertas` y `## Próximo paso`, sin `## Hito actual` ni la tabla de hitos (`plantillas/espacio/`); `trabajo.md`, `decisiones.md`, `scripts.md`, `respuestas/`, los plugins, la ficha, el control y el avance solo, como cualquier proyecto.
+- **El trabajo es `trabajo.md`.** Todo lo que se hace es un `T-n`, aunque se pida y se haga en el momento: `pendiente` con su `Tamaño:` (y `sola` si va sin el usuario), `en curso` al empezarlo y `hecho` al cerrarlo, con `Hecho el AAAA-MM-DD: …` y el resultado (qué se borró, cuánto se liberó): es su registro. Iridium lo muestra en la sección **Trabajo**, que ocupa el lugar de Frentes: lo que espera al usuario, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer».
+- **Los frentes** se pueden usar, no hacen falta: uno se abre solo para algo grande con pasos propios, con su `## Ruta`, y no espera ningún hito.
+- **Scripts de una sola vez** (los que el usuario corre como administrador para una tarea) van en `scripts/` y se citan en la `Q-n` de tipo tarea; en `scripts.md`, solo los que se usan seguido.
+- **El cierre de la sesión** es el de siempre; el commit, si la carpeta usa git.
+- **En `decisiones.md`**, donde va el hito o el paso, el `T-n` del que sale la decisión.
+- **Pasar un proyecto a espacio** (el usuario cambió el tipo en la tarjeta): `estado.md` queda con las secciones de arriba y `docs/README.md` y `AGENTS.md`, como sus plantillas de `plantillas/espacio/`. Si los hitos se recorrieron de verdad, `## Hito actual` y su tabla se dejan como están: Iridium no los muestra ni los revisa, y vuelven si cambia el tipo. Si eran inventados, se sacan, y un perfil sin llenar también. Lo demás no se borra. **De espacio a otro tipo:** se escriben `## Hito actual` y la tabla según dónde está de verdad, y el perfil.
+- Un espacio que empieza a construir una app dejó de serlo: proponé cambiar el tipo con una `Q-n`.
 
 ### Protocolo de cada hito
 1. **Contexto:** `estado.md`, `perfil-proyecto.md`, los documentos anteriores que hagan falta y la referencia del hito.
@@ -353,7 +366,7 @@ La tarjeta sale de `.proyecto.json` en la raíz. Sin ficha o con el JSON roto, d
 ```
 
 - Obligatorios: `version` (1) y `estado`, uno de `idea`, `en-desarrollo`, `en-uso`, `pausado`, `descontinuado`, `en-rescate`, `para-eliminar` (decide el grupo de la grilla). `nombre` es opcional: el nombre visible si no es el de la carpeta.
-- `tipo`: `herramienta` (la usa solo el usuario, para una tarea suya) o `juego`; sin el campo es una app, y una app no lo escribe. Lo elige el usuario en **Nuevo proyecto** y lo cambia desde el menú de la tarjeta; vos lo cambiás solo si te lo pide. Cambia algunos hitos (Los hitos › El tipo del proyecto); cómo se elige, en `referencias/ficha.md` › El tipo.
+- `tipo`: `herramienta` (la usa solo el usuario, para una tarea suya), `juego` o `espacio` (trabajos sueltos, sin hitos); sin el campo es una app, y una app no lo escribe. Lo elige el usuario en **Nuevo proyecto** y lo cambia desde el menú de la tarjeta; vos lo cambiás solo si te lo pide. Cambia algunos hitos (Los hitos › El tipo del proyecto); cómo se elige, en `referencias/ficha.md` › El tipo.
 - `icono`: ruta relativa dentro del proyecto (svg, png, jpg, webp, gif, ico), nunca absoluta ni con `..`; `null` es el genérico. De costumbre, un `.proyecto-icono.svg` con el estilo de `referencias/iconos.md`.
 - `reemplazadoPor`: la carpeta del proyecto que lo reemplaza, o `null`. `archivadoEl` (opcional, `AAAA-MM-DD`) lo escribe Iridium al archivar y lo saca al desarchivar: no lo escribas vos; `demo` (`true`) también, en el proyecto que crea la demo de Iridium. Los campos que no conozcas, dejalos como están.
 - El usuario cambia `estado`, `tipo`, `archivado` e `icono` desde el menú de la tarjeta: releé la ficha antes de tocarla. Al cerrar un hito, revisá que el estado y la descripción sigan siendo ciertos.
@@ -372,7 +385,7 @@ Solo si: docs/diseno/piezas.css
 Cada pieza de `docs/diseno/piezas.css` empieza con su ficha…
 ```
 
-- Una por `## AAAA-MM-DD — Qué cambió`, del más viejo al más nuevo, sin repetir el título en el mismo día; `Solo si:` (opcional, la línea siguiente) es un archivo o carpeta del proyecto, relativo, o varios separados por ` · ` (`Solo si: playwright.config.ts · playwright.config.js`): solo les toca a los que tienen alguno; debajo, qué tiene que hacer el proyecto.
+- Una por `## AAAA-MM-DD — Qué cambió`, del más viejo al más nuevo, sin repetir el título en el mismo día; `Solo si:` (opcional, la línea siguiente) es un archivo o carpeta del proyecto, relativo, o varios separados por ` · ` (`Solo si: playwright.config.ts · playwright.config.js`): solo les toca a los que tienen alguno; `Tipos:` (opcional, en su propia línea antes del texto) son los tipos de proyecto a los que les toca, separados por ` · ` (`Tipos: app · herramienta · juego`, lo que es de hitos y no le toca a un espacio); debajo, qué tiene que hacer el proyecto.
 - **Al cambiar el framework** de una forma que le pide algo a un proyecto que ya lo sigue (un formato nuevo, una regla nueva del control que hay que cumplir a mano), sumá su novedad al final, en el mismo cambio.
 - **Al ponerte al día** (te llega el pedido con la lista): hacé lo que pide cada una y al terminar poné en `**Framework:**` la fecha y el título de la última, como dice el pedido (`**Framework:** 2026-11-27 · Las pruebas no ocupan la pantalla del usuario`): así una novedad que se suma después el mismo día no cuenta como vista. Si una no aplica, decilo; si necesita una decisión del usuario, una `Q-n`.
 
@@ -431,4 +444,4 @@ Al pasar un portón o terminar una iteración, cerrá así. Un chat nuevo se pag
 - La biblioteca (la skill `biblioteca`, al lado): recetas, guías, catálogos y fuentes (`SKILL.md` › La biblioteca).
 - `referencias/pasar-al-framework.md`: cómo pasar un proyecto de la guía de hitos (o una carpeta simple) al framework.
 - `novedades.md`: los cambios del framework que les piden algo a los proyectos, con fecha.
-- `plantillas/`: `estado.md`, `trabajo.md`, `README-docs.md`, `decisiones.md`, `perfil-proyecto.md`, `scripts.md`, `instrucciones-ia.md`; en `plantillas/modulo/`, las de cada frente, y en `plantillas/diseno/`, el índice de las maquetas.
+- `plantillas/`: `estado.md`, `trabajo.md`, `README-docs.md`, `decisiones.md`, `perfil-proyecto.md`, `scripts.md`, `instrucciones-ia.md`; en `plantillas/espacio/`, las de un espacio; en `plantillas/modulo/`, las de cada frente, y en `plantillas/diseno/`, el índice de las maquetas.

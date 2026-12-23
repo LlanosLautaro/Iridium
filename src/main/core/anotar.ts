@@ -217,7 +217,11 @@ export function leerDecision(args: Record<string, unknown>): Leido<DecisionNueva
   const faltan = (['contexto', 'decision', 'consecuencias'] as const).filter((c) => !texto(args[c]).trim())
   if (faltan.length) return { error: `Falta: ${faltan.join(', ')}.` }
   const hito = enUnaLinea(texto(args.hito))
-  if (!hito) return { error: 'Falta «hito»: el número del hito o el paso del frente (10, PL-I7).' }
+  if (!hito)
+    return {
+      error:
+        'Falta «hito»: el número del hito o el paso del frente (10, PL-I7); en un espacio, el T-n del que sale.',
+    }
   return {
     ok: {
       titulo: t,

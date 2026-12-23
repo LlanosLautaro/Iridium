@@ -6,6 +6,7 @@ Cómo se escribe una (formato en `SKILL.md` › Las novedades del framework):
 
 - `## AAAA-MM-DD — Qué cambió`, en una línea; la fecha es la del cambio en el framework y el título no se repite en el mismo día.
 - `Solo si: <ruta>` (opcional, la línea siguiente): solo les toca a los proyectos que tienen ese archivo o carpeta; con varias separadas por ` · `, a los que tienen alguna.
+- `Tipos: <tipo>` (opcional, en su línea antes del texto): solo les toca a los proyectos de esos tipos (`app`, `herramienta`, `juego`, `espacio`; varios, separados por ` · `). Lo que es de hitos, maquetas o el evaluador no le toca a un espacio: `Tipos: app · herramienta · juego`.
 - Debajo, qué tiene que hacer el proyecto, corto y concreto.
 
 Va acá solo lo que le pide algo a un proyecto que ya sigue el framework; lo que el control ya marca se anota igual si hay que hacer algo más que corregir el aviso.
@@ -39,6 +40,7 @@ Solo si: DESIGN.md · PRODUCT.md · .impeccable
 El framework ya no usa skills de diseño de afuera (impeccable y otras): la única fuente del design system es `docs/diseno/` (`tokens.css`, `piezas.css` y las maquetas), que es lo que muestra Diseño. Si el proyecto tiene `DESIGN.md`, sus tokens y piezas pasan a `docs/diseno/` como dice `referencias/pasar-al-framework.md` (los valores no cambian; si ya están ahí, no se copian) y sus reglas en palabras, a `docs/06-ui.md` › Design system; después se quita. `PRODUCT.md` resume `docs/`: lo que diga y `docs/` no, pasa a su documento, y se quita. La carpeta `.impeccable/` se quita. Los documentos que los citaban como fuente (`06-ui.md`, el código) pasan a citar `docs/diseno/`; lo que los nombra como historia (decisiones, exploración) queda como está.
 
 ## 2026-12-02 — Cada proyecto dice su tipo
+Tipos: app · herramienta · juego
 La ficha suma el campo `tipo` (`SKILL.md` › La ficha y › Los hitos › El tipo del proyecto): una herramienta personal recorre distinto los hitos 1, 2, 9 y 10, y su hito 9 se llama «Ponerla en uso». Si `.proyecto.json` no tiene `tipo`, mirá `docs/perfil-proyecto.md`: si lo usan o lo van a usar otras personas, o se publica, es una app y no hace falta nada. Si lo usa solo el usuario, dejá una `Q-n` de decisión «¿Qué tipo de proyecto es <nombre>?» con `Opciones: A) Herramienta personal (recomendada: …) · B) App`. Con la respuesta, escribí el tipo en la ficha (una app no lo escribe) y, si es herramienta y ya pasó alguno de esos hitos, revisalos con su sección «En una herramienta personal»: el nombre del hito 9 en `estado.md`, su portón y los huecos aceptados que ya no hagan falta.
 
 ## 2026-12-02 — Cada frente dice qué toca
@@ -69,6 +71,7 @@ Toda `Q-n` de decisión lleva una línea `Decide:` debajo de `Tipo:` (qué se el
 
 ## 2026-12-10 — Los hitos tienen ruta y los frentes se abren en cualquier hito
 Solo si: docs/estado.md
+Tipos: app · herramienta · juego
 Antes de operación, el documento del hito en curso (del 1 al 9) lleva `## Ruta` arriba, con el formato de la de un frente, y termina en el visto bueno del portón, nunca `sola` (`SKILL.md` › La ruta de un hito): el Mapa la muestra como el camino del hito y el avance solo toma de ella, sin pasar nunca un hito. Si el proyecto está en un hito del 1 al 9, escribí la ruta de ese hito con lo que falta para su portón (lo hecho, `[x]`; lo que va sin el usuario, con su tamaño y `sola`; lo que espera una respuesta, con su `Q-n`). Si una parte del proyecto tiene vida propia, abrila como frente aunque no esté en operación y contalo en una línea (`SKILL.md` › Frentes); los pasos de un frente que esperan un hito que el proyecto no alcanzó van `depende`. Si el proyecto está en operación (hito 10), no hay nada que hacer. Desde que el proyecto está al día con esta novedad, el control pide la ruta del hito en curso.
 
 ## 2026-12-10 — Las apps de Android llegan al celular desde Iridium
@@ -84,14 +87,17 @@ Cada informe del evaluador aparte (`docs/evidencia/<ID>.md`) lleva, debajo de `*
 
 ## 2026-12-13 — La UX se ve en maquetas vivas desde el hito 4
 Solo si: docs/estado.md
+Tipos: app · herramienta · juego
 Desde el hito 4 las pantallas se dibujan como maquetas vivas en Iridium › Diseño, con color, en vez de dibujos en texto (D-340, `referencias/04-ux.md`): al empezar la UX se elige una dirección provisional (una pregunta de tipo decisión con dos o tres) y con ella van `docs/diseno/tokens.css` y unas piezas mínimas; la estructura de la pantalla principal se elige entre dos o tres versiones lado a lado; cada pantalla `W-n` de `04-ux.md` cita su maqueta (`Maqueta: diseno/pantallas/inicio.html`) y el documento lleva `## Dirección provisional`. El hito 6 pule esas mismas maquetas, no las rehace. Si el proyecto está en el hito 4, sumá a su ruta elegir la dirección provisional (con su `Q-n`) y dibujar las maquetas de las pantallas que ya tienen su `W-n`, y citalas. Si está antes del hito 4, no hay nada que hacer ahora: cuando llegue, la referencia lo dice. Si ya pasó el hito 4, lo hecho no cambia. Desde que el proyecto está al día con esta novedad, el control lo pide mientras el hito 4 está en curso.
 
 ## 2026-12-13 — Las pruebas que esperan pasan por el evaluador
 Solo si: docs/estado.md
+Tipos: app · herramienta · juego
 Las pruebas abiertas del proyecto (las `Q-n` de tipo prueba de `estado.md` y de los `estado.md` de los frentes, también las provisionales) pasan una vez por el evaluador aparte, para que al usuario le quede solo lo que es suyo (D-347): seguí `referencias/evaluador.md` › Las pruebas que ya esperaban. Las casillas que piden su ojo, su mundo (su celular, su cuenta, otra PC) o que las reglas del proyecto no dejan a la IA quedan como están; las demás van a un solo evaluador nuevo, con un informe por prueba. Lo comprobado sale de la prueba, que cita su informe con `Comprobado:`; la que queda sin casillas se cierra con lo que esperaba; lo que falla pasa a un `T-n` `pendiente` de su frente. Si el proyecto no tiene pruebas abiertas, o no hay cómo abrir su app sin ocupar la pantalla del usuario, decilo y no cambies nada.
 
 ## 2026-12-13 — El evaluador saca todo lo que una IA puede sacar
 Solo si: docs/estado.md
+Tipos: app · herramienta · juego
 La pasada del evaluador por lo que espera al usuario ya no saca solo casillas (D-348): entran también las tareas, se le deja al usuario solo su ojo, su mundo fuera de esta PC, lo que se hace a su nombre hacia afuera y lo que las reglas del proyecto no dejan a la IA («en tu versión instalada» o «con la IA de verdad» no son motivo), y lo que falla y es chico se arregla en la misma pasada y se vuelve a mirar. Seguí `referencias/evaluador.md` › Las pruebas que ya esperaban. Si ya hiciste la pasada de «Las pruebas que esperan pasan por el evaluador», repasá con esta regla solo lo que quedó para el usuario y los `T-n` que salieron de ella. Si no queda nada que una IA pueda sacar, decilo y no cambies nada.
 
 ## 2026-12-16 — Un depende que espera algo ya hecho se marca
@@ -104,6 +110,7 @@ El control marca «En qué estamos ahora» del `estado.md` general cuando pasa d
 
 ## 2026-12-16 — La barra de una ventana la comprueba el evaluador
 Solo si: docs/estado.md
+Tipos: app · herramienta · juego
 «Necesita una ventana de verdad en tu pantalla» no es motivo para dejarle una prueba al usuario: minimizar, maximizar, cerrar, arrastrar, el doble clic, agrandar desde los bordes y acomodarla a media pantalla se comprueban sin ocupar su pantalla (`referencias/evaluador.md` › Las pruebas que ya esperaban, punto 2). Si una prueba abierta tiene casillas así, pasalas por el evaluador como dice esa sección; al usuario le queda solo lo de su ojo. Si no hay ninguna, no cambies nada.
 
 ## 2026-12-21 — Un plugin con acceso completo puede tener una parte de fondo con Node

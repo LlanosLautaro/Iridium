@@ -3,7 +3,7 @@
 import { ESTADOS, leerEstado } from '../estados'
 import { celdas, proximoPaso, seccionDeTitulo } from '../mapa'
 import { lineasFueraDeCodigo, partirLineas, textoPlano } from '../visor/lineas'
-import { type ArchivoLeido, type Aviso, type Regla, sinAcentos } from './tipos'
+import { type ArchivoLeido, type Aviso, esEspacio, type Regla, sinAcentos } from './tipos'
 
 function avisosDeTablas(a: ArchivoLeido): Aviso[] {
   const avisos: Aviso[] = []
@@ -30,13 +30,15 @@ function avisosDeTablas(a: ArchivoLeido): Aviso[] {
   return avisos
 }
 
-function avisosDeCampos(a: ArchivoLeido): Aviso[] {
+function avisosDeCampos(a: ArchivoLeido, espacio: boolean): Aviso[] {
   const avisos: Aviso[] = []
   const av = (texto: string) => avisos.push({ regla: 'campos', archivo: a.ruta, linea: null, texto })
   if (!/^\s*\*\*Última actualización:\*\*\s*\d{4}-\d{2}-\d{2}\s*$/m.test(a.texto))
     av('falta `**Última actualización:** AAAA-MM-DD`')
   const hito = seccionDeTitulo(a.texto, 'Hito actual').find((l) => l.trim() !== '')
-  if (!hito) av('falta `## Hito actual` con la línea «N — Nombre — estado»')
+  if (espacio) {
+    // Sin hitos: si quedaron escritos de cuando era otro tipo, no se muestran ni se revisan (D-395).
+  } else if (!hito) av('falta `## Hito actual` con la línea «N — Nombre — estado»')
   else {
     const partes = hito.split(/\s+—\s+/)
     if (partes.length < 3 || !leerEstado(partes[2] ?? ''))
@@ -51,7 +53,7 @@ export const PRESENTE_MAX_RENGLONES = 5
 export const PRESENTE_MAX_CARACTERES = 2500
 
 /** «En qué estamos ahora» es el presente, no un diario: más de cinco renglones o de unos 2500 caracteres se marca. */
-function avisosDelPresente(a: ArchivoLeido): Aviso[] {
+function avisosDelPresente(a: ArchivoLeido, espacio: boolean): Aviso[] {
   const renglones = seccionDeTitulo(a.texto, 'En qué estamos ahora').filter((l) => l.trim() !== '')
   const caracteres = renglones.reduce((n, l) => n + l.trim().length, 0)
   if (renglones.length <= PRESENTE_MAX_RENGLONES && caracteres <= PRESENTE_MAX_CARACTERES) return []
@@ -63,13 +65,13 @@ function avisosDelPresente(a: ArchivoLeido): Aviso[] {
       regla: 'presente',
       archivo: a.ruta,
       linea: titulo >= 0 ? titulo + 1 : null,
-      texto: `«En qué estamos ahora» tiene ${medida}: va hasta ${PRESENTE_MAX_RENGLONES} renglones y unos ${PRESENTE_MAX_CARACTERES} caracteres, lo de hoy; lo anterior pasa al documento del hito y queda «Antes:» con un enlace, sin la lista`,
+      texto: `«En qué estamos ahora» tiene ${medida}: va hasta ${PRESENTE_MAX_RENGLONES} renglones y unos ${PRESENTE_MAX_CARACTERES} caracteres, lo de hoy; ${espacio ? 'lo anterior queda en el `T-n` que lo hizo, en `trabajo.md`' : 'lo anterior pasa al documento del hito y queda «Antes:» con un enlace, sin la lista'}`,
     },
   ]
 }
 
 export const reglaEstados: Regla = (a) => [
   ...a.estados.flatMap(avisosDeTablas),
-  ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap(avisosDeCampos),
-  ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap(avisosDelPresente),
+  ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap((e) => avisosDeCampos(e, esEspacio(a))),
+  ...a.estados.filter((e) => e.ruta === 'docs/estado.md').flatMap((e) => avisosDelPresente(e, esEspacio(a))),
 ]

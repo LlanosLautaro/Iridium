@@ -2,6 +2,7 @@
 // `novedades.md` del framework. Un proyecto tiene las que son más nuevas que su `**Framework:**` y le tocan (`Solo si:`
 // un archivo que tiene, o uno de varios separados por ` · `, D-209). Todo puro: leer el disco es de quien llama.
 import type { NovedadFramework } from '../../compartido/skills'
+import { TIPOS_PROYECTO, type TipoProyecto } from '../../compartido/tipos-proyecto'
 
 /** Dónde está `novedades.md` dentro del framework (la carpeta de la skill `iridium`). */
 export const ARCHIVO_NOVEDADES = 'novedades.md'
@@ -18,6 +19,8 @@ export interface NovedadesLeidas {
 const TITULO = /^##\s+(.*)$/
 const CON_FECHA = /^(\d{4}-\d{2}-\d{2})\s+—\s+(\S.*)$/
 const SOLO_SI = /^Solo si:\s*(.*)$/i
+/** `Tipos: app · juego`: a qué tipos de proyecto les toca (D-395); sin la línea, a todos. */
+const TIPOS = /^Tipos:\s*(.*)$/i
 
 /** Una ruta de `Solo si:` que se puede buscar en un proyecto: relativa, sin `..`, con `/`. */
 export function rutaSoloSiValida(r: string): boolean {
@@ -26,7 +29,7 @@ export function rutaSoloSiValida(r: string): boolean {
 
 /**
  * Lee `novedades.md`: un `## AAAA-MM-DD — Qué cambió` por novedad, `Solo si: <ruta>` opcional (o varias, separadas por
- * ` · `: le toca al proyecto que tiene alguna) y lo que pide.
+ * ` · `: le toca al proyecto que tiene alguna), `Tipos: <tipo>` opcional (los de la ficha) y lo que pide.
  */
 export function leerNovedades(texto: string): NovedadesLeidas {
   const lineas = texto.replace(/^﻿/, '').split(/\r?\n/)
@@ -80,6 +83,18 @@ export function leerNovedades(texto: string): NovedadesLeidas {
         })
       return
     }
+    const t2 = TIPOS.exec(l.trim())
+    if (t2 && actual.cuerpo.every((c) => c.trim() === '')) {
+      const tipos = (t2[1] ?? '').split(' · ').map((x) => x.trim().replace(/^`|`$/g, ''))
+      if (tipos.every((x) => (TIPOS_PROYECTO as readonly string[]).includes(x)))
+        actual.n.tipos = tipos as TipoProyecto[]
+      else
+        problemas.push({
+          linea: i + 1,
+          texto: `\`Tipos:\` lleva tipos de proyecto separados por \` · \` (${TIPOS_PROYECTO.join(', ')})`,
+        })
+      return
+    }
     actual.cuerpo.push(l)
   })
   cerrar()
@@ -101,13 +116,14 @@ export function mismoTitulo(a: string, b: string): boolean {
  * Las novedades de un proyecto: las de después de su fecha `**Framework:**` (sin fecha, todas) que le tocan. `existe`
  * dice si el proyecto tiene una ruta (relativa, con `/`). Con `ultima` (el título de la última hecha, que Ponerse al día
  * anota junto a la fecha, T-145), las de esa misma fecha que vienen después también son nuevas; sin él, o si no se
- * encuentra, las de esa fecha cuentan como vistas.
+ * encuentra, las de esa fecha cuentan como vistas. `tipo`: el de su ficha, para las que dicen `Tipos:` (D-395).
  */
 export function novedadesDelProyecto(
   novedades: readonly NovedadFramework[],
   fecha: string | null,
   existe: (ruta: string) => boolean,
   ultima: string | null = null,
+  tipo: TipoProyecto = 'app',
 ): NovedadFramework[] {
   const corte =
     fecha === null || ultima === null
@@ -116,6 +132,7 @@ export function novedadesDelProyecto(
   return novedades.filter(
     (n, i) =>
       (fecha === null || n.fecha > fecha || (corte >= 0 && n.fecha === fecha && i > corte)) &&
-      (n.soloSi === null || n.soloSi.some(existe)),
+      (n.soloSi === null || n.soloSi.some(existe)) &&
+      (!n.tipos || n.tipos.includes(tipo)),
   )
 }

@@ -2,7 +2,7 @@
 // Reglas puras.
 import type { TarjetaProyecto } from '../../compartido/puente'
 import type { Guia } from '../../compartido/tipos'
-import { leerTipo, nombreDelHito } from '../../compartido/tipos-proyecto'
+import { conHitos, leerTipo, nombreDelHito } from '../../compartido/tipos-proyecto'
 import type { LecturaMetadatos } from './metadatos'
 import { inicialDe } from './proyectos'
 
@@ -27,6 +27,8 @@ export interface DatosProyecto {
   ultimoCambio?: number | null
   /** Lo que abre el proyecto (frente Abrir); null o sin decir, nada. */
   ejecutar?: TarjetaProyecto['ejecutar']
+  /** Los `T-n` pendientes; solo se muestran en un espacio (D-395). */
+  porHacer?: number
 }
 
 export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
@@ -67,10 +69,13 @@ export function armarTarjeta(d: DatosProyecto): TarjetaProyecto {
   const hito = base.hito && {
     ...base.hito,
     nombre: nombreDelHito(base.hito.numero, tipo, base.hito.nombre ?? '') || null,
+    // Un espacio no tiene hitos, aunque su `estado.md` todavía los nombre (D-395).
+    ...(conHitos(tipo) ? {} : { numero: null, nombre: null }),
   }
   return {
     ...base,
     tipo,
+    ...(conHitos(tipo) ? {} : { porHacer: d.porHacer ?? 0 }),
     // El proyecto de la demo (D-264): la marca la pone Iridium al adoptarlo y vive en `otros`, como el tipo.
     ...(m.otros.demo === true ? { demo: true as const } : {}),
     hito,

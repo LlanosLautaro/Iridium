@@ -1459,9 +1459,10 @@ El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro;
 Hecho el 2026-12-16: la Bandeja muestra solo tus casillas y el evaluador habla en el chat (Q-515). Lo que querías del chat, su burbuja como la de la IA con su nombre, lo que dice y sus comandos, sigue en T-281.
 
 ## T-278 — Un tipo de proyecto sin hitos
-Estado: en curso · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
+Estado: hecho · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
 Evaluada el 2026-12-16: un tipo nuevo (mantenimiento o espacio) sin hitos, perfil ni evaluador, con su estado.md, su README y su Mapa propios, el control que saltea esas reglas y las novedades que digan a qué tipos les tocan; grande (el framework, lo que Iridium lee, el control y sus pruebas en un mismo cambio, D-086), del frente Tipos de proyecto. Necesita al usuario antes: vos pediste hablarla, y el nombre del tipo y qué se muestra en la tarjeta y el Mapa son decisiones tuyas.
 Recomendación: aprobar — hoy un proyecto que no es una app lleva hitos inventados y gasta sesiones en novedades que no le tocan. Es grande, y antes de construir necesita que elijas el nombre del tipo y qué muestra la tarjeta.
+Hecho el 2026-12-23 (TP-I3): el tipo Espacio, sin hitos, con su sección Trabajo y «3 por hacer» en la tarjeta; las novedades de hitos ya no le llegan. Se prueba en Q-565.
 
 ## T-279 — El control marca «En qué estamos ahora» largo
 Estado: hecho · Fecha: 2026-12-16 · Origen: T-68 · Tamaño: mediano, sola
@@ -1732,3 +1733,7 @@ Hecho el 2026-12-23: eran tres cosas. Lo que más frenaba: armar la app busca lo
 Estado: hecho · Fecha: 2026-12-23 · Tamaño: chico, sola
 Lo contó el usuario: al correr las pruebas de Android aparecía una consola en la pantalla y lo interrumpía.
 Hecho el 2026-12-23: el teléfono emulado se prendía de una forma que en Windows le hacía abrir una consola propia; ahora usa una escondida. Con un vigía de ventanas prendido, encender el teléfono y sus 6 pruebas no mostraron ninguna consola; el modo viejo, repetido un instante, sí. La receta de las pruebas sin ventanas lo dice para los demás proyectos.
+
+## T-329 — Escape no cierra Ajustes tras borrar una mascota
+Estado: pendiente · Fecha: 2026-12-23 · Origen: TP-I3 · Tamaño: chico, sola
+Al borrar una mascota propia en Ajustes, Escape deja de cerrar el cuadro. Lo marca `tests/e2e/ms2-mascota-propia.spec.ts` (línea 168), que ya fallaba antes de TP-I3, también corrida sola: probablemente se pierde el foco con el botón que desaparece.

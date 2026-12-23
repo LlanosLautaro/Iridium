@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { comentariosSinResponder } from '../../compartido/ideas'
+import { tipoDeFicha } from '../../compartido/tipos-proyecto'
 import { tieneFramework } from '../core/control'
 import { novedadesDelProyecto } from '../core/novedades-framework'
 import type { LoQueEspera } from '../core/sesiones'
@@ -33,12 +34,13 @@ async function textoSiExiste(ruta: string): Promise<string | null> {
 
 /** Lo que espera en el proyecto; una parte que no se puede leer cuenta como vacía. */
 export async function leerLoQueEspera(ruta: string, d: DependenciasLoQueEspera): Promise<LoQueEspera> {
-  const [respuestas, comentarios, trabajo, readme, todas] = await Promise.all([
+  const [respuestas, comentarios, trabajo, readme, todas, ficha] = await Promise.all([
     d.enCopia ? [] : d.respuestas(ruta).catch(() => []),
     d.enCopia ? [] : d.comentarios(ruta).catch(() => []),
     textoSiExiste(join(ruta, 'docs', 'trabajo.md')),
     textoSiExiste(join(ruta, 'docs', 'README.md')),
     novedadesDelFramework().catch(() => []),
+    textoSiExiste(join(ruta, '.proyecto.json')),
   ])
   const items = trabajo === null ? [] : leerTrabajo(trabajo).items
   const ideas = items.filter((t) => t.estado === 'nueva').map((t) => t.codigo)
@@ -55,6 +57,7 @@ export async function leerLoQueEspera(ruta: string, d: DependenciasLoQueEspera):
           fechaDelFramework(readme),
           (r) => existsSync(join(ruta, ...r.split('/'))),
           ultimaDelFramework(readme),
+          tipoDeFicha(ficha),
         ).map((n) => n.titulo)
   return {
     respuestas,

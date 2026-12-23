@@ -38,7 +38,7 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; la parte de juegos, hecha (PL-I13, T-149) | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, falta construirlo; la variante del juego, T-154, ya puede ir sola) | hecho |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, se llama Espacio, D-395, hecho (TP-I3), espera tu ojo en Q-565; la variante del juego, T-154, ya puede ir sola) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, probado en Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
@@ -57,9 +57,9 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; EN-I4, los por ver en la tarjeta y ordenar las etiquetas, hecha el 2026-12-23) | hecho |
 
 ## En qué estamos ahora
+**2026-12-23, los proyectos sin hitos (T-278, D-395):** el tipo Espacio ya está. En lugar de Frentes tiene la sección Trabajo: lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer». Comprobado por otra IA; llega con la próxima versión y lo miras en Q-565.
 **2026-12-23, la parte de juegos de la Biblioteca (avance solo, T-149, D-399):** ocho entradas con lo que ya enseñó el juego en marcha: el borrador que se juega primero, el motor, el mundo, la historia y la gente, el arte gratis, el sonido, el guardado y un jugador automático que lo prueba. El próximo juego no empieza de cero.
 **2026-12-23, los frentes quietos (D-398):** Agentes esperaba diez pruebas más y ya había quince: nadie volvía a mirar. Ahora la revisión del avance solo vuelve a mirar cada semana los frentes sin nada que vaya solo ni una pregunta, y el control marca tres huecos más. Al repasar los demás, dos esperas ya habían pasado: la parte de juegos de la Biblioteca, hecha hoy, y lo último de Paridad, que descartaste en Q-564: alcanza con lo que hay.
-**2026-12-23, la consola que aparecía al probar Android (T-328):** ya no se ve; el teléfono emulado se prende escondido del todo.
 **2026-12-23, el chat general, desde el celular (avance solo, T-320, D-397):** arriba de la lista de Proyectos, la misma conversación que en la PC está al lado de la grilla. Comprobado por otra IA en el Android emulado; app 0.23.1, la miras en Q-562. De paso, un turno cortado en ese chat ya no te manda a un Continuar que ahí no existe, tampoco en la PC.
 **Antes:** en `10-operacion.md` › Lo hecho, resumido.
 
@@ -146,7 +146,14 @@
   Comprobado: `evidencia/AN-I16.md`
   - [ ] En Proyectos encontraste «Chat general» sin buscarlo y se entiende para qué es
   - [ ] Conversar ahí de una idea suelta o de varios proyectos te resulta cómodo
+- **Q-565 — Mira el tipo Espacio, para los proyectos sin hitos**
+  Tipo: prueba · Frente: Tipos de proyecto
+  Contexto: Que funcione ya lo comprobó otra IA. Actualiza Iridium, elige Tipo › Espacio en el menú de la tarjeta de un proyecto que no sea una app y toca «Pedírselo a la IA» para que pase sus documentos. No borra nada: si vuelves a App, los hitos reaparecen.
+  Comprobado: `evidencia/TP-I3.md`
+  - [ ] En Nuevo proyecto se entiende para qué es un Espacio y en qué se diferencia de los otros tipos
+  - [ ] Al abrir Trabajo sabes enseguida qué sigue y qué se hizo último
+  - [ ] «3 por hacer» en la tarjeta te sirve
 
 ## Próximo paso
-Hacer el tipo Espacio, para los proyectos sin hitos (T-278, D-395, grande, va solo). Después, T-319 (F8 sin captura en apps Tauri), que falta medir, y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular.
-**Leer antes:** `modulos/tipos/estado.md` › Próximo paso; `modulos/tipos/sin-hitos.md`.
+Medir T-319 (F8 sin captura en apps Tauri). Después, T-329 (Escape tras borrar una mascota) y T-322 (ver en el chat la imagen que nombra la IA), de tu comentario R-222. También van solos volver a medir el evaluador (Agentes), la propuesta de la variante del juego (Tipos de proyecto, T-154) y compartir con Iridium desde otras apps (Android, T-9). Con tus respuestas a Q-549 y Q-554 sigue el celular, y con Q-552, los plugins que guardan cambios. En Q-559, Q-561 y Q-562 miras lo nuevo del celular, y en Q-565, el tipo Espacio.
+**Leer antes:** `trabajo.md` › T-319.

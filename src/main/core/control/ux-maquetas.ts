@@ -5,7 +5,7 @@ import { maquetasCitadas } from '../citado'
 import { hitosEnCurso } from '../ruta-hito'
 import { partirLineas, titulos } from '../visor/lineas'
 import { alDiaConNovedad } from './preguntas'
-import { type Aviso, type Regla, sinAcentos } from './tipos'
+import { type Aviso, esEspacio, type Regla, sinAcentos } from './tipos'
 
 /** La novedad que trae las maquetas desde el hito 4: desde que el proyecto se pone al día, el control las pide. */
 export const NOVEDAD_UX_MAQUETAS = {
@@ -49,7 +49,7 @@ export function tieneDireccionProvisional(texto: string): boolean {
 
 export const reglaUxMaquetas: Regla = (a) => {
   const general = a.estados.find((e) => e.ruta === 'docs/estado.md')
-  if (!general) return []
+  if (!general || esEspacio(a)) return []
   const docs = new Map((a.documentos ?? []).map((d) => [d.ruta, d.texto]))
   if (!alDiaConNovedad(docs.get('docs/README.md') ?? null, NOVEDAD_UX_MAQUETAS)) return []
   const ux = hitosEnCurso(general.texto).find((h) => h.numero === UX)

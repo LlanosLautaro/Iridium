@@ -127,12 +127,15 @@ export function MenuTarjeta({
    * pedirle a la IA que los revise: el pedido queda citado en su conversación, sin mandarse (D-196).
    */
   const cambiarTipo = async (tipo: TipoProyecto): Promise<void> => {
+    const antes = p.tipo ?? 'app'
     await optimista({ tipo }, () => window.iridium.tipoProyecto(p.ruta, tipo))
     // Si no se pudo escribir, la tarjeta volvió como estaba y el aviso es el del error.
     const lista = usarEstado.getState().lista
     const ahora = lista?.tipo === 'lista' ? lista.proyectos.find((t) => t.ruta === p.ruta) : undefined
     if ((ahora?.tipo ?? 'app') !== tipo) return
-    const texto = avisoAlCambiarTipo(p.nombre, tipo, p.hito?.numero ?? null)
+    // Un pedido de un cambio anterior que quedó citado sin mandar ya no vale.
+    if (tipo !== antes) usarEstado.getState().quitarCita(p.ruta, 'tipo:revisar')
+    const texto = avisoAlCambiarTipo(p.nombre, tipo, p.hito?.numero ?? null, antes)
     if (!texto) return
     avisar({
       texto,
@@ -146,7 +149,7 @@ export function MenuTarjeta({
             clave: 'tipo:revisar',
             tipo: 'Tipo',
             nombre: `Pasó a ${DATOS_TIPO[tipo].corto}`,
-            texto: pedidoAlCambiarTipo(p.nombre, tipo),
+            texto: pedidoAlCambiarTipo(p.nombre, tipo, antes),
           })
         },
       },

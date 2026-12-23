@@ -1,4 +1,5 @@
 // Lo que lee el control y lo que devuelve (frente Orden, OR-2; `modulos/orden/diseno-tecnico.md` › El control).
+import { conHitos, tipoDeFicha } from '../../../compartido/tipos-proyecto'
 
 export interface ArchivoLeido {
   /** Relativa al proyecto, con `/`: `docs/estado.md`. */
@@ -65,6 +66,9 @@ export interface Aviso {
 }
 
 export type Regla = (archivos: ArchivosControl) => Aviso[]
+
+/** Un espacio (`"tipo": "espacio"`, D-395) no tiene hitos: las reglas de hitos no le tocan. */
+export const esEspacio = (a: ArchivosControl): boolean => !conHitos(tipoDeFicha(a.ficha))
 
 export function sinAcentos(t: string): string {
   return t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()

@@ -6,7 +6,7 @@ import { copiasTrabajandoDe, trabajoEn } from '../../compartido/avanzando'
 import { textoDeCuenta } from '../../compartido/cuentas'
 import type { ActualizarSolo, EstadoMotor, FichaSesion } from '../../compartido/puente'
 import { tarjetaDe, totalBandeja, usarEstado, vistaDe } from '../estado'
-import { SECCIONES, SECCIONES_PROYECTO, type SeccionDeProyecto } from '../secciones'
+import { nombreDeSeccion, SECCIONES, SECCIONES_PROYECTO, type SeccionDeProyecto } from '../secciones'
 import { ejecutarProyecto, nombreEjecutar } from '../secciones/proyecto/ejecutar'
 import { mismaRuta } from '../secciones/proyecto/enlaces'
 import { flechasDe, useGit, useSincronizando } from '../secciones/proyecto/Git'
@@ -192,7 +192,7 @@ function BarraActividad() {
       <BotonActividad
         key={s.id}
         activa={seccionProyecto === s.id}
-        nombre={s.nombre}
+        nombre={nombreDeSeccion(s, tarjeta)}
         detalle={
           s.id === 'revision' && revision > 0
             ? ` · ${revision} ${revision === 1 ? 'abierto, espera' : 'abiertos, esperan'} a la IA`

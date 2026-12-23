@@ -79,7 +79,7 @@ describe('el tipo (puro)', () => {
     expect(avisoAlCambiarTipo('Beta', 'juego', 10)).toBe(
       'Beta ahora es un juego. Sus hitos 1, 2, 9 y 10 cambian.',
     )
-    expect(avisoAlCambiarTipo('Beta', 'app', 9)).toBe(
+    expect(avisoAlCambiarTipo('Beta', 'app', 9, 'herramienta')).toBe(
       'Beta ahora es una app. Sus hitos 1, 2, 9 y 10 cambian.',
     )
     expect(pedidoAlCambiarTipo('Alfa', 'herramienta')).toContain('Alfa pasó a herramienta personal: revisa')
@@ -159,7 +159,7 @@ describe('el control', () => {
         regla: 'ficha',
         archivo: '.proyecto.json',
         linea: 4,
-        texto: 'el tipo «libro» no existe: es `herramienta` o `juego`; una app no lleva el campo',
+        texto: 'el tipo «libro» no existe: es `herramienta`, `juego` o `espacio`; una app no lleva el campo',
       },
     ])
   })
