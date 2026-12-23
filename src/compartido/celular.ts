@@ -1,7 +1,17 @@
 // Lo que se dicen la PC y el celular (frente Android, D-255): la forma de cada pedido y respuesta del servidor del
 // celular, la misma en la PC y en la app (`movil/`), y lo que muestra Ajustes › Celular. Sin nada de Node.
 import { z } from 'zod'
-import { type AjusteIa, ESFUERZOS, type ModeloIa, type UsoSuscripcion, type VentanaCodex } from './puente'
+import type { Tarjeta } from './frentes'
+import {
+  type AjusteIa,
+  ESFUERZOS,
+  type ModeloIa,
+  type PasoCamino,
+  type PreguntaMapa,
+  type TrabajoMapa,
+  type UsoSuscripcion,
+  type VentanaCodex,
+} from './puente'
 
 /** Un identificador que arma la app para cada envío: si llega dos veces, la PC lo hace una (`diseno-tecnico.md`). */
 export const IdPedido = z.string().regex(/^[\w-]{8,64}$/)
@@ -143,6 +153,30 @@ export interface ProyectoAbierto {
   antes?: PasoAvanzado[]
   /** Falta si no se maneja desde acá: una PC de antes, o un proyecto donde el avance solo no trabaja (T-320). */
   avance?: AvanceDelProyecto
+  /** La PC da los frentes de este proyecto (`GET /api/frentes/:id`, T-320); falta en una de antes o sin el framework. */
+  conFrentes?: true
+}
+
+/** Un frente para el celular (T-320, `movil-frentes`): su tarjeta de la PC, con su camino y lo que espera. */
+export interface FrenteCelular extends Tarjeta {
+  /** «En curso», «Por empezar»… */
+  estado: string
+  /** En pausa: el paso que sigue lo dice. */
+  pausa: boolean
+  pasos: PasoCamino[]
+  /** Las que te esperan, para abrirlas. */
+  teEsperan: PreguntaMapa[]
+  /** Lo aprobado: en un frente con camino, lo que no tiene lugar en su ruta. */
+  aprobado: (TrabajoMapa & { enCurso?: boolean })[]
+  /** Lo que hay que decir del camino (todavía sin ruta, todo hecho); null si nada. */
+  nota: string | null
+  /** Por qué no se puede leer; null si se lee. */
+  error: string | null
+}
+
+/** `GET /api/frentes/:id`: los frentes de un proyecto en el orden de la PC. Una de antes contesta 404. */
+export interface FrentesCelular {
+  frentes: FrenteCelular[]
 }
 
 /**

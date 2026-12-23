@@ -80,6 +80,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `POST /emparejar` (código y nombre del celular) → la clave | La app, una vez |
 | `GET /proyectos` · `GET /proyectos/:id` | Proyectos y un proyecto |
 | `POST /proyectos/:id/avance` (prender, apagar o frenar; T-320, D-392) | El avance solo de un proyecto; contesta el proyecto como quedó |
+| `GET /frentes/:id` (T-320, D-396) | Los frentes de un proyecto con su camino |
 | `GET /bandeja` · `GET /preguntas/:id/:codigo` | La Bandeja y una pregunta |
 | `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional), con hasta 5 fotos (T-320) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
@@ -186,6 +187,11 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 3. `frenar` llama a `Conversaciones.frenarAvance`: detiene las conversaciones del proyecto y de sus copias que lleva el avance solo, nunca una del usuario, y espera hasta 3 s a que paren. Contesta cuántas frenó; si alguna no paró, lo dice.
 4. Un paso figura trabajando solo si trabaja la conversación que lo abrió (`trabajaArranque`), no otra de la misma carpeta; si le escribiste después, vale cómo había terminado (`ultimo`). Lo usan también Novedades y los avisos.
 5. No pasa por la cola En espera: sin la PC no se manda.
+
+### Los frentes (T-320, D-396)
+1. `GET /proyectos/:id` suma `conFrentes` si la PC sabe darlos y el proyecto tiene framework: sin eso no hay botón (una Iridium de antes no lo manda).
+2. `GET /frentes/:id` parte del mismo mapa que lee la ventana (`leerMapa`, en `ipc/puente.ts`). El orden, los grupos y el «lo que sigue» salen de `tarjetasDeFrentes` (`compartido/frentes.ts`), que usan la sección Frentes de la PC y el celular.
+3. La app los pide al abrir la lista o un camino, al volver de una pregunta, cuando una respuesta sale de la cola y cada 15 s mientras están a la vista. Lo último queda guardado por proyecto (`caminos:<id>`) para verlo sin la PC.
 
 ### Cifrado (T-208, D-308)
 - **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.

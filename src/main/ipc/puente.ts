@@ -15,6 +15,7 @@ import {
   ESTADOS_ENLACE,
   ProyectoDeEnlace as EsquemaProyectoDeEnlace,
 } from '../../compartido/enlaces'
+import { avanceDelFrente, frentesTrabajando, motivoSinAvance } from '../../compartido/frentes'
 import { esIdGuia } from '../../compartido/guias'
 import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
@@ -36,6 +37,7 @@ import {
   type GitProyecto,
   LARGO_IMAGEN_IA,
   type ListaProyectos,
+  type MapaProyecto,
   type ModeloIa,
   modelosDelMotor,
   type PedidoSeguir,
@@ -64,7 +66,7 @@ import { Arranque, candidatosDe } from '../app/arranque'
 import { AvanceSolo } from '../app/avance'
 import { abrirEntradaBiblioteca, leerBibliotecaVista } from '../app/biblioteca'
 import { Capacidades } from '../app/capacidades'
-import { iconoAchicado } from '../app/celular'
+import { frentesCelular, iconoAchicado } from '../app/celular'
 import { Comandos } from '../app/comandos'
 import { controlarProyecto } from '../app/control'
 import { Conversaciones } from '../app/conversacion'
@@ -1107,6 +1109,19 @@ export function registrarPuente(s: Servicios): Puente {
               })),
           foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
         },
+        // Los frentes con su camino (T-320): el mismo mapa y las mismas cuentas que la sección Frentes.
+        frentes: async (ruta) => {
+          const [m, c, copias] = await Promise.all([leerMapa(ruta), s.config.leer(), copiasDe(ruta)])
+          if (m.tipo !== 'mapa') return null
+          const misma = (a: string, b: string) => normalize(a).toLowerCase() === normalize(b).toLowerCase()
+          return frentesCelular(m, {
+            avance: (f) => ({
+              avance: avanceDelFrente(f, ruta, c.avanceSolo, c.avanceApagado),
+              motivo: motivoSinAvance(f, ruta, c.avanceSolo, c.avanceApagado),
+            }),
+            trabajando: frentesTrabajando(ruta, conversaciones.fichas(), copias, misma),
+          })
+        },
         // Diseño en el celular (T-274): las maquetas de la tabla de Pantallas, dibujadas por las ventanas escondidas de
         // las miniaturas (la chica, achicada para la lista) y de las enteras.
         diseno: {
@@ -1647,6 +1662,17 @@ export function registrarPuente(s: Servicios): Puente {
     : null
   void paralelo?.iniciar().then(() => paralelo.vigilar())
 
+  /** El mapa de un proyecto, para Frentes en la ventana y en el celular. */
+  const leerMapa = async (r: string): Promise<MapaProyecto> => {
+    const [d, preguntas, ficha] = await Promise.all([
+      docs.de(r),
+      leerPreguntasAbiertas(r),
+      leerTextoMetadatos(r).catch(() => null),
+    ])
+    // El tipo de la ficha nombra el hito 9 (TP-H4); una ficha rota o sin tipo es una app.
+    const lectura = ficha === null ? null : leerMetadatos(ficha)
+    return mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+  }
   /** Los frentes del mapa, como los mira `puedeIrEnParalelo`. */
   const frentesDelMapa = async (ruta: string) => {
     const [d, preguntas] = await Promise.all([docs.de(ruta), leerPreguntasAbiertas(ruta)])
@@ -2261,14 +2287,7 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.mapa, async (_, ruta: unknown) => {
     const r = await proyecto(ruta)
     try {
-      const [d, preguntas, ficha] = await Promise.all([
-        docs.de(r),
-        leerPreguntasAbiertas(r),
-        leerTextoMetadatos(r).catch(() => null),
-      ])
-      // El tipo de la ficha nombra el hito 9 (TP-H4); una ficha rota o sin tipo es una app.
-      const lectura = ficha === null ? null : leerMetadatos(ficha)
-      const m = mapaDe(d, preguntas, lectura?.tipo === 'ok' ? leerTipo(lectura.metadatos.otros.tipo) : 'app')
+      const m = await leerMapa(r)
       // Si cada frente puede trabajar en paralelo (PA-6, D-254 › 8).
       if (m.tipo === 'mapa' && paralelo) {
         const puede = await paralelo.puede(r, m.frentes)

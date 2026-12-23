@@ -24,6 +24,7 @@ import {
   prender,
   tocar,
 } from '../../tools/telefono.ts'
+import { escribirFrentes } from '../muestras/frentes-celular'
 import { conectar } from './pagina'
 
 const PUERTO = 47392
@@ -50,6 +51,7 @@ test.beforeAll(async () => {
     join(docs, 'diseno', 'pantallas', 'galeria.html'),
     '<!doctype html><meta charset="utf-8"><title>Galería</title><body style="font:24px sans-serif"><h1>Galería</h1><p>Una grilla de fotos</p>',
   )
+  await escribirFrentes(join(raiz, 'Beta'))
   const env = {
     ...process.env,
     IRIDIUM_DATOS: datos,
@@ -100,6 +102,23 @@ test('el gesto Atrás vuelve a la lista sin salir de la app', async () => {
   await gestoAtras()
   await expect(pagina.getByRole('button', { name: 'Volver' })).toHaveCount(0)
   expect(await adelante()).toContain(PAQUETE)
+})
+
+test('el gesto Atrás vuelve del camino de un frente a la lista y a Pendientes', async () => {
+  await pagina.getByText('Beta').first().click()
+  await pagina.getByRole('button', { name: 'Ver los frentes' }).click()
+  await expect(pagina.getByText('Frentes', { exact: true })).toBeVisible()
+  await captura('test-results/telefono-frentes.png')
+  await pagina.getByRole('button', { name: /^Galería/ }).click()
+  await expect(pagina.getByRole('heading', { name: 'Camino' })).toBeVisible()
+  await captura('test-results/telefono-camino.png')
+  await gestoAtras()
+  await expect(pagina.getByRole('button', { name: /^Galería/ })).toBeVisible()
+  await gestoAtras()
+  await expect(pagina.getByRole('button', { name: 'Ver los frentes' })).toBeVisible()
+  expect(await adelante()).toContain(PAQUETE)
+  await gestoAtras()
+  await expect(pagina.getByRole('button', { name: 'Volver' })).toHaveCount(0)
 })
 
 test('un enlace del chat abre el navegador del teléfono', async () => {

@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/t250-citado-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts` · `tools/telefono.ts` · `tests/telefono/` · `playwright.telefono.config.ts` · `tests/frentes-celular.test.ts` · `tests/e2e/frentes-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, los frentes desde el celular (avance solo, AN-I15, T-320, D-396):** en Pendientes de un proyecto, «Ver los frentes» abre los mismos frentes que la PC, en el mismo orden; cada uno dice qué sigue, si avanza solo y qué te espera. Tocar uno muestra su camino y deja contestar sus preguntas. Lo comprobó otra IA (`evidencia/AN-I15.md`). App 0.22.1, publicada en la PC; la miras en Q-561.
 **2026-12-23, el modelo enseguida y el aviso de más (avance solo, AN-I14, T-324):** al elegir otro modelo, el chat lo dice al momento, y vuelve al de antes si la PC no lo acepta. «Tu PC no responde» ya no sale por un pedido viejo ni por volver de otra app; con la PC cerrada sale igual que antes. Lo comprobó otra IA (`evidencia/AN-I14.md`, 5 de 5), sin prueba tuya. App 0.21.2, publicada en la PC.
 **2026-12-23, un Android emulado para las pruebas (AN-I13, D-393):** la app se prueba instalada en un teléfono sin ventana dentro de la PC (`tools/telefono.ts`, `tests/telefono/`). Mostró que Atrás cerraba la app desde cualquier pantalla: arreglado, app 0.21.1. El evaluador hizo ahí las cinco pruebas que te esperaban y anduvo todo; lo que es tu ojo quedó junto en Q-559.
 **2026-12-23, el avance solo desde el celular (avance solo, AN-I12, T-320, D-392):** Pendientes de un proyecto tiene el mismo interruptor de la PC, y **Frenar** al lado de lo que trabaja solo, también si va en una copia en paralelo. Apagarlo no corta lo de ahora. «Días anteriores» abre lo de los últimos 7 días, también sin la PC. App 0.21.0; la pruebas en Q-558.
@@ -108,7 +109,8 @@
 - [x] Comprobar las pruebas del celular en un Android emulado, y que Atrás no cierre la app (AN-I13, D-393)
 - [x] Mostrar enseguida el modelo elegido, y ver el aviso «Tu PC no responde» de más (T-324, AN-I14)
 - [ ] Mirar en tu celular lo nuevo: el chat, una idea, una maqueta, el modelo y Frenar (Q-559, chico)
-- [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
+- [x] Ver los frentes de un proyecto con su camino (T-320, AN-I15, D-396)
+- [ ] Mirar en tu celular los frentes de un proyecto (Q-561, chico)
 - [ ] El chat general en el celular (T-320, mediano, sola)
 - [ ] Leer los documentos y comentar una maqueta desde el celular (T-320, Q-554, grande)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
@@ -138,8 +140,27 @@
 | AN-I12 | El avance solo desde el celular: frenarlo, apagarlo y los días anteriores (T-320, D-392) | en curso (comprobada en un Android emulado, falta tu ojo en Q-559) |
 | AN-I13 | El teléfono emulado para las pruebas y el evaluador, y Atrás arreglado (D-393) | hecho (0.21.1) |
 | AN-I14 | El modelo elegido se ve enseguida, y «Tu PC no responde» sin salir de más (T-324) | hecho (comprobada por otra IA; 0.21.2) |
+| AN-I15 | Los frentes de un proyecto con su camino, para mirar (T-320, D-396) | en curso (comprobada por otra IA en un Android emulado; falta tu ojo en Q-561; 0.22.1) |
 
 ## Log de iteraciones
+### AN-I15, los frentes de un proyecto con su camino — 2026-12-23 (avance solo, T-320)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-frentes.html`):
+  1. En Pendientes de un proyecto, debajo de Ahora, «Ver los frentes» abre la lista. Cada frente dice su nombre y lo que sigue en él, y si una IA trabaja ahí, si avanza solo y cuántas preguntas te esperan.
+  2. Son los mismos frentes, en el mismo orden y con el mismo «lo que sigue» que la sección Frentes de la PC, con el Núcleo. «Por empezar» va aparte, y los archivados, plegados al final.
+  3. Tocar un frente abre su camino: lo hecho antes plegado en «N hechos antes» (se despliega), el paso que sigue resaltado, las ramas debajo de su paso, y en cada paso por hacer su tamaño y si la IA lo hace sola.
+  4. Arriba del camino se lee qué espera el frente: si avanza solo o por qué no. Un paso que espera algo que no es tuyo dice «espera otra cosa».
+  5. Las preguntas del frente, y «Te espera · Q-n» en un paso, abren la pregunta para contestarla. Atrás vuelve al camino, en el mismo lugar.
+  6. Lo aprobado que no tiene lugar en la ruta se ve debajo del camino; en el Núcleo y en un frente por empezar, lo aprobado.
+  7. Con la lista o un camino a la vista, un cambio en los documentos de la PC aparece solo, en menos de 20 segundos.
+  8. Sin la PC se ve lo último, con el aviso «Tu PC no responde».
+  9. En un proyecto que todavía no llegó a la operación, el camino de los hitos también está.
+  10. Con una Iridium de antes, o en un proyecto sin el framework, «Ver los frentes» no aparece.
+  11. En Android, el gesto Atrás va del camino a la lista y de la lista a Pendientes, sin salir de la app.
+  12. *(tu ojo)* Se entiende de un vistazo qué sigue y qué te toca.
+- **Hecho:** la pantalla (`movil/src/pantallas/Frentes.tsx`) y el pedido `GET /frentes/:id`. El orden y el resumen de los frentes, que estaban en la sección de la PC, pasaron a `src/compartido/frentes.ts`: la PC y el celular los sacan de ahí. De paso, en la PC y en el celular el camino ya no se corta entre el último paso y sus ramas.
+- **Pruebas:** `frentes-celular.test.ts`, `frentes-movil.spec.ts` y una más en el teléfono emulado (Atrás). `pnpm test` entero: 2731 pasan. Con la app abierta, las 45 del celular y 29 de la PC (Mapa, Frentes, avance solo y el celular con la Iridium de verdad), bien. No se corrieron las demás con la app abierta.
+- **Comprobado:** `evidencia/AN-I15.md`, por otra IA, en dos vueltas: 11 de 12 (el 12 es tu ojo, Q-561). En la primera, un frente con la ruta toda hecha y algo aprobado sin lugar no decía por qué no avanza; se arregló, y de paso un paso recién contestado deja de decir «Te espera» enseguida y «Archivados» avisa si algo ahí te espera. Queda un detalle: al contestar, «Te espera» puede reaparecer unas dos décimas de segundo.
+
 ### AN-I14, el modelo enseguida y el aviso de más — 2026-12-23 (avance solo, T-324)
 - **Criterios:** (1) al elegir otro modelo en el chat, la línea dice el nuevo apenas se cierra la hoja, sin mostrar otra vez el de antes; (2) si la PC no lo acepta, vuelve al de antes y dice por qué; (3) al volver de la cámara o de otra app con la PC abierta, no aparece «Tu PC no responde»; (4) al cerrar y volver a abrir la Iridium de la PC, el aviso se va cuando la PC contesta y no vuelve a aparecer; (5) con la Iridium de la PC cerrada, el aviso sigue saliendo.
 - **Hecho:** `App.tsx` guarda el modelo elegido mientras la PC lo pone y descarta la conversación pedida antes o durante un envío, que traía el de antes. `presencia.ts` decide cuándo creer que la PC no responde: si contestó otro pedido mientras tanto, o si la app quedó atrás, se prueba de nuevo (hasta tres veces); si no, el aviso sale a la primera. Repetir un envío es seguro: la PC reconoce su identificador.
@@ -366,5 +387,5 @@
 (ninguna)
 
 ## Próximo paso
-Ver desde el celular los frentes de un proyecto con su camino: lo hecho, lo que sigue y qué espera (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tu mirada a lo nuevo en Q-559.
-**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md`; `diseno-tecnico.md`.
+Hacer el chat general en el celular: la conversación que en la PC está al lado de la grilla, para lo que no es de un proyecto (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tu mirada a lo nuevo en Q-559 y Q-561.
+**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › La conversación de un proyecto; `diseno-tecnico.md`.

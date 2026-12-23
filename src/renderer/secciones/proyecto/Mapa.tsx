@@ -14,6 +14,22 @@ import {
   useRef,
   useState,
 } from 'react'
+import {
+  archivado,
+  avanceDelFrente,
+  EMPEZAR,
+  ESTADO_FRENTE,
+  frentesConAvance,
+  frentesSiPrendiera,
+  frentesTrabajando,
+  HITOS,
+  type MapaLeido,
+  motivoSinAvance,
+  NUCLEO,
+  queSigue,
+  type Tarjeta,
+  tarjetasDeFrentes,
+} from '../../../compartido/frentes'
 import type {
   FrenteMapa,
   MapaProyecto,
@@ -28,36 +44,9 @@ import { Icono } from '../../ui/Icono'
 import { Pendiente } from '../pendientes/Pendiente'
 import { useLeerPendientes } from '../pendientes/Pendientes'
 import { nombreDoc, useDocsCambian } from './enlaces'
-import {
-  archivado,
-  avanceDelFrente,
-  frentesConAvance,
-  frentesSiPrendiera,
-  frentesTrabajando,
-  motivoSinAvance,
-  queSigue,
-} from './frentes'
 import { BotonParalelo, mismaCarpeta, useCopias } from './Paralelo'
 
-type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
-
 const numeroQ = (codigo: string) => Number(/\d+/.exec(codigo)?.[0] ?? 0)
-
-/** Las claves de los Hitos y el Núcleo llevan «:», que no puede tener una carpeta: un frente `nucleo` no se confunde. */
-const HITOS = ':hitos'
-const NUCLEO = ':nucleo'
-/** La clave de un frente por empezar: no tiene carpeta, va por su nombre. */
-const EMPEZAR = 'empezar:'
-
-const ESTADO_FRENTE: Record<FrenteMapa['estado'], string> = {
-  'en curso': 'En curso',
-  'en uso': 'En uso',
-  'en pausa': 'En pausa',
-  'sin empezar': 'Sin empezar',
-  otro: '',
-}
-
-export { archivado } from './frentes'
 
 /**
  * El último mapa leído de cada proyecto (R-128): al volver a Frentes se ve enseguida el de la vez anterior mientras se
@@ -197,32 +186,6 @@ function CuerpoMapa({ ruta, m }: { ruta: string; m: MapaProyecto | null }) {
   return <MapaConCamino ruta={ruta} m={m} />
 }
 
-/** Una tarjeta de la columna (FS-6): el nombre, debajo lo que sigue; a la derecha el robot o «apagada» y las preguntas. */
-interface Tarjeta {
-  clave: string
-  nombre: string
-  detalle: string
-  preguntas: number
-  /** Las que frenan: con alguna, la cuenta va en ámbar; si no, gris, como en la grilla y las pestañas (T-125). */
-  frenan: number
-  avance: 'sola' | 'apagada' | null
-  /** Por qué la IA no avanza sola en este frente (T-179), al pasar el mouse; null si avanza o no le queda nada. */
-  motivo: string | null
-  /** Una IA trabaja en este frente ahora (T-181): el chat del proyecto, el avance solo o su copia en paralelo. */
-  trabajando?: boolean
-  grupo: 'activos' | 'empezar' | 'archivados'
-}
-
-function detalleDe(f: FrenteMapa): string {
-  if (f.error) return 'No se puede leer'
-  const sigue = queSigue(f.pasos)?.texto
-  if (sigue) return sigue
-  // La ruta hecha no es el frente hecho: lo aprobado que todavía no tiene lugar en ella también es por hacer.
-  const n = f.sinLugar.length
-  if (n) return `${n} ${n === 1 ? 'aprobado' : 'aprobados'} sin lugar en la ruta`
-  return 'Todo hecho'
-}
-
 /** Si el avance solo va a tomar algo de este frente: prendido en Ajustes, en el proyecto y en el frente, con un paso `sola`
  * de un tamaño que Ajustes deja tomar. */
 function useAvance(ruta: string): (f: FrenteMapa) => Pick<Tarjeta, 'avance' | 'motivo'> {
@@ -263,9 +226,6 @@ export function useFrentesConAvance(ruta: string | null): number {
   )
 }
 
-/** El que cambió último, arriba (FS-6); a la misma fecha, el orden del Mapa (el frente en curso primero). */
-const porFecha = (a: FrenteMapa, b: FrenteMapa) => (b.actualizado ?? '').localeCompare(a.actualizado ?? '')
-
 function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const guardada = usarEstado((s) => vistaDe(s.vistas, ruta).pestanaMapa)
   const verArchivados = usarEstado((s) => vistaDe(s.vistas, ruta).mapaArchivados)
@@ -274,70 +234,10 @@ function MapaConCamino({ ruta, m }: { ruta: string; m: MapaLeido }) {
   const fichas = usarEstado((s) => s.fichas)
   const copias = useCopias(ruta)
   const trabajando = frentesTrabajando(ruta, fichas, copias, mismaCarpeta)
-  const activos = m.frentes.filter((f) => !archivado(f)).sort(porFecha)
-  const archivados = verArchivados ? m.frentes.filter(archivado) : []
-  const { sinFrente } = m.porEmpezar
-  const deFrente = (f: FrenteMapa, grupo: Tarjeta['grupo']): Tarjeta => ({
-    clave: f.clave,
-    nombre: f.nombre,
-    detalle: detalleDe(f),
-    preguntas: f.preguntas.length,
-    frenan: f.preguntas.filter((q) => q.frena).length,
-    ...(grupo === 'activos' ? avance(f) : { avance: null, motivo: null }),
-    trabajando: trabajando.has(f.clave),
-    grupo,
-  })
-  // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
-  const nucleo: Tarjeta[] =
-    m.frentes.length > 0 && (sinFrente.length > 0 || m.nucleo.length > 0)
-      ? [
-          {
-            clave: NUCLEO,
-            nombre: 'Núcleo',
-            detalle: (sinFrente.find((t) => t.enCurso) ?? sinFrente[0])?.titulo ?? 'Nada aprobado sin frente',
-            preguntas: m.nucleo.length,
-            frenan: m.nucleo.filter((q) => q.frena).length,
-            avance: null,
-            motivo: null,
-            grupo: 'activos',
-          },
-        ]
-      : []
-  const deActivos = activos.map((f) => deFrente(f, 'activos'))
-  const tarjetas: Tarjeta[] = [
-    ...(m.hitos
-      ? [
-          {
-            clave: HITOS,
-            nombre: 'Hitos',
-            detalle: queSigue(m.hitos)?.texto ?? 'Todo hecho',
-            preguntas: 0,
-            frenan: 0,
-            avance: null,
-            motivo: null,
-            grupo: 'activos' as const,
-          },
-        ]
-      : []),
-    // El Núcleo, debajo del frente que cambió último (D-181).
-    ...deActivos.slice(0, 1),
-    ...nucleo,
-    ...deActivos.slice(1),
-    ...m.porEmpezar.frentes.map((f) => ({
-      clave: `${EMPEZAR}${f.nombre}`,
-      nombre: f.nombre,
-      detalle:
-        f.pasos.length === 0
-          ? 'Nada aprobado todavía'
-          : `${f.pasos.length} ${f.pasos.length === 1 ? 'aprobado' : 'aprobados'}`,
-      preguntas: f.preguntas.length,
-      frenan: f.preguntas.filter((q) => q.frena).length,
-      avance: null,
-      motivo: null,
-      grupo: 'empezar' as const,
-    })),
-    ...archivados.map((f) => deFrente(f, 'archivados')),
-  ]
+  const activos = m.frentes.filter((f) => !archivado(f))
+  const tarjetas = tarjetasDeFrentes(m, { avance, trabajando }).filter(
+    (t) => t.grupo !== 'archivados' || verArchivados,
+  )
   // La que se dejó; si ya no está, la primera: los hitos antes del 10, si no el frente que cambió último (MA-3).
   const elegida = tarjetas.find((t) => t.clave === guardada)?.clave ?? tarjetas[0]?.clave ?? HITOS
   const elegir = (clave: string) => cambiarVista(ruta, { pestanaMapa: clave })
@@ -852,7 +752,7 @@ function Camino({ ruta, pasos, pausa }: { ruta: string; pasos: PasoCamino[]; pau
       )}
       {pasos.map((p, i) => {
         if (i < desde) return null
-        const lineas = `${i > desde || conPlegado ? 'arriba' : ''} ${i < ultimo ? 'abajo' : ''}`
+        const lineas = `${i > desde || conPlegado ? 'arriba' : ''} ${i < ultimo || p.ramas.length > 0 ? 'abajo' : ''}`
         return (
           <TramoConRamas
             // biome-ignore lint/suspicious/noArrayIndexKey: dos pasos pueden decir lo mismo; el orden es el de la ruta.

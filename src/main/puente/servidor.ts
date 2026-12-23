@@ -21,6 +21,7 @@ import {
   type ConversacionCelular,
   type DisenoCelular,
   type EventoCelular,
+  type FrentesCelular,
   ID_CONVERSACION,
   type IdeaEntera,
   type IdeasCelular,
@@ -111,6 +112,8 @@ export interface AtiendeCelular {
   anteriores(id: string): Promise<AnterioresCelular | null>
   /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
   leida(id: string, conversacion: string): Promise<LeidaCelular | null>
+  /** Los frentes de un proyecto con su camino (T-320); null si no está o la PC no los ofrece. */
+  frentes(id: string): Promise<FrentesCelular | null>
   /** Las maquetas de un proyecto (T-274); null si el proyecto no está o la PC no las ofrece. */
   diseno(id: string): Promise<DisenoCelular | null>
   /** Una maqueta dibujada, chica o entera (T-274); null si el proyecto o la maqueta no están. */
@@ -478,6 +481,13 @@ export async function servirCelular(
       const l = await atiende.leida(anteriores[1], cual)
       if (!l) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, l, origen)
+    }
+    // Los frentes de un proyecto con su camino (T-320), para mirar.
+    const frentesDe = /^\/api\/frentes\/([0-9a-f]{16})$/.exec(ruta)?.[1]
+    if (frentesDe) {
+      const f = await atiende.frentes(frentesDe)
+      if (!f) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, f, origen)
     }
     // Diseño de un proyecto (T-274): sus maquetas y cada una dibujada, solo las de su tabla de Pantallas.
     const diseno = /^\/api\/diseno\/([0-9a-f]{16})(?:\/(mini|entera)\/([^/]{1,600}))?$/.exec(ruta)

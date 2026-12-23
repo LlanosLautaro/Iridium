@@ -10,7 +10,7 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 2. **Preguntas y chat completos. Hecho el 2026-12-23 (AN-I10, app 0.19.0).** Las maquetas que cita una pregunta se abren ahí mismo, una respuesta lleva fotos, y el chat se lee con su formato y abre las preguntas que dejó la IA.
 3. **El chat con sus controles. Hecho el 2026-12-23 (AN-I11, app 0.20.0).** Se eligen el modelo y el esfuerzo, se ve cuánto se usó, se sigue una conversación anterior y se le escribe a un frente que trabaja en paralelo.
 4. **Lo que avanza solo. Hecho el 2026-12-23 (AN-I12, app 0.21.0).** Se frena lo que trabaja, se prende o apaga el avance de un proyecto y se leen los 7 días anteriores. El interruptor general sigue en la PC.
-5. **Frentes, para mirar.** Falta el camino de cada frente: lo hecho, lo que sigue y qué espera.
+5. **Frentes, para mirar. Hecho el 2026-12-23 (AN-I15, app 0.22.1).** Se ven los mismos frentes que en la PC y el camino de cada uno: lo hecho, lo que sigue y qué espera. Ordenarlos y abrir su conversación nueva siguen en la PC.
 6. **El chat general.** Falta la conversación que está al lado de la grilla, para lo que no es de un proyecto.
 7. **Leer los documentos y comentar una maqueta.** La definición los dejó en la PC; espera tu respuesta. Si los suma, los documentos que nombra la IA en el chat vuelven a ser enlaces.
 
@@ -23,7 +23,8 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 | Ideas | Anotar con foto, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
 | Diseño | Ver las maquetas y sus versiones. Faltan comentar, elegir una versión y el Sistema |
 | Novedades | Lo de hoy y los 7 días anteriores, en Pendientes › Avance solo. Faltan los armados de tus apps |
-| Frentes, Docs, Revisión, Enlaces | No están |
+| Frentes | Ver la lista y el camino de cada uno, y contestar sus preguntas. Falta cambiar el orden y qué frentes avanzan solos |
+| Docs, Revisión, Enlaces | No están |
 | Apps | Solo en el celular: instalar y poner al día las de tus proyectos |
 
 ## Lo que queda en la PC

@@ -11,6 +11,7 @@ import type {
   ConversacionCelular,
   DisenoCelular,
   EventoCelular,
+  FrentesCelular,
   IdeaEntera,
   IdeasCelular,
   ImagenMaquetaCelular,
@@ -466,6 +467,15 @@ export const enviarConversacion = (v: Vinculo, id: string, frente: string | null
     p,
     p.fotos?.length ? ESPERA_FOTOS_MS : p.accion === 'enviar' ? ESPERA_MENSAJE_MS : ESPERA_MS,
   )
+/** Los frentes de un proyecto con su camino (T-320); null si la PC no los da (o el proyecto ya no está). */
+export async function pedirFrentes(v: Vinculo, id: string): Promise<FrentesCelular | null> {
+  try {
+    return (await pedir<FrentesCelular>(v, `/api/frentes/${encodeURIComponent(id)}`)).datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
 /** Las maquetas de un proyecto (T-274); null si la Iridium de la PC todavía no las da (o el proyecto ya no está). */
 export async function pedirDiseno(v: Vinculo, id: string): Promise<DisenoCelular | null> {
   try {

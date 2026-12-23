@@ -339,6 +339,35 @@ ul {
   align-self: flex-start;
   margin-left: calc(-1 * var(--esp-2) - 1px);
 }
+/* Los frentes de un proyecto (T-320, `movil-frentes`): lo que sigue ocupa hasta dos renglones y sus señales van debajo;
+   el pie de cada paso del camino, debajo de su nombre. */
+.frentes-cel .proy .linea {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.marcas-frente,
+.pie-tramo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-1) var(--esp-3);
+}
+.pie-tramo {
+  width: 100%;
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.pie-tramo .senal,
+.como-va {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.camino .plegado .nombre-tramo {
+  min-height: var(--alto-control);
+  margin: calc(-1 * var(--esp-3)) 0;
+}
 .preguntas {
   display: flex;
   flex-direction: column;

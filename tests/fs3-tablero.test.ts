@@ -5,18 +5,18 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { PasoCamino, TamanoPaso } from '../src/compartido/puente'
-import { Documentos } from '../src/main/app/documentos'
-import { mapaDe } from '../src/main/app/mapa'
-import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
-import { AJUSTE_AVANCE_INICIAL, NINGUNO_APAGADO } from '../src/main/core/avance'
 import {
   frentesConAvance,
   frentesSiPrendiera,
   motivoSinAvance,
   queSigue,
   tieneParaSola,
-} from '../src/renderer/secciones/proyecto/frentes'
+} from '../src/compartido/frentes'
+import type { PasoCamino, TamanoPaso } from '../src/compartido/puente'
+import { Documentos } from '../src/main/app/documentos'
+import { mapaDe } from '../src/main/app/mapa'
+import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
+import { AJUSTE_AVANCE_INICIAL, NINGUNO_APAGADO } from '../src/main/core/avance'
 
 let raiz: string
 

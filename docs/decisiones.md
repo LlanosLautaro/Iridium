@@ -313,6 +313,7 @@
 | D-393 | 2026-12-23 | Android | 10 | Lo del celular se comprueba en un Android emulado en la PC, y al usuario le queda solo lo que es su ojo o su teléfono | vigente |
 | D-394 | 2026-12-23 | general | 10 | El tamaño del contexto es la ventana con la que Claude Code resume, aprendida de cada modelo cuando contesta | vigente |
 | D-395 | 2026-12-23 | Tipos de proyecto | 7 | El tipo de proyecto sin hitos se llama Espacio y muestra primero lo que falta | vigente |
+| D-396 | 2026-12-23 | Android | AN-I15 | Los frentes en el celular van dentro de Pendientes, solo para mirar, y salen de la misma lista que la PC | vigente |
 
 ---
 
@@ -6938,3 +6939,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** Lo eligió el usuario en Q-550 y Q-551: Espacio sirve para cualquiera de estos proyectos y la sección contesta qué sigue apenas se abre.
 
 **Consecuencias:** Se construye como está en `modulos/tipos/sin-hitos.md`, en un solo cambio con el framework, los lectores y el control (D-086). La sección Trabajo tiene que mostrar también los frentes de un Espacio que los use.
+
+## D-396 — Los frentes en el celular van dentro de Pendientes, solo para mirar, y salen de la misma lista que la PC
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I15
+- **Estado:** vigente
+
+**Contexto:** T-320, el quinto punto de lo que le falta al celular. Para saber qué sigue en cada frente y qué espera había que ir a la PC.
+
+**Opciones consideradas:**
+1. Un botón «Ver los frentes» debajo de Ahora, en Pendientes (elegida): está al lado de lo que ya dice qué se hace, y la barra de abajo sigue con cuatro; es un toque más
+2. Una quinta sección en la barra de abajo: está siempre a mano, pero los nombres quedan apretados y es algo que se consulta de vez en cuando
+3. Dejar también cambiar cosas (el orden, si un frente avanza solo): evita ir a la PC, pero se toca sin querer y necesita otra ronda de diseño
+
+**Decisión:** La opción 1. Se ven los mismos frentes, en el mismo orden y con el mismo «lo que sigue» que en la PC, y el camino de cada uno. Lo único que se toca son las preguntas, para contestarlas.
+
+**Motivo:** Lejos de la PC hace falta saber qué sigue y qué te espera; ordenar el trabajo se hace mejor con la pantalla grande.
+
+**Consecuencias:** El orden y el resumen de los frentes se calculan en un solo lugar para la PC y el celular: un cambio vale para los dos. Mientras están a la vista, el celular los vuelve a pedir cada 15 segundos. Con una Iridium de antes el botón no aparece.

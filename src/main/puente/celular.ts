@@ -23,6 +23,7 @@ import type {
   EventoCelular,
   FotoCelular,
   FrenteEnParalelo,
+  FrentesCelular,
   IaCelular,
   IdeaEntera,
   IdeasCelular,
@@ -238,6 +239,8 @@ export interface DependenciasCelular {
    * La conversación de cada proyecto, la misma de la ventana (T-267). Sin esto, el celular no la ve ni le escribe.
    */
   conversacion?: ConversacionParaCelular
+  /** Los frentes de un proyecto con su camino (T-320); null si no se pueden leer. Sin esto, el celular no los ofrece. */
+  frentes?: ((ruta: string) => Promise<FrentesCelular | null>) | undefined
   /** Las maquetas de cada proyecto, las de Diseño de la PC (T-274). Sin esto, Diseño del celular dice que actualices. */
   diseno?: DisenoParaCelular
   /** Cambió lo que muestra Ajustes › Celular. */
@@ -875,7 +878,17 @@ export class Celular {
       this.avance(),
       manejar?.estado(t.ruta),
     ])
-    return proyectoAbierto(t, p, a, this.icono, avance)
+    return proyectoAbierto(t, p, a, this.icono, avance, this.ofreceFrentes(t))
+  }
+
+  private ofreceFrentes(t: TarjetaProyecto): boolean {
+    return this.d.frentes !== undefined && t.framework !== null
+  }
+
+  /** Los frentes de un proyecto con su camino (T-320); null si no está o la PC no los ofrece. */
+  private async frentes(id: string): Promise<FrentesCelular | null> {
+    const t = await this.tarjeta(id)
+    return t && this.ofreceFrentes(t) ? ((await this.d.frentes?.(t.ruta)) ?? null) : null
   }
 
   /** Prender, apagar o frenar el avance solo de un proyecto (T-320); null si no está o no se maneja desde acá. */
@@ -1414,6 +1427,7 @@ export class Celular {
       conversacion: (id, frente) => this.conversacion(id, frente),
       anteriores: (id) => this.anteriores(id),
       leida: (id, conversacion) => this.leida(id, conversacion),
+      frentes: (id) => this.frentes(id),
       diseno: (id) => this.diseno(id),
       imagenMaqueta: (id, archivo, tam) => this.imagenMaqueta(id, archivo, tam),
       conversar: (id, frente, p) => this.unaVez(p.pedido, () => this.conversar(id, frente, p)),

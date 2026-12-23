@@ -1,13 +1,14 @@
-// Lo que lee el tablero Frentes de un camino, sin la interfaz (D-181): para la tarjeta y sus pruebas.
+// Lo que se lee del camino de un frente, sin la interfaz (D-181): para la sección Frentes, el celular (T-320) y sus pruebas.
 import type {
   AjusteAvance,
   AvanceApagado,
   CopiaParalelo,
   FichaSesion,
   FrenteMapa,
+  MapaProyecto,
   PasoCamino,
   TamanoPaso,
-} from '../../../compartido/puente'
+} from './puente'
 
 /** Todos los pasos de un camino, con sus ramas, en el orden en que se leen. */
 export const enOrden = (pasos: PasoCamino[]): PasoCamino[] => pasos.flatMap((p) => [p, ...enOrden(p.ramas)])
@@ -160,4 +161,128 @@ export function archivado(f: FrenteMapa): boolean {
     f.sinLugar.length === 0 &&
     !f.pasos.some((p) => p.marca === 'viene' || p.marca === 'otro')
   )
+}
+
+export type MapaLeido = Extract<MapaProyecto, { tipo: 'mapa' }>
+
+/** Las claves de los Hitos y el Núcleo llevan «:», que no puede tener una carpeta: un frente `nucleo` no se confunde. */
+export const HITOS = ':hitos'
+export const NUCLEO = ':nucleo'
+/** La clave de un frente por empezar: no tiene carpeta, va por su nombre. */
+export const EMPEZAR = 'empezar:'
+
+export const ESTADO_FRENTE: Record<FrenteMapa['estado'], string> = {
+  'en curso': 'En curso',
+  'en uso': 'En uso',
+  'en pausa': 'En pausa',
+  'sin empezar': 'Sin empezar',
+  otro: '',
+}
+
+/** Una tarjeta de la columna (FS-6): el nombre, debajo lo que sigue; a la derecha el robot o «apagada» y las preguntas. */
+export interface Tarjeta {
+  clave: string
+  nombre: string
+  detalle: string
+  preguntas: number
+  /** Las que frenan: con alguna, la cuenta va en ámbar; si no, gris, como en la grilla y las pestañas (T-125). */
+  frenan: number
+  avance: 'sola' | 'apagada' | null
+  /** Por qué la IA no avanza sola en este frente (T-179), al pasar el mouse; null si avanza o no le queda nada. */
+  motivo: string | null
+  /** Una IA trabaja en este frente ahora (T-181): el chat del proyecto, el avance solo o su copia en paralelo. */
+  trabajando?: boolean
+  grupo: 'activos' | 'empezar' | 'archivados'
+}
+
+function detalleDe(f: FrenteMapa): string {
+  if (f.error) return 'No se puede leer'
+  const sigue = queSigue(f.pasos)?.texto
+  if (sigue) return sigue
+  // La ruta hecha no es el frente hecho: lo aprobado que todavía no tiene lugar en ella también es por hacer.
+  const n = f.sinLugar.length
+  if (n) return `${n} ${n === 1 ? 'aprobado' : 'aprobados'} sin lugar en la ruta`
+  return 'Todo hecho'
+}
+
+/** El que cambió último, arriba (FS-6); a la misma fecha, el orden del Mapa (el frente en curso primero). */
+const porFecha = (a: FrenteMapa, b: FrenteMapa) => (b.actualizado ?? '').localeCompare(a.actualizado ?? '')
+
+/**
+ * Las tarjetas de Frentes en su orden, para la PC y el celular (T-320): los Hitos antes de la operación, el frente que
+ * cambió último, el Núcleo, los demás, los que están por empezar y los archivados.
+ */
+export function tarjetasDeFrentes(
+  m: MapaLeido,
+  o: {
+    avance: (f: FrenteMapa) => Pick<Tarjeta, 'avance' | 'motivo'>
+    trabajando: ReadonlySet<string>
+  },
+): Tarjeta[] {
+  const { sinFrente } = m.porEmpezar
+  const deFrente = (f: FrenteMapa, grupo: Tarjeta['grupo']): Tarjeta => ({
+    clave: f.clave,
+    nombre: f.nombre,
+    detalle: detalleDe(f),
+    preguntas: f.preguntas.length,
+    frenan: f.preguntas.filter((q) => q.frena).length,
+    ...(grupo === 'activos' ? o.avance(f) : { avance: null, motivo: null }),
+    trabajando: o.trabajando.has(f.clave),
+    grupo,
+  })
+  const suelta = { avance: null, motivo: null } as const
+  // El Núcleo, solo con frentes: sin ellos el camino son los hitos y las preguntas están en la Bandeja.
+  const nucleo: Tarjeta[] =
+    m.frentes.length > 0 && (sinFrente.length > 0 || m.nucleo.length > 0)
+      ? [
+          {
+            clave: NUCLEO,
+            nombre: 'Núcleo',
+            detalle: (sinFrente.find((t) => t.enCurso) ?? sinFrente[0])?.titulo ?? 'Nada aprobado sin frente',
+            preguntas: m.nucleo.length,
+            frenan: m.nucleo.filter((q) => q.frena).length,
+            ...suelta,
+            grupo: 'activos',
+          },
+        ]
+      : []
+  const activos = m.frentes
+    .filter((f) => !archivado(f))
+    .sort(porFecha)
+    .map((f) => deFrente(f, 'activos'))
+  const hitos: Tarjeta[] = m.hitos
+    ? [
+        {
+          clave: HITOS,
+          nombre: 'Hitos',
+          detalle: queSigue(m.hitos)?.texto ?? 'Todo hecho',
+          preguntas: 0,
+          frenan: 0,
+          ...suelta,
+          grupo: 'activos',
+        },
+      ]
+    : []
+  return [
+    ...hitos,
+    // El Núcleo, debajo del frente que cambió último (D-181).
+    ...activos.slice(0, 1),
+    ...nucleo,
+    ...activos.slice(1),
+    ...m.porEmpezar.frentes.map(
+      (f): Tarjeta => ({
+        clave: `${EMPEZAR}${f.nombre}`,
+        nombre: f.nombre,
+        detalle:
+          f.pasos.length === 0
+            ? 'Nada aprobado todavía'
+            : `${f.pasos.length} ${f.pasos.length === 1 ? 'aprobado' : 'aprobados'}`,
+        preguntas: f.preguntas.length,
+        frenan: f.preguntas.filter((q) => q.frena).length,
+        ...suelta,
+        grupo: 'empezar',
+      }),
+    ),
+    ...m.frentes.filter(archivado).map((f) => deFrente(f, 'archivados')),
+  ]
 }

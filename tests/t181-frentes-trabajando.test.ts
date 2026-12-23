@@ -5,13 +5,13 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { frentesTrabajando } from '../src/compartido/frentes'
 import type { CambioConversacion, CopiaParalelo, FichaSesion } from '../src/compartido/puente'
 import { Conversaciones } from '../src/main/app/conversacion'
 import { leerPreguntasAbiertas } from '../src/main/app/proyectos'
 import { frenteDeObjeto } from '../src/main/core/paralelo'
 import { ArchivoSesiones } from '../src/main/infra/sesiones'
 import { crearMotorFalso } from '../src/main/motor/motor'
-import { frentesTrabajando } from '../src/renderer/secciones/proyecto/frentes'
 
 describe('el frente de lo que tocó una herramienta', () => {
   it('lee la carpeta de docs/modulos en una ruta o un comando, con cualquier barra', () => {

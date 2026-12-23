@@ -19,6 +19,7 @@ import type {
   ConversacionCelular,
   DisenoCelular,
   FrenteEnParalelo,
+  FrentesCelular,
   IdeaCelular,
   IdeaEntera,
   IdeasCelular,
@@ -33,6 +34,7 @@ import type {
   ProyectoCelular,
   ProyectosCelular,
 } from '@iridium/src/compartido/celular'
+import { HITOS } from '@iridium/src/compartido/frentes'
 import type { AjusteIa } from '@iridium/src/compartido/puente'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Actualizar, bajar, hayNueva } from './actualizar'
@@ -50,6 +52,7 @@ import {
   pedirBandeja,
   pedirConversacion,
   pedirDiseno,
+  pedirFrentes,
   pedirIdea,
   pedirIdeas,
   pedirImagenMaqueta,
@@ -98,6 +101,7 @@ import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
+import { CaminoFrente, Frentes, olvidarLugar } from './pantallas/Frentes'
 import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
 import { Pregunta } from './pantallas/Pregunta'
@@ -123,6 +127,10 @@ type Capa =
   | { tipo: 'pregunta'; q: PreguntaEntera }
   /** Lo que avanzó solo los días anteriores en el proyecto de abajo (T-320). */
   | { tipo: 'dias' }
+  /** Los frentes del proyecto (T-320); `vieja`, la PC ya no los da. */
+  | { tipo: 'frentes'; fila: ProyectoCelular; datos: FrentesCelular | null | 'vieja' }
+  /** Un frente de la lista de abajo, con su camino. */
+  | { tipo: 'camino'; clave: string; nombre: string }
   /** Una maqueta que cita la pregunta de abajo, entera (T-320). */
   | { tipo: 'citada'; archivo: string }
   | { tipo: 'anotar'; lugar: string }
@@ -178,6 +186,8 @@ const deClaveConv = (clave: string) => {
 const RITMO_TRABAJANDO_MS = 2000
 const RITMO_QUIETA_MS = 6000
 const RITMO_SIN_PC_MS = 15_000
+/** Cada cuánto se vuelven a pedir los frentes a la vista: la PC no avisa cada cambio de sus documentos. */
+const RITMO_FRENTES_MS = 15_000
 
 /** El título de una idea, como lo arma la PC: la primera línea escrita. */
 const tituloDe = (texto: string) => texto.trim().split('\n')[0]?.trim() || 'Imagen pegada'
@@ -199,6 +209,8 @@ export function App() {
   const [cargando, setCargando] = useState(false)
   const [act, setAct] = useState<EstadoActualizacion>({ tipo: 'nada' })
   /** La conversación abierta (T-267): algo se está mandando y lo que no salió. */
+  /** Lo que pasó al tocar una pregunta desde un frente (T-320). */
+  const [dichoFrente, setDichoFrente] = useState<string | null>(null)
   const [enviandoConv, setEnviandoConv] = useState(false)
   const [errorConv, setErrorConv] = useState<string | null>(null)
   /** El modelo recién elegido, a la vista mientras la PC lo pone (T-324); si no lo acepta, vuelve el de antes. */
@@ -781,6 +793,59 @@ export function App() {
       clearTimeout(reloj)
     }
   }, [relojAbierto?.id, clave])
+
+  /** Los frentes de un proyecto con su camino (T-320): lo último visto enseguida y lo de la PC. */
+  const abrirFrentes = async (fila: ProyectoCelular) => {
+    const visto = await leerVisto<FrentesCelular>(`caminos:${fila.id}`)
+    olvidarLugar(`frentes:${fila.id}`)
+    setDichoFrente(null)
+    abrirCapa({ tipo: 'frentes', fila, datos: visto?.datos ?? null })
+    await traerFrentes(fila.id)
+  }
+  /** `sola`, la que se repite con los frentes a la vista: ni gira Reintentar ni cuenta el mismo error cada vez. */
+  const traerFrentes = async (id: string, sola = false) => {
+    const v = ultimoVinculo.current
+    if (!v) return
+    if (!sola) setCargando(true)
+    try {
+      const datos = await pedirFrentes(v, id)
+      setCapas((cs) =>
+        cs.map((x) => (x.tipo === 'frentes' && x.fila.id === id ? { ...x, datos: datos ?? 'vieja' } : x)),
+      )
+      setSinPc(null)
+      if (datos) void guardarVisto(`caminos:${id}`, datos)
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else {
+        if (!(e instanceof SinPc) && !sola) void contarError('traer los frentes', e)
+        const visto = await leerVisto<FrentesCelular>(`caminos:${id}`)
+        setSinPc(visto?.hora ?? 0)
+      }
+    } finally {
+      if (!sola) setCargando(false)
+    }
+  }
+  const traerFrentesAhora = useRef(traerFrentes)
+  traerFrentesAhora.current = traerFrentes
+  const capaFrentes = capas.find((c) => c.tipo === 'frentes')
+  const frentesALaVista =
+    (arriba?.tipo === 'frentes' || arriba?.tipo === 'camino') && capaFrentes?.tipo === 'frentes'
+      ? capaFrentes.fila.id
+      : null
+  // Se piden seguido mientras se ven, al volver a la app o de una pregunta y al salir una respuesta de la cola.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a empezar al emparejar de nuevo.
+  useEffect(() => {
+    if (!frentesALaVista) return
+    const una = () =>
+      document.visibilityState === 'visible' && void traerFrentesAhora.current(frentesALaVista, true)
+    una()
+    const reloj = setInterval(una, RITMO_FRENTES_MS)
+    document.addEventListener('visibilitychange', una)
+    return () => {
+      clearInterval(reloj)
+      document.removeEventListener('visibilitychange', una)
+    }
+  }, [frentesALaVista, clave, cola.length])
 
   /** La conversación en vivo de un frente en paralelo (T-320): lo último visto y, enseguida, lo de la PC. */
   const abrirFrente = async (fila: ProyectoCelular, f: { clave: string; nombre: string }) => {
@@ -1381,6 +1446,49 @@ export function App() {
       />
     )
   if (arriba?.tipo === 'frente') return chat(arriba.fila, arriba.conv, arriba.frente)
+  if ((arriba?.tipo === 'frentes' || arriba?.tipo === 'camino') && capaFrentes?.tipo === 'frentes') {
+    const { fila, datos } = capaFrentes
+    const comun = {
+      nombre: fila.nombre,
+      datos,
+      sinPc,
+      cargando,
+      alVolver: volver,
+      alReintentar: () => void traerFrentes(fila.id),
+    }
+    const frentes = datos === null || datos === 'vieja' ? [] : datos.frentes
+    // Sin frentes todavía, solo los hitos: su camino, sin pasar por una lista de uno (como en la PC).
+    const unico = arriba.tipo === 'frentes' && frentes.length === 1 ? frentes[0] : undefined
+    if (arriba.tipo === 'frentes' && unico?.clave !== HITOS)
+      return (
+        <Frentes
+          {...comun}
+          clave={`frentes:${fila.id}`}
+          alAbrir={(f) => {
+            olvidarLugar(`camino:${fila.id}:${f.clave}`)
+            setDichoFrente(null)
+            abrirCapa({ tipo: 'camino', clave: f.clave, nombre: f.nombre })
+          }}
+        />
+      )
+    const f = arriba.tipo === 'camino' ? frentes.find((x) => x.clave === arriba.clave) : unico
+    return (
+      <CaminoFrente
+        {...comun}
+        clave={arriba.tipo === 'camino' ? `camino:${fila.id}:${arriba.clave}` : `frentes:${fila.id}`}
+        titulo={f?.nombre ?? (arriba.tipo === 'camino' ? arriba.nombre : 'Frentes')}
+        f={f}
+        dicho={dichoFrente}
+        esperando={(codigo) => enCola(fila.id, codigo)}
+        alAbrirPregunta={(codigo) => {
+          setDichoFrente(null)
+          void abrirPregunta(fila.id, { codigo } as PreguntaCelular, () =>
+            setDichoFrente(`${codigo} ya no espera tu respuesta.`),
+          )
+        }}
+      />
+    )
+  }
   if (arriba?.tipo === 'dias') {
     const de = capas.at(-2)
     if (de?.tipo === 'proyecto')
@@ -1474,6 +1582,7 @@ export function App() {
             esperando={esperando}
             alManejarAvance={(accion) => manejarAvance(id, accion)}
             alVerDias={() => abrirCapa({ tipo: 'dias' })}
+            alVerFrentes={() => void abrirFrentes(fila)}
           />
         )
       return (

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Los frentes de un proyecto con su camino</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Los frentes de un proyecto en el celular (T-320), para mirar: se entra desde Pendientes › Ahora. La lista es la
+     columna de Frentes de la PC (el nombre, lo que sigue y sus señales) y cada frente abre su camino, con la pieza
+     Camino: lo hecho plegado, lo que sigue y qué espera cada paso. */
+  .abajo-cel.de-proyecto { grid-template-columns: repeat(4, 1fr); }
+  .dato { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .dato p { margin: 0; }
+  .ver-mas { align-self: flex-start; margin-left: calc(-1 * var(--esp-2) - 1px); }
+  .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .nombre-conv b { font: var(--estilo-titulo); }
+  .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); }
+  .fila-frente { display: flex; align-items: center; gap: var(--esp-3); min-height: var(--alto-fila); padding: var(--esp-3) 0; color: inherit; text-decoration: none; }
+  .fila-frente + .fila-frente { border-top: 1px solid var(--borde-suave); }
+  .fila-frente .que { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .fila-frente .que b { font-weight: 600; }
+  .fila-frente .que small { font: var(--estilo-meta); color: var(--texto-3); }
+  .fila-frente .marcas { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-3); }
+  .fila-frente > .ic { width: 18px; height: 18px; color: var(--texto-3); flex: none; }
+  .como-va { color: var(--texto-2); }
+  .pie-paso { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-1) var(--esp-3); width: 100%; font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-inicio.html" aria-label="Volver a Proyectos"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <section class="dato">
+        <h2 class="bloque-titulo">Ahora</h2>
+        <p><b>Paquetes</b> · 7. Construcción</p>
+        <p class="gris">Migrar los paquetes guardados al formato nuevo.</p>
+        <a class="boton sin-fondo ver-mas" href="#lista">Ver los frentes <i data-ic="derecha"></i></a>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te esperan</h2>
+        <p class="gris">Nada te espera en este proyecto.</p>
+      </section>
+    </div>
+    <nav class="abajo-cel de-proyecto" aria-label="Secciones de Alfa">
+      <a class="elegida" href="movil-proyecto.html#pendientes"><i data-ic="trabajo"></i>Pendientes</a>
+      <a href="movil-proyecto.html#chat"><i data-ic="comentar"></i>Chat</a>
+      <a href="movil-proyecto.html#ideas"><i data-ic="ideas"></i>Ideas</a>
+      <a href="movil-proyecto.html#diseno"><i data-ic="diseno"></i>Diseño</a>
+    </nav>
+  </div>
+  <figcaption>La entrada, en Pendientes</figcaption>
+</figure>
+
+<figure class="estado-cel" id="lista">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-proyecto.html" aria-label="Volver a Alfa"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Frentes</b><span>Alfa</span></span>
+    </header>
+    <div class="cuerpo-cel">
+      <div>
+        <a class="fila-frente" href="#camino"><span class="que"><b>Paquetes</b><small>Migrar los paquetes guardados al formato nuevo</small><span class="marcas"><span class="senal verde"><i data-ic="sync"></i>Trabajando</span><span class="senal"><i data-ic="robot"></i>avanza sola</span></span></span><i data-ic="derecha"></i></a>
+        <a class="fila-frente" href="#camino"><span class="que"><b>Núcleo</b><small>Ordenar los avisos por fecha</small></span><i data-ic="derecha"></i></a>
+        <a class="fila-frente" href="#camino"><span class="que"><b>Galería</b><small>Elegir cómo se ven las fotos</small><span class="marcas"><span class="senal ambar">2 te esperan</span></span></span><i data-ic="derecha"></i></a>
+      </div>
+      <section class="dato">
+        <h2 class="bloque-titulo">Por empezar <span class="cuenta">1</span></h2>
+        <a class="fila-frente" href="#camino"><span class="que"><b>Exportar</b><small>2 aprobados</small></span><i data-ic="derecha"></i></a>
+      </section>
+      <a class="boton sin-fondo ver-mas" href="#lista">Archivados <span class="cuenta">3</span></a>
+    </div>
+  </div>
+  <figcaption>La lista: qué sigue en cada uno</figcaption>
+</figure>
+
+<figure class="estado-cel" id="camino">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#lista" aria-label="Volver a los frentes"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Galería</b><span>Alfa · En curso</span></span>
+    </header>
+    <div class="cuerpo-cel">
+      <p class="como-va">No avanza sola: «Elegir cómo se ven las fotos» espera tu respuesta a Q-41</p>
+      <section class="dato">
+        <h2 class="bloque-titulo">Te espera <span class="cuenta frena">1</span></h2>
+        <a class="preg" href="movil-bandeja.html"><span class="linea"><span class="codigo">Q-41</span> <span class="gris">decisión</span> <span class="senal ambar">frena</span></span><span>¿Las fotos van en grilla o en lista?</span></a>
+      </section>
+      <section class="dato">
+        <h2 class="bloque-titulo">Camino</h2>
+        <div class="camino">
+          <div class="tramo principal hecho plegado"><div class="carril abajo"><span class="punto-camino">+</span></div><div class="texto-tramo"><button class="nombre-tramo">4 hechos antes</button></div></div>
+          <div class="tramo principal hecho"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Mostrar las fotos de una carpeta</span></div></div>
+          <div class="tramo principal espera"><div class="carril arriba abajo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Elegir cómo se ven las fotos</span><span class="pie-paso"><button class="boton secundario chico">Te espera · Q-41</button></span></div></div>
+          <div class="tramo rama"><div class="carril sigue"></div><div class="carril codo"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Las miniaturas en carpetas grandes</span><span class="pie-paso">chico <span class="senal"><i data-ic="robot"></i>sola</span></span></div></div>
+          <div class="tramo principal"><div class="carril arriba"><span class="punto-camino"></span></div><div class="texto-tramo"><span class="nombre-tramo">Compartir un álbum (cuando esté Exportar)</span><span class="pie-paso">grande <span class="senal">espera otra cosa</span></span></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <figcaption>El camino: lo hecho, lo que sigue y qué espera</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

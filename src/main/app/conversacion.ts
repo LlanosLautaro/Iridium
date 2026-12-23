@@ -993,6 +993,11 @@ export class Conversaciones {
     return [...this.proyectos.values()].filter((p) => this.ocupada(p)).map((p) => p.ruta)
   }
 
+  /** Las fichas de las sesiones abiertas, como las ve la ventana: en qué frente trabaja cada una (T-320). */
+  fichas(): FichaSesion[] {
+    return [...this.proyectos.values()].flatMap((p) => this.ficha(p) ?? [])
+  }
+
   /**
    * Los pasos del avance solo que trabajan ahora (lo que la tarjeta de Inicio dice «Avanzando sola»), con el proyecto
    * de cada uno: el de la carpeta o, en una copia en paralelo, el de la copia. Para el celular (frente Android).

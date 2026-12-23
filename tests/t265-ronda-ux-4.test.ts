@@ -1,7 +1,7 @@
 // T-265 (la ronda de UX 4): un frente descartado va con los archivados de Frentes, no arriba con «Todo hecho».
 import { describe, expect, it } from 'vitest'
+import { archivado } from '../src/compartido/frentes'
 import type { FrenteMapa } from '../src/compartido/puente'
-import { archivado } from '../src/renderer/secciones/proyecto/frentes'
 
 const frente = (o: Partial<FrenteMapa>): FrenteMapa =>
   ({

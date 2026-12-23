@@ -12,6 +12,8 @@ import type {
   DisenoCelular,
   EnColaCelular,
   EntradaCelular,
+  FrenteCelular,
+  FrentesCelular,
   IdeaCelular,
   IdeaEntera,
   IdeasCelular,
@@ -26,6 +28,16 @@ import type {
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { partesDe, tituloDe } from '../../compartido/enlaces'
+import {
+  EMPEZAR,
+  ESTADO_FRENTE,
+  HITOS,
+  type MapaLeido,
+  NUCLEO,
+  queSigue,
+  type Tarjeta,
+  tarjetasDeFrentes,
+} from '../../compartido/frentes'
 import {
   comentariosDe,
   comentariosSinResponder,
@@ -45,6 +57,7 @@ import {
   type Entrada,
   esDeCodex,
   type ListaProyectos,
+  type PasoCamino,
   type PendientesProyecto,
   type PendienteVista,
   type RenglonArranqueVista,
@@ -298,6 +311,7 @@ export function proyectoAbierto(
   a: AvanceParaCelular = SIN_AVANCE,
   icono?: IconoParaCelular,
   avance?: AvanceDelProyecto | null,
+  conFrentes = false,
 ): ProyectoAbierto {
   const pendientes = p.tipo === 'ok' ? p.pendientes : []
   return {
@@ -314,7 +328,66 @@ export function proyectoAbierto(
     avanzo: avanzoEn(t.ruta, a),
     antes: avanzoAntes(t.ruta, a),
     ...(avance ? { avance } : {}),
+    ...(conFrentes ? { conFrentes: true as const } : {}),
   }
+}
+
+/** El camino sin a qué documento lleva cada paso: el celular no los abre. */
+const sinDestino = (pasos: PasoCamino[]): PasoCamino[] =>
+  pasos.map((p) => ({ ...p, destino: null, ramas: sinDestino(p.ramas) }))
+
+/** Los frentes de un proyecto para el celular (T-320): las tarjetas de Frentes de la PC, cada una con su camino. */
+export function frentesCelular(m: MapaLeido, o: Parameters<typeof tarjetasDeFrentes>[1]): FrentesCelular {
+  const base = { pausa: false, pasos: [], teEsperan: [], aprobado: [], nota: null, error: null }
+  const uno = (t: Tarjeta): FrenteCelular => {
+    if (t.clave === HITOS) {
+      const estado = m.hito ? `Hito ${m.hito.numero}${m.hito.nombre ? ` · ${m.hito.nombre}` : ''}` : ''
+      return { ...t, ...base, estado, pasos: sinDestino(m.hitos ?? []) }
+    }
+    if (t.clave === NUCLEO)
+      return {
+        ...t,
+        ...base,
+        estado: 'Lo que no es de ningún frente',
+        teEsperan: m.nucleo,
+        aprobado: m.porEmpezar.sinFrente,
+      }
+    const f = m.frentes.find((x) => x.clave === t.clave)
+    if (!f) {
+      const e = m.porEmpezar.frentes.find((x) => `${EMPEZAR}${x.nombre}` === t.clave)
+      return {
+        ...t,
+        ...base,
+        estado: 'Por empezar',
+        teEsperan: e?.preguntas ?? [],
+        aprobado: e?.pasos ?? [],
+        nota: e?.pasos.length ? null : 'Los pasos se escriben al empezarlo.',
+      }
+    }
+    const todoHecho = f.pasos.length > 0 && !queSigue(f.pasos) && !f.pasos.some((p) => p.marca === 'otro')
+    return {
+      ...t,
+      ...base,
+      // Con la ruta toda hecha no hay paso que tomar: lo aprobado espera su lugar (lo encontró el evaluador de AN-I15).
+      motivo:
+        t.motivo ??
+        (t.grupo === 'activos' && t.avance === null && todoHecho && f.sinLugar.length > 0
+          ? 'No avanza sola por ahora: lo aprobado espera que la IA le dé su lugar en la ruta.'
+          : null),
+      estado: t.grupo === 'archivados' ? 'Archivado' : ESTADO_FRENTE[f.estado] || f.estadoTexto,
+      pausa: f.estado === 'en pausa',
+      pasos: sinDestino(f.pasos),
+      teEsperan: f.preguntas,
+      aprobado: f.sinLugar,
+      nota: f.sinRuta
+        ? 'Todavía sin ruta: la IA la escribe la próxima vez que trabaje en este frente.'
+        : todoHecho && f.sinLugar.length === 0
+          ? 'Todo hecho por ahora. Lo que venga, la IA lo suma a la ruta.'
+          : null,
+      error: f.error,
+    }
+  }
+  return { frentes: tarjetasDeFrentes(m, o).map(uno) }
 }
 
 /** La grilla de la PC para el celular, en el mismo orden; sin la carpeta de proyectos, vacía. */

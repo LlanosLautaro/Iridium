@@ -30,6 +30,7 @@ export function Proyecto({
   esperando,
   alManejarAvance,
   alVerDias,
+  alVerFrentes,
 }: {
   fila: ProyectoCelular
   abierto: ProyectoAbierto | null
@@ -44,6 +45,8 @@ export function Proyecto({
   alManejarAvance: (accion: PedidoAvance['accion']) => Promise<number | string>
   /** Abre lo que avanzó solo los días anteriores. */
   alVerDias: () => void
+  /** Abre los frentes con su camino (T-320). */
+  alVerFrentes: () => void
 }) {
   const preguntas = abierto?.preguntas ?? []
   const frenan = preguntasQueFrenan(preguntas, esperando)
@@ -62,6 +65,12 @@ export function Proyecto({
           {fila.detalle && <p>{fila.detalle}</p>}
           {abierto?.proximoPaso && <p className="gris">{abierto.proximoPaso}</p>}
           {!abierto && cargando && <p className="gris">Cargando…</p>}
+          {abierto?.conFrentes && (
+            <button type="button" className="boton sin-fondo ver-dias" onClick={alVerFrentes}>
+              Ver los frentes
+              <Icono nombre="izquierda" style={{ transform: 'scaleX(-1)' }} />
+            </button>
+          )}
         </section>
         {abierto && (
           <section className="bloque">
