@@ -9,16 +9,21 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type {
   AnterioresCelular,
   ConversacionCelular,
+  IaCelular,
   LeidaCelular,
   ResultadoConversacion,
+  UsoCelular,
 } from '../src/compartido/celular'
+import { ajusteAlElegir, elegidoDe } from '../src/compartido/modelos-ia'
 import type {
+  AjusteIa,
   CambioConversacion,
   ConversacionAnterior,
   ConversacionLeida,
   ConversacionProyecto,
   Entrada,
   FichaSesion,
+  ModeloIa,
   PedidoSeguir,
   TarjetaProyecto,
 } from '../src/compartido/puente'
@@ -239,6 +244,211 @@ beforeEach(async () => {
 afterEach(async () => {
   await celular.cerrar()
   await rm(base, { recursive: true, force: true })
+})
+
+/** Lo que suma una Iridium que deja elegir el modelo, ver el uso, seguir otra y ver los frentes (T-320). */
+const MODELOS: ModeloIa[] = [
+  {
+    id: 'default',
+    nombre: 'Default (recommended)',
+    descripcion: 'Opus 5.5 · Lo mejor',
+    esfuerzos: ['low', 'medium', 'high'],
+    modeloReal: 'claude-opus-5-5',
+    esfuerzoPredeterminado: 'medium',
+  },
+  {
+    id: 'haiku',
+    nombre: 'Haiku',
+    descripcion: 'Rápido',
+    esfuerzos: [],
+    modeloReal: 'claude-haiku-5-5',
+    esfuerzoPredeterminado: null,
+  },
+  {
+    id: 'codex:luna',
+    nombre: 'GPT-6 Luna',
+    descripcion: 'De OpenAI',
+    esfuerzos: ['low', 'medium'],
+    modeloReal: null,
+    esfuerzoPredeterminado: 'medium',
+    motor: 'codex',
+  },
+]
+
+describe('el chat con sus controles (T-320)', () => {
+  let ajuste: AjusteIa
+  let elegidas: string[]
+  let frente: ConversacionFalsa
+  const carpetaFrente = () => join(base, 'copia-galeria')
+  const conAjuste: { ruta: string; ajuste: AjusteIa | undefined }[] = []
+
+  beforeEach(() => {
+    ajuste = { modelo: null, esfuerzo: null }
+    elegidas = []
+    conAjuste.length = 0
+    frente = new ConversacionFalsa(carpetaFrente())
+    const de = (ruta: string) => (ruta === carpetaFrente() ? frente : conv)
+    const p = conv.para
+    Object.assign(p, {
+      abrir: async (ruta: string) => de(ruta).vista(),
+      detener: async (ruta: string) => {
+        de(ruta).detenidas += 1
+      },
+      ia: async (_ruta: string, c: ConversacionProyecto): Promise<IaCelular> => ({
+        modelos: MODELOS,
+        conversacion: c.id,
+        ajuste,
+        nueva: { modelo: null, esfuerzo: null },
+      }),
+      ajustar: async (_ruta: string, a: AjusteIa) => {
+        if (a.modelo === 'no-esta') throw new Error('ese modelo ya no se ofrece en la PC')
+        ajuste = a
+      },
+      uso: (): UsoCelular => ({
+        claude: {
+          cincoHoras: { usado: 34, libera: null, agotada: false },
+          semana: null,
+          ritmo: null,
+          leido: 1,
+        },
+        codex: [],
+        planCodex: null,
+      }),
+      elegir: async (_ruta: string, id: string) => {
+        if (id === 'vieja-3') return false
+        elegidas.push(id)
+        return true
+      },
+      frentes: async () => [
+        { clave: 'galeria', nombre: 'Galería', trabajando: true, sola: false, carpeta: carpetaFrente() },
+      ],
+    })
+    const seguir = p.seguir
+    p.seguir = async (ruta: string, x: PedidoSeguir, a?: AjusteIa) => {
+      conAjuste.push({ ruta, ajuste: a })
+      if (ruta === carpetaFrente()) {
+        frente.enviados.push(x)
+        frente.ficha = trabajando(ruta)
+        frente.entradas.push({ tipo: 'usuario', id: 'f1', texto: x.texto ?? 'Seguí', cuando: 1 })
+      } else await seguir(ruta, x)
+    }
+  })
+
+  const camino = (resto = '') => `/api/conversaciones/${idDeProyecto(join(base, 'Alfa'))}${resto}`
+  const enFrente = async (cuerpo: Record<string, unknown>) => {
+    const r = await pedir(camino('/frentes/galeria'), { pedido: `frente-${++pedidos}-xxxx`, ...cuerpo })
+    return { status: r.status, datos: (await r.json()) as ResultadoConversacion }
+  }
+
+  it('la conversación trae con qué trabaja, qué se puede elegir y el uso', async () => {
+    const c = await leer()
+    expect(c.ia?.modelos.map((m) => m.id)).toEqual(['default', 'haiku', 'codex:luna'])
+    expect(c.uso?.claude?.cincoHoras?.usado).toBe(34)
+    expect(c.puedeNueva).toBe(true)
+  })
+
+  it('cambiar el modelo no manda nada a la IA; uno que la PC ya no ofrece se dice; uno raro, 400', async () => {
+    const { datos } = await accion({ accion: 'ajustar', ajuste: { modelo: 'haiku', esfuerzo: null } })
+    if (datos.tipo !== 'hecho') throw new Error(datos.mensaje)
+    expect(datos.conversacion.ia?.ajuste).toEqual({ modelo: 'haiku', esfuerzo: null })
+    expect(conv.enviados).toEqual([])
+    expect(
+      (await accion({ accion: 'ajustar', ajuste: { modelo: 'no-esta', esfuerzo: null } })).datos,
+    ).toEqual({
+      tipo: 'no',
+      motivo: 'error',
+      mensaje: 'ese modelo ya no se ofrece en la PC',
+    })
+    expect((await accion({ accion: 'ajustar', ajuste: { modelo: 'x', esfuerzo: 'altísimo' } })).status).toBe(
+      400,
+    )
+  })
+
+  it('una nueva va con el modelo elegido para ella; un mensaje común no lleva ninguno', async () => {
+    const codex = { modelo: 'codex:luna', esfuerzo: 'low' }
+    await accion({ accion: 'enviar', texto: 'Con la otra', nueva: true, ajuste: codex })
+    conv.terminar()
+    await accion({ accion: 'enviar', texto: 'Sigue', ajuste: codex })
+    expect(conAjuste.map((x) => x.ajuste)).toEqual([codex, undefined])
+  })
+
+  it('seguir una anterior la elige sin mandar nada; trabajando, con algo en cola o si ya no está, no', async () => {
+    expect((await accion({ accion: 'elegir', conversacion: 'codex:vieja-2' })).datos.tipo).toBe('hecho')
+    expect(elegidas).toEqual(['codex:vieja-2'])
+    expect(conv.enviados).toEqual([])
+    expect((await accion({ accion: 'elegir', conversacion: 'vieja-3' })).datos.tipo).toBe('no')
+    await accion({ accion: 'enviar', texto: 'Arranca' })
+    await accion({ accion: 'enviar', texto: 'Para después' })
+    expect((await accion({ accion: 'elegir', conversacion: 'codex:vieja-2' })).datos).toMatchObject({
+      tipo: 'no',
+      mensaje: expect.stringContaining('trabajando'),
+    })
+    celular.alCambioConversacion(conv.terminar(true))
+    expect((await accion({ accion: 'elegir', conversacion: 'codex:vieja-2' })).datos).toMatchObject({
+      tipo: 'no',
+      mensaje: expect.stringContaining('en cola'),
+    })
+    expect(elegidas).toHaveLength(1)
+    expect(conv.enviados).toHaveLength(1)
+  })
+
+  it('la leída dice si se sigue: no la de un frente terminado ni con una PC que no sabe', async () => {
+    const l = (await (await pedir(camino('/anteriores/codex%3Avieja-2'))).json()) as LeidaCelular
+    expect(l.seSigue).toBe(true)
+    const vieja = { id: 'a', titulo: 'A', modificada: 1, entradas: [] }
+    expect(leidaCelular({ ...vieja, deCopia: 'Tablero' }, true).seSigue).toBe(false)
+    expect(leidaCelular(vieja).seSigue).toBe(false)
+  })
+
+  it('el reloj trae los frentes en paralelo, sin su carpeta', async () => {
+    const texto = await (await pedir(camino('/anteriores'))).text()
+    expect((JSON.parse(texto) as AnterioresCelular).frentes).toEqual([
+      { clave: 'galeria', nombre: 'Galería', trabajando: true, sola: false },
+    ])
+    expect(texto).not.toContain('copia-galeria')
+  })
+
+  it('la de un frente es otra: se le escribe, tiene su cola y se detiene sin tocar la del proyecto', async () => {
+    const { datos } = await enFrente({ accion: 'enviar', texto: 'Hola, frente' })
+    if (datos.tipo !== 'hecho') throw new Error(datos.mensaje)
+    expect(datos.conversacion.frente).toEqual({ clave: 'galeria', nombre: 'Galería' })
+    expect(datos.conversacion.puedeNueva).toBe(false)
+    expect(datos.conversacion.estado).toBe('trabajando')
+    await enFrente({ accion: 'enviar', texto: 'Para después' })
+    await enFrente({ accion: 'detener' })
+    expect(frente.detenidas).toBe(1)
+    const c = await leer()
+    expect([c.estado, c.cola, conv.enviados, conv.detenidas]).toEqual(['nada', [], [], 0])
+    // Al terminar el frente, sale lo suyo.
+    celular.alCambioConversacion(frente.terminar())
+    await esperar()
+    expect(frente.enviados.map((x) => x.texto)).toEqual(['Hola, frente', 'Para después'])
+  })
+
+  it('en un frente no se empieza otra ni se elige una anterior; uno que ya no está, 404', async () => {
+    expect((await enFrente({ accion: 'enviar', texto: 'x', nueva: true })).datos.tipo).toBe('no')
+    expect((await enFrente({ accion: 'elegir', conversacion: 'conv-1' })).datos.tipo).toBe('no')
+    expect(frente.enviados).toEqual([])
+    expect((await pedir(camino('/frentes/otro'))).status).toBe(404)
+    expect((await pedir(camino('/frentes/%E0%A4%A'))).status).toBe(400)
+  })
+})
+
+describe('elegir el modelo: las mismas cuentas en la PC y en el celular', () => {
+  const sin = { modelo: null, esfuerzo: null }
+  it('sin elegir se ve el que se usa de verdad; en una conversación de la otra IA, la que trabaja', () => {
+    expect(elegidoDe(MODELOS, sin, null)).toMatchObject({ nombre: 'Opus 5.5', esfuerzoQueSeUsa: 'medium' })
+    expect(elegidoDe(MODELOS, sin, 'codex:abc')?.modelo.id).toBe('codex:luna')
+    expect(elegidoDe(MODELOS, { modelo: 'codex:luna', esfuerzo: null }, 'abc')?.modelo.id).toBe('default')
+    expect(elegidoDe([], sin, null)).toBeNull()
+  })
+  it('un esfuerzo que el modelo nuevo no tiene se suelta; al pasar a Codex, el más bajo', () => {
+    const alto = elegidoDe(MODELOS, { modelo: null, esfuerzo: 'high' }, null)
+    const [, haiku, luna] = MODELOS
+    if (!alto || !haiku || !luna) throw new Error('faltan modelos')
+    expect(ajusteAlElegir(haiku, alto)).toEqual({ modelo: 'haiku', esfuerzo: null })
+    expect(ajusteAlElegir(luna, alto)).toEqual({ modelo: 'codex:luna', esfuerzo: 'low' })
+  })
 })
 
 describe('la conversación en el celular', () => {

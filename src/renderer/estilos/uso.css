@@ -10,8 +10,7 @@
   color: var(--texto-3);
   font-size: 12px;
 }
-.medidor-uso .barra,
-.ventana-uso .barra {
+.medidor-uso .barra {
   position: relative;
   display: inline-block;
   width: 64px;
@@ -61,58 +60,6 @@
   color: var(--texto-2);
 }
 
-.detalle-uso {
-  display: grid;
-  gap: 2px;
-}
-.ventana-uso {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 6px 10px;
-  padding: 6px 8px 8px;
-}
-.ventana-uso b {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--texto);
-}
-.ventana-uso .pc {
-  font: 500 12px / 1 var(--mono);
-  color: var(--texto-2);
-}
-.ventana-uso .barra {
-  grid-column: 1 / -1;
-  width: 100%;
-}
-.ventana-uso .libera,
-.ventana-uso .nota {
-  grid-column: 1 / -1;
-  font-size: var(--tam-chico);
-  color: var(--texto-2);
-}
-.ritmo {
-  display: flex;
-  gap: 8px;
-  padding: 4px 8px 6px;
-  font-size: var(--tam-chico);
-  line-height: 1.5;
-  color: var(--texto-2);
-}
-.ritmo b {
-  color: var(--texto);
-  font-weight: 600;
-}
-.ritmo > svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  margin-top: 2px;
-  color: var(--icono-ritmo, var(--texto-2));
-}
-.ritmo[data-alcanza="no"] {
-  --icono-ritmo: var(--espera);
-}
 /* Q-77: el contexto es un círculo que se llena en el sentido del reloj, con los tokens y lo que le queda a la caché */
 .medidor-ctx {
   display: inline-flex;
@@ -384,8 +331,7 @@
 }
 
 /* Lo más específico, al final: Biome pide las reglas de menor a mayor especificidad */
-.medidor-uso .barra b,
-.ventana-uso .barra b {
+.medidor-uso .barra b {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--v);
@@ -393,17 +339,14 @@
   background: var(--medidor, var(--bien));
   box-shadow: 0 0 8px var(--medidor, var(--bien));
 }
-.medidor-uso[data-nivel="alta"],
-.ventana-uso[data-nivel="alta"] {
+.medidor-uso[data-nivel="alta"] {
   --medidor: var(--espera);
 }
 .medidor-uso[data-nivel="alta"] .pc {
   color: var(--espera);
 }
 .medidor-uso[data-nivel="critica"],
-.medidor-uso[data-nivel="agotada"],
-.ventana-uso[data-nivel="critica"],
-.ventana-uso[data-nivel="agotada"] {
+.medidor-uso[data-nivel="agotada"] {
   --medidor: var(--error);
 }
 .medidor-uso[data-nivel="critica"] .pc,

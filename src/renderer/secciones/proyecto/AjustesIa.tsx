@@ -3,6 +3,14 @@
 // conversación (H-12): un círculo que se llena con los tokens y cuándo vence la caché; tocándolo, el detalle (D-060).
 import { type CSSProperties, Fragment, useEffect, useState } from 'react'
 import {
+  ajusteAlElegir,
+  descripcionModelo,
+  detalleCodex,
+  elegidoDe,
+  NOMBRE_ESFUERZO,
+  nombreModelo,
+} from '../../../compartido/modelos-ia'
+import {
   type AjusteIa,
   ajustePreferido,
   type CategoriaContexto,
@@ -11,7 +19,6 @@ import {
   type Esfuerzo,
   esDeCodex,
   esDeGrabada,
-  type ModeloIa,
   modelosDelMotor,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
@@ -19,45 +26,12 @@ import { Icono } from '../../ui/Icono'
 import { Menu } from '../../ui/Menu'
 import { hora, pc } from '../../ui/tiempo'
 
-export const NOMBRE_ESFUERZO: Record<Esfuerzo, string> = {
-  low: 'Bajo',
-  medium: 'Medio',
-  high: 'Alto',
-  xhigh: 'Muy alto',
-  max: 'Máximo',
-}
-
 const DETALLE_ESFUERZO: Record<Esfuerzo, string> = {
   low: 'Rápido y gasta menos; para cosas simples',
   medium: 'Un equilibrio entre rapidez y cuidado',
   high: 'Piensa más antes de responder',
   xhigh: 'Para trabajo difícil; gasta más',
   max: 'Lo más profundo; gasta mucho',
-}
-
-/**
- * El nombre del modelo que usa Claude Code si no se elige otro: el de la fila con el mismo modelo de verdad («Opus
- * 5.5»), o el comienzo de su descripción («Opus 5.5 · …»). null si no se sabe.
- */
-export function cualEsElPredeterminado(m: ModeloIa, modelos: readonly ModeloIa[]): string | null {
-  const igual = modelos.find(
-    (x) => x.id !== 'default' && m.modeloReal !== null && x.modeloReal === m.modeloReal,
-  )
-  if (igual) return igual.nombre
-  const cual = m.descripcion.split(' · ')[0]
-  return cual && cual !== m.descripcion ? cual : null
-}
-
-/** El de Claude Code se llama «Default (recommended)»: en la lista, «Predeterminado (Opus 5.5)». */
-function nombreModelo(m: ModeloIa, modelos: readonly ModeloIa[]): string {
-  if (m.id !== 'default') return m.nombre
-  const cual = cualEsElPredeterminado(m, modelos)
-  return cual ? `Predeterminado (${cual})` : 'Predeterminado'
-}
-
-function descripcionModelo(m: ModeloIa): string {
-  if (m.id !== 'default') return m.descripcion
-  return 'El que usa Claude Code si no eliges otro'
 }
 
 /** El de la conversación del proyecto; sin nada elegido en el chat, el preferido de Ajustes › IA (T-229). */
@@ -72,12 +46,6 @@ function useAjuste(ruta: string) {
     guardar({ ajustesIa: { ...todos, [ruta]: nuevo } })
   }
   return [ajuste, cambiar] as const
-}
-
-/** «Plan free · usaste el 3 %»: lo que se sabe de la cuenta de Codex, en la cabecera de sus modelos. */
-export function detalleCodex(plan: string | null, usado: number | null): string {
-  const partes = [plan ? `Plan ${plan}` : null, usado === null ? null : `usaste el ${Math.round(usado)} %`]
-  return partes.filter(Boolean).join(' · ') || 'Con tu cuenta de ChatGPT'
 }
 
 /**
@@ -115,17 +83,11 @@ export function ModeloYEsfuerzo({
   const deClaude = modelos.filter((m) => m.motor !== 'codex')
   const deCodex = modelos.filter((m) => m.motor === 'codex')
   const conCodex = conversacion !== null && esDeCodex(conversacion)
-  // Sin elegir, es el de Claude Code: la fila «default». Con una conversación de la otra IA, se ve la que trabaja.
-  let elegido = modelos.find((m) => m.id === (ajuste.modelo ?? 'default')) ?? modelos[0]
-  if (conversacion !== null && elegido && esDeCodex(elegido.id) !== conCodex)
-    elegido = conCodex ? deCodex[0] : (deClaude.find((m) => m.id === 'default') ?? deClaude[0])
-  if (!elegido) return null
-  const esfuerzos = elegido.esfuerzos
-  const esfuerzo = ajuste.esfuerzo && esfuerzos.includes(ajuste.esfuerzo) ? ajuste.esfuerzo : null
   // Sin elegir, se ve el que se usa de verdad (Q-77): «Opus 5.5» y «Medio», no «Predeterminado».
-  const nombreBoton =
-    elegido.id === 'default' ? (cualEsElPredeterminado(elegido, modelos) ?? 'Predeterminado') : elegido.nombre
-  const esfuerzoQueSeUsa = esfuerzo ?? elegido.esfuerzoPredeterminado
+  const con = elegidoDe(modelos, ajuste, conversacion)
+  if (!con) return null
+  const { modelo: elegido, esfuerzo, esfuerzoQueSeUsa, nombre: nombreBoton } = con
+  const esfuerzos = elegido.esfuerzos
 
   return (
     <div className="ajustes-ia">
@@ -164,14 +126,7 @@ export function ModeloYEsfuerzo({
                   className={m.id === elegido.id ? 'actual' : undefined}
                   onClick={() => {
                     cerrar()
-                    const modelo = m.id === 'default' ? null : m.id
-                    // Un esfuerzo que el modelo nuevo no tiene vuelve al de Claude Code; con Codex, el más bajo (D-242).
-                    const queda = esfuerzo && m.esfuerzos.includes(esfuerzo) ? esfuerzo : null
-                    const otraIa = esDeCodex(m.id) !== esDeCodex(elegido.id)
-                    cambiar({
-                      modelo,
-                      esfuerzo: otraIa && esDeCodex(m.id) && m.esfuerzos.includes('low') ? 'low' : queda,
-                    })
+                    cambiar(ajusteAlElegir(m, con))
                     if (conversacion !== null && esDeCodex(m.id) !== conCodex) alCambiarDeIa?.()
                   }}
                   title={

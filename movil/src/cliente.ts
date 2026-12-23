@@ -47,6 +47,8 @@ const ESPERA_MS = 5000
 const ESPERA_IDEA_MS = 12_000
 /** Una idea con fotos tarda más en subir por la Wi-Fi. */
 const ESPERA_FOTOS_MS = 30_000
+/** Un mensaje a la IA: la PC puede tardar hasta 15 s en mirar GitHub antes (D-172). */
+const ESPERA_MENSAJE_MS = 20_000
 /** Una maqueta que la PC dibuja por primera vez (T-274): puede esperar en la fila de las otras. */
 const ESPERA_DIBUJO_MS = 40_000
 
@@ -396,12 +398,19 @@ export async function pedirApps(v: Vinculo): Promise<AppsCelular | null> {
     return null
   }
 }
+/** La conversación de un proyecto o, con `frente`, la de ese frente en paralelo (T-320). */
+const caminoDeConversacion = (id: string, frente: string | null) =>
+  `/api/conversaciones/${encodeURIComponent(id)}${frente === null ? '' : `/frentes/${encodeURIComponent(frente)}`}`
 /**
  * La conversación de un proyecto (T-267); null si la Iridium de la PC todavía no la ofrece (o el proyecto ya no está).
  */
-export async function pedirConversacion(v: Vinculo, id: string): Promise<ConversacionCelular | null> {
+export async function pedirConversacion(
+  v: Vinculo,
+  id: string,
+  frente: string | null = null,
+): Promise<ConversacionCelular | null> {
   try {
-    return (await pedir<ConversacionCelular>(v, `/api/conversaciones/${encodeURIComponent(id)}`)).datos
+    return (await pedir<ConversacionCelular>(v, caminoDeConversacion(id, frente))).datos
   } catch (e) {
     if (e instanceof Rechazado && e.estado === 404) return null
     throw e
@@ -434,13 +443,16 @@ export async function pedirLeida(v: Vinculo, id: string, conversacion: string): 
     throw e
   }
 }
-/** Escribirle a la IA, Continuar, Detener o la cola (T-267). Con fotos espera más, como una idea. */
-export const enviarConversacion = (v: Vinculo, id: string, p: PedidoConversacion) =>
+/**
+ * Escribirle a la IA, Continuar, Detener, la cola (T-267), el modelo o seguir otra (T-320). Con fotos espera más, como
+ * una idea; un mensaje también: antes, la PC pone al día el proyecto con GitHub o la copia del frente.
+ */
+export const enviarConversacion = (v: Vinculo, id: string, frente: string | null, p: PedidoConversacion) =>
   enviar<ResultadoConversacion>(
     v,
-    `/api/conversaciones/${encodeURIComponent(id)}`,
+    caminoDeConversacion(id, frente),
     p,
-    p.fotos?.length ? ESPERA_FOTOS_MS : ESPERA_MS,
+    p.fotos?.length ? ESPERA_FOTOS_MS : p.accion === 'enviar' ? ESPERA_MENSAJE_MS : ESPERA_MS,
   )
 /** Las maquetas de un proyecto (T-274); null si la Iridium de la PC todavía no las da (o el proyecto ya no está). */
 export async function pedirDiseno(v: Vinculo, id: string): Promise<DisenoCelular | null> {

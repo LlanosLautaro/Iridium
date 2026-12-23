@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-23, el Chat con sus controles (avance solo, AN-I11, T-320, D-391):** una línea arriba del cuadro dice el modelo y el uso, y cada uno abre su hoja. Desde el reloj se sigue una conversación anterior, que pasa a ser la de ahora también en la PC, y se abre la de un frente que trabaja en paralelo para escribirle. App 0.20.0; la pruebas en Q-557.
 **2026-12-23, la pregunta y el chat completos en el celular (avance solo, AN-I10, T-320, D-390):** las maquetas que cita una pregunta se ven en miniatura y se abren ahí mismo; una respuesta lleva hasta cinco fotos; el chat se lee con negritas, listas, tablas y enlaces, y tocar una pregunta que dejó la IA la abre. De paso: corregir desde el celular una respuesta con imágenes ya no las borra. App 0.19.0; la pruebas en Q-556.
 **2026-12-23, una idea entera en el celular (avance solo, AN-I9, T-320, D-389):** tocar una idea la abre con su nota, sus fotos y lo que recomienda la IA, y ahí la apruebas, la rechazas (con el porqué, si quieres) o la comentas. Sin la PC queda en espera y sale sola; si cambió en la PC, queda lo de la PC. App 0.18.0; la pruebas en Q-555.
 **2026-12-23, el celular comparado con la PC (T-320):** la lista de lo que falta, en orden, está en `paridad.md` y sus pasos en la ruta. Hasta dónde igualar se decide en Q-554.
@@ -102,7 +103,8 @@
 - [ ] Probar en tu celular una idea abierta, con tus ideas (AN-I9, Q-555, chico)
 - [x] Ver las maquetas que cita una pregunta, contestar con fotos y leer el chat con su formato (T-320, AN-I10, D-390)
 - [ ] Probar en tu celular una maqueta, una foto en una respuesta y el chat con su formato (AN-I10, Q-556, chico)
-- [ ] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, grande, sola)
+- [x] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, AN-I11, D-391)
+- [ ] Probar en tu celular elegir el modelo y seguir una conversación vieja (AN-I11, Q-557, chico)
 - [ ] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, mediano, sola)
 - [ ] Ver los frentes de un proyecto con su camino (T-320, mediano, sola)
 - [ ] El chat general en el celular (T-320, mediano, sola)
@@ -130,8 +132,26 @@
 | AN-I8 | Un chat nuevo desde el celular (T-320, D-388) | en curso (comprobada por otra IA; espera Q-553) |
 | AN-I9 | Una idea abierta en el celular: leerla, aprobarla, rechazarla y comentarla (T-320, D-389) | en curso (espera Q-555) |
 | AN-I10 | La pregunta y el chat completos: maquetas a la vista, fotos en una respuesta y el texto con su formato (T-320, D-390) | en curso (espera Q-556) |
+| AN-I11 | El chat con sus controles: el modelo, el uso, seguir una conversación anterior y la de un frente (T-320, D-391) | en curso (espera Q-557) |
 
 ## Log de iteraciones
+### AN-I11, el chat con sus controles — 2026-12-23 (avance solo, T-320)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-chat-ia.html`, y `movil-chat.html`):
+  1. En Chat, arriba del cuadro, una línea dice con qué modelo y esfuerzo trabaja la conversación («Opus 5.5 · Medio») y, a la derecha, cuánto se usó de las 5 horas y de la semana. Los dos se tocan.
+  2. Tocar el modelo abre una hoja desde abajo con los modelos y los esfuerzos que ofrece la PC, el de ahora marcado. Elegir uno vale desde el próximo mensaje, también con la IA trabajando, y la ventana de la PC muestra lo mismo.
+  3. Elegir un modelo de la otra IA (Claude u OpenAI) no cambia nada todavía: deja una conversación nueva en blanco con ese modelo, que empieza con lo que mandes. Con la IA trabajando, dice que se puede cuando termine.
+  4. En una conversación nueva la línea muestra el modelo preferido, y elegir otro vale para esa conversación, sin tocar la de antes.
+  5. Tocar el uso abre su detalle, el mismo de la PC: cada ventana con cuánto se usó y cuándo se libera, y si el ritmo de la semana alcanza. Con Codex, sus ventanas aparte.
+  6. Una conversación anterior abierta para leer tiene «Seguir esta conversación»: vuelve al Chat con ella y lo que mandes la continúa; la ventana de la PC pasa a mostrarla también. Lo escrito sin mandar no se pierde.
+  7. Con la IA trabajando, o con un mensaje en cola que no salió, «Seguir esta conversación» no corta ni manda nada: dice por qué no se puede.
+  8. Si hay frentes trabajando en paralelo, el reloj los muestra arriba, cada uno con su nombre y «Trabajando» si su IA está en un turno. Tocar uno abre su conversación en vivo: se le escribe, se pone en cola, se detiene y se continúa ese frente sin tocar la del proyecto. Atrás vuelve a la lista.
+  9. La de un frente ya terminado se lee y dice que no se sigue.
+  10. La flecha y Atrás cierran una hoja abierta sin salir del chat. Sin la PC, el modelo no se cambia y el uso dice de cuándo es.
+  11. Con una Iridium de antes, nada de esto aparece y el chat anda como hasta ahora.
+  12. *(tu mundo)* En tu celular, con la IA de verdad: cambiar de modelo y seguir una conversación vieja.
+- **Hecho:** lo de la PC (`compartido/celular.ts`, `puente/`, `ipc/puente.ts`), los controles (`ControlesChat.tsx`), el reloj con los frentes y Seguir (`Anteriores.tsx`) y la maqueta `movil-chat-ia`. Lo que la ventana y el celular muestran igual quedó en un solo lugar: `compartido/modelos-ia.ts` y `ui/DetalleUso.tsx`. App 0.20.0.
+- **Pruebas:** `conversacion-celular.test.ts`, `conversacion-movil.spec.ts` y `an1-celular.spec.ts` (con una copia de verdad de un frente). `pnpm test` entero: fallaron por tiempo q290, t128 y t132, con la app armándose a la vez; solas pasan. De las pruebas con la app abierta se corrieron las 46 que tocan el celular o la conversación: falló una de `oa1-codex`, colgada al cerrar, que después pasó nueve veces seguidas. Una de `busqueda-movil` fallaba cada tanto desde antes porque apagaba la PC demasiado pronto: arreglada.
+- **Comprobado:** `evidencia/AN-I11.md`, por otra IA, en dos vueltas: 10 de 12 (el 12 es tu prueba, Q-557). El 8 falló en la primera, porque el reloj abierto no ponía al día «Trabajando», y quedó arreglado. El 4 sigue fallando en un caso: al seguir desde el reloj la conversación de antes, toma el modelo de la nueva, porque la PC guarda uno por proyecto; cambiarlo es T-321.
 ### AN-I10, la pregunta y el chat completos — 2026-12-23 (avance solo, T-320)
 - **Criterios de aceptación** (las maquetas, `diseno/pantallas/movil-pregunta.html` y `movil-chat.html`):
   1. Una pregunta que cita maquetas las muestra con su miniatura y su nombre. Tocar una la abre entera ahí mismo, para acercarla; la flecha y Atrás vuelven a la pregunta, en el mismo lugar y con lo escrito.
@@ -314,5 +334,5 @@
 (ninguna)
 
 ## Próximo paso
-Elegir el modelo en el chat, ver cuánto queda de uso y seguir una conversación anterior o la de un frente (T-320, grande, va sola). Antes de construir, su maqueta y sus criterios de aceptación; hoy las anteriores solo se leen, para no cambiar la que tiene abierta la PC: eso hay que resolverlo ahí. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tus pruebas Q-553 (el chat nuevo), Q-555 (una idea abierta) y Q-556 (maquetas, fotos y formato).
-**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › La conversación de un proyecto; `diseno-tecnico.md` › La conversación de un proyecto.
+Frenar o apagar desde el celular lo que avanza solo, y ver lo de los días anteriores (T-320, mediano, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-554 (hasta dónde igualar) y tus pruebas Q-553 (el chat nuevo), Q-555 (una idea abierta), Q-556 (maquetas, fotos y formato) y Q-557 (el modelo y seguir otra conversación).
+**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md`; `diseno-tecnico.md`.

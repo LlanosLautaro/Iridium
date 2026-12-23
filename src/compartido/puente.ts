@@ -1641,6 +1641,7 @@ export const CANALES = {
   leerPreferencias: 'preferencias:leer',
   guardarPreferencias: 'preferencias:guardar',
   ajustesIaCambio: 'preferencias:ajustes-ia',
+  conversacionElegida: 'conversacion:elegida',
   estadoMotor: 'motor:estado',
   motorCambio: 'motor:cambio',
   iniciarSesion: 'motor:iniciar-sesion',
@@ -1927,7 +1928,9 @@ export interface ApiIridium {
   mudar(): Promise<ResultadoMudanza>
   leerPreferencias(): Promise<Preferencias>
   guardarPreferencias(cambio: Partial<Preferencias>): Promise<Preferencias>
-  /** Los modelos elegidos por proyecto cambiaron sin la ventana: una conversación nueva desde el celular (T-320). */
+  /** Desde el celular se eligió seguir otra conversación (T-320): la ventana pasa a mostrarla. */
+  alElegirConversacion(escuchar: (c: ConversacionProyecto) => void): () => void
+  /** Los modelos elegidos por proyecto cambiaron sin la ventana: desde el celular (T-320). */
   alCambiarAjustesIa(escuchar: (a: Preferencias['ajustesIa']) => void): () => void
   /** Los estilos de respuesta de Claude Code para el tono (AJ-3), sin gastar uso. */
   estilosDeRespuesta(): Promise<EstilosRespuesta>

@@ -104,7 +104,7 @@ export interface AtiendeCelular {
   /** El APK de un proyecto para bajarlo; null si el proyecto no está o no tiene. */
   apkDeProyecto(id: string): Promise<{ app: AppDeProyecto; ruta: string } | null>
   /** La conversación de un proyecto (T-267); null si el proyecto no está o la PC no la ofrece. */
-  conversacion(id: string): Promise<ConversacionCelular | null>
+  conversacion(id: string, frente: string | null): Promise<ConversacionCelular | null>
   /** Las conversaciones guardadas del proyecto, para el reloj (T-267); null si no está o la PC no las da. */
   anteriores(id: string): Promise<AnterioresCelular | null>
   /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
@@ -114,7 +114,7 @@ export interface AtiendeCelular {
   /** Una maqueta dibujada, chica o entera (T-274); null si el proyecto o la maqueta no están. */
   imagenMaqueta(id: string, archivo: string, tam: 'mini' | 'entera'): Promise<ImagenMaquetaCelular | null>
   /** Escribirle a la IA, Continuar, Detener o la cola (T-267); null si el proyecto no está. */
-  conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null>
+  conversar(id: string, frente: string | null, p: PedidoConversacion): Promise<ResultadoConversacion | null>
   /** Algo que falló en la app del celular (T-226): queda en el registro del día, con un tope por hora. */
   errorDeLaApp(p: PedidoError): Promise<ResultadoErrorCelular>
   /** El registro del día: emparejar, quitar y los rechazos con su motivo; nunca lo que se escribe. */
@@ -363,9 +363,23 @@ export async function servirCelular(
       return contestar(r, hecho.tipo === 'guardada' ? 200 : 409, hecho, origen)
     }
     // La conversación de un proyecto (T-267): mandar, Continuar, Detener y la cola.
-    const conversa = /^\/api\/conversaciones\/([0-9a-f]{16})$/.exec(ruta)?.[1]
+    // Con `/frentes/:clave`, la de un frente que trabaja en una copia en paralelo (T-320).
+    const conversacion = /^\/api\/conversaciones\/([0-9a-f]{16})(?:\/frentes\/([^/]{1,600}))?$/.exec(ruta)
+    const conversa = conversacion?.[1]
+    let frente: string | null = null
+    if (conversacion?.[2] !== undefined) {
+      try {
+        frente = decodeURIComponent(conversacion[2])
+      } catch {
+        throw new Rechazo(400, 'frente')
+      }
+    }
     if (conversa && metodo === 'POST') {
-      const hecho = await atiende.conversar(conversa, await leerJson(pedido, PedidoConversacion, MAXIMO_IDEA))
+      const hecho = await atiende.conversar(
+        conversa,
+        frente,
+        await leerJson(pedido, PedidoConversacion, MAXIMO_IDEA),
+      )
       if (!hecho) throw new Rechazo(404, 'no existe')
       return contestar(r, hecho.tipo === 'hecho' ? 200 : 409, hecho, origen)
     }
@@ -473,7 +487,7 @@ export async function servirCelular(
       return contestar(r, 200, i, origen)
     }
     if (conversa) {
-      const c = await atiende.conversacion(conversa)
+      const c = await atiende.conversacion(conversa, frente)
       if (!c) throw new Rechazo(404, 'no existe')
       return contestar(r, 200, c, origen)
     }

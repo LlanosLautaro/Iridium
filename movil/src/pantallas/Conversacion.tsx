@@ -2,18 +2,21 @@
 // está (trabajando desde hace cuánto, o cuándo terminó y cuánto lleva); el hilo con tus mensajes a la derecha y lo de
 // la IA con sus pasos en una línea; abajo, el cuadro con la cámara y la galería. Trabajando: Detener, y lo que escribas
 // queda en cola hasta que termine. Terminó: Continuar con el cuadro vacío, Enviar con algo. Sin la PC no se escribe.
-// Conversación nueva (T-320) deja el hilo en blanco, como Nueva en la PC: empieza recién con lo que mandes.
+// Conversación nueva (T-320) deja el hilo en blanco, como Nueva en la PC: empieza recién con lo que mandes. Arriba del
+// cuadro, el modelo y el uso (`ControlesChat.tsx`). La de un frente en paralelo es esta misma pantalla, sin Nueva ni reloj.
 import {
   type ConversacionCelular,
   type EntradaCelular,
   MAXIMO_FOTOS,
   type ProyectoCelular,
 } from '@iridium/src/compartido/celular'
+import type { AjusteIa } from '@iridium/src/compartido/puente'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { type MouseEvent, useEffect, useRef, useState } from 'react'
 import { horaDe } from '../celular'
 import { useEscrito } from '../escrito'
 import type { FotoLista } from '../fotos'
+import { type HojaChat, HojaModelo, HojaUso, LineaIa } from './ControlesChat'
 import { Miniaturas, Selectores, useFotos } from './Fotos'
 import { SinPc } from './SinPc'
 
@@ -165,6 +168,11 @@ export function Entradas({
 
 export function Conversacion({
   fila,
+  frente = null,
+  hoja,
+  alAbrirHoja,
+  alCerrarHoja,
+  alAjustar,
   datos,
   sinPc,
   cargando,
@@ -181,6 +189,14 @@ export function Conversacion({
   alAbrirPregunta,
 }: {
   fila: ProyectoCelular
+  /** El frente en paralelo del que es la conversación (T-320); null, la del proyecto. */
+  frente?: { clave: string; nombre: string } | null
+  /** La hoja abierta sobre el chat: es una capa de la app, así Atrás la cierra. */
+  hoja: HojaChat | null
+  alAbrirHoja: (h: HojaChat) => void
+  alCerrarHoja: () => void
+  /** El modelo y el esfuerzo de esta conversación, desde el próximo mensaje. */
+  alAjustar: (a: AjusteIa) => void
   /** null mientras llega la primera vez; `vieja`, la Iridium de la PC todavía no ofrece la conversación. */
   datos: ConversacionCelular | null | 'vieja'
   sinPc: number | null
@@ -194,22 +210,25 @@ export function Conversacion({
   alVolver: () => void
   alReintentar: () => void
   /** Devuelve si salió: entonces se vacía el cuadro. */
-  alEnviar: (texto: string, fotos: FotoLista[], nueva: boolean) => Promise<boolean>
+  alEnviar: (texto: string, fotos: FotoLista[], nueva: boolean, ajuste: AjusteIa | null) => Promise<boolean>
   alDetener: () => void
   alSacar: (id: string) => void
   alMandarCola: () => void
-  /** El reloj: las conversaciones anteriores del proyecto, para leerlas. */
-  alAnteriores: () => void
+  /** El reloj: las conversaciones del proyecto; sin él (la de un frente), no se ofrece. */
+  alAnteriores?: () => void
   /** Una pregunta que dejó la IA, para contestarla. */
   alAbrirPregunta: (codigo: string) => void
 }) {
+  const clave = `chat:${fila.id}${frente ? `:${frente.clave}` : ''}`
   // Lo escrito y no mandado sigue ahí al volver de una pregunta, del reloj o de otra sección (T-320).
-  const [escrito, setEscrito] = useEscrito(`chat:${fila.id}`)
+  const [escrito, setEscrito] = useEscrito(clave)
   const texto = escrito ?? ''
-  const f = useFotos(`chat:${fila.id}`, 'mensaje')
+  const f = useFotos(clave, 'mensaje')
   const { fotos, achicando } = f
   const [aviso, setAviso] = useState<string | null>(null)
   const [pidioNueva, setPidioNueva] = useState(false)
+  /** El modelo elegido para la conversación en blanco; null, el preferido. */
+  const [ajusteNueva, setAjusteNueva] = useState<AjusteIa | null>(null)
   const [, setTic] = useState(0)
   const cuadro = useRef<HTMLTextAreaElement>(null)
   const camara = useRef<HTMLInputElement>(null)
@@ -253,11 +272,29 @@ export function Conversacion({
     }
     setAviso(null)
     alOlvidarError()
+    setAjusteNueva(null)
     setPidioNueva(true)
     cuadro.current?.focus()
   }
+  // Con qué trabaja la que se ve: en blanco o sin empezar, con lo que va a empezar.
+  const idConv = enBlanco ? null : (c?.ia?.conversacion ?? null)
+  const ajuste = enBlanco ? (ajusteNueva ?? c?.ia?.nueva) : c?.ia?.ajuste
+  const elegirIa = (a: AjusteIa, otraIa: boolean) => {
+    alCerrarHoja()
+    if (enBlanco) return setAjusteNueva(a)
+    if (!otraIa) return alAjustar(a)
+    // Es de la otra IA: una conversación no cambia de IA (D-241), así que queda una nueva en blanco con ese modelo.
+    if (trabaja) {
+      setAviso('Es otra IA: empieza una conversación nueva. Se puede cuando termine, o toca Detener.')
+      return
+    }
+    setAviso(null)
+    alOlvidarError()
+    setAjusteNueva(a)
+    setPidioNueva(true)
+  }
   const mandar = async () => {
-    if (await alEnviar(texto, fotos, enBlanco)) {
+    if (await alEnviar(texto, fotos, enBlanco, enBlanco ? ajusteNueva : null)) {
       setPidioNueva(false)
       setEscrito(null)
       f.vaciar()
@@ -267,7 +304,9 @@ export function Conversacion({
   const linea = !c
     ? datos === 'vieja'
       ? ''
-      : 'Cargando…'
+      : frente
+        ? 'Frente en paralelo'
+        : 'Cargando…'
     : trabaja && sinPc !== null
       ? 'Trabajaba la última vez que la viste'
       : enBlanco
@@ -281,7 +320,7 @@ export function Conversacion({
           <Icono nombre="izquierda" />
         </button>
         <span className="nombre-conv">
-          <b>{fila.nombre}</b>
+          <b>{frente ? `${fila.nombre} › ${frente.nombre}` : fila.nombre}</b>
           {linea && <span className={enVivo ? 'vivo' : undefined}>{linea}</span>}
         </span>
         {c?.puedeNueva && c.estado !== 'nada' && (
@@ -295,7 +334,7 @@ export function Conversacion({
             <Icono nombre="mas" />
           </button>
         )}
-        {datos !== 'vieja' && (
+        {datos !== 'vieja' && alAnteriores && (
           <button
             type="button"
             className="boton solo-icono"
@@ -314,8 +353,9 @@ export function Conversacion({
       <div className="hilo" ref={hilo}>
         {datos === 'vieja' && (
           <p className="gris vacio-conv">
-            La Iridium de tu PC todavía no muestra la conversación en el celular. Actualízala en la PC (abajo
-            a la izquierda, Actualizar) y vuelve a abrir esta pantalla.
+            {frente
+              ? 'Este frente ya no trabaja en paralelo. Lo que se habló queda en el reloj del proyecto.'
+              : `La Iridium de tu PC todavía no muestra la conversación en el celular. Actualízala en la PC (abajo a la izquierda, Actualizar) y vuelve a abrir esta pantalla.`}
           </p>
         )}
         {c?.estado === 'nada' && (
@@ -375,6 +415,14 @@ export function Conversacion({
         </div>
       )}
       {(error || aviso || f.aviso) && <p className="nota-conv">{error ?? aviso ?? f.aviso}</p>}
+      <LineaIa
+        ia={c?.ia}
+        ajuste={ajuste}
+        conversacion={idConv}
+        uso={c?.uso}
+        apagado={apagado || enviando}
+        alAbrir={alAbrirHoja}
+      />
       <div className={apagado ? 'compositor apagado' : 'compositor'}>
         <Miniaturas f={f} sacar="Sacar la foto" />
         <textarea
@@ -385,7 +433,9 @@ export function Conversacion({
             sinPc !== null
               ? 'Sin la PC no se le puede escribir'
               : datos === 'vieja'
-                ? 'Actualiza Iridium en la PC para escribirle'
+                ? frente
+                  ? 'Este frente ya terminó'
+                  : 'Actualiza Iridium en la PC para escribirle'
                 : trabaja
                   ? 'Para cuando termine…'
                   : 'Escríbele a la IA, o Continuar'
@@ -448,6 +498,18 @@ export function Conversacion({
         </div>
         <Selectores f={f} camara={camara} galeria={galeria} />
       </div>
+      {hoja === 'modelo' && c?.ia && ajuste && (
+        <HojaModelo
+          ia={c.ia}
+          ajuste={ajuste}
+          conversacion={idConv}
+          uso={c.uso}
+          soloEsta={frente !== null}
+          alElegir={elegirIa}
+          alCerrar={alCerrarHoja}
+        />
+      )}
+      {hoja === 'uso' && c?.uso && <HojaUso uso={c.uso} sinPc={sinPc} alCerrar={alCerrarHoja} />}
     </div>
   )
 }

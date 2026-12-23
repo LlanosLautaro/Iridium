@@ -18,6 +18,7 @@ import type {
   BorradorCelular,
   ConversacionCelular,
   DisenoCelular,
+  FrenteEnParalelo,
   IdeaCelular,
   IdeaEntera,
   IdeasCelular,
@@ -89,6 +90,7 @@ import { AppNueva, type EstadoActualizacion } from './pantallas/AppNueva'
 import { Apps, type ProgresoApp } from './pantallas/Apps'
 import { OfrecerAvisos, PieAvisos } from './pantallas/Avisos'
 import { Bandeja } from './pantallas/Bandeja'
+import type { HojaChat } from './pantallas/ControlesChat'
 import { Conversacion } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta, Visor } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
@@ -135,7 +137,22 @@ type Capa =
       version: string | null
     }
   /** El reloj de la conversación (T-267): las anteriores del proyecto; `vieja`, la PC todavía no las da. */
-  | { tipo: 'anteriores'; fila: ProyectoCelular; lista: AnteriorCelular[] | null | 'vieja' }
+  | {
+      tipo: 'anteriores'
+      fila: ProyectoCelular
+      lista: AnteriorCelular[] | null | 'vieja'
+      /** Los que trabajan en una copia en paralelo (T-320). */
+      frentes: FrenteEnParalelo[]
+    }
+  /** La conversación en vivo de un frente en paralelo (T-320); `vieja`, ya no trabaja aparte. */
+  | {
+      tipo: 'frente'
+      fila: ProyectoCelular
+      frente: { clave: string; nombre: string }
+      conv: ConversacionCelular | null | 'vieja'
+    }
+  /** El modelo o el uso, en una hoja sobre el chat de abajo (T-320): se sigue viendo y Atrás la cierra. */
+  | { tipo: 'hoja'; cual: HojaChat }
   /** Una de las anteriores, para leerla; `no-esta`, la PC ya no la tiene. */
   | {
       tipo: 'leida'
@@ -143,6 +160,13 @@ type Capa =
       anterior: AnteriorCelular
       datos: LeidaCelular | null | 'no-esta'
     }
+
+/** Una conversación en la app: la del proyecto (su id) o la de un frente en paralelo (`id/clave`, T-320). */
+const claveConv = (id: string, frente: string | null) => (frente === null ? id : `${id}/${frente}`)
+const deClaveConv = (clave: string) => {
+  const i = clave.indexOf('/')
+  return i < 0 ? { id: clave, frente: null } : { id: clave.slice(0, i), frente: clave.slice(i + 1) }
+}
 
 /** Cada cuánto se pide la conversación abierta: seguido mientras la IA trabaja, menos sin la PC. */
 const RITMO_TRABAJANDO_MS = 2000
@@ -192,7 +216,10 @@ export function App() {
   appsAhora.current = { apps, progresoApps }
   const vinculo = estado.tipo === 'emparejado' ? estado.vinculo : null
   usarVinculo(vinculo)
-  const arriba = capas[capas.length - 1] ?? null
+  const encima = capas.at(-1) ?? null
+  // Una hoja va sobre el chat de abajo, que se sigue viendo y poniendo al día (T-320).
+  const hoja = encima?.tipo === 'hoja' ? encima.cual : null
+  const arriba = (hoja ? capas.at(-2) : encima) ?? null
   const ahora = useRef({ capas, pestana, lugarIdeas })
   ahora.current = { capas, pestana, lugarIdeas }
 
@@ -492,6 +519,11 @@ export function App() {
     setCapas((cs) => [...cs, c])
   }
   const volver = () => history.back()
+  /** Vuelve varias capas de una: la historia avisa una sola vez, y ese aviso saca la última. */
+  const volverDe = (n: number) => {
+    setCapas((cs) => cs.slice(0, cs.length - (n - 1)))
+    history.go(-n)
+  }
 
   const abrirProyecto = async (fila: ProyectoCelular) => {
     if (!vinculo) return
@@ -529,10 +561,13 @@ export function App() {
   }
 
   /** Pone lo que llegó de la conversación de un proyecto en su capa (y su fila, por si cambió el nombre). */
-  const ponerConversacion = useCallback((id: string, conv: ConversacionCelular | 'vieja') => {
+  const ponerConversacion = useCallback((clave: string, conv: ConversacionCelular | 'vieja') => {
+    const { id, frente } = deClaveConv(clave)
     setCapas((cs) =>
       cs.map((x) =>
-        x.tipo === 'proyecto' && x.fila.id === id
+        (frente === null ? x.tipo === 'proyecto' : x.tipo === 'frente' && x.frente.clave === frente) &&
+        (x.tipo === 'proyecto' || x.tipo === 'frente') &&
+        x.fila.id === id
           ? { ...x, conv, fila: conv === 'vieja' ? x.fila : conv.proyecto }
           : x,
       ),
@@ -542,8 +577,9 @@ export function App() {
   /** Pide la conversación y la pone; devuelve cuándo volver a pedirla. */
   const traerConversacion = useCallback(
     async (v: Vinculo, id: string): Promise<number> => {
+      const de = deClaveConv(id)
       try {
-        const c = await pedirConversacion(v, id)
+        const c = await pedirConversacion(v, de.id, de.frente)
         ponerConversacion(id, c ?? 'vieja')
         setSinPc(null)
         if (c) void guardarVisto(`conversacion:${id}`, c)
@@ -646,7 +682,12 @@ export function App() {
   }
 
   // La conversación abierta se pide seguido mientras se ve: cada 2 s si la IA trabaja (sus pasos, en vivo).
-  const convAbierta = arriba?.tipo === 'proyecto' && arriba.seccion === 'chat' ? arriba.fila.id : null
+  const convAbierta =
+    arriba?.tipo === 'proyecto' && arriba.seccion === 'chat'
+      ? arriba.fila.id
+      : arriba?.tipo === 'frente'
+        ? claveConv(arriba.fila.id, arriba.frente.clave)
+        : null
   // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a empezar al emparejar de nuevo.
   useEffect(() => {
     const v = ultimoVinculo.current
@@ -668,36 +709,88 @@ export function App() {
   /** El reloj (T-267): abre la lista de anteriores con lo último visto y la pide a la PC. */
   const abrirAnteriores = async (fila: ProyectoCelular) => {
     const visto = await leerVisto<AnteriorCelular[]>(`anteriores:${fila.id}`)
-    abrirCapa({ tipo: 'anteriores', fila, lista: visto?.datos ?? null })
+    const frentes = await leerVisto<FrenteEnParalelo[]>(`frentes:${fila.id}`)
+    abrirCapa({
+      tipo: 'anteriores',
+      fila,
+      lista: visto?.datos ?? null,
+      frentes: frentes?.datos ?? [],
+    })
     await traerAnteriores(fila, visto?.hora ?? 0)
   }
-  /** Pide la lista de anteriores y la pone en su capa; `hora`, la de lo último visto (para «Tu PC no responde»). */
-  const traerAnteriores = async (fila: ProyectoCelular, hora: number) => {
+  /** Pide la lista de anteriores y la pone en su capa; `hora`, la de lo último visto (para «Tu PC no responde»). `sola`,
+   * la que se repite con la lista a la vista: ni gira Reintentar ni cuenta el mismo error cada vez. */
+  const traerAnteriores = async (fila: ProyectoCelular, hora: number, sola = false) => {
     if (!vinculo) return
     const clave = `anteriores:${fila.id}`
-    setCargando(true)
+    if (!sola) setCargando(true)
     try {
       const a = await pedirAnteriores(vinculo, fila.id)
       const lista = a?.conversaciones ?? 'vieja'
+      const frentes = a?.frentes ?? []
       setCapas((cs) =>
-        cs.map((x) => (x.tipo === 'anteriores' && x.fila.id === fila.id ? { ...x, lista } : x)),
+        cs.map((x) => (x.tipo === 'anteriores' && x.fila.id === fila.id ? { ...x, lista, frentes } : x)),
       )
       setSinPc(null)
-      if (a) void guardarVisto(clave, a.conversaciones)
+      if (a) {
+        void guardarVisto(clave, a.conversaciones)
+        void guardarVisto(`frentes:${fila.id}`, frentes)
+      }
     } catch (e) {
       if (e instanceof NoEmparejado) await quitado()
       else {
-        if (!(e instanceof SinPc)) void contarError('traer las conversaciones anteriores', e)
+        if (!(e instanceof SinPc) && !sola) void contarError('traer las conversaciones anteriores', e)
         setSinPc((s) => s ?? hora)
       }
     } finally {
-      setCargando(false)
+      if (!sola) setCargando(false)
     }
+  }
+  // Con el reloj a la vista, «Trabajando» sigue a la PC: se vuelve a pedir cada 6 s y al volver de una conversación.
+  const traerAnterioresAhora = useRef(traerAnteriores)
+  traerAnterioresAhora.current = traerAnteriores
+  const relojAbierto = arriba?.tipo === 'anteriores' ? arriba.fila : null
+  const relojDe = useRef(relojAbierto)
+  relojDe.current = relojAbierto
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `clave` vuelve a empezar al emparejar de nuevo.
+  useEffect(() => {
+    if (!relojAbierto?.id) return
+    let vivo = true
+    let reloj: ReturnType<typeof setTimeout> | undefined
+    const una = async () => {
+      const fila = relojDe.current
+      if (fila && document.visibilityState === 'visible') await traerAnterioresAhora.current(fila, 0, true)
+      if (vivo) reloj = setTimeout(() => void una(), RITMO_QUIETA_MS)
+    }
+    // Recién abierto ya la pide `abrirAnteriores`; al volver de una conversación, enseguida.
+    reloj = setTimeout(() => void una(), 300)
+    return () => {
+      vivo = false
+      clearTimeout(reloj)
+    }
+  }, [relojAbierto?.id, clave])
+
+  /** La conversación en vivo de un frente en paralelo (T-320): lo último visto y, enseguida, lo de la PC. */
+  const abrirFrente = async (fila: ProyectoCelular, f: { clave: string; nombre: string }) => {
+    const visto = await leerVisto<ConversacionCelular>(`conversacion:${claveConv(fila.id, f.clave)}`)
+    setErrorConv(null)
+    abrirCapa({
+      tipo: 'frente',
+      fila,
+      frente: { clave: f.clave, nombre: f.nombre },
+      conv: visto?.datos ?? null,
+    })
+  }
+
+  /** «Seguir esta conversación» (T-320): pasa a ser la del proyecto, también en la PC, y vuelve al chat con ella. */
+  const seguirLeida = async (fila: ProyectoCelular, anterior: AnteriorCelular) => {
+    if (await conversar(fila.id, { accion: 'elegir', conversacion: anterior.id })) volverDe(2)
   }
 
   /** Abre una de las anteriores para leerla; la de ahora vuelve a la conversación. */
   const abrirLeida = async (fila: ProyectoCelular, anterior: AnteriorCelular) => {
     if (anterior.actual) return volver()
+    setErrorConv(null)
     const visto = await leerVisto<LeidaCelular>(`leida:${fila.id}:${anterior.id}`)
     abrirCapa({ tipo: 'leida', fila, anterior, datos: visto?.datos ?? null })
     await traerLeida(fila, anterior, visto?.hora ?? 0)
@@ -733,9 +826,11 @@ export function App() {
     setEnviandoConv(true)
     setErrorConv(null)
     try {
-      const r = await enviarConversacion(vinculo, id, { pedido: nuevoIdPedido(), ...p })
+      const de = deClaveConv(id)
+      const r = await enviarConversacion(vinculo, de.id, de.frente, { pedido: nuevoIdPedido(), ...p })
       if (r.tipo === 'no') {
-        setErrorConv(`No salió: ${r.mensaje}.`)
+        const que = p.accion === 'ajustar' || p.accion === 'elegir' ? 'No se pudo' : 'No salió'
+        setErrorConv(`${que}: ${r.mensaje}.`)
         return false
       }
       ponerConversacion(id, r.conversacion)
@@ -1162,16 +1257,67 @@ export function App() {
         alGuardar={(l, t, f) => void anotar(l, t, f)}
       />
     )
+  /** El chat de un proyecto o, con `frente`, el de ese frente en paralelo (T-320): la misma pantalla. */
+  const chat = (
+    fila: ProyectoCelular,
+    conv: ConversacionCelular | null | 'vieja',
+    frente: { clave: string; nombre: string } | null,
+  ) => {
+    const id = claveConv(fila.id, frente?.clave ?? null)
+    return (
+      <Conversacion
+        key={id}
+        fila={fila}
+        frente={frente}
+        datos={conv}
+        sinPc={sinPc}
+        cargando={cargando}
+        enviando={enviandoConv}
+        error={errorConv}
+        hoja={hoja}
+        alAbrirHoja={(cual) => abrirCapa({ tipo: 'hoja', cual })}
+        alCerrarHoja={volver}
+        alAjustar={(ajuste) => void conversar(id, { accion: 'ajustar', ajuste })}
+        alOlvidarError={() => setErrorConv(null)}
+        alVolver={volver}
+        alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
+        alEnviar={(texto, fotos, nueva, ajuste) =>
+          conversar(id, {
+            accion: 'enviar',
+            texto,
+            ...(nueva ? { nueva } : {}),
+            ...(ajuste ? { ajuste } : {}),
+            ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
+          })
+        }
+        alDetener={() => void conversar(id, { accion: 'detener' })}
+        alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
+        alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
+        {...(frente ? {} : { alAnteriores: () => void abrirAnteriores(fila) })}
+        alAbrirPregunta={(codigo) =>
+          void abrirPregunta(fila.id, { codigo } as PreguntaCelular, () =>
+            setErrorConv(
+              frente
+                ? `${codigo} ya no espera tu respuesta, o todavía no llegó del frente al proyecto.`
+                : `${codigo} ya no espera tu respuesta.`,
+            ),
+          )
+        }
+      />
+    )
+  }
   if (arriba?.tipo === 'anteriores')
     return (
       <Anteriores
         fila={arriba.fila}
         lista={arriba.lista}
+        frentes={arriba.frentes}
         sinPc={sinPc}
         cargando={cargando}
         alVolver={volver}
         alReintentar={() => void traerAnteriores(arriba.fila, sinPc ?? 0)}
         alAbrir={(a) => void abrirLeida(arriba.fila, a)}
+        alAbrirFrente={(f) => void abrirFrente(arriba.fila, f)}
       />
     )
   if (arriba?.tipo === 'leida')
@@ -1184,8 +1330,12 @@ export function App() {
         cargando={cargando}
         alVolver={volver}
         alReintentar={() => void traerLeida(arriba.fila, arriba.anterior, sinPc ?? 0)}
+        siguiendo={enviandoConv}
+        error={errorConv}
+        alSeguir={() => void seguirLeida(arriba.fila, arriba.anterior)}
       />
     )
+  if (arriba?.tipo === 'frente') return chat(arriba.fila, arriba.conv, arriba.frente)
   if (arriba?.tipo === 'proyecto' || arriba?.tipo === 'maqueta') {
     const proyecto = [...capas].reverse().find((c) => c.tipo === 'proyecto')
     if (proyecto?.tipo === 'proyecto') {
@@ -1216,38 +1366,7 @@ export function App() {
             }}
           />
         )
-      } else if (seccion === 'chat')
-        pantalla = (
-          <Conversacion
-            key={id}
-            fila={fila}
-            datos={proyecto.conv}
-            sinPc={sinPc}
-            cargando={cargando}
-            enviando={enviandoConv}
-            error={errorConv}
-            alOlvidarError={() => setErrorConv(null)}
-            alVolver={volver}
-            alReintentar={() => vinculo && void traerConversacion(vinculo, id)}
-            alEnviar={(texto, fotos, nueva) =>
-              conversar(id, {
-                accion: 'enviar',
-                texto,
-                ...(nueva ? { nueva } : {}),
-                ...(fotos.length ? { fotos: fotos.map(({ mime, base64 }) => ({ mime, base64 })) } : {}),
-              })
-            }
-            alDetener={() => void conversar(id, { accion: 'detener' })}
-            alSacar={(cola) => void conversar(id, { accion: 'sacar', cola })}
-            alMandarCola={() => void conversar(id, { accion: 'mandar-cola' })}
-            alAnteriores={() => void abrirAnteriores(fila)}
-            alAbrirPregunta={(codigo) =>
-              void abrirPregunta(id, { codigo } as PreguntaCelular, () =>
-                setErrorConv(`${codigo} ya no espera tu respuesta.`),
-              )
-            }
-          />
-        )
+      } else if (seccion === 'chat') pantalla = chat(fila, proyecto.conv, null)
       else if (seccion === 'ideas')
         pantalla = (
           <Ideas

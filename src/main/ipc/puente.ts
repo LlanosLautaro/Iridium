@@ -20,6 +20,7 @@ import { ARCHIVO_LIMPIA, CARPETA_MASCOTAS } from '../../compartido/mascotas'
 import type { Changelog } from '../../compartido/novedades'
 import { LINEAS_BOTON, ultimasLineas } from '../../compartido/plugins'
 import {
+  type AjusteIa,
   type AjusteSonido,
   ajusteParaAbrir,
   ajustePreferido,
@@ -37,6 +38,7 @@ import {
   type ListaProyectos,
   type ModeloIa,
   modelosDelMotor,
+  type PedidoSeguir,
   type Preferencias,
   type ResultadoAbrir,
   type ResultadoAdjunto,
@@ -51,6 +53,7 @@ import {
   type SinArmar,
   type TarjetaProyecto,
   type VersionNueva,
+  ventanasCodex,
 } from '../../compartido/puente'
 import type { PlanEliminacion } from '../../compartido/tipos'
 import { leerTipo, TIPOS_PROYECTO } from '../../compartido/tipos-proyecto'
@@ -922,6 +925,20 @@ export function registrarPuente(s: Servicios): Puente {
     return l
   }, PAUSA_LISTA_MS)
 
+  /** El modelo y el esfuerzo de una conversación, elegidos en el celular (T-320); null, el preferido. */
+  const ponerAjuste = async (ruta: string, ajuste: AjusteIa | null): Promise<void> => {
+    const { [ruta]: _, ...otros } = (await s.config.leer()).ajustesIa
+    const ajustesIa = ajuste ? { ...otros, [ruta]: ajuste } : otros
+    await s.config.guardar({ ajustesIa })
+    enviar(CANALES.ajustesIaCambio, ajustesIa)
+  }
+  /** Lo que pide el celular, solo si la PC lo ofrece hoy: su lista puede ser de hace un rato. */
+  const ajusteQueSeOfrece = (a: AjusteIa): AjusteIa => {
+    const m = modelosDelMotor(estadoMotor).find((x) => x.id === (a.modelo ?? 'default'))
+    if (!m && a.modelo !== null) throw new Error('ese modelo ya no se ofrece en la PC')
+    return { modelo: a.modelo, esfuerzo: a.esfuerzo && m?.esfuerzos.includes(a.esfuerzo) ? a.esfuerzo : null }
+  }
+
   /** Dónde anota el celular: un proyecto (como Ideas), o las ideas sueltas del inicio (null); null sin carpeta Ideas. */
   const lugarDelCelular = async (ruta: string | null): Promise<string | LugarIdeas | null> => {
     if (ruta !== null) return lugar(ruta)
@@ -1017,23 +1034,62 @@ export function registrarPuente(s: Servicios): Puente {
         // La conversación de cada proyecto, la misma de la ventana (T-267): las fotos van como pegadas.
         conversacion: {
           abrir: (ruta) => conversaciones.abrir(ruta),
-          seguir: async (ruta, p) => {
-            // Una nueva vuelve al modelo preferido, como Nueva en la ventana (T-229, T-320), que se entera.
+          seguir: async (ruta, p, ajuste) => {
+            // Una nueva vuelve al modelo preferido, como Nueva en la ventana (T-229, T-320), que se entera; o va con el
+            // que se eligió para ella en el celular.
             if (p.nueva) {
-              const { ajustesIa } = await s.config.leer()
-              const actual = ajustesIa[ruta]
-              if (actual && !esDeGrabada(actual.modelo)) {
-                const { [ruta]: _, ...otros } = ajustesIa
-                await s.config.guardar({ ajustesIa: otros })
-                enviar(CANALES.ajustesIaCambio, otros)
-              }
+              const actual = (await s.config.leer()).ajustesIa[ruta]
+              if (!esDeGrabada(actual?.modelo) && (actual || ajuste))
+                await ponerAjuste(ruta, ajuste ? ajusteQueSeOfrece(ajuste) : null)
             }
-            await conversaciones.seguir(ruta, p)
+            await seguirConversacion(ruta, p)
           },
           detener: (ruta) => conversaciones.detener(ruta),
           // El reloj (T-267): la lista de anteriores y leer una sin tocar la del proyecto, como en la ventana.
           lista: (ruta) => conversaciones.lista(ruta),
           leer: (ruta, id) => conversaciones.leer(ruta, id),
+          elegir: async (ruta, id) => {
+            // Una que ya no está dejaría la última: se mira antes de tocar la de ahora.
+            const l = await conversaciones.leer(ruta, id)
+            if (!l || l.deCopia) return false
+            const entera = await conversaciones.elegir(ruta, id)
+            if (entera.id !== id) return false
+            enviar(CANALES.conversacionElegida, entera)
+            return true
+          },
+          // El modelo y el esfuerzo (T-320), con las mismas cuentas que el selector de la ventana.
+          ia: async (ruta, c) => {
+            const cf = await s.config.leer()
+            const modelos = modelosDelMotor(estadoMotor)
+            const nueva = ajusteParaAbrir(ajustePreferido(cf.iaPreferida, modelos), estadoMotor)
+            const ajuste = c.ajusteAvance ?? cf.ajustesIa[ruta] ?? nueva
+            // La versión grabada de la demo no tiene modelo que elegir.
+            return esDeGrabada(ajuste.modelo) ? null : { modelos, conversacion: c.id, ajuste, nueva }
+          },
+          ajustar: async (ruta, ajuste) => {
+            const valido = ajusteQueSeOfrece(ajuste)
+            await ponerAjuste(ruta, valido)
+            conversaciones.ajustar(ruta, valido)
+          },
+          uso: () => {
+            // Lo gastado afuera aparece sin esperar a la próxima lectura, como al volver a la ventana.
+            if (estadoMotor.tipo === 'listo') void uso.alVolver()
+            return {
+              claude: uso.get(),
+              codex: ventanasCodex(estadoMotor.codex),
+              planCodex: estadoMotor.codex?.plan ?? null,
+            }
+          },
+          frentes: async (ruta) =>
+            (await copiasDe(ruta))
+              .filter((c) => !c.falta)
+              .map((c) => ({
+                clave: c.frente,
+                nombre: c.nombre,
+                trabajando: c.trabajando,
+                sola: c.porAvance === true,
+                carpeta: normalize(c.carpeta),
+              })),
           foto: (f) => s.fotos.guardarPegada(Buffer.from(f.base64, 'base64')),
         },
         // Diseño en el celular (T-274): las maquetas de la tabla de Pantallas, dibujadas por las ventanas escondidas de
@@ -1582,8 +1638,8 @@ export function registrarPuente(s: Servicios): Puente {
     const m = mapaDe(d, preguntas, 'app')
     return m.tipo === 'mapa' ? m.frentes : []
   }
-  ipcMain.handle(CANALES.paralelo, async (_, ruta: unknown) => {
-    const r = await proyecto(ruta)
+  /** Las copias en paralelo de un proyecto, para la ventana y el celular. */
+  const copiasDe = async (r: string) => {
     const v = paralelo ? await paralelo.vista(r) : []
     if (v.length === 0) return v
     // El nombre de cada frente, como lo dice la tabla de Módulos (el selector y Git lo muestran así), y si ya está
@@ -1593,7 +1649,8 @@ export function registrarPuente(s: Servicios): Puente {
       const f = frentes.find((x) => x.clave === c.frente)
       return { ...c, nombre: f?.nombre ?? c.frente, hecho: f ? frenteHecho(f.pasos) : false }
     })
-  })
+  }
+  ipcMain.handle(CANALES.paralelo, async (_, ruta: unknown) => copiasDe(await proyecto(ruta)))
   ipcMain.handle(
     CANALES.paraleloEmpezar,
     async (_, ruta: unknown, frente: unknown): Promise<ResultadoParalelo> => {
@@ -2112,9 +2169,8 @@ export function registrarPuente(s: Servicios): Puente {
   ipcMain.handle(CANALES.anteriores, async (_, ruta: unknown, tengo: unknown) =>
     conversaciones.anteriores(await conversacionDe(ruta), Tengo.parse(tengo)),
   )
-  ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
-    const valido = Pedido.parse(pedido)
-    const carpeta = await conversacionDe(ruta, true)
+  /** Un mensaje o Continuar en la conversación de un proyecto o de una copia, desde la ventana o el celular. */
+  const seguirConversacion = async (carpeta: string, pedido: PedidoSeguir): Promise<void> => {
     const copia = paralelo?.deQuien(carpeta)
     // La ventana ya esperó con `ponerseAlDia`; esto cubre lo que llegue sin pasar por ahí (enseguida si ya se miró).
     // Una copia, en cambio, trae lo del proyecto antes de cada turno (D-254 › 5) y Continuar sigue su frente.
@@ -2123,9 +2179,17 @@ export function registrarPuente(s: Servicios): Puente {
     // Si le escribe a la conversación de una copia del avance, la copia pasa a ser suya y no se cierra sola (D-274 › 6).
     if (copia?.porAvance) await paralelo?.delUsuario(carpeta)
     const texto =
-      copia && !valido.texto?.trim() && !valido.adjuntos?.length ? paralelo?.mensajeContinuar(carpeta) : null
+      copia && !pedido.texto?.trim() && !pedido.adjuntos?.length ? paralelo?.mensajeContinuar(carpeta) : null
     await conversaciones.seguir(carpeta, {
-      ...(texto ? { texto } : valido.texto !== undefined ? { texto: valido.texto } : {}),
+      ...(texto ? { texto } : pedido.texto !== undefined ? { texto: pedido.texto } : {}),
+      ...(pedido.nueva !== undefined ? { nueva: pedido.nueva } : {}),
+      ...(pedido.adjuntos?.length ? { adjuntos: pedido.adjuntos } : {}),
+    })
+  }
+  ipcMain.handle(CANALES.seguir, async (_, ruta: unknown, pedido: unknown) => {
+    const valido = Pedido.parse(pedido)
+    await seguirConversacion(await conversacionDe(ruta, true), {
+      ...(valido.texto !== undefined ? { texto: valido.texto } : {}),
       ...(valido.nueva !== undefined ? { nueva: valido.nueva } : {}),
       ...(valido.adjuntos?.length ? { adjuntos: valido.adjuntos } : {}),
     })

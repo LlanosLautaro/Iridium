@@ -2,6 +2,7 @@
 import '@iridium/docs/diseno/tokens.css'
 import '@iridium/src/renderer/estilos/base.css'
 import '@iridium/src/renderer/estilos/piezas.css'
+import '@iridium/src/renderer/estilos/detalle-uso.css'
 import './celular.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

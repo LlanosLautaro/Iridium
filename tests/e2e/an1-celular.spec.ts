@@ -1,10 +1,17 @@
 // AN-I1 (frente Android, D-255 y D-297) con la app abierta: Ajustes › Celular. Sin red dice qué falta; con la red falsa
 // (IRIDIUM_RED=falso, solo en 127.0.0.1) muestra el QR y el código con su cuenta atrás, un celular de mentira se empareja
 // con un pedido real al servidor, la PC lo muestra con Quitar y Quitar le corta el acceso.
+import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, _electron as electron, expect, type Page, test } from '@playwright/test'
+import type {
+  AnterioresCelular,
+  ConversacionCelular,
+  ResultadoConversacion,
+} from '../../src/compartido/celular'
+import type { ApiIridium } from '../../src/compartido/puente'
 
 /** Un puerto que no choca con el de la app de uso diario (47322). */
 const PUERTO = 47391
@@ -120,6 +127,99 @@ test('un chat nuevo desde el celular se ve en la ventana y vuelve al modelo pref
   expect(html).toContain('<a href="https://ejemplo.org/guia">la guía</a>')
   expect(html).toContain('<code>docs/estado.md</code>')
   expect(html).not.toContain('href="#"')
+  await app.close()
+})
+
+test('el modelo, seguir una anterior y un frente en paralelo desde el celular se ven en la ventana (T-320)', async () => {
+  test.setTimeout(120_000)
+  const alfa = join(raiz, 'Alfa')
+  await mkdir(join(alfa, 'docs', 'modulos', 'galeria'), { recursive: true })
+  await writeFile(
+    join(alfa, 'docs', 'estado.md'),
+    '# Estado\n\n## Hito actual\n10 — Operación — en curso\n\n## Módulos\n| Frente | Tipo | Paso | Estado |\n|---|---|---|---|\n| Galería (`modulos/galeria/estado.md`) | sección | 7. Construcción | en curso |\n\n## Preguntas abiertas\n(ninguna)\n\n## Próximo paso\nSeguir.\n',
+  )
+  await writeFile(
+    join(alfa, 'docs', 'modulos', 'galeria', 'estado.md'),
+    '# Estado del módulo: Galería\n\n**Toca:** `src/galeria/`\n\n## Ruta\n- [ ] La grilla (chico, sola)\n\n## Próximo paso\nLa grilla.\n',
+  )
+  const git = (...a: string[]) => execFileSync('git', a, { cwd: alfa, windowsHide: true, stdio: 'pipe' })
+  git('init', '-b', 'main')
+  git('config', 'user.name', 'Prueba')
+  git('config', 'user.email', 'prueba@ejemplo.org')
+  git('add', '.')
+  git('commit', '-m', 'Primero')
+
+  const { app, win } = await abrir('falso')
+  const ajustes = win.getByRole('dialog', { name: 'Celular' })
+  await ajustes.getByRole('button', { name: 'Emparejar un celular' }).click()
+  const codigo = await ajustes.locator('[data-codigo]').getAttribute('data-codigo')
+  const r = await delCelular('/api/emparejar', {
+    method: 'POST',
+    body: JSON.stringify({ codigo, nombre: 'Pixel de prueba' }),
+  })
+  const headers = { Authorization: `Bearer ${((await r.json()) as { clave: string }).clave}` }
+  await ajustes.getByRole('button', { name: 'Cerrar', exact: true }).first().click()
+  await win.locator('.tarjeta', { hasText: 'Alfa' }).click()
+  const lista = (await (await delCelular('/api/proyectos', { headers })).json()) as {
+    proyectos: { id: string }[]
+  }
+  const camino = `/api/conversaciones/${lista.proyectos[0]?.id}`
+  const leer = async (resto = '') =>
+    (await (await delCelular(camino + resto, { headers })).json()) as ConversacionCelular
+  let n = 0
+  const pedir = async (cuerpo: Record<string, unknown>, resto = '') => {
+    const x = await delCelular(camino + resto, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ pedido: `pedido-real-${++n}`, ...cuerpo }),
+    })
+    return (await x.json()) as ResultadoConversacion
+  }
+  const terminada = (resto = '') =>
+    expect.poll(async () => (await leer(resto)).estado, { timeout: 30_000 }).toBe('terminada')
+  const hilo = win.locator('.hilo')
+
+  // El modelo elegido en el celular queda en la ventana.
+  expect((await pedir({ accion: 'enviar', texto: 'El primer tema' })).tipo).toBe('hecho')
+  await terminada()
+  const modelos = (await leer()).ia?.modelos ?? []
+  const otro = modelos.find((m) => m.id !== 'default' && m.motor !== 'codex')
+  if (!otro) throw new Error('el motor falso no ofrece otro modelo')
+  expect((await pedir({ accion: 'ajustar', ajuste: { modelo: otro.id, esfuerzo: null } })).tipo).toBe('hecho')
+  await expect(win.locator('.elegir-ia .nom').first()).toHaveText(otro.nombre)
+  expect((await leer()).ia?.ajuste.modelo).toBe(otro.id)
+  expect((await pedir({ accion: 'ajustar', ajuste: { modelo: 'inventado', esfuerzo: null } })).tipo).toBe(
+    'no',
+  )
+  expect((await leer()).uso).toBeTruthy()
+
+  // Seguir una anterior: la ventana vuelve a mostrarla y lo que se manda va a ella.
+  const primera = (await leer()).ia?.conversacion
+  expect((await pedir({ accion: 'enviar', texto: 'Otro tema distinto', nueva: true })).tipo).toBe('hecho')
+  await terminada()
+  await expect(hilo.getByText('Otro tema distinto')).toBeVisible()
+  expect((await pedir({ accion: 'elegir', conversacion: primera })).tipo).toBe('hecho')
+  await expect(hilo.getByText('El primer tema')).toBeVisible()
+  await expect(hilo.getByText('Otro tema distinto')).toHaveCount(0)
+  expect((await pedir({ accion: 'enviar', texto: 'Sigo en el primero' })).tipo).toBe('hecho')
+  await terminada()
+  expect((await leer()).ia?.conversacion).toBe(primera)
+  await win.screenshot({ path: 'test-results/an11-ventana-seguida.png' })
+
+  // Un frente en paralelo de verdad: el celular lo ve y le escribe, y el chat del proyecto no cambia.
+  const copia = await win.evaluate(
+    (ruta) => (window as unknown as { iridium: ApiIridium }).iridium.empezarParalelo(ruta, 'galeria'),
+    alfa,
+  )
+  expect(copia.tipo).toBe('ok')
+  const reloj = (await (await delCelular(`${camino}/anteriores`, { headers })).json()) as AnterioresCelular
+  expect(reloj.frentes).toMatchObject([{ clave: 'galeria', nombre: 'Galería' }])
+  await terminada('/frentes/galeria')
+  expect((await pedir({ accion: 'enviar', texto: 'Hola, Galería' }, '/frentes/galeria')).tipo).toBe('hecho')
+  await terminada('/frentes/galeria')
+  const textos = (c: ConversacionCelular) => c.entradas.map((e) => ('texto' in e ? e.texto : '')).join('|')
+  expect(textos(await leer('/frentes/galeria'))).toContain('Hola, Galería')
+  expect(textos(await leer())).not.toContain('Hola, Galería')
   await app.close()
 })
 

@@ -250,6 +250,8 @@ test('sin la PC en ninguna parte: lo último visto y «Tu PC no responde»', asy
   await pagina.getByPlaceholder('192.168.1.34').fill(e.direccion)
   await pagina.getByRole('button', { name: 'Emparejar', exact: true }).click()
   await expect(pagina.getByRole('heading', { name: 'Proyectos' })).toBeVisible()
+  // Con los proyectos a la vista: si no, a veces se apagaba antes de que llegaran y no había nada visto que mostrar.
+  await expect(pagina.getByText('Galería · 7. Construcción')).toBeVisible()
 
   await celular.cerrar()
   pc = null

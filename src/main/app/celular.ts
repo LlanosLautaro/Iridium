@@ -609,6 +609,7 @@ export function conversacionCelular(
   c: ConversacionProyecto,
   cola: readonly EnColaCelular[],
   colaFrenada: boolean,
+  extra: Pick<ConversacionCelular, 'ia' | 'uso' | 'frente'> = {},
 ): ConversacionCelular {
   const trabaja = c.ficha?.estado === 'trabajando'
   const estado: ConversacionCelular['estado'] = trabaja
@@ -637,7 +638,9 @@ export function conversacionCelular(
     hayAnteriores: c.anteriores > 0 || desde > 0,
     cola: [...cola],
     colaFrenada: colaFrenada && cola.length > 0,
-    puedeNueva: true,
+    // En la copia de un frente se sigue su conversación: una nueva es del proyecto.
+    puedeNueva: !extra.frente,
+    ...extra,
   }
 }
 
@@ -661,7 +664,7 @@ export function anterioresCelular(
 }
 
 /** Otra conversación del proyecto para leerla en el celular (T-267): sus últimas entradas, nada en vivo. */
-export function leidaCelular(l: ConversacionLeida): LeidaCelular {
+export function leidaCelular(l: ConversacionLeida, seSigue = false): LeidaCelular {
   const desde = Math.max(0, l.entradas.length - ENTRADAS_CELULAR)
   return {
     id: l.id,
@@ -674,6 +677,7 @@ export function leidaCelular(l: ConversacionLeida): LeidaCelular {
       .filter((e): e is EntradaCelular => e !== null),
     hayAnteriores: desde > 0,
     paralelo: l.deCopia ?? null,
+    seSigue: seSigue && !l.deCopia,
   }
 }
 

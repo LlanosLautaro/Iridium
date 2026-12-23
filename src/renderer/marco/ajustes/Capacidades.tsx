@@ -23,10 +23,10 @@ import {
   textoNavegador,
   type VistaCapacidades,
 } from '../../../compartido/capacidades'
+import { detalleCodex } from '../../../compartido/modelos-ia'
 import type { AjusteCapacidades } from '../../../compartido/puente'
 import { textoTurnoPc } from '../../../compartido/turno-pc'
 import { usarEstado } from '../../estado'
-import { detalleCodex } from '../../secciones/proyecto/AjustesIa'
 import { nombreDeRuta, useTurnoPc } from '../../turno-pc'
 import { Icono } from '../../ui/Icono'
 import type { PropsSeccion } from '../Ajustes'

@@ -4,6 +4,7 @@
 // sesiones de Iridium; VS Code y la terminal siguen con el suyo. Y con qué IA y modelo arranca cada conversación nueva y
 // el avance solo (T-229).
 import { useEffect, useState } from 'react'
+import { cualEsElPredeterminado, detalleCodex, NOMBRE_ESFUERZO } from '../../../compartido/modelos-ia'
 import {
   type AjusteIa,
   ESFUERZOS,
@@ -15,7 +16,6 @@ import {
   modelosDelMotor,
 } from '../../../compartido/puente'
 import { usarEstado } from '../../estado'
-import { cualEsElPredeterminado, detalleCodex, NOMBRE_ESFUERZO } from '../../secciones/proyecto/AjustesIa'
 import { guardarLuego } from '../../ui/guardarLuego'
 import { Icono } from '../../ui/Icono'
 import { Perfil } from '../../ui/Perfil'

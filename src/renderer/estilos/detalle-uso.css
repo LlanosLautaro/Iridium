@@ -1,0 +1,74 @@
+/* El detalle del uso (`ui/DetalleUso.tsx`): en la barra de estado de la PC (H-12, R-1) y en el chat del celular (T-320). */
+.detalle-uso {
+  display: grid;
+  gap: 2px;
+}
+.ventana-uso {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px 8px;
+}
+.ventana-uso b {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+.ventana-uso .pc {
+  font: 500 12px / 1 var(--mono);
+  color: var(--texto-2);
+}
+.ventana-uso .barra {
+  position: relative;
+  display: inline-block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+  background: var(--borde-fuerte);
+}
+.ventana-uso .barra b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  border-radius: var(--radio-pildora);
+  background: var(--medidor, var(--bien));
+  box-shadow: 0 0 8px var(--medidor, var(--bien));
+}
+.ventana-uso .libera,
+.ventana-uso .nota {
+  grid-column: 1 / -1;
+  font-size: var(--tam-chico);
+  color: var(--texto-2);
+}
+.ritmo {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px 6px;
+  font-size: var(--tam-chico);
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+.ritmo b {
+  color: var(--texto);
+  font-weight: 600;
+}
+.ritmo > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--icono-ritmo, var(--texto-2));
+}
+.ritmo[data-alcanza="no"] {
+  --icono-ritmo: var(--espera);
+}
+.ventana-uso[data-nivel="alta"] {
+  --medidor: var(--espera);
+}
+.ventana-uso[data-nivel="critica"],
+.ventana-uso[data-nivel="agotada"] {
+  --medidor: var(--error);
+}

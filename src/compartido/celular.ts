@@ -1,6 +1,7 @@
 // Lo que se dicen la PC y el celular (frente Android, D-255): la forma de cada pedido y respuesta del servidor del
 // celular, la misma en la PC y en la app (`movil/`), y lo que muestra Ajustes › Celular. Sin nada de Node.
 import { z } from 'zod'
+import { type AjusteIa, ESFUERZOS, type ModeloIa, type UsoSuscripcion, type VentanaCodex } from './puente'
 
 /** `POST /api/emparejar`: el código que se ve en la PC y cómo se llama el celular. */
 export const PedidoEmparejar = z
@@ -534,6 +535,32 @@ export interface ConversacionCelular {
   colaFrenada: boolean
   /** La PC sabe empezar otra desde el celular (`nueva`, T-320); una Iridium de antes no lo manda y no se ofrece. */
   puedeNueva?: boolean
+  /** Con qué IA trabaja y cuáles se pueden elegir (T-320); una Iridium de antes no lo manda y no se ofrece. */
+  ia?: IaCelular
+  /** Cuánto se usó de la suscripción (T-320); una Iridium de antes no lo manda. */
+  uso?: UsoCelular
+  /** Es la de un frente que trabaja en una copia en paralelo (T-320), no la del proyecto. */
+  frente?: { clave: string; nombre: string }
+}
+
+/** El modelo y el esfuerzo de una conversación en el celular (T-320): lo mismo que el selector de la PC. */
+export interface IaCelular {
+  /** Los que se pueden elegir hoy, de Claude y de Codex; vacío si la PC todavía no lo sabe. */
+  modelos: ModeloIa[]
+  /** El id de la conversación (`codex:…` si va con Codex); null, una sin empezar. */
+  conversacion: string | null
+  /** Con qué trabaja la de ahora. */
+  ajuste: AjusteIa
+  /** Con qué empieza una nueva: lo preferido en Ajustes › IA. */
+  nueva: AjusteIa
+}
+
+/** El uso de la suscripción en el celular (T-320): lo mismo que la barra de abajo de la PC. */
+export interface UsoCelular {
+  claude: UsoSuscripcion | null
+  /** Sin Codex, vacío. */
+  codex: VentanaCodex[]
+  planCodex: string | null
 }
 
 /** Cuántas entradas lleva la conversación al celular: las últimas. */
@@ -559,6 +586,17 @@ export interface AnteriorCelular {
 /** `GET /api/conversaciones/:id/anteriores`: las conversaciones guardadas del proyecto, la más nueva primero. */
 export interface AnterioresCelular {
   conversaciones: AnteriorCelular[]
+  /** Los frentes que trabajan ahora en una copia en paralelo (T-320); una Iridium de antes no los manda. */
+  frentes?: FrenteEnParalelo[]
+}
+
+/** Un frente en paralelo del proyecto (T-320): su conversación está en `/api/conversaciones/:id/frentes/:clave`. */
+export interface FrenteEnParalelo {
+  clave: string
+  nombre: string
+  trabajando: boolean
+  /** Lo abrió el avance solo: al escribirle pasa a ser tuyo y ya no se cierra solo (D-274). */
+  sola: boolean
 }
 
 /** `GET /api/conversaciones/:id/anteriores/:conversacion`: otra conversación, para leerla (no se le escribe). */
@@ -572,6 +610,8 @@ export interface LeidaCelular {
   hayAnteriores: boolean
   /** Fue de una copia en paralelo ya terminada: el nombre de su frente. */
   paralelo: string | null
+  /** Se puede seguir desde el celular (`elegir`, T-320): no la de un frente terminado. Una Iridium de antes no lo manda. */
+  seSigue?: boolean
 }
 
 /** Cómo puede ser el id de una conversación guardada (el de Claude, o con `codex:` delante). */
@@ -579,16 +619,25 @@ export const ID_CONVERSACION = /^[A-Za-z0-9:_.-]{1,120}$/
 
 /**
  * `POST /api/conversaciones/:id`. `enviar`: con texto o fotos, un mensaje; vacío, Continuar; con la IA trabajando,
- * va a la cola; con `nueva`, empieza otra conversación (T-320) y con la IA trabajando no sale. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en la cola.
+ * va a la cola; con `nueva`, empieza otra conversación (T-320), con `ajuste` si se eligió con qué, y con la IA
+ * trabajando no sale. `detener`: frena a la IA. `sacar`: saca `cola` de la cola. `mandar-cola`: manda ya lo que quedó en
+ * la cola. `ajustar` (T-320): el modelo y el esfuerzo de `ajuste`, desde el próximo mensaje. `elegir` (T-320): la
+ * conversación guardada `conversacion` pasa a ser la del proyecto, también en la PC.
+ * Con `/frentes/:clave` al final del camino, lo mismo en la conversación de ese frente en paralelo.
  */
 export const PedidoConversacion = z
   .object({
     pedido: IdPedido,
-    accion: z.enum(['enviar', 'detener', 'sacar', 'mandar-cola']),
+    accion: z.enum(['enviar', 'detener', 'sacar', 'mandar-cola', 'ajustar', 'elegir']),
     texto: z.string().max(20_000).optional(),
     fotos: z.array(FotoCelular).max(MAXIMO_FOTOS).optional(),
     nueva: z.boolean().optional(),
     cola: z.string().max(64).optional(),
+    ajuste: z
+      .object({ modelo: z.string().min(1).max(200).nullable(), esfuerzo: z.enum(ESFUERZOS).nullable() })
+      .strict()
+      .optional(),
+    conversacion: z.string().regex(ID_CONVERSACION).optional(),
   })
   .strict()
 export type PedidoConversacion = z.infer<typeof PedidoConversacion>

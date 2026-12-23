@@ -308,6 +308,7 @@
 | D-388 | 2026-12-23 | Android | AN-I8 | Una conversación nueva desde el celular pasa a ser la de la PC también | vigente |
 | D-389 | 2026-12-23 | Android | AN-I9 | Las ideas se abren y se deciden también desde el celular; si cambiaron en la PC, queda lo de la PC | vigente |
 | D-390 | 2026-12-23 | Android | AN-I10 | Una respuesta del celular lleva fotos y corregirla no pierde las que ya tenía; el chat llega con su formato hecho en la PC | vigente |
+| D-391 | 2026-12-23 | Android | AN-I11 | En el celular se elige el modelo, se ve el uso y se sigue una conversación anterior o la de un frente; la que se sigue pasa a ser la de ahora también en la PC | vigente |
 
 ---
 
@@ -6834,3 +6835,23 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Motivo:** El celular muestra lo mismo que la PC sin duplicar cómo se arma, y una corrección apurada no borra nada.
 
 **Consecuencias:** Con una Iridium de antes, el celular no ofrece fotos, no abre las maquetas citadas y muestra el chat en texto. En una conversación anterior las preguntas solo se leen.
+
+## D-391 — En el celular se elige el modelo, se ve el uso y se sigue una conversación anterior o la de un frente; la que se sigue pasa a ser la de ahora también en la PC
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I11
+- **Estado:** vigente
+
+**Contexto:** T-320, el tercer punto de lo que le falta al celular. Las conversaciones anteriores solo se leían desde ahí para no cambiar la que tiene abierta la PC.
+
+**Opciones consideradas:**
+1. Seguir una anterior la vuelve la de ahora en los dos lugares (elegida): una sola conversación por proyecto, como ya hace Nueva (D-388); la ventana cambia aunque no estés delante
+2. Que el celular tenga su propia conversación de ahora: la PC no cambia, pero dos conversaciones del mismo proyecto podrían trabajar a la vez sobre los mismos archivos
+3. Dejarlas solo para leer: nada cambia solo, y hay que ir a la PC para retomar un tema
+
+**Decisión:** Seguir una anterior la abre también en la ventana de la PC, sin cortar un turno ni mandar nada: con la IA trabajando o con un mensaje en cola, dice por qué no se puede. El modelo elegido vale desde el próximo mensaje y se ve en la ventana; uno de la otra IA deja una conversación nueva en blanco con ese modelo, como en la PC (D-241). El uso muestra el mismo detalle que la PC. Un frente en paralelo se abre desde el reloj y se le escribe sin tocar la del proyecto.
+
+**Motivo:** El celular y la PC muestran siempre lo mismo y nunca hay dos IA del mismo chat trabajando a la vez.
+
+**Consecuencias:** Cambia lo que decía `modulos/android/ux.md`: las anteriores ya no son solo para leer. La de un frente terminado sigue siéndolo. Escribirle a un frente que avanzaba solo lo vuelve del usuario, como en la PC. Con una Iridium de antes no aparece nada de esto.

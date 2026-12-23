@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · El modelo, el uso y seguir otra conversación</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Lo que se abre desde el Chat del celular (T-320): la hoja del modelo y la del uso, que suben desde abajo a mano del
+     pulgar; el reloj, con los frentes que trabajan en paralelo arriba; y una conversación anterior, que se puede seguir. */
+  .cab-cel .nombre-conv { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .cab-cel .nombre-conv b { font: var(--estilo-titulo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cab-cel .nombre-conv span { font: var(--estilo-meta); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hilo { flex: 1; min-height: 0; overflow: hidden; padding: var(--esp-2) var(--esp-4) var(--esp-3); display: flex; flex-direction: column; justify-content: flex-end; gap: var(--esp-4); }
+  .hilo p { margin: 0; }
+  .hilo .mensaje-yo { max-width: 88%; }
+
+  .velo-hoja { position: absolute; inset: 0; background: var(--velo); display: flex; flex-direction: column; justify-content: flex-end; }
+  .hoja { max-height: 82%; overflow-y: auto; background: var(--elevado); border-top: 1px solid var(--borde-fuerte); border-radius: var(--radio-bloque) var(--radio-bloque) 0 0; padding: var(--esp-3) var(--esp-3) var(--esp-5); }
+  .hoja h2 { margin: 0; padding: var(--esp-2); font: var(--estilo-titulo); }
+  .hoja h3 { margin: 0; padding: var(--esp-3) var(--esp-2) var(--esp-1); font: var(--estilo-rotulo); color: var(--texto-3); }
+  .hoja p { margin: 0; padding: 0 var(--esp-2) var(--esp-2); font: var(--estilo-meta); color: var(--texto-2); }
+  .opcion-hoja { display: flex; align-items: center; gap: var(--esp-3); width: 100%; min-height: var(--alto-fila); padding: var(--esp-2); border: 0; border-radius: var(--radio-fila); background: none; color: var(--texto); text-align: left; font: var(--estilo-cuerpo); }
+  .opcion-hoja > span { flex: 1; min-width: 0; }
+  .opcion-hoja small { display: block; font: var(--estilo-meta); color: var(--texto-3); }
+  .opcion-hoja .ic { width: 18px; height: 18px; color: var(--acento); }
+  .opcion-hoja.actual { background: var(--sel-fondo); }
+  .esfuerzos { display: flex; flex-wrap: wrap; gap: var(--esp-2); padding: var(--esp-1) var(--esp-2); }
+  .uso-cel { display: grid; grid-template-columns: 1fr auto; gap: var(--esp-2); padding: var(--esp-2); }
+  .uso-cel small { grid-column: 1 / -1; font: var(--estilo-meta); color: var(--texto-2); }
+  .uso-cel i { grid-column: 1 / -1; height: 6px; border-radius: var(--radio-pildora); background: linear-gradient(to right, var(--bien) var(--v), var(--borde-fuerte) var(--v)); }
+
+  .fila-conv { display: flex; align-items: center; gap: var(--esp-3); min-height: var(--alto-fila); padding: var(--esp-2) 0; border-bottom: 1px solid var(--borde-suave); }
+  .fila-conv > span { flex: 1; min-width: 0; }
+  .fila-conv small { display: block; font: var(--estilo-meta); color: var(--texto-3); }
+  .fila-conv small.vivo { color: var(--bien); }
+  .fila-conv small.ahora { color: var(--acento); }
+  .rotulo-lista { margin: 0; font: var(--estilo-rotulo); color: var(--texto-3); }
+  .cuerpo-cel.lista { gap: 0; }
+  .cuerpo-cel.lista .rotulo-lista { padding: var(--esp-4) 0 var(--esp-1); }
+  .pie-seguir { flex: none; display: flex; flex-direction: column; gap: var(--esp-2); padding: var(--esp-3) var(--esp-4) var(--esp-4); border-top: 1px solid var(--borde-suave); }
+  .pie-seguir .boton { justify-content: center; }
+  .pie-seguir p { margin: 0; font: var(--estilo-meta); color: var(--texto-3); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel"><span class="nombre-conv"><b>Alfa</b><span>Terminó a las 14:31 · 42 mil tokens</span></span></header>
+    <div class="hilo"></div>
+    <div class="velo-hoja">
+      <div class="hoja" role="dialog" aria-label="Modelo y esfuerzo">
+        <h2>Con qué trabaja</h2>
+        <p>Vale desde el próximo mensaje.</p>
+        <h3>Esfuerzo</h3>
+        <div class="esfuerzos"><button class="filtro">Bajo</button><button class="filtro elegido">Medio</button><button class="filtro">Alto</button><button class="filtro">Muy alto</button></div>
+        <h3>Claude</h3>
+        <button class="opcion-hoja actual"><span>Predeterminado (Opus 5.5)<small>El que usa Claude Code si no eliges otro</small></span><i data-ic="ok"></i></button>
+        <button class="opcion-hoja"><span>Sonnet<small>Rápido, para el trabajo de todos los días</small></span></button>
+        <button class="opcion-hoja"><span>Haiku<small>El que menos gasta</small></span></button>
+        <h3>OpenAI · Codex</h3>
+        <p>Es otra IA: empieza una conversación nueva.</p>
+        <button class="opcion-hoja"><span>GPT-6 Luna<small>Con tu cuenta de ChatGPT</small></span></button>
+      </div>
+    </div>
+  </div>
+  <figcaption>Tocar el modelo: elegir modelo y esfuerzo</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel"><span class="nombre-conv"><b>Alfa</b><span>Terminó a las 14:31 · 42 mil tokens</span></span></header>
+    <div class="hilo"><div class="mensaje-yo"><p>Continuar</p></div><div class="mensaje-ia"><div class="quien">Claude</div><p>Listo: los 214 paquetes viejos pasaron al formato nuevo.</p></div></div>
+    <div class="velo-hoja">
+      <div class="hoja" role="dialog" aria-label="Uso">
+        <h2>Uso de la suscripción</h2>
+        <div class="uso-cel"><b>Ventana de 5 horas</b><span>34 % usado</span><i style="--v:34%"></i><small>Se libera hoy a las 17:20.</small></div>
+        <div class="uso-cel"><b>Semana</b><span>61 % usado</span><i style="--v:61%"></i><small>Se libera el viernes a las 09:00.</small></div>
+        <h3>Ritmo de la semana</h3>
+        <p>Llevas 61 % en el día 5 de 7: unos 12 % por día (el ritmo parejo es 14 %). A este ritmo llegas al reinicio.</p>
+      </div>
+    </div>
+  </div>
+  <figcaption>Tocar el uso: el mismo detalle que en la PC</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-chat.html" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>Conversaciones</b><span>Alfa</span></span>
+    </header>
+    <div class="cuerpo-cel lista">
+      <h2 class="rotulo-lista">Frentes en paralelo</h2>
+      <div class="fila-conv"><span>Galería<small class="vivo">Trabajando</small></span><i data-ic="derecha"></i></div>
+      <div class="fila-conv"><span>Etiquetas<small>Quieto</small></span><i data-ic="derecha"></i></div>
+      <h2 class="rotulo-lista">Del proyecto</h2>
+      <div class="fila-conv"><span>Migrar los paquetes guardados<small>14:31</small><small class="ahora">La de ahora: aquí le escribes</small></span><i data-ic="derecha"></i></div>
+      <div class="fila-conv"><span>El formato nuevo de los paquetes<small>ayer 18:05 · la empezó Iridium solo</small></span><i data-ic="derecha"></i></div>
+      <div class="fila-conv"><span>El tablero de los paquetes<small>18 dic 10:12 · en paralelo: Tablero</small></span><i data-ic="derecha"></i></div>
+    </div>
+  </div>
+  <figcaption>El reloj: los frentes en paralelo, arriba</figcaption>
+</figure>
+
+<figure class="estado-cel">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-chat.html" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <span class="nombre-conv"><b>El formato nuevo de los paquetes</b><span>Alfa · ayer 18:05</span></span>
+    </header>
+    <div class="hilo">
+      <div class="mensaje-yo"><p>Continuar</p></div>
+      <div class="mensaje-ia"><div class="quien">Claude</div><p>Definí el formato nuevo de los paquetes y te dejé Q-41: si los viejos se migran solos.</p></div>
+    </div>
+    <div class="pie-seguir">
+      <button class="boton principal">Seguir esta conversación</button>
+      <p>Pasa a ser la de ahora, también en la PC. La otra queda en el reloj.</p>
+    </div>
+  </div>
+  <figcaption>Una anterior: se lee, y se puede seguir</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

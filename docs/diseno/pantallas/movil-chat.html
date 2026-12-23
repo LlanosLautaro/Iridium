@@ -31,6 +31,10 @@
   .vivo { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--acento); }
   .vivo::before { content: ""; width: 6px; height: 6px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
 
+  /* Con qué trabaja y cuánto se usó (T-320): cada mitad abre su hoja (`movil-chat-ia`). */
+  .linea-ia { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); margin: 0 var(--esp-3); }
+  .linea-ia .boton { font: var(--estilo-meta); min-width: 0; padding: 0 var(--esp-2); }
+  .linea-ia .nom { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .celular .compositor { margin: 0 var(--esp-3) var(--esp-3); padding: var(--esp-2) var(--esp-3); gap: var(--esp-2); }
   .celular .compositor textarea { min-height: 44px; font: var(--estilo-cuerpo); }
   .celular .compositor .pie-comp { gap: var(--esp-2); }
@@ -67,6 +71,10 @@
       </div>
     </div>
     <div class="cola"><i data-ic="reloj"></i><span>En cola: «Cuando termines, mira también los paquetes…»</span><button class="boton sin-fondo chico">Sacar</button></div>
+    <div class="linea-ia">
+      <button class="boton sin-fondo"><i data-ic="atomo"></i><span class="nom">Opus 5.5 · Medio</span></button>
+      <button class="boton sin-fondo">5 h 34 % · Semana 61 %</button>
+    </div>
     <div class="compositor">
       <textarea rows="1" placeholder="Para cuando termine…"></textarea>
       <div class="pie-comp">
@@ -99,6 +107,10 @@
         <div class="fichas enviadas"><span class="ficha foto"><span class="abrir-ficha"><i data-ic="imagen"></i></span></span></div>
         <p>En el celular la lista se corta así, mira la foto</p>
       </div>
+    </div>
+    <div class="linea-ia">
+      <button class="boton sin-fondo"><i data-ic="atomo"></i><span class="nom">Opus 5.5 · Medio</span></button>
+      <button class="boton sin-fondo">5 h 34 % · Semana 61 %</button>
     </div>
     <div class="compositor">
       <div class="fichas"><span class="ficha foto"><span class="abrir-ficha"><i data-ic="imagen"></i></span><button class="quitar" aria-label="Sacar la foto"><i data-ic="cerrar"></i></button></span></div>
@@ -152,6 +164,10 @@
         <p>Empieza con lo que le escribas, o con Continuar para seguir con el proyecto. La de antes queda en el reloj.</p>
         <button class="boton sin-fondo chico">Volver a la de antes</button>
       </div>
+    </div>
+    <div class="linea-ia">
+      <button class="boton sin-fondo"><i data-ic="atomo"></i><span class="nom">Opus 5.5 · Medio</span></button>
+      <button class="boton sin-fondo">5 h 34 % · Semana 61 %</button>
     </div>
     <div class="compositor">
       <textarea rows="1" placeholder="Escríbele a la IA, o Continuar"></textarea>

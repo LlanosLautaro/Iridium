@@ -102,6 +102,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 
 ## Lo hecho, resumido
 
+**2026-12-23, un chat nuevo desde el celular (T-320, D-388):** (movido de `estado.md` el 2026-12-23) no se podía porque nunca se había construido. En Chat de un proyecto, el ＋ al lado del reloj abre una conversación en blanco, que empieza con lo que mandes, y también se ve en la PC. La pruebas en Q-553.
+
 **2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 
 **2026-12-23, comentar un plugin con F8 (T-300, D-387):** los plugins con pantalla suman **Comentar**: señalas algo, escribes qué cambiar y le llega a la IA de ese proyecto, como con las maquetas. Llega con la próxima versión. Para que un plugin también guarde cambios en el proyecto, como mover un nodo de una pizarra, elige en Q-552.

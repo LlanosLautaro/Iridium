@@ -9,7 +9,9 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { extname, join, normalize, resolve } from 'node:path'
 import { type Browser, chromium, expect, type Page, test } from '@playwright/test'
+import type { IaCelular, UsoCelular } from '../../src/compartido/celular'
 import type {
+  AjusteIa,
   CambioConversacion,
   ConversacionAnterior,
   ConversacionLeida,
@@ -516,4 +518,198 @@ test('el reloj: las conversaciones anteriores, una abierta para leer y la de aho
   await filas.nth(0).click()
   await expect(pagina.getByLabel('Mensaje para la IA')).toBeVisible()
   await expect(pagina.getByText('Leo tu respuesta a Q-41')).toBeVisible()
+})
+
+test('los controles del chat (T-320): el modelo, el uso, seguir una anterior y la de un frente en paralelo', async () => {
+  // La PC que sabe hacerlo: con sus modelos, el uso y un frente trabajando en una copia.
+  const COPIA = 'C:\\datos\\copias\\alfa-galeria'
+  const frente = new ConversacionFalsa()
+  frente.entradas = [{ tipo: 'ia', id: 'g0', html: '<p>Armo la grilla de fotos.</p>', cuando: Date.now() }]
+  let actual = 'conv-1'
+  let frenteTrabaja = true
+  let ajuste: AjusteIa = { modelo: null, esfuerzo: null }
+  const pedidos: { ruta: string; p: PedidoSeguir; ajuste: AjusteIa | undefined }[] = []
+  const de = (ruta: string) => (ruta === COPIA ? frente : conv)
+  const { abrir, seguir, leer } = conv.para
+  Object.assign(conv.para, {
+    abrir: async (ruta: string) =>
+      ruta === COPIA ? { ...(await frente.para.abrir()), id: 'conv-g' } : { ...(await abrir()), id: actual },
+    seguir: async (ruta: string, p: PedidoSeguir, a?: AjusteIa) => {
+      pedidos.push({ ruta, p, ajuste: a })
+      await (ruta === COPIA ? frente.para.seguir : seguir)(ruta, p)
+    },
+    detener: async (ruta: string) => {
+      de(ruta).detenidas += 1
+    },
+    ia: async (_: string, c: ConversacionProyecto): Promise<IaCelular> => ({
+      modelos: [
+        {
+          id: 'default',
+          nombre: 'Default (recommended)',
+          descripcion: 'Opus 5.5 · Lo mejor',
+          esfuerzos: ['low', 'medium', 'high'],
+          modeloReal: null,
+          esfuerzoPredeterminado: 'medium',
+        },
+        {
+          id: 'haiku',
+          nombre: 'Haiku',
+          descripcion: 'El que menos gasta',
+          esfuerzos: [],
+          modeloReal: null,
+          esfuerzoPredeterminado: null,
+        },
+        {
+          id: 'codex:luna',
+          nombre: 'GPT-6 Luna',
+          descripcion: 'De OpenAI',
+          esfuerzos: ['low', 'medium'],
+          modeloReal: null,
+          esfuerzoPredeterminado: 'medium',
+          motor: 'codex',
+        },
+      ],
+      conversacion: c.id,
+      ajuste,
+      nueva: { modelo: null, esfuerzo: null },
+    }),
+    ajustar: async (_: string, a: AjusteIa) => {
+      ajuste = a
+    },
+    uso: (): UsoCelular => ({
+      claude: {
+        cincoHoras: { usado: 34, libera: Date.now() + 3_600_000, agotada: false },
+        semana: { usado: 80, libera: Date.now() + 3 * 86_400_000, agotada: false },
+        ritmo: null,
+        leido: Date.now(),
+      },
+      codex: [],
+      planCodex: null,
+    }),
+    elegir: async (_: string, id: string) => {
+      const l = await leer('', id)
+      if (!l) return false
+      actual = id
+      conv.entradas = l.entradas
+      return true
+    },
+    frentes: async () => [
+      { clave: 'galeria', nombre: 'Galería', trabajando: frenteTrabaja, sola: false, carpeta: COPIA },
+    ],
+  })
+  await emparejarYEntrar()
+  const modelo = pagina.locator('.linea-ia .boton').first()
+  const cuadro = pagina.getByLabel('Mensaje para la IA')
+  const estado = pagina.locator('.nombre-conv span')
+  const hoja = pagina.getByRole('dialog', { name: 'Con qué trabaja' })
+
+  // La línea: con qué trabaja y cuánto se usó. Trabajando también se cambia, sin mandar nada.
+  await expect(modelo).toHaveText('Opus 5.5 · Medio')
+  await expect(pagina.locator('.uso-linea')).toHaveText('5 h 34 %Semana 80 %')
+  await modelo.click()
+  await expect(hoja).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an11-modelo.png' })
+  await hoja.getByRole('radio', { name: 'Alto' }).click()
+  await expect(hoja).toHaveCount(0)
+  await expect(modelo).toHaveText('Opus 5.5 · Alto')
+  // Atrás de Android cierra la hoja y deja el chat; con la IA trabajando, la otra IA espera.
+  await modelo.click()
+  await pagina.goBack()
+  await expect(hoja).toHaveCount(0)
+  await expect(cuadro).toBeVisible()
+  await modelo.click()
+  await hoja.getByRole('button', { name: /GPT-6 Luna/ }).click()
+  await expect(pagina.locator('.nota-conv')).toContainText('Se puede cuando termine')
+  expect(ajuste).toEqual({ modelo: null, esfuerzo: 'high' })
+
+  // El uso, con el detalle de la PC.
+  await pagina.getByRole('button', { name: 'Uso de la suscripción' }).click()
+  const uso = pagina.getByRole('dialog', { name: 'Uso' })
+  await expect(uso).toContainText('Ventana de 5 horas')
+  await expect(uso).toContainText('34 % usado')
+  await expect(uso).toContainText('Se libera')
+  await pagina.screenshot({ path: 'test-results/an11-uso.png' })
+  await uso.getByRole('button', { name: 'Cerrar la hoja' }).click()
+  await expect(uso).toHaveCount(0)
+
+  // Terminada, la otra IA deja una en blanco con ese modelo; la de antes no cambia.
+  celular.alCambioConversacion(conv.terminar('Listo.'))
+  await expect(estado).toContainText('Terminó a las')
+  await modelo.click()
+  await hoja.getByRole('button', { name: /GPT-6 Luna/ }).click()
+  await expect(estado).toHaveText('Conversación nueva')
+  await expect(modelo).toHaveText('GPT-6 Luna · Bajo')
+  await pagina.getByRole('button', { name: 'Volver a la de antes' }).click()
+  await expect(modelo).toHaveText('Opus 5.5 · Alto')
+  expect(pedidos).toHaveLength(0)
+
+  // Una nueva con otro modelo: viaja con lo primero que se manda.
+  await pagina.getByRole('button', { name: 'Conversación nueva' }).click()
+  await expect(modelo).toHaveText('Opus 5.5 · Medio')
+  await modelo.click()
+  await hoja.getByRole('button', { name: /Haiku/ }).click()
+  await cuadro.fill('Otro tema')
+  await pagina.getByRole('button', { name: 'Enviar' }).click()
+  await expect.poll(() => pedidos.length).toBe(1)
+  expect(pedidos[0]).toMatchObject({
+    p: { texto: 'Otro tema', nueva: true },
+    ajuste: { modelo: 'haiku', esfuerzo: null },
+  })
+  celular.alCambioConversacion(conv.terminar('Hecho.'))
+  await expect(estado).toContainText('Terminó a las')
+
+  // El reloj: el frente arriba; una anterior se sigue y lo escrito sin mandar queda.
+  await cuadro.fill('Sigue con la migración')
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  await expect(pagina.getByRole('heading', { name: 'Frentes en paralelo' })).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an11-reloj.png' })
+  // Con el reloj abierto, «Trabajando» sigue a la PC sin salir y volver a entrar.
+  const filaFrente = pagina.getByRole('button', { name: /Galería/ })
+  await expect(filaFrente).toContainText('Trabajando')
+  frenteTrabaja = false
+  await expect(filaFrente).toContainText('Quieto', { timeout: 10_000 })
+  frenteTrabaja = true
+  await expect(filaFrente).toContainText('Trabajando', { timeout: 10_000 })
+  await pagina.getByRole('button', { name: /El tablero/ }).click()
+  await expect(pagina.getByRole('button', { name: 'Seguir esta conversación' })).toHaveCount(0)
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await pagina.getByRole('button', { name: /el formato nuevo de los paquetes/ }).click()
+  await expect(pagina.getByText('Definí el formato nuevo')).toBeVisible()
+  await pagina.screenshot({ path: 'test-results/an11-leida.png' })
+  await pagina.getByRole('button', { name: 'Seguir esta conversación' }).click()
+  await expect(cuadro).toHaveValue('Sigue con la migración')
+  await expect(pagina.getByText('Definí el formato nuevo')).toBeVisible()
+  await expect(pagina.getByRole('navigation', { name: 'Secciones de Alfa' })).toBeVisible()
+  expect(actual).toBe('conv-0')
+  expect(pedidos).toHaveLength(1)
+
+  // El frente en paralelo: en vivo, con su cuadro, sin Nueva ni reloj ni la otra IA.
+  await pagina.getByRole('button', { name: 'Conversaciones anteriores' }).click()
+  await pagina.getByRole('button', { name: /Galería/ }).click()
+  await expect(pagina.locator('.nombre-conv b')).toHaveText('Alfa › Galería')
+  await expect(pagina.getByText('Armo la grilla de fotos')).toBeVisible()
+  await expect(cuadro).toHaveValue('')
+  await expect(pagina.getByRole('button', { name: 'Conversación nueva' })).toHaveCount(0)
+  await expect(pagina.getByRole('button', { name: 'Conversaciones anteriores' })).toHaveCount(0)
+  await modelo.click()
+  await expect(hoja.getByRole('button', { name: /GPT-6 Luna/ })).toHaveCount(0)
+  await pagina.goBack()
+  await cuadro.fill('Y los videos')
+  await pagina.getByRole('button', { name: 'Poner en cola' }).click()
+  await expect(pagina.locator('.cola')).toContainText('Y los videos')
+  await pagina.screenshot({ path: 'test-results/an11-frente.png' })
+  celular.alCambioConversacion({ ...frente.terminar('Lista la grilla.'), ruta: COPIA })
+  await expect.poll(() => pedidos.length).toBe(2)
+  expect(pedidos[1]).toMatchObject({ ruta: COPIA, p: { texto: 'Y los videos' } })
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await expect(pagina.locator('.nombre-conv b')).toHaveText('Conversaciones')
+
+  // Sin la PC: el modelo no se cambia y el uso dice de cuándo es.
+  await pagina.getByRole('button', { name: 'Volver' }).click()
+  await expect(modelo).toBeEnabled()
+  await celular.cerrar()
+  await expect(pagina.getByText('Tu PC no responde')).toBeVisible({ timeout: 30_000 })
+  await expect(modelo).toBeDisabled()
+  await pagina.getByRole('button', { name: 'Uso de la suscripción' }).click()
+  await expect(uso).toContainText('Tu PC no responde: es de las')
 })

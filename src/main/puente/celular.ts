@@ -21,6 +21,8 @@ import type {
   EstadoDecidible,
   EventoCelular,
   FotoCelular,
+  FrenteEnParalelo,
+  IaCelular,
   IdeaEntera,
   IdeasCelular,
   ImagenMaquetaCelular,
@@ -38,6 +40,7 @@ import type {
   ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
+  UsoCelular,
   Yo,
 } from '../../compartido/celular'
 import type { VistaDiseno } from '../../compartido/diseno'
@@ -52,6 +55,7 @@ import type {
 import { comentariosDe } from '../../compartido/ideas'
 import type { ImagenPegada } from '../../compartido/notas'
 import type {
+  AjusteIa,
   CambioConversacion,
   ConversacionAnterior,
   ConversacionLeida,
@@ -239,7 +243,8 @@ export interface DependenciasCelular {
 /** Lo que el celular usa de las conversaciones de la PC (`app/conversacion.ts`) y de sus fotos pegadas. */
 export interface ConversacionParaCelular {
   abrir: (ruta: string) => Promise<ConversacionProyecto>
-  seguir: (ruta: string, p: PedidoSeguir) => Promise<void>
+  /** `ajuste`: con `nueva`, el modelo elegido para ella; sin él, el preferido. */
+  seguir: (ruta: string, p: PedidoSeguir, ajuste?: AjusteIa) => Promise<void>
   detener: (ruta: string) => Promise<void>
   /** Guarda una foto del celular como una pegada en la ventana: su ruta, o null si no es una imagen. */
   foto: (f: FotoCelular) => Promise<string | null>
@@ -247,6 +252,19 @@ export interface ConversacionParaCelular {
   lista?: (ruta: string) => Promise<ConversacionAnterior[]>
   /** Otra conversación guardada, para leerla sin tocar la del proyecto (T-256); null si no está. */
   leer?: (ruta: string, id: string) => Promise<ConversacionLeida | null>
+  /**
+   * La conversación guardada pasa a ser la del proyecto, también en la ventana (H-17, T-320); false si no se pudo (la
+   * IA trabaja o ya no está). Sin esto, las anteriores solo se leen.
+   */
+  elegir?: (ruta: string, id: string) => Promise<boolean>
+  /** Con qué trabaja la conversación de esa carpeta y qué se puede elegir (T-320); null si no se elige. */
+  ia?: (ruta: string, c: ConversacionProyecto) => Promise<IaCelular | null>
+  /** Cambia el modelo y el esfuerzo desde el próximo mensaje, como el selector de la ventana (T-320). */
+  ajustar?: (ruta: string, ajuste: AjusteIa) => Promise<void>
+  /** El uso de la suscripción, lo último leído (T-320). */
+  uso?: () => UsoCelular
+  /** Las copias en paralelo abiertas del proyecto, con su carpeta (T-320). */
+  frentes?: (ruta: string) => Promise<(FrenteEnParalelo & { carpeta: string })[]>
 }
 
 /** Lo que el celular usa de Ideas de la PC para abrir y decidir una (T-320); `ruta` null, las sueltas del inicio. */
@@ -284,6 +302,16 @@ interface MensajeEnCola {
   id: string
   texto: string
   fotos: string[]
+}
+
+/** Una conversación que ve el celular: la de un proyecto o la de un frente en paralelo (T-320). */
+interface LugarDeConversacion {
+  t: TarjetaProyecto
+  /** La carpeta donde trabaja: la del proyecto o la de la copia. */
+  ruta: string
+  /** Para el registro: «Alfa» o «Alfa › Galería». */
+  nombre: string
+  frente: { clave: string; nombre: string } | null
 }
 
 /** La cola del celular en un proyecto (T-267): lo escrito con la IA trabajando, que sale solo cuando termina. */
@@ -976,26 +1004,52 @@ export class Celular {
     return { tipo: 'anotada', codigo }
   }
 
-  /** La conversación de un proyecto para el celular (T-267); null si el proyecto no está o la PC no la ofrece. */
-  private async conversacion(id: string): Promise<ConversacionCelular | null> {
+  /**
+   * De quién es la conversación que pide el celular: la del proyecto o, con `frente`, la de su copia en paralelo
+   * (T-320). null si el proyecto no está, el frente ya no trabaja aparte o la PC no la ofrece.
+   */
+  private async lugarDeConversacion(id: string, frente: string | null): Promise<LugarDeConversacion | null> {
     const conv = this.d.conversacion
     const t = conv ? await this.tarjeta(id) : null
     if (!conv || !t) return null
-    return this.armarConversacion(t, await conv.abrir(t.ruta))
+    if (frente === null) return { t, ruta: t.ruta, nombre: t.nombre, frente: null }
+    const f = (await conv.frentes?.(t.ruta))?.find((x) => x.clave === frente)
+    return f
+      ? {
+          t,
+          ruta: f.carpeta,
+          nombre: `${t.nombre} › ${f.nombre}`,
+          frente: { clave: f.clave, nombre: f.nombre },
+        }
+      : null
   }
 
-  private async armarConversacion(t: TarjetaProyecto, c: ConversacionProyecto): Promise<ConversacionCelular> {
-    const cola = this.colas.get(t.ruta)
+  /** La conversación de un proyecto, o de un frente en paralelo, para el celular (T-267); null si no está. */
+  private async conversacion(id: string, frente: string | null): Promise<ConversacionCelular | null> {
+    const l = await this.lugarDeConversacion(id, frente)
+    return l && this.d.conversacion
+      ? this.armarConversacion(l, await this.d.conversacion.abrir(l.ruta))
+      : null
+  }
+
+  private async armarConversacion(
+    l: LugarDeConversacion,
+    c: ConversacionProyecto,
+  ): Promise<ConversacionCelular> {
+    const cola = this.colas.get(l.ruta)
     const vista: EnColaCelular[] = (cola?.mensajes ?? []).map((m) => ({
       id: m.id,
       texto: m.texto,
       fotos: m.fotos.length,
     }))
+    const ia = await this.d.conversacion?.ia?.(l.ruta, c)
+    const uso = this.d.conversacion?.uso?.()
     return conversacionCelular(
-      proyectoCelular(t, await this.avance(), this.icono),
+      proyectoCelular(l.t, await this.avance(), this.icono),
       c,
       vista,
       cola?.frenada ?? false,
+      { ...(ia ? { ia } : {}), ...(uso ? { uso } : {}), ...(l.frente ? { frente: l.frente } : {}) },
     )
   }
 
@@ -1036,8 +1090,16 @@ export class Celular {
     const conv = this.d.conversacion
     const t = conv?.lista ? await this.tarjeta(id) : null
     if (!conv?.lista || !t) return null
-    const [lista, actual] = await Promise.all([conv.lista(t.ruta), conv.abrir(t.ruta)])
-    return { conversaciones: anterioresCelular(lista, actual.id) }
+    const [lista, actual, frentes] = await Promise.all([
+      conv.lista(t.ruta),
+      conv.abrir(t.ruta),
+      conv.frentes?.(t.ruta),
+    ])
+    return {
+      conversaciones: anterioresCelular(lista, actual.id),
+      // La carpeta de la copia no viaja: se la pide por la clave del frente.
+      ...(frentes ? { frentes: frentes.map(({ carpeta: _, ...f }) => f) } : {}),
+    }
   }
 
   /** Otra conversación del proyecto, para leerla (T-267); null si el proyecto o la conversación no están. */
@@ -1046,24 +1108,29 @@ export class Celular {
     const t = conv?.leer ? await this.tarjeta(id) : null
     if (!conv?.leer || !t) return null
     const l = await conv.leer(t.ruta, conversacion)
-    return l ? leidaCelular(l) : null
+    return l ? leidaCelular(l, conv.elegir !== undefined) : null
   }
 
   /** Mandar, Continuar, Detener o la cola, desde el celular (T-267). */
-  private async conversar(id: string, p: PedidoConversacion): Promise<ResultadoConversacion | null> {
+  private async conversar(
+    id: string,
+    frente: string | null,
+    p: PedidoConversacion,
+  ): Promise<ResultadoConversacion | null> {
     const conv = this.d.conversacion
-    const t = conv ? await this.tarjeta(id) : null
     if (!conv) return { tipo: 'no', motivo: 'error', mensaje: 'esta Iridium no ofrece la conversación' }
-    if (!t) return null
+    const l = await this.lugarDeConversacion(id, frente)
+    if (!l) return null
+    const no = (mensaje: string): ResultadoConversacion => ({ tipo: 'no', motivo: 'error', mensaje })
     try {
-      const ruta = t.ruta
+      const { ruta, nombre } = l
       const antes = await conv.abrir(ruta)
       const trabaja = antes.ficha?.estado === 'trabajando'
       switch (p.accion) {
         case 'detener':
           if (trabaja) {
             await conv.detener(ruta)
-            this.d.registrar(`Celular: detuvo a la IA en ${t.nombre}`)
+            this.d.registrar(`Celular: detuvo a la IA en ${nombre}`)
           }
           break
         case 'sacar': {
@@ -1075,21 +1142,34 @@ export class Celular {
           break
         }
         case 'mandar-cola':
-          if (!trabaja) await this.mandarCola(ruta, t.nombre)
+          if (!trabaja) await this.mandarCola(ruta, nombre)
           break
+        case 'ajustar':
+          if (!conv.ajustar || !p.ajuste) return no('esta Iridium no cambia el modelo desde el celular')
+          await conv.ajustar(ruta, p.ajuste)
+          this.d.registrar(`Celular: cambió el modelo en ${nombre}`)
+          break
+        case 'elegir': {
+          if (!conv.elegir || !p.conversacion || l.frente)
+            return no('esa conversación no se puede seguir desde el celular')
+          if (trabaja) return no('la IA está trabajando en este proyecto; se puede cuando termine')
+          // Lo que quedó en cola es para la conversación que lo recibió: en otra no tendría sentido.
+          if (this.colas.get(ruta)?.mensajes.length)
+            return no('quedó un mensaje en cola en la de ahora; mándalo o sácalo antes')
+          if (!(await conv.elegir(ruta, p.conversacion)))
+            return no('ya no está en la PC, o la IA todavía espera algo en la de ahora')
+          this.d.registrar(`Celular: siguió otra conversación en ${nombre}`)
+          break
+        }
         case 'enviar': {
           // Una nueva no corta un turno ni va a la cola: esa cola es de la conversación que trabaja (T-320).
           if (p.nueva && trabaja)
-            return {
-              tipo: 'no',
-              motivo: 'error',
-              mensaje: 'la IA empezó a trabajar en este proyecto; la nueva se puede cuando termine',
-            }
+            return no('la IA empezó a trabajar en este proyecto; la nueva se puede cuando termine')
+          if (p.nueva && l.frente) return no('en un frente en paralelo se sigue la misma conversación')
           const fotos: string[] = []
           for (const f of p.fotos ?? []) {
             const guardada = await conv.foto(f)
-            if (!guardada)
-              return { tipo: 'no', motivo: 'error', mensaje: 'una de las fotos no es una imagen' }
+            if (!guardada) return no('una de las fotos no es una imagen')
             fotos.push(guardada)
           }
           const mensaje: MensajeEnCola = { id: p.pedido, texto: p.texto?.trim() ?? '', fotos }
@@ -1100,25 +1180,29 @@ export class Celular {
             cola.mensajes.push(mensaje)
             this.colas.set(ruta, cola)
             this.trabajan.add(ruta)
-            this.d.registrar(`Celular: un mensaje en cola para ${t.nombre}`)
+            this.d.registrar(`Celular: un mensaje en cola para ${nombre}`)
             break
           }
           // Lo que quedó en cola de un turno cortado sale junto con lo nuevo, antes.
           const previos = this.colas.get(ruta)?.mensajes ?? []
           this.colas.delete(ruta)
           const pedido = juntarCola([...previos, mensaje])
-          await conv.seguir(ruta, p.nueva ? { ...pedido, nueva: true } : pedido)
+          await conv.seguir(
+            ruta,
+            p.nueva ? { ...pedido, nueva: true } : pedido,
+            p.nueva ? p.ajuste : undefined,
+          )
           this.trabajan.add(ruta)
           this.d.registrar(
-            `Celular: ${p.nueva ? 'conversación nueva, ' : ''}${mensaje.texto || fotos.length || previos.length ? 'le escribió' : 'Continuar'} a la IA en ${t.nombre}`,
+            `Celular: ${p.nueva ? 'conversación nueva, ' : ''}${mensaje.texto || fotos.length || previos.length ? 'le escribió' : 'Continuar'} a la IA en ${nombre}`,
           )
           break
         }
       }
-      return { tipo: 'hecho', conversacion: await this.armarConversacion(t, await conv.abrir(ruta)) }
+      return { tipo: 'hecho', conversacion: await this.armarConversacion(l, await conv.abrir(ruta)) }
     } catch (e) {
       const mensaje = e instanceof Error ? e.message : String(e)
-      this.d.registrar(`Celular: no se pudo ${p.accion} en la conversación de ${t.nombre}: ${mensaje}`)
+      this.d.registrar(`Celular: no se pudo ${p.accion} en la conversación de ${l.nombre}: ${mensaje}`)
       return { tipo: 'no', motivo: 'error', mensaje }
     }
   }
@@ -1283,12 +1367,12 @@ export class Celular {
       idea: (id, codigo) => this.idea(id, codigo),
       decidirIdea: (id, codigo, p) => this.unaVez(p.pedido, () => this.decidirIdea(id, codigo, p)),
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
-      conversacion: (id) => this.conversacion(id),
+      conversacion: (id, frente) => this.conversacion(id, frente),
       anteriores: (id) => this.anteriores(id),
       leida: (id, conversacion) => this.leida(id, conversacion),
       diseno: (id) => this.diseno(id),
       imagenMaqueta: (id, archivo, tam) => this.imagenMaqueta(id, archivo, tam),
-      conversar: (id, p) => this.unaVez(p.pedido, () => this.conversar(id, p)),
+      conversar: (id, frente, p) => this.unaVez(p.pedido, () => this.conversar(id, frente, p)),
       errorDeLaApp: (p) => this.unaVez(p.pedido, () => this.errorDeLaApp(p)),
       registrar: (t) => this.d.registrar(t),
     }

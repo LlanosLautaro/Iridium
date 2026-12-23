@@ -1,8 +1,13 @@
 // El reloj de la conversación (T-267, maqueta `movil-chat`): las conversaciones guardadas del proyecto, la más nueva
-// primero, como la lista de anteriores de la PC (H-17), y una de ellas abierta para leer. Desde el celular se leen: se
-// le escribe solo a la de ahora (la que tiene abierta la PC), así lo que mandás nunca cambia de conversación la
-// ventana de la PC; para seguir una vieja, se elige en la PC.
-import type { AnteriorCelular, LeidaCelular, ProyectoCelular } from '@iridium/src/compartido/celular'
+// primero, como la lista de anteriores de la PC (H-17), y una de ellas abierta para leer. «Seguir esta conversación»
+// (T-320) la vuelve la de ahora, también en la ventana de la PC; la de un frente terminado solo se lee. Arriba de la
+// lista, los frentes que trabajan en paralelo: tocar uno abre su conversación en vivo.
+import type {
+  AnteriorCelular,
+  FrenteEnParalelo,
+  LeidaCelular,
+  ProyectoCelular,
+} from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { useEffect, useRef } from 'react'
 import { horaDe } from '../celular'
@@ -20,20 +25,25 @@ export function detalleDeAnterior(a: AnteriorCelular, ahora = Date.now()): strin
 export function Anteriores({
   fila,
   lista,
+  frentes,
   sinPc,
   cargando,
   alVolver,
   alReintentar,
   alAbrir,
+  alAbrirFrente,
 }: {
   fila: ProyectoCelular
   /** null mientras llega; `vieja`, la Iridium de la PC todavía no las da. */
   lista: AnteriorCelular[] | null | 'vieja'
+  /** Los que trabajan ahora en una copia en paralelo. */
+  frentes: FrenteEnParalelo[]
   sinPc: number | null
   cargando: boolean
   alVolver: () => void
   alReintentar: () => void
   alAbrir: (a: AnteriorCelular) => void
+  alAbrirFrente: (f: FrenteEnParalelo) => void
 }) {
   return (
     <div className="pantalla">
@@ -52,6 +62,33 @@ export function Anteriores({
         </div>
       )}
       <div className="cuerpo-cel">
+        {frentes.length > 0 && (
+          <section>
+            <h2 className="rotulo-conv">Frentes en paralelo</h2>
+            <ul className="proyectos anteriores-conv">
+              {frentes.map((f) => (
+                <li key={f.clave}>
+                  <button type="button" className="proy" onClick={() => alAbrirFrente(f)}>
+                    <span className="cuerpo-p">
+                      <span className="nombre">{f.nombre}</span>
+                      {f.sola && <span className="linea">lo abrió Iridium solo</span>}
+                      {f.trabajando && sinPc === null ? (
+                        <span className="senal verde trabaja">
+                          <Icono nombre="sync" gira />
+                          <span>Trabajando</span>
+                        </span>
+                      ) : (
+                        <span className="linea">{f.trabajando ? 'Trabajaba la última vez' : 'Quieto'}</span>
+                      )}
+                    </span>
+                    <Icono nombre="izquierda" style={{ transform: 'scaleX(-1)' }} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {frentes.length > 0 && Array.isArray(lista) && <h2 className="rotulo-conv">Del proyecto</h2>}
         {lista === 'vieja' ? (
           <p className="gris vacio-conv">
             La Iridium de tu PC todavía no muestra las conversaciones anteriores en el celular. Actualízala en
@@ -94,6 +131,9 @@ export function Leida({
   datos,
   sinPc,
   cargando,
+  siguiendo,
+  error,
+  alSeguir,
   alVolver,
   alReintentar,
 }: {
@@ -104,6 +144,11 @@ export function Leida({
   datos: LeidaCelular | null | 'no-esta'
   sinPc: number | null
   cargando: boolean
+  /** Se le está pidiendo a la PC que siga esta. */
+  siguiendo: boolean
+  /** Por qué no se pudo seguir. */
+  error: string | null
+  alSeguir: () => void
   alVolver: () => void
   alReintentar: () => void
 }) {
@@ -139,9 +184,28 @@ export function Leida({
         {l && <Entradas entradas={l.entradas} quien={l.quien} enVivo={false} />}
       </div>
       {datos !== 'no-esta' && (
-        <p className="pie-leida">
-          Aquí se lee. Para seguirla, elígela en la PC; lo que escribas en Conversación va a la de ahora.
-        </p>
+        <div className="pie-leida">
+          {error && <p className="error-leida">{error}</p>}
+          {l?.seSigue ? (
+            <>
+              <button
+                type="button"
+                className="boton principal"
+                disabled={siguiendo || sinPc !== null}
+                onClick={alSeguir}
+              >
+                Seguir esta conversación
+              </button>
+              <p>Pasa a ser la de ahora, también en la PC. La otra queda en el reloj.</p>
+            </>
+          ) : (l?.paralelo ?? anterior.paralelo) ? (
+            <p>Es de un frente en paralelo que ya terminó: se lee, no se sigue.</p>
+          ) : (
+            l && (
+              <p>Aquí se lee. Para seguirla, elígela en la PC; lo que escribas en Chat va a la de ahora.</p>
+            )
+          )}
+        </div>
       )}
     </div>
   )

@@ -1687,4 +1687,10 @@ El ayudante de la Revisión para Electron permite comentar sin captura y sin el 
 
 ## T-320 — Chats nuevos y más paridad en el celular
 Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
-El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
+El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9), las preguntas con maquetas y fotos y el chat con su formato (AN-I10), elegir el modelo, ver el uso y seguir otra conversación (AN-I11) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
+
+## T-321 — Que cada conversación recuerde su modelo
+Estado: nueva · Idea: IA · Fecha: 2026-12-23 · Origen: D-391
+Hoy el modelo elegido se guarda por proyecto: si empiezas una conversación nueva con otro modelo y después sigues la de antes desde el reloj, esa sigue con el modelo de la nueva, en la PC y en el celular. Lo encontró el evaluador de AN-I11.
+Evaluada el 2026-12-23: mediano, del Núcleo, y puede ir sola. Hay que guardar el modelo con cada conversación y ponerlo de nuevo al volver a ella, en la PC y en el celular.
+Recomendación: aprobar — hoy, al volver a una conversación, puede seguir con un modelo más caro o más flojo del que le habías puesto, sin avisarte.
