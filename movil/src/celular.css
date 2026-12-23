@@ -705,6 +705,106 @@ ul {
   object-fit: cover;
 }
 
+/* En la lista, una idea que se abre es un botón con la forma del renglón (T-320). */
+button.idea {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  min-height: var(--alto-fila);
+}
+.idea .conviene .ic {
+  color: var(--recomendada);
+}
+.idea .problema-idea {
+  color: var(--espera);
+}
+
+/* Una idea abierta (`movil-idea`, T-320): la nota con sus fotos, lo que dice la IA y los comentarios. */
+.cab-preg .linea {
+  flex-wrap: wrap;
+}
+.nota-idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.nota-idea p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.nota-idea .foto-idea {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.nota-idea .foto-idea img {
+  display: block;
+  max-width: 100%;
+  max-height: 40vh;
+  border-radius: var(--radio-bloque);
+  border: 1px solid var(--borde);
+}
+.nota-idea .foto-idea.grande img {
+  max-height: none;
+}
+.nota-idea .nota-vista {
+  max-width: none;
+  margin: 0;
+  text-decoration: none;
+}
+.nota-idea .falta-foto {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.dicho-ia > .ic {
+  color: var(--texto-3);
+}
+.dicho-ia.conviene > .ic {
+  color: var(--recomendada);
+}
+.dicho-ia .evaluacion {
+  color: var(--texto-3);
+}
+.comentarios-idea {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.comentarios-idea li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+.comentarios-idea .quien-c {
+  font: var(--estilo-meta);
+  color: var(--texto-3);
+}
+.comentar-cel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--esp-2);
+}
+.comentar-cel .area {
+  width: 100%;
+  min-height: 72px;
+}
+.pie-cel .elegido-bien {
+  color: var(--bien);
+}
+.pie-cel .elegido-mal {
+  color: var(--error);
+}
+
 /* Lo que dijo el complemento al fallar una descarga, para poder contarlo (Q-440). */
 .app-nueva .detalle-fallo {
   font: var(--estilo-codigo);

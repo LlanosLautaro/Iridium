@@ -6,7 +6,7 @@
 ## Qué falta, en orden
 Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la PC. Cada número es un paso de la ruta (`estado.md` › Ruta).
 
-1. **Ideas enteras.** Hoy la lista muestra solo el título: no se puede abrir una idea. Falta leer su nota con sus fotos, lo que dice la IA y su recomendación, aprobarla, rechazarla (diciendo por qué, si quieres) y comentarla.
+1. **Ideas enteras. Hecho el 2026-12-23 (AN-I9, app 0.18.0).** Se leen con sus fotos y lo que recomienda la IA, y se aprueban, se rechazan o se comentan. Corregirlas, borrarlas, moverlas y hablar de una siguen en la PC.
 2. **Preguntas y chat completos.** Las maquetas que cita una pregunta salen solo con su nombre, aunque en Diseño ya se ven: falta abrirlas ahí mismo. Una respuesta no lleva fotos. Lo que escribe la IA llega sin negritas, tablas ni enlaces. Las preguntas que deja al terminar no se tocan.
 3. **El chat con sus controles.** Falta elegir el modelo y el esfuerzo, ver cuánto queda de uso, seguir una conversación anterior (hoy solo se lee) y ver la de un frente que trabaja en paralelo.
 4. **Lo que avanza solo.** Falta frenar un paso, prender o apagar el avance de un proyecto, y ver los días anteriores: hoy se ve solo lo de hoy.
@@ -20,7 +20,7 @@ Primero lo que te frena lejos de la PC y ya tiene su parte hecha del lado de la 
 | Proyectos | La lista con su estado, sus preguntas y si trabaja. No están los archivados, cambiar el estado ni Nuevo proyecto |
 | Bandeja | Contestar, corregir y aprobar provisionalmente. Faltan las fotos, las maquetas a la vista y las preguntas en pausa |
 | Conversación | Seguirla, escribir con fotos, cola, Detener, Continuar y una nueva. Falta lo de los pasos 2 y 3, y mandar archivos (T-8) |
-| Ideas | Anotar con foto y ver la lista. Falta abrirlas (paso 1) |
+| Ideas | Anotar con foto, ver la lista, abrirlas, decidirlas y comentarlas. Faltan corregir, borrar, mover y hablar de una |
 | Diseño | Ver las maquetas y sus versiones. Faltan comentar, elegir una versión y el Sistema |
 | Novedades | Lo de hoy, en «Avanzó solo». Faltan los días anteriores |
 | Frentes, Docs, Revisión, Enlaces | No están |

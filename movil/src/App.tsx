@@ -18,10 +18,13 @@ import type {
   BorradorCelular,
   ConversacionCelular,
   DisenoCelular,
+  IdeaCelular,
+  IdeaEntera,
   IdeasCelular,
   LeidaCelular,
   MaquetaCelular,
   PedidoConversacion,
+  PedidoDecidirIdea,
   PreguntaCelular,
   PreguntaEntera,
   ProyectoAbierto,
@@ -43,6 +46,7 @@ import {
   pedirBandeja,
   pedirConversacion,
   pedirDiseno,
+  pedirIdea,
   pedirIdeas,
   pedirImagenMaqueta,
   pedirLeida,
@@ -53,7 +57,15 @@ import {
   SinPc,
   type Vinculo,
 } from './cliente'
-import { agregarACola, descartar, type EnEspera, enviarCola, leerCola } from './cola'
+import {
+  agregarACola,
+  type DecisionEnEspera,
+  descartar,
+  type EnEspera,
+  enviarCola,
+  type IdeaDecidida,
+  leerCola,
+} from './cola'
 import { contarError, mandarErrores, usarVersion, usarVinculo } from './errores'
 import { unaALaVez } from './escucha'
 import type { FotoLista } from './fotos'
@@ -69,6 +81,7 @@ import {
   leerVisto,
   olvidarVinculo,
 } from './guardado'
+import { decisionesDe, sumarDecision } from './idea-abierta'
 import { Abajo, AbajoProyecto, type Pestana, type SeccionProyecto } from './pantallas/Abajo'
 import { Anotar } from './pantallas/Anotar'
 import { Anteriores, Leida } from './pantallas/Anteriores'
@@ -79,6 +92,7 @@ import { Bandeja } from './pantallas/Bandeja'
 import { Conversacion } from './pantallas/Conversacion'
 import { Diseno, type ImagenMaqueta, Maqueta } from './pantallas/Diseno'
 import { Emparejar } from './pantallas/Emparejar'
+import { type AccionDeIdea, IdeaAbierta } from './pantallas/IdeaAbierta'
 import { Ideas, lugares, SUELTAS } from './pantallas/Ideas'
 import { Pregunta } from './pantallas/Pregunta'
 import { Proyecto, preguntasQueFrenan } from './pantallas/Proyecto'
@@ -102,6 +116,14 @@ type Capa =
     }
   | { tipo: 'pregunta'; q: PreguntaEntera }
   | { tipo: 'anotar'; lugar: string }
+  /** Una idea entera (T-320): su renglón de la lista, para el título mientras llega; `no-esta`, la PC ya no la tiene. */
+  | {
+      tipo: 'idea'
+      lugar: string
+      nombre: string
+      fila: IdeaCelular
+      datos: IdeaEntera | null | 'no-esta'
+    }
   /** Una maqueta del proyecto abierta para mirarla (T-274), la de ahora o una versión; la barra sigue en Diseño. */
   | {
       tipo: 'maqueta'
@@ -272,13 +294,61 @@ export function App() {
     void guardarVisto(`ideas:${lugar}`, r.datos)
   }, [])
 
+  /** Pone una idea en su capa, si está abierta. */
+  const ponerIdea = useCallback((lugar: string, codigo: string, datos: IdeaEntera | 'no-esta') => {
+    setCapas((cs) =>
+      cs.map((x) =>
+        x.tipo === 'idea' && x.lugar === lugar && x.fila.codigo === codigo ? { ...x, datos } : x,
+      ),
+    )
+  }, [])
+
+  /** Pide una idea entera (T-320); lo último visto se guarda sin sus fotos, que pesan. */
+  const traerIdea = useCallback(
+    async (v: Vinculo, lugar: string, codigo: string) => {
+      const i = await pedirIdea(v, lugar, codigo)
+      ponerIdea(lugar, codigo, i ?? 'no-esta')
+      if (i) void guardarVisto<IdeaEntera>(`idea:${lugar}:${codigo}`, { ...i, imagenes: {} })
+    },
+    [ponerIdea],
+  )
+
+  /** Las ideas como quedaron en la PC después de decidirlas: en su capa (con las fotos que ya tenía) y en la lista. */
+  const ponerDecididas = useCallback((decididas: IdeaDecidida[]) => {
+    for (const { lugar, idea } of decididas) {
+      setCapas((cs) =>
+        cs.map((x) =>
+          x.tipo === 'idea' && x.lugar === lugar && x.fila.codigo === idea.codigo
+            ? {
+                ...x,
+                datos: {
+                  ...idea,
+                  imagenes: x.datos && x.datos !== 'no-esta' ? x.datos.imagenes : {},
+                },
+              }
+            : x,
+        ),
+      )
+      setIdeas((x) => {
+        const l = x[lugar]
+        if (!l) return x
+        const lista = l.ideas.map((i) => (i.codigo === idea.codigo ? { ...i, estado: idea.estado } : i))
+        return { ...x, [lugar]: { ...l, ideas: lista } }
+      })
+      void guardarVisto<IdeaEntera>(`idea:${lugar}:${idea.codigo}`, idea)
+    }
+  }, [])
+
   /** Manda lo que espera y pide a la PC lo que se ve: la lista, la Bandeja y lo que está abierto. */
   const actualizarYa = useCallback(
     async (v: Vinculo) => {
       setCargando(true)
       try {
         const enviada = await enviarCola(v)
-        setCola(await leerCola())
+        const queda = await leerCola()
+        // Juntas: lo decidido no parpadea entre salir de la cola y llegar de la PC.
+        setCola(queda)
+        ponerDecididas(enviada.ideas)
         if (enviada.tipo === 'sin-pc') throw new SinPc()
         const r = await pedirProyectos(v)
         setProyectos(r.datos.proyectos)
@@ -315,8 +385,11 @@ export function App() {
             void guardarVisto(`proyecto:${id}`, p.datos)
           }
         if (pestana === 'ideas' && lugarIdeas) await traerIdeas(r.vinculo, lugarIdeas)
-        const top = capas.at(-1)
-        if (top?.tipo === 'proyecto' && top.seccion === 'ideas') await traerIdeas(r.vinculo, top.fila.id)
+        const abierto = [...capas].reverse().find((c) => c.tipo === 'proyecto')
+        if (abierto?.tipo === 'proyecto' && abierto.seccion === 'ideas')
+          await traerIdeas(r.vinculo, abierto.fila.id)
+        const idea = capas.at(-1)
+        if (idea?.tipo === 'idea') await traerIdea(r.vinculo, idea.lugar, idea.fila.codigo)
       } catch (e) {
         if (e instanceof NoEmparejado) await quitado()
         else {
@@ -328,7 +401,7 @@ export function App() {
         setCargando(false)
       }
     },
-    [quitado, traerIdeas, comprobarApp, traerApps],
+    [quitado, traerIdeas, traerIdea, ponerDecididas, comprobarApp, traerApps],
   )
   // De a uno: un aviso que llega mientras se pide todo vuelve a pedir al terminar, y una respuesta vieja no tapa a la
   // nueva (Q-470, el «Trabajando» que se quedaba).
@@ -739,6 +812,38 @@ export function App() {
     if (vinculo) void actualizar(vinculo)
   }
 
+  /** Abre una idea entera (T-320): lo último visto enseguida y lo de la PC. */
+  const abrirIdea = async (lugar: string, fila: IdeaCelular) => {
+    if (!vinculo) return
+    const nombre = lugar === SUELTAS ? 'Sueltas' : (proyectos?.find((p) => p.id === lugar)?.nombre ?? 'Ideas')
+    const visto = await leerVisto<IdeaEntera>(`idea:${lugar}:${fila.codigo}`)
+    abrirCapa({ tipo: 'idea', lugar, nombre, fila, datos: visto?.datos ?? null })
+    setCargando(true)
+    try {
+      await traerIdea(vinculo, lugar, fila.codigo)
+      setSinPc(null)
+    } catch (e) {
+      if (e instanceof NoEmparejado) await quitado()
+      else {
+        if (!(e instanceof SinPc)) void contarError('abrir una idea', e)
+        setSinPc((s) => s ?? visto?.hora ?? 0)
+      }
+    } finally {
+      setCargando(false)
+    }
+  }
+
+  /** Aprobar, rechazar o comentar (T-320): se ve en el momento, entra a la cola y sale si la PC está. */
+  const decidirIdea = async (lugar: string, codigo: string, titulo: string, a: AccionDeIdea) => {
+    const id = nuevoIdPedido()
+    const pedido: PedidoDecidirIdea = { ...a, pedido: id }
+    const e: DecisionEnEspera = { id, cuando: Date.now(), tipo: 'decision', lugar, codigo, titulo, pedido }
+    setCola((c) => sumarDecision(c, e))
+    await agregarACola(e)
+    if (vinculo) void actualizar(vinculo)
+    else setCola(await leerCola())
+  }
+
   /** Abre el instalador de Android con lo bajado; la primera vez, el permiso de instalar apps. */
   const instalarApp = async () => {
     const a = actAhora.current
@@ -947,6 +1052,25 @@ export function App() {
         alEnviar={(b, provisional) => void responder(arriba.q, b, provisional)}
       />
     )
+  if (arriba?.tipo === 'idea') {
+    const { lugar: donde, fila } = arriba
+    return (
+      <IdeaAbierta
+        key={`${donde}:${fila.codigo}`}
+        lugar={donde}
+        nombre={arriba.nombre}
+        fila={fila}
+        datos={arriba.datos}
+        decisiones={decisionesDe(cola, donde, fila.codigo)}
+        sinPc={sinPc}
+        cargando={cargando}
+        alVolver={volver}
+        alReintentar={reintentar}
+        alDecidir={(a) => void decidirIdea(donde, fila.codigo, fila.titulo, a)}
+        alDescartar={(id) => void sacar(id)}
+      />
+    )
+  }
   if (arriba?.tipo === 'anotar')
     return (
       <Anotar
@@ -1049,6 +1173,7 @@ export function App() {
             alAnotar={() => abrirCapa({ tipo: 'anotar', lugar: id })}
             alReintentar={reintentar}
             alDescartar={(x) => void sacar(x)}
+            alAbrir={(i) => void abrirIdea(id, i)}
             proyecto={{ nombre: fila.nombre, alVolver: volver }}
           />
         )
@@ -1170,6 +1295,7 @@ export function App() {
             void guardarUltimoLugar(l)
           }}
           alAnotar={() => lugar && abrirCapa({ tipo: 'anotar', lugar })}
+          alAbrir={(i) => lugar && void abrirIdea(lugar, i)}
           alReintentar={reintentar}
           alDescartar={(id) => void sacar(id)}
         />

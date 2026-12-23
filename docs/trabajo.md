@@ -1687,4 +1687,4 @@ El ayudante de la Revisión para Electron permite comentar sin captura y sin el 
 
 ## T-320 — Chats nuevos y más paridad en el celular
 Estado: en curso · Idea: usuario · Frente: Android · Fecha: 2026-12-23
-El 2026-12-23 quedó abrir un chat nuevo (AN-I8) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.
+El 2026-12-23 quedaron abrir un chat nuevo (AN-I8), abrir y decidir una idea (AN-I9) y la lista de lo que falta, en orden, en `modulos/android/paridad.md`; sus pasos están en la ruta de Android.

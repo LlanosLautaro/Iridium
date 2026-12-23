@@ -11,11 +11,13 @@ import type {
   ConversacionCelular,
   DisenoCelular,
   EventoCelular,
+  IdeaEntera,
   IdeasCelular,
   ImagenMaquetaCelular,
   LeidaCelular,
   MotivoEmparejar,
   PedidoConversacion,
+  PedidoDecidirIdea,
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
@@ -24,6 +26,7 @@ import type {
   ProyectosCelular,
   RespuestaEmparejar,
   ResultadoConversacion,
+  ResultadoDecidirIdea,
   ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
@@ -40,6 +43,8 @@ const MAXIMO_DIRECCIONES = 4
 
 /** Lo que espera cada pedido antes de probar la dirección siguiente (definición: con la PC, en menos de 5 s). */
 const ESPERA_MS = 5000
+/** Una idea entera trae sus fotos, que la PC achica al darlas (T-320). */
+const ESPERA_IDEA_MS = 12_000
 /** Una idea con fotos tarda más en subir por la Wi-Fi. */
 const ESPERA_FOTOS_MS = 30_000
 /** Una maqueta que la PC dibuja por primera vez (T-274): puede esperar en la fila de las otras. */
@@ -341,6 +346,20 @@ export const pedirPregunta = (v: Vinculo, id: string, codigo: string) =>
 /** Las ideas de un proyecto, o las sueltas (`sueltas`). */
 export const pedirIdeas = (v: Vinculo, id: string) =>
   pedir<IdeasCelular>(v, `/api/ideas/${encodeURIComponent(id)}`)
+const caminoDeIdea = (lugar: string, codigo: string) =>
+  `/api/ideas/${encodeURIComponent(lugar)}/${encodeURIComponent(codigo)}`
+/** Una idea entera (T-320); null si ya no está en la PC. */
+export async function pedirIdea(v: Vinculo, lugar: string, codigo: string): Promise<IdeaEntera | null> {
+  try {
+    return (await pedir<IdeaEntera>(v, caminoDeIdea(lugar, codigo), ESPERA_IDEA_MS)).datos
+  } catch (e) {
+    if (e instanceof Rechazado && e.estado === 404) return null
+    throw e
+  }
+}
+/** Aprobar, rechazar o comentar una idea (T-320). */
+export const enviarDecision = (v: Vinculo, lugar: string, codigo: string, p: PedidoDecidirIdea) =>
+  enviar<ResultadoDecidirIdea>(v, caminoDeIdea(lugar, codigo), p)
 export const enviarRespuesta = (v: Vinculo, id: string, codigo: string, p: PedidoRespuesta) =>
   enviar<ResultadoRespuesta>(
     v,

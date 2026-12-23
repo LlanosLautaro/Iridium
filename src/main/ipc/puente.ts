@@ -313,6 +313,8 @@ import {
 const SE_EJECUTA = /\.(exe|bat|cmd|ps1|msi|lnk|vbs|js|com|scr)$/i
 /** El lado más largo de la miniatura de una maqueta en el celular (T-274): se ve a 72 px, nítida en pantallas densas. */
 const LADO_MINI_CELULAR = 240
+/** El lado más largo de la foto de una idea en el celular (T-320): nítida a lo ancho de la pantalla. */
+const LADO_FOTO_IDEA_CELULAR = 1200
 /** Lo más que pesa una foto pegada (`diseno-tecnico.md` › Seguridad). */
 const MAX_PEGADA = 20 * 2 ** 20
 
@@ -926,6 +928,10 @@ export function registrarPuente(s: Servicios): Puente {
     const ideas = enDisco.rutas.ideas
     return ideas ? lugarDeSueltas(ideas) : null
   }
+  const conLugar = async <T>(ruta: string | null, hacer: (l: string | LugarIdeas) => Promise<T>) => {
+    const l = await lugarDelCelular(ruta)
+    return l ? hacer(l) : { tipo: 'error' as const, mensaje: 'no está la carpeta de las ideas sueltas' }
+  }
   // El último APK de cada proyecto (T-236), con su memoria de huellas: lo leen el celular y la Tienda (T-252).
   const apks = lectorApks()
   // El celular (frente Android, D-255): el servidor arranca recién al emparejar, o al abrir si ya hay un celular.
@@ -970,12 +976,27 @@ export function registrarPuente(s: Servicios): Puente {
         responder: (ruta, p) => pendientes.responder(ruta, p),
         ideas: async (ruta) => {
           const l = await lugarDelCelular(ruta)
-          return l ? ideasConEnlaces(l) : { tipo: 'ok', ideas: [] }
+          return l ? ideasConEnlaces(l, s.nombresPedidos) : { tipo: 'ok', ideas: [] }
         },
         anotar: async (ruta, escrito, imagenes) => {
           const l = await lugarDelCelular(ruta)
           if (!l) return { tipo: 'error', mensaje: 'no está la carpeta de las ideas sueltas' }
           return anotarEnIdeas(l, escrito, imagenes)
+        },
+        // Una idea abierta en el celular (T-320): los mismos casos de uso que en Ideas.
+        idea: {
+          nota: async (ruta, codigo) => conLugar(ruta, (l) => leerNotaIdea(l, codigo)),
+          estado: async (ruta, codigo, estado) => conLugar(ruta, (l) => cambiarEstadoIdea(l, codigo, estado)),
+          motivo: async (ruta, codigo, t) => conLugar(ruta, (l) => motivoDeRechazo(l, codigo, t)),
+          comentar: async (ruta, codigo, t) => conLugar(ruta, (l) => comentarIdea(l, codigo, t)),
+          achicar: (url) => {
+            const chica = s.fotos.imagenes.achicar(
+              Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'),
+              LADO_FOTO_IDEA_CELULAR,
+              'jpeg',
+            )
+            return chica ? `data:image/jpeg;base64,${chica.toString('base64')}` : null
+          },
         },
         // Lo que avanza solo ahora y lo que tomó hoy (la marca de cada fila y «Avanzó solo»).
         avance: async () => ({

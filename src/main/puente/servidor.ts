@@ -22,6 +22,7 @@ import {
   type DisenoCelular,
   type EventoCelular,
   ID_CONVERSACION,
+  type IdeaEntera,
   type IdeasCelular,
   type ImagenMaquetaCelular,
   type LeidaCelular,
@@ -29,6 +30,7 @@ import {
   MAXIMO_FOTOS,
   type MotivoEmparejar,
   PedidoConversacion,
+  PedidoDecidirIdea,
   PedidoEmparejar,
   PedidoError,
   PedidoIdea,
@@ -38,6 +40,7 @@ import {
   type ProyectosCelular,
   type RespuestaEmparejar,
   type ResultadoConversacion,
+  type ResultadoDecidirIdea,
   type ResultadoErrorCelular,
   type ResultadoIdeaCelular,
   type ResultadoRespuesta,
@@ -78,6 +81,10 @@ export interface AtiendeCelular {
   responder(id: string, codigo: string, p: PedidoRespuesta): Promise<ResultadoRespuesta | null>
   /** Las ideas de un proyecto (o las sueltas, `sueltas`); null si el proyecto no está. */
   ideas(id: string): Promise<IdeasCelular | null>
+  /** Una idea entera (T-320); null si el proyecto o la idea no están, o la PC no las abre. */
+  idea(id: string, codigo: string): Promise<IdeaEntera | null>
+  /** Aprobar, rechazar o comentar una idea (T-320); null si el proyecto no está o la PC no lo ofrece. */
+  decidirIdea(id: string, codigo: string, p: PedidoDecidirIdea): Promise<ResultadoDecidirIdea | null>
   /** Anotar una idea con sus fotos. */
   anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular>
   /** La versión de la app del celular que tiene la PC para darle (AN-I4); null si no hay un APK armado. */
@@ -361,6 +368,19 @@ export async function servirCelular(
     if (ruta === '/api/ideas' && metodo === 'POST') {
       const hecho = await atiende.anotar(await leerJson(pedido, PedidoIdea, MAXIMO_IDEA))
       return contestar(r, hecho.tipo === 'anotada' ? 200 : 409, hecho, origen)
+    }
+    // Una idea (T-320): leerla entera, y aprobarla, rechazarla o comentarla.
+    const idea = /^\/api\/ideas\/([0-9a-f]{16}|sueltas)\/(T-[1-9]\d{0,5})$/.exec(ruta)
+    if (idea?.[1] && idea[2]) {
+      if (metodo === 'POST') {
+        const hecho = await atiende.decidirIdea(idea[1], idea[2], await leerJson(pedido, PedidoDecidirIdea))
+        if (!hecho) throw new Rechazo(404, 'no existe')
+        return contestar(r, hecho.tipo === 'hecha' ? 200 : 409, hecho, origen)
+      }
+      if (metodo !== 'GET') throw new Rechazo(405, 'método')
+      const entera = await atiende.idea(idea[1], idea[2])
+      if (!entera) throw new Rechazo(404, 'no existe')
+      return contestar(r, 200, entera, origen)
     }
     // Lo que falló en la app (T-226): solo del celular emparejado y con un tope de tamaño.
     if (ruta === '/api/errores' && metodo === 'POST')

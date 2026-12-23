@@ -306,6 +306,7 @@
 | D-385 | 2026-12-22 | Ideas | 10 | El porqué de un rechazo es opcional y las rechazadas viejas se pliegan, no se borran | vigente |
 | D-386 | 2026-12-22 | Abrir | 10 | El script de armar dice qué necesita de lo que git ignora, e Iridium lo lleva a la copia | vigente |
 | D-388 | 2026-12-23 | Android | AN-I8 | Una conversación nueva desde el celular pasa a ser la de la PC también | vigente |
+| D-389 | 2026-12-23 | Android | AN-I9 | Las ideas se abren y se deciden también desde el celular; si cambiaron en la PC, queda lo de la PC | vigente |
 
 ---
 
@@ -6794,3 +6795,21 @@ evision-cola-electron.json` y sale cuando Iridium está.
 **Decisión:** La primera. No corta nunca un turno: con la IA trabajando no se abre. Vuelve al modelo preferido, como en la PC.
 
 **Consecuencias:** Si en la PC estabas leyendo la conversación de antes, al empezar una desde el celular la ventana pasa a la nueva. Seguir una conversación vieja desde el celular sigue sin estar; se mira al comparar el celular con la PC (T-320).
+
+## D-389 — Las ideas se abren y se deciden también desde el celular; si cambiaron en la PC, queda lo de la PC
+
+- **Fecha:** 2026-12-23
+- **Ámbito:** Android
+- **Hito o paso:** AN-I9
+- **Estado:** vigente
+
+**Contexto:** T-320: el celular mostraba solo el título de cada idea, y aprobarla, rechazarla o comentarla quedaba en la PC. Sin la PC, lo que se decide espera en el celular y mientras tanto la idea puede cambiar.
+
+**Opciones consideradas:**
+1. Mandar cada decisión con el estado que tenía la idea al tomarla, y no pisar si cambió (elegida): nada se pierde sin aviso; en ese caso raro hay que decidir de nuevo
+2. Que gane siempre lo último que llega: más simple, pero una decisión vieja del celular podría deshacer una nueva de la PC
+3. Decidir solo con la PC a mano: sin choques, pero no sirve en la calle
+
+**Decisión:** La primera, por la misma cola En espera de las respuestas. Rechazar es un toque y el porqué se ofrece después, como en la PC. Una hecha solo se lee y se comenta. Corregir el texto, borrarla, moverla y hablar de ella siguen en la PC.
+
+**Consecuencias:** Cambia lo que decía `modulos/android/ux.md` › Ideas. Una Iridium de antes no sabe abrirlas: con ella la lista queda como estaba. Las fotos no se guardan en el celular: sin la PC se lee la nota y no se ven.

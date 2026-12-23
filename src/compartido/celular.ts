@@ -307,13 +307,68 @@ export interface IdeaCelular {
   fecha: string | null
   /** El sitio de un enlace para revisar (`github.com`); null en las ideas. */
   sitio: string | null
+  /** Lo que recomienda la IA en una sin evaluar (T-320); falta si no dijo nada. */
+  conviene?: 'aprobar' | 'rechazar'
+  /** Si tiene un comentario tuyo: la IA todavía no lo respondió, o ya lo hizo (T-320). */
+  comentada?: 'espera' | 'respondida'
 }
 
 /** `GET /api/ideas/:id` (`sueltas`, las del inicio): sin el framework, `sinFramework` y ninguna. */
 export interface IdeasCelular {
   ideas: IdeaCelular[]
   sinFramework: boolean
+  /** La PC sabe abrir una idea (T-320); una de antes no lo dice y la lista queda solo para mirar. */
+  seAbren?: true
 }
+
+/** El estado de una idea que se puede decidir: una hecha solo se lee y se comenta. */
+export const EstadoDecidible = z.enum(['sin-evaluar', 'aprobada', 'rechazada'])
+export type EstadoDecidible = z.infer<typeof EstadoDecidible>
+
+/** `GET /api/ideas/:id/:codigo` (T-320): una idea entera, lo mismo que se ve al abrirla en la PC. */
+export interface IdeaEntera {
+  codigo: string
+  titulo: string
+  de: 'usuario' | 'IA' | 'pedido'
+  /** «Pedido de Alfa», en un pedido; null en las demás. */
+  marca: string | null
+  estado: IdeaCelular['estado']
+  fecha: string | null
+  /** La nota del usuario o lo que escribió la IA, con las marcas de `compartido/notas.ts`; '' si no hay más. */
+  texto: string
+  /** Las fotos de la nota, achicadas, por su ruta; falta la que no está (y todas en la copia del celular). */
+  imagenes: Record<string, string>
+  recomendacion: { que: 'aprobar' | 'rechazar'; porque: string } | null
+  evaluacion: string | null
+  /** Por qué se rechazó; '' si no lo dice. */
+  motivo: string
+  comentarios: { de: 'usuario' | 'IA'; fecha: string; texto: string }[]
+}
+
+/**
+ * `POST /api/ideas/:id/:codigo` (T-320): aprobarla, rechazarla o dejarla sin evaluar (`visto`, el estado que tenía al
+ * decidir: si en la PC cambió mientras tanto, queda lo de la PC), decir por qué se rechazó o comentarla.
+ */
+export const PedidoDecidirIdea = z.discriminatedUnion('accion', [
+  z
+    .object({
+      pedido: IdPedido,
+      accion: z.literal('estado'),
+      estado: EstadoDecidible,
+      visto: EstadoDecidible,
+    })
+    .strict(),
+  z.object({ pedido: IdPedido, accion: z.literal('motivo'), motivo: z.string().max(4000) }).strict(),
+  z
+    .object({ pedido: IdPedido, accion: z.literal('comentar'), texto: z.string().trim().min(1).max(4000) })
+    .strict(),
+])
+export type PedidoDecidirIdea = z.infer<typeof PedidoDecidirIdea>
+
+/** Lo que contesta la PC, con la idea como quedó, sin sus fotos (el celular ya las tiene). */
+export type ResultadoDecidirIdea =
+  | { tipo: 'hecha'; idea: IdeaEntera }
+  | { tipo: 'no'; motivo: 'cambio' | 'no-esta' | 'error'; mensaje: string; idea?: IdeaEntera }
 
 /**
  * Un aviso para el celular (AN-I3, T-14, D-360): lo muestra la app de Iridium del celular, que escucha a la PC en

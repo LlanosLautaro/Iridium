@@ -65,6 +65,13 @@ export async function guardarBorrador(pregunta: string, b: BorradorCelular | nul
   else await Preferences.remove({ key: `borrador:${pregunta}` })
 }
 
+/** Lo escrito en una idea y no mandado (T-320): el comentario o el porqué de un rechazo. Vacío, se borra. */
+export const leerEscrito = (que: string) => leer<string>(`escrito:${que}`)
+export async function guardarEscrito(que: string, texto: string): Promise<void> {
+  if (texto.trim()) await escribir(`escrito:${que}`, texto)
+  else await Preferences.remove({ key: `escrito:${que}` })
+}
+
 /** El último lugar donde se anotó una idea (un proyecto o `sueltas`): va primero en Dónde y en la lista. */
 export const leerUltimoLugar = () => leer<string>('ultimo-lugar')
 export const guardarUltimoLugar = (lugar: string) => escribir('ultimo-lugar', lugar)

@@ -12,6 +12,7 @@ import type {
   EnColaCelular,
   EntradaCelular,
   IdeaCelular,
+  IdeaEntera,
   IdeasCelular,
   LeidaCelular,
   PasoAvanzado,
@@ -24,7 +25,18 @@ import type {
 import { ENTRADAS_CELULAR } from '../../compartido/celular'
 import type { MaquetaVista, VistaDiseno } from '../../compartido/diseno'
 import { partesDe, tituloDe } from '../../compartido/enlaces'
-import type { IdeasDeProyecto } from '../../compartido/ideas'
+import {
+  comentariosDe,
+  comentariosSinResponder,
+  evaluacionDe,
+  type IdeasDeProyecto,
+  type IdeaVista,
+  marcaDePedido,
+  rechazoDe,
+  recomendacionDe,
+  separarRepetido,
+  sinRecomendacion,
+} from '../../compartido/ideas'
 import {
   type ConversacionAnterior,
   type ConversacionLeida,
@@ -440,6 +452,37 @@ export function ordenBandeja(qs: PreguntaEntera[]): PreguntaEntera[] {
     .map((x) => x.q)
 }
 
+/** En la lista (T-320): lo que recomienda la IA y si respondió tu comentario, como en el renglón de la PC. */
+function senalesDe(i: IdeaVista): Pick<IdeaCelular, 'conviene' | 'comentada'> {
+  const r = recomendacionDe(i)
+  const comentada =
+    i.estado === 'hecha' || comentariosDe(i.texto).length === 0
+      ? null
+      : comentariosSinResponder(i.texto) > 0
+        ? ('espera' as const)
+        : ('respondida' as const)
+  return { ...(r ? { conviene: r.que } : {}), ...(comentada ? { comentada } : {}) }
+}
+
+/** Una idea entera (T-320), lo mismo que muestra la PC al abrirla: `nota` es la del usuario (`docs/ideas/T-n.md`). */
+export function ideaEntera(i: IdeaVista, nota: string, imagenes: Record<string, string> = {}): IdeaEntera {
+  const suya = i.de === 'usuario'
+  return {
+    codigo: i.codigo,
+    titulo: i.titulo,
+    de: i.de,
+    marca: i.de === 'pedido' ? marcaDePedido(i) : null,
+    estado: i.estado,
+    fecha: i.fecha,
+    texto: (suya ? separarRepetido(i.titulo, nota).resto : sinRecomendacion(i.texto)).trim(),
+    imagenes,
+    recomendacion: recomendacionDe(i),
+    evaluacion: suya && i.estado === 'sin-evaluar' ? evaluacionDe(i.texto) : null,
+    motivo: rechazoDe(i.texto)?.motivo ?? '',
+    comentarios: comentariosDe(i.texto),
+  }
+}
+
 /** Las ideas de un lugar como las lista el celular, en el orden de Ideas de la PC (las más nuevas primero). */
 export function ideasCelular(r: IdeasDeProyecto): IdeasCelular {
   if (r.tipo === 'sin-framework') return { ideas: [], sinFramework: true }
@@ -452,6 +495,7 @@ export function ideasCelular(r: IdeasDeProyecto): IdeasCelular {
     estado: i.estado,
     fecha: i.fecha,
     sitio: null,
+    ...senalesDe(i),
   }))
   // Los enlaces por ver viven en Enlaces (D-377): van con las ideas, por su fecha, como «para revisar».
   for (const e of r.enlaces?.lista ?? [])

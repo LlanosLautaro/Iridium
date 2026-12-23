@@ -3,7 +3,7 @@
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
 **Última actualización:** 2026-12-23
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
-**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
+**Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/idea-celular.test.ts` · `tests/e2e/idea-movil.spec.ts` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
 
 ## Progreso
 | Paso | Estado | Documento |
@@ -19,7 +19,8 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
-**2026-12-23, el celular comparado con la PC (T-320):** la lista de lo que falta, en orden, está en `paridad.md` y sus pasos en la ruta. Sigue abrir una idea entera y decidirla. Hasta dónde igualar se decide en Q-554.
+**2026-12-23, una idea entera en el celular (avance solo, AN-I9, T-320, D-389):** tocar una idea la abre con su nota, sus fotos y lo que recomienda la IA, y ahí la apruebas, la rechazas (con el porqué, si quieres) o la comentas. Sin la PC queda en espera y sale sola; si cambió en la PC, queda lo de la PC. App 0.18.0; la pruebas en Q-555.
+**2026-12-23, el celular comparado con la PC (T-320):** la lista de lo que falta, en orden, está en `paridad.md` y sus pasos en la ruta. Hasta dónde igualar se decide en Q-554.
 **2026-12-23, un chat nuevo desde el celular (AN-I8, T-320, D-388):** el ＋ del Chat, al lado del reloj, abre una conversación en blanco que empieza con lo que mandes. Con la IA trabajando no corta nada: dice cuándo se puede. Comprobada por otra IA; la pruebas en Q-553. Sigue comparar el celular con la PC (T-320), sola.
 **2026-12-22, cómo grabar ideas habladas (avance solo, T-298):** se puede, sin nube. El celular graba, y tu PC lo pasa a texto con un programa gratis: 10 minutos en 21 segundos, con unas 6 palabras mal de cada 100 en voces leyendo (falta probar alguien hablando suelto). Medido en S-16; el detalle, en `investigacion.md` › 6. Las dos pantallas están dibujadas (`movil-grabar`, `movil-grabada`, en Diseño › El celular). Las apruebas en Q-549.
 **2026-12-16, los avisos al celular (avance solo, AN-I3, T-14, D-360):** la app de Iridium escucha a tu PC con la app cerrada (un servicio de Android con su aviso fijo, que dice si la PC responde) y avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo (de un proyecto o una versión nueva de Iridium); tocar uno abre esa pregunta, ese proyecto, Apps o Proyectos. Se activan arriba de Proyectos; abajo de la lista, Apagar. Lo comprobó otra IA (`evidencia/AN-I3.md`, 8 de 8). App 0.16.0, publicada en la PC; lo probás en Q-518.
@@ -96,7 +97,8 @@
 - [x] Poder abrir un chat nuevo desde el celular: ver por qué no se podía y arreglarlo (T-320, AN-I8, D-388)
 - [ ] Probar en tu celular un chat nuevo con la IA de verdad (AN-I8, Q-553, chico)
 - [x] Comparar el celular con la PC y listar qué falta para igualarlos, en orden (T-320, `paridad.md`)
-- [ ] Abrir una idea en el celular: leerla entera, aprobarla, rechazarla y comentarla (T-320, mediano, sola)
+- [x] Abrir una idea en el celular: leerla entera, aprobarla, rechazarla y comentarla (T-320, AN-I9, D-389)
+- [ ] Probar en tu celular una idea abierta, con tus ideas (AN-I9, Q-555, chico)
 - [ ] Ver las maquetas que cita una pregunta, contestar con fotos y leer el chat con su formato (T-320, mediano, sola)
 - [ ] Elegir el modelo en el chat, ver el uso y seguir una conversación anterior o la de un frente (T-320, grande, sola)
 - [ ] Frenar o apagar lo que avanza solo y ver lo de los días anteriores (T-320, mediano, sola)
@@ -124,8 +126,23 @@
 | AN-I6 | La conversación de un proyecto en el celular: seguirla en vivo, escribirle con fotos, Continuar, Detener, la cola y las anteriores en el reloj (T-267) | hecho (probada en Q-505; la disposición cambia con la barra de abajo, T-274) |
 | AN-I7 | Un proyecto con su barra de abajo: Pendientes, Chat, Ideas y Diseño (T-274, D-355, D-359) | hecho (comprobada por otra IA; probada en Q-516, todo bien) |
 | AN-I8 | Un chat nuevo desde el celular (T-320, D-388) | en curso (comprobada por otra IA; espera Q-553) |
+| AN-I9 | Una idea abierta en el celular: leerla, aprobarla, rechazarla y comentarla (T-320, D-389) | en curso (espera Q-555) |
 
 ## Log de iteraciones
+### AN-I9, una idea abierta en el celular — 2026-12-23 (avance solo, T-320)
+- **Criterios de aceptación** (la maqueta, `diseno/pantallas/movil-idea.html`):
+  1. En Ideas y en las Ideas de un proyecto, tocar una idea la abre entera: el código, de quién es, su título, su nota con formato, enlaces y fotos. La flecha y Atrás vuelven a la lista. Un enlace para revisar no se abre como idea.
+  2. Una idea que la IA evaluó muestra «Conviene aprobarla» o «Conviene rechazarla» con su porqué, y en la lista «Conviene aprobar» o «Conviene rechazar».
+  3. Aprobar la deja «Aprobada» en el celular y `pendiente` en el `trabajo.md` de la PC; tocarlo otra vez la deja sin evaluar.
+  4. Rechazar la deja «Rechazada» y ofrece decir por qué, sin obligar; el motivo queda escrito en la idea en la PC.
+  5. Un comentario queda en la idea, con «Tú» y la fecha, igual que desde la PC; la respuesta de la IA se ve debajo con «La IA». Lo escrito sin mandar sigue ahí al volver a abrirla.
+  6. Una idea hecha se lee y se comenta, sin Aprobar ni Rechazar.
+  7. Sin la PC, una idea ya vista se lee; lo que se decide o comenta dice «En espera» y sale solo cuando la PC vuelve, una sola vez.
+  8. Si mientras tanto la idea cambió de estado en la PC, queda lo de la PC y el celular lo dice.
+  9. *(tu ojo)* En tu celular, con tus ideas, se lee cómoda y se decide sin ir a la PC.
+- **Hecho:** lo de la PC (`compartido/celular.ts`, `app/celular.ts`, `puente/`), la pantalla (`IdeaAbierta.tsx`), la cola con las decisiones (`cola.ts`, `en-espera.ts`, `idea-abierta.ts`) y la maqueta `movil-idea`. La escucha (`escucha.ts`) manda lo pendiente también si la app se abrió con la PC apagada. App 0.18.0.
+- **Pruebas:** `idea-celular.test.ts` (9), `idea-movil.spec.ts` (2), una más en `celular-escucha.test.ts` y las demás del celular, que pasan. `pnpm test` entero se corrió antes del arreglo de la escucha: fallaron t128, t132 y q290 por tiempo, con otras cosas corriendo; repetidas, pasan.
+- **Comprobado:** `evidencia/AN-I9.md`, por otra IA: 8 de 9 criterios en dos vueltas (el 9 es tu prueba, Q-555). La primera encontró que, con la app abierta sin la PC, lo pendiente no salía solo; quedó arreglado, con tres detalles más, y la segunda lo confirmó.
 ### AN-I8, un chat nuevo desde el celular — 2026-12-23 (T-320)
 - **Por qué no se podía:** no fallaba nada. AN-I6 dejó el celular escribiendo solo en la conversación de ahora y nunca tuvo **Nueva**.
 - **Criterios de aceptación:**
@@ -280,5 +297,5 @@
 (ninguna)
 
 ## Próximo paso
-Abrir una idea en el celular: leer su nota con fotos y su recomendación, aprobarla, rechazarla y comentarla (T-320, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Los casos de uso ya están en la PC (`src/main/app/ideas.ts`); falta ofrecerlos en `src/main/puente/celular.ts`. Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-553 (probar el chat nuevo) y Q-554 (hasta dónde igualar).
-**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › Ideas; `diseno-tecnico.md` › Qué expone.
+Ver las maquetas que cita una pregunta, contestar con fotos y leer el chat con su formato (T-320, va sola). Antes de construir, su maqueta y sus criterios de aceptación. Las maquetas ya llegan dibujadas al celular (Diseño), y el formato del texto ya se muestra en una idea abierta (`ConFormato`; le faltan las tablas). Aparte, esperan tu respuesta Q-549 (grabar ideas habladas), Q-553 (probar el chat nuevo), Q-555 (probar una idea abierta) y Q-554 (hasta dónde igualar).
+**Leer antes:** `paridad.md` › Qué falta, en orden; `ux.md` › Bandeja; `diseno-tecnico.md` › Qué expone.

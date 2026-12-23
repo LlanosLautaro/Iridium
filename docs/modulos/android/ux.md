@@ -61,8 +61,9 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 
 ### Ideas (`movil-ideas`)
 - Propósito: anotar rápido. Anotar pide dónde (un proyecto o suelta, el último elegido primero), el texto y fotos de la Cámara o la Galería; Guardar la idea.
-- La lista muestra las ideas de un proyecto como en la PC (las de la IA con el robot, las aprobadas en verde, los enlaces para revisar); revisar, aprobar o hablar de una idea sigue en la PC.
-- Estados: anotar con foto · la lista · sin la PC (En espera).
+- La lista muestra las ideas de un proyecto como en la PC (las de la IA con el robot, las aprobadas en verde, los enlaces para revisar); hablar de una idea, corregirla, borrarla o moverla sigue en la PC. El renglón dice «Conviene aprobar» o «Conviene rechazar» si la IA la evaluó, y «Comentada» o «Con respuesta».
+- **Una idea abierta** (`movil-idea`, T-320, D-389): tocar un renglón la abre entera: la nota con su formato y sus fotos (una alta se ve hasta media pantalla y se agranda al tocarla), lo que recomienda la IA, los comentarios y, abajo fijos, Rechazar y Aprobar. El mismo otra vez la deja sin evaluar. Rechazada, ofrece decir por qué, sin abrir el teclado. Una hecha se lee y se comenta. Lo escrito y no mandado queda en el celular. Si cambió en la PC mientras tanto, queda lo de la PC y se dice. Un enlace para revisar no se abre así.
+- Estados: anotar con foto · la lista · sin la PC (En espera) · una idea sin evaluar · rechazada · aprobada y comentada sin la PC.
 
 ### Grabar una idea hablada (`movil-grabar`, `movil-grabada`, T-298)
 - Propósito: hablar un rato largo, sin escribir, y que la IA lo lea. Se entra con **Grabar**, al lado de Anotar, en Ideas y en las Ideas de un proyecto; empieza a grabar al abrir.

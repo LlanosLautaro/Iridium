@@ -82,6 +82,7 @@ Todo bajo `https://<pc>.<tu-red>.ts.net/api/`, con `Authorization: Bearer <clave
 | `GET /bandeja` · `GET /preguntas/:id/:codigo` | La Bandeja y una pregunta |
 | `POST /preguntas/:id/:codigo/respuesta` | Enviar una respuesta (decisión, prueba o provisional) |
 | `GET /ideas/:id` · `POST /ideas` (texto, dónde y fotos) | Ideas |
+| `GET /ideas/:id/:codigo` · `POST /ideas/:id/:codigo` (el estado con el que tenía, el porqué de un rechazo o un comentario; T-320) | Una idea abierta |
 | `GET /eventos` (SSE) | La app abierta: «cambió tal proyecto» o «la Bandeja», para volver a pedir solo eso |
 | `GET /conversaciones/:id` · `POST /conversaciones/:id` (enviar con texto y fotos o vacío para Continuar, detener, sacar de la cola, mandar la cola) | La conversación de un proyecto (T-267, D-349) |
 | `POST /errores` (dónde, versión, motivo y detalle; T-226) | Lo que falló en la app, al registro del día de la PC: hasta 16 KB cada uno y 30 por hora |
@@ -165,6 +166,11 @@ Sin ntfy ni nada de afuera (D-360 reemplaza lo que proponía D-255): la app de I
 4. Una Iridium sin la conversación contesta 404 y la app dice que hay que actualizarla. Sin la PC no se escribe (`ux.md` › La conversación de un proyecto).
 5. **El reloj:** `GET /api/conversaciones/:id/anteriores` da la lista de `Conversaciones.lista` (las del proyecto y las de sus copias en paralelo terminadas, la más nueva primero) con la de ahora marcada (`app/celular.ts` › `anterioresCelular`); `GET …/anteriores/:conversacion` (el id, `[A-Za-z0-9:_.-]{1,120}`; otro, 400) la lee con `Conversaciones.leer`, que no toca la del proyecto ni abre sesión, y lleva sus últimas 80 entradas, nada en vivo (`leidaCelular`). Desde el celular solo se leen: no hay `elegir`. Una Iridium sin el reloj contesta 404 y la lista dice que hay que actualizarla; una conversación que ya no está, 404 y «ya no está en la PC». La app guarda lo último visto de cada una para mostrarlo sin la PC.
 
+### Una idea abierta (T-320, D-389)
+1. La lista (`GET /ideas/:id`) trae `seAbren` si la PC sabe abrirlas; sin eso, los renglones no se tocan. `GET /ideas/:id/:codigo` la arma `ideaEntera` (`app/celular.ts`) con lo mismo que muestra la PC y las fotos achicadas a 1200 px.
+2. `POST` llama a `cambiarEstadoIdea`, `motivoDeRechazo` o `comentarIdea`. Un estado lleva `visto`, el que tenía la idea al decidir: si la PC tiene otro, contesta 409 `cambio` y no escribe; si ya está como se pide, vale como hecho. Un comentario igual al último sin responder no se repite. Contesta la idea como quedó, sin fotos.
+3. En la app todo pasa por la cola (`cola.ts`, tipo `decision`). `idea-abierta.ts` muestra la idea con lo que espera y junta las decisiones: la última reemplaza a la anterior, y volver a como estaba no manda nada.
+
 ### Cifrado (T-208, D-308)
 - **El certificado:** la PC lo crea una vez (`infra/certificado-celular.ts`: ECDSA P-256, 20 años, armado en DER por `core/certificado.ts`, sin dependencias) y lo guarda en `celular-certificado.json` de sus datos. Su huella (SHA-256 del DER) va en el QR.
 - **El servidor** (`puente/servidor.ts`): una sola puerta en el puerto 47322 mira el primer byte de cada conexión y la pasa al servidor cifrado (TLS 1.2 o más) o al sin cifrar. Sin cifrar se atiende solo mientras el celular emparejado no habló cifrado nunca (`cifrado` en `celular.json`, para la app de antes de 0.6 que todavía tiene que ponerse al día); después, 426 `cifrado` sin mirar la clave y sin sumar al freno.
@@ -178,7 +184,7 @@ movil/
 ├── capacitor.config.ts        # id fijo de la app, para la firma y el registro de Android
 ├── android/                   # lo arma Capacitor; va al repo sin lo que se regenera
 └── src/
-    ├── pantallas/             # Emparejar, Proyectos, Proyecto, Bandeja, Pregunta, Ideas, Anotar
+    ├── pantallas/             # Emparejar, Proyectos, Proyecto, Bandeja, Pregunta, Ideas, IdeaAbierta, Anotar
     ├── cliente.ts             # los pedidos al servidor, con los esquemas de src/compartido/celular.ts
     ├── cola.ts                # En espera
     ├── cache.ts               # lo último visto

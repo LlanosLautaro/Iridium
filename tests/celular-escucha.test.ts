@@ -61,6 +61,26 @@ describe('escucharFlujo', () => {
     expect(conectado).toHaveBeenCalledTimes(1)
   })
 
+  it('abierta con la PC apagada, al volver la PC también pide todo (AN-I9: lo que espera sale solo)', async () => {
+    const f = flujo()
+    let abiertas = 0
+    const conectado = vi.fn()
+    dejar = escucharFlujo({
+      abrir: async () => {
+        abiertas++
+        if (abiertas < 3) throw new Error('la PC no está')
+        return f.respuesta
+      },
+      alCambio: () => {},
+      alConectado: conectado,
+      alQuitado: () => {},
+      reintentoMs: 10,
+    })
+    await esperar(100)
+    expect(abiertas).toBe(3)
+    expect(conectado).toHaveBeenCalledTimes(1)
+  })
+
   it('una conexión muerta sin avisar (sin latidos) se da por cortada y se abre otra', async () => {
     const flujos = [flujo(), flujo()]
     let abiertas = 0

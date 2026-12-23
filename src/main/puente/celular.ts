@@ -18,24 +18,37 @@ import type {
   DisenoCelular,
   EnColaCelular,
   EstadoCelular,
+  EstadoDecidible,
   EventoCelular,
   FotoCelular,
+  IdeaEntera,
+  IdeasCelular,
   ImagenMaquetaCelular,
   LeidaCelular,
   OfertaAppCelular,
   PcEncontrada,
   PedidoConversacion,
+  PedidoDecidirIdea,
   PedidoError,
   PedidoIdea,
   PedidoRespuesta,
   ResultadoConversacion,
+  ResultadoDecidirIdea,
   ResultadoErrorCelular,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
   Yo,
 } from '../../compartido/celular'
 import type { VistaDiseno } from '../../compartido/diseno'
-import type { IdeasDeProyecto, ResultadoAnotarIdea } from '../../compartido/ideas'
+import type {
+  EstadoDesdeIdeas,
+  IdeasDeProyecto,
+  IdeaVista,
+  NotaIdea,
+  ResultadoAnotarIdea,
+  ResultadoIdea,
+} from '../../compartido/ideas'
+import { comentariosDe } from '../../compartido/ideas'
 import type {
   CambioConversacion,
   ConversacionAnterior,
@@ -56,6 +69,7 @@ import {
   avisosCelular,
   conversacionCelular,
   disenoCelular,
+  ideaEntera,
   ideasCelular,
   leidaCelular,
   maquetaDeArchivo,
@@ -192,6 +206,8 @@ export interface DependenciasCelular {
   ideas: (ruta: string | null) => Promise<IdeasDeProyecto>
   /** Anotar como Ideas de la PC (`anotarIdea`, con el número de Iridium); null, suelta. */
   anotar: (ruta: string | null, escrito: string, imagenes: ImagenAlAnotar[]) => Promise<ResultadoAnotarIdea>
+  /** Abrir y decidir una idea (T-320), con los casos de uso de Ideas de la PC; sin esto, el celular solo las lista. */
+  idea?: IdeasParaCelular
   /** Lo que avanza y avanzó solo (la marca de cada fila y «Avanzó solo»); sin esto, nada avanza. */
   avance?: () => Promise<AvanceParaCelular>
   /**
@@ -227,6 +243,23 @@ export interface ConversacionParaCelular {
   lista?: (ruta: string) => Promise<ConversacionAnterior[]>
   /** Otra conversación guardada, para leerla sin tocar la del proyecto (T-256); null si no está. */
   leer?: (ruta: string, id: string) => Promise<ConversacionLeida | null>
+}
+
+/** Lo que el celular usa de Ideas de la PC para abrir y decidir una (T-320); `ruta` null, las sueltas del inicio. */
+export interface IdeasParaCelular {
+  nota: (ruta: string | null, codigo: string) => Promise<NotaIdea>
+  estado: (ruta: string | null, codigo: string, estado: EstadoDesdeIdeas) => Promise<ResultadoIdea>
+  motivo: (ruta: string | null, codigo: string, escrito: string) => Promise<ResultadoIdea>
+  comentar: (ruta: string | null, codigo: string, escrito: string) => Promise<ResultadoIdea>
+  /** Achica una foto (`data:`) para que viaje rápido; null si no se puede, y va como está. */
+  achicar?: (url: string) => string | null
+}
+
+/** El estado que elige el celular, como se escribe en `trabajo.md`. */
+const ESTADO_EN_TRABAJO: Record<EstadoDecidible, EstadoDesdeIdeas> = {
+  'sin-evaluar': 'nueva',
+  aprobada: 'pendiente',
+  rechazada: 'descartado',
 }
 
 /** Lo que el celular usa de Diseño de la PC (T-274): la vista de un proyecto y la imagen de una maqueta. */
@@ -828,6 +861,85 @@ export class Celular {
     }
   }
 
+  /** La carpeta de un lugar de ideas del celular: un proyecto o las sueltas (null); undefined si no está. */
+  private async lugarDeIdeas(id: string): Promise<{ ruta: string | null; nombre: string } | undefined> {
+    if (id === 'sueltas') return { ruta: null, nombre: 'las ideas sueltas' }
+    const t = await this.tarjeta(id)
+    return t ? { ruta: t.ruta, nombre: t.nombre } : undefined
+  }
+
+  private async listaDeIdeas(id: string): Promise<IdeasCelular | null> {
+    const l = await this.lugarDeIdeas(id)
+    if (!l) return null
+    const r = ideasCelular(await this.d.ideas(l.ruta))
+    return this.d.idea ? { ...r, seAbren: true } : r
+  }
+
+  /** La idea de ese código, como la ve la PC; null si ya no está. */
+  private async buscarIdea(ruta: string | null, codigo: string): Promise<IdeaVista | null> {
+    const r = await this.d.ideas(ruta)
+    if (r.tipo === 'error') throw new Error(r.mensaje)
+    return (r.tipo === 'ok' && r.ideas.find((i) => i.codigo === codigo)) || null
+  }
+
+  /** Una idea entera (T-320), con sus fotos achicadas; sin `fotos`, solo lo escrito. */
+  private async idea(id: string, codigo: string, fotos = true): Promise<IdeaEntera | null> {
+    const abrir = this.d.idea
+    const l = abrir ? await this.lugarDeIdeas(id) : undefined
+    if (!abrir || !l) return null
+    const i = await this.buscarIdea(l.ruta, codigo)
+    if (!i) return null
+    const nota =
+      i.de === 'usuario' ? await abrir.nota(l.ruta, codigo) : { tipo: 'ok' as const, texto: '', imagenes: {} }
+    if (nota.tipo === 'error') throw new Error(nota.mensaje)
+    const imagenes = fotos
+      ? Object.fromEntries(Object.entries(nota.imagenes).map(([r, url]) => [r, abrir.achicar?.(url) ?? url]))
+      : {}
+    return ideaEntera(i, nota.texto, imagenes)
+  }
+
+  /** Aprobar, rechazar, decir por qué o comentar (T-320), como desde Ideas de la PC. */
+  private async decidirIdea(
+    id: string,
+    codigo: string,
+    p: PedidoDecidirIdea,
+  ): Promise<ResultadoDecidirIdea | null> {
+    const abrir = this.d.idea
+    const l = abrir ? await this.lugarDeIdeas(id) : undefined
+    if (!abrir || !l) return null
+    const i = await this.buscarIdea(l.ruta, codigo)
+    if (!i) return { tipo: 'no', motivo: 'no-esta', mensaje: 'esa idea ya no está en tu PC' }
+    const comoQuedo = async () => (await this.idea(id, codigo, false)) ?? undefined
+    let r: ResultadoIdea = { tipo: 'ok', codigo }
+    if (p.accion === 'estado') {
+      // Ya está así: es este envío que había llegado, o la misma decisión tomada en la PC.
+      if (i.estado !== p.estado) {
+        const idea = await comoQuedo()
+        if (i.estado !== p.visto)
+          return {
+            tipo: 'no',
+            motivo: 'cambio',
+            mensaje: 'la idea cambió en la PC',
+            ...(idea ? { idea } : {}),
+          }
+        r = await abrir.estado(l.ruta, codigo, ESTADO_EN_TRABAJO[p.estado])
+      }
+    } else if (p.accion === 'motivo') r = await abrir.motivo(l.ruta, codigo, p.motivo)
+    else {
+      // El mismo comentario al final es este envío que ya había llegado (la PC se cerró en el medio).
+      const ultimo = comentariosDe(i.texto).at(-1)
+      const repetido = ultimo?.de === 'usuario' && ultimo.texto === p.texto.replace(/\s+/g, ' ').trim()
+      if (!repetido) r = await abrir.comentar(l.ruta, codigo, p.texto)
+    }
+    const idea = await comoQuedo()
+    if (r.tipo === 'error')
+      return { tipo: 'no', motivo: 'error', mensaje: r.mensaje, ...(idea ? { idea } : {}) }
+    if (!idea) return { tipo: 'no', motivo: 'no-esta', mensaje: 'esa idea ya no está en tu PC' }
+    const que = p.accion === 'comentar' ? 'comentada' : p.accion === 'motivo' ? 'con su motivo' : idea.estado
+    this.d.registrar(`Celular: ${codigo} de ${l.nombre}, ${que}`)
+    return { tipo: 'hecha', idea }
+  }
+
   private async anotar(p: PedidoIdea): Promise<ResultadoIdeaCelular> {
     const t = p.proyecto === null ? null : await this.tarjeta(p.proyecto)
     if (p.proyecto !== null && !t)
@@ -1140,11 +1252,9 @@ export class Celular {
         return preguntasEnteras(t, p, await this.vistas([p])).find((q) => q.codigo === codigo) ?? null
       },
       responder: (id, codigo, p) => this.unaVez(p.pedido, () => this.responder(id, codigo, p)),
-      ideas: async (id) => {
-        if (id === 'sueltas') return ideasCelular(await this.d.ideas(null))
-        const t = await this.tarjeta(id)
-        return t ? ideasCelular(await this.d.ideas(t.ruta)) : null
-      },
+      ideas: (id) => this.listaDeIdeas(id),
+      idea: (id, codigo) => this.idea(id, codigo),
+      decidirIdea: (id, codigo, p) => this.unaVez(p.pedido, () => this.decidirIdea(id, codigo, p)),
       anotar: (p) => this.unaVez(p.pedido, () => this.anotar(p)),
       conversacion: (id) => this.conversacion(id),
       anteriores: (id) => this.anteriores(id),

@@ -31,7 +31,8 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
   const reintento = o.reintentoMs ?? REINTENTO_EVENTOS_MS
   let vivo = true
   let corte: AbortController | null = null
-  let conexiones = 0
+  /** Al abrir ya se pide todo: solo si el primer intento conecta no hace falta pedirlo de nuevo. */
+  let intentos = 0
   let dormir: (() => void) | null = null
 
   const una = async () => {
@@ -43,6 +44,7 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
       clearTimeout(reloj)
       reloj = setTimeout(() => c.abort(), espera)
     }
+    intentos += 1
     try {
       vigilar()
       const r = await o.abrir(c.signal)
@@ -57,8 +59,7 @@ export function escucharFlujo<E>(o: OpcionesEscucha<E>): () => void {
       c.signal.addEventListener('abort', () => void lector.cancel().catch(() => {}))
       vigilar()
       abierta = true
-      conexiones += 1
-      if (conexiones > 1) o.alConectado()
+      if (intentos > 1) o.alConectado()
       const texto = new TextDecoder()
       let resto = ''
       for (;;) {

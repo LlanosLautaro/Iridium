@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Una idea</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Una idea abierta en el celular (T-320, AN-I9): se toca en la lista de Ideas. Lo mismo que en la PC: la nota con sus
+     fotos, lo que dice la IA con su recomendación, los comentarios y, abajo a mano del pulgar, Rechazar y Aprobar. Tocar
+     otra vez el elegido la deja sin evaluar. Sin la PC, lo que se decide queda en espera. */
+  .cab-preg { display: flex; flex-direction: column; gap: var(--esp-2); }
+  .cab-preg .linea { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: baseline; font: var(--estilo-meta); color: var(--texto-3); }
+  .cab-preg h2 { margin: 0; font: var(--estilo-titulo); }
+  .nota-idea { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .nota-idea p { margin: 0; }
+  .foto-idea { width: 100%; height: 150px; border-radius: var(--radio-bloque); border: 1px solid var(--borde); background: var(--elevado); position: relative; overflow: hidden; }
+  .foto-idea::before { content: ""; position: absolute; inset: auto 0 0 0; height: 50%; background: var(--borde-fuerte); clip-path: polygon(0 100%, 0 45%, 30% 0, 55% 55%, 75% 25%, 100% 70%, 100% 100%); }
+  .dicho-ia .estrella { color: var(--recomendada); margin-top: 2px; }
+  .dicho-ia .evaluacion { color: var(--texto-3); }
+  .comentarios-idea { display: flex; flex-direction: column; gap: var(--esp-3); }
+  .comentarios-idea .uno { display: flex; flex-direction: column; gap: var(--esp-1); }
+  .comentarios-idea .quien-c { font: var(--estilo-meta); color: var(--texto-3); }
+  .comentar-cel { display: flex; flex-direction: column; align-items: flex-end; gap: var(--esp-2); }
+  .comentar-cel .area { width: 100%; min-height: 72px; }
+  .elegido-bien { color: var(--bien); }
+  .elegido-mal { color: var(--error); }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="sin-evaluar">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-ideas.html#lista" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">T-34</span><span>tu idea</span><span>hoy</span></span>
+        <h2>Marcar en rojo las piezas que cambian</h2>
+      </div>
+      <div class="nota-idea">
+        <p>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes, como en esta foto del cuaderno.</p>
+        <span class="foto-idea" role="img" aria-label="Foto de la idea"></span>
+      </div>
+      <div class="recuadro dicho-ia">
+        <span class="estrella"><i data-ic="skills"></i></span>
+        <div class="cuerpo-recuadro">
+          <strong>Conviene aprobarla</strong>
+          <span>Hoy comparas a ojo y se te pasan cambios chicos.</span>
+          <span class="evaluacion">Es del comparador, mediana, y puede ir directo a hacerse.</span>
+        </div>
+      </div>
+      <div class="comentar-cel">
+        <textarea class="area" placeholder="Deja un comentario para la IA…" aria-label="Comentar esta idea"></textarea>
+        <button class="boton secundario chico" disabled>Comentar</button>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton secundario"><i data-ic="cerrar"></i>Rechazar</button><button class="boton principal"><i data-ic="ok"></i>Aprobar</button></div>
+  </div>
+  <figcaption>Sin evaluar, con lo que recomienda la IA</figcaption>
+</figure>
+
+<figure class="estado-cel" id="rechazada">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-ideas.html#lista" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">T-29</span><span>de la IA</span><span>26 nov</span></span>
+        <h2>Guardar qué paquetes se compararon la última vez</h2>
+      </div>
+      <div class="nota-idea"><p>Al abrir el comparador, ofrecer los dos últimos paquetes.</p></div>
+      <div class="comentar-cel">
+        <textarea class="area" aria-label="Por qué la rechazas" placeholder="¿Por qué no? Si quieres, déjalo escrito…">Casi nunca comparo dos veces lo mismo</textarea>
+        <button class="boton secundario chico">Guardar</button>
+      </div>
+      <div class="comentar-cel">
+        <textarea class="area" placeholder="Deja un comentario para la IA…" aria-label="Comentar esta idea"></textarea>
+        <button class="boton secundario chico" disabled>Comentar</button>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton secundario elegido-mal"><i data-ic="cerrar"></i>Rechazada</button><button class="boton principal"><i data-ic="ok"></i>Aprobar</button></div>
+  </div>
+  <figcaption>Rechazada: por qué, si quieres</figcaption>
+</figure>
+
+<figure class="estado-cel" id="sin-pc">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-ideas.html#lista" aria-label="Volver"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Alfa</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="recuadro aviso">
+        <i data-ic="info"></i>
+        <div class="cuerpo-recuadro"><strong>Tu PC no responde</strong><span>Lo que mandes queda en espera y sale solo cuando vuelva.</span></div>
+      </div>
+      <div class="cab-preg">
+        <span class="linea"><span class="cuenta">T-31</span><span>tu idea</span><span>28 nov</span><span class="senal"><i data-ic="reloj"></i>En espera</span></span>
+        <h2>Exportar un paquete armado como .zip</h2>
+      </div>
+      <div class="comentarios-idea">
+        <div class="uno"><span class="quien-c">Tú · 28 nov</span><span>¿Entra también la carpeta de fotos?</span></div>
+        <div class="uno"><span class="quien-c">La IA · 29 nov</span><span>Sí: la sumé a la idea, con un aviso si pesa mucho.</span></div>
+        <div class="uno"><span class="quien-c">Tú · en espera</span><span>Perfecto, sin el aviso.</span></div>
+      </div>
+      <div class="comentar-cel">
+        <textarea class="area" placeholder="Deja un comentario para la IA…" aria-label="Comentar esta idea"></textarea>
+        <button class="boton secundario chico" disabled>Comentar</button>
+      </div>
+    </div>
+    <div class="pie-cel"><button class="boton secundario"><i data-ic="cerrar"></i>Rechazar</button><button class="boton secundario elegido-bien"><i data-ic="ok"></i>Aprobada</button></div>
+  </div>
+  <figcaption>Aprobada y comentada sin la PC: en espera</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

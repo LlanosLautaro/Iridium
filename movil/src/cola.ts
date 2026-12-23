@@ -6,43 +6,27 @@
 
 import { Preferences } from '@capacitor/preferences'
 import type {
-  PedidoIdea,
-  PedidoRespuesta,
+  IdeaEntera,
+  ResultadoDecidirIdea,
   ResultadoIdeaCelular,
   ResultadoRespuesta,
 } from '@iridium/src/compartido/celular'
-import { enviarIdea, enviarRespuesta, NoEmparejado, Rechazado, SinPc, type Vinculo } from './cliente'
+import {
+  enviarDecision,
+  enviarIdea,
+  enviarRespuesta,
+  NoEmparejado,
+  Rechazado,
+  SinPc,
+  type Vinculo,
+} from './cliente'
+import type { EnEspera } from './en-espera'
 import { contarError } from './errores'
+import { conProblema, sumarDecision } from './idea-abierta'
 
 const COLA = 'cola'
 
-interface Comun {
-  /** El mismo que el del pedido. */
-  id: string
-  /** Cuándo se mandó (ms). */
-  cuando: number
-  /** Por qué la PC no lo aceptó; sin esto, sigue esperando. */
-  problema?: string
-}
-
-export type EnEspera =
-  | (Comun & {
-      tipo: 'respuesta'
-      proyecto: { id: string; nombre: string }
-      codigo: string
-      /** El título de la pregunta, para mostrarlo. */
-      pregunta: string
-      tipoPregunta: string
-      pedido: PedidoRespuesta
-    })
-  | (Comun & {
-      tipo: 'idea'
-      /** null: suelta, en las ideas del inicio. */
-      proyecto: { id: string; nombre: string } | null
-      /** La primera línea de lo escrito, para mostrarla. */
-      titulo: string
-      pedido: PedidoIdea
-    })
+export type { DecisionEnEspera, EnEspera } from './en-espera'
 
 export async function leerCola(): Promise<EnEspera[]> {
   const { value } = await Preferences.get({ key: COLA })
@@ -57,6 +41,12 @@ export async function leerCola(): Promise<EnEspera[]> {
 
 const escribir = (c: EnEspera[]) => Preferences.set({ key: COLA, value: JSON.stringify(c) })
 
+const QUE_SE_MANDA: Record<EnEspera['tipo'], string> = {
+  respuesta: 'mandar una respuesta',
+  idea: 'mandar una idea',
+  decision: 'decidir una idea',
+}
+
 /** Una sola cosa a la vez cambia la cola: dos envíos seguidos no se pisan. */
 let turno: Promise<unknown> = Promise.resolve()
 function enTurno<T>(hacer: () => Promise<T>): Promise<T> {
@@ -68,6 +58,7 @@ function enTurno<T>(hacer: () => Promise<T>): Promise<T> {
 export const agregarACola = (e: EnEspera) =>
   enTurno(async () => {
     const c = await leerCola()
+    if (e.tipo === 'decision') return void (await escribir(sumarDecision(c, e)))
     // Una respuesta nueva a la misma pregunta reemplaza a la que esperaba.
     const sin =
       e.tipo === 'respuesta'
@@ -84,9 +75,11 @@ export const descartar = (id: string) =>
   })
 
 /** Lo que dice el celular cuando la PC no aceptó una respuesta o una idea. */
-export function porQueNo(r: ResultadoRespuesta | ResultadoIdeaCelular): string | null {
-  if (r.tipo === 'guardada' || r.tipo === 'anotada') return null
+export function porQueNo(r: ResultadoRespuesta | ResultadoIdeaCelular | ResultadoDecidirIdea): string | null {
+  if (r.tipo !== 'no') return null
   switch (r.motivo) {
+    case 'cambio':
+      return 'La idea cambió en la PC: quedó lo de la PC.'
     case 'ya-respondida':
       return 'Ya la contestaste en la PC: quedó lo de la PC.'
     case 'ya-procesada':
@@ -100,7 +93,17 @@ export function porQueNo(r: ResultadoRespuesta | ResultadoIdeaCelular): string |
   }
 }
 
-export type ResultadoCola = { tipo: 'vacia' } | { tipo: 'sin-pc'; quedan: number } | { tipo: 'enviada' }
+/** Una idea como quedó en la PC después de decidirla o comentarla. */
+export interface IdeaDecidida {
+  lugar: string
+  idea: IdeaEntera
+}
+
+export type ResultadoCola = { ideas: IdeaDecidida[] } & (
+  | { tipo: 'vacia' }
+  | { tipo: 'sin-pc'; quedan: number }
+  | { tipo: 'enviada' }
+)
 
 /**
  * Manda lo que espera, en orden. Se corta en el primero que no llega (la PC no responde): lo que sigue espera con él.
@@ -110,32 +113,39 @@ export const enviarCola = (v: Vinculo) =>
   enTurno(async (): Promise<ResultadoCola> => {
     const c = await leerCola()
     const pendientes = c.filter((x) => !x.problema)
-    if (pendientes.length === 0) return { tipo: 'vacia' }
+    if (pendientes.length === 0) return { tipo: 'vacia', ideas: [] }
     let queda = [...c]
+    const ideas: IdeaDecidida[] = []
     try {
       for (const e of pendientes) {
+        // El porqué de un rechazo que la PC no aceptó ya salió de la cola.
+        if (!queda.some((y) => y.id === e.id)) continue
         let problema: string | null
         try {
-          const r =
-            e.tipo === 'respuesta'
-              ? await enviarRespuesta(v, e.proyecto.id, e.codigo, e.pedido)
-              : await enviarIdea(v, e.pedido)
-          problema = porQueNo(r)
+          if (e.tipo === 'decision') {
+            const r = await enviarDecision(v, e.lugar, e.codigo, e.pedido)
+            if (r.idea) ideas.push({ lugar: e.lugar, idea: r.idea })
+            problema = porQueNo(r)
+          } else
+            problema = porQueNo(
+              e.tipo === 'respuesta'
+                ? await enviarRespuesta(v, e.proyecto.id, e.codigo, e.pedido)
+                : await enviarIdea(v, e.pedido),
+            )
         } catch (x) {
           if (x instanceof Rechazado) {
             problema = 'La PC no lo aceptó: quizá es de una versión vieja de la app.'
-            void contarError(e.tipo === 'respuesta' ? 'mandar una respuesta' : 'mandar una idea', x)
+            void contarError(QUE_SE_MANDA[e.tipo], x)
           } else throw x
         }
-        queda = problema
-          ? queda.map((y) => (y.id === e.id ? { ...y, problema } : y))
-          : queda.filter((y) => y.id !== e.id)
+        queda = problema ? conProblema(queda, e.id, problema) : queda.filter((y) => y.id !== e.id)
         await escribir(queda)
       }
-      return { tipo: 'enviada' }
+      return { tipo: 'enviada', ideas }
     } catch (x) {
-      if (x instanceof SinPc) return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length }
+      if (x instanceof SinPc)
+        return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas }
       if (x instanceof NoEmparejado) throw x
-      return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length }
+      return { tipo: 'sin-pc', quedan: queda.filter((y) => !y.problema).length, ideas }
     }
   })

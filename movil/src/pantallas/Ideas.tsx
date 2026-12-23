@@ -1,11 +1,12 @@
 // Ideas (maqueta `movil-ideas` › la lista): las ideas de un proyecto (o las sueltas), como en la PC: las de la IA con
 // el robot, las aprobadas en verde y los enlaces para revisar. Arriba, los lugares (el último elegido primero) y Anotar.
-// Revisar, aprobar o hablar de una idea sigue en la PC. Lo anotado sin la PC va arriba, con «En espera». Dentro de un
+// Tocar una la abre entera (`IdeaAbierta`, T-320) si la PC sabe hacerlo; hablar de ella sigue en la PC. Lo anotado sin la PC va arriba, con «En espera». Dentro de un
 // proyecto (`movil-proyecto` › Ideas, T-274) es la misma lista con el lugar ya puesto: sin los lugares y con la flecha.
 import type { IdeaCelular, IdeasCelular, ProyectoCelular } from '@iridium/src/compartido/celular'
 import { Icono } from '@iridium/src/renderer/ui/Icono'
 import { horaDe } from '../celular'
-import type { EnEspera } from '../cola'
+import type { DecisionEnEspera, EnEspera } from '../cola'
+import { decisionesDe, estadoConCola } from '../idea-abierta'
 import { SinPc } from './SinPc'
 
 /** Un lugar de ideas: un proyecto (su id) o las sueltas del inicio. */
@@ -28,7 +29,7 @@ export function lugares(
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
 
 /** «28 nov» de `2026-11-28`. */
-function dia(fecha: string | null): string | null {
+export function dia(fecha: string | null): string | null {
   const m = fecha ? /^\d{4}-(\d{2})-(\d{2})$/.exec(fecha) : null
   return m ? `${Number(m[2])} ${MESES[Number(m[1]) - 1] ?? ''}` : null
 }
@@ -46,6 +47,55 @@ function lineaDe(i: IdeaCelular): string {
   return partes.join(' · ')
 }
 
+/** Un renglón de la lista: se toca para abrirla, menos un enlace o con una PC que todavía no las abre. */
+function Fila({
+  i,
+  decisiones,
+  alAbrir,
+}: {
+  i: IdeaCelular
+  decisiones: DecisionEnEspera[]
+  alAbrir: (() => void) | null
+}) {
+  const estado = estadoConCola(i.estado, decisiones)
+  const clase = estado === 'aprobada' ? 'idea aprobada' : 'idea'
+  const adentro = (
+    <>
+      <span className="ic-idea">
+        <Icono nombre={i.de === 'enlace' ? 'abrir' : i.de === 'IA' ? 'robot' : 'ideas'} />
+      </span>
+      <span className="cuerpo-i">
+        <span>{i.titulo}</span>
+        <span className="linea">
+          <span>{lineaDe({ ...i, estado })}</span>
+          {i.conviene && estado === 'sin-evaluar' && (
+            <span className="senal conviene">
+              <Icono nombre="estrella" />
+              Conviene {i.conviene}
+            </span>
+          )}
+          {i.comentada && (
+            <span className="senal">{i.comentada === 'espera' ? 'Comentada' : 'Con respuesta'}</span>
+          )}
+          {decisiones.some((d) => !d.problema) && (
+            <span className="senal">
+              <Icono nombre="reloj" />
+              En espera
+            </span>
+          )}
+        </span>
+      </span>
+    </>
+  )
+  return alAbrir ? (
+    <button type="button" className={clase} onClick={alAbrir}>
+      {adentro}
+    </button>
+  ) : (
+    <div className={clase}>{adentro}</div>
+  )
+}
+
 export function Ideas({
   opciones,
   lugar,
@@ -57,6 +107,7 @@ export function Ideas({
   alAnotar,
   alReintentar,
   alDescartar,
+  alAbrir,
   proyecto,
 }: {
   opciones: { id: string; nombre: string }[]
@@ -70,12 +121,17 @@ export function Ideas({
   alAnotar: () => void
   alReintentar: () => void
   alDescartar: (id: string) => void
+  alAbrir: (i: IdeaCelular) => void
   /** Dentro de un proyecto: su nombre arriba, la flecha que vuelve a la lista y sin elegir el lugar. */
   proyecto?: { nombre: string; alVolver: () => void }
 }) {
   const enCola = cola.filter(
     (e): e is Extract<EnEspera, { tipo: 'idea' }> =>
       e.tipo === 'idea' && (e.proyecto?.id ?? SUELTAS) === lugar,
+  )
+  // Lo decidido en una idea que la PC no aceptó: arriba, por si la idea ya no está para abrirla.
+  const noAceptadas = cola.filter(
+    (e): e is DecisionEnEspera => e.tipo === 'decision' && e.lugar === lugar && Boolean(e.problema),
   )
   return (
     <div className="pantalla con-abajo">
@@ -117,6 +173,22 @@ export function Ideas({
           </div>
         )}
         <div className="ideas-lista">
+          {noAceptadas.map((e) => (
+            <div key={e.id} className="idea">
+              <span className="ic-idea">
+                <Icono nombre="ideas" />
+              </span>
+              <span className="cuerpo-i">
+                <span>{e.titulo}</span>
+                <span className="linea">
+                  <span className="problema-idea">{e.problema}</span>
+                  <button type="button" className="boton sin-fondo chico" onClick={() => alDescartar(e.id)}>
+                    Descartar
+                  </button>
+                </span>
+              </span>
+            </div>
+          ))}
           {enCola.map((e) => (
             <div key={e.id} className="idea">
               <span className="ic-idea">
@@ -154,15 +226,12 @@ export function Ideas({
             </div>
           ))}
           {ideas?.ideas.map((i) => (
-            <div key={i.codigo} className={i.estado === 'aprobada' ? 'idea aprobada' : 'idea'}>
-              <span className="ic-idea">
-                <Icono nombre={i.de === 'enlace' ? 'abrir' : i.de === 'IA' ? 'robot' : 'ideas'} />
-              </span>
-              <span className="cuerpo-i">
-                <span>{i.titulo}</span>
-                <span className="linea">{lineaDe(i)}</span>
-              </span>
-            </div>
+            <Fila
+              key={i.codigo}
+              i={i}
+              decisiones={lugar ? decisionesDe(cola, lugar, i.codigo) : []}
+              alAbrir={ideas.seAbren && i.de !== 'enlace' ? () => alAbrir(i) : null}
+            />
           ))}
         </div>
         {ideas?.sinFramework && (
