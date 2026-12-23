@@ -38,7 +38,7 @@
 | Mapa (`modulos/mapa/estado.md`) | sección | en operación (con el hito 10; los frentes archivados, R-91, probados en Q-215) | hecho |
 | Arranque (`modulos/arranque/estado.md`) | sección | en operación (con el hito 10; probada en Q-227, calidad el 2026-11-21) | hecho |
 | Biblioteca (`modulos/plantillas/estado.md`) | plugin (el framework) | 7. Construcción (reabierto como Biblioteca, D-216); el conector, hecho y visto (Q-425, Q-426); Codex sabe lo mismo que Claude (D-306), probado en Q-441; la UX en maquetas vivas, hecha (PL-I9, D-340); mejorar el diseño de Iridium (T-218, D-305, D-367): la propuesta, hecha; las guías, hechas (PL-I10, T-218); el catálogo de estilos y movimiento, hecho (PL-I11, T-143); verlo vivo, hecho (PL-I12, T-289), espera tu ojo en Q-547; después, cuando haya un juego de verdad, su parte | en curso |
-| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0) | hecho |
+| Tipos de proyecto (`modulos/tipos/estado.md`) | plugin (el framework) | en operación (con el hito 10; TP-I1 y TP-I2 probadas en Q-341 y Q-344, calidad el 2026-12-02; cerrado, 1.7.0; el tipo sin hitos, T-278, propuesto, espera Q-550 y Q-551) | hecho |
 | Abrir (`modulos/abrir/estado.md`) | sección | en operación (con el hito 10; todas las apps de escritorio se ponen al día solas, T-193, probado en Q-430; sin esperar a Ejecutar, T-238; ninguna queda vieja sin avisar, T-302, espera Q-548) | hecho |
 | Paridad (`modulos/paridad/estado.md`) | sección | en operación (con el hito 10; «Poner en cola» al escribir, T-198, probado en Q-422; una IA por vez en la PC, T-166, comprobada por el evaluador en Q-463, y también con Codex, T-234; leer otra conversación mientras la IA trabaja, T-256, probado en Q-501; la cuenta de tokens en vivo, T-270, anda (Q-506), y su desglose también, T-280 (Q-523); /consulta, descartada en Q-502, D-362) | hecho |
 | Frentes (`modulos/frentes/estado.md`) | sección | en operación (con el hito 10; FS-I4, la revisión del avance solo, probada en Q-294; D-194 confirmado en Q-298; lo medido con Codex, T-227, probado en Q-467; la copia que no se juntaba y el aviso de los tamaños, T-285 y T-286, probados en Q-531) | hecho |
@@ -57,6 +57,7 @@
 | Enlaces (`modulos/enlaces/estado.md`) | sección | en operación (con el hito 10; EN-I1 probada en Q-542, EN-I2 y EN-I3 comprobadas por el evaluador; calidad y cierre el 2026-12-22, 1.17.0; sigue T-317, los enlaces por ver en la tarjeta) | hecho |
 
 ## En qué estamos ahora
+**2026-12-22, un tipo de proyecto sin hitos (T-278):** para lo que no termina en una app, como el mantenimiento de una PC. La propuesta y las maquetas están; elige el nombre en Q-550 y qué se ve en lugar de los hitos en Q-551, y se construye.
 **2026-12-22, grabar ideas habladas (T-298):** se puede sin nube: tu PC pasó a texto 10 minutos de voces en 21 segundos, con unas 6 palabras mal de cada 100. Las pantallas del celular están dibujadas; dime en Q-549 si la construyo así.
 **2026-12-22, ninguna app instalada queda vieja sin avisar (T-302, D-386):** una de tus apps fallaba siempre al armarse aparte y su versión nueva esperaba a que la IA terminara. Encontré qué le faltaba y ya se arma; para que quede, su proyecto tiene que ponerse al día (Q-548). Si la actualización de una app espera algo, su tarjeta lo dice.
 **2026-12-22, las imágenes se abren en grande (R-220):** un clic en una imagen de un documento la agranda, en Docs, el chat y la Bandeja. Y para pasar entre las maquetas de una pregunta hay una franja alta a cada lado (R-221), igual que en la Tienda. Llega con la próxima versión.
@@ -112,6 +113,22 @@
   A) Así, constrúyela (recomendada: la parte de la PC va primero y ahí mismo se prueba con tu voz) — sigo sola con la construcción, que es grande; si con tu voz entiende mal, cambio el programa que la lee y las pantallas quedan
   B) Primero la pruebo con mi voz en la PC — te dejo un botón en Scripts que pasa a texto un audio tuyo; decides viendo el resultado, y la grabación en el celular llega más tarde
   C) No la construyas por ahora — queda anotada con lo que se midió, y sigo con compartir desde otras apps
+- **Q-550 — ¿Cómo se llama el tipo de proyecto que no tiene hitos?**
+  Tipo: decisión · Frente: Tipos de proyecto
+  Decide: El nombre que vas a leer en Nuevo proyecto, en el menú de la tarjeta y en la tarjeta después del estado («en uso · espacio»). Es para proyectos que no terminan en una app, como el mantenimiento de una PC o un registro personal. Frena construirlo.
+  Contexto: Sale de tu idea T-278. Qué conserva y qué pierde este tipo, y lo que decidí proponerte sin preguntarlo aparte, en `modulos/tipos/sin-hitos.md` › Qué queda y qué se va.
+  Opciones:
+  A) Espacio (recomendada: sirve para cualquiera de estos proyectos) — la palabra sola dice poco; en Nuevo proyecto la aclara «Trabajos sueltos sobre algo tuyo, sin una app que terminar»
+  B) Mantenimiento — se entiende sin explicación, pero no le queda a un registro o a una carpeta personal
+  C) Tareas — dice cómo se trabaja, pero se confunde con las preguntas de tipo «tarea» de la Bandeja
+- **Q-551 — En un proyecto sin hitos, ¿ves primero lo que falta, lo que se hizo, o Frentes como hoy?**
+  Tipo: decisión · Frente: Tipos de proyecto
+  Decide: Qué ocupa el lugar de los hitos en la sección Frentes (`diseno/pantallas/sin-hitos-a.html`, `diseno/pantallas/sin-hitos-b.html`, `diseno/pantallas/sin-hitos-c.html`) y al pie de la tarjeta (`diseno/pantallas/sin-hitos-tarjeta.html`, las tres juntas). Las letras de las maquetas son las de las opciones. Frena construirlo.
+  Contexto: Sale de tu idea T-278. Las tres comparadas, en `modulos/tipos/sin-hitos.md` › Lo que se ve. El Próximo paso no va en la tarjeta en ninguna, como pediste en R-83 y R-84.
+  Opciones:
+  A) Lo que falta (recomendada: contesta qué sigue apenas la abres) — la sección pasa a llamarse Trabajo, con lo que te espera, lo de ahora, lo que falta y lo último hecho; la tarjeta dice «3 por hacer»
+  B) Lo que se hizo — la sección pasa a llamarse Trabajo y es un registro por mes con el resultado de cada cosa; lo que falta queda detrás de un botón; la tarjeta dice lo último que se hizo y cuándo
+  C) Frentes como hoy, sin los hitos — es lo más corto de construir; lo ya hecho no se ve y la tarjeta no suma nada
 
 ## Próximo paso
 Mostrar en la tarjeta de cada proyecto cuántos enlaces por ver tiene, y poder renombrar o juntar etiquetas (T-317, frente Enlaces, va sola).

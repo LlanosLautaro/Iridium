@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sin hitos · C, Frentes sin los hitos</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="sin-hitos.css">
+<style>
+  /* C: el tablero Frentes de hoy (frentes-b.html), sin la tarjeta de los hitos. */
+  .sh-dos { display: grid; grid-template-columns: var(--ancho-frentes) minmax(0, 1fr); height: 100%; }
+  .sh-dos > nav { border-right: 1px solid var(--borde-suave); padding: var(--esp-4) var(--esp-2); overflow: auto; }
+  .sh-dos > nav > .bloque { margin-top: var(--esp-5); }
+  .sh-dos > nav .bloque-titulo { padding: 0 var(--esp-2); }
+  .sh-dos > article { overflow: auto; padding: var(--esp-5) var(--esp-6) var(--esp-7); }
+  .sh-tarjeta { background: none; border: 0; text-align: left; font: var(--estilo-cuerpo); color: var(--texto); cursor: pointer; }
+  .sh-tarjeta.elegida { background: var(--sel-fondo); }
+  .sh-dos h2.sh-nombre { margin: 0 0 var(--esp-2); font: var(--estilo-titulo); }
+  .sh-dos article p { margin: 0; color: var(--texto-2); max-width: var(--ancho-lectura); }
+</style>
+</head>
+<body data-marco="proyecto" data-seccion="mapa" data-hito="">
+<main class="seccion">
+  <header class="cabecera"><div class="fila-cab"><h1>Frentes</h1></div></header>
+  <div class="contenido sin-margen">
+    <div class="sh-dos sh-cuerpo">
+      <nav aria-label="Frentes">
+        <div class="filas"><button class="fila sh-tarjeta"><span class="principal-fila"><span class="titulo-fila">Núcleo</span></span><span class="cuenta frena">1</span></button></div>
+        <section class="bloque"><h2 class="bloque-titulo">Por empezar <span class="cuenta">4</span></h2><div class="filas">
+          <button class="fila sh-tarjeta elegida"><span class="principal-fila"><span class="titulo-fila">Medir qué carpetas ocupan más</span></span></button>
+          <button class="fila sh-tarjeta"><span class="principal-fila"><span class="titulo-fila">Desinstalar los programas que no se usan</span></span></button>
+          <button class="fila sh-tarjeta"><span class="principal-fila"><span class="titulo-fila">Revisar lo que arranca con Windows</span></span><span class="senal"><i data-ic="robot"></i></span></button>
+          <button class="fila sh-tarjeta"><span class="principal-fila"><span class="titulo-fila">Pasar los videos al disco grande</span></span></button>
+        </div></section>
+      </nav>
+      <article>
+        <h2 class="sh-nombre">Medir qué carpetas ocupan más</h2>
+        <p>Una lista de las veinte carpetas más grandes del disco, para decidir qué se borra y qué se muda.</p>
+      </article>
+    </div>
+  </div>
+</main>
+<template id="conversacion" data-titulo="Limpiar el disco" data-detalle="Hoy, 18:40">
+<div class="mensaje-yo">¿Qué está ocupando tanto lugar?</div>
+<div class="mensaje-ia"><div class="quien">IA</div>
+  <div class="texto-doc conversacion"><p>Estoy midiendo las carpetas más grandes. Cuando termine te dejo la lista para que elijas qué se borra.</p></div>
+</div>
+</template>
+<script src="../piezas.js"></script>
+</body>
+</html>

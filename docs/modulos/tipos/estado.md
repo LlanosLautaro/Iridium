@@ -1,7 +1,7 @@
 # Estado del módulo: Tipos de proyecto
 
 **Tipo:** plugin (el framework), con lo que Iridium lee de él
-**Última actualización:** 2026-12-02
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2
 **Toca:** `src/compartido/tipos-proyecto.ts` · `src/main/core/control/ficha.ts` · `src/renderer/secciones/proyectos/NuevoProyecto.tsx` · `recursos/plugins/iridium/skills/iridium/`
 
@@ -21,6 +21,8 @@
 ## En qué estamos ahora
 Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la calidad medida. Queda en la ruta la variante del juego (T-154), para cuando haya un juego de verdad.
 
+**2026-12-22, el tipo sin hitos (T-278):** la propuesta está escrita (`sin-hitos.md`), con tres nombres y tres formas de verlo en maquetas vivas (`diseno/pantallas/sin-hitos-a.html`, `-b`, `-c` y `-tarjeta`). Espera el nombre (Q-550) y qué se ve en lugar de los hitos (Q-551).
+
 ## Ruta
 - [x] Aprobar la propuesta: qué cambia en una herramienta personal y dónde se dice el tipo (Q-329, Q-330, Q-331)
 - [x] Definir la herramienta personal hito por hito y mirar cómo les fue a tus herramientas (T-1, Q-335)
@@ -28,8 +30,8 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 - [x] Elegir el tipo al crear un proyecto y ver los hitos con su nombre según el tipo (T-1, TP-I1, Q-341)
 - [x] Escribir la variante en el framework, con la novedad para tus herramientas (T-1, TP-I2, Q-344)
 - [x] Medir la calidad del frente: casos raros, teclado y lector de pantalla
-- [ ] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278, mediano, sola)
-- [ ] Construir el tipo sin hitos que elijas: el framework, lo que lee Iridium y su control (T-278, grande)
+- [x] Proponer el tipo de proyecto sin hitos: opciones para su nombre y para lo que muestran la tarjeta y el Mapa, y dejarte la pregunta para elegir (T-278)
+- [ ] Construir el tipo sin hitos que elijas: el framework, lo que lee Iridium y su control (T-278, Q-550, Q-551, grande, sola)
 - [ ] La variante del juego, cuando haya un juego de verdad para probarla (T-154, grande, depende; de que exista un juego y de la parte de juegos de la Biblioteca)
 
 ## Cambios requeridos en documentos generales
@@ -73,5 +75,5 @@ Frente cerrado (2026-12-02, 1.7.0): las dos partes probadas (Q-341, Q-344) y la 
 **Verificado:** `pnpm test` (1217 pasan; una de la ventanita de actualizar falló una vez con la suite cargada y pasa sola), `pnpm typecheck`, `pnpm lint` y `pnpm e2e` entero (211 pasan; la de Skills › Framework se había quedado atrás con la novedad de TP-I2 y ahora toma la última novedad sola).
 
 ## Próximo paso
-Proponer el tipo de proyecto sin hitos, con opciones para elegir (T-278, va sola). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
-**Leer antes:** `trabajo.md` › T-278; `propuesta.md` › Qué problema resuelve, cuando llegue (y T-1 en `trabajo.md`).
+Con el nombre (Q-550) y lo que se ve (Q-551) elegidos, construir el tipo sin hitos en un solo cambio: el framework, lo que lee Iridium, el control y sus pruebas (T-278, D-086). Lo que salga del uso va a `trabajo.md` con `Frente: Tipos de proyecto`; la variante del juego (T-154) espera a que haya un juego.
+**Leer antes:** `sin-hitos.md`; `respuestas/Q-550.md` y `respuestas/Q-551.md`; `diseno-tecnico.md`.

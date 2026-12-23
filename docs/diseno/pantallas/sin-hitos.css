@@ -1,0 +1,6 @@
+/* Lo que comparten las maquetas del tipo de proyecto sin hitos (frente Tipos de proyecto, T-278): sin-hitos-a, -b y -c. */
+.sh-cuerpo .fila { width: 100%; }
+.sh-cuerpo .titulo-fila { white-space: normal; }
+.sh-pie { display: inline-flex; gap: var(--esp-3); align-items: center; font: var(--estilo-meta); color: var(--texto-3); white-space: nowrap; }
+.sh-mas { align-self: flex-start; }
+.sh-dia { width: 56px; flex: none; font: var(--estilo-meta); color: var(--texto-3); }

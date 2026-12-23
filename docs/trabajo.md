@@ -1456,7 +1456,7 @@ El chat, hecho el 2026-12-15 (PR-I8): el evaluador habla con su propio recuadro;
 Hecho el 2026-12-16: la Bandeja muestra solo tus casillas y el evaluador habla en el chat (Q-515). Lo que querías del chat, su burbuja como la de la IA con su nombre, lo que dice y sus comandos, sigue en T-281.
 
 ## T-278 — Un tipo de proyecto sin hitos
-Estado: pendiente · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
+Estado: en curso · Idea: usuario · Frente: Tipos de proyecto · Fecha: 2026-12-15
 Evaluada el 2026-12-16: un tipo nuevo (mantenimiento o espacio) sin hitos, perfil ni evaluador, con su estado.md, su README y su Mapa propios, el control que saltea esas reglas y las novedades que digan a qué tipos les tocan; grande (el framework, lo que Iridium lee, el control y sus pruebas en un mismo cambio, D-086), del frente Tipos de proyecto. Necesita al usuario antes: vos pediste hablarla, y el nombre del tipo y qué se muestra en la tarjeta y el Mapa son decisiones tuyas.
 Recomendación: aprobar — hoy un proyecto que no es una app lleva hitos inventados y gasta sesiones en novedades que no le tocan. Es grande, y antes de construir necesita que elijas el nombre del tipo y qué muestra la tarjeta.
 
