@@ -51,6 +51,26 @@ Notas propias con enlaces, sin copiar texto. Lo que viene de blogs y foros se ma
 
 Recomendado **Capacitor**, por reusar el diseño y las piezas. Se decide en el diseño técnico con su `Q-n`. Para cualquiera de las tres, armar un APK pide **Java y el SDK de Android** en la PC (se pueden instalar solo con la línea de comandos, sin Android Studio).
 
+## 6. Grabar ideas habladas y pasarlas a texto (T-298, 2026-12-22)
+**En una línea:** el celular graba con un servicio de Android, el audio viaja a la PC por la Wi-Fi y ahí **Parakeet** (gratis, local) lo pasa a texto: 10 minutos en 21 segundos.
+
+### Pasarlo a texto en la PC (S-16, `spikes/S-16-voz-a-texto/`)
+| Opción | Palabras mal | 10 min de audio | Qué pesa |
+|---|---|---|---|
+| **Parakeet TDT 0.6B v3** con sherpa-onnx (recomendado) | 5,7 % (15,2 % con ruido) | 21 s, en el procesador | 490 MB que se bajan una vez (640 MB en disco) y 24 MB en Iridium; 1,3 GB de memoria mientras trabaja |
+| Whisper large-v3-turbo | 11,1 % en su mejor ajuste; se saltea frases enteras | 44 s con la placa de video; unos 4 min sin ella (estimado) | 574 MB, y un programa que el proyecto oficial no publica armado para placas AMD en Windows |
+
+- **Medido** con voces latinoamericanas leyendo, una corrida de cada uno. **Falta** alguien hablando suelto y el micrófono del celular: se prueba en la primera parte de la construcción.
+- **Una hora** de audio, unos 2 minutos (estimado de lo medido).
+- **Licencias:** el modelo, CC BY 4.0 (hay que nombrar a NVIDIA en Acerca de); sherpa-onnx, Apache 2.0.
+- **Lo que falla:** los nombres propios, y no se le puede fijar el idioma. La IA que lee la idea tiene que saber que es un texto dictado y puede tener palabras mal oídas.
+
+### Grabar un rato largo en el celular
+- **Un servicio de Android de tipo `microphone`**, con su aviso fijo mientras graba. Pide el permiso del micrófono, `FOREGROUND_SERVICE_MICROPHONE`, y arrancar **con la app a la vista**. La documentación no le pone límite de tiempo. No dice en forma expresa que siga con la pantalla apagada (es su uso previsto): se confirma en tu celular.
+- **Una llamada u otra app que toma el micrófono** no corta la grabación: la deja **en silencio** sin error. Android lo avisa (`AudioRecordingCallback`, `isClientSilenced`): con ese aviso, pausar.
+- **El formato: WAV de 16 kHz, una voz** (lo que lee el modelo): 115 MB por hora. Pesa más que un audio comprimido, pero si la app se cierra de golpe lo grabado sirve igual, y la PC no necesita un programa para abrirlo.
+- **Mandarlo:** no entra en la cola de hoy, que lleva las fotos adentro del pedido; hace falta un envío de a pedazos que siga donde quedó.
+
 ## Lo que no se pudo confirmar
 - Si una sesión del Agent SDK (las de Iridium) puede abrir Remote Control.
 - La fecha en que la verificación llega a Argentina.
@@ -58,6 +78,7 @@ Recomendado **Capacitor**, por reusar el diseño y las piezas. Se decide en el d
 - Cuánta batería gasta Tailscale en tu celular: se mide con el uso.
 
 ## Fuentes
+- Grabar ideas (T-298): [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [whisper.cpp](https://github.com/ggml-org/whisper.cpp), [Whisper para Vulkan, armado por Lemonade](https://github.com/lemonade-sdk/whisper.cpp-builds/releases), [FLEURS](https://huggingface.co/datasets/google/fleurs); de Android, [los tipos de servicio](https://developer.android.com/develop/background-work/services/fgs/service-types), [arrancarlo desde atrás](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start) y [compartir el micrófono](https://developer.android.com/media/platform/sharing-audio-input).
 - [Android developer verification](https://developer.android.com/developer-verification), su [FAQ](https://developer.android.com/developer-verification/guides/faq) y [distribución limitada](https://developer.android.com/developer-verification/guides/limited-distribution) — fechas, ADB, flujo avanzado, 50 celulares, actualizaciones.
 - [Android Developers Blog, 19-03-2026](https://android-developers.googleblog.com/2026/03/android-developer-verification.html) y [18-06-2026](https://android-developers.googleblog.com/2026/06/android-developer-verification.html).
 - [heise: la verificación en todo el mundo desde enero de 2027](https://www.heise.de/en/news/Starting-January-2027-Google-expands-Android-developer-verification-worldwide-11534186.html) (secundaria).

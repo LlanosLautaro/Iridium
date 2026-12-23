@@ -1571,8 +1571,9 @@ Lo que hoy hace el plugin «Enlaces» (T-283) pasa a ser una sección de Iridium
 Hecho el 2026-12-22: Enlaces es una sección del inicio (Ctrl+6) para todos los proyectos, con sus fichas, su historial y tus 184 enlaces; la IA de cada proyecto ve los suyos.
 
 ## T-298 — Grabar ideas habladas desde el celular
-Estado: pendiente · Idea: usuario · Fecha: 2026-12-21 · Frente: Android
+Estado: en curso · Idea: usuario · Fecha: 2026-12-21 · Frente: Android
 Evaluada el 2026-12-22: grande, del frente Android, en dos pasos. Primero, sola: averiguar cómo grabar un rato largo con el celular y pasarlo a texto en la PC, sin nube, y dibujar la pantalla. Después de tu visto bueno, construirla. No depende de la prueba de hablar con Claude (Q-543): es grabar y que la IA lo lea, no una charla.
+El 2026-12-22 quedó averiguado cómo se pasa a texto en la PC (S-16) y las pantallas dibujadas; construirla espera Q-549.
 
 ## T-299 — Los pedidos llegan al proyecto Iridium
 Estado: hecho · Frente: Ideas · Fecha: 2026-12-21 · Origen: T-295
@@ -1675,3 +1676,7 @@ Lo que quedó sin hacer de la definición de Enlaces (`modulos/enlaces/definicio
 ## T-318 — Usar un estilo del catálogo en un proyecto
 Estado: nueva · Idea: IA · Frente: Biblioteca · Fecha: 2026-12-22 · Origen: PL-I12
 En la Biblioteca los estilos y los movimientos ya se ven vivos. Falta lo otro que preveía la UX (`modulos/plantillas/ux-biblioteca.md` › BI-3): tocar uno para verlo grande y, con «Usar en un proyecto», elegir el proyecto y que el pedido quede citado en su conversación, para mandarlo tú.
+
+## T-319 — F8 sin captura ni texto en apps Tauri
+Estado: nueva · Idea: pedido · Fecha: 2026-12-22
+El ayudante de la Revisión para Electron permite comentar sin captura y sin el texto del elemento (extension/electron/capacidades.json: «sin-captura», «sin-texto», y «detener» para apagarlo). El de Tauri (iridium_revision.rs, versión 1) no: siempre captura y manda el texto. Una app instalada con contenido privado, que pasó de Electron a Tauri, se quedó por eso sin F8. Hace falta: esas mismas opciones y poder prenderlo y apagarlo desde la app, un capacidades.json en extension/tauri/, y que tampoco quede el texto del elemento ni la captura en la cola que el selector guarda en localStorage cuando Iridium está cerrado. Estaba anotado el 2026-12-16 en el ideas.md viejo de la carpeta Ideas y no pasó al trabajo de Iridium.

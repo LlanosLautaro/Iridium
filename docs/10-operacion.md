@@ -103,6 +103,8 @@ Las ideas y los pendientes están en `trabajo.md`. La prioridad (Must, Should, C
 ## Lo hecho, resumido
 Lo que decía `estado.md` › En qué estamos ahora hasta el 2026-12-09, movido acá para que `estado.md` quepa en una pantalla. El detalle de cada cosa está en el `estado.md` de su frente.
 
+**2026-12-22, los estilos y los movimientos, vivos en la Biblioteca (T-289):** (movido de `estado.md` el 2026-12-22) al abrir cada catálogo ves los cuatro estilos sobre la misma tarjeta y los seis movimientos moviéndose, con «Verlo sin movimiento». Los miras en Q-547. Llega con la próxima versión.
+
 **2026-12-22, decir por qué rechazas una idea (T-248, D-385):** (movido de `estado.md` el 2026-12-22) Rechazar sigue siendo un clic; al hacerlo aparece un campo para anotar el porqué, si quieres. Se lee en el renglón y la IA lo mira para no proponerte lo mismo. Las rechazadas hace más de un mes quedan plegadas al final de Ideas; no se borra ninguna. Llega con la próxima versión.
 
 **2026-12-22, las ideas se leen con su formato (T-312) y las capturas se ven (R-219):** (movido de `estado.md` el 2026-12-22) al abrir una idea ya no salen los asteriscos ni el título dos veces; las marcas aparecen solo en el párrafo donde escribes. Y las capturas de un documento, que Iridium nunca mostraba, se ven en Docs y en el chat. Llega con la próxima versión.

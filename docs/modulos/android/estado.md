@@ -1,7 +1,7 @@
 # Estado del módulo: Android
 
 **Tipo:** producto hermano (Iridium en el celular, con el puente PC–celular)
-**Última actualización:** 2026-12-16
+**Última actualización:** 2026-12-22
 **Nivel de protección:** hereda P2 (abrir la PC a la red se mide en la definición; la red de la casa, D-297)
 **Toca:** `src/main/puente/` · `src/main/core/certificado.ts` · `src/main/infra/certificado-celular.ts` · `tests/cifrado-celular.test.ts` · `tests/e2e/cifrado-movil.spec.ts` · `src/main/core/celular.ts` · `src/main/app/celular.ts` · `src/main/infra/celular.ts` · `src/main/infra/red-local.ts` · `src/main/infra/app-celular.ts` · `src/compartido/celular.ts` · `src/renderer/marco/ajustes/Celular.tsx` · `tests/an1-celular.test.ts` · `tests/an2-celular.test.ts` · `tests/an4-celular.test.ts` · `tests/celular-icono-trabajando.test.ts` · `tests/errores-celular.test.ts` · `movil/src/errores.ts` · `tests/avance-celular.test.ts` · `tests/busqueda-celular.test.ts` · `tests/e2e/busqueda-movil.spec.ts` · `tests/e2e/avance-movil.spec.ts` · `tests/e2e/an4-movil.spec.ts` · `tests/e2e/an1-celular.spec.ts` · `tests/e2e/an1-movil.spec.ts` · `tests/e2e/an2-movil.spec.ts` · `src/main/core/apk-proyecto.ts` · `src/main/core/control/apk.ts` · `src/main/infra/apk-proyectos.ts` · `tests/apps-celular.test.ts` · `tests/e2e/apps-movil.spec.ts` · `recursos/plugins/iridium/skills/biblioteca/recetas/apk-al-celular.md` · `movil/` · `tests/conversacion-celular.test.ts` · `tests/e2e/conversacion-movil.spec.ts` · `tests/diseno-celular.test.ts` · `tests/e2e/proyecto-movil.spec.ts` · `tests/avisos-celular.test.ts` · `tests/e2e/avisos-movil.spec.ts`
 
@@ -19,6 +19,7 @@
 | 9. Lanzamiento | pendiente | este archivo |
 
 ## En qué estamos ahora
+**2026-12-22, cómo grabar ideas habladas (avance solo, T-298):** se puede, sin nube. El celular graba, y tu PC lo pasa a texto con un programa gratis: 10 minutos en 21 segundos, con unas 6 palabras mal de cada 100 en voces leyendo (falta probar alguien hablando suelto). Medido en S-16; el detalle, en `investigacion.md` › 6. Las dos pantallas están dibujadas (`movil-grabar`, `movil-grabada`, en Diseño › El celular). Las apruebas en Q-549.
 **2026-12-16, los avisos al celular (avance solo, AN-I3, T-14, D-360):** la app de Iridium escucha a tu PC con la app cerrada (un servicio de Android con su aviso fijo, que dice si la PC responde) y avisa una vez cada cosa: una pregunta que frena, un paso del avance solo que terminó o se cortó, y un APK listo (de un proyecto o una versión nueva de Iridium); tocar uno abre esa pregunta, ese proyecto, Apps o Proyectos. Se activan arriba de Proyectos; abajo de la lista, Apagar. Lo comprobó otra IA (`evidencia/AN-I3.md`, 8 de 8). App 0.16.0, publicada en la PC; lo probás en Q-518.
 **2026-12-16, por dónde llegan los avisos (Q-517, D-360):** elegiste la app de Iridium del celular, sin ntfy: queda escuchando a la PC en segundo plano, con un aviso fijo chiquito de Android, y avisa en la Wi-Fi de casa (fuera, cuando sumes Tailscale). La iteración de avisos (AN-I3, T-14) va sola.
 **2026-12-15, la maqueta de la barra de abajo de un proyecto (avance solo, T-274):** `diseno/pantallas/movil-proyecto.html`, en Diseño › Celular. Al entrar en un proyecto, la barra cambia a Pendientes (lo que te espera y lo que avanzó; abre acá), Chat (la conversación, con el punto verde si la IA trabaja), Ideas (las del proyecto, con Anotar) y Diseño (sus maquetas, para mirarlas); la flecha vuelve a la lista. Lo que elegí sin preguntarte, en `ux.md` › Un proyecto, con su barra de abajo. Aprobada en Q-510 (D-355), abre en Pendientes; sigue construirla, sola.
@@ -87,8 +88,9 @@
 - [x] El celular le cuenta sus errores a la PC (T-226)
 - [x] Bajar al celular los APK de tus proyectos, con Instalar o Actualizar (AN-I5, T-236, D-333)
 - [x] Probar Apps en tu celular con un proyecto tuyo que arme un APK (T-236, Q-483)
-- [ ] Averiguar cómo grabar un rato largo y pasarlo a texto en la PC, sin nube, y dibujar la pantalla de grabar (T-298, mediano, sola)
-- [ ] Construir la grabación de ideas habladas (T-298, grande, depende; cuando apruebes la pantalla y cómo se pasa a texto)
+- [x] Averiguar cómo grabar un rato largo y pasarlo a texto en la PC, sin nube, y dibujar la pantalla de grabar (T-298)
+- [ ] Pasar a texto un audio en la PC y probarlo con tu voz (T-298, Q-549, mediano, sola)
+- [ ] Grabar desde el celular y que llegue como una idea con su texto (T-298, Q-549, grande, sola)
 - [ ] Compartir con Iridium desde otras apps (T-9, grande)
 - [ ] Mandar archivos y textos entre el celular y la PC (T-8, grande)
 - [ ] Probar si Claude usa un conector propio mientras hablas con él en el celular (Q-543, chico)
@@ -251,5 +253,5 @@
 (ninguna)
 
 ## Próximo paso
-Los avisos (AN-I3) y la barra de abajo (AN-I7) andan en tu celular (Q-518, Q-516). Sigue grabar ideas habladas (T-298): primero, sola, averiguar cómo se pasa a texto en la PC y dibujar la pantalla, que cierra con una pregunta para aprobarlas; con tu respuesta, construirla. Después, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
-**Leer antes:** `trabajo.md` › T-298 y su nota `ideas/T-298.md`; `ux.md`.
+Contestar Q-549: si la grabación de ideas habladas se construye como está dibujada. Con tu respuesta, primero la parte de la PC (pasar a texto un audio, probada con tu voz) y después grabar desde el celular. Más adelante, compartir con Iridium desde otras apps (T-9) y mandar archivos entre el celular y la PC (T-8), sin fecha; Tailscale (T-207) cuando quieras usarlo fuera de casa.
+**Leer antes:** `respuestas/Q-549.md`; `investigacion.md` › 6. Grabar ideas habladas y pasarlas a texto; `ux.md` › Grabar una idea hablada; `spikes/S-16-voz-a-texto/`.

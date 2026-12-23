@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Grabar una idea</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Grabar una idea hablada (frente Android, T-298): hablar un rato largo, con la pantalla apagada si quieres, y que la
+     PC lo pase a texto. El nivel se mueve con la voz (en la app, con la de verdad): dice que te está escuchando. */
+  .cuerpo-cel.grabar { gap: var(--esp-6); }
+  .toma { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--esp-5); text-align: center; }
+  .reloj-toma { font: var(--estilo-documento); font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .en-pausa .reloj-toma { color: var(--texto-2); }
+  .estado-toma { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--texto-2); }
+  .estado-toma .grabando { width: 8px; height: 8px; border-radius: var(--radio-pildora); background: var(--acento); box-shadow: var(--brillo-acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+  .onda { width: 100%; height: 72px; display: flex; align-items: center; justify-content: space-between; }
+  .onda i { width: 4px; border-radius: var(--radio-pildora); background: var(--acento); }
+  .onda.quieta i { background: var(--borde-control); }
+  .toma .ayuda { margin: 0; max-width: 280px; font: var(--estilo-meta); color: var(--texto-3); }
+  .descartar { align-self: center; }
+  @media (prefers-reduced-motion: reduce) { .estado-toma .grabando { animation: none; } }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="grabando">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-grabada.html#lista" aria-label="Volver a Ideas; la grabación sigue"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Grabar una idea</h1>
+    </header>
+    <div class="cuerpo-cel grabar">
+        <label class="etiqueta-campo">Dónde
+          <select class="selector"><option>Alfa</option><option>Suelta, sin proyecto</option><option>Beta</option><option>Gamma</option></select>
+        </label>
+      <div class="toma">
+        <span class="estado-toma"><span class="grabando" aria-hidden="true"></span>Grabando</span>
+        <span class="reloj-toma">12:47</span>
+        <div class="onda" role="img" aria-label="El nivel de tu voz"><i style="height:6%"></i><i style="height:84%"></i><i style="height:31%"></i><i style="height:33%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:67%"></i><i style="height:12%"></i><i style="height:79%"></i><i style="height:52%"></i><i style="height:54%"></i><i style="height:28%"></i><i style="height:41%"></i><i style="height:36%"></i><i style="height:22%"></i><i style="height:52%"></i><i style="height:53%"></i><i style="height:63%"></i><i style="height:53%"></i><i style="height:69%"></i><i style="height:6%"></i><i style="height:27%"></i><i style="height:9%"></i><i style="height:35%"></i><i style="height:56%"></i><i style="height:65%"></i><i style="height:79%"></i><i style="height:33%"></i><i style="height:26%"></i><i style="height:38%"></i><i style="height:6%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:64%"></i><i style="height:51%"></i><i style="height:20%"></i></div>
+        <p class="ayuda">Puedes apagar la pantalla o usar otra app: sigue grabando.</p>
+      </div>
+    </div>
+    <div class="pie-cel">
+      <a class="boton secundario" href="#pausa"><i data-ic="pausa"></i>Pausar</a>
+      <a class="boton principal" href="movil-grabada.html#lista"><i data-ic="ok"></i>Terminar</a>
+    </div>
+  </div>
+  <figcaption>Grabando: el nivel se mueve con tu voz</figcaption>
+</figure>
+
+<figure class="estado-cel" id="pausa">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-grabada.html#lista" aria-label="Volver a Ideas; la grabación sigue"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Grabar una idea</h1>
+    </header>
+    <div class="cuerpo-cel grabar">
+        <label class="etiqueta-campo">Dónde
+          <select class="selector"><option>Alfa</option><option>Suelta, sin proyecto</option><option>Beta</option><option>Gamma</option></select>
+        </label>
+      <div class="toma en-pausa">
+        <span class="estado-toma"><i data-ic="pausa"></i>En pausa</span>
+        <span class="reloj-toma">12:47</span>
+        <div class="onda quieta" role="img" aria-label="La grabación está en pausa"><i style="height:6%"></i><i style="height:84%"></i><i style="height:31%"></i><i style="height:33%"></i><i style="height:6%"></i><i style="height:6%"></i><i style="height:67%"></i><i style="height:12%"></i><i style="height:79%"></i><i style="height:52%"></i><i style="height:54%"></i><i style="height:28%"></i><i style="height:41%"></i><i style="height:36%"></i><i style="height:22%"></i><i style="height:52%"></i><i style="height:53%"></i><i style="height:63%"></i><i style="height:53%"></i><i style="height:69%"></i><i style="height:6%"></i><i style="height:27%"></i><i style="height:9%"></i><i style="height:35%"></i><i style="height:56%"></i><i style="height:65%"></i><i style="height:79%"></i><i style="height:33%"></i><i style="height:26%"></i><i style="height:38%"></i><i style="height:6%"></i><i style="height:38%"></i><i style="height:60%"></i><i style="height:64%"></i><i style="height:51%"></i><i style="height:20%"></i></div>
+        <p class="ayuda">Entró una llamada y se pausó sola. Lo que dijiste está guardado.</p>
+      </div>
+      <button class="boton sin-fondo descartar"><i data-ic="papelera"></i>Descartar la grabación</button>
+    </div>
+    <div class="pie-cel">
+      <a class="boton secundario" href="#grabando"><i data-ic="microfono"></i>Seguir</a>
+      <a class="boton principal" href="movil-grabada.html#lista"><i data-ic="ok"></i>Terminar</a>
+    </div>
+  </div>
+  <figcaption>En pausa, por ti o por una llamada</figcaption>
+</figure>
+
+<figure class="estado-cel" id="permiso">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="movil-grabada.html#lista" aria-label="Volver a Ideas; la grabación sigue"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Grabar una idea</h1>
+    </header>
+    <div class="cuerpo-cel grabar">
+        <label class="etiqueta-campo">Dónde
+          <select class="selector"><option>Alfa</option><option>Suelta, sin proyecto</option><option>Beta</option><option>Gamma</option></select>
+        </label>
+      <div class="recuadro aviso">
+        <i data-ic="microfono"></i>
+        <div class="cuerpo-recuadro">
+          <strong>Android no deja usar el micrófono</strong>
+          <span>Dale el permiso a Iridium en Ajustes › Permisos › Micrófono y vuelve.</span>
+          <div class="acciones-recuadro"><button class="boton secundario">Abrir Ajustes</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>Sin permiso para el micrófono</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>

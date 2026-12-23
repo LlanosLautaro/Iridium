@@ -64,6 +64,15 @@ Abajo, tres pestañas fijas: **Proyectos**, **Bandeja** (con la cuenta de lo que
 - La lista muestra las ideas de un proyecto como en la PC (las de la IA con el robot, las aprobadas en verde, los enlaces para revisar); revisar, aprobar o hablar de una idea sigue en la PC.
 - Estados: anotar con foto · la lista · sin la PC (En espera).
 
+### Grabar una idea hablada (`movil-grabar`, `movil-grabada`, T-298)
+- Propósito: hablar un rato largo, sin escribir, y que la IA lo lea. Se entra con **Grabar**, al lado de Anotar, en Ideas y en las Ideas de un proyecto; empieza a grabar al abrir.
+- **Grabando:** dónde va (el último elegido), el tiempo, el nivel de tu voz (si no se mueve, no te escucha), **Pausar** y **Terminar**. Sigue con la pantalla apagada o en otra app, con un aviso fijo de Android que vuelve a la grabación; la flecha de volver tampoco la corta.
+- **En pausa:** Seguir, Terminar o **Descartar la grabación**, que pide confirmar. Una llamada la pausa sola y lo dice.
+- **Después:** queda en la lista como «Grabación de hoy, 18:40»: En espera (sin la PC), Pasando a texto y, lista, una idea más con su código. Tocarla abre lo que dijiste, para leer. La primera vez, mientras la PC baja el programa que la lee, dice «Preparando tu PC, solo esta vez».
+- **Si no se pudo pasar a texto:** «No se pudo pasar a texto», con **Reintentar**; el audio sigue en la PC. Si no se oyó a nadie: «No se escuchó ninguna voz», con Reintentar y Descartar.
+- Estados: grabando · en pausa · sin permiso para el micrófono · la lista con lo grabado · lo que dijiste, en texto · sin la PC.
+- **Lo que elegí sin preguntarte** (se mira en Q-549): una grabación es una sola idea aunque hables de varias cosas, y la IA la separa al evaluarla si hace falta; el texto queda tal cual lo dijiste, sin resumir; el audio se borra del celular cuando la PC lo tiene, y en la PC a los 30 días (fuera del proyecto, así que no va a GitHub); el texto sí queda en el proyecto, como la nota de cualquier idea; corregirlo o aprobar la idea sigue en la PC.
+
 ### Apps (T-236, D-333)
 - Propósito: instalar y tener al día las apps de Android de tus proyectos, como una tienda propia por la Wi-Fi de la casa. Una fila por app con su ícono, su versión y un botón: **Instalar** (no está), **Actualizar** (la PC tiene una más nueva; «Tienes la 1.1 · hay 1.2», y la pestaña cuenta cuántas) o **Abrir** (al día). Bajando, el porcentaje; si falla, el motivo y Reintentar.
 - La primera vez, Android pide permitir que Iridium instale apps; al volver, la instalación sigue sola. Al volver del instalador, la fila se pone al día.

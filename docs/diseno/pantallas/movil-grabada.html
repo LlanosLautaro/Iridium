@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Celular · Lo que grabaste</title>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../piezas.css">
+<link rel="stylesheet" href="celular.css">
+<style>
+  /* Lo grabado (frente Android, T-298): en la lista de Ideas, de «En espera» a una idea con su texto; y la idea abierta,
+     para leer lo que dijiste. Se borra del celular cuando la PC lo tiene. Aprobarla o hablar de ella sigue en la PC. */
+  .cab-cel .acciones-ideas { display: flex; gap: var(--esp-2); }
+  .abajo-cel.cuatro { grid-template-columns: repeat(4, 1fr); }
+  .ideas-lista { display: flex; flex-direction: column; }
+  .idea { display: flex; gap: var(--esp-3); padding: var(--esp-3) 0; align-items: flex-start; color: inherit; text-decoration: none; }
+  .idea + .idea { border-top: 1px solid var(--borde-suave); }
+  .idea .ic-idea { color: var(--texto-3); margin-top: 3px; }
+  .idea.aprobada .ic-idea { color: var(--bien); }
+  .idea .cuerpo-i { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .idea .linea { font: var(--estilo-meta); color: var(--texto-3); display: flex; gap: var(--esp-2); align-items: center; }
+  .idea .linea .vivo { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--acento); }
+  .idea .linea .vivo::before { content: ""; width: 6px; height: 6px; border-radius: var(--radio-pildora); background: var(--acento); animation: late var(--dur-pulso) ease-in-out infinite; }
+  .datos-toma { margin: 0; font: var(--estilo-meta); color: var(--texto-3); }
+  .dicho { display: flex; flex-direction: column; gap: var(--esp-4); font: var(--estilo-lectura); }
+  .dicho p { margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .idea .linea .vivo::before { animation: none; } }
+</style>
+</head>
+<body data-marco="sin-marco" class="celulares">
+
+<figure class="estado-cel" id="lista">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <h1>Ideas</h1>
+      <span class="acciones-ideas">
+        <a class="boton secundario chico" href="movil-grabar.html#grabando"><i data-ic="microfono"></i>Grabar</a>
+        <a class="boton secundario chico" href="movil-ideas.html#anotar"><i data-ic="mas"></i>Anotar</a>
+      </span>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="filtros filtros-cel">
+        <button class="filtro elegido">Alfa</button>
+        <button class="filtro">Sueltas</button>
+        <button class="filtro">Beta</button>
+        <button class="filtro">Gamma</button>
+      </div>
+      <div class="ideas-lista">
+        <div class="idea"><span class="ic-idea"><i data-ic="microfono"></i></span><span class="cuerpo-i"><span>Grabación de hoy, 18:40</span><span class="linea"><span class="vivo">Pasando a texto</span> 12:47</span></span></div>
+        <a class="idea" href="#texto"><span class="ic-idea"><i data-ic="microfono"></i></span><span class="cuerpo-i"><span>Grabación de ayer, 21:15</span><span class="linea">8:02 · T-34 · ayer</span></span></a>
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes</span><span class="linea">T-33 · hoy</span></span></div>
+        <div class="idea aprobada"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Exportar un paquete armado como .zip para compartirlo</span><span class="linea">aprobada · T-31 · 28 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="robot"></i></span><span class="cuerpo-i"><span>Guardar qué paquetes se compararon la última vez</span><span class="linea">de la IA · T-29 · 26 nov</span></span></div>
+      </div>
+    </div>
+    <nav class="abajo-cel cuatro">
+      <a href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a class="elegida" href="#lista"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#lista"><i data-ic="celular"></i>Apps</a>
+    </nav>
+  </div>
+  <figcaption>En Ideas: Grabar, y lo grabado con su estado</figcaption>
+</figure>
+
+<figure class="estado-cel" id="texto">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <a class="boton solo-icono volver" href="#lista" aria-label="Volver a Ideas"><i data-ic="izquierda"></i></a>
+      <h1 class="chico">Grabación de ayer, 21:15</h1>
+    </header>
+    <div class="cuerpo-cel">
+      <p class="datos-toma">Alfa · T-34 · 8:02 de audio</p>
+      <div class="dicho">
+        <p>Bueno, estuve pensando en lo de comparar paquetes. Hoy tengo que abrir los dos y mirar pieza por pieza, y cuando son grandes me pierdo. Lo que me gustaría es verlos uno al lado del otro.</p>
+        <p>Y que lo que cambia se marque solo. No hace falta que me diga todo, con las piezas que faltan y las que sobran ya me alcanza.</p>
+        <p>Otra cosa, que no tiene nada que ver: estaría bueno guardar una comparación para volver a verla después, porque a veces la dejo por la mitad.</p>
+        <p>Lo de los colores no sé. Rojo para lo que falta, puede ser, pero si hay mucho rojo cansa.</p>
+      </div>
+    </div>
+  </div>
+  <figcaption>Lo que dijiste, en texto</figcaption>
+</figure>
+
+<figure class="estado-cel" id="sin-pc">
+  <div class="celular">
+    <div class="sistema" aria-hidden="true"></div>
+    <header class="cab-cel">
+      <h1>Ideas</h1>
+      <span class="acciones-ideas">
+        <a class="boton secundario chico" href="movil-grabar.html#grabando"><i data-ic="microfono"></i>Grabar</a>
+        <a class="boton secundario chico" href="movil-ideas.html#anotar"><i data-ic="mas"></i>Anotar</a>
+      </span>
+    </header>
+    <div class="cuerpo-cel">
+      <div class="recuadro">
+        <i data-ic="info"></i>
+        <div class="cuerpo-recuadro">
+          <strong>Tu PC no responde</strong>
+          <span>Lo que grabes o anotes queda en espera y se manda cuando vuelva.</span>
+        </div>
+      </div>
+      <div class="ideas-lista">
+        <div class="idea"><span class="ic-idea"><i data-ic="microfono"></i></span><span class="cuerpo-i"><span>Grabación de hoy, 18:40</span><span class="linea"><span class="senal"><i data-ic="reloj"></i>En espera · 12:47</span></span></span></div>
+        <a class="idea" href="#texto"><span class="ic-idea"><i data-ic="microfono"></i></span><span class="cuerpo-i"><span>Grabación de ayer, 21:15</span><span class="linea">8:02 · T-34 · ayer</span></span></a>
+        <div class="idea"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Que el comparador marque en rojo las piezas que cambian entre los dos paquetes</span><span class="linea">T-33 · hoy</span></span></div>
+        <div class="idea aprobada"><span class="ic-idea"><i data-ic="ideas"></i></span><span class="cuerpo-i"><span>Exportar un paquete armado como .zip para compartirlo</span><span class="linea">aprobada · T-31 · 28 nov</span></span></div>
+        <div class="idea"><span class="ic-idea"><i data-ic="robot"></i></span><span class="cuerpo-i"><span>Guardar qué paquetes se compararon la última vez</span><span class="linea">de la IA · T-29 · 26 nov</span></span></div>
+      </div>
+    </div>
+    <nav class="abajo-cel cuatro">
+      <a href="movil-inicio.html"><i data-ic="grilla"></i>Proyectos</a>
+      <a href="movil-bandeja.html"><i data-ic="bandeja"></i>Bandeja<span class="cuenta frena">3</span></a>
+      <a class="elegida" href="#lista"><i data-ic="ideas"></i>Ideas</a>
+      <a href="#lista"><i data-ic="celular"></i>Apps</a>
+    </nav>
+  </div>
+  <figcaption>Sin la PC: se guarda en el celular</figcaption>
+</figure>
+
+<script src="../piezas.js"></script>
+</body>
+</html>
